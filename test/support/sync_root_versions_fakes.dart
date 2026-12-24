@@ -14,6 +14,9 @@ import 'sync_root_fakes.dart' show sameBytes;
 class VersionedRootServer implements SyncRootServer {
   final Map<int, String> claims = {};
   final Map<int, String?> verifiers = {};
+
+  /// The root before each version closed under it (migration 20261224410000).
+  final Map<int, String?> sealed = {};
   bool encryptedState = false;
   int inserts = 0;
 
@@ -55,6 +58,14 @@ class VersionedRootServer implements SyncRootServer {
   ) async => null;
 
   @override
+  Future<String?> readPreviousSealed(String userId, int keyVersion) async {
+    await before?.call('readPreviousSealed');
+    final value = sealed[keyVersion];
+    await after?.call('readPreviousSealed');
+    return value;
+  }
+
+  @override
   Future<void> insertClaim({
     required String userId,
     required int keyVersion,
@@ -62,6 +73,7 @@ class VersionedRootServer implements SyncRootServer {
     required bool newRoot,
     String? nextVerifier,
     String? previousProof,
+    String? previousSealed,
   }) async {
     await before?.call('insertClaim');
     // Everything that waits comes first: from here on the decision runs
@@ -79,6 +91,10 @@ class VersionedRootServer implements SyncRootServer {
       if (newRoot && encryptedState) throw const SyncRootStateExists();
     } else {
       if (keyVersion != current + 1) throw SyncServerRefused('55000');
+      if (previousSealed == null ||
+          !RegExp(r'^[A-Za-z0-9_-]{80}$').hasMatch(previousSealed)) {
+        throw SyncServerRefused('22023');
+      }
       final verifier = verifiers[current];
       if (verifier == null) throw SyncServerRefused('22023');
       if (proven == null || proven != verifier) {
@@ -88,6 +104,7 @@ class VersionedRootServer implements SyncRootServer {
     }
     claims[keyVersion] = keyCheck;
     verifiers[keyVersion] = nextVerifier;
+    sealed[keyVersion] = previousSealed;
     await after?.call('insertClaim');
   }
 }
@@ -180,6 +197,22 @@ class VersionedKeyStore implements SyncRootKeyStore {
   Future<void> keepPending(String userId, int version, SecretKey key) async {
     await _step('keepPending');
     pendings[version] = await key.extractBytes();
+  }
+
+  @override
+  Future<void> keepOlder(String userId, int version, SecretKey key) async {
+    final bytes = await key.extractBytes();
+    final active = marker;
+    if (active == null || version < 1 || version >= active) {
+      throw const SyncKeyUnavailableException();
+    }
+    final stored = keys[version];
+    if (stored != null) {
+      if (sameBytes(stored, bytes)) return;
+      throw const SyncKeyUnavailableException();
+    }
+    await _step('keepOlder');
+    keys[version] = bytes;
   }
 
   @override

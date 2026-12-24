@@ -99,10 +99,18 @@ abstract interface class SyncRootServer {
   /// One encrypted record of the account under [keyVersion], or null.
   Future<Map<String, dynamic>?> readOneRecord(String userId, int keyVersion);
 
+  /// L2-124: the root of [keyVersion] - 1 closed under the root of
+  /// [keyVersion] ([syncRootSealPrevious]), as stored with the claim of
+  /// [keyVersion]; null when that claim has none.
+  Future<String?> readPreviousSealed(String userId, int keyVersion);
+
   /// Inserts the one claim of [keyVersion]. Throws [SyncRootClaimTaken] when
   /// that claim exists and [SyncRootStateExists] when a new root is refused.
   /// [nextVerifier] lets a later root prove this one; [previousProof] proves
-  /// the root before a version above 1 (migration 20261224400000).
+  /// the root before a version above 1 (migration 20261224400000);
+  /// [previousSealed] carries that root closed under the new one, so that a
+  /// device holding only the new root gets the older keys back (migration
+  /// 20261224410000; a version above 1 is refused without it).
   Future<void> insertClaim({
     required String userId,
     required int keyVersion,
@@ -110,6 +118,7 @@ abstract interface class SyncRootServer {
     required bool newRoot,
     String? nextVerifier,
     String? previousProof,
+    String? previousSealed,
   });
 }
 
@@ -135,6 +144,10 @@ abstract interface class SyncRootKeyStore {
   /// Keeps [key] as the pending key (a key received from a paired device,
   /// before its request is used up). Read back before it returns.
   Future<void> keepPending(String userId, int version, SecretKey key);
+
+  /// L2-124: stores [key] under [version], below the active one, without
+  /// moving the marker; a different key stored there is never replaced.
+  Future<void> keepOlder(String userId, int version, SecretKey key);
   Future<void> deletePending(String userId, int version);
   Future<void> activate(String userId, int version, SecretKey key);
   Future<String?> readConfirmed(String userId, int version);
@@ -177,6 +190,10 @@ final class SecureSyncRootKeyStore implements SyncRootKeyStore {
   @override
   Future<void> keepPending(String userId, int version, SecretKey key) =>
       SyncKeyService.keepPendingKey(userId, version, key);
+
+  @override
+  Future<void> keepOlder(String userId, int version, SecretKey key) =>
+      SyncKeyService.keepOlderKey(userId, version, key);
 
   @override
   Future<void> deletePending(String userId, int version) =>
@@ -244,6 +261,61 @@ Future<String> syncRootNextVerifier(
   ]);
   return base64Url.encode(digest.bytes).replaceAll('=', '');
 }
+
+/// L2-124: [previous], the root of [keyVersion] - 1, closed under [key], the
+/// root of [keyVersion] (AES-256-GCM, key by HKDF, bound to account and
+/// version). It travels with the claim of [keyVersion]: whoever holds the
+/// newest root opens every older one, step by step, and nobody else.
+Future<String> syncRootSealPrevious(
+  SecretKey key,
+  SecretKey previous, {
+  required String userId,
+  required int keyVersion,
+}) async {
+  final bytes = await previous.extractBytes();
+  if (bytes.length != 32) throw const SyncKeyUnavailableException();
+  final box = await AesGcm.with256bits().encrypt(
+    bytes,
+    secretKey: await _chainKey(key, userId, keyVersion),
+    aad: _chainLabel(userId, keyVersion),
+  );
+  return base64Url.encode(box.concatenation()).replaceAll('=', '');
+}
+
+/// L2-124: opens [sealed] of [syncRootSealPrevious]; a changed value, another
+/// key, account or version throws [SecretBoxAuthenticationError].
+Future<SecretKey> syncRootOpenPrevious(
+  SecretKey key,
+  String sealed, {
+  required String userId,
+  required int keyVersion,
+}) async {
+  final List<int> raw;
+  try {
+    raw = base64Url.decode(base64Url.normalize(sealed));
+  } on FormatException {
+    throw SecretBoxAuthenticationError();
+  }
+  if (raw.length != _sealedLength) throw SecretBoxAuthenticationError();
+  final clear = await AesGcm.with256bits().decrypt(
+    SecretBox.fromConcatenation(raw, nonceLength: 12, macLength: 16),
+    secretKey: await _chainKey(key, userId, keyVersion),
+    aad: _chainLabel(userId, keyVersion),
+  );
+  return SecretKey(clear);
+}
+
+const int _sealedLength = 12 + 32 + 16;
+
+List<int> _chainLabel(String userId, int keyVersion) =>
+    utf8.encode('lifeos.sync-root.chain.v1\u0000$userId\u0000$keyVersion');
+
+Future<SecretKey> _chainKey(SecretKey key, String userId, int keyVersion) =>
+    Hkdf(hmac: Hmac.sha256(), outputLength: 32).deriveKey(
+      secretKey: key,
+      nonce: utf8.encode('lifeos.sync-root.chain.v1'),
+      info: _chainLabel(userId, keyVersion),
+    );
 
 /// L2-123: the one way to the root key the sync encrypts with.
 ///
@@ -317,8 +389,11 @@ final class SyncRootGate {
   /// learns of a new root made elsewhere: it never writes under an older one.
   /// A newer root this device does not hold: [SyncRootNeedsPairing]; its older
   /// keys stay for the records written under them.
+  /// A device that holds only the newest root (paired after a new root, or
+  /// opened by the recovery code) gets the older keys back from the chain of
+  /// the claims, so that records under them stay readable.
   Future<SyncRoot> root(String userId) =>
-      inTurn(_store, userId, () => _decide(userId));
+      inTurn(_store, userId, () => _decideAndFill(userId));
 
   /// L2-124: replaces the account's root by a new key in one step that only
   /// one device can win. The key is made and kept as pending before its claim
@@ -355,6 +430,46 @@ final class SyncRootGate {
 
   Future<String> _verifier(SecretKey key, String userId, int version) =>
       syncRootNextVerifier(key, userId: userId, keyVersion: version);
+
+  Future<SyncRoot> _decideAndFill(String userId) async {
+    final root = await _decide(userId);
+    if (root.version > keyVersion) await _fillOlder(userId, root);
+    return root;
+  }
+
+  /// L2-124: every older key this device lacks is opened, from the newest
+  /// down, from the claim after it, and kept only when its check is the claim
+  /// of its version. A key already held is never replaced and opens the next
+  /// one. A link that is missing, changed or names another key stops the walk
+  /// and is never stored; the newest root stays usable.
+  Future<void> _fillOlder(String userId, SyncRoot root) async {
+    var opener = root.key;
+    for (var version = root.version - 1; version >= keyVersion; version--) {
+      final held = await _store.readHeld(userId, version);
+      if (held != null) {
+        opener = held;
+        continue;
+      }
+      final sealed = await _server.readPreviousSealed(userId, version + 1);
+      if (sealed == null) return;
+      final claim = await _server.readClaim(userId, version);
+      if (claim == null) return;
+      final SecretKey key;
+      try {
+        key = await syncRootOpenPrevious(
+          opener,
+          sealed,
+          userId: userId,
+          keyVersion: version + 1,
+        );
+      } on SecretBoxAuthenticationError {
+        return;
+      }
+      if (await _check(key, userId, version) != claim) return;
+      await _write(() => _store.keepOlder(userId, version, key));
+      opener = key;
+    }
+  }
 
   Future<SyncRoot> _decide(String userId) async {
     final activeVersion = await _store.readActiveVersion(userId);
@@ -455,7 +570,7 @@ final class SyncRootGate {
 
   Future<SyncRoot> _next(String userId) async {
     final before = await _store.readActiveVersion(userId);
-    final root = await _decide(userId);
+    final root = await _decideAndFill(userId);
     // A start after a claim of this device whose answer was lost has just
     // installed that root: it is the new root asked for, not a reason for one
     // more.
@@ -476,6 +591,12 @@ final class SyncRootGate {
           root.key,
           userId: userId,
           keyVersion: root.version,
+        ),
+        previousSealed: await syncRootSealPrevious(
+          key,
+          root.key,
+          userId: userId,
+          keyVersion: next,
         ),
       );
     } on SyncRootClaimTaken {
@@ -678,6 +799,28 @@ final class SupabaseSyncRootServer implements SyncRootServer {
   }
 
   @override
+  Future<String?> readPreviousSealed(String userId, int keyVersion) async {
+    checkCurrent?.call();
+    final rows = await syncServerCall(
+      () => _client
+          .from(kSyncRootClaimsTable)
+          .select('prev_root_sealed_b64')
+          .eq('user_id', userId)
+          .eq('key_version', keyVersion)
+          .timeout(_timeout),
+    );
+    checkCurrent?.call();
+    if (rows.length > 1) throw const SyncRootAnswerUnclear();
+    if (rows.isEmpty) return null;
+    final sealed = rows.single['prev_root_sealed_b64'];
+    if (sealed == null) return null;
+    if (sealed is! String || sealed.isEmpty) {
+      throw const SyncRootAnswerUnclear();
+    }
+    return sealed;
+  }
+
+  @override
   Future<void> insertClaim({
     required String userId,
     required int keyVersion,
@@ -685,6 +828,7 @@ final class SupabaseSyncRootServer implements SyncRootServer {
     required bool newRoot,
     String? nextVerifier,
     String? previousProof,
+    String? previousSealed,
   }) async {
     checkCurrent?.call();
     try {
@@ -701,6 +845,7 @@ final class SupabaseSyncRootServer implements SyncRootServer {
                 : 'kept',
             'next_verifier_b64': ?nextVerifier,
             'prev_proof_b64': ?previousProof,
+            'prev_root_sealed_b64': ?previousSealed,
           })
           .timeout(_timeout);
     } on PostgrestException catch (error) {

@@ -226,6 +226,31 @@ class SyncKeyService {
     }
   }
 
+  /// L2-124: stores [key] as the key of [version], an older root opened from
+  /// the chain of the claims. Only below the active version and never over a
+  /// different key; the marker is never touched. Read back before it counts.
+  static Future<void> keepOlderKey(
+    String userId,
+    int version,
+    SecretKey key,
+  ) async {
+    final bytes = await key.extractBytes();
+    if (bytes.length != 32) throw const SyncKeyUnavailableException();
+    final active = await readActiveVersion(userId);
+    if (version < 1 || active == null || version >= active) {
+      throw const SyncKeyUnavailableException();
+    }
+    final encoded = base64Encode(bytes);
+    final name = _keyStorageKey(userId, version);
+    final stored = await _storage.read(key: name);
+    if (stored == encoded) return;
+    if (stored != null) throw const SyncKeyUnavailableException();
+    await _storage.write(key: name, value: encoded);
+    if (await _storage.read(key: name) != encoded) {
+      throw const SyncKeyUnavailableException();
+    }
+  }
+
   static Future<void> deletePendingKey(String userId, int version) =>
       _storage.delete(key: _pendingStorageKey(userId, version));
 
