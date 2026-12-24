@@ -2,6 +2,7 @@
 // as AccountReauthenticationRequired; every other refusal keeps its old path.
 // No live server: the edge function answer is a fixture response.
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -67,6 +68,43 @@ void main() {
         ],
       });
       expect(authAgeSecondsFromAccessToken(token, now), 700);
+    });
+
+    test(
+      'a renewed token, an e-mail change or a second step is no sign-in',
+      () {
+        for (final method in [
+          'token_refresh',
+          'email_change',
+          'mfa/totp',
+          'x',
+        ]) {
+          final token = _jwt({
+            'iat': now - 5,
+            'amr': [
+              {'method': 'password', 'timestamp': now - 3000},
+              {'method': method, 'timestamp': now - 5},
+            ],
+          });
+          expect(
+            authAgeSecondsFromAccessToken(token, now),
+            3000,
+            reason: method,
+          );
+        }
+      },
+    );
+
+    test('the app and the server count the same methods', () {
+      final source = File(
+        'supabase/functions/delete-account/auth_age.ts',
+      ).readAsStringSync();
+      final list = RegExp(
+        r'SIGN_IN_METHODS[^=]*=[^\[]*\[([^\]]*)\]',
+      ).firstMatch(source)!.group(1)!;
+      expect({
+        for (final m in RegExp('"([^"]+)"').allMatches(list)) m.group(1),
+      }, signInMethods);
     });
 
     test('anonymous, missing, unreadable or empty amr is unknown (null)', () {

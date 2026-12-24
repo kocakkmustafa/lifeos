@@ -12,6 +12,7 @@ import 'package:lifeos/core/privacy/crash_reporting_gate.dart';
 import 'package:lifeos/core/privacy/pending_withdrawal.dart';
 import 'package:lifeos/core/services/crash_reporting_runtime.dart';
 import 'package:lifeos/core/services/premium_service.dart';
+import 'package:lifeos/core/services/provider_credential_service.dart';
 import 'package:lifeos/core/services/sync_service.dart';
 import 'package:lifeos/core/storage/app_temp_files.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
@@ -150,6 +151,9 @@ abstract final class BootPreparation {
     } catch (e) {
       debugPrint('BootScreen: legacy entitlement adoption failed: $e');
     }
+    // L2-121: keys entered before they had an owner go to the signed-in
+    // account now, not to whoever signs in next (never throws).
+    await const HiveProviderBindingLedger().readCurrentBinding();
     // LIFE-245: kapsamsız profil/seri kayıtları etkin hesaba taşınır (kendi
     // hata yutması var; açılışı asla bloklamaz).
     await HiveService.adoptLegacyProfileAndStreakForCurrentScope();

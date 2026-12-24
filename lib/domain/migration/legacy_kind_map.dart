@@ -461,6 +461,8 @@ const List<String> _personalMetaParts = [
   'reviewPromptCount',
   'gemmaDownloadConsentV1',
   'debugPremiumOverride',
+  'source_status',
+  'story_bubbles_closed',
   'app_meta_personal#other',
 ];
 
@@ -1274,6 +1276,19 @@ const List<LegacyKindEntry> _kLegacyMapTail = [
   LegacyKindEntry.exempt(_s, 'debugPremiumOverride', 'developer hook'),
   LegacyKindEntry.protect(
     _s,
+    'source_status',
+    'status rows of the sources per owner (counts, times, access, the '
+        'choice of the person); never a value of a record',
+    _scope,
+  ),
+  LegacyKindEntry.protect(
+    _s,
+    'story_bubbles_closed',
+    'suggestions the person closed or used; a choice of the person',
+    _scope,
+  ),
+  LegacyKindEntry.protect(
+    _s,
     'app_meta_personal#other',
     '$_otherKey $_deviceHeld',
   ),
@@ -1327,6 +1342,7 @@ const List<LegacyKindEntry> _kLegacyMapTail = [
   LegacyKindEntry.exempt(_s, 'leftover_source_proven', _marker),
   LegacyKindEntry.exempt(_s, 'lifeos_db_active_key_id', _secret),
   LegacyKindEntry.exempt(_s, 'lifeos_db_key_<id>', _secret),
+  LegacyKindEntry.exempt(_s, 'lifeos_source_row_key.<owner>', _secret),
   LegacyKindEntry.exempt(_s, 'lifeos_device_id', _marker),
   LegacyKindEntry.exempt(_s, 'lifeos_entitlement_check', _marker),
   LegacyKindEntry.exempt(_s, 'lifeos_hive_encryption_key', _secret),

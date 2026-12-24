@@ -70,7 +70,7 @@ async function start() {
   }
   globalThis.fetch = async (url, init) => {
     const { pathname, origin } = new URL(String(url));
-    const name = /^\/rest\/v1\/rpc\/(mcp_[a-z]+|ops_call_refused)$/
+    const name = /^\/rest\/v1\/rpc\/(mcp_[a-z]+|ops_call_refused|service_open)$/
       .exec(pathname)?.[1];
     assert(name && origin === "https://synthetic.invalid", `call to ${url}`);
     const body = Object.entries(JSON.parse(String(init?.body)));
@@ -81,6 +81,11 @@ async function start() {
     );
     if (name === "ops_call_refused") counting = asked;
     const answer = await asked;
+    // The stop switch (L2-223) is asked in the real database too; psql says
+    // t or f where PostgREST says true or false.
+    if (name === "service_open") {
+      return new Response(answer === "t" ? "true" : "false");
+    }
     // As PostgREST: a function without a result is a 204, a null is a body.
     return name === "mcp_log" || name === "ops_call_refused"
       ? new Response(null, { status: 204 })
@@ -789,5 +794,67 @@ Deno.test({
           .endsWith("6"),
       );
     });
+
+    await t.step(
+      "stopped: every caller is refused, the right one reads again after",
+      async () => {
+        await clean();
+        const c = await connect(ANA, ["life"]);
+        const paused = (got: Answer, what: string) =>
+          assert(
+            got.status === 503 && got.text === '{"error":"service_paused"}',
+            `${what}: ${got.status} ${got.text}`,
+          );
+        const stopped = async () => {
+          paused(
+            await use(c.token, "get_daily_metrics", { category: "life" }),
+            "right caller",
+          );
+          paused(
+            await use(`lmcp_${"0".repeat(32)}.${"A".repeat(43)}`),
+            "unknown token",
+          );
+          paused(await use(null), "no token");
+          paused(
+            await exchange({ grant_type: "authorization_code", code: "x" }),
+            "token exchange",
+          );
+        };
+        const refused = () =>
+          psql(
+            "select coalesce(sum(calls), 0) from ops_private.refused_calls where subject = 'mcp'",
+          );
+        const refusedBefore = await refused();
+        await psql(
+          "select ops_private.service_stop(array['external'], 'test')",
+        );
+        await stopped();
+        // Counted as stopped, once each, and not as refused callers.
+        const stoppedCount = await psql(
+          "select stopped_requests from ops_private.service_stops where scope = 'external'",
+        );
+        assert(stoppedCount === "4", `stopped requests: ${stoppedCount}`);
+        assert((await refused()) === refusedBefore, "not counted as refused");
+        // A missing row counts as stopped, too.
+        await psql(
+          "delete from ops_private.service_stops where scope = 'external'",
+        );
+        await stopped();
+        await psql(
+          "insert into ops_private.service_stops(scope, stopped) values ('external', false)",
+        );
+        const read = await use(c.token, "get_daily_metrics", {
+          category: "life",
+        });
+        assert(read.status === 200 && read.text.includes("hal"), read.text);
+        const unknown = await use(`lmcp_${"0".repeat(32)}.${"A".repeat(43)}`);
+        assert(unknown.status === 401, unknown.text);
+        const counted = await psql(
+          "select stopped_requests from ops_private.service_stops where scope = 'external'",
+        );
+        assert(counted === "0", `a new row starts at 0: ${counted}`);
+        assert(logged.length === 0, `console: ${logged.join("\n")}`);
+      },
+    );
   },
 });

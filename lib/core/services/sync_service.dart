@@ -24,8 +24,10 @@ import 'package:lifeos/core/sync/encrypted_sync_repository.dart';
 import 'package:lifeos/core/sync/plain_sync_pages.dart';
 import 'package:lifeos/core/sync/sync_offline_guard.dart';
 import 'package:lifeos/core/sync/sync_error_code.dart';
+import 'package:lifeos/core/sync/service_pause.dart';
 import 'package:lifeos/core/sync/sync_quota.dart';
 import 'package:lifeos/core/sync/sync_resync.dart';
+import 'package:lifeos/core/sync/sync_root_gate.dart';
 import 'package:lifeos/data/repositories/tracker_sync_gate_writer.dart';
 
 @foundation.immutable
@@ -199,7 +201,7 @@ class SyncService {
       return;
     }
     if (_syncing || !isEnabled) return;
-    if (!manual && isQuotaBlocked) return;
+    if (!manual && (isQuotaBlocked || servicePauseActive())) return;
     final lifetime = _SyncLifetime(_client);
     if (!lifetime.isCurrent) return;
     _syncing = true;
@@ -220,9 +222,9 @@ class SyncService {
     } catch (error) {
       try {
         lifetime.checkCurrent();
-        // Kota reddi geçici değildir: yeniden deneme yok, kendi durumu var.
-        if (isSyncQuotaExceeded(error)) {
-          await _recordQuotaBlock(lifetime);
+        // Kota reddi ve sunucu durdurması (L2-223): yeniden deneme yok.
+        if (isSyncBlocked(error)) {
+          await lifetime.local(() => recordSyncBlock(error));
           return;
         }
         await _retryOnce(lifetime);
@@ -230,8 +232,8 @@ class SyncService {
         return;
       } catch (retryError) {
         try {
-          if (isSyncQuotaExceeded(retryError)) {
-            await _recordQuotaBlock(lifetime);
+          if (isSyncBlocked(retryError)) {
+            await lifetime.local(() => recordSyncBlock(retryError));
             return;
           }
           await _recordFailure(lifetime, retryError);
@@ -543,7 +545,7 @@ class SyncService {
     }
     final deviceId = await lifetime.local(DeviceIdService.getOrCreateDeviceId);
     lifetime.checkCurrent();
-    if (!await TrackerErasureService.synchronize(client: lifetime.client)) {
+    if (!await TrackerErasureService.synchronizeForSync(lifetime.client)) {
       throw StateError('Remote erasure verification pending');
     }
     lifetime.checkCurrent();
@@ -662,6 +664,9 @@ class SyncService {
     _SyncLifetime lifetime,
     Object error,
   ) async {
+    if (isSyncBlocked(error)) {
+      return lifetime.local(() => recordSyncBlock(error));
+    }
     // YENİ-10e: düz `app_meta`ya ham metin yazılmaz; yalnız sabit kod.
     final code = error is _PlainPathClosed
         ? kSyncErrPlainPathClosed
@@ -672,26 +677,6 @@ class SyncService {
         'at': DateTime.now().millisecondsSinceEpoch,
         'status': 'error',
         'code': code,
-      }),
-    );
-  }
-
-  /// Kota reddi: durum `quota_exceeded`, yerel veri ve bekleyen yazımlar olduğu
-  /// gibi kalır (silinmez, imleç ilerlemez); otomatik senkron [quotaPauseWindow]
-  /// boyunca durur. Hata iletisi sabit sözleşme kodudur, DETAIL saklanmaz.
-  static Future<void> _recordQuotaBlock(_SyncLifetime lifetime) async {
-    await lifetime.local(
-      () => HiveService.updateScopedMeta({
-        'syncStatus': kSyncStatusQuotaExceeded,
-        'lastSyncError': kSyncQuotaMessage,
-        'syncQuotaBlockedAtEpochMs': DateTime.now().millisecondsSinceEpoch,
-      }),
-    );
-    await lifetime.local(
-      () => HiveService.appendSyncLog({
-        'at': DateTime.now().millisecondsSinceEpoch,
-        'status': kSyncStatusQuotaExceeded,
-        'code': kSyncQuotaMessage,
       }),
     );
   }
@@ -711,7 +696,7 @@ class SyncService {
       'lastSyncError': error,
       // Başarılı senkron kotanın boşaldığını kanıtlar; duraklama damgası yalnız
       // burada kalkar (başarısız deneme onu korur, bkz. [isQuotaBlocked]).
-      if (status == 'success') 'syncQuotaBlockedAtEpochMs': null,
+      if (status == 'success') ...kSyncBlockStampsCleared,
     });
   }
 
@@ -1273,17 +1258,16 @@ class SyncService {
       lifetime.client,
       checkCurrent: lifetime.checkCurrent,
     );
-    // LIFE-217: uzakta şifreli kimlik (çözülemeyenler ve mezar taşları dahil)
-    // varken anahtar işareti yoksa (yeni/geri yüklenmiş cihaz) YENİ anahtar
-    // üretilmez: üretilen anahtar var olan veriyi çözemez ve kurtarma ihtiyacını
-    // gizler. `SyncKeyUnavailableException` fırlar (hiçbir şey yazılmaz, uzağa
-    // yazım ve imleç ilerlemesi olmaz); durum "crypto" hatası olarak görünür.
-    final key = await lifetime.local(
-      () => SyncKeyService.getOrCreateActiveKey(
-        userId,
-        createIfAbsent: remoteIds.isEmpty,
+    // LIFE-217 / L2-123: kök anahtar yalnız SyncRootGate'ten gelir. Sunucu
+    // hesabın kökünü, kaydını ya da sarmalını bilip cihazda o anahtar yoksa
+    // `SyncRootNeedsPairing`: hiçbir şey yazılmaz, yeni kök üretilmez.
+    final key = await SyncRootGate(
+      server: SupabaseSyncRootServer(
+        lifetime.client,
+        checkCurrent: lifetime.checkCurrent,
       ),
-    );
+      runWrite: lifetime.local,
+    ).rootKey(userId);
     lifetime.checkCurrent();
     var cursor = EncryptedPushCursorState(maxAcceptedAtEpochMs: lastSync);
 
