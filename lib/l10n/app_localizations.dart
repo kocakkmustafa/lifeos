@@ -11713,6 +11713,12 @@ abstract class AppLocalizations {
   /// **'Source: your confirmed records from that day.'**
   String get onThisDaySource;
 
+  /// No description provided for @onThisDayShowFeelings.
+  ///
+  /// In en, this message translates to:
+  /// **'Show how I felt that day'**
+  String get onThisDayShowFeelings;
+
   /// No description provided for @memoryAddedLine.
   ///
   /// In en, this message translates to:
@@ -11724,6 +11730,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Undo'**
   String get memoryAddedUndo;
+
+  /// No description provided for @memoryProposalLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep in memory? {sentence}'**
+  String memoryProposalLine(String sentence);
+
+  /// No description provided for @memoryProposalKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep'**
+  String get memoryProposalKeep;
+
+  /// No description provided for @memoryProposalNo.
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get memoryProposalNo;
+
+  /// No description provided for @memoryFactPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Offered, not in memory until you keep it'**
+  String get memoryFactPending;
+
+  /// No description provided for @memoryFactUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'The numbers no longer carry this · not used'**
+  String get memoryFactUnsupported;
+
+  /// No description provided for @memoryFactKept.
+  ///
+  /// In en, this message translates to:
+  /// **'Learned from your records · in memory, you can erase it here'**
+  String get memoryFactKept;
+
+  /// Chat answer to 'what do you know about me' when memory holds nothing.
+  ///
+  /// In en, this message translates to:
+  /// **'I have not learned anything about you yet.'**
+  String get memoryChatKnowsNothing;
+
+  /// Chat answer heading before the list of facts memory holds.
+  ///
+  /// In en, this message translates to:
+  /// **'What I know about you:'**
+  String get memoryChatKnows;
+
+  /// Dialog before one memory fact is forgotten from the chat.
+  ///
+  /// In en, this message translates to:
+  /// **'Forget this? “{fact}”'**
+  String memoryChatForgetAsk(String fact);
+
+  /// Dialog before one memory fact gets new words from the chat.
+  ///
+  /// In en, this message translates to:
+  /// **'Change “{fact}” to “{words}”?'**
+  String memoryChatCorrectAsk(String fact, String words);
+
+  /// Dialog title: several memory facts fit the words of the chat.
+  ///
+  /// In en, this message translates to:
+  /// **'Several things fit. Which one do you mean?'**
+  String get memoryChatChoose;
+
+  /// Chat answer after a memory change was written.
+  ///
+  /// In en, this message translates to:
+  /// **'Done. The memory screen shows the change.'**
+  String get memoryChatDone;
+
+  /// Chat answer: no memory fact fits the words.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing I know fits these words. Nothing changed.'**
+  String get memoryChatNotFound;
+
+  /// Chat answer: the memory change was not written.
+  ///
+  /// In en, this message translates to:
+  /// **'That could not be saved. Nothing changed.'**
+  String get memoryChatFailed;
+
+  /// Chat answer after the person said no or closed the dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'All right, nothing changed.'**
+  String get memoryChatUnchanged;
+
+  /// Button: forget the memory fact.
+  ///
+  /// In en, this message translates to:
+  /// **'Forget'**
+  String get memoryChatForget;
+
+  /// Button: change the memory fact.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get memoryChatChange;
 
   /// No description provided for @settingsMentorSaveButton.
   ///
@@ -16054,7 +16162,7 @@ abstract class AppLocalizations {
   /// No description provided for @healthConnectBody.
   ///
   /// In en, this message translates to:
-  /// **'Read the steps, sleep, heart rate and workouts you allow from {source}. You control access in your device\'s health settings.'**
+  /// **'Read the steps, sleep and workouts you allow from {source}. You control access in your device\'s health settings.'**
   String healthConnectBody(String source);
 
   /// No description provided for @healthConnectCta.
@@ -24675,6 +24783,12 @@ abstract class AppLocalizations {
   /// **'No consistent link between {a} and {b} in your records yet.'**
   String mentorAnswerNoLink(String a, String b);
 
+  /// AI sharing dialog: what the server keeps of a request from a temporary chat (L2-057).
+  ///
+  /// In en, this message translates to:
+  /// **'Temporary chat: the LifeOS server keeps neither this text nor a fingerprint of it. For your daily AI limit it keeps only this request\'s account, id, sign-in session, time, kind, plan, price list, length in tokens, cost and whether it finished.'**
+  String get aiShareTemporaryNote;
+
   /// No description provided for @aiShareHistoryNote.
   ///
   /// In en, this message translates to:
@@ -26636,6 +26750,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A photo you chose before the app closed could not be kept. Choose it again if you still need it.'**
   String get chatPhotoLost;
+
+  /// Chat header: tooltip of the switch that starts a temporary chat (L2-057).
+  ///
+  /// In en, this message translates to:
+  /// **'Start a temporary chat'**
+  String get chatTemporaryStart;
+
+  /// Chat header: tooltip of the switch that ends the temporary chat (L2-057).
+  ///
+  /// In en, this message translates to:
+  /// **'End the temporary chat'**
+  String get chatTemporaryEnd;
+
+  /// Chat: line under the header while a temporary chat is on (L2-057).
+  ///
+  /// In en, this message translates to:
+  /// **'Temporary chat: when you leave it, nothing of it stays on this phone. What you save yourself stays, without these words.'**
+  String get chatTemporaryBanner;
+
+  /// Chat: who receives the words of a temporary chat when online AI is off (L2-057).
+  ///
+  /// In en, this message translates to:
+  /// **'Your words go to no one: they are read on this phone only.'**
+  String get chatTemporaryToPhone;
+
+  /// Chat: who receives the words of a temporary chat when online AI is on, and what the server keeps (L2-057).
+  ///
+  /// In en, this message translates to:
+  /// **'Your words go to the online AI only when you agree for each message. The LifeOS server keeps no text and no fingerprint of it; for your daily limit it keeps only each request\'s account, id, sign-in session, time, kind, plan, price list, length in tokens, cost and whether it finished.'**
+  String get chatTemporaryToAi;
+
+  /// Chat: a temporary chat does not keep a note for later (L2-057).
+  ///
+  /// In en, this message translates to:
+  /// **'Not kept: a temporary chat keeps nothing for later. Say it again in a normal chat if you want it saved.'**
+  String get chatTemporaryNotKept;
 
   /// No description provided for @chatVoiceStart.
   ///
@@ -28623,6 +28773,12 @@ abstract class AppLocalizations {
   /// **'{seconds, plural, one{Try again in about 1 second.} other{Try again in about {seconds} seconds.}}'**
   String appFailureRateLimitedActionAfter(int seconds);
 
+  /// Action line of the 'too many requests' message when the server said to wait two minutes or more (an earlier request of the account is still open; at most ten minutes). Whole minutes, rounded up.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes, plural, one{Try again in about 1 minute.} other{Try again in about {minutes} minutes.}}'**
+  String appFailureRateLimitedActionAfterMinutes(int minutes);
+
   /// Onboarding water step: screen reader label for a cup button. water is the localized word for water, amount is the already-formatted number of millilitres.
   ///
   /// In en, this message translates to:
@@ -29078,6 +29234,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Neck'**
   String get storyBodyNeck;
+
+  /// Story confirm strip: choice of pulse measure, a pulse (heart rate).
+  ///
+  /// In en, this message translates to:
+  /// **'Pulse'**
+  String get storyVitalsPulse;
+
+  /// Story confirm strip: choice of pulse measure, a resting pulse.
+  ///
+  /// In en, this message translates to:
+  /// **'Resting pulse'**
+  String get storyVitalsRestingPulse;
+
+  /// Story confirm strip: a blood pressure reading (upper and lower number).
+  ///
+  /// In en, this message translates to:
+  /// **'Blood pressure'**
+  String get storyVitalsPressure;
 
   /// L2-151: source status row above the confirm strip.
   ///
@@ -29685,6 +29859,66 @@ abstract class AppLocalizations {
   /// **'No charge day was said; it stays empty until you give one.'**
   String get storySubscriptionNoDay;
 
+  /// L2-079: confirm strip item of a portfolio holding from chat: its name and the quantity told (already formatted, with gram for gold).
+  ///
+  /// In en, this message translates to:
+  /// **'Holding: {name} · {quantity}'**
+  String storyPortfolioTitle(String name, String quantity);
+
+  /// L2-079: the money of a holding is only the amount the person told (paid per unit, in all, or worth); the app looks up no market price and claims none.
+  ///
+  /// In en, this message translates to:
+  /// **'This is the amount you told. LifeOS looks up no market price.'**
+  String get storyPortfolioToldValue;
+
+  /// L2-079: the portfolio is kept in one currency (the profile currency); an amount in another currency cannot be saved and is not converted.
+  ///
+  /// In en, this message translates to:
+  /// **'Your portfolio is kept in {currency}. Give the amount in {currency}; nothing is converted.'**
+  String storyPortfolioOtherCurrency(String currency);
+
+  /// L2-079: a holding of the same name is already saved; the person replaces the told values or keeps it. A second one is not made.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is already in your portfolio. Replace what you told or keep it; a second one is not made.'**
+  String storyPortfolioExists(String name);
+
+  /// L2-067: confirm strip item of a thing bought now (a vehicle, an appliance, electronics), with the name from the person's words.
+  ///
+  /// In en, this message translates to:
+  /// **'New thing: {name}'**
+  String storyAssetThingTitle(String name);
+
+  /// L2-067: confirm strip item of a warranty end date of a saved thing; the date is already formatted.
+  ///
+  /// In en, this message translates to:
+  /// **'Warranty of {name} until {date}'**
+  String storyAssetWarrantyTitle(String name, String date);
+
+  /// L2-067: confirm strip item of a maintenance reminder of a saved thing; due is the formatted day or distance.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder for {name}: {due}'**
+  String storyAssetReminderTitle(String name, String due);
+
+  /// L2-067: the words name two or more of the person's things (or none by name); the person chooses which one. Nothing is saved before.
+  ///
+  /// In en, this message translates to:
+  /// **'Which of your things is it? Nothing is saved until you choose one.'**
+  String get storyAssetChooseThing;
+
+  /// L2-067: the person has no saved thing a warranty date or reminder could go to; nothing was saved.
+  ///
+  /// In en, this message translates to:
+  /// **'None of your things fits. Add the thing first; nothing was saved.'**
+  String get storyAssetNoThing;
+
+  /// L2-067: the thing already has an open reminder of this kind; replace its date or keep it. A second one is not made.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} already has this reminder. Replace its date or keep it; a second one is not made.'**
+  String storyAssetOneReminder(String name);
+
   /// Chat suggestion strip, study session: what was studied is a course, a class or a lesson.
   ///
   /// In en, this message translates to:
@@ -29780,6 +30014,216 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This is saved only when it finishes one of your open tasks.'**
   String get storyTaskCloseOnly;
+
+  /// No description provided for @recordsPdfButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Create readable PDF'**
+  String get recordsPdfButton;
+
+  /// No description provided for @recordsPdfHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Or get all your records as one PDF to read or print: grouped by kind and day, free and not encrypted.'**
+  String get recordsPdfHint;
+
+  /// No description provided for @recordsPdfExportRow.
+  ///
+  /// In en, this message translates to:
+  /// **'Readable PDF of all my records (free)'**
+  String get recordsPdfExportRow;
+
+  /// No description provided for @recordsPdfTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My records'**
+  String get recordsPdfTitle;
+
+  /// No description provided for @recordsPdfFileIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'This file holds your own records from LifeOS. It is not encrypted: keep it somewhere safe.'**
+  String get recordsPdfFileIntro;
+
+  /// No description provided for @recordsPdfCreatedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Created {date}'**
+  String recordsPdfCreatedOn(String date);
+
+  /// No description provided for @recordsPdfContents.
+  ///
+  /// In en, this message translates to:
+  /// **'Contents'**
+  String get recordsPdfContents;
+
+  /// No description provided for @recordsPdfRecordCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} record} other{{count} records}}'**
+  String recordsPdfRecordCount(int count);
+
+  /// No description provided for @recordsPdfGroupProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get recordsPdfGroupProfile;
+
+  /// No description provided for @recordsPdfGroupToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Days, notes and summaries'**
+  String get recordsPdfGroupToday;
+
+  /// No description provided for @recordsPdfGroupRoutines.
+  ///
+  /// In en, this message translates to:
+  /// **'Routines and habits'**
+  String get recordsPdfGroupRoutines;
+
+  /// No description provided for @recordsPdfGroupGoals.
+  ///
+  /// In en, this message translates to:
+  /// **'Goals'**
+  String get recordsPdfGroupGoals;
+
+  /// No description provided for @recordsPdfGroupHealth.
+  ///
+  /// In en, this message translates to:
+  /// **'Health'**
+  String get recordsPdfGroupHealth;
+
+  /// No description provided for @recordsPdfGroupNutrition.
+  ///
+  /// In en, this message translates to:
+  /// **'Nutrition'**
+  String get recordsPdfGroupNutrition;
+
+  /// No description provided for @recordsPdfGroupEducation.
+  ///
+  /// In en, this message translates to:
+  /// **'Learning'**
+  String get recordsPdfGroupEducation;
+
+  /// No description provided for @recordsPdfGroupFinance.
+  ///
+  /// In en, this message translates to:
+  /// **'Money'**
+  String get recordsPdfGroupFinance;
+
+  /// No description provided for @recordsPdfGroupBelongings.
+  ///
+  /// In en, this message translates to:
+  /// **'Belongings and vehicles'**
+  String get recordsPdfGroupBelongings;
+
+  /// No description provided for @recordsPdfGroupMemory.
+  ///
+  /// In en, this message translates to:
+  /// **'Memory'**
+  String get recordsPdfGroupMemory;
+
+  /// No description provided for @recordsPdfGroupRecords.
+  ///
+  /// In en, this message translates to:
+  /// **'Records'**
+  String get recordsPdfGroupRecords;
+
+  /// No description provided for @recordsPdfGroupSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get recordsPdfGroupSettings;
+
+  /// No description provided for @recordsPdfGroupHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'History and kept copies'**
+  String get recordsPdfGroupHistory;
+
+  /// No description provided for @recordsPdfGroupOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other records'**
+  String get recordsPdfGroupOther;
+
+  /// No description provided for @recordsPdfNoDate.
+  ///
+  /// In en, this message translates to:
+  /// **'No date'**
+  String get recordsPdfNoDate;
+
+  /// No description provided for @recordsPdfDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted'**
+  String get recordsPdfDeleted;
+
+  /// No description provided for @recordsPdfNotInFile.
+  ///
+  /// In en, this message translates to:
+  /// **'not in this file'**
+  String get recordsPdfNotInFile;
+
+  /// No description provided for @recordsPdfBinary.
+  ///
+  /// In en, this message translates to:
+  /// **'file content (in the ZIP export)'**
+  String get recordsPdfBinary;
+
+  /// No description provided for @recordsPdfUnreadableValue.
+  ///
+  /// In en, this message translates to:
+  /// **'could not be read (in the ZIP export)'**
+  String get recordsPdfUnreadableValue;
+
+  /// No description provided for @recordsPdfUnmapped.
+  ///
+  /// In en, this message translates to:
+  /// **'These kinds have no place yet; their records are under \"Other records\":'**
+  String get recordsPdfUnmapped;
+
+  /// No description provided for @recordsPdfIncomplete.
+  ///
+  /// In en, this message translates to:
+  /// **'These kinds could not be read and are not in this file:'**
+  String get recordsPdfIncomplete;
+
+  /// No description provided for @recordsPdfYes.
+  ///
+  /// In en, this message translates to:
+  /// **'yes'**
+  String get recordsPdfYes;
+
+  /// No description provided for @recordsPdfNo.
+  ///
+  /// In en, this message translates to:
+  /// **'no'**
+  String get recordsPdfNo;
+
+  /// No description provided for @recordsPdfScriptNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Some text uses a script this PDF cannot draw. The readable ZIP export holds it exactly.'**
+  String get recordsPdfScriptNote;
+
+  /// No description provided for @searchTabRecords.
+  ///
+  /// In en, this message translates to:
+  /// **'History ({count})'**
+  String searchTabRecords(int count);
+
+  /// No description provided for @searchRecordGone.
+  ///
+  /// In en, this message translates to:
+  /// **'This record can no longer be shown.'**
+  String get searchRecordGone;
+
+  /// No description provided for @searchRecordRelated.
+  ///
+  /// In en, this message translates to:
+  /// **'Related records'**
+  String get searchRecordRelated;
 }
 
 class _AppLocalizationsDelegate

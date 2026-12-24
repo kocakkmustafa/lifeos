@@ -6516,12 +6516,76 @@ class AppLocalizationsPt extends AppLocalizations {
       'Fonte: seus registros confirmados daquele dia.';
 
   @override
+  String get onThisDayShowFeelings => 'Mostrar como eu me sentia naquele dia';
+
+  @override
   String memoryAddedLine(String sentence) {
     return 'Adicionado à memória: $sentence';
   }
 
   @override
   String get memoryAddedUndo => 'Desfazer';
+
+  @override
+  String memoryProposalLine(String sentence) {
+    return 'Manter na memória? $sentence';
+  }
+
+  @override
+  String get memoryProposalKeep => 'Manter';
+
+  @override
+  String get memoryProposalNo => 'Não';
+
+  @override
+  String get memoryFactPending => 'Sugerido, fora da memória até você manter';
+
+  @override
+  String get memoryFactUnsupported =>
+      'Os números não sustentam mais isso · não usado';
+
+  @override
+  String get memoryFactKept =>
+      'Aprendido com seus registros · na memória, pode apagar aqui';
+
+  @override
+  String get memoryChatKnowsNothing => 'Ainda não aprendi nada sobre você.';
+
+  @override
+  String get memoryChatKnows => 'Isto é o que sei sobre você:';
+
+  @override
+  String memoryChatForgetAsk(String fact) {
+    return 'Esquecer isto? “$fact”';
+  }
+
+  @override
+  String memoryChatCorrectAsk(String fact, String words) {
+    return 'Mudar “$fact” para “$words”?';
+  }
+
+  @override
+  String get memoryChatChoose =>
+      'Várias coisas correspondem. Qual você quer dizer?';
+
+  @override
+  String get memoryChatDone => 'Pronto. A mudança aparece na tela de memória.';
+
+  @override
+  String get memoryChatNotFound =>
+      'Nada do que sei corresponde a essas palavras. Nada mudou.';
+
+  @override
+  String get memoryChatFailed => 'Não foi possível salvar. Nada mudou.';
+
+  @override
+  String get memoryChatUnchanged => 'Tudo bem, nada mudou.';
+
+  @override
+  String get memoryChatForget => 'Esquecer';
+
+  @override
+  String get memoryChatChange => 'Mudar';
 
   @override
   String get settingsMentorSaveButton => 'Selecione um estilo';
@@ -8985,7 +9049,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String healthConnectBody(String source) {
-    return 'Leia os passos, sono, frequência cardíaca e treinos que você permitir de $source. Você controla o acesso nas configurações de saúde do dispositivo.';
+    return 'Leia os passos, sono e treinos que você permitir de $source. Você controla o acesso nas configurações de saúde do dispositivo.';
   }
 
   @override
@@ -14017,6 +14081,10 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get aiShareTemporaryNote =>
+      'Chat temporário: o servidor do LifeOS não guarda este texto nem uma impressão digital dele. Para o seu limite diário de IA guarda só, desta solicitação, a conta, o identificador, a sessão, o horário, o tipo, o plano, a tabela de preços, o tamanho em tokens, o custo e se ela terminou.';
+
+  @override
   String aiShareHistoryNote(int count) {
     return 'As últimas $count mensagens desta conversa (suas perguntas e as respostas da IA) também são enviadas como contexto. O LifeOS não as guarda no servidor.';
   }
@@ -15219,6 +15287,28 @@ class AppLocalizationsPt extends AppLocalizations {
       'Não foi possível guardar uma foto que você escolheu antes de o app fechar. Escolha de novo se ainda precisar.';
 
   @override
+  String get chatTemporaryStart => 'Iniciar um chat temporário';
+
+  @override
+  String get chatTemporaryEnd => 'Encerrar o chat temporário';
+
+  @override
+  String get chatTemporaryBanner =>
+      'Chat temporário: quando você sai, nada dele fica neste telefone. O que você mesmo salva fica, sem estas palavras.';
+
+  @override
+  String get chatTemporaryToPhone =>
+      'Suas palavras não vão para ninguém: são lidas só neste telefone.';
+
+  @override
+  String get chatTemporaryToAi =>
+      'Suas palavras vão para a IA on-line só quando você concorda para cada mensagem. O servidor do LifeOS não guarda texto nem uma impressão digital dele; para o seu limite diário guarda só, de cada solicitação, a conta, o identificador, a sessão, o horário, o tipo, o plano, a tabela de preços, o tamanho em tokens, o custo e se ela terminou.';
+
+  @override
+  String get chatTemporaryNotKept =>
+      'Não guardado: um chat temporário não guarda nada para depois. Diga de novo em um chat normal se quiser salvar.';
+
+  @override
   String get chatVoiceStart => 'Ditar';
 
   @override
@@ -16416,6 +16506,17 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String appFailureRateLimitedActionAfterMinutes(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'Tente de novo em cerca de $minutes minutos.',
+      one: 'Tente de novo em cerca de 1 minuto.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String onb2WaterCupSemantics(String water, String amount) {
     return '$water, $amount ml';
   }
@@ -16699,6 +16800,15 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get storyBodyNeck => 'Pescoço';
+
+  @override
+  String get storyVitalsPulse => 'Pulso';
+
+  @override
+  String get storyVitalsRestingPulse => 'Pulso em repouso';
+
+  @override
+  String get storyVitalsPressure => 'Pressão arterial';
 
   @override
   String get srcStateNotConnected => 'Não conectado';
@@ -17083,6 +17193,53 @@ class AppLocalizationsPt extends AppLocalizations {
       'O dia da cobrança não foi dito; fica vazio até você informar.';
 
   @override
+  String storyPortfolioTitle(String name, String quantity) {
+    return 'Investimento: $name · $quantity';
+  }
+
+  @override
+  String get storyPortfolioToldValue =>
+      'Este é o valor que você informou. O LifeOS não busca nenhum preço de mercado.';
+
+  @override
+  String storyPortfolioOtherCurrency(String currency) {
+    return 'Sua carteira é mantida em $currency. Informe o valor em $currency; nada é convertido.';
+  }
+
+  @override
+  String storyPortfolioExists(String name) {
+    return '$name já está na sua carteira. Substitua o que você informou ou mantenha; um segundo não é criado.';
+  }
+
+  @override
+  String storyAssetThingTitle(String name) {
+    return 'Novo item: $name';
+  }
+
+  @override
+  String storyAssetWarrantyTitle(String name, String date) {
+    return 'Garantia de $name até $date';
+  }
+
+  @override
+  String storyAssetReminderTitle(String name, String due) {
+    return 'Lembrete para $name: $due';
+  }
+
+  @override
+  String get storyAssetChooseThing =>
+      'Qual dos seus itens é? Nada é salvo até você escolher um.';
+
+  @override
+  String get storyAssetNoThing =>
+      'Nenhum dos seus itens corresponde. Adicione o item primeiro; nada foi salvo.';
+
+  @override
+  String storyAssetOneReminder(String name) {
+    return '$name já tem este lembrete. Substitua a data ou mantenha-a; um segundo não é criado.';
+  }
+
+  @override
   String get storyStudyTypeCourse => 'Curso';
 
   @override
@@ -17138,6 +17295,130 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get storyTaskCloseOnly =>
       'Só é salvo se concluir uma das suas tarefas em aberto.';
+
+  @override
+  String get recordsPdfButton => 'Criar PDF legível';
+
+  @override
+  String get recordsPdfHint =>
+      'Ou receba todos os seus registros em um único PDF para ler ou imprimir: agrupados por tipo e dia, grátis e sem criptografia.';
+
+  @override
+  String get recordsPdfExportRow =>
+      'PDF legível de todos os meus registros (grátis)';
+
+  @override
+  String get recordsPdfTitle => 'Meus registros';
+
+  @override
+  String get recordsPdfFileIntro =>
+      'Este arquivo contém seus próprios registros do LifeOS. Ele não é criptografado: guarde-o em um lugar seguro.';
+
+  @override
+  String recordsPdfCreatedOn(String date) {
+    return 'Criado em $date';
+  }
+
+  @override
+  String get recordsPdfContents => 'Sumário';
+
+  @override
+  String recordsPdfRecordCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count registros',
+      one: '$count registro',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recordsPdfGroupProfile => 'Perfil';
+
+  @override
+  String get recordsPdfGroupToday => 'Dias, notas e resumos';
+
+  @override
+  String get recordsPdfGroupRoutines => 'Rotinas e hábitos';
+
+  @override
+  String get recordsPdfGroupGoals => 'Metas';
+
+  @override
+  String get recordsPdfGroupHealth => 'Saúde';
+
+  @override
+  String get recordsPdfGroupNutrition => 'Nutrição';
+
+  @override
+  String get recordsPdfGroupEducation => 'Aprendizado';
+
+  @override
+  String get recordsPdfGroupFinance => 'Dinheiro';
+
+  @override
+  String get recordsPdfGroupBelongings => 'Bens e veículos';
+
+  @override
+  String get recordsPdfGroupMemory => 'Memória';
+
+  @override
+  String get recordsPdfGroupRecords => 'Registros';
+
+  @override
+  String get recordsPdfGroupSettings => 'Configurações';
+
+  @override
+  String get recordsPdfGroupHistory => 'Histórico e cópias guardadas';
+
+  @override
+  String get recordsPdfGroupOther => 'Outros registros';
+
+  @override
+  String get recordsPdfNoDate => 'Sem data';
+
+  @override
+  String get recordsPdfDeleted => 'Excluído';
+
+  @override
+  String get recordsPdfNotInFile => 'não está neste arquivo';
+
+  @override
+  String get recordsPdfBinary => 'conteúdo de arquivo (na exportação ZIP)';
+
+  @override
+  String get recordsPdfUnreadableValue =>
+      'não pôde ser lido (na exportação ZIP)';
+
+  @override
+  String get recordsPdfUnmapped =>
+      'Estes tipos ainda não têm lugar; seus registros estão em \"Outros registros\":';
+
+  @override
+  String get recordsPdfIncomplete =>
+      'Estes tipos não puderam ser lidos e não estão neste arquivo:';
+
+  @override
+  String get recordsPdfYes => 'sim';
+
+  @override
+  String get recordsPdfNo => 'não';
+
+  @override
+  String get recordsPdfScriptNote =>
+      'Parte do texto usa uma escrita que este PDF não consegue desenhar. A exportação ZIP legível a contém exatamente.';
+
+  @override
+  String searchTabRecords(int count) {
+    return 'Histórico ($count)';
+  }
+
+  @override
+  String get searchRecordGone => 'Este registro não pode mais ser exibido.';
+
+  @override
+  String get searchRecordRelated => 'Registros relacionados';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -23652,12 +23933,76 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
       'Fonte: seus registros confirmados daquele dia.';
 
   @override
+  String get onThisDayShowFeelings => 'Mostrar como eu me sentia naquele dia';
+
+  @override
   String memoryAddedLine(String sentence) {
     return 'Adicionado à memória: $sentence';
   }
 
   @override
   String get memoryAddedUndo => 'Desfazer';
+
+  @override
+  String memoryProposalLine(String sentence) {
+    return 'Manter na memória? $sentence';
+  }
+
+  @override
+  String get memoryProposalKeep => 'Manter';
+
+  @override
+  String get memoryProposalNo => 'Não';
+
+  @override
+  String get memoryFactPending => 'Sugerido, fora da memória até você manter';
+
+  @override
+  String get memoryFactUnsupported =>
+      'Os números não sustentam mais isso · não usado';
+
+  @override
+  String get memoryFactKept =>
+      'Aprendido com seus registros · na memória, pode apagar aqui';
+
+  @override
+  String get memoryChatKnowsNothing => 'Ainda não aprendi nada sobre você.';
+
+  @override
+  String get memoryChatKnows => 'Isto é o que sei sobre você:';
+
+  @override
+  String memoryChatForgetAsk(String fact) {
+    return 'Esquecer isto? “$fact”';
+  }
+
+  @override
+  String memoryChatCorrectAsk(String fact, String words) {
+    return 'Mudar “$fact” para “$words”?';
+  }
+
+  @override
+  String get memoryChatChoose =>
+      'Várias coisas correspondem. Qual você quer dizer?';
+
+  @override
+  String get memoryChatDone => 'Pronto. A mudança aparece na tela de memória.';
+
+  @override
+  String get memoryChatNotFound =>
+      'Nada do que sei corresponde a essas palavras. Nada mudou.';
+
+  @override
+  String get memoryChatFailed => 'Não foi possível salvar. Nada mudou.';
+
+  @override
+  String get memoryChatUnchanged => 'Tudo bem, nada mudou.';
+
+  @override
+  String get memoryChatForget => 'Esquecer';
+
+  @override
+  String get memoryChatChange => 'Mudar';
 
   @override
   String get settingsMentorSaveButton => 'Selecione um estilo';
@@ -26121,7 +26466,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String healthConnectBody(String source) {
-    return 'Leia os passos, sono, frequência cardíaca e treinos que você permitir de $source. Você controla o acesso nas configurações de saúde do dispositivo.';
+    return 'Leia os passos, sono e treinos que você permitir de $source. Você controla o acesso nas configurações de saúde do dispositivo.';
   }
 
   @override
@@ -31153,6 +31498,10 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   }
 
   @override
+  String get aiShareTemporaryNote =>
+      'Chat temporário: o servidor do LifeOS não guarda este texto nem uma impressão digital dele. Para o seu limite diário de IA guarda só, desta solicitação, a conta, o identificador, a sessão, o horário, o tipo, o plano, a tabela de preços, o tamanho em tokens, o custo e se ela terminou.';
+
+  @override
   String aiShareHistoryNote(int count) {
     return 'As últimas $count mensagens desta conversa (suas perguntas e as respostas da IA) também são enviadas como contexto. O LifeOS não as guarda no servidor.';
   }
@@ -32355,6 +32704,28 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
       'Não foi possível guardar uma foto que você escolheu antes de o app fechar. Escolha de novo se ainda precisar.';
 
   @override
+  String get chatTemporaryStart => 'Iniciar um chat temporário';
+
+  @override
+  String get chatTemporaryEnd => 'Encerrar o chat temporário';
+
+  @override
+  String get chatTemporaryBanner =>
+      'Chat temporário: quando você sai, nada dele fica neste telefone. O que você mesmo salva fica, sem estas palavras.';
+
+  @override
+  String get chatTemporaryToPhone =>
+      'Suas palavras não vão para ninguém: são lidas só neste telefone.';
+
+  @override
+  String get chatTemporaryToAi =>
+      'Suas palavras vão para a IA on-line só quando você concorda para cada mensagem. O servidor do LifeOS não guarda texto nem uma impressão digital dele; para o seu limite diário guarda só, de cada solicitação, a conta, o identificador, a sessão, o horário, o tipo, o plano, a tabela de preços, o tamanho em tokens, o custo e se ela terminou.';
+
+  @override
+  String get chatTemporaryNotKept =>
+      'Não guardado: um chat temporário não guarda nada para depois. Diga de novo em um chat normal se quiser salvar.';
+
+  @override
   String get chatVoiceStart => 'Ditar';
 
   @override
@@ -33552,6 +33923,17 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   }
 
   @override
+  String appFailureRateLimitedActionAfterMinutes(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'Tente de novo em cerca de $minutes minutos.',
+      one: 'Tente de novo em cerca de 1 minuto.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String onb2WaterCupSemantics(String water, String amount) {
     return '$water, $amount ml';
   }
@@ -33835,6 +34217,15 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get storyBodyNeck => 'Pescoço';
+
+  @override
+  String get storyVitalsPulse => 'Pulso';
+
+  @override
+  String get storyVitalsRestingPulse => 'Pulso em repouso';
+
+  @override
+  String get storyVitalsPressure => 'Pressão arterial';
 
   @override
   String get srcStateNotConnected => 'Não conectado';
@@ -34219,6 +34610,53 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
       'O dia da cobrança não foi dito; fica vazio até você informar.';
 
   @override
+  String storyPortfolioTitle(String name, String quantity) {
+    return 'Investimento: $name · $quantity';
+  }
+
+  @override
+  String get storyPortfolioToldValue =>
+      'Este é o valor que você informou. O LifeOS não busca nenhum preço de mercado.';
+
+  @override
+  String storyPortfolioOtherCurrency(String currency) {
+    return 'Sua carteira é mantida em $currency. Informe o valor em $currency; nada é convertido.';
+  }
+
+  @override
+  String storyPortfolioExists(String name) {
+    return '$name já está na sua carteira. Substitua o que você informou ou mantenha; um segundo não é criado.';
+  }
+
+  @override
+  String storyAssetThingTitle(String name) {
+    return 'Novo item: $name';
+  }
+
+  @override
+  String storyAssetWarrantyTitle(String name, String date) {
+    return 'Garantia de $name até $date';
+  }
+
+  @override
+  String storyAssetReminderTitle(String name, String due) {
+    return 'Lembrete para $name: $due';
+  }
+
+  @override
+  String get storyAssetChooseThing =>
+      'Qual dos seus itens é? Nada é salvo até você escolher um.';
+
+  @override
+  String get storyAssetNoThing =>
+      'Nenhum dos seus itens corresponde. Adicione o item primeiro; nada foi salvo.';
+
+  @override
+  String storyAssetOneReminder(String name) {
+    return '$name já tem este lembrete. Substitua a data ou mantenha-a; um segundo não é criado.';
+  }
+
+  @override
   String get storyStudyTypeCourse => 'Curso';
 
   @override
@@ -34274,4 +34712,128 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get storyTaskCloseOnly =>
       'Só é salvo se concluir uma das suas tarefas em aberto.';
+
+  @override
+  String get recordsPdfButton => 'Criar PDF legível';
+
+  @override
+  String get recordsPdfHint =>
+      'Ou receba todos os seus registros em um único PDF para ler ou imprimir: agrupados por tipo e dia, grátis e sem criptografia.';
+
+  @override
+  String get recordsPdfExportRow =>
+      'PDF legível de todos os meus registros (grátis)';
+
+  @override
+  String get recordsPdfTitle => 'Meus registros';
+
+  @override
+  String get recordsPdfFileIntro =>
+      'Este arquivo contém seus próprios registros do LifeOS. Ele não é criptografado: guarde-o em um lugar seguro.';
+
+  @override
+  String recordsPdfCreatedOn(String date) {
+    return 'Criado em $date';
+  }
+
+  @override
+  String get recordsPdfContents => 'Sumário';
+
+  @override
+  String recordsPdfRecordCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count registros',
+      one: '$count registro',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recordsPdfGroupProfile => 'Perfil';
+
+  @override
+  String get recordsPdfGroupToday => 'Dias, notas e resumos';
+
+  @override
+  String get recordsPdfGroupRoutines => 'Rotinas e hábitos';
+
+  @override
+  String get recordsPdfGroupGoals => 'Metas';
+
+  @override
+  String get recordsPdfGroupHealth => 'Saúde';
+
+  @override
+  String get recordsPdfGroupNutrition => 'Nutrição';
+
+  @override
+  String get recordsPdfGroupEducation => 'Aprendizado';
+
+  @override
+  String get recordsPdfGroupFinance => 'Dinheiro';
+
+  @override
+  String get recordsPdfGroupBelongings => 'Bens e veículos';
+
+  @override
+  String get recordsPdfGroupMemory => 'Memória';
+
+  @override
+  String get recordsPdfGroupRecords => 'Registros';
+
+  @override
+  String get recordsPdfGroupSettings => 'Configurações';
+
+  @override
+  String get recordsPdfGroupHistory => 'Histórico e cópias guardadas';
+
+  @override
+  String get recordsPdfGroupOther => 'Outros registros';
+
+  @override
+  String get recordsPdfNoDate => 'Sem data';
+
+  @override
+  String get recordsPdfDeleted => 'Excluído';
+
+  @override
+  String get recordsPdfNotInFile => 'não está neste arquivo';
+
+  @override
+  String get recordsPdfBinary => 'conteúdo de arquivo (na exportação ZIP)';
+
+  @override
+  String get recordsPdfUnreadableValue =>
+      'não pôde ser lido (na exportação ZIP)';
+
+  @override
+  String get recordsPdfUnmapped =>
+      'Estes tipos ainda não têm lugar; seus registros estão em \"Outros registros\":';
+
+  @override
+  String get recordsPdfIncomplete =>
+      'Estes tipos não puderam ser lidos e não estão neste arquivo:';
+
+  @override
+  String get recordsPdfYes => 'sim';
+
+  @override
+  String get recordsPdfNo => 'não';
+
+  @override
+  String get recordsPdfScriptNote =>
+      'Parte do texto usa uma escrita que este PDF não consegue desenhar. A exportação ZIP legível a contém exatamente.';
+
+  @override
+  String searchTabRecords(int count) {
+    return 'Histórico ($count)';
+  }
+
+  @override
+  String get searchRecordGone => 'Este registro não pode mais ser exibido.';
+
+  @override
+  String get searchRecordRelated => 'Registros relacionados';
 }

@@ -6,7 +6,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
 
 import 'package:lifeos/core/services/scope_service.dart';
-import 'package:lifeos/core/storage/guest_data_claim.dart';
 import 'package:lifeos/core/storage/guest_legacy_rows.dart';
 import 'package:lifeos/core/storage/guest_memory_job.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
@@ -48,14 +47,9 @@ class MemoryFactsService {
 
   /// YENI-80a: rows written before per-account keys (key == plain id) go to
   /// the one account the device knows, else stay hidden from everyone.
-  static String? _resolveLegacyOwner(String scope) {
-    GuestLegacyRows.settleWaiting();
-    return LegacyScopeClaim.resolve(
-      currentScope: scope,
-      metaKey: GuestDataClaim.memoryLegacyMetaKey,
-      tokenOf: (s) => s,
-    );
-  }
+  /// One decision with the people cards (L2-083).
+  static String? _resolveLegacyOwner(String scope) =>
+      GuestLegacyRows.memoryOwnerOf(scope);
 
   /// Current scope; null (fail closed: read and write nothing) if unknown.
   String? _scope() {
@@ -150,28 +144,43 @@ class MemoryFactsService {
   /// most recently used go first. They stay in the guest area untouched.
   /// Deleted rows move along: a rejected insight stays rejected and a deleted
   /// fact still expires.
-  List<({String from, String to, bool active})> _movable(
+  List<({String from, String to, bool active, bool overOffer})> _movable(
     Box<Map> box,
     String to,
   ) {
     bool active(Map raw) => raw['deleted'] != true;
+    // L2-099: an offer is not memory. It takes no room, its sentence blocks
+    // nothing, and the guest's decision on the same relation (kept, or a no)
+    // replaces the account's open offer.
+    bool offer(Map raw) => active(raw) && raw['pending'] == true;
     final theirs = _rows(box, to).values;
+    final offers = {
+      for (final raw in theirs)
+        if (offer(raw)) raw['id'],
+    };
     final ids = {for (final raw in theirs) raw['id']};
     final sentences = {
       for (final raw in theirs)
-        if (active(raw)) raw['content'],
+        if (active(raw) && !offer(raw)) raw['content'],
     };
-    var room = maxFacts - theirs.where(active).length;
+    var room =
+        maxFacts - theirs.where((raw) => active(raw) && !offer(raw)).length;
     String used(Map raw) => '${raw['lastUsedAt'] ?? raw['addedAt']}';
     final mine = _rows(box, ScopeService.guestScope).entries.toList()
       ..sort((a, b) => used(b.value).compareTo(used(a.value)));
-    final out = <({String from, String to, bool active})>[];
+    final out = <({String from, String to, bool active, bool overOffer})>[];
     for (final MapEntry(:key, value: raw) in mine) {
-      if (!ids.add(raw['id'])) continue;
-      final live = active(raw);
+      final overOffer = offers.contains(raw['id']) && !offer(raw);
+      if (!ids.add(raw['id']) && !overOffer) continue;
+      final live = active(raw) && !offer(raw);
       if (live && (room <= 0 || !sentences.add(raw['content']))) continue;
       if (live) room--;
-      out.add((from: key, to: _key(to, raw['id'] as String), active: live));
+      out.add((
+        from: key,
+        to: _key(to, raw['id'] as String),
+        active: live,
+        overOffer: overOffer,
+      ));
     }
     return out;
   }
@@ -191,6 +200,9 @@ class MemoryFactsService {
       if (ScopeKeyMove.deepEq(there, raw)) await box.delete(key);
     }
     for (final row in _movable(box, job.scope)) {
+      // L2-099: the account's open offer gives way; cut here, the next run
+      // finds the id free and moves the guest's row.
+      if (row.overOffer) await box.delete(row.to);
       if (!await ScopeKeyMove.moveKey(box, row.from, row.to)) {
         throw StateError('Guest memory fact could not be moved');
       }
@@ -207,10 +219,9 @@ class MemoryFactsService {
     final box = _box();
     if (box == null || !box.isOpen) return null;
     final facts = _movable(box, scope).where((row) => row.active).length;
-    final visible = _mine(
-      box,
-      ScopeService.guestScope,
-    ).values.where((raw) => raw['deleted'] != true).length;
+    final visible = _mine(box, ScopeService.guestScope).values
+        .where((raw) => raw['deleted'] != true && raw['pending'] != true)
+        .length;
     return (
       job: GuestMemoryJob.read(box, scope),
       facts: facts,
@@ -235,11 +246,13 @@ class MemoryFactsService {
   }
 
   /// Writes the "move" answer of [scope], about the brain cells [cells]
-  /// (stored id -> version). An unfinished job is returned as it is; null while
+  /// (stored id -> version) and the people cards [people] (L2-083). An
+  /// unfinished job is returned as it is; null while
   /// another account's move is unfinished.
   Future<GuestMemoryJob?> beginGuestMove(
     String scope, {
     Map<String, String>? cells,
+    List<String>? people,
   }) => _serial(() async {
     final box = _guestMoveBox(scope);
     for (final job in GuestMemoryJob.unfinished(box)) {
@@ -250,6 +263,7 @@ class MemoryFactsService {
       answer: GuestMemoryAnswer.moving,
       at: DateTime.now(),
       cells: cells,
+      people: people,
     );
     await job.save(box);
     return job;
@@ -310,6 +324,11 @@ class MemoryFactsService {
   /// must never call another queued method (it would wait for itself).
   static Future<void> _queueTail = Future<void>.value();
 
+  /// Tests: a widget test's queue lives in its fake clock zone and would never
+  /// run in the next test; each test starts with an empty queue.
+  @visibleForTesting
+  static void resetQueueForTest() => _queueTail = Future<void>.value();
+
   Future<T> _serial<T>(Future<T> Function() action) {
     final result = _queueTail.then((_) => _lifetime.run(action));
     _queueTail = result.then<void>((_) {}, onError: (Object _) {});
@@ -355,10 +374,12 @@ class MemoryFactsService {
     final scope = _scope();
     if (box == null || scope == null) return const [];
     await _adoptLegacy(box, scope);
+    // L2-099: a relation offered and not kept, or one the numbers no longer
+    // carry, is not memory.
     final picked = _activeFacts(
       box,
       scope,
-    ).take(limit ?? promptInjectionLimit).toList();
+    ).where((f) => f.inUse).take(limit ?? promptInjectionLimit).toList();
     final now = DateTime.now().toIso8601String();
     for (final fact in picked) {
       await box.put(
@@ -374,6 +395,7 @@ class MemoryFactsService {
     required String content,
     String? category,
     double confidence = 1.0,
+    String? onlyScope,
   }) => _serial(() async {
     final trimmed = content.trim();
     if (trimmed.isEmpty) {
@@ -387,13 +409,19 @@ class MemoryFactsService {
     if (box == null || scope == null) {
       throw StateError('Memory facts box is not open.');
     }
+    // L2-096: a write meant for one owner never lands in another's memory.
+    if (onlyScope != null && scope != onlyScope) {
+      throw StateError('Memory owner changed.');
+    }
     await _adoptLegacy(box, scope);
 
     // Merge: if a non-deleted fact has identical content, bump its confidence
     // toward 1.0 instead of duplicating.
     for (final raw in _mine(box, scope).values) {
       final existing = MemoryFact.fromMap(raw);
-      if (!existing.deleted && existing.content == trimmed) {
+      // L2-099: the person's own words never join an offer or a relation
+      // the numbers no longer carry: those are not in use.
+      if (existing.inUse && existing.content == trimmed) {
         final merged = existing.copyWith(
           confidence: (existing.confidence + confidence)
               .clamp(0.0, 1.0)
@@ -425,10 +453,12 @@ class MemoryFactsService {
   /// v2 L-087: dönüş YAZMANIN sonucudur — yok sayan çağıran, silinmemiş
   /// bir kaydı 'silindi' gösterir (KVKK silme hakkı sahte onaya döner).
   @useResult
-  Future<bool> delete(String id) => _serial(() async {
+  /// [onlyScope]: written only while that owner is signed in (L2-096).
+  Future<bool> delete(String id, {String? onlyScope}) => _serial(() async {
     final box = _box();
     final scope = _scope();
     if (box == null || scope == null) return false;
+    if (onlyScope != null && scope != onlyScope) return false;
     await _adoptLegacy(box, scope);
     final raw = box.get(_rowKey(box, scope, id));
     if (raw == null) return false;
@@ -536,26 +566,29 @@ class MemoryFactsService {
   }
 
   /// Updates the content of an existing fact.
-  Future<bool> edit(String id, String newContent) => _serial(() async {
-    final trimmed = newContent.trim();
-    if (trimmed.isEmpty) {
-      throw ArgumentError('Memory fact content cannot be empty.');
-    }
-    final box = _box();
-    final scope = _scope();
-    if (box == null || scope == null) return false;
-    await _adoptLegacy(box, scope);
-    final raw = box.get(_rowKey(box, scope, id));
-    if (raw == null) return false;
-    final existing = MemoryFact.fromMap(raw);
-    // A tombstone or rejection marker never gets content back.
-    if (existing.deleted) return false;
-    await box.put(
-      _rowKey(box, scope, id),
-      existing.copyWith(content: trimmed).toMap(),
-    );
-    return true;
-  });
+  /// [onlyScope]: written only while that owner is signed in (L2-096).
+  Future<bool> edit(String id, String newContent, {String? onlyScope}) =>
+      _serial(() async {
+        final trimmed = newContent.trim();
+        if (trimmed.isEmpty) {
+          throw ArgumentError('Memory fact content cannot be empty.');
+        }
+        final box = _box();
+        final scope = _scope();
+        if (box == null || scope == null) return false;
+        if (onlyScope != null && scope != onlyScope) return false;
+        await _adoptLegacy(box, scope);
+        final raw = box.get(_rowKey(box, scope, id));
+        if (raw == null) return false;
+        final existing = MemoryFact.fromMap(raw);
+        // A tombstone or rejection marker never gets content back.
+        if (existing.deleted) return false;
+        await box.put(
+          _rowKey(box, scope, id),
+          existing.copyWith(content: trimmed).toMap(),
+        );
+        return true;
+      });
 
   /// F3.1 — türetilmiş olguları kaynağın şu anki haliyle eşitler.
   ///
@@ -589,9 +622,39 @@ class MemoryFactsService {
       if (raw != null) {
         final existing = MemoryFact.fromMap(raw);
         if (existing.deleted) continue; // kullanıcı reddetti
+        // L2-099: the person kept one direction. When the numbers now point
+        // the other way, the kept sentence is not rewritten into a claim
+        // nobody approved: it stays as it was, marked, and is not used.
+        // A row from before the direction was stored says it in its sentence.
+        final kept =
+            existing.positive ??
+            (existing.content.contains('tends to be lower')
+                ? false
+                : existing.content.contains('tends to be higher')
+                ? true
+                : null);
+        if (!existing.pending &&
+            kept != null &&
+            fact.positive != null &&
+            kept != fact.positive) {
+          if (!existing.unsupported) {
+            await box.put(
+              _rowKey(box, scope, fact.id),
+              existing.copyWith(unsupported: true).toMap(),
+            );
+            changes++;
+          }
+          continue;
+        }
+        // L2-099: an offer stays an offer and a kept relation stays kept;
+        // a kept one the numbers carry again is in use again (the person's
+        // yes stands, it is never turned back into an offer that could
+        // lapse).
+        final pending = existing.pending;
         if (existing.content == fact.content &&
             existing.sensitive == fact.sensitive &&
-            existing.confidence == fact.confidence) {
+            existing.confidence == fact.confidence &&
+            !existing.unsupported) {
           continue;
         }
         await box.put(
@@ -600,29 +663,71 @@ class MemoryFactsService {
             ...fact.toMap(),
             'addedAt': existing.addedAt,
             'lastUsedAt': existing.lastUsedAt,
+            if (pending) 'pending': true,
           }).toMap(),
         );
       } else {
-        await box.put(_rowKey(box, scope, fact.id), fact.toMap());
+        // L2-099: a new relation is only offered; memory takes it when the
+        // person keeps it ([approveDerived]).
+        await box.put(
+          _rowKey(box, scope, fact.id),
+          MemoryFact.fromMap({...fact.toMap(), 'pending': true}).toMap(),
+        );
       }
       changes++;
     }
     // Mezar taşı (kullanıcı reddi) burada silinmez: ilişki geçici olarak
     // kapı dışına düşüp sonra geri gelirse reddedilen olgu yeniden
     // yazılmasın. Süresi dolan mezar taşı içeriksiz işarete döner (YENİ-61c).
-    final stale = [
-      for (final raw in _mine(box, scope).values)
-        if (raw['derivedKey'] != null && !keep.contains(raw['id']))
-          if (MemoryFact.fromMap(raw) case final f
-              when !f.deleted && !(hold?.call(f) ?? false))
-            raw['id'],
-    ];
-    for (final id in stale) {
-      await box.delete(_rowKey(box, scope, id as String));
+    // L2-099: a relation the numbers no longer carry: an offer nobody kept
+    // goes (it was never memory); a kept one stays, marked, and is not used.
+    for (final raw in _mine(box, scope).values.toList()) {
+      if (raw['derivedKey'] == null || keep.contains(raw['id'])) continue;
+      final f = MemoryFact.fromMap(raw);
+      if (f.deleted || (hold?.call(f) ?? false) || f.unsupported) continue;
+      if (f.pending) {
+        await box.delete(_rowKey(box, scope, f.id));
+      } else {
+        await box.put(
+          _rowKey(box, scope, f.id),
+          f.copyWith(unsupported: true).toMap(),
+        );
+      }
       changes++;
     }
     return changes;
   });
+
+  /// L2-099: the person keeps an offered relation; from now on it is memory.
+  /// False when there is no such offer (kept already, rejected, gone).
+  Future<bool> approveDerived(String id) => _serial(() async {
+    final box = _box();
+    final scope = _scope();
+    if (box == null || !box.isOpen || scope == null) return false;
+    await _adoptLegacy(box, scope);
+    final raw = box.get(_rowKey(box, scope, id));
+    if (raw == null) return false;
+    final f = MemoryFact.fromMap(raw);
+    if (!f.isDerived || f.deleted || !f.pending) return false;
+    await box.put(_rowKey(box, scope, id), f.copyWith(pending: false).toMap());
+    // Kept, it counts like every other fact under [maxFacts].
+    await _maybeEvict(box, scope, keepId: id);
+    return true;
+  });
+
+  /// L2-099: ids of every derived row stored here, also rejected ones. The
+  /// derivation lets these through its limit, so new offers never push a
+  /// relation the person already decided on out of the list.
+  Set<String> decidedDerivedIds() {
+    final box = _box();
+    final scope = _scope();
+    if (box == null || !box.isOpen || scope == null) return const {};
+    return {
+      for (final raw in _mine(box, scope).values)
+        if (raw['derivedKey'] != null && raw['pending'] != true)
+          raw['id'] as String,
+    };
+  }
 
   /// Bir kategori kapatılınca o kategorinin türetilmiş olguları hemen ve
   /// kalıcı silinir (kategori kapalıyken yeniden türetilmez).
@@ -676,7 +781,11 @@ class MemoryFactsService {
     String scope, {
     required String keepId,
   }) async {
-    final active = _activeFacts(box, scope);
+    // L2-099: offers are not memory; they never push a kept fact out.
+    final active = [
+      for (final f in _activeFacts(box, scope))
+        if (!f.pending) f,
+    ];
     final excess = active.length - maxFacts;
     if (excess <= 0) return;
     // A prior failed eviction may have left overflow. Keep this confirmed

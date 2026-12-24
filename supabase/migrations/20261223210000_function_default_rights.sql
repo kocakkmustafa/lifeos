@@ -9,7 +9,7 @@
 -- in 20261223000000 it is narrowed by name where needed.
 --
 -- Also, nothing of the app needs them:
---   * GraphQL is closed to the client roles (the app reads through the REST API);
+--   * GraphQL is switched off (the app reads through the REST API);
 --   * public.consume_household_invitation is no longer callable by a signed-in
 --     user; no screen calls it, household sharing is not part of the app. The
 --     server role keeps it.
@@ -40,13 +40,8 @@ END $$;
 
 REVOKE EXECUTE ON FUNCTION public.consume_household_invitation(text) FROM PUBLIC, anon, authenticated;
 
-DO $$
-DECLARE
-  s text;
-BEGIN
-  FOREACH s IN ARRAY ARRAY['graphql', 'graphql_public'] LOOP
-    IF to_regnamespace(s) IS NOT NULL THEN
-      EXECUTE format('REVOKE USAGE ON SCHEMA %I FROM anon, authenticated', s);
-    END IF;
-  END LOOP;
-END $$;
+-- GraphQL: its schemas and their rights belong to the platform, whose way to
+-- switch it off is to drop the extension; its entry point in graphql_public is
+-- then replaced by the platform's placeholder, which only answers that GraphQL
+-- is off.
+DROP EXTENSION IF EXISTS pg_graphql;

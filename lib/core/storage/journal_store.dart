@@ -4,6 +4,7 @@ import 'package:hive_ce/hive.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/guest_data_claim.dart';
 import 'package:lifeos/core/storage/scope_key_move.dart';
+import 'package:lifeos/core/storage/people_card_keys.dart';
 
 /// LIFE-249: günlük listesi (ana kutudaki `journal_entries`) HESABA bağlıdır.
 ///
@@ -132,5 +133,28 @@ class JournalStore {
     });
     _tail = next.catchError((Object _) {});
     return next;
+  }
+}
+
+/// The owner keys of the main box an account erasure removes: the journal
+/// and the people cards. Both are tried; the first failure is thrown after.
+abstract final class MainBoxOwnerKeys {
+  static Future<int> deleteScope(Box<dynamic> box, String scope) async {
+    var n = 0;
+    Object? failure;
+    StackTrace? trace;
+    for (final erase in [
+      JournalStore.deleteScope,
+      PeopleCardKeys.deleteScope,
+    ]) {
+      try {
+        n += await erase(box, scope);
+      } catch (e, st) {
+        failure ??= e;
+        trace ??= st;
+      }
+    }
+    if (failure != null) Error.throwWithStackTrace(failure, trace!);
+    return n;
   }
 }

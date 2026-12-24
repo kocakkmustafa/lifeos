@@ -6489,12 +6489,77 @@ class AppLocalizationsHi extends AppLocalizations {
   String get onThisDaySource => 'स्रोत: उस दिन के आपके पुष्टि किए गए रिकॉर्ड।';
 
   @override
+  String get onThisDayShowFeelings => 'उस दिन की मनोदशा दिखाएँ';
+
+  @override
   String memoryAddedLine(String sentence) {
     return 'मेमोरी में जोड़ा गया: $sentence';
   }
 
   @override
   String get memoryAddedUndo => 'पूर्ववत करें';
+
+  @override
+  String memoryProposalLine(String sentence) {
+    return 'क्या इसे स्मृति में रखें? $sentence';
+  }
+
+  @override
+  String get memoryProposalKeep => 'रखें';
+
+  @override
+  String get memoryProposalNo => 'नहीं';
+
+  @override
+  String get memoryFactPending =>
+      'सुझाया गया, जब तक आप इसे न रखें स्मृति में नहीं';
+
+  @override
+  String get memoryFactUnsupported =>
+      'आँकड़े अब इसका समर्थन नहीं करते · उपयोग नहीं होता';
+
+  @override
+  String get memoryFactKept =>
+      'आपके रिकॉर्ड से सीखा · स्मृति में, आप इसे यहाँ मिटा सकते हैं';
+
+  @override
+  String get memoryChatKnowsNothing =>
+      'मैंने अभी तक आपके बारे में कुछ नहीं सीखा है।';
+
+  @override
+  String get memoryChatKnows => 'मैं आपके बारे में यह जानता हूँ:';
+
+  @override
+  String memoryChatForgetAsk(String fact) {
+    return 'इसे भूल जाऊँ? “$fact”';
+  }
+
+  @override
+  String memoryChatCorrectAsk(String fact, String words) {
+    return '“$fact” को “$words” में बदलूँ?';
+  }
+
+  @override
+  String get memoryChatChoose => 'कई चीज़ें मेल खाती हैं। आपका मतलब किससे है?';
+
+  @override
+  String get memoryChatDone => 'हो गया। बदलाव मेमोरी स्क्रीन पर दिखता है।';
+
+  @override
+  String get memoryChatNotFound =>
+      'मेरी जानकारी में कुछ भी इन शब्दों से मेल नहीं खाता। कुछ नहीं बदला।';
+
+  @override
+  String get memoryChatFailed => 'सहेजा नहीं जा सका। कुछ नहीं बदला।';
+
+  @override
+  String get memoryChatUnchanged => 'ठीक है, कुछ नहीं बदला।';
+
+  @override
+  String get memoryChatForget => 'भूल जाएँ';
+
+  @override
+  String get memoryChatChange => 'बदलें';
 
   @override
   String get settingsMentorSaveButton => 'शैली चुनें';
@@ -8945,7 +9010,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String healthConnectBody(String source) {
-    return '$source से केवल वे कदम, नींद, हृदय गति और व्यायाम पढ़ें जिनकी आप अनुमति दें। पहुँच आप डिवाइस की स्वास्थ्य सेटिंग में नियंत्रित करते हैं।';
+    return '$source से केवल वे कदम, नींद और व्यायाम पढ़ें जिनकी आप अनुमति दें। पहुँच आप डिवाइस की स्वास्थ्य सेटिंग में नियंत्रित करते हैं।';
   }
 
   @override
@@ -13946,6 +14011,10 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
+  String get aiShareTemporaryNote =>
+      'अस्थायी चैट: LifeOS सर्वर न यह टेक्स्ट रखता है, न उसका फ़िंगरप्रिंट। आपकी दैनिक AI सीमा के लिए वह इस अनुरोध का केवल खाता, ID, साइन-इन सत्र, समय, प्रकार, प्लान, मूल्य सूची, टोकन में लंबाई, लागत और यह कि वह पूरा हुआ या नहीं, रखता है।';
+
+  @override
   String aiShareHistoryNote(int count) {
     return 'इस चैट के पिछले $count संदेश (आपके सवाल और AI के जवाब) भी संदर्भ के रूप में भेजे जाते हैं। LifeOS इन्हें अपने सर्वर पर नहीं रखता।';
   }
@@ -15144,6 +15213,28 @@ class AppLocalizationsHi extends AppLocalizations {
       'ऐप बंद होने से पहले चुनी गई एक फ़ोटो रखी नहीं जा सकी। ज़रूरत हो तो उसे फिर से चुनें।';
 
   @override
+  String get chatTemporaryStart => 'अस्थायी चैट शुरू करें';
+
+  @override
+  String get chatTemporaryEnd => 'अस्थायी चैट खत्म करें';
+
+  @override
+  String get chatTemporaryBanner =>
+      'अस्थायी चैट: इसे छोड़ने पर इस फ़ोन पर इसका कुछ भी नहीं रहता। जो आप खुद सहेजते हैं वह रहता है, इन शब्दों के बिना।';
+
+  @override
+  String get chatTemporaryToPhone =>
+      'आपके शब्द किसी के पास नहीं जाते: वे केवल इसी फ़ोन पर पढ़े जाते हैं।';
+
+  @override
+  String get chatTemporaryToAi =>
+      'आपके शब्द ऑनलाइन AI को तभी जाते हैं जब आप हर संदेश के लिए सहमति देते हैं। LifeOS सर्वर न टेक्स्ट रखता है, न उसका फ़िंगरप्रिंट; आपकी दैनिक सीमा के लिए वह हर अनुरोध का केवल खाता, ID, साइन-इन सत्र, समय, प्रकार, प्लान, मूल्य सूची, टोकन में लंबाई, लागत और यह कि वह पूरा हुआ या नहीं, रखता है।';
+
+  @override
+  String get chatTemporaryNotKept =>
+      'सहेजा नहीं गया: अस्थायी चैट बाद के लिए कुछ नहीं रखती। सहेजना हो तो सामान्य चैट में फिर से कहें।';
+
+  @override
   String get chatVoiceStart => 'बोलकर लिखें';
 
   @override
@@ -16335,6 +16426,17 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
+  String appFailureRateLimitedActionAfterMinutes(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'लगभग $minutes मिनट बाद फिर कोशिश करें।',
+      one: 'लगभग 1 मिनट बाद फिर कोशिश करें।',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String onb2WaterCupSemantics(String water, String amount) {
     return '$water, $amount मिली';
   }
@@ -16618,6 +16720,15 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get storyBodyNeck => 'गर्दन';
+
+  @override
+  String get storyVitalsPulse => 'नाड़ी';
+
+  @override
+  String get storyVitalsRestingPulse => 'आराम के समय नाड़ी';
+
+  @override
+  String get storyVitalsPressure => 'रक्तचाप';
 
   @override
   String get srcStateNotConnected => 'जुड़ा नहीं है';
@@ -17002,6 +17113,53 @@ class AppLocalizationsHi extends AppLocalizations {
       'शुल्क का दिन नहीं बताया गया; जब तक आप न दें, यह खाली रहेगा।';
 
   @override
+  String storyPortfolioTitle(String name, String quantity) {
+    return 'निवेश: $name · $quantity';
+  }
+
+  @override
+  String get storyPortfolioToldValue =>
+      'यह वही राशि है जो आपने बताई। LifeOS कोई बाज़ार भाव नहीं खोजता।';
+
+  @override
+  String storyPortfolioOtherCurrency(String currency) {
+    return 'आपका पोर्टफ़ोलियो $currency में रखा जाता है। राशि $currency में दें; कुछ भी बदला नहीं जाता।';
+  }
+
+  @override
+  String storyPortfolioExists(String name) {
+    return '$name पहले से आपके पोर्टफ़ोलियो में है। जो आपने बताया उससे बदलें या इसे रखें; दूसरा नहीं बनाया जाता।';
+  }
+
+  @override
+  String storyAssetThingTitle(String name) {
+    return 'नई चीज़: $name';
+  }
+
+  @override
+  String storyAssetWarrantyTitle(String name, String date) {
+    return '$name की वारंटी $date तक';
+  }
+
+  @override
+  String storyAssetReminderTitle(String name, String due) {
+    return '$name के लिए रिमाइंडर: $due';
+  }
+
+  @override
+  String get storyAssetChooseThing =>
+      'यह आपकी कौन-सी चीज़ है? जब तक आप एक नहीं चुनते, कुछ सहेजा नहीं जाता।';
+
+  @override
+  String get storyAssetNoThing =>
+      'आपकी कोई भी चीज़ मेल नहीं खाती। पहले चीज़ जोड़ें; कुछ सहेजा नहीं गया।';
+
+  @override
+  String storyAssetOneReminder(String name) {
+    return '$name के लिए यह रिमाइंडर पहले से है। इसकी तारीख बदलें या रखें; दूसरा नहीं बनाया जाता।';
+  }
+
+  @override
   String get storyStudyTypeCourse => 'कोर्स';
 
   @override
@@ -17057,4 +17215,127 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get storyTaskCloseOnly =>
       'यह तभी सहेजा जाता है जब यह आपके किसी खुले काम को पूरा करे।';
+
+  @override
+  String get recordsPdfButton => 'पढ़ने योग्य PDF बनाएँ';
+
+  @override
+  String get recordsPdfHint =>
+      'या अपने सभी रिकॉर्ड पढ़ने या प्रिंट करने के लिए एक PDF में पाएँ: प्रकार और दिन के अनुसार समूहित, मुफ़्त और बिना एन्क्रिप्शन के। PDF के शीर्षक अंग्रेज़ी में हैं और आपकी भाषा के कुछ अक्षर नहीं दिख सकते; ZIP निर्यात सब कुछ ठीक वैसा ही रखता है।';
+
+  @override
+  String get recordsPdfExportRow =>
+      'मेरे सभी रिकॉर्ड का पढ़ने योग्य PDF (मुफ़्त)';
+
+  @override
+  String get recordsPdfTitle => 'मेरे रिकॉर्ड';
+
+  @override
+  String get recordsPdfFileIntro =>
+      'इस फ़ाइल में LifeOS से आपके अपने रिकॉर्ड हैं। यह एन्क्रिप्ट नहीं है: इसे सुरक्षित जगह रखें।';
+
+  @override
+  String recordsPdfCreatedOn(String date) {
+    return '$date को बनाया गया';
+  }
+
+  @override
+  String get recordsPdfContents => 'विषय-सूची';
+
+  @override
+  String recordsPdfRecordCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count रिकॉर्ड',
+      one: '$count रिकॉर्ड',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recordsPdfGroupProfile => 'प्रोफ़ाइल';
+
+  @override
+  String get recordsPdfGroupToday => 'दिन, नोट्स और सारांश';
+
+  @override
+  String get recordsPdfGroupRoutines => 'रूटीन और आदतें';
+
+  @override
+  String get recordsPdfGroupGoals => 'लक्ष्य';
+
+  @override
+  String get recordsPdfGroupHealth => 'स्वास्थ्य';
+
+  @override
+  String get recordsPdfGroupNutrition => 'पोषण';
+
+  @override
+  String get recordsPdfGroupEducation => 'सीखना';
+
+  @override
+  String get recordsPdfGroupFinance => 'पैसा';
+
+  @override
+  String get recordsPdfGroupBelongings => 'सामान और वाहन';
+
+  @override
+  String get recordsPdfGroupMemory => 'स्मृति';
+
+  @override
+  String get recordsPdfGroupRecords => 'रिकॉर्ड';
+
+  @override
+  String get recordsPdfGroupSettings => 'सेटिंग्स';
+
+  @override
+  String get recordsPdfGroupHistory => 'इतिहास और रखी गई प्रतियाँ';
+
+  @override
+  String get recordsPdfGroupOther => 'अन्य रिकॉर्ड';
+
+  @override
+  String get recordsPdfNoDate => 'कोई तारीख नहीं';
+
+  @override
+  String get recordsPdfDeleted => 'हटाया गया';
+
+  @override
+  String get recordsPdfNotInFile => 'इस फ़ाइल में नहीं';
+
+  @override
+  String get recordsPdfBinary => 'फ़ाइल सामग्री (ZIP निर्यात में)';
+
+  @override
+  String get recordsPdfUnreadableValue => 'पढ़ा नहीं जा सका (ZIP निर्यात में)';
+
+  @override
+  String get recordsPdfUnmapped =>
+      'इन प्रकारों की अभी कोई जगह नहीं है; इनके रिकॉर्ड \"अन्य रिकॉर्ड\" में हैं:';
+
+  @override
+  String get recordsPdfIncomplete =>
+      'ये प्रकार पढ़े नहीं जा सके और इस फ़ाइल में नहीं हैं:';
+
+  @override
+  String get recordsPdfYes => 'हाँ';
+
+  @override
+  String get recordsPdfNo => 'नहीं';
+
+  @override
+  String get recordsPdfScriptNote =>
+      'कुछ पाठ ऐसी लिपि में है जिसे यह PDF नहीं दिखा सकता। पढ़ने योग्य ZIP निर्यात में वह ठीक वैसा ही है।';
+
+  @override
+  String searchTabRecords(int count) {
+    return 'इतिहास ($count)';
+  }
+
+  @override
+  String get searchRecordGone => 'यह रिकॉर्ड अब दिखाया नहीं जा सकता।';
+
+  @override
+  String get searchRecordRelated => 'संबंधित रिकॉर्ड';
 }

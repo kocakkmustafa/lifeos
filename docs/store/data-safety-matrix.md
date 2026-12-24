@@ -63,9 +63,9 @@ what the binary does not transmit, and add Crash/Performance Data if a DSN is se
 - Rows 8 to 11 (robot check, ML Kit, support mail, voice): owner decides.
 - Encrypted in transit: Yes (HTTPS). Deletion: in app (Me → Account → Delete account) and
   `https://yulalab.com/delete-account/lifeos`.
-- Health Connect: read-only permissions for steps, heart rate, sleep, exercise,
-  weight, oxygen saturation, menstruation (`AndroidManifest.xml:41`); data stays
-  on device. The declaration form needs one rationale sentence per type.
+- Health Connect: read-only permissions for steps, sleep, exercise and
+  menstruation; data stays on device. Types, reasons and the declaration
+  sentences: `health-declarations.md` (held against the code by a test).
 - Library permissions in the last merged manifest (USE_BIOMETRIC,
   USE_CREDENTIALS, CREDENTIAL_MANAGER_SET_ORIGIN, FOREGROUND_SERVICE,
   RECEIVE_BOOT_COMPLETED) must be re-checked on the final AAB.
@@ -156,16 +156,8 @@ ATT (App Tracking Transparency): GEREKMEZ — device ID yalnız sync/uygulama-i�
 
 ## 3. Health Connect izin gerekçeleri (Play declaration formuna)
 
-Yalnız manifest'te kalan tipler için; şablon: *"[Veri] is read to [kullanıcıya görünen özellik]."*
-
-| İzin | Gerekçe cümlesi |
-|---|---|
-| READ_STEPS | "Steps are read to show daily movement in the Health dashboard and to auto-complete step-based routines." |
-| READ_SLEEP | "Sleep sessions are read to build the sleep summary and recovery insights on the Today/Health screens." |
-| READ_HEART_RATE | "Heart rate is read to display resting/active heart-rate trends in Health analytics." |
-| READ_EXERCISE | "Workouts are read to log training sessions and auto-complete workout routines." |
-| READ_WEIGHT / BODY_* | "Weight and body measurements are read to chart progress in the Biology section." |
-| (Diğer READ_* manifest'te kaldıysa) | Kullanılmıyorsa MANİFEST'TEN KALDIR — "excessive data access" reddi gerçek. |
+Tek kaynak: `health-declarations.md` (tür, ne zaman istendiği, ne için
+kullanıldığı ve form cümleleri; bir test kodla eşit tutar).
 
 **Background read:** İSTEME (READ_HEALTH_DATA_IN_BACKGROUND manifest'te olmamalı).
 **Yasak kullanım beyanı:** sağlık verisi reklam/kredi/sigorta/istihdam değerlendirmesi için KULLANILMAZ.

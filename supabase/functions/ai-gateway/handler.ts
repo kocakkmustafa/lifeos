@@ -121,7 +121,13 @@ export class ModelOutputError extends Error {
     super(kind);
   }
 }
-export type Reservation = { outcome: string; lease?: string };
+// retry_after: seconds the account waits for its own place (concurrent_limit,
+// 20261224310000); absent when all places of the service are taken.
+export type Reservation = {
+  outcome: string;
+  lease?: string;
+  retry_after?: number;
+};
 export type Dependencies = {
   providerDeadlineMs?: number; // Test port may shorten; production maximum is 20s.
   authenticate(req: Request): Promise<Caller | null>;
@@ -209,6 +215,9 @@ const count = (x: unknown): x is number =>
 // rate_limit: the per-user window is 60 s (ai_gateway_reserve), so 60 s.
 export const RETRY_AFTER_CONCURRENT_SECONDS = 3;
 export const RETRY_AFTER_RATE_SECONDS = 60;
+// The longest wait the database names: an open request closes ten minutes after
+// admission (ai_gateway_private.closing_time()).
+export const RETRY_AFTER_OWN_PLACE_MAX_SECONDS = 600;
 
 const json = (status: number, error: string, retryAfterSeconds?: number) =>
   Response.json({ error }, {
@@ -633,6 +642,9 @@ export function createAiGateway(deps: Dependencies) {
         // Advertised so a client only sends history to a gateway that
         // accepts it (an older deployment answers without this field).
         maxHistoryMessages: MAX_HISTORY_MESSAGES,
+        // L2-057: this gateway takes `temporary` (a client sends a temporary
+        // chat's text only to a gateway that says so).
+        temporaryRequests: true,
       }, { headers: { "Cache-Control": "no-store" } });
     }
 
@@ -650,6 +662,7 @@ export function createAiGateway(deps: Dependencies) {
     let digest: string;
     let sensitivity: Sensitivity;
     let background: boolean;
+    let temporary: boolean;
     try {
       body = JSON.parse(await limitedBody(req));
       if (
@@ -664,6 +677,7 @@ export function createAiGateway(deps: Dependencies) {
             "policyVersion",
             "sensitivity",
             "background",
+            "temporary",
           ].includes(k)
         )
       ) throw new Error("shape");
@@ -672,6 +686,10 @@ export function createAiGateway(deps: Dependencies) {
         throw new Error("shape");
       }
       background = body.background === true;
+      if ("temporary" in body && typeof body.temporary !== "boolean") {
+        throw new Error("shape");
+      }
+      temporary = body.temporary === true;
       task = body.task as Task;
       // Privacy class the client declares for the text. It can only add to
       // the classes the server derives itself (task floor and text reading);
@@ -711,10 +729,21 @@ export function createAiGateway(deps: Dependencies) {
       ) throw new Error("input");
       // A history-less request keeps the original digest; with history the
       // digest binds the whole conversation sent under this request id.
+      // L2-057: a temporary chat's request keeps no fingerprint of its text:
+      // its digest is made of the task and its own id only. The request row
+      // keeps what every request keeps (account, request id, sign-in session,
+      // time, task, policy version, price list, plan, token counts, cost,
+      // state); the dialog text aiShareTemporaryNote names the same list.
       const hash = await crypto.subtle.digest(
         "SHA-256",
         new TextEncoder().encode(
-          JSON.stringify(history ? [task, text, history] : [task, text]),
+          JSON.stringify(
+            temporary
+              ? [task, "temporary", id]
+              : history
+              ? [task, text, history]
+              : [task, text],
+          ),
         ),
       );
       digest = Array.from(
@@ -771,7 +800,18 @@ export function createAiGateway(deps: Dependencies) {
         return json(409, denied);
       }
       if (denied === "concurrent_limit") {
-        return json(429, denied, RETRY_AFTER_CONCURRENT_SECONDS);
+        // The account's own place can be held by a request that died; the
+        // database then names the time until it closes.
+        const wait = reservation.retry_after;
+        return json(
+          429,
+          denied,
+          Number.isSafeInteger(wait) &&
+            wait! >= RETRY_AFTER_CONCURRENT_SECONDS &&
+            wait! <= RETRY_AFTER_OWN_PLACE_MAX_SECONDS
+            ? wait
+            : RETRY_AFTER_CONCURRENT_SECONDS,
+        );
       }
       if (denied === "rate_limit") {
         return json(429, denied, RETRY_AFTER_RATE_SECONDS);

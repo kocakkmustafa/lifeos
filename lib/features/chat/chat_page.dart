@@ -115,6 +115,7 @@ part 'chat_page_local_life.dart';
 part 'chat_page_models.dart';
 part 'chat_page_drafts.dart';
 part 'chat_page_pending.dart';
+part 'chat_page_temporary.dart';
 part 'chat_page_route.dart';
 part 'chat_page_view.dart';
 
@@ -208,29 +209,10 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     final revision = BackupLifecycle.revision;
     if (!mounted || revision == _ownerRevision) return;
     _ownerRevision = revision;
-    _epoch++;
-    _busy = false;
-    _deletePhotos();
+    // LIFE-UI-12: önceki hesabın açık onay kartları sonraki hesaba yazamaz;
+    // konuşma da sıfırlanır (L2-057: geçici sohbet de biter).
+    _endConversation();
     _forgetDrafts();
-    _openDays.clear();
-    // LIFE-UI-12: önceki hesabın açık onay kartları sonraki hesaba yazamaz.
-    // Konuşma, yarım PSS-10, bekleyen düzenleme ve oturum yazım günlüğü de
-    // sıfırlanır: yeni hesap öncekinin konuşmasını görmez.
-    setState(() {
-      for (final m in _msgs) {
-        final card = m.card;
-        if (card != null && card.state == _CardState.busy) {
-          card.state = _CardState.dismissed;
-        }
-      }
-      _msgs.clear();
-      _pss = null;
-      _pssTrigger = '';
-      _pendingEdit = null;
-      _writes.clear();
-      _lastWriteKind = null;
-      _promptShown = false;
-    });
     // Sürmekte olan dikte de kapanır; metni yeni hesaba yazılmaz.
     // L2-064: always, also while a stop still waits for its words.
     if (_listening) setState(() => _listening = false);
@@ -414,6 +396,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
               ref,
               AiTextTask.journalExtract,
               input.gatewayText,
+              temporary: _flowTemporary,
             )
           : null;
       if (!mounted) return;
@@ -1108,10 +1091,11 @@ class _ChatPageState extends ConsumerState<ChatPage> {
       throw CaptureCurrencyChanged();
     }
     final commit = ref.read(captureCommitProvider);
-    // Onay kartına basıldı: aday açıkça onaylanır (canPersist şartı); eksik
-    // alan varsa confirm() fırlatır, hiçbir şey yazılmaz.
+    // Onaylanan aday (eksik alanda confirm() fırlatır, hiçbir şey yazılmaz).
     final at = DateTime.now();
-    final approved = [for (final x in list) x.canPersist ? x : x.confirm(at)];
+    final approved = _wordless([
+      for (final x in list) x.canPersist ? x : x.confirm(at),
+    ]);
     c.applyStarted = true;
     final r = await commit.commit(
       approved,
@@ -1127,9 +1111,8 @@ class _ChatPageState extends ConsumerState<ChatPage> {
       if (mounted && !_flowStale) {
         final before = _writes.length;
         final tracked = _trackCommitted(approved, r, c.day, owner);
-        // L2-054: the card's visible undo erases exactly these records; only
-        // when every record the card wrote is among them (else no undo: it
-        // would leave a record and say all were taken back).
+        // L2-054: the card's undo erases exactly these records, only when they
+        // are all it wrote (else it would leave one and say all went back).
         final mine = _writes.sublist(before);
         final written = r.outcomes
             .where((o) => o == CandidateWriteOutcome.written)
@@ -1424,10 +1407,10 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     _settleSoon();
     final aiAsync = ref.watch(aiAvailableProvider);
     final aiOn = aiAsync.asData?.value ?? false;
-    if (aiOn && pending.isNotEmpty && !_promptShown) {
+    if (aiOn && pending.isNotEmpty && !_promptShown && !_temporary) {
       _promptShown = true;
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _add(_Msg.pendingPrompt(pending.length));
+        if (mounted && !_temporary) _add(_Msg.pendingPrompt(pending.length));
       });
     }
     final aiOff = aiAsync.hasValue && !aiOn;
@@ -1442,7 +1425,8 @@ class _ChatPageState extends ConsumerState<ChatPage> {
           child: SafeArea(
             child: Column(
               children: [
-                _header(context, s, aiOff ? pending.length : 0),
+                _header(context, s, aiOff && !_temporary ? pending.length : 0),
+                if (_temporary) _temporaryBanner(context, s, aiOn),
                 Expanded(
                   child: _msgs.isEmpty
                       ? _guide(context, s)

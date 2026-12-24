@@ -6258,12 +6258,72 @@ class AppLocalizationsZh extends AppLocalizations {
   String get onThisDaySource => '来源：你那天确认过的记录。';
 
   @override
+  String get onThisDayShowFeelings => '显示当天的心情';
+
+  @override
   String memoryAddedLine(String sentence) {
     return '已加入记忆：$sentence';
   }
 
   @override
   String get memoryAddedUndo => '撤销';
+
+  @override
+  String memoryProposalLine(String sentence) {
+    return '保留在记忆中吗？$sentence';
+  }
+
+  @override
+  String get memoryProposalKeep => '保留';
+
+  @override
+  String get memoryProposalNo => '不';
+
+  @override
+  String get memoryFactPending => '已建议，保留之前不在记忆中';
+
+  @override
+  String get memoryFactUnsupported => '数据已不再支持这一点 · 未使用';
+
+  @override
+  String get memoryFactKept => '从你的记录中学到 · 已在记忆中，可在此删除';
+
+  @override
+  String get memoryChatKnowsNothing => '我还没有了解到关于你的任何信息。';
+
+  @override
+  String get memoryChatKnows => '我所知道的关于你的信息:';
+
+  @override
+  String memoryChatForgetAsk(String fact) {
+    return '要忘记这条吗?“$fact”';
+  }
+
+  @override
+  String memoryChatCorrectAsk(String fact, String words) {
+    return '要把“$fact”改为“$words”吗?';
+  }
+
+  @override
+  String get memoryChatChoose => '有多条符合。你指的是哪一条?';
+
+  @override
+  String get memoryChatDone => '已完成。更改会显示在记忆页面中。';
+
+  @override
+  String get memoryChatNotFound => '我所知道的内容中没有符合这些词的。没有任何更改。';
+
+  @override
+  String get memoryChatFailed => '无法保存。没有任何更改。';
+
+  @override
+  String get memoryChatUnchanged => '好的,没有任何更改。';
+
+  @override
+  String get memoryChatForget => '忘记';
+
+  @override
+  String get memoryChatChange => '更改';
 
   @override
   String get settingsMentorSaveButton => '选择风格';
@@ -8619,7 +8679,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String healthConnectBody(String source) {
-    return '从 $source 读取你允许的步数、睡眠、心率和训练数据。可在设备健康设置中控制访问权限。';
+    return '从 $source 读取你允许的步数、睡眠和训练数据。可在设备健康设置中控制访问权限。';
   }
 
   @override
@@ -13378,6 +13438,10 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get aiShareTemporaryNote =>
+      '临时聊天：LifeOS 服务器既不保存这段文字，也不保存它的指纹。为你的每日 AI 限额，只记录本次请求的账户、ID、登录会话、时间、类型、套餐、价目表、以 token 计的长度、费用以及是否完成。';
+
+  @override
   String aiShareHistoryNote(int count) {
     return '本次对话最近的 $count 条消息（你的问题和 AI 回复）也会作为上下文一并发送。LifeOS 不会在服务器上保存这些内容。';
   }
@@ -14526,6 +14590,26 @@ class AppLocalizationsZh extends AppLocalizations {
   String get chatPhotoLost => '应用关闭前你选择的一张照片未能保留。如仍需要，请重新选择。';
 
   @override
+  String get chatTemporaryStart => '开始临时聊天';
+
+  @override
+  String get chatTemporaryEnd => '结束临时聊天';
+
+  @override
+  String get chatTemporaryBanner =>
+      '临时聊天：离开后，这部手机上不会留下任何内容。你自己保存的内容会保留，但不含这些话。';
+
+  @override
+  String get chatTemporaryToPhone => '你的话不会发给任何人：只在这部手机上读取。';
+
+  @override
+  String get chatTemporaryToAi =>
+      '只有在你对每条消息同意时，你的话才会发给在线 AI。LifeOS 服务器既不保存文字，也不保存它的指纹；为你的每日限额，只记录每次请求的账户、ID、登录会话、时间、类型、套餐、价目表、以 token 计的长度、费用以及是否完成。';
+
+  @override
+  String get chatTemporaryNotKept => '未保存：临时聊天不会为以后保留任何内容。如需保存，请在普通聊天中再说一遍。';
+
+  @override
   String get chatVoiceStart => '语音输入';
 
   @override
@@ -15656,6 +15740,17 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String appFailureRateLimitedActionAfterMinutes(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '请约 $minutes 分钟后再试。',
+      one: '请约 $minutes 分钟后再试。',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String onb2WaterCupSemantics(String water, String amount) {
     return '$water，$amount 毫升';
   }
@@ -15915,6 +16010,15 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get storyBodyNeck => '颈围';
+
+  @override
+  String get storyVitalsPulse => '脉搏';
+
+  @override
+  String get storyVitalsRestingPulse => '静息脉搏';
+
+  @override
+  String get storyVitalsPressure => '血压';
 
   @override
   String get srcStateNotConnected => '未连接';
@@ -16269,6 +16373,50 @@ class AppLocalizationsZh extends AppLocalizations {
   String get storySubscriptionNoDay => '未说明扣费日；在你填写之前保持为空。';
 
   @override
+  String storyPortfolioTitle(String name, String quantity) {
+    return '持有资产：$name · $quantity';
+  }
+
+  @override
+  String get storyPortfolioToldValue => '这是你说出的金额。LifeOS 不会查询任何市场价格。';
+
+  @override
+  String storyPortfolioOtherCurrency(String currency) {
+    return '你的投资组合以 $currency 记账。请用 $currency 填写金额；不会进行任何换算。';
+  }
+
+  @override
+  String storyPortfolioExists(String name) {
+    return '$name 已在你的投资组合中。用你说的内容替换或保留它；不会再创建第二个。';
+  }
+
+  @override
+  String storyAssetThingTitle(String name) {
+    return '新物品:$name';
+  }
+
+  @override
+  String storyAssetWarrantyTitle(String name, String date) {
+    return '$name 的保修期至 $date';
+  }
+
+  @override
+  String storyAssetReminderTitle(String name, String due) {
+    return '$name 的提醒:$due';
+  }
+
+  @override
+  String get storyAssetChooseThing => '是你的哪件物品?在你选择之前不会保存任何内容。';
+
+  @override
+  String get storyAssetNoThing => '没有匹配的物品。请先添加该物品;未保存任何内容。';
+
+  @override
+  String storyAssetOneReminder(String name) {
+    return '$name 已有此提醒。替换其日期或保留;不会创建第二个。';
+  }
+
+  @override
   String get storyStudyTypeCourse => '课程';
 
   @override
@@ -16315,6 +16463,125 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get storyTaskCloseOnly => '只有在它完成你的某个待办任务时才会保存。';
+
+  @override
+  String get recordsPdfButton => '生成易读的 PDF';
+
+  @override
+  String get recordsPdfHint =>
+      '或者把你的全部记录导出为一个 PDF，方便阅读或打印：按类型和日期分组，免费且未加密。PDF 的标题为英文，中文字符可能无法显示；ZIP 导出完整保留所有内容。';
+
+  @override
+  String get recordsPdfExportRow => '我全部记录的易读 PDF（免费）';
+
+  @override
+  String get recordsPdfTitle => '我的记录';
+
+  @override
+  String get recordsPdfFileIntro => '此文件包含你在 LifeOS 中的个人记录。文件未加密，请妥善保管。';
+
+  @override
+  String recordsPdfCreatedOn(String date) {
+    return '创建于 $date';
+  }
+
+  @override
+  String get recordsPdfContents => '目录';
+
+  @override
+  String recordsPdfRecordCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 条记录',
+      one: '$count 条记录',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recordsPdfGroupProfile => '个人资料';
+
+  @override
+  String get recordsPdfGroupToday => '日常、笔记和总结';
+
+  @override
+  String get recordsPdfGroupRoutines => '日常安排和习惯';
+
+  @override
+  String get recordsPdfGroupGoals => '目标';
+
+  @override
+  String get recordsPdfGroupHealth => '健康';
+
+  @override
+  String get recordsPdfGroupNutrition => '营养';
+
+  @override
+  String get recordsPdfGroupEducation => '学习';
+
+  @override
+  String get recordsPdfGroupFinance => '财务';
+
+  @override
+  String get recordsPdfGroupBelongings => '物品和车辆';
+
+  @override
+  String get recordsPdfGroupMemory => '记忆';
+
+  @override
+  String get recordsPdfGroupRecords => '记录';
+
+  @override
+  String get recordsPdfGroupSettings => '设置';
+
+  @override
+  String get recordsPdfGroupHistory => '历史和保留的副本';
+
+  @override
+  String get recordsPdfGroupOther => '其他记录';
+
+  @override
+  String get recordsPdfNoDate => '无日期';
+
+  @override
+  String get recordsPdfDeleted => '已删除';
+
+  @override
+  String get recordsPdfNotInFile => '不在此文件中';
+
+  @override
+  String get recordsPdfBinary => '文件内容（在 ZIP 导出中）';
+
+  @override
+  String get recordsPdfUnreadableValue => '无法读取（在 ZIP 导出中）';
+
+  @override
+  String get recordsPdfUnmapped => '这些类型还没有归类，它们的记录在“其他记录”下：';
+
+  @override
+  String get recordsPdfIncomplete => '这些类型无法读取，不在此文件中：';
+
+  @override
+  String get recordsPdfYes => '是';
+
+  @override
+  String get recordsPdfNo => '否';
+
+  @override
+  String get recordsPdfScriptNote =>
+      '部分文字使用了此 PDF 无法显示的文字系统。易读的 ZIP 导出中完整保留了它们。';
+
+  @override
+  String searchTabRecords(int count) {
+    return '历史（$count）';
+  }
+
+  @override
+  String get searchRecordGone => '此记录已无法显示。';
+
+  @override
+  String get searchRecordRelated => '相关记录';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -22571,12 +22838,72 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get onThisDaySource => '来源：你那天确认过的记录。';
 
   @override
+  String get onThisDayShowFeelings => '显示当天的心情';
+
+  @override
   String memoryAddedLine(String sentence) {
     return '已加入记忆：$sentence';
   }
 
   @override
   String get memoryAddedUndo => '撤销';
+
+  @override
+  String memoryProposalLine(String sentence) {
+    return '保留在记忆中吗？$sentence';
+  }
+
+  @override
+  String get memoryProposalKeep => '保留';
+
+  @override
+  String get memoryProposalNo => '不';
+
+  @override
+  String get memoryFactPending => '已建议，保留之前不在记忆中';
+
+  @override
+  String get memoryFactUnsupported => '数据已不再支持这一点 · 未使用';
+
+  @override
+  String get memoryFactKept => '从你的记录中学到 · 已在记忆中，可在此删除';
+
+  @override
+  String get memoryChatKnowsNothing => '我还没有了解到关于你的任何信息。';
+
+  @override
+  String get memoryChatKnows => '我所知道的关于你的信息:';
+
+  @override
+  String memoryChatForgetAsk(String fact) {
+    return '要忘记这条吗?“$fact”';
+  }
+
+  @override
+  String memoryChatCorrectAsk(String fact, String words) {
+    return '要把“$fact”改为“$words”吗?';
+  }
+
+  @override
+  String get memoryChatChoose => '有多条符合。你指的是哪一条?';
+
+  @override
+  String get memoryChatDone => '已完成。更改会显示在记忆页面中。';
+
+  @override
+  String get memoryChatNotFound => '我所知道的内容中没有符合这些词的。没有任何更改。';
+
+  @override
+  String get memoryChatFailed => '无法保存。没有任何更改。';
+
+  @override
+  String get memoryChatUnchanged => '好的,没有任何更改。';
+
+  @override
+  String get memoryChatForget => '忘记';
+
+  @override
+  String get memoryChatChange => '更改';
 
   @override
   String get settingsMentorSaveButton => '选择风格';
@@ -24932,7 +25259,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String healthConnectBody(String source) {
-    return '从 $source 读取你允许的步数、睡眠、心率和训练数据。可在设备健康设置中控制访问权限。';
+    return '从 $source 读取你允许的步数、睡眠和训练数据。可在设备健康设置中控制访问权限。';
   }
 
   @override
@@ -29691,6 +30018,10 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   }
 
   @override
+  String get aiShareTemporaryNote =>
+      '临时聊天：LifeOS 服务器既不保存这段文字，也不保存它的指纹。为你的每日 AI 限额，只记录本次请求的账户、ID、登录会话、时间、类型、套餐、价目表、以 token 计的长度、费用以及是否完成。';
+
+  @override
   String aiShareHistoryNote(int count) {
     return '本次对话最近的 $count 条消息（你的问题和 AI 回复）也会作为上下文一并发送。LifeOS 不会在服务器上保存这些内容。';
   }
@@ -30839,6 +31170,26 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get chatPhotoLost => '应用关闭前你选择的一张照片未能保留。如仍需要，请重新选择。';
 
   @override
+  String get chatTemporaryStart => '开始临时聊天';
+
+  @override
+  String get chatTemporaryEnd => '结束临时聊天';
+
+  @override
+  String get chatTemporaryBanner =>
+      '临时聊天：离开后，这部手机上不会留下任何内容。你自己保存的内容会保留，但不含这些话。';
+
+  @override
+  String get chatTemporaryToPhone => '你的话不会发给任何人：只在这部手机上读取。';
+
+  @override
+  String get chatTemporaryToAi =>
+      '只有在你对每条消息同意时，你的话才会发给在线 AI。LifeOS 服务器既不保存文字，也不保存它的指纹；为你的每日限额，只记录每次请求的账户、ID、登录会话、时间、类型、套餐、价目表、以 token 计的长度、费用以及是否完成。';
+
+  @override
+  String get chatTemporaryNotKept => '未保存：临时聊天不会为以后保留任何内容。如需保存，请在普通聊天中再说一遍。';
+
+  @override
   String get chatVoiceStart => '语音输入';
 
   @override
@@ -31969,6 +32320,17 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   }
 
   @override
+  String appFailureRateLimitedActionAfterMinutes(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '请约 $minutes 分钟后再试。',
+      one: '请约 $minutes 分钟后再试。',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String onb2WaterCupSemantics(String water, String amount) {
     return '$water，$amount 毫升';
   }
@@ -32228,6 +32590,15 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get storyBodyNeck => '颈围';
+
+  @override
+  String get storyVitalsPulse => '脉搏';
+
+  @override
+  String get storyVitalsRestingPulse => '静息脉搏';
+
+  @override
+  String get storyVitalsPressure => '血压';
 
   @override
   String get srcStateNotConnected => '未连接';
@@ -32582,6 +32953,50 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get storySubscriptionNoDay => '未说明扣费日；在你填写之前保持为空。';
 
   @override
+  String storyPortfolioTitle(String name, String quantity) {
+    return '持有资产：$name · $quantity';
+  }
+
+  @override
+  String get storyPortfolioToldValue => '这是你说出的金额。LifeOS 不会查询任何市场价格。';
+
+  @override
+  String storyPortfolioOtherCurrency(String currency) {
+    return '你的投资组合以 $currency 记账。请用 $currency 填写金额；不会进行任何换算。';
+  }
+
+  @override
+  String storyPortfolioExists(String name) {
+    return '$name 已在你的投资组合中。用你说的内容替换或保留它；不会再创建第二个。';
+  }
+
+  @override
+  String storyAssetThingTitle(String name) {
+    return '新物品:$name';
+  }
+
+  @override
+  String storyAssetWarrantyTitle(String name, String date) {
+    return '$name 的保修期至 $date';
+  }
+
+  @override
+  String storyAssetReminderTitle(String name, String due) {
+    return '$name 的提醒:$due';
+  }
+
+  @override
+  String get storyAssetChooseThing => '是你的哪件物品?在你选择之前不会保存任何内容。';
+
+  @override
+  String get storyAssetNoThing => '没有匹配的物品。请先添加该物品;未保存任何内容。';
+
+  @override
+  String storyAssetOneReminder(String name) {
+    return '$name 已有此提醒。替换其日期或保留;不会创建第二个。';
+  }
+
+  @override
   String get storyStudyTypeCourse => '课程';
 
   @override
@@ -32628,4 +33043,123 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get storyTaskCloseOnly => '只有在它完成你的某个待办任务时才会保存。';
+
+  @override
+  String get recordsPdfButton => '生成易读的 PDF';
+
+  @override
+  String get recordsPdfHint =>
+      '或者把你的全部记录导出为一个 PDF，方便阅读或打印：按类型和日期分组，免费且未加密。PDF 的标题为英文，中文字符可能无法显示；ZIP 导出完整保留所有内容。';
+
+  @override
+  String get recordsPdfExportRow => '我全部记录的易读 PDF（免费）';
+
+  @override
+  String get recordsPdfTitle => '我的记录';
+
+  @override
+  String get recordsPdfFileIntro => '此文件包含你在 LifeOS 中的个人记录。文件未加密，请妥善保管。';
+
+  @override
+  String recordsPdfCreatedOn(String date) {
+    return '创建于 $date';
+  }
+
+  @override
+  String get recordsPdfContents => '目录';
+
+  @override
+  String recordsPdfRecordCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 条记录',
+      one: '$count 条记录',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recordsPdfGroupProfile => '个人资料';
+
+  @override
+  String get recordsPdfGroupToday => '日常、笔记和总结';
+
+  @override
+  String get recordsPdfGroupRoutines => '日常安排和习惯';
+
+  @override
+  String get recordsPdfGroupGoals => '目标';
+
+  @override
+  String get recordsPdfGroupHealth => '健康';
+
+  @override
+  String get recordsPdfGroupNutrition => '营养';
+
+  @override
+  String get recordsPdfGroupEducation => '学习';
+
+  @override
+  String get recordsPdfGroupFinance => '财务';
+
+  @override
+  String get recordsPdfGroupBelongings => '物品和车辆';
+
+  @override
+  String get recordsPdfGroupMemory => '记忆';
+
+  @override
+  String get recordsPdfGroupRecords => '记录';
+
+  @override
+  String get recordsPdfGroupSettings => '设置';
+
+  @override
+  String get recordsPdfGroupHistory => '历史和保留的副本';
+
+  @override
+  String get recordsPdfGroupOther => '其他记录';
+
+  @override
+  String get recordsPdfNoDate => '无日期';
+
+  @override
+  String get recordsPdfDeleted => '已删除';
+
+  @override
+  String get recordsPdfNotInFile => '不在此文件中';
+
+  @override
+  String get recordsPdfBinary => '文件内容（在 ZIP 导出中）';
+
+  @override
+  String get recordsPdfUnreadableValue => '无法读取（在 ZIP 导出中）';
+
+  @override
+  String get recordsPdfUnmapped => '这些类型还没有归类，它们的记录在“其他记录”下：';
+
+  @override
+  String get recordsPdfIncomplete => '这些类型无法读取，不在此文件中：';
+
+  @override
+  String get recordsPdfYes => '是';
+
+  @override
+  String get recordsPdfNo => '否';
+
+  @override
+  String get recordsPdfScriptNote =>
+      '部分文字使用了此 PDF 无法显示的文字系统。易读的 ZIP 导出中完整保留了它们。';
+
+  @override
+  String searchTabRecords(int count) {
+    return '历史（$count）';
+  }
+
+  @override
+  String get searchRecordGone => '此记录已无法显示。';
+
+  @override
+  String get searchRecordRelated => '相关记录';
 }

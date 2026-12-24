@@ -39,6 +39,8 @@ NAME = r"[a-z_][a-z0-9_]*(?:\.[a-z_][a-z0-9_]*)?"
 USES = [
     ("insert", re.compile(rf"\binsert\s+into\s+({NAME})\b", re.I)),
     ("update", re.compile(rf"\bupdate\s+({NAME})(?:\s+(?:as\s+)?[a-z_]+)?\s+set\b", re.I)),
+    # An insert that updates the row it meets (on conflict ... do update) changes that table too.
+    ("update", re.compile(rf"\binsert\s+into\s+({NAME})\b[^;]*?\bon\s+conflict\b[^;]*?\bdo\s+update\b", re.I | re.S)),
     ("delete", re.compile(rf"\bdelete\s+from\s+({NAME})\b", re.I)),
     ("read", re.compile(rf"\b(?:from|join)\s+({NAME})\b(?!\s*[(.])", re.I)),
 ]

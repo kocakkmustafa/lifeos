@@ -34,6 +34,7 @@ Future<AiTextGrant?> requestAiTextSharing(
   String text, {
   VoidCallback? beforeDialog,
   List<AiChatExchange> conversation = const [],
+  bool temporary = false,
 }) async {
   // F4: kendine zarar sinyali taşıyan metin hiçbir AI görevine gitmez;
   // yerine yardım kaynağı gösterilir (iptal gibi null döner).
@@ -51,6 +52,7 @@ Future<AiTextGrant?> requestAiTextSharing(
           task,
           text,
           conversation: conversation,
+          temporary: temporary,
           approve: (d) async {
             if (!context.mounted) return false;
             beforeDialog?.call();
@@ -70,6 +72,15 @@ Future<AiTextGrant?> requestAiTextSharing(
                               d.dailyLimit,
                             ),
                           ),
+                          // L2-057: what the server keeps of a request
+                          // from a temporary chat, said before it is sent.
+                          if (d.temporary) ...[
+                            const SizedBox(height: 12),
+                            Text(
+                              l10n.aiShareTemporaryNote,
+                              key: const ValueKey('ai-share-temporary-note'),
+                            ),
+                          ],
                           const SizedBox(height: 12),
                           SelectableText(d.text),
                           // Multi-turn: say plainly that earlier turns of
@@ -122,6 +133,13 @@ Future<AiTextGrant?> requestAiTextSharing(
 /// Chat copy: three parts (what happened / is it safe / what to do) from the
 /// single LIFE-177 mapper. Raw error text never reaches the user.
 String aiGatewayFailureText(AppLocalizations l10n, AiGatewayException e) {
+  // The server's own answer that the last result is still open: its copy says
+  // when a new request is possible (the server closes it within ten minutes).
+  // A broken connection keeps the general "not confirmed" copy below.
+  if (!e.outcomeUnknown &&
+      (e.code == 'review_required' || e.code == 'request_not_retryable')) {
+    return aiGatewayMessage(l10n, e.code);
+  }
   final failure = e.toAppFailure();
   // Consent/account codes have no AppFailure: keep the previous fixed copy.
   return failure == null

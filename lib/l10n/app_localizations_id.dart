@@ -6497,12 +6497,78 @@ class AppLocalizationsId extends AppLocalizations {
   String get onThisDaySource => 'Sumber: catatan terkonfirmasi dari hari itu.';
 
   @override
+  String get onThisDayShowFeelings => 'Tampilkan perasaanku hari itu';
+
+  @override
   String memoryAddedLine(String sentence) {
     return 'Ditambahkan ke memori: $sentence';
   }
 
   @override
   String get memoryAddedUndo => 'Urungkan';
+
+  @override
+  String memoryProposalLine(String sentence) {
+    return 'Simpan di memori? $sentence';
+  }
+
+  @override
+  String get memoryProposalKeep => 'Simpan';
+
+  @override
+  String get memoryProposalNo => 'Tidak';
+
+  @override
+  String get memoryFactPending =>
+      'Diusulkan, belum di memori sampai kamu menyimpannya';
+
+  @override
+  String get memoryFactUnsupported =>
+      'Angka tidak lagi mendukung ini · tidak dipakai';
+
+  @override
+  String get memoryFactKept =>
+      'Dipelajari dari catatanmu · ada di memori, bisa dihapus di sini';
+
+  @override
+  String get memoryChatKnowsNothing =>
+      'Saya belum mempelajari apa pun tentang kamu.';
+
+  @override
+  String get memoryChatKnows => 'Ini yang saya ketahui tentang kamu:';
+
+  @override
+  String memoryChatForgetAsk(String fact) {
+    return 'Lupakan ini? “$fact”';
+  }
+
+  @override
+  String memoryChatCorrectAsk(String fact, String words) {
+    return 'Ubah “$fact” menjadi “$words”?';
+  }
+
+  @override
+  String get memoryChatChoose => 'Beberapa hal cocok. Yang mana maksudmu?';
+
+  @override
+  String get memoryChatDone => 'Selesai. Perubahannya tampil di layar memori.';
+
+  @override
+  String get memoryChatNotFound =>
+      'Tidak ada yang saya ketahui yang cocok dengan kata-kata ini. Tidak ada yang berubah.';
+
+  @override
+  String get memoryChatFailed =>
+      'Tidak dapat disimpan. Tidak ada yang berubah.';
+
+  @override
+  String get memoryChatUnchanged => 'Baik, tidak ada yang berubah.';
+
+  @override
+  String get memoryChatForget => 'Lupakan';
+
+  @override
+  String get memoryChatChange => 'Ubah';
 
   @override
   String get settingsMentorSaveButton => 'Pilih gaya';
@@ -8955,7 +9021,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String healthConnectBody(String source) {
-    return 'Baca langkah, tidur, detak jantung, dan latihan yang Anda izinkan dari $source. Anda mengendalikan akses di pengaturan kesehatan perangkat.';
+    return 'Baca langkah, tidur, dan latihan yang Anda izinkan dari $source. Anda mengendalikan akses di pengaturan kesehatan perangkat.';
   }
 
   @override
@@ -13965,6 +14031,10 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String get aiShareTemporaryNote =>
+      'Obrolan sementara: server LifeOS tidak menyimpan teks ini maupun sidik jarinya. Untuk batas AI harianmu, server hanya menyimpan akun, ID, sesi masuk, waktu, jenis, paket, daftar harga, panjang dalam token, biaya, dan status selesai permintaan ini.';
+
+  @override
   String aiShareHistoryNote(int count) {
     return '$count pesan terakhir dalam obrolan ini (pertanyaan Anda dan balasan AI) juga dikirim sebagai konteks. LifeOS tidak menyimpannya di servernya.';
   }
@@ -15165,6 +15235,28 @@ class AppLocalizationsId extends AppLocalizations {
       'Foto yang kamu pilih sebelum aplikasi tertutup tidak dapat disimpan. Pilih lagi jika masih diperlukan.';
 
   @override
+  String get chatTemporaryStart => 'Mulai obrolan sementara';
+
+  @override
+  String get chatTemporaryEnd => 'Akhiri obrolan sementara';
+
+  @override
+  String get chatTemporaryBanner =>
+      'Obrolan sementara: saat kamu keluar, tidak ada yang tersisa di ponsel ini. Yang kamu simpan sendiri tetap ada, tanpa kata-kata ini.';
+
+  @override
+  String get chatTemporaryToPhone =>
+      'Kata-katamu tidak dikirim ke siapa pun: hanya dibaca di ponsel ini.';
+
+  @override
+  String get chatTemporaryToAi =>
+      'Kata-katamu dikirim ke AI online hanya jika kamu setuju untuk setiap pesan. Server LifeOS tidak menyimpan teks maupun sidik jarinya; untuk batas harianmu, server hanya menyimpan akun, ID, sesi masuk, waktu, jenis, paket, daftar harga, panjang dalam token, biaya, dan status selesai setiap permintaan.';
+
+  @override
+  String get chatTemporaryNotKept =>
+      'Tidak disimpan: obrolan sementara tidak menyimpan apa pun untuk nanti. Ucapkan lagi di obrolan biasa jika ingin menyimpannya.';
+
+  @override
   String get chatVoiceStart => 'Dikte';
 
   @override
@@ -16358,6 +16450,17 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String appFailureRateLimitedActionAfterMinutes(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'Coba lagi sekitar $minutes menit lagi.',
+      one: 'Coba lagi sekitar $minutes menit lagi.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String onb2WaterCupSemantics(String water, String amount) {
     return '$water, $amount ml';
   }
@@ -16639,6 +16742,15 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get storyBodyNeck => 'Leher';
+
+  @override
+  String get storyVitalsPulse => 'Denyut nadi';
+
+  @override
+  String get storyVitalsRestingPulse => 'Denyut nadi istirahat';
+
+  @override
+  String get storyVitalsPressure => 'Tekanan darah';
 
   @override
   String get srcStateNotConnected => 'Tidak terhubung';
@@ -17027,6 +17139,53 @@ class AppLocalizationsId extends AppLocalizations {
       'Hari penagihan tidak disebut; tetap kosong sampai kamu mengisinya.';
 
   @override
+  String storyPortfolioTitle(String name, String quantity) {
+    return 'Investasi: $name · $quantity';
+  }
+
+  @override
+  String get storyPortfolioToldValue =>
+      'Ini jumlah yang kamu sebutkan. LifeOS tidak mencari harga pasar apa pun.';
+
+  @override
+  String storyPortfolioOtherCurrency(String currency) {
+    return 'Portofoliomu disimpan dalam $currency. Berikan jumlahnya dalam $currency; tidak ada yang dikonversi.';
+  }
+
+  @override
+  String storyPortfolioExists(String name) {
+    return '$name sudah ada di portofoliomu. Ganti dengan yang kamu sebutkan atau simpan; yang kedua tidak dibuat.';
+  }
+
+  @override
+  String storyAssetThingTitle(String name) {
+    return 'Barang baru: $name';
+  }
+
+  @override
+  String storyAssetWarrantyTitle(String name, String date) {
+    return 'Garansi $name sampai $date';
+  }
+
+  @override
+  String storyAssetReminderTitle(String name, String due) {
+    return 'Pengingat untuk $name: $due';
+  }
+
+  @override
+  String get storyAssetChooseThing =>
+      'Barangmu yang mana? Tidak ada yang disimpan sampai kamu memilih satu.';
+
+  @override
+  String get storyAssetNoThing =>
+      'Tidak ada barangmu yang cocok. Tambahkan barangnya dulu; tidak ada yang disimpan.';
+
+  @override
+  String storyAssetOneReminder(String name) {
+    return '$name sudah punya pengingat ini. Ganti tanggalnya atau simpan; yang kedua tidak dibuat.';
+  }
+
+  @override
   String get storyStudyTypeCourse => 'Kursus';
 
   @override
@@ -17082,4 +17241,127 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get storyTaskCloseOnly =>
       'Ini hanya disimpan jika menyelesaikan salah satu tugasmu yang masih terbuka.';
+
+  @override
+  String get recordsPdfButton => 'Buat PDF yang mudah dibaca';
+
+  @override
+  String get recordsPdfHint =>
+      'Atau dapatkan semua catatanmu dalam satu PDF untuk dibaca atau dicetak: dikelompokkan menurut jenis dan hari, gratis dan tidak dienkripsi.';
+
+  @override
+  String get recordsPdfExportRow =>
+      'PDF semua catatanku yang mudah dibaca (gratis)';
+
+  @override
+  String get recordsPdfTitle => 'Catatanku';
+
+  @override
+  String get recordsPdfFileIntro =>
+      'File ini berisi catatanmu sendiri dari LifeOS. File ini tidak dienkripsi: simpan di tempat yang aman.';
+
+  @override
+  String recordsPdfCreatedOn(String date) {
+    return 'Dibuat $date';
+  }
+
+  @override
+  String get recordsPdfContents => 'Daftar isi';
+
+  @override
+  String recordsPdfRecordCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count catatan',
+      one: '$count catatan',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recordsPdfGroupProfile => 'Profil';
+
+  @override
+  String get recordsPdfGroupToday => 'Hari, catatan, dan ringkasan';
+
+  @override
+  String get recordsPdfGroupRoutines => 'Rutinitas dan kebiasaan';
+
+  @override
+  String get recordsPdfGroupGoals => 'Tujuan';
+
+  @override
+  String get recordsPdfGroupHealth => 'Kesehatan';
+
+  @override
+  String get recordsPdfGroupNutrition => 'Nutrisi';
+
+  @override
+  String get recordsPdfGroupEducation => 'Belajar';
+
+  @override
+  String get recordsPdfGroupFinance => 'Uang';
+
+  @override
+  String get recordsPdfGroupBelongings => 'Barang dan kendaraan';
+
+  @override
+  String get recordsPdfGroupMemory => 'Memori';
+
+  @override
+  String get recordsPdfGroupRecords => 'Catatan';
+
+  @override
+  String get recordsPdfGroupSettings => 'Pengaturan';
+
+  @override
+  String get recordsPdfGroupHistory => 'Riwayat dan salinan tersimpan';
+
+  @override
+  String get recordsPdfGroupOther => 'Catatan lain';
+
+  @override
+  String get recordsPdfNoDate => 'Tanpa tanggal';
+
+  @override
+  String get recordsPdfDeleted => 'Dihapus';
+
+  @override
+  String get recordsPdfNotInFile => 'tidak ada di file ini';
+
+  @override
+  String get recordsPdfBinary => 'isi file (di ekspor ZIP)';
+
+  @override
+  String get recordsPdfUnreadableValue => 'tidak dapat dibaca (di ekspor ZIP)';
+
+  @override
+  String get recordsPdfUnmapped =>
+      'Jenis ini belum punya tempat; catatannya ada di \"Catatan lain\":';
+
+  @override
+  String get recordsPdfIncomplete =>
+      'Jenis ini tidak dapat dibaca dan tidak ada di file ini:';
+
+  @override
+  String get recordsPdfYes => 'ya';
+
+  @override
+  String get recordsPdfNo => 'tidak';
+
+  @override
+  String get recordsPdfScriptNote =>
+      'Sebagian teks memakai aksara yang tidak dapat digambar PDF ini. Ekspor ZIP yang mudah dibaca memuatnya dengan tepat.';
+
+  @override
+  String searchTabRecords(int count) {
+    return 'Riwayat ($count)';
+  }
+
+  @override
+  String get searchRecordGone => 'Catatan ini tidak dapat ditampilkan lagi.';
+
+  @override
+  String get searchRecordRelated => 'Catatan terkait';
 }

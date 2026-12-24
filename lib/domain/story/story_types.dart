@@ -39,6 +39,7 @@ class StoryInput {
     this.profileCurrency,
     this.dayFirst = true,
     this.monthNames = const [],
+    this.temporary = false,
   }) : assert(ownerRef != '');
 
   /// The idempotency root: the raw draft id when one exists, else an id made
@@ -62,6 +63,11 @@ class StoryInput {
   /// Date order of the person's region; null = a date like 03/04 is asked.
   final bool? dayFirst;
   final List<String> monthNames;
+
+  /// L2-057: sent in a temporary chat. Its words are never kept: not in the
+  /// strip's log, not in a saved record's origin; nothing of it is saved
+  /// without the person's tap, and it is never merged with other inputs.
+  final bool temporary;
 }
 
 /// Characters [start, end) of [StoryInput.text].

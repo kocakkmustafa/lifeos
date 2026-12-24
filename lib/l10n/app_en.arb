@@ -2903,6 +2903,7 @@
     }
   },
   "onThisDaySource": "Source: your confirmed records from that day.",
+  "onThisDayShowFeelings": "Show how I felt that day",
   "memoryAddedLine": "Added to memory: {sentence}",
   "@memoryAddedLine": {
     "placeholders": {
@@ -2912,6 +2913,41 @@
     }
   },
   "memoryAddedUndo": "Undo",
+  "memoryProposalLine": "Keep in memory? {sentence}",
+  "@memoryProposalLine": {
+    "placeholders": {
+      "sentence": {
+        "type": "String"
+      }
+    }
+  },
+  "memoryProposalKeep": "Keep",
+  "memoryProposalNo": "No",
+  "memoryFactPending": "Offered, not in memory until you keep it",
+  "memoryFactUnsupported": "The numbers no longer carry this · not used",
+  "memoryFactKept": "Learned from your records · in memory, you can erase it here",
+  "memoryChatKnowsNothing": "I have not learned anything about you yet.",
+  "@memoryChatKnowsNothing": {"description": "Chat answer to 'what do you know about me' when memory holds nothing."},
+  "memoryChatKnows": "What I know about you:",
+  "@memoryChatKnows": {"description": "Chat answer heading before the list of facts memory holds."},
+  "memoryChatForgetAsk": "Forget this? “{fact}”",
+  "@memoryChatForgetAsk": {"description": "Dialog before one memory fact is forgotten from the chat.", "placeholders": {"fact": {"type": "String"}}},
+  "memoryChatCorrectAsk": "Change “{fact}” to “{words}”?",
+  "@memoryChatCorrectAsk": {"description": "Dialog before one memory fact gets new words from the chat.", "placeholders": {"fact": {"type": "String"}, "words": {"type": "String"}}},
+  "memoryChatChoose": "Several things fit. Which one do you mean?",
+  "@memoryChatChoose": {"description": "Dialog title: several memory facts fit the words of the chat."},
+  "memoryChatDone": "Done. The memory screen shows the change.",
+  "@memoryChatDone": {"description": "Chat answer after a memory change was written."},
+  "memoryChatNotFound": "Nothing I know fits these words. Nothing changed.",
+  "@memoryChatNotFound": {"description": "Chat answer: no memory fact fits the words."},
+  "memoryChatFailed": "That could not be saved. Nothing changed.",
+  "@memoryChatFailed": {"description": "Chat answer: the memory change was not written."},
+  "memoryChatUnchanged": "All right, nothing changed.",
+  "@memoryChatUnchanged": {"description": "Chat answer after the person said no or closed the dialog."},
+  "memoryChatForget": "Forget",
+  "@memoryChatForget": {"description": "Button: forget the memory fact."},
+  "memoryChatChange": "Change",
+  "@memoryChatChange": {"description": "Button: change the memory fact."},
   "settingsMentorSaveButton": "Select a style",
   "settingsMentorSectionLabel": "MENTOR PERSONA",
   "settingsMentorIntroQuote": "Choose a tone. The examples below show each style.",
@@ -4074,7 +4110,7 @@
   "twinStateDormant": "I'm here, I'll wait. Come back when you're ready.",
   "twinLabel": "YOUR TWIN",
   "healthConnectTitle": "Connect your health data",
-  "healthConnectBody": "Read the steps, sleep, heart rate and workouts you allow from {source}. You control access in your device's health settings.",
+  "healthConnectBody": "Read the steps, sleep and workouts you allow from {source}. You control access in your device's health settings.",
   "@healthConnectBody": {
     "placeholders": {
       "source": {
@@ -6835,6 +6871,10 @@
       }
     }
   },
+  "aiShareTemporaryNote": "Temporary chat: the LifeOS server keeps neither this text nor a fingerprint of it. For your daily AI limit it keeps only this request's account, id, sign-in session, time, kind, plan, price list, length in tokens, cost and whether it finished.",
+  "@aiShareTemporaryNote": {
+    "description": "AI sharing dialog: what the server keeps of a request from a temporary chat (L2-057)."
+  },
   "aiShareHistoryNote": "The last {count} messages of this chat (your questions and the AI replies) are also sent as context. LifeOS does not store them on its server.",
   "aiAnswerConversationOnly": "Based only on this chat. Your saved records were not shared.",
   "brainChatNew": "New chat",
@@ -7557,6 +7597,30 @@
   "chatPhotoLost": "A photo you chose before the app closed could not be kept. Choose it again if you still need it.",
   "@chatPhotoLost": {
     "description": "Chat: a photo chosen before the app was cut is no longer there (L2-056)."
+  },
+  "chatTemporaryStart": "Start a temporary chat",
+  "@chatTemporaryStart": {
+    "description": "Chat header: tooltip of the switch that starts a temporary chat (L2-057)."
+  },
+  "chatTemporaryEnd": "End the temporary chat",
+  "@chatTemporaryEnd": {
+    "description": "Chat header: tooltip of the switch that ends the temporary chat (L2-057)."
+  },
+  "chatTemporaryBanner": "Temporary chat: when you leave it, nothing of it stays on this phone. What you save yourself stays, without these words.",
+  "@chatTemporaryBanner": {
+    "description": "Chat: line under the header while a temporary chat is on (L2-057)."
+  },
+  "chatTemporaryToPhone": "Your words go to no one: they are read on this phone only.",
+  "@chatTemporaryToPhone": {
+    "description": "Chat: who receives the words of a temporary chat when online AI is off (L2-057)."
+  },
+  "chatTemporaryToAi": "Your words go to the online AI only when you agree for each message. The LifeOS server keeps no text and no fingerprint of it; for your daily limit it keeps only each request's account, id, sign-in session, time, kind, plan, price list, length in tokens, cost and whether it finished.",
+  "@chatTemporaryToAi": {
+    "description": "Chat: who receives the words of a temporary chat when online AI is on, and what the server keeps (L2-057)."
+  },
+  "chatTemporaryNotKept": "Not kept: a temporary chat keeps nothing for later. Say it again in a normal chat if you want it saved.",
+  "@chatTemporaryNotKept": {
+    "description": "Chat: a temporary chat does not keep a note for later (L2-057)."
   },
   "chatVoiceStart": "Dictate",
   "chatVoiceStop": "Stop listening",
@@ -8428,6 +8492,15 @@
       }
     }
   },
+  "appFailureRateLimitedActionAfterMinutes": "{minutes, plural, one{Try again in about 1 minute.} other{Try again in about {minutes} minutes.}}",
+  "@appFailureRateLimitedActionAfterMinutes": {
+    "description": "Action line of the 'too many requests' message when the server said to wait two minutes or more (an earlier request of the account is still open; at most ten minutes). Whole minutes, rounded up.",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "onb2WaterCupSemantics": "{water}, {amount} ml",
   "@onb2WaterCupSemantics": {
     "description": "Onboarding water step: screen reader label for a cup button. water is the localized word for water, amount is the already-formatted number of millilitres.",
@@ -8567,6 +8640,12 @@
   "@storyBodyChest": {"description": "Story confirm strip: choice of body measure, chest circumference."},
   "storyBodyNeck": "Neck",
   "@storyBodyNeck": {"description": "Story confirm strip: choice of body measure, neck circumference."},
+  "storyVitalsPulse": "Pulse",
+  "@storyVitalsPulse": {"description": "Story confirm strip: choice of pulse measure, a pulse (heart rate)."},
+  "storyVitalsRestingPulse": "Resting pulse",
+  "@storyVitalsRestingPulse": {"description": "Story confirm strip: choice of pulse measure, a resting pulse."},
+  "storyVitalsPressure": "Blood pressure",
+  "@storyVitalsPressure": {"description": "Story confirm strip: a blood pressure reading (upper and lower number)."},
   "srcStateNotConnected": "Not connected",
   "@srcStateNotConnected": {"description": "L2-151: source status row above the confirm strip."},
   "srcStateReading": "Reading…",
@@ -8757,6 +8836,26 @@
   "@storySubscriptionExists": {"description": "L2-073: a subscription of this name is already saved; the person replaces its amount and day or keeps it. A second one is not made.", "placeholders": {"name": {"type": "String"}}},
   "storySubscriptionNoDay": "No charge day was said; it stays empty until you give one.",
   "@storySubscriptionNoDay": {"description": "L2-073: no charge day was said; the day stays empty, it is never guessed."},
+  "storyPortfolioTitle": "Holding: {name} · {quantity}",
+  "@storyPortfolioTitle": {"description": "L2-079: confirm strip item of a portfolio holding from chat: its name and the quantity told (already formatted, with gram for gold).", "placeholders": {"name": {"type": "String"}, "quantity": {"type": "String"}}},
+  "storyPortfolioToldValue": "This is the amount you told. LifeOS looks up no market price.",
+  "@storyPortfolioToldValue": {"description": "L2-079: the money of a holding is only the amount the person told (paid per unit, in all, or worth); the app looks up no market price and claims none."},
+  "storyPortfolioOtherCurrency": "Your portfolio is kept in {currency}. Give the amount in {currency}; nothing is converted.",
+  "@storyPortfolioOtherCurrency": {"description": "L2-079: the portfolio is kept in one currency (the profile currency); an amount in another currency cannot be saved and is not converted.", "placeholders": {"currency": {"type": "String"}}},
+  "storyPortfolioExists": "{name} is already in your portfolio. Replace what you told or keep it; a second one is not made.",
+  "@storyPortfolioExists": {"description": "L2-079: a holding of the same name is already saved; the person replaces the told values or keeps it. A second one is not made.", "placeholders": {"name": {"type": "String"}}},
+  "storyAssetThingTitle": "New thing: {name}",
+  "@storyAssetThingTitle": {"description": "L2-067: confirm strip item of a thing bought now (a vehicle, an appliance, electronics), with the name from the person's words.", "placeholders": {"name": {"type": "String"}}},
+  "storyAssetWarrantyTitle": "Warranty of {name} until {date}",
+  "@storyAssetWarrantyTitle": {"description": "L2-067: confirm strip item of a warranty end date of a saved thing; the date is already formatted.", "placeholders": {"name": {"type": "String"}, "date": {"type": "String"}}},
+  "storyAssetReminderTitle": "Reminder for {name}: {due}",
+  "@storyAssetReminderTitle": {"description": "L2-067: confirm strip item of a maintenance reminder of a saved thing; due is the formatted day or distance.", "placeholders": {"name": {"type": "String"}, "due": {"type": "String"}}},
+  "storyAssetChooseThing": "Which of your things is it? Nothing is saved until you choose one.",
+  "@storyAssetChooseThing": {"description": "L2-067: the words name two or more of the person's things (or none by name); the person chooses which one. Nothing is saved before."},
+  "storyAssetNoThing": "None of your things fits. Add the thing first; nothing was saved.",
+  "@storyAssetNoThing": {"description": "L2-067: the person has no saved thing a warranty date or reminder could go to; nothing was saved."},
+  "storyAssetOneReminder": "{name} already has this reminder. Replace its date or keep it; a second one is not made.",
+  "@storyAssetOneReminder": {"description": "L2-067: the thing already has an open reminder of this kind; replace its date or keep it. A second one is not made.", "placeholders": {"name": {"type": "String"}}},
   "storyStudyTypeCourse": "Course",
   "@storyStudyTypeCourse": {"description": "Chat suggestion strip, study session: what was studied is a course, a class or a lesson."},
   "storyStudyTypeBook": "Book",
@@ -8788,5 +8887,61 @@
   "storyTaskDayWeek": "This day is not in the week you named. Choose a day of that week.",
   "@storyTaskDayWeek": {"description": "Chat suggestion strip, task: the chosen day is not in the week the message named; the person picks a day of that week."},
   "storyTaskCloseOnly": "This is saved only when it finishes one of your open tasks.",
-  "@storyTaskCloseOnly": {"description": "Chat suggestion strip, task: a done sentence with a general verb (like \"I did\", \"I got\") is saved only as the close of a matching open task; none matches, so nothing is saved."}
+  "@storyTaskCloseOnly": {"description": "Chat suggestion strip, task: a done sentence with a general verb (like \"I did\", \"I got\") is saved only as the close of a matching open task; none matches, so nothing is saved."},
+  "recordsPdfButton": "Create readable PDF",
+  "recordsPdfHint": "Or get all your records as one PDF to read or print: grouped by kind and day, free and not encrypted.",
+  "recordsPdfExportRow": "Readable PDF of all my records (free)",
+  "recordsPdfTitle": "My records",
+  "recordsPdfFileIntro": "This file holds your own records from LifeOS. It is not encrypted: keep it somewhere safe.",
+  "recordsPdfCreatedOn": "Created {date}",
+  "@recordsPdfCreatedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "recordsPdfContents": "Contents",
+  "recordsPdfRecordCount": "{count, plural, one{{count} record} other{{count} records}}",
+  "@recordsPdfRecordCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "recordsPdfGroupProfile": "Profile",
+  "recordsPdfGroupToday": "Days, notes and summaries",
+  "recordsPdfGroupRoutines": "Routines and habits",
+  "recordsPdfGroupGoals": "Goals",
+  "recordsPdfGroupHealth": "Health",
+  "recordsPdfGroupNutrition": "Nutrition",
+  "recordsPdfGroupEducation": "Learning",
+  "recordsPdfGroupFinance": "Money",
+  "recordsPdfGroupBelongings": "Belongings and vehicles",
+  "recordsPdfGroupMemory": "Memory",
+  "recordsPdfGroupRecords": "Records",
+  "recordsPdfGroupSettings": "Settings",
+  "recordsPdfGroupHistory": "History and kept copies",
+  "recordsPdfGroupOther": "Other records",
+  "recordsPdfNoDate": "No date",
+  "recordsPdfDeleted": "Deleted",
+  "recordsPdfNotInFile": "not in this file",
+  "recordsPdfBinary": "file content (in the ZIP export)",
+  "recordsPdfUnreadableValue": "could not be read (in the ZIP export)",
+  "recordsPdfUnmapped": "These kinds have no place yet; their records are under \"Other records\":",
+  "recordsPdfIncomplete": "These kinds could not be read and are not in this file:",
+  "recordsPdfYes": "yes",
+  "recordsPdfNo": "no",
+  "recordsPdfScriptNote": "Some text uses a script this PDF cannot draw. The readable ZIP export holds it exactly.",
+  "searchTabRecords": "History ({count})",
+  "@searchTabRecords": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchRecordGone": "This record can no longer be shown.",
+  "searchRecordRelated": "Related records"
 }

@@ -93,6 +93,18 @@ class _MemoryFactsScreenState extends ConsumerState<MemoryFactsScreen> {
     }
   }
 
+  /// L2-099: the person keeps an offered relation.
+  Future<void> _keep(String id) async {
+    try {
+      await ref.read(memoryFactsServiceProvider).approveDerived(id);
+    } finally {
+      await ref.read(memoryFactsProvider.notifier).refresh();
+    }
+    if (!mounted) return;
+    // A kept relation may now be the evening note's sentence.
+    ref.read(routineNotificationServiceProvider).rearmMentorNotice().ignore();
+  }
+
   Future<void> _delete(String id) async {
     if (_deleting.contains(id)) return;
     setState(() => _deleting.add(id));
@@ -172,7 +184,10 @@ class _MemoryFactsScreenState extends ConsumerState<MemoryFactsScreen> {
             child: Text(
               LifeType.upperOf(
                 context,
-                l10n.settingsMemoryFactsCount(facts.length),
+                // L2-099: an offer is not saved yet.
+                l10n.settingsMemoryFactsCount(
+                  facts.where((f) => !f.pending).length,
+                ),
               ),
               style: LifeType.label(context),
             ),
@@ -313,6 +328,9 @@ class _MemoryFactsScreenState extends ConsumerState<MemoryFactsScreen> {
                       onDelete: _deleting.contains(filtered[i].id)
                           ? null
                           : () => _delete(filtered[i].id),
+                      onKeep: filtered[i].pending
+                          ? () => _keep(filtered[i].id)
+                          : null,
                     ),
                 ],
               ),
@@ -333,10 +351,14 @@ class _FactRow extends StatelessWidget {
   final bool isLast;
   final VoidCallback? onDelete;
 
+  /// L2-099: set for an offered relation the person has not kept yet.
+  final VoidCallback? onKeep;
+
   const _FactRow({
     required this.fact,
     required this.isLast,
     required this.onDelete,
+    this.onKeep,
   });
 
   /// v2 L-031(e) — dört etiketten üçü sabit Türkçeydi (biri doğru l10n
@@ -391,11 +413,24 @@ class _FactRow extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      fact.isDerived
-                          ? l10n.settingsMemoryDerivedMeta
+                      // L2-099: an offer is not memory yet; a relation the
+                      // numbers no longer carry is said so, not hidden.
+                      fact.pending
+                          ? l10n.memoryFactPending
+                          : fact.unsupported
+                          ? l10n.memoryFactUnsupported
+                          : fact.isDerived
+                          ? l10n.memoryFactKept
                           : _meta(context, fact),
+                      key: ValueKey('memory-fact-meta-${fact.id}'),
                       style: LifeType.caption(context),
                     ),
+                    if (onKeep != null)
+                      TextButton(
+                        key: ValueKey('memory-fact-keep-${fact.id}'),
+                        onPressed: onKeep,
+                        child: Text(l10n.memoryProposalKeep),
+                      ),
                   ],
                 ),
               ),

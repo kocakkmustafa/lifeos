@@ -6499,12 +6499,78 @@ class AppLocalizationsPl extends AppLocalizations {
   String get onThisDaySource => 'Źródło: Twoje potwierdzone wpisy z tego dnia.';
 
   @override
+  String get onThisDayShowFeelings => 'Pokaż moje samopoczucie z tego dnia';
+
+  @override
   String memoryAddedLine(String sentence) {
     return 'Dodano do pamięci: $sentence';
   }
 
   @override
   String get memoryAddedUndo => 'Cofnij';
+
+  @override
+  String memoryProposalLine(String sentence) {
+    return 'Zachować w pamięci? $sentence';
+  }
+
+  @override
+  String get memoryProposalKeep => 'Zachowaj';
+
+  @override
+  String get memoryProposalNo => 'Nie';
+
+  @override
+  String get memoryFactPending =>
+      'Zaproponowane, nie w pamięci, dopóki tego nie zachowasz';
+
+  @override
+  String get memoryFactUnsupported =>
+      'Liczby już tego nie potwierdzają · nieużywane';
+
+  @override
+  String get memoryFactKept =>
+      'Wyuczone z Twoich wpisów · w pamięci, możesz to tu usunąć';
+
+  @override
+  String get memoryChatKnowsNothing =>
+      'Nie dowiedziałem się jeszcze niczego o tobie.';
+
+  @override
+  String get memoryChatKnows => 'Oto, co o tobie wiem:';
+
+  @override
+  String memoryChatForgetAsk(String fact) {
+    return 'Zapomnieć to? „$fact”';
+  }
+
+  @override
+  String memoryChatCorrectAsk(String fact, String words) {
+    return 'Zmienić „$fact” na „$words”?';
+  }
+
+  @override
+  String get memoryChatChoose => 'Pasuje kilka rzeczy. Którą masz na myśli?';
+
+  @override
+  String get memoryChatDone =>
+      'Gotowe. Zmiana jest widoczna na ekranie pamięci.';
+
+  @override
+  String get memoryChatNotFound =>
+      'Nic, co wiem, nie pasuje do tych słów. Nic się nie zmieniło.';
+
+  @override
+  String get memoryChatFailed => 'Nie udało się zapisać. Nic się nie zmieniło.';
+
+  @override
+  String get memoryChatUnchanged => 'Dobrze, nic się nie zmieniło.';
+
+  @override
+  String get memoryChatForget => 'Zapomnij';
+
+  @override
+  String get memoryChatChange => 'Zmień';
 
   @override
   String get settingsMentorSaveButton => 'Wybierz styl';
@@ -8963,7 +9029,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String healthConnectBody(String source) {
-    return 'Odczytuj dozwolone przez Ciebie kroki, sen, tętno i treningi z $source. Kontrolujesz dostęp w ustawieniach zdrowia na urządzeniu.';
+    return 'Odczytuj dozwolone przez Ciebie kroki, sen i treningi z $source. Kontrolujesz dostęp w ustawieniach zdrowia na urządzeniu.';
   }
 
   @override
@@ -14012,6 +14078,10 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
+  String get aiShareTemporaryNote =>
+      'Czat tymczasowy: serwer LifeOS nie przechowuje ani tego tekstu, ani jego odcisku. Na potrzeby dziennego limitu AI przechowuje z tego zapytania tylko konto, identyfikator, sesję logowania, czas, rodzaj, plan, cennik, długość w tokenach, koszt i to, czy się zakończyło.';
+
+  @override
   String aiShareHistoryNote(int count) {
     return 'Ostatnie wiadomości z tej rozmowy ($count: Twoje pytania i odpowiedzi AI) są również wysyłane jako kontekst. LifeOS nie przechowuje ich na swoim serwerze.';
   }
@@ -15235,6 +15305,28 @@ class AppLocalizationsPl extends AppLocalizations {
       'Nie udało się zachować zdjęcia wybranego przed zamknięciem aplikacji. Wybierz je ponownie, jeśli nadal go potrzebujesz.';
 
   @override
+  String get chatTemporaryStart => 'Rozpocznij czat tymczasowy';
+
+  @override
+  String get chatTemporaryEnd => 'Zakończ czat tymczasowy';
+
+  @override
+  String get chatTemporaryBanner =>
+      'Czat tymczasowy: gdy go opuścisz, nic z niego nie zostanie na tym telefonie. To, co sam zapiszesz, zostaje, bez tych słów.';
+
+  @override
+  String get chatTemporaryToPhone =>
+      'Twoje słowa nie trafiają do nikogo: są czytane tylko na tym telefonie.';
+
+  @override
+  String get chatTemporaryToAi =>
+      'Twoje słowa trafiają do AI online tylko wtedy, gdy zgodzisz się na każdą wiadomość. Serwer LifeOS nie przechowuje tekstu ani jego odcisku; na potrzeby dziennego limitu przechowuje z każdego zapytania tylko konto, identyfikator, sesję logowania, czas, rodzaj, plan, cennik, długość w tokenach, koszt i to, czy się zakończyło.';
+
+  @override
+  String get chatTemporaryNotKept =>
+      'Nie zachowano: czat tymczasowy nie przechowuje niczego na później. Powiedz to ponownie w zwykłym czacie, jeśli chcesz to zapisać.';
+
+  @override
   String get chatVoiceStart => 'Dyktuj';
 
   @override
@@ -16436,6 +16528,19 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
+  String appFailureRateLimitedActionAfterMinutes(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'Spróbuj ponownie za około $minutes minuty.',
+      many: 'Spróbuj ponownie za około $minutes minut.',
+      few: 'Spróbuj ponownie za około $minutes minuty.',
+      one: 'Spróbuj ponownie za około 1 minutę.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String onb2WaterCupSemantics(String water, String amount) {
     return '$water, $amount ml';
   }
@@ -16719,6 +16824,15 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get storyBodyNeck => 'Szyja';
+
+  @override
+  String get storyVitalsPulse => 'Tętno';
+
+  @override
+  String get storyVitalsRestingPulse => 'Tętno spoczynkowe';
+
+  @override
+  String get storyVitalsPressure => 'Ciśnienie krwi';
 
   @override
   String get srcStateNotConnected => 'Nie połączono';
@@ -17107,6 +17221,53 @@ class AppLocalizationsPl extends AppLocalizations {
       'Nie podano dnia obciążenia; pozostaje pusty, dopóki go nie podasz.';
 
   @override
+  String storyPortfolioTitle(String name, String quantity) {
+    return 'Inwestycja: $name · $quantity';
+  }
+
+  @override
+  String get storyPortfolioToldValue =>
+      'To kwota, którą podałeś. LifeOS nie sprawdza żadnej ceny rynkowej.';
+
+  @override
+  String storyPortfolioOtherCurrency(String currency) {
+    return 'Twój portfel jest prowadzony w $currency. Podaj kwotę w $currency; nic nie jest przeliczane.';
+  }
+
+  @override
+  String storyPortfolioExists(String name) {
+    return '$name jest już w twoim portfelu. Zastąp to, co podałeś, albo zachowaj; drugi nie jest tworzony.';
+  }
+
+  @override
+  String storyAssetThingTitle(String name) {
+    return 'Nowa rzecz: $name';
+  }
+
+  @override
+  String storyAssetWarrantyTitle(String name, String date) {
+    return 'Gwarancja $name do $date';
+  }
+
+  @override
+  String storyAssetReminderTitle(String name, String due) {
+    return 'Przypomnienie dla $name: $due';
+  }
+
+  @override
+  String get storyAssetChooseThing =>
+      'Która to z twoich rzeczy? Nic nie zostanie zapisane, dopóki jej nie wybierzesz.';
+
+  @override
+  String get storyAssetNoThing =>
+      'Żadna z twoich rzeczy nie pasuje. Najpierw dodaj tę rzecz; nic nie zostało zapisane.';
+
+  @override
+  String storyAssetOneReminder(String name) {
+    return '$name ma już to przypomnienie. Zmień datę lub ją zachowaj; drugie nie zostanie utworzone.';
+  }
+
+  @override
   String get storyStudyTypeCourse => 'Kurs';
 
   @override
@@ -17163,4 +17324,129 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get storyTaskCloseOnly =>
       'Zostanie zapisane tylko wtedy, gdy kończy jedno z twoich otwartych zadań.';
+
+  @override
+  String get recordsPdfButton => 'Utwórz czytelny PDF';
+
+  @override
+  String get recordsPdfHint =>
+      'Albo pobierz wszystkie swoje wpisy jako jeden PDF do czytania lub druku: według rodzaju i dnia, za darmo i bez szyfrowania.';
+
+  @override
+  String get recordsPdfExportRow =>
+      'Czytelny PDF wszystkich moich wpisów (za darmo)';
+
+  @override
+  String get recordsPdfTitle => 'Moje wpisy';
+
+  @override
+  String get recordsPdfFileIntro =>
+      'Ten plik zawiera Twoje własne wpisy z LifeOS. Nie jest zaszyfrowany: przechowuj go w bezpiecznym miejscu.';
+
+  @override
+  String recordsPdfCreatedOn(String date) {
+    return 'Utworzono $date';
+  }
+
+  @override
+  String get recordsPdfContents => 'Spis treści';
+
+  @override
+  String recordsPdfRecordCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count wpisu',
+      many: '$count wpisów',
+      few: '$count wpisy',
+      one: '$count wpis',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recordsPdfGroupProfile => 'Profil';
+
+  @override
+  String get recordsPdfGroupToday => 'Dni, notatki i podsumowania';
+
+  @override
+  String get recordsPdfGroupRoutines => 'Rutyny i nawyki';
+
+  @override
+  String get recordsPdfGroupGoals => 'Cele';
+
+  @override
+  String get recordsPdfGroupHealth => 'Zdrowie';
+
+  @override
+  String get recordsPdfGroupNutrition => 'Odżywianie';
+
+  @override
+  String get recordsPdfGroupEducation => 'Nauka';
+
+  @override
+  String get recordsPdfGroupFinance => 'Pieniądze';
+
+  @override
+  String get recordsPdfGroupBelongings => 'Rzeczy i pojazdy';
+
+  @override
+  String get recordsPdfGroupMemory => 'Pamięć';
+
+  @override
+  String get recordsPdfGroupRecords => 'Wpisy';
+
+  @override
+  String get recordsPdfGroupSettings => 'Ustawienia';
+
+  @override
+  String get recordsPdfGroupHistory => 'Historia i zachowane kopie';
+
+  @override
+  String get recordsPdfGroupOther => 'Inne wpisy';
+
+  @override
+  String get recordsPdfNoDate => 'Bez daty';
+
+  @override
+  String get recordsPdfDeleted => 'Usunięto';
+
+  @override
+  String get recordsPdfNotInFile => 'brak w tym pliku';
+
+  @override
+  String get recordsPdfBinary => 'zawartość pliku (w eksporcie ZIP)';
+
+  @override
+  String get recordsPdfUnreadableValue => 'nie do odczytania (w eksporcie ZIP)';
+
+  @override
+  String get recordsPdfUnmapped =>
+      'Te rodzaje nie mają jeszcze miejsca; ich wpisy są w \"Inne wpisy\":';
+
+  @override
+  String get recordsPdfIncomplete =>
+      'Tych rodzajów nie udało się odczytać i nie ma ich w tym pliku:';
+
+  @override
+  String get recordsPdfYes => 'tak';
+
+  @override
+  String get recordsPdfNo => 'nie';
+
+  @override
+  String get recordsPdfScriptNote =>
+      'Część tekstu używa pisma, którego ten PDF nie potrafi narysować. Czytelny eksport ZIP zawiera go dokładnie.';
+
+  @override
+  String searchTabRecords(int count) {
+    return 'Historia ($count)';
+  }
+
+  @override
+  String get searchRecordGone => 'Tego wpisu nie można już wyświetlić.';
+
+  @override
+  String get searchRecordRelated => 'Powiązane wpisy';
 }

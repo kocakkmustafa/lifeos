@@ -41,6 +41,7 @@ class _Service extends MemoryFactsService {
     required String content,
     String? category,
     double confidence = 1,
+    String? onlyScope,
   }) async {
     addCalls++;
     lastContent = content;
@@ -52,11 +53,35 @@ class _Service extends MemoryFactsService {
   }
 
   @override
-  Future<bool> delete(String id) async {
+  Future<bool> delete(String id, {String? onlyScope}) async {
     deleteCalls++;
     return await onDelete?.call(id) ?? false;
   }
+
+  final approved = <String>[];
+
+  @override
+  Future<bool> approveDerived(String id) async {
+    approved.add(id);
+    final i = facts.indexWhere((f) => f.id == id && f.pending);
+    if (i < 0) return false;
+    facts[i] = facts[i].copyWith(pending: false);
+    return true;
+  }
 }
+
+MemoryFact _derived(
+  String key, {
+  bool pending = false,
+  bool unsupported = false,
+}) => MemoryFact(
+  id: 'derived:$key',
+  content: key,
+  addedAt: '2026-09-01T00:00:00Z',
+  derivedKey: key,
+  pending: pending,
+  unsupported: unsupported,
+);
 
 Future<void> _pump(
   WidgetTester tester,
@@ -98,6 +123,46 @@ Future<void> _submit(WidgetTester tester, String text) async {
 }
 
 void main() {
+  testWidgets('L2-099: an offer, a kept and an unsupported relation are all '
+      'shown, each with its mark; only the offer can be kept', (tester) async {
+    final service = _Service()
+      ..facts.addAll([
+        _derived('offered', pending: true),
+        _derived('kept'),
+        _derived('dropped', unsupported: true),
+      ]);
+    await _pump(tester, service);
+    final l10n = await AppLocalizations.delegate.load(const Locale('en'));
+    String meta(String key) => tester
+        .widget<Text>(find.byKey(ValueKey('memory-fact-meta-derived:$key')))
+        .data!;
+    // The offer is not saved yet: 2 own facts and 2 kept relations.
+    expect(find.text(l10n.settingsMemoryFactsCount(4)), findsOneWidget);
+    expect(meta('offered'), l10n.memoryFactPending);
+    expect(meta('kept'), l10n.memoryFactKept);
+    expect(meta('dropped'), l10n.memoryFactUnsupported);
+    expect(
+      find.byKey(const ValueKey('memory-fact-keep-derived:kept')),
+      findsNothing,
+    );
+    expect(
+      find.byKey(const ValueKey('memory-fact-keep-derived:dropped')),
+      findsNothing,
+    );
+
+    await tester.tap(
+      find.byKey(const ValueKey('memory-fact-keep-derived:offered')),
+    );
+    await tester.pumpAndSettle();
+    expect(service.approved, ['derived:offered']);
+    expect(find.text(l10n.settingsMemoryFactsCount(5)), findsOneWidget);
+    expect(meta('offered'), l10n.memoryFactKept);
+    expect(
+      find.byKey(const ValueKey('memory-fact-keep-derived:offered')),
+      findsNothing,
+    );
+  });
+
   for (final locale in ['en', 'tr']) {
     testWidgets('$locale guest memory that can still move has its card', (
       tester,

@@ -32,6 +32,7 @@ List<File> _familyFiles() => [
     File('$_writeDir/$name.dart'),
   File('lib/application/compute/day_closure_service.dart'),
   File('lib/core/storage/bloodwork_entry_store.dart'),
+  File('lib/core/storage/people_card_keys.dart'),
   File('lib/data/write_families/families_044.dart'),
 ];
 
@@ -53,7 +54,7 @@ final _hive = RegExp(
 );
 final _brain = RegExp(
   r'(?:\b_rows|\bBrainRows\s*\([^()]*\))\s*\.\s*'
-  r'(?:put|insert|deleteIn|deleteEdgesTouching|deleteEdgesInRange|rename|'
+  r'(?:put|insert|deleteIn|deleteEdgesTouching|deleteEdgesInRange|changeId|'
   r'deleteAll)\s*\(',
 );
 final _gate = RegExp(r'\bownedGateWrite\s*<|\bfinanceGateWrite\s*<');
@@ -112,14 +113,14 @@ const _allowed = <String, (int, int, int, String)>{
     1,
     'reset of the whole brain (clearAllUserData class)',
   ),
-  // People cards: one device key (legacy kind map `lifeos#people_cards_v1`,
-  // device held); the only live write is removing a card on the people
-  // screen. Follow-up: one key per owner, then the gate.
-  'lib/features/brain/data/people_store.dart': (
+  // People cards (L2-083): one key per owner; the bare 1.6.1 key goes once
+  // to the owner of the old memory (take-over, guest move, erasure). The
+  // people screen writes through these keys. Follow-up: the gate.
+  'lib/core/storage/people_card_keys.dart': (
     0,
-    1,
+    7,
     0,
-    'device-held people cards; card removal only',
+    'per-owner people cards; take-over, guest move, erasure',
   ),
   // Health: the screens' day entries go through HealthEntryWrites when the
   // gate is bound (the three writes here are the old way without a gate).

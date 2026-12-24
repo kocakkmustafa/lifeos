@@ -10,6 +10,7 @@ import 'package:lifeos/core/security/encrypted_box_opener.dart';
 import 'package:lifeos/core/services/account_switch_barrier.dart';
 import 'package:lifeos/core/storage/record_erasure_hook.dart';
 import 'package:lifeos/core/storage/record_write_lock.dart';
+import 'package:lifeos/app/di/memory_chat_control_binding.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/repositories/aes_gcm_inverse_cipher.dart';
 import 'package:lifeos/data/repositories/drift_write_journal_store.dart';
@@ -21,7 +22,9 @@ import 'package:lifeos/data/repositories/write_gate_startup.dart';
 import 'package:lifeos/data/write_families/families_044.dart';
 import 'package:lifeos/data/write_families/families_077.dart';
 import 'package:lifeos/data/write_families/registry.dart';
+import 'package:lifeos/application/story/story_origin_store.dart';
 import 'package:lifeos/domain/write_gate/inverse_cipher.dart';
+import 'package:lifeos/features/brain/data/people_store.dart';
 import 'package:lifeos/domain/write_gate/journaled_write.dart';
 import 'package:lifeos/domain/write_gate/recovery.dart';
 import 'package:lifeos/domain/write_gate/store_executor.dart';
@@ -124,6 +127,7 @@ Future<WriteGateStartupResult?> startWriteGateRuntime(
   // YENİ-66b: kapı commit'i hesap değişimi bariyerini tutar. DB'ye bağlı
   // değildir (süreç içi sayaç); kurulum düşse de bağlı kalır.
   WriteGateBarrier.hold = AccountSwitchBarrier.hold;
+  bindMemoryChatCommands(); // L2-096: memory commands of the chat
   try {
     // Bağlama başarıdan ÖNCE kalıcı olmaz: forDatabase fırlatırsa sonraki
     // çağrı yeniden dener.
@@ -152,6 +156,8 @@ Future<WriteGateStartupResult?> startWriteGateRuntime(
         ownerRef: RecordErasureHook.currentOwnerRef(),
       );
     };
+    // L2-083: a story names the owner's people (own cards only).
+    EntityDirectories.current = const PeopleEntityDirectory();
     RecordErasureHook.pendingFilter = rt.journal.recordIdsInJournal;
     RecordErasureHook.locker = recordEraseLocker;
     RecordWriteLock.locker = recordEraseLocker;

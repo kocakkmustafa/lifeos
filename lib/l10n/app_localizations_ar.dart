@@ -6453,12 +6453,73 @@ class AppLocalizationsAr extends AppLocalizations {
   String get onThisDaySource => 'المصدر: سجلاتك المؤكدة من ذلك اليوم.';
 
   @override
+  String get onThisDayShowFeelings => 'إظهار حالتي المزاجية في ذلك اليوم';
+
+  @override
   String memoryAddedLine(String sentence) {
     return 'أُضيف إلى الذاكرة: $sentence';
   }
 
   @override
   String get memoryAddedUndo => 'تراجع';
+
+  @override
+  String memoryProposalLine(String sentence) {
+    return 'هل تحتفظ بهذا في الذاكرة؟ $sentence';
+  }
+
+  @override
+  String get memoryProposalKeep => 'احتفظ';
+
+  @override
+  String get memoryProposalNo => 'لا';
+
+  @override
+  String get memoryFactPending => 'مقترح، ليس في الذاكرة حتى تحتفظ به';
+
+  @override
+  String get memoryFactUnsupported => 'لم تعد الأرقام تدعم هذا · غير مستخدم';
+
+  @override
+  String get memoryFactKept => 'مستفاد من سجلاتك · في الذاكرة، ويمكنك حذفه هنا';
+
+  @override
+  String get memoryChatKnowsNothing => 'لم أتعلم عنك شيئًا بعد.';
+
+  @override
+  String get memoryChatKnows => 'هذا ما أعرفه عنك:';
+
+  @override
+  String memoryChatForgetAsk(String fact) {
+    return 'هل أنسى هذا؟ «$fact»';
+  }
+
+  @override
+  String memoryChatCorrectAsk(String fact, String words) {
+    return 'هل أغيّر «$fact» إلى «$words»؟';
+  }
+
+  @override
+  String get memoryChatChoose => 'هناك عدة أشياء مطابقة. أيها تقصد؟';
+
+  @override
+  String get memoryChatDone => 'تم. يظهر التغيير في شاشة الذاكرة.';
+
+  @override
+  String get memoryChatNotFound =>
+      'لا شيء مما أعرفه يطابق هذه الكلمات. لم يتغير شيء.';
+
+  @override
+  String get memoryChatFailed => 'تعذّر الحفظ. لم يتغير شيء.';
+
+  @override
+  String get memoryChatUnchanged => 'حسنًا، لم يتغير شيء.';
+
+  @override
+  String get memoryChatForget => 'انسَ';
+
+  @override
+  String get memoryChatChange => 'غيّر';
 
   @override
   String get settingsMentorSaveButton => 'اختيار أسلوب';
@@ -8899,7 +8960,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String healthConnectBody(String source) {
-    return 'اقرأ ما تسمح به من بيانات الخطوات والنوم والنبض والتمارين من $source. تتحكّم في الوصول من إعدادات الصحة على جهازك.';
+    return 'اقرأ ما تسمح به من بيانات الخطوات والنوم والتمارين من $source. تتحكّم في الوصول من إعدادات الصحة على جهازك.';
   }
 
   @override
@@ -13915,6 +13976,10 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get aiShareTemporaryNote =>
+      'محادثة مؤقتة: لا يحتفظ خادم LifeOS بهذا النص ولا ببصمته. ومن أجل حدّك اليومي للذكاء الاصطناعي يحتفظ فقط بالحساب والمعرّف وجلسة الدخول والوقت والنوع والخطة وقائمة الأسعار والطول بالرموز والتكلفة وما إذا اكتمل، لهذا الطلب.';
+
+  @override
   String aiShareHistoryNote(int count) {
     return 'تُرسَل أيضًا آخر $count رسائل من هذه المحادثة (أسئلتك وردود الذكاء الاصطناعي) كسياق. لا يحتفظ LifeOS بها على خادمه.';
   }
@@ -15145,6 +15210,28 @@ class AppLocalizationsAr extends AppLocalizations {
       'تعذّر الاحتفاظ بصورة اخترتها قبل إغلاق التطبيق. اخترها مرة أخرى إن كنت لا تزال تحتاجها.';
 
   @override
+  String get chatTemporaryStart => 'ابدأ محادثة مؤقتة';
+
+  @override
+  String get chatTemporaryEnd => 'أنهِ المحادثة المؤقتة';
+
+  @override
+  String get chatTemporaryBanner =>
+      'محادثة مؤقتة: عندما تغادرها لا يبقى منها شيء على هذا الهاتف. ما تحفظه بنفسك يبقى، من دون هذه الكلمات.';
+
+  @override
+  String get chatTemporaryToPhone =>
+      'كلماتك لا تذهب إلى أحد: تُقرأ على هذا الهاتف فقط.';
+
+  @override
+  String get chatTemporaryToAi =>
+      'تذهب كلماتك إلى الذكاء الاصطناعي عبر الإنترنت فقط عندما توافق على كل رسالة. لا يحتفظ خادم LifeOS بأي نص ولا ببصمته؛ ومن أجل حدّك اليومي يحتفظ فقط بالحساب والمعرّف وجلسة الدخول والوقت والنوع والخطة وقائمة الأسعار والطول بالرموز والتكلفة وما إذا اكتمل، لكل طلب.';
+
+  @override
+  String get chatTemporaryNotKept =>
+      'لم يُحفظ: المحادثة المؤقتة لا تحتفظ بشيء لوقت لاحق. قله مرة أخرى في محادثة عادية إذا أردت حفظه.';
+
+  @override
   String get chatVoiceStart => 'إملاء صوتي';
 
   @override
@@ -16328,6 +16415,21 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String appFailureRateLimitedActionAfterMinutes(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'حاول مرة أخرى بعد نحو $minutes دقيقة.',
+      many: 'حاول مرة أخرى بعد نحو $minutes دقيقة.',
+      few: 'حاول مرة أخرى بعد نحو $minutes دقائق.',
+      two: 'حاول مرة أخرى بعد نحو دقيقتين.',
+      one: 'حاول مرة أخرى بعد نحو دقيقة واحدة.',
+      zero: 'حاول مرة أخرى بعد نحو $minutes دقيقة.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String onb2WaterCupSemantics(String water, String amount) {
     return '$water، $amount مل';
   }
@@ -16605,6 +16707,15 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get storyBodyNeck => 'الرقبة';
+
+  @override
+  String get storyVitalsPulse => 'النبض';
+
+  @override
+  String get storyVitalsRestingPulse => 'النبض أثناء الراحة';
+
+  @override
+  String get storyVitalsPressure => 'ضغط الدم';
 
   @override
   String get srcStateNotConnected => 'غير متصل';
@@ -16987,6 +17098,53 @@ class AppLocalizationsAr extends AppLocalizations {
       'لم يُذكر يوم الخصم؛ يبقى فارغًا حتى تحدده.';
 
   @override
+  String storyPortfolioTitle(String name, String quantity) {
+    return 'استثمار: $name · $quantity';
+  }
+
+  @override
+  String get storyPortfolioToldValue =>
+      'هذا هو المبلغ الذي ذكرته. لا يبحث LifeOS عن أي سعر سوق.';
+
+  @override
+  String storyPortfolioOtherCurrency(String currency) {
+    return 'تُحفظ محفظتك بعملة $currency. أدخل المبلغ بعملة $currency؛ لا يتم تحويل أي شيء.';
+  }
+
+  @override
+  String storyPortfolioExists(String name) {
+    return '$name موجود بالفعل في محفظتك. استبدل ما ذكرته أو احتفظ به؛ لا تُنشأ نسخة ثانية.';
+  }
+
+  @override
+  String storyAssetThingTitle(String name) {
+    return 'غرض جديد: $name';
+  }
+
+  @override
+  String storyAssetWarrantyTitle(String name, String date) {
+    return 'ضمان $name حتى $date';
+  }
+
+  @override
+  String storyAssetReminderTitle(String name, String due) {
+    return 'تذكير لـ $name: $due';
+  }
+
+  @override
+  String get storyAssetChooseThing =>
+      'أي غرض من أغراضك هو؟ لا يُحفظ شيء حتى تختار واحدًا.';
+
+  @override
+  String get storyAssetNoThing =>
+      'لا يناسب أي من أغراضك. أضف الغرض أولًا؛ لم يُحفظ شيء.';
+
+  @override
+  String storyAssetOneReminder(String name) {
+    return 'لدى $name هذا التذكير بالفعل. استبدل تاريخه أو احتفظ به؛ لا يُنشأ تذكير ثانٍ.';
+  }
+
+  @override
   String get storyStudyTypeCourse => 'دورة';
 
   @override
@@ -17042,4 +17200,130 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get storyTaskCloseOnly =>
       'لا يُحفظ هذا إلا إذا أنهى إحدى مهامك المفتوحة.';
+
+  @override
+  String get recordsPdfButton => 'إنشاء ملف PDF سهل القراءة';
+
+  @override
+  String get recordsPdfHint =>
+      'أو احصل على كل سجلاتك في ملف PDF واحد للقراءة أو الطباعة: مجمّعة حسب النوع واليوم، مجانًا ودون تشفير. عناوين الملف بالإنجليزية وقد لا تظهر بعض حروف لغتك؛ تصدير ZIP يحفظ كل شيء كما هو.';
+
+  @override
+  String get recordsPdfExportRow => 'ملف PDF سهل القراءة لكل سجلاتي (مجانًا)';
+
+  @override
+  String get recordsPdfTitle => 'سجلاتي';
+
+  @override
+  String get recordsPdfFileIntro =>
+      'يحتوي هذا الملف على سجلاتك الخاصة من LifeOS. الملف غير مشفّر: احفظه في مكان آمن.';
+
+  @override
+  String recordsPdfCreatedOn(String date) {
+    return 'أُنشئ في $date';
+  }
+
+  @override
+  String get recordsPdfContents => 'المحتويات';
+
+  @override
+  String recordsPdfRecordCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count سجل',
+      many: '$count سجلًا',
+      few: '$count سجلات',
+      two: 'سجلان',
+      one: 'سجل واحد',
+      zero: 'لا سجلات',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recordsPdfGroupProfile => 'الملف الشخصي';
+
+  @override
+  String get recordsPdfGroupToday => 'الأيام والملاحظات والملخصات';
+
+  @override
+  String get recordsPdfGroupRoutines => 'الروتين والعادات';
+
+  @override
+  String get recordsPdfGroupGoals => 'الأهداف';
+
+  @override
+  String get recordsPdfGroupHealth => 'الصحة';
+
+  @override
+  String get recordsPdfGroupNutrition => 'التغذية';
+
+  @override
+  String get recordsPdfGroupEducation => 'التعلّم';
+
+  @override
+  String get recordsPdfGroupFinance => 'المال';
+
+  @override
+  String get recordsPdfGroupBelongings => 'الممتلكات والمركبات';
+
+  @override
+  String get recordsPdfGroupMemory => 'الذاكرة';
+
+  @override
+  String get recordsPdfGroupRecords => 'السجلات';
+
+  @override
+  String get recordsPdfGroupSettings => 'الإعدادات';
+
+  @override
+  String get recordsPdfGroupHistory => 'السجل والنسخ المحفوظة';
+
+  @override
+  String get recordsPdfGroupOther => 'سجلات أخرى';
+
+  @override
+  String get recordsPdfNoDate => 'بلا تاريخ';
+
+  @override
+  String get recordsPdfDeleted => 'محذوف';
+
+  @override
+  String get recordsPdfNotInFile => 'غير موجود في هذا الملف';
+
+  @override
+  String get recordsPdfBinary => 'محتوى ملف (في تصدير ZIP)';
+
+  @override
+  String get recordsPdfUnreadableValue => 'تعذّرت قراءته (في تصدير ZIP)';
+
+  @override
+  String get recordsPdfUnmapped =>
+      'هذه الأنواع ليس لها مكان بعد؛ سجلاتها تحت \"سجلات أخرى\":';
+
+  @override
+  String get recordsPdfIncomplete =>
+      'تعذّرت قراءة هذه الأنواع وهي غير موجودة في هذا الملف:';
+
+  @override
+  String get recordsPdfYes => 'نعم';
+
+  @override
+  String get recordsPdfNo => 'لا';
+
+  @override
+  String get recordsPdfScriptNote =>
+      'بعض النصوص تستخدم كتابة لا يستطيع ملف PDF هذا رسمها. تصدير ZIP سهل القراءة يحتويها كما هي.';
+
+  @override
+  String searchTabRecords(int count) {
+    return 'السجل ($count)';
+  }
+
+  @override
+  String get searchRecordGone => 'لم يعد بالإمكان عرض هذا السجل.';
+
+  @override
+  String get searchRecordRelated => 'سجلات ذات صلة';
 }

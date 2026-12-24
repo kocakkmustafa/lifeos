@@ -8,11 +8,11 @@
 -- Synthetic LOCAL disposable replay only. Never production. Read-only against the catalog; the self-test part
 -- creates canary functions inside one transaction that ends in ROLLBACK, so it leaves nothing behind.
 --
--- SCAN 1 (client-callable functions, all rules). Schemas: public and graphql_public. These are exactly the
--- PostgREST-exposed schemas in supabase/config.toml [api] schemas = ["public", "graphql_public"]
--- (extra_search_path only widens name lookup, it exposes nothing). graphql_public.graphql() is the pg_graphql
--- entry point and is callable by anon/authenticated, so it is examined. If [api] schemas changes, change
--- _s9.schemas() below.
+-- SCAN 1 (client-callable functions, all rules). Schemas: public and graphql_public. supabase/config.toml
+-- [api] schemas serves only public; graphql_public stays in the scan because the API serves it by default
+-- (extra_search_path only widens name lookup, it exposes nothing). graphql_public.graphql() is the platform's
+-- placeholder once pg_graphql is dropped and is callable by anon/authenticated, so it is examined. If
+-- [api] schemas grows, add the schema to _s9.schemas() below.
 -- Roles: anon, authenticated, and PUBLIC. A function is client-callable if EXECUTE is held by anon or
 -- authenticated per has_function_privilege (inherited grants count, so a grant to PUBLIC, or the NULL-acl
 -- default which grants PUBLIC, reaches both roles; the PUBLIC canary proves it). service_role and postgres are not clients.

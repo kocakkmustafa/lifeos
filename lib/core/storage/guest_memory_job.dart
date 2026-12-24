@@ -26,6 +26,7 @@ final class GuestMemoryJob {
     required this.answer,
     required this.at,
     this.cells,
+    this.people,
     this.brainDone = false,
     this.factsDone = false,
   });
@@ -43,6 +44,11 @@ final class GuestMemoryJob {
   /// written again keeps its id.
   /// Null: not noted.
   final Map<String, String>? cells;
+
+  /// L2-083: ids of the guest's people cards the answer was about; a card
+  /// the guest makes later stays with the guest. They move before the brain
+  /// part is noted done. Null: not noted, no card moves.
+  final List<String>? people;
   final bool brainDone;
   final bool factsDone;
 
@@ -58,6 +64,7 @@ final class GuestMemoryJob {
       answer: b && f ? GuestMemoryAnswer.moved : answer,
       at: at,
       cells: b ? null : cells,
+      people: b ? null : people,
       brainDone: b,
       factsDone: f,
     );
@@ -86,6 +93,7 @@ final class GuestMemoryJob {
       'answer': answer.name,
       'at': at.millisecondsSinceEpoch,
       'cells': ?cells,
+      'people': ?people,
       'brain': brainDone,
       'facts': factsDone,
       'rejectionMarker': true,
@@ -98,12 +106,14 @@ final class GuestMemoryJob {
     final answer = GuestMemoryAnswer.values.asNameMap()[raw['answer']];
     final at = raw['at'];
     final cells = raw['cells'];
+    final people = raw['people'];
     if (answer == null || at is! int) return null;
     return GuestMemoryJob(
       scope: scope,
       answer: answer,
       at: DateTime.fromMillisecondsSinceEpoch(at),
       cells: cells is Map ? cells.map((k, v) => MapEntry('$k', '$v')) : null,
+      people: people is List ? [for (final id in people) '$id'] : null,
       brainDone: raw['brain'] == true,
       factsDone: raw['facts'] == true,
     );

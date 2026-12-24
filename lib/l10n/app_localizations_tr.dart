@@ -6459,12 +6459,76 @@ class AppLocalizationsTr extends AppLocalizations {
   String get onThisDaySource => 'Kaynak: o günkü onaylı kayıtların.';
 
   @override
+  String get onThisDayShowFeelings => 'O gün nasıl hissettiğimi göster';
+
+  @override
   String memoryAddedLine(String sentence) {
     return 'Hafızaya eklendi: $sentence';
   }
 
   @override
   String get memoryAddedUndo => 'Geri al';
+
+  @override
+  String memoryProposalLine(String sentence) {
+    return 'Hafızada kalsın mı? $sentence';
+  }
+
+  @override
+  String get memoryProposalKeep => 'Kalsın';
+
+  @override
+  String get memoryProposalNo => 'Hayır';
+
+  @override
+  String get memoryFactPending => 'Önerildi, sen tutana kadar hafızada değil';
+
+  @override
+  String get memoryFactUnsupported =>
+      'Sayılar bunu artık taşımıyor · kullanılmıyor';
+
+  @override
+  String get memoryFactKept =>
+      'Kayıtlarından öğrenildi · hafızada, buradan silebilirsin';
+
+  @override
+  String get memoryChatKnowsNothing =>
+      'Henüz senin hakkında bir şey öğrenmedim.';
+
+  @override
+  String get memoryChatKnows => 'Senin hakkında bildiklerim:';
+
+  @override
+  String memoryChatForgetAsk(String fact) {
+    return 'Bunu unutayım mı? “$fact”';
+  }
+
+  @override
+  String memoryChatCorrectAsk(String fact, String words) {
+    return '“$fact”, “$words” olarak değişsin mi?';
+  }
+
+  @override
+  String get memoryChatChoose => 'Birkaç şey uyuyor. Hangisini kastediyorsun?';
+
+  @override
+  String get memoryChatDone => 'Tamam. Değişiklik hafıza ekranında görünüyor.';
+
+  @override
+  String get memoryChatNotFound =>
+      'Bildiklerimden hiçbiri bu sözlere uymuyor. Hiçbir şey değişmedi.';
+
+  @override
+  String get memoryChatFailed => 'Kaydedilemedi. Hiçbir şey değişmedi.';
+
+  @override
+  String get memoryChatUnchanged => 'Peki, hiçbir şey değişmedi.';
+
+  @override
+  String get memoryChatForget => 'Unut';
+
+  @override
+  String get memoryChatChange => 'Değiştir';
 
   @override
   String get settingsMentorSaveButton => 'Bir stil seç';
@@ -8890,7 +8954,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String healthConnectBody(String source) {
-    return '$source üzerinden izin verdiğin adım, uyku, kalp atışı ve antrenman verilerini oku. Erişimi cihazının sağlık ayarlarından yönetebilirsin.';
+    return '$source üzerinden izin verdiğin adım, uyku ve antrenman verilerini oku. Erişimi cihazının sağlık ayarlarından yönetebilirsin.';
   }
 
   @override
@@ -13857,6 +13921,10 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
+  String get aiShareTemporaryNote =>
+      'Geçici sohbet: LifeOS sunucusu bu metni de onun parmak izini de tutmaz. Günlük yapay zekâ sınırın için bu isteğin yalnız hesabını, kimliğini, oturumunu, zamanını, türünü, planını, fiyat listesini, token cinsinden uzunluğunu, maliyetini ve bitip bitmediğini tutar.';
+
+  @override
   String aiShareHistoryNote(int count) {
     return 'Bu sohbetin son $count mesajı (soruların ve AI yanıtları) da bağlam olarak gönderilir. LifeOS bunları sunucusunda saklamaz.';
   }
@@ -15050,6 +15118,28 @@ class AppLocalizationsTr extends AppLocalizations {
       'Uygulama kapanmadan önce seçtiğin bir fotoğraf saklanamadı. Hâlâ gerekiyorsa yeniden seç.';
 
   @override
+  String get chatTemporaryStart => 'Geçici sohbet başlat';
+
+  @override
+  String get chatTemporaryEnd => 'Geçici sohbeti bitir';
+
+  @override
+  String get chatTemporaryBanner =>
+      'Geçici sohbet: çıktığında bu telefonda ondan hiçbir şey kalmaz. Kendin kaydettiğin kalır, bu sözler olmadan.';
+
+  @override
+  String get chatTemporaryToPhone =>
+      'Sözlerin kimseye gitmez: yalnız bu telefonda okunur.';
+
+  @override
+  String get chatTemporaryToAi =>
+      'Sözlerin çevrimiçi yapay zekâya yalnız her mesaj için onay verdiğinde gider. LifeOS sunucusu metni de onun parmak izini de tutmaz; günlük sınırın için her isteğin yalnız hesabını, kimliğini, oturumunu, zamanını, türünü, planını, fiyat listesini, token cinsinden uzunluğunu, maliyetini ve bitip bitmediğini tutar.';
+
+  @override
+  String get chatTemporaryNotKept =>
+      'Saklanmadı: geçici sohbet sonrası için hiçbir şey tutmaz. Kaydedilmesini istersen normal sohbette yeniden söyle.';
+
+  @override
   String get chatVoiceStart => 'Sesle yaz';
 
   @override
@@ -16235,6 +16325,17 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
+  String appFailureRateLimitedActionAfterMinutes(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'Yaklaşık $minutes dakika sonra tekrar dene.',
+      one: 'Yaklaşık $minutes dakika sonra tekrar dene.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String onb2WaterCupSemantics(String water, String amount) {
     return '$water, $amount ml';
   }
@@ -16516,6 +16617,15 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get storyBodyNeck => 'Boyun';
+
+  @override
+  String get storyVitalsPulse => 'Nabız';
+
+  @override
+  String get storyVitalsRestingPulse => 'Dinlenik nabız';
+
+  @override
+  String get storyVitalsPressure => 'Tansiyon';
 
   @override
   String get srcStateNotConnected => 'Bağlı değil';
@@ -16901,6 +17011,53 @@ class AppLocalizationsTr extends AppLocalizations {
       'Ödeme günü söylenmedi; sen verene kadar boş kalır.';
 
   @override
+  String storyPortfolioTitle(String name, String quantity) {
+    return 'Varlık: $name · $quantity';
+  }
+
+  @override
+  String get storyPortfolioToldValue =>
+      'Bu senin söylediğin tutar. LifeOS piyasa fiyatı aramaz.';
+
+  @override
+  String storyPortfolioOtherCurrency(String currency) {
+    return 'Portföyün $currency ile tutuluyor. Tutarı $currency olarak ver; hiçbir şey çevrilmez.';
+  }
+
+  @override
+  String storyPortfolioExists(String name) {
+    return '$name zaten portföyünde. Söylediğinle değiştir ya da koru; ikincisi oluşturulmaz.';
+  }
+
+  @override
+  String storyAssetThingTitle(String name) {
+    return 'Yeni eşya: $name';
+  }
+
+  @override
+  String storyAssetWarrantyTitle(String name, String date) {
+    return '$name garantisi $date tarihine kadar';
+  }
+
+  @override
+  String storyAssetReminderTitle(String name, String due) {
+    return '$name için hatırlatma: $due';
+  }
+
+  @override
+  String get storyAssetChooseThing =>
+      'Hangi eşyan? Sen seçene kadar hiçbir şey kaydedilmez.';
+
+  @override
+  String get storyAssetNoThing =>
+      'Eşyalarından hiçbiri uymuyor. Önce eşyayı ekle; hiçbir şey kaydedilmedi.';
+
+  @override
+  String storyAssetOneReminder(String name) {
+    return '$name için bu hatırlatma zaten var. Tarihini değiştir ya da koru; ikincisi oluşturulmaz.';
+  }
+
+  @override
   String get storyStudyTypeCourse => 'Kurs';
 
   @override
@@ -16956,4 +17113,126 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get storyTaskCloseOnly =>
       'Bu, yalnız açık görevlerinden birini bitiriyorsa kaydedilir.';
+
+  @override
+  String get recordsPdfButton => 'Okunabilir PDF oluştur';
+
+  @override
+  String get recordsPdfHint =>
+      'Ya da tüm kayıtlarını okumak veya yazdırmak için tek bir PDF olarak al: türe ve güne göre gruplu, ücretsiz ve şifresiz.';
+
+  @override
+  String get recordsPdfExportRow =>
+      'Tüm kayıtlarımın okunabilir PDF\'i (ücretsiz)';
+
+  @override
+  String get recordsPdfTitle => 'Kayıtlarım';
+
+  @override
+  String get recordsPdfFileIntro =>
+      'Bu dosya LifeOS\'taki kendi kayıtlarını içerir. Şifreli değildir: güvenli bir yerde sakla.';
+
+  @override
+  String recordsPdfCreatedOn(String date) {
+    return 'Oluşturulma: $date';
+  }
+
+  @override
+  String get recordsPdfContents => 'İçindekiler';
+
+  @override
+  String recordsPdfRecordCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count kayıt',
+      one: '$count kayıt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recordsPdfGroupProfile => 'Profil';
+
+  @override
+  String get recordsPdfGroupToday => 'Günler, notlar ve özetler';
+
+  @override
+  String get recordsPdfGroupRoutines => 'Rutinler ve alışkanlıklar';
+
+  @override
+  String get recordsPdfGroupGoals => 'Hedefler';
+
+  @override
+  String get recordsPdfGroupHealth => 'Sağlık';
+
+  @override
+  String get recordsPdfGroupNutrition => 'Beslenme';
+
+  @override
+  String get recordsPdfGroupEducation => 'Öğrenme';
+
+  @override
+  String get recordsPdfGroupFinance => 'Para';
+
+  @override
+  String get recordsPdfGroupBelongings => 'Eşyalar ve araçlar';
+
+  @override
+  String get recordsPdfGroupMemory => 'Hafıza';
+
+  @override
+  String get recordsPdfGroupRecords => 'Kayıtlar';
+
+  @override
+  String get recordsPdfGroupSettings => 'Ayarlar';
+
+  @override
+  String get recordsPdfGroupHistory => 'Geçmiş ve saklanan kopyalar';
+
+  @override
+  String get recordsPdfGroupOther => 'Diğer kayıtlar';
+
+  @override
+  String get recordsPdfNoDate => 'Tarih yok';
+
+  @override
+  String get recordsPdfDeleted => 'Silindi';
+
+  @override
+  String get recordsPdfNotInFile => 'bu dosyada yok';
+
+  @override
+  String get recordsPdfBinary => 'dosya içeriği (ZIP dışa aktarımında)';
+
+  @override
+  String get recordsPdfUnreadableValue => 'okunamadı (ZIP dışa aktarımında)';
+
+  @override
+  String get recordsPdfUnmapped =>
+      'Bu türlerin henüz bir yeri yok; kayıtları \"Diğer kayıtlar\" altında:';
+
+  @override
+  String get recordsPdfIncomplete => 'Bu türler okunamadı ve bu dosyada yok:';
+
+  @override
+  String get recordsPdfYes => 'evet';
+
+  @override
+  String get recordsPdfNo => 'hayır';
+
+  @override
+  String get recordsPdfScriptNote =>
+      'Bazı metinler bu PDF\'in çizemediği bir yazı sistemi kullanıyor. Okunabilir ZIP dışa aktarımı onları aynen içerir.';
+
+  @override
+  String searchTabRecords(int count) {
+    return 'Geçmiş ($count)';
+  }
+
+  @override
+  String get searchRecordGone => 'Bu kayıt artık gösterilemiyor.';
+
+  @override
+  String get searchRecordRelated => 'İlgili kayıtlar';
 }
