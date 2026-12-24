@@ -548,6 +548,75 @@ void main() {
     }
   });
 
+  group('review round 1: no wrong record from one tap', () {
+    test('an amount of another thing in the sentence stays its own', () {
+      for (final (t, cur) in [
+        ('10 Apple hissem var, dün markete 200 TL harcadım', 'TRY'),
+        ('I bought 0.5 BTC and a coffee for \$5', 'USD'),
+        ('10 Apple hissem var, kahve için 50 TL verdim', 'TRY'),
+      ]) {
+        final p = one(t, profile: cur);
+        expect(p.amount, isNull, reason: t);
+        expect(p.role, isNull, reason: t);
+      }
+    });
+
+    test('the expense beside a holding is not replaced', () {
+      const t = '10 Apple hissem var, dün markete 200 TL harcadım';
+      final items = proposeStory(inputOf(t), [
+        ExpenseKind(),
+        kind,
+      ], now: writtenAt);
+      final kinds = [
+        for (final i in items)
+          for (final a in i.alternatives) a.proposal.kindId,
+      ];
+      expect(kinds, containsAll(['expense', portfolioKind]));
+    });
+
+    for (final t in [
+      "10 Apple hissem vardı, tanesi 180 dolardan aldım",
+      'I used to own 2 ETH, bought at \$500 each',
+      'I had 2 ETH bought at \$500 each',
+      'I could have bought 1 BTC at \$100',
+      'if I bought 1 BTC at \$100',
+      'keşke 1 bitcoin alsaydım 100 dolara',
+      'My dad bought 0.5 BTC for \$20,000',
+      "Ahmet'in 10 Apple hissesi var, tanesi 180 dolardan",
+      'babam 50 gram altın aldı 150.000 TL',
+      'mi padre tiene 10 acciones de Apple por 1800 euros',
+      'mein Vater hat 10 Apple-Aktien für 1800 Euro gekauft',
+      '50 gram altınım var, hepsi bilezik, 150.000 TL değerinde',
+      '20 gram altın zincirim var 40.000 TL değerinde',
+      'I have a gold chain of 20 grams worth \$2000',
+      'I bought 10 extra Apple shares at \$180',
+      'I bought an additional 10 Apple shares at \$180',
+      'my new Apple shares, 10 of them at \$180 each',
+      'Bitcoin has hit \$90,000',
+      "I've got Bitcoin at \$90,000",
+    ]) {
+      test('no holding: $t', () => expect(all(t, profile: 'USD'), isEmpty));
+    }
+
+    for (final t in [
+      "I have 0.5 BTC, it's at \$90,000 now",
+      '0,5 bitcoinim var, şu an 3 milyon TL',
+      'tengo 0,5 bitcoin, ahora cotiza a 90000 dólares',
+    ]) {
+      test('a price of the market is no paid price: $t', () {
+        final p = one(t, profile: 'USD');
+        expect(p.amount, isNull);
+        expect(p.role, isNull);
+      });
+    }
+
+    for (final t in ['I bought \$500 BTC', '₺500 bitcoin aldım']) {
+      test('money is no quantity: $t', () {
+        expect(one(t, profile: 'USD').quantity, isNull);
+      });
+    }
+  });
+
   group('one holding per name; keep or replace', () {
     const t = "10 Apple hissem var, tanesi 180 TL'den aldım";
 

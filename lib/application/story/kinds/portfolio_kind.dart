@@ -63,31 +63,71 @@ final _goldWord = _re(
 
 /// Grams before gold ("50 gram altın", "50 g gold", "50 grams of gold").
 final _gramBefore = _re(
-  r'(?<![\d.,])(\d+(?:[.,]\d+)*)\s*(?:gram\p{L}*|gr|g|gramm|gramos?)\s*'
+  r'(?<![\d.,])(?<![\$€£₺¥₹₩]\s?)(\d+(?:[.,]\d+)*)\s*'
+  r'(?:gram\p{L}*|gr|g|gramm|gramos?)\s*'
   r'(?:of\s+|de\s+)?$',
 );
 
 /// A number right before a coin ("0,5 BTC", "2 adet bitcoin").
 final _countBefore = _re(
-  r'(?<![\d.,])(\d+(?:[.,]\d+)*)\s*(?:(?:adet|tane|units?|unidades?|stück)\s+)?$',
+  r'(?<![\d.,])(?<![\$€£₺¥₹₩]\s?)(\d+(?:[.,]\d+)*)\s*'
+  r'(?:(?:adet|tane|units?|unidades?|stück)\s+)?$',
 );
 
 /// The person holds it or got it: without such a word a price is no holding.
 final _holding = _re(
-  r'(?<!\p{L})(?:var|vardı|vardır|aldım|aldık|almıştım|almıştık|sahibim|'
-  r'bende|elimde|portföy\p{L}*|bought|have|has|own|hold|holding|purchased|'
-  r'got|portfolio|compré|compramos|tengo|tenemos|poseo|habe|haben|besitze|'
+  r'(?<!\p{L})(?:var|vardır|aldım|aldık|almıştım|almıştık|sahibim|'
+  r'bende|elimde|portföy\p{L}*|bought|have|own|hold|holding|purchased|'
+  r'portfolio|compré|compramos|tengo|tenemos|poseo|habe|haben|besitze|'
   r'gekauft|kaufte|depot)(?!\p{L})',
 );
 
-/// A sale, a wish, a plan or "10 more": no holding to save.
+/// A sale, a wish, a plan, a holding of the past, "if" or "10 more": no
+/// holding to save.
 final _notAHolding = _re(
   r"(?<!\p{L})(?:\p{L}+n['’]t|dont|do not|not|no|never|nunca|kein\p{L}*|"
   r'nicht|değil\p{L}*|yok|sattım|sattık|satıyorum|satacağım|sat|sold|sell|'
   r'selling|vendí|vendo|vender|verkauft|verkaufe|alacağım|alalım|almak|'
   r'istiyorum|düşünüyorum|belki|will|want|wanna|going|planning|should|'
   r'maybe|thinking|quiero|voy|möchte|werde|vielleicht|quizás|tal\s+vez|'
-  r'daha|more|another|weitere|noch|más|otro|otra)(?!\p{L})',
+  r'daha|more|another|weitere|noch|más|otro|otra|extra|additional|ilave|ek|'
+  r'zusätzlich\p{L}*|adicional\p{L}*|new|yeni|neue\p{L}*|nuevas?|nuevos?|'
+  r'vardı|sahiptim|used\s+to|had|hatte|hatten|tenía|teníamos|tuve|would|'
+  r'could|wish|if|like|eğer|keşke|olsaydı|alsaydım|hätte|würde|könnte|wenn|'
+  r'falls|si|ojalá)(?!\p{L})',
+);
+
+/// Someone else's holding: never written into the person's portfolio.
+final _otherPerson = _re(
+  r'(?<!\p{L})(?:he|she|they|his|her|their|him|them|dad|mom|mum|father|'
+  r'mother|wife|husband|brother|sister|friend|son|daughter|boss|babam\p{L}*|'
+  r'annem\p{L}*|eşim\p{L}*|kardeşim\p{L}*|arkadaşım\p{L}*|oğlum\p{L}*|'
+  r'kızım\p{L}*|abim\p{L}*|ablam\p{L}*|o|onun|padre|madre|hermano|hermana|'
+  r'amigo|amiga|esposo|esposa|él|ella|su|sus|er|sie|vater|mutter|bruder|'
+  r'schwester|freund\p{L}*|frau|mann|sein\p{L}*|ihr\p{L}*)(?!\p{L})|'
+  // "Ahmet'in 10 Apple hissesi": an owner form of another.
+  r"\p{L}['’](?:in|ın|un|ün|nin|nın|nun|nün)(?!\p{L})",
+);
+
+/// A price of the market, not the person's own: no amount is taken.
+final _priceNow = _re(
+  r"(?<!\p{L})(?:now|right\s+now|currently|today['’]?s\s+price|şu\s+an\p{L}*|"
+  r'şimdi|güncel|bugünkü|ahora|actualmente|jetzt|aktuell|derzeit|is\s+at|'
+  r"it['’]?s\s+at|trading\s+at|steht\s+bei|cotiza\p{L}*)(?!\p{L})",
+);
+
+/// Words that tie an amount in the rest of the sentence to the holding
+/// ("10 Apple hissem var, tanesi 180 dolardan aldım").
+final _restMarker = _re(
+  r'^\s*(?:tanesi\p{L}*|adedi\p{L}*|gramı\p{L}*|hepsi\p{L}*|toplam\p{L}*|'
+  r'each|all\s+for|in\s+total|worth|paid|cada\s+una|en\s+total|je|'
+  r'insgesamt|im\s+wert)(?!\p{L})',
+);
+
+/// A joining word between the holding and an amount: the amount may be
+/// another thing's ("0.5 BTC and a coffee for \$5").
+final _joinWord = _re(
+  r'(?<!\p{L})(?:and|ve|y|und|ile|with|plus|ayrıca|also|con|mit|sowie)(?!\p{L})',
 );
 
 /// A physical thing: L2-067 keeps it, never a holding here.
@@ -97,7 +137,9 @@ final _physical = _re(
   r'kolye\p{L}*|yüzü\p{L}*|küpe\p{L}*|car|cars|house|home|flat|apartment|'
   r'land|phone|laptop|computer|watch|ring|necklace|bracelet|jewel\p{L}*|'
   r'coche|casa|piso|reloj|anillo|auto|haus|wohnung|handy|uhr|schmuck|'
-  r'ring)(?!\p{L})',
+  r'zincir\p{L}*|takı\p{L}*|bileklik\p{L}*|chain\p{L}*|earring\p{L}*|'
+  r'pendant\p{L}*|kette\p{L}*|armband\p{L}*|cadena\p{L}*|pulsera\p{L}*|'
+  r'collar\p{L}*)(?!\p{L})',
 );
 
 /// The amount is per unit: words before it.
@@ -122,7 +164,7 @@ final _totalBefore = _re(
 /// The amount is the whole price paid: words after it.
 final _totalAfter = _re(
   r"^(?:['’]?(?:ya|ye|a|e))(?!\p{L})|"
-  r'^\s*(?:in\s+total|total|toplam|insgesamt|en\s+total|harcadım)(?!\p{L})',
+  r'^\s*(?:in\s+total|total|toplam|insgesamt|en\s+total)(?!\p{L})',
 );
 
 /// The amount is what the person says it is worth.
@@ -692,7 +734,8 @@ class PortfolioKind implements StoryKind, KindDuplicates {
     if (assetsInSentence > 1 ||
         !_holding.hasMatch(sentence) ||
         _notAHolding.hasMatch(sentence) ||
-        _physical.hasMatch(text) ||
+        _otherPerson.hasMatch(sentence) ||
+        _physical.hasMatch(sentence) ||
         sentence.contains('?')) {
       return const [];
     }
@@ -758,10 +801,15 @@ class PortfolioKind implements StoryKind, KindDuplicates {
     }
 
     // Amount: exactly one amount of money besides the quantity, else asked.
-    // It may stand in the rest of the sentence ("10 Apple hissem var, tanesi
-    // 180 TL'den aldım") when no other asset is named there.
-    final (mFrom, _) = _sentenceSpan(part, ctx);
-    final mText = sentence;
+    // It may stand in the rest of the sentence only behind a word that ties
+    // it to the holding ("10 Apple hissem var, tanesi 180 TL'den aldım").
+    final (_, sTo) = _sentenceSpan(part, ctx);
+    final mFrom = base;
+    final rest = ctx.input.text.substring(base + text.length, sTo);
+    final mText =
+        _restMarker.hasMatch(rest.replaceFirst(RegExp(r'^\s*[,;:]'), ''))
+        ? ctx.input.text.substring(base, sTo)
+        : text;
     final money = [
       for (final m in findMoney(
         mText,
@@ -774,7 +822,18 @@ class PortfolioKind implements StoryKind, KindDuplicates {
             m.span.start >= base + qty.$3)
           m,
     ];
-    final one = money.length == 1 ? money.single : null;
+    var one = money.length == 1 ? money.single : null;
+    if (one != null) {
+      // A joining word between the holding and the amount, or a price of
+      // the market in the sentence: the amount is asked.
+      final ms = one.span.start - mFrom, me = one.span.end - mFrom;
+      final between = me <= key.start
+          ? mText.substring(me, key.start)
+          : mText.substring(key.end < ms ? key.end : ms, ms);
+      if (_joinWord.hasMatch(between) || _priceNow.hasMatch(sentence)) {
+        one = null;
+      }
+    }
     final role = one == null || one.money == null
         ? null
         : _roleOf(mText, one.span.start - mFrom, one.span.end - mFrom);

@@ -595,6 +595,30 @@ void main() {
       test(t, () => expect(one(t, profile: cur).nextDate, isNull));
     }
 
+    for (final (t, cur) in [
+      ('my Netflix subscription renewal happened today, \$15 a month', 'USD'),
+      ('Netflix aboneliğimin yenileme günü bugün geçti, aylık 229 TL', 'TRY'),
+    ]) {
+      test('round 1 of L2-079: $t', () {
+        expect(one(t, profile: cur).nextDate, isNull);
+      });
+    }
+
+    for (final (t, cur) in [
+      (
+        'my Netflix subscription renews the day after tomorrow, \$15 a month',
+        'USD',
+      ),
+      (
+        'mi suscripción de Netflix se renueva pasado mañana, 13 euros al mes',
+        'EUR',
+      ),
+    ]) {
+      test('the day after tomorrow is no tomorrow: $t', () {
+        expect(one(t, profile: cur).nextDate, isNot('2026-12-24'));
+      });
+    }
+
     test('tomorrow and today beside a renewal still give the day', () {
       expect(
         one(

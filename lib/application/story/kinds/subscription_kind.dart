@@ -299,14 +299,16 @@ String _sentenceOf(StoryPart part, StoryContext ctx) {
 /// "am Morgen" is a morning, no day.
 final _tomorrow = _re(
   r'(?<!\p{L})(?<!la\s)(?<!esta\s)(?<!cada\s)(?<!guten\s)(?<!heute\s)'
-  r'(?<!gestern\s)(?<!am\s)(?<!jeden\s)(?<!diesen\s)'
+  r'(?<!gestern\s)(?<!am\s)(?<!jeden\s)(?<!diesen\s)(?<!pasado\s)'
+  r'(?<!after\s)'
   r'(?:yarın|tomorrow|mañana|morgen)(?!\p{L})',
 );
 final _today = _re(r'(?<!\p{L})(?:bugün|today|hoy|heute)(?!\p{L})');
 
 /// A charge day told in the past ("the renewal was today"): no next day.
 final _wasDay = _re(
-  r'(?<!\p{L})(?:was|were|fue|era|war|waren|idi|oldu)(?!\p{L})',
+  r'(?<!\p{L})(?:was|were|fue|era|war|waren|idi|oldu|happened|passed|'
+  r'geçti|ocurrió)(?!\p{L})',
 );
 
 /// A day of the month: "ayın 5'inde", "on the 5th", "el día 5", "am 5.".
