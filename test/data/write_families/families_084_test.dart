@@ -117,7 +117,7 @@ void main() {
     expect(goal.ownerRef, FinanceOwnerRefs.forScope(_a));
     for (final j in [stepJ, planJ]) {
       final undo = await gate.undo(j, ownerRef: 'guest');
-      expect(undo.status, isNot(UndoStatus.undone), reason: j);
+      expect(undo.status, UndoStatus.foreignOwner, reason: j);
     }
     expect(await counts(), (1, 1));
   });
