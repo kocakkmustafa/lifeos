@@ -5,6 +5,8 @@ import 'package:lifeos/core/search/search_document.dart';
 import 'package:lifeos/core/search/search_index.dart';
 import 'package:lifeos/core/search/search_plan.dart';
 import 'package:lifeos/core/search/sourced_answer.dart';
+import 'package:lifeos/domain/migration/legacy_value_converters.dart'
+    show currencyMinorUnitExponent;
 
 /// L2-101 — the AI part of the week and month summary. The model never sees
 /// a record, a value or a word the person wrote: it is shown a menu of
@@ -28,23 +30,87 @@ const int kPeriodAnswerMaxRecords = kSearchDefaultLimit;
 const int kPeriodMenuMaxEntries = 24;
 const int kPeriodMaxPicks = 3;
 
-/// Names that describe a group of records in the menu (never a value the
-/// person wrote freely: a name outside [_plainName] keeps the group out).
-const List<String> _groupFields = [
-  'metric',
-  'unit',
-  'metricKind',
-  'currency',
-  'direction',
-  'txType',
-];
+/// Metrics the app names in its own words; a measurement of any other
+/// metric (one the person named, or one with no plain number) is not said.
+const Set<String> kPeriodMetrics = {
+  'water',
+  'sleep',
+  'steps',
+  'mood',
+  'workout',
+  'weight',
+  'caffeine',
+  'screen_time',
+  'meditation',
+  'reading',
+  'gratitude',
+  'energy',
+};
+
+const Map<String, String> _txTypeOfDirection = {
+  'out': 'expense',
+  'in': 'income',
+};
 final RegExp _plainName = RegExp(r'^[A-Za-z][A-Za-z_]{0,31}$');
+
+/// The group of a record in the menu: what it counts in the app's closed
+/// words (a known metric with its unit, or money of a known currency in one
+/// direction), the name of its label and the one number field a figure
+/// reads. Null keeps the record out of every figure.
+({String key, String label, Map<String, String> names, String field})? _groupOf(
+  OpenedRecord o,
+) {
+  final p = o.payload;
+  if (p == null) return null;
+  switch (o.hit.kind) {
+    case 'measurement':
+      final metric = p['metric'];
+      final unit = p['unit'];
+      if (metric is! String || !kPeriodMetrics.contains(metric)) return null;
+      if (unit != null && (unit is! String || !_plainName.hasMatch(unit))) {
+        return null;
+      }
+      if (p['metricKind'] != null || p['currency'] != null) return null;
+      final names = {'metric': metric, 'unit': ?unit as String?};
+      return (
+        key: jsonEncode(['measurement', names]),
+        label: 'measurement:$metric',
+        names: names,
+        field: 'value',
+      );
+    case 'movement':
+      final direction = p['direction'];
+      final currency = p['currency'];
+      final txType = p['txType'];
+      if (direction is! String || !_txTypeOfDirection.containsKey(direction)) {
+        return null;
+      }
+      if (currency is! String ||
+          !_plainName.hasMatch(currency) ||
+          currencyMinorUnitExponent(currency) == null) {
+        return null;
+      }
+      if (txType != null && txType != _txTypeOfDirection[direction]) {
+        return null;
+      }
+      final names = {'direction': direction, 'currency': currency};
+      return (
+        key: jsonEncode(['movement', names]),
+        label: 'movement:$direction',
+        names: names,
+        field: kMoneyField,
+      );
+    default:
+      return null;
+  }
+}
 
 /// One figure the model may pick.
 class PeriodMenuEntry {
   const PeriodMenuEntry({
     required this.id,
     required this.kind,
+    required this.group,
     required this.names,
     required this.figure,
     required this.proved,
@@ -54,7 +120,12 @@ class PeriodMenuEntry {
   final String id;
   final String kind;
 
-  /// The [_groupFields] the records of the figure share.
+  /// The group its records belong to; each of them must still belong to it
+  /// when the pick is proved again.
+  final String group;
+
+  /// The names its records share (metric and unit, or direction and
+  /// currency), from the app's closed lists.
   final Map<String, String> names;
   final AnswerFigure figure;
 
@@ -180,25 +251,20 @@ Future<PeriodMenu?> buildPeriodMenu(
 
   // Groups in the order their first record was found.
   final groups = <String, List<OpenedRecord>>{};
-  final names = <String, Map<String, String>>{};
+  final info =
+      <String, ({String label, Map<String, String> names, String field})>{};
   for (final o in opened) {
-    final payload = o.payload;
-    if (payload == null) continue;
-    final shared = <String, String>{};
-    var plain = true;
-    for (final f in _groupFields) {
-      final v = payload[f];
-      if (v == null) continue;
-      if (v is! String || !_plainName.hasMatch(v)) {
-        plain = false;
-        break;
-      }
-      shared[f] = v;
-    }
-    if (!plain || !_plainName.hasMatch(o.hit.kind)) continue;
-    final key = jsonEncode([o.hit.kind, shared]);
-    (groups[key] ??= []).add(o);
-    names[key] = shared;
+    final g = _groupOf(o);
+    if (g == null) continue;
+    (groups[g.key] ??= []).add(o);
+    info[g.key] = (label: g.label, names: g.names, field: g.field);
+  }
+  // Two groups under one label (weight in kg and in lb, expenses in two
+  // currencies) would read the same: only a sum of money, which shows its
+  // currency, is said for them.
+  final perLabel = <String, int>{};
+  for (final i in info.values) {
+    perLabel[i.label] = (perLabel[i.label] ?? 0) + 1;
   }
 
   final entries = <PeriodMenuEntry>[];
@@ -213,7 +279,8 @@ Future<PeriodMenu?> buildPeriodMenu(
       PeriodMenuEntry(
         id: 'f${entries.length}',
         kind: groups[key]!.first.hit.kind,
-        names: names[key]!,
+        group: key,
+        names: info[key]!.names,
         figure: figure,
         proved: proved.figures.single,
       ),
@@ -222,15 +289,24 @@ Future<PeriodMenu?> buildPeriodMenu(
 
   for (final MapEntry(:key, :value) in groups.entries) {
     final groupRefs = [for (final o in value) o.hit.ref];
-    offer(key, AnswerFigure(op: AnswerOp.count, refs: groupRefs));
-    for (final field in kAnswerNumberFields) {
-      if (!value.every((o) => o.payload![field] is num)) continue;
-      final ops = field == kMoneyField
-          ? const [AnswerOp.sum]
-          : const [AnswerOp.average, AnswerOp.min, AnswerOp.max];
-      for (final op in ops) {
-        offer(key, AnswerFigure(op: op, field: field, refs: groupRefs));
+    final field = info[key]!.field;
+    final alone = perLabel[info[key]!.label] == 1;
+    final numbers = value.every((o) => o.payload![field] is num);
+    if (field == kMoneyField) {
+      if (alone) offer(key, AnswerFigure(op: AnswerOp.count, refs: groupRefs));
+      if (numbers) {
+        offer(
+          key,
+          AnswerFigure(op: AnswerOp.sum, field: field, refs: groupRefs),
+        );
       }
+      continue;
+    }
+    if (!alone) continue;
+    offer(key, AnswerFigure(op: AnswerOp.count, refs: groupRefs));
+    if (!numbers) continue;
+    for (final op in const [AnswerOp.average, AnswerOp.min, AnswerOp.max]) {
+      offer(key, AnswerFigure(op: op, field: field, refs: groupRefs));
     }
   }
   if (entries.isEmpty) return null;
@@ -341,6 +417,13 @@ Future<List<PeriodLine>?> provePeriodPicks(
       opened,
     );
     if (answer == null) return null;
+    // Each record still says what the line says (a count reads no field:
+    // an expense turned into an income in between is not counted as one).
+    final byRef = {for (final o in opened) o.hit.ref: o};
+    for (final ref in entry.figure.refs) {
+      final o = byRef[ref];
+      if (o == null || _groupOf(o)?.key != entry.group) return null;
+    }
     final now = answer.figures.single;
     if (now.value != entry.proved.value ||
         now.currency != entry.proved.currency ||

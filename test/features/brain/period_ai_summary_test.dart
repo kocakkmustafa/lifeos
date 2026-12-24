@@ -19,7 +19,9 @@ import 'package:lifeos/app/di/period_narrator_binding.dart';
 import 'package:lifeos/app/di/search_index_provider.dart';
 import 'package:lifeos/core/search/search_index.dart';
 import 'package:lifeos/core/search/search_plan.dart';
+import 'package:lifeos/core/search/sourced_answer.dart';
 import 'package:lifeos/core/services/ai_gateway.dart';
+import 'package:lifeos/core/services/app_refresh.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
@@ -46,6 +48,12 @@ late List<http.Request> requests;
 
 /// What the model answers for the menu it was sent.
 late FutureOr<Object?> Function(String prompt) model;
+
+/// When set, the fixture server answers the request with this status.
+int? failWith;
+
+/// When set, reading the areas fails (a broken store).
+bool areasFail = false;
 
 final _owner = StateProvider<String>((_) => 'acct:a');
 final _mask = StateProvider<int>((_) => SearchSensitive.all);
@@ -99,6 +107,9 @@ AiGatewayClient gateway() => AiGatewayClient(
     if (request.method == 'GET') {
       return http.Response(jsonEncode(_metadata), 200);
     }
+    if (failWith case final int status) {
+      return http.Response(jsonEncode({'error': 'unavailable'}), status);
+    }
     final body = jsonDecode(request.body) as Map<String, Object?>;
     final result = await model(body['text']! as String);
     return http.Response(jsonEncode({'id': body['id'], 'result': result}), 200);
@@ -125,7 +136,11 @@ Future<void> pump(
         searchOwnerProvider.overrideWith(
           (ref) => (owner: ref.watch(_owner), lifetime: 0),
         ),
-        searchAreasOnProvider.overrideWith((ref) async => ref.watch(_mask)),
+        searchAreasOnProvider.overrideWith((ref) async {
+          final mask = ref.watch(_mask);
+          if (areasFail) throw StateError('store');
+          return mask;
+        }),
         periodSummaryNowProvider.overrideWithValue(() => _now),
         // The app's gateway client over a fixture server; the narrator is
         // the real binding (periodNarratorProvider is not overridden).
@@ -180,6 +195,8 @@ void main() {
   setUp(() async {
     BackupLifecycle.debugResetForTesting();
     requests = [];
+    failWith = null;
+    areasFail = false;
     db = AppDatabase.forTesting(NativeDatabase.memory());
     index = SearchIndex(DatabaseSearchRecordSource(db));
     await put('s1', sleep(6));
@@ -300,6 +317,113 @@ void main() {
       expect(find.byKey(const ValueKey('period-ai-label')), findsNothing);
     });
   }
+
+  testWidgets('money: a sum with its currency, each source its amount', (
+    tester,
+  ) async {
+    await tester.runAsync(() async {
+      await put('m1', {
+        'amountMinor': 4500,
+        'currency': 'TRY',
+        'direction': 'out',
+        'note': 'gizli not',
+      }, kind: 'movement');
+      await put('m2', {
+        'amountMinor': 1250,
+        'currency': 'TRY',
+        'direction': 'out',
+      }, kind: 'movement');
+    });
+    model = (prompt) => pickOf([idOf(prompt, 'sum'), idOf(prompt, 'count')]);
+    await tester.runAsync(() => pump(tester, area: LifeDomain.finance));
+    await askAndConsent(tester);
+    final sent = posted().single;
+    expect(sent, contains('currency=TRY'));
+    for (final secret in ['4500', '1250', '57', 'gizli', 'm1', 'm2']) {
+      expect(sent, isNot(contains(secret)), reason: secret);
+    }
+    final total = find.textContaining('57.50');
+    expect(total, findsOneWidget);
+    expect(find.textContaining('Expense'), findsNWidgets(2));
+    expect(find.text('Expense, number of records: 2'), findsOneWidget);
+    await tester.tap(total);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('45.00'), findsOneWidget);
+    expect(find.textContaining('12.50'), findsOneWidget);
+    await tester.tap(find.text('Expense, number of records: 2'));
+    await tester.pumpAndSettle();
+    // The sources of a count are named in the app's words, never by the
+    // words of the record.
+    expect(find.textContaining('gizli'), findsNothing);
+    expect(find.textContaining('· Expense'), findsNWidgets(2));
+  });
+
+  testWidgets('the gateway fails: its text, and asking again works', (
+    tester,
+  ) async {
+    failWith = 503;
+    await tester.runAsync(() => pump(tester));
+    await askAndConsent(tester);
+    expect(find.byKey(const ValueKey('period-ai-failed')), findsOneWidget);
+    failWith = null;
+    await askAndConsent(tester);
+    expect(find.text('Sleep: 7 on average'), findsOneWidget);
+  });
+
+  testWidgets('a broken store: nothing is said, nothing sent', (tester) async {
+    areasFail = true;
+    await tester.runAsync(() => pump(tester));
+    await tester.tap(find.byKey(const ValueKey('period-ai-ask')));
+    await settle(tester, 20);
+    expect(find.byKey(const ValueKey('period-ai-nothing')), findsOneWidget);
+    expect(find.byKey(const ValueKey('period-ai-ask')), findsOneWidget);
+    expect(requests, isEmpty);
+  });
+
+  testWidgets('a record saved anywhere: the lines go', (tester) async {
+    await tester.runAsync(() => pump(tester));
+    await askAndConsent(tester);
+    expect(find.text('Sleep: 7 on average'), findsOneWidget);
+    container(tester).read(appRefreshProvider.notifier).bump();
+    await settle(tester, 4);
+    expect(find.text('Sleep: 7 on average'), findsNothing);
+  });
+
+  group('words and days', () {
+    test('money with the digits of its currency', () {
+      ProvedFigure money(num v, String c) => ProvedFigure(
+        op: AnswerOp.sum,
+        value: v,
+        refs: const ['x'],
+        field: kMoneyField,
+        currency: c,
+      );
+      expect(periodAiValue(money(5750, 'TRY'), 'en'), contains('57.50'));
+      expect(periodAiValue(money(5750, 'JPY'), 'en'), contains('5,750'));
+      expect(periodAiValue(money(5750, 'JPY'), 'en'), isNot(contains('.')));
+      expect(periodAiValue(money(5750, 'KWD'), 'en'), contains('5.750'));
+      expect(periodAiValue(money(5750, 'XQQ'), 'en'), isNull);
+    });
+
+    test('the week starts on Monday, the month on its first day', () {
+      expect(periodAiDays(SummaryPeriodKind.week, DateTime(2026, 12, 21, 9)), (
+        20261221,
+        20261221,
+      ));
+      expect(periodAiDays(SummaryPeriodKind.week, DateTime(2026, 12, 27, 23)), (
+        20261221,
+        20261227,
+      ));
+      expect(
+        periodAiDays(SummaryPeriodKind.month, DateTime(2026, 12, 1, 0, 5)),
+        (20261201, 20261201),
+      );
+      expect(periodAiDays(SummaryPeriodKind.month, DateTime(2026, 12, 24)), (
+        20261201,
+        20261224,
+      ));
+    });
+  });
 
   testWidgets('no consent: nothing is sent', (tester) async {
     await tester.runAsync(() => pump(tester));

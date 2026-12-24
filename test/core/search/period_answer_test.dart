@@ -198,6 +198,58 @@ void main() {
       expect(m.entries.expand((e) => e.figure.refs), isNot(contains('w1')));
     });
 
+    test('a metric the app has no word for stays out', () async {
+      await put('x1', 'measurement', {
+        'metric': 'Xanax',
+        'unit': 'mg',
+        'value': 1,
+      });
+      final m = (await menu())!;
+      expect(m.entries.expand((e) => e.figure.refs), isNot(contains('x1')));
+      expect(periodMenuPrompt(m, period: 'week'), isNot(contains('Xanax')));
+    });
+
+    test('one metric in two units: neither is said', () async {
+      await put('k1', 'measurement', {
+        'metric': 'weight',
+        'unit': 'kg',
+        'value': 72,
+      });
+      await put('l1', 'measurement', {
+        'metric': 'weight',
+        'unit': 'lb',
+        'value': 160,
+      });
+      final m = (await menu())!;
+      final refs = m.entries.expand((e) => e.figure.refs).toSet();
+      expect(refs, isNot(contains('k1')));
+      expect(refs, isNot(contains('l1')));
+      expect(refs, containsAll(['s1', 's2']));
+    });
+
+    test('money: known currency, one direction, its own type only', () async {
+      await put('t1', 'movement', {...spent(700), 'txType': 'transfer'});
+      await put('u1', 'movement', spent(300, currency: 'XQQ'));
+      await put('v1', 'movement', {
+        'amount': 12.5,
+        'currency': 'TRY',
+        'direction': 'out',
+      });
+      await put('m1', 'movement', spent(4500));
+      final m = (await menu(area: 'finance'))!;
+      final refs = m.entries.expand((e) => e.figure.refs).toSet();
+      expect(refs, isNot(contains('t1')));
+      expect(refs, isNot(contains('u1')));
+      // A main-unit amount is not money in minor units: no sum is said
+      // over a group where one record carries only that; it still counts.
+      expect(m.entries.where((e) => e.figure.op == AnswerOp.sum), isEmpty);
+      expect(
+        pick(m, AnswerOp.count).figure.refs,
+        unorderedEquals(['m1', 'v1']),
+      );
+      expect(m.entries.where((e) => e.figure.field == 'amount'), isEmpty);
+    });
+
     test('the prompt holds no value, no record and no word', () async {
       await put('m1', 'movement', {...spent(4567), 'note': 'gizli not'});
       final health = periodMenuPrompt((await menu())!, period: 'week');
@@ -277,6 +329,14 @@ void main() {
     test('a record added in between: silent, also for the min', () async {
       await put('s3', 'measurement', sleep(7), day: '2026-12-24');
       expect(await prove(m, [pick(m, AnswerOp.min).id]), isNull);
+    });
+
+    test('a count whose record changed its direction: silent', () async {
+      await put('m1', 'movement', spent(4500));
+      final f = (await menu(area: 'finance'))!;
+      final count = pick(f, AnswerOp.count);
+      await put('m1', 'movement', {...spent(4500), 'direction': 'in'});
+      expect(await prove(f, [count.id]), isNull);
     });
 
     test('another owner or other areas on: silent', () async {

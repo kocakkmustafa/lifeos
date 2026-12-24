@@ -16,6 +16,7 @@ import 'package:lifeos/core/search/period_answer.dart';
 import 'package:lifeos/core/search/search_index.dart';
 import 'package:lifeos/core/search/sourced_answer.dart';
 import 'package:lifeos/core/services/ai_gateway.dart';
+import 'package:lifeos/core/services/app_refresh.dart';
 import 'package:lifeos/domain/migration/legacy_value_converters.dart'
     show currencyMinorUnitExponent;
 import 'package:lifeos/features/brain/domain/cell.dart';
@@ -155,6 +156,20 @@ class _PeriodAiSummaryState extends ConsumerState<PeriodAiSummary> {
     final run = ++_run;
     bool stale() => !mounted || run != _run;
     setState(() => _state = const _Busy());
+    try {
+      await _runAsk(areaKey, stale);
+    } on AiGatewayException catch (e) {
+      if (stale()) return;
+      setState(() => _state = _Failed(e));
+    } catch (_) {
+      // A failing store or index: nothing is said (the error carries no
+      // data and is not shown).
+      if (stale()) return;
+      setState(() => _state = const _Nothing());
+    }
+  }
+
+  Future<void> _runAsk(String areaKey, bool Function() stale) async {
     final l = AppLocalizations.of(context)!;
     final index = ref.read(searchIndexProvider);
     final owner = ref.read(searchOwnerProvider).owner;
@@ -181,51 +196,46 @@ class _PeriodAiSummaryState extends ConsumerState<PeriodAiSummary> {
       period: widget.period == SummaryPeriodKind.week ? 'week' : 'month',
     );
     if (!mounted) return;
-    try {
-      final grant = await requestAiTextSharing(
-        context,
-        ref,
-        AiTextTask.ask,
-        prompt,
-      );
-      if (stale()) return;
-      if (grant == null) {
-        setState(() => _state = const _Idle());
-        return;
-      }
-      final reply = await ref.read(periodNarratorProvider).pick(grant, prompt);
-      if (stale()) return;
-      final picks = readPeriodPicks(reply, menu);
-      final ownerNow = ref.read(searchOwnerProvider).owner;
-      final maskNow = await ref.read(searchAreasOnProvider.future);
-      if (stale()) return;
-      final lines = picks == null
-          ? null
-          : await provePeriodPicks(
-              index,
-              menu,
-              picks,
-              owner: ownerNow,
-              enabledMask: maskNow,
-              now: now,
-              template: (e) => periodAiTemplate(l, e),
-            );
-      if (stale()) return;
-      final shown = <(String, PeriodLine)>[];
-      for (final line in lines ?? const <PeriodLine>[]) {
-        final value = periodAiValue(line.figure, l.localeName);
-        final template = line.answer.template;
-        if (value == null || template == null) {
-          shown.clear();
-          break;
-        }
-        shown.add((template.replaceAll('{0}', value), line));
-      }
-      setState(() => _state = shown.isEmpty ? const _Nothing() : _Shown(shown));
-    } on AiGatewayException catch (e) {
-      if (stale()) return;
-      setState(() => _state = _Failed(e));
+    final grant = await requestAiTextSharing(
+      context,
+      ref,
+      AiTextTask.ask,
+      prompt,
+    );
+    if (stale()) return;
+    if (grant == null) {
+      setState(() => _state = const _Idle());
+      return;
     }
+    final reply = await ref.read(periodNarratorProvider).pick(grant, prompt);
+    if (stale()) return;
+    final picks = readPeriodPicks(reply, menu);
+    final ownerNow = ref.read(searchOwnerProvider).owner;
+    final maskNow = await ref.read(searchAreasOnProvider.future);
+    if (stale()) return;
+    final lines = picks == null
+        ? null
+        : await provePeriodPicks(
+            index,
+            menu,
+            picks,
+            owner: ownerNow,
+            enabledMask: maskNow,
+            now: now,
+            template: (e) => periodAiTemplate(l, e),
+          );
+    if (stale()) return;
+    final shown = <(String, PeriodLine)>[];
+    for (final line in lines ?? const <PeriodLine>[]) {
+      final value = periodAiValue(line.figure, l.localeName);
+      final template = line.answer.template;
+      if (value == null || template == null) {
+        shown.clear();
+        break;
+      }
+      shown.add((template.replaceAll('{0}', value), line));
+    }
+    setState(() => _state = shown.isEmpty ? const _Nothing() : _Shown(shown));
   }
 
   @override
@@ -234,6 +244,8 @@ class _PeriodAiSummaryState extends ConsumerState<PeriodAiSummary> {
     // was shown or is on its way belongs to the old state.
     ref.listen(searchOwnerProvider, (_, _) => _reset());
     ref.listen(searchAreasOnProvider, (_, _) => _reset());
+    // A record saved, changed or removed anywhere in the app.
+    ref.listen(appRefreshProvider, (_, _) => _reset());
     final l = AppLocalizations.of(context)!;
     if (periodAiAreaKey(widget.area) == null) return const SizedBox.shrink();
     final state = _state;
@@ -257,15 +269,17 @@ class _PeriodAiSummaryState extends ConsumerState<PeriodAiSummary> {
                 child: CircularProgressIndicator(strokeWidth: 2),
               ),
             ),
-            _Nothing() => Text(
-              l.periodAiNothing,
-              key: const ValueKey('period-ai-nothing'),
-              style: LifeType.caption(context),
+            _Nothing() => _Again(
+              text: l.periodAiNothing,
+              textKey: const ValueKey('period-ai-nothing'),
+              ask: _ask,
+              l: l,
             ),
-            _Failed(:final error) => Text(
-              aiGatewayFailureText(l, error),
-              key: const ValueKey('period-ai-failed'),
-              style: LifeType.caption(context),
+            _Failed(:final error) => _Again(
+              text: aiGatewayFailureText(l, error),
+              textKey: const ValueKey('period-ai-failed'),
+              ask: _ask,
+              l: l,
             ),
             _Shown(:final lines) => _Lines(lines: lines, l: l),
           },
@@ -275,18 +289,49 @@ class _PeriodAiSummaryState extends ConsumerState<PeriodAiSummary> {
   }
 }
 
+/// A note and the button to ask again.
+class _Again extends StatelessWidget {
+  const _Again({
+    required this.text,
+    required this.textKey,
+    required this.ask,
+    required this.l,
+  });
+
+  final String text;
+  final Key textKey;
+  final VoidCallback ask;
+  final AppLocalizations l;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(text, key: textKey, style: LifeType.caption(context)),
+      TextButton.icon(
+        key: const ValueKey('period-ai-ask'),
+        onPressed: ask,
+        icon: const Icon(Icons.auto_awesome_outlined, size: 18),
+        label: Text(l.periodAiAsk),
+      ),
+    ],
+  );
+}
+
 class _Lines extends StatelessWidget {
   const _Lines({required this.lines, required this.l});
 
   final List<(String, PeriodLine)> lines;
   final AppLocalizations l;
 
-  String _source(SearchSource s, String locale) {
+  String _source(SearchSource s, String locale, String label) {
     final d = s.hit.day;
     final day = DateTime(d ~/ 10000, d ~/ 100 % 100, d % 100);
     final date = DateFormat.MMMd(locale).format(day);
     final value = s.value;
-    return value == null ? '$date · ${s.hit.body}' : '$date · $value';
+    // The app's words only: the date and the record's own number, or the
+    // name of what was counted; never the words of the record.
+    return '$date · ${value ?? label}';
   }
 
   @override
@@ -315,7 +360,7 @@ class _Lines extends StatelessWidget {
               children: [
                 for (final s in sourcesOf(line, l.localeName))
                   Text(
-                    _source(s, l.localeName),
+                    _source(s, l.localeName, periodAiLabel(l, line.entry)),
                     style: LifeType.caption(context),
                   ),
               ],
