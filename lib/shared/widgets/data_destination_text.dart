@@ -3,17 +3,21 @@ import 'package:lifeos/domain/consent/data_destinations.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 
 /// L2-177 — the words of one place of [DataPlace]; [provider] is the AI
-/// provider's display name the server gave (default: the known provider).
+/// provider's display name the server gave (null: none is named).
 String dataPlaceText(AppLocalizations l, DataPlace p, {String? provider}) =>
     switch (p) {
       DataPlace.thisPhone => l.dataPlaceThisPhone,
       DataPlace.lifeosServer => l.dataPlaceLifeosServer,
-      DataPlace.aiProvider => l.dataPlaceAiProvider(
-        provider ?? l.aiShareProviderAnthropic,
-      ),
+      // Without the server's name (consent card, before any request) no
+      // provider is named: the dialog names the one the server gives.
+      DataPlace.aiProvider =>
+        provider == null
+            ? l.dataPlaceAiProviderUnnamed
+            : l.dataPlaceAiProvider(provider),
       DataPlace.approvedAiText => l.dataPlaceApprovedAiText,
       DataPlace.crashService => l.dataPlaceCrashService,
       DataPlace.externalTool => l.dataPlaceExternalTool,
+      DataPlace.speechService => l.dataPlaceSpeechService,
     };
 
 /// "Where it goes: …" of [flow], from the one table of places.

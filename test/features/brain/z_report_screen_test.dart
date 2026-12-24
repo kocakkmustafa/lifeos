@@ -5,6 +5,8 @@ import 'package:lifeos/features/brain/brain_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lifeos/domain/consent/data_destinations.dart';
+import 'package:lifeos/shared/widgets/data_destination_text.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 
 import 'package:lifeos/features/brain/brain_providers.dart';
@@ -296,6 +298,28 @@ void _temporaryFileTests() {
 }
 
 void _micDeniedTests() {
+  testWidgets('L2-177: where the voice goes is said from the one table, '
+      'above the record button', (tester) async {
+    _useTallView(tester);
+    await tester.pumpWidget(
+      _harness(
+        repo: InMemoryBrainRepository(),
+        index: InMemorySemanticIndex(),
+        extractor: _Extractor(),
+      ),
+    );
+    await tester.pump();
+    final l = lookupAppLocalizations(const Locale('tr'));
+    final line = find.byKey(const ValueKey('z-report-voice-destination'));
+    expect(tester.widget<Text>(line).data, dataFlowLine(l, DataFlow.voice));
+    expect(
+      tester.getTopLeft(line).dy,
+      lessThan(
+        tester.getTopLeft(find.widgetWithText(LifeButton, 'Kaydı başlat')).dy,
+      ),
+    );
+  });
+
   testWidgets('LIFE-UX-06: izin reddi → kayıt yok, ret mesajı + Ayarları aç', (
     tester,
   ) async {

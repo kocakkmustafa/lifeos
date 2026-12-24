@@ -12,9 +12,11 @@ import 'package:lifeos/shared/widgets/data_destination_text.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-// L2-177: every AI entry point also marks its answers.
+// L2-177: every AI entry point also marks its answers and says where a
+// voice or a text goes, from the one table.
+export 'package:lifeos/domain/consent/data_destinations.dart' show DataFlow;
 export 'package:lifeos/shared/widgets/data_destination_text.dart'
-    show AiMadeTag;
+    show AiMadeTag, dataFlowLine;
 
 /// Legal display name for the server-reported provider id. The raw id
 /// (`anthropic`) never reaches the consent copy; unknown ids are shown as is.

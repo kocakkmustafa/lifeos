@@ -27,6 +27,44 @@ void main() {
     expect(DataFlow.cloudSync.places, [DataPlace.lifeosServer]);
     expect(DataFlow.cloudSync.consent, isNull);
     expect(DataFlow.health.places.first, DataPlace.thisPhone);
+    // L2-177 review 1: the phone's speech service may work online; the app
+    // never forces on-device recognition, so the wider case is said.
+    expect(DataFlow.voice.places, [DataPlace.speechService]);
+    expect(DataFlow.voice.consent, isNull);
+  });
+
+  test('English words: voice, health through the server, consent card '
+      'names no provider', () {
+    final l = lookupAppLocalizations(const Locale('en'));
+    expect(
+      dataFlowLine(l, DataFlow.voice),
+      "Where it goes: the phone's speech service (Apple or Google), which "
+      'may process your voice online.',
+    );
+    expect(
+      dataFlowLine(l, DataFlow.health),
+      'Where it goes: this phone; through the LifeOS server to the online '
+      'AI, only in a text you approve each time.',
+    );
+    final card = ConsentCopy.fromL10n(l).purposes[ConsentPurpose.aiTransfer]!;
+    expect(card.destination, isNot(contains('Anthropic')));
+    expect(card.destination, contains('named before each sending'));
+  });
+
+  test('in every language the health line names the server, and no '
+      'consent card names a provider the server did not give', () {
+    for (final locale in AppLocalizations.supportedLocales) {
+      final l = lookupAppLocalizations(locale);
+      expect(l.dataPlaceApprovedAiText, contains('LifeOS'), reason: '$locale');
+      final copy = ConsentCopy.fromL10n(l);
+      for (final p in ConsentPurpose.values) {
+        expect(
+          copy.purposes[p]!.destination,
+          isNot(contains(l.aiShareProviderAnthropic)),
+          reason: '$locale $p',
+        );
+      }
+    }
   });
 
   test('English line of the AI text names the server and the provider', () {

@@ -569,6 +569,13 @@ class _ZReportScreenState extends ConsumerState<_ZReportBody>
             AppLocalizations.of(context)!.legalPrivacyS4P2,
             style: LifeType.caption(context),
           ),
+          // L2-177: where the voice goes, from the one table, before it is
+          // recorded.
+          Text(
+            dataFlowLine(AppLocalizations.of(context)!, DataFlow.voice),
+            key: const ValueKey('z-report-voice-destination'),
+            style: LifeType.caption(context),
+          ),
           const SizedBox(height: LifeTokens.space3),
           _RecordControl(
             recording: _recording,
@@ -1032,10 +1039,16 @@ class _ResultView extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (aiMade) const AiMadeTag(),
         Text(l10n.brainZReportPreviewTitle, style: LifeType.h2(context)),
         Text(l10n.brainZReportPreviewBody),
         for (final cell in result.cells) ...[
+          // L2-177: the mark sits on each value the AI made, never over the
+          // values already saved that are listed below a cell.
+          if (aiMade)
+            KeyedSubtree(
+              key: ValueKey('z-report-ai-made-${cell.id}'),
+              child: const AiMadeTag(),
+            ),
           Material(
             color: Colors.transparent,
             child: CheckboxListTile(

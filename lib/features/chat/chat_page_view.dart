@@ -491,76 +491,96 @@ extension _ChatPageView on _ChatPageState {
     final hasText = _ctrl.text.trim().isNotEmpty;
     return Padding(
       padding: const EdgeInsets.fromLTRB(8, 4, 8, 8),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          IconButton(
-            key: const ValueKey('chat-plus'),
-            tooltip: s.add,
-            constraints: const BoxConstraints(
-              minWidth: kLifeTouchTarget,
-              minHeight: kLifeTouchTarget,
-            ),
-            onPressed: _busy || _listening ? null : _plus,
-            icon: Icon(Icons.add_rounded, color: p.accent),
-          ),
-          Expanded(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: p.bgInset,
-                borderRadius: BorderRadius.circular(24),
-                border: Border.all(color: p.line),
+          // L2-177: where the voice goes, from the one table, as soon as the
+          // microphone is asked for and while it listens.
+          if (_voiceStarting || _listening)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(8, 0, 8, 4),
+              child: Text(
+                dataFlowLine(AppLocalizations.of(context)!, DataFlow.voice),
+                key: const ValueKey('chat-voice-destination'),
+                style: LifeType.caption(context),
               ),
-              child: TextField(
-                key: const ValueKey('chat-input'),
-                controller: _ctrl,
-                minLines: 1,
-                maxLines: 5,
-                textInputAction: TextInputAction.send,
-                onSubmitted: (_) => _send(),
-                style: LifeType.body(context).copyWith(fontSize: 17),
-                decoration: InputDecoration(
-                  hintText: aiOff ? s.hintAiOff : s.hint,
-                  hintStyle: LifeType.body(
-                    context,
-                  ).copyWith(fontSize: 17, color: p.inkSecondary),
-                  border: InputBorder.none,
-                  isDense: true,
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 14,
+            ),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              IconButton(
+                key: const ValueKey('chat-plus'),
+                tooltip: s.add,
+                constraints: const BoxConstraints(
+                  minWidth: kLifeTouchTarget,
+                  minHeight: kLifeTouchTarget,
+                ),
+                onPressed: _busy || _listening ? null : _plus,
+                icon: Icon(Icons.add_rounded, color: p.accent),
+              ),
+              Expanded(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: p.bgInset,
+                    borderRadius: BorderRadius.circular(24),
+                    border: Border.all(color: p.line),
+                  ),
+                  child: TextField(
+                    key: const ValueKey('chat-input'),
+                    controller: _ctrl,
+                    minLines: 1,
+                    maxLines: 5,
+                    textInputAction: TextInputAction.send,
+                    onSubmitted: (_) => _send(),
+                    style: LifeType.body(context).copyWith(fontSize: 17),
+                    decoration: InputDecoration(
+                      hintText: aiOff ? s.hintAiOff : s.hint,
+                      hintStyle: LifeType.body(
+                        context,
+                      ).copyWith(fontSize: 17, color: p.inkSecondary),
+                      border: InputBorder.none,
+                      isDense: true,
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 14,
+                      ),
+                    ),
                   ),
                 ),
               ),
-            ),
+              if (hasText && !_listening)
+                IconButton(
+                  key: const ValueKey('chat-send'),
+                  tooltip: s.send,
+                  constraints: const BoxConstraints(
+                    minWidth: kLifeTouchTarget,
+                    minHeight: kLifeTouchTarget,
+                  ),
+                  onPressed: _busy ? null : _send,
+                  icon: Icon(Icons.arrow_upward_rounded, color: p.accent),
+                )
+              else
+                IconButton(
+                  key: const ValueKey('chat-voice'),
+                  // L2-177: the start says where the voice goes.
+                  tooltip: _listening
+                      ? s.voiceStop
+                      : '${s.voiceStart}. '
+                            '${dataFlowLine(AppLocalizations.of(context)!, DataFlow.voice)}',
+                  constraints: const BoxConstraints(
+                    minWidth: kLifeTouchTarget,
+                    minHeight: kLifeTouchTarget,
+                  ),
+                  onPressed: _busy || _voiceStarting ? null : _toggleVoice,
+                  icon: Icon(
+                    _listening
+                        ? Icons.stop_circle_outlined
+                        : Icons.mic_none_rounded,
+                    color: p.accent,
+                  ),
+                ),
+            ],
           ),
-          if (hasText && !_listening)
-            IconButton(
-              key: const ValueKey('chat-send'),
-              tooltip: s.send,
-              constraints: const BoxConstraints(
-                minWidth: kLifeTouchTarget,
-                minHeight: kLifeTouchTarget,
-              ),
-              onPressed: _busy ? null : _send,
-              icon: Icon(Icons.arrow_upward_rounded, color: p.accent),
-            )
-          else
-            IconButton(
-              key: const ValueKey('chat-voice'),
-              tooltip: _listening ? s.voiceStop : s.voiceStart,
-              constraints: const BoxConstraints(
-                minWidth: kLifeTouchTarget,
-                minHeight: kLifeTouchTarget,
-              ),
-              onPressed: _busy || _voiceStarting ? null : _toggleVoice,
-              icon: Icon(
-                _listening
-                    ? Icons.stop_circle_outlined
-                    : Icons.mic_none_rounded,
-                color: p.accent,
-              ),
-            ),
         ],
       ),
     );

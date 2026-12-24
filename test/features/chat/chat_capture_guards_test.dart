@@ -5,6 +5,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lifeos/domain/consent/data_destinations.dart';
+import 'package:lifeos/shared/widgets/data_destination_text.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lifeos/app/di/ai_gateway_providers.dart';
 import 'package:lifeos/core/services/scope_service.dart';
@@ -364,6 +366,33 @@ void main() {
       expect(_field(tester), '7 saat uyudum, su 500 ml');
       expect(find.text('Onayla'), findsNothing);
       expect(e.sinks.calls, isEmpty);
+    });
+
+    testWidgets('L2-177: where the voice goes is said from the one table '
+        'on the start button and while it listens', (tester) async {
+      final l = lookupAppLocalizations(const Locale('tr'));
+      final line = dataFlowLine(l, DataFlow.voice);
+      await _pump(tester, voice: _Voice(transcript: 'x'));
+      final button = find.byKey(const ValueKey('chat-voice'));
+      expect(tester.widget<IconButton>(button).tooltip, contains(line));
+      expect(
+        find.byKey(const ValueKey('chat-voice-destination')),
+        findsNothing,
+      );
+      await tester.tap(button);
+      await tester.pump();
+      expect(
+        tester
+            .widget<Text>(find.byKey(const ValueKey('chat-voice-destination')))
+            .data,
+        line,
+      );
+      await tester.tap(button);
+      await tester.pump();
+      expect(
+        find.byKey(const ValueKey('chat-voice-destination')),
+        findsNothing,
+      );
     });
 
     testWidgets('ses kullanılamıyorsa nazik bilgi, metin korunur', (

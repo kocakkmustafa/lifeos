@@ -22,6 +22,11 @@ enum DataPlace {
 
   /// The external AI tool the person connects.
   externalTool,
+
+  /// The phone's own speech recognition (Apple or Google). The app asks for
+  /// on-device recognition nowhere, and Android falls back to its network
+  /// recognizer where none is on the device: audio may be processed online.
+  speechService,
 }
 
 /// A kind of data that can leave the app, its places and the consent that
@@ -50,7 +55,11 @@ enum DataFlow {
   ], ConsentPurpose.externalAccess),
 
   /// Cloud sync of supported records to the person's account.
-  cloudSync([DataPlace.lifeosServer], null);
+  cloudSync([DataPlace.lifeosServer], null),
+
+  /// Speech turned into text (chat dictation, Z report): the phone's speech
+  /// service; only the words, after the person edits them, go on.
+  voice([DataPlace.speechService], null);
 
   const DataFlow(this.places, this.consent);
 

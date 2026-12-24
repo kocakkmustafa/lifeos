@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import 'package:lifeos/app/routes/consent_route_path.dart';
+import 'package:lifeos/domain/consent/data_destinations.dart';
 
 import 'package:lifeos/core/services/memory_category_preferences.dart';
 import 'package:lifeos/features/brain/domain/mcp_access.dart';
@@ -10,6 +13,7 @@ import 'package:lifeos/features/settings/domain/mcp_connect_service.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/life_kit.dart';
 import 'package:lifeos/shared/design/tokens.dart' hide LifeDomain;
+import 'package:lifeos/shared/widgets/data_destination_text.dart';
 
 /// K6-A — "AI istemcine bağla" (Gümüş Erik, tuval Ben7): kategori seç, süre
 /// seç, rızayı oku, tokenı bir kez gör; bağlantıları iptal et ve erişim
@@ -74,6 +78,21 @@ class _McpConnectScreenState extends ConsumerState<McpConnectScreen> {
       ref.invalidate(mcpTokensProvider);
       if (!mounted) return;
       await _showTokenOnce(token);
+    } on McpConsentRequired {
+      // L2-177: without the external access consent nothing went to the
+      // server; the way leads to the consent center, not to "unavailable".
+      if (!mounted) return;
+      final router = GoRouter.of(context);
+      messenger.showSnackBar(
+        SnackBar(
+          key: const ValueKey('mcp-consent-needed'),
+          content: Text(l10n.mcpConsentNeeded),
+          action: SnackBarAction(
+            label: l10n.consentCardOpen,
+            onPressed: () => router.push(consentCenterPath),
+          ),
+        ),
+      );
     } on McpUnavailable {
       messenger.showSnackBar(SnackBar(content: Text(l10n.mcpUnavailable)));
     } finally {
@@ -289,6 +308,12 @@ class _McpConnectScreenState extends ConsumerState<McpConnectScreen> {
           ),
           const SizedBox(height: 16),
           Text(l10n.mcpConsent, style: LifeType.caption(context)),
+          // L2-177: where the summary goes, from the one table of places.
+          Text(
+            dataFlowLine(l10n, DataFlow.externalAccess),
+            key: const ValueKey('mcp-destination'),
+            style: LifeType.caption(context),
+          ),
           const SizedBox(height: 16),
           SizedBox(
             height: kLifeTouchTarget,
