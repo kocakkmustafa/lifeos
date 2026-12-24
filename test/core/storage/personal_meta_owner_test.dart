@@ -110,6 +110,7 @@ void main() {
     'story_ask_first': id.length.isEven,
     'assistant_save_allowed': id.length.isOdd,
     'assistant_memory_allowed': id.length.isEven,
+    'weekly_goals': ['sleep', id],
     'import_undo': {
       'run:$id': {'run': 'run:$id', 'owner': 'o', 'source': 's', 'entries': []},
     },

@@ -69,6 +69,8 @@ class PersonalMetaBox {
     // L2-164: the owner's two assistant permissions (save, memory question).
     'assistant_save_allowed',
     'assistant_memory_allowed',
+    // L2-224d: what the owner chose to watch week by week.
+    'weekly_goals',
     // L2-161: undo plans of import runs (journal ids, kinds, days; never a
     // value of a record).
     'import_undo',
@@ -98,6 +100,8 @@ class PersonalMetaBox {
     // L2-164: the owner's two assistant permissions (save, memory question).
     'assistant_save_allowed',
     'assistant_memory_allowed',
+    // L2-224d: what the owner chose to watch week by week.
+    'weekly_goals',
     'import_undo',
   };
 

@@ -467,6 +467,7 @@ const List<String> _personalMetaParts = [
   'story_ask_first',
   'assistant_save_allowed',
   'assistant_memory_allowed',
+  'weekly_goals',
   'import_undo',
   'app_meta_personal#other',
 ];
@@ -1318,6 +1319,13 @@ const List<LegacyKindEntry> _kLegacyMapTail = [
     _s,
     'assistant_memory_allowed',
     'whether the system assistant may hand over a memory question; a '
+        'choice of the person',
+    _scope,
+  ),
+  LegacyKindEntry.protect(
+    _s,
+    'weekly_goals',
+    'which of the app\'s closed goals the person watches week by week; a '
         'choice of the person',
     _scope,
   ),
