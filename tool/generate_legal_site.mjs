@@ -120,7 +120,7 @@ export function buildPages({runtimeSource, arbs, copies, templates}) {
     for (const label of Object.values(copy.labels)) assert.ok(typeof label === 'string' && label.trim());
     for (const id of DELETION_IDS) assert.ok(sanitizeCopyHtml(copy.deletion[id]).length);
     const arrow = tag === 'ar' ? ' ← ' : ' → ';
-    const path = ['settingsTopBarTitle', 'settingsSectionAccountActions', 'settingsRowDeleteAccountTitle']
+    const path = ['settingsTopBarTitle', 'settingsGroupAccount', 'settingsRowDeleteAccountTitle']
       .map(key => value(tag, key)).join(arrow);
     assert.equal(decodeHtml(copy.deletion['inapp-path'].replace(/<[^>]+>/g, '')), path, `${tag} deletion route differs from app`);
   }
@@ -152,9 +152,9 @@ export function buildPages({runtimeSource, arbs, copies, templates}) {
     const id = documentId(kind, tag);
     const template = value(tag, 'legalLastUpdated');
     assert.equal(template.split('{date}').length, 2);
-    const updated = template.split('{date}').map(escapeHtml).join(`<time data-legal-key="${doc.date}">${escapeHtml(value(tag, doc.date))}</time>`);
-    const sections = doc.sections.map(section => `<h2 data-legal-key="${section.heading}">${runtimeCopy(tag, section.heading)}</h2>\n${section.paragraphs.map(key => `<p data-legal-key="${key}">${runtimeCopy(tag, key)}</p>`).join('\n')}`).join('\n');
-    return `<article id="${id}" lang="${tag}" dir="${dir}" aria-labelledby="${id}-title">\n<h1 id="${id}-title" data-legal-key="${doc.title}">${runtimeCopy(tag, doc.title)}</h1>\n<p class="updated">${updated}</p>\n${navigation(tag)}\n${sections}\n<p class="contact" data-legal-key="${doc.contact}">${runtimeCopy(tag, doc.contact)}</p>\n</article>`;
+    const updated = template.split('{date}').map(escapeHtml).join(`<time data-legal-id="${doc.date}">${escapeHtml(value(tag, doc.date))}</time>`);
+    const sections = doc.sections.map(section => `<h2 data-legal-id="${section.heading}">${runtimeCopy(tag, section.heading)}</h2>\n${section.paragraphs.map(key => `<p data-legal-id="${key}">${runtimeCopy(tag, key)}</p>`).join('\n')}`).join('\n');
+    return `<article id="${id}" lang="${tag}" dir="${dir}" aria-labelledby="${id}-title">\n<h1 id="${id}-title" data-legal-id="${doc.title}">${runtimeCopy(tag, doc.title)}</h1>\n<p class="updated">${updated}</p>\n${navigation(tag)}\n${sections}\n<p class="contact" data-legal-id="${doc.contact}">${runtimeCopy(tag, doc.contact)}</p>\n</article>`;
   };
   const deletionSection = ({tag, dir}) => {
     const row = (id, element) => `<${element} data-deletion-id="${id}">${sanitizeCopyHtml(copies[tag].deletion[id])}</${element}>`;

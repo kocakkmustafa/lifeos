@@ -18,6 +18,8 @@ import 'package:lifeos/features/today/presentation/widgets/glass_screen_scaffold
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/app_theme.dart';
 
+const List<int> _base = [6, 9, 4, 8, 3, 7, 10, 5, 2, 9, 6, 4, 8, 3, 7, 5];
+
 // Invoked in a fresh test process for each timezone by the matrix test.
 // Real SQLite and production aggregation; no insight/model/provider answer fake.
 void main() {
@@ -42,11 +44,13 @@ void main() {
             provenance: Provenance.userStated,
             data: {'value': value},
           ));
-      for (var i = 0; i < 5; i++) {
+      // L2-098: a card needs 14 matched days and a passing level, so 16
+      // days (was 5); the values jump so no lagged pair passes the gate.
+      for (var i = 0; i < _base.length; i++) {
         final day = DateTime(2026, 6, i + 1);
         final key = '2026-06-${(i + 1).toString().padLeft(2, '0')}';
-        await write('sleep:$key', 'sleep', day, i + 5);
-        await write('mood:$key', 'mood', day, i + 1);
+        await write('sleep:$key', 'sleep', day, _base[i] + 4);
+        await write('mood:$key', 'mood', day, _base[i]);
         final stored = (await repo.cellById('sleep:$key'))!;
         expect(stored.id, 'sleep:$key');
         expect(stored.occurredAt.isUtc, isTrue);
@@ -57,29 +61,29 @@ void main() {
         final insights = await BrainInsightService(repo).scan(['sleep', 'mood']);
         expect(insights, hasLength(1));
         final insight = insights.single;
-        expect(insight.n, 5);
+        expect(insight.n, _base.length);
         expect(insight.r, closeTo(1, 1e-12));
         expect(insight.firstDay, first);
-        expect(insight.lastDay, DateTime(2026, 6, 5));
+        expect(insight.lastDay, DateTime(2026, 6, _base.length));
       }
       await checkWindow();
       // A later observation on each SAME local day must replace that day's
       // value. Its UTC date differs from midnight in both nonzero zones.
-      for (var i = 0; i < 5; i++) {
+      for (var i = 0; i < _base.length; i++) {
         await write('sleep-late-$i', 'sleep', DateTime(2026, 6, i + 1, 23, 30),
-            i + 6);
+            _base[i] + 5);
       }
       await checkWindow();
       container = ProviderContainer(overrides: [
         brainRepositoryProvider.overrideWithValue(repo),
       ]);
       final view = await container.read(brainCrossMetricInsightsProvider.future);
-      expect(view.series['sleep'], [6.0, 7.0, 8.0, 9.0, 10.0]);
-      expect(view.series['mood'], [1.0, 2.0, 3.0, 4.0, 5.0]);
-      expect(view.insights.single.n, 5);
+      expect(view.series['sleep'], [for (final v in _base) v + 5.0]);
+      expect(view.series['mood'], [for (final v in _base) v.toDouble()]);
+      expect(view.insights.single.n, _base.length);
       expect(view.insights.single.r, closeTo(1, 1e-12));
       expect(view.insights.single.firstDay, first);
-      expect(view.insights.single.lastDay, DateTime(2026, 6, 5));
+      expect(view.insights.single.lastDay, DateTime(2026, 6, _base.length));
     } finally {
       try {
         container?.dispose();

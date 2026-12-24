@@ -573,7 +573,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get brainInsightsEmpty =>
-      'No patterns yet. Analysis needs at least 5 days of overlapping data, for example mood and sleep on the same days. A pattern is not guaranteed, even when there is enough data.';
+      'No patterns yet. Analysis needs at least 14 days of overlapping data, for example mood and sleep on the same days. A pattern is not guaranteed, even when there is enough data.';
 
   @override
   String get brainInsightsEmptyCta => 'Start with a template';
@@ -601,7 +601,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get brainCorrelationFootnote =>
-      'Patterns are correlations. Strength ≥ 0.85 strong · 0.60–0.85 possible · at least 5 shared days. They don\'t imply causation — they\'re signals that move together.';
+      'Patterns are correlations. Strength ≥ 0.85 strong · 0.60–0.85 possible · at least 14 shared days. They don\'t imply causation — they\'re signals that move together.';
 
   @override
   String brainInsightSentencePositive(Object a, Object b) {
@@ -6193,7 +6193,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsDeleteDialogBulletData =>
-      '• The app requests deletion of your online account and synced records, and erases all data on this device, including the guest area and other accounts. The app then restarts from setup. If online deletion cannot be confirmed, you will see a separate warning.';
+      '• The app requests deletion of your online account and synced records on our server. Only after the server confirms the deletion does it erase all data on this device, including the guest area and other accounts, and restart from setup. If the deletion fails or cannot be confirmed, no record on this device is erased (keys you entered yourself for outside data services are removed first); you will see what is still there and can try again.';
 
   @override
   String get settingsDeleteDialogBulletSubscription =>
@@ -8579,7 +8579,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onb2SeedInsightT => 'First insight goal';
 
   @override
-  String get onb2SeedInsightD => 'Your first pattern with 5 days of data';
+  String get onb2SeedInsightD => 'Your first pattern with 14 days of data';
 
   @override
   String get onb2Ready => 'Ready';
@@ -12545,7 +12545,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get legalPrivacyS5P4 =>
-      '• Request deletion of your account and data (Settings → ACCOUNT ACTIONS → Permanently delete my account or the web deletion steps). A local result does not prove remote deletion; wait for a separate confirmation. Deletion receipts, service-error logs, security or audit records, and store billing history may be retained where operationally or legally required.';
+      '• Request deletion of your account and data (Settings → Account → Permanently delete my account or the web deletion steps). A local result does not prove remote deletion; wait for a separate confirmation. Deletion receipts, service-error logs, security or audit records, and store billing history may be retained where operationally or legally required.';
 
   @override
   String get legalPrivacyS5P5 => '• Object to processing';
@@ -12645,7 +12645,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get legalTermsS7P1 =>
-      'If you violate these terms, we reserve the right to suspend or close your account. You may also delete your account anytime (Settings → ACCOUNT ACTIONS → Permanently delete my account).';
+      'If you violate these terms, we reserve the right to suspend or close your account. You may also delete your account anytime (Settings → Account → Permanently delete my account).';
 
   @override
   String get legalTermsS8Heading => '8. Governing law';
@@ -16542,6 +16542,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get storyMealSnack => 'Snack';
 
   @override
+  String get storyBodyWeight => 'Weight';
+
+  @override
+  String get storyBodyFat => 'Body fat';
+
+  @override
+  String get storyBodyWaist => 'Waist';
+
+  @override
+  String get storyBodyHips => 'Hips';
+
+  @override
+  String get storyBodyChest => 'Chest';
+
+  @override
+  String get storyBodyNeck => 'Neck';
+
+  @override
   String get srcStateNotConnected => 'Not connected';
 
   @override
@@ -16861,4 +16879,104 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get storyPlanExists =>
       'You already have this plan. Nothing new is added.';
+
+  @override
+  String get settingsDeleteNotDoneTitle => 'Account deletion not confirmed';
+
+  @override
+  String get settingsDeleteNotDoneBody =>
+      'Deletion on our server failed or could not be confirmed. Your records on this phone were not erased; only keys you had entered yourself for outside data services were removed, so add them again if you use them. Your account and its data on our server are most likely still there too, unless the server had already deleted all or part of them before the connection dropped or its answer arrived. Try again later. If it keeps failing, write to support.';
+
+  @override
+  String get settingsDeleteUnconfirmedSnack =>
+      'The deletion could not be confirmed. Your data on this phone is still here for now, but it may be erased when the app next starts. Try again. Keys you entered yourself for outside data services may already be removed.';
+
+  @override
+  String get ageGateEraseGuestData => 'Erase my data on this phone';
+
+  @override
+  String get guestEraseDialogTitle => 'Erase data on this phone';
+
+  @override
+  String get guestEraseDialogIntro =>
+      'You are not signed in, so there is no account to delete. Your records are only on this phone. If you erase them:';
+
+  @override
+  String get guestEraseDialogBulletRecords =>
+      '• Your records in the app on this phone are erased, and so are keys you entered yourself for outside data services.';
+
+  @override
+  String get guestEraseDialogBulletBackups =>
+      '• The app\'s own backups on this phone may be erased too.';
+
+  @override
+  String get guestEraseButton => 'Erase';
+
+  @override
+  String get guestErasedSnack => 'Your records on this phone were erased.';
+
+  @override
+  String get guestEraseFailedSnack =>
+      'Erasing did not finish. Part of the data may already be gone. Try again.';
+
+  @override
+  String get settingsDeleteOtherAccountNow =>
+      'Another account is signed in now, so the deletion did not continue.';
+
+  @override
+  String storySubscriptionTitle(String name, String amount, String period) {
+    return 'Subscription: $name · $amount / $period';
+  }
+
+  @override
+  String get storySubscriptionRenewal =>
+      'An expected renewal, not a payment: nothing is counted as spent.';
+
+  @override
+  String storySubscriptionExists(String name) {
+    return '$name is already saved. Replace its amount and day or keep it; a second one is not made.';
+  }
+
+  @override
+  String get storySubscriptionNoDay =>
+      'No charge day was said; it stays empty until you give one.';
+
+  @override
+  String get storyStudyTypeCourse => 'Course';
+
+  @override
+  String get storyStudyTypeBook => 'Book';
+
+  @override
+  String get storyStudyNameTooLong =>
+      'This name is too long. Use at most 80 characters.';
+
+  @override
+  String get srcErrSignRule =>
+      'Choose how this statement shows money out: with a minus or with a plus.';
+
+  @override
+  String get srcErrCurrency => 'Choose the currency of this statement.';
+
+  @override
+  String get srcErrEncrypted =>
+      'This file is protected with a password. Nothing was read.';
+
+  @override
+  String get srcErrNotStatement =>
+      'This file could not be read as a statement. Nothing changed.';
+
+  @override
+  String get srcErrNoTextPdf =>
+      'This PDF has no text, it looks like a scan. Nothing was read.';
+
+  @override
+  String get srcErrTooLarge => 'This file is too large. Nothing was read.';
+
+  @override
+  String get srcErrAccount => 'Choose which account this statement belongs to.';
+
+  @override
+  String get srcErrDateOrder =>
+      'Choose how the dates of this statement are written: day first or month first.';
 }

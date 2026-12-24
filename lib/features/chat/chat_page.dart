@@ -9,6 +9,8 @@ import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
 
+import 'package:lifeos/application/story/voice_story.dart';
+import 'package:lifeos/features/story/voice_recorder_binding.dart';
 import 'package:lifeos/features/today/domain/providers/ai_sleep_provider.dart';
 import 'package:lifeos/app/di/ai_gateway_providers.dart';
 import 'package:lifeos/app/di/today_providers.dart';
@@ -142,6 +144,9 @@ class _ChatPageState extends ConsumerState<ChatPage> {
   final _scroll = ScrollController();
   final _msgs = <_Msg>[];
   VoiceRecordingService? _voice;
+
+  /// L2-064: one voice turn at a time over [_voice].
+  VoiceStory? _voiceTurns;
   bool _listening = false;
   bool _voiceStarting = false;
   bool _busy = false;
@@ -223,10 +228,9 @@ class _ChatPageState extends ConsumerState<ChatPage> {
       _promptShown = false;
     });
     // Sürmekte olan dikte de kapanır; metni yeni hesaba yazılmaz.
-    if (_listening) {
-      setState(() => _listening = false);
-      unawaited(_voice?.stopListening());
-    }
+    // L2-064: always, also while a stop still waits for its words.
+    if (_listening) setState(() => _listening = false);
+    unawaited(_voiceTurns?.cancel());
   }
 
   /// LIFE-UI-09c: paylaşım menüsü metni + "anlat" isteği. Yalnız sayfa görünür
@@ -430,6 +434,9 @@ class _ChatPageState extends ConsumerState<ChatPage> {
         profileCurrency: ref.read(currencyCodeProvider).asData?.value,
         // The card, its live check and the write check read one clock.
         now: day,
+        // The day order of the place, as the chat reads its own days.
+        dayFirst: () => dayFirst,
+        countryCode: _country,
       );
       final verdict = source.check(result);
       _add(
@@ -1189,16 +1196,6 @@ class _ChatPageState extends ConsumerState<ChatPage> {
   static String _ymd(DateTime d) =>
       '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
-  CaptureRecordSpec _specOf(ChatWrite w) => CaptureRecordSpec(
-    kind: _eraseToEdit.entries.firstWhere((e) => e.value == w.kind).key,
-    day: DateTime.parse(w.day),
-    amount: w.amount,
-    raw: w.raw,
-    candidateId: w.candidateId,
-    ownerRef: w.ownerRef,
-    labId: w.kind == EditKind.lab ? w.id : null,
-  );
-
   Future<void> _fix(_Card c) async {
     if (c.state != _CardState.idle) return;
     final s = ChatStrings.of(context);
@@ -1384,11 +1381,27 @@ class _ChatPageState extends ConsumerState<ChatPage> {
   Future<void> _toggleVoice() async {
     final l10n = AppLocalizations.of(context)!;
     final messenger = ScaffoldMessenger.of(context);
+    final voice = _voiceTurns ??= VoiceStory(
+      recorder: PlatformVoiceRecorder(
+        _voice ??= (widget.createVoiceService ?? VoiceRecordingService.new)(),
+      ),
+      activeOwner: _voiceOwner,
+    );
     if (_listening) {
-      final t = (await _voice?.stopListening() ?? '').trim();
+      // A tap while the stop waits, or while an ended turn still closes the
+      // microphone, does nothing.
+      if (voice.state != VoiceState.listening) return;
+      // L2-064: the words go back to the text box only for the owner who
+      // started; a refusal, a failure, a late result or another account
+      // that signed in meanwhile adds nothing.
+      final r = await voice.stop(ownerRefNow: _voiceOwner());
       if (!mounted) return;
+      // A cancelled stop belongs to an older turn: the screen state is the
+      // newer turn's, so it is left as it is.
+      if (r.end == VoiceEnd.cancelled) return;
       setState(() => _listening = false);
-      if (t.isNotEmpty) {
+      final t = r.text;
+      if (r.end == VoiceEnd.text && t != null && r.ownerRef == _voiceOwner()) {
         final cur = _ctrl.text.trim();
         _ctrl.text = cur.isEmpty ? t : '$cur $t';
         _ctrl.selection = TextSelection.collapsed(offset: _ctrl.text.length);
@@ -1397,21 +1410,13 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     }
     if (_voiceStarting || _busy) return;
     setState(() => _voiceStarting = true);
-    final startRevision = BackupLifecycle.revision;
     try {
-      final v = _voice ??=
-          (widget.createVoiceService ?? VoiceRecordingService.new)();
       final tag = Localizations.localeOf(context).toLanguageTag();
-      final ok =
-          await v.initialize() &&
-          await v.startListening(localeId: tag) == SpeechListenResult.requested;
+      final started = await voice.start(tag);
       if (!mounted) return;
-      if (ok && startRevision != BackupLifecycle.revision) {
-        // Başlarken hesap değişti: dikte kapatılır, yeni hesapta açık kalmaz.
-        unawaited(v.stopListening());
-      } else if (ok) {
+      if (started == VoiceStart.listening) {
         setState(() => _listening = true);
-      } else {
+      } else if (started == VoiceStart.refused) {
         messenger.showSnackBar(
           SnackBar(content: Text(l10n.todayCaptureVoiceUnavailable)),
         );
@@ -1420,6 +1425,10 @@ class _ChatPageState extends ConsumerState<ChatPage> {
       if (mounted) setState(() => _voiceStarting = false);
     }
   }
+
+  /// The owner of a voice turn: the account revision (a change of account or
+  /// guest makes the next one).
+  String _voiceOwner() => 'rev:${BackupLifecycle.revision}';
 
   // ── Görünüm ───────────────────────────────────────────────────────
   @override

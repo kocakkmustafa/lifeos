@@ -190,7 +190,8 @@ SourceVerdict checkModelRows(
   SourceKind kind = SourceKind.typed,
   String? profileCurrency,
   String? languageCode,
-  bool dayFirst = true,
+  bool? dayFirst = true,
+  String? countryCode,
   List<String> monthNames = const [],
   Set<(int, SourceField, String)> confirmed = const {},
 }) {
@@ -202,6 +203,7 @@ SourceVerdict checkModelRows(
     profile: profileCurrency?.toUpperCase(),
     lang: languageCode,
     dayFirst: dayFirst,
+    country: countryCode,
     months: monthNames,
   );
   final full = _check(text, rows, ctx);
@@ -247,7 +249,8 @@ typedef _Ctx = ({
   SourceKind kind,
   String? profile,
   String? lang,
-  bool dayFirst,
+  bool? dayFirst,
+  String? country,
   List<String> months,
 });
 
@@ -265,6 +268,7 @@ _check(String text, List<ModelRow> rows, _Ctx ctx) {
     now: ctx.reference,
     dayFirst: ctx.dayFirst,
     languageCode: ctx.lang,
+    countryCode: ctx.country,
     monthNames: ctx.months,
   );
   final folded = _fold(text);
@@ -410,8 +414,9 @@ _check(String text, List<ModelRow> rows, _Ctx ctx) {
 ({Map<DateTime, int> days, bool open}) textDays(
   String text, {
   required DateTime now,
-  bool dayFirst = true,
+  bool? dayFirst = true,
   String? languageCode,
+  String? countryCode,
   List<String> monthNames = const [],
 }) {
   final days = <DateTime, int>{};
@@ -429,6 +434,7 @@ _check(String text, List<ModelRow> rows, _Ctx ctx) {
         now: now,
         dayFirst: dayFirst,
         languageCode: languageCode,
+        countryCode: countryCode,
         monthNames: monthNames,
         sleep: sleep,
       );

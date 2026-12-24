@@ -268,12 +268,16 @@ String aiActionSummary(
 }
 
 /// L2-061: the source of a model answer, read with the app's language: days
-/// day-first outside English, month names of the interface language.
+/// day-first outside English, month names of the interface language. A
+/// screen that knows the order of the place passes [dayFirst] (null: the
+/// place [countryCode] decides), as the chat does for its own reading.
 AiAnswerSource aiAnswerSourceFor(
   BuildContext context,
   AiInput input, {
   String? profileCurrency,
   DateTime? now,
+  bool? Function()? dayFirst,
+  String? countryCode,
 }) {
   final locale = Localizations.localeOf(context);
   final d = DateFormat.MMMM(locale.toLanguageTag()).dateSymbols;
@@ -281,7 +285,8 @@ AiAnswerSource aiAnswerSourceFor(
     input,
     profileCurrency: profileCurrency,
     languageCode: locale.languageCode,
-    dayFirst: locale.languageCode != 'en',
+    dayFirst: dayFirst != null ? dayFirst() : locale.languageCode != 'en',
+    countryCode: countryCode,
     monthNames: [...d.MONTHS, ...d.STANDALONEMONTHS, ...d.SHORTMONTHS],
     now: now,
   );

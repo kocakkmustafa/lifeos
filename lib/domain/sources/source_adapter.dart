@@ -11,9 +11,17 @@ import 'package:lifeos/domain/story/story_types.dart';
 
 /// A file the person picked; the file guard of main has run before.
 class SourceFile {
-  const SourceFile({required this.name, required this.bytes});
+  const SourceFile({
+    required this.name,
+    required this.bytes,
+    this.options = const {},
+  });
   final String name;
   final Uint8List bytes;
+
+  /// The person's choices for this file that the adapter asked for (a bank
+  /// statement's sign rule, currency, decimal separator); empty = none.
+  final Map<String, String> options;
   int get size => bytes.length;
 }
 

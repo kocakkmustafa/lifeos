@@ -229,8 +229,11 @@ void main() {
     if (await temp.exists()) await temp.delete(recursive: true);
   });
 
+  // Each call is its own telling, one second after the one before (L2-040:
+  // the same draft confirmed twice is one capture; two tellings are two).
+  var tellings = 0;
   Future<List<CaptureRecordSpec>> write(String text) async {
-    final now = DateTime(2026, 11, 8, 9);
+    final now = DateTime(2026, 11, 8, 9).add(Duration(seconds: tellings++));
     final cands = [
       for (final x in parseCaptureCandidates(text, now: now))
         x.canPersist ? x : x.confirm(now),

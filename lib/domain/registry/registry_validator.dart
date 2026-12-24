@@ -180,6 +180,10 @@ class RegistryValidator {
     )) {
       return; // tür bazlı kurallar tip güvenli değil
     }
+    if (e.kindVersion >= 2) {
+      _checkVersion2(e.kind, p, v);
+      return;
+    }
     switch (e.kind) {
       case kKindMovement:
         _checkMovement(p, v);
@@ -194,6 +198,45 @@ class RegistryValidator {
       case kKindInference:
         final c = p['confidence']! as num;
         if (c < 0 || c > 1) v.add(RegistryViolation.invalidPayload);
+    }
+  }
+
+  /// Sürüm 2 (L2-047): sürüm 1 alanları isteğe bağlıdır; biri VARSA sürüm 1
+  /// kuralı onlara aynen uygulanır (para, yön, ölçüm metriği). Eski bir
+  /// kaynaktan taşınan ek alanlar yalnız türüyle sınanır.
+  void _checkVersion2(
+    String kind,
+    Map<String, Object?> p,
+    List<RegistryViolation> v,
+  ) {
+    switch (kind) {
+      case kKindMovement:
+        if (p['direction'] != null &&
+            !kMovementDirections.contains(p['direction'])) {
+          v.add(RegistryViolation.invalidPayload);
+        }
+        if ((p['amountMinor'] == null) != (p['currency'] == null)) {
+          v.add(RegistryViolation.invalidMoney);
+        } else if (p['amountMinor'] != null) {
+          _checkMoney(p, v);
+          if ((p['amountMinor']! as int) <= 0) {
+            v.add(RegistryViolation.invalidMoney);
+          }
+        }
+      case kKindMeasurement:
+        if (p['metric'] != null ||
+            p['unit'] != null ||
+            p['value'] != null ||
+            p['absent'] != null) {
+          _checkMeasurement(p, v);
+        }
+      case kKindAsset:
+        if (!kAssetClasses.contains(p['assetClass'])) {
+          v.add(RegistryViolation.invalidPayload);
+        }
+        // `currency` tek başına eski bir satırın metnidir (tutar yok);
+        // tutar varsa para kuralı geçerlidir.
+        if (p['amountMinor'] != null) _checkMoney(p, v);
     }
   }
 
@@ -259,6 +302,7 @@ class RegistryValidator {
   bool _typeMatches(PayloadFieldType t, Object value) {
     switch (t) {
       case PayloadFieldType.string:
+      case PayloadFieldType.text:
         return value is String;
       case PayloadFieldType.uuidList:
         return value is List && value.every((x) => x is String);

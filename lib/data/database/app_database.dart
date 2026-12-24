@@ -74,6 +74,7 @@ part 'app_database.g.dart';
     Records,
     RecordOutbox,
     LegacyHolds,
+    LegacyCopyRuns,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -629,6 +630,16 @@ class AppDatabase extends _$AppDatabase {
       // because every step looks first. The old reader of 26 opens the file.
       if (from < 27) {
         await _migrateRecordStoreV27(m);
+      }
+      // v27 → v28: progress of the copy of the old store (L2-045). Only
+      // adds one empty table; repeats safely after a cut.
+      if (from < 28) {
+        if ((await customSelect(
+          "SELECT 1 FROM sqlite_master WHERE type = 'table' "
+          "AND name = 'legacy_copy_runs'",
+        ).get()).isEmpty) {
+          await m.createTable(legacyCopyRuns);
+        }
       }
     },
     beforeOpen: (details) async {
