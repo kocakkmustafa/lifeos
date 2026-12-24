@@ -7156,5 +7156,18 @@
   "periodAiAverage": "{label}: {value} en promedio",
   "periodAiMin": "{label}: mínimo {value}",
   "periodAiMax": "{label}: máximo {value}",
-  "periodAiSources": "Fuentes: {count, plural, =1{1 registro} other{{count} registros}}"
+  "periodAiSources": "Fuentes: {count, plural, =1{1 registro} other{{count} registros}}",
+  "imageTextEntry": "Leer texto de una foto",
+  "imageTextTitle": "Texto de una foto",
+  "imageTextIntro": "La foto se lee en este teléfono. No se envía a ningún sitio y se borra cuando sales de esta pantalla. No se guarda nada hasta que envíes tú el texto.",
+  "imageTextUnavailable": "Este teléfono todavía no puede leer el texto de una foto. Puedes escribir el texto.",
+  "imageTextFromGallery": "Elegir una foto",
+  "imageTextFromCamera": "Hacer una foto",
+  "imageTextCropHint": "Arrastra sobre la foto para leer solo una parte.",
+  "imageTextReadPart": "Leer esta parte",
+  "imageTextWholePhoto": "Foto entera",
+  "imageTextNothingFound": "No se ha encontrado texto aquí. Prueba otra parte u otra foto.",
+  "imageTextFailed": "No se ha podido leer esta foto. Prueba con otra.",
+  "imageTextCheckFigures": "Revisa las líneas marcadas: los errores de lectura suelen estar en los números. Puedes corregir cada línea.",
+  "imageTextUse": "Usar este texto"
 }

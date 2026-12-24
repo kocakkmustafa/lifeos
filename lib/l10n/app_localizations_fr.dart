@@ -17719,4 +17719,49 @@ class AppLocalizationsFr extends AppLocalizations {
     );
     return 'Sources : $_temp0';
   }
+
+  @override
+  String get imageTextEntry => 'Lire le texte d\'une photo';
+
+  @override
+  String get imageTextTitle => 'Texte d\'une photo';
+
+  @override
+  String get imageTextIntro =>
+      'La photo est lue sur ce téléphone. Elle n\'est envoyée nulle part et elle est supprimée quand tu quittes cet écran. Rien n\'est enregistré tant que tu n\'envoies pas le texte toi-même.';
+
+  @override
+  String get imageTextUnavailable =>
+      'Ce téléphone ne peut pas encore lire le texte d\'une photo. Tu peux saisir le texte à la place.';
+
+  @override
+  String get imageTextFromGallery => 'Choisir une photo';
+
+  @override
+  String get imageTextFromCamera => 'Prendre une photo';
+
+  @override
+  String get imageTextCropHint =>
+      'Fais glisser sur la photo pour n\'en lire qu\'une partie.';
+
+  @override
+  String get imageTextReadPart => 'Lire cette partie';
+
+  @override
+  String get imageTextWholePhoto => 'Photo entière';
+
+  @override
+  String get imageTextNothingFound =>
+      'Aucun texte trouvé ici. Essaie une autre partie ou une autre photo.';
+
+  @override
+  String get imageTextFailed =>
+      'Cette photo n\'a pas pu être lue. Essaie-en une autre.';
+
+  @override
+  String get imageTextCheckFigures =>
+      'Vérifie les lignes marquées : les erreurs de lecture touchent surtout les chiffres. Tu peux corriger chaque ligne.';
+
+  @override
+  String get imageTextUse => 'Utiliser ce texte';
 }

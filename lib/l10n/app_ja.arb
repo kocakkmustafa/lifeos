@@ -7156,5 +7156,18 @@
   "periodAiAverage": "{label}：平均 {value}",
   "periodAiMin": "{label}：最低 {value}",
   "periodAiMax": "{label}：最高 {value}",
-  "periodAiSources": "出典：{count, plural, =1{1件の記録} other{{count}件の記録}}"
+  "periodAiSources": "出典：{count, plural, =1{1件の記録} other{{count}件の記録}}",
+  "imageTextEntry": "写真から文字を読み取る",
+  "imageTextTitle": "写真の文字",
+  "imageTextIntro": "写真はこの端末上で読み取られます。どこにも送信されず、この画面を離れると削除されます。自分でテキストを送るまで、何も保存されません。",
+  "imageTextUnavailable": "この端末はまだ写真から文字を読み取れません。代わりにテキストを入力できます。",
+  "imageTextFromGallery": "写真を選ぶ",
+  "imageTextFromCamera": "写真を撮る",
+  "imageTextCropHint": "一部だけ読み取るには、写真の上をドラッグしてください。",
+  "imageTextReadPart": "この部分を読み取る",
+  "imageTextWholePhoto": "写真全体",
+  "imageTextNothingFound": "ここでは文字が見つかりませんでした。別の部分か別の写真を試してください。",
+  "imageTextFailed": "この写真を読み取れませんでした。別の写真を試してください。",
+  "imageTextCheckFigures": "印の付いた行を確認してください。読み取りの誤りは数字に多く出ます。どの行も修正できます。",
+  "imageTextUse": "このテキストを使う"
 }

@@ -7156,5 +7156,18 @@
   "periodAiAverage": "{label}: 평균 {value}",
   "periodAiMin": "{label}: 최저 {value}",
   "periodAiMax": "{label}: 최고 {value}",
-  "periodAiSources": "출처: {count, plural, =1{기록 1개} other{기록 {count}개}}"
+  "periodAiSources": "출처: {count, plural, =1{기록 1개} other{기록 {count}개}}",
+  "imageTextEntry": "사진에서 텍스트 읽기",
+  "imageTextTitle": "사진 속 텍스트",
+  "imageTextIntro": "사진은 이 휴대폰에서 읽습니다. 어디에도 보내지 않으며 이 화면을 나가면 삭제됩니다. 직접 텍스트를 보내기 전까지는 아무것도 저장되지 않습니다.",
+  "imageTextUnavailable": "이 휴대폰은 아직 사진에서 텍스트를 읽을 수 없습니다. 대신 텍스트를 입력할 수 있습니다.",
+  "imageTextFromGallery": "사진 선택",
+  "imageTextFromCamera": "사진 찍기",
+  "imageTextCropHint": "일부만 읽으려면 사진 위를 드래그하세요.",
+  "imageTextReadPart": "이 부분 읽기",
+  "imageTextWholePhoto": "사진 전체",
+  "imageTextNothingFound": "여기에서 텍스트를 찾지 못했습니다. 다른 부분이나 다른 사진을 시도해 보세요.",
+  "imageTextFailed": "이 사진을 읽을 수 없습니다. 다른 사진을 시도해 보세요.",
+  "imageTextCheckFigures": "표시된 줄을 확인하세요. 읽기 오류는 주로 숫자에서 생깁니다. 모든 줄을 고칠 수 있습니다.",
+  "imageTextUse": "이 텍스트 사용"
 }

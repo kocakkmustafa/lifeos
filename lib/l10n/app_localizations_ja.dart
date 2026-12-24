@@ -16969,4 +16969,45 @@ class AppLocalizationsJa extends AppLocalizations {
     );
     return '出典：$_temp0';
   }
+
+  @override
+  String get imageTextEntry => '写真から文字を読み取る';
+
+  @override
+  String get imageTextTitle => '写真の文字';
+
+  @override
+  String get imageTextIntro =>
+      '写真はこの端末上で読み取られます。どこにも送信されず、この画面を離れると削除されます。自分でテキストを送るまで、何も保存されません。';
+
+  @override
+  String get imageTextUnavailable => 'この端末はまだ写真から文字を読み取れません。代わりにテキストを入力できます。';
+
+  @override
+  String get imageTextFromGallery => '写真を選ぶ';
+
+  @override
+  String get imageTextFromCamera => '写真を撮る';
+
+  @override
+  String get imageTextCropHint => '一部だけ読み取るには、写真の上をドラッグしてください。';
+
+  @override
+  String get imageTextReadPart => 'この部分を読み取る';
+
+  @override
+  String get imageTextWholePhoto => '写真全体';
+
+  @override
+  String get imageTextNothingFound => 'ここでは文字が見つかりませんでした。別の部分か別の写真を試してください。';
+
+  @override
+  String get imageTextFailed => 'この写真を読み取れませんでした。別の写真を試してください。';
+
+  @override
+  String get imageTextCheckFigures =>
+      '印の付いた行を確認してください。読み取りの誤りは数字に多く出ます。どの行も修正できます。';
+
+  @override
+  String get imageTextUse => 'このテキストを使う';
 }

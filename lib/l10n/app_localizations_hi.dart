@@ -17542,4 +17542,48 @@ class AppLocalizationsHi extends AppLocalizations {
     );
     return 'स्रोत: $_temp0';
   }
+
+  @override
+  String get imageTextEntry => 'फ़ोटो से टेक्स्ट पढ़ें';
+
+  @override
+  String get imageTextTitle => 'फ़ोटो का टेक्स्ट';
+
+  @override
+  String get imageTextIntro =>
+      'फ़ोटो इसी फ़ोन पर पढ़ी जाती है। यह कहीं नहीं भेजी जाती और इस स्क्रीन से निकलते ही मिटा दी जाती है। जब तक आप ख़ुद टेक्स्ट नहीं भेजते, कुछ भी सेव नहीं होता।';
+
+  @override
+  String get imageTextUnavailable =>
+      'यह फ़ोन अभी फ़ोटो से टेक्स्ट नहीं पढ़ सकता। आप टेक्स्ट टाइप कर सकते हैं।';
+
+  @override
+  String get imageTextFromGallery => 'फ़ोटो चुनें';
+
+  @override
+  String get imageTextFromCamera => 'फ़ोटो लें';
+
+  @override
+  String get imageTextCropHint =>
+      'सिर्फ़ एक हिस्सा पढ़ने के लिए फ़ोटो पर खींचें।';
+
+  @override
+  String get imageTextReadPart => 'यह हिस्सा पढ़ें';
+
+  @override
+  String get imageTextWholePhoto => 'पूरी फ़ोटो';
+
+  @override
+  String get imageTextNothingFound =>
+      'यहाँ कोई टेक्स्ट नहीं मिला। कोई दूसरा हिस्सा या दूसरी फ़ोटो आज़माएँ।';
+
+  @override
+  String get imageTextFailed => 'यह फ़ोटो पढ़ी नहीं जा सकी। कोई दूसरी आज़माएँ।';
+
+  @override
+  String get imageTextCheckFigures =>
+      'चिह्नित पंक्तियाँ जाँचें: पढ़ने की ग़लतियाँ ज़्यादातर अंकों में होती हैं। आप हर पंक्ति ठीक कर सकते हैं।';
+
+  @override
+  String get imageTextUse => 'यह टेक्स्ट इस्तेमाल करें';
 }

@@ -30560,6 +30560,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sources: {count, plural, =1{1 record} other{{count} records}}'**
   String periodAiSources(int count);
+
+  /// Journal entry screen: button that opens reading the text of a photo.
+  ///
+  /// In en, this message translates to:
+  /// **'Read text from a photo'**
+  String get imageTextEntry;
+
+  /// Title of the screen that reads the text of a photo.
+  ///
+  /// In en, this message translates to:
+  /// **'Text from a photo'**
+  String get imageTextTitle;
+
+  /// Text-from-photo screen: how the photo is treated.
+  ///
+  /// In en, this message translates to:
+  /// **'The photo is read on this phone. It is not sent anywhere and is deleted when you leave this screen. Nothing is saved until you send the text yourself.'**
+  String get imageTextIntro;
+
+  /// Text-from-photo screen: this phone cannot read text on the device.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone cannot read text from a photo yet. You can type the text instead.'**
+  String get imageTextUnavailable;
+
+  /// Text-from-photo screen: choose a photo from the library.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a photo'**
+  String get imageTextFromGallery;
+
+  /// Text-from-photo screen: take a photo with the camera.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a photo'**
+  String get imageTextFromCamera;
+
+  /// Text-from-photo screen: how to read only a part of the photo.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag over the photo to read only one part.'**
+  String get imageTextCropHint;
+
+  /// Text-from-photo screen: read only the marked part.
+  ///
+  /// In en, this message translates to:
+  /// **'Read this part'**
+  String get imageTextReadPart;
+
+  /// Text-from-photo screen: read the whole photo again.
+  ///
+  /// In en, this message translates to:
+  /// **'Whole photo'**
+  String get imageTextWholePhoto;
+
+  /// Text-from-photo screen: no text was found.
+  ///
+  /// In en, this message translates to:
+  /// **'No text was found here. Try another part or another photo.'**
+  String get imageTextNothingFound;
+
+  /// Text-from-photo screen: the photo could not be read.
+  ///
+  /// In en, this message translates to:
+  /// **'This photo could not be read. Try another one.'**
+  String get imageTextFailed;
+
+  /// Text-from-photo screen: numbers are marked for checking.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the marked lines: reading mistakes are most often in numbers. You can correct every line.'**
+  String get imageTextCheckFigures;
+
+  /// Text-from-photo screen: put the corrected text into the entry field.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this text'**
+  String get imageTextUse;
 }
 
 class _AppLocalizationsDelegate

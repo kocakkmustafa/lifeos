@@ -17033,4 +17033,47 @@ class AppLocalizationsKo extends AppLocalizations {
     );
     return '출처: $_temp0';
   }
+
+  @override
+  String get imageTextEntry => '사진에서 텍스트 읽기';
+
+  @override
+  String get imageTextTitle => '사진 속 텍스트';
+
+  @override
+  String get imageTextIntro =>
+      '사진은 이 휴대폰에서 읽습니다. 어디에도 보내지 않으며 이 화면을 나가면 삭제됩니다. 직접 텍스트를 보내기 전까지는 아무것도 저장되지 않습니다.';
+
+  @override
+  String get imageTextUnavailable =>
+      '이 휴대폰은 아직 사진에서 텍스트를 읽을 수 없습니다. 대신 텍스트를 입력할 수 있습니다.';
+
+  @override
+  String get imageTextFromGallery => '사진 선택';
+
+  @override
+  String get imageTextFromCamera => '사진 찍기';
+
+  @override
+  String get imageTextCropHint => '일부만 읽으려면 사진 위를 드래그하세요.';
+
+  @override
+  String get imageTextReadPart => '이 부분 읽기';
+
+  @override
+  String get imageTextWholePhoto => '사진 전체';
+
+  @override
+  String get imageTextNothingFound =>
+      '여기에서 텍스트를 찾지 못했습니다. 다른 부분이나 다른 사진을 시도해 보세요.';
+
+  @override
+  String get imageTextFailed => '이 사진을 읽을 수 없습니다. 다른 사진을 시도해 보세요.';
+
+  @override
+  String get imageTextCheckFigures =>
+      '표시된 줄을 확인하세요. 읽기 오류는 주로 숫자에서 생깁니다. 모든 줄을 고칠 수 있습니다.';
+
+  @override
+  String get imageTextUse => '이 텍스트 사용';
 }

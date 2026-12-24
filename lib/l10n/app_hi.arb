@@ -7156,5 +7156,18 @@
   "periodAiAverage": "{label}: औसत {value}",
   "periodAiMin": "{label}: सबसे कम {value}",
   "periodAiMax": "{label}: सबसे ज़्यादा {value}",
-  "periodAiSources": "स्रोत: {count, plural, =1{1 रिकॉर्ड} other{{count} रिकॉर्ड}}"
+  "periodAiSources": "स्रोत: {count, plural, =1{1 रिकॉर्ड} other{{count} रिकॉर्ड}}",
+  "imageTextEntry": "फ़ोटो से टेक्स्ट पढ़ें",
+  "imageTextTitle": "फ़ोटो का टेक्स्ट",
+  "imageTextIntro": "फ़ोटो इसी फ़ोन पर पढ़ी जाती है। यह कहीं नहीं भेजी जाती और इस स्क्रीन से निकलते ही मिटा दी जाती है। जब तक आप ख़ुद टेक्स्ट नहीं भेजते, कुछ भी सेव नहीं होता।",
+  "imageTextUnavailable": "यह फ़ोन अभी फ़ोटो से टेक्स्ट नहीं पढ़ सकता। आप टेक्स्ट टाइप कर सकते हैं।",
+  "imageTextFromGallery": "फ़ोटो चुनें",
+  "imageTextFromCamera": "फ़ोटो लें",
+  "imageTextCropHint": "सिर्फ़ एक हिस्सा पढ़ने के लिए फ़ोटो पर खींचें।",
+  "imageTextReadPart": "यह हिस्सा पढ़ें",
+  "imageTextWholePhoto": "पूरी फ़ोटो",
+  "imageTextNothingFound": "यहाँ कोई टेक्स्ट नहीं मिला। कोई दूसरा हिस्सा या दूसरी फ़ोटो आज़माएँ।",
+  "imageTextFailed": "यह फ़ोटो पढ़ी नहीं जा सकी। कोई दूसरी आज़माएँ।",
+  "imageTextCheckFigures": "चिह्नित पंक्तियाँ जाँचें: पढ़ने की ग़लतियाँ ज़्यादातर अंकों में होती हैं। आप हर पंक्ति ठीक कर सकते हैं।",
+  "imageTextUse": "यह टेक्स्ट इस्तेमाल करें"
 }

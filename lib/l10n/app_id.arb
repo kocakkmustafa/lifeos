@@ -7156,5 +7156,18 @@
   "periodAiAverage": "{label}: rata-rata {value}",
   "periodAiMin": "{label}: terendah {value}",
   "periodAiMax": "{label}: tertinggi {value}",
-  "periodAiSources": "Sumber: {count, plural, =1{1 catatan} other{{count} catatan}}"
+  "periodAiSources": "Sumber: {count, plural, =1{1 catatan} other{{count} catatan}}",
+  "imageTextEntry": "Baca teks dari foto",
+  "imageTextTitle": "Teks dari foto",
+  "imageTextIntro": "Foto dibaca di ponsel ini. Foto tidak dikirim ke mana pun dan dihapus saat kamu meninggalkan layar ini. Tidak ada yang disimpan sampai kamu sendiri mengirim teksnya.",
+  "imageTextUnavailable": "Ponsel ini belum bisa membaca teks dari foto. Kamu bisa mengetik teksnya.",
+  "imageTextFromGallery": "Pilih foto",
+  "imageTextFromCamera": "Ambil foto",
+  "imageTextCropHint": "Seret di atas foto untuk membaca satu bagian saja.",
+  "imageTextReadPart": "Baca bagian ini",
+  "imageTextWholePhoto": "Seluruh foto",
+  "imageTextNothingFound": "Tidak ada teks yang ditemukan di sini. Coba bagian lain atau foto lain.",
+  "imageTextFailed": "Foto ini tidak bisa dibaca. Coba foto lain.",
+  "imageTextCheckFigures": "Periksa baris yang ditandai: kesalahan baca paling sering ada pada angka. Kamu bisa memperbaiki setiap baris.",
+  "imageTextUse": "Gunakan teks ini"
 }

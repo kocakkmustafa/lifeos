@@ -16775,6 +16775,46 @@ class AppLocalizationsZh extends AppLocalizations {
     );
     return '来源：$_temp0';
   }
+
+  @override
+  String get imageTextEntry => '从照片读取文字';
+
+  @override
+  String get imageTextTitle => '照片中的文字';
+
+  @override
+  String get imageTextIntro =>
+      '照片在这台手机上读取，不会发送到任何地方，离开此页面时即被删除。在你亲自发送文字之前，不会保存任何内容。';
+
+  @override
+  String get imageTextUnavailable => '这台手机暂时无法读取照片中的文字。你可以直接输入文字。';
+
+  @override
+  String get imageTextFromGallery => '选择照片';
+
+  @override
+  String get imageTextFromCamera => '拍照';
+
+  @override
+  String get imageTextCropHint => '在照片上拖动，只读取其中一部分。';
+
+  @override
+  String get imageTextReadPart => '读取这部分';
+
+  @override
+  String get imageTextWholePhoto => '整张照片';
+
+  @override
+  String get imageTextNothingFound => '这里没有找到文字。试试其他部分或其他照片。';
+
+  @override
+  String get imageTextFailed => '无法读取这张照片。请换一张试试。';
+
+  @override
+  String get imageTextCheckFigures => '请检查标记的行：读取错误大多出现在数字上。每一行都可以修改。';
+
+  @override
+  String get imageTextUse => '使用这段文字';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -33548,4 +33588,44 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
     );
     return '来源：$_temp0';
   }
+
+  @override
+  String get imageTextEntry => '从照片读取文字';
+
+  @override
+  String get imageTextTitle => '照片中的文字';
+
+  @override
+  String get imageTextIntro =>
+      '照片在这台手机上读取，不会发送到任何地方，离开此页面时即被删除。在你亲自发送文字之前，不会保存任何内容。';
+
+  @override
+  String get imageTextUnavailable => '这台手机暂时无法读取照片中的文字。你可以直接输入文字。';
+
+  @override
+  String get imageTextFromGallery => '选择照片';
+
+  @override
+  String get imageTextFromCamera => '拍照';
+
+  @override
+  String get imageTextCropHint => '在照片上拖动，只读取其中一部分。';
+
+  @override
+  String get imageTextReadPart => '读取这部分';
+
+  @override
+  String get imageTextWholePhoto => '整张照片';
+
+  @override
+  String get imageTextNothingFound => '这里没有找到文字。试试其他部分或其他照片。';
+
+  @override
+  String get imageTextFailed => '无法读取这张照片。请换一张试试。';
+
+  @override
+  String get imageTextCheckFigures => '请检查标记的行：读取错误大多出现在数字上。每一行都可以修改。';
+
+  @override
+  String get imageTextUse => '使用这段文字';
 }
