@@ -1,0 +1,89 @@
+// L2-096 — the chat's memory control reaches the same stores as the memory
+// screen: forget is the screen's delete, a category off removes its derived
+// facts, the learning switch that does not exist changes nothing.
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lifeos/application/memory/memory_chat_control.dart';
+import 'package:lifeos/core/services/memory_category_preferences.dart';
+import 'package:lifeos/core/services/memory_facts_service.dart';
+import 'package:lifeos/domain/ai/memory_fact.dart';
+import 'package:lifeos/domain/memory/memory_command.dart';
+import 'package:lifeos/features/settings/memory_control_port.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+class _Service extends MemoryFactsService {
+  final facts = <MemoryFact>[
+    const MemoryFact(id: 'a', content: 'Kahve sevmiyor', addedAt: 't'),
+    const MemoryFact(id: 'x', content: 'eski', addedAt: 't', deleted: true),
+  ];
+  final calls = <String>[];
+
+  @override
+  List<MemoryFact> all() => List.of(facts);
+
+  @override
+  Future<bool> delete(String id) async {
+    calls.add('delete $id');
+    return true;
+  }
+
+  @override
+  Future<bool> edit(String id, String newContent) async {
+    calls.add('edit $id $newContent');
+    return true;
+  }
+
+  @override
+  Future<MemoryFact> add({
+    required String content,
+    String? category,
+    double confidence = 1.0,
+  }) async {
+    calls.add('add $content');
+    return MemoryFact(id: 'n', content: content, addedAt: 't');
+  }
+
+  @override
+  Future<int> removeDerivedWithSensitive(String sensitive) async {
+    calls.add('remove $sensitive');
+    return 0;
+  }
+}
+
+void main() {
+  late _Service svc;
+  late MemoryChatControl c;
+
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+    svc = _Service();
+    c = MemoryChatControl(MemoryFactsControlPort(svc));
+  });
+
+  test(
+    'show leaves out forgotten facts; forget is the screen\'s delete',
+    () async {
+      final shown = await c.handle(const ShowMemory());
+      expect(shown.facts.map((f) => f.id), ['a']);
+      await c.handle(const ForgetMemory('kahve'), confirmedId: 'a');
+      await c.handle(const CorrectMemory('kahve', 'çay'), confirmedId: 'a');
+      expect(svc.calls, ['delete a', 'edit a çay sevmiyor']);
+    },
+  );
+
+  test('a category off is kept and its derived facts go at once', () async {
+    final r = await c.handle(const SwitchMemory(on: false, category: 'health'));
+    expect(r.kind, MemoryReplyKind.done);
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getBool(MemoryCategoryPreferences.key('health')), isFalse);
+    expect(svc.calls, ['remove health']);
+    await c.handle(const SwitchMemory(on: true, category: 'health'));
+    expect(prefs.getBool(MemoryCategoryPreferences.key('health')), isTrue);
+    expect(svc.calls, ['remove health'], reason: 'on removes nothing');
+  });
+
+  test('all learning: not offered, nothing changes', () async {
+    final r = await c.handle(const SwitchMemory(on: false));
+    expect(r.kind, MemoryReplyKind.failed);
+    expect(svc.calls, isEmpty);
+  });
+}
