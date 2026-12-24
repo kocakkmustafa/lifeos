@@ -156,11 +156,8 @@ class LegacyDoubleRead {
         if (v.ownerRef.isEmpty) t.unclaimed++;
         if (v.ownerRef != owner) continue;
         final rec = records.remove(v.sourceRef);
-        final row = v.value;
-        if (row is! Map<String, Object?>) {
-          t.differences[v.sourceRef] = 'old row not readable';
-          continue;
-        }
+        // A Drift source gives every row as a map of its columns.
+        final row = v.value! as Map<String, Object?>;
         final c = legacyRecordOf(e, owner, row, nowMs: nowMs());
         if (c.record == null) {
           if (rec != null) {

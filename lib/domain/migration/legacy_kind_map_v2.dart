@@ -1,16 +1,15 @@
 // L2-047: the old Drift sources carried by kinds version 2 (contract
 // `requests/L2-045.md` section 6.3). Every old field has a target; the
-// missing-field test of `legacy_kind_map_test.dart` decides.
+// missing-field test of `legacy_kind_map_test.dart` decides. Plain data only:
+// the library builds the entries (`_legacyDriftV2`), every one a mapped
+// entry of kind version 2, a child entry when it names a `parent`.
 part of 'legacy_kind_map.dart';
 
-const List<LegacyKindEntry> _kLegacyDriftV2 = [
-  LegacyKindEntry.mapsTo(
-    _d,
-    'HealthDailyLogs',
-    kKindMeasurement,
-    kindVersion: 2,
-    note: 'kinds v2 (L2-047): held until the handover',
-    carries: {
+const List<Map<String, Object?>> _kLegacyDriftV2 = [
+  {
+    'name': 'HealthDailyLogs',
+    'kind': 'measurement',
+    'carries': {
       'ownerRef': 'ownerRef',
       'id': 'id',
       'date': 'localDay',
@@ -27,15 +26,12 @@ const List<LegacyKindEntry> _kLegacyDriftV2 = [
       'updatedAt': 'updatedAt',
       'deletedAt': 'deletedAt',
     },
-  ),
-  LegacyKindEntry.mapsChild(
-    _d,
-    'StudyDailyLogs',
-    kKindEvent,
-    kindVersion: 2,
-    parent: 'Courses',
-    note: 'kinds v2 (L2-047): held until the handover',
-    carries: {
+  },
+  {
+    'name': 'StudyDailyLogs',
+    'kind': 'event',
+    'parent': 'Courses',
+    'carries': {
       'id': 'id',
       'date': 'localDay',
       'courseId': 'courseId',
@@ -45,15 +41,12 @@ const List<LegacyKindEntry> _kLegacyDriftV2 = [
       'updatedAt': 'updatedAt',
       'deletedAt': 'deletedAt',
     },
-  ),
-  LegacyKindEntry.mapsTo(
-    _d,
-    'Assets',
-    kKindAsset,
-    kindVersion: 2,
-    sets: {'assetClass': 'financial'},
-    note: 'kinds v2 (L2-047): held until the handover',
-    carries: {
+  },
+  {
+    'name': 'Assets',
+    'kind': 'asset',
+    'sets': {'assetClass': 'financial'},
+    'carries': {
       'ownerRef': 'ownerRef',
       'id': 'id',
       'assetName': 'name',
@@ -65,14 +58,11 @@ const List<LegacyKindEntry> _kLegacyDriftV2 = [
       'updatedAt': 'updatedAt',
       'deletedAt': 'deletedAt',
     },
-  ),
-  LegacyKindEntry.mapsTo(
-    _d,
-    'FinanceTransactions',
-    kKindMovement,
-    kindVersion: 2,
-    note: 'kinds v2 (L2-047): held until the handover',
-    carries: {
+  },
+  {
+    'name': 'FinanceTransactions',
+    'kind': 'movement',
+    'carries': {
       'ownerRef': 'ownerRef',
       'id': 'id',
       'date': 'localDay',
@@ -84,15 +74,12 @@ const List<LegacyKindEntry> _kLegacyDriftV2 = [
       'updatedAt': 'updatedAt',
       'deletedAt': 'deletedAt',
     },
-  ),
-  LegacyKindEntry.mapsTo(
-    _d,
-    'PortfolioSnapshots',
-    kKindAsset,
-    kindVersion: 2,
-    sets: {'assetClass': 'snapshot'},
-    note: 'kinds v2 (L2-047): held until the handover',
-    carries: {
+  },
+  {
+    'name': 'PortfolioSnapshots',
+    'kind': 'asset',
+    'sets': {'assetClass': 'snapshot'},
+    'carries': {
       'ownerRef': 'ownerRef',
       'id': 'id',
       'date': 'localDay',
@@ -102,14 +89,11 @@ const List<LegacyKindEntry> _kLegacyDriftV2 = [
       'updatedAt': 'updatedAt',
       'deletedAt': 'deletedAt',
     },
-  ),
-  LegacyKindEntry.mapsTo(
-    _d,
-    'FinanceBudgets',
-    kKindIntent,
-    kindVersion: 2,
-    note: 'kinds v2 (L2-047): held until the handover',
-    carries: {
+  },
+  {
+    'name': 'FinanceBudgets',
+    'kind': 'intent',
+    'carries': {
       'ownerRef': 'ownerRef',
       'id': 'id',
       'category': 'category',
@@ -119,14 +103,11 @@ const List<LegacyKindEntry> _kLegacyDriftV2 = [
       'updatedAt': 'updatedAt',
       'deletedAt': 'deletedAt',
     },
-  ),
-  LegacyKindEntry.mapsTo(
-    _d,
-    'FinanceGoals',
-    kKindIntent,
-    kindVersion: 2,
-    note: 'kinds v2 (L2-047): held until the handover',
-    carries: {
+  },
+  {
+    'name': 'FinanceGoals',
+    'kind': 'intent',
+    'carries': {
       'ownerRef': 'ownerRef',
       'id': 'id',
       'name': 'title',
@@ -139,14 +120,11 @@ const List<LegacyKindEntry> _kLegacyDriftV2 = [
       'updatedAt': 'updatedAt',
       'deletedAt': 'deletedAt',
     },
-  ),
-  LegacyKindEntry.mapsTo(
-    _d,
-    'Subscriptions',
-    kKindIntent,
-    kindVersion: 2,
-    note: 'kinds v2 (L2-047): held until the handover',
-    carries: {
+  },
+  {
+    'name': 'Subscriptions',
+    'kind': 'intent',
+    'carries': {
       'ownerRef': 'ownerRef',
       'id': 'id',
       'title': 'title',
@@ -161,15 +139,12 @@ const List<LegacyKindEntry> _kLegacyDriftV2 = [
       'updatedAt': 'updatedAt',
       'deletedAt': 'deletedAt',
     },
-  ),
-  LegacyKindEntry.mapsTo(
-    _d,
-    'PhysicalAssets',
-    kKindAsset,
-    kindVersion: 2,
-    sets: {'assetClass': 'physical'},
-    note: 'kinds v2 (L2-047): held until the handover',
-    carries: {
+  },
+  {
+    'name': 'PhysicalAssets',
+    'kind': 'asset',
+    'sets': {'assetClass': 'physical'},
+    'carries': {
       'ownerRef': 'ownerRef',
       'id': 'id',
       'name': 'name',
@@ -189,15 +164,12 @@ const List<LegacyKindEntry> _kLegacyDriftV2 = [
       'updatedAt': 'updatedAt',
       'deletedAt': 'deletedAt',
     },
-  ),
-  LegacyKindEntry.mapsChild(
-    _d,
-    'AssetMaintenanceRecords',
-    kKindEvent,
-    kindVersion: 2,
-    parent: 'PhysicalAssets',
-    note: 'kinds v2 (L2-047): held until the handover',
-    carries: {
+  },
+  {
+    'name': 'AssetMaintenanceRecords',
+    'kind': 'event',
+    'parent': 'PhysicalAssets',
+    'carries': {
       'id': 'id',
       'date': 'localDay',
       'assetId': 'assetId',
@@ -211,15 +183,12 @@ const List<LegacyKindEntry> _kLegacyDriftV2 = [
       'updatedAt': 'updatedAt',
       'deletedAt': 'deletedAt',
     },
-  ),
-  LegacyKindEntry.mapsChild(
-    _d,
-    'AssetReminders',
-    kKindIntent,
-    kindVersion: 2,
-    parent: 'PhysicalAssets',
-    note: 'kinds v2 (L2-047): held until the handover',
-    carries: {
+  },
+  {
+    'name': 'AssetReminders',
+    'kind': 'intent',
+    'parent': 'PhysicalAssets',
+    'carries': {
       'id': 'id',
       'assetId': 'assetId',
       'kind': 'reminderKind',
@@ -230,14 +199,11 @@ const List<LegacyKindEntry> _kLegacyDriftV2 = [
       'updatedAt': 'updatedAt',
       'deletedAt': 'deletedAt',
     },
-  ),
-  LegacyKindEntry.mapsTo(
-    _d,
-    'LongTermGoals',
-    kKindIntent,
-    kindVersion: 2,
-    note: 'kinds v2 (L2-047): held until the handover',
-    carries: {
+  },
+  {
+    'name': 'LongTermGoals',
+    'kind': 'intent',
+    'carries': {
       'ownerRef': 'ownerRef',
       'id': 'id',
       'horizon': 'horizon',
@@ -251,15 +217,12 @@ const List<LegacyKindEntry> _kLegacyDriftV2 = [
       'updatedAt': 'updatedAt',
       'deletedAt': 'deletedAt',
     },
-  ),
-  LegacyKindEntry.mapsChild(
-    _d,
-    'GoalProgressLogs',
-    kKindMeasurement,
-    kindVersion: 2,
-    parent: 'LongTermGoals',
-    note: 'kinds v2 (L2-047): held until the handover',
-    carries: {
+  },
+  {
+    'name': 'GoalProgressLogs',
+    'kind': 'measurement',
+    'parent': 'LongTermGoals',
+    'carries': {
       'id': 'id',
       'date': 'localDay',
       'goalId': 'goalId',
@@ -268,14 +231,11 @@ const List<LegacyKindEntry> _kLegacyDriftV2 = [
       'updatedAt': 'updatedAt',
       'deletedAt': 'deletedAt',
     },
-  ),
-  LegacyKindEntry.mapsTo(
-    _d,
-    'Routines',
-    kKindIntent,
-    kindVersion: 2,
-    note: 'kinds v2 (L2-047): held until the handover',
-    carries: {
+  },
+  {
+    'name': 'Routines',
+    'kind': 'intent',
+    'carries': {
       'ownerRef': 'ownerRef',
       'id': 'id',
       'moduleType': 'moduleType',
@@ -290,15 +250,12 @@ const List<LegacyKindEntry> _kLegacyDriftV2 = [
       'updatedAt': 'updatedAt',
       'deletedAt': 'deletedAt',
     },
-  ),
-  LegacyKindEntry.mapsChild(
-    _d,
-    'RoutineLogs',
-    kKindEvent,
-    kindVersion: 2,
-    parent: 'Routines',
-    note: 'kinds v2 (L2-047): held until the handover',
-    carries: {
+  },
+  {
+    'name': 'RoutineLogs',
+    'kind': 'event',
+    'parent': 'Routines',
+    'carries': {
       'id': 'id',
       'date': 'localDay',
       'routineId': 'routineId',
@@ -310,14 +267,11 @@ const List<LegacyKindEntry> _kLegacyDriftV2 = [
       'updatedAt': 'updatedAt',
       'deletedAt': 'deletedAt',
     },
-  ),
-  LegacyKindEntry.mapsTo(
-    _d,
-    'ProgramEnrollments',
-    kKindIntent,
-    kindVersion: 2,
-    note: 'kinds v2 (L2-047): held until the handover',
-    carries: {
+  },
+  {
+    'name': 'ProgramEnrollments',
+    'kind': 'intent',
+    'carries': {
       'ownerRef': 'ownerRef',
       'id': 'id',
       'programId': 'programId',
@@ -328,5 +282,5 @@ const List<LegacyKindEntry> _kLegacyDriftV2 = [
       'updatedAt': 'updatedAt',
       'deletedAt': 'deletedAt',
     },
-  ),
+  },
 ];

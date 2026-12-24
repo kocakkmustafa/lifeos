@@ -181,6 +181,21 @@ void main() {
     }
   });
 
+  test('an entry that carries no creation time keeps its rows held', () {
+    final e = _entry('FinanceTransactions');
+    final noCreated = LegacyKindEntry.mapsTo(
+      e.store,
+      e.name,
+      e.kind!,
+      kindVersion: e.kindVersion,
+      carries: {...e.carries}..remove('createdAt'),
+    );
+    final row = {..._row(e)}..remove('created_at');
+    final c = _conv(noCreated, row);
+    expect(c.record, isNull);
+    expect(c.held, 'no creation time');
+  });
+
   test('column names follow the Drift default', () {
     expect(legacyColumnOf('caloriesConsumed'), 'calories_consumed');
     expect(legacyColumnOf('energyKwh'), 'energy_kwh');

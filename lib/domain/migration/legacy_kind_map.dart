@@ -42,8 +42,6 @@
 /// it later.
 library;
 
-import 'package:lifeos/domain/registry/kind_registry.dart';
-
 export 'package:lifeos/domain/migration/legacy_settings_keys.dart';
 
 part 'legacy_kind_map_v2.dart';
@@ -466,7 +464,56 @@ const List<String> _personalMetaParts = [
   'app_meta_personal#other',
 ];
 
-const List<LegacyKindEntry> kLegacyKindMap = [
+/// The entries of the plain data [_kLegacyDriftV2]: mapped, kind version 2,
+/// with the owner of their `parent` row when they name one.
+/// A row naming any other field is refused (a mistyped field is never
+/// silently left out).
+List<LegacyKindEntry> _legacyDriftV2(List<Map<String, Object?>> rows) => [
+  for (final r in rows)
+    if (!r.keys.every(_kindsV2RowFields.contains))
+      throw ArgumentError.value(r['name'], 'kinds v2 row', 'unknown field')
+    else if (r['parent'] case final String parent)
+      LegacyKindEntry.mapsChild(
+        _d,
+        r['name']! as String,
+        r['kind']! as String,
+        carries: r['carries']! as Map<String, String>,
+        parent: parent,
+        kindVersion: 2,
+        sets: (r['sets'] as Map<String, String>?) ?? const {},
+        note: _kindsV2Note,
+      )
+    else
+      LegacyKindEntry.mapsTo(
+        _d,
+        r['name']! as String,
+        r['kind']! as String,
+        carries: r['carries']! as Map<String, String>,
+        kindVersion: 2,
+        sets: (r['sets'] as Map<String, String>?) ?? const {},
+        note: _kindsV2Note,
+      ),
+];
+
+const Set<String> _kindsV2RowFields = {
+  'name',
+  'kind',
+  'parent',
+  'sets',
+  'carries',
+};
+
+const String _kindsV2Note = 'kinds v2 (L2-047): held until the handover';
+
+/// Every old source once, in this order: [_kLegacyMapHead], the entries of
+/// [_kLegacyDriftV2], [_kLegacyMapTail]. Unmodifiable; built at first read.
+final List<LegacyKindEntry> kLegacyKindMap = List.unmodifiable([
+  ..._kLegacyMapHead,
+  ..._legacyDriftV2(_kLegacyDriftV2),
+  ..._kLegacyMapTail,
+]);
+
+const List<LegacyKindEntry> _kLegacyMapHead = [
   // ---- Hive types: today/domain/models/daily_models.dart ----
   LegacyKindEntry.protect(
     _h,
@@ -599,7 +646,9 @@ const List<LegacyKindEntry> kLegacyKindMap = [
     'plan or stock cannot be told apart',
     _device,
   ),
-  ..._kLegacyDriftV2,
+];
+
+const List<LegacyKindEntry> _kLegacyMapTail = [
   LegacyKindEntry.protect(_d, 'EducationProfiles', _profile, _device),
   LegacyKindEntry.protect(
     _d,

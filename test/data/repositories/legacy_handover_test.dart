@@ -35,6 +35,54 @@ class _EmptyBrain implements LegacyCopySource {
       const LegacyCopyPage([], null, done: true);
 }
 
+/// A hive source with one value of [owner] the codec refuses.
+class _RefusedSource implements LegacyCopySource {
+  const _RefusedSource(this.owner);
+  final String owner;
+  @override
+  String get store => 'hive';
+  @override
+  String get name => 'odd_box';
+  @override
+  Future<LegacyCopyPage> read({String? after, required int limit}) async =>
+      LegacyCopyPage(
+        [
+          LegacyCopyValue(
+            sourceRef: 'hive/odd_box/k',
+            entry: kLegacyKindMap.firstWhere(
+              (x) => x.outcome == LegacyOutcome.protectedArea,
+            ),
+            ownerRef: owner,
+            value: Object(),
+          ),
+        ],
+        null,
+        done: true,
+      );
+}
+
+/// Another copy opens a run between the handover's check and the copier's
+/// start: the copier continues that older run.
+class _RaceInterceptor extends QueryInterceptor {
+  bool fired = false;
+
+  @override
+  Future<List<Map<String, Object?>>> runSelect(
+    QueryExecutor executor,
+    String statement,
+    List<Object?> args,
+  ) async {
+    if (!fired && statement.startsWith('SELECT run_id FROM legacy_copy_runs')) {
+      fired = true;
+      await executor.runCustom(
+        'INSERT INTO legacy_copy_runs (id, run_id, store, name, owner_ref, '
+        "codec_version) VALUES ('r1|*|*|*', 'r1', '*', '*', '*', 1)",
+      );
+    }
+    return executor.runSelect(statement, args);
+  }
+}
+
 void main() {
   late AppDatabase db;
 
@@ -375,5 +423,108 @@ void main() {
       expect(r.reason, 'no claimed owner', reason: o);
     }
     expect(await count('legacy_copy_runs'), 0);
+  });
+  test('without a given clock the read and the handover take the device '
+      'clock', () async {
+    final before = (await LegacyDoubleRead(
+      db,
+    ).check(_a)).singleWhere((c) => c.table == 'finance_transactions');
+    expect(before.differences, {
+      'drift/finance_transactions/["$_u1"]': 'no record',
+      'drift/finance_transactions/["$_u2"]': 'no record',
+      'drift/finance_transactions/["tx-old"]':
+          'held row not in the protected area',
+    });
+    final h = LegacyHandover(db, enabled: true, moneyOf: legacyCopyMoney);
+    final o = await h.switchOwner(_a, sources());
+    expect(o.step, LegacyHandoverStep.switched, reason: o.reason);
+    expect(await h.isOn(_a), isTrue);
+  });
+
+  test('more old rows than one page are all read and compared', () async {
+    await db.customStatement(
+      'WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n '
+      'WHERE i < 600) INSERT INTO finance_transactions (owner_ref, id, date, '
+      'type, amount, category, note, created_at, updated_at) '
+      "SELECT '$_a', printf('%08d-0000-4000-8000-000000000000', i), "
+      "'2026-01-02', 'expense', i, 'food', '', 1700000000, 1700000100 FROM n",
+    );
+    final o = await handover().switchOwner(_a, sources());
+    expect(o.step, LegacyHandoverStep.switched, reason: o.reason);
+    final ft = o.checks.singleWhere((c) => c.table == 'finance_transactions');
+    expect(ft.equal, 602);
+    expect(ft.differences, isEmpty);
+    expect(await records(_a), hasLength(604));
+  });
+
+  test('a record for a row that stays held is a difference', () async {
+    final read = LegacyDoubleRead(db, nowMs: () => _now);
+    await LegacyCopier(db, nowMs: () => _now).run(sources());
+    await read.fill(_a);
+    await db.customStatement(
+      'INSERT INTO records (id, owner_ref, source_ref, kind, kind_version, '
+      'occurred_at, recorded_at, local_day, utc_offset_minutes, source, '
+      "revision, deleted, payload) VALUES ('88888888-8888-4888-8888-888888888888', "
+      '\'$_a\', \'drift/finance_transactions/["tx-old"]\', \'movement\', 2, 0, '
+      "0, '1970-01-01', 0, 'deterministic', 1, 0, '{}')",
+    );
+    final ft = (await read.check(
+      _a,
+    )).singleWhere((c) => c.table == 'finance_transactions');
+    expect(ft.differences, {
+      'drift/finance_transactions/["tx-old"]':
+          'record for a row that stays held',
+    });
+    expect(ft.held, isEmpty);
+  });
+
+  test(
+    'a record whose payload is not a readable map is a difference',
+    () async {
+      final read = LegacyDoubleRead(db, nowMs: () => _now);
+      await LegacyCopier(db, nowMs: () => _now).run(sources());
+      await read.fill(_a);
+      for (final bad in ['{', '[1]']) {
+        await db.customStatement(
+          'UPDATE records SET payload = ? WHERE id = ?',
+          [bad, _u1],
+        );
+        final ft = (await read.check(
+          _a,
+        )).singleWhere((c) => c.table == 'finance_transactions');
+        expect(ft.differences, {
+          'drift/finance_transactions/["$_u1"]': 'payload not readable',
+        }, reason: bad);
+      }
+    },
+  );
+
+  test('a copy run another copy opened meanwhile is not fresh', () async {
+    await db.close();
+    final race = _RaceInterceptor();
+    db = AppDatabase.forTesting(NativeDatabase.memory().interceptWith(race));
+    final o = await handover().switchOwner(_a, sources());
+    expect(race.fired, isTrue);
+    expect(o.step, LegacyHandoverStep.refused);
+    expect(o.reason, 'the copy run was not fresh');
+    expect(await count('records'), 0);
+    expect(await handover().log(_a), isEmpty);
+  });
+
+  test('a value the copy refuses blocks the handover, also when it is '
+      'another owner\'s', () async {
+    final mine = await handover().switchOwner(_a, [
+      ...sources(),
+      const _RefusedSource(_a),
+    ]);
+    expect(mine.reason, 'copy differs in hive/odd_box');
+    final theirs = await handover().switchOwner(_a, [
+      ...sources(),
+      const _RefusedSource(_b),
+    ]);
+    expect(theirs.step, LegacyHandoverStep.refused);
+    expect(theirs.reason, 'copy refused values of hive/odd_box');
+    expect(await count('records'), 0);
+    expect(await handover().isOn(_a), isFalse);
   });
 }
