@@ -14,6 +14,10 @@
 
 \set ON_ERROR_STOP on
 BEGIN;
+-- The helpers below live in pg_temp and are called under client roles. New
+-- functions are closed by default (20261223210000): open them for this
+-- transaction only.
+ALTER DEFAULT PRIVILEGES FOR ROLE postgres GRANT EXECUTE ON FUNCTIONS TO PUBLIC;
 
 CREATE FUNCTION pg_temp.raises(stmt text, expected text) RETURNS boolean
 LANGUAGE plpgsql AS $$

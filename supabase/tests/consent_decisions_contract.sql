@@ -3,6 +3,10 @@
 -- a disposable LOCAL database only; everything ends in ROLLBACK.
 \set ON_ERROR_STOP on
 begin;
+-- The helpers below live in pg_temp and are called under client roles. New
+-- functions are closed by default (20261223210000): open them for this
+-- transaction only.
+alter default privileges for role postgres grant execute on functions to public;
 
 insert into auth.users(id, email, created_at) values
   ('a1120000-0000-4000-8000-000000000001', 'decide-a@example.test', now()),

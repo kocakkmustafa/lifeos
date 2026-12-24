@@ -136,5 +136,6 @@ String aiGatewayMessage(AppLocalizations l10n, String code) => switch (code) {
   'request_not_retryable' => l10n.aiGatewayNotRetryable,
   'model_refused' => l10n.aiGatewayModelRefused,
   'model_output_invalid' => l10n.aiGatewayModelOutputInvalid,
+  'service_paused' => l10n.aiGatewayPaused,
   _ => l10n.aiGatewayUnavailable,
 };

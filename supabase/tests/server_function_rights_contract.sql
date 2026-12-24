@@ -5,6 +5,10 @@
 -- final_rights_contract.sql. Synthetic rows only, ends in ROLLBACK.
 \set ON_ERROR_STOP on
 BEGIN;
+-- The helpers below live in pg_temp and are called under client roles. New
+-- functions are closed by default (20261223210000): open them for this
+-- transaction only.
+ALTER DEFAULT PRIVILEGES FOR ROLE postgres GRANT EXECUTE ON FUNCTIONS TO PUBLIC;
 
 INSERT INTO auth.users (id, created_at) VALUES
   ('a1100000-0000-4000-8000-000000000001', now()), ('a1100000-0000-4000-8000-000000000002', now());

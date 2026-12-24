@@ -18,8 +18,10 @@ BEGIN
   ) THEN
     RAISE EXCEPTION 'invitation RPC must not grant anon/PUBLIC EXECUTE';
   END IF;
-  IF NOT has_function_privilege('authenticated', function_id, 'EXECUTE') OR
-     NOT has_function_privilege('service_role', function_id, 'EXECUTE') OR
+  IF has_function_privilege('authenticated', function_id, 'EXECUTE') THEN
+    RAISE EXCEPTION 'invitation RPC must not grant authenticated EXECUTE (no screen calls it)';
+  END IF;
+  IF NOT has_function_privilege('service_role', function_id, 'EXECUTE') OR
      NOT (SELECT prosecdef FROM pg_proc WHERE oid = function_id) THEN
     RAISE EXCEPTION 'legitimate invitation RPC privileges/definer contract lost';
   END IF;
@@ -110,6 +112,32 @@ SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claims',
   '{"sub":"91000000-0000-0000-0000-000000000002","role":"authenticated"}', true);
 DO $authenticated$
+BEGIN
+  BEGIN
+    PERFORM public.consume_household_invitation('synthetic-acl-valid');
+    RAISE EXCEPTION USING ERRCODE = 'P0002', MESSAGE = 'signed-in invocation accepted';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+  BEGIN
+    PERFORM 1 FROM public.webhook_events;
+    RAISE EXCEPTION USING ERRCODE = 'P0002', MESSAGE = 'authenticated ledger read accepted';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+  BEGIN
+    INSERT INTO public.webhook_events(store, event_id) VALUES ('apple', 'synthetic-client-event');
+    RAISE EXCEPTION USING ERRCODE = 'P0002', MESSAGE = 'authenticated ledger insert accepted';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+END
+$authenticated$;
+RESET ROLE;
+
+-- The server role keeps the function; the invitee is still the caller named in
+-- the claims, so the body's own binding is what is tested here.
+SET LOCAL ROLE service_role;
+SELECT set_config('request.jwt.claims',
+  '{"sub":"91000000-0000-0000-0000-000000000002","role":"authenticated"}', true);
+DO $invitee$
 DECLARE candidate_code text;
 BEGIN
   IF public.consume_household_invitation('synthetic-acl-valid') IS NULL THEN
@@ -125,18 +153,8 @@ BEGIN
       IF SQLERRM <> 'invalid_or_expired_invitation' THEN RAISE; END IF;
     END;
   END LOOP;
-  BEGIN
-    PERFORM 1 FROM public.webhook_events;
-    RAISE EXCEPTION USING ERRCODE = 'P0002', MESSAGE = 'authenticated ledger read accepted';
-  EXCEPTION WHEN insufficient_privilege THEN NULL;
-  END;
-  BEGIN
-    INSERT INTO public.webhook_events(store, event_id) VALUES ('apple', 'synthetic-client-event');
-    RAISE EXCEPTION USING ERRCODE = 'P0002', MESSAGE = 'authenticated ledger insert accepted';
-  EXCEPTION WHEN insufficient_privilege THEN NULL;
-  END;
 END
-$authenticated$;
+$invitee$;
 RESET ROLE;
 DO $identity$
 BEGIN
@@ -152,7 +170,7 @@ BEGIN
   END IF;
 END
 $identity$;
-\echo 'PASS authenticated: caller-bound membership, intended role, expiry and replay'
+\echo 'PASS authenticated refused; server role: caller-bound membership, intended role, expiry and replay'
 
 SET LOCAL ROLE service_role;
 SELECT set_config('request.jwt.claims', '{}', true);

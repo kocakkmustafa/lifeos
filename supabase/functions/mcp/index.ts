@@ -1,9 +1,10 @@
 import { createMcpHandler } from "./handler.ts";
 import { createTokenHandler, isTokenPath } from "./token.ts";
-import { refusalReport, supabasePorts } from "./transport.ts";
+import { refusalReport, serviceOpen, supabasePorts } from "./transport.ts";
 import { closedWhenIncomplete } from "../_shared/required_env.ts";
 import { countingRefusals } from "../_shared/refused_calls.ts";
 import { serviceKeyFor } from "../_shared/service_key.ts";
+import { stoppable } from "../_shared/service_stop.ts";
 
 // K6-A salt-okunur MCP. Ortam eksikse kapalı döner (503).
 const url = Deno.env.get("SUPABASE_URL") ?? "";
@@ -20,4 +21,12 @@ try {
     refusalReport(url, key),
   );
 } catch { /* closed */ }
-Deno.serve(closedWhenIncomplete("mcp", "main", handler));
+// L2-223: the stop switch for external access; every path, the token exchange
+// too. A stopped call is no refusal of a caller and is not counted as one.
+Deno.serve(
+  closedWhenIncomplete(
+    "mcp",
+    "main",
+    stoppable("external", handler, serviceOpen(url, key)),
+  ),
+);

@@ -5958,6 +5958,14 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsSyncQuotaRowSub => '클라우드 저장 공간 가득 참 — 동기화 일시 중지';
 
   @override
+  String get settingsSyncPausedSub =>
+      '동기화가 저희 쪽에서 일시 중지되었습니다. 데이터는 이 기기에 안전하게 있습니다';
+
+  @override
+  String get settingsSyncPausedSnack =>
+      '동기화가 저희 쪽에서 잠시 일시 중지되었습니다. 데이터는 이 기기에 안전하게 있으며 아무것도 잃지 않았습니다. 나중에 자동으로 계속됩니다.';
+
+  @override
   String get settingsRowExportTitle => '내보내기';
 
   @override
@@ -8144,6 +8152,10 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get authErrorSessionExpired => '세션이 만료되었습니다. 다시 로그인하세요.';
+
+  @override
+  String get authErrorSessionEnded =>
+      '로그아웃되었습니다. 기록은 이 휴대폰에 그대로 있습니다. 같은 계정으로 로그인하면 볼 수 있습니다.';
 
   @override
   String get authErrorSessionChanged => '세션이 변경되었습니다. 계속하려면 새 재설정 링크를 여세요.';
@@ -13150,6 +13162,10 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get aiGatewayUnavailable =>
       'AI를 이용할 수 없거나 세션 확인이 필요합니다. 입력한 텍스트는 유지되었습니다. 수동 입력을 사용할 수 있습니다.';
+
+  @override
+  String get aiGatewayPaused =>
+      'AI가 저희 쪽에서 잠시 일시 중지되었습니다. 텍스트는 보관되었고 아무것도 집계되지 않았습니다. 직접 입력을 사용할 수 있습니다.';
 
   @override
   String get aiGatewayLimit =>
