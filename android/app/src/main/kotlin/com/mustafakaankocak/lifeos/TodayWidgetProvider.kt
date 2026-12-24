@@ -22,6 +22,9 @@ import java.util.Locale
  * TR-dışı bir cihazda sabit Türkçe metin göstermemek için.
  *
  * Tıklama uygulamayı açar (MainActivity).
+ *
+ * L2-163: yalnız ana ekran kategorisinde (`lifeos_today_widget_info.xml`):
+ * kilit ekranına konamaz, telefon kilitliyken özet görünmez.
  */
 class TodayWidgetProvider : HomeWidgetProvider() {
 
@@ -37,10 +40,14 @@ class TodayWidgetProvider : HomeWidgetProvider() {
 
         appWidgetIds.forEach { widgetId ->
             val views = RemoteViews(context.packageName, R.layout.lifeos_today_widget).apply {
-                val summary = widgetData.getString("summary", null)
+                // L2-162/L2-163: a summary is shown only with the owner tag the
+                // app writes beside it; an untagged one is never shown, and the
+                // app clears another owner's at start.
+                val tagged = widgetData.getString("owner", null) != null
+                val summary = if (tagged) widgetData.getString("summary", null) else null
                 setTextViewText(R.id.lifeos_widget_summary, summary ?: fallbackSummary)
 
-                val date = widgetData.getString("date", null)
+                val date = if (tagged) widgetData.getString("date", null) else null
                 setTextViewText(R.id.lifeos_widget_date, date ?: "")
 
                 val pendingIntent =

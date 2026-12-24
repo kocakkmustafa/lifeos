@@ -6,6 +6,7 @@
 library;
 
 import 'package:lifeos/data/repositories/write/brain_rows.dart';
+import 'package:lifeos/domain/write_gate/write_types.dart';
 import 'package:lifeos/features/brain/data/drift_brain_repository.dart';
 import 'package:lifeos/features/brain/data/drift_semantic_index.dart';
 import 'package:lifeos/features/brain/domain/brain_repository.dart';
@@ -38,6 +39,33 @@ abstract final class BrainSessionWrites {
       return;
     }
     await repo.upsertCell(stored);
+  }
+
+  /// L2-156 — like [cell] under [idempotencyKey], through the gate only:
+  /// null (nothing written) when the gate is not bound to [repo]'s database.
+  static Future<WriteResult?> cellKeyed(
+    BrainRepository repo, {
+    required String logicalId,
+    required String ownerRef,
+    required Cell stored,
+    required String idempotencyKey,
+    WriteSource source = WriteSource.ui,
+  }) async {
+    if (repo is! DriftBrainRepository ||
+        !BrainGateWrites.ready(repo.database)) {
+      return null;
+    }
+    return BrainGateWrites.upsert(
+      repo.database,
+      kind: BrainKinds.cell,
+      recordId: logicalId,
+      ownerRef: ownerRef,
+      source: source,
+      idempotencyKey: idempotencyKey,
+      rows: [
+        BrainRowWrite('cells', stored.id, DriftBrainRepository.cellRow(stored)),
+      ],
+    );
   }
 
   /// Writes [stored] (physical ids) as record [logicalId] of [ownerRef].

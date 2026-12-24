@@ -14,9 +14,19 @@ import es.antonborri.home_widget.HomeWidgetLaunchIntent
  */
 class TellTileService : TileService() {
 
-    @SuppressLint("StartActivityAndCollapseDeprecated")
     override fun onClick() {
         super.onClick()
+        // L2-163: on the lock screen the phone is unlocked first; the app never
+        // opens over the lock screen.
+        if (isLocked) {
+            unlockAndRun { open() }
+        } else {
+            open()
+        }
+    }
+
+    @SuppressLint("StartActivityAndCollapseDeprecated")
+    private fun open() {
         val uri = Uri.parse("lifeos://capture?voice=1")
         if (Build.VERSION.SDK_INT >= 34) {
             startActivityAndCollapse(

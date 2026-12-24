@@ -66,6 +66,9 @@ class PersonalMetaBox {
     'story_bubbles_closed',
     // L2-055: whether the owner is asked before every story write.
     'story_ask_first',
+    // L2-164: the owner's two assistant permissions (save, memory question).
+    'assistant_save_allowed',
+    'assistant_memory_allowed',
     // L2-161: undo plans of import runs (journal ids, kinds, days; never a
     // value of a record).
     'import_undo',
@@ -92,6 +95,9 @@ class PersonalMetaBox {
     'story_bubbles_closed',
     // L2-055: whether the owner is asked before every story write.
     'story_ask_first',
+    // L2-164: the owner's two assistant permissions (save, memory question).
+    'assistant_save_allowed',
+    'assistant_memory_allowed',
     'import_undo',
   };
 

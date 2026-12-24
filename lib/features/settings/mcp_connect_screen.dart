@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:lifeos/domain/consent/data_destinations.dart';
 
 import 'package:lifeos/features/settings/mcp_authorize_screen.dart';
 import 'package:lifeos/features/brain/domain/mcp_access.dart';
@@ -9,6 +10,7 @@ import 'package:lifeos/features/settings/domain/mcp_connect_service.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/life_kit.dart';
 import 'package:lifeos/shared/design/tokens.dart' hide LifeDomain;
+import 'package:lifeos/shared/widgets/data_destination_text.dart';
 
 /// K6-A — "AI istemcine bağla": the address to give an AI app, the
 /// connections of this account, revoke, and the access log. L2-167: access is
@@ -170,6 +172,13 @@ class _McpConnectScreenState extends ConsumerState<McpConnectScreen> {
             const SizedBox(height: 8),
             Text(l10n.mcpServerAddressHint, style: LifeType.caption(context)),
           ],
+          const SizedBox(height: 8),
+          // L2-177: where the summary goes, from the one table of places.
+          Text(
+            dataFlowLine(l10n, DataFlow.externalAccess),
+            key: const ValueKey('mcp-destination'),
+            style: LifeType.caption(context),
+          ),
         ],
       ),
     );

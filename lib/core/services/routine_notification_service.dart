@@ -321,7 +321,7 @@ class AwesomeRoutineNotificationService implements RoutineNotificationService {
     try {
       final l10n = _l10n();
       await AwesomeNotifications().cancel(id);
-      final created = await AwesomeNotifications().createNotification(
+      final answered = await AwesomeNotifications().createNotification(
         content: NotificationContent(
           id: id,
           channelKey: _channelKey,
@@ -347,13 +347,26 @@ class AwesomeRoutineNotificationService implements RoutineNotificationService {
           ),
         ],
       );
-      if (created) _log.info('scheduled ${routine.id} at $reminder');
+      final created = answered || await _isPlanned(id);
+      if (created) {
+        _log.info('scheduled ${routine.id} at $reminder');
+      } else {
+        _log.warning('the system holds no reminder after planning it');
+      }
       return created;
     } catch (e) {
       _log.warning('schedule(${routine.id}) failed: $e');
       return false;
     }
   }
+
+  /// Whether the system holds the reminder. On Android the plugin (0.12.1)
+  /// answers false for every planned notification that worked, so a "false"
+  /// is checked against what is really planned.
+  static Future<bool> _isPlanned(int id) async =>
+      (await AwesomeNotifications().listScheduledNotifications()).any(
+        (n) => n.content?.id == id,
+      );
 
   @override
   Future<bool> cancel(String routineId) async {

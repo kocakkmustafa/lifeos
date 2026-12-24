@@ -24789,6 +24789,72 @@ abstract class AppLocalizations {
   /// **'Temporary chat: the LifeOS server keeps neither this text nor a fingerprint of it. For your daily AI limit it keeps only this request\'s account, id, sign-in session, time, kind, plan, price list, length in tokens, cost and whether it finished.'**
   String get aiShareTemporaryNote;
 
+  /// L2-177: one line naming where shared data really goes; {places} is a list of the places below, joined by '; '.
+  ///
+  /// In en, this message translates to:
+  /// **'Where it goes: {places}.'**
+  String dataGoesTo(String places);
+
+  /// L2-177: place: data stays on this phone.
+  ///
+  /// In en, this message translates to:
+  /// **'this phone'**
+  String get dataPlaceThisPhone;
+
+  /// L2-177: place: the LifeOS server, the person's own account.
+  ///
+  /// In en, this message translates to:
+  /// **'the LifeOS server (Supabase)'**
+  String get dataPlaceLifeosServer;
+
+  /// L2-177: place: the online AI provider; {provider} is its display name.
+  ///
+  /// In en, this message translates to:
+  /// **'{provider}, the online AI provider'**
+  String dataPlaceAiProvider(String provider);
+
+  /// L2-177: place: the online AI, only inside a text approved each time.
+  ///
+  /// In en, this message translates to:
+  /// **'through the LifeOS server to the online AI, only in a text you approve each time'**
+  String get dataPlaceApprovedAiText;
+
+  /// L2-177: place: the crash report service.
+  ///
+  /// In en, this message translates to:
+  /// **'Sentry, the crash report service'**
+  String get dataPlaceCrashService;
+
+  /// L2-177: place: the external AI tool the person connects.
+  ///
+  /// In en, this message translates to:
+  /// **'the external AI tool you connect'**
+  String get dataPlaceExternalTool;
+
+  /// L2-177: visible mark on every answer made by the online AI.
+  ///
+  /// In en, this message translates to:
+  /// **'Made by AI'**
+  String get aiMadeTag;
+
+  /// L2-177: place: the phone's own speech recognition; it may work online.
+  ///
+  /// In en, this message translates to:
+  /// **'the phone\'s speech recognition service, which may process your voice online'**
+  String get dataPlaceSpeechService;
+
+  /// L2-177: place: the online AI provider when no name is known yet (consent card).
+  ///
+  /// In en, this message translates to:
+  /// **'the online AI provider, named before each sending'**
+  String get dataPlaceAiProviderUnnamed;
+
+  /// L2-177: MCP connect: external access consent is missing; nothing was sent; points to Permissions.
+  ///
+  /// In en, this message translates to:
+  /// **'External AI access is off, so nothing was sent. Turn it on in Permissions first.'**
+  String get mcpConsentNeeded;
+
   /// No description provided for @aiShareHistoryNote.
   ///
   /// In en, this message translates to:
@@ -30416,6 +30482,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Done today'**
   String get storyTasksDone;
+
+  /// Settings, privacy: switch title, whether Siri may hand over words to save.
+  ///
+  /// In en, this message translates to:
+  /// **'Siri can save'**
+  String get assistantSaveSettingTitle;
+
+  /// Settings: subtitle of the Siri save switch.
+  ///
+  /// In en, this message translates to:
+  /// **'Words you say to Siri go into the chat box. Nothing is saved without your yes.'**
+  String get assistantSaveSettingSub;
+
+  /// Settings, privacy: switch title, whether Siri may hand over a question about the person's own records.
+  ///
+  /// In en, this message translates to:
+  /// **'Siri can ask your memory'**
+  String get assistantMemorySettingTitle;
+
+  /// Settings: subtitle of the Siri memory question switch.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens the app with your question. Answers come only from your own records, with their sources, and never while the phone is locked.'**
+  String get assistantMemorySettingSub;
+
+  /// Period summary: button that sends the menu of figures (no values) to AI so it picks the highlights.
+  ///
+  /// In en, this message translates to:
+  /// **'Let AI pick the highlights'**
+  String get periodAiAsk;
+
+  /// Period summary: label over the lines picked by AI; numbers are computed on the device.
+  ///
+  /// In en, this message translates to:
+  /// **'Picked by AI · every number computed from your records'**
+  String get periodAiLabel;
+
+  /// Period summary: the AI part says nothing because nothing could be proved.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing here can be shown with its proof.'**
+  String get periodAiNothing;
+
+  /// Period summary AI line: what is counted (label) and the computed number (value); the app fills both.
+  ///
+  /// In en, this message translates to:
+  /// **'{label}, number of records: {value}'**
+  String periodAiCount(String label, String value);
+
+  /// Period summary AI line: what is counted (label) and the computed number (value); the app fills both.
+  ///
+  /// In en, this message translates to:
+  /// **'{label}: {value} in total'**
+  String periodAiSum(String label, String value);
+
+  /// Period summary AI line: what is counted (label) and the computed number (value); the app fills both.
+  ///
+  /// In en, this message translates to:
+  /// **'{label}: {value} on average'**
+  String periodAiAverage(String label, String value);
+
+  /// Period summary AI line: what is counted (label) and the computed number (value); the app fills both.
+  ///
+  /// In en, this message translates to:
+  /// **'{label}: lowest {value}'**
+  String periodAiMin(String label, String value);
+
+  /// Period summary AI line: what is counted (label) and the computed number (value); the app fills both.
+  ///
+  /// In en, this message translates to:
+  /// **'{label}: highest {value}'**
+  String periodAiMax(String label, String value);
+
+  /// Period summary AI line: number of records the figure is computed from.
+  ///
+  /// In en, this message translates to:
+  /// **'Sources: {count, plural, =1{1 record} other{{count} records}}'**
+  String periodAiSources(int count);
 }
 
 class _AppLocalizationsDelegate

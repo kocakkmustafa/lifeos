@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- L2-163 — app icon shortcut "Tell": the same link as the Tell widget and
+     tile (`lifeos://capture?voice=1`). Its words are fixed strings, never a
+     record, so a launcher shows nothing private. Opens only from an unlocked
+     launcher; the app asks its own lock as usual. Off until the device look
+     (`lifeos_tell_shortcut_enabled`). -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="tell"
+        android:enabled="@bool/lifeos_tell_shortcut_enabled"
+        android:icon="@drawable/ic_tile_mic"
+        android:shortcutShortLabel="@string/lifeos_tell_widget_label"
+        android:shortcutLongLabel="@string/lifeos_tell_widget_name">
+        <intent
+            android:action="es.antonborri.home_widget.action.LAUNCH"
+            android:targetPackage="com.mustafakaankocak.lifeos"
+            android:targetClass="com.mustafakaankocak.lifeos.MainActivity"
+            android:data="lifeos://capture?voice=1" />
+    </shortcut>
+</shortcuts>

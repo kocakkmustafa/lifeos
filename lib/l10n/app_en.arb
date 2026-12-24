@@ -6875,6 +6875,60 @@
   "@aiShareTemporaryNote": {
     "description": "AI sharing dialog: what the server keeps of a request from a temporary chat (L2-057)."
   },
+  "dataGoesTo": "Where it goes: {places}.",
+  "@dataGoesTo": {
+    "description": "L2-177: one line naming where shared data really goes; {places} is a list of the places below, joined by '; '.",
+    "placeholders": {
+      "places": {
+        "type": "String"
+      }
+    }
+  },
+  "dataPlaceThisPhone": "this phone",
+  "@dataPlaceThisPhone": {
+    "description": "L2-177: place: data stays on this phone."
+  },
+  "dataPlaceLifeosServer": "the LifeOS server (Supabase)",
+  "@dataPlaceLifeosServer": {
+    "description": "L2-177: place: the LifeOS server, the person's own account."
+  },
+  "dataPlaceAiProvider": "{provider}, the online AI provider",
+  "@dataPlaceAiProvider": {
+    "description": "L2-177: place: the online AI provider; {provider} is its display name.",
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "dataPlaceApprovedAiText": "through the LifeOS server to the online AI, only in a text you approve each time",
+  "@dataPlaceApprovedAiText": {
+    "description": "L2-177: place: the online AI, only inside a text approved each time."
+  },
+  "dataPlaceCrashService": "Sentry, the crash report service",
+  "@dataPlaceCrashService": {
+    "description": "L2-177: place: the crash report service."
+  },
+  "dataPlaceExternalTool": "the external AI tool you connect",
+  "@dataPlaceExternalTool": {
+    "description": "L2-177: place: the external AI tool the person connects."
+  },
+  "aiMadeTag": "Made by AI",
+  "@aiMadeTag": {
+    "description": "L2-177: visible mark on every answer made by the online AI."
+  },
+  "dataPlaceSpeechService": "the phone's speech recognition service, which may process your voice online",
+  "@dataPlaceSpeechService": {
+    "description": "L2-177: place: the phone's own speech recognition; it may work online."
+  },
+  "dataPlaceAiProviderUnnamed": "the online AI provider, named before each sending",
+  "@dataPlaceAiProviderUnnamed": {
+    "description": "L2-177: place: the online AI provider when no name is known yet (consent card)."
+  },
+  "mcpConsentNeeded": "External AI access is off, so nothing was sent. Turn it on in Permissions first.",
+  "@mcpConsentNeeded": {
+    "description": "L2-177: MCP connect: external access consent is missing; nothing was sent; points to Permissions."
+  },
   "aiShareHistoryNote": "The last {count} messages of this chat (your questions and the AI replies) are also sent as context. LifeOS does not store them on its server.",
   "aiAnswerConversationOnly": "Based only on this chat. Your saved records were not shared.",
   "brainChatNew": "New chat",
@@ -9014,5 +9068,31 @@
   "storyTasksOpen": "To do",
   "@storyTasksOpen": {"description": "Today screen: heading of tasks told in the chat that are still open."},
   "storyTasksDone": "Done today",
-  "@storyTasksDone": {"description": "Today screen: heading of tasks told in the chat that were done today."}
+  "@storyTasksDone": {"description": "Today screen: heading of tasks told in the chat that were done today."},
+  "assistantSaveSettingTitle": "Siri can save",
+  "@assistantSaveSettingTitle": {"description": "Settings, privacy: switch title, whether Siri may hand over words to save."},
+  "assistantSaveSettingSub": "Words you say to Siri go into the chat box. Nothing is saved without your yes.",
+  "@assistantSaveSettingSub": {"description": "Settings: subtitle of the Siri save switch."},
+  "assistantMemorySettingTitle": "Siri can ask your memory",
+  "@assistantMemorySettingTitle": {"description": "Settings, privacy: switch title, whether Siri may hand over a question about the person's own records."},
+  "assistantMemorySettingSub": "Opens the app with your question. Answers come only from your own records, with their sources, and never while the phone is locked.",
+  "@assistantMemorySettingSub": {"description": "Settings: subtitle of the Siri memory question switch."},
+  "periodAiAsk": "Let AI pick the highlights",
+  "@periodAiAsk": {"description": "Period summary: button that sends the menu of figures (no values) to AI so it picks the highlights."},
+  "periodAiLabel": "Picked by AI · every number computed from your records",
+  "@periodAiLabel": {"description": "Period summary: label over the lines picked by AI; numbers are computed on the device."},
+  "periodAiNothing": "Nothing here can be shown with its proof.",
+  "@periodAiNothing": {"description": "Period summary: the AI part says nothing because nothing could be proved."},
+  "periodAiCount": "{label}, number of records: {value}",
+  "@periodAiCount": {"description": "Period summary AI line: what is counted (label) and the computed number (value); the app fills both.", "placeholders": {"label": {"type": "String"}, "value": {"type": "String"}}},
+  "periodAiSum": "{label}: {value} in total",
+  "@periodAiSum": {"description": "Period summary AI line: what is counted (label) and the computed number (value); the app fills both.", "placeholders": {"label": {"type": "String"}, "value": {"type": "String"}}},
+  "periodAiAverage": "{label}: {value} on average",
+  "@periodAiAverage": {"description": "Period summary AI line: what is counted (label) and the computed number (value); the app fills both.", "placeholders": {"label": {"type": "String"}, "value": {"type": "String"}}},
+  "periodAiMin": "{label}: lowest {value}",
+  "@periodAiMin": {"description": "Period summary AI line: what is counted (label) and the computed number (value); the app fills both.", "placeholders": {"label": {"type": "String"}, "value": {"type": "String"}}},
+  "periodAiMax": "{label}: highest {value}",
+  "@periodAiMax": {"description": "Period summary AI line: what is counted (label) and the computed number (value); the app fills both.", "placeholders": {"label": {"type": "String"}, "value": {"type": "String"}}},
+  "periodAiSources": "Sources: {count, plural, =1{1 record} other{{count} records}}",
+  "@periodAiSources": {"description": "Period summary AI line: number of records the figure is computed from.", "placeholders": {"count": {"type": "int"}}}
 }

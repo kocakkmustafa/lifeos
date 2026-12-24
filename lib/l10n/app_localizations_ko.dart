@@ -13629,6 +13629,44 @@ class AppLocalizationsKo extends AppLocalizations {
       '임시 채팅: LifeOS 서버는 이 텍스트도, 그 지문도 보관하지 않습니다. 일일 AI 한도를 위해 이 요청의 계정, ID, 로그인 세션, 시간, 종류, 요금제, 가격표, 토큰 길이, 비용, 완료 여부만 기록합니다.';
 
   @override
+  String dataGoesTo(String places) {
+    return '보내지는 곳: $places.';
+  }
+
+  @override
+  String get dataPlaceThisPhone => '이 휴대폰';
+
+  @override
+  String get dataPlaceLifeosServer => 'LifeOS 서버(Supabase)';
+
+  @override
+  String dataPlaceAiProvider(String provider) {
+    return '온라인 AI 제공업체 $provider';
+  }
+
+  @override
+  String get dataPlaceApprovedAiText => 'LifeOS 서버를 거쳐 온라인 AI로, 매번 승인한 텍스트에서만';
+
+  @override
+  String get dataPlaceCrashService => '충돌 보고 서비스 Sentry';
+
+  @override
+  String get dataPlaceExternalTool => '연결한 외부 AI 도구';
+
+  @override
+  String get aiMadeTag => 'AI가 만듦';
+
+  @override
+  String get dataPlaceSpeechService => '휴대폰의 음성 인식 서비스(음성을 온라인으로 처리할 수 있음)';
+
+  @override
+  String get dataPlaceAiProviderUnnamed => '온라인 AI 제공업체, 보낼 때마다 미리 알려 줌';
+
+  @override
+  String get mcpConsentNeeded =>
+      '외부 AI 접근이 꺼져 있어 아무것도 보내지 않았습니다. 먼저 권한에서 켜 주세요.';
+
+  @override
   String aiShareHistoryNote(int count) {
     return '이 대화의 최근 메시지 $count개(내 질문과 AI 답변)도 맥락으로 함께 전송됩니다. LifeOS는 이를 서버에 저장하지 않습니다.';
   }
@@ -16936,4 +16974,63 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get storyTasksDone => '오늘 한 일';
+
+  @override
+  String get assistantSaveSettingTitle => 'Siri로 저장';
+
+  @override
+  String get assistantSaveSettingSub =>
+      'Siri에게 말한 내용은 채팅 입력란에 들어갑니다. 내 확인 없이는 아무것도 저장되지 않습니다.';
+
+  @override
+  String get assistantMemorySettingTitle => 'Siri로 기억에 질문';
+
+  @override
+  String get assistantMemorySettingSub =>
+      '질문과 함께 앱을 엽니다. 답은 내 기록에서만 출처와 함께 나오며, 휴대폰이 잠겨 있을 때는 나오지 않습니다.';
+
+  @override
+  String get periodAiAsk => 'AI가 주요 내용을 고르게 하기';
+
+  @override
+  String get periodAiLabel => 'AI가 선택 · 모든 숫자는 기록에서 계산';
+
+  @override
+  String get periodAiNothing => '근거와 함께 보여 줄 수 있는 내용이 없습니다.';
+
+  @override
+  String periodAiCount(String label, String value) {
+    return '$label, 기록 수: $value';
+  }
+
+  @override
+  String periodAiSum(String label, String value) {
+    return '$label: 합계 $value';
+  }
+
+  @override
+  String periodAiAverage(String label, String value) {
+    return '$label: 평균 $value';
+  }
+
+  @override
+  String periodAiMin(String label, String value) {
+    return '$label: 최저 $value';
+  }
+
+  @override
+  String periodAiMax(String label, String value) {
+    return '$label: 최고 $value';
+  }
+
+  @override
+  String periodAiSources(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '기록 $count개',
+      one: '기록 1개',
+    );
+    return '출처: $_temp0';
+  }
 }

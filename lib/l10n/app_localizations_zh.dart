@@ -13442,6 +13442,43 @@ class AppLocalizationsZh extends AppLocalizations {
       '临时聊天：LifeOS 服务器既不保存这段文字，也不保存它的指纹。为你的每日 AI 限额，只记录本次请求的账户、ID、登录会话、时间、类型、套餐、价目表、以 token 计的长度、费用以及是否完成。';
 
   @override
+  String dataGoesTo(String places) {
+    return '去向：$places。';
+  }
+
+  @override
+  String get dataPlaceThisPhone => '这部手机';
+
+  @override
+  String get dataPlaceLifeosServer => 'LifeOS 服务器（Supabase）';
+
+  @override
+  String dataPlaceAiProvider(String provider) {
+    return '在线 AI 提供方 $provider';
+  }
+
+  @override
+  String get dataPlaceApprovedAiText => '经 LifeOS 服务器发往在线 AI，仅限你每次批准的文字';
+
+  @override
+  String get dataPlaceCrashService => '崩溃报告服务 Sentry';
+
+  @override
+  String get dataPlaceExternalTool => '你连接的外部 AI 工具';
+
+  @override
+  String get aiMadeTag => '由 AI 生成';
+
+  @override
+  String get dataPlaceSpeechService => '手机的语音识别服务（可能在线处理你的语音）';
+
+  @override
+  String get dataPlaceAiProviderUnnamed => '在线 AI 提供方，每次发送前会告知名称';
+
+  @override
+  String get mcpConsentNeeded => '外部 AI 访问已关闭，因此没有发送任何内容。请先在“权限”中开启。';
+
+  @override
   String aiShareHistoryNote(int count) {
     return '本次对话最近的 $count 条消息（你的问题和 AI 回复）也会作为上下文一并发送。LifeOS 不会在服务器上保存这些内容。';
   }
@@ -16680,6 +16717,64 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get storyTasksDone => '今天完成';
+
+  @override
+  String get assistantSaveSettingTitle => '允许 Siri 保存';
+
+  @override
+  String get assistantSaveSettingSub => '你对 Siri 说的话会进入聊天输入框。未经你确认，不会保存任何内容。';
+
+  @override
+  String get assistantMemorySettingTitle => '允许 Siri 查询你的记忆';
+
+  @override
+  String get assistantMemorySettingSub =>
+      '带着你的问题打开应用。答案只来自你自己的记录并附来源，手机锁定时绝不显示。';
+
+  @override
+  String get periodAiAsk => '让 AI 挑选重点';
+
+  @override
+  String get periodAiLabel => '由 AI 挑选 · 每个数字都由你的记录计算';
+
+  @override
+  String get periodAiNothing => '这里没有能附带依据显示的内容。';
+
+  @override
+  String periodAiCount(String label, String value) {
+    return '$label，记录数：$value';
+  }
+
+  @override
+  String periodAiSum(String label, String value) {
+    return '$label：合计 $value';
+  }
+
+  @override
+  String periodAiAverage(String label, String value) {
+    return '$label：平均 $value';
+  }
+
+  @override
+  String periodAiMin(String label, String value) {
+    return '$label：最低 $value';
+  }
+
+  @override
+  String periodAiMax(String label, String value) {
+    return '$label：最高 $value';
+  }
+
+  @override
+  String periodAiSources(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 条记录',
+      one: '1 条记录',
+    );
+    return '来源：$_temp0';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -30120,6 +30215,43 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
       '临时聊天：LifeOS 服务器既不保存这段文字，也不保存它的指纹。为你的每日 AI 限额，只记录本次请求的账户、ID、登录会话、时间、类型、套餐、价目表、以 token 计的长度、费用以及是否完成。';
 
   @override
+  String dataGoesTo(String places) {
+    return '去向：$places。';
+  }
+
+  @override
+  String get dataPlaceThisPhone => '这部手机';
+
+  @override
+  String get dataPlaceLifeosServer => 'LifeOS 服务器（Supabase）';
+
+  @override
+  String dataPlaceAiProvider(String provider) {
+    return '在线 AI 提供方 $provider';
+  }
+
+  @override
+  String get dataPlaceApprovedAiText => '经 LifeOS 服务器发往在线 AI，仅限你每次批准的文字';
+
+  @override
+  String get dataPlaceCrashService => '崩溃报告服务 Sentry';
+
+  @override
+  String get dataPlaceExternalTool => '你连接的外部 AI 工具';
+
+  @override
+  String get aiMadeTag => '由 AI 生成';
+
+  @override
+  String get dataPlaceSpeechService => '手机的语音识别服务（可能在线处理你的语音）';
+
+  @override
+  String get dataPlaceAiProviderUnnamed => '在线 AI 提供方，每次发送前会告知名称';
+
+  @override
+  String get mcpConsentNeeded => '外部 AI 访问已关闭，因此没有发送任何内容。请先在“权限”中开启。';
+
+  @override
   String aiShareHistoryNote(int count) {
     return '本次对话最近的 $count 条消息（你的问题和 AI 回复）也会作为上下文一并发送。LifeOS 不会在服务器上保存这些内容。';
   }
@@ -33358,4 +33490,62 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get storyTasksDone => '今天完成';
+
+  @override
+  String get assistantSaveSettingTitle => '允许 Siri 保存';
+
+  @override
+  String get assistantSaveSettingSub => '你对 Siri 说的话会进入聊天输入框。未经你确认，不会保存任何内容。';
+
+  @override
+  String get assistantMemorySettingTitle => '允许 Siri 查询你的记忆';
+
+  @override
+  String get assistantMemorySettingSub =>
+      '带着你的问题打开应用。答案只来自你自己的记录并附来源，手机锁定时绝不显示。';
+
+  @override
+  String get periodAiAsk => '让 AI 挑选重点';
+
+  @override
+  String get periodAiLabel => '由 AI 挑选 · 每个数字都由你的记录计算';
+
+  @override
+  String get periodAiNothing => '这里没有能附带依据显示的内容。';
+
+  @override
+  String periodAiCount(String label, String value) {
+    return '$label，记录数：$value';
+  }
+
+  @override
+  String periodAiSum(String label, String value) {
+    return '$label：合计 $value';
+  }
+
+  @override
+  String periodAiAverage(String label, String value) {
+    return '$label：平均 $value';
+  }
+
+  @override
+  String periodAiMin(String label, String value) {
+    return '$label：最低 $value';
+  }
+
+  @override
+  String periodAiMax(String label, String value) {
+    return '$label：最高 $value';
+  }
+
+  @override
+  String periodAiSources(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 条记录',
+      one: '1 条记录',
+    );
+    return '来源：$_temp0';
+  }
 }

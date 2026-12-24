@@ -43,9 +43,8 @@ class McpUnavailable implements Exception {
 
 /// R4 (dış yapay zekâ / MCP erişimi rızası) yok: sunucuya hiçbir şey gitmez.
 ///
-/// [McpUnavailable]'ın alt türüdür: mevcut ekran bunu "kullanılamıyor" olarak
-/// yakalar (MCP yayın bayrağı kapalıyken görünmez). R4'e özel yönlendirmeyi
-/// Arayüz ekler (`docs`: LIFE-155 Arayüz sözleşmesi).
+/// [McpUnavailable]'ın alt türüdür; bağlantı ekranı onu önce ayrı yakalar ve
+/// kişiyi izin merkezine götürür (L2-177), "kullanılamıyor" demez.
 class McpConsentRequired extends McpUnavailable {
   const McpConsentRequired();
 }

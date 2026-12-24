@@ -14015,6 +14015,47 @@ class AppLocalizationsHi extends AppLocalizations {
       'अस्थायी चैट: LifeOS सर्वर न यह टेक्स्ट रखता है, न उसका फ़िंगरप्रिंट। आपकी दैनिक AI सीमा के लिए वह इस अनुरोध का केवल खाता, ID, साइन-इन सत्र, समय, प्रकार, प्लान, मूल्य सूची, टोकन में लंबाई, लागत और यह कि वह पूरा हुआ या नहीं, रखता है।';
 
   @override
+  String dataGoesTo(String places) {
+    return 'कहाँ जाता है: $places।';
+  }
+
+  @override
+  String get dataPlaceThisPhone => 'यह फ़ोन';
+
+  @override
+  String get dataPlaceLifeosServer => 'LifeOS सर्वर (Supabase)';
+
+  @override
+  String dataPlaceAiProvider(String provider) {
+    return '$provider, ऑनलाइन AI प्रदाता';
+  }
+
+  @override
+  String get dataPlaceApprovedAiText =>
+      'LifeOS सर्वर से होकर ऑनलाइन AI तक, केवल उस टेक्स्ट में जिसे आप हर बार स्वीकृत करते हैं';
+
+  @override
+  String get dataPlaceCrashService => 'Sentry, क्रैश रिपोर्ट सेवा';
+
+  @override
+  String get dataPlaceExternalTool => 'आपके द्वारा जोड़ा गया बाहरी AI टूल';
+
+  @override
+  String get aiMadeTag => 'AI द्वारा बनाया गया';
+
+  @override
+  String get dataPlaceSpeechService =>
+      'फ़ोन की स्पीच पहचान सेवा, जो आपकी आवाज़ को ऑनलाइन प्रोसेस कर सकती है';
+
+  @override
+  String get dataPlaceAiProviderUnnamed =>
+      'ऑनलाइन AI प्रदाता, हर भेजने से पहले नाम बताया जाता है';
+
+  @override
+  String get mcpConsentNeeded =>
+      'बाहरी AI एक्सेस बंद है, इसलिए कुछ नहीं भेजा गया। पहले अनुमतियों में इसे चालू करें।';
+
+  @override
   String aiShareHistoryNote(int count) {
     return 'इस चैट के पिछले $count संदेश (आपके सवाल और AI के जवाब) भी संदर्भ के रूप में भेजे जाते हैं। LifeOS इन्हें अपने सर्वर पर नहीं रखता।';
   }
@@ -17442,4 +17483,63 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get storyTasksDone => 'आज पूरे हुए';
+
+  @override
+  String get assistantSaveSettingTitle => 'Siri सहेज सकता है';
+
+  @override
+  String get assistantSaveSettingSub =>
+      'Siri से कही बातें चैट बॉक्स में आती हैं। आपकी हाँ के बिना कुछ नहीं सहेजा जाता।';
+
+  @override
+  String get assistantMemorySettingTitle => 'Siri आपकी मेमोरी से पूछ सकता है';
+
+  @override
+  String get assistantMemorySettingSub =>
+      'आपके सवाल के साथ ऐप खोलता है। जवाब सिर्फ़ आपके अपने रिकॉर्ड से, स्रोतों के साथ आते हैं, और फ़ोन लॉक होने पर कभी नहीं।';
+
+  @override
+  String get periodAiAsk => 'AI को मुख्य बातें चुनने दें';
+
+  @override
+  String get periodAiLabel => 'AI ने चुना · हर संख्या आपके रिकॉर्ड से गिनी गई';
+
+  @override
+  String get periodAiNothing => 'यहाँ प्रमाण के साथ दिखाने लायक कुछ नहीं है।';
+
+  @override
+  String periodAiCount(String label, String value) {
+    return '$label, रिकॉर्ड की संख्या: $value';
+  }
+
+  @override
+  String periodAiSum(String label, String value) {
+    return '$label: कुल $value';
+  }
+
+  @override
+  String periodAiAverage(String label, String value) {
+    return '$label: औसत $value';
+  }
+
+  @override
+  String periodAiMin(String label, String value) {
+    return '$label: सबसे कम $value';
+  }
+
+  @override
+  String periodAiMax(String label, String value) {
+    return '$label: सबसे ज़्यादा $value';
+  }
+
+  @override
+  String periodAiSources(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count रिकॉर्ड',
+      one: '1 रिकॉर्ड',
+    );
+    return 'स्रोत: $_temp0';
+  }
 }

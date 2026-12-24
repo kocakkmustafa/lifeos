@@ -11,6 +11,8 @@ import 'package:lifeos/domain/story/story_pipeline.dart';
 import 'package:lifeos/domain/story/story_types.dart';
 import 'package:lifeos/features/story/confirm_strip.dart';
 import 'package:lifeos/features/story/confirm_strip_view.dart';
+import 'package:lifeos/features/story/story_strip_assembly.dart'
+    show StoryStripSources;
 import 'package:lifeos/features/story/story_surface.dart';
 import 'package:uuid/uuid.dart';
 
@@ -103,6 +105,25 @@ class _ConfirmStripHostState extends State<ConfirmStripHost> {
       inputOf: (t, o) => widget.inputOf(t, o),
     );
     StorySurface.onRouted = _hook;
+    _offerDailyHealth();
+  }
+
+  /// L2-154: the day before of the connected health source, before anything
+  /// is typed (its items come first); each item asks, nothing is written
+  /// by itself. A failure leaves the strip as it was: the chat asks.
+  Future<void> _offerDailyHealth() async {
+    final offer = StoryStripSources.dailyHealth;
+    if (offer == null) return;
+    final owner = widget.ownerRefNow();
+    try {
+      bool wanted() => mounted && widget.ownerRefNow() == owner;
+      final items = await offer(owner, wanted: wanted);
+      if (items.isEmpty || !wanted()) return;
+      // Default reading (unknown): every item asks, none is saved by itself.
+      await widget.strip.add(items, ownerRef: owner);
+    } on Object {
+      // The chat stays usable; the person says what the source would have.
+    }
   }
 
   @override

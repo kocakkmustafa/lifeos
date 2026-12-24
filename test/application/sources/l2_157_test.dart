@@ -357,7 +357,7 @@ void main() {
         ),
       );
       expect(r.records[0].text, 'Walked home - the city was quiet.');
-      expect(r.records[0].fields['tags'], 'walk');
+      expect(r.records[0].fields['tags'], ['walk']);
       expect(r.records[1].fields.containsKey('time'), isFalse);
       expect(r.records[1].day, '2026-12-08');
     });

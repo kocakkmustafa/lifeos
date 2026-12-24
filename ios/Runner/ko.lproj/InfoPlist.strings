@@ -8,3 +8,11 @@
 "TellIntentTitle" = "LifeOS에 말하기";
 "TellIntentDescription" = "마이크를 켠 채 LifeOS를 열어 하루를 말해요.";
 "TellIntentShortTitle" = "말하기";
+"SaveIntentTitle" = "LifeOS에 저장";
+"SaveIntentDescription" = "말한 내용을 LifeOS 채팅 입력란에 넣습니다. 내 확인 없이는 아무것도 저장되지 않습니다.";
+"SaveIntentText" = "내용";
+"SaveIntentShortTitle" = "저장";
+"AskIntentTitle" = "LifeOS에 묻기";
+"AskIntentDescription" = "질문과 함께 LifeOS를 엽니다. 내 기록에서만 출처와 함께 답합니다.";
+"AskIntentQuestion" = "질문";
+"AskIntentShortTitle" = "묻기";

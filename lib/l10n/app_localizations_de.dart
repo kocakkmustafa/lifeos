@@ -14104,6 +14104,48 @@ class AppLocalizationsDe extends AppLocalizations {
       'Temporärer Chat: Der LifeOS-Server speichert weder diesen Text noch einen Fingerabdruck davon. Für dein tägliches KI-Limit speichert er von dieser Anfrage nur Konto, ID, Anmeldesitzung, Zeit, Art, Tarif, Preisliste, Länge in Tokens, Kosten und ob sie abgeschlossen wurde.';
 
   @override
+  String dataGoesTo(String places) {
+    return 'Wohin es geht: $places.';
+  }
+
+  @override
+  String get dataPlaceThisPhone => 'dieses Telefon';
+
+  @override
+  String get dataPlaceLifeosServer => 'der LifeOS-Server (Supabase)';
+
+  @override
+  String dataPlaceAiProvider(String provider) {
+    return '$provider, der Anbieter der Online-KI';
+  }
+
+  @override
+  String get dataPlaceApprovedAiText =>
+      'über den LifeOS-Server an die Online-KI, nur in einem Text, den du jedes Mal freigibst';
+
+  @override
+  String get dataPlaceCrashService => 'Sentry, der Absturzbericht-Dienst';
+
+  @override
+  String get dataPlaceExternalTool =>
+      'das externe KI-Werkzeug, das du verbindest';
+
+  @override
+  String get aiMadeTag => 'Von KI erstellt';
+
+  @override
+  String get dataPlaceSpeechService =>
+      'der Spracherkennungsdienst des Telefons, der deine Stimme online verarbeiten kann';
+
+  @override
+  String get dataPlaceAiProviderUnnamed =>
+      'der Anbieter der Online-KI, vor jedem Senden genannt';
+
+  @override
+  String get mcpConsentNeeded =>
+      'Der externe KI-Zugriff ist aus, daher wurde nichts gesendet. Schalte ihn zuerst unter Berechtigungen ein.';
+
+  @override
   String aiShareHistoryNote(int count) {
     return 'Die letzten $count Nachrichten dieses Chats (deine Fragen und die KI-Antworten) werden als Kontext mitgesendet. LifeOS speichert sie nicht auf seinem Server.';
   }
@@ -17556,4 +17598,64 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get storyTasksDone => 'Heute erledigt';
+
+  @override
+  String get assistantSaveSettingTitle => 'Siri darf speichern';
+
+  @override
+  String get assistantSaveSettingSub =>
+      'Was du Siri sagst, landet im Chatfeld. Ohne dein Ja wird nichts gespeichert.';
+
+  @override
+  String get assistantMemorySettingTitle => 'Siri darf dein Gedächtnis fragen';
+
+  @override
+  String get assistantMemorySettingSub =>
+      'Öffnet die App mit deiner Frage. Antworten kommen nur aus deinen eigenen Einträgen, mit Quellen, und nie bei gesperrtem Telefon.';
+
+  @override
+  String get periodAiAsk => 'Höhepunkte von KI auswählen lassen';
+
+  @override
+  String get periodAiLabel =>
+      'Von KI ausgewählt · jede Zahl aus deinen Einträgen berechnet';
+
+  @override
+  String get periodAiNothing => 'Hier lässt sich nichts mit Nachweis zeigen.';
+
+  @override
+  String periodAiCount(String label, String value) {
+    return '$label, Anzahl der Einträge: $value';
+  }
+
+  @override
+  String periodAiSum(String label, String value) {
+    return '$label: insgesamt $value';
+  }
+
+  @override
+  String periodAiAverage(String label, String value) {
+    return '$label: im Schnitt $value';
+  }
+
+  @override
+  String periodAiMin(String label, String value) {
+    return '$label: niedrigster Wert $value';
+  }
+
+  @override
+  String periodAiMax(String label, String value) {
+    return '$label: höchster Wert $value';
+  }
+
+  @override
+  String periodAiSources(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Einträge',
+      one: '1 Eintrag',
+    );
+    return 'Quellen: $_temp0';
+  }
 }

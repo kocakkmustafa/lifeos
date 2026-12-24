@@ -725,7 +725,7 @@ void main() {
     expect(secure.containsKey('leftover'), isFalse);
     expect(dbKeyWrittenBeforeErasure, isFalse, reason: 'önce eski veri gider');
     expect(notificationCancels, 1, reason: 'eski hatırlatmalar susar');
-    expect(widgetData, {'summary': null, 'date': null});
+    expect(widgetData, {'summary': null, 'date': null, 'owner': null});
     expect(secure.keys, contains('${_dbKeyPrefix}v1'));
     expect(await tester.runAsync(FailureJournal.getWipeState), 'completed');
     expect(HiveService.isInitialized, isTrue);
@@ -795,7 +795,7 @@ void main() {
       );
       expect(deletes, contains('*'), reason: 'silme sürdürüldü');
       expect(notificationCancels, 1);
-      expect(widgetData, {'summary': null, 'date': null});
+      expect(widgetData, {'summary': null, 'date': null, 'owner': null});
       expect(_ObservedErase.seen, [
         'completed',
       ], reason: 'yarım kayıt silmeleri ancak sıfırlama bitince ele alınır');

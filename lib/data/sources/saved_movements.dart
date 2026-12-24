@@ -15,13 +15,18 @@ library;
 import 'package:drift/drift.dart';
 
 import 'package:lifeos/application/story/kinds/expense_kind.dart';
+import 'package:lifeos/core/services/owner_refs.dart';
+import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/data/database/owned_rows.dart';
 import 'package:lifeos/domain/story/story_duplicates.dart';
 import 'package:lifeos/domain/story/story_types.dart';
 
 class SavedMovementsOn {
-  SavedMovementsOn(this._db, {required this.currency});
+  SavedMovementsOn(this._db, {required this.currency, String Function()? scope})
+    : _scope = scope ?? ScopeService.currentScope;
   final AppDatabase _db;
+  final String Function() _scope;
 
   /// The currency the finance store of the owner keeps its amounts in.
   final Future<String?> Function(String ownerRef) currency;
@@ -30,12 +35,19 @@ class SavedMovementsOn {
     if (ownerRef.isEmpty) return const [];
     final code = await currency(ownerRef);
     if (code == null) return const [];
+    // The rows the screens show the owner: for the signed-in owner also
+    // the rows without a named owner it holds (a guest's or the first
+    // account's entries made on the screens), as OwnedRows reads them.
+    final scope = _scope();
+    final own = FinanceOwnerRefs.forScope(scope) == ownerRef
+        ? OwnedRows.condition('finance_transactions', scope)
+        : 'owner_ref = ${_quoted(ownerRef)}';
     final rows = await _db
         .customSelect(
           'SELECT id, type, amount FROM finance_transactions '
-          'WHERE owner_ref = ? AND deleted_at IS NULL '
+          'WHERE $own AND deleted_at IS NULL '
           'AND substr(date, 1, 10) = ? ORDER BY id',
-          variables: [Variable.withString(ownerRef), Variable.withString(day)],
+          variables: [Variable.withString(day)],
           readsFrom: {_db.financeTransactions},
         )
         .get();
@@ -58,3 +70,5 @@ class SavedMovementsOn {
     return out;
   }
 }
+
+String _quoted(String v) => "'${v.replaceAll("'", "''")}'";

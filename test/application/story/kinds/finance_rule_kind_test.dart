@@ -473,6 +473,37 @@ void main() {
       });
     }
 
+    // The app's box is outside the database transaction: a cut after the
+    // put takes the row back, so no rule stands without its journal row.
+    for (final step in [TxStep.afterApply, TxStep.afterJournal]) {
+      test('a box store: a cut at ${step.name} takes the rule back', () async {
+        final box = _MapStore();
+        final gate = gateOf(
+          db,
+          extra: [FinanceRuleFamily(box)],
+          cut: (s) {
+            if (s == step) throw StateError('cut');
+          },
+        );
+        final r = await FinanceRuleWriter(
+          box,
+          activeOwner: () => ownerA,
+        ).write(previewed(text), writeContext(gate, financeRuleKind));
+        expect(r.status, StoryWriteStatus.failed);
+        expect(await journalOf(db), isEmpty);
+        expect(box.rows, isEmpty);
+      });
+    }
+
+    test('the family names the rule owner, so the gate checks it', () async {
+      final box = _MapStore()
+        ..rows['r1'] = {'id': 'r1', financeRuleOwnerKey: ownerB};
+      final read = await FinanceRuleFamily(box).read('r1');
+      expect(read?[kTxOwnerField], ownerB);
+      await FinanceRuleFamily(box).restore('r1', read);
+      expect(box.rows['r1']!.containsKey(kTxOwnerField), isFalse);
+    });
+
     test(
       'undo by the owner restores exactly; another owner changes nothing',
       () async {
@@ -589,9 +620,29 @@ void main() {
       );
     });
 
-    test('the list file stays empty until the rules store has its family', () {
-      expect(kinds070(), isEmpty);
+    test('the list file holds the rule kind, off, over the bound store', () {
+      final k = kinds070().single as FinanceRuleKind;
+      expect(k.release, KindRelease.off);
+      expect(k.store, isA<BoundFinanceRuleStore>());
     });
+
+    test(
+      'an unbound store reads nothing and the writer answers noGate',
+      () async {
+        FinanceRuleStores.current = null;
+        const s = BoundFinanceRuleStore();
+        expect(await s.all(), isEmpty);
+        expect(() => s.get('x'), throwsStateError);
+        expect(() => s.put('x', const {}), throwsStateError);
+        final db = memoryDb();
+        addTearDown(db.close);
+        final r = await FinanceRuleWriter(s).write(
+          one("Migros'u hep market kategorisine koy"),
+          writeContext(gateOf(db), financeRuleKind),
+        );
+        expect(r.status, StoryWriteStatus.noGate);
+      },
+    );
 
     test('the rule covers only its own words and replaces nothing', () {
       expect(kind.replaces, isEmpty);
@@ -763,4 +814,16 @@ class _Broken implements JournaledWriter {
   @override
   Future<UndoResult> undo(String journalId, {required String ownerRef}) =>
       throw StateError('storage');
+}
+
+class _MapStore implements FinanceRuleStore {
+  final rows = <String, Map<String, Object?>>{};
+  @override
+  Future<Map<String, Object?>?> get(String id) async => rows[id];
+  @override
+  Future<void> put(String id, Map<String, Object?> row) async => rows[id] = row;
+  @override
+  Future<void> remove(String id) async => rows.remove(id);
+  @override
+  Future<List<Map<String, Object?>>> all() async => rows.values.toList();
 }

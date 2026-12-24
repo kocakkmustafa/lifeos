@@ -14154,6 +14154,49 @@ class AppLocalizationsFr extends AppLocalizations {
       'Discussion temporaire : le serveur LifeOS ne garde ni ce texte ni son empreinte. Pour votre limite quotidienne d\'IA, il garde seulement, pour cette requête, le compte, l\'identifiant, la session de connexion, l\'heure, le type, la formule, la grille de prix, la longueur en jetons, le coût et si elle a abouti.';
 
   @override
+  String dataGoesTo(String places) {
+    return 'Où cela va : $places.';
+  }
+
+  @override
+  String get dataPlaceThisPhone => 'ce téléphone';
+
+  @override
+  String get dataPlaceLifeosServer => 'le serveur LifeOS (Supabase)';
+
+  @override
+  String dataPlaceAiProvider(String provider) {
+    return '$provider, le fournisseur de l\'IA en ligne';
+  }
+
+  @override
+  String get dataPlaceApprovedAiText =>
+      'via le serveur LifeOS vers l\'IA en ligne, seulement dans un texte que vous approuvez à chaque fois';
+
+  @override
+  String get dataPlaceCrashService =>
+      'Sentry, le service de rapports de plantage';
+
+  @override
+  String get dataPlaceExternalTool =>
+      'l\'outil d\'IA externe que vous connectez';
+
+  @override
+  String get aiMadeTag => 'Créé par l\'IA';
+
+  @override
+  String get dataPlaceSpeechService =>
+      'le service de reconnaissance vocale du téléphone, qui peut traiter votre voix en ligne';
+
+  @override
+  String get dataPlaceAiProviderUnnamed =>
+      'le fournisseur de l\'IA en ligne, nommé avant chaque envoi';
+
+  @override
+  String get mcpConsentNeeded =>
+      'L\'accès IA externe est désactivé, rien n\'a été envoyé. Activez-le d\'abord dans Autorisations.';
+
+  @override
   String aiShareHistoryNote(int count) {
     return 'Les $count derniers messages de cette conversation (vos questions et les réponses de l’IA) sont aussi envoyés comme contexte. LifeOS ne les conserve pas sur son serveur.';
   }
@@ -17616,4 +17659,64 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get storyTasksDone => 'Fait aujourd’hui';
+
+  @override
+  String get assistantSaveSettingTitle => 'Siri peut enregistrer';
+
+  @override
+  String get assistantSaveSettingSub =>
+      'Ce que tu dis à Siri va dans le champ du chat. Rien n\'est enregistré sans ton accord.';
+
+  @override
+  String get assistantMemorySettingTitle => 'Siri peut interroger ta mémoire';
+
+  @override
+  String get assistantMemorySettingSub =>
+      'Ouvre l\'app avec ta question. Les réponses viennent seulement de tes propres données, avec leurs sources, et jamais quand le téléphone est verrouillé.';
+
+  @override
+  String get periodAiAsk => 'Laisser l\'IA choisir l\'essentiel';
+
+  @override
+  String get periodAiLabel =>
+      'Choisi par l\'IA · chaque nombre calculé à partir de tes entrées';
+
+  @override
+  String get periodAiNothing => 'Rien ici ne peut être montré avec sa preuve.';
+
+  @override
+  String periodAiCount(String label, String value) {
+    return '$label, nombre d\'entrées : $value';
+  }
+
+  @override
+  String periodAiSum(String label, String value) {
+    return '$label : $value au total';
+  }
+
+  @override
+  String periodAiAverage(String label, String value) {
+    return '$label : $value en moyenne';
+  }
+
+  @override
+  String periodAiMin(String label, String value) {
+    return '$label : minimum $value';
+  }
+
+  @override
+  String periodAiMax(String label, String value) {
+    return '$label : maximum $value';
+  }
+
+  @override
+  String periodAiSources(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count entrées',
+      one: '1 entrée',
+    );
+    return 'Sources : $_temp0';
+  }
 }

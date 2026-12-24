@@ -10,6 +10,8 @@ import 'package:lifeos/features/brain/domain/mcp_access.dart';
 import 'package:lifeos/features/settings/domain/mcp_authorize_request.dart';
 import 'package:lifeos/features/settings/domain/mcp_connect_service.dart';
 import 'package:lifeos/features/settings/mcp_authorize_screen.dart';
+import 'package:lifeos/domain/consent/data_destinations.dart';
+import 'package:lifeos/shared/widgets/data_destination_text.dart';
 import 'package:lifeos/features/settings/mcp_connect_screen.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 
@@ -62,6 +64,7 @@ McpTokenRecord _record(String id, String owner, String label) => McpTokenRecord(
 );
 
 void main() {
+  _l2177();
   testWidgets('adres görünür, anahtar üretimi yok; yalnız bu hesabın '
       'bağlantısı listelenir ve iptal edilir', (tester) async {
     SharedPreferences.setMockInitialValues({});
@@ -115,5 +118,38 @@ void main() {
     await tester.tap(find.text('Revoke'));
     await tester.pumpAndSettle();
     expect(remote.revoked, ['a' * 32]);
+  });
+}
+
+void _l2177() {
+  testWidgets('L2-177: the screen says where the summary goes from the one '
+      'table, also before an address is known', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final l = lookupAppLocalizations(const Locale('tr'));
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          mcpResourceProvider.overrideWithValue(null),
+          mcpConnectServiceProvider.overrideWithValue(
+            McpConnectService(
+              remote: const DisabledMcpRemote(),
+              vault: const SecureMcpKeyVault(),
+              consentGranted: () => false,
+            ),
+          ),
+        ],
+        child: MaterialApp(
+          locale: const Locale('tr'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const McpConnectScreen(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<Text>(find.byKey(const ValueKey('mcp-destination'))).data,
+      dataFlowLine(l, DataFlow.externalAccess),
+    );
   });
 }

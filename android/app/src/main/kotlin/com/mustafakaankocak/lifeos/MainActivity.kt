@@ -3,6 +3,7 @@ package com.mustafakaankocak.lifeos
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import es.antonborri.home_widget.HomeWidgetLaunchIntent
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.text.TextRecognition
 import com.google.mlkit.vision.text.latin.TextRecognizerOptions
@@ -44,6 +45,14 @@ class MainActivity : FlutterFragmentActivity() {
         val fromHistory = intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
         val isMailLink = intent.data?.scheme in setOf("https", "io.supabase.lifeos")
         if ((savedInstanceState != null || fromHistory) && isMailLink) {
+            intent.data = null
+        }
+        // L2-163: a Tell tap (widget, tile, shortcut) is one request. Opened
+        // again from recent apps, the old launch intent must not start the
+        // microphone a second time.
+        val isQuickLink = intent.action == HomeWidgetLaunchIntent.HOME_WIDGET_LAUNCH_ACTION
+        if ((savedInstanceState != null || fromHistory) && isQuickLink) {
+            intent.action = Intent.ACTION_MAIN
             intent.data = null
         }
     }

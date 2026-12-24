@@ -1,4 +1,7 @@
 import 'package:lifeos/features/settings/account_deletion_dialog.dart';
+import 'package:lifeos/features/settings/assistant_permission_rows.dart';
+import 'package:lifeos/data/assistant/assistant_permission_store.dart'
+    show AssistantPermission;
 import 'package:lifeos/features/settings/domain/mcp_connect_service.dart';
 import 'package:lifeos/features/settings/language_controls.dart';
 import 'package:lifeos/features/settings/streak_controls.dart';
@@ -327,6 +330,17 @@ class SettingsScreen extends ConsumerWidget {
               () => context.push('/settings/your-data'),
             ),
             (d) => _AppLockRow(divider: d),
+            // L2-164: Siri's two permissions, each off until turned on.
+            if (showAssistantPermissions) ...[
+              (d) => AssistantPermissionRow(
+                permission: AssistantPermission.save,
+                divider: d,
+              ),
+              (d) => AssistantPermissionRow(
+                permission: AssistantPermission.memory,
+                divider: d,
+              ),
+            ],
             _r(
               l10n.settingsRowPrivacyTitle,
               l10n.settingsRowPrivacySub,
