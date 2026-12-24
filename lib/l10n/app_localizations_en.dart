@@ -7042,7 +7042,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String authResetLinkSent(Object email) {
-    return 'Reset link sent to $email';
+    return 'If an account uses $email, a reset link is on its way.';
   }
 
   @override
@@ -8316,7 +8316,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get authErrorRateLimited =>
-      'Too many attempts. Wait a moment and try again.';
+      'Too many attempts in a short time. To protect accounts we pause new tries for a few minutes. Check the address and password, then try again; a mail that was asked for may take up to an hour.';
+
+  @override
+  String get authErrorRateLimitedMail =>
+      'Too many mails were asked for in a short time. To protect accounts we pause new requests for a while. Check your inbox and spam folder; you can ask for a new mail later, at the latest in an hour.';
 
   @override
   String get authErrorEmailUnconfirmed =>
@@ -8329,6 +8333,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get authErrorSessionExpired =>
       'Your session has expired. Sign in again.';
+
+  @override
+  String get authErrorSessionEnded =>
+      'You were signed out. Your records are still on this phone. Sign in to the same account to see them.';
 
   @override
   String get authErrorSessionChanged =>
@@ -8350,7 +8358,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String authCheckEmailBody(Object email) {
-    return 'We sent a confirmation link to $email. Open it to finish setting up your account.';
+    return 'If $email can be used for a new account, a confirmation link is on its way. Open it to finish setting up your account. Already have an account with this address? Sign in or reset your password.';
   }
 
   @override
@@ -8362,7 +8370,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get authCheckEmailResent => 'Email sent again.';
+  String get authCheckEmailResent =>
+      'If this address can receive a link, it is on its way.';
+
+  @override
+  String authCheckEmailUnconfirmedBody(Object email) {
+    return 'Confirm $email first: open the link in the mail we sent. If it did not come or has expired, ask for a new one below.';
+  }
 
   @override
   String get authCheckEmailChange => 'Use a different address';

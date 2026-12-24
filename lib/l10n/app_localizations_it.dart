@@ -7114,7 +7114,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String authResetLinkSent(Object email) {
-    return 'Link di reimpostazione inviato a $email';
+    return 'Se un account usa $email, un link di reimpostazione è in arrivo.';
   }
 
   @override
@@ -8403,7 +8403,11 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get authErrorRateLimited =>
-      'Troppi tentativi. Attendi un momento e riprova.';
+      'Troppi tentativi in poco tempo. Per proteggere gli account sospendiamo i nuovi tentativi per qualche minuto. Controlla indirizzo e password, poi riprova; un\'email richiesta può impiegare fino a un\'ora.';
+
+  @override
+  String get authErrorRateLimitedMail =>
+      'Sono state richieste troppe email in poco tempo. Per proteggere gli account sospendiamo le nuove richieste per un po\'. Controlla la posta in arrivo e lo spam; potrai chiedere una nuova email più tardi, al massimo entro un\'ora.';
 
   @override
   String get authErrorEmailUnconfirmed =>
@@ -8416,6 +8420,10 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get authErrorSessionExpired =>
       'La sessione è scaduta. Accedi di nuovo.';
+
+  @override
+  String get authErrorSessionEnded =>
+      'La sessione è stata chiusa. I tuoi dati sono ancora su questo telefono. Accedi allo stesso account per vederli.';
 
   @override
   String get authErrorSessionChanged =>
@@ -8437,7 +8445,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String authCheckEmailBody(Object email) {
-    return 'Abbiamo inviato un link di conferma a $email. Aprilo per completare la creazione del tuo account.';
+    return 'Se $email può essere usato per un nuovo account, un link di conferma è in arrivo. Aprilo per completare la creazione del tuo account. Hai già un account con questo indirizzo? Accedi o reimposta la password.';
   }
 
   @override
@@ -8449,7 +8457,13 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get authCheckEmailResent => 'Email inviata di nuovo.';
+  String get authCheckEmailResent =>
+      'Se questo indirizzo può ricevere un link, è in arrivo.';
+
+  @override
+  String authCheckEmailUnconfirmedBody(Object email) {
+    return 'Conferma prima $email: apri il link nell\'email che ti abbiamo inviato. Se non è arrivata o è scaduta, chiedine una nuova qui sotto.';
+  }
 
   @override
   String get authCheckEmailChange => 'Usa un altro indirizzo';

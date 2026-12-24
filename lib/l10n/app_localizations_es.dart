@@ -7102,7 +7102,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String authResetLinkSent(Object email) {
-    return 'Se envió un enlace de restablecimiento a $email';
+    return 'Si una cuenta usa $email, te llegará un enlace de restablecimiento.';
   }
 
   @override
@@ -8392,7 +8392,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get authErrorRateLimited =>
-      'Demasiados intentos. Espera un momento y vuelve a intentarlo.';
+      'Demasiados intentos en poco tiempo. Para proteger las cuentas pausamos los nuevos intentos unos minutos. Revisa la dirección y la contraseña y vuelve a intentarlo; un correo solicitado puede tardar hasta una hora.';
+
+  @override
+  String get authErrorRateLimitedMail =>
+      'Se pidieron demasiados correos en poco tiempo. Para proteger las cuentas pausamos las nuevas solicitudes un rato. Revisa tu bandeja de entrada y la carpeta de spam; podrás pedir un correo nuevo más tarde, como mucho en una hora.';
 
   @override
   String get authErrorEmailUnconfirmed =>
@@ -8405,6 +8409,10 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get authErrorSessionExpired =>
       'Tu sesión venció. Inicia sesión de nuevo.';
+
+  @override
+  String get authErrorSessionEnded =>
+      'Se cerró tu sesión. Tus registros siguen en este teléfono. Inicia sesión en la misma cuenta para verlos.';
 
   @override
   String get authErrorSessionChanged =>
@@ -8426,7 +8434,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String authCheckEmailBody(Object email) {
-    return 'Enviamos un enlace de confirmación a $email. Ábrelo para terminar de configurar tu cuenta.';
+    return 'Si $email puede usarse para una cuenta nueva, te llegará un enlace de confirmación. Ábrelo para terminar de configurar tu cuenta. ¿Ya tienes una cuenta con esta dirección? Inicia sesión o restablece tu contraseña.';
   }
 
   @override
@@ -8438,7 +8446,13 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get authCheckEmailResent => 'Correo reenviado.';
+  String get authCheckEmailResent =>
+      'Si esta dirección puede recibir un enlace, ya va en camino.';
+
+  @override
+  String authCheckEmailUnconfirmedBody(Object email) {
+    return 'Primero confirma $email: abre el enlace del correo que te enviamos. Si no llegó o ya caducó, pide uno nuevo abajo.';
+  }
 
   @override
   String get authCheckEmailChange => 'Usar otra dirección';
@@ -23664,7 +23678,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String authResetLinkSent(Object email) {
-    return 'Se envió un enlace de restablecimiento a $email';
+    return 'Si una cuenta usa $email, te llegará un enlace de restablecimiento.';
   }
 
   @override
@@ -24954,7 +24968,11 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get authErrorRateLimited =>
-      'Demasiados intentos. Espera un momento y vuelve a intentarlo.';
+      'Demasiados intentos en poco tiempo. Para proteger las cuentas pausamos los nuevos intentos unos minutos. Revisa la dirección y la contraseña y vuelve a intentarlo; un correo solicitado puede tardar hasta una hora.';
+
+  @override
+  String get authErrorRateLimitedMail =>
+      'Se pidieron demasiados correos en poco tiempo. Para proteger las cuentas pausamos las nuevas solicitudes un rato. Revisa tu bandeja de entrada y la carpeta de spam; podrás pedir un correo nuevo más tarde, como mucho en una hora.';
 
   @override
   String get authErrorEmailUnconfirmed =>
@@ -24967,6 +24985,10 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   @override
   String get authErrorSessionExpired =>
       'Tu sesión venció. Inicia sesión de nuevo.';
+
+  @override
+  String get authErrorSessionEnded =>
+      'Se cerró tu sesión. Tus registros siguen en este teléfono. Inicia sesión en la misma cuenta para verlos.';
 
   @override
   String get authErrorSessionChanged =>
@@ -24988,7 +25010,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String authCheckEmailBody(Object email) {
-    return 'Enviamos un enlace de confirmación a $email. Ábrelo para terminar de configurar tu cuenta.';
+    return 'Si $email puede usarse para una cuenta nueva, te llegará un enlace de confirmación. Ábrelo para terminar de configurar tu cuenta. ¿Ya tienes una cuenta con esta dirección? Inicia sesión o restablece tu contraseña.';
   }
 
   @override
@@ -25000,7 +25022,13 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   }
 
   @override
-  String get authCheckEmailResent => 'Correo reenviado.';
+  String get authCheckEmailResent =>
+      'Si esta dirección puede recibir un enlace, ya va en camino.';
+
+  @override
+  String authCheckEmailUnconfirmedBody(Object email) {
+    return 'Primero confirma $email: abre el enlace del correo que te enviamos. Si no llegó o ya caducó, pide uno nuevo abajo.';
+  }
 
   @override
   String get authCheckEmailChange => 'Usar otra dirección';

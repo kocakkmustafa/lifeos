@@ -1,4 +1,4 @@
-// Owner rule 2026-10-23: native crash/hang capture follows the in-app
+// Rule 2026-10-23: native crash/hang capture follows the in-app
 // crash-reporting switch. Sentry (and so every native handler) is installed
 // only on consent ON and closed on OFF. Synthetic DSN; no network.
 import 'dart:io';

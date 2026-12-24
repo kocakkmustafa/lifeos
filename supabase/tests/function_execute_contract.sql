@@ -21,7 +21,6 @@ DECLARE
 BEGIN
   WITH allowed(role, fn) AS (VALUES
     -- Client RPCs. Each body binds the caller through auth.uid().
-    ('authenticated', 'public.consume_household_invitation(text)'),
     ('authenticated', 'public.erase_tracker_records(uuid[],uuid[],uuid[])'),
     ('authenticated', 'public.consent_record(uuid,jsonb)'),
     ('authenticated', 'public.mcp_authorize(text,text,text,text[],text,text,text,text,text,text,text,text)'),

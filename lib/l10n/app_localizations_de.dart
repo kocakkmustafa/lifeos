@@ -7098,7 +7098,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String authResetLinkSent(Object email) {
-    return 'Link zum Zurücksetzen an $email gesendet';
+    return 'Wenn ein Konto $email nutzt, ist ein Link zum Zurücksetzen unterwegs.';
   }
 
   @override
@@ -8386,7 +8386,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get authErrorRateLimited =>
-      'Zu viele Versuche. Warte einen Moment und versuche es erneut.';
+      'Zu viele Versuche in kurzer Zeit. Zum Schutz der Konten pausieren wir neue Versuche für ein paar Minuten. Prüfe Adresse und Passwort und versuche es dann erneut; eine angeforderte E-Mail kann bis zu einer Stunde brauchen.';
+
+  @override
+  String get authErrorRateLimitedMail =>
+      'In kurzer Zeit wurden zu viele E-Mails angefordert. Zum Schutz der Konten pausieren wir neue Anfragen eine Weile. Sieh im Posteingang und im Spam-Ordner nach; eine neue E-Mail kannst du später anfordern, spätestens in einer Stunde.';
 
   @override
   String get authErrorEmailUnconfirmed =>
@@ -8399,6 +8403,10 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get authErrorSessionExpired =>
       'Deine Sitzung ist abgelaufen. Melde dich erneut an.';
+
+  @override
+  String get authErrorSessionEnded =>
+      'Du wurdest abgemeldet. Deine Einträge sind weiterhin auf diesem Telefon. Melde dich mit demselben Konto an, um sie zu sehen.';
 
   @override
   String get authErrorSessionChanged =>
@@ -8420,7 +8428,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String authCheckEmailBody(Object email) {
-    return 'Wir haben einen Bestätigungslink an $email gesendet. Öffne ihn, um dein Konto fertig einzurichten.';
+    return 'Wenn $email für ein neues Konto genutzt werden kann, ist ein Bestätigungslink unterwegs. Öffne ihn, um dein Konto fertig einzurichten. Du hast mit dieser Adresse schon ein Konto? Melde dich an oder setze dein Passwort zurück.';
   }
 
   @override
@@ -8432,7 +8440,13 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get authCheckEmailResent => 'E-Mail erneut gesendet.';
+  String get authCheckEmailResent =>
+      'Wenn diese Adresse einen Link empfangen kann, ist er unterwegs.';
+
+  @override
+  String authCheckEmailUnconfirmedBody(Object email) {
+    return 'Bestätige zuerst $email: Öffne den Link in der E-Mail, die wir gesendet haben. Ist sie nicht angekommen oder abgelaufen, fordere unten eine neue an.';
+  }
 
   @override
   String get authCheckEmailChange => 'Andere Adresse verwenden';

@@ -10,6 +10,10 @@ enum AuthFailureKind {
   offline,
   recoveryExpired,
   sessionExpired,
+
+  /// The server no longer accepts this phone's session, so the SDK removed it.
+  /// The records of the account are still on the phone.
+  sessionEnded,
   sessionChanged,
   passwordPolicy,
   emailAlreadyRegistered,
@@ -41,6 +45,13 @@ final class AuthRemoteSignOutUnconfirmed implements Exception {
   String toString() =>
       'Local sign-out completed; remote revocation unconfirmed';
 }
+
+/// Whether [error] is the server's limit on sent mails (L2-117): a sign-up
+/// held back by it is shown the mail text, not the password text.
+bool isMailSendLimit(Object error) =>
+    error is AuthException &&
+    (error.code == 'over_email_send_rate_limit' ||
+        error.statusCode == 'over_email_send_rate_limit');
 
 AuthFailureKind classifyAuthFailure(Object error, {bool recovery = false}) {
   if (error is AuthFailure) return error.kind;

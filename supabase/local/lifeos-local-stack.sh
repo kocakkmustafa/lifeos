@@ -10,6 +10,7 @@
 #   migrations  uygulanan liste = dosyalar mı (sürüm, ad, sıra; uygulanmış taslak) — migration_proof.py
 #   test        yalnız yerel veritabanına karşı supabase/tests/*.sql sözleşmeleri (tool/rls_contract_check.sh)
 #   functions   Edge Runtime'ı geçici açar, her işlevi yerel kimlikle çağırır — functions_probe.py
+#   sessions    taze giriş kuralı ve oturum kapatma, gerçek belirteçlerle — sessions_probe.py
 #   prove       up + test + functions, iki tur; iki turun sonucu aynı değilse düşer (L2-106 kabulü)
 #   status      yerel stack durumu
 #   down        stack'i durdur (veri silinmez; `supabase stop` yerel Docker volume'unu korur)
@@ -165,7 +166,7 @@ run_up() {
   prove_migrations
 }
 
-# $1: sonuç satırlarının yazılacağı dosya (isteğe bağlı)
+# $1: deneme betiği · $2: sonuç satırlarının yazılacağı dosya (isteğe bağlı)
 run_functions() (
   need_own_db
   need_own_api
@@ -192,7 +193,7 @@ run_functions() (
   supabase functions serve --env-file "$work/synthetic.env" > "$work/serve.log" 2>&1 &
   pid=$!
   rc=0
-  supabase status -o json 2>/dev/null | python3 -I "$HERE/functions_probe.py" ${1:+"$1"} || rc=$?
+  supabase status -o json 2>/dev/null | python3 -I "$HERE/$1" ${2:+"$2"} || rc=$?
   if [ "$rc" -ne 0 ]; then
     echo "— Edge Runtime kaydı (son 30 satır; anahtar biçimleri gizli) —" >&2
     tail -n 30 "$work/serve.log" | sed -E 's/(eyJ|sb_)[A-Za-z0-9._-]+/[gizli]/g' >&2
@@ -216,7 +217,7 @@ run_prove() (
     prove_migrations > "$out/$round/migrations.txt"
     dump_schema > "$out/$round/schema.sql"
     bash "$ROOT/tool/rls_contract_check.sh"
-    run_functions "$out/$round/functions.txt"
+    run_functions functions_probe.py "$out/$round/functions.txt"
   done
   if ! diff -r "$out/1" "$out/2" >&2; then
     echo "❌ ikinci tur birinciden farklı" >&2
@@ -245,7 +246,11 @@ case "$cmd" in
     ;;
   functions)
     guard_local_only; refuse_env_files; check_config; need_docker
-    run_functions
+    run_functions functions_probe.py
+    ;;
+  sessions)
+    guard_local_only; refuse_env_files; check_config; need_docker
+    run_functions sessions_probe.py
     ;;
   prove)
     guard_local_only; refuse_env_files; check_config; need_docker
@@ -262,6 +267,6 @@ case "$cmd" in
     supabase stop --project-id "$PROJECT"
     ;;
   *)
-    echo "kullanım: $0 up|migrations|test|functions|prove|status|down" >&2; exit 64
+    echo "kullanım: $0 up|migrations|test|functions|sessions|prove|status|down" >&2; exit 64
     ;;
 esac

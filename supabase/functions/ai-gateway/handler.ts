@@ -52,7 +52,7 @@ export function requiredClasses(
   ];
 }
 export type ConsentState = { granted: boolean; scope: string[] };
-// Multi-turn mentor chat (owner decision 2026-11-04). The conversation lives
+// Multi-turn mentor chat (decision 2026-11-04). The conversation lives
 // on the device only; the client may attach the most recent turns to an `ask`
 // request. The server never stores them (only the request digest, as before)
 // and they count against the same max_input_bytes as the question itself, so
@@ -239,7 +239,7 @@ function validPolicy(p: Policy): boolean {
       p.long_input_nano_usd_per_token,
       p.long_output_nano_usd_per_token,
     ].every(positive) &&
-    // Owner decision 2026-10-21: no global ceiling. NULL = no cap; a value,
+    // Decision 2026-10-21: no global ceiling. NULL = no cap; a value,
     // if an operator configures one, must still be a positive amount.
     (p.total_budget_nano_usd === null || positive(p.total_budget_nano_usd)) &&
     count(p.estimate_margin_percent) && p.estimate_margin_percent! <= 100 &&

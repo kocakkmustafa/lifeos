@@ -12790,7 +12790,7 @@ abstract class AppLocalizations {
   /// No description provided for @authResetLinkSent.
   ///
   /// In en, this message translates to:
-  /// **'Reset link sent to {email}'**
+  /// **'If an account uses {email}, a reset link is on its way.'**
   String authResetLinkSent(Object email);
 
   /// No description provided for @categoriesValueWithUnit.
@@ -14992,8 +14992,14 @@ abstract class AppLocalizations {
   /// No description provided for @authErrorRateLimited.
   ///
   /// In en, this message translates to:
-  /// **'Too many attempts. Wait a moment and try again.'**
+  /// **'Too many attempts in a short time. To protect accounts we pause new tries for a few minutes. Check the address and password, then try again; a mail that was asked for may take up to an hour.'**
   String get authErrorRateLimited;
+
+  /// No description provided for @authErrorRateLimitedMail.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many mails were asked for in a short time. To protect accounts we pause new requests for a while. Check your inbox and spam folder; you can ask for a new mail later, at the latest in an hour.'**
+  String get authErrorRateLimitedMail;
 
   /// No description provided for @authErrorEmailUnconfirmed.
   ///
@@ -15012,6 +15018,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your session has expired. Sign in again.'**
   String get authErrorSessionExpired;
+
+  /// No description provided for @authErrorSessionEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'You were signed out. Your records are still on this phone. Sign in to the same account to see them.'**
+  String get authErrorSessionEnded;
 
   /// No description provided for @authErrorSessionChanged.
   ///
@@ -15046,7 +15058,7 @@ abstract class AppLocalizations {
   /// No description provided for @authCheckEmailBody.
   ///
   /// In en, this message translates to:
-  /// **'We sent a confirmation link to {email}. Open it to finish setting up your account.'**
+  /// **'If {email} can be used for a new account, a confirmation link is on its way. Open it to finish setting up your account. Already have an account with this address? Sign in or reset your password.'**
   String authCheckEmailBody(Object email);
 
   /// No description provided for @authCheckEmailResend.
@@ -15064,8 +15076,14 @@ abstract class AppLocalizations {
   /// No description provided for @authCheckEmailResent.
   ///
   /// In en, this message translates to:
-  /// **'Email sent again.'**
+  /// **'If this address can receive a link, it is on its way.'**
   String get authCheckEmailResent;
+
+  /// No description provided for @authCheckEmailUnconfirmedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm {email} first: open the link in the mail we sent. If it did not come or has expired, ask for a new one below.'**
+  String authCheckEmailUnconfirmedBody(Object email);
 
   /// No description provided for @authCheckEmailChange.
   ///

@@ -7023,7 +7023,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String authResetLinkSent(Object email) {
-    return 'Sıfırlama bağlantısı $email adresine gönderildi';
+    return '$email adresiyle bir hesap varsa sıfırlama bağlantısı yolda.';
   }
 
   @override
@@ -8287,7 +8287,11 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get authErrorRateLimited =>
-      'Çok fazla deneme yapıldı. Biraz bekleyip yeniden dene.';
+      'Kısa sürede çok fazla deneme oldu. Hesapları korumak için yeni denemeleri birkaç dakika durduruyoruz. Adresi ve şifreyi kontrol et, sonra yeniden dene; istenen bir e-postanın gelmesi bir saati bulabilir.';
+
+  @override
+  String get authErrorRateLimitedMail =>
+      'Kısa sürede çok fazla e-posta istendi. Hesapları korumak için yeni istekleri bir süre durduruyoruz. Gelen kutunu ve istenmeyen klasörünü kontrol et; yeni e-postayı biraz sonra, en geç bir saat içinde isteyebilirsin.';
 
   @override
   String get authErrorEmailUnconfirmed =>
@@ -8300,6 +8304,10 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get authErrorSessionExpired =>
       'Oturumunun süresi dolmuş. Yeniden giriş yap.';
+
+  @override
+  String get authErrorSessionEnded =>
+      'Oturumun kapandı. Kayıtların bu telefonda duruyor. Görmek için aynı hesapla giriş yap.';
 
   @override
   String get authErrorSessionChanged =>
@@ -8320,7 +8328,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String authCheckEmailBody(Object email) {
-    return '$email adresine bir onay bağlantısı gönderdik. Hesabını tamamlamak için bağlantıyı aç.';
+    return '$email yeni bir hesap için kullanılabiliyorsa onay bağlantısı yolda. Hesabını tamamlamak için bağlantıyı aç. Bu adresle zaten bir hesabın var mı? Giriş yap ya da şifreni sıfırla.';
   }
 
   @override
@@ -8332,7 +8340,13 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get authCheckEmailResent => 'E-posta yeniden gönderildi.';
+  String get authCheckEmailResent =>
+      'Bu adres bağlantı alabiliyorsa bağlantı yolda.';
+
+  @override
+  String authCheckEmailUnconfirmedBody(Object email) {
+    return 'Önce $email adresini onayla: gönderdiğimiz e-postadaki bağlantıyı aç. Gelmediyse ya da süresi dolduysa aşağıdan yenisini iste.';
+  }
 
   @override
   String get authCheckEmailChange => 'Adresi değiştir';
