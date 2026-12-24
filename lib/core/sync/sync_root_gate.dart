@@ -431,6 +431,10 @@ final class SyncRootGate {
       if (check != current.check) throw const SyncRootConflict();
       if (activeVersion == version &&
           await _store.readConfirmed(userId, version) == check) {
+        // A cut before the last step of the install left a pending copy.
+        if (await _store.readPending(userId, version) != null) {
+          await _write(() => _store.deletePending(userId, version));
+        }
         return SyncRoot(held, version);
       }
       await _install(userId, held, check, version: version);

@@ -251,15 +251,15 @@ SyncRecoveryContext _context(
   String approverDeviceId,
   int keyVersion,
 ) => SyncRecoveryContext(
-      accountBinding: row.userId,
-      sourceDeviceId: approverDeviceId,
-      recipientDeviceId: row.requesterDeviceId,
-      generation: _pairingGeneration,
-      keyVersion: keyVersion,
-      sessionId: row.id,
-      recipientPublicKeyDigest: row.requesterKeyDigestB64!,
-      expiresAt: row.expiresAt,
-    );
+  accountBinding: row.userId,
+  sourceDeviceId: approverDeviceId,
+  recipientDeviceId: row.requesterDeviceId,
+  generation: _pairingGeneration,
+  keyVersion: keyVersion,
+  sessionId: row.id,
+  recipientPublicKeyDigest: row.requesterKeyDigestB64!,
+  expiresAt: row.expiresAt,
+);
 
 /// A request of this (new) device. It holds the private half of a key pair
 /// made for this request only and kept in memory only.
@@ -519,8 +519,7 @@ final class SyncPairing {
     // device reads or removes the pending key meanwhile.
     return SyncRootGate.inTurn(_store, userId, () async {
       // Another poll of the same request may have finished meanwhile.
-      if (request._finished ||
-          await _store.readHeld(userId, version) != null) {
+      if (request._finished || await _store.readHeld(userId, version) != null) {
         throw const PairingRefused(PairingRefusal.repeated);
       }
       // A poll before this one sent the use: its pending key is the one to
@@ -571,8 +570,7 @@ final class SyncPairing {
         userId: userId,
         keyVersion: version,
       );
-      if (await _rootServer.readClaim(userId, version) !=
-          check) {
+      if (await _rootServer.readClaim(userId, version) != check) {
         return false;
       }
       request._finished = true;

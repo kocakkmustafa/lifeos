@@ -327,4 +327,87 @@ void main() {
       expect(storage.data, isEmpty);
     });
   });
+
+  group('L2-124 a new root', () {
+    List<int> bytes(int n) => List<int>.filled(32, n);
+    const active = 'lifeos_sync_key_active_version_user-1';
+
+    test('promote stores the key first, then moves the marker; the old key '
+        'stays', () async {
+      await SyncKeyService.activate('user-1', 1, SecretKey(bytes(1)));
+      final writes = <String>[];
+      final before = Map.of(storage.data);
+      await SyncKeyService.promote('user-1', 1, 2, SecretKey(bytes(2)));
+      for (final key in storage.data.keys) {
+        if (storage.data[key] != before[key]) writes.add(key);
+      }
+      expect(writes.toSet(), {'lifeos_sync_key_v2_user-1', active});
+      expect(storage.data[active], '2');
+      expect(storage.data['lifeos_sync_key_v1_user-1'], base64Encode(bytes(1)));
+      expect(await SyncKeyService.readActiveVersion('user-1'), 2);
+      expect(
+        await (await SyncKeyService.getOrCreateActiveKey(
+          'user-1',
+          createIfAbsent: false,
+        )).extractBytes(),
+        bytes(2),
+      );
+      expect(
+        await (await SyncKeyService.getKeyForVersion(
+          'user-1',
+          1,
+        )).extractBytes(),
+        bytes(1),
+      );
+      // Again with the same key (a start after a cut): nothing changes.
+      await SyncKeyService.promote('user-1', 1, 2, SecretKey(bytes(2)));
+      expect(storage.data[active], '2');
+    });
+
+    test('a cut between the key and the marker leaves the old root active, '
+        'and the promotion goes on with the same key', () async {
+      await SyncKeyService.activate('user-1', 1, SecretKey(bytes(1)));
+      storage.data['lifeos_sync_key_v2_user-1'] = base64Encode(bytes(2));
+      expect(await SyncKeyService.readActiveVersion('user-1'), 1);
+      await SyncKeyService.promote('user-1', 1, 2, SecretKey(bytes(2)));
+      expect(storage.data[active], '2');
+    });
+
+    test('promote never overwrites another key, a marker of another version '
+        'or a version that is not later', () async {
+      await SyncKeyService.activate('user-1', 1, SecretKey(bytes(1)));
+      storage.data['lifeos_sync_key_v2_user-1'] = base64Encode(bytes(7));
+      final before = Map.of(storage.data);
+      for (final (from, to) in [(1, 2), (3, 4), (1, 1), (2, 1)]) {
+        await expectLater(
+          SyncKeyService.promote('user-1', from, to, SecretKey(bytes(2))),
+          throwsA(isA<SyncKeyUnavailableException>()),
+          reason: '$from -> $to',
+        );
+      }
+      expect(storage.data, before);
+    });
+
+    test('a marker that is not a version is never guessed at', () async {
+      expect(await SyncKeyService.readActiveVersion('user-1'), isNull);
+      for (final bad in ['x', '0', '-1']) {
+        storage.data[active] = bad;
+        await expectLater(
+          SyncKeyService.readActiveVersion('user-1'),
+          throwsA(isA<SyncKeyUnavailableException>()),
+        );
+      }
+    });
+
+    test('removing all keys after a new root removes every version and the '
+        'pending key of the next', () async {
+      await SyncKeyService.activate('user-1', 1, SecretKey(bytes(1)));
+      await SyncKeyService.promote('user-1', 1, 2, SecretKey(bytes(2)));
+      await SyncKeyService.writeConfirmedCheck('user-1', 2, 'check');
+      await SyncKeyService.pendingKey('user-1', 3);
+      storage.data['lifeos_sync_key_v1_user-2'] = 'other';
+      await SyncKeyService.deleteAllKeys('user-1');
+      expect(storage.data, {'lifeos_sync_key_v1_user-2': 'other'});
+    });
+  });
 }

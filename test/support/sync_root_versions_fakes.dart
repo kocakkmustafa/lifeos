@@ -1,0 +1,215 @@
+// L2-124: a server that knows the roots of one account by version, with the
+// rules of migration 20261224400000, and the key store of one device with the
+// rules of SyncKeyService, both in memory.
+import 'dart:convert';
+
+import 'package:cryptography/cryptography.dart';
+import 'package:lifeos/core/crypto/sync_key_service.dart';
+import 'package:lifeos/core/sync/sync_root_gate.dart';
+
+import 'sync_root_fakes.dart' show sameBytes;
+
+/// The claims of one account. [insertClaim] is atomic, as the primary key and
+/// the claim lock of `sync_root_claims` make it.
+class VersionedRootServer implements SyncRootServer {
+  final Map<int, String> claims = {};
+  final Map<int, String?> verifiers = {};
+  bool encryptedState = false;
+  int inserts = 0;
+
+  /// How often a new root ended the other sign-ins of the account.
+  int endedOthers = 0;
+
+  /// Called before an answer leaves the fake: a test can wait, fail or lose it.
+  Future<void> Function(String step)? before;
+  Future<void> Function(String step)? after;
+
+  @override
+  Future<String?> readClaim(String userId, int keyVersion) async {
+    await before?.call('readClaim');
+    final value = claims[keyVersion];
+    await after?.call('readClaim');
+    return value;
+  }
+
+  @override
+  Future<SyncRootClaim?> readCurrentClaim(String userId) async {
+    await before?.call('readCurrentClaim');
+    if (claims.isEmpty) return null;
+    final version = claims.keys.reduce((a, b) => a > b ? a : b);
+    final value = SyncRootClaim(version, claims[version]!);
+    await after?.call('readCurrentClaim');
+    return value;
+  }
+
+  @override
+  Future<bool> hasEncryptedState(String userId) async {
+    await before?.call('hasEncryptedState');
+    return encryptedState;
+  }
+
+  @override
+  Future<Map<String, dynamic>?> readOneRecord(
+    String userId,
+    int keyVersion,
+  ) async => null;
+
+  @override
+  Future<void> insertClaim({
+    required String userId,
+    required int keyVersion,
+    required String keyCheck,
+    required bool newRoot,
+    String? nextVerifier,
+    String? previousProof,
+  }) async {
+    await before?.call('insertClaim');
+    // Everything that waits comes first: from here on the decision runs
+    // without a pause, as one transaction under the claim lock.
+    final proven = previousProof == null
+        ? null
+        : await verifierOfProof(previousProof);
+    inserts++;
+    if (claims.containsKey(keyVersion)) throw const SyncRootClaimTaken();
+    final current = claims.isEmpty
+        ? 0
+        : claims.keys.reduce((a, b) => a > b ? a : b);
+    if (keyVersion == 1) {
+      if (previousProof != null) throw SyncServerRefused('22023');
+      if (newRoot && encryptedState) throw const SyncRootStateExists();
+    } else {
+      if (keyVersion != current + 1) throw SyncServerRefused('55000');
+      final verifier = verifiers[current];
+      if (verifier == null) throw SyncServerRefused('22023');
+      if (proven == null || proven != verifier) {
+        throw SyncServerRefused('28000');
+      }
+      endedOthers++;
+    }
+    claims[keyVersion] = keyCheck;
+    verifiers[keyVersion] = nextVerifier;
+    await after?.call('insertClaim');
+  }
+}
+
+/// What the server computes from a proof (the SQL of the migration).
+Future<String> verifierOfProof(String proof) async {
+  final digest = await Sha256().hash([
+    ...utf8.encode('lifeos.sync-root.next-verifier.v1'),
+    0,
+    ...base64Url.decode(base64Url.normalize(proof)),
+  ]);
+  return base64Url.encode(digest.bytes).replaceAll('=', '');
+}
+
+/// The key store of one device by version, with the rules of [SyncKeyService].
+class VersionedKeyStore implements SyncRootKeyStore {
+  final Map<int, List<int>> keys = {};
+  final Map<int, List<int>> pendings = {};
+  final Map<int, String> confirmed = {};
+  int? marker;
+
+  /// Called before each write: a test can cut the device off there.
+  Future<void> Function(String step)? before;
+
+  Future<void> _step(String step) async => before?.call(step);
+
+  Map<String, Object?> snapshot() => {
+    'keys': {for (final e in keys.entries) e.key: List.of(e.value)},
+    'pendings': {for (final e in pendings.entries) e.key: List.of(e.value)},
+    'confirmed': Map.of(confirmed),
+    'marker': marker,
+  };
+
+  @override
+  Future<SecretKey?> readActive(String userId) async {
+    final version = marker;
+    if (version == null) return null;
+    final key = keys[version];
+    if (key == null) throw const SyncKeyUnavailableException();
+    return SecretKey(key);
+  }
+
+  @override
+  Future<int?> readActiveVersion(String userId) async => marker;
+
+  @override
+  Future<void> promote(
+    String userId,
+    int fromVersion,
+    int toVersion,
+    SecretKey key,
+  ) async {
+    if (toVersion <= fromVersion) throw const SyncKeyUnavailableException();
+    final bytes = await key.extractBytes();
+    if (marker != fromVersion && marker != toVersion) {
+      throw const SyncKeyUnavailableException();
+    }
+    final stored = keys[toVersion];
+    if (stored == null) {
+      await _step('promote.key');
+      keys[toVersion] = bytes;
+    } else if (!sameBytes(stored, bytes)) {
+      throw const SyncKeyUnavailableException();
+    }
+    if (marker == toVersion) return;
+    await _step('promote.marker');
+    marker = toVersion;
+  }
+
+  @override
+  Future<SecretKey?> readHeld(String userId, int version) async =>
+      keys[version] == null ? null : SecretKey(keys[version]!);
+
+  @override
+  Future<SecretKey?> readPending(String userId, int version) async =>
+      pendings[version] == null ? null : SecretKey(pendings[version]!);
+
+  @override
+  Future<SecretKey> pending(String userId, int version) async {
+    final held = pendings[version];
+    if (held != null) return SecretKey(held);
+    await _step('pending');
+    final bytes = await (await AesGcm.with256bits().newSecretKey())
+        .extractBytes();
+    pendings[version] = bytes;
+    return SecretKey(bytes);
+  }
+
+  @override
+  Future<void> keepPending(String userId, int version, SecretKey key) async {
+    await _step('keepPending');
+    pendings[version] = await key.extractBytes();
+  }
+
+  @override
+  Future<void> deletePending(String userId, int version) async {
+    await _step('deletePending');
+    pendings.remove(version);
+  }
+
+  @override
+  Future<void> activate(String userId, int version, SecretKey key) async {
+    final bytes = await key.extractBytes();
+    final stored = keys[version];
+    if (stored != null && !sameBytes(stored, bytes)) {
+      throw const SyncKeyUnavailableException();
+    }
+    if (marker != null && marker != version) {
+      throw const SyncKeyUnavailableException();
+    }
+    await _step('activate');
+    keys[version] = bytes;
+    marker = version;
+  }
+
+  @override
+  Future<String?> readConfirmed(String userId, int version) async =>
+      confirmed[version];
+
+  @override
+  Future<void> writeConfirmed(String userId, int version, String check) async {
+    await _step('writeConfirmed');
+    confirmed[version] = check;
+  }
+}
