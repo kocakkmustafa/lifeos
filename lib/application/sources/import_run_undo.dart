@@ -32,7 +32,7 @@ import 'package:lifeos/application/story/story_kinds.dart';
 import 'package:lifeos/application/story/story_origin_store.dart';
 import 'package:lifeos/core/storage/personal_meta_box.dart';
 import 'package:lifeos/domain/sources/source_types.dart' show SourceId;
-import 'package:lifeos/domain/story/story_types.dart';
+import 'package:lifeos/domain/story/story_pipeline.dart' show StripItemState;
 import 'package:lifeos/domain/write_gate/journaled_write.dart';
 
 /// Personal meta key: runId -> plan JSON ([RunUndoPlan.toJson]).
@@ -282,8 +282,8 @@ class MemoryRunUndoStore implements RunUndoStore {
   @override
   Future<void> put(RunUndoPlan plan) async {
     puts++;
-    _plans[plan.runId] = jsonDecode(jsonEncode(plan.toJson()))
-        as Map<String, Object?>;
+    _plans[plan.runId] =
+        jsonDecode(jsonEncode(plan.toJson())) as Map<String, Object?>;
   }
 }
 
@@ -291,11 +291,10 @@ class ImportRunUndo {
   ImportRunUndo({
     required this.kinds,
     required this.store,
-    required String Function() activeOwner,
+    required this._activeOwner,
     JournaledWriter? Function()? gate,
     StoryOriginStore? Function()? origins,
-  }) : _activeOwner = activeOwner,
-       _gate = gate ?? (() => JournaledWriters.current),
+  }) : _gate = gate ?? (() => JournaledWriters.current),
        _origins = origins ?? (() => StoryOriginStores.current);
 
   final StoryKinds kinds;
@@ -398,9 +397,7 @@ class ImportRunUndo {
           UndoStatus.failed => RunUndoMark.open,
         };
         if (mark == RunUndoMark.open) continue;
-        plan = plan.copyWith(
-          entries: [...plan.entries]..[i] = e.marked(mark),
-        );
+        plan = plan.copyWith(entries: [...plan.entries]..[i] = e.marked(mark));
         await store.put(plan);
       }
     }

@@ -64,6 +64,9 @@ class PersonalMetaBox {
     'source_status',
     // L2-066: bubbles of the story surface the owner closed or used.
     'story_bubbles_closed',
+    // L2-161: undo plans of import runs (journal ids, kinds, days; never a
+    // value of a record).
+    'import_undo',
   };
 
   /// Keys that belong to an account or the guest; the rest is of the device.
@@ -85,6 +88,7 @@ class PersonalMetaBox {
     'lastHealthSyncTime',
     'source_status',
     'story_bubbles_closed',
+    'import_undo',
   };
 
   static final store = OwnedBox<dynamic>(

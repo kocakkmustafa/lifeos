@@ -107,6 +107,9 @@ void main() {
       'healthkit': {'sourceId': 'healthkit', 'state': 'ok', 'new': id.length},
     },
     'story_bubbles_closed': ['bubble-$id'],
+    'import_undo': {
+      'run:$id': {'run': 'run:$id', 'owner': 'o', 'source': 's', 'entries': []},
+    },
   };
 
   List<String> ids() => [for (final r in NotificationService.reminders) r.id];
