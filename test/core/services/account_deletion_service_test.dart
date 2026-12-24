@@ -1628,22 +1628,26 @@ void main() {
     expect(await FailureJournal.getWipeState(), 'aborted');
   });
 
-  for (final failAt in ['remote', 'marker']) {
+  for (final failAt in ['remote', 'marker', 'refused', 'target']) {
     test('a marker that stays after a failure ($failAt) is not reported as a '
         'failure that keeps the device data', () async {
       final writes = <String>[];
       final run = await runAccountOperation(
         auth: FakeDeletableAuthService(
           currentUserId: 'user-a',
-          throwOnDelete: failAt == 'remote'
-              ? Exception('synthetic-private-network-error')
-              : null,
+          throwOnDelete: switch (failAt) {
+            'remote' => Exception('synthetic-private-network-error'),
+            'refused' => const AccountReauthenticationRequired(),
+            _ => null,
+          },
         ),
         setWipeMarker: (state) async {
           writes.add(state);
           if (state == 'aborted') throw StateError('synthetic-write-failure');
           await FailureJournal.setWipeState(state);
           if (failAt == 'marker') throw StateError('synthetic-readback');
+          // The session changes while the marker write is in flight.
+          if (failAt == 'target') ScopeService.setCurrentUserId('user-b');
         },
         operation: (service) =>
             service.deleteAccountAndWipe(documentsDir: dbDir),
@@ -1653,7 +1657,10 @@ void main() {
       expect(run.outcome, isA<AccountWipeMarkerStuck>());
       expect(writes, ['started', 'aborted', 'aborted']);
       expect(await FailureJournal.getWipeState(), 'started');
-      expect(run.auth.deleteCalls, failAt == 'remote' ? 1 : 0);
+      expect(
+        run.auth.deleteCalls,
+        failAt == 'remote' || failAt == 'refused' ? 1 : 0,
+      );
     });
   }
 

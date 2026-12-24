@@ -31,8 +31,9 @@ void main() {
 
     await seeder.logFirstWater(cups: 3);
 
-    expect(written, [750.0],
-        reason: 'görünür yüzeye yazılmazsa kullanıcının ilk verisi kaybolur');
+    expect(written, [
+      750.0,
+    ], reason: 'görünür yüzeye yazılmazsa kullanıcının ilk verisi kaybolur');
   });
 
   test('görünür yüzey hata verse bile SQL günlük kaydı yazılır', () async {
@@ -56,11 +57,19 @@ void main() {
     final seeder = OnboardingV2Seeder(repo, db);
 
     final first = await seeder.seedRoutine(
-        intent: OnboardingIntent.balance, localizedName: 'Akşam denge rutini');
+      intent: OnboardingIntent.balance,
+      localizedName: 'Akşam denge rutini',
+    );
     final second = await seeder.seedRoutine(
-        intent: OnboardingIntent.balance, localizedName: 'Akşam denge rutini');
+      intent: OnboardingIntent.balance,
+      localizedName: 'Akşam denge rutini',
+    );
 
-    expect(second, first, reason: 'mevcut onboarding rutini yeniden kullanılır');
+    expect(
+      second,
+      first,
+      reason: 'mevcut onboarding rutini yeniden kullanılır',
+    );
     expect((await repo.listActive()).length, 1);
   });
 }

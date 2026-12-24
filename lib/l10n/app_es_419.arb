@@ -6971,5 +6971,6 @@
   "storyPlanUnchecked": "No se pudieron leer tus categorías y planes ahora, así que este plan aún no se puede agregar.",
   "storyPlanExists": "Ya tienes este plan. No se agrega nada nuevo.",
   "settingsDeleteNotDoneTitle": "Eliminación de la cuenta no confirmada",
-  "settingsDeleteNotDoneBody": "La eliminación en nuestro servidor falló o no se pudo confirmar. No se borró nada de este teléfono: tus datos siguen aquí. Tu cuenta y sus datos en nuestro servidor también siguen ahí, salvo que el servidor ya los hubiera eliminado total o parcialmente antes de que se cortara la conexión o llegara su respuesta. Solo se quitaron las claves que habías introducido tú para servicios de datos externos; vuelve a añadirlas si las usas. Inténtalo de nuevo cuando tengas conexión. Si sigue fallando, escribe a soporte."
+  "settingsDeleteNotDoneBody": "La eliminación en nuestro servidor falló o no se pudo confirmar. No se borró nada de este teléfono: tus datos siguen aquí. Tu cuenta y sus datos en nuestro servidor también siguen ahí, salvo que el servidor ya los hubiera eliminado total o parcialmente antes de que se cortara la conexión o llegara su respuesta. Solo se quitaron las claves que habías introducido tú para servicios de datos externos; vuelve a añadirlas si las usas. Inténtalo de nuevo cuando tengas conexión. Si sigue fallando, escribe a soporte.",
+  "settingsDeleteOtherAccountNow": "Ahora hay otra cuenta con la sesión iniciada, así que la eliminación no continuó."
 }

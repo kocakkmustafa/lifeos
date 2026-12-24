@@ -6971,5 +6971,6 @@
   "storyPlanUnchecked": "Não foi possível ler suas categorias e planos agora, então este plano ainda não pode ser adicionado.",
   "storyPlanExists": "Você já tem este plano. Nada novo é adicionado.",
   "settingsDeleteNotDoneTitle": "Exclusão da conta não confirmada",
-  "settingsDeleteNotDoneBody": "A exclusão no nosso servidor falhou ou não pôde ser confirmada. Nada foi apagado neste telefone: seus dados continuam aqui. Sua conta e os dados dela no nosso servidor também continuam lá, a menos que o servidor já os tenha excluído total ou parcialmente antes de a conexão cair ou de a resposta chegar. Só foram removidas as chaves que você mesmo tinha inserido para serviços de dados externos; adicione-as de novo se as usar. Tente de novo quando estiver online. Se continuar falhando, escreva para o suporte."
+  "settingsDeleteNotDoneBody": "A exclusão no nosso servidor falhou ou não pôde ser confirmada. Nada foi apagado neste telefone: seus dados continuam aqui. Sua conta e os dados dela no nosso servidor também continuam lá, a menos que o servidor já os tenha excluído total ou parcialmente antes de a conexão cair ou de a resposta chegar. Só foram removidas as chaves que você mesmo tinha inserido para serviços de dados externos; adicione-as de novo se as usar. Tente de novo quando estiver online. Se continuar falhando, escreva para o suporte.",
+  "settingsDeleteOtherAccountNow": "Agora outra conta está conectada, por isso a exclusão não continuou."
 }

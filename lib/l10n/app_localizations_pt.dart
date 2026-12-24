@@ -16933,6 +16933,10 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get settingsDeleteNotDoneBody =>
       'A exclusão no nosso servidor falhou ou não pôde ser confirmada. Nada foi apagado neste telefone: seus dados continuam aqui. Sua conta e os dados dela no nosso servidor também continuam lá, a menos que o servidor já os tenha excluído total ou parcialmente antes de a conexão cair ou de a resposta chegar. Só foram removidas as chaves que você mesmo tinha inserido para serviços de dados externos; adicione-as de novo se as usar. Tente de novo quando estiver online. Se continuar falhando, escreva para o suporte.';
+
+  @override
+  String get settingsDeleteOtherAccountNow =>
+      'Agora outra conta está conectada, por isso a exclusão não continuou.';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -33864,4 +33868,8 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get settingsDeleteNotDoneBody =>
       'A exclusão no nosso servidor falhou ou não pôde ser confirmada. Nada foi apagado neste telefone: seus dados continuam aqui. Sua conta e os dados dela no nosso servidor também continuam lá, a menos que o servidor já os tenha excluído total ou parcialmente antes de a conexão cair ou de a resposta chegar. Só foram removidas as chaves que você mesmo tinha inserido para serviços de dados externos; adicione-as de novo se as usar. Tente de novo quando estiver online. Se continuar falhando, escreva para o suporte.';
+
+  @override
+  String get settingsDeleteOtherAccountNow =>
+      'Agora outra conta está conectada, por isso a exclusão não continuou.';
 }

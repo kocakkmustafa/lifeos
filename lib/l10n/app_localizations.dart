@@ -29450,6 +29450,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Deletion on our server failed or could not be confirmed. Nothing on this phone was erased: your data is still here. Your account and its data on our server are still there too, unless the server had already deleted all or part of them before the connection dropped or its answer arrived. Only keys you had entered yourself for outside data services were removed; add them again if you use them. Try again when you are online. If it keeps failing, write to support.'**
   String get settingsDeleteNotDoneBody;
+
+  /// No description provided for @settingsDeleteOtherAccountNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Another account is signed in now, so the deletion did not continue.'**
+  String get settingsDeleteOtherAccountNow;
 }
 
 class _AppLocalizationsDelegate

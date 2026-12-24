@@ -16,8 +16,9 @@ import 'package:flutter_test/flutter_test.dart';
 /// ekran ağır bir composition root (Drift + Hive + Riverpod) istiyor, oysa
 /// korunması gereken invariant tek satırlık bir dallanma kuralı.
 void main() {
-  final source = File('lib/features/onboarding/onboarding_v2_screen.dart')
-      .readAsStringSync();
+  final source = File(
+    'lib/features/onboarding/onboarding_v2_screen.dart',
+  ).readAsStringSync();
 
   group('onboarding geri navigasyonu', () {
     test('geri butonu ham `_step - 1` KULLANMAZ', () {
@@ -27,11 +28,12 @@ void main() {
         reason: 'Koşulsuz azaltma, uyku-dışı hedeflerde atlanan adıma düşürür',
       );
       expect(
-        source.replaceAll(RegExp(r'\s+'), ' ').contains(
-          'onTap: _savingChoice ? null : () => _go(_previousStep)',
-        ),
+        source
+            .replaceAll(RegExp(r'\s+'), ' ')
+            .contains('onTap: _savingChoice ? null : () => _go(_previousStep)'),
         isTrue,
-        reason: 'Tercih kaydı sürerken geri kapalı, sonrasında aynı atlama kuralı',
+        reason:
+            'Tercih kaydı sürerken geri kapalı, sonrasında aynı atlama kuralı',
       );
     });
 
@@ -50,7 +52,8 @@ void main() {
       expect(
         normalized.contains('_sleepIntent ? _go(2) : _seedAndShow()'),
         isTrue,
-        reason: 'İleri koşul değişirse _previousStep de güncellenmeli — bu '
+        reason:
+            'İleri koşul değişirse _previousStep de güncellenmeli — bu '
             'test ikisini birlikte kilitler',
       );
     });

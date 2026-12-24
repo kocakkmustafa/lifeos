@@ -17018,4 +17018,8 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get settingsDeleteNotDoneBody =>
       'La suppression sur notre serveur a échoué ou n’a pas pu être confirmée. Rien n’a été effacé sur ce téléphone : vos données sont toujours là. Votre compte et ses données sur notre serveur sont toujours là aussi, sauf si le serveur les avait déjà supprimés en tout ou en partie avant que la connexion ne soit coupée ou que sa réponse n’arrive. Seules les clés que vous aviez saisies vous-même pour des services de données externes ont été retirées ; ajoutez-les à nouveau si vous les utilisez. Réessayez quand vous êtes en ligne. Si cela échoue encore, écrivez au support.';
+
+  @override
+  String get settingsDeleteOtherAccountNow =>
+      'Un autre compte est maintenant connecté, la suppression n’a donc pas continué.';
 }

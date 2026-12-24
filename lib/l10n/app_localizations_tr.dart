@@ -16751,4 +16751,8 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get settingsDeleteNotDoneBody =>
       'Sunucumuzdaki silme başarısız oldu ya da doğrulanamadı. Bu telefonda hiçbir şey silinmedi: verilerin burada duruyor. Hesabın ve sunucumuzdaki verileri de duruyor; yalnız bağlantı kopmadan ya da yanıt gelmeden önce sunucu onları tamamen ya da kısmen sildiyse gitmiş olabilirler. Yalnız dış veri servisleri için kendin girdiğin anahtarlar kaldırıldı; kullanıyorsan yeniden ekle. İnternete bağlıyken yeniden dene. Yine olmazsa destek adresine yaz.';
+
+  @override
+  String get settingsDeleteOtherAccountNow =>
+      'Artık başka bir hesapla oturum açık; bu yüzden silme devam etmedi.';
 }

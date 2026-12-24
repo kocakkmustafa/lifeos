@@ -16979,4 +16979,8 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get settingsDeleteNotDoneBody =>
       'L’eliminazione sul nostro server non è riuscita o non è stata confermata. Su questo telefono non è stato cancellato nulla: i tuoi dati sono ancora qui. Anche il tuo account e i suoi dati sul nostro server sono ancora lì, a meno che il server non li avesse già eliminati in tutto o in parte prima che la connessione si interrompesse o arrivasse la sua risposta. Sono state rimosse solo le chiavi che avevi inserito tu per servizi di dati esterni; aggiungile di nuovo se le usi. Riprova quando sei online. Se continua a non riuscire, scrivi all’assistenza.';
+
+  @override
+  String get settingsDeleteOtherAccountNow =>
+      'Ora è connesso un altro account, quindi l’eliminazione non è proseguita.';
 }

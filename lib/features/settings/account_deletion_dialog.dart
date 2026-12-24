@@ -146,7 +146,9 @@ Future<void> showAccountDeletion(
   for (;;) {
     final auth = ref.read(authServiceProvider);
     if (auth.currentUser?.id != confirmedFor) {
-      showMessage(l10n.settingsAccountOwnerDeletionUnavailable);
+      // Says only that this attempt did not start: an earlier one may have
+      // reached the server, and the person's own keys may already be gone.
+      showMessage(l10n.settingsDeleteOtherAccountNow);
       return;
     }
     final outcome = await runAccountDeletionFlow(

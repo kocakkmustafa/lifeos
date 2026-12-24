@@ -16877,4 +16877,8 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get settingsDeleteNotDoneBody =>
       'Penghapusan di server kami gagal atau tidak dapat dikonfirmasi. Tidak ada yang dihapus dari ponsel ini: datamu masih ada di sini. Akunmu dan datanya di server kami juga masih ada, kecuali server sudah menghapus semuanya atau sebagian sebelum koneksi terputus atau jawabannya tiba. Hanya kunci yang kamu masukkan sendiri untuk layanan data luar yang dihapus; tambahkan lagi jika kamu memakainya. Coba lagi saat kamu online. Jika tetap gagal, tulis ke dukungan.';
+
+  @override
+  String get settingsDeleteOtherAccountNow =>
+      'Sekarang akun lain yang masuk, jadi penghapusan tidak dilanjutkan.';
 }

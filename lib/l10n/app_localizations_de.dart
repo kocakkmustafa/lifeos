@@ -16960,4 +16960,8 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get settingsDeleteNotDoneBody =>
       'Das Löschen auf unserem Server ist fehlgeschlagen oder konnte nicht bestätigt werden. Auf diesem Telefon wurde nichts gelöscht: Deine Daten sind noch da. Auch dein Konto und seine Daten auf unserem Server sind noch da, außer der Server hatte sie ganz oder teilweise gelöscht, bevor die Verbindung abbrach oder seine Antwort ankam. Entfernt wurden nur Schlüssel, die du selbst für externe Datendienste eingegeben hattest; füge sie wieder hinzu, wenn du sie nutzt. Versuche es erneut, wenn du online bist. Klappt es weiterhin nicht, schreib an den Support.';
+
+  @override
+  String get settingsDeleteOtherAccountNow =>
+      'Jetzt ist ein anderes Konto angemeldet, deshalb wurde das Löschen nicht fortgesetzt.';
 }

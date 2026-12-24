@@ -201,12 +201,51 @@ void main() {
     await t.tap(find.byKey(const Key('accountDeletionTryAgain')));
     await t.pumpAndSettle();
     expect(service.calls, 1);
-    expect(
-      find.text(l10n.settingsAccountOwnerDeletionUnavailable),
-      findsOneWidget,
-    );
+    expect(find.text(l10n.settingsDeleteOtherAccountNow), findsOneWidget);
     expect(find.text(l10n.settingsAccountDeletedSnack), findsNothing);
     expect(router.routerDelegate.currentConfiguration.uri.path, '/age-gate');
     expect(HiveService.readAgeDeclaration(), 'under18');
+  });
+
+  testWidgets('another account before the confirmation: nothing starts', (
+    t,
+  ) async {
+    final auth = SafetyTraceAuth([]);
+    final service = _ScriptedDeletion([_confirmed]);
+    final (_, l10n) = await pumpLocked(t, service, auth: auth);
+    await t.tap(find.byKey(const Key('ageGateDeleteAccount')));
+    await t.pumpAndSettle();
+    auth.userId = 'synthetic-safety-B';
+    final dialog = find.byType(AlertDialog);
+    await t.enterText(
+      find.descendant(of: dialog, matching: find.byType(TextField)),
+      l10n.settingsDeleteConfirmWord,
+    );
+    await t.pump();
+    await t.tap(
+      find.descendant(
+        of: dialog,
+        matching: find.widgetWithText(
+          ElevatedButton,
+          l10n.settingsDeleteAccountButton,
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    expect(service.calls, 0);
+    expect(find.text(l10n.settingsDeleteOtherAccountNow), findsOneWidget);
+  });
+
+  testWidgets('a marker that stays shows the general message, not the '
+      'screen that says the phone was not erased', (t) async {
+    final service = _ScriptedDeletion([const AccountWipeMarkerStuck()]);
+    final (_, l10n) = await pumpLocked(t, service);
+    await confirmDeletion(t, l10n);
+    expect(service.calls, 1);
+    expect(find.byKey(const Key('accountDeletionNotDone')), findsNothing);
+    expect(
+      find.text(l10n.settingsAccountDeleteFailedSnack(l10n.genericError)),
+      findsOneWidget,
+    );
   });
 }

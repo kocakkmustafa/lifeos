@@ -6971,5 +6971,6 @@
   "storyPlanUnchecked": "Nie udało się teraz odczytać Twoich kategorii i planów, więc tego planu nie można jeszcze dodać.",
   "storyPlanExists": "Masz już ten plan. Nic nowego nie zostanie dodane.",
   "settingsDeleteNotDoneTitle": "Usunięcie konta niepotwierdzone",
-  "settingsDeleteNotDoneBody": "Usuwanie na naszym serwerze nie powiodło się lub nie zostało potwierdzone. Na tym telefonie nic nie zostało usunięte: Twoje dane nadal tu są. Twoje konto i jego dane na naszym serwerze też nadal istnieją, chyba że serwer usunął je całkowicie lub częściowo, zanim połączenie zostało zerwane lub dotarła jego odpowiedź. Usunięto tylko klucze, które sam(a) wpisałeś(-aś) dla zewnętrznych usług danych; dodaj je ponownie, jeśli z nich korzystasz. Spróbuj ponownie, gdy będziesz online. Jeśli nadal się nie uda, napisz do pomocy technicznej."
+  "settingsDeleteNotDoneBody": "Usuwanie na naszym serwerze nie powiodło się lub nie zostało potwierdzone. Na tym telefonie nic nie zostało usunięte: Twoje dane nadal tu są. Twoje konto i jego dane na naszym serwerze też nadal istnieją, chyba że serwer usunął je całkowicie lub częściowo, zanim połączenie zostało zerwane lub dotarła jego odpowiedź. Usunięto tylko klucze, które sam(a) wpisałeś(-aś) dla zewnętrznych usług danych; dodaj je ponownie, jeśli z nich korzystasz. Spróbuj ponownie, gdy będziesz online. Jeśli nadal się nie uda, napisz do pomocy technicznej.",
+  "settingsDeleteOtherAccountNow": "Teraz zalogowane jest inne konto, więc usuwanie nie było kontynuowane."
 }

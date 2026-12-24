@@ -16135,6 +16135,9 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get settingsDeleteNotDoneBody =>
       '我们服务器上的删除失败或无法确认。此手机上没有删除任何内容：你的数据仍在这里。你的账户及其在我们服务器上的数据也仍然存在，除非在连接中断或回复到达之前，服务器已删除了全部或部分内容。只有你自己为外部数据服务输入的密钥已被移除；如果你在使用，请重新添加。联网后请重试。如果仍然失败，请联系支持。';
+
+  @override
+  String get settingsDeleteOtherAccountNow => '现在登录的是另一个账户，因此删除没有继续。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -32268,4 +32271,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   @override
   String get settingsDeleteNotDoneBody =>
       '我们服务器上的删除失败或无法确认。此手机上没有删除任何内容：你的数据仍在这里。你的账户及其在我们服务器上的数据也仍然存在，除非在连接中断或回复到达之前，服务器已删除了全部或部分内容。只有你自己为外部数据服务输入的密钥已被移除；如果你在使用，请重新添加。联网后请重试。如果仍然失败，请联系支持。';
+
+  @override
+  String get settingsDeleteOtherAccountNow => '现在登录的是另一个账户，因此删除没有继续。';
 }

@@ -16379,4 +16379,8 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get settingsDeleteNotDoneBody =>
       '서버에서 삭제하지 못했거나 삭제를 확인할 수 없습니다. 이 휴대폰에서는 아무것도 지워지지 않았습니다. 데이터는 그대로 있습니다. 서버의 계정과 데이터도 그대로 있습니다. 단, 연결이 끊기거나 응답이 도착하기 전에 서버가 이미 전부 또는 일부를 삭제한 경우는 예외입니다. 외부 데이터 서비스용으로 직접 입력한 키만 삭제되었습니다. 사용 중이라면 다시 추가하세요. 온라인 상태에서 다시 시도하세요. 계속 실패하면 지원팀에 문의하세요.';
+
+  @override
+  String get settingsDeleteOtherAccountNow =>
+      '지금 다른 계정으로 로그인되어 있어 삭제가 계속되지 않았습니다.';
 }

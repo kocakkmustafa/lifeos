@@ -16956,4 +16956,8 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get settingsDeleteNotDoneBody =>
       'Usuwanie na naszym serwerze nie powiodło się lub nie zostało potwierdzone. Na tym telefonie nic nie zostało usunięte: Twoje dane nadal tu są. Twoje konto i jego dane na naszym serwerze też nadal istnieją, chyba że serwer usunął je całkowicie lub częściowo, zanim połączenie zostało zerwane lub dotarła jego odpowiedź. Usunięto tylko klucze, które sam(a) wpisałeś(-aś) dla zewnętrznych usług danych; dodaj je ponownie, jeśli z nich korzystasz. Spróbuj ponownie, gdy będziesz online. Jeśli nadal się nie uda, napisz do pomocy technicznej.';
+
+  @override
+  String get settingsDeleteOtherAccountNow =>
+      'Teraz zalogowane jest inne konto, więc usuwanie nie było kontynuowane.';
 }

@@ -16957,6 +16957,10 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get settingsDeleteNotDoneBody =>
       'La eliminación en nuestro servidor falló o no se pudo confirmar. No se borró nada de este teléfono: tus datos siguen aquí. Tu cuenta y sus datos en nuestro servidor también siguen ahí, salvo que el servidor ya los hubiera eliminado total o parcialmente antes de que se cortara la conexión o llegara su respuesta. Solo se quitaron las claves que habías introducido tú para servicios de datos externos; vuelve a añadirlas si las usas. Inténtalo de nuevo cuando tengas conexión. Si sigue fallando, escribe a soporte.';
+
+  @override
+  String get settingsDeleteOtherAccountNow =>
+      'Ahora hay otra cuenta con la sesión iniciada, así que la eliminación no continuó.';
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
@@ -33912,4 +33916,8 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   @override
   String get settingsDeleteNotDoneBody =>
       'La eliminación en nuestro servidor falló o no se pudo confirmar. No se borró nada de este teléfono: tus datos siguen aquí. Tu cuenta y sus datos en nuestro servidor también siguen ahí, salvo que el servidor ya los hubiera eliminado total o parcialmente antes de que se cortara la conexión o llegara su respuesta. Solo se quitaron las claves que habías introducido tú para servicios de datos externos; vuelve a añadirlas si las usas. Inténtalo de nuevo cuando tengas conexión. Si sigue fallando, escribe a soporte.';
+
+  @override
+  String get settingsDeleteOtherAccountNow =>
+      'Ahora hay otra cuenta con la sesión iniciada, así que la eliminación no continuó.';
 }
