@@ -140,6 +140,7 @@ class KindWriteContext {
     required this.gate,
     this.op = WriteOp.create,
     this.replaces,
+    this.origin = WriteOrigin.confirmed,
   });
 
   final String ownerRef;
@@ -161,6 +162,10 @@ class KindWriteContext {
 
   /// The saved record an update replaces; null for a create.
   final String? replaces;
+
+  /// [WriteOrigin.unconfirmed] for an item saved without asking (L2-055):
+  /// the journal row says so, the history shows it.
+  final WriteOrigin origin;
 }
 
 enum StoryWriteStatus {
@@ -178,11 +183,17 @@ class KindWriteResult {
     this.journalId,
     this.recordId,
     this.error,
+    this.keySpent = true,
   });
   final StoryWriteStatus status;
   final String? journalId;
   final String? recordId;
   final String? error;
+
+  /// For a failed write: whether the gate keeps a row under the key (then
+  /// the next choose takes a new attempt). False only where the gate rolled
+  /// the whole write back and left nothing (the main database gate).
+  final bool keySpent;
 
   @override
   String toString() => 'KindWriteResult(${status.name}, $journalId)';

@@ -147,6 +147,24 @@ void main() {
     expect(undone.state, StripItemState.undone);
     expect(await spendDay(), 0);
     expect(strip(), 0, reason: 'the derived row is taken back');
+
+    // The open item of before the save chosen again (same key): answered
+    // undone, nothing written, never shown as stored.
+    final stale = await commit().choose(
+      items.first,
+      ownerRefNow: owner(),
+      now: now,
+    );
+    expect(stale.state, StripItemState.undone);
+    expect(await spendDay(), 0);
+    // A new choice takes a new key and writes once.
+    final reopened = await commit().choose(
+      commit().reopen(undone),
+      ownerRefNow: owner(),
+      now: now,
+    );
+    expect(reopened.state, StripItemState.saved);
+    expect(await spendDay(), 25000);
   });
 
   test('another account signed in before the write: nothing written', () async {

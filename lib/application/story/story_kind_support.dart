@@ -131,7 +131,15 @@ Iterable<double> _reads(String s) sync* {
 }
 
 /// The gate's answer in story terms.
-KindWriteResult storyResultOf(WriteResult r, String recordId) {
+///
+/// [failedLeavesNoRow]: the gate of the caller rolls a failed write back
+/// whole and keeps no journal row (the main database gate), so the same key
+/// may be tried again; a failed answer then keeps the attempt.
+KindWriteResult storyResultOf(
+  WriteResult r,
+  String recordId, {
+  bool failedLeavesNoRow = false,
+}) {
   // Only an applied row is a duplicate: a rolled-back or failed key wrote
   // nothing.
   if (r.duplicate && r.status == WriteStatus.applied) {
@@ -154,6 +162,10 @@ KindWriteResult storyResultOf(WriteResult r, String recordId) {
     WriteStatus.rolledBack || WriteStatus.failed => KindWriteResult(
       StoryWriteStatus.failed,
       error: r.error,
+      keySpent:
+          !(failedLeavesNoRow &&
+              r.status == WriteStatus.failed &&
+              !r.duplicate),
     ),
   };
 }

@@ -170,6 +170,8 @@ void main() {
       'debugPremiumOverride',
       // L2-151: status rows of the sources.
       'source_status',
+      // L2-066: kapatılan öneri balonları.
+      'story_bubbles_closed',
     };
     expect(written.intersection(personal), isEmpty);
     // Şifreli kutunun anahtar kümesi bu listeyle birebir aynı.

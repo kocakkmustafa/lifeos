@@ -449,7 +449,8 @@ class FinanceWriteRepositoryImpl
     final present =
         await (db.selectOnly(db.financeTransactions)
               ..addColumns([db.financeTransactions.id])
-              ..where(db.financeTransactions.id.isIn(ids)))
+              ..where(db.financeTransactions.id.isIn(ids))
+              ..where(db.financeTransactions.ownerRef.equals(owner.ref)))
             .get();
     owner.check();
     final stored = {
