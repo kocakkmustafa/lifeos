@@ -1,5 +1,6 @@
 import AppIntents
 import Flutter
+import ImageIO
 import UIKit
 import Vision
 import WatchConnectivity
@@ -343,6 +344,16 @@ private final class ImageTextBridge: NSObject, FlutterPlugin {
     }
   }
 
+  private static func orientation(of url: URL) -> CGImagePropertyOrientation {
+    guard let source = CGImageSourceCreateWithURL(url as CFURL, nil),
+      let props = CGImageSourceCopyPropertiesAtIndex(source, 0, nil)
+        as? [CFString: Any],
+      let raw = props[kCGImagePropertyOrientation] as? UInt32,
+      let value = CGImagePropertyOrientation(rawValue: raw)
+    else { return .up }
+    return value
+  }
+
   private static func recognize(url: URL, region: CGRect) -> [String]? {
     guard !region.isNull, region.width > 0, region.height > 0 else { return [] }
     let request = VNRecognizeTextRequest()
@@ -351,7 +362,10 @@ private final class ImageTextBridge: NSObject, FlutterPlugin {
     request.usesLanguageCorrection = false
     request.automaticallyDetectsLanguage = true
     request.regionOfInterest = region
-    let handler = VNImageRequestHandler(url: url, options: [:])
+    // The crop was drawn on the photo as shown (its EXIF orientation
+    // applied); Vision gets the same orientation, so the part matches.
+    let handler = VNImageRequestHandler(
+      url: url, orientation: Self.orientation(of: url), options: [:])
     do {
       try handler.perform([request])
     } catch {

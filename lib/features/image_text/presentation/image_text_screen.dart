@@ -53,8 +53,17 @@ class _ImageTextScreenState extends ConsumerState<ImageTextScreen> {
     for (final c in _lines) {
       c.dispose();
     }
-    unawaited(_session.release());
+    _evict();
+    unawaited(_session.close());
     super.dispose();
+  }
+
+  /// The decoded photo leaves the image cache with the file.
+  String? _shown;
+  void _evict() {
+    final path = _shown;
+    _shown = null;
+    if (path != null) unawaited(FileImage(File(path)).evict());
   }
 
   void _stopImage() {
@@ -66,6 +75,8 @@ class _ImageTextScreenState extends ConsumerState<ImageTextScreen> {
 
   void _watchImageSize(String path) {
     _stopImage();
+    _evict();
+    _shown = path;
     _imageSize = null;
     final stream = FileImage(File(path)).resolve(ImageConfiguration.empty);
     final listener = ImageStreamListener((info, _) {
@@ -97,8 +108,11 @@ class _ImageTextScreenState extends ConsumerState<ImageTextScreen> {
         setState(() => _phase = _Phase.unavailable);
       case ImageTextPick.cancelled:
       case ImageTextPick.dropped:
+        // The photo before was let go when the picker opened.
+        _evict();
         setState(() {
-          _phase = _session.photoPath == null ? _Phase.idle : _Phase.read;
+          _clearLines();
+          _phase = _Phase.idle;
         });
     }
   }
@@ -138,6 +152,16 @@ class _ImageTextScreenState extends ConsumerState<ImageTextScreen> {
   }
 
   void _use() {
+    // Another account meanwhile: its text never lands in this account.
+    if (!_session.stillOwned) {
+      _evict();
+      unawaited(_session.release());
+      setState(() {
+        _clearLines();
+        _phase = _Phase.idle;
+      });
+      return;
+    }
     final text = keptText(_lines.map((c) => c.text));
     if (text.isEmpty) return;
     Navigator.of(context).pop(text);

@@ -51,6 +51,7 @@ class ImageTextSession {
   String? _path;
   String? _ownerAtPick;
   int _turn = 0;
+  bool _closed = false;
 
   /// The photo being read, or null.
   String? get photoPath => _path;
@@ -59,11 +60,21 @@ class ImageTextSession {
 
   bool _stillSame(String owner) => owner == _owner() && !_wiping();
 
+  /// True while the photo on screen and its text still belong to the
+  /// signed-in account (checked again before the text is used).
+  bool get stillOwned {
+    final owner = _ownerAtPick;
+    return owner != null && _stillSame(owner);
+  }
+
   /// Asks for a photo. The one read before is let go first. On a phone
   /// that cannot read, no photo is asked for at all.
   Future<ImageTextPick> pick({required bool gallery}) async {
     if (!_reader.available) return ImageTextPick.unavailable;
+    if (_closed) return ImageTextPick.dropped;
     await release();
+    // Closed while the last photo was let go: no picker any more.
+    if (_closed) return ImageTextPick.dropped;
     final turn = ++_turn;
     final owner = _owner();
     final String? path;
@@ -73,7 +84,7 @@ class ImageTextSession {
       return ImageTextPick.cancelled;
     }
     if (path == null) return ImageTextPick.cancelled;
-    if (turn != _turn || !_stillSame(owner)) {
+    if (_closed || turn != _turn || !_stillSame(owner)) {
       await _release(path);
       return ImageTextPick.dropped;
     }
@@ -104,6 +115,13 @@ class ImageTextSession {
       return null;
     }
     return result;
+  }
+
+  /// The screen is gone: the photo is let go, and a picker still open
+  /// gives its photo straight back to [release].
+  Future<void> close() {
+    _closed = true;
+    return release();
   }
 
   /// Lets the photo go (deleted when it is the app's own copy).

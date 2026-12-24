@@ -169,6 +169,48 @@ void main() {
       expect(released, isEmpty);
     });
 
+    test('closed while the last photo is let go: no picker opens', () async {
+      final photos = _Photos('/t/two.jpg');
+      late ImageTextSession s;
+      s = ImageTextSession(
+        photos: photos.call,
+        reader: _Reader(),
+        owner: () => owner,
+        release: (p) async {
+          released.add(p);
+          if (p == '/t/one.jpg') await s.close();
+        },
+        wiping: () => wiping,
+      );
+      photos.next = '/t/one.jpg';
+      await s.pick(gallery: true);
+      photos.next = '/t/two.jpg';
+      expect(await s.pick(gallery: true), ImageTextPick.dropped);
+      expect(photos.asked, 1, reason: 'the closed screen asks for nothing');
+      expect(s.photoPath, isNull);
+    });
+
+    test('closed while the picker is open: its photo goes at once', () async {
+      late ImageTextSession s;
+      final photos = _Photos('/t/p.jpg')..during = () => s.close();
+      s = make(photos, _Reader());
+      expect(await s.pick(gallery: true), ImageTextPick.dropped);
+      expect(released, ['/t/p.jpg']);
+      expect(s.photoPath, isNull);
+    });
+
+    test('stillOwned turns false after an account switch or a wipe', () async {
+      final s = make(_Photos('/t/p.jpg'), _Reader());
+      expect(s.stillOwned, isFalse, reason: 'no photo yet');
+      await s.pick(gallery: true);
+      expect(s.stillOwned, isTrue);
+      owner = 'u:b';
+      expect(s.stillOwned, isFalse);
+      owner = 'u:a';
+      wiping = true;
+      expect(s.stillOwned, isFalse);
+    });
+
     test('cancel keeps nothing new', () async {
       final s = make(_Photos(null), _Reader());
       expect(await s.pick(gallery: true), ImageTextPick.cancelled);

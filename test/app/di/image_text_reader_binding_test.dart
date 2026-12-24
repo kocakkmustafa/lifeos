@@ -98,6 +98,7 @@ void main() {
       photos,
       reader: imageTextReaderFor(on: true, platform: TargetPlatform.iOS),
     );
+    addTearDown(c.dispose);
     expect(c.read(imageTextReaderProvider), isA<PlatformImageTextReader>());
     expect(c.read(imageTextEntryProvider), isTrue);
     final s = c.read(imageTextSessionFactoryProvider)();

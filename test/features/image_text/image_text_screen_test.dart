@@ -13,6 +13,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 
 import 'package:lifeos/app/di/image_text_reader_binding.dart';
+import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/features/brain/integrations/capture_services.dart';
 import 'package:lifeos/features/today/presentation/screens/ai_journal_entry_screen.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
@@ -219,6 +220,42 @@ void main() {
       }
     });
     expect(photo.existsSync(), isFalse);
+  });
+
+  testWidgets('another account before "use": its text never lands', (
+    tester,
+  ) async {
+    addTearDown(() => ScopeService.setCurrentUserId(null));
+    ScopeService.setCurrentUserId('owner-a');
+    await pump(
+      tester,
+      photos: _Photos(photo.path),
+      platform: TargetPlatform.iOS,
+    );
+    await tester.tap(find.byKey(const Key('aiJournal.readPhoto')));
+    await tester.pumpAndSettle();
+    await tester.runAsync(() async {
+      await tester.tap(find.byKey(const Key('imageText.gallery')));
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+    });
+    await tester.pumpAndSettle();
+    expect(find.text('Milk 12,58'), findsOneWidget);
+    ScopeService.setCurrentUserId('owner-b');
+    await tester.ensureVisible(find.byKey(const Key('imageText.use')));
+    await tester.tap(find.byKey(const Key('imageText.use')));
+    await tester.pumpAndSettle();
+    expect(find.text('Milk 12,58'), findsNothing);
+    expect(find.text('Text from a photo'), findsOneWidget);
+    await tester.runAsync(() async {
+      for (var i = 0; i < 50 && photo.existsSync(); i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+      }
+    });
+    expect(photo.existsSync(), isFalse);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    final field = tester.widget<TextField>(find.byType(TextField));
+    expect(field.controller!.text, isEmpty);
   });
 
   testWidgets('Android: says it cannot read, asks for no photo', (

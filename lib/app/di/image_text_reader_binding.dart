@@ -37,7 +37,7 @@ final imageTextEntryProvider = Provider<bool>(
 );
 
 /// Makes the reading of one open screen. The screen owns it and lets its
-/// photo go when it closes ([ImageTextSession.release]).
+/// photo go when it closes ([ImageTextSession.close]).
 final imageTextSessionFactoryProvider = Provider<ImageTextSession Function()>(
   (ref) => () {
     final photos = ref.read(photoCaptureServiceProvider);
