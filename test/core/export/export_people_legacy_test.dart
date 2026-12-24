@@ -58,4 +58,24 @@ void main() {
     expect(b, contains('PEOPLE-B'));
     expect(b, isNot(contains('PEOPLE-BARE')));
   });
+
+  test('a card of a take-over cut in the middle is exported once', () async {
+    final main = Hive.box<dynamic>('lifeos');
+    Map<String, Object?> card(String id) => {
+      'id': id,
+      'name': 'NAME-$id',
+      'isRole': false,
+      'createdAt': '2026-10-01T00:00:00.000Z',
+      'mentions': <Object>[],
+    };
+    await main.put(PeopleCardKeys.legacyKey, [card('c1'), card('c2')]);
+    await main.put(PeopleCardKeys.keyOf('acct-a'), [card('c1')]);
+    await HiveService.writeAppMeta({
+      ...?HiveService.readAppMeta(),
+      GuestDataClaim.memoryLegacyMetaKey: {'owner': 'acct-a'},
+    });
+    final a = await exportOf('acct-a');
+    expect('NAME-c1'.allMatches(a), hasLength(1));
+    expect('NAME-c2'.allMatches(a), hasLength(1));
+  });
 }

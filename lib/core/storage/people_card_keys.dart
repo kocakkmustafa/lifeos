@@ -84,6 +84,18 @@ abstract final class PeopleCardKeys {
     };
   }
 
+  /// The bare key's value without the cards [scope]'s own key already holds
+  /// (a take-over cut before the bare key was rewritten); for the export.
+  static Object? bareNotTakenOver(Box<dynamic> box, String scope) {
+    final raw = box.get(legacyKey);
+    if (raw is! List) return raw;
+    final mine = {for (final c in _cards(box.get(keyOf(scope)))) c['id']};
+    return [
+      for (final m in raw)
+        if (m is! Map || !mine.contains(m['id'])) m,
+    ];
+  }
+
   /// Writes [cards] as [scope]'s, as [read] would show them: a bare card the
   /// guest edits in place stays in the bare key; everything else goes to the
   /// owner's key. Bare entries that are not readable cards stay untouched.

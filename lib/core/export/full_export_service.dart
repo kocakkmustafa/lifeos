@@ -711,7 +711,10 @@ class FullExportService {
       items.add({
         'key': codec.encode(key),
         'value': codec.encode(
-          PersonalMetaBox.exportable(name, box.get(key), accountScope),
+          name == 'lifeos' && key == PeopleCardKeys.legacyKey
+              // L2-083: a card already taken over is exported once.
+              ? PeopleCardKeys.bareNotTakenOver(box, accountScope)
+              : PersonalMetaBox.exportable(name, box.get(key), accountScope),
         ),
       });
     }
