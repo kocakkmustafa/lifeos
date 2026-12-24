@@ -84,6 +84,26 @@ Map<String, Map<String, double>> syntheticSeries(BenchSize size) {
   return byKind;
 }
 
+/// The confidence family alone, built from the public core the way the scan
+/// builds it: same-day pairs once, lagged pairs both ways, BH-FDR over all.
+List<LagTestResult> confidenceFamily(
+  List<String> kinds,
+  Map<String, Map<String, double>> byKind,
+) {
+  final days = {for (final k in kinds) k: DaySeries.of(byKind[k]!)};
+  final tests = <LagTestResult>[];
+  for (var i = 0; i < kinds.length; i++) {
+    for (var j = 0; j < kinds.length; j++) {
+      if (i == j) continue;
+      for (final lag in kInsightLags) {
+        if (lag == 0 && i > j) continue;
+        tests.add(assessLagDays(days[kinds[i]]!, days[kinds[j]]!, lag));
+      }
+    }
+  }
+  return applyFdr(tests);
+}
+
 Future<BenchResult> measure(BenchSize size, {int runs = 7}) async {
   final byKind = syntheticSeries(size);
   final kinds = byKind.keys.toList();
@@ -101,11 +121,7 @@ Future<BenchResult> measure(BenchSize size, {int runs = 7}) async {
     final scan = await svc.scanV2(kinds);
     sw.stop();
     final fw = Stopwatch()..start();
-    final family = BrainInsightService.confidenceFamilyForLags(
-      kinds,
-      byKind,
-      kInsightLags,
-    );
+    final family = confidenceFamily(kinds, byKind);
     fw.stop();
     cards = scan.insights.length;
     tests = family.length;
