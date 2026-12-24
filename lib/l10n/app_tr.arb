@@ -6782,7 +6782,7 @@
   "stripInvalid": "Bu geçerli bir değer değil.",
   "stripFixCancel": "İptal",
   "stripFixDone": "Tamam",
-  "chatUndone": "Geri alındı: {n} kayıt kaldırıldı.",
+  "chatUndone": "{n, plural, =1{Geri alındı: 1 kayıt kaldırıldı.} other{Geri alındı: {n} kayıt kaldırıldı.}}",
   "chatSendNoteAgain": "Yeniden gönder",
   "chatPendingMaybeSaved": "Bu not kaydedilmiş olabilir (kaydedilirken uygulama kapandı): \"{text}\". Kontrol et, sonra yeniden gönder ya da sil.",
   "stripKeepSeparately": "Ayrı tut",

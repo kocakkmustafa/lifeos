@@ -6914,7 +6914,7 @@
   "stripInvalid": "올바른 값이 아닙니다.",
   "stripFixCancel": "취소",
   "stripFixDone": "완료",
-  "chatUndone": "취소됨: 기록 {n}개를 되돌렸습니다.",
+  "chatUndone": "{n, plural, =1{취소됨: 기록 1개를 되돌렸습니다.} other{취소됨: 기록 {n}개를 되돌렸습니다.}}",
   "chatSendNoteAgain": "다시 보내기",
   "chatPendingMaybeSaved": "이 메모는 이미 저장되었을 수 있어요(저장 중에 앱이 닫혔어요): \"{text}\". 확인한 뒤 다시 보내거나 삭제하세요.",
   "stripKeepSeparately": "따로 두기",

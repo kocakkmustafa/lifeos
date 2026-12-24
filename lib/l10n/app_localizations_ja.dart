@@ -16107,7 +16107,13 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String chatUndone(int n) {
-    return '元に戻しました：$n件の記録を取り消しました。';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '元に戻しました：$n件の記録を取り消しました。',
+      one: '元に戻しました：1件の記録を取り消しました。',
+    );
+    return '$_temp0';
   }
 
   @override

@@ -16529,7 +16529,13 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String chatUndone(int n) {
-    return 'Geri alındı: $n kayıt kaldırıldı.';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Geri alındı: $n kayıt kaldırıldı.',
+      one: 'Geri alındı: 1 kayıt kaldırıldı.',
+    );
+    return '$_temp0';
   }
 
   @override

@@ -16612,7 +16612,16 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String chatUndone(int n) {
-    return 'تم التراجع: أزيلت $n سجلات.';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'تم التراجع: أزيل $n سجل.',
+      many: 'تم التراجع: أزيل $n سجلًا.',
+      few: 'تم التراجع: أزيلت $n سجلات.',
+      two: 'تم التراجع: أزيل سجلان.',
+      one: 'تم التراجع: أزيل سجل واحد.',
+    );
+    return '$_temp0';
   }
 
   @override

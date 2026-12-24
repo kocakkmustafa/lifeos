@@ -16628,7 +16628,13 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String chatUndone(int n) {
-    return 'पूर्ववत: $n प्रविष्टियाँ हटाई गईं।';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'पूर्ववत: $n प्रविष्टियाँ हटाई गईं।',
+      one: 'पूर्ववत: 1 प्रविष्टि हटाई गई।',
+    );
+    return '$_temp0';
   }
 
   @override

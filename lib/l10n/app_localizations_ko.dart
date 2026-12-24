@@ -16167,7 +16167,13 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String chatUndone(int n) {
-    return '취소됨: 기록 $n개를 되돌렸습니다.';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '취소됨: 기록 $n개를 되돌렸습니다.',
+      one: '취소됨: 기록 1개를 되돌렸습니다.',
+    );
+    return '$_temp0';
   }
 
   @override

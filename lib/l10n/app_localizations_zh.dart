@@ -15929,7 +15929,13 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String chatUndone(int n) {
-    return '已撤销：撤回了 $n 条记录。';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '已撤销：撤回了 $n 条记录。',
+      one: '已撤销：撤回了 1 条记录。',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -31930,7 +31936,13 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String chatUndone(int n) {
-    return '已撤销：撤回了 $n 条记录。';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '已撤销：撤回了 $n 条记录。',
+      one: '已撤销：撤回了 1 条记录。',
+    );
+    return '$_temp0';
   }
 
   @override

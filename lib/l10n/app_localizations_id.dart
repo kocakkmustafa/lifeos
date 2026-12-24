@@ -16652,7 +16652,13 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String chatUndone(int n) {
-    return 'Diurungkan: $n catatan dihapus.';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Diurungkan: $n catatan dihapus.',
+      one: 'Diurungkan: 1 catatan dihapus.',
+    );
+    return '$_temp0';
   }
 
   @override

@@ -6914,7 +6914,7 @@
   "stripInvalid": "有効な値ではありません。",
   "stripFixCancel": "キャンセル",
   "stripFixDone": "完了",
-  "chatUndone": "元に戻しました：{n}件の記録を取り消しました。",
+  "chatUndone": "{n, plural, =1{元に戻しました：1件の記録を取り消しました。} other{元に戻しました：{n}件の記録を取り消しました。}}",
   "chatSendNoteAgain": "もう一度送る",
   "chatPendingMaybeSaved": "このメモは保存済みかもしれません（保存中にアプリが閉じました）：「{text}」。確認してから、もう一度送るか削除してください。",
   "stripKeepSeparately": "別々に残す",
