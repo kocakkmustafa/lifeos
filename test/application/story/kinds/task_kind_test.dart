@@ -808,4 +808,39 @@ void main() {
       expect(record?.state, TaskState.done);
     });
   });
+
+  group('review round 2', () {
+    TaskProposal? one(String text, {String lang = 'tr', DateTime? at}) {
+      final all = proposeAll(
+        kind,
+        story(text, lang: lang, at: at),
+        at: at,
+      );
+      return all.isEmpty ? null : all.single;
+    }
+
+    test('R2-1 a negated plan is no task', () {
+      for (final (text, lang) in [
+        ('I will not call mom tomorrow', 'en'),
+        ("I'll never call him again", 'en'),
+        ("I won't call the bank tomorrow", 'en'),
+        ('Yarın raporu yazmayacağım', 'tr'),
+        ("Yarın Ahmet'i aramayacağım", 'tr'),
+        ('Tatlı yememeliyim', 'tr'),
+        ('Bir daha kahve içmemeliyim', 'tr'),
+        ('Ich werde morgen nicht arbeiten', 'de'),
+        ('Ich werde morgen keinen Kuchen kaufen', 'de'),
+        ('Mañana nunca voy a llamar a Juan', 'es'),
+      ]) {
+        expect(one(text, lang: lang), isNull, reason: text);
+      }
+      // A plain plan and "don't forget to" stay tasks.
+      expect(
+        one("don't forget to call mom tomorrow", lang: 'en')?.titleValue,
+        'call mom',
+      );
+      expect(one('Yarın raporu yazacağım')?.titleValue, 'raporu yazacağım');
+      expect(one('namaz kılacağım')?.titleValue, 'namaz kılacağım');
+    });
+  });
 }

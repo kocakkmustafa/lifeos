@@ -225,6 +225,30 @@ final _notMine = _re(
   r'möchte|quiero|meta|objetivo|ojalá',
 );
 
+/// A negated plan of the person: "I will not", "never", "won't";
+/// "don't forget to" is no negation.
+final _enNot = _re(r"not|never|no longer|cannot|\p{L}+n't");
+final _enDontForget = _re(r"don't forget");
+final _deNot = _re(r'nicht|nie|niemals|kein\p{L}*');
+final _esNot = _re(r'no|nunca|jamás|jamas');
+
+/// Turkish negation in a verb (folded): "-mayacağım", "-memeli", "-maz".
+final _trNot = RegExp(r'(?:ma|me)(?:yacak|yacag|yecek|yeceg|mali|meli)');
+final _trNotAorist = RegExp(r'^\p{L}{2,}m[ae]z$', unicode: true);
+const _trNotAoristNouns = {'namaz'};
+
+bool _negated(String low, String language) => switch (language) {
+  'en' => _enNot.hasMatch(low.replaceAll(_enDontForget, '')),
+  'de' => _deNot.hasMatch(low),
+  'es' => _esNot.hasMatch(low),
+  'tr' => _words(low).any(
+    (w) =>
+        _trNot.hasMatch(w.$3) ||
+        (_trNotAorist.hasMatch(w.$3) && !_trNotAoristNouns.contains(w.$3)),
+  ),
+  _ => false,
+};
+
 /// A Turkish condition: "yağarsa", "gelirse", "olursa".
 final _trIf = _re(r'\p{L}+(?:[ıiuü]?r|[ae]r)(?:sa|se)(?:m|n|k|nız|niz)?');
 
@@ -529,6 +553,7 @@ TaskReading? readTask(
   final low = taskLower(text, tr: language == 'tr');
   if (_notMine.hasMatch(low)) return null;
   if (language == 'tr' && _trIf.hasMatch(low)) return null;
+  if (_negated(low, language)) return null;
   final day = readTaskDay(low, today, carried: carriedWeek);
   final phrase = <(int, int)>[];
   for (final w in dayPhrase.split(' ')) {
