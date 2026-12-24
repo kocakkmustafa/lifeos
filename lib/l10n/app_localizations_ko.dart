@@ -16159,6 +16159,15 @@ class AppLocalizationsKo extends AppLocalizations {
   String get storyBodyNeck => '목';
 
   @override
+  String get storyVitalsPulse => '맥박';
+
+  @override
+  String get storyVitalsRestingPulse => '안정 시 맥박';
+
+  @override
+  String get storyVitalsPressure => '혈압';
+
+  @override
   String get srcStateNotConnected => '연결되지 않음';
 
   @override

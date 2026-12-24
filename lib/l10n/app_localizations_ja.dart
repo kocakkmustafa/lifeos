@@ -16099,6 +16099,15 @@ class AppLocalizationsJa extends AppLocalizations {
   String get storyBodyNeck => '首回り';
 
   @override
+  String get storyVitalsPulse => '脈拍';
+
+  @override
+  String get storyVitalsRestingPulse => '安静時脈拍';
+
+  @override
+  String get storyVitalsPressure => '血圧';
+
+  @override
   String get srcStateNotConnected => '未接続';
 
   @override

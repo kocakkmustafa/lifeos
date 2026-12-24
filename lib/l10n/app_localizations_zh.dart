@@ -15917,6 +15917,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get storyBodyNeck => '颈围';
 
   @override
+  String get storyVitalsPulse => '脉搏';
+
+  @override
+  String get storyVitalsRestingPulse => '静息脉搏';
+
+  @override
+  String get storyVitalsPressure => '血压';
+
+  @override
   String get srcStateNotConnected => '未连接';
 
   @override
@@ -32228,6 +32237,15 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get storyBodyNeck => '颈围';
+
+  @override
+  String get storyVitalsPulse => '脉搏';
+
+  @override
+  String get storyVitalsRestingPulse => '静息脉搏';
+
+  @override
+  String get storyVitalsPressure => '血压';
 
   @override
   String get srcStateNotConnected => '未连接';
