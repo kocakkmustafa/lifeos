@@ -493,6 +493,9 @@ void main() {
         ('Haftaya 70 kiloya inmek istiyorum', 'tr'),
         ('I want to learn French next week', 'en'),
         ('Tomorrow will be sunny', 'en'),
+        ('call mom if it rains', 'en'),
+        ('Hedefim: her gün kitap oku', 'tr'),
+        ('yağmur yağarsa annemi ara', 'tr'),
       ]) {
         expect(one(text, lang: lang), isNull, reason: text);
       }
