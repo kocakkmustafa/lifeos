@@ -6998,5 +6998,13 @@
   "storySubscriptionNoDay": "未说明扣费日；在你填写之前保持为空。",
   "storyStudyTypeCourse": "课程",
   "storyStudyTypeBook": "书",
-  "storyStudyNameTooLong": "名称太长。最多使用 80 个字符。"
+  "storyStudyNameTooLong": "名称太长。最多使用 80 个字符。",
+  "srcErrSignRule": "选择此对账单如何表示支出：用负号还是正号。",
+  "srcErrCurrency": "选择此对账单的币种。",
+  "srcErrEncrypted": "此文件受密码保护。未读取任何内容。",
+  "srcErrNotStatement": "无法将此文件作为对账单读取。没有任何更改。",
+  "srcErrNoTextPdf": "此 PDF 没有文字，看起来是扫描件。未读取任何内容。",
+  "srcErrTooLarge": "此文件太大。未读取任何内容。",
+  "srcErrAccount": "选择此对账单属于哪个账户。",
+  "srcErrDateOrder": "选择此对账单的日期写法：先日还是先月。"
 }

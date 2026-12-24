@@ -16956,4 +16956,33 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get storyStudyNameTooLong =>
       'यह नाम बहुत लंबा है। अधिकतम 80 अक्षर रखें।';
+
+  @override
+  String get srcErrSignRule =>
+      'चुनें कि यह स्टेटमेंट बाहर जाने वाला पैसा कैसे दिखाता है: माइनस से या प्लस से।';
+
+  @override
+  String get srcErrCurrency => 'इस स्टेटमेंट की मुद्रा चुनें।';
+
+  @override
+  String get srcErrEncrypted =>
+      'यह फ़ाइल पासवर्ड से सुरक्षित है। कुछ भी नहीं पढ़ा गया।';
+
+  @override
+  String get srcErrNotStatement =>
+      'यह फ़ाइल स्टेटमेंट के रूप में नहीं पढ़ी जा सकी। कुछ नहीं बदला।';
+
+  @override
+  String get srcErrNoTextPdf =>
+      'इस PDF में कोई टेक्स्ट नहीं है, यह स्कैन जैसी लगती है। कुछ भी नहीं पढ़ा गया।';
+
+  @override
+  String get srcErrTooLarge => 'यह फ़ाइल बहुत बड़ी है। कुछ भी नहीं पढ़ा गया।';
+
+  @override
+  String get srcErrAccount => 'चुनें कि यह स्टेटमेंट किस खाते का है।';
+
+  @override
+  String get srcErrDateOrder =>
+      'चुनें कि इस स्टेटमेंट की तारीखें कैसे लिखी हैं: पहले दिन या पहले महीना।';
 }

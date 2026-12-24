@@ -16941,4 +16941,33 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get storyStudyNameTooLong =>
       'هذا الاسم طويل جدًا. استخدم 80 حرفًا على الأكثر.';
+
+  @override
+  String get srcErrSignRule =>
+      'اختر كيف يُظهر هذا الكشف المال الخارج: بعلامة ناقص أم بعلامة زائد.';
+
+  @override
+  String get srcErrCurrency => 'اختر عملة هذا الكشف.';
+
+  @override
+  String get srcErrEncrypted =>
+      'هذا الملف محمي بكلمة مرور. لم تتم قراءة أي شيء.';
+
+  @override
+  String get srcErrNotStatement =>
+      'تعذرت قراءة هذا الملف ككشف حساب. لم يتغير شيء.';
+
+  @override
+  String get srcErrNoTextPdf =>
+      'لا يحتوي ملف PDF هذا على نص، يبدو أنه صورة ممسوحة. لم تتم قراءة أي شيء.';
+
+  @override
+  String get srcErrTooLarge => 'هذا الملف كبير جدًا. لم تتم قراءة أي شيء.';
+
+  @override
+  String get srcErrAccount => 'اختر الحساب الذي يخصه هذا الكشف.';
+
+  @override
+  String get srcErrDateOrder =>
+      'اختر كيف كُتبت تواريخ هذا الكشف: اليوم أولاً أم الشهر أولاً.';
 }

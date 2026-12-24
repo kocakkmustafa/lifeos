@@ -113,3 +113,36 @@ class JournalSourceMemory implements SourceMemory {
     return (s.substring(0, cut), attempt);
   }
 }
+
+/// Which of [journalIds] of [ownerRef] have an applied undo row of the same
+/// owner (`RunHeldSourceMemory` asks it for the runs of a file source).
+Future<Set<String>> undoneJournalIds(
+  AppDatabase db,
+  String ownerRef,
+  Set<String> journalIds,
+) async {
+  if (ownerRef.isEmpty || journalIds.isEmpty) return const {};
+  final ids = journalIds.toList();
+  final out = <String>{};
+  // SQLite allows a limited number of variables per statement.
+  for (var i = 0; i < ids.length; i += 500) {
+    final part = ids.sublist(i, i + 500 > ids.length ? ids.length : i + 500);
+    final rows = await db
+        .customSelect(
+          'SELECT u.undo_of AS id FROM write_journals u '
+          'WHERE u.owner_ref = ? AND u.status = ? AND u.undo_of IN '
+          '(${List.filled(part.length, '?').join(',')})',
+          variables: [
+            Variable.withString(ownerRef),
+            Variable.withString(JournalStatus.applied.name),
+            for (final j in part) Variable.withString(j),
+          ],
+          readsFrom: {db.writeJournals},
+        )
+        .get();
+    for (final r in rows) {
+      out.add(r.read<String>('id'));
+    }
+  }
+  return out;
+}

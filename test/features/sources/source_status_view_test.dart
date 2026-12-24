@@ -3,6 +3,8 @@
 // every state has words in all fourteen languages.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lifeos/application/sources/bank_statement_adapter.dart';
+import 'package:lifeos/domain/compute/import_parsers/bank_statement_parser.dart';
 import 'package:lifeos/domain/sources/source_types.dart';
 import 'package:lifeos/features/sources/source_status_view.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
@@ -182,6 +184,81 @@ void main() {
         l.srcCounts(1, 2, 3, 4),
         allOf(contains('1'), contains('4')),
         reason: '$locale',
+      );
+    }
+  });
+
+  testWidgets('L2-155: a statement that was not read says why, in words the '
+      'person can act on; every reason has words in all languages', (t) async {
+    SourceStatus failed(String code) => SourceStatus(
+      sourceId: kBankCsvSourceId,
+      state: SourceState.error,
+      errorCode: code,
+    );
+    await t.pumpWidget(
+      _app(SourceStatusView(rows: [failed(BankReadError.signRuleNeeded)])),
+    );
+    expect(
+      find.text(
+        'Choose how this statement shows money out: with a minus or with a '
+        'plus.',
+      ),
+      findsOneWidget,
+    );
+    await t.pumpWidget(
+      _app(
+        SourceStatusView(rows: [failed(BankFileError.encrypted)]),
+        locale: const Locale('tr'),
+        scale: 2,
+      ),
+    );
+    expect(
+      find.text('Bu dosya parolayla korunuyor. Hiçbir şey okunmadı.'),
+      findsOneWidget,
+    );
+    expect(t.takeException(), isNull);
+    final en = await AppLocalizations.delegate.load(const Locale('en'));
+    expect(
+      sourceErrorText(en, failed(BankReadError.accountNeeded)),
+      en.srcErrAccount,
+    );
+    expect(
+      sourceErrorText(en, failed(BankReadError.dateOrderNeeded)),
+      en.srcErrDateOrder,
+    );
+
+    const codes = [
+      BankReadError.signRuleNeeded,
+      BankReadError.currencyNeeded,
+      BankReadError.accountNeeded,
+      BankReadError.dateOrderNeeded,
+      BankReadError.wrongFormat,
+      BankReadError.empty,
+      BankFileError.encrypted,
+      BankFileError.noTextInPdf,
+      BankFileError.tooLarge,
+      BankFileError.notText,
+      BankFileError.notPdf,
+      BankFileError.unreadable,
+    ];
+    for (final loc in AppLocalizations.supportedLocales) {
+      final l = await AppLocalizations.delegate.load(loc);
+      for (final c in codes) {
+        final w = sourceErrorText(l, failed(c));
+        expect(w, isNotNull, reason: '$loc $c');
+        expect(w!.trim(), isNotEmpty);
+      }
+      expect(
+        sourceErrorText(l, failed('read_failed')),
+        isNull,
+        reason: 'an unknown code keeps the words of the state',
+      );
+      expect(
+        sourceErrorText(
+          l,
+          const SourceStatus(sourceId: 'x', state: SourceState.ok),
+        ),
+        isNull,
       );
     }
   });

@@ -16413,4 +16413,28 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get storyStudyNameTooLong => '名前が長すぎます。80文字以内にしてください。';
+
+  @override
+  String get srcErrSignRule => 'この明細で出金がどう表されているか選んでください：マイナスかプラスか。';
+
+  @override
+  String get srcErrCurrency => 'この明細の通貨を選んでください。';
+
+  @override
+  String get srcErrEncrypted => 'このファイルはパスワードで保護されています。何も読み込んでいません。';
+
+  @override
+  String get srcErrNotStatement => 'このファイルは明細として読み込めませんでした。何も変わっていません。';
+
+  @override
+  String get srcErrNoTextPdf => 'このPDFにはテキストがなく、スキャン画像のようです。何も読み込んでいません。';
+
+  @override
+  String get srcErrTooLarge => 'このファイルは大きすぎます。何も読み込んでいません。';
+
+  @override
+  String get srcErrAccount => 'この明細がどの口座のものか選んでください。';
+
+  @override
+  String get srcErrDateOrder => 'この明細の日付の書き方を選んでください：日が先か月が先か。';
 }

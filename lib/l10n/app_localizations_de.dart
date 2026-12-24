@@ -17065,4 +17065,33 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get storyStudyNameTooLong =>
       'Dieser Name ist zu lang. Verwende höchstens 80 Zeichen.';
+
+  @override
+  String get srcErrSignRule =>
+      'Wähle, wie dieser Auszug ausgehendes Geld zeigt: mit Minus oder mit Plus.';
+
+  @override
+  String get srcErrCurrency => 'Wähle die Währung dieses Auszugs.';
+
+  @override
+  String get srcErrEncrypted =>
+      'Diese Datei ist mit einem Passwort geschützt. Nichts wurde gelesen.';
+
+  @override
+  String get srcErrNotStatement =>
+      'Diese Datei konnte nicht als Auszug gelesen werden. Nichts wurde geändert.';
+
+  @override
+  String get srcErrNoTextPdf =>
+      'Dieses PDF enthält keinen Text, es sieht wie ein Scan aus. Nichts wurde gelesen.';
+
+  @override
+  String get srcErrTooLarge => 'Diese Datei ist zu groß. Nichts wurde gelesen.';
+
+  @override
+  String get srcErrAccount => 'Wähle das Konto, zu dem dieser Auszug gehört.';
+
+  @override
+  String get srcErrDateOrder =>
+      'Wähle, wie die Daten dieses Auszugs geschrieben sind: Tag zuerst oder Monat zuerst.';
 }

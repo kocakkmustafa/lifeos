@@ -29612,6 +29612,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This name is too long. Use at most 80 characters.'**
   String get storyStudyNameTooLong;
+
+  /// L2-155: why a statement file was not read, under its source status row.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose how this statement shows money out: with a minus or with a plus.'**
+  String get srcErrSignRule;
+
+  /// L2-155: why a statement file was not read, under its source status row.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the currency of this statement.'**
+  String get srcErrCurrency;
+
+  /// L2-155: why a statement file was not read, under its source status row.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is protected with a password. Nothing was read.'**
+  String get srcErrEncrypted;
+
+  /// L2-155: why a statement file was not read, under its source status row.
+  ///
+  /// In en, this message translates to:
+  /// **'This file could not be read as a statement. Nothing changed.'**
+  String get srcErrNotStatement;
+
+  /// L2-155: why a statement file was not read, under its source status row.
+  ///
+  /// In en, this message translates to:
+  /// **'This PDF has no text, it looks like a scan. Nothing was read.'**
+  String get srcErrNoTextPdf;
+
+  /// L2-155: why a statement file was not read, under its source status row.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is too large. Nothing was read.'**
+  String get srcErrTooLarge;
+
+  /// L2-155: why a statement file was not read, under its source status row: the file names no account and none was chosen.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose which account this statement belongs to.'**
+  String get srcErrAccount;
+
+  /// L2-155: why a statement file was not read, under its source status row: the order of day and month in its dates is not clear.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose how the dates of this statement are written: day first or month first.'**
+  String get srcErrDateOrder;
 }
 
 class _AppLocalizationsDelegate

@@ -16228,6 +16228,30 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get storyStudyNameTooLong => '名称太长。最多使用 80 个字符。';
+
+  @override
+  String get srcErrSignRule => '选择此对账单如何表示支出：用负号还是正号。';
+
+  @override
+  String get srcErrCurrency => '选择此对账单的币种。';
+
+  @override
+  String get srcErrEncrypted => '此文件受密码保护。未读取任何内容。';
+
+  @override
+  String get srcErrNotStatement => '无法将此文件作为对账单读取。没有任何更改。';
+
+  @override
+  String get srcErrNoTextPdf => '此 PDF 没有文字，看起来是扫描件。未读取任何内容。';
+
+  @override
+  String get srcErrTooLarge => '此文件太大。未读取任何内容。';
+
+  @override
+  String get srcErrAccount => '选择此对账单属于哪个账户。';
+
+  @override
+  String get srcErrDateOrder => '选择此对账单的日期写法：先日还是先月。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -32454,4 +32478,28 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get storyStudyNameTooLong => '名称太长。最多使用 80 个字符。';
+
+  @override
+  String get srcErrSignRule => '选择此对账单如何表示支出：用负号还是正号。';
+
+  @override
+  String get srcErrCurrency => '选择此对账单的币种。';
+
+  @override
+  String get srcErrEncrypted => '此文件受密码保护。未读取任何内容。';
+
+  @override
+  String get srcErrNotStatement => '无法将此文件作为对账单读取。没有任何更改。';
+
+  @override
+  String get srcErrNoTextPdf => '此 PDF 没有文字，看起来是扫描件。未读取任何内容。';
+
+  @override
+  String get srcErrTooLarge => '此文件太大。未读取任何内容。';
+
+  @override
+  String get srcErrAccount => '选择此对账单属于哪个账户。';
+
+  @override
+  String get srcErrDateOrder => '选择此对账单的日期写法：先日还是先月。';
 }

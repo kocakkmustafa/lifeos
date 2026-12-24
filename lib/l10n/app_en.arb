@@ -8738,5 +8738,21 @@
   "storyStudyTypeBook": "Book",
   "@storyStudyTypeBook": {"description": "Chat suggestion strip, study session: what was studied is a book that was read."},
   "storyStudyNameTooLong": "This name is too long. Use at most 80 characters.",
-  "@storyStudyNameTooLong": {"description": "Chat suggestion strip, study session: the course or book name is longer than 80 characters and must be shortened before saving."}
+  "@storyStudyNameTooLong": {"description": "Chat suggestion strip, study session: the course or book name is longer than 80 characters and must be shortened before saving."},
+  "srcErrSignRule": "Choose how this statement shows money out: with a minus or with a plus.",
+  "@srcErrSignRule": {"description": "L2-155: why a statement file was not read, under its source status row."},
+  "srcErrCurrency": "Choose the currency of this statement.",
+  "@srcErrCurrency": {"description": "L2-155: why a statement file was not read, under its source status row."},
+  "srcErrEncrypted": "This file is protected with a password. Nothing was read.",
+  "@srcErrEncrypted": {"description": "L2-155: why a statement file was not read, under its source status row."},
+  "srcErrNotStatement": "This file could not be read as a statement. Nothing changed.",
+  "@srcErrNotStatement": {"description": "L2-155: why a statement file was not read, under its source status row."},
+  "srcErrNoTextPdf": "This PDF has no text, it looks like a scan. Nothing was read.",
+  "@srcErrNoTextPdf": {"description": "L2-155: why a statement file was not read, under its source status row."},
+  "srcErrTooLarge": "This file is too large. Nothing was read.",
+  "@srcErrTooLarge": {"description": "L2-155: why a statement file was not read, under its source status row."},
+  "srcErrAccount": "Choose which account this statement belongs to.",
+  "@srcErrAccount": {"description": "L2-155: why a statement file was not read, under its source status row: the file names no account and none was chosen."},
+  "srcErrDateOrder": "Choose how the dates of this statement are written: day first or month first.",
+  "@srcErrDateOrder": {"description": "L2-155: why a statement file was not read, under its source status row: the order of day and month in its dates is not clear."}
 }

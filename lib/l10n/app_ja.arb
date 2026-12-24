@@ -6998,5 +6998,13 @@
   "storySubscriptionNoDay": "請求日は言われていません。入力するまで空のままです。",
   "storyStudyTypeCourse": "講座",
   "storyStudyTypeBook": "本",
-  "storyStudyNameTooLong": "名前が長すぎます。80文字以内にしてください。"
+  "storyStudyNameTooLong": "名前が長すぎます。80文字以内にしてください。",
+  "srcErrSignRule": "この明細で出金がどう表されているか選んでください：マイナスかプラスか。",
+  "srcErrCurrency": "この明細の通貨を選んでください。",
+  "srcErrEncrypted": "このファイルはパスワードで保護されています。何も読み込んでいません。",
+  "srcErrNotStatement": "このファイルは明細として読み込めませんでした。何も変わっていません。",
+  "srcErrNoTextPdf": "このPDFにはテキストがなく、スキャン画像のようです。何も読み込んでいません。",
+  "srcErrTooLarge": "このファイルは大きすぎます。何も読み込んでいません。",
+  "srcErrAccount": "この明細がどの口座のものか選んでください。",
+  "srcErrDateOrder": "この明細の日付の書き方を選んでください：日が先か月が先か。"
 }

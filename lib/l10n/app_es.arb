@@ -6998,5 +6998,13 @@
   "storySubscriptionNoDay": "No se dijo el día de cobro; queda vacío hasta que lo indiques.",
   "storyStudyTypeCourse": "Curso",
   "storyStudyTypeBook": "Libro",
-  "storyStudyNameTooLong": "Este nombre es demasiado largo. Usa como máximo 80 caracteres."
+  "storyStudyNameTooLong": "Este nombre es demasiado largo. Usa como máximo 80 caracteres.",
+  "srcErrSignRule": "Elige cómo muestra este extracto el dinero que sale: con un menos o con un más.",
+  "srcErrCurrency": "Elige la moneda de este extracto.",
+  "srcErrEncrypted": "Este archivo está protegido con contraseña. No se leyó nada.",
+  "srcErrNotStatement": "Este archivo no se pudo leer como extracto. No cambió nada.",
+  "srcErrNoTextPdf": "Este PDF no tiene texto, parece un escaneo. No se leyó nada.",
+  "srcErrTooLarge": "Este archivo es demasiado grande. No se leyó nada.",
+  "srcErrAccount": "Elige la cuenta a la que pertenece este extracto.",
+  "srcErrDateOrder": "Elige cómo están escritas las fechas de este extracto: primero el día o primero el mes."
 }

@@ -17037,6 +17037,35 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get storyStudyNameTooLong =>
       'Este nome é longo demais. Use no máximo 80 caracteres.';
+
+  @override
+  String get srcErrSignRule =>
+      'Escolha como este extrato mostra o dinheiro que sai: com um menos ou com um mais.';
+
+  @override
+  String get srcErrCurrency => 'Escolha a moeda deste extrato.';
+
+  @override
+  String get srcErrEncrypted =>
+      'Este arquivo está protegido por senha. Nada foi lido.';
+
+  @override
+  String get srcErrNotStatement =>
+      'Este arquivo não pôde ser lido como extrato. Nada mudou.';
+
+  @override
+  String get srcErrNoTextPdf =>
+      'Este PDF não tem texto, parece uma digitalização. Nada foi lido.';
+
+  @override
+  String get srcErrTooLarge => 'Este arquivo é grande demais. Nada foi lido.';
+
+  @override
+  String get srcErrAccount => 'Escolha a conta a que pertence este extrato.';
+
+  @override
+  String get srcErrDateOrder =>
+      'Escolha como as datas deste extrato estão escritas: primeiro o dia ou primeiro o mês.';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -34072,4 +34101,33 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get storyStudyNameTooLong =>
       'Este nome é longo demais. Use no máximo 80 caracteres.';
+
+  @override
+  String get srcErrSignRule =>
+      'Escolha como este extrato mostra o dinheiro que sai: com um menos ou com um mais.';
+
+  @override
+  String get srcErrCurrency => 'Escolha a moeda deste extrato.';
+
+  @override
+  String get srcErrEncrypted =>
+      'Este arquivo está protegido por senha. Nada foi lido.';
+
+  @override
+  String get srcErrNotStatement =>
+      'Este arquivo não pôde ser lido como extrato. Nada mudou.';
+
+  @override
+  String get srcErrNoTextPdf =>
+      'Este PDF não tem texto, parece uma digitalização. Nada foi lido.';
+
+  @override
+  String get srcErrTooLarge => 'Este arquivo é grande demais. Nada foi lido.';
+
+  @override
+  String get srcErrAccount => 'Escolha a conta a que pertence este extrato.';
+
+  @override
+  String get srcErrDateOrder =>
+      'Escolha como as datas deste extrato estão escritas: primeiro o dia ou primeiro o mês.';
 }

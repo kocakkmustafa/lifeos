@@ -6998,5 +6998,13 @@
   "storySubscriptionNoDay": "Hari penagihan tidak disebut; tetap kosong sampai kamu mengisinya.",
   "storyStudyTypeCourse": "Kursus",
   "storyStudyTypeBook": "Buku",
-  "storyStudyNameTooLong": "Nama ini terlalu panjang. Gunakan paling banyak 80 karakter."
+  "storyStudyNameTooLong": "Nama ini terlalu panjang. Gunakan paling banyak 80 karakter.",
+  "srcErrSignRule": "Pilih cara laporan ini menunjukkan uang keluar: dengan minus atau dengan plus.",
+  "srcErrCurrency": "Pilih mata uang laporan ini.",
+  "srcErrEncrypted": "File ini dilindungi kata sandi. Tidak ada yang dibaca.",
+  "srcErrNotStatement": "File ini tidak dapat dibaca sebagai laporan rekening. Tidak ada yang berubah.",
+  "srcErrNoTextPdf": "PDF ini tidak berisi teks, tampaknya hasil pindaian. Tidak ada yang dibaca.",
+  "srcErrTooLarge": "File ini terlalu besar. Tidak ada yang dibaca.",
+  "srcErrAccount": "Pilih rekening pemilik laporan ini.",
+  "srcErrDateOrder": "Pilih cara tanggal di laporan ini ditulis: hari dulu atau bulan dulu."
 }

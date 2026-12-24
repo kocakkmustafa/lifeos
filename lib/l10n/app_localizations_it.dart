@@ -17083,4 +17083,35 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get storyStudyNameTooLong =>
       'Questo nome è troppo lungo. Usa al massimo 80 caratteri.';
+
+  @override
+  String get srcErrSignRule =>
+      'Scegli come questo estratto mostra il denaro in uscita: con un meno o con un più.';
+
+  @override
+  String get srcErrCurrency => 'Scegli la valuta di questo estratto.';
+
+  @override
+  String get srcErrEncrypted =>
+      'Questo file è protetto da password. Non è stato letto nulla.';
+
+  @override
+  String get srcErrNotStatement =>
+      'Questo file non può essere letto come estratto. Non è cambiato nulla.';
+
+  @override
+  String get srcErrNoTextPdf =>
+      'Questo PDF non contiene testo, sembra una scansione. Non è stato letto nulla.';
+
+  @override
+  String get srcErrTooLarge =>
+      'Questo file è troppo grande. Non è stato letto nulla.';
+
+  @override
+  String get srcErrAccount =>
+      'Scegli il conto a cui appartiene questo estratto.';
+
+  @override
+  String get srcErrDateOrder =>
+      'Scegli come sono scritte le date di questo estratto: prima il giorno o prima il mese.';
 }
