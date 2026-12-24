@@ -24,6 +24,8 @@ import 'package:lifeos/data/write_families/registry.dart';
 import 'package:lifeos/app/di/expense_port_binding.dart';
 import 'package:lifeos/app/di/measure_port_binding.dart';
 import 'package:lifeos/app/di/story_origin_binding.dart';
+import 'package:lifeos/app/di/story_strip_binding.dart';
+import 'package:lifeos/features/story/story_strip_assembly.dart';
 import 'package:lifeos/application/story/kinds/expense_kind.dart';
 import 'package:lifeos/application/story/kinds/measure_kind.dart';
 import 'package:lifeos/application/story/story_origin_store.dart';
@@ -70,6 +72,7 @@ class WriteGateRuntime {
     StoryOriginStores.current = null;
     ExpenseMovementPorts.current = null;
     MeasureEntryPorts.current = null;
+    StoryStripSources.clear();
   }
 
   /// Üretim bileşimi: Hive veri yürütücüsü (şifreli kutu açıcı) + Drift günlüğü
@@ -173,6 +176,8 @@ Future<WriteGateStartupResult?> startWriteGateRuntime(
     // L2-062: the expense and measure kinds meet their families.
     bindExpensePort(db);
     bindMeasurePort();
+    // L2-151: the strip of a surface reads this journal and the stored switch.
+    bindStoryStrip();
     RecordErasureHook.pendingFilter = rt.journal.recordIdsInJournal;
     RecordErasureHook.locker = recordEraseLocker;
     RecordWriteLock.locker = recordEraseLocker;

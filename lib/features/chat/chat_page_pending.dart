@@ -4,19 +4,8 @@ part of 'chat_page.dart';
 /// confirm strip of this surface (moved out of [_ChatPageState]; behaviour
 /// unchanged).
 extension _ChatPending on _ChatPageState {
-  static ConfirmStrip _newStrip() {
-    final kinds = StoryKinds.live();
-    return ConfirmStrip(
-      commit: StoryCommit(
-        kinds: kinds,
-        activeOwner: currentCaptureOwnerRef,
-        // The gate's journal reader comes with its journal; until then a
-        // repeated key is never answered "saved" (the item stays open).
-        isUndone: (_) async => throw UnsupportedError('journal reader'),
-      ),
-      kinds: kinds,
-    );
-  }
+  static ConfirmStrip _newStrip() =>
+      buildStoryStrip(activeOwner: currentCaptureOwnerRef);
 
   /// The confirm strip under the messages, at most 45 % of the screen.
   Widget _stripHost(ConfirmStrip strip) => ConstrainedBox(

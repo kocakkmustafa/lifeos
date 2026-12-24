@@ -14,6 +14,10 @@ import 'package:lifeos/features/story/confirm_strip_view.dart';
 import 'package:lifeos/features/story/story_surface.dart';
 import 'package:uuid/uuid.dart';
 
+// A surface that already imports this file builds its strip with it.
+export 'package:lifeos/features/story/story_strip_assembly.dart'
+    show buildStoryStrip;
+
 /// Makes the [StoryInput] of a sent text for [ownerRef].
 typedef StoryInputOf = StoryInput Function(String text, String ownerRef);
 

@@ -153,6 +153,14 @@ class DriftWriteJournalStore {
             ),
           );
 
+  /// L2-151: a row that undoes [journalId] exists (the entry was undone).
+  Future<bool> hasUndoOf(String journalId) async =>
+      await (_db.select(_db.writeJournals)
+            ..where((t) => t.undoOf.equals(journalId))
+            ..limit(1))
+          .getSingleOrNull() !=
+      null;
+
   /// [ids] içinden, günlükte HÂLÂ satırı bulunan kayıt kimlikleri (yalnız
   /// `recordId` okunur). Kalıcı silme süpürmesini sınırlar; parçalı sorgu
   /// (SQLite değişken sınırı).
