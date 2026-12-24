@@ -54,6 +54,10 @@ function ai_gateway_private.consent_is_current(text,text,integer) caller-rights
 function ai_gateway_private.consent_lock(uuid) caller-rights
 function ai_gateway_private.count_spend() owner-rights
 function ai_gateway_private.estimated_reserve(jsonb,integer) caller-rights service_role
+function ai_gateway_private.remember_used_trial() owner-rights
+function ai_gateway_private.trial_address(text) caller-rights
+function ai_gateway_private.trial_keys(uuid) owner-rights
+function ai_gateway_private.trial_used_before(uuid,timestamp with time zone) owner-rights service_role
 function mcp_private.copy_is_valid(text[],text,text) caller-rights
 function ops_private.accept_rights() owner-rights
 function ops_private.accept_send_job() owner-rights
@@ -215,6 +219,8 @@ table ai_gateway_private.requests service_role=rawd
 table ai_gateway_private.spend_days
 table ai_gateway_private.terminal_receipts service_role=ra
 table ai_gateway_private.totals service_role=r
+table ai_gateway_private.trial_key_secret
+table ai_gateway_private.used_trials
 table mcp_private.access_log service_role=r
 table mcp_private.clients
 table mcp_private.snapshots service_role=rd
@@ -251,6 +257,7 @@ trigger lifeos_erasure_guard BEFORE INSERT OR UPDATE ON public.tracker_entries F
 trigger lifeos_erasure_guard BEFORE INSERT OR UPDATE ON public.tracker_erasure_markers FOR EACH ROW EXECUTE FUNCTION public.lifeos_guard_erased_tracker_record()
 trigger lifeos_erasure_guard BEFORE INSERT OR UPDATE ON public.trackers FOR EACH ROW EXECUTE FUNCTION public.lifeos_guard_erased_tracker_record()
 trigger policy_version_changed BEFORE UPDATE ON ai_gateway_private.policy FOR EACH ROW EXECUTE FUNCTION ai_gateway_private.bump_policy_version()
+trigger remember_used_trial BEFORE DELETE ON auth.users FOR EACH ROW EXECUTE FUNCTION ai_gateway_private.remember_used_trial()
 trigger spend_counted AFTER INSERT OR UPDATE OF reserved_nano_usd, cost_nano_usd, created_at, plan ON ai_gateway_private.requests FOR EACH ROW EXECUTE FUNCTION ai_gateway_private.count_spend()
 trigger subscriptions_reject_stale_notification BEFORE UPDATE ON public.subscriptions FOR EACH ROW EXECUTE FUNCTION public.subscriptions_reject_stale_notification()
 trigger trg_encrypted_sync_records_forbid_user_id_change BEFORE UPDATE ON public.encrypted_sync_records FOR EACH ROW EXECUTE FUNCTION public.encrypted_sync_records_forbid_user_id_change()
