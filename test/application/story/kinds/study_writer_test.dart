@@ -26,8 +26,6 @@ import 'package:lifeos/domain/write_gate/journaled_write.dart';
 import 'package:lifeos/domain/write_gate/write_types.dart';
 import 'package:lifeos/features/education/domain/services/study_log_service.dart';
 
-import 'study_course_start_family.dart';
-
 final now = DateTime(2026, 3, 10, 21);
 const today = '2026-03-10';
 
@@ -96,7 +94,7 @@ void main() {
     cut = null;
     gate = DriftJournaledWriter(
       db,
-      families: writeFamilies(db, extra: [StudyCourseStartFamily(db)]),
+      families: writeFamilies(db),
       cutAt: (s) {
         if (s == cut) throw StateError('cut at ${s.name}');
       },

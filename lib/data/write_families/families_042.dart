@@ -33,6 +33,10 @@ abstract final class Kinds042 {
   static const studyLog = 'study_log';
   static const studyProgram = 'study_program';
 
+  /// A course with its sessions and plan rows as ONE record (record id = the
+  /// course id): the story's first session of a new course (L2-074).
+  static const studyCourseStart = 'study_course_start';
+
   /// The weekly study plan of one owner (all its weekly rows).
   static const studyWeekPlan = 'study_week_plan';
   static const educationProfile = 'education_profile';
@@ -144,6 +148,7 @@ List<TxFamily> families042(AppDatabase db) => [
     AssetReminderData.fromJson,
   ),
   _AssetFamily(db),
+  _StudyCourseStartFamily(db),
   _ProgramRunsFamily(db),
   _StudyWeekPlanFamily(db),
   _HealthDayFamily(db),
@@ -360,6 +365,74 @@ class _AssetFamily implements TxFamily {
     }
     for (final r in _list(state['reminders'])) {
       await _db.into(_db.assetReminders).insert(AssetReminderData.fromJson(r));
+    }
+  }
+}
+
+/// A course with its sessions and plan rows:
+/// `{"course": {...}, "logs": [...], "programs": [...]}` ordered by id, or
+/// null when none of it exists. An undo of the story's first session of a new
+/// course removes the course with it; the gate refuses it when anything of it
+/// changed after the write (a later session, an edit).
+class _StudyCourseStartFamily implements TxFamily {
+  _StudyCourseStartFamily(this._db);
+  final AppDatabase _db;
+
+  @override
+  String get kind => Kinds042.studyCourseStart;
+
+  @override
+  Future<Map<String, Object?>?> read(String recordId) async {
+    final course = await (_recordSelect(
+      _db,
+      _db.courses,
+    )..where((t) => t.id.equals(recordId))).getSingleOrNull();
+    final logs =
+        await (_recordSelect(_db, _db.studyDailyLogs)
+              ..where((t) => t.courseId.equals(recordId))
+              ..orderBy([(t) => OrderingTerm(expression: t.id)]))
+            .get();
+    final programs =
+        await (_recordSelect(_db, _db.studyPrograms)
+              ..where((t) => t.courseId.equals(recordId))
+              ..orderBy([(t) => OrderingTerm(expression: t.id)]))
+            .get();
+    if (course == null && logs.isEmpty && programs.isEmpty) return null;
+    return {
+      if (course != null) kTxOwnerField: course.ownerRef,
+      if (course != null) _ownerMark: _effective(course.ownerRef),
+      'course': course == null ? null : _json(course),
+      'logs': [for (final r in logs) _json(r)],
+      'programs': [for (final r in programs) _json(r)],
+    };
+  }
+
+  @override
+  Future<void> restore(String recordId, Map<String, Object?>? state) async {
+    await (_recordDelete(
+      _db,
+      _db.studyDailyLogs,
+    )..where((t) => t.courseId.equals(recordId))).go();
+    await (_recordDelete(
+      _db,
+      _db.studyPrograms,
+    )..where((t) => t.courseId.equals(recordId))).go();
+    await (_recordDelete(
+      _db,
+      _db.courses,
+    )..where((t) => t.id.equals(recordId))).go();
+    if (state == null) return;
+    final course = state['course'];
+    if (course is Map) {
+      await _db
+          .into(_db.courses)
+          .insert(CourseData.fromJson(Map<String, dynamic>.from(course)));
+    }
+    for (final r in _list(state['logs'])) {
+      await _db.into(_db.studyDailyLogs).insert(StudyDailyLogData.fromJson(r));
+    }
+    for (final r in _list(state['programs'])) {
+      await _db.into(_db.studyPrograms).insert(StudyProgramData.fromJson(r));
     }
   }
 }
