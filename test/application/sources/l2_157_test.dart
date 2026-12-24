@@ -418,6 +418,22 @@ void main() {
       final huge = await readAs(_zip({'A.json': big, 'B.json': big}));
       expect(huge.error, FileReadError.tooLarge);
       expect(huge.records, isEmpty);
+      // A header that writes a small size: only the real size catches it.
+      final liar = _zip({'L.json': ' ' * (51 * 1024 * 1024)});
+      final bd = ByteData.sublistView(liar.bytes);
+      for (var o = 0; o + 4 <= liar.bytes.length; o++) {
+        final sig = bd.getUint32(o, Endian.little);
+        if (sig == 0x04034b50) bd.setUint32(o + 22, 10, Endian.little);
+        if (sig == 0x02014b50) bd.setUint32(o + 24, 10, Endian.little);
+      }
+      // The archive reader refuses a size the header understates before the
+      // real size is summed; either answer takes nothing.
+      final lied = await readAs(liar);
+      expect(
+        lied.error,
+        isIn([FileReadError.unreadable, FileReadError.tooLarge]),
+      );
+      expect(lied.records, isEmpty);
       final files = await readAs(
         _zip({
           'Journal.json': _journal([_late]),

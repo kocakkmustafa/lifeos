@@ -91,7 +91,7 @@ class DayOneAdapter implements SourceAdapter {
     );
     final file = r.file;
     if (file == null) return failed(FileReadError.noFile);
-    final opened = _open(file.bytes);
+    final opened = _unpack(file.bytes);
     if (opened.error != null) return failed(opened.error!);
     final parse = parseDayOne(opened.json, others: opened.others);
     if (parse.error != null) return failed(parse.error!);
@@ -210,7 +210,7 @@ typedef _Opened = ({
 /// The JSON files of the export (decoded) and the names of its other files.
 /// Only the JSON files are unpacked; photos and other attachments are
 /// listed by name and never read.
-_Opened _open(Uint8List b) {
+_Opened _unpack(Uint8List b) {
   _Opened err(String e) => (json: const {}, others: const [], error: e);
   try {
     ImportFileGuard.checkFileSize(b.lengthInBytes);
