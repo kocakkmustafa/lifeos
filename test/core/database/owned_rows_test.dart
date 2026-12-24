@@ -647,4 +647,7 @@ const _explicitOwner = {
   // L2-045: the protected area is read by the owner key the caller names
   // (forOwner refuses ''), the unclaimed list only on the device.
   'lib/data/repositories/legacy_copy_store.dart',
+  // L2-092: the search index reads the owner it is asked for; in the app
+  // it answers only for the active owner (activeOwner of the provider).
+  'lib/core/search/search_index.dart',
 };

@@ -15289,6 +15289,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'J’ai reçu ta photo. La lecture d’enregistrements à partir d’images n’est pas encore connectée ; dis-moi ce qu’elle montre et je l’enregistre.';
 
   @override
+  String get chatPhotoLost =>
+      'Une photo choisie avant la fermeture de l\'app n\'a pas pu être gardée. Choisis-la à nouveau si tu en as encore besoin.';
+
+  @override
   String get chatVoiceStart => 'Dicter';
 
   @override
@@ -16779,6 +16783,15 @@ class AppLocalizationsFr extends AppLocalizations {
   String get storyBodyNeck => 'Cou';
 
   @override
+  String get storyVitalsPulse => 'Pouls';
+
+  @override
+  String get storyVitalsRestingPulse => 'Pouls au repos';
+
+  @override
+  String get storyVitalsPressure => 'Tension artérielle';
+
+  @override
   String get srcStateNotConnected => 'Non connecté';
 
   @override
@@ -17222,4 +17235,116 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get storyTaskCloseOnly =>
       'Ceci n\'est enregistré que s\'il termine une de tes tâches ouvertes.';
+
+  @override
+  String get recordsPdfButton => 'Créer un PDF lisible';
+
+  @override
+  String get recordsPdfHint =>
+      'Ou obtiens tous tes enregistrements dans un seul PDF à lire ou imprimer : classés par type et par jour, gratuit et non chiffré.';
+
+  @override
+  String get recordsPdfExportRow =>
+      'PDF lisible de tous mes enregistrements (gratuit)';
+
+  @override
+  String get recordsPdfTitle => 'Mes enregistrements';
+
+  @override
+  String get recordsPdfFileIntro =>
+      'Ce fichier contient tes propres enregistrements de LifeOS. Il n\'est pas chiffré : garde-le en lieu sûr.';
+
+  @override
+  String recordsPdfCreatedOn(String date) {
+    return 'Créé le $date';
+  }
+
+  @override
+  String get recordsPdfContents => 'Sommaire';
+
+  @override
+  String recordsPdfRecordCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count enregistrements',
+      one: '$count enregistrement',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recordsPdfGroupProfile => 'Profil';
+
+  @override
+  String get recordsPdfGroupToday => 'Jours, notes et résumés';
+
+  @override
+  String get recordsPdfGroupRoutines => 'Routines et habitudes';
+
+  @override
+  String get recordsPdfGroupGoals => 'Objectifs';
+
+  @override
+  String get recordsPdfGroupHealth => 'Santé';
+
+  @override
+  String get recordsPdfGroupNutrition => 'Nutrition';
+
+  @override
+  String get recordsPdfGroupEducation => 'Apprentissage';
+
+  @override
+  String get recordsPdfGroupFinance => 'Argent';
+
+  @override
+  String get recordsPdfGroupBelongings => 'Biens et véhicules';
+
+  @override
+  String get recordsPdfGroupMemory => 'Mémoire';
+
+  @override
+  String get recordsPdfGroupRecords => 'Enregistrements';
+
+  @override
+  String get recordsPdfGroupSettings => 'Réglages';
+
+  @override
+  String get recordsPdfGroupHistory => 'Historique et copies conservées';
+
+  @override
+  String get recordsPdfGroupOther => 'Autres enregistrements';
+
+  @override
+  String get recordsPdfNoDate => 'Sans date';
+
+  @override
+  String get recordsPdfDeleted => 'Supprimé';
+
+  @override
+  String get recordsPdfNotInFile => 'absent de ce fichier';
+
+  @override
+  String get recordsPdfBinary => 'contenu de fichier (dans l\'export ZIP)';
+
+  @override
+  String get recordsPdfUnreadableValue => 'illisible (dans l\'export ZIP)';
+
+  @override
+  String get recordsPdfUnmapped =>
+      'Ces types n\'ont pas encore de place ; leurs enregistrements sont sous « Autres enregistrements » :';
+
+  @override
+  String get recordsPdfIncomplete =>
+      'Ces types n\'ont pas pu être lus et ne sont pas dans ce fichier :';
+
+  @override
+  String get recordsPdfYes => 'oui';
+
+  @override
+  String get recordsPdfNo => 'non';
+
+  @override
+  String get recordsPdfScriptNote =>
+      'Certains textes utilisent une écriture que ce PDF ne peut pas afficher. L\'export ZIP lisible les contient à l\'identique.';
 }

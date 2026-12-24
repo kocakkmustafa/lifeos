@@ -26631,6 +26631,12 @@ abstract class AppLocalizations {
   /// **'Got your photo. Reading records from images is not connected yet; tell me what it shows and I will record it.'**
   String get chatPhotoReceived;
 
+  /// Chat: a photo chosen before the app was cut is no longer there (L2-056).
+  ///
+  /// In en, this message translates to:
+  /// **'A photo you chose before the app closed could not be kept. Choose it again if you still need it.'**
+  String get chatPhotoLost;
+
   /// No description provided for @chatVoiceStart.
   ///
   /// In en, this message translates to:
@@ -29073,6 +29079,24 @@ abstract class AppLocalizations {
   /// **'Neck'**
   String get storyBodyNeck;
 
+  /// Story confirm strip: choice of pulse measure, a pulse (heart rate).
+  ///
+  /// In en, this message translates to:
+  /// **'Pulse'**
+  String get storyVitalsPulse;
+
+  /// Story confirm strip: choice of pulse measure, a resting pulse.
+  ///
+  /// In en, this message translates to:
+  /// **'Resting pulse'**
+  String get storyVitalsRestingPulse;
+
+  /// Story confirm strip: a blood pressure reading (upper and lower number).
+  ///
+  /// In en, this message translates to:
+  /// **'Blood pressure'**
+  String get storyVitalsPressure;
+
   /// L2-151: source status row above the confirm strip.
   ///
   /// In en, this message translates to:
@@ -29774,6 +29798,198 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This is saved only when it finishes one of your open tasks.'**
   String get storyTaskCloseOnly;
+
+  /// No description provided for @recordsPdfButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Create readable PDF'**
+  String get recordsPdfButton;
+
+  /// No description provided for @recordsPdfHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Or get all your records as one PDF to read or print: grouped by kind and day, free and not encrypted.'**
+  String get recordsPdfHint;
+
+  /// No description provided for @recordsPdfExportRow.
+  ///
+  /// In en, this message translates to:
+  /// **'Readable PDF of all my records (free)'**
+  String get recordsPdfExportRow;
+
+  /// No description provided for @recordsPdfTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My records'**
+  String get recordsPdfTitle;
+
+  /// No description provided for @recordsPdfFileIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'This file holds your own records from LifeOS. It is not encrypted: keep it somewhere safe.'**
+  String get recordsPdfFileIntro;
+
+  /// No description provided for @recordsPdfCreatedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Created {date}'**
+  String recordsPdfCreatedOn(String date);
+
+  /// No description provided for @recordsPdfContents.
+  ///
+  /// In en, this message translates to:
+  /// **'Contents'**
+  String get recordsPdfContents;
+
+  /// No description provided for @recordsPdfRecordCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} record} other{{count} records}}'**
+  String recordsPdfRecordCount(int count);
+
+  /// No description provided for @recordsPdfGroupProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get recordsPdfGroupProfile;
+
+  /// No description provided for @recordsPdfGroupToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Days, notes and summaries'**
+  String get recordsPdfGroupToday;
+
+  /// No description provided for @recordsPdfGroupRoutines.
+  ///
+  /// In en, this message translates to:
+  /// **'Routines and habits'**
+  String get recordsPdfGroupRoutines;
+
+  /// No description provided for @recordsPdfGroupGoals.
+  ///
+  /// In en, this message translates to:
+  /// **'Goals'**
+  String get recordsPdfGroupGoals;
+
+  /// No description provided for @recordsPdfGroupHealth.
+  ///
+  /// In en, this message translates to:
+  /// **'Health'**
+  String get recordsPdfGroupHealth;
+
+  /// No description provided for @recordsPdfGroupNutrition.
+  ///
+  /// In en, this message translates to:
+  /// **'Nutrition'**
+  String get recordsPdfGroupNutrition;
+
+  /// No description provided for @recordsPdfGroupEducation.
+  ///
+  /// In en, this message translates to:
+  /// **'Learning'**
+  String get recordsPdfGroupEducation;
+
+  /// No description provided for @recordsPdfGroupFinance.
+  ///
+  /// In en, this message translates to:
+  /// **'Money'**
+  String get recordsPdfGroupFinance;
+
+  /// No description provided for @recordsPdfGroupBelongings.
+  ///
+  /// In en, this message translates to:
+  /// **'Belongings and vehicles'**
+  String get recordsPdfGroupBelongings;
+
+  /// No description provided for @recordsPdfGroupMemory.
+  ///
+  /// In en, this message translates to:
+  /// **'Memory'**
+  String get recordsPdfGroupMemory;
+
+  /// No description provided for @recordsPdfGroupRecords.
+  ///
+  /// In en, this message translates to:
+  /// **'Records'**
+  String get recordsPdfGroupRecords;
+
+  /// No description provided for @recordsPdfGroupSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get recordsPdfGroupSettings;
+
+  /// No description provided for @recordsPdfGroupHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'History and kept copies'**
+  String get recordsPdfGroupHistory;
+
+  /// No description provided for @recordsPdfGroupOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other records'**
+  String get recordsPdfGroupOther;
+
+  /// No description provided for @recordsPdfNoDate.
+  ///
+  /// In en, this message translates to:
+  /// **'No date'**
+  String get recordsPdfNoDate;
+
+  /// No description provided for @recordsPdfDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted'**
+  String get recordsPdfDeleted;
+
+  /// No description provided for @recordsPdfNotInFile.
+  ///
+  /// In en, this message translates to:
+  /// **'not in this file'**
+  String get recordsPdfNotInFile;
+
+  /// No description provided for @recordsPdfBinary.
+  ///
+  /// In en, this message translates to:
+  /// **'file content (in the ZIP export)'**
+  String get recordsPdfBinary;
+
+  /// No description provided for @recordsPdfUnreadableValue.
+  ///
+  /// In en, this message translates to:
+  /// **'could not be read (in the ZIP export)'**
+  String get recordsPdfUnreadableValue;
+
+  /// No description provided for @recordsPdfUnmapped.
+  ///
+  /// In en, this message translates to:
+  /// **'These kinds have no place yet; their records are under \"Other records\":'**
+  String get recordsPdfUnmapped;
+
+  /// No description provided for @recordsPdfIncomplete.
+  ///
+  /// In en, this message translates to:
+  /// **'These kinds could not be read and are not in this file:'**
+  String get recordsPdfIncomplete;
+
+  /// No description provided for @recordsPdfYes.
+  ///
+  /// In en, this message translates to:
+  /// **'yes'**
+  String get recordsPdfYes;
+
+  /// No description provided for @recordsPdfNo.
+  ///
+  /// In en, this message translates to:
+  /// **'no'**
+  String get recordsPdfNo;
+
+  /// No description provided for @recordsPdfScriptNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Some text uses a script this PDF cannot draw. The readable ZIP export holds it exactly.'**
+  String get recordsPdfScriptNote;
 }
 
 class _AppLocalizationsDelegate

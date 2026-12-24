@@ -18,6 +18,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:lifeos/app/after_database_opens.dart';
 import 'package:lifeos/core/database/database_provider.dart';
+import 'package:lifeos/core/services/memory_category_preferences.dart';
 import 'package:lifeos/core/services/home_widget_service.dart';
 import 'package:lifeos/core/database/database_boot_manager.dart';
 import 'package:lifeos/core/localization/app_locale.dart';
@@ -254,6 +255,11 @@ void main() {
         .insertOnConflictUpdate(
           OnboardingStatesCompanion.insert(completedAt: Value(now)),
         );
+    // The person said yes to every sensitive category: a note may be planned.
+    final prefs = await SharedPreferences.getInstance();
+    for (final c in MemoryCategoryPreferences.categories) {
+      await MemoryCategoryPreferences.write(prefs, c, true);
+    }
     await HiveService.aiMemoryFactsBox()!.put(
       '${ScopeService.currentScope()}::${_fact.id}',
       _fact.toMap(),

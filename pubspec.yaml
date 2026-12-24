@@ -143,6 +143,9 @@ dependencies:
   # get none and use the Dart path (see `lib/core/rust/rust_core.dart`).
   lifeos_rust:
     path: rust
+  # Time zones of imported files (L2-157): the zone data is read only while
+  # an import runs, and only for the zones it names. BSD-3-Clause.
+  timezone: 0.11.2
 
 dev_dependencies:
   # Test-only storage seam; pin the already resolved transitive version.
@@ -204,6 +207,9 @@ flutter:
     # ilaç adları + lokalize başlıklar düzgün render olur.
     - assets/fonts/NotoSans-Regular.ttf
     - assets/fonts/NotoSans-Medium.ttf
+    # Time zone data of the timezone package (latest_all), read only while
+    # a file import runs (L2-157); a test holds it equal to the package's.
+    - assets/tz/latest_all.tzf
 
 flutter_launcher_icons:
   android: true

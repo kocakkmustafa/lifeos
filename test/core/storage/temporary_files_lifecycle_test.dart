@@ -395,6 +395,25 @@ void main() {
     expect(picked.existsSync(), isTrue);
   });
 
+  test('L2-056: a kept chat photo stays at the next start, goes with '
+      'account deletion and after it with deleteAfterUse', () async {
+    layout(TargetPlatform.android);
+    final kept = old(cache, '${AppTempFiles.chatDraftFolder}/a.jpg');
+    final picked = old(cache, 'scaled_foto.jpg');
+    await AppTempFiles.sweepAtStart();
+    expect(kept.existsSync(), isTrue);
+    expect(picked.existsSync(), isFalse);
+    expect(
+      AppTempFiles.covers('${AppTempFiles.chatDraftFolder}/a.jpg'),
+      isTrue,
+    );
+    await AppTempFiles.deleteAfterUse(kept.path);
+    expect(kept.existsSync(), isFalse);
+    final again = old(cache, '${AppTempFiles.chatDraftFolder}/b.jpg');
+    await AppTempFiles.eraseListed(cacheDir: cache);
+    expect(again.existsSync(), isFalse);
+  });
+
   test('taşıma paketi öne gelince kalır (ekran hâlâ sunuyor), sonraki '
       'açılışta gider', () async {
     layout(TargetPlatform.android);

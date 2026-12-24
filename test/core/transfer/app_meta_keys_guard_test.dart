@@ -174,6 +174,8 @@ void main() {
       'source_status',
       // L2-066: kapatılan öneri balonları.
       'story_bubbles_closed',
+      // L2-161: undo plans of import runs.
+      'import_undo',
     };
     expect(written.intersection(personal), isEmpty);
     // Şifreli kutunun anahtar kümesi bu listeyle birebir aynı.

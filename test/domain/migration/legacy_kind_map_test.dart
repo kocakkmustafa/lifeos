@@ -193,6 +193,8 @@ const Map<String, String> _dynamicKeys = {
   'core/storage/gratitude_journal_store.dart:key': 'gratitude_<day>_l<n>',
   'core/services/memory_category_preferences.dart:key':
       'memory.sensitive.<category>',
+  'core/search/search_document.dart:MemoryCategoryPreferences.key':
+      'memory.sensitive.<category>',
   'core/database/encryption_key_manager.dart:\'\$_keyPrefix\$activeId\'':
       'lifeos_db_key_<id>',
   'core/services/provider_credential_store.dart:key':
@@ -272,6 +274,7 @@ const Map<String, int> _unresolvedCounts = {
   'core/storage/gratitude_journal_store.dart:key': 6,
   'core/integrity/failure_journal.dart:key': 8,
   'core/services/memory_category_preferences.dart:key': 3,
+  'core/search/search_document.dart:MemoryCategoryPreferences.key': 1,
   'core/services/provider_credential_store.dart:key': 3,
   'features/settings/domain/mcp_connect_service.dart:_key': 3,
   'core/privacy/consent_store.dart:key': 2,

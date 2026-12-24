@@ -1,0 +1,9 @@
+# Stand-in of the platform's GraphQL extension, for supabase/local/ci_rights_run.py only.
+# Same name, so a migration that names the extension meets it here as on the stack.
+# Trusted: postgres may create it, its script runs as the cluster's superuser, so its
+# objects belong to the platform role while the extension belongs to postgres, which
+# may drop it again (the stack lets postgres manage this extension the same way).
+comment = 'stand-in of pg_graphql for the local CI rights run'
+default_version = '1.0'
+relocatable = false
+trusted = true

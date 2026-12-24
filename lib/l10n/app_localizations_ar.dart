@@ -15141,6 +15141,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'استلمتُ صورتك. قراءة السجلات من الصور غير متاحة بعد؛ اكتب ما تُظهره وسأسجّله.';
 
   @override
+  String get chatPhotoLost =>
+      'تعذّر الاحتفاظ بصورة اخترتها قبل إغلاق التطبيق. اخترها مرة أخرى إن كنت لا تزال تحتاجها.';
+
+  @override
   String get chatVoiceStart => 'إملاء صوتي';
 
   @override
@@ -16603,6 +16607,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get storyBodyNeck => 'الرقبة';
 
   @override
+  String get storyVitalsPulse => 'النبض';
+
+  @override
+  String get storyVitalsRestingPulse => 'النبض أثناء الراحة';
+
+  @override
+  String get storyVitalsPressure => 'ضغط الدم';
+
+  @override
   String get srcStateNotConnected => 'غير متصل';
 
   @override
@@ -17038,4 +17051,119 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get storyTaskCloseOnly =>
       'لا يُحفظ هذا إلا إذا أنهى إحدى مهامك المفتوحة.';
+
+  @override
+  String get recordsPdfButton => 'إنشاء ملف PDF سهل القراءة';
+
+  @override
+  String get recordsPdfHint =>
+      'أو احصل على كل سجلاتك في ملف PDF واحد للقراءة أو الطباعة: مجمّعة حسب النوع واليوم، مجانًا ودون تشفير. عناوين الملف بالإنجليزية وقد لا تظهر بعض حروف لغتك؛ تصدير ZIP يحفظ كل شيء كما هو.';
+
+  @override
+  String get recordsPdfExportRow => 'ملف PDF سهل القراءة لكل سجلاتي (مجانًا)';
+
+  @override
+  String get recordsPdfTitle => 'سجلاتي';
+
+  @override
+  String get recordsPdfFileIntro =>
+      'يحتوي هذا الملف على سجلاتك الخاصة من LifeOS. الملف غير مشفّر: احفظه في مكان آمن.';
+
+  @override
+  String recordsPdfCreatedOn(String date) {
+    return 'أُنشئ في $date';
+  }
+
+  @override
+  String get recordsPdfContents => 'المحتويات';
+
+  @override
+  String recordsPdfRecordCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count سجل',
+      many: '$count سجلًا',
+      few: '$count سجلات',
+      two: 'سجلان',
+      one: 'سجل واحد',
+      zero: 'لا سجلات',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recordsPdfGroupProfile => 'الملف الشخصي';
+
+  @override
+  String get recordsPdfGroupToday => 'الأيام والملاحظات والملخصات';
+
+  @override
+  String get recordsPdfGroupRoutines => 'الروتين والعادات';
+
+  @override
+  String get recordsPdfGroupGoals => 'الأهداف';
+
+  @override
+  String get recordsPdfGroupHealth => 'الصحة';
+
+  @override
+  String get recordsPdfGroupNutrition => 'التغذية';
+
+  @override
+  String get recordsPdfGroupEducation => 'التعلّم';
+
+  @override
+  String get recordsPdfGroupFinance => 'المال';
+
+  @override
+  String get recordsPdfGroupBelongings => 'الممتلكات والمركبات';
+
+  @override
+  String get recordsPdfGroupMemory => 'الذاكرة';
+
+  @override
+  String get recordsPdfGroupRecords => 'السجلات';
+
+  @override
+  String get recordsPdfGroupSettings => 'الإعدادات';
+
+  @override
+  String get recordsPdfGroupHistory => 'السجل والنسخ المحفوظة';
+
+  @override
+  String get recordsPdfGroupOther => 'سجلات أخرى';
+
+  @override
+  String get recordsPdfNoDate => 'بلا تاريخ';
+
+  @override
+  String get recordsPdfDeleted => 'محذوف';
+
+  @override
+  String get recordsPdfNotInFile => 'غير موجود في هذا الملف';
+
+  @override
+  String get recordsPdfBinary => 'محتوى ملف (في تصدير ZIP)';
+
+  @override
+  String get recordsPdfUnreadableValue => 'تعذّرت قراءته (في تصدير ZIP)';
+
+  @override
+  String get recordsPdfUnmapped =>
+      'هذه الأنواع ليس لها مكان بعد؛ سجلاتها تحت \"سجلات أخرى\":';
+
+  @override
+  String get recordsPdfIncomplete =>
+      'تعذّرت قراءة هذه الأنواع وهي غير موجودة في هذا الملف:';
+
+  @override
+  String get recordsPdfYes => 'نعم';
+
+  @override
+  String get recordsPdfNo => 'لا';
+
+  @override
+  String get recordsPdfScriptNote =>
+      'بعض النصوص تستخدم كتابة لا يستطيع ملف PDF هذا رسمها. تصدير ZIP سهل القراءة يحتويها كما هي.';
 }

@@ -3,7 +3,7 @@
 
 CI starts the local stack (`supabase db start`: migrations, then seed.sql) and runs each
 supabase/tests/*.sql in name order as the role postgres, which is not a superuser there and owns
-nothing of the platform schemas (auth, storage, cron). replay.py runs everything as a superuser, so
+nothing of the platform schemas (auth, storage, cron, graphql). replay.py runs everything as a superuser, so
 a contract that creates a trigger on a platform table or changes its owner passes there and fails
 in CI. This run starts from ci_rights_stubs.sql as the superuser supabase_admin and then works as
 postgres only, like CI.
@@ -13,8 +13,8 @@ no other local server is used. Needs initdb, pg_ctl and psql (PATH, or /usr/lib/
 
 Not the same as CI (say so where a result depends on it): only the contracts (the CI step also
 runs migration_proof.py and the replay; run those yourself); no pg_cron extension (cron.job is absent,
-so the job list is asserted only in CI), auth and storage are reduced stand-ins, no other platform
-schema. A contract that fails here for one of these reasons fails on main in the same way: compare
+so the job list is asserted only in CI), auth, storage and GraphQL are reduced stand-ins (GraphQL only
+on PostgreSQL 18 and newer), no other platform schema. A contract that fails here for one of these reasons fails on main in the same way: compare
 with the same run on main (a checkout of main, same command) before calling a red one new.
 
 usage: python3 -I supabase/local/ci_rights_run.py [contract.sql ...]
@@ -23,6 +23,7 @@ exit:  0 all passed, 1 a migration or a contract failed, 77 PostgreSQL server to
 """
 import os
 import pathlib
+import re
 import shutil
 import signal
 import subprocess
@@ -47,7 +48,7 @@ class Cluster:
             self._run([self.tools / "initdb", "-D", self.dir / "pg", "-A", "trust", "-U", "supabase_admin",
                        "-E", "UTF8", "--no-locale"])
             self._run([self.tools / "pg_ctl", "-D", self.dir / "pg", "-l", self.dir / "log", "-w", "-o",
-                       f"-h '' -k '{self.dir}' -c fsync=off -c max_connections=20", "start"])
+                       f"-h '' -k '{self.dir}' -c fsync=off -c max_connections=20{self._extensions()}", "start"])
             self.file(ROOT / "supabase/local/ci_rights_stubs.sql", user="supabase_admin")
             # CI runs PostgreSQL 15 or 17; the rules of role membership differ by version.
             print(self._run([self.tools / "postgres", "--version"]))
@@ -55,6 +56,14 @@ class Cluster:
             self.__exit__()
             raise
         return self
+
+    def _extensions(self):
+        # Stand-ins of platform extensions (PostgreSQL 18 on); the server reads <dir>/extension.
+        major = int(re.search(r"\) (\d+)", self._run([self.tools / "postgres", "--version"])).group(1))
+        if major < 18:
+            print(f"PostgreSQL {major}: no GraphQL stand-in, the GraphQL rights are asserted only in CI")
+            return ""
+        return f" -c extension_control_path='$system:{ROOT / 'supabase/local/platform_extensions'}'"
 
     def __exit__(self, *_):
         subprocess.run([self.tools / "pg_ctl", "-D", self.dir / "pg", "-m", "immediate", "stop"],

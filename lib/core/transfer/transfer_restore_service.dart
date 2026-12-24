@@ -233,6 +233,8 @@ class HiveBoxTransferValidator implements TransferHiveValidator {
     'source_status',
     // L2-066: kapatılan öneri balonları (kişinin seçimi).
     'story_bubbles_closed',
+    // L2-161: içe aktarma geri alma planları (kişinin kararı).
+    'import_undo',
     'e2eAuthUser',
     // Eski sürümlerin `schemaVersion` takma adı: bugün hiçbir kod yazmaz, yalnız
     // silme yolu (`_appMetaKeysSurvivingWipe`) varsa kopyalar. Bekçi taraması
