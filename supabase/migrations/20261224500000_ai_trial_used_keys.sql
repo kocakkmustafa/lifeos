@@ -93,13 +93,18 @@ create trigger keep_trial_on_use after insert on ai_gateway_private.requests
   for each row when (new.plan = 'trial') execute function ai_gateway_private.keep_trial_on_use();
 
 -- 4b. When a trial request is put back and the account has no other trial request left that
---     was not put back, nothing was used: its own rows go.
+--     was not put back, nothing was used: its own rows go. While its keys meet a row of
+--     another account inside its period they stay, so that its trial is not refused later.
 create function ai_gateway_private.drop_trial_on_release() returns trigger
 language plpgsql security definer set search_path = '' as $$
 begin
   begin
     if not exists (select 1 from ai_gateway_private.requests r
-                    where r.user_id = new.user_id and r.plan = 'trial' and r.state <> 'released') then
+                    where r.user_id = new.user_id and r.plan = 'trial' and r.state <> 'released')
+       and not exists (select 1 from ai_gateway_private.used_trials u
+                        where u.key_hash = any(ai_gateway_private.trial_keys(new.user_id))
+                          and u.owner_key is distinct from ai_gateway_private.trial_owner(new.user_id)
+                          and u.gone_at >= pg_catalog.clock_timestamp() - public.server_record_period('used_trials')) then
       delete from ai_gateway_private.used_trials u
        where u.owner_key = ai_gateway_private.trial_owner(new.user_id);
     end if;
@@ -117,13 +122,18 @@ create trigger drop_trial_on_release after update of state on ai_gateway_private
 -- 5. At an address change of a living account whose trial is kept.
 create or replace function ai_gateway_private.keep_trial_on_address() returns trigger
 language plpgsql security definer set search_path = '' as $$
+declare
+  last_use timestamptz;
 begin
   -- The type of the column differs between the platform and the stand-ins, so the trigger has no WHEN.
   if old.email is not distinct from new.email then return null; end if;
   begin
-    if exists (select 1 from ai_gateway_private.used_trials u
-                where u.owner_key = ai_gateway_private.trial_owner(new.id)) then
-      perform ai_gateway_private.keep_trial_keys(new.id, true, pg_catalog.clock_timestamp());
+    -- The new keys get the time of its last trial request, so the change does not lengthen
+    -- the period.
+    select max(u.gone_at) into last_use from ai_gateway_private.used_trials u
+     where u.owner_key = ai_gateway_private.trial_owner(new.id);
+    if last_use is not null then
+      perform ai_gateway_private.keep_trial_keys(new.id, true, last_use);
     end if;
   exception when others then
     raise warning 'keep_trial_on_address: nothing kept (%)', sqlstate;
@@ -168,8 +178,7 @@ begin
 end;
 $$;
 
--- Only the owner of auth.users may add a trigger there; where postgres may not, the keys are
--- still carried at the removal (step 6), only not while the account lives.
+-- The trigger is made where the role may add one to auth.users.
 do $$
 begin
   if not exists (select 1 from pg_catalog.pg_trigger g
@@ -178,8 +187,23 @@ begin
       for each row execute function ai_gateway_private.keep_trial_on_address();
   end if;
 exception when insufficient_privilege then
-  raise warning 'keep_trial_on_address: not the owner of auth.users, no trigger';
+  raise warning 'keep_trial_on_address: no trigger made';
 end
+$$;
+
+-- 7a. A name that begins with "+" has no part before it: the whole name is the mailbox, so
+--     such addresses at one domain do not all meet in one key (body of 20261224300000).
+create or replace function ai_gateway_private.trial_address(p_email text) returns text
+language sql immutable set search_path = '' as $$
+  select case when x.domain in ('gmail.com', 'googlemail.com')
+              then pg_catalog.replace(x.name, '.', '') || '@gmail.com'
+              else x.name || '@' || x.domain end
+    from (select case when pg_catalog.split_part(y.local, '+', 1) = '' then y.local
+                      else pg_catalog.split_part(y.local, '+', 1) end as name,
+                 y.domain
+            from (select pg_catalog.split_part(a.address, '@', 1) as local,
+                         pg_catalog.split_part(a.address, '@', 2) as domain
+                    from (select pg_catalog.lower(pg_catalog.btrim(p_email)) as address) a) y) x
 $$;
 
 -- 7. The living accounts that have used their trial already.
@@ -196,21 +220,6 @@ begin
                   or (r.plan is null and r.created_at < u.created_at + pg_catalog.make_interval(hours => coalesce(hours, 24))))
            group by r.user_id) x;
 end
-$$;
-
--- 7b. A name that begins with "+" has no part before it: the whole name is the mailbox, so
---     such addresses at one domain do not all meet in one key (body of 20261224300000).
-create or replace function ai_gateway_private.trial_address(p_email text) returns text
-language sql immutable set search_path = '' as $$
-  select case when x.domain in ('gmail.com', 'googlemail.com')
-              then pg_catalog.replace(x.name, '.', '') || '@gmail.com'
-              else x.name || '@' || x.domain end
-    from (select case when pg_catalog.split_part(y.local, '+', 1) = '' then y.local
-                      else pg_catalog.split_part(y.local, '+', 1) end as name,
-                 y.domain
-            from (select pg_catalog.split_part(a.address, '@', 1) as local,
-                         pg_catalog.split_part(a.address, '@', 2) as domain
-                    from (select pg_catalog.lower(pg_catalog.btrim(p_email)) as address) a) y) x
 $$;
 
 -- 8. The retention table says from when the 12 months count (body of 20261224300000).

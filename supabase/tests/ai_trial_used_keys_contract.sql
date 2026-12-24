@@ -86,6 +86,9 @@ begin
   perform pg_temp.open(11, 'first@example.test');
   perform pg_temp.is(pg_temp.ask(11), 'reserved', '(c) trial');
   update auth.users set email = 'second@example.test' where id = pg_temp.who(11);
+  assert (select count(distinct u.gone_at) from ai_gateway_private.used_trials u
+           where u.owner_key = ai_gateway_private.trial_owner(pg_temp.who(11))) = 1,
+         '(c) the new address counts from the last trial request, not from the change';
   perform pg_temp.is(pg_temp.ask(11), 'reserved', '(c) an honest change keeps the trial');
   assert pg_temp.owned(11) = 2, '(c) old and new address kept: ' || pg_temp.owned(11);
   perform pg_temp.open(12, 'second+x@example.test');
@@ -158,7 +161,7 @@ begin
 end $$;
 
 -- (h) An address change onto the key of a removed account: the trial runs on, the row keeps
---     no owner, and putting every request back does not drop it.
+--     no owner, and putting every request back drops neither it nor the trial.
 do $$
 declare answer jsonb;
 begin
@@ -172,7 +175,8 @@ begin
   update ai_gateway_private.requests
      set state = 'released', cost_nano_usd = 0, settled_at = clock_timestamp(), closed_at = clock_timestamp()
    where user_id = pg_temp.who(61) and state <> 'released';
-  assert pg_temp.owned(61) = 0, '(h) all put back';
+  assert pg_temp.owned(61) = 1, '(h) all put back, its own row stays while its keys meet another';
+  perform pg_temp.is(pg_temp.ask(61), 'reserved', '(h) the trial is still there after putting back');
   perform pg_temp.open(62, 'first+later@example.test');
   perform pg_temp.is(pg_temp.ask(62), 'entitlement_required', '(h) the removed account is still remembered');
 end $$;
