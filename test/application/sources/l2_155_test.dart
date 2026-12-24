@@ -407,6 +407,31 @@ void main() {
     });
   });
 
+  test('review round 2: a number of the words never joins the amount; a '
+      'no-break thousands space does; a PDF without any dated line says '
+      'wrong format', () async {
+    final f = SourceFile(
+      name: 'x.pdf',
+      bytes: Uint8List.fromList(utf8.encode('%PDF-1.7 sample')),
+      options: const {
+        BankOption.sign: 'positive_out',
+        BankOption.currency: 'TRY',
+      },
+    );
+    pdf.rows =
+        '05.12.2026 TAKSIT 3 250,00\n'
+        '05.12.2026 MIGROS SUBE 123 450,00 10.000,00\n'
+        '06.12.2026 MARKET 1\u202F234,56\n';
+    final b = await read(f, id: kBankPdfSourceId);
+    expect(
+      [for (final i in b.items) (prop(i).note.value, prop(i).money!.minor)],
+      [('TAKSIT 3', 25000), ('MIGROS SUBE 123', 45000), ('MARKET', 123456)],
+    );
+    pdf.rows = 'HESAP OZETI\n01 Ara 2026 MARKET -125,50\n';
+    final none = await read(f, id: kBankPdfSourceId);
+    expect(none.status.errorCode, BankReadError.wrongFormat);
+  });
+
   group('one run per file, re-import without doubles', () {
     test(
       'choose writes the movements as ONE journal row with signs kept; a '

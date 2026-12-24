@@ -70,7 +70,7 @@ abstract interface class StatementTextPort {
 const kRejectUnreadableLine = 'unreadable_line';
 const kRejectTwoCurrencies = 'two_currencies';
 
-const _pdfAmount = r"[-+(]?(?:\d{1,3}(?:[.,' ]\d{3})+|\d+)[.,]\d{2}\)?-?";
+const _pdfAmount = r"[-+(]?(?:\d{1,3}(?:[.,']\d{3})+|\d+)[.,]\d{2}\)?-?";
 const _pdfCurrency = r'(?:TL|TRY|USD|EUR|GBP|CHF|JPY|₺|\$|€|£)';
 final _pdfDate = RegExp(
   r'^(\d{4}-\d{1,2}-\d{1,2}|\d{1,2}[./]\d{1,2}[./]\d{4})\s+(.*)$',
@@ -88,7 +88,15 @@ final _pdfTail = RegExp(
 ({String csv, List<SourceReject> rejects}) statementRowsFromText(String text) {
   final out = StringBuffer('date,description,amount,currency,extra\n');
   final rejects = <SourceReject>[];
-  final lines = text.replaceAll('\u2212', '-').split(RegExp(r'\r?\n'));
+  // A thin or no-break space between digit groups is a thousands mark; a
+  // plain space never is (it would glue a number of the words to the amount).
+  final lines = text
+      .replaceAll('\u2212', '-')
+      .replaceAllMapped(
+        RegExp(r'(\d)[\u00A0\u202F](?=\d{3}\b)'),
+        (m) => m.group(1)!,
+      )
+      .split(RegExp(r'\r?\n'));
   String q(String v) =>
       v.contains(RegExp('[",\n]')) ? '"${v.replaceAll('"', '""')}"' : v;
   for (var i = 0; i < lines.length; i++) {
@@ -189,6 +197,10 @@ class BankStatementAdapter implements SourceAdapter {
         final rows = statementRowsFromText(await port.pdfText(file.bytes));
         text = rows.csv;
         lineRejects = rows.rejects;
+        // No movement and no line with a day: not a statement we can read.
+        if (rows.rejects.isEmpty && !rows.csv.trim().contains('\n')) {
+          return failed(BankReadError.wrongFormat);
+        }
       } on StatementTextFailure catch (e) {
         return failed(e.code);
       }
