@@ -214,6 +214,12 @@ const _yearWords = {
   'tres': 3, 'cinco': 5,
 };
 
+/// Tomorrow, not a greeting or a part of the day.
+final _tomorrow = _re(
+  r'(?<!guten\s|gute\s|la\s|esta\s|\p{L})(?:yarın|tomorrow|morgen|mañana)'
+  r'(?!\p{L})',
+);
+
 /// Kilometres a reminder is due at ("15.000 km'de", "at 60,000 km").
 final _km = _re(
   r'(?<![\d.,])(\d{1,3}(?:[.,]\d{3})+|\d{1,7})\s*(?:bin\s*)?'
@@ -914,8 +920,14 @@ class AssetKind implements StoryKind, KindDuplicates, KindPrepare {
   int get version => 1;
   @override
   KindRelease get release => KindRelease.off;
+
+  /// "arabanın bakımını hatırlat" is routed as a plan, "buzdolabı aldım" as
+  /// a record; a wish is no purchase ([_notBought]) whatever its route.
   @override
-  Set<MessageRoute> get routes => const {MessageRoute.record};
+  Set<MessageRoute> get routes => const {
+    MessageRoute.record,
+    MessageRoute.plan,
+  };
 
   /// The cost stays the expense's: nothing is replaced.
   @override
@@ -1011,8 +1023,13 @@ class AssetKind implements StoryKind, KindDuplicates, KindPrepare {
           span: classSpan,
         ),
       ];
-      // Purchase day: a day the words name, else the day of the story.
-      final said = ctx.dayOf(sentence);
+      // Purchase day: a day the words name, else the day of the story. The
+      // warranty words and their date are no purchase day.
+      final said = ctx.dayOf(
+        warranty != null && warranty.start > clsAt.start
+            ? sentence.substring(0, warranty.start)
+            : sentence,
+      );
       // A day it cannot read, or one after today: asked.
       final DateTime? buy = said.open || said.elsewhere && said.date == null
           ? null
@@ -1082,6 +1099,7 @@ class AssetKind implements StoryKind, KindDuplicates, KindPrepare {
       dayFirst: ctx.input.dayFirst,
     );
     SourcedField due;
+    var dayTold = d != null;
     if (d != null) {
       due = SourcedField(
         key: 'due',
@@ -1091,23 +1109,19 @@ class AssetKind implements StoryKind, KindDuplicates, KindPrepare {
         checkFields: const {SourceField.day},
       );
     } else {
-      // Day words ("yarın", "next Friday"): only a day after today.
+      // "Tomorrow" is read here ("Guten Morgen", "por la mañana" are no
+      // day); other day words ("cuma", "next Friday") leave the day asked.
+      final tm = _tomorrow.firstMatch(sentence);
       final said = ctx.dayOf(sentence);
-      final ok =
-          said.mentioned &&
-          !said.past &&
-          said.date != null &&
-          said.date!.isAfter(today);
-      final ph = said.phrase;
-      final pAt = ph.isEmpty ? -1 : sentence.indexOf(ph);
+      dayTold = tm != null || said.mentioned;
       due = SourcedField(
         key: 'due',
         spec: const DaySpec(),
-        value: ok ? storyDay(said.date!) : null,
-        span: ok && pAt >= 0 ? at(pAt, pAt + ph.length) : null,
-        conversion: ok && pAt < 0
-            ? SourceConversion.dayWords
-            : SourceConversion.asWritten,
+        value: tm == null ? null : storyDay(today.add(const Duration(days: 1))),
+        span: tm == null ? null : at(tm.start, tm.end),
+        conversion: tm == null
+            ? SourceConversion.asWritten
+            : SourceConversion.dayWords,
         checkFields: const {SourceField.day},
       );
     }
@@ -1122,10 +1136,7 @@ class AssetKind implements StoryKind, KindDuplicates, KindPrepare {
       kmValue = (int.tryParse(digits) ?? 0) * (thousand ? 1000.0 : 1.0);
     }
     // Neither a day nor a distance and no word to remind: not a reminder.
-    if (due.asked &&
-        d == null &&
-        kmValue == null &&
-        !_remindWord.hasMatch(sentence)) {
+    if (!dayTold && kmValue == null && !_remindWord.hasMatch(sentence)) {
       return const [];
     }
     return [
