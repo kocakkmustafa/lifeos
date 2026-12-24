@@ -68,9 +68,9 @@ String personDateKey(DateTime d) =>
     '${d.month.toString().padLeft(2, '0')}-'
     '${d.day.toString().padLeft(2, '0')}';
 
-/// Seçilen önerileri kartlara bağlar: aynı ad (büyük/küçük harf duyarsız)
-/// varsa ona anma eklenir, yoksa yeni kart açılır. Aynı gün + metin tekrar
-/// eklenmez. Saf; çağıran saklar.
+/// Seçilen önerileri kartlara bağlar. L2-083: aynı ad kendiliğinden
+/// birleşmez; anma yalnız kişinin seçtiği karta ([into]) eklenir, yoksa yeni
+/// kart açılır. Aynı gün + metin tekrar eklenmez. Saf; çağıran saklar.
 List<PersonCard> linkPeople(
   List<PersonCard> cards,
   Set<PersonSuggestion> chosen, {

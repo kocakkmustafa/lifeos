@@ -1,7 +1,8 @@
 // FK3 — kişi kartı sözleşmesi (karar 2026-11-02: "Olsun, cihazda").
 //
 // Kilitler: kart yalnız kullanıcı çipi seçip onaylarsa açılır; aynı ad
-// (büyük/küçük harf duyarsız) tek kart; aynı gün + metin tekrar eklenmez;
+// kendiliğinden birleşmez (L2-083), yalnız kişinin seçtiği karta eklenir;
+// aynı gün + metin tekrar eklenmez; kartlar sahip başına anahtarda;
 // kart şifreli ana kutuda kalır; silmek yalnız kartı kaldırır; K3
 // "ilişkiler" kapalıyken ekran kartları göstermez.
 import 'package:flutter/material.dart';
@@ -15,9 +16,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:io';
 
 import 'package:lifeos/core/services/memory_category_preferences.dart';
+import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/domain/capture/capture_candidate.dart';
 import 'package:lifeos/domain/compute/quick_capture_parser.dart';
+import 'package:lifeos/application/story/story_origin_store.dart';
 import 'package:lifeos/domain/story/story_types.dart';
 import 'package:lifeos/features/brain/data/people_store.dart';
 import 'package:lifeos/features/brain/domain/people_suggest.dart';
@@ -178,6 +181,18 @@ void main() {
         (EntityKind.person, 'Ayşe'),
       ]);
       expect(await dir.entitiesOf('acct:nobody'), isEmpty);
+      // Two cards of one name are two candidates, never one.
+      who = 'u1';
+      await store.link(
+        {const PersonSuggestion(name: 'Ayşe', isRole: false)},
+        date: DateTime(2026, 11, 3),
+        text: 'başka bir Ayşe',
+      );
+      final both = await dir.entitiesOf('acct:u1');
+      expect(both.map((e) => e.label), ['Ayşe', 'Ayşe']);
+      expect(both.map((e) => e.id).toSet(), hasLength(2));
+      expect(entityMentionIn('Ayşe ile kahve', both)!.candidates, hasLength(2));
+      who = 'u2';
       expect(await dir.entitiesOf('someone'), isEmpty);
 
       // Erasing u1 removes u1's cards only; the bare key stays as it was.
@@ -187,6 +202,29 @@ void main() {
       expect(box.get(PeopleStore.legacyKey), old);
       expect(await PeopleStore.deleteScope(box, 'u1'), 0);
     });
+
+    test(
+      'L2-083: an account change reads the cards of the new owner',
+      () async {
+        final box = Hive.box<dynamic>('lifeos');
+        await box.put(PeopleStore.keyOf('w1'), [
+          {
+            'id': 'w1card',
+            'name': 'Bir',
+            'isRole': false,
+            'createdAt': '2026-10-01T00:00:00.000Z',
+            'mentions': <Object>[],
+          },
+        ]);
+        ScopeService.setCurrentUserId('w1');
+        addTearDown(() => ScopeService.setCurrentUserId(null));
+        final c = ProviderContainer();
+        addTearDown(c.dispose);
+        expect(c.read(personCardsProvider).map((p) => p.name), ['Bir']);
+        ScopeService.setCurrentUserId('w2');
+        expect(c.read(personCardsProvider), isEmpty);
+      },
+    );
 
     test('boş seçim hiçbir şey yazmaz', () async {
       const store = PeopleStore();

@@ -19,6 +19,7 @@ import 'package:lifeos/core/storage/guest_data_claim.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/storage/legacy_scope_claim.dart';
 import 'package:lifeos/core/storage/journal_store.dart';
+import 'package:lifeos/core/storage/people_card_keys.dart';
 import 'package:lifeos/core/storage/personal_meta_box.dart';
 import 'package:lifeos/core/storage/resync_backup_store.dart';
 import 'package:lifeos/core/storage/today_focus_box.dart';
@@ -666,8 +667,10 @@ class FullExportService {
       }
       // LIFE-249: ana kutuda günlük anahtarı yalnız geçerli hesabın; başka
       // hesabın ve kapsamsız eski liste dökülmez.
+      // L2-083: the same for the people cards.
       if (name == 'lifeos' &&
-          !JournalStore.ownedBy(ScopeService.currentScope(), key)) {
+          (!JournalStore.ownedBy(ScopeService.currentScope(), key) ||
+              !PeopleCardKeys.ownedBy(ScopeService.currentScope(), key))) {
         excluded++;
         continue;
       }

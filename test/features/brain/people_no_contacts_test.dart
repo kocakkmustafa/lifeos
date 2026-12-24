@@ -9,7 +9,7 @@ void main() {
   final contacts = RegExp(
     r'contacts_service|flutter_contacts|fast_contacts|contacts_plus'
     r'|READ_CONTACTS|WRITE_CONTACTS|NSContactsUsageDescription'
-    r'|CNContactStore|ContactsContract',
+    r'|CNContactStore|ContactsContract|Permission\.contacts',
   );
 
   test('no contacts package or permission in the app', () {
