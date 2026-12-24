@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lifeos/core/export/records_pdf_service.dart';
 import 'package:lifeos/core/services/premium_service.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/features/export/full_export_actions.dart';
@@ -28,6 +29,10 @@ class _FakeActions implements FullExportActions {
     await gate?.future;
     return inner.create(readme: readme);
   }
+
+  @override
+  Future<File> createPdf({required RecordsPdfLabels labels}) =>
+      inner.createPdf(labels: labels);
 
   @override
   Future<void> shareAndCleanup(File file, {Rect? origin}) async {

@@ -16324,6 +16324,114 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get storyTaskCloseOnly => '只有在它完成你的某个待办任务时才会保存。';
+
+  @override
+  String get recordsPdfButton => '生成易读的 PDF';
+
+  @override
+  String get recordsPdfHint =>
+      '或者把你的全部记录导出为一个 PDF，方便阅读或打印：按类型和日期分组，免费且未加密。PDF 的标题为英文，中文字符可能无法显示；ZIP 导出完整保留所有内容。';
+
+  @override
+  String get recordsPdfExportRow => '我全部记录的易读 PDF（免费）';
+
+  @override
+  String get recordsPdfTitle => '我的记录';
+
+  @override
+  String get recordsPdfFileIntro => '此文件包含你在 LifeOS 中的个人记录。文件未加密，请妥善保管。';
+
+  @override
+  String recordsPdfCreatedOn(String date) {
+    return '创建于 $date';
+  }
+
+  @override
+  String get recordsPdfContents => '目录';
+
+  @override
+  String recordsPdfRecordCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 条记录',
+      one: '$count 条记录',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recordsPdfGroupProfile => '个人资料';
+
+  @override
+  String get recordsPdfGroupToday => '日常、笔记和总结';
+
+  @override
+  String get recordsPdfGroupRoutines => '日常安排和习惯';
+
+  @override
+  String get recordsPdfGroupGoals => '目标';
+
+  @override
+  String get recordsPdfGroupHealth => '健康';
+
+  @override
+  String get recordsPdfGroupNutrition => '营养';
+
+  @override
+  String get recordsPdfGroupEducation => '学习';
+
+  @override
+  String get recordsPdfGroupFinance => '财务';
+
+  @override
+  String get recordsPdfGroupBelongings => '物品和车辆';
+
+  @override
+  String get recordsPdfGroupMemory => '记忆';
+
+  @override
+  String get recordsPdfGroupRecords => '记录';
+
+  @override
+  String get recordsPdfGroupSettings => '设置';
+
+  @override
+  String get recordsPdfGroupHistory => '历史和保留的副本';
+
+  @override
+  String get recordsPdfGroupOther => '其他记录';
+
+  @override
+  String get recordsPdfNoDate => '无日期';
+
+  @override
+  String get recordsPdfDeleted => '已删除';
+
+  @override
+  String get recordsPdfNotInFile => '不在此文件中';
+
+  @override
+  String get recordsPdfBinary => '文件内容（在 ZIP 导出中）';
+
+  @override
+  String get recordsPdfUnreadableValue => '无法读取（在 ZIP 导出中）';
+
+  @override
+  String get recordsPdfUnmapped => '这些类型还没有归类，它们的记录在“其他记录”下：';
+
+  @override
+  String get recordsPdfIncomplete => '这些类型无法读取，不在此文件中：';
+
+  @override
+  String get recordsPdfYes => '是';
+
+  @override
+  String get recordsPdfNo => '否';
+
+  @override
+  String get recordsPdfScriptNote =>
+      '部分文字使用了此 PDF 无法显示的文字系统。易读的 ZIP 导出中完整保留了它们。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -32646,4 +32754,112 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get storyTaskCloseOnly => '只有在它完成你的某个待办任务时才会保存。';
+
+  @override
+  String get recordsPdfButton => '生成易读的 PDF';
+
+  @override
+  String get recordsPdfHint =>
+      '或者把你的全部记录导出为一个 PDF，方便阅读或打印：按类型和日期分组，免费且未加密。PDF 的标题为英文，中文字符可能无法显示；ZIP 导出完整保留所有内容。';
+
+  @override
+  String get recordsPdfExportRow => '我全部记录的易读 PDF（免费）';
+
+  @override
+  String get recordsPdfTitle => '我的记录';
+
+  @override
+  String get recordsPdfFileIntro => '此文件包含你在 LifeOS 中的个人记录。文件未加密，请妥善保管。';
+
+  @override
+  String recordsPdfCreatedOn(String date) {
+    return '创建于 $date';
+  }
+
+  @override
+  String get recordsPdfContents => '目录';
+
+  @override
+  String recordsPdfRecordCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 条记录',
+      one: '$count 条记录',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recordsPdfGroupProfile => '个人资料';
+
+  @override
+  String get recordsPdfGroupToday => '日常、笔记和总结';
+
+  @override
+  String get recordsPdfGroupRoutines => '日常安排和习惯';
+
+  @override
+  String get recordsPdfGroupGoals => '目标';
+
+  @override
+  String get recordsPdfGroupHealth => '健康';
+
+  @override
+  String get recordsPdfGroupNutrition => '营养';
+
+  @override
+  String get recordsPdfGroupEducation => '学习';
+
+  @override
+  String get recordsPdfGroupFinance => '财务';
+
+  @override
+  String get recordsPdfGroupBelongings => '物品和车辆';
+
+  @override
+  String get recordsPdfGroupMemory => '记忆';
+
+  @override
+  String get recordsPdfGroupRecords => '记录';
+
+  @override
+  String get recordsPdfGroupSettings => '设置';
+
+  @override
+  String get recordsPdfGroupHistory => '历史和保留的副本';
+
+  @override
+  String get recordsPdfGroupOther => '其他记录';
+
+  @override
+  String get recordsPdfNoDate => '无日期';
+
+  @override
+  String get recordsPdfDeleted => '已删除';
+
+  @override
+  String get recordsPdfNotInFile => '不在此文件中';
+
+  @override
+  String get recordsPdfBinary => '文件内容（在 ZIP 导出中）';
+
+  @override
+  String get recordsPdfUnreadableValue => '无法读取（在 ZIP 导出中）';
+
+  @override
+  String get recordsPdfUnmapped => '这些类型还没有归类，它们的记录在“其他记录”下：';
+
+  @override
+  String get recordsPdfIncomplete => '这些类型无法读取，不在此文件中：';
+
+  @override
+  String get recordsPdfYes => '是';
+
+  @override
+  String get recordsPdfNo => '否';
+
+  @override
+  String get recordsPdfScriptNote =>
+      '部分文字使用了此 PDF 无法显示的文字系统。易读的 ZIP 导出中完整保留了它们。';
 }
