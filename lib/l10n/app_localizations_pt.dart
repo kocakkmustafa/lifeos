@@ -17343,6 +17343,17 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get recordsPdfScriptNote =>
       'Parte do texto usa uma escrita que este PDF não consegue desenhar. A exportação ZIP legível a contém exatamente.';
+
+  @override
+  String searchTabRecords(int count) {
+    return 'Histórico ($count)';
+  }
+
+  @override
+  String get searchRecordGone => 'Este registro não pode mais ser exibido.';
+
+  @override
+  String get searchRecordRelated => 'Registros relacionados';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -34684,4 +34695,15 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get recordsPdfScriptNote =>
       'Parte do texto usa uma escrita que este PDF não consegue desenhar. A exportação ZIP legível a contém exatamente.';
+
+  @override
+  String searchTabRecords(int count) {
+    return 'Histórico ($count)';
+  }
+
+  @override
+  String get searchRecordGone => 'Este registro não pode mais ser exibido.';
+
+  @override
+  String get searchRecordRelated => 'Registros relacionados';
 }

@@ -16701,4 +16701,15 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get recordsPdfScriptNote =>
       '一部のテキストはこのPDFで描画できない文字を使っています。読みやすいZIPエクスポートにはそのまま入っています。';
+
+  @override
+  String searchTabRecords(int count) {
+    return '履歴（$count）';
+  }
+
+  @override
+  String get searchRecordGone => 'この記録はもう表示できません。';
+
+  @override
+  String get searchRecordRelated => '関連する記録';
 }

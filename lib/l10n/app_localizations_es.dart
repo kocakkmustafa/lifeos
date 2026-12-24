@@ -17370,6 +17370,17 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get recordsPdfScriptNote =>
       'Parte del texto usa una escritura que este PDF no puede dibujar. La exportación ZIP legible la contiene tal cual.';
+
+  @override
+  String searchTabRecords(int count) {
+    return 'Historial ($count)';
+  }
+
+  @override
+  String get searchRecordGone => 'Este registro ya no se puede mostrar.';
+
+  @override
+  String get searchRecordRelated => 'Registros relacionados';
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
@@ -34738,4 +34749,15 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   @override
   String get recordsPdfScriptNote =>
       'Parte del texto usa una escritura que este PDF no puede dibujar. La exportación ZIP legible la contiene tal cual.';
+
+  @override
+  String searchTabRecords(int count) {
+    return 'Historial ($count)';
+  }
+
+  @override
+  String get searchRecordGone => 'Este registro ya no se puede mostrar.';
+
+  @override
+  String get searchRecordRelated => 'Registros relacionados';
 }

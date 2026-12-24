@@ -17372,4 +17372,15 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get recordsPdfScriptNote =>
       'Część tekstu używa pisma, którego ten PDF nie potrafi narysować. Czytelny eksport ZIP zawiera go dokładnie.';
+
+  @override
+  String searchTabRecords(int count) {
+    return 'Historia ($count)';
+  }
+
+  @override
+  String get searchRecordGone => 'Tego wpisu nie można już wyświetlić.';
+
+  @override
+  String get searchRecordRelated => 'Powiązane wpisy';
 }

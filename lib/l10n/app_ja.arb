@@ -7079,5 +7079,8 @@
   "recordsPdfIncomplete": "これらの種類は読み取れず、このファイルにはありません:",
   "recordsPdfYes": "はい",
   "recordsPdfNo": "いいえ",
-  "recordsPdfScriptNote": "一部のテキストはこのPDFで描画できない文字を使っています。読みやすいZIPエクスポートにはそのまま入っています。"
+  "recordsPdfScriptNote": "一部のテキストはこのPDFで描画できない文字を使っています。読みやすいZIPエクスポートにはそのまま入っています。",
+  "searchTabRecords": "履歴（{count}）",
+  "searchRecordGone": "この記録はもう表示できません。",
+  "searchRecordRelated": "関連する記録"
 }

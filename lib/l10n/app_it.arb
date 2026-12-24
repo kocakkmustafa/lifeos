@@ -7079,5 +7079,8 @@
   "recordsPdfIncomplete": "Questi tipi non sono stati letti e non sono in questo file:",
   "recordsPdfYes": "sì",
   "recordsPdfNo": "no",
-  "recordsPdfScriptNote": "Alcuni testi usano una scrittura che questo PDF non può disegnare. L'esportazione ZIP leggibile li contiene esattamente."
+  "recordsPdfScriptNote": "Alcuni testi usano una scrittura che questo PDF non può disegnare. L'esportazione ZIP leggibile li contiene esattamente.",
+  "searchTabRecords": "Cronologia ({count})",
+  "searchRecordGone": "Questo record non può più essere mostrato.",
+  "searchRecordRelated": "Record correlati"
 }

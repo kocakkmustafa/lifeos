@@ -17287,4 +17287,15 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get recordsPdfScriptNote =>
       'Sebagian teks memakai aksara yang tidak dapat digambar PDF ini. Ekspor ZIP yang mudah dibaca memuatnya dengan tepat.';
+
+  @override
+  String searchTabRecords(int count) {
+    return 'Riwayat ($count)';
+  }
+
+  @override
+  String get searchRecordGone => 'Catatan ini tidak dapat ditampilkan lagi.';
+
+  @override
+  String get searchRecordRelated => 'Catatan terkait';
 }

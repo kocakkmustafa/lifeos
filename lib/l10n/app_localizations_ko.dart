@@ -16765,4 +16765,15 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get recordsPdfScriptNote =>
       '일부 텍스트는 이 PDF가 그릴 수 없는 문자를 사용합니다. 읽기 쉬운 ZIP 내보내기에는 그대로 들어 있습니다.';
+
+  @override
+  String searchTabRecords(int count) {
+    return '기록 ($count)';
+  }
+
+  @override
+  String get searchRecordGone => '이 기록은 더 이상 표시할 수 없습니다.';
+
+  @override
+  String get searchRecordRelated => '관련 기록';
 }

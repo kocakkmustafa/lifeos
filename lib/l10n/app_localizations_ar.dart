@@ -17251,4 +17251,15 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get recordsPdfScriptNote =>
       'بعض النصوص تستخدم كتابة لا يستطيع ملف PDF هذا رسمها. تصدير ZIP سهل القراءة يحتويها كما هي.';
+
+  @override
+  String searchTabRecords(int count) {
+    return 'السجل ($count)';
+  }
+
+  @override
+  String get searchRecordGone => 'لم يعد بالإمكان عرض هذا السجل.';
+
+  @override
+  String get searchRecordRelated => 'سجلات ذات صلة';
 }

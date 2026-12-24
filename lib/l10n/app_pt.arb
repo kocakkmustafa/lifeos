@@ -7079,5 +7079,8 @@
   "recordsPdfIncomplete": "Estes tipos não puderam ser lidos e não estão neste arquivo:",
   "recordsPdfYes": "sim",
   "recordsPdfNo": "não",
-  "recordsPdfScriptNote": "Parte do texto usa uma escrita que este PDF não consegue desenhar. A exportação ZIP legível a contém exatamente."
+  "recordsPdfScriptNote": "Parte do texto usa uma escrita que este PDF não consegue desenhar. A exportação ZIP legível a contém exatamente.",
+  "searchTabRecords": "Histórico ({count})",
+  "searchRecordGone": "Este registro não pode mais ser exibido.",
+  "searchRecordRelated": "Registros relacionados"
 }
