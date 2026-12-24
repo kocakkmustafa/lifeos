@@ -258,6 +258,10 @@ class BrainRowsExecutor implements StoreExecutor {
        _rows = rows ?? (() => BrainRows.bound);
 
   final StoreExecutor _others;
+
+  /// The next executor of the gate's chain (read by its composition test).
+  StoreExecutor get others => _others;
+
   final BrainRows? Function() _rows;
 
   static String target(String table, String id) => '$table/$id';

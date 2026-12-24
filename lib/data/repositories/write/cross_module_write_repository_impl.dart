@@ -32,15 +32,22 @@ class CrossModuleWriteRepositoryImpl implements CrossModuleWriteRepository {
       // An id read earlier under another account never replaces that
       // account's row (the insert replaces by id).
       if (companion.id.present) {
-        final byId = await (_db.select(
+        final id = companion.id.value;
+        final own = await (selectOf(
+          _db,
+          owner,
           _db.dailyEntries,
-        )..where((t) => t.id.equals(companion.id.value))).getSingleOrNull();
-        if (byId != null &&
-            !(await (selectOf(
-              _db,
-              owner,
-              _db.dailyEntries,
-            )..where((t) => t.id.equals(byId.id))).get()).isNotEmpty) {
+        )..where((t) => t.id.equals(id))).get();
+        // Only whether the id is taken: the other row itself is never read.
+        if (own.isEmpty &&
+            (await _db
+                    .customSelect(
+                      'SELECT 1 FROM "daily_entries" WHERE "id" = ? LIMIT 1',
+                      variables: [Variable.withString(id)],
+                      readsFrom: {_db.dailyEntries},
+                    )
+                    .get())
+                .isNotEmpty) {
           throw const NotOwnedRecord();
         }
       }

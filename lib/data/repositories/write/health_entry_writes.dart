@@ -55,6 +55,10 @@ class HealthEntryHiveExecutor implements StoreExecutor {
            ((n) async => Hive.isBoxOpen(n) || await Hive.boxExists(n));
 
   final StoreExecutor _others;
+
+  /// The next executor of the gate's chain (read by its composition test).
+  StoreExecutor get others => _others;
+
   final HealthBoxOpener _openBox;
   final HealthBoxExists _boxExists;
 

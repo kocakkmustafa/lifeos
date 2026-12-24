@@ -16,6 +16,9 @@ import 'package:lifeos/data/repositories/drift_write_journal_store.dart';
 import 'package:lifeos/data/repositories/hive_data_executor.dart';
 import 'package:lifeos/data/repositories/tracker_entry_gate_writer.dart';
 import 'package:lifeos/data/repositories/tracker_hive_executor.dart';
+import 'package:lifeos/data/repositories/write/body_record_writes.dart';
+import 'package:lifeos/data/repositories/write/brain_rows.dart';
+import 'package:lifeos/data/repositories/write/health_entry_writes.dart';
 import 'package:lifeos/data/repositories/write_gate_startup.dart';
 import 'package:lifeos/domain/write_gate/journal_entry.dart';
 import 'package:lifeos/domain/write_gate/recovery.dart';
@@ -265,11 +268,18 @@ void main() {
     );
   });
 
-  test('forDatabase bileşimi: veri yürütücüsü TrackerHiveExecutor '
-      '(LIFE-099c2b4)', () async {
+  test('forDatabase bileşimi: veri yürütücüsü zinciri, izci hedefi '
+      'TrackerHiveExecutor\'da (LIFE-099c2b4, L2-044, L2-077)', () async {
     final rt = WriteGateRuntime.forDatabase(db);
     final dataEx = (rt.executor as DriftJournalExecutor).data;
-    expect(dataEx, isA<TrackerHiveExecutor>());
+    // The whole chain, link by link: body, health day entries, brain, tracker.
+    expect(dataEx, isA<BodyRecordHiveExecutor>());
+    final health = (dataEx as BodyRecordHiveExecutor).others;
+    expect(health, isA<HealthEntryHiveExecutor>());
+    final brain = (health as HealthEntryHiveExecutor).others;
+    expect(brain, isA<BrainRowsExecutor>());
+    final tracker = (brain as BrainRowsExecutor).others;
+    expect(tracker, isA<TrackerHiveExecutor>());
     // izci hedefi (kapsam/kimlik eksik) izci yürütücüsünde yakalanır...
     await expectLater(
       dataEx.read(StoreKind.hive, 'tracker_entries/yalnizanahtar'),
@@ -287,7 +297,7 @@ void main() {
       dataEx.read(StoreKind.drift, 'x/y'),
       throwsA(isA<UnsupportedError>()),
     );
-    expect((dataEx as TrackerHiveExecutor).others, isA<HiveDataExecutor>());
+    expect((tracker as TrackerHiveExecutor).others, isA<HiveDataExecutor>());
   });
 
   test('forDatabase hatasından sonra sonraki çağrı yeniden dener', () async {
