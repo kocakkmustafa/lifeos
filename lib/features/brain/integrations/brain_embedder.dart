@@ -2,7 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Hafıza hücresi metnini anlamsal indeks için vektöre çeviren TEK dikiş.
 ///
-/// 2.0'da telefonda yapay zekâ modeli YOKTUR (LIFE-093; kurucu sözü K10: AI
+/// 2.0'da telefonda yapay zekâ modeli YOKTUR (LIFE-093; K10: AI
 /// yalnız API ile). Bugünkü tek uygulama [NoBrainEmbedder]dır ve boş liste
 /// döner: çağıranlar indekslemeyi ve anlamsal kenar kurmayı sessizce atlar,
 /// deterministik akış (mutabakat, hücre yazımı) etkilenmez. Canlı uygulamada

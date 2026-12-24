@@ -122,7 +122,12 @@ const Map<String, String> _plainExceptions = {
 /// Kutu adı gibi görünen ama Hive kutusu OLMAYAN sabitler (tarama yanlış
 /// pozitifi): hepsi şifreli `lifeos` kutusundaki anahtar ya da kalıcı olmayan
 /// bellek içi ad.
-const Map<String, String> _notBoxes = {};
+const Map<String, String> _notBoxes = {
+  'journal':
+      'L2-041: TrackerHiveExecutor.journalBox, yazma kapısının Hive planında '
+      "günlük listesinin mantıksal adı; veri ana kutu 'lifeos' içinde, yeni "
+      'kutu açılmaz',
+};
 
 void main() {
   final declared = RegExp(

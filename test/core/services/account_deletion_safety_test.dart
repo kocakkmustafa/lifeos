@@ -127,7 +127,7 @@ void main() {
   }
 
   test('a trusted target wipes the whole device, then signs out', () async {
-    // LIFE-DEL-02 (founder decision "Tümünü sil"): not owner-only any more.
+    // LIFE-DEL-02 (decision "Tümünü sil"): not owner-only any more.
     // Real SecureWipeService runs against the fixture directory.
     final container = fixture.container();
     addTearDown(container.dispose);

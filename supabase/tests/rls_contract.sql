@@ -71,15 +71,17 @@ CREATE TEMP TABLE _spec (
 ) ON COMMIT DROP;
 
 INSERT INTO _spec (tbl, extra_cols, extra_vals) VALUES
-  ('trackers',                 '', ''),
+  ('trackers',                 ', id, title', $$, 'c0de0000-0000-4000-8000-0000000000a1', 'Victim'$$),
   ('ai_memory_facts',          '', ''),
   ('daily_snapshots',          '', ''),
   ('device_health_kit',        '', ''),
-  ('user_categories',          '', ''),
-  ('user_entries',             '', ''),
+  ('user_categories',          ', id, name, type, device_id',
+     $$, 'c0de0000-0000-4000-8000-0000000000b1', 'Victim', 'number', 'dev-victim'$$),
+  ('user_entries',             ', category_id, entry_date, value_number, device_id',
+     $$, 'c0de0000-0000-4000-8000-0000000000b1', current_date, 1, 'dev-victim'$$),
   ('weekly_insights',          '', ''),
   ('user_profiles',            '', ''),
-  ('tracker_entries',          ', occurred_at', $$, now()$$),
+  ('tracker_entries',          ', occurred_at, tracker_id', $$, now(), 'c0de0000-0000-4000-8000-0000000000a1'$$),
   ('subscriptions',
      ', store, product_id, tier, period, status, original_transaction_id',
      $$, 'apple', 'p1', 'plus', 'monthly', 'active', 'tx-victim'$$),
@@ -107,7 +109,9 @@ INSERT INTO _excluded VALUES
   ('sync_recovery_wrappers',
    'Column-grant-only table (INSERT per column, no UPDATE grant or policy; DELETE only for superseded generations): this file''s generic probe needs table-level UPDATE for every _spec table, so it cannot express it. Covered by sync_recovery_contract.sql (same tool/rls_contract_check.sh run): exact table/column privileges, owner/cross-user/anon/forged-owner, immutability, cap, cascade.'),
   ('sync_pairing_sessions',
-   'Column-grant-only state machine (approve once, consume once, server-decided lifetime, no client DELETE). Covered by sync_recovery_contract.sql (same tool/rls_contract_check.sh run), including blind (column-free WHERE) cross-user UPDATEs.');
+   'Column-grant-only state machine (approve once, consume once, server-decided lifetime, no client DELETE). Covered by sync_recovery_contract.sql (same tool/rls_contract_check.sh run), including blind (column-free WHERE) cross-user UPDATEs.'),
+  ('sync_root_claims',
+   'Insert-once table (SELECT and per-column INSERT, no UPDATE or DELETE for clients): the generic probe needs table-level UPDATE. Covered by tool/tests/test_sync_root_and_pairing.py with parallel sessions: cross-user read and insert, immutability, one claim per account, cascade.');
 
 DO $contract$
 DECLARE
@@ -225,8 +229,8 @@ BEGIN
   --   consume_household_invitation — must write a household_members row for
   --   the INVITEE while reading an invitation the invitee cannot see, so it
   --   genuinely needs to cross the RLS boundary. Dormant (the household
-  --   surface is 42P17-broken, see _excluded) but EXECUTE-able by every
-  --   authenticated user, so it is held to the search_path rule below.
+  --   surface is 42P17-broken, see _excluded); only the server role may run
+  --   it (L2-006), and it is held to the search_path rule below.
   --   redrive_failed_subscription_writes — replays store notifications whose
   --   write failed. Its caller is pg_cron, which has no session user and
   --   therefore no RLS identity to act under; the rows it repairs belong to
@@ -294,13 +298,30 @@ BEGIN
                           -- (store_subscription_write_contract.sql and
                           -- measured just below).
                           'store_subscription_write',
+                          -- L2-223: the stop switch. Both read one row of
+                          -- ops_private.service_stops, which no client role can
+                          -- touch; service_open answers true or false, sync_open
+                          -- true or refuses; no argument reaches a row
+                          -- of an account. service_open: service role only (it
+                          -- counts a refused call); sync_open: authenticated only,
+                          -- for the restrictive sync_stop policy, which calls it
+                          -- with the rights of the account. EXECUTE and the policy
+                          -- are asserted in service_stop_contract.sql.
+                          'service_open', 'sync_open',
                           -- L2-113: both AI budgets, what they have used and the
                           -- level noted; amounts only, no account, no argument, one
                           -- fixed SELECT. The two tables it reads are closed to
                           -- every role, the service role too
                           -- (ai_gateway_budget_contract.sql), so with the caller's
                           -- rights it would need a grant on both; measured just below.
-                          'ai_gateway_budget_status');
+                          'ai_gateway_budget_status',
+                          -- L2-140: the hourly removal of expired server records and
+                          -- its count of overdue rows; run by the job as postgres,
+                          -- otherwise service role only; no argument names a person,
+                          -- only a batch size or a grace time. They reach tables the
+                          -- service role cannot delete from or read; rights measured
+                          -- in server_record_retention_contract.sql (a).
+                          'purge_expired_server_records', 'server_records_overdue');
 
   -- The ai_gateway_budget_status claim is measured: exactly one, and nobody but
   -- its owner and the service role may execute it.
@@ -518,9 +539,10 @@ BEGIN
      'authenticated', 'attacker@rls.test', 'x', now(), now())
   ON CONFLICT (id) DO NOTHING;
 
-  SELECT array_agg(tbl ORDER BY tbl),
-         array_agg(extra_cols ORDER BY tbl),
-         array_agg(extra_vals ORDER BY tbl)
+  -- Parents before children: an entry names its tracker or category.
+  SELECT array_agg(tbl ORDER BY tbl = 'tracker_entries', tbl),
+         array_agg(extra_cols ORDER BY tbl = 'tracker_entries', tbl),
+         array_agg(extra_vals ORDER BY tbl = 'tracker_entries', tbl)
     INTO tbls, cols, vals
   FROM _spec;
 

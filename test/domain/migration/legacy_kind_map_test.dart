@@ -135,6 +135,8 @@ const Map<String, String> _notPrefsReceivers = {
   'core/services/memory_facts_service.dart:_unconfirmedDeletes': 'a map',
   'core/services/memory_category_preferences.dart:current': 'a set',
   'features/chat/chat_page.dart:_writes': 'a set of pending writes',
+  'features/chat/chat_page.dart:_retriedNotes': 'a set of note ids',
+  'features/chat/chat_page.dart:_writingNotes': 'a set of note ids',
   'features/brain/presentation/brain_insights_screen.dart:data': 'a map',
   'core/storage/leftover_source.dart:wanted': 'a set',
   'core/services/memory_facts_service.dart:box': 'Hive box',
@@ -166,6 +168,8 @@ const Map<String, String> _dynamicKeys = {
   'core/crypto/sync_key_service.dart:_keyStorageKey':
       'lifeos_sync_key_v<n>_<account>',
   'core/transfer/transfer_keys.dart:name': 'lifeos_db_key_<id>',
+  'data/sources/secure_source_row_keys.dart:name':
+      'lifeos_source_row_key.<owner>',
   'core/storage/gratitude_journal_store.dart:key': 'gratitude_<day>_l<n>',
   'core/services/memory_category_preferences.dart:key':
       'memory.sensitive.<category>',
@@ -226,6 +230,7 @@ const Map<String, int> _unresolvedCounts = {
   'features/finance/data/finance_owner_purge.dart:name': 6,
   'data/repositories/hive_data_executor.dart:n': 2,
   'data/repositories/hive_data_executor.dart:name': 1,
+  'data/sources/secure_source_row_keys.dart:name': 2,
   'core/database/encryption_key_manager.dart:\'\$_keyPrefix\$activeId\'': 2,
   'core/database/encryption_key_manager.dart:\'\$_keyPrefix\$version\'': 1,
   'core/database/encryption_key_manager.dart:\'\$_keyPrefix\$nextId\'': 1,
@@ -402,9 +407,9 @@ Set<String> _scan(RegExp re) {
 
 Set<String> _cellFamilies() {
   final src = File('lib/features/brain/domain/cell.dart').readAsStringSync();
-  final body = RegExp(
-    r'enum CellFamily \{([^}]*)\}',
-  ).firstMatch(src)!.group(1)!;
+  final body = RegExp(r'enum CellFamily \{([^}]*)\}')
+      .firstMatch(src)!
+      .group(1)!;
   return RegExp(r'^\s*(\w+),', multiLine: true)
       .allMatches(body.replaceAll(RegExp(r'///[^\n]*'), ''))
       .map((m) => m.group(1)!)
@@ -426,7 +431,8 @@ _Inv _inventory() {
   expect(unknownBoxes, isEmpty, reason: 'box argument without a name');
   final declared = {
     for (final f in _files)
-      for (final m in _boxDeclared.allMatches(f.text)) m.group(1)!,
+      for (final m in _boxDeclared.allMatches(f.text))
+        if (_notBoxDeclared[m.group(1)] != f.path) m.group(1)!,
   };
   final prefs = _scanCalls(_prefsCalls);
   final secure = _scanCalls((_) => [_secureSettingCall]);
@@ -501,6 +507,13 @@ Set<String> _directSecureKeys() => {
 // ---- Box name collections (`const … boxNames = {…}`) ----
 
 /// Const collections named like box lists that hold no Hive box names.
+/// Declared names that are not Hive boxes, each with the one file that may
+/// declare it: the journal list is a logical store of the gate's tracker
+/// executor; its data lives under the main box key `lifeos#journal_entries`.
+const Map<String, String> _notBoxDeclared = {
+  'journal': 'data/repositories/tracker_hive_executor.dart',
+};
+
 const Map<String, String> _notBoxCollections = {
   'trackerBoxes': 'logical gate stores of TrackerHiveExecutor, not Hive boxes',
 };
@@ -1647,9 +1660,10 @@ void main() {
         'secure_settings#other',
       );
       // A token or key value: a long run of letters with several digits.
-      bool valueLike(String t) => RegExp(r'[A-Za-z0-9+/=]{20,}')
-          .allMatches(t)
-          .any((m) => RegExp(r'\d').allMatches(m.group(0)!).length >= 3);
+      bool valueLike(String t) =>
+          RegExp(r'[A-Za-z0-9+/=]{20,}')
+              .allMatches(t)
+              .any((m) => RegExp(r'\d').allMatches(m.group(0)!).length >= 3);
       expect(valueLike('sb-${'k3Fq9xZ2' * 3}-auth-token'), isTrue);
       for (final e in kLegacyKindMap) {
         expect(valueLike(e.name), isFalse, reason: e.name);

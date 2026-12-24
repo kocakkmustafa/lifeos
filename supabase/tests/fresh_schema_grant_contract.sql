@@ -89,7 +89,8 @@ BEGIN
   END IF;
   IF has_function_privilege('anon','public.consume_household_invitation(text)','EXECUTE')
     OR has_function_privilege('anon','public.erase_tracker_records(uuid[],uuid[],uuid[])','EXECUTE')
-    OR NOT has_function_privilege('authenticated','public.consume_household_invitation(text)','EXECUTE')
+    OR has_function_privilege('authenticated','public.consume_household_invitation(text)','EXECUTE')
+    OR NOT has_function_privilege('service_role','public.consume_household_invitation(text)','EXECUTE')
     OR NOT has_function_privilege('authenticated','public.erase_tracker_records(uuid[],uuid[],uuid[])','EXECUTE') THEN
     RAISE EXCEPTION 'existing invitation/erasure RPC role boundary changed';
   END IF;

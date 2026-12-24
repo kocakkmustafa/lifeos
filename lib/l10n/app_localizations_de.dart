@@ -6135,6 +6135,14 @@ class AppLocalizationsDe extends AppLocalizations {
       'Cloud-Speicher voll – Synchronisierung pausiert';
 
   @override
+  String get settingsSyncPausedSub =>
+      'Die Synchronisierung ist bei uns pausiert. Deine Daten sind auf diesem Gerät sicher';
+
+  @override
+  String get settingsSyncPausedSnack =>
+      'Die Synchronisierung ist bei uns für eine Weile pausiert. Deine Daten sind auf diesem Gerät sicher, nichts ist verloren. Sie läuft später von selbst weiter.';
+
+  @override
   String get settingsRowExportTitle => 'Exportieren';
 
   @override
@@ -7090,7 +7098,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String authResetLinkSent(Object email) {
-    return 'Link zum Zurücksetzen an $email gesendet';
+    return 'Wenn ein Konto $email nutzt, ist ein Link zum Zurücksetzen unterwegs.';
   }
 
   @override
@@ -8378,7 +8386,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get authErrorRateLimited =>
-      'Zu viele Versuche. Warte einen Moment und versuche es erneut.';
+      'Zu viele Versuche in kurzer Zeit. Zum Schutz der Konten pausieren wir neue Versuche für ein paar Minuten. Prüfe Adresse und Passwort und versuche es dann erneut; eine angeforderte E-Mail kann bis zu einer Stunde brauchen.';
+
+  @override
+  String get authErrorRateLimitedMail =>
+      'In kurzer Zeit wurden zu viele E-Mails angefordert. Zum Schutz der Konten pausieren wir neue Anfragen eine Weile. Sieh im Posteingang und im Spam-Ordner nach; eine neue E-Mail kannst du später anfordern, spätestens in einer Stunde.';
 
   @override
   String get authErrorEmailUnconfirmed =>
@@ -8391,6 +8403,10 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get authErrorSessionExpired =>
       'Deine Sitzung ist abgelaufen. Melde dich erneut an.';
+
+  @override
+  String get authErrorSessionEnded =>
+      'Du wurdest abgemeldet. Deine Einträge sind weiterhin auf diesem Telefon. Melde dich mit demselben Konto an, um sie zu sehen.';
 
   @override
   String get authErrorSessionChanged =>
@@ -8412,7 +8428,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String authCheckEmailBody(Object email) {
-    return 'Wir haben einen Bestätigungslink an $email gesendet. Öffne ihn, um dein Konto fertig einzurichten.';
+    return 'Wenn $email für ein neues Konto genutzt werden kann, ist ein Bestätigungslink unterwegs. Öffne ihn, um dein Konto fertig einzurichten. Du hast mit dieser Adresse schon ein Konto? Melde dich an oder setze dein Passwort zurück.';
   }
 
   @override
@@ -8424,7 +8440,13 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get authCheckEmailResent => 'E-Mail erneut gesendet.';
+  String get authCheckEmailResent =>
+      'Wenn diese Adresse einen Link empfangen kann, ist er unterwegs.';
+
+  @override
+  String authCheckEmailUnconfirmedBody(Object email) {
+    return 'Bestätige zuerst $email: Öffne den Link in der E-Mail, die wir gesendet haben. Ist sie nicht angekommen oder abgelaufen, fordere unten eine neue an.';
+  }
 
   @override
   String get authCheckEmailChange => 'Andere Adresse verwenden';
@@ -13603,6 +13625,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'KI ist nicht verfügbar oder deine Sitzung erfordert Aufmerksamkeit. Dein Text bleibt erhalten. Du kannst manuell erfassen.';
 
   @override
+  String get aiGatewayPaused =>
+      'KI ist bei uns für eine Weile pausiert. Dein Text wurde behalten und nichts wurde angerechnet. Du kannst die manuelle Eingabe nutzen.';
+
+  @override
   String get aiGatewayLimit =>
       'Das KI-Nutzungslimit wurde erreicht. Dein Text bleibt erhalten. Manuelle Eingabe ist weiterhin möglich.';
 
@@ -16557,6 +16583,46 @@ class AppLocalizationsDe extends AppLocalizations {
       'Dieser Code wurde mit einer neueren Version von LifeOS erstellt. Aktualisieren Sie die App auf diesem Telefon und versuchen Sie es erneut.';
 
   @override
+  String get syncNeedsPairing =>
+      'Dein Konto hat bereits verschlüsselte Daten. Um sie auf diesem Telefon zu öffnen, bestätige dieses Telefon auf einem Telefon, das schon synchronisiert, oder gib deinen Wiederherstellungscode ein. Es wurde nichts geändert oder gesendet.';
+
+  @override
+  String get syncRootConflict =>
+      'Dieses Telefon hat einen anderen Schlüssel als dein Konto. Die Synchronisierung wurde angehalten, damit nichts überschrieben wird. Deine Daten auf diesem Telefon bleiben erhalten.';
+
+  @override
+  String get pairingCompareTitle => 'Neues Telefon hinzufügen?';
+
+  @override
+  String pairingCompareBody(Object code, Object device) {
+    return '„$device“ möchte deine synchronisierten Daten öffnen. Sag nur Ja, wenn dieses Telefon denselben Code zeigt: $code';
+  }
+
+  @override
+  String get pairingRefusedUsed =>
+      'Diese Anfrage wurde bereits verwendet. Beginne auf dem neuen Telefon von vorn.';
+
+  @override
+  String get pairingRefusedExpired =>
+      'Diese Anfrage ist abgelaufen. Beginne auf dem neuen Telefon von vorn.';
+
+  @override
+  String get pairingRefusedChanged =>
+      'An dieser Anfrage hat sich etwas geändert, deshalb wurde nichts geteilt. Beginne auf dem neuen Telefon von vorn.';
+
+  @override
+  String get pairingRefusedForeign =>
+      'Diese Anfrage gehört zu einem anderen Konto.';
+
+  @override
+  String get pairingRefusedRepeated =>
+      'Dieses Telefon hat bereits Zugriff auf deine synchronisierten Daten.';
+
+  @override
+  String get pairingRefusedNotConfirmed =>
+      'Es wurde nichts geteilt, weil die Codes nicht bestätigt wurden.';
+
+  @override
   String get aiSourceFieldAmount => 'Betrag';
 
   @override
@@ -16606,6 +16672,261 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get routeQuestionOffline =>
       'Solange die KI aus ist, kann ich keine Fragen beantworten. Aus der Frage wurde nichts gespeichert.';
+
+  @override
+  String get storyWorkoutCardio => 'Ausdauer';
+
+  @override
+  String get storyWorkoutStretch => 'Dehnen';
+
+  @override
+  String get storyWorkoutStrength => 'Kraft';
+
+  @override
+  String get storyWorkoutOther => 'Anderes Training';
+
+  @override
+  String get storyMealBreakfast => 'Frühstück';
+
+  @override
+  String get storyMealLunch => 'Mittagessen';
+
+  @override
+  String get storyMealDinner => 'Abendessen';
+
+  @override
+  String get storyMealSnack => 'Snack';
+
+  @override
+  String get srcStateNotConnected => 'Nicht verbunden';
+
+  @override
+  String get srcStateReading => 'Wird gelesen…';
+
+  @override
+  String get srcStateOk => 'Gelesen';
+
+  @override
+  String get srcStatePartial =>
+      'Teilweise gelesen: einige Arten sind nicht erlaubt';
+
+  @override
+  String get srcStateRefused => 'Zugriff abgelehnt';
+
+  @override
+  String get srcStateRevoked => 'Zugriff entzogen';
+
+  @override
+  String get srcStateCancelled => 'Abgebrochen';
+
+  @override
+  String get srcStateError => 'Konnte nicht gelesen werden';
+
+  @override
+  String get srcStatePaused => 'Pausiert';
+
+  @override
+  String get srcNeverRead => 'Noch nicht gelesen';
+
+  @override
+  String srcLastRead(String time) {
+    return 'Zuletzt gelesen: $time';
+  }
+
+  @override
+  String srcCounts(int newCount, int known, int conflicts, int rejects) {
+    return 'Neu $newCount · Schon gespeichert $known · Zu prüfen $conflicts · Nicht gelesen $rejects';
+  }
+
+  @override
+  String srcUndone(int count) {
+    return 'Von dir rückgängig gemacht: $count';
+  }
+
+  @override
+  String get srcReadNow => 'Jetzt lesen';
+
+  @override
+  String get srcPause => 'Pausieren';
+
+  @override
+  String get srcForget => 'Vergessen';
+
+  @override
+  String get storyTrackerExists =>
+      'Du hast bereits eine Messung mit diesem Namen. Es wird nichts Neues hinzugefügt.';
+
+  @override
+  String get storyTrackerUnitDiffers =>
+      'Deine Messung mit diesem Namen verwendet eine andere Einheit. Prüfe die Einheit.';
+
+  @override
+  String get storyTrackerUnchecked =>
+      'Deine Messungen konnten gerade nicht gelesen werden, daher kann diese noch nicht hinzugefügt werden.';
+
+  @override
+  String get storyTrackerLimit =>
+      'Du hast die Anzahl aktiver Messungen erreicht. Archiviere eine, um eine weitere hinzuzufügen.';
+
+  @override
+  String storyBubbleExample(String text) {
+    return 'Beispiel, nichts wird gespeichert: $text';
+  }
+
+  @override
+  String get storyBubbleClose => 'Vorschlag schließen';
+
+  @override
+  String get stripSave => 'Speichern';
+
+  @override
+  String get stripDrop => 'Verwerfen';
+
+  @override
+  String get stripFix => 'Korrigieren';
+
+  @override
+  String get stripUndo => 'Rückgängig';
+
+  @override
+  String get stripSaveAgain => 'Erneut speichern';
+
+  @override
+  String get stripSaved => 'Gespeichert';
+
+  @override
+  String get stripSavedWithoutAsking => 'Ohne Nachfrage gespeichert';
+
+  @override
+  String get stripDropped => 'Verworfen, nichts gespeichert';
+
+  @override
+  String get stripUndone => 'Rückgängig gemacht';
+
+  @override
+  String get stripRefused =>
+      'Nicht gespeichert: Diese Werte stammen aus Anweisungen, nicht aus deinen Worten.';
+
+  @override
+  String get stripFailed =>
+      'Noch nicht gespeichert. Versuche es erneut; es kann nicht doppelt gespeichert werden.';
+
+  @override
+  String get stripAsked => 'nicht gesagt';
+
+  @override
+  String stripCheckField(String field) {
+    return '$field prüfen';
+  }
+
+  @override
+  String stripOtherReading(int n, int m) {
+    return 'Andere Lesart ($n von $m)';
+  }
+
+  @override
+  String stripAlreadySaved(String summary) {
+    return 'Bereits gespeichert: $summary';
+  }
+
+  @override
+  String get stripKeepExisting => 'Gespeichertes behalten';
+
+  @override
+  String get stripKeepBoth => 'Beide behalten';
+
+  @override
+  String get stripReplace => 'Ersetzen';
+
+  @override
+  String get stripCurrencyUnclear =>
+      'Die Währung ist nicht klar, daher wird dies nicht gespeichert.';
+
+  @override
+  String stripFromSource(String source) {
+    return 'Aus $source';
+  }
+
+  @override
+  String get stripNoteDuplicate =>
+      'Bereits einmal gespeichert; nichts Neues gespeichert.';
+
+  @override
+  String get stripNoteForeignOwner =>
+      'Gerade ist ein anderes Konto geöffnet; nichts wurde geändert.';
+
+  @override
+  String get stripNoteNoGate =>
+      'Speichern ist hier auf diesem Telefon noch nicht bereit; nichts gespeichert.';
+
+  @override
+  String get stripNoteInterfered =>
+      'Dieser Eintrag wurde nach dem Speichern geändert; nichts wurde rückgängig gemacht.';
+
+  @override
+  String get stripNoteExpired => 'Zum Rückgängigmachen ist es hier zu spät.';
+
+  @override
+  String get stripNoteRejected => 'Ein Wert ist ungültig; nichts gespeichert.';
+
+  @override
+  String get stripNoteNotUnderstood =>
+      'Nicht verstanden; daraus wurde nichts gespeichert.';
+
+  @override
+  String get stripKindExpense => 'Ausgabe';
+
+  @override
+  String get stripKindMeasure => 'Messwert';
+
+  @override
+  String get stripFieldAmount => 'Betrag';
+
+  @override
+  String get stripFieldDay => 'Tag';
+
+  @override
+  String get stripFieldTime => 'Uhrzeit';
+
+  @override
+  String get stripFieldValue => 'Wert';
+
+  @override
+  String get stripFieldNote => 'Notiz';
+
+  @override
+  String get stripCurrency => 'Währung';
+
+  @override
+  String get stripInvalid => 'Das ist kein gültiger Wert.';
+
+  @override
+  String get stripFixCancel => 'Abbrechen';
+
+  @override
+  String get stripFixDone => 'Fertig';
+
+  @override
+  String chatUndone(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Rückgängig: $n Einträge wurden entfernt.',
+      one: 'Rückgängig: 1 Eintrag wurde entfernt.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get chatSendNoteAgain => 'Erneut senden';
+
+  @override
+  String chatPendingMaybeSaved(String text) {
+    return 'Diese Notiz ist vielleicht schon gespeichert (die App wurde beim Speichern geschlossen): „$text“. Prüfe sie, dann sende sie erneut oder lösche sie.';
+  }
+
+  @override
+  String get stripKeepSeparately => 'Getrennt behalten';
 
   @override
   String storyFinanceRuleTitle(String pattern, String category) {
@@ -16674,4 +16995,28 @@ class AppLocalizationsDe extends AppLocalizations {
   String storyFinanceGoalExists(String name) {
     return 'Für $name gibt es schon ein Sparziel. Ersetze es oder behalte es; ein zweites wird nicht angelegt.';
   }
+
+  @override
+  String get storyCategoryExists =>
+      'Du hast bereits eine Kategorie mit diesem Namen. Es wird nichts Neues hinzugefügt.';
+
+  @override
+  String get storyCategoryUnchecked =>
+      'Deine Kategorien konnten gerade nicht gelesen werden, daher kann diese noch nicht hinzugefügt werden.';
+
+  @override
+  String get storyCategoryLimit =>
+      'Du hast die Anzahl aktiver Kategorien erreicht. Archiviere eine, um eine weitere hinzuzufügen.';
+
+  @override
+  String get storyPlanCategoryNotFound =>
+      'Du hast keine Kategorie mit diesem Namen. Ein Plan wird nur zu einer vorhandenen Kategorie hinzugefügt.';
+
+  @override
+  String get storyPlanUnchecked =>
+      'Deine Kategorien und Pläne konnten gerade nicht gelesen werden, daher kann dieser Plan noch nicht hinzugefügt werden.';
+
+  @override
+  String get storyPlanExists =>
+      'Diesen Plan hast du bereits. Es wird nichts Neues hinzugefügt.';
 }
