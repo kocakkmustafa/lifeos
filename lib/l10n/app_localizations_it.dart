@@ -16574,4 +16574,401 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get rk1Newer =>
       'Questo codice è stato creato con una versione più recente di LifeOS. Aggiorni l\'app su questo telefono e riprovi.';
+
+  @override
+  String get aiSourceFieldAmount => 'Importo';
+
+  @override
+  String get aiSourceFieldCurrency => 'Valuta';
+
+  @override
+  String get aiSourceFieldUnit => 'Unità';
+
+  @override
+  String get aiSourceFieldType => 'Tipo';
+
+  @override
+  String get aiSourceFieldPerson => 'Persona';
+
+  @override
+  String get aiSourceFieldDay => 'Giorno';
+
+  @override
+  String get aiSourceFieldTime => 'Ora';
+
+  @override
+  String aiSourceNotInText(String field) {
+    return '$field: non è nel tuo testo';
+  }
+
+  @override
+  String aiSourceConfirm(String field, String value) {
+    return 'Conferma $field: $value';
+  }
+
+  @override
+  String get aiSourceRefused =>
+      'Non salvato: questa parte dà ordini all’assistente';
+
+  @override
+  String get routePlanNotSaved =>
+      'Sembra un programma, quindi non è stato salvato nulla. Scrivilo di nuovo quando sarà successo.';
+
+  @override
+  String get routeNegationNotSaved =>
+      'Hai detto che non è successo, quindi non è stato salvato nulla.';
+
+  @override
+  String get routeChangeAsk =>
+      'Per cambiare una voce precedente, aprila e correggila o eliminala lì. Non è stato salvato nulla di nuovo.';
+
+  @override
+  String get routeQuestionOffline =>
+      'Non posso rispondere alle domande mentre l\'IA è disattivata. Non è stato salvato nulla della domanda.';
+
+  @override
+  String get storyWorkoutCardio => 'Cardio';
+
+  @override
+  String get storyWorkoutStretch => 'Stretching';
+
+  @override
+  String get storyWorkoutStrength => 'Forza';
+
+  @override
+  String get storyWorkoutOther => 'Altro allenamento';
+
+  @override
+  String get storyMealBreakfast => 'Colazione';
+
+  @override
+  String get storyMealLunch => 'Pranzo';
+
+  @override
+  String get storyMealDinner => 'Cena';
+
+  @override
+  String get storyMealSnack => 'Spuntino';
+
+  @override
+  String get srcStateNotConnected => 'Non collegato';
+
+  @override
+  String get srcStateReading => 'Lettura…';
+
+  @override
+  String get srcStateOk => 'Letto';
+
+  @override
+  String get srcStatePartial =>
+      'Letto in parte: alcuni tipi non sono consentiti';
+
+  @override
+  String get srcStateRefused => 'Accesso rifiutato';
+
+  @override
+  String get srcStateRevoked => 'Accesso revocato';
+
+  @override
+  String get srcStateCancelled => 'Annullato';
+
+  @override
+  String get srcStateError => 'Impossibile leggere';
+
+  @override
+  String get srcStatePaused => 'In pausa';
+
+  @override
+  String get srcNeverRead => 'Non ancora letto';
+
+  @override
+  String srcLastRead(String time) {
+    return 'Ultima lettura: $time';
+  }
+
+  @override
+  String srcCounts(int newCount, int known, int conflicts, int rejects) {
+    return 'Nuovi $newCount · Già salvati $known · Da controllare $conflicts · Non letti $rejects';
+  }
+
+  @override
+  String srcUndone(int count) {
+    return 'Annullati da te: $count';
+  }
+
+  @override
+  String get srcReadNow => 'Leggi ora';
+
+  @override
+  String get srcPause => 'Metti in pausa';
+
+  @override
+  String get srcForget => 'Dimentica';
+
+  @override
+  String get storyTrackerExists =>
+      'Hai già una misurazione con questo nome. Non viene aggiunto nulla di nuovo.';
+
+  @override
+  String get storyTrackerUnitDiffers =>
+      'La tua misurazione con questo nome usa un\'altra unità. Controlla l\'unità.';
+
+  @override
+  String get storyTrackerUnchecked =>
+      'Non è stato possibile leggere le tue misurazioni ora, quindi questa non può ancora essere aggiunta.';
+
+  @override
+  String get storyTrackerLimit =>
+      'Hai raggiunto il numero di misurazioni attive. Archiviane una per aggiungerne un\'altra.';
+
+  @override
+  String storyBubbleExample(String text) {
+    return 'Esempio, non viene salvato nulla: $text';
+  }
+
+  @override
+  String get storyBubbleClose => 'Chiudi suggerimento';
+
+  @override
+  String get stripSave => 'Salva';
+
+  @override
+  String get stripDrop => 'Scarta';
+
+  @override
+  String get stripFix => 'Correggi';
+
+  @override
+  String get stripUndo => 'Annulla';
+
+  @override
+  String get stripSaveAgain => 'Salva di nuovo';
+
+  @override
+  String get stripSaved => 'Salvato';
+
+  @override
+  String get stripSavedWithoutAsking => 'Salvato senza chiedere';
+
+  @override
+  String get stripDropped => 'Scartato, nulla salvato';
+
+  @override
+  String get stripUndone => 'Annullato';
+
+  @override
+  String get stripRefused =>
+      'Non salvato: questi valori vengono da istruzioni, non da ciò che hai detto.';
+
+  @override
+  String get stripFailed =>
+      'Non ancora salvato. Riprova; non può essere salvato due volte.';
+
+  @override
+  String get stripAsked => 'non detto';
+
+  @override
+  String stripCheckField(String field) {
+    return 'Controlla $field';
+  }
+
+  @override
+  String stripOtherReading(int n, int m) {
+    return 'Altra lettura ($n di $m)';
+  }
+
+  @override
+  String stripAlreadySaved(String summary) {
+    return 'Già salvato: $summary';
+  }
+
+  @override
+  String get stripKeepExisting => 'Tieni quello salvato';
+
+  @override
+  String get stripKeepBoth => 'Tienili entrambi';
+
+  @override
+  String get stripReplace => 'Sostituisci';
+
+  @override
+  String get stripCurrencyUnclear =>
+      'La valuta non è chiara, quindi non è stato salvato.';
+
+  @override
+  String stripFromSource(String source) {
+    return 'Da $source';
+  }
+
+  @override
+  String get stripNoteDuplicate =>
+      'Già salvato una volta; nulla di nuovo salvato.';
+
+  @override
+  String get stripNoteForeignOwner =>
+      'Ora è aperto un altro account; nulla è cambiato.';
+
+  @override
+  String get stripNoteNoGate =>
+      'Il salvataggio qui non è ancora pronto su questo telefono; nulla salvato.';
+
+  @override
+  String get stripNoteInterfered =>
+      'Questa voce è cambiata dopo il salvataggio; nulla è stato annullato.';
+
+  @override
+  String get stripNoteExpired => 'È troppo tardi per annullare qui.';
+
+  @override
+  String get stripNoteRejected => 'Un valore non è valido; nulla salvato.';
+
+  @override
+  String get stripNoteNotUnderstood => 'Non capito; non è stato salvato nulla.';
+
+  @override
+  String get stripKindExpense => 'Spesa';
+
+  @override
+  String get stripKindMeasure => 'Misurazione';
+
+  @override
+  String get stripFieldAmount => 'Importo';
+
+  @override
+  String get stripFieldDay => 'Giorno';
+
+  @override
+  String get stripFieldTime => 'Ora';
+
+  @override
+  String get stripFieldValue => 'Valore';
+
+  @override
+  String get stripFieldNote => 'Nota';
+
+  @override
+  String get stripCurrency => 'Valuta';
+
+  @override
+  String get stripInvalid => 'Non è un valore valido.';
+
+  @override
+  String get stripFixCancel => 'Annulla';
+
+  @override
+  String get stripFixDone => 'Fatto';
+
+  @override
+  String chatUndone(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Annullato: $n voci rimosse.',
+      one: 'Annullato: 1 voce rimossa.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get chatSendNoteAgain => 'Invia di nuovo';
+
+  @override
+  String chatPendingMaybeSaved(String text) {
+    return 'Questa nota potrebbe essere già salvata (l\'app si è chiusa durante il salvataggio): «$text». Controllala, poi inviala di nuovo o eliminala.';
+  }
+
+  @override
+  String get stripKeepSeparately => 'Tieni separati';
+
+  @override
+  String storyFinanceRuleTitle(String pattern, String category) {
+    return 'Regola: $pattern → $category';
+  }
+
+  @override
+  String storyFinanceRulePreview(int matching, int already) {
+    return 'Movimenti salvati con queste parole: $matching. Già in questa categoria: $already.';
+  }
+
+  @override
+  String storyFinanceRuleReview(int count) {
+    return 'In un\'altra categoria, lasciati così da controllare: $count';
+  }
+
+  @override
+  String get storyFinanceRuleNewOnly =>
+      'Solo i nuovi movimenti ricevono questa categoria; quelli salvati non cambiano.';
+
+  @override
+  String get storyFinanceRuleNoPreview =>
+      'Non ancora salvata: guarda prima l\'anteprima di questa regola.';
+
+  @override
+  String get storyFinanceRuleConflict =>
+      'Queste parole vanno già in un\'altra categoria. Tieni prima una sola regola.';
+
+  @override
+  String get storyFinanceRuleTooGeneral =>
+      'Indica un negozio o una parola della nota; non si crea una regola per tutti i movimenti.';
+
+  @override
+  String storyBudgetTitle(String category, String amount) {
+    return 'Budget: $category · $amount al mese';
+  }
+
+  @override
+  String get storyBudgetLimitOnly =>
+      'Viene salvato solo il limite; le tue spese sono contate dai tuoi movimenti.';
+
+  @override
+  String get storyBudgetMonthOnly =>
+      'I budget sono mensili. Indica l\'importo del mese; nulla viene convertito al posto tuo.';
+
+  @override
+  String storyBudgetExists(String category) {
+    return '$category ha già un budget. Sostituiscilo o tienilo; non ne viene creato un secondo.';
+  }
+
+  @override
+  String storyFinanceGoalTitle(String name, String amount) {
+    return 'Obiettivo di risparmio: $name · $amount';
+  }
+
+  @override
+  String get storyFinanceGoalApart =>
+      'Salvato tra i tuoi obiettivi economici, non tra i tuoi obiettivi di vita.';
+
+  @override
+  String storyFinanceGoalCurrencyKept(String currency) {
+    return 'Questo obiettivo è tenuto in $currency. Una modifica in un\'altra valuta non viene fatta e nulla viene convertito.';
+  }
+
+  @override
+  String storyFinanceGoalExists(String name) {
+    return '$name ha già un obiettivo di risparmio. Sostituiscilo o tienilo; non ne viene creato un secondo.';
+  }
+
+  @override
+  String get storyCategoryExists =>
+      'Hai già una categoria con questo nome. Non viene aggiunto nulla di nuovo.';
+
+  @override
+  String get storyCategoryUnchecked =>
+      'Non è stato possibile leggere le tue categorie ora, quindi questa non può ancora essere aggiunta.';
+
+  @override
+  String get storyCategoryLimit =>
+      'Hai raggiunto il numero di categorie attive. Archiviane una per aggiungerne un\'altra.';
+
+  @override
+  String get storyPlanCategoryNotFound =>
+      'Non hai nessuna categoria con questo nome. Un piano viene aggiunto solo a una categoria che hai già.';
+
+  @override
+  String get storyPlanUnchecked =>
+      'Non è stato possibile leggere le tue categorie e i tuoi piani ora, quindi questo piano non può ancora essere aggiunto.';
+
+  @override
+  String get storyPlanExists =>
+      'Hai già questo piano. Non viene aggiunto nulla di nuovo.';
 }

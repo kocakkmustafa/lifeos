@@ -16399,4 +16399,400 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get rk1Newer =>
       'This code was made by a newer version of LifeOS. Update the app on this phone and try again.';
+
+  @override
+  String get aiSourceFieldAmount => 'Amount';
+
+  @override
+  String get aiSourceFieldCurrency => 'Currency';
+
+  @override
+  String get aiSourceFieldUnit => 'Unit';
+
+  @override
+  String get aiSourceFieldType => 'Type';
+
+  @override
+  String get aiSourceFieldPerson => 'Person';
+
+  @override
+  String get aiSourceFieldDay => 'Day';
+
+  @override
+  String get aiSourceFieldTime => 'Time';
+
+  @override
+  String aiSourceNotInText(String field) {
+    return '$field: not in your words';
+  }
+
+  @override
+  String aiSourceConfirm(String field, String value) {
+    return 'Confirm $field: $value';
+  }
+
+  @override
+  String get aiSourceRefused =>
+      'Not saved: this part gives the assistant orders';
+
+  @override
+  String get routePlanNotSaved =>
+      'That sounds like a plan, so nothing was saved. Write it again once it has happened.';
+
+  @override
+  String get routeNegationNotSaved =>
+      'You said it did not happen, so nothing was saved.';
+
+  @override
+  String get routeChangeAsk =>
+      'To change an earlier entry, open it and correct or delete it there. Nothing new was saved.';
+
+  @override
+  String get routeQuestionOffline =>
+      'I can\'t answer questions while AI is off. Nothing was saved from the question.';
+
+  @override
+  String get storyWorkoutCardio => 'Cardio';
+
+  @override
+  String get storyWorkoutStretch => 'Stretching';
+
+  @override
+  String get storyWorkoutStrength => 'Strength';
+
+  @override
+  String get storyWorkoutOther => 'Other workout';
+
+  @override
+  String get storyMealBreakfast => 'Breakfast';
+
+  @override
+  String get storyMealLunch => 'Lunch';
+
+  @override
+  String get storyMealDinner => 'Dinner';
+
+  @override
+  String get storyMealSnack => 'Snack';
+
+  @override
+  String get srcStateNotConnected => 'Not connected';
+
+  @override
+  String get srcStateReading => 'Reading…';
+
+  @override
+  String get srcStateOk => 'Read';
+
+  @override
+  String get srcStatePartial => 'Read in part: some types are not allowed';
+
+  @override
+  String get srcStateRefused => 'Access refused';
+
+  @override
+  String get srcStateRevoked => 'Access taken back';
+
+  @override
+  String get srcStateCancelled => 'Cancelled';
+
+  @override
+  String get srcStateError => 'Could not read';
+
+  @override
+  String get srcStatePaused => 'Paused';
+
+  @override
+  String get srcNeverRead => 'Not read yet';
+
+  @override
+  String srcLastRead(String time) {
+    return 'Last read: $time';
+  }
+
+  @override
+  String srcCounts(int newCount, int known, int conflicts, int rejects) {
+    return 'New $newCount · Saved before $known · To check $conflicts · Not read $rejects';
+  }
+
+  @override
+  String srcUndone(int count) {
+    return 'Undone by you: $count';
+  }
+
+  @override
+  String get srcReadNow => 'Read now';
+
+  @override
+  String get srcPause => 'Pause';
+
+  @override
+  String get srcForget => 'Forget';
+
+  @override
+  String get storyTrackerExists =>
+      'You already have a measurement with this name. Nothing new is added.';
+
+  @override
+  String get storyTrackerUnitDiffers =>
+      'Your measurement with this name uses another unit. Check the unit.';
+
+  @override
+  String get storyTrackerUnchecked =>
+      'Your measurements could not be read just now, so this one cannot be added yet.';
+
+  @override
+  String get storyTrackerLimit =>
+      'You have reached the number of active measurements. Archive one to add another.';
+
+  @override
+  String storyBubbleExample(String text) {
+    return 'Example, nothing is saved: $text';
+  }
+
+  @override
+  String get storyBubbleClose => 'Close suggestion';
+
+  @override
+  String get stripSave => 'Save';
+
+  @override
+  String get stripDrop => 'Drop';
+
+  @override
+  String get stripFix => 'Fix';
+
+  @override
+  String get stripUndo => 'Undo';
+
+  @override
+  String get stripSaveAgain => 'Save again';
+
+  @override
+  String get stripSaved => 'Saved';
+
+  @override
+  String get stripSavedWithoutAsking => 'Saved without asking';
+
+  @override
+  String get stripDropped => 'Dropped, nothing saved';
+
+  @override
+  String get stripUndone => 'Undone';
+
+  @override
+  String get stripRefused =>
+      'Not saved: these values came from instructions, not from what you said.';
+
+  @override
+  String get stripFailed =>
+      'Not saved yet. Try again; it cannot be saved twice.';
+
+  @override
+  String get stripAsked => 'not said';
+
+  @override
+  String stripCheckField(String field) {
+    return 'Check $field';
+  }
+
+  @override
+  String stripOtherReading(int n, int m) {
+    return 'Other reading ($n of $m)';
+  }
+
+  @override
+  String stripAlreadySaved(String summary) {
+    return 'Already saved: $summary';
+  }
+
+  @override
+  String get stripKeepExisting => 'Keep the saved one';
+
+  @override
+  String get stripKeepBoth => 'Keep both';
+
+  @override
+  String get stripReplace => 'Replace';
+
+  @override
+  String get stripCurrencyUnclear =>
+      'The currency is not clear, so this is not saved.';
+
+  @override
+  String stripFromSource(String source) {
+    return 'From $source';
+  }
+
+  @override
+  String get stripNoteDuplicate => 'Already saved once; nothing new was saved.';
+
+  @override
+  String get stripNoteForeignOwner =>
+      'Another account is open now; nothing was changed.';
+
+  @override
+  String get stripNoteNoGate =>
+      'Saving here is not ready on this phone yet; nothing was saved.';
+
+  @override
+  String get stripNoteInterfered =>
+      'This record was changed after saving; nothing was undone.';
+
+  @override
+  String get stripNoteExpired => 'It is too late to undo this here.';
+
+  @override
+  String get stripNoteRejected => 'A value is not valid; nothing was saved.';
+
+  @override
+  String get stripNoteNotUnderstood =>
+      'Not understood; nothing was saved from it.';
+
+  @override
+  String get stripKindExpense => 'Expense';
+
+  @override
+  String get stripKindMeasure => 'Measurement';
+
+  @override
+  String get stripFieldAmount => 'Amount';
+
+  @override
+  String get stripFieldDay => 'Day';
+
+  @override
+  String get stripFieldTime => 'Time';
+
+  @override
+  String get stripFieldValue => 'Value';
+
+  @override
+  String get stripFieldNote => 'Note';
+
+  @override
+  String get stripCurrency => 'Currency';
+
+  @override
+  String get stripInvalid => 'That is not a valid value.';
+
+  @override
+  String get stripFixCancel => 'Cancel';
+
+  @override
+  String get stripFixDone => 'Done';
+
+  @override
+  String chatUndone(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Undone: $n records were taken back.',
+      one: 'Undone: 1 record was taken back.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get chatSendNoteAgain => 'Send again';
+
+  @override
+  String chatPendingMaybeSaved(String text) {
+    return 'This note may already be saved (the app closed while saving it): \"$text\". Check it, then send it again or delete it.';
+  }
+
+  @override
+  String get stripKeepSeparately => 'Keep separately';
+
+  @override
+  String storyFinanceRuleTitle(String pattern, String category) {
+    return 'Rule: $pattern → $category';
+  }
+
+  @override
+  String storyFinanceRulePreview(int matching, int already) {
+    return 'Saved movements with these words: $matching. Already in this category: $already.';
+  }
+
+  @override
+  String storyFinanceRuleReview(int count) {
+    return 'In another category, left as they are for you to review: $count';
+  }
+
+  @override
+  String get storyFinanceRuleNewOnly =>
+      'Only new movements get this category; saved ones do not change.';
+
+  @override
+  String get storyFinanceRuleNoPreview =>
+      'Not saved yet: first look at the preview of this rule.';
+
+  @override
+  String get storyFinanceRuleConflict =>
+      'These words already go to another category. Keep one rule first.';
+
+  @override
+  String get storyFinanceRuleTooGeneral =>
+      'Name a shop or a word of the note; a rule for every movement is not made.';
+
+  @override
+  String storyBudgetTitle(String category, String amount) {
+    return 'Budget: $category · $amount a month';
+  }
+
+  @override
+  String get storyBudgetLimitOnly =>
+      'Only the limit is saved; your spending is counted from your movements.';
+
+  @override
+  String get storyBudgetMonthOnly =>
+      'Budgets are kept per month. Give the monthly amount; nothing is converted for you.';
+
+  @override
+  String storyBudgetExists(String category) {
+    return '$category already has a budget. Replace it or keep it; a second one is not made.';
+  }
+
+  @override
+  String storyFinanceGoalTitle(String name, String amount) {
+    return 'Savings goal: $name · $amount';
+  }
+
+  @override
+  String get storyFinanceGoalApart =>
+      'Saved to your money goals, not to your life goals.';
+
+  @override
+  String storyFinanceGoalCurrencyKept(String currency) {
+    return 'This goal is kept in $currency. A change in another currency is not made, and nothing is converted.';
+  }
+
+  @override
+  String storyFinanceGoalExists(String name) {
+    return '$name already has a savings goal. Replace it or keep it; a second one is not made.';
+  }
+
+  @override
+  String get storyCategoryExists =>
+      'You already have a category with this name. Nothing new is added.';
+
+  @override
+  String get storyCategoryUnchecked =>
+      'Your categories could not be read just now, so this one cannot be added yet.';
+
+  @override
+  String get storyCategoryLimit =>
+      'You have reached the number of active categories. Archive one to add another.';
+
+  @override
+  String get storyPlanCategoryNotFound =>
+      'You have no category with this name. A plan is added only to a category you already have.';
+
+  @override
+  String get storyPlanUnchecked =>
+      'Your categories and plans could not be read just now, so this plan cannot be added yet.';
+
+  @override
+  String get storyPlanExists =>
+      'You already have this plan. Nothing new is added.';
 }

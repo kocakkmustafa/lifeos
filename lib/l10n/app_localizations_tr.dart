@@ -16347,4 +16347,401 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get rk1Newer =>
       'Bu kod LifeOS\'un daha yeni bir sürümünde oluşturulmuş. Bu telefondaki uygulamayı güncelleyip yeniden deneyin.';
+
+  @override
+  String get aiSourceFieldAmount => 'Tutar';
+
+  @override
+  String get aiSourceFieldCurrency => 'Para birimi';
+
+  @override
+  String get aiSourceFieldUnit => 'Birim';
+
+  @override
+  String get aiSourceFieldType => 'Tür';
+
+  @override
+  String get aiSourceFieldPerson => 'Kişi';
+
+  @override
+  String get aiSourceFieldDay => 'Gün';
+
+  @override
+  String get aiSourceFieldTime => 'Saat';
+
+  @override
+  String aiSourceNotInText(String field) {
+    return '$field: yazdıklarında yok';
+  }
+
+  @override
+  String aiSourceConfirm(String field, String value) {
+    return 'Onayla, $field: $value';
+  }
+
+  @override
+  String get aiSourceRefused =>
+      'Kaydedilmez: bu kısım asistana talimat veriyor';
+
+  @override
+  String get routePlanNotSaved =>
+      'Bu bir plan gibi görünüyor; hiçbir şey kaydedilmedi. Gerçekleştiğinde yeniden yaz.';
+
+  @override
+  String get routeNegationNotSaved =>
+      'Olmadığını söyledin; hiçbir şey kaydedilmedi.';
+
+  @override
+  String get routeChangeAsk =>
+      'Önceki bir kaydı değiştirmek için kaydı aç, orada düzelt ya da sil. Yeni bir şey kaydedilmedi.';
+
+  @override
+  String get routeQuestionOffline =>
+      'Yapay zekâ kapalıyken soruları yanıtlayamıyorum. Sorudan hiçbir şey kaydedilmedi.';
+
+  @override
+  String get storyWorkoutCardio => 'Kardiyo';
+
+  @override
+  String get storyWorkoutStretch => 'Esneme';
+
+  @override
+  String get storyWorkoutStrength => 'Kuvvet';
+
+  @override
+  String get storyWorkoutOther => 'Diğer antrenman';
+
+  @override
+  String get storyMealBreakfast => 'Kahvaltı';
+
+  @override
+  String get storyMealLunch => 'Öğle yemeği';
+
+  @override
+  String get storyMealDinner => 'Akşam yemeği';
+
+  @override
+  String get storyMealSnack => 'Ara öğün';
+
+  @override
+  String get srcStateNotConnected => 'Bağlı değil';
+
+  @override
+  String get srcStateReading => 'Okunuyor…';
+
+  @override
+  String get srcStateOk => 'Okundu';
+
+  @override
+  String get srcStatePartial => 'Kısmen okundu: bazı türlere izin yok';
+
+  @override
+  String get srcStateRefused => 'Erişim reddedildi';
+
+  @override
+  String get srcStateRevoked => 'Erişim geri alındı';
+
+  @override
+  String get srcStateCancelled => 'İptal edildi';
+
+  @override
+  String get srcStateError => 'Okunamadı';
+
+  @override
+  String get srcStatePaused => 'Duraklatıldı';
+
+  @override
+  String get srcNeverRead => 'Henüz okunmadı';
+
+  @override
+  String srcLastRead(String time) {
+    return 'Son okuma: $time';
+  }
+
+  @override
+  String srcCounts(int newCount, int known, int conflicts, int rejects) {
+    return 'Yeni $newCount · Önceden kaydedilen $known · Kontrol edilecek $conflicts · Okunamayan $rejects';
+  }
+
+  @override
+  String srcUndone(int count) {
+    return 'Senin geri aldıkların: $count';
+  }
+
+  @override
+  String get srcReadNow => 'Şimdi oku';
+
+  @override
+  String get srcPause => 'Duraklat';
+
+  @override
+  String get srcForget => 'Unut';
+
+  @override
+  String get storyTrackerExists =>
+      'Bu adda bir ölçümün zaten var. Yeni bir şey eklenmez.';
+
+  @override
+  String get storyTrackerUnitDiffers =>
+      'Bu addaki ölçümün başka bir birim kullanıyor. Birimi kontrol et.';
+
+  @override
+  String get storyTrackerUnchecked =>
+      'Ölçümlerin şu an okunamadı, bu yüzden bu ölçüm henüz eklenemiyor.';
+
+  @override
+  String get storyTrackerLimit =>
+      'Etkin ölçüm sayısının sınırına ulaştın. Yenisini eklemek için birini arşivle.';
+
+  @override
+  String storyBubbleExample(String text) {
+    return 'Örnek, hiçbir şey kaydedilmez: $text';
+  }
+
+  @override
+  String get storyBubbleClose => 'Öneriyi kapat';
+
+  @override
+  String get stripSave => 'Kaydet';
+
+  @override
+  String get stripDrop => 'Vazgeç';
+
+  @override
+  String get stripFix => 'Düzelt';
+
+  @override
+  String get stripUndo => 'Geri al';
+
+  @override
+  String get stripSaveAgain => 'Yeniden kaydet';
+
+  @override
+  String get stripSaved => 'Kaydedildi';
+
+  @override
+  String get stripSavedWithoutAsking => 'Onay sorulmadan kaydedildi';
+
+  @override
+  String get stripDropped => 'Vazgeçildi, hiçbir şey kaydedilmedi';
+
+  @override
+  String get stripUndone => 'Geri alındı';
+
+  @override
+  String get stripRefused =>
+      'Kaydedilmedi: bu değerler senin söylediğinden değil, talimatlardan geldi.';
+
+  @override
+  String get stripFailed =>
+      'Henüz kaydedilmedi. Yeniden dene; iki kez kaydedilemez.';
+
+  @override
+  String get stripAsked => 'söylenmedi';
+
+  @override
+  String stripCheckField(String field) {
+    return '$field alanını kontrol et';
+  }
+
+  @override
+  String stripOtherReading(int n, int m) {
+    return 'Başka okuma ($n/$m)';
+  }
+
+  @override
+  String stripAlreadySaved(String summary) {
+    return 'Zaten kayıtlı: $summary';
+  }
+
+  @override
+  String get stripKeepExisting => 'Kayıtlı olan kalsın';
+
+  @override
+  String get stripKeepBoth => 'İkisi de kalsın';
+
+  @override
+  String get stripReplace => 'Yerine koy';
+
+  @override
+  String get stripCurrencyUnclear =>
+      'Para birimi belli değil, bu yüzden kaydedilmedi.';
+
+  @override
+  String stripFromSource(String source) {
+    return 'Kaynak: $source';
+  }
+
+  @override
+  String get stripNoteDuplicate =>
+      'Bu zaten bir kez kaydedildi; yeni bir şey kaydedilmedi.';
+
+  @override
+  String get stripNoteForeignOwner =>
+      'Şu an başka bir hesap açık; hiçbir şey değişmedi.';
+
+  @override
+  String get stripNoteNoGate =>
+      'Buradan kaydetme bu telefonda henüz hazır değil; hiçbir şey kaydedilmedi.';
+
+  @override
+  String get stripNoteInterfered =>
+      'Bu kayıt kaydedildikten sonra değişti; geri alınmadı.';
+
+  @override
+  String get stripNoteExpired => 'Bunu burada geri almak için geç.';
+
+  @override
+  String get stripNoteRejected =>
+      'Bir değer geçerli değil; hiçbir şey kaydedilmedi.';
+
+  @override
+  String get stripNoteNotUnderstood =>
+      'Anlaşılmadı; bundan hiçbir şey kaydedilmedi.';
+
+  @override
+  String get stripKindExpense => 'Harcama';
+
+  @override
+  String get stripKindMeasure => 'Ölçüm';
+
+  @override
+  String get stripFieldAmount => 'Tutar';
+
+  @override
+  String get stripFieldDay => 'Gün';
+
+  @override
+  String get stripFieldTime => 'Saat';
+
+  @override
+  String get stripFieldValue => 'Değer';
+
+  @override
+  String get stripFieldNote => 'Not';
+
+  @override
+  String get stripCurrency => 'Para birimi';
+
+  @override
+  String get stripInvalid => 'Bu geçerli bir değer değil.';
+
+  @override
+  String get stripFixCancel => 'İptal';
+
+  @override
+  String get stripFixDone => 'Tamam';
+
+  @override
+  String chatUndone(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Geri alındı: $n kayıt kaldırıldı.',
+      one: 'Geri alındı: 1 kayıt kaldırıldı.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get chatSendNoteAgain => 'Yeniden gönder';
+
+  @override
+  String chatPendingMaybeSaved(String text) {
+    return 'Bu not kaydedilmiş olabilir (kaydedilirken uygulama kapandı): \"$text\". Kontrol et, sonra yeniden gönder ya da sil.';
+  }
+
+  @override
+  String get stripKeepSeparately => 'Ayrı tut';
+
+  @override
+  String storyFinanceRuleTitle(String pattern, String category) {
+    return 'Kural: $pattern → $category';
+  }
+
+  @override
+  String storyFinanceRulePreview(int matching, int already) {
+    return 'Bu sözcükleri içeren kayıtlı hareket: $matching. Zaten bu kategoride olan: $already.';
+  }
+
+  @override
+  String storyFinanceRuleReview(int count) {
+    return 'Başka kategoride, incelemen için olduğu gibi bırakılan: $count';
+  }
+
+  @override
+  String get storyFinanceRuleNewOnly =>
+      'Bu kategori yalnız yeni hareketlere verilir; kayıtlı olanlar değişmez.';
+
+  @override
+  String get storyFinanceRuleNoPreview =>
+      'Henüz kaydedilmedi: önce bu kuralın önizlemesine bak.';
+
+  @override
+  String get storyFinanceRuleConflict =>
+      'Bu sözcükler zaten başka bir kategoriye gidiyor. Önce tek bir kural bırak.';
+
+  @override
+  String get storyFinanceRuleTooGeneral =>
+      'Bir mağaza ya da nottan bir sözcük yaz; her harekete uyan kural yapılmaz.';
+
+  @override
+  String storyBudgetTitle(String category, String amount) {
+    return 'Bütçe: $category · ayda $amount';
+  }
+
+  @override
+  String get storyBudgetLimitOnly =>
+      'Yalnız sınır kaydedilir; harcaman kendi hareketlerinden sayılır.';
+
+  @override
+  String get storyBudgetMonthOnly =>
+      'Bütçeler aylık tutulur. Aylık tutarı yaz; senin yerine çevrilmez.';
+
+  @override
+  String storyBudgetExists(String category) {
+    return '$category için zaten bir bütçe var. Değiştir ya da koru; ikincisi açılmaz.';
+  }
+
+  @override
+  String storyFinanceGoalTitle(String name, String amount) {
+    return 'Birikim hedefi: $name · $amount';
+  }
+
+  @override
+  String get storyFinanceGoalApart =>
+      'Yaşam hedeflerine değil, para hedeflerine kaydedilir.';
+
+  @override
+  String storyFinanceGoalCurrencyKept(String currency) {
+    return 'Bu hedef $currency olarak tutuluyor. Başka para birimiyle değişiklik yapılmaz, hiçbir şey çevrilmez.';
+  }
+
+  @override
+  String storyFinanceGoalExists(String name) {
+    return '$name için zaten bir birikim hedefi var. Değiştir ya da koru; ikincisi oluşturulmaz.';
+  }
+
+  @override
+  String get storyCategoryExists =>
+      'Bu adda bir kategorin zaten var. Yeni bir şey eklenmez.';
+
+  @override
+  String get storyCategoryUnchecked =>
+      'Kategorilerin şu an okunamadı, bu yüzden bu kategori henüz eklenemiyor.';
+
+  @override
+  String get storyCategoryLimit =>
+      'Etkin kategori sayısının sınırına ulaştın. Yenisini eklemek için birini arşivle.';
+
+  @override
+  String get storyPlanCategoryNotFound =>
+      'Bu adda bir kategorin yok. Plan yalnızca var olan bir kategoriye eklenir.';
+
+  @override
+  String get storyPlanUnchecked =>
+      'Kategorilerin ve planların şu an okunamadı, bu yüzden bu plan henüz eklenemiyor.';
+
+  @override
+  String get storyPlanExists => 'Bu plan zaten var. Yeni bir şey eklenmez.';
 }

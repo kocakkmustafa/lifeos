@@ -1792,6 +1792,12 @@ void main() {
       ...financeRollbackTables,
       'capture_candidates',
       'pending_capture_drafts',
+      // Schema 27 (L2-038): rows named by owner_ref. The owner purge
+      // (OwnedRows.deleteOf) removes only the deleted owner's rows; rows of
+      // other owners and unclaimed '' rows stay (owned_rows_test).
+      'records',
+      'record_outbox',
+      'legacy_holds',
     };
     // No owner column and the schema may not change, so erasure empties the
     // whole table (the local database belongs to the device's single user).
@@ -1837,7 +1843,8 @@ void main() {
       'app_settings',
       'onboarding_states',
       // LIFE-099b: yazım günlüğü (önceki değer baytları) veritabanı
-      // dosyasıyla birlikte silinir; ayrı sahip sütunu yok.
+      // dosyasıyla birlikte silinir. Şema 27'den beri owner_ref taşır; bir
+      // hesabın satırları 30 günlük temizliğe kadar kalır (L2-038 sözleşmesi).
       'write_journals',
       'write_journal_steps',
     };

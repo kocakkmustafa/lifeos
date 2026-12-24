@@ -17,7 +17,9 @@ class SummaryRepository {
 
   Future<void> upsertWeeklySummary(domain.WeeklySummary summary) async {
     final now = DateTime.now();
-    await _db.into(_db.weeklySummaries).insert(
+    await _db
+        .into(_db.weeklySummaries)
+        .insert(
           db.WeeklySummariesCompanion.insert(
             id: const Uuid().v4(),
             weekStartDate: summary.weekStartDate,
@@ -36,7 +38,10 @@ class SummaryRepository {
               createdAt: Value(summary.createdAt),
               updatedAt: Value(now),
             ),
-            target: [_db.weeklySummaries.ownerRef, _db.weeklySummaries.weekStartDate],
+            target: [
+              _db.weeklySummaries.ownerRef,
+              _db.weeklySummaries.weekStartDate,
+            ],
           ),
         );
   }
@@ -51,14 +56,16 @@ class SummaryRepository {
   }
 
   Future<List<domain.WeeklySummary>> getWeeklySummariesForMonth(
-      String month) async {
+    String month,
+  ) async {
     // A week belongs to a month if its start date is inside the month.
     // 'month' format is 'YYYY-MM'.
     final query = _db.selectOwn(_db.weeklySummaries)
       ..where((t) => t.weekStartDate.like('$month-%'))
       ..where((t) => t.deletedAt.isNull())
       ..orderBy([
-        (t) => OrderingTerm(expression: t.weekStartDate, mode: OrderingMode.asc)
+        (t) =>
+            OrderingTerm(expression: t.weekStartDate, mode: OrderingMode.asc),
       ]);
 
     final rows = await query.get();
@@ -69,7 +76,9 @@ class SummaryRepository {
 
   Future<void> upsertMonthlySummary(domain.MonthlySummary summary) async {
     final now = DateTime.now();
-    await _db.into(_db.monthlySummaries).insert(
+    await _db
+        .into(_db.monthlySummaries)
+        .insert(
           db.MonthlySummariesCompanion.insert(
             id: const Uuid().v4(),
             month: summary.month,

@@ -31,6 +31,7 @@ import 'package:lifeos/features/today/domain/quick_capture_providers.dart';
 import 'package:lifeos/features/today/domain/today_priority_providers.dart';
 import 'package:lifeos/features/nehir/nehir_c_strings.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/shared/capture_day_order.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
 /// Girdi satırı: metin alanı + gönder + Alanlar.
@@ -55,7 +56,7 @@ class _NehirAnlatSorState extends ConsumerState<NehirAnlatSor> {
     super.dispose();
   }
 
-  CaptureDayReader _gunOkuyucu(DateTime now, bool dayFirst) {
+  CaptureDayReader _gunOkuyucu(DateTime now, bool? dayFirst, String dilKodu) {
     final dil = Localizations.localeOf(context);
     final d = DateFormat.MMMM(dil.toLanguageTag()).dateSymbols;
     return (raw, {sleep = false}) => captureDayOf(
@@ -63,7 +64,7 @@ class _NehirAnlatSorState extends ConsumerState<NehirAnlatSor> {
       now: now,
       dayFirst: dayFirst,
       sleep: sleep,
-      languageCode: dil.languageCode,
+      languageCode: dilKodu,
       monthNames: [...d.MONTHS, ...d.STANDALONEMONTHS, ...d.SHORTMONTHS],
     );
   }
@@ -72,38 +73,60 @@ class _NehirAnlatSorState extends ConsumerState<NehirAnlatSor> {
     final text = _ctrl.text.trim();
     if (text.isEmpty || _busy) return;
     final b = NehirB.of(context);
-    final dayFirst = Localizations.localeOf(context).languageCode != 'en';
+    final uygulamaDili = Localizations.localeOf(context).languageCode;
+    final dayFirst = captureDayFirstOf(context);
     final now = DateTime.now();
-    final adaylar = nehirGunleri(
-      parseCaptureCandidates(
-        text,
-        now: now,
-        dayFirst: dayFirst,
-        languageCode: Localizations.localeOf(context).languageCode,
+    final seciliGun = ref.read(nehirSeciliGunProvider);
+    // L2-053: soru / plan / kayıt / değişiklik / olumsuzluk kararı tek yerde
+    // (routeMessage); yalnız kayıt parçaları ayrıştırıcıya gider.
+    final ayrim = nehirAyir(
+      text,
+      now,
+      dil: uygulamaDili,
+      adayla: (metin, dil) => nehirGunleri(
+        parseCaptureCandidates(
+          metin,
+          now: now,
+          dayFirst: dayFirst,
+          languageCode: dil,
+        ),
+        seciliGun: seciliGun,
+        bugun: now,
+        languageCode: dil,
+        dayOf: _gunOkuyucu(now, dayFirst, dil),
       ),
-      seciliGun: ref.read(nehirSeciliGunProvider),
-      bugun: now,
-      languageCode: Localizations.localeOf(context).languageCode,
-      dayOf: _gunOkuyucu(now, dayFirst),
     );
     final yanit = ref.read(nehirYanitProvider.notifier);
     setState(() => _busy = true);
     try {
-      switch (nehirNiyet(text, now, adaylar)) {
+      if (ayrim.kayitVar) {
+        ref
+            .read(nehirBekleyenProvider.notifier)
+            .ekle(text, ayrim.adaylar, seciliGun);
+      }
+      switch (ayrim.yanit) {
         case NehirNiyet.hafizaSorusu:
-          final sonuc = await MemoryQueryService(
-            ref.read(captureCandidateStoreProvider),
-          ).ask(question: text, ownerRef: currentCaptureOwnerRef(), now: now);
-          yanit.koy(NehirHafizaYaniti(text, sonuc));
+          final sonuc =
+              await MemoryQueryService(
+                ref.read(captureCandidateStoreProvider),
+              ).ask(
+                question: ayrim.soruMetni ?? text,
+                ownerRef: currentCaptureOwnerRef(),
+                now: now,
+              );
+          yanit.koy(NehirHafizaYaniti(ayrim.soruMetni ?? text, sonuc));
         case NehirNiyet.kapsamDisiSoru:
-          yanit.koy(NehirMesajYaniti(text, b.outOfScope));
+          yanit.koy(NehirMesajYaniti(ayrim.soruMetni ?? text, b.outOfScope));
+        case NehirNiyet.plan:
+          yanit.koy(NehirMesajYaniti(text, b.planNotSaved));
+        case NehirNiyet.olumsuz:
+          yanit.koy(NehirMesajYaniti(text, b.negationNotSaved));
+        case NehirNiyet.degisiklik:
+          yanit.koy(NehirMesajYaniti(text, b.changeAsk));
         case NehirNiyet.anlasilmadi:
           yanit.koy(NehirMesajYaniti(text, b.notUnderstood));
         case NehirNiyet.kayit:
           yanit.temizle();
-          ref
-              .read(nehirBekleyenProvider.notifier)
-              .ekle(text, adaylar, ref.read(nehirSeciliGunProvider));
       }
       _ctrl.clear();
     } finally {

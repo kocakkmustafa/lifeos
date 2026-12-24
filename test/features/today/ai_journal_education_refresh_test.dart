@@ -128,8 +128,25 @@ void main() {
           reason:
               'Even high model confidence must not write before user review.',
         );
-        await tester.tap(find.text(labels.aiConfirmApplyActions(1)));
-        await tester.pumpAndSettle();
+        if (!success) {
+          // L2-061: the model named no course; nothing to confirm, so the
+          // row cannot be approved and nothing is written.
+          expect(find.text(labels.aiConfirmApplyActions(1)), findsNothing);
+          final apply = find.widgetWithText(
+            ElevatedButton,
+            labels.aiConfirmApplyActions(0),
+          );
+          expect(tester.widget<ElevatedButton>(apply).onPressed, isNull);
+          expect(
+            find.text(labels.aiSourceNotInText(labels.aiSourceFieldType)),
+            findsOneWidget,
+          );
+          await tester.tap(find.text(labels.aiConfirmCancel));
+          await tester.pumpAndSettle();
+        } else {
+          await tester.tap(find.text(labels.aiConfirmApplyActions(1)));
+          await tester.pumpAndSettle();
+        }
         if (success) {
           expect(
             find.text('✅ ${labels.aiJournalStatusApplied(1)}'),
@@ -174,10 +191,7 @@ void main() {
           expect(find.text('Today total 51 min'), findsOneWidget);
           expect(find.text('AI Reading'), findsOneWidget);
         } else {
-          expect(
-            find.text('⚠️ ${labels.aiJournalNothingApplied}'),
-            findsOneWidget,
-          );
+          expect(find.text(labels.aiJournalStatusCancelled), findsOneWidget);
           await tester.pump(const Duration(seconds: 3));
           expect(
             GoRouterState.of(

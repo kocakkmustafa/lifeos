@@ -5,6 +5,7 @@ import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/core/validation/data_validator.dart';
 import 'package:lifeos/features/education/domain/services/study_log_service.dart';
+import 'package:lifeos/features/today/domain/ai_answer_sources.dart';
 import 'package:lifeos/features/today/data/models/daily_entry.dart';
 import 'package:lifeos/features/today/domain/models/ai_entry_models.dart';
 import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
@@ -47,10 +48,20 @@ class AiEntryApplyService {
 
   /// Apply all actions from a parse result inside a transaction.
   /// Returns the count of successfully applied actions.
+  ///
+  /// L2-061: [source] is the text the model read. Every action is checked
+  /// against it here, right before the write; an action with a value that has
+  /// no source in the person's words (and was not confirmed on the card) is
+  /// not written.
   Future<int> apply(
     AiParseResult result, {
+    required AiAnswerSource source,
     void Function()? checkCurrent,
   }) async {
+    final verdict = source.check(result);
+    // L2-061: an empty model date is the day of the clock the card showed
+    // the answer with, the same one the check used, not the wall clock.
+    final today = _dayStr(source.now);
     // Finance actions are bound to the owner of THIS apply, captured before
     // the first await; an account change aborts the whole transaction.
     final financeOwner = result.actions.any((a) => a.type == 'finance_tx')
@@ -70,27 +81,28 @@ class AiEntryApplyService {
         int applied = 0;
         final appliedActions = <AiAction>[];
 
-        for (final action in result.actions) {
+        for (final (i, action) in result.actions.indexed) {
           check();
+          if (!verdict.canSave(i)) continue;
           try {
             switch (action.type) {
               case 'health_log':
-                await _applyHealthLog(action);
+                await _applyHealthLog(action, today);
                 applied++;
                 appliedActions.add(action);
                 break;
               case 'education_log':
-                await _applyEducationLog(action);
+                await _applyEducationLog(action, today);
                 applied++;
                 appliedActions.add(action);
                 break;
               case 'finance_tx':
-                await _applyFinanceTx(action, financeOwner!);
+                await _applyFinanceTx(action, financeOwner!, today);
                 applied++;
                 appliedActions.add(action);
                 break;
               case 'life_alignment':
-                await _applyLifeAlignment(action);
+                await _applyLifeAlignment(action, today);
                 applied++;
                 appliedActions.add(action);
                 break;
@@ -110,14 +122,14 @@ class AiEntryApplyService {
           // Denetim düzeltmesi: eskiden TÜM aksiyonlar veriliyordu; yazılamayan
           // (ör. konusuz eğitim kaydı) aksiyon da günü "eğitim girildi" diye
           // işaretliyordu. Yalnız GERÇEKTEN uygulananlar sayılır.
-          await _ensureDailyEntry(appliedActions);
+          await _ensureDailyEntry(appliedActions, today);
         }
 
         check();
         committed.addAll(appliedActions);
         return applied;
       });
-      await _mirrorHealth(committed, operation.checkCurrent);
+      await _mirrorHealth(committed, operation.checkCurrent, source.now);
       return count;
     });
   }
@@ -125,13 +137,13 @@ class AiEntryApplyService {
   Future<void> _mirrorHealth(
     List<AiAction> actions,
     void Function() check,
+    DateTime now,
   ) async {
     final mirror = _mirrorToScreens;
     if (mirror == null) return;
     for (final a in actions) {
       if (a.type != 'health_log') continue;
       final parsed = DateTime.tryParse(a.date);
-      final now = DateTime.now();
       final d = parsed ?? now;
       final day = DateTime(d.year, d.month, d.day);
       final water = a.waterMl;
@@ -152,8 +164,8 @@ class AiEntryApplyService {
     }
   }
 
-  Future<void> _applyHealthLog(AiAction action) async {
-    final dateStr = action.date.isNotEmpty ? action.date : _todayStr();
+  Future<void> _applyHealthLog(AiAction action, String today) async {
+    final dateStr = action.date.isNotEmpty ? action.date : today;
     // AI may omit fields. Preserve existing manual data, identity and timestamps.
     final owner = OwnedRows.forWrite();
     final existing = await (_db.selectOwn(
@@ -212,8 +224,8 @@ class AiEntryApplyService {
   /// nedeni). Artık ad → ID çözülür; kurs yoksa kullanıcının kendi
   /// kelimeleriyle oluşturulur. Adsız kayıt yazılamaz (uydurma kurs yok) —
   /// bu durumda [apply] onu uygulanmamış sayar, sessizce "oldu" demez.
-  Future<void> _applyEducationLog(AiAction action) async {
-    final dateStr = action.date.isNotEmpty ? action.date : _todayStr();
+  Future<void> _applyEducationLog(AiAction action, String today) async {
+    final dateStr = action.date.isNotEmpty ? action.date : today;
     final mins = action.minutesStudied ?? 0;
     // Süre 0, negatif ya da bir günden uzun (1440 dk) çalışma kaydı olmaz.
     if (mins <= 0 || mins > 1440) {
@@ -228,15 +240,19 @@ class AiEntryApplyService {
       minutes: mins,
       courseName: action.courseName,
       createCourseIfMissing: true,
-      date: DateTime.tryParse(dateStr) ?? DateTime.now(),
+      date: DateTime.tryParse(dateStr) ?? DateTime.parse(today),
     );
     if (!written) {
       throw StateError('education_log: hedef kurs çözülemedi (ad yok)');
     }
   }
 
-  Future<void> _applyFinanceTx(AiAction action, FinanceOwner owner) async {
-    final dateStr = action.date.isNotEmpty ? action.date : _todayStr();
+  Future<void> _applyFinanceTx(
+    AiAction action,
+    FinanceOwner owner,
+    String today,
+  ) async {
+    final dateStr = action.date.isNotEmpty ? action.date : today;
     final amt = action.amount ?? 0;
     // Tutarsız/sonsuz/sıfır tutar finans kaydı olmaz (onay kartı da reddeder).
     if (!amt.isFinite || amt <= 0) {
@@ -277,8 +293,8 @@ class AiEntryApplyService {
         );
   }
 
-  Future<void> _applyLifeAlignment(AiAction action) async {
-    final dateStr = action.date.isNotEmpty ? action.date : _todayStr();
+  Future<void> _applyLifeAlignment(AiAction action, String today) async {
+    final dateStr = action.date.isNotEmpty ? action.date : today;
     final score = (action.alignmentScore ?? 50).toDouble();
 
     DataValidator.date(dateStr, 'date');
@@ -298,10 +314,10 @@ class AiEntryApplyService {
   }
 
   /// Gün özeti, kaydın KENDİ gününe yazılır ("dün" bugünü işaretlemez).
-  Future<void> _ensureDailyEntry(List<AiAction> actions) async {
+  Future<void> _ensureDailyEntry(List<AiAction> actions, String today) async {
     final byDay = <String, List<AiAction>>{};
     for (final a in actions) {
-      (byDay[a.date.isNotEmpty ? a.date : _todayStr()] ??= []).add(a);
+      (byDay[a.date.isNotEmpty ? a.date : today] ??= []).add(a);
     }
     for (final MapEntry(key: day, value: list) in byDay.entries) {
       await _ensureDay(day, list);
@@ -338,8 +354,7 @@ class AiEntryApplyService {
     }
   }
 
-  String _todayStr() {
-    final now = DateTime.now();
+  static String _dayStr(DateTime now) {
     return '${now.year.toString().padLeft(4, '0')}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
   }
 }

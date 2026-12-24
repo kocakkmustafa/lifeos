@@ -2,6 +2,12 @@
 // 2026-10-21). Synthetic data only. Real file SQLite upgraded from the exact
 // v21 schema, real AES Hive box files, and a full close/reopen ("restart")
 // after every phase: legacy -> A -> B -> guest -> A, plus A -> B -> A lifetime.
+import '../../helpers/ai_answer_confirmed.dart';
+import 'package:flutter/widgets.dart' show Locale;
+import 'package:lifeos/domain/model_check/model_answer_sources.dart'
+    show SourceField;
+import 'package:lifeos/features/today/presentation/widgets/ai_confirmation_sheet.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'dart:io';
 
 import 'package:drift/drift.dart' hide isNull, isNotNull;
@@ -10,7 +16,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:lifeos/core/database/db_factory.dart' show appSchemaVersion;
 import 'package:lifeos/core/services/scope_service.dart';
-import 'package:lifeos/core/validation/data_validator.dart';
 import 'package:lifeos/core/services/finance_rules_service.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/data/database/app_database.dart';
@@ -707,29 +712,32 @@ void main() {
     expect(next.map((s) => s.id), ['a-1']);
   });
 
+  // L2-061: an amount that is missing, not a number, zero or less is no
+  // amount: the source check blocks the row before the store. The person
+  // sees the refusal (a line under the row, nothing to confirm), the result
+  // counts 0 (chat and journal say nothing was saved), nothing is written.
   for (final bad in <Object?>[null, 0.0, -5.0, double.nan, double.infinity]) {
     test('AI finance_tx tutarı $bad geçersiz: yazılmaz', () async {
       await device.open();
       ScopeService.setCurrentUserId('synthetic-a');
-      await expectLater(
-        AiEntryApplyService(device.db).apply(
-          AiParseResult(
-            confidence: 1,
-            actions: [
-              AiAction(
-                type: 'finance_tx',
-                date: _day,
-                data: {
-                  'amount': ?bad,
-                  'tx_type': 'expense',
-                  'category': 'food',
-                },
-              ),
-            ],
+      final result = AiParseResult(
+        confidence: 1,
+        actions: [
+          AiAction(
+            type: 'finance_tx',
+            date: _day,
+            data: {'amount': ?bad, 'tx_type': 'expense', 'category': 'food'},
           ),
-        ),
-        throwsA(isA<ValidationException>()),
+        ],
       );
+      final verdict = confirmedByPerson(result).check(result);
+      expect(verdict.canSave(0), isFalse);
+      expect(aiSourceAsks(verdict, 0), isEmpty, reason: 'nothing to confirm');
+      final en = lookupAppLocalizations(const Locale('en'));
+      expect(aiSourceNotes(en, verdict, 0), [
+        en.aiSourceNotInText(aiSourceFieldLabel(en, SourceField.amount)),
+      ]);
+      expect(await AiEntryApplyService(device.db).applyConfirmed(result), 0);
       expect(
         await device.db.select(device.db.financeTransactions).get(),
         isEmpty,
@@ -742,7 +750,7 @@ void main() {
     () async {
       await device.open();
       ScopeService.setCurrentUserId('synthetic-a');
-      final applied = await AiEntryApplyService(device.db).apply(
+      final applied = await AiEntryApplyService(device.db).applyConfirmed(
         const AiParseResult(
           confidence: 1,
           actions: [

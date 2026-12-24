@@ -60,12 +60,22 @@ class ChatStrings {
   String get fixHint => l.chatFixHint;
   String get fixKeptPending => l.chatFixKeptPending;
   String get deleteNote => l.chatDeleteNote;
+  String get sendNoteAgain => l.chatSendNoteAgain;
+  String pendingMaybeSaved(String text) => l.chatPendingMaybeSaved(text);
+  String get undo => l.stripUndo;
+  String undone(int n) => l.chatUndone(n);
   String get noRecords => l.chatNoRecords;
   String get thinking => l.chatThinking;
   String get unknownRow => l.chatUnknownRow;
   String get saveFailed => l.chatSaveFailed;
   String get twinSkipped => l.chatTwinSkipped;
   String get failedBeforeWrite => l.chatFailedBeforeWrite;
+
+  // L2-053: yönlendiricinin kayıt olmayan sonuçları (AI kapalı).
+  String get routeQuestionOffline => l.routeQuestionOffline;
+  String get routePlanNotSaved => l.routePlanNotSaved;
+  String get routeNegationNotSaved => l.routeNegationNotSaved;
+  String get routeChangeAsk => l.routeChangeAsk;
 
   // Yerel ayrıştırıcı (LIFE-UI-08a): AI kapalıyken cihazda tanıma.
   String _kind(CandidateKind k) => switch (k) {

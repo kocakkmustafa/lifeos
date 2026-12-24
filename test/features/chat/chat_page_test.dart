@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lifeos/features/today/domain/ai_answer_sources.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/app/di/ai_gateway_providers.dart';
@@ -55,6 +56,7 @@ class _FakeApply implements AiEntryApplyService {
   @override
   Future<int> apply(
     AiParseResult result, {
+    required AiAnswerSource source,
     void Function()? checkCurrent,
   }) async {
     applied++;

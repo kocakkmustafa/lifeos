@@ -5,6 +5,9 @@ part of 'chat_page.dart';
 extension _ChatLocalLife on _ChatPageState {
   String get _language => Localizations.localeOf(context).languageCode;
 
+  /// "03/04" gün mü ay mı önce: dil ve yerin tek kuralı (L2-059).
+  bool? get _dayFirst => captureDayFirstOf(context);
+
   /// Arayüz dilinin ay adları ("3 de noviembre"); intl verisi, 12'nin katı.
   List<String> get _monthNames {
     final d = DateFormat.MMMM(
@@ -17,7 +20,7 @@ extension _ChatLocalLife on _ChatPageState {
       captureDayOf(
         raw,
         now: now ?? ref.read(clockProvider).now(),
-        dayFirst: _language != 'en',
+        dayFirst: _dayFirst,
         sleep: sleep,
         languageCode: _language,
         monthNames: _monthNames,
@@ -42,35 +45,6 @@ extension _ChatLocalLife on _ChatPageState {
         ? _dayOf(c.original).phrase
         : '';
     return '$said $part'.trim();
-  }
-
-  /// AI satırının günü sorulsun mu? Metinde yazan günlerden biri değilse evet.
-  /// Metinde çözülemeyen bir gün de varsa model onu bugüne ya da başka bir
-  /// satırın gününe koymuş olabilir: bugünün satırı ve o günü söyleyen
-  /// parçadan çok satır da sorulur.
-  bool _asksDay(AiAction a, List<AiAction> all, SaidDays said, DateTime today) {
-    if (!said.open && said.days.isEmpty) return false;
-    final day = DateTime.tryParse(a.date);
-    final parts = said.days[day];
-    if (day == null || parts == null) return true;
-    final rows = all.where(
-      (x) =>
-          x.type != 'unknown' &&
-          DateUtils.isSameDay(DateTime.tryParse(x.date), day),
-    );
-    if (said.open) {
-      return DateUtils.isSameDay(day, today) || rows.length > parts;
-    }
-    // Metnin söylediği bir gün hiçbir satırda yoksa model o günün kaydını
-    // başka bir güne koymuştur: payından çok satırı olan gün sorulur.
-    final dropped = said.days.keys.any(
-      (d) => !all.any(
-        (x) =>
-            x.type != 'unknown' &&
-            DateUtils.isSameDay(DateTime.tryParse(x.date), d),
-      ),
-    );
-    return dropped && rows.length > parts;
   }
 
   /// Tahliller dışında mesajda yalnız gün mü kaldı ("dün … ve …")?
@@ -180,15 +154,17 @@ extension _ChatLocalLife on _ChatPageState {
   Future<void> _localCapture(
     String text,
     ChatStrings s,
-    bool dayFirst, {
+    bool? dayFirst, {
     String? whole,
+    String? languageCode,
   }) async {
     final now = ref.read(clockProvider).now();
     final local = parseLocalChat(
       text,
       now: now,
       dayFirst: dayFirst,
-      languageCode: _language,
+      // L2-053: kayıt parçası kendi dilinin kurallarıyla okunur.
+      languageCode: languageCode ?? _language,
       monthNames: _monthNames,
       context: whole,
       openKinds: _openDay.kinds,
