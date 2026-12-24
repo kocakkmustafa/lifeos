@@ -194,7 +194,11 @@ void main() {
         final errors = [
           const AiGatewayException('limit', cause: raw),
           const AiGatewayException('request_conflict', cause: raw),
-          const AiGatewayException('review_required', cause: raw),
+          const AiGatewayException(
+            'review_required',
+            cause: raw,
+            outcomeUnknown: true,
+          ),
           const AiGatewayException('signed_out', cause: raw),
           AiGatewayException('unavailable', cause: http.ClientException(raw)),
           const AiGatewayException('unavailable', outcomeUnknown: true),
@@ -233,6 +237,38 @@ void main() {
         );
       });
     }
+
+    // The server's own 409 says the last result is still open; the chat shows
+    // the copy that says when a new request is possible, in every language.
+    test('server review_required / request_not_retryable: own copy in chat', () {
+      for (final locale in AppLocalizations.supportedLocales) {
+        final loc = lookupAppLocalizations(locale);
+        final general = appFailureMessage(
+          loc,
+          const OutcomeUnknownFailure(),
+        ).toString();
+        for (final code in ['review_required', 'request_not_retryable']) {
+          final text = aiGatewayFailureText(loc, AiGatewayException(code));
+          expect(text, aiGatewayMessage(loc, code), reason: '$locale $code');
+          expect(text, isNot(general), reason: '$locale $code');
+          expect(text.trim(), isNotEmpty, reason: '$locale $code');
+        }
+        expect(
+          aiGatewayMessage(loc, 'review_required'),
+          isNot(aiGatewayMessage(loc, 'unavailable')),
+          reason: '$locale has its own text',
+        );
+        // A broken connection after sending stays "not confirmed".
+        expect(
+          aiGatewayFailureText(
+            loc,
+            const AiGatewayException('review_required', outcomeUnknown: true),
+          ),
+          general,
+          reason: '$locale transport',
+        );
+      }
+    });
 
     test('unknown outcome offers no retry', () {
       expect(
