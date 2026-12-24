@@ -3,6 +3,7 @@
 // shared draft copy, no day question after it), so leaving it or a cut of
 // the app leaves nothing; a record the person saves stays; an AI request
 // goes out marked temporary and the dialog says what the server keeps.
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -109,10 +110,14 @@ class _Commit extends Fake implements CaptureCommitService {
 class _Device {
   final values = <String, Object?>{};
   int writes = 0;
+
+  /// While set, a raw draft write waits for it.
+  Completer<void>? hold;
   late final ChatRawDraftStore drafts = ChatRawDraftStore(
     read: (k) => values[k],
     write: (k, v) async {
       writes++;
+      await hold?.future;
       v == null ? values.remove(k) : values[k] = v;
     },
     scope: () => 'guest',
@@ -133,8 +138,14 @@ class _Paths extends Fake
     implements PathProviderPlatform {
   _Paths(this.dir);
   final Directory dir;
+
+  /// While set, the temporary folder is given only when it completes.
+  Completer<void>? hold;
   @override
-  Future<String?> getTemporaryPath() async => dir.path;
+  Future<String?> getTemporaryPath() async {
+    await hold?.future;
+    return dir.path;
+  }
 }
 
 class _Photos implements PhotoCaptureService {
@@ -272,6 +283,29 @@ void main() {
     await t.tap(find.text('Onayla'));
     await t.pumpAndSettle();
     expect(commit.seen.last.raw, isNotEmpty, reason: 'normal chat unchanged');
+  });
+
+  testWidgets('R2: a normal "may already be saved" draft worked off when a '
+      'temporary chat begins is not said inside it', (t) async {
+    final d = _Device();
+    await d.drafts.add(
+      RawDraft(
+        id: 'm',
+        origin: RawDraftOrigin.typed,
+        ownerRef: 'guest',
+        at: DateTime.now(),
+        text: '500 ml su içtim',
+        startedAt: DateTime.now(),
+      ),
+    );
+    d.hold = Completer<void>();
+    await _pump(t, d);
+    await _temporary(t);
+    d.hold!.complete();
+    d.hold = null;
+    await t.pumpAndSettle();
+    expect(find.textContaining('kaydedilmiş olabilir'), findsNothing);
+    expect(d.state.drafts, isEmpty, reason: 'it became a pending note');
   });
 
   testWidgets('R1: sent drafts of the normal chat are not lost '
@@ -440,10 +474,83 @@ void main() {
   group('photo', () {
     late Directory tmp;
     late PathProviderPlatform before;
+    late _Paths paths;
     setUp(() {
       tmp = Directory.systemTemp.createTempSync('l2057');
       before = PathProviderPlatform.instance;
-      PathProviderPlatform.instance = _Paths(tmp);
+      PathProviderPlatform.instance = paths = _Paths(tmp);
+    });
+
+    Future<void> settle(WidgetTester t) async {
+      for (var i = 0; i < 5; i++) {
+        await t.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 100)),
+        );
+        await t.pump();
+      }
+      await t.pumpAndSettle();
+    }
+
+    testWidgets('R2: a normal photo still being kept when a temporary chat '
+        'begins stays a draft and comes back with the normal chat', (t) async {
+      final d = _Device();
+      final f = File('${tmp.path}/image_picker_y.jpg')..writeAsBytesSync([1]);
+      await _pump(
+        t,
+        d,
+        extra: [photoCaptureServiceProvider.overrideWithValue(_Photos(f.path))],
+      );
+      d.hold = Completer<void>();
+      await t.tap(find.byKey(const ValueKey('chat-plus')));
+      await t.pumpAndSettle();
+      await t.tap(find.byIcon(Icons.photo_library_outlined));
+      await settle(t);
+      expect(d.writes, 1, reason: 'the photo draft is being written');
+      await _temporary(t);
+      d.hold!.complete();
+      d.hold = null;
+      await settle(t);
+      expect(find.textContaining('Fotoğrafı aldım'), findsNothing);
+      final draft = d.state.drafts.single;
+      final held = File('${tmp.path}/lifeos_sohbet_taslak/${draft.file}');
+      expect(held.existsSync(), isTrue, reason: 'not deleted by the switch');
+      await _temporary(t);
+      await settle(t);
+      expect(find.textContaining('Fotoğrafı aldım'), findsOne);
+      expect(held.existsSync(), isTrue);
+      expect(d.state.drafts.map((x) => x.id), [draft.id]);
+    });
+
+    testWidgets('R2: a normal photo being shown again when a temporary chat '
+        'begins does not enter it and is not deleted by leaving it', (t) async {
+      final d = _Device();
+      final dir = Directory('${tmp.path}/lifeos_sohbet_taslak')..createSync();
+      final held = File('${dir.path}/p.jpg')..writeAsBytesSync([1, 2]);
+      await d.drafts.add(
+        RawDraft(
+          id: 'p',
+          origin: RawDraftOrigin.photo,
+          ownerRef: 'guest',
+          at: DateTime(2026, 11, 18),
+          file: 'p.jpg',
+        ),
+      );
+      paths.hold = Completer<void>();
+      await _pump(
+        t,
+        d,
+        extra: [photoCaptureServiceProvider.overrideWithValue(_Photos(''))],
+      );
+      await _temporary(t);
+      paths.hold!.complete();
+      paths.hold = null;
+      await settle(t);
+      expect(find.textContaining('Fotoğrafı aldım'), findsNothing);
+      await _temporary(t);
+      await settle(t);
+      expect(held.existsSync(), isTrue, reason: 'leaving deleted nothing');
+      expect(d.state.drafts.map((x) => x.id), ['p']);
+      expect(find.textContaining('Fotoğrafı aldım'), findsOne);
     });
     tearDown(() {
       PathProviderPlatform.instance = before;
