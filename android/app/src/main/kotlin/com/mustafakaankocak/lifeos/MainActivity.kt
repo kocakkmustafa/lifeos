@@ -66,6 +66,8 @@ class MainActivity : FlutterFragmentActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        // L2-165: quick intents from a Wear OS watch (start only after Dart's `owner`).
+        wearBridge = WearIntentBridge(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
         shareChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "lifeos.share").also { channel ->
             channel.setMethodCallHandler { call, result ->
                 if (call.method == "takeInitial") {
@@ -110,6 +112,14 @@ class MainActivity : FlutterFragmentActivity() {
                     result.error("ocr_unavailable", null, null)
                 }
             }
+    }
+
+    private var wearBridge: WearIntentBridge? = null
+
+    override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
+        wearBridge?.detach()
+        wearBridge = null
+        super.cleanUpFlutterEngine(flutterEngine)
     }
 
     // ML Kit sütunları ayrı blok verebilir ("TOPLAM" solda, "*245,90" sağda).
