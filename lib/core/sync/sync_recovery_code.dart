@@ -281,15 +281,30 @@ final class SyncRecoveryCodes {
     if (!code.seen) throw const SyncRecoveryCodeNotConfirmed();
     if (code._rootMadeFor != null) return write(userId, code);
     final before = await _gate.root(userId);
+    final owed = await _marks.readOwed(userId);
+    // A new root made for a code before (its answer was lost, or the app
+    // stopped) is used, never followed by one more.
+    if (owed != null && before.version >= owed) {
+      code._rootMadeFor = before.version;
+      return write(userId, code);
+    }
     await _marks.writeOwed(userId, before.version + 1);
     final SyncRoot root;
     try {
       root = await _gate.newRoot(userId);
     } catch (_) {
-      // A refused new root leaves the old one, which has its code; an answer
-      // that was lost is found by [owedRoot] at the next look.
-      final now = await _gate.root(userId);
-      if (now.version == before.version) await _marks.writeOwed(userId, null);
+      // A refused new root leaves the old one, which has its code. A claim
+      // whose answer was lost made the root: it is this code's.
+      try {
+        final now = await _gate.root(userId);
+        if (now.version == before.version) {
+          await _marks.writeOwed(userId, null);
+        } else {
+          code._rootMadeFor = now.version;
+        }
+      } on Exception {
+        // Unknown: the owed mark stays and decides at the next try.
+      }
       rethrow;
     }
     code._rootMadeFor = root.version;
@@ -304,7 +319,13 @@ final class SyncRecoveryCodes {
   Future<int?> owedRoot(String userId) async {
     final owed = await _marks.readOwed(userId);
     if (owed == null) return null;
-    final root = await _gate.root(userId);
+    final SyncRoot root;
+    try {
+      root = await _gate.root(userId);
+    } on SyncRootNeedsPairing {
+      // This device holds no root (reset, or not paired yet): nothing it owes.
+      return null;
+    }
     final written = await _marks.readWritten(userId);
     if (root.version < owed ||
         (written != null && written.keyVersion >= owed)) {

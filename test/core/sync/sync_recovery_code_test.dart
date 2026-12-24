@@ -486,4 +486,34 @@ void main() {
       expect(await kept.readWritten(_user), isNull, reason: bad);
     }
   });
+
+  test('a new root whose answer was lost is this code\'s: the retry makes no '
+      'second one, also from a new start', () async {
+    await codes.write(_user, codes.make()..confirmSeen());
+    final fresh = codes.make()..confirmSeen();
+    roots.after = (step) async {
+      if (step == 'insertClaim') {
+        roots.after = null;
+        throw SyncServerRefused('timeout');
+      }
+    };
+    await expectLater(
+      codes.writeAfterSeen(_user, fresh),
+      throwsA(isA<SyncServerRefused>()),
+    );
+    expect(roots.claims.keys, [1, 2]);
+
+    // The same code, retried.
+    expect(await codes.writeAfterSeen(_user, fresh), 2);
+    expect(roots.claims.keys, [1, 2], reason: 'no third root');
+    expect(server.rows.last.keyVersion, 2);
+
+    // A code made after a restart, before which the root was owed.
+    marks.owed = 3;
+    await SyncRootGate(server: roots, store: store).newRoot(_user);
+    final again = codes.make()..confirmSeen();
+    expect(await codes.writeAfterSeen(_user, again), 3);
+    expect(roots.claims.keys, [1, 2, 3]);
+    expect(server.rows.last.keyVersion, 3);
+  });
 }

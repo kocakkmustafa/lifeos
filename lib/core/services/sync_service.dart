@@ -27,8 +27,7 @@ import 'package:lifeos/core/sync/sync_error_code.dart';
 import 'package:lifeos/core/sync/service_pause.dart';
 import 'package:lifeos/core/sync/sync_quota.dart';
 import 'package:lifeos/core/sync/sync_resync.dart';
-import 'package:lifeos/core/sync/sync_recovery_code.dart';
-import 'package:lifeos/core/sync/sync_root_gate.dart';
+import 'package:lifeos/core/sync/sync_run_root_steps.dart';
 import 'package:lifeos/data/repositories/tracker_sync_gate_writer.dart';
 
 @foundation.immutable
@@ -385,7 +384,7 @@ class SyncService {
       await _persistResyncBackup(lifetime, runId, backup, byId);
 
       // 2) Tam çekim; sunucu otorite.
-      await _rootBeforePull(lifetime, userId);
+      await _steps(lifetime).fillOlderBeforePull(userId);
       final observed = _PlainSyncSnapshot();
       await _pullRemoteEncrypted(
         lifetime,
@@ -554,7 +553,7 @@ class SyncService {
     final userId = lifetime.userId;
     final lastSync = _getLastSyncForUser(userId);
 
-    await _rootBeforePull(lifetime, userId);
+    await _steps(lifetime).fillOlderBeforePull(userId);
     final stats = SyncConflictStats();
     final observed = _PlainSyncSnapshot();
     final pullMax = await _pullRemote(
@@ -604,7 +603,7 @@ class SyncService {
         );
       }
     }
-    await _retireOldRecoveryCodes(lifetime, userId);
+    await _steps(lifetime).retireOldRecoveryCodes(userId);
     // Display windows never authorize deleting the persisted history.
     final maxSeen = pullMax > pushMax ? pullMax : pushMax;
     return _SyncResult(
@@ -704,50 +703,8 @@ class SyncService {
     });
   }
 
-  static SyncRootGate _gate(_SyncLifetime lifetime) => SyncRootGate(
-    server: SupabaseSyncRootServer(
-      lifetime.client,
-      checkCurrent: lifetime.checkCurrent,
-    ),
-    runWrite: lifetime.local,
-  );
-
-  /// L2-124: before the pull, a device that holds only the newest root (paired
-  /// after a new root) gets the older keys back from the chain of the claims,
-  /// so the records under them are read at this pull instead of being
-  /// skipped. It only reads the server; an error here stops nothing: the pull
-  /// goes on and the push decides the root ([SyncRootGate.root]).
-  static Future<void> _rootBeforePull(
-    _SyncLifetime lifetime,
-    String userId,
-  ) async {
-    try {
-      await _gate(lifetime).fillOlderBeforePull(userId);
-    } on Exception {
-      lifetime.checkCurrent();
-    }
-  }
-
-  /// L2-124: after a new recovery code, the wrappers of the codes before it
-  /// go as soon as the server allows it (seven days after the newer one);
-  /// asked at every sync. A failure here stops nothing.
-  static Future<void> _retireOldRecoveryCodes(
-    _SyncLifetime lifetime,
-    String userId,
-  ) async {
-    try {
-      await retireSupersededRecoveryWrappers(
-        SupabaseSyncRecoveryWrapperServer(
-          lifetime.client,
-          checkCurrent: lifetime.checkCurrent,
-        ),
-        const SecureSyncRecoveryCodeMarks(),
-        userId,
-      );
-    } on Exception {
-      lifetime.checkCurrent();
-    }
-  }
+  static SyncRunRootSteps _steps(_SyncLifetime l) =>
+      SyncRunRootSteps(l.client, l.checkCurrent, l.local);
 
   static Future<int> _pullRemote(
     _SyncLifetime lifetime,
@@ -1311,7 +1268,7 @@ class SyncService {
     // hesabın kökünü, kaydını ya da sarmalını bilip cihazda o anahtar yoksa
     // `SyncRootNeedsPairing`: hiçbir şey yazılmaz, yeni kök üretilmez.
     // L2-124: records are written under the version of the newest root.
-    final root = await _gate(lifetime).root(userId);
+    final root = await _steps(lifetime).gate.root(userId);
     final key = root.key;
     lifetime.checkCurrent();
     var cursor = EncryptedPushCursorState(maxAcceptedAtEpochMs: lastSync);
