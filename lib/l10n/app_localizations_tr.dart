@@ -16924,6 +16924,25 @@ class AppLocalizationsTr extends AppLocalizations {
       'Ödeme günü söylenmedi; sen verene kadar boş kalır.';
 
   @override
+  String storyPortfolioTitle(String name, String quantity) {
+    return 'Varlık: $name · $quantity';
+  }
+
+  @override
+  String get storyPortfolioToldValue =>
+      'Bu senin söylediğin tutar. LifeOS piyasa fiyatı aramaz.';
+
+  @override
+  String storyPortfolioOtherCurrency(String currency) {
+    return 'Portföyün $currency ile tutuluyor. Tutarı $currency olarak ver; hiçbir şey çevrilmez.';
+  }
+
+  @override
+  String storyPortfolioExists(String name) {
+    return '$name zaten portföyünde. Söylediğinle değiştir ya da koru; ikincisi oluşturulmaz.';
+  }
+
+  @override
   String get storyStudyTypeCourse => 'Kurs';
 
   @override

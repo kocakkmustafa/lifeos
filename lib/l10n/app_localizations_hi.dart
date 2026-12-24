@@ -17025,6 +17025,25 @@ class AppLocalizationsHi extends AppLocalizations {
       'शुल्क का दिन नहीं बताया गया; जब तक आप न दें, यह खाली रहेगा।';
 
   @override
+  String storyPortfolioTitle(String name, String quantity) {
+    return 'निवेश: $name · $quantity';
+  }
+
+  @override
+  String get storyPortfolioToldValue =>
+      'यह वही राशि है जो आपने बताई। LifeOS कोई बाज़ार भाव नहीं खोजता।';
+
+  @override
+  String storyPortfolioOtherCurrency(String currency) {
+    return 'आपका पोर्टफ़ोलियो $currency में रखा जाता है। राशि $currency में दें; कुछ भी बदला नहीं जाता।';
+  }
+
+  @override
+  String storyPortfolioExists(String name) {
+    return '$name पहले से आपके पोर्टफ़ोलियो में है। जो आपने बताया उससे बदलें या इसे रखें; दूसरा नहीं बनाया जाता।';
+  }
+
+  @override
   String get storyStudyTypeCourse => 'कोर्स';
 
   @override
