@@ -46,8 +46,11 @@ class _Embedder implements MeaningEmbedder {
 
 class _Failing extends _Embedder {
   @override
-  Future<List<Float32List>> embed(List<String> texts) async =>
-      throw StateError('no meaning');
+  Future<List<Float32List>> embed(List<String> texts) async {
+    final wait = hold;
+    if (wait != null) await wait.future;
+    throw StateError('no meaning');
+  }
 }
 
 void main() {
@@ -309,6 +312,35 @@ void main() {
     );
     expect([for (final h in hits) h.ref], ['run']);
     expect(failing.debugDocumentCount, 3, reason: 'not dropped');
+  });
+
+  test('a failure after an account change gives nothing', () async {
+    final failing = _Failing()..hold = Completer<void>();
+    final other = SearchIndex(source, meaning: failing);
+    addTearDown(other.dispose);
+    final pending = other.find(
+      const SearchQuery(
+        text: 'koşusu',
+        mode: SearchTextMode.prefix,
+        meaning: true,
+      ),
+      owner: _a,
+      enabledMask: _all,
+    );
+    await pumpEventQueue();
+    ScopeService.setCurrentUserId('someone-else');
+    failing.hold!.complete();
+    expect(await pending, isEmpty);
+  });
+
+  test('a model changed while vectors are made keeps none of them', () async {
+    embedder.hold = Completer<void>();
+    final pending = find('sabah koşusu');
+    await pumpEventQueue();
+    embedder.id = 'test-grams-2';
+    embedder.hold!.complete();
+    expect(await pending, ['run']);
+    expect(meaning().debugVectorCount, 0);
   });
 
   test('areas and the last day bind the records close in meaning', () async {

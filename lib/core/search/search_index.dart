@@ -392,6 +392,7 @@ class SearchIndex implements PrivateDataResource {
     try {
       if (!meaning.isCurrent(built)) {
         final epoch = meaning.epoch;
+        final version = meaning.wantedVersion;
         final vectors = await meaning.embedContent({
           for (final r in _db!.select(
             'SELECT ref, body FROM search_docs WHERE owner = ? '
@@ -401,7 +402,10 @@ class SearchIndex implements PrivateDataResource {
             r['ref'] as String: r['body'] as String,
         });
         if (stale() || _key != built) return const <SearchHit>[];
-        if (meaning.epoch != epoch) return words;
+        // Thrown away, or another model, while they were made.
+        if (meaning.epoch != epoch || meaning.wantedVersion != version) {
+          return words;
+        }
         meaning.install(built, vectors);
       }
       final said = await meaning.queryVector(query.text);

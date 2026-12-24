@@ -27,7 +27,7 @@ Samples: 25 made-up records in Turkish and English (runs, a pharmacy, rent, a ca
 
 ## Index version and deletion (proved by tests)
 
-- The vectors live in memory beside the text index, are made only from the documents the text index already allows (owner, areas that are on, records not removed) and are thrown away with it: account switch, wipe, restore, a change of the category permission, a record change.
+- The vectors live in memory beside the text index, are made only from the documents the text index already allows (owner, areas that are on, records not removed) and are thrown away with it: at once on an account switch, a wipe, a restore and a change of the category permission; at the next search after a record changed (they are never handed out in between).
 - Version = layout version, model id and length. Vectors of another version are never compared; a new model id makes every vector again and empties the query cache.
 - Content, queries and the whole meaning part can each be thrown away (`deleteContent`, `deleteQueries`, `SearchIndex.deleteMeaning`); the word search keeps working, also when the meaning part is thrown away or fails while a search waits for it.
 - A drop, a wipe or an account change while vectors are being made gives no hit and keeps no vector.
