@@ -568,7 +568,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get brainInsightsEmpty =>
-      'لا توجد أنماط بعد. يحتاج التحليل إلى بيانات متداخلة لخمسة أيام على الأقل؛ مثل المزاج والنوم في الأيام نفسها. لا نضمن ظهور نمط حتى مع توافر بيانات كافية.';
+      'لا توجد أنماط بعد. يحتاج التحليل إلى بيانات متداخلة لمدة 14 يومًا على الأقل؛ مثل المزاج والنوم في الأيام نفسها. لا نضمن ظهور نمط حتى مع توافر بيانات كافية.';
 
   @override
   String get brainInsightsEmptyCta => 'ابدأ بقالب';
@@ -596,7 +596,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get brainCorrelationFootnote =>
-      'الأنماط ارتباطات. قوة ≥ 0.85 قوية · 0.60–0.85 محتملة · خمسة أيام مشتركة على الأقل. ولا تعني السببية؛ بل إشارات تتحرّك معًا.';
+      'الأنماط ارتباطات. قوة ≥ 0.85 قوية · 0.60–0.85 محتملة · 14 يومًا مشتركًا على الأقل. ولا تعني السببية؛ بل إشارات تتحرّك معًا.';
 
   @override
   String brainInsightSentencePositive(Object a, Object b) {
@@ -8549,7 +8549,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get onb2SeedInsightT => 'هدف الرؤية الأولى';
 
   @override
-  String get onb2SeedInsightD => 'نمطك الأول بعد خمسة أيام من البيانات';
+  String get onb2SeedInsightD => 'نمطك الأول بعد 14 يومًا من البيانات';
 
   @override
   String get onb2Ready => 'جاهز';

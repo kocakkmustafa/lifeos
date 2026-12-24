@@ -288,7 +288,7 @@
   "brainAskThinking": "Brain is thinking…",
   "brainAskButton": "Ask the brain",
   "brainDisclaimerShort": "Suggestions are for information only; not diagnostic or investment advice.",
-  "brainInsightsEmpty": "No patterns yet. Analysis needs at least 5 days of overlapping data, for example mood and sleep on the same days. A pattern is not guaranteed, even when there is enough data.",
+  "brainInsightsEmpty": "No patterns yet. Analysis needs at least 14 days of overlapping data, for example mood and sleep on the same days. A pattern is not guaranteed, even when there is enough data.",
   "brainInsightsEmptyCta": "Start with a template",
   "brainInsightActionCta": "Turn this into a routine",
   "brainInsightsSummary": "I caught {total} relationships — {strong} strong signals. Which one do you want to look at?",
@@ -311,7 +311,7 @@
     }
   },
   "brainNoStrongInFilter": "No strong patterns in this filter.",
-  "brainCorrelationFootnote": "Patterns are correlations. Strength ≥ 0.85 strong · 0.60–0.85 possible · at least 5 shared days. They don't imply causation — they're signals that move together.",
+  "brainCorrelationFootnote": "Patterns are correlations. Strength ≥ 0.85 strong · 0.60–0.85 possible · at least 14 shared days. They don't imply causation — they're signals that move together.",
   "brainInsightSentencePositive": "As \"{a}\" rises, \"{b}\" tends to rise too.",
   "@brainInsightSentencePositive": {
     "placeholders": {
@@ -3962,7 +3962,7 @@
   "onb2SeedTrackingT": "Tracking is ready",
   "onb2SeedTrackingD": "Quick add and manual entries",
   "onb2SeedInsightT": "First insight goal",
-  "onb2SeedInsightD": "Your first pattern with 5 days of data",
+  "onb2SeedInsightD": "Your first pattern with 14 days of data",
   "onb2Ready": "Ready",
   "onb2RoutineSleep": "Evening wind-down",
   "onb2RoutineEnergy": "Morning energy routine",
