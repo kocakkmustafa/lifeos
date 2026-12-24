@@ -16056,4 +16056,308 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get storyWorkoutOther => '기타 운동';
+
+  @override
+  String get srcStateNotConnected => '연결되지 않음';
+
+  @override
+  String get srcStateReading => '읽는 중…';
+
+  @override
+  String get srcStateOk => '읽음';
+
+  @override
+  String get srcStatePartial => '일부만 읽음: 허용되지 않은 유형이 있습니다';
+
+  @override
+  String get srcStateRefused => '접근 거부됨';
+
+  @override
+  String get srcStateRevoked => '접근 철회됨';
+
+  @override
+  String get srcStateCancelled => '취소됨';
+
+  @override
+  String get srcStateError => '읽을 수 없음';
+
+  @override
+  String get srcStatePaused => '일시 중지됨';
+
+  @override
+  String get srcNeverRead => '아직 읽지 않음';
+
+  @override
+  String srcLastRead(String time) {
+    return '마지막 읽기: $time';
+  }
+
+  @override
+  String srcCounts(int newCount, int known, int conflicts, int rejects) {
+    return '새 항목 $newCount · 이미 저장됨 $known · 확인 필요 $conflicts · 읽지 못함 $rejects';
+  }
+
+  @override
+  String srcUndone(int count) {
+    return '직접 취소한 항목: $count';
+  }
+
+  @override
+  String get srcReadNow => '지금 읽기';
+
+  @override
+  String get srcPause => '일시 중지';
+
+  @override
+  String get srcForget => '잊기';
+
+  @override
+  String get storyTrackerExists => '이 이름의 측정이 이미 있습니다. 새로 추가되는 것은 없습니다.';
+
+  @override
+  String get storyTrackerUnitDiffers => '이 이름의 측정은 다른 단위를 사용합니다. 단위를 확인하세요.';
+
+  @override
+  String get storyTrackerUnchecked => '지금은 측정을 읽을 수 없어 이 항목을 아직 추가할 수 없습니다.';
+
+  @override
+  String get storyTrackerLimit => '활성 측정 수에 도달했습니다. 다른 측정을 추가하려면 하나를 보관하세요.';
+
+  @override
+  String storyBubbleExample(String text) {
+    return '예시, 아무것도 저장되지 않음: $text';
+  }
+
+  @override
+  String get storyBubbleClose => '제안 닫기';
+
+  @override
+  String get stripSave => '저장';
+
+  @override
+  String get stripDrop => '버리기';
+
+  @override
+  String get stripFix => '수정';
+
+  @override
+  String get stripUndo => '실행 취소';
+
+  @override
+  String get stripSaveAgain => '다시 저장';
+
+  @override
+  String get stripSaved => '저장됨';
+
+  @override
+  String get stripSavedWithoutAsking => '묻지 않고 저장됨';
+
+  @override
+  String get stripDropped => '버림, 아무것도 저장하지 않음';
+
+  @override
+  String get stripUndone => '취소됨';
+
+  @override
+  String get stripRefused => '저장하지 않음: 이 값은 말씀하신 내용이 아니라 지시에서 나왔습니다.';
+
+  @override
+  String get stripFailed => '아직 저장되지 않았습니다. 다시 시도하세요. 두 번 저장되지 않습니다.';
+
+  @override
+  String get stripAsked => '말하지 않음';
+
+  @override
+  String stripCheckField(String field) {
+    return '$field 확인';
+  }
+
+  @override
+  String stripOtherReading(int n, int m) {
+    return '다른 해석 ($n/$m)';
+  }
+
+  @override
+  String stripAlreadySaved(String summary) {
+    return '이미 저장됨: $summary';
+  }
+
+  @override
+  String get stripKeepExisting => '저장된 것 유지';
+
+  @override
+  String get stripKeepBoth => '둘 다 유지';
+
+  @override
+  String get stripReplace => '바꾸기';
+
+  @override
+  String get stripCurrencyUnclear => '통화가 분명하지 않아 저장하지 않았습니다.';
+
+  @override
+  String stripFromSource(String source) {
+    return '$source에서';
+  }
+
+  @override
+  String get stripNoteDuplicate => '이미 한 번 저장되었습니다. 새로 저장하지 않았습니다.';
+
+  @override
+  String get stripNoteForeignOwner => '지금 다른 계정이 열려 있습니다. 아무것도 바뀌지 않았습니다.';
+
+  @override
+  String get stripNoteNoGate =>
+      '이 휴대폰에서는 여기서 저장하는 기능이 아직 준비되지 않았습니다. 아무것도 저장하지 않았습니다.';
+
+  @override
+  String get stripNoteInterfered => '저장 후 이 기록이 바뀌었습니다. 취소하지 않았습니다.';
+
+  @override
+  String get stripNoteExpired => '여기서 취소하기에는 너무 늦었습니다.';
+
+  @override
+  String get stripNoteRejected => '올바르지 않은 값이 있어 저장하지 않았습니다.';
+
+  @override
+  String get stripNoteNotUnderstood => '이해하지 못했습니다. 아무것도 저장하지 않았습니다.';
+
+  @override
+  String get stripKindExpense => '지출';
+
+  @override
+  String get stripKindMeasure => '측정';
+
+  @override
+  String get stripFieldAmount => '금액';
+
+  @override
+  String get stripFieldDay => '날짜';
+
+  @override
+  String get stripFieldTime => '시간';
+
+  @override
+  String get stripFieldValue => '값';
+
+  @override
+  String get stripFieldNote => '메모';
+
+  @override
+  String get stripCurrency => '통화';
+
+  @override
+  String get stripInvalid => '올바른 값이 아닙니다.';
+
+  @override
+  String get stripFixCancel => '취소';
+
+  @override
+  String get stripFixDone => '완료';
+
+  @override
+  String chatUndone(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '취소됨: 기록 $n개를 되돌렸습니다.',
+      one: '취소됨: 기록 1개를 되돌렸습니다.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get chatSendNoteAgain => '다시 보내기';
+
+  @override
+  String chatPendingMaybeSaved(String text) {
+    return '이 메모는 이미 저장되었을 수 있어요(저장 중에 앱이 닫혔어요): \"$text\". 확인한 뒤 다시 보내거나 삭제하세요.';
+  }
+
+  @override
+  String get stripKeepSeparately => '따로 두기';
+
+  @override
+  String storyFinanceRuleTitle(String pattern, String category) {
+    return '규칙: $pattern → $category';
+  }
+
+  @override
+  String storyFinanceRulePreview(int matching, int already) {
+    return '이 단어가 들어간 저장된 거래: $matching건. 이미 이 분류에 있음: $already건.';
+  }
+
+  @override
+  String storyFinanceRuleReview(int count) {
+    return '다른 분류에 있어 검토용으로 그대로 둔 항목: $count건';
+  }
+
+  @override
+  String get storyFinanceRuleNewOnly => '새 거래에만 이 분류가 붙습니다. 저장된 거래는 바뀌지 않습니다.';
+
+  @override
+  String get storyFinanceRuleNoPreview =>
+      '아직 저장되지 않았습니다. 먼저 이 규칙의 미리보기를 확인하세요.';
+
+  @override
+  String get storyFinanceRuleConflict =>
+      '이 단어는 이미 다른 분류로 갑니다. 먼저 규칙을 하나만 남기세요.';
+
+  @override
+  String get storyFinanceRuleTooGeneral =>
+      '가게나 메모의 단어를 적어 주세요. 모든 거래에 맞는 규칙은 만들지 않습니다.';
+
+  @override
+  String storyBudgetTitle(String category, String amount) {
+    return '예산: $category · 월 $amount';
+  }
+
+  @override
+  String get storyBudgetLimitOnly => '한도만 저장됩니다. 지출은 내 거래 내역에서 계산됩니다.';
+
+  @override
+  String get storyBudgetMonthOnly =>
+      '예산은 월 단위로 저장됩니다. 월 금액을 입력하세요. 대신 환산하지 않습니다.';
+
+  @override
+  String storyBudgetExists(String category) {
+    return '$category에는 이미 예산이 있습니다. 바꾸거나 유지하세요. 두 번째 예산은 만들지 않습니다.';
+  }
+
+  @override
+  String storyFinanceGoalTitle(String name, String amount) {
+    return '저축 목표: $name · $amount';
+  }
+
+  @override
+  String get storyFinanceGoalApart => '인생 목표가 아니라 돈 목표에 저장됩니다.';
+
+  @override
+  String storyFinanceGoalCurrencyKept(String currency) {
+    return '이 목표는 $currency(으)로 관리됩니다. 다른 통화로는 바꾸지 않으며 아무것도 환산하지 않습니다.';
+  }
+
+  @override
+  String storyFinanceGoalExists(String name) {
+    return '$name에는 이미 저축 목표가 있습니다. 바꾸거나 그대로 두세요. 두 번째는 만들지 않습니다.';
+  }
+
+  @override
+  String get storyCategoryExists => '이 이름의 카테고리가 이미 있습니다. 새로 추가되는 것은 없습니다.';
+
+  @override
+  String get storyCategoryUnchecked => '지금은 카테고리를 읽을 수 없어 이 항목을 아직 추가할 수 없습니다.';
+
+  @override
+  String get storyCategoryLimit =>
+      '활성 카테고리 수에 도달했습니다. 다른 카테고리를 추가하려면 하나를 보관하세요.';
+
+  @override
+  String get storyPlanCategoryNotFound =>
+      '이 이름의 카테고리가 없습니다. 계획은 이미 있는 카테고리에만 추가됩니다.';
+
+  @override
+  String get storyPlanUnchecked => '지금은 카테고리와 계획을 읽을 수 없어 이 계획을 아직 추가할 수 없습니다.';
+
+  @override
+  String get storyPlanExists => '이 계획이 이미 있습니다. 새로 추가되는 것은 없습니다.';
 }

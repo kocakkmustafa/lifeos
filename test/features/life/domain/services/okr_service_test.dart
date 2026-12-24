@@ -1,12 +1,8 @@
-// ignore_for_file: unused_local_variable, unused_element
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/features/life/domain/services/okr_service.dart';
 
 void main() {
   group('OKRService', () {
-    const service = OKRService();
-
     // ─── OKR Cycle Tests ────────────────────────────────────────────────
 
     group('OKR Cycle Management', () {

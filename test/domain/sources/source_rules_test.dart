@@ -1,4 +1,7 @@
 // L2-151 — source status, stable file ids and the doubles rules.
+import 'dart:convert';
+
+import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/application/sources/sources.dart';
 import 'package:lifeos/domain/sources/source_duplicates.dart';
@@ -6,6 +9,7 @@ import 'package:lifeos/domain/sources/source_switch.dart';
 import 'package:lifeos/domain/sources/source_types.dart';
 
 final _at = DateTime(2026, 12, 20, 9);
+final _key = List<int>.generate(32, (i) => i);
 
 SourceRecord _rec(
   String id, {
@@ -22,14 +26,15 @@ class _Memory implements SourceMemory {
   final Set<String> ids;
   final asked = <String>[];
   @override
-  Future<Set<SourceRecordRef>> known(
+  Future<Map<SourceRecordRef, SourceTrace>> traces(
     String ownerRef,
     List<SourceRecordRef> refs,
   ) async {
     asked.add(ownerRef);
     return {
       for (final r in refs)
-        if (ids.contains('$ownerRef/${r.externalId}')) r,
+        if (ids.contains('$ownerRef/${r.externalId}'))
+          r: const SourceTrace(lastAttempt: 1),
     };
   }
 }
@@ -139,7 +144,7 @@ void main() {
 
   group('file row ids', () {
     test('equal rows stay two records; a newer export gives the same ids', () {
-      final old = fileRowIds([
+      final old = fileRowIds(key: _key, [
         ['2026-12-01', 45.0, 'Kahve'],
         ['2026-12-01', 45.0, 'kahve '],
         ['2026-12-02', 120.5, 'Market'],
@@ -147,7 +152,7 @@ void main() {
       expect(old[0], isNot(old[1]));
       expect(old[0].split('#').first, old[1].split('#').first);
       expect(old[1].endsWith('#2'), isTrue);
-      final newer = fileRowIds([
+      final newer = fileRowIds(key: _key, [
         ['2026-12-01', 45, 'Kahve'],
         ['2026-12-01', 45.0, 'Kahve'],
         ['2026-12-02', 120.5, 'Market'],
@@ -158,12 +163,34 @@ void main() {
     });
 
     test('a different amount is a different id', () {
-      final ids = fileRowIds([
+      final ids = fileRowIds(key: _key, [
         ['2026-12-01', 45.0],
         ['2026-12-01', 46.0],
       ]);
       expect(ids[0], isNot(ids[1]));
       expect(ids.every((i) => i.endsWith('#1')), isTrue);
+    });
+
+    test('the id depends on the owner key: another key, other ids; no plain '
+        'hash of the row', () {
+      final row = [
+        ['2026-12-01', 45.0],
+      ];
+      final a = fileRowIds(row, key: _key);
+      final b = fileRowIds(row, key: List.filled(32, 9));
+      expect(a, isNot(b));
+      final plain = sha256
+          .convert(utf8.encode('2026-12-01\u001f45'))
+          .toString()
+          .substring(0, 32);
+      expect(a.single.split('#').first, isNot(plain));
+      expect(a.single.split('#').first, hasLength(32));
+      expect(() => fileRowIds(row, key: const [1, 2]), throwsArgumentError);
+      final odd = fileRowIds(key: _key, [
+        ['2026-12-01', double.infinity],
+        ['2026-12-01', double.nan],
+      ]);
+      expect(odd, hasLength(2));
     });
   });
 
@@ -231,6 +258,38 @@ void main() {
         readAt: DateTime(2000),
       ),
     );
+  });
+
+  test('kept ids and values are keyed: other key, other hash; key order '
+      'and doubles written as whole numbers do not change a value', () {
+    final ref = _rec('x').ref;
+    final k2 = List<int>.filled(32, 9);
+    expect(keptRefId(ref, key: _key), hasLength(32));
+    expect(keptRefId(ref, key: _key), isNot(keptRefId(ref, key: k2)));
+    expect(
+      keptValue({
+        'a': 1,
+        'b': 2.0,
+        'c': {
+          'y': 1,
+          'x': [DateTime.utc(2026)],
+        },
+      }, key: _key),
+      keptValue({
+        'c': {
+          'x': [DateTime.utc(2026)],
+          'y': 1,
+        },
+        'b': 2,
+        'a': 1,
+      }, key: _key),
+    );
+    expect(
+      keptValue({'a': 1}, key: _key),
+      isNot(keptValue({'a': 2}, key: _key)),
+    );
+    expect(keptValue({'a': 1}, key: _key), isNot(keptValue({'a': 1}, key: k2)));
+    expect(() => keptRefId(ref, key: const [1]), throwsArgumentError);
   });
 
   test('switch is off and gives no source', () {

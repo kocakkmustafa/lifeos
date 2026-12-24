@@ -13,13 +13,55 @@ library;
 
 import 'package:lifeos/domain/sources/source_types.dart';
 
-enum DuplicateVerdict { none, known, likely }
+enum SourceDuplicate { none, known, likely }
 
-/// What the doubles rules need from outside, given by the application layer.
+/// The first name of [SourceDuplicate]; another `DuplicateVerdict` lives in
+/// `capture_candidate.dart`. Kept until the story files use the new name.
+typedef DuplicateVerdict = SourceDuplicate;
+
+/// What the journal knows of one source record of one owner.
+class SourceTrace {
+  const SourceTrace({
+    required this.lastAttempt,
+    this.written = true,
+    this.undone = false,
+  });
+
+  /// Highest attempt that has a journal row in any state (1 = first). A
+  /// failed or rolled back key is never used again: the gate answers it as a
+  /// duplicate.
+  final int lastAttempt;
+
+  /// An attempt was written (applied). Only then is the record known.
+  final bool written;
+
+  /// The newest written attempt was undone by the person. It stays known
+  /// (the person decided); offering it again writes [nextAttempt].
+  final bool undone;
+
+  int get nextAttempt => lastAttempt + 1;
+
+  @override
+  bool operator ==(Object other) =>
+      other is SourceTrace &&
+      other.lastAttempt == lastAttempt &&
+      other.written == written &&
+      other.undone == undone;
+
+  @override
+  int get hashCode => Object.hash(lastAttempt, written, undone);
+
+  @override
+  String toString() =>
+      'SourceTrace($lastAttempt, written: $written, undone: $undone)';
+}
+
+/// What the doubles rules need from outside, given by the data layer
+/// (`journal_source_memory.dart`).
 abstract interface class SourceMemory {
-  /// Refs of [refs] already written for [ownerRef] (any attempt), read from
-  /// the journal of the write gate and from saved records' refs.
-  Future<Set<SourceRecordRef>> known(
+  /// Traces of those [refs] that have a journal row of [ownerRef] (any
+  /// attempt, any state). A ref without a trace was never tried.
+  Future<Map<SourceRecordRef, SourceTrace>> traces(
     String ownerRef,
     List<SourceRecordRef> refs,
   );
@@ -35,9 +77,17 @@ class SortedRead {
     required this.fresh,
     required this.known,
     required this.likely,
+    this.traces = const {},
   });
 
   final SourceRead read;
+
+  /// Journal traces of the [known] records.
+  final Map<SourceRecordRef, SourceTrace> traces;
+
+  /// Known records the person had undone.
+  int get undoneCount =>
+      known.where((r) => traces[r.ref]?.undone ?? false).length;
   final List<SourceRecord> fresh;
   final List<SourceRecord> known;
   final List<SourceRecord> likely;
@@ -56,14 +106,14 @@ Future<SortedRead> sortRead(
     unique.putIfAbsent(r.ref, () => r);
   }
   final records = unique.values.toList();
-  final knownRefs = records.isEmpty
-      ? const <SourceRecordRef>{}
-      : await memory.known(ownerRef, [for (final r in records) r.ref]);
+  final traces = records.isEmpty
+      ? const <SourceRecordRef, SourceTrace>{}
+      : await memory.traces(ownerRef, [for (final r in records) r.ref]);
   final fresh = <SourceRecord>[];
   final known = <SourceRecord>[];
   final same = <SourceRecord>[];
   for (final r in records) {
-    if (knownRefs.contains(r.ref)) {
+    if (traces[r.ref]?.written ?? false) {
       known.add(r);
     } else if (likely != null && await likely(r)) {
       same.add(r);
@@ -71,7 +121,13 @@ Future<SortedRead> sortRead(
       fresh.add(r);
     }
   }
-  return SortedRead(read: read, fresh: fresh, known: known, likely: same);
+  return SortedRead(
+    read: read,
+    fresh: fresh,
+    known: known,
+    likely: same,
+    traces: {for (final r in known) r.ref: traces[r.ref]!},
+  );
 }
 
 /// Status after a sorted read.
@@ -82,4 +138,5 @@ SourceStatus statusOfSorted(SortedRead s, {SourceStatus? before}) =>
       known: s.known.length,
       conflicts: s.likely.length,
       usableCount: s.fresh.length + s.known.length + s.likely.length,
+      undone: s.undoneCount,
     );
