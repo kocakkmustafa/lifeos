@@ -6113,6 +6113,14 @@ class AppLocalizationsPl extends AppLocalizations {
       'Chmura pełna — synchronizacja wstrzymana';
 
   @override
+  String get settingsSyncPausedSub =>
+      'Synchronizacja jest u nas wstrzymana. Twoje dane są bezpieczne na tym urządzeniu';
+
+  @override
+  String get settingsSyncPausedSnack =>
+      'Synchronizacja jest u nas na jakiś czas wstrzymana. Twoje dane są bezpieczne na tym urządzeniu i nic nie zginęło. Później wznowi się sama.';
+
+  @override
   String get settingsRowExportTitle => 'Eksport';
 
   @override
@@ -7064,7 +7072,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String authResetLinkSent(Object email) {
-    return 'Link resetujący wysłano na $email';
+    return 'Jeśli jakieś konto używa adresu $email, link resetujący jest w drodze.';
   }
 
   @override
@@ -8348,7 +8356,11 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get authErrorRateLimited =>
-      'Za dużo prób. Poczekaj chwilę i spróbuj ponownie.';
+      'Za dużo prób w krótkim czasie. Aby chronić konta, wstrzymujemy nowe próby na kilka minut. Sprawdź adres i hasło, a potem spróbuj ponownie; zamówiony e-mail może dotrzeć nawet po godzinie.';
+
+  @override
+  String get authErrorRateLimitedMail =>
+      'W krótkim czasie zamówiono za dużo e-maili. Aby chronić konta, na jakiś czas wstrzymujemy nowe prośby. Sprawdź skrzynkę odbiorczą i folder spam; o nowy e-mail możesz poprosić później, najpóźniej za godzinę.';
 
   @override
   String get authErrorEmailUnconfirmed =>
@@ -8361,6 +8373,10 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get authErrorSessionExpired =>
       'Twoja sesja wygasła. Zaloguj się ponownie.';
+
+  @override
+  String get authErrorSessionEnded =>
+      'Wylogowano Cię. Twoje wpisy nadal są na tym telefonie. Zaloguj się na to samo konto, aby je zobaczyć.';
 
   @override
   String get authErrorSessionChanged =>
@@ -8382,7 +8398,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String authCheckEmailBody(Object email) {
-    return 'Wysłaliśmy link potwierdzający na adres $email. Otwórz go, aby dokończyć zakładanie konta.';
+    return 'Jeśli adres $email może służyć do nowego konta, link potwierdzający jest w drodze. Otwórz go, aby dokończyć zakładanie konta. Masz już konto z tym adresem? Zaloguj się lub zresetuj hasło.';
   }
 
   @override
@@ -8394,7 +8410,13 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
-  String get authCheckEmailResent => 'E-mail wysłano ponownie.';
+  String get authCheckEmailResent =>
+      'Jeśli ten adres może odebrać link, jest on w drodze.';
+
+  @override
+  String authCheckEmailUnconfirmedBody(Object email) {
+    return 'Najpierw potwierdź $email: otwórz link z wysłanego przez nas e-maila. Jeśli nie dotarł albo wygasł, poproś poniżej o nowy.';
+  }
 
   @override
   String get authCheckEmailChange => 'Użyj innego adresu';
@@ -13581,6 +13603,10 @@ class AppLocalizationsPl extends AppLocalizations {
       'AI jest niedostępne lub Twoja sesja wymaga uwagi. Tekst został zachowany. Możesz dodać wpis ręcznie.';
 
   @override
+  String get aiGatewayPaused =>
+      'AI jest u nas na jakiś czas wstrzymana. Twój tekst został zachowany i nic nie zostało policzone. Możesz użyć ręcznego wpisu.';
+
+  @override
   String get aiGatewayLimit =>
       'Osiągnięto limit użycia AI. Tekst został zachowany. Ręczne wpisy pozostają dostępne.';
 
@@ -16550,6 +16576,45 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get rk1Newer =>
       'Ten kod utworzono w nowszej wersji LifeOS. Proszę zaktualizować aplikację na tym telefonie i spróbować ponownie.';
+
+  @override
+  String get syncNeedsPairing =>
+      'Twoje konto ma już zaszyfrowane dane. Aby otworzyć je na tym telefonie, zatwierdź ten telefon na telefonie, który już synchronizuje, albo wpisz kod odzyskiwania. Nic nie zostało zmienione ani wysłane.';
+
+  @override
+  String get syncRootConflict =>
+      'Ten telefon ma inny klucz niż Twoje konto. Synchronizacja została zatrzymana, żeby nic nie zostało nadpisane. Twoje dane na tym telefonie zostają.';
+
+  @override
+  String get pairingCompareTitle => 'Dodać nowy telefon?';
+
+  @override
+  String pairingCompareBody(Object code, Object device) {
+    return '„$device” prosi o dostęp do Twoich zsynchronizowanych danych. Zgódź się tylko wtedy, gdy ten telefon pokazuje ten sam kod: $code';
+  }
+
+  @override
+  String get pairingRefusedUsed =>
+      'Ta prośba została już użyta. Zacznij od nowa na nowym telefonie.';
+
+  @override
+  String get pairingRefusedExpired =>
+      'Ta prośba wygasła. Zacznij od nowa na nowym telefonie.';
+
+  @override
+  String get pairingRefusedChanged =>
+      'Coś w tej prośbie się zmieniło, więc nic nie zostało udostępnione. Zacznij od nowa na nowym telefonie.';
+
+  @override
+  String get pairingRefusedForeign => 'Ta prośba należy do innego konta.';
+
+  @override
+  String get pairingRefusedRepeated =>
+      'Ten telefon ma już dostęp do Twoich zsynchronizowanych danych.';
+
+  @override
+  String get pairingRefusedNotConfirmed =>
+      'Nic nie zostało udostępnione, bo kody nie zostały potwierdzone.';
 
   @override
   String get aiSourceFieldAmount => 'Kwota';

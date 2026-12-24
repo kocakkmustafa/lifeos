@@ -7,6 +7,11 @@ import {
 } from "./handler.ts";
 import { createHaikuProvider, SUPPORTED_MODELS } from "./haiku.ts";
 import { serviceKeyHeaders } from "../_shared/service_headers.ts";
+import {
+  ASK_TIMEOUT_MS,
+  openFromResponse,
+  type StopPart,
+} from "../_shared/service_stop.ts";
 
 // REST ports avoid adding/updating mobile or Edge dependencies. All destinations
 // come from server environment, never request JSON. No request/response logging.
@@ -168,4 +173,25 @@ export function supabasePorts(
       }) === true;
     },
   };
+}
+
+/** L2-223: is the part still open? Asked again for every request. */
+export function serviceOpen(
+  url: string,
+  serviceKey: string,
+  fetcher: typeof fetch = fetch,
+): (part: StopPart) => Promise<boolean> {
+  const rpc = (name: string, body: unknown) =>
+    fetcher(new URL(`/rest/v1/rpc/${name}`, url), {
+      method: "POST",
+      redirect: "error",
+      signal: AbortSignal.timeout(ASK_TIMEOUT_MS),
+      headers: {
+        ...serviceKeyHeaders(serviceKey),
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(body),
+    });
+  return async (part) =>
+    await openFromResponse(await rpc("service_open", { p_scope: part }));
 }

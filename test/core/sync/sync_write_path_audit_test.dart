@@ -51,6 +51,10 @@ class _RecordingRest {
     'tracker_entries': {},
     'tracker_erasure_markers': {},
     kEncryptedSyncTable: {},
+    // L2-123: the one root key claim of the account and the wrappers the root
+    // gate reads before the first encrypted write.
+    'sync_root_claims': {},
+    'sync_recovery_wrappers': {},
   };
 
   Iterable<http.Request> writesTo(Set<String> tables) => requests.where(
@@ -96,7 +100,7 @@ class _RecordingRest {
         rows = afterChange(numbered(rows.toList()), query);
       }
       final list = rows.toList()
-        ..sort((a, b) => (a['id'] as String).compareTo(b['id'] as String));
+        ..sort((a, b) => '${a['id'] ?? ''}'.compareTo('${b['id'] ?? ''}'));
       if ((request.headers['accept'] ?? '').contains('vnd.pgrst.object+json')) {
         return _reply(request, list.isEmpty ? null : list.single);
       }
@@ -108,7 +112,8 @@ class _RecordingRest {
           .map((raw) => Map<String, dynamic>.from(raw as Map))
           .toList();
       for (final row in rows) {
-        tables[table]![row['id'] as String] = row;
+        final key = row['id'] ?? '${row['user_id']}:${row['key_version']}';
+        tables[table]![key as String] = row;
       }
       return http.Response('', 201, request: request);
     }

@@ -11081,6 +11081,18 @@ abstract class AppLocalizations {
   /// **'Cloud storage full — sync paused'**
   String get settingsSyncQuotaRowSub;
 
+  /// No description provided for @settingsSyncPausedSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync is paused on our side. Your data is safe on this device'**
+  String get settingsSyncPausedSub;
+
+  /// No description provided for @settingsSyncPausedSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync is paused on our side for a while. Your data is safe on this device and nothing was lost. It will continue by itself later.'**
+  String get settingsSyncPausedSnack;
+
   /// No description provided for @settingsRowExportTitle.
   ///
   /// In en, this message translates to:
@@ -12778,7 +12790,7 @@ abstract class AppLocalizations {
   /// No description provided for @authResetLinkSent.
   ///
   /// In en, this message translates to:
-  /// **'Reset link sent to {email}'**
+  /// **'If an account uses {email}, a reset link is on its way.'**
   String authResetLinkSent(Object email);
 
   /// No description provided for @categoriesValueWithUnit.
@@ -14980,8 +14992,14 @@ abstract class AppLocalizations {
   /// No description provided for @authErrorRateLimited.
   ///
   /// In en, this message translates to:
-  /// **'Too many attempts. Wait a moment and try again.'**
+  /// **'Too many attempts in a short time. To protect accounts we pause new tries for a few minutes. Check the address and password, then try again; a mail that was asked for may take up to an hour.'**
   String get authErrorRateLimited;
+
+  /// No description provided for @authErrorRateLimitedMail.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many mails were asked for in a short time. To protect accounts we pause new requests for a while. Check your inbox and spam folder; you can ask for a new mail later, at the latest in an hour.'**
+  String get authErrorRateLimitedMail;
 
   /// No description provided for @authErrorEmailUnconfirmed.
   ///
@@ -15000,6 +15018,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your session has expired. Sign in again.'**
   String get authErrorSessionExpired;
+
+  /// No description provided for @authErrorSessionEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'You were signed out. Your records are still on this phone. Sign in to the same account to see them.'**
+  String get authErrorSessionEnded;
 
   /// No description provided for @authErrorSessionChanged.
   ///
@@ -15034,7 +15058,7 @@ abstract class AppLocalizations {
   /// No description provided for @authCheckEmailBody.
   ///
   /// In en, this message translates to:
-  /// **'We sent a confirmation link to {email}. Open it to finish setting up your account.'**
+  /// **'If {email} can be used for a new account, a confirmation link is on its way. Open it to finish setting up your account. Already have an account with this address? Sign in or reset your password.'**
   String authCheckEmailBody(Object email);
 
   /// No description provided for @authCheckEmailResend.
@@ -15052,8 +15076,14 @@ abstract class AppLocalizations {
   /// No description provided for @authCheckEmailResent.
   ///
   /// In en, this message translates to:
-  /// **'Email sent again.'**
+  /// **'If this address can receive a link, it is on its way.'**
   String get authCheckEmailResent;
+
+  /// No description provided for @authCheckEmailUnconfirmedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm {email} first: open the link in the mail we sent. If it did not come or has expired, ask for a new one below.'**
+  String authCheckEmailUnconfirmedBody(Object email);
 
   /// No description provided for @authCheckEmailChange.
   ///
@@ -23995,6 +24025,12 @@ abstract class AppLocalizations {
   /// **'AI is unavailable or your session needs attention. Your text has been kept. You can use manual entry.'**
   String get aiGatewayUnavailable;
 
+  /// No description provided for @aiGatewayPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'AI is paused on our side for a while. Your text has been kept and nothing was counted. You can use manual entry.'**
+  String get aiGatewayPaused;
+
   /// No description provided for @aiGatewayLimit.
   ///
   /// In en, this message translates to:
@@ -28796,6 +28832,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This code was made by a newer version of LifeOS. Update the app on this phone and try again.'**
   String get rk1Newer;
+
+  /// No description provided for @syncNeedsPairing.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account already has encrypted data. To open it on this phone, approve this phone on a phone that already syncs, or enter your recovery code. Nothing was changed or sent.'**
+  String get syncNeedsPairing;
+
+  /// No description provided for @syncRootConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone holds a different key than your account. Sync has stopped so that nothing is overwritten. Your data on this phone stays.'**
+  String get syncRootConflict;
+
+  /// No description provided for @pairingCompareTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a new phone?'**
+  String get pairingCompareTitle;
+
+  /// No description provided for @pairingCompareBody.
+  ///
+  /// In en, this message translates to:
+  /// **'“{device}” asks to open your synced data. Say yes only if that phone shows the same code: {code}'**
+  String pairingCompareBody(Object code, Object device);
+
+  /// No description provided for @pairingRefusedUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'This request was already used. Start again on the new phone.'**
+  String get pairingRefusedUsed;
+
+  /// No description provided for @pairingRefusedExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'This request has expired. Start again on the new phone.'**
+  String get pairingRefusedExpired;
+
+  /// No description provided for @pairingRefusedChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Something in this request has changed, so nothing was shared. Start again on the new phone.'**
+  String get pairingRefusedChanged;
+
+  /// No description provided for @pairingRefusedForeign.
+  ///
+  /// In en, this message translates to:
+  /// **'This request belongs to another account.'**
+  String get pairingRefusedForeign;
+
+  /// No description provided for @pairingRefusedRepeated.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone already has access to your synced data.'**
+  String get pairingRefusedRepeated;
+
+  /// No description provided for @pairingRefusedNotConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing was shared because the codes were not confirmed.'**
+  String get pairingRefusedNotConfirmed;
 
   /// L2-061: name of a field of a model row.
   ///

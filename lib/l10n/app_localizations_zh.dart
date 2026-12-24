@@ -5896,6 +5896,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsSyncQuotaRowSub => '云存储已满 — 同步已暂停';
 
   @override
+  String get settingsSyncPausedSub => '同步已在我们这边暂停。你的数据在此设备上是安全的';
+
+  @override
+  String get settingsSyncPausedSnack =>
+      '同步已在我们这边暂停一段时间。你的数据在此设备上是安全的，没有丢失任何内容。稍后会自动继续。';
+
+  @override
   String get settingsRowExportTitle => '导出';
 
   @override
@@ -6819,7 +6826,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String authResetLinkSent(Object email) {
-    return '重置链接已发送至 $email';
+    return '如果有账户使用 $email，重置链接正在发送中。';
   }
 
   @override
@@ -8051,7 +8058,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get authErrorOffline => '你处于离线状态，请检查网络后重试。';
 
   @override
-  String get authErrorRateLimited => '尝试次数过多，请稍后重试。';
+  String get authErrorRateLimited =>
+      '短时间内尝试次数过多。为保护账户，我们会暂停新的尝试几分钟。请检查地址和密码后再试；已请求的邮件最多可能需要一小时才能送达。';
+
+  @override
+  String get authErrorRateLimitedMail =>
+      '短时间内请求的邮件过多。为保护账户，我们会暂停新的请求一段时间。请查看收件箱和垃圾邮件文件夹；稍后即可重新请求邮件，最迟一小时内。';
 
   @override
   String get authErrorEmailUnconfirmed => '请先确认邮箱再登录。';
@@ -8061,6 +8073,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get authErrorSessionExpired => '会话已过期，请重新登录。';
+
+  @override
+  String get authErrorSessionEnded => '你已退出登录。你的记录仍保存在这部手机上。登录同一账号即可查看。';
 
   @override
   String get authErrorSessionChanged => '会话已更改，请打开新的重置链接以继续。';
@@ -8079,7 +8094,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String authCheckEmailBody(Object email) {
-    return '我们已向 $email 发送确认链接。打开链接即可完成账户设置。';
+    return '如果 $email 可用于新账户，确认链接正在发送中。打开链接即可完成账户设置。已用这个地址注册过账户？请登录或重置密码。';
   }
 
   @override
@@ -8091,7 +8106,12 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get authCheckEmailResent => '邮件已重新发送。';
+  String get authCheckEmailResent => '如果此地址可以接收链接，链接正在发送中。';
+
+  @override
+  String authCheckEmailUnconfirmedBody(Object email) {
+    return '请先确认 $email：打开我们发送的邮件中的链接。如果没有收到或已过期，请在下方重新获取。';
+  }
 
   @override
   String get authCheckEmailChange => '使用其他地址';
@@ -12967,6 +12987,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get aiGatewayUnavailable => 'AI 不可用，或会话需要处理。文本已保留，你可以使用手动输入。';
 
   @override
+  String get aiGatewayPaused => 'AI 已在我们这边暂停一段时间。你的文本已保留，没有计入任何次数。你可以使用手动输入。';
+
+  @override
   String get aiGatewayLimit => '已达到 AI 使用限额。文本已保留，仍可手动输入。';
 
   @override
@@ -15761,6 +15784,40 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get rk1Newer => '此代码由更新版本的 LifeOS 创建。请更新这部手机上的应用，然后重试。';
+
+  @override
+  String get syncNeedsPairing =>
+      '你的账户中已有加密数据。要在这台手机上打开，请在一台已经同步的手机上批准这台手机，或输入你的恢复码。没有任何内容被更改或发送。';
+
+  @override
+  String get syncRootConflict =>
+      '这台手机上的密钥与你的账户不同。同步已停止，以免任何内容被覆盖。这台手机上的数据仍会保留。';
+
+  @override
+  String get pairingCompareTitle => '要添加新手机吗？';
+
+  @override
+  String pairingCompareBody(Object code, Object device) {
+    return '“$device”请求打开你的同步数据。只有当那台手机显示相同的代码时才同意：$code';
+  }
+
+  @override
+  String get pairingRefusedUsed => '此请求已被使用。请在新手机上重新开始。';
+
+  @override
+  String get pairingRefusedExpired => '此请求已过期。请在新手机上重新开始。';
+
+  @override
+  String get pairingRefusedChanged => '此请求中有内容发生了变化，因此没有共享任何内容。请在新手机上重新开始。';
+
+  @override
+  String get pairingRefusedForeign => '此请求属于另一个账户。';
+
+  @override
+  String get pairingRefusedRepeated => '这台手机已经可以访问你的同步数据。';
+
+  @override
+  String get pairingRefusedNotConfirmed => '代码未经确认，因此没有共享任何内容。';
 
   @override
   String get aiSourceFieldAmount => '金额';
@@ -22022,6 +22079,13 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get settingsSyncQuotaRowSub => '云存储已满 — 同步已暂停';
 
   @override
+  String get settingsSyncPausedSub => '同步已在我们这边暂停。你的数据在此设备上是安全的';
+
+  @override
+  String get settingsSyncPausedSnack =>
+      '同步已在我们这边暂停一段时间。你的数据在此设备上是安全的，没有丢失任何内容。稍后会自动继续。';
+
+  @override
   String get settingsRowExportTitle => '导出';
 
   @override
@@ -22945,7 +23009,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String authResetLinkSent(Object email) {
-    return '重置链接已发送至 $email';
+    return '如果有账户使用 $email，重置链接正在发送中。';
   }
 
   @override
@@ -24177,7 +24241,12 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get authErrorOffline => '你处于离线状态，请检查网络后重试。';
 
   @override
-  String get authErrorRateLimited => '尝试次数过多，请稍后重试。';
+  String get authErrorRateLimited =>
+      '短时间内尝试次数过多。为保护账户，我们会暂停新的尝试几分钟。请检查地址和密码后再试；已请求的邮件最多可能需要一小时才能送达。';
+
+  @override
+  String get authErrorRateLimitedMail =>
+      '短时间内请求的邮件过多。为保护账户，我们会暂停新的请求一段时间。请查看收件箱和垃圾邮件文件夹；稍后即可重新请求邮件，最迟一小时内。';
 
   @override
   String get authErrorEmailUnconfirmed => '请先确认邮箱再登录。';
@@ -24187,6 +24256,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get authErrorSessionExpired => '会话已过期，请重新登录。';
+
+  @override
+  String get authErrorSessionEnded => '你已退出登录。你的记录仍保存在这部手机上。登录同一账号即可查看。';
 
   @override
   String get authErrorSessionChanged => '会话已更改，请打开新的重置链接以继续。';
@@ -24205,7 +24277,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String authCheckEmailBody(Object email) {
-    return '我们已向 $email 发送确认链接。打开链接即可完成账户设置。';
+    return '如果 $email 可用于新账户，确认链接正在发送中。打开链接即可完成账户设置。已用这个地址注册过账户？请登录或重置密码。';
   }
 
   @override
@@ -24217,7 +24289,12 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   }
 
   @override
-  String get authCheckEmailResent => '邮件已重新发送。';
+  String get authCheckEmailResent => '如果此地址可以接收链接，链接正在发送中。';
+
+  @override
+  String authCheckEmailUnconfirmedBody(Object email) {
+    return '请先确认 $email：打开我们发送的邮件中的链接。如果没有收到或已过期，请在下方重新获取。';
+  }
 
   @override
   String get authCheckEmailChange => '使用其他地址';
@@ -29093,6 +29170,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get aiGatewayUnavailable => 'AI 不可用，或会话需要处理。文本已保留，你可以使用手动输入。';
 
   @override
+  String get aiGatewayPaused => 'AI 已在我们这边暂停一段时间。你的文本已保留，没有计入任何次数。你可以使用手动输入。';
+
+  @override
   String get aiGatewayLimit => '已达到 AI 使用限额。文本已保留，仍可手动输入。';
 
   @override
@@ -31887,6 +31967,40 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get rk1Newer => '此代码由更新版本的 LifeOS 创建。请更新这部手机上的应用，然后重试。';
+
+  @override
+  String get syncNeedsPairing =>
+      '你的账户中已有加密数据。要在这台手机上打开，请在一台已经同步的手机上批准这台手机，或输入你的恢复码。没有任何内容被更改或发送。';
+
+  @override
+  String get syncRootConflict =>
+      '这台手机上的密钥与你的账户不同。同步已停止，以免任何内容被覆盖。这台手机上的数据仍会保留。';
+
+  @override
+  String get pairingCompareTitle => '要添加新手机吗？';
+
+  @override
+  String pairingCompareBody(Object code, Object device) {
+    return '“$device”请求打开你的同步数据。只有当那台手机显示相同的代码时才同意：$code';
+  }
+
+  @override
+  String get pairingRefusedUsed => '此请求已被使用。请在新手机上重新开始。';
+
+  @override
+  String get pairingRefusedExpired => '此请求已过期。请在新手机上重新开始。';
+
+  @override
+  String get pairingRefusedChanged => '此请求中有内容发生了变化，因此没有共享任何内容。请在新手机上重新开始。';
+
+  @override
+  String get pairingRefusedForeign => '此请求属于另一个账户。';
+
+  @override
+  String get pairingRefusedRepeated => '这台手机已经可以访问你的同步数据。';
+
+  @override
+  String get pairingRefusedNotConfirmed => '代码未经确认，因此没有共享任何内容。';
 
   @override
   String get aiSourceFieldAmount => '金额';

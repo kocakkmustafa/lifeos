@@ -6072,6 +6072,14 @@ class AppLocalizationsAr extends AppLocalizations {
       'التخزين السحابي ممتلئ — المزامنة متوقفة';
 
   @override
+  String get settingsSyncPausedSub =>
+      'المزامنة متوقفة مؤقتًا من جهتنا. بياناتك آمنة على هذا الجهاز';
+
+  @override
+  String get settingsSyncPausedSnack =>
+      'المزامنة متوقفة مؤقتًا من جهتنا لبعض الوقت. بياناتك آمنة على هذا الجهاز ولم يُفقد شيء. ستستأنف تلقائيًا لاحقًا.';
+
+  @override
   String get settingsRowExportTitle => 'تصدير';
 
   @override
@@ -7019,7 +7027,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String authResetLinkSent(Object email) {
-    return 'أُرسل رابط إعادة الضبط إلى $email';
+    return 'إذا كان هناك حساب يستخدم $email، فرابط إعادة الضبط في الطريق إليك.';
   }
 
   @override
@@ -8293,7 +8301,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get authErrorRateLimited =>
-      'محاولات كثيرة. انتظر قليلًا وحاول مجددًا.';
+      'محاولات كثيرة في وقت قصير. لحماية الحسابات نوقف المحاولات الجديدة لبضع دقائق. تحقّق من العنوان وكلمة المرور ثم حاول مجددًا؛ قد يستغرق وصول البريد المطلوب حتى ساعة.';
+
+  @override
+  String get authErrorRateLimitedMail =>
+      'طُلبت رسائل كثيرة في وقت قصير. لحماية الحسابات نوقف الطلبات الجديدة لبعض الوقت. تحقّق من البريد الوارد ومجلد الرسائل غير المرغوب فيها؛ يمكنك طلب رسالة جديدة لاحقًا، خلال ساعة على الأكثر.';
 
   @override
   String get authErrorEmailUnconfirmed =>
@@ -8305,6 +8317,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get authErrorSessionExpired => 'انتهت جلستك. سجّل الدخول مجددًا.';
+
+  @override
+  String get authErrorSessionEnded =>
+      'تم تسجيل خروجك. لا تزال سجلاتك على هذا الهاتف. سجّل الدخول إلى الحساب نفسه لرؤيتها.';
 
   @override
   String get authErrorSessionChanged =>
@@ -8324,7 +8340,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String authCheckEmailBody(Object email) {
-    return 'أرسلنا رابط التأكيد إلى $email. افتحه لإكمال إعداد حسابك.';
+    return 'إذا كان يمكن استخدام $email لحساب جديد، فرابط التأكيد في الطريق إليك. افتحه لإكمال إعداد حسابك. هل لديك حساب بهذا العنوان بالفعل؟ سجّل الدخول أو أعد تعيين كلمة المرور.';
   }
 
   @override
@@ -8336,7 +8352,13 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get authCheckEmailResent => 'تمت إعادة إرسال البريد.';
+  String get authCheckEmailResent =>
+      'إذا كان هذا العنوان يستطيع استلام رابط، فهو في الطريق إليك.';
+
+  @override
+  String authCheckEmailUnconfirmedBody(Object email) {
+    return 'أكّد $email أولًا: افتح الرابط في البريد الذي أرسلناه. إذا لم يصل أو انتهت صلاحيته، فاطلب رابطًا جديدًا أدناه.';
+  }
 
   @override
   String get authCheckEmailChange => 'استخدام عنوان آخر';
@@ -13487,6 +13509,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'الذكاء الاصطناعي غير متاح أو تحتاج جلستك إلى معالجة. احتُفظ بنصك. يمكنك الإدخال يدويًا.';
 
   @override
+  String get aiGatewayPaused =>
+      'الذكاء الاصطناعي متوقف مؤقتًا من جهتنا لبعض الوقت. تم الاحتفاظ بنصك ولم يُحتسب شيء. يمكنك استخدام الإدخال اليدوي.';
+
+  @override
   String get aiGatewayLimit =>
       'بلغت الحد المسموح لاستخدام الذكاء الاصطناعي. احتُفظ بنصك. يظل الإدخال اليدوي متاحًا.';
 
@@ -16438,6 +16464,45 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get rk1Newer =>
       'أُنشئ هذا الرمز بإصدار أحدث من LifeOS. حدّث التطبيق على هذا الهاتف وحاول مرة أخرى.';
+
+  @override
+  String get syncNeedsPairing =>
+      'يحتوي حسابك بالفعل على بيانات مشفّرة. لفتحها على هذا الهاتف، وافق على هذا الهاتف من هاتف يُجري المزامنة بالفعل، أو أدخل رمز الاسترداد. لم يُغيَّر أو يُرسل أي شيء.';
+
+  @override
+  String get syncRootConflict =>
+      'يحمل هذا الهاتف مفتاحًا مختلفًا عن مفتاح حسابك. توقفت المزامنة حتى لا يُستبدل أي شيء. تبقى بياناتك على هذا الهاتف كما هي.';
+
+  @override
+  String get pairingCompareTitle => 'هل تريد إضافة هاتف جديد؟';
+
+  @override
+  String pairingCompareBody(Object code, Object device) {
+    return 'يطلب “$device” فتح بياناتك المتزامنة. وافق فقط إذا كان ذلك الهاتف يعرض الرمز نفسه: $code';
+  }
+
+  @override
+  String get pairingRefusedUsed =>
+      'تم استخدام هذا الطلب من قبل. ابدأ من جديد على الهاتف الجديد.';
+
+  @override
+  String get pairingRefusedExpired =>
+      'انتهت صلاحية هذا الطلب. ابدأ من جديد على الهاتف الجديد.';
+
+  @override
+  String get pairingRefusedChanged =>
+      'تغيّر شيء ما في هذا الطلب، لذلك لم تتم مشاركة أي شيء. ابدأ من جديد على الهاتف الجديد.';
+
+  @override
+  String get pairingRefusedForeign => 'هذا الطلب يخص حسابًا آخر.';
+
+  @override
+  String get pairingRefusedRepeated =>
+      'هذا الهاتف لديه بالفعل وصول إلى بياناتك المتزامنة.';
+
+  @override
+  String get pairingRefusedNotConfirmed =>
+      'لم تتم مشاركة أي شيء لأنه لم يتم تأكيد الرمزين.';
 
   @override
   String get aiSourceFieldAmount => 'المبلغ';

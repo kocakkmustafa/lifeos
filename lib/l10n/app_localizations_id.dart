@@ -6110,6 +6110,14 @@ class AppLocalizationsId extends AppLocalizations {
       'Penyimpanan cloud penuh — sinkronisasi dijeda';
 
   @override
+  String get settingsSyncPausedSub =>
+      'Sinkronisasi sedang dijeda dari pihak kami. Datamu aman di perangkat ini';
+
+  @override
+  String get settingsSyncPausedSnack =>
+      'Sinkronisasi sedang dijeda dari pihak kami untuk sementara. Datamu aman di perangkat ini dan tidak ada yang hilang. Nanti akan berlanjut dengan sendirinya.';
+
+  @override
   String get settingsRowExportTitle => 'Ekspor';
 
   @override
@@ -7060,7 +7068,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String authResetLinkSent(Object email) {
-    return 'Tautan reset dikirim ke $email';
+    return 'Jika ada akun yang memakai $email, tautan reset sedang dikirim.';
   }
 
   @override
@@ -8340,7 +8348,11 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get authErrorRateLimited =>
-      'Terlalu banyak percobaan. Tunggu sebentar dan coba lagi.';
+      'Terlalu banyak percobaan dalam waktu singkat. Untuk melindungi akun, kami menjeda percobaan baru selama beberapa menit. Periksa alamat dan kata sandi, lalu coba lagi; email yang diminta bisa butuh hingga satu jam.';
+
+  @override
+  String get authErrorRateLimitedMail =>
+      'Terlalu banyak email diminta dalam waktu singkat. Untuk melindungi akun, kami menjeda permintaan baru sebentar. Periksa kotak masuk dan folder spam; Anda bisa meminta email baru nanti, paling lambat dalam satu jam.';
 
   @override
   String get authErrorEmailUnconfirmed =>
@@ -8352,6 +8364,10 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get authErrorSessionExpired => 'Sesi Anda kedaluwarsa. Masuk lagi.';
+
+  @override
+  String get authErrorSessionEnded =>
+      'Anda telah dikeluarkan. Catatan Anda masih ada di ponsel ini. Masuk ke akun yang sama untuk melihatnya.';
 
   @override
   String get authErrorSessionChanged =>
@@ -8372,7 +8388,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String authCheckEmailBody(Object email) {
-    return 'Kami mengirim tautan konfirmasi ke $email. Buka tautan itu untuk menyelesaikan pembuatan akun Anda.';
+    return 'Jika $email bisa dipakai untuk akun baru, tautan konfirmasi sedang dikirim. Buka tautan itu untuk menyelesaikan pembuatan akun Anda. Sudah punya akun dengan alamat ini? Masuk atau atur ulang kata sandi Anda.';
   }
 
   @override
@@ -8384,7 +8400,13 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get authCheckEmailResent => 'Email dikirim ulang.';
+  String get authCheckEmailResent =>
+      'Jika alamat ini bisa menerima tautan, tautannya sedang dikirim.';
+
+  @override
+  String authCheckEmailUnconfirmedBody(Object email) {
+    return 'Konfirmasi $email dulu: buka tautan di email yang kami kirim. Jika belum datang atau sudah kedaluwarsa, minta yang baru di bawah.';
+  }
 
   @override
   String get authCheckEmailChange => 'Gunakan alamat lain';
@@ -13535,6 +13557,10 @@ class AppLocalizationsId extends AppLocalizations {
       'AI tidak tersedia atau sesi Anda perlu diperiksa. Teks Anda dipertahankan. Anda dapat menggunakan entri manual.';
 
   @override
+  String get aiGatewayPaused =>
+      'AI sedang dijeda dari pihak kami untuk sementara. Teksmu disimpan dan tidak ada yang dihitung. Kamu bisa memakai entri manual.';
+
+  @override
   String get aiGatewayLimit =>
       'Batas penggunaan AI tercapai. Teks Anda dipertahankan. Entri manual tetap tersedia.';
 
@@ -16470,6 +16496,45 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get rk1Newer =>
       'Kode ini dibuat oleh versi LifeOS yang lebih baru. Perbarui aplikasi di ponsel ini lalu coba lagi.';
+
+  @override
+  String get syncNeedsPairing =>
+      'Akun Anda sudah memiliki data terenkripsi. Untuk membukanya di ponsel ini, setujui ponsel ini dari ponsel yang sudah menyinkronkan, atau masukkan kode pemulihan Anda. Tidak ada yang diubah atau dikirim.';
+
+  @override
+  String get syncRootConflict =>
+      'Ponsel ini menyimpan kunci yang berbeda dari akun Anda. Sinkronisasi dihentikan agar tidak ada yang tertimpa. Data Anda di ponsel ini tetap ada.';
+
+  @override
+  String get pairingCompareTitle => 'Tambahkan ponsel baru?';
+
+  @override
+  String pairingCompareBody(Object code, Object device) {
+    return '“$device” meminta untuk membuka data Anda yang tersinkron. Jawab ya hanya jika ponsel itu menampilkan kode yang sama: $code';
+  }
+
+  @override
+  String get pairingRefusedUsed =>
+      'Permintaan ini sudah digunakan. Mulai lagi di ponsel baru.';
+
+  @override
+  String get pairingRefusedExpired =>
+      'Permintaan ini sudah kedaluwarsa. Mulai lagi di ponsel baru.';
+
+  @override
+  String get pairingRefusedChanged =>
+      'Ada yang berubah pada permintaan ini, jadi tidak ada yang dibagikan. Mulai lagi di ponsel baru.';
+
+  @override
+  String get pairingRefusedForeign => 'Permintaan ini milik akun lain.';
+
+  @override
+  String get pairingRefusedRepeated =>
+      'Ponsel ini sudah memiliki akses ke data Anda yang tersinkron.';
+
+  @override
+  String get pairingRefusedNotConfirmed =>
+      'Tidak ada yang dibagikan karena kodenya tidak dikonfirmasi.';
 
   @override
   String get aiSourceFieldAmount => 'Jumlah';
