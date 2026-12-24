@@ -427,7 +427,7 @@ class _ZReportScreenState extends ConsumerState<_ZReportBody>
       return;
     }
 
-    // Owner rule 2026-10-23: AI is offered only while the provider is live
+    // Rule 2026-10-23: AI is offered only while the provider is live
     // (entry points are hidden otherwise); the server then decides the
     // trial/subscription and entitlement_required opens the paywall below.
     final aiAvailable = await ref.read(aiAvailableProvider.future);

@@ -140,6 +140,7 @@ class KindWriteContext {
     required this.gate,
     this.op = WriteOp.create,
     this.replaces,
+    this.origin = WriteOrigin.confirmed,
   });
 
   final String ownerRef;
@@ -161,6 +162,10 @@ class KindWriteContext {
 
   /// The saved record an update replaces; null for a create.
   final String? replaces;
+
+  /// [WriteOrigin.unconfirmed] for an item saved without asking (L2-055):
+  /// the journal row says so, the history shows it.
+  final WriteOrigin origin;
 }
 
 enum StoryWriteStatus {

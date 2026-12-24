@@ -68,6 +68,8 @@ const Map<String, List<String>> kLegacyPartKeys = {
     'reviewPromptCount',
     'gemmaDownloadConsentV1',
     'debugPremiumOverride',
+    'source_status',
+    'story_bubbles_closed',
   ],
   'app_meta#device_marks': [
     'schemaVersion',
