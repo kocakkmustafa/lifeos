@@ -40,7 +40,7 @@ const kHealthEntryNoGate = 'no_gate';
 /// number): the stored value is 0 and a reader maps it to none.
 const kHealthEntryValueAbsent = 'valueAbsent';
 
-typedef HealthBoxOpener = Future<Box<Map>> Function(String boxName);
+typedef HealthBoxOpener = Future<Box<Map>> Function();
 typedef HealthBoxExists = Future<bool> Function(String boxName);
 
 class HealthEntryHiveExecutor implements StoreExecutor {
@@ -55,6 +55,10 @@ class HealthEntryHiveExecutor implements StoreExecutor {
            ((n) async => Hive.isBoxOpen(n) || await Hive.boxExists(n));
 
   final StoreExecutor _others;
+
+  /// The next executor of the gate's chain (read by its composition test).
+  StoreExecutor get others => _others;
+
   final HealthBoxOpener _openBox;
   final HealthBoxExists _boxExists;
 
@@ -89,7 +93,7 @@ class HealthEntryHiveExecutor implements StoreExecutor {
     final r = route(store, target);
     if (r == null) return _others.read(store, target);
     if (!await _boxExists(box)) return null;
-    final raw = (await _openBox(box)).get(HealthEntryStore.key(r.$1, r.$2));
+    final raw = (await _openBox()).get(HealthEntryStore.key(r.$1, r.$2));
     return raw == null ? null : _plain(raw);
   }
 
@@ -101,7 +105,7 @@ class HealthEntryHiveExecutor implements StoreExecutor {
   ) async {
     final r = route(store, target);
     if (r == null) return _others.write(store, target, payload);
-    await (await _openBox(box)).put(
+    await (await _openBox()).put(
       HealthEntryStore.key(r.$1, r.$2),
       Map<String, dynamic>.from(payload),
     );
@@ -112,7 +116,7 @@ class HealthEntryHiveExecutor implements StoreExecutor {
     final r = route(store, target);
     if (r == null) return _others.delete(store, target);
     if (!await _boxExists(box)) return;
-    await (await _openBox(box)).delete(HealthEntryStore.key(r.$1, r.$2));
+    await (await _openBox()).delete(HealthEntryStore.key(r.$1, r.$2));
   }
 
   /// Hive gives nested maps as `Map<dynamic, dynamic>`; the gate compares

@@ -23,7 +23,19 @@ import 'package:lifeos/domain/story/story_types.dart';
 
 const kBankCsvSourceId = 'file:bank_csv';
 const kBankPdfSourceId = 'file:bank_pdf';
-const kBankSourceIds = {kBankCsvSourceId, kBankPdfSourceId};
+
+/// L2-156: a general money table of another app (a CSV with a header) is
+/// read like a statement CSV, with the same rules and one run per file.
+const kTableSourceId = 'file:table';
+
+/// L2-160: the transactions export of Monarch, read like a statement CSV.
+const kMonarchSourceId = 'file:monarch';
+const kBankSourceIds = {
+  kBankCsvSourceId,
+  kBankPdfSourceId,
+  kTableSourceId,
+  kMonarchSourceId,
+};
 
 /// The one type a statement gives.
 const kBankMovement = 'movement';
@@ -38,6 +50,11 @@ abstract final class BankOption {
   /// The account the person chose for a file that names none (its own label
   /// or the finance account's id). The file's own mark wins where it has one.
   static const account = 'account';
+
+  /// 'true' only from an adapter whose format says that its account column
+  /// names the person's OWN account of each row (an app that exports all
+  /// accounts in one file): each row keeps its own account.
+  static const ownAccountColumn = 'own_account_column';
 }
 
 /// An account mark as one form: case, spaces and dashes do not count.
@@ -257,12 +274,11 @@ class BankStatementAdapter implements SourceAdapter {
     final key = await keyPort.keyFor(r.ownerRef);
     if (cancel.cancelled) return _cancelled(readAt);
 
-    final account = parse.rows.isEmpty
-        ? ''
-        : statementAccount(parse.rows, file.options);
-    if (account == null) return failed(BankReadError.accountNeeded);
+    final accounts = statementAccounts(parse.rows, file.options);
+    if (accounts == null) return failed(BankReadError.accountNeeded);
     final ids = fileRowIds([
-      for (final row in parse.rows) movementIdParts(row, account),
+      for (var i = 0; i < parse.rows.length; i++)
+        movementIdParts(parse.rows[i], accounts[i]),
     ], key: key);
     final from = _dayOf(r.from);
     final to = _dayOf(r.to);
@@ -355,18 +371,28 @@ class BankStatementAdapter implements SourceAdapter {
   String rejectReason(SourceRecord rec) => kRejectNoTarget;
 }
 
-/// The account of a statement for its row ids. Two accounts can hold the
-/// same movement on the same day, so it is part of the id. The person's
-/// choice wins. Without one, the file's own mark is taken only when every
-/// row has it and it is one mark for the whole file: a column whose values
-/// differ (it may name the other side of each movement) or a file with two
-/// accounts asks. Null = ask; a row is never taken without an account.
-String? statementAccount(List<BankRow> rows, Map<String, String> options) {
+/// The account of each row of a statement for its id. Two accounts can
+/// hold the same movement on the same day, so it is part of the id. The
+/// person's choice wins. Without one, the file's own mark is taken only when
+/// every row has it and it is one mark for the whole file: a column whose
+/// values differ (it may name the other side of each movement) or a file
+/// with two accounts asks. A format whose account column names the own
+/// account of each row ([BankOption.ownAccountColumn]) keeps each row's.
+/// Null = ask; a row is never taken without an account.
+List<String>? statementAccounts(
+  List<BankRow> rows,
+  Map<String, String> options,
+) {
+  if (rows.isEmpty) return const [];
+  if (options[BankOption.ownAccountColumn] == 'true') {
+    final each = [for (final r in rows) normalAccount(r.account ?? '')];
+    return each.any((a) => a.isEmpty) ? null : each;
+  }
   final chosen = normalAccount(options[BankOption.account] ?? '');
-  if (chosen.isNotEmpty) return chosen;
+  if (chosen.isNotEmpty) return List.filled(rows.length, chosen);
   final marks = {for (final r in rows) normalAccount(r.account ?? '')};
   if (marks.length != 1 || marks.single.isEmpty) return null;
-  return marks.single;
+  return List.filled(rows.length, marks.single);
 }
 
 /// The parts of a movement that make its keyed id: account, day, amount,

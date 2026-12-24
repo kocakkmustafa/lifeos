@@ -65,7 +65,7 @@ void main() {
     for (final arb in [en, tr]) {
       final path = [
         _value(arb, 'settingsTopBarTitle'),
-        _value(arb, 'settingsSectionAccountActions'),
+        _value(arb, 'settingsGroupAccount'),
         _value(arb, 'settingsRowDeleteAccountTitle'),
       ].join(' → ');
       expect(_value(arb, 'legalPrivacyS5P4'), contains(path));

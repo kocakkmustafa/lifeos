@@ -451,6 +451,7 @@ const List<String> _personalMetaParts = [
   'okrMetricLinks',
   'habitLogs',
   'habitStacks',
+  'story_origins',
   'providerCredentialDenied',
   'providerCredentialAccountBinding',
   'hydrationGoalMl',
@@ -1247,6 +1248,12 @@ const List<LegacyKindEntry> _kLegacyMapTail = [
     _scope,
   ),
   LegacyKindEntry.protect(_s, 'habitStacks', _plan, _scope),
+  LegacyKindEntry.protect(
+    _s,
+    'story_origins',
+    'the person\'s own sentences behind saved records',
+    _scope,
+  ),
   LegacyKindEntry.exempt(
     _s,
     'providerCredentialDenied',
@@ -1360,6 +1367,11 @@ const List<LegacyKindEntry> _kLegacyMapTail = [
     'history of the person\'s sharing grants (no secret); $_deviceHeld',
   ),
   LegacyKindEntry.exempt(_s, 'mcp.key.<tokenId>', _secret),
+  LegacyKindEntry.protect(
+    _s,
+    'memory.learning',
+    'the person\'s choice to let memory learn; $_deviceHeld',
+  ),
   LegacyKindEntry.protect(
     _s,
     'memory.sensitive.<category>',

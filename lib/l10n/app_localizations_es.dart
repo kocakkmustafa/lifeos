@@ -576,7 +576,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get brainInsightsEmpty =>
-      'Aún no hay patrones. El análisis necesita al menos 5 días con datos coincidentes, por ejemplo, ánimo y sueño en los mismos días. Tener suficientes datos tampoco garantiza encontrar un patrón.';
+      'Aún no hay patrones. El análisis necesita al menos 14 días con datos coincidentes, por ejemplo, ánimo y sueño en los mismos días. Tener suficientes datos tampoco garantiza encontrar un patrón.';
 
   @override
   String get brainInsightsEmptyCta => 'Comenzar con una plantilla';
@@ -605,7 +605,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get brainCorrelationFootnote =>
-      'Los patrones son correlaciones. Fuerza ≥ 0.85: fuerte · 0.60–0.85: posible · al menos 5 días compartidos. No implican causalidad: son señales que varían juntas.';
+      'Los patrones son correlaciones. Fuerza ≥ 0.85: fuerte · 0.60–0.85: posible · al menos 14 días compartidos. No implican causalidad: son señales que varían juntas.';
 
   @override
   String brainInsightSentencePositive(Object a, Object b) {
@@ -6252,7 +6252,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settingsDeleteDialogBulletData =>
-      '• La app solicita eliminar tu cuenta en línea y los registros sincronizados, y borra todos los datos de este dispositivo, incluido el espacio de invitado y otras cuentas. Después, la app vuelve a empezar desde la configuración inicial. Si no se puede confirmar la eliminación en línea, verás una advertencia aparte.';
+      '• La app pide a nuestro servidor que elimine tu cuenta en línea y tus registros sincronizados. Solo cuando el servidor confirma la eliminación borra todos los datos de este dispositivo, incluidos el área de invitado y otras cuentas, y vuelve a empezar desde la configuración. Si la eliminación falla o no se puede confirmar, no se borra ningún registro de este dispositivo (las claves que introdujiste tú para servicios de datos externos se quitan primero); verás qué sigue ahí y podrás intentarlo de nuevo.';
 
   @override
   String get settingsDeleteDialogBulletSubscription =>
@@ -6380,6 +6380,13 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settingsMemoryCategoryRelationships => 'Relaciones';
+
+  @override
+  String get settingsMemoryLearning => 'Aprender de mis registros';
+
+  @override
+  String get settingsMemoryCategoryUnanswered =>
+      'Aún sin responder: no se aprende nada de aquí hasta que lo actives.';
 
   @override
   String get settingsMemoryReset => 'Restablecer memoria';
@@ -8658,7 +8665,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get onb2SeedInsightT => 'Meta del primer análisis';
 
   @override
-  String get onb2SeedInsightD => 'Tu primer patrón con 5 días de datos';
+  String get onb2SeedInsightD => 'Tu primer patrón con 14 días de datos';
 
   @override
   String get onb2Ready => 'Listo';
@@ -12669,7 +12676,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get legalPrivacyS5P4 =>
-      '• Solicitar la eliminación de tu cuenta y datos (Configuración → ACCIONES DE LA CUENTA → Eliminar mi cuenta permanentemente, o los pasos de eliminación en la web). Un resultado local no demuestra la eliminación remota; espera una confirmación separada. Los comprobantes de eliminación, registros de errores del servicio, registros de seguridad o auditoría y el historial de cobros de la tienda pueden conservarse cuando sea necesario por razones operativas o legales.';
+      '• Solicitar la eliminación de tu cuenta y datos (Configuración → Cuenta → Eliminar mi cuenta permanentemente, o los pasos de eliminación en la web). Un resultado local no demuestra la eliminación remota; espera una confirmación separada. Los comprobantes de eliminación, registros de errores del servicio, registros de seguridad o auditoría y el historial de cobros de la tienda pueden conservarse cuando sea necesario por razones operativas o legales.';
 
   @override
   String get legalPrivacyS5P5 => '• Oponerte al procesamiento';
@@ -12770,7 +12777,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get legalTermsS7P1 =>
-      'Si incumples estos términos, nos reservamos el derecho de suspender o cerrar tu cuenta. También puedes eliminar tu cuenta cuando quieras (Configuración → ACCIONES DE LA CUENTA → Eliminar mi cuenta permanentemente).';
+      'Si incumples estos términos, nos reservamos el derecho de suspender o cerrar tu cuenta. También puedes eliminar tu cuenta cuando quieras (Configuración → Cuenta → Eliminar mi cuenta permanentemente).';
 
   @override
   String get legalTermsS8Heading => '8. Ley aplicable';
@@ -16694,6 +16701,24 @@ class AppLocalizationsEs extends AppLocalizations {
   String get storyMealSnack => 'Refrigerio';
 
   @override
+  String get storyBodyWeight => 'Peso';
+
+  @override
+  String get storyBodyFat => 'Grasa corporal';
+
+  @override
+  String get storyBodyWaist => 'Cintura';
+
+  @override
+  String get storyBodyHips => 'Cadera';
+
+  @override
+  String get storyBodyChest => 'Pecho';
+
+  @override
+  String get storyBodyNeck => 'Cuello';
+
+  @override
   String get srcStateNotConnected => 'No conectado';
 
   @override
@@ -17014,6 +17039,50 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get storyPlanExists => 'Ya tienes este plan. No se agrega nada nuevo.';
+
+  @override
+  String get settingsDeleteNotDoneTitle =>
+      'Eliminación de la cuenta no confirmada';
+
+  @override
+  String get settingsDeleteNotDoneBody =>
+      'La eliminación en nuestro servidor falló o no se pudo confirmar. Tus registros de este teléfono no se borraron; solo se quitaron las claves que habías introducido tú para servicios de datos externos, así que vuelve a añadirlas si las usas. Lo más probable es que tu cuenta y sus datos en nuestro servidor también sigan ahí, salvo que el servidor ya los hubiera eliminado total o parcialmente antes de que se cortara la conexión o llegara su respuesta. Inténtalo de nuevo más tarde. Si sigue fallando, escribe a soporte.';
+
+  @override
+  String get settingsDeleteUnconfirmedSnack =>
+      'No se pudo confirmar la eliminación. Tus datos en este teléfono siguen aquí por ahora, pero pueden borrarse la próxima vez que se abra la app. Inténtalo de nuevo. Es posible que ya se hayan quitado las claves que ingresaste tú para servicios de datos externos.';
+
+  @override
+  String get ageGateEraseGuestData => 'Borrar mis datos de este teléfono';
+
+  @override
+  String get guestEraseDialogTitle => 'Borrar datos de este teléfono';
+
+  @override
+  String get guestEraseDialogIntro =>
+      'No iniciaste sesión, así que no hay ninguna cuenta que eliminar. Tus registros solo están en este teléfono. Si los borras:';
+
+  @override
+  String get guestEraseDialogBulletRecords =>
+      '• Se borran tus registros de la app en este teléfono y también las claves que ingresaste tú para servicios de datos externos.';
+
+  @override
+  String get guestEraseDialogBulletBackups =>
+      '• También pueden borrarse las copias de seguridad propias de la app en este teléfono.';
+
+  @override
+  String get guestEraseButton => 'Borrar';
+
+  @override
+  String get guestErasedSnack => 'Se borraron tus registros de este teléfono.';
+
+  @override
+  String get guestEraseFailedSnack =>
+      'El borrado no terminó. Es posible que parte de los datos ya no esté. Inténtalo de nuevo.';
+
+  @override
+  String get settingsDeleteOtherAccountNow =>
+      'Ahora hay otra cuenta con la sesión iniciada, así que la eliminación no continuó.';
 
   @override
   String storySubscriptionTitle(String name, String amount, String period) {
@@ -17665,7 +17734,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get brainInsightsEmpty =>
-      'Aún no hay patrones. El análisis necesita al menos 5 días con datos coincidentes, por ejemplo, ánimo y sueño en los mismos días. Tener suficientes datos tampoco garantiza encontrar un patrón.';
+      'Aún no hay patrones. El análisis necesita al menos 14 días con datos coincidentes, por ejemplo, ánimo y sueño en los mismos días. Tener suficientes datos tampoco garantiza encontrar un patrón.';
 
   @override
   String get brainInsightsEmptyCta => 'Comenzar con una plantilla';
@@ -17694,7 +17763,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get brainCorrelationFootnote =>
-      'Los patrones son correlaciones. Fuerza ≥ 0.85: fuerte · 0.60–0.85: posible · al menos 5 días compartidos. No implican causalidad: son señales que varían juntas.';
+      'Los patrones son correlaciones. Fuerza ≥ 0.85: fuerte · 0.60–0.85: posible · al menos 14 días compartidos. No implican causalidad: son señales que varían juntas.';
 
   @override
   String brainInsightSentencePositive(Object a, Object b) {
@@ -23341,7 +23410,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get settingsDeleteDialogBulletData =>
-      '• La app solicita eliminar tu cuenta en línea y los registros sincronizados, y borra todos los datos de este dispositivo, incluido el espacio de invitado y otras cuentas. Después, la app vuelve a empezar desde la configuración inicial. Si no se puede confirmar la eliminación en línea, verás una advertencia aparte.';
+      '• La app pide a nuestro servidor que elimine tu cuenta en línea y tus registros sincronizados. Solo cuando el servidor confirma la eliminación borra todos los datos de este dispositivo, incluidos el área de invitado y otras cuentas, y vuelve a empezar desde la configuración. Si la eliminación falla o no se puede confirmar, no se borra ningún registro de este dispositivo (las claves que introdujiste tú para servicios de datos externos se quitan primero); verás qué sigue ahí y podrás intentarlo de nuevo.';
 
   @override
   String get settingsDeleteDialogBulletSubscription =>
@@ -23469,6 +23538,13 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get settingsMemoryCategoryRelationships => 'Relaciones';
+
+  @override
+  String get settingsMemoryLearning => 'Aprender de mis registros';
+
+  @override
+  String get settingsMemoryCategoryUnanswered =>
+      'Aún sin responder: no se aprende nada de aquí hasta que lo actives.';
 
   @override
   String get settingsMemoryReset => 'Restablecer memoria';
@@ -25747,7 +25823,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   String get onb2SeedInsightT => 'Meta del primer análisis';
 
   @override
-  String get onb2SeedInsightD => 'Tu primer patrón con 5 días de datos';
+  String get onb2SeedInsightD => 'Tu primer patrón con 14 días de datos';
 
   @override
   String get onb2Ready => 'Listo';
@@ -29758,7 +29834,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get legalPrivacyS5P4 =>
-      '• Solicitar la eliminación de tu cuenta y datos (Configuración → ACCIONES DE LA CUENTA → Eliminar mi cuenta permanentemente, o los pasos de eliminación en la web). Un resultado local no demuestra la eliminación remota; espera una confirmación separada. Los comprobantes de eliminación, registros de errores del servicio, registros de seguridad o auditoría y el historial de cobros de la tienda pueden conservarse cuando sea necesario por razones operativas o legales.';
+      '• Solicitar la eliminación de tu cuenta y datos (Configuración → Cuenta → Eliminar mi cuenta permanentemente, o los pasos de eliminación en la web). Un resultado local no demuestra la eliminación remota; espera una confirmación separada. Los comprobantes de eliminación, registros de errores del servicio, registros de seguridad o auditoría y el historial de cobros de la tienda pueden conservarse cuando sea necesario por razones operativas o legales.';
 
   @override
   String get legalPrivacyS5P5 => '• Oponerte al procesamiento';
@@ -29859,7 +29935,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get legalTermsS7P1 =>
-      'Si incumples estos términos, nos reservamos el derecho de suspender o cerrar tu cuenta. También puedes eliminar tu cuenta cuando quieras (Configuración → ACCIONES DE LA CUENTA → Eliminar mi cuenta permanentemente).';
+      'Si incumples estos términos, nos reservamos el derecho de suspender o cerrar tu cuenta. También puedes eliminar tu cuenta cuando quieras (Configuración → Cuenta → Eliminar mi cuenta permanentemente).';
 
   @override
   String get legalTermsS8Heading => '8. Ley aplicable';
@@ -33783,6 +33859,24 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   String get storyMealSnack => 'Refrigerio';
 
   @override
+  String get storyBodyWeight => 'Peso';
+
+  @override
+  String get storyBodyFat => 'Grasa corporal';
+
+  @override
+  String get storyBodyWaist => 'Cintura';
+
+  @override
+  String get storyBodyHips => 'Cadera';
+
+  @override
+  String get storyBodyChest => 'Pecho';
+
+  @override
+  String get storyBodyNeck => 'Cuello';
+
+  @override
   String get srcStateNotConnected => 'No conectado';
 
   @override
@@ -34103,6 +34197,50 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get storyPlanExists => 'Ya tienes este plan. No se agrega nada nuevo.';
+
+  @override
+  String get settingsDeleteNotDoneTitle =>
+      'Eliminación de la cuenta no confirmada';
+
+  @override
+  String get settingsDeleteNotDoneBody =>
+      'La eliminación en nuestro servidor falló o no se pudo confirmar. Tus registros de este teléfono no se borraron; solo se quitaron las claves que habías introducido tú para servicios de datos externos, así que vuelve a añadirlas si las usas. Lo más probable es que tu cuenta y sus datos en nuestro servidor también sigan ahí, salvo que el servidor ya los hubiera eliminado total o parcialmente antes de que se cortara la conexión o llegara su respuesta. Inténtalo de nuevo más tarde. Si sigue fallando, escribe a soporte.';
+
+  @override
+  String get settingsDeleteUnconfirmedSnack =>
+      'No se pudo confirmar la eliminación. Tus datos en este teléfono siguen aquí por ahora, pero pueden borrarse la próxima vez que se abra la app. Inténtalo de nuevo. Es posible que ya se hayan quitado las claves que ingresaste tú para servicios de datos externos.';
+
+  @override
+  String get ageGateEraseGuestData => 'Borrar mis datos de este teléfono';
+
+  @override
+  String get guestEraseDialogTitle => 'Borrar datos de este teléfono';
+
+  @override
+  String get guestEraseDialogIntro =>
+      'No iniciaste sesión, así que no hay ninguna cuenta que eliminar. Tus registros solo están en este teléfono. Si los borras:';
+
+  @override
+  String get guestEraseDialogBulletRecords =>
+      '• Se borran tus registros de la app en este teléfono y también las claves que ingresaste tú para servicios de datos externos.';
+
+  @override
+  String get guestEraseDialogBulletBackups =>
+      '• También pueden borrarse las copias de seguridad propias de la app en este teléfono.';
+
+  @override
+  String get guestEraseButton => 'Borrar';
+
+  @override
+  String get guestErasedSnack => 'Se borraron tus registros de este teléfono.';
+
+  @override
+  String get guestEraseFailedSnack =>
+      'El borrado no terminó. Es posible que parte de los datos ya no esté. Inténtalo de nuevo.';
+
+  @override
+  String get settingsDeleteOtherAccountNow =>
+      'Ahora hay otra cuenta con la sesión iniciada, así que la eliminación no continuó.';
 
   @override
   String storySubscriptionTitle(String name, String amount, String period) {

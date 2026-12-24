@@ -38,7 +38,7 @@ begin
   assert (select array_agg(p.kind || '=' || p.keep::text order by p.kind) from public.server_record_periods() p)
     = array['ai_requests=1 year', 'cron_run_details=30 days', 'deletion_receipts=3 years', 'mcp_access_log=90 days',
             'mcp_snapshots=00:01:00', 'mcp_tokens=90 days', 'ownerless_purchases=10 years',
-            'store_events=10 years'],
+            'store_events=10 years', 'used_trials=1 year'],
     '(a) periods: ' || (select string_agg(p.kind || '=' || p.keep::text, ', ') from public.server_record_periods() p);
   assert public.server_record_period('ai_requests') = interval '12 months', '(a) AI ledger 12 months';
   assert public.server_record_period('nothing') is null, '(a) unknown kind';
@@ -280,7 +280,7 @@ begin
   select string_agg(o.kind || '=' || o.overdue, ' ' order by o.kind collate "C") into got
     from public.server_records_overdue(interval '0') o;
   assert got = 'ai_requests=5 ai_requests.receipts=1 ai_requests.reviews=1 cron_run_details=0 deletion_receipts=2 mcp_access_log=4'
-               ' mcp_snapshots=5 mcp_tokens=5 mcp_tokens.access_log=3 mcp_tokens.snapshots=1 ownerless_purchases=5 store_events=1',
+               ' mcp_snapshots=5 mcp_tokens=5 mcp_tokens.access_log=3 mcp_tokens.snapshots=1 ownerless_purchases=5 store_events=1 used_trials=0',
     '(c) overdue before: ' || got;
   -- Ten minutes late is not late with a grace of an hour.
   select string_agg(o.kind || '=' || o.overdue, ' ' order by o.kind collate "C") into got
@@ -293,7 +293,8 @@ begin
                        = date_trunc('year', now() at time zone 'UTC'))::int
                || ' store_events='
                || (date_trunc('year', (now() - interval '1 hour') at time zone 'UTC')
-                   = date_trunc('year', now() at time zone 'UTC'))::int,
+                   = date_trunc('year', now() at time zone 'UTC'))::int
+               || ' used_trials=0',
     '(c) overdue with an hour of grace: ' || got;
 end $$;
 
@@ -322,7 +323,7 @@ declare
   got jsonb;
 begin
   got := public.purge_expired_server_records(1);
-  assert got = '{"ai_requests": 1, "deletion_receipts": 1, "store_events": 1, "ownerless_purchases": 1, "mcp_access_log": 1, "mcp_snapshots": 1, "mcp_tokens": 1, "cron_run_details": 0}'::jsonb,
+  assert got = '{"ai_requests": 1, "deletion_receipts": 1, "store_events": 1, "ownerless_purchases": 1, "mcp_access_log": 1, "mcp_snapshots": 1, "mcp_tokens": 1, "cron_run_details": 0, "used_trials": 0}'::jsonb,
     '(d) batch of one: ' || got::text;
   -- The oldest receipt went first (counted from its end).
   assert not exists (select 1 from public.account_deletion_receipts where idempotency_key = 'receipt-done-old'),
@@ -346,7 +347,7 @@ declare
   got jsonb;
 begin
   got := public.purge_expired_server_records();
-  assert got = '{"ai_requests": 4, "deletion_receipts": 1, "store_events": 0, "ownerless_purchases": 4, "mcp_access_log": 2, "mcp_snapshots": 4, "mcp_tokens": 4, "cron_run_details": 0}'::jsonb,
+  assert got = '{"ai_requests": 4, "deletion_receipts": 1, "store_events": 0, "ownerless_purchases": 4, "mcp_access_log": 2, "mcp_snapshots": 4, "mcp_tokens": 4, "cron_run_details": 0, "used_trials": 0}'::jsonb,
     '(b) second run: ' || got::text;
 end $$;
 -- Read as the owner: the job's role cannot read every one of these tables.
@@ -384,7 +385,7 @@ declare
   got jsonb;
 begin
   got := public.purge_expired_server_records();
-  assert got = '{"ai_requests": 0, "deletion_receipts": 0, "store_events": 0, "ownerless_purchases": 0, "mcp_access_log": 0, "mcp_snapshots": 0, "mcp_tokens": 0, "cron_run_details": 0}'::jsonb,
+  assert got = '{"ai_requests": 0, "deletion_receipts": 0, "store_events": 0, "ownerless_purchases": 0, "mcp_access_log": 0, "mcp_snapshots": 0, "mcp_tokens": 0, "cron_run_details": 0, "used_trials": 0}'::jsonb,
     '(d) a repeat changed something: ' || got::text;
   assert (select sum(o.overdue) from public.server_records_overdue(interval '0') o) = 0, '(c) still overdue after the run';
 end $$;

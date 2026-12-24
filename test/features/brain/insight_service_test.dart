@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lifeos/domain/insights/insight_confidence.dart';
 import 'package:lifeos/features/brain/data/in_memory_brain_repository.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
 import 'package:lifeos/features/brain/domain/correlation_candidate.dart';
@@ -100,9 +101,12 @@ void main() {
       expect(out.first.n, 6); // 5 değer + 1 "olmadı"; 7. gün girmez
       expect(out.first.r, greaterThan(0.85));
 
+      // L2-098: scanV2 shows no card under 14 matched days; the same
+      // pairing (absent = 0, day 7 left out) is visible in its pending pair.
       final v2 = await svc.scanV2(['coffee', 'mood'], minN: 6);
-      expect(v2.insights.where((i) => i.lagDays == 0), hasLength(1));
-      expect(v2.insights.firstWhere((i) => i.lagDays == 0).n, 6);
+      expect(v2.insights, isEmpty);
+      expect(v2.pending.single.n, 6);
+      expect(v2.pending.single.daysNeeded, kMinConfidenceDays - 6);
     },
   );
 

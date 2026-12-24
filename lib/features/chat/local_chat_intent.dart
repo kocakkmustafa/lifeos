@@ -118,6 +118,7 @@ SaidDays saidDays(
   required DateTime now,
   bool? dayFirst = true,
   String? languageCode,
+  String? countryCode,
   List<String> monthNames = const [],
 }) {
   final days = <DateTime, int>{};
@@ -135,6 +136,7 @@ SaidDays saidDays(
         now: now,
         dayFirst: dayFirst,
         languageCode: languageCode,
+        countryCode: countryCode,
         monthNames: monthNames,
         sleep: sleep,
       );
@@ -159,6 +161,7 @@ LocalChatParse parseLocalChat(
   required DateTime now,
   bool? dayFirst = true,
   String? languageCode,
+  String? countryCode,
   List<String> monthNames = const [],
   String? context,
   Set<CandidateKind> openKinds = const {},
@@ -168,6 +171,7 @@ LocalChatParse parseLocalChat(
     now: now,
     dayFirst: dayFirst,
     languageCode: languageCode,
+    countryCode: countryCode,
     monthNames: monthNames,
     sleep: sleep,
   );

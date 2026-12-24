@@ -568,7 +568,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get brainInsightsEmpty =>
-      'لا توجد أنماط بعد. يحتاج التحليل إلى بيانات متداخلة لخمسة أيام على الأقل؛ مثل المزاج والنوم في الأيام نفسها. لا نضمن ظهور نمط حتى مع توافر بيانات كافية.';
+      'لا توجد أنماط بعد. يحتاج التحليل إلى بيانات متداخلة لمدة 14 يومًا على الأقل؛ مثل المزاج والنوم في الأيام نفسها. لا نضمن ظهور نمط حتى مع توافر بيانات كافية.';
 
   @override
   String get brainInsightsEmptyCta => 'ابدأ بقالب';
@@ -596,7 +596,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get brainCorrelationFootnote =>
-      'الأنماط ارتباطات. قوة ≥ 0.85 قوية · 0.60–0.85 محتملة · خمسة أيام مشتركة على الأقل. ولا تعني السببية؛ بل إشارات تتحرّك معًا.';
+      'الأنماط ارتباطات. قوة ≥ 0.85 قوية · 0.60–0.85 محتملة · 14 يومًا مشتركًا على الأقل. ولا تعني السببية؛ بل إشارات تتحرّك معًا.';
 
   @override
   String brainInsightSentencePositive(Object a, Object b) {
@@ -6182,7 +6182,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settingsDeleteDialogBulletData =>
-      '• يطلب التطبيق حذف حسابك عبر الإنترنت وسجلاتك المتزامنة، ويمسح جميع البيانات على هذا الجهاز، بما فيها منطقة الضيف والحسابات الأخرى. بعد ذلك يبدأ التطبيق من الإعداد الأولي. إذا تعذّر تأكيد الحذف عبر الإنترنت، سترى تحذيرًا منفصلًا.';
+      '• يطلب التطبيق من خادمنا حذف حسابك على الإنترنت وسجلاتك المتزامنة. ولا يمسح كل البيانات على هذا الجهاز، بما فيها منطقة الضيف والحسابات الأخرى، ثم يبدأ من الإعداد من جديد إلا بعد أن يؤكد الخادم الحذف. إذا فشل الحذف أو تعذّر تأكيده، فلا يُمسح أي سجل على هذا الجهاز (تُزال أولًا المفاتيح التي أدخلتها بنفسك لخدمات البيانات الخارجية)؛ وسترى ما بقي ويمكنك المحاولة مرة أخرى.';
 
   @override
   String get settingsDeleteDialogBulletSubscription =>
@@ -6306,6 +6306,13 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settingsMemoryCategoryRelationships => 'العلاقات';
+
+  @override
+  String get settingsMemoryLearning => 'التعلّم من سجلاتي';
+
+  @override
+  String get settingsMemoryCategoryUnanswered =>
+      'لم تُجب بعد: لا يُتعلَّم منها شيء حتى تشغّلها.';
 
   @override
   String get settingsMemoryReset => 'إعادة ضبط الذاكرة';
@@ -8561,7 +8568,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get onb2SeedInsightT => 'هدف الرؤية الأولى';
 
   @override
-  String get onb2SeedInsightD => 'نمطك الأول بعد خمسة أيام من البيانات';
+  String get onb2SeedInsightD => 'نمطك الأول بعد 14 يومًا من البيانات';
 
   @override
   String get onb2Ready => 'جاهز';
@@ -12532,7 +12539,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get legalPrivacyS5P4 =>
-      '• طلب حذف حسابك وبياناتك (الإعدادات ← إجراءات الحساب ← حذف حسابي نهائيًا، أو خطوات الحذف على الويب). لا تثبت النتيجة المحلية الحذف البعيد؛ انتظر تأكيدًا منفصلًا. قد يُحتفَظ بإيصالات الحذف وسجلات أخطاء الخدمة وسجلات الأمان أو التدقيق وسجل فوترة المتجر عند الضرورة التشغيلية أو القانونية.';
+      '• طلب حذف حسابك وبياناتك (الإعدادات ← الحساب ← حذف حسابي نهائيًا، أو خطوات الحذف على الويب). لا تثبت النتيجة المحلية الحذف البعيد؛ انتظر تأكيدًا منفصلًا. قد يُحتفَظ بإيصالات الحذف وسجلات أخطاء الخدمة وسجلات الأمان أو التدقيق وسجل فوترة المتجر عند الضرورة التشغيلية أو القانونية.';
 
   @override
   String get legalPrivacyS5P5 => '• الاعتراض على المعالجة';
@@ -12632,7 +12639,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get legalTermsS7P1 =>
-      'إذا خالفت هذه الشروط، نحتفظ بحق تعليق حسابك أو إغلاقه. يمكنك أيضًا حذف حسابك في أي وقت (الإعدادات ← إجراءات الحساب ← حذف حسابي نهائيًا).';
+      'إذا خالفت هذه الشروط، نحتفظ بحق تعليق حسابك أو إغلاقه. يمكنك أيضًا حذف حسابك في أي وقت (الإعدادات ← الحساب ← حذف حسابي نهائيًا).';
 
   @override
   String get legalTermsS8Heading => '8. القانون الحاكم';
@@ -16578,6 +16585,24 @@ class AppLocalizationsAr extends AppLocalizations {
   String get storyMealSnack => 'وجبة خفيفة';
 
   @override
+  String get storyBodyWeight => 'الوزن';
+
+  @override
+  String get storyBodyFat => 'نسبة الدهون';
+
+  @override
+  String get storyBodyWaist => 'الخصر';
+
+  @override
+  String get storyBodyHips => 'الوركان';
+
+  @override
+  String get storyBodyChest => 'الصدر';
+
+  @override
+  String get storyBodyNeck => 'الرقبة';
+
+  @override
   String get srcStateNotConnected => 'غير متصل';
 
   @override
@@ -16895,6 +16920,49 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get storyPlanExists => 'لديك هذه الخطة بالفعل. لن تتم إضافة شيء جديد.';
+
+  @override
+  String get settingsDeleteNotDoneTitle => 'لم يتأكد حذف الحساب';
+
+  @override
+  String get settingsDeleteNotDoneBody =>
+      'فشل الحذف على خادمنا أو تعذّر تأكيده. لم تُمسح سجلاتك على هذا الهاتف؛ أُزيلت فقط المفاتيح التي أدخلتها بنفسك لخدمات البيانات الخارجية، فأضفها مجددًا إن كنت تستخدمها. وحسابك وبياناته على خادمنا على الأرجح ما زالت موجودة أيضًا، إلا إذا كان الخادم قد حذفها كلها أو بعضها قبل انقطاع الاتصال أو وصول رده. حاول مرة أخرى لاحقًا. إن استمر الفشل، فراسل الدعم.';
+
+  @override
+  String get settingsDeleteUnconfirmedSnack =>
+      'تعذّر تأكيد الحذف. بياناتك على هذا الهاتف ما زالت موجودة الآن، لكن قد تُمسح عند تشغيل التطبيق في المرة القادمة. حاول مرة أخرى. قد تكون المفاتيح التي أدخلتها بنفسك لخدمات البيانات الخارجية قد أُزيلت بالفعل.';
+
+  @override
+  String get ageGateEraseGuestData => 'امسح بياناتي على هذا الهاتف';
+
+  @override
+  String get guestEraseDialogTitle => 'مسح البيانات على هذا الهاتف';
+
+  @override
+  String get guestEraseDialogIntro =>
+      'أنت لم تسجّل الدخول، لذلك لا يوجد حساب لحذفه. سجلاتك موجودة على هذا الهاتف فقط. إذا مسحتها:';
+
+  @override
+  String get guestEraseDialogBulletRecords =>
+      '• تُمسح سجلاتك في التطبيق على هذا الهاتف، وكذلك المفاتيح التي أدخلتها بنفسك لخدمات البيانات الخارجية.';
+
+  @override
+  String get guestEraseDialogBulletBackups =>
+      '• قد تُمسح أيضاً النسخ الاحتياطية الخاصة بالتطبيق على هذا الهاتف.';
+
+  @override
+  String get guestEraseButton => 'مسح';
+
+  @override
+  String get guestErasedSnack => 'تم مسح سجلاتك على هذا الهاتف.';
+
+  @override
+  String get guestEraseFailedSnack =>
+      'لم يكتمل المسح. ربما حُذف جزء من البيانات بالفعل. حاول مرة أخرى.';
+
+  @override
+  String get settingsDeleteOtherAccountNow =>
+      'تم تسجيل الدخول الآن بحساب آخر، لذلك لم يستمر الحذف.';
 
   @override
   String storySubscriptionTitle(String name, String amount, String period) {

@@ -542,7 +542,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get brainInsightsEmpty =>
-      '尚未发现模式。分析至少需要 5 天有重叠记录的数据，例如同一天的心情和睡眠。即使数据充足，也不保证一定能发现模式。';
+      '尚未发现模式。分析至少需要 14 天有重叠记录的数据，例如同一天的心情和睡眠。即使数据充足，也不保证一定能发现模式。';
 
   @override
   String get brainInsightsEmptyCta => '从模板开始';
@@ -570,7 +570,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get brainCorrelationFootnote =>
-      '模式表示相关性。强度 ≥ 0.85 为强信号，0.60–0.85 为可能相关；至少需要 5 个共同记录日。这不意味着因果关系，只表示变化趋势相伴。';
+      '模式表示相关性。强度 ≥ 0.85 为强信号，0.60–0.85 为可能相关；至少需要 14 个共同记录日。这不意味着因果关系，只表示变化趋势相伴。';
 
   @override
   String brainInsightSentencePositive(Object a, Object b) {
@@ -6000,7 +6000,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsDeleteDialogBulletData =>
-      '• 应用将请求删除在线账户和已同步记录，并清除此设备上的所有数据，包括访客区域和其他账户。之后应用将从初始设置重新开始。如果无法确认在线删除，你会看到单独的警告。';
+      '• 应用会先请求我们的服务器删除你的在线账户和已同步的记录。只有在服务器确认删除后，才会清除此设备上的所有数据（包括访客区域和其他账户），并从设置重新开始。如果删除失败或无法确认，此设备上不会清除任何记录（你自己为外部数据服务输入的密钥会先被移除）；你会看到仍保留的内容，并可以重试。';
 
   @override
   String get settingsDeleteDialogBulletSubscription =>
@@ -6118,6 +6118,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsMemoryCategoryRelationships => '人际关系';
+
+  @override
+  String get settingsMemoryLearning => '从我的记录中学习';
+
+  @override
+  String get settingsMemoryCategoryUnanswered => '尚未回答：在你开启之前，不会从中学习任何内容。';
 
   @override
   String get settingsMemoryReset => '重置记忆';
@@ -8305,7 +8311,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get onb2SeedInsightT => '首个洞察目标';
 
   @override
-  String get onb2SeedInsightD => '用 5 天的数据发现首个模式';
+  String get onb2SeedInsightD => '用 14 天的数据发现首个模式';
 
   @override
   String get onb2Ready => '就绪';
@@ -12070,7 +12076,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get legalPrivacyS5P4 =>
-      '• 请求删除账户和数据（设置 → 账户操作 → 永久删除我的账户，或使用网页删除步骤）。本地结果无法证明远程删除，请等待单独确认。出于运营或法律要求，删除回执、服务错误日志、安全或审计记录以及商店账单历史可能会被保留。';
+      '• 请求删除账户和数据（设置 → 账号 → 永久删除我的账户，或使用网页删除步骤）。本地结果无法证明远程删除，请等待单独确认。出于运营或法律要求，删除回执、服务错误日志、安全或审计记录以及商店账单历史可能会被保留。';
 
   @override
   String get legalPrivacyS5P5 => '• 反对处理';
@@ -12164,7 +12170,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get legalTermsS7P1 =>
-      '如果违反本条款，我们保留暂停或关闭账户的权利。你也可随时删除账户（设置 → 账户操作 → 永久删除我的账户）。';
+      '如果违反本条款，我们保留暂停或关闭账户的权利。你也可随时删除账户（设置 → 账号 → 永久删除我的账户）。';
 
   @override
   String get legalTermsS8Heading => '8. 适用法律';
@@ -15890,6 +15896,24 @@ class AppLocalizationsZh extends AppLocalizations {
   String get storyMealSnack => '零食';
 
   @override
+  String get storyBodyWeight => '体重';
+
+  @override
+  String get storyBodyFat => '体脂率';
+
+  @override
+  String get storyBodyWaist => '腰围';
+
+  @override
+  String get storyBodyHips => '臀围';
+
+  @override
+  String get storyBodyChest => '胸围';
+
+  @override
+  String get storyBodyNeck => '颈围';
+
+  @override
   String get srcStateNotConnected => '未连接';
 
   @override
@@ -16185,6 +16209,45 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get storyPlanExists => '你已有这个计划。不会添加新内容。';
+
+  @override
+  String get settingsDeleteNotDoneTitle => '账户删除未确认';
+
+  @override
+  String get settingsDeleteNotDoneBody =>
+      '我们服务器上的删除失败或无法确认。此手机上的记录没有被删除；只有你自己为外部数据服务输入的密钥已被移除，如果你在使用，请重新添加。你的账户及其在我们服务器上的数据很可能也仍然存在，除非在连接中断或回复到达之前，服务器已删除了全部或部分内容。请稍后重试。如果仍然失败，请联系支持。';
+
+  @override
+  String get settingsDeleteUnconfirmedSnack =>
+      '无法确认删除。你在这部手机上的数据目前仍在，但可能会在下次启动应用时被清除。请重试。你为外部数据服务自行输入的密钥可能已被移除。';
+
+  @override
+  String get ageGateEraseGuestData => '清除此手机上的我的数据';
+
+  @override
+  String get guestEraseDialogTitle => '清除此手机上的数据';
+
+  @override
+  String get guestEraseDialogIntro => '你尚未登录，因此没有可删除的账户。你的记录只在这部手机上。如果清除：';
+
+  @override
+  String get guestEraseDialogBulletRecords =>
+      '• 此手机上应用内的记录会被清除，你为外部数据服务自行输入的密钥也会被清除。';
+
+  @override
+  String get guestEraseDialogBulletBackups => '• 应用在此手机上的自有备份也可能被清除。';
+
+  @override
+  String get guestEraseButton => '清除';
+
+  @override
+  String get guestErasedSnack => '此手机上的记录已清除。';
+
+  @override
+  String get guestEraseFailedSnack => '清除未完成。部分数据可能已被清除。请重试。';
+
+  @override
+  String get settingsDeleteOtherAccountNow => '现在登录的是另一个账户，因此删除没有继续。';
 
   @override
   String storySubscriptionTitle(String name, String amount, String period) {
@@ -16789,7 +16852,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get brainInsightsEmpty =>
-      '尚未发现模式。分析至少需要 5 天有重叠记录的数据，例如同一天的心情和睡眠。即使数据充足，也不保证一定能发现模式。';
+      '尚未发现模式。分析至少需要 14 天有重叠记录的数据，例如同一天的心情和睡眠。即使数据充足，也不保证一定能发现模式。';
 
   @override
   String get brainInsightsEmptyCta => '从模板开始';
@@ -16817,7 +16880,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get brainCorrelationFootnote =>
-      '模式表示相关性。强度 ≥ 0.85 为强信号，0.60–0.85 为可能相关；至少需要 5 个共同记录日。这不意味着因果关系，只表示变化趋势相伴。';
+      '模式表示相关性。强度 ≥ 0.85 为强信号，0.60–0.85 为可能相关；至少需要 14 个共同记录日。这不意味着因果关系，只表示变化趋势相伴。';
 
   @override
   String brainInsightSentencePositive(Object a, Object b) {
@@ -22247,7 +22310,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get settingsDeleteDialogBulletData =>
-      '• 应用将请求删除在线账户和已同步记录，并清除此设备上的所有数据，包括访客区域和其他账户。之后应用将从初始设置重新开始。如果无法确认在线删除，你会看到单独的警告。';
+      '• 应用会先请求我们的服务器删除你的在线账户和已同步的记录。只有在服务器确认删除后，才会清除此设备上的所有数据（包括访客区域和其他账户），并从设置重新开始。如果删除失败或无法确认，此设备上不会清除任何记录（你自己为外部数据服务输入的密钥会先被移除）；你会看到仍保留的内容，并可以重试。';
 
   @override
   String get settingsDeleteDialogBulletSubscription =>
@@ -22365,6 +22428,12 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get settingsMemoryCategoryRelationships => '人际关系';
+
+  @override
+  String get settingsMemoryLearning => '从我的记录中学习';
+
+  @override
+  String get settingsMemoryCategoryUnanswered => '尚未回答：在你开启之前，不会从中学习任何内容。';
 
   @override
   String get settingsMemoryReset => '重置记忆';
@@ -24552,7 +24621,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get onb2SeedInsightT => '首个洞察目标';
 
   @override
-  String get onb2SeedInsightD => '用 5 天的数据发现首个模式';
+  String get onb2SeedInsightD => '用 14 天的数据发现首个模式';
 
   @override
   String get onb2Ready => '就绪';
@@ -28317,7 +28386,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get legalPrivacyS5P4 =>
-      '• 请求删除账户和数据（设置 → 账户操作 → 永久删除我的账户，或使用网页删除步骤）。本地结果无法证明远程删除，请等待单独确认。出于运营或法律要求，删除回执、服务错误日志、安全或审计记录以及商店账单历史可能会被保留。';
+      '• 请求删除账户和数据（设置 → 账号 → 永久删除我的账户，或使用网页删除步骤）。本地结果无法证明远程删除，请等待单独确认。出于运营或法律要求，删除回执、服务错误日志、安全或审计记录以及商店账单历史可能会被保留。';
 
   @override
   String get legalPrivacyS5P5 => '• 反对处理';
@@ -28411,7 +28480,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get legalTermsS7P1 =>
-      '如果违反本条款，我们保留暂停或关闭账户的权利。你也可随时删除账户（设置 → 账户操作 → 永久删除我的账户）。';
+      '如果违反本条款，我们保留暂停或关闭账户的权利。你也可随时删除账户（设置 → 账号 → 永久删除我的账户）。';
 
   @override
   String get legalTermsS8Heading => '8. 适用法律';
@@ -32137,6 +32206,24 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get storyMealSnack => '零食';
 
   @override
+  String get storyBodyWeight => '体重';
+
+  @override
+  String get storyBodyFat => '体脂率';
+
+  @override
+  String get storyBodyWaist => '腰围';
+
+  @override
+  String get storyBodyHips => '臀围';
+
+  @override
+  String get storyBodyChest => '胸围';
+
+  @override
+  String get storyBodyNeck => '颈围';
+
+  @override
   String get srcStateNotConnected => '未连接';
 
   @override
@@ -32432,6 +32519,45 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get storyPlanExists => '你已有这个计划。不会添加新内容。';
+
+  @override
+  String get settingsDeleteNotDoneTitle => '账户删除未确认';
+
+  @override
+  String get settingsDeleteNotDoneBody =>
+      '我们服务器上的删除失败或无法确认。此手机上的记录没有被删除；只有你自己为外部数据服务输入的密钥已被移除，如果你在使用，请重新添加。你的账户及其在我们服务器上的数据很可能也仍然存在，除非在连接中断或回复到达之前，服务器已删除了全部或部分内容。请稍后重试。如果仍然失败，请联系支持。';
+
+  @override
+  String get settingsDeleteUnconfirmedSnack =>
+      '无法确认删除。你在这部手机上的数据目前仍在，但可能会在下次启动应用时被清除。请重试。你为外部数据服务自行输入的密钥可能已被移除。';
+
+  @override
+  String get ageGateEraseGuestData => '清除此手机上的我的数据';
+
+  @override
+  String get guestEraseDialogTitle => '清除此手机上的数据';
+
+  @override
+  String get guestEraseDialogIntro => '你尚未登录，因此没有可删除的账户。你的记录只在这部手机上。如果清除：';
+
+  @override
+  String get guestEraseDialogBulletRecords =>
+      '• 此手机上应用内的记录会被清除，你为外部数据服务自行输入的密钥也会被清除。';
+
+  @override
+  String get guestEraseDialogBulletBackups => '• 应用在此手机上的自有备份也可能被清除。';
+
+  @override
+  String get guestEraseButton => '清除';
+
+  @override
+  String get guestErasedSnack => '此手机上的记录已清除。';
+
+  @override
+  String get guestEraseFailedSnack => '清除未完成。部分数据可能已被清除。请重试。';
+
+  @override
+  String get settingsDeleteOtherAccountNow => '现在登录的是另一个账户，因此删除没有继续。';
 
   @override
   String storySubscriptionTitle(String name, String amount, String period) {

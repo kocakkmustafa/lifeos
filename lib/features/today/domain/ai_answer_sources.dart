@@ -38,6 +38,7 @@ class AiAnswerSource {
     this.profileCurrency,
     this.languageCode,
     this.dayFirst = true,
+    this.countryCode,
     this.monthNames = const [],
     DateTime? now,
   }) : now = now ?? DateTime.now();
@@ -48,7 +49,8 @@ class AiAnswerSource {
     AiInput input, {
     String? profileCurrency,
     String? languageCode,
-    bool dayFirst = true,
+    bool? dayFirst = true,
+    String? countryCode,
     List<String> monthNames = const [],
     DateTime? now,
   }) => AiAnswerSource(
@@ -63,6 +65,7 @@ class AiAnswerSource {
     profileCurrency: profileCurrency,
     languageCode: languageCode,
     dayFirst: dayFirst,
+    countryCode: countryCode,
     monthNames: monthNames,
     now: now,
   );
@@ -76,7 +79,10 @@ class AiAnswerSource {
   final SourceKind kind;
   final String? profileCurrency;
   final String? languageCode;
-  final bool dayFirst;
+
+  /// null: the order of the place ([countryCode]) decides.
+  final bool? dayFirst;
+  final String? countryCode;
   final List<String> monthNames;
 
   /// (action index, field, data key) the person confirmed or corrected.
@@ -94,6 +100,7 @@ class AiAnswerSource {
     profileCurrency: profileCurrency,
     languageCode: languageCode,
     dayFirst: dayFirst,
+    countryCode: countryCode,
     monthNames: monthNames,
     confirmed: confirmed,
   );
