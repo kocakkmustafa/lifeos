@@ -6186,6 +6186,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsMemoryCategoryRelationships => '관계';
 
   @override
+  String get settingsMemoryLearning => '내 기록에서 배우기';
+
+  @override
+  String get settingsMemoryCategoryUnanswered =>
+      '아직 답하지 않았어요. 켜기 전까지 여기서는 아무것도 배우지 않아요.';
+
+  @override
   String get settingsMemoryReset => '기억 초기화';
 
   @override

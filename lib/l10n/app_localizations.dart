@@ -11489,6 +11489,18 @@ abstract class AppLocalizations {
   /// **'Relationships'**
   String get settingsMemoryCategoryRelationships;
 
+  /// Switch on the memory screen: off means memory learns nothing new from records; stored facts stay.
+  ///
+  /// In en, this message translates to:
+  /// **'Learn from my records'**
+  String get settingsMemoryLearning;
+
+  /// Under a sensitive memory category the person has not answered yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not answered yet: nothing is learned from it until you turn it on.'**
+  String get settingsMemoryCategoryUnanswered;
+
   /// No description provided for @settingsMemoryReset.
   ///
   /// In en, this message translates to:

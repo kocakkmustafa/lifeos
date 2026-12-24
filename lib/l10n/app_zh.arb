@@ -3862,6 +3862,8 @@
   "settingsMemoryCategoriesTitle": "记忆可以学习的内容",
   "settingsMemoryCategoriesSub": "从你确认过的记录中学习。关闭某个类别会删除从中学到的内容。",
   "settingsMemoryCategoryRelationships": "人际关系",
+  "settingsMemoryLearning": "从我的记录中学习",
+  "settingsMemoryCategoryUnanswered": "尚未回答：在你开启之前，不会从中学习任何内容。",
   "settingsMemoryReset": "重置记忆",
   "settingsMemoryResetConfirm": "要忘记记忆中的所有内容吗？已学到的规律不会自行恢复。",
   "settingsMemoryDerivedMeta": "从你的记录中学到 · 这些记录被删除时一并删除",

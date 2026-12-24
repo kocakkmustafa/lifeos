@@ -360,25 +360,179 @@ void main() {
     });
   });
 
-  group('MemoryCategoryPreferences (K3)', () {
-    test('varsayılan hepsi açık; kapatma kalıcı', () async {
+  group('MemoryCategoryPreferences (K3, L2-096 asks first)', () {
+    test('unanswered = off and asked; an answer is kept', () async {
       SharedPreferences.setMockInitialValues({});
       final c = ProviderContainer();
       addTearDown(c.dispose);
-      expect(await c.read(memoryCategoryPreferencesProvider.future), {
+      expect(await c.read(memoryCategoryPreferencesProvider.future), isEmpty);
+      expect(await c.read(memoryUnansweredCategoriesProvider.future), {
         'health',
         'finance',
         'relationships',
       });
       await c
           .read(memoryCategoryPreferencesProvider.notifier)
-          .setEnabled('finance', false);
-      expect(c.read(memoryCategoryPreferencesProvider).value, {
-        'health',
+          .setEnabled('finance', true);
+      await c
+          .read(memoryCategoryPreferencesProvider.notifier)
+          .setEnabled('health', false);
+      expect(c.read(memoryCategoryPreferencesProvider).value, {'finance'});
+      expect(await c.read(memoryUnansweredCategoriesProvider.future), {
         'relationships',
       });
       final prefs = await SharedPreferences.getInstance();
-      expect(prefs.getBool(MemoryCategoryPreferences.key('finance')), isFalse);
+      expect(prefs.getBool(MemoryCategoryPreferences.key('finance')), isTrue);
+      expect(prefs.getBool(MemoryCategoryPreferences.key('health')), isFalse);
+      expect(
+        () => c
+            .read(memoryCategoryPreferencesProvider.notifier)
+            .setEnabled('music', true),
+        throwsArgumentError,
+      );
+    });
+
+    test('all learning: on by default, off is kept', () async {
+      SharedPreferences.setMockInitialValues({});
+      final c = ProviderContainer();
+      addTearDown(c.dispose);
+      expect(await c.read(memoryLearningProvider.future), isTrue);
+      await c.read(memoryLearningProvider.notifier).set(false);
+      expect(c.read(memoryLearningProvider).value, isFalse);
+      final prefs = await SharedPreferences.getInstance();
+      expect(MemoryLearningPreference.isOn(prefs), isFalse);
+    });
+  });
+
+  group('L2-096: nothing new without an answer, nothing stored lost', () {
+    late _Box box;
+    late MemoryFactsService svc;
+    setUp(() {
+      box = _Box();
+      svc = MemoryFactsService.forTesting(() => box, legacyOwner: (s) => s);
+    });
+
+    final all = [
+      _ins('sleep', 'mood'),
+      _ins('spending', 'mood', r: 0.7),
+      _ins('spending', 'sleep', r: -0.8),
+      _ins('study', 'mood', r: 0.75),
+    ];
+
+    ({List<MemoryFact> derived, bool Function(MemoryFact) hold})? plan({
+      bool learning = true,
+      Set<String> enabled = const {},
+      Set<String> unanswered = const {},
+      List<CrossMetricInsight>? insights,
+    }) => planInsightFacts(
+      insights ?? all,
+      domains: _domains,
+      learning: learning,
+      enabledSensitive: enabled,
+      unanswered: unanswered,
+      now: _now,
+    );
+
+    Set<String> held({
+      Set<String> enabled = const {},
+      Set<String> unanswered = const {},
+    }) => heldInsightFactIds(
+      all,
+      domains: _domains,
+      unanswered: unanswered,
+      enabledSensitive: enabled,
+    );
+
+    test('unanswered category: no new fact, its insights are held', () {
+      final p = plan(unanswered: {'health', 'finance', 'relationships'})!;
+      expect(p.derived.map((f) => f.derivedKey), ['study__mood']);
+      expect(held(unanswered: {'health', 'finance', 'relationships'}), {
+        'derived:sleep__mood',
+        'derived:spending__mood',
+        'derived:spending__sleep',
+      });
+    });
+
+    test(
+      'an insight that also touches a switched-off category is not held',
+      () {
+        expect(held(enabled: {'finance'}, unanswered: {'health'}), {
+          'derived:sleep__mood',
+          'derived:spending__sleep',
+        });
+        // finance answered no: spending x sleep is removed, not held.
+        expect(held(unanswered: {'health'}), {'derived:sleep__mood'});
+        expect(held(enabled: {'health', 'finance'}), isEmpty);
+      },
+    );
+
+    test('a stored fact of an unanswered category stays as it was', () async {
+      await svc.syncDerived(
+        _derive([_ins('sleep', 'mood'), _ins('study', 'mood', r: 0.75)]),
+      );
+      final before = svc.all().firstWhere((f) => f.derivedKey == 'sleep__mood');
+      // Health is now unanswered (an older install); the numbers changed.
+      final p = plan(
+        unanswered: {'health', 'finance', 'relationships'},
+        insights: [
+          _ins('sleep', 'mood', n: 20),
+          _ins('study', 'mood', r: 0.75),
+        ],
+      )!;
+      await svc.syncDerived(p.derived, hold: p.hold);
+      final after = svc.all().firstWhere((f) => f.derivedKey == 'sleep__mood');
+      expect(after.deleted, isFalse);
+      expect(after.content, before.content);
+    });
+
+    test('a stored fact of an unanswered category stays when its insight '
+        'is gone', () async {
+      await svc.syncDerived(
+        _derive([_ins('sleep', 'mood'), _ins('study', 'mood', r: 0.75)]),
+      );
+      final p = plan(
+        unanswered: {'health', 'finance', 'relationships'},
+        insights: [_ins('study', 'mood', r: 0.75)],
+      )!;
+      await svc.syncDerived(p.derived, hold: p.hold);
+      expect(
+        svc.all().map((f) => f.derivedKey),
+        containsAll(['sleep__mood', 'study__mood']),
+      );
+      // Answered: the same sync removes it (its insight is gone).
+      final q = plan(
+        enabled: {'health'},
+        insights: [_ins('study', 'mood', r: 0.75)],
+      )!;
+      await svc.syncDerived(q.derived, hold: q.hold);
+      expect(svc.all().map((f) => f.derivedKey), ['study__mood']);
+    });
+
+    test('a stored fact that also comes from a category answered no is not '
+        'kept', () async {
+      // finance x health, marked finance; finance unanswered, health no.
+      await svc.syncDerived(_derive([_ins('spending', 'sleep', r: -0.8)]));
+      expect(svc.all().single.sensitive, 'finance');
+      final p = plan(unanswered: {'finance', 'relationships'}, insights: [])!;
+      await svc.syncDerived(p.derived, hold: p.hold);
+      expect(svc.all(), isEmpty);
+      // Health unanswered too: then it waits for the answer.
+      await svc.syncDerived(_derive([_ins('spending', 'sleep', r: -0.8)]));
+      final q = plan(
+        unanswered: {'health', 'finance', 'relationships'},
+        insights: [],
+      )!;
+      await svc.syncDerived(q.derived, hold: q.hold);
+      expect(svc.all().map((f) => f.derivedKey), ['spending__sleep']);
+    });
+
+    test('all learning off: no plan, so nothing is added or removed', () async {
+      await svc.syncDerived(_derive([_ins('sleep', 'mood')]));
+      expect(
+        plan(learning: false, enabled: MemorySensitive.all.toSet()),
+        isNull,
+      );
+      expect(svc.all().map((f) => f.derivedKey), ['sleep__mood']);
     });
   });
 }

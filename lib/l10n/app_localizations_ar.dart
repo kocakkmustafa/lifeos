@@ -6308,6 +6308,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsMemoryCategoryRelationships => 'العلاقات';
 
   @override
+  String get settingsMemoryLearning => 'التعلّم من سجلاتي';
+
+  @override
+  String get settingsMemoryCategoryUnanswered =>
+      'لم تُجب بعد: لا يُتعلَّم منها شيء حتى تشغّلها.';
+
+  @override
   String get settingsMemoryReset => 'إعادة ضبط الذاكرة';
 
   @override

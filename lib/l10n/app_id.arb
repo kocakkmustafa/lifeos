@@ -2448,6 +2448,8 @@
   "settingsMemoryCategoriesTitle": "Yang boleh dipelajari memori",
   "settingsMemoryCategoriesSub": "Dipelajari dari catatan yang kamu konfirmasi. Mematikan kategori menghapus yang dipelajari darinya.",
   "settingsMemoryCategoryRelationships": "Hubungan",
+  "settingsMemoryLearning": "Belajar dari catatanku",
+  "settingsMemoryCategoryUnanswered": "Belum dijawab: tidak ada yang dipelajari dari sini sampai kamu menyalakannya.",
   "settingsMemoryReset": "Atur ulang memori",
   "settingsMemoryResetConfirm": "Lupakan semua isi memori? Pola yang dipelajari tidak akan kembali sendiri.",
   "settingsMemoryDerivedMeta": "Dipelajari dari catatanmu · dihapus jika catatan itu dihapus",

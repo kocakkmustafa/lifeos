@@ -6343,6 +6343,13 @@ class AppLocalizationsHi extends AppLocalizations {
   String get settingsMemoryCategoryRelationships => 'रिश्ते';
 
   @override
+  String get settingsMemoryLearning => 'मेरे रिकॉर्ड से सीखें';
+
+  @override
+  String get settingsMemoryCategoryUnanswered =>
+      'अभी जवाब नहीं दिया: जब तक आप इसे चालू नहीं करते, इससे कुछ नहीं सीखा जाता।';
+
+  @override
   String get settingsMemoryReset => 'मेमोरी रीसेट करें';
 
   @override

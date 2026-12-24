@@ -6177,6 +6177,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsMemoryCategoryRelationships => '人間関係';
 
   @override
+  String get settingsMemoryLearning => '記録から学ぶ';
+
+  @override
+  String get settingsMemoryCategoryUnanswered =>
+      'まだ回答していません。オンにするまで、ここからは何も学びません。';
+
+  @override
   String get settingsMemoryReset => '記憶をリセット';
 
   @override

@@ -6322,6 +6322,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsMemoryCategoryRelationships => 'Relationships';
 
   @override
+  String get settingsMemoryLearning => 'Learn from my records';
+
+  @override
+  String get settingsMemoryCategoryUnanswered =>
+      'Not answered yet: nothing is learned from it until you turn it on.';
+
+  @override
   String get settingsMemoryReset => 'Reset memory';
 
   @override

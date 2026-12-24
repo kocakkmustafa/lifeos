@@ -6120,6 +6120,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsMemoryCategoryRelationships => '人际关系';
 
   @override
+  String get settingsMemoryLearning => '从我的记录中学习';
+
+  @override
+  String get settingsMemoryCategoryUnanswered => '尚未回答：在你开启之前，不会从中学习任何内容。';
+
+  @override
   String get settingsMemoryReset => '重置记忆';
 
   @override
@@ -22407,6 +22413,12 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get settingsMemoryCategoryRelationships => '人际关系';
+
+  @override
+  String get settingsMemoryLearning => '从我的记录中学习';
+
+  @override
+  String get settingsMemoryCategoryUnanswered => '尚未回答：在你开启之前，不会从中学习任何内容。';
 
   @override
   String get settingsMemoryReset => '重置记忆';
