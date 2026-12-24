@@ -134,8 +134,9 @@ class MemoryChatControl {
     String? confirmedId,
   ) async {
     final hits = factsNamedBy(target, await _port.active());
-    if (hits.isEmpty)
+    if (hits.isEmpty) {
       return (null, const MemoryReply(MemoryReplyKind.notFound));
+    }
     if (confirmedId != null) {
       final chosen = hits.where((f) => f.id == confirmedId).firstOrNull;
       return chosen == null
