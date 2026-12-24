@@ -153,10 +153,15 @@ class DriftWriteJournalStore {
             ),
           );
 
-  /// L2-151: a row that undoes [journalId] exists (the entry was undone).
+  /// L2-151: an APPLIED row that undoes [journalId] exists (the entry was
+  /// undone). An undo that failed or was rolled back never counts.
   Future<bool> hasUndoOf(String journalId) async =>
       await (_db.select(_db.writeJournals)
-            ..where((t) => t.undoOf.equals(journalId))
+            ..where(
+              (t) =>
+                  t.undoOf.equals(journalId) &
+                  t.status.equals(JournalStatus.applied.name),
+            )
             ..limit(1))
           .getSingleOrNull() !=
       null;

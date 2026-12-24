@@ -176,8 +176,11 @@ Future<WriteGateStartupResult?> startWriteGateRuntime(
     };
     // L2-083: a story names the owner's people (own cards only).
     EntityDirectories.current = const PeopleEntityDirectory();
+    RecordErasureHook.pendingFilter = rt.journal.recordIdsInJournal;
+    RecordErasureHook.locker = recordEraseLocker;
+    RecordWriteLock.locker = recordEraseLocker;
     // L2-063: where a saved story record came from; after the erasure
-    // handlers above (it wraps the owned one).
+    // handlers and locks above (it wraps the owned one).
     bindStoryOrigins();
     // L2-062: the expense and measure kinds meet their families.
     bindExpensePort(db);
@@ -186,9 +189,6 @@ Future<WriteGateStartupResult?> startWriteGateRuntime(
     bindStoryStrip();
     // L2-066: the suggestion bubbles of the story surfaces.
     bindStorySuggestions();
-    RecordErasureHook.pendingFilter = rt.journal.recordIdsInJournal;
-    RecordErasureHook.locker = recordEraseLocker;
-    RecordWriteLock.locker = recordEraseLocker;
     final r = await runWriteGateStartup(
       journal: rt.journal,
       executor: rt.executor,

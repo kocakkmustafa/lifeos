@@ -87,7 +87,7 @@ class _StoryOriginLineState extends State<StoryOriginLine> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('From your words', style: theme.textTheme.labelMedium),
+            Text(l.storyOriginTitle, style: theme.textTheme.labelMedium),
             const SizedBox(height: 4),
             Text.rich(
               TextSpan(

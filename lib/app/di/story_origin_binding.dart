@@ -24,16 +24,25 @@ void bindStoryOrigins() {
   StoryHistoryIndexes.current = const PersonalMetaHistoryIndex();
   final inner = RecordErasureHook.ownedHandler;
   RecordErasureHook.ownedHandler = (id, owner) async {
-    if (inner != null) await inner(id, owner);
     try {
-      final store = StoryOriginStores.current;
-      await store?.forgetRecord(owner, id);
-      // A story expense movement is kept in the origins under its story
-      // record id (`expense:<key>`), not under the movement id.
-      final story = storyRecordIdOfTx(id);
-      if (story != null && story != id) await store?.forgetRecord(owner, story);
-    } catch (e) {
-      debugPrint('story_origin_forget: hata ${e.runtimeType}');
+      if (inner != null) await inner(id, owner);
+    } finally {
+      await _forget(id, owner);
     }
   };
+}
+
+/// The person's sentence goes with the record even when the journal clean-up
+/// before it failed.
+Future<void> _forget(String id, String owner) async {
+  try {
+    final store = StoryOriginStores.current;
+    await store?.forgetRecord(owner, id);
+    // A story expense movement is kept in the origins under its story
+    // record id (`expense:<key>`), not under the movement id.
+    final story = storyRecordIdOfTx(id);
+    if (story != null && story != id) await store?.forgetRecord(owner, story);
+  } catch (e) {
+    debugPrint('story_origin_forget: hata ${e.runtimeType}');
+  }
 }

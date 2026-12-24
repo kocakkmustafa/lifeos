@@ -75,8 +75,9 @@ class StoryBindingHarness {
   StoryCommit commit(StoryKinds kinds) => StoryCommit(
     kinds: kinds,
     activeOwner: () => ownerRefForScope(ScopeService.currentScope()),
-    isUndone: (j) async =>
-        (await db.select(db.writeJournals).get()).any((r) => r.undoOf == j),
+    isUndone: (j) async => (await db.select(db.writeJournals).get()).any(
+      (r) => r.undoOf == j && r.status == 'applied',
+    ),
     gate: () => JournaledWriters.current,
   );
 }

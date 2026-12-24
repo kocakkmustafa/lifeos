@@ -36,7 +36,12 @@ class _Index implements StoryHistoryIndex {
 void main() {
   tearDown(() => StoryHistoryIndexes.current = null);
 
-  Widget host(String? record, {String owner = 'acct:a'}) => MaterialApp(
+  Widget host(
+    String? record, {
+    String owner = 'acct:a',
+    Locale locale = const Locale('en'),
+  }) => MaterialApp(
+    locale: locale,
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
     home: Scaffold(
@@ -74,6 +79,14 @@ void main() {
     expect(bold, ['85 lira']);
     expect(find.text('From your words'), findsOneWidget);
     expect(find.text('In your words'), findsOneWidget);
+  });
+
+  testWidgets('the title follows the app language', (t) async {
+    bind();
+    await t.pumpWidget(host('expense:k1', locale: const Locale('tr')));
+    await t.pumpAndSettle();
+    expect(find.text('Senin sözlerinden'), findsOneWidget);
+    expect(find.text('From your words'), findsNothing);
   });
 
   testWidgets('another owner sees nothing', (t) async {

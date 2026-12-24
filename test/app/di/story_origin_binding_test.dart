@@ -3,6 +3,7 @@
 // keeps one entry, an undo forgets it, a permanent erase of the record
 // forgets it, another owner reads nothing. Invented values only.
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lifeos/app/di/story_origin_binding.dart';
 import 'package:lifeos/app/di/write_gate_runtime.dart';
 import 'package:lifeos/application/story/kinds/measure_kind.dart';
 import 'package:lifeos/application/story/story_kinds.dart';
@@ -83,13 +84,26 @@ void main() {
     expect(await index.entriesOf(a), isEmpty);
   });
 
+  test('the sentence is forgotten even when the journal clean-up before it '
+      'fails', () async {
+    await h
+        .commit(kinds)
+        .choose(h.items(kinds, text).single, ownerRefNow: a, now: h.now);
+    final entry = (await index.entriesOf(a)).values.single;
+    // Start wrapped the real handler; replace what it wraps by a failing one
+    // and wrap again the way start does.
+    RecordErasureHook.ownedHandler = (id, owner) async =>
+        throw StateError('journal closed');
+    bindStoryOrigins();
+    await RecordErasureHook.erased(entry.recordId!, ownerRef: a);
+    expect(await index.entriesOf(a), isEmpty);
+  });
+
   test('a permanent erase of the record forgets its origin, and keeps the '
       'erasure working when the forget fails', () async {
-    final saved = await h.commit(kinds).choose(
-      h.items(kinds, text).single,
-      ownerRefNow: a,
-      now: h.now,
-    );
+    final saved = await h
+        .commit(kinds)
+        .choose(h.items(kinds, text).single, ownerRefNow: a, now: h.now);
     final entry = (await index.entriesOf(a)).values.single;
     expect(entry.recordId, isNotNull);
     await RecordErasureHook.erased(entry.recordId!, ownerRef: a);
