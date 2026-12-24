@@ -14,6 +14,7 @@ import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/data/repositories/journal_gate_writer.dart';
 import 'package:lifeos/domain/story/story_kind.dart';
+import 'package:lifeos/domain/write_gate/item_list_undo.dart';
 import 'package:lifeos/domain/write_gate/write_types.dart';
 
 class GateJournalEntryPort implements JournalEntryPort {
@@ -86,6 +87,13 @@ class GateJournalEntryPort implements JournalEntryPort {
         status: WriteStatus.failed,
         error: e.runtimeType.toString(),
       );
+    } on StateError catch (e) {
+      // The gate's refusal of the write: this entry fails, the rest of the
+      // batch still goes.
+      return WriteResult(
+        status: WriteStatus.failed,
+        error: e.runtimeType.toString(),
+      );
     }
     if (r.status == WriteStatus.rejected && r.error == 'no_gate') {
       return const WriteResult(
@@ -117,5 +125,5 @@ class GateJournalEntryPort implements JournalEntryPort {
 /// list record): a later entry never blocks it.
 void bindJournalEntryPort() {
   JournalEntryPorts.current = GateJournalEntryPort();
-  // ItemListUndo.kinds.add(JournalGateWriter.kind);
+  ItemListUndo.bind(JournalGateWriter.kind, 'entries');
 }
