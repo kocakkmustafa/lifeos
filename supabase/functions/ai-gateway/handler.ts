@@ -121,7 +121,13 @@ export class ModelOutputError extends Error {
     super(kind);
   }
 }
-export type Reservation = { outcome: string; lease?: string };
+// retry_after: seconds the account waits for its own place (concurrent_limit,
+// 20261224310000); absent when all places of the service are taken.
+export type Reservation = {
+  outcome: string;
+  lease?: string;
+  retry_after?: number;
+};
 export type Dependencies = {
   providerDeadlineMs?: number; // Test port may shorten; production maximum is 20s.
   authenticate(req: Request): Promise<Caller | null>;
@@ -209,6 +215,9 @@ const count = (x: unknown): x is number =>
 // rate_limit: the per-user window is 60 s (ai_gateway_reserve), so 60 s.
 export const RETRY_AFTER_CONCURRENT_SECONDS = 3;
 export const RETRY_AFTER_RATE_SECONDS = 60;
+// The longest wait the database names: an open request closes ten minutes after
+// admission (ai_gateway_private.closing_time()).
+export const RETRY_AFTER_OWN_PLACE_MAX_SECONDS = 600;
 
 const json = (status: number, error: string, retryAfterSeconds?: number) =>
   Response.json({ error }, {
@@ -771,7 +780,18 @@ export function createAiGateway(deps: Dependencies) {
         return json(409, denied);
       }
       if (denied === "concurrent_limit") {
-        return json(429, denied, RETRY_AFTER_CONCURRENT_SECONDS);
+        // The account's own place can be held by a request that died; the
+        // database then names the time until it closes.
+        const wait = reservation.retry_after;
+        return json(
+          429,
+          denied,
+          Number.isSafeInteger(wait) &&
+            wait! >= RETRY_AFTER_CONCURRENT_SECONDS &&
+            wait! <= RETRY_AFTER_OWN_PLACE_MAX_SECONDS
+            ? wait
+            : RETRY_AFTER_CONCURRENT_SECONDS,
+        );
       }
       if (denied === "rate_limit") {
         return json(429, denied, RETRY_AFTER_RATE_SECONDS);

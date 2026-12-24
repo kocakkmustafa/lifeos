@@ -109,6 +109,27 @@ void main() {
     );
   });
 
+  test('a wait of two minutes or more reads in whole minutes (L2-115)', () {
+    final en = lookupAppLocalizations(const Locale('en'));
+    final tr = lookupAppLocalizations(const Locale('tr'));
+    String action(AppLocalizations loc, int seconds) => appFailureMessage(
+      loc,
+      RateLimitedFailure(retryAfter: Duration(seconds: seconds)),
+    ).action;
+    expect(action(en, 119), 'Try again in about 119 seconds.');
+    expect(action(en, 120), 'Try again in about 2 minutes.');
+    expect(action(en, 121), 'Try again in about 3 minutes.');
+    expect(action(en, 570), 'Try again in about 10 minutes.');
+    expect(action(en, 600), 'Try again in about 10 minutes.');
+    expect(action(tr, 300), 'Yaklaşık 5 dakika sonra tekrar dene.');
+    for (final locale in AppLocalizations.supportedLocales) {
+      final loc = lookupAppLocalizations(locale);
+      final minutes = action(loc, 570);
+      expect(minutes, contains('10'), reason: '$locale');
+      expect(minutes, isNot(action(loc, 119)), reason: '$locale');
+    }
+  });
+
   test('appFailure key set is identical in all arb files', () {
     final files = Directory('lib/l10n')
         .listSync()
@@ -124,7 +145,8 @@ void main() {
       files.firstWhere((f) => f.path.endsWith('app_en.arb')),
     );
     // 24 + appFailureDetailsLabel (LIFE-177c) + RateLimitedActionAfter (177g)
-    expect(reference.length, 26);
+    // + RateLimitedActionAfterMinutes (L2-115)
+    expect(reference.length, 27);
     for (final f in files) {
       expect(keysOf(f), reference, reason: f.path);
       final map = jsonDecode(f.readAsStringSync()) as Map<String, dynamic>;

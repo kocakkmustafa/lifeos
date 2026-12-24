@@ -6,7 +6,9 @@ import {
   Dependencies,
   Policy,
   RETRY_AFTER_CONCURRENT_SECONDS,
+  RETRY_AFTER_OWN_PLACE_MAX_SECONDS,
   RETRY_AFTER_RATE_SECONDS,
+  type Reservation,
 } from "./handler.ts";
 
 function assert(ok: unknown, message = "assertion failed"): asserts ok {
@@ -43,6 +45,7 @@ const policy: Policy = {
 function gateway(
   global: number,
   outcome: string,
+  extra: Record<string, unknown> = {},
 ): { run: () => Promise<Response> } {
   const deps: Dependencies = {
     authenticate: async () => ({ userId: user, sessionId: session }),
@@ -58,7 +61,9 @@ function gateway(
     grantConsent: async () => true,
     withdrawConsent: async () => {},
     reserve: async () =>
-      outcome === "reserved" ? { outcome, lease } : { outcome },
+      outcome === "reserved"
+        ? { outcome, lease }
+        : { outcome, ...extra } as Reservation,
     settle: async () => true,
   };
   const request = () =>
@@ -99,4 +104,22 @@ Deno.test("429 concurrent_limit and rate_limit carry Retry-After; body and code 
   assert(JSON.stringify(await r.json()) === '{"error":"rate_limit"}');
   const d = await gateway(16, "daily_limit").run();
   assert(d.status === 429 && d.headers.get("retry-after") === null);
+});
+
+Deno.test("429 concurrent_limit: the wait the database names for the own place, else 3 s", async () => {
+  for (const wait of [3, 570, RETRY_AFTER_OWN_PLACE_MAX_SECONDS]) {
+    const r = await gateway(1, "concurrent_limit", { retry_after: wait }).run();
+    assert(r.status === 429, "status " + r.status);
+    assert(r.headers.get("retry-after") === String(wait), "wait " + wait);
+    assert((await r.json()).error === "concurrent_limit");
+  }
+  // Out of range or not a whole number: the short wait as before, never a
+  // value the client would refuse or a wait longer than the closing time.
+  for (const wait of [0, 2, 601, 3.5, "570", null, -1, Number.NaN]) {
+    const r = await gateway(1, "concurrent_limit", { retry_after: wait }).run();
+    assert(
+      r.headers.get("retry-after") === String(RETRY_AFTER_CONCURRENT_SECONDS),
+      "wait " + String(wait) + ": " + r.headers.get("retry-after"),
+    );
+  }
 });
