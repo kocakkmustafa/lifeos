@@ -130,7 +130,8 @@ abstract interface class SyncRootServer {
   Future<SyncRootLink?> readPreviousLink(String userId, int keyVersion);
 
   /// L2-124: when the newest start over above [aboveVersion] was made, or
-  /// null when there is none (migration 20261224800000).
+  /// null when there is none or a take-back came after it (migration
+  /// 20261224800000).
   Future<DateTime?> readStartedOver(String userId, int aboveVersion);
 
   /// Inserts the one claim of [keyVersion]. Throws [SyncRootClaimTaken] when
@@ -1059,9 +1060,9 @@ final class SupabaseSyncRootServer implements SyncRootServer {
     final rows = await syncServerCall(
       () => _client
           .from(kSyncRootClaimsTable)
-          .select('created_at')
+          .select('origin, created_at')
           .eq('user_id', userId)
-          .eq('origin', 'restart')
+          .inFilter('origin', ['restart', 'back'])
           .gt('key_version', aboveVersion)
           .order('key_version', ascending: false)
           .limit(1)
@@ -1070,6 +1071,9 @@ final class SupabaseSyncRootServer implements SyncRootServer {
     checkCurrent?.call();
     if (rows.length > 1) throw const SyncRootAnswerUnclear();
     if (rows.isEmpty) return null;
+    final origin = rows.single['origin'];
+    if (origin == 'back') return null;
+    if (origin != 'restart') throw const SyncRootAnswerUnclear();
     final at = rows.single['created_at'];
     final parsed = at is String ? DateTime.tryParse(at) : null;
     if (parsed == null) throw const SyncRootAnswerUnclear();

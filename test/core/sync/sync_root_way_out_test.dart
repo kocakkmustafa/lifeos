@@ -403,6 +403,17 @@ void main() {
       );
       expect(third.keys.keys.toList()..sort(), [1, 4]);
       expect(sameBytes(third.keys[1]!, _bytes(1)), isTrue);
+      // Another device with root 1 is not told of a start over taken back.
+      final fourth = VersionedKeyStore()
+        ..keys[1] = _bytes(1)
+        ..marker = 1;
+      expect(
+        await SyncRootGate(
+          server: server,
+          store: fourth,
+        ).startedOverSince(_user),
+        isNull,
+      );
     });
 
     test('a device whose root is older than the newest before the start over '

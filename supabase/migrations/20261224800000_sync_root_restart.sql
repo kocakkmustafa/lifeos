@@ -15,7 +15,7 @@
 --    the app (42501 for any other role), and it ends every other sign-in of
 --    the account for the encrypted sync in the same step
 --    (public.sync_end_other_sign_ins(), which also obeys the stop switch). A
---    stolen sign-in older than that is refused (LS401).
+--    sign-in older than that is refused (LS401).
 --  * It carries a verifier, so that a next root with proof can follow it.
 --  * It is the next version like any other: the primary key lets one claim of
 --    a version in, a next root and a start over at the same moment have one
@@ -28,10 +28,10 @@
 --    under the older roots stays closed to this device (never by itself), and
 --    marks a new recovery code as owed for it.
 --
--- The take-back (origin 'back'): a start over by somebody who got hold of a
--- fresh sign-in would otherwise hold the account, since a next root needs the
--- proof of the start over. A device that still holds the newest root that is
--- not from a start over takes the account back with the next version:
+-- The take-back (origin 'back'): after a start over the person did not make
+-- on this device, a next root would need the proof of the start over. A
+-- device that still holds the newest root that is not from a start over
+-- takes the account back with the next version:
 --
 --  * It proves exactly that root (28000 for any other) and carries it closed
 --    under the new one, so the chain leads past the start over to the roots
@@ -48,6 +48,9 @@
 --    the device that holds them, and a recovery wrapper of such a root is
 --    never removed by a client once the account was taken back. A later start
 --    over needs a fresh sign-in again, like the first.
+--  * So a new recovery code does not retire the wrappers of an older code for
+--    the roots below a start over or a take-back: that older code still opens
+--    those roots (and only those). The screens say so (L2-125).
 --  * The app shows a device that holds an older root that the account was
 --    started over and when, before any pairing, and offers the code first
 --    (open()) before it offers a start over (screens: L2-125).

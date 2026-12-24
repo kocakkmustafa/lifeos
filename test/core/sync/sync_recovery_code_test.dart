@@ -598,6 +598,81 @@ void main() {
       expect(await codes.owedRoot(_user), isNull);
     });
 
+    group('take-back after a start over elsewhere', () {
+      setUp(() async {
+        final elsewhere = SyncRootGate(
+          server: roots,
+          store: VersionedKeyStore(),
+        );
+        await elsewhere.startOver(_user);
+        await elsewhere.newRoot(_user);
+        expect(roots.claims.keys, [1, 2, 3]);
+      });
+
+      test('the new root owes a code; a code for it pays', () async {
+        final root = await codes.takeBack(_user);
+
+        expect(root.version, 4);
+        expect(roots.takeBacks, 1);
+        expect(marks.owed, 4);
+        expect(await codes.owedRoot(_user), 4);
+        await codes.write(_user, codes.make()..confirmSeen());
+        expect(server.rows.last.keyVersion, 4);
+        expect(await codes.owedRoot(_user), isNull);
+      });
+
+      test('a root that is not the newest before the start over: pairing, '
+          'nothing owed', () async {
+        store
+          ..keys.clear()
+          ..confirmed.clear()
+          ..marker = null;
+        await expectLater(
+          codes.takeBack(_user),
+          throwsA(isA<SyncRootNeedsPairing>()),
+        );
+        expect(roots.claims.keys, [1, 2, 3]);
+        expect(roots.takeBacks, 0);
+        expect(marks.owed, isNull);
+      });
+
+      test('a refused take-back leaves nothing owed', () async {
+        roots.before = (step) async {
+          if (step == 'insertClaim') {
+            roots.before = null;
+            throw SyncServerRefused('LS401');
+          }
+        };
+        await expectLater(
+          codes.takeBack(_user),
+          throwsA(isA<SyncServerRefused>()),
+        );
+        expect(roots.claims.keys, [1, 2, 3]);
+        expect(marks.owed, isNull);
+        expect(store.marker, 1);
+      });
+
+      test('a take-back whose answer was lost made the root: it stays owed, '
+          'and the retry makes no second one', () async {
+        roots.after = (step) async {
+          if (step == 'insertClaim') {
+            roots.after = null;
+            throw SyncServerRefused('timeout');
+          }
+        };
+        await expectLater(
+          codes.takeBack(_user),
+          throwsA(isA<SyncServerRefused>()),
+        );
+        expect(roots.claims.keys, [1, 2, 3, 4]);
+        expect(await codes.owedRoot(_user), 4);
+        expect((await codes.takeBack(_user)).version, 4);
+        expect(roots.takeBacks, 1);
+        expect(roots.claims.keys, [1, 2, 3, 4]);
+        expect(marks.owed, 4);
+      });
+    });
+
     test('a code that names a wrapper that does not open is refused, '
         'nothing kept', () async {
       final code = codes.make()..confirmSeen();

@@ -90,7 +90,12 @@ class VersionedRootServer implements SyncRootServer {
     await before?.call('readStartedOver');
     final above = startedOverAt.keys.where((v) => v > aboveVersion).toList()
       ..sort();
-    return above.isEmpty ? null : startedOverAt[above.last];
+    if (above.isEmpty) return null;
+    // A take-back after the newest start over: nothing to show.
+    final newest = claims.keys.where(
+      (v) => v > above.last && proves[v] != null && proves[v]! < above.last,
+    );
+    return newest.isEmpty ? startedOverAt[above.last] : null;
   }
 
   @override

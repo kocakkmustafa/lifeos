@@ -261,14 +261,14 @@ void main() {
 
     test('the newest start over above a version, and when', () async {
       answer = [
-        {'created_at': '2026-12-24T22:02:00+00:00'},
+        {'origin': 'restart', 'created_at': '2026-12-24T22:02:00+00:00'},
       ];
       expect(
         await SupabaseSyncRootServer(recording()).readStartedOver(_user, 1),
         DateTime.utc(2026, 12, 24, 22, 2),
       );
       final query = sent.single.url.queryParameters;
-      expect(query['origin'], 'eq.restart');
+      expect(query['origin'], 'in.("restart","back")');
       expect(query['key_version'], 'gt.1');
       expect(query['order'], startsWith('key_version.desc'));
       answer = [];
@@ -276,13 +276,25 @@ void main() {
         await SupabaseSyncRootServer(recording()).readStartedOver(_user, 1),
         isNull,
       );
+      // A take-back after it: nothing to show.
       answer = [
-        {'created_at': 'yesterday'},
+        {'origin': 'back', 'created_at': '2026-12-24T22:04:00+00:00'},
       ];
-      await expectLater(
-        SupabaseSyncRootServer(recording()).readStartedOver(_user, 1),
-        throwsA(isA<SyncRootAnswerUnclear>()),
+      expect(
+        await SupabaseSyncRootServer(recording()).readStartedOver(_user, 1),
+        isNull,
       );
+      for (final row in [
+        {'origin': 'restart', 'created_at': 'yesterday'},
+        {'origin': 'next', 'created_at': '2026-12-24T22:04:00+00:00'},
+      ]) {
+        answer = [row];
+        await expectLater(
+          SupabaseSyncRootServer(recording()).readStartedOver(_user, 1),
+          throwsA(isA<SyncRootAnswerUnclear>()),
+          reason: '$row',
+        );
+      }
     });
 
     test('a take-back says back', () async {

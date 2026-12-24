@@ -334,8 +334,14 @@ final class SyncRecoveryCodes {
   /// the new root proves and carries that root, and the server ends every
   /// other sign-in with it. It has no code yet: marked as owed before it is
   /// made, like [removeOtherDevices]. Another root on this device:
-  /// [SyncRootNeedsPairing].
+  /// [SyncRootNeedsPairing]. A device that already holds the newest root (a
+  /// take-back whose answer was lost, installed since) gets it, no new one.
   Future<SyncRoot> takeBack(String userId) async {
+    try {
+      return await _gate.root(userId);
+    } on SyncRootNeedsPairing {
+      // The case this is for.
+    }
     final before = await _gate.newestVersion(userId);
     if (before == null) throw const SyncRootNeedsPairing();
     return _rootOwingACode(userId, before, () => _gate.newRoot(userId));
@@ -533,7 +539,7 @@ final class SyncRecoveryCodes {
 /// Asks [server] to remove the wrappers of [userId] below the newest one. The
 /// server removes one only seven days after the newer one was written; the
 /// newest one is never asked for. Only a device that wrote the newest wrapper
-/// itself ([marks]) asks: a newest wrapper of unknown origin (a stolen sign-in
+/// itself ([marks]) asks: a newest wrapper of unknown origin (another sign-in
 /// could write one) never makes this device remove the way back the person
 /// holds.
 Future<void> retireSupersededRecoveryWrappers(

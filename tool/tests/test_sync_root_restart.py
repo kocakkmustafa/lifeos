@@ -74,7 +74,7 @@ class Restart(nextroot.NextRoot):
                 (restart(B, 2, two), "55000")):                            # nothing to start over from
             with self.subTest(text=text[-140:]), self.assertRaisesRegex(replay.Failed, code):
                 self.act(db, text, OTHER if f"'{B}'" in text else NEW, B if f"'{B}'" in text else A)
-        # A sign-in older than ten minutes may not start over: a stolen sign-in cannot lock the person out.
+        # A sign-in older than ten minutes may not start over.
         with self.assertRaisesRegex(replay.Failed, "LS401"):
             self.act(db, restart(A, 2, two), OLD)
         # The stop switch stops it like every other request of a phone.
@@ -176,8 +176,8 @@ def back(owner, version, key, proven, proven_version, **extra):
 
 
 class TakeBackCases:
-    """Somebody with a fresh sign-in started over; a device of the person that holds the newest root not from a
-    start over takes the account back."""
+    """Another device started over; a device that holds the newest root not from a start over takes the account
+    back."""
 
     def started_over(self, db):
         # The other one starts over and goes on on top of it, with a record under each of its roots.
