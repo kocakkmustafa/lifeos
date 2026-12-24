@@ -50,10 +50,16 @@ const Set<String> kHealthKinds = {
 };
 
 /// The areas of a past value of [kind]: those of its cells ([cellAreas]),
-/// and health for a kind in [kHealthKinds]. Empty = not known.
-Set<LifeDomain> pastKindAreas(String kind, Set<LifeDomain>? cellAreas) => {
+/// and health for a kind in [kHealthKinds] or one that comes from a habit
+/// ([fromRoutine]; "take medicine" in the life module is still health, the
+/// same rule as smart_question_feed.dart). Empty = not known.
+Set<LifeDomain> pastKindAreas(
+  String kind,
+  Set<LifeDomain>? cellAreas, {
+  required bool fromRoutine,
+}) => {
   ...?cellAreas,
-  if (kHealthKinds.contains(kind)) LifeDomain.health,
+  if (fromRoutine || kHealthKinds.contains(kind)) LifeDomain.health,
 };
 
 /// May a past record of [areas] be shown? Empty [areas] = not known = no.

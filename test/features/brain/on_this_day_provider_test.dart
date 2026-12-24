@@ -48,12 +48,15 @@ void main() {
         'spend': {key: 40},
         'reading': {key: 20},
         'mood': {key: 3},
+        'routine_pills': {key: 1},
       },
+      routineKinds: const {'routine_pills'},
       kindAreas: const {
         'sleep': {LifeDomain.health},
         'spend': {LifeDomain.finance},
         'reading': {LifeDomain.education},
         'mood': {LifeDomain.health},
+        'routine_pills': {LifeDomain.life},
       },
     );
     final c = ProviderContainer(
@@ -91,14 +94,19 @@ void main() {
     final sub = c.listen(onThisDayProvider, (_, _) {});
     addTearDown(sub.close);
     var r = (await c.read(onThisDayProvider.future))!;
-    expect(r.metrics, {'reading': 20.0, 'sleep': 7.0});
+    expect(r.metrics, {'reading': 20.0, 'routine_pills': 1.0, 'sleep': 7.0});
     expect(r.feelings, {'mood': 3.0});
 
     await c
         .read(memoryCategoryPreferencesProvider.notifier)
         .setEnabled('finance', true);
     r = (await c.read(onThisDayProvider.future))!;
-    expect(r.metrics, {'reading': 20.0, 'sleep': 7.0, 'spend': 40.0});
+    expect(r.metrics, {
+      'reading': 20.0,
+      'routine_pills': 1.0,
+      'sleep': 7.0,
+      'spend': 40.0,
+    });
 
     await c
         .read(memoryCategoryPreferencesProvider.notifier)

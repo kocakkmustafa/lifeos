@@ -55,12 +55,14 @@ String _snippet(String text) {
 
 /// [byKindDay]: tür → `YYYY-MM-DD` → değer (onaylı kayıtlar).
 /// [kindAreas]: tür → its cells' areas; a kind not in it is not known.
+/// [routineKinds]: kinds with a cell from a habit; they count as health.
 /// [enabledSensitive]: the memory categories the person turned on.
 /// [journal]: günlük girdileri (tarih + metin).
 OnThisDay? onThisDay({
   required DateTime today,
   required Map<String, Map<String, double>> byKindDay,
   required Map<String, Set<LifeDomain>> kindAreas,
+  required Set<String> routineKinds,
   required Set<String> enabledSensitive,
   required List<({DateTime date, String content})> journal,
 }) {
@@ -71,7 +73,11 @@ OnThisDay? onThisDay({
   for (final kind in byKindDay.keys.toList()..sort()) {
     final value = byKindDay[kind]![key];
     if (value == null) continue;
-    final areas = pastKindAreas(kind, kindAreas[kind]);
+    final areas = pastKindAreas(
+      kind,
+      kindAreas[kind],
+      fromRoutine: routineKinds.contains(kind),
+    );
     if (!pastRecordVisible(areas, enabledSensitive)) {
       continue;
     }

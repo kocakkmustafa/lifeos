@@ -31,6 +31,7 @@ void main() {
         'steps': {LifeDomain.health},
       },
       enabledSensitive: const {'health'},
+      routineKinds: const {},
       journal: [
         (date: DateTime(2025, 11, 2, 21), content: 'Denizde yürüdük.'),
         (date: DateTime(2025, 11, 2, 22), content: long),
@@ -58,6 +59,7 @@ void main() {
           'sleep': {LifeDomain.health},
         },
         enabledSensitive: const {'health'},
+        routineKinds: const {},
         journal: [(date: DateTime(2025, 11, 2), content: '   ')],
       ),
       isNull,
@@ -114,6 +116,7 @@ void main() {
       byKindDay: byKindDay,
       kindAreas: areas,
       enabledSensitive: enabled,
+      routineKinds: const {},
       journal: journal,
     );
 
@@ -157,10 +160,33 @@ void main() {
           'reading': {LifeDomain.life},
         },
         enabledSensitive: const {},
+        routineKinds: const {},
         journal: const [],
       )!;
       expect(r.metrics, {'reading': 1.0});
       expect(r.feelings, isEmpty);
+    });
+
+    test('a kind from a habit is health, also in the life area', () {
+      OnThisDay? run(Set<String> enabled) => onThisDay(
+        today: today,
+        byKindDay: const {
+          'routine_take_pills': {'2025-11-02': 1.0},
+          'reading': {'2025-11-02': 1.0},
+        },
+        kindAreas: const {
+          'routine_take_pills': {LifeDomain.life},
+          'reading': {LifeDomain.education},
+        },
+        routineKinds: const {'routine_take_pills'},
+        enabledSensitive: enabled,
+        journal: const [],
+      );
+      expect(run(const {})!.metrics, {'reading': 1.0});
+      expect(run(const {'health'})!.metrics, {
+        'reading': 1.0,
+        'routine_take_pills': 1.0,
+      });
     });
 
     test('a health kind without cells is health, not unknown', () {
@@ -171,11 +197,17 @@ void main() {
         },
         kindAreas: const {},
         enabledSensitive: const {'health'},
+        routineKinds: const {},
         journal: const [],
       )!;
       expect(r.metrics, {'sleep': 6.0});
-      expect(pastKindAreas('sleep', null), {LifeDomain.health});
-      expect(pastKindAreas('routine_guitar', null), isEmpty);
+      expect(pastKindAreas('sleep', null, fromRoutine: false), {
+        LifeDomain.health,
+      });
+      expect(
+        pastKindAreas('routine_guitar', null, fromRoutine: false),
+        isEmpty,
+      );
     });
 
     test('a day with only hidden records gives no card', () {
@@ -189,6 +221,7 @@ void main() {
             'sleep': {LifeDomain.health},
           },
           enabledSensitive: const {},
+          routineKinds: const {},
           journal: const [],
         ),
         isNull,
@@ -205,6 +238,7 @@ void main() {
           'mood': {LifeDomain.health},
         },
         enabledSensitive: const {'health'},
+        routineKinds: const {},
         journal: const [],
       )!;
       expect(r.metrics, isEmpty);

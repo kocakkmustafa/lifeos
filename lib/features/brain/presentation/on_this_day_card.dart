@@ -32,6 +32,7 @@ final onThisDayProvider = FutureProvider<OnThisDay?>((ref) async {
     today: ref.watch(onThisDayClockProvider)(),
     byKindDay: view.byKindDay,
     kindAreas: view.kindAreas,
+    routineKinds: view.routineKinds,
     enabledSensitive: enabled,
     journal: journal,
   );
