@@ -6267,7 +6267,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get settingsDeleteDialogBulletData =>
-      '• L\'app richiede l\'eliminazione dell\'account online e dei dati sincronizzati e cancella tutti i dati su questo dispositivo, compresi l\'area ospite e gli altri account. Poi l\'app riparte dalla configurazione iniziale. Se l\'eliminazione online non può essere confermata, vedrai un avviso separato.';
+      '• L’app chiede al nostro server di eliminare il tuo account online e i record sincronizzati. Solo dopo che il server conferma l’eliminazione cancella tutti i dati di questo dispositivo, compresi l’area ospite e gli altri account, e riparte dalla configurazione. Se l’eliminazione non riesce o non può essere confermata, su questo dispositivo non viene cancellato alcun record (le chiavi che hai inserito tu per servizi di dati esterni vengono rimosse per prime); vedrai cosa è ancora presente e potrai riprovare.';
 
   @override
   String get settingsDeleteDialogBulletSubscription =>
@@ -12686,7 +12686,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get legalPrivacyS5P4 =>
-      '• Richiedere l\'eliminazione dell\'account e dei dati (Impostazioni → AZIONI SULL\'ACCOUNT → Elimina definitivamente il mio account oppure le istruzioni di eliminazione sul web). Un risultato locale non dimostra l\'eliminazione remota: attendi una conferma separata. Ricevute di eliminazione, registri di errori del servizio, registri di sicurezza o audit e cronologia di fatturazione dello store possono essere conservati quando necessario per esigenze operative o legali.';
+      '• Richiedere l\'eliminazione dell\'account e dei dati (Impostazioni → Account → Elimina definitivamente il mio account oppure le istruzioni di eliminazione sul web). Un risultato locale non dimostra l\'eliminazione remota: attendi una conferma separata. Ricevute di eliminazione, registri di errori del servizio, registri di sicurezza o audit e cronologia di fatturazione dello store possono essere conservati quando necessario per esigenze operative o legali.';
 
   @override
   String get legalPrivacyS5P5 => '• Opporsi al trattamento';
@@ -12788,7 +12788,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get legalTermsS7P1 =>
-      'In caso di violazione di queste condizioni, ci riserviamo il diritto di sospendere o chiudere l\'account. Puoi anche eliminare il tuo account in qualsiasi momento (Impostazioni → AZIONI SULL\'ACCOUNT → Elimina definitivamente il mio account).';
+      'In caso di violazione di queste condizioni, ci riserviamo il diritto di sospendere o chiudere l\'account. Puoi anche eliminare il tuo account in qualsiasi momento (Impostazioni → Account → Elimina definitivamente il mio account).';
 
   @override
   String get legalTermsS8Heading => '8. Legge applicabile';
@@ -17055,6 +17055,51 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get storyPlanExists =>
       'Hai già questo piano. Non viene aggiunto nulla di nuovo.';
+
+  @override
+  String get settingsDeleteNotDoneTitle =>
+      'Eliminazione dell’account non confermata';
+
+  @override
+  String get settingsDeleteNotDoneBody =>
+      'L’eliminazione sul nostro server non è riuscita o non è stata confermata. I tuoi record su questo telefono non sono stati cancellati; sono state rimosse solo le chiavi che avevi inserito tu per servizi di dati esterni, quindi aggiungile di nuovo se le usi. Molto probabilmente anche il tuo account e i suoi dati sul nostro server sono ancora lì, a meno che il server non li avesse già eliminati in tutto o in parte prima che la connessione si interrompesse o arrivasse la sua risposta. Riprova più tardi. Se continua a non riuscire, scrivi all’assistenza.';
+
+  @override
+  String get settingsDeleteUnconfirmedSnack =>
+      'Non è stato possibile confermare l\'eliminazione. I tuoi dati su questo telefono per ora sono ancora qui, ma potrebbero essere cancellati al prossimo avvio dell\'app. Riprova. Le chiavi che hai inserito tu per servizi di dati esterni potrebbero essere già state rimosse.';
+
+  @override
+  String get ageGateEraseGuestData => 'Cancella i miei dati su questo telefono';
+
+  @override
+  String get guestEraseDialogTitle => 'Cancella i dati su questo telefono';
+
+  @override
+  String get guestEraseDialogIntro =>
+      'Non hai effettuato l\'accesso, quindi non c\'è nessun account da eliminare. I tuoi dati sono solo su questo telefono. Se li cancelli:';
+
+  @override
+  String get guestEraseDialogBulletRecords =>
+      '• I tuoi dati nell\'app su questo telefono vengono cancellati, insieme alle chiavi che hai inserito tu per servizi di dati esterni.';
+
+  @override
+  String get guestEraseDialogBulletBackups =>
+      '• Anche i backup dell\'app su questo telefono potrebbero essere cancellati.';
+
+  @override
+  String get guestEraseButton => 'Cancella';
+
+  @override
+  String get guestErasedSnack =>
+      'I tuoi dati su questo telefono sono stati cancellati.';
+
+  @override
+  String get guestEraseFailedSnack =>
+      'La cancellazione non è stata completata. Parte dei dati potrebbe essere già stata rimossa. Riprova.';
+
+  @override
+  String get settingsDeleteOtherAccountNow =>
+      'Ora è connesso un altro account, quindi l’eliminazione non è proseguita.';
 
   @override
   String storySubscriptionTitle(String name, String amount, String period) {

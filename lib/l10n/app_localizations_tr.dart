@@ -6184,7 +6184,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get settingsDeleteDialogBulletData =>
-      '• Çevrimiçi hesabının ve eşzamanlanan kayıtlarının silinmesi istenir; bu cihazdaki tüm veriler (misafir alanı ve diğer hesaplar dahil) silinir ve uygulama ilk kurulumdan başlar. Çevrimiçi silme doğrulanamazsa ayrı bir uyarı gösterilir.';
+      '• Sunucumuzda çevrimiçi hesabının ve eşitlenen kayıtlarının silinmesi istenir. Uygulama bu cihazdaki tüm verileri (misafir alanı ve diğer hesaplar dahil) ancak sunucu silmeyi doğruladıktan sonra siler ve kurulumdan yeniden başlar. Silme başarısız olur ya da doğrulanamazsa bu cihazdaki kayıtların silinmez (dış veri servisleri için kendin girdiğin anahtarlar önce kaldırılır); neyin durduğunu görür ve yeniden deneyebilirsin.';
 
   @override
   String get settingsDeleteDialogBulletSubscription =>
@@ -12504,7 +12504,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get legalPrivacyS5P4 =>
-      '• Hesabının ve verilerinin silinmesini talep etme (Ayarlar → HESAP İŞLEMLERİ → Hesabımı kalıcı olarak sil veya web silme adımları). Yerel sonuç, uzak hesabın silindiğini kanıtlamaz; ayrı tamamlanma onayı beklenmelidir. Silme işlem kayıtları, hizmet hata günlükleri, güvenlik veya audit kayıtları ve mağaza faturalama geçmişi operasyonel ya da yasal gereklilik sürdüğü ölçüde saklanabilir.';
+      '• Hesabının ve verilerinin silinmesini talep etme (Ayarlar → Hesap → Hesabımı kalıcı olarak sil veya web silme adımları). Yerel sonuç, uzak hesabın silindiğini kanıtlamaz; ayrı tamamlanma onayı beklenmelidir. Silme işlem kayıtları, hizmet hata günlükleri, güvenlik veya audit kayıtları ve mağaza faturalama geçmişi operasyonel ya da yasal gereklilik sürdüğü ölçüde saklanabilir.';
 
   @override
   String get legalPrivacyS5P5 => '• İşlemeye itiraz etme';
@@ -12606,7 +12606,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get legalTermsS7P1 =>
-      'Bu koşulları ihlal edersen hesabını askıya alma veya kapatma hakkını saklı tutarız. Sen de istediğin zaman hesabını silebilirsin (Ayarlar → HESAP İŞLEMLERİ → Hesabımı kalıcı olarak sil).';
+      'Bu koşulları ihlal edersen hesabını askıya alma veya kapatma hakkını saklı tutarız. Sen de istediğin zaman hesabını silebilirsin (Ayarlar → Hesap → Hesabımı kalıcı olarak sil).';
 
   @override
   String get legalTermsS8Heading => '8. Uygulanacak hukuk';
@@ -16827,6 +16827,49 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get storyPlanExists => 'Bu plan zaten var. Yeni bir şey eklenmez.';
+
+  @override
+  String get settingsDeleteNotDoneTitle => 'Hesap silme doğrulanmadı';
+
+  @override
+  String get settingsDeleteNotDoneBody =>
+      'Sunucumuzdaki silme başarısız oldu ya da doğrulanamadı. Bu telefondaki kayıtların silinmedi; yalnız dış veri servisleri için kendin girdiğin anahtarlar kaldırıldı, kullanıyorsan onları yeniden ekle. Hesabın ve onun sunucumuzdaki verileri de büyük olasılıkla duruyor; bağlantı kopmadan ya da yanıt gelmeden önce sunucu onları tamamen ya da kısmen sildiyse gitmiş olabilirler. Biraz sonra yeniden dene. Yine olmazsa destek adresine yaz.';
+
+  @override
+  String get settingsDeleteUnconfirmedSnack =>
+      'Silme işlemi doğrulanamadı. Bu telefondaki verilerin şimdilik duruyor, ancak uygulama bir sonraki açılışında silinebilir. Yeniden dene. Dış veri servisleri için kendi girdiğin anahtarlar silinmiş olabilir.';
+
+  @override
+  String get ageGateEraseGuestData => 'Bu telefondaki verilerimi sil';
+
+  @override
+  String get guestEraseDialogTitle => 'Bu telefondaki verileri sil';
+
+  @override
+  String get guestEraseDialogIntro =>
+      'Giriş yapmadın, bu yüzden silinecek bir hesap yok. Kayıtların yalnızca bu telefonda. Silersen:';
+
+  @override
+  String get guestEraseDialogBulletRecords =>
+      '• Uygulamadaki bu telefonda duran kayıtların ve dış veri servisleri için kendi girdiğin anahtarlar silinir.';
+
+  @override
+  String get guestEraseDialogBulletBackups =>
+      '• Uygulamanın bu telefondaki kendi yedekleri de silinebilir.';
+
+  @override
+  String get guestEraseButton => 'Sil';
+
+  @override
+  String get guestErasedSnack => 'Bu telefondaki kayıtların silindi.';
+
+  @override
+  String get guestEraseFailedSnack =>
+      'Silme tamamlanmadı. Verilerin bir kısmı silinmiş olabilir. Yeniden dene.';
+
+  @override
+  String get settingsDeleteOtherAccountNow =>
+      'Artık başka bir hesapla oturum açık; bu yüzden silme devam etmedi.';
 
   @override
   String storySubscriptionTitle(String name, String amount, String period) {

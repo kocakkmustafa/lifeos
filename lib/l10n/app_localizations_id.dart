@@ -6222,7 +6222,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get settingsDeleteDialogBulletData =>
-      '• Aplikasi meminta penghapusan akun daring dan catatan tersinkron Anda, serta menghapus semua data di perangkat ini, termasuk area tamu dan akun lain. Setelah itu aplikasi dimulai ulang dari penyiapan awal. Jika penghapusan daring tidak dapat dipastikan, Anda akan melihat peringatan terpisah.';
+      '• Aplikasi meminta server kami menghapus akun online dan catatan yang disinkronkan. Hanya setelah server mengonfirmasi penghapusan, aplikasi menghapus semua data di perangkat ini, termasuk area tamu dan akun lain, lalu mulai lagi dari penyiapan. Jika penghapusan gagal atau tidak dapat dikonfirmasi, tidak ada catatan di perangkat ini yang dihapus (kunci yang kamu masukkan sendiri untuk layanan data luar dihapus lebih dulu); kamu akan melihat apa yang masih ada dan dapat mencoba lagi.';
 
   @override
   String get settingsDeleteDialogBulletSubscription =>
@@ -12600,7 +12600,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get legalPrivacyS5P4 =>
-      '• Meminta penghapusan akun dan data Anda (Pengaturan → TINDAKAN AKUN → Hapus akun saya secara permanen atau langkah penghapusan web). Hasil lokal tidak membuktikan penghapusan jarak jauh; tunggu konfirmasi terpisah. Tanda terima penghapusan, log kesalahan layanan, catatan keamanan atau audit, serta riwayat penagihan toko aplikasi dapat disimpan jika diperlukan secara operasional atau hukum.';
+      '• Meminta penghapusan akun dan data Anda (Pengaturan → Akun → Hapus akun saya secara permanen atau langkah penghapusan web). Hasil lokal tidak membuktikan penghapusan jarak jauh; tunggu konfirmasi terpisah. Tanda terima penghapusan, log kesalahan layanan, catatan keamanan atau audit, serta riwayat penagihan toko aplikasi dapat disimpan jika diperlukan secara operasional atau hukum.';
 
   @override
   String get legalPrivacyS5P5 => '• Menolak pemrosesan';
@@ -12700,7 +12700,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get legalTermsS7P1 =>
-      'Jika Anda melanggar ketentuan ini, kami berhak menangguhkan atau menutup akun Anda. Anda juga dapat menghapus akun kapan saja (Pengaturan → TINDAKAN AKUN → Hapus akun saya secara permanen).';
+      'Jika Anda melanggar ketentuan ini, kami berhak menangguhkan atau menutup akun Anda. Anda juga dapat menghapus akun kapan saja (Pengaturan → Akun → Hapus akun saya secara permanen).';
 
   @override
   String get legalTermsS8Heading => '8. Hukum yang berlaku';
@@ -16952,6 +16952,50 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get storyPlanExists =>
       'Kamu sudah punya rencana ini. Tidak ada yang baru ditambahkan.';
+
+  @override
+  String get settingsDeleteNotDoneTitle =>
+      'Penghapusan akun belum dikonfirmasi';
+
+  @override
+  String get settingsDeleteNotDoneBody =>
+      'Penghapusan di server kami gagal atau tidak dapat dikonfirmasi. Catatanmu di ponsel ini tidak dihapus; hanya kunci yang kamu masukkan sendiri untuk layanan data luar yang dihapus, jadi tambahkan lagi jika kamu memakainya. Akunmu dan datanya di server kami kemungkinan besar juga masih ada, kecuali server sudah menghapus semuanya atau sebagian sebelum koneksi terputus atau jawabannya tiba. Coba lagi nanti. Jika tetap gagal, tulis ke dukungan.';
+
+  @override
+  String get settingsDeleteUnconfirmedSnack =>
+      'Penghapusan tidak dapat dipastikan. Data kamu di ponsel ini masih ada untuk saat ini, tetapi bisa terhapus saat aplikasi dibuka berikutnya. Coba lagi. Kunci yang kamu masukkan sendiri untuk layanan data luar mungkin sudah dihapus.';
+
+  @override
+  String get ageGateEraseGuestData => 'Hapus data saya di ponsel ini';
+
+  @override
+  String get guestEraseDialogTitle => 'Hapus data di ponsel ini';
+
+  @override
+  String get guestEraseDialogIntro =>
+      'Kamu belum masuk, jadi tidak ada akun yang bisa dihapus. Catatanmu hanya ada di ponsel ini. Jika kamu menghapusnya:';
+
+  @override
+  String get guestEraseDialogBulletRecords =>
+      '• Catatanmu di aplikasi pada ponsel ini dihapus, begitu juga kunci yang kamu masukkan sendiri untuk layanan data luar.';
+
+  @override
+  String get guestEraseDialogBulletBackups =>
+      '• Cadangan milik aplikasi di ponsel ini juga bisa terhapus.';
+
+  @override
+  String get guestEraseButton => 'Hapus';
+
+  @override
+  String get guestErasedSnack => 'Catatanmu di ponsel ini sudah dihapus.';
+
+  @override
+  String get guestEraseFailedSnack =>
+      'Penghapusan tidak selesai. Sebagian data mungkin sudah hilang. Coba lagi.';
+
+  @override
+  String get settingsDeleteOtherAccountNow =>
+      'Sekarang akun lain yang masuk, jadi penghapusan tidak dilanjutkan.';
 
   @override
   String storySubscriptionTitle(String name, String amount, String period) {

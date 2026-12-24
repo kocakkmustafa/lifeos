@@ -28,7 +28,13 @@ class _NoEntitlementRepair extends PremiumService {
   bool get needsEntitlementRepair => false;
 }
 
-enum _UiResult { productionReject, unexpectedError, confirmedReceipt }
+enum _UiResult {
+  productionReject,
+  unexpectedError,
+  remoteFailure,
+  markerStuck,
+  confirmedReceipt,
+}
 
 // Injected service outcome for the UI only; the purge itself is covered by
 // account_deletion_service_test.dart with real storage.
@@ -45,6 +51,12 @@ class _InjectedLegacyResult extends Fake implements AccountDeletionService {
   }) async {
     if (result == _UiResult.unexpectedError) {
       throw StateError('synthetic-private-error-detail');
+    }
+    if (result == _UiResult.remoteFailure) {
+      throw const AccountRemoteDeletionFailed();
+    }
+    if (result == _UiResult.markerStuck) {
+      throw const AccountWipeMarkerStuck();
     }
     return const AccountDeletionReceipt(
       idempotencyKey: 'synthetic-confirmed-receipt',
@@ -235,10 +247,54 @@ void main() {
         expect(tester.takeException(), isNull);
         return;
       }
+      if (result == _UiResult.remoteFailure) {
+        // The failure screen the dialog promises: what is still there, that
+        // nothing was erased, and a new attempt. Closing it leaves Settings.
+        final notDone = find.byKey(const Key('accountDeletionNotDone'));
+        for (var frame = 0; frame < 20 && notDone.evaluate().isEmpty; frame++) {
+          await tester.pump(const Duration(milliseconds: 50));
+        }
+        expect(notDone, findsOneWidget);
+        expect(find.text(l10n.settingsDeleteNotDoneTitle), findsOneWidget);
+        expect(find.text(l10n.settingsDeleteNotDoneBody), findsOneWidget);
+        expect(
+          find.byKey(const Key('accountDeletionTryAgain')),
+          findsOneWidget,
+        );
+        expect(
+          find.text(l10n.settingsAccountDeleteFailedSnack(l10n.genericError)),
+          findsNothing,
+        );
+        await tester.tap(find.text(l10n.close));
+        for (var frame = 0; frame < 6; frame++) {
+          await tester.pump(const Duration(milliseconds: 50));
+        }
+        expect(notDone, findsNothing);
+        expect(find.byType(AlertDialog), findsNothing);
+        expect(settings, findsOneWidget);
+        expect(
+          router.routerDelegate.currentConfiguration.uri.path,
+          '/settings',
+        );
+        expect(find.text(l10n.settingsAccountDeletedSnack), findsNothing);
+        expect(fixture.calls, isEmpty);
+        expect(credentials.events, isEmpty);
+        expect(await tester.runAsync(fixture.fileBytes), files);
+        expect(fixture.keys, keys);
+        expect(fixture.records, records);
+        expect(AccountErasureUi.state.value, same(erasure));
+        expect(tester.takeException(), isNull);
+        return;
+      }
       final failure = find.text(
-        result == _UiResult.productionReject
-            ? l10n.settingsAccountOwnerDeletionUnavailable
-            : l10n.settingsAccountDeleteFailedSnack(l10n.genericError),
+        switch (result) {
+          _UiResult.productionReject =>
+            l10n.settingsAccountOwnerDeletionUnavailable,
+          // The app does not know whether the account is gone: it says what
+          // is known, never "could not delete".
+          _UiResult.markerStuck => l10n.settingsDeleteUnconfirmedSnack,
+          _ => l10n.settingsAccountDeleteFailedSnack(l10n.genericError),
+        },
       );
       for (
         var frame = 0;
@@ -249,6 +305,13 @@ void main() {
         await tester.pump(const Duration(milliseconds: 50));
       }
       expect(failure, findsOneWidget);
+      if (result == _UiResult.markerStuck) {
+        expect(
+          find.text(l10n.settingsAccountDeleteFailedSnack(l10n.genericError)),
+          findsNothing,
+        );
+        expect(find.text(l10n.settingsDeleteNotDoneBody), findsNothing);
+      }
       if (result != _UiResult.productionReject) {
         expect(
           find.text(l10n.settingsAccountOwnerDeletionUnavailable),

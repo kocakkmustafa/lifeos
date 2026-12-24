@@ -11288,7 +11288,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsDeleteDialogBulletData.
   ///
   /// In en, this message translates to:
-  /// **'• The app requests deletion of your online account and synced records, and erases all data on this device, including the guest area and other accounts. The app then restarts from setup. If online deletion cannot be confirmed, you will see a separate warning.'**
+  /// **'• The app requests deletion of your online account and synced records on our server. Only after the server confirms the deletion does it erase all data on this device, including the guest area and other accounts, and restart from setup. If the deletion fails or cannot be confirmed, no record on this device is erased (keys you entered yourself for outside data services are removed first); you will see what is still there and can try again.'**
   String get settingsDeleteDialogBulletData;
 
   /// No description provided for @settingsDeleteDialogBulletSubscription.
@@ -22378,7 +22378,7 @@ abstract class AppLocalizations {
   /// No description provided for @legalPrivacyS5P4.
   ///
   /// In en, this message translates to:
-  /// **'• Request deletion of your account and data (Settings → ACCOUNT ACTIONS → Permanently delete my account or the web deletion steps). A local result does not prove remote deletion; wait for a separate confirmation. Deletion receipts, service-error logs, security or audit records, and store billing history may be retained where operationally or legally required.'**
+  /// **'• Request deletion of your account and data (Settings → Account → Permanently delete my account or the web deletion steps). A local result does not prove remote deletion; wait for a separate confirmation. Deletion receipts, service-error logs, security or audit records, and store billing history may be retained where operationally or legally required.'**
   String get legalPrivacyS5P4;
 
   /// No description provided for @legalPrivacyS5P5.
@@ -22552,7 +22552,7 @@ abstract class AppLocalizations {
   /// No description provided for @legalTermsS7P1.
   ///
   /// In en, this message translates to:
-  /// **'If you violate these terms, we reserve the right to suspend or close your account. You may also delete your account anytime (Settings → ACCOUNT ACTIONS → Permanently delete my account).'**
+  /// **'If you violate these terms, we reserve the right to suspend or close your account. You may also delete your account anytime (Settings → Account → Permanently delete my account).'**
   String get legalTermsS7P1;
 
   /// No description provided for @legalTermsS8Heading.
@@ -29570,6 +29570,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You already have this plan. Nothing new is added.'**
   String get storyPlanExists;
+
+  /// No description provided for @settingsDeleteNotDoneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Account deletion not confirmed'**
+  String get settingsDeleteNotDoneTitle;
+
+  /// No description provided for @settingsDeleteNotDoneBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Deletion on our server failed or could not be confirmed. Your records on this phone were not erased; only keys you had entered yourself for outside data services were removed, so add them again if you use them. Your account and its data on our server are most likely still there too, unless the server had already deleted all or part of them before the connection dropped or its answer arrived. Try again later. If it keeps failing, write to support.'**
+  String get settingsDeleteNotDoneBody;
+
+  /// No description provided for @settingsDeleteUnconfirmedSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'The deletion could not be confirmed. Your data on this phone is still here for now, but it may be erased when the app next starts. Try again. Keys you entered yourself for outside data services may already be removed.'**
+  String get settingsDeleteUnconfirmedSnack;
+
+  /// No description provided for @ageGateEraseGuestData.
+  ///
+  /// In en, this message translates to:
+  /// **'Erase my data on this phone'**
+  String get ageGateEraseGuestData;
+
+  /// No description provided for @guestEraseDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Erase data on this phone'**
+  String get guestEraseDialogTitle;
+
+  /// No description provided for @guestEraseDialogIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'You are not signed in, so there is no account to delete. Your records are only on this phone. If you erase them:'**
+  String get guestEraseDialogIntro;
+
+  /// No description provided for @guestEraseDialogBulletRecords.
+  ///
+  /// In en, this message translates to:
+  /// **'• Your records in the app on this phone are erased, and so are keys you entered yourself for outside data services.'**
+  String get guestEraseDialogBulletRecords;
+
+  /// No description provided for @guestEraseDialogBulletBackups.
+  ///
+  /// In en, this message translates to:
+  /// **'• The app\'s own backups on this phone may be erased too.'**
+  String get guestEraseDialogBulletBackups;
+
+  /// No description provided for @guestEraseButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Erase'**
+  String get guestEraseButton;
+
+  /// No description provided for @guestErasedSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Your records on this phone were erased.'**
+  String get guestErasedSnack;
+
+  /// No description provided for @guestEraseFailedSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Erasing did not finish. Part of the data may already be gone. Try again.'**
+  String get guestEraseFailedSnack;
+
+  /// No description provided for @settingsDeleteOtherAccountNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Another account is signed in now, so the deletion did not continue.'**
+  String get settingsDeleteOtherAccountNow;
 
   /// L2-073: confirm strip item of a subscription from chat: its name, amount (with currency, already formatted) and period (already a word).
   ///

@@ -6056,7 +6056,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingsDeleteDialogBulletData =>
-      '• オンラインのアカウントと同期済み記録の削除をリクエストし、ゲスト領域や他のアカウントを含む、この端末のすべてのデータを消去します。その後、アプリは初期設定から再開します。オンラインでの削除を確認できない場合は、別途警告が表示されます。';
+      '• アプリはまずサーバーにオンラインアカウントと同期済みの記録の削除を依頼します。サーバーが削除を確認した後でのみ、ゲスト領域や他のアカウントを含むこのデバイスのすべてのデータを消去し、セットアップから再起動します。削除に失敗した場合、または確認できなかった場合、このデバイスの記録は何も消去されません（外部データサービス用にご自身で入力したキーは先に削除されます）。何が残っているかが表示され、もう一度試せます。';
 
   @override
   String get settingsDeleteDialogBulletSubscription =>
@@ -12189,7 +12189,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get legalPrivacyS5P4 =>
-      '• アカウントとデータの削除請求（「設定」→「アカウント操作」→「アカウントを完全に削除」、またはウェブ上の削除手順）。端末内の結果だけでは、リモートでの削除は証明されません。別途確認をお待ちください。運用上または法律上必要な場合、削除の受領記録、サービスのエラーログ、セキュリティや監査の記録、ストアの請求履歴を保持する場合があります。';
+      '• アカウントとデータの削除請求（「設定」→「アカウント」→「アカウントを完全に削除」、またはウェブ上の削除手順）。端末内の結果だけでは、リモートでの削除は証明されません。別途確認をお待ちください。運用上または法律上必要な場合、削除の受領記録、サービスのエラーログ、セキュリティや監査の記録、ストアの請求履歴を保持する場合があります。';
 
   @override
   String get legalPrivacyS5P5 => '• 処理への異議申し立て';
@@ -12286,7 +12286,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get legalTermsS7P1 =>
-      '本規約に違反した場合、アカウントを停止または閉鎖する権利を留保します。ご自身でもいつでも削除できます（「設定」→「アカウント操作」→「アカウントを完全に削除」）。';
+      '本規約に違反した場合、アカウントを停止または閉鎖する権利を留保します。ご自身でもいつでも削除できます（「設定」→「アカウント」→「アカウントを完全に削除」）。';
 
   @override
   String get legalTermsS8Heading => '8. 準拠法';
@@ -16388,6 +16388,49 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get storyPlanExists => 'このプランはすでにあります。新しく追加されるものはありません。';
+
+  @override
+  String get settingsDeleteNotDoneTitle => 'アカウントの削除を確認できませんでした';
+
+  @override
+  String get settingsDeleteNotDoneBody =>
+      'サーバーでの削除に失敗したか、確認できませんでした。このスマートフォンの記録は消去されていません。外部データサービス用にご自身で入力したキーだけが削除されたので、使用する場合は再度追加してください。サーバー上のアカウントとそのデータも、おそらくまだ残っています。ただし、接続が切れる前、または応答が届く前に、サーバーがすでにその全部または一部を削除していた場合は除きます。しばらくしてからもう一度お試しください。それでも失敗する場合は、サポートまでご連絡ください。';
+
+  @override
+  String get settingsDeleteUnconfirmedSnack =>
+      '削除を確認できませんでした。このスマートフォンのデータは今のところ残っていますが、次にアプリを起動したときに消去される場合があります。もう一度お試しください。外部データサービス用にご自身で入力したキーは、すでに削除されている場合があります。';
+
+  @override
+  String get ageGateEraseGuestData => 'このスマートフォンのデータを消去';
+
+  @override
+  String get guestEraseDialogTitle => 'このスマートフォンのデータを消去';
+
+  @override
+  String get guestEraseDialogIntro =>
+      'サインインしていないため、削除するアカウントはありません。記録はこのスマートフォンにのみあります。消去すると:';
+
+  @override
+  String get guestEraseDialogBulletRecords =>
+      '• このスマートフォンのアプリ内の記録と、外部データサービス用にご自身で入力したキーが消去されます。';
+
+  @override
+  String get guestEraseDialogBulletBackups =>
+      '• このスマートフォン上のアプリ自身のバックアップも消去される場合があります。';
+
+  @override
+  String get guestEraseButton => '消去';
+
+  @override
+  String get guestErasedSnack => 'このスマートフォンの記録を消去しました。';
+
+  @override
+  String get guestEraseFailedSnack =>
+      '消去が完了しませんでした。データの一部はすでに消えている可能性があります。もう一度お試しください。';
+
+  @override
+  String get settingsDeleteOtherAccountNow =>
+      '現在は別のアカウントでサインインしているため、削除は続行されませんでした。';
 
   @override
   String storySubscriptionTitle(String name, String amount, String period) {
