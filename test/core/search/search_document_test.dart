@@ -184,7 +184,9 @@ void main() {
       // appointment, a debt or a person.
       final event = record('event', {'title': 'Işıl ile kontrol'});
       final plan = record('intent', {'title': 'Borcu öde', 'status': 'open'});
-      for (final r in [event, plan]) {
+      // Also without any typed name: chosen values alone say no area.
+      final bare = record('intent', {'status': 'open', 'frequency': 'daily'});
+      for (final r in [event, plan, bare]) {
         expect(buildSearchDocument(r, _h | _f), isNull, reason: r.kind);
         expect(buildSearchDocument(r, _h | _r), isNull, reason: r.kind);
         expect(buildSearchDocument(r, _f | _r), isNull, reason: r.kind);
