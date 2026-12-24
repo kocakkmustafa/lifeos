@@ -298,4 +298,22 @@ void main() {
       expect(shifted.rejects.single.reason, BankRowReject.tooManyColumns);
     });
   });
+
+  group('account', () {
+    test('an account, IBAN or card column names the row\'s account; the '
+        'other side, an account name or type never does', () {
+      final own = _p(
+        'Tarih;Karşı Hesap;Hesap Türü;Hesap Bakiyesi;IBAN;Açıklama;Tutar\n'
+        '01.12.2026;TR99;VADESIZ;10,00;TR11 0001;MARKET;-125,50\n'
+        '02.12.2026;TR98;VADESIZ;20,00;;KIRA;-500,00\n',
+      );
+      expect([for (final r in own.rows) r.account], ['TR11 0001', null]);
+      final none = _p(
+        'Date;Account name;Counterparty account;Description;Amount\n'
+        '2026-12-01;Main;DE00;SHOP;-1.00\n',
+      );
+      expect(none.rows.single.account, isNull);
+      expect(none.rows.single.cells['Account name'], 'Main');
+    });
+  });
 }
