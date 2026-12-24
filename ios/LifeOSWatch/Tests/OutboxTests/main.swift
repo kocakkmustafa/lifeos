@@ -69,6 +69,19 @@ do {
   check(QuickIntentOutbox.retryWindow < 10 * 60, "below the phone's ten minutes")
 }
 
+// The phone said later (app closed, erasing): its clock starts again.
+do {
+  var box = QuickIntentOutbox()
+  let made = box.add(text: "milk", owner: "tag-a", now: t0, makeId: nextId)!
+  box.markSent(id: made.id, now: at(10))
+  check(box.answer(id: made.id, result: "later") == .later, "later")
+  check(box.pending.first?.firstSentAt == nil, "later resets the clock")
+  check(box.due(now: at(3600)).count == 1, "still kept an hour later")
+  box.markSent(id: made.id, now: at(20))
+  box.unmarkSent(id: made.id)
+  check(box.pending.first?.firstSentAt == nil, "not delivered resets the clock")
+}
+
 // Never reached a phone: waits up to a day.
 do {
   var box = QuickIntentOutbox()

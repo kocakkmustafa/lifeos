@@ -1,3 +1,4 @@
+import Combine
 import SwiftUI
 import WatchConnectivity
 
@@ -21,6 +22,8 @@ struct LifeOSWatchApp: App {
 
 struct TellView: View {
   @EnvironmentObject private var link: PhoneLink
+  @Environment(\.scenePhase) private var phase
+  private let tick = Timer.publish(every: 30, on: .main, in: .common).autoconnect()
 
   var body: some View {
     VStack(spacing: 8) {
@@ -43,6 +46,8 @@ struct TellView: View {
     }
     .padding()
     .onAppear { link.retry() }
+    .onChange(of: phase) { _, now in if now == .active { link.retry() } }
+    .onReceive(tick) { _ in if phase == .active { link.retry() } }
   }
 }
 
@@ -105,9 +110,14 @@ final class PhoneLink: NSObject, ObservableObject, WCSessionDelegate {
             self.refreshStatus(last: meaning)
           }
         },
-        errorHandler: { _ in
+        errorHandler: { error in
           DispatchQueue.main.async {
             self.inFlight.remove(intent.id)
+            // Surely not delivered: the phone took nothing, its clock restarts.
+            if (error as? WCError)?.code == .notReachable {
+              self.outbox.unmarkSent(id: intent.id)
+              self.save()
+            }
             self.refreshStatus(last: .later)
           }
         })

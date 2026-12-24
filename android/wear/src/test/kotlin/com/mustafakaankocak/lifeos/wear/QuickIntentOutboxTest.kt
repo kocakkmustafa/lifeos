@@ -56,6 +56,16 @@ class QuickIntentOutboxTest {
     }
 
     @Test
+    fun laterFromThePhoneStartsTheClockAgain() {
+        val box = QuickIntentOutbox()
+        val made = box.add("milk", "tag-a", t0, nextId)!!
+        box.markSent(made.id, t0 + 10)
+        assertEquals(PhoneAnswer.LATER, box.answer(made.id, "later"))
+        assertNull(box.pending.single().firstSentAtMs)
+        assertEquals(1, box.due(t0 + 3_600_000L).size)
+    }
+
+    @Test
     fun anIntentThatNeverReachedAPhoneWaitsADay() {
         val box = QuickIntentOutbox()
         box.add("later today", "tag-a", t0, nextId)

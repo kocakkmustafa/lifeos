@@ -15,9 +15,10 @@ import java.util.UUID
  * - anything else (`later`, no answer, no connection): kept, sent again.
  *
  * The phone keeps an accepted id for ten minutes, so an intent stops being
- * retried nine minutes after its first send that reached a phone. One that
- * never reached a phone waits up to a day, then goes. Nothing of the phone is
- * kept here: no record, no health data, no key; only the owner tag the phone
+ * retried nine minutes after a send whose outcome is unknown (it reached the
+ * phone, no answer came). A `later` answer proves the phone took nothing and
+ * starts that clock again. One that never reached a phone waits up to a day.
+ * Nothing of the phone is kept here: no record, no health data, no key; only the owner tag the phone
  * sent and the person's own words until they are answered.
  */
 data class PendingIntent(
@@ -85,7 +86,12 @@ class QuickIntentOutbox(pending: List<PendingIntent> = emptyList()) {
     /** The phone's answer for [id]; returns what it meant. */
     fun answer(id: String, result: String?): PhoneAnswer {
         val meaning = PhoneAnswer.of(result)
-        if (meaning != PhoneAnswer.LATER) items.removeAll { it.id == id }
+        if (meaning == PhoneAnswer.LATER) {
+            val i = items.indexOfFirst { it.id == id }
+            if (i >= 0) items[i] = items[i].copy(firstSentAtMs = null)
+        } else {
+            items.removeAll { it.id == id }
+        }
         return meaning
     }
 

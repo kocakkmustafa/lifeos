@@ -58,6 +58,22 @@ void main() {
       expect(bridge, contains('event.sourceNodeId'));
     });
 
+    test('a closed app answers later, so the watch keeps the words', () {
+      final later = _code('$_kt/WearLaterService.kt');
+      expect(
+        later,
+        contains(
+          'if (event.path != WearIntentBridge.INTENT_PATH || '
+          'WearIntentBridge.listening) return',
+        ),
+      );
+      expect(later, contains('.put("result", "later")'));
+      expect(later, isNot(contains('"text"')));
+      final manifest = _read('android/app/src/main/AndroidManifest.xml');
+      expect(manifest, contains('android:name=".WearLaterService"'));
+      expect(manifest, contains('android:pathPrefix="/lifeos/intent"'));
+    });
+
     test('bound with the engine and released with it', () {
       expect(
         activity,
@@ -126,6 +142,13 @@ void main() {
       );
       final manifest = _read('$_wear/src/main/AndroidManifest.xml');
       expect(manifest, contains('android:allowBackup="false"'));
+      expect(
+        manifest,
+        contains('android:dataExtractionRules="@xml/wear_data_rules"'),
+      );
+      final rules = _read('$_wear/src/main/res/xml/wear_data_rules.xml');
+      expect(rules, contains('<device-transfer>'));
+      expect(rules, contains('<cloud-backup>'));
       expect(manifest, contains('android.hardware.type.watch'));
       expect(manifest, isNot(contains('uses-permission')));
       expect(

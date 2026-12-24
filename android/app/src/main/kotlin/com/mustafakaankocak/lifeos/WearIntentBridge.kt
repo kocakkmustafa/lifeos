@@ -21,14 +21,13 @@ import org.json.JSONObject
  * handed to Dart (`intent`); its answer (one per id, also for retries) goes
  * back to that watch as `{id, result}` on [RESULT_PATH]. Without a Dart
  * answer the watch hears `later` and retries with the same id. Only while
- * the app runs: a closed app answers nothing and the watch keeps the intent.
+ * the app runs; a closed app answers `later` through [WearLaterService].
  * Nothing is saved or decided here.
  */
 class WearIntentBridge(private val context: Context, messenger: BinaryMessenger) :
     MessageClient.OnMessageReceivedListener {
     private val channel = MethodChannel(messenger, "lifeos.watch")
     private val main = Handler(Looper.getMainLooper())
-    private var listening = false
 
     init {
         channel.setMethodCallHandler { call, result ->
@@ -88,6 +87,11 @@ class WearIntentBridge(private val context: Context, messenger: BinaryMessenger)
     }
 
     companion object {
+        /** True while a bound engine listens; [WearLaterService] stays quiet then. */
+        @Volatile
+        var listening = false
+            private set
+
         /** Paths shared with the watch's `TellActivity`. */
         const val OWNER_PATH = "/lifeos/owner"
         const val INTENT_PATH = "/lifeos/intent"

@@ -12,9 +12,11 @@ import Foundation
 /// - anything else (`later`, no answer, no connection): kept, sent again.
 ///
 /// The phone keeps an accepted id for ten minutes. So an intent stops being
-/// retried nine minutes after its first send that reached a phone: a retry
-/// after the phone forgot the id could make a second draft. An intent that
-/// never reached a phone waits up to a day, then goes. Nothing of the phone
+/// retried nine minutes after a send whose outcome is unknown (it left, no
+/// answer came): a retry after the phone forgot the id could make a second
+/// draft. A `later` answer, or a send that surely did not arrive, proves the
+/// phone took nothing and starts that clock again. An intent that never
+/// reached a phone waits up to a day, then goes. Nothing of the phone
 /// is kept here: no record, no health data, no key; only the owner tag the
 /// phone sent and the person's own words until they are answered.
 struct PendingIntent: Codable, Equatable {
@@ -86,8 +88,18 @@ struct QuickIntentOutbox: Equatable {
   @discardableResult
   mutating func answer(id: String, result: String?) -> PhoneAnswer {
     let meaning = PhoneAnswer(result: result)
-    if meaning != .later { pending.removeAll { $0.id == id } }
+    if meaning == .later {
+      unmarkSent(id: id)
+    } else {
+      pending.removeAll { $0.id == id }
+    }
     return meaning
+  }
+
+  /// The phone surely took nothing for [id] (`later`, or not delivered).
+  mutating func unmarkSent(id: String) {
+    guard let i = pending.firstIndex(where: { $0.id == id }) else { return }
+    pending[i].firstSentAt = nil
   }
 
   /// The phone's owner changed: intents made for another owner would be
