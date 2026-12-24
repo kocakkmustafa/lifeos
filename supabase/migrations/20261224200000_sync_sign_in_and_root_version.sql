@@ -14,7 +14,8 @@
 --    asks the person to sign in again. It raises instead of hiding rows, so
 --    that an app never reads "nothing there" and takes it for deleted data.
 --    Every table of the encrypted sync carries it as a restrictive policy for
---    every command.
+--    every command. It refuses as soon as a row would be read or written: a
+--    read that meets no row of the account answers nothing, as before.
 --  * public.sync_end_other_sign_ins(): the account ends every sign-in older
 --    than now for the encrypted sync, except the one that asks. Only a sign-in
 --    made in the last ten minutes may do it (the same ten minutes as the step-up

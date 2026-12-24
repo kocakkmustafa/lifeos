@@ -60,6 +60,15 @@ class SignIn(unittest.TestCase):
                f" ('{OTHER}', '{B}', now() - interval '1 minute')")
         db.sql("insert into public.sync_root_claims (user_id, key_version, key_check_b64, origin)"
                f" values ('{A}', 1, '{'C' * 43}', 'new')")
+        # One row of A in every table (the last three past their triggers): a policy's function is asked only when a
+        # row is met, so a read of an empty table answers 0 and refuses nothing (no row to leak either).
+        db.sql(record(A))
+        db.sql("set session_replication_role = replica;"
+               " insert into public.sync_pairing_sessions (user_id, requester_device_id, requester_commitment_b64)"
+               f" values ('{A}', 'seed', '{'K' * 43}');"
+               " insert into public.sync_recovery_wrappers (user_id, generation, key_version, wrapper_version,"
+               f" locator_b64, wrapper_b64) values ('{A}', 1, 1, 1, '{'L' * 22}', 'W');"
+               f" insert into public.sync_access values ('{A}', '-infinity', '{OLD}', now())")
         return db
 
     def session(self, db, text, claims):
@@ -94,7 +103,7 @@ class SignIn(unittest.TestCase):
         # A long reader of the old sign-in, then the auth service ends that sign-in.
         db.sql(f"delete from auth.sessions where id = '{OLD}'")
         self.refused(db, OLD)
-        self.assertEqual(self.reads_all(db), ["1", "0", "1", "0", "0"])
+        self.assertEqual(self.reads_all(db), ["2", "1", "1", "1", "1"])
         self.assertEqual(self.act(db, record(A)), "written")
 
     def test_ending_other_sign_ins_keeps_the_caller_and_lets_a_later_sign_in_in(self):
@@ -149,7 +158,7 @@ class SignIn(unittest.TestCase):
             self.act(db, "update public.encrypted_sync_records set revision = revision + 1, content_hash = 'x'")
         self.assertEqual(self.act(db, record(A, 2)), "written")
         self.assertEqual(self.act(db, "select string_agg(key_version::text, ',' order by key_version)"
-                                      " from public.encrypted_sync_records"), "1,2")
+                                      " from public.encrypted_sync_records"), "1,1,2")
         # An account without a claim keeps writing the records of a key from before claims.
         self.assertEqual(self.act(db, record(B, 7), OTHER, B), "written")
 
@@ -158,6 +167,7 @@ class SignIn(unittest.TestCase):
         holder = subprocess.Popen(
             [str(db.tools / "psql"), "-X", "-q", "-h", str(db.dir), "-U", "postgres", "-d", "postgres"],
             env=db.env, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT, text=True)
+        self.addCleanup(lambda: (holder.kill(), holder.communicate()))
         # A new root of the account is under way: it holds the claim lock and has written its claim.
         db.sql("alter table public.sync_root_claims drop constraint sync_root_claims_key_version_check")
         holder.stdin.write("begin; set session_replication_role = replica;"
@@ -170,15 +180,18 @@ class SignIn(unittest.TestCase):
                 break
             db.sql("select pg_sleep(0.05)")
         writer = self.session(db, record(A, 1), {"sub": A, "session_id": NEW})
+        self.addCleanup(lambda: (writer.kill(), writer.communicate()))
         for _ in range(600):
             if int(db.sql("select count(*) from pg_stat_activity where wait_event_type = 'Lock'")):
                 break
             db.sql("select pg_sleep(0.05)")
+            if writer.poll() is not None:
+                self.fail("the write did not wait for the new root: " + writer.communicate()[0])
         else:
             self.fail("the write did not wait for the new root")
         holder.communicate("commit;\n", timeout=60)
         self.assertIn("LR004", writer.communicate(timeout=60)[0])
-        self.assertEqual(db.sql("select count(*) from public.encrypted_sync_records"), "0")
+        self.assertEqual(db.sql("select count(*) from public.encrypted_sync_records"), "1")
 
     def test_the_way_back_and_forward_again(self):
         db = self.database()
@@ -224,11 +237,17 @@ class EachProtectionCounts(unittest.TestCase):
             with self.subTest(name=name, old=old[:60]), tempfile.TemporaryDirectory(prefix="lifeos-l2-124-") as folder:
                 self.assertEqual(text.count(old), 1, old)
                 pathlib.Path(folder, MIGRATION.name).write_text(text.replace(old, new), encoding="utf-8")
-                case = type("Mutated", (SignIn,), {"migrations": pathlib.Path(folder)})(name)
+                mutated = type("Mutated", (SignIn,), {"migrations": pathlib.Path(folder),
+                                                      "tools": replay.server_tools()})
                 result = unittest.TestResult()
-                case.run(result)
-                self.assertEqual(len(result.failures) + len(result.errors), 1,
-                                 f"{name} did not notice: {old!r}")
+                mutated(name).run(result)
+                # A failed assertion, not a broken set-up: the test saw the protection missing.
+                self.assertEqual(result.errors, [], f"{name} broke instead of failing: {old!r}")
+                self.assertEqual(len(result.failures), 1, f"{name} did not notice: {old!r}")
+        # The same run without a change passes, so each failure above is the change's.
+        result = unittest.TestResult()
+        type("Unchanged", (SignIn,), {"tools": replay.server_tools()})(MUTATIONS[0][2]).run(result)
+        self.assertTrue(result.wasSuccessful(), result.errors + result.failures)
 
 
 if __name__ == "__main__":
