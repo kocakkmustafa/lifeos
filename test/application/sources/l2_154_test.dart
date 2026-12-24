@@ -384,6 +384,23 @@ void main() {
     expect(d.batch!.status.conflictCount, 1);
   });
 
+  test('said first, the run recorded by the Watch AND the phone: one '
+      'conflict item with both, nothing written by default', () async {
+    final said = await say('dün 30 dk koştum');
+    await commit().choose(said, ownerRefNow: owner(), now: now);
+    port.workouts.addAll([
+      _w('a', _at(18), _at(18, 30), origin: 'Watch'),
+      _w('b', _at(18, 2), _at(18, 31), origin: 'Phone'),
+    ]);
+    final d = await daily.forOwner(owner());
+    final ws = workoutsOf(d);
+    expect(ws, hasLength(1));
+    expect(ws.single.duplicate, SourceDuplicate.likely);
+    expect(ws.single.alternatives, hasLength(2));
+    await strip.chooseAll(d.batch!, ownerRefNow: owner());
+    expect(saved(), [('cardio_minutes', 30.0, false)]);
+  });
+
   test('read first: a workout of the source written, then the same workout '
       'said in the chat (any kind) is a double kept as it is; another day or '
       'other minutes are not', () async {

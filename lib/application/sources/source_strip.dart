@@ -344,6 +344,28 @@ class SourceStrip {
     for (final rec in likely) {
       items.add(item(rec, e: likelyOf[rec.ref]));
     }
+    // A new record that is the same thing as a conflict (the phone's twin
+    // of a Watch workout a said one answers) goes with that conflict: one
+    // item, written at most once (L2-154).
+    if (!oneToOne) {
+      for (var i = items.length - 1; i >= 0; i--) {
+        final it = items[i];
+        if (it.duplicate != SourceDuplicate.none) continue;
+        final kind = kinds.byId(it.proposal.kindId);
+        if (kind is! KindDuplicates) continue;
+        final at = items.indexWhere(
+          (c) =>
+              c.duplicate == SourceDuplicate.likely &&
+              c.proposal.kindId == it.proposal.kindId &&
+              (kind as KindDuplicates).sameProposal(c.proposal, it.proposal),
+        );
+        if (at < 0) continue;
+        items[at] = items[at].copyWith(
+          alternatives: [...items[at].alternatives, ...it.alternatives],
+        );
+        items.removeAt(i);
+      }
+    }
     final st = statusAfter(
       kept,
       before: before,

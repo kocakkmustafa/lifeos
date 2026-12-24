@@ -564,7 +564,7 @@ class MeasureKind implements StoryKind, KindDuplicates {
   /// A workout read from a source is the same as a workout said on its day
   /// with close minutes, of any kind (the source does not know the kind).
   /// Two workouts of the source are never the same here: their times tell
-  /// them apart (the adapter joins those that overlap).
+  /// them apart ([sameProposal] groups those that overlap).
   @override
   bool same(Proposal p, ExistingRecord e) {
     if (p is! MeasureProposal ||
