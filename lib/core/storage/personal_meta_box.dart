@@ -3,6 +3,7 @@ import 'package:hive_ce/hive.dart';
 
 import 'package:lifeos/core/security/encrypted_box_opener.dart';
 import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/core/storage/app_meta_export.dart';
 import 'package:lifeos/core/storage/guest_data_claim.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/storage/owned_box.dart';
@@ -84,15 +85,10 @@ class PersonalMetaBox {
     combine: OwnedJoin.values,
   );
 
-  static Map<String, dynamic> _withoutPersonal(Map meta) => {
-    for (final e in meta.entries)
-      if (!personalKeys.contains(e.key)) '${e.key}': e.value,
-  };
-
-  /// Export: [value] of box [name] without old copies of another owner.
+  /// Export: [value] of box [name] as far as it belongs to [scope].
   static Object? exportable(String name, Object? value, String scope) =>
-      name == 'app_meta' && value is Map && !OwnedBox.ownsBare(scope)
-      ? _withoutPersonal(value)
+      name == 'app_meta' && value is Map
+      ? AppMetaExport.of(value, scope)
       : value;
 
   /// Opens the box only with the data key and as a registered box: the same

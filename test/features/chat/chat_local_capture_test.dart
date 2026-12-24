@@ -218,15 +218,29 @@ void main() {
   );
 
   testWidgets(
-    '"50 GBP market": desteklenmeyen birim: profil simgesi uydurulmaz, kart/yazım yok',
+    '"CL\$ 50 market": desteklenmeyen birim: profil simgesi uydurulmaz, kart/yazım yok',
     (tester) async {
       final e = await _pump(tester, symbol: r'$', code: 'USD');
-      await _send(tester, '50 GBP market');
+      await _send(tester, r'CL$ 50 market');
       expect(find.textContaining(r'$50'), findsNothing);
       expect(find.text('Onayla'), findsNothing);
       expect(e.sinks.calls, isEmpty);
     },
   );
+
+  // L2-059: GBP is read now; on a USD profile it is shown and never saved.
+  testWidgets('USD profil + "50 GBP market": kart GBP, Onayla → yazım yok', (
+    tester,
+  ) async {
+    final e = await _pump(tester, symbol: r'$', code: 'USD');
+    await _send(tester, '50 GBP market');
+    expect(find.textContaining(r'$50'), findsNothing);
+    expect(find.textContaining('GBP'), findsWidgets);
+    await tester.tap(find.text('Onayla'));
+    await tester.pumpAndSettle();
+    expect(e.sinks.calls, isEmpty);
+    expect(find.textContaining('birimi değiştirmeden'), findsWidgets);
+  });
 
   testWidgets('"Euro 2024 izledim" ve "dolar kuru 50": yazım yok', (
     tester,

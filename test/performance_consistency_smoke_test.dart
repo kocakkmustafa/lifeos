@@ -1,3 +1,5 @@
+// The fake select statement below implements a sealed Drift type; only this
+// test needs that, to count queries without a database.
 // ignore_for_file: subtype_of_sealed_class
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/domain/core/clock.dart';

@@ -24,6 +24,9 @@ katman kurallarını denetler:
 
 Mevcut ihlaller TABAN dosyasındadır (tool/architecture_baseline.tsv); YENİ ihlal kapıyı kırar. Taban yalnız
 küçülebilir: bir ihlal giderilince satırı silin (`--update-baseline` yeniden yazar; PR farkında görünür, gözden geçirilir).
+Sayı kuralı (SIZE, GATE-*) ve CYCLE olmayan bir taban satırı (katman kuralları, EMPTY-CATCH, GATE-EXEMPT) artık
+karşılık bulmazsa BASELINE-STALE kapıyı kırar: giderilen istisna aynı değişiklikte silinir. Sayı kurallarında düşüş
+yalnız "giderildi" notudur; tabandaki döngünün küçülmesi ya da kaybolması sessizdir.
 Yeni kural eklemek için RULES listesine satır ekleyin (örn. LIFE-101 tek kayıt defteri katmanı). Yeni bir üst
 klasör (lib/<yeni>/) kuralda kullanılacaksa LAYERS kümesine de eklenmeli; yoksa layer() onu "root" sayar.
 Boyut tabanı kendiliğinden sıkılaşmaz: dosya küçülünce "giderildi" notu çıkar, tabandaki sayıyı elle düşürün.
@@ -114,10 +117,10 @@ GATE_ALLOWED_FILES = {
     "core/migration/migration_copier.dart",
     "core/integrity/secure_wipe_service.dart",
 }
-# LIFE-099c2f1 — adıyla yazılı kapı muafiyetleri (kurucu kararı 2026-12-16 10:00). İzin listesi DEĞİLDİR:
+# LIFE-099c2f1 — adıyla yazılı kapı muafiyetleri (karar 2026-12-16 10:00). İzin listesi DEĞİLDİR:
 # sayımı bastırmaz, dosyalar GATE-HIVE tabanında kalır ve sayı yalnız düşer. Her girdinin dosyası ortak kayıt
 # kilidini (`RecordWriteLock.run`; hesap denetimi kilit içinde, geri alma verisi yok) çağırmak ZORUNDA, yoksa
-# GATE-EXEMPT ihlali. Liste en çok DÖRT girdidir; beşinci girdi kurucuya yeniden sorulur.
+# GATE-EXEMPT ihlali. Liste en çok DÖRT girdidir; beşinci girdi yeni bir karar ister.
 GATE_EXEMPT_NAMED = (
     ("onarım", "core/health/data_self_check.dart"),
     ("göç", "core/migrations/migration_runner.dart"),
@@ -153,10 +156,10 @@ GATE_HIVE_RE = re.compile(
 )
 # Drift: çağrı satır sınırından bağımsız aranır (dart format çıktısı: çok satırlı, sonda virgül).
 _DB = r"_?\w*(?:[dD]b|[dD]atabase)\w*"  # AppDatabase alıcı adları: _db, db, database, appDb ...
-_VERBS = r"(?:into|update|delete|insert|insertAll|insertOnConflictUpdate|replace|replaceAll|deleteWhere)"
+_VERBS = r"(?:into|update|updateOwn|delete|insert|insertAll|insertOnConflictUpdate|replace|replaceAll|deleteWhere)"
 GATE_DRIFT_RE = re.compile(
     # alıcı.fiil(değişken)  ·  alıcı.customUpdate/customStatement/customInsert/batch(
-    r"\b%(db)s\s*\.\s*(?:update|delete)\s*\(\s*(?P<v>\w+)\s*,?\s*\)"
+    r"\b%(db)s\s*\.\s*(?:update|updateOwn|delete)\s*\(\s*(?P<v>\w+)\s*,?\s*\)"
     r"|\b%(db)s\s*\.\s*(?:customUpdate|customStatement|customInsert|batch)\s*\("
     # .fiil(db.tablo) ya da batch içinde .fiil(db.tablo, ...)
     r"|\.\s*%(verbs)s\s*\(\s*%(db)s\s*\.\s*(?P<t>\w+)\s*,?\s*[,)]"
@@ -397,7 +400,7 @@ def evaluate(current, baseline):
     g_new, g_fixed = evaluate_gate(cur_all, base_all)
     cur_sizes = {f: n for (r, f), n in cur_all.items() if r == "SIZE"}
     base_sizes = {f: n for (r, f), n in base_all.items() if r == "SIZE"}
-    new, fixed = [], []
+    new, fixed, stale = [], [], []
     # döngü: üyeleri tabandaki bir döngünün alt kümesi değilse YENİ
     base_cycles = [set(x.split("\t")[1].split("+")) for x in base_rest if x.startswith("CYCLE\t")]
     for ln in sorted(cur_rest):
@@ -409,7 +412,7 @@ def evaluate(current, baseline):
             new.append(ln)
     for ln in sorted(base_rest - cur_rest):
         if not ln.startswith("CYCLE\t"):
-            fixed.append(ln)
+            stale.append(ln)
     for f, n in sorted(cur_sizes.items()):
         if f not in base_sizes:
             new.append("SIZE\t%s\t%d (tavan %d, tabanda yok)" % (f, n, SIZE_CEILING))
@@ -420,7 +423,7 @@ def evaluate(current, baseline):
     for f, n in sorted(base_sizes.items()):
         if f not in cur_sizes:
             fixed.append("SIZE\t%s\t(tavanın altında ya da silindi; tabanda %d)" % (f, n))
-    return new + g_new, fixed + g_fixed
+    return new + g_new, fixed + g_fixed, stale
 
 
 def counts(lines):
@@ -464,14 +467,18 @@ def main(argv=None):
     if baseline is None:
         print("❌ Taban dosyası yok: %s (python3 tool/architecture_rules.py --update-baseline)" % baseline_path)
         return 1
-    new, fixed = evaluate(current, baseline)
+    new, fixed, stale = evaluate(current, baseline)
     for ln in fixed:
         print("↓ giderildi (tabandan silinebilir): %s" % ln.replace("\t", "  "))
+    for ln in stale:
+        print("❌ BASELINE-STALE (artık gerekmeyen katman istisnası; satırı tabandan silin): %s" % ln.replace("\t", "  "))
     if new:
         for ln in new:
             print("❌ YENİ mimari ihlal: %s" % ln.replace("\t", "  "))
+    if new or stale:
         print("")
-        print("🚫 ARCHITECTURE RULES VIOLATION. Yeni ihlal ekleme; mevcut olanlar tabanda (tool/architecture_baseline.tsv).")
+        print("🚫 ARCHITECTURE RULES VIOLATION. Yeni ihlal ekleme; mevcut olanlar tabanda (tool/architecture_baseline.tsv);"
+              " giderilen katman istisnası tabandan aynı değişiklikte silinir.")
         return 1
     print("✅ Architecture rules clean (yeni ihlal yok).")
     return 0

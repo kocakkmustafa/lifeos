@@ -19,9 +19,9 @@ import 'package:hive_ce/hive.dart';
 // SDK 10.x's protocol transaction requires this internal tracer. The fixture
 // never initializes Sentry, finishes its root span, or installs a transport.
 // sentry is pinned transitively by sentry_flutter in pubspec.lock.
-// ignore: implementation_imports, depend_on_referenced_packages
+// ignore: depend_on_referenced_packages
 import 'package:sentry/src/noop_hub.dart';
-// ignore: implementation_imports, depend_on_referenced_packages
+// ignore: depend_on_referenced_packages
 import 'package:sentry/src/telemetry/span/transaction/sentry_tracer.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 
@@ -32,7 +32,6 @@ import '../../helpers/consent_fixtures.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 
 Future<SentryTransaction> _transaction({bool sampled = true}) async {
-  // ignore: invalid_use_of_internal_member
   final tracer = SentryTracer(
     SentryTransactionContext(
       'synthetic screen load',
@@ -333,7 +332,6 @@ void main() {
     test('consent=false: beforeSend gerçek hatayı düşürür (null döner)', () {
       expect(HiveService.readCrashReportingEnabled(), isFalse);
 
-      // ignore: deprecated_member_use
       final event = SentryEvent(
         throwable: Exception('senaryo: onay öncesi hata'),
         user: SentryUser(id: 'should-not-leak'),
@@ -385,6 +383,7 @@ void main() {
             },
             data: const {'benign': 'seeded-secret'},
           ),
+          // The gate must still clear the deprecated field the SDK sends.
           // ignore: deprecated_member_use
           extra: const {'operation': 'seeded-secret'},
         );
@@ -395,6 +394,7 @@ void main() {
         expect(sanitized!.request!.url, 'https://provider.invalid/path');
         expect(sanitized.request!.headers, isEmpty);
         expect(sanitized.request!.data, isNull);
+        // The deprecated field is still sent by the SDK, so it is checked.
         // ignore: deprecated_member_use
         expect(sanitized.extra, isNull);
         expect(sanitized.toJson().toString(), isNot(contains('seeded-secret')));
@@ -437,6 +437,7 @@ void main() {
             'url': 'https://provider.invalid:8443/path',
             'method': 'POST',
           });
+          // The deprecated field is still sent by the SDK, so it is checked.
           // ignore: deprecated_member_use
           expect(result.extra, isNull);
           expect(result.fingerprint, isNull);
@@ -577,6 +578,7 @@ void main() {
       );
       SentryStackTrace stack() => SentryStackTrace(
         frames: [frame],
+        // The gate keeps these SDK-internal fields of a stack; the fixture sets them.
         // ignore: invalid_use_of_internal_member
         baseAddr: '0x40',
         // ignore: invalid_use_of_internal_member
@@ -655,6 +657,7 @@ void main() {
       expect(kept, containsPair('symbol_addr', '0x30'));
       expect(((json['debug_meta'] as Map)['images'] as List), hasLength(1));
       final built = result.exceptions!.first.stackTrace!;
+      // Reads the SDK-internal stack fields the gate must keep.
       // ignore: invalid_use_of_internal_member
       expect((built.baseAddr, built.buildId), ('0x40', 'build-id'));
       final thread = ((json['threads'] as Map)['values'] as List).single;

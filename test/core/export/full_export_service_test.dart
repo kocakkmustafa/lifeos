@@ -6,6 +6,7 @@ import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
+import 'package:lifeos/data/database/owned_rows.dart';
 import 'package:lifeos/core/database/finance_rollback_point.dart';
 import 'package:lifeos/core/export/export_value_codec.dart';
 import 'package:lifeos/core/export/full_export_service.dart';
@@ -131,11 +132,18 @@ void main() {
             (financeRollbackTables.contains(t.table) ||
                 t.table == 'capture_candidates' ||
                 t.table == 'pending_capture_drafts');
-        expect(arr.length, financeTable ? 0 : counts[t.table], reason: t.table);
+        // Rows of a person: this test has no ownership record, so the rows
+        // without an owner are nobody's (`owned_rows_test` covers them).
+        final owned = t.source == 'app_database' && OwnedRows.covers(t.table);
+        expect(
+          arr.length,
+          financeTable || owned ? 0 : counts[t.table],
+          reason: t.table,
+        );
       }
       expect(zip.containsKey('db/vectors.json'), isFalse);
       // Satır içeriği gerçekten yazılmış (yalnız sayı değil).
-      final firstTable = planned.first.table;
+      const firstTable = 'programs';
       expect(zip['db/$firstTable.json'], contains(firstTable));
     },
   );
@@ -491,8 +499,9 @@ void main() {
       addTearDown(() => ScopeService.setCurrentUserId(null));
       final names = HiveService.allAccountScopedBoxNames
           .intersection(FullExportService.userBoxes.toSet())
-          // Holds typed objects: covered by `owned_record_stores_test`.
-          .difference({'daily_summaries'})
+          // Not boxes of maps: covered by `owned_record_stores_test` and
+          // `owned_archive_stores_test`.
+          .difference({'daily_summaries', 'lifeos_events', 'lifeos_snapshots'})
           .toList();
       expect(names, isNotEmpty);
       expect(
@@ -509,7 +518,12 @@ void main() {
         if (Hive.isBoxOpen(name)) {
           box = Hive.box<Map>(name);
         } else {
-          addTearDown(() => Hive.deleteBoxFromDisk(name));
+          addTearDown(() async {
+            await Hive.deleteBoxFromDisk(name);
+            // The file is gone, so its mark in the registry goes too.
+            final registry = Hive.box<dynamic>('box_cipher_registry');
+            await registry.delete(name.toLowerCase());
+          });
           // Uygulamanın tipiyle aç (dışa aktarım aynı tiple açık kutuyu alır).
           box = FullExportService.boxValueType(name) == 'dynamic'
               ? await EncryptedBoxOpener.open<dynamic>(name)
@@ -560,7 +574,7 @@ void main() {
         final pre = await Hive.openBox<dynamic>(name);
         // lifeos_events uygulamada String değerli açılır (boxValueType).
         await pre.put(
-          'k1',
+          'guest::k1',
           name == 'lifeos_events'
               ? '$name-benzersiz'
               : {'v': '$name-benzersiz'},
@@ -590,7 +604,7 @@ void main() {
         expect(Hive.isBoxOpen(name), isFalse);
         final again = await Hive.openBox<dynamic>(name, crashRecovery: false);
         expect(
-          again.get('k1'),
+          again.get('guest::k1'),
           name == 'lifeos_events'
               ? '$name-benzersiz'
               : {'v': '$name-benzersiz'},

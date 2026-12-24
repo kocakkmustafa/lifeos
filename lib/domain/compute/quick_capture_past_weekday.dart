@@ -53,7 +53,8 @@ const Map<String, _WeekdayTongue> _weekdayTongues = {
         'swam|rode|ran|gave|made|sold|won|walked|jogged|worked|trained|lifted|'
         'cycled|biked|hiked|played|finished|ordered|received|earned|charged|'
         'donated|tipped|deposited|napped|rowed|climbed|danced|stretched|'
-        'completed|clocked|logged|covered|managed|picked|grabbed|treated',
+        'completed|clocked|logged|covered|managed|picked|grabbed|treated|hit|'
+        'reached',
     cjk: false,
   ),
   'de': (

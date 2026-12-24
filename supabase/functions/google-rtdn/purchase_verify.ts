@@ -12,7 +12,8 @@
 // lifetime product, can be bound once. The purchase token is the proof (Play
 // gives it only to the buyer's store account and confirms it here), the app
 // sends `bindUnlinked: true` only when the user asked for a restore, and the
-// first account stays the owner.
+// first account stays the owner. A purchase that names an account which no longer
+// exists is bound the same way; a living account always keeps its purchase.
 import { storeTimeout } from "../_shared/store_http.ts";
 import {
   authenticateUser,
@@ -37,6 +38,16 @@ import {
   googlePurchaseOwner,
   googlePurchaseUnlinked,
 } from "./account_owner.ts";
+import {
+  type GoogleEnvironment,
+  redactUserId,
+  takesTestPurchases,
+} from "./handler.ts";
+import {
+  type GooglePlayOrder,
+  refundVerdict,
+  withoutOrder,
+} from "./order_refund.ts";
 
 /** Safety margin subtracted from the verification's store-event stamp. */
 export const GOOGLE_CLOCK_MARGIN_MS = 60_000;
@@ -79,12 +90,21 @@ export type ExistingGoogleRow = {
 
 export type GoogleVerifyDependencies = {
   getUser: GetUser;
+  /** L2-184: absent means Production only (parseGoogleAllowedEnvironments). */
+  allowedEnvironments?: GoogleEnvironment[];
   fetchPurchase(token: string): Promise<GooglePlaySubscriptionPurchaseV2>;
   /** purchases.products.get, for a one-time product; throws on failure. */
   fetchProduct(
     productId: string,
     token: string,
   ): Promise<GooglePlayProductPurchase>;
+  /** orders.get, asked before a one-time purchase is bound; throws on failure. */
+  fetchOrder(orderId: string): Promise<GooglePlayOrder>;
+  /**
+   * True only when no account with this id exists any more; `witness` is an
+   * account known to exist. Throws when that cannot be said.
+   */
+  accountGone(accountId: string, witness: string): Promise<boolean>;
   /** Owner of the stored row for this purchase token (null: no row). Throws on failure. */
   findOwner(purchaseToken: string): Promise<ExistingGoogleRow | null>;
   upsertSubscription(
@@ -268,9 +288,10 @@ export function createGoogleVerifyHandler(deps: GoogleVerifyDependencies) {
 
     let purchase: GooglePlaySubscriptionPurchaseV2;
     let status: SubscriptionStatus | null;
+    let product: GooglePlayProductPurchase | null = null;
     try {
       if (isOneTimeProduct(productId)) {
-        const product = await deps.fetchProduct(productId, purchaseToken);
+        product = await deps.fetchProduct(productId, purchaseToken);
         purchase = oneTimeAsPurchase(productId, product);
         status = oneTimeStatus(product.purchaseState);
       } else {
@@ -284,6 +305,13 @@ export function createGoogleVerifyHandler(deps: GoogleVerifyDependencies) {
 
     const line = purchase.lineItems?.find((l) => l.productId === productId);
     if (!line) return jsonResponse({ error: "product_mismatch" }, 400);
+    // L2-184: a test purchase gives no right here unless let in on purpose;
+    // the same answer as Apple's for a Sandbox purchase in production.
+    if (
+      purchase.testPurchase && !takesTestPurchases(deps.allowedEnvironments)
+    ) {
+      return jsonResponse({ error: "environment_mismatch" }, 400);
+    }
 
     // Same owner read as the RTDN webhook (YENI-68).
     const account = googlePurchaseOwner(purchase);
@@ -291,9 +319,24 @@ export function createGoogleVerifyHandler(deps: GoogleVerifyDependencies) {
     if (account === null && !unlinked) {
       return jsonResponse({ error: "account_id_missing" }, 403);
     }
-    if (account !== null && account !== userId) {
-      return jsonResponse({ error: "account_id_mismatch" }, 403);
+    // The purchase names another account. It can move only when the user asked
+    // for a restore and that account is proven to be gone; the answer for a
+    // living one is the same as without the question.
+    const named = account !== null && account !== userId ? account : null;
+    if (named !== null) {
+      let gone = false;
+      if (bindUnlinked) {
+        try {
+          gone = await deps.accountGone(named, userId);
+        } catch (_err) {
+          console.error("google-rtdn/verify: account lookup failed");
+          return jsonResponse({ error: "account_lookup_failed" }, 500);
+        }
+      }
+      if (!gone) return jsonResponse({ error: "account_id_mismatch" }, 403);
     }
+    // Nobody the store names can claim it: the token is the proof, once.
+    const byProof = unlinked || named !== null;
 
     if (!status) return jsonResponse({ error: "purchase_pending" }, 409);
 
@@ -308,7 +351,7 @@ export function createGoogleVerifyHandler(deps: GoogleVerifyDependencies) {
       // A plan change or a new sign-up gives the same subscription a new token
       // that names the old one. If the old one belongs to another account, the
       // new token is not a purchase without an owner.
-      if (unlinked && purchase.linkedPurchaseToken) {
+      if (byProof && purchase.linkedPurchaseToken) {
         const before = await deps.findOwner(purchase.linkedPurchaseToken);
         if (before?.user_id && before.user_id.toLowerCase() !== userId) {
           return jsonResponse({ error: "owner_conflict" }, 403);
@@ -322,6 +365,28 @@ export function createGoogleVerifyHandler(deps: GoogleVerifyDependencies) {
     // revocation), so the stored refund wins.
     if (isOneTimeProduct(productId) && existing?.status === "refunded") {
       status = "refunded";
+    }
+    // The stored refund may have gone with a deleted account, so Play's order is
+    // asked before the purchase gets a new owner.
+    if (
+      byProof && product && status === "active" && !existing?.user_id &&
+      !withoutOrder(product)
+    ) {
+      if (!product.orderId) {
+        return jsonResponse({ error: "refund_unclear" }, 409);
+      }
+      let order: GooglePlayOrder;
+      try {
+        order = await deps.fetchOrder(product.orderId);
+      } catch (_err) {
+        console.error("google-rtdn/verify: order read failed");
+        return jsonResponse({ error: "store_api_failed" }, 502);
+      }
+      const verdict = refundVerdict(order, purchaseToken);
+      if (verdict === "unclear") {
+        return jsonResponse({ error: "refund_unclear" }, 409);
+      }
+      if (verdict === "refunded") status = "refunded";
     }
 
     const row: SubscriptionRow = {
@@ -344,6 +409,8 @@ export function createGoogleVerifyHandler(deps: GoogleVerifyDependencies) {
       store_event_at: storeEventAt,
       raw_payload: { source: "client_verify", purchase },
     };
+    // The id of a deleted account is not kept.
+    if (named !== null) row.raw_payload = redactUserId(row.raw_payload, named);
 
     // A row of this same user that a STORE NOTIFICATION wrote (its
     // last_notification_type is an RTDN label, not CLIENT_VERIFY) is left
@@ -373,8 +440,11 @@ export function createGoogleVerifyHandler(deps: GoogleVerifyDependencies) {
       }
       // A notification stores the row of such a purchase WITHOUT an owner, and
       // the database drops our write, owner included, when that row is newer.
-      // The bind is one conditional update: its answer says who owns it.
-      if (unlinked || (existing && !existing.user_id)) {
+      // The bind is one conditional update: its answer says who owns it. A
+      // refunded purchase is not bound: the kept row could still grant.
+      if (
+        status !== "refunded" && (byProof || (existing && !existing.user_id))
+      ) {
         try {
           const bound = await deps.bindOwner(purchaseToken, userId);
           if (bound === "owner_conflict") {

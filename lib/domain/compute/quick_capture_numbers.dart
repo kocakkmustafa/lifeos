@@ -75,7 +75,7 @@ const _commaLanguages = {'en', 'ja', 'ko', 'zh', 'hi'};
 }) {
   final code = currencies.length == 1 ? currencies.single : null;
   if (currencies.length > 1 ||
-      (code != null && !const {'TRY', 'EUR', 'USD'}.contains(code))) {
+      (code != null && !const {'TRY', 'EUR', 'USD', 'GBP'}.contains(code))) {
     return (text: raw, unclear: false);
   }
   var unclear = false;
@@ -95,7 +95,7 @@ const _commaLanguages = {'en', 'ja', 'ko', 'zh', 'hi'};
     final comma = _commaLanguages.contains(languageCode);
     final thousands = sep == '.'
         ? code == 'TRY' || (dot && !(code == 'USD' && languageCode == 'es'))
-        : comma || (code == 'USD' && languageCode == null);
+        : comma || ((code == 'USD' || code == 'GBP') && languageCode == null);
     if (thousands) return plain;
     unclear = true;
     return number;

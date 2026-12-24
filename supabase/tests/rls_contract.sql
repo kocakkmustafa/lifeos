@@ -274,6 +274,11 @@ BEGIN
                           -- from clients (store_subscription_lookup_contract.sql
                           -- and measured just below).
                           'store_subscription_lookup',
+                          -- L2-181: says whether an account is gone; one
+                          -- boolean, called only by apple-asn-v2 and
+                          -- google-rtdn with the service role, EXECUTE revoked
+                          -- from clients (store_account_gone_contract.sql).
+                          'store_account_gone',
                           -- LIFE-192 slice 3a: binds the owner of an unowned
                           -- store row (first owner stays); called only by
                           -- apple-asn-v2 /verify with the service role; fixed
@@ -295,7 +300,14 @@ BEGIN
                           -- every role, the service role too
                           -- (ai_gateway_budget_contract.sql), so with the caller's
                           -- rights it would need a grant on both; measured just below.
-                          'ai_gateway_budget_status');
+                          'ai_gateway_budget_status',
+                          -- L2-140: the hourly removal of expired server records and
+                          -- its count of overdue rows; run by the job as postgres,
+                          -- otherwise service role only; no argument names a person,
+                          -- only a batch size or a grace time. They reach tables the
+                          -- service role cannot delete from or read; rights measured
+                          -- in server_record_retention_contract.sql (a).
+                          'purge_expired_server_records', 'server_records_overdue');
 
   -- The ai_gateway_budget_status claim is measured: exactly one, and nobody but
   -- its owner and the service role may execute it.

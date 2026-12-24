@@ -1,3 +1,4 @@
+import 'package:lifeos/data/database/owned_rows.dart';
 import 'package:lifeos/core/localization/app_locale.dart';
 import 'package:lifeos/core/localization/stored_locale.dart';
 import 'dart:async';
@@ -149,7 +150,7 @@ class NoOpRoutineNotificationService implements RoutineNotificationService {
 
   @override
   Future<void> rehydrateAll() async {
-    final rows = await (_db.select(
+    final rows = await (_db.selectOwn(
       _db.routines,
     )..where((r) => r.deletedAt.isNull())).get();
     int withReminder = 0;
@@ -384,7 +385,7 @@ class AwesomeRoutineNotificationService implements RoutineNotificationService {
       return;
     }
 
-    final rows = await (_db.select(
+    final rows = await (_db.selectOwn(
       _db.routines,
     )..where((r) => r.deletedAt.isNull())).get();
     int scheduled = 0;
@@ -402,7 +403,7 @@ class AwesomeRoutineNotificationService implements RoutineNotificationService {
     // "geçmişine bak" der — tekrar-logla baskısı değil).
     try {
       final lastRow =
-          await (_db.select(_db.routineLogs)
+          await (_db.selectOwn(_db.routineLogs)
                 ..orderBy([(l) => OrderingTerm.desc(l.date)])
                 ..limit(1))
               .getSingleOrNull();
@@ -473,7 +474,7 @@ class AwesomeRoutineNotificationService implements RoutineNotificationService {
       }
 
       final reminders =
-          await (_db.select(_db.assetReminders)
+          await (_db.selectOwn(_db.assetReminders)
                 ..where((t) => t.deletedAt.isNull())
                 ..where((t) => t.dueDate.isNotNull()))
               .get();
@@ -481,7 +482,7 @@ class AwesomeRoutineNotificationService implements RoutineNotificationService {
         consider(r.dueDate);
       }
 
-      final assets = await (_db.select(
+      final assets = await (_db.selectOwn(
         _db.physicalAssets,
       )..where((t) => t.deletedAt.isNull())).get();
       for (final a in assets) {
@@ -498,6 +499,8 @@ class AwesomeRoutineNotificationService implements RoutineNotificationService {
           at: assetDueFireTime(now: now, dueDate: earliest!),
           label: 'asset-due',
         );
+      } else {
+        await AwesomeNotifications().cancel(_assetDueNotifId);
       }
     } catch (e) {
       _log.fine('asset-due scheduling skipped: $e');
@@ -532,7 +535,7 @@ class AwesomeRoutineNotificationService implements RoutineNotificationService {
       // gitmez, mentör saatine en yakın hatırlatmanın metnine eklenir.
       final reminders = <String, Routine>{};
       final minutes = <String, int>{};
-      final rows = await (_db.select(
+      final rows = await (_db.selectOwn(
         _db.routines,
       )..where((r) => r.deletedAt.isNull())).get();
       for (final row in rows) {
