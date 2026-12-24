@@ -47,7 +47,7 @@ class _Parse implements AiParseService {
   void checkApproved(AiInput input, grant) {}
   @override
   Future<AiParseResult> parseApproved(AiInput input, grant) async {
-    grants.add(grant as AiTextGrant);
+    grants.add(grant);
     return parse(input);
   }
 
