@@ -37,14 +37,13 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import replay  # noqa: E402
 
 CONNECTIONS = 40
-REFUSALS = {"concurrent_limit", "budget_limit", "rate_limit", "daily_limit", "review_required"}
 
 PROBE = """
 create schema load_probe;
 create table load_probe.log(id bigserial primary key, shape text not null, worker integer not null,
   kind text not null, request uuid, outcome text not null, retry_after integer, settled boolean not null default false,
   took_ms numeric not null, at timestamptz not null default clock_timestamp());
-create table load_probe.queue(shape text not null, open_requests integer not null, held bigint not null,
+create table load_probe.queue(shape text not null, open_requests integer not null, held bigint not null, used bigint,
   at timestamptz not null default clock_timestamp());
 grant usage on schema load_probe to service_role, authenticated;
 grant select, insert, update on load_probe.log, load_probe.queue to service_role, authenticated;
@@ -66,6 +65,7 @@ begin
               extract(epoch from clock_timestamp() - t0) * 1000)
       returning id into row_id;
     commit;
+    raise notice 'heard % %', answer ->> 'outcome', req;
     if answer ->> 'outcome' = 'reserved' then
       lease := (answer ->> 'lease')::uuid;
       perform public.ai_gateway_estimate_reservation(p_user, req, lease, 10);
@@ -111,9 +111,10 @@ create procedure load_probe.watch(p_shape text, p_seconds float8) language plpgs
 declare stop_at timestamptz := clock_timestamp() + make_interval(secs => p_seconds);
 begin
   while clock_timestamp() < stop_at loop
-    insert into load_probe.queue(shape, open_requests, held)
+    insert into load_probe.queue(shape, open_requests, held, used)
       select p_shape, (select count(*) from ai_gateway_private.requests where state = 'pending'),
-             (select held_nano_usd from ai_gateway_private.totals);
+             (select held_nano_usd from ai_gateway_private.totals),
+             (select coalesce(sum(used_nano_usd), 0) from ai_gateway_private.spend_days);
     commit;
     perform pg_sleep(0.03);
   end loop;
@@ -153,8 +154,8 @@ class Run:
              "-v", "ON_ERROR_STOP=1", *steps],
             env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
 
-    def ai(self, shape, worker, n, count, pause, provider, delay=0.0):
-        return self.client(f"load-{shape}-ai-{worker}", delay, "set role service_role",
+    def ai(self, shape, worker, n, count, pause, provider, delay=0.0, first=()):
+        return self.client(f"load-{shape}-ai-{worker}", delay, *first, "set role service_role",
                            f"call load_probe.ai('{shape}',{worker},'{account(n)}','{account(n)}',{count},{pause},{provider})")
 
     def sync(self, shape, worker, n, count, pause, delay=0.0):
@@ -163,6 +164,7 @@ class Run:
 
     def go(self, shape, seconds):
         """Every client waits for the same moment; the sampler runs beside them."""
+        self.shape = shape
         self.moment = self.db.sql("select clock_timestamp() + interval '3 seconds'")
         self.watcher = self.client(f"load-{shape}-watch", 0, f"call load_probe.watch('{shape}',{seconds})")
 
@@ -171,6 +173,20 @@ class Run:
         if not may_fail:
             broken = [text for text, code in answers if code]
             self.check(not broken, f"every client ended normally {broken[:1]}")
+        # What the clients heard, printed only after the server kept it, against what the server kept.
+        self.heard = [line.split()[-2:] for text, _ in answers for line in text.splitlines() if "NOTICE:  heard " in line]
+        if not may_fail:
+            self.heard_is_kept()
+
+    def heard_is_kept(self, at_most=False):
+        heard = self.heard
+        served = [req for outcome, req in heard if outcome == "reserved"]
+        unkept = self.db.sql("select count(*) from unnest(array[" + ",".join(f"'{r}'" for r in served) + "]::uuid[]) r"
+                             " where not exists (select 1 from ai_gateway_private.requests q where q.request_id = r)")
+        logged = int(self.db.sql(f"select count(*) from load_probe.log where shape = '{self.shape}' and kind = 'ai'"))
+        self.check(heard and unkept == "0" and (len(heard) <= logged if at_most else len(heard) == logged),
+                   f"{self.shape}: every answer a client heard is kept by the server"
+                   f" ({len(heard)} heard, {logged} logged, {unkept} served but not kept)")
 
     # Reading the end state ------------------------------------------------------------------
     def counts(self, shape):
@@ -198,7 +214,7 @@ class Run:
           union all
           select 'days ' || coalesce(sum(d.used_nano_usd), 0) || ' <> held and spent ' || max(t.held_nano_usd + t.spent_nano_usd)
             from ai_gateway_private.spend_days d, ai_gateway_private.totals t
-          having coalesce(sum(d.used_nano_usd), 0) <> max(t.held_nano_usd + t.spent_nano_usd)
+          having coalesce(sum(d.used_nano_usd), 0) <> coalesce(max(t.held_nano_usd + t.spent_nano_usd), 0)
           union all
           select 'logged ' || l.request || ' but not kept' from load_probe.log l
            where l.kind = 'ai' and l.outcome = 'reserved'
@@ -266,7 +282,7 @@ class Run:
         self.go("spike", 10)
         clients = [self.ai("spike", w, 20 + w, 3, 0, 0.5) for w in range(1, 13)]
         clients += [self.ai("spike", w, 33, 3, 0, 0.5) for w in (13, 14)]
-        clients += [self.sync("spike", 20 + w, 110, 8, 0) for w in range(4)]
+        clients += [self.sync("spike", 20 + w, 110, 25, 0.01) for w in range(4)]
         self.finish(clients)
         seen = self.keep("spike")
         asked = sum(n for (k, _), (n, _) in seen.items() if k == "ai")
@@ -278,14 +294,17 @@ class Run:
         peak = self.queue_peak("spike")
         self.check(peak == 4, f"spike: at most four open requests, and four were reached (peak {peak})")
         stored, conflicts = seen.get(("sync", "stored"), (0, 0))[0], seen.get(("sync", "conflict"), (0, 0))[0]
-        self.check(stored + conflicts == 32 and stored >= 8 and conflicts > 0,
+        self.check(stored + conflicts == 100 and stored >= 8 and conflicts > 0,
                    f"spike: four devices on one record, {stored} stored, {conflicts} told to read again")
         # A refusal at the shared ceiling names no wait (the gateway answers it with its fixed short
         # one); only a refusal at the account's own place carries one. In the crowd above that case
         # may not come up, so it is made once here on purpose: one account, a call that runs, and a
         # second request of the same account while it runs.
+        self.policy(concurrent_requests=1)
         self.go("spike-wait", 4)
-        self.finish([self.ai("spike-wait", 1, 60, 1, 0, 2.0), self.ai("spike-wait", 2, 60, 1, 0, 0, delay=0.7)])
+        running = ("do $$ begin for i in 1..250 loop exit when exists (select 1 from ai_gateway_private.requests"
+                   f" where user_id = '{account(60)}' and state = 'pending'); perform pg_sleep(0.02); end loop; end $$",)
+        self.finish([self.ai("spike-wait", 1, 60, 1, 0, 2.0), self.ai("spike-wait", 2, 60, 1, 0, 0, first=running)])
         waits = self.db.sql("select coalesce(string_agg(outcome || ':' || coalesce(retry_after::text, 'none'), ' '"
                             " order by worker), '') from load_probe.log where shape = 'spike-wait'")
         self.keep("spike-wait")
@@ -312,9 +331,10 @@ class Run:
         refused = seen.get(("ai", "budget_limit"), (0, 0))[0]
         self.check(reserved + refused == 40 and reserved == settled and refused > 0 and reserved >= 1,
                    f"ramp: each of 40 is served and settled or refused for the budget {seen}")
-        peak_held = int(self.db.sql("select coalesce(max(held), 0) from load_probe.queue where shape = 'ramp'"))
+        peak_used = int(self.db.sql("select coalesce(max(used), 0) from load_probe.queue where shape = 'ramp'"))
         used = int(self.db.sql("select coalesce(sum(used_nano_usd), 0) from ai_gateway_private.spend_days"))
-        self.check(peak_held <= budget and used <= budget, f"ramp: held {peak_held} and used {used} stay within {budget}")
+        self.check(0 < peak_used <= budget and used <= budget,
+                   f"ramp: held and spent stay within {budget} while it runs (most {peak_used}) and after it ({used})")
 
     # The interruptions ----------------------------------------------------------------------
     def cut(self):
@@ -350,6 +370,7 @@ class Run:
                        env=self.db.env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True)
         self.finish(clients, may_fail=True)
         self.db.start()
+        self.heard_is_kept(at_most=True)
         seen = self.counts("crash")
         open_now = int(self.db.sql("select count(*) from ai_gateway_private.requests where state = 'pending'"))
         writes = seen.get(("sync", "stored"), (0, 0))[0]
@@ -386,7 +407,7 @@ def main(argv):
         return 77
     signal.signal(signal.SIGTERM, replay.stop)
     left = 86400 - time.time() % 86400
-    if left < 300:  # A day (UTC) must not end while a shape runs.
+    if left < 900:  # A day (UTC) must not end while a shape runs.
         time.sleep(left + 1)
     try:
         with replay.Replay(tools, connections=CONNECTIONS) as db:
@@ -398,9 +419,27 @@ def main(argv):
                 run.check(not run.books(), f"{shape.__name__}: the books close {run.books()[:3]}")
             run.crash()
             # The reader of the books must see a wrong book, or its green says nothing.
-            db.sql("update ai_gateway_private.totals set held_nano_usd = held_nano_usd + 1")
-            run.check(any(line.startswith("held") for line in run.books()), "a wrong book is seen as wrong")
-            db.sql("update ai_gateway_private.totals set held_nano_usd = held_nano_usd - 1")
+            for wrong, undo, line in (
+                    ("update ai_gateway_private.totals set held_nano_usd = held_nano_usd + 1",
+                     "update ai_gateway_private.totals set held_nano_usd = held_nano_usd - 1", "held"),
+                    ("update ai_gateway_private.totals set spent_nano_usd = spent_nano_usd + 1",
+                     "update ai_gateway_private.totals set spent_nano_usd = spent_nano_usd - 1", "spent"),
+                    ("update ai_gateway_private.spend_days set used_nano_usd = used_nano_usd + 1"
+                     " where day = (select max(day) from ai_gateway_private.spend_days)",
+                     "update ai_gateway_private.spend_days set used_nano_usd = used_nano_usd - 1"
+                     " where day = (select max(day) from ai_gateway_private.spend_days)", "days"),
+                    ("update load_probe.log set settled = not settled where id = (select min(id) from load_probe.log"
+                     " where kind = 'ai' and outcome = 'reserved')",
+                     "update load_probe.log set settled = not settled where id = (select min(id) from load_probe.log"
+                     " where kind = 'ai' and outcome = 'reserved')", "settled"),
+                    ("alter table public.encrypted_sync_records disable trigger user;"
+                     f"update public.encrypted_sync_records set revision = revision + 1 where id = '{record(110)}'",
+                     f"update public.encrypted_sync_records set revision = revision - 1 where id = '{record(110)}';"
+                     "alter table public.encrypted_sync_records enable trigger user", "record")):
+                db.sql(wrong)
+                run.check(any(found.startswith(line) for found in run.books()), f"a wrong book is seen as wrong ({line})")
+                db.sql(undo)
+            run.check(not run.books(), "the books close again after each wrong one is undone")
     except replay.Failed as error:
         print(f"❌ {error}", file=sys.stderr)
         return 1
