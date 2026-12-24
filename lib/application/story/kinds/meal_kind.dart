@@ -162,7 +162,9 @@ const _ownHead = {
   'never',
 };
 bool _otherSubject(String seg) {
-  for (final m in _enEat.allMatches(seg)) {
+  // The first eating verb says whose meal it is ("I had a salad, the burger
+  // had cheese" stays the person's).
+  for (final m in _enEat.allMatches(seg).take(1)) {
     final word = m.group(2)!, low = word.toLowerCase();
     final before = m.group(1)?.toLowerCase();
     if (_ownHead.contains(low) || low.endsWith('ly')) continue;

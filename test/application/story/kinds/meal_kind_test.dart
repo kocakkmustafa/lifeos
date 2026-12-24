@@ -451,6 +451,8 @@ void main() {
         'We both ate pasta',
         'I ate a burger that had bacon',
         'I ate pizza, more than I should have',
+        'I ate what the kids had left',
+        'I ate a burger the kids had made',
       ]) {
         expect(meals(t, lang: 'en'), isNotEmpty, reason: t);
       }
