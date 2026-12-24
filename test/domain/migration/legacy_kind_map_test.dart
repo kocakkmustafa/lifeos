@@ -800,6 +800,18 @@ Set<String> _lifeosFamilies() {
         out.add(_consts.resolve(f.path, id!) ?? '?$id');
       }
     }
+    // L2-083: a file that names the main box itself (`boxName = 'lifeos'`)
+    // and reads or writes it by a key constant or `keyOf(scope)`.
+    if (!f.text.contains("boxName = 'lifeos'")) continue;
+    for (final m in RegExp(
+      r"\b(?:get|put|delete)\(\s*([A-Za-z_]\w*)",
+    ).allMatches(f.text)) {
+      final id = m.group(1)!;
+      if (id == 'key' || id == 'from') continue; // locals holding keyOf(...)
+      out.add(
+        _consts.resolve(f.path, id == 'keyOf' ? 'legacyKey' : id) ?? '?$id',
+      );
+    }
   }
   return out;
 }
