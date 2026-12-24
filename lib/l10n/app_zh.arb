@@ -6985,5 +6985,8 @@
   "storyCategoryLimit": "你的有效类别已达到上限。归档一个即可添加新的。",
   "storyPlanCategoryNotFound": "你没有这个名称的类别。计划只能添加到已有的类别中。",
   "storyPlanUnchecked": "暂时无法读取你的类别和计划，因此还不能添加这个计划。",
-  "storyPlanExists": "你已有这个计划。不会添加新内容。"
+  "storyPlanExists": "你已有这个计划。不会添加新内容。",
+  "storyStudyTypeCourse": "课程",
+  "storyStudyTypeBook": "书",
+  "storyStudyNameTooLong": "名称太长。最多使用 80 个字符。"
 }

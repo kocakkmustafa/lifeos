@@ -17014,6 +17014,16 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get storyPlanExists => 'Ya tienes este plan. No se agrega nada nuevo.';
+
+  @override
+  String get storyStudyTypeCourse => 'Curso';
+
+  @override
+  String get storyStudyTypeBook => 'Libro';
+
+  @override
+  String get storyStudyNameTooLong =>
+      'Este nombre es demasiado largo. Usa como máximo 80 caracteres.';
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
@@ -34026,4 +34036,14 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get storyPlanExists => 'Ya tienes este plan. No se agrega nada nuevo.';
+
+  @override
+  String get storyStudyTypeCourse => 'Curso';
+
+  @override
+  String get storyStudyTypeBook => 'Libro';
+
+  @override
+  String get storyStudyNameTooLong =>
+      'Este nombre es demasiado largo. Usa como máximo 80 caracteres.';
 }

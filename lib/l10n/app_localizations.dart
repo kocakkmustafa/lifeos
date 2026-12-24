@@ -29534,6 +29534,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You already have this plan. Nothing new is added.'**
   String get storyPlanExists;
+
+  /// Chat suggestion strip, study session: what was studied is a course, a class or a lesson.
+  ///
+  /// In en, this message translates to:
+  /// **'Course'**
+  String get storyStudyTypeCourse;
+
+  /// Chat suggestion strip, study session: what was studied is a book that was read.
+  ///
+  /// In en, this message translates to:
+  /// **'Book'**
+  String get storyStudyTypeBook;
+
+  /// Chat suggestion strip, study session: the course or book name is longer than 80 characters and must be shortened before saving.
+  ///
+  /// In en, this message translates to:
+  /// **'This name is too long. Use at most 80 characters.'**
+  String get storyStudyNameTooLong;
 }
 
 class _AppLocalizationsDelegate

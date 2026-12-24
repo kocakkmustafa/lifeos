@@ -16185,6 +16185,15 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get storyPlanExists => '你已有这个计划。不会添加新内容。';
+
+  @override
+  String get storyStudyTypeCourse => '课程';
+
+  @override
+  String get storyStudyTypeBook => '书';
+
+  @override
+  String get storyStudyNameTooLong => '名称太长。最多使用 80 个字符。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -32368,4 +32377,13 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get storyPlanExists => '你已有这个计划。不会添加新内容。';
+
+  @override
+  String get storyStudyTypeCourse => '课程';
+
+  @override
+  String get storyStudyTypeBook => '书';
+
+  @override
+  String get storyStudyNameTooLong => '名称太长。最多使用 80 个字符。';
 }

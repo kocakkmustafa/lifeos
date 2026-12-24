@@ -6985,5 +6985,8 @@
   "storyCategoryLimit": "Llegaste al número de categorías activas. Archiva una para agregar otra.",
   "storyPlanCategoryNotFound": "No tienes ninguna categoría con este nombre. Un plan solo se agrega a una categoría que ya tienes.",
   "storyPlanUnchecked": "No se pudieron leer tus categorías y planes ahora, así que este plan aún no se puede agregar.",
-  "storyPlanExists": "Ya tienes este plan. No se agrega nada nuevo."
+  "storyPlanExists": "Ya tienes este plan. No se agrega nada nuevo.",
+  "storyStudyTypeCourse": "Curso",
+  "storyStudyTypeBook": "Libro",
+  "storyStudyNameTooLong": "Este nombre es demasiado largo. Usa como máximo 80 caracteres."
 }

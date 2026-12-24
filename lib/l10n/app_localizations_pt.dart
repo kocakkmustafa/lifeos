@@ -16991,6 +16991,16 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get storyPlanExists =>
       'Você já tem este plano. Nada novo é adicionado.';
+
+  @override
+  String get storyStudyTypeCourse => 'Curso';
+
+  @override
+  String get storyStudyTypeBook => 'Livro';
+
+  @override
+  String get storyStudyNameTooLong =>
+      'Este nome é longo demais. Use no máximo 80 caracteres.';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -33980,4 +33990,14 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get storyPlanExists =>
       'Você já tem este plano. Nada novo é adicionado.';
+
+  @override
+  String get storyStudyTypeCourse => 'Curso';
+
+  @override
+  String get storyStudyTypeBook => 'Livro';
+
+  @override
+  String get storyStudyNameTooLong =>
+      'Este nome é longo demais. Use no máximo 80 caracteres.';
 }

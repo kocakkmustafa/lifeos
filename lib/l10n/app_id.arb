@@ -6985,5 +6985,8 @@
   "storyCategoryLimit": "Kamu sudah mencapai jumlah kategori aktif. Arsipkan satu untuk menambah yang lain.",
   "storyPlanCategoryNotFound": "Kamu tidak punya kategori dengan nama ini. Rencana hanya ditambahkan ke kategori yang sudah ada.",
   "storyPlanUnchecked": "Kategori dan rencanamu tidak dapat dibaca saat ini, jadi rencana ini belum bisa ditambahkan.",
-  "storyPlanExists": "Kamu sudah punya rencana ini. Tidak ada yang baru ditambahkan."
+  "storyPlanExists": "Kamu sudah punya rencana ini. Tidak ada yang baru ditambahkan.",
+  "storyStudyTypeCourse": "Kursus",
+  "storyStudyTypeBook": "Buku",
+  "storyStudyNameTooLong": "Nama ini terlalu panjang. Gunakan paling banyak 80 karakter."
 }

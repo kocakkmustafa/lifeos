@@ -16934,4 +16934,14 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get storyPlanExists =>
       'Kamu sudah punya rencana ini. Tidak ada yang baru ditambahkan.';
+
+  @override
+  String get storyStudyTypeCourse => 'Kursus';
+
+  @override
+  String get storyStudyTypeBook => 'Buku';
+
+  @override
+  String get storyStudyNameTooLong =>
+      'Nama ini terlalu panjang. Gunakan paling banyak 80 karakter.';
 }

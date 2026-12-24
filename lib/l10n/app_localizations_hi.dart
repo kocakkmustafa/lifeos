@@ -16910,4 +16910,14 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get storyPlanExists =>
       'यह योजना आपके पास पहले से है। कुछ नया नहीं जोड़ा गया।';
+
+  @override
+  String get storyStudyTypeCourse => 'कोर्स';
+
+  @override
+  String get storyStudyTypeBook => 'किताब';
+
+  @override
+  String get storyStudyNameTooLong =>
+      'यह नाम बहुत लंबा है। अधिकतम 80 अक्षर रखें।';
 }

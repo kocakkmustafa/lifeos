@@ -16895,4 +16895,14 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get storyPlanExists => 'لديك هذه الخطة بالفعل. لن تتم إضافة شيء جديد.';
+
+  @override
+  String get storyStudyTypeCourse => 'دورة';
+
+  @override
+  String get storyStudyTypeBook => 'كتاب';
+
+  @override
+  String get storyStudyNameTooLong =>
+      'هذا الاسم طويل جدًا. استخدم 80 حرفًا على الأكثر.';
 }

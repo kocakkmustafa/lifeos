@@ -16370,4 +16370,13 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get storyPlanExists => 'このプランはすでにあります。新しく追加されるものはありません。';
+
+  @override
+  String get storyStudyTypeCourse => '講座';
+
+  @override
+  String get storyStudyTypeBook => '本';
+
+  @override
+  String get storyStudyNameTooLong => '名前が長すぎます。80文字以内にしてください。';
 }

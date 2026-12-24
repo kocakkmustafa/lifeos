@@ -17019,4 +17019,14 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get storyPlanExists =>
       'Diesen Plan hast du bereits. Es wird nichts Neues hinzugefügt.';
+
+  @override
+  String get storyStudyTypeCourse => 'Kurs';
+
+  @override
+  String get storyStudyTypeBook => 'Buch';
+
+  @override
+  String get storyStudyNameTooLong =>
+      'Dieser Name ist zu lang. Verwende höchstens 80 Zeichen.';
 }

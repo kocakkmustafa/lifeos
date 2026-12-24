@@ -6985,5 +6985,8 @@
   "storyCategoryLimit": "وصلت إلى عدد الفئات النشطة. أرشِف واحدة لإضافة أخرى.",
   "storyPlanCategoryNotFound": "ليست لديك فئة بهذا الاسم. تُضاف الخطة فقط إلى فئة موجودة لديك.",
   "storyPlanUnchecked": "تعذّرت قراءة فئاتك وخططك الآن، لذا لا يمكن إضافة هذه الخطة بعد.",
-  "storyPlanExists": "لديك هذه الخطة بالفعل. لن تتم إضافة شيء جديد."
+  "storyPlanExists": "لديك هذه الخطة بالفعل. لن تتم إضافة شيء جديد.",
+  "storyStudyTypeCourse": "دورة",
+  "storyStudyTypeBook": "كتاب",
+  "storyStudyNameTooLong": "هذا الاسم طويل جدًا. استخدم 80 حرفًا على الأكثر."
 }

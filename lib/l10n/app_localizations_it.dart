@@ -17037,4 +17037,14 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get storyPlanExists =>
       'Hai già questo piano. Non viene aggiunto nulla di nuovo.';
+
+  @override
+  String get storyStudyTypeCourse => 'Corso';
+
+  @override
+  String get storyStudyTypeBook => 'Libro';
+
+  @override
+  String get storyStudyNameTooLong =>
+      'Questo nome è troppo lungo. Usa al massimo 80 caratteri.';
 }

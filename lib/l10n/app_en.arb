@@ -8712,5 +8712,11 @@
   "storyPlanUnchecked": "Your categories and plans could not be read just now, so this plan cannot be added yet.",
   "@storyPlanUnchecked": {"description": "Chat suggestion strip: the person's categories and plans could not be read now, so the plan cannot be added yet."},
   "storyPlanExists": "You already have this plan. Nothing new is added.",
-  "@storyPlanExists": {"description": "Chat suggestion strip: the same plan (same category, how often and words) already exists."}
+  "@storyPlanExists": {"description": "Chat suggestion strip: the same plan (same category, how often and words) already exists."},
+  "storyStudyTypeCourse": "Course",
+  "@storyStudyTypeCourse": {"description": "Chat suggestion strip, study session: what was studied is a course, a class or a lesson."},
+  "storyStudyTypeBook": "Book",
+  "@storyStudyTypeBook": {"description": "Chat suggestion strip, study session: what was studied is a book that was read."},
+  "storyStudyNameTooLong": "This name is too long. Use at most 80 characters.",
+  "@storyStudyNameTooLong": {"description": "Chat suggestion strip, study session: the course or book name is longer than 80 characters and must be shortened before saving."}
 }

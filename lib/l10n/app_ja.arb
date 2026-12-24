@@ -6985,5 +6985,8 @@
   "storyCategoryLimit": "有効なカテゴリの数に達しました。別のカテゴリを追加するには、1つをアーカイブしてください。",
   "storyPlanCategoryNotFound": "この名前のカテゴリはありません。プランは既存のカテゴリにのみ追加されます。",
   "storyPlanUnchecked": "今はカテゴリとプランを読み込めなかったため、このプランはまだ追加できません。",
-  "storyPlanExists": "このプランはすでにあります。新しく追加されるものはありません。"
+  "storyPlanExists": "このプランはすでにあります。新しく追加されるものはありません。",
+  "storyStudyTypeCourse": "講座",
+  "storyStudyTypeBook": "本",
+  "storyStudyNameTooLong": "名前が長すぎます。80文字以内にしてください。"
 }

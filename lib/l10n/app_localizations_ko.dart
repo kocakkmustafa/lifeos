@@ -16433,4 +16433,13 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get storyPlanExists => '이 계획이 이미 있습니다. 새로 추가되는 것은 없습니다.';
+
+  @override
+  String get storyStudyTypeCourse => '강좌';
+
+  @override
+  String get storyStudyTypeBook => '책';
+
+  @override
+  String get storyStudyNameTooLong => '이름이 너무 깁니다. 80자 이하로 입력하세요.';
 }
