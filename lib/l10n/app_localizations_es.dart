@@ -17190,7 +17190,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get recordsPdfFileIntro =>
-      'Este archivo contiene tus propios registros de LifeOS. No está cifrado: guárdalo en un lugar seguro.';
+      'Este archivo contiene tus propios registros de LifeOS. No está cifrado: guárdalo en un sitio seguro.';
 
   @override
   String recordsPdfCreatedOn(String date) {
@@ -34474,7 +34474,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get recordsPdfFileIntro =>
-      'Este archivo contiene tus propios registros de LifeOS. No está cifrado: guárdalo en un lugar seguro.';
+      'Este archivo contiene tus propios registros de LifeOS. No está cifrado: guárdalo en un sitio seguro.';
 
   @override
   String recordsPdfCreatedOn(String date) {

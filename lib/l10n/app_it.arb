@@ -7034,7 +7034,7 @@
   "recordsPdfHint": "Oppure ottieni tutte le tue registrazioni in un unico PDF da leggere o stampare: raggruppate per tipo e giorno, gratis e non cifrato.",
   "recordsPdfExportRow": "PDF leggibile di tutte le mie registrazioni (gratis)",
   "recordsPdfTitle": "Le mie registrazioni",
-  "recordsPdfFileIntro": "Questo file contiene le tue registrazioni di LifeOS. Non è cifrato: conservalo in un posto sicuro.",
+  "recordsPdfFileIntro": "Questo file contiene le tue registrazioni di LifeOS. Non è cifrato: conservalo in un luogo sicuro.",
   "recordsPdfCreatedOn": "Creato il {date}",
   "recordsPdfContents": "Indice",
   "recordsPdfRecordCount": "{count, plural, one{{count} registrazione} other{{count} registrazioni}}",

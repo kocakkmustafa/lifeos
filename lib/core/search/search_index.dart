@@ -259,10 +259,9 @@ class SearchIndex implements PrivateDataResource {
     final db = _open();
     try {
       // Sorting and temporary tables stay in memory, never in a file.
-      db.execute('PRAGMA temp_store=MEMORY');
-      for (final statement in kSearchSchemaStatements) {
-        db.execute(statement);
-      }
+      db.execute(
+        'PRAGMA temp_store=MEMORY; ${kSearchSchemaStatements.join('; ')}',
+      );
       final insert = db.prepare(
         'INSERT INTO search_docs (ref, kind, sensitive, owner, day, body, '
         'folded) VALUES (?, ?, ?, ?, ?, ?, ?)',
@@ -273,15 +272,17 @@ class SearchIndex implements PrivateDataResource {
           if (record.ownerRef != owner) continue;
           final doc = buildSearchDocument(record, mask);
           if (doc == null) continue;
-          insert.execute([
-            doc.ref,
-            doc.kind,
-            doc.sensitive,
-            doc.owner,
-            doc.day,
-            doc.body,
-            doc.folded,
-          ]);
+          insert.executeWith(
+            sql.StatementParameters([
+              doc.ref,
+              doc.kind,
+              doc.sensitive,
+              doc.owner,
+              doc.day,
+              doc.body,
+              doc.folded,
+            ]),
+          );
         }
         db.execute('COMMIT');
       } finally {
