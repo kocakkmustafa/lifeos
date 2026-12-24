@@ -16534,6 +16534,25 @@ class AppLocalizationsKo extends AppLocalizations {
   String get storySubscriptionNoDay => '결제일을 말하지 않았습니다. 입력할 때까지 비워 둡니다.';
 
   @override
+  String storyPortfolioTitle(String name, String quantity) {
+    return '보유 자산: $name · $quantity';
+  }
+
+  @override
+  String get storyPortfolioToldValue =>
+      '직접 말한 금액입니다. LifeOS는 시장 가격을 조회하지 않습니다.';
+
+  @override
+  String storyPortfolioOtherCurrency(String currency) {
+    return '포트폴리오는 $currency(으)로 관리됩니다. 금액을 $currency(으)로 입력하세요. 아무것도 환산하지 않습니다.';
+  }
+
+  @override
+  String storyPortfolioExists(String name) {
+    return '$name은(는) 이미 포트폴리오에 있습니다. 말한 내용으로 바꾸거나 유지하세요. 두 번째는 만들지 않습니다.';
+  }
+
+  @override
   String get storyStudyTypeCourse => '강좌';
 
   @override

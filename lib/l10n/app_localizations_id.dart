@@ -17039,6 +17039,25 @@ class AppLocalizationsId extends AppLocalizations {
       'Hari penagihan tidak disebut; tetap kosong sampai kamu mengisinya.';
 
   @override
+  String storyPortfolioTitle(String name, String quantity) {
+    return 'Investasi: $name · $quantity';
+  }
+
+  @override
+  String get storyPortfolioToldValue =>
+      'Ini jumlah yang kamu sebutkan. LifeOS tidak mencari harga pasar apa pun.';
+
+  @override
+  String storyPortfolioOtherCurrency(String currency) {
+    return 'Portofoliomu disimpan dalam $currency. Berikan jumlahnya dalam $currency; tidak ada yang dikonversi.';
+  }
+
+  @override
+  String storyPortfolioExists(String name) {
+    return '$name sudah ada di portofoliomu. Ganti dengan yang kamu sebutkan atau simpan; yang kedua tidak dibuat.';
+  }
+
+  @override
   String get storyStudyTypeCourse => 'Kursus';
 
   @override

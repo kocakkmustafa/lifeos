@@ -17143,6 +17143,25 @@ class AppLocalizationsIt extends AppLocalizations {
       'Nessun giorno di addebito indicato; resta vuoto finché non lo inserisci.';
 
   @override
+  String storyPortfolioTitle(String name, String quantity) {
+    return 'Investimento: $name · $quantity';
+  }
+
+  @override
+  String get storyPortfolioToldValue =>
+      'È l\'importo che hai indicato. LifeOS non cerca alcun prezzo di mercato.';
+
+  @override
+  String storyPortfolioOtherCurrency(String currency) {
+    return 'Il tuo portafoglio è tenuto in $currency. Indica l\'importo in $currency; nulla viene convertito.';
+  }
+
+  @override
+  String storyPortfolioExists(String name) {
+    return '$name è già nel tuo portafoglio. Sostituisci ciò che hai indicato o mantienilo; non ne viene creato un secondo.';
+  }
+
+  @override
   String get storyStudyTypeCourse => 'Corso';
 
   @override
