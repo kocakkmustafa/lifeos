@@ -10,6 +10,7 @@ import 'package:hive_ce/hive.dart';
 import 'package:lifeos/app/di/write_gate_runtime.dart';
 import 'package:lifeos/application/story/story_commit.dart';
 import 'package:lifeos/application/story/story_kinds.dart';
+import 'package:lifeos/core/database/encryption_key_manager.dart';
 import 'package:lifeos/core/services/device_id_service.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
@@ -34,6 +35,11 @@ class StoryBindingHarness {
     FlutterSecureStorage.setMockInitialValues({
       'lifeos_device_id': 'fixture-device',
     });
+    // The first start of the app makes the local data key; the gate only
+    // reads it and refuses without one. The shortcut of a debug run on macOS
+    // is off, so every machine takes the way a phone takes.
+    EncryptionKeyManager.disableDevFallbackForTesting = true;
+    await EncryptionKeyManager.getOrGenerateKeyFromStorage();
     DeviceIdService.debugResetCacheForTesting();
     await HiveService.initForTesting(
       fixture.path,
@@ -46,6 +52,7 @@ class StoryBindingHarness {
   }
 
   Future<void> tearDown() async {
+    EncryptionKeyManager.disableDevFallbackForTesting = false;
     WriteGateRuntime.resetForTest();
     await db.close();
     HiveService.debugClearOnDataChangedForTesting();
