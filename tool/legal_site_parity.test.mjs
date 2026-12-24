@@ -134,7 +134,7 @@ test('all fixed official support/store URLs and both deletion mail subjects surv
     'mailto:support@yulalab.com?subject=Hesap%20Silme%20Talebi', 'https://play.google.com/store/account/subscriptions']) {
     assert.ok(html.includes(`href="${href}"`));
   }
-  assert.match(html, /nothing on this device is erased/);
+  assert.match(html, /no record on this device is erased/);
   assert.match(html, /There is no automatic retry/);
   assert.doesNotMatch(html, /local wipe still continues|regardless of the network result/);
   assert.match(html, /fixed deletion period is not promised/);
