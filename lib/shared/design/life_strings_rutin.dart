@@ -7,14 +7,15 @@
 // DÜRÜSTLÜK: sohbet bugün rutin kurmaz, değiştirmez, tamamlamaz, silmez. Bu
 // yüzden Rutin ekranlarında yalnız "Sohbette sor" (chatAsk) kullanılır;
 // "Sohbette ekle/düzelt/yanıtla" ve "yakında" vaadi YOKTUR.
+import 'package:lifeos/shared/design/life_format.dart';
 import 'package:lifeos/shared/design/life_strings.dart';
 
 extension LifeStringsRutin on LifeStrings {
-  /// 0..1 oran → yüzde metni (TR `%62`, EN `62%`). NaN/Infinity/negatif güvenli.
+  /// 0..1 oran → yüzde metni, uygulama dilinin kuralıyla (TR `%62`, EN `62%`,
+  /// DE/FR `62 %`). NaN/Infinity/negatif güvenli.
   String rutinPct(double fraction) {
     final f = fraction.isFinite ? fraction.clamp(0.0, 1.0) : 0.0;
-    final n = (f * 100).round();
-    return tr ? '%$n' : '$n%';
+    return lifePercent((f * 100).round(), locale: l10n.localeName);
   }
 
   /// 0..100 puan → yüzde metni.
