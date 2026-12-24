@@ -89,8 +89,9 @@ class LifePlanStoryWrites {
             ]))
           .get();
 
-  /// A new plan; refused when the owner has an active plan of the same type
-  /// and name ([keyOf]) that this item did not make itself.
+  /// A new plan; refused when the owner has an active plan of the same name
+  /// ([keyOf], any type) that this item did not make itself: a progress step
+  /// names its plan by name, so two plans never share one.
   Future<WriteResult> writePlan(
     LifePlanStoryWrite w, {
     required String type,
@@ -106,12 +107,9 @@ class LifePlanStoryWrites {
       kind: kLifePlanKind,
       recordId: id,
       body: () async {
-        final same = (await activePlans(w.owner)).where(
-          (g) =>
-              g.id != id &&
-              g.linkedModule == type &&
-              keyOf(g.title) == keyOf(title),
-        );
+        final same = (await activePlans(
+          w.owner,
+        )).where((g) => g.id != id && keyOf(g.title) == keyOf(title));
         if (same.isNotEmpty) throw const _Refused('exists');
         final earlier = await (selectOf(
           _db,
@@ -205,7 +203,8 @@ class LifePlanStoryWrites {
     );
     final why = refused;
     if (why != null && !r.ok) {
-      return WriteResult(status: WriteStatus.failed, error: why.why);
+      // A refusal wrote nothing and is no fault to try again.
+      return WriteResult(status: WriteStatus.rejected, error: why.why);
     }
     return r;
   }

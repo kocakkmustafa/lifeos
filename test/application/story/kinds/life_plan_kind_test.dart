@@ -245,6 +245,7 @@ void main() {
         'kitchen renovation 40%',
         'kitchen renovation 40% to 50% done',
         'renovation done',
+        'thesis %25,55 done',
       ]) {
         expect(items(text), isEmpty, reason: text);
       }
@@ -318,25 +319,36 @@ void main() {
       },
     );
 
-    test('a vision keeps its horizon and target day; the same plan twice is '
-        'refused, another type of the same name is not', () async {
-      final v = await save('my vision: live by the sea in 10 years');
-      expect(v.state, StripItemState.saved);
-      final g = (await goals()).single;
-      expect(
-        (g.horizon, g.targetDate, g.linkedModule),
-        ('10Y', '2036-03-10', 'vision'),
-      );
-      final twice = await save(
-        'Vision: LIVE BY THE SEA in 3 years',
-        id: 'in-2',
-      );
-      expect(twice.state, isNot(StripItemState.saved));
-      expect(await goals(), hasLength(1));
-      final project = await save('project: live by the sea', id: 'in-3');
-      expect(project.state, StripItemState.saved);
-      expect(await goals(), hasLength(2));
-    });
+    test(
+      'a vision keeps its horizon and target day; the same plan twice is '
+      'refused, also as another type (progress names its plan by name)',
+      () async {
+        final v = await save('my vision: live by the sea in 10 years');
+        expect(v.state, StripItemState.saved);
+        final g = (await goals()).single;
+        expect(
+          (g.horizon, g.targetDate, g.linkedModule),
+          ('10Y', '2036-03-10', 'vision'),
+        );
+        final twice = await save(
+          'Vision: LIVE BY THE SEA in 3 years',
+          id: 'in-2',
+        );
+        expect(twice.state, StripItemState.open);
+        expect(twice.note, StripNote.rejected);
+        expect(await journal(), hasLength(1));
+        expect(await goals(), hasLength(1));
+        final project = await save('project: live by the sea', id: 'in-3');
+        expect(project.note, StripNote.rejected);
+        expect(await goals(), hasLength(1));
+        // Another name is another plan.
+        expect(
+          (await save('project: sea kayak', id: 'in-4')).state,
+          StripItemState.saved,
+        );
+        expect(await goals(), hasLength(2));
+      },
+    );
 
     test('progress goes under the plan the owner named, undone exactly; the '
         'plan cannot be undone over it', () async {
@@ -372,7 +384,8 @@ void main() {
 
       // The plan's undo would take the later step away: refused, both stay.
       final refused = await commit().undo(plan, ownerRefNow: owner());
-      expect(refused.state, isNot(StripItemState.undone));
+      expect(refused.state, StripItemState.saved);
+      expect(refused.note, isNot(StripNote.none));
       expect(await goals(), hasLength(2));
       expect(await logs(), hasLength(1));
 
@@ -401,6 +414,13 @@ void main() {
       await save('project: garden', id: 'in-2');
       await save('project: garden shed', id: 'in-3');
       await save('project: kitchen', id: 'in-4');
+      // A name is a whole word: plan "garden" is not found in "gardening";
+      // a Turkish ending is read only in Turkish words.
+      final word = await commit().prepare(
+        item('gardening course 30% done', id: 'in-7'),
+        now,
+      );
+      expect((word.proposal as LifePlanProgressProposal).planValue, isNull);
       // A name inside a longer found one counts as the longer one.
       final longer = await commit().prepare(
         item('garden shed 50% done', id: 'in-5'),

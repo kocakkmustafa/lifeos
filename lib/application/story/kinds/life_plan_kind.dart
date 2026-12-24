@@ -124,8 +124,8 @@ final _head = _re(
   r'^\s*(?:(?:new|my|a\s+new|start\s+a\s+new|yeni)\s+)?'
   r'(?:(?<project>project|projem|proje)'
   r'|(?<vision>vision|vizyonum|vizyon)'
-  r'|(?<education>(?:education|learning|study)\s+plan|'
-  r'(?:eğitim|öğrenme|çalışma)\s+plan[ıi]m?))\s*$',
+  r'|(?<education>(?:education|learning)\s+plan|'
+  r'(?:eğitim|öğrenme)\s+plan[ıi]m?))\s*$',
 );
 
 /// "in 10 years", "10-year", "10 yıl içinde", "10 yıllık".
@@ -136,7 +136,7 @@ final _horizon = _re(
 
 /// "40%", "%40", "40 %"; a decimal with one place.
 final _percent = _re(
-  r'(?:%\s?(?<a>\d{1,3}(?:[.,]\d)?)(?![\d])|(?<![\d.,])(?<b>\d{1,3}(?:[.,]\d)?)\s?%)',
+  r'(?:%\s?(?<a>\d{1,3}(?:[.,]\d)?)(?![\d]|[.,]\d)|(?<![\d.,])(?<b>\d{1,3}(?:[.,]\d)?)\s?%)',
 );
 
 /// A word that says the number is progress.
@@ -147,7 +147,7 @@ final _progressWord = _re(
 
 /// The name of [title] where it stands in [text] (case and Turkish I free,
 /// a Turkish ending allowed): its span or null.
-(int, int)? _nameAt(String title, String text) {
+(int, int)? _nameAt(String title, String text, {required bool turkish}) {
   final words = title.trim().split(RegExp(r'\s+'));
   if (words.isEmpty || words.first.isEmpty) return null;
   final body = words
@@ -165,10 +165,18 @@ final _progressWord = _re(
       )
       .join(r'\s+');
   final m = _re(
-    "(?<![\\p{L}\\p{N}])$body(?:['’]?\\p{Ll}{0,6})?(?![\\p{L}\\p{N}])",
+    "(?<![\\p{L}\\p{N}])$body"
+    "${turkish && title.trim().runes.length >= 3 ? _trEndings : ''}"
+    "(?![\\p{L}\\p{N}])",
   ).firstMatch(text);
   return m == null ? null : (m.start, m.end);
 }
+
+/// Turkish case endings a plan name may carry ("İspanyolcanın", "tezde");
+/// other languages take the name as written.
+const _trEndings =
+    r"(?:['’]?(?:y?[aeıiuü]|n?[ıiuü]n|[dt][ae]n?|y?l[ae]|n[ae]|s[ıiuü]|"
+    r's[ıiuü]n[ae]|s[ıiuü]n[ıiuü]n|l[ae]r[ıi]?|n[ıi]n))?';
 
 // ── Plan ─────────────────────────────────────────────────────────────────
 
@@ -425,6 +433,7 @@ class LifePlanProgressProposal extends Proposal {
     required this.day,
     required this.said,
     required this.saidAt,
+    this.turkish = false,
   });
 
   @override
@@ -447,6 +456,9 @@ class LifePlanProgressProposal extends Proposal {
   final String said;
   final int saidAt;
 
+  /// Turkish words: a plan name may carry a case ending.
+  final bool turkish;
+
   String? get planValue => (plan.value as String?)?.trim();
   double? get percentValue => switch (percent.value) {
     final Quantity q => q.value,
@@ -467,6 +479,7 @@ class LifePlanProgressProposal extends Proposal {
         day: day,
         said: said,
         saidAt: saidAt,
+        turkish: turkish,
       );
 
   @override
@@ -488,6 +501,7 @@ class LifePlanProgressProposal extends Proposal {
         day: fix(day),
         said: said,
         saidAt: saidAt,
+        turkish: turkish,
       ),
       _ => throw ArgumentError.value(key, 'key'),
     };
@@ -620,6 +634,7 @@ class LifePlanProgressKind implements StoryKind, KindPrepare {
         ),
         said: text,
         saidAt: part.start,
+        turkish: part.language == 'tr' || ctx.input.appLanguage == 'tr',
       ),
     ];
   }
@@ -640,8 +655,9 @@ class LifePlanProgressKind implements StoryKind, KindPrepare {
     }
     final hits = <String, (KnownLifePlan, int, int)>{};
     for (final k in plans) {
-      final at = _nameAt(k.title, p.said);
-      if (at != null) hits[lifePlanNameKey(k.title)] = (k, at.$1, at.$2);
+      final at = _nameAt(k.title, p.said, turkish: p.turkish);
+      // By plan: two plans of one name are two, asked.
+      if (at != null) hits[k.id] = (k, at.$1, at.$2);
     }
     // A name inside a longer found one counts as the longer one.
     final outer = hits.values.where(
@@ -653,7 +669,8 @@ class LifePlanProgressKind implements StoryKind, KindPrepare {
             (o.$3 - o.$2) > (h.$3 - h.$2),
       ),
     );
-    if (outer.length != 1) return p;
+    final names = {for (final h in outer) lifePlanNameKey(h.$1.title)};
+    if (outer.length != 1 || names.length != 1) return p;
     final (k, s, e) = outer.single;
     return p.copyWith(
       plan: SourcedField(
