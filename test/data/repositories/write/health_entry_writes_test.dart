@@ -394,6 +394,60 @@ void main() {
     expect(await journalRows(), isEmpty);
   });
 
+  group('the screens\' repository writes through the gate', () {
+    DailyEntry plain(double v) => DailyEntry(
+      id: 'h1',
+      date: day,
+      trackerType: 'cardio_minutes',
+      value: v,
+      unit: 'min',
+      source: 'manual',
+      createdAt: DateTime(2026, 12, 24, 9),
+    );
+
+    test('add, change, delete: one applied row each of the owner; undo of '
+        'the delete brings the entry back', () async {
+      final repo = DailyEntryRepository(writes: writes);
+      await repo.addEntry(plain(20));
+      await repo.updateEntry('h1', value: 25);
+      expect(box().get('user-a::h1')!['value'], 25);
+      await repo.deleteEntry('h1');
+      expect(box().get('user-a::h1'), isNull);
+      final rows = await journalRows();
+      expect(rows.map((r) => r.op).toSet(), {
+        WriteOp.create,
+        WriteOp.update,
+        WriteOp.delete,
+      });
+      expect(rows.map((r) => r.ownerRef).toSet(), {'acct:user-a'});
+      expect(rows.map((r) => r.status).toSet(), {JournalStatus.applied});
+      final del = rows.firstWhere((r) => r.op == WriteOp.delete);
+      expect(
+        (await gate.undo(del.journalId, ownerRef: 'acct:user-a')).status,
+        UndoStatus.undone,
+      );
+      expect(box().get('user-a::h1')!['value'], 25);
+    });
+
+    test('a cut inside the gate stores nothing and throws', () async {
+      final repo = DailyEntryRepository(writes: writes);
+      cut.beforeApplied = true;
+      await expectLater(repo.addEntry(plain(20)), throwsA(anything));
+      await Recovery.run(exec, (_) async => null);
+      expect(box().get('user-a::h1'), isNull);
+    });
+
+    test('without a gate the old way writes the box, no journal row', () async {
+      JournaledWriters.current = null;
+      final repo = DailyEntryRepository(writes: writes);
+      await repo.addEntry(plain(20));
+      expect(box().get('user-a::h1')!['value'], 20);
+      await repo.deleteEntry('h1');
+      expect(box().get('user-a::h1'), isNull);
+      expect(await journalRows(), isEmpty);
+    });
+  });
+
   test('the health executor keeps other targets for the next executor and '
       'refuses a malformed health target', () async {
     final next = FakeExecutor();

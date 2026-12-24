@@ -192,19 +192,21 @@ class HealthEntryWrites {
   /// ONE journaled write of [w] (see the file head). The scope is taken once,
   /// here; the target carries it.
   Future<WriteResult> write(HealthEntryWrite w) async {
+    // No gate first: the caller then writes the old way, with its own
+    // account checks.
+    final ex = _executor();
+    if (ex == null || JournaledWriters.current == null) {
+      return const WriteResult(
+        status: WriteStatus.rejected,
+        error: kHealthEntryNoGate,
+      );
+    }
     final scope = _scope();
     if (ownerRefForScope(scope) != w.ownerRef ||
         _scopeOf(w.ownerRef) != scope) {
       return const WriteResult(
         status: WriteStatus.rejected,
         error: kHealthEntryForeignOwner,
-      );
-    }
-    final ex = _executor();
-    if (ex == null || JournaledWriters.current == null) {
-      return const WriteResult(
-        status: WriteStatus.rejected,
-        error: kHealthEntryNoGate,
       );
     }
     final target = HealthEntryHiveExecutor.target(scope, w.recordId);
