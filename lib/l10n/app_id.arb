@@ -6985,5 +6985,9 @@
   "storyCategoryLimit": "Kamu sudah mencapai jumlah kategori aktif. Arsipkan satu untuk menambah yang lain.",
   "storyPlanCategoryNotFound": "Kamu tidak punya kategori dengan nama ini. Rencana hanya ditambahkan ke kategori yang sudah ada.",
   "storyPlanUnchecked": "Kategori dan rencanamu tidak dapat dibaca saat ini, jadi rencana ini belum bisa ditambahkan.",
-  "storyPlanExists": "Kamu sudah punya rencana ini. Tidak ada yang baru ditambahkan."
+  "storyPlanExists": "Kamu sudah punya rencana ini. Tidak ada yang baru ditambahkan.",
+  "storySubscriptionTitle": "Langganan: {name} · {amount} / {period}",
+  "storySubscriptionRenewal": "Perpanjangan yang diperkirakan, bukan pembayaran: tidak dihitung sebagai pengeluaran.",
+  "storySubscriptionExists": "{name} sudah tersimpan. Ganti jumlah dan harinya atau simpan; yang kedua tidak dibuat.",
+  "storySubscriptionNoDay": "Hari penagihan tidak disebut; tetap kosong sampai kamu mengisinya."
 }

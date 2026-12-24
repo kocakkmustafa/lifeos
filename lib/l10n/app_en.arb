@@ -8712,5 +8712,13 @@
   "storyPlanUnchecked": "Your categories and plans could not be read just now, so this plan cannot be added yet.",
   "@storyPlanUnchecked": {"description": "Chat suggestion strip: the person's categories and plans could not be read now, so the plan cannot be added yet."},
   "storyPlanExists": "You already have this plan. Nothing new is added.",
-  "@storyPlanExists": {"description": "Chat suggestion strip: the same plan (same category, how often and words) already exists."}
+  "@storyPlanExists": {"description": "Chat suggestion strip: the same plan (same category, how often and words) already exists."},
+  "storySubscriptionTitle": "Subscription: {name} · {amount} / {period}",
+  "@storySubscriptionTitle": {"description": "L2-073: confirm strip item of a subscription from chat: its name, amount (with currency, already formatted) and period (already a word).", "placeholders": {"name": {"type": "String"}, "amount": {"type": "String"}, "period": {"type": "String"}}},
+  "storySubscriptionRenewal": "An expected renewal, not a payment: nothing is counted as spent.",
+  "@storySubscriptionRenewal": {"description": "L2-073: the sentence told an expected renewal; it is saved as the subscription's next charge, never as a payment or spending."},
+  "storySubscriptionExists": "{name} is already saved. Replace its amount and day or keep it; a second one is not made.",
+  "@storySubscriptionExists": {"description": "L2-073: a subscription of this name is already saved; the person replaces its amount and day or keeps it. A second one is not made.", "placeholders": {"name": {"type": "String"}}},
+  "storySubscriptionNoDay": "No charge day was said; it stays empty until you give one.",
+  "@storySubscriptionNoDay": {"description": "L2-073: no charge day was said; the day stays empty, it is never guessed."}
 }

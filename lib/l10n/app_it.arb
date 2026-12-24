@@ -6985,5 +6985,9 @@
   "storyCategoryLimit": "Hai raggiunto il numero di categorie attive. Archiviane una per aggiungerne un'altra.",
   "storyPlanCategoryNotFound": "Non hai nessuna categoria con questo nome. Un piano viene aggiunto solo a una categoria che hai già.",
   "storyPlanUnchecked": "Non è stato possibile leggere le tue categorie e i tuoi piani ora, quindi questo piano non può ancora essere aggiunto.",
-  "storyPlanExists": "Hai già questo piano. Non viene aggiunto nulla di nuovo."
+  "storyPlanExists": "Hai già questo piano. Non viene aggiunto nulla di nuovo.",
+  "storySubscriptionTitle": "Abbonamento: {name} · {amount} / {period}",
+  "storySubscriptionRenewal": "Un rinnovo previsto, non un pagamento: non viene contato come spesa.",
+  "storySubscriptionExists": "{name} è già salvato. Sostituisci importo e giorno o tienilo; non ne viene creato un secondo.",
+  "storySubscriptionNoDay": "Nessun giorno di addebito indicato; resta vuoto finché non lo inserisci."
 }

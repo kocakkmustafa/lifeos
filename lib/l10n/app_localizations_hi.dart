@@ -16910,4 +16910,22 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get storyPlanExists =>
       'यह योजना आपके पास पहले से है। कुछ नया नहीं जोड़ा गया।';
+
+  @override
+  String storySubscriptionTitle(String name, String amount, String period) {
+    return 'सदस्यता: $name · $amount / $period';
+  }
+
+  @override
+  String get storySubscriptionRenewal =>
+      'अपेक्षित नवीनीकरण, भुगतान नहीं: इसे खर्च नहीं गिना जाता।';
+
+  @override
+  String storySubscriptionExists(String name) {
+    return '$name पहले से सहेजी गई है। राशि और दिन बदलें या इसे रखें; दूसरी नहीं बनाई जाती।';
+  }
+
+  @override
+  String get storySubscriptionNoDay =>
+      'शुल्क का दिन नहीं बताया गया; जब तक आप न दें, यह खाली रहेगा।';
 }

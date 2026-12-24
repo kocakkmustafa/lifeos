@@ -16895,4 +16895,22 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get storyPlanExists => 'لديك هذه الخطة بالفعل. لن تتم إضافة شيء جديد.';
+
+  @override
+  String storySubscriptionTitle(String name, String amount, String period) {
+    return 'اشتراك: $name · $amount / $period';
+  }
+
+  @override
+  String get storySubscriptionRenewal =>
+      'تجديد متوقع وليس دفعة: لا يُحسب كإنفاق.';
+
+  @override
+  String storySubscriptionExists(String name) {
+    return '$name محفوظ بالفعل. استبدل المبلغ واليوم أو احتفظ به؛ لا يُنشأ اشتراك ثانٍ.';
+  }
+
+  @override
+  String get storySubscriptionNoDay =>
+      'لم يُذكر يوم الخصم؛ يبقى فارغًا حتى تحدده.';
 }

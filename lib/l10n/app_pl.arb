@@ -6985,5 +6985,9 @@
   "storyCategoryLimit": "Osiągnięto liczbę aktywnych kategorii. Zarchiwizuj jedną, aby dodać kolejną.",
   "storyPlanCategoryNotFound": "Nie masz kategorii o tej nazwie. Plan można dodać tylko do istniejącej kategorii.",
   "storyPlanUnchecked": "Nie udało się teraz odczytać Twoich kategorii i planów, więc tego planu nie można jeszcze dodać.",
-  "storyPlanExists": "Masz już ten plan. Nic nowego nie zostanie dodane."
+  "storyPlanExists": "Masz już ten plan. Nic nowego nie zostanie dodane.",
+  "storySubscriptionTitle": "Subskrypcja: {name} · {amount} / {period}",
+  "storySubscriptionRenewal": "Oczekiwane odnowienie, nie płatność: nic nie jest liczone jako wydatek.",
+  "storySubscriptionExists": "{name} jest już zapisana. Zastąp kwotę i dzień albo ją zachowaj; druga nie zostanie utworzona.",
+  "storySubscriptionNoDay": "Nie podano dnia obciążenia; pozostaje pusty, dopóki go nie podasz."
 }

@@ -17019,4 +17019,22 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get storyPlanExists =>
       'Diesen Plan hast du bereits. Es wird nichts Neues hinzugefügt.';
+
+  @override
+  String storySubscriptionTitle(String name, String amount, String period) {
+    return 'Abo: $name · $amount / $period';
+  }
+
+  @override
+  String get storySubscriptionRenewal =>
+      'Eine erwartete Verlängerung, keine Zahlung: Es wird nichts als ausgegeben gezählt.';
+
+  @override
+  String storySubscriptionExists(String name) {
+    return '$name ist schon gespeichert. Ersetze Betrag und Tag oder behalte es; ein zweites wird nicht angelegt.';
+  }
+
+  @override
+  String get storySubscriptionNoDay =>
+      'Kein Abbuchungstag genannt; er bleibt leer, bis du ihn angibst.';
 }

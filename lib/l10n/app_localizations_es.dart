@@ -17014,6 +17014,24 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get storyPlanExists => 'Ya tienes este plan. No se agrega nada nuevo.';
+
+  @override
+  String storySubscriptionTitle(String name, String amount, String period) {
+    return 'Suscripción: $name · $amount / $period';
+  }
+
+  @override
+  String get storySubscriptionRenewal =>
+      'Una renovación prevista, no un pago: no se cuenta como gasto.';
+
+  @override
+  String storySubscriptionExists(String name) {
+    return '$name ya está guardada. Reemplaza su importe y su día o consérvala; no se crea una segunda.';
+  }
+
+  @override
+  String get storySubscriptionNoDay =>
+      'No se dijo el día de cobro; queda vacío hasta que lo indiques.';
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
@@ -34026,4 +34044,22 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get storyPlanExists => 'Ya tienes este plan. No se agrega nada nuevo.';
+
+  @override
+  String storySubscriptionTitle(String name, String amount, String period) {
+    return 'Suscripción: $name · $amount / $period';
+  }
+
+  @override
+  String get storySubscriptionRenewal =>
+      'Una renovación prevista, no un pago: no se cuenta como gasto.';
+
+  @override
+  String storySubscriptionExists(String name) {
+    return '$name ya está guardada. Reemplaza su importe y su día o consérvala; no se crea una segunda.';
+  }
+
+  @override
+  String get storySubscriptionNoDay =>
+      'No se dijo el día de cobro; queda vacío hasta que lo indiques.';
 }
