@@ -19,10 +19,11 @@ $$;
 create function pg_temp.signin(p_n integer, p_provider text, p_subject text) returns void language sql as $$
   insert into auth.identities(provider_id, user_id, provider) values (p_subject, pg_temp.who(p_n), p_provider) $$;
 create function pg_temp.ask(p_n integer) returns text language plpgsql as $$
-declare answer jsonb;
+-- The ids are made before the role changes: service_role may not run the helpers of this file.
+declare answer jsonb; person uuid := pg_temp.who(p_n); sitting uuid := pg_temp.who(p_n + 500);
 begin
   set local role service_role;
-  answer := public.ai_gateway_reserve(pg_temp.who(p_n), pg_temp.who(p_n + 500), gen_random_uuid(),
+  answer := public.ai_gateway_reserve(person, sitting, gen_random_uuid(),
     md5(random()::text) || md5(random()::text), (public.ai_gateway_policy() ->> 'version')::uuid, 'ask');
   reset role;
   return answer ->> 'outcome';
@@ -95,15 +96,15 @@ end $$;
 
 -- (d) An account that never used its trial, or only had requests that were put back, leaves nothing.
 do $$
-declare req uuid; lea uuid; answer jsonb;
+declare req uuid; answer jsonb; person uuid := pg_temp.who(22); sitting uuid := pg_temp.who(522);
 begin
   perform pg_temp.open(21, 'never@example.test');
   perform pg_temp.open(22, 'putback@example.test');
   req := gen_random_uuid();
   set local role service_role;
-  answer := public.ai_gateway_reserve(pg_temp.who(22), pg_temp.who(522), req, repeat('d', 64),
+  answer := public.ai_gateway_reserve(person, sitting, req, repeat('d', 64),
     (public.ai_gateway_policy() ->> 'version')::uuid, 'ask');
-  assert public.ai_gateway_release(pg_temp.who(22), req, (answer ->> 'lease')::uuid), '(d) put back';
+  assert public.ai_gateway_release(person, req, (answer ->> 'lease')::uuid), '(d) put back';
   reset role;
   delete from auth.users where id in (pg_temp.who(21), pg_temp.who(22));
   assert pg_temp.kept() = 3, '(d) nothing new kept: ' || pg_temp.kept();
