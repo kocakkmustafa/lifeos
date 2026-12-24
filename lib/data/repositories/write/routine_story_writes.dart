@@ -18,6 +18,7 @@ import 'package:uuid/uuid.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/repositories/write/owned_gate_write.dart';
 import 'package:lifeos/data/write_families/families_042.dart';
+import 'package:lifeos/domain/write_gate/journal_entry.dart';
 import 'package:lifeos/domain/write_gate/journaled_write.dart';
 import 'package:lifeos/domain/write_gate/write_types.dart';
 
