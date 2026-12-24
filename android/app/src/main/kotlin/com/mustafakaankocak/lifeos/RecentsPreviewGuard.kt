@@ -12,22 +12,32 @@ import android.view.ViewGroup
  *
  * - Android 13 and newer: the system draws no preview of this activity
  *   (`setRecentsScreenshotEnabled(false)`); the card shows the app's icon.
- * - Below Android 13: a plain native view in the window background colour is
- *   laid over the Flutter view when the person leaves by Home or the recent
- *   apps (`onUserLeaveHint`), and taken away at `onResume`. A native view
- *   draws without Flutter, whose frames stop in the background. Not at
- *   `onPause`: a permission dialog, a share sheet or a file picker pause the
- *   activity too, and the app behind them must not go blank. Not in
- *   multi-window mode: there the window stays visible beside the other app.
+ * - Below Android 13, best effort only: a plain native view in the window
+ *   background colour is laid over the Flutter view at `onUserLeaveHint`, and
+ *   taken away at `onResume`. A native view draws without Flutter, whose
+ *   frames stop in the background. Not at `onPause` or focus loss, so that a
+ *   pulled-down notification shade or an incoming call do not blank the app.
+ *   Not when LifeOS itself opened the next screen (a picker, the share
+ *   sheet, a purchase sheet: [onOwnStart]), so the app behind it stays as it
+ *   is. Not in multi-window mode: there the window stays visible beside the
+ *   other app.
  *
- * What stays below Android 13: the system takes the preview at a moment of its
- * own; where it is taken before the cover is drawn (swipe-up gesture on some
- * builds), the preview can still show the last frame. Leaving without that
- * hint (a call, a notification that opens another app) and multi-window mode
- * are not covered.
+ * What stays below Android 13, written as it is (the product keeps the
+ * person's screenshots, so no secure flag closes these):
+ * - The cover is likely in time only for the Home button. The recent-apps
+ *   button and the swipe-up gesture run the launcher's recents animation,
+ *   which takes the preview before this hint comes: there the card usually
+ *   shows the last frame. Not checked on a device.
+ * - Leaving without the hint (a call, a notification that opens another app),
+ *   leaving from a screen LifeOS opened itself (also a link opened in the
+ *   browser) and multi-window mode are not covered.
+ * - A system permission dialog is not seen by [onOwnStart]: the app behind it
+ *   shows the plain colour until the person answers.
+ * - The colour follows the system theme, which may differ from the app's.
  */
 class RecentsPreviewGuard(private val activity: Activity) {
     private var cover: View? = null
+    private var ownStart = false
 
     /** Called from `onCreate`. */
     fun onCreate() {
@@ -37,8 +47,17 @@ class RecentsPreviewGuard(private val activity: Activity) {
         }
     }
 
+    /** Called when LifeOS itself starts another activity (`startActivityForResult`). */
+    fun onOwnStart() {
+        ownStart = true
+    }
+
     /** Called from `onUserLeaveHint`. */
     fun onLeaving() {
+        if (ownStart) {
+            ownStart = false
+            return
+        }
         if (!coversOnLeave(Build.VERSION.SDK_INT, activity.isInMultiWindowMode)) return
         if (cover != null) return
         val view = View(activity).apply {
@@ -54,6 +73,7 @@ class RecentsPreviewGuard(private val activity: Activity) {
 
     /** Called from `onResume`. */
     fun onBack() {
+        ownStart = false
         val view = cover ?: return
         (view.parent as? ViewGroup)?.removeView(view)
         cover = null

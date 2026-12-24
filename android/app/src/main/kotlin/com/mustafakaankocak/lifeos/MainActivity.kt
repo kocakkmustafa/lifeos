@@ -72,6 +72,14 @@ class MainActivity : FlutterFragmentActivity() {
         super.onUserLeaveHint()
     }
 
+    // L2-027: Activity.startActivity and the activity result API end here.
+    // A screen LifeOS opens itself is no leaving of the person.
+    @Deprecated("Deprecated in Java")
+    override fun startActivityForResult(intent: Intent, requestCode: Int, options: Bundle?) {
+        recentsPreview.onOwnStart()
+        super.startActivityForResult(intent, requestCode, options)
+    }
+
     override fun onResume() {
         super.onResume()
         recentsPreview.onBack()

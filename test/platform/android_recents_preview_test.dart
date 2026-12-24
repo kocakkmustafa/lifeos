@@ -96,9 +96,30 @@ void main() {
     );
   });
 
-  test('a dialog or picker that pauses the app does not blank it', () {
+  test('a notification shade or a call (pause or focus loss only) does not '
+      'blank the app', () {
     expect(activity, isNot(contains('override fun onPause(')));
     expect(activity, isNot(contains('onWindowFocusChanged')));
+  });
+
+  test('a screen LifeOS opens itself (picker, share sheet) is no leaving', () {
+    final start = _body(
+      activity,
+      'override fun startActivityForResult(intent: Intent, requestCode: Int, '
+      'options: Bundle?)',
+    );
+    expect(
+      start.indexOf('recentsPreview.onOwnStart()'),
+      lessThan(start.indexOf('super.startActivityForResult(')),
+      reason: 'the hint comes inside the start',
+    );
+    final leaving = _body(guard, 'fun onLeaving()');
+    expect(
+      leaving.indexOf('if (ownStart)'),
+      lessThan(leaving.indexOf('addContentView')),
+    );
+    expect(leaving, contains('ownStart = false'));
+    expect(_body(guard, 'fun onBack()'), contains('ownStart = false'));
   });
 
   test('the person can still take screenshots', () {

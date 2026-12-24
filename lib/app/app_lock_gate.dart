@@ -19,8 +19,8 @@ import 'package:lifeos/shared/design/tokens.dart';
 /// önizleme anlık görüntüsünden önce); kilit kapalıysa yalnız `hidden/paused`
 /// (en iyi çaba; Android'de kare üretimi kapalı olduğundan önizlemeyi
 /// güvenceye almaz). Android önizlemesini kilitten bağımsız olarak yerel taraf
-/// örter (L2-027, `RecentsPreviewGuard.kt`: 13 ve üstünde sistem anahtarı,
-/// altında yerel örtü). `resumed`'da kalkar. Örtü anlamsal düğüm taşımaz;
+/// örter (L2-027, `RecentsPreviewGuard.kt`: 13 ve üstünde sistem anahtarı;
+/// altında yalnız en iyi çaba yerel örtü, kalanlar orada yazılı). `resumed`'da kalkar. Örtü anlamsal düğüm taşımaz;
 /// içerik semantiği yalnız kilitliyken sökülür. Ekran görüntüsü engellenmez.
 class AppLockGate extends ConsumerStatefulWidget {
   const AppLockGate({super.key, required this.child, this.clock});
