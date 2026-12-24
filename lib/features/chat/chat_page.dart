@@ -1410,7 +1410,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     if (aiOn && pending.isNotEmpty && !_promptShown && !_temporary) {
       _promptShown = true;
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _add(_Msg.pendingPrompt(pending.length));
+        if (mounted && !_temporary) _add(_Msg.pendingPrompt(pending.length));
       });
     }
     final aiOff = aiAsync.hasValue && !aiOn;

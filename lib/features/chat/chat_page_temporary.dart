@@ -58,9 +58,16 @@ extension _ChatTemporary on _ChatPageState {
   /// Switches the temporary chat on or off; the conversation shown ends
   /// either way. Off, the normal chat's kept field and drafts come back.
   void _setTemporary(bool on) {
-    if (on == _drafts.temporary || _busy) return;
+    if (on == _drafts.temporary || _busy || _listening || _voiceStarting) {
+      return;
+    }
     // The normal field's waiting keep is done before the field is emptied.
     _flushComposer();
+    // The normal chat's drafts and kept photos stay stored: this page only
+    // lets go of them, and works them off again when the normal chat is
+    // back (a draft whose card began to write comes back as "may be saved").
+    _photos.removeWhere(_drafts.photos.containsKey);
+    _drafts.forget();
     _endConversation();
     if (on) {
       _drafts.temporary = true;
@@ -80,7 +87,9 @@ extension _ChatTemporary on _ChatPageState {
       minHeight: kLifeTouchTarget,
     ),
     isSelected: _temporary,
-    onPressed: _busy ? null : () => _setTemporary(!_temporary),
+    onPressed: _busy || _listening || _voiceStarting
+        ? null
+        : () => _setTemporary(!_temporary),
     icon: Icon(
       _temporary ? Icons.visibility_off_rounded : Icons.visibility_off_outlined,
       color: LifePalette.of(context).accent,

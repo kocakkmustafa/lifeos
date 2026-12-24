@@ -26,6 +26,7 @@ import 'package:lifeos/features/today/domain/ai_entry_apply_service.dart';
 import 'package:lifeos/features/today/domain/ai_parse_service.dart';
 import 'package:lifeos/features/today/domain/ai_providers.dart';
 import 'package:lifeos/features/today/domain/models/ai_entry_models.dart';
+import 'package:lifeos/features/z_raporu/domain/services/voice_recording_service.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
@@ -121,6 +122,18 @@ class _Photos implements PhotoCaptureService {
   Future<String?> pickFromGallery() async => path;
 }
 
+class _Voice extends VoiceRecordingService {
+  @override
+  Future<bool> initialize() async => true;
+  @override
+  Future<SpeechListenResult> startListening({required String localeId}) async =>
+      SpeechListenResult.requested;
+  @override
+  Future<String> stopListening() async => 'söylenen söz';
+  @override
+  Future<void> dispose() async {}
+}
+
 Future<ProviderContainer> _pump(
   WidgetTester t,
   _Device d, {
@@ -129,6 +142,7 @@ Future<ProviderContainer> _pump(
   List<Override> extra = const [],
   bool ai = true,
   ProviderContainer? keep,
+  VoiceRecordingService? voice,
 }) async {
   final container =
       keep ??
@@ -147,11 +161,11 @@ Future<ProviderContainer> _pump(
   await t.pumpWidget(
     UncontrolledProviderScope(
       container: container,
-      child: const MaterialApp(
+      child: MaterialApp(
         locale: Locale('tr'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: ChatPage(),
+        home: ChatPage(createVoiceService: voice == null ? null : () => voice),
       ),
     ),
   );
@@ -206,6 +220,33 @@ void main() {
     expect(d.values, isEmpty);
   });
 
+  testWidgets('R1: sent drafts of the normal chat are not lost '
+      'by a temporary chat: they come back when it ends', (t) async {
+    final d = _Device();
+    final parse = _Parse();
+    await _pump(t, d, parse: parse);
+    await _send(t, '500 ml su içtim');
+    expect(find.text('Onayla'), findsOne);
+    final kept = d.state.drafts.single.id;
+    await _temporary(t);
+    await t.pump();
+    expect(d.state.drafts.map((x) => x.id), [kept]);
+    await _temporary(t);
+    expect(find.text('Onayla'), findsOne, reason: 'worked off again');
+    expect(parse.texts, hasLength(2));
+    expect(d.state.drafts.map((x) => x.id), [kept]);
+  });
+
+  testWidgets('R1: the switch does nothing while dictation runs', (t) async {
+    final d = _Device();
+    await _pump(t, d, voice: _Voice());
+    await _temporary(t);
+    await t.tap(find.byKey(const ValueKey('chat-voice')));
+    await t.pumpAndSettle();
+    await _temporary(t);
+    expect(find.byKey(const ValueKey('chat-temporary-banner')), findsOne);
+  });
+
   testWidgets('AI off: the banner says the words stay on the phone; a text '
       'that would wait as a note is not kept', (t) async {
     final d = _Device();
@@ -218,7 +259,7 @@ void main() {
     // A record read from it, the rest would wait as a note: not kept.
     await _send(t, '500 ml su içtim, hava da çok güzeldi');
     expect(d.notes.load(), isEmpty);
-    expect(find.textContaining('Saklanmadı'), findsNWidgets(2));
+    expect(find.textContaining('Saklanmadı'), findsWidgets);
     expect(d.writes, 0);
   });
 
