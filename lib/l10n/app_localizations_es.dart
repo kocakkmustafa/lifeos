@@ -16411,6 +16411,17 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String appFailureRateLimitedActionAfterMinutes(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'Inténtalo de nuevo en unos $minutes minutos.',
+      one: 'Inténtalo de nuevo en 1 minuto aproximadamente.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String onb2WaterCupSemantics(String water, String amount) {
     return '$water, $amount ml';
   }
@@ -32966,6 +32977,17 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
       locale: localeName,
       other: 'Inténtalo de nuevo en unos $seconds segundos.',
       one: 'Inténtalo de nuevo en 1 segundo aproximadamente.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String appFailureRateLimitedActionAfterMinutes(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'Inténtalo de nuevo en unos $minutes minutos.',
+      one: 'Inténtalo de nuevo en 1 minuto aproximadamente.',
     );
     return '$_temp0';
   }

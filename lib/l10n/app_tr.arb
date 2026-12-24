@@ -6695,6 +6695,7 @@
     }
   },
   "appFailureRateLimitedActionAfter": "{seconds, plural, one{Yaklaşık {seconds} saniye sonra tekrar dene.} other{Yaklaşık {seconds} saniye sonra tekrar dene.}}",
+  "appFailureRateLimitedActionAfterMinutes": "{minutes, plural, one{Yaklaşık {minutes} dakika sonra tekrar dene.} other{Yaklaşık {minutes} dakika sonra tekrar dene.}}",
   "onb2WaterCupSemantics": "{water}, {amount} ml",
   "smartQuestionTitle": "Sana bir sorum var",
   "smartQuestionShift": "Bugünkü “{metric}” her zamankinden farklı görünüyor. İstersen sohbette not ekleyebilirsin.",

@@ -6827,6 +6827,7 @@
     }
   },
   "appFailureRateLimitedActionAfter": "{seconds, plural, one{Spróbuj ponownie za około 1 sekundę.} few{Spróbuj ponownie za około {seconds} sekundy.} many{Spróbuj ponownie za około {seconds} sekund.} other{Spróbuj ponownie za około {seconds} sekundy.}}",
+  "appFailureRateLimitedActionAfterMinutes": "{minutes, plural, one{Spróbuj ponownie za około 1 minutę.} few{Spróbuj ponownie za około {minutes} minuty.} many{Spróbuj ponownie za około {minutes} minut.} other{Spróbuj ponownie za około {minutes} minuty.}}",
   "onb2WaterCupSemantics": "{water}, {amount} ml",
   "smartQuestionTitle": "Pytanie",
   "smartQuestionShift": "Dzisiejsze „{metric}” wygląda inaczej niż zwykle. Na czacie można dodać notatkę.",

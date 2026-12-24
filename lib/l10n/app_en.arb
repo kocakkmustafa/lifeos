@@ -8412,6 +8412,15 @@
       }
     }
   },
+  "appFailureRateLimitedActionAfterMinutes": "{minutes, plural, one{Try again in about 1 minute.} other{Try again in about {minutes} minutes.}}",
+  "@appFailureRateLimitedActionAfterMinutes": {
+    "description": "Action line of the 'too many requests' message when the server said to wait two minutes or more (an earlier request of the account is still open; at most ten minutes). Whole minutes, rounded up.",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "onb2WaterCupSemantics": "{water}, {amount} ml",
   "@onb2WaterCupSemantics": {
     "description": "Onboarding water step: screen reader label for a cup button. water is the localized word for water, amount is the already-formatted number of millilitres.",
