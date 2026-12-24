@@ -17,7 +17,8 @@ create function pg_temp.open(p_n integer, p_email text) returns void language sq
   insert into auth.sessions(id, user_id) values (pg_temp.who(p_n + 500), pg_temp.who(p_n));
 $$;
 create function pg_temp.signin(p_n integer, p_provider text, p_subject text) returns void language sql as $$
-  insert into auth.identities(provider_id, user_id, provider) values (p_subject, pg_temp.who(p_n), p_provider) $$;
+  insert into auth.identities(provider_id, user_id, provider, identity_data)
+    values (p_subject, pg_temp.who(p_n), p_provider, '{}'::jsonb) $$;
 create function pg_temp.ask(p_n integer) returns text language plpgsql as $$
 -- The ids are made before the role changes: service_role may not run the helpers of this file.
 declare answer jsonb; person uuid := pg_temp.who(p_n); sitting uuid := pg_temp.who(p_n + 500);
