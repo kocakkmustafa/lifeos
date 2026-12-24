@@ -17598,4 +17598,18 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get storyTasksDone => 'Heute erledigt';
+
+  @override
+  String get assistantSaveSettingTitle => 'Siri darf speichern';
+
+  @override
+  String get assistantSaveSettingSub =>
+      'Was du Siri sagst, landet im Chatfeld. Ohne dein Ja wird nichts gespeichert.';
+
+  @override
+  String get assistantMemorySettingTitle => 'Siri darf dein Gedächtnis fragen';
+
+  @override
+  String get assistantMemorySettingSub =>
+      'Öffnet die App mit deiner Frage. Antworten kommen nur aus deinen eigenen Einträgen, mit Quellen, und nie bei gesperrtem Telefon.';
 }

@@ -7011,5 +7011,9 @@
   "storyHistoryNote": "Not",
   "storyHistoryWords": "Ya da düzeltmeyi yaz",
   "storyTasksOpen": "Yapılacak",
-  "storyTasksDone": "Bugün yapılanlar"
+  "storyTasksDone": "Bugün yapılanlar",
+  "assistantSaveSettingTitle": "Siri kaydedebilir",
+  "assistantSaveSettingSub": "Siri'ye söylediklerin sohbet kutusuna gelir. Senin onayın olmadan hiçbir şey kaydedilmez.",
+  "assistantMemorySettingTitle": "Siri hafızana sorabilir",
+  "assistantMemorySettingSub": "Uygulamayı sorunla açar. Yanıt yalnız kendi kayıtlarından, kaynaklarıyla gelir; telefon kilitliyken hiç gelmez."
 }

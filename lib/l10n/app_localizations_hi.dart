@@ -17483,4 +17483,18 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get storyTasksDone => 'आज पूरे हुए';
+
+  @override
+  String get assistantSaveSettingTitle => 'Siri सहेज सकता है';
+
+  @override
+  String get assistantSaveSettingSub =>
+      'Siri से कही बातें चैट बॉक्स में आती हैं। आपकी हाँ के बिना कुछ नहीं सहेजा जाता।';
+
+  @override
+  String get assistantMemorySettingTitle => 'Siri आपकी मेमोरी से पूछ सकता है';
+
+  @override
+  String get assistantMemorySettingSub =>
+      'आपके सवाल के साथ ऐप खोलता है। जवाब सिर्फ़ आपके अपने रिकॉर्ड से, स्रोतों के साथ आते हैं, और फ़ोन लॉक होने पर कभी नहीं।';
 }

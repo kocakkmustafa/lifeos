@@ -7143,5 +7143,9 @@
   "storyHistoryNote": "Notatka",
   "storyHistoryWords": "Albo napisz poprawkę",
   "storyTasksOpen": "Do zrobienia",
-  "storyTasksDone": "Zrobione dziś"
+  "storyTasksDone": "Zrobione dziś",
+  "assistantSaveSettingTitle": "Siri może zapisywać",
+  "assistantSaveSettingSub": "To, co mówisz Siri, trafia do pola czatu. Nic nie zostanie zapisane bez twojej zgody.",
+  "assistantMemorySettingTitle": "Siri może pytać twoją pamięć",
+  "assistantMemorySettingSub": "Otwiera aplikację z twoim pytaniem. Odpowiedzi pochodzą tylko z twoich zapisów, ze źródłami, i nigdy przy zablokowanym telefonie."
 }

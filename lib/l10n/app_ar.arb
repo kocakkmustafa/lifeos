@@ -7143,5 +7143,9 @@
   "storyHistoryNote": "ملاحظة",
   "storyHistoryWords": "أو اكتب التصحيح",
   "storyTasksOpen": "للإنجاز",
-  "storyTasksDone": "أُنجز اليوم"
+  "storyTasksDone": "أُنجز اليوم",
+  "assistantSaveSettingTitle": "يمكن لـ Siri الحفظ",
+  "assistantSaveSettingSub": "ما تقوله لـ Siri يذهب إلى مربع الدردشة. لا يُحفظ شيء دون موافقتك.",
+  "assistantMemorySettingTitle": "يمكن لـ Siri سؤال ذاكرتك",
+  "assistantMemorySettingSub": "يفتح التطبيق بسؤالك. تأتي الإجابات من سجلاتك فقط مع مصادرها، ولا تأتي أبدًا والهاتف مقفل."
 }

@@ -9068,5 +9068,13 @@
   "storyTasksOpen": "To do",
   "@storyTasksOpen": {"description": "Today screen: heading of tasks told in the chat that are still open."},
   "storyTasksDone": "Done today",
-  "@storyTasksDone": {"description": "Today screen: heading of tasks told in the chat that were done today."}
+  "@storyTasksDone": {"description": "Today screen: heading of tasks told in the chat that were done today."},
+  "assistantSaveSettingTitle": "Siri can save",
+  "@assistantSaveSettingTitle": {"description": "Settings, privacy: switch title, whether Siri may hand over words to save."},
+  "assistantSaveSettingSub": "Words you say to Siri go into the chat box. Nothing is saved without your yes.",
+  "@assistantSaveSettingSub": {"description": "Settings: subtitle of the Siri save switch."},
+  "assistantMemorySettingTitle": "Siri can ask your memory",
+  "@assistantMemorySettingTitle": {"description": "Settings, privacy: switch title, whether Siri may hand over a question about the person's own records."},
+  "assistantMemorySettingSub": "Opens the app with your question. Answers come only from your own records, with their sources, and never while the phone is locked.",
+  "@assistantMemorySettingSub": {"description": "Settings: subtitle of the Siri memory question switch."}
 }

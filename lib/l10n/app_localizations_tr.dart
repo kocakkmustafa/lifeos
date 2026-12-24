@@ -17379,4 +17379,18 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get storyTasksDone => 'Bugün yapılanlar';
+
+  @override
+  String get assistantSaveSettingTitle => 'Siri kaydedebilir';
+
+  @override
+  String get assistantSaveSettingSub =>
+      'Siri\'ye söylediklerin sohbet kutusuna gelir. Senin onayın olmadan hiçbir şey kaydedilmez.';
+
+  @override
+  String get assistantMemorySettingTitle => 'Siri hafızana sorabilir';
+
+  @override
+  String get assistantMemorySettingSub =>
+      'Uygulamayı sorunla açar. Yanıt yalnız kendi kayıtlarından, kaynaklarıyla gelir; telefon kilitliyken hiç gelmez.';
 }

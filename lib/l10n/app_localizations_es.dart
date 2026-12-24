@@ -17593,6 +17593,20 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get storyTasksDone => 'Hecho hoy';
+
+  @override
+  String get assistantSaveSettingTitle => 'Siri puede guardar';
+
+  @override
+  String get assistantSaveSettingSub =>
+      'Lo que le dices a Siri va al cuadro del chat. Nada se guarda sin tu sí.';
+
+  @override
+  String get assistantMemorySettingTitle => 'Siri puede consultar tu memoria';
+
+  @override
+  String get assistantMemorySettingSub =>
+      'Abre la app con tu pregunta. Las respuestas salen solo de tus propios registros, con sus fuentes, y nunca con el teléfono bloqueado.';
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
@@ -35184,4 +35198,18 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get storyTasksDone => 'Hecho hoy';
+
+  @override
+  String get assistantSaveSettingTitle => 'Siri puede guardar';
+
+  @override
+  String get assistantSaveSettingSub =>
+      'Lo que le dices a Siri va al cuadro del chat. Nada se guarda sin tu sí.';
+
+  @override
+  String get assistantMemorySettingTitle => 'Siri puede consultar tu memoria';
+
+  @override
+  String get assistantMemorySettingSub =>
+      'Abre la app con tu pregunta. Las respuestas salen solo de tus propios registros, con sus fuentes, y nunca con el teléfono bloqueado.';
 }

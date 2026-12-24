@@ -16717,6 +16717,19 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get storyTasksDone => '今天完成';
+
+  @override
+  String get assistantSaveSettingTitle => '允许 Siri 保存';
+
+  @override
+  String get assistantSaveSettingSub => '你对 Siri 说的话会进入聊天输入框。未经你确认，不会保存任何内容。';
+
+  @override
+  String get assistantMemorySettingTitle => '允许 Siri 查询你的记忆';
+
+  @override
+  String get assistantMemorySettingSub =>
+      '带着你的问题打开应用。答案只来自你自己的记录并附来源，手机锁定时绝不显示。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -33432,4 +33445,17 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get storyTasksDone => '今天完成';
+
+  @override
+  String get assistantSaveSettingTitle => '允许 Siri 保存';
+
+  @override
+  String get assistantSaveSettingSub => '你对 Siri 说的话会进入聊天输入框。未经你确认，不会保存任何内容。';
+
+  @override
+  String get assistantMemorySettingTitle => '允许 Siri 查询你的记忆';
+
+  @override
+  String get assistantMemorySettingSub =>
+      '带着你的问题打开应用。答案只来自你自己的记录并附来源，手机锁定时绝不显示。';
 }

@@ -17566,6 +17566,20 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get storyTasksDone => 'Feito hoje';
+
+  @override
+  String get assistantSaveSettingTitle => 'A Siri pode salvar';
+
+  @override
+  String get assistantSaveSettingSub =>
+      'O que você diz à Siri vai para a caixa do chat. Nada é salvo sem o seu sim.';
+
+  @override
+  String get assistantMemorySettingTitle => 'A Siri pode consultar sua memória';
+
+  @override
+  String get assistantMemorySettingSub =>
+      'Abre o app com a sua pergunta. As respostas vêm só dos seus próprios registros, com as fontes, e nunca com o telefone bloqueado.';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -35130,4 +35144,18 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get storyTasksDone => 'Feito hoje';
+
+  @override
+  String get assistantSaveSettingTitle => 'A Siri pode salvar';
+
+  @override
+  String get assistantSaveSettingSub =>
+      'O que você diz à Siri vai para a caixa do chat. Nada é salvo sem o seu sim.';
+
+  @override
+  String get assistantMemorySettingTitle => 'A Siri pode consultar sua memória';
+
+  @override
+  String get assistantMemorySettingSub =>
+      'Abre o app com a sua pergunta. As respostas vêm só dos seus próprios registros, com as fontes, e nunca com o telefone bloqueado.';
 }

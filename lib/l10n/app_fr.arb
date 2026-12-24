@@ -7143,5 +7143,9 @@
   "storyHistoryNote": "Note",
   "storyHistoryWords": "Ou écrivez la correction",
   "storyTasksOpen": "À faire",
-  "storyTasksDone": "Fait aujourd’hui"
+  "storyTasksDone": "Fait aujourd’hui",
+  "assistantSaveSettingTitle": "Siri peut enregistrer",
+  "assistantSaveSettingSub": "Ce que tu dis à Siri va dans le champ du chat. Rien n'est enregistré sans ton accord.",
+  "assistantMemorySettingTitle": "Siri peut interroger ta mémoire",
+  "assistantMemorySettingSub": "Ouvre l'app avec ta question. Les réponses viennent seulement de tes propres données, avec leurs sources, et jamais quand le téléphone est verrouillé."
 }

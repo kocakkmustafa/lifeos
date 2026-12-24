@@ -17659,4 +17659,18 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get storyTasksDone => 'Fait aujourd’hui';
+
+  @override
+  String get assistantSaveSettingTitle => 'Siri peut enregistrer';
+
+  @override
+  String get assistantSaveSettingSub =>
+      'Ce que tu dis à Siri va dans le champ du chat. Rien n\'est enregistré sans ton accord.';
+
+  @override
+  String get assistantMemorySettingTitle => 'Siri peut interroger ta mémoire';
+
+  @override
+  String get assistantMemorySettingSub =>
+      'Ouvre l\'app avec ta question. Les réponses viennent seulement de tes propres données, avec leurs sources, et jamais quand le téléphone est verrouillé.';
 }

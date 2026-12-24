@@ -30482,6 +30482,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Done today'**
   String get storyTasksDone;
+
+  /// Settings, privacy: switch title, whether Siri may hand over words to save.
+  ///
+  /// In en, this message translates to:
+  /// **'Siri can save'**
+  String get assistantSaveSettingTitle;
+
+  /// Settings: subtitle of the Siri save switch.
+  ///
+  /// In en, this message translates to:
+  /// **'Words you say to Siri go into the chat box. Nothing is saved without your yes.'**
+  String get assistantSaveSettingSub;
+
+  /// Settings, privacy: switch title, whether Siri may hand over a question about the person's own records.
+  ///
+  /// In en, this message translates to:
+  /// **'Siri can ask your memory'**
+  String get assistantMemorySettingTitle;
+
+  /// Settings: subtitle of the Siri memory question switch.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens the app with your question. Answers come only from your own records, with their sources, and never while the phone is locked.'**
+  String get assistantMemorySettingSub;
 }
 
 class _AppLocalizationsDelegate
