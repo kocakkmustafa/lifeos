@@ -95,7 +95,7 @@ sınırı, bütün hesapların ortak bütçesi ve aynı kimlikle tekrar. Sonra a
 `supabase/local/load_shapes.py` (L2-146) kendi geçici kümesinde, her uydurma istemci ayrı bir bağlantı olarak, AI geçidinin
 yolunu (ayır, tahmin, sağlayıcı yerine bekleme, kapat) ve şifreli eşitleme yazımını gerçek sunucu fonksiyonlarıyla yürür.
 Üç biçim: `steady` (sınırların çok altında, hiçbir şey reddedilmez), `spike` (aynı anda, toplam açık istek sınırının üstünde:
-fazlası belgelenmiş yanıtla reddedilir, sınırdan fazla açık istek olmaz), `ramp` (istemciler tek tek katılır, günün bütçesi
+fazlası belgelenmiş yanıtla reddedilir, sınırdan fazla açık istek olmaz; çağrısı süren bir hesabın ikinci isteğine ayrıca bir kez bilerek 3 saniyelik bekleme söylendiği görülür), `ramp` (istemciler tek tek katılır, günün bütçesi
 dolunca fazlası reddedilir, bütçe aşılmaz). İki kesinti: `cut` (bağlantı sağlayıcı beklerken kopar; açık istekler kapatma
 işiyle bir kez, tahminiyle ücretlenir) ve `crash` (sunucu süreci yük altında öldürülür ve yeniden başlar; istemcinin duyduğu
 ile sunucunun tuttuğu uyuşur, defterler sıfırda kapanır). Sayılar ve son durumlarla yargılanır, sürelerle değil; süreler ve

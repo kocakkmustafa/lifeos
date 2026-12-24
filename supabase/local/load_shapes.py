@@ -277,12 +277,23 @@ class Run:
         self.check(refused > 0, f"spike: the moment really passed the limit ({refused} refused)")
         peak = self.queue_peak("spike")
         self.check(peak == 4, f"spike: at most four open requests, and four were reached (peak {peak})")
-        bad = self.db.sql("select count(*) from load_probe.log where shape = 'spike' and outcome = 'concurrent_limit'"
-                          " and retry_after is not null and retry_after not between 3 and 600")
-        self.check(bad == "0", "spike: every wait told to an account is between 3 and 600 seconds")
         stored, conflicts = seen.get(("sync", "stored"), (0, 0))[0], seen.get(("sync", "conflict"), (0, 0))[0]
         self.check(stored + conflicts == 32 and stored >= 8 and conflicts > 0,
                    f"spike: four devices on one record, {stored} stored, {conflicts} told to read again")
+        # A refusal at the shared ceiling names no wait (the gateway answers it with its fixed short
+        # one); only a refusal at the account's own place carries one. In the crowd above that case
+        # may not come up, so it is made once here on purpose: one account, a call that runs, and a
+        # second request of the same account while it runs.
+        self.go("spike-wait", 4)
+        self.finish([self.ai("spike-wait", 1, 60, 1, 0, 2.0), self.ai("spike-wait", 2, 60, 1, 0, 0, delay=0.7)])
+        waits = self.db.sql("select coalesce(string_agg(outcome || ':' || coalesce(retry_after::text, 'none'), ' '"
+                            " order by worker), '') from load_probe.log where shape = 'spike-wait'")
+        self.keep("spike-wait")
+        self.check(waits == "reserved:none concurrent_limit:3",
+                   f"spike: a second request of a busy account is told to wait 3 seconds ({waits})")
+        bad = self.db.sql("select count(*) from load_probe.log where outcome = 'concurrent_limit'"
+                          " and retry_after is not null and retry_after not between 3 and 600")
+        self.check(bad == "0", "spike: every wait told to an account is between 3 and 600 seconds")
 
     def ramp(self):
         """Ten clients join one by one until the money of the day is used: one reserve and twelve answers
@@ -330,7 +341,11 @@ class Run:
         self.go("crash", 20)
         clients = [self.ai("crash", w, 70 + w, 20, 0.05, 0.3) for w in range(1, 9)]
         clients += [self.sync("crash", 80 + w, 120 + w // 2, 200, 0.02) for w in range(4)]
-        self.db.sql(f"select pg_sleep_until('{self.moment}'::timestamptz + interval '2.5 seconds')")
+        # The process dies while a call runs: not before one is open, so the end state has something to show.
+        seen_open = self.db.sql(f"select pg_sleep_until('{self.moment}'::timestamptz + interval '2.5 seconds');"
+                                "do $$ begin for i in 1..200 loop exit when exists (select 1 from ai_gateway_private.requests"
+                                " where state = 'pending'); perform pg_sleep(0.02); end loop; end $$;"
+                                "select count(*) from ai_gateway_private.requests where state = 'pending'")
         subprocess.run([self.db.tools / "pg_ctl", "-D", self.db.dir / "pg", "-m", "immediate", "stop"],
                        env=self.db.env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True)
         self.finish(clients, may_fail=True)
@@ -338,7 +353,7 @@ class Run:
         seen = self.counts("crash")
         open_now = int(self.db.sql("select count(*) from ai_gateway_private.requests where state = 'pending'"))
         writes = seen.get(("sync", "stored"), (0, 0))[0]
-        self.check(open_now > 0 and writes > 0, f"crash: the server died with {open_now} requests open and after {writes} writes")
+        self.check(open_now > 0 and writes > 0, f"crash: the server died with {open_now} requests open (seen just before: {seen_open.split()[-1]}) and after {writes} writes")
         wrong = self.books()
         self.check(not wrong, f"crash: client and server agree after the restart {wrong[:3]}")
         closed = self.close_left_open()
@@ -349,7 +364,7 @@ class Run:
 
 def prepare(db):
     db.sql(PROBE)
-    accounts = list(range(1, 9)) + list(range(21, 34)) + list(range(41, 51)) + list(range(61, 67)) + list(range(71, 79))
+    accounts = list(range(1, 9)) + list(range(21, 34)) + list(range(41, 51)) + list(range(60, 67)) + list(range(71, 79))
     records = list(range(100, 102)) + [110] + list(range(120, 122))
     db.sql("".join(
         f"insert into auth.users(id,email,created_at) values ('{u}','load{n}@example.test',now() - interval '1 day');"
