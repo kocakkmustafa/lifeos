@@ -6358,6 +6358,43 @@ class AppLocalizationsKo extends AppLocalizations {
   String get memoryFactKept => '내 기록에서 학습 · 메모리에 있음, 여기서 지울 수 있음';
 
   @override
+  String get memoryChatKnowsNothing => '아직 당신에 대해 배운 것이 없어요.';
+
+  @override
+  String get memoryChatKnows => '당신에 대해 아는 것:';
+
+  @override
+  String memoryChatForgetAsk(String fact) {
+    return '이것을 잊을까요? “$fact”';
+  }
+
+  @override
+  String memoryChatCorrectAsk(String fact, String words) {
+    return '“$fact”을(를) “$words”(으)로 바꿀까요?';
+  }
+
+  @override
+  String get memoryChatChoose => '여러 항목이 해당돼요. 어느 것을 말씀하시나요?';
+
+  @override
+  String get memoryChatDone => '완료했어요. 변경 사항은 메모리 화면에 표시돼요.';
+
+  @override
+  String get memoryChatNotFound => '아는 것 중 이 말에 해당하는 것이 없어요. 아무것도 바뀌지 않았어요.';
+
+  @override
+  String get memoryChatFailed => '저장할 수 없었어요. 아무것도 바뀌지 않았어요.';
+
+  @override
+  String get memoryChatUnchanged => '알겠어요, 아무것도 바뀌지 않았어요.';
+
+  @override
+  String get memoryChatForget => '잊기';
+
+  @override
+  String get memoryChatChange => '바꾸기';
+
+  @override
   String get settingsMentorSaveButton => '말투 선택';
 
   @override

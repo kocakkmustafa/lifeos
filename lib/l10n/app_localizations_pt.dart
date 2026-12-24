@@ -6549,6 +6549,45 @@ class AppLocalizationsPt extends AppLocalizations {
       'Aprendido com seus registros · na memória, pode apagar aqui';
 
   @override
+  String get memoryChatKnowsNothing => 'Ainda não aprendi nada sobre você.';
+
+  @override
+  String get memoryChatKnows => 'Isto é o que sei sobre você:';
+
+  @override
+  String memoryChatForgetAsk(String fact) {
+    return 'Esquecer isto? “$fact”';
+  }
+
+  @override
+  String memoryChatCorrectAsk(String fact, String words) {
+    return 'Mudar “$fact” para “$words”?';
+  }
+
+  @override
+  String get memoryChatChoose =>
+      'Várias coisas correspondem. Qual você quer dizer?';
+
+  @override
+  String get memoryChatDone => 'Pronto. A mudança aparece na tela de memória.';
+
+  @override
+  String get memoryChatNotFound =>
+      'Nada do que sei corresponde a essas palavras. Nada mudou.';
+
+  @override
+  String get memoryChatFailed => 'Não foi possível salvar. Nada mudou.';
+
+  @override
+  String get memoryChatUnchanged => 'Tudo bem, nada mudou.';
+
+  @override
+  String get memoryChatForget => 'Esquecer';
+
+  @override
+  String get memoryChatChange => 'Mudar';
+
+  @override
   String get settingsMentorSaveButton => 'Selecione um estilo';
 
   @override
@@ -23899,6 +23938,45 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get memoryFactKept =>
       'Aprendido com seus registros · na memória, pode apagar aqui';
+
+  @override
+  String get memoryChatKnowsNothing => 'Ainda não aprendi nada sobre você.';
+
+  @override
+  String get memoryChatKnows => 'Isto é o que sei sobre você:';
+
+  @override
+  String memoryChatForgetAsk(String fact) {
+    return 'Esquecer isto? “$fact”';
+  }
+
+  @override
+  String memoryChatCorrectAsk(String fact, String words) {
+    return 'Mudar “$fact” para “$words”?';
+  }
+
+  @override
+  String get memoryChatChoose =>
+      'Várias coisas correspondem. Qual você quer dizer?';
+
+  @override
+  String get memoryChatDone => 'Pronto. A mudança aparece na tela de memória.';
+
+  @override
+  String get memoryChatNotFound =>
+      'Nada do que sei corresponde a essas palavras. Nada mudou.';
+
+  @override
+  String get memoryChatFailed => 'Não foi possível salvar. Nada mudou.';
+
+  @override
+  String get memoryChatUnchanged => 'Tudo bem, nada mudou.';
+
+  @override
+  String get memoryChatForget => 'Esquecer';
+
+  @override
+  String get memoryChatChange => 'Mudar';
 
   @override
   String get settingsMentorSaveButton => 'Selecione um estilo';

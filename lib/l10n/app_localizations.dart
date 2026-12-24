@@ -11767,6 +11767,72 @@ abstract class AppLocalizations {
   /// **'Learned from your records · in memory, you can erase it here'**
   String get memoryFactKept;
 
+  /// Chat answer to 'what do you know about me' when memory holds nothing.
+  ///
+  /// In en, this message translates to:
+  /// **'I have not learned anything about you yet.'**
+  String get memoryChatKnowsNothing;
+
+  /// Chat answer heading before the list of facts memory holds.
+  ///
+  /// In en, this message translates to:
+  /// **'What I know about you:'**
+  String get memoryChatKnows;
+
+  /// Dialog before one memory fact is forgotten from the chat.
+  ///
+  /// In en, this message translates to:
+  /// **'Forget this? “{fact}”'**
+  String memoryChatForgetAsk(String fact);
+
+  /// Dialog before one memory fact gets new words from the chat.
+  ///
+  /// In en, this message translates to:
+  /// **'Change “{fact}” to “{words}”?'**
+  String memoryChatCorrectAsk(String fact, String words);
+
+  /// Dialog title: several memory facts fit the words of the chat.
+  ///
+  /// In en, this message translates to:
+  /// **'Several things fit. Which one do you mean?'**
+  String get memoryChatChoose;
+
+  /// Chat answer after a memory change was written.
+  ///
+  /// In en, this message translates to:
+  /// **'Done. The memory screen shows the change.'**
+  String get memoryChatDone;
+
+  /// Chat answer: no memory fact fits the words.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing I know fits these words. Nothing changed.'**
+  String get memoryChatNotFound;
+
+  /// Chat answer: the memory change was not written.
+  ///
+  /// In en, this message translates to:
+  /// **'That could not be saved. Nothing changed.'**
+  String get memoryChatFailed;
+
+  /// Chat answer after the person said no or closed the dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'All right, nothing changed.'**
+  String get memoryChatUnchanged;
+
+  /// Button: forget the memory fact.
+  ///
+  /// In en, this message translates to:
+  /// **'Forget'**
+  String get memoryChatForget;
+
+  /// Button: change the memory fact.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get memoryChatChange;
+
   /// No description provided for @settingsMentorSaveButton.
   ///
   /// In en, this message translates to:

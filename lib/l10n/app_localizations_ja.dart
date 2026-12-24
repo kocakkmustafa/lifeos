@@ -6349,6 +6349,43 @@ class AppLocalizationsJa extends AppLocalizations {
   String get memoryFactKept => 'あなたの記録から学習 · 記憶にあります。ここで削除できます';
 
   @override
+  String get memoryChatKnowsNothing => 'まだあなたについて何も学んでいません。';
+
+  @override
+  String get memoryChatKnows => 'あなたについて知っていること:';
+
+  @override
+  String memoryChatForgetAsk(String fact) {
+    return 'これを忘れますか?「$fact」';
+  }
+
+  @override
+  String memoryChatCorrectAsk(String fact, String words) {
+    return '「$fact」を「$words」に変更しますか?';
+  }
+
+  @override
+  String get memoryChatChoose => '当てはまるものが複数あります。どれのことですか?';
+
+  @override
+  String get memoryChatDone => '完了しました。変更はメモリ画面に表示されます。';
+
+  @override
+  String get memoryChatNotFound => 'この言葉に当てはまるものはありません。何も変わっていません。';
+
+  @override
+  String get memoryChatFailed => '保存できませんでした。何も変わっていません。';
+
+  @override
+  String get memoryChatUnchanged => 'わかりました。何も変わっていません。';
+
+  @override
+  String get memoryChatForget => '忘れる';
+
+  @override
+  String get memoryChatChange => '変更';
+
+  @override
   String get settingsMentorSaveButton => '話し方を選択';
 
   @override

@@ -6523,6 +6523,45 @@ class AppLocalizationsHi extends AppLocalizations {
       'आपके रिकॉर्ड से सीखा · स्मृति में, आप इसे यहाँ मिटा सकते हैं';
 
   @override
+  String get memoryChatKnowsNothing =>
+      'मैंने अभी तक आपके बारे में कुछ नहीं सीखा है।';
+
+  @override
+  String get memoryChatKnows => 'मैं आपके बारे में यह जानता हूँ:';
+
+  @override
+  String memoryChatForgetAsk(String fact) {
+    return 'इसे भूल जाऊँ? “$fact”';
+  }
+
+  @override
+  String memoryChatCorrectAsk(String fact, String words) {
+    return '“$fact” को “$words” में बदलूँ?';
+  }
+
+  @override
+  String get memoryChatChoose => 'कई चीज़ें मेल खाती हैं। आपका मतलब किससे है?';
+
+  @override
+  String get memoryChatDone => 'हो गया। बदलाव मेमोरी स्क्रीन पर दिखता है।';
+
+  @override
+  String get memoryChatNotFound =>
+      'मेरी जानकारी में कुछ भी इन शब्दों से मेल नहीं खाता। कुछ नहीं बदला।';
+
+  @override
+  String get memoryChatFailed => 'सहेजा नहीं जा सका। कुछ नहीं बदला।';
+
+  @override
+  String get memoryChatUnchanged => 'ठीक है, कुछ नहीं बदला।';
+
+  @override
+  String get memoryChatForget => 'भूल जाएँ';
+
+  @override
+  String get memoryChatChange => 'बदलें';
+
+  @override
   String get settingsMentorSaveButton => 'शैली चुनें';
 
   @override

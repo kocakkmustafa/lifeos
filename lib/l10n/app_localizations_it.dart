@@ -6576,6 +6576,47 @@ class AppLocalizationsIt extends AppLocalizations {
       'Appreso dalle tue voci · in memoria, puoi cancellarlo qui';
 
   @override
+  String get memoryChatKnowsNothing =>
+      'Non ho ancora imparato niente su di te.';
+
+  @override
+  String get memoryChatKnows => 'Ecco cosa so di te:';
+
+  @override
+  String memoryChatForgetAsk(String fact) {
+    return 'Dimentico questo? “$fact”';
+  }
+
+  @override
+  String memoryChatCorrectAsk(String fact, String words) {
+    return 'Cambiare “$fact” in “$words”?';
+  }
+
+  @override
+  String get memoryChatChoose => 'Corrispondono più elementi. Quale intendi?';
+
+  @override
+  String get memoryChatDone =>
+      'Fatto. La modifica è visibile nella schermata della memoria.';
+
+  @override
+  String get memoryChatNotFound =>
+      'Niente di ciò che so corrisponde a queste parole. Non è cambiato nulla.';
+
+  @override
+  String get memoryChatFailed =>
+      'Non è stato possibile salvare. Non è cambiato nulla.';
+
+  @override
+  String get memoryChatUnchanged => 'Va bene, non è cambiato nulla.';
+
+  @override
+  String get memoryChatForget => 'Dimentica';
+
+  @override
+  String get memoryChatChange => 'Cambia';
+
+  @override
   String get settingsMentorSaveButton => 'Seleziona uno stile';
 
   @override
