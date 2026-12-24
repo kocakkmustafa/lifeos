@@ -8,6 +8,7 @@ import 'package:lifeos/application/story/kinds/expense_kind.dart';
 import 'package:lifeos/application/story/kinds/measure_kind.dart';
 import 'package:lifeos/application/story/story_commit.dart';
 import 'package:lifeos/application/story/story_kinds.dart';
+import 'package:lifeos/application/story/story_merge.dart' as merge_lib;
 import 'package:lifeos/domain/story/story_pipeline.dart';
 import 'package:lifeos/domain/story/story_types.dart';
 import 'package:lifeos/features/story/confirm_strip.dart';
@@ -308,5 +309,147 @@ void main() {
     final log = strip.logOf('acct:a');
     expect(log.where((e) => e['e'] == 'fix'), hasLength(1));
     expect(log.where((e) => e['e'] == 'in'), hasLength(2));
+  });
+  test('a keep before the revive adds to the kept log of the owner, never '
+      'replaces it', () async {
+    final old = newStrip();
+    addTearDown(old.dispose);
+    await old.add(water(), ownerRef: 'acct:a');
+    final stored = old.logOf('acct:a');
+
+    final strip = newStrip();
+    addTearDown(strip.dispose);
+    await strip.add(coffee('in2'), ownerRef: 'acct:a');
+    final log = strip.logWith('acct:a', [...stored, ...old.logOf('acct:b')]);
+    final inputs = [
+      for (final e in log)
+        if (e['e'] == 'in') (e['i']! as Map)['id'],
+    ];
+    expect(inputs, ['in1', 'in2']);
+    // An input this session holds is taken from this session only.
+    await strip.add(water(), ownerRef: 'acct:a');
+    expect(
+      strip.logWith('acct:a', stored).where((e) => e['e'] == 'in'),
+      hasLength(2),
+    );
+  });
+
+  test('a long log takes settled items off the strip with their entries: '
+      'every item left has its input in the log', () async {
+    final strip = newStrip();
+    addTearDown(strip.dispose);
+    for (var n = 0; n < ConfirmStrip.maxLog ~/ 2 + 5; n++) {
+      await strip.add(coffee('c$n'), ownerRef: 'acct:a');
+      strip.drop(strip.items.last.itemId);
+    }
+    final inputs = {
+      for (final e in strip.logOf('acct:a'))
+        if (e['e'] == 'in') (e['i']! as Map)['id'],
+    };
+    for (final i in strip.items) {
+      expect(inputs, contains(i.input.inputId), reason: i.itemId);
+    }
+  });
+
+  test('a save that ends after the page closed is still kept', () async {
+    final strip = newStrip();
+    await strip.add(water(), ownerRef: 'acct:a');
+    final id = strip.items.single.itemId;
+    gate.hold = Completer<void>();
+    final saving = strip.choose(id, ownerRefNow: 'acct:a');
+    strip.dispose();
+    gate.hold!.complete();
+    await saving;
+    expect(strip.logOf('acct:a').where((e) => e['e'] == 'saved'), hasLength(1));
+  });
+
+  group('while a revive runs', () {
+    late Completer<void> release;
+    late bool fail;
+    var calls = 0;
+    ConfirmStrip slowStrip() => ConfirmStrip(
+      commit: StoryCommit(
+        kinds: kinds,
+        activeOwner: () => 'acct:a',
+        isUndone: (j) async => gate.undone.contains(j),
+        gate: () => gate,
+      ),
+      kinds: kinds,
+      clock: () => now,
+      merge:
+          (
+            open,
+            incoming, {
+            required kinds,
+            required ownerRef,
+            required now,
+          }) async {
+            // The second merge waits (or fails): the person acts meanwhile.
+            if (++calls == 2) {
+              await release.future;
+              if (fail) throw StateError('read failed');
+            }
+            return merge_lib.mergeIncoming(
+              open,
+              incoming,
+              kinds: kinds,
+              ownerRef: ownerRef,
+              now: now,
+            );
+          },
+    );
+    setUp(() {
+      calls = 0;
+      fail = false;
+      release = Completer<void>();
+    });
+
+    Future<List<Map<String, Object?>>> keptLog() async {
+      final old = newStrip();
+      addTearDown(old.dispose);
+      await old.add(coffee('in1'), ownerRef: 'acct:a');
+      await old.add(water(id: 'in2'), ownerRef: 'acct:a');
+      old.fix(old.items.first.itemId, 'note', 'kept');
+      return old.logOf('acct:a');
+    }
+
+    test('an item built again is busy until the replay ends: a tap cannot '
+        'act on a state the replay has not finished', () async {
+      final log = await keptLog();
+      final strip = slowStrip();
+      addTearDown(strip.dispose);
+      final reviving = strip.revive(log);
+      await pumpEventQueue();
+      final id = strip.items.first.itemId;
+      expect(strip.isBusy(id), isTrue);
+      strip.fix(id, 'note', 'live');
+      strip.drop(id);
+      release.complete();
+      await reviving;
+      expect(strip.isBusy(id), isFalse);
+      expect(strip.item(id)!.state, StripItemState.open);
+      final note = strip
+          .item(id)!
+          .proposal
+          .fields
+          .where((f) => f.key == 'note');
+      expect(note.map((f) => f.value), isNot(contains('live')));
+      expect(strip.logOf('acct:a').where((e) => e['e'] == 'drop'), isEmpty);
+    });
+
+    test(
+      'a replay step that fails keeps what was replayed in the log',
+      () async {
+        final log = await keptLog();
+        final strip = slowStrip();
+        addTearDown(strip.dispose);
+        final reviving = strip.revive(log);
+        await pumpEventQueue();
+        fail = true;
+        release.complete();
+        await expectLater(reviving, throwsStateError);
+        expect(strip.logOf('acct:a'), hasLength(log.length));
+      },
+    );
   });
 }

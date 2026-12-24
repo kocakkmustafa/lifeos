@@ -15,6 +15,7 @@ import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/features/brain/integrations/capture_services.dart';
 import 'package:lifeos/features/chat/chat_page.dart';
 import 'package:lifeos/features/chat/chat_pending_store.dart';
+import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/features/chat/chat_raw_drafts.dart';
 import 'package:lifeos/features/finance/providers/finance_planning_providers.dart';
 import 'package:lifeos/features/today/domain/ai_answer_sources.dart';
@@ -242,6 +243,14 @@ void main() {
       expect(await drafts.add(_sent('a')), isFalse);
     });
 
+    test('nothing is written while data is being erased', () async {
+      final d = _Device();
+      addTearDown(BackupLifecycle.debugResetForTesting);
+      final ok = await BackupLifecycle.wipe(() => d.drafts.add(_sent('a')));
+      expect(ok, isFalse);
+      expect(d.values, isEmpty);
+    });
+
     test('two changes at once both stay', () async {
       final d = _Device();
       await Future.wait([d.drafts.add(_sent('a')), d.drafts.add(_sent('b'))]);
@@ -390,6 +399,27 @@ void main() {
     await d.drafts.add(_sent(note.id.replaceAll('~note', ''), text: text));
     await _pump(t, d, ai: false);
     expect(d.notes.load(), hasLength(1));
+    expect(d.state.drafts, isEmpty);
+  });
+
+  testWidgets('AI off, a draft of another day is not read as today: it '
+      'waits as a note of its own day', (t) async {
+    final d = _Device();
+    final at = DateTime.now().subtract(const Duration(days: 2));
+    await d.drafts.add(
+      RawDraft(
+        id: 'old',
+        origin: RawDraftOrigin.typed,
+        ownerRef: 'guest',
+        at: at,
+        text: '500 ml su içtim',
+      ),
+    );
+    await _pump(t, d, ai: false);
+    expect(find.text('Onayla'), findsNothing);
+    final note = d.notes.load().single;
+    expect(note.text, '500 ml su içtim');
+    expect(note.createdAt, at);
     expect(d.state.drafts, isEmpty);
   });
 

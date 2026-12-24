@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 
 /// L2-056 — raw drafts of the chat: what the person gave that is not worked
@@ -200,6 +201,8 @@ class ChatRawDraftStore {
     final done = Completer<bool>();
     _queue = _queue.then((_) async {
       try {
+        // Data is being erased: nothing is written back under it.
+        if (BackupLifecycle.isWiping) return done.complete(false);
         final next = change(load(scope: s));
         if (next == null) return done.complete(true);
         final key = HiveService.chatRawDraftsKeyFor(s);

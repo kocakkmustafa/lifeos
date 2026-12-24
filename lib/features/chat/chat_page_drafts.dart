@@ -29,6 +29,16 @@ class _Drafts {
   /// late answer of the old account goes to its own place).
   final ownerScope = <String, String>{};
 
+  /// Owners whose kept strip log this page has revived (before that a keep
+  /// adds to the kept log instead of replacing it).
+  final revived = <String>{};
+
+  /// When each sent draft was written (its words are read on that day).
+  final atOf = <String, DateTime>{};
+
+  /// A resume was asked for while one ran (an account switch).
+  bool resumeAgain = false;
+
   /// Words of the field came from dictation.
   bool voice = false;
 
@@ -46,6 +56,7 @@ class _Drafts {
     marked.clear();
     wrote.clear();
     photos.clear();
+    atOf.clear();
     voice = false;
     composerTimer?.cancel();
   }
@@ -58,6 +69,12 @@ class _Drafts {
 /// as "may already be saved". The text being written and the chosen photos
 /// come back after a cut too, always in the account they were given in.
 extension _ChatDrafts on _ChatPageState {
+  /// L2-056: when the raw draft of this flow was written (null: now).
+  DateTime? get _draftAt {
+    final id = Zone.current[#chatDraft] as String?;
+    return id == null ? null : _drafts.atOf[id];
+  }
+
   /// L2-056: the id of the pending note a raw draft leaves (AI off), so a
   /// draft worked off again after a cut never leaves a second note.
   String? get _draftNoteId {
@@ -78,7 +95,15 @@ extension _ChatDrafts on _ChatPageState {
       strip.onKept = (owner) {
         final scope = _drafts.ownerScope[owner];
         if (scope == null || BackupLifecycle.isWiping) return;
-        unawaited(_draftStore.setStrip(strip.logOf(owner), scope: scope));
+        final store = _draftStore;
+        final kept = store.load(scope: scope);
+        // Another account's place that holds nothing was erased (or never
+        // kept anything): nothing is written there again.
+        if (scope != store.scopeNow && kept.isEmpty) return;
+        final log = _drafts.revived.contains(owner)
+            ? strip.logOf(owner)
+            : strip.logWith(owner, kept.strip);
+        unawaited(store.setStrip(log, scope: scope));
       };
     }
     WidgetsBinding.instance.addPostFrameCallback((_) => _resumeDrafts());
@@ -314,11 +339,16 @@ extension _ChatDrafts on _ChatPageState {
   /// Works off the drafts of the account of now that a cut left: the text
   /// of the field, the chosen photos, the strip, then each sent text once.
   Future<void> _resumeDrafts() async {
-    if (!mounted || _drafts.resuming || BackupLifecycle.isWiping) return;
+    if (!mounted || BackupLifecycle.isWiping) return;
+    if (_drafts.resuming) {
+      _drafts.resumeAgain = true;
+      return;
+    }
     final store = _draftStore;
     final scope = store.scopeNow;
     final owner = currentCaptureOwnerRef();
     final st = store.load(scope: scope);
+    if (st.strip.isEmpty) _drafts.revived.add(owner);
     if (st.isEmpty) return;
     _drafts.resuming = true;
     final epoch = _epoch;
@@ -345,6 +375,7 @@ extension _ChatDrafts on _ChatPageState {
             if (e['w'] == owner) e,
         ]);
         if (gone()) return;
+        _drafts.revived.add(owner);
         strip.onKept?.call(owner);
       }
       for (final d in mine.where((d) => d.origin != RawDraftOrigin.photo)) {
@@ -354,7 +385,16 @@ extension _ChatDrafts on _ChatPageState {
           await _maybeSaved(d, scope);
           continue;
         }
+        // Words of another day with AI off: the local reading knows only
+        // today, so the draft waits as a note of its own day.
+        if (!_sameDay(d.at) && !await _aiOn()) {
+          if (gone()) return;
+          await _draftToNote(d, scope);
+          continue;
+        }
+        if (gone()) return;
         _drafts.scopeOf[d.id] = scope;
+        _drafts.atOf[d.id] = d.at;
         _drafts.handling.add(d.id);
         try {
           await _later(
@@ -369,8 +409,27 @@ extension _ChatDrafts on _ChatPageState {
       }
     } finally {
       _drafts.resuming = false;
+      if (_drafts.resumeAgain) {
+        _drafts.resumeAgain = false;
+        WidgetsBinding.instance.addPostFrameCallback((_) => _resumeDrafts());
+      }
     }
     _settleDrafts();
+  }
+
+  bool _sameDay(DateTime at) {
+    final now = ref.read(clockProvider).now();
+    return at.year == now.year && at.month == now.month && at.day == now.day;
+  }
+
+  /// The draft becomes a pending note of the day it was written; it goes
+  /// only when the note is kept.
+  Future<void> _draftToNote(RawDraft d, String scope) async {
+    final ok = await ref
+        .read(chatPendingNotesProvider.notifier)
+        .add(d.text, id: '${d.id}~note', now: d.at);
+    if (!mounted || !ok) return;
+    await _draftStore.remove(d.id, scope: scope);
   }
 
   /// A draft whose card had begun to write: it may already be saved. It
