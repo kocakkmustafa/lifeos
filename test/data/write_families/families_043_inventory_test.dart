@@ -50,6 +50,13 @@ const _allowed = <String, (int, int, String)>{
     0,
     'gate: profile, transaction insert/edit/soft delete, asset, import run',
   ),
+  // The expense of a story: the insert is the body of `gate.run` itself (one
+  // TxWrite with owner, origin and idempotency key), not of financeGateWrite.
+  'lib/data/repositories/write/finance_story_expense_store.dart': (
+    1,
+    0,
+    'gate: one journaled movement of a story, inside gate.run',
+  ),
   // The gate's own families: restore is called only by the gate's undo,
   // inside its transaction.
   'lib/data/write_families/families_043.dart': (
