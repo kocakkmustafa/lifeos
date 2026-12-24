@@ -14030,6 +14030,76 @@ class AppLocalizationsPl extends AppLocalizations {
   String get mcpUnavailable => 'Serwer połączeń nie jest jeszcze gotowy.';
 
   @override
+  String get mcpApproveTitle => 'Prośba o dostęp';
+
+  @override
+  String mcpApproveWho(String client, String host) {
+    return '$client prosi o odczyt podsumowania Twoich wpisów. Odpowiedź trafi do $host.';
+  }
+
+  @override
+  String get mcpPeriodLabel => 'Dane z ostatnich';
+
+  @override
+  String get mcpApproveSample => 'Przykład tego, co otrzyma';
+
+  @override
+  String get mcpApproveSampleEmpty =>
+      'W tych obszarach w tym okresie nie ma nic.';
+
+  @override
+  String mcpApproveKinds(String kinds) {
+    return 'Co zostanie udostępnione, dzień po dniu: $kinds.';
+  }
+
+  @override
+  String get mcpApprovePatterns =>
+      'Także wzorce znalezione między nimi w tym okresie.';
+
+  @override
+  String get mcpApproveSampleFailed =>
+      'Nie udało się przygotować podsumowania, więc teraz nie można niczego udostępnić.';
+
+  @override
+  String mcpApproveEnds(String client) {
+    return 'Dostęp kończy się 15 minut po tym, jak $client go odbierze, a od razu, gdy go cofniesz.';
+  }
+
+  @override
+  String get mcpApproveHealthNote =>
+      'Dane z Apple Zdrowie ani Health Connect nigdy nie są udostępniane.';
+
+  @override
+  String get mcpApproveIrreversible =>
+      'Tego, co aplikacja już odczytała, nie da się cofnąć.';
+
+  @override
+  String get mcpApproveAllow => 'Zezwól';
+
+  @override
+  String get mcpApproveDeny => 'Odmów';
+
+  @override
+  String mcpApproveDone(String client) {
+    return 'Dostęp przyznany. Możesz wrócić do $client.';
+  }
+
+  @override
+  String get mcpApproveRefused =>
+      'Nie można odpowiedzieć na tę prośbę: aplikacja, która ją wysłała, jest nieznana lub link jest niepełny.';
+
+  @override
+  String get mcpApproveConsent =>
+      'Najpierw zezwól w ustawieniach prywatności na dostęp aplikacji zewnętrznych.';
+
+  @override
+  String get mcpServerAddress => 'Adres dla Twojej aplikacji AI';
+
+  @override
+  String get mcpServerAddressHint =>
+      'Dodaj ten adres w swojej aplikacji AI. Za każdym razem poprosi tutaj o Twoją zgodę.';
+
+  @override
   String get aiReportEmailAction => 'Wyślij do pomocy e-mailem';
 
   @override

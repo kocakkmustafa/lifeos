@@ -14076,6 +14076,76 @@ class AppLocalizationsIt extends AppLocalizations {
   String get mcpUnavailable => 'Il server di connessione non è ancora pronto.';
 
   @override
+  String get mcpApproveTitle => 'Richiesta di accesso';
+
+  @override
+  String mcpApproveWho(String client, String host) {
+    return '$client chiede di leggere un riepilogo dei tuoi dati. La risposta va a $host.';
+  }
+
+  @override
+  String get mcpPeriodLabel => 'Dati degli ultimi';
+
+  @override
+  String get mcpApproveSample => 'Esempio di ciò che riceve';
+
+  @override
+  String get mcpApproveSampleEmpty =>
+      'Niente in queste aree per questo periodo.';
+
+  @override
+  String mcpApproveKinds(String kinds) {
+    return 'Cosa viene condiviso, giorno per giorno: $kinds.';
+  }
+
+  @override
+  String get mcpApprovePatterns =>
+      'Anche gli schemi trovati tra loro in questo periodo.';
+
+  @override
+  String get mcpApproveSampleFailed =>
+      'Non è stato possibile preparare il riepilogo, quindi ora non si può condividere nulla.';
+
+  @override
+  String mcpApproveEnds(String client) {
+    return 'L\'accesso termina 15 minuti dopo che $client lo ha ritirato, e subito se lo revochi.';
+  }
+
+  @override
+  String get mcpApproveHealthNote =>
+      'I dati di Apple Salute o Health Connect non vengono mai condivisi.';
+
+  @override
+  String get mcpApproveIrreversible =>
+      'Ciò che l\'app ha già letto non può essere ripreso.';
+
+  @override
+  String get mcpApproveAllow => 'Consenti';
+
+  @override
+  String get mcpApproveDeny => 'Rifiuta';
+
+  @override
+  String mcpApproveDone(String client) {
+    return 'Accesso concesso. Puoi tornare a $client.';
+  }
+
+  @override
+  String get mcpApproveRefused =>
+      'Impossibile rispondere a questa richiesta: l\'app che l\'ha inviata non è nota o il link è incompleto.';
+
+  @override
+  String get mcpApproveConsent =>
+      'Prima consenti l\'accesso alle app esterne nelle impostazioni della privacy.';
+
+  @override
+  String get mcpServerAddress => 'Indirizzo per la tua app di IA';
+
+  @override
+  String get mcpServerAddressHint =>
+      'Aggiungi questo indirizzo nella tua app di IA. Ti chiederà qui l\'approvazione ogni volta.';
+
+  @override
   String get aiReportEmailAction => 'Invia al supporto via e-mail';
 
   @override

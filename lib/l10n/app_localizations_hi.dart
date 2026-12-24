@@ -13963,6 +13963,75 @@ class AppLocalizationsHi extends AppLocalizations {
   String get mcpUnavailable => 'कनेक्शन सर्वर अभी तैयार नहीं है।';
 
   @override
+  String get mcpApproveTitle => 'पहुँच का अनुरोध';
+
+  @override
+  String mcpApproveWho(String client, String host) {
+    return '$client आपके रिकॉर्ड का सारांश पढ़ना चाहता है। जवाब $host पर जाता है।';
+  }
+
+  @override
+  String get mcpPeriodLabel => 'पिछले इतने दिनों का डेटा';
+
+  @override
+  String get mcpApproveSample => 'उसे क्या मिलेगा, इसका नमूना';
+
+  @override
+  String get mcpApproveSampleEmpty =>
+      'इस अवधि में इन क्षेत्रों में कुछ नहीं है।';
+
+  @override
+  String mcpApproveKinds(String kinds) {
+    return 'दिन-ब-दिन जो साझा होगा: $kinds.';
+  }
+
+  @override
+  String get mcpApprovePatterns => 'इस अवधि में इनके बीच मिले पैटर्न भी।';
+
+  @override
+  String get mcpApproveSampleFailed =>
+      'सारांश नहीं बन सका, इसलिए अभी कुछ भी साझा नहीं किया जा सकता।';
+
+  @override
+  String mcpApproveEnds(String client) {
+    return '$client के इसे लेने के 15 मिनट बाद पहुँच खत्म हो जाती है, और आप रद्द करें तो तुरंत।';
+  }
+
+  @override
+  String get mcpApproveHealthNote =>
+      'Apple Health या Health Connect का डेटा कभी साझा नहीं होता।';
+
+  @override
+  String get mcpApproveIrreversible =>
+      'ऐप जो पहले पढ़ चुका है, उसे वापस नहीं लिया जा सकता।';
+
+  @override
+  String get mcpApproveAllow => 'अनुमति दें';
+
+  @override
+  String get mcpApproveDeny => 'मना करें';
+
+  @override
+  String mcpApproveDone(String client) {
+    return 'पहुँच दे दी गई। आप $client पर लौट सकते हैं।';
+  }
+
+  @override
+  String get mcpApproveRefused =>
+      'इस अनुरोध का जवाब नहीं दिया जा सकता: भेजने वाला ऐप ज्ञात नहीं है या लिंक अधूरा है।';
+
+  @override
+  String get mcpApproveConsent =>
+      'पहले अपनी गोपनीयता सेटिंग में बाहरी ऐप्स को पहुँच की अनुमति दें।';
+
+  @override
+  String get mcpServerAddress => 'आपके AI ऐप के लिए पता';
+
+  @override
+  String get mcpServerAddressHint =>
+      'यह पता अपने AI ऐप में जोड़ें। फिर वह हर बार यहाँ आपकी मंज़ूरी माँगेगा।';
+
+  @override
   String get aiReportEmailAction => 'ईमेल से सपोर्ट को भेजें';
 
   @override

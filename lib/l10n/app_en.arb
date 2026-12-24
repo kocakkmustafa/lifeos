@@ -6840,6 +6840,55 @@
     }
   },
   "mcpUnavailable": "The connection server is not ready yet.",
+  "mcpApproveTitle": "Access request",
+  "mcpApproveWho": "{client} asks to read a summary of your records. The answer goes to {host}.",
+  "@mcpApproveWho": {
+    "placeholders": {
+      "client": {
+        "type": "String"
+      },
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "mcpPeriodLabel": "Data from the last",
+  "mcpApproveSample": "Sample of what it gets",
+  "mcpApproveSampleEmpty": "Nothing in these areas for this period.",
+  "mcpApproveKinds": "What goes, day by day: {kinds}.",
+  "@mcpApproveKinds": {
+    "placeholders": {
+      "kinds": {
+        "type": "String"
+      }
+    }
+  },
+  "mcpApprovePatterns": "Also the patterns found between them in this period.",
+  "mcpApproveSampleFailed": "The summary could not be made, so nothing can be shared now.",
+  "mcpApproveEnds": "The access ends 15 minutes after {client} picks it up, and at once when you revoke it.",
+  "@mcpApproveEnds": {
+    "placeholders": {
+      "client": {
+        "type": "String"
+      }
+    }
+  },
+  "mcpApproveHealthNote": "Data from Apple Health or Health Connect is never shared.",
+  "mcpApproveIrreversible": "What the app has already read cannot be taken back.",
+  "mcpApproveAllow": "Allow",
+  "mcpApproveDeny": "Deny",
+  "mcpApproveDone": "Access given. You can go back to {client}.",
+  "@mcpApproveDone": {
+    "placeholders": {
+      "client": {
+        "type": "String"
+      }
+    }
+  },
+  "mcpApproveRefused": "This request cannot be answered: the app that sent it is not known, or the link is incomplete.",
+  "mcpApproveConsent": "First allow access for outside apps in your privacy settings.",
+  "mcpServerAddress": "Address for your AI app",
+  "mcpServerAddressHint": "Add this address in your AI app. It then asks here for your approval each time.",
   "aiReportEmailAction": "Send to support by email",
   "aiReportIncludeAnswer": "Include the answer text",
   "aiReportEmailSubject": "LifeOS AI answer report",

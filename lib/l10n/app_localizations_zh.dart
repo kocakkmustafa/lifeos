@@ -13391,6 +13391,68 @@ class AppLocalizationsZh extends AppLocalizations {
   String get mcpUnavailable => '连接服务器尚未就绪。';
 
   @override
+  String get mcpApproveTitle => '访问请求';
+
+  @override
+  String mcpApproveWho(String client, String host) {
+    return '$client 请求读取你的记录摘要。回复将发送到 $host。';
+  }
+
+  @override
+  String get mcpPeriodLabel => '数据范围：最近';
+
+  @override
+  String get mcpApproveSample => '它将收到的内容示例';
+
+  @override
+  String get mcpApproveSampleEmpty => '这段时间内这些领域没有内容。';
+
+  @override
+  String mcpApproveKinds(String kinds) {
+    return '按天分享的内容：$kinds。';
+  }
+
+  @override
+  String get mcpApprovePatterns => '以及这段时间内它们之间发现的规律。';
+
+  @override
+  String get mcpApproveSampleFailed => '无法生成摘要，因此现在无法分享任何内容。';
+
+  @override
+  String mcpApproveEnds(String client) {
+    return '$client 取走访问权 15 分钟后访问结束；你撤销时立即结束。';
+  }
+
+  @override
+  String get mcpApproveHealthNote => '来自 Apple 健康或 Health Connect 的数据绝不会被共享。';
+
+  @override
+  String get mcpApproveIrreversible => '应用已经读取的内容无法收回。';
+
+  @override
+  String get mcpApproveAllow => '允许';
+
+  @override
+  String get mcpApproveDeny => '拒绝';
+
+  @override
+  String mcpApproveDone(String client) {
+    return '已授予访问。你可以返回 $client。';
+  }
+
+  @override
+  String get mcpApproveRefused => '无法回应此请求：发送请求的应用未知，或链接不完整。';
+
+  @override
+  String get mcpApproveConsent => '请先在隐私设置中允许外部应用访问。';
+
+  @override
+  String get mcpServerAddress => 'AI 应用的地址';
+
+  @override
+  String get mcpServerAddressHint => '在你的 AI 应用中添加此地址。之后它每次都会在这里请求你的批准。';
+
+  @override
   String get aiReportEmailAction => '通过邮件发送给支持团队';
 
   @override
@@ -30162,6 +30224,68 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get mcpUnavailable => '连接服务器尚未就绪。';
+
+  @override
+  String get mcpApproveTitle => '访问请求';
+
+  @override
+  String mcpApproveWho(String client, String host) {
+    return '$client 请求读取你的记录摘要。回复将发送到 $host。';
+  }
+
+  @override
+  String get mcpPeriodLabel => '数据范围：最近';
+
+  @override
+  String get mcpApproveSample => '它将收到的内容示例';
+
+  @override
+  String get mcpApproveSampleEmpty => '这段时间内这些领域没有内容。';
+
+  @override
+  String mcpApproveKinds(String kinds) {
+    return '按天分享的内容：$kinds。';
+  }
+
+  @override
+  String get mcpApprovePatterns => '以及这段时间内它们之间发现的规律。';
+
+  @override
+  String get mcpApproveSampleFailed => '无法生成摘要，因此现在无法分享任何内容。';
+
+  @override
+  String mcpApproveEnds(String client) {
+    return '$client 取走访问权 15 分钟后访问结束；你撤销时立即结束。';
+  }
+
+  @override
+  String get mcpApproveHealthNote => '来自 Apple 健康或 Health Connect 的数据绝不会被共享。';
+
+  @override
+  String get mcpApproveIrreversible => '应用已经读取的内容无法收回。';
+
+  @override
+  String get mcpApproveAllow => '允许';
+
+  @override
+  String get mcpApproveDeny => '拒绝';
+
+  @override
+  String mcpApproveDone(String client) {
+    return '已授予访问。你可以返回 $client。';
+  }
+
+  @override
+  String get mcpApproveRefused => '无法回应此请求：发送请求的应用未知，或链接不完整。';
+
+  @override
+  String get mcpApproveConsent => '请先在隐私设置中允许外部应用访问。';
+
+  @override
+  String get mcpServerAddress => 'AI 应用的地址';
+
+  @override
+  String get mcpServerAddressHint => '在你的 AI 应用中添加此地址。之后它每次都会在这里请求你的批准。';
 
   @override
   String get aiReportEmailAction => '通过邮件发送给支持团队';
