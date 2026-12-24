@@ -3,6 +3,7 @@
 // undo; everything else waits for the person.
 import 'dart:async';
 
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/application/story/kinds/expense_kind.dart';
 import 'package:lifeos/application/story/kinds/measure_kind.dart';
@@ -15,6 +16,9 @@ import 'package:lifeos/domain/story/story_types.dart';
 import 'package:lifeos/domain/write_gate/journaled_write.dart';
 import 'package:lifeos/domain/write_gate/write_types.dart';
 import 'package:lifeos/features/story/confirm_strip.dart';
+import 'package:lifeos/features/story/confirm_strip_view.dart';
+
+import 'confirm_strip_view_test.dart' show app;
 
 final now = DateTime(2026, 3, 10, 21);
 
@@ -316,5 +320,26 @@ void main() {
     await strip.add(many, ownerRef: 'acct:a', reading: StoryReading.words);
     expect(strip.items, hasLength(4));
     expect(gate.applies, 0);
+  });
+
+  testWidgets('the strip says the item was saved without asking and keeps '
+      'its undo; a tapped item says saved', (tester) async {
+    final strip = newStrip();
+    await tester.runAsync(
+      () => strip.add(
+        items(water),
+        ownerRef: 'acct:a',
+        reading: StoryReading.words,
+      ),
+    );
+    await tester.pumpWidget(
+      app(ConfirmStripView(strip: strip, ownerRefNow: () => 'acct:a')),
+    );
+    expect(find.text('Saved without asking'), findsOneWidget);
+    expect(find.text('Undo'), findsOneWidget);
+    final id = strip.items.single.itemId;
+    await tester.runAsync(() => strip.undo(id, ownerRefNow: 'acct:a'));
+    await tester.pump();
+    expect(find.text('Saved without asking'), findsNothing);
   });
 }
