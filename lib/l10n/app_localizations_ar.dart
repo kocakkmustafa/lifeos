@@ -17373,4 +17373,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get searchRecordRelated => 'سجلات ذات صلة';
+
+  @override
+  String searchAnswerTotal(String amount) {
+    return 'مجموع هذه السجلات: $amount';
+  }
 }

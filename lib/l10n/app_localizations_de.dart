@@ -17499,4 +17499,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get searchRecordRelated => 'Verwandte Einträge';
+
+  @override
+  String searchAnswerTotal(String amount) {
+    return 'Summe dieser Einträge: $amount';
+  }
 }

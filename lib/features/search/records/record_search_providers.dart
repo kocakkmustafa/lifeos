@@ -5,6 +5,8 @@ import 'package:lifeos/app/di/search_index_provider.dart';
 import 'package:lifeos/core/search/record_search.dart';
 import 'package:lifeos/core/search/search_document.dart';
 import 'package:lifeos/core/search/search_index.dart';
+import 'package:lifeos/core/search/search_plan.dart';
+import 'package:lifeos/core/search/sourced_answer.dart';
 import 'package:lifeos/core/services/app_refresh.dart';
 import 'package:lifeos/core/services/memory_category_preferences.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
@@ -140,3 +142,24 @@ final openedRecordProvider = FutureProvider.autoDispose
           .watch(searchIndexProvider)
           .open(id, owner: owner, enabledMask: mask);
     });
+
+/// L2-095: what the search can answer for its hits with proof, or null:
+/// the sum of the records found when they are all money of one kind, one
+/// currency and one direction, computed again from the records themselves,
+/// each opened for the active owner and the areas on now. No model takes
+/// part. Null (nothing shown) when the list may be cut or a source cannot be
+/// opened.
+final recordAnswerProvider = FutureProvider.autoDispose<ProvedAnswer?>((
+  ref,
+) async {
+  final hits = await ref.watch(recordHitsProvider.future);
+  final draft = draftFromHits(hits, limit: kSearchDefaultLimit);
+  if (draft == null) return null;
+  final owner = ref.watch(searchOwnerProvider).owner;
+  final mask = await ref.watch(searchAreasOnProvider.future);
+  final opened = await ref
+      .watch(searchIndexProvider)
+      .openAll(draft.refs, owner: owner, enabledMask: mask);
+  if (opened == null || !sameAsShown(opened, hits)) return null;
+  return proveSearchAnswer(draft, opened);
+});

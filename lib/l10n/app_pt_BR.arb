@@ -7115,5 +7115,6 @@
   "recordsPdfScriptNote": "Parte do texto usa uma escrita que este PDF não consegue desenhar. A exportação ZIP legível a contém exatamente.",
   "searchTabRecords": "Histórico ({count})",
   "searchRecordGone": "Este registro não pode mais ser exibido.",
-  "searchRecordRelated": "Registros relacionados"
+  "searchRecordRelated": "Registros relacionados",
+  "searchAnswerTotal": "Total destes registros: {amount}"
 }

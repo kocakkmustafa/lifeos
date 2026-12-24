@@ -17494,6 +17494,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get searchRecordRelated => 'Registros relacionados';
+
+  @override
+  String searchAnswerTotal(String amount) {
+    return 'Total de estos registros: $amount';
+  }
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
@@ -34986,4 +34991,9 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get searchRecordRelated => 'Registros relacionados';
+
+  @override
+  String searchAnswerTotal(String amount) {
+    return 'Total de estos registros: $amount';
+  }
 }

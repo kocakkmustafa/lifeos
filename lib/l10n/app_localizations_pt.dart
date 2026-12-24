@@ -17467,6 +17467,11 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get searchRecordRelated => 'Registros relacionados';
+
+  @override
+  String searchAnswerTotal(String amount) {
+    return 'Total destes registros: $amount';
+  }
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -34932,4 +34937,9 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get searchRecordRelated => 'Registros relacionados';
+
+  @override
+  String searchAnswerTotal(String amount) {
+    return 'Total destes registros: $amount';
+  }
 }

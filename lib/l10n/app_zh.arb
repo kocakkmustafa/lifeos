@@ -7115,5 +7115,6 @@
   "recordsPdfScriptNote": "部分文字使用了此 PDF 无法显示的文字系统。易读的 ZIP 导出中完整保留了它们。",
   "searchTabRecords": "历史（{count}）",
   "searchRecordGone": "此记录已无法显示。",
-  "searchRecordRelated": "相关记录"
+  "searchRecordRelated": "相关记录",
+  "searchAnswerTotal": "这些记录的合计：{amount}"
 }

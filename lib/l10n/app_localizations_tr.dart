@@ -17282,4 +17282,9 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get searchRecordRelated => 'İlgili kayıtlar';
+
+  @override
+  String searchAnswerTotal(String amount) {
+    return 'Bu kayıtların toplamı: $amount';
+  }
 }
