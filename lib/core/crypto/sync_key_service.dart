@@ -261,6 +261,58 @@ class SyncKeyService {
     }
   }
 
+  /// L2-124: the version the active-version marker names; null without a
+  /// marker. A marker that is not a version is never guessed at.
+  static Future<int?> readActiveVersion(String userId) async {
+    final raw = await _storage.read(key: _activeVersionKey(userId));
+    if (raw == null) return null;
+    final version = int.tryParse(raw);
+    if (version == null || version < 1) {
+      throw const SyncKeyUnavailableException();
+    }
+    return version;
+  }
+
+  /// L2-124: makes [key], the root the server accepted after [fromVersion],
+  /// the active key of [toVersion]. The key is stored and read back first;
+  /// only then the marker moves, in one write, so a cut leaves the old root
+  /// active or the new one, and every older key stays for older records. A
+  /// different key under [toVersion], or a marker that names neither
+  /// version, is never overwritten.
+  static Future<void> promote(
+    String userId,
+    int fromVersion,
+    int toVersion,
+    SecretKey key,
+  ) async {
+    if (toVersion <= fromVersion) throw const SyncKeyUnavailableException();
+    final bytes = await key.extractBytes();
+    if (bytes.length != 32) throw const SyncKeyUnavailableException();
+    final encoded = base64Encode(bytes);
+    final marker = await readActiveVersion(userId);
+    if (marker != fromVersion && marker != toVersion) {
+      throw const SyncKeyUnavailableException();
+    }
+    final name = _keyStorageKey(userId, toVersion);
+    final stored = await _storage.read(key: name);
+    if (stored == null) {
+      await _storage.write(key: name, value: encoded);
+      if (await _storage.read(key: name) != encoded) {
+        throw const SyncKeyUnavailableException();
+      }
+    } else if (stored != encoded) {
+      throw const SyncKeyUnavailableException();
+    }
+    if (marker == toVersion) return;
+    await _storage.write(
+      key: _activeVersionKey(userId),
+      value: toVersion.toString(),
+    );
+    if (await readActiveVersion(userId) != toVersion) {
+      throw const SyncKeyUnavailableException();
+    }
+  }
+
   /// The check value of the key the server confirmed for [version] (L2-123),
   /// so that a later start does not ask the server again.
   static Future<String?> readConfirmedCheck(String userId, int version) =>
@@ -283,8 +335,36 @@ class SyncKeyService {
     String userId, {
     int upToVersion = currentKeyVersion,
   }) async {
-    await _storage.delete(key: _activeVersionKey(userId));
-    for (var version = 1; version <= upToVersion; version++) {
+    // L2-124: after a new root the marker names a later version; every key up
+    // to it goes, and the pending key of the version after it.
+    int? marker;
+    try {
+      marker = await readActiveVersion(userId);
+    } catch (_) {
+      marker = null;
+    }
+    final last = marker != null && marker > upToVersion ? marker : upToVersion;
+    // The marker goes last: a delete cut in the middle keeps it, so that a
+    // retry still knows how far the versions go.
+    for (var version = 1; version <= last + 1; version++) {
+      if (version > upToVersion) {
+        // Only where they exist, so the delete flow of a device that never
+        // had a later root is unchanged.
+        for (final name in [
+          _keyStorageKey(userId, version),
+          _pendingStorageKey(userId, version),
+          _confirmedStorageKey(userId, version),
+        ]) {
+          bool present;
+          try {
+            present = await _storage.read(key: name) != null;
+          } catch (_) {
+            present = true;
+          }
+          if (present) await _storage.delete(key: name);
+        }
+        continue;
+      }
       await _storage.delete(key: _keyStorageKey(userId, version));
       // L2-123 items are removed only where they exist, so the delete flow
       // of a device without them is unchanged.
@@ -302,6 +382,7 @@ class SyncKeyService {
         if (present) await _storage.delete(key: name);
       }
     }
+    await _storage.delete(key: _activeVersionKey(userId));
   }
 
   static Future<SecretKey> _createAndActivate(

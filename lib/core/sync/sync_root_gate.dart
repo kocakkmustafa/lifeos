@@ -69,10 +69,29 @@ Future<T> syncServerCall<T>(Future<T> Function() call) async {
   }
 }
 
+/// L2-124: a root key of this device and the version the server knows it by.
+final class SyncRoot {
+  const SyncRoot(this.key, this.version);
+
+  final SecretKey key;
+  final int version;
+}
+
+/// L2-124: the newest claim of an account: its version and check value.
+final class SyncRootClaim {
+  const SyncRootClaim(this.version, this.check);
+
+  final int version;
+  final String check;
+}
+
 /// What the server says about the root key of one account.
 abstract interface class SyncRootServer {
   /// The check value of the claimed root key, or null when there is none.
   Future<String?> readClaim(String userId, int keyVersion);
+
+  /// The claim of the highest version, or null when the account has none.
+  Future<SyncRootClaim?> readCurrentClaim(String userId);
 
   /// Whether any encrypted record or recovery wrapper of the account exists.
   Future<bool> hasEncryptedState(String userId);
@@ -80,19 +99,35 @@ abstract interface class SyncRootServer {
   /// One encrypted record of the account under [keyVersion], or null.
   Future<Map<String, dynamic>?> readOneRecord(String userId, int keyVersion);
 
-  /// Inserts the one claim of the account. Throws [SyncRootClaimTaken] when a
-  /// claim exists and [SyncRootStateExists] when a new root is refused.
+  /// Inserts the one claim of [keyVersion]. Throws [SyncRootClaimTaken] when
+  /// that claim exists and [SyncRootStateExists] when a new root is refused.
+  /// [nextVerifier] lets a later root prove this one; [previousProof] proves
+  /// the root before a version above 1 (migration 20261224400000).
   Future<void> insertClaim({
     required String userId,
     required int keyVersion,
     required String keyCheck,
     required bool newRoot,
+    String? nextVerifier,
+    String? previousProof,
   });
 }
 
 /// Where the root key of this device is kept (production: [SyncKeyService]).
 abstract interface class SyncRootKeyStore {
   Future<SecretKey?> readActive(String userId);
+
+  /// The version of the active key, or null without one.
+  Future<int?> readActiveVersion(String userId);
+
+  /// Makes [key] the active key of [toVersion] after [fromVersion]; the older
+  /// keys stay (see [SyncKeyService.promote]).
+  Future<void> promote(
+    String userId,
+    int fromVersion,
+    int toVersion,
+    SecretKey key,
+  );
   Future<SecretKey?> readHeld(String userId, int version);
   Future<SecretKey?> readPending(String userId, int version);
   Future<SecretKey> pending(String userId, int version);
@@ -114,6 +149,18 @@ final class SecureSyncRootKeyStore implements SyncRootKeyStore {
     if (!await SyncKeyService.hasActiveKey(userId)) return null;
     return SyncKeyService.getOrCreateActiveKey(userId, createIfAbsent: false);
   }
+
+  @override
+  Future<int?> readActiveVersion(String userId) =>
+      SyncKeyService.readActiveVersion(userId);
+
+  @override
+  Future<void> promote(
+    String userId,
+    int fromVersion,
+    int toVersion,
+    SecretKey key,
+  ) => SyncKeyService.promote(userId, fromVersion, toVersion, key);
 
   @override
   Future<SecretKey?> readHeld(String userId, int version) =>
@@ -161,6 +208,41 @@ Future<String> syncRootKeyCheck(
     secretKey: key,
   );
   return base64Url.encode(mac.bytes).replaceAll('=', '');
+}
+
+/// L2-124: the secret that proves [key] as the root of [keyVersion] when the
+/// next root is claimed. Only the holder of the key can make it; the server
+/// sees it once, then, and never stores it.
+Future<String> syncRootNextProof(
+  SecretKey key, {
+  required String userId,
+  required int keyVersion,
+}) async {
+  final mac = await Hmac.sha256().calculateMac(
+    utf8.encode('lifeos.sync-root.next.v1\u0000$userId\u0000$keyVersion'),
+    secretKey: key,
+  );
+  return base64Url.encode(mac.bytes).replaceAll('=', '');
+}
+
+/// The SHA-256 of [syncRootNextProof], stored with the claim of [keyVersion]
+/// so that the server can compare the proof later without learning it before.
+Future<String> syncRootNextVerifier(
+  SecretKey key, {
+  required String userId,
+  required int keyVersion,
+}) async {
+  final proof = await syncRootNextProof(
+    key,
+    userId: userId,
+    keyVersion: keyVersion,
+  );
+  final digest = await Sha256().hash([
+    ...utf8.encode('lifeos.sync-root.next-verifier.v1'),
+    0,
+    ...base64Url.decode(base64Url.normalize(proof)),
+  ]);
+  return base64Url.encode(digest.bytes).replaceAll('=', '');
 }
 
 /// L2-123: the one way to the root key the sync encrypts with.
@@ -228,22 +310,78 @@ final class SyncRootGate {
 
   /// The root key for [userId]; throws [SyncRootNeedsPairing],
   /// [SyncRootConflict], or the error of the server or the key store.
-  Future<SecretKey> rootKey(String userId) =>
+  Future<SecretKey> rootKey(String userId) async => (await root(userId)).key;
+
+  /// L2-124: the root key of the newest root of the account and its version.
+  /// The server is asked once which root is the newest, so that a device
+  /// learns of a new root made elsewhere: it never writes under an older one.
+  /// A newer root this device does not hold: [SyncRootNeedsPairing]; its older
+  /// keys stay for the records written under them.
+  Future<SyncRoot> root(String userId) =>
       inTurn(_store, userId, () => _decide(userId));
 
-  Future<String> _check(SecretKey key, String userId) =>
-      syncRootKeyCheck(key, userId: userId, keyVersion: keyVersion);
+  /// L2-124: replaces the account's root by a new key in one step that only
+  /// one device can win. The key is made and kept as pending before its claim
+  /// is sent, the claim proves the root before it, and only an accepted claim
+  /// makes it active (one write of the marker); the older keys stay. A cut at
+  /// any step leaves the old root active or the new one, and a later start
+  /// goes on with the same key. Another device that won meanwhile:
+  /// [SyncRootNeedsPairing]. The server ends the other sign-ins with it and
+  /// wants a sign-in of the last ten minutes (its LS401 comes through).
+  Future<SyncRoot> newRoot(String userId) =>
+      inTurn(_store, userId, () => _next(userId));
 
-  Future<SecretKey> _decide(String userId) async {
+  /// Makes [key] the active root of [version] in [store]: a later version
+  /// than the active one moves the marker, else the key is activated.
+  static Future<void> place(
+    SyncRootKeyStore store,
+    String userId,
+    int version,
+    SecretKey key,
+  ) async {
+    final active = await store.readActiveVersion(userId);
+    if (active != null && active < version) {
+      await store.promote(userId, active, version, key);
+    } else {
+      await store.activate(userId, version, key);
+    }
+  }
+
+  Future<String> _check(
+    SecretKey key,
+    String userId, [
+    int version = keyVersion,
+  ]) => syncRootKeyCheck(key, userId: userId, keyVersion: version);
+
+  Future<String> _verifier(SecretKey key, String userId, int version) =>
+      syncRootNextVerifier(key, userId: userId, keyVersion: version);
+
+  Future<SyncRoot> _decide(String userId) async {
+    final activeVersion = await _store.readActiveVersion(userId);
+    final current = await _server.readCurrentClaim(userId);
+    final version = current?.version ?? keyVersion;
+    if (version < keyVersion) throw const SyncRootAnswerUnclear();
+    // The server does not know a root this device already moved to.
+    if (activeVersion != null && activeVersion > version) {
+      throw const SyncRootConflict();
+    }
+    if (version == keyVersion) {
+      return SyncRoot(await _decideFirst(userId, current?.check), keyVersion);
+    }
+    return _decideLater(userId, activeVersion, current!);
+  }
+
+  /// The first root (version 1), as L2-123 decides it; [claim] is the check
+  /// value the server holds for it, or null.
+  Future<SecretKey> _decideFirst(String userId, String? claim) async {
     final active = await _store.readActive(userId);
-    if (active != null) return _confirm(userId, active);
+    if (active != null) return _confirm(userId, active, claim);
 
     // A key without its marker (the marker was lost): it is confirmed like an
     // active one and never replaced.
     final held = await _store.readHeld(userId, keyVersion);
-    if (held != null) return _confirm(userId, held);
+    if (held != null) return _confirm(userId, held, claim);
 
-    final claim = await _server.readClaim(userId, keyVersion);
     final pending = await _store.readPending(userId, keyVersion);
     if (claim != null) {
       // Our own claim from a start that ended before its answer came.
@@ -265,6 +403,7 @@ final class SyncRootGate {
         keyVersion: keyVersion,
         keyCheck: check,
         newRoot: true,
+        nextVerifier: await _verifier(key, userId, keyVersion),
       );
     } on SyncRootClaimTaken {
       return _afterTaken(userId, key, check);
@@ -273,6 +412,83 @@ final class SyncRootGate {
       throw const SyncRootNeedsPairing();
     }
     return _install(userId, key, check);
+  }
+
+  /// A root after the first one is the newest on the server. The device uses
+  /// it when it holds that very key: active already, or kept after its claim
+  /// or after a pairing (a start that ended in between goes on here).
+  Future<SyncRoot> _decideLater(
+    String userId,
+    int? activeVersion,
+    SyncRootClaim current,
+  ) async {
+    final version = current.version;
+    final held = await _store.readHeld(userId, version);
+    if (held != null) {
+      // A key stored under this version is never replaced; another one there
+      // is a conflict.
+      final check = await _check(held, userId, version);
+      if (check != current.check) throw const SyncRootConflict();
+      if (activeVersion == version &&
+          await _store.readConfirmed(userId, version) == check) {
+        // A cut before the last step of the install left a pending copy.
+        if (await _store.readPending(userId, version) != null) {
+          await _write(() => _store.deletePending(userId, version));
+        }
+        return SyncRoot(held, version);
+      }
+      await _install(userId, held, check, version: version);
+      return SyncRoot(held, version);
+    }
+    if (activeVersion == version) {
+      // The marker names a key that is gone: never healed by another key.
+      throw const SyncKeyUnavailableException();
+    }
+    final pending = await _store.readPending(userId, version);
+    if (pending != null &&
+        await _check(pending, userId, version) == current.check) {
+      await _install(userId, pending, current.check, version: version);
+      return SyncRoot(pending, version);
+    }
+    throw const SyncRootNeedsPairing();
+  }
+
+  Future<SyncRoot> _next(String userId) async {
+    final before = await _store.readActiveVersion(userId);
+    final root = await _decide(userId);
+    // A start after a claim of this device whose answer was lost has just
+    // installed that root: it is the new root asked for, not a reason for one
+    // more.
+    if (before != null && root.version > before) return root;
+    final next = root.version + 1;
+    final SecretKey key =
+        await _store.readPending(userId, next) ??
+        await _write<SecretKey>(() => _store.pending(userId, next));
+    final check = await _check(key, userId, next);
+    try {
+      await _server.insertClaim(
+        userId: userId,
+        keyVersion: next,
+        keyCheck: check,
+        newRoot: true,
+        nextVerifier: await _verifier(key, userId, next),
+        previousProof: await syncRootNextProof(
+          root.key,
+          userId: userId,
+          keyVersion: root.version,
+        ),
+      );
+    } on SyncRootClaimTaken {
+      final claim = await _server.readClaim(userId, next);
+      if (claim == null) throw const SyncRootAnswerUnclear();
+      if (claim != check) {
+        // Another device won: its root is the account's, ours is never used.
+        await _write(() => _store.deletePending(userId, next));
+        throw const SyncRootNeedsPairing();
+      }
+    }
+    await _install(userId, key, check, version: next);
+    return SyncRoot(key, next);
   }
 
   /// A claim exists now: ours (an earlier answer was lost) or another one.
@@ -288,26 +504,36 @@ final class SyncRootGate {
     throw const SyncRootNeedsPairing();
   }
 
-  Future<SecretKey> _install(String userId, SecretKey key, String check) async {
-    await _write(() => _store.activate(userId, keyVersion, key));
-    await _write(() => _store.writeConfirmed(userId, keyVersion, check));
-    await _write(() => _store.deletePending(userId, keyVersion));
+  Future<SecretKey> _install(
+    String userId,
+    SecretKey key,
+    String check, {
+    int version = keyVersion,
+  }) async {
+    await _write(() => place(_store, userId, version, key));
+    await _write(() => _store.writeConfirmed(userId, version, check));
+    await _write(() => _store.deletePending(userId, version));
     return key;
   }
 
-  /// A key this device already holds: the server's claim must name it. With
-  /// no claim yet (a key from before this protection) the claim is made for
-  /// it, so that no other device can make a second one, but only after the
-  /// key opened one encrypted record of the account. Records that it cannot
-  /// open, or a recovery wrapper without any record, mean another key:
-  /// conflict, no claim.
-  Future<SecretKey> _confirm(String userId, SecretKey key) async {
+  /// A key this device already holds: the server's claim ([claim]) must name
+  /// it. With no claim yet (a key from before this protection) the claim is
+  /// made for it, so that no other device can make a second one, but only
+  /// after the key opened one encrypted record of the account. Records that
+  /// it cannot open, or a recovery wrapper without any record, mean another
+  /// key: conflict, no claim.
+  Future<SecretKey> _confirm(
+    String userId,
+    SecretKey key,
+    String? claim,
+  ) async {
     final check = await _check(key, userId);
-    if (await _store.readConfirmed(userId, keyVersion) == check) {
+    // Confirmed before: used unless the server now names another key.
+    if ((claim == null || claim == check) &&
+        await _store.readConfirmed(userId, keyVersion) == check) {
       await _write(() => _store.activate(userId, keyVersion, key));
       return key;
     }
-    var claim = await _server.readClaim(userId, keyVersion);
     if (claim == null) {
       final record = await _server.readOneRecord(userId, keyVersion);
       if (record != null) {
@@ -321,6 +547,7 @@ final class SyncRootGate {
           keyVersion: keyVersion,
           keyCheck: check,
           newRoot: false,
+          nextVerifier: await _verifier(key, userId, keyVersion),
         );
         claim = check;
       } on SyncRootClaimTaken {
@@ -390,6 +617,29 @@ final class SupabaseSyncRootServer implements SyncRootServer {
   }
 
   @override
+  Future<SyncRootClaim?> readCurrentClaim(String userId) async {
+    checkCurrent?.call();
+    final rows = await syncServerCall(
+      () => _client
+          .from(kSyncRootClaimsTable)
+          .select('key_version, key_check_b64')
+          .eq('user_id', userId)
+          .order('key_version', ascending: false)
+          .limit(1)
+          .timeout(_timeout),
+    );
+    checkCurrent?.call();
+    if (rows.length > 1) throw const SyncRootAnswerUnclear();
+    if (rows.isEmpty) return null;
+    final version = rows.single['key_version'];
+    final check = rows.single['key_check_b64'];
+    if (version is! int || version < 1 || check is! String || check.isEmpty) {
+      throw const SyncRootAnswerUnclear();
+    }
+    return SyncRootClaim(version, check);
+  }
+
+  @override
   Future<bool> hasEncryptedState(String userId) async {
     for (final table in const [kEncryptedSyncTable, 'sync_recovery_wrappers']) {
       checkCurrent?.call();
@@ -433,6 +683,8 @@ final class SupabaseSyncRootServer implements SyncRootServer {
     required int keyVersion,
     required String keyCheck,
     required bool newRoot,
+    String? nextVerifier,
+    String? previousProof,
   }) async {
     checkCurrent?.call();
     try {
@@ -442,7 +694,13 @@ final class SupabaseSyncRootServer implements SyncRootServer {
             'user_id': userId,
             'key_version': keyVersion,
             'key_check_b64': keyCheck,
-            'origin': newRoot ? 'new' : 'kept',
+            'origin': keyVersion > SyncRootGate.keyVersion
+                ? 'next'
+                : newRoot
+                ? 'new'
+                : 'kept',
+            'next_verifier_b64': ?nextVerifier,
+            'prev_proof_b64': ?previousProof,
           })
           .timeout(_timeout);
     } on PostgrestException catch (error) {

@@ -29,6 +29,17 @@ class FakeRootServer implements SyncRootServer {
     return value;
   }
 
+  /// Version 1 only: the claim of this fake is the first root, read as one
+  /// `readClaim` step (a test that holds or fails that step meets both).
+  @override
+  Future<SyncRootClaim?> readCurrentClaim(String userId) async {
+    final value = await readClaim(userId, 1);
+    return value == null ? null : SyncRootClaim(1, value);
+  }
+
+  /// The verifier sent with the claim (L2-124).
+  String? nextVerifier;
+
   @override
   Future<bool> hasEncryptedState(String userId) async {
     await _step('hasEncryptedState');
@@ -50,6 +61,8 @@ class FakeRootServer implements SyncRootServer {
     required int keyVersion,
     required String keyCheck,
     required bool newRoot,
+    String? nextVerifier,
+    String? previousProof,
   }) async {
     await _step('insertClaim');
     inserts++;
@@ -57,8 +70,12 @@ class FakeRootServer implements SyncRootServer {
     if (newRoot && (encryptedState || record != null)) {
       throw const SyncRootStateExists();
     }
+    if (keyVersion != 1 || previousProof != null) {
+      throw StateError('a first root only');
+    }
     claim = keyCheck;
     origin = newRoot ? 'new' : 'kept';
+    this.nextVerifier = nextVerifier;
     await after?.call('insertClaim');
   }
 }
@@ -82,6 +99,17 @@ class MemoryKeyStore implements SyncRootKeyStore {
   @override
   Future<SecretKey?> readActive(String userId) async =>
       marker && held != null ? SecretKey(held!) : null;
+
+  @override
+  Future<int?> readActiveVersion(String userId) async => marker ? 1 : null;
+
+  @override
+  Future<void> promote(
+    String userId,
+    int fromVersion,
+    int toVersion,
+    SecretKey key,
+  ) async => throw StateError('a first root only');
 
   @override
   Future<SecretKey?> readHeld(String userId, int version) async =>
