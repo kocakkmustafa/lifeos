@@ -9,6 +9,7 @@ import 'package:lifeos/application/story/kinds/expense_kind.dart';
 import 'package:lifeos/application/story/story_kinds.dart';
 import 'package:lifeos/application/story/story_merge.dart';
 import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/domain/sources/source_duplicates.dart';
 import 'package:lifeos/domain/story/story_pipeline.dart';
 
@@ -82,4 +83,19 @@ void main() {
     ScopeService.setCurrentUserId('user-a');
     expect(await port.movementsOn(a, '2026-12-23'), hasLength(1));
   });
+
+  test(
+    "a guest's entry made on the screens (no named owner) is met too",
+    () async {
+      ScopeService.setCurrentUserId(null);
+      await HiveService.writeAppMeta({'schemaVersion': 1});
+      await h.db.customStatement(
+        'INSERT INTO finance_transactions (owner_ref, id, date, type, amount, '
+        "category, note, created_at, updated_at) VALUES ('', 'bare1', "
+        "'2026-12-23', 'expense', 250.0, 'market', '', 0, 0)",
+      );
+      final port = ExpenseMovementPorts.current!;
+      expect(await port.movementsOn('guest', '2026-12-23'), hasLength(1));
+    },
+  );
 }
