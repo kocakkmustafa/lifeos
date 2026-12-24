@@ -17333,4 +17333,16 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get recordsPdfScriptNote =>
       'Manche Texte nutzen eine Schrift, die dieses PDF nicht darstellen kann. Der lesbare ZIP-Export enthält sie genau.';
+
+  @override
+  String searchTabRecords(int count) {
+    return 'Verlauf ($count)';
+  }
+
+  @override
+  String get searchRecordGone =>
+      'Dieser Eintrag kann nicht mehr angezeigt werden.';
+
+  @override
+  String get searchRecordRelated => 'Verwandte Einträge';
 }

@@ -7072,5 +7072,8 @@
   "recordsPdfIncomplete": "Ces types n'ont pas pu être lus et ne sont pas dans ce fichier :",
   "recordsPdfYes": "oui",
   "recordsPdfNo": "non",
-  "recordsPdfScriptNote": "Certains textes utilisent une écriture que ce PDF ne peut pas afficher. L'export ZIP lisible les contient à l'identique."
+  "recordsPdfScriptNote": "Certains textes utilisent une écriture que ce PDF ne peut pas afficher. L'export ZIP lisible les contient à l'identique.",
+  "searchTabRecords": "Historique ({count})",
+  "searchRecordGone": "Cet enregistrement ne peut plus être affiché.",
+  "searchRecordRelated": "Enregistrements liés"
 }

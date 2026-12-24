@@ -17120,4 +17120,15 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get recordsPdfScriptNote =>
       'Bazı metinler bu PDF\'in çizemediği bir yazı sistemi kullanıyor. Okunabilir ZIP dışa aktarımı onları aynen içerir.';
+
+  @override
+  String searchTabRecords(int count) {
+    return 'Geçmiş ($count)';
+  }
+
+  @override
+  String get searchRecordGone => 'Bu kayıt artık gösterilemiyor.';
+
+  @override
+  String get searchRecordRelated => 'İlgili kayıtlar';
 }

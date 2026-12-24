@@ -30056,6 +30056,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Some text uses a script this PDF cannot draw. The readable ZIP export holds it exactly.'**
   String get recordsPdfScriptNote;
+
+  /// No description provided for @searchTabRecords.
+  ///
+  /// In en, this message translates to:
+  /// **'History ({count})'**
+  String searchTabRecords(int count);
+
+  /// No description provided for @searchRecordGone.
+  ///
+  /// In en, this message translates to:
+  /// **'This record can no longer be shown.'**
+  String get searchRecordGone;
+
+  /// No description provided for @searchRecordRelated.
+  ///
+  /// In en, this message translates to:
+  /// **'Related records'**
+  String get searchRecordRelated;
 }
 
 class _AppLocalizationsDelegate

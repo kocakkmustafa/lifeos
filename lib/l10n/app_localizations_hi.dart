@@ -17223,4 +17223,15 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get recordsPdfScriptNote =>
       'कुछ पाठ ऐसी लिपि में है जिसे यह PDF नहीं दिखा सकता। पढ़ने योग्य ZIP निर्यात में वह ठीक वैसा ही है।';
+
+  @override
+  String searchTabRecords(int count) {
+    return 'इतिहास ($count)';
+  }
+
+  @override
+  String get searchRecordGone => 'यह रिकॉर्ड अब दिखाया नहीं जा सकता।';
+
+  @override
+  String get searchRecordRelated => 'संबंधित रिकॉर्ड';
 }

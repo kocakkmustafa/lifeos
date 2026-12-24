@@ -7072,5 +7072,8 @@
   "recordsPdfIncomplete": "Diese Arten konnten nicht gelesen werden und fehlen in dieser Datei:",
   "recordsPdfYes": "ja",
   "recordsPdfNo": "nein",
-  "recordsPdfScriptNote": "Manche Texte nutzen eine Schrift, die dieses PDF nicht darstellen kann. Der lesbare ZIP-Export enthält sie genau."
+  "recordsPdfScriptNote": "Manche Texte nutzen eine Schrift, die dieses PDF nicht darstellen kann. Der lesbare ZIP-Export enthält sie genau.",
+  "searchTabRecords": "Verlauf ({count})",
+  "searchRecordGone": "Dieser Eintrag kann nicht mehr angezeigt werden.",
+  "searchRecordRelated": "Verwandte Einträge"
 }

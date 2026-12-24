@@ -8862,5 +8862,15 @@
   "recordsPdfIncomplete": "These kinds could not be read and are not in this file:",
   "recordsPdfYes": "yes",
   "recordsPdfNo": "no",
-  "recordsPdfScriptNote": "Some text uses a script this PDF cannot draw. The readable ZIP export holds it exactly."
+  "recordsPdfScriptNote": "Some text uses a script this PDF cannot draw. The readable ZIP export holds it exactly.",
+  "searchTabRecords": "History ({count})",
+  "@searchTabRecords": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchRecordGone": "This record can no longer be shown.",
+  "searchRecordRelated": "Related records"
 }

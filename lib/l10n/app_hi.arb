@@ -7072,5 +7072,8 @@
   "recordsPdfIncomplete": "ये प्रकार पढ़े नहीं जा सके और इस फ़ाइल में नहीं हैं:",
   "recordsPdfYes": "हाँ",
   "recordsPdfNo": "नहीं",
-  "recordsPdfScriptNote": "कुछ पाठ ऐसी लिपि में है जिसे यह PDF नहीं दिखा सकता। पढ़ने योग्य ZIP निर्यात में वह ठीक वैसा ही है।"
+  "recordsPdfScriptNote": "कुछ पाठ ऐसी लिपि में है जिसे यह PDF नहीं दिखा सकता। पढ़ने योग्य ZIP निर्यात में वह ठीक वैसा ही है।",
+  "searchTabRecords": "इतिहास ({count})",
+  "searchRecordGone": "यह रिकॉर्ड अब दिखाया नहीं जा सकता।",
+  "searchRecordRelated": "संबंधित रिकॉर्ड"
 }

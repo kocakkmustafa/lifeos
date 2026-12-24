@@ -7072,5 +7072,8 @@
   "recordsPdfIncomplete": "이 종류들은 읽을 수 없어 이 파일에 없습니다:",
   "recordsPdfYes": "예",
   "recordsPdfNo": "아니요",
-  "recordsPdfScriptNote": "일부 텍스트는 이 PDF가 그릴 수 없는 문자를 사용합니다. 읽기 쉬운 ZIP 내보내기에는 그대로 들어 있습니다."
+  "recordsPdfScriptNote": "일부 텍스트는 이 PDF가 그릴 수 없는 문자를 사용합니다. 읽기 쉬운 ZIP 내보내기에는 그대로 들어 있습니다.",
+  "searchTabRecords": "기록 ({count})",
+  "searchRecordGone": "이 기록은 더 이상 표시할 수 없습니다.",
+  "searchRecordRelated": "관련 기록"
 }

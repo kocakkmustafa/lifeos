@@ -7072,5 +7072,8 @@
   "recordsPdfIncomplete": "Jenis ini tidak dapat dibaca dan tidak ada di file ini:",
   "recordsPdfYes": "ya",
   "recordsPdfNo": "tidak",
-  "recordsPdfScriptNote": "Sebagian teks memakai aksara yang tidak dapat digambar PDF ini. Ekspor ZIP yang mudah dibaca memuatnya dengan tepat."
+  "recordsPdfScriptNote": "Sebagian teks memakai aksara yang tidak dapat digambar PDF ini. Ekspor ZIP yang mudah dibaca memuatnya dengan tepat.",
+  "searchTabRecords": "Riwayat ({count})",
+  "searchRecordGone": "Catatan ini tidak dapat ditampilkan lagi.",
+  "searchRecordRelated": "Catatan terkait"
 }

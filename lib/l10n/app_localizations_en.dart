@@ -17173,4 +17173,15 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get recordsPdfScriptNote =>
       'Some text uses a script this PDF cannot draw. The readable ZIP export holds it exactly.';
+
+  @override
+  String searchTabRecords(int count) {
+    return 'History ($count)';
+  }
+
+  @override
+  String get searchRecordGone => 'This record can no longer be shown.';
+
+  @override
+  String get searchRecordRelated => 'Related records';
 }

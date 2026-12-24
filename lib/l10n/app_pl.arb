@@ -7072,5 +7072,8 @@
   "recordsPdfIncomplete": "Tych rodzajów nie udało się odczytać i nie ma ich w tym pliku:",
   "recordsPdfYes": "tak",
   "recordsPdfNo": "nie",
-  "recordsPdfScriptNote": "Część tekstu używa pisma, którego ten PDF nie potrafi narysować. Czytelny eksport ZIP zawiera go dokładnie."
+  "recordsPdfScriptNote": "Część tekstu używa pisma, którego ten PDF nie potrafi narysować. Czytelny eksport ZIP zawiera go dokładnie.",
+  "searchTabRecords": "Historia ({count})",
+  "searchRecordGone": "Tego wpisu nie można już wyświetlić.",
+  "searchRecordRelated": "Powiązane wpisy"
 }

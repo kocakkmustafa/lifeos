@@ -6940,5 +6940,8 @@
   "recordsPdfIncomplete": "Bu türler okunamadı ve bu dosyada yok:",
   "recordsPdfYes": "evet",
   "recordsPdfNo": "hayır",
-  "recordsPdfScriptNote": "Bazı metinler bu PDF'in çizemediği bir yazı sistemi kullanıyor. Okunabilir ZIP dışa aktarımı onları aynen içerir."
+  "recordsPdfScriptNote": "Bazı metinler bu PDF'in çizemediği bir yazı sistemi kullanıyor. Okunabilir ZIP dışa aktarımı onları aynen içerir.",
+  "searchTabRecords": "Geçmiş ({count})",
+  "searchRecordGone": "Bu kayıt artık gösterilemiyor.",
+  "searchRecordRelated": "İlgili kayıtlar"
 }

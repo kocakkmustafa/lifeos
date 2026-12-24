@@ -7072,5 +7072,8 @@
   "recordsPdfIncomplete": "تعذّرت قراءة هذه الأنواع وهي غير موجودة في هذا الملف:",
   "recordsPdfYes": "نعم",
   "recordsPdfNo": "لا",
-  "recordsPdfScriptNote": "بعض النصوص تستخدم كتابة لا يستطيع ملف PDF هذا رسمها. تصدير ZIP سهل القراءة يحتويها كما هي."
+  "recordsPdfScriptNote": "بعض النصوص تستخدم كتابة لا يستطيع ملف PDF هذا رسمها. تصدير ZIP سهل القراءة يحتويها كما هي.",
+  "searchTabRecords": "السجل ({count})",
+  "searchRecordGone": "لم يعد بالإمكان عرض هذا السجل.",
+  "searchRecordRelated": "سجلات ذات صلة"
 }
