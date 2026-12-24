@@ -36,6 +36,7 @@ import 'package:lifeos/core/privacy/consent_providers.dart';
 import 'package:lifeos/app/di/health_integration_providers.dart';
 import 'package:lifeos/app/di/home_widget_providers.dart';
 import 'package:lifeos/features/today/domain/quick_capture_launch.dart';
+import 'package:lifeos/app/watch_intent_binding.dart';
 import 'package:lifeos/features/today/domain/shared_capture_inbox.dart';
 import 'package:lifeos/features/today/domain/receipt_scan_service.dart';
 import 'package:lifeos/features/today/integrations/receipt_scan_platform.dart';
@@ -258,6 +259,7 @@ Future<void> main() async {
       const GratitudeJournalStore().migrateAllDays().catchError((Object _) {}),
     );
     _listenQuickCapture(container);
+    bindWatchIntents(container, openChat: _openChat);
     _listenSharedCapture(container);
 
     // Do not retain an erased logger or create a new one mid-wipe.
@@ -360,11 +362,8 @@ void _listenSharedCapture(ProviderContainer container) {
 /// (`lifeos://capture?voice=1`): sohbet açılır, mikrofon başlar; kendiliğinden
 /// kayıt yok.
 void _listenQuickCapture(ProviderContainer container) {
-  void handle(Uri? uri) {
-    if (!isVoiceCaptureUri(uri)) return;
-    container.read(voiceCaptureRequestProvider.notifier).request();
-    _openChat();
-  }
+  void handle(Uri? uri) =>
+      handleQuickCaptureLink(container, uri, openChat: _openChat);
 
   try {
     unawaited(

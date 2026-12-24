@@ -2,6 +2,7 @@ import AppIntents
 import Flutter
 import UIKit
 import Vision
+import WatchConnectivity
 
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
@@ -22,6 +23,9 @@ import Vision
     }
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "QuickCaptureBridge") {
       QuickCaptureBridge.register(with: registrar)
+    }
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "WatchIntentBridge") {
+      WatchIntentBridge.register(with: registrar)
     }
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "BackupExclusionBridge") {
       BackupExclusionBridge.register(with: registrar)
@@ -287,6 +291,88 @@ private final class ReceiptOcrBridge: NSObject, FlutterPlugin {
       row.sorted { $0.0.minX < $1.0.minX }.map { $0.1 }.joined(separator: " ")
     }
     return lines
+  }
+}
+
+/// L2-165: a quick intent from the paired watch. The session starts only
+/// after Dart sent the owner tag (`owner`), which Dart does only while its
+/// release switch is on; the tag goes to the watch as application context.
+/// A watch message `{id, text, owner}` is handed to Dart (`intent`); its
+/// answer (one per id, also for retries) goes back to the watch. Without a
+/// Dart answer the watch hears `later` and retries with the same id.
+private final class WatchIntentBridge: NSObject, FlutterPlugin, WCSessionDelegate {
+  private let channel: FlutterMethodChannel
+  private var ownerTag: String?
+
+  static func register(with registrar: FlutterPluginRegistrar) {
+    let channel = FlutterMethodChannel(
+      name: "lifeos.watch", binaryMessenger: registrar.messenger())
+    let instance = WatchIntentBridge(channel: channel)
+    registrar.addMethodCallDelegate(instance, channel: channel)
+  }
+
+  private init(channel: FlutterMethodChannel) {
+    self.channel = channel
+    super.init()
+  }
+
+  func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
+    guard call.method == "owner", let tag = call.arguments as? String else {
+      result(FlutterMethodNotImplemented)
+      return
+    }
+    ownerTag = tag
+    if WCSession.isSupported() {
+      let session = WCSession.default
+      if session.delegate == nil { session.delegate = self }
+      if session.activationState == .activated {
+        push(session)
+      } else {
+        session.activate()
+      }
+    }
+    result(nil)
+  }
+
+  private func push(_ session: WCSession) {
+    guard session.activationState == .activated, session.isPaired,
+      session.isWatchAppInstalled, let tag = ownerTag
+    else { return }
+    try? session.updateApplicationContext(["owner": tag])
+  }
+
+  func session(
+    _ session: WCSession, activationDidCompleteWith activationState: WCSessionActivationState,
+    error: Error?
+  ) {
+    DispatchQueue.main.async { self.push(session) }
+  }
+
+  /// The watch app installed or paired later: it gets the tag now.
+  func sessionWatchStateDidChange(_ session: WCSession) {
+    DispatchQueue.main.async { self.push(session) }
+  }
+
+  func sessionDidBecomeInactive(_ session: WCSession) {}
+
+  func sessionDidDeactivate(_ session: WCSession) {
+    session.activate()
+  }
+
+  func session(
+    _ session: WCSession, didReceiveMessage message: [String: Any],
+    replyHandler: @escaping ([String: Any]) -> Void
+  ) {
+    let args: [String: Any] = [
+      "id": message["id"] as? String ?? "",
+      "text": message["text"] as? String ?? "",
+      "owner": message["owner"] as? String ?? "",
+    ]
+    DispatchQueue.main.async {
+      self.channel.invokeMethod("intent", arguments: args) { answer in
+        replyHandler(["result": (answer as? String) ?? "later"])
+      }
+    }
   }
 }
 
