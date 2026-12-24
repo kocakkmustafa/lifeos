@@ -152,6 +152,7 @@ void main() {
       }
       final oldRate = oldT.anyGated / scans;
       final newRate = newT.anyGated / scans;
+      // The measured rates are the report of this test.
       // ignore: avoid_print
       print(
         'NULL S=$scans k=${_kinds.length} days=$days  '
@@ -205,6 +206,7 @@ void main() {
         }
         final rate = scansWithLateCard / s2;
         final gatedRate = scansWithGatedLate / s2;
+        // The measured rates are the report of this test.
         // ignore: avoid_print
         print(
           'NULL scanV2 days=$d S=$s2: scans with lag>=2 card='
@@ -375,6 +377,7 @@ void main() {
     }
     ratios.sort();
     final median = ratios[ratios.length ~/ 2];
+    // The measured rates are the report of this test.
     // ignore: avoid_print
     print(
       'NONNULL lag0/1 tests: old gated=$oldGated new gated=$newGated '

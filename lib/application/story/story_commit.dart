@@ -5,6 +5,7 @@ library;
 
 import 'package:lifeos/application/story/story_kind_support.dart';
 import 'package:lifeos/application/story/story_kinds.dart';
+import 'package:lifeos/application/story/story_merge.dart';
 import 'package:lifeos/domain/sources/source_duplicates.dart'
     show DuplicateVerdict;
 import 'package:lifeos/domain/story/story_duplicates.dart';
@@ -93,7 +94,8 @@ class StoryCommit {
       return item.copyWith(note: StripNote.duplicate);
     }
     if (item.state != StripItemState.open) return item;
-    if (item.origin == StoryOrigin.example) {
+    if (item.origin == StoryOrigin.example ||
+        item.input.origin == StoryOrigin.example) {
       return item.copyWith(note: StripNote.rejected);
     }
     if (ownerRefNow != owner) {
@@ -154,9 +156,13 @@ class StoryCommit {
       case StoryWriteStatus.rejected:
         return item.copyWith(note: StripNote.rejected);
       case StoryWriteStatus.failed:
-        // The key may be spent (rolled back after a cut): the next choose
-        // takes a new one, so a retry writes exactly once.
-        return item.copyWith(note: StripNote.failed, attempt: item.attempt + 1);
+        // A gate that keeps a row under a failed key: the next choose takes
+        // a new one, so a retry writes exactly once. A gate that left nothing
+        // keeps the key, so a restart never has to look past gaps for it.
+        return item.copyWith(
+          note: StripNote.failed,
+          attempt: r.keySpent ? item.attempt + 1 : item.attempt,
+        );
     }
   }
 
@@ -185,7 +191,11 @@ class StoryCommit {
     String? ownerRef,
   }) async {
     final out = <StripItem>[];
+    final expanded = <StripItem>[];
     for (final item in items) {
+      expanded.addAll(await _splitsOf(item, ownerRef, isApplied));
+    }
+    for (final item in expanded) {
       var it = item;
       var missing = 0;
       for (var attempt = item.attempt; missing < _gaps; attempt++) {
@@ -214,6 +224,40 @@ class StoryCommit {
   }
 
   static const _gaps = 3;
+
+  /// A merged item rebuilt after a restart whose alternative was split off
+  /// and written under its own id comes back as the two items again, so the
+  /// written one is found saved and the rest stays open.
+  Future<List<StripItem>> _splitsOf(
+    StripItem item,
+    String? ownerRef,
+    Future<bool> Function(String journalId) isApplied,
+  ) async {
+    if (item.source != null) return [item];
+    final taken = <StripItem>[];
+    var rest = item;
+    var a = 0;
+    while (rest.alternatives.length > 1 && a < rest.alternatives.length) {
+      final parts = splitAlternative(rest, a)!;
+      var written = false;
+      for (var n = 1; n < item.attempt + _gaps && !written; n++) {
+        written =
+            await _appliedKey(
+              parts.$2.copyWith(attempt: n),
+              ownerRef,
+              isApplied,
+            ) !=
+            null;
+      }
+      if (written) {
+        taken.add(parts.$2);
+        rest = parts.$1;
+      } else {
+        a++;
+      }
+    }
+    return [rest, ...taken];
+  }
 
   /// (alternative shown, journal id) of the first key of [item] with a
   /// journal row; null when none has one.
@@ -327,6 +371,15 @@ class StoryCommit {
       return item;
     }
     return _recheck(item.copyWith(shown: shown), now);
+  }
+
+  /// Takes alternative [index] of a merged item out as an item of its own,
+  /// both checked again (see [splitAlternative]); null when it cannot be
+  /// split.
+  (StripItem, StripItem)? split(StripItem item, int index, DateTime now) {
+    final parts = splitAlternative(item, index);
+    if (parts == null) return null;
+    return (_recheck(parts.$1, now), _recheck(parts.$2, now));
   }
 
   StripItem _recheck(StripItem item, DateTime now) {

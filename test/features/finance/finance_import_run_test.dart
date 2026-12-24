@@ -199,6 +199,67 @@ void main() {
     expect([for (final t in await _tx()) t['id']], ['imr-b1-r1']);
   });
 
+  test('the same file after its run was taken back is written again, under '
+      'a new generation key; a repeat of that is a duplicate', () async {
+    final first = await runs.recordImportRun(
+      owner(),
+      batchId: 'b1',
+      rows: [_row('r1', 10), _row('r2', 20)],
+    );
+    await gate.undo(first.journalId!, ownerRef: owner());
+    expect(await _tx(), isEmpty);
+    final again = await runs.recordImportRun(
+      owner(),
+      batchId: 'b1',
+      rows: [_row('r1', 10), _row('r2', 20)],
+    );
+    expect(again.duplicate, isFalse);
+    expect(again.writtenRowIds, ['r1', 'r2']);
+    expect(
+      again.journalId,
+      txJournalId('${FinanceImportRuns.runKey(owner(), 'b1')}#1'),
+    );
+    expect([for (final t in await _tx()) t['id']], ['imr-b1-r1', 'imr-b1-r2']);
+    final third = await runs.recordImportRun(
+      owner(),
+      batchId: 'b1',
+      rows: [_row('r1', 10), _row('r2', 20)],
+    );
+    expect(third.duplicate, isTrue);
+    expect(third.journalId, again.journalId);
+    expect(await _tx(), hasLength(2));
+  });
+
+  test('rows a newer file skipped come back when the older run that held '
+      'them is taken back and the newer file is read again', () async {
+    final older = await runs.recordImportRun(
+      owner(),
+      batchId: 'b1',
+      rows: [_row('r1', 10), _row('r2', 20)],
+    );
+    await runs.recordImportRun(
+      owner(),
+      batchId: 'b2',
+      rows: [_row('r1', 10), _row('r2', 20), _row('r3', 30)],
+    );
+    await gate.undo(older.journalId!, ownerRef: owner());
+    expect([for (final t in await _tx()) t['id']], ['imr-b2-r3']);
+    final r = await runs.recordImportRun(
+      owner(),
+      batchId: 'b2',
+      rows: [_row('r1', 10), _row('r2', 20), _row('r3', 30)],
+    );
+    expect(r.writtenRowIds, ['r1', 'r2']);
+    expect(r.heldRowIds, ['r3']);
+    expect(
+      [for (final t in await _tx()) t['id']],
+      ['imr-b2-r1', 'imr-b2-r2', 'imr-b2-r3'],
+    );
+    // Its undo takes back only what that generation wrote.
+    await gate.undo(r.journalId!, ownerRef: owner());
+    expect([for (final t in await _tx()) t['id']], ['imr-b2-r3']);
+  });
+
   for (final step in [TxStep.afterApply, TxStep.afterJournal]) {
     test('a cut at $step leaves no row and no journal row', () async {
       cut = (s) {

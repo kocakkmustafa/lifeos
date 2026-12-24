@@ -1,4 +1,4 @@
-// Owner rule 2026-10-23: online AI is offered only once the provider key is
+// Rule 2026-10-23: online AI is offered only once the provider key is
 // configured server side. The probe is metadata only (GET, no user text).
 import 'dart:convert';
 

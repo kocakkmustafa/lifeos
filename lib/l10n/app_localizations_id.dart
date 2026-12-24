@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -12032,8 +12033,7 @@ class AppLocalizationsId extends AppLocalizations {
       locale: localeName,
       other:
           'Anda memiliki $count skrining pencegahan yang mungkin sudah perlu dijadwalkan.',
-      one:
-          'Anda memiliki 1 skrining pencegahan yang mungkin sudah perlu dijadwalkan.',
+      one: 'Anda memiliki 1 skrining pencegahan yang mungkin sudah perlu dijadwalkan.',
     );
     return '$_temp0';
   }
@@ -16576,4 +16576,270 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get srcForget => 'Lupakan';
+
+  @override
+  String get storyTrackerExists =>
+      'Kamu sudah punya pengukuran dengan nama ini. Tidak ada yang baru ditambahkan.';
+
+  @override
+  String get storyTrackerUnitDiffers =>
+      'Pengukuranmu dengan nama ini memakai satuan lain. Periksa satuannya.';
+
+  @override
+  String get storyTrackerUnchecked =>
+      'Pengukuranmu tidak dapat dibaca saat ini, jadi yang ini belum bisa ditambahkan.';
+
+  @override
+  String get storyTrackerLimit =>
+      'Kamu sudah mencapai jumlah pengukuran aktif. Arsipkan satu untuk menambah yang lain.';
+
+  @override
+  String storyBubbleExample(String text) {
+    return 'Contoh, tidak ada yang disimpan: $text';
+  }
+
+  @override
+  String get storyBubbleClose => 'Tutup saran';
+
+  @override
+  String get stripSave => 'Simpan';
+
+  @override
+  String get stripDrop => 'Buang';
+
+  @override
+  String get stripFix => 'Perbaiki';
+
+  @override
+  String get stripUndo => 'Urungkan';
+
+  @override
+  String get stripSaveAgain => 'Simpan lagi';
+
+  @override
+  String get stripSaved => 'Tersimpan';
+
+  @override
+  String get stripDropped => 'Dibuang, tidak ada yang disimpan';
+
+  @override
+  String get stripUndone => 'Diurungkan';
+
+  @override
+  String get stripRefused =>
+      'Tidak disimpan: nilai ini berasal dari instruksi, bukan dari ucapan Anda.';
+
+  @override
+  String get stripFailed =>
+      'Belum tersimpan. Coba lagi; tidak bisa tersimpan dua kali.';
+
+  @override
+  String get stripAsked => 'tidak disebut';
+
+  @override
+  String stripCheckField(String field) {
+    return 'Periksa $field';
+  }
+
+  @override
+  String stripOtherReading(int n, int m) {
+    return 'Pembacaan lain ($n dari $m)';
+  }
+
+  @override
+  String stripAlreadySaved(String summary) {
+    return 'Sudah tersimpan: $summary';
+  }
+
+  @override
+  String get stripKeepExisting => 'Simpan yang lama';
+
+  @override
+  String get stripKeepBoth => 'Simpan keduanya';
+
+  @override
+  String get stripReplace => 'Ganti';
+
+  @override
+  String get stripCurrencyUnclear =>
+      'Mata uangnya tidak jelas, jadi tidak disimpan.';
+
+  @override
+  String stripFromSource(String source) {
+    return 'Dari $source';
+  }
+
+  @override
+  String get stripNoteDuplicate =>
+      'Sudah pernah disimpan; tidak ada yang baru disimpan.';
+
+  @override
+  String get stripNoteForeignOwner =>
+      'Akun lain sedang terbuka; tidak ada yang diubah.';
+
+  @override
+  String get stripNoteNoGate =>
+      'Menyimpan di sini belum siap di ponsel ini; tidak ada yang disimpan.';
+
+  @override
+  String get stripNoteInterfered =>
+      'Catatan ini berubah setelah disimpan; tidak ada yang diurungkan.';
+
+  @override
+  String get stripNoteExpired => 'Sudah terlambat untuk mengurungkan di sini.';
+
+  @override
+  String get stripNoteRejected =>
+      'Ada nilai yang tidak valid; tidak ada yang disimpan.';
+
+  @override
+  String get stripNoteNotUnderstood =>
+      'Tidak dipahami; tidak ada yang disimpan darinya.';
+
+  @override
+  String get stripKindExpense => 'Pengeluaran';
+
+  @override
+  String get stripKindMeasure => 'Pengukuran';
+
+  @override
+  String get stripFieldAmount => 'Jumlah';
+
+  @override
+  String get stripFieldDay => 'Hari';
+
+  @override
+  String get stripFieldTime => 'Waktu';
+
+  @override
+  String get stripFieldValue => 'Nilai';
+
+  @override
+  String get stripFieldNote => 'Catatan';
+
+  @override
+  String get stripCurrency => 'Mata uang';
+
+  @override
+  String get stripInvalid => 'Itu bukan nilai yang valid.';
+
+  @override
+  String get stripFixCancel => 'Batal';
+
+  @override
+  String get stripFixDone => 'Selesai';
+
+  @override
+  String chatUndone(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Diurungkan: $n catatan dihapus.',
+      one: 'Diurungkan: 1 catatan dihapus.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get chatSendNoteAgain => 'Kirim lagi';
+
+  @override
+  String chatPendingMaybeSaved(String text) {
+    return 'Catatan ini mungkin sudah tersimpan (aplikasi tertutup saat menyimpannya): \"$text\". Periksa dulu, lalu kirim lagi atau hapus.';
+  }
+
+  @override
+  String get stripKeepSeparately => 'Simpan terpisah';
+
+  @override
+  String storyFinanceRuleTitle(String pattern, String category) {
+    return 'Aturan: $pattern → $category';
+  }
+
+  @override
+  String storyFinanceRulePreview(int matching, int already) {
+    return 'Transaksi tersimpan dengan kata ini: $matching. Sudah di kategori ini: $already.';
+  }
+
+  @override
+  String storyFinanceRuleReview(int count) {
+    return 'Di kategori lain, dibiarkan apa adanya untuk kamu tinjau: $count';
+  }
+
+  @override
+  String get storyFinanceRuleNewOnly =>
+      'Hanya transaksi baru yang mendapat kategori ini; yang tersimpan tidak berubah.';
+
+  @override
+  String get storyFinanceRuleNoPreview =>
+      'Belum disimpan: lihat dulu pratinjau aturan ini.';
+
+  @override
+  String get storyFinanceRuleConflict =>
+      'Kata ini sudah masuk ke kategori lain. Sisakan satu aturan dulu.';
+
+  @override
+  String get storyFinanceRuleTooGeneral =>
+      'Sebut toko atau kata dari catatan; aturan untuk semua transaksi tidak dibuat.';
+
+  @override
+  String storyBudgetTitle(String category, String amount) {
+    return 'Anggaran: $category · $amount per bulan';
+  }
+
+  @override
+  String get storyBudgetLimitOnly =>
+      'Hanya batasnya yang disimpan; pengeluaranmu dihitung dari transaksimu.';
+
+  @override
+  String get storyBudgetMonthOnly =>
+      'Anggaran disimpan per bulan. Tulis jumlah bulanan; tidak ada yang dikonversi untukmu.';
+
+  @override
+  String storyBudgetExists(String category) {
+    return '$category sudah punya anggaran. Ganti atau simpan; anggaran kedua tidak dibuat.';
+  }
+
+  @override
+  String storyFinanceGoalTitle(String name, String amount) {
+    return 'Target tabungan: $name · $amount';
+  }
+
+  @override
+  String get storyFinanceGoalApart =>
+      'Disimpan di target uangmu, bukan di target hidupmu.';
+
+  @override
+  String storyFinanceGoalCurrencyKept(String currency) {
+    return 'Target ini disimpan dalam $currency. Perubahan dalam mata uang lain tidak dibuat dan tidak ada yang dikonversi.';
+  }
+
+  @override
+  String storyFinanceGoalExists(String name) {
+    return '$name sudah punya target tabungan. Ganti atau simpan; target kedua tidak dibuat.';
+  }
+
+  @override
+  String get storyCategoryExists =>
+      'Kamu sudah punya kategori dengan nama ini. Tidak ada yang baru ditambahkan.';
+
+  @override
+  String get storyCategoryUnchecked =>
+      'Kategorimu tidak dapat dibaca saat ini, jadi yang ini belum bisa ditambahkan.';
+
+  @override
+  String get storyCategoryLimit =>
+      'Kamu sudah mencapai jumlah kategori aktif. Arsipkan satu untuk menambah yang lain.';
+
+  @override
+  String get storyPlanCategoryNotFound =>
+      'Kamu tidak punya kategori dengan nama ini. Rencana hanya ditambahkan ke kategori yang sudah ada.';
+
+  @override
+  String get storyPlanUnchecked =>
+      'Kategori dan rencanamu tidak dapat dibaca saat ini, jadi rencana ini belum bisa ditambahkan.';
+
+  @override
+  String get storyPlanExists =>
+      'Kamu sudah punya rencana ini. Tidak ada yang baru ditambahkan.';
 }

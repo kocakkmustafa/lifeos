@@ -335,7 +335,7 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
       const SizedBox(height: 10),
       _ComparisonTable(
         l10n: l10n,
-        // Owner rule 2026-10-23: no AI promise until the provider is live.
+        // Rule 2026-10-23: no AI promise until the provider is live.
         aiAvailable: watchAiAvailable(ref),
         premiumPrice: selected?.price,
       ),
