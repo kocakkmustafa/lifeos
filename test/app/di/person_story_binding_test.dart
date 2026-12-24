@@ -174,6 +174,39 @@ void main() {
       },
     );
 
+    test(
+      'two items of one story both showing a new Ayşe: after the first '
+      'is saved the second asks, it never makes a second Ayşe by itself',
+      () async {
+        final c = h.commit(kinds);
+        final both = h.items(
+          kinds,
+          "Ayşe'yle kahve içtim. Akşam Ayşe'yle "
+          'yürüdük',
+        );
+        expect(both, hasLength(2));
+        final first = await c.prepare(both[0], h.now);
+        final second = await c.prepare(both[1], h.now);
+        expect((second.proposal as PersonProposal).cardValue, const NoEntity());
+        expect(
+          (await c.choose(first, ownerRefNow: a, now: h.now)).state,
+          StripItemState.saved,
+        );
+        final back = await c.choose(second, ownerRefNow: a, now: h.now);
+        expect(back.state, StripItemState.open);
+        expect((back.proposal as PersonProposal).cardValue, isNull);
+        expect(names(), ['Ayşe']);
+        // The person says it is a new one: then it is.
+        final saved = await c.choose(
+          c.fix(back, 'card', noEntityOption, h.now),
+          ownerRefNow: a,
+          now: h.now,
+        );
+        expect(saved.state, StripItemState.saved, reason: '${saved.note}');
+        expect(names(), ['Ayşe', 'Ayşe']);
+      },
+    );
+
     test('two cards of one name: both offered; "a new person" makes a third, '
         'neither of the two changes', () async {
       await putCard('c1', 'Ayşe', 'okuldan Ayşe');

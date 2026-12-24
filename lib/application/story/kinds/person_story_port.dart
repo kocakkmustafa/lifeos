@@ -54,13 +54,22 @@ class GatePersonStoryPort implements PersonStoryPort {
   static String _fold(String s) => s.trim().toLowerCase();
 
   @override
-  Future<List<EntityRef>> cardsNamed(String ownerRef, String name) async {
+  Future<List<EntityRef>> cardsNamed(
+    String ownerRef,
+    String name, {
+    String? day,
+    String? snippet,
+  }) async {
     final scope = _scopeOf(ownerRef);
     if (scope == null) return const [];
     final key = _fold(name);
+    bool holds(PersonCard c) =>
+        day != null &&
+        snippet != null &&
+        c.mentions.any((m) => m.date == day && m.snippet == snippet);
     return [
       for (final c in _store.list(scope: scope))
-        if (c.id.isNotEmpty && _fold(c.name) == key)
+        if (c.id.isNotEmpty && _fold(c.name) == key && !holds(c))
           EntityRef(kind: EntityKind.person, id: c.id, label: _label(c)),
     ];
   }

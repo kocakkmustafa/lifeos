@@ -63,8 +63,12 @@ class _Port implements PersonStoryPort {
   Set<String> enabledSensitive() => const {'relationships'};
 
   @override
-  Future<List<EntityRef>> cardsNamed(String ownerRef, String name) async =>
-      name == 'Ayşe' ? const [_c1, _c2] : const [];
+  Future<List<EntityRef>> cardsNamed(
+    String ownerRef,
+    String name, {
+    String? day,
+    String? snippet,
+  }) async => name == 'Ayşe' ? const [_c1, _c2] : const [];
 
   @override
   Future<WriteResult> write(

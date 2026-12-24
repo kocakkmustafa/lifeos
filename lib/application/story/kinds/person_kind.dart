@@ -41,7 +41,14 @@ abstract interface class PersonStoryPort {
 
   /// [ownerRef]'s cards of [name] (case folded), each labelled so two of one
   /// name can be told apart; empty for another owner than the active one.
-  Future<List<EntityRef>> cardsNamed(String ownerRef, String name);
+  /// A card that already holds the mention ([day], [snippet]) is left out:
+  /// it is this story's own card (a retry), not another person.
+  Future<List<EntityRef>> cardsNamed(
+    String ownerRef,
+    String name, {
+    String? day,
+    String? snippet,
+  });
 
   /// ONE journaled write: a new card [cardId] ([isNew]) or the mention added
   /// to the owner's card [cardId].
@@ -320,12 +327,22 @@ class PersonKind implements StoryKind, KindPrepare {
     // What the person saw is what is written: a card found or picked for
     // this name stays (the step runs again at choose; a retry must not turn
     // the card it just made into a question).
-    if (p.cardValue != null && p.cardFor == name) return p;
+    // A "new person" the person did not pick (none existed when it was
+    // shown) is checked again: a card of the name made meanwhile is asked.
+    final unpicked =
+        p.cardValue is NoEntity &&
+        p.card?.conversion != SourceConversion.confirmed;
+    if (p.cardValue != null && p.cardFor == name && !unpicked) return p;
     final port = _bound;
     if (port == null || name == null) return p.withCard(askedCard(const []));
     final List<EntityRef> same;
     try {
-      same = await port.cardsNamed(ownerRef, name);
+      same = await port.cardsNamed(
+        ownerRef,
+        name,
+        day: p.day,
+        snippet: p.snippet,
+      );
     } on Object {
       return p.withCard(askedCard(const []));
     }
