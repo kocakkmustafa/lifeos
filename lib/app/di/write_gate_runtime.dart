@@ -22,6 +22,7 @@ import 'package:lifeos/data/repositories/write_gate_startup.dart';
 import 'package:lifeos/data/write_families/families_044.dart';
 import 'package:lifeos/data/write_families/families_077.dart';
 import 'package:lifeos/data/write_families/registry.dart';
+import 'package:lifeos/app/di/daily_health_binding.dart';
 import 'package:lifeos/app/di/expense_port_binding.dart';
 import 'package:lifeos/app/di/measure_port_binding.dart';
 import 'package:lifeos/app/di/routine_story_port_binding.dart';
@@ -204,6 +205,8 @@ Future<WriteGateStartupResult?> startWriteGateRuntime(
     bindTaskStoryPort(db); // L2-081: tasks told in a story
     // L2-151: the strip of a surface reads this journal and the stored switch.
     bindStoryStrip();
+    // L2-154: the daily health suggestion of the strip (no read while off).
+    bindDailyHealth(db);
     // L2-066: the suggestion bubbles of the story surfaces.
     bindStorySuggestions();
     final r = await runWriteGateStartup(
