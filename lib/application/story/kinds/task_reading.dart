@@ -249,6 +249,27 @@ bool _negated(String low, String language) => switch (language) {
   _ => false,
 };
 
+/// A modal before a state, not an action: "I will be late", "evde
+/// olacağım", "zu Hause sein", "voy a estar".
+final _enState = RegExp(
+  r"(?:(?<![\p{L}])(?:will|going to|need to|have to|must|should|got to|"
+  r"gotta)|'ll)\s+(?:be|stay|remain|feel)(?![\p{L}])",
+  unicode: true,
+);
+final _esState = _re(
+  r'(?:voy a|tengo que|debo|necesito)\s+(?:estar|ser|quedarme)',
+);
+const _deState = {'sein', 'bleiben'};
+final _trState = RegExp(r'^(?:ol|kal)(?:acag|acak|mal|mam|mak)');
+
+bool _stateOnly(String low, String language) => switch (language) {
+  'en' => _enState.hasMatch(low),
+  'es' => _esState.hasMatch(low),
+  'de' => _deState.contains(_words(low).lastOrNull?.$3),
+  'tr' => _words(low).any((w) => _trState.hasMatch(w.$3)),
+  _ => false,
+};
+
 /// A Turkish condition: "yağarsa", "gelirse", "olursa".
 final _trIf = _re(r'\p{L}+(?:[ıiuü]?r|[ae]r)(?:sa|se)(?:m|n|k|nız|niz)?');
 
@@ -553,7 +574,7 @@ TaskReading? readTask(
   final low = taskLower(text, tr: language == 'tr');
   if (_notMine.hasMatch(low)) return null;
   if (language == 'tr' && _trIf.hasMatch(low)) return null;
-  if (_negated(low, language)) return null;
+  if (_negated(low, language) || _stateOnly(low, language)) return null;
   final day = readTaskDay(low, today, carried: carriedWeek);
   final phrase = <(int, int)>[];
   for (final w in dayPhrase.split(' ')) {

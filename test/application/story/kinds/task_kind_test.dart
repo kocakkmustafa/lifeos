@@ -842,5 +842,29 @@ void main() {
       expect(one('Yarın raporu yazacağım')?.titleValue, 'raporu yazacağım');
       expect(one('namaz kılacağım')?.titleValue, 'namaz kılacağım');
     });
+
+    test('R2-2 a modal before a state is no task', () {
+      for (final (text, lang) in [
+        ('I will be late tomorrow', 'en'),
+        ("I'll be in Berlin next week", 'en'),
+        ('I need to stay home tomorrow', 'en'),
+        ('Yarın evde olacağım', 'tr'),
+        ('Yarın işte geç kalacağım', 'tr'),
+        ('Ich werde morgen zu Hause sein', 'de'),
+        ('Mañana voy a estar en casa', 'es'),
+      ]) {
+        expect(one(text, lang: lang), isNull, reason: text);
+      }
+      // An action after the modal stays a task.
+      expect(
+        one('I will book the flight tomorrow', lang: 'en')?.titleValue,
+        'book the flight',
+      );
+      expect(
+        one('Yarın raporu oluşturacağım')?.titleValue,
+        'raporu oluşturacağım',
+      );
+      expect(one('Yarın erken kalkacağım')?.titleValue, 'erken kalkacağım');
+    });
   });
 }
