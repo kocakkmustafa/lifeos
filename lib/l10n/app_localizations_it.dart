@@ -16574,4 +16574,55 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get rk1Newer =>
       'Questo codice è stato creato con una versione più recente di LifeOS. Aggiorni l\'app su questo telefono e riprovi.';
+
+  @override
+  String get aiSourceFieldAmount => 'Importo';
+
+  @override
+  String get aiSourceFieldCurrency => 'Valuta';
+
+  @override
+  String get aiSourceFieldUnit => 'Unità';
+
+  @override
+  String get aiSourceFieldType => 'Tipo';
+
+  @override
+  String get aiSourceFieldPerson => 'Persona';
+
+  @override
+  String get aiSourceFieldDay => 'Giorno';
+
+  @override
+  String get aiSourceFieldTime => 'Ora';
+
+  @override
+  String aiSourceNotInText(String field) {
+    return '$field: non è nel tuo testo';
+  }
+
+  @override
+  String aiSourceConfirm(String field, String value) {
+    return 'Conferma $field: $value';
+  }
+
+  @override
+  String get aiSourceRefused =>
+      'Non salvato: questa parte dà ordini all’assistente';
+
+  @override
+  String get routePlanNotSaved =>
+      'Sembra un programma, quindi non è stato salvato nulla. Scrivilo di nuovo quando sarà successo.';
+
+  @override
+  String get routeNegationNotSaved =>
+      'Hai detto che non è successo, quindi non è stato salvato nulla.';
+
+  @override
+  String get routeChangeAsk =>
+      'Per cambiare una voce precedente, aprila e correggila o eliminala lì. Non è stato salvato nulla di nuovo.';
+
+  @override
+  String get routeQuestionOffline =>
+      'Non posso rispondere alle domande mentre l\'IA è disattivata. Non è stato salvato nulla della domanda.';
 }

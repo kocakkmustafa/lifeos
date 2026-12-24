@@ -112,12 +112,14 @@ class _Card {
     this.pendingId,
     this.health,
     this.note,
-    this.aiAsk = const {},
+    Set<int> aiAsk = const {},
+    this.aiSource,
     this.recordDay,
     this.part,
     bool askDay = false,
     required this.day,
-  }) : askDay = askDay || aiAsk.isNotEmpty;
+  }) : _aiAskFirst = aiAsk,
+       askDay = askDay || aiAsk.isNotEmpty;
   final String original;
 
   /// Kartın kaydına ait metin parçası; [original] mesajın tamamıdır.
@@ -132,8 +134,58 @@ class _Card {
 
   /// Günü kullanıcının metniyle tutmayan AI eylemleri ve onlara seçilen gün;
   /// seçim onaya kadar değiştirilebilir, öbür satırların günü değişmez.
-  final Set<int> aiAsk;
+  final Set<int> _aiAskFirst;
+
+  /// L2-061: the rows asked when the card came, plus every row whose day the
+  /// live check asks now (a day picked for one row can leave another row's
+  /// day without a source).
+  Set<int> get aiAsk {
+    final v = aiVerdict;
+    return {
+      ..._aiAskFirst,
+      if (v != null)
+        for (final g in v.gaps)
+          if (g.field == SourceField.day &&
+              !g.blocked &&
+              !v.refused.contains(g.row) &&
+              ai!.actions[g.row].type != 'unknown')
+            g.row,
+    };
+  }
+
   final aiPicked = <int, DateTime>{};
+
+  /// L2-061: modelin okuduğu metin ve kişinin kartta onayladığı alanlar.
+  final AiAnswerSource? aiSource;
+
+  /// Model satırlarının kaynak denetimi (onaylar dahil, şimdiki hâliyle).
+  SourceVerdict? get aiVerdict => ai == null ? null : aiSource?.check(ai!);
+
+  /// Günden başka, kişinin onaylaması gereken alan açık mı?
+  bool get sourceOpen {
+    final v = aiVerdict;
+    if (v == null) return false;
+    return v.gaps.any(
+      (g) =>
+          g.field != SourceField.day &&
+          !g.blocked &&
+          !v.refused.contains(g.row) &&
+          ai!.actions[g.row].type != 'unknown',
+    );
+  }
+
+  /// Kaydedilebilecek model satırı sayısı (başka para birimi ve modele verilen
+  /// emirden gelen satır sayılmaz).
+  int get aiSavable {
+    final v = aiVerdict;
+    final a = ai;
+    if (a == null) return 0;
+    return [
+      for (final (i, x) in a.actions.indexed)
+        if (x.type != 'unknown' && (v == null || !v.isBlocked(i))) i,
+    ].length;
+  }
+
   final AiInput? input;
   final AiTextGrant? grant;
 

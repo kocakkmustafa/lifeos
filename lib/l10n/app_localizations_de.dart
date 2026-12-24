@@ -16555,4 +16555,55 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get rk1Newer =>
       'Dieser Code wurde mit einer neueren Version von LifeOS erstellt. Aktualisieren Sie die App auf diesem Telefon und versuchen Sie es erneut.';
+
+  @override
+  String get aiSourceFieldAmount => 'Betrag';
+
+  @override
+  String get aiSourceFieldCurrency => 'Währung';
+
+  @override
+  String get aiSourceFieldUnit => 'Einheit';
+
+  @override
+  String get aiSourceFieldType => 'Art';
+
+  @override
+  String get aiSourceFieldPerson => 'Person';
+
+  @override
+  String get aiSourceFieldDay => 'Tag';
+
+  @override
+  String get aiSourceFieldTime => 'Uhrzeit';
+
+  @override
+  String aiSourceNotInText(String field) {
+    return '$field: steht nicht in deinem Text';
+  }
+
+  @override
+  String aiSourceConfirm(String field, String value) {
+    return '$field bestätigen: $value';
+  }
+
+  @override
+  String get aiSourceRefused =>
+      'Wird nicht gespeichert: Dieser Teil gibt dem Assistenten Anweisungen';
+
+  @override
+  String get routePlanNotSaved =>
+      'Das klingt nach einem Plan, daher wurde nichts gespeichert. Schreib es erneut, wenn es passiert ist.';
+
+  @override
+  String get routeNegationNotSaved =>
+      'Du hast gesagt, dass es nicht passiert ist, daher wurde nichts gespeichert.';
+
+  @override
+  String get routeChangeAsk =>
+      'Um einen früheren Eintrag zu ändern, öffne ihn und korrigiere oder lösche ihn dort. Es wurde nichts Neues gespeichert.';
+
+  @override
+  String get routeQuestionOffline =>
+      'Solange die KI aus ist, kann ich keine Fragen beantworten. Aus der Frage wurde nichts gespeichert.';
 }
