@@ -18,8 +18,10 @@ import 'package:lifeos/shared/design/tokens.dart';
 /// çizilir: kilit açıksa iOS ve Android'de `inactive`te (kareler sürerken,
 /// önizleme anlık görüntüsünden önce); kilit kapalıysa yalnız `hidden/paused`
 /// (en iyi çaba; Android'de kare üretimi kapalı olduğundan önizlemeyi
-/// güvenceye almaz, kalan iş YENİ-57). `resumed`'da kalkar. Örtü anlamsal düğüm taşımaz;
-/// içerik semantiği yalnız kilitliyken sökülür. `FLAG_SECURE` kapsam dışıdır.
+/// güvenceye almaz). Android önizlemesini kilitten bağımsız olarak yerel taraf
+/// örter (L2-027, `RecentsPreviewGuard.kt`: 13 ve üstünde sistem anahtarı,
+/// altında yerel örtü). `resumed`'da kalkar. Örtü anlamsal düğüm taşımaz;
+/// içerik semantiği yalnız kilitliyken sökülür. Ekran görüntüsü engellenmez.
 class AppLockGate extends ConsumerStatefulWidget {
   const AppLockGate({super.key, required this.child, this.clock});
 
@@ -98,8 +100,8 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
         // kare üretimini kapatır, orada çağrılan setState boyanmaz. Ama izin
         // diyaloğu, gelen arama ve çoklu pencere de `inactive` yapar; bu
         // yüzden yalnız kilit açıkken örtülür (kilit kapalıysa en iyi çaba:
-        // `hidden/paused`, Android'de bu yol önizlemeyi GÜVENCEYE ALMAZ;
-        // `FLAG_SECURE` kapsam dışı). Kendi doğrulama istemimiz sırasında
+        // `hidden/paused`; Android önizlemesini yerel `RecentsPreviewGuard`
+        // örter). Kendi doğrulama istemimiz sırasında
         // örtü çizilmez.
         //
         // Süre ön planın İLK kaybında başlar, `inactive` dahil: Android'de

@@ -17,6 +17,7 @@ class MainActivity : FlutterFragmentActivity() {
     // ile tek sefer alır; çalışırken (onNewIntent) `onShared` ile itilir.
     private var pendingSharedText: String? = null
     private var shareChannel: MethodChannel? = null
+    private val recentsPreview = RecentsPreviewGuard(this)
 
     private fun sharedTextFrom(intent: Intent?): String? {
         if (intent?.action != Intent.ACTION_SEND || intent.type != "text/plain") return null
@@ -61,7 +62,19 @@ class MainActivity : FlutterFragmentActivity() {
         dropReplayedLink(savedInstanceState) // Flutter adresi super içinde okur.
         super.onCreate(savedInstanceState)
         pendingSharedText = sharedTextFrom(intent)
-        // YENİ-57 (karar): ekran görüntüsü engellenmez; FLAG_SECURE yazılmaz.
+        // YENİ-57 (karar): ekran görüntüsü engellenmez; güvenli pencere bayrağı yazılmaz.
+        // L2-027: son uygulamalar önizlemesi kilit kapalıyken de içerik göstermez.
+        recentsPreview.onCreate()
+    }
+
+    override fun onUserLeaveHint() {
+        recentsPreview.onLeaving()
+        super.onUserLeaveHint()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        recentsPreview.onBack()
     }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
