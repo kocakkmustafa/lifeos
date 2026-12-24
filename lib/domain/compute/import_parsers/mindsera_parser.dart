@@ -93,6 +93,8 @@ String? _dayOf(RegExpMatch m) {
   return '${y.toString().padLeft(4, '0')}-${two(mo)}-${two(d)}';
 }
 
+final _rule = RegExp(r'^(?:-{3,}|\*{3,}|_{3,})$');
+
 bool _isMarkdown(String name) {
   final n = name.toLowerCase();
   return n.endsWith('.md') || n.endsWith('.markdown');
@@ -160,12 +162,23 @@ void _readFile(
   final body = <String>[];
 
   void close() {
+    // A rule line that closes an entry (`---`) separates entries; it is no
+    // part of the text.
+    while (body.isNotEmpty && _rule.hasMatch(body.last.trim()) ||
+        body.isNotEmpty && body.last.trim().isEmpty) {
+      body.removeLast();
+    }
     final content = body.join('\n').trim();
     body.clear();
     if (startLine == null) {
       if (content.isNotEmpty) {
         rejects.add(
-          MindseraRowReject(file, 1, MindseraReject.noDate, detail: file),
+          MindseraRowReject(
+            file,
+            1,
+            MindseraReject.noDate,
+            detail: file.isEmpty ? null : file,
+          ),
         );
       }
       return;

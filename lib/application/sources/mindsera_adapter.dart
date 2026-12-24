@@ -5,7 +5,7 @@
 /// Every dated entry is a record with its keyed id ([fileRowIds], owner key
 /// of the secure store) made of its day and text only, so the same entry is
 /// known whichever export form it came in, and two equal entries of one day
-/// stay two. No kind writes a journal entry yet (L2-041): every record is
+/// stay two. No kind writes a journal entry yet: every record is
 /// counted `no_target_yet`, never written. Read only; a broken, wrong or
 /// empty file changes nothing and says why.
 library;
@@ -150,7 +150,7 @@ class MindseraAdapter implements SourceAdapter {
     );
   }
 
-  /// No kind writes a journal entry yet (L2-041).
+  /// No kind writes a journal entry yet.
   @override
   Proposal? toProposal(SourceRecord rec, List<StoryKind> kinds) => null;
 

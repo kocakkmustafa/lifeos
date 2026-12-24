@@ -140,6 +140,18 @@ void main() {
       expect(ids(crlf), ids(one));
       expect(crlf.records.first.text, _walk);
     });
+
+    test('a rule line between entries is no part of the text', () async {
+      final one = await readAs(_text(_single));
+      final ruled = await readAs(
+        _text(_single.replaceAll('\n\n# ', '\n\n---\n\n# ')),
+      );
+      expect(
+        [for (final x in ruled.records) x.text],
+        [for (final x in one.records) x.text],
+      );
+      expect(ids(ruled), ids(one));
+    });
   });
 
   group('bad data', () {
@@ -182,6 +194,10 @@ void main() {
       expect((await readAs(_text(''))).error, FileReadError.empty);
       expect(
         (await readAs(_text('%PDF-1.7 ...', name: 'm.pdf'))).error,
+        FileReadError.notText,
+      );
+      expect(
+        (await readAs(_text('# 12/05/2026\nA\u0000B\n'))).error,
         FileReadError.notText,
       );
       final broken = SourceFile(
@@ -271,6 +287,8 @@ void main() {
         hasLength(3),
       );
       expect(b.status.newCount, 0);
+      // Every part the file gave is counted: 3 entries and 2 other files.
+      expect(b.status.rejectCount, 5);
       final n = await db
           .customSelect('SELECT COUNT(*) AS n FROM write_journals')
           .getSingle();
