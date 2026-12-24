@@ -27,6 +27,7 @@ import 'package:lifeos/app/di/expense_port_binding.dart';
 import 'package:lifeos/app/di/finance_budget_binding.dart';
 import 'package:lifeos/app/di/finance_goal_binding.dart';
 import 'package:lifeos/app/di/finance_rule_binding.dart';
+import 'package:lifeos/app/di/finance_subscription_binding.dart';
 import 'package:lifeos/app/di/measure_port_binding.dart';
 import 'package:lifeos/app/di/routine_story_port_binding.dart';
 import 'package:lifeos/app/di/story_history_binding.dart';
@@ -96,6 +97,7 @@ class WriteGateRuntime {
     unbindFinanceRules();
     unbindFinanceBudget();
     unbindFinanceGoal();
+    unbindFinanceSubscription();
   }
 
   /// Üretim bileşimi: Hive veri yürütücüsü (şifreli kutu açıcı) + Drift günlüğü
@@ -167,6 +169,7 @@ Future<WriteGateStartupResult?> startWriteGateRuntime(
   unbindFinanceRules();
   unbindFinanceBudget();
   unbindFinanceGoal();
+  unbindFinanceSubscription();
   // YENİ-66b: kapı commit'i hesap değişimi bariyerini tutar. DB'ye bağlı
   // değildir (süreç içi sayaç); kurulum düşse de bağlı kalır.
   WriteGateBarrier.hold = AccountSwitchBarrier.hold;
@@ -206,6 +209,7 @@ Future<WriteGateStartupResult?> startWriteGateRuntime(
     bindFinanceRules(db); // L2-070: rules told in chat, with their preview
     bindFinanceBudget(db); // L2-071: budgets told in chat
     bindFinanceGoal(db); // L2-072: finance goals told in chat
+    bindFinanceSubscription(db); // L2-073: subscriptions told in chat
     RecordErasureHook.pendingFilter = rt.journal.recordIdsInJournal;
     RecordErasureHook.locker = recordEraseLocker;
     RecordWriteLock.locker = recordEraseLocker;
