@@ -308,6 +308,8 @@ void main() {
         isEmpty,
       );
       expect(only('her sabah nabzım 60').quantity, const Quantity(60, 'bpm'));
+      // A resting pulse only when the words say rest.
+      expect(only('uyanınca nabzım 58').metricValue, VitalsMetric.pulse);
       final p = only('dun aksam tansiyonum 125/82');
       expect((p.upperValue?.value, p.lowerValue?.value), (125, 82));
       final dot = only('Tansiyonum 120/80.');

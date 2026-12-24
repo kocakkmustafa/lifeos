@@ -127,7 +127,7 @@ final _metricWords = <(VitalsMetric, RegExp)>[
   (
     VitalsMetric.restingPulse,
     _words(
-      '(?:dinlenik|istirahat|dinlenme|uyanınca|uyaninca) '
+      '(?:dinlenik|istirahat|dinlenme) '
       '(?:nab[ıi]z[$_l]*|nabz[$_l]*|kalp h[ıi]z[$_l]*)|'
       'resting (?:heart ?rate|pulse|hr)|rhr',
     ),
