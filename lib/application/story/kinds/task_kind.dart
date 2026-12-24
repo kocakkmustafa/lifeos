@@ -57,6 +57,7 @@ class TaskProposal extends Proposal {
     this.week,
     this.closes,
     this.closesTitle,
+    this.doneVerbs = const [],
     this.raw = '',
     this.dayPhrase,
     this.storyText = '',
@@ -87,6 +88,11 @@ class TaskProposal extends Proposal {
   /// and its name as the person saved it.
   final String? closes;
   final String? closesTitle;
+
+  /// The completion words of a done proposal (folded): which open tasks it
+  /// may close ([taskDoneFits]) and whether it is saved only as a close
+  /// ([taskDoneNeedsClose]).
+  final List<String> doneVerbs;
   final String raw;
   final String? dayPhrase;
   final String storyText;
@@ -180,6 +186,7 @@ class TaskProposal extends Proposal {
     week: clearWeek ? null : week,
     closes: clearCloses ? closes : (closes ?? this.closes),
     closesTitle: clearCloses ? closesTitle : (closesTitle ?? this.closesTitle),
+    doneVerbs: doneVerbs,
     raw: raw,
     dayPhrase: dayPhrase,
     storyText: storyText,
@@ -196,6 +203,7 @@ class TaskProposal extends Proposal {
     'week': week,
     'closes': closes,
     'closesTitle': closesTitle,
+    'doneVerbs': doneVerbs,
   };
 }
 
@@ -485,6 +493,7 @@ class TaskKind implements StoryKind, KindDuplicates, KindPrepare {
       day: day,
       writtenAt: w,
       week: done || r.day.ask ? null : r.day.week,
+      doneVerbs: r.doneVerbs,
       raw: done ? part.text : '',
       dayPhrase: done ? ctx.dayOf(part.text).phrase : null,
       storyText: input.text,
@@ -609,6 +618,7 @@ class TaskKind implements StoryKind, KindDuplicates, KindPrepare {
       day: base.day,
       writtenAt: base.writtenAt,
       week: base.week,
+      doneVerbs: base.doneVerbs,
       raw: base.raw,
       dayPhrase: base.dayPhrase,
       storyText: base.storyText,
@@ -630,8 +640,9 @@ class TaskKind implements StoryKind, KindDuplicates, KindPrepare {
 
   // --- the open task a done one closes ---
 
-  /// A done task whose words name exactly ONE open task of [ownerRef]
-  /// closes it; none or two: it closes nothing (a done task of its own).
+  /// A done task whose words name exactly ONE open task of [ownerRef], with
+  /// a generic completion or the task's own verb ([taskDoneFits]), closes
+  /// it; none or two: it closes nothing (a done task of its own).
   @override
   Future<Proposal> prepare(Proposal p, String ownerRef) async {
     if (p is! TaskProposal) return p;
@@ -643,7 +654,9 @@ class TaskKind implements StoryKind, KindDuplicates, KindPrepare {
     final words = taskWords(title);
     final fits = [
       for (final t in await port.openTasks(ownerRef))
-        if (taskWordsMeet(words, taskWords(t.title))) t,
+        if (taskWordsMeet(words, taskWords(t.title)) &&
+            taskDoneFits(p.doneVerbs, t.title))
+          t,
     ];
     return fits.length == 1
         ? p.closing(fits.single.recordId, fits.single.title)

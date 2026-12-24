@@ -133,11 +133,79 @@ const _doneDe = {
   'angerufen', 'geschrieben', 'gekauft',
 };
 
+/// Completions that close any open task their words name; folded.
+const _genericDone = {
+  'done', 'bitirdim', 'bitirdik', 'tamamladim', 'tamamladik', 'hallettim', //
+  'hallettik', 'finished', 'completed', 'did', 'ticked', 'crossed', //
+  'erledigt', 'abgeschlossen', 'gemacht', 'termine', 'complete', 'hice',
+};
+
+/// Turkish completions too general to say which task ("kilo aldım", "hata
+/// yaptım"): they only close an open task of the same verb, never a done
+/// task of their own; folded.
+const _closeOnlyDone = {'aldim', 'aldik', 'ettim', 'ettik', 'yaptim', 'yaptik'};
+
+/// The order a completion is the past of, where no Turkish stem gives it.
+const _doneBase = {
+  'sent': 'send', 'called': 'call', 'paid': 'pay', 'submitted': 'submit', //
+  'wrote': 'write', 'returned': 'return', 'booked': 'book', 'cleaned': 'clean',
+  'fixed': 'fix', 'bought': 'buy', 'made': 'make', 'delivered': 'deliver', //
+  'emailed': 'email', 'mailed': 'mail', 'renewed': 'renew', 'washed': 'wash',
+  'cooked': 'cook', 'prepared': 'prepare', 'cancelled': 'cancel', //
+  'canceled': 'cancel', 'signed': 'sign', 'printed': 'print', //
+  'checked': 'check', 'picked': 'pick', 'took': 'take', 'brought': 'bring', //
+  'repaired': 'repair',
+  'geschickt': 'schicken', 'bezahlt': 'bezahlen', 'angerufen': 'anrufen', //
+  'geschrieben': 'schreiben', 'gekauft': 'kaufen',
+  'envie': 'enviar', 'llame': 'llamar', 'pague': 'pagar', 'compre': 'comprar',
+  'escribi': 'escribir', 'limpie': 'limpiar',
+};
+
+/// A Turkish first-person past ("yazdım") and its stem ("yaz").
+final _trPast = RegExp(r'^(\p{L}+?)[dt][iu][mk]$', unicode: true);
+
+/// What may follow a Turkish stem in an open task ("yaz", "yazacağım",
+/// "yazmalıyım", "yazmam lazım"); folded.
+final _trStemRest = RegExp(
+  r'^(?:|y?acag\p{L}*|y?eceg\p{L}*|y?acak|y?ecek|'
+  r'mal\p{L}*|mel\p{L}*|mam\p{L}*|mem\p{L}*|mak|mek)$',
+  unicode: true,
+);
+
+/// Does a done sentence with the completion words [doneVerbs] (folded, from
+/// [TaskReading.doneVerbs]) close the open task [openTitle]? A generic
+/// completion ("bitirdim", "finished", "done:") closes any; any other only
+/// a task of the same verb ("raporu yazdım" closes "raporu yaz", never
+/// "raporu gönder").
+bool taskDoneFits(List<String> doneVerbs, String openTitle) {
+  if (doneVerbs.any(_genericDone.contains)) return true;
+  final open = taskNameKey(openTitle).split(' ');
+  for (final v in doneVerbs) {
+    if (_doneBase[v] case final base?) {
+      if (open.contains(base)) return true;
+      continue;
+    }
+    final stem = _trPast.firstMatch(v)?.group(1) ?? v;
+    for (final w in open) {
+      if (w.startsWith(stem) &&
+          _trStemRest.hasMatch(w.substring(stem.length))) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
+/// A done sentence that is saved only as the close of an open task.
+bool taskDoneNeedsClose(List<String> doneVerbs) =>
+    doneVerbs.isNotEmpty && doneVerbs.every(_closeOnlyDone.contains);
+
 bool _isVerb(String folded) =>
     _orderVerbs.contains(folded) ||
     _doneVerbs.contains(folded) ||
     _doneEn.contains(folded) ||
     _doneDe.contains(folded) ||
+    _doneBase.containsValue(folded) ||
     _trFuture.hasMatch(folded) ||
     _trMust.hasMatch(folded);
 
@@ -582,8 +650,12 @@ class TaskReading {
     required this.title,
     required this.titleSpan,
     this.day = const TaskDayReading(),
+    this.doneVerbs = const [],
   });
   final TaskState state;
+
+  /// The completion words of a done reading (folded; "done" for a mark).
+  final List<String> doneVerbs;
 
   /// The words that say open or done: the verb, the modal, the mark.
   final (int, int) stateSpan;
@@ -637,6 +709,17 @@ TaskReading? readTask(
       stateSpan: done.at,
       title: t.$1,
       titleSpan: (t.$2, t.$3),
+      doneVerbs: _doneMark.hasMatch(low)
+          ? const ['done']
+          : [
+              for (final (a, e) in done.cut)
+                for (final w in _words(low.substring(a, e)))
+                  if (_genericDone.contains(w.$3) ||
+                      _doneVerbs.contains(w.$3) ||
+                      _doneEn.contains(w.$3) ||
+                      _doneDe.contains(w.$3))
+                    w.$3,
+            ],
     );
   }
   if (_past(low, language)) return null;

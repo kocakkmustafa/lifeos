@@ -349,9 +349,13 @@ void main() {
   test('a done task closes the ONE open task its words name', () async {
     TaskRecord open(String id, String title) =>
         TaskRecord(recordId: id, title: title, done: false, day: '2026-03-10');
-    Future<TaskProposal> prepared(List<TaskRecord> tasks, String text) async {
+    Future<TaskProposal> prepared(
+      List<TaskRecord> tasks,
+      String text, {
+      String lang = 'tr',
+    }) async {
       final k = TaskKind(port: _Port(tasks));
-      final p = proposeAll(k, story(text, lang: 'tr')).single;
+      final p = proposeAll(k, story(text, lang: lang)).single;
       return await k.prepare(p, 'acct:synthetic-a') as TaskProposal;
     }
 
@@ -365,6 +369,26 @@ void main() {
       open('t3', 'sunum hazırla'),
     ], 'sunumu tamamladım');
     expect(ending.closes, 't3');
+    // The close respects the action: a generic completion or the task's
+    // own verb, never another action on the same thing.
+    for (final (task, text, closes, lang) in [
+      ('raporu yaz', 'raporu yazdım', true, 'tr'),
+      ('raporu yaz', 'Raporu gönderdim', false, 'tr'),
+      ('maili gönder', 'maili yazdım', false, 'tr'),
+      ('maili gönder', 'maili gönderdim', true, 'tr'),
+      ('annemi ara', 'annemi aradım', true, 'tr'),
+      ('kitapları götür', 'kitapları götürdüm', true, 'tr'),
+      ('raporu yazacağım', 'raporu yazdım', true, 'tr'),
+      ('Write the report', 'I printed the report', false, 'en'),
+      ('Write the report', 'I wrote the report', true, 'en'),
+      ('Write the report', 'I finished the report', true, 'en'),
+      ('den Bericht schreiben', 'Ich habe den Bericht geschrieben', true, 'de'),
+      ('den Bericht schreiben', 'Ich habe den Bericht geschickt', false, 'de'),
+      ('llamar a Juan', 'llamé a Juan', true, 'es'),
+    ]) {
+      final p = await prepared([open('t9', task)], text, lang: lang);
+      expect(p.closes, closes ? 't9' : isNull, reason: '$task / $text');
+    }
     // Two open tasks fit: it closes none (a done task of its own).
     final two = await prepared([
       open('t1', 'raporu yaz'),
