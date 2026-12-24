@@ -1,0 +1,47 @@
+{
+  "_comment": "L2-223: what tool/server_rights.py cannot read from the code. One sentence each. docs/SERVER_RIGHTS.md is made from this file and the code.",
+  "decision": "**Own roles.** None is added now. Every key of the platform reaches the database as the one role `service_role`, so a database role per server function would need a token signed with the project's own signing secret inside each function; that secret can make any token and is wider than the key it would replace. The job role instead holds no table of an account (L2-110) and reaches data only through the functions below; `_shared/authority_test.ts` keeps each server function to its own list.",
+  "reasons": {
+    "server-key": "The key could also call the functions listed for the other server functions; the authority test keeps the code of each one to its own list, and a key of its own per function (LIFE-192a) lets each be taken back alone.",
+    "owner-client": "It must reach rows the account has no table right on; it takes the account only from the signed session (`auth.uid()`), checks its arguments and runs with an empty search path.",
+    "owner-job": "The job role holds no table right of its own; this gives it exactly the statements in the body, with checked arguments and an empty search path.",
+    "owner-internal": "Nobody but the owner may call it (a job, a trigger, another function or by hand), so its owner rights are only ever the owner's own.",
+    "caller-client": "-",
+    "caller-job": "It runs with the job role's own rights, which pass row rules; only the server key reaches it, and the job role holds no table of an account.",
+    "caller-internal": "-"
+  },
+  "serverFunctions": {
+    "ai-gateway": {
+      "caller": "a signed-in account",
+      "back": "deploy the version of the commit before; the stop switch for AI stops it at once without a deploy (docs/SERVICE_STOP.md)"
+    },
+    "apple-asn-v2": {
+      "caller": "Apple's server with a signed notice; the app for its own purchase (`/verify`)",
+      "back": "deploy the version of the commit before (functions/README.md, order of migrations and functions)"
+    },
+    "delete-account": {
+      "caller": "a signed-in account, for itself only",
+      "back": "deploy the version of the commit before (functions/README.md)"
+    },
+    "google-rtdn": {
+      "caller": "Google's push service, its identity token checked in code; the app for its own purchase (`/verify`)",
+      "back": "deploy the version of the commit before (functions/README.md, order of migrations and functions)"
+    },
+    "mcp": {
+      "caller": "an outside app holding an access token an account gave it",
+      "back": "deploy the version of the commit before; the stop switch for external access stops it at once without a deploy (docs/SERVICE_STOP.md)"
+    },
+    "ops-alarm": {
+      "caller": "a job of the database, with a call key of its own",
+      "back": "deploy the version of the commit before; mail stays off until switched on by hand"
+    }
+  },
+  "databaseFunctions": {
+    "public.service_open(text)": {
+      "reason": "Only the server key may ask it; the stop table is out of reach of every API role, so the owner reads it, and the only write is the count of refused requests of the one part asked."
+    },
+    "public.sync_open()": {
+      "reason": "Every signed-in account asks it through the row rules of its own tables; the stop table is out of reach of every API role, so the owner reads it, it takes no account and writes nothing."
+    }
+  }
+}

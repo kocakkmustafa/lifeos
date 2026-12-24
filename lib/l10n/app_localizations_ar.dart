@@ -6072,6 +6072,14 @@ class AppLocalizationsAr extends AppLocalizations {
       'التخزين السحابي ممتلئ — المزامنة متوقفة';
 
   @override
+  String get settingsSyncPausedSub =>
+      'المزامنة متوقفة مؤقتًا من جهتنا. بياناتك آمنة على هذا الجهاز';
+
+  @override
+  String get settingsSyncPausedSnack =>
+      'المزامنة متوقفة مؤقتًا من جهتنا لبعض الوقت. بياناتك آمنة على هذا الجهاز ولم يُفقد شيء. ستستأنف تلقائيًا لاحقًا.';
+
+  @override
   String get settingsRowExportTitle => 'تصدير';
 
   @override
@@ -6174,7 +6182,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settingsDeleteDialogBulletData =>
-      '• يطلب التطبيق حذف حسابك عبر الإنترنت وسجلاتك المتزامنة، ويمسح جميع البيانات على هذا الجهاز، بما فيها منطقة الضيف والحسابات الأخرى. بعد ذلك يبدأ التطبيق من الإعداد الأولي. إذا تعذّر تأكيد الحذف عبر الإنترنت، سترى تحذيرًا منفصلًا.';
+      '• يطلب التطبيق من خادمنا حذف حسابك على الإنترنت وسجلاتك المتزامنة. ولا يمسح كل البيانات على هذا الجهاز، بما فيها منطقة الضيف والحسابات الأخرى، ثم يبدأ من الإعداد من جديد إلا بعد أن يؤكد الخادم الحذف. إذا فشل الحذف أو تعذّر تأكيده، فلا يُمسح أي سجل على هذا الجهاز (تُزال أولًا المفاتيح التي أدخلتها بنفسك لخدمات البيانات الخارجية)؛ وسترى ما بقي ويمكنك المحاولة مرة أخرى.';
 
   @override
   String get settingsDeleteDialogBulletSubscription =>
@@ -6298,6 +6306,13 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settingsMemoryCategoryRelationships => 'العلاقات';
+
+  @override
+  String get settingsMemoryLearning => 'التعلّم من سجلاتي';
+
+  @override
+  String get settingsMemoryCategoryUnanswered =>
+      'لم تُجب بعد: لا يُتعلَّم منها شيء حتى تشغّلها.';
 
   @override
   String get settingsMemoryReset => 'إعادة ضبط الذاكرة';
@@ -8309,6 +8324,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get authErrorSessionExpired => 'انتهت جلستك. سجّل الدخول مجددًا.';
+
+  @override
+  String get authErrorSessionEnded =>
+      'تم تسجيل خروجك. لا تزال سجلاتك على هذا الهاتف. سجّل الدخول إلى الحساب نفسه لرؤيتها.';
 
   @override
   String get authErrorSessionChanged =>
@@ -12520,7 +12539,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get legalPrivacyS5P4 =>
-      '• طلب حذف حسابك وبياناتك (الإعدادات ← إجراءات الحساب ← حذف حسابي نهائيًا، أو خطوات الحذف على الويب). لا تثبت النتيجة المحلية الحذف البعيد؛ انتظر تأكيدًا منفصلًا. قد يُحتفَظ بإيصالات الحذف وسجلات أخطاء الخدمة وسجلات الأمان أو التدقيق وسجل فوترة المتجر عند الضرورة التشغيلية أو القانونية.';
+      '• طلب حذف حسابك وبياناتك (الإعدادات ← الحساب ← حذف حسابي نهائيًا، أو خطوات الحذف على الويب). لا تثبت النتيجة المحلية الحذف البعيد؛ انتظر تأكيدًا منفصلًا. قد يُحتفَظ بإيصالات الحذف وسجلات أخطاء الخدمة وسجلات الأمان أو التدقيق وسجل فوترة المتجر عند الضرورة التشغيلية أو القانونية.';
 
   @override
   String get legalPrivacyS5P5 => '• الاعتراض على المعالجة';
@@ -12620,7 +12639,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get legalTermsS7P1 =>
-      'إذا خالفت هذه الشروط، نحتفظ بحق تعليق حسابك أو إغلاقه. يمكنك أيضًا حذف حسابك في أي وقت (الإعدادات ← إجراءات الحساب ← حذف حسابي نهائيًا).';
+      'إذا خالفت هذه الشروط، نحتفظ بحق تعليق حسابك أو إغلاقه. يمكنك أيضًا حذف حسابك في أي وقت (الإعدادات ← الحساب ← حذف حسابي نهائيًا).';
 
   @override
   String get legalTermsS8Heading => '8. القانون الحاكم';
@@ -13495,6 +13514,10 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get aiGatewayUnavailable =>
       'الذكاء الاصطناعي غير متاح أو تحتاج جلستك إلى معالجة. احتُفظ بنصك. يمكنك الإدخال يدويًا.';
+
+  @override
+  String get aiGatewayPaused =>
+      'الذكاء الاصطناعي متوقف مؤقتًا من جهتنا لبعض الوقت. تم الاحتفاظ بنصك ولم يُحتسب شيء. يمكنك استخدام الإدخال اليدوي.';
 
   @override
   String get aiGatewayLimit =>
@@ -15118,6 +15141,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'استلمتُ صورتك. قراءة السجلات من الصور غير متاحة بعد؛ اكتب ما تُظهره وسأسجّله.';
 
   @override
+  String get chatPhotoLost =>
+      'تعذّر الاحتفاظ بصورة اخترتها قبل إغلاق التطبيق. اخترها مرة أخرى إن كنت لا تزال تحتاجها.';
+
+  @override
   String get chatVoiceStart => 'إملاء صوتي';
 
   @override
@@ -16448,4 +16475,571 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get rk1Newer =>
       'أُنشئ هذا الرمز بإصدار أحدث من LifeOS. حدّث التطبيق على هذا الهاتف وحاول مرة أخرى.';
+
+  @override
+  String get syncNeedsPairing =>
+      'يحتوي حسابك بالفعل على بيانات مشفّرة. لفتحها على هذا الهاتف، وافق على هذا الهاتف من هاتف يُجري المزامنة بالفعل، أو أدخل رمز الاسترداد. لم يُغيَّر أو يُرسل أي شيء.';
+
+  @override
+  String get syncRootConflict =>
+      'يحمل هذا الهاتف مفتاحًا مختلفًا عن مفتاح حسابك. توقفت المزامنة حتى لا يُستبدل أي شيء. تبقى بياناتك على هذا الهاتف كما هي.';
+
+  @override
+  String get pairingCompareTitle => 'هل تريد إضافة هاتف جديد؟';
+
+  @override
+  String pairingCompareBody(Object code, Object device) {
+    return 'يطلب “$device” فتح بياناتك المتزامنة. وافق فقط إذا كان ذلك الهاتف يعرض الرمز نفسه: $code';
+  }
+
+  @override
+  String get pairingRefusedUsed =>
+      'تم استخدام هذا الطلب من قبل. ابدأ من جديد على الهاتف الجديد.';
+
+  @override
+  String get pairingRefusedExpired =>
+      'انتهت صلاحية هذا الطلب. ابدأ من جديد على الهاتف الجديد.';
+
+  @override
+  String get pairingRefusedChanged =>
+      'تغيّر شيء ما في هذا الطلب، لذلك لم تتم مشاركة أي شيء. ابدأ من جديد على الهاتف الجديد.';
+
+  @override
+  String get pairingRefusedForeign => 'هذا الطلب يخص حسابًا آخر.';
+
+  @override
+  String get pairingRefusedRepeated =>
+      'هذا الهاتف لديه بالفعل وصول إلى بياناتك المتزامنة.';
+
+  @override
+  String get pairingRefusedNotConfirmed =>
+      'لم تتم مشاركة أي شيء لأنه لم يتم تأكيد الرمزين.';
+
+  @override
+  String get aiSourceFieldAmount => 'المبلغ';
+
+  @override
+  String get aiSourceFieldCurrency => 'العملة';
+
+  @override
+  String get aiSourceFieldUnit => 'الوحدة';
+
+  @override
+  String get aiSourceFieldType => 'النوع';
+
+  @override
+  String get aiSourceFieldPerson => 'الشخص';
+
+  @override
+  String get aiSourceFieldDay => 'اليوم';
+
+  @override
+  String get aiSourceFieldTime => 'الوقت';
+
+  @override
+  String aiSourceNotInText(String field) {
+    return '$field: غير موجود في كلامك';
+  }
+
+  @override
+  String aiSourceConfirm(String field, String value) {
+    return 'تأكيد $field: $value';
+  }
+
+  @override
+  String get aiSourceRefused => 'لن يُحفظ: هذا الجزء يعطي المساعد أوامر';
+
+  @override
+  String get routePlanNotSaved =>
+      'يبدو هذا خطة، لذلك لم يُحفظ شيء. اكتبه مرة أخرى بعد أن يحدث.';
+
+  @override
+  String get routeNegationNotSaved => 'ذكرت أن ذلك لم يحدث، لذلك لم يُحفظ شيء.';
+
+  @override
+  String get routeChangeAsk =>
+      'لتغيير إدخال سابق، افتحه وصحّحه أو احذفه هناك. لم يُحفظ شيء جديد.';
+
+  @override
+  String get routeQuestionOffline =>
+      'لا يمكنني الإجابة عن الأسئلة والذكاء الاصطناعي متوقف. لم يُحفظ شيء من السؤال.';
+
+  @override
+  String get storyWorkoutCardio => 'تمارين القلب';
+
+  @override
+  String get storyWorkoutStretch => 'تمارين الإطالة';
+
+  @override
+  String get storyWorkoutStrength => 'تمارين القوة';
+
+  @override
+  String get storyWorkoutOther => 'تمرين آخر';
+
+  @override
+  String get storyMealBreakfast => 'الفطور';
+
+  @override
+  String get storyMealLunch => 'الغداء';
+
+  @override
+  String get storyMealDinner => 'العشاء';
+
+  @override
+  String get storyMealSnack => 'وجبة خفيفة';
+
+  @override
+  String get storyBodyWeight => 'الوزن';
+
+  @override
+  String get storyBodyFat => 'نسبة الدهون';
+
+  @override
+  String get storyBodyWaist => 'الخصر';
+
+  @override
+  String get storyBodyHips => 'الوركان';
+
+  @override
+  String get storyBodyChest => 'الصدر';
+
+  @override
+  String get storyBodyNeck => 'الرقبة';
+
+  @override
+  String get srcStateNotConnected => 'غير متصل';
+
+  @override
+  String get srcStateReading => 'جارٍ القراءة…';
+
+  @override
+  String get srcStateOk => 'تمت القراءة';
+
+  @override
+  String get srcStatePartial => 'قراءة جزئية: بعض الأنواع غير مسموح بها';
+
+  @override
+  String get srcStateRefused => 'تم رفض الوصول';
+
+  @override
+  String get srcStateRevoked => 'تم سحب الوصول';
+
+  @override
+  String get srcStateCancelled => 'أُلغي';
+
+  @override
+  String get srcStateError => 'تعذّرت القراءة';
+
+  @override
+  String get srcStatePaused => 'متوقف مؤقتًا';
+
+  @override
+  String get srcNeverRead => 'لم تتم القراءة بعد';
+
+  @override
+  String srcLastRead(String time) {
+    return 'آخر قراءة: $time';
+  }
+
+  @override
+  String srcCounts(int newCount, int known, int conflicts, int rejects) {
+    return 'جديد $newCount · محفوظ من قبل $known · للمراجعة $conflicts · لم يُقرأ $rejects';
+  }
+
+  @override
+  String srcUndone(int count) {
+    return 'ألغيتها أنت: $count';
+  }
+
+  @override
+  String get srcReadNow => 'اقرأ الآن';
+
+  @override
+  String get srcPause => 'إيقاف مؤقت';
+
+  @override
+  String get srcForget => 'انسَ';
+
+  @override
+  String get storyTrackerExists =>
+      'لديك بالفعل قياس بهذا الاسم. لن تتم إضافة شيء جديد.';
+
+  @override
+  String get storyTrackerUnitDiffers =>
+      'قياسك بهذا الاسم يستخدم وحدة أخرى. تحقّق من الوحدة.';
+
+  @override
+  String get storyTrackerUnchecked =>
+      'تعذّرت قراءة قياساتك الآن، لذا لا يمكن إضافة هذا القياس بعد.';
+
+  @override
+  String get storyTrackerLimit =>
+      'وصلت إلى عدد القياسات النشطة. أرشِف واحدًا لإضافة آخر.';
+
+  @override
+  String storyBubbleExample(String text) {
+    return 'مثال، لا يُحفظ أي شيء: $text';
+  }
+
+  @override
+  String get storyBubbleClose => 'إغلاق الاقتراح';
+
+  @override
+  String get stripSave => 'حفظ';
+
+  @override
+  String get stripDrop => 'تجاهل';
+
+  @override
+  String get stripFix => 'تصحيح';
+
+  @override
+  String get stripUndo => 'تراجع';
+
+  @override
+  String get stripSaveAgain => 'حفظ مرة أخرى';
+
+  @override
+  String get stripSaved => 'تم الحفظ';
+
+  @override
+  String get stripSavedWithoutAsking => 'تم الحفظ دون سؤال';
+
+  @override
+  String get stripDropped => 'تم التجاهل، لم يُحفظ شيء';
+
+  @override
+  String get stripUndone => 'تم التراجع';
+
+  @override
+  String get stripRefused =>
+      'لم يُحفظ: هذه القيم جاءت من تعليمات، لا مما قلته.';
+
+  @override
+  String get stripFailed => 'لم يُحفظ بعد. حاول مرة أخرى؛ لا يمكن حفظه مرتين.';
+
+  @override
+  String get stripAsked => 'غير مذكور';
+
+  @override
+  String stripCheckField(String field) {
+    return 'تحقق من $field';
+  }
+
+  @override
+  String stripOtherReading(int n, int m) {
+    return 'قراءة أخرى ($n من $m)';
+  }
+
+  @override
+  String stripAlreadySaved(String summary) {
+    return 'محفوظ مسبقًا: $summary';
+  }
+
+  @override
+  String get stripKeepExisting => 'الإبقاء على المحفوظ';
+
+  @override
+  String get stripKeepBoth => 'الإبقاء على الاثنين';
+
+  @override
+  String get stripReplace => 'استبدال';
+
+  @override
+  String get stripCurrencyUnclear => 'العملة غير واضحة، لذلك لم يُحفظ.';
+
+  @override
+  String stripFromSource(String source) {
+    return 'من $source';
+  }
+
+  @override
+  String get stripNoteDuplicate => 'حُفظ مرة من قبل؛ لم يُحفظ شيء جديد.';
+
+  @override
+  String get stripNoteForeignOwner => 'حساب آخر مفتوح الآن؛ لم يتغير شيء.';
+
+  @override
+  String get stripNoteNoGate =>
+      'الحفظ من هنا غير جاهز بعد على هذا الهاتف؛ لم يُحفظ شيء.';
+
+  @override
+  String get stripNoteInterfered =>
+      'تغيّر هذا السجل بعد حفظه؛ لم يتم التراجع عن شيء.';
+
+  @override
+  String get stripNoteExpired => 'فات أوان التراجع هنا.';
+
+  @override
+  String get stripNoteRejected => 'قيمة غير صالحة؛ لم يُحفظ شيء.';
+
+  @override
+  String get stripNoteNotUnderstood => 'لم يُفهم؛ لم يُحفظ منه شيء.';
+
+  @override
+  String get stripKindExpense => 'مصروف';
+
+  @override
+  String get stripKindMeasure => 'قياس';
+
+  @override
+  String get stripFieldAmount => 'المبلغ';
+
+  @override
+  String get stripFieldDay => 'اليوم';
+
+  @override
+  String get stripFieldTime => 'الوقت';
+
+  @override
+  String get stripFieldValue => 'القيمة';
+
+  @override
+  String get stripFieldNote => 'ملاحظة';
+
+  @override
+  String get stripCurrency => 'العملة';
+
+  @override
+  String get stripInvalid => 'هذه ليست قيمة صالحة.';
+
+  @override
+  String get stripFixCancel => 'إلغاء';
+
+  @override
+  String get stripFixDone => 'تم';
+
+  @override
+  String chatUndone(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'تم التراجع: أزيل $n سجل.',
+      many: 'تم التراجع: أزيل $n سجلًا.',
+      few: 'تم التراجع: أزيلت $n سجلات.',
+      two: 'تم التراجع: أزيل سجلان.',
+      one: 'تم التراجع: أزيل سجل واحد.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get chatSendNoteAgain => 'إرسال مرة أخرى';
+
+  @override
+  String chatPendingMaybeSaved(String text) {
+    return 'ربما حُفظت هذه الملاحظة بالفعل (أُغلق التطبيق أثناء حفظها): \"$text\". تحقّق منها، ثم أرسلها مرة أخرى أو احذفها.';
+  }
+
+  @override
+  String get stripKeepSeparately => 'الاحتفاظ بشكل منفصل';
+
+  @override
+  String storyFinanceRuleTitle(String pattern, String category) {
+    return 'قاعدة: $pattern ← $category';
+  }
+
+  @override
+  String storyFinanceRulePreview(int matching, int already) {
+    return 'الحركات المحفوظة التي تحتوي هذه الكلمات: $matching. الموجودة في هذه الفئة أصلًا: $already.';
+  }
+
+  @override
+  String storyFinanceRuleReview(int count) {
+    return 'في فئة أخرى، تُركت كما هي لتراجعها: $count';
+  }
+
+  @override
+  String get storyFinanceRuleNewOnly =>
+      'تحصل الحركات الجديدة فقط على هذه الفئة؛ المحفوظة لا تتغير.';
+
+  @override
+  String get storyFinanceRuleNoPreview =>
+      'لم تُحفظ بعد: انظر أولًا إلى معاينة هذه القاعدة.';
+
+  @override
+  String get storyFinanceRuleConflict =>
+      'هذه الكلمات تذهب أصلًا إلى فئة أخرى. أبقِ قاعدة واحدة أولًا.';
+
+  @override
+  String get storyFinanceRuleTooGeneral =>
+      'اذكر متجرًا أو كلمة من الملاحظة؛ لا تُنشأ قاعدة لكل الحركات.';
+
+  @override
+  String storyBudgetTitle(String category, String amount) {
+    return 'الميزانية: $category · $amount شهريًا';
+  }
+
+  @override
+  String get storyBudgetLimitOnly =>
+      'يُحفظ الحد فقط؛ ويُحسب إنفاقك من معاملاتك.';
+
+  @override
+  String get storyBudgetMonthOnly =>
+      'تُحفظ الميزانيات شهريًا. اكتب المبلغ الشهري؛ لا يُحوَّل شيء نيابةً عنك.';
+
+  @override
+  String storyBudgetExists(String category) {
+    return 'لـ$category ميزانية بالفعل. استبدلها أو احتفظ بها؛ لا تُنشأ ميزانية ثانية.';
+  }
+
+  @override
+  String storyFinanceGoalTitle(String name, String amount) {
+    return 'هدف الادخار: $name · $amount';
+  }
+
+  @override
+  String get storyFinanceGoalApart =>
+      'يُحفظ في أهدافك المالية، لا في أهداف حياتك.';
+
+  @override
+  String storyFinanceGoalCurrencyKept(String currency) {
+    return 'يُحتفظ بهذا الهدف بعملة $currency. لا يُجرى تغيير بعملة أخرى ولا يُحوَّل شيء.';
+  }
+
+  @override
+  String storyFinanceGoalExists(String name) {
+    return 'لدى $name هدف ادخار بالفعل. استبدله أو احتفظ به؛ لا يُنشأ هدف ثانٍ.';
+  }
+
+  @override
+  String get storyCategoryExists =>
+      'لديك بالفعل فئة بهذا الاسم. لن تتم إضافة شيء جديد.';
+
+  @override
+  String get storyCategoryUnchecked =>
+      'تعذّرت قراءة فئاتك الآن، لذا لا يمكن إضافة هذه الفئة بعد.';
+
+  @override
+  String get storyCategoryLimit =>
+      'وصلت إلى عدد الفئات النشطة. أرشِف واحدة لإضافة أخرى.';
+
+  @override
+  String get storyPlanCategoryNotFound =>
+      'ليست لديك فئة بهذا الاسم. تُضاف الخطة فقط إلى فئة موجودة لديك.';
+
+  @override
+  String get storyPlanUnchecked =>
+      'تعذّرت قراءة فئاتك وخططك الآن، لذا لا يمكن إضافة هذه الخطة بعد.';
+
+  @override
+  String get storyPlanExists => 'لديك هذه الخطة بالفعل. لن تتم إضافة شيء جديد.';
+
+  @override
+  String get settingsDeleteNotDoneTitle => 'لم يتأكد حذف الحساب';
+
+  @override
+  String get settingsDeleteNotDoneBody =>
+      'فشل الحذف على خادمنا أو تعذّر تأكيده. لم تُمسح سجلاتك على هذا الهاتف؛ أُزيلت فقط المفاتيح التي أدخلتها بنفسك لخدمات البيانات الخارجية، فأضفها مجددًا إن كنت تستخدمها. وحسابك وبياناته على خادمنا على الأرجح ما زالت موجودة أيضًا، إلا إذا كان الخادم قد حذفها كلها أو بعضها قبل انقطاع الاتصال أو وصول رده. حاول مرة أخرى لاحقًا. إن استمر الفشل، فراسل الدعم.';
+
+  @override
+  String get settingsDeleteUnconfirmedSnack =>
+      'تعذّر تأكيد الحذف. بياناتك على هذا الهاتف ما زالت موجودة الآن، لكن قد تُمسح عند تشغيل التطبيق في المرة القادمة. حاول مرة أخرى. قد تكون المفاتيح التي أدخلتها بنفسك لخدمات البيانات الخارجية قد أُزيلت بالفعل.';
+
+  @override
+  String get ageGateEraseGuestData => 'امسح بياناتي على هذا الهاتف';
+
+  @override
+  String get guestEraseDialogTitle => 'مسح البيانات على هذا الهاتف';
+
+  @override
+  String get guestEraseDialogIntro =>
+      'أنت لم تسجّل الدخول، لذلك لا يوجد حساب لحذفه. سجلاتك موجودة على هذا الهاتف فقط. إذا مسحتها:';
+
+  @override
+  String get guestEraseDialogBulletRecords =>
+      '• تُمسح سجلاتك في التطبيق على هذا الهاتف، وكذلك المفاتيح التي أدخلتها بنفسك لخدمات البيانات الخارجية.';
+
+  @override
+  String get guestEraseDialogBulletBackups =>
+      '• قد تُمسح أيضاً النسخ الاحتياطية الخاصة بالتطبيق على هذا الهاتف.';
+
+  @override
+  String get guestEraseButton => 'مسح';
+
+  @override
+  String get guestErasedSnack => 'تم مسح سجلاتك على هذا الهاتف.';
+
+  @override
+  String get guestEraseFailedSnack =>
+      'لم يكتمل المسح. ربما حُذف جزء من البيانات بالفعل. حاول مرة أخرى.';
+
+  @override
+  String get settingsDeleteOtherAccountNow =>
+      'تم تسجيل الدخول الآن بحساب آخر، لذلك لم يستمر الحذف.';
+
+  @override
+  String storySubscriptionTitle(String name, String amount, String period) {
+    return 'اشتراك: $name · $amount / $period';
+  }
+
+  @override
+  String get storySubscriptionRenewal =>
+      'تجديد متوقع وليس دفعة: لا يُحسب كإنفاق.';
+
+  @override
+  String storySubscriptionExists(String name) {
+    return '$name محفوظ بالفعل. استبدل المبلغ واليوم أو احتفظ به؛ لا يُنشأ اشتراك ثانٍ.';
+  }
+
+  @override
+  String get storySubscriptionNoDay =>
+      'لم يُذكر يوم الخصم؛ يبقى فارغًا حتى تحدده.';
+
+  @override
+  String get storyStudyTypeCourse => 'دورة';
+
+  @override
+  String get storyStudyTypeBook => 'كتاب';
+
+  @override
+  String get storyStudyNameTooLong =>
+      'هذا الاسم طويل جدًا. استخدم 80 حرفًا على الأكثر.';
+
+  @override
+  String get srcErrSignRule =>
+      'اختر كيف يُظهر هذا الكشف المال الخارج: بعلامة ناقص أم بعلامة زائد.';
+
+  @override
+  String get srcErrCurrency => 'اختر عملة هذا الكشف.';
+
+  @override
+  String get srcErrEncrypted =>
+      'هذا الملف محمي بكلمة مرور. لم تتم قراءة أي شيء.';
+
+  @override
+  String get srcErrNotStatement =>
+      'تعذرت قراءة هذا الملف ككشف حساب. لم يتغير شيء.';
+
+  @override
+  String get srcErrNoTextPdf =>
+      'لا يحتوي ملف PDF هذا على نص، يبدو أنه صورة ممسوحة. لم تتم قراءة أي شيء.';
+
+  @override
+  String get srcErrTooLarge => 'هذا الملف كبير جدًا. لم تتم قراءة أي شيء.';
+
+  @override
+  String get srcErrAccount => 'اختر الحساب الذي يخصه هذا الكشف.';
+
+  @override
+  String get srcErrDateOrder =>
+      'اختر كيف كُتبت تواريخ هذا الكشف: اليوم أولاً أم الشهر أولاً.';
+
+  @override
+  String get storyTaskStateOpen => 'للقيام به';
+
+  @override
+  String get storyTaskStateDone => 'تم';
+
+  @override
+  String get storyTaskDayPast =>
+      'هذا اليوم قبل اليوم الذي كتبته فيه. اختر ذلك اليوم أو يومًا بعده.';
+
+  @override
+  String get storyTaskDayWeek =>
+      'هذا اليوم ليس في الأسبوع الذي ذكرته. اختر يومًا من ذلك الأسبوع.';
+
+  @override
+  String get storyTaskCloseOnly =>
+      'لا يُحفظ هذا إلا إذا أنهى إحدى مهامك المفتوحة.';
 }

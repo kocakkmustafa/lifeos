@@ -49,35 +49,6 @@ extension _ChatLocalLife on _ChatPageState {
     return '$said $part'.trim();
   }
 
-  /// AI satırının günü sorulsun mu? Metinde yazan günlerden biri değilse evet.
-  /// Metinde çözülemeyen bir gün de varsa model onu bugüne ya da başka bir
-  /// satırın gününe koymuş olabilir: bugünün satırı ve o günü söyleyen
-  /// parçadan çok satır da sorulur.
-  bool _asksDay(AiAction a, List<AiAction> all, SaidDays said, DateTime today) {
-    if (!said.open && said.days.isEmpty) return false;
-    final day = DateTime.tryParse(a.date);
-    final parts = said.days[day];
-    if (day == null || parts == null) return true;
-    final rows = all.where(
-      (x) =>
-          x.type != 'unknown' &&
-          DateUtils.isSameDay(DateTime.tryParse(x.date), day),
-    );
-    if (said.open) {
-      return DateUtils.isSameDay(day, today) || rows.length > parts;
-    }
-    // Metnin söylediği bir gün hiçbir satırda yoksa model o günün kaydını
-    // başka bir güne koymuştur: payından çok satırı olan gün sorulur.
-    final dropped = said.days.keys.any(
-      (d) => !all.any(
-        (x) =>
-            x.type != 'unknown' &&
-            DateUtils.isSameDay(DateTime.tryParse(x.date), d),
-      ),
-    );
-    return dropped && rows.length > parts;
-  }
-
   /// Tahliller dışında mesajda yalnız gün mü kaldı ("dün … ve …")?
   bool _onlyLabDay(String dayText) =>
       splitCaptureSegments(dayText, englishAnd: true).every((p) {
@@ -187,13 +158,15 @@ extension _ChatLocalLife on _ChatPageState {
     ChatStrings s,
     bool? dayFirst, {
     String? whole,
+    String? languageCode,
   }) async {
     final now = ref.read(clockProvider).now();
     final local = parseLocalChat(
       text,
       now: now,
       dayFirst: dayFirst,
-      languageCode: _language,
+      // L2-053: kayıt parçası kendi dilinin kurallarıyla okunur.
+      languageCode: languageCode ?? _language,
       countryCode: _country,
       monthNames: _monthNames,
       context: whole,
@@ -223,12 +196,14 @@ extension _ChatLocalLife on _ChatPageState {
       if (local.leftover.isNotEmpty) {
         final ok = await ref
             .read(chatPendingNotesProvider.notifier)
-            .add(local.leftover.join('; '));
+            .add(local.leftover.join('; '), id: _draftNoteId, now: _draftAt);
         if (mounted && !ok) _add(_Msg.text(_Who.assistant, s.saveFailed));
       }
       return;
     }
-    final ok = await ref.read(chatPendingNotesProvider.notifier).add(text);
+    final ok = await ref
+        .read(chatPendingNotesProvider.notifier)
+        .add(text, id: _draftNoteId, now: _draftAt);
     if (!mounted) return;
     if (ok) {
       _add(_Msg.aiOff());

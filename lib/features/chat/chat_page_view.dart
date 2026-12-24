@@ -134,11 +134,26 @@ extension _ChatPageView on _ChatPageState {
               children: [
                 Text(m.text!, style: _msgStyle(context)),
                 const SizedBox(height: 8),
-                _pill(context, s.deleteNote, () async {
-                  await ref
-                      .read(chatPendingNotesProvider.notifier)
-                      .remove(m.deleteId!);
-                }, filled: false),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    if (m.retryId != null)
+                      _pill(
+                        context,
+                        s.sendNoteAgain,
+                        _busy || _writingNotes.contains(m.retryId)
+                            ? null
+                            : () => _retryNote(m.retryId!),
+                        filled: true,
+                      ),
+                    _pill(context, s.deleteNote, () async {
+                      await ref
+                          .read(chatPendingNotesProvider.notifier)
+                          .remove(m.deleteId!);
+                    }, filled: false),
+                  ],
+                ),
               ],
             ),
     );
@@ -224,6 +239,16 @@ extension _ChatPageView on _ChatPageState {
         '';
   }
 
+  /// Gün ayrı seçiciyle sorulur; notlar ve onay düğmeleri öbür alanlar için.
+  SourceVerdict _withoutDay(SourceVerdict v) => SourceVerdict(
+    gaps: [
+      for (final g in v.gaps)
+        if (g.field != SourceField.day) g,
+    ],
+    refused: v.refused,
+    conversions: v.conversions,
+  );
+
   String _dayText(BuildContext context, DateTime d) => DateFormat.yMMMEd(
     Localizations.localeOf(context).toLanguageTag(),
   ).format(d);
@@ -231,7 +256,8 @@ extension _ChatPageView on _ChatPageState {
   /// Günü çözülemeyen kayıt için kullanıcıya gün seçtirir (gelecek gün yok).
   /// [aiRow]: AI kartında yalnız o satırın günü.
   Future<void> _pickDay(_Card c, {int? aiRow}) async {
-    if (c.state != _CardState.idle || !c.askDay) return;
+    // A day pill shown for a live ask opens the picker too (L2-061).
+    if (c.state != _CardState.idle || (c.aiAsk.isEmpty && !c.askDay)) return;
     final today = DateUtils.dateOnly(c.day);
     final picked = await showDatePicker(
       context: context,
@@ -250,6 +276,8 @@ extension _ChatPageView on _ChatPageState {
       }
       if (ai != null && aiRow != null) {
         c.aiPicked[aiRow] = picked;
+        // Kişinin seçtiği gün bir kaynaktır (L2-061).
+        c.aiSource?.confirmed.add((aiRow, SourceField.day, 'date'));
         c.ai = AiParseResult(
           confidence: ai.confidence,
           actions: [
@@ -285,6 +313,7 @@ extension _ChatPageView on _ChatPageState {
       ];
     }
     if (c.ai != null) {
+      final verdict = c.aiVerdict;
       return [
         for (final (i, a) in c.ai!.actions.indexed)
           if (a.type == 'unknown')
@@ -296,6 +325,9 @@ extension _ChatPageView on _ChatPageState {
               c.aiAsk.contains(i) && !c.aiPicked.containsKey(i)
                   ? l10n.captureSheetDateNeeded
                   : _dayText(context, DateTime.tryParse(a.date) ?? c.day),
+              // L2-061: metinde kaynağı olmayan alan ya da yazılmama nedeni.
+              if (verdict != null)
+                for (final n in aiSourceNotes(l10n, _withoutDay(verdict), i)) n,
             ].join(' · '),
       ];
     }
@@ -359,8 +391,20 @@ extension _ChatPageView on _ChatPageState {
             Text(
               c.result!,
               style: LifeType.caption(context).copyWith(
-                color: done ? p.success : p.danger,
+                color: done && !c.undoError ? p.success : p.danger,
                 fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+          if (done && c.undoable(_writes).isNotEmpty) ...[
+            const SizedBox(height: 8),
+            KeyedSubtree(
+              key: const ValueKey('chat-card-undo'),
+              child: _pill(
+                context,
+                s.undo,
+                c.undoing ? null : () => _undoCard(c),
+                filled: false,
               ),
             ),
           ],
@@ -382,6 +426,24 @@ extension _ChatPageView on _ChatPageState {
                         : () => _pickDay(c, aiRow: i),
                     filled: !c.aiPicked.containsKey(i),
                   ),
+                // L2-061: günden başka kaynaksız alan, tek tek onaylanır.
+                if (c.aiVerdict case final v?)
+                  for (final g in aiSourceAsks(_withoutDay(v), -1, all: true))
+                    if (c.ai!.actions[g.row].type != 'unknown')
+                      _pill(
+                        context,
+                        AppLocalizations.of(context)!.aiSourceConfirm(
+                          aiSourceFieldLabel(
+                            AppLocalizations.of(context)!,
+                            g.field,
+                          ),
+                          aiSourceValue(context, c.ai!.actions[g.row], g),
+                        ),
+                        c.state == _CardState.busy
+                            ? null
+                            : () => _setCard(() => c.aiSource!.confirm(g)),
+                        filled: true,
+                      ),
                 if (c.askDay && c.aiAsk.isEmpty)
                   _pill(
                     context,
@@ -394,10 +456,14 @@ extension _ChatPageView on _ChatPageState {
                   c.moodSwap != null
                       ? s.confirmFix
                       : c.health?.confirmLabel ?? s.approve,
-                  c.state == _CardState.busy || c.count == 0 || c.dayMissing
+                  c.state == _CardState.busy ||
+                          c.count == 0 ||
+                          c.dayMissing ||
+                          c.sourceOpen ||
+                          (c.ai != null && c.aiSavable == 0)
                       ? null
                       : () => _approve(c),
-                  filled: !c.dayMissing,
+                  filled: !c.dayMissing && !c.sourceOpen,
                 ),
                 _pill(
                   context,

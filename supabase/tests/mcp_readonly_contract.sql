@@ -3,6 +3,10 @@
 -- Canlıya karşı koşulmaz; sonunda her şey ROLLBACK edilir.
 \set ON_ERROR_STOP on
 begin;
+-- The helpers below live in pg_temp and are called under client roles. New
+-- functions are closed by default (20261223210000): open them for this
+-- transaction only.
+alter default privileges for role postgres grant execute on functions to public;
 
 insert into auth.users(id, email) values
   ('11111111-1111-1111-1111-111111111111', 'mcp-a@example.test'),

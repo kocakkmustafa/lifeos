@@ -5,11 +5,31 @@ import 'package:lifeos/core/security/encrypted_box_opener.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/health_entry_store.dart';
 import 'package:lifeos/core/storage/private_data_lifetime.dart';
+import 'package:lifeos/data/repositories/write/health_entry_writes.dart';
+import 'package:lifeos/domain/write_gate/write_types.dart';
+import 'package:uuid/uuid.dart';
+
+/// L2-044: the gate refused a health entry write (another owner, a missing
+/// entry, a failed step); nothing of it was stored.
+final class HealthEntryWriteRefused implements Exception {
+  const HealthEntryWriteRefused(this.result);
+  final WriteResult result;
+  @override
+  String toString() => 'Health entry not stored (${result.error})';
+}
 
 /// Offline-first repository for DailyEntry records.
 /// Stores entries as JSON maps in a dedicated Hive box.
 /// Supports multiple entries per day per trackerType and safe aggregation.
 class DailyEntryRepository {
+  DailyEntryRepository({HealthEntryWrites? writes})
+    : _writes = writes ?? HealthEntryWrites();
+
+  /// L2-044: with a bound gate every add, change and delete is ONE journaled
+  /// write ([HealthEntryWrites]); without one (tests, very early start) the
+  /// box is written the old way.
+  final HealthEntryWrites _writes;
+  static const _uuid = Uuid();
   final _lifetime = PrivateDataLifetime();
   static const String boxName = 'health_daily_entries';
 
@@ -64,6 +84,9 @@ class DailyEntryRepository {
     return _lifetime.run(() async {
       final box = await _ensureBoxOpen();
       _lifetime.checkCurrent();
+      if (await _gate(scope, WriteOp.create, entry.id, entry.toJson())) {
+        return entry;
+      }
       await box.put(HealthEntryStore.key(scope, entry.id), entry.toJson());
       debugPrint('DailyEntryRepo: Added entry');
       return entry;
@@ -200,6 +223,9 @@ class DailyEntryRepository {
       if (raw == null) throw Exception('Entry not found: $id');
       final entry = DailyEntry.fromJson(Map<String, dynamic>.from(raw));
       final updated = entry.copyWith(value: value, meta: meta);
+      if (await _gate(scope, WriteOp.update, id, updated.toJson())) {
+        return updated;
+      }
       await box.put(HealthEntryStore.key(scope, id), updated.toJson());
       debugPrint('DailyEntryRepo: Updated entry');
       return updated;
@@ -213,8 +239,34 @@ class DailyEntryRepository {
     return _lifetime.run(() async {
       final box = await _ensureBoxOpen();
       _lifetime.checkCurrent();
+      if (await _gate(scope, WriteOp.delete, id, null)) return;
       await box.delete(HealthEntryStore.key(scope, id));
       debugPrint('DailyEntryRepo: Deleted entry');
     });
+  }
+
+  /// One journaled write of [scope]'s entry [id]: true when the gate stored
+  /// it (or the same write was stored before); false when no gate is bound
+  /// (the caller writes the old way); a refusal throws, nothing stored.
+  Future<bool> _gate(
+    String scope,
+    WriteOp op,
+    String id,
+    Map<String, dynamic>? entry,
+  ) async {
+    final r = await _writes.write(
+      HealthEntryWrite(
+        ownerRef: ownerRefForScope(scope),
+        idempotencyKey: 'health-entry-${_uuid.v4()}',
+        op: op,
+        recordId: id,
+        source: WriteSource.ui,
+        occurredAt: DateTime.now(),
+        entry: entry,
+      ),
+    );
+    if (r.ok) return true;
+    if (r.error == kHealthEntryNoGate) return false;
+    throw HealthEntryWriteRefused(r);
   }
 }

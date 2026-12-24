@@ -106,6 +106,17 @@ class _AiJournalEntryScreenState extends ConsumerState<AiJournalEntryScreen> {
       setState(() => _isProcessing = false);
       // 2. Always review before writing
       bool approved = true;
+      String? profile;
+      try {
+        profile = await ref.read(currencyCodeProvider.future);
+      } catch (_) {}
+      if (!mounted) return;
+      // L2-061: the text the model read; what has no source in it is asked.
+      final source = aiAnswerSourceFor(
+        context,
+        input,
+        profileCurrency: profile,
+      );
       {
         // Remote confidence never authorizes a database write. Always review.
         String symbol = '';
@@ -116,6 +127,7 @@ class _AiJournalEntryScreenState extends ConsumerState<AiJournalEntryScreen> {
         approved = await AiConfirmationSheet.show(
           context,
           result,
+          source: source,
           currencySymbol: symbol,
         );
       }
@@ -143,7 +155,11 @@ class _AiJournalEntryScreenState extends ConsumerState<AiJournalEntryScreen> {
         if (sharing != null) parseService.checkApproved(input, sharing);
       }
 
-      final count = await applyService.apply(result, checkCurrent: checkWrite);
+      final count = await applyService.apply(
+        result,
+        source: source,
+        checkCurrent: checkWrite,
+      );
 
       if (count > 0) {
         // v2 kapı-3: AiEntryApplyService çalışma logu da yazabildiği için

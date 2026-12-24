@@ -11081,6 +11081,18 @@ abstract class AppLocalizations {
   /// **'Cloud storage full — sync paused'**
   String get settingsSyncQuotaRowSub;
 
+  /// No description provided for @settingsSyncPausedSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync is paused on our side. Your data is safe on this device'**
+  String get settingsSyncPausedSub;
+
+  /// No description provided for @settingsSyncPausedSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync is paused on our side for a while. Your data is safe on this device and nothing was lost. It will continue by itself later.'**
+  String get settingsSyncPausedSnack;
+
   /// No description provided for @settingsRowExportTitle.
   ///
   /// In en, this message translates to:
@@ -11276,7 +11288,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsDeleteDialogBulletData.
   ///
   /// In en, this message translates to:
-  /// **'• The app requests deletion of your online account and synced records, and erases all data on this device, including the guest area and other accounts. The app then restarts from setup. If online deletion cannot be confirmed, you will see a separate warning.'**
+  /// **'• The app requests deletion of your online account and synced records on our server. Only after the server confirms the deletion does it erase all data on this device, including the guest area and other accounts, and restart from setup. If the deletion fails or cannot be confirmed, no record on this device is erased (keys you entered yourself for outside data services are removed first); you will see what is still there and can try again.'**
   String get settingsDeleteDialogBulletData;
 
   /// No description provided for @settingsDeleteDialogBulletSubscription.
@@ -11476,6 +11488,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Relationships'**
   String get settingsMemoryCategoryRelationships;
+
+  /// Switch on the memory screen: off means memory learns nothing new from records; stored facts stay.
+  ///
+  /// In en, this message translates to:
+  /// **'Learn from my records'**
+  String get settingsMemoryLearning;
+
+  /// Under a sensitive memory category the person has not answered yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not answered yet: nothing is learned from it until you turn it on.'**
+  String get settingsMemoryCategoryUnanswered;
 
   /// No description provided for @settingsMemoryReset.
   ///
@@ -15006,6 +15030,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your session has expired. Sign in again.'**
   String get authErrorSessionExpired;
+
+  /// No description provided for @authErrorSessionEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'You were signed out. Your records are still on this phone. Sign in to the same account to see them.'**
+  String get authErrorSessionEnded;
 
   /// No description provided for @authErrorSessionChanged.
   ///
@@ -22360,7 +22390,7 @@ abstract class AppLocalizations {
   /// No description provided for @legalPrivacyS5P4.
   ///
   /// In en, this message translates to:
-  /// **'• Request deletion of your account and data (Settings → ACCOUNT ACTIONS → Permanently delete my account or the web deletion steps). A local result does not prove remote deletion; wait for a separate confirmation. Deletion receipts, service-error logs, security or audit records, and store billing history may be retained where operationally or legally required.'**
+  /// **'• Request deletion of your account and data (Settings → Account → Permanently delete my account or the web deletion steps). A local result does not prove remote deletion; wait for a separate confirmation. Deletion receipts, service-error logs, security or audit records, and store billing history may be retained where operationally or legally required.'**
   String get legalPrivacyS5P4;
 
   /// No description provided for @legalPrivacyS5P5.
@@ -22534,7 +22564,7 @@ abstract class AppLocalizations {
   /// No description provided for @legalTermsS7P1.
   ///
   /// In en, this message translates to:
-  /// **'If you violate these terms, we reserve the right to suspend or close your account. You may also delete your account anytime (Settings → ACCOUNT ACTIONS → Permanently delete my account).'**
+  /// **'If you violate these terms, we reserve the right to suspend or close your account. You may also delete your account anytime (Settings → Account → Permanently delete my account).'**
   String get legalTermsS7P1;
 
   /// No description provided for @legalTermsS8Heading.
@@ -24006,6 +24036,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'AI is unavailable or your session needs attention. Your text has been kept. You can use manual entry.'**
   String get aiGatewayUnavailable;
+
+  /// No description provided for @aiGatewayPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'AI is paused on our side for a while. Your text has been kept and nothing was counted. You can use manual entry.'**
+  String get aiGatewayPaused;
 
   /// No description provided for @aiGatewayLimit.
   ///
@@ -26595,6 +26631,12 @@ abstract class AppLocalizations {
   /// **'Got your photo. Reading records from images is not connected yet; tell me what it shows and I will record it.'**
   String get chatPhotoReceived;
 
+  /// Chat: a photo chosen before the app was cut is no longer there (L2-056).
+  ///
+  /// In en, this message translates to:
+  /// **'A photo you chose before the app closed could not be kept. Choose it again if you still need it.'**
+  String get chatPhotoLost;
+
   /// No description provided for @chatVoiceStart.
   ///
   /// In en, this message translates to:
@@ -28808,6 +28850,936 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This code was made by a newer version of LifeOS. Update the app on this phone and try again.'**
   String get rk1Newer;
+
+  /// No description provided for @syncNeedsPairing.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account already has encrypted data. To open it on this phone, approve this phone on a phone that already syncs, or enter your recovery code. Nothing was changed or sent.'**
+  String get syncNeedsPairing;
+
+  /// No description provided for @syncRootConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone holds a different key than your account. Sync has stopped so that nothing is overwritten. Your data on this phone stays.'**
+  String get syncRootConflict;
+
+  /// No description provided for @pairingCompareTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a new phone?'**
+  String get pairingCompareTitle;
+
+  /// No description provided for @pairingCompareBody.
+  ///
+  /// In en, this message translates to:
+  /// **'“{device}” asks to open your synced data. Say yes only if that phone shows the same code: {code}'**
+  String pairingCompareBody(Object code, Object device);
+
+  /// No description provided for @pairingRefusedUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'This request was already used. Start again on the new phone.'**
+  String get pairingRefusedUsed;
+
+  /// No description provided for @pairingRefusedExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'This request has expired. Start again on the new phone.'**
+  String get pairingRefusedExpired;
+
+  /// No description provided for @pairingRefusedChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Something in this request has changed, so nothing was shared. Start again on the new phone.'**
+  String get pairingRefusedChanged;
+
+  /// No description provided for @pairingRefusedForeign.
+  ///
+  /// In en, this message translates to:
+  /// **'This request belongs to another account.'**
+  String get pairingRefusedForeign;
+
+  /// No description provided for @pairingRefusedRepeated.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone already has access to your synced data.'**
+  String get pairingRefusedRepeated;
+
+  /// No description provided for @pairingRefusedNotConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing was shared because the codes were not confirmed.'**
+  String get pairingRefusedNotConfirmed;
+
+  /// L2-061: name of a field of a model row.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get aiSourceFieldAmount;
+
+  /// L2-061: name of a field of a model row.
+  ///
+  /// In en, this message translates to:
+  /// **'Currency'**
+  String get aiSourceFieldCurrency;
+
+  /// L2-061: name of a field of a model row.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit'**
+  String get aiSourceFieldUnit;
+
+  /// L2-061: name of a field of a model row.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get aiSourceFieldType;
+
+  /// L2-061: name of a field of a model row.
+  ///
+  /// In en, this message translates to:
+  /// **'Person'**
+  String get aiSourceFieldPerson;
+
+  /// L2-061: name of a field of a model row.
+  ///
+  /// In en, this message translates to:
+  /// **'Day'**
+  String get aiSourceFieldDay;
+
+  /// L2-061: name of a field of a model row.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get aiSourceFieldTime;
+
+  /// L2-061: a field of a model row has no source in the person's text.
+  ///
+  /// In en, this message translates to:
+  /// **'{field}: not in your words'**
+  String aiSourceNotInText(String field);
+
+  /// L2-061: button that confirms one field of a model row.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm {field}: {value}'**
+  String aiSourceConfirm(String field, String value);
+
+  /// L2-061: a model row came from an order to the assistant inside the text.
+  ///
+  /// In en, this message translates to:
+  /// **'Not saved: this part gives the assistant orders'**
+  String get aiSourceRefused;
+
+  /// Reply when the typed text is a plan, wish or condition; nothing is saved.
+  ///
+  /// In en, this message translates to:
+  /// **'That sounds like a plan, so nothing was saved. Write it again once it has happened.'**
+  String get routePlanNotSaved;
+
+  /// Reply when the typed text says something did not happen; nothing is saved.
+  ///
+  /// In en, this message translates to:
+  /// **'You said it did not happen, so nothing was saved.'**
+  String get routeNegationNotSaved;
+
+  /// Reply when the typed text asks to change an earlier entry that cannot be named from the text; nothing new is saved.
+  ///
+  /// In en, this message translates to:
+  /// **'To change an earlier entry, open it and correct or delete it there. Nothing new was saved.'**
+  String get routeChangeAsk;
+
+  /// Chat reply, AI off, when the typed text holds a question; the question part is not saved.
+  ///
+  /// In en, this message translates to:
+  /// **'I can\'t answer questions while AI is off. Nothing was saved from the question.'**
+  String get routeQuestionOffline;
+
+  /// Story confirm strip: choice of workout kind, running, cycling, swimming and similar.
+  ///
+  /// In en, this message translates to:
+  /// **'Cardio'**
+  String get storyWorkoutCardio;
+
+  /// Story confirm strip: choice of workout kind, stretching, yoga, pilates.
+  ///
+  /// In en, this message translates to:
+  /// **'Stretching'**
+  String get storyWorkoutStretch;
+
+  /// Story confirm strip: choice of workout kind, weights and strength training.
+  ///
+  /// In en, this message translates to:
+  /// **'Strength'**
+  String get storyWorkoutStrength;
+
+  /// Story confirm strip: choice of workout kind, any other sport or workout.
+  ///
+  /// In en, this message translates to:
+  /// **'Other workout'**
+  String get storyWorkoutOther;
+
+  /// Story confirm strip: choice of meal, breakfast.
+  ///
+  /// In en, this message translates to:
+  /// **'Breakfast'**
+  String get storyMealBreakfast;
+
+  /// Story confirm strip: choice of meal, lunch.
+  ///
+  /// In en, this message translates to:
+  /// **'Lunch'**
+  String get storyMealLunch;
+
+  /// Story confirm strip: choice of meal, dinner.
+  ///
+  /// In en, this message translates to:
+  /// **'Dinner'**
+  String get storyMealDinner;
+
+  /// Story confirm strip: choice of meal, snack between meals.
+  ///
+  /// In en, this message translates to:
+  /// **'Snack'**
+  String get storyMealSnack;
+
+  /// Story confirm strip: choice of body measure, weight.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight'**
+  String get storyBodyWeight;
+
+  /// Story confirm strip: choice of body measure, body fat percentage.
+  ///
+  /// In en, this message translates to:
+  /// **'Body fat'**
+  String get storyBodyFat;
+
+  /// Story confirm strip: choice of body measure, waist circumference.
+  ///
+  /// In en, this message translates to:
+  /// **'Waist'**
+  String get storyBodyWaist;
+
+  /// Story confirm strip: choice of body measure, hip circumference.
+  ///
+  /// In en, this message translates to:
+  /// **'Hips'**
+  String get storyBodyHips;
+
+  /// Story confirm strip: choice of body measure, chest circumference.
+  ///
+  /// In en, this message translates to:
+  /// **'Chest'**
+  String get storyBodyChest;
+
+  /// Story confirm strip: choice of body measure, neck circumference.
+  ///
+  /// In en, this message translates to:
+  /// **'Neck'**
+  String get storyBodyNeck;
+
+  /// L2-151: source status row above the confirm strip.
+  ///
+  /// In en, this message translates to:
+  /// **'Not connected'**
+  String get srcStateNotConnected;
+
+  /// L2-151: source status row above the confirm strip.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading…'**
+  String get srcStateReading;
+
+  /// L2-151: source status row above the confirm strip.
+  ///
+  /// In en, this message translates to:
+  /// **'Read'**
+  String get srcStateOk;
+
+  /// L2-151: source status row above the confirm strip.
+  ///
+  /// In en, this message translates to:
+  /// **'Read in part: some types are not allowed'**
+  String get srcStatePartial;
+
+  /// L2-151: source status row above the confirm strip.
+  ///
+  /// In en, this message translates to:
+  /// **'Access refused'**
+  String get srcStateRefused;
+
+  /// L2-151: source status row above the confirm strip.
+  ///
+  /// In en, this message translates to:
+  /// **'Access taken back'**
+  String get srcStateRevoked;
+
+  /// L2-151: source status row above the confirm strip.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get srcStateCancelled;
+
+  /// L2-151: source status row above the confirm strip.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not read'**
+  String get srcStateError;
+
+  /// L2-151: source status row above the confirm strip.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get srcStatePaused;
+
+  /// L2-151: source status row above the confirm strip.
+  ///
+  /// In en, this message translates to:
+  /// **'Not read yet'**
+  String get srcNeverRead;
+
+  /// L2-151: source status row above the confirm strip.
+  ///
+  /// In en, this message translates to:
+  /// **'Last read: {time}'**
+  String srcLastRead(String time);
+
+  /// L2-151: source status row above the confirm strip.
+  ///
+  /// In en, this message translates to:
+  /// **'New {newCount} · Saved before {known} · To check {conflicts} · Not read {rejects}'**
+  String srcCounts(int newCount, int known, int conflicts, int rejects);
+
+  /// L2-151: source status row above the confirm strip.
+  ///
+  /// In en, this message translates to:
+  /// **'Undone by you: {count}'**
+  String srcUndone(int count);
+
+  /// L2-151: source status row above the confirm strip.
+  ///
+  /// In en, this message translates to:
+  /// **'Read now'**
+  String get srcReadNow;
+
+  /// L2-151: source status row above the confirm strip.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get srcPause;
+
+  /// L2-151: source status row above the confirm strip.
+  ///
+  /// In en, this message translates to:
+  /// **'Forget'**
+  String get srcForget;
+
+  /// Chat suggestion strip: a measurement (tracker) with the same name already exists, so the suggested new one cannot be added.
+  ///
+  /// In en, this message translates to:
+  /// **'You already have a measurement with this name. Nothing new is added.'**
+  String get storyTrackerExists;
+
+  /// Chat suggestion strip: the person's existing measurement with this name uses a different unit than the one in the sentence.
+  ///
+  /// In en, this message translates to:
+  /// **'Your measurement with this name uses another unit. Check the unit.'**
+  String get storyTrackerUnitDiffers;
+
+  /// Chat suggestion strip: the person's measurements could not be read now, so a new one cannot be added yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Your measurements could not be read just now, so this one cannot be added yet.'**
+  String get storyTrackerUnchecked;
+
+  /// Chat suggestion strip: the person has as many active measurements as allowed; archiving one frees a place.
+  ///
+  /// In en, this message translates to:
+  /// **'You have reached the number of active measurements. Archive one to add another.'**
+  String get storyTrackerLimit;
+
+  /// Suggestion bubble of the chat that shows an example story; the example is never saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Example, nothing is saved: {text}'**
+  String storyBubbleExample(String text);
+
+  /// Tooltip of the close button of a chat suggestion bubble; a closed bubble is not shown again.
+  ///
+  /// In en, this message translates to:
+  /// **'Close suggestion'**
+  String get storyBubbleClose;
+
+  /// Confirm strip: button that saves exactly this one item.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get stripSave;
+
+  /// Confirm strip: button that saves nothing for this item.
+  ///
+  /// In en, this message translates to:
+  /// **'Drop'**
+  String get stripDrop;
+
+  /// Confirm strip: button that opens the editor of a field.
+  ///
+  /// In en, this message translates to:
+  /// **'Fix'**
+  String get stripFix;
+
+  /// Button that takes back a record that was just saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get stripUndo;
+
+  /// Confirm strip: an item that was undone can be saved again.
+  ///
+  /// In en, this message translates to:
+  /// **'Save again'**
+  String get stripSaveAgain;
+
+  /// Confirm strip: state line of a saved item.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get stripSaved;
+
+  /// Confirm strip: state line of an item the strip saved by itself because the confirm switch is off; the undo button stays.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved without asking'**
+  String get stripSavedWithoutAsking;
+
+  /// Confirm strip: state line of a dropped item.
+  ///
+  /// In en, this message translates to:
+  /// **'Dropped, nothing saved'**
+  String get stripDropped;
+
+  /// Confirm strip: state line after an undo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undone'**
+  String get stripUndone;
+
+  /// Confirm strip: the values came only from words that give orders to the assistant; never saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Not saved: these values came from instructions, not from what you said.'**
+  String get stripRefused;
+
+  /// Confirm strip: the save did not finish; trying again cannot save it twice.
+  ///
+  /// In en, this message translates to:
+  /// **'Not saved yet. Try again; it cannot be saved twice.'**
+  String get stripFailed;
+
+  /// Confirm strip: a field the text did not say; it must be filled before saving.
+  ///
+  /// In en, this message translates to:
+  /// **'not said'**
+  String get stripAsked;
+
+  /// Confirm strip: a field value is not valid; {field} is the field name.
+  ///
+  /// In en, this message translates to:
+  /// **'Check {field}'**
+  String stripCheckField(String field);
+
+  /// Confirm strip: switch to another reading of the same words; {n} of {m}.
+  ///
+  /// In en, this message translates to:
+  /// **'Other reading ({n} of {m})'**
+  String stripOtherReading(int n, int m);
+
+  /// Confirm strip: the item looks like a record that is already saved; {summary} is that record in short words.
+  ///
+  /// In en, this message translates to:
+  /// **'Already saved: {summary}'**
+  String stripAlreadySaved(String summary);
+
+  /// Choice for a double: keep only the saved record.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the saved one'**
+  String get stripKeepExisting;
+
+  /// Choice for a double: save this one as well.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep both'**
+  String get stripKeepBoth;
+
+  /// Choice for a double: change the saved record to this one.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace'**
+  String get stripReplace;
+
+  /// Confirm strip: the currency cannot be known from the words; the item is not saved.
+  ///
+  /// In en, this message translates to:
+  /// **'The currency is not clear, so this is not saved.'**
+  String get stripCurrencyUnclear;
+
+  /// Confirm strip: the item comes from another app or a file; {source} is its name.
+  ///
+  /// In en, this message translates to:
+  /// **'From {source}'**
+  String stripFromSource(String source);
+
+  /// Confirm strip: the same item was already saved once; nothing new was written.
+  ///
+  /// In en, this message translates to:
+  /// **'Already saved once; nothing new was saved.'**
+  String get stripNoteDuplicate;
+
+  /// Confirm strip: another account is open now; nothing was changed.
+  ///
+  /// In en, this message translates to:
+  /// **'Another account is open now; nothing was changed.'**
+  String get stripNoteForeignOwner;
+
+  /// Confirm strip: saving from the strip is not available on this phone yet; nothing was saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving here is not ready on this phone yet; nothing was saved.'**
+  String get stripNoteNoGate;
+
+  /// Confirm strip: the record was changed after saving; undo would overwrite that, so nothing was changed.
+  ///
+  /// In en, this message translates to:
+  /// **'This record was changed after saving; nothing was undone.'**
+  String get stripNoteInterfered;
+
+  /// Confirm strip: too late to undo here.
+  ///
+  /// In en, this message translates to:
+  /// **'It is too late to undo this here.'**
+  String get stripNoteExpired;
+
+  /// Confirm strip: a value is not valid, so nothing was saved.
+  ///
+  /// In en, this message translates to:
+  /// **'A value is not valid; nothing was saved.'**
+  String get stripNoteRejected;
+
+  /// Confirm strip: a part of the answer was not understood; nothing was saved from it.
+  ///
+  /// In en, this message translates to:
+  /// **'Not understood; nothing was saved from it.'**
+  String get stripNoteNotUnderstood;
+
+  /// Confirm strip: name of an expense item.
+  ///
+  /// In en, this message translates to:
+  /// **'Expense'**
+  String get stripKindExpense;
+
+  /// Confirm strip: name of a measurement item (water, sleep, weight).
+  ///
+  /// In en, this message translates to:
+  /// **'Measurement'**
+  String get stripKindMeasure;
+
+  /// Field name: amount of money.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get stripFieldAmount;
+
+  /// Field name: the day of a record.
+  ///
+  /// In en, this message translates to:
+  /// **'Day'**
+  String get stripFieldDay;
+
+  /// Field name: the time of a record.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get stripFieldTime;
+
+  /// Field name: the measured value.
+  ///
+  /// In en, this message translates to:
+  /// **'Value'**
+  String get stripFieldValue;
+
+  /// Field name: a short note.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get stripFieldNote;
+
+  /// Field name: currency code such as EUR.
+  ///
+  /// In en, this message translates to:
+  /// **'Currency'**
+  String get stripCurrency;
+
+  /// Editor: the typed value is not valid.
+  ///
+  /// In en, this message translates to:
+  /// **'That is not a valid value.'**
+  String get stripInvalid;
+
+  /// Editor: close without a change.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get stripFixCancel;
+
+  /// Editor: take the typed value.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get stripFixDone;
+
+  /// Chat: after the undo button, {n} records of this card were taken back.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{Undone: 1 record was taken back.} other{Undone: {n} records were taken back.}}'**
+  String chatUndone(int n);
+
+  /// Chat: button that processes a pending note again as a new card; nothing is saved before the person approves the card.
+  ///
+  /// In en, this message translates to:
+  /// **'Send again'**
+  String get chatSendNoteAgain;
+
+  /// Chat: a pending note whose saving had started when the app closed; it may already be saved and is not saved again by itself.
+  ///
+  /// In en, this message translates to:
+  /// **'This note may already be saved (the app closed while saving it): \"{text}\". Check it, then send it again or delete it.'**
+  String chatPendingMaybeSaved(String text);
+
+  /// Confirm strip: on an item merged from two messages, takes the other message's reading out as its own item so both can be kept; nothing is saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep separately'**
+  String get stripKeepSeparately;
+
+  /// L2-070: confirm strip item of a finance rule from chat: shop words and the category new movements get.
+  ///
+  /// In en, this message translates to:
+  /// **'Rule: {pattern} → {category}'**
+  String storyFinanceRuleTitle(String pattern, String category);
+
+  /// L2-070: preview of a finance rule before it can be saved: saved movements whose note holds the words, and how many are already in the category.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved movements with these words: {matching}. Already in this category: {already}.'**
+  String storyFinanceRulePreview(int matching, int already);
+
+  /// L2-070: saved movements the rule meets that stand in another category; they are listed for review and not changed.
+  ///
+  /// In en, this message translates to:
+  /// **'In another category, left as they are for you to review: {count}'**
+  String storyFinanceRuleReview(int count);
+
+  /// L2-070: a finance rule only categorizes new movements; saved ones are not changed.
+  ///
+  /// In en, this message translates to:
+  /// **'Only new movements get this category; saved ones do not change.'**
+  String get storyFinanceRuleNewOnly;
+
+  /// L2-070: a finance rule cannot be saved before its preview was shown for exactly these words.
+  ///
+  /// In en, this message translates to:
+  /// **'Not saved yet: first look at the preview of this rule.'**
+  String get storyFinanceRuleNoPreview;
+
+  /// L2-070: the same words already have an enabled rule to another category; the person settles it first.
+  ///
+  /// In en, this message translates to:
+  /// **'These words already go to another category. Keep one rule first.'**
+  String get storyFinanceRuleConflict;
+
+  /// L2-070: the rule's words name no shop; a rule on every movement is not made.
+  ///
+  /// In en, this message translates to:
+  /// **'Name a shop or a word of the note; a rule for every movement is not made.'**
+  String get storyFinanceRuleTooGeneral;
+
+  /// L2-071: confirm strip item of a budget from chat: the category and its monthly limit (amount with currency, already formatted).
+  ///
+  /// In en, this message translates to:
+  /// **'Budget: {category} · {amount} a month'**
+  String storyBudgetTitle(String category, String amount);
+
+  /// L2-071: a budget saves only the limit; what was really spent is counted from the person's own movements.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the limit is saved; your spending is counted from your movements.'**
+  String get storyBudgetLimitOnly;
+
+  /// L2-071: the sentence named another period (day, week, year); budgets are kept per month, the amount is not converted, so the item cannot be saved as it is.
+  ///
+  /// In en, this message translates to:
+  /// **'Budgets are kept per month. Give the monthly amount; nothing is converted for you.'**
+  String get storyBudgetMonthOnly;
+
+  /// L2-071: the category already has a budget; the person replaces it or keeps it. A second budget for the same category is not made.
+  ///
+  /// In en, this message translates to:
+  /// **'{category} already has a budget. Replace it or keep it; a second one is not made.'**
+  String storyBudgetExists(String category);
+
+  /// L2-072: confirm strip item of a savings goal from chat: the goal's name and its target (amount with currency, already formatted).
+  ///
+  /// In en, this message translates to:
+  /// **'Savings goal: {name} · {amount}'**
+  String storyFinanceGoalTitle(String name, String amount);
+
+  /// L2-072: the goal is saved among the money goals only, never among the person's life goals.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved to your money goals, not to your life goals.'**
+  String get storyFinanceGoalApart;
+
+  /// L2-072: the saved goal is kept in its own currency; a change told in another currency is not made and nothing is converted.
+  ///
+  /// In en, this message translates to:
+  /// **'This goal is kept in {currency}. A change in another currency is not made, and nothing is converted.'**
+  String storyFinanceGoalCurrencyKept(String currency);
+
+  /// L2-072: a goal of this name already exists; the person replaces its target or keeps it. A second goal of the same name is not made.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} already has a savings goal. Replace it or keep it; a second one is not made.'**
+  String storyFinanceGoalExists(String name);
+
+  /// Chat suggestion strip: a category or measurement with the same name already exists, so the suggested new category cannot be added.
+  ///
+  /// In en, this message translates to:
+  /// **'You already have a category with this name. Nothing new is added.'**
+  String get storyCategoryExists;
+
+  /// Chat suggestion strip: the person's categories could not be read now, so a new one cannot be added yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Your categories could not be read just now, so this one cannot be added yet.'**
+  String get storyCategoryUnchecked;
+
+  /// Chat suggestion strip: the person has as many active categories and measurements as allowed; archiving one frees a place.
+  ///
+  /// In en, this message translates to:
+  /// **'You have reached the number of active categories. Archive one to add another.'**
+  String get storyCategoryLimit;
+
+  /// Chat suggestion strip: the category named for a plan is not one of the person's categories; a plan is only added to an existing category.
+  ///
+  /// In en, this message translates to:
+  /// **'You have no category with this name. A plan is added only to a category you already have.'**
+  String get storyPlanCategoryNotFound;
+
+  /// Chat suggestion strip: the person's categories and plans could not be read now, so the plan cannot be added yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Your categories and plans could not be read just now, so this plan cannot be added yet.'**
+  String get storyPlanUnchecked;
+
+  /// Chat suggestion strip: the same plan (same category, how often and words) already exists.
+  ///
+  /// In en, this message translates to:
+  /// **'You already have this plan. Nothing new is added.'**
+  String get storyPlanExists;
+
+  /// No description provided for @settingsDeleteNotDoneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Account deletion not confirmed'**
+  String get settingsDeleteNotDoneTitle;
+
+  /// No description provided for @settingsDeleteNotDoneBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Deletion on our server failed or could not be confirmed. Your records on this phone were not erased; only keys you had entered yourself for outside data services were removed, so add them again if you use them. Your account and its data on our server are most likely still there too, unless the server had already deleted all or part of them before the connection dropped or its answer arrived. Try again later. If it keeps failing, write to support.'**
+  String get settingsDeleteNotDoneBody;
+
+  /// No description provided for @settingsDeleteUnconfirmedSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'The deletion could not be confirmed. Your data on this phone is still here for now, but it may be erased when the app next starts. Try again. Keys you entered yourself for outside data services may already be removed.'**
+  String get settingsDeleteUnconfirmedSnack;
+
+  /// No description provided for @ageGateEraseGuestData.
+  ///
+  /// In en, this message translates to:
+  /// **'Erase my data on this phone'**
+  String get ageGateEraseGuestData;
+
+  /// No description provided for @guestEraseDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Erase data on this phone'**
+  String get guestEraseDialogTitle;
+
+  /// No description provided for @guestEraseDialogIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'You are not signed in, so there is no account to delete. Your records are only on this phone. If you erase them:'**
+  String get guestEraseDialogIntro;
+
+  /// No description provided for @guestEraseDialogBulletRecords.
+  ///
+  /// In en, this message translates to:
+  /// **'• Your records in the app on this phone are erased, and so are keys you entered yourself for outside data services.'**
+  String get guestEraseDialogBulletRecords;
+
+  /// No description provided for @guestEraseDialogBulletBackups.
+  ///
+  /// In en, this message translates to:
+  /// **'• The app\'s own backups on this phone may be erased too.'**
+  String get guestEraseDialogBulletBackups;
+
+  /// No description provided for @guestEraseButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Erase'**
+  String get guestEraseButton;
+
+  /// No description provided for @guestErasedSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Your records on this phone were erased.'**
+  String get guestErasedSnack;
+
+  /// No description provided for @guestEraseFailedSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Erasing did not finish. Part of the data may already be gone. Try again.'**
+  String get guestEraseFailedSnack;
+
+  /// No description provided for @settingsDeleteOtherAccountNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Another account is signed in now, so the deletion did not continue.'**
+  String get settingsDeleteOtherAccountNow;
+
+  /// L2-073: confirm strip item of a subscription from chat: its name, amount (with currency, already formatted) and period (already a word).
+  ///
+  /// In en, this message translates to:
+  /// **'Subscription: {name} · {amount} / {period}'**
+  String storySubscriptionTitle(String name, String amount, String period);
+
+  /// L2-073: the sentence told an expected renewal; it is saved as the subscription's next charge, never as a payment or spending.
+  ///
+  /// In en, this message translates to:
+  /// **'An expected renewal, not a payment: nothing is counted as spent.'**
+  String get storySubscriptionRenewal;
+
+  /// L2-073: a subscription of this name is already saved; the person replaces its amount and day or keeps it. A second one is not made.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is already saved. Replace its amount and day or keep it; a second one is not made.'**
+  String storySubscriptionExists(String name);
+
+  /// L2-073: no charge day was said; the day stays empty, it is never guessed.
+  ///
+  /// In en, this message translates to:
+  /// **'No charge day was said; it stays empty until you give one.'**
+  String get storySubscriptionNoDay;
+
+  /// Chat suggestion strip, study session: what was studied is a course, a class or a lesson.
+  ///
+  /// In en, this message translates to:
+  /// **'Course'**
+  String get storyStudyTypeCourse;
+
+  /// Chat suggestion strip, study session: what was studied is a book that was read.
+  ///
+  /// In en, this message translates to:
+  /// **'Book'**
+  String get storyStudyTypeBook;
+
+  /// Chat suggestion strip, study session: the course or book name is longer than 80 characters and must be shortened before saving.
+  ///
+  /// In en, this message translates to:
+  /// **'This name is too long. Use at most 80 characters.'**
+  String get storyStudyNameTooLong;
+
+  /// L2-155: why a statement file was not read, under its source status row.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose how this statement shows money out: with a minus or with a plus.'**
+  String get srcErrSignRule;
+
+  /// L2-155: why a statement file was not read, under its source status row.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the currency of this statement.'**
+  String get srcErrCurrency;
+
+  /// L2-155: why a statement file was not read, under its source status row.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is protected with a password. Nothing was read.'**
+  String get srcErrEncrypted;
+
+  /// L2-155: why a statement file was not read, under its source status row.
+  ///
+  /// In en, this message translates to:
+  /// **'This file could not be read as a statement. Nothing changed.'**
+  String get srcErrNotStatement;
+
+  /// L2-155: why a statement file was not read, under its source status row.
+  ///
+  /// In en, this message translates to:
+  /// **'This PDF has no text, it looks like a scan. Nothing was read.'**
+  String get srcErrNoTextPdf;
+
+  /// L2-155: why a statement file was not read, under its source status row.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is too large. Nothing was read.'**
+  String get srcErrTooLarge;
+
+  /// L2-155: why a statement file was not read, under its source status row: the file names no account and none was chosen.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose which account this statement belongs to.'**
+  String get srcErrAccount;
+
+  /// L2-155: why a statement file was not read, under its source status row: the order of day and month in its dates is not clear.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose how the dates of this statement are written: day first or month first.'**
+  String get srcErrDateOrder;
+
+  /// Chat suggestion strip, task: the task is still to be done (open).
+  ///
+  /// In en, this message translates to:
+  /// **'To do'**
+  String get storyTaskStateOpen;
+
+  /// Chat suggestion strip, task: the task is done.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get storyTaskStateDone;
+
+  /// Chat suggestion strip, task: the due day of a task to do lies before the day the message was written; the person picks that day or a later one.
+  ///
+  /// In en, this message translates to:
+  /// **'This day is before the day you wrote it. Choose that day or a later one.'**
+  String get storyTaskDayPast;
+
+  /// Chat suggestion strip, task: the chosen day is not in the week the message named; the person picks a day of that week.
+  ///
+  /// In en, this message translates to:
+  /// **'This day is not in the week you named. Choose a day of that week.'**
+  String get storyTaskDayWeek;
+
+  /// Chat suggestion strip, task: a done sentence with a general verb (like "I did", "I got") is saved only as the close of a matching open task; none matches, so nothing is saved.
+  ///
+  /// In en, this message translates to:
+  /// **'This is saved only when it finishes one of your open tasks.'**
+  String get storyTaskCloseOnly;
 }
 
 class _AppLocalizationsDelegate

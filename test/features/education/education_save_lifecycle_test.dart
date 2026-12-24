@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:lifeos/features/today/domain/ai_answer_sources.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -81,8 +82,13 @@ class _DelayedApply extends AiEntryApplyService {
   final _WriteGate gate;
 
   @override
-  Future<int> apply(AiParseResult result, {void Function()? checkCurrent}) =>
-      gate.run(() => super.apply(result, checkCurrent: checkCurrent));
+  Future<int> apply(
+    AiParseResult result, {
+    required AiAnswerSource source,
+    void Function()? checkCurrent,
+  }) => gate.run(
+    () => super.apply(result, source: source, checkCurrent: checkCurrent),
+  );
 }
 
 class _Parse extends AiParseService {

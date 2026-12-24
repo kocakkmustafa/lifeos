@@ -8,7 +8,17 @@ enum AccountDeletionFlowOutcome {
   /// Remote deletion confirmed (the local wipe ran inside the service).
   deleted,
 
-  /// Generic failure: the account was not confirmed deleted.
+  /// The server deletion failed or could not be confirmed (also no
+  /// network). The service erased no record on this device; only the
+  /// person's own provider keys may already be removed.
+  remoteFailed,
+
+  /// The deletion stopped and its recovery marker could not be withdrawn:
+  /// whether the account is gone is not known; the records are still on this
+  /// device, but the next start may finish erasing them.
+  unconfirmed,
+
+  /// Any other failure: nothing is promised about what remains.
   failed,
 
   /// Preflight rejection: nothing remote or local was started.
@@ -82,6 +92,10 @@ Future<AccountDeletionFlowOutcome> runAccountDeletionFlow({
           : AccountDeletionFlowOutcome.failed;
     } on AccountOwnerPurgeUnavailable {
       return AccountDeletionFlowOutcome.ownerUnavailable;
+    } on AccountRemoteDeletionFailed {
+      return AccountDeletionFlowOutcome.remoteFailed;
+    } on AccountWipeMarkerStuck {
+      return AccountDeletionFlowOutcome.unconfirmed;
     } on AccountReauthenticationRequired {
       if (!canReauthenticate) return AccountDeletionFlowOutcome.failed;
       if (reauthenticated) {

@@ -116,12 +116,19 @@ class VoiceRecordingService {
       _epoch++;
       return '';
     }
+    final epoch = _epoch;
     try {
       await _speechToText.stop();
-      return _lastTranscript;
+      // A cancel or a newer session while the SDK stopped: these words are
+      // not this stop's any more.
+      return epoch == _epoch ? _lastTranscript : '';
     } finally {
-      _sessionRequested = false;
-      _epoch++;
+      // Only the session this stop belongs to is closed; a newer one that
+      // started meanwhile keeps its state.
+      if (epoch == _epoch) {
+        _sessionRequested = false;
+        _epoch++;
+      }
     }
   }
 

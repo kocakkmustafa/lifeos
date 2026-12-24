@@ -4,6 +4,7 @@
 tool/tests/test_local_gate_patterns.sh içinden koşar. Kullanım: python3 -I tool/tests/test_lifeos_local_stack.py
 """
 import importlib.util
+import json
 import os
 import pathlib
 import shutil
@@ -18,17 +19,18 @@ import unittest
 sys.dont_write_bytecode = True
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 SCRIPT = ROOT / "supabase/local/lifeos-local-stack.sh"
-COMMANDS = ("up", "migrations", "test", "functions", "prove", "status", "down")
+COMMANDS = ("up", "migrations", "test", "functions", "sessions", "prove", "status", "down")
 
 
-def load(name):
-    spec = importlib.util.spec_from_file_location(name, ROOT / f"supabase/local/{name}.py")
+def load(name, folder="local"):
+    spec = importlib.util.spec_from_file_location(name, ROOT / f"supabase/{folder}/{name}.py")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
 
 
 proof, probe, replay = load("migration_proof"), load("functions_probe"), load("replay")
+ops = load("end_sessions", "ops")
 refusals = load("mcp_refusals")
 
 FAKES = {
@@ -156,7 +158,7 @@ class Stack(unittest.TestCase):
         self.assertEqual(self.calls("supabase"), [])
 
     def test_the_api_port_is_checked_while_our_database_is_up(self):
-        for command in ("up", "functions"):
+        for command in ("up", "functions", "sessions"):
             with self.subTest(command=command):
                 self.assertEqual(self.run_stack(command, FAKE_API_PORT="55321").returncode, 6)
                 self.assertEqual(self.calls("supabase"), [])
@@ -206,13 +208,13 @@ class Stack(unittest.TestCase):
         self.assertEqual(self.run_stack("status", script=root / "supabase/local/lifeos-local-stack.sh").returncode, 0)
 
     def test_commands_that_need_our_database_do_not_run_without_it(self):
-        for command in ("migrations", "test", "functions"):
+        for command in ("migrations", "test", "functions", "sessions"):
             with self.subTest(command=command):
                 self.assertEqual(self.run_stack(command, FAKE_DB="no").returncode, 2)
                 self.assertEqual(self.calls("supabase") + self.calls("psql"), [])
 
     def test_a_database_of_ours_on_another_port_is_refused(self):
-        for command in ("up", "migrations", "test", "functions"):
+        for command in ("up", "migrations", "test", "functions", "sessions"):
             with self.subTest(command=command):
                 self.assertEqual(self.run_stack(command, FAKE_PORT="5432").returncode, 6)
                 self.assertEqual(self.calls("psql"), [])
@@ -233,6 +235,11 @@ class Stack(unittest.TestCase):
         self.assertIn("rm -f supabase_edge_runtime_lifeos-local", self.calls("docker"))
         self.assertEqual([c for c in self.calls("docker") if c.split()[0] in ("stop", "volume", "system", "rm")],
                          ["rm -f supabase_edge_runtime_lifeos-local"])
+
+    def test_sessions_refuses_a_foreign_api(self):
+        done = self.run_stack("sessions", FAKE_API="https://abc.example.com")
+        self.assertEqual(done.returncode, 2, done.stderr)  # no signing secret in that answer either
+        self.assertEqual(self.calls("psql"), [])
 
     def test_prove_runs_two_rounds_and_fails_when_they_differ(self):
         self.fake("python3", FAKE_PYTHON)
@@ -363,6 +370,204 @@ class ReplayStopped(unittest.TestCase):
             os.kill(pid, signal.SIGQUIT)
         except ProcessLookupError:
             pass
+
+
+class EndSessions(unittest.TestCase):
+    """supabase/ops/end_sessions.py: what it runs, and where it never runs."""
+
+    ACCOUNT = "00000000-0000-4000-8000-000000000001"
+    REF = "abcdefghijklmnopqrst"
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.dir = pathlib.Path(self.tmp.name)
+        for tool in ("psql", "supabase", "curl"):
+            path = self.dir / tool
+            path.write_text(f'#!/bin/bash\nenv | grep ^PG >> "{self.dir}/log"\necho "{tool} $*" >> "{self.dir}/log"\n'
+                            "cat > /dev/null\n", encoding="utf-8")
+            path.chmod(0o755)
+
+    def run_ops(self, *argv):
+        (self.dir / "log").write_text("")
+        done = subprocess.run([sys.executable, "-I", str(ROOT / "supabase/ops/end_sessions.py"), *argv],
+                              env={"PATH": f"{self.dir}:/usr/bin:/bin", "PGHOST": "db.example.com", "PGSERVICE": "live",
+                                   "SUPABASE_DB_URL": "postgresql://db.example.com/postgres"},
+                              capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=60)
+        self.log = (self.dir / "log").read_text(encoding="utf-8")
+        return done
+
+    def test_without_a_valid_target_or_scope_nothing_runs(self):
+        for argv in (("end", "--all"), ("guard-on",), ("end", "--target", "local"), ("count", "--target", "local"),
+                     ("end", "--all", "--target", ""), ("end", "--all", "--target", "production"),
+                     ("end", "--all", "--target", "postgresql://db.example.com/postgres"),
+                     ("end", "--all", "--account", self.ACCOUNT, "--target", "local"),
+                     ("end", "--account", "' or true --", "--target", "local"),
+                     ("guard-on", "--account", self.ACCOUNT, "--target", "local")):
+            with self.subTest(argv=argv):
+                done = self.run_ops(*argv)
+                self.assertEqual((done.returncode, done.stdout, self.log), (2, "", ""))
+
+    def test_a_hosted_project_only_gets_its_sql_printed(self):
+        for step in ops.STEPS:
+            scope = ("--all",) if step in ("count", "end") else ()
+            with self.subTest(step=step):
+                done = self.run_ops(step, *scope, "--target", self.REF)
+                self.assertEqual((done.returncode, self.log), (0, ""), done.stderr)
+                self.assertIn(self.REF, done.stdout.splitlines()[0])
+                self.assertTrue(done.stdout.endswith(ops.sql_for(step, everyone=bool(scope))))
+
+    def test_local_goes_to_the_fixed_address_whatever_the_shell_says(self):
+        self.assertEqual(self.run_ops("end", "--account", self.ACCOUNT, "--target", "local").returncode, 0)
+        self.assertEqual(self.log.splitlines(), [f"psql -X {probe.DB_URL} -v ON_ERROR_STOP=1 -q -A -t -1"])
+
+    def test_counting_never_deletes(self):
+        self.assertTrue(ops.sql_for("count", everyone=True).endswith("(null, true, false, false) as result;\n"))
+        self.assertTrue(ops.sql_for("end", account=self.ACCOUNT)
+                        .endswith(f"('{self.ACCOUNT}'::uuid, false, false, true) as result;\n"))
+
+
+@unittest.skipUnless(replay.server_tools(), "initdb/pg_ctl yok")
+class EndSessionsSql(unittest.TestCase):
+    """The SQL of end_sessions.py on an own small PostgreSQL. Real tokens: `lifeos-local-stack.sh sessions`."""
+
+    A, B, GUEST = (f"00000000-0000-4000-8000-00000000000{n}" for n in (1, 2, 3))
+    OLD = "00000000-0000-4000-8000-0000000000a1"  # a session of A
+    # The parts of the Auth and assistant tables the script touches, with their column types.
+    TABLES = """
+      create role authenticator nologin noinherit;
+      alter table auth.users add confirmation_token varchar(255), add recovery_token varchar(255) default '',
+        add email_change_token_current varchar(255) default '', add email_change_token_new varchar(255),
+        add phone_change_token text default '', add reauthentication_token varchar(255) default '';
+      create table auth.refresh_tokens (id bigserial primary key, user_id varchar(255),
+        session_id uuid references auth.sessions(id) on delete cascade);
+      create table auth.one_time_tokens (id uuid primary key default gen_random_uuid(),
+        user_id uuid not null references auth.users(id) on delete cascade);
+      create table auth.flow_state (id uuid primary key default gen_random_uuid(), user_id uuid);
+      create schema mcp_private;
+      create table mcp_private.tokens (token_id text primary key, user_id uuid not null,
+        expires_at timestamptz not null, revoked_at timestamptz);
+      create table mcp_private.snapshots (token_id text primary key references mcp_private.tokens);"""
+
+    CODES = ("confirmation_token", "recovery_token", "email_change_token_current", "email_change_token_new",
+             "phone_change_token", "reauthentication_token")
+
+    def setUp(self):
+        self.db = replay.Replay(replay.server_tools())
+        self.db.__enter__()
+        self.addCleanup(self.db.__exit__)
+        self.db.sql(self.TABLES)
+        for n, (who, guest) in enumerate(((self.A, "false"), (self.B, "false"), (self.GUEST, "true"))):
+            session = f"00000000-0000-4000-8000-0000000000a{n + 1}"
+            self.db.sql(f"""insert into auth.users(id, is_anonymous) values ('{who}', {guest});
+              insert into auth.sessions(id, user_id) values ('{session}', '{who}'), (gen_random_uuid(), '{who}');
+              insert into auth.refresh_tokens(user_id, session_id) values ('{who}', '{session}'), ('{who}', null);
+              insert into auth.one_time_tokens(user_id) values ('{who}');
+              update auth.users set {" = 'open', ".join(self.CODES)} = 'open' where id = '{who}';
+              insert into auth.flow_state(user_id) values ('{who}');
+              insert into mcp_private.tokens values ('t{n}', '{who}', now() + interval '1 day', null);
+              insert into mcp_private.snapshots values ('t{n}')""")
+        self.db.sql("insert into auth.flow_state(user_id) values (null)")
+
+    def step(self, name, **scope):
+        return self.db.sql(ops.sql_for(name, **scope)).splitlines()[-1]
+
+    def left(self, who):
+        return self.db.sql(f"""select
+          (select count(*) from auth.sessions where user_id = '{who}') || ' ' ||
+          (select count(*) from auth.refresh_tokens where user_id = '{who}') || ' ' ||
+          (select count(*) from auth.one_time_tokens where user_id = '{who}') || ' ' ||
+          (select count(*) from auth.users where id = '{who}' and '' <> concat({", ".join(self.CODES)})) || ' ' ||
+          (select count(*) from auth.flow_state where user_id = '{who}') || ' ' ||
+          (select count(*) from mcp_private.tokens where user_id = '{who}' and revoked_at is null) || ' ' ||
+          (select count(*) from mcp_private.snapshots s join mcp_private.tokens t using (token_id)
+            where t.user_id = '{who}')""")
+
+    FULL, EMPTY = "2 2 1 1 1 1 1", "0 0 0 0 0 0 0"
+
+    def test_one_account(self):
+        counted = json.loads(self.step("count", account=self.A))
+        self.assertEqual(self.left(self.A), self.FULL)
+        ended = json.loads(self.step("end", account=self.A))
+        for name in ("accounts", "sessions", "email_links", "email_codes", "open_sign_ins", "assistant_tokens"):
+            self.assertEqual(counted[name], ended[name], name)
+        self.assertEqual((ended["accounts"], ended["sessions"]), (1, 2))
+        self.assertEqual([self.left(w) for w in (self.A, self.B, self.GUEST)], [self.EMPTY, self.FULL, self.FULL])
+        self.assertEqual(self.db.sql("select count(*) from auth.users"), "3")
+
+    def test_a_sign_in_under_way_is_ended_too(self):
+        with open(self.db.dir / "open", "w", encoding="utf-8") as out:
+            under_way = subprocess.Popen(
+                [str(self.db.tools / "psql"), "-X", "-q", "-h", str(self.db.dir), "-U", "postgres", "-d", "postgres", "-c",
+                 f"begin; insert into auth.sessions(id, user_id) values (gen_random_uuid(), '{self.A}'); "
+                 "select pg_sleep(3); commit"], env=self.db.env, stdout=out, stderr=out)
+        for _ in range(100):
+            if self.db.sql("select count(*) from pg_stat_activity where wait_event = 'PgSleep'") == "1":
+                break
+            time.sleep(0.05)
+        ended = json.loads(self.step("end", account=self.A))
+        self.assertEqual(under_way.wait(timeout=30), 0)
+        self.assertEqual((ended["sessions"], self.left(self.A)), (3, self.EMPTY))
+
+    def test_all_accounts_and_the_guest_only_when_asked(self):
+        self.assertEqual(json.loads(self.step("end", everyone=True))["anonymous_accounts_left_out"], 1)
+        self.assertEqual([self.left(w) for w in (self.A, self.B, self.GUEST)], [self.EMPTY, self.EMPTY, self.FULL])
+        self.assertEqual(self.db.sql("select count(*) from auth.flow_state where user_id is null"), "0")
+        self.step("end", everyone=True, anonymous=True)
+        self.assertEqual(self.left(self.GUEST), self.EMPTY)
+
+    def test_an_unknown_or_anonymous_account_changes_nothing(self):
+        for who, reason in ((self.GUEST, "anonymous"), (self.GUEST[:-1] + "9", "no such account")):
+            with self.assertRaisesRegex(replay.Failed, reason):
+                self.step("end", account=who)
+        self.assertEqual([self.left(w) for w in (self.A, self.B, self.GUEST)], [self.FULL] * 3)
+
+    def ask(self, role, claims):
+        """A request as the API makes it: read-only, in the role of the token, the check first."""
+        return self.db.sql(f"begin read only; set local role {role}; "
+                           f"select set_config('request.jwt.claims', '{claims}', true); "
+                           f"select {ops.HOOK}(); commit; select 'passed'").splitlines()[-1]
+
+    def test_the_guard_refuses_only_tokens_without_a_session(self):
+        self.step("guard-on")
+        token = json.dumps({"role": "authenticated", "sub": self.A, "session_id": self.OLD})
+        self.assertEqual(self.ask("authenticated", token), "passed")
+        for role, claims in (("anon", ""), ("anon", '{"role":"anon"}'), ("service_role", '{"role":"service_role"}')):
+            self.assertEqual(self.ask(role, claims), "passed")
+        for claims in ({"role": "authenticated", "sub": self.A}, {"role": "authenticated"},
+                       {"role": "authenticated", "sub": self.B, "session_id": self.OLD},
+                       {"role": "other", "sub": self.A}):
+            with self.subTest(claims=claims), self.assertRaisesRegex(replay.Failed, "session ended"):
+                self.ask("authenticated", json.dumps(claims))
+        self.step("end", account=self.A)
+        with self.assertRaisesRegex(replay.Failed, "session ended"):
+            self.ask("authenticated", token)
+
+        broken = json.dumps({"role": "authenticated", "sub": self.B, "session_id": "x"})
+        with self.assertRaises(replay.Failed):
+            self.ask("authenticated", broken)
+
+    def hook(self):
+        return self.db.sql("select coalesce((select setconfig::text from pg_db_role_setting s "
+                           "join pg_roles r on r.oid = s.setrole where rolname = 'authenticator'), '-')")
+
+    def test_the_way_back_and_its_order(self):
+        self.step("guard-on")
+        self.assertEqual(self.hook(), "{pgrst.db_pre_request=%s}" % ops.HOOK)
+        self.step("guard-on")  # twice does no harm
+        with self.assertRaisesRegex(replay.Failed, "still on"):
+            self.step("guard-clean")
+        self.step("guard-off")
+        self.assertEqual(self.hook(), "-")
+        self.step("guard-clean")
+        self.assertEqual(self.db.sql(f"select count(*) from pg_namespace where nspname = '{ops.SCHEMA}'"), "0")
+
+    def test_somebody_elses_check_is_never_replaced_or_removed(self):
+        self.db.sql("alter role authenticator set pgrst.db_pre_request = 'public.other'")
+        for step in ("guard-on", "guard-off"):
+            with self.assertRaisesRegex(replay.Failed, "nothing was changed"):
+                self.step(step)
+        self.assertEqual(self.hook(), "{pgrst.db_pre_request=public.other}")
 
 
 class FunctionsProbe(unittest.TestCase):

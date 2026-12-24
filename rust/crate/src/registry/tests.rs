@@ -19,8 +19,8 @@ const VECTORS_JSON: &str = include_str!("../../../../test/fixtures/registry/vect
 const CAPTURE_JSON: &str = include_str!("../../../../test/fixtures/registry/capture_meaning.json");
 const SCHEMA_JSON: &str = include_str!("../../../../assets/registry/kinds.schema.json");
 
-const EXPECTED_VALID: usize = 33;
-const EXPECTED_INVALID: usize = 93;
+const EXPECTED_VALID: usize = 38;
+const EXPECTED_INVALID: usize = 102;
 const EXPECTED_TRANSITIONS: usize = 11;
 
 fn vectors() -> &'static Value {
@@ -232,7 +232,8 @@ const UUID_PATTERN: &str =
 /// Şema özelliğini Rust alan türüne çevirir.
 fn schema_field_type(prop: &Value) -> FieldType {
     match prop["type"].as_str().unwrap() {
-        "string" => FieldType::Str,
+        "string" if prop["pattern"] == "\\S" => FieldType::Str,
+        "string" => FieldType::Text,
         "integer" => FieldType::Integer,
         "number" => FieldType::Number,
         "boolean" => FieldType::Boolean,
@@ -356,7 +357,8 @@ fn visible_group_matches_fixture_and_schema() {
     assert_eq!(schema_groups, VISIBLE_GROUPS);
 
     let ui = list("kindUi");
-    assert_eq!(ui.len(), KINDS.len());
+    let kinds: BTreeSet<&str> = KINDS.iter().map(|k| k.kind).collect();
+    assert_eq!(ui.len(), kinds.len());
     for spec in KINDS {
         let row = ui
             .iter()
@@ -525,7 +527,8 @@ fn mutate(env: &mut Map<String, Value>, which: u8, n: i64, s: &str, ws: &str) ->
             Violation::InvalidPayload
         }
         10 => {
-            env.insert("kindVersion".into(), json!(2 + small));
+            // Version 2 exists for five kinds (L2-047); 3 and up for none.
+            env.insert("kindVersion".into(), json!(3 + small));
             Violation::UnknownKindVersion
         }
         11 => {

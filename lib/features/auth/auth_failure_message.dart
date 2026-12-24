@@ -35,6 +35,7 @@ String authFailureMessage(
   AuthFailureKind.offline => loc.authErrorOffline,
   AuthFailureKind.recoveryExpired => loc.authErrorRecoveryExpired,
   AuthFailureKind.sessionExpired => loc.authErrorSessionExpired,
+  AuthFailureKind.sessionEnded => loc.authErrorSessionEnded,
   AuthFailureKind.sessionChanged => loc.authErrorSessionChanged,
   AuthFailureKind.passwordPolicy => loc.authErrorPasswordPolicy,
   // A mail request never says that an account exists (L2-117).
