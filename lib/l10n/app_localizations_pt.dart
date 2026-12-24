@@ -17630,7 +17630,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get crisisBodyOfficial =>
-      'Obrigado por escrever isto. O LifeOS não pode ajudar numa emergência e este texto não foi enviado à IA. Se estiver em perigo imediato, ligue para o número de emergência local.';
+      'Obrigado por escrever isto. O LifeOS não pode ajudar em uma emergência e este texto não foi enviado para a IA. Se você estiver em perigo imediato, ligue para o número de emergência local.';
 
   @override
   String get crisisNoCheckedLine =>
@@ -17669,6 +17669,11 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get searchHealthNote =>
       'Apenas os seus próprios registros, somados. Isto não é uma avaliação médica.';
+
+  @override
+  String crisisLinesCountry(String country) {
+    return 'Estes números são do país configurado neste telefone ($country). Se você estiver em outro lugar, ligue para o número de emergência local.';
+  }
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -35297,7 +35302,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get crisisBodyOfficial =>
-      'Obrigado por escrever isto. O LifeOS não pode ajudar numa emergência e este texto não foi enviado à IA. Se estiver em perigo imediato, ligue para o número de emergência local.';
+      'Obrigado por escrever isto. O LifeOS não pode ajudar em uma emergência e este texto não foi enviado para a IA. Se você estiver em perigo imediato, ligue para o número de emergência local.';
 
   @override
   String get crisisNoCheckedLine =>
@@ -35336,4 +35341,9 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get searchHealthNote =>
       'Apenas os seus próprios registros, somados. Isto não é uma avaliação médica.';
+
+  @override
+  String crisisLinesCountry(String country) {
+    return 'Estes números são do país configurado neste telefone ($country). Se você estiver em outro lugar, ligue para o número de emergência local.';
+  }
 }

@@ -7027,11 +7027,12 @@
   "periodAiSources": "Kaynaklar: {count, plural, =1{1 kayıt} other{{count} kayıt}}",
   "crisisBodyOfficial": "Bunu yazdığın için teşekkürler. LifeOS acil bir durumda yardım edemez ve bu metin yapay zekâya gönderilmedi. Hemen tehlikedeysen bulunduğun yerin acil numarasını ara.",
   "crisisNoCheckedLine": "Ülken için burada denetlenmiş bir yardım hattı yok. Bulunduğun yerin acil numarası her zaman yardım eder.",
-  "crisisCallLine": "{name} ara: {number}",
+  "crisisCallLine": "{name} hattını ara: {number}",
   "crisisLineSource": "Kaynak: {host}, okunduğu gün {date}",
   "crisisEmergencyNumber": "Acil numara: {number}",
   "searchHealthAverage": "Ortalama: {value} · kayıt: {count}",
   "searchHealthRange": "En düşük: {low} · en yüksek: {high}",
   "searchHealthTotal": "Toplam: {value}",
-  "searchHealthNote": "Yalnız kendi kayıtların, toplanmış hâli. Bu tıbbi bir değerlendirme değildir."
+  "searchHealthNote": "Yalnız kendi kayıtların, toplanmış hâli. Bu tıbbi bir değerlendirme değildir.",
+  "crisisLinesCountry": "Bu numaralar telefonda ayarlı ülke içindir ({country}). Başka bir yerdeysen oradaki acil numarayı ara."
 }

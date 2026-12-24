@@ -7165,5 +7165,6 @@
   "searchHealthAverage": "المتوسط: {value} · السجلات: {count}",
   "searchHealthRange": "الأدنى: {low} · الأعلى: {high}",
   "searchHealthTotal": "المجموع: {value}",
-  "searchHealthNote": "سجلاتك أنت فقط، مجموعةً. هذا ليس تقييمًا طبيًا."
+  "searchHealthNote": "سجلاتك أنت فقط، مجموعةً. هذا ليس تقييمًا طبيًا.",
+  "crisisLinesCountry": "هذه الأرقام للبلد المضبوط على هذا الهاتف ({country}). إذا كنت في مكان آخر، فاتصل برقم الطوارئ المحلي هناك."
 }

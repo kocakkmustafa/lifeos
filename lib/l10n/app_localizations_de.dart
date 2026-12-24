@@ -17700,4 +17700,9 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get searchHealthNote =>
       'Nur deine eigenen Einträge, zusammengerechnet. Das ist keine medizinische Bewertung.';
+
+  @override
+  String crisisLinesCountry(String country) {
+    return 'Diese Nummern gelten für das auf diesem Telefon eingestellte Land ($country). Wenn du woanders bist, ruf die dortige Notrufnummer an.';
+  }
 }

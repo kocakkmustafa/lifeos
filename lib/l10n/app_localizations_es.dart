@@ -17695,6 +17695,11 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get searchHealthNote =>
       'Solo tus propios registros, sumados. Esto no es una evaluación médica.';
+
+  @override
+  String crisisLinesCountry(String country) {
+    return 'Estos números son para el país configurado en este teléfono ($country). Si estás en otro lugar, llama al número de emergencias de allí.';
+  }
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
@@ -35388,4 +35393,9 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   @override
   String get searchHealthNote =>
       'Solo tus propios registros, sumados. Esto no es una evaluación médica.';
+
+  @override
+  String crisisLinesCountry(String country) {
+    return 'Estos números son para el país configurado en este teléfono ($country). Si estás en otro lugar, llama al número de emergencias de allí.';
+  }
 }

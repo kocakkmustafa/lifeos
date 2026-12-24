@@ -17451,7 +17451,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String crisisCallLine(String name, String number) {
-    return '$name ara: $number';
+    return '$name hattını ara: $number';
   }
 
   @override
@@ -17482,4 +17482,9 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get searchHealthNote =>
       'Yalnız kendi kayıtların, toplanmış hâli. Bu tıbbi bir değerlendirme değildir.';
+
+  @override
+  String crisisLinesCountry(String country) {
+    return 'Bu numaralar telefonda ayarlı ülke içindir ($country). Başka bir yerdeysen oradaki acil numarayı ara.';
+  }
 }

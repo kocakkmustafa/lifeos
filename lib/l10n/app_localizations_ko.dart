@@ -17074,4 +17074,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get searchHealthNote => '당신의 기록만 더한 값이에요. 의학적 평가가 아니에요.';
+
+  @override
+  String crisisLinesCountry(String country) {
+    return '이 번호는 이 휴대전화에 설정된 국가($country)의 번호예요. 다른 곳에 있다면 그곳의 응급 번호로 전화하세요.';
+  }
 }

@@ -17534,4 +17534,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get searchHealthNote =>
       'Only your own records, added up. This is not a medical assessment.';
+
+  @override
+  String crisisLinesCountry(String country) {
+    return 'These numbers are for the country set on this phone ($country). If you are somewhere else, call the local emergency number there.';
+  }
 }

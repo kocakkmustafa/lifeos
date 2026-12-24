@@ -17010,4 +17010,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get searchHealthNote => 'あなた自身の記録を足し合わせただけです。医学的な評価ではありません。';
+
+  @override
+  String crisisLinesCountry(String country) {
+    return 'これらの番号は、この電話で設定されている国（$country）のものです。別の場所にいる場合は、その地域の緊急番号に電話してください。';
+  }
 }

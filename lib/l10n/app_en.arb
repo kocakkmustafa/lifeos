@@ -9172,5 +9172,14 @@
   "searchHealthNote": "Only your own records, added up. This is not a medical assessment.",
   "@searchHealthNote": {
     "description": "Record search: says the health sums are arithmetic over the person's own records, not a medical assessment."
+  },
+  "crisisLinesCountry": "These numbers are for the country set on this phone ({country}). If you are somewhere else, call the local emergency number there.",
+  "@crisisLinesCountry": {
+    "description": "Crisis card, above the help lines: the numbers follow the country set on the phone, which may not be where the person is; country is an ISO code.",
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
   }
 }

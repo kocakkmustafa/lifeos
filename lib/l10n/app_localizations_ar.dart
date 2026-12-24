@@ -17572,4 +17572,9 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get searchHealthNote =>
       'سجلاتك أنت فقط، مجموعةً. هذا ليس تقييمًا طبيًا.';
+
+  @override
+  String crisisLinesCountry(String country) {
+    return 'هذه الأرقام للبلد المضبوط على هذا الهاتف ($country). إذا كنت في مكان آخر، فاتصل برقم الطوارئ المحلي هناك.';
+  }
 }

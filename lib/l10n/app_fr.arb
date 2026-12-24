@@ -7165,5 +7165,6 @@
   "searchHealthAverage": "Moyenne : {value} · entrées : {count}",
   "searchHealthRange": "Minimum : {low} · maximum : {high}",
   "searchHealthTotal": "Total : {value}",
-  "searchHealthNote": "Uniquement tes propres entrées, additionnées. Ce n'est pas une évaluation médicale."
+  "searchHealthNote": "Uniquement tes propres entrées, additionnées. Ce n'est pas une évaluation médicale.",
+  "crisisLinesCountry": "Ces numéros concernent le pays réglé sur ce téléphone ({country}). Si tu es ailleurs, appelle le numéro d'urgence local."
 }

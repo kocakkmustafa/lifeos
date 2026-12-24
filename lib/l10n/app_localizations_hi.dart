@@ -17584,4 +17584,9 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get searchHealthNote =>
       'सिर्फ़ आपके अपने रिकॉर्ड, जोड़े गए। यह कोई चिकित्सीय आकलन नहीं है।';
+
+  @override
+  String crisisLinesCountry(String country) {
+    return 'ये नंबर इस फ़ोन पर सेट देश ($country) के लिए हैं। अगर आप कहीं और हैं, तो वहाँ के स्थानीय आपातकालीन नंबर पर कॉल करें।';
+  }
 }

@@ -17658,7 +17658,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get crisisBodyOfficial =>
-      'Dziękujemy, że to napisałeś. LifeOS nie może pomóc w nagłym wypadku, a ten tekst nie został wysłany do AI. Jeśli grozi ci bezpośrednie niebezpieczeństwo, zadzwoń pod lokalny numer alarmowy.';
+      'Dziękujemy za tę wiadomość. LifeOS nie może pomóc w nagłym wypadku, a ten tekst nie został wysłany do AI. Jeśli grozi ci bezpośrednie niebezpieczeństwo, zadzwoń pod lokalny numer alarmowy.';
 
   @override
   String get crisisNoCheckedLine =>
@@ -17697,4 +17697,9 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get searchHealthNote =>
       'Tylko twoje własne wpisy, zsumowane. To nie jest ocena medyczna.';
+
+  @override
+  String crisisLinesCountry(String country) {
+    return 'Te numery dotyczą kraju ustawionego w tym telefonie ($country). Jeśli jesteś gdzie indziej, zadzwoń pod tamtejszy numer alarmowy.';
+  }
 }

@@ -17761,4 +17761,9 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get searchHealthNote =>
       'Uniquement tes propres entrées, additionnées. Ce n\'est pas une évaluation médicale.';
+
+  @override
+  String crisisLinesCountry(String country) {
+    return 'Ces numéros concernent le pays réglé sur ce téléphone ($country). Si tu es ailleurs, appelle le numéro d\'urgence local.';
+  }
 }

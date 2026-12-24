@@ -7165,5 +7165,6 @@
   "searchHealthAverage": "Media: {value} · registrazioni: {count}",
   "searchHealthRange": "Minimo: {low} · massimo: {high}",
   "searchHealthTotal": "Totale: {value}",
-  "searchHealthNote": "Solo le tue registrazioni, sommate. Non è una valutazione medica."
+  "searchHealthNote": "Solo le tue registrazioni, sommate. Non è una valutazione medica.",
+  "crisisLinesCountry": "Questi numeri valgono per il paese impostato su questo telefono ({country}). Se ti trovi altrove, chiama il numero di emergenza del posto."
 }

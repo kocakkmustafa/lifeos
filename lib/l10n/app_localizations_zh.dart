@@ -16815,6 +16815,11 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get searchHealthNote => '仅为你自己的记录相加。这不是医学评估。';
+
+  @override
+  String crisisLinesCountry(String country) {
+    return '这些号码适用于此手机设置的国家或地区（$country）。如果你在其他地方，请拨打当地的紧急电话。';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -33628,4 +33633,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get searchHealthNote => '仅为你自己的记录相加。这不是医学评估。';
+
+  @override
+  String crisisLinesCountry(String country) {
+    return '这些号码适用于此手机设置的国家或地区（$country）。如果你在其他地方，请拨打当地的紧急电话。';
+  }
 }

@@ -30614,6 +30614,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Only your own records, added up. This is not a medical assessment.'**
   String get searchHealthNote;
+
+  /// Crisis card, above the help lines: the numbers follow the country set on the phone, which may not be where the person is; country is an ISO code.
+  ///
+  /// In en, this message translates to:
+  /// **'These numbers are for the country set on this phone ({country}). If you are somewhere else, call the local emergency number there.'**
+  String crisisLinesCountry(String country);
 }
 
 class _AppLocalizationsDelegate

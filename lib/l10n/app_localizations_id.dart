@@ -17611,4 +17611,9 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get searchHealthNote =>
       'Hanya catatanmu sendiri, dijumlahkan. Ini bukan penilaian medis.';
+
+  @override
+  String crisisLinesCountry(String country) {
+    return 'Nomor-nomor ini untuk negara yang diatur di ponsel ini ($country). Jika kamu berada di tempat lain, hubungi nomor darurat setempat.';
+  }
 }

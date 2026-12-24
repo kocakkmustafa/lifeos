@@ -7165,5 +7165,6 @@
   "searchHealthAverage": "Rata-rata: {value} · catatan: {count}",
   "searchHealthRange": "Terendah: {low} · tertinggi: {high}",
   "searchHealthTotal": "Total: {value}",
-  "searchHealthNote": "Hanya catatanmu sendiri, dijumlahkan. Ini bukan penilaian medis."
+  "searchHealthNote": "Hanya catatanmu sendiri, dijumlahkan. Ini bukan penilaian medis.",
+  "crisisLinesCountry": "Nomor-nomor ini untuk negara yang diatur di ponsel ini ({country}). Jika kamu berada di tempat lain, hubungi nomor darurat setempat."
 }

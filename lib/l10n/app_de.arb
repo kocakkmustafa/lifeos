@@ -7165,5 +7165,6 @@
   "searchHealthAverage": "Durchschnitt: {value} · Einträge: {count}",
   "searchHealthRange": "Niedrigster: {low} · höchster: {high}",
   "searchHealthTotal": "Summe: {value}",
-  "searchHealthNote": "Nur deine eigenen Einträge, zusammengerechnet. Das ist keine medizinische Bewertung."
+  "searchHealthNote": "Nur deine eigenen Einträge, zusammengerechnet. Das ist keine medizinische Bewertung.",
+  "crisisLinesCountry": "Diese Nummern gelten für das auf diesem Telefon eingestellte Land ({country}). Wenn du woanders bist, ruf die dortige Notrufnummer an."
 }
