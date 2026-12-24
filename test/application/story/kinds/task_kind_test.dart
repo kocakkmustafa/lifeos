@@ -889,5 +889,28 @@ void main() {
         expect(one(text, lang: lang), isNull, reason: text);
       }
     });
+
+    test('R2-4 a past form without a subject is never an open task', () {
+      for (final (text, lang) in [
+        ('Heute den Bericht geschrieben', 'de'),
+        ('Heute das Auto gewaschen', 'de'),
+        ('Heute die Wohnung geputzt', 'de'),
+        ('Gestern den Bericht schreiben', 'de'),
+        ('Ayer fui al cine', 'es'),
+        ('Anoche ver una película', 'es'),
+        ('Hoy hice la compra', 'es'),
+      ]) {
+        expect(
+          one(text, lang: lang)?.taskState,
+          isNot(TaskState.open),
+          reason: text,
+        );
+      }
+      expect(
+        one('morgen das Auto waschen', lang: 'de')?.titleValue,
+        'das Auto waschen',
+      );
+      expect(one('mañana ver a Juan', lang: 'es')?.titleValue, 'ver a Juan');
+    });
   });
 }

@@ -270,6 +270,37 @@ bool _stateOnly(String low, String language) => switch (language) {
   _ => false,
 };
 
+/// A past form without a subject ("Heute den Bericht geschrieben", "Ayer
+/// fui al cine"): a thing that happened, never an open task (folded).
+final _deParticiple = RegExp(r'^ge\p{L}{2,}t$', unicode: true);
+const _deParticiples = {
+  'geschrieben', 'gegangen', 'gegessen', 'gelesen', 'gesehen', 'getrunken', //
+  'gefahren', 'gesprochen', 'gefunden', 'genommen', 'gegeben', 'geholfen', //
+  'getroffen', 'gelaufen', 'geschlafen', 'gekommen', 'geblieben', //
+  'gewaschen', 'angerufen', 'abgeschlossen',
+};
+const _dePast = {'gestern', 'vorgestern'};
+const _esPast = {
+  'ayer', 'anoche', 'anteayer', 'fui', 'fue', 'fuimos', 'fueron', 'hice', //
+  'hizo', 'hicimos', 'tuve', 'tuvo', 'estuve', 'estuvo', 'comi', 'vi', //
+  'vimos', 'lei', 'sali', 'llegue', 'termine', 'complete', 'envie', 'llame', //
+  'pague', 'compre', 'escribi', 'limpie',
+};
+
+bool _past(String low, String language) {
+  final words = _words(low);
+  if (words.isEmpty) return false;
+  return switch (language) {
+    'de' =>
+      words.any((w) => _dePast.contains(w.$3)) ||
+          _deParticiples.contains(words.last.$3) ||
+          _doneDe.contains(words.last.$3) ||
+          _deParticiple.hasMatch(words.last.$3),
+    'es' => words.any((w) => _esPast.contains(w.$3)),
+    _ => false,
+  };
+}
+
 /// A Turkish condition: "yağarsa", "gelirse", "olursa", "yağmazsa",
 /// "yattıysa", "geldiyse".
 final _trIf = _re(
@@ -601,6 +632,7 @@ TaskReading? readTask(
       titleSpan: (t.$2, t.$3),
     );
   }
+  if (_past(low, language)) return null;
   final open = _open(low, day.spans, language);
   if (open == null) return null;
   // A day word of the record reader outside the forward words: asked.
