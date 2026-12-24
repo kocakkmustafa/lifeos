@@ -208,7 +208,7 @@
   "brainAskThinking": "Brain denkt nach…",
   "brainAskButton": "Brain fragen",
   "brainDisclaimerShort": "Vorschläge dienen nur der Information, nicht der Diagnose oder Anlageberatung.",
-  "brainInsightsEmpty": "Noch keine Muster. Die Analyse benötigt mindestens 5 Tage mit überlappenden Daten, zum Beispiel Stimmung und Schlaf an denselben Tagen. Auch bei ausreichenden Daten ist ein Muster nicht garantiert.",
+  "brainInsightsEmpty": "Noch keine Muster. Die Analyse benötigt mindestens 14 Tage mit überlappenden Daten, zum Beispiel Stimmung und Schlaf an denselben Tagen. Auch bei ausreichenden Daten ist ein Muster nicht garantiert.",
   "brainInsightsEmptyCta": "Mit einer Vorlage beginnen",
   "brainInsightActionCta": "Daraus eine Routine machen",
   "brainInsightsSummary": "Ich habe {total} Zusammenhänge gefunden — {strong} starke Signale. Welchen möchtest du ansehen?",
@@ -231,7 +231,7 @@
     }
   },
   "brainNoStrongInFilter": "Keine starken Muster in diesem Filter.",
-  "brainCorrelationFootnote": "Muster sind Korrelationen. Stärke ≥ 0,85 stark · 0,60–0,85 möglich · mindestens 5 gemeinsame Tage. Sie belegen keine Ursache — es sind Signale, die sich gemeinsam verändern.",
+  "brainCorrelationFootnote": "Muster sind Korrelationen. Stärke ≥ 0,85 stark · 0,60–0,85 möglich · mindestens 14 gemeinsame Tage. Sie belegen keine Ursache — es sind Signale, die sich gemeinsam verändern.",
   "brainInsightSentencePositive": "Wenn „{a}“ steigt, steigt tendenziell auch „{b}“.",
   "@brainInsightSentencePositive": {
     "placeholders": {
@@ -3495,7 +3495,7 @@
   "onb2SeedTrackingT": "Erfassung ist bereit",
   "onb2SeedTrackingD": "Schnellerfassung und manuelle Einträge",
   "onb2SeedInsightT": "Erstes Erkenntnisziel",
-  "onb2SeedInsightD": "Dein erstes Muster mit 5 Tagen Daten",
+  "onb2SeedInsightD": "Dein erstes Muster mit 14 Tagen Daten",
   "onb2Ready": "Bereit",
   "onb2RoutineSleep": "Abends zur Ruhe kommen",
   "onb2RoutineEnergy": "Morgenroutine für Energie",
