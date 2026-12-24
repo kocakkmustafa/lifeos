@@ -11,7 +11,6 @@ import 'package:lifeos/core/security/local_data_key_missing.dart';
 import 'package:lifeos/core/storage/legacy_backup_cleanup.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
-// ignore: depend_on_referenced_packages
 import 'package:sqlite3/sqlite3.dart';
 
 class _Paths extends PathProviderPlatform {

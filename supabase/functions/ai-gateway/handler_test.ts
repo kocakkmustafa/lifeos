@@ -160,7 +160,7 @@ Deno.test("auth, policy, provider and quota outages fail before provider dispatc
 Deno.test("consent version is v2", () => {
   assert(CONSENT_VERSION === "ai-text-v2");
 });
-// 2026-11-04 (owner decision, multi-turn mentor): this test used to lock "no
+// 2026-11-04 (decision, multi-turn mentor): this test used to lock "no
 // client context at all". Free-form context, records and media stay rejected;
 // conversation turns are admitted only through the bounded `history` contract
 // locked by the multi-turn tests below.
@@ -799,7 +799,7 @@ Deno.test("deadline during repricing never starts generation after a late DB ack
   assert(f.state.calls === 0 && f.state.settlements.length === writes);
 });
 
-// Owner decision 2026-10-21: trial/subscriber rule lives in SQL admission;
+// Decision 2026-10-21: trial/subscriber rule lives in SQL admission;
 // no global ceiling; the Anthropic adapter is registered from the server
 // secret only, for an allowlisted model id selected by the policy row.
 Deno.test("server secret registers the adapter only for an allowlisted model", () => {
@@ -984,7 +984,7 @@ Deno.test("metrics_extract accepts the valueless absent record and rejects contr
   }
 });
 
-// ── Multi-turn mentor chat (owner decision 2026-11-04) ─────────────────────
+// ── Multi-turn mentor chat (decision 2026-11-04) ─────────────────────
 const turn = (role: "user" | "assistant", text: string) => ({ role, text });
 const pair = [turn("user", "Earlier q"), turn("assistant", "Earlier a")];
 

@@ -13,7 +13,7 @@
 # Deliberately NOT in here: anything that needs App Store Connect credentials.
 # A gate that skips when it cannot reach the API is worse than no gate — it
 # reports success for a check it never ran. Live ASC assertions belong to the
-# founder-run package (MANUAL-LIFEOS-BRAND-01), and the store-side facts this
+# manually run package (MANUAL-LIFEOS-BRAND-01), and the store-side facts this
 # script compares against are pinned in tool/store_claims.json, which a human
 # updates when the listing changes.
 set -euo pipefail

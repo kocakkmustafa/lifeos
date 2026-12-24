@@ -71,7 +71,7 @@ final aiGatewayClientProvider = Provider<AiGatewayClient>((ref) {
 /// Whether online AI may be offered right now: the build has the gateway,
 /// the user is signed in, and the server reports a configured provider
 /// ([AiGatewayClient.checkAvailable], metadata only). Re-checked when the
-/// signed-in user changes. Owner rule 2026-10-23: until the provider key
+/// signed-in user changes. Rule 2026-10-23: until the provider key
 /// exists server side, AI entry points and AI promises stay hidden; once it
 /// exists they appear without a new build (trial/subscriber rule is server
 /// side).

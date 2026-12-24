@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "_comment": "Y4 justified allow list. Entries are exempt from the 'new package' rule but are still recorded in policy_check.json. Every entry needs a reason; changing this file needs review (Kalite + Orchestration).",
+  "_comment": "Y4 justified allow list. Entries are exempt from the 'new package' rule but are still recorded in policy_check.json. Every entry needs a reason; changing this file needs review.",
   "allowed": [
     { "name": "sentry", "why": "Crash reporting core; consent-gated (LIFE-155), sendDefaultPii=false, not analytics or advertising." },
     { "name": "sentry_flutter", "why": "Crash reporting; consent-gated (LIFE-155), no DSN means disabled, not analytics or advertising." },
