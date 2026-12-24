@@ -155,7 +155,11 @@ Future<void> main(List<String> args) async {
     switch (args[i]) {
       case '--runs':
         runs = int.parse(args[++i]);
-        if (runs < 1) throw ArgumentError.value(runs, '--runs', 'at least 1');
+        if (runs < 1) {
+          stderr.writeln('--runs must be at least 1');
+          exitCode = 64;
+          return;
+        }
       case '--sizes':
         sizes = args[++i].split(',').map(BenchSize.parse).toList();
       case '--csv':
