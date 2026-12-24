@@ -6854,6 +6854,10 @@
   "storyPlanCategoryNotFound": "Bu adda bir kategorin yok. Plan yalnızca var olan bir kategoriye eklenir.",
   "storyPlanUnchecked": "Kategorilerin ve planların şu an okunamadı, bu yüzden bu plan henüz eklenemiyor.",
   "storyPlanExists": "Bu plan zaten var. Yeni bir şey eklenmez.",
+  "storySubscriptionTitle": "Abonelik: {name} · {amount} / {period}",
+  "storySubscriptionRenewal": "Beklenen bir yenileme, ödeme değil: harcama sayılmaz.",
+  "storySubscriptionExists": "{name} zaten kayıtlı. Tutarını ve gününü değiştir ya da koru; ikincisi oluşturulmaz.",
+  "storySubscriptionNoDay": "Ödeme günü söylenmedi; sen verene kadar boş kalır.",
   "storyStudyTypeCourse": "Kurs",
   "storyStudyTypeBook": "Kitap",
   "storyStudyNameTooLong": "Bu ad çok uzun. En fazla 80 karakter kullan."

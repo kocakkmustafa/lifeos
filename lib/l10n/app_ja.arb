@@ -6986,6 +6986,10 @@
   "storyPlanCategoryNotFound": "この名前のカテゴリはありません。プランは既存のカテゴリにのみ追加されます。",
   "storyPlanUnchecked": "今はカテゴリとプランを読み込めなかったため、このプランはまだ追加できません。",
   "storyPlanExists": "このプランはすでにあります。新しく追加されるものはありません。",
+  "storySubscriptionTitle": "サブスクリプション: {name} · {amount} / {period}",
+  "storySubscriptionRenewal": "予定されている更新で、支払いではありません。支出には数えません。",
+  "storySubscriptionExists": "{name} はすでに保存されています。金額と日付を置き換えるか、そのままにしてください。2件目は作られません。",
+  "storySubscriptionNoDay": "請求日は言われていません。入力するまで空のままです。",
   "storyStudyTypeCourse": "講座",
   "storyStudyTypeBook": "本",
   "storyStudyNameTooLong": "名前が長すぎます。80文字以内にしてください。"

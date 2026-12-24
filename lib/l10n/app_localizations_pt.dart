@@ -16993,6 +16993,24 @@ class AppLocalizationsPt extends AppLocalizations {
       'Você já tem este plano. Nada novo é adicionado.';
 
   @override
+  String storySubscriptionTitle(String name, String amount, String period) {
+    return 'Assinatura: $name · $amount / $period';
+  }
+
+  @override
+  String get storySubscriptionRenewal =>
+      'Uma renovação prevista, não um pagamento: nada é contado como gasto.';
+
+  @override
+  String storySubscriptionExists(String name) {
+    return '$name já está salva. Substitua o valor e o dia ou mantenha; uma segunda não é criada.';
+  }
+
+  @override
+  String get storySubscriptionNoDay =>
+      'O dia da cobrança não foi dito; fica vazio até você informar.';
+
+  @override
   String get storyStudyTypeCourse => 'Curso';
 
   @override
@@ -33990,6 +34008,24 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get storyPlanExists =>
       'Você já tem este plano. Nada novo é adicionado.';
+
+  @override
+  String storySubscriptionTitle(String name, String amount, String period) {
+    return 'Assinatura: $name · $amount / $period';
+  }
+
+  @override
+  String get storySubscriptionRenewal =>
+      'Uma renovação prevista, não um pagamento: nada é contado como gasto.';
+
+  @override
+  String storySubscriptionExists(String name) {
+    return '$name já está salva. Substitua o valor e o dia ou mantenha; uma segunda não é criada.';
+  }
+
+  @override
+  String get storySubscriptionNoDay =>
+      'O dia da cobrança não foi dito; fica vazio até você informar.';
 
   @override
   String get storyStudyTypeCourse => 'Curso';

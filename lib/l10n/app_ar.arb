@@ -6986,6 +6986,10 @@
   "storyPlanCategoryNotFound": "ليست لديك فئة بهذا الاسم. تُضاف الخطة فقط إلى فئة موجودة لديك.",
   "storyPlanUnchecked": "تعذّرت قراءة فئاتك وخططك الآن، لذا لا يمكن إضافة هذه الخطة بعد.",
   "storyPlanExists": "لديك هذه الخطة بالفعل. لن تتم إضافة شيء جديد.",
+  "storySubscriptionTitle": "اشتراك: {name} · {amount} / {period}",
+  "storySubscriptionRenewal": "تجديد متوقع وليس دفعة: لا يُحسب كإنفاق.",
+  "storySubscriptionExists": "{name} محفوظ بالفعل. استبدل المبلغ واليوم أو احتفظ به؛ لا يُنشأ اشتراك ثانٍ.",
+  "storySubscriptionNoDay": "لم يُذكر يوم الخصم؛ يبقى فارغًا حتى تحدده.",
   "storyStudyTypeCourse": "دورة",
   "storyStudyTypeBook": "كتاب",
   "storyStudyNameTooLong": "هذا الاسم طويل جدًا. استخدم 80 حرفًا على الأكثر."

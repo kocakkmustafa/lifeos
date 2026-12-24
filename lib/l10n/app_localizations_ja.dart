@@ -16372,6 +16372,22 @@ class AppLocalizationsJa extends AppLocalizations {
   String get storyPlanExists => 'このプランはすでにあります。新しく追加されるものはありません。';
 
   @override
+  String storySubscriptionTitle(String name, String amount, String period) {
+    return 'サブスクリプション: $name · $amount / $period';
+  }
+
+  @override
+  String get storySubscriptionRenewal => '予定されている更新で、支払いではありません。支出には数えません。';
+
+  @override
+  String storySubscriptionExists(String name) {
+    return '$name はすでに保存されています。金額と日付を置き換えるか、そのままにしてください。2件目は作られません。';
+  }
+
+  @override
+  String get storySubscriptionNoDay => '請求日は言われていません。入力するまで空のままです。';
+
+  @override
   String get storyStudyTypeCourse => '講座';
 
   @override

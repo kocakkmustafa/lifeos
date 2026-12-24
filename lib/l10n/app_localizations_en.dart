@@ -16863,6 +16863,24 @@ class AppLocalizationsEn extends AppLocalizations {
       'You already have this plan. Nothing new is added.';
 
   @override
+  String storySubscriptionTitle(String name, String amount, String period) {
+    return 'Subscription: $name · $amount / $period';
+  }
+
+  @override
+  String get storySubscriptionRenewal =>
+      'An expected renewal, not a payment: nothing is counted as spent.';
+
+  @override
+  String storySubscriptionExists(String name) {
+    return '$name is already saved. Replace its amount and day or keep it; a second one is not made.';
+  }
+
+  @override
+  String get storySubscriptionNoDay =>
+      'No charge day was said; it stays empty until you give one.';
+
+  @override
   String get storyStudyTypeCourse => 'Course';
 
   @override

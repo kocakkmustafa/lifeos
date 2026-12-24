@@ -16936,6 +16936,24 @@ class AppLocalizationsId extends AppLocalizations {
       'Kamu sudah punya rencana ini. Tidak ada yang baru ditambahkan.';
 
   @override
+  String storySubscriptionTitle(String name, String amount, String period) {
+    return 'Langganan: $name · $amount / $period';
+  }
+
+  @override
+  String get storySubscriptionRenewal =>
+      'Perpanjangan yang diperkirakan, bukan pembayaran: tidak dihitung sebagai pengeluaran.';
+
+  @override
+  String storySubscriptionExists(String name) {
+    return '$name sudah tersimpan. Ganti jumlah dan harinya atau simpan; yang kedua tidak dibuat.';
+  }
+
+  @override
+  String get storySubscriptionNoDay =>
+      'Hari penagihan tidak disebut; tetap kosong sampai kamu mengisinya.';
+
+  @override
   String get storyStudyTypeCourse => 'Kursus';
 
   @override

@@ -6986,6 +6986,10 @@
   "storyPlanCategoryNotFound": "Você não tem nenhuma categoria com este nome. Um plano só é adicionado a uma categoria que você já tem.",
   "storyPlanUnchecked": "Não foi possível ler suas categorias e planos agora, então este plano ainda não pode ser adicionado.",
   "storyPlanExists": "Você já tem este plano. Nada novo é adicionado.",
+  "storySubscriptionTitle": "Assinatura: {name} · {amount} / {period}",
+  "storySubscriptionRenewal": "Uma renovação prevista, não um pagamento: nada é contado como gasto.",
+  "storySubscriptionExists": "{name} já está salva. Substitua o valor e o dia ou mantenha; uma segunda não é criada.",
+  "storySubscriptionNoDay": "O dia da cobrança não foi dito; fica vazio até você informar.",
   "storyStudyTypeCourse": "Curso",
   "storyStudyTypeBook": "Livro",
   "storyStudyNameTooLong": "Este nome é longo demais. Use no máximo 80 caracteres."

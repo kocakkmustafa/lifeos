@@ -16187,6 +16187,22 @@ class AppLocalizationsZh extends AppLocalizations {
   String get storyPlanExists => '你已有这个计划。不会添加新内容。';
 
   @override
+  String storySubscriptionTitle(String name, String amount, String period) {
+    return '订阅：$name · $amount / $period';
+  }
+
+  @override
+  String get storySubscriptionRenewal => '预计的续订，不是付款：不计为支出。';
+
+  @override
+  String storySubscriptionExists(String name) {
+    return '$name 已保存。替换金额和日期，或保留它；不会再建第二个。';
+  }
+
+  @override
+  String get storySubscriptionNoDay => '未说明扣费日；在你填写之前保持为空。';
+
+  @override
   String get storyStudyTypeCourse => '课程';
 
   @override
@@ -32377,6 +32393,22 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get storyPlanExists => '你已有这个计划。不会添加新内容。';
+
+  @override
+  String storySubscriptionTitle(String name, String amount, String period) {
+    return '订阅：$name · $amount / $period';
+  }
+
+  @override
+  String get storySubscriptionRenewal => '预计的续订，不是付款：不计为支出。';
+
+  @override
+  String storySubscriptionExists(String name) {
+    return '$name 已保存。替换金额和日期，或保留它；不会再建第二个。';
+  }
+
+  @override
+  String get storySubscriptionNoDay => '未说明扣费日；在你填写之前保持为空。';
 
   @override
   String get storyStudyTypeCourse => '课程';

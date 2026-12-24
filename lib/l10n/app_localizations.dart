@@ -29535,6 +29535,30 @@ abstract class AppLocalizations {
   /// **'You already have this plan. Nothing new is added.'**
   String get storyPlanExists;
 
+  /// L2-073: confirm strip item of a subscription from chat: its name, amount (with currency, already formatted) and period (already a word).
+  ///
+  /// In en, this message translates to:
+  /// **'Subscription: {name} · {amount} / {period}'**
+  String storySubscriptionTitle(String name, String amount, String period);
+
+  /// L2-073: the sentence told an expected renewal; it is saved as the subscription's next charge, never as a payment or spending.
+  ///
+  /// In en, this message translates to:
+  /// **'An expected renewal, not a payment: nothing is counted as spent.'**
+  String get storySubscriptionRenewal;
+
+  /// L2-073: a subscription of this name is already saved; the person replaces its amount and day or keeps it. A second one is not made.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is already saved. Replace its amount and day or keep it; a second one is not made.'**
+  String storySubscriptionExists(String name);
+
+  /// L2-073: no charge day was said; the day stays empty, it is never guessed.
+  ///
+  /// In en, this message translates to:
+  /// **'No charge day was said; it stays empty until you give one.'**
+  String get storySubscriptionNoDay;
+
   /// Chat suggestion strip, study session: what was studied is a course, a class or a lesson.
   ///
   /// In en, this message translates to:

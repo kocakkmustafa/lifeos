@@ -16811,6 +16811,24 @@ class AppLocalizationsTr extends AppLocalizations {
   String get storyPlanExists => 'Bu plan zaten var. Yeni bir şey eklenmez.';
 
   @override
+  String storySubscriptionTitle(String name, String amount, String period) {
+    return 'Abonelik: $name · $amount / $period';
+  }
+
+  @override
+  String get storySubscriptionRenewal =>
+      'Beklenen bir yenileme, ödeme değil: harcama sayılmaz.';
+
+  @override
+  String storySubscriptionExists(String name) {
+    return '$name zaten kayıtlı. Tutarını ve gününü değiştir ya da koru; ikincisi oluşturulmaz.';
+  }
+
+  @override
+  String get storySubscriptionNoDay =>
+      'Ödeme günü söylenmedi; sen verene kadar boş kalır.';
+
+  @override
   String get storyStudyTypeCourse => 'Kurs';
 
   @override
