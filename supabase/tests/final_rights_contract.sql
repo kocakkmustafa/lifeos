@@ -69,6 +69,8 @@ function ops_private.daily_due(timestamp with time zone,timestamp with time zone
 function ops_private.measure(ops_private.rules) owner-rights
 function ops_private.rights_changed() owner-rights
 function ops_private.rights_now() owner-rights
+function ops_private.service_resume(text[],text) owner-rights
+function ops_private.service_stop(text[],text) owner-rights
 function ops_private.set_alarm(text,text,boolean,bigint,text) owner-rights
 function ops_private.watch_budget(numeric,numeric) owner-rights
 function public.ai_gateway_admission_stopped() caller-rights service_role
@@ -114,12 +116,14 @@ function public.redrive_failed_subscription_writes(integer,integer) owner-rights
 function public.server_record_period(text) caller-rights service_role
 function public.server_record_periods() caller-rights service_role
 function public.server_records_overdue(interval) owner-rights service_role
+function public.service_open(text) owner-rights service_role
 function public.set_updated_at() caller-rights anon authenticated service_role
 function public.store_account_gone(uuid,uuid) owner-rights service_role
 function public.store_subscription_bind_owner(text,text,uuid) owner-rights service_role
 function public.store_subscription_lookup(text,text) owner-rights service_role
 function public.store_subscription_write(jsonb) owner-rights service_role
 function public.subscriptions_reject_stale_notification() caller-rights anon authenticated service_role
+function public.sync_open() owner-rights authenticated
 function public.sync_pairing_sessions_guard() caller-rights
 function public.sync_recovery_wrappers_guard() caller-rights
 function public.sync_root_claims_guard() caller-rights
@@ -139,18 +143,22 @@ policy public.ai_memory_facts ai_memory_facts_self_delete DELETE public using ow
 policy public.ai_memory_facts ai_memory_facts_self_insert INSERT public using - check own
 policy public.ai_memory_facts ai_memory_facts_self_select SELECT public using own check -
 policy public.ai_memory_facts ai_memory_facts_self_update UPDATE public using own check own
+policy public.ai_memory_facts sync_stop ALL RESTRICTIVE authenticated using (SELECTpublic.sync_open()ASsync_open) check (SELECTpublic.sync_open()ASsync_open)
 policy public.daily_snapshots daily_snapshots_self_delete DELETE public using own check -
 policy public.daily_snapshots daily_snapshots_self_insert INSERT public using - check own
 policy public.daily_snapshots daily_snapshots_self_select SELECT public using own check -
 policy public.daily_snapshots daily_snapshots_self_update UPDATE public using own check own
+policy public.daily_snapshots sync_stop ALL RESTRICTIVE authenticated using (SELECTpublic.sync_open()ASsync_open) check (SELECTpublic.sync_open()ASsync_open)
 policy public.device_health_kit device_health_kit_self_delete DELETE public using own check -
 policy public.device_health_kit device_health_kit_self_insert INSERT public using - check own
 policy public.device_health_kit device_health_kit_self_select SELECT public using own check -
 policy public.device_health_kit device_health_kit_self_update UPDATE public using own check own
+policy public.device_health_kit sync_stop ALL RESTRICTIVE authenticated using (SELECTpublic.sync_open()ASsync_open) check (SELECTpublic.sync_open()ASsync_open)
 policy public.encrypted_sync_records encrypted_sync_records_delete_own DELETE public using own check -
 policy public.encrypted_sync_records encrypted_sync_records_insert_own INSERT public using - check own
 policy public.encrypted_sync_records encrypted_sync_records_select_own SELECT public using own check -
 policy public.encrypted_sync_records encrypted_sync_records_update_own UPDATE public using own check own
+policy public.encrypted_sync_records sync_stop ALL RESTRICTIVE authenticated using (SELECTpublic.sync_open()ASsync_open) check (SELECTpublic.sync_open()ASsync_open)
 policy public.household_invitations household_invitations_owner_insert INSERT public using - check ((invited_by=auth.uid())AND(EXISTS(SELECT1FROMpublic.householdshWHERE((h.id=household_invitations.household_id)AND(h.owner_id=auth.uid())))))
 policy public.household_invitations household_invitations_owner_select SELECT public using (EXISTS(SELECT1FROMpublic.householdshWHERE((h.id=household_invitations.household_id)AND(h.owner_id=auth.uid())))) check -
 policy public.household_members household_members_owner_delete DELETE public using (EXISTS(SELECT1FROMpublic.householdshWHERE((h.id=household_members.household_id)AND(h.owner_id=auth.uid())))) check -
@@ -165,29 +173,37 @@ policy public.subscriptions subscriptions_self_select SELECT public using own ch
 policy public.sync_pairing_sessions sync_pairing_sessions_insert_own INSERT public using - check own
 policy public.sync_pairing_sessions sync_pairing_sessions_select_own SELECT public using own check -
 policy public.sync_pairing_sessions sync_pairing_sessions_update_own UPDATE public using own check own
+policy public.sync_pairing_sessions sync_stop ALL RESTRICTIVE authenticated using (SELECTpublic.sync_open()ASsync_open) check (SELECTpublic.sync_open()ASsync_open)
 policy public.sync_recovery_wrappers sync_recovery_wrappers_delete_superseded DELETE public using ((auth.uid()=user_id)AND(EXISTS(SELECT1FROMpublic.sync_recovery_wrappersnWHERE((n.user_id=sync_recovery_wrappers.user_id)AND(n.generation>sync_recovery_wrappers.generation)AND(n.created_at<(now()-'7days'::interval)))))) check -
 policy public.sync_recovery_wrappers sync_recovery_wrappers_insert_own INSERT public using - check own
 policy public.sync_recovery_wrappers sync_recovery_wrappers_select_own SELECT public using own check -
+policy public.sync_recovery_wrappers sync_stop ALL RESTRICTIVE authenticated using public.sync_open() check public.sync_open()
 policy public.sync_root_claims sync_root_claims_insert_own INSERT public using - check own
 policy public.sync_root_claims sync_root_claims_select_own SELECT public using own check -
+policy public.tracker_entries sync_stop ALL RESTRICTIVE authenticated using (SELECTpublic.sync_open()ASsync_open) check (SELECTpublic.sync_open()ASsync_open)
 policy public.tracker_entries tracker_entries_delete_own DELETE public using own check -
 policy public.tracker_entries tracker_entries_insert_own INSERT public using - check own
 policy public.tracker_entries tracker_entries_select_own SELECT public using own check -
 policy public.tracker_entries tracker_entries_update_own UPDATE public using own check own
+policy public.tracker_erasure_markers sync_stop ALL RESTRICTIVE authenticated using (SELECTpublic.sync_open()ASsync_open) check (SELECTpublic.sync_open()ASsync_open)
 policy public.tracker_erasure_markers tracker_erasure_markers_insert_own INSERT authenticated using - check own
 policy public.tracker_erasure_markers tracker_erasure_markers_select_own SELECT authenticated using own check -
+policy public.trackers sync_stop ALL RESTRICTIVE authenticated using (SELECTpublic.sync_open()ASsync_open) check (SELECTpublic.sync_open()ASsync_open)
 policy public.trackers trackers_delete_own DELETE public using own check -
 policy public.trackers trackers_insert_own INSERT public using - check own
 policy public.trackers trackers_select_own SELECT public using own check -
 policy public.trackers trackers_update_own UPDATE public using own check own
+policy public.user_categories sync_stop ALL RESTRICTIVE authenticated using (SELECTpublic.sync_open()ASsync_open) check (SELECTpublic.sync_open()ASsync_open)
 policy public.user_categories user_categories_delete_own DELETE authenticated using own check -
 policy public.user_categories user_categories_insert_own INSERT authenticated using - check own
 policy public.user_categories user_categories_select_own SELECT authenticated using own check -
 policy public.user_categories user_categories_update_own UPDATE authenticated using own check own
+policy public.user_entries sync_stop ALL RESTRICTIVE authenticated using (SELECTpublic.sync_open()ASsync_open) check (SELECTpublic.sync_open()ASsync_open)
 policy public.user_entries user_entries_delete_own DELETE authenticated using own check -
 policy public.user_entries user_entries_insert_own INSERT authenticated using - check own
 policy public.user_entries user_entries_select_own SELECT authenticated using own check -
 policy public.user_entries user_entries_update_own UPDATE authenticated using own check own
+policy public.user_profiles sync_stop ALL RESTRICTIVE authenticated using (SELECTpublic.sync_open()ASsync_open) check (SELECTpublic.sync_open()ASsync_open)
 policy public.user_profiles user_profiles_delete_own DELETE public using own check -
 policy public.user_profiles user_profiles_insert_own INSERT public using - check own
 policy public.user_profiles user_profiles_select_own SELECT public using own check -
@@ -196,6 +212,7 @@ policy public.user_profiles user_profiles_self_insert INSERT public using - chec
 policy public.user_profiles user_profiles_self_select SELECT public using own check -
 policy public.user_profiles user_profiles_self_update UPDATE public using own check own
 policy public.user_profiles user_profiles_update_own UPDATE public using own check own
+policy public.weekly_insights sync_stop ALL RESTRICTIVE authenticated using (SELECTpublic.sync_open()ASsync_open) check (SELECTpublic.sync_open()ASsync_open)
 policy public.weekly_insights weekly_insights_self_delete DELETE public using own check -
 policy public.weekly_insights weekly_insights_self_insert INSERT public using - check own
 policy public.weekly_insights weekly_insights_self_select SELECT public using own check -
@@ -211,6 +228,7 @@ sequence ai_gateway_private.consent_decisions_id_seq
 sequence mcp_private.access_log_id_seq
 sequence ops_private.alarms_id_seq
 sequence ops_private.notices_id_seq
+sequence ops_private.service_stop_log_id_seq
 table ai_gateway_private.budget_alerts
 table ai_gateway_private.consent_decisions
 table ai_gateway_private.consents service_role=raw
@@ -231,6 +249,8 @@ table ops_private.budget_days
 table ops_private.notices
 table ops_private.refused_calls
 table ops_private.rules
+table ops_private.service_stop_log
+table ops_private.service_stops
 table ops_private.watcher
 table public.account_deletion_receipts
 table public.ai_memory_facts

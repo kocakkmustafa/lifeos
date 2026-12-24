@@ -78,6 +78,12 @@ işlemi gerçekten dener; hepsi reddedilmelidir. Aynı iki yerde koşar (yerel s
 karşılaştırılır. Yeni nesne eklerken satırı aynı değişiklikte ekle ve o nesnenin kendi olumsuz testini yaz.
 `supabase/rollbacks/` bir migration'ın geri dönüşünü tutar; CLI bu klasörü okumaz, elle koşulur.
 
+### Durdurma anahtarı
+
+`supabase/tests/service_stop_contract.sql` (L2-223) yapay zekâ, senkron ve dış erişimin tek anahtarını dener: kim çevirebilir,
+her bölüm tek başına ve hep birlikte, okunamayan anahtar "durdu" sayılır. Aynı iki yerde koşar. `tool/tests/test_service_stop.py`
+ayrı oturumlarda bir sonraki isteği, yeniden başlatmayı ve geri dönüşü dener, sürelerini yazar.
+
 ### Aynı anda gelen AI istekleri
 
 `supabase/local/ai_gateway_races.py` (L2-113) kendi geçici kümesinde 15 bağlantıdan aynı anda istek yollar: bir hesabın günlük

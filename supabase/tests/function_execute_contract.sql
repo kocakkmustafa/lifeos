@@ -27,6 +27,9 @@ BEGIN
     ('authenticated', 'public.mcp_refresh(text,text[],text,text)'),
     ('authenticated', 'public.mcp_revoke(text)'),
     ('authenticated', 'public.mcp_access_log(text)'),
+    -- L2-223: the policy sync_stop calls it with the rights of the account. It
+    -- reads one switch and answers true or raises; it takes no argument.
+    ('authenticated', 'public.sync_open()'),
     -- Trigger functions, SECURITY INVOKER: a direct call is refused by
     -- PostgreSQL itself ("can only be called as triggers"). PUBLIC keeps the
     -- built-in EXECUTE, so every role holds it.

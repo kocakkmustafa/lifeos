@@ -5896,6 +5896,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsSyncQuotaRowSub => '云存储已满 — 同步已暂停';
 
   @override
+  String get settingsSyncPausedSub => '同步已在我们这边暂停。你的数据在此设备上是安全的';
+
+  @override
+  String get settingsSyncPausedSnack =>
+      '同步已在我们这边暂停一段时间。你的数据在此设备上是安全的，没有丢失任何内容。稍后会自动继续。';
+
+  @override
   String get settingsRowExportTitle => '导出';
 
   @override
@@ -12978,6 +12985,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get aiGatewayUnavailable => 'AI 不可用，或会话需要处理。文本已保留，你可以使用手动输入。';
+
+  @override
+  String get aiGatewayPaused => 'AI 已在我们这边暂停一段时间。你的文本已保留，没有计入任何次数。你可以使用手动输入。';
 
   @override
   String get aiGatewayLimit => '已达到 AI 使用限额。文本已保留，仍可手动输入。';
@@ -21702,6 +21712,13 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get settingsSyncQuotaRowSub => '云存储已满 — 同步已暂停';
 
   @override
+  String get settingsSyncPausedSub => '同步已在我们这边暂停。你的数据在此设备上是安全的';
+
+  @override
+  String get settingsSyncPausedSnack =>
+      '同步已在我们这边暂停一段时间。你的数据在此设备上是安全的，没有丢失任何内容。稍后会自动继续。';
+
+  @override
   String get settingsRowExportTitle => '导出';
 
   @override
@@ -28784,6 +28801,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get aiGatewayUnavailable => 'AI 不可用，或会话需要处理。文本已保留，你可以使用手动输入。';
+
+  @override
+  String get aiGatewayPaused => 'AI 已在我们这边暂停一段时间。你的文本已保留，没有计入任何次数。你可以使用手动输入。';
 
   @override
   String get aiGatewayLimit => '已达到 AI 使用限额。文本已保留，仍可手动输入。';

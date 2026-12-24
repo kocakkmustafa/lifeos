@@ -6113,6 +6113,14 @@ class AppLocalizationsPl extends AppLocalizations {
       'Chmura pełna — synchronizacja wstrzymana';
 
   @override
+  String get settingsSyncPausedSub =>
+      'Synchronizacja jest u nas wstrzymana. Twoje dane są bezpieczne na tym urządzeniu';
+
+  @override
+  String get settingsSyncPausedSnack =>
+      'Synchronizacja jest u nas na jakiś czas wstrzymana. Twoje dane są bezpieczne na tym urządzeniu i nic nie zginęło. Później wznowi się sama.';
+
+  @override
   String get settingsRowExportTitle => 'Eksport';
 
   @override
@@ -13593,6 +13601,10 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get aiGatewayUnavailable =>
       'AI jest niedostępne lub Twoja sesja wymaga uwagi. Tekst został zachowany. Możesz dodać wpis ręcznie.';
+
+  @override
+  String get aiGatewayPaused =>
+      'AI jest u nas na jakiś czas wstrzymana. Twój tekst został zachowany i nic nie zostało policzone. Możesz użyć ręcznego wpisu.';
 
   @override
   String get aiGatewayLimit =>

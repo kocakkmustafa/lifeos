@@ -6072,6 +6072,14 @@ class AppLocalizationsAr extends AppLocalizations {
       'التخزين السحابي ممتلئ — المزامنة متوقفة';
 
   @override
+  String get settingsSyncPausedSub =>
+      'المزامنة متوقفة مؤقتًا من جهتنا. بياناتك آمنة على هذا الجهاز';
+
+  @override
+  String get settingsSyncPausedSnack =>
+      'المزامنة متوقفة مؤقتًا من جهتنا لبعض الوقت. بياناتك آمنة على هذا الجهاز ولم يُفقد شيء. ستستأنف تلقائيًا لاحقًا.';
+
+  @override
   String get settingsRowExportTitle => 'تصدير';
 
   @override
@@ -13499,6 +13507,10 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get aiGatewayUnavailable =>
       'الذكاء الاصطناعي غير متاح أو تحتاج جلستك إلى معالجة. احتُفظ بنصك. يمكنك الإدخال يدويًا.';
+
+  @override
+  String get aiGatewayPaused =>
+      'الذكاء الاصطناعي متوقف مؤقتًا من جهتنا لبعض الوقت. تم الاحتفاظ بنصك ولم يُحتسب شيء. يمكنك استخدام الإدخال اليدوي.';
 
   @override
   String get aiGatewayLimit =>

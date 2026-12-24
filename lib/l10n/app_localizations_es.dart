@@ -6137,6 +6137,14 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsSyncQuotaRowSub => 'Nube llena: sincronización en pausa';
 
   @override
+  String get settingsSyncPausedSub =>
+      'La sincronización está en pausa por nuestra parte. Tus datos están seguros en este dispositivo';
+
+  @override
+  String get settingsSyncPausedSnack =>
+      'La sincronización está en pausa por nuestra parte durante un tiempo. Tus datos están seguros en este dispositivo y no se perdió nada. Continuará sola más tarde.';
+
+  @override
   String get settingsRowExportTitle => 'Exportar';
 
   @override
@@ -13616,6 +13624,10 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get aiGatewayUnavailable =>
       'La IA no está disponible o tu sesión necesita atención. Tu texto se conservó. Puedes usar el registro manual.';
+
+  @override
+  String get aiGatewayPaused =>
+      'La IA está en pausa por nuestra parte durante un tiempo. Tu texto se conservó y no se contó nada. Puedes usar la entrada manual.';
 
   @override
   String get aiGatewayLimit =>
@@ -22740,6 +22752,14 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   String get settingsSyncQuotaRowSub => 'Nube llena: sincronización en pausa';
 
   @override
+  String get settingsSyncPausedSub =>
+      'La sincronización está en pausa por nuestra parte. Tus datos están seguros en este dispositivo';
+
+  @override
+  String get settingsSyncPausedSnack =>
+      'La sincronización está en pausa por nuestra parte durante un tiempo. Tus datos están seguros en este dispositivo y no se perdió nada. Continuará sola más tarde.';
+
+  @override
   String get settingsRowExportTitle => 'Exportar';
 
   @override
@@ -30219,6 +30239,10 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   @override
   String get aiGatewayUnavailable =>
       'La IA no está disponible o tu sesión necesita atención. Tu texto se conservó. Puedes usar el registro manual.';
+
+  @override
+  String get aiGatewayPaused =>
+      'La IA está en pausa por nuestra parte durante un tiempo. Tu texto se conservó y no se contó nada. Puedes usar la entrada manual.';
 
   @override
   String get aiGatewayLimit =>

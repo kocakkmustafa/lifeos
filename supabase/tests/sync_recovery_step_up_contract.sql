@@ -316,9 +316,16 @@ BEGIN
     RAISE EXCEPTION 'delete policy missing or changed';
   END IF;
   IF (SELECT array_agg(polcmd::text ORDER BY polcmd::text) FROM pg_policy
-       WHERE polrelid = 'public.sync_recovery_wrappers'::regclass)
+       WHERE polrelid = 'public.sync_recovery_wrappers'::regclass AND polpermissive)
      IS DISTINCT FROM ARRAY['a', 'd', 'r'] THEN
     RAISE EXCEPTION 'sync_recovery_wrappers must have exactly a select, an insert and a delete policy';
+  END IF;
+  -- L2-223: besides them only the restrictive stop switch of sync, which can only
+  -- narrow (service_stop_contract.sql checks its expression).
+  IF (SELECT array_agg(polname || ' ' || polcmd::text) FROM pg_policy
+       WHERE polrelid = 'public.sync_recovery_wrappers'::regclass AND NOT polpermissive)
+     IS DISTINCT FROM ARRAY['sync_stop *'] THEN
+    RAISE EXCEPTION 'sync_recovery_wrappers must have no restrictive policy but sync_stop';
   END IF;
 END
 $catalog$;

@@ -11,6 +11,7 @@ import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/storage/record_erasure_hook.dart';
 import 'package:lifeos/core/storage/tracker_mutations.dart';
 import 'package:lifeos/core/sync/encrypted_sync_repository.dart';
+import 'package:lifeos/core/sync/service_pause.dart';
 import 'package:lifeos/data/repositories/tracker_erasure_gate_writer.dart';
 
 class TrackerErasureResult {
@@ -153,7 +154,18 @@ abstract final class TrackerErasureService {
   /// Runs before ordinary sync, or from the explicit pending-erasure action.
   /// Never enables sync, uploads live content, changes auth, or uses service role.
   /// Missing migration, permissions, keys or readback => pending, never success.
-  static Future<bool> synchronize({SupabaseClient? client}) async {
+  ///
+  /// [passPause] (L2-223): a stop of sync on the server is thrown on instead
+  /// of read as "not finished", so the sync run can wait instead of retrying.
+  /// Only the sync run asks for it ([synchronizeForSync]); the archive screen
+  /// keeps its answer "pending".
+  static Future<bool> synchronizeForSync(SupabaseClient client) =>
+      synchronize(client: client, passPause: true);
+
+  static Future<bool> synchronize({
+    SupabaseClient? client,
+    bool passPause = false,
+  }) async {
     client ??=
         clientForTesting ??
         (SupabaseService.isConfigured ? SupabaseService.client : null);
@@ -201,9 +213,10 @@ abstract final class TrackerErasureService {
       });
     } on BackupOperationCancelled {
       rethrow;
-    } catch (_) {
+    } catch (error) {
       // No raw HTTP exception, ciphertext, user ID or private content in logs.
       guard.checkCurrent();
+      if (passPause && isServicePausedError(error)) rethrow;
       return false;
     }
   }
