@@ -6207,7 +6207,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get settingsRowDeleteAccountSub =>
-      'Zleca usunięcie online i usuwa wszystkie dane na tym urządzeniu.';
+      'Zleca usunięcie online i usuwa dane tego konta na tym urządzeniu.';
 
   @override
   String get settingsAppFooter =>
@@ -6224,7 +6224,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get settingsDeleteDialogBulletData =>
-      '• Aplikacja prosi nasz serwer o usunięcie Twojego konta online i zsynchronizowanych wpisów. Dopiero gdy serwer potwierdzi usunięcie, usuwa wszystkie dane z tego urządzenia, w tym obszar gościa i inne konta, i zaczyna od nowa od konfiguracji. Jeśli usuwanie się nie powiedzie lub nie da się go potwierdzić, na tym urządzeniu nie zostanie usunięty żaden zapis (klucze, które sam(a) wpisałeś(-aś) dla zewnętrznych usług danych, są usuwane najpierw); zobaczysz, co nadal jest, i możesz spróbować ponownie.';
+      '• Aplikacja prosi nasz serwer o usunięcie Twojego konta online i zsynchronizowanych wpisów. Dopiero gdy serwer potwierdzi usunięcie, aplikacja usuwa dane tego konta na tym urządzeniu; obszar gościa i inne konta na tym telefonie zostają. Jeśli nikt inny nie ma danych na telefonie, wszystko na nim zostaje usunięte, a aplikacja zaczyna od konfiguracji. Jeśli aplikacja nie może tego sprawdzić, usuwa tylko dane tego konta. Pliki ze starszych wersji aplikacji, które nie należą do żadnego konta, zostają, dopóki ktoś inny korzysta z telefonu. Jeśli usuwanie się nie powiedzie lub nie da się go potwierdzić, na tym urządzeniu nie zostanie usunięty żaden zapis (klucze, które sam(a) wpisałeś(-aś) dla zewnętrznych usług danych, są usuwane najpierw); zobaczysz, co nadal jest, i możesz spróbować ponownie.';
 
   @override
   String get settingsDeleteDialogBulletSubscription =>
@@ -17255,7 +17255,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get settingsDeleteUnconfirmedSnack =>
-      'Nie udało się potwierdzić usunięcia. Twoje dane na tym telefonie na razie wciąż tu są, ale mogą zostać usunięte przy następnym uruchomieniu aplikacji. Spróbuj ponownie. Klucze, które sam wpisałeś dla zewnętrznych usług danych, mogły już zostać usunięte.';
+      'Nie udało się potwierdzić usunięcia. Twoje dane na tym telefonie zostają: nic nie zostanie usunięte, dopóki nasz serwer nie potwierdzi usunięcia, a aplikacja zapyta o to ponownie przy następnym uruchomieniu, o ile to konto nadal jest zalogowane. Spróbuj ponownie. Klucze, które sam(a) wpisałeś(-aś) dla zewnętrznych usług danych, mogły już zostać usunięte.';
 
   @override
   String get ageGateEraseGuestData => 'Usuń moje dane z tego telefonu';

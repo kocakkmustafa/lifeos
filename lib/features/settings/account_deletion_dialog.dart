@@ -251,73 +251,81 @@ Future<bool> _confirmErasure(
           final canDelete =
               confirmCtrl.text.trim().toUpperCase() ==
               confirmWord.toUpperCase();
-          return Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(intro, style: LifeType.body(ctx).copyWith(fontSize: 14)),
-              const SizedBox(height: 8),
-              for (final line in bullets)
-                Text(line, style: LifeType.caption(ctx).copyWith(fontSize: 12)),
-              Text(
-                warning,
-                style: LifeType.caption(
-                  ctx,
-                ).copyWith(fontSize: 12, color: LifePalette.of(context).danger),
-              ),
-              const SizedBox(height: 14),
-              Text(
-                l10n.settingsDeleteConfirmPrompt,
-                style: LifeType.caption(ctx).copyWith(fontSize: 12),
-              ),
-              const SizedBox(height: 8),
-              TextField(
-                controller: confirmCtrl,
-                textCapitalization: TextCapitalization.characters,
-                decoration: InputDecoration(
-                  hintText: confirmWord,
-                  filled: true,
-                  fillColor: LifePalette.of(context).bgInset,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(8),
-                    borderSide: BorderSide.none,
+          // Long texts in some languages, large text or a small screen: the
+          // whole content scrolls instead of being cut off.
+          return SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(intro, style: LifeType.body(ctx).copyWith(fontSize: 14)),
+                const SizedBox(height: 8),
+                for (final line in bullets)
+                  Text(
+                    line,
+                    style: LifeType.caption(ctx).copyWith(fontSize: 12),
+                  ),
+                Text(
+                  warning,
+                  style: LifeType.caption(ctx).copyWith(
+                    fontSize: 12,
+                    color: LifePalette.of(context).danger,
                   ),
                 ),
-                onChanged: (_) => setState(() {}),
-              ),
-              const SizedBox(height: 12),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  TextButton(
-                    onPressed: () => Navigator.pop(ctx, false),
-                    child: Text(
-                      l10n.settingsCancelButton,
-                      style: LifeType.body(
-                        ctx,
-                      ).copyWith(color: LifePalette.of(context).inkTertiary),
+                const SizedBox(height: 14),
+                Text(
+                  l10n.settingsDeleteConfirmPrompt,
+                  style: LifeType.caption(ctx).copyWith(fontSize: 12),
+                ),
+                const SizedBox(height: 8),
+                TextField(
+                  controller: confirmCtrl,
+                  textCapitalization: TextCapitalization.characters,
+                  decoration: InputDecoration(
+                    hintText: confirmWord,
+                    filled: true,
+                    fillColor: LifePalette.of(context).bgInset,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(8),
+                      borderSide: BorderSide.none,
                     ),
                   ),
-                  const SizedBox(width: 8),
-                  ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: canDelete
-                          ? LifePalette.of(context).danger
-                          : LifePalette.of(context).line,
-                      foregroundColor: LifePalette.of(context).bgPrimary,
-                      elevation: 0,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
+                  onChanged: (_) => setState(() {}),
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    TextButton(
+                      onPressed: () => Navigator.pop(ctx, false),
+                      child: Text(
+                        l10n.settingsCancelButton,
+                        style: LifeType.body(
+                          ctx,
+                        ).copyWith(color: LifePalette.of(context).inkTertiary),
                       ),
                     ),
-                    onPressed: canDelete
-                        ? () => Navigator.pop(ctx, true)
-                        : null,
-                    child: Text(button),
-                  ),
-                ],
-              ),
-            ],
+                    const SizedBox(width: 8),
+                    ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: canDelete
+                            ? LifePalette.of(context).danger
+                            : LifePalette.of(context).line,
+                        foregroundColor: LifePalette.of(context).bgPrimary,
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                      ),
+                      onPressed: canDelete
+                          ? () => Navigator.pop(ctx, true)
+                          : null,
+                      child: Text(button),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           );
         },
       ),

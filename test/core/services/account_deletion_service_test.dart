@@ -35,6 +35,7 @@ import 'package:lifeos/core/services/provider_credential_service.dart';
 import 'package:lifeos/core/services/provider_credential_store.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/services/auth_service.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show AuthApiException;
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/account_erasure_ui.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
@@ -87,13 +88,29 @@ class FakeSecureStorage extends Fake implements FlutterSecureStorage {
 /// Full test-double control over deleteAccount()'s outcome — the real
 /// SupabaseAuthService needs a live Supabase client, and FakeAuthService
 /// (the E2E double) can't be told to throw, so this is purpose-built.
-class FakeDeletableAuthService implements AuthService {
+class FakeDeletableAuthService
+    implements AuthService, RemoteAccountStateAuthService {
   FakeDeletableAuthService({
     this.currentUserId,
     this.throwOnDelete,
     this.signOutFailuresRemaining = 0,
     this.onDelete,
+    this.accountState = RemoteAccountState.exists,
   });
+
+  /// What the server says about the account after a failed request.
+  RemoteAccountState accountState;
+  final List<String> accountStateAsks = [];
+
+  /// Holds the answer until the test lets it go.
+  Future<void>? holdAsk;
+
+  @override
+  Future<RemoteAccountState> remoteAccountState(String userId) async {
+    accountStateAsks.add(userId);
+    if (holdAsk case final hold?) await hold;
+    return accountState;
+  }
 
   final String? currentUserId;
   final Object? throwOnDelete;
@@ -883,10 +900,8 @@ void main() {
   }
 
   test(
-    'account deletion wipes ALL local data of the device (A, B and guest)',
+    'account deletion erases this account and keeps B and the guest area',
     () async {
-      final cache = Directory('${tempDir.path}/wipe_cache')..createSync();
-      File('${cache.path}/stale.bin').writeAsBytesSync([1]);
       final run = await runAccountOperation(
         operation: (service) => service.deleteAccountAndWipe(
           idempotencyKeyOverride: 'synthetic-idempotency-key',
@@ -897,31 +912,80 @@ void main() {
       final receipt = run.outcome! as AccountDeletionReceipt;
       expect(receipt.remoteSucceeded, isTrue);
       expect(receipt.idempotencyKey, 'synthetic-idempotency-key');
+      expect(receipt.localWipe.databaseFilesDeleted, 0);
+      expect(receipt.localWipe.secureKeysCleared, isFalse);
+      expect(receipt.localWipe.ownerRecordsDeleted, greaterThan(0));
+      expect(run.auth.deleteCalls, 1);
+      expect(run.auth.signOutCalls, 1);
+      expect(run.callbacks, [
+        'provider-credentials',
+        'cancel-notifications',
+        'clear-widget',
+        'scope-purge:user-a',
+      ]);
+      expect(run.after.dbFileExists, isTrue);
+      expect(
+        run.before.sql.keys,
+        contains('finance_transactions:tx-acct:user-a'),
+      );
+      expect(
+        run.after.sql.keys,
+        isNot(contains('finance_transactions:tx-acct:user-a')),
+      );
+      for (final key in [
+        'finance_transactions:tx-acct:user-b',
+        'finance_transactions:tx-guest',
+        'user_profiles:user-b',
+      ]) {
+        expect(run.after.sql.keys, contains(key), reason: key);
+      }
+      expect(run.after.hive['lifeos_categories'], contains('user-b::row-1'));
+      expect(run.after.hive['lifeos_categories'], contains('guest::row-1'));
+      expect(
+        run.after.hive['lifeos_categories'],
+        isNot(contains('user-a::row-1')),
+      );
+      expect(
+        run.after.syncKeys.keys.where((k) => k.contains('user-a')),
+        isEmpty,
+      );
+      expect(
+        run.after.syncKeys.keys.where((k) => k.contains('user-b')),
+        isNotEmpty,
+      );
+      expect(await FailureJournal.getWipeState(), 'completed');
+      expect(await SecureWipeService.checkAndResumeWipe(), isFalse);
+      expect(AccountErasureUi.state.value.failed, isFalse);
+    },
+  );
+
+  test(
+    'when nobody else has data, account deletion wipes the whole device',
+    () async {
+      final cache = Directory('${tempDir.path}/wipe_cache')..createSync();
+      File('${cache.path}/stale.bin').writeAsBytesSync([1]);
+      final run = await runAccountOperation(
+        onlyOwner: 'user-a',
+        operation: (service) => service.deleteAccountAndWipe(
+          idempotencyKeyOverride: 'synthetic-idempotency-key',
+          documentsDir: dbDir,
+        ),
+      );
+      expect(run.outcome, isA<AccountDeletionReceipt>());
+      final receipt = run.outcome! as AccountDeletionReceipt;
+      expect(receipt.remoteSucceeded, isTrue);
       expect(receipt.localWipe.databaseFilesDeleted, greaterThan(0));
       expect(receipt.localWipe.secureKeysCleared, isTrue);
       expect(receipt.localWipe.hiveWipeFailed, isFalse);
-      expect(run.auth.deleteCalls, 1);
-      expect(run.auth.capturedIdempotencyKey, 'synthetic-idempotency-key');
       expect(run.auth.signOutCalls, 1);
-      // Order: remote deletion confirmed -> notifications + widget -> wipe.
       expect(run.callbacks, [
         'provider-credentials',
         'cancel-notifications',
         'clear-widget',
       ]);
-      // Fixture sanity: B, guest and the archive existed before.
-      expect(
-        run.before.sql.keys,
-        contains('finance_transactions:tx-acct:user-b'),
-      );
-      expect(run.before.sql.keys, contains('finance_transactions:tx-guest'));
-      expect(run.before.sql.keys, contains('user_profiles:user-b'));
-      expect(run.before.hive['lifeos_categories'], contains('user-b::row-1'));
       await expectDeviceWiped(run);
-      // Cache is emptied but recreated for the still-running app.
       expect(cache.existsSync(), isTrue);
       expect(cache.listSync(), isEmpty);
-      expect(AccountErasureUi.state.value.remoteDeletionUnconfirmed, isFalse);
     },
   );
 
@@ -929,6 +993,7 @@ void main() {
     'after the wipe the app boots first-run: onboarding flags reset',
     () async {
       final run = await runAccountOperation(
+        onlyOwner: 'user-a',
         operation: (service) =>
             service.deleteAccountAndWipe(documentsDir: dbDir),
       );
@@ -1012,6 +1077,7 @@ void main() {
       'cannot be deleted (LIFE-DEL-02: was a flag, is now a failure)',
       () async {
         final run = await runAccountOperation(
+          onlyOwner: 'user-a',
           seedRollbackPoint: true,
           operation: (service) async {
             pointFile('').deleteSync();
@@ -1218,6 +1284,7 @@ void main() {
 
     test('account deletion removes all of them', () async {
       final run = await runAccountOperation(
+        onlyOwner: 'user-a',
         operation: (service) =>
             service.deleteAccountAndWipe(documentsDir: dbDir),
       );
@@ -1414,7 +1481,7 @@ void main() {
       operation: (service) => service.deleteAccountAndWipe(documentsDir: dbDir),
     );
     expect(run.outcome, isA<AccountDeletionReceipt>());
-    expect(markerAtRemoteCall, 'started');
+    expect(markerAtRemoteCall, 'account_pending:user-a');
     // The wipe itself finishes the marker.
     expect(await FailureJournal.getWipeState(), 'completed');
   });
@@ -1434,7 +1501,7 @@ void main() {
             service.deleteAccountAndWipe(documentsDir: dbDir),
       );
       expect(run.outcome, isA<AccountRemoteDeletionFailed>());
-      expect(markerAtRemoteCall, 'started');
+      expect(markerAtRemoteCall, 'account_pending:user-a');
       expect(await FailureJournal.getWipeState(), 'aborted');
       expect(await SecureWipeService.checkAndResumeWipe(), isFalse);
       expect(run.after.hive, run.before.hive);
@@ -1465,7 +1532,7 @@ void main() {
     // request right after a fresh sign-in). Copy promises only that the
     // account was not deleted.
     expect(run.callbacks, ['provider-credentials']);
-    expect(markerAtRemoteCall, 'started');
+    expect(markerAtRemoteCall, 'account_pending:user-a');
     expect(await FailureJournal.getWipeState(), 'aborted');
     expect(await SecureWipeService.checkAndResumeWipe(), isFalse);
     expect(run.auth.deleteCalls, 1);
@@ -1499,6 +1566,7 @@ void main() {
 
   test('a fresh sign-in keeps today\'s order and result', () async {
     final run = await runAccountOperation(
+      onlyOwner: 'user-a',
       auth: AgedAuthService(age: accountDeletionPrecheckAgeSeconds),
       operation: (service) => service.deleteAccountAndWipe(
         idempotencyKeyOverride: 'synthetic-idempotency-key',
@@ -1619,14 +1687,16 @@ void main() {
     final run = await runAccountOperation(
       setWipeMarker: (state) async {
         writes.add(state);
-        if (state == 'started') throw StateError('synthetic-readback-failure');
+        if (state.startsWith('account_pending:')) {
+          throw StateError('synthetic-readback-failure');
+        }
         await FailureJournal.setWipeState(state);
       },
       operation: (service) => service.deleteAccountAndWipe(documentsDir: dbDir),
     );
     expect(run.outcome, isA<AccountRemoteDeletionFailed>());
     expect(run.auth.deleteCalls, 0);
-    expect(writes, ['started', 'aborted']);
+    expect(writes, ['account_pending:user-a', 'aborted']);
     expect(await FailureJournal.getWipeState(), 'aborted');
     expect(run.after.hive, run.before.hive);
   });
@@ -1650,7 +1720,7 @@ void main() {
       operation: (service) => service.deleteAccountAndWipe(documentsDir: dbDir),
     );
     expect(run.outcome, isA<AccountRemoteDeletionFailed>());
-    expect(writes, ['started', 'aborted', 'aborted']);
+    expect(writes, ['account_pending:user-a', 'aborted', 'aborted']);
     expect(await FailureJournal.getWipeState(), 'aborted');
   });
 
@@ -1678,11 +1748,11 @@ void main() {
         operation: (service) =>
             service.deleteAccountAndWipe(documentsDir: dbDir),
       );
-      // The next start would finish the wipe: the UI must not show the screen
-      // that says nothing on the phone was erased.
+      // The marker stays, so the next start asks the server again: the UI
+      // must not promise that the deletion did not happen.
       expect(run.outcome, isA<AccountWipeMarkerStuck>());
-      expect(writes, ['started', 'aborted', 'aborted']);
-      expect(await FailureJournal.getWipeState(), 'started');
+      expect(writes, ['account_pending:user-a', 'aborted', 'aborted']);
+      expect(await FailureJournal.getWipeState(), 'account_pending:user-a');
       expect(
         run.auth.deleteCalls,
         failAt == 'remote' || failAt == 'refused' ? 1 : 0,
@@ -1696,7 +1766,9 @@ void main() {
       setWipeMarker: (state) async {
         await FailureJournal.setWipeState(state);
         // The session changes while the marker write is in flight.
-        if (state == 'started') ScopeService.setCurrentUserId('user-b');
+        if (state.startsWith('account_pending:')) {
+          ScopeService.setCurrentUserId('user-b');
+        }
       },
       operation: (service) => service.deleteAccountAndWipe(documentsDir: dbDir),
     );
@@ -1724,6 +1796,7 @@ void main() {
     'a failed sign-out keeps the erasure detached and retries only it',
     () async {
       final run = await runAccountOperation(
+        onlyOwner: 'user-a',
         auth: FakeDeletableAuthService(
           currentUserId: 'user-a',
           signOutFailuresRemaining: 1,
@@ -1749,6 +1822,7 @@ void main() {
   test('a failed device wipe after remote success is never reported as done; '
       'the retry completes it without a second remote call', () async {
     final run = await runAccountOperation(
+      onlyOwner: 'user-a',
       failDeviceWipe: true,
       operation: (service) => service.deleteAccountAndWipe(documentsDir: dbDir),
     );
@@ -1814,6 +1888,365 @@ void main() {
     } finally {
       release.complete();
       await wiping;
+    }
+  });
+
+  group('L2-141 an unclear answer never counts as a deletion', () {
+    void expectNothingErased(_Observation run) {
+      expect(run.after.sql, run.before.sql);
+      expect(run.after.hive, run.before.hive);
+      expect(run.after.syncKeys, run.before.syncKeys);
+      expect(run.after.dbKeys, run.before.dbKeys);
+      expect(run.after.dbFileExists, isTrue);
+      expect(run.auth.signOutCalls, 0);
+    }
+
+    test('no clear answer and no clear read: nothing on the phone is erased, '
+        'the request stays asked and no start wipes the phone', () async {
+      final run = await runAccountOperation(
+        auth: FakeDeletableAuthService(
+          currentUserId: 'user-a',
+          throwOnDelete: Exception('synthetic-private-timeout'),
+          accountState: RemoteAccountState.unknown,
+        ),
+        operation: (service) =>
+            service.deleteAccountAndWipe(documentsDir: dbDir),
+      );
+      expect(run.outcome, isA<AccountRemoteDeletionUnclear>());
+      expect(run.outcome.toString(), isNot(contains('synthetic-private')));
+      expect(run.auth.accountStateAsks, ['user-a']);
+      expectNothingErased(run);
+      expect(await FailureJournal.getWipeState(), 'account_pending:user-a');
+      expect(await SecureWipeService.isResetPending(), isFalse);
+      expect(await SecureWipeService.checkAndResumeWipe(), isFalse);
+    });
+
+    test('a failed request after which the server still shows the account '
+        'withdraws the marker and erases nothing', () async {
+      final run = await runAccountOperation(
+        auth: FakeDeletableAuthService(
+          currentUserId: 'user-a',
+          throwOnDelete: Exception('synthetic-private-server-error'),
+        ),
+        operation: (service) =>
+            service.deleteAccountAndWipe(documentsDir: dbDir),
+      );
+      expect(run.outcome, isA<AccountRemoteDeletionFailed>());
+      expectNothingErased(run);
+      expect(await FailureJournal.getWipeState(), 'aborted');
+    });
+
+    test('a lost answer after which the server says the account does not '
+        'exist erases this account only', () async {
+      final run = await runAccountOperation(
+        auth: FakeDeletableAuthService(
+          currentUserId: 'user-a',
+          throwOnDelete: Exception('synthetic-private-lost-answer'),
+          accountState: RemoteAccountState.gone,
+        ),
+        operation: (service) =>
+            service.deleteAccountAndWipe(documentsDir: dbDir),
+      );
+      expect(run.outcome, isA<AccountDeletionReceipt>());
+      expect(run.auth.deleteCalls, 1);
+      expect(run.auth.signOutCalls, 1);
+      expect(
+        run.after.sql.keys,
+        isNot(contains('finance_transactions:tx-acct:user-a')),
+      );
+      expect(
+        run.after.sql.keys,
+        contains('finance_transactions:tx-acct:user-b'),
+      );
+      expect(run.after.sql.keys, contains('finance_transactions:tx-guest'));
+      expect(await FailureJournal.getWipeState(), 'completed');
+    });
+
+    Future<_Observation> resolveAtStart(
+      String marker,
+      FakeDeletableAuthService auth, {
+      String? onlyOwner,
+      Future<void> Function(String state)? setWipeMarker,
+    }) => runAccountOperation(
+      auth: auth,
+      onlyOwner: onlyOwner,
+      setWipeMarker: setWipeMarker,
+      operation: (service) async {
+        await FailureJournal.setWipeState(marker);
+        // The cold start step comes first and must leave it alone.
+        expect(await SecureWipeService.checkAndResumeWipe(), isFalse);
+        await service.resolvePendingDeletion(documentsDir: dbDir);
+        return null;
+      },
+    );
+
+    test('at start, an asked deletion whose account still exists is '
+        'withdrawn and every record stays', () async {
+      final run = await resolveAtStart(
+        'account_pending:user-a',
+        FakeDeletableAuthService(currentUserId: 'user-a'),
+      );
+      expect(run.auth.accountStateAsks, ['user-a']);
+      expect(run.auth.deleteCalls, 0);
+      expectNothingErased(run);
+      expect(await FailureJournal.getWipeState(), 'aborted');
+    });
+
+    test('at start, an asked deletion without a clear answer changes '
+        'nothing and is asked again later', () async {
+      final run = await resolveAtStart(
+        'account_pending:user-a',
+        FakeDeletableAuthService(
+          currentUserId: 'user-a',
+          accountState: RemoteAccountState.unknown,
+        ),
+      );
+      expectNothingErased(run);
+      expect(await FailureJournal.getWipeState(), 'account_pending:user-a');
+    });
+
+    test('at start, an asked deletion of another account than the signed-in '
+        'one is not asked and changes nothing', () async {
+      final run = await runAccountOperation(
+        auth: FakeDeletableAuthService(
+          currentUserId: 'user-a',
+          accountState: RemoteAccountState.gone,
+        ),
+        operation: (service) async {
+          await FailureJournal.setWipeState('account_pending:user-b');
+          await service.resolvePendingDeletion(documentsDir: dbDir);
+          return null;
+        },
+      );
+      expect(run.auth.accountStateAsks, isEmpty);
+      expectNothingErased(run);
+      expect(await FailureJournal.getWipeState(), 'account_pending:user-b');
+    });
+
+    test('at start, an asked deletion the server confirms erases this '
+        'account only and signs it out', () async {
+      final run = await resolveAtStart(
+        'account_pending:user-a',
+        FakeDeletableAuthService(
+          currentUserId: 'user-a',
+          accountState: RemoteAccountState.gone,
+        ),
+      );
+      expect(run.auth.deleteCalls, 0);
+      expect(run.auth.signOutCalls, 1);
+      expect(
+        run.after.sql.keys,
+        isNot(contains('finance_transactions:tx-acct:user-a')),
+      );
+      expect(
+        run.after.sql.keys,
+        contains('finance_transactions:tx-acct:user-b'),
+      );
+      expect(run.after.hive['lifeos_categories'], contains('guest::row-1'));
+      expect(await FailureJournal.getWipeState(), 'completed');
+    });
+
+    test('at start, a confirmed deletion left half done is finished without '
+        'asking again', () async {
+      final run = await resolveAtStart(
+        'account_gone:user-a',
+        FakeDeletableAuthService(
+          currentUserId: 'user-a',
+          accountState: RemoteAccountState.unknown,
+        ),
+      );
+      expect(run.auth.accountStateAsks, isEmpty);
+      expect(
+        run.after.sql.keys,
+        isNot(contains('finance_transactions:tx-acct:user-a')),
+      );
+      expect(
+        run.after.sql.keys,
+        contains('finance_transactions:tx-acct:user-b'),
+      );
+      expect(await FailureJournal.getWipeState(), 'completed');
+    });
+
+    test('while a deletion left by an earlier run is being settled, a new '
+        'request is refused and the late answer acts on its own marker only',
+        () async {
+      final hold = Completer<void>();
+      final auth = FakeDeletableAuthService(currentUserId: 'user-a')
+        ..holdAsk = hold.future;
+      Object? refused;
+      final run = await runAccountOperation(
+        auth: auth,
+        operation: (service) async {
+          await FailureJournal.setWipeState('account_pending:user-a');
+          final settling = service.resolvePendingDeletion(documentsDir: dbDir);
+          await pumpEventQueue();
+          expect(auth.accountStateAsks, ['user-a']);
+          try {
+            await service.deleteAccountAndWipe(documentsDir: dbDir);
+          } catch (error) {
+            refused = error;
+          }
+          // Another run moved the marker while the answer was on its way.
+          await FailureJournal.setWipeState('account_gone:user-a');
+          hold.complete();
+          await settling;
+          return null;
+        },
+      );
+      expect(refused, isA<AccountOwnerPurgeUnavailable>());
+      expect(run.auth.deleteCalls, 0);
+      // The late "still there" did not withdraw the newer marker.
+      expect(await FailureJournal.getWipeState(), 'account_gone:user-a');
+      expectNothingErased(run);
+    });
+
+    test('at start, a confirmed deletion is finished while another account '
+        'is signed in: that account stays signed in and keeps its records',
+        () async {
+      final run = await resolveAtStart(
+        'account_gone:user-b',
+        FakeDeletableAuthService(currentUserId: 'user-a'),
+      );
+      expect(run.auth.accountStateAsks, isEmpty);
+      expect(run.auth.signOutCalls, 0);
+      expect(
+        run.after.sql.keys,
+        isNot(contains('finance_transactions:tx-acct:user-b')),
+      );
+      expect(
+        run.after.sql.keys,
+        contains('finance_transactions:tx-acct:user-a'),
+      );
+      expect(await FailureJournal.getWipeState(), 'completed');
+    });
+
+    test('at start, a confirmed deletion with nobody else on the phone '
+        'wipes the whole device', () async {
+      final run = await resolveAtStart(
+        'account_gone:user-a',
+        FakeDeletableAuthService(currentUserId: 'user-a'),
+        onlyOwner: 'user-a',
+      );
+      expect(run.auth.signOutCalls, 1);
+      await expectDeviceWiped(run);
+    });
+
+    test('a "gone" marker that cannot be written still erases this account '
+        'only; the asked marker is settled by the end', () async {
+      final writes = <String>[];
+      final run = await runAccountOperation(
+        auth: FakeDeletableAuthService(
+          currentUserId: 'user-a',
+          throwOnDelete: Exception('synthetic-private-lost-answer'),
+          accountState: RemoteAccountState.gone,
+        ),
+        setWipeMarker: (state) async {
+          writes.add(state);
+          if (state.startsWith('account_gone:')) {
+            throw StateError('synthetic-write-failure');
+          }
+          await FailureJournal.setWipeState(state);
+        },
+        operation: (service) =>
+            service.deleteAccountAndWipe(documentsDir: dbDir),
+      );
+      expect(run.outcome, isA<AccountDeletionReceipt>());
+      expect(writes, [
+        'account_pending:user-a',
+        'account_gone:user-a',
+        'completed',
+      ]);
+      expect(
+        run.after.sql.keys,
+        isNot(contains('finance_transactions:tx-acct:user-a')),
+      );
+      expect(
+        run.after.sql.keys,
+        contains('finance_transactions:tx-acct:user-b'),
+      );
+      expect(await FailureJournal.getWipeState(), 'completed');
+    });
+
+    test('a pending transfer restore refuses the deletion before the server '
+        'is asked', () async {
+      File(
+        '${tempDir.path}/${SetAsideFolders.restoreMarkerName}',
+      ).writeAsStringSync('x');
+      final run = await runAccountOperation(
+        operation: (service) =>
+            service.deleteAccountAndWipe(documentsDir: dbDir),
+      );
+      expect(run.outcome, isA<AccountOwnerPurgeUnavailable>());
+      expectUntouched(run);
+      expect(await FailureJournal.getWipeState(), isNull);
+    });
+
+    for (final marker in ['account_pending:user-b', 'account_gone:user-b']) {
+      test('another account\'s unsettled deletion ($marker) is not '
+          'overwritten: a new one is refused before any step', () async {
+        final run = await runAccountOperation(
+          operation: (service) async {
+            await FailureJournal.setWipeState(marker);
+            return service.deleteAccountAndWipe(documentsDir: dbDir);
+          },
+        );
+        expect(run.outcome, isA<AccountOwnerPurgeUnavailable>());
+        // The marker is this test's own set-up; nothing else moved.
+        expect(run.auth.deleteCalls, 0);
+        expect(run.auth.signOutCalls, 0);
+        expect(run.callbacks, isEmpty);
+        expect(run.after.sql, run.before.sql);
+        expect(run.after.dbKeys, run.before.dbKeys);
+        expect(await FailureJournal.getWipeState(), marker);
+      });
+    }
+
+    test('at start, no marker or another one changes nothing', () async {
+      for (final marker in ['aborted', 'completed']) {
+        final run = await resolveAtStart(
+          marker,
+          FakeDeletableAuthService(
+            currentUserId: 'user-a',
+            accountState: RemoteAccountState.gone,
+          ),
+        );
+        expect(run.auth.accountStateAsks, isEmpty);
+        expectNothingErased(run);
+      }
+    });
+  });
+
+  group('L2-141 only the server\'s own "no such user" is gone', () {
+    for (final (error, state) in [
+      (
+        const AuthApiException('x', statusCode: '403', code: 'user_not_found'),
+        RemoteAccountState.gone,
+      ),
+      (
+        const AuthApiException(
+          'x',
+          statusCode: '403',
+          code: 'session_not_found',
+        ),
+        RemoteAccountState.unknown,
+      ),
+      (
+        const AuthApiException('x', statusCode: '401', code: 'user_not_found'),
+        RemoteAccountState.unknown,
+      ),
+      (
+        const AuthApiException('x', statusCode: '403', code: 'bad_jwt'),
+        RemoteAccountState.unknown,
+      ),
+      (
+        const AuthApiException('x', statusCode: '500'),
+        RemoteAccountState.unknown,
+      ),
+      (Exception('timeout'), RemoteAccountState.unknown),
+    ]) {
+      test('$error is $state', () {
+        expect(remoteAccountStateOfError(error), state);
+      });
     }
   });
 
@@ -1902,6 +2335,7 @@ void main() {
 
     test('account deletion leaves no local data at all', () async {
       final run = await runAccountOperation(
+        onlyOwner: 'user-a',
         operation: (service) =>
             service.deleteAccountAndWipe(documentsDir: dbDir),
       );
@@ -1934,34 +2368,27 @@ void main() {
       expect(logs.map((l) => l.ownerRef), ['acct:user-a', 'acct:user-a']);
     });
 
-    test(
-      'account deletion also removes B and guest data (single-user device)',
-      () async {
-        final run = await runAccountOperation(
-          operation: (service) =>
-              service.deleteAccountAndWipe(documentsDir: dbDir),
-        );
-        expect(run.outcome, isA<AccountDeletionReceipt>());
-        for (final key in [
-          'finance_transactions:tx-acct:user-b',
-          'finance_transactions:tx-guest',
-          'finance_transactions:tx-archive',
-          'user_profiles:user-b',
-        ]) {
-          expect(run.before.sql.keys, contains(key));
-          expect(run.after.sql.keys, isNot(contains(key)));
-        }
-        // Chat notes of B and guest lived in secure_settings: file removed.
-        expect(
-          File('${tempDir.path}/secure_settings.hive').existsSync(),
-          isFalse,
-        );
-        expect(
-          await run.database.select(run.database.healthDailyLogs).get(),
-          isEmpty,
-        );
-      },
-    );
+    test('account deletion keeps the data of B and the guest area', () async {
+      final run = await runAccountOperation(
+        operation: (service) =>
+            service.deleteAccountAndWipe(documentsDir: dbDir),
+      );
+      expect(run.outcome, isA<AccountDeletionReceipt>());
+      for (final key in [
+        'finance_transactions:tx-acct:user-b',
+        'finance_transactions:tx-guest',
+        'finance_transactions:tx-archive',
+        'user_profiles:user-b',
+      ]) {
+        expect(run.before.sql.keys, contains(key));
+        expect(run.after.sql.keys, contains(key), reason: key);
+      }
+      expect(
+        run.after.sql.keys,
+        isNot(contains('finance_transactions:tx-acct:user-a')),
+      );
+      expect(File('${tempDir.path}/secure_settings.hive').existsSync(), isTrue);
+    });
   });
 }
 

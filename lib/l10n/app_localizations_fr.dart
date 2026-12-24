@@ -6251,7 +6251,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settingsRowDeleteAccountSub =>
-      'Demande la suppression en ligne et efface toutes les données de cet appareil.';
+      'Demande la suppression en ligne et efface les données de ce compte sur cet appareil.';
 
   @override
   String get settingsAppFooter =>
@@ -6269,7 +6269,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settingsDeleteDialogBulletData =>
-      '• L’app demande à notre serveur de supprimer votre compte en ligne et vos données synchronisées. Ce n’est qu’après la confirmation de la suppression par le serveur qu’elle efface toutes les données de cet appareil, y compris l’espace invité et les autres comptes, puis redémarre à la configuration. Si la suppression échoue ou ne peut pas être confirmée, aucune donnée n’est effacée sur cet appareil (les clés que vous avez saisies vous-même pour des services de données externes sont retirées d’abord) ; vous verrez ce qui reste et pourrez réessayer.';
+      '• L’app demande à notre serveur de supprimer votre compte en ligne et vos données synchronisées. Ce n\'est qu\'après la confirmation de la suppression par le serveur qu\'elle efface les données de ce compte sur cet appareil ; l\'espace invité et les autres comptes de ce téléphone restent. Si personne d\'autre n\'a de données sur le téléphone, tout ce qu\'il contient est effacé et l\'application redémarre à la configuration. Si l\'application ne peut pas le vérifier, elle n\'efface que les données de ce compte. Les fichiers d\'anciennes versions de l\'application qui n\'appartiennent à aucun compte restent tant que quelqu\'un d\'autre utilise le téléphone. Si la suppression échoue ou ne peut pas être confirmée, aucune donnée n’est effacée sur cet appareil (les clés que vous avez saisies vous-même pour des services de données externes sont retirées d’abord) ; vous verrez ce qui reste et pourrez réessayer.';
 
   @override
   String get settingsDeleteDialogBulletSubscription =>
@@ -17321,7 +17321,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settingsDeleteUnconfirmedSnack =>
-      'La suppression n\'a pas pu être confirmée. Tes données sur ce téléphone sont encore là pour le moment, mais elles peuvent être effacées au prochain démarrage de l\'app. Réessaie. Les clés que tu as saisies toi-même pour des services de données externes ont peut-être déjà été supprimées.';
+      'La suppression n\'a pas pu être confirmée. Vos données sur ce téléphone restent : rien n\'est effacé tant que notre serveur n\'a pas confirmé la suppression, et l\'application le lui redemande au prochain démarrage, tant que la session de ce compte reste ouverte. Réessayez. Les clés que vous avez saisies vous-même pour des services de données externes ont peut-être déjà été supprimées.';
 
   @override
   String get ageGateEraseGuestData => 'Effacer mes données sur ce téléphone';
