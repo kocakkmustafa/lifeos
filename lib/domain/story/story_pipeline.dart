@@ -432,12 +432,14 @@ List<_Found> _withDays(List<_Found> found, StoryContext ctx) {
 }
 
 /// A proposal whose words overlap one of a kind that replaces its kind is
-/// removed.
+/// removed. Rule path only: each model row is a record of its own.
 List<_Found> _withoutReplaced(List<_Found> found) => [
   for (final f in found)
     if (!found.any(
       (o) =>
           !identical(o, f) &&
+          o.row == null &&
+          f.row == null &&
           o.kind.replaces.contains(f.proposal.kindId) &&
           _overlap(o.proposal, f.proposal),
     ))

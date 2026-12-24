@@ -88,6 +88,12 @@ const Map<String, String> _dynamicBoxes = {
       'loop over registered box names; each is scanned at its declaration',
   'data/repositories/hive_data_executor.dart:name':
       'loop over registered box names; each is scanned at its declaration',
+  'data/write_families/families_044.dart:String':
+      'parameter list of the box opener declaration',
+  'data/write_families/families_044.dart:name':
+      'generic opener; its callers name the box',
+  'data/repositories/write/health_entry_writes.dart:n':
+      'generic opener; its callers name the box',
 };
 
 // Settings keys: preferences, the secure settings box and secure storage.
@@ -223,6 +229,9 @@ const Map<String, int> _unresolvedCounts = {
   'core/export/full_export_service.dart:ad': 3,
   'core/services/account_deletion_service.dart:name': 2,
   'core/services/account_deletion_service.dart:\'\${name}__enc\'': 1,
+  'data/write_families/families_044.dart:String': 1,
+  'data/write_families/families_044.dart:name': 3,
+  'data/repositories/write/health_entry_writes.dart:n': 2,
   'features/finance/data/finance_owner_purge.dart:name': 6,
   'data/repositories/hive_data_executor.dart:n': 2,
   'data/repositories/hive_data_executor.dart:name': 1,
@@ -402,9 +411,9 @@ Set<String> _scan(RegExp re) {
 
 Set<String> _cellFamilies() {
   final src = File('lib/features/brain/domain/cell.dart').readAsStringSync();
-  final body = RegExp(
-    r'enum CellFamily \{([^}]*)\}',
-  ).firstMatch(src)!.group(1)!;
+  final body = RegExp(r'enum CellFamily \{([^}]*)\}')
+      .firstMatch(src)!
+      .group(1)!;
   return RegExp(r'^\s*(\w+),', multiLine: true)
       .allMatches(body.replaceAll(RegExp(r'///[^\n]*'), ''))
       .map((m) => m.group(1)!)
@@ -426,7 +435,8 @@ _Inv _inventory() {
   expect(unknownBoxes, isEmpty, reason: 'box argument without a name');
   final declared = {
     for (final f in _files)
-      for (final m in _boxDeclared.allMatches(f.text)) m.group(1)!,
+      for (final m in _boxDeclared.allMatches(f.text))
+        if (_notBoxDeclared[m.group(1)] != f.path) m.group(1)!,
   };
   final prefs = _scanCalls(_prefsCalls);
   final secure = _scanCalls((_) => [_secureSettingCall]);
@@ -501,6 +511,13 @@ Set<String> _directSecureKeys() => {
 // ---- Box name collections (`const … boxNames = {…}`) ----
 
 /// Const collections named like box lists that hold no Hive box names.
+/// Declared names that are not Hive boxes, each with the one file that may
+/// declare it: the journal list is a logical store of the gate's tracker
+/// executor; its data lives under the main box key `lifeos#journal_entries`.
+const Map<String, String> _notBoxDeclared = {
+  'journal': 'data/repositories/tracker_hive_executor.dart',
+};
+
 const Map<String, String> _notBoxCollections = {
   'trackerBoxes': 'logical gate stores of TrackerHiveExecutor, not Hive boxes',
 };
@@ -1647,9 +1664,10 @@ void main() {
         'secure_settings#other',
       );
       // A token or key value: a long run of letters with several digits.
-      bool valueLike(String t) => RegExp(r'[A-Za-z0-9+/=]{20,}')
-          .allMatches(t)
-          .any((m) => RegExp(r'\d').allMatches(m.group(0)!).length >= 3);
+      bool valueLike(String t) =>
+          RegExp(r'[A-Za-z0-9+/=]{20,}')
+              .allMatches(t)
+              .any((m) => RegExp(r'\d').allMatches(m.group(0)!).length >= 3);
       expect(valueLike('sb-${'k3Fq9xZ2' * 3}-auth-token'), isTrue);
       for (final e in kLegacyKindMap) {
         expect(valueLike(e.name), isFalse, reason: e.name);
