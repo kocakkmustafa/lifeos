@@ -3,127 +3,118 @@
   "ar": {
    "arb-missing": 0,
    "arb-placeholder": 0,
-   "arb-plural": 12,
-   "arb-same-as-en": 302,
-   "arb-same-neutral": 11
+   "arb-plural": 6,
+   "arb-same-as-en": 303,
+   "arb-same-neutral": 14
   },
   "de": {
    "arb-missing": 0,
    "arb-placeholder": 0,
    "arb-plural": 0,
-   "arb-same-as-en": 412,
-   "arb-same-neutral": 11
+   "arb-same-as-en": 414,
+   "arb-same-neutral": 14
   },
   "es": {
    "arb-missing": 0,
    "arb-placeholder": 0,
    "arb-plural": 0,
-   "arb-same-as-en": 372,
-   "arb-same-neutral": 11
+   "arb-same-as-en": 374,
+   "arb-same-neutral": 14
   },
   "es_419": {
    "arb-missing": 0,
    "arb-placeholder": 0,
    "arb-plural": 0,
-   "arb-same-as-en": 372,
-   "arb-same-neutral": 11
+   "arb-same-as-en": 374,
+   "arb-same-neutral": 14
   },
   "fr": {
    "arb-missing": 0,
    "arb-placeholder": 0,
    "arb-plural": 0,
-   "arb-same-as-en": 442,
-   "arb-same-neutral": 9
+   "arb-same-as-en": 444,
+   "arb-same-neutral": 12
   },
   "hi": {
    "arb-missing": 0,
    "arb-placeholder": 0,
    "arb-plural": 0,
-   "arb-same-as-en": 321,
-   "arb-same-neutral": 10
+   "arb-same-as-en": 322,
+   "arb-same-neutral": 14
   },
   "id": {
    "arb-missing": 0,
    "arb-placeholder": 0,
    "arb-plural": 0,
-   "arb-same-as-en": 403,
-   "arb-same-neutral": 11
+   "arb-same-as-en": 406,
+   "arb-same-neutral": 15
   },
   "it": {
    "arb-missing": 0,
    "arb-placeholder": 0,
    "arb-plural": 0,
-   "arb-same-as-en": 391,
-   "arb-same-neutral": 11
+   "arb-same-as-en": 392,
+   "arb-same-neutral": 15
   },
   "ja": {
    "arb-missing": 0,
    "arb-placeholder": 0,
    "arb-plural": 0,
-   "arb-same-as-en": 312,
-   "arb-same-neutral": 9
+   "arb-same-as-en": 313,
+   "arb-same-neutral": 12
   },
   "ko": {
    "arb-missing": 0,
    "arb-placeholder": 0,
    "arb-plural": 0,
-   "arb-same-as-en": 314,
-   "arb-same-neutral": 10
+   "arb-same-as-en": 315,
+   "arb-same-neutral": 13
   },
   "pl": {
    "arb-missing": 0,
    "arb-placeholder": 0,
    "arb-plural": 6,
-   "arb-same-as-en": 357,
-   "arb-same-neutral": 11
+   "arb-same-as-en": 358,
+   "arb-same-neutral": 15
   },
   "pt": {
    "arb-missing": 0,
    "arb-placeholder": 0,
    "arb-plural": 0,
-   "arb-same-as-en": 370,
-   "arb-same-neutral": 11
+   "arb-same-as-en": 372,
+   "arb-same-neutral": 14
   },
   "pt_BR": {
    "arb-missing": 0,
    "arb-placeholder": 0,
    "arb-plural": 0,
-   "arb-same-as-en": 370,
-   "arb-same-neutral": 11
+   "arb-same-as-en": 372,
+   "arb-same-neutral": 14
   },
   "tr": {
    "arb-missing": 0,
    "arb-placeholder": 0,
    "arb-plural": 6,
-   "arb-same-as-en": 85,
-   "arb-same-neutral": 8
+   "arb-same-as-en": 86,
+   "arb-same-neutral": 11
   },
   "zh": {
    "arb-missing": 0,
    "arb-placeholder": 0,
    "arb-plural": 0,
-   "arb-same-as-en": 314,
-   "arb-same-neutral": 8
+   "arb-same-as-en": 315,
+   "arb-same-neutral": 12
   },
   "zh_Hans": {
    "arb-missing": 0,
    "arb-placeholder": 0,
    "arb-plural": 0,
-   "arb-same-as-en": 314,
-   "arb-same-neutral": 8
+   "arb-same-as-en": 315,
+   "arb-same-neutral": 12
   }
  },
- "arb_keys": 5061,
- "code-bilingual": {
-  "lib/shared/design/life_strings_egitim.dart": 1,
-  "lib/shared/design/life_strings_egitim_a.dart": 50,
-  "lib/shared/design/life_strings_egitim_b.dart": 44,
-  "lib/shared/design/life_strings_finans_a.dart": 125,
-  "lib/shared/design/life_strings_finans_b.dart": 29,
-  "lib/shared/design/life_strings_program.dart": 44,
-  "lib/shared/design/life_strings_varlik_a.dart": 31,
-  "lib/shared/design/life_strings_varlik_b.dart": 48
- },
+ "arb_keys": 5298,
+ "code-bilingual": {},
  "code-english-only-table": {
   "lib/features/templates/data/template_l10n.dart": 342
  },
@@ -131,8 +122,7 @@
   "lib/domain/compute/quick_capture_claim.dart": 4,
   "lib/domain/compute/quick_capture_regional.dart": 1,
   "lib/features/today/presentation/widgets/ai_confirmation_sheet.dart": 1,
-  "lib/shared/design/life_strings.dart": 2,
-  "lib/shared/design/life_strings_rutin.dart": 1
+  "lib/shared/design/life_strings.dart": 2
  },
  "code-lang-table": {
   "lib/features/templates/data/template_l10n.dart": 4
@@ -165,10 +155,10 @@
  "totals": {
   "arb-missing": 0,
   "arb-placeholder": 0,
-  "arb-plural": 24,
-  "arb-same-as-en": 5451,
-  "code-bilingual": 372,
-  "code-lang-branch": 9,
+  "arb-plural": 18,
+  "arb-same-as-en": 5475,
+  "code-bilingual": 0,
+  "code-lang-branch": 8,
   "code-lang-table": 4,
   "code-literal": 233
  }

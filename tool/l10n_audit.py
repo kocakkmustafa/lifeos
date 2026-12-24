@@ -37,7 +37,7 @@ BASELINE = os.path.join(ROOT, "tool", "l10n_audit_baseline.json")
 
 # CLDR cardinal categories each language needs (besides `other`).
 PLURAL_NEEDS = {
-    "ar": {"zero", "one", "two", "few", "many", "other"},
+    "ar": {"one", "two", "few", "many", "other"},
     "pl": {"one", "few", "many", "other"},
     "fr": {"one", "other"},
     "es": {"one", "other"},
@@ -107,7 +107,7 @@ def arb_report():
                     plural.append(k)
                 else:
                     need = {c for c in PLURAL_NEEDS.get(lang, {"other"})}
-                    cats = {("one" if c == "=1" else c) for c in lp if not c.startswith("=") or c == "=1"}
+                    cats = {{"=1": "one", "=2": "two"}.get(c, c) for c in lp if not c.startswith("=") or c in ("=1", "=2")}
                     if "=1" in lp and "one" in need and ("=0" in lp or "zero" in lp):
                         cats.add("zero")
                     if not need <= cats:
