@@ -17,6 +17,8 @@ import 'dart:async';
 /// for that key again) runs instead of waiting for itself. A holder keeps its
 /// keys until such inner calls have ended, even when its body returned first;
 /// work that asks for a key only after its holder ended waits like any other.
+/// An inner call started without being awaited must not itself wait for its
+/// holder's result: the holder waits for it, so both would wait forever.
 class KeyedFifoLock {
   KeyedFifoLock();
 

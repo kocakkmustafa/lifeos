@@ -975,7 +975,7 @@ class CaptureRecordEraser {
 
   /// Toplanan gün hücresinden [amount] düşer; kalan 0 ise hücre silinir.
   /// YALNIZ hücre kilidi içinden çağrılır ([_removeSpending]); kendisi kilit
-  /// almaz (kilit yeniden girişli değil).
+  /// almaz (the cell lock is already held by its caller).
   /// Düşümün işareti ([_settledKey]) aynı yazımda konur: yarıda kesilen silme
   /// tamamlanırken ikinci kez düşülmez.
   Future<void> _subtractAdditive(
