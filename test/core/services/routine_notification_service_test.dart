@@ -1,8 +1,6 @@
-// LIFEOS-P0-03 "delete my data" flow — cancelAll() must reach the OS
-// scheduler, not just log an intent. No test file for
-// routine_notification_service.dart existed before this; these tests cover
-// only cancelAll() (the method this task added), not the rest of the
-// class's pre-existing, still-untested surface.
+// LIFEOS-P0-03 "delete my data" flow: cancelAll() must reach the OS
+// scheduler, not just log an intent. L2-018: a notice without a due date is
+// cancelled. The rest of the class is not covered here.
 import 'package:awesome_notifications/awesome_notifications_platform_interface.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/services.dart';
@@ -66,6 +64,26 @@ void main() {
     await service.cancelAll();
 
     expect(recorded.map((c) => c.method), contains('cancelAllNotifications'));
+  });
+
+  test('rehydrateAll cancels the asset notice when nothing is due', () async {
+    AwesomeNotificationsPlatform.operatingSystem = 'ios';
+    AwesomeNotificationsPlatform.resetInstance();
+    final recorded = <MethodCall>[];
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, (call) async {
+      recorded.add(call);
+      return true;
+    });
+
+    await AwesomeRoutineNotificationService(db).rehydrateAll();
+
+    expect(
+      recorded
+          .where((c) => c.method == 'cancelNotification')
+          .map((c) => c.arguments),
+      contains(900005),
+    );
   });
 
   test(

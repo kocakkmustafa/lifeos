@@ -8,7 +8,7 @@ import 'package:lifeos/core/services/sentry_privacy_gate.dart';
 typedef SentryInit =
     Future<void> Function(FutureOr<void> Function(SentryFlutterOptions));
 
-/// Owner rule 2026-10-23: native crash and hang capture follows the in-app
+/// Rule 2026-10-23: native crash and hang capture follows the in-app
 /// crash-reporting switch.
 ///
 /// `beforeSend` only filters Dart-side events. The native iOS/Android

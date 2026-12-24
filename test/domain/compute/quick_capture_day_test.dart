@@ -59,8 +59,9 @@ void main() {
 
   group('açık kalan gün (sorulur)', () {
     for (final (lang, text) in [
-      ('tr', 'geçen salı 50 lira'),
+      ('tr', 'birkaç gün önce 50 lira'),
       ('tr', 'salı günü 50 lira'),
+      ('tr', 'salı günü 50 lira ödeyeceğim'),
       ('tr', 'pazar günü 50 lira'),
       ('tr', 'geçen ay 50 lira'),
       ('tr', 'önceki gün 50 lira'),
@@ -76,8 +77,9 @@ void main() {
       ('tr', '25 Ocak 2027 50 lira'),
       ('tr', '120 TL Dün Kafe'),
       ('tr', 'yarın 50 lira'),
-      ('en', 'last Tuesday 40 usd'),
+      ('en', 'a few days ago 40 usd'),
       ('en', 'on Friday 40 usd'),
+      ('en', 'I will pay 40 usd on Friday'),
       ('en', 'a week ago 40 usd'),
       ('en', 'in November 40 usd'),
       ('de', 'vorgestern 40 EUR'),
@@ -92,6 +94,23 @@ void main() {
         final d = _day(text, lang: lang);
         expect(d.open, isTrue);
         expect(d.date, isNull);
+      });
+    }
+  });
+
+  // Geçmiş zamanla ya da "geçen" sözüyle söylenen hafta günü son geçen o
+  // gündür (bugün salı: "geçen salı" bir hafta öncesidir).
+  group('geçmiş hafta günü doldurulur', () {
+    for (final (lang, text, date) in <(String, String, DateTime)>[
+      ('tr', 'geçen salı 50 lira', DateTime(2026, 12, 15)),
+      ('en', 'last Tuesday 40 usd', DateTime(2026, 12, 15)),
+      ('de', 'letzten Montag 40 EUR', DateTime(2026, 12, 21)),
+      ('fr', 'lundi dernier 40 EUR', DateTime(2026, 12, 21)),
+      ('it', 'lunedì scorso 40 EUR', DateTime(2026, 12, 21)),
+    ]) {
+      test('[$lang] $text', () {
+        final d = _day(text, lang: lang);
+        expect((d.open, d.date), (false, date));
       });
     }
   });
@@ -384,7 +403,7 @@ void main() {
       ('tr', 'geçenlerde 50 lira'),
       ('tr', 'haftaya 50 lira'),
       ('en', 'next week 40 usd'),
-      ('de', 'letzten Montag 40 EUR'),
+      ('de', 'Montag 40 EUR'),
       ('de', 'am Montag 40 EUR'),
       ('de', 'vor ein paar Tagen 40 EUR'),
       ('de', 'Samstagabend 40 EUR'),
@@ -416,10 +435,10 @@ void main() {
       ('es', 'el lunes 40 EUR'),
       ('es', 'la semana pasada 40 EUR'),
       ('es', 'mañana 40 EUR'),
-      ('fr', 'lundi dernier 40 EUR'),
+      ('fr', 'lundi 40 EUR'),
       ('fr', 'la semaine dernière 40 EUR'),
       ('fr', 'demain 40 EUR'),
-      ('it', 'lunedì scorso 40 EUR'),
+      ('it', 'lunedì 40 EUR'),
       ('it', 'due giorni fa 40 EUR'),
       ('it', 'domani 40 EUR'),
       ('pt', 'segunda-feira 40 EUR'),

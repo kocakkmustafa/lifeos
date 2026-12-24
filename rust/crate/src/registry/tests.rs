@@ -197,7 +197,7 @@ fn records_of_captured_sentences_are_judged_as_in_dart() {
     let doc: Value = serde_json::from_str(CAPTURE_JSON).unwrap();
     let now = doc["nowMs"].as_i64().unwrap();
     for (key, count, access) in [
-        ("said", 42, RecordAccess::Editable),
+        ("said", 43, RecordAccess::Editable),
         ("wrong", 8, RecordAccess::Rejected),
         // Wrong, but nothing in the record shows it: the writer has to prevent it.
         ("unseen", 3, RecordAccess::Editable),

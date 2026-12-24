@@ -1,4 +1,4 @@
-// Owner rule 2026-10-23: the Z-Report entry (online AI processing) appears in
+// Rule 2026-10-23: the Z-Report entry (online AI processing) appears in
 // Settings only while the AI provider is live.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

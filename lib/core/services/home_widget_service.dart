@@ -29,6 +29,7 @@ class HomeWidgetService {
   HomeWidgetService(
     this._routines, {
     @visibleForTesting Future<void> Function()? afterRead,
+    // A named parameter cannot be private, so the private field is set here.
     // ignore: prefer_initializing_formals
   }) : _afterRead = afterRead;
 

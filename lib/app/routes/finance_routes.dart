@@ -24,7 +24,7 @@ List<RouteBase> buildFinanceRoutes({
   GoRoute(path: '/finance/budget', builder: (_, _) => const BudgetScreen()),
   GoRoute(path: '/finance/goals', builder: (_, _) => const GoalsScreen()),
 
-  // v2 L-021 triyajı (kurucu onayı 2026-07-25) — SİLİNDİ.
+  // v2 L-021 triyajı (onay 2026-07-25) — SİLİNDİ.
   // `/today/finance/{income,expense,savings}` üç rota TEK ekrana
   // (`FinanceEntryScreen`) bakıyordu ve ÜÇÜ DE öksüzdü: hiçbir UI kaynağı
   // yoktu. Canlı yol `/finance/quick-entry` (L-020'de Today çipine bağlandı).

@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/foundation.dart' show debugPrint;
+import 'package:lifeos/data/database/owned_rows.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/core/validation/data_validator.dart';
@@ -154,7 +155,8 @@ class AiEntryApplyService {
   Future<void> _applyHealthLog(AiAction action) async {
     final dateStr = action.date.isNotEmpty ? action.date : _todayStr();
     // AI may omit fields. Preserve existing manual data, identity and timestamps.
-    final existing = await (_db.select(
+    final owner = OwnedRows.forWrite();
+    final existing = await (_db.selectOwn(
       _db.healthDailyLogs,
     )..where((t) => t.date.equals(dateStr))).getSingleOrNull();
     final cal = action.calories ?? existing?.caloriesConsumed ?? 0;
@@ -180,6 +182,7 @@ class AiEntryApplyService {
         .into(_db.healthDailyLogs)
         .insertOnConflictUpdate(
           HealthDailyLogsCompanion.insert(
+            ownerRef: Value(owner),
             date: dateStr,
             caloriesConsumed: cal,
             protein: prot,
@@ -311,7 +314,8 @@ class AiEntryApplyService {
     final hasFinance = actions.any((a) => a.type == 'finance_tx');
     final hasLife = actions.any((a) => a.type == 'life_alignment');
 
-    final existing = await (_db.select(
+    final owner = OwnedRows.forWrite();
+    final existing = await (_db.selectOwn(
       _db.dailyEntries,
     )..where((e) => e.date.equals(dateStr))).getSingleOrNull();
 
@@ -320,6 +324,7 @@ class AiEntryApplyService {
           .into(_db.dailyEntries)
           .insert(
             DailyEntriesCompanion.insert(
+              ownerRef: Value(owner),
               date: dateStr,
               hasHealthEntry: hasHealth,
               hasFinanceEntry: hasFinance,
