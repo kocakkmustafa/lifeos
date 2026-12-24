@@ -25,6 +25,9 @@ import 'package:lifeos/data/write_families/registry.dart';
 import 'package:lifeos/app/di/expense_port_binding.dart';
 import 'package:lifeos/app/di/measure_port_binding.dart';
 import 'package:lifeos/app/di/story_history_binding.dart';
+import 'package:lifeos/app/di/task_story_binding.dart';
+import 'package:lifeos/application/story/kinds/task_kind.dart'
+    show TaskStoryPorts;
 import 'package:lifeos/app/di/story_origin_binding.dart';
 import 'package:lifeos/app/di/story_strip_binding.dart';
 import 'package:lifeos/app/di/story_suggestions_binding.dart';
@@ -81,6 +84,7 @@ class WriteGateRuntime {
     StorySurface.suggestions = null;
     StoryHistoryIndexes.current = null;
     unbindStoryHistory();
+    TaskStoryPorts.current = null;
   }
 
   /// Üretim bileşimi: Hive veri yürütücüsü (şifreli kutu açıcı) + Drift günlüğü
@@ -146,6 +150,7 @@ Future<WriteGateStartupResult?> startWriteGateRuntime(
   StoryHistoryIndexes.current = null;
   ExpenseMovementPorts.current = null;
   MeasureEntryPorts.current = null;
+  TaskStoryPorts.current = null;
   // YENİ-66b: kapı commit'i hesap değişimi bariyerini tutar. DB'ye bağlı
   // değildir (süreç içi sayaç); kurulum düşse de bağlı kalır.
   WriteGateBarrier.hold = AccountSwitchBarrier.hold;
@@ -190,6 +195,7 @@ Future<WriteGateStartupResult?> startWriteGateRuntime(
     // L2-062: the expense and measure kinds meet their families.
     bindExpensePort(db);
     bindMeasurePort();
+    bindTaskStoryPort(db); // L2-081: tasks told in a story
     // L2-151: the strip of a surface reads this journal and the stored switch.
     bindStoryStrip();
     // L2-066: the suggestion bubbles of the story surfaces.
