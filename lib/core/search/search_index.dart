@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:drift/drift.dart';
 import 'package:meta/meta.dart';
@@ -76,6 +77,14 @@ class SearchHit {
   /// What the record points to (`person:`, `asset:`, `course:`, `goal:`,
   /// `routine:`); set only on a record that was opened.
   final List<String> entities;
+}
+
+/// A record opened for an answer: what may be shown of it and its payload
+/// (null for a memory fact).
+class OpenedRecord {
+  const OpenedRecord(this.hit, this.payload);
+  final SearchHit hit;
+  final Map<String, Object?>? payload;
 }
 
 /// A search that failed for a reason inside the index; it carries no data.
@@ -383,6 +392,63 @@ class SearchIndex implements PrivateDataResource {
       enabledMask: enabledMask,
     );
     return hits.isEmpty ? null : hits.single;
+  }
+
+  /// The records [refs] of [owner], each opened as the areas in
+  /// [enabledMask] allow it now and with its payload (none for a memory
+  /// fact), in the order of [refs]; null when any one is gone, of another
+  /// owner or of an area that is off, or changed while it was read.
+  Future<List<OpenedRecord>?> openAll(
+    List<String> refs, {
+    required String owner,
+    required int enabledMask,
+  }) async {
+    if (refs.isEmpty || owner.isEmpty) return null;
+    Future<List<SearchHit>?> openEach() async {
+      final out = <SearchHit>[];
+      for (final ref in refs) {
+        final hit = await open(ref, owner: owner, enabledMask: enabledMask);
+        if (hit == null) return null;
+        out.add(hit);
+      }
+      return out;
+    }
+
+    final hits = await openEach();
+    if (hits == null || _disposed) return null;
+    final Map<String, RecordRow> rows;
+    try {
+      // Only the owner's records that are not deleted.
+      rows = {for (final row in await _source.recordsOf(owner)) row.id: row};
+    } catch (_) {
+      return null;
+    }
+    final out = <OpenedRecord>[];
+    for (final hit in hits) {
+      if (hit.ref.startsWith(kMemoryRefPrefix)) {
+        out.add(OpenedRecord(hit, null));
+        continue;
+      }
+      final row = rows[hit.ref];
+      if (row == null) return null;
+      try {
+        final decoded = jsonDecode(row.payload);
+        if (decoded is! Map<String, Object?>) return null;
+        out.add(OpenedRecord(hit, decoded));
+      } on FormatException {
+        return null;
+      }
+    }
+    // Opened again after the payloads were read: a record changed, moved to
+    // an area that is off or removed in between gives no answer.
+    final again = await openEach();
+    if (again == null) return null;
+    for (var i = 0; i < hits.length; i++) {
+      if (again[i].body != hits[i].body || again[i].areas != hits[i].areas) {
+        return null;
+      }
+    }
+    return out;
   }
 
   static List<SearchHit> _hits(

@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 
 import 'package:lifeos/core/search/search_index.dart';
 import 'package:lifeos/core/search/search_plan.dart';
+import 'package:lifeos/core/search/sourced_answer.dart';
 import 'package:lifeos/domain/registry/kind_registry.dart';
 import 'package:lifeos/features/search/records/record_search_providers.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
@@ -116,6 +117,7 @@ class RecordSearchTab extends ConsumerWidget {
                   ).copyWith(color: p.inkSecondary),
                 ),
               ),
+              const _AnswerTotal(),
               LifeCard(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: Column(
@@ -206,6 +208,44 @@ class RecordSearchView extends ConsumerWidget {
                       ),
                     ),
                 ],
+        ),
+      ),
+    );
+  }
+}
+
+/// L2-095: the sum of the found records, shown only when it is proved: the
+/// hits below are its sources, one by one, and the number is computed again
+/// from them (see [recordAnswerProvider]). Nothing while it is computed or
+/// when there is no proof.
+class _AnswerTotal extends ConsumerWidget {
+  const _AnswerTotal();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final answer = ref.watch(recordAnswerProvider).asData?.value;
+    final sum = answer?.figures
+        .where((f) => f.op == AnswerOp.sum && f.field == kMoneyField)
+        .firstOrNull;
+    final currency = sum?.currency;
+    if (sum == null || currency == null) return const SizedBox.shrink();
+    final format = NumberFormat.simpleCurrency(
+      locale: Localizations.localeOf(context).toLanguageTag(),
+      name: currency,
+    );
+    var scale = 1;
+    for (var i = 0; i < format.decimalDigits!; i++) {
+      scale *= 10;
+    }
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: LifeCard(
+        key: const ValueKey('record-answer-total'),
+        child: Text(
+          AppLocalizations.of(
+            context,
+          )!.searchAnswerTotal(format.format(sum.value / scale)),
+          style: LifeType.body(context),
         ),
       ),
     );
