@@ -406,13 +406,14 @@ class BoundFinanceRuleStore implements FinanceRuleStore {
   FinanceRuleStore get _store =>
       FinanceRuleStores.current ?? (throw StateError('no rule store'));
 
+  /// Throws when unbound: an undo must never take "no store" for "no row".
   @override
-  Future<Map<String, Object?>?> get(String id) async =>
-      FinanceRuleStores.current?.get(id);
+  Future<Map<String, Object?>?> get(String id) async => _store.get(id);
   @override
-  Future<void> put(String id, Map<String, Object?> row) => _store.put(id, row);
+  Future<void> put(String id, Map<String, Object?> row) async =>
+      _store.put(id, row);
   @override
-  Future<void> remove(String id) => _store.remove(id);
+  Future<void> remove(String id) async => _store.remove(id);
   @override
   Future<List<Map<String, Object?>>> all() async =>
       await FinanceRuleStores.current?.all() ?? const [];
@@ -426,12 +427,21 @@ class FinanceRuleFamily implements TxFamily {
   @override
   String get kind => financeRuleKind;
 
+  /// The row with its owner under [kTxOwnerField], so the gate refuses a
+  /// write or an undo over another owner's rule.
   @override
-  Future<Map<String, Object?>?> read(String recordId) => store.get(recordId);
+  Future<Map<String, Object?>?> read(String recordId) async {
+    final row = await store.get(recordId);
+    if (row == null) return null;
+    final owner = row[financeRuleOwnerKey];
+    return {...row, kTxOwnerField: owner is String ? owner : ''};
+  }
 
   @override
   Future<void> restore(String recordId, Map<String, Object?>? state) =>
-      state == null ? store.remove(recordId) : store.put(recordId, state);
+      state == null
+      ? store.remove(recordId)
+      : store.put(recordId, {...state}..remove(kTxOwnerField));
 }
 
 class FinanceRuleWriter implements KindWriter {
@@ -458,15 +468,44 @@ class FinanceRuleWriter implements KindWriter {
       targetCategory: p.category,
       createdAt: c.occurredAt.toUtc().toIso8601String(),
     );
-    return gatedStoryWrite(
+    // The box is no part of the database transaction: a write that is not
+    // applied (the journal row failed after the put) takes its row back, so
+    // no rule stands without the person's saved choice and its undo.
+    final Map<String, Object?>? prior;
+    try {
+      prior = await store.get(c.recordId);
+    } on Object catch (e) {
+      return KindWriteResult(
+        StoryWriteStatus.failed,
+        recordId: c.recordId,
+        error: e.runtimeType.toString(),
+      );
+    }
+    var put = false;
+    final r = await gatedStoryWrite(
       c,
       kind: financeRuleKind,
       activeOwner: activeOwner,
-      apply: () => store.put(c.recordId, {
-        ...rule.toMap(),
-        financeRuleOwnerKey: c.ownerRef,
-      }),
+      apply: () async {
+        put = true;
+        await store.put(c.recordId, {
+          ...rule.toMap(),
+          financeRuleOwnerKey: c.ownerRef,
+        });
+      },
     );
+    if (put &&
+        r.status != StoryWriteStatus.applied &&
+        r.status != StoryWriteStatus.duplicate) {
+      try {
+        prior == null
+            ? await store.remove(c.recordId)
+            : await store.put(c.recordId, prior);
+      } on Object {
+        // Left as it is; the next start's recovery cannot see a box row.
+      }
+    }
+    return r;
   }
 
   @override

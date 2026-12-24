@@ -91,6 +91,20 @@ void main() {
       create: false,
     );
     expect((await port.budgets(a)).single.limit, const Money(50000, 'USD'));
+    // Another currency is never put under the saved limit.
+    expect(
+      () => port.put(
+        a,
+        b.id,
+        BudgetRecord(
+          id: b.id,
+          category: b.category,
+          limit: const Money(9, 'EUR'),
+        ),
+        create: false,
+      ),
+      throwsA(isA<FinanceStoryRowGone>()),
+    );
     // Signed in as B: A's row is not B's to change.
     ScopeService.setCurrentUserId('user-b');
     final portB = DriftFinanceBudgetPort(h.db);

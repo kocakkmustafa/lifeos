@@ -71,17 +71,18 @@ class DriftFinanceBudgetPort implements FinanceBudgetPort {
           );
       return;
     }
+    // The limit only, in the budget's own currency: never silently another.
     final n =
         await (updateOf(_db, o, _db.financeBudgets)..where(
               (t) =>
                   t.id.equals(recordId) &
+                  t.currency.equals(row.limit.currency) &
                   t.deletedAt.isNull() &
                   o.owns(_db.financeBudgets),
             ))
             .write(
               FinanceBudgetsCompanion(
                 monthlyLimit: Value(limit),
-                currency: Value(row.limit.currency),
                 updatedAt: Value(now),
               ),
             );

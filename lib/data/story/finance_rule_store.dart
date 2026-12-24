@@ -20,9 +20,13 @@ class HiveFinanceRuleStore implements FinanceRuleStore {
     for (final e in raw.entries) '${e.key}': e.value,
   };
 
+  /// Throws when the box is not open: an undo must never take a closed box
+  /// for an absent row.
   @override
   Future<Map<String, Object?>?> get(String id) async {
-    final raw = HiveService.financeRulesBox()?.get(id);
+    final box = HiveService.financeRulesBox();
+    if (box == null) throw StateError('finance rules box is not open');
+    final raw = box.get(id);
     return raw == null ? null : _row(raw);
   }
 
