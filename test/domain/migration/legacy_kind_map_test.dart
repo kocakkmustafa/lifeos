@@ -834,38 +834,57 @@ List<String> _ownerProblems(List<LegacyKindEntry> map) {
 
 // ---- Old fields of a mapped entry ----
 
+/// `Table` overrides of Drift that are getters but no columns (L2-047 6.1.1).
+const _driftNonColumns = {
+  'primaryKey',
+  'tableName',
+  'uniqueKeys',
+  'customConstraints',
+  'withoutRowId',
+  'isStrict',
+  'dontWriteConstraints',
+};
+
+/// Column names of a Drift table class body (`get name =>`).
+Set<String> _driftFieldsOf(String body) => {
+  for (final m in RegExp(r'\bget\s+(\w+)\s*=>').allMatches(body))
+    if (!_driftNonColumns.contains(m.group(1))) m.group(1)!,
+};
+
+/// `@HiveField` names of the class [name] that carries `@HiveType(` in
+/// [files]; a plain class of the same name elsewhere is never read
+/// (L2-047 6.1.1). Null when none is found or a field cannot be read.
+Set<String>? _hiveFieldsIn(List<_Src> files, String name) {
+  for (final f in files) {
+    for (final m in _hiveRe.allMatches(f.text)) {
+      if (m.group(1) != name) continue;
+      final open = f.text.indexOf('{', m.end);
+      if (open < 0) return null;
+      final body = _argAt(f.text, open);
+      final fields = [
+        for (final h in RegExp(
+          r'@HiveField\([^)]*\)\s*(?:@\w+(?:\([^)]*\))?\s*)*'
+          r'(?:(?:late|final|var)\s+)*(?:[\w<>?, ]+?\s+)?(\w+)\s*[;=]',
+        ).allMatches(body))
+          h.group(1)!,
+      ];
+      // Every @HiveField must be read; else no field list is known.
+      if (fields.length != '@HiveField('.allMatches(body).length) return null;
+      return fields.toSet();
+    }
+  }
+  return null;
+}
+
 /// Old field names of a Hive type (`@HiveField … name;`) or Drift table
 /// (`get name =>`); null for any other store (no field list can be read).
 Set<String>? _sourceFields(LegacyKindEntry e) {
   if (e.store == LegacyStore.drift) {
     final body = _tableBody(e.name);
-    if (body == null) return null;
-    return {
-      for (final m in RegExp(r'\bget\s+(\w+)\s*=>').allMatches(body))
-        if (m.group(1) != 'primaryKey' && m.group(1) != 'tableName')
-          m.group(1)!,
-    };
+    return body == null ? null : _driftFieldsOf(body);
   }
   if (e.store != LegacyStore.hive) return null;
-  for (final f in _files) {
-    final m = RegExp(
-      '^(?:[a-z]+\\s+)*class\\s+${e.name}\\b[^{]*\\{',
-      multiLine: true,
-    ).firstMatch(f.text);
-    if (m == null) continue;
-    final body = _argAt(f.text, m.end - 1);
-    final fields = [
-      for (final h in RegExp(
-        r'@HiveField\([^)]*\)\s*(?:@\w+(?:\([^)]*\))?\s*)*'
-        r'(?:(?:late|final|var)\s+)*(?:[\w<>?, ]+?\s+)?(\w+)\s*[;=]',
-      ).allMatches(body))
-        h.group(1)!,
-    ];
-    // Every @HiveField must be read; else no field list is known.
-    if (fields.length != '@HiveField('.allMatches(body).length) return null;
-    return fields.toSet();
-  }
-  return null;
+  return _hiveFieldsIn(_files, e.name);
 }
 
 /// Every reason [map] does not match [inv]; empty when it does.
@@ -1517,6 +1536,56 @@ void main() {
     );
     expect(_sourceFields(drift), contains('frequency'));
     expect(_lossOf(drift), isNotEmpty);
+  });
+
+  group('L2-047 6.1.1: scan fixes', () {
+    test('Table overrides that are not columns are no fields', () {
+      const body = """
+  TextColumn get id => text()();
+  IntColumn get waterMl => integer()();
+  @override
+  Set<Column> get primaryKey => {id};
+  @override
+  List<Set<Column>> get uniqueKeys => [{id}];
+  @override
+  List<String> get customConstraints => ['CHECK (1)'];
+  @override
+  bool get withoutRowId => true;
+  @override
+  bool get isStrict => true;
+  @override
+  bool get dontWriteConstraints => false;
+""";
+      expect(_driftFieldsOf(body), {'id', 'waterMl'});
+      // The real tables: the getter is gone from the scanned fields.
+      for (final t in ['HealthDailyLogs', 'PortfolioSnapshots']) {
+        final f = _sourceFields(LegacyKindEntry.protect(LegacyStore.drift, t, 'x'))!;
+        expect(f, isNot(contains('uniqueKeys')), reason: t);
+        expect(f, contains('id'), reason: t);
+      }
+    });
+
+    test('a plain class of the same name is never read as the Hive type', () {
+      const plain = (
+        path: 'a.dart',
+        text: 'class Twin {\n  final String other;\n  Twin(this.other);\n}\n',
+      );
+      const hive = (
+        path: 'b.dart',
+        text: '@HiveType(typeId: 1)\nclass Twin {\n  @HiveField(0)\n'
+            '  final String name;\n  @HiveField(1)\n  int sets = 0;\n}\n',
+      );
+      expect(_hiveFieldsIn([plain, hive], 'Twin'), {'name', 'sets'});
+      expect(_hiveFieldsIn([hive, plain], 'Twin'), {'name', 'sets'});
+      expect(_hiveFieldsIn([plain], 'Twin'), isNull);
+      // The real twin: `WorkoutExercise` has a plain class in
+      // lib/domain/models and the Hive one in daily_models.dart.
+      final we = _sourceFields(
+        LegacyKindEntry.protect(LegacyStore.hive, 'WorkoutExercise', 'x'),
+      );
+      expect(we, isNotNull);
+      expect(we, isNotEmpty);
+    });
   });
 
   group('round 3: settings catch-all and named old keys', () {

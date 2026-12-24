@@ -15,6 +15,8 @@ pub enum FieldType {
     Boolean,
     StringList,
     UuidList,
+    /// Sürüm 2 (L2-047): her metin, boş olan da (Dart `PayloadFieldType.text`).
+    Text,
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -66,7 +68,8 @@ pub const KIND_MEASUREMENT: &str = "measurement";
 pub const KIND_ASSET: &str = "asset";
 pub const KIND_INFERENCE: &str = "inference";
 
-/// Çekirdek tür sözlüğü. Şimdilik her tür sürüm 1.
+/// Çekirdek tür sözlüğü. Sürüm 2 (L2-047) eklemedir: sürüm 1 aynen kalır;
+/// sürüm 2 eski Drift kaynaklarının alanlarını taşır (Dart ile aynı tablo).
 pub static KINDS: &[KindSpec] = &[
     KindSpec {
         kind: "capture_input",
@@ -152,10 +155,149 @@ pub static KINDS: &[KindSpec] = &[
             req("basisIds", FieldType::UuidList),
         ],
     },
+    KindSpec {
+        kind: "event",
+        version: 2,
+        user_visible: true,
+        visible_group: "daily",
+        fields: &[
+            opt("title", FieldType::Text),
+            opt("durationMs", FieldType::Integer),
+            opt("durationMinutes", FieldType::Integer),
+            opt("courseId", FieldType::Text),
+            opt("completed", FieldType::Boolean),
+            opt("routineId", FieldType::Text),
+            opt("skipped", FieldType::Boolean),
+            opt("value", FieldType::Number),
+            opt("note", FieldType::Text),
+            opt("assetId", FieldType::Text),
+            opt("maintenanceType", FieldType::Text),
+            opt("amount", FieldType::Number),
+            opt("odometerKm", FieldType::Number),
+            opt("energyKwh", FieldType::Number),
+            opt("financeTxId", FieldType::Text),
+            opt("updatedAt", FieldType::Integer),
+        ],
+    },
+    KindSpec {
+        kind: "measurement",
+        version: 2,
+        user_visible: true,
+        visible_group: "daily",
+        fields: &[
+            opt("metric", FieldType::Str),
+            opt("unit", FieldType::Str),
+            opt("value", FieldType::Number),
+            opt("absent", FieldType::Boolean),
+            opt("caloriesConsumed", FieldType::Integer),
+            opt("protein", FieldType::Integer),
+            opt("carbs", FieldType::Integer),
+            opt("fats", FieldType::Integer),
+            opt("waterMl", FieldType::Integer),
+            opt("sleepHours", FieldType::Number),
+            opt("workoutCompleted", FieldType::Boolean),
+            opt("cardioMinutes", FieldType::Integer),
+            opt("stretchCompleted", FieldType::Boolean),
+            opt("goalId", FieldType::Text),
+            opt("progressPercent", FieldType::Number),
+            opt("updatedAt", FieldType::Integer),
+        ],
+    },
+    KindSpec {
+        kind: "movement",
+        version: 2,
+        user_visible: true,
+        visible_group: "money",
+        fields: &[
+            opt("amountMinor", FieldType::Integer),
+            opt("currency", FieldType::Str),
+            opt("direction", FieldType::Str),
+            opt("category", FieldType::Text),
+            opt("amount", FieldType::Number),
+            opt("txType", FieldType::Text),
+            opt("note", FieldType::Text),
+            opt("updatedAt", FieldType::Integer),
+        ],
+    },
+    KindSpec {
+        kind: "asset",
+        version: 2,
+        user_visible: true,
+        visible_group: "money",
+        fields: &[
+            req("assetClass", FieldType::Str),
+            opt("name", FieldType::Text),
+            opt("assetType", FieldType::Text),
+            opt("amountMinor", FieldType::Integer),
+            opt("currency", FieldType::Text),
+            opt("quantity", FieldType::Number),
+            opt("avgPrice", FieldType::Number),
+            opt("currentValueOverride", FieldType::Number),
+            opt("totalValue", FieldType::Number),
+            opt("dailyChange", FieldType::Number),
+            opt("physicalKind", FieldType::Text),
+            opt("purchaseDate", FieldType::Text),
+            opt("purchaseCost", FieldType::Number),
+            opt("warrantyUntil", FieldType::Text),
+            opt("insuranceRenewal", FieldType::Text),
+            opt("serialNo", FieldType::Text),
+            opt("make", FieldType::Text),
+            opt("model", FieldType::Text),
+            opt("modelYear", FieldType::Integer),
+            opt("mileageKm", FieldType::Number),
+            opt("fuelType", FieldType::Text),
+            opt("updatedAt", FieldType::Integer),
+        ],
+    },
+    KindSpec {
+        kind: "intent",
+        version: 2,
+        user_visible: true,
+        visible_group: "daily",
+        fields: &[
+            opt("title", FieldType::Text),
+            opt("status", FieldType::Text),
+            opt("horizon", FieldType::Text),
+            opt("description", FieldType::Text),
+            opt("targetDate", FieldType::Text),
+            opt("linkedModule", FieldType::Text),
+            opt("measurableTarget", FieldType::Text),
+            opt("milestonesJson", FieldType::Text),
+            opt("targetAmount", FieldType::Number),
+            opt("currentAmount", FieldType::Number),
+            opt("monthlyContribution", FieldType::Number),
+            opt("currency", FieldType::Text),
+            opt("category", FieldType::Text),
+            opt("monthlyLimit", FieldType::Number),
+            opt("amount", FieldType::Number),
+            opt("period", FieldType::Text),
+            opt("nextChargeDate", FieldType::Text),
+            opt("subscriptionKind", FieldType::Text),
+            opt("txType", FieldType::Text),
+            opt("moduleType", FieldType::Text),
+            opt("frequency", FieldType::Text),
+            opt("frequencyType", FieldType::Text),
+            opt("specificDaysJson", FieldType::Text),
+            opt("critical", FieldType::Boolean),
+            opt("streakType", FieldType::Text),
+            opt("metadataJson", FieldType::Text),
+            opt("assetId", FieldType::Text),
+            opt("reminderKind", FieldType::Text),
+            opt("dueDate", FieldType::Text),
+            opt("dueMileageKm", FieldType::Number),
+            opt("programId", FieldType::Text),
+            opt("startDate", FieldType::Text),
+            opt("completedDaysJson", FieldType::Text),
+            opt("updatedAt", FieldType::Integer),
+        ],
+    },
 ];
 
 /// Movement yük yönleri.
 pub const MOVEMENT_DIRECTIONS: &[&str] = &["in", "out"];
+
+/// Asset sürüm 2 `assetClass` kapalı kümesi (Dart `kAssetClasses`).
+pub const ASSET_CLASSES: &[&str] = &["financial", "physical", "snapshot"];
 
 pub fn kind_known(kind: &str) -> bool {
     KINDS.iter().any(|k| k.kind == kind)
