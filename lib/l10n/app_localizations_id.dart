@@ -16612,6 +16612,24 @@ class AppLocalizationsId extends AppLocalizations {
   String get storyMealSnack => 'Camilan';
 
   @override
+  String get storyBodyWeight => 'Berat badan';
+
+  @override
+  String get storyBodyFat => 'Lemak tubuh';
+
+  @override
+  String get storyBodyWaist => 'Pinggang';
+
+  @override
+  String get storyBodyHips => 'Pinggul';
+
+  @override
+  String get storyBodyChest => 'Dada';
+
+  @override
+  String get storyBodyNeck => 'Leher';
+
+  @override
   String get srcStateNotConnected => 'Tidak terhubung';
 
   @override

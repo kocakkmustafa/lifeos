@@ -16489,6 +16489,24 @@ class AppLocalizationsTr extends AppLocalizations {
   String get storyMealSnack => 'Ara öğün';
 
   @override
+  String get storyBodyWeight => 'Kilo';
+
+  @override
+  String get storyBodyFat => 'Yağ oranı';
+
+  @override
+  String get storyBodyWaist => 'Bel';
+
+  @override
+  String get storyBodyHips => 'Kalça';
+
+  @override
+  String get storyBodyChest => 'Göğüs';
+
+  @override
+  String get storyBodyNeck => 'Boyun';
+
+  @override
   String get srcStateNotConnected => 'Bağlı değil';
 
   @override

@@ -15890,6 +15890,24 @@ class AppLocalizationsZh extends AppLocalizations {
   String get storyMealSnack => '零食';
 
   @override
+  String get storyBodyWeight => '体重';
+
+  @override
+  String get storyBodyFat => '体脂率';
+
+  @override
+  String get storyBodyWaist => '腰围';
+
+  @override
+  String get storyBodyHips => '臀围';
+
+  @override
+  String get storyBodyChest => '胸围';
+
+  @override
+  String get storyBodyNeck => '颈围';
+
+  @override
   String get srcStateNotConnected => '未连接';
 
   @override
@@ -32096,6 +32114,24 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get storyMealSnack => '零食';
+
+  @override
+  String get storyBodyWeight => '体重';
+
+  @override
+  String get storyBodyFat => '体脂率';
+
+  @override
+  String get storyBodyWaist => '腰围';
+
+  @override
+  String get storyBodyHips => '臀围';
+
+  @override
+  String get storyBodyChest => '胸围';
+
+  @override
+  String get storyBodyNeck => '颈围';
 
   @override
   String get srcStateNotConnected => '未连接';

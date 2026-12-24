@@ -16591,6 +16591,24 @@ class AppLocalizationsHi extends AppLocalizations {
   String get storyMealSnack => 'स्नैक';
 
   @override
+  String get storyBodyWeight => 'वज़न';
+
+  @override
+  String get storyBodyFat => 'शरीर की चर्बी';
+
+  @override
+  String get storyBodyWaist => 'कमर';
+
+  @override
+  String get storyBodyHips => 'कूल्हे';
+
+  @override
+  String get storyBodyChest => 'छाती';
+
+  @override
+  String get storyBodyNeck => 'गर्दन';
+
+  @override
   String get srcStateNotConnected => 'जुड़ा नहीं है';
 
   @override

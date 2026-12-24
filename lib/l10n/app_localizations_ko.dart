@@ -16131,6 +16131,24 @@ class AppLocalizationsKo extends AppLocalizations {
   String get storyMealSnack => '간식';
 
   @override
+  String get storyBodyWeight => '체중';
+
+  @override
+  String get storyBodyFat => '체지방률';
+
+  @override
+  String get storyBodyWaist => '허리';
+
+  @override
+  String get storyBodyHips => '엉덩이';
+
+  @override
+  String get storyBodyChest => '가슴';
+
+  @override
+  String get storyBodyNeck => '목';
+
+  @override
   String get srcStateNotConnected => '연결되지 않음';
 
   @override

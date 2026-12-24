@@ -16672,6 +16672,24 @@ class AppLocalizationsPt extends AppLocalizations {
   String get storyMealSnack => 'Lanche';
 
   @override
+  String get storyBodyWeight => 'Peso';
+
+  @override
+  String get storyBodyFat => 'Gordura corporal';
+
+  @override
+  String get storyBodyWaist => 'Cintura';
+
+  @override
+  String get storyBodyHips => 'Quadril';
+
+  @override
+  String get storyBodyChest => 'Peito';
+
+  @override
+  String get storyBodyNeck => 'Pescoço';
+
+  @override
   String get srcStateNotConnected => 'Não conectado';
 
   @override
@@ -33687,6 +33705,24 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get storyMealSnack => 'Lanche';
+
+  @override
+  String get storyBodyWeight => 'Peso';
+
+  @override
+  String get storyBodyFat => 'Gordura corporal';
+
+  @override
+  String get storyBodyWaist => 'Cintura';
+
+  @override
+  String get storyBodyHips => 'Quadril';
+
+  @override
+  String get storyBodyChest => 'Peito';
+
+  @override
+  String get storyBodyNeck => 'Pescoço';
 
   @override
   String get srcStateNotConnected => 'Não conectado';

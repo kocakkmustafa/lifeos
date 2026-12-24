@@ -16692,6 +16692,24 @@ class AppLocalizationsPl extends AppLocalizations {
   String get storyMealSnack => 'Przekąska';
 
   @override
+  String get storyBodyWeight => 'Waga';
+
+  @override
+  String get storyBodyFat => 'Tkanka tłuszczowa';
+
+  @override
+  String get storyBodyWaist => 'Talia';
+
+  @override
+  String get storyBodyHips => 'Biodra';
+
+  @override
+  String get storyBodyChest => 'Klatka piersiowa';
+
+  @override
+  String get storyBodyNeck => 'Szyja';
+
+  @override
   String get srcStateNotConnected => 'Nie połączono';
 
   @override

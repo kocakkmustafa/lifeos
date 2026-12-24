@@ -16717,6 +16717,24 @@ class AppLocalizationsIt extends AppLocalizations {
   String get storyMealSnack => 'Spuntino';
 
   @override
+  String get storyBodyWeight => 'Peso';
+
+  @override
+  String get storyBodyFat => 'Massa grassa';
+
+  @override
+  String get storyBodyWaist => 'Vita';
+
+  @override
+  String get storyBodyHips => 'Fianchi';
+
+  @override
+  String get storyBodyChest => 'Petto';
+
+  @override
+  String get storyBodyNeck => 'Collo';
+
+  @override
   String get srcStateNotConnected => 'Non collegato';
 
   @override

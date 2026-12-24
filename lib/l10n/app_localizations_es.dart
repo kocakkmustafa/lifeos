@@ -16694,6 +16694,24 @@ class AppLocalizationsEs extends AppLocalizations {
   String get storyMealSnack => 'Refrigerio';
 
   @override
+  String get storyBodyWeight => 'Peso';
+
+  @override
+  String get storyBodyFat => 'Grasa corporal';
+
+  @override
+  String get storyBodyWaist => 'Cintura';
+
+  @override
+  String get storyBodyHips => 'Cadera';
+
+  @override
+  String get storyBodyChest => 'Pecho';
+
+  @override
+  String get storyBodyNeck => 'Cuello';
+
+  @override
   String get srcStateNotConnected => 'No conectado';
 
   @override
@@ -33732,6 +33750,24 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get storyMealSnack => 'Refrigerio';
+
+  @override
+  String get storyBodyWeight => 'Peso';
+
+  @override
+  String get storyBodyFat => 'Grasa corporal';
+
+  @override
+  String get storyBodyWaist => 'Cintura';
+
+  @override
+  String get storyBodyHips => 'Cadera';
+
+  @override
+  String get storyBodyChest => 'Pecho';
+
+  @override
+  String get storyBodyNeck => 'Cuello';
 
   @override
   String get srcStateNotConnected => 'No conectado';
