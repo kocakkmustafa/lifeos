@@ -729,7 +729,8 @@ const Set<String> _healthLocalKeys = {
 };
 
 /// Keys of the main `lifeos` box: `readBox/writeBox(key)` of HiveService.
-/// `JournalStore.key(scope)` stands for the journal family.
+/// `JournalStore.key(scope)` and `PeopleStore.keyOf(scope)` stand for the
+/// journal and the people families.
 Set<String> _lifeosFamilies() {
   final out = <String>{};
   for (final f in _files) {
@@ -743,6 +744,9 @@ Set<String> _lifeosFamilies() {
         continue; // the declaration
       } else if (id == 'JournalStore.key') {
         out.add(_consts.resolve(f.path, 'JournalStore.baseKey')!);
+      } else if (id == 'keyOf' && f.path.endsWith('people_store.dart')) {
+        // L2-083: `PeopleStore.keyOf(scope)` stands for the people family.
+        out.add(_consts.resolve(f.path, 'legacyKey')!);
       } else {
         out.add(_consts.resolve(f.path, id!) ?? '?$id');
       }

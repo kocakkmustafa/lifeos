@@ -1132,7 +1132,8 @@ const List<LegacyKindEntry> kLegacyKindMap = [
   LegacyKindEntry.protect(
     _x,
     'lifeos#people_cards_v1',
-    'people cards under one bare key; $_deviceHeld',
+    'people cards under one bare key (<scope>::people_cards_v1 per owner '
+        'since L2-083); $_deviceHeld',
     _device,
   ),
   LegacyKindEntry.protect(

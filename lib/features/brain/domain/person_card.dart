@@ -77,6 +77,7 @@ List<PersonCard> linkPeople(
   required DateTime date,
   required String text,
   required String Function() newId,
+  Map<String, String> into = const {},
 }) {
   final out = [...cards];
   final day = personDateKey(date);
@@ -86,9 +87,10 @@ List<PersonCard> linkPeople(
   }
   final mention = PersonMention(date: day, snippet: t);
   for (final p in chosen) {
-    final i = out.indexWhere(
-      (c) => c.name.toLowerCase() == p.name.toLowerCase(),
-    );
+    // L2-083: equal names never merge by themselves; only the card the
+    // person picked for this name ([into]) gets the mention.
+    final pick = into[p.name];
+    final i = pick == null ? -1 : out.indexWhere((c) => c.id == pick);
     if (i < 0) {
       out.add(
         PersonCard(

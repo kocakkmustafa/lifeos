@@ -13,6 +13,7 @@ import 'package:lifeos/data/repositories/drift_capture_candidate_store.dart';
 import 'package:lifeos/data/repositories/hive_today_focus_store.dart';
 import 'package:lifeos/domain/capture/capture_candidate.dart';
 import 'package:lifeos/domain/today/priority/today_focus.dart';
+import 'package:lifeos/features/brain/data/people_store.dart';
 import 'package:lifeos/features/finance/data/finance_owner_purge.dart';
 import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
 
@@ -64,6 +65,19 @@ void main() {
     expect((meta['scopes'] as Map).keys, ['scope-b']);
     // Idempotent: a retry of an already-erased scope finds nothing.
     expect(await HiveService.clearScopeData('scope-a'), 0);
+  });
+
+  // L2-083: account deletion removes only that account's people cards; the
+  // bare cards of the device and the other account's stay.
+  test('clears only the target scope people cards', () async {
+    final box = Hive.box<dynamic>('lifeos');
+    await box.put(PeopleStore.keyOf('scope-a'), ['a']);
+    await box.put(PeopleStore.keyOf('scope-b'), ['b']);
+    await box.put(PeopleStore.legacyKey, ['bare']);
+    await HiveService.clearScopeData('scope-a');
+    expect(box.containsKey(PeopleStore.keyOf('scope-a')), isFalse);
+    expect(box.get(PeopleStore.keyOf('scope-b')), ['b']);
+    expect(box.get(PeopleStore.legacyKey), ['bare']);
   });
 
   // YENI-80a: account deletion removes only that account's memory facts.

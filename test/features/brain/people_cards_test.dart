@@ -18,6 +18,7 @@ import 'package:lifeos/core/services/memory_category_preferences.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/domain/capture/capture_candidate.dart';
 import 'package:lifeos/domain/compute/quick_capture_parser.dart';
+import 'package:lifeos/domain/story/story_types.dart';
 import 'package:lifeos/features/brain/data/people_store.dart';
 import 'package:lifeos/features/brain/domain/people_suggest.dart';
 import 'package:lifeos/features/brain/domain/person_card.dart';
@@ -46,35 +47,47 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group('linkPeople', () {
-    test(
-      'yeni ad yeni kart açar; aynı ad farklı harfle aynı karta eklenir',
-      () {
-        final ids = _ids();
-        var cards = linkPeople(
-          const [],
-          {_ayse, _annem},
-          date: DateTime(2026, 11, 1),
-          text: "Ayşe'yle kahve içtik, annem aradı",
-          newId: ids,
-        );
-        expect(cards.map((c) => c.name), ['Ayşe', 'annem']);
-        expect(cards.last.isRole, isTrue);
+    test('L2-083: a new name opens a card; an equal name never joins a card '
+        'by itself, only the card the person picked', () {
+      final ids = _ids();
+      var cards = linkPeople(
+        const [],
+        {_ayse, _annem},
+        date: DateTime(2026, 11, 1),
+        text: "Ayşe'yle kahve içtik, annem aradı",
+        newId: ids,
+      );
+      expect(cards.map((c) => c.name), ['Ayşe', 'annem']);
+      expect(cards.last.isRole, isTrue);
 
-        cards = linkPeople(
-          cards,
-          {const PersonSuggestion(name: 'AYŞE', isRole: false)},
-          date: DateTime(2026, 11, 2),
-          text: 'Ayşe ile yürüdük',
-          newId: ids,
-        );
-        expect(cards, hasLength(2));
-        expect(cards.first.mentions.map((m) => m.date), [
-          '2026-11-01',
-          '2026-11-02',
-        ]);
-        expect(cards.first.lastSeen, '2026-11-02');
-      },
-    );
+      // Another Ayşe, nobody said it is the same one: her own card.
+      cards = linkPeople(
+        cards,
+        {const PersonSuggestion(name: 'AYŞE', isRole: false)},
+        date: DateTime(2026, 11, 2),
+        text: 'Ayşe ile yürüdük',
+        newId: ids,
+      );
+      expect(cards.map((c) => c.name), ['Ayşe', 'annem', 'AYŞE']);
+      expect(cards.first.mentions, hasLength(1));
+
+      // The person picked the first Ayşe: the mention joins that card.
+      cards = linkPeople(
+        cards,
+        {_ayse},
+        date: DateTime(2026, 11, 3),
+        text: 'Ayşe ile sinema',
+        newId: ids,
+        into: {'Ayşe': cards.first.id},
+      );
+      expect(cards, hasLength(3));
+      expect(cards.first.mentions.map((m) => m.date), [
+        '2026-11-01',
+        '2026-11-03',
+      ]);
+      expect(cards.first.lastSeen, '2026-11-03');
+      expect(cards.last.mentions, hasLength(1));
+    });
 
     test('aynı gün + aynı metin tekrar eklenmez; uzun metin kısaltılır', () {
       final long = 'Ayşe ile ${'uzun ' * 60}';
@@ -91,6 +104,7 @@ void main() {
         date: DateTime(2026, 11, 2),
         text: long,
         newId: _ids(),
+        into: {'Ayşe': cards.single.id},
       );
       expect(cards.single.mentions, hasLength(1));
       expect(
@@ -133,6 +147,45 @@ void main() {
 
       await store.remove(cards.first.id);
       expect(store.list().map((c) => c.name), ['annem']);
+    });
+
+    test('L2-083: one key per owner; the bare card of the device is kept '
+        'and shown to nobody', () async {
+      final box = Hive.box<dynamic>('lifeos');
+      final old = [
+        {
+          'id': 'bare1',
+          'name': 'Eski',
+          'isRole': false,
+          'createdAt': '2026-10-01T00:00:00.000Z',
+          'mentions': <Object>[],
+        },
+      ];
+      await box.put(PeopleStore.legacyKey, old);
+      var who = 'u1';
+      final store = PeopleStore(scope: () => who);
+      expect(store.list(), isEmpty, reason: 'the bare card has no owner');
+      await store.link({_ayse}, date: DateTime(2026, 11, 2), text: 'Ayşe');
+      who = 'u2';
+      expect(store.list(), isEmpty, reason: 'u1\'s card is not u2\'s');
+      await store.link({_annem}, date: DateTime(2026, 11, 2), text: 'annem');
+      expect(store.list().map((c) => c.name), ['annem']);
+      expect(store.list(scope: 'u1').map((c) => c.name), ['Ayşe']);
+
+      // The directory of a story: only the owner's own cards.
+      const dir = PeopleEntityDirectory(PeopleStore());
+      expect((await dir.entitiesOf('acct:u1')).map((e) => (e.kind, e.label)), [
+        (EntityKind.person, 'Ayşe'),
+      ]);
+      expect(await dir.entitiesOf('acct:nobody'), isEmpty);
+      expect(await dir.entitiesOf('someone'), isEmpty);
+
+      // Erasing u1 removes u1's cards only; the bare key stays as it was.
+      expect(await PeopleStore.deleteScope(box, 'u1'), 1);
+      expect(store.list(scope: 'u1'), isEmpty);
+      expect(store.list(scope: 'u2').map((c) => c.name), ['annem']);
+      expect(box.get(PeopleStore.legacyKey), old);
+      expect(await PeopleStore.deleteScope(box, 'u1'), 0);
     });
 
     test('boş seçim hiçbir şey yazmaz', () async {
