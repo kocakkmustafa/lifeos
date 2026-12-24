@@ -741,6 +741,7 @@ class SyncService {
           lifetime.client,
           checkCurrent: lifetime.checkCurrent,
         ),
+        const SecureSyncRecoveryCodeMarks(),
         userId,
       );
     } on Exception {

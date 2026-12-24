@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:cryptography/cryptography.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'package:lifeos/core/crypto/sync_key_service.dart';
 import 'package:lifeos/core/crypto/sync_recovery_kit.dart';
 import 'package:lifeos/core/crypto/sync_recovery_protocol.dart';
 import 'package:lifeos/core/sync/sync_root_gate.dart';
@@ -57,6 +58,10 @@ final class PendingRecoveryCode {
   final SyncRecoveryKit _kit;
   bool _seen = false;
 
+  /// The version of the new root made for this code by
+  /// [SyncRecoveryCodes.writeAfterSeen]: a retry makes no second one.
+  int? _rootMadeFor;
+
   /// The text shown to the person. Never put it into a log, an error or a
   /// stored value.
   String get text => _kit.encoded;
@@ -73,10 +78,60 @@ final class PendingRecoveryCode {
 
 /// The newest wrapper of an account as the server lists it.
 final class SyncRecoveryWrapperHead {
-  const SyncRecoveryWrapperHead(this.generation, this.locator);
+  const SyncRecoveryWrapperHead(this.generation, this.locator, this.keyVersion);
 
   final int generation;
   final String locator;
+
+  /// The root version the wrapper closes.
+  final int keyVersion;
+}
+
+/// What this device remembers of the recovery code, across starts. Nothing of
+/// it is secret: the code itself is never kept.
+abstract interface class SyncRecoveryCodeMarks {
+  /// The newest wrapper this device wrote for [userId], or null.
+  Future<SyncRecoveryWrapperHead?> readWritten(String userId);
+  Future<void> writeWritten(String userId, SyncRecoveryWrapperHead head);
+
+  /// The root version that has no wrapper of a code yet because a new root
+  /// was made for a code that was not written (a cut), or null.
+  Future<int?> readOwed(String userId);
+  Future<void> writeOwed(String userId, int? version);
+}
+
+/// [SyncRecoveryCodeMarks] in the secure storage of the sync keys.
+final class SecureSyncRecoveryCodeMarks implements SyncRecoveryCodeMarks {
+  const SecureSyncRecoveryCodeMarks();
+
+  @override
+  Future<SyncRecoveryWrapperHead?> readWritten(String userId) async {
+    final parts = (await SyncKeyService.readRecoveryMark(
+      'written',
+      userId,
+    ))?.split(':');
+    if (parts == null || parts.length != 3) return null;
+    final generation = int.tryParse(parts[0]);
+    final keyVersion = int.tryParse(parts[2]);
+    if (generation == null || keyVersion == null) return null;
+    return SyncRecoveryWrapperHead(generation, parts[1], keyVersion);
+  }
+
+  @override
+  Future<void> writeWritten(String userId, SyncRecoveryWrapperHead head) =>
+      SyncKeyService.writeRecoveryMark(
+        'written',
+        userId,
+        '${head.generation}:${head.locator}:${head.keyVersion}',
+      );
+
+  @override
+  Future<int?> readOwed(String userId) async =>
+      int.tryParse(await SyncKeyService.readRecoveryMark('owed', userId) ?? '');
+
+  @override
+  Future<void> writeOwed(String userId, int? version) =>
+      SyncKeyService.writeRecoveryMark('owed', userId, version?.toString());
 }
 
 /// One row of `sync_recovery_wrappers` as this app writes it.
@@ -186,6 +241,7 @@ final class SyncRecoveryCodes {
     required this._gate,
     required this._server,
     required this._deviceId,
+    this._marks = const SecureSyncRecoveryCodeMarks(),
     DateTime Function()? now,
     String Function()? newSessionId,
   }) : _now = now ?? DateTime.now,
@@ -194,6 +250,7 @@ final class SyncRecoveryCodes {
   final SyncRootGate _gate;
   final SyncRecoveryWrapperServer _server;
   final String _deviceId;
+  final SyncRecoveryCodeMarks _marks;
   final DateTime Function() _now;
   final String Function() _newSessionId;
   final SyncRecoveryProtocol _protocol = SyncRecoveryProtocol();
@@ -214,19 +271,55 @@ final class SyncRecoveryCodes {
 
   /// The code was seen by somebody else: a new root first, so that later data
   /// is closed under a key that code never opened, then [code] for that new
-  /// root. A cut after the new root leaves the old wrapper as the way back
-  /// and this device holding every key; [write] with the same code finishes.
+  /// root. A retry with the same [code] makes no second root.
+  ///
+  /// The server cannot take the new root and its wrapper in one step. A cut
+  /// in between leaves the old code opening the roots before, this device
+  /// holding every key, and the new root marked as owed ([owedRoot]) until a
+  /// code is written for it: the screen asks for a new code then.
   Future<int> writeAfterSeen(String userId, PendingRecoveryCode code) async {
     if (!code.seen) throw const SyncRecoveryCodeNotConfirmed();
-    final root = await _gate.newRoot(userId);
+    if (code._rootMadeFor != null) return write(userId, code);
+    final before = await _gate.root(userId);
+    await _marks.writeOwed(userId, before.version + 1);
+    final SyncRoot root;
+    try {
+      root = await _gate.newRoot(userId);
+    } catch (_) {
+      // A refused new root leaves the old one, which has its code; an answer
+      // that was lost is found by [owedRoot] at the next look.
+      final now = await _gate.root(userId);
+      if (now.version == before.version) await _marks.writeOwed(userId, null);
+      rethrow;
+    }
+    code._rootMadeFor = root.version;
+    if (root.version != before.version + 1) {
+      await _marks.writeOwed(userId, root.version);
+    }
     return _writeFor(userId, code, root);
   }
 
-  /// Asks the server to remove the wrappers below the newest one; called after
-  /// a new code and at every later start. The server removes one only seven
-  /// days after the newer one was written.
+  /// The root version for which a new code is still owed (a cut between a new
+  /// root and its code), or null. A mark whose root never came is cleared.
+  Future<int?> owedRoot(String userId) async {
+    final owed = await _marks.readOwed(userId);
+    if (owed == null) return null;
+    final root = await _gate.root(userId);
+    final written = await _marks.readWritten(userId);
+    if (root.version < owed ||
+        (written != null && written.keyVersion >= owed)) {
+      await _marks.writeOwed(userId, null);
+      return null;
+    }
+    return owed;
+  }
+
+  /// Asks the server to remove the wrappers below the newest one, only when
+  /// this device wrote that newest one; called after a new code and at every
+  /// later start. The server removes one only seven days after the newer one
+  /// was written.
   Future<void> retireSuperseded(String userId) =>
-      retireSupersededRecoveryWrappers(_server, userId);
+      retireSupersededRecoveryWrappers(_server, _marks, userId);
 
   Future<int> _writeFor(
     String userId,
@@ -234,13 +327,16 @@ final class SyncRecoveryCodes {
     SyncRoot root,
   ) async {
     final newest = await _server.readNewest(userId);
-    if (newest != null) {
+    if (newest != null && newest.keyVersion == root.version) {
       final mine = await code._kit.derive(
         accountBinding: userId,
         generation: newest.generation,
       );
-      // Written already, by a call whose answer was lost.
-      if (_b64(mine.locator) == newest.locator) return newest.generation;
+      // Written already for this root, by a call whose answer was lost.
+      if (_b64(mine.locator) == newest.locator) {
+        await _wrote(userId, newest);
+        return newest.generation;
+      }
     }
     final generation = (newest?.generation ?? 0) + 1;
     final material = await code._kit.derive(
@@ -263,18 +359,28 @@ final class SyncRecoveryCodes {
       context: context,
       now: _now(),
     );
+    final locator = _b64(material.locator);
     await _server.insert(
       SyncRecoveryWrapperRow(
         userId: userId,
         generation: generation,
         keyVersion: root.version,
-        locator: _b64(material.locator),
+        locator: locator,
         wrapper: SyncRecoveryWrapperBlob.encode(wrapper),
         rotationVerifier: await material.rotationVerifier(),
       ),
     );
+    await _wrote(
+      userId,
+      SyncRecoveryWrapperHead(generation, locator, root.version),
+    );
     return generation;
   }
+
+  /// The owed mark is cleared by [owedRoot] once a wrapper of this device
+  /// closes the owed root.
+  Future<void> _wrote(String userId, SyncRecoveryWrapperHead head) =>
+      _marks.writeWritten(userId, head);
 
   static String _b64(List<int> bytes) =>
       base64Url.encode(bytes).replaceAll('=', '');
@@ -285,13 +391,23 @@ final class SyncRecoveryCodes {
 
 /// Asks [server] to remove the wrappers of [userId] below the newest one. The
 /// server removes one only seven days after the newer one was written; the
-/// newest one is never asked for.
+/// newest one is never asked for. Only a device that wrote the newest wrapper
+/// itself ([marks]) asks: a newest wrapper of unknown origin (a stolen sign-in
+/// could write one) never makes this device remove the way back the person
+/// holds.
 Future<void> retireSupersededRecoveryWrappers(
   SyncRecoveryWrapperServer server,
+  SyncRecoveryCodeMarks marks,
   String userId,
 ) async {
   final newest = await server.readNewest(userId);
   if (newest == null || newest.generation <= 1) return;
+  final written = await marks.readWritten(userId);
+  if (written == null ||
+      written.generation != newest.generation ||
+      written.locator != newest.locator) {
+    return;
+  }
   await server.deleteBelow(userId, newest.generation);
 }
 
@@ -313,7 +429,7 @@ final class SupabaseSyncRecoveryWrapperServer
     final rows = await syncServerCall(
       () => _client
           .from(kSyncRecoveryWrappersTable)
-          .select('generation, locator_b64')
+          .select('generation, locator_b64, key_version')
           .eq('user_id', userId)
           .order('generation', ascending: false)
           .limit(1)
@@ -324,13 +440,16 @@ final class SupabaseSyncRecoveryWrapperServer
     if (rows.isEmpty) return null;
     final generation = rows.single['generation'];
     final locator = rows.single['locator_b64'];
+    final keyVersion = rows.single['key_version'];
     if (generation is! int ||
         generation < 1 ||
         locator is! String ||
-        locator.isEmpty) {
+        locator.isEmpty ||
+        keyVersion is! int ||
+        keyVersion < 1) {
       throw const SyncRootAnswerUnclear();
     }
-    return SyncRecoveryWrapperHead(generation, locator);
+    return SyncRecoveryWrapperHead(generation, locator, keyVersion);
   }
 
   @override

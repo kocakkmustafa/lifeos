@@ -225,6 +225,7 @@ void main() {
                     (a, b) => a > b ? a : b,
                   ),
                   'locator_b64': 'l' * 43,
+                  'key_version': 2,
                 },
             ]);
           }
@@ -303,7 +304,7 @@ void main() {
   });
 
   test('each sync asks the server to retire the wrappers of older codes, '
-      'never the newest one', () async {
+      'never the newest one, and only when this device wrote it', () async {
     List<http.Request> deletes() => [
       for (final r in requests)
         if (r.method == 'DELETE' &&
@@ -316,6 +317,10 @@ void main() {
     expect(deletes(), isEmpty, reason: 'one code: nothing to retire');
 
     wrapperGenerations = [1, 2, 3];
+    await SyncService.syncNow();
+    expect(deletes(), isEmpty, reason: 'the newest one is not of this device');
+
+    await SyncKeyService.writeRecoveryMark('written', _user, '3:${'l' * 43}:2');
     await SyncService.syncNow();
     expect(deletes(), hasLength(1));
     expect(deletes().single.url.queryParameters['generation'], 'lt.3');

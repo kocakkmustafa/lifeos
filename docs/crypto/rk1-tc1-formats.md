@@ -94,6 +94,16 @@ to store the other values of the additional data readable beside the wrapper: a
 new phone cannot know them. Account and generation it must take from the sign-in
 and the server, not from the stored wrapper.
 
+**The stored wrapper** (`wrapper_b64` of `sync_recovery_wrappers`,
+`wrapper_version` 1) is base64url without `=` of this JSON, keys in this order,
+no spaces: `v` (`1`), `sourceDeviceId`, `recipientDeviceId` (`any-device` for a
+kept code), `sessionId`, `recipientPublicKeyDigest` (`none` for a kept code),
+`expiresAt`, `nonce` (12 bytes), `cipherText` (32 bytes), `mac` (16 bytes), the
+last three as base64url without `=`. `proofKind` is always `offlineKit`.
+Beside it the row holds `generation`, `key_version` (the root it closes),
+`locator_b64` (the locator of this generation, base64url without `=`) and
+`rotation_verifier_b64`.
+
 A code of sixteen equal bytes is refused here: only a broken generator makes one.
 
 ### The kit text of 1.6.1
