@@ -1,15 +1,43 @@
-/// Gümüş Erik sayı biçimleri (LIFE-UI-03): yüzde Türkçe (`%62`), para binlik
-/// noktalı (`12.430 ₺`), eksi işaretli gider (`−640 ₺`), artı gelir (`+640 ₺`).
+/// Gümüş Erik sayı biçimleri (LIFE-UI-03): gösterim anındaki uygulama dilini
+/// izler (`Intl.defaultLocale`, uygulama her karede kurar). Türkçe ve dil
+/// yoksa eski biçim: yüzde önde (`%62`), binlik nokta (`12.430 ₺`); diğer
+/// dillerde CLDR kuralı (`62%`, `62 %`, `12,430`, `12.430`). Eksi işareti `−`.
 library;
 
 import 'package:intl/intl.dart';
 
-/// `62` → `%62`. Yüzde işareti önde (Türkçe yazım).
-String lifePercent(num value) => '%${value.round()}';
+/// `62` → `%62` (tr), `62%` (en), `62 %` (de, fr). Yüzde işaretinin yeri ve
+/// boşluğu dilin kuralıdır.
+String lifePercent(num value, {String? locale}) {
+  final lang = _moneyLang(locale);
+  final n = value.isFinite ? value.round() : 0;
+  if (lang != 'tr' && lang != 'az') {
+    try {
+      final out = NumberFormat.percentPattern(
+        locale ?? Intl.defaultLocale,
+      ).format(n.abs() / 100);
+      return n < 0 ? '−$out' : out;
+    } catch (_) {
+      // Bilinmeyen dil kodu: Türkçe biçim.
+    }
+  }
+  return '%$n';
+}
 
-/// Binlik ayırıcı nokta: `12430` → `12.430`.
-String lifeGrouped(int value) {
+/// Binlik ayırıcı dilin kuralıyla: `12430` → `12.430` (tr, de), `12,430` (en).
+String lifeGrouped(int value, {String? locale}) {
   final negative = value < 0;
+  final lang = _moneyLang(locale);
+  if (lang != 'tr' && lang != 'az') {
+    try {
+      final out = NumberFormat.decimalPattern(
+        locale ?? Intl.defaultLocale,
+      ).format(value.abs());
+      return negative ? '−$out' : out;
+    } catch (_) {
+      // Bilinmeyen dil kodu: Türkçe biçim.
+    }
+  }
   final digits = value.abs().toString();
   final out = StringBuffer();
   for (var i = 0; i < digits.length; i++) {
@@ -17,6 +45,32 @@ String lifeGrouped(int value) {
     out.write(digits[i]);
   }
   return negative ? '−$out' : '$out';
+}
+
+/// Kesirli sayı (en çok 2 hane) dilin kuralıyla: `1.5` → `1,5` (tr, de),
+/// `1.5` (en); `2500` → `2.500` / `2,500`. [twoDigits] ile kesir her zaman
+/// iki hane (`1,50`). Sonlu olmayan değer `—`.
+String lifeDecimal(num value, {String? locale, bool twoDigits = false}) {
+  if (!value.isFinite) return '—';
+  final lang = _moneyLang(locale);
+  final cents = (value * 100).round();
+  if (cents % 100 == 0) return lifeGrouped(cents ~/ 100, locale: locale);
+  final negative = cents < 0;
+  if (lang != 'tr' && lang != 'az') {
+    try {
+      final f = NumberFormat.decimalPattern(locale ?? Intl.defaultLocale)
+        ..maximumFractionDigits = 2
+        ..minimumFractionDigits = twoDigits ? 2 : 0;
+      final out = f.format(cents.abs() / 100);
+      return negative ? '−$out' : out;
+    } catch (_) {
+      // Bilinmeyen dil kodu: Türkçe biçim.
+    }
+  }
+  var frac = (cents.abs() % 100).toString().padLeft(2, '0');
+  if (!twoDigits) frac = frac.replaceFirst(RegExp(r'0$'), '');
+  final out = '${lifeGrouped(cents.abs() ~/ 100, locale: 'tr')},$frac';
+  return negative ? '−$out' : out;
 }
 
 /// Dil kodu: [locale] ya da `Intl.defaultLocale` (uygulama kurar); ikisi de
@@ -55,9 +109,9 @@ String lifeMoney(
     }
   }
   if (fractionDigits == 0) {
-    return '$sign${lifeGrouped(abs.round())} $symbol';
+    return '$sign${lifeGrouped(abs.round(), locale: 'tr')} $symbol';
   }
   final cents = (abs * 100).round();
   final frac = (cents % 100).toString().padLeft(2, '0');
-  return '$sign${lifeGrouped(cents ~/ 100)},$frac $symbol';
+  return '$sign${lifeGrouped(cents ~/ 100, locale: 'tr')},$frac $symbol';
 }
