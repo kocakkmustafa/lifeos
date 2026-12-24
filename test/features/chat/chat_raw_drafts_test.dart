@@ -2,7 +2,6 @@
 // and a chosen photo survive a cut and are worked off once, in the account
 // they were given in; a draft a card of which began to write is never
 // worked off again by itself.
-import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -22,6 +21,9 @@ import 'package:lifeos/features/today/domain/ai_answer_sources.dart';
 import 'package:lifeos/features/today/domain/ai_entry_apply_service.dart';
 import 'package:lifeos/features/today/domain/ai_parse_service.dart';
 import 'package:lifeos/features/today/domain/ai_providers.dart';
+import 'package:lifeos/features/today/domain/capture_commit_service.dart';
+import 'package:lifeos/features/today/domain/quick_capture_providers.dart';
+import 'package:lifeos/domain/capture/capture_candidate.dart';
 import 'package:lifeos/features/today/domain/models/ai_entry_models.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
@@ -75,15 +77,19 @@ class _Apply implements AiEntryApplyService {
 /// of now.
 class _Device {
   final values = <String, Object?>{};
+
+  /// Every stored state of the raw drafts, in order.
+  final history = <RawDraftState>[];
   String scope = 'guest';
   void Function()? duringWrite;
-  late final drafts = ChatRawDraftStore(
+  late final ChatRawDraftStore drafts = ChatRawDraftStore(
     read: (k) => values[k],
     write: (k, v) async {
       final w = duringWrite;
       duringWrite = null;
       w?.call();
       v == null ? values.remove(k) : values[k] = v;
+      history.add(drafts.load());
     },
     scope: () => scope,
   );
@@ -113,6 +119,42 @@ class _Photos implements PhotoCaptureService {
   Future<String?> takePhoto() async => path;
   @override
   Future<String?> pickFromGallery() async => path;
+}
+
+/// The first write throws after it began (some records may be written); the
+/// later ones write nothing.
+class _Commit extends Fake implements CaptureCommitService {
+  int calls = 0;
+  @override
+  Future<CaptureCommitResult> commit(
+    List<CaptureCandidate> candidates, {
+    required DateTime day,
+    required String ownerRef,
+    String? currencyCode,
+    Set<int> allowTwinAt = const {},
+    bool replaceMood = false,
+  }) async {
+    if (calls++ == 0) throw StateError('cut in the middle');
+    return CaptureCommitResult(
+      outcomes: [for (final _ in candidates) null],
+      written: 0,
+    );
+  }
+}
+
+/// A draft once marked is never stored unmarked again while it is kept.
+void _neverUnmarked(_Device d, String why) {
+  final marked = <String>{};
+  for (final st in d.history) {
+    for (final x in st.drafts) {
+      if (x.startedAt != null) marked.add(x.id);
+      expect(
+        x.startedAt == null && marked.contains(x.id),
+        isFalse,
+        reason: why,
+      );
+    }
+  }
 }
 
 Future<void> _pump(
@@ -229,6 +271,43 @@ void main() {
       reason: 'marked BEFORE the write',
     );
     expect(d.state.drafts, isEmpty);
+  });
+
+  testWidgets('a card that wrote: its draft is never stored unmarked before '
+      'it goes', (t) async {
+    final d = _Device();
+    await _pump(t, d);
+    await t.enterText(find.byType(TextField), '500 ml su içtim');
+    await t.testTextInput.receiveAction(TextInputAction.send);
+    await t.pumpAndSettle();
+    await t.tap(find.text('Onayla'));
+    await t.pumpAndSettle();
+    expect(d.state.drafts, isEmpty);
+    _neverUnmarked(d, 'a cut there would write it a second time');
+  });
+
+  testWidgets('R1-4: a card whose write may have begun keeps the draft mark '
+      'when another card of it writes nothing', (t) async {
+    final d = _Device();
+    final commit = _Commit();
+    await _pump(
+      t,
+      d,
+      ai: false,
+      extra: [captureCommitProvider.overrideWithValue(commit)],
+    );
+    await t.enterText(find.byType(TextField), '500 ml su içtim, 7 saat uyudum');
+    await t.testTextInput.receiveAction(TextInputAction.send);
+    await t.pumpAndSettle();
+    expect(find.text('Onayla'), findsNWidgets(2));
+    await t.tap(find.text('Onayla').first);
+    await t.pumpAndSettle();
+    expect(commit.calls, 1);
+    await t.tap(find.text('Onayla').first);
+    await t.pumpAndSettle();
+    expect(commit.calls, 2);
+    expect(d.state.drafts.single.startedAt, isNotNull);
+    _neverUnmarked(d, 'the first card may have written');
   });
 
   testWidgets('a text cut before its card was approved is worked off once '
