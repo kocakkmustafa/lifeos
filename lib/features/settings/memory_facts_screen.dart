@@ -414,7 +414,7 @@ class _FactRow extends StatelessWidget {
                           : fact.unsupported
                           ? l10n.memoryFactUnsupported
                           : fact.isDerived
-                          ? l10n.settingsMemoryDerivedMeta
+                          ? l10n.memoryFactKept
                           : _meta(context, fact),
                       key: ValueKey('memory-fact-meta-${fact.id}'),
                       style: LifeType.caption(context),
