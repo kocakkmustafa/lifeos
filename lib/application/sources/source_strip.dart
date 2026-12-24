@@ -188,6 +188,11 @@ class SourceStrip {
     final bySourceRef = <SourceRecordRef>{};
     final changedAtSource = <SourceRecordRef>{};
     final likelyOf = <SourceRecordRef, ExistingRecord>{};
+    // In a file, one saved record answers at most one row (N equal rows, M
+    // saved: N-M are new); two equal rows of a statement are two movements.
+    // A platform's two records of one thing (Watch, phone) stay one thing.
+    final oneToOne = id.startsWith('file:');
+    final matched = <String>{};
     for (final rec in mapped) {
       final p = proposals[rec.ref]!;
       final kind = kinds.byId(p.kindId);
@@ -203,12 +208,18 @@ class SourceStrip {
             likelyOf[rec.ref] = e;
             changedAtSource.add(rec.ref);
           }
+          matched.add(e.recordId);
           break;
         }
-        if (!likelyOf.containsKey(rec.ref) && d.same(p, e)) {
+        if (!likelyOf.containsKey(rec.ref) &&
+            !(oneToOne && matched.contains(e.recordId)) &&
+            d.same(p, e)) {
           likelyOf[rec.ref] = e;
         }
       }
+      if (bySourceRef.contains(rec.ref)) likelyOf.remove(rec.ref);
+      final taken = likelyOf[rec.ref];
+      if (taken != null) matched.add(taken.recordId);
     }
     final sorted = await sortRead(
       kept,
@@ -241,6 +252,7 @@ class SourceStrip {
     // phone's steps beside the Watch's chosen ones) is known with it: one
     // group, one write, never offered again.
     bool sameAsKnown(SourceRecord rec) {
+      if (oneToOne) return false;
       final p = proposals[rec.ref]!;
       final kind = kinds.byId(p.kindId);
       if (kind is! KindDuplicates) return false;
@@ -304,7 +316,7 @@ class SourceStrip {
       // item, the second an alternative.
       final p = proposals[rec.ref]!;
       final kind = kinds.byId(p.kindId);
-      final at = kind is KindDuplicates
+      final at = kind is KindDuplicates && !oneToOne
           ? items.indexWhere(
               (i) =>
                   i.duplicate == SourceDuplicate.none &&
