@@ -569,13 +569,12 @@ class MemoryFactsService {
   ///   [purgeExpiredDeletions] içeriksiz "reddedildi" işaretine çevirir;
   ///   işaret kalıcıdır, olgu yeniden yazılmaz).
   /// Kullanıcı olgularına dokunmaz. Kutu açık değilse 0 döner.
-  /// L2-096: a stored derived fact whose id is in [held], or whose
-  /// sensitive mark is in [heldSensitive], is left as it is (its category
-  /// waits for the person's answer); [derived] must not hold it.
+  /// L2-096: a stored derived fact for which [hold] says yes is left as it
+  /// is (its category waits for the person's answer); [derived] must not
+  /// hold it.
   Future<int> syncDerived(
     List<MemoryFact> derived, {
-    Set<String> held = const {},
-    Set<String> heldSensitive = const {},
+    bool Function(MemoryFact fact)? hold,
   }) => _serial(() async {
     final box = _box();
     final scope = _scope();
@@ -613,12 +612,10 @@ class MemoryFactsService {
     // yazılmasın. Süresi dolan mezar taşı içeriksiz işarete döner (YENİ-61c).
     final stale = [
       for (final raw in _mine(box, scope).values)
-        if (raw['derivedKey'] != null &&
-            !keep.contains(raw['id']) &&
-            !held.contains(raw['id']) &&
-            !heldSensitive.contains(raw['sensitive']) &&
-            !MemoryFact.fromMap(raw).deleted)
-          raw['id'],
+        if (raw['derivedKey'] != null && !keep.contains(raw['id']))
+          if (MemoryFact.fromMap(raw) case final f
+              when !f.deleted && !(hold?.call(f) ?? false))
+            raw['id'],
     ];
     for (final id in stale) {
       await box.delete(_rowKey(box, scope, id as String));

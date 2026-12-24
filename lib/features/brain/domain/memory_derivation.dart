@@ -116,14 +116,30 @@ Set<String> heldInsightFactIds(
   return out;
 }
 
+/// L2-096: whether a stored derived fact waits for the person's answer:
+/// one of its categories (its mark and the domains of its source metrics) is
+/// unanswered and none was answered no. Such a fact is kept as it is.
+bool waitsForAnswer(
+  MemoryFact fact, {
+  required Map<String, LifeDomain> domains,
+  required Set<String> unanswered,
+  required Set<String> enabledSensitive,
+}) {
+  if (unanswered.isEmpty) return false;
+  final cats = {
+    ?fact.sensitive,
+    for (final ref in fact.sourceRefs) ?sensitiveOfDomain(domains[ref]),
+  };
+  return cats.any(unanswered.contains) &&
+      cats.every((c) => unanswered.contains(c) || enabledSensitive.contains(c));
+}
+
 /// L2-096: what one sync of the derived facts may do under the person's
 /// answers. Null = all learning is off: nothing is derived and nothing
 /// derived before is changed. Otherwise [derived] holds only facts of
-/// answered-yes categories, [held] the stored facts whose insight waits for
-/// an answer and [heldSensitive] the unanswered categories: a stored fact
-/// marked with one of them is kept as it is even when its insight is gone.
-({List<MemoryFact> derived, Set<String> held, Set<String> heldSensitive})?
-planInsightFacts(
+/// answered-yes categories, and [hold] tells which stored derived facts wait
+/// for an answer (kept as they are, also when their insight is gone).
+({List<MemoryFact> derived, bool Function(MemoryFact) hold})? planInsightFacts(
   List<CrossMetricInsight> insights, {
   required Map<String, LifeDomain> domains,
   required bool learning,
@@ -132,6 +148,12 @@ planInsightFacts(
   required DateTime now,
 }) {
   if (!learning) return null;
+  final heldIds = heldInsightFactIds(
+    insights,
+    domains: domains,
+    unanswered: unanswered,
+    enabledSensitive: enabledSensitive,
+  );
   return (
     derived: deriveInsightFacts(
       insights,
@@ -139,12 +161,13 @@ planInsightFacts(
       enabledSensitive: enabledSensitive,
       now: now,
     ),
-    held: heldInsightFactIds(
-      insights,
-      domains: domains,
-      unanswered: unanswered,
-      enabledSensitive: enabledSensitive,
-    ),
-    heldSensitive: unanswered,
+    hold: (f) =>
+        heldIds.contains(f.id) ||
+        waitsForAnswer(
+          f,
+          domains: domains,
+          unanswered: unanswered,
+          enabledSensitive: enabledSensitive,
+        ),
   );
 }

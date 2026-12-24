@@ -53,6 +53,12 @@ class FakeMemory implements MemoryControlPort {
   @override
   Future<MemoryFact> addOwn(String content, {String? category}) async {
     if (failWrites || failAdd) throw StateError('store');
+    // As the store: equal words join the fact in use that has them.
+    for (final f in facts.values) {
+      if (!f.deleted && f.content.toLowerCase() == content.toLowerCase()) {
+        return f;
+      }
+    }
     writes++;
     final f = MemoryFact(
       id: 'own${facts.length}',
@@ -328,6 +334,35 @@ void main() {
       );
       expect(r.kind, MemoryReplyKind.failed);
       expect(m.facts['d']!.deleted, isFalse, reason: 'old fact not lost');
+    });
+
+    test(
+      'a failed forget never takes back an own fact that was there before',
+      () async {
+        m.facts['o'] = fact('o', 'Uykusu az olan günlerde daha az harcıyor');
+        m.failForget.add('d');
+        final r = await c.handle(
+          const CorrectMemory('daha çok harcıyor', 'daha az harcıyor'),
+          confirmedId: 'd',
+        );
+        expect(r.kind, MemoryReplyKind.failed);
+        expect(
+          m.facts['o']!.deleted,
+          isFalse,
+          reason: 'the person\'s own fact',
+        );
+        expect(m.facts['d']!.deleted, isFalse);
+      },
+    );
+
+    test('a correction that changes only the case changes nothing', () async {
+      final r = await c.handle(
+        const CorrectMemory('Daha çok harcıyor', 'daha çok harcıyor'),
+        confirmedId: 'd',
+      );
+      expect(r.kind, MemoryReplyKind.notFound);
+      expect(m.facts['d']!.deleted, isFalse);
+      expect(m.writes, 0);
     });
 
     test('switches go to the store; a failure is said', () async {

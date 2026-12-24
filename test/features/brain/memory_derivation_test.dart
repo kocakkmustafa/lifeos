@@ -419,8 +419,7 @@ void main() {
       _ins('study', 'mood', r: 0.75),
     ];
 
-    ({List<MemoryFact> derived, Set<String> held, Set<String> heldSensitive})?
-    plan({
+    ({List<MemoryFact> derived, bool Function(MemoryFact) hold})? plan({
       bool learning = true,
       Set<String> enabled = const {},
       Set<String> unanswered = const {},
@@ -434,10 +433,20 @@ void main() {
       now: _now,
     );
 
+    Set<String> held({
+      Set<String> enabled = const {},
+      Set<String> unanswered = const {},
+    }) => heldInsightFactIds(
+      all,
+      domains: _domains,
+      unanswered: unanswered,
+      enabledSensitive: enabled,
+    );
+
     test('unanswered category: no new fact, its insights are held', () {
       final p = plan(unanswered: {'health', 'finance', 'relationships'})!;
       expect(p.derived.map((f) => f.derivedKey), ['study__mood']);
-      expect(p.held, {
+      expect(held(unanswered: {'health', 'finance', 'relationships'}), {
         'derived:sleep__mood',
         'derived:spending__mood',
         'derived:spending__sleep',
@@ -447,12 +456,13 @@ void main() {
     test(
       'an insight that also touches a switched-off category is not held',
       () {
-        final p = plan(enabled: {'finance'}, unanswered: {'health'})!;
-        expect(p.held, {'derived:sleep__mood', 'derived:spending__sleep'});
-        final q = plan(unanswered: {'health'})!;
+        expect(held(enabled: {'finance'}, unanswered: {'health'}), {
+          'derived:sleep__mood',
+          'derived:spending__sleep',
+        });
         // finance answered no: spending x sleep is removed, not held.
-        expect(q.held, {'derived:sleep__mood'});
-        expect(plan(enabled: {'health', 'finance'})!.held, isEmpty);
+        expect(held(unanswered: {'health'}), {'derived:sleep__mood'});
+        expect(held(enabled: {'health', 'finance'}), isEmpty);
       },
     );
 
@@ -469,7 +479,7 @@ void main() {
           _ins('study', 'mood', r: 0.75),
         ],
       )!;
-      await svc.syncDerived(p.derived, held: p.held);
+      await svc.syncDerived(p.derived, hold: p.hold);
       final after = svc.all().firstWhere((f) => f.derivedKey == 'sleep__mood');
       expect(after.deleted, isFalse);
       expect(after.content, before.content);
@@ -484,11 +494,7 @@ void main() {
         unanswered: {'health', 'finance', 'relationships'},
         insights: [_ins('study', 'mood', r: 0.75)],
       )!;
-      await svc.syncDerived(
-        p.derived,
-        held: p.held,
-        heldSensitive: p.heldSensitive,
-      );
+      await svc.syncDerived(p.derived, hold: p.hold);
       expect(
         svc.all().map((f) => f.derivedKey),
         containsAll(['sleep__mood', 'study__mood']),
@@ -498,12 +504,26 @@ void main() {
         enabled: {'health'},
         insights: [_ins('study', 'mood', r: 0.75)],
       )!;
-      await svc.syncDerived(
-        q.derived,
-        held: q.held,
-        heldSensitive: q.heldSensitive,
-      );
+      await svc.syncDerived(q.derived, hold: q.hold);
       expect(svc.all().map((f) => f.derivedKey), ['study__mood']);
+    });
+
+    test('a stored fact that also comes from a category answered no is not '
+        'kept', () async {
+      // finance x health, marked finance; finance unanswered, health no.
+      await svc.syncDerived(_derive([_ins('spending', 'sleep', r: -0.8)]));
+      expect(svc.all().single.sensitive, 'finance');
+      final p = plan(unanswered: {'finance', 'relationships'}, insights: [])!;
+      await svc.syncDerived(p.derived, hold: p.hold);
+      expect(svc.all(), isEmpty);
+      // Health unanswered too: then it waits for the answer.
+      await svc.syncDerived(_derive([_ins('spending', 'sleep', r: -0.8)]));
+      final q = plan(
+        unanswered: {'health', 'finance', 'relationships'},
+        insights: [],
+      )!;
+      await svc.syncDerived(q.derived, hold: q.hold);
+      expect(svc.all().map((f) => f.derivedKey), ['spending__sleep']);
     });
 
     test('all learning off: no plan, so nothing is added or removed', () async {

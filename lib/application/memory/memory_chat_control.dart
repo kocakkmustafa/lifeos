@@ -100,7 +100,10 @@ class MemoryChatControl {
         if (pick.$2 != null) return pick.$2!;
         final fact = pick.$1!;
         final next = replaceWords(fact.content, target, replacement);
-        if (next == null || next.trim().isEmpty) {
+        // Words that change nothing (also only in case) are no correction.
+        if (next == null ||
+            next.trim().isEmpty ||
+            next.trim().toLowerCase() == fact.content.trim().toLowerCase()) {
           return const MemoryReply(MemoryReplyKind.notFound);
         }
         if (confirmedId == null) {
@@ -115,12 +118,17 @@ class MemoryChatControl {
         // the person's words are written first as their own fact, then the
         // derived one is forgotten. When the forget fails the own fact is
         // taken back, so a failure leaves memory as it was.
+        // The store joins equal words into the fact that has them: only an
+        // own fact this correction made new is ever taken back.
+        final before = {for (final f in await _port.active()) f.id};
         final MemoryFact own;
         try {
           own = await _port.addOwn(next, category: fact.category);
         } on Object {
           return const MemoryReply(MemoryReplyKind.failed);
         }
+        if (own.id == fact.id) return const MemoryReply(MemoryReplyKind.failed);
+        final madeNew = !before.contains(own.id);
         var forgotten = false;
         try {
           forgotten = await _port.forget(fact.id);
@@ -128,10 +136,12 @@ class MemoryChatControl {
           forgotten = false;
         }
         if (!forgotten) {
-          try {
-            await _port.forget(own.id);
-          } on Object {
-            // The own fact stays visible on the memory screen.
+          if (madeNew) {
+            try {
+              await _port.forget(own.id);
+            } on Object {
+              // The own fact stays visible on the memory screen.
+            }
           }
           return const MemoryReply(MemoryReplyKind.failed);
         }
