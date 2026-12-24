@@ -72,7 +72,18 @@ void main() {
       expectWords('in march', '', 20260301, 20260331);
       expectWords('aralıkta', '', 20261201, 20261231);
       expectWords('mart 2025', '', 20250301, 20250331);
-      expectWords('geçen mart', '', 20250301, 20250331);
+      // The last March that is over: this year's in December, last year's
+      // in January, February and March itself.
+      expectWords('geçen mart', '', 20260301, 20260331);
+      for (final now in [DateTime(2026, 2, 10), DateTime(2026, 3, 20)]) {
+        final w = readSearchWords('geçen mart', now: now);
+        expect(w.fromDay, 20250301, reason: '$now');
+        expect(w.toDay, 20250331, reason: '$now');
+      }
+      expect(
+        readSearchWords('geçen şubat', now: DateTime(2026, 3, 1)).fromDay,
+        20260201,
+      );
       final feb = readSearchWords('martta', now: DateTime(2027, 2, 1));
       expect(feb.fromDay, 20260301);
     });
@@ -113,5 +124,56 @@ void main() {
     final w = readSearchWords('bugün geçen ay', now: _now);
     expect(w.impossible, isTrue);
     expect(readSearchWords('dün', now: _now).impossible, isFalse);
+  });
+
+  group('round 1 repairs', () {
+    test('the last month on the 31st starts on the 1st', () {
+      final dec = readSearchWords('son 1 ay', now: DateTime(2026, 12, 31));
+      expect(dec.fromDay, 20261201);
+      final mar = readSearchWords('last 1 month', now: DateTime(2026, 3, 31));
+      expect(mar.fromDay, 20260301);
+      final may = readSearchWords('son 3 ay', now: DateTime(2026, 5, 31));
+      expect(may.fromDay, 20260301);
+    });
+
+    test('an ending after an apostrophe goes with the date', () {
+      expectWords("12 Mart 2026'da ilaç", 'ilac', 20260312, 20260312);
+      expectWords("mart 12'de", '', 20260312, 20260312);
+      expectWords("2026-03-12'de", '', 20260312, 20260312);
+      expectWords("yesterday's run", 'run', 20261223, 20261223);
+      expectWords("dün'kü", '', 20261223, 20261223);
+    });
+
+    test('endings after this or last week, month, year and weekday', () {
+      expectWords('geçen haftaki toplantı', 'toplanti', 20261214, 20261220);
+      expectWords('geçen ayki', '', 20261101, 20261130);
+      expectWords('geçen yılki', '', 20250101, 20251231);
+      expectWords('bu haftaki', '', 20261221, 20261224);
+      expectWords('geçen salıdaki', '', 20261222, 20261222);
+      expectWords('geçen salı günü', '', 20261222, 20261222);
+      expectWords('geçen martta', '', 20260301, 20260331);
+      expectWords('bu martta', '', 20260301, 20260331);
+    });
+
+    test('a day over a clock change is one calendar day', () {
+      // Whatever the zone of the machine, the calendar is counted.
+      final w = readSearchWords('dün', now: DateTime(2026, 3, 30, 0, 30));
+      expect(w.fromDay, 20260329);
+      final week = readSearchWords('geçen hafta', now: DateTime(2026, 11, 2));
+      expect(week.fromDay, 20261026);
+      expect(week.toDay, 20261101);
+    });
+
+    test('a date that does not exist is left whole, with its year', () {
+      expectWords('31 şubat 2026', '31 subat 2026', null, null);
+      expectWords('30.02.2026', '30.02.2026', null, null);
+    });
+
+    test('cumartesi and pazartesi are not cuma and pazar', () {
+      expectWords('cumartesi günü', '', 20261219, 20261219);
+      expectWords('pazartesiye', '', 20261221, 20261221);
+      expectWords('cuma günü', '', 20261218, 20261218);
+      expectWords('geçen pazartesi', '', 20261221, 20261221);
+    });
   });
 }

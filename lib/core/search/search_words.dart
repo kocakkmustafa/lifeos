@@ -110,6 +110,15 @@ _Range _monthRange(int year, int month) =>
 int _yearOfMonth(int month, DateTime today) =>
     month <= today.month ? today.year : today.year - 1;
 
+/// "geçen mart" is the last March that is over: in March itself, last
+/// year's; in any other month, the last one that has begun.
+int _yearOfPastMonth(int month, DateTime today) =>
+    month < today.month ? today.year : today.year - 1;
+
+/// [n] days before [d], by the calendar (a day with a clock change is still
+/// one day).
+DateTime _minus(DateTime d, int n) => DateTime(d.year, d.month, d.day - n);
+
 DateTime? _date(int y, int m, int d) {
   if (m < 1 || m > 12 || d < 1) return null;
   final value = DateTime(y, m, d);
@@ -127,13 +136,15 @@ bool _needsApostrophe(String? word, String matched) =>
     !matched.contains("'") &&
     !RegExp(r'\sgunu?$').hasMatch(matched);
 
-DateTime _monday(DateTime d) => d.subtract(Duration(days: d.weekday - 1));
+DateTime _monday(DateTime d) => _minus(d, d.weekday - 1);
 
 /// One rule: a pattern on folded text and the range it gives.
 class _Rule {
   _Rule(String pattern, this.range)
     : pattern = RegExp(
-        '(?<![\\p{L}\\p{N}])(?:$pattern)(?![\\p{L}\\p{N}])',
+        // An ending written after an apostrophe belongs to the date
+        // ("12 Mart 2026'da", "yesterday's").
+        "(?<![\\p{L}\\p{N}])(?:$pattern)(?:'\\p{L}+)?(?![\\p{L}\\p{N}])",
         unicode: true,
       );
   final RegExp pattern;
@@ -168,13 +179,16 @@ final List<_Rule> _rules = [
   _Rule('($_month)(?:$_ending)?\\s+(\\d{4})', (m, _) {
     return _monthRange(int.parse(m[2]!), _monthIndex(m[1]!));
   }),
-  // geçen mart, last march: the one before the last that has begun
-  _Rule('(?:$_last)\\s+($_month)', (m, today) {
+  // geçen mart, last march, geçen martta: the last one that is over
+  _Rule('(?:$_last)\\s+($_month)(?:$_ending)?', (m, today) {
     final month = _monthIndex(m[1]!);
-    return _monthRange(_yearOfMonth(month, today) - 1, month);
+    return _monthRange(_yearOfPastMonth(month, today), month);
   }),
   // bu mart, this march, in march, martta
-  _Rule('(?:$_this|in)\\s+($_month)|($_month)$_ending', (m, today) {
+  _Rule('(?:$_this|in)\\s+($_month)(?:$_ending)?|($_month)$_ending', (
+    m,
+    today,
+  ) {
     if (_needsApostrophe(m[2], m[0]!)) return null;
     final month = _monthIndex(m[1] ?? m[2]!);
     return _monthRange(_yearOfMonth(month, today), month);
@@ -188,11 +202,15 @@ final List<_Rule> _rules = [
       final unit = m[2]!;
       final DateTime from;
       if (unit.startsWith('gun') || unit.startsWith('day')) {
-        from = today.subtract(Duration(days: n - 1));
+        from = _minus(today, n - 1);
       } else if (unit.startsWith('hafta') || unit.startsWith('week')) {
-        from = today.subtract(Duration(days: 7 * n - 1));
+        from = _minus(today, 7 * n - 1);
       } else {
-        from = DateTime(today.year, today.month - n, today.day + 1);
+        // The same day n months back, cut to that month's last day, and
+        // the day after it: on 31 December "son 1 ay" starts on 1 December.
+        final last = DateTime(today.year, today.month - n + 1, 0).day;
+        final day = today.day < last ? today.day : last;
+        from = DateTime(today.year, today.month - n, day + 1);
       }
       return _Range(from, today);
     },
@@ -201,51 +219,49 @@ final List<_Rule> _rules = [
     _,
     today,
   ) {
-    final d = today.subtract(const Duration(days: 2));
+    final d = _minus(today, 2);
     return _Range(d, d);
   }),
   _Rule(r'bugun|today', (_, today) => _Range(today, today)),
   _Rule(r'dun|yesterday', (_, today) {
-    final d = today.subtract(const Duration(days: 1));
+    final d = _minus(today, 1);
     return _Range(d, d);
   }),
-  _Rule('(?:$_this)\\s+(?:hafta|week)', (_, today) {
+  _Rule('(?:$_this)\\s+(?:hafta|week)(?:$_ending)?', (_, today) {
     return _Range(_monday(today), today);
   }),
-  _Rule('(?:$_last)\\s+(?:hafta|week)', (_, today) {
-    final monday = _monday(today).subtract(const Duration(days: 7));
-    return _Range(monday, monday.add(const Duration(days: 6)));
+  _Rule('(?:$_last)\\s+(?:hafta|week)(?:$_ending)?', (_, today) {
+    final monday = _minus(_monday(today), 7);
+    return _Range(monday, _minus(monday, -6));
   }),
-  _Rule('(?:$_this)\\s+(?:ay|month)', (_, today) {
+  _Rule('(?:$_this)\\s+(?:ay|month)(?:$_ending)?', (_, today) {
     return _Range(DateTime(today.year, today.month), today);
   }),
-  _Rule('(?:$_last)\\s+(?:ay|month)', (_, today) {
+  _Rule('(?:$_last)\\s+(?:ay|month)(?:$_ending)?', (_, today) {
     return _monthRange(today.year, today.month - 1);
   }),
-  _Rule('(?:$_this)\\s+(?:yil|sene|year)', (_, today) {
+  _Rule('(?:$_this)\\s+(?:yil|sene|year)(?:$_ending)?', (_, today) {
     return _Range(DateTime(today.year), today);
   }),
-  _Rule('(?:$_last)\\s+(?:yil|sene|year)', (_, today) {
+  _Rule('(?:$_last)\\s+(?:yil|sene|year)(?:$_ending)?', (_, today) {
     return _Range(DateTime(today.year - 1), DateTime(today.year - 1, 12, 31));
   }),
   // geçen salı, last tuesday: the one before today's week day of that name
   // (a week back when today is that day)
-  _Rule('(?:$_last)\\s+($_weekday)', (m, today) {
+  _Rule('(?:$_last)\\s+($_weekday)(?:$_ending|\\s+gunu?)?', (m, today) {
     final want = _weekdayIndex(m[1]!);
     var back = (today.weekday - want) % 7;
     if (back == 0) back = 7;
-    final d = today.subtract(Duration(days: back));
+    final d = _minus(today, back);
     return _Range(d, d);
   }),
   // bu salı, this tuesday, on tuesday, salıda, salı günü: the last such day
   // up to today
-  _Rule('(?:$_this|on)\\s+($_weekday)|($_weekday)(?:$_ending|\\s+gunu?)', (
-    m,
-    today,
-  ) {
+  _Rule('(?:$_this|on)\\s+($_weekday)(?:$_ending|\\s+gunu?)?|'
+      '($_weekday)(?:$_ending|\\s+gunu?)', (m, today) {
     if (_needsApostrophe(m[2], m[0]!)) return null;
     final want = _weekdayIndex(m[1] ?? m[2]!);
-    final d = today.subtract(Duration(days: (today.weekday - want) % 7));
+    final d = _minus(today, (today.weekday - want) % 7);
     return _Range(d, d);
   }),
 ];
@@ -259,20 +275,28 @@ SearchWords readSearchWords(String raw, {required DateTime now}) {
   final today = _day(now);
   // The search works on folded text anyway, so the rest is kept folded.
   var text = searchFold(raw);
+  // Places a rule found not to be a date ("31 şubat 2026", "ocakta"): no
+  // later rule may take a part of them. Taken dates become spaces of the
+  // same length, so places stay where they are.
+  final held = List<bool>.filled(text.length, false);
   DateTime? from;
   DateTime? to;
   for (final rule in _rules) {
     final taken = <RegExpMatch>[];
     for (final m in rule.pattern.allMatches(text)) {
+      if (held.sublist(m.start, m.end).any((h) => h)) continue;
       final range = rule.range(m, today);
-      // Not a real date: left to the text search.
-      if (range == null) continue;
+      if (range == null) {
+        // Not a real date: left to the text search, whole.
+        held.fillRange(m.start, m.end, true);
+        continue;
+      }
       from = from == null || range.from.isAfter(from) ? range.from : from;
       to = to == null || range.to.isBefore(to) ? range.to : to;
       taken.add(m);
     }
-    for (final m in taken.reversed) {
-      text = '${text.substring(0, m.start)} ${text.substring(m.end)}';
+    for (final m in taken) {
+      text = text.replaceRange(m.start, m.end, ' ' * (m.end - m.start));
     }
   }
   return SearchWords(
