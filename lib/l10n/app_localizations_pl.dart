@@ -14050,12 +14050,11 @@ class AppLocalizationsPl extends AppLocalizations {
   String get dataPlaceThisPhone => 'ten telefon';
 
   @override
-  String get dataPlaceLifeosServer =>
-      'serwer LifeOS (Supabase), twoje konto tam';
+  String get dataPlaceLifeosServer => 'serwer LifeOS (Supabase)';
 
   @override
   String dataPlaceAiProvider(String provider) {
-    return '$provider w Stanach Zjednoczonych';
+    return '$provider, dostawca AI online';
   }
 
   @override

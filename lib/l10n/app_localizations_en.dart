@@ -13941,12 +13941,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dataPlaceThisPhone => 'this phone';
 
   @override
-  String get dataPlaceLifeosServer =>
-      'the LifeOS server (Supabase), your account there';
+  String get dataPlaceLifeosServer => 'the LifeOS server (Supabase)';
 
   @override
   String dataPlaceAiProvider(String provider) {
-    return '$provider in the United States';
+    return '$provider, the online AI provider';
   }
 
   @override

@@ -14096,12 +14096,11 @@ class AppLocalizationsIt extends AppLocalizations {
   String get dataPlaceThisPhone => 'questo telefono';
 
   @override
-  String get dataPlaceLifeosServer =>
-      'il server di LifeOS (Supabase), il tuo account lì';
+  String get dataPlaceLifeosServer => 'il server di LifeOS (Supabase)';
 
   @override
   String dataPlaceAiProvider(String provider) {
-    return '$provider negli Stati Uniti';
+    return '$provider, il fornitore dell\'IA online';
   }
 
   @override

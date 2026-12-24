@@ -14122,12 +14122,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get dataPlaceThisPhone => 'ce téléphone';
 
   @override
-  String get dataPlaceLifeosServer =>
-      'le serveur LifeOS (Supabase), votre compte là-bas';
+  String get dataPlaceLifeosServer => 'le serveur LifeOS (Supabase)';
 
   @override
   String dataPlaceAiProvider(String provider) {
-    return '$provider aux États-Unis';
+    return '$provider, le fournisseur de l\'IA en ligne';
   }
 
   @override

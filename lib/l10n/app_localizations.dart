@@ -24738,13 +24738,13 @@ abstract class AppLocalizations {
   /// L2-177: place: the LifeOS server, the person's own account.
   ///
   /// In en, this message translates to:
-  /// **'the LifeOS server (Supabase), your account there'**
+  /// **'the LifeOS server (Supabase)'**
   String get dataPlaceLifeosServer;
 
   /// L2-177: place: the online AI provider; {provider} is its display name.
   ///
   /// In en, this message translates to:
-  /// **'{provider} in the United States'**
+  /// **'{provider}, the online AI provider'**
   String dataPlaceAiProvider(String provider);
 
   /// L2-177: place: the online AI, only inside a text approved each time.

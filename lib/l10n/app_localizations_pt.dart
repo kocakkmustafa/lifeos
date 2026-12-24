@@ -14054,12 +14054,11 @@ class AppLocalizationsPt extends AppLocalizations {
   String get dataPlaceThisPhone => 'este telefone';
 
   @override
-  String get dataPlaceLifeosServer =>
-      'o servidor do LifeOS (Supabase), sua conta lá';
+  String get dataPlaceLifeosServer => 'o servidor do LifeOS (Supabase)';
 
   @override
   String dataPlaceAiProvider(String provider) {
-    return '$provider nos Estados Unidos';
+    return '$provider, o provedor da IA on-line';
   }
 
   @override
@@ -31436,12 +31435,11 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get dataPlaceThisPhone => 'este telefone';
 
   @override
-  String get dataPlaceLifeosServer =>
-      'o servidor do LifeOS (Supabase), sua conta lá';
+  String get dataPlaceLifeosServer => 'o servidor do LifeOS (Supabase)';
 
   @override
   String dataPlaceAiProvider(String provider) {
-    return '$provider nos Estados Unidos';
+    return '$provider, o provedor da IA on-line';
   }
 
   @override

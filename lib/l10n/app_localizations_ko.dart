@@ -13600,11 +13600,11 @@ class AppLocalizationsKo extends AppLocalizations {
   String get dataPlaceThisPhone => '이 휴대폰';
 
   @override
-  String get dataPlaceLifeosServer => 'LifeOS 서버(Supabase)의 내 계정';
+  String get dataPlaceLifeosServer => 'LifeOS 서버(Supabase)';
 
   @override
   String dataPlaceAiProvider(String provider) {
-    return '미국의 $provider';
+    return '온라인 AI 제공업체 $provider';
   }
 
   @override

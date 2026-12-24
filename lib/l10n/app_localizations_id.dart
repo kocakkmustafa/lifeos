@@ -14003,12 +14003,11 @@ class AppLocalizationsId extends AppLocalizations {
   String get dataPlaceThisPhone => 'ponsel ini';
 
   @override
-  String get dataPlaceLifeosServer =>
-      'server LifeOS (Supabase), akunmu di sana';
+  String get dataPlaceLifeosServer => 'server LifeOS (Supabase)';
 
   @override
   String dataPlaceAiProvider(String provider) {
-    return '$provider di Amerika Serikat';
+    return '$provider, penyedia AI online';
   }
 
   @override

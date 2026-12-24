@@ -13894,12 +13894,11 @@ class AppLocalizationsTr extends AppLocalizations {
   String get dataPlaceThisPhone => 'bu telefon';
 
   @override
-  String get dataPlaceLifeosServer =>
-      'LifeOS sunucusu (Supabase), oradaki hesabın';
+  String get dataPlaceLifeosServer => 'LifeOS sunucusu (Supabase)';
 
   @override
   String dataPlaceAiProvider(String provider) {
-    return 'ABD\'deki $provider';
+    return '$provider, çevrimiçi yapay zekâ sağlayıcısı';
   }
 
   @override

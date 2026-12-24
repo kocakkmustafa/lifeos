@@ -13950,11 +13950,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get dataPlaceThisPhone => 'هذا الهاتف';
 
   @override
-  String get dataPlaceLifeosServer => 'خادم LifeOS (Supabase)، حسابك هناك';
+  String get dataPlaceLifeosServer => 'خادم LifeOS (Supabase)';
 
   @override
   String dataPlaceAiProvider(String provider) {
-    return '$provider في الولايات المتحدة';
+    return '$provider، مزوّد الذكاء الاصطناعي عبر الإنترنت';
   }
 
   @override

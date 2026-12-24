@@ -13413,11 +13413,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get dataPlaceThisPhone => '这部手机';
 
   @override
-  String get dataPlaceLifeosServer => 'LifeOS 服务器（Supabase）上你的账户';
+  String get dataPlaceLifeosServer => 'LifeOS 服务器（Supabase）';
 
   @override
   String dataPlaceAiProvider(String provider) {
-    return '美国的 $provider';
+    return '在线 AI 提供方 $provider';
   }
 
   @override
@@ -29958,11 +29958,11 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get dataPlaceThisPhone => '这部手机';
 
   @override
-  String get dataPlaceLifeosServer => 'LifeOS 服务器（Supabase）上你的账户';
+  String get dataPlaceLifeosServer => 'LifeOS 服务器（Supabase）';
 
   @override
   String dataPlaceAiProvider(String provider) {
-    return '美国的 $provider';
+    return '在线 AI 提供方 $provider';
   }
 
   @override

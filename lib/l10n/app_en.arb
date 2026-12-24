@@ -6866,11 +6866,11 @@
   "@dataPlaceThisPhone": {
     "description": "L2-177: place: data stays on this phone."
   },
-  "dataPlaceLifeosServer": "the LifeOS server (Supabase), your account there",
+  "dataPlaceLifeosServer": "the LifeOS server (Supabase)",
   "@dataPlaceLifeosServer": {
     "description": "L2-177: place: the LifeOS server, the person's own account."
   },
-  "dataPlaceAiProvider": "{provider} in the United States",
+  "dataPlaceAiProvider": "{provider}, the online AI provider",
   "@dataPlaceAiProvider": {
     "description": "L2-177: place: the online AI provider; {provider} is its display name.",
     "placeholders": {

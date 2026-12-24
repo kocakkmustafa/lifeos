@@ -13554,11 +13554,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get dataPlaceThisPhone => 'この電話';
 
   @override
-  String get dataPlaceLifeosServer => 'LifeOSのサーバー（Supabase）上のあなたのアカウント';
+  String get dataPlaceLifeosServer => 'LifeOSのサーバー（Supabase）';
 
   @override
   String dataPlaceAiProvider(String provider) {
-    return '米国の$provider';
+    return 'オンラインAIの提供元である$provider';
   }
 
   @override
