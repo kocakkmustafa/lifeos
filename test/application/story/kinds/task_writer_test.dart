@@ -367,6 +367,37 @@ void main() {
     expect(await journal(), hasLength(2));
   });
 
+  test('a close the person took away stays away: choose closes nothing and '
+      'saves a done task of its own', () async {
+    await commit().choose(await item('yarın raporu yaz'), ownerRefNow: owner());
+    final open = (await rows()).single.id;
+    final close = await item('raporu bitirdim', id: 'in-2');
+    expect((close.proposal as TaskProposal).closes, open);
+    final own = commit().fix(close, 'closes', null, now);
+    final saved = await commit().choose(own, ownerRefNow: owner());
+    expect(saved.state, StripItemState.saved);
+    expect((saved.proposal as TaskProposal).closes, isNull);
+    final all = {for (final r in await rows()) r.id: payload(r)['state']};
+    expect(all, hasLength(2));
+    expect(all[open], 'open');
+  });
+
+  test('a close shown to the person is the one written, also when a second '
+      'task with the same words came meanwhile', () async {
+    await commit().choose(await item('yarın raporu yaz'), ownerRefNow: owner());
+    final shown = (await rows()).single.id;
+    final close = await item('raporu bitirdim', id: 'in-2');
+    await commit().choose(
+      await item('cuma günü raporu yaz', id: 'in-3'),
+      ownerRefNow: owner(),
+    );
+    expect(await rows(), hasLength(2));
+    await commit().choose(close, ownerRefNow: owner());
+    final all = {for (final r in await rows()) r.id: payload(r)['state']};
+    expect(all, hasLength(2));
+    expect(all[shown], 'done');
+  });
+
   test('a stale close: the task to close was undone; choose writes one done '
       'task of its own, a second choose is the same', () async {
     final x = await commit().choose(

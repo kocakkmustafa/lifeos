@@ -748,7 +748,7 @@ TaskReading? readTask(
     );
   }
   if (_past(low, language)) return null;
-  final open = _open(low, day.spans, language, route);
+  final open = _openSign(low, day.spans, language, route);
   if (open == null) return null;
   // A day word of the record reader outside the forward words: asked.
   final unread = phrase.any(
@@ -835,7 +835,7 @@ _Sign? _done(String low, String language) {
 }
 
 /// The person's own to-do: a list mark, a modal of the person, or an order.
-_Sign? _open(
+_Sign? _openSign(
   String low,
   List<(int, int)> days,
   String language,
