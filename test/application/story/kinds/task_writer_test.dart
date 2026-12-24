@@ -542,4 +542,53 @@ void main() {
     expect(family.kind, kTaskKind);
     expect(await family.read('missing'), isNull);
   });
+
+  test('R2-8 "kilo aldım", "hata yaptım": saved only as the close of an open '
+      'task of the same verb, never a done task alone', () async {
+    KindWriteContext ctx(String k) => KindWriteContext(
+      ownerRef: owner(),
+      key: k,
+      recordId: 'task:$k',
+      source: WriteSource.ui,
+      occurredAt: now,
+      gate: gate,
+    );
+    final sctx = storyContextOf(story('x'), now);
+    for (final text in ['Bu hafta kilo aldım', 'Hata yaptım']) {
+      final it = await item(text);
+      final p = it.proposal as TaskProposal;
+      expect(p.closes, isNull, reason: text);
+      expect(
+        kind.validate(p, sctx),
+        contains(const FieldProblem('state', 'closeOnly')),
+        reason: text,
+      );
+      expect(
+        (await kind.writer.write(p, ctx('k-$text'))).status,
+        StoryWriteStatus.rejected,
+        reason: text,
+      );
+      expect(
+        (await commit().choose(it, ownerRefNow: owner())).state,
+        isNot(StripItemState.saved),
+        reason: text,
+      );
+    }
+    expect(await rows(), isEmpty);
+    expect(await journal(), isEmpty);
+    // With an open task of the same verb it closes that task.
+    await commit().choose(await item('bugün ödevi yap'), ownerRefNow: owner());
+    final openId = (await rows()).single.id;
+    final close = await item('ödevi yaptım', id: 'in-2');
+    final cp = close.proposal as TaskProposal;
+    expect(cp.closes, isNotNull);
+    expect(kind.validate(cp, sctx), isEmpty);
+    expect(
+      (await commit().choose(close, ownerRefNow: owner())).state,
+      StripItemState.saved,
+    );
+    final r = (await rows()).single;
+    expect(r.id, openId);
+    expect(payload(r)['state'], 'done');
+  });
 }

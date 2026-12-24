@@ -98,6 +98,13 @@ class TaskProposal extends Proposal {
   final String storyText;
 
   String? get titleValue => title.value as String?;
+
+  /// "Kilo aldım", "hata yaptım" closing no open task: never saved as a
+  /// done task of its own.
+  bool get closeOnlyAlone =>
+      taskState == TaskState.done &&
+      closes == null &&
+      taskDoneNeedsClose(doneVerbs);
   TaskState? get taskState => TaskState.ofOption(state.value);
   String? get dayValue => day.value as String?;
 
@@ -275,7 +282,8 @@ class TaskWriter implements KindWriter {
         title.length > kTaskTitleMax ||
         state == null ||
         day == null ||
-        parseStoryDay(day) == null) {
+        parseStoryDay(day) == null ||
+        p.closeOnlyAlone) {
       return const KindWriteResult(StoryWriteStatus.rejected, error: 'asked');
     }
     final r = await port.write(
@@ -554,6 +562,7 @@ class TaskKind implements StoryKind, KindDuplicates, KindPrepare {
         const FieldProblem('day', 'past'),
       if (day != null && t.week != null && taskWeekOf(day) != t.week)
         const FieldProblem('day', 'week'),
+      if (t.closeOnlyAlone) const FieldProblem('state', 'closeOnly'),
     ];
   }
 
