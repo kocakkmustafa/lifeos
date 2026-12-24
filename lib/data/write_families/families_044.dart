@@ -67,7 +67,7 @@ List<TxFamily> families044(AppDatabase db) => [
       final key = Kinds044._pair(id, Kinds044._dailyEntry);
       if (key == null) return null;
       return db.dailyEntries.date.equals(key.$2) &
-          db.dailyEntries.ownerRef.equals(OwnerAtWrite(key.$1).rowOwner);
+          OwnerAtWrite(key.$1).owns(db.dailyEntries);
     },
   ),
   _DayRowsFamily<$DailyAlignmentLogsTable, DailyAlignmentLogData>(
@@ -79,7 +79,7 @@ List<TxFamily> families044(AppDatabase db) => [
       final key = Kinds044._pair(id, Kinds044._dailyAlignment);
       if (key == null) return null;
       return db.dailyAlignmentLogs.date.equals(key.$2) &
-          db.dailyAlignmentLogs.ownerRef.equals(OwnerAtWrite(key.$1).rowOwner);
+          OwnerAtWrite(key.$1).owns(db.dailyAlignmentLogs);
     },
   ),
   _DayRowsFamily<$DailyStatusTable, DailyStatusEntryData>(
@@ -97,7 +97,10 @@ List<TxFamily> families044(AppDatabase db) => [
 
 /// The rows of one record (one owner and day) as one state; `restore`
 /// puts exactly those rows back. The owner condition is part of the
-/// record's rows, so a row of another owner is never read or touched.
+/// record's rows, so a row of another owner is never read or touched. It is
+/// the writers' own condition (`OwnerAtWrite.owns`, with the rows without an
+/// owner for the one who owns them), so a row a write takes over is part of
+/// the prior state and an undo puts it back as it was.
 class _DayRowsFamily<T extends Table, D extends Insertable<D>>
     implements TxFamily {
   _DayRowsFamily(this.kind, this._db, this._table, this._fromJson, this._where);

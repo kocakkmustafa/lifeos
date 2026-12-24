@@ -1,4 +1,6 @@
-import 'package:lifeos/data/database/owned_rows.dart';
+import 'package:lifeos/data/repositories/write/owned_gate_write.dart';
+import 'package:lifeos/data/write_families/families_044.dart';
+import 'package:lifeos/domain/write_gate/write_types.dart' show WriteOp;
 import 'package:lifeos/domain/repositories/write/cross_module_write_repository.dart';
 import 'package:lifeos/data/database/app_database.dart' as db;
 import 'package:drift/drift.dart';
@@ -22,24 +24,46 @@ class CrossModuleWriteRepositoryImpl implements CrossModuleWriteRepository {
   Future<void> insertDailyEntry(DailyEntry entry) async {
     final now = DateTime.now().toUtc();
     final companion = entry.toCompanion();
-
-    final owner = OwnedRows.forWrite();
-    String? existingId;
-    if (companion.date.present) {
-      final existing = await (_db.selectOwn(
-        _db.dailyEntries,
-      )..where((t) => t.date.equals(companion.date.value))).getSingleOrNull();
-      existingId = existing?.id;
+    // L2-044: the owner is taken once; the day's row of this owner is ONE
+    // journaled write (kind daily_entry) when the gate is bound.
+    final owner = OwnerAtWrite.now();
+    Future<void> write() async {
+      String? existingId;
+      if (companion.date.present) {
+        final existing = await (selectOf(
+          _db,
+          owner,
+          _db.dailyEntries,
+        )..where((t) => t.date.equals(companion.date.value))).getSingleOrNull();
+        existingId = existing?.id;
+      }
+      final prepared = companion.copyWith(
+        ownerRef: Value(owner.rowOwner),
+        id: companion.id.present
+            ? companion.id
+            : Value(existingId ?? _uuid.v4()),
+        createdAt: companion.createdAt.present
+            ? companion.createdAt
+            : Value(now),
+        updatedAt: Value(now),
+      );
+      await _db
+          .into(_db.dailyEntries)
+          .insert(prepared, mode: InsertMode.replace);
     }
 
-    final prepared = companion.copyWith(
-      ownerRef: Value(owner),
-      id: companion.id.present ? companion.id : Value(existingId ?? _uuid.v4()),
-      createdAt: companion.createdAt.present ? companion.createdAt : Value(now),
-      updatedAt: Value(now),
-    );
-
-    await _db.into(_db.dailyEntries).insert(prepared, mode: InsertMode.replace);
+    if (companion.date.present) {
+      await ownedGateWrite<void>(
+        _db,
+        kind: Kinds044.dailyEntry,
+        op: WriteOp.update,
+        recordId: Kinds044.dailyEntryId(owner.scope, companion.date.value),
+        owner: owner,
+        body: write,
+      );
+    } else {
+      await write();
+    }
 
     if (companion.date.present && domainEventBus != null) {
       domainEventBus!.broadcast(
