@@ -175,16 +175,12 @@ final _metricWords = <(BodyMetric, RegExp, String?)>[
   ),
   (
     BodyMetric.chest,
-    _words(
-      'göğüs(?:\\s+(?:çevrem|çevresi|ölçüm))?|göğsüm|gogus|gogsum|chest',
-    ),
+    _words('göğüs(?:\\s+(?:çevrem|çevresi|ölçüm))?|göğsüm|gogus|gogsum|chest'),
     null,
   ),
   (
     BodyMetric.neck,
-    _words(
-      'boyun(?:um)?(?:\\s+(?:çevrem|çevresi|ölçüm))?|boynum|neck',
-    ),
+    _words('boyun(?:um)?(?:\\s+(?:çevrem|çevresi|ölçüm))?|boynum|neck'),
     null,
   ),
 ];
@@ -234,21 +230,19 @@ final _negation = _words(
 /// The kilos of a thing, a lift, food, a workout or money: another kind's or
 /// no record at all.
 final _notBody = RegExp(
-  '${_words(
-    'elma[$_l]*|patates[$_l]*|domates[$_l]*|et|bavul[$_l]*|valiz[$_l]*|'
-    'çanta[$_l]*|canta[$_l]*|paket[$_l]*|kutu[$_l]*|kargo[$_l]*|'
-    'kaldır[$_l]*|bench|squat[$_l]*|deadlift[$_l]*|press|curl[$_l]*|set|'
-    'sets|tekrar[$_l]*|halter[$_l]*|dumbbell[$_l]*|dambıl[$_l]*|barbell|'
-    'lift(?:ed|ing|s)?|carr(?:y|ied)|bags?|suitcase[$_l]*|luggage|'
-    'box(?:es)?|package[$_l]*|bought|apples?|potato(?:es)?|'
-    '[$_l]+(?:lık|lik|luk|lük)|'
-    'kcal|kalori[$_l]*|calor[$_l]*|gram[$_l]*|gr|yedim|yedik|ate|eaten|'
-    'içtim|drank|protein|karbonhidrat|carbs?|'
-    'koş[$_l]*|kostum|yürü[$_l]*|ran|run[$_l]*|walked|km|dakika[$_l]*|dk|'
-    'minutes?|mins?|saat|hours?|antrenman[$_l]*|workout|gym|spor|'
-    'egzersiz[$_l]*|exercised?|çalıştım|'
-    'tl|lira|usd|eur|euro|dollars?|try',
-  ).pattern}|(?:kg|kilos?|pounds?|lbs?)\\s+of(?![$_l])|[₺\$€£]',
+  '${_words('elma[$_l]*|patates[$_l]*|domates[$_l]*|et|bavul[$_l]*|valiz[$_l]*|'
+  'çanta[$_l]*|canta[$_l]*|paket[$_l]*|kutu[$_l]*|kargo[$_l]*|'
+  'kaldır[$_l]*|bench|squat[$_l]*|deadlift[$_l]*|press|curl[$_l]*|set|'
+  'sets|tekrar[$_l]*|halter[$_l]*|dumbbell[$_l]*|dambıl[$_l]*|barbell|'
+  'lift(?:ed|ing|s)?|carr(?:y|ied)|bags?|suitcase[$_l]*|luggage|'
+  'box(?:es)?|package[$_l]*|bought|apples?|potato(?:es)?|'
+  '[$_l]+(?:lık|lik|luk|lük)|'
+  'kcal|kalori[$_l]*|calor[$_l]*|gram[$_l]*|gr|yedim|yedik|ate|eaten|'
+  'içtim|drank|protein|karbonhidrat|carbs?|'
+  'koş[$_l]*|kostum|yürü[$_l]*|ran|run[$_l]*|walked|km|dakika[$_l]*|dk|'
+  'minutes?|mins?|saat|hours?|antrenman[$_l]*|workout|gym|spor|'
+  'egzersiz[$_l]*|exercised?|çalıştım|'
+  'tl|lira|usd|eur|euro|dollars?|try').pattern}|(?:kg|kilos?|pounds?|lbs?)\\s+of(?![$_l])|[₺\$€£]',
   caseSensitive: false,
 );
 
@@ -485,9 +479,8 @@ class BodyRecord extends ExistingRecord {
       );
   final BodyEntry entry;
 
-  static String _fmt(double v) => v == v.truncateToDouble()
-      ? v.toInt().toString()
-      : v.toStringAsFixed(1);
+  static String _fmt(double v) =>
+      v == v.truncateToDouble() ? v.toInt().toString() : v.toStringAsFixed(1);
 }
 
 class BodyWriter implements KindWriter {
@@ -756,7 +749,8 @@ class BodyKind implements StoryKind, KindDuplicates {
     final unit = number?.unit ?? word?.implied;
     final base = placed ? part.start : 0;
     final own = [
-      if (word != null) SourceSpan(base + word.word.start, base + word.word.end),
+      if (word != null)
+        SourceSpan(base + word.word.start, base + word.word.end),
       if (number != null) SourceSpan(base + number.start, base + number.end),
     ];
     final date = row['date'];
