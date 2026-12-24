@@ -1,7 +1,8 @@
-/// L2-160 — the adapters of this row. Empty until the row adds its own; only
-/// this row writes this file (requests/L2-151.md section 1).
+/// L2-160 — the adapters of this row; only this row writes this file
+/// (requests/L2-151.md section 1). Release off: nothing runs in the app.
 library;
 
+import 'package:lifeos/application/sources/monarch_adapter.dart';
 import 'package:lifeos/domain/sources/source_adapter.dart';
 
-const List<SourceAdapter> adapters160 = [];
+const List<SourceAdapter> adapters160 = [MonarchAdapter()];
