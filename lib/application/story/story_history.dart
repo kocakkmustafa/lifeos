@@ -208,17 +208,7 @@ class StoryHistory {
     }
     final out = <HistoryRecord>[];
     for (final MapEntry(key: recordId, value: writes) in byRecord.entries) {
-      // Same millisecond: the create first, then the order the store kept
-      // (the gate's own check guards every undo anyway).
-      final order = {for (var i = 0; i < writes.length; i++) writes[i].$1: i};
-      writes.sort((a, b) {
-        final t = a.$3.ts.compareTo(b.$3.ts);
-        if (t != 0) return t;
-        final c = (a.$3.op == WriteOp.create ? 0 : 1).compareTo(
-          b.$3.op == WriteOp.create ? 0 : 1,
-        );
-        return c != 0 ? c : order[a.$1]!.compareTo(order[b.$1]!);
-      });
+      _order(writes);
       final first = writes.first, last = writes.last;
       final state = switch (last.$3.op) {
         WriteOp.delete => HistoryState.deleted,
@@ -365,6 +355,7 @@ class StoryHistory {
       key: historyEditKey(record.recordId, actionId),
       ownerRefNow: ownerRefNow,
       now: now,
+      before: base,
     );
   }
 
@@ -406,6 +397,7 @@ class StoryHistory {
     required String key,
     required String ownerRefNow,
     required DateTime now,
+    Proposal? before,
   }) async {
     final owner = record.ownerRef;
     if (ownerRefNow != owner) {
@@ -467,8 +459,8 @@ class StoryHistory {
           return HistoryResult(HistoryStatus.undone, journalId: jid);
         }
         await _settle(kind, owner, p);
-        final before = record.proposal;
-        if (before != null) await _settle(kind, owner, before);
+        final old = before ?? record.proposal;
+        if (old != null) await _settle(kind, owner, old);
         return HistoryResult(
           r.status == StoryWriteStatus.applied
               ? HistoryStatus.applied
@@ -488,6 +480,23 @@ class StoryHistory {
         await takeBack();
         return const HistoryResult(HistoryStatus.failed);
     }
+  }
+
+  /// The journal id of the newest standing write of [recordId]; null when
+  /// none stands.
+  Future<String?> _newestOf(String owner, String recordId) async {
+    final entries = await index.entriesOf(owner);
+    final writes = <(String, StoryOriginRef, JournalFact)>[];
+    for (final e in entries.entries) {
+      if (e.value.recordId != recordId) continue;
+      final fact = await journal(e.key);
+      if (fact == null || fact.undone) continue;
+      if (fact.ownerRef != null && fact.ownerRef != owner) continue;
+      writes.add((e.key, e.value, fact));
+    }
+    if (writes.isEmpty) return null;
+    _order(writes);
+    return writes.last.$1;
   }
 
   /// The record as its reader gives it now; null when gone, unreadable or
@@ -518,6 +527,16 @@ class StoryHistory {
     }
     final gate = _gate();
     if (gate == null) return const HistoryResult(HistoryStatus.noGate);
+    if (_activeOwner() != owner) {
+      return const HistoryResult(HistoryStatus.foreignOwner);
+    }
+    // Only the newest change of the record that stands is taken back: the
+    // gate compares values, and a later change back to the same value would
+    // otherwise be lost.
+    final newest = await _newestOf(owner, record.recordId);
+    if (newest != journalId) {
+      return const HistoryResult(HistoryStatus.interfered);
+    }
     if (_activeOwner() != owner) {
       return const HistoryResult(HistoryStatus.foreignOwner);
     }
@@ -592,4 +611,18 @@ class StoryHistory {
       // Repaired by the next settle.
     }
   }
+}
+
+/// Oldest first by the journal's time; in the same millisecond the create
+/// first, then the order the store kept.
+void _order(List<(String, StoryOriginRef, JournalFact)> writes) {
+  final order = {for (var i = 0; i < writes.length; i++) writes[i].$1: i};
+  writes.sort((a, b) {
+    final t = a.$3.ts.compareTo(b.$3.ts);
+    if (t != 0) return t;
+    final c = (a.$3.op == WriteOp.create ? 0 : 1).compareTo(
+      b.$3.op == WriteOp.create ? 0 : 1,
+    );
+    return c != 0 ? c : order[a.$1]!.compareTo(order[b.$1]!);
+  });
 }

@@ -730,6 +730,30 @@ void main() {
       isEmpty,
     );
   });
+
+  test(
+    'an older change is not undone over a later one with the same value',
+    () async {
+      final id = await save('dün 2 litre su içtim');
+      final h = history();
+      Future<HistoryResult> set(double v, String tap) async => h.correct(
+        (await h.list(ownerA)).single,
+        {'value': Quantity(v, 'ml')},
+        ownerRefNow: ownerA,
+        actionId: tap,
+        now: now,
+      );
+      final a = await set(3000, 'a');
+      await set(2000, 'b');
+      await set(3000, 'c');
+      final r = (await h.list(ownerA)).single;
+      final rows = (await journal()).length;
+      final u = await h.undo(r, a.journalId!, ownerRefNow: ownerA);
+      expect(u.status, HistoryStatus.interfered);
+      expect(valueOf(id), 3000);
+      expect(await journal(), hasLength(rows));
+    },
+  );
 }
 
 class _Index implements StoryHistoryIndex {
