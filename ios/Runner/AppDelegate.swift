@@ -384,13 +384,17 @@ private final class WatchIntentBridge: NSObject, FlutterPlugin, WCSessionDelegat
 /// unlocked}`. The owner is the tag the app keeps in the shared store (the
 /// widget's); Dart refuses another owner's. An intent waits here until Dart
 /// said `ready`, which it does only while its release switch is on; a few at
-/// most, kept in memory only. Nothing is saved or answered on this side.
+/// most, kept in memory only and for a minute at most. Without a Dart answer
+/// (erasing, or the owner's permissions not readable yet) the same intent is
+/// tried again within that minute, then dropped. Nothing is saved or
+/// answered on this side.
 private final class AssistantIntentBridge: NSObject, FlutterPlugin {
   private let channel: FlutterMethodChannel
   private var ready = false
   private static weak var current: AssistantIntentBridge?
-  private static var pending: [[String: Any]] = []
+  private static var pending: [([String: Any], Date)] = []
   private static let groupId = "group.com.mustafakaankocak.lifeos"
+  private static let lifetime: TimeInterval = 60
 
   static func register(with registrar: FlutterPluginRegistrar) {
     let channel = FlutterMethodChannel(
@@ -413,12 +417,18 @@ private final class AssistantIntentBridge: NSObject, FlutterPlugin {
     ready = true
     let queued = Self.pending
     Self.pending = []
-    queued.forEach { deliver($0) }
+    queued.forEach { deliver($0.0, since: $0.1) }
     result(nil)
   }
 
-  private func deliver(_ args: [String: Any]) {
-    channel.invokeMethod("intent", arguments: args)
+  private func deliver(_ args: [String: Any], since: Date) {
+    guard Date().timeIntervalSince(since) < Self.lifetime else { return }
+    channel.invokeMethod("intent", arguments: args) { [weak self] answer in
+      guard !(answer is String) else { return }
+      DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
+        self?.deliver(args, since: since)
+      }
+    }
   }
 
   static func hand(text: String, kind: String) {
@@ -430,10 +440,12 @@ private final class AssistantIntentBridge: NSObject, FlutterPlugin {
       "kind": kind,
       "unlocked": UIApplication.shared.isProtectedDataAvailable,
     ]
+    let now = Date()
+    pending.removeAll { now.timeIntervalSince($0.1) >= lifetime }
     if let bridge = current, bridge.ready {
-      bridge.deliver(args)
+      bridge.deliver(args, since: now)
     } else if pending.count < 4 {
-      pending.append(args)
+      pending.append((args, now))
     }
   }
 }

@@ -9,6 +9,7 @@ import 'package:lifeos/core/error/app_failure_from.dart';
 import 'package:lifeos/shared/widgets/failure_detail.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/search/search_switch.dart';
+import 'package:lifeos/features/search/presentation/assistant_question.dart';
 import 'package:lifeos/features/search/presentation/search_providers.dart';
 import 'package:lifeos/features/search/records/record_search_providers.dart';
 import 'package:lifeos/features/search/records/record_search_views.dart';
@@ -36,8 +37,15 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   @override
   void initState() {
     super.initState();
-    // L2-164: a question handed over by the assistant stands in the field.
-    _controller.text = ref.read(searchQueryProvider);
+    // L2-164: a question the assistant handed over for this owner stands in
+    // the field and is searched; any other open is as before.
+    Future.microtask(() {
+      if (!mounted) return;
+      final question = ref.read(assistantQuestionProvider.notifier).take();
+      if (question == null) return;
+      setState(() => _controller.text = question);
+      ref.read(searchQueryProvider.notifier).setQuery(question);
+    });
     Future.microtask(() {
       HiveService.appendLog({
         'level': 'info',

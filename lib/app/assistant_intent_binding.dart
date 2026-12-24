@@ -16,7 +16,9 @@
 ///   about me" goes to the chat's text box (the memory commands answer it
 ///   there after the person sends it), any other question opens the record search with it,
 ///   which shows a sum or a count only with its proof and its sources. While
-///   the phone is locked nothing is answered.
+///   the phone is locked nothing is taken, of either kind. Until the
+///   owner's permissions can be read there is no answer; the native side
+///   tries again for a minute.
 library;
 
 import 'dart:async' show unawaited;
@@ -33,7 +35,7 @@ import 'package:lifeos/data/assistant/assistant_permission_store.dart';
 import 'package:lifeos/domain/memory/memory_chat_switch.dart';
 import 'package:lifeos/domain/memory/memory_command.dart';
 import 'package:lifeos/domain/quick_intent/quick_intent_switch.dart';
-import 'package:lifeos/features/search/presentation/search_providers.dart';
+import 'package:lifeos/features/search/presentation/assistant_question.dart';
 import 'package:lifeos/features/today/domain/quick_intent.dart';
 import 'package:lifeos/features/today/domain/shared_capture_inbox.dart';
 
@@ -60,17 +62,16 @@ void Function() bindAssistantIntents(
       container.read(sharedCaptureInboxProvider.notifier).receive(text);
 
   bool toSearch(String text) {
-    container.read(searchQueryProvider.notifier).setQuery(text);
+    container.read(assistantQuestionProvider.notifier).hand(text);
     return true;
   }
 
   QuickIntentResult decide(QuickIntent intent, Object? arguments) {
     if (intent.ownerTag != tag()) return QuickIntentResult.refused;
+    // The system asks for the unlock first; this is the second line.
+    final unlocked = arguments is Map && arguments['unlocked'] == true;
+    if (!unlocked) return QuickIntentResult.locked;
     final memory = intent.kind == QuickIntentKind.memory;
-    if (memory) {
-      final unlocked = arguments is Map && arguments['unlocked'] == true;
-      if (!unlocked) return QuickIntentResult.locked;
-    }
     final permission = memory
         ? AssistantPermission.memory
         : AssistantPermission.save;
@@ -103,6 +104,9 @@ void Function() bindAssistantIntents(
     if (call.method != 'intent') return null;
     // Erasing: no answer; the native side drops the intent.
     if (BackupLifecycle.isWiping) return null;
+    // The owner's permissions are not readable yet (early start): no
+    // answer, the native side tries the same intent again shortly.
+    if (!store.isOpen()) return null;
     final intent = QuickIntent.fromMessage(call.arguments);
     if (intent == null) return QuickIntentResult.invalid.name;
     return decide(intent, call.arguments).name;
@@ -113,9 +117,13 @@ void Function() bindAssistantIntents(
     if (revision == BackupLifecycle.revision) return;
     revision = BackupLifecycle.revision;
     gate.forget();
+    container.read(assistantQuestionProvider.notifier).drop();
   }
 
-  void erased() => gate.forget();
+  void erased() {
+    gate.forget();
+    container.read(assistantQuestionProvider.notifier).drop();
+  }
 
   BackupLifecycle.changes.addListener(ownerChanged);
   BackupLifecycle.erasureChanges.addListener(erased);

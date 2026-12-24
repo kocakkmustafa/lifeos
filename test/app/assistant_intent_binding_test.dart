@@ -15,7 +15,7 @@ import 'package:lifeos/core/services/home_widget_service.dart'
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/data/assistant/assistant_permission_store.dart';
-import 'package:lifeos/features/search/presentation/search_providers.dart';
+import 'package:lifeos/features/search/presentation/assistant_question.dart';
 import 'package:lifeos/features/today/domain/quick_intent.dart';
 import 'package:lifeos/features/today/domain/shared_capture_inbox.dart';
 
@@ -28,6 +28,7 @@ void main() {
   late ProviderContainer c;
   late Map<String, Map<String, dynamic>> meta;
   late AssistantPermissionStore store;
+  late bool boxOpen;
   late int ready;
   late List<String> opened;
   void Function()? unbind;
@@ -42,8 +43,9 @@ void main() {
       write: (data, {String? scope}) async {
         (meta[scope!] ??= {}).addAll(data);
       },
-      isOpen: () => true,
+      isOpen: () => boxOpen,
     );
+    boxOpen = true;
     ready = 0;
     opened = [];
     messenger.setMockMethodCallHandler(channel, (call) async {
@@ -114,7 +116,7 @@ void main() {
   };
 
   List<String> box() => c.read(sharedCaptureInboxProvider);
-  String query() => c.read(searchQueryProvider);
+  String? query() => c.read(assistantQuestionProvider)?.$2;
 
   test('off: nothing is bound, the native side never hears ready', () async {
     bind(on: false);
@@ -133,7 +135,7 @@ void main() {
     expect(await fromSiri(save('siri-0001', 'water')), 'notAllowed');
     expect(await fromSiri(ask('siri-0002', 'coffee')), 'notAllowed');
     expect(box(), isEmpty);
-    expect(query(), '');
+    expect(query(), isNull);
     expect(opened, ['settings', 'settings']);
   });
 
@@ -150,7 +152,7 @@ void main() {
     bind();
     await allow(AssistantPermission.save);
     expect(await fromSiri(ask('siri-0003', 'coffee')), 'notAllowed');
-    expect(query(), '');
+    expect(query(), isNull);
   });
 
   test('the memory permission does not allow a save', () async {
@@ -179,10 +181,51 @@ void main() {
     );
     final noFlag = ask('siri-0007', 'coffee')..remove('unlocked');
     expect(await fromSiri(noFlag), 'locked');
-    expect(query(), '');
+    expect(query(), isNull);
     expect(opened, isEmpty);
     // Unlocked later, the same id is answered once.
     expect(await fromSiri(ask('siri-0006', 'coffee')), 'accepted');
+  });
+
+  test('a locked phone: a save is not taken either', () async {
+    bind();
+    await allow(AssistantPermission.save);
+    final locked = save('siri-0020', 'water')..['unlocked'] = false;
+    expect(await fromSiri(locked), 'locked');
+    expect(box(), isEmpty);
+    expect(opened, isEmpty);
+  });
+
+  test(
+    'permissions not readable yet: no answer, a later try is taken',
+    () async {
+      bind();
+      await allow(AssistantPermission.save);
+      boxOpen = false;
+      expect(await fromSiri(save('siri-0021', 'water')), isNull);
+      expect(box(), isEmpty);
+      expect(opened, isEmpty);
+      boxOpen = true;
+      expect(await fromSiri(save('siri-0021', 'water')), 'accepted');
+      expect(box(), ['water']);
+    },
+  );
+
+  test('a held question goes with an account change or an erasure', () async {
+    bind();
+    await allow(AssistantPermission.memory);
+    await fromSiri(ask('siri-0022', 'coffee'));
+    expect(query(), 'coffee');
+    ScopeService.setCurrentUserId('user-b');
+    expect(query(), isNull);
+    ScopeService.setCurrentUserId('user-a');
+    await fromSiri(ask('siri-0023', 'tea'));
+    expect(query(), 'tea');
+    final gate = Completer<void>();
+    final wipe = BackupLifecycle.wipe(() => gate.future);
+    gate.complete();
+    await wipe;
+    expect(query(), isNull);
   });
 
   test('"what do you know about me" goes to the chat memory commands; '
@@ -218,7 +261,7 @@ void main() {
     bind(recordSearch: false);
     await allow(AssistantPermission.memory);
     expect(await fromSiri(ask('siri-0011', 'coffee')), 'notAllowed');
-    expect(query(), '');
+    expect(query(), isNull);
     expect(opened, isEmpty);
   });
 
@@ -231,7 +274,7 @@ void main() {
     expect(await fromSiri(ask('siri-0013', 'x', owner: other)), 'refused');
     expect(await fromSiri(save('siri-0014', 'x', owner: '')), 'refused');
     expect(box(), isEmpty);
-    expect(query(), '');
+    expect(query(), isNull);
     expect(opened, isEmpty);
   });
 
@@ -313,6 +356,10 @@ void main() {
     );
     expect(app, contains('string(forKey: "owner")'));
     expect(app, contains('if let bridge = current, bridge.ready {'));
+    // No Dart answer: the same intent again, for a minute at most.
+    expect(app, contains('guard !(answer is String) else { return }'));
+    expect(app, contains('self?.deliver(args, since: since)'));
+    expect(app, contains('private static let lifetime: TimeInterval = 60'));
     expect(app, contains('name: "lifeos.assistant"'));
     expect(kAssistantChannel.name, 'lifeos.assistant');
   });
