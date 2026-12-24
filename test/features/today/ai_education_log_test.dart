@@ -8,6 +8,7 @@
 //
 // L-033 dersi: bu kapı, düzeltmeyi geri alarak (eski insert'e dönerek)
 // sınandı — eklendiği gün kırıldığı doğrulandı.
+import '../../helpers/ai_answer_confirmed.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -28,23 +29,23 @@ void main() {
   tearDown(() => db.close());
 
   AiParseResult study({String? courseName, int minutes = 120}) => AiParseResult(
-        confidence: 0.9,
-        actions: [
-          AiAction(
-            type: 'education_log',
-            date: '2026-07-25',
-            data: {
-              'type': 'education_log',
-              'date': '2026-07-25',
-              'minutes_studied': minutes,
-              'course_name': ?courseName,
-            },
-          ),
-        ],
-      );
+    confidence: 0.9,
+    actions: [
+      AiAction(
+        type: 'education_log',
+        date: '2026-07-25',
+        data: {
+          'type': 'education_log',
+          'date': '2026-07-25',
+          'minutes_studied': minutes,
+          'course_name': ?courseName,
+        },
+      ),
+    ],
+  );
 
   test('konu adıyla gelen çalışma kaydı GERÇEKTEN kalıcı yazılır', () async {
-    final applied = await svc.apply(study(courseName: 'Matematik'));
+    final applied = await svc.applyConfirmed(study(courseName: 'Matematik'));
 
     expect(applied, 1, reason: 'sayaç yalnız gerçekten yazılanı saymalı');
     final logs = await db.select(db.studyDailyLogs).get();
@@ -59,8 +60,8 @@ void main() {
   });
 
   test('aynı konu ikinci kez → yeni kurs AÇILMAZ, aynısına yazılır', () async {
-    await svc.apply(study(courseName: 'Matematik'));
-    await svc.apply(study(courseName: 'matematik', minutes: 45));
+    await svc.applyConfirmed(study(courseName: 'Matematik'));
+    await svc.applyConfirmed(study(courseName: 'matematik', minutes: 45));
 
     final courses = await db.select(db.courses).get();
     expect(courses.length, 1, reason: 'ad eşleşmesi harf duyarsız');
@@ -69,13 +70,18 @@ void main() {
     expect(logs.map((l) => l.courseId).toSet().length, 1);
   });
 
-  test('konu adı YOKSA sessizce "oldu" denmez (uygulanmamış sayılır)',
-      () async {
-    final applied = await svc.apply(study());
+  test(
+    'konu adı YOKSA sessizce "oldu" denmez (uygulanmamış sayılır)',
+    () async {
+      final applied = await svc.applyConfirmed(study());
 
-    expect(applied, 0, reason: 'yazılamayan kayıt uygulanmış sayılamaz');
-    expect(await db.select(db.studyDailyLogs).get(), isEmpty);
-    expect(await db.select(db.courses).get(), isEmpty,
-        reason: 'adsız istekten uydurma kurs üretilmez');
-  });
+      expect(applied, 0, reason: 'yazılamayan kayıt uygulanmış sayılamaz');
+      expect(await db.select(db.studyDailyLogs).get(), isEmpty);
+      expect(
+        await db.select(db.courses).get(),
+        isEmpty,
+        reason: 'adsız istekten uydurma kurs üretilmez',
+      );
+    },
+  );
 }

@@ -556,8 +556,10 @@ void main() {
       },
     );
 
+    // L2-053: "yarın ..." bir plandır; yönlendirici onu karttan önce durdurur
+    // (eskiden pasif onaylı kart çıkıyordu). Gelecek gün kartı yukarıda.
     testWidgets(
-      'bugün seçili + "yarın market fişi 450 TL": hedef gelecek → onay pasif, depo değişmez',
+      'bugün seçili + "yarın market fişi 450 TL": plan → kart yok, depo değişmez',
       (t) async {
         final o = bellekOrtami();
         final y = KayitliYuzey();
@@ -565,18 +567,8 @@ void main() {
 
         await _yaz(t, 'yarın market fişi 450 TL');
 
-        final onayla = find.byKey(const ValueKey('nehir-onayla-1'));
-        await t.ensureVisible(onayla);
-        await t.pumpAndSettle();
-        expect(_dugme(t, onayla).onPressed, isNull);
-        expect(
-          t
-              .widget<Text>(find.byKey(const ValueKey('nehir-onay-gelecek-1')))
-              .data,
-          _b.futureMeasureNote,
-        );
-        await t.tap(onayla, warnIfMissed: false);
-        await settleAsync(t);
+        expect(find.byKey(const ValueKey('nehir-onayla-1')), findsNothing);
+        expect(find.text(_b.planNotSaved), findsOneWidget);
         expect(await _depo(t, o), isEmpty);
         expect(y.cagrilar, isEmpty);
       },

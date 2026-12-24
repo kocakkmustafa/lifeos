@@ -6064,7 +6064,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get settingsDeleteDialogBulletData =>
-      '• 앱이 온라인 계정과 동기화된 기록의 삭제를 요청하고, 게스트 영역과 다른 계정을 포함해 이 기기의 모든 데이터를 지웁니다. 이후 앱은 초기 설정부터 다시 시작합니다. 온라인 삭제가 확인되지 않으면 별도의 경고가 표시됩니다.';
+      '• 앱은 먼저 서버에 온라인 계정과 동기화된 기록의 삭제를 요청합니다. 서버가 삭제를 확인한 후에만 게스트 영역과 다른 계정을 포함해 이 기기의 모든 데이터를 지우고 설정부터 다시 시작합니다. 삭제에 실패하거나 확인할 수 없으면 이 기기의 기록은 아무것도 지워지지 않습니다(외부 데이터 서비스용으로 직접 입력한 키는 먼저 삭제됩니다). 무엇이 남아 있는지 보고 다시 시도할 수 있습니다.';
 
   @override
   String get settingsDeleteDialogBulletSubscription =>
@@ -6184,6 +6184,13 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get settingsMemoryCategoryRelationships => '관계';
+
+  @override
+  String get settingsMemoryLearning => '내 기록에서 배우기';
+
+  @override
+  String get settingsMemoryCategoryUnanswered =>
+      '아직 답하지 않았어요. 켜기 전까지 여기서는 아무것도 배우지 않아요.';
 
   @override
   String get settingsMemoryReset => '기억 초기화';
@@ -12226,7 +12233,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get legalPrivacyS5P4 =>
-      '• 계정 및 데이터 삭제 요청(설정 → 계정 작업 → 내 계정 영구 삭제 또는 웹 삭제 절차). 기기 내 결과만으로 원격 삭제가 입증되지는 않으므로 별도의 확인을 기다리세요. 삭제 확인 기록, 서비스 오류 로그, 보안·감사 기록 및 스토어 결제 내역은 운영상 또는 법적 필요에 따라 보관될 수 있습니다.';
+      '• 계정 및 데이터 삭제 요청(설정 → 계정 → 내 계정 영구 삭제 또는 웹 삭제 절차). 기기 내 결과만으로 원격 삭제가 입증되지는 않으므로 별도의 확인을 기다리세요. 삭제 확인 기록, 서비스 오류 로그, 보안·감사 기록 및 스토어 결제 내역은 운영상 또는 법적 필요에 따라 보관될 수 있습니다.';
 
   @override
   String get legalPrivacyS5P5 => '• 처리에 대한 이의 제기';
@@ -12323,7 +12330,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get legalTermsS7P1 =>
-      '이 약관을 위반하면 계정을 정지하거나 폐쇄할 권리가 있습니다. 언제든 계정을 직접 삭제할 수도 있습니다(설정 → 계정 작업 → 내 계정 영구 삭제).';
+      '이 약관을 위반하면 계정을 정지하거나 폐쇄할 권리가 있습니다. 언제든 계정을 직접 삭제할 수도 있습니다(설정 → 계정 → 내 계정 영구 삭제).';
 
   @override
   String get legalTermsS8Heading => '8. 준거법';
@@ -14728,6 +14735,9 @@ class AppLocalizationsKo extends AppLocalizations {
       '사진을 받았습니다. 이미지에서 기록을 읽는 기능은 아직 연결되지 않았습니다. 무엇인지 알려 주시면 기록하겠습니다.';
 
   @override
+  String get chatPhotoLost => '앱이 닫히기 전에 고른 사진을 보관하지 못했어요. 아직 필요하면 다시 골라 주세요.';
+
+  @override
   String get chatVoiceStart => '음성 입력';
 
   @override
@@ -16021,4 +16031,659 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get rk1Newer =>
       '이 코드는 더 새로운 버전의 LifeOS에서 만들어졌어요. 이 휴대전화의 앱을 업데이트하고 다시 시도해 주세요.';
+
+  @override
+  String get syncNeedsPairing =>
+      '계정에 이미 암호화된 데이터가 있습니다. 이 휴대폰에서 열려면 이미 동기화 중인 휴대폰에서 이 휴대폰을 승인하거나 복구 코드를 입력하세요. 아무것도 변경되거나 전송되지 않았습니다.';
+
+  @override
+  String get syncRootConflict =>
+      '이 휴대폰에는 계정과 다른 키가 있습니다. 아무것도 덮어쓰지 않도록 동기화를 멈췄습니다. 이 휴대폰의 데이터는 그대로 남아 있습니다.';
+
+  @override
+  String get pairingCompareTitle => '새 휴대폰을 추가할까요?';
+
+  @override
+  String pairingCompareBody(Object code, Object device) {
+    return '‘$device’에서 동기화된 데이터를 열려고 합니다. 그 휴대폰에도 같은 코드가 표시될 때만 허용하세요: $code';
+  }
+
+  @override
+  String get pairingRefusedUsed => '이 요청은 이미 사용되었습니다. 새 휴대폰에서 다시 시작하세요.';
+
+  @override
+  String get pairingRefusedExpired => '이 요청은 만료되었습니다. 새 휴대폰에서 다시 시작하세요.';
+
+  @override
+  String get pairingRefusedChanged =>
+      '이 요청의 내용이 바뀌어 아무것도 공유되지 않았습니다. 새 휴대폰에서 다시 시작하세요.';
+
+  @override
+  String get pairingRefusedForeign => '이 요청은 다른 계정의 요청입니다.';
+
+  @override
+  String get pairingRefusedRepeated => '이 휴대폰은 이미 동기화된 데이터에 접근할 수 있습니다.';
+
+  @override
+  String get pairingRefusedNotConfirmed => '코드가 확인되지 않아 아무것도 공유되지 않았습니다.';
+
+  @override
+  String get aiSourceFieldAmount => '금액';
+
+  @override
+  String get aiSourceFieldCurrency => '통화';
+
+  @override
+  String get aiSourceFieldUnit => '단위';
+
+  @override
+  String get aiSourceFieldType => '종류';
+
+  @override
+  String get aiSourceFieldPerson => '사람';
+
+  @override
+  String get aiSourceFieldDay => '날짜';
+
+  @override
+  String get aiSourceFieldTime => '시간';
+
+  @override
+  String aiSourceNotInText(String field) {
+    return '$field: 입력한 글에 없어요';
+  }
+
+  @override
+  String aiSourceConfirm(String field, String value) {
+    return '$field 확인: $value';
+  }
+
+  @override
+  String get aiSourceRefused => '저장하지 않아요: 이 부분은 어시스턴트에게 내리는 지시예요';
+
+  @override
+  String get routePlanNotSaved =>
+      '계획처럼 보여서 아무것도 저장하지 않았어요. 실제로 일어난 뒤에 다시 적어 주세요.';
+
+  @override
+  String get routeNegationNotSaved => '일어나지 않았다고 해서 아무것도 저장하지 않았어요.';
+
+  @override
+  String get routeChangeAsk =>
+      '이전 기록을 바꾸려면 그 기록을 열어 수정하거나 삭제해 주세요. 새로 저장한 것은 없어요.';
+
+  @override
+  String get routeQuestionOffline =>
+      'AI가 꺼져 있을 때는 질문에 답할 수 없어요. 질문에서는 아무것도 저장하지 않았어요.';
+
+  @override
+  String get storyWorkoutCardio => '유산소';
+
+  @override
+  String get storyWorkoutStretch => '스트레칭';
+
+  @override
+  String get storyWorkoutStrength => '근력';
+
+  @override
+  String get storyWorkoutOther => '기타 운동';
+
+  @override
+  String get storyMealBreakfast => '아침';
+
+  @override
+  String get storyMealLunch => '점심';
+
+  @override
+  String get storyMealDinner => '저녁';
+
+  @override
+  String get storyMealSnack => '간식';
+
+  @override
+  String get storyBodyWeight => '체중';
+
+  @override
+  String get storyBodyFat => '체지방률';
+
+  @override
+  String get storyBodyWaist => '허리';
+
+  @override
+  String get storyBodyHips => '엉덩이';
+
+  @override
+  String get storyBodyChest => '가슴';
+
+  @override
+  String get storyBodyNeck => '목';
+
+  @override
+  String get storyVitalsPulse => '맥박';
+
+  @override
+  String get storyVitalsRestingPulse => '안정 시 맥박';
+
+  @override
+  String get storyVitalsPressure => '혈압';
+
+  @override
+  String get srcStateNotConnected => '연결되지 않음';
+
+  @override
+  String get srcStateReading => '읽는 중…';
+
+  @override
+  String get srcStateOk => '읽음';
+
+  @override
+  String get srcStatePartial => '일부만 읽음: 허용되지 않은 유형이 있습니다';
+
+  @override
+  String get srcStateRefused => '접근 거부됨';
+
+  @override
+  String get srcStateRevoked => '접근 철회됨';
+
+  @override
+  String get srcStateCancelled => '취소됨';
+
+  @override
+  String get srcStateError => '읽을 수 없음';
+
+  @override
+  String get srcStatePaused => '일시 중지됨';
+
+  @override
+  String get srcNeverRead => '아직 읽지 않음';
+
+  @override
+  String srcLastRead(String time) {
+    return '마지막 읽기: $time';
+  }
+
+  @override
+  String srcCounts(int newCount, int known, int conflicts, int rejects) {
+    return '새 항목 $newCount · 이미 저장됨 $known · 확인 필요 $conflicts · 읽지 못함 $rejects';
+  }
+
+  @override
+  String srcUndone(int count) {
+    return '직접 취소한 항목: $count';
+  }
+
+  @override
+  String get srcReadNow => '지금 읽기';
+
+  @override
+  String get srcPause => '일시 중지';
+
+  @override
+  String get srcForget => '잊기';
+
+  @override
+  String get storyTrackerExists => '이 이름의 측정이 이미 있습니다. 새로 추가되는 것은 없습니다.';
+
+  @override
+  String get storyTrackerUnitDiffers => '이 이름의 측정은 다른 단위를 사용합니다. 단위를 확인하세요.';
+
+  @override
+  String get storyTrackerUnchecked => '지금은 측정을 읽을 수 없어 이 항목을 아직 추가할 수 없습니다.';
+
+  @override
+  String get storyTrackerLimit => '활성 측정 수에 도달했습니다. 다른 측정을 추가하려면 하나를 보관하세요.';
+
+  @override
+  String storyBubbleExample(String text) {
+    return '예시, 아무것도 저장되지 않음: $text';
+  }
+
+  @override
+  String get storyBubbleClose => '제안 닫기';
+
+  @override
+  String get stripSave => '저장';
+
+  @override
+  String get stripDrop => '버리기';
+
+  @override
+  String get stripFix => '수정';
+
+  @override
+  String get stripUndo => '실행 취소';
+
+  @override
+  String get stripSaveAgain => '다시 저장';
+
+  @override
+  String get stripSaved => '저장됨';
+
+  @override
+  String get stripSavedWithoutAsking => '묻지 않고 저장됨';
+
+  @override
+  String get stripDropped => '버림, 아무것도 저장하지 않음';
+
+  @override
+  String get stripUndone => '취소됨';
+
+  @override
+  String get stripRefused => '저장하지 않음: 이 값은 말씀하신 내용이 아니라 지시에서 나왔습니다.';
+
+  @override
+  String get stripFailed => '아직 저장되지 않았습니다. 다시 시도하세요. 두 번 저장되지 않습니다.';
+
+  @override
+  String get stripAsked => '말하지 않음';
+
+  @override
+  String stripCheckField(String field) {
+    return '$field 확인';
+  }
+
+  @override
+  String stripOtherReading(int n, int m) {
+    return '다른 해석 ($n/$m)';
+  }
+
+  @override
+  String stripAlreadySaved(String summary) {
+    return '이미 저장됨: $summary';
+  }
+
+  @override
+  String get stripKeepExisting => '저장된 것 유지';
+
+  @override
+  String get stripKeepBoth => '둘 다 유지';
+
+  @override
+  String get stripReplace => '바꾸기';
+
+  @override
+  String get stripCurrencyUnclear => '통화가 분명하지 않아 저장하지 않았습니다.';
+
+  @override
+  String stripFromSource(String source) {
+    return '$source에서';
+  }
+
+  @override
+  String get stripNoteDuplicate => '이미 한 번 저장되었습니다. 새로 저장하지 않았습니다.';
+
+  @override
+  String get stripNoteForeignOwner => '지금 다른 계정이 열려 있습니다. 아무것도 바뀌지 않았습니다.';
+
+  @override
+  String get stripNoteNoGate =>
+      '이 휴대폰에서는 여기서 저장하는 기능이 아직 준비되지 않았습니다. 아무것도 저장하지 않았습니다.';
+
+  @override
+  String get stripNoteInterfered => '저장 후 이 기록이 바뀌었습니다. 취소하지 않았습니다.';
+
+  @override
+  String get stripNoteExpired => '여기서 취소하기에는 너무 늦었습니다.';
+
+  @override
+  String get stripNoteRejected => '올바르지 않은 값이 있어 저장하지 않았습니다.';
+
+  @override
+  String get stripNoteNotUnderstood => '이해하지 못했습니다. 아무것도 저장하지 않았습니다.';
+
+  @override
+  String get stripKindExpense => '지출';
+
+  @override
+  String get stripKindMeasure => '측정';
+
+  @override
+  String get stripFieldAmount => '금액';
+
+  @override
+  String get stripFieldDay => '날짜';
+
+  @override
+  String get stripFieldTime => '시간';
+
+  @override
+  String get stripFieldValue => '값';
+
+  @override
+  String get stripFieldNote => '메모';
+
+  @override
+  String get stripCurrency => '통화';
+
+  @override
+  String get stripInvalid => '올바른 값이 아닙니다.';
+
+  @override
+  String get stripFixCancel => '취소';
+
+  @override
+  String get stripFixDone => '완료';
+
+  @override
+  String chatUndone(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '취소됨: 기록 $n개를 되돌렸습니다.',
+      one: '취소됨: 기록 1개를 되돌렸습니다.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get chatSendNoteAgain => '다시 보내기';
+
+  @override
+  String chatPendingMaybeSaved(String text) {
+    return '이 메모는 이미 저장되었을 수 있어요(저장 중에 앱이 닫혔어요): \"$text\". 확인한 뒤 다시 보내거나 삭제하세요.';
+  }
+
+  @override
+  String get stripKeepSeparately => '따로 두기';
+
+  @override
+  String storyFinanceRuleTitle(String pattern, String category) {
+    return '규칙: $pattern → $category';
+  }
+
+  @override
+  String storyFinanceRulePreview(int matching, int already) {
+    return '이 단어가 들어간 저장된 거래: $matching건. 이미 이 분류에 있음: $already건.';
+  }
+
+  @override
+  String storyFinanceRuleReview(int count) {
+    return '다른 분류에 있어 검토용으로 그대로 둔 항목: $count건';
+  }
+
+  @override
+  String get storyFinanceRuleNewOnly => '새 거래에만 이 분류가 붙습니다. 저장된 거래는 바뀌지 않습니다.';
+
+  @override
+  String get storyFinanceRuleNoPreview =>
+      '아직 저장되지 않았습니다. 먼저 이 규칙의 미리보기를 확인하세요.';
+
+  @override
+  String get storyFinanceRuleConflict =>
+      '이 단어는 이미 다른 분류로 갑니다. 먼저 규칙을 하나만 남기세요.';
+
+  @override
+  String get storyFinanceRuleTooGeneral =>
+      '가게나 메모의 단어를 적어 주세요. 모든 거래에 맞는 규칙은 만들지 않습니다.';
+
+  @override
+  String storyBudgetTitle(String category, String amount) {
+    return '예산: $category · 월 $amount';
+  }
+
+  @override
+  String get storyBudgetLimitOnly => '한도만 저장됩니다. 지출은 내 거래 내역에서 계산됩니다.';
+
+  @override
+  String get storyBudgetMonthOnly =>
+      '예산은 월 단위로 저장됩니다. 월 금액을 입력하세요. 대신 환산하지 않습니다.';
+
+  @override
+  String storyBudgetExists(String category) {
+    return '$category에는 이미 예산이 있습니다. 바꾸거나 유지하세요. 두 번째 예산은 만들지 않습니다.';
+  }
+
+  @override
+  String storyFinanceGoalTitle(String name, String amount) {
+    return '저축 목표: $name · $amount';
+  }
+
+  @override
+  String get storyFinanceGoalApart => '인생 목표가 아니라 돈 목표에 저장됩니다.';
+
+  @override
+  String storyFinanceGoalCurrencyKept(String currency) {
+    return '이 목표는 $currency(으)로 관리됩니다. 다른 통화로는 바꾸지 않으며 아무것도 환산하지 않습니다.';
+  }
+
+  @override
+  String storyFinanceGoalExists(String name) {
+    return '$name에는 이미 저축 목표가 있습니다. 바꾸거나 그대로 두세요. 두 번째는 만들지 않습니다.';
+  }
+
+  @override
+  String get storyCategoryExists => '이 이름의 카테고리가 이미 있습니다. 새로 추가되는 것은 없습니다.';
+
+  @override
+  String get storyCategoryUnchecked => '지금은 카테고리를 읽을 수 없어 이 항목을 아직 추가할 수 없습니다.';
+
+  @override
+  String get storyCategoryLimit =>
+      '활성 카테고리 수에 도달했습니다. 다른 카테고리를 추가하려면 하나를 보관하세요.';
+
+  @override
+  String get storyPlanCategoryNotFound =>
+      '이 이름의 카테고리가 없습니다. 계획은 이미 있는 카테고리에만 추가됩니다.';
+
+  @override
+  String get storyPlanUnchecked => '지금은 카테고리와 계획을 읽을 수 없어 이 계획을 아직 추가할 수 없습니다.';
+
+  @override
+  String get storyPlanExists => '이 계획이 이미 있습니다. 새로 추가되는 것은 없습니다.';
+
+  @override
+  String get settingsDeleteNotDoneTitle => '계정 삭제가 확인되지 않았습니다';
+
+  @override
+  String get settingsDeleteNotDoneBody =>
+      '서버에서 삭제하지 못했거나 삭제를 확인할 수 없습니다. 이 휴대폰의 기록은 지워지지 않았습니다. 외부 데이터 서비스용으로 직접 입력한 키만 삭제되었으니, 사용 중이라면 다시 추가하세요. 서버의 계정과 데이터도 아마 그대로 있을 것입니다. 단, 연결이 끊기거나 응답이 도착하기 전에 서버가 이미 전부 또는 일부를 삭제한 경우는 예외입니다. 나중에 다시 시도하세요. 계속 실패하면 지원팀에 문의하세요.';
+
+  @override
+  String get settingsDeleteUnconfirmedSnack =>
+      '삭제를 확인할 수 없습니다. 이 휴대폰의 데이터는 아직 남아 있지만, 다음에 앱을 시작할 때 지워질 수 있습니다. 다시 시도하세요. 외부 데이터 서비스를 위해 직접 입력한 키는 이미 삭제되었을 수 있습니다.';
+
+  @override
+  String get ageGateEraseGuestData => '이 휴대폰의 내 데이터 지우기';
+
+  @override
+  String get guestEraseDialogTitle => '이 휴대폰의 데이터 지우기';
+
+  @override
+  String get guestEraseDialogIntro =>
+      '로그인하지 않았으므로 삭제할 계정이 없습니다. 기록은 이 휴대폰에만 있습니다. 지우면:';
+
+  @override
+  String get guestEraseDialogBulletRecords =>
+      '• 이 휴대폰의 앱 기록과 외부 데이터 서비스를 위해 직접 입력한 키가 지워집니다.';
+
+  @override
+  String get guestEraseDialogBulletBackups =>
+      '• 이 휴대폰에 있는 앱 자체 백업도 지워질 수 있습니다.';
+
+  @override
+  String get guestEraseButton => '지우기';
+
+  @override
+  String get guestErasedSnack => '이 휴대폰의 기록을 지웠습니다.';
+
+  @override
+  String get guestEraseFailedSnack =>
+      '지우기가 완료되지 않았습니다. 데이터 일부가 이미 지워졌을 수 있습니다. 다시 시도하세요.';
+
+  @override
+  String get settingsDeleteOtherAccountNow =>
+      '지금 다른 계정으로 로그인되어 있어 삭제가 계속되지 않았습니다.';
+
+  @override
+  String storySubscriptionTitle(String name, String amount, String period) {
+    return '구독: $name · $amount / $period';
+  }
+
+  @override
+  String get storySubscriptionRenewal => '예정된 갱신이며 결제가 아닙니다. 지출로 계산하지 않습니다.';
+
+  @override
+  String storySubscriptionExists(String name) {
+    return '$name은(는) 이미 저장되어 있습니다. 금액과 날짜를 바꾸거나 그대로 두세요. 두 번째는 만들지 않습니다.';
+  }
+
+  @override
+  String get storySubscriptionNoDay => '결제일을 말하지 않았습니다. 입력할 때까지 비워 둡니다.';
+
+  @override
+  String get storyStudyTypeCourse => '강좌';
+
+  @override
+  String get storyStudyTypeBook => '책';
+
+  @override
+  String get storyStudyNameTooLong => '이름이 너무 깁니다. 80자 이하로 입력하세요.';
+
+  @override
+  String get srcErrSignRule => '이 명세서가 나가는 돈을 어떻게 표시하는지 선택하세요: 마이너스 또는 플러스.';
+
+  @override
+  String get srcErrCurrency => '이 명세서의 통화를 선택하세요.';
+
+  @override
+  String get srcErrEncrypted => '이 파일은 비밀번호로 보호되어 있습니다. 아무것도 읽지 않았습니다.';
+
+  @override
+  String get srcErrNotStatement => '이 파일을 명세서로 읽을 수 없습니다. 아무것도 바뀌지 않았습니다.';
+
+  @override
+  String get srcErrNoTextPdf => '이 PDF에는 텍스트가 없으며 스캔본으로 보입니다. 아무것도 읽지 않았습니다.';
+
+  @override
+  String get srcErrTooLarge => '이 파일은 너무 큽니다. 아무것도 읽지 않았습니다.';
+
+  @override
+  String get srcErrAccount => '이 명세서가 어느 계좌의 것인지 선택하세요.';
+
+  @override
+  String get srcErrDateOrder => '이 명세서의 날짜가 어떻게 쓰였는지 선택하세요: 일 먼저 또는 월 먼저.';
+
+  @override
+  String get storyTaskStateOpen => '할 일';
+
+  @override
+  String get storyTaskStateDone => '완료';
+
+  @override
+  String get storyTaskDayPast => '이 날짜는 작성한 날보다 이전입니다. 그날이나 그 이후 날짜를 선택하세요.';
+
+  @override
+  String get storyTaskDayWeek => '이 날짜는 말한 주에 속하지 않습니다. 그 주의 날짜를 선택하세요.';
+
+  @override
+  String get storyTaskCloseOnly => '열려 있는 할 일 중 하나를 끝내는 경우에만 저장됩니다.';
+
+  @override
+  String get recordsPdfButton => '읽기 쉬운 PDF 만들기';
+
+  @override
+  String get recordsPdfHint =>
+      '또는 모든 기록을 하나의 PDF로 받아 읽거나 인쇄하세요. 종류와 날짜별로 묶이며, 무료이고 암호화되지 않습니다. PDF의 제목은 영어이며 한국어 글자는 표시되지 않을 수 있습니다. ZIP 내보내기에는 모든 내용이 그대로 들어 있습니다.';
+
+  @override
+  String get recordsPdfExportRow => '모든 기록의 읽기 쉬운 PDF (무료)';
+
+  @override
+  String get recordsPdfTitle => '내 기록';
+
+  @override
+  String get recordsPdfFileIntro =>
+      '이 파일에는 LifeOS의 내 기록이 들어 있습니다. 암호화되어 있지 않으니 안전한 곳에 보관하세요.';
+
+  @override
+  String recordsPdfCreatedOn(String date) {
+    return '만든 날짜 $date';
+  }
+
+  @override
+  String get recordsPdfContents => '목차';
+
+  @override
+  String recordsPdfRecordCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '기록 $count개',
+      one: '기록 $count개',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recordsPdfGroupProfile => '프로필';
+
+  @override
+  String get recordsPdfGroupToday => '하루, 메모, 요약';
+
+  @override
+  String get recordsPdfGroupRoutines => '루틴과 습관';
+
+  @override
+  String get recordsPdfGroupGoals => '목표';
+
+  @override
+  String get recordsPdfGroupHealth => '건강';
+
+  @override
+  String get recordsPdfGroupNutrition => '영양';
+
+  @override
+  String get recordsPdfGroupEducation => '학습';
+
+  @override
+  String get recordsPdfGroupFinance => '돈';
+
+  @override
+  String get recordsPdfGroupBelongings => '소지품과 차량';
+
+  @override
+  String get recordsPdfGroupMemory => '기억';
+
+  @override
+  String get recordsPdfGroupRecords => '기록';
+
+  @override
+  String get recordsPdfGroupSettings => '설정';
+
+  @override
+  String get recordsPdfGroupHistory => '기록 내역과 보관된 사본';
+
+  @override
+  String get recordsPdfGroupOther => '기타 기록';
+
+  @override
+  String get recordsPdfNoDate => '날짜 없음';
+
+  @override
+  String get recordsPdfDeleted => '삭제됨';
+
+  @override
+  String get recordsPdfNotInFile => '이 파일에 없음';
+
+  @override
+  String get recordsPdfBinary => '파일 내용 (ZIP 내보내기에 있음)';
+
+  @override
+  String get recordsPdfUnreadableValue => '읽을 수 없음 (ZIP 내보내기에 있음)';
+
+  @override
+  String get recordsPdfUnmapped => '이 종류들은 아직 자리가 없습니다. 기록은 \"기타 기록\"에 있습니다:';
+
+  @override
+  String get recordsPdfIncomplete => '이 종류들은 읽을 수 없어 이 파일에 없습니다:';
+
+  @override
+  String get recordsPdfYes => '예';
+
+  @override
+  String get recordsPdfNo => '아니요';
+
+  @override
+  String get recordsPdfScriptNote =>
+      '일부 텍스트는 이 PDF가 그릴 수 없는 문자를 사용합니다. 읽기 쉬운 ZIP 내보내기에는 그대로 들어 있습니다.';
 }

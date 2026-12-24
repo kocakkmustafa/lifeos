@@ -56,6 +56,7 @@ class OwnerKey(unittest.TestCase):
         with replay.Replay(replay.server_tools()) as db:
             db.migrate(until=BEFORE)
             db.sql(f"insert into auth.users (id) values ('{A}'), ('{B}')")
+            db.sql(f"insert into auth.sessions (id, user_id) values (\'{A}\', \'{A}\'), (\'{B}\', \'{B}\')")
             db.sql(put(A, "gen_random_uuid()", 500))
             db.sql(put(B, "gen_random_uuid()", 500))
             db.sql(put(A, SHARED, 1))
@@ -110,6 +111,7 @@ class OwnerKey(unittest.TestCase):
             # A record deleted before the draft comes: the draft stamps it.
             owner = "eeeeeeee-0000-0000-0000-0000000000ee"
             db.sql(f"insert into auth.users (id) values ('{owner}')")
+            db.sql(f"insert into auth.sessions (id, user_id) values (\'{owner}\', \'{owner}\')")
             db.sql(f"begin; set local request.jwt.claim.sub = '{owner}';"
                    " insert into public.encrypted_sync_records (id, user_id, record_type, schema_version, key_version,"
                    " nonce_b64, ciphertext_b64, content_hash, device_id, updated_at, deleted_at) values"

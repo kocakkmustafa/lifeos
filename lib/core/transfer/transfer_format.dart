@@ -394,6 +394,7 @@ abstract final class TransferFormat {
     _requireCode(code);
     final memory = <String, Uint8List>{};
     final created = <File>[];
+    IOSink? sink;
     RandomAccessFile? raf;
     try {
       raf = await package.open();
@@ -499,7 +500,6 @@ abstract final class TransferFormat {
       var lastSeen = first.wasLast;
       var index = 0;
       var remainingInEntry = entries.isEmpty ? 0 : entries.first.size;
-      IOSink? sink;
       BytesBuilder? mem;
       var isOpen = false;
       digest.Digest? finished;
@@ -598,6 +598,11 @@ abstract final class TransferFormat {
     } catch (_) {
       try {
         await raf?.close();
+      } catch (_) {}
+      // Closed before the delete: a file still being opened would otherwise
+      // be created again after it.
+      try {
+        await sink?.close();
       } catch (_) {}
       for (final file in created) {
         try {

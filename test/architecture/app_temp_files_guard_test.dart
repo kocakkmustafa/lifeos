@@ -133,6 +133,7 @@ const Set<String> _noUserFiles = {
   'supabase_flutter',
   'table_calendar',
   'timeago',
+  'timezone',
   'url_launcher',
   'uuid',
   'webview_flutter',

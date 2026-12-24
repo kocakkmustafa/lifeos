@@ -113,7 +113,7 @@ $f$;
 CREATE FUNCTION _su_probe.login(p_user uuid, p_amr jsonb, p_extra jsonb DEFAULT '{}') RETURNS void
 LANGUAGE sql AS $f$
   SELECT set_config('request.jwt.claims',
-    (jsonb_build_object('sub', p_user, 'role', 'authenticated')
+    (jsonb_build_object('sub', p_user, 'role', 'authenticated', 'session_id', p_user)
      || CASE WHEN p_amr IS NULL THEN '{}'::jsonb ELSE jsonb_build_object('amr', p_amr) END
      || p_extra)::text, true)
 $f$;
@@ -321,11 +321,12 @@ BEGIN
     RAISE EXCEPTION 'sync_recovery_wrappers must have exactly a select, an insert and a delete policy';
   END IF;
   -- L2-223: besides them only the restrictive stop switch of sync, which can only
-  -- narrow (service_stop_contract.sql checks its expression).
-  IF (SELECT array_agg(polname || ' ' || polcmd::text) FROM pg_policy
+  -- narrow (service_stop_contract.sql checks its expression); L2-124: and the
+  -- restrictive sign-in rule (final_rights_contract.sql lists its expression).
+  IF (SELECT array_agg(polname || ' ' || polcmd::text ORDER BY polname) FROM pg_policy
        WHERE polrelid = 'public.sync_recovery_wrappers'::regclass AND NOT polpermissive)
-     IS DISTINCT FROM ARRAY['sync_stop *'] THEN
-    RAISE EXCEPTION 'sync_recovery_wrappers must have no restrictive policy but sync_stop';
+     IS DISTINCT FROM ARRAY['sync_sign_in *', 'sync_stop *'] THEN
+    RAISE EXCEPTION 'sync_recovery_wrappers must have no restrictive policy but sync_sign_in and sync_stop';
   END IF;
 END
 $catalog$;
@@ -343,6 +344,7 @@ INSERT INTO auth.users(id) VALUES
   ('92140000-0000-0000-0000-0000000000b5'),
   ('92140000-0000-0000-0000-0000000000b6'),
   ('92140000-0000-0000-0000-0000000000b7');
+INSERT INTO auth.sessions (id, user_id) SELECT u.id, u.id FROM auth.users u ON CONFLICT (id) DO NOTHING;
 -- The guard (correctly) refuses to create a row without a verifier, so the
 -- legacy fixture is written with triggers bypassed (superuser, rolled back).
 SET LOCAL session_replication_role = replica;
@@ -592,6 +594,8 @@ BEGIN
   -- 8 rows, anonymous session with the right proof → LS401 (4b before the cap).
   PERFORM _su_probe.login(u, _su_probe.amr('password', 300), '{"is_anonymous":true}');
   PERFORM _su_probe.denied(_su_probe.ins(_su_probe.tuple(9, v9, _su_probe.proof('b4-8'))), 'LS401');
+  -- L2-124: an anonymous sign-in reads nothing either; count as the owner.
+  PERFORM _su_probe.fresh(u);
   SELECT count(*) INTO n FROM public.sync_recovery_wrappers;
   IF n <> 8 THEN RAISE EXCEPTION 'cap: account b4 must hold 8 rows, holds %', n; END IF;
 END

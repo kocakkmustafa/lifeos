@@ -18,6 +18,8 @@ import 'package:lifeos/data/repositories/journaled_transaction.dart';
 import 'package:lifeos/data/repositories/tracker_entry_gate_writer.dart';
 import 'package:lifeos/data/repositories/tracker_hive_executor.dart';
 import 'package:lifeos/data/repositories/write_gate_startup.dart';
+import 'package:lifeos/data/write_families/families_044.dart';
+import 'package:lifeos/data/write_families/families_077.dart';
 import 'package:lifeos/data/write_families/registry.dart';
 import 'package:lifeos/domain/write_gate/inverse_cipher.dart';
 import 'package:lifeos/domain/write_gate/journaled_write.dart';
@@ -68,8 +70,12 @@ class WriteGateRuntime {
       journal: journal,
       // LIFE-099c2b4: izci kutuları (kapsamlı hedef) TrackerHiveExecutor'da;
       // geri kalan hive hedefleri HiveDataExecutor'a devredilir.
-      data: TrackerHiveExecutor(
-        others: HiveDataExecutor(openBox: EncryptedBoxOpener.open<String>),
+      data: wrapExecutor077(
+        wrapExecutor044(
+          TrackerHiveExecutor(
+            others: HiveDataExecutor(openBox: EncryptedBoxOpener.open<String>),
+          ),
+        ),
       ),
       inverseCipher: AesGcmInverseCipher.fromLocalDataKey(),
     );

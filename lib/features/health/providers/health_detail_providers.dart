@@ -163,6 +163,9 @@ final trainingEntriesProvider =
 /// v1'in `vitals` anahtarı yazarı olmayan bir anahtardı; bunlar
 /// `saveBiometric` ile yazılan gerçek kayıtlar.
 const kVitalMetricKeys = <String>[
+  // L2-078: a pulse said in the chat without "at rest" (never counted as a
+  // resting one).
+  'heart_rate',
   'resting_hr',
   'hrv_rmssd',
   'systolic_bp',

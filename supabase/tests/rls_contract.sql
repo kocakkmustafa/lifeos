@@ -109,7 +109,11 @@ INSERT INTO _excluded VALUES
   ('sync_recovery_wrappers',
    'Column-grant-only table (INSERT per column, no UPDATE grant or policy; DELETE only for superseded generations): this file''s generic probe needs table-level UPDATE for every _spec table, so it cannot express it. Covered by sync_recovery_contract.sql (same tool/rls_contract_check.sh run): exact table/column privileges, owner/cross-user/anon/forged-owner, immutability, cap, cascade.'),
   ('sync_pairing_sessions',
-   'Column-grant-only state machine (approve once, consume once, server-decided lifetime, no client DELETE). Covered by sync_recovery_contract.sql (same tool/rls_contract_check.sh run), including blind (column-free WHERE) cross-user UPDATEs.');
+   'Column-grant-only state machine (approve once, consume once, server-decided lifetime, no client DELETE). Covered by sync_recovery_contract.sql (same tool/rls_contract_check.sh run), including blind (column-free WHERE) cross-user UPDATEs.'),
+  ('sync_root_claims',
+   'Insert-once table (SELECT and per-column INSERT, no UPDATE or DELETE for clients): the generic probe needs table-level UPDATE. Covered by tool/tests/test_sync_root_and_pairing.py with parallel sessions: cross-user read and insert, immutability, one claim per account, cascade.'),
+  ('sync_access',
+   'Read-only for clients (SELECT own; no INSERT, UPDATE or DELETE right; written only by sync_end_other_sign_ins()): the generic probe needs table-level UPDATE. Covered by tool/tests/test_sync_sign_in.py with parallel sessions: cross-user read, no client write, the fresh-sign-in rule, cascade.');
 
 DO $contract$
 DECLARE
@@ -306,6 +310,14 @@ BEGIN
                           -- with the rights of the account. EXECUTE and the policy
                           -- are asserted in service_stop_contract.sql.
                           'service_open', 'sync_open',
+                          -- L2-124: sync_sign_in_ok reads only the asking sign-in
+                          -- (auth.sessions, auth.users, its own sync_access row) and
+                          -- answers true or refuses, for the restrictive policy
+                          -- sync_sign_in; sync_end_other_sign_ins writes only the
+                          -- caller's own sync_access row (auth.uid()), after a
+                          -- sign-in of the last ten minutes. No argument. Both are
+                          -- proven in tool/tests/test_sync_sign_in.py.
+                          'sync_sign_in_ok', 'sync_end_other_sign_ins',
                           -- L2-113: both AI budgets, what they have used and the
                           -- level noted; amounts only, no account, no argument, one
                           -- fixed SELECT. The two tables it reads are closed to
@@ -536,6 +548,7 @@ BEGIN
     (attacker, '00000000-0000-0000-0000-000000000000', 'authenticated',
      'authenticated', 'attacker@rls.test', 'x', now(), now())
   ON CONFLICT (id) DO NOTHING;
+  INSERT INTO auth.sessions (id, user_id) SELECT u.id, u.id FROM auth.users u ON CONFLICT (id) DO NOTHING;
 
   -- Parents before children: an entry names its tracker or category.
   SELECT array_agg(tbl ORDER BY tbl = 'tracker_entries', tbl),
@@ -554,7 +567,7 @@ BEGIN
   -- probe ACLs; it says nothing about shipped product table/column grants.
   SET LOCAL ROLE authenticated;
   PERFORM set_config('request.jwt.claims',
-    json_build_object('sub', victim, 'role', 'authenticated')::text, true);
+    json_build_object('sub', victim, 'role', 'authenticated', 'session_id', victim)::text, true);
 
   FOR i IN 1 .. array_length(tbls, 1) LOOP
     EXECUTE format('SELECT count(*) FROM public.%I WHERE user_id = %L', tbls[i], victim)
@@ -570,7 +583,7 @@ BEGIN
   -- 3) CROSS-USER READ -----------------------------------------------------
   SET LOCAL ROLE authenticated;
   PERFORM set_config('request.jwt.claims',
-    json_build_object('sub', attacker, 'role', 'authenticated')::text, true);
+    json_build_object('sub', attacker, 'role', 'authenticated', 'session_id', attacker)::text, true);
 
   FOR i IN 1 .. array_length(tbls, 1) LOOP
     EXECUTE format('SELECT count(*) FROM public.%I', tbls[i]) INTO n;

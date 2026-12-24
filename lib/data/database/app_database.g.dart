@@ -28942,7 +28942,8 @@ class LegacyHoldRow extends DataClass implements Insertable<LegacyHoldRow> {
   /// Row id (a uuid), so the hold can be named in an export and a reader.
   final String id;
 
-  /// Whose value it is; `''` like any bare row (see [OwnedRows]).
+  /// Whose value it is; `''` = unclaimed: never adopted, shown or deleted
+  /// with an account ([OwnedRows.unclaimedStays]). Writers name the owner.
   final String ownerRef;
   final String sourceRef;
 
@@ -29238,6 +29239,784 @@ class LegacyHoldsCompanion extends UpdateCompanion<LegacyHoldRow> {
   }
 }
 
+class $LegacyCopyRunsTable extends LegacyCopyRuns
+    with TableInfo<$LegacyCopyRunsTable, LegacyCopyRunRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $LegacyCopyRunsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _runIdMeta = const VerificationMeta('runId');
+  @override
+  late final GeneratedColumn<String> runId = GeneratedColumn<String>(
+    'run_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _storeMeta = const VerificationMeta('store');
+  @override
+  late final GeneratedColumn<String> store = GeneratedColumn<String>(
+    'store',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _ownerRefMeta = const VerificationMeta(
+    'ownerRef',
+  );
+  @override
+  late final GeneratedColumn<String> ownerRef = GeneratedColumn<String>(
+    'owner_ref',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _codecVersionMeta = const VerificationMeta(
+    'codecVersion',
+  );
+  @override
+  late final GeneratedColumn<int> codecVersion = GeneratedColumn<int>(
+    'codec_version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _lastKeyMeta = const VerificationMeta(
+    'lastKey',
+  );
+  @override
+  late final GeneratedColumn<String> lastKey = GeneratedColumn<String>(
+    'last_key',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _copiedCountMeta = const VerificationMeta(
+    'copiedCount',
+  );
+  @override
+  late final GeneratedColumn<int> copiedCount = GeneratedColumn<int>(
+    'copied_count',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _refusedCountMeta = const VerificationMeta(
+    'refusedCount',
+  );
+  @override
+  late final GeneratedColumn<int> refusedCount = GeneratedColumn<int>(
+    'refused_count',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _digestMeta = const VerificationMeta('digest');
+  @override
+  late final GeneratedColumn<String> digest = GeneratedColumn<String>(
+    'digest',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _sumsMeta = const VerificationMeta('sums');
+  @override
+  late final GeneratedColumn<String> sums = GeneratedColumn<String>(
+    'sums',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _differenceMeta = const VerificationMeta(
+    'difference',
+  );
+  @override
+  late final GeneratedColumn<String> difference = GeneratedColumn<String>(
+    'difference',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _finishedAtMeta = const VerificationMeta(
+    'finishedAt',
+  );
+  @override
+  late final GeneratedColumn<int> finishedAt = GeneratedColumn<int>(
+    'finished_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    runId,
+    store,
+    name,
+    ownerRef,
+    codecVersion,
+    lastKey,
+    copiedCount,
+    refusedCount,
+    digest,
+    sums,
+    difference,
+    finishedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'legacy_copy_runs';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<LegacyCopyRunRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('run_id')) {
+      context.handle(
+        _runIdMeta,
+        runId.isAcceptableOrUnknown(data['run_id']!, _runIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_runIdMeta);
+    }
+    if (data.containsKey('store')) {
+      context.handle(
+        _storeMeta,
+        store.isAcceptableOrUnknown(data['store']!, _storeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_storeMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('owner_ref')) {
+      context.handle(
+        _ownerRefMeta,
+        ownerRef.isAcceptableOrUnknown(data['owner_ref']!, _ownerRefMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_ownerRefMeta);
+    }
+    if (data.containsKey('codec_version')) {
+      context.handle(
+        _codecVersionMeta,
+        codecVersion.isAcceptableOrUnknown(
+          data['codec_version']!,
+          _codecVersionMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_codecVersionMeta);
+    }
+    if (data.containsKey('last_key')) {
+      context.handle(
+        _lastKeyMeta,
+        lastKey.isAcceptableOrUnknown(data['last_key']!, _lastKeyMeta),
+      );
+    }
+    if (data.containsKey('copied_count')) {
+      context.handle(
+        _copiedCountMeta,
+        copiedCount.isAcceptableOrUnknown(
+          data['copied_count']!,
+          _copiedCountMeta,
+        ),
+      );
+    }
+    if (data.containsKey('refused_count')) {
+      context.handle(
+        _refusedCountMeta,
+        refusedCount.isAcceptableOrUnknown(
+          data['refused_count']!,
+          _refusedCountMeta,
+        ),
+      );
+    }
+    if (data.containsKey('digest')) {
+      context.handle(
+        _digestMeta,
+        digest.isAcceptableOrUnknown(data['digest']!, _digestMeta),
+      );
+    }
+    if (data.containsKey('sums')) {
+      context.handle(
+        _sumsMeta,
+        sums.isAcceptableOrUnknown(data['sums']!, _sumsMeta),
+      );
+    }
+    if (data.containsKey('difference')) {
+      context.handle(
+        _differenceMeta,
+        difference.isAcceptableOrUnknown(data['difference']!, _differenceMeta),
+      );
+    }
+    if (data.containsKey('finished_at')) {
+      context.handle(
+        _finishedAtMeta,
+        finishedAt.isAcceptableOrUnknown(data['finished_at']!, _finishedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  LegacyCopyRunRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LegacyCopyRunRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      runId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}run_id'],
+      )!,
+      store: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}store'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      ownerRef: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}owner_ref'],
+      )!,
+      codecVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}codec_version'],
+      )!,
+      lastKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}last_key'],
+      ),
+      copiedCount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}copied_count'],
+      )!,
+      refusedCount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}refused_count'],
+      )!,
+      digest: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}digest'],
+      ),
+      sums: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sums'],
+      ),
+      difference: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}difference'],
+      ),
+      finishedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}finished_at'],
+      ),
+    );
+  }
+
+  @override
+  $LegacyCopyRunsTable createAlias(String alias) {
+    return $LegacyCopyRunsTable(attachedDatabase, alias);
+  }
+}
+
+class LegacyCopyRunRow extends DataClass
+    implements Insertable<LegacyCopyRunRow> {
+  /// `'<run_id>|<store>|<name>|<owner_ref>'`.
+  final String id;
+  final String runId;
+  final String store;
+  final String name;
+
+  /// Owner of the counted values (`''` = unclaimed), or `'*'` for the
+  /// cursor row of the source. Never written from the active account.
+  final String ownerRef;
+  final int codecVersion;
+
+  /// Cursor after the last finished batch (cursor row only).
+  final String? lastKey;
+  final int copiedCount;
+
+  /// Values the codec could not hold without loss: not copied, reported.
+  final int refusedCount;
+
+  /// SHA-256 of the old values at the reconcile.
+  final String? digest;
+
+  /// Sums per currency of a money source at the reconcile (JSON).
+  final String? sums;
+
+  /// First difference found by the reconcile; null = equal. A difference
+  /// blocks the handover of this owner (L2-047).
+  final String? difference;
+
+  /// UTC epoch ms; null while the run is open.
+  final int? finishedAt;
+  const LegacyCopyRunRow({
+    required this.id,
+    required this.runId,
+    required this.store,
+    required this.name,
+    required this.ownerRef,
+    required this.codecVersion,
+    this.lastKey,
+    required this.copiedCount,
+    required this.refusedCount,
+    this.digest,
+    this.sums,
+    this.difference,
+    this.finishedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['run_id'] = Variable<String>(runId);
+    map['store'] = Variable<String>(store);
+    map['name'] = Variable<String>(name);
+    map['owner_ref'] = Variable<String>(ownerRef);
+    map['codec_version'] = Variable<int>(codecVersion);
+    if (!nullToAbsent || lastKey != null) {
+      map['last_key'] = Variable<String>(lastKey);
+    }
+    map['copied_count'] = Variable<int>(copiedCount);
+    map['refused_count'] = Variable<int>(refusedCount);
+    if (!nullToAbsent || digest != null) {
+      map['digest'] = Variable<String>(digest);
+    }
+    if (!nullToAbsent || sums != null) {
+      map['sums'] = Variable<String>(sums);
+    }
+    if (!nullToAbsent || difference != null) {
+      map['difference'] = Variable<String>(difference);
+    }
+    if (!nullToAbsent || finishedAt != null) {
+      map['finished_at'] = Variable<int>(finishedAt);
+    }
+    return map;
+  }
+
+  LegacyCopyRunsCompanion toCompanion(bool nullToAbsent) {
+    return LegacyCopyRunsCompanion(
+      id: Value(id),
+      runId: Value(runId),
+      store: Value(store),
+      name: Value(name),
+      ownerRef: Value(ownerRef),
+      codecVersion: Value(codecVersion),
+      lastKey: lastKey == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastKey),
+      copiedCount: Value(copiedCount),
+      refusedCount: Value(refusedCount),
+      digest: digest == null && nullToAbsent
+          ? const Value.absent()
+          : Value(digest),
+      sums: sums == null && nullToAbsent ? const Value.absent() : Value(sums),
+      difference: difference == null && nullToAbsent
+          ? const Value.absent()
+          : Value(difference),
+      finishedAt: finishedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(finishedAt),
+    );
+  }
+
+  factory LegacyCopyRunRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LegacyCopyRunRow(
+      id: serializer.fromJson<String>(json['id']),
+      runId: serializer.fromJson<String>(json['runId']),
+      store: serializer.fromJson<String>(json['store']),
+      name: serializer.fromJson<String>(json['name']),
+      ownerRef: serializer.fromJson<String>(json['ownerRef']),
+      codecVersion: serializer.fromJson<int>(json['codecVersion']),
+      lastKey: serializer.fromJson<String?>(json['lastKey']),
+      copiedCount: serializer.fromJson<int>(json['copiedCount']),
+      refusedCount: serializer.fromJson<int>(json['refusedCount']),
+      digest: serializer.fromJson<String?>(json['digest']),
+      sums: serializer.fromJson<String?>(json['sums']),
+      difference: serializer.fromJson<String?>(json['difference']),
+      finishedAt: serializer.fromJson<int?>(json['finishedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'runId': serializer.toJson<String>(runId),
+      'store': serializer.toJson<String>(store),
+      'name': serializer.toJson<String>(name),
+      'ownerRef': serializer.toJson<String>(ownerRef),
+      'codecVersion': serializer.toJson<int>(codecVersion),
+      'lastKey': serializer.toJson<String?>(lastKey),
+      'copiedCount': serializer.toJson<int>(copiedCount),
+      'refusedCount': serializer.toJson<int>(refusedCount),
+      'digest': serializer.toJson<String?>(digest),
+      'sums': serializer.toJson<String?>(sums),
+      'difference': serializer.toJson<String?>(difference),
+      'finishedAt': serializer.toJson<int?>(finishedAt),
+    };
+  }
+
+  LegacyCopyRunRow copyWith({
+    String? id,
+    String? runId,
+    String? store,
+    String? name,
+    String? ownerRef,
+    int? codecVersion,
+    Value<String?> lastKey = const Value.absent(),
+    int? copiedCount,
+    int? refusedCount,
+    Value<String?> digest = const Value.absent(),
+    Value<String?> sums = const Value.absent(),
+    Value<String?> difference = const Value.absent(),
+    Value<int?> finishedAt = const Value.absent(),
+  }) => LegacyCopyRunRow(
+    id: id ?? this.id,
+    runId: runId ?? this.runId,
+    store: store ?? this.store,
+    name: name ?? this.name,
+    ownerRef: ownerRef ?? this.ownerRef,
+    codecVersion: codecVersion ?? this.codecVersion,
+    lastKey: lastKey.present ? lastKey.value : this.lastKey,
+    copiedCount: copiedCount ?? this.copiedCount,
+    refusedCount: refusedCount ?? this.refusedCount,
+    digest: digest.present ? digest.value : this.digest,
+    sums: sums.present ? sums.value : this.sums,
+    difference: difference.present ? difference.value : this.difference,
+    finishedAt: finishedAt.present ? finishedAt.value : this.finishedAt,
+  );
+  LegacyCopyRunRow copyWithCompanion(LegacyCopyRunsCompanion data) {
+    return LegacyCopyRunRow(
+      id: data.id.present ? data.id.value : this.id,
+      runId: data.runId.present ? data.runId.value : this.runId,
+      store: data.store.present ? data.store.value : this.store,
+      name: data.name.present ? data.name.value : this.name,
+      ownerRef: data.ownerRef.present ? data.ownerRef.value : this.ownerRef,
+      codecVersion: data.codecVersion.present
+          ? data.codecVersion.value
+          : this.codecVersion,
+      lastKey: data.lastKey.present ? data.lastKey.value : this.lastKey,
+      copiedCount: data.copiedCount.present
+          ? data.copiedCount.value
+          : this.copiedCount,
+      refusedCount: data.refusedCount.present
+          ? data.refusedCount.value
+          : this.refusedCount,
+      digest: data.digest.present ? data.digest.value : this.digest,
+      sums: data.sums.present ? data.sums.value : this.sums,
+      difference: data.difference.present
+          ? data.difference.value
+          : this.difference,
+      finishedAt: data.finishedAt.present
+          ? data.finishedAt.value
+          : this.finishedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LegacyCopyRunRow(')
+          ..write('id: $id, ')
+          ..write('runId: $runId, ')
+          ..write('store: $store, ')
+          ..write('name: $name, ')
+          ..write('ownerRef: $ownerRef, ')
+          ..write('codecVersion: $codecVersion, ')
+          ..write('lastKey: $lastKey, ')
+          ..write('copiedCount: $copiedCount, ')
+          ..write('refusedCount: $refusedCount, ')
+          ..write('digest: $digest, ')
+          ..write('sums: $sums, ')
+          ..write('difference: $difference, ')
+          ..write('finishedAt: $finishedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    runId,
+    store,
+    name,
+    ownerRef,
+    codecVersion,
+    lastKey,
+    copiedCount,
+    refusedCount,
+    digest,
+    sums,
+    difference,
+    finishedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LegacyCopyRunRow &&
+          other.id == this.id &&
+          other.runId == this.runId &&
+          other.store == this.store &&
+          other.name == this.name &&
+          other.ownerRef == this.ownerRef &&
+          other.codecVersion == this.codecVersion &&
+          other.lastKey == this.lastKey &&
+          other.copiedCount == this.copiedCount &&
+          other.refusedCount == this.refusedCount &&
+          other.digest == this.digest &&
+          other.sums == this.sums &&
+          other.difference == this.difference &&
+          other.finishedAt == this.finishedAt);
+}
+
+class LegacyCopyRunsCompanion extends UpdateCompanion<LegacyCopyRunRow> {
+  final Value<String> id;
+  final Value<String> runId;
+  final Value<String> store;
+  final Value<String> name;
+  final Value<String> ownerRef;
+  final Value<int> codecVersion;
+  final Value<String?> lastKey;
+  final Value<int> copiedCount;
+  final Value<int> refusedCount;
+  final Value<String?> digest;
+  final Value<String?> sums;
+  final Value<String?> difference;
+  final Value<int?> finishedAt;
+  final Value<int> rowid;
+  const LegacyCopyRunsCompanion({
+    this.id = const Value.absent(),
+    this.runId = const Value.absent(),
+    this.store = const Value.absent(),
+    this.name = const Value.absent(),
+    this.ownerRef = const Value.absent(),
+    this.codecVersion = const Value.absent(),
+    this.lastKey = const Value.absent(),
+    this.copiedCount = const Value.absent(),
+    this.refusedCount = const Value.absent(),
+    this.digest = const Value.absent(),
+    this.sums = const Value.absent(),
+    this.difference = const Value.absent(),
+    this.finishedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  LegacyCopyRunsCompanion.insert({
+    required String id,
+    required String runId,
+    required String store,
+    required String name,
+    required String ownerRef,
+    required int codecVersion,
+    this.lastKey = const Value.absent(),
+    this.copiedCount = const Value.absent(),
+    this.refusedCount = const Value.absent(),
+    this.digest = const Value.absent(),
+    this.sums = const Value.absent(),
+    this.difference = const Value.absent(),
+    this.finishedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       runId = Value(runId),
+       store = Value(store),
+       name = Value(name),
+       ownerRef = Value(ownerRef),
+       codecVersion = Value(codecVersion);
+  static Insertable<LegacyCopyRunRow> custom({
+    Expression<String>? id,
+    Expression<String>? runId,
+    Expression<String>? store,
+    Expression<String>? name,
+    Expression<String>? ownerRef,
+    Expression<int>? codecVersion,
+    Expression<String>? lastKey,
+    Expression<int>? copiedCount,
+    Expression<int>? refusedCount,
+    Expression<String>? digest,
+    Expression<String>? sums,
+    Expression<String>? difference,
+    Expression<int>? finishedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (runId != null) 'run_id': runId,
+      if (store != null) 'store': store,
+      if (name != null) 'name': name,
+      if (ownerRef != null) 'owner_ref': ownerRef,
+      if (codecVersion != null) 'codec_version': codecVersion,
+      if (lastKey != null) 'last_key': lastKey,
+      if (copiedCount != null) 'copied_count': copiedCount,
+      if (refusedCount != null) 'refused_count': refusedCount,
+      if (digest != null) 'digest': digest,
+      if (sums != null) 'sums': sums,
+      if (difference != null) 'difference': difference,
+      if (finishedAt != null) 'finished_at': finishedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  LegacyCopyRunsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? runId,
+    Value<String>? store,
+    Value<String>? name,
+    Value<String>? ownerRef,
+    Value<int>? codecVersion,
+    Value<String?>? lastKey,
+    Value<int>? copiedCount,
+    Value<int>? refusedCount,
+    Value<String?>? digest,
+    Value<String?>? sums,
+    Value<String?>? difference,
+    Value<int?>? finishedAt,
+    Value<int>? rowid,
+  }) {
+    return LegacyCopyRunsCompanion(
+      id: id ?? this.id,
+      runId: runId ?? this.runId,
+      store: store ?? this.store,
+      name: name ?? this.name,
+      ownerRef: ownerRef ?? this.ownerRef,
+      codecVersion: codecVersion ?? this.codecVersion,
+      lastKey: lastKey ?? this.lastKey,
+      copiedCount: copiedCount ?? this.copiedCount,
+      refusedCount: refusedCount ?? this.refusedCount,
+      digest: digest ?? this.digest,
+      sums: sums ?? this.sums,
+      difference: difference ?? this.difference,
+      finishedAt: finishedAt ?? this.finishedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (runId.present) {
+      map['run_id'] = Variable<String>(runId.value);
+    }
+    if (store.present) {
+      map['store'] = Variable<String>(store.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (ownerRef.present) {
+      map['owner_ref'] = Variable<String>(ownerRef.value);
+    }
+    if (codecVersion.present) {
+      map['codec_version'] = Variable<int>(codecVersion.value);
+    }
+    if (lastKey.present) {
+      map['last_key'] = Variable<String>(lastKey.value);
+    }
+    if (copiedCount.present) {
+      map['copied_count'] = Variable<int>(copiedCount.value);
+    }
+    if (refusedCount.present) {
+      map['refused_count'] = Variable<int>(refusedCount.value);
+    }
+    if (digest.present) {
+      map['digest'] = Variable<String>(digest.value);
+    }
+    if (sums.present) {
+      map['sums'] = Variable<String>(sums.value);
+    }
+    if (difference.present) {
+      map['difference'] = Variable<String>(difference.value);
+    }
+    if (finishedAt.present) {
+      map['finished_at'] = Variable<int>(finishedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LegacyCopyRunsCompanion(')
+          ..write('id: $id, ')
+          ..write('runId: $runId, ')
+          ..write('store: $store, ')
+          ..write('name: $name, ')
+          ..write('ownerRef: $ownerRef, ')
+          ..write('codecVersion: $codecVersion, ')
+          ..write('lastKey: $lastKey, ')
+          ..write('copiedCount: $copiedCount, ')
+          ..write('refusedCount: $refusedCount, ')
+          ..write('digest: $digest, ')
+          ..write('sums: $sums, ')
+          ..write('difference: $difference, ')
+          ..write('finishedAt: $finishedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -29323,6 +30102,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $RecordsTable records = $RecordsTable(this);
   late final $RecordOutboxTable recordOutbox = $RecordOutboxTable(this);
   late final $LegacyHoldsTable legacyHolds = $LegacyHoldsTable(this);
+  late final $LegacyCopyRunsTable legacyCopyRuns = $LegacyCopyRunsTable(this);
   late final Index idxWriteJournalsStatus = Index(
     'idx_write_journals_status',
     'CREATE INDEX idx_write_journals_status ON write_journals (status)',
@@ -29389,6 +30169,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     records,
     recordOutbox,
     legacyHolds,
+    legacyCopyRuns,
     idxWriteJournalsStatus,
     idxWriteJournalsOwnerRecord,
     idxRecordsOwnerKind,
@@ -47240,6 +48021,383 @@ typedef $$LegacyHoldsTableProcessedTableManager =
       LegacyHoldRow,
       PrefetchHooks Function()
     >;
+typedef $$LegacyCopyRunsTableCreateCompanionBuilder =
+    LegacyCopyRunsCompanion Function({
+      required String id,
+      required String runId,
+      required String store,
+      required String name,
+      required String ownerRef,
+      required int codecVersion,
+      Value<String?> lastKey,
+      Value<int> copiedCount,
+      Value<int> refusedCount,
+      Value<String?> digest,
+      Value<String?> sums,
+      Value<String?> difference,
+      Value<int?> finishedAt,
+      Value<int> rowid,
+    });
+typedef $$LegacyCopyRunsTableUpdateCompanionBuilder =
+    LegacyCopyRunsCompanion Function({
+      Value<String> id,
+      Value<String> runId,
+      Value<String> store,
+      Value<String> name,
+      Value<String> ownerRef,
+      Value<int> codecVersion,
+      Value<String?> lastKey,
+      Value<int> copiedCount,
+      Value<int> refusedCount,
+      Value<String?> digest,
+      Value<String?> sums,
+      Value<String?> difference,
+      Value<int?> finishedAt,
+      Value<int> rowid,
+    });
+
+class $$LegacyCopyRunsTableFilterComposer
+    extends Composer<_$AppDatabase, $LegacyCopyRunsTable> {
+  $$LegacyCopyRunsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get runId => $composableBuilder(
+    column: $table.runId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get store => $composableBuilder(
+    column: $table.store,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get ownerRef => $composableBuilder(
+    column: $table.ownerRef,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get codecVersion => $composableBuilder(
+    column: $table.codecVersion,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get lastKey => $composableBuilder(
+    column: $table.lastKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get copiedCount => $composableBuilder(
+    column: $table.copiedCount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get refusedCount => $composableBuilder(
+    column: $table.refusedCount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get digest => $composableBuilder(
+    column: $table.digest,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sums => $composableBuilder(
+    column: $table.sums,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get difference => $composableBuilder(
+    column: $table.difference,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get finishedAt => $composableBuilder(
+    column: $table.finishedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$LegacyCopyRunsTableOrderingComposer
+    extends Composer<_$AppDatabase, $LegacyCopyRunsTable> {
+  $$LegacyCopyRunsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get runId => $composableBuilder(
+    column: $table.runId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get store => $composableBuilder(
+    column: $table.store,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get ownerRef => $composableBuilder(
+    column: $table.ownerRef,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get codecVersion => $composableBuilder(
+    column: $table.codecVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get lastKey => $composableBuilder(
+    column: $table.lastKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get copiedCount => $composableBuilder(
+    column: $table.copiedCount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get refusedCount => $composableBuilder(
+    column: $table.refusedCount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get digest => $composableBuilder(
+    column: $table.digest,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sums => $composableBuilder(
+    column: $table.sums,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get difference => $composableBuilder(
+    column: $table.difference,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get finishedAt => $composableBuilder(
+    column: $table.finishedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$LegacyCopyRunsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $LegacyCopyRunsTable> {
+  $$LegacyCopyRunsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get runId =>
+      $composableBuilder(column: $table.runId, builder: (column) => column);
+
+  GeneratedColumn<String> get store =>
+      $composableBuilder(column: $table.store, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get ownerRef =>
+      $composableBuilder(column: $table.ownerRef, builder: (column) => column);
+
+  GeneratedColumn<int> get codecVersion => $composableBuilder(
+    column: $table.codecVersion,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get lastKey =>
+      $composableBuilder(column: $table.lastKey, builder: (column) => column);
+
+  GeneratedColumn<int> get copiedCount => $composableBuilder(
+    column: $table.copiedCount,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get refusedCount => $composableBuilder(
+    column: $table.refusedCount,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get digest =>
+      $composableBuilder(column: $table.digest, builder: (column) => column);
+
+  GeneratedColumn<String> get sums =>
+      $composableBuilder(column: $table.sums, builder: (column) => column);
+
+  GeneratedColumn<String> get difference => $composableBuilder(
+    column: $table.difference,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get finishedAt => $composableBuilder(
+    column: $table.finishedAt,
+    builder: (column) => column,
+  );
+}
+
+class $$LegacyCopyRunsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $LegacyCopyRunsTable,
+          LegacyCopyRunRow,
+          $$LegacyCopyRunsTableFilterComposer,
+          $$LegacyCopyRunsTableOrderingComposer,
+          $$LegacyCopyRunsTableAnnotationComposer,
+          $$LegacyCopyRunsTableCreateCompanionBuilder,
+          $$LegacyCopyRunsTableUpdateCompanionBuilder,
+          (
+            LegacyCopyRunRow,
+            BaseReferences<
+              _$AppDatabase,
+              $LegacyCopyRunsTable,
+              LegacyCopyRunRow
+            >,
+          ),
+          LegacyCopyRunRow,
+          PrefetchHooks Function()
+        > {
+  $$LegacyCopyRunsTableTableManager(
+    _$AppDatabase db,
+    $LegacyCopyRunsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$LegacyCopyRunsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$LegacyCopyRunsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$LegacyCopyRunsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> runId = const Value.absent(),
+                Value<String> store = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String> ownerRef = const Value.absent(),
+                Value<int> codecVersion = const Value.absent(),
+                Value<String?> lastKey = const Value.absent(),
+                Value<int> copiedCount = const Value.absent(),
+                Value<int> refusedCount = const Value.absent(),
+                Value<String?> digest = const Value.absent(),
+                Value<String?> sums = const Value.absent(),
+                Value<String?> difference = const Value.absent(),
+                Value<int?> finishedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => LegacyCopyRunsCompanion(
+                id: id,
+                runId: runId,
+                store: store,
+                name: name,
+                ownerRef: ownerRef,
+                codecVersion: codecVersion,
+                lastKey: lastKey,
+                copiedCount: copiedCount,
+                refusedCount: refusedCount,
+                digest: digest,
+                sums: sums,
+                difference: difference,
+                finishedAt: finishedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String runId,
+                required String store,
+                required String name,
+                required String ownerRef,
+                required int codecVersion,
+                Value<String?> lastKey = const Value.absent(),
+                Value<int> copiedCount = const Value.absent(),
+                Value<int> refusedCount = const Value.absent(),
+                Value<String?> digest = const Value.absent(),
+                Value<String?> sums = const Value.absent(),
+                Value<String?> difference = const Value.absent(),
+                Value<int?> finishedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => LegacyCopyRunsCompanion.insert(
+                id: id,
+                runId: runId,
+                store: store,
+                name: name,
+                ownerRef: ownerRef,
+                codecVersion: codecVersion,
+                lastKey: lastKey,
+                copiedCount: copiedCount,
+                refusedCount: refusedCount,
+                digest: digest,
+                sums: sums,
+                difference: difference,
+                finishedAt: finishedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$LegacyCopyRunsTable, LegacyCopyRunRow>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $LegacyCopyRunsTable,
+                    LegacyCopyRunRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$LegacyCopyRunsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $LegacyCopyRunsTable,
+      LegacyCopyRunRow,
+      $$LegacyCopyRunsTableFilterComposer,
+      $$LegacyCopyRunsTableOrderingComposer,
+      $$LegacyCopyRunsTableAnnotationComposer,
+      $$LegacyCopyRunsTableCreateCompanionBuilder,
+      $$LegacyCopyRunsTableUpdateCompanionBuilder,
+      (
+        LegacyCopyRunRow,
+        BaseReferences<_$AppDatabase, $LegacyCopyRunsTable, LegacyCopyRunRow>,
+      ),
+      LegacyCopyRunRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -47348,4 +48506,6 @@ class $AppDatabaseManager {
       $$RecordOutboxTableTableManager(_db, _db.recordOutbox);
   $$LegacyHoldsTableTableManager get legacyHolds =>
       $$LegacyHoldsTableTableManager(_db, _db.legacyHolds);
+  $$LegacyCopyRunsTableTableManager get legacyCopyRuns =>
+      $$LegacyCopyRunsTableTableManager(_db, _db.legacyCopyRuns);
 }

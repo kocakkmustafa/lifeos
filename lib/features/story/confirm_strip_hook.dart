@@ -1,0 +1,107 @@
+/// L2-054 — the strip on a surface: the hook a surface calls right after
+/// routeMessage ([StorySurface.onRouted]) and the host widget that shows the
+/// strip and sets the hook while it is on screen. Used only while the story
+/// slice is on; nothing here writes (writes happen on choose in the strip).
+library;
+
+import 'package:flutter/widgets.dart';
+import 'package:lifeos/application/story/no_confirm.dart' show StoryReading;
+import 'package:lifeos/domain/routing/message_router.dart';
+import 'package:lifeos/domain/story/story_pipeline.dart';
+import 'package:lifeos/domain/story/story_types.dart';
+import 'package:lifeos/features/story/confirm_strip.dart';
+import 'package:lifeos/features/story/confirm_strip_view.dart';
+import 'package:lifeos/features/story/story_surface.dart';
+import 'package:uuid/uuid.dart';
+
+/// Makes the [StoryInput] of a sent text for [ownerRef].
+typedef StoryInputOf = StoryInput Function(String text, String ownerRef);
+
+/// The hook: the parts some kind takes go to [strip] as open items; the
+/// answer is the text of the record parts no kind took ('' when every part
+/// was taken, null when the strip took nothing).
+StoryRoutedHook confirmStripHook({
+  required ConfirmStrip strip,
+  required String Function() ownerRefNow,
+  required StoryInputOf inputOf,
+  DateTime Function()? clock,
+}) => (RoutedMessage routed, String text) async {
+  if (strip.kinds.all.isEmpty) return null;
+  final owner = ownerRefNow();
+  final items = proposeStory(
+    inputOf(text, owner),
+    strip.kinds.all,
+    now: (clock ?? DateTime.now)(),
+  );
+  if (items.isEmpty) return null;
+  // Read by the rule path from the words alone (no model rows).
+  await strip.add(items, ownerRef: owner, reading: StoryReading.words);
+  final taken = {
+    for (final i in items)
+      if (i.proposal.partIndex >= 0) i.proposal.partIndex,
+  };
+  if (taken.isEmpty) return null;
+  return untakenText(routed, taken) ?? '';
+};
+
+/// A typed input: a new id at send (a raw draft id of L2-056 replaces it).
+StoryInput typedStoryInput(
+  String text,
+  String ownerRef, {
+  required String? appLanguage,
+  String? profileCurrency,
+  DateTime? now,
+  String? inputId,
+}) => StoryInput(
+  inputId: inputId ?? const Uuid().v4(),
+  text: text.trim(),
+  ownerRef: ownerRef,
+  writtenAt: now ?? DateTime.now(),
+  appLanguage: appLanguage,
+  profileCurrency: profileCurrency,
+  // A date like 03/04 is asked, never guessed.
+  dayFirst: null,
+);
+
+/// Shows [strip] and sets [StorySurface.onRouted] while it is mounted; takes
+/// the hook away again only when it is still its own.
+class ConfirmStripHost extends StatefulWidget {
+  const ConfirmStripHost({
+    super.key,
+    required this.strip,
+    required this.ownerRefNow,
+    required this.inputOf,
+  });
+
+  final ConfirmStrip strip;
+  final String Function() ownerRefNow;
+  final StoryInputOf inputOf;
+
+  @override
+  State<ConfirmStripHost> createState() => _ConfirmStripHostState();
+}
+
+class _ConfirmStripHostState extends State<ConfirmStripHost> {
+  StoryRoutedHook? _hook;
+
+  @override
+  void initState() {
+    super.initState();
+    _hook = confirmStripHook(
+      strip: widget.strip,
+      ownerRefNow: widget.ownerRefNow,
+      inputOf: (t, o) => widget.inputOf(t, o),
+    );
+    StorySurface.onRouted = _hook;
+  }
+
+  @override
+  void dispose() {
+    if (identical(StorySurface.onRouted, _hook)) StorySurface.onRouted = null;
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      ConfirmStripView(strip: widget.strip, ownerRefNow: widget.ownerRefNow);
+}

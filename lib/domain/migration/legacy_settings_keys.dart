@@ -58,6 +58,7 @@ const Map<String, List<String>> kLegacyPartKeys = {
     'okrMetricLinks',
     'habitLogs',
     'habitStacks',
+    'story_origins',
     'providerCredentialDenied',
     'providerCredentialAccountBinding',
     'hydrationGoalMl',
@@ -68,6 +69,9 @@ const Map<String, List<String>> kLegacyPartKeys = {
     'reviewPromptCount',
     'gemmaDownloadConsentV1',
     'debugPremiumOverride',
+    'source_status',
+    'story_bubbles_closed',
+    'import_undo',
   ],
   'app_meta#device_marks': [
     'schemaVersion',

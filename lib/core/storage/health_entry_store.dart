@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:hive_ce/hive.dart';
 
+import 'package:lifeos/core/security/encrypted_box_opener.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/capture_erase_intents.dart';
 import 'package:lifeos/core/storage/guest_data_claim.dart';
@@ -26,6 +27,11 @@ class HealthEntryStore {
   static const Set<String> metaFlagKeys = {flagKey, adoptedByKey};
 
   static String key(String scope, String id) => '$scope::$id';
+
+  /// The box of the day records, encrypted; the open one when there is one.
+  static Future<Box<Map>> open() async => Hive.isBoxOpen(boxName)
+      ? Hive.box<Map>(boxName)
+      : await EncryptedBoxOpener.open<Map>(boxName);
 
   /// [box] içinde yalnız [scope]'a ait anahtarlar. Silmesi başlamış ama
   /// bitmemiş kayıt (YENİ-66c) sıradan kayıt gibi listelenmez.

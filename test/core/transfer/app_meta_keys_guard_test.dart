@@ -156,6 +156,8 @@ void main() {
       'okrMetricLinks',
       'habitLogs',
       'habitStacks',
+      // L2-063: kaydın geldiği cümle.
+      'story_origins',
       // YENİ-10g: sağlayıcı kimlik bilgisi defteri.
       'providerCredentialDenied',
       'providerCredentialAccountBinding',
@@ -168,6 +170,12 @@ void main() {
       'reviewPromptCount',
       'gemmaDownloadConsentV1',
       'debugPremiumOverride',
+      // L2-151: status rows of the sources.
+      'source_status',
+      // L2-066: kapatılan öneri balonları.
+      'story_bubbles_closed',
+      // L2-161: undo plans of import runs.
+      'import_undo',
     };
     expect(written.intersection(personal), isEmpty);
     // Şifreli kutunun anahtar kümesi bu listeyle birebir aynı.

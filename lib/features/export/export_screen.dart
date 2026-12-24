@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/services.dart';
+import 'package:go_router/go_router.dart';
 
 import 'package:lifeos/core/error/app_failure_message.dart';
 import 'package:lifeos/features/common/state_view.dart';
@@ -63,6 +64,14 @@ class _ExportScreenState extends ConsumerState<ExportScreen> {
                     .setFormat(ExportFormat.json),
               ),
             ],
+          ),
+          // L2-049: all records as a readable PDF, free, next to CSV/JSON.
+          const SizedBox(height: 8),
+          LifeRow(
+            key: const ValueKey('export-records-pdf-row'),
+            title: l10n.recordsPdfExportRow,
+            divider: false,
+            onTap: () => context.push('/settings/export-all'),
           ),
           const SizedBox(height: 16),
           BenDSectionLabel(l10n.exportSectionCategory),

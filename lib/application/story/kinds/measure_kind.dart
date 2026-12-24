@@ -1,0 +1,502 @@
+/// L2-062 — the measure kind: water, sleep, caffeine, steps, mood and a
+/// generic workout said in a story become ONE proposal each, with its value
+/// in the unit the screens keep and its day. A missing value, a mood outside
+/// 1 to 5 and an open day are asked; nothing is guessed.
+library;
+
+import 'package:lifeos/application/story/story_kind_support.dart';
+import 'package:lifeos/domain/capture/capture_candidate.dart'
+    show CandidateKind, CaptureCandidate;
+import 'package:lifeos/domain/capture/capture_candidate_days.dart';
+import 'package:lifeos/domain/capture/capture_candidate_parser.dart';
+import 'package:lifeos/domain/compute/quick_capture_parser.dart'
+    show CaptureType;
+import 'package:lifeos/domain/model_check/model_answer_sources.dart';
+import 'package:lifeos/domain/routing/message_router.dart';
+import 'package:lifeos/domain/story/story_kind.dart';
+import 'package:lifeos/domain/story/story_totals.dart';
+import 'package:lifeos/domain/story/story_types.dart';
+import 'package:lifeos/domain/write_gate/write_types.dart';
+
+/// The measures of this kind, with the unit the screens keep.
+enum MeasureType {
+  water('ml', ValueUnit.ml, CaptureType.water),
+  sleep('h', ValueUnit.hours, CaptureType.sleep),
+  caffeine('count', ValueUnit.count, CaptureType.caffeine),
+  steps('steps', ValueUnit.count, CaptureType.steps),
+  mood('score', ValueUnit.score, CaptureType.mood),
+  workout('min', ValueUnit.minutes, CaptureType.workout);
+
+  const MeasureType(this.unit, this.valueUnit, this.captureType);
+  final String unit;
+  final ValueUnit valueUnit;
+  final CaptureType captureType;
+
+  static MeasureType? ofCandidate(CandidateKind k) => switch (k) {
+    CandidateKind.water => water,
+    CandidateKind.sleep => sleep,
+    CandidateKind.caffeine => caffeine,
+    CandidateKind.steps => steps,
+    CandidateKind.mood => mood,
+    CandidateKind.workout => workout,
+    _ => null,
+  };
+
+  /// The conversion that turns the written number into the kept unit when
+  /// they differ.
+  SourceConversion get conversion => switch (this) {
+    water => SourceConversion.litresToMl,
+    sleep => SourceConversion.minutesToHours,
+    workout => SourceConversion.hoursToMinutes,
+    _ => SourceConversion.wordsToNumber,
+  };
+}
+
+class MeasureProposal extends Proposal {
+  const MeasureProposal({
+    required this.partIndex,
+    required this.span,
+    required this.type,
+    required this.value,
+    required this.day,
+    required this.writtenAt,
+    this.raw = '',
+    this.dayPhrase,
+    this.storyText = '',
+  });
+
+  @override
+  String get kindId => MeasureKind.kindId;
+  @override
+  final int partIndex;
+  @override
+  final SourceSpan span;
+  final MeasureType type;
+  final SourcedField value;
+  final SourcedField day;
+  final DateTime writtenAt;
+  final String raw;
+  final String? dayPhrase;
+  final String storyText;
+
+  Quantity? get quantity => value.value as Quantity?;
+  String? get dayValue => day.value as String?;
+
+  @override
+  List<SourcedField> get fields => [value, day];
+
+  @override
+  CaptureDayPart? get dayPart => raw.isEmpty
+      ? null
+      : (
+          raw: raw,
+          record: true,
+          document: false,
+          ahead: false,
+          sleep: type == MeasureType.sleep,
+        );
+
+  @override
+  Proposal withDay(ResolvedDay day) => _copy(
+    day: storyDayField(
+      day,
+      writtenAt: writtenAt,
+      text: storyText,
+      near: span.start,
+      phrase: dayPhrase,
+    ),
+  );
+
+  @override
+  Proposal withField(String key, Object? value) {
+    // A value of the wrong type is never kept: the field is asked again.
+    SourcedField fix(SourcedField f, bool ok) => SourcedField(
+      key: f.key,
+      spec: f.spec,
+      value: ok ? value : null,
+      conversion: SourceConversion.confirmed,
+      checkFields: f.checkFields,
+    );
+    return switch (key) {
+      'value' => _copy(value: fix(this.value, value is Quantity)),
+      'day' => _copy(day: fix(day, value is String)),
+      _ => throw ArgumentError.value(key, 'key'),
+    };
+  }
+
+  MeasureProposal _copy({SourcedField? value, SourcedField? day}) =>
+      MeasureProposal(
+        partIndex: partIndex,
+        span: span,
+        type: type,
+        value: value ?? this.value,
+        day: day ?? this.day,
+        writtenAt: writtenAt,
+        raw: raw,
+        dayPhrase: dayPhrase,
+        storyText: storyText,
+      );
+
+  @override
+  Map<String, Object?> toJson() => {
+    'kind': kindId,
+    'type': type.name,
+    'part': partIndex,
+    'span': [span.start, span.end],
+    'value': quantity == null
+        ? null
+        : {'value': quantity!.value, 'unit': quantity!.unit},
+    'day': dayValue,
+  };
+}
+
+/// The one journaled write of a day entry (health and tracker family). The
+/// Hive store needs `GateWrites.hive` with an idempotency key that returns
+/// the journal id (wish W1 of requests/L2-038.md); until it is bound the
+/// writer answers noGate.
+abstract interface class MeasureEntryPort {
+  /// ONE journaled write with [c.key] as idempotency key into the scope of
+  /// [c.ownerRef]; the result carries the journal id. Refused with error
+  /// [kMeasureForeignOwner] when the active scope is not [c.ownerRef]'s and
+  /// [kMeasureNoGate] when no gate is bound.
+  Future<WriteResult> writeEntry(
+    KindWriteContext c, {
+    required MeasureType type,
+    required Quantity value,
+    required String day,
+  });
+
+  /// Water of the day (ml) or sleep of the night (h), read by the functions
+  /// the Today health tiles use.
+  Future<Map<String, num>> total(String ownerRef, String day, MeasureType t);
+}
+
+/// The error of a write refused because the active scope is not the owner's.
+const kMeasureForeignOwner = 'owner';
+
+/// The error of a write refused because no gate is bound.
+const kMeasureNoGate = 'no_gate';
+
+abstract final class MeasureEntryPorts {
+  static MeasureEntryPort? current;
+}
+
+class MeasureWriter implements KindWriter {
+  MeasureWriter([this._port]);
+  final MeasureEntryPort? _port;
+
+  @override
+  Future<KindWriteResult> write(Proposal p, KindWriteContext c) async {
+    final port = _port ?? MeasureEntryPorts.current;
+    if (port == null) return const KindWriteResult(StoryWriteStatus.noGate);
+    if (p is! MeasureProposal) {
+      return const KindWriteResult(StoryWriteStatus.rejected, error: 'kind');
+    }
+    final q = p.quantity, day = p.dayValue;
+    if (q == null || day == null) {
+      return const KindWriteResult(StoryWriteStatus.rejected, error: 'asked');
+    }
+    final r = await port.writeEntry(c, type: p.type, value: q, day: day);
+    if (r.status == WriteStatus.rejected) {
+      if (r.error == kMeasureForeignOwner) {
+        return const KindWriteResult(StoryWriteStatus.foreignOwner);
+      }
+      if (r.error == kMeasureNoGate) {
+        return const KindWriteResult(StoryWriteStatus.noGate);
+      }
+    }
+    return storyResultOf(r, c.recordId);
+  }
+
+  /// A day entry has no derived rows.
+  @override
+  Future<void> settle(String ownerRef, String day) async {}
+}
+
+class MeasureTotal implements KindTotal {
+  MeasureTotal(this.type, [this._port]);
+  final MeasureType type;
+  final MeasureEntryPort? _port;
+
+  @override
+  String get key => type == MeasureType.water ? 'water.day' : 'sleep.night';
+
+  @override
+  Future<Map<String, num>> read(TotalQuery q) async {
+    final port = _port ?? MeasureEntryPorts.current;
+    return port == null ? const {} : port.total(q.ownerRef, q.day, type);
+  }
+}
+
+class MeasureKind implements StoryKind {
+  MeasureKind({this._port, this.release = KindRelease.off});
+
+  static const kindId = 'measure';
+  final MeasureEntryPort? _port;
+
+  @override
+  String get id => kindId;
+  @override
+  int get version => 1;
+  @override
+  final KindRelease release;
+  @override
+  Set<MessageRoute> get routes => const {MessageRoute.record};
+  @override
+  Set<String> get replaces => const {};
+
+  @override
+  late final KindWriter writer = MeasureWriter(_port);
+
+  @override
+  late final List<KindTotal> totals = [
+    MeasureTotal(MeasureType.water, _port),
+    MeasureTotal(MeasureType.sleep, _port),
+  ];
+
+  @override
+  List<Proposal> propose(StoryPart part, StoryContext ctx) {
+    final cands = parseCaptureCandidates(
+      part.text,
+      now: ctx.now,
+      dayFirst: ctx.input.dayFirst,
+      languageCode: part.language,
+    );
+    final out = <Proposal>[];
+    var from = 0;
+    for (final c in cands) {
+      final type = MeasureType.ofCandidate(c.kind);
+      if (type == null) continue;
+      final at = part.start < 0 ? -1 : placeOf(part.text, c.raw, from);
+      if (at >= 0) from = at + c.raw.length;
+      // A reading the context put in doubt is never placed: every field is
+      // asked.
+      final low = c.provenance.confidence <= CaptureCandidate.contextDoubt;
+      out.add(_fromCandidate(c, type, part, low ? -1 : at, ctx));
+    }
+    return out;
+  }
+
+  MeasureProposal _fromCandidate(
+    CaptureCandidate c,
+    MeasureType type,
+    StoryPart part,
+    int at,
+    StoryContext ctx,
+  ) {
+    final input = ctx.input;
+    final placed = part.start >= 0 && at >= 0;
+    if (!placed) {
+      return MeasureProposal(
+        partIndex: part.index,
+        span: const SourceSpan(0, 0),
+        type: type,
+        value: _askedValue(type),
+        day: const SourcedField(
+          key: 'day',
+          spec: DaySpec(),
+          checkFields: {SourceField.day},
+        ),
+        writtenAt: input.writtenAt,
+      );
+    }
+    final start = part.start + at;
+    final span = SourceSpan(start, start + c.raw.length);
+    final v = captureAmountSure(c, languageCode: part.language)
+        ? c.amount
+        : null;
+    final ok = v != null && v.isFinite && v > 0 && _inRange(type, v);
+    // A converted value points at the number as written ("2" of "2 litre"
+    // for 2000 ml); a value no number reads as gets the whole words.
+    final w = ok ? _writtenAs(type, v) : null;
+    final place = !ok
+        ? null
+        : w != null && !readsAsWritten(c.raw, v) && readsAsWritten(c.raw, w)
+        ? (numberSpan(c.raw, start, w)!.$1, type.conversion)
+        : numberSpan(c.raw, start, v, otherwise: type.conversion);
+    return MeasureProposal(
+      partIndex: part.index,
+      span: span,
+      type: type,
+      value: ok
+          ? SourcedField(
+              key: 'value',
+              spec: QuantitySpec([type.unit]),
+              value: Quantity(v, type.unit),
+              span: place?.$1 ?? span,
+              conversion: place?.$2 ?? SourceConversion.wordsToNumber,
+              checkFields: const {SourceField.amount, SourceField.type},
+            )
+          : _askedValue(type),
+      day: storyDayField(
+        (date: null, ask: false, named: false),
+        writtenAt: input.writtenAt,
+        text: input.text,
+        near: start,
+      ),
+      writtenAt: input.writtenAt,
+      raw: c.raw,
+      dayPhrase: ctx.dayOf(c.raw, sleep: type == MeasureType.sleep).phrase,
+      storyText: input.text,
+    );
+  }
+
+  SourcedField _askedValue(MeasureType type) => SourcedField(
+    key: 'value',
+    spec: QuantitySpec([type.unit]),
+    checkFields: const {SourceField.amount, SourceField.type},
+  );
+
+  static bool _inRange(MeasureType t, double v) => switch (t) {
+    MeasureType.mood => v >= 1 && v <= 5 && v == v.truncateToDouble(),
+    MeasureType.sleep => v <= 24,
+    _ => true,
+  };
+
+  @override
+  ModelRow toModelRow(Proposal p) {
+    final m = p as MeasureProposal;
+    final q = m.quantity;
+    return ModelRow(
+      values: [
+        if (q != null)
+          ModelValue(
+            'value',
+            q.value,
+            m.type.valueUnit,
+            kind: m.type.captureType,
+          ),
+      ],
+      missing: {if (q == null) 'value': SourceField.amount},
+      day: parseStoryDay(m.dayValue),
+      dayKey: 'day',
+    );
+  }
+
+  @override
+  List<FieldProblem> validate(Proposal p, StoryContext ctx) {
+    final m = p as MeasureProposal;
+    final q = m.quantity;
+    final day = parseStoryDay(m.dayValue);
+    final today = DateTime(ctx.now.year, ctx.now.month, ctx.now.day);
+    return [
+      if (q == null) const FieldProblem('value', 'asked'),
+      if (q != null && q.unit != m.type.unit)
+        const FieldProblem('value', 'unit'),
+      if (q != null && (!q.value.isFinite || q.value <= 0))
+        const FieldProblem('value', 'notPositive'),
+      if (q != null &&
+          q.value.isFinite &&
+          q.value > 0 &&
+          !_inRange(m.type, q.value))
+        FieldProblem(
+          'value',
+          m.type == MeasureType.mood ? 'moodRange' : 'range',
+        ),
+      if (m.dayValue == null) const FieldProblem('day', 'asked'),
+      if (m.dayValue != null && day == null)
+        const FieldProblem('day', 'notADay'),
+      if (day != null && day.isAfter(today))
+        const FieldProblem('day', 'future'),
+    ];
+  }
+
+  /// Model rows of the AI path (`health_log` with water or sleep).
+  @override
+  Proposal? fromModel(
+    Map<String, Object?> row,
+    int partIndex,
+    StoryContext ctx,
+  ) {
+    if (row['type'] != 'health_log') return null;
+    final data = row['data'];
+    if (data is! Map) return null;
+    MeasureType? type;
+    num? v;
+    for (final (key, t) in const [
+      ('water_ml', MeasureType.water),
+      ('sleep_hours', MeasureType.sleep),
+    ]) {
+      final x = data[key];
+      if (x is num) {
+        type = t;
+        v = x;
+        break;
+      }
+    }
+    if (type == null || v == null) return null;
+    final input = ctx.input;
+    final part = partIndex >= 0 ? ctx.parts[partIndex] : null;
+    final value = v.toDouble();
+    final placed = part != null && part.start >= 0;
+    // The value counts only when the part's words hold it as written or in
+    // the unit the kind converts from; otherwise it is asked.
+    final written = _writtenAs(type, value);
+    final SourceConversion? how = !placed || !value.isFinite || value <= 0
+        ? null
+        : readsAsWritten(part.text, value)
+        ? SourceConversion.asWritten
+        : written != null && readsAsWritten(part.text, written)
+        ? type.conversion
+        : null;
+    final place = how == null
+        ? null
+        : numberSpan(
+            part!.text,
+            part.start,
+            how == SourceConversion.asWritten ? value : written!,
+          );
+    final date = row['date'];
+    final day = date is String && parseStoryDay(date) != null ? date : null;
+    return MeasureProposal(
+      partIndex: partIndex,
+      span: part?.span ?? const SourceSpan(0, 0),
+      type: type,
+      value: how == null || !_inRange(type, value)
+          ? _askedValue(type)
+          : SourcedField(
+              key: 'value',
+              spec: QuantitySpec([type.unit]),
+              value: Quantity(value, type.unit),
+              span: place?.$1,
+              conversion: how,
+              checkFields: const {SourceField.amount, SourceField.type},
+            ),
+      day: day != null
+          ? SourcedField(
+              key: 'day',
+              spec: const DaySpec(),
+              value: day,
+              conversion: SourceConversion.dayWords,
+              checkFields: const {SourceField.day},
+            )
+          : placed
+          ? storyDayField(
+              (date: null, ask: false, named: false),
+              writtenAt: input.writtenAt,
+              text: input.text,
+              near: part.start,
+            )
+          : const SourcedField(
+              key: 'day',
+              spec: DaySpec(),
+              checkFields: {SourceField.day},
+            ),
+      writtenAt: input.writtenAt,
+      raw: day == null && placed ? part.text : '',
+      dayPhrase: day == null && placed
+          ? ctx.dayOf(part.text, sleep: type == MeasureType.sleep).phrase
+          : null,
+      storyText: input.text,
+    );
+  }
+}
+
+/// The number as the person would write it when the kept unit differs
+/// (2000 ml written as 2 litres, 7 h as 420 minutes, 90 min as 1.5 hours).
+double? _writtenAs(MeasureType type, double value) => switch (type) {
+  MeasureType.water => value / 1000,
+  MeasureType.sleep => value * 60,
+  MeasureType.workout => value / 60,
+  _ => null,
+};

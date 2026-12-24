@@ -1,14 +1,21 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+import 'package:lifeos/features/today/domain/ai_answer_sources.dart';
 import 'package:lifeos/features/today/domain/models/ai_entry_models.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
 /// Minimal confirmation bottom sheet for AI-parsed actions.
 ///
-/// Shows when confidence < 0.6 or actions contain `unknown`.
-/// User approves → returns true. User rejects → returns false.
-class AiConfirmationSheet extends StatelessWidget {
+/// Always shown before a write. L2-061: a value without a source in the
+/// person's words is marked and must be confirmed here, field by field, before
+/// the approve button works; a row that cannot be saved (another currency, an
+/// order to the model) is shown as not saved.
+class AiConfirmationSheet extends StatefulWidget {
   final AiParseResult result;
+
+  /// The text the model read; the sheet adds the person's confirmations.
+  final AiAnswerSource source;
 
   /// The user's finance profile currency symbol; empty shows the bare amount
   /// (never an assumed `$`).
@@ -16,6 +23,7 @@ class AiConfirmationSheet extends StatelessWidget {
   const AiConfirmationSheet({
     super.key,
     required this.result,
+    required this.source,
     this.currencySymbol = '',
   });
 
@@ -23,24 +31,49 @@ class AiConfirmationSheet extends StatelessWidget {
   static Future<bool> show(
     BuildContext context,
     AiParseResult result, {
+    required AiAnswerSource source,
     String currencySymbol = '',
   }) async {
     final approved = await showModalBottomSheet<bool>(
       context: context,
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
-      builder: (_) =>
-          AiConfirmationSheet(result: result, currencySymbol: currencySymbol),
+      builder: (_) => AiConfirmationSheet(
+        result: result,
+        source: source,
+        currencySymbol: currencySymbol,
+      ),
     );
     return approved ?? false;
   }
 
   @override
+  State<AiConfirmationSheet> createState() => _AiConfirmationSheetState();
+}
+
+class _AiConfirmationSheetState extends State<AiConfirmationSheet> {
+  AiParseResult get result => widget.result;
+  String get currencySymbol => widget.currencySymbol;
+
+  @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final actions = result.actions.where((a) => a.type != 'unknown').toList();
+    final verdict = widget.source.check(result);
+    final indexed = [
+      for (final (i, a) in result.actions.indexed)
+        if (a.type != 'unknown') (i, a),
+    ];
+    final actions = [for (final (_, a) in indexed) a];
     final unknowns = result.actions.where((a) => a.type == 'unknown').toList();
     final lowConfidence = result.confidence < 0.6;
+    final savable = [
+      for (final (i, _) in indexed)
+        if (verdict.canSave(i)) i,
+    ];
+    // Every field without a source is confirmed (or the sheet is cancelled).
+    final open = verdict.gaps.any(
+      (g) => !g.blocked && !verdict.refused.contains(g.row),
+    );
 
     return Container(
       decoration: BoxDecoration(
@@ -102,9 +135,28 @@ class AiConfirmationSheet extends StatelessWidget {
 
           // Actions list
           if (actions.isNotEmpty) ...[
-            ...actions.map(
-              (a) => _ActionTile(currencySymbol: currencySymbol, action: a),
-            ),
+            for (final (i, a) in indexed) ...[
+              _ActionTile(
+                currencySymbol: currencySymbol,
+                action: a,
+                notes: aiSourceNotes(l10n, verdict, i),
+              ),
+              Wrap(
+                spacing: 8,
+                children: [
+                  for (final g in aiSourceAsks(verdict, i))
+                    ActionChip(
+                      label: Text(
+                        l10n.aiSourceConfirm(
+                          aiSourceFieldLabel(l10n, g.field),
+                          aiSourceValue(context, a, g),
+                        ),
+                      ),
+                      onPressed: () => setState(() => widget.source.confirm(g)),
+                    ),
+                ],
+              ),
+            ],
           ],
 
           // Unknowns
@@ -145,7 +197,7 @@ class AiConfirmationSheet extends StatelessWidget {
               const SizedBox(width: 12),
               Expanded(
                 child: ElevatedButton(
-                  onPressed: actions.isNotEmpty
+                  onPressed: savable.isNotEmpty && !open
                       ? () => Navigator.pop(context, true)
                       : null,
                   style: ElevatedButton.styleFrom(
@@ -157,7 +209,7 @@ class AiConfirmationSheet extends StatelessWidget {
                     ),
                   ),
                   child: Text(
-                    l10n.aiConfirmApplyActions(actions.length),
+                    l10n.aiConfirmApplyActions(savable.length),
                     style: TextStyle(
                       color: LifePalette.of(context).bgPrimary,
                       fontWeight: FontWeight.w600,
@@ -215,15 +267,89 @@ String aiActionSummary(
   }
 }
 
+/// L2-061: the source of a model answer, read with the app's language: days
+/// day-first outside English, month names of the interface language. A
+/// screen that knows the order of the place passes [dayFirst] (null: the
+/// place [countryCode] decides), as the chat does for its own reading.
+AiAnswerSource aiAnswerSourceFor(
+  BuildContext context,
+  AiInput input, {
+  String? profileCurrency,
+  DateTime? now,
+  bool? Function()? dayFirst,
+  String? countryCode,
+}) {
+  final locale = Localizations.localeOf(context);
+  final d = DateFormat.MMMM(locale.toLanguageTag()).dateSymbols;
+  return AiAnswerSource.of(
+    input,
+    profileCurrency: profileCurrency,
+    languageCode: locale.languageCode,
+    dayFirst: dayFirst != null ? dayFirst() : locale.languageCode != 'en',
+    countryCode: countryCode,
+    monthNames: [...d.MONTHS, ...d.STANDALONEMONTHS, ...d.SHORTMONTHS],
+    now: now,
+  );
+}
+
+/// L2-061: the label of a field that has no source.
+String aiSourceFieldLabel(AppLocalizations l10n, SourceField f) => switch (f) {
+  SourceField.amount => l10n.aiSourceFieldAmount,
+  SourceField.currency => l10n.aiSourceFieldCurrency,
+  SourceField.unit => l10n.aiSourceFieldUnit,
+  SourceField.type => l10n.aiSourceFieldType,
+  SourceField.person => l10n.aiSourceFieldPerson,
+  SourceField.day => l10n.aiSourceFieldDay,
+  SourceField.time => l10n.aiSourceFieldTime,
+};
+
+/// The model's value of the asked field, as it would be saved.
+String aiSourceValue(BuildContext context, AiAction a, SourceGap g) {
+  if (g.field == SourceField.day) {
+    final d = DateTime.tryParse(a.date) ?? DateTime.now();
+    return DateFormat.yMMMEd(
+      Localizations.localeOf(context).toLanguageTag(),
+    ).format(d);
+  }
+  final v = a.data[g.key];
+  if (v is num) {
+    return v == v.roundToDouble() ? '${v.round()}' : '$v';
+  }
+  if (v == null && g.key == 'tx_type') return 'expense';
+  return v == null ? '—' : '$v';
+}
+
+/// Fields of row [i] the person may confirm (blocked ones cannot be).
+List<SourceGap> aiSourceAsks(SourceVerdict v, int i, {bool all = false}) => [
+  for (final g in all ? v.gaps : v.gapsOf(i))
+    if (!g.blocked && !v.refused.contains(g.row)) g,
+];
+
+/// Lines under row [i]: what is not in the person's words, or why the row is
+/// not saved.
+List<String> aiSourceNotes(AppLocalizations l10n, SourceVerdict v, int i) {
+  if (v.refused.contains(i)) return [l10n.aiSourceRefused];
+  final gaps = v.gapsOf(i);
+  if (gaps.any((g) => g.blocked && g.field == SourceField.currency)) {
+    return [l10n.nehirCurrencyMismatch];
+  }
+  return [
+    for (final f in {for (final g in gaps) g.field})
+      l10n.aiSourceNotInText(aiSourceFieldLabel(l10n, f)),
+  ];
+}
+
 class _ActionTile extends StatelessWidget {
   final AiAction action;
   final bool isUnknown;
   final String currencySymbol;
+  final List<String> notes;
 
   const _ActionTile({
     required this.action,
     this.isUnknown = false,
     this.currencySymbol = '',
+    this.notes = const [],
   });
 
   @override
@@ -243,18 +369,38 @@ class _ActionTile extends StatelessWidget {
                 : LifePalette.of(context).line,
           ),
         ),
-        child: Text(
-          aiActionSummary(
-            AppLocalizations.of(context)!,
-            action,
-            currencySymbol: currencySymbol,
-          ),
-          style: TextStyle(
-            color: isUnknown
-                ? LifePalette.of(context).danger
-                : LifePalette.of(context).inkPrimary,
-            fontSize: 14,
-          ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              [
+                aiActionSummary(
+                  AppLocalizations.of(context)!,
+                  action,
+                  currencySymbol: currencySymbol,
+                ),
+                // The day the row is saved on is always visible.
+                if (!isUnknown)
+                  DateFormat.yMMMEd(
+                    Localizations.localeOf(context).toLanguageTag(),
+                  ).format(DateTime.tryParse(action.date) ?? DateTime.now()),
+              ].join(' · '),
+              style: TextStyle(
+                color: isUnknown
+                    ? LifePalette.of(context).danger
+                    : LifePalette.of(context).inkPrimary,
+                fontSize: 14,
+              ),
+            ),
+            for (final n in notes)
+              Text(
+                n,
+                style: TextStyle(
+                  color: LifePalette.of(context).warning,
+                  fontSize: 12,
+                ),
+              ),
+          ],
         ),
       ),
     );
