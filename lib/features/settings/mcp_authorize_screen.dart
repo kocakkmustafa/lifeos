@@ -2,7 +2,10 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
+
+import 'package:lifeos/app/routes/consent_route_path.dart';
 
 import 'package:lifeos/config/supabase_config.dart';
 import 'package:lifeos/core/privacy/consent_providers.dart';
@@ -186,13 +189,34 @@ class _McpAuthorizeScreenState extends ConsumerState<McpAuthorizeScreen> {
         _Stage.loading ||
         _Stage.busy => const Center(child: CircularProgressIndicator()),
         _Stage.refused => _message(context, l10n.mcpApproveRefused, 'refused'),
-        _Stage.consent => _message(context, l10n.mcpApproveConsent, 'consent'),
+        _Stage.consent => _consent(context, l10n),
         _Stage.unavailable => _message(context, l10n.mcpUnavailable, 'down'),
         _Stage.done => _message(context, l10n.mcpApproveDone(_client), 'done'),
         _Stage.ask => _ask(context, l10n),
       },
     );
   }
+
+  /// L2-177: without the consent the way leads to the consent center.
+  Widget _consent(BuildContext context, AppLocalizations l10n) => Padding(
+    key: const ValueKey('mcp-approve-consent'),
+    padding: const EdgeInsets.all(24),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(l10n.mcpApproveConsent, style: LifeType.body(context)),
+        const SizedBox(height: 12),
+        SizedBox(
+          height: kLifeTouchTarget,
+          child: OutlinedButton(
+            key: const ValueKey('mcp-approve-consent-open'),
+            onPressed: () => GoRouter.of(context).push(consentCenterPath),
+            child: Text(l10n.consentCardOpen),
+          ),
+        ),
+      ],
+    ),
+  );
 
   Widget _message(BuildContext context, String text, String key) => Padding(
     key: ValueKey('mcp-approve-$key'),

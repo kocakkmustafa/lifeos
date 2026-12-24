@@ -135,14 +135,15 @@ void _l2177() {
               remote: const DisabledMcpRemote(),
               vault: const SecureMcpKeyVault(),
               consentGranted: () => false,
+              accountId: () => null,
             ),
           ),
         ],
-        child: MaterialApp(
-          locale: const Locale('tr'),
+        child: const MaterialApp(
+          locale: Locale('tr'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          home: const McpConnectScreen(),
+          home: McpConnectScreen(),
         ),
       ),
     );

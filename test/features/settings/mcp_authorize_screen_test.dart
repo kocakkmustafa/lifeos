@@ -5,8 +5,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:lifeos/app/routes/consent_route_path.dart';
 import 'package:lifeos/core/crypto/mcp_envelope.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
 import 'package:lifeos/core/privacy/consent_providers.dart';
@@ -315,5 +317,51 @@ void main() {
     await tester.pumpAndSettle();
     expect(remote.grants, isEmpty);
     expect(opened, isEmpty);
+  });
+
+  testWidgets('L2-177: without the consent the way leads to the consent '
+      'center', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    var pending = _link() as Uri?;
+    final router = GoRouter(
+      routes: [
+        GoRoute(path: '/', builder: (_, _) => const McpAuthorizeScreen()),
+        GoRoute(
+          path: consentCenterPath,
+          builder: (_, _) => const Text('CONSENT CENTER'),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          mcpResourceProvider.overrideWithValue(_resource),
+          mcpPendingRequestProvider.overrideWithValue(() {
+            final u = pending;
+            pending = null;
+            return u;
+          }),
+          mcpConnectServiceProvider.overrideWith(
+            (ref) => McpConnectService(
+              remote: _Remote(),
+              vault: _Vault(),
+              consentGranted: () => false,
+              accountId: () => 'owner-a',
+            ),
+          ),
+        ],
+        child: MaterialApp.router(
+          routerConfig: router,
+          locale: const Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('mcp-approve-consent-open')));
+    await tester.pumpAndSettle();
+    expect(find.text('CONSENT CENTER'), findsOneWidget);
   });
 }
