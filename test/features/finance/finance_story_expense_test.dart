@@ -278,4 +278,65 @@ void main() {
     expect(financeStoryDayOf('imp-x-1'), isNull);
     expect(financeStoryDayOf('stx-2026-1-02:k'), isNull);
   });
+
+  // L2-080: the history corrects and deletes through a port whose brain
+  // cell keeps nothing; the screen's settle afterwards must still bring the
+  // brain to the movement as it stands.
+  test('a correction, a deletion and their undo settled elsewhere reach the '
+      'brain at the next settle', () async {
+    final elsewhere = FinanceStoryExpense(
+      FinanceStoryExpenseStore(db),
+      repo,
+      const _NoBrain(),
+      FinanceBridgeJournal(),
+    );
+    await save('k1', 100);
+    await expense.settle(owner(), dayKey);
+    expect(await totals(), [100, 100, 100]);
+
+    final c = await expense.change(
+      gate,
+      ownerRef: owner(),
+      key: 'edit:k1:1',
+      storyKey: 'k1',
+      amount: 50,
+      day: day,
+      note: 'n',
+    );
+    expect(c.status, WriteStatus.applied);
+    await elsewhere.settle(owner(), dayKey);
+    await expense.settle(owner(), dayKey);
+    expect(await totals(), [50, 50, 50]);
+
+    expect(
+      (await gate.undo(c.journalId!, ownerRef: owner())).status,
+      UndoStatus.undone,
+    );
+    await elsewhere.settle(owner(), dayKey);
+    await expense.settle(owner(), dayKey);
+    expect(await totals(), [100, 100, 100]);
+
+    final d = await expense.remove(
+      gate,
+      ownerRef: owner(),
+      key: 'delete:k1:1',
+      storyKey: 'k1',
+      day: day,
+    );
+    expect(d.status, WriteStatus.applied);
+    await elsewhere.settle(owner(), dayKey);
+    await expense.settle(owner(), dayKey);
+    expect(await totals(), [0, 0, 0]);
+    await gate.undo(d.journalId!, ownerRef: owner());
+    await expense.settle(owner(), dayKey);
+    expect(await totals(), [100, 100, 100]);
+  });
+}
+
+class _NoBrain implements SpendingBrainCell {
+  const _NoBrain();
+  @override
+  Future<void> add(double amount, DateTime day, String id) async {}
+  @override
+  Future<void> remove(DateTime day, String id) async {}
 }

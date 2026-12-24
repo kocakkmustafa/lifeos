@@ -7,6 +7,7 @@ import 'package:lifeos/core/privacy/consent_store.dart';
 import 'package:lifeos/domain/consent/consent.dart';
 import 'package:lifeos/features/privacy/consent/consent_center.dart';
 import 'package:lifeos/features/privacy/consent/consent_copy.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 
 import '../../../helpers/consent_fixtures.dart';
 
@@ -63,7 +64,7 @@ class _Harness {
   final remote = _Remote();
   final effects = _Effects();
   var notNow = 0;
-  final copy = ConsentCopy.provisionalTr();
+  ConsentCopy copy = ConsentCopy.provisionalTr();
 
   Future<void> pump(WidgetTester tester) async {
     // Servis kuyrukları süreç geneli; her testWidgets kendi sahte-zaman
@@ -118,6 +119,26 @@ ConsentSnapshot _stale(ConsentPurpose p, String? account) => ConsentSnapshot([
 ]);
 
 void main() {
+  testWidgets('L2-177: every consent card says where its data goes, before '
+      'it is given', (tester) async {
+    final h = _Harness();
+    h.copy = ConsentCopy.fromL10n(lookupAppLocalizations(const Locale('en')));
+    await h.pump(tester);
+    for (final p in ConsentPurpose.values) {
+      final line = find.byKey(ValueKey('consent-destination-${p.code}'));
+      expect(line, findsOneWidget, reason: p.code);
+      expect(
+        (line.evaluate().single.widget as Text).data,
+        h.copy.purposes[p]!.destination,
+      );
+      expect(h.status(p), h.copy.statusNotAsked);
+    }
+    expect(
+      h.copy.purposes[ConsentPurpose.crashReport]!.destination,
+      'Where it goes: Sentry, the crash report service.',
+    );
+  });
+
   testWidgets('dört izin AYRI satır; toplu kabul yok; hepsi kapalı başlar', (
     tester,
   ) async {

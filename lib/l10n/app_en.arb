@@ -6008,7 +6008,7 @@
   "legalPrivacyS1P1": "LifeOS primarily processes your health, finance, education, and life data on your device. If you create an account, your email address and authentication record are stored in Supabase. The app uses a randomly generated device identifier to distinguish installations and sync conflicts.",
   "legalPrivacyS1P2": "Data that may be collected:",
   "legalPrivacyS1P3": "• Account: email, hashed password",
-  "legalPrivacyS1P4": "• Health: sleep, workout, nutrition, medication, and vital records (including data read from Apple Health / Health Connect)",
+  "legalPrivacyS1P4": "• Health: sleep, workout, nutrition, medication and vital-sign records you enter yourself. With your permission, LifeOS reads only steps, sleep and workouts from Apple Health / Health Connect; it reads period days only if you allow that separately in cycle tracking. LifeOS writes nothing to these apps.",
   "legalPrivacyS1P5": "• Finance: transaction, budget, goal, and subscription records",
   "legalPrivacyS1P6": "• Life: habits, journal, gratitude, vision",
   "legalPrivacyS1P7": "• Diagnostics: Sentry error reports are sent only if you explicitly enable crash reporting. User and email fields are removed before transmission; technical device, operating-system, and error context may remain.",
@@ -6874,6 +6874,60 @@
   "aiShareTemporaryNote": "Temporary chat: the LifeOS server keeps neither this text nor a fingerprint of it. For your daily AI limit it keeps only this request's account, id, sign-in session, time, kind, plan, price list, length in tokens, cost and whether it finished.",
   "@aiShareTemporaryNote": {
     "description": "AI sharing dialog: what the server keeps of a request from a temporary chat (L2-057)."
+  },
+  "dataGoesTo": "Where it goes: {places}.",
+  "@dataGoesTo": {
+    "description": "L2-177: one line naming where shared data really goes; {places} is a list of the places below, joined by '; '.",
+    "placeholders": {
+      "places": {
+        "type": "String"
+      }
+    }
+  },
+  "dataPlaceThisPhone": "this phone",
+  "@dataPlaceThisPhone": {
+    "description": "L2-177: place: data stays on this phone."
+  },
+  "dataPlaceLifeosServer": "the LifeOS server (Supabase)",
+  "@dataPlaceLifeosServer": {
+    "description": "L2-177: place: the LifeOS server, the person's own account."
+  },
+  "dataPlaceAiProvider": "{provider}, the online AI provider",
+  "@dataPlaceAiProvider": {
+    "description": "L2-177: place: the online AI provider; {provider} is its display name.",
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "dataPlaceApprovedAiText": "through the LifeOS server to the online AI, only in a text you approve each time",
+  "@dataPlaceApprovedAiText": {
+    "description": "L2-177: place: the online AI, only inside a text approved each time."
+  },
+  "dataPlaceCrashService": "Sentry, the crash report service",
+  "@dataPlaceCrashService": {
+    "description": "L2-177: place: the crash report service."
+  },
+  "dataPlaceExternalTool": "the external AI tool you connect",
+  "@dataPlaceExternalTool": {
+    "description": "L2-177: place: the external AI tool the person connects."
+  },
+  "aiMadeTag": "Made by AI",
+  "@aiMadeTag": {
+    "description": "L2-177: visible mark on every answer made by the online AI."
+  },
+  "dataPlaceSpeechService": "the phone's speech recognition service, which may process your voice online",
+  "@dataPlaceSpeechService": {
+    "description": "L2-177: place: the phone's own speech recognition; it may work online."
+  },
+  "dataPlaceAiProviderUnnamed": "the online AI provider, named before each sending",
+  "@dataPlaceAiProviderUnnamed": {
+    "description": "L2-177: place: the online AI provider when no name is known yet (consent card)."
+  },
+  "mcpConsentNeeded": "External AI access is off, so nothing was sent. Turn it on in Permissions first.",
+  "@mcpConsentNeeded": {
+    "description": "L2-177: MCP connect: external access consent is missing; nothing was sent; points to Permissions."
   },
   "aiShareHistoryNote": "The last {count} messages of this chat (your questions and the AI replies) are also sent as context. LifeOS does not store them on its server.",
   "aiAnswerConversationOnly": "Based only on this chat. Your saved records were not shared.",
@@ -8689,7 +8743,37 @@
   "storyBubbleExample": "Example, nothing is saved: {text}",
   "@storyBubbleExample": {"description": "Suggestion bubble of the chat that shows an example story; the example is never saved.", "placeholders": {"text": {"type": "String"}}},
   "storyBubbleClose": "Close suggestion",
+  "storyOriginTitle": "From your words",
+  "@storyOriginTitle": {"description": "Origin line of a record saved from the story: storyOriginTitle."},
+  "storyOriginSaid": "In your words",
+  "@storyOriginSaid": {"description": "Origin line of a record saved from the story: storyOriginSaid."},
+  "storyOriginFromSource": "From a connected source",
+  "@storyOriginFromSource": {"description": "Origin line of a record saved from the story: storyOriginFromSource."},
+  "storyOriginInferred": "Some values filled in by the app",
+  "@storyOriginInferred": {"description": "Origin line of a record saved from the story: storyOriginInferred."},
+  "storyOriginComputed": "Made by the app from other records",
+  "@storyOriginComputed": {"description": "Origin line of a record saved from the story: storyOriginComputed."},
+  "storyOriginUnconfirmed": "Saved without asking",
+  "@storyOriginUnconfirmed": {"description": "Origin line of a record saved from the story: storyOriginUnconfirmed."},
   "@storyBubbleClose": {"description": "Tooltip of the close button of a chat suggestion bubble; a closed bubble is not shown again."},
+  "storyRoutineStateDone": "Done",
+  "@storyRoutineStateDone": {"description": "Routine kind of the story strip: storyRoutineStateDone."},
+  "storyRoutineStateSkipped": "Skipped",
+  "@storyRoutineStateSkipped": {"description": "Routine kind of the story strip: storyRoutineStateSkipped."},
+  "storyRoutineFreqDaily": "Every day",
+  "@storyRoutineFreqDaily": {"description": "Routine kind of the story strip: storyRoutineFreqDaily."},
+  "storyRoutineFreqWeekdays": "Weekdays",
+  "@storyRoutineFreqWeekdays": {"description": "Routine kind of the story strip: storyRoutineFreqWeekdays."},
+  "storyRoutineFreqDays": "Certain days",
+  "@storyRoutineFreqDays": {"description": "Routine kind of the story strip: storyRoutineFreqDays."},
+  "storyRoutineMinutesRange": "Minutes must be a whole number from 1 to 1440.",
+  "@storyRoutineMinutesRange": {"description": "Routine kind of the story strip: storyRoutineMinutesRange."},
+  "storyRoutineTimeNotATime": "That is not a time of day.",
+  "@storyRoutineTimeNotATime": {"description": "Routine kind of the story strip: storyRoutineTimeNotATime."},
+  "storyRoutineDaysAsked": "Which days?",
+  "@storyRoutineDaysAsked": {"description": "Routine kind of the story strip: storyRoutineDaysAsked."},
+  "storyRoutineWhich": "Which routine? None of yours matched these words.",
+  "@storyRoutineWhich": {"description": "Routine kind of the story strip: storyRoutineWhich."},
   "stripSave": "Save",
   "@stripSave": {"description": "Confirm strip: button that saves exactly this one item."},
   "stripDrop": "Drop",
@@ -8943,5 +9027,46 @@
     }
   },
   "searchRecordGone": "This record can no longer be shown.",
-  "searchRecordRelated": "Related records"
+  "searchRecordRelated": "Related records",
+  "searchAnswerTotal": "Total of these records: {amount}",
+  "@searchAnswerTotal": {
+    "description": "Sum of the found records, computed again from them; amount is a formatted money value.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "storyHistoryOpen": "Saved from your words",
+  "@storyHistoryOpen": {"description": "Button on a saved record that opens the list of what the story saved from the person's words."},
+  "storyHistoryTitle": "Saved from your words",
+  "@storyHistoryTitle": {"description": "Title of the screen listing records saved from the person's words."},
+  "storyHistoryEmpty": "Nothing has been saved from your words yet.",
+  "@storyHistoryEmpty": {"description": "Empty state of that screen."},
+  "storyHistorySaved": "Saved",
+  "@storyHistorySaved": {"description": "State of a record: saved as said."},
+  "storyHistoryChanged": "Corrected",
+  "@storyHistoryChanged": {"description": "State of a record: corrected later."},
+  "storyHistoryDeleted": "Deleted",
+  "@storyHistoryDeleted": {"description": "State of a record: deleted."},
+  "storyHistoryCorrect": "Correct",
+  "@storyHistoryCorrect": {"description": "Button and dialog title: correct a saved record."},
+  "storyHistoryDeleteAsk": "Delete this record? You can undo it right after.",
+  "@storyHistoryDeleteAsk": {"description": "Question before a saved record is deleted."},
+  "storyHistoryDone": "Done",
+  "@storyHistoryDone": {"description": "Short note after a correction or deletion was saved."},
+  "storyHistoryNotDone": "This could not be changed. Nothing was saved.",
+  "@storyHistoryNotDone": {"description": "Note when a correction or deletion could not be saved."},
+  "storyHistoryUndoLate": "It was changed again since. Nothing was taken back.",
+  "@storyHistoryUndoLate": {"description": "Note when an undo was refused because the record changed again."},
+  "storyHistoryAmount": "Amount",
+  "@storyHistoryAmount": {"description": "Label of the amount field in the correction form."},
+  "storyHistoryNote": "Note",
+  "@storyHistoryNote": {"description": "Label of the note field in the correction form."},
+  "storyHistoryWords": "Or write the correction",
+  "@storyHistoryWords": {"description": "Label of the field where the correction can be written in words."},
+  "storyTasksOpen": "To do",
+  "@storyTasksOpen": {"description": "Today screen: heading of tasks told in the chat that are still open."},
+  "storyTasksDone": "Done today",
+  "@storyTasksDone": {"description": "Today screen: heading of tasks told in the chat that were done today."}
 }

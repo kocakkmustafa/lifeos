@@ -22372,7 +22372,7 @@ abstract class AppLocalizations {
   /// No description provided for @legalPrivacyS1P4.
   ///
   /// In en, this message translates to:
-  /// **'• Health: sleep, workout, nutrition, medication, and vital records (including data read from Apple Health / Health Connect)'**
+  /// **'• Health: sleep, workout, nutrition, medication and vital-sign records you enter yourself. With your permission, LifeOS reads only steps, sleep and workouts from Apple Health / Health Connect; it reads period days only if you allow that separately in cycle tracking. LifeOS writes nothing to these apps.'**
   String get legalPrivacyS1P4;
 
   /// No description provided for @legalPrivacyS1P5.
@@ -24788,6 +24788,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Temporary chat: the LifeOS server keeps neither this text nor a fingerprint of it. For your daily AI limit it keeps only this request\'s account, id, sign-in session, time, kind, plan, price list, length in tokens, cost and whether it finished.'**
   String get aiShareTemporaryNote;
+
+  /// L2-177: one line naming where shared data really goes; {places} is a list of the places below, joined by '; '.
+  ///
+  /// In en, this message translates to:
+  /// **'Where it goes: {places}.'**
+  String dataGoesTo(String places);
+
+  /// L2-177: place: data stays on this phone.
+  ///
+  /// In en, this message translates to:
+  /// **'this phone'**
+  String get dataPlaceThisPhone;
+
+  /// L2-177: place: the LifeOS server, the person's own account.
+  ///
+  /// In en, this message translates to:
+  /// **'the LifeOS server (Supabase)'**
+  String get dataPlaceLifeosServer;
+
+  /// L2-177: place: the online AI provider; {provider} is its display name.
+  ///
+  /// In en, this message translates to:
+  /// **'{provider}, the online AI provider'**
+  String dataPlaceAiProvider(String provider);
+
+  /// L2-177: place: the online AI, only inside a text approved each time.
+  ///
+  /// In en, this message translates to:
+  /// **'through the LifeOS server to the online AI, only in a text you approve each time'**
+  String get dataPlaceApprovedAiText;
+
+  /// L2-177: place: the crash report service.
+  ///
+  /// In en, this message translates to:
+  /// **'Sentry, the crash report service'**
+  String get dataPlaceCrashService;
+
+  /// L2-177: place: the external AI tool the person connects.
+  ///
+  /// In en, this message translates to:
+  /// **'the external AI tool you connect'**
+  String get dataPlaceExternalTool;
+
+  /// L2-177: visible mark on every answer made by the online AI.
+  ///
+  /// In en, this message translates to:
+  /// **'Made by AI'**
+  String get aiMadeTag;
+
+  /// L2-177: place: the phone's own speech recognition; it may work online.
+  ///
+  /// In en, this message translates to:
+  /// **'the phone\'s speech recognition service, which may process your voice online'**
+  String get dataPlaceSpeechService;
+
+  /// L2-177: place: the online AI provider when no name is known yet (consent card).
+  ///
+  /// In en, this message translates to:
+  /// **'the online AI provider, named before each sending'**
+  String get dataPlaceAiProviderUnnamed;
+
+  /// L2-177: MCP connect: external access consent is missing; nothing was sent; points to Permissions.
+  ///
+  /// In en, this message translates to:
+  /// **'External AI access is off, so nothing was sent. Turn it on in Permissions first.'**
+  String get mcpConsentNeeded;
 
   /// No description provided for @aiShareHistoryNote.
   ///
@@ -29385,6 +29451,96 @@ abstract class AppLocalizations {
   /// **'Close suggestion'**
   String get storyBubbleClose;
 
+  /// Origin line of a record saved from the story: storyOriginTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'From your words'**
+  String get storyOriginTitle;
+
+  /// Origin line of a record saved from the story: storyOriginSaid.
+  ///
+  /// In en, this message translates to:
+  /// **'In your words'**
+  String get storyOriginSaid;
+
+  /// Origin line of a record saved from the story: storyOriginFromSource.
+  ///
+  /// In en, this message translates to:
+  /// **'From a connected source'**
+  String get storyOriginFromSource;
+
+  /// Origin line of a record saved from the story: storyOriginInferred.
+  ///
+  /// In en, this message translates to:
+  /// **'Some values filled in by the app'**
+  String get storyOriginInferred;
+
+  /// Origin line of a record saved from the story: storyOriginComputed.
+  ///
+  /// In en, this message translates to:
+  /// **'Made by the app from other records'**
+  String get storyOriginComputed;
+
+  /// Origin line of a record saved from the story: storyOriginUnconfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved without asking'**
+  String get storyOriginUnconfirmed;
+
+  /// Routine kind of the story strip: storyRoutineStateDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get storyRoutineStateDone;
+
+  /// Routine kind of the story strip: storyRoutineStateSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Skipped'**
+  String get storyRoutineStateSkipped;
+
+  /// Routine kind of the story strip: storyRoutineFreqDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'Every day'**
+  String get storyRoutineFreqDaily;
+
+  /// Routine kind of the story strip: storyRoutineFreqWeekdays.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekdays'**
+  String get storyRoutineFreqWeekdays;
+
+  /// Routine kind of the story strip: storyRoutineFreqDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Certain days'**
+  String get storyRoutineFreqDays;
+
+  /// Routine kind of the story strip: storyRoutineMinutesRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Minutes must be a whole number from 1 to 1440.'**
+  String get storyRoutineMinutesRange;
+
+  /// Routine kind of the story strip: storyRoutineTimeNotATime.
+  ///
+  /// In en, this message translates to:
+  /// **'That is not a time of day.'**
+  String get storyRoutineTimeNotATime;
+
+  /// Routine kind of the story strip: storyRoutineDaysAsked.
+  ///
+  /// In en, this message translates to:
+  /// **'Which days?'**
+  String get storyRoutineDaysAsked;
+
+  /// Routine kind of the story strip: storyRoutineWhich.
+  ///
+  /// In en, this message translates to:
+  /// **'Which routine? None of yours matched these words.'**
+  String get storyRoutineWhich;
+
   /// Confirm strip: button that saves exactly this one item.
   ///
   /// In en, this message translates to:
@@ -30224,6 +30380,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Related records'**
   String get searchRecordRelated;
+
+  /// Sum of the found records, computed again from them; amount is a formatted money value.
+  ///
+  /// In en, this message translates to:
+  /// **'Total of these records: {amount}'**
+  String searchAnswerTotal(String amount);
+
+  /// Button on a saved record that opens the list of what the story saved from the person's words.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved from your words'**
+  String get storyHistoryOpen;
+
+  /// Title of the screen listing records saved from the person's words.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved from your words'**
+  String get storyHistoryTitle;
+
+  /// Empty state of that screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing has been saved from your words yet.'**
+  String get storyHistoryEmpty;
+
+  /// State of a record: saved as said.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get storyHistorySaved;
+
+  /// State of a record: corrected later.
+  ///
+  /// In en, this message translates to:
+  /// **'Corrected'**
+  String get storyHistoryChanged;
+
+  /// State of a record: deleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted'**
+  String get storyHistoryDeleted;
+
+  /// Button and dialog title: correct a saved record.
+  ///
+  /// In en, this message translates to:
+  /// **'Correct'**
+  String get storyHistoryCorrect;
+
+  /// Question before a saved record is deleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this record? You can undo it right after.'**
+  String get storyHistoryDeleteAsk;
+
+  /// Short note after a correction or deletion was saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get storyHistoryDone;
+
+  /// Note when a correction or deletion could not be saved.
+  ///
+  /// In en, this message translates to:
+  /// **'This could not be changed. Nothing was saved.'**
+  String get storyHistoryNotDone;
+
+  /// Note when an undo was refused because the record changed again.
+  ///
+  /// In en, this message translates to:
+  /// **'It was changed again since. Nothing was taken back.'**
+  String get storyHistoryUndoLate;
+
+  /// Label of the amount field in the correction form.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get storyHistoryAmount;
+
+  /// Label of the note field in the correction form.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get storyHistoryNote;
+
+  /// Label of the field where the correction can be written in words.
+  ///
+  /// In en, this message translates to:
+  /// **'Or write the correction'**
+  String get storyHistoryWords;
+
+  /// Today screen: heading of tasks told in the chat that are still open.
+  ///
+  /// In en, this message translates to:
+  /// **'To do'**
+  String get storyTasksOpen;
+
+  /// Today screen: heading of tasks told in the chat that were done today.
+  ///
+  /// In en, this message translates to:
+  /// **'Done today'**
+  String get storyTasksDone;
 }
 
 class _AppLocalizationsDelegate

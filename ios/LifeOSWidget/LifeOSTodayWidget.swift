@@ -135,8 +135,12 @@ struct LifeOSTodayProvider: TimelineProvider {
 
     private func currentEntry() -> LifeOSTodayEntry {
         let store = UserDefaults(suiteName: lifeOSWidgetGroupId)
-        let summary = store?.string(forKey: "summary") ?? fallbackSummary()
-        let dateLabel = store?.string(forKey: "date") ?? ""
+        // L2-162: a summary is shown only with the owner tag the app writes
+        // beside it; an untagged one (older version, half-cleared store) is
+        // never shown, and the app clears another owner's at start.
+        let tagged = store?.string(forKey: "owner") != nil
+        let summary = tagged ? (store?.string(forKey: "summary") ?? fallbackSummary()) : fallbackSummary()
+        let dateLabel = tagged ? (store?.string(forKey: "date") ?? "") : ""
         return LifeOSTodayEntry(date: Date(), summary: summary, dateLabel: dateLabel)
     }
 }

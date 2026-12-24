@@ -120,6 +120,8 @@ class _LifeOSAppState extends ConsumerState<LifeOSApp>
       ref.read(homeWidgetServiceProvider),
       initialUserId: authService.currentUser?.id,
     );
+    // L2-162: a summary of the account signed in before goes at start.
+    unawaited(widgetSync.settleAtStart());
     _authSub = authService.onAuthStateChange.listen((user) {
       if (!mounted || BackupLifecycle.isWiping) return;
       if (user != null) {

@@ -12657,7 +12657,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get legalPrivacyS1P4 =>
-      '• Gesundheit: Schlaf-, Trainings-, Ernährungs-, Medikamenten- und Vitalwertaufzeichnungen (einschließlich aus Apple Health / Health Connect gelesener Daten)';
+      '• Gesundheit: Schlaf-, Trainings-, Ernährungs-, Medikamenten- und Vitalwerteinträge, die du selbst erfasst. Mit deiner Erlaubnis liest LifeOS aus Apple Health / Health Connect nur Schritte, Schlaf und Trainings; die Tage der Periode liest es nur, wenn du das in der Zyklusverfolgung gesondert erlaubst. LifeOS schreibt nichts in diese Apps.';
 
   @override
   String get legalPrivacyS1P5 =>
@@ -14102,6 +14102,48 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get aiShareTemporaryNote =>
       'Temporärer Chat: Der LifeOS-Server speichert weder diesen Text noch einen Fingerabdruck davon. Für dein tägliches KI-Limit speichert er von dieser Anfrage nur Konto, ID, Anmeldesitzung, Zeit, Art, Tarif, Preisliste, Länge in Tokens, Kosten und ob sie abgeschlossen wurde.';
+
+  @override
+  String dataGoesTo(String places) {
+    return 'Wohin es geht: $places.';
+  }
+
+  @override
+  String get dataPlaceThisPhone => 'dieses Telefon';
+
+  @override
+  String get dataPlaceLifeosServer => 'der LifeOS-Server (Supabase)';
+
+  @override
+  String dataPlaceAiProvider(String provider) {
+    return '$provider, der Anbieter der Online-KI';
+  }
+
+  @override
+  String get dataPlaceApprovedAiText =>
+      'über den LifeOS-Server an die Online-KI, nur in einem Text, den du jedes Mal freigibst';
+
+  @override
+  String get dataPlaceCrashService => 'Sentry, der Absturzbericht-Dienst';
+
+  @override
+  String get dataPlaceExternalTool =>
+      'das externe KI-Werkzeug, das du verbindest';
+
+  @override
+  String get aiMadeTag => 'Von KI erstellt';
+
+  @override
+  String get dataPlaceSpeechService =>
+      'der Spracherkennungsdienst des Telefons, der deine Stimme online verarbeiten kann';
+
+  @override
+  String get dataPlaceAiProviderUnnamed =>
+      'der Anbieter der Online-KI, vor jedem Senden genannt';
+
+  @override
+  String get mcpConsentNeeded =>
+      'Der externe KI-Zugriff ist aus, daher wurde nichts gesendet. Schalte ihn zuerst unter Berechtigungen ein.';
 
   @override
   String aiShareHistoryNote(int count) {
@@ -16919,6 +16961,54 @@ class AppLocalizationsDe extends AppLocalizations {
   String get storyBubbleClose => 'Vorschlag schließen';
 
   @override
+  String get storyOriginTitle => 'Aus deinen Worten';
+
+  @override
+  String get storyOriginSaid => 'In deinen Worten';
+
+  @override
+  String get storyOriginFromSource => 'Aus einer verbundenen Quelle';
+
+  @override
+  String get storyOriginInferred => 'Einige Werte hat die App ergänzt';
+
+  @override
+  String get storyOriginComputed =>
+      'Von der App aus anderen Einträgen erstellt';
+
+  @override
+  String get storyOriginUnconfirmed => 'Ohne Nachfrage gespeichert';
+
+  @override
+  String get storyRoutineStateDone => 'Erledigt';
+
+  @override
+  String get storyRoutineStateSkipped => 'Übersprungen';
+
+  @override
+  String get storyRoutineFreqDaily => 'Jeden Tag';
+
+  @override
+  String get storyRoutineFreqWeekdays => 'Werktags';
+
+  @override
+  String get storyRoutineFreqDays => 'Bestimmte Tage';
+
+  @override
+  String get storyRoutineMinutesRange =>
+      'Minuten müssen eine ganze Zahl von 1 bis 1440 sein.';
+
+  @override
+  String get storyRoutineTimeNotATime => 'Das ist keine Uhrzeit.';
+
+  @override
+  String get storyRoutineDaysAsked => 'Welche Tage?';
+
+  @override
+  String get storyRoutineWhich =>
+      'Welche Routine? Keine deiner Routinen passt zu diesen Worten.';
+
+  @override
   String get stripSave => 'Speichern';
 
   @override
@@ -17451,4 +17541,61 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get searchRecordRelated => 'Verwandte Einträge';
+
+  @override
+  String searchAnswerTotal(String amount) {
+    return 'Summe dieser Einträge: $amount';
+  }
+
+  @override
+  String get storyHistoryOpen => 'Aus deinen Worten gespeichert';
+
+  @override
+  String get storyHistoryTitle => 'Aus deinen Worten gespeichert';
+
+  @override
+  String get storyHistoryEmpty =>
+      'Aus deinen Worten wurde noch nichts gespeichert.';
+
+  @override
+  String get storyHistorySaved => 'Gespeichert';
+
+  @override
+  String get storyHistoryChanged => 'Korrigiert';
+
+  @override
+  String get storyHistoryDeleted => 'Gelöscht';
+
+  @override
+  String get storyHistoryCorrect => 'Korrigieren';
+
+  @override
+  String get storyHistoryDeleteAsk =>
+      'Diesen Eintrag löschen? Du kannst es gleich danach rückgängig machen.';
+
+  @override
+  String get storyHistoryDone => 'Erledigt';
+
+  @override
+  String get storyHistoryNotDone =>
+      'Das ließ sich nicht ändern. Nichts wurde gespeichert.';
+
+  @override
+  String get storyHistoryUndoLate =>
+      'Es wurde seitdem erneut geändert. Nichts wurde zurückgenommen.';
+
+  @override
+  String get storyHistoryAmount => 'Betrag';
+
+  @override
+  String get storyHistoryNote => 'Notiz';
+
+  @override
+  String get storyHistoryWords => 'Oder schreib die Korrektur';
+
+  @override
+  String get storyTasksOpen => 'Zu erledigen';
+
+  @override
+  String get storyTasksDone => 'Heute erledigt';
 }

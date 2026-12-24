@@ -82,6 +82,65 @@ abstract final class JournalGateWriter {
     }
   }
 
+  /// L2-156 — adds [entry] (its `id` set) to [scope]'s list as ONE gated
+  /// write under [idempotencyKey]: a repeated key answers duplicate and
+  /// writes nothing; an entry with that id already in the list is not added
+  /// again. Without a gate nothing is written ([WriteStatus.rejected]); a
+  /// gate that refuses or fails writes nothing either ([WriteStatus.failed]),
+  /// never the old way without a journal row.
+  static Future<WriteResult> addKeyed(
+    String scope,
+    Map<String, dynamic> entry, {
+    required String idempotencyKey,
+    WriteSource source = WriteSource.import,
+    int? occurredAt,
+  }) async {
+    final ex = TrackerEntryGateWriter.executor;
+    if (ex == null) {
+      return const WriteResult(status: WriteStatus.rejected, error: 'no_gate');
+    }
+    List<Map<String, dynamic>> edit(List<Map<String, dynamic>> current) => [
+      for (final e in current)
+        if (e['id'] != entry['id']) e,
+      entry,
+    ];
+    final id = recordIdFor(scope);
+    final erasuresBefore = _erasures[id] ?? 0;
+    Map<String, dynamic> stored() => {'entries': edit(_current(scope))};
+    final exists = readJournalListInScope(scope) != null;
+    // No old way here: an entry without its journal row could never be
+    // undone, so a gate that refuses or fails writes nothing.
+    var refused = false;
+    try {
+      final r = await TrackerEntryGateWriter.commitRecordResult(
+        ex,
+        idempotencyKey: idempotencyKey,
+        box: _box,
+        kind: kind,
+        label: 'journal',
+        scope: scope,
+        id: id,
+        stored: stored(),
+        op: exists ? WriteOp.update : WriteOp.create,
+        occurredAt: occurredAt,
+        direct: () async => refused = true,
+        freshStored: stored,
+        source: source,
+      );
+      return refused
+          ? const WriteResult(status: WriteStatus.failed, error: 'gate_refused')
+          : r;
+    } on StateError catch (e) {
+      return WriteResult(status: WriteStatus.failed, error: '${e.runtimeType}');
+    } finally {
+      if ((_erasures[id] ?? 0) != erasuresBefore) {
+        await RecordErasureHook.guard<void>([
+          id,
+        ], () => RecordErasureHook.erased(id));
+      }
+    }
+  }
+
   /// [scope]'un listesinden [where]'e uyan girişleri kalıcı siler. Liste
   /// yoksa hiçbir şey yazılmaz. Silinen giriş sayısını verir.
   static Future<int> erase(

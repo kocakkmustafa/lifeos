@@ -12538,7 +12538,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get legalPrivacyS1P4 =>
-      '• Health: sleep, workout, nutrition, medication, and vital records (including data read from Apple Health / Health Connect)';
+      '• Health: sleep, workout, nutrition, medication and vital-sign records you enter yourself. With your permission, LifeOS reads only steps, sleep and workouts from Apple Health / Health Connect; it reads period days only if you allow that separately in cycle tracking. LifeOS writes nothing to these apps.';
 
   @override
   String get legalPrivacyS1P5 =>
@@ -13970,6 +13970,47 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get aiShareTemporaryNote =>
       'Temporary chat: the LifeOS server keeps neither this text nor a fingerprint of it. For your daily AI limit it keeps only this request\'s account, id, sign-in session, time, kind, plan, price list, length in tokens, cost and whether it finished.';
+
+  @override
+  String dataGoesTo(String places) {
+    return 'Where it goes: $places.';
+  }
+
+  @override
+  String get dataPlaceThisPhone => 'this phone';
+
+  @override
+  String get dataPlaceLifeosServer => 'the LifeOS server (Supabase)';
+
+  @override
+  String dataPlaceAiProvider(String provider) {
+    return '$provider, the online AI provider';
+  }
+
+  @override
+  String get dataPlaceApprovedAiText =>
+      'through the LifeOS server to the online AI, only in a text you approve each time';
+
+  @override
+  String get dataPlaceCrashService => 'Sentry, the crash report service';
+
+  @override
+  String get dataPlaceExternalTool => 'the external AI tool you connect';
+
+  @override
+  String get aiMadeTag => 'Made by AI';
+
+  @override
+  String get dataPlaceSpeechService =>
+      'the phone\'s speech recognition service, which may process your voice online';
+
+  @override
+  String get dataPlaceAiProviderUnnamed =>
+      'the online AI provider, named before each sending';
+
+  @override
+  String get mcpConsentNeeded =>
+      'External AI access is off, so nothing was sent. Turn it on in Permissions first.';
 
   @override
   String aiShareHistoryNote(int count) {
@@ -16759,6 +16800,53 @@ class AppLocalizationsEn extends AppLocalizations {
   String get storyBubbleClose => 'Close suggestion';
 
   @override
+  String get storyOriginTitle => 'From your words';
+
+  @override
+  String get storyOriginSaid => 'In your words';
+
+  @override
+  String get storyOriginFromSource => 'From a connected source';
+
+  @override
+  String get storyOriginInferred => 'Some values filled in by the app';
+
+  @override
+  String get storyOriginComputed => 'Made by the app from other records';
+
+  @override
+  String get storyOriginUnconfirmed => 'Saved without asking';
+
+  @override
+  String get storyRoutineStateDone => 'Done';
+
+  @override
+  String get storyRoutineStateSkipped => 'Skipped';
+
+  @override
+  String get storyRoutineFreqDaily => 'Every day';
+
+  @override
+  String get storyRoutineFreqWeekdays => 'Weekdays';
+
+  @override
+  String get storyRoutineFreqDays => 'Certain days';
+
+  @override
+  String get storyRoutineMinutesRange =>
+      'Minutes must be a whole number from 1 to 1440.';
+
+  @override
+  String get storyRoutineTimeNotATime => 'That is not a time of day.';
+
+  @override
+  String get storyRoutineDaysAsked => 'Which days?';
+
+  @override
+  String get storyRoutineWhich =>
+      'Which routine? None of yours matched these words.';
+
+  @override
   String get stripSave => 'Save';
 
   @override
@@ -17288,4 +17376,60 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get searchRecordRelated => 'Related records';
+
+  @override
+  String searchAnswerTotal(String amount) {
+    return 'Total of these records: $amount';
+  }
+
+  @override
+  String get storyHistoryOpen => 'Saved from your words';
+
+  @override
+  String get storyHistoryTitle => 'Saved from your words';
+
+  @override
+  String get storyHistoryEmpty => 'Nothing has been saved from your words yet.';
+
+  @override
+  String get storyHistorySaved => 'Saved';
+
+  @override
+  String get storyHistoryChanged => 'Corrected';
+
+  @override
+  String get storyHistoryDeleted => 'Deleted';
+
+  @override
+  String get storyHistoryCorrect => 'Correct';
+
+  @override
+  String get storyHistoryDeleteAsk =>
+      'Delete this record? You can undo it right after.';
+
+  @override
+  String get storyHistoryDone => 'Done';
+
+  @override
+  String get storyHistoryNotDone =>
+      'This could not be changed. Nothing was saved.';
+
+  @override
+  String get storyHistoryUndoLate =>
+      'It was changed again since. Nothing was taken back.';
+
+  @override
+  String get storyHistoryAmount => 'Amount';
+
+  @override
+  String get storyHistoryNote => 'Note';
+
+  @override
+  String get storyHistoryWords => 'Or write the correction';
+
+  @override
+  String get storyTasksOpen => 'To do';
+
+  @override
+  String get storyTasksDone => 'Done today';
 }

@@ -6,6 +6,11 @@ import 'package:intl/intl.dart';
 
 import 'package:lifeos/data/database/app_database.dart'
     show FinanceTransactionData;
+import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
+import 'package:lifeos/features/finance/domain/finance_story_expense.dart';
+import 'package:lifeos/shared/widgets/story_history_screen.dart';
+import 'package:lifeos/shared/widgets/story_origin_line.dart';
 import 'package:lifeos/features/finance/finance_a_parts.dart';
 import 'package:lifeos/features/finance/finance_display.dart';
 import 'package:lifeos/features/finance/providers/finance_a_providers.dart';
@@ -97,6 +102,12 @@ class _FinanceTransactionsScreenState
       child: ListView(
         padding: kFinPadding,
         children: [
+          // L2-080: the history also from the list, so a deleted story
+          // expense (no row here any more) can still be undone.
+          StoryHistoryEntry(
+            activeOwner: () =>
+                FinanceOwnerRefs.forScope(ScopeService.currentScope()),
+          ),
           Wrap(
             spacing: 8,
             runSpacing: 4,
@@ -236,6 +247,18 @@ class FinanceTransactionDetailScreen extends ConsumerWidget {
               FinKv(s.finKvTime, finTxTime(tx), divider: false),
             ],
           ),
+          // L2-063: the sentence this record was saved from, when it was.
+          StoryOriginLine(
+            recordId: storyRecordIdOfTx(tx.id),
+            ownerRefNow: () =>
+                FinanceOwnerRefs.forScope(ScopeService.currentScope()),
+          ),
+          // L2-080: correct, delete and undo what the story saved.
+          if (storyRecordIdOfTx(tx.id) != null)
+            StoryHistoryEntry(
+              activeOwner: () =>
+                  FinanceOwnerRefs.forScope(ScopeService.currentScope()),
+            ),
           if (budget != null) ...[
             FinSection(s.finBudgetImpact),
             LifeCard(

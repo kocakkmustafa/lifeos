@@ -7,6 +7,8 @@ library;
 import 'package:lifeos/application/story/kinds/expense_kind.dart';
 import 'package:lifeos/application/story/story_commit.dart' show storyJournalId;
 import 'package:lifeos/application/story/story_kind_support.dart';
+import 'package:lifeos/data/repositories/write/finance_story_expense_store.dart'
+    show storyKeyOfRecord;
 import 'package:lifeos/domain/story/story_duplicates.dart';
 import 'package:lifeos/domain/story/story_kind.dart';
 import 'package:lifeos/domain/story/story_totals.dart';
@@ -24,8 +26,10 @@ class FinanceExpensePort implements ExpenseMovementPort {
   /// The profile currency the finance store keeps its amounts in.
   final String Function() currency;
 
-  /// Income and a replacing update are not offered by this family yet: they
-  /// are refused, nothing is written.
+  /// Income is not offered by this family yet: refused, nothing written.
+  /// An update or a delete (L2-080, from the history) changes the story
+  /// movement named by [KindWriteContext.recordId] (`expense:<key>`) in
+  /// place: amount and note only, its day stays.
   @override
   Future<WriteResult> writeMovement(
     KindWriteContext c, {
@@ -35,6 +39,9 @@ class FinanceExpensePort implements ExpenseMovementPort {
     required String note,
   }) async {
     final d = parseStoryDay(day);
+    if (!income && d != null && c.op != WriteOp.create) {
+      return _change(c, amount: amount, day: d, note: note);
+    }
     if (income || c.op != WriteOp.create || d == null) {
       return const WriteResult(
         status: WriteStatus.rejected,
@@ -65,6 +72,43 @@ class FinanceExpensePort implements ExpenseMovementPort {
         duplicate: true,
       );
     }
+  }
+
+  Future<WriteResult> _change(
+    KindWriteContext c, {
+    required Money amount,
+    required DateTime day,
+    required String note,
+  }) async {
+    final storyKey = storyKeyOfRecord(c.recordId);
+    if (storyKey == null || c.replaces != c.recordId) {
+      return const WriteResult(status: WriteStatus.rejected, error: 'record');
+    }
+    if (c.op == WriteOp.delete) {
+      return _expense.remove(
+        c.gate,
+        ownerRef: c.ownerRef,
+        key: c.key,
+        storyKey: storyKey,
+        day: day,
+        source: c.source,
+        occurredAt: c.occurredAt,
+      );
+    }
+    if (amount.currency != currency()) {
+      return const WriteResult(status: WriteStatus.rejected, error: 'currency');
+    }
+    return _expense.change(
+      c.gate,
+      ownerRef: c.ownerRef,
+      key: c.key,
+      storyKey: storyKey,
+      amount: fromMinor(amount.minor, amount.currency),
+      day: day,
+      note: note,
+      source: c.source,
+      occurredAt: c.occurredAt,
+    );
   }
 
   @override

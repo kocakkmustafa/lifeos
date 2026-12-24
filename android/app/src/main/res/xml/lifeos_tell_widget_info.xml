@@ -10,5 +10,5 @@
     android:previewLayout="@layout/lifeos_tell_widget"
     android:description="@string/lifeos_tell_widget_description"
     android:resizeMode="none"
-    android:widgetCategory="home_screen">
+    android:widgetCategory="home_screen|not_keyguard">
 </appwidget-provider>
