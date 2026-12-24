@@ -13,13 +13,15 @@ import 'package:lifeos/features/brain/domain/people_suggest.dart';
 import 'package:lifeos/features/brain/domain/person_card.dart';
 
 /// FK3 kişi kartları, L2-083: şifreli ana Hive kutusunda SAHİP BAŞINA bir
-/// anahtar (`<scope>::people_cards_v1`). Eski tek anahtar
-/// ([legacyKey], sahipsiz) korunan alanda olduğu gibi kalır: hiçbir hesaba
-/// okunmaz, gösterilmez, sahiplenilmez ve silinmez. Bu sınıfın ağ yolu yok.
+/// anahtar (`<scope>::people_cards_v1`). The old bare key of 1.6.1
+/// ([legacyKey]) belongs to the owner of the old memory (one decision with
+/// the memory facts, [PeopleCardKeys.legacyOwner]): that owner sees its
+/// cards, an account takes them over once on its first change, nobody else
+/// sees them. Bu sınıfın ağ yolu yok.
 class PeopleStore {
-  const PeopleStore({this.scope});
+  const PeopleStore({this.scope, this.legacyOwner});
 
-  /// The old bare key of one device: no owner, kept as it was.
+  /// The old bare key of one device (1.6.1).
   static const legacyKey = PeopleCardKeys.legacyKey;
 
   /// The cards of [scope] (`'guest'` or the account's scope).
@@ -28,22 +30,46 @@ class PeopleStore {
   /// Test seam: the active scope (default [ScopeService.currentScope]).
   final String Function()? scope;
 
+  /// Test seam: owner of the bare key (default [PeopleCardKeys.legacyOwner]).
+  final String? Function(String scope)? legacyOwner;
+
   String _now() => (scope ?? ScopeService.currentScope)();
 
-  /// The cards of [scope]; the active owner's when null.
-  List<PersonCard> list({String? scope}) =>
-      _read(HiveService.readBox(keyOf(scope ?? _now())));
+  String? _owner(String s) => (legacyOwner ?? PeopleCardKeys.legacyOwner)(s);
 
-  static List<PersonCard> _read(Object? raw) {
-    if (raw is! List) return const [];
+  /// Null when storage is not open: nothing read, nothing written.
+  static Box<dynamic>? _box() => Hive.isBoxOpen(PeopleCardKeys.boxName)
+      ? Hive.box<dynamic>(PeopleCardKeys.boxName)
+      : null;
+
+  /// The cards of [scope]; the active owner's when null.
+  List<PersonCard> list({String? scope}) {
+    final box = _box();
+    if (box == null) return const [];
     return [
-      for (final m in raw)
-        if (m is Map) PersonCard.fromJson(Map<String, Object?>.from(m)),
+      for (final m in PeopleCardKeys.read(box, scope ?? _now(), owner: _owner))
+        PersonCard.fromJson(m),
     ];
   }
 
-  Future<void> _save(String scope, List<PersonCard> cards) =>
-      HiveService.writeBox(keyOf(scope), [for (final c in cards) c.toJson()]);
+  /// Runs [change] on the cards of the owner of the moment of the call; an
+  /// account first takes its bare cards over (once).
+  Future<void> _change(List<PersonCard> Function(List<PersonCard>) change) async {
+    final scope = _now();
+    final box = _box();
+    if (box == null) {
+      throw StateError('People cards: storage is not open, nothing written.');
+    }
+    await PeopleCardKeys.adoptLegacy(box, scope, owner: _owner);
+    final next = change(list(scope: scope));
+    await PeopleCardKeys.write(
+      box,
+      scope,
+      [for (final c in next) c.toJson()],
+      owner: _owner,
+      put: HiveService.writeBox,
+    );
+  }
 
   /// Adds the mention to the person's chosen cards. A suggestion with a name
   /// of an existing card joins that card only when the person picked it
@@ -56,13 +82,10 @@ class PeopleStore {
     Map<String, String> into = const {},
   }) async {
     if (chosen.isEmpty) return;
-    // The owner is the one of the moment of the call, also after an await.
-    final scope = _now();
     final r = Random.secure();
-    await _save(
-      scope,
-      linkPeople(
-        list(scope: scope),
+    await _change(
+      (cards) => linkPeople(
+        cards,
         chosen,
         date: date,
         text: text,
@@ -75,18 +98,20 @@ class PeopleStore {
     );
   }
 
-  Future<void> remove(String id) async {
-    final scope = _now();
-    await _save(scope, [
-      for (final c in list(scope: scope))
+  Future<void> remove(String id) => _change(
+    (cards) => [
+      for (final c in cards)
         if (c.id != id) c,
-    ]);
-  }
+    ],
+  );
 
-  /// Erases the cards of [scope]; the bare key and other owners' cards
-  /// stay. Returns how many keys were removed.
-  static Future<int> deleteScope(Box<dynamic> box, String scope) =>
-      PeopleCardKeys.deleteScope(box, scope);
+  /// Erases the cards of [scope] and the bare cards it owns; other owners'
+  /// cards stay. Returns how many keys were removed.
+  static Future<int> deleteScope(
+    Box<dynamic> box,
+    String scope, {
+    String? Function(String scope) owner = PeopleCardKeys.legacyOwner,
+  }) => PeopleCardKeys.deleteScope(box, scope, owner: owner);
 }
 
 /// L2-083: the owner's people as entities of a story (an expense "with

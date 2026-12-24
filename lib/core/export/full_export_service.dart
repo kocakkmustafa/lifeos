@@ -692,10 +692,11 @@ class FullExportService {
       }
       // LIFE-249: ana kutuda günlük anahtarı yalnız geçerli hesabın; başka
       // hesabın ve kapsamsız eski liste dökülmez.
-      // L2-083: the same for the people cards.
+      // L2-083: the same for the people cards; the bare 1.6.1 key only to
+      // the owner of the old memory.
       if (name == 'lifeos' &&
           (!JournalStore.ownedBy(ScopeService.currentScope(), key) ||
-              !PeopleCardKeys.ownedBy(ScopeService.currentScope(), key))) {
+              !PeopleCardKeys.ownedBy(accountScope, key))) {
         excluded++;
         continue;
       }
