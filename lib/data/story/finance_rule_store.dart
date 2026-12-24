@@ -14,7 +14,6 @@ import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/repositories/write/owned_gate_write.dart';
-import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
 
 class HiveFinanceRuleStore implements FinanceRuleStore {
   const HiveFinanceRuleStore();
@@ -54,7 +53,7 @@ class HiveFinanceRuleStore implements FinanceRuleStore {
     final owner = activeFinanceOwner();
     return [
       for (final raw in HiveService.financeRulesBox()?.values ?? const <Map>[])
-        if (FinanceOwnerEnvelope.owns(raw, owner)) _row(raw),
+        if (owner.isNotEmpty && raw[financeRuleOwnerKey] == owner) _row(raw),
     ];
   }
 }
