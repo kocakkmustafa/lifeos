@@ -1687,8 +1687,9 @@ void main() {
     final run = await runAccountOperation(
       setWipeMarker: (state) async {
         writes.add(state);
-        if (state.startsWith('account_pending:'))
+        if (state.startsWith('account_pending:')) {
           throw StateError('synthetic-readback-failure');
+        }
         await FailureJournal.setWipeState(state);
       },
       operation: (service) => service.deleteAccountAndWipe(documentsDir: dbDir),
