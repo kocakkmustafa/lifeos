@@ -707,6 +707,14 @@ void main() {
       await _approve(tester, 'Onayla');
       await _send(tester, 'su kaydını sil');
       expect(find.textContaining('hangisini'), findsOneWidget);
+      // L2-054: the done cards carry an undo now, so the first erase card is
+      // further up; scroll back to it like a user.
+      await tester.scrollUntilVisible(
+        find.text('Sil'),
+        -200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
       await _approve(tester, 'Sil');
       expect(w.health, hasLength(1));
       await _send(tester, '2'); // en yeni önce: 250 ml ikinci
@@ -1004,6 +1012,77 @@ void main() {
       await _send(tester, 'ilaç listemdeki eski notları sil');
       expect(find.text('Sil'), findsNothing);
       expect(e.meds.items, hasLength(1));
+    });
+  });
+
+  // L2-054 (b): every saved card has a visible undo that erases exactly the
+  // records of that card.
+  group('kartta görünür geri al', () {
+    Finder undo() => find.byKey(const ValueKey('chat-card-undo'));
+
+    testWidgets('kaydedilince görünür; basınca o kayıt gider', (tester) async {
+      final e = await _pump(tester);
+      await _send(tester, '250 ml su içtim');
+      expect(undo(), findsNothing); // onaydan önce geri al yok
+      await _approve(tester, 'Onayla');
+      expect(undo(), findsOneWidget);
+      expect(e.world.health, hasLength(1));
+      await tester.tap(
+        find.descendant(of: undo(), matching: find.text('Geri al')),
+      );
+      await tester.pumpAndSettle();
+      expect(await e.world.empty, isTrue);
+      expect(find.textContaining('Geri alındı'), findsOneWidget);
+      expect(undo(), findsNothing);
+    });
+
+    testWidgets('yalnız kendi kartının kaydı gider', (tester) async {
+      final e = await _pump(tester);
+      await _send(tester, 'market 450 ₺ harcadım');
+      await _approve(tester, 'Onayla');
+      await _send(tester, '250 ml su içtim');
+      await _approve(tester, 'Onayla');
+      expect(undo(), findsNWidgets(2));
+      final pos = Scrollable.of(tester.element(undo().last)).position;
+      pos.jumpTo(pos.maxScrollExtent);
+      await tester.pumpAndSettle();
+      await tester.tap(undo().last);
+      await tester.pumpAndSettle();
+      expect(e.world.health, isEmpty);
+      expect(e.world.drift, hasLength(1)); // harcama duruyor
+      expect(undo(), findsOneWidget);
+    });
+
+    testWidgets('sohbetten silinen kaydın kartında geri al kalmaz', (
+      tester,
+    ) async {
+      await _pump(tester);
+      await _send(tester, '250 ml su içtim');
+      await _approve(tester, 'Onayla');
+      await _send(tester, 'son su kaydını sil');
+      await _approve(tester, 'Sil');
+      expect(undo(), findsNothing);
+    });
+
+    testWidgets('silme bitmezse dürüst söyler, kayıt ve düğme kalır', (
+      tester,
+    ) async {
+      final w = _FaultyWorld();
+      await _pump(tester, stores: w, intents: MemoryEraseIntents());
+      await _send(tester, '250 ml su içtim');
+      await _approve(tester, 'Onayla');
+      w.deleteFails = true;
+      await tester.tap(undo());
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Geri alındı'), findsNothing);
+      expect(find.textContaining('bitmedi'), findsOneWidget);
+      expect(w.health, hasLength(1));
+      expect(undo(), findsOneWidget);
+      w.deleteFails = false;
+      await tester.tap(undo());
+      await tester.pumpAndSettle();
+      expect(await w.empty, isTrue);
+      expect(undo(), findsNothing);
     });
   });
 }

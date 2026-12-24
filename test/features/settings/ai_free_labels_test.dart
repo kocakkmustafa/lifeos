@@ -1,5 +1,5 @@
 // AI yokken (bayrak kapalı ya da gateway erişilemez) ayarlar "AI" demez:
-// hafıza yerel ve onaylı içgörülerden türer (Yönetim kararı 2026-11-02).
+// hafıza yerel ve onaylı içgörülerden türer (karar 2026-11-02).
 import 'dart:convert';
 import 'dart:io';
 

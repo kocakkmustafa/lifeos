@@ -103,6 +103,7 @@ void main() {
     'source_status': {
       'healthkit': {'sourceId': 'healthkit', 'state': 'ok', 'new': id.length},
     },
+    'story_bubbles_closed': ['bubble-$id'],
   };
 
   List<String> ids() => [for (final r in NotificationService.reminders) r.id];

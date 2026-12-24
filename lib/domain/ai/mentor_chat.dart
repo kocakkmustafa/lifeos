@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-/// Çok turlu mentör sohbeti (kurucu kararı 2026-11-04).
+/// Çok turlu mentör sohbeti (karar 2026-11-04).
 ///
 /// Sohbet yalnız cihazda, ekran açıkken bellekte tutulur. Bir `ask`
 /// isteğine en son turlardan sınırlı bir pencere eklenir; sunucu turları

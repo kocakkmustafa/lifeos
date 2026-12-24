@@ -108,6 +108,7 @@ class ProgramDetailScreen extends ConsumerWidget {
           final todayStep = todayLookup;
 
           Future<void> refreshWith(String message) async {
+            // Only the reload is wanted; the watching widget reads the new value.
             // ignore: unused_result
             ref.refresh(_programDetailProvider(programId));
             if (!context.mounted) return;
@@ -389,6 +390,7 @@ class ProgramDetailScreen extends ConsumerWidget {
                     await ref
                         .read(programsRepositoryProvider)
                         .abandonEnrollment(enr.id);
+                    // Only the reload is wanted; the watching widget reads it.
                     // ignore: unused_result
                     ref.refresh(_programDetailProvider(programId));
                     if (!context.mounted) return;

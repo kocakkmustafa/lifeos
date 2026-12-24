@@ -266,5 +266,16 @@ void main() {
       await tester.pumpAndSettle();
       expect(e.sinks.calls, ['health:hydration_ml:500']);
     });
+
+    testWidgets('a strip that throws loses nothing: the message goes the '
+        'old way', (tester) async {
+      StorySurface.debugRouted = (routed, text) async =>
+          throw StateError('strip');
+      final e = await _pump(tester);
+      await _send(tester, '500 ml su içtim');
+      await tester.tap(find.text('Onayla'));
+      await tester.pumpAndSettle();
+      expect(e.sinks.calls, ['health:hydration_ml:500']);
+    });
   });
 }

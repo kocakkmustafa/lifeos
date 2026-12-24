@@ -3,7 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:lifeos/features/brain/domain/mentor_notice.dart';
 
-/// FK1 / K5 — mentör bildirim sıklığı. Varsayılan günlük (kurucu kararı).
+/// FK1 / K5 — mentör bildirim sıklığı. Varsayılan günlük (karar).
 class MentorNoticePreferences extends AsyncNotifier<MentorNoticeFrequency> {
   static const key = 'mentor.notice.frequency';
 
