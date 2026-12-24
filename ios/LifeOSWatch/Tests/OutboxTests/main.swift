@@ -82,6 +82,17 @@ do {
   check(box.pending.first?.firstSentAt == nil, "not delivered resets the clock")
 }
 
+// After two sends an earlier one may have been accepted: later keeps the clock.
+do {
+  var box = QuickIntentOutbox()
+  let made = box.add(text: "eggs", owner: "tag-a", now: t0, makeId: nextId)!
+  box.markSent(id: made.id, now: at(10))  // accepted, answer lost
+  box.markSent(id: made.id, now: at(40))  // phone restarted: later
+  check(box.answer(id: made.id, result: "later") == .later, "later")
+  check(box.pending.first?.firstSentAt == at(10), "clock kept after two sends")
+  check(box.due(now: at(10 + 9 * 60)).isEmpty, "dropped in time: no second draft")
+}
+
 // Never reached a phone: waits up to a day.
 do {
   var box = QuickIntentOutbox()

@@ -14,8 +14,10 @@ import Foundation
 /// The phone keeps an accepted id for ten minutes. So an intent stops being
 /// retried nine minutes after a send whose outcome is unknown (it left, no
 /// answer came): a retry after the phone forgot the id could make a second
-/// draft. A `later` answer, or a send that surely did not arrive, proves the
-/// phone took nothing and starts that clock again. An intent that never
+/// draft. A `later` answer, or a send that surely did not arrive, starts that
+/// clock again only when it answers the ONLY send so far: after two sends an
+/// earlier one may have been accepted (its answer lost, the phone restarted
+/// since), so the clock stays. An intent that never
 /// reached a phone waits up to a day, then goes. Nothing of the phone
 /// is kept here: no record, no health data, no key; only the owner tag the
 /// phone sent and the person's own words until they are answered.
@@ -25,6 +27,7 @@ struct PendingIntent: Codable, Equatable {
   let owner: String
   let madeAt: Date
   var firstSentAt: Date?
+  var sends: Int = 0
 }
 
 enum PhoneAnswer: Equatable {
@@ -82,6 +85,7 @@ struct QuickIntentOutbox: Equatable {
   mutating func markSent(id: String, now: Date) {
     guard let i = pending.firstIndex(where: { $0.id == id }) else { return }
     if pending[i].firstSentAt == nil { pending[i].firstSentAt = now }
+    pending[i].sends += 1
   }
 
   /// The phone's answer for [id]; returns what it meant.
@@ -96,10 +100,12 @@ struct QuickIntentOutbox: Equatable {
     return meaning
   }
 
-  /// The phone surely took nothing for [id] (`later`, or not delivered).
+  /// The phone took nothing for the only send of [id] so far (`later`, or
+  /// not delivered): its clock starts again. After more sends it stays.
   mutating func unmarkSent(id: String) {
-    guard let i = pending.firstIndex(where: { $0.id == id }) else { return }
+    guard let i = pending.firstIndex(where: { $0.id == id }), pending[i].sends <= 1 else { return }
     pending[i].firstSentAt = nil
+    pending[i].sends = 0
   }
 
   /// The phone's owner changed: intents made for another owner would be

@@ -189,6 +189,7 @@ class TellActivity : Activity(), MessageClient.OnMessageReceivedListener, DataCl
                 owner = o.getString("owner"),
                 madeAtMs = o.getLong("madeAt"),
                 firstSentAtMs = if (o.has("firstSentAt")) o.getLong("firstSentAt") else null,
+                sends = o.optInt("sends", 0),
             )
         }
     }.getOrDefault(emptyList())
@@ -197,7 +198,7 @@ class TellActivity : Activity(), MessageClient.OnMessageReceivedListener, DataCl
         val list = JSONArray()
         for (p in outbox.pending) {
             list.put(
-                JSONObject().put("id", p.id).put("text", p.text).put("owner", p.owner).put("madeAt", p.madeAtMs)
+                JSONObject().put("id", p.id).put("text", p.text).put("owner", p.owner).put("madeAt", p.madeAtMs).put("sends", p.sends)
                     .apply { p.firstSentAtMs?.let { put("firstSentAt", it) } },
             )
         }

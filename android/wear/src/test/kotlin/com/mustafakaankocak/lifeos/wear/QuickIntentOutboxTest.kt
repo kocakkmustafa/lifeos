@@ -66,6 +66,17 @@ class QuickIntentOutboxTest {
     }
 
     @Test
+    fun afterTwoSendsLaterKeepsTheClock() {
+        val box = QuickIntentOutbox()
+        val made = box.add("eggs", "tag-a", t0, nextId)!!
+        box.markSent(made.id, t0 + 10)
+        box.markSent(made.id, t0 + 40)
+        box.answer(made.id, "later")
+        assertEquals(t0 + 10, box.pending.single().firstSentAtMs)
+        assertTrue(box.due(t0 + 10 + QuickIntentOutbox.RETRY_WINDOW_MS).isEmpty())
+    }
+
+    @Test
     fun anIntentThatNeverReachedAPhoneWaitsADay() {
         val box = QuickIntentOutbox()
         box.add("later today", "tag-a", t0, nextId)

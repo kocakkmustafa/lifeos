@@ -16,8 +16,9 @@ import java.util.UUID
  *
  * The phone keeps an accepted id for ten minutes, so an intent stops being
  * retried nine minutes after a send whose outcome is unknown (it reached the
- * phone, no answer came). A `later` answer proves the phone took nothing and
- * starts that clock again. One that never reached a phone waits up to a day.
+ * phone, no answer came). A `later` answer starts that clock again only when
+ * it answers the ONLY send so far: after two sends an earlier one may have
+ * been accepted (its answer lost, the phone restarted since). One that never reached a phone waits up to a day.
  * Nothing of the phone is kept here: no record, no health data, no key; only the owner tag the phone
  * sent and the person's own words until they are answered.
  */
@@ -27,6 +28,7 @@ data class PendingIntent(
     val owner: String,
     val madeAtMs: Long,
     val firstSentAtMs: Long? = null,
+    val sends: Int = 0,
 )
 
 enum class PhoneAnswer {
@@ -79,8 +81,8 @@ class QuickIntentOutbox(pending: List<PendingIntent> = emptyList()) {
     /** [id] left the watch for a connected phone. */
     fun markSent(id: String, nowMs: Long) {
         val i = items.indexOfFirst { it.id == id }
-        if (i < 0 || items[i].firstSentAtMs != null) return
-        items[i] = items[i].copy(firstSentAtMs = nowMs)
+        if (i < 0) return
+        items[i] = items[i].copy(firstSentAtMs = items[i].firstSentAtMs ?: nowMs, sends = items[i].sends + 1)
     }
 
     /** The phone's answer for [id]; returns what it meant. */
@@ -88,7 +90,7 @@ class QuickIntentOutbox(pending: List<PendingIntent> = emptyList()) {
         val meaning = PhoneAnswer.of(result)
         if (meaning == PhoneAnswer.LATER) {
             val i = items.indexOfFirst { it.id == id }
-            if (i >= 0) items[i] = items[i].copy(firstSentAtMs = null)
+            if (i >= 0 && items[i].sends <= 1) items[i] = items[i].copy(firstSentAtMs = null, sends = 0)
         } else {
             items.removeAll { it.id == id }
         }
