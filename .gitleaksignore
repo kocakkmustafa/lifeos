@@ -1,5 +1,7 @@
 # Answered findings of the secret scan, one fingerprint per finding
 # (commit:file:rule:line). A new finding is never added here without a reason.
+# A pod update can bring a new checksum line with a key word in the pod name:
+# it is answered here by its own fingerprint, never by a shape rule.
 
 # Old cloud API key: removed from the code long ago and deleted at the provider.
 b743c0b92740215b2f7ac90219bbcd547343fe36:lib/core/config/ai_config.dart:gcp-api-key:2
