@@ -14112,7 +14112,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get dataPlaceSpeechService =>
-      'usługa mowy telefonu (Apple lub Google), która może przetwarzać twój głos online';
+      'usługa rozpoznawania mowy telefonu, która może przetwarzać twój głos online';
 
   @override
   String get dataPlaceAiProviderUnnamed =>

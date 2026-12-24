@@ -6068,7 +6068,7 @@
   "dataPlaceCrashService": "Sentry, il servizio di segnalazione arresti anomali",
   "dataPlaceExternalTool": "lo strumento di IA esterno che colleghi",
   "aiMadeTag": "Creato dall'IA",
-  "dataPlaceSpeechService": "il servizio vocale del telefono (Apple o Google), che può elaborare la tua voce online",
+  "dataPlaceSpeechService": "il servizio di riconoscimento vocale del telefono, che può elaborare la tua voce online",
   "dataPlaceAiProviderUnnamed": "il fornitore dell'IA online, indicato prima di ogni invio",
   "mcpConsentNeeded": "L'accesso IA esterno è disattivato, quindi non è stato inviato nulla. Attivalo prima in Autorizzazioni.",
   "aiShareHistoryNote": "Anche gli ultimi {count} messaggi di questa chat (le tue domande e le risposte dell’IA) vengono inviati come contesto. LifeOS non li conserva sul suo server.",

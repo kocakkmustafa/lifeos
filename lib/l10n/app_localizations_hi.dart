@@ -14045,7 +14045,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get dataPlaceSpeechService =>
-      'फ़ोन की स्पीच सेवा (Apple या Google), जो आपकी आवाज़ को ऑनलाइन प्रोसेस कर सकती है';
+      'फ़ोन की स्पीच पहचान सेवा, जो आपकी आवाज़ को ऑनलाइन प्रोसेस कर सकती है';
 
   @override
   String get dataPlaceAiProviderUnnamed =>

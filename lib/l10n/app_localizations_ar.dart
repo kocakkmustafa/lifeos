@@ -14011,7 +14011,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get dataPlaceSpeechService =>
-      'خدمة الكلام في الهاتف (Apple أو Google)، وقد تعالج صوتك عبر الإنترنت';
+      'خدمة التعرف على الكلام في الهاتف، وقد تعالج صوتك عبر الإنترنت';
 
   @override
   String get dataPlaceAiProviderUnnamed =>

@@ -13657,8 +13657,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get aiMadeTag => 'AI가 만듦';
 
   @override
-  String get dataPlaceSpeechService =>
-      '휴대폰의 음성 서비스(Apple 또는 Google), 음성을 온라인으로 처리할 수 있음';
+  String get dataPlaceSpeechService => '휴대폰의 음성 인식 서비스(음성을 온라인으로 처리할 수 있음)';
 
   @override
   String get dataPlaceAiProviderUnnamed => '온라인 AI 제공업체, 보낼 때마다 미리 알려 줌';

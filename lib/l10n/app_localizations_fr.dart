@@ -14186,7 +14186,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get dataPlaceSpeechService =>
-      'le service vocal du téléphone (Apple ou Google), qui peut traiter votre voix en ligne';
+      'le service de reconnaissance vocale du téléphone, qui peut traiter votre voix en ligne';
 
   @override
   String get dataPlaceAiProviderUnnamed =>

@@ -14136,7 +14136,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get dataPlaceSpeechService =>
-      'el servicio de voz del teléfono (Apple o Google), que puede procesar tu voz en línea';
+      'el servicio de reconocimiento de voz del teléfono, que puede procesar tu voz en línea';
 
   @override
   String get dataPlaceAiProviderUnnamed =>
@@ -31693,7 +31693,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get dataPlaceSpeechService =>
-      'el servicio de voz del teléfono (Apple o Google), que puede procesar tu voz en línea';
+      'el servicio de reconocimiento de voz del teléfono, que puede procesar tu voz en línea';
 
   @override
   String get dataPlaceAiProviderUnnamed =>

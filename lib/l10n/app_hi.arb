@@ -6068,7 +6068,7 @@
   "dataPlaceCrashService": "Sentry, क्रैश रिपोर्ट सेवा",
   "dataPlaceExternalTool": "आपके द्वारा जोड़ा गया बाहरी AI टूल",
   "aiMadeTag": "AI द्वारा बनाया गया",
-  "dataPlaceSpeechService": "फ़ोन की स्पीच सेवा (Apple या Google), जो आपकी आवाज़ को ऑनलाइन प्रोसेस कर सकती है",
+  "dataPlaceSpeechService": "फ़ोन की स्पीच पहचान सेवा, जो आपकी आवाज़ को ऑनलाइन प्रोसेस कर सकती है",
   "dataPlaceAiProviderUnnamed": "ऑनलाइन AI प्रदाता, हर भेजने से पहले नाम बताया जाता है",
   "mcpConsentNeeded": "बाहरी AI एक्सेस बंद है, इसलिए कुछ नहीं भेजा गया। पहले अनुमतियों में इसे चालू करें।",
   "aiShareHistoryNote": "इस चैट के पिछले {count} संदेश (आपके सवाल और AI के जवाब) भी संदर्भ के रूप में भेजे जाते हैं। LifeOS इन्हें अपने सर्वर पर नहीं रखता।",

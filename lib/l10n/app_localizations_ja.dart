@@ -13612,8 +13612,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get aiMadeTag => 'AIが作成';
 
   @override
-  String get dataPlaceSpeechService =>
-      '電話の音声サービス（AppleまたはGoogle）。音声がオンラインで処理されることがあります';
+  String get dataPlaceSpeechService => '電話の音声認識サービス（音声がオンラインで処理されることがあります）';
 
   @override
   String get dataPlaceAiProviderUnnamed => 'オンラインAIの提供元（送信のたびに事前に表示）';

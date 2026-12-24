@@ -6068,7 +6068,7 @@
   "dataPlaceCrashService": "Sentry, der Absturzbericht-Dienst",
   "dataPlaceExternalTool": "das externe KI-Werkzeug, das du verbindest",
   "aiMadeTag": "Von KI erstellt",
-  "dataPlaceSpeechService": "der Sprachdienst des Telefons (Apple oder Google), der deine Stimme online verarbeiten kann",
+  "dataPlaceSpeechService": "der Spracherkennungsdienst des Telefons, der deine Stimme online verarbeiten kann",
   "dataPlaceAiProviderUnnamed": "der Anbieter der Online-KI, vor jedem Senden genannt",
   "mcpConsentNeeded": "Der externe KI-Zugriff ist aus, daher wurde nichts gesendet. Schalte ihn zuerst unter Berechtigungen ein.",
   "aiShareHistoryNote": "Die letzten {count} Nachrichten dieses Chats (deine Fragen und die KI-Antworten) werden als Kontext mitgesendet. LifeOS speichert sie nicht auf seinem Server.",

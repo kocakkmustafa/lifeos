@@ -6068,7 +6068,7 @@
   "dataPlaceCrashService": "クラッシュレポートサービスのSentry",
   "dataPlaceExternalTool": "あなたが接続する外部AIツール",
   "aiMadeTag": "AIが作成",
-  "dataPlaceSpeechService": "電話の音声サービス（AppleまたはGoogle）。音声がオンラインで処理されることがあります",
+  "dataPlaceSpeechService": "電話の音声認識サービス（音声がオンラインで処理されることがあります）",
   "dataPlaceAiProviderUnnamed": "オンラインAIの提供元（送信のたびに事前に表示）",
   "mcpConsentNeeded": "外部AIアクセスがオフのため、何も送信されていません。先に「権限」でオンにしてください。",
   "aiShareHistoryNote": "このチャットの直近 {count} 件のメッセージ（あなたの質問と AI の回答）も文脈として送信されます。LifeOS はこれらをサーバーに保存しません。",

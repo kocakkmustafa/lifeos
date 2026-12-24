@@ -24840,7 +24840,7 @@ abstract class AppLocalizations {
   /// L2-177: place: the phone's own speech recognition; it may work online.
   ///
   /// In en, this message translates to:
-  /// **'the phone\'s speech service (Apple or Google), which may process your voice online'**
+  /// **'the phone\'s speech recognition service, which may process your voice online'**
   String get dataPlaceSpeechService;
 
   /// L2-177: place: the online AI provider when no name is known yet (consent card).

@@ -13955,11 +13955,11 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get dataPlaceSpeechService =>
-      'telefonun konuşma hizmeti (Apple ya da Google); sesini çevrimiçi işleyebilir';
+      'telefonun konuşma tanıma hizmeti, sesini çevrimiçi işleyebilir';
 
   @override
   String get dataPlaceAiProviderUnnamed =>
-      'çevrimiçi yapay zekâ sağlayıcısı; her gönderimden önce adı söylenir';
+      'her gönderimden önce adı söylenen çevrimiçi yapay zekâ sağlayıcısı';
 
   @override
   String get mcpConsentNeeded =>

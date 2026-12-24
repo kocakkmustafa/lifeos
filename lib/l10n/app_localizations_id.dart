@@ -14065,7 +14065,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get dataPlaceSpeechService =>
-      'layanan suara ponsel (Apple atau Google), yang bisa memproses suaramu secara online';
+      'layanan pengenalan suara ponsel, yang bisa memproses suaramu secara online';
 
   @override
   String get dataPlaceAiProviderUnnamed =>

@@ -6068,7 +6068,7 @@
   "dataPlaceCrashService": "Sentry, layanan laporan error",
   "dataPlaceExternalTool": "alat AI eksternal yang kamu hubungkan",
   "aiMadeTag": "Dibuat oleh AI",
-  "dataPlaceSpeechService": "layanan suara ponsel (Apple atau Google), yang bisa memproses suaramu secara online",
+  "dataPlaceSpeechService": "layanan pengenalan suara ponsel, yang bisa memproses suaramu secara online",
   "dataPlaceAiProviderUnnamed": "penyedia AI online, disebutkan sebelum setiap pengiriman",
   "mcpConsentNeeded": "Akses AI eksternal mati, jadi tidak ada yang dikirim. Nyalakan dulu di Izin.",
   "aiShareHistoryNote": "{count} pesan terakhir dalam obrolan ini (pertanyaan Anda dan balasan AI) juga dikirim sebagai konteks. LifeOS tidak menyimpannya di servernya.",

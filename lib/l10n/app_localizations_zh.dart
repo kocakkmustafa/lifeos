@@ -13470,7 +13470,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get aiMadeTag => '由 AI 生成';
 
   @override
-  String get dataPlaceSpeechService => '手机的语音服务（Apple 或 Google），可能在线处理你的语音';
+  String get dataPlaceSpeechService => '手机的语音识别服务（可能在线处理你的语音）';
 
   @override
   String get dataPlaceAiProviderUnnamed => '在线 AI 提供方，每次发送前会告知名称';
@@ -30153,7 +30153,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get aiMadeTag => '由 AI 生成';
 
   @override
-  String get dataPlaceSpeechService => '手机的语音服务（Apple 或 Google），可能在线处理你的语音';
+  String get dataPlaceSpeechService => '手机的语音识别服务（可能在线处理你的语音）';
 
   @override
   String get dataPlaceAiProviderUnnamed => '在线 AI 提供方，每次发送前会告知名称';

@@ -14002,7 +14002,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dataPlaceSpeechService =>
-      'the phone\'s speech service (Apple or Google), which may process your voice online';
+      'the phone\'s speech recognition service, which may process your voice online';
 
   @override
   String get dataPlaceAiProviderUnnamed =>

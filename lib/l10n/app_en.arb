@@ -6917,7 +6917,7 @@
   "@aiMadeTag": {
     "description": "L2-177: visible mark on every answer made by the online AI."
   },
-  "dataPlaceSpeechService": "the phone's speech service (Apple or Google), which may process your voice online",
+  "dataPlaceSpeechService": "the phone's speech recognition service, which may process your voice online",
   "@dataPlaceSpeechService": {
     "description": "L2-177: place: the phone's own speech recognition; it may work online."
   },
