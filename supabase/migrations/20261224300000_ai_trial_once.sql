@@ -82,7 +82,7 @@ grant execute on function ai_gateway_private.trial_used_before(uuid, timestamptz
 
 -- 3. At the removal of an account. BEFORE: its requests and sign-ins are still there
 --    (they go with the account by their foreign keys).
-create function ai_gateway_private.remember_used_trial() returns trigger
+create or replace function ai_gateway_private.remember_used_trial() returns trigger
 language plpgsql security definer set search_path = '' as $$
 declare
   hours integer;
@@ -96,6 +96,9 @@ begin
                        -- Rows from before the plan column: inside the trial time of the account.
                        or (r.plan is null and r.created_at < old.created_at
                            + pg_catalog.make_interval(hours => coalesce(hours, 24))))) then
+      if not exists (select 1 from ai_gateway_private.trial_key_secret k where k.singleton) then
+        raise warning 'remember_used_trial: no key, nothing kept';
+      end if;
       insert into ai_gateway_private.used_trials(key_hash, gone_at)
         select distinct k, pg_catalog.clock_timestamp()
           from pg_catalog.unnest(ai_gateway_private.trial_keys(old.id)) k
@@ -109,8 +112,16 @@ end;
 $$;
 revoke all on function ai_gateway_private.remember_used_trial() from public, anon, authenticated, service_role;
 
-create trigger remember_used_trial before delete on auth.users
-  for each row execute function ai_gateway_private.remember_used_trial();
+-- A way back where postgres could not drop the trigger leaves it in place (see there).
+do $$
+begin
+  if not exists (select 1 from pg_catalog.pg_trigger g
+                  where g.tgrelid = 'auth.users'::regclass and g.tgname = 'remember_used_trial') then
+    create trigger remember_used_trial before delete on auth.users
+      for each row execute function ai_gateway_private.remember_used_trial();
+  end if;
+end
+$$;
 
 -- 4. Admission: the body of 20261223120000; new is only the check at the start of the trial.
 create or replace function public.ai_gateway_reserve(

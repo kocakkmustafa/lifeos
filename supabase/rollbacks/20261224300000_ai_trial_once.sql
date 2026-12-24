@@ -2,7 +2,8 @@
 -- 20261223170000 and 20261223120000. The kept rows and the secret key are dropped and do
 -- not come back; from then on every new account gets its trial again.
 -- Only the owner of auth.users may drop a trigger there. Where postgres is not its owner,
--- the trigger stays and its function keeps nothing any more (it only returns the row).
+-- the trigger stays and its function keeps nothing any more (it only returns the row);
+-- applying the migration again then replaces that function and keeps the trigger.
 begin;
 create or replace function ai_gateway_private.remember_used_trial() returns trigger
 language plpgsql security definer set search_path = '' as $$

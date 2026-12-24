@@ -109,14 +109,32 @@ begin
   assert pg_temp.kept() = 3, '(d) nothing new kept: ' || pg_temp.kept();
   perform pg_temp.open(23, 'never@example.test');
   perform pg_temp.is(pg_temp.ask(23), 'reserved', '(d) comes back, gets the trial');
-  -- A guest account leaves nothing either.
-  insert into auth.users(id, email, is_anonymous, created_at) values (pg_temp.who(24), null, true, now());
+  -- A guest account leaves nothing either, also with an outside sign-in.
+  insert into auth.users(id, email, is_anonymous, created_at) values (pg_temp.who(24), 'guest@example.test', true, now());
+  perform pg_temp.signin(24, 'google', 'google-subject-24');
   insert into ai_gateway_private.requests(user_id, session_id, request_id, digest, policy_version, task,
       billing_snapshot, reserved_nano_usd, plan)
     select pg_temp.who(24), gen_random_uuid(), gen_random_uuid(), repeat('e', 64), p.version, 'ask', '{}'::jsonb, 1000, 'trial'
       from ai_gateway_private.policy p;
   delete from auth.users where id = pg_temp.who(24);
   assert pg_temp.kept() = 3, '(d) guest';
+  -- Rows from before the plan column count inside the trial time of the account, not after it.
+  perform pg_temp.open(25, 'older-inside@example.test');
+  perform pg_temp.open(26, 'older-after@example.test');
+  insert into ai_gateway_private.requests(user_id, session_id, request_id, digest, policy_version, task,
+      billing_snapshot, reserved_nano_usd, created_at, plan)
+    select pg_temp.who(v.n), gen_random_uuid(), gen_random_uuid(), repeat('f', 64), p.version, 'ask', '{}'::jsonb, 1000,
+           now() - interval '1 hour' + v.later, null
+      from ai_gateway_private.policy p,
+           (values (25, interval '23 hours'), (26, interval '25 hours')) v(n, later);
+  delete from auth.users where id = pg_temp.who(26);
+  assert pg_temp.kept() = 3, '(d) old row after the trial time';
+  delete from auth.users where id = pg_temp.who(25);
+  assert pg_temp.kept() = 4, '(d) old row inside the trial time';
+  delete from ai_gateway_private.used_trials
+   where key_hash = any(array(select pg_catalog.sha256(k.secret || convert_to('address:older-inside@example.test', 'UTF8'))
+                                from ai_gateway_private.trial_key_secret k));
+  assert pg_temp.kept() = 3, '(d) the key is the keyed hash of the address';
 end $$;
 delete from ai_gateway_private.requests; delete from ai_gateway_private.spend_days;
 update ai_gateway_private.totals set held_nano_usd = 0, spent_nano_usd = 0;
@@ -143,15 +161,23 @@ end $$;
 delete from ai_gateway_private.requests; delete from ai_gateway_private.spend_days;
 update ai_gateway_private.totals set held_nano_usd = 0, spent_nano_usd = 0;
 
--- (f) The removal of an account never fails here: without the key nothing is kept and the account goes.
+-- (f) The removal of an account never fails here, also when keeping the row fails.
 do $$
 begin
-  perform pg_temp.open(41, 'nokey@example.test');
+  perform pg_temp.open(41, 'cannot-keep@example.test');
   perform pg_temp.is(pg_temp.ask(41), 'reserved', '(f) trial');
-  delete from ai_gateway_private.trial_key_secret;
+  alter table ai_gateway_private.used_trials add constraint refuse_all check (false) not valid;
   delete from auth.users where id = pg_temp.who(41);
   assert not exists (select 1 from auth.users where id = pg_temp.who(41)), '(f) account gone';
+  alter table ai_gateway_private.used_trials drop constraint refuse_all;
   assert pg_temp.kept() = 0, '(f) nothing kept';
+  -- Without the key nothing is kept either, and the account goes.
+  perform pg_temp.open(42, 'nokey@example.test');
+  perform pg_temp.is(pg_temp.ask(42), 'reserved', '(f) trial without key');
+  delete from ai_gateway_private.trial_key_secret;
+  delete from auth.users where id = pg_temp.who(42);
+  assert not exists (select 1 from auth.users where id = pg_temp.who(42)), '(f) account gone without key';
+  assert pg_temp.kept() = 0, '(f) nothing kept without key';
 end $$;
 
 -- (g) The address form: one key per mailbox, others stay apart.
