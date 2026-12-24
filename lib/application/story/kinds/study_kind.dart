@@ -509,7 +509,7 @@ class StudyKind implements StoryKind, KindDuplicates {
     final name = data['course_name'];
     SourcedField course = _askedCourse;
     if (placed && name is String && name.trim().isNotEmpty) {
-      final at = _fold(part.text).indexOf(_fold(name.trim()));
+      final at = _wordAt(_fold(part.text), _fold(name.trim()));
       if (at >= 0) {
         final n = name.trim();
         course = SourcedField(
@@ -698,11 +698,22 @@ class _Tok {
 const _letters = r'a-zçğıöşüâîûäßéèêáíóúñàìòù';
 
 // Past forms only: a plan or a wish is no session.
+// Turkish: "çalıştım" alone is also "I worked": a course or book word is
+// needed next to it.
+const _trVerbs = {
+  'çalıştım',
+  'çalıştık',
+  'izledim',
+  'izledik',
+  'bitirdim',
+  'bitirdik',
+  'tamamladım',
+  'tamamladık',
+  'okudum',
+  'okuduk',
+};
 const _studyVerbs = {
-  // Turkish: "çalıştım" alone is also "I worked": a course or book word is
-  // needed next to it.
-  'çalıştım', 'çalıştık', 'izledim', 'izledik', 'bitirdim', 'bitirdik',
-  'tamamladım', 'tamamladık', 'okudum', 'okuduk',
+  ..._trVerbs,
   // English.
   'studied', 'read', 'finished', 'completed', 'did', 'took', 'attended',
   'watched', 'practiced', 'practised', 'spent', 'revised', 'reviewed',
@@ -718,14 +729,58 @@ const _ownVerbs = {'studied', 'gelernt', 'studiert', 'estudié', 'estudie'};
 /// Verbs of reading: the thing read is a book.
 const _readVerbs = {'okudum', 'okuduk', 'read', 'gelesen', 'leí', 'lei'};
 
+// Matched on a word with every dotless i made dotted ([_norm]). Turkish
+// words with their endings only ("dershane", "eğitim departmanı" are no
+// lesson).
 final _courseWord = RegExp(
-  '^(kurs[$_letters]*|ders[$_letters]*|eğitim[$_letters]*|course|courses|'
-  'class|lesson|lessons|lecture|tutorial|kurs|unterricht|lektion|curso|'
-  'clase|lección|leccion)\$',
+  '^(kurs(u|a|un|una|unda|undan|unu|um|uma|umu|umda|umdan|lar|lari|larina|'
+  'larinda)?|ders(i|e|in|ine|inde|inden|ini|im|ime|imi|imde|ten|ler|leri|'
+  'lerime|lerine)?|eğitim(i|e|ine|inde|ini|im|ime|imi)|course|courses|class|'
+  'lesson|lessons|lecture|tutorial|unterricht|lektion|curso|clase|lección|'
+  'leccion)\$',
 );
 final _bookWord = RegExp(
-  '^(kitab[$_letters]*|kitap[$_letters]*|book|buch|libro)\$',
+  '^(kitap|kitapta|kitaptan|kitab(i|im|imi|imdan|imda|ini|indan|ina|inda|in)|'
+  'book|buch|libro)\$',
 );
+
+/// Every dotless i dotted: "ÇALIŞTIM" folds to "çaliştim" and still reads.
+String _norm(String w) => w.replaceAll('ı', 'i');
+
+final _studyVerbsN = {for (final v in _studyVerbs) _norm(v)};
+final _trVerbsN = {for (final v in _trVerbs) _norm(v)};
+
+/// A course or book word after these is a place or a time, not what was
+/// studied ("after class", "on the bus to class").
+const _notWhat = {
+  'after',
+  'before',
+  'to',
+  'from',
+  'until',
+  'since',
+  'nach',
+  'vor',
+  'bis',
+  'seit',
+  'después',
+  'despues',
+  'antes',
+  'hasta',
+};
+
+/// The first place of [word] in [text] as a whole word; -1 when none.
+int _wordAt(String text, String word) {
+  if (word.isEmpty) return -1;
+  bool letter(int i) =>
+      i >= 0 &&
+      i < text.length &&
+      RegExp('[0-9a-z$_letters]').hasMatch(text[i]);
+  for (var at = text.indexOf(word); at >= 0; at = text.indexOf(word, at + 1)) {
+    if (!letter(at - 1) && !letter(at + word.length)) return at;
+  }
+  return -1;
+}
 
 // Words that end a name: days, times of day, small words, pronouns.
 const _stop = {
@@ -807,6 +862,11 @@ const _stop = {
   'durante',
   'por',
   'en',
+  // Words of how, not of what ("studied hard", "estudié mucho").
+  'hard', 'late', 'early', 'well', 'much', 'more', 'all', 'long', 'alone',
+  'together', 'lot', 'mucho', 'poco', 'bastante', 'lange', 'viel',
+  'fleißig', 'intensiv', 'gut', 'after', 'before', 'until', 'since', 'nach',
+  'vor', 'bis', 'seit', 'después', 'despues', 'antes', 'hasta',
 };
 
 // Not a done session in these words.
@@ -846,10 +906,16 @@ StudyReading? readStudy(String text) {
   _Tok? verb;
   _Tok? marker;
   var markerIsBook = false;
-  for (final t in toks) {
-    final w = _fold(t.text);
-    if (verb == null && _studyVerbs.contains(w)) verb = t;
-    if (marker == null) {
+  for (final (k, t) in toks.indexed) {
+    final w = _norm(_fold(t.text));
+    if (verb == null && _studyVerbsN.contains(w)) verb = t;
+    final after = k > 0 && _notWhat.contains(_fold(toks[k - 1].text));
+    // "dersten sonra": after the lesson, not the lesson.
+    final turkishAfter =
+        k + 1 < toks.length &&
+        RegExp(r'(dan|den|tan|ten)$').hasMatch(w) &&
+        const {'sonra', 'önce'}.contains(_fold(toks[k + 1].text));
+    if (marker == null && !after && !turkishAfter) {
       final head = w.contains('-') ? w.substring(w.lastIndexOf('-') + 1) : w;
       if (_bookWord.hasMatch(head)) {
         marker = t;
@@ -860,13 +926,14 @@ StudyReading? readStudy(String text) {
     }
   }
   if (verb == null) return null;
-  final v = _fold(verb.text);
-  final reads = _readVerbs.contains(v);
+  final v = _norm(_fold(verb.text));
+  final reads = _readVerbs.contains(v) || v == 'okudum' || v == 'okuduk';
   final book = markerIsBook || (marker == null && reads);
 
   // The name.
   (int, int)? nameSpan;
-  final quoted = RegExp('["“«\']([^"”»\']{1,80})["”»\']').firstMatch(text);
+  // Double quotes only: a Turkish apostrophe ("Ali'nin") is no quote.
+  final quoted = RegExp('["“«]([^"”»]{1,80})["”»]').firstMatch(text);
   if (quoted != null && quoted.group(1)!.trim().isNotEmpty) {
     final inner = quoted.group(1)!;
     final lead = inner.length - inner.trimLeft().length;
@@ -884,13 +951,27 @@ StudyReading? readStudy(String text) {
     } else {
       nameSpan =
           _runBefore(text, toks, toks.indexOf(marker)) ??
-          (_turkish(m) ? null : _runAfter(text, toks, toks.indexOf(marker)));
+          (_turkish(_norm(m))
+              ? null
+              : _runAfter(text, toks, toks.indexOf(marker)));
     }
   }
-  if (nameSpan == null && !_turkish(v)) {
+  if (nameSpan == null && !_turkish(v) && !_trVerbsN.contains(v)) {
     // "studied Python", "estudié Python", "read Dune": the words after the
     // verb; a book without a book word only with a written title.
-    final after = _runAfter(text, toks, toks.indexOf(verb));
+    final vi = toks.indexOf(verb);
+    var after = _runAfter(text, toks, vi);
+    // "read The Hobbit": a written title may begin with its article.
+    if (after == null &&
+        reads &&
+        vi + 2 < toks.length &&
+        const {'the', 'a', 'an'}.contains(_fold(toks[vi + 1].text)) &&
+        _capital(text, toks[vi + 1].start) &&
+        _capital(text, toks[vi + 2].start) &&
+        _close(text, toks, vi + 1, vi + 2)) {
+      final rest = _runAfter(text, toks, vi + 1);
+      if (rest != null) after = (toks[vi + 1].start, rest.$2);
+    }
     if (after != null &&
         (!reads || marker != null || _capital(text, after.$1))) {
       nameSpan = after;
@@ -911,8 +992,17 @@ StudyReading? readStudy(String text) {
   int? minutes;
   (int, int)? minutesSpan;
   var converted = false;
-  if (durs.length == 1 ||
-      (durs.length == 2 && _joined(low, durs[0], durs[1]))) {
+  // "2h30", "1 saat 30": a number after a time that is no time of its own
+  // is never dropped: the minutes are asked.
+  final dangling = durs.any((d) {
+    final m = RegExp(r'^\s*\d').firstMatch(low.substring(d.end));
+    if (m == null) return false;
+    final at = d.end + m.end - 1;
+    return !durs.any((e) => e.start == at);
+  });
+  if (!dangling &&
+      (durs.length == 1 ||
+          (durs.length == 2 && _joined(low, durs[0], durs[1])))) {
     var total = 0.0;
     for (final d in durs) {
       final n = double.tryParse(d.group(1)!.replaceAll(',', '.'));
@@ -976,9 +1066,11 @@ bool _turkish(String w) =>
 
 bool _isNameWord(String w) {
   final f = _fold(w);
-  if (_stop.contains(f) || _studyVerbs.contains(f)) return false;
+  if (_stop.contains(f) || _studyVerbsN.contains(_norm(f))) return false;
   if (_duration.hasMatch(f) || RegExp(r'^\d').hasMatch(f)) return false;
-  if (_courseWord.hasMatch(f) || _bookWord.hasMatch(f)) return false;
+  if (_courseWord.hasMatch(_norm(f)) || _bookWord.hasMatch(_norm(f))) {
+    return false;
+  }
   // "Udemy'deki": a word with a Turkish ending is no part of a name.
   if (RegExp("['’]").hasMatch(w)) return false;
   if (_hourUnits.contains(f) ||

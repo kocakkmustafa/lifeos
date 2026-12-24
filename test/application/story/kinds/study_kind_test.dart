@@ -472,6 +472,56 @@ void main() {
     }
   });
 
+  test('review round 1: no name, minutes or session from the wrong words', () {
+    StudyReading? r(String t) => readStudy(t);
+    // A Turkish apostrophe is no quote.
+    expect(
+      r("Ali'nin önerdiği Python kursuna Udemy'de 45 dakika çalıştım")!.name,
+      isNot(contains('nin')),
+    );
+    // How, not what.
+    for (final t in const [
+      'studied hard for 2 hours',
+      'studied late tonight',
+      'estudié mucho 2 horas',
+    ]) {
+      expect(r(t)!.name, isNull, reason: t);
+    }
+    // A course word as a place or a time is no session.
+    for (final t in const [
+      'Watched Netflix for 2 hours after class',
+      'spent 2 hours on the bus to class',
+      'dersten sonra 2 saat dizi izledim',
+      'Dershanede 8 saat çalıştım',
+      'Eğitim departmanında 8 saat çalıştım',
+    ]) {
+      expect(r(t), isNull, reason: t);
+    }
+    // A number after a time is never dropped.
+    for (final t in const [
+      'studied Python 2h30',
+      'Python kursuna 1 saat 30 çalıştım',
+    ]) {
+      expect(r(t)!.minutes, isNull, reason: t);
+    }
+    // Upper case Turkish reads; a title may begin with its article.
+    expect(r('PYTHON KURSUNA 45 DAKİKA ÇALIŞTIM')!.minutes, 45);
+    expect(r('read The Hobbit for 30 minutes')!.name, 'The Hobbit');
+    // A model name that is only part of a word is not in the words.
+    final input = story('Studied Python for 45 minutes');
+    final m =
+        kind.fromModel(
+              {
+                'type': 'education_log',
+                'data': {'course_name': 'Py', 'minutes_studied': 45},
+              },
+              0,
+              storyContextOf(input, now),
+            )
+            as StudyProposal;
+    expect(m.courseName, isNull);
+  });
+
   test('off: the registry gives the kind to nobody', () {
     expect(StudyKind().release, KindRelease.off);
     final live = StoryKinds.liveFrom(
