@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'package:lifeos/features/decisions/afford_panel.dart';
+import 'package:lifeos/features/decisions/decision_switches.dart';
 import 'package:lifeos/features/life/models/life_models.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/life_kit.dart';
@@ -19,7 +21,11 @@ class FreedomSimulatorScreen extends StatelessWidget {
     super.key,
     required this.freedomScore,
     required this.currentRunway,
+    this.affordCheck = kAffordCheck,
   });
+
+  /// L2-224b: the person's own money records beside a price they type.
+  final bool affordCheck;
 
   @override
   Widget build(BuildContext context) {
@@ -33,6 +39,10 @@ class FreedomSimulatorScreen extends StatelessWidget {
         children: [
           Text(l10n.lifeFreedomTitle, style: LifeType.h2(context)),
           const SizedBox(height: LifeTokens.space4),
+          if (affordCheck) ...[
+            const AffordPanel(),
+            const SizedBox(height: LifeTokens.space4),
+          ],
           LifeCard(
             child: Text(
               l10n.lifeFreedomEmptyMessage,
