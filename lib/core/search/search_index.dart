@@ -30,6 +30,14 @@ class SearchQuery {
   final int limit;
 }
 
+/// A search that failed for a reason inside the index; it carries no data.
+final class SearchIndexFailure implements Exception {
+  const SearchIndexFailure();
+
+  @override
+  String toString() => 'SearchIndexFailure';
+}
+
 /// Reads one owner's records and a stamp that changes when they change.
 abstract interface class SearchRecordSource {
   Future<List<RecordRow>> recordsOf(String owner);
@@ -113,8 +121,18 @@ class DatabaseSearchRecordSource implements SearchRecordSource {
 /// else: no count of what was left out, no titles of hidden records. It
 /// writes no log.
 class SearchIndex implements PrivateDataResource {
-  SearchIndex(this._source, {sql.Database Function()? open})
-    : _open = open ?? sql.sqlite3.openInMemory {
+  /// [activeOwner] and [storedAreas], when given, are read inside every
+  /// search: a search for another owner than the active one returns nothing,
+  /// and the areas are those the caller asks for AND those stored now (a
+  /// switch written straight to storage is followed at the next search).
+  SearchIndex(
+    this._source, {
+    sql.Database Function()? open,
+    String Function()? activeOwner,
+    Future<int> Function()? storedAreas,
+  }) : _open = open ?? sql.sqlite3.openInMemory,
+       _activeOwner = activeOwner,
+       _storedAreas = storedAreas {
     // An account switch or a wipe drops the index at once, not only at the
     // next search.
     BackupLifecycle.changes.addListener(drop);
@@ -122,6 +140,9 @@ class SearchIndex implements PrivateDataResource {
 
   final SearchRecordSource _source;
   final sql.Database Function() _open;
+  final String Function()? _activeOwner;
+  final Future<int> Function()? _storedAreas;
+  var _disposed = false;
 
   sql.Database? _db;
   String? _key;
@@ -159,8 +180,70 @@ class SearchIndex implements PrivateDataResource {
     if (owner.isEmpty) {
       throw const SearchPlanException(SearchPlanError.emptyOwner);
     }
-    final mask = enabledMask & SearchSensitive.all;
-    final plan = planSearch(
+    if (_disposed) return const <String>[];
+    // Read when the search is asked for, not when its turn comes: a switch
+    // while it waits in the queue makes it one of the past.
+    if (BackupLifecycle.isWiping) return const <String>[];
+    final lifetime = BackupLifecycle.revision;
+    final asked = enabledMask & SearchSensitive.all;
+    planSearch(_intent(query, owner, asked));
+    return _serial(() async {
+      if (_disposed) return const <String>[];
+      if (BackupLifecycle.isWiping) {
+        drop();
+        return const <String>[];
+      }
+      var generation = _generation;
+      // After every await: a drop, a wipe or another account in between
+      // makes this search one of the past.
+      bool stale() =>
+          _disposed ||
+          generation != _generation ||
+          BackupLifecycle.isWiping ||
+          BackupLifecycle.revision != lifetime;
+
+      if (stale()) return const <String>[];
+      final active = _activeOwner;
+      if (active != null && active() != owner) return const <String>[];
+      try {
+        var mask = asked;
+        final stored = _storedAreas;
+        if (stored != null) {
+          mask &= await stored();
+          if (stale()) return const <String>[];
+        }
+        final plan = planSearch(_intent(query, owner, mask));
+        final stamp = await _source.stampOf(owner);
+        if (stale()) return const <String>[];
+        final key = [owner, mask, stamp, lifetime].join('\u0000');
+        if (key != _key || _db == null) {
+          drop();
+          generation = _generation;
+          final records = await _source.recordsOf(owner);
+          if (stale()) return const <String>[];
+          _db = _build(records, owner, mask);
+          _key = key;
+        }
+        // No await from here on: nothing can drop the index in between.
+        return [
+          for (final row in _db!.select(plan.sql, [
+            for (final p in plan.params) p.value,
+          ]))
+            row['ref'] as String,
+        ];
+      } on SearchPlanException {
+        rethrow;
+      } catch (_) {
+        // A source closed by an erasure in between: nothing, not an error.
+        if (stale()) return const <String>[];
+        drop();
+        // No statement, parameter or record text leaves in the error.
+        throw const SearchIndexFailure();
+      }
+    });
+  }
+
+  static SearchIntent _intent(SearchQuery query, String owner, int mask) =>
       SearchIntent(
         text: query.text,
         mode: query.mode,
@@ -170,43 +253,7 @@ class SearchIndex implements PrivateDataResource {
         fromDay: query.fromDay,
         toDay: query.toDay,
         limit: query.limit,
-      ),
-    );
-    return _serial(() async {
-      if (BackupLifecycle.isWiping) {
-        drop();
-        return const <String>[];
-      }
-      // Raised by every account switch (also A -> B -> A) and wipe.
-      final lifetime = BackupLifecycle.revision;
-      var generation = _generation;
-      // After every await: a drop, a wipe or another account in between
-      // makes this search one of the past.
-      bool stale() =>
-          generation != _generation ||
-          BackupLifecycle.isWiping ||
-          BackupLifecycle.revision != lifetime;
-
-      final stamp = await _source.stampOf(owner);
-      if (stale()) return const <String>[];
-      final key = [owner, mask, stamp, lifetime].join('\u0000');
-      if (key != _key || _db == null) {
-        drop();
-        generation = _generation;
-        final records = await _source.recordsOf(owner);
-        if (stale()) return const <String>[];
-        _db = _build(records, owner, mask);
-        _key = key;
-      }
-      // No await from here on: nothing can drop the index in between.
-      return [
-        for (final row in _db!.select(plan.sql, [
-          for (final p in plan.params) p.value,
-        ]))
-          row['ref'] as String,
-      ];
-    });
-  }
+      );
 
   sql.Database _build(List<RecordRow> records, String owner, int mask) {
     final db = _open();
@@ -259,6 +306,7 @@ class SearchIndex implements PrivateDataResource {
 
   /// Drops the index and stops listening; the provider calls it.
   void dispose() {
+    _disposed = true;
     BackupLifecycle.changes.removeListener(drop);
     drop();
   }

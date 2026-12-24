@@ -153,8 +153,15 @@ const Set<String> kSearchSkippedKinds = {kKindCaptureInput, kKindInference};
 /// free text, which needs every area.
 int? _structuralArea(String kind, Map<String, Object?> p) {
   bool has(Set<String> keys) => keys.any((k) => p[k] != null);
-  String? module() =>
-      (p['moduleType'] ?? p['linkedModule'])?.toString().toLowerCase();
+  // Every module field that is set must agree; two that differ say nothing.
+  String? module() {
+    final named = {
+      for (final k in const ['moduleType', 'linkedModule'])
+        if (p[k] != null) p[k].toString().toLowerCase(),
+    };
+    return named.length == 1 ? named.single : null;
+  }
+
   switch (kind) {
     case kKindMovement || kKindAsset:
       return SearchSensitive.finance;
@@ -211,10 +218,11 @@ SearchDocument? buildSearchDocument(RecordRow record, int enabledMask) {
   final relations = related is List && related.isNotEmpty
       ? SearchSensitive.relationships
       : 0;
-  final names = <String>[
+  final named = <String, String>{
     for (final f in kSearchFreeLabelFields)
-      if (payload[f] case final String s when s.trim().isNotEmpty) s.trim(),
-  ];
+      if (payload[f] case final String s when s.trim().isNotEmpty) f: s.trim(),
+  };
+  final names = named.values.toList();
   final words = <String>[
     ...names,
     for (final f in kSearchLabelFields)
@@ -224,7 +232,12 @@ SearchDocument? buildSearchDocument(RecordRow record, int enabledMask) {
   ];
   var mask = (structural ?? 0) | relations;
   if (structural == null && words.isNotEmpty) mask = SearchSensitive.all;
-  if (structural != 0 && names.isNotEmpty) mask = SearchSensitive.all;
+  // Only the title of an education record is its course; any other typed
+  // name may touch any area.
+  final freeNames = structural == 0
+      ? named.keys.where((f) => f != 'title')
+      : named.keys;
+  if (freeNames.isNotEmpty) mask = SearchSensitive.all;
 
   final allOn = enabledMask & SearchSensitive.all == SearchSensitive.all;
   if (allOn) {

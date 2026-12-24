@@ -163,6 +163,24 @@ void main() {
         'moduleType': 'education',
       });
       expect(buildSearchDocument(course, 0)!.body, 'Fizik');
+      // Any other typed name of a study record is free text.
+      for (final extra in const ['category', 'name', 'make', 'model']) {
+        final named = record('intent', {
+          'title': 'Kurs',
+          'moduleType': 'education',
+          extra: 'Tedavi',
+        });
+        expect(buildSearchDocument(named, _h | _f), isNull, reason: extra);
+        expect(buildSearchDocument(named, _all)!.sensitive, _all);
+      }
+      // Two module fields that differ say nothing: unclear.
+      final mixed = record('intent', {
+        'title': 'Kurs',
+        'moduleType': 'education',
+        'linkedModule': 'health',
+      });
+      expect(buildSearchDocument(mixed, _h | _f), isNull);
+      expect(buildSearchDocument(mixed, _all)!.sensitive, _all);
       // A study record with money is finance, and its title then free text.
       final fee = record('event', {
         'title': 'Kurs ücreti',
@@ -182,7 +200,7 @@ void main() {
     test('an unclear record is sensitive in every area', () {
       // A title alone says nothing about its area: it may be a doctor's
       // appointment, a debt or a person.
-      final event = record('event', {'title': 'Işıl ile kontrol'});
+      final event = record('event', {'title': 'Işıkgöl ile kontrol'});
       final plan = record('intent', {'title': 'Borcu öde', 'status': 'open'});
       // Also without any typed name: chosen values alone say no area.
       final bare = record('intent', {'status': 'open', 'frequency': 'daily'});
@@ -199,33 +217,33 @@ void main() {
         'amountMinor': 4500,
         'currency': 'TRY',
         'direction': 'out',
-        'note': 'Işıl için ilaç',
+        'note': 'Işıkgöl için ilaç',
       });
       final financeOnly = buildSearchDocument(withNote, _f)!;
       expect(financeOnly.body, isNot(contains('ilaç')));
       expect(financeOnly.sensitive, _f);
       final everything = buildSearchDocument(withNote, _all)!;
-      expect(everything.body, contains('Işıl için ilaç'));
+      expect(everything.body, contains('Işıkgöl için ilaç'));
       expect(everything.sensitive, _all);
     });
 
     test('a memory is free text: only with every area on', () {
       final memory = record('memory', {
-        'text': 'Işıl doğum günü',
+        'text': 'Işıkgöl doğum günü',
         'relatedIds': ['00000000-0000-4000-8000-000000000001'],
       }, version: 1);
       expect(buildSearchDocument(memory, _h | _f), isNull);
       expect(buildSearchDocument(memory, _r), isNull);
-      expect(buildSearchDocument(memory, _all)!.body, 'Işıl doğum günü');
+      expect(buildSearchDocument(memory, _all)!.body, 'Işıkgöl doğum günü');
     });
 
     test('raw input and derived statements never become a document', () {
       final raw = record('capture_input', {
-        'rawText': 'Işıl',
+        'rawText': 'Işıkgöl',
         'channel': 'chat',
       }, version: 1);
       final derived = record('inference', {
-        'statement': 'Işıl uyku',
+        'statement': 'Işıkgöl uyku',
         'confidence': 0.9,
         'basisIds': <String>[],
       }, version: 1);
@@ -233,9 +251,9 @@ void main() {
       expect(buildSearchDocument(derived, _all), isNull);
       // Also when such a record carries a label the other kinds show.
       final labelled = record('capture_input', {
-        'rawText': 'Işıl',
+        'rawText': 'Işıkgöl',
         'channel': 'chat',
-        'title': 'Işıl',
+        'title': 'Işıkgöl',
       }, version: 1);
       expect(buildSearchDocument(labelled, _all), isNull);
     });

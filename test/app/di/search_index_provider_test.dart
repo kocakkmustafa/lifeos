@@ -11,6 +11,7 @@ import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/core/search/search_index.dart';
 import 'package:lifeos/core/search/search_plan.dart';
 import 'package:lifeos/core/services/memory_category_preferences.dart';
+import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/private_data_lifetime.dart';
 import 'package:lifeos/data/database/app_database.dart';
@@ -33,6 +34,7 @@ void main() {
       for (final c in MemoryCategoryPreferences.categories)
         MemoryCategoryPreferences.key(c): true,
     });
+    ScopeService.setCurrentUserId('a');
     db = AppDatabase.forTesting(NativeDatabase.memory());
     await db
         .into(db.records)
@@ -63,6 +65,46 @@ void main() {
   tearDown(() async {
     container.dispose();
     await db.close();
+    ScopeService.setCurrentUserId(null);
+  });
+
+  test('only the active owner is answered', () async {
+    expect(
+      await index.search(
+        const SearchQuery(text: 'fizik'),
+        owner: 'acct:b',
+        enabledMask: SearchSensitive.all,
+      ),
+      isEmpty,
+    );
+    ScopeService.setCurrentUserId('b');
+    expect(await find('fizik'), isEmpty);
+  });
+
+  test('an area turned off straight in storage is followed at the next '
+      'search', () async {
+    await db
+        .into(db.records)
+        .insert(
+          RecordsCompanion.insert(
+            id: 'fee',
+            ownerRef: const Value('acct:a'),
+            sourceRef: 'new/fee',
+            kind: 'movement',
+            kindVersion: 2,
+            occurredAt: 0,
+            recordedAt: 1,
+            localDay: '2026-12-20',
+            utcOffsetMinutes: 180,
+            source: 'test',
+            payload: jsonEncode({'amount': 300, 'currency': 'TRY'}),
+          ),
+        );
+    expect(await find('try'), ['fee']);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(MemoryCategoryPreferences.key('finance'), false);
+    expect(await find('try'), isEmpty);
+    expect(index.debugBodies().join(' '), isNot(contains('TRY')));
   });
 
   test('an erasure drops the app\'s index: it is registered', () async {

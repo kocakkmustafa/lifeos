@@ -68,9 +68,16 @@ void main() {
     }
   });
 
-  test('Turkish i forms fold to one letter: Işıl is found with ışıl', () {
-    for (final s in ['Işıl', 'ışıl', 'IŞIL', 'isil', 'İşil', 'ISIL']) {
-      expect(searchFold(s), 'isil', reason: s);
+  test('Turkish i forms fold to one letter: Işıkgöl is found with ışıkgöl', () {
+    for (final s in [
+      'Işıkgöl',
+      'ışıkgöl',
+      'IŞIKGÖL',
+      'isikgol',
+      'İşikgöl',
+      'ISIKGOL',
+    ]) {
+      expect(searchFold(s), 'isikgol', reason: s);
     }
   });
 

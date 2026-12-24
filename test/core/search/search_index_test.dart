@@ -415,12 +415,126 @@ void main() {
           owner: _a,
           enabledMask: _all,
         );
-        await expectLater(look(), throwsA(isA<StateError>()));
+        await expectLater(look(), throwsA(isA<SearchIndexFailure>()));
         expect(broken.debugKey, isNull);
         expect(broken.debugDocumentCount, 0);
         expect(await look(), ['pharmacy']);
       },
     );
+
+    test('a failed build closes what it opened and says nothing of the '
+        'records', () async {
+      final opened = <sql.Database>[];
+      final failing = SearchIndex(
+        DatabaseSearchRecordSource(db),
+        open: () {
+          final d = sql.sqlite3.openInMemory();
+          if (opened.isEmpty) d.execute('PRAGMA query_only = ON');
+          opened.add(d);
+          return d;
+        },
+      );
+      addTearDown(failing.dispose);
+      Future<List<String>> look() => failing.search(
+        const SearchQuery(text: 'eczane'),
+        owner: _a,
+        enabledMask: _all,
+      );
+      final error = await look().then<Object?>(
+        (_) => null,
+        onError: (Object e) => e,
+      );
+      expect(error, isA<SearchIndexFailure>());
+      expect('$error', isNot(contains('Eczane')));
+      expect(() => opened.first.execute('SELECT 1'), throwsA(anything));
+      expect(failing.debugKey, isNull);
+      expect(await look(), ['pharmacy']);
+    });
+
+    test('a search queued behind another is of the past after an account '
+        'switch', () async {
+      final source = _SlowSource(DatabaseSearchRecordSource(db));
+      final slow = SearchIndex(source);
+      addTearDown(slow.dispose);
+      addTearDown(() => ScopeService.setCurrentUserId(null));
+      Future<List<String>> look() => slow.search(
+        const SearchQuery(text: 'eczane'),
+        owner: _a,
+        enabledMask: _all,
+      );
+      final first = look();
+      await source.reading.future;
+      final queued = look();
+      ScopeService.setCurrentUserId('someone-else');
+      source.release.complete();
+      expect(await first, isEmpty);
+      expect(await queued, isEmpty);
+      expect(slow.debugKey, isNull);
+      expect(slow.debugDocumentCount, 0);
+    });
+
+    test('a disposed index answers nothing and builds nothing', () async {
+      final gone = SearchIndex(DatabaseSearchRecordSource(db));
+      gone.dispose();
+      expect(
+        await gone.search(
+          const SearchQuery(text: 'eczane'),
+          owner: _a,
+          enabledMask: _all,
+        ),
+        isEmpty,
+      );
+      expect(gone.debugKey, isNull);
+    });
+
+    test('only the active owner is answered', () async {
+      var active = _b;
+      final guarded = SearchIndex(
+        DatabaseSearchRecordSource(db),
+        activeOwner: () => active,
+      );
+      addTearDown(guarded.dispose);
+      const q = SearchQuery(text: 'eczane');
+      expect(await guarded.search(q, owner: _a, enabledMask: _all), isEmpty);
+      expect(guarded.debugKey, isNull);
+      active = _a;
+      expect(await guarded.search(q, owner: _a, enabledMask: _all), [
+        'pharmacy',
+      ]);
+    });
+
+    test('the stored areas win over the asked ones, also for a queued '
+        'search', () async {
+      var stored = _all;
+      final guarded = SearchIndex(
+        DatabaseSearchRecordSource(db),
+        storedAreas: () async => stored,
+      );
+      addTearDown(guarded.dispose);
+      const q = SearchQuery(text: 'tansiyon');
+      expect(await guarded.search(q, owner: _a, enabledMask: _all), [
+        'pressure',
+      ]);
+      // Turned off straight in storage, the caller still asks for all.
+      stored = _f;
+      expect(await guarded.search(q, owner: _a, enabledMask: _all), isEmpty);
+      expect(guarded.debugBodies().join(' '), isNot(contains('tansiyon')));
+    });
+
+    test('a source closed in between gives nothing, not an error', () async {
+      final source = _SlowSource(DatabaseSearchRecordSource(db), fail: true);
+      final slow = SearchIndex(source);
+      addTearDown(slow.dispose);
+      final pending = slow.search(
+        const SearchQuery(text: 'eczane'),
+        owner: _a,
+        enabledMask: _all,
+      );
+      await source.reading.future;
+      slow.drop();
+      source.release.complete();
+      expect(await pending, isEmpty);
+    });
 
     for (final slowStamp in [true, false]) {
       final step = slowStamp ? 'the stamp' : 'the records';
@@ -542,9 +656,12 @@ void main() {
 }
 
 class _SlowSource implements SearchRecordSource {
-  _SlowSource(this._inner, {this.slowStamp = false});
+  _SlowSource(this._inner, {this.slowStamp = false, this.fail = false});
   final SearchRecordSource _inner;
   final bool slowStamp;
+
+  /// Throws after the hold, like a database closed in between.
+  final bool fail;
   final reading = Completer<void>();
   final release = Completer<void>();
 
@@ -556,6 +673,7 @@ class _SlowSource implements SearchRecordSource {
   @override
   Future<List<RecordRow>> recordsOf(String owner) async {
     if (!slowStamp) await _hold();
+    if (fail) throw StateError('closed');
     return _inner.recordsOf(owner);
   }
 
@@ -569,8 +687,9 @@ class _SlowSource implements SearchRecordSource {
 /// Counts the builds, and hands out every owner's records when asked for
 /// one: the index must still keep only the asked owner's.
 class _CountingSource implements SearchRecordSource {
-  _CountingSource(this._db);
+  _CountingSource(this._db) : _stamps = DatabaseSearchRecordSource(_db);
   final AppDatabase _db;
+  final DatabaseSearchRecordSource _stamps;
   int reads = 0;
 
   @override
@@ -580,8 +699,7 @@ class _CountingSource implements SearchRecordSource {
   }
 
   @override
-  Future<String> stampOf(String owner) =>
-      DatabaseSearchRecordSource(_db).stampOf(owner);
+  Future<String> stampOf(String owner) => _stamps.stampOf(owner);
 }
 
 /// Fails the first read of the records, then reads them.
