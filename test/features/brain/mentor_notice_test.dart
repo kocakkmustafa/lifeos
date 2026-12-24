@@ -154,6 +154,32 @@ void main() {
       );
     });
 
+    test('L2-099: an offer not kept and a relation the numbers no longer '
+        'carry are never in the notice', () {
+      final facts = _facts();
+      for (final f in [
+        for (final f in facts) f.copyWith(pending: true),
+        for (final f in facts) f.copyWith(unsupported: true),
+      ]) {
+        expect(
+          pickMentorNoticeFact(
+            [f],
+            fireAt: DateTime(2026, 11, 1),
+            enabledSensitive: all,
+          ),
+          isNull,
+        );
+      }
+      expect(
+        pickMentorNoticeFact(
+          facts,
+          fireAt: DateTime(2026, 11, 1),
+          enabledSensitive: all,
+        ),
+        isNotNull,
+      );
+    });
+
     test('gün gün döner; aynı gün aynı olgu', () {
       final facts = _facts();
       final d1 = pickMentorNoticeFact(

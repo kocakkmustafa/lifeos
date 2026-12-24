@@ -11713,6 +11713,12 @@ abstract class AppLocalizations {
   /// **'Source: your confirmed records from that day.'**
   String get onThisDaySource;
 
+  /// No description provided for @onThisDayShowFeelings.
+  ///
+  /// In en, this message translates to:
+  /// **'Show how I felt that day'**
+  String get onThisDayShowFeelings;
+
   /// No description provided for @memoryAddedLine.
   ///
   /// In en, this message translates to:
@@ -11724,6 +11730,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Undo'**
   String get memoryAddedUndo;
+
+  /// No description provided for @memoryProposalLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep in memory? {sentence}'**
+  String memoryProposalLine(String sentence);
+
+  /// No description provided for @memoryProposalKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep'**
+  String get memoryProposalKeep;
+
+  /// No description provided for @memoryProposalNo.
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get memoryProposalNo;
+
+  /// No description provided for @memoryFactPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Offered, not in memory until you keep it'**
+  String get memoryFactPending;
+
+  /// No description provided for @memoryFactUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'The numbers no longer carry this · not used'**
+  String get memoryFactUnsupported;
+
+  /// No description provided for @memoryFactKept.
+  ///
+  /// In en, this message translates to:
+  /// **'Learned from your records · in memory, you can erase it here'**
+  String get memoryFactKept;
 
   /// No description provided for @settingsMentorSaveButton.
   ///
@@ -29702,6 +29744,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No charge day was said; it stays empty until you give one.'**
   String get storySubscriptionNoDay;
+
+  /// L2-079: confirm strip item of a portfolio holding from chat: its name and the quantity told (already formatted, with gram for gold).
+  ///
+  /// In en, this message translates to:
+  /// **'Holding: {name} · {quantity}'**
+  String storyPortfolioTitle(String name, String quantity);
+
+  /// L2-079: the money of a holding is only the amount the person told (paid per unit, in all, or worth); the app looks up no market price and claims none.
+  ///
+  /// In en, this message translates to:
+  /// **'This is the amount you told. LifeOS looks up no market price.'**
+  String get storyPortfolioToldValue;
+
+  /// L2-079: the portfolio is kept in one currency (the profile currency); an amount in another currency cannot be saved and is not converted.
+  ///
+  /// In en, this message translates to:
+  /// **'Your portfolio is kept in {currency}. Give the amount in {currency}; nothing is converted.'**
+  String storyPortfolioOtherCurrency(String currency);
+
+  /// L2-079: a holding of the same name is already saved; the person replaces the told values or keeps it. A second one is not made.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is already in your portfolio. Replace what you told or keep it; a second one is not made.'**
+  String storyPortfolioExists(String name);
 
   /// Chat suggestion strip, study session: what was studied is a course, a class or a lesson.
   ///

@@ -6497,12 +6497,38 @@ class AppLocalizationsId extends AppLocalizations {
   String get onThisDaySource => 'Sumber: catatan terkonfirmasi dari hari itu.';
 
   @override
+  String get onThisDayShowFeelings => 'Tampilkan perasaanku hari itu';
+
+  @override
   String memoryAddedLine(String sentence) {
     return 'Ditambahkan ke memori: $sentence';
   }
 
   @override
   String get memoryAddedUndo => 'Urungkan';
+
+  @override
+  String memoryProposalLine(String sentence) {
+    return 'Simpan di memori? $sentence';
+  }
+
+  @override
+  String get memoryProposalKeep => 'Simpan';
+
+  @override
+  String get memoryProposalNo => 'Tidak';
+
+  @override
+  String get memoryFactPending =>
+      'Diusulkan, belum di memori sampai kamu menyimpannya';
+
+  @override
+  String get memoryFactUnsupported =>
+      'Angka tidak lagi mendukung ini · tidak dipakai';
+
+  @override
+  String get memoryFactKept =>
+      'Dipelajari dari catatanmu · ada di memori, bisa dihapus di sini';
 
   @override
   String get settingsMentorSaveButton => 'Pilih gaya';
@@ -17034,6 +17060,25 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get storySubscriptionNoDay =>
       'Hari penagihan tidak disebut; tetap kosong sampai kamu mengisinya.';
+
+  @override
+  String storyPortfolioTitle(String name, String quantity) {
+    return 'Investasi: $name · $quantity';
+  }
+
+  @override
+  String get storyPortfolioToldValue =>
+      'Ini jumlah yang kamu sebutkan. LifeOS tidak mencari harga pasar apa pun.';
+
+  @override
+  String storyPortfolioOtherCurrency(String currency) {
+    return 'Portofoliomu disimpan dalam $currency. Berikan jumlahnya dalam $currency; tidak ada yang dikonversi.';
+  }
+
+  @override
+  String storyPortfolioExists(String name) {
+    return '$name sudah ada di portofoliomu. Ganti dengan yang kamu sebutkan atau simpan; yang kedua tidak dibuat.';
+  }
 
   @override
   String get storyStudyTypeCourse => 'Kursus';

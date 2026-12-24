@@ -6453,12 +6453,35 @@ class AppLocalizationsAr extends AppLocalizations {
   String get onThisDaySource => 'المصدر: سجلاتك المؤكدة من ذلك اليوم.';
 
   @override
+  String get onThisDayShowFeelings => 'إظهار حالتي المزاجية في ذلك اليوم';
+
+  @override
   String memoryAddedLine(String sentence) {
     return 'أُضيف إلى الذاكرة: $sentence';
   }
 
   @override
   String get memoryAddedUndo => 'تراجع';
+
+  @override
+  String memoryProposalLine(String sentence) {
+    return 'هل تحتفظ بهذا في الذاكرة؟ $sentence';
+  }
+
+  @override
+  String get memoryProposalKeep => 'احتفظ';
+
+  @override
+  String get memoryProposalNo => 'لا';
+
+  @override
+  String get memoryFactPending => 'مقترح، ليس في الذاكرة حتى تحتفظ به';
+
+  @override
+  String get memoryFactUnsupported => 'لم تعد الأرقام تدعم هذا · غير مستخدم';
+
+  @override
+  String get memoryFactKept => 'مستفاد من سجلاتك · في الذاكرة، ويمكنك حذفه هنا';
 
   @override
   String get settingsMentorSaveButton => 'اختيار أسلوب';
@@ -16994,6 +17017,25 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get storySubscriptionNoDay =>
       'لم يُذكر يوم الخصم؛ يبقى فارغًا حتى تحدده.';
+
+  @override
+  String storyPortfolioTitle(String name, String quantity) {
+    return 'استثمار: $name · $quantity';
+  }
+
+  @override
+  String get storyPortfolioToldValue =>
+      'هذا هو المبلغ الذي ذكرته. لا يبحث LifeOS عن أي سعر سوق.';
+
+  @override
+  String storyPortfolioOtherCurrency(String currency) {
+    return 'تُحفظ محفظتك بعملة $currency. أدخل المبلغ بعملة $currency؛ لا يتم تحويل أي شيء.';
+  }
+
+  @override
+  String storyPortfolioExists(String name) {
+    return '$name موجود بالفعل في محفظتك. استبدل ما ذكرته أو احتفظ به؛ لا تُنشأ نسخة ثانية.';
+  }
 
   @override
   String get storyStudyTypeCourse => 'دورة';

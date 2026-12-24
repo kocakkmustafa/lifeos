@@ -6318,12 +6318,35 @@ class AppLocalizationsJa extends AppLocalizations {
   String get onThisDaySource => '出典：その日の確認済みの記録。';
 
   @override
+  String get onThisDayShowFeelings => 'その日の気分を表示';
+
+  @override
   String memoryAddedLine(String sentence) {
     return 'メモリーに追加：$sentence';
   }
 
   @override
   String get memoryAddedUndo => '取り消す';
+
+  @override
+  String memoryProposalLine(String sentence) {
+    return 'メモリーに残しますか？$sentence';
+  }
+
+  @override
+  String get memoryProposalKeep => '残す';
+
+  @override
+  String get memoryProposalNo => 'いいえ';
+
+  @override
+  String get memoryFactPending => '提案中。残すまでメモリーには入りません';
+
+  @override
+  String get memoryFactUnsupported => '数値がもう裏付けていません · 使用していません';
+
+  @override
+  String get memoryFactKept => 'あなたの記録から学習 · 記憶にあります。ここで削除できます';
 
   @override
   String get settingsMentorSaveButton => '話し方を選択';
@@ -16466,6 +16489,24 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get storySubscriptionNoDay => '請求日は言われていません。入力するまで空のままです。';
+
+  @override
+  String storyPortfolioTitle(String name, String quantity) {
+    return '保有資産: $name · $quantity';
+  }
+
+  @override
+  String get storyPortfolioToldValue => 'これはあなたが伝えた金額です。LifeOS は市場価格を調べません。';
+
+  @override
+  String storyPortfolioOtherCurrency(String currency) {
+    return 'ポートフォリオは $currency で管理されています。金額は $currency で入力してください。換算はしません。';
+  }
+
+  @override
+  String storyPortfolioExists(String name) {
+    return '$name はすでにポートフォリオにあります。伝えた内容で置き換えるか、そのままにしてください。2つ目は作成されません。';
+  }
 
   @override
   String get storyStudyTypeCourse => '講座';

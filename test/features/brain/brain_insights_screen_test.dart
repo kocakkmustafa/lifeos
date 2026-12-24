@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:lifeos/domain/ai/memory_fact.dart';
+import 'package:lifeos/core/services/memory_facts_service.dart';
 import 'package:lifeos/app/di/ai_gateway_providers.dart';
 import 'package:lifeos/core/services/ai_gateway.dart';
 
@@ -107,9 +109,11 @@ Widget _harness({
   required BrainEmbedder embedder,
   AiGatewayClient? gateway,
   BrainInsightsView? view,
+  MemoryFactsService? memory,
 }) {
   return ProviderScope(
     overrides: [
+      if (memory != null) memoryFactsServiceProvider.overrideWithValue(memory),
       if (view != null)
         brainCrossMetricInsightsProvider.overrideWith((ref) async => view),
       aiGatewayClientProvider.overrideWithValue(
@@ -137,6 +141,49 @@ void _useTallView(WidgetTester tester) {
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
 }
+
+/// L2-099: memory as the screen reads it; keep and no are recorded.
+class _Memory extends MemoryFactsService {
+  _Memory(this.facts);
+  final List<MemoryFact> facts;
+  final kept = <String>[];
+  final rejected = <String>[];
+
+  @override
+  List<MemoryFact> all() => List.of(facts);
+
+  @override
+  List<MemoryFact>? snapshotIfAvailable() => List.of(facts);
+
+  @override
+  Future<int> syncDerived(
+    List<MemoryFact> derived, {
+    bool Function(MemoryFact fact)? hold,
+  }) async => 0;
+
+  @override
+  Future<bool> approveDerived(String id) async {
+    kept.add(id);
+    final i = facts.indexWhere((f) => f.id == id);
+    facts[i] = facts[i].copyWith(pending: false);
+    return true;
+  }
+
+  @override
+  Future<bool> delete(String id) async {
+    rejected.add(id);
+    facts.removeWhere((f) => f.id == id);
+    return true;
+  }
+}
+
+MemoryFact _relation(String key, {bool pending = false}) => MemoryFact(
+  id: 'derived:$key',
+  content: key,
+  addedAt: '2026-09-01T00:00:00Z',
+  derivedKey: key,
+  pending: pending,
+);
 
 void main() {
   // Ekran mentör hafızası için tercih okur; kanal yoksa hata test
@@ -172,6 +219,46 @@ void main() {
 
     // Disclaimer dipnotu daima var.
     expect(find.textContaining('teşhis/yatırım tavsiyesi'), findsOneWidget);
+  });
+
+  testWidgets('L2-099: every offer not kept yet is asked, also after a '
+      'restart; keep keeps it, no rejects it; a kept one is not asked', (
+    tester,
+  ) async {
+    _useTallView(tester);
+    final (repo, index) = await _populated();
+    final memory = _Memory([
+      _relation('a', pending: true),
+      _relation('b', pending: true),
+      _relation('kept'),
+    ]);
+    await tester.pumpWidget(
+      _harness(
+        repo: repo,
+        index: index,
+        embedder: _FakeEmbedder(),
+        memory: memory,
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    const keepA = ValueKey('memory-proposal-keep-derived:a');
+    const noB = ValueKey('memory-proposal-no-derived:b');
+    expect(find.byKey(keepA), findsOneWidget);
+    expect(find.byKey(noB), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('memory-proposal-keep-derived:kept')),
+      findsNothing,
+    );
+
+    await tester.tap(find.byKey(keepA));
+    await tester.pump();
+    await tester.tap(find.byKey(noB));
+    await tester.pump();
+    expect(memory.kept, ['derived:a']);
+    expect(memory.rejected, ['derived:b']);
+    expect(find.byKey(keepA), findsNothing);
+    expect(find.byKey(noB), findsNothing);
   });
 
   testWidgets('sohbet bağlantı satırı görünür ve /chat\'e gider', (
