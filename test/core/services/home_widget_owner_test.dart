@@ -133,15 +133,11 @@ void main() {
       expect(store, isEmpty);
     });
 
-    test('an update that wrote while the check read is not cleared', () async {
+    test('an update that landed before the check read is kept', () async {
       storeOf('user-a');
       ScopeService.setCurrentUserId('user-b');
       final service = HomeWidgetService(repo);
-      var first = true;
       beforeRead = () async {
-        if (!first) return;
-        first = false;
-        // The boot update of the new owner lands while the check reads.
         beforeRead = null;
         await service.updateToday();
       };
@@ -151,7 +147,7 @@ void main() {
       expect(store['summary'], isNotNull);
     });
 
-    test('a write between the reads keeps the fresh summary', () async {
+    test('an update that wrote between the reads is not cleared', () async {
       store['summary'] = 'Today 1/1'; // no tag: would be cleared
       ScopeService.setCurrentUserId('user-b');
       final service = HomeWidgetService(repo);
@@ -164,33 +160,43 @@ void main() {
         }
       };
       expect(await HomeWidgetService.settleOwner('user-b'), isFalse);
+      expect(store['summary'], isNotNull);
       expect(store['summary'], isNot('Today 1/1'));
+      expect(store[HomeWidgetService.ownerKey], widgetOwnerTag('user-b'));
+    });
+
+    test('no clear when the account changed meanwhile', () async {
+      storeOf('user-a');
+      expect(
+        await HomeWidgetService.settleOwner(
+          'user-b',
+          stillCurrent: () => false,
+        ),
+        isFalse,
+      );
+      expect(store['summary'], 'Today 2/3');
     });
   });
 
   group('WidgetAccountSync.settleAtStart', () {
-    test('clears the account before and writes the signed-in one', () async {
+    test('clears the account before and writes nothing itself', () async {
       storeOf('user-a');
       ScopeService.setCurrentUserId('user-b');
       final sync = WidgetAccountSync(
         HomeWidgetService(repo),
         initialUserId: 'user-b',
       );
-      await sync.settleAtStart();
-      expect(store[HomeWidgetService.ownerKey], widgetOwnerTag('user-b'));
-      expect(store['summary'], isNot('Today 2/3'));
+      expect(await sync.settleAtStart(), isTrue);
+      // The boot update after the database opened writes B's summary.
+      expect(store, isEmpty);
+      expect(redrawn(), isTrue);
     });
 
-    test('signed out at start: the account before goes, nothing of it '
-        'comes back', () async {
+    test('signed out at start: the account before goes', () async {
       storeOf('user-a');
       final sync = WidgetAccountSync(HomeWidgetService(repo));
-      await sync.settleAtStart();
-      expect(
-        store[HomeWidgetService.ownerKey],
-        isNot(widgetOwnerTag('user-a')),
-      );
-      expect(store['summary'], isNot('Today 2/3'));
+      expect(await sync.settleAtStart(), isTrue);
+      expect(store, isEmpty);
     });
 
     test('the same owner at start is neither cleared nor rewritten', () async {
@@ -200,9 +206,27 @@ void main() {
         HomeWidgetService(repo),
         initialUserId: 'user-a',
       );
-      await sync.settleAtStart();
+      expect(await sync.settleAtStart(), isFalse);
       expect(store['summary'], 'Today 2/3');
       expect(redrawn(), isFalse);
+    });
+
+    test('an account change during the check keeps the new account\'s '
+        'summary', () async {
+      storeOf('user-a');
+      ScopeService.setCurrentUserId('user-b');
+      final sync = WidgetAccountSync(
+        HomeWidgetService(repo),
+        initialUserId: 'user-b',
+      );
+      beforeRead = () async {
+        beforeRead = null;
+        ScopeService.setCurrentUserId('user-c');
+        await sync.onUserChanged('user-c');
+      };
+      expect(await sync.settleAtStart(), isFalse);
+      expect(store[HomeWidgetService.ownerKey], widgetOwnerTag('user-c'));
+      expect(store['summary'], isNotNull);
     });
 
     test('the app calls it once at start, right after the sync is made', () {

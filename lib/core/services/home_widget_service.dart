@@ -136,9 +136,16 @@ class HomeWidgetService {
   /// L2-162: at start, before any update, a stored summary of another owner
   /// (or one without a tag, written before tags existed) is cleared, so the
   /// widget never keeps showing the account that was signed in before (a
-  /// sign-out or an account change while the app was not running). Returns
-  /// true when it cleared. Never throws.
-  static Future<bool> settleOwner(String? userId) async {
+  /// sign-out or an account change while the app was not running). It only
+  /// clears: the boot update after the database opened writes the signed-in
+  /// owner's summary (`after_database_opens.dart`); nothing here touches the
+  /// database. [stillCurrent] false right before the clear (the account
+  /// changed meanwhile, and that change clears by itself) leaves it alone.
+  /// Returns true when it cleared. Never throws.
+  static Future<bool> settleOwner(
+    String? userId, {
+    bool Function()? stillCurrent,
+  }) async {
     final want = widgetOwnerTag(userId);
     final writes = _tagWrites;
     try {
@@ -152,6 +159,7 @@ class HomeWidgetService {
     }
     // An update that wrote meanwhile wrote the signed-in owner's tag.
     if (writes != _tagWrites) return false;
+    if (stillCurrent != null && !stillCurrent()) return false;
     await clearStored();
     return true;
   }
@@ -199,11 +207,14 @@ class WidgetAccountSync {
   String? _lastUserId;
 
   /// L2-162: called once at start (`app.dart`): clears a stored summary of
-  /// another owner, then writes the signed-in owner's.
-  Future<void> settleAtStart() async {
+  /// another owner. The signed-in owner's is written by the boot update once
+  /// the database is open, never from here.
+  Future<bool> settleAtStart() {
     final owner = _lastUserId;
-    final cleared = await HomeWidgetService.settleOwner(owner);
-    if (cleared && owner == _lastUserId) await _service.updateToday();
+    return HomeWidgetService.settleOwner(
+      owner,
+      stillCurrent: () => owner == _lastUserId,
+    );
   }
 
   Future<void> onUserChanged(String? userId) async {
