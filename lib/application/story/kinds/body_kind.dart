@@ -160,7 +160,7 @@ final _metricWords = <(BodyMetric, RegExp, String?)>[
   (
     BodyMetric.waist,
     _words(
-      'bel(?:im|imi|ime|i|in)?(?:\\s+(?:çevrem|çevresi|çevre|cevrem|ölçüm|'
+      'bel(?:im|imi|ime)?(?:\\s+(?:çevrem|çevresi|çevre|cevrem|ölçüm|'
       'ölçüsü|olcum))?|waist(?:line)?(?: circumference)?',
     ),
     null,
@@ -195,8 +195,12 @@ final _plan = _words(
   // "70'e indirmem lazım", "70 kiloya düşersem", "if I weigh 70 kg"
   'ideal[$_l]*|normal|keşke|keske|lazım|lazim|gerek[$_l]*|indir[$_l]*|'
   'düşür[$_l]*|dusur[$_l]*|olsa[$_l]*|olursa[$_l]*|[$_l]+(?:sem|sam)|if|'
-  'dream|ideally',
+  'dream|ideally|hope[$_l]*|must|might|shall|have to|umar[$_l]*|inşallah|'
+  'insallah|olur|olacak[$_l]*',
 );
+
+/// "I'll weigh", "I'd like to": a plan in short.
+final _planShort = RegExp("['’](?:ll|d)(?![$_l])", caseSensitive: false);
 
 /// A question about a measure.
 final _question = RegExp(
@@ -211,7 +215,8 @@ final _change = RegExp(
   'kaybettim|azaldı|arttı|düştü|yükseldi|fazla|eksik|lost|lose|losing|'
   'gained|gain|gaining|put on|dropped|more|less|increased|decreased|'
   'düşmüş|artmış|azalmış|inmiş|gitti|incel[$_l]*|zayıfla[$_l]*|fell|shed|'
-  'went down|went up|shrank|shrunk)'
+  'went down|went up|shrank|shrunk|indi|geriledi|küçüldü|reduc[$_l]*|rose|'
+  'rise|loss|decreas[$_l]*|dropping|improved)'
   '(?![$_l])|(?<![$_l])(?:down|up)\\s+(?:by\\s+)?\\d',
   caseSensitive: false,
 );
@@ -225,7 +230,8 @@ final _others = _words(
   'anneannem[$_l]*|babaannem[$_l]*|teyzem[$_l]*|amcam[$_l]*|dayım[$_l]*|'
   'dayim[$_l]*|halam[$_l]*|yeğenim[$_l]*|yegenim[$_l]*|kuzenim[$_l]*|'
   'sevgilim[$_l]*|eniştem[$_l]*|yengem[$_l]*|biz|bizim|tart[ıi]ld[ıi]k|'
-  'he|she|they|we|you|his|her|their|your|'
+  'he|she|they|we|you|his|her|their|your|mom|mum|dad|grandpa|grandma|'
+  'the (?:dog|cat|baby|kid|child|boy|girl|puppy)|'
   '(?:my|our) (?:son|daughter|wife|husband|mother|mom|mum|father|dad|'
   'brother|sister|friend|kids?|child|baby|dog|cat|partner|boyfriend|'
   'girlfriend|grandpa|grandma|grandfather|grandmother|granny|aunt|uncle|'
@@ -236,17 +242,31 @@ final _others = _words(
 /// "Ali weighed 80 kg" (a capital name before the verb that is no day or
 /// filler word).
 final _enOther = RegExp(
-  '(?<![$_l])weigh(?:s|ed)?\\s+(?:the|a|an|his|her|their|my|our|your|this|'
-  'that|it)\\s|(?<![$_l])(?!(?:Today|Yesterday|This|Then|Just|Finally|Also|'
-  'And|So|Morning|Tonight|Again|Only|Last)(?![$_l]))[A-ZÇĞİÖŞÜ][$_l]+\\s+'
-  'weigh(?:s|ed)(?![$_l])',
+  '(?<![$_l])(?!(?:Today|Yesterday|This|Then|Just|Finally|Also|And|So|'
+  'Morning|Tonight|Again|Only|Last|Bugün|Dün|Sabah|Akşam|Öğlen|Gece|Yine|'
+  'Tartıda|Tartıldım|Tartı|Kilom|Belim)(?![$_l]))[A-ZÇĞİÖŞÜ][$_l]+\\s+'
+  '(?:weigh(?:s|ed)|tart)|'
+  // a capital name in the genitive: "Ayşe'nin beli"
+  '(?<![$_l])[A-ZÇĞİÖŞÜ][$_l]*[\'’]n?[ıiuü]n(?![$_l])',
+);
+
+/// A weighing of a thing ("weighed the dog", "Weighing the parcel") or the
+/// measure of another one ("Ali's weight"), any case.
+final _enObject = RegExp(
+  '(?<![$_l])weigh(?:s|ed|ing)?\\s+(?:the|a|an|his|her|their|my|our|your|'
+  'it)\\s|(?<![$_l])(?!(?:today|yesterday|tonight|morning|evening|night|week|day)[\'’])'
+  '[$_l]+[\'’]s(?![$_l])',
+  caseSensitive: false,
 );
 
 /// A state of the past, not a measure taken: "eskiden 90 kg'dı", "I used to
 /// weigh 90 kg", "20 yaşındayken".
 final _past = RegExp(
   '(?<![$_l])(?:eskiden|önceden|onceden|used to|back then|when i was|'
-  'years ago|yıllar önce|yillar once)(?![$_l])|'
+  'years ago|yıllar önce|yillar once|kiloydum|kiloydu|'
+  'geçen (?:yıl|sene|ay|hafta)|gecen (?:yil|sene|ay|hafta)|'
+  '(?:yıl|sene|ay) önce|(?:last|past) (?:year|month)|'
+  '(?:an?|\\d+) (?:years?|months?) ago|months ago)(?![$_l])|'
   '[$_l]{2,}(?<!er|ta|o|a|ic)ken(?![$_l])|'
   '\\d\\s*(?:kg|kilo|cm|%)?\\s*[\'’]\\s*(?:y?d|t)[ıiuü](?:m|k)?(?![$_l])',
   caseSensitive: false,
@@ -359,9 +379,38 @@ bool _blocked(String seg) =>
     _change.hasMatch(seg) ||
     _others.hasMatch(seg) ||
     _enOther.hasMatch(seg) ||
+    _enObject.hasMatch(seg) ||
+    _planShort.hasMatch(seg) ||
     _past.hasMatch(seg) ||
     _negation.hasMatch(seg) ||
     _notBody.hasMatch(seg);
+
+/// A segment whose goal or other person reaches the segments after it in
+/// one part ("hedefim 70 kilo ve 80 cm bel", "Oğlumu götürdüm, tartıda 28
+/// kg"), until one says the measure is the person's own.
+bool _carries(String seg) =>
+    _plan.hasMatch(seg) ||
+    _planShort.hasMatch(seg) ||
+    _others.hasMatch(seg) ||
+    _enOther.hasMatch(seg) ||
+    _enObject.hasMatch(seg);
+
+/// The part before [index] ends with a goal or another person whose words
+/// reach this part ("hedefim 70 kilo ve 80 cm bel").
+bool _carriedInto(int index, StoryContext ctx) {
+  if (index <= 0 || index > ctx.parts.length) return false;
+  final segs = splitCaptureSegments(
+    ctx.parts[index - 1].text,
+    englishAnd: true,
+  );
+  return segs.isNotEmpty && segs.any(_carries);
+}
+
+final _ownMarker = _words(
+  'kilo(?:m|mu|yum)|tart[ıi]ld[ıi]m|belim|kal[çc]am|göğsüm|gogsum|boynum|'
+  'ya[ğg] oran[ıi]m|ağırlığım|agirligim|i weigh(?:ed)?|my (?:weight|waist|'
+  'hips|chest|neck|body fat)',
+);
 
 typedef _Found = ({_Metric metric, List<_Num> numbers});
 
@@ -608,10 +657,15 @@ class BodyKind implements StoryKind, KindDuplicates {
     if (part.language != 'tr' && part.language != 'en') return const [];
     final out = <Proposal>[];
     var from = 0;
+    var carried = _carriedInto(part.index, ctx);
     for (final seg in splitCaptureSegments(part.text, englishAnd: true)) {
       final at = part.text.indexOf(seg, from);
       if (at >= 0) from = at + seg.length;
-      if (_blocked(seg)) continue;
+      if (_blocked(seg)) {
+        carried = carried || _carries(seg);
+        continue;
+      }
+      if (carried && !_ownMarker.hasMatch(seg)) continue;
       final found = _measuresIn(seg);
       if (found.isEmpty) continue;
       if (part.start < 0 || at < 0) {
@@ -782,13 +836,17 @@ class BodyKind implements StoryKind, KindDuplicates {
     var onlyBlocked = false;
     if (placed) {
       var from = 0;
+      var carried = _carriedInto(partIndex, ctx);
       for (final seg in splitCaptureSegments(text, englishAnd: true)) {
         final at = text.indexOf(seg, from);
         if (at < 0) continue;
         from = at + seg.length;
+        final blocked = _blocked(seg);
+        final kept = !blocked && (!carried || _ownMarker.hasMatch(seg));
+        if (blocked) carried = carried || _carries(seg);
         final own = _metricsIn(seg).where((m) => m.metric == said).firstOrNull;
         if (own == null) continue;
-        if (_blocked(seg)) {
+        if (!kept) {
           onlyBlocked = word == null;
           continue;
         }

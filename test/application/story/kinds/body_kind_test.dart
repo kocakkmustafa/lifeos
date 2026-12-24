@@ -398,6 +398,49 @@ void main() {
       }
     });
 
+    test('round 2: capital and -ing objects, another one\'s possessive or '
+        'name, a context of a goal or another person across segments, short '
+        'and hoped plans, a past year, a change of body fat give nothing', () {
+      for (final (t, l) in const [
+        ('Weighed the dog, 30 kg', 'en'),
+        ('Weighing the dog: 30 kg', 'en'),
+        ('The dog weighed 30 kg', 'en'),
+        ('mom weighed 60 kg', 'en'),
+        ("Ali's weight is 80 kg", 'en'),
+        ("Ayşe'nin beli 70 cm", 'tr'),
+        ("Ali'nin beli 90 cm", 'tr'),
+        ('Ali tartıda 80 kg', 'tr'),
+        ('belin 80 cm', 'tr'),
+        ('hedefim 70 kilo ve 80 cm bel', 'tr'),
+        ('I want to weigh 70 kg and have an 80 cm waist', 'en'),
+        ('Oğlumu doktora götürdüm, tartıda 28 kg çıktı', 'tr'),
+        ("I'll weigh 70 kg by June", 'en'),
+        ("I'd like to weigh 70 kg", 'en'),
+        ('hopefully I weigh 70 kg', 'en'),
+        ('umarım kilom 70 olur', 'tr'),
+        ('inşallah kilom 70 olur', 'tr'),
+        ('kilom 70 olacak', 'tr'),
+        ('90 kiloydum', 'tr'),
+        ('last year I weighed 90 kg', 'en'),
+        ('I weighed 90 kg a year ago', 'en'),
+        ('geçen yıl kilom 90 kg', 'tr'),
+        ('yağ oranım %3 indi', 'tr'),
+        ('body fat reduced by 3%', 'en'),
+        ('body fat loss 3%', 'en'),
+      ]) {
+        expect(items(t, lang: l), isEmpty, reason: t);
+      }
+      for (final (t, l) in const [
+        ('Bugün tartıldım 72 kg', 'tr'),
+        ("today's weight 72 kg", 'en'),
+        ('I weigh 72 kg', 'en'),
+        ('kilom 72', 'tr'),
+      ]) {
+        expect(only(t, lang: l).quantity, const Quantity(72, 'kg'), reason: t);
+      }
+      expect(only('belim 85 cm').quantity, const Quantity(85, 'cm'));
+    });
+
     test('no unit said: the value is asked, never guessed; not choosable', () {
       for (final (t, l, m) in const [
         ('bel ölçüm 85', 'tr', BodyMetric.waist),
