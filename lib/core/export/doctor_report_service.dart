@@ -34,7 +34,7 @@ class DoctorReportService {
 
   /// Gömülü Unicode fontu yükler; asset yoksa (test/ileri-hata) null döner →
   /// pdf paketi gömülü Helvetica'ya düşer (yalnız ASCII, ama çökmez).
-  static Future<pw.ThemeData?> _unicodeTheme() async {
+  static Future<pw.ThemeData?> unicodeTheme() async {
     try {
       final reg = pw.Font.ttf(
         await rootBundle.load('assets/fonts/NotoSans-Regular.ttf'),
@@ -50,7 +50,7 @@ class DoctorReportService {
 
   /// Son [days] günün sağlık özetini A4 PDF olarak üretir.
   Future<Uint8List> buildHealthReport({required int days}) async {
-    final theme = await _unicodeTheme();
+    final theme = await unicodeTheme();
     final entries = HiveService.readRecentHealthEntries(days)
       ..sort(
         (a, b) => (a['dateKey'] as String? ?? '').compareTo(
