@@ -16,6 +16,7 @@ extension _ChatPending on _ChatPageState {
       child: ConfirmStripHost(
         strip: strip,
         ownerRefNow: currentCaptureOwnerRef,
+        onFill: (t) => _ctrl.text = t,
         inputOf: (t, o) => typedStoryInput(
           t,
           o,

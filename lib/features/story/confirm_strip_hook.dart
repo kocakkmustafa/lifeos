@@ -75,7 +75,11 @@ class ConfirmStripHost extends StatefulWidget {
     required this.strip,
     required this.ownerRefNow,
     required this.inputOf,
+    this.onFill,
   });
+
+  /// Puts text into the composer. Without it no suggestion bubbles are shown.
+  final void Function(String text)? onFill;
 
   final ConfirmStrip strip;
   final String Function() ownerRefNow;
@@ -106,6 +110,35 @@ class _ConfirmStripHostState extends State<ConfirmStripHost> {
   }
 
   @override
-  Widget build(BuildContext context) =>
-      ConfirmStripView(strip: widget.strip, ownerRefNow: widget.ownerRefNow);
+  Widget build(BuildContext context) {
+    final view = ConfirmStripView(
+      strip: widget.strip,
+      ownerRefNow: widget.ownerRefNow,
+    );
+    final fill = widget.onFill;
+    if (fill == null) return view;
+    // L2-066: the suggestion bubbles of the surface while the strip has no
+    // open item. The strip has no example mode: an example bubble puts the
+    // example story's words into the composer (never written by itself).
+    return ListenableBuilder(
+      listenable: widget.strip,
+      builder: (context, _) {
+        final owner = widget.ownerRefNow();
+        final bubbles = widget.strip.itemsOf(owner).isEmpty
+            ? StorySurface.suggestions?.call(
+                context,
+                ownerRef: owner,
+                onExample: (example) => fill(example.text),
+                onFill: fill,
+              )
+            : null;
+        if (bubbles == null) return view;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [bubbles, view],
+        );
+      },
+    );
+  }
 }
