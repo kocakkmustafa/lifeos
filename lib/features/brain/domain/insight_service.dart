@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart' show visibleForTesting;
+import 'package:meta/meta.dart' show visibleForTesting;
 import 'package:lifeos/domain/insights/insight_confidence.dart';
 import 'package:lifeos/features/brain/domain/brain_repository.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
