@@ -116,8 +116,9 @@ typedef SaidDays = ({Map<DateTime, int> days, bool open});
 SaidDays saidDays(
   String text, {
   required DateTime now,
-  bool dayFirst = true,
+  bool? dayFirst = true,
   String? languageCode,
+  String? countryCode,
   List<String> monthNames = const [],
 }) {
   final days = <DateTime, int>{};
@@ -135,6 +136,7 @@ SaidDays saidDays(
         now: now,
         dayFirst: dayFirst,
         languageCode: languageCode,
+        countryCode: countryCode,
         monthNames: monthNames,
         sleep: sleep,
       );
@@ -157,8 +159,9 @@ SaidDays saidDays(
 LocalChatParse parseLocalChat(
   String text, {
   required DateTime now,
-  bool dayFirst = true,
+  bool? dayFirst = true,
   String? languageCode,
+  String? countryCode,
   List<String> monthNames = const [],
   String? context,
   Set<CandidateKind> openKinds = const {},
@@ -168,6 +171,7 @@ LocalChatParse parseLocalChat(
     now: now,
     dayFirst: dayFirst,
     languageCode: languageCode,
+    countryCode: countryCode,
     monthNames: monthNames,
     sleep: sleep,
   );

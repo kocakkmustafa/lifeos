@@ -32,6 +32,7 @@ import 'package:lifeos/domain/compute/receipt_parser.dart';
 import 'package:lifeos/features/nehir/nehir_b_strings.dart';
 import 'package:lifeos/features/brain/domain/crisis_signal.dart';
 import 'package:lifeos/features/brain/integrations/capture_services.dart';
+import 'package:lifeos/shared/capture_day_order.dart';
 import 'package:lifeos/shared/widgets/ai_safety.dart';
 import 'package:lifeos/features/chat/chat_pending_store.dart';
 import 'package:lifeos/features/chat/chat_session_writes.dart';
@@ -339,7 +340,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     _turn++;
     final s = ChatStrings.of(context);
     final l10n = AppLocalizations.of(context)!;
-    final dayFirst = Localizations.localeOf(context).languageCode != 'en';
+    final dayFirst = _dayFirst;
     // GÜVENLİK (F4): kriz ifadesi AI kapalıyken de en başta yakalanır. Metin
     // ne baloncuğa, ne bekleyen notlara yazılır ne de AI'ya/ağa gider; yalnız
     // yerel destek kartı gösterilir.
@@ -422,6 +423,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
         now: input.createdAt,
         dayFirst: dayFirst,
         languageCode: _language,
+        countryCode: _country,
         monthNames: _monthNames,
       );
       _add(
