@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""L2-006: an older form of the tracker tables and a fresh build end in the same schema, no row lost.
+"""L2-006: an older form of the tracker tables and a fresh build end in the same schema and rules, no row lost.
 
 Runs in throwaway PostgreSQL clusters (supabase/local/replay.py): no container, no network.
 Called from tool/tests/test_local_gate_patterns.sh. Usage: python3 -I tool/tests/test_tracker_forms.py
@@ -21,6 +21,10 @@ JOIN = "20261223190000"
 BEFORE_JOIN = "20261223189999"
 OLDER = ROOT / "supabase/local/older_tracker_form.sql"
 BACK = ROOT / f"supabase/rollbacks/{JOIN}_join_tracker_table_forms.sql"
+RULES = "20261224600000"
+BEFORE_RULES = "20261224599999"
+RULES_FILE = ROOT / f"supabase/migrations/{RULES}_tracker_tables_one_set_of_rules.sql"
+RULES_BACK = ROOT / f"supabase/rollbacks/{RULES}_tracker_tables_one_set_of_rules.sql"
 CONTRACT = ROOT / "supabase/tests/function_execute_contract.sql"
 TABLES = ("trackers", "tracker_entries", "user_categories", "user_entries")
 OBJECTS = ",".join(f"'public.{t}'::regclass" for t in (*TABLES, "v_tracker_daily_agg"))
@@ -186,6 +190,57 @@ class TrackerForms(unittest.TestCase):
                      "function_default_rights_contract.sql", "tracker_erasure_contract.sql"):
             with self.subTest(name):
                 db.file(ROOT / "supabase/tests" / name)
+
+    def test_way_back_of_the_rules_restores_the_older_rules_and_can_go_forward_again(self):
+        db = self.database(older=True, until=BEFORE_RULES)
+        form, data = schema(db), rows(db)
+        db.migrate(after=BEFORE_RULES, until=RULES)
+        ruled = schema(db)
+        self.assertNotEqual(ruled, form)
+        db.file(RULES_BACK)
+        self.assertEqual((schema(db), rows(db)), (form, data))
+        db.migrate(after=BEFORE_RULES, until=RULES)
+        self.assertEqual(schema(db), ruled)
+
+    def test_updated_at_stays_the_time_its_author_wrote_in_either_form(self):
+        for older in (True, False):
+            with self.subTest(older=older):
+                db = self.database(older=older)
+                db.sql(app_row("b0000000-0000-4000-8000-0000000000cc", "Kept", 1)
+                       if older else f"insert into auth.users(id) values ('{USER}'); " +
+                       app_row("b0000000-0000-4000-8000-0000000000cc", "Kept", 1))
+                db.sql("update public.trackers set title = 'Changed', updated_at = '2026-03-01 00:00+00'"
+                       " where id = 'b0000000-0000-4000-8000-0000000000cc'")
+                self.assertEqual(db.sql("select updated_at = '2026-03-01 00:00+00' from public.trackers"
+                                        " where id = 'b0000000-0000-4000-8000-0000000000cc'"), "t")
+
+    def test_a_change_time_function_left_without_a_trigger_goes_and_a_shared_one_stays(self):
+        db = self.database(until=BEFORE_RULES)
+        db.sql("create function public.stamp_row() returns trigger language plpgsql as"
+               " $$ begin new.updated_at = now(); return new; end $$;"
+               " create function public.stamp_shared() returns trigger language plpgsql as"
+               " $$ begin new.updated_at = now(); return new; end $$;"
+               " create trigger trg_trackers_updated before update on public.trackers"
+               " for each row execute function public.stamp_row();"
+               " create trigger trg_entries_updated before update on public.tracker_entries"
+               " for each row execute function public.stamp_shared();"
+               " create trigger other_stamp before update on public.user_entries"
+               " for each row execute function public.stamp_shared();"
+               " create trigger trg_categories_updated_at before update on public.user_categories"
+               " for each row execute function public.set_updated_at();")
+        db.migrate(after=BEFORE_RULES, until=RULES)
+        self.assertEqual(db.sql("select string_agg(proname, ',' order by proname) from pg_proc"
+                                " where pronamespace = 'public'::regnamespace"
+                                " and proname in ('stamp_row', 'stamp_shared', 'set_updated_at')"),
+                         "set_updated_at,stamp_shared")
+        self.assertEqual(db.sql("select string_agg(tgname, ',' order by tgname) from pg_trigger"
+                                " where tgname in ('trg_trackers_updated', 'trg_entries_updated',"
+                                " 'trg_categories_updated_at', 'other_stamp')"), "other_stamp")
+        db.sql("drop trigger other_stamp on public.user_entries; drop function public.stamp_shared()")
+        # A second run finds nothing left to take away.
+        before = schema(db)
+        db.file(RULES_FILE)
+        self.assertEqual(schema(db), before)
 
     def test_missing_values_of_the_fresh_form_get_the_column_default(self):
         db = self.database(until=BEFORE_JOIN)
