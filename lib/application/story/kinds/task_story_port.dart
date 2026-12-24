@@ -76,13 +76,20 @@ class GateTaskStoryPort implements TaskStoryPort {
       // answered as itself.
       if (!await _writes.has(owner, taskRecordIdOf(c.recordId))) {
         final r = await _writes.close(w, taskId: closes, day: day, now: now);
-        // The task to close is gone or done meanwhile: the sentence is still
-        // a done task, written as one of its own (the main database gate
-        // kept nothing of the refused close, so the key is free).
-        final stale =
-            r.status == WriteStatus.failed &&
-            (r.error == 'gone' || r.error == 'done');
-        if (!stale) return r;
+        final refused = r.status == WriteStatus.failed;
+        // Done meanwhile (another strip closed it): nothing new is written;
+        // the answer is the close that made it done.
+        if (refused && r.error == 'done') {
+          return WriteResult(
+            status: WriteStatus.applied,
+            duplicate: true,
+            journalId: await _writes.lastChangeOf(owner, closes),
+          );
+        }
+        // Gone (undone, deleted): the sentence is still a done task, written
+        // as one of its own (the main database gate kept nothing of the
+        // refused close, so the key is free).
+        if (!(refused && r.error == 'gone')) return r;
       }
     }
     return _writes.create(

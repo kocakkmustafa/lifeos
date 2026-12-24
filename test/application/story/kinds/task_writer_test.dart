@@ -328,28 +328,44 @@ void main() {
     );
   }
 
-  test(
-    'a close of a task done meanwhile is a done task of its own, once',
-    () async {
-      await commit().choose(
-        await item('yarın raporu yaz'),
-        ownerRefNow: owner(),
-      );
-      final a = await item('raporu bitirdim', id: 'in-2');
-      final b = await item('raporu bitirdim', id: 'in-3');
-      expect((b.proposal as TaskProposal).closes, isNotNull);
-      expect(
-        (await commit().choose(a, ownerRefNow: owner())).state,
-        StripItemState.saved,
-      );
-      final late = await commit().choose(b, ownerRefNow: owner());
-      expect(late.state, StripItemState.saved);
-      final all = await rows();
-      expect(all, hasLength(2));
-      expect([for (final r in all) payload(r)['state']], ['done', 'done']);
-      expect(await journal(), hasLength(3));
-    },
-  );
+  test('R2-7 a close of a task done meanwhile writes nothing new: the same '
+      'task, answered as a duplicate of its close', () async {
+    await commit().choose(await item('yarın raporu yaz'), ownerRefNow: owner());
+    final taskId = (await rows()).single.id;
+    final a = await item('raporu bitirdim', id: 'in-2');
+    final b = await item('raporu bitirdim', id: 'in-3');
+    expect((b.proposal as TaskProposal).closes, taskId);
+    final first = await commit().choose(a, ownerRefNow: owner());
+    expect(first.state, StripItemState.saved);
+    final late = await commit().choose(b, ownerRefNow: owner());
+    expect(late.state, StripItemState.saved);
+    expect(late.note, StripNote.duplicate);
+    // It points to the close that made the task done.
+    expect(late.journalId, first.journalId);
+    final all = await rows();
+    expect(all, hasLength(1));
+    expect((all.single.id, payload(all.single)['state']), (taskId, 'done'));
+    expect(await journal(), hasLength(2));
+    // The writer's answer names the task.
+    final key = storyWriteKey(late);
+    final again = await kind.writer.write(
+      late.proposal,
+      KindWriteContext(
+        ownerRef: owner(),
+        key: '$key-x',
+        recordId: 'task:$key-x',
+        source: WriteSource.ui,
+        occurredAt: now,
+        gate: gate,
+      ),
+    );
+    expect(
+      (again.status, again.recordId),
+      (StoryWriteStatus.duplicate, taskId),
+    );
+    expect(await rows(), hasLength(1));
+    expect(await journal(), hasLength(2));
+  });
 
   test('a stale close: the task to close was undone; choose writes one done '
       'task of its own, a second choose is the same', () async {

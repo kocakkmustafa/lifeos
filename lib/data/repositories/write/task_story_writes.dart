@@ -23,6 +23,7 @@ import 'package:uuid/uuid.dart';
 import 'package:lifeos/core/services/owner_refs.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/database/owned_rows.dart';
+import 'package:lifeos/domain/write_gate/journal_entry.dart';
 import 'package:lifeos/domain/write_gate/journaled_write.dart';
 import 'package:lifeos/domain/write_gate/write_types.dart';
 
@@ -182,6 +183,24 @@ class TaskStoryWrites {
   /// Whether the owner has the task row [id].
   Future<bool> has(TaskOwner o, String id) async =>
       await (_own(o)..where((t) => t.id.equals(id))).getSingleOrNull() != null;
+
+  /// The applied journal row of [o] that last changed [taskId] (the close
+  /// that made it done), or null.
+  Future<String?> lastChangeOf(TaskOwner o, String taskId) async {
+    final rows =
+        await (_db.select(_db.writeJournals)
+              ..where(
+                (j) =>
+                    j.ownerRef.equals(o.ownerRef) &
+                    j.recordId.equals(taskId) &
+                    j.undoOf.isNull() &
+                    j.status.equals(JournalStatus.applied.name),
+              )
+              ..orderBy([(j) => OrderingTerm.desc(j.ts)])
+              ..limit(1))
+            .get();
+    return rows.isEmpty ? null : rows.single.journalId;
+  }
 
   /// A new task (open with its due day, or done on [day]).
   Future<WriteResult> create(

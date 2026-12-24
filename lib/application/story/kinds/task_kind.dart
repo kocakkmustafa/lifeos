@@ -299,7 +299,17 @@ class TaskWriter implements KindWriter {
     }
     // The main database gate rolls a failed write back whole and keeps no
     // journal row: the same key may be tried again.
-    return storyResultOf(r, c.recordId, failedLeavesNoRow: true);
+    final out = storyResultOf(r, c.recordId, failedLeavesNoRow: true);
+    // A close answered as a duplicate (the task was done meanwhile) names
+    // the closed task.
+    if (out.status == StoryWriteStatus.duplicate && p.closes != null) {
+      return KindWriteResult(
+        StoryWriteStatus.duplicate,
+        journalId: out.journalId,
+        recordId: p.closes,
+      );
+    }
+    return out;
   }
 
   /// A task has no derived rows.
