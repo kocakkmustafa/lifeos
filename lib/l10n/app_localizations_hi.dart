@@ -6489,6 +6489,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get onThisDaySource => 'स्रोत: उस दिन के आपके पुष्टि किए गए रिकॉर्ड।';
 
   @override
+  String get onThisDayShowFeelings => 'उस दिन की मनोदशा दिखाएँ';
+
+  @override
   String memoryAddedLine(String sentence) {
     return 'मेमोरी में जोड़ा गया: $sentence';
   }
@@ -16335,6 +16338,17 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
+  String appFailureRateLimitedActionAfterMinutes(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'लगभग $minutes मिनट बाद फिर कोशिश करें।',
+      one: 'लगभग 1 मिनट बाद फिर कोशिश करें।',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String onb2WaterCupSemantics(String water, String amount) {
     return '$water, $amount मिली';
   }
@@ -17009,6 +17023,25 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get storySubscriptionNoDay =>
       'शुल्क का दिन नहीं बताया गया; जब तक आप न दें, यह खाली रहेगा।';
+
+  @override
+  String storyPortfolioTitle(String name, String quantity) {
+    return 'निवेश: $name · $quantity';
+  }
+
+  @override
+  String get storyPortfolioToldValue =>
+      'यह वही राशि है जो आपने बताई। LifeOS कोई बाज़ार भाव नहीं खोजता।';
+
+  @override
+  String storyPortfolioOtherCurrency(String currency) {
+    return 'आपका पोर्टफ़ोलियो $currency में रखा जाता है। राशि $currency में दें; कुछ भी बदला नहीं जाता।';
+  }
+
+  @override
+  String storyPortfolioExists(String name) {
+    return '$name पहले से आपके पोर्टफ़ोलियो में है। जो आपने बताया उससे बदलें या इसे रखें; दूसरा नहीं बनाया जाता।';
+  }
 
   @override
   String get storyStudyTypeCourse => 'कोर्स';

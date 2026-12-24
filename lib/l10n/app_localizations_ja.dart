@@ -6318,6 +6318,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get onThisDaySource => '出典：その日の確認済みの記録。';
 
   @override
+  String get onThisDayShowFeelings => 'その日の気分を表示';
+
+  @override
   String memoryAddedLine(String sentence) {
     return 'メモリーに追加：$sentence';
   }
@@ -15831,6 +15834,17 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String appFailureRateLimitedActionAfterMinutes(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '約$minutes分後にもう一度お試しください。',
+      one: '約$minutes分後にもう一度お試しください。',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String onb2WaterCupSemantics(String water, String amount) {
     return '$water、$amount ml';
   }
@@ -16466,6 +16480,24 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get storySubscriptionNoDay => '請求日は言われていません。入力するまで空のままです。';
+
+  @override
+  String storyPortfolioTitle(String name, String quantity) {
+    return '保有資産: $name · $quantity';
+  }
+
+  @override
+  String get storyPortfolioToldValue => 'これはあなたが伝えた金額です。LifeOS は市場価格を調べません。';
+
+  @override
+  String storyPortfolioOtherCurrency(String currency) {
+    return 'ポートフォリオは $currency で管理されています。金額は $currency で入力してください。換算はしません。';
+  }
+
+  @override
+  String storyPortfolioExists(String name) {
+    return '$name はすでにポートフォリオにあります。伝えた内容で置き換えるか、そのままにしてください。2つ目は作成されません。';
+  }
 
   @override
   String get storyStudyTypeCourse => '講座';

@@ -12,6 +12,7 @@ import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/features/finance/data/finance_export_owner_scope.dart';
 import 'package:lifeos/features/finance/domain/finance_owner_guard.dart';
 import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
+import 'package:lifeos/core/storage/people_card_keys.dart';
 
 const _a = 'owner-A';
 const _b = 'owner-B';
@@ -167,6 +168,37 @@ void main() {
       }
     },
   );
+
+  // L2-083: the people cards of the main box go out only for their owner;
+  // another account's, the guest's and the bare cards of the device never.
+  test('people cards: only the current owner\'s are exported', () async {
+    final main = Hive.isBoxOpen('lifeos')
+        ? Hive.box<dynamic>('lifeos')
+        : await Hive.openBox<dynamic>('lifeos');
+    await main.put(PeopleCardKeys.keyOf(_a), ['PEOPLE-OWN']);
+    await main.put(PeopleCardKeys.keyOf(_b), ['PEOPLE-OTHER']);
+    await main.put(PeopleCardKeys.keyOf('guest'), ['PEOPLE-GUEST']);
+    await main.put(PeopleCardKeys.legacyKey, ['PEOPLE-BARE']);
+    addTearDown(() async {
+      for (final k in [
+        PeopleCardKeys.keyOf(_a),
+        PeopleCardKeys.keyOf(_b),
+        PeopleCardKeys.keyOf('guest'),
+        PeopleCardKeys.legacyKey,
+      ]) {
+        await main.delete(k);
+      }
+    });
+    // No readable decision about the old memory: the bare cards go to nobody.
+    ScopeService.setCurrentUserId(_a);
+    final zip = _unzip(await service().buildZip());
+    expect(zip['boxes/lifeos.json'], contains('PEOPLE-OWN'));
+    for (final e in zip.entries) {
+      for (final other in ['PEOPLE-OTHER', 'PEOPLE-GUEST', 'PEOPLE-BARE']) {
+        expect(e.value, isNot(contains(other)), reason: '${e.key} $other');
+      }
+    }
+  });
 
   test('sahip yoksa finans türleri boş ve gerekçeli', () async {
     // Oturum yokken misafir alanı sahiptir; sahibi çözülemeyen durum için

@@ -42,11 +42,15 @@ AppFailureMessage appFailureMessage(AppLocalizations loc, AppFailure failure) =>
       RateLimitedFailure() => AppFailureMessage(
         what: loc.appFailureRateLimitedWhat,
         safe: loc.appFailureRateLimitedSafe,
-        action: failure.retryAfter == null
-            ? loc.appFailureRateLimitedAction
-            : loc.appFailureRateLimitedActionAfter(
-                failure.retryAfter!.inSeconds,
-              ),
+        action: switch (failure.retryAfter) {
+          null => loc.appFailureRateLimitedAction,
+          // Waits of minutes (an earlier request still open) read in minutes.
+          final wait when wait.inSeconds >= 120 =>
+            loc.appFailureRateLimitedActionAfterMinutes(
+              (wait.inSeconds + 59) ~/ 60,
+            ),
+          final wait => loc.appFailureRateLimitedActionAfter(wait.inSeconds),
+        },
         canRetry: failure.safeToRetry,
       ),
       ConflictFailure() => AppFailureMessage(

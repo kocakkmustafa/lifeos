@@ -24,6 +24,7 @@ import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/legacy_backup_cleanup.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/storage/journal_store.dart';
+import 'package:lifeos/core/storage/people_card_keys.dart';
 import 'package:lifeos/core/storage/owned_boxes.dart';
 import 'package:lifeos/core/transfer/set_aside_folders.dart';
 import 'package:lifeos/features/brain/brain_providers.dart';
@@ -597,7 +598,11 @@ class AccountDeletionService {
       if (mainOpen &&
           Hive.box<dynamic>('lifeos').keys.whereType<String>().any(
             (k) =>
-                k.endsWith('::${JournalStore.baseKey}') && !k.startsWith(own),
+                (k.endsWith('::${JournalStore.baseKey}') ||
+                    // L2-083: another owner's people cards, or the bare 1.6.1
+                    // ones (kept when they could be this account's).
+                    PeopleCardKeys.isPeopleKey(k)) &&
+                !k.startsWith(own),
           )) {
         return true;
       }

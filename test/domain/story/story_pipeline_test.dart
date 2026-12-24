@@ -4,6 +4,7 @@ import 'package:lifeos/application/story/kinds/measure_kind.dart';
 import 'package:lifeos/application/story/story_commit.dart';
 import 'package:lifeos/application/story/story_kinds.dart';
 import 'package:lifeos/domain/routing/message_router.dart';
+import 'package:lifeos/domain/story/story_kind.dart';
 import 'package:lifeos/domain/story/story_pipeline.dart';
 import 'package:lifeos/domain/story/story_types.dart';
 
@@ -26,7 +27,7 @@ StoryInput story(
   origin: origin,
 );
 
-final kinds = [ExpenseKind(), MeasureKind()];
+final kinds = <StoryKind>[ExpenseKind(), MeasureKind()];
 
 String words(StoryInput i, SourceSpan? s) => s == null ? '' : s.of(i.text);
 

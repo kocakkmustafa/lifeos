@@ -6453,6 +6453,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get onThisDaySource => 'المصدر: سجلاتك المؤكدة من ذلك اليوم.';
 
   @override
+  String get onThisDayShowFeelings => 'إظهار حالتي المزاجية في ذلك اليوم';
+
+  @override
   String memoryAddedLine(String sentence) {
     return 'أُضيف إلى الذاكرة: $sentence';
   }
@@ -16328,6 +16331,21 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String appFailureRateLimitedActionAfterMinutes(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'حاول مرة أخرى بعد نحو $minutes دقيقة.',
+      many: 'حاول مرة أخرى بعد نحو $minutes دقيقة.',
+      few: 'حاول مرة أخرى بعد نحو $minutes دقائق.',
+      two: 'حاول مرة أخرى بعد نحو دقيقتين.',
+      one: 'حاول مرة أخرى بعد نحو دقيقة واحدة.',
+      zero: 'حاول مرة أخرى بعد نحو $minutes دقيقة.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String onb2WaterCupSemantics(String water, String amount) {
     return '$water، $amount مل';
   }
@@ -16994,6 +17012,25 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get storySubscriptionNoDay =>
       'لم يُذكر يوم الخصم؛ يبقى فارغًا حتى تحدده.';
+
+  @override
+  String storyPortfolioTitle(String name, String quantity) {
+    return 'استثمار: $name · $quantity';
+  }
+
+  @override
+  String get storyPortfolioToldValue =>
+      'هذا هو المبلغ الذي ذكرته. لا يبحث LifeOS عن أي سعر سوق.';
+
+  @override
+  String storyPortfolioOtherCurrency(String currency) {
+    return 'تُحفظ محفظتك بعملة $currency. أدخل المبلغ بعملة $currency؛ لا يتم تحويل أي شيء.';
+  }
+
+  @override
+  String storyPortfolioExists(String name) {
+    return '$name موجود بالفعل في محفظتك. استبدل ما ذكرته أو احتفظ به؛ لا تُنشأ نسخة ثانية.';
+  }
 
   @override
   String get storyStudyTypeCourse => 'دورة';

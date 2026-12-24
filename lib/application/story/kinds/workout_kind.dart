@@ -417,7 +417,13 @@ class WorkoutWriter implements KindWriter {
         value: q.value,
         unit: WorkoutKind.unit,
         day: day,
-        meta: {'category': cat.name, 'activity': ?p.activityValue},
+        // The family merges an update's meta: a said workout that replaces
+        // one of a source is no longer marked as from it (L2-154).
+        meta: {
+          'category': cat.name,
+          'activity': ?p.activityValue,
+          kHealthEntryFromSource: false,
+        },
       ),
     );
     return healthResultOf(r, c.recordId);
@@ -759,10 +765,16 @@ class WorkoutKind implements StoryKind, KindDuplicates {
   bool same(Proposal p, ExistingRecord e) {
     if (p is! WorkoutProposal || e is! WorkoutRecord) return false;
     final cat = p.categoryValue, q = p.quantity, v = e.entry.value;
+    // L2-154: a workout read from a health source does not know its kind;
+    // one said with close minutes on its day is the same workout, of any
+    // kind (counted once).
+    final fromSource =
+        e.entry.meta[kHealthEntryFromSource] == true &&
+        e.entry.type == kSourceWorkoutEntryType;
     return cat != null &&
         q != null &&
         v != null &&
-        cat.entryType == e.entry.type &&
+        (fromSource || cat.entryType == e.entry.type) &&
         p.dayValue == e.entry.day &&
         _close(q.value, v);
   }
@@ -785,6 +797,5 @@ class WorkoutKind implements StoryKind, KindDuplicates {
 
   /// Two sources rarely agree to the minute (a watch counts from its start):
   /// within 2 minutes or a tenth of the longer one.
-  static bool _close(double a, double b) =>
-      (a - b).abs() <= math.max(2, math.max(a, b) / 10);
+  static bool _close(double a, double b) => closeWorkoutMinutes(a, b);
 }

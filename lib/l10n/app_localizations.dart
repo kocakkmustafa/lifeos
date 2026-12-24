@@ -11713,6 +11713,12 @@ abstract class AppLocalizations {
   /// **'Source: your confirmed records from that day.'**
   String get onThisDaySource;
 
+  /// No description provided for @onThisDayShowFeelings.
+  ///
+  /// In en, this message translates to:
+  /// **'Show how I felt that day'**
+  String get onThisDayShowFeelings;
+
   /// No description provided for @memoryAddedLine.
   ///
   /// In en, this message translates to:
@@ -28623,6 +28629,12 @@ abstract class AppLocalizations {
   /// **'{seconds, plural, one{Try again in about 1 second.} other{Try again in about {seconds} seconds.}}'**
   String appFailureRateLimitedActionAfter(int seconds);
 
+  /// Action line of the 'too many requests' message when the server said to wait two minutes or more (an earlier request of the account is still open; at most ten minutes). Whole minutes, rounded up.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes, plural, one{Try again in about 1 minute.} other{Try again in about {minutes} minutes.}}'**
+  String appFailureRateLimitedActionAfterMinutes(int minutes);
+
   /// Onboarding water step: screen reader label for a cup button. water is the localized word for water, amount is the already-formatted number of millilitres.
   ///
   /// In en, this message translates to:
@@ -29702,6 +29714,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No charge day was said; it stays empty until you give one.'**
   String get storySubscriptionNoDay;
+
+  /// L2-079: confirm strip item of a portfolio holding from chat: its name and the quantity told (already formatted, with gram for gold).
+  ///
+  /// In en, this message translates to:
+  /// **'Holding: {name} · {quantity}'**
+  String storyPortfolioTitle(String name, String quantity);
+
+  /// L2-079: the money of a holding is only the amount the person told (paid per unit, in all, or worth); the app looks up no market price and claims none.
+  ///
+  /// In en, this message translates to:
+  /// **'This is the amount you told. LifeOS looks up no market price.'**
+  String get storyPortfolioToldValue;
+
+  /// L2-079: the portfolio is kept in one currency (the profile currency); an amount in another currency cannot be saved and is not converted.
+  ///
+  /// In en, this message translates to:
+  /// **'Your portfolio is kept in {currency}. Give the amount in {currency}; nothing is converted.'**
+  String storyPortfolioOtherCurrency(String currency);
+
+  /// L2-079: a holding of the same name is already saved; the person replaces the told values or keeps it. A second one is not made.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is already in your portfolio. Replace what you told or keep it; a second one is not made.'**
+  String storyPortfolioExists(String name);
 
   /// Chat suggestion strip, study session: what was studied is a course, a class or a lesson.
   ///

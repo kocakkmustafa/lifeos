@@ -122,6 +122,13 @@ Future<AiTextGrant?> requestAiTextSharing(
 /// Chat copy: three parts (what happened / is it safe / what to do) from the
 /// single LIFE-177 mapper. Raw error text never reaches the user.
 String aiGatewayFailureText(AppLocalizations l10n, AiGatewayException e) {
+  // The server's own answer that the last result is still open: its copy says
+  // when a new request is possible (the server closes it within ten minutes).
+  // A broken connection keeps the general "not confirmed" copy below.
+  if (!e.outcomeUnknown &&
+      (e.code == 'review_required' || e.code == 'request_not_retryable')) {
+    return aiGatewayMessage(l10n, e.code);
+  }
   final failure = e.toAppFailure();
   // Consent/account codes have no AppFailure: keep the previous fixed copy.
   return failure == null

@@ -6499,6 +6499,9 @@ class AppLocalizationsPl extends AppLocalizations {
   String get onThisDaySource => 'Źródło: Twoje potwierdzone wpisy z tego dnia.';
 
   @override
+  String get onThisDayShowFeelings => 'Pokaż moje samopoczucie z tego dnia';
+
+  @override
   String memoryAddedLine(String sentence) {
     return 'Dodano do pamięci: $sentence';
   }
@@ -16436,6 +16439,19 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
+  String appFailureRateLimitedActionAfterMinutes(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'Spróbuj ponownie za około $minutes minuty.',
+      many: 'Spróbuj ponownie za około $minutes minut.',
+      few: 'Spróbuj ponownie za około $minutes minuty.',
+      one: 'Spróbuj ponownie za około 1 minutę.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String onb2WaterCupSemantics(String water, String amount) {
     return '$water, $amount ml';
   }
@@ -17114,6 +17130,25 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get storySubscriptionNoDay =>
       'Nie podano dnia obciążenia; pozostaje pusty, dopóki go nie podasz.';
+
+  @override
+  String storyPortfolioTitle(String name, String quantity) {
+    return 'Inwestycja: $name · $quantity';
+  }
+
+  @override
+  String get storyPortfolioToldValue =>
+      'To kwota, którą podałeś. LifeOS nie sprawdza żadnej ceny rynkowej.';
+
+  @override
+  String storyPortfolioOtherCurrency(String currency) {
+    return 'Twój portfel jest prowadzony w $currency. Podaj kwotę w $currency; nic nie jest przeliczane.';
+  }
+
+  @override
+  String storyPortfolioExists(String name) {
+    return '$name jest już w twoim portfelu. Zastąp to, co podałeś, albo zachowaj; drugi nie jest tworzony.';
+  }
 
   @override
   String get storyStudyTypeCourse => 'Kurs';

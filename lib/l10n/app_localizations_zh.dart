@@ -6258,6 +6258,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get onThisDaySource => '来源：你那天确认过的记录。';
 
   @override
+  String get onThisDayShowFeelings => '显示当天的心情';
+
+  @override
   String memoryAddedLine(String sentence) {
     return '已加入记忆：$sentence';
   }
@@ -15656,6 +15659,17 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String appFailureRateLimitedActionAfterMinutes(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '请约 $minutes 分钟后再试。',
+      one: '请约 $minutes 分钟后再试。',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String onb2WaterCupSemantics(String water, String amount) {
     return '$water，$amount 毫升';
   }
@@ -16276,6 +16290,24 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get storySubscriptionNoDay => '未说明扣费日；在你填写之前保持为空。';
+
+  @override
+  String storyPortfolioTitle(String name, String quantity) {
+    return '持有资产：$name · $quantity';
+  }
+
+  @override
+  String get storyPortfolioToldValue => '这是你说出的金额。LifeOS 不会查询任何市场价格。';
+
+  @override
+  String storyPortfolioOtherCurrency(String currency) {
+    return '你的投资组合以 $currency 记账。请用 $currency 填写金额；不会进行任何换算。';
+  }
+
+  @override
+  String storyPortfolioExists(String name) {
+    return '$name 已在你的投资组合中。用你说的内容替换或保留它；不会再创建第二个。';
+  }
 
   @override
   String get storyStudyTypeCourse => '课程';
@@ -22688,6 +22720,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get onThisDaySource => '来源：你那天确认过的记录。';
 
   @override
+  String get onThisDayShowFeelings => '显示当天的心情';
+
+  @override
   String memoryAddedLine(String sentence) {
     return '已加入记忆：$sentence';
   }
@@ -32086,6 +32121,17 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   }
 
   @override
+  String appFailureRateLimitedActionAfterMinutes(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '请约 $minutes 分钟后再试。',
+      one: '请约 $minutes 分钟后再试。',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String onb2WaterCupSemantics(String water, String amount) {
     return '$water，$amount 毫升';
   }
@@ -32706,6 +32752,24 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get storySubscriptionNoDay => '未说明扣费日；在你填写之前保持为空。';
+
+  @override
+  String storyPortfolioTitle(String name, String quantity) {
+    return '持有资产：$name · $quantity';
+  }
+
+  @override
+  String get storyPortfolioToldValue => '这是你说出的金额。LifeOS 不会查询任何市场价格。';
+
+  @override
+  String storyPortfolioOtherCurrency(String currency) {
+    return '你的投资组合以 $currency 记账。请用 $currency 填写金额；不会进行任何换算。';
+  }
+
+  @override
+  String storyPortfolioExists(String name) {
+    return '$name 已在你的投资组合中。用你说的内容替换或保留它；不会再创建第二个。';
+  }
 
   @override
   String get storyStudyTypeCourse => '课程';

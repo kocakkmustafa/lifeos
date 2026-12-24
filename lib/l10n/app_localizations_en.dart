@@ -6469,6 +6469,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onThisDaySource => 'Source: your confirmed records from that day.';
 
   @override
+  String get onThisDayShowFeelings => 'Show how I felt that day';
+
+  @override
   String memoryAddedLine(String sentence) {
     return 'Added to memory: $sentence';
   }
@@ -16287,6 +16290,17 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String appFailureRateLimitedActionAfterMinutes(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'Try again in about $minutes minutes.',
+      one: 'Try again in about 1 minute.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String onb2WaterCupSemantics(String water, String amount) {
     return '$water, $amount ml';
   }
@@ -16960,6 +16974,25 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get storySubscriptionNoDay =>
       'No charge day was said; it stays empty until you give one.';
+
+  @override
+  String storyPortfolioTitle(String name, String quantity) {
+    return 'Holding: $name · $quantity';
+  }
+
+  @override
+  String get storyPortfolioToldValue =>
+      'This is the amount you told. LifeOS looks up no market price.';
+
+  @override
+  String storyPortfolioOtherCurrency(String currency) {
+    return 'Your portfolio is kept in $currency. Give the amount in $currency; nothing is converted.';
+  }
+
+  @override
+  String storyPortfolioExists(String name) {
+    return '$name is already in your portfolio. Replace what you told or keep it; a second one is not made.';
+  }
 
   @override
   String get storyStudyTypeCourse => 'Course';

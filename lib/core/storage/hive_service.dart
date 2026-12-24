@@ -2462,7 +2462,7 @@ class HiveService {
       () async => deleted += await TodayFocusBox.clearScope(scope),
     );
     await progress.attempt(
-      () async => deleted += await JournalStore.deleteScope(
+      () async => deleted += await MainBoxOwnerKeys.deleteScope(
         Hive.box<dynamic>(_mainBoxName),
         scope,
       ),
