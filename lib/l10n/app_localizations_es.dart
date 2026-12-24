@@ -14062,7 +14062,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get aiShareTemporaryNote =>
-      'Chat temporal: el servidor de LifeOS no guarda este texto ni una huella de él, solo el identificador, la hora, el tipo y el costo de esta solicitud, para tu límite diario de IA.';
+      'Chat temporal: el servidor de LifeOS no guarda este texto ni una huella de él. Para tu límite diario de IA guarda solo, de esta solicitud, la cuenta, el identificador, la sesión, la hora, el tipo, el plan, la lista de precios, la longitud en tokens, el costo y si terminó.';
 
   @override
   String aiShareHistoryNote(int count) {
@@ -15284,7 +15284,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get chatTemporaryToAi =>
-      'Tus palabras van a la IA en línea solo cuando lo aceptas para cada mensaje. El servidor de LifeOS no guarda texto, solo la hora y el costo de cada solicitud, para tu límite diario.';
+      'Tus palabras van a la IA en línea solo cuando lo aceptas para cada mensaje. El servidor de LifeOS no guarda texto ni una huella de él; para tu límite diario guarda solo, de cada solicitud, la cuenta, el identificador, la sesión, la hora, el tipo, el plan, la lista de precios, la longitud en tokens, el costo y si terminó.';
 
   @override
   String get chatTemporaryNotKept =>
@@ -31439,7 +31439,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get aiShareTemporaryNote =>
-      'Chat temporal: el servidor de LifeOS no guarda este texto ni una huella de él, solo el identificador, la hora, el tipo y el costo de esta solicitud, para tu límite diario de IA.';
+      'Chat temporal: el servidor de LifeOS no guarda este texto ni una huella de él. Para tu límite diario de IA guarda solo, de esta solicitud, la cuenta, el identificador, la sesión, la hora, el tipo, el plan, la lista de precios, la longitud en tokens, el costo y si terminó.';
 
   @override
   String aiShareHistoryNote(int count) {
@@ -32661,7 +32661,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get chatTemporaryToAi =>
-      'Tus palabras van a la IA en línea solo cuando lo aceptas para cada mensaje. El servidor de LifeOS no guarda texto, solo la hora y el costo de cada solicitud, para tu límite diario.';
+      'Tus palabras van a la IA en línea solo cuando lo aceptas para cada mensaje. El servidor de LifeOS no guarda texto ni una huella de él; para tu límite diario guarda solo, de cada solicitud, la cuenta, el identificador, la sesión, la hora, el tipo, el plan, la lista de precios, la longitud en tokens, el costo y si terminó.';
 
   @override
   String get chatTemporaryNotKept =>

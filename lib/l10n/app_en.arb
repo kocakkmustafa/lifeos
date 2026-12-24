@@ -6849,7 +6849,7 @@
       }
     }
   },
-  "aiShareTemporaryNote": "Temporary chat: the LifeOS server keeps neither this text nor a fingerprint of it, only this request's id, time, kind and cost, for your daily AI limit.",
+  "aiShareTemporaryNote": "Temporary chat: the LifeOS server keeps neither this text nor a fingerprint of it. For your daily AI limit it keeps only this request's account, id, sign-in session, time, kind, plan, price list, length in tokens, cost and whether it finished.",
   "@aiShareTemporaryNote": {
     "description": "AI sharing dialog: what the server keeps of a request from a temporary chat (L2-057)."
   },
@@ -7592,7 +7592,7 @@
   "@chatTemporaryToPhone": {
     "description": "Chat: who receives the words of a temporary chat when online AI is off (L2-057)."
   },
-  "chatTemporaryToAi": "Your words go to the online AI only when you agree for each message. The LifeOS server keeps no text, only each request's time and cost, for your daily limit.",
+  "chatTemporaryToAi": "Your words go to the online AI only when you agree for each message. The LifeOS server keeps no text and no fingerprint of it; for your daily limit it keeps only each request's account, id, sign-in session, time, kind, plan, price list, length in tokens, cost and whether it finished.",
   "@chatTemporaryToAi": {
     "description": "Chat: who receives the words of a temporary chat when online AI is on, and what the server keeps (L2-057)."
   },

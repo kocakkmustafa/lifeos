@@ -13402,7 +13402,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get aiShareTemporaryNote =>
-      '临时聊天：LifeOS 服务器既不保存这段文字，也不保存它的指纹，只为你的每日 AI 限额记录本次请求的 ID、时间、类型和费用。';
+      '临时聊天：LifeOS 服务器既不保存这段文字，也不保存它的指纹。为你的每日 AI 限额，只记录本次请求的账户、ID、登录会话、时间、类型、套餐、价目表、以 token 计的长度、费用以及是否完成。';
 
   @override
   String aiShareHistoryNote(int count) {
@@ -14567,7 +14567,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get chatTemporaryToAi =>
-      '只有在你对每条消息同意时，你的话才会发给在线 AI。LifeOS 服务器不保存文字，只为你的每日限额记录每次请求的时间和费用。';
+      '只有在你对每条消息同意时，你的话才会发给在线 AI。LifeOS 服务器既不保存文字，也不保存它的指纹；为你的每日限额，只记录每次请求的账户、ID、登录会话、时间、类型、套餐、价目表、以 token 计的长度、费用以及是否完成。';
 
   @override
   String get chatTemporaryNotKept => '未保存：临时聊天不会为以后保留任何内容。如需保存，请在普通聊天中再说一遍。';
@@ -29919,7 +29919,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get aiShareTemporaryNote =>
-      '临时聊天：LifeOS 服务器既不保存这段文字，也不保存它的指纹，只为你的每日 AI 限额记录本次请求的 ID、时间、类型和费用。';
+      '临时聊天：LifeOS 服务器既不保存这段文字，也不保存它的指纹。为你的每日 AI 限额，只记录本次请求的账户、ID、登录会话、时间、类型、套餐、价目表、以 token 计的长度、费用以及是否完成。';
 
   @override
   String aiShareHistoryNote(int count) {
@@ -31084,7 +31084,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get chatTemporaryToAi =>
-      '只有在你对每条消息同意时，你的话才会发给在线 AI。LifeOS 服务器不保存文字，只为你的每日限额记录每次请求的时间和费用。';
+      '只有在你对每条消息同意时，你的话才会发给在线 AI。LifeOS 服务器既不保存文字，也不保存它的指纹；为你的每日限额，只记录每次请求的账户、ID、登录会话、时间、类型、套餐、价目表、以 token 计的长度、费用以及是否完成。';
 
   @override
   String get chatTemporaryNotKept => '未保存：临时聊天不会为以后保留任何内容。如需保存，请在普通聊天中再说一遍。';

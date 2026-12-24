@@ -24720,7 +24720,7 @@ abstract class AppLocalizations {
   /// AI sharing dialog: what the server keeps of a request from a temporary chat (L2-057).
   ///
   /// In en, this message translates to:
-  /// **'Temporary chat: the LifeOS server keeps neither this text nor a fingerprint of it, only this request\'s id, time, kind and cost, for your daily AI limit.'**
+  /// **'Temporary chat: the LifeOS server keeps neither this text nor a fingerprint of it. For your daily AI limit it keeps only this request\'s account, id, sign-in session, time, kind, plan, price list, length in tokens, cost and whether it finished.'**
   String get aiShareTemporaryNote;
 
   /// No description provided for @aiShareHistoryNote.
@@ -26712,7 +26712,7 @@ abstract class AppLocalizations {
   /// Chat: who receives the words of a temporary chat when online AI is on, and what the server keeps (L2-057).
   ///
   /// In en, this message translates to:
-  /// **'Your words go to the online AI only when you agree for each message. The LifeOS server keeps no text, only each request\'s time and cost, for your daily limit.'**
+  /// **'Your words go to the online AI only when you agree for each message. The LifeOS server keeps no text and no fingerprint of it; for your daily limit it keeps only each request\'s account, id, sign-in session, time, kind, plan, price list, length in tokens, cost and whether it finished.'**
   String get chatTemporaryToAi;
 
   /// Chat: a temporary chat does not keep a note for later (L2-057).

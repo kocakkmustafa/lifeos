@@ -14039,7 +14039,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get aiShareTemporaryNote =>
-      'Czat tymczasowy: serwer LifeOS nie przechowuje ani tego tekstu, ani jego odcisku, tylko identyfikator, czas, rodzaj i koszt tego zapytania na potrzeby dziennego limitu AI.';
+      'Czat tymczasowy: serwer LifeOS nie przechowuje ani tego tekstu, ani jego odcisku. Na potrzeby dziennego limitu AI przechowuje z tego zapytania tylko konto, identyfikator, sesję logowania, czas, rodzaj, plan, cennik, długość w tokenach, koszt i to, czy się zakończyło.';
 
   @override
   String aiShareHistoryNote(int count) {
@@ -15280,7 +15280,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get chatTemporaryToAi =>
-      'Twoje słowa trafiają do AI online tylko wtedy, gdy zgodzisz się na każdą wiadomość. Serwer LifeOS nie przechowuje tekstu, tylko czas i koszt każdego zapytania na potrzeby dziennego limitu.';
+      'Twoje słowa trafiają do AI online tylko wtedy, gdy zgodzisz się na każdą wiadomość. Serwer LifeOS nie przechowuje tekstu ani jego odcisku; na potrzeby dziennego limitu przechowuje z każdego zapytania tylko konto, identyfikator, sesję logowania, czas, rodzaj, plan, cennik, długość w tokenach, koszt i to, czy się zakończyło.';
 
   @override
   String get chatTemporaryNotKept =>

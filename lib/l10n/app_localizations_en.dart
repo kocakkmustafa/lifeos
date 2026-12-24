@@ -13930,7 +13930,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aiShareTemporaryNote =>
-      'Temporary chat: the LifeOS server keeps neither this text nor a fingerprint of it, only this request\'s id, time, kind and cost, for your daily AI limit.';
+      'Temporary chat: the LifeOS server keeps neither this text nor a fingerprint of it. For your daily AI limit it keeps only this request\'s account, id, sign-in session, time, kind, plan, price list, length in tokens, cost and whether it finished.';
 
   @override
   String aiShareHistoryNote(int count) {
@@ -15144,7 +15144,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chatTemporaryToAi =>
-      'Your words go to the online AI only when you agree for each message. The LifeOS server keeps no text, only each request\'s time and cost, for your daily limit.';
+      'Your words go to the online AI only when you agree for each message. The LifeOS server keeps no text and no fingerprint of it; for your daily limit it keeps only each request\'s account, id, sign-in session, time, kind, plan, price list, length in tokens, cost and whether it finished.';
 
   @override
   String get chatTemporaryNotKept =>

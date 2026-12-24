@@ -13589,7 +13589,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get aiShareTemporaryNote =>
-      '임시 채팅: LifeOS 서버는 이 텍스트도, 그 지문도 보관하지 않으며 일일 AI 한도를 위해 이 요청의 ID, 시간, 종류, 비용만 기록합니다.';
+      '임시 채팅: LifeOS 서버는 이 텍스트도, 그 지문도 보관하지 않습니다. 일일 AI 한도를 위해 이 요청의 계정, ID, 로그인 세션, 시간, 종류, 요금제, 가격표, 토큰 길이, 비용, 완료 여부만 기록합니다.';
 
   @override
   String aiShareHistoryNote(int count) {
@@ -14779,7 +14779,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get chatTemporaryToAi =>
-      '내 말은 메시지마다 동의할 때만 온라인 AI로 보내집니다. LifeOS 서버는 텍스트를 보관하지 않고 일일 한도를 위해 각 요청의 시간과 비용만 기록합니다.';
+      '내 말은 메시지마다 동의할 때만 온라인 AI로 보내집니다. LifeOS 서버는 텍스트도, 그 지문도 보관하지 않으며 일일 한도를 위해 각 요청의 계정, ID, 로그인 세션, 시간, 종류, 요금제, 가격표, 토큰 길이, 비용, 완료 여부만 기록합니다.';
 
   @override
   String get chatTemporaryNotKept =>

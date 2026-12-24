@@ -13543,7 +13543,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get aiShareTemporaryNote =>
-      '一時チャット：LifeOSのサーバーはこのテキストもその指紋も保存しません。1日のAI上限のために、このリクエストのID、時刻、種類、費用だけを記録します。';
+      '一時チャット：LifeOSのサーバーはこのテキストもその指紋も保存しません。1日のAI上限のために、このリクエストのアカウント、ID、ログインセッション、時刻、種類、プラン、料金表、トークン数での長さ、費用、完了したかどうかだけを記録します。';
 
   @override
   String aiShareHistoryNote(int count) {
@@ -14729,7 +14729,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get chatTemporaryToAi =>
-      'あなたの言葉は、メッセージごとに同意したときだけオンラインAIに送られます。LifeOSのサーバーはテキストを保存せず、1日の上限のために各リクエストの時刻と費用だけを記録します。';
+      'あなたの言葉は、メッセージごとに同意したときだけオンラインAIに送られます。LifeOSのサーバーはテキストもその指紋も保存しません。1日の上限のために、各リクエストのアカウント、ID、ログインセッション、時刻、種類、プラン、料金表、トークン数での長さ、費用、完了したかどうかだけを記録します。';
 
   @override
   String get chatTemporaryNotKept =>

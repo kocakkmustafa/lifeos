@@ -14111,7 +14111,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get aiShareTemporaryNote =>
-      'Discussion temporaire : le serveur LifeOS ne garde ni ce texte ni son empreinte, seulement l\'identifiant, l\'heure, le type et le coût de cette requête, pour votre limite quotidienne d\'IA.';
+      'Discussion temporaire : le serveur LifeOS ne garde ni ce texte ni son empreinte. Pour votre limite quotidienne d\'IA, il garde seulement, pour cette requête, le compte, l\'identifiant, la session de connexion, l\'heure, le type, la formule, la grille de prix, la longueur en jetons, le coût et si elle a abouti.';
 
   @override
   String aiShareHistoryNote(int count) {
@@ -15339,7 +15339,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get chatTemporaryToAi =>
-      'Vos mots vont à l\'IA en ligne seulement quand vous l\'acceptez pour chaque message. Le serveur LifeOS ne garde aucun texte, seulement l\'heure et le coût de chaque requête, pour votre limite quotidienne.';
+      'Vos mots vont à l\'IA en ligne seulement quand vous l\'acceptez pour chaque message. Le serveur LifeOS ne garde ni texte ni empreinte de celui-ci ; pour votre limite quotidienne, il garde seulement, pour chaque requête, le compte, l\'identifiant, la session de connexion, l\'heure, le type, la formule, la grille de prix, la longueur en jetons, le coût et si elle a abouti.';
 
   @override
   String get chatTemporaryNotKept =>

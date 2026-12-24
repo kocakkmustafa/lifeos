@@ -13992,7 +13992,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get aiShareTemporaryNote =>
-      'Obrolan sementara: server LifeOS tidak menyimpan teks ini maupun sidik jarinya, hanya ID, waktu, jenis, dan biaya permintaan ini, untuk batas AI harianmu.';
+      'Obrolan sementara: server LifeOS tidak menyimpan teks ini maupun sidik jarinya. Untuk batas AI harianmu, server hanya menyimpan akun, ID, sesi masuk, waktu, jenis, paket, daftar harga, panjang dalam token, biaya, dan status selesai permintaan ini.';
 
   @override
   String aiShareHistoryNote(int count) {
@@ -15210,7 +15210,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get chatTemporaryToAi =>
-      'Kata-katamu dikirim ke AI online hanya jika kamu setuju untuk setiap pesan. Server LifeOS tidak menyimpan teks, hanya waktu dan biaya setiap permintaan, untuk batas harianmu.';
+      'Kata-katamu dikirim ke AI online hanya jika kamu setuju untuk setiap pesan. Server LifeOS tidak menyimpan teks maupun sidik jarinya; untuk batas harianmu, server hanya menyimpan akun, ID, sesi masuk, waktu, jenis, paket, daftar harga, panjang dalam token, biaya, dan status selesai setiap permintaan.';
 
   @override
   String get chatTemporaryNotKept =>
