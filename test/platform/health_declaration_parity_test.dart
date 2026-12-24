@@ -292,8 +292,11 @@ void main() {
       final source = arb['healthSourceAndroid'] as String;
       final at = line.indexOf(source);
       expect(at, isNot(-1), reason: 'the line names $source');
-      // What follows the source names is what the app reads from it.
-      final read = line.substring(at).toLowerCase();
+      // The first sentence is what the person types in; the sentences from
+      // the one naming the source on are what the app reads from it.
+      final breaks = RegExp(r'[.。।]').allMatches(line.substring(0, at));
+      expect(breaks, isNotEmpty, reason: 'own entries come first');
+      final read = line.substring(breaks.last.end).toLowerCase();
       final words = _policyReadWords[entry.value]!;
       for (final t in [...healthSyncTypes, #period]) {
         final word = words[t];
