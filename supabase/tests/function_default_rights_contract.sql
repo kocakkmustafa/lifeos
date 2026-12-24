@@ -51,14 +51,24 @@ BEGIN
   IF has_function_privilege('authenticated', 'public.consume_household_invitation(text)', 'EXECUTE') THEN
     RAISE EXCEPTION 'a signed-in user may still accept a household invitation';
   END IF;
-  FOREACH fn IN ARRAY ARRAY['graphql', 'graphql_public'] LOOP
-    IF to_regnamespace(fn) IS NOT NULL THEN
-      FOREACH r IN ARRAY ARRAY['anon', 'authenticated'] LOOP
-        IF has_schema_privilege(r, fn, 'USAGE') THEN
-          RAISE EXCEPTION '% may still use schema %', r, fn;
-        END IF;
-      END LOOP;
-    END IF;
+
+  -- GraphQL is off: the extension is not installed, and nothing a client may run
+  -- in its schemas reaches a resolver. Its schemas and their rights belong to the
+  -- platform, so these two facts are what is asserted.
+  IF EXISTS (SELECT 1 FROM pg_extension WHERE extname = 'pg_graphql') THEN
+    RAISE EXCEPTION 'the GraphQL extension is still installed';
+  END IF;
+  FOR fn, r IN
+    SELECT p.oid::regprocedure::text, c.r
+      FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+     CROSS JOIN unnest(ARRAY['anon', 'authenticated']) AS c(r)
+     WHERE n.nspname IN ('graphql', 'graphql_public')
+       AND has_schema_privilege(c.r, n.oid, 'USAGE') AND has_function_privilege(c.r, p.oid, 'EXECUTE')
+       AND (n.nspname = 'graphql'
+            OR CASE WHEN p.prokind IN ('f', 'p') THEN pg_get_functiondef(p.oid) ELSE p.prosrc END ~* '\mgraphql"?\s*\.'
+            OR p.prolang NOT IN (SELECT oid FROM pg_language WHERE lanname IN ('sql', 'plpgsql')))
+  LOOP
+    RAISE EXCEPTION '% may still reach GraphQL through %', r, fn;
   END LOOP;
 END $$;
 
