@@ -6258,6 +6258,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get onThisDaySource => '来源：你那天确认过的记录。';
 
   @override
+  String get onThisDayShowFeelings => '显示当天的心情';
+
+  @override
   String memoryAddedLine(String sentence) {
     return '已加入记忆：$sentence';
   }
@@ -22686,6 +22689,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get onThisDaySource => '来源：你那天确认过的记录。';
+
+  @override
+  String get onThisDayShowFeelings => '显示当天的心情';
 
   @override
   String memoryAddedLine(String sentence) {

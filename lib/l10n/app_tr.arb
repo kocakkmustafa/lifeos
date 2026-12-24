@@ -2478,6 +2478,7 @@
   "peopleDeleteBody": "Kart ve bağlantıları kaldırılır. Notların kalır.",
   "onThisDayTitle": "GEÇEN YIL BUGÜN · {date}",
   "onThisDaySource": "Kaynak: o günkü onaylı kayıtların.",
+  "onThisDayShowFeelings": "O gün nasıl hissettiğimi göster",
   "memoryAddedLine": "Hafızaya eklendi: {sentence}",
   "memoryAddedUndo": "Geri al",
   "settingsMentorSaveButton": "Bir stil seç",
