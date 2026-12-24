@@ -39,22 +39,30 @@ class MemoryFactsControlPort implements MemoryControlPort {
     }
   }
 
+  /// An offer nobody kept yet (L2-099) is not memory: never shown, forgotten
+  /// or corrected from the chat.
   @override
   Future<List<MemoryFact>> active() async => [
     for (final f in _facts.all())
-      if (!f.deleted) f,
+      if (!f.deleted && !f.pending) f,
   ];
 
   @override
-  Future<bool> forget(String id) async => _changed(await _facts.delete(id));
+  Future<bool> forget(String id, {String? owner}) async =>
+      _changed(await _facts.delete(id, onlyScope: owner));
 
   @override
-  Future<bool> edit(String id, String content) async =>
-      _changed(await _facts.edit(id, content));
+  Future<bool> edit(String id, String content, {String? owner}) async =>
+      _changed(await _facts.edit(id, content, onlyScope: owner));
 
   @override
-  Future<MemoryFact> addOwn(String content, {String? category}) async =>
-      _changed(await _facts.add(content: content, category: category));
+  Future<MemoryFact> addOwn(
+    String content, {
+    String? category,
+    String? owner,
+  }) async => _changed(
+    await _facts.add(content: content, category: category, onlyScope: owner),
+  );
 
   @override
   Future<void> setCategory(String category, bool on) async {

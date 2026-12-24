@@ -170,7 +170,7 @@ class _Memory extends MemoryFactsService {
   }
 
   @override
-  Future<bool> delete(String id) async {
+  Future<bool> delete(String id, {String? onlyScope}) async {
     rejected.add(id);
     facts.removeWhere((f) => f.id == id);
     return true;
