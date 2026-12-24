@@ -7000,5 +7000,10 @@
   "srcErrNoTextPdf": "此 PDF 没有文字，看起来是扫描件。未读取任何内容。",
   "srcErrTooLarge": "此文件太大。未读取任何内容。",
   "srcErrAccount": "选择此对账单属于哪个账户。",
-  "srcErrDateOrder": "选择此对账单的日期写法：先日还是先月。"
+  "srcErrDateOrder": "选择此对账单的日期写法：先日还是先月。",
+  "storyTaskStateOpen": "待办",
+  "storyTaskStateDone": "已完成",
+  "storyTaskDayPast": "这一天早于你写下它的日期。请选择那一天或之后的日期。",
+  "storyTaskDayWeek": "这一天不在你说的那一周。请选择那一周中的某一天。",
+  "storyTaskCloseOnly": "只有在它完成你的某个待办任务时才会保存。"
 }

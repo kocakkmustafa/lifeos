@@ -7000,5 +7000,10 @@
   "srcErrNoTextPdf": "이 PDF에는 텍스트가 없으며 스캔본으로 보입니다. 아무것도 읽지 않았습니다.",
   "srcErrTooLarge": "이 파일은 너무 큽니다. 아무것도 읽지 않았습니다.",
   "srcErrAccount": "이 명세서가 어느 계좌의 것인지 선택하세요.",
-  "srcErrDateOrder": "이 명세서의 날짜가 어떻게 쓰였는지 선택하세요: 일 먼저 또는 월 먼저."
+  "srcErrDateOrder": "이 명세서의 날짜가 어떻게 쓰였는지 선택하세요: 일 먼저 또는 월 먼저.",
+  "storyTaskStateOpen": "할 일",
+  "storyTaskStateDone": "완료",
+  "storyTaskDayPast": "이 날짜는 작성한 날보다 이전입니다. 그날이나 그 이후 날짜를 선택하세요.",
+  "storyTaskDayWeek": "이 날짜는 말한 주에 속하지 않습니다. 그 주의 날짜를 선택하세요.",
+  "storyTaskCloseOnly": "열려 있는 할 일 중 하나를 끝내는 경우에만 저장됩니다."
 }

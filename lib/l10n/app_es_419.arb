@@ -7000,5 +7000,10 @@
   "srcErrNoTextPdf": "Este PDF no tiene texto, parece un escaneo. No se leyó nada.",
   "srcErrTooLarge": "Este archivo es demasiado grande. No se leyó nada.",
   "srcErrAccount": "Elige la cuenta a la que pertenece este extracto.",
-  "srcErrDateOrder": "Elige cómo están escritas las fechas de este extracto: primero el día o primero el mes."
+  "srcErrDateOrder": "Elige cómo están escritas las fechas de este extracto: primero el día o primero el mes.",
+  "storyTaskStateOpen": "Por hacer",
+  "storyTaskStateDone": "Hecho",
+  "storyTaskDayPast": "Este día es anterior al día en que lo escribiste. Elige ese día o uno posterior.",
+  "storyTaskDayWeek": "Este día no está en la semana que indicaste. Elige un día de esa semana.",
+  "storyTaskCloseOnly": "Solo se guarda si completa una de tus tareas pendientes."
 }

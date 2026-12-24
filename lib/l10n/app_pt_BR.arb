@@ -7000,5 +7000,10 @@
   "srcErrNoTextPdf": "Este PDF não tem texto, parece uma digitalização. Nada foi lido.",
   "srcErrTooLarge": "Este arquivo é grande demais. Nada foi lido.",
   "srcErrAccount": "Escolha a conta a que pertence este extrato.",
-  "srcErrDateOrder": "Escolha como as datas deste extrato estão escritas: primeiro o dia ou primeiro o mês."
+  "srcErrDateOrder": "Escolha como as datas deste extrato estão escritas: primeiro o dia ou primeiro o mês.",
+  "storyTaskStateOpen": "A fazer",
+  "storyTaskStateDone": "Feito",
+  "storyTaskDayPast": "Este dia é anterior ao dia em que você escreveu. Escolha esse dia ou um posterior.",
+  "storyTaskDayWeek": "Este dia não está na semana indicada. Escolha um dia dessa semana.",
+  "storyTaskCloseOnly": "Só é salvo se concluir uma das suas tarefas em aberto."
 }

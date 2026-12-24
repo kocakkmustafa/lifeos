@@ -16419,4 +16419,19 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get srcErrDateOrder => 'この明細の日付の書き方を選んでください：日が先か月が先か。';
+
+  @override
+  String get storyTaskStateOpen => 'やること';
+
+  @override
+  String get storyTaskStateDone => '完了';
+
+  @override
+  String get storyTaskDayPast => 'この日は書いた日より前です。その日かそれ以降の日を選んでください。';
+
+  @override
+  String get storyTaskDayWeek => 'この日は指定した週に含まれていません。その週の日を選んでください。';
+
+  @override
+  String get storyTaskCloseOnly => '未完了のタスクのどれかを完了する場合にのみ保存されます。';
 }
