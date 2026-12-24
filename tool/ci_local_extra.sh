@@ -80,6 +80,11 @@ case "$step" in
     python3 -I supabase/local/ai_gateway_races.py || races=$?
     [ "$races" -eq 77 ] && [ "$rc" -eq 0 ] && unrun "initdb/pg_ctl yok"
     [ "$races" -eq 0 ] || rc=1
+    # L2-146: üç yük biçimi ve iki kesinti (kendi geçici kümesi): sayılar ve son durumlar; süreler yalnız SENTETİK.
+    load=0
+    python3 -I supabase/local/load_shapes.py || load=$?
+    [ "$load" -eq 77 ] && [ "$rc" -eq 0 ] && unrun "initdb/pg_ctl yok"
+    [ "$load" -eq 0 ] || rc=1
     exit $rc
     ;;
 

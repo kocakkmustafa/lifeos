@@ -44,8 +44,9 @@ class Failed(Exception):
 class Replay:
     """`with Replay(tools) as db:` a running empty cluster with the stubs applied."""
 
-    def __init__(self, tools):
+    def __init__(self, tools, connections=20):
         self.tools = tools
+        self.connections = connections
         # Nothing from the caller's PG* settings may choose another server.
         self.env = {k: v for k, v in os.environ.items() if not k.startswith("PG")}
         self.env["LC_ALL"] = "C"
@@ -55,13 +56,16 @@ class Replay:
         try:
             self._run([self.tools / "initdb", "-D", self.dir / "pg", "-A", "trust", "-U", "postgres",
                        "-E", "UTF8", "--no-locale"])
-            self._run([self.tools / "pg_ctl", "-D", self.dir / "pg", "-l", self.dir / "log", "-w", "-o",
-                       f"-h '' -k '{self.dir}' -c fsync=off -c max_connections=20", "start"])
+            self.start()
             self.file(ROOT / "supabase/local/replay_stubs.sql")
         except BaseException:
             self.__exit__()
             raise
         return self
+
+    def start(self):
+        self._run([self.tools / "pg_ctl", "-D", self.dir / "pg", "-l", self.dir / "log", "-w", "-o",
+                   f"-h '' -k '{self.dir}' -c fsync=off -c max_connections={self.connections}", "start"])
 
     def __exit__(self, *_):
         subprocess.run([self.tools / "pg_ctl", "-D", self.dir / "pg", "-m", "immediate", "stop"],
