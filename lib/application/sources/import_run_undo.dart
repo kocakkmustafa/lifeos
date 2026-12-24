@@ -13,8 +13,9 @@
 /// A cut in the middle goes on: the plan names what is still open, and
 /// [ImportRunUndo.resume] (where the strip opens, and at start) carries it
 /// on. Nothing is undone twice: a record whose undo already stands answers
-/// `duplicate` at the gate and counts once; a run whose plan is finished
-/// answers with its report and touches nothing.
+/// `duplicate` at the gate and counts once; a finished plan is dropped, and
+/// the same run asked again gets the gate's answers again (undone before,
+/// or changed later), never a second undo.
 ///
 /// The plan holds journal ids, kinds and days only (no amount, text or
 /// other value of a record); a finished plan is dropped; it lives in the personal meta of the owner's scope (key
@@ -431,6 +432,12 @@ class ImportRunUndo {
     }
     if (plan.hasOpen) {
       if (marked % progressEvery != 0) await store.put(plan);
+      return RunUndoReport.of(plan);
+    }
+    // Another account signed in before the settle: the plan stays for this
+    // owner's next resume (its gate answers are kept), nothing is settled.
+    if (_activeOwner() != owner) {
+      await store.put(plan);
       return RunUndoReport.of(plan);
     }
     await _settle(plan, owner);
