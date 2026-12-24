@@ -4131,6 +4131,19 @@ class $HealthDailyLogsTable extends HealthDailyLogs
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
   $HealthDailyLogsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _ownerRefMeta = const VerificationMeta(
+    'ownerRef',
+  );
+  @override
+  late final GeneratedColumn<String> ownerRef = GeneratedColumn<String>(
+    'owner_ref',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+    clientDefault: OwnedRows.forWrite,
+  );
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
   late final GeneratedColumn<String> id = GeneratedColumn<String>(
@@ -4148,7 +4161,6 @@ class $HealthDailyLogsTable extends HealthDailyLogs
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
   );
   static const VerificationMeta _caloriesConsumedMeta = const VerificationMeta(
     'caloriesConsumed',
@@ -4286,6 +4298,7 @@ class $HealthDailyLogsTable extends HealthDailyLogs
   );
   @override
   List<GeneratedColumn> get $columns => [
+    ownerRef,
     id,
     date,
     caloriesConsumed,
@@ -4313,6 +4326,12 @@ class $HealthDailyLogsTable extends HealthDailyLogs
   }) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
+    if (data.containsKey('owner_ref')) {
+      context.handle(
+        _ownerRefMeta,
+        ownerRef.isAcceptableOrUnknown(data['owner_ref']!, _ownerRefMeta),
+      );
+    }
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     } else if (isInserting) {
@@ -4438,9 +4457,17 @@ class $HealthDailyLogsTable extends HealthDailyLogs
   @override
   Set<GeneratedColumn> get $primaryKey => {id};
   @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {ownerRef, date},
+  ];
+  @override
   HealthDailyLogData map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return HealthDailyLogData(
+      ownerRef: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}owner_ref'],
+      )!,
       id: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}id'],
@@ -4508,6 +4535,8 @@ class $HealthDailyLogsTable extends HealthDailyLogs
 
 class HealthDailyLogData extends DataClass
     implements Insertable<HealthDailyLogData> {
+  /// Whose row it is; see [OwnedRows].
+  final String ownerRef;
   final String id;
   final String date;
   final int caloriesConsumed;
@@ -4523,6 +4552,7 @@ class HealthDailyLogData extends DataClass
   final DateTime updatedAt;
   final DateTime? deletedAt;
   const HealthDailyLogData({
+    required this.ownerRef,
     required this.id,
     required this.date,
     required this.caloriesConsumed,
@@ -4541,6 +4571,7 @@ class HealthDailyLogData extends DataClass
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
+    map['owner_ref'] = Variable<String>(ownerRef);
     map['id'] = Variable<String>(id);
     map['date'] = Variable<String>(date);
     map['calories_consumed'] = Variable<int>(caloriesConsumed);
@@ -4562,6 +4593,7 @@ class HealthDailyLogData extends DataClass
 
   HealthDailyLogsCompanion toCompanion(bool nullToAbsent) {
     return HealthDailyLogsCompanion(
+      ownerRef: Value(ownerRef),
       id: Value(id),
       date: Value(date),
       caloriesConsumed: Value(caloriesConsumed),
@@ -4587,6 +4619,7 @@ class HealthDailyLogData extends DataClass
   }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return HealthDailyLogData(
+      ownerRef: serializer.fromJson<String>(json['ownerRef']),
       id: serializer.fromJson<String>(json['id']),
       date: serializer.fromJson<String>(json['date']),
       caloriesConsumed: serializer.fromJson<int>(json['caloriesConsumed']),
@@ -4607,6 +4640,7 @@ class HealthDailyLogData extends DataClass
   Map<String, dynamic> toJson({ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
+      'ownerRef': serializer.toJson<String>(ownerRef),
       'id': serializer.toJson<String>(id),
       'date': serializer.toJson<String>(date),
       'caloriesConsumed': serializer.toJson<int>(caloriesConsumed),
@@ -4625,6 +4659,7 @@ class HealthDailyLogData extends DataClass
   }
 
   HealthDailyLogData copyWith({
+    String? ownerRef,
     String? id,
     String? date,
     int? caloriesConsumed,
@@ -4640,6 +4675,7 @@ class HealthDailyLogData extends DataClass
     DateTime? updatedAt,
     Value<DateTime?> deletedAt = const Value.absent(),
   }) => HealthDailyLogData(
+    ownerRef: ownerRef ?? this.ownerRef,
     id: id ?? this.id,
     date: date ?? this.date,
     caloriesConsumed: caloriesConsumed ?? this.caloriesConsumed,
@@ -4657,6 +4693,7 @@ class HealthDailyLogData extends DataClass
   );
   HealthDailyLogData copyWithCompanion(HealthDailyLogsCompanion data) {
     return HealthDailyLogData(
+      ownerRef: data.ownerRef.present ? data.ownerRef.value : this.ownerRef,
       id: data.id.present ? data.id.value : this.id,
       date: data.date.present ? data.date.value : this.date,
       caloriesConsumed: data.caloriesConsumed.present
@@ -4687,6 +4724,7 @@ class HealthDailyLogData extends DataClass
   @override
   String toString() {
     return (StringBuffer('HealthDailyLogData(')
+          ..write('ownerRef: $ownerRef, ')
           ..write('id: $id, ')
           ..write('date: $date, ')
           ..write('caloriesConsumed: $caloriesConsumed, ')
@@ -4707,6 +4745,7 @@ class HealthDailyLogData extends DataClass
 
   @override
   int get hashCode => Object.hash(
+    ownerRef,
     id,
     date,
     caloriesConsumed,
@@ -4726,6 +4765,7 @@ class HealthDailyLogData extends DataClass
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is HealthDailyLogData &&
+          other.ownerRef == this.ownerRef &&
           other.id == this.id &&
           other.date == this.date &&
           other.caloriesConsumed == this.caloriesConsumed &&
@@ -4743,6 +4783,7 @@ class HealthDailyLogData extends DataClass
 }
 
 class HealthDailyLogsCompanion extends UpdateCompanion<HealthDailyLogData> {
+  final Value<String> ownerRef;
   final Value<String> id;
   final Value<String> date;
   final Value<int> caloriesConsumed;
@@ -4759,6 +4800,7 @@ class HealthDailyLogsCompanion extends UpdateCompanion<HealthDailyLogData> {
   final Value<DateTime?> deletedAt;
   final Value<int> rowid;
   const HealthDailyLogsCompanion({
+    this.ownerRef = const Value.absent(),
     this.id = const Value.absent(),
     this.date = const Value.absent(),
     this.caloriesConsumed = const Value.absent(),
@@ -4776,6 +4818,7 @@ class HealthDailyLogsCompanion extends UpdateCompanion<HealthDailyLogData> {
     this.rowid = const Value.absent(),
   });
   HealthDailyLogsCompanion.insert({
+    this.ownerRef = const Value.absent(),
     required String id,
     required String date,
     required int caloriesConsumed,
@@ -4805,6 +4848,7 @@ class HealthDailyLogsCompanion extends UpdateCompanion<HealthDailyLogData> {
        createdAt = Value(createdAt),
        updatedAt = Value(updatedAt);
   static Insertable<HealthDailyLogData> custom({
+    Expression<String>? ownerRef,
     Expression<String>? id,
     Expression<String>? date,
     Expression<int>? caloriesConsumed,
@@ -4822,6 +4866,7 @@ class HealthDailyLogsCompanion extends UpdateCompanion<HealthDailyLogData> {
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
+      if (ownerRef != null) 'owner_ref': ownerRef,
       if (id != null) 'id': id,
       if (date != null) 'date': date,
       if (caloriesConsumed != null) 'calories_consumed': caloriesConsumed,
@@ -4841,6 +4886,7 @@ class HealthDailyLogsCompanion extends UpdateCompanion<HealthDailyLogData> {
   }
 
   HealthDailyLogsCompanion copyWith({
+    Value<String>? ownerRef,
     Value<String>? id,
     Value<String>? date,
     Value<int>? caloriesConsumed,
@@ -4858,6 +4904,7 @@ class HealthDailyLogsCompanion extends UpdateCompanion<HealthDailyLogData> {
     Value<int>? rowid,
   }) {
     return HealthDailyLogsCompanion(
+      ownerRef: ownerRef ?? this.ownerRef,
       id: id ?? this.id,
       date: date ?? this.date,
       caloriesConsumed: caloriesConsumed ?? this.caloriesConsumed,
@@ -4879,6 +4926,9 @@ class HealthDailyLogsCompanion extends UpdateCompanion<HealthDailyLogData> {
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
+    if (ownerRef.present) {
+      map['owner_ref'] = Variable<String>(ownerRef.value);
+    }
     if (id.present) {
       map['id'] = Variable<String>(id.value);
     }
@@ -4930,6 +4980,7 @@ class HealthDailyLogsCompanion extends UpdateCompanion<HealthDailyLogData> {
   @override
   String toString() {
     return (StringBuffer('HealthDailyLogsCompanion(')
+          ..write('ownerRef: $ownerRef, ')
           ..write('id: $id, ')
           ..write('date: $date, ')
           ..write('caloriesConsumed: $caloriesConsumed, ')
@@ -5444,6 +5495,19 @@ class $CoursesTable extends Courses with TableInfo<$CoursesTable, CourseData> {
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
   $CoursesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _ownerRefMeta = const VerificationMeta(
+    'ownerRef',
+  );
+  @override
+  late final GeneratedColumn<String> ownerRef = GeneratedColumn<String>(
+    'owner_ref',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+    clientDefault: OwnedRows.forWrite,
+  );
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
   late final GeneratedColumn<String> id = GeneratedColumn<String>(
@@ -5562,6 +5626,7 @@ class $CoursesTable extends Courses with TableInfo<$CoursesTable, CourseData> {
   );
   @override
   List<GeneratedColumn> get $columns => [
+    ownerRef,
     id,
     name,
     type,
@@ -5586,6 +5651,12 @@ class $CoursesTable extends Courses with TableInfo<$CoursesTable, CourseData> {
   }) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
+    if (data.containsKey('owner_ref')) {
+      context.handle(
+        _ownerRefMeta,
+        ownerRef.isAcceptableOrUnknown(data['owner_ref']!, _ownerRefMeta),
+      );
+    }
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     } else if (isInserting) {
@@ -5676,6 +5747,10 @@ class $CoursesTable extends Courses with TableInfo<$CoursesTable, CourseData> {
   CourseData map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return CourseData(
+      ownerRef: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}owner_ref'],
+      )!,
       id: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}id'],
@@ -5730,6 +5805,8 @@ class $CoursesTable extends Courses with TableInfo<$CoursesTable, CourseData> {
 }
 
 class CourseData extends DataClass implements Insertable<CourseData> {
+  /// Whose row it is; see [OwnedRows].
+  final String ownerRef;
   final String id;
   final String name;
   final String type;
@@ -5742,6 +5819,7 @@ class CourseData extends DataClass implements Insertable<CourseData> {
   final DateTime updatedAt;
   final DateTime? deletedAt;
   const CourseData({
+    required this.ownerRef,
     required this.id,
     required this.name,
     required this.type,
@@ -5757,6 +5835,7 @@ class CourseData extends DataClass implements Insertable<CourseData> {
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
+    map['owner_ref'] = Variable<String>(ownerRef);
     map['id'] = Variable<String>(id);
     map['name'] = Variable<String>(name);
     map['type'] = Variable<String>(type);
@@ -5781,6 +5860,7 @@ class CourseData extends DataClass implements Insertable<CourseData> {
 
   CoursesCompanion toCompanion(bool nullToAbsent) {
     return CoursesCompanion(
+      ownerRef: Value(ownerRef),
       id: Value(id),
       name: Value(name),
       type: Value(type),
@@ -5809,6 +5889,7 @@ class CourseData extends DataClass implements Insertable<CourseData> {
   }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return CourseData(
+      ownerRef: serializer.fromJson<String>(json['ownerRef']),
       id: serializer.fromJson<String>(json['id']),
       name: serializer.fromJson<String>(json['name']),
       type: serializer.fromJson<String>(json['type']),
@@ -5826,6 +5907,7 @@ class CourseData extends DataClass implements Insertable<CourseData> {
   Map<String, dynamic> toJson({ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
+      'ownerRef': serializer.toJson<String>(ownerRef),
       'id': serializer.toJson<String>(id),
       'name': serializer.toJson<String>(name),
       'type': serializer.toJson<String>(type),
@@ -5841,6 +5923,7 @@ class CourseData extends DataClass implements Insertable<CourseData> {
   }
 
   CourseData copyWith({
+    String? ownerRef,
     String? id,
     String? name,
     String? type,
@@ -5853,6 +5936,7 @@ class CourseData extends DataClass implements Insertable<CourseData> {
     DateTime? updatedAt,
     Value<DateTime?> deletedAt = const Value.absent(),
   }) => CourseData(
+    ownerRef: ownerRef ?? this.ownerRef,
     id: id ?? this.id,
     name: name ?? this.name,
     type: type ?? this.type,
@@ -5869,6 +5953,7 @@ class CourseData extends DataClass implements Insertable<CourseData> {
   );
   CourseData copyWithCompanion(CoursesCompanion data) {
     return CourseData(
+      ownerRef: data.ownerRef.present ? data.ownerRef.value : this.ownerRef,
       id: data.id.present ? data.id.value : this.id,
       name: data.name.present ? data.name.value : this.name,
       type: data.type.present ? data.type.value : this.type,
@@ -5890,6 +5975,7 @@ class CourseData extends DataClass implements Insertable<CourseData> {
   @override
   String toString() {
     return (StringBuffer('CourseData(')
+          ..write('ownerRef: $ownerRef, ')
           ..write('id: $id, ')
           ..write('name: $name, ')
           ..write('type: $type, ')
@@ -5907,6 +5993,7 @@ class CourseData extends DataClass implements Insertable<CourseData> {
 
   @override
   int get hashCode => Object.hash(
+    ownerRef,
     id,
     name,
     type,
@@ -5923,6 +6010,7 @@ class CourseData extends DataClass implements Insertable<CourseData> {
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is CourseData &&
+          other.ownerRef == this.ownerRef &&
           other.id == this.id &&
           other.name == this.name &&
           other.type == this.type &&
@@ -5937,6 +6025,7 @@ class CourseData extends DataClass implements Insertable<CourseData> {
 }
 
 class CoursesCompanion extends UpdateCompanion<CourseData> {
+  final Value<String> ownerRef;
   final Value<String> id;
   final Value<String> name;
   final Value<String> type;
@@ -5950,6 +6039,7 @@ class CoursesCompanion extends UpdateCompanion<CourseData> {
   final Value<DateTime?> deletedAt;
   final Value<int> rowid;
   const CoursesCompanion({
+    this.ownerRef = const Value.absent(),
     this.id = const Value.absent(),
     this.name = const Value.absent(),
     this.type = const Value.absent(),
@@ -5964,6 +6054,7 @@ class CoursesCompanion extends UpdateCompanion<CourseData> {
     this.rowid = const Value.absent(),
   });
   CoursesCompanion.insert({
+    this.ownerRef = const Value.absent(),
     required String id,
     required String name,
     required String type,
@@ -5983,6 +6074,7 @@ class CoursesCompanion extends UpdateCompanion<CourseData> {
        createdAt = Value(createdAt),
        updatedAt = Value(updatedAt);
   static Insertable<CourseData> custom({
+    Expression<String>? ownerRef,
     Expression<String>? id,
     Expression<String>? name,
     Expression<String>? type,
@@ -5997,6 +6089,7 @@ class CoursesCompanion extends UpdateCompanion<CourseData> {
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
+      if (ownerRef != null) 'owner_ref': ownerRef,
       if (id != null) 'id': id,
       if (name != null) 'name': name,
       if (type != null) 'type': type,
@@ -6013,6 +6106,7 @@ class CoursesCompanion extends UpdateCompanion<CourseData> {
   }
 
   CoursesCompanion copyWith({
+    Value<String>? ownerRef,
     Value<String>? id,
     Value<String>? name,
     Value<String>? type,
@@ -6027,6 +6121,7 @@ class CoursesCompanion extends UpdateCompanion<CourseData> {
     Value<int>? rowid,
   }) {
     return CoursesCompanion(
+      ownerRef: ownerRef ?? this.ownerRef,
       id: id ?? this.id,
       name: name ?? this.name,
       type: type ?? this.type,
@@ -6045,6 +6140,9 @@ class CoursesCompanion extends UpdateCompanion<CourseData> {
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
+    if (ownerRef.present) {
+      map['owner_ref'] = Variable<String>(ownerRef.value);
+    }
     if (id.present) {
       map['id'] = Variable<String>(id.value);
     }
@@ -6087,6 +6185,7 @@ class CoursesCompanion extends UpdateCompanion<CourseData> {
   @override
   String toString() {
     return (StringBuffer('CoursesCompanion(')
+          ..write('ownerRef: $ownerRef, ')
           ..write('id: $id, ')
           ..write('name: $name, ')
           ..write('type: $type, ')
@@ -11639,6 +11738,19 @@ class $PhysicalAssetsTable extends PhysicalAssets
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
   $PhysicalAssetsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _ownerRefMeta = const VerificationMeta(
+    'ownerRef',
+  );
+  @override
+  late final GeneratedColumn<String> ownerRef = GeneratedColumn<String>(
+    'owner_ref',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+    clientDefault: OwnedRows.forWrite,
+  );
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
   late final GeneratedColumn<String> id = GeneratedColumn<String>(
@@ -11820,6 +11932,7 @@ class $PhysicalAssetsTable extends PhysicalAssets
   );
   @override
   List<GeneratedColumn> get $columns => [
+    ownerRef,
     id,
     name,
     kind,
@@ -11850,6 +11963,12 @@ class $PhysicalAssetsTable extends PhysicalAssets
   }) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
+    if (data.containsKey('owner_ref')) {
+      context.handle(
+        _ownerRefMeta,
+        ownerRef.isAcceptableOrUnknown(data['owner_ref']!, _ownerRefMeta),
+      );
+    }
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     } else if (isInserting) {
@@ -11978,6 +12097,10 @@ class $PhysicalAssetsTable extends PhysicalAssets
   PhysicalAssetData map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return PhysicalAssetData(
+      ownerRef: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}owner_ref'],
+      )!,
       id: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}id'],
@@ -12057,6 +12180,8 @@ class $PhysicalAssetsTable extends PhysicalAssets
 
 class PhysicalAssetData extends DataClass
     implements Insertable<PhysicalAssetData> {
+  /// Whose row it is; see [OwnedRows].
+  final String ownerRef;
   final String id;
   final String name;
 
@@ -12079,6 +12204,7 @@ class PhysicalAssetData extends DataClass
   final DateTime updatedAt;
   final DateTime? deletedAt;
   const PhysicalAssetData({
+    required this.ownerRef,
     required this.id,
     required this.name,
     required this.kind,
@@ -12100,6 +12226,7 @@ class PhysicalAssetData extends DataClass
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
+    map['owner_ref'] = Variable<String>(ownerRef);
     map['id'] = Variable<String>(id);
     map['name'] = Variable<String>(name);
     map['kind'] = Variable<String>(kind);
@@ -12144,6 +12271,7 @@ class PhysicalAssetData extends DataClass
 
   PhysicalAssetsCompanion toCompanion(bool nullToAbsent) {
     return PhysicalAssetsCompanion(
+      ownerRef: Value(ownerRef),
       id: Value(id),
       name: Value(name),
       kind: Value(kind),
@@ -12190,6 +12318,7 @@ class PhysicalAssetData extends DataClass
   }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return PhysicalAssetData(
+      ownerRef: serializer.fromJson<String>(json['ownerRef']),
       id: serializer.fromJson<String>(json['id']),
       name: serializer.fromJson<String>(json['name']),
       kind: serializer.fromJson<String>(json['kind']),
@@ -12213,6 +12342,7 @@ class PhysicalAssetData extends DataClass
   Map<String, dynamic> toJson({ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
+      'ownerRef': serializer.toJson<String>(ownerRef),
       'id': serializer.toJson<String>(id),
       'name': serializer.toJson<String>(name),
       'kind': serializer.toJson<String>(kind),
@@ -12234,6 +12364,7 @@ class PhysicalAssetData extends DataClass
   }
 
   PhysicalAssetData copyWith({
+    String? ownerRef,
     String? id,
     String? name,
     String? kind,
@@ -12252,6 +12383,7 @@ class PhysicalAssetData extends DataClass
     DateTime? updatedAt,
     Value<DateTime?> deletedAt = const Value.absent(),
   }) => PhysicalAssetData(
+    ownerRef: ownerRef ?? this.ownerRef,
     id: id ?? this.id,
     name: name ?? this.name,
     kind: kind ?? this.kind,
@@ -12276,6 +12408,7 @@ class PhysicalAssetData extends DataClass
   );
   PhysicalAssetData copyWithCompanion(PhysicalAssetsCompanion data) {
     return PhysicalAssetData(
+      ownerRef: data.ownerRef.present ? data.ownerRef.value : this.ownerRef,
       id: data.id.present ? data.id.value : this.id,
       name: data.name.present ? data.name.value : this.name,
       kind: data.kind.present ? data.kind.value : this.kind,
@@ -12307,6 +12440,7 @@ class PhysicalAssetData extends DataClass
   @override
   String toString() {
     return (StringBuffer('PhysicalAssetData(')
+          ..write('ownerRef: $ownerRef, ')
           ..write('id: $id, ')
           ..write('name: $name, ')
           ..write('kind: $kind, ')
@@ -12330,6 +12464,7 @@ class PhysicalAssetData extends DataClass
 
   @override
   int get hashCode => Object.hash(
+    ownerRef,
     id,
     name,
     kind,
@@ -12352,6 +12487,7 @@ class PhysicalAssetData extends DataClass
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is PhysicalAssetData &&
+          other.ownerRef == this.ownerRef &&
           other.id == this.id &&
           other.name == this.name &&
           other.kind == this.kind &&
@@ -12372,6 +12508,7 @@ class PhysicalAssetData extends DataClass
 }
 
 class PhysicalAssetsCompanion extends UpdateCompanion<PhysicalAssetData> {
+  final Value<String> ownerRef;
   final Value<String> id;
   final Value<String> name;
   final Value<String> kind;
@@ -12391,6 +12528,7 @@ class PhysicalAssetsCompanion extends UpdateCompanion<PhysicalAssetData> {
   final Value<DateTime?> deletedAt;
   final Value<int> rowid;
   const PhysicalAssetsCompanion({
+    this.ownerRef = const Value.absent(),
     this.id = const Value.absent(),
     this.name = const Value.absent(),
     this.kind = const Value.absent(),
@@ -12411,6 +12549,7 @@ class PhysicalAssetsCompanion extends UpdateCompanion<PhysicalAssetData> {
     this.rowid = const Value.absent(),
   });
   PhysicalAssetsCompanion.insert({
+    this.ownerRef = const Value.absent(),
     required String id,
     required String name,
     this.kind = const Value.absent(),
@@ -12434,6 +12573,7 @@ class PhysicalAssetsCompanion extends UpdateCompanion<PhysicalAssetData> {
        createdAt = Value(createdAt),
        updatedAt = Value(updatedAt);
   static Insertable<PhysicalAssetData> custom({
+    Expression<String>? ownerRef,
     Expression<String>? id,
     Expression<String>? name,
     Expression<String>? kind,
@@ -12454,6 +12594,7 @@ class PhysicalAssetsCompanion extends UpdateCompanion<PhysicalAssetData> {
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
+      if (ownerRef != null) 'owner_ref': ownerRef,
       if (id != null) 'id': id,
       if (name != null) 'name': name,
       if (kind != null) 'kind': kind,
@@ -12476,6 +12617,7 @@ class PhysicalAssetsCompanion extends UpdateCompanion<PhysicalAssetData> {
   }
 
   PhysicalAssetsCompanion copyWith({
+    Value<String>? ownerRef,
     Value<String>? id,
     Value<String>? name,
     Value<String>? kind,
@@ -12496,6 +12638,7 @@ class PhysicalAssetsCompanion extends UpdateCompanion<PhysicalAssetData> {
     Value<int>? rowid,
   }) {
     return PhysicalAssetsCompanion(
+      ownerRef: ownerRef ?? this.ownerRef,
       id: id ?? this.id,
       name: name ?? this.name,
       kind: kind ?? this.kind,
@@ -12520,6 +12663,9 @@ class PhysicalAssetsCompanion extends UpdateCompanion<PhysicalAssetData> {
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
+    if (ownerRef.present) {
+      map['owner_ref'] = Variable<String>(ownerRef.value);
+    }
     if (id.present) {
       map['id'] = Variable<String>(id.value);
     }
@@ -12580,6 +12726,7 @@ class PhysicalAssetsCompanion extends UpdateCompanion<PhysicalAssetData> {
   @override
   String toString() {
     return (StringBuffer('PhysicalAssetsCompanion(')
+          ..write('ownerRef: $ownerRef, ')
           ..write('id: $id, ')
           ..write('name: $name, ')
           ..write('kind: $kind, ')
@@ -14617,6 +14764,19 @@ class $LongTermGoalsTable extends LongTermGoals
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
   $LongTermGoalsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _ownerRefMeta = const VerificationMeta(
+    'ownerRef',
+  );
+  @override
+  late final GeneratedColumn<String> ownerRef = GeneratedColumn<String>(
+    'owner_ref',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+    clientDefault: OwnedRows.forWrite,
+  );
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
   late final GeneratedColumn<String> id = GeneratedColumn<String>(
@@ -14737,6 +14897,7 @@ class $LongTermGoalsTable extends LongTermGoals
   );
   @override
   List<GeneratedColumn> get $columns => [
+    ownerRef,
     id,
     horizon,
     title,
@@ -14761,6 +14922,12 @@ class $LongTermGoalsTable extends LongTermGoals
   }) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
+    if (data.containsKey('owner_ref')) {
+      context.handle(
+        _ownerRefMeta,
+        ownerRef.isAcceptableOrUnknown(data['owner_ref']!, _ownerRefMeta),
+      );
+    }
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     } else if (isInserting) {
@@ -14857,6 +15024,10 @@ class $LongTermGoalsTable extends LongTermGoals
   LongTermGoalData map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return LongTermGoalData(
+      ownerRef: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}owner_ref'],
+      )!,
       id: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}id'],
@@ -14912,6 +15083,8 @@ class $LongTermGoalsTable extends LongTermGoals
 
 class LongTermGoalData extends DataClass
     implements Insertable<LongTermGoalData> {
+  /// Whose row it is; see [OwnedRows].
+  final String ownerRef;
   final String id;
   final String horizon;
   final String title;
@@ -14928,6 +15101,7 @@ class LongTermGoalData extends DataClass
   final DateTime updatedAt;
   final DateTime? deletedAt;
   const LongTermGoalData({
+    required this.ownerRef,
     required this.id,
     required this.horizon,
     required this.title,
@@ -14943,6 +15117,7 @@ class LongTermGoalData extends DataClass
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
+    map['owner_ref'] = Variable<String>(ownerRef);
     map['id'] = Variable<String>(id);
     map['horizon'] = Variable<String>(horizon);
     map['title'] = Variable<String>(title);
@@ -14967,6 +15142,7 @@ class LongTermGoalData extends DataClass
 
   LongTermGoalsCompanion toCompanion(bool nullToAbsent) {
     return LongTermGoalsCompanion(
+      ownerRef: Value(ownerRef),
       id: Value(id),
       horizon: Value(horizon),
       title: Value(title),
@@ -14995,6 +15171,7 @@ class LongTermGoalData extends DataClass
   }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return LongTermGoalData(
+      ownerRef: serializer.fromJson<String>(json['ownerRef']),
       id: serializer.fromJson<String>(json['id']),
       horizon: serializer.fromJson<String>(json['horizon']),
       title: serializer.fromJson<String>(json['title']),
@@ -15012,6 +15189,7 @@ class LongTermGoalData extends DataClass
   Map<String, dynamic> toJson({ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
+      'ownerRef': serializer.toJson<String>(ownerRef),
       'id': serializer.toJson<String>(id),
       'horizon': serializer.toJson<String>(horizon),
       'title': serializer.toJson<String>(title),
@@ -15027,6 +15205,7 @@ class LongTermGoalData extends DataClass
   }
 
   LongTermGoalData copyWith({
+    String? ownerRef,
     String? id,
     String? horizon,
     String? title,
@@ -15039,6 +15218,7 @@ class LongTermGoalData extends DataClass
     DateTime? updatedAt,
     Value<DateTime?> deletedAt = const Value.absent(),
   }) => LongTermGoalData(
+    ownerRef: ownerRef ?? this.ownerRef,
     id: id ?? this.id,
     horizon: horizon ?? this.horizon,
     title: title ?? this.title,
@@ -15057,6 +15237,7 @@ class LongTermGoalData extends DataClass
   );
   LongTermGoalData copyWithCompanion(LongTermGoalsCompanion data) {
     return LongTermGoalData(
+      ownerRef: data.ownerRef.present ? data.ownerRef.value : this.ownerRef,
       id: data.id.present ? data.id.value : this.id,
       horizon: data.horizon.present ? data.horizon.value : this.horizon,
       title: data.title.present ? data.title.value : this.title,
@@ -15084,6 +15265,7 @@ class LongTermGoalData extends DataClass
   @override
   String toString() {
     return (StringBuffer('LongTermGoalData(')
+          ..write('ownerRef: $ownerRef, ')
           ..write('id: $id, ')
           ..write('horizon: $horizon, ')
           ..write('title: $title, ')
@@ -15101,6 +15283,7 @@ class LongTermGoalData extends DataClass
 
   @override
   int get hashCode => Object.hash(
+    ownerRef,
     id,
     horizon,
     title,
@@ -15117,6 +15300,7 @@ class LongTermGoalData extends DataClass
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is LongTermGoalData &&
+          other.ownerRef == this.ownerRef &&
           other.id == this.id &&
           other.horizon == this.horizon &&
           other.title == this.title &&
@@ -15131,6 +15315,7 @@ class LongTermGoalData extends DataClass
 }
 
 class LongTermGoalsCompanion extends UpdateCompanion<LongTermGoalData> {
+  final Value<String> ownerRef;
   final Value<String> id;
   final Value<String> horizon;
   final Value<String> title;
@@ -15144,6 +15329,7 @@ class LongTermGoalsCompanion extends UpdateCompanion<LongTermGoalData> {
   final Value<DateTime?> deletedAt;
   final Value<int> rowid;
   const LongTermGoalsCompanion({
+    this.ownerRef = const Value.absent(),
     this.id = const Value.absent(),
     this.horizon = const Value.absent(),
     this.title = const Value.absent(),
@@ -15158,6 +15344,7 @@ class LongTermGoalsCompanion extends UpdateCompanion<LongTermGoalData> {
     this.rowid = const Value.absent(),
   });
   LongTermGoalsCompanion.insert({
+    this.ownerRef = const Value.absent(),
     required String id,
     required String horizon,
     this.title = const Value.absent(),
@@ -15177,6 +15364,7 @@ class LongTermGoalsCompanion extends UpdateCompanion<LongTermGoalData> {
        createdAt = Value(createdAt),
        updatedAt = Value(updatedAt);
   static Insertable<LongTermGoalData> custom({
+    Expression<String>? ownerRef,
     Expression<String>? id,
     Expression<String>? horizon,
     Expression<String>? title,
@@ -15191,6 +15379,7 @@ class LongTermGoalsCompanion extends UpdateCompanion<LongTermGoalData> {
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
+      if (ownerRef != null) 'owner_ref': ownerRef,
       if (id != null) 'id': id,
       if (horizon != null) 'horizon': horizon,
       if (title != null) 'title': title,
@@ -15207,6 +15396,7 @@ class LongTermGoalsCompanion extends UpdateCompanion<LongTermGoalData> {
   }
 
   LongTermGoalsCompanion copyWith({
+    Value<String>? ownerRef,
     Value<String>? id,
     Value<String>? horizon,
     Value<String>? title,
@@ -15221,6 +15411,7 @@ class LongTermGoalsCompanion extends UpdateCompanion<LongTermGoalData> {
     Value<int>? rowid,
   }) {
     return LongTermGoalsCompanion(
+      ownerRef: ownerRef ?? this.ownerRef,
       id: id ?? this.id,
       horizon: horizon ?? this.horizon,
       title: title ?? this.title,
@@ -15239,6 +15430,9 @@ class LongTermGoalsCompanion extends UpdateCompanion<LongTermGoalData> {
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
+    if (ownerRef.present) {
+      map['owner_ref'] = Variable<String>(ownerRef.value);
+    }
     if (id.present) {
       map['id'] = Variable<String>(id.value);
     }
@@ -15281,6 +15475,7 @@ class LongTermGoalsCompanion extends UpdateCompanion<LongTermGoalData> {
   @override
   String toString() {
     return (StringBuffer('LongTermGoalsCompanion(')
+          ..write('ownerRef: $ownerRef, ')
           ..write('id: $id, ')
           ..write('horizon: $horizon, ')
           ..write('title: $title, ')
@@ -15774,6 +15969,19 @@ class $DailyAlignmentLogsTable extends DailyAlignmentLogs
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
   $DailyAlignmentLogsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _ownerRefMeta = const VerificationMeta(
+    'ownerRef',
+  );
+  @override
+  late final GeneratedColumn<String> ownerRef = GeneratedColumn<String>(
+    'owner_ref',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+    clientDefault: OwnedRows.forWrite,
+  );
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
   late final GeneratedColumn<String> id = GeneratedColumn<String>(
@@ -15791,7 +15999,6 @@ class $DailyAlignmentLogsTable extends DailyAlignmentLogs
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
   );
   static const VerificationMeta _alignmentScoreMeta = const VerificationMeta(
     'alignmentScore',
@@ -15839,6 +16046,7 @@ class $DailyAlignmentLogsTable extends DailyAlignmentLogs
   );
   @override
   List<GeneratedColumn> get $columns => [
+    ownerRef,
     id,
     date,
     alignmentScore,
@@ -15858,6 +16066,12 @@ class $DailyAlignmentLogsTable extends DailyAlignmentLogs
   }) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
+    if (data.containsKey('owner_ref')) {
+      context.handle(
+        _ownerRefMeta,
+        ownerRef.isAcceptableOrUnknown(data['owner_ref']!, _ownerRefMeta),
+      );
+    }
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     } else if (isInserting) {
@@ -15910,9 +16124,17 @@ class $DailyAlignmentLogsTable extends DailyAlignmentLogs
   @override
   Set<GeneratedColumn> get $primaryKey => {id};
   @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {ownerRef, date},
+  ];
+  @override
   DailyAlignmentLogData map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return DailyAlignmentLogData(
+      ownerRef: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}owner_ref'],
+      )!,
       id: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}id'],
@@ -15948,6 +16170,8 @@ class $DailyAlignmentLogsTable extends DailyAlignmentLogs
 
 class DailyAlignmentLogData extends DataClass
     implements Insertable<DailyAlignmentLogData> {
+  /// Whose row it is; see [OwnedRows].
+  final String ownerRef;
   final String id;
   final String date;
   final double alignmentScore;
@@ -15955,6 +16179,7 @@ class DailyAlignmentLogData extends DataClass
   final DateTime updatedAt;
   final DateTime? deletedAt;
   const DailyAlignmentLogData({
+    required this.ownerRef,
     required this.id,
     required this.date,
     required this.alignmentScore,
@@ -15965,6 +16190,7 @@ class DailyAlignmentLogData extends DataClass
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
+    map['owner_ref'] = Variable<String>(ownerRef);
     map['id'] = Variable<String>(id);
     map['date'] = Variable<String>(date);
     map['alignment_score'] = Variable<double>(alignmentScore);
@@ -15978,6 +16204,7 @@ class DailyAlignmentLogData extends DataClass
 
   DailyAlignmentLogsCompanion toCompanion(bool nullToAbsent) {
     return DailyAlignmentLogsCompanion(
+      ownerRef: Value(ownerRef),
       id: Value(id),
       date: Value(date),
       alignmentScore: Value(alignmentScore),
@@ -15995,6 +16222,7 @@ class DailyAlignmentLogData extends DataClass
   }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return DailyAlignmentLogData(
+      ownerRef: serializer.fromJson<String>(json['ownerRef']),
       id: serializer.fromJson<String>(json['id']),
       date: serializer.fromJson<String>(json['date']),
       alignmentScore: serializer.fromJson<double>(json['alignmentScore']),
@@ -16007,6 +16235,7 @@ class DailyAlignmentLogData extends DataClass
   Map<String, dynamic> toJson({ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
+      'ownerRef': serializer.toJson<String>(ownerRef),
       'id': serializer.toJson<String>(id),
       'date': serializer.toJson<String>(date),
       'alignmentScore': serializer.toJson<double>(alignmentScore),
@@ -16017,6 +16246,7 @@ class DailyAlignmentLogData extends DataClass
   }
 
   DailyAlignmentLogData copyWith({
+    String? ownerRef,
     String? id,
     String? date,
     double? alignmentScore,
@@ -16024,6 +16254,7 @@ class DailyAlignmentLogData extends DataClass
     DateTime? updatedAt,
     Value<DateTime?> deletedAt = const Value.absent(),
   }) => DailyAlignmentLogData(
+    ownerRef: ownerRef ?? this.ownerRef,
     id: id ?? this.id,
     date: date ?? this.date,
     alignmentScore: alignmentScore ?? this.alignmentScore,
@@ -16033,6 +16264,7 @@ class DailyAlignmentLogData extends DataClass
   );
   DailyAlignmentLogData copyWithCompanion(DailyAlignmentLogsCompanion data) {
     return DailyAlignmentLogData(
+      ownerRef: data.ownerRef.present ? data.ownerRef.value : this.ownerRef,
       id: data.id.present ? data.id.value : this.id,
       date: data.date.present ? data.date.value : this.date,
       alignmentScore: data.alignmentScore.present
@@ -16047,6 +16279,7 @@ class DailyAlignmentLogData extends DataClass
   @override
   String toString() {
     return (StringBuffer('DailyAlignmentLogData(')
+          ..write('ownerRef: $ownerRef, ')
           ..write('id: $id, ')
           ..write('date: $date, ')
           ..write('alignmentScore: $alignmentScore, ')
@@ -16058,12 +16291,20 @@ class DailyAlignmentLogData extends DataClass
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, date, alignmentScore, createdAt, updatedAt, deletedAt);
+  int get hashCode => Object.hash(
+    ownerRef,
+    id,
+    date,
+    alignmentScore,
+    createdAt,
+    updatedAt,
+    deletedAt,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is DailyAlignmentLogData &&
+          other.ownerRef == this.ownerRef &&
           other.id == this.id &&
           other.date == this.date &&
           other.alignmentScore == this.alignmentScore &&
@@ -16074,6 +16315,7 @@ class DailyAlignmentLogData extends DataClass
 
 class DailyAlignmentLogsCompanion
     extends UpdateCompanion<DailyAlignmentLogData> {
+  final Value<String> ownerRef;
   final Value<String> id;
   final Value<String> date;
   final Value<double> alignmentScore;
@@ -16082,6 +16324,7 @@ class DailyAlignmentLogsCompanion
   final Value<DateTime?> deletedAt;
   final Value<int> rowid;
   const DailyAlignmentLogsCompanion({
+    this.ownerRef = const Value.absent(),
     this.id = const Value.absent(),
     this.date = const Value.absent(),
     this.alignmentScore = const Value.absent(),
@@ -16091,6 +16334,7 @@ class DailyAlignmentLogsCompanion
     this.rowid = const Value.absent(),
   });
   DailyAlignmentLogsCompanion.insert({
+    this.ownerRef = const Value.absent(),
     required String id,
     required String date,
     required double alignmentScore,
@@ -16104,6 +16348,7 @@ class DailyAlignmentLogsCompanion
        createdAt = Value(createdAt),
        updatedAt = Value(updatedAt);
   static Insertable<DailyAlignmentLogData> custom({
+    Expression<String>? ownerRef,
     Expression<String>? id,
     Expression<String>? date,
     Expression<double>? alignmentScore,
@@ -16113,6 +16358,7 @@ class DailyAlignmentLogsCompanion
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
+      if (ownerRef != null) 'owner_ref': ownerRef,
       if (id != null) 'id': id,
       if (date != null) 'date': date,
       if (alignmentScore != null) 'alignment_score': alignmentScore,
@@ -16124,6 +16370,7 @@ class DailyAlignmentLogsCompanion
   }
 
   DailyAlignmentLogsCompanion copyWith({
+    Value<String>? ownerRef,
     Value<String>? id,
     Value<String>? date,
     Value<double>? alignmentScore,
@@ -16133,6 +16380,7 @@ class DailyAlignmentLogsCompanion
     Value<int>? rowid,
   }) {
     return DailyAlignmentLogsCompanion(
+      ownerRef: ownerRef ?? this.ownerRef,
       id: id ?? this.id,
       date: date ?? this.date,
       alignmentScore: alignmentScore ?? this.alignmentScore,
@@ -16146,6 +16394,9 @@ class DailyAlignmentLogsCompanion
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
+    if (ownerRef.present) {
+      map['owner_ref'] = Variable<String>(ownerRef.value);
+    }
     if (id.present) {
       map['id'] = Variable<String>(id.value);
     }
@@ -16173,6 +16424,7 @@ class DailyAlignmentLogsCompanion
   @override
   String toString() {
     return (StringBuffer('DailyAlignmentLogsCompanion(')
+          ..write('ownerRef: $ownerRef, ')
           ..write('id: $id, ')
           ..write('date: $date, ')
           ..write('alignmentScore: $alignmentScore, ')
@@ -16191,6 +16443,19 @@ class $RoutinesTable extends Routines
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
   $RoutinesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _ownerRefMeta = const VerificationMeta(
+    'ownerRef',
+  );
+  @override
+  late final GeneratedColumn<String> ownerRef = GeneratedColumn<String>(
+    'owner_ref',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+    clientDefault: OwnedRows.forWrite,
+  );
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
   late final GeneratedColumn<String> id = GeneratedColumn<String>(
@@ -16329,6 +16594,7 @@ class $RoutinesTable extends Routines
   );
   @override
   List<GeneratedColumn> get $columns => [
+    ownerRef,
     id,
     moduleType,
     name,
@@ -16354,6 +16620,12 @@ class $RoutinesTable extends Routines
   }) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
+    if (data.containsKey('owner_ref')) {
+      context.handle(
+        _ownerRefMeta,
+        ownerRef.isAcceptableOrUnknown(data['owner_ref']!, _ownerRefMeta),
+      );
+    }
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     } else if (isInserting) {
@@ -16453,6 +16725,10 @@ class $RoutinesTable extends Routines
   RoutineData map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return RoutineData(
+      ownerRef: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}owner_ref'],
+      )!,
       id: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}id'],
@@ -16511,6 +16787,8 @@ class $RoutinesTable extends Routines
 }
 
 class RoutineData extends DataClass implements Insertable<RoutineData> {
+  /// Whose row it is; see [OwnedRows].
+  final String ownerRef;
   final String id;
   final String moduleType;
   final String name;
@@ -16533,6 +16811,7 @@ class RoutineData extends DataClass implements Insertable<RoutineData> {
   final DateTime updatedAt;
   final DateTime? deletedAt;
   const RoutineData({
+    required this.ownerRef,
     required this.id,
     required this.moduleType,
     required this.name,
@@ -16549,6 +16828,7 @@ class RoutineData extends DataClass implements Insertable<RoutineData> {
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
+    map['owner_ref'] = Variable<String>(ownerRef);
     map['id'] = Variable<String>(id);
     map['module_type'] = Variable<String>(moduleType);
     map['name'] = Variable<String>(name);
@@ -16568,6 +16848,7 @@ class RoutineData extends DataClass implements Insertable<RoutineData> {
 
   RoutinesCompanion toCompanion(bool nullToAbsent) {
     return RoutinesCompanion(
+      ownerRef: Value(ownerRef),
       id: Value(id),
       moduleType: Value(moduleType),
       name: Value(name),
@@ -16591,6 +16872,7 @@ class RoutineData extends DataClass implements Insertable<RoutineData> {
   }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return RoutineData(
+      ownerRef: serializer.fromJson<String>(json['ownerRef']),
       id: serializer.fromJson<String>(json['id']),
       moduleType: serializer.fromJson<String>(json['moduleType']),
       name: serializer.fromJson<String>(json['name']),
@@ -16609,6 +16891,7 @@ class RoutineData extends DataClass implements Insertable<RoutineData> {
   Map<String, dynamic> toJson({ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
+      'ownerRef': serializer.toJson<String>(ownerRef),
       'id': serializer.toJson<String>(id),
       'moduleType': serializer.toJson<String>(moduleType),
       'name': serializer.toJson<String>(name),
@@ -16625,6 +16908,7 @@ class RoutineData extends DataClass implements Insertable<RoutineData> {
   }
 
   RoutineData copyWith({
+    String? ownerRef,
     String? id,
     String? moduleType,
     String? name,
@@ -16638,6 +16922,7 @@ class RoutineData extends DataClass implements Insertable<RoutineData> {
     DateTime? updatedAt,
     Value<DateTime?> deletedAt = const Value.absent(),
   }) => RoutineData(
+    ownerRef: ownerRef ?? this.ownerRef,
     id: id ?? this.id,
     moduleType: moduleType ?? this.moduleType,
     name: name ?? this.name,
@@ -16653,6 +16938,7 @@ class RoutineData extends DataClass implements Insertable<RoutineData> {
   );
   RoutineData copyWithCompanion(RoutinesCompanion data) {
     return RoutineData(
+      ownerRef: data.ownerRef.present ? data.ownerRef.value : this.ownerRef,
       id: data.id.present ? data.id.value : this.id,
       moduleType: data.moduleType.present
           ? data.moduleType.value
@@ -16681,6 +16967,7 @@ class RoutineData extends DataClass implements Insertable<RoutineData> {
   @override
   String toString() {
     return (StringBuffer('RoutineData(')
+          ..write('ownerRef: $ownerRef, ')
           ..write('id: $id, ')
           ..write('moduleType: $moduleType, ')
           ..write('name: $name, ')
@@ -16699,6 +16986,7 @@ class RoutineData extends DataClass implements Insertable<RoutineData> {
 
   @override
   int get hashCode => Object.hash(
+    ownerRef,
     id,
     moduleType,
     name,
@@ -16716,6 +17004,7 @@ class RoutineData extends DataClass implements Insertable<RoutineData> {
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is RoutineData &&
+          other.ownerRef == this.ownerRef &&
           other.id == this.id &&
           other.moduleType == this.moduleType &&
           other.name == this.name &&
@@ -16731,6 +17020,7 @@ class RoutineData extends DataClass implements Insertable<RoutineData> {
 }
 
 class RoutinesCompanion extends UpdateCompanion<RoutineData> {
+  final Value<String> ownerRef;
   final Value<String> id;
   final Value<String> moduleType;
   final Value<String> name;
@@ -16745,6 +17035,7 @@ class RoutinesCompanion extends UpdateCompanion<RoutineData> {
   final Value<DateTime?> deletedAt;
   final Value<int> rowid;
   const RoutinesCompanion({
+    this.ownerRef = const Value.absent(),
     this.id = const Value.absent(),
     this.moduleType = const Value.absent(),
     this.name = const Value.absent(),
@@ -16760,6 +17051,7 @@ class RoutinesCompanion extends UpdateCompanion<RoutineData> {
     this.rowid = const Value.absent(),
   });
   RoutinesCompanion.insert({
+    this.ownerRef = const Value.absent(),
     required String id,
     required String moduleType,
     required String name,
@@ -16780,6 +17072,7 @@ class RoutinesCompanion extends UpdateCompanion<RoutineData> {
        createdAt = Value(createdAt),
        updatedAt = Value(updatedAt);
   static Insertable<RoutineData> custom({
+    Expression<String>? ownerRef,
     Expression<String>? id,
     Expression<String>? moduleType,
     Expression<String>? name,
@@ -16795,6 +17088,7 @@ class RoutinesCompanion extends UpdateCompanion<RoutineData> {
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
+      if (ownerRef != null) 'owner_ref': ownerRef,
       if (id != null) 'id': id,
       if (moduleType != null) 'module_type': moduleType,
       if (name != null) 'name': name,
@@ -16812,6 +17106,7 @@ class RoutinesCompanion extends UpdateCompanion<RoutineData> {
   }
 
   RoutinesCompanion copyWith({
+    Value<String>? ownerRef,
     Value<String>? id,
     Value<String>? moduleType,
     Value<String>? name,
@@ -16827,6 +17122,7 @@ class RoutinesCompanion extends UpdateCompanion<RoutineData> {
     Value<int>? rowid,
   }) {
     return RoutinesCompanion(
+      ownerRef: ownerRef ?? this.ownerRef,
       id: id ?? this.id,
       moduleType: moduleType ?? this.moduleType,
       name: name ?? this.name,
@@ -16846,6 +17142,9 @@ class RoutinesCompanion extends UpdateCompanion<RoutineData> {
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
+    if (ownerRef.present) {
+      map['owner_ref'] = Variable<String>(ownerRef.value);
+    }
     if (id.present) {
       map['id'] = Variable<String>(id.value);
     }
@@ -16891,6 +17190,7 @@ class RoutinesCompanion extends UpdateCompanion<RoutineData> {
   @override
   String toString() {
     return (StringBuffer('RoutinesCompanion(')
+          ..write('ownerRef: $ownerRef, ')
           ..write('id: $id, ')
           ..write('moduleType: $moduleType, ')
           ..write('name: $name, ')
@@ -18691,6 +18991,19 @@ class $ProgramEnrollmentsTable extends ProgramEnrollments
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
   $ProgramEnrollmentsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _ownerRefMeta = const VerificationMeta(
+    'ownerRef',
+  );
+  @override
+  late final GeneratedColumn<String> ownerRef = GeneratedColumn<String>(
+    'owner_ref',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+    clientDefault: OwnedRows.forWrite,
+  );
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
   late final GeneratedColumn<String> id = GeneratedColumn<String>(
@@ -18783,6 +19096,7 @@ class $ProgramEnrollmentsTable extends ProgramEnrollments
   );
   @override
   List<GeneratedColumn> get $columns => [
+    ownerRef,
     id,
     programId,
     startDate,
@@ -18804,6 +19118,12 @@ class $ProgramEnrollmentsTable extends ProgramEnrollments
   }) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
+    if (data.containsKey('owner_ref')) {
+      context.handle(
+        _ownerRefMeta,
+        ownerRef.isAcceptableOrUnknown(data['owner_ref']!, _ownerRefMeta),
+      );
+    }
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     } else if (isInserting) {
@@ -18871,6 +19191,10 @@ class $ProgramEnrollmentsTable extends ProgramEnrollments
   ProgramEnrollmentData map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return ProgramEnrollmentData(
+      ownerRef: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}owner_ref'],
+      )!,
       id: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}id'],
@@ -18914,6 +19238,8 @@ class $ProgramEnrollmentsTable extends ProgramEnrollments
 
 class ProgramEnrollmentData extends DataClass
     implements Insertable<ProgramEnrollmentData> {
+  /// Whose row it is; see [OwnedRows].
+  final String ownerRef;
   final String id;
   final String programId;
 
@@ -18929,6 +19255,7 @@ class ProgramEnrollmentData extends DataClass
   final DateTime updatedAt;
   final DateTime? deletedAt;
   const ProgramEnrollmentData({
+    required this.ownerRef,
     required this.id,
     required this.programId,
     required this.startDate,
@@ -18941,6 +19268,7 @@ class ProgramEnrollmentData extends DataClass
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
+    map['owner_ref'] = Variable<String>(ownerRef);
     map['id'] = Variable<String>(id);
     map['program_id'] = Variable<String>(programId);
     map['start_date'] = Variable<String>(startDate);
@@ -18956,6 +19284,7 @@ class ProgramEnrollmentData extends DataClass
 
   ProgramEnrollmentsCompanion toCompanion(bool nullToAbsent) {
     return ProgramEnrollmentsCompanion(
+      ownerRef: Value(ownerRef),
       id: Value(id),
       programId: Value(programId),
       startDate: Value(startDate),
@@ -18975,6 +19304,7 @@ class ProgramEnrollmentData extends DataClass
   }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return ProgramEnrollmentData(
+      ownerRef: serializer.fromJson<String>(json['ownerRef']),
       id: serializer.fromJson<String>(json['id']),
       programId: serializer.fromJson<String>(json['programId']),
       startDate: serializer.fromJson<String>(json['startDate']),
@@ -18989,6 +19319,7 @@ class ProgramEnrollmentData extends DataClass
   Map<String, dynamic> toJson({ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
+      'ownerRef': serializer.toJson<String>(ownerRef),
       'id': serializer.toJson<String>(id),
       'programId': serializer.toJson<String>(programId),
       'startDate': serializer.toJson<String>(startDate),
@@ -19001,6 +19332,7 @@ class ProgramEnrollmentData extends DataClass
   }
 
   ProgramEnrollmentData copyWith({
+    String? ownerRef,
     String? id,
     String? programId,
     String? startDate,
@@ -19010,6 +19342,7 @@ class ProgramEnrollmentData extends DataClass
     DateTime? updatedAt,
     Value<DateTime?> deletedAt = const Value.absent(),
   }) => ProgramEnrollmentData(
+    ownerRef: ownerRef ?? this.ownerRef,
     id: id ?? this.id,
     programId: programId ?? this.programId,
     startDate: startDate ?? this.startDate,
@@ -19021,6 +19354,7 @@ class ProgramEnrollmentData extends DataClass
   );
   ProgramEnrollmentData copyWithCompanion(ProgramEnrollmentsCompanion data) {
     return ProgramEnrollmentData(
+      ownerRef: data.ownerRef.present ? data.ownerRef.value : this.ownerRef,
       id: data.id.present ? data.id.value : this.id,
       programId: data.programId.present ? data.programId.value : this.programId,
       startDate: data.startDate.present ? data.startDate.value : this.startDate,
@@ -19037,6 +19371,7 @@ class ProgramEnrollmentData extends DataClass
   @override
   String toString() {
     return (StringBuffer('ProgramEnrollmentData(')
+          ..write('ownerRef: $ownerRef, ')
           ..write('id: $id, ')
           ..write('programId: $programId, ')
           ..write('startDate: $startDate, ')
@@ -19051,6 +19386,7 @@ class ProgramEnrollmentData extends DataClass
 
   @override
   int get hashCode => Object.hash(
+    ownerRef,
     id,
     programId,
     startDate,
@@ -19064,6 +19400,7 @@ class ProgramEnrollmentData extends DataClass
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is ProgramEnrollmentData &&
+          other.ownerRef == this.ownerRef &&
           other.id == this.id &&
           other.programId == this.programId &&
           other.startDate == this.startDate &&
@@ -19076,6 +19413,7 @@ class ProgramEnrollmentData extends DataClass
 
 class ProgramEnrollmentsCompanion
     extends UpdateCompanion<ProgramEnrollmentData> {
+  final Value<String> ownerRef;
   final Value<String> id;
   final Value<String> programId;
   final Value<String> startDate;
@@ -19086,6 +19424,7 @@ class ProgramEnrollmentsCompanion
   final Value<DateTime?> deletedAt;
   final Value<int> rowid;
   const ProgramEnrollmentsCompanion({
+    this.ownerRef = const Value.absent(),
     this.id = const Value.absent(),
     this.programId = const Value.absent(),
     this.startDate = const Value.absent(),
@@ -19097,6 +19436,7 @@ class ProgramEnrollmentsCompanion
     this.rowid = const Value.absent(),
   });
   ProgramEnrollmentsCompanion.insert({
+    this.ownerRef = const Value.absent(),
     required String id,
     required String programId,
     required String startDate,
@@ -19112,6 +19452,7 @@ class ProgramEnrollmentsCompanion
        createdAt = Value(createdAt),
        updatedAt = Value(updatedAt);
   static Insertable<ProgramEnrollmentData> custom({
+    Expression<String>? ownerRef,
     Expression<String>? id,
     Expression<String>? programId,
     Expression<String>? startDate,
@@ -19123,6 +19464,7 @@ class ProgramEnrollmentsCompanion
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
+      if (ownerRef != null) 'owner_ref': ownerRef,
       if (id != null) 'id': id,
       if (programId != null) 'program_id': programId,
       if (startDate != null) 'start_date': startDate,
@@ -19136,6 +19478,7 @@ class ProgramEnrollmentsCompanion
   }
 
   ProgramEnrollmentsCompanion copyWith({
+    Value<String>? ownerRef,
     Value<String>? id,
     Value<String>? programId,
     Value<String>? startDate,
@@ -19147,6 +19490,7 @@ class ProgramEnrollmentsCompanion
     Value<int>? rowid,
   }) {
     return ProgramEnrollmentsCompanion(
+      ownerRef: ownerRef ?? this.ownerRef,
       id: id ?? this.id,
       programId: programId ?? this.programId,
       startDate: startDate ?? this.startDate,
@@ -19162,6 +19506,9 @@ class ProgramEnrollmentsCompanion
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
+    if (ownerRef.present) {
+      map['owner_ref'] = Variable<String>(ownerRef.value);
+    }
     if (id.present) {
       map['id'] = Variable<String>(id.value);
     }
@@ -19195,6 +19542,7 @@ class ProgramEnrollmentsCompanion
   @override
   String toString() {
     return (StringBuffer('ProgramEnrollmentsCompanion(')
+          ..write('ownerRef: $ownerRef, ')
           ..write('id: $id, ')
           ..write('programId: $programId, ')
           ..write('startDate: $startDate, ')
@@ -19215,6 +19563,19 @@ class $DailyEntriesTable extends DailyEntries
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
   $DailyEntriesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _ownerRefMeta = const VerificationMeta(
+    'ownerRef',
+  );
+  @override
+  late final GeneratedColumn<String> ownerRef = GeneratedColumn<String>(
+    'owner_ref',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+    clientDefault: OwnedRows.forWrite,
+  );
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
   late final GeneratedColumn<String> id = GeneratedColumn<String>(
@@ -19232,7 +19593,6 @@ class $DailyEntriesTable extends DailyEntries
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
   );
   static const VerificationMeta _hasHealthEntryMeta = const VerificationMeta(
     'hasHealthEntry',
@@ -19325,6 +19685,7 @@ class $DailyEntriesTable extends DailyEntries
   );
   @override
   List<GeneratedColumn> get $columns => [
+    ownerRef,
     id,
     date,
     hasHealthEntry,
@@ -19347,6 +19708,12 @@ class $DailyEntriesTable extends DailyEntries
   }) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
+    if (data.containsKey('owner_ref')) {
+      context.handle(
+        _ownerRefMeta,
+        ownerRef.isAcceptableOrUnknown(data['owner_ref']!, _ownerRefMeta),
+      );
+    }
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     } else if (isInserting) {
@@ -19432,9 +19799,17 @@ class $DailyEntriesTable extends DailyEntries
   @override
   Set<GeneratedColumn> get $primaryKey => {id};
   @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {ownerRef, date},
+  ];
+  @override
   DailyEntryData map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return DailyEntryData(
+      ownerRef: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}owner_ref'],
+      )!,
       id: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}id'],
@@ -19481,6 +19856,8 @@ class $DailyEntriesTable extends DailyEntries
 }
 
 class DailyEntryData extends DataClass implements Insertable<DailyEntryData> {
+  /// Whose row it is; see [OwnedRows].
+  final String ownerRef;
   final String id;
   final String date;
   final bool hasHealthEntry;
@@ -19491,6 +19868,7 @@ class DailyEntryData extends DataClass implements Insertable<DailyEntryData> {
   final DateTime updatedAt;
   final DateTime? deletedAt;
   const DailyEntryData({
+    required this.ownerRef,
     required this.id,
     required this.date,
     required this.hasHealthEntry,
@@ -19504,6 +19882,7 @@ class DailyEntryData extends DataClass implements Insertable<DailyEntryData> {
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
+    map['owner_ref'] = Variable<String>(ownerRef);
     map['id'] = Variable<String>(id);
     map['date'] = Variable<String>(date);
     map['has_health_entry'] = Variable<bool>(hasHealthEntry);
@@ -19520,6 +19899,7 @@ class DailyEntryData extends DataClass implements Insertable<DailyEntryData> {
 
   DailyEntriesCompanion toCompanion(bool nullToAbsent) {
     return DailyEntriesCompanion(
+      ownerRef: Value(ownerRef),
       id: Value(id),
       date: Value(date),
       hasHealthEntry: Value(hasHealthEntry),
@@ -19540,6 +19920,7 @@ class DailyEntryData extends DataClass implements Insertable<DailyEntryData> {
   }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return DailyEntryData(
+      ownerRef: serializer.fromJson<String>(json['ownerRef']),
       id: serializer.fromJson<String>(json['id']),
       date: serializer.fromJson<String>(json['date']),
       hasHealthEntry: serializer.fromJson<bool>(json['hasHealthEntry']),
@@ -19555,6 +19936,7 @@ class DailyEntryData extends DataClass implements Insertable<DailyEntryData> {
   Map<String, dynamic> toJson({ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
+      'ownerRef': serializer.toJson<String>(ownerRef),
       'id': serializer.toJson<String>(id),
       'date': serializer.toJson<String>(date),
       'hasHealthEntry': serializer.toJson<bool>(hasHealthEntry),
@@ -19568,6 +19950,7 @@ class DailyEntryData extends DataClass implements Insertable<DailyEntryData> {
   }
 
   DailyEntryData copyWith({
+    String? ownerRef,
     String? id,
     String? date,
     bool? hasHealthEntry,
@@ -19578,6 +19961,7 @@ class DailyEntryData extends DataClass implements Insertable<DailyEntryData> {
     DateTime? updatedAt,
     Value<DateTime?> deletedAt = const Value.absent(),
   }) => DailyEntryData(
+    ownerRef: ownerRef ?? this.ownerRef,
     id: id ?? this.id,
     date: date ?? this.date,
     hasHealthEntry: hasHealthEntry ?? this.hasHealthEntry,
@@ -19590,6 +19974,7 @@ class DailyEntryData extends DataClass implements Insertable<DailyEntryData> {
   );
   DailyEntryData copyWithCompanion(DailyEntriesCompanion data) {
     return DailyEntryData(
+      ownerRef: data.ownerRef.present ? data.ownerRef.value : this.ownerRef,
       id: data.id.present ? data.id.value : this.id,
       date: data.date.present ? data.date.value : this.date,
       hasHealthEntry: data.hasHealthEntry.present
@@ -19613,6 +19998,7 @@ class DailyEntryData extends DataClass implements Insertable<DailyEntryData> {
   @override
   String toString() {
     return (StringBuffer('DailyEntryData(')
+          ..write('ownerRef: $ownerRef, ')
           ..write('id: $id, ')
           ..write('date: $date, ')
           ..write('hasHealthEntry: $hasHealthEntry, ')
@@ -19628,6 +20014,7 @@ class DailyEntryData extends DataClass implements Insertable<DailyEntryData> {
 
   @override
   int get hashCode => Object.hash(
+    ownerRef,
     id,
     date,
     hasHealthEntry,
@@ -19642,6 +20029,7 @@ class DailyEntryData extends DataClass implements Insertable<DailyEntryData> {
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is DailyEntryData &&
+          other.ownerRef == this.ownerRef &&
           other.id == this.id &&
           other.date == this.date &&
           other.hasHealthEntry == this.hasHealthEntry &&
@@ -19654,6 +20042,7 @@ class DailyEntryData extends DataClass implements Insertable<DailyEntryData> {
 }
 
 class DailyEntriesCompanion extends UpdateCompanion<DailyEntryData> {
+  final Value<String> ownerRef;
   final Value<String> id;
   final Value<String> date;
   final Value<bool> hasHealthEntry;
@@ -19665,6 +20054,7 @@ class DailyEntriesCompanion extends UpdateCompanion<DailyEntryData> {
   final Value<DateTime?> deletedAt;
   final Value<int> rowid;
   const DailyEntriesCompanion({
+    this.ownerRef = const Value.absent(),
     this.id = const Value.absent(),
     this.date = const Value.absent(),
     this.hasHealthEntry = const Value.absent(),
@@ -19677,6 +20067,7 @@ class DailyEntriesCompanion extends UpdateCompanion<DailyEntryData> {
     this.rowid = const Value.absent(),
   });
   DailyEntriesCompanion.insert({
+    this.ownerRef = const Value.absent(),
     required String id,
     required String date,
     required bool hasHealthEntry,
@@ -19696,6 +20087,7 @@ class DailyEntriesCompanion extends UpdateCompanion<DailyEntryData> {
        createdAt = Value(createdAt),
        updatedAt = Value(updatedAt);
   static Insertable<DailyEntryData> custom({
+    Expression<String>? ownerRef,
     Expression<String>? id,
     Expression<String>? date,
     Expression<bool>? hasHealthEntry,
@@ -19708,6 +20100,7 @@ class DailyEntriesCompanion extends UpdateCompanion<DailyEntryData> {
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
+      if (ownerRef != null) 'owner_ref': ownerRef,
       if (id != null) 'id': id,
       if (date != null) 'date': date,
       if (hasHealthEntry != null) 'has_health_entry': hasHealthEntry,
@@ -19722,6 +20115,7 @@ class DailyEntriesCompanion extends UpdateCompanion<DailyEntryData> {
   }
 
   DailyEntriesCompanion copyWith({
+    Value<String>? ownerRef,
     Value<String>? id,
     Value<String>? date,
     Value<bool>? hasHealthEntry,
@@ -19734,6 +20128,7 @@ class DailyEntriesCompanion extends UpdateCompanion<DailyEntryData> {
     Value<int>? rowid,
   }) {
     return DailyEntriesCompanion(
+      ownerRef: ownerRef ?? this.ownerRef,
       id: id ?? this.id,
       date: date ?? this.date,
       hasHealthEntry: hasHealthEntry ?? this.hasHealthEntry,
@@ -19750,6 +20145,9 @@ class DailyEntriesCompanion extends UpdateCompanion<DailyEntryData> {
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
+    if (ownerRef.present) {
+      map['owner_ref'] = Variable<String>(ownerRef.value);
+    }
     if (id.present) {
       map['id'] = Variable<String>(id.value);
     }
@@ -19786,6 +20184,7 @@ class DailyEntriesCompanion extends UpdateCompanion<DailyEntryData> {
   @override
   String toString() {
     return (StringBuffer('DailyEntriesCompanion(')
+          ..write('ownerRef: $ownerRef, ')
           ..write('id: $id, ')
           ..write('date: $date, ')
           ..write('hasHealthEntry: $hasHealthEntry, ')
@@ -22411,6 +22810,19 @@ class $WeeklySummariesTable extends WeeklySummaries
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
   $WeeklySummariesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _ownerRefMeta = const VerificationMeta(
+    'ownerRef',
+  );
+  @override
+  late final GeneratedColumn<String> ownerRef = GeneratedColumn<String>(
+    'owner_ref',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+    clientDefault: OwnedRows.forWrite,
+  );
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
   late final GeneratedColumn<String> id = GeneratedColumn<String>(
@@ -22430,7 +22842,6 @@ class $WeeklySummariesTable extends WeeklySummaries
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
   );
   static const VerificationMeta _weekEndDateMeta = const VerificationMeta(
     'weekEndDate',
@@ -22501,6 +22912,7 @@ class $WeeklySummariesTable extends WeeklySummaries
   );
   @override
   List<GeneratedColumn> get $columns => [
+    ownerRef,
     id,
     weekStartDate,
     weekEndDate,
@@ -22522,6 +22934,12 @@ class $WeeklySummariesTable extends WeeklySummaries
   }) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
+    if (data.containsKey('owner_ref')) {
+      context.handle(
+        _ownerRefMeta,
+        ownerRef.isAcceptableOrUnknown(data['owner_ref']!, _ownerRefMeta),
+      );
+    }
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     } else if (isInserting) {
@@ -22597,9 +23015,17 @@ class $WeeklySummariesTable extends WeeklySummaries
   @override
   Set<GeneratedColumn> get $primaryKey => {id};
   @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {ownerRef, weekStartDate},
+  ];
+  @override
   WeeklySummary map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return WeeklySummary(
+      ownerRef: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}owner_ref'],
+      )!,
       id: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}id'],
@@ -22642,6 +23068,8 @@ class $WeeklySummariesTable extends WeeklySummaries
 }
 
 class WeeklySummary extends DataClass implements Insertable<WeeklySummary> {
+  /// Whose row it is; see [OwnedRows].
+  final String ownerRef;
   final String id;
 
   /// ISO 8601 YYYY-MM-DD. Always a Monday.
@@ -22660,6 +23088,7 @@ class WeeklySummary extends DataClass implements Insertable<WeeklySummary> {
   final DateTime updatedAt;
   final DateTime? deletedAt;
   const WeeklySummary({
+    required this.ownerRef,
     required this.id,
     required this.weekStartDate,
     required this.weekEndDate,
@@ -22672,6 +23101,7 @@ class WeeklySummary extends DataClass implements Insertable<WeeklySummary> {
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
+    map['owner_ref'] = Variable<String>(ownerRef);
     map['id'] = Variable<String>(id);
     map['week_start_date'] = Variable<String>(weekStartDate);
     map['week_end_date'] = Variable<String>(weekEndDate);
@@ -22689,6 +23119,7 @@ class WeeklySummary extends DataClass implements Insertable<WeeklySummary> {
 
   WeeklySummariesCompanion toCompanion(bool nullToAbsent) {
     return WeeklySummariesCompanion(
+      ownerRef: Value(ownerRef),
       id: Value(id),
       weekStartDate: Value(weekStartDate),
       weekEndDate: Value(weekEndDate),
@@ -22710,6 +23141,7 @@ class WeeklySummary extends DataClass implements Insertable<WeeklySummary> {
   }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return WeeklySummary(
+      ownerRef: serializer.fromJson<String>(json['ownerRef']),
       id: serializer.fromJson<String>(json['id']),
       weekStartDate: serializer.fromJson<String>(json['weekStartDate']),
       weekEndDate: serializer.fromJson<String>(json['weekEndDate']),
@@ -22728,6 +23160,7 @@ class WeeklySummary extends DataClass implements Insertable<WeeklySummary> {
   Map<String, dynamic> toJson({ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
+      'ownerRef': serializer.toJson<String>(ownerRef),
       'id': serializer.toJson<String>(id),
       'weekStartDate': serializer.toJson<String>(weekStartDate),
       'weekEndDate': serializer.toJson<String>(weekEndDate),
@@ -22740,6 +23173,7 @@ class WeeklySummary extends DataClass implements Insertable<WeeklySummary> {
   }
 
   WeeklySummary copyWith({
+    String? ownerRef,
     String? id,
     String? weekStartDate,
     String? weekEndDate,
@@ -22749,6 +23183,7 @@ class WeeklySummary extends DataClass implements Insertable<WeeklySummary> {
     DateTime? updatedAt,
     Value<DateTime?> deletedAt = const Value.absent(),
   }) => WeeklySummary(
+    ownerRef: ownerRef ?? this.ownerRef,
     id: id ?? this.id,
     weekStartDate: weekStartDate ?? this.weekStartDate,
     weekEndDate: weekEndDate ?? this.weekEndDate,
@@ -22762,6 +23197,7 @@ class WeeklySummary extends DataClass implements Insertable<WeeklySummary> {
   );
   WeeklySummary copyWithCompanion(WeeklySummariesCompanion data) {
     return WeeklySummary(
+      ownerRef: data.ownerRef.present ? data.ownerRef.value : this.ownerRef,
       id: data.id.present ? data.id.value : this.id,
       weekStartDate: data.weekStartDate.present
           ? data.weekStartDate.value
@@ -22784,6 +23220,7 @@ class WeeklySummary extends DataClass implements Insertable<WeeklySummary> {
   @override
   String toString() {
     return (StringBuffer('WeeklySummary(')
+          ..write('ownerRef: $ownerRef, ')
           ..write('id: $id, ')
           ..write('weekStartDate: $weekStartDate, ')
           ..write('weekEndDate: $weekEndDate, ')
@@ -22798,6 +23235,7 @@ class WeeklySummary extends DataClass implements Insertable<WeeklySummary> {
 
   @override
   int get hashCode => Object.hash(
+    ownerRef,
     id,
     weekStartDate,
     weekEndDate,
@@ -22811,6 +23249,7 @@ class WeeklySummary extends DataClass implements Insertable<WeeklySummary> {
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is WeeklySummary &&
+          other.ownerRef == this.ownerRef &&
           other.id == this.id &&
           other.weekStartDate == this.weekStartDate &&
           other.weekEndDate == this.weekEndDate &&
@@ -22822,6 +23261,7 @@ class WeeklySummary extends DataClass implements Insertable<WeeklySummary> {
 }
 
 class WeeklySummariesCompanion extends UpdateCompanion<WeeklySummary> {
+  final Value<String> ownerRef;
   final Value<String> id;
   final Value<String> weekStartDate;
   final Value<String> weekEndDate;
@@ -22832,6 +23272,7 @@ class WeeklySummariesCompanion extends UpdateCompanion<WeeklySummary> {
   final Value<DateTime?> deletedAt;
   final Value<int> rowid;
   const WeeklySummariesCompanion({
+    this.ownerRef = const Value.absent(),
     this.id = const Value.absent(),
     this.weekStartDate = const Value.absent(),
     this.weekEndDate = const Value.absent(),
@@ -22843,6 +23284,7 @@ class WeeklySummariesCompanion extends UpdateCompanion<WeeklySummary> {
     this.rowid = const Value.absent(),
   });
   WeeklySummariesCompanion.insert({
+    this.ownerRef = const Value.absent(),
     required String id,
     required String weekStartDate,
     required String weekEndDate,
@@ -22859,6 +23301,7 @@ class WeeklySummariesCompanion extends UpdateCompanion<WeeklySummary> {
        createdAt = Value(createdAt),
        updatedAt = Value(updatedAt);
   static Insertable<WeeklySummary> custom({
+    Expression<String>? ownerRef,
     Expression<String>? id,
     Expression<String>? weekStartDate,
     Expression<String>? weekEndDate,
@@ -22870,6 +23313,7 @@ class WeeklySummariesCompanion extends UpdateCompanion<WeeklySummary> {
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
+      if (ownerRef != null) 'owner_ref': ownerRef,
       if (id != null) 'id': id,
       if (weekStartDate != null) 'week_start_date': weekStartDate,
       if (weekEndDate != null) 'week_end_date': weekEndDate,
@@ -22884,6 +23328,7 @@ class WeeklySummariesCompanion extends UpdateCompanion<WeeklySummary> {
   }
 
   WeeklySummariesCompanion copyWith({
+    Value<String>? ownerRef,
     Value<String>? id,
     Value<String>? weekStartDate,
     Value<String>? weekEndDate,
@@ -22895,6 +23340,7 @@ class WeeklySummariesCompanion extends UpdateCompanion<WeeklySummary> {
     Value<int>? rowid,
   }) {
     return WeeklySummariesCompanion(
+      ownerRef: ownerRef ?? this.ownerRef,
       id: id ?? this.id,
       weekStartDate: weekStartDate ?? this.weekStartDate,
       weekEndDate: weekEndDate ?? this.weekEndDate,
@@ -22911,6 +23357,9 @@ class WeeklySummariesCompanion extends UpdateCompanion<WeeklySummary> {
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
+    if (ownerRef.present) {
+      map['owner_ref'] = Variable<String>(ownerRef.value);
+    }
     if (id.present) {
       map['id'] = Variable<String>(id.value);
     }
@@ -22946,6 +23395,7 @@ class WeeklySummariesCompanion extends UpdateCompanion<WeeklySummary> {
   @override
   String toString() {
     return (StringBuffer('WeeklySummariesCompanion(')
+          ..write('ownerRef: $ownerRef, ')
           ..write('id: $id, ')
           ..write('weekStartDate: $weekStartDate, ')
           ..write('weekEndDate: $weekEndDate, ')
@@ -22966,6 +23416,19 @@ class $MonthlySummariesTable extends MonthlySummaries
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
   $MonthlySummariesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _ownerRefMeta = const VerificationMeta(
+    'ownerRef',
+  );
+  @override
+  late final GeneratedColumn<String> ownerRef = GeneratedColumn<String>(
+    'owner_ref',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+    clientDefault: OwnedRows.forWrite,
+  );
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
   late final GeneratedColumn<String> id = GeneratedColumn<String>(
@@ -22983,7 +23446,6 @@ class $MonthlySummariesTable extends MonthlySummaries
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
   );
   static const VerificationMeta _aggregatedMetricsJsonMeta =
       const VerificationMeta('aggregatedMetricsJson');
@@ -23042,6 +23504,7 @@ class $MonthlySummariesTable extends MonthlySummaries
   );
   @override
   List<GeneratedColumn> get $columns => [
+    ownerRef,
     id,
     month,
     aggregatedMetricsJson,
@@ -23062,6 +23525,12 @@ class $MonthlySummariesTable extends MonthlySummaries
   }) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
+    if (data.containsKey('owner_ref')) {
+      context.handle(
+        _ownerRefMeta,
+        ownerRef.isAcceptableOrUnknown(data['owner_ref']!, _ownerRefMeta),
+      );
+    }
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     } else if (isInserting) {
@@ -23123,9 +23592,17 @@ class $MonthlySummariesTable extends MonthlySummaries
   @override
   Set<GeneratedColumn> get $primaryKey => {id};
   @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {ownerRef, month},
+  ];
+  @override
   MonthlySummary map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return MonthlySummary(
+      ownerRef: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}owner_ref'],
+      )!,
       id: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}id'],
@@ -23164,6 +23641,8 @@ class $MonthlySummariesTable extends MonthlySummaries
 }
 
 class MonthlySummary extends DataClass implements Insertable<MonthlySummary> {
+  /// Whose row it is; see [OwnedRows].
+  final String ownerRef;
   final String id;
 
   /// Format: YYYY-MM.
@@ -23179,6 +23658,7 @@ class MonthlySummary extends DataClass implements Insertable<MonthlySummary> {
   final DateTime updatedAt;
   final DateTime? deletedAt;
   const MonthlySummary({
+    required this.ownerRef,
     required this.id,
     required this.month,
     required this.aggregatedMetricsJson,
@@ -23190,6 +23670,7 @@ class MonthlySummary extends DataClass implements Insertable<MonthlySummary> {
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
+    map['owner_ref'] = Variable<String>(ownerRef);
     map['id'] = Variable<String>(id);
     map['month'] = Variable<String>(month);
     map['aggregated_metrics_json'] = Variable<String>(aggregatedMetricsJson);
@@ -23206,6 +23687,7 @@ class MonthlySummary extends DataClass implements Insertable<MonthlySummary> {
 
   MonthlySummariesCompanion toCompanion(bool nullToAbsent) {
     return MonthlySummariesCompanion(
+      ownerRef: Value(ownerRef),
       id: Value(id),
       month: Value(month),
       aggregatedMetricsJson: Value(aggregatedMetricsJson),
@@ -23226,6 +23708,7 @@ class MonthlySummary extends DataClass implements Insertable<MonthlySummary> {
   }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return MonthlySummary(
+      ownerRef: serializer.fromJson<String>(json['ownerRef']),
       id: serializer.fromJson<String>(json['id']),
       month: serializer.fromJson<String>(json['month']),
       aggregatedMetricsJson: serializer.fromJson<String>(
@@ -23241,6 +23724,7 @@ class MonthlySummary extends DataClass implements Insertable<MonthlySummary> {
   Map<String, dynamic> toJson({ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
+      'ownerRef': serializer.toJson<String>(ownerRef),
       'id': serializer.toJson<String>(id),
       'month': serializer.toJson<String>(month),
       'aggregatedMetricsJson': serializer.toJson<String>(aggregatedMetricsJson),
@@ -23252,6 +23736,7 @@ class MonthlySummary extends DataClass implements Insertable<MonthlySummary> {
   }
 
   MonthlySummary copyWith({
+    String? ownerRef,
     String? id,
     String? month,
     String? aggregatedMetricsJson,
@@ -23260,6 +23745,7 @@ class MonthlySummary extends DataClass implements Insertable<MonthlySummary> {
     DateTime? updatedAt,
     Value<DateTime?> deletedAt = const Value.absent(),
   }) => MonthlySummary(
+    ownerRef: ownerRef ?? this.ownerRef,
     id: id ?? this.id,
     month: month ?? this.month,
     aggregatedMetricsJson: aggregatedMetricsJson ?? this.aggregatedMetricsJson,
@@ -23272,6 +23758,7 @@ class MonthlySummary extends DataClass implements Insertable<MonthlySummary> {
   );
   MonthlySummary copyWithCompanion(MonthlySummariesCompanion data) {
     return MonthlySummary(
+      ownerRef: data.ownerRef.present ? data.ownerRef.value : this.ownerRef,
       id: data.id.present ? data.id.value : this.id,
       month: data.month.present ? data.month.value : this.month,
       aggregatedMetricsJson: data.aggregatedMetricsJson.present
@@ -23289,6 +23776,7 @@ class MonthlySummary extends DataClass implements Insertable<MonthlySummary> {
   @override
   String toString() {
     return (StringBuffer('MonthlySummary(')
+          ..write('ownerRef: $ownerRef, ')
           ..write('id: $id, ')
           ..write('month: $month, ')
           ..write('aggregatedMetricsJson: $aggregatedMetricsJson, ')
@@ -23302,6 +23790,7 @@ class MonthlySummary extends DataClass implements Insertable<MonthlySummary> {
 
   @override
   int get hashCode => Object.hash(
+    ownerRef,
     id,
     month,
     aggregatedMetricsJson,
@@ -23314,6 +23803,7 @@ class MonthlySummary extends DataClass implements Insertable<MonthlySummary> {
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is MonthlySummary &&
+          other.ownerRef == this.ownerRef &&
           other.id == this.id &&
           other.month == this.month &&
           other.aggregatedMetricsJson == this.aggregatedMetricsJson &&
@@ -23324,6 +23814,7 @@ class MonthlySummary extends DataClass implements Insertable<MonthlySummary> {
 }
 
 class MonthlySummariesCompanion extends UpdateCompanion<MonthlySummary> {
+  final Value<String> ownerRef;
   final Value<String> id;
   final Value<String> month;
   final Value<String> aggregatedMetricsJson;
@@ -23333,6 +23824,7 @@ class MonthlySummariesCompanion extends UpdateCompanion<MonthlySummary> {
   final Value<DateTime?> deletedAt;
   final Value<int> rowid;
   const MonthlySummariesCompanion({
+    this.ownerRef = const Value.absent(),
     this.id = const Value.absent(),
     this.month = const Value.absent(),
     this.aggregatedMetricsJson = const Value.absent(),
@@ -23343,6 +23835,7 @@ class MonthlySummariesCompanion extends UpdateCompanion<MonthlySummary> {
     this.rowid = const Value.absent(),
   });
   MonthlySummariesCompanion.insert({
+    this.ownerRef = const Value.absent(),
     required String id,
     required String month,
     required String aggregatedMetricsJson,
@@ -23357,6 +23850,7 @@ class MonthlySummariesCompanion extends UpdateCompanion<MonthlySummary> {
        createdAt = Value(createdAt),
        updatedAt = Value(updatedAt);
   static Insertable<MonthlySummary> custom({
+    Expression<String>? ownerRef,
     Expression<String>? id,
     Expression<String>? month,
     Expression<String>? aggregatedMetricsJson,
@@ -23367,6 +23861,7 @@ class MonthlySummariesCompanion extends UpdateCompanion<MonthlySummary> {
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
+      if (ownerRef != null) 'owner_ref': ownerRef,
       if (id != null) 'id': id,
       if (month != null) 'month': month,
       if (aggregatedMetricsJson != null)
@@ -23380,6 +23875,7 @@ class MonthlySummariesCompanion extends UpdateCompanion<MonthlySummary> {
   }
 
   MonthlySummariesCompanion copyWith({
+    Value<String>? ownerRef,
     Value<String>? id,
     Value<String>? month,
     Value<String>? aggregatedMetricsJson,
@@ -23390,6 +23886,7 @@ class MonthlySummariesCompanion extends UpdateCompanion<MonthlySummary> {
     Value<int>? rowid,
   }) {
     return MonthlySummariesCompanion(
+      ownerRef: ownerRef ?? this.ownerRef,
       id: id ?? this.id,
       month: month ?? this.month,
       aggregatedMetricsJson:
@@ -23405,6 +23902,9 @@ class MonthlySummariesCompanion extends UpdateCompanion<MonthlySummary> {
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
+    if (ownerRef.present) {
+      map['owner_ref'] = Variable<String>(ownerRef.value);
+    }
     if (id.present) {
       map['id'] = Variable<String>(id.value);
     }
@@ -23437,6 +23937,7 @@ class MonthlySummariesCompanion extends UpdateCompanion<MonthlySummary> {
   @override
   String toString() {
     return (StringBuffer('MonthlySummariesCompanion(')
+          ..write('ownerRef: $ownerRef, ')
           ..write('id: $id, ')
           ..write('month: $month, ')
           ..write('aggregatedMetricsJson: $aggregatedMetricsJson, ')
@@ -23456,6 +23957,19 @@ class $AlignmentDaysTable extends AlignmentDays
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
   $AlignmentDaysTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _ownerRefMeta = const VerificationMeta(
+    'ownerRef',
+  );
+  @override
+  late final GeneratedColumn<String> ownerRef = GeneratedColumn<String>(
+    'owner_ref',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+    clientDefault: OwnedRows.forWrite,
+  );
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
   late final GeneratedColumn<String> id = GeneratedColumn<String>(
@@ -23473,7 +23987,6 @@ class $AlignmentDaysTable extends AlignmentDays
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
   );
   static const VerificationMeta _overallScoreMeta = const VerificationMeta(
     'overallScore',
@@ -23577,6 +24090,7 @@ class $AlignmentDaysTable extends AlignmentDays
   );
   @override
   List<GeneratedColumn> get $columns => [
+    ownerRef,
     id,
     date,
     overallScore,
@@ -23601,6 +24115,12 @@ class $AlignmentDaysTable extends AlignmentDays
   }) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
+    if (data.containsKey('owner_ref')) {
+      context.handle(
+        _ownerRefMeta,
+        ownerRef.isAcceptableOrUnknown(data['owner_ref']!, _ownerRefMeta),
+      );
+    }
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     } else if (isInserting) {
@@ -23700,9 +24220,17 @@ class $AlignmentDaysTable extends AlignmentDays
   @override
   Set<GeneratedColumn> get $primaryKey => {id};
   @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {ownerRef, date},
+  ];
+  @override
   AlignmentDay map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return AlignmentDay(
+      ownerRef: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}owner_ref'],
+      )!,
       id: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}id'],
@@ -23757,6 +24285,8 @@ class $AlignmentDaysTable extends AlignmentDays
 }
 
 class AlignmentDay extends DataClass implements Insertable<AlignmentDay> {
+  /// Whose row it is; see [OwnedRows].
+  final String ownerRef;
   final String id;
   final String date;
   final int overallScore;
@@ -23769,6 +24299,7 @@ class AlignmentDay extends DataClass implements Insertable<AlignmentDay> {
   final DateTime updatedAt;
   final DateTime? deletedAt;
   const AlignmentDay({
+    required this.ownerRef,
     required this.id,
     required this.date,
     required this.overallScore,
@@ -23784,6 +24315,7 @@ class AlignmentDay extends DataClass implements Insertable<AlignmentDay> {
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
+    map['owner_ref'] = Variable<String>(ownerRef);
     map['id'] = Variable<String>(id);
     map['date'] = Variable<String>(date);
     map['overall_score'] = Variable<int>(overallScore);
@@ -23804,6 +24336,7 @@ class AlignmentDay extends DataClass implements Insertable<AlignmentDay> {
 
   AlignmentDaysCompanion toCompanion(bool nullToAbsent) {
     return AlignmentDaysCompanion(
+      ownerRef: Value(ownerRef),
       id: Value(id),
       date: Value(date),
       overallScore: Value(overallScore),
@@ -23828,6 +24361,7 @@ class AlignmentDay extends DataClass implements Insertable<AlignmentDay> {
   }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return AlignmentDay(
+      ownerRef: serializer.fromJson<String>(json['ownerRef']),
       id: serializer.fromJson<String>(json['id']),
       date: serializer.fromJson<String>(json['date']),
       overallScore: serializer.fromJson<int>(json['overallScore']),
@@ -23845,6 +24379,7 @@ class AlignmentDay extends DataClass implements Insertable<AlignmentDay> {
   Map<String, dynamic> toJson({ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
+      'ownerRef': serializer.toJson<String>(ownerRef),
       'id': serializer.toJson<String>(id),
       'date': serializer.toJson<String>(date),
       'overallScore': serializer.toJson<int>(overallScore),
@@ -23860,6 +24395,7 @@ class AlignmentDay extends DataClass implements Insertable<AlignmentDay> {
   }
 
   AlignmentDay copyWith({
+    String? ownerRef,
     String? id,
     String? date,
     int? overallScore,
@@ -23872,6 +24408,7 @@ class AlignmentDay extends DataClass implements Insertable<AlignmentDay> {
     DateTime? updatedAt,
     Value<DateTime?> deletedAt = const Value.absent(),
   }) => AlignmentDay(
+    ownerRef: ownerRef ?? this.ownerRef,
     id: id ?? this.id,
     date: date ?? this.date,
     overallScore: overallScore ?? this.overallScore,
@@ -23886,6 +24423,7 @@ class AlignmentDay extends DataClass implements Insertable<AlignmentDay> {
   );
   AlignmentDay copyWithCompanion(AlignmentDaysCompanion data) {
     return AlignmentDay(
+      ownerRef: data.ownerRef.present ? data.ownerRef.value : this.ownerRef,
       id: data.id.present ? data.id.value : this.id,
       date: data.date.present ? data.date.value : this.date,
       overallScore: data.overallScore.present
@@ -23913,6 +24451,7 @@ class AlignmentDay extends DataClass implements Insertable<AlignmentDay> {
   @override
   String toString() {
     return (StringBuffer('AlignmentDay(')
+          ..write('ownerRef: $ownerRef, ')
           ..write('id: $id, ')
           ..write('date: $date, ')
           ..write('overallScore: $overallScore, ')
@@ -23930,6 +24469,7 @@ class AlignmentDay extends DataClass implements Insertable<AlignmentDay> {
 
   @override
   int get hashCode => Object.hash(
+    ownerRef,
     id,
     date,
     overallScore,
@@ -23946,6 +24486,7 @@ class AlignmentDay extends DataClass implements Insertable<AlignmentDay> {
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is AlignmentDay &&
+          other.ownerRef == this.ownerRef &&
           other.id == this.id &&
           other.date == this.date &&
           other.overallScore == this.overallScore &&
@@ -23960,6 +24501,7 @@ class AlignmentDay extends DataClass implements Insertable<AlignmentDay> {
 }
 
 class AlignmentDaysCompanion extends UpdateCompanion<AlignmentDay> {
+  final Value<String> ownerRef;
   final Value<String> id;
   final Value<String> date;
   final Value<int> overallScore;
@@ -23973,6 +24515,7 @@ class AlignmentDaysCompanion extends UpdateCompanion<AlignmentDay> {
   final Value<DateTime?> deletedAt;
   final Value<int> rowid;
   const AlignmentDaysCompanion({
+    this.ownerRef = const Value.absent(),
     this.id = const Value.absent(),
     this.date = const Value.absent(),
     this.overallScore = const Value.absent(),
@@ -23987,6 +24530,7 @@ class AlignmentDaysCompanion extends UpdateCompanion<AlignmentDay> {
     this.rowid = const Value.absent(),
   });
   AlignmentDaysCompanion.insert({
+    this.ownerRef = const Value.absent(),
     required String id,
     required String date,
     required int overallScore,
@@ -24009,6 +24553,7 @@ class AlignmentDaysCompanion extends UpdateCompanion<AlignmentDay> {
        createdAt = Value(createdAt),
        updatedAt = Value(updatedAt);
   static Insertable<AlignmentDay> custom({
+    Expression<String>? ownerRef,
     Expression<String>? id,
     Expression<String>? date,
     Expression<int>? overallScore,
@@ -24023,6 +24568,7 @@ class AlignmentDaysCompanion extends UpdateCompanion<AlignmentDay> {
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
+      if (ownerRef != null) 'owner_ref': ownerRef,
       if (id != null) 'id': id,
       if (date != null) 'date': date,
       if (overallScore != null) 'overall_score': overallScore,
@@ -24039,6 +24585,7 @@ class AlignmentDaysCompanion extends UpdateCompanion<AlignmentDay> {
   }
 
   AlignmentDaysCompanion copyWith({
+    Value<String>? ownerRef,
     Value<String>? id,
     Value<String>? date,
     Value<int>? overallScore,
@@ -24053,6 +24600,7 @@ class AlignmentDaysCompanion extends UpdateCompanion<AlignmentDay> {
     Value<int>? rowid,
   }) {
     return AlignmentDaysCompanion(
+      ownerRef: ownerRef ?? this.ownerRef,
       id: id ?? this.id,
       date: date ?? this.date,
       overallScore: overallScore ?? this.overallScore,
@@ -24071,6 +24619,9 @@ class AlignmentDaysCompanion extends UpdateCompanion<AlignmentDay> {
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
+    if (ownerRef.present) {
+      map['owner_ref'] = Variable<String>(ownerRef.value);
+    }
     if (id.present) {
       map['id'] = Variable<String>(id.value);
     }
@@ -24113,6 +24664,7 @@ class AlignmentDaysCompanion extends UpdateCompanion<AlignmentDay> {
   @override
   String toString() {
     return (StringBuffer('AlignmentDaysCompanion(')
+          ..write('ownerRef: $ownerRef, ')
           ..write('id: $id, ')
           ..write('date: $date, ')
           ..write('overallScore: $overallScore, ')
@@ -30170,6 +30722,7 @@ typedef $$SupplementListsTableProcessedTableManager =
     >;
 typedef $$HealthDailyLogsTableCreateCompanionBuilder =
     HealthDailyLogsCompanion Function({
+      Value<String> ownerRef,
       required String id,
       required String date,
       required int caloriesConsumed,
@@ -30188,6 +30741,7 @@ typedef $$HealthDailyLogsTableCreateCompanionBuilder =
     });
 typedef $$HealthDailyLogsTableUpdateCompanionBuilder =
     HealthDailyLogsCompanion Function({
+      Value<String> ownerRef,
       Value<String> id,
       Value<String> date,
       Value<int> caloriesConsumed,
@@ -30214,6 +30768,11 @@ class $$HealthDailyLogsTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  ColumnFilters<String> get ownerRef => $composableBuilder(
+    column: $table.ownerRef,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<String> get id => $composableBuilder(
     column: $table.id,
     builder: (column) => ColumnFilters(column),
@@ -30294,6 +30853,11 @@ class $$HealthDailyLogsTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  ColumnOrderings<String> get ownerRef => $composableBuilder(
+    column: $table.ownerRef,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get id => $composableBuilder(
     column: $table.id,
     builder: (column) => ColumnOrderings(column),
@@ -30374,6 +30938,9 @@ class $$HealthDailyLogsTableAnnotationComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  GeneratedColumn<String> get ownerRef =>
+      $composableBuilder(column: $table.ownerRef, builder: (column) => column);
+
   GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
 
@@ -30464,6 +31031,7 @@ class $$HealthDailyLogsTableTableManager
               $$HealthDailyLogsTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
+                Value<String> ownerRef = const Value.absent(),
                 Value<String> id = const Value.absent(),
                 Value<String> date = const Value.absent(),
                 Value<int> caloriesConsumed = const Value.absent(),
@@ -30480,6 +31048,7 @@ class $$HealthDailyLogsTableTableManager
                 Value<DateTime?> deletedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => HealthDailyLogsCompanion(
+                ownerRef: ownerRef,
                 id: id,
                 date: date,
                 caloriesConsumed: caloriesConsumed,
@@ -30498,6 +31067,7 @@ class $$HealthDailyLogsTableTableManager
               ),
           createCompanionCallback:
               ({
+                Value<String> ownerRef = const Value.absent(),
                 required String id,
                 required String date,
                 required int caloriesConsumed,
@@ -30514,6 +31084,7 @@ class $$HealthDailyLogsTableTableManager
                 Value<DateTime?> deletedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => HealthDailyLogsCompanion.insert(
+                ownerRef: ownerRef,
                 id: id,
                 date: date,
                 caloriesConsumed: caloriesConsumed,
@@ -30949,6 +31520,7 @@ typedef $$EducationProfilesTableProcessedTableManager =
     >;
 typedef $$CoursesTableCreateCompanionBuilder =
     CoursesCompanion Function({
+      Value<String> ownerRef,
       required String id,
       required String name,
       required String type,
@@ -30964,6 +31536,7 @@ typedef $$CoursesTableCreateCompanionBuilder =
     });
 typedef $$CoursesTableUpdateCompanionBuilder =
     CoursesCompanion Function({
+      Value<String> ownerRef,
       Value<String> id,
       Value<String> name,
       Value<String> type,
@@ -31028,6 +31601,11 @@ class $$CoursesTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  ColumnFilters<String> get ownerRef => $composableBuilder(
+    column: $table.ownerRef,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<String> get id => $composableBuilder(
     column: $table.id,
     builder: (column) => ColumnFilters(column),
@@ -31143,6 +31721,11 @@ class $$CoursesTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  ColumnOrderings<String> get ownerRef => $composableBuilder(
+    column: $table.ownerRef,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get id => $composableBuilder(
     column: $table.id,
     builder: (column) => ColumnOrderings(column),
@@ -31208,6 +31791,9 @@ class $$CoursesTableAnnotationComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  GeneratedColumn<String> get ownerRef =>
+      $composableBuilder(column: $table.ownerRef, builder: (column) => column);
+
   GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
 
@@ -31327,6 +31913,7 @@ class $$CoursesTableTableManager
               $$CoursesTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
+                Value<String> ownerRef = const Value.absent(),
                 Value<String> id = const Value.absent(),
                 Value<String> name = const Value.absent(),
                 Value<String> type = const Value.absent(),
@@ -31340,6 +31927,7 @@ class $$CoursesTableTableManager
                 Value<DateTime?> deletedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => CoursesCompanion(
+                ownerRef: ownerRef,
                 id: id,
                 name: name,
                 type: type,
@@ -31355,6 +31943,7 @@ class $$CoursesTableTableManager
               ),
           createCompanionCallback:
               ({
+                Value<String> ownerRef = const Value.absent(),
                 required String id,
                 required String name,
                 required String type,
@@ -31368,6 +31957,7 @@ class $$CoursesTableTableManager
                 Value<DateTime?> deletedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => CoursesCompanion.insert(
+                ownerRef: ownerRef,
                 id: id,
                 name: name,
                 type: type,
@@ -34609,6 +35199,7 @@ typedef $$SubscriptionsTableProcessedTableManager =
     >;
 typedef $$PhysicalAssetsTableCreateCompanionBuilder =
     PhysicalAssetsCompanion Function({
+      Value<String> ownerRef,
       required String id,
       required String name,
       Value<String> kind,
@@ -34630,6 +35221,7 @@ typedef $$PhysicalAssetsTableCreateCompanionBuilder =
     });
 typedef $$PhysicalAssetsTableUpdateCompanionBuilder =
     PhysicalAssetsCompanion Function({
+      Value<String> ownerRef,
       Value<String> id,
       Value<String> name,
       Value<String> kind,
@@ -34712,6 +35304,11 @@ class $$PhysicalAssetsTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  ColumnFilters<String> get ownerRef => $composableBuilder(
+    column: $table.ownerRef,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<String> get id => $composableBuilder(
     column: $table.id,
     builder: (column) => ColumnFilters(column),
@@ -34858,6 +35455,11 @@ class $$PhysicalAssetsTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  ColumnOrderings<String> get ownerRef => $composableBuilder(
+    column: $table.ownerRef,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get id => $composableBuilder(
     column: $table.id,
     builder: (column) => ColumnOrderings(column),
@@ -34953,6 +35555,9 @@ class $$PhysicalAssetsTableAnnotationComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  GeneratedColumn<String> get ownerRef =>
+      $composableBuilder(column: $table.ownerRef, builder: (column) => column);
+
   GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
 
@@ -35098,6 +35703,7 @@ class $$PhysicalAssetsTableTableManager
               $$PhysicalAssetsTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
+                Value<String> ownerRef = const Value.absent(),
                 Value<String> id = const Value.absent(),
                 Value<String> name = const Value.absent(),
                 Value<String> kind = const Value.absent(),
@@ -35117,6 +35723,7 @@ class $$PhysicalAssetsTableTableManager
                 Value<DateTime?> deletedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => PhysicalAssetsCompanion(
+                ownerRef: ownerRef,
                 id: id,
                 name: name,
                 kind: kind,
@@ -35138,6 +35745,7 @@ class $$PhysicalAssetsTableTableManager
               ),
           createCompanionCallback:
               ({
+                Value<String> ownerRef = const Value.absent(),
                 required String id,
                 required String name,
                 Value<String> kind = const Value.absent(),
@@ -35157,6 +35765,7 @@ class $$PhysicalAssetsTableTableManager
                 Value<DateTime?> deletedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => PhysicalAssetsCompanion.insert(
+                ownerRef: ownerRef,
                 id: id,
                 name: name,
                 kind: kind,
@@ -36595,6 +37204,7 @@ typedef $$LifeProfilesTableProcessedTableManager =
     >;
 typedef $$LongTermGoalsTableCreateCompanionBuilder =
     LongTermGoalsCompanion Function({
+      Value<String> ownerRef,
       required String id,
       required String horizon,
       Value<String> title,
@@ -36610,6 +37220,7 @@ typedef $$LongTermGoalsTableCreateCompanionBuilder =
     });
 typedef $$LongTermGoalsTableUpdateCompanionBuilder =
     LongTermGoalsCompanion Function({
+      Value<String> ownerRef,
       Value<String> id,
       Value<String> horizon,
       Value<String> title,
@@ -36663,6 +37274,11 @@ class $$LongTermGoalsTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  ColumnFilters<String> get ownerRef => $composableBuilder(
+    column: $table.ownerRef,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<String> get id => $composableBuilder(
     column: $table.id,
     builder: (column) => ColumnFilters(column),
@@ -36753,6 +37369,11 @@ class $$LongTermGoalsTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  ColumnOrderings<String> get ownerRef => $composableBuilder(
+    column: $table.ownerRef,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get id => $composableBuilder(
     column: $table.id,
     builder: (column) => ColumnOrderings(column),
@@ -36818,6 +37439,9 @@ class $$LongTermGoalsTableAnnotationComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  GeneratedColumn<String> get ownerRef =>
+      $composableBuilder(column: $table.ownerRef, builder: (column) => column);
+
   GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
 
@@ -36915,6 +37539,7 @@ class $$LongTermGoalsTableTableManager
               $$LongTermGoalsTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
+                Value<String> ownerRef = const Value.absent(),
                 Value<String> id = const Value.absent(),
                 Value<String> horizon = const Value.absent(),
                 Value<String> title = const Value.absent(),
@@ -36928,6 +37553,7 @@ class $$LongTermGoalsTableTableManager
                 Value<DateTime?> deletedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => LongTermGoalsCompanion(
+                ownerRef: ownerRef,
                 id: id,
                 horizon: horizon,
                 title: title,
@@ -36943,6 +37569,7 @@ class $$LongTermGoalsTableTableManager
               ),
           createCompanionCallback:
               ({
+                Value<String> ownerRef = const Value.absent(),
                 required String id,
                 required String horizon,
                 Value<String> title = const Value.absent(),
@@ -36956,6 +37583,7 @@ class $$LongTermGoalsTableTableManager
                 Value<DateTime?> deletedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => LongTermGoalsCompanion.insert(
+                ownerRef: ownerRef,
                 id: id,
                 horizon: horizon,
                 title: title,
@@ -37402,6 +38030,7 @@ typedef $$GoalProgressLogsTableProcessedTableManager =
     >;
 typedef $$DailyAlignmentLogsTableCreateCompanionBuilder =
     DailyAlignmentLogsCompanion Function({
+      Value<String> ownerRef,
       required String id,
       required String date,
       required double alignmentScore,
@@ -37412,6 +38041,7 @@ typedef $$DailyAlignmentLogsTableCreateCompanionBuilder =
     });
 typedef $$DailyAlignmentLogsTableUpdateCompanionBuilder =
     DailyAlignmentLogsCompanion Function({
+      Value<String> ownerRef,
       Value<String> id,
       Value<String> date,
       Value<double> alignmentScore,
@@ -37430,6 +38060,11 @@ class $$DailyAlignmentLogsTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  ColumnFilters<String> get ownerRef => $composableBuilder(
+    column: $table.ownerRef,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<String> get id => $composableBuilder(
     column: $table.id,
     builder: (column) => ColumnFilters(column),
@@ -37470,6 +38105,11 @@ class $$DailyAlignmentLogsTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  ColumnOrderings<String> get ownerRef => $composableBuilder(
+    column: $table.ownerRef,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get id => $composableBuilder(
     column: $table.id,
     builder: (column) => ColumnOrderings(column),
@@ -37510,6 +38150,9 @@ class $$DailyAlignmentLogsTableAnnotationComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  GeneratedColumn<String> get ownerRef =>
+      $composableBuilder(column: $table.ownerRef, builder: (column) => column);
+
   GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
 
@@ -37571,6 +38214,7 @@ class $$DailyAlignmentLogsTableTableManager
               ),
           updateCompanionCallback:
               ({
+                Value<String> ownerRef = const Value.absent(),
                 Value<String> id = const Value.absent(),
                 Value<String> date = const Value.absent(),
                 Value<double> alignmentScore = const Value.absent(),
@@ -37579,6 +38223,7 @@ class $$DailyAlignmentLogsTableTableManager
                 Value<DateTime?> deletedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => DailyAlignmentLogsCompanion(
+                ownerRef: ownerRef,
                 id: id,
                 date: date,
                 alignmentScore: alignmentScore,
@@ -37589,6 +38234,7 @@ class $$DailyAlignmentLogsTableTableManager
               ),
           createCompanionCallback:
               ({
+                Value<String> ownerRef = const Value.absent(),
                 required String id,
                 required String date,
                 required double alignmentScore,
@@ -37597,6 +38243,7 @@ class $$DailyAlignmentLogsTableTableManager
                 Value<DateTime?> deletedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => DailyAlignmentLogsCompanion.insert(
+                ownerRef: ownerRef,
                 id: id,
                 date: date,
                 alignmentScore: alignmentScore,
@@ -37647,6 +38294,7 @@ typedef $$DailyAlignmentLogsTableProcessedTableManager =
     >;
 typedef $$RoutinesTableCreateCompanionBuilder =
     RoutinesCompanion Function({
+      Value<String> ownerRef,
       required String id,
       required String moduleType,
       required String name,
@@ -37663,6 +38311,7 @@ typedef $$RoutinesTableCreateCompanionBuilder =
     });
 typedef $$RoutinesTableUpdateCompanionBuilder =
     RoutinesCompanion Function({
+      Value<String> ownerRef,
       Value<String> id,
       Value<String> moduleType,
       Value<String> name,
@@ -37710,6 +38359,11 @@ class $$RoutinesTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  ColumnFilters<String> get ownerRef => $composableBuilder(
+    column: $table.ownerRef,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<String> get id => $composableBuilder(
     column: $table.id,
     builder: (column) => ColumnFilters(column),
@@ -37805,6 +38459,11 @@ class $$RoutinesTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  ColumnOrderings<String> get ownerRef => $composableBuilder(
+    column: $table.ownerRef,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get id => $composableBuilder(
     column: $table.id,
     builder: (column) => ColumnOrderings(column),
@@ -37875,6 +38534,9 @@ class $$RoutinesTableAnnotationComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  GeneratedColumn<String> get ownerRef =>
+      $composableBuilder(column: $table.ownerRef, builder: (column) => column);
+
   GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
 
@@ -37975,6 +38637,7 @@ class $$RoutinesTableTableManager
               $$RoutinesTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
+                Value<String> ownerRef = const Value.absent(),
                 Value<String> id = const Value.absent(),
                 Value<String> moduleType = const Value.absent(),
                 Value<String> name = const Value.absent(),
@@ -37989,6 +38652,7 @@ class $$RoutinesTableTableManager
                 Value<DateTime?> deletedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => RoutinesCompanion(
+                ownerRef: ownerRef,
                 id: id,
                 moduleType: moduleType,
                 name: name,
@@ -38005,6 +38669,7 @@ class $$RoutinesTableTableManager
               ),
           createCompanionCallback:
               ({
+                Value<String> ownerRef = const Value.absent(),
                 required String id,
                 required String moduleType,
                 required String name,
@@ -38019,6 +38684,7 @@ class $$RoutinesTableTableManager
                 Value<DateTime?> deletedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => RoutinesCompanion.insert(
+                ownerRef: ownerRef,
                 id: id,
                 moduleType: moduleType,
                 name: name,
@@ -39389,6 +40055,7 @@ typedef $$ProgramDaysTableProcessedTableManager =
     >;
 typedef $$ProgramEnrollmentsTableCreateCompanionBuilder =
     ProgramEnrollmentsCompanion Function({
+      Value<String> ownerRef,
       required String id,
       required String programId,
       required String startDate,
@@ -39401,6 +40068,7 @@ typedef $$ProgramEnrollmentsTableCreateCompanionBuilder =
     });
 typedef $$ProgramEnrollmentsTableUpdateCompanionBuilder =
     ProgramEnrollmentsCompanion Function({
+      Value<String> ownerRef,
       Value<String> id,
       Value<String> programId,
       Value<String> startDate,
@@ -39452,6 +40120,11 @@ class $$ProgramEnrollmentsTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  ColumnFilters<String> get ownerRef => $composableBuilder(
+    column: $table.ownerRef,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<String> get id => $composableBuilder(
     column: $table.id,
     builder: (column) => ColumnFilters(column),
@@ -39520,6 +40193,11 @@ class $$ProgramEnrollmentsTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  ColumnOrderings<String> get ownerRef => $composableBuilder(
+    column: $table.ownerRef,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get id => $composableBuilder(
     column: $table.id,
     builder: (column) => ColumnOrderings(column),
@@ -39588,6 +40266,9 @@ class $$ProgramEnrollmentsTableAnnotationComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  GeneratedColumn<String> get ownerRef =>
+      $composableBuilder(column: $table.ownerRef, builder: (column) => column);
+
   GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
 
@@ -39668,6 +40349,7 @@ class $$ProgramEnrollmentsTableTableManager
               ),
           updateCompanionCallback:
               ({
+                Value<String> ownerRef = const Value.absent(),
                 Value<String> id = const Value.absent(),
                 Value<String> programId = const Value.absent(),
                 Value<String> startDate = const Value.absent(),
@@ -39678,6 +40360,7 @@ class $$ProgramEnrollmentsTableTableManager
                 Value<DateTime?> deletedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ProgramEnrollmentsCompanion(
+                ownerRef: ownerRef,
                 id: id,
                 programId: programId,
                 startDate: startDate,
@@ -39690,6 +40373,7 @@ class $$ProgramEnrollmentsTableTableManager
               ),
           createCompanionCallback:
               ({
+                Value<String> ownerRef = const Value.absent(),
                 required String id,
                 required String programId,
                 required String startDate,
@@ -39700,6 +40384,7 @@ class $$ProgramEnrollmentsTableTableManager
                 Value<DateTime?> deletedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ProgramEnrollmentsCompanion.insert(
+                ownerRef: ownerRef,
                 id: id,
                 programId: programId,
                 startDate: startDate,
@@ -39783,6 +40468,7 @@ typedef $$ProgramEnrollmentsTableProcessedTableManager =
     >;
 typedef $$DailyEntriesTableCreateCompanionBuilder =
     DailyEntriesCompanion Function({
+      Value<String> ownerRef,
       required String id,
       required String date,
       required bool hasHealthEntry,
@@ -39796,6 +40482,7 @@ typedef $$DailyEntriesTableCreateCompanionBuilder =
     });
 typedef $$DailyEntriesTableUpdateCompanionBuilder =
     DailyEntriesCompanion Function({
+      Value<String> ownerRef,
       Value<String> id,
       Value<String> date,
       Value<bool> hasHealthEntry,
@@ -39817,6 +40504,11 @@ class $$DailyEntriesTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  ColumnFilters<String> get ownerRef => $composableBuilder(
+    column: $table.ownerRef,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<String> get id => $composableBuilder(
     column: $table.id,
     builder: (column) => ColumnFilters(column),
@@ -39872,6 +40564,11 @@ class $$DailyEntriesTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  ColumnOrderings<String> get ownerRef => $composableBuilder(
+    column: $table.ownerRef,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get id => $composableBuilder(
     column: $table.id,
     builder: (column) => ColumnOrderings(column),
@@ -39927,6 +40624,9 @@ class $$DailyEntriesTableAnnotationComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  GeneratedColumn<String> get ownerRef =>
+      $composableBuilder(column: $table.ownerRef, builder: (column) => column);
+
   GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
 
@@ -39994,6 +40694,7 @@ class $$DailyEntriesTableTableManager
               $$DailyEntriesTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
+                Value<String> ownerRef = const Value.absent(),
                 Value<String> id = const Value.absent(),
                 Value<String> date = const Value.absent(),
                 Value<bool> hasHealthEntry = const Value.absent(),
@@ -40005,6 +40706,7 @@ class $$DailyEntriesTableTableManager
                 Value<DateTime?> deletedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => DailyEntriesCompanion(
+                ownerRef: ownerRef,
                 id: id,
                 date: date,
                 hasHealthEntry: hasHealthEntry,
@@ -40018,6 +40720,7 @@ class $$DailyEntriesTableTableManager
               ),
           createCompanionCallback:
               ({
+                Value<String> ownerRef = const Value.absent(),
                 required String id,
                 required String date,
                 required bool hasHealthEntry,
@@ -40029,6 +40732,7 @@ class $$DailyEntriesTableTableManager
                 Value<DateTime?> deletedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => DailyEntriesCompanion.insert(
+                ownerRef: ownerRef,
                 id: id,
                 date: date,
                 hasHealthEntry: hasHealthEntry,
@@ -41489,6 +42193,7 @@ typedef $$TodayCardConfigsTableProcessedTableManager =
     >;
 typedef $$WeeklySummariesTableCreateCompanionBuilder =
     WeeklySummariesCompanion Function({
+      Value<String> ownerRef,
       required String id,
       required String weekStartDate,
       required String weekEndDate,
@@ -41501,6 +42206,7 @@ typedef $$WeeklySummariesTableCreateCompanionBuilder =
     });
 typedef $$WeeklySummariesTableUpdateCompanionBuilder =
     WeeklySummariesCompanion Function({
+      Value<String> ownerRef,
       Value<String> id,
       Value<String> weekStartDate,
       Value<String> weekEndDate,
@@ -41521,6 +42227,11 @@ class $$WeeklySummariesTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  ColumnFilters<String> get ownerRef => $composableBuilder(
+    column: $table.ownerRef,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<String> get id => $composableBuilder(
     column: $table.id,
     builder: (column) => ColumnFilters(column),
@@ -41571,6 +42282,11 @@ class $$WeeklySummariesTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  ColumnOrderings<String> get ownerRef => $composableBuilder(
+    column: $table.ownerRef,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get id => $composableBuilder(
     column: $table.id,
     builder: (column) => ColumnOrderings(column),
@@ -41621,6 +42337,9 @@ class $$WeeklySummariesTableAnnotationComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  GeneratedColumn<String> get ownerRef =>
+      $composableBuilder(column: $table.ownerRef, builder: (column) => column);
+
   GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
 
@@ -41687,6 +42406,7 @@ class $$WeeklySummariesTableTableManager
               $$WeeklySummariesTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
+                Value<String> ownerRef = const Value.absent(),
                 Value<String> id = const Value.absent(),
                 Value<String> weekStartDate = const Value.absent(),
                 Value<String> weekEndDate = const Value.absent(),
@@ -41697,6 +42417,7 @@ class $$WeeklySummariesTableTableManager
                 Value<DateTime?> deletedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => WeeklySummariesCompanion(
+                ownerRef: ownerRef,
                 id: id,
                 weekStartDate: weekStartDate,
                 weekEndDate: weekEndDate,
@@ -41709,6 +42430,7 @@ class $$WeeklySummariesTableTableManager
               ),
           createCompanionCallback:
               ({
+                Value<String> ownerRef = const Value.absent(),
                 required String id,
                 required String weekStartDate,
                 required String weekEndDate,
@@ -41719,6 +42441,7 @@ class $$WeeklySummariesTableTableManager
                 Value<DateTime?> deletedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => WeeklySummariesCompanion.insert(
+                ownerRef: ownerRef,
                 id: id,
                 weekStartDate: weekStartDate,
                 weekEndDate: weekEndDate,
@@ -41765,6 +42488,7 @@ typedef $$WeeklySummariesTableProcessedTableManager =
     >;
 typedef $$MonthlySummariesTableCreateCompanionBuilder =
     MonthlySummariesCompanion Function({
+      Value<String> ownerRef,
       required String id,
       required String month,
       required String aggregatedMetricsJson,
@@ -41776,6 +42500,7 @@ typedef $$MonthlySummariesTableCreateCompanionBuilder =
     });
 typedef $$MonthlySummariesTableUpdateCompanionBuilder =
     MonthlySummariesCompanion Function({
+      Value<String> ownerRef,
       Value<String> id,
       Value<String> month,
       Value<String> aggregatedMetricsJson,
@@ -41795,6 +42520,11 @@ class $$MonthlySummariesTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  ColumnFilters<String> get ownerRef => $composableBuilder(
+    column: $table.ownerRef,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<String> get id => $composableBuilder(
     column: $table.id,
     builder: (column) => ColumnFilters(column),
@@ -41840,6 +42570,11 @@ class $$MonthlySummariesTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  ColumnOrderings<String> get ownerRef => $composableBuilder(
+    column: $table.ownerRef,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get id => $composableBuilder(
     column: $table.id,
     builder: (column) => ColumnOrderings(column),
@@ -41885,6 +42620,9 @@ class $$MonthlySummariesTableAnnotationComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  GeneratedColumn<String> get ownerRef =>
+      $composableBuilder(column: $table.ownerRef, builder: (column) => column);
+
   GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
 
@@ -41948,6 +42686,7 @@ class $$MonthlySummariesTableTableManager
               $$MonthlySummariesTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
+                Value<String> ownerRef = const Value.absent(),
                 Value<String> id = const Value.absent(),
                 Value<String> month = const Value.absent(),
                 Value<String> aggregatedMetricsJson = const Value.absent(),
@@ -41957,6 +42696,7 @@ class $$MonthlySummariesTableTableManager
                 Value<DateTime?> deletedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => MonthlySummariesCompanion(
+                ownerRef: ownerRef,
                 id: id,
                 month: month,
                 aggregatedMetricsJson: aggregatedMetricsJson,
@@ -41968,6 +42708,7 @@ class $$MonthlySummariesTableTableManager
               ),
           createCompanionCallback:
               ({
+                Value<String> ownerRef = const Value.absent(),
                 required String id,
                 required String month,
                 required String aggregatedMetricsJson,
@@ -41977,6 +42718,7 @@ class $$MonthlySummariesTableTableManager
                 Value<DateTime?> deletedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => MonthlySummariesCompanion.insert(
+                ownerRef: ownerRef,
                 id: id,
                 month: month,
                 aggregatedMetricsJson: aggregatedMetricsJson,
@@ -42022,6 +42764,7 @@ typedef $$MonthlySummariesTableProcessedTableManager =
     >;
 typedef $$AlignmentDaysTableCreateCompanionBuilder =
     AlignmentDaysCompanion Function({
+      Value<String> ownerRef,
       required String id,
       required String date,
       required int overallScore,
@@ -42037,6 +42780,7 @@ typedef $$AlignmentDaysTableCreateCompanionBuilder =
     });
 typedef $$AlignmentDaysTableUpdateCompanionBuilder =
     AlignmentDaysCompanion Function({
+      Value<String> ownerRef,
       Value<String> id,
       Value<String> date,
       Value<int> overallScore,
@@ -42060,6 +42804,11 @@ class $$AlignmentDaysTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  ColumnFilters<String> get ownerRef => $composableBuilder(
+    column: $table.ownerRef,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<String> get id => $composableBuilder(
     column: $table.id,
     builder: (column) => ColumnFilters(column),
@@ -42125,6 +42874,11 @@ class $$AlignmentDaysTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  ColumnOrderings<String> get ownerRef => $composableBuilder(
+    column: $table.ownerRef,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get id => $composableBuilder(
     column: $table.id,
     builder: (column) => ColumnOrderings(column),
@@ -42190,6 +42944,9 @@ class $$AlignmentDaysTableAnnotationComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  GeneratedColumn<String> get ownerRef =>
+      $composableBuilder(column: $table.ownerRef, builder: (column) => column);
+
   GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
 
@@ -42265,6 +43022,7 @@ class $$AlignmentDaysTableTableManager
               $$AlignmentDaysTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
+                Value<String> ownerRef = const Value.absent(),
                 Value<String> id = const Value.absent(),
                 Value<String> date = const Value.absent(),
                 Value<int> overallScore = const Value.absent(),
@@ -42278,6 +43036,7 @@ class $$AlignmentDaysTableTableManager
                 Value<DateTime?> deletedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => AlignmentDaysCompanion(
+                ownerRef: ownerRef,
                 id: id,
                 date: date,
                 overallScore: overallScore,
@@ -42293,6 +43052,7 @@ class $$AlignmentDaysTableTableManager
               ),
           createCompanionCallback:
               ({
+                Value<String> ownerRef = const Value.absent(),
                 required String id,
                 required String date,
                 required int overallScore,
@@ -42306,6 +43066,7 @@ class $$AlignmentDaysTableTableManager
                 Value<DateTime?> deletedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => AlignmentDaysCompanion.insert(
+                ownerRef: ownerRef,
                 id: id,
                 date: date,
                 overallScore: overallScore,

@@ -2,7 +2,8 @@
 -- after 30 days, but never the newest run nor the newest successful run of a job: the job
 -- alarms read both (20261223100000). Synthetic rows of job ids no real job has, disposable
 -- LOCAL database; everything is ROLLED BACK. Where pg_cron is missing, a stand-in table with
--- the columns the job reads is created inside the transaction.
+-- the columns the job reads and the rights and row policy of pg_cron is created inside the
+-- transaction.
 -- tool/ci_local_extra.sh finds supabase/tests/*.sql itself.
 --
 -- Measured:
@@ -13,7 +14,10 @@
 --   (c) the count of overdue rows sees what the job will take, and nothing after it;
 --   (d) a batch of one takes the oldest; a repeat changes nothing;
 --   (e) the overdue alarm waits the time of its rule after watched_since;
---   (f) without the right to delete in the run log the job answers null and goes on.
+--   (f) where its owner cannot clean the whole run log (no right to delete, or only the right
+--       of PUBLIC under the row policy of pg_cron) the job answers null, takes no row of the
+--       log and goes on, and the count says null so the alarm opens (job and count are handed
+--       to a role of the test; no trigger, no owner change on the platform's table).
 \set ON_ERROR_STOP on
 begin;
 
@@ -23,7 +27,12 @@ begin
     create schema if not exists cron;
     create table cron.job_run_details (
       jobid bigint, runid bigserial primary key, command text, status text,
-      start_time timestamptz, end_time timestamptz);
+      start_time timestamptz, end_time timestamptz, username text);
+    -- with the rights and the row policy pg_cron gives its own table
+    grant select, delete on cron.job_run_details to public;
+    alter table cron.job_run_details enable row level security;
+    create policy cron_job_run_details_policy on cron.job_run_details
+      using (username operator(pg_catalog.=) current_user);
   end if;
 end $$;
 -- Only the rows of this file count (rolled back with the rest).
@@ -69,15 +78,62 @@ begin
   assert m.firing and m.amount >= 2, '(e) no alarm once the time is over: ' || m::text;
 end $$;
 
--- (f) Where the owner of the job may not delete in the run log, the other kinds still go:
---     the answer says null for the log and its rows stay. A trigger raises the error the
---     missing right would raise.
-create function public.l2140_refuse_for_test() returns trigger language plpgsql as $f$
+-- (f) Where the owner of the job cannot clean the whole run log, the other kinds still go: the
+--     answer says null for the log, no row of it goes, and the count of overdue rows says null
+--     for it, so the alarm opens instead of reading the log as clean. The owner can fall short
+--     in two ways: no right to delete there (or none on its schema), or only the right pg_cron
+--     gives PUBLIC, under its row policy, which shows a role only the runs under its own user
+--     name, so that a delete takes zero rows instead of failing. The run log belongs to the
+--     platform where pg_cron is real (no trigger or owner change there), so the job and the
+--     count are handed for this case to a role of the test that holds the rights of every other
+--     kind but in the run log no more than PUBLIC holds there and, where postgres may pass
+--     them on, SELECT and UPDATE, and handed back. One overdue run carries the user name
+--     of that role: a prune of only what the policy shows would take it.
+create role l2140_no_prune nologin;
+grant l2140_no_prune to current_user;
+grant usage on schema public, mcp_private, ai_gateway_private to l2140_no_prune;
+grant create on schema public to l2140_no_prune;
+grant select, insert, update, delete on all tables in schema public, mcp_private, ai_gateway_private
+  to l2140_no_prune;
+grant execute on all functions in schema public to l2140_no_prune;
+insert into cron.job_run_details (jobid, runid, command, status, start_time, end_time, username) values
+  (9140005, 914000010, 'j5-own-old', 'succeeded', now() - interval '40 days 1 minute', now() - interval '40 days',
+   'l2140_no_prune'),
+  (9140005, 914000011, 'j5-own-newest', 'succeeded', now() - interval '61 minutes', now() - interval '1 hour',
+   'l2140_no_prune');
+do $$
+declare
+  purge_owner regrole := (select p.proowner::regrole from pg_catalog.pg_proc p
+                           where p.oid = 'public.purge_expired_server_records(integer)'::regprocedure);
+  count_owner regrole := (select p.proowner::regrole from pg_catalog.pg_proc p
+                           where p.oid = 'public.server_records_overdue(interval)'::regprocedure);
+  policed boolean;
 begin
-  raise exception 'refused for the test' using errcode = 'insufficient_privilege';
-end $f$;
-create trigger l2140_refuse before delete on cron.job_run_details
-  for each row execute function public.l2140_refuse_for_test();
+  perform pg_catalog.set_config('l2140.purge_owner', purge_owner::text, true);
+  perform pg_catalog.set_config('l2140.count_owner', count_owner::text, true);
+  begin
+    grant usage on schema cron to l2140_no_prune;
+    -- UPDATE too: the selection of the job locks its rows, so the role could prune if the
+    -- job trusted the rights alone.
+    grant select, update on cron.job_run_details to l2140_no_prune;
+  exception when insufficient_privilege then
+    null;
+  end;
+  -- Row security binds the role where it is on, the role does not own the table and may not
+  -- bypass it.
+  select c.relrowsecurity and c.relowner <> r.oid and not r.rolbypassrls into policed
+    from pg_catalog.pg_class c, pg_catalog.pg_roles r
+   where c.oid = 'cron.job_run_details'::regclass and r.rolname = 'l2140_no_prune';
+  if pg_catalog.has_table_privilege('l2140_no_prune', 'cron.job_run_details', 'DELETE') and not policed then
+    raise exception '(f) the test role may delete every row of the run log';
+  end if;
+  raise notice '(f) runs with: %; may read the run log: %',
+    case when policed then 'row security of the run log' else 'no right to delete' end,
+    pg_catalog.has_schema_privilege('l2140_no_prune', 'cron', 'USAGE')
+    and pg_catalog.has_table_privilege('l2140_no_prune', 'cron.job_run_details', 'SELECT');
+end $$;
+alter function public.purge_expired_server_records(integer) owner to l2140_no_prune;
+alter function public.server_records_overdue(interval) owner to l2140_no_prune;
 set local role service_role;
 do $$
 declare
@@ -85,14 +141,55 @@ declare
 begin
   got := public.purge_expired_server_records(1);
   assert got ? 'cron_run_details' and got -> 'cron_run_details' = 'null'::jsonb, '(f) answer: ' || got::text;
-  assert jsonb_typeof(got -> 'ai_requests') = 'number', '(f) the other kinds stopped: ' || got::text;
+  assert (select count(*) from jsonb_each(got) e
+           where e.key <> 'cron_run_details' and jsonb_typeof(e.value) <> 'number') = 0
+     and (select count(*) from jsonb_each(got)) > 1,
+    '(f) the other kinds stopped: ' || got::text;
+  assert (select count(*) from public.server_records_overdue(interval '0') o
+           where o.kind = 'cron_run_details' and o.overdue is null) = 1,
+    '(f) the count reads the log as known: '
+    || (select string_agg(o.overdue::text, ' ') from public.server_records_overdue(interval '0') o
+         where o.kind = 'cron_run_details');
 end $$;
 reset role;
-drop trigger l2140_refuse on cron.job_run_details;
+do $$
+declare
+  r ops_private.rules;
+  m record;
+begin
+  select * into r from ops_private.rules where kind = 'retention_overdue' and subject = 'server-records';
+  r.watched_since := now() - r.limit_time - interval '1 minute';
+  r.limit_count := 1000000;
+  select * into m from ops_private.measure(r);
+  assert m.firing, '(f) no alarm while the run log cannot be counted: ' || m::text;
+end $$;
+-- Without any right on the schema of the run log the lookup itself is refused: still null.
+revoke all on schema cron from l2140_no_prune;
+set local role service_role;
+do $$
+declare
+  got jsonb;
+begin
+  assert not pg_catalog.has_schema_privilege('l2140_no_prune', 'cron', 'USAGE'), '(f) schema still open';
+  got := public.purge_expired_server_records(1);
+  assert got -> 'cron_run_details' = 'null'::jsonb, '(f) answer without the schema: ' || got::text;
+  assert (select count(*) from public.server_records_overdue(interval '0') o
+           where o.kind = 'cron_run_details' and o.overdue is null) = 1,
+    '(f) the count without the schema reads the log as known';
+end $$;
+reset role;
 do $$
 begin
-  assert (select count(*) from cron.job_run_details where jobid between 9140001 and 9140004) = 9, '(f) rows went';
+  execute format('alter function public.purge_expired_server_records(integer) owner to %s',
+                 pg_catalog.current_setting('l2140.purge_owner'));
+  execute format('alter function public.server_records_overdue(interval) owner to %s',
+                 pg_catalog.current_setting('l2140.count_owner'));
 end $$;
+do $$
+begin
+  assert (select count(*) from cron.job_run_details where jobid between 9140001 and 9140005) = 11, '(f) rows went';
+end $$;
+delete from cron.job_run_details where jobid = 9140005;
 
 set local role service_role;
 do $$

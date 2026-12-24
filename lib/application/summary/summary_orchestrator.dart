@@ -1,6 +1,8 @@
 import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart';
 
+import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/data/database/owned_rows.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/repositories/summary_repository.dart';
 import 'package:lifeos/domain/summary/summary_recompute_runner.dart';
@@ -70,6 +72,8 @@ class SummaryOrchestrator implements SummaryRecomputeRunner {
   }
 
   Future<void> _recompute(Set<String> targetWeeks) async {
+    // A summary is written only for the account whose records it is made of.
+    final generation = ScopeService.generation;
     try {
       final affectedMonths = <String>{};
 
@@ -94,29 +98,29 @@ class SummaryOrchestrator implements SummaryRecomputeRunner {
         // haftalık sayıya katmaya devam ediyordu. Somut vaka: bir rutini
         // 5 gün işaretleyip rutini silen kullanıcıya `/weekly` hâlâ
         // "Alışkanlık tamamlama %100" diyordu.
-        final healthLogs = await (_db.select(_db.healthDailyLogs)
+        final healthLogs = await (_db.selectOwn(_db.healthDailyLogs)
               ..where((t) =>
                   t.date.isBetweenValues(logsQueryStart, logsQueryEnd) &
                   t.deletedAt.isNull()))
             .get();
-        final studyLogs = await (_db.select(_db.studyDailyLogs)
+        final studyLogs = await (_db.selectOwn(_db.studyDailyLogs)
               ..where((t) =>
                   t.date.isBetweenValues(logsQueryStart, logsQueryEnd) &
                   t.deletedAt.isNull()))
             .get();
-        final routineLogs = await (_db.select(_db.routineLogs)
+        final routineLogs = await (_db.selectOwn(_db.routineLogs)
               ..where((t) =>
                   t.date.isBetweenValues(logsQueryStart, logsQueryEnd) &
                   t.deletedAt.isNull()))
             .get();
-        final dailyEntries = await (_db.select(_db.dailyEntries)
+        final dailyEntries = await (_db.selectOwn(_db.dailyEntries)
               ..where((t) =>
                   t.date.isBetweenValues(logsQueryStart, logsQueryEnd) &
                   t.deletedAt.isNull()))
             .get();
         // v2 L-044: hizalama günleri de haftalık özete girer — `/weekly`
         // "Hizalama" kartının kaynağı budur.
-        final alignmentDays = await (_db.select(_db.alignmentDays)
+        final alignmentDays = await (_db.selectOwn(_db.alignmentDays)
               ..where((t) =>
                   t.date.isBetweenValues(logsQueryStart, logsQueryEnd) &
                   t.deletedAt.isNull()))
@@ -177,6 +181,7 @@ class SummaryOrchestrator implements SummaryRecomputeRunner {
         if (!hasAnySource && existingWeek == null) continue;
 
         if (existingWeek?.sourceVersionHash != newWeek.sourceVersionHash) {
+          if (ScopeService.generation != generation) return;
           await _summaryRepo.upsertWeeklySummary(newWeek);
           // v2 L-078: ay ataması artık GÜN-BAZLI. Bir hafta iki aya
           // yayılabilir (31 Ağustos'ta başlayan hafta Eylül günleri taşır) →
@@ -211,6 +216,7 @@ class SummaryOrchestrator implements SummaryRecomputeRunner {
   /// gün-bazlı içerikle üzerine yazılır — ayrı bir veri migrasyonu gerekmez.
   @override
   Future<void> recomputeMonth(String month) async {
+    final generation = ScopeService.generation;
     final parts = month.split('-');
     final year = int.tryParse(parts.first);
     final m = parts.length > 1 ? int.tryParse(parts[1]) : null;
@@ -226,23 +232,23 @@ class SummaryOrchestrator implements SummaryRecomputeRunner {
     final endStr = fmt(last);
 
     // Haftalık kolla AYNI filtre disiplini: soft-delete dışarıda (L-044).
-    final healthLogs = await (_db.select(_db.healthDailyLogs)
+    final healthLogs = await (_db.selectOwn(_db.healthDailyLogs)
           ..where((t) =>
               t.date.isBetweenValues(startStr, endStr) & t.deletedAt.isNull()))
         .get();
-    final studyLogs = await (_db.select(_db.studyDailyLogs)
+    final studyLogs = await (_db.selectOwn(_db.studyDailyLogs)
           ..where((t) =>
               t.date.isBetweenValues(startStr, endStr) & t.deletedAt.isNull()))
         .get();
-    final routineLogs = await (_db.select(_db.routineLogs)
+    final routineLogs = await (_db.selectOwn(_db.routineLogs)
           ..where((t) =>
               t.date.isBetweenValues(startStr, endStr) & t.deletedAt.isNull()))
         .get();
-    final dailyEntries = await (_db.select(_db.dailyEntries)
+    final dailyEntries = await (_db.selectOwn(_db.dailyEntries)
           ..where((t) =>
               t.date.isBetweenValues(startStr, endStr) & t.deletedAt.isNull()))
         .get();
-    final alignmentDays = await (_db.select(_db.alignmentDays)
+    final alignmentDays = await (_db.selectOwn(_db.alignmentDays)
           ..where((t) =>
               t.date.isBetweenValues(startStr, endStr) & t.deletedAt.isNull()))
         .get();
@@ -290,6 +296,7 @@ class SummaryOrchestrator implements SummaryRecomputeRunner {
     if (!hasAnySource && existingMonth == null) return;
 
     if (existingMonth?.sourceWeekHash != newMonth.sourceWeekHash) {
+      if (ScopeService.generation != generation) return;
       await _summaryRepo.upsertMonthlySummary(newMonth);
     } else if (kDebugMode) {
       print(

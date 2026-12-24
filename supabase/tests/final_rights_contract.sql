@@ -56,6 +56,7 @@ function ai_gateway_private.consent_lock(uuid) caller-rights
 function ai_gateway_private.count_spend() owner-rights
 function ai_gateway_private.estimated_reserve(jsonb,integer) caller-rights service_role
 function mcp_private.copy_is_valid(text[],text,text) caller-rights
+function mcp_private.limit_new_tokens() caller-rights
 function ops_private.accept_rights() owner-rights
 function ops_private.accept_send_job() owner-rights
 function ops_private.alarm_mail_off() owner-rights
@@ -89,7 +90,7 @@ function public.ai_gateway_settle(uuid,uuid,uuid,bigint,text) caller-rights serv
 function public.ai_gateway_settle_usage(uuid,uuid,uuid,jsonb) caller-rights service_role
 function public.ai_gateway_uncertain_review_queue() caller-rights service_role
 function public.consent_record(uuid,jsonb) owner-rights authenticated
-function public.consume_household_invitation(text) owner-rights authenticated service_role
+function public.consume_household_invitation(text) owner-rights service_role
 function public.delete_account_cleanup_step(uuid,text) owner-rights service_role
 function public.encrypted_sync_records_forbid_user_id_change() caller-rights anon authenticated service_role
 function public.encrypted_sync_records_number_change() caller-rights
@@ -260,6 +261,7 @@ trigger spend_counted AFTER INSERT OR UPDATE OF reserved_nano_usd, cost_nano_usd
 trigger subscriptions_reject_stale_notification BEFORE UPDATE ON public.subscriptions FOR EACH ROW EXECUTE FUNCTION public.subscriptions_reject_stale_notification()
 trigger trg_encrypted_sync_records_forbid_user_id_change BEFORE UPDATE ON public.encrypted_sync_records FOR EACH ROW EXECUTE FUNCTION public.encrypted_sync_records_forbid_user_id_change()
 trigger trg_encrypted_sync_records_number_change BEFORE INSERT OR UPDATE ON public.encrypted_sync_records FOR EACH ROW EXECUTE FUNCTION public.encrypted_sync_records_number_change()
+trigger trg_mcp_tokens_limit_new BEFORE INSERT ON mcp_private.tokens FOR EACH ROW EXECUTE FUNCTION mcp_private.limit_new_tokens()
 trigger trg_sync_pairing_sessions_guard BEFORE INSERT OR UPDATE ON public.sync_pairing_sessions FOR EACH ROW EXECUTE FUNCTION public.sync_pairing_sessions_guard()
 trigger trg_sync_recovery_wrappers_guard BEFORE INSERT OR UPDATE ON public.sync_recovery_wrappers FOR EACH ROW EXECUTE FUNCTION public.sync_recovery_wrappers_guard()
 trigger trg_sync_root_claims_guard BEFORE INSERT OR UPDATE ON public.sync_root_claims FOR EACH ROW EXECUTE FUNCTION public.sync_root_claims_guard()

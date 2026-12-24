@@ -80,7 +80,7 @@ void main() {
   test('schema is v25 and the journal tables start empty', () async {
     final db = _open();
     addTearDown(db.close);
-    expect(db.schemaVersion, 25);
+    expect(db.schemaVersion, 26);
     for (final t in ['write_journals', 'write_journal_steps']) {
       final n = await db
           .customSelect('SELECT COUNT(*) AS n FROM $t')
@@ -428,7 +428,7 @@ void main() {
         expect(n.read<int>('n'), 0, reason: t);
       }
       final v = await second.customSelect('PRAGMA user_version').getSingle();
-      expect(v.data.values.single, 25);
+      expect(v.data.values.single, 26);
       expect(await _digest(second), before);
       final idx = await second
           .customSelect(

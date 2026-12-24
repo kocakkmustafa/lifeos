@@ -7117,7 +7117,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String authResetLinkSent(Object email) {
-    return 'Lien de réinitialisation envoyé à $email';
+    return 'Si un compte utilise $email, un lien de réinitialisation est en route.';
   }
 
   @override
@@ -8409,7 +8409,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get authErrorRateLimited =>
-      'Trop de tentatives. Attendez un instant et réessayez.';
+      'Trop de tentatives en peu de temps. Pour protéger les comptes, nous suspendons les nouveaux essais pendant quelques minutes. Vérifiez l\'adresse et le mot de passe, puis réessayez ; un e-mail demandé peut mettre jusqu\'à une heure.';
+
+  @override
+  String get authErrorRateLimitedMail =>
+      'Trop d\'e-mails ont été demandés en peu de temps. Pour protéger les comptes, nous suspendons les nouvelles demandes un moment. Vérifiez votre boîte de réception et vos spams ; vous pourrez demander un nouvel e-mail plus tard, au plus tard dans une heure.';
 
   @override
   String get authErrorEmailUnconfirmed =>
@@ -8447,7 +8451,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String authCheckEmailBody(Object email) {
-    return 'Nous avons envoyé un lien de confirmation à $email. Ouvrez-le pour terminer la création de votre compte.';
+    return 'Si $email peut servir à un nouveau compte, un lien de confirmation est en route. Ouvrez-le pour terminer la création de votre compte. Vous avez déjà un compte avec cette adresse ? Connectez-vous ou réinitialisez votre mot de passe.';
   }
 
   @override
@@ -8459,7 +8463,13 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get authCheckEmailResent => 'E-mail renvoyé.';
+  String get authCheckEmailResent =>
+      'Si cette adresse peut recevoir un lien, il est en route.';
+
+  @override
+  String authCheckEmailUnconfirmedBody(Object email) {
+    return 'Confirmez d\'abord $email : ouvrez le lien de l\'e-mail que nous avons envoyé. S\'il n\'est pas arrivé ou a expiré, demandez-en un nouveau ci-dessous.';
+  }
 
   @override
   String get authCheckEmailChange => 'Utiliser une autre adresse';

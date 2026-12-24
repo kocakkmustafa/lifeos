@@ -233,15 +233,37 @@ final _buyPlan = _re(
   r'(?:al|yaptir|degistir|yenile)m[ae]yi (?:dusunuyor|planliyor|istiyor)\p{L}*',
 );
 
+// Tahmini ya da planlanan şeyi ("a good one", "iyisi") söyleyen, yeni bir şey
+// adı vermeyen sözler.
+final _guessWords = _re(
+  'about|around|probably|maybe|perhaps|roughly|approximately|like|some|or so|'
+  'at least|at most|up to|it|will|would|should|might|be|cost|for|'
+  'yaklasik|asagi yukari|belki|herhalde|tahminen|muhtemelen|civari\\p{L}*|'
+  'falan|filan|kadar|gibi|en az|en fazla|tutar|eder|olur|bin|milyon|'
+  'the|a|an|is|are|they|new|good|decent|nice|cheap\\p{L}*|ones?|quote|'
+  'estimate|price|bir|yeni\\p{L}*|iyi\\p{L}*|guzel\\p{L}*|ucuz\\p{L}*|fiyati',
+);
+
 /// Tutardan ÖNCE söylenen alma planı ("we need to buy a fridge, … 800
-/// dollars"): kendi fiili olmayan tutar harcama değildir. Başka söz ("çok
-/// pahalı", "akşam buluşacağım") kaydı silmez.
+/// dollars") tahmini tutarı harcama olmaktan çıkarır. Neye verildiğini kendi
+/// söyleyen tutar ("need to buy milk, lunch 12 dollars") ayrı bir harcamadır:
+/// plan onu silmez.
 bool capturePlanDenies(String before, String moneyPart) {
-  final m = captureFold(moneyPart);
-  return !_paidVerb.hasMatch(m) &&
-      !_earnedVerb.hasMatch(m) &&
-      _buyPlan.hasMatch(captureFold(before));
+  final plan = captureFold(before);
+  if (!_buyPlan.hasMatch(plan)) return false;
+  var rest = captureFold(moneyPart).replaceAll(_guessWords, ' ');
+  // Planda adı geçen şeyin fiyatı da plandır: "tires …, new tires 600".
+  for (final word in RegExp(r'\p{L}{4,}', unicode: true).allMatches(plan)) {
+    rest = rest.replaceAll(_re(RegExp.escape(word[0]!)), ' ');
+  }
+  return _things(rest) == 0;
 }
+
+/// Alma planından hemen sonra ödendiği söylenmeyen tutar ("need to buy milk,
+/// lunch \$12"): harcama olabilir, planın fiyatı da. Silinmez, sorulur.
+bool capturePlanClouds(String before, String moneyPart) =>
+    _buyPlan.hasMatch(captureFold(before)) &&
+    !_paidVerb.hasMatch(captureFold(moneyPart));
 
 /// Bir parçadaki para sözünün anlamı.
 enum MoneyMeaning { out, income, ask, none }

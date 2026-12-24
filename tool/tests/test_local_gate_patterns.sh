@@ -242,6 +242,8 @@ python3 -I "$ROOT/tool/tests/test_sync_pairing_v2.py" || fail=$((fail + 1))
 python3 -I "$ROOT/tool/tests/test_server_record_retention_locks.py" || fail=$((fail + 1))
 # L2-140: rows past their day open the alarm, the job ends it; its way back ends it too.
 python3 -I "$ROOT/tool/tests/test_server_record_retention_alarm.py" || fail=$((fail + 1))
+# L2-006: an older form of the tracker tables and a fresh build end alike, no row lost.
+python3 -I "$ROOT/tool/tests/test_tracker_forms.py" || fail=$((fail + 1))
 
 echo "test_local_gate_patterns: $pass passed, $fail failed"
 [ "$fail" -eq 0 ]

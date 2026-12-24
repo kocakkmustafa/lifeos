@@ -6887,7 +6887,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String authResetLinkSent(Object email) {
-    return '$email(으)로 재설정 링크를 보냈습니다';
+    return '$email을(를) 쓰는 계정이 있다면 재설정 링크가 곧 도착해요.';
   }
 
   @override
@@ -8128,7 +8128,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get authErrorOffline => '오프라인 상태입니다. 연결을 확인하고 다시 시도하세요.';
 
   @override
-  String get authErrorRateLimited => '시도 횟수가 너무 많습니다. 잠시 기다린 후 다시 시도하세요.';
+  String get authErrorRateLimited =>
+      '짧은 시간에 시도가 너무 많았어요. 계정을 보호하기 위해 몇 분 동안 새 시도를 멈춥니다. 주소와 비밀번호를 확인한 뒤 다시 시도하세요. 요청한 메일은 도착까지 최대 1시간이 걸릴 수 있어요.';
+
+  @override
+  String get authErrorRateLimitedMail =>
+      '짧은 시간에 메일 요청이 너무 많았어요. 계정을 보호하기 위해 잠시 새 요청을 멈춥니다. 받은편지함과 스팸함을 확인하세요. 새 메일은 조금 뒤에, 늦어도 1시간 안에 다시 요청할 수 있어요.';
 
   @override
   String get authErrorEmailUnconfirmed => '로그인하기 전에 이메일을 인증하세요.';
@@ -8161,7 +8166,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String authCheckEmailBody(Object email) {
-    return '$email(으)로 확인 링크를 보냈어요. 링크를 열어 계정 설정을 마치세요.';
+    return '$email(으)로 새 계정을 만들 수 있다면 확인 링크가 곧 도착해요. 링크를 열어 계정 설정을 마치세요. 이 주소로 이미 계정이 있나요? 로그인하거나 비밀번호를 재설정하세요.';
   }
 
   @override
@@ -8173,7 +8178,12 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get authCheckEmailResent => '이메일을 다시 보냈어요.';
+  String get authCheckEmailResent => '이 주소로 링크를 받을 수 있다면 곧 도착해요.';
+
+  @override
+  String authCheckEmailUnconfirmedBody(Object email) {
+    return '먼저 $email을(를) 확인하세요. 보내 드린 메일의 링크를 여세요. 메일이 오지 않았거나 만료되었다면 아래에서 새 링크를 요청하세요.';
+  }
 
   @override
   String get authCheckEmailChange => '다른 주소 사용';

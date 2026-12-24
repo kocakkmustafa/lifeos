@@ -2,6 +2,8 @@ import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
+import 'package:lifeos/app/di/owned_records_provider.dart';
+import 'package:lifeos/data/database/owned_rows.dart';
 import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/features/education/domain/services/study_log_service.dart';
@@ -27,7 +29,7 @@ class StudyPlanService {
 
   /// Kurs id → haftalık planlanan dakika.
   Future<Map<String, int>> loadWeeklyPlan() async {
-    final rows = await (_db.select(_db.studyPrograms)
+    final rows = await (_db.selectOwn(_db.studyPrograms)
           ..where((t) => t.deletedAt.isNull())
           ..where((t) => t.scheduledDay.equals(kWeeklyBucket)))
         .get();
@@ -40,11 +42,11 @@ class StudyPlanService {
   /// Var olmayan kurs id'leri sessizce atlanır (FK ihlali yerine): tablo
   /// `Courses`'a FK'lı.
   Future<int> saveWeeklyPlan(Map<String, int> minutesByCourse) async {
-    final courses = await (_db.select(_db.courses)
+    final courses = await (_db.selectOwn(_db.courses)
           ..where((t) => t.deletedAt.isNull()))
         .get();
     final validIds = {for (final c in courses) c.id};
-    final existing = await (_db.select(_db.studyPrograms)
+    final existing = await (_db.selectOwn(_db.studyPrograms)
           ..where((t) => t.scheduledDay.equals(kWeeklyBucket)))
         .get();
     final idByCourse = {for (final r in existing) r.courseId: r.id};
@@ -57,7 +59,7 @@ class StudyPlanService {
       final rowId = idByCourse[entry.key];
       if (entry.value <= 0) {
         if (rowId != null) {
-          await (_db.update(_db.studyPrograms)
+          await (_db.updateOwn(_db.studyPrograms)
                 ..where((t) => t.id.equals(rowId)))
               .write(StudyProgramsCompanion(
                   deletedAt: Value(now), updatedAt: Value(now)));
@@ -82,9 +84,11 @@ class StudyPlanService {
   }
 }
 
-final studyPlanServiceProvider = Provider<StudyPlanService>(
-  (ref) => StudyPlanService(ref.watch(appDatabaseProvider)),
-);
+final studyPlanServiceProvider = Provider<StudyPlanService>((ref) {
+  // Another person's rows: a list held in memory is old then.
+  ref.watch(ownedRecordsProvider);
+  return StudyPlanService(ref.watch(appDatabaseProvider));
+});
 
 /// Kayıtlı haftalık plan (kurs id → dakika) — ekran açılışında okunur.
 final weeklyStudyPlanProvider = FutureProvider<Map<String, int>>(

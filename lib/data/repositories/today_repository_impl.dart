@@ -1,4 +1,5 @@
 import 'package:drift/drift.dart';
+import 'package:lifeos/data/database/owned_rows.dart';
 import 'package:lifeos/domain/today/repositories/today_repository.dart';
 import 'package:lifeos/data/database/app_database.dart';
 
@@ -10,7 +11,7 @@ class TodayRepositoryImpl implements TodayRepository {
 
   @override
   Future<bool> hasDailyEntryFlag(String date, String module) async {
-    final entries = await (_db.select(_db.dailyEntries)..where((tbl) => tbl.date.equals(date))).get();
+    final entries = await (_db.selectOwn(_db.dailyEntries)..where((tbl) => tbl.date.equals(date))).get();
     if (entries.isEmpty) return false;
     final entry = entries.first;
     switch (module) {
@@ -24,7 +25,7 @@ class TodayRepositoryImpl implements TodayRepository {
 
   @override
   Future<dynamic> getRoutineLog(String routineId, String date) async {
-    final logs = await (_db.select(_db.routineLogs)..where((tbl) => tbl.routineId.equals(routineId) & tbl.date.equals(date))).get();
+    final logs = await (_db.selectOwn(_db.routineLogs)..where((tbl) => tbl.routineId.equals(routineId) & tbl.date.equals(date))).get();
     return logs.isNotEmpty ? logs.first : null;
   }
 

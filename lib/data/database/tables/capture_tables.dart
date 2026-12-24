@@ -53,7 +53,7 @@ class CaptureCandidates extends Table {
   ];
 }
 
-/// LIFE-UX-05d (ADR-D02, kurucu kararı 2026-11-21 "Onayla, şimdi yapılsın") —
+/// LIFE-UX-05d (ADR-D02, karar 2026-11-21 "Onayla, şimdi yapılsın") —
 /// henüz ONAYLANMAMIŞ taslaklar ("Algılandı"). Uygulama kapanınca düşmesin
 /// diye kalıcıdır; ama KAYIT DEĞİLDİR: [CaptureCandidates]'a girmez, hiçbir
 /// özet/sorgu/bakiye bu tabloyu okumaz. Onaylanınca satır silinir ve onaylı

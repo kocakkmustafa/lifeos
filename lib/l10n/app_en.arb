@@ -3138,7 +3138,7 @@
   "todayLifestyleNotesHint": "Anything notable today...",
   "todayLifestyleSave": "Save journal",
   "todayLifestyleSavedSnack": "Lifestyle journal saved",
-  "authResetLinkSent": "Reset link sent to {email}",
+  "authResetLinkSent": "If an account uses {email}, a reset link is on its way.",
   "@authResetLinkSent": {
     "placeholders": {
       "email": {}
@@ -3842,7 +3842,8 @@
   "resetPasswordSuccess": "Your password has been updated.",
   "resetPasswordFailed": "Could not update the password. Please try again.",
   "authErrorOffline": "You're offline. Check your connection and try again.",
-  "authErrorRateLimited": "Too many attempts. Wait a moment and try again.",
+  "authErrorRateLimited": "Too many attempts in a short time. To protect accounts we pause new tries for a few minutes. Check the address and password, then try again; a mail that was asked for may take up to an hour.",
+  "authErrorRateLimitedMail": "Too many mails were asked for in a short time. To protect accounts we pause new requests for a while. Check your inbox and spam folder; you can ask for a new mail later, at the latest in an hour.",
   "authErrorEmailUnconfirmed": "Confirm your email before signing in.",
   "authErrorRecoveryExpired": "This reset link has expired or was already used. Request a new link.",
   "authErrorSessionExpired": "Your session has expired. Sign in again.",
@@ -3852,7 +3853,7 @@
   "authErrorCaptchaFailed": "The security check didn't pass. Try again.",
   "authCaptchaLabel": "Security check",
   "authCheckEmailTitle": "Check your email",
-  "authCheckEmailBody": "We sent a confirmation link to {email}. Open it to finish setting up your account.",
+  "authCheckEmailBody": "If {email} can be used for a new account, a confirmation link is on its way. Open it to finish setting up your account. Already have an account with this address? Sign in or reset your password.",
   "@authCheckEmailBody": {
     "placeholders": {
       "email": {}
@@ -3867,7 +3868,13 @@
       }
     }
   },
-  "authCheckEmailResent": "Email sent again.",
+  "authCheckEmailResent": "If this address can receive a link, it is on its way.",
+  "authCheckEmailUnconfirmedBody": "Confirm {email} first: open the link in the mail we sent. If it did not come or has expired, ask for a new one below.",
+  "@authCheckEmailUnconfirmedBody": {
+    "placeholders": {
+      "email": {}
+    }
+  },
   "authCheckEmailChange": "Use a different address",
   "authLinkWorking": "Opening your link…",
   "@authLinkWorking": {},

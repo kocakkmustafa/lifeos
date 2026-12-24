@@ -7064,7 +7064,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String authResetLinkSent(Object email) {
-    return 'Link resetujący wysłano na $email';
+    return 'Jeśli jakieś konto używa adresu $email, link resetujący jest w drodze.';
   }
 
   @override
@@ -8348,7 +8348,11 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get authErrorRateLimited =>
-      'Za dużo prób. Poczekaj chwilę i spróbuj ponownie.';
+      'Za dużo prób w krótkim czasie. Aby chronić konta, wstrzymujemy nowe próby na kilka minut. Sprawdź adres i hasło, a potem spróbuj ponownie; zamówiony e-mail może dotrzeć nawet po godzinie.';
+
+  @override
+  String get authErrorRateLimitedMail =>
+      'W krótkim czasie zamówiono za dużo e-maili. Aby chronić konta, na jakiś czas wstrzymujemy nowe prośby. Sprawdź skrzynkę odbiorczą i folder spam; o nowy e-mail możesz poprosić później, najpóźniej za godzinę.';
 
   @override
   String get authErrorEmailUnconfirmed =>
@@ -8386,7 +8390,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String authCheckEmailBody(Object email) {
-    return 'Wysłaliśmy link potwierdzający na adres $email. Otwórz go, aby dokończyć zakładanie konta.';
+    return 'Jeśli adres $email może służyć do nowego konta, link potwierdzający jest w drodze. Otwórz go, aby dokończyć zakładanie konta. Masz już konto z tym adresem? Zaloguj się lub zresetuj hasło.';
   }
 
   @override
@@ -8398,7 +8402,13 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
-  String get authCheckEmailResent => 'E-mail wysłano ponownie.';
+  String get authCheckEmailResent =>
+      'Jeśli ten adres może odebrać link, jest on w drodze.';
+
+  @override
+  String authCheckEmailUnconfirmedBody(Object email) {
+    return 'Najpierw potwierdź $email: otwórz link z wysłanego przez nas e-maila. Jeśli nie dotarł albo wygasł, poproś poniżej o nowy.';
+  }
 
   @override
   String get authCheckEmailChange => 'Użyj innego adresu';
