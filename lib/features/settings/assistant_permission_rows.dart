@@ -14,7 +14,6 @@ import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/data/assistant/assistant_permission_store.dart';
 import 'package:lifeos/domain/quick_intent/quick_intent_switch.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
-import 'package:lifeos/shared/design/life_kit.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 import 'package:lifeos/features/settings/appearance_preferences.dart'
     show lifeSwitchTheme;
