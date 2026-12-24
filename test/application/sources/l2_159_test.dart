@@ -101,21 +101,32 @@ void main() {
       expect(r.records.where((x) => x.value == StreaksMark.done), hasLength(1));
     });
 
-    test('the day is the file\'s own day, never made from the UTC time '
-        'stamp; an ISO day is read too; columns found by their names', () async {
-      final r = await readAs(
-        'quantity,entry_type,title,entry_timestamp,entry_date,task_id\n'
-        '0,completed_manually,Walk,2026-12-04T23:30:00.000Z,20261205,t-1\n'
-        '2,completed_manually,Water,2026-12-06T22:10:00.000Z,2026-12-07,t-2\n',
-      );
-      expect(r.error, isNull);
-      expect(
-        [for (final x in r.records) (x.day, x.text)],
-        [('2026-12-05', 'Walk'), ('2026-12-07', 'Water')],
-      );
-      expect(r.records.last.fields['quantity'], 2.0);
-      expect(r.records.last.fields['task_id'], 't-2');
-    });
+    test(
+      'the day is the file\'s own day, never made from the UTC time '
+      'stamp; an ISO day is read too; columns found by their names',
+      () async {
+        final r = await readAs(
+          'quantity,entry_type,title,entry_timestamp,entry_date,task_id,'
+          'category\n'
+          '0,completed_manually,Walk,2026-12-09T12:00:00.000Z,20261205,t-1,\n'
+          '"1,5",completed_manually,Water,2026-12-02T12:00:00.000Z,2026-12-07,'
+          't-2,Health\n',
+        );
+        expect(r.error, isNull);
+        expect(
+          [for (final x in r.records) (x.day, x.text)],
+          [('2026-12-05', 'Walk'), ('2026-12-07', 'Water')],
+        );
+        // A comma decimal is read; every column is kept.
+        expect(r.records.last.fields['quantity'], 1.5);
+        expect(r.records.last.fields['task_id'], 't-2');
+        expect(r.records.last.fields['category'], 'Health');
+        expect(
+          r.records.last.fields['entry_timestamp'],
+          '2026-12-02T12:00:00.000Z',
+        );
+      },
+    );
   });
 
   group('ids', () {
@@ -150,6 +161,17 @@ void main() {
     });
   });
 
+  test('a task renamed in the app keeps its marks known when the file has '
+      'its id', () async {
+    const before =
+        'entry_date,entry_type,title,task_id,quantity\n'
+        '20261205,completed_manually,Run,t-9,0\n';
+    final a = await readAs(before);
+    final b = await readAs(before.replaceFirst(',Run,', ',Running,'));
+    expect(b.records.single.ref.externalId, a.records.single.ref.externalId);
+    expect(b.records.single.text, 'Running');
+  });
+
   group('rows that are no mark, files that are no export', () {
     test('every row that is no mark is counted with its reason', () async {
       final r = await readAs(
@@ -160,7 +182,9 @@ void main() {
         '20261205,x,Read,completed_manually,-3\n'
         '20261205,x,Read\n'
         '20261120,x,Read,completed_manually,0\n'
-        '20261205,x,Read,skipped_auto,0\n',
+        '20261205,x,Read,skipped_auto,0\n'
+        '20261205,x,Read 2, 10,completed_manually,0\n'
+        '20261120,x,Read,completed_auto,0\n',
       );
       expect(r.records, isEmpty);
       expect(
@@ -173,6 +197,9 @@ void main() {
           (6, StreaksReject.badQuantity),
           (7, StreaksReject.tooFewColumns),
           (9, StreaksReject.notMarked),
+          (10, StreaksReject.tooManyColumns),
+          // A row the app filled in outside the period counts as outside.
+          (11, FileRowReject.outsidePeriod),
           (8, FileRowReject.outsidePeriod),
         ],
       );
@@ -210,6 +237,21 @@ void main() {
         SourceCancelFlag(),
       );
       expect(r.error, FileReadError.keyUnavailable);
+    });
+
+    test('a cancelled read gives nothing and says cancelled', () async {
+      final r = await adapter.read(
+        SourceReadRequest(
+          ownerRef: 'owner-a',
+          types: const {kFileHabitCheck},
+          from: _from,
+          to: _to,
+          file: _file(_week),
+        ),
+        SourceCancelFlag()..cancelled = true,
+      );
+      expect(r.cancelled, isTrue);
+      expect(r.records, isEmpty);
     });
   });
 

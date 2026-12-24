@@ -78,18 +78,33 @@ class StreaksAdapter implements SourceAdapter {
 
     final ids = fileRowIds([
       for (final e in parse.entries)
-        [e.taskId, e.task, e.day, e.mark, e.quantity, e.timestamp],
+        // The task's id names the task when the file has one, so a task
+        // renamed in the app keeps its marks known.
+        [
+          e.taskId.isEmpty ? 'title' : 'task',
+          e.taskId.isEmpty ? e.task : e.taskId,
+          e.day,
+          e.mark,
+          e.quantity,
+          e.timestamp,
+        ],
     ], key: key);
     final from = _dayOf(r.from);
     final to = _dayOf(r.to);
     final records = <SourceRecord>[];
+    // A row of a day outside the period is counted as such, whatever else
+    // it is.
+    bool outside(String day) =>
+        day.compareTo(from) < 0 || day.compareTo(to) > 0;
     final rejects = [
       for (final x in parse.rejects)
-        SourceReject(x.line, x.reason, detail: x.detail),
+        x.day != null && outside(x.day!)
+            ? SourceReject(x.line, FileRowReject.outsidePeriod)
+            : SourceReject(x.line, x.reason, detail: x.detail),
     ];
     for (var i = 0; i < parse.entries.length; i++) {
       final e = parse.entries[i];
-      if (e.day.compareTo(from) < 0 || e.day.compareTo(to) > 0) {
+      if (outside(e.day)) {
         rejects.add(SourceReject(e.line, FileRowReject.outsidePeriod));
         continue;
       }
@@ -106,9 +121,11 @@ class StreaksAdapter implements SourceAdapter {
           value: e.mark,
           text: e.task,
           fields: {
+            ...e.other,
             'habit': e.task,
             if (e.taskId.isNotEmpty) 'task_id': e.taskId,
             if (e.quantity != null) 'quantity': e.quantity,
+            if (e.timestamp.isNotEmpty) 'entry_timestamp': e.timestamp,
           },
         ),
       );

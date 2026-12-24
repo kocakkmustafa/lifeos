@@ -31,6 +31,7 @@ abstract final class StreaksError {
 abstract final class StreaksReject {
   static const badDate = 'bad_date';
   static const tooFewColumns = 'too_few_columns';
+  static const tooManyColumns = 'too_many_columns';
   static const noTask = 'no_task';
 
   /// Filled in by the app, not by the person: no success, no miss.
@@ -49,6 +50,7 @@ class StreaksEntry {
     required this.mark,
     required this.quantity,
     required this.timestamp,
+    this.other = const {},
   });
 
   final int line;
@@ -71,13 +73,19 @@ class StreaksEntry {
   /// The row's time stamp as written ('' when none); part of what makes the
   /// row, never read as a day.
   final String timestamp;
+
+  /// Every other named column of the row, kept as written.
+  final Map<String, String> other;
 }
 
 class StreaksRowReject {
-  const StreaksRowReject(this.line, this.reason, {this.detail});
+  const StreaksRowReject(this.line, this.reason, {this.detail, this.day});
   final int line;
   final String reason;
   final String? detail;
+
+  /// The row's day when it has a real one (the period is asked of it).
+  final String? day;
 }
 
 class StreaksParse {
@@ -128,6 +136,7 @@ StreaksParse parseStreaks(String text) {
   if (dayCol < 0 || typeCol < 0 || (titleCol < 0 && idCol < 0)) {
     return const StreaksParse(error: StreaksError.wrongFormat);
   }
+  final used = {dayCol, typeCol, titleCol, idCol, stampCol, qtyCol};
   final need = [dayCol, typeCol].reduce((a, b) => a > b ? a : b);
   String cell(List<String> c, int i) =>
       i < 0 || i >= c.length ? '' : c[i].trim();
@@ -138,6 +147,12 @@ StreaksParse parseStreaks(String text) {
     final c = l.cells;
     if (c.length <= need) {
       rejects.add(StreaksRowReject(l.line, StreaksReject.tooFewColumns));
+      continue;
+    }
+    // A cell past the header (a title with a comma, not quoted) would shift
+    // the row: counted, never read.
+    if (c.skip(head.length).any((x) => x.trim().isNotEmpty)) {
+      rejects.add(StreaksRowReject(l.line, StreaksReject.tooManyColumns));
       continue;
     }
     final day = streaksDay(c[dayCol]);
@@ -154,7 +169,7 @@ StreaksParse parseStreaks(String text) {
     final task = cell(c, titleCol);
     final taskId = cell(c, idCol);
     if (task.isEmpty && taskId.isEmpty) {
-      rejects.add(StreaksRowReject(l.line, StreaksReject.noTask));
+      rejects.add(StreaksRowReject(l.line, StreaksReject.noTask, day: day));
       continue;
     }
     final name = task.isEmpty ? taskId : task;
@@ -169,6 +184,7 @@ StreaksParse parseStreaks(String text) {
           l.line,
           StreaksReject.notMarked,
           detail: '$name: $type',
+          day: day,
         ),
       );
       continue;
@@ -179,6 +195,7 @@ StreaksParse parseStreaks(String text) {
           l.line,
           StreaksReject.unknownValue,
           detail: '$name: ${c[typeCol].trim()}',
+          day: day,
         ),
       );
       continue;
@@ -186,13 +203,16 @@ StreaksParse parseStreaks(String text) {
     final rawQty = cell(c, qtyCol);
     double? qty;
     if (rawQty.isNotEmpty) {
-      qty = double.tryParse(rawQty);
+      qty = double.tryParse(
+        rawQty.contains('.') ? rawQty : rawQty.replaceFirst(',', '.'),
+      );
       if (qty == null || qty.isNaN || qty.isInfinite || qty < 0) {
         rejects.add(
           StreaksRowReject(
             l.line,
             StreaksReject.badQuantity,
             detail: '$name: $rawQty',
+            day: day,
           ),
         );
         continue;
@@ -207,6 +227,13 @@ StreaksParse parseStreaks(String text) {
         mark: mark,
         quantity: qty,
         timestamp: cell(c, stampCol),
+        other: {
+          for (var i = 0; i < head.length && i < c.length; i++)
+            if (head[i].isNotEmpty &&
+                !used.contains(i) &&
+                c[i].trim().isNotEmpty)
+              head[i]: c[i].trim(),
+        },
       ),
     );
   }
