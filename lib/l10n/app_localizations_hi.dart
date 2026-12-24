@@ -6500,6 +6500,29 @@ class AppLocalizationsHi extends AppLocalizations {
   String get memoryAddedUndo => 'पूर्ववत करें';
 
   @override
+  String memoryProposalLine(String sentence) {
+    return 'क्या इसे स्मृति में रखें? $sentence';
+  }
+
+  @override
+  String get memoryProposalKeep => 'रखें';
+
+  @override
+  String get memoryProposalNo => 'नहीं';
+
+  @override
+  String get memoryFactPending =>
+      'सुझाया गया, जब तक आप इसे न रखें स्मृति में नहीं';
+
+  @override
+  String get memoryFactUnsupported =>
+      'आँकड़े अब इसका समर्थन नहीं करते · उपयोग नहीं होता';
+
+  @override
+  String get memoryFactKept =>
+      'आपके रिकॉर्ड से सीखा · स्मृति में, आप इसे यहाँ मिटा सकते हैं';
+
+  @override
   String get settingsMentorSaveButton => 'शैली चुनें';
 
   @override

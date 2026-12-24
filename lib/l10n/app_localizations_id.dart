@@ -6508,6 +6508,29 @@ class AppLocalizationsId extends AppLocalizations {
   String get memoryAddedUndo => 'Urungkan';
 
   @override
+  String memoryProposalLine(String sentence) {
+    return 'Simpan di memori? $sentence';
+  }
+
+  @override
+  String get memoryProposalKeep => 'Simpan';
+
+  @override
+  String get memoryProposalNo => 'Tidak';
+
+  @override
+  String get memoryFactPending =>
+      'Diusulkan, belum di memori sampai kamu menyimpannya';
+
+  @override
+  String get memoryFactUnsupported =>
+      'Angka tidak lagi mendukung ini · tidak dipakai';
+
+  @override
+  String get memoryFactKept =>
+      'Dipelajari dari catatanmu · ada di memori, bisa dihapus di sini';
+
+  @override
   String get settingsMentorSaveButton => 'Pilih gaya';
 
   @override

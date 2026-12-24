@@ -6537,6 +6537,29 @@ class AppLocalizationsDe extends AppLocalizations {
   String get memoryAddedUndo => 'Rückgängig';
 
   @override
+  String memoryProposalLine(String sentence) {
+    return 'Im Gedächtnis behalten? $sentence';
+  }
+
+  @override
+  String get memoryProposalKeep => 'Behalten';
+
+  @override
+  String get memoryProposalNo => 'Nein';
+
+  @override
+  String get memoryFactPending =>
+      'Vorgeschlagen, erst im Gedächtnis, wenn du es behältst';
+
+  @override
+  String get memoryFactUnsupported =>
+      'Die Zahlen tragen das nicht mehr · nicht verwendet';
+
+  @override
+  String get memoryFactKept =>
+      'Aus deinen Einträgen gelernt · im Gedächtnis, du kannst es hier löschen';
+
+  @override
   String get settingsMentorSaveButton => 'Stil wählen';
 
   @override

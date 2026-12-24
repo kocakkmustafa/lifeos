@@ -6541,6 +6541,29 @@ class AppLocalizationsEs extends AppLocalizations {
   String get memoryAddedUndo => 'Deshacer';
 
   @override
+  String memoryProposalLine(String sentence) {
+    return '¿Guardar en la memoria? $sentence';
+  }
+
+  @override
+  String get memoryProposalKeep => 'Guardar';
+
+  @override
+  String get memoryProposalNo => 'No';
+
+  @override
+  String get memoryFactPending =>
+      'Propuesto, no está en la memoria hasta que lo guardes';
+
+  @override
+  String get memoryFactUnsupported =>
+      'Los números ya no lo respaldan · no se usa';
+
+  @override
+  String get memoryFactKept =>
+      'Aprendido de tus registros · en la memoria, puedes borrarlo aquí';
+
+  @override
   String get settingsMentorSaveButton => 'Selecciona un estilo';
 
   @override
@@ -23845,6 +23868,29 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get memoryAddedUndo => 'Deshacer';
+
+  @override
+  String memoryProposalLine(String sentence) {
+    return '¿Guardar en la memoria? $sentence';
+  }
+
+  @override
+  String get memoryProposalKeep => 'Guardar';
+
+  @override
+  String get memoryProposalNo => 'No';
+
+  @override
+  String get memoryFactPending =>
+      'Propuesto, no está en la memoria hasta que lo guardes';
+
+  @override
+  String get memoryFactUnsupported =>
+      'Los números ya no lo respaldan · no se usa';
+
+  @override
+  String get memoryFactKept =>
+      'Aprendido de tus registros · en la memoria, puedes borrarlo aquí';
 
   @override
   String get settingsMentorSaveButton => 'Selecciona un estilo';

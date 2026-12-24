@@ -6329,6 +6329,26 @@ class AppLocalizationsJa extends AppLocalizations {
   String get memoryAddedUndo => '取り消す';
 
   @override
+  String memoryProposalLine(String sentence) {
+    return 'メモリーに残しますか？$sentence';
+  }
+
+  @override
+  String get memoryProposalKeep => '残す';
+
+  @override
+  String get memoryProposalNo => 'いいえ';
+
+  @override
+  String get memoryFactPending => '提案中。残すまでメモリーには入りません';
+
+  @override
+  String get memoryFactUnsupported => '数値がもう裏付けていません · 使用していません';
+
+  @override
+  String get memoryFactKept => 'あなたの記録から学習 · 記憶にあります。ここで削除できます';
+
+  @override
   String get settingsMentorSaveButton => '話し方を選択';
 
   @override

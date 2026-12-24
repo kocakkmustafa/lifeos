@@ -6560,6 +6560,29 @@ class AppLocalizationsFr extends AppLocalizations {
   String get memoryAddedUndo => 'Annuler';
 
   @override
+  String memoryProposalLine(String sentence) {
+    return 'Garder en mémoire ? $sentence';
+  }
+
+  @override
+  String get memoryProposalKeep => 'Garder';
+
+  @override
+  String get memoryProposalNo => 'Non';
+
+  @override
+  String get memoryFactPending =>
+      'Proposé, pas en mémoire tant que vous ne le gardez pas';
+
+  @override
+  String get memoryFactUnsupported =>
+      'Les chiffres ne le confirment plus · non utilisé';
+
+  @override
+  String get memoryFactKept =>
+      'Appris de vos entrées · en mémoire, vous pouvez l’effacer ici';
+
+  @override
   String get settingsMentorSaveButton => 'Choisir un style';
 
   @override
