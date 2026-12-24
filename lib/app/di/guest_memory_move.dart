@@ -105,9 +105,8 @@ class GuestMemoryMove {
   MemoryFactsService get _facts => _ref.read(memoryFactsServiceProvider);
 
   /// The main box of the people cards; null when it is not open.
-  static Box<dynamic>? _peopleBox() => Hive.isBoxOpen(PeopleCardKeys.boxName)
-      ? Hive.box<dynamic>(PeopleCardKeys.boxName)
-      : null;
+  static Box<dynamic>? _peopleBox() =>
+      Hive.isBoxOpen('lifeos') ? Hive.box<dynamic>('lifeos') : null;
 
   static String _owner(String scope) => FinanceOwnerRefs.forScope(scope);
   static String get _guest => _owner(ScopeService.guestScope);

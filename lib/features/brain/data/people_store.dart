@@ -38,9 +38,8 @@ class PeopleStore {
   String? _owner(String s) => (legacyOwner ?? PeopleCardKeys.legacyOwner)(s);
 
   /// Null when storage is not open: nothing read, nothing written.
-  static Box<dynamic>? _box() => Hive.isBoxOpen(PeopleCardKeys.boxName)
-      ? Hive.box<dynamic>(PeopleCardKeys.boxName)
-      : null;
+  static Box<dynamic>? _box() =>
+      Hive.isBoxOpen('lifeos') ? Hive.box<dynamic>('lifeos') : null;
 
   /// The cards of [scope]; the active owner's when null.
   List<PersonCard> list({String? scope}) {
