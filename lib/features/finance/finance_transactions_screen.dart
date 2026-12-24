@@ -9,6 +9,7 @@ import 'package:lifeos/data/database/app_database.dart'
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
 import 'package:lifeos/features/finance/domain/finance_story_expense.dart';
+import 'package:lifeos/shared/widgets/story_history_screen.dart';
 import 'package:lifeos/shared/widgets/story_origin_line.dart';
 import 'package:lifeos/features/finance/finance_a_parts.dart';
 import 'package:lifeos/features/finance/finance_display.dart';
@@ -246,6 +247,12 @@ class FinanceTransactionDetailScreen extends ConsumerWidget {
             ownerRefNow: () =>
                 FinanceOwnerRefs.forScope(ScopeService.currentScope()),
           ),
+          // L2-080: correct, delete and undo what the story saved.
+          if (storyRecordIdOfTx(tx.id) != null)
+            StoryHistoryEntry(
+              activeOwner: () =>
+                  FinanceOwnerRefs.forScope(ScopeService.currentScope()),
+            ),
           if (budget != null) ...[
             FinSection(s.finBudgetImpact),
             LifeCard(
