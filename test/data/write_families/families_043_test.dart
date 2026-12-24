@@ -41,7 +41,9 @@ Future<List<Map<String, Object?>>> _rows(
 ];
 
 Future<List<Map<String, Object?>>> _journal() =>
-    _rows('write_journals', 'ORDER BY ts, journal_id');
+    // Insertion order: two writes may share one millisecond, and the ids are
+    // random, so (ts, journal_id) would sometimes swap them.
+    _rows('write_journals', 'ORDER BY rowid');
 
 DriftJournaledWriter _bind({void Function(TxStep)? cut}) {
   final g = DriftJournaledWriter(db, families: writeFamilies(db), cutAt: cut);

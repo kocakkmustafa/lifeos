@@ -451,6 +451,7 @@ const List<String> _personalMetaParts = [
   'okrMetricLinks',
   'habitLogs',
   'habitStacks',
+  'story_origins',
   'providerCredentialDenied',
   'providerCredentialAccountBinding',
   'hydrationGoalMl',
@@ -461,6 +462,8 @@ const List<String> _personalMetaParts = [
   'reviewPromptCount',
   'gemmaDownloadConsentV1',
   'debugPremiumOverride',
+  'source_status',
+  'story_bubbles_closed',
   'app_meta_personal#other',
 ];
 
@@ -1245,6 +1248,12 @@ const List<LegacyKindEntry> _kLegacyMapTail = [
     _scope,
   ),
   LegacyKindEntry.protect(_s, 'habitStacks', _plan, _scope),
+  LegacyKindEntry.protect(
+    _s,
+    'story_origins',
+    'the person\'s own sentences behind saved records',
+    _scope,
+  ),
   LegacyKindEntry.exempt(
     _s,
     'providerCredentialDenied',
@@ -1272,6 +1281,19 @@ const List<LegacyKindEntry> _kLegacyMapTail = [
     'a consent decision, kept as proof; $_deviceHeld',
   ),
   LegacyKindEntry.exempt(_s, 'debugPremiumOverride', 'developer hook'),
+  LegacyKindEntry.protect(
+    _s,
+    'source_status',
+    'status rows of the sources per owner (counts, times, access, the '
+        'choice of the person); never a value of a record',
+    _scope,
+  ),
+  LegacyKindEntry.protect(
+    _s,
+    'story_bubbles_closed',
+    'suggestions the person closed or used; a choice of the person',
+    _scope,
+  ),
   LegacyKindEntry.protect(
     _s,
     'app_meta_personal#other',
@@ -1327,6 +1349,7 @@ const List<LegacyKindEntry> _kLegacyMapTail = [
   LegacyKindEntry.exempt(_s, 'leftover_source_proven', _marker),
   LegacyKindEntry.exempt(_s, 'lifeos_db_active_key_id', _secret),
   LegacyKindEntry.exempt(_s, 'lifeos_db_key_<id>', _secret),
+  LegacyKindEntry.exempt(_s, 'lifeos_source_row_key.<owner>', _secret),
   LegacyKindEntry.exempt(_s, 'lifeos_device_id', _marker),
   LegacyKindEntry.exempt(_s, 'lifeos_entitlement_check', _marker),
   LegacyKindEntry.exempt(_s, 'lifeos_hive_encryption_key', _secret),
@@ -1412,6 +1435,18 @@ const List<LegacyKindEntry> _kLegacyMapTail = [
     _secret,
   ),
   LegacyKindEntry.exempt(_s, 'lifeos_sync_key_v<n>_<account>', _secret),
+  // L2-123: a received root key kept until the server confirmed it, and the
+  // confirmed check value of the account's root key.
+  LegacyKindEntry.exempt(
+    _s,
+    'lifeos_sync_key_pending_v<n>_<account>',
+    _secret,
+  ),
+  LegacyKindEntry.exempt(
+    _s,
+    'lifeos_sync_key_confirmed_v<n>_<account>',
+    _secret,
+  ),
 ];
 
 /// Entry for (store, name); null when there is none.

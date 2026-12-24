@@ -298,6 +298,35 @@ def local_sql(sql):
                    env=env, check=True, stdout=subprocess.DEVNULL)
 
 
+def timed_sql(sql):
+    """Anahtarı çevirir; kaç milisaniye sürdüğünü döner."""
+    started = time.monotonic()
+    local_sql(sql)
+    return round((time.monotonic() - started) * 1000)
+
+
+def probe_stop_sync(results, keys):
+    """L2-223: senkron durunca hesabın kendi satırına giden her istek PostgREST'ten 423 PT423 alır."""
+    c = lambda *a, **k: results.check("rest", "sync", *a, **k)
+    with Identity(keys) as user:
+        headers = {"apikey": keys["ANON_KEY"], **user.auth}
+        row = {"id": str(uuid.uuid4()), "user_id": user.id, "title": "probe"}
+        c("açık, satır yaz", request(API_PORT, "POST", "/rest/v1/trackers", headers, row), 201)
+        try:
+            stopped = timed_sql("select ops_private.service_stop(array['sync'], 'local probe')")
+            paused = lambda b: isinstance(b, dict) and b.get("code") == "PT423" and b.get("message") == "service_paused"
+            c(f"durdu ({stopped} ms), oku", request(API_PORT, "GET", f"/rest/v1/trackers?user_id=eq.{user.id}",
+                                                   headers), 423, accept=paused)
+            c("durdu, yaz", request(API_PORT, "POST", "/rest/v1/trackers", headers,
+                                    {**row, "id": str(uuid.uuid4())}), 423, accept=paused)
+            c("durdu, plan okunur", request(API_PORT, "GET", "/rest/v1/subscriptions?select=tier", headers), 200)
+        finally:
+            local_sql("select ops_private.service_resume(array['sync'])")
+        c("yeniden açık, oku", request(API_PORT, "GET", f"/rest/v1/trackers?user_id=eq.{user.id}", headers),
+          200, accept=lambda b: [r["id"] for r in b] == [row["id"]])
+        local_sql(f"delete from public.trackers where user_id = '{user.id}'")
+
+
 def probe_deno(results, keys):
     def call(headers=None, body=None, method="POST"):
         return request(DENO_PORT, method, "/", headers, body)
@@ -326,6 +355,15 @@ def probe_deno(results, keys):
             c(name, "kullanıcı, sağlayıcı anahtarı yok", call(user.auth, method="GET"), 503, "provider_unconfigured")
         finally:
             local_sql("update ai_gateway_private.policy set enabled = false where singleton")
+        # L2-223: durdurma anahtarı; yeni dağıtım yok, bir sonraki istek.
+        try:
+            stopped = timed_sql("select ops_private.service_stop(array['ai'], 'local probe')")
+            c(name, f"AI durdu ({stopped} ms), istek", call(user.auth, method="GET"), 503, "service_paused")
+            c(name, "AI durdu, izni geri almak geçer", call(user.auth, method="DELETE"),
+              200, accept=lambda b: b["consentGranted"] is False)
+        finally:
+            local_sql("select ops_private.service_resume(array['ai'])")
+        c(name, "AI yeniden açık", call(user.auth, method="GET"), 503, "gateway_disabled")
 
     name = "mcp"
     token = bearer(sample["token"])
@@ -389,6 +427,15 @@ def probe_deno(results, keys):
         decide(False)
         c(name, "izin geri alındı, belirteç", call(token, tools), 401, "unauthorized")
         refused_without_consent("izin geri alındı, yeni onay")
+        # L2-223: dış erişim durunca hiçbir yol, belirteç değişimi de, işlevin içine girmez.
+        try:
+            stopped = timed_sql("select ops_private.service_stop(array['external'], 'local probe')")
+            c(name, f"dış erişim durdu ({stopped} ms), araç listesi", call(token, tools), 503, "service_paused")
+            c(name, "dış erişim durdu, kod değişimi", request(DENO_PORT, "POST", "/token", form=form),
+              503, "service_paused")
+        finally:
+            local_sql("select ops_private.service_resume(array['external'])")
+        c(name, "dış erişim yeniden açık, kimliksiz", call(body=tools), 401, "unauthorized")
     local_sql("delete from mcp_private.clients where client_id = 'local-probe'")
 
 
@@ -413,6 +460,7 @@ def main(argv):
     results = Results()
     probe_edge(results, keys)
     probe_rest(results, keys)
+    probe_stop_sync(results, keys)
     with tempfile.TemporaryDirectory() as tmp:
         cert, key = f"{tmp}/cert.pem", f"{tmp}/key.pem"
         subprocess.run(["openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "1",
@@ -430,8 +478,9 @@ def main(argv):
 
     if len(argv) > 1:
         pathlib.Path(argv[1]).write_text("\n".join(results.lines) + "\n", encoding="utf-8")
-    print(f"işlev: {len(results.seen)}/{len(FUNCTIONS)} · çağrı: {len(results.lines)} · sapma: {results.failed}")
-    return 1 if results.failed or results.seen != set(FUNCTIONS) else 0
+    functions = results.seen - {"sync"}  # L2-223: senkron anahtarı bir işlev değil, PostgREST yolu
+    print(f"işlev: {len(functions)}/{len(FUNCTIONS)} · çağrı: {len(results.lines)} · sapma: {results.failed}")
+    return 1 if results.failed or functions != set(FUNCTIONS) or "sync" not in results.seen else 0
 
 
 if __name__ == "__main__":

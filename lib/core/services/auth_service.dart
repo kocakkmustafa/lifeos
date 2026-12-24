@@ -11,6 +11,7 @@ import 'package:lifeos/config/supabase_config.dart';
 import 'package:lifeos/core/config/runtime_flags.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
+import 'package:lifeos/core/services/auth_call_limit.dart';
 import 'package:lifeos/core/services/auth_failure.dart';
 import 'package:lifeos/core/services/password_update_transport.dart';
 import 'package:lifeos/core/services/supabase_service.dart';
@@ -57,9 +58,23 @@ bool isReauthenticationRequired(Object error) {
   return details is Map && details['error'] == 'reauthentication_required';
 }
 
-/// Seconds since the user last authenticated (the newest non-anonymous
-/// `amr[].timestamp` of the access token), or null when it cannot be read or
-/// the session is anonymous. `iat` is NOT used: it moves on every refresh.
+/// The `amr` methods that are a sign-in; the same list as `SIGN_IN_METHODS` of
+/// the delete-account function, which has the last word.
+@visibleForTesting
+const signInMethods = {
+  'password',
+  'otp',
+  'magiclink',
+  'oauth',
+  'email/signup',
+  'recovery',
+  'sso/saml',
+  'web3',
+};
+
+/// Seconds since the user last signed in (the newest `amr[].timestamp` of a
+/// [signInMethods] entry in the access token), or null when it cannot be read
+/// or the session is anonymous. `iat` is NOT used: it moves on every refresh.
 @visibleForTesting
 int? authAgeSecondsFromAccessToken(String token, int nowSeconds) {
   try {
@@ -73,7 +88,7 @@ int? authAgeSecondsFromAccessToken(String token, int nowSeconds) {
     if (amr is! List) return null;
     int? newest;
     for (final entry in amr) {
-      if (entry is! Map || entry['method'] == 'anonymous') continue;
+      if (entry is! Map || !signInMethods.contains(entry['method'])) continue;
       final ts = entry['timestamp'];
       if (ts is int && (newest == null || ts > newest)) newest = ts;
     }
@@ -95,9 +110,10 @@ abstract interface class RecentSignInAuthService {
 
 /// With e-mail confirmation on, GoTrue answers a sign-up for an address that
 /// already has an account with a user whose `identities` list is empty and no
-/// session (it does not reveal the account through an error). Showing the
-/// "check your email to confirm" note there is misleading: no confirmation
-/// mail is coming, so the user is pointed to sign-in / password reset instead.
+/// session (it does not reveal the account through an error). The service
+/// still names that case ([AuthFailureKind.emailAlreadyRegistered]); the
+/// sign-up form answers it exactly like a new account (L2-117), with a
+/// check-email text that also points to sign-in and password reset.
 bool isObfuscatedExistingAccount(AuthResponse response) {
   final user = response.user;
   return user != null &&
@@ -301,7 +317,16 @@ final authServiceProvider = Provider<AuthService>((ref) {
 });
 
 final authUserProvider = StreamProvider<AuthUser?>((ref) {
-  return ref.watch(authServiceProvider).onAuthStateChange;
+  // The app shell shows this one. Here it would only make the provider retry,
+  // and each retry replays the same event.
+  return ref
+      .watch(authServiceProvider)
+      .onAuthStateChange
+      .handleError(
+        (Object _) {},
+        test: (error) =>
+            error is AuthFailure && error.kind == AuthFailureKind.sessionEnded,
+      );
 });
 
 /// A transport-level 200 is not proof that all remote account data was
@@ -328,6 +353,11 @@ void requireConfirmedAccountDeletionResponse(
   }
 }
 
+/// Longest wait for one sign-in, sign-up or mail request (L2-117). After it
+/// the form stops its spinner with the "try again" text and the request is
+/// abandoned: its answer, should it still come, is dropped unread.
+const authCallTimeout = Duration(seconds: 20);
+
 class SupabaseAuthService
     implements
         AuthService,
@@ -340,9 +370,27 @@ class SupabaseAuthService
     Future<bool> Function() sessionReady = SupabaseService.sessionReady,
     GoTrueClient Function(SupabaseClient app) linkClient =
         SupabaseService.linkClient,
+    Duration callTimeout = authCallTimeout,
   }) : _clientOverride = client,
        _sessionReady = sessionReady,
-       _linkClient = linkClient;
+       _linkClient = linkClient,
+       _callTimeout = callTimeout;
+
+  final Duration _callTimeout;
+
+  /// Gives up after [_callTimeout]. The answer of a request given up on is
+  /// dropped unread ([AbandonableAuthHttpClient]), so it cannot save a
+  /// session over a newer sign-in.
+  Future<T> _limited<T>(Future<T> Function() call) {
+    final signal = AuthCallAbandon();
+    return runAbandonable(signal, call).timeout(
+      _callTimeout,
+      onTimeout: () {
+        signal.abandon();
+        throw const AuthFailure(AuthFailureKind.unavailable);
+      },
+    );
+  }
 
   final SupabaseClient? _clientOverride;
   final Future<bool> Function() _sessionReady;
@@ -387,7 +435,22 @@ class SupabaseAuthService
   @override
   Stream<AuthUser?> get onAuthStateChange {
     if (!_isReady) return const Stream.empty();
-    return _client.auth.onAuthStateChange.map(classifyAndMap);
+    return _client.auth.onAuthStateChange.transform(
+      StreamTransformer.fromHandlers(
+        handleData: (event, sink) {
+          sink.add(classifyAndMap(event));
+          // L2-121: the SDK reports a session the server ended only through
+          // this reason. Without it the app would turn into an empty guest
+          // view and say nothing. A new object each time: listeners drop a
+          // repeated one.
+          if (event.event == AuthChangeEvent.signedOut &&
+              event.signOutReason == SignOutReason.sessionExpired) {
+            // ignore: prefer_const_constructors
+            sink.addError(AuthFailure(AuthFailureKind.sessionEnded));
+          }
+        },
+      ),
+    );
   }
 
   /// Records what KIND of auth event this is, then maps it to our own type.
@@ -418,10 +481,12 @@ class SupabaseAuthService
     required String password,
     String? captchaToken,
   }) async {
-    final response = await _client.auth.signInWithPassword(
-      email: email,
-      password: password,
-      captchaToken: captchaToken,
+    final response = await _limited(
+      () => _client.auth.signInWithPassword(
+        email: email,
+        password: password,
+        captchaToken: captchaToken,
+      ),
     );
     return _fromUser(response.user ?? response.session?.user);
   }
@@ -432,11 +497,13 @@ class SupabaseAuthService
     required String password,
     String? captchaToken,
   }) async {
-    final response = await _client.auth.signUp(
-      email: email,
-      password: password,
-      emailRedirectTo: 'io.supabase.lifeos://login-callback',
-      captchaToken: captchaToken,
+    final response = await _limited(
+      () => _client.auth.signUp(
+        email: email,
+        password: password,
+        emailRedirectTo: 'io.supabase.lifeos://login-callback',
+        captchaToken: captchaToken,
+      ),
     );
     if (isObfuscatedExistingAccount(response)) {
       throw const AuthFailure(AuthFailureKind.emailAlreadyRegistered);
@@ -449,11 +516,13 @@ class SupabaseAuthService
     required String email,
     String? captchaToken,
   }) async {
-    await _client.auth.resend(
-      type: OtpType.signup,
-      email: email,
-      emailRedirectTo: 'io.supabase.lifeos://login-callback',
-      captchaToken: captchaToken,
+    await _limited(
+      () => _client.auth.resend(
+        type: OtpType.signup,
+        email: email,
+        emailRedirectTo: 'io.supabase.lifeos://login-callback',
+        captchaToken: captchaToken,
+      ),
     );
   }
 
@@ -643,10 +712,12 @@ class SupabaseAuthService
     required String email,
     String? captchaToken,
   }) async {
-    await _client.auth.resetPasswordForEmail(
-      email,
-      redirectTo: 'io.supabase.lifeos://reset-password',
-      captchaToken: captchaToken,
+    await _limited(
+      () => _client.auth.resetPasswordForEmail(
+        email,
+        redirectTo: 'io.supabase.lifeos://reset-password',
+        captchaToken: captchaToken,
+      ),
     );
   }
 

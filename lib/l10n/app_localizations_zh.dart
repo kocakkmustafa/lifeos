@@ -542,7 +542,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get brainInsightsEmpty =>
-      '尚未发现模式。分析至少需要 5 天有重叠记录的数据，例如同一天的心情和睡眠。即使数据充足，也不保证一定能发现模式。';
+      '尚未发现模式。分析至少需要 14 天有重叠记录的数据，例如同一天的心情和睡眠。即使数据充足，也不保证一定能发现模式。';
 
   @override
   String get brainInsightsEmptyCta => '从模板开始';
@@ -570,7 +570,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get brainCorrelationFootnote =>
-      '模式表示相关性。强度 ≥ 0.85 为强信号，0.60–0.85 为可能相关；至少需要 5 个共同记录日。这不意味着因果关系，只表示变化趋势相伴。';
+      '模式表示相关性。强度 ≥ 0.85 为强信号，0.60–0.85 为可能相关；至少需要 14 个共同记录日。这不意味着因果关系，只表示变化趋势相伴。';
 
   @override
   String brainInsightSentencePositive(Object a, Object b) {
@@ -5896,6 +5896,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsSyncQuotaRowSub => '云存储已满 — 同步已暂停';
 
   @override
+  String get settingsSyncPausedSub => '同步已在我们这边暂停。你的数据在此设备上是安全的';
+
+  @override
+  String get settingsSyncPausedSnack =>
+      '同步已在我们这边暂停一段时间。你的数据在此设备上是安全的，没有丢失任何内容。稍后会自动继续。';
+
+  @override
   String get settingsRowExportTitle => '导出';
 
   @override
@@ -5993,7 +6000,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsDeleteDialogBulletData =>
-      '• 应用将请求删除在线账户和已同步记录，并清除此设备上的所有数据，包括访客区域和其他账户。之后应用将从初始设置重新开始。如果无法确认在线删除，你会看到单独的警告。';
+      '• 应用会先请求我们的服务器删除你的在线账户和已同步的记录。只有在服务器确认删除后，才会清除此设备上的所有数据（包括访客区域和其他账户），并从设置重新开始。如果删除失败或无法确认，此设备上不会清除任何记录（你自己为外部数据服务输入的密钥会先被移除）；你会看到仍保留的内容，并可以重试。';
 
   @override
   String get settingsDeleteDialogBulletSubscription =>
@@ -6819,7 +6826,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String authResetLinkSent(Object email) {
-    return '重置链接已发送至 $email';
+    return '如果有账户使用 $email，重置链接正在发送中。';
   }
 
   @override
@@ -8051,7 +8058,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get authErrorOffline => '你处于离线状态，请检查网络后重试。';
 
   @override
-  String get authErrorRateLimited => '尝试次数过多，请稍后重试。';
+  String get authErrorRateLimited =>
+      '短时间内尝试次数过多。为保护账户，我们会暂停新的尝试几分钟。请检查地址和密码后再试；已请求的邮件最多可能需要一小时才能送达。';
+
+  @override
+  String get authErrorRateLimitedMail =>
+      '短时间内请求的邮件过多。为保护账户，我们会暂停新的请求一段时间。请查看收件箱和垃圾邮件文件夹；稍后即可重新请求邮件，最迟一小时内。';
 
   @override
   String get authErrorEmailUnconfirmed => '请先确认邮箱再登录。';
@@ -8061,6 +8073,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get authErrorSessionExpired => '会话已过期，请重新登录。';
+
+  @override
+  String get authErrorSessionEnded => '你已退出登录。你的记录仍保存在这部手机上。登录同一账号即可查看。';
 
   @override
   String get authErrorSessionChanged => '会话已更改，请打开新的重置链接以继续。';
@@ -8079,7 +8094,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String authCheckEmailBody(Object email) {
-    return '我们已向 $email 发送确认链接。打开链接即可完成账户设置。';
+    return '如果 $email 可用于新账户，确认链接正在发送中。打开链接即可完成账户设置。已用这个地址注册过账户？请登录或重置密码。';
   }
 
   @override
@@ -8091,7 +8106,12 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get authCheckEmailResent => '邮件已重新发送。';
+  String get authCheckEmailResent => '如果此地址可以接收链接，链接正在发送中。';
+
+  @override
+  String authCheckEmailUnconfirmedBody(Object email) {
+    return '请先确认 $email：打开我们发送的邮件中的链接。如果没有收到或已过期，请在下方重新获取。';
+  }
 
   @override
   String get authCheckEmailChange => '使用其他地址';
@@ -8285,7 +8305,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get onb2SeedInsightT => '首个洞察目标';
 
   @override
-  String get onb2SeedInsightD => '用 5 天的数据发现首个模式';
+  String get onb2SeedInsightD => '用 14 天的数据发现首个模式';
 
   @override
   String get onb2Ready => '就绪';
@@ -12050,7 +12070,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get legalPrivacyS5P4 =>
-      '• 请求删除账户和数据（设置 → 账户操作 → 永久删除我的账户，或使用网页删除步骤）。本地结果无法证明远程删除，请等待单独确认。出于运营或法律要求，删除回执、服务错误日志、安全或审计记录以及商店账单历史可能会被保留。';
+      '• 请求删除账户和数据（设置 → 账号 → 永久删除我的账户，或使用网页删除步骤）。本地结果无法证明远程删除，请等待单独确认。出于运营或法律要求，删除回执、服务错误日志、安全或审计记录以及商店账单历史可能会被保留。';
 
   @override
   String get legalPrivacyS5P5 => '• 反对处理';
@@ -12144,7 +12164,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get legalTermsS7P1 =>
-      '如果违反本条款，我们保留暂停或关闭账户的权利。你也可随时删除账户（设置 → 账户操作 → 永久删除我的账户）。';
+      '如果违反本条款，我们保留暂停或关闭账户的权利。你也可随时删除账户（设置 → 账号 → 永久删除我的账户）。';
 
   @override
   String get legalTermsS8Heading => '8. 适用法律';
@@ -12965,6 +12985,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get aiGatewayUnavailable => 'AI 不可用，或会话需要处理。文本已保留，你可以使用手动输入。';
+
+  @override
+  String get aiGatewayPaused => 'AI 已在我们这边暂停一段时间。你的文本已保留，没有计入任何次数。你可以使用手动输入。';
 
   @override
   String get aiGatewayLimit => '已达到 AI 使用限额。文本已保留，仍可手动输入。';
@@ -15763,6 +15786,40 @@ class AppLocalizationsZh extends AppLocalizations {
   String get rk1Newer => '此代码由更新版本的 LifeOS 创建。请更新这部手机上的应用，然后重试。';
 
   @override
+  String get syncNeedsPairing =>
+      '你的账户中已有加密数据。要在这台手机上打开，请在一台已经同步的手机上批准这台手机，或输入你的恢复码。没有任何内容被更改或发送。';
+
+  @override
+  String get syncRootConflict =>
+      '这台手机上的密钥与你的账户不同。同步已停止，以免任何内容被覆盖。这台手机上的数据仍会保留。';
+
+  @override
+  String get pairingCompareTitle => '要添加新手机吗？';
+
+  @override
+  String pairingCompareBody(Object code, Object device) {
+    return '“$device”请求打开你的同步数据。只有当那台手机显示相同的代码时才同意：$code';
+  }
+
+  @override
+  String get pairingRefusedUsed => '此请求已被使用。请在新手机上重新开始。';
+
+  @override
+  String get pairingRefusedExpired => '此请求已过期。请在新手机上重新开始。';
+
+  @override
+  String get pairingRefusedChanged => '此请求中有内容发生了变化，因此没有共享任何内容。请在新手机上重新开始。';
+
+  @override
+  String get pairingRefusedForeign => '此请求属于另一个账户。';
+
+  @override
+  String get pairingRefusedRepeated => '这台手机已经可以访问你的同步数据。';
+
+  @override
+  String get pairingRefusedNotConfirmed => '代码未经确认，因此没有共享任何内容。';
+
+  @override
   String get aiSourceFieldAmount => '金额';
 
   @override
@@ -15807,6 +15864,433 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get routeQuestionOffline => 'AI 关闭时我无法回答问题。问题中的内容没有被保存。';
+
+  @override
+  String get storyWorkoutCardio => '有氧运动';
+
+  @override
+  String get storyWorkoutStretch => '拉伸';
+
+  @override
+  String get storyWorkoutStrength => '力量训练';
+
+  @override
+  String get storyWorkoutOther => '其他锻炼';
+
+  @override
+  String get storyMealBreakfast => '早餐';
+
+  @override
+  String get storyMealLunch => '午餐';
+
+  @override
+  String get storyMealDinner => '晚餐';
+
+  @override
+  String get storyMealSnack => '零食';
+
+  @override
+  String get storyBodyWeight => '体重';
+
+  @override
+  String get storyBodyFat => '体脂率';
+
+  @override
+  String get storyBodyWaist => '腰围';
+
+  @override
+  String get storyBodyHips => '臀围';
+
+  @override
+  String get storyBodyChest => '胸围';
+
+  @override
+  String get storyBodyNeck => '颈围';
+
+  @override
+  String get srcStateNotConnected => '未连接';
+
+  @override
+  String get srcStateReading => '正在读取…';
+
+  @override
+  String get srcStateOk => '已读取';
+
+  @override
+  String get srcStatePartial => '部分读取：有些类型未获允许';
+
+  @override
+  String get srcStateRefused => '访问被拒绝';
+
+  @override
+  String get srcStateRevoked => '访问已撤回';
+
+  @override
+  String get srcStateCancelled => '已取消';
+
+  @override
+  String get srcStateError => '无法读取';
+
+  @override
+  String get srcStatePaused => '已暂停';
+
+  @override
+  String get srcNeverRead => '尚未读取';
+
+  @override
+  String srcLastRead(String time) {
+    return '上次读取：$time';
+  }
+
+  @override
+  String srcCounts(int newCount, int known, int conflicts, int rejects) {
+    return '新的 $newCount · 之前已保存 $known · 待核对 $conflicts · 未能读取 $rejects';
+  }
+
+  @override
+  String srcUndone(int count) {
+    return '你撤销的：$count';
+  }
+
+  @override
+  String get srcReadNow => '立即读取';
+
+  @override
+  String get srcPause => '暂停';
+
+  @override
+  String get srcForget => '忘记';
+
+  @override
+  String get storyTrackerExists => '你已有一个同名的测量项。不会添加新内容。';
+
+  @override
+  String get storyTrackerUnitDiffers => '你这个名称的测量项使用的是另一个单位。请检查单位。';
+
+  @override
+  String get storyTrackerUnchecked => '暂时无法读取你的测量项，因此还不能添加这一项。';
+
+  @override
+  String get storyTrackerLimit => '你的有效测量项已达到上限。归档一个即可添加新的。';
+
+  @override
+  String storyBubbleExample(String text) {
+    return '示例，不会保存任何内容：$text';
+  }
+
+  @override
+  String get storyBubbleClose => '关闭建议';
+
+  @override
+  String get stripSave => '保存';
+
+  @override
+  String get stripDrop => '放弃';
+
+  @override
+  String get stripFix => '更正';
+
+  @override
+  String get stripUndo => '撤销';
+
+  @override
+  String get stripSaveAgain => '再次保存';
+
+  @override
+  String get stripSaved => '已保存';
+
+  @override
+  String get stripSavedWithoutAsking => '已保存，未询问';
+
+  @override
+  String get stripDropped => '已放弃，未保存任何内容';
+
+  @override
+  String get stripUndone => '已撤销';
+
+  @override
+  String get stripRefused => '未保存：这些数值来自指令，而不是你说的话。';
+
+  @override
+  String get stripFailed => '尚未保存。请重试；不会重复保存。';
+
+  @override
+  String get stripAsked => '未说明';
+
+  @override
+  String stripCheckField(String field) {
+    return '请检查$field';
+  }
+
+  @override
+  String stripOtherReading(int n, int m) {
+    return '另一种理解（$n/$m）';
+  }
+
+  @override
+  String stripAlreadySaved(String summary) {
+    return '已保存：$summary';
+  }
+
+  @override
+  String get stripKeepExisting => '保留已保存的';
+
+  @override
+  String get stripKeepBoth => '两者都保留';
+
+  @override
+  String get stripReplace => '替换';
+
+  @override
+  String get stripCurrencyUnclear => '货币不明确，因此未保存。';
+
+  @override
+  String stripFromSource(String source) {
+    return '来自$source';
+  }
+
+  @override
+  String get stripNoteDuplicate => '已经保存过一次；没有保存新内容。';
+
+  @override
+  String get stripNoteForeignOwner => '当前打开的是另一个账户；没有任何更改。';
+
+  @override
+  String get stripNoteNoGate => '此手机上暂不能从这里保存；未保存任何内容。';
+
+  @override
+  String get stripNoteInterfered => '该记录在保存后被更改；未撤销任何内容。';
+
+  @override
+  String get stripNoteExpired => '现在在这里撤销已经太晚了。';
+
+  @override
+  String get stripNoteRejected => '有数值无效；未保存任何内容。';
+
+  @override
+  String get stripNoteNotUnderstood => '未能理解；没有保存其中任何内容。';
+
+  @override
+  String get stripKindExpense => '支出';
+
+  @override
+  String get stripKindMeasure => '测量';
+
+  @override
+  String get stripFieldAmount => '金额';
+
+  @override
+  String get stripFieldDay => '日期';
+
+  @override
+  String get stripFieldTime => '时间';
+
+  @override
+  String get stripFieldValue => '数值';
+
+  @override
+  String get stripFieldNote => '备注';
+
+  @override
+  String get stripCurrency => '货币';
+
+  @override
+  String get stripInvalid => '这不是有效的数值。';
+
+  @override
+  String get stripFixCancel => '取消';
+
+  @override
+  String get stripFixDone => '完成';
+
+  @override
+  String chatUndone(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '已撤销：撤回了 $n 条记录。',
+      one: '已撤销：撤回了 1 条记录。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get chatSendNoteAgain => '再次发送';
+
+  @override
+  String chatPendingMaybeSaved(String text) {
+    return '这条笔记可能已经保存（保存时应用关闭了）：“$text”。请先检查，然后再次发送或删除。';
+  }
+
+  @override
+  String get stripKeepSeparately => '分开保留';
+
+  @override
+  String storyFinanceRuleTitle(String pattern, String category) {
+    return '规则：$pattern → $category';
+  }
+
+  @override
+  String storyFinanceRulePreview(int matching, int already) {
+    return '含这些词的已保存流水：$matching 笔。已在此分类：$already 笔。';
+  }
+
+  @override
+  String storyFinanceRuleReview(int count) {
+    return '在其他分类、保持原样供你查看的：$count 笔';
+  }
+
+  @override
+  String get storyFinanceRuleNewOnly => '只有新的流水会得到这个分类；已保存的不会改变。';
+
+  @override
+  String get storyFinanceRuleNoPreview => '尚未保存：请先查看这条规则的预览。';
+
+  @override
+  String get storyFinanceRuleConflict => '这些词已经归到另一个分类。请先只保留一条规则。';
+
+  @override
+  String get storyFinanceRuleTooGeneral => '请写出商家或备注里的词；不会创建适用于所有流水的规则。';
+
+  @override
+  String storyBudgetTitle(String category, String amount) {
+    return '预算：$category · 每月 $amount';
+  }
+
+  @override
+  String get storyBudgetLimitOnly => '只保存上限；你的支出按你的收支记录计算。';
+
+  @override
+  String get storyBudgetMonthOnly => '预算按月保存。请填写每月金额；不会替你换算。';
+
+  @override
+  String storyBudgetExists(String category) {
+    return '$category已有预算。请替换或保留；不会再建第二个。';
+  }
+
+  @override
+  String storyFinanceGoalTitle(String name, String amount) {
+    return '储蓄目标：$name · $amount';
+  }
+
+  @override
+  String get storyFinanceGoalApart => '保存到你的理财目标，而不是人生目标。';
+
+  @override
+  String storyFinanceGoalCurrencyKept(String currency) {
+    return '此目标以 $currency 记录。不会用其他货币修改，也不会换算。';
+  }
+
+  @override
+  String storyFinanceGoalExists(String name) {
+    return '$name 已有储蓄目标。替换或保留它；不会再建第二个。';
+  }
+
+  @override
+  String get storyCategoryExists => '你已有一个同名的类别。不会添加新内容。';
+
+  @override
+  String get storyCategoryUnchecked => '暂时无法读取你的类别，因此还不能添加这一项。';
+
+  @override
+  String get storyCategoryLimit => '你的有效类别已达到上限。归档一个即可添加新的。';
+
+  @override
+  String get storyPlanCategoryNotFound => '你没有这个名称的类别。计划只能添加到已有的类别中。';
+
+  @override
+  String get storyPlanUnchecked => '暂时无法读取你的类别和计划，因此还不能添加这个计划。';
+
+  @override
+  String get storyPlanExists => '你已有这个计划。不会添加新内容。';
+
+  @override
+  String get settingsDeleteNotDoneTitle => '账户删除未确认';
+
+  @override
+  String get settingsDeleteNotDoneBody =>
+      '我们服务器上的删除失败或无法确认。此手机上的记录没有被删除；只有你自己为外部数据服务输入的密钥已被移除，如果你在使用，请重新添加。你的账户及其在我们服务器上的数据很可能也仍然存在，除非在连接中断或回复到达之前，服务器已删除了全部或部分内容。请稍后重试。如果仍然失败，请联系支持。';
+
+  @override
+  String get settingsDeleteUnconfirmedSnack =>
+      '无法确认删除。你在这部手机上的数据目前仍在，但可能会在下次启动应用时被清除。请重试。你为外部数据服务自行输入的密钥可能已被移除。';
+
+  @override
+  String get ageGateEraseGuestData => '清除此手机上的我的数据';
+
+  @override
+  String get guestEraseDialogTitle => '清除此手机上的数据';
+
+  @override
+  String get guestEraseDialogIntro => '你尚未登录，因此没有可删除的账户。你的记录只在这部手机上。如果清除：';
+
+  @override
+  String get guestEraseDialogBulletRecords =>
+      '• 此手机上应用内的记录会被清除，你为外部数据服务自行输入的密钥也会被清除。';
+
+  @override
+  String get guestEraseDialogBulletBackups => '• 应用在此手机上的自有备份也可能被清除。';
+
+  @override
+  String get guestEraseButton => '清除';
+
+  @override
+  String get guestErasedSnack => '此手机上的记录已清除。';
+
+  @override
+  String get guestEraseFailedSnack => '清除未完成。部分数据可能已被清除。请重试。';
+
+  @override
+  String get settingsDeleteOtherAccountNow => '现在登录的是另一个账户，因此删除没有继续。';
+
+  @override
+  String storySubscriptionTitle(String name, String amount, String period) {
+    return '订阅：$name · $amount / $period';
+  }
+
+  @override
+  String get storySubscriptionRenewal => '预计的续订，不是付款：不计为支出。';
+
+  @override
+  String storySubscriptionExists(String name) {
+    return '$name 已保存。替换金额和日期，或保留它；不会再建第二个。';
+  }
+
+  @override
+  String get storySubscriptionNoDay => '未说明扣费日；在你填写之前保持为空。';
+
+  @override
+  String get storyStudyTypeCourse => '课程';
+
+  @override
+  String get storyStudyTypeBook => '书';
+
+  @override
+  String get storyStudyNameTooLong => '名称太长。最多使用 80 个字符。';
+
+  @override
+  String get srcErrSignRule => '选择此对账单如何表示支出：用负号还是正号。';
+
+  @override
+  String get srcErrCurrency => '选择此对账单的币种。';
+
+  @override
+  String get srcErrEncrypted => '此文件受密码保护。未读取任何内容。';
+
+  @override
+  String get srcErrNotStatement => '无法将此文件作为对账单读取。没有任何更改。';
+
+  @override
+  String get srcErrNoTextPdf => '此 PDF 没有文字，看起来是扫描件。未读取任何内容。';
+
+  @override
+  String get srcErrTooLarge => '此文件太大。未读取任何内容。';
+
+  @override
+  String get srcErrAccount => '选择此对账单属于哪个账户。';
+
+  @override
+  String get srcErrDateOrder => '选择此对账单的日期写法：先日还是先月。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -16347,7 +16831,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get brainInsightsEmpty =>
-      '尚未发现模式。分析至少需要 5 天有重叠记录的数据，例如同一天的心情和睡眠。即使数据充足，也不保证一定能发现模式。';
+      '尚未发现模式。分析至少需要 14 天有重叠记录的数据，例如同一天的心情和睡眠。即使数据充足，也不保证一定能发现模式。';
 
   @override
   String get brainInsightsEmptyCta => '从模板开始';
@@ -16375,7 +16859,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get brainCorrelationFootnote =>
-      '模式表示相关性。强度 ≥ 0.85 为强信号，0.60–0.85 为可能相关；至少需要 5 个共同记录日。这不意味着因果关系，只表示变化趋势相伴。';
+      '模式表示相关性。强度 ≥ 0.85 为强信号，0.60–0.85 为可能相关；至少需要 14 个共同记录日。这不意味着因果关系，只表示变化趋势相伴。';
 
   @override
   String brainInsightSentencePositive(Object a, Object b) {
@@ -21701,6 +22185,13 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get settingsSyncQuotaRowSub => '云存储已满 — 同步已暂停';
 
   @override
+  String get settingsSyncPausedSub => '同步已在我们这边暂停。你的数据在此设备上是安全的';
+
+  @override
+  String get settingsSyncPausedSnack =>
+      '同步已在我们这边暂停一段时间。你的数据在此设备上是安全的，没有丢失任何内容。稍后会自动继续。';
+
+  @override
   String get settingsRowExportTitle => '导出';
 
   @override
@@ -21798,7 +22289,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get settingsDeleteDialogBulletData =>
-      '• 应用将请求删除在线账户和已同步记录，并清除此设备上的所有数据，包括访客区域和其他账户。之后应用将从初始设置重新开始。如果无法确认在线删除，你会看到单独的警告。';
+      '• 应用会先请求我们的服务器删除你的在线账户和已同步的记录。只有在服务器确认删除后，才会清除此设备上的所有数据（包括访客区域和其他账户），并从设置重新开始。如果删除失败或无法确认，此设备上不会清除任何记录（你自己为外部数据服务输入的密钥会先被移除）；你会看到仍保留的内容，并可以重试。';
 
   @override
   String get settingsDeleteDialogBulletSubscription =>
@@ -22624,7 +23115,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String authResetLinkSent(Object email) {
-    return '重置链接已发送至 $email';
+    return '如果有账户使用 $email，重置链接正在发送中。';
   }
 
   @override
@@ -23856,7 +24347,12 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get authErrorOffline => '你处于离线状态，请检查网络后重试。';
 
   @override
-  String get authErrorRateLimited => '尝试次数过多，请稍后重试。';
+  String get authErrorRateLimited =>
+      '短时间内尝试次数过多。为保护账户，我们会暂停新的尝试几分钟。请检查地址和密码后再试；已请求的邮件最多可能需要一小时才能送达。';
+
+  @override
+  String get authErrorRateLimitedMail =>
+      '短时间内请求的邮件过多。为保护账户，我们会暂停新的请求一段时间。请查看收件箱和垃圾邮件文件夹；稍后即可重新请求邮件，最迟一小时内。';
 
   @override
   String get authErrorEmailUnconfirmed => '请先确认邮箱再登录。';
@@ -23866,6 +24362,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get authErrorSessionExpired => '会话已过期，请重新登录。';
+
+  @override
+  String get authErrorSessionEnded => '你已退出登录。你的记录仍保存在这部手机上。登录同一账号即可查看。';
 
   @override
   String get authErrorSessionChanged => '会话已更改，请打开新的重置链接以继续。';
@@ -23884,7 +24383,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String authCheckEmailBody(Object email) {
-    return '我们已向 $email 发送确认链接。打开链接即可完成账户设置。';
+    return '如果 $email 可用于新账户，确认链接正在发送中。打开链接即可完成账户设置。已用这个地址注册过账户？请登录或重置密码。';
   }
 
   @override
@@ -23896,7 +24395,12 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   }
 
   @override
-  String get authCheckEmailResent => '邮件已重新发送。';
+  String get authCheckEmailResent => '如果此地址可以接收链接，链接正在发送中。';
+
+  @override
+  String authCheckEmailUnconfirmedBody(Object email) {
+    return '请先确认 $email：打开我们发送的邮件中的链接。如果没有收到或已过期，请在下方重新获取。';
+  }
 
   @override
   String get authCheckEmailChange => '使用其他地址';
@@ -24090,7 +24594,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get onb2SeedInsightT => '首个洞察目标';
 
   @override
-  String get onb2SeedInsightD => '用 5 天的数据发现首个模式';
+  String get onb2SeedInsightD => '用 14 天的数据发现首个模式';
 
   @override
   String get onb2Ready => '就绪';
@@ -27855,7 +28359,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get legalPrivacyS5P4 =>
-      '• 请求删除账户和数据（设置 → 账户操作 → 永久删除我的账户，或使用网页删除步骤）。本地结果无法证明远程删除，请等待单独确认。出于运营或法律要求，删除回执、服务错误日志、安全或审计记录以及商店账单历史可能会被保留。';
+      '• 请求删除账户和数据（设置 → 账号 → 永久删除我的账户，或使用网页删除步骤）。本地结果无法证明远程删除，请等待单独确认。出于运营或法律要求，删除回执、服务错误日志、安全或审计记录以及商店账单历史可能会被保留。';
 
   @override
   String get legalPrivacyS5P5 => '• 反对处理';
@@ -27949,7 +28453,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get legalTermsS7P1 =>
-      '如果违反本条款，我们保留暂停或关闭账户的权利。你也可随时删除账户（设置 → 账户操作 → 永久删除我的账户）。';
+      '如果违反本条款，我们保留暂停或关闭账户的权利。你也可随时删除账户（设置 → 账号 → 永久删除我的账户）。';
 
   @override
   String get legalTermsS8Heading => '8. 适用法律';
@@ -28770,6 +29274,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get aiGatewayUnavailable => 'AI 不可用，或会话需要处理。文本已保留，你可以使用手动输入。';
+
+  @override
+  String get aiGatewayPaused => 'AI 已在我们这边暂停一段时间。你的文本已保留，没有计入任何次数。你可以使用手动输入。';
 
   @override
   String get aiGatewayLimit => '已达到 AI 使用限额。文本已保留，仍可手动输入。';
@@ -31568,6 +32075,40 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get rk1Newer => '此代码由更新版本的 LifeOS 创建。请更新这部手机上的应用，然后重试。';
 
   @override
+  String get syncNeedsPairing =>
+      '你的账户中已有加密数据。要在这台手机上打开，请在一台已经同步的手机上批准这台手机，或输入你的恢复码。没有任何内容被更改或发送。';
+
+  @override
+  String get syncRootConflict =>
+      '这台手机上的密钥与你的账户不同。同步已停止，以免任何内容被覆盖。这台手机上的数据仍会保留。';
+
+  @override
+  String get pairingCompareTitle => '要添加新手机吗？';
+
+  @override
+  String pairingCompareBody(Object code, Object device) {
+    return '“$device”请求打开你的同步数据。只有当那台手机显示相同的代码时才同意：$code';
+  }
+
+  @override
+  String get pairingRefusedUsed => '此请求已被使用。请在新手机上重新开始。';
+
+  @override
+  String get pairingRefusedExpired => '此请求已过期。请在新手机上重新开始。';
+
+  @override
+  String get pairingRefusedChanged => '此请求中有内容发生了变化，因此没有共享任何内容。请在新手机上重新开始。';
+
+  @override
+  String get pairingRefusedForeign => '此请求属于另一个账户。';
+
+  @override
+  String get pairingRefusedRepeated => '这台手机已经可以访问你的同步数据。';
+
+  @override
+  String get pairingRefusedNotConfirmed => '代码未经确认，因此没有共享任何内容。';
+
+  @override
   String get aiSourceFieldAmount => '金额';
 
   @override
@@ -31612,4 +32153,431 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get routeQuestionOffline => 'AI 关闭时我无法回答问题。问题中的内容没有被保存。';
+
+  @override
+  String get storyWorkoutCardio => '有氧运动';
+
+  @override
+  String get storyWorkoutStretch => '拉伸';
+
+  @override
+  String get storyWorkoutStrength => '力量训练';
+
+  @override
+  String get storyWorkoutOther => '其他锻炼';
+
+  @override
+  String get storyMealBreakfast => '早餐';
+
+  @override
+  String get storyMealLunch => '午餐';
+
+  @override
+  String get storyMealDinner => '晚餐';
+
+  @override
+  String get storyMealSnack => '零食';
+
+  @override
+  String get storyBodyWeight => '体重';
+
+  @override
+  String get storyBodyFat => '体脂率';
+
+  @override
+  String get storyBodyWaist => '腰围';
+
+  @override
+  String get storyBodyHips => '臀围';
+
+  @override
+  String get storyBodyChest => '胸围';
+
+  @override
+  String get storyBodyNeck => '颈围';
+
+  @override
+  String get srcStateNotConnected => '未连接';
+
+  @override
+  String get srcStateReading => '正在读取…';
+
+  @override
+  String get srcStateOk => '已读取';
+
+  @override
+  String get srcStatePartial => '部分读取：有些类型未获允许';
+
+  @override
+  String get srcStateRefused => '访问被拒绝';
+
+  @override
+  String get srcStateRevoked => '访问已撤回';
+
+  @override
+  String get srcStateCancelled => '已取消';
+
+  @override
+  String get srcStateError => '无法读取';
+
+  @override
+  String get srcStatePaused => '已暂停';
+
+  @override
+  String get srcNeverRead => '尚未读取';
+
+  @override
+  String srcLastRead(String time) {
+    return '上次读取：$time';
+  }
+
+  @override
+  String srcCounts(int newCount, int known, int conflicts, int rejects) {
+    return '新的 $newCount · 之前已保存 $known · 待核对 $conflicts · 未能读取 $rejects';
+  }
+
+  @override
+  String srcUndone(int count) {
+    return '你撤销的：$count';
+  }
+
+  @override
+  String get srcReadNow => '立即读取';
+
+  @override
+  String get srcPause => '暂停';
+
+  @override
+  String get srcForget => '忘记';
+
+  @override
+  String get storyTrackerExists => '你已有一个同名的测量项。不会添加新内容。';
+
+  @override
+  String get storyTrackerUnitDiffers => '你这个名称的测量项使用的是另一个单位。请检查单位。';
+
+  @override
+  String get storyTrackerUnchecked => '暂时无法读取你的测量项，因此还不能添加这一项。';
+
+  @override
+  String get storyTrackerLimit => '你的有效测量项已达到上限。归档一个即可添加新的。';
+
+  @override
+  String storyBubbleExample(String text) {
+    return '示例，不会保存任何内容：$text';
+  }
+
+  @override
+  String get storyBubbleClose => '关闭建议';
+
+  @override
+  String get stripSave => '保存';
+
+  @override
+  String get stripDrop => '放弃';
+
+  @override
+  String get stripFix => '更正';
+
+  @override
+  String get stripUndo => '撤销';
+
+  @override
+  String get stripSaveAgain => '再次保存';
+
+  @override
+  String get stripSaved => '已保存';
+
+  @override
+  String get stripSavedWithoutAsking => '已保存，未询问';
+
+  @override
+  String get stripDropped => '已放弃，未保存任何内容';
+
+  @override
+  String get stripUndone => '已撤销';
+
+  @override
+  String get stripRefused => '未保存：这些数值来自指令，而不是你说的话。';
+
+  @override
+  String get stripFailed => '尚未保存。请重试；不会重复保存。';
+
+  @override
+  String get stripAsked => '未说明';
+
+  @override
+  String stripCheckField(String field) {
+    return '请检查$field';
+  }
+
+  @override
+  String stripOtherReading(int n, int m) {
+    return '另一种理解（$n/$m）';
+  }
+
+  @override
+  String stripAlreadySaved(String summary) {
+    return '已保存：$summary';
+  }
+
+  @override
+  String get stripKeepExisting => '保留已保存的';
+
+  @override
+  String get stripKeepBoth => '两者都保留';
+
+  @override
+  String get stripReplace => '替换';
+
+  @override
+  String get stripCurrencyUnclear => '货币不明确，因此未保存。';
+
+  @override
+  String stripFromSource(String source) {
+    return '来自$source';
+  }
+
+  @override
+  String get stripNoteDuplicate => '已经保存过一次；没有保存新内容。';
+
+  @override
+  String get stripNoteForeignOwner => '当前打开的是另一个账户；没有任何更改。';
+
+  @override
+  String get stripNoteNoGate => '此手机上暂不能从这里保存；未保存任何内容。';
+
+  @override
+  String get stripNoteInterfered => '该记录在保存后被更改；未撤销任何内容。';
+
+  @override
+  String get stripNoteExpired => '现在在这里撤销已经太晚了。';
+
+  @override
+  String get stripNoteRejected => '有数值无效；未保存任何内容。';
+
+  @override
+  String get stripNoteNotUnderstood => '未能理解；没有保存其中任何内容。';
+
+  @override
+  String get stripKindExpense => '支出';
+
+  @override
+  String get stripKindMeasure => '测量';
+
+  @override
+  String get stripFieldAmount => '金额';
+
+  @override
+  String get stripFieldDay => '日期';
+
+  @override
+  String get stripFieldTime => '时间';
+
+  @override
+  String get stripFieldValue => '数值';
+
+  @override
+  String get stripFieldNote => '备注';
+
+  @override
+  String get stripCurrency => '货币';
+
+  @override
+  String get stripInvalid => '这不是有效的数值。';
+
+  @override
+  String get stripFixCancel => '取消';
+
+  @override
+  String get stripFixDone => '完成';
+
+  @override
+  String chatUndone(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '已撤销：撤回了 $n 条记录。',
+      one: '已撤销：撤回了 1 条记录。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get chatSendNoteAgain => '再次发送';
+
+  @override
+  String chatPendingMaybeSaved(String text) {
+    return '这条笔记可能已经保存（保存时应用关闭了）：“$text”。请先检查，然后再次发送或删除。';
+  }
+
+  @override
+  String get stripKeepSeparately => '分开保留';
+
+  @override
+  String storyFinanceRuleTitle(String pattern, String category) {
+    return '规则：$pattern → $category';
+  }
+
+  @override
+  String storyFinanceRulePreview(int matching, int already) {
+    return '含这些词的已保存流水：$matching 笔。已在此分类：$already 笔。';
+  }
+
+  @override
+  String storyFinanceRuleReview(int count) {
+    return '在其他分类、保持原样供你查看的：$count 笔';
+  }
+
+  @override
+  String get storyFinanceRuleNewOnly => '只有新的流水会得到这个分类；已保存的不会改变。';
+
+  @override
+  String get storyFinanceRuleNoPreview => '尚未保存：请先查看这条规则的预览。';
+
+  @override
+  String get storyFinanceRuleConflict => '这些词已经归到另一个分类。请先只保留一条规则。';
+
+  @override
+  String get storyFinanceRuleTooGeneral => '请写出商家或备注里的词；不会创建适用于所有流水的规则。';
+
+  @override
+  String storyBudgetTitle(String category, String amount) {
+    return '预算：$category · 每月 $amount';
+  }
+
+  @override
+  String get storyBudgetLimitOnly => '只保存上限；你的支出按你的收支记录计算。';
+
+  @override
+  String get storyBudgetMonthOnly => '预算按月保存。请填写每月金额；不会替你换算。';
+
+  @override
+  String storyBudgetExists(String category) {
+    return '$category已有预算。请替换或保留；不会再建第二个。';
+  }
+
+  @override
+  String storyFinanceGoalTitle(String name, String amount) {
+    return '储蓄目标：$name · $amount';
+  }
+
+  @override
+  String get storyFinanceGoalApart => '保存到你的理财目标，而不是人生目标。';
+
+  @override
+  String storyFinanceGoalCurrencyKept(String currency) {
+    return '此目标以 $currency 记录。不会用其他货币修改，也不会换算。';
+  }
+
+  @override
+  String storyFinanceGoalExists(String name) {
+    return '$name 已有储蓄目标。替换或保留它；不会再建第二个。';
+  }
+
+  @override
+  String get storyCategoryExists => '你已有一个同名的类别。不会添加新内容。';
+
+  @override
+  String get storyCategoryUnchecked => '暂时无法读取你的类别，因此还不能添加这一项。';
+
+  @override
+  String get storyCategoryLimit => '你的有效类别已达到上限。归档一个即可添加新的。';
+
+  @override
+  String get storyPlanCategoryNotFound => '你没有这个名称的类别。计划只能添加到已有的类别中。';
+
+  @override
+  String get storyPlanUnchecked => '暂时无法读取你的类别和计划，因此还不能添加这个计划。';
+
+  @override
+  String get storyPlanExists => '你已有这个计划。不会添加新内容。';
+
+  @override
+  String get settingsDeleteNotDoneTitle => '账户删除未确认';
+
+  @override
+  String get settingsDeleteNotDoneBody =>
+      '我们服务器上的删除失败或无法确认。此手机上的记录没有被删除；只有你自己为外部数据服务输入的密钥已被移除，如果你在使用，请重新添加。你的账户及其在我们服务器上的数据很可能也仍然存在，除非在连接中断或回复到达之前，服务器已删除了全部或部分内容。请稍后重试。如果仍然失败，请联系支持。';
+
+  @override
+  String get settingsDeleteUnconfirmedSnack =>
+      '无法确认删除。你在这部手机上的数据目前仍在，但可能会在下次启动应用时被清除。请重试。你为外部数据服务自行输入的密钥可能已被移除。';
+
+  @override
+  String get ageGateEraseGuestData => '清除此手机上的我的数据';
+
+  @override
+  String get guestEraseDialogTitle => '清除此手机上的数据';
+
+  @override
+  String get guestEraseDialogIntro => '你尚未登录，因此没有可删除的账户。你的记录只在这部手机上。如果清除：';
+
+  @override
+  String get guestEraseDialogBulletRecords =>
+      '• 此手机上应用内的记录会被清除，你为外部数据服务自行输入的密钥也会被清除。';
+
+  @override
+  String get guestEraseDialogBulletBackups => '• 应用在此手机上的自有备份也可能被清除。';
+
+  @override
+  String get guestEraseButton => '清除';
+
+  @override
+  String get guestErasedSnack => '此手机上的记录已清除。';
+
+  @override
+  String get guestEraseFailedSnack => '清除未完成。部分数据可能已被清除。请重试。';
+
+  @override
+  String get settingsDeleteOtherAccountNow => '现在登录的是另一个账户，因此删除没有继续。';
+
+  @override
+  String storySubscriptionTitle(String name, String amount, String period) {
+    return '订阅：$name · $amount / $period';
+  }
+
+  @override
+  String get storySubscriptionRenewal => '预计的续订，不是付款：不计为支出。';
+
+  @override
+  String storySubscriptionExists(String name) {
+    return '$name 已保存。替换金额和日期，或保留它；不会再建第二个。';
+  }
+
+  @override
+  String get storySubscriptionNoDay => '未说明扣费日；在你填写之前保持为空。';
+
+  @override
+  String get storyStudyTypeCourse => '课程';
+
+  @override
+  String get storyStudyTypeBook => '书';
+
+  @override
+  String get storyStudyNameTooLong => '名称太长。最多使用 80 个字符。';
+
+  @override
+  String get srcErrSignRule => '选择此对账单如何表示支出：用负号还是正号。';
+
+  @override
+  String get srcErrCurrency => '选择此对账单的币种。';
+
+  @override
+  String get srcErrEncrypted => '此文件受密码保护。未读取任何内容。';
+
+  @override
+  String get srcErrNotStatement => '无法将此文件作为对账单读取。没有任何更改。';
+
+  @override
+  String get srcErrNoTextPdf => '此 PDF 没有文字，看起来是扫描件。未读取任何内容。';
+
+  @override
+  String get srcErrTooLarge => '此文件太大。未读取任何内容。';
+
+  @override
+  String get srcErrAccount => '选择此对账单属于哪个账户。';
+
+  @override
+  String get srcErrDateOrder => '选择此对账单的日期写法：先日还是先月。';
 }

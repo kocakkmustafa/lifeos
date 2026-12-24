@@ -148,6 +148,8 @@ const Map<String, String> _notPrefsReceivers = {
   'core/services/memory_facts_service.dart:_unconfirmedDeletes': 'a map',
   'core/services/memory_category_preferences.dart:current': 'a set',
   'features/chat/chat_page.dart:_writes': 'a set of pending writes',
+  'features/chat/chat_page.dart:_retriedNotes': 'a set of note ids',
+  'features/chat/chat_page.dart:_writingNotes': 'a set of note ids',
   'features/brain/presentation/brain_insights_screen.dart:data': 'a map',
   'core/storage/leftover_source.dart:wanted': 'a set',
   'core/services/memory_facts_service.dart:box': 'Hive box',
@@ -181,7 +183,17 @@ const Map<String, String> _dynamicKeys = {
       'lifeos_sync_key_active_version_<account>',
   'core/crypto/sync_key_service.dart:_keyStorageKey':
       'lifeos_sync_key_v<n>_<account>',
+  // L2-123: the root key items of one account (held, pending, confirmed check),
+  // read and written through a local name; secrets of the owner like the
+  // other sync key items above.
+  'core/crypto/sync_key_service.dart:name': 'lifeos_sync_key_v<n>_<account>',
+  'core/crypto/sync_key_service.dart:_pendingStorageKey':
+      'lifeos_sync_key_pending_v<n>_<account>',
+  'core/crypto/sync_key_service.dart:_confirmedStorageKey':
+      'lifeos_sync_key_confirmed_v<n>_<account>',
   'core/transfer/transfer_keys.dart:name': 'lifeos_db_key_<id>',
+  'data/sources/secure_source_row_keys.dart:name':
+      'lifeos_source_row_key.<owner>',
   'core/storage/gratitude_journal_store.dart:key': 'gratitude_<day>_l<n>',
   'core/services/memory_category_preferences.dart:key':
       'memory.sensitive.<category>',
@@ -252,13 +264,17 @@ const Map<String, int> _unresolvedCounts = {
   'features/finance/data/finance_owner_purge.dart:name': 6,
   'data/repositories/hive_data_executor.dart:n': 2,
   'data/repositories/hive_data_executor.dart:name': 1,
+  'data/sources/secure_source_row_keys.dart:name': 2,
   'core/database/encryption_key_manager.dart:\'\$_keyPrefix\$activeId\'': 2,
   'core/database/encryption_key_manager.dart:\'\$_keyPrefix\$version\'': 1,
   'core/database/encryption_key_manager.dart:\'\$_keyPrefix\$nextId\'': 1,
   'core/database/encryption_key_manager.dart:key': 1,
   'core/crypto/sync_device_key_service.dart:key': 3,
-  'core/crypto/sync_key_service.dart:_activeVersionKey': 4,
-  'core/crypto/sync_key_service.dart:_keyStorageKey': 3,
+  'core/crypto/sync_key_service.dart:_activeVersionKey': 6,
+  'core/crypto/sync_key_service.dart:_keyStorageKey': 4,
+  'core/crypto/sync_key_service.dart:name': 8,
+  'core/crypto/sync_key_service.dart:_pendingStorageKey': 3,
+  'core/crypto/sync_key_service.dart:_confirmedStorageKey': 2,
   'core/transfer/transfer_keys.dart:name': 3,
   'core/storage/private_preferences_erasure.dart:key': 1,
   'core/storage/gratitude_journal_store.dart:key': 6,

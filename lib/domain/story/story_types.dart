@@ -172,6 +172,89 @@ final class ChoiceSpec extends FieldSpec {
   final List<String> options;
 }
 
+/// A thing a record is about: a person, an account or a place.
+enum EntityKind { person, account, place }
+
+/// One entity of the owner, as its own store names it.
+class EntityRef {
+  const EntityRef({required this.kind, required this.id, required this.label})
+    : assert(id != '');
+  final EntityKind kind;
+  final String id;
+
+  /// The name the person gave it ("Ayşe", "Garanti", "Ev").
+  final String label;
+
+  Map<String, Object?> toJson() => {
+    'kind': kind.name,
+    'id': id,
+    'label': label,
+  };
+
+  static EntityRef? fromJson(Object? raw) {
+    if (raw is! Map) return null;
+    final kind = EntityKind.values.asNameMap()[raw['kind']];
+    final id = raw['id'], label = raw['label'];
+    if (kind == null || id is! String || id.isEmpty || label is! String) {
+      return null;
+    }
+    return EntityRef(kind: kind, id: id, label: label);
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is EntityRef && other.kind == kind && other.id == id;
+
+  @override
+  int get hashCode => Object.hash(kind, id);
+
+  @override
+  String toString() => 'EntityRef(${kind.name}:$id)';
+}
+
+/// The person's answer "none of them" to a name clash: no link is kept.
+class NoEntity {
+  const NoEntity();
+
+  @override
+  bool operator ==(Object other) => other is NoEntity;
+
+  @override
+  int get hashCode => 0;
+}
+
+/// L2-063 — value of an entity field: [EntityRef] (linked) or [NoEntity]
+/// (the person chose none). Null = asked (a clash not answered yet).
+///
+/// A choice, so a strip that knows choices offers it: [options] are
+/// [entityOptionOf] of each candidate plus [noEntityOption]; the label of an
+/// option is the candidate's [EntityRef.label]. The proposal takes either the
+/// option string or the [EntityRef] / [NoEntity] itself.
+final class EntitySpec extends ChoiceSpec {
+  EntitySpec(this.candidates)
+    : super([for (final c in candidates) entityOptionOf(c), noEntityOption]);
+
+  /// What the strip offers on a clash (two or more); empty otherwise.
+  final List<EntityRef> candidates;
+
+  /// The candidate or [NoEntity] an option stands for; null when unknown.
+  Object? valueOf(Object? option) {
+    if (option is NoEntity || option == noEntityOption) {
+      return const NoEntity();
+    }
+    for (final c in candidates) {
+      if (c == option || entityOptionOf(c) == option) return c;
+    }
+    return null;
+  }
+}
+
+/// The option of [e] in an [EntitySpec] ('entity:<kind>:<id>').
+String entityOptionOf(EntityRef e) => 'entity:${e.kind.name}:${e.id}';
+
+/// The option "none of them".
+const String noEntityOption = 'entity:none';
+
 /// Minor units plus ISO currency; never a double, never summed across
 /// currencies.
 class Money {

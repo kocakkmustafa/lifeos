@@ -33,6 +33,34 @@ class _FakeVoice extends VoiceRecordingService {
   Future<void> dispose() async {}
 }
 
+/// L2-064: a voice whose stop waits until the test completes it.
+class _SlowStopVoice extends VoiceRecordingService {
+  final stops = <Completer<String>>[];
+  Completer<String> get stopped => stops.first;
+  int cancels = 0;
+  @override
+  Future<bool> initialize() async => true;
+  @override
+  Future<SpeechListenResult> startListening({required String localeId}) async =>
+      SpeechListenResult.requested;
+  @override
+  Future<String> stopListening() {
+    final c = Completer<String>();
+    stops.add(c);
+    return c.future;
+  }
+
+  Completer<void>? cancelGate;
+  @override
+  Future<void> cancel() async {
+    cancels++;
+    if (cancelGate != null) await cancelGate!.future;
+  }
+
+  @override
+  Future<void> dispose() async {}
+}
+
 class _Harness {
   _Harness(this.container, this.voice, this.tickers);
   final ProviderContainer container;
@@ -40,7 +68,11 @@ class _Harness {
   final ValueNotifier<bool> tickers;
 }
 
-Future<_Harness> _pump(WidgetTester tester, {bool unlocked = true}) async {
+Future<_Harness> _pump(
+  WidgetTester tester, {
+  bool unlocked = true,
+  VoiceRecordingService? voiceService,
+}) async {
   Object? mem;
   final store = ChatPendingStore(
     read: (_) => mem,
@@ -72,7 +104,7 @@ Future<_Harness> _pump(WidgetTester tester, {bool unlocked = true}) async {
           valueListenable: tickers,
           builder: (_, on, _) => TickerMode(
             enabled: on,
-            child: ChatPage(createVoiceService: () => voice),
+            child: ChatPage(createVoiceService: () => voiceService ?? voice),
           ),
         ),
       ),
@@ -167,6 +199,105 @@ void main() {
 }
 
 void extraTests() {
+  testWidgets('L2-064: hesap durdurma beklenirken değişirse sözler yeni '
+      'hesabın alanına düşmez', (tester) async {
+    final slow = _SlowStopVoice();
+    await _pump(tester, voiceService: slow);
+    await tester.tap(find.byKey(const ValueKey('chat-voice')));
+    await tester.pump();
+    expect(find.byIcon(Icons.stop_circle_outlined), findsOneWidget);
+    // Stop: the words have not come yet.
+    await tester.tap(find.byKey(const ValueKey('chat-voice')));
+    await tester.pump();
+    ScopeService.setCurrentUserId('user-d');
+    await tester.pump();
+    slow.stopped.complete('A hesabının sözleri');
+    await tester.pumpAndSettle();
+    expect(_field(tester), '');
+    expect(find.byIcon(Icons.stop_circle_outlined), findsNothing);
+    expect(slow.cancels, greaterThanOrEqualTo(1));
+  });
+
+  testWidgets('L2-064: eski durdurma geç dönse de yeni hesabın dinlemesi '
+      'açık kalır ve durdurulabilir', (tester) async {
+    final slow = _SlowStopVoice();
+    await _pump(tester, voiceService: slow);
+    final mic = find.byKey(const ValueKey('chat-voice'));
+    await tester.tap(mic);
+    await tester.pump();
+    await tester.tap(mic);
+    await tester.pump();
+    ScopeService.setCurrentUserId('user-e');
+    await tester.pump();
+    // The new account starts its own turn before the old stop returns.
+    await tester.tap(mic);
+    await tester.pump();
+    expect(find.byIcon(Icons.stop_circle_outlined), findsOneWidget);
+    slow.stops.first.complete('A hesabının sözleri');
+    await tester.pumpAndSettle();
+    expect(find.byIcon(Icons.stop_circle_outlined), findsOneWidget);
+    expect(_field(tester), '');
+    await tester.tap(mic);
+    await tester.pump();
+    slow.stops.last.complete('B hesabının sözleri');
+    await tester.pumpAndSettle();
+    expect(slow.stops, hasLength(2));
+    expect(_field(tester), 'B hesabının sözleri');
+    expect(find.byIcon(Icons.stop_circle_outlined), findsNothing);
+  });
+
+  testWidgets('L2-064: geç sonuçtan sonra mikrofon kapanırken gelen '
+      'dokunuşlar dinlemeyi takılı bırakmaz', (tester) async {
+    final slow = _SlowStopVoice();
+    await _pump(tester, voiceService: slow);
+    final mic = find.byKey(const ValueKey('chat-voice'));
+    await tester.tap(mic);
+    await tester.pump();
+    slow.cancelGate = Completer<void>();
+    await tester.tap(mic);
+    await tester.pump();
+    // The words do not come within the wait; the microphone is closing.
+    await tester.pump(const Duration(seconds: 16));
+    await tester.tap(mic);
+    await tester.pump();
+    await tester.tap(mic);
+    await tester.pump();
+    slow.cancelGate!.complete();
+    slow.cancelGate = null;
+    await tester.pumpAndSettle();
+    expect(find.byIcon(Icons.stop_circle_outlined), findsNothing);
+    expect(_field(tester), '');
+    // The next tap starts a new turn that can be stopped.
+    await tester.tap(mic);
+    await tester.pump();
+    expect(find.byIcon(Icons.stop_circle_outlined), findsOneWidget);
+    await tester.tap(mic);
+    await tester.pump();
+    slow.stops.last.complete('yeni tur');
+    await tester.pumpAndSettle();
+    expect(_field(tester), 'yeni tur');
+  });
+
+  testWidgets('L2-064: durdurma beklerken ikinci dokunuş bir şey değiştirmez', (
+    tester,
+  ) async {
+    final slow = _SlowStopVoice();
+    await _pump(tester, voiceService: slow);
+    final mic = find.byKey(const ValueKey('chat-voice'));
+    await tester.tap(mic);
+    await tester.pump();
+    await tester.tap(mic);
+    await tester.pump();
+    await tester.tap(mic);
+    await tester.pump();
+    expect(slow.stops, hasLength(1));
+    expect(find.byIcon(Icons.stop_circle_outlined), findsOneWidget);
+    slow.stops.single.complete('tek tur');
+    await tester.pumpAndSettle();
+    expect(_field(tester), 'tek tur');
+    expect(find.byIcon(Icons.stop_circle_outlined), findsNothing);
+  });
+
   testWidgets('dinleme sürerken gelen anlat isteği düşer, yeniden açmaz', (
     tester,
   ) async {

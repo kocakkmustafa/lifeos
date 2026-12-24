@@ -95,13 +95,14 @@ notification after a 503 only for a limited time. Needed for:
 | `ops-alarm` | `OPS_CALL_KEY`, `OPS_MAIL_HOST`, `OPS_MAIL_USER`, `OPS_MAIL_PASSWORD`, `OPS_MAIL_FROM`, `OPS_MAIL_TO` |
 
 Optional, and closed on that point when empty: `APPLE_ALLOWED_ENVIRONMENTS`
-(production purchases only), `DELETE_ACCOUNT_ALLOWED_ORIGINS` (no browser),
+and `GOOGLE_ALLOWED_ENVIRONMENTS` (production purchases only), `DELETE_ACCOUNT_ALLOWED_ORIGINS` (no browser),
 `RTDN_REQUIRE_OIDC` (no effect).
 
 | Name                              | Source           | Used by      | Notes |
 |-----------------------------------|------------------|--------------|-------|
 | `APPLE_BUNDLE_ID`                 | manual           | apple-asn-v2 | `com.mustafakaankocak.lifeos` |
 | `APPLE_ALLOWED_ENVIRONMENTS`      | manual           | apple-asn-v2 | default `Production` only; comma list, e.g. `Production,Sandbox` for TestFlight/App Review (LIFE-170) |
+| `GOOGLE_ALLOWED_ENVIRONMENTS`     | manual           | google-rtdn  | default `Production` only; `Production,Sandbox` lets Play test purchases (license testers) give a right (L2-184) |
 | `APPLE_IAP_KEY_ID`                | manual (secret)  | apple-asn-v2 | App Store Connect API key id for the `/verify` route (LIFE-182; value entered at LIFE-182a) |
 | `APPLE_IAP_ISSUER_ID`             | manual (secret)  | apple-asn-v2 | App Store Connect issuer id for the `/verify` route (LIFE-182) |
 | `APPLE_IAP_PRIVATE_KEY`           | manual (secret)  | apple-asn-v2 | PKCS#8 PEM text of that API key (ES256), used only to sign the App Store Server API token (LIFE-182) |
@@ -353,7 +354,18 @@ throwaway database; `tool/edge_functions_check.sh` runs it. Order: migration
 `20261223130000` first, then the function; with only one of them no
 token is accepted.
 
+### Stop switch (L2-223)
+
+`ai-gateway` and `mcp` ask `public.service_open` for every request and answer
+503 `service_paused` when their part is stopped or the switch cannot be read
+(`_shared/service_stop.ts`). How it is turned and what the app does:
+`docs/SERVICE_STOP.md`. Deploy order: migration `20261224000000` first, then
+the two functions; the other order answers every request of both with 503.
+
 ### Authority table
+
+All rights per function in one table, made from the code:
+`docs/SERVER_RIGHTS.md` (`python3 -I tool/server_rights.py`).
 
 `_shared/authority.json` lists, per function, what its service key is used for:
 tables with operations, RPCs, Auth admin. `_shared/authority_test.ts` reads the

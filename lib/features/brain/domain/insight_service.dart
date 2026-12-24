@@ -1,9 +1,9 @@
-import 'package:flutter/foundation.dart' show visibleForTesting;
-import 'package:lifeos/domain/insights/daily_observation.dart';
+import 'package:meta/meta.dart' show visibleForTesting;
 import 'package:lifeos/domain/insights/insight_confidence.dart';
 import 'package:lifeos/features/brain/domain/brain_repository.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
 import 'package:lifeos/features/brain/domain/correlation_candidate.dart';
+import 'package:lifeos/features/brain/domain/insight_series_source.dart';
 
 /// İki metrik arasında bulunan, dürüstçe derecelenmiş alanlar-arası içgörü.
 /// ASLA nedensellik iddia etmez — yalnız "olası örüntü" + gözlem sayısı.
@@ -114,8 +114,11 @@ class InsightScan {
 /// yüzeye çıkarır. Deterministik (saf istatistik); telefonda model yoktur (LIFE-093),
 /// yorumlama gerekirse bulut geçidiyle ve açık rızayla yapılır.
 class BrainInsightService {
-  BrainInsightService(this._repo);
-  final BrainRepository _repo;
+  /// [series] is the reader of the daily series; by default the reader of
+  /// today ([defaultInsightSeriesSource]).
+  BrainInsightService(BrainRepository repo, {InsightSeriesSource? series})
+    : _series = series ?? defaultInsightSeriesSource(repo);
+  final InsightSeriesSource _series;
 
   /// Verilen ölçüm metriklerinin günlük serilerini hizalar (ortak günler),
   /// her çift için korelasyon adayı arar; yalnız strong/candidate olanları
@@ -127,7 +130,7 @@ class BrainInsightService {
     // metricKind → (günAnahtarı → değer)
     final seriesByKind = <String, Map<String, double>>{};
     for (final kind in metricKinds) {
-      seriesByKind[kind] = await _dailySeries(kind);
+      seriesByKind[kind] = await _series.dailySeries(kind);
     }
 
     final family = _confidenceFamily(metricKinds, seriesByKind);
@@ -180,9 +183,16 @@ class BrainInsightService {
   ///   (her iki yönde; bir metriğin kendisiyle gecikmesi taranmaz).
   /// - Dürüstlük kapısı: strong/candidate olsa bile %95 aralığı 0'ı kesiyorsa
   ///   içgörü verilmez.
+  /// - L2-098: HER gecikmede (0 dahil) kart yalnız güven kapısından geçerse
+  ///   çıkar: en az [kMinConfidenceDays] eşleşen gün ve BH-FDR sonrası düzey
+  ///   düşük/orta/yüksek ([confidenceWeight] null değil). İnce veri susar.
+  /// - L2-098: düze yakın seri susar: eşleşen günlerin [kMinVaryingShare]
+  ///   kadarı bile en sık değerden farklı değilse (ör. hemen her gün aynı
+  ///   değer, tek bir aykırı gün) kart çıkmaz; ilişki iddia edilmez.
   /// - Sade açıklama için medyan bölmesi (A yüksek/düşük günlerde B ortalaması).
-  /// - n < [minN] olan ama en az 2 ortak günü bulunan çiftler [InsightScan.pending]
-  ///   olarak döner ("N gün daha").
+  /// - n < [minN] (en az [kMinConfidenceDays]) olan ama en az 2 ortak günü
+  ///   bulunan aynı-gün çiftleri [InsightScan.pending] olarak döner ("N gün
+  ///   daha").
   /// - Sıralama: önce finans × finans-dışı çiftler ([domains] verilirse),
   ///   sonra |r|.
   Future<InsightScan> scanV2(
@@ -193,54 +203,60 @@ class BrainInsightService {
   }) async {
     final seriesByKind = <String, Map<String, double>>{};
     for (final kind in metricKinds) {
-      seriesByKind[kind] = await _dailySeries(kind);
+      seriesByKind[kind] = await _series.dailySeries(kind);
     }
 
-    final family = _confidenceFamily(metricKinds, seriesByKind);
+    // L2-222: day keys are read once per series, not once per test.
+    final daysByKind = {
+      for (final e in seriesByKind.entries) e.key: DaySeries.of(e.value),
+    };
+    final family = _confidenceFamilyDays(metricKinds, daysByKind);
     final insights = <CrossMetricInsight>[];
     final pending = <PendingInsightPair>[];
+    // L2-098: güven çekirdeğinin alt sınırından az günle kart yok.
+    final need = minN < kMinConfidenceDays ? kMinConfidenceDays : minN;
 
     void consider(String a, String b, int lag) {
-      final mapA = seriesByKind[a]!;
-      final mapB = seriesByKind[b]!;
-      // B'nin günü d; A'nın günü d - lag. Gün anahtarları yerel takvimden.
+      final seriesA = daysByKind[a]!;
+      final seriesB = daysByKind[b]!;
+      // B'nin günü d; A'nın günü d - lag. Gün numaraları yerel takvimden.
       final days = <String>[];
       final xs = <double>[];
       final ys = <double>[];
-      final bDays = mapB.keys.toList()..sort();
-      for (final d in bDays) {
-        final aDay = lag == 0 ? d : _shiftDayKey(d, -lag);
-        final x = mapA[aDay];
+      for (var k = 0; k < seriesB.days.length; k++) {
+        final x = seriesA.at(seriesB.days[k] - lag);
         if (x == null) continue;
-        days.add(d);
+        days.add(seriesB.keys[k]);
         xs.add(x);
-        ys.add(mapB[d]!);
+        ys.add(seriesB.values[k]);
       }
-      if (xs.length < minN) {
+      if (xs.length < need) {
         if (lag == 0 && xs.length >= 2) {
           pending.add(
             PendingInsightPair(
               metricA: a,
               metricB: b,
               n: xs.length,
-              daysNeeded: minN - xs.length,
+              daysNeeded: need - xs.length,
             ),
           );
         }
         return;
       }
-      final res = pearson(xs, ys, minN: minN);
+      if (nearlyFlat(xs) || nearlyFlat(ys)) return;
+      final res = pearson(xs, ys, minN: need);
       if (res.verdict != CorrelationVerdict.strong &&
           res.verdict != CorrelationVerdict.candidate) {
         return;
       }
       final ci = fisherInterval95(res.r, res.n);
       if (!intervalExcludesZero(ci)) return;
-      // LIFE-119: lag 0 ve 1 eskisi gibi; lag >= 2 yeni pencerede kart, ancak
-      // BH-FDR kapısından geçen güvenle çıkar (ayarsız Pearson yanlış pozitifi
-      // ekrana sızmasın).
+      // LIFE-119 + L2-098: her gecikmede kart yalnız BH-FDR kapısından geçen
+      // güvenle çıkar (ayarsız Pearson yanlış pozitifi ekrana sızmasın). Aile
+      // aynı eşleşmeyi saydığı için n'ler eşittir; değilse kart çıkmaz.
       final confidence = family[_familyKey(a, b, lag)];
-      if (lag >= 2 && confidenceWeight(confidence) == null) return;
+      if (confidenceWeight(confidence) == null) return;
+      if (confidence!.n != res.n) return;
       final split = _medianSplit(xs, ys);
       final finA = domains[a] == LifeDomain.finance;
       final finB = domains[b] == LifeDomain.finance;
@@ -346,6 +362,14 @@ class BrainInsightService {
     List<String> kinds,
     Map<String, Map<String, double>> seriesByKind, [
     List<int> lags = kInsightLags,
+  ]) => _confidenceFamilyDays(kinds, {
+    for (final k in kinds) k: DaySeries.of(seriesByKind[k]!),
+  }, lags);
+
+  static Map<String, LagTestResult> _confidenceFamilyDays(
+    List<String> kinds,
+    Map<String, DaySeries> daysByKind, [
+    List<int> lags = kInsightLags,
   ]) {
     final keys = <String>[];
     final tests = <LagTestResult>[];
@@ -356,7 +380,7 @@ class BrainInsightService {
           if (lag == 0 && i > j) continue;
           keys.add(_familyKey(kinds[i], kinds[j], lag));
           tests.add(
-            assessLag(seriesByKind[kinds[i]]!, seriesByKind[kinds[j]]!, lag),
+            assessLagDays(daysByKind[kinds[i]]!, daysByKind[kinds[j]]!, lag),
           );
         }
       }
@@ -365,17 +389,23 @@ class BrainInsightService {
     return {for (var k = 0; k < keys.length; k++) keys[k]: done[k]};
   }
 
-  /// Günlük seri (E18): kayıt olmayan gün (bahsedilmedi) DIŞLANIR; açık
-  /// "olmadı" (`absent: true`) 0 olarak girer. Gün içinde SON kayıt kazanır.
-  Future<Map<String, double>> _dailySeries(String kind) async {
-    final cells = await _repo.queryCells(kind: kind); // occurredAt ASC sıralı
-    final byDay = <String, DailyObservation>{};
-    for (final c in cells) {
-      final o = DailyObservation.fromData(c.data);
-      if (o is NotMentionedDay) continue;
-      byDay[_dayKey(c.occurredAt)] = o;
+  /// L2-098: eşleşen günlerin en az bu payı en sık değerden farklı olmalı;
+  /// yoksa seri düze yakındır ve ilişki kartı çıkmaz.
+  static const double kMinVaryingShare = 0.2;
+
+  /// Seri düze yakın mı: en sık değerden farklı gün sayısı, gün sayısının
+  /// [kMinVaryingShare] payından az. Boş seri de düz sayılır.
+  @visibleForTesting
+  static bool nearlyFlat(List<double> values) {
+    if (values.isEmpty) return true;
+    final counts = <double, int>{};
+    var mode = 0;
+    for (final v in values) {
+      final c = (counts[v] ?? 0) + 1;
+      counts[v] = c;
+      if (c > mode) mode = c;
     }
-    return observedSeries(byDay);
+    return values.length - mode < kMinVaryingShare * values.length;
   }
 
   /// A'nın medyanına göre böl: A ≥ medyan "yüksek", A < medyan "düşük".
@@ -405,21 +435,4 @@ class BrainInsightService {
   }
 
   /// 'YYYY-MM-DD' anahtarını takvim günü olarak kaydırır (DST'den bağımsız).
-  static String _shiftDayKey(String key, int days) {
-    final p = key.split('-');
-    final d = DateTime.utc(
-      int.parse(p[0]),
-      int.parse(p[1]),
-      int.parse(p[2]),
-    ).add(Duration(days: days));
-    return '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
-  }
-
-  String _dayKey(DateTime d) {
-    // Daily capture uses the device's local calendar day. Drift returns UTC
-    // instants; convert only at this daily grouping boundary, not in storage.
-    // This follows the current device timezone, without recording a travel zone.
-    final local = d.toLocal();
-    return '${local.year}-${local.month.toString().padLeft(2, '0')}-${local.day.toString().padLeft(2, '0')}';
-  }
 }
