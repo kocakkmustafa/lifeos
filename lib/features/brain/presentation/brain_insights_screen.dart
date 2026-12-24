@@ -498,8 +498,10 @@ class _BrainInsightsScreenState extends ConsumerState<_BrainInsightsBody>
                 if (ref.watch(onThisDayProvider).asData?.value
                     case final memory?)
                   OnThisDayCard(memory: memory, view: view),
-                for (final f in ref.watch(recentlyDerivedFactsProvider))
-                  _MemoryAddedLine(fact: f),
+                // L2-099: every relation offered and not kept yet, also
+                // after a restart; memory takes it only with the yes.
+                for (final f in ref.watch(memoryFactsProvider))
+                  if (f.isDerived && f.pending) _MemoryAddedLine(fact: f),
                 if (widget.degisimler && widget.asTab)
                   NehirDegisimlerBlogu(
                     byKindDay: view.byKindDay,
@@ -586,18 +588,29 @@ class _MemoryAddedLine extends ConsumerWidget {
           const SizedBox(width: 8),
           Expanded(
             child: Text(
-              l10n.memoryAddedLine(sentence),
+              l10n.memoryProposalLine(sentence),
               style: LifeType.caption(context),
             ),
           ),
           TextButton(
+            key: ValueKey('memory-proposal-keep-${fact.id}'),
+            onPressed: () async {
+              ref.read(recentlyDerivedFactsProvider.notifier).dismiss(fact.id);
+              await ref.read(memoryFactsServiceProvider).approveDerived(fact.id);
+              await ref.read(memoryFactsProvider.notifier).refresh();
+            },
+            child: Text(l10n.memoryProposalKeep),
+          ),
+          // No: rejected for good, the same relation is not offered again.
+          TextButton(
+            key: ValueKey('memory-proposal-no-${fact.id}'),
             onPressed: () async {
               ref.read(recentlyDerivedFactsProvider.notifier).dismiss(fact.id);
               if (await ref.read(memoryFactsServiceProvider).delete(fact.id)) {
                 await ref.read(memoryFactsProvider.notifier).refresh();
               }
             },
-            child: Text(l10n.memoryAddedUndo),
+            child: Text(l10n.memoryProposalNo),
           ),
         ],
       ),

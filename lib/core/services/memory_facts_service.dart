@@ -355,10 +355,12 @@ class MemoryFactsService {
     final scope = _scope();
     if (box == null || scope == null) return const [];
     await _adoptLegacy(box, scope);
+    // L2-099: a relation offered and not kept, or one the numbers no longer
+    // carry, is not memory.
     final picked = _activeFacts(
       box,
       scope,
-    ).take(limit ?? promptInjectionLimit).toList();
+    ).where((f) => f.inUse).take(limit ?? promptInjectionLimit).toList();
     final now = DateTime.now().toIso8601String();
     for (final fact in picked) {
       await box.put(
@@ -589,9 +591,14 @@ class MemoryFactsService {
       if (raw != null) {
         final existing = MemoryFact.fromMap(raw);
         if (existing.deleted) continue; // kullanıcı reddetti
+        // L2-099: a kept relation the numbers carry again is offered again;
+        // otherwise its state (offered or kept) stays as it was.
+        final pending = existing.pending || existing.unsupported;
         if (existing.content == fact.content &&
             existing.sensitive == fact.sensitive &&
-            existing.confidence == fact.confidence) {
+            existing.confidence == fact.confidence &&
+            existing.pending == pending &&
+            !existing.unsupported) {
           continue;
         }
         await box.put(
@@ -600,28 +607,54 @@ class MemoryFactsService {
             ...fact.toMap(),
             'addedAt': existing.addedAt,
             'lastUsedAt': existing.lastUsedAt,
+            if (pending) 'pending': true,
           }).toMap(),
         );
       } else {
-        await box.put(_rowKey(box, scope, fact.id), fact.toMap());
+        // L2-099: a new relation is only offered; memory takes it when the
+        // person keeps it ([approveDerived]).
+        await box.put(
+          _rowKey(box, scope, fact.id),
+          MemoryFact.fromMap({...fact.toMap(), 'pending': true}).toMap(),
+        );
       }
       changes++;
     }
     // Mezar taşı (kullanıcı reddi) burada silinmez: ilişki geçici olarak
     // kapı dışına düşüp sonra geri gelirse reddedilen olgu yeniden
     // yazılmasın. Süresi dolan mezar taşı içeriksiz işarete döner (YENİ-61c).
-    final stale = [
-      for (final raw in _mine(box, scope).values)
-        if (raw['derivedKey'] != null && !keep.contains(raw['id']))
-          if (MemoryFact.fromMap(raw) case final f
-              when !f.deleted && !(hold?.call(f) ?? false))
-            raw['id'],
-    ];
-    for (final id in stale) {
-      await box.delete(_rowKey(box, scope, id as String));
+    // L2-099: a relation the numbers no longer carry: an offer nobody kept
+    // goes (it was never memory); a kept one stays, marked, and is not used.
+    for (final raw in _mine(box, scope).values.toList()) {
+      if (raw['derivedKey'] == null || keep.contains(raw['id'])) continue;
+      final f = MemoryFact.fromMap(raw);
+      if (f.deleted || (hold?.call(f) ?? false) || f.unsupported) continue;
+      if (f.pending) {
+        await box.delete(_rowKey(box, scope, f.id));
+      } else {
+        await box.put(
+          _rowKey(box, scope, f.id),
+          f.copyWith(unsupported: true).toMap(),
+        );
+      }
       changes++;
     }
     return changes;
+  });
+
+  /// L2-099: the person keeps an offered relation; from now on it is memory.
+  /// False when there is no such offer (kept already, rejected, gone).
+  Future<bool> approveDerived(String id) => _serial(() async {
+    final box = _box();
+    final scope = _scope();
+    if (box == null || !box.isOpen || scope == null) return false;
+    await _adoptLegacy(box, scope);
+    final raw = box.get(_rowKey(box, scope, id));
+    if (raw == null) return false;
+    final f = MemoryFact.fromMap(raw);
+    if (!f.isDerived || f.deleted || !f.pending) return false;
+    await box.put(_rowKey(box, scope, id), f.copyWith(pending: false).toMap());
+    return true;
   });
 
   /// Bir kategori kapatılınca o kategorinin türetilmiş olguları hemen ve
