@@ -107,10 +107,12 @@ final class SyncRecoveryKit {
     final wrapping = await bytesFor('wrap');
     final locator = await bytesFor('locator');
     final confirmation = await bytesFor('confirmation');
+    final rotationProof = await bytesFor('rotation-proof');
     return SyncRecoveryKitMaterial._(
       wrappingKey: SecretKey(wrapping),
       locator: List<int>.unmodifiable(locator),
       confirmation: List<int>.unmodifiable(confirmation),
+      rotationProof: List<int>.unmodifiable(rotationProof),
     );
   }
 
@@ -165,11 +167,27 @@ final class SyncRecoveryKitMaterial {
     required this.wrappingKey,
     required this.locator,
     required this.confirmation,
+    required this.rotationProof,
   });
 
   final SecretKey wrappingKey;
   final List<int> locator;
   final List<int> confirmation;
+
+  /// The secret that proves this generation when the next one is written; the
+  /// server keeps only its digest ([rotationVerifier]).
+  final List<int> rotationProof;
+
+  /// base64url, without padding, of SHA-256(`lifeos.option-c.rotation-
+  /// verifier.v1` 0x00 [rotationProof]): what the server stores and compares
+  /// a later proof with (migration 20261216900000).
+  Future<String> rotationVerifier() async {
+    final hash = await Sha256().hash([
+      ...utf8.encode('lifeos.option-c.rotation-verifier.v1\u0000'),
+      ...rotationProof,
+    ]);
+    return base64Url.encode(hash.bytes).replaceAll('=', '');
+  }
 
   @override
   String toString() => 'SyncRecoveryKitMaterial(<redacted>)';

@@ -6583,6 +6583,46 @@ class AppLocalizationsFr extends AppLocalizations {
       'Appris de vos entrées · en mémoire, vous pouvez l’effacer ici';
 
   @override
+  String get memoryChatKnowsNothing => 'Je n\'ai encore rien appris sur toi.';
+
+  @override
+  String get memoryChatKnows => 'Voici ce que je sais de toi :';
+
+  @override
+  String memoryChatForgetAsk(String fact) {
+    return 'Oublier ceci ? « $fact »';
+  }
+
+  @override
+  String memoryChatCorrectAsk(String fact, String words) {
+    return 'Remplacer « $fact » par « $words » ?';
+  }
+
+  @override
+  String get memoryChatChoose =>
+      'Plusieurs éléments correspondent. Lequel veux-tu dire ?';
+
+  @override
+  String get memoryChatDone =>
+      'C\'est fait. La modification apparaît dans l\'écran de mémoire.';
+
+  @override
+  String get memoryChatNotFound =>
+      'Rien de ce que je sais ne correspond à ces mots. Rien n\'a changé.';
+
+  @override
+  String get memoryChatFailed => 'Impossible d\'enregistrer. Rien n\'a changé.';
+
+  @override
+  String get memoryChatUnchanged => 'D\'accord, rien n\'a changé.';
+
+  @override
+  String get memoryChatForget => 'Oublier';
+
+  @override
+  String get memoryChatChange => 'Modifier';
+
+  @override
   String get settingsMentorSaveButton => 'Choisir un style';
 
   @override
@@ -14110,6 +14150,10 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get aiShareTemporaryNote =>
+      'Discussion temporaire : le serveur LifeOS ne garde ni ce texte ni son empreinte. Pour votre limite quotidienne d\'IA, il garde seulement, pour cette requête, le compte, l\'identifiant, la session de connexion, l\'heure, le type, la formule, la grille de prix, la longueur en jetons, le coût et si elle a abouti.';
+
+  @override
   String aiShareHistoryNote(int count) {
     return 'Les $count derniers messages de cette conversation (vos questions et les réponses de l’IA) sont aussi envoyés comme contexte. LifeOS ne les conserve pas sur son serveur.';
   }
@@ -15318,6 +15362,28 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get chatPhotoLost =>
       'Une photo choisie avant la fermeture de l\'app n\'a pas pu être gardée. Choisis-la à nouveau si tu en as encore besoin.';
+
+  @override
+  String get chatTemporaryStart => 'Démarrer une discussion temporaire';
+
+  @override
+  String get chatTemporaryEnd => 'Terminer la discussion temporaire';
+
+  @override
+  String get chatTemporaryBanner =>
+      'Discussion temporaire : quand vous la quittez, rien n\'en reste sur ce téléphone. Ce que vous enregistrez vous-même reste, sans ces mots.';
+
+  @override
+  String get chatTemporaryToPhone =>
+      'Vos mots ne vont à personne : ils sont lus sur ce téléphone uniquement.';
+
+  @override
+  String get chatTemporaryToAi =>
+      'Vos mots vont à l\'IA en ligne seulement quand vous l\'acceptez pour chaque message. Le serveur LifeOS ne garde ni texte ni empreinte de celui-ci ; pour votre limite quotidienne, il garde seulement, pour chaque requête, le compte, l\'identifiant, la session de connexion, l\'heure, le type, la formule, la grille de prix, la longueur en jetons, le coût et si elle a abouti.';
+
+  @override
+  String get chatTemporaryNotKept =>
+      'Non conservé : une discussion temporaire ne garde rien pour plus tard. Redites-le dans une discussion normale si vous voulez l\'enregistrer.';
 
   @override
   String get chatVoiceStart => 'Dicter';

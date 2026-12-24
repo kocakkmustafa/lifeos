@@ -56,6 +56,7 @@ StoryInput typedStoryInput(
   String? profileCurrency,
   DateTime? now,
   String? inputId,
+  bool temporary = false,
 }) => StoryInput(
   inputId: inputId ?? const Uuid().v4(),
   text: text.trim(),
@@ -65,6 +66,7 @@ StoryInput typedStoryInput(
   profileCurrency: profileCurrency,
   // A date like 03/04 is asked, never guessed.
   dayFirst: null,
+  temporary: temporary,
 );
 
 /// Shows [strip] and sets [StorySurface.onRouted] while it is mounted; takes

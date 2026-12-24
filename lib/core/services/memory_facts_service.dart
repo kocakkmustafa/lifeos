@@ -324,6 +324,11 @@ class MemoryFactsService {
   /// must never call another queued method (it would wait for itself).
   static Future<void> _queueTail = Future<void>.value();
 
+  /// Tests: a widget test's queue lives in its fake clock zone and would never
+  /// run in the next test; each test starts with an empty queue.
+  @visibleForTesting
+  static void resetQueueForTest() => _queueTail = Future<void>.value();
+
   Future<T> _serial<T>(Future<T> Function() action) {
     final result = _queueTail.then((_) => _lifetime.run(action));
     _queueTail = result.then<void>((_) {}, onError: (Object _) {});
@@ -390,6 +395,7 @@ class MemoryFactsService {
     required String content,
     String? category,
     double confidence = 1.0,
+    String? onlyScope,
   }) => _serial(() async {
     final trimmed = content.trim();
     if (trimmed.isEmpty) {
@@ -402,6 +408,10 @@ class MemoryFactsService {
     final scope = _scope();
     if (box == null || scope == null) {
       throw StateError('Memory facts box is not open.');
+    }
+    // L2-096: a write meant for one owner never lands in another's memory.
+    if (onlyScope != null && scope != onlyScope) {
+      throw StateError('Memory owner changed.');
     }
     await _adoptLegacy(box, scope);
 
@@ -443,10 +453,12 @@ class MemoryFactsService {
   /// v2 L-087: dönüş YAZMANIN sonucudur — yok sayan çağıran, silinmemiş
   /// bir kaydı 'silindi' gösterir (KVKK silme hakkı sahte onaya döner).
   @useResult
-  Future<bool> delete(String id) => _serial(() async {
+  /// [onlyScope]: written only while that owner is signed in (L2-096).
+  Future<bool> delete(String id, {String? onlyScope}) => _serial(() async {
     final box = _box();
     final scope = _scope();
     if (box == null || scope == null) return false;
+    if (onlyScope != null && scope != onlyScope) return false;
     await _adoptLegacy(box, scope);
     final raw = box.get(_rowKey(box, scope, id));
     if (raw == null) return false;
@@ -554,26 +566,29 @@ class MemoryFactsService {
   }
 
   /// Updates the content of an existing fact.
-  Future<bool> edit(String id, String newContent) => _serial(() async {
-    final trimmed = newContent.trim();
-    if (trimmed.isEmpty) {
-      throw ArgumentError('Memory fact content cannot be empty.');
-    }
-    final box = _box();
-    final scope = _scope();
-    if (box == null || scope == null) return false;
-    await _adoptLegacy(box, scope);
-    final raw = box.get(_rowKey(box, scope, id));
-    if (raw == null) return false;
-    final existing = MemoryFact.fromMap(raw);
-    // A tombstone or rejection marker never gets content back.
-    if (existing.deleted) return false;
-    await box.put(
-      _rowKey(box, scope, id),
-      existing.copyWith(content: trimmed).toMap(),
-    );
-    return true;
-  });
+  /// [onlyScope]: written only while that owner is signed in (L2-096).
+  Future<bool> edit(String id, String newContent, {String? onlyScope}) =>
+      _serial(() async {
+        final trimmed = newContent.trim();
+        if (trimmed.isEmpty) {
+          throw ArgumentError('Memory fact content cannot be empty.');
+        }
+        final box = _box();
+        final scope = _scope();
+        if (box == null || scope == null) return false;
+        if (onlyScope != null && scope != onlyScope) return false;
+        await _adoptLegacy(box, scope);
+        final raw = box.get(_rowKey(box, scope, id));
+        if (raw == null) return false;
+        final existing = MemoryFact.fromMap(raw);
+        // A tombstone or rejection marker never gets content back.
+        if (existing.deleted) return false;
+        await box.put(
+          _rowKey(box, scope, id),
+          existing.copyWith(content: trimmed).toMap(),
+        );
+        return true;
+      });
 
   /// F3.1 — türetilmiş olguları kaynağın şu anki haliyle eşitler.
   ///

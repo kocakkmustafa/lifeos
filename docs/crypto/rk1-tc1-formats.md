@@ -62,6 +62,11 @@ Each result has 32 bytes:
 | wrapping key | `lifeos.option-c.rk1.wrap.v1` |
 | locator | `lifeos.option-c.rk1.locator.v1` |
 | confirmation | `lifeos.option-c.rk1.confirmation.v1` |
+| rotation proof | `lifeos.option-c.rk1.rotation-proof.v1` |
+
+The server keeps only the rotation verifier: base64url without `=` of
+SHA-256(`lifeos.option-c.rotation-verifier.v1` `0x00` rotation proof), 43
+characters, stored beside the wrapper of that generation.
 
 The root key (32 bytes) is closed with AES-256-GCM and a random nonce. The key
 is HKDF of the wrapping key with
@@ -89,6 +94,16 @@ to store the other values of the additional data readable beside the wrapper: a
 new phone cannot know them. Account and generation it must take from the sign-in
 and the server, not from the stored wrapper.
 
+**The stored wrapper** (`wrapper_b64` of `sync_recovery_wrappers`,
+`wrapper_version` 1) is base64url without `=` of this JSON, keys in this order,
+no spaces: `v` (`1`), `sourceDeviceId`, `recipientDeviceId` (`any-device` for a
+kept code), `sessionId`, `recipientPublicKeyDigest` (`none` for a kept code),
+`expiresAt`, `nonce` (12 bytes), `cipherText` (32 bytes), `mac` (16 bytes), the
+last three as base64url without `=`. `proofKind` is always `offlineKit`.
+Beside it the row holds `generation`, `key_version` (the root it closes),
+`locator_b64` (the locator of this generation, base64url without `=`) and
+`rotation_verifier_b64`.
+
 A code of sixteen equal bytes is refused here: only a broken generator makes one.
 
 ### The kit text of 1.6.1
@@ -99,7 +114,7 @@ A code of sixteen equal bytes is refused here: only a broken generator makes one
 
 without `=`. Refused are 32 equal bytes and 32 bytes that are all printable
 ASCII (0x20 to 0x7E). It uses the same salt and the infos `lifeos.option-c.wrap.v1`,
-`.locator.v1` and `.confirmation.v1`, without `rk1`. It stays readable. Because
+`.locator.v1`, `.confirmation.v1` and `.rotation-proof.v1`, without `rk1`. It stays readable. Because
 the infos differ, a kit and a code never derive the same keys.
 
 ## 3. The package that TC1 opens
