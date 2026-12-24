@@ -8,3 +8,11 @@
 "TellIntentTitle" = "LifeOS को बताएँ";
 "TellIntentDescription" = "अपना दिन बताने के लिए LifeOS को माइक्रोफ़ोन के साथ खोलें।";
 "TellIntentShortTitle" = "बताएँ";
+"SaveIntentTitle" = "LifeOS में सहेजें";
+"SaveIntentDescription" = "आपके शब्द LifeOS चैट बॉक्स में डालता है। आपकी हाँ के बिना कुछ नहीं सहेजा जाता।";
+"SaveIntentText" = "शब्द";
+"SaveIntentShortTitle" = "सहेजें";
+"AskIntentTitle" = "LifeOS से पूछें";
+"AskIntentDescription" = "आपके सवाल के साथ LifeOS खोलता है। सिर्फ़ आपके अपने रिकॉर्ड से, स्रोतों के साथ जवाब देता है।";
+"AskIntentQuestion" = "सवाल";
+"AskIntentShortTitle" = "पूछें";

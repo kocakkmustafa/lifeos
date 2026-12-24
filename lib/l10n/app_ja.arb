@@ -7143,5 +7143,9 @@
   "storyHistoryNote": "メモ",
   "storyHistoryWords": "または修正内容を書く",
   "storyTasksOpen": "やること",
-  "storyTasksDone": "今日やったこと"
+  "storyTasksDone": "今日やったこと",
+  "assistantSaveSettingTitle": "Siriで保存",
+  "assistantSaveSettingSub": "Siriに話した言葉はチャット欄に入ります。あなたの確認なしに保存されることはありません。",
+  "assistantMemorySettingTitle": "Siriでメモリーに質問",
+  "assistantMemorySettingSub": "質問を入れてアプリを開きます。答えはあなた自身の記録だけから出典つきで示され、ロック中は表示されません。"
 }

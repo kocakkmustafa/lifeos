@@ -7143,5 +7143,9 @@
   "storyHistoryNote": "Catatan",
   "storyHistoryWords": "Atau tulis koreksinya",
   "storyTasksOpen": "Akan dikerjakan",
-  "storyTasksDone": "Selesai hari ini"
+  "storyTasksDone": "Selesai hari ini",
+  "assistantSaveSettingTitle": "Siri boleh menyimpan",
+  "assistantSaveSettingSub": "Kata-kata yang kamu ucapkan ke Siri masuk ke kotak obrolan. Tidak ada yang disimpan tanpa persetujuanmu.",
+  "assistantMemorySettingTitle": "Siri boleh bertanya ke memorimu",
+  "assistantMemorySettingSub": "Membuka aplikasi dengan pertanyaanmu. Jawaban hanya dari catatanmu sendiri, dengan sumbernya, dan tidak pernah saat ponsel terkunci."
 }

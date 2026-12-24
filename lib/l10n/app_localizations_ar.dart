@@ -17470,4 +17470,18 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get storyTasksDone => 'أُنجز اليوم';
+
+  @override
+  String get assistantSaveSettingTitle => 'يمكن لـ Siri الحفظ';
+
+  @override
+  String get assistantSaveSettingSub =>
+      'ما تقوله لـ Siri يذهب إلى مربع الدردشة. لا يُحفظ شيء دون موافقتك.';
+
+  @override
+  String get assistantMemorySettingTitle => 'يمكن لـ Siri سؤال ذاكرتك';
+
+  @override
+  String get assistantMemorySettingSub =>
+      'يفتح التطبيق بسؤالك. تأتي الإجابات من سجلاتك فقط مع مصادرها، ولا تأتي أبدًا والهاتف مقفل.';
 }

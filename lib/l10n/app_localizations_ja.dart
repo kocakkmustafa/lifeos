@@ -16910,4 +16910,18 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get storyTasksDone => '今日やったこと';
+
+  @override
+  String get assistantSaveSettingTitle => 'Siriで保存';
+
+  @override
+  String get assistantSaveSettingSub =>
+      'Siriに話した言葉はチャット欄に入ります。あなたの確認なしに保存されることはありません。';
+
+  @override
+  String get assistantMemorySettingTitle => 'Siriでメモリーに質問';
+
+  @override
+  String get assistantMemorySettingSub =>
+      '質問を入れてアプリを開きます。答えはあなた自身の記録だけから出典つきで示され、ロック中は表示されません。';
 }

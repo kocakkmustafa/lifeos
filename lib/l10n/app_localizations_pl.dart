@@ -17593,4 +17593,18 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get storyTasksDone => 'Zrobione dziś';
+
+  @override
+  String get assistantSaveSettingTitle => 'Siri może zapisywać';
+
+  @override
+  String get assistantSaveSettingSub =>
+      'To, co mówisz Siri, trafia do pola czatu. Nic nie zostanie zapisane bez twojej zgody.';
+
+  @override
+  String get assistantMemorySettingTitle => 'Siri może pytać twoją pamięć';
+
+  @override
+  String get assistantMemorySettingSub =>
+      'Otwiera aplikację z twoim pytaniem. Odpowiedzi pochodzą tylko z twoich zapisów, ze źródłami, i nigdy przy zablokowanym telefonie.';
 }

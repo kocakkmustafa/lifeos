@@ -17619,4 +17619,19 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get storyTasksDone => 'Fatto oggi';
+
+  @override
+  String get assistantSaveSettingTitle => 'Siri può salvare';
+
+  @override
+  String get assistantSaveSettingSub =>
+      'Quello che dici a Siri va nella casella della chat. Niente viene salvato senza il tuo sì.';
+
+  @override
+  String get assistantMemorySettingTitle =>
+      'Siri può interrogare la tua memoria';
+
+  @override
+  String get assistantMemorySettingSub =>
+      'Apre l\'app con la tua domanda. Le risposte arrivano solo dai tuoi dati, con le fonti, e mai a telefono bloccato.';
 }

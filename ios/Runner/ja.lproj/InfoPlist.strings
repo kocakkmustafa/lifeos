@@ -8,3 +8,11 @@
 "TellIntentTitle" = "LifeOSに話す";
 "TellIntentDescription" = "マイクをオンにしてLifeOSを開き、今日のことを話せます。";
 "TellIntentShortTitle" = "話す";
+"SaveIntentTitle" = "LifeOSに保存";
+"SaveIntentDescription" = "言葉をLifeOSのチャット欄に入れます。あなたの確認なしに保存されることはありません。";
+"SaveIntentText" = "言葉";
+"SaveIntentShortTitle" = "保存";
+"AskIntentTitle" = "LifeOSに聞く";
+"AskIntentDescription" = "質問を入れてLifeOSを開きます。あなた自身の記録だけから出典つきで答えます。";
+"AskIntentQuestion" = "質問";
+"AskIntentShortTitle" = "聞く";

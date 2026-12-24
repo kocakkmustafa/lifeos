@@ -17508,4 +17508,18 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get storyTasksDone => 'Selesai hari ini';
+
+  @override
+  String get assistantSaveSettingTitle => 'Siri boleh menyimpan';
+
+  @override
+  String get assistantSaveSettingSub =>
+      'Kata-kata yang kamu ucapkan ke Siri masuk ke kotak obrolan. Tidak ada yang disimpan tanpa persetujuanmu.';
+
+  @override
+  String get assistantMemorySettingTitle => 'Siri boleh bertanya ke memorimu';
+
+  @override
+  String get assistantMemorySettingSub =>
+      'Membuka aplikasi dengan pertanyaanmu. Jawaban hanya dari catatanmu sendiri, dengan sumbernya, dan tidak pernah saat ponsel terkunci.';
 }

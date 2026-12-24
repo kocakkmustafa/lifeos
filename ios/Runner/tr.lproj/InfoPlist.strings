@@ -8,3 +8,11 @@
 "TellIntentTitle" = "LifeOS'a anlat";
 "TellIntentDescription" = "Gününü söylemek için LifeOS'u mikrofonla açar.";
 "TellIntentShortTitle" = "Anlat";
+"SaveIntentTitle" = "LifeOS'a kaydet";
+"SaveIntentDescription" = "Sözlerini LifeOS sohbet kutusuna koyar. Onayın olmadan hiçbir şey kaydedilmez.";
+"SaveIntentText" = "Sözler";
+"SaveIntentShortTitle" = "Kaydet";
+"AskIntentTitle" = "LifeOS'a sor";
+"AskIntentDescription" = "LifeOS'u sorunla açar. Yalnız kendi kayıtlarından, kaynaklarıyla yanıtlar.";
+"AskIntentQuestion" = "Soru";
+"AskIntentShortTitle" = "Sor";

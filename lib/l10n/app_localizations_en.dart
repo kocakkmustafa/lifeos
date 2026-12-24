@@ -17432,4 +17432,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get storyTasksDone => 'Done today';
+
+  @override
+  String get assistantSaveSettingTitle => 'Siri can save';
+
+  @override
+  String get assistantSaveSettingSub =>
+      'Words you say to Siri go into the chat box. Nothing is saved without your yes.';
+
+  @override
+  String get assistantMemorySettingTitle => 'Siri can ask your memory';
+
+  @override
+  String get assistantMemorySettingSub =>
+      'Opens the app with your question. Answers come only from your own records, with their sources, and never while the phone is locked.';
 }

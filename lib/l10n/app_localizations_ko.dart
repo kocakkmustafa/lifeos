@@ -16974,4 +16974,18 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get storyTasksDone => '오늘 한 일';
+
+  @override
+  String get assistantSaveSettingTitle => 'Siri로 저장';
+
+  @override
+  String get assistantSaveSettingSub =>
+      'Siri에게 말한 내용은 채팅 입력란에 들어갑니다. 내 확인 없이는 아무것도 저장되지 않습니다.';
+
+  @override
+  String get assistantMemorySettingTitle => 'Siri로 기억에 질문';
+
+  @override
+  String get assistantMemorySettingSub =>
+      '질문과 함께 앱을 엽니다. 답은 내 기록에서만 출처와 함께 나오며, 휴대폰이 잠겨 있을 때는 나오지 않습니다.';
 }
