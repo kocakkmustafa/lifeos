@@ -28881,6 +28881,42 @@ abstract class AppLocalizations {
   /// **'I can\'t answer questions while AI is off. Nothing was saved from the question.'**
   String get routeQuestionOffline;
 
+  /// Chat suggestion strip: a measurement (tracker) with the same name already exists, so the suggested new one cannot be added.
+  ///
+  /// In en, this message translates to:
+  /// **'You already have a measurement with this name. Nothing new is added.'**
+  String get storyTrackerExists;
+
+  /// Chat suggestion strip: the person's existing measurement with this name uses a different unit than the one in the sentence.
+  ///
+  /// In en, this message translates to:
+  /// **'Your measurement with this name uses another unit. Check the unit.'**
+  String get storyTrackerUnitDiffers;
+
+  /// Chat suggestion strip: the person's measurements could not be read now, so a new one cannot be added yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Your measurements could not be read just now, so this one cannot be added yet.'**
+  String get storyTrackerUnchecked;
+
+  /// Chat suggestion strip: the person has as many active measurements as allowed; archiving one frees a place.
+  ///
+  /// In en, this message translates to:
+  /// **'You have reached the number of active measurements. Archive one to add another.'**
+  String get storyTrackerLimit;
+
+  /// Suggestion bubble of the chat that shows an example story; the example is never saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Example, nothing is saved: {text}'**
+  String storyBubbleExample(String text);
+
+  /// Tooltip of the close button of a chat suggestion bubble; a closed bubble is not shown again.
+  ///
+  /// In en, this message translates to:
+  /// **'Close suggestion'**
+  String get storyBubbleClose;
+
   /// Confirm strip: button that saves exactly this one item.
   ///
   /// In en, this message translates to:

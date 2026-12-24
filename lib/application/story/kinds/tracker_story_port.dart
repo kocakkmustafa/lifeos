@@ -1,0 +1,186 @@
+/// L2-068 — the tracker kind's port to the tracker family (L2-041): one
+/// journaled Hive step through the write gate, with the story key as
+/// idempotency key, so the strip gets the journal id back and the undo of the
+/// gate restores it.
+library;
+
+import 'package:lifeos/application/story/kinds/tracker_kind.dart';
+import 'package:lifeos/core/domain/category_models.dart';
+import 'package:lifeos/core/services/category_providers.dart'
+    as screen
+    show TrackerWriter;
+import 'package:lifeos/core/services/premium_service.dart';
+import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/core/services/sync_service.dart';
+import 'package:lifeos/core/storage/backup_lifecycle.dart';
+import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/storage/tracker_mutations.dart';
+import 'package:lifeos/data/repositories/gate_writes.dart';
+import 'package:lifeos/data/repositories/tracker_entry_gate_writer.dart';
+import 'package:lifeos/domain/story/story_kind.dart';
+import 'package:lifeos/domain/write_gate/store_executor.dart';
+import 'package:lifeos/domain/write_gate/write_types.dart';
+
+/// True when one more active tracker is allowed, given the active count now.
+/// The chat path adds no limit of its own.
+typedef TrackerLimit = bool Function(int activeNow);
+
+/// The trackers screen's rule: below the free limit, or unlimited access.
+bool productTrackerLimit(int activeNow) =>
+    activeNow < screen.TrackerWriter.freeActiveLimit ||
+    const PremiumService().hasAccess(PremiumFeature.unlimitedTrackers);
+
+class GateTrackerStoryPort implements TrackerStoryPort {
+  GateTrackerStoryPort({
+    required this.allowsOneMore,
+    StoreExecutor? Function()? executor,
+    DateTime Function()? clock,
+    this.deviceId,
+    this.afterWrite,
+  }) : _executor = executor ?? (() => TrackerEntryGateWriter.executor),
+       _clock = clock ?? DateTime.now;
+
+  /// The port the wiring installs: the screen's limit, and the screen's sync
+  /// after a durable local write.
+  factory GateTrackerStoryPort.product() => GateTrackerStoryPort(
+    allowsOneMore: productTrackerLimit,
+    afterWrite: SyncService.scheduleSync,
+  );
+
+  /// True when one more active tracker is allowed now.
+  final TrackerLimit allowsOneMore;
+  final StoreExecutor? Function() _executor;
+  final DateTime Function() _clock;
+  final String? deviceId;
+
+  /// Called after a new applied write (the screen schedules its sync the same
+  /// way); its failure never changes the answer.
+  final Future<void> Function()? afterWrite;
+
+  /// The scope of [ownerRef] when it is the active one; else null: another
+  /// owner's trackers are never read from here.
+  String? _activeScopeOf(String ownerRef) {
+    final scope = ScopeService.currentScope();
+    return ownerRefForScope(scope) == ownerRef ? scope : null;
+  }
+
+  @override
+  bool allowsAnother(int activeNow) => allowsOneMore(activeNow);
+
+  @override
+  List<KnownTracker>? existing(String ownerRef) {
+    if (_activeScopeOf(ownerRef) == null) return null;
+    return [
+      for (final raw in HiveService.readTrackers())
+        if (raw['id'] is String)
+          KnownTracker(
+            id: raw['id'] as String,
+            title: raw['title']?.toString() ?? '',
+            unit: raw['unit']?.toString() ?? '',
+            archived: raw['isArchived'] == true,
+          ),
+    ];
+  }
+
+  static WriteResult _refused(String why) =>
+      WriteResult(status: WriteStatus.rejected, journalId: null, error: why);
+
+  @override
+  Future<WriteResult> writeTracker(
+    KindWriteContext c, {
+    required String title,
+    required String unit,
+    double? target,
+  }) async {
+    if (_executor() == null) return _refused('noGate');
+    WriteResult? answered;
+    final WriteResult r;
+    try {
+      // Count and write in the trackers' own queue, as the screen does: a
+      // tracker added there meanwhile is counted, a wipe cancels.
+      r = await TrackerMutations.run((lease) async {
+        final scope = _activeScopeOf(c.ownerRef);
+        final ex = _executor();
+        if (scope == null) return _refused('foreignOwner');
+        if (ex == null) return _refused('noGate');
+        final id = trackerIdOf(c.recordId);
+        final List<KnownTracker> known;
+        try {
+          known = existing(c.ownerRef)!;
+        } on Object {
+          return const WriteResult(
+            status: WriteStatus.failed,
+            journalId: null,
+            error: 'unread',
+          );
+        }
+        // Inside the queue: a tracker of the same name made meanwhile (the
+        // screen, a sync) is never doubled; the item's own tracker is no other.
+        final name = trackerNameKey(title);
+        if (known.any((t) => t.id != id && trackerNameKey(t.title) == name)) {
+          return _refused('exists');
+        }
+        final active = known.where((t) => !t.archived && t.id != id).length;
+        if (!known.any((t) => t.id == id) && !allowsAnother(active)) {
+          return _refused('limit');
+        }
+        lease.checkCurrent();
+        final now = _clock().millisecondsSinceEpoch;
+        final tracker = Tracker(
+          id: id,
+          title: title.trim(),
+          icon: 'category',
+          colorHex: '#5B8DEF',
+          sortOrder: 0,
+          isArchived: false,
+          targetValue: target,
+          valueType: TrackerValueType.numeric,
+          unit: unit.trim(),
+          deviceId: deviceId,
+          createdAtEpochMs: now,
+          updatedAtEpochMs: now,
+        );
+        return answered = await GateWrites.steps(
+          StepsWriteRequest(
+            kind: 'tracker',
+            op: WriteOp.create,
+            recordId: id,
+            ownerRef: c.ownerRef,
+            source: c.source,
+            occurredAt: c.occurredAt.millisecondsSinceEpoch,
+            idempotencyKey: c.key,
+            steps: [
+              WriteStep(
+                stepNo: 0,
+                store: StoreKind.hive,
+                op: WriteOp.create,
+                target: 'trackers/$scope/$id',
+                payload: tracker.toMap(),
+              ),
+            ],
+          ),
+          ex,
+          clock: _clock,
+        );
+      });
+    } on BackupOperationCancelled {
+      // A write the gate already answered stays answered (a scope change after
+      // it only cancels the lease); before that nothing was written.
+      final done = answered;
+      if (done != null) return done;
+      return const WriteResult(
+        status: WriteStatus.failed,
+        journalId: null,
+        error: 'cancelled',
+      );
+    }
+    if (r.status == WriteStatus.applied && !r.duplicate) {
+      try {
+        await afterWrite?.call();
+      } on Object {
+        // The sync worker tries again on its own schedule.
+      }
+    }
+    return r;
+  }
+}

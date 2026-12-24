@@ -15809,6 +15809,26 @@ class AppLocalizationsZh extends AppLocalizations {
   String get routeQuestionOffline => 'AI 关闭时我无法回答问题。问题中的内容没有被保存。';
 
   @override
+  String get storyTrackerExists => '你已有一个同名的测量项。不会添加新内容。';
+
+  @override
+  String get storyTrackerUnitDiffers => '你这个名称的测量项使用的是另一个单位。请检查单位。';
+
+  @override
+  String get storyTrackerUnchecked => '暂时无法读取你的测量项，因此还不能添加这一项。';
+
+  @override
+  String get storyTrackerLimit => '你的有效测量项已达到上限。归档一个即可添加新的。';
+
+  @override
+  String storyBubbleExample(String text) {
+    return '示例，不会保存任何内容：$text';
+  }
+
+  @override
+  String get storyBubbleClose => '关闭建议';
+
+  @override
   String get stripSave => '保存';
 
   @override
@@ -31814,6 +31834,26 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get routeQuestionOffline => 'AI 关闭时我无法回答问题。问题中的内容没有被保存。';
+
+  @override
+  String get storyTrackerExists => '你已有一个同名的测量项。不会添加新内容。';
+
+  @override
+  String get storyTrackerUnitDiffers => '你这个名称的测量项使用的是另一个单位。请检查单位。';
+
+  @override
+  String get storyTrackerUnchecked => '暂时无法读取你的测量项，因此还不能添加这一项。';
+
+  @override
+  String get storyTrackerLimit => '你的有效测量项已达到上限。归档一个即可添加新的。';
+
+  @override
+  String storyBubbleExample(String text) {
+    return '示例，不会保存任何内容：$text';
+  }
+
+  @override
+  String get storyBubbleClose => '关闭建议';
 
   @override
   String get stripSave => '保存';

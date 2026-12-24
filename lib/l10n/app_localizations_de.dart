@@ -16608,6 +16608,30 @@ class AppLocalizationsDe extends AppLocalizations {
       'Solange die KI aus ist, kann ich keine Fragen beantworten. Aus der Frage wurde nichts gespeichert.';
 
   @override
+  String get storyTrackerExists =>
+      'Du hast bereits eine Messung mit diesem Namen. Es wird nichts Neues hinzugefügt.';
+
+  @override
+  String get storyTrackerUnitDiffers =>
+      'Deine Messung mit diesem Namen verwendet eine andere Einheit. Prüfe die Einheit.';
+
+  @override
+  String get storyTrackerUnchecked =>
+      'Deine Messungen konnten gerade nicht gelesen werden, daher kann diese noch nicht hinzugefügt werden.';
+
+  @override
+  String get storyTrackerLimit =>
+      'Du hast die Anzahl aktiver Messungen erreicht. Archiviere eine, um eine weitere hinzuzufügen.';
+
+  @override
+  String storyBubbleExample(String text) {
+    return 'Beispiel, nichts wird gespeichert: $text';
+  }
+
+  @override
+  String get storyBubbleClose => 'Vorschlag schließen';
+
+  @override
   String get stripSave => 'Speichern';
 
   @override

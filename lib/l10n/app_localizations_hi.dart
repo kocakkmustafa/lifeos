@@ -16502,6 +16502,30 @@ class AppLocalizationsHi extends AppLocalizations {
       'AI बंद होने पर मैं सवालों का जवाब नहीं दे सकता। सवाल से कुछ भी सहेजा नहीं गया।';
 
   @override
+  String get storyTrackerExists =>
+      'इस नाम का माप आपके पास पहले से है। कुछ नया नहीं जोड़ा गया।';
+
+  @override
+  String get storyTrackerUnitDiffers =>
+      'इस नाम का आपका माप किसी दूसरी इकाई का उपयोग करता है। इकाई जाँच लें।';
+
+  @override
+  String get storyTrackerUnchecked =>
+      'आपके माप अभी पढ़े नहीं जा सके, इसलिए यह अभी नहीं जोड़ा जा सकता।';
+
+  @override
+  String get storyTrackerLimit =>
+      'आप सक्रिय मापों की संख्या तक पहुँच गए हैं। दूसरा जोड़ने के लिए एक को संग्रहित करें।';
+
+  @override
+  String storyBubbleExample(String text) {
+    return 'उदाहरण, कुछ भी सहेजा नहीं जाता: $text';
+  }
+
+  @override
+  String get storyBubbleClose => 'सुझाव बंद करें';
+
+  @override
   String get stripSave => 'सहेजें';
 
   @override

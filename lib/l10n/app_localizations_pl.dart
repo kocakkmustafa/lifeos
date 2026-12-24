@@ -16603,6 +16603,30 @@ class AppLocalizationsPl extends AppLocalizations {
       'Gdy AI jest wyłączona, nie mogę odpowiadać na pytania. Z pytania nic nie zapisano.';
 
   @override
+  String get storyTrackerExists =>
+      'Masz już pomiar o tej nazwie. Nic nowego nie zostanie dodane.';
+
+  @override
+  String get storyTrackerUnitDiffers =>
+      'Twój pomiar o tej nazwie używa innej jednostki. Sprawdź jednostkę.';
+
+  @override
+  String get storyTrackerUnchecked =>
+      'Nie udało się teraz odczytać Twoich pomiarów, więc tego nie można jeszcze dodać.';
+
+  @override
+  String get storyTrackerLimit =>
+      'Osiągnięto liczbę aktywnych pomiarów. Zarchiwizuj jeden, aby dodać kolejny.';
+
+  @override
+  String storyBubbleExample(String text) {
+    return 'Przykład, nic nie zostanie zapisane: $text';
+  }
+
+  @override
+  String get storyBubbleClose => 'Zamknij sugestię';
+
+  @override
   String get stripSave => 'Zapisz';
 
   @override

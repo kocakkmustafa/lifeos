@@ -16583,6 +16583,30 @@ class AppLocalizationsPt extends AppLocalizations {
       'Não consigo responder perguntas com a IA desligada. Nada da pergunta foi salvo.';
 
   @override
+  String get storyTrackerExists =>
+      'Você já tem uma medição com este nome. Nada novo é adicionado.';
+
+  @override
+  String get storyTrackerUnitDiffers =>
+      'Sua medição com este nome usa outra unidade. Confira a unidade.';
+
+  @override
+  String get storyTrackerUnchecked =>
+      'Não foi possível ler suas medições agora, então esta ainda não pode ser adicionada.';
+
+  @override
+  String get storyTrackerLimit =>
+      'Você atingiu o número de medições ativas. Arquive uma para adicionar outra.';
+
+  @override
+  String storyBubbleExample(String text) {
+    return 'Exemplo, nada é salvo: $text';
+  }
+
+  @override
+  String get storyBubbleClose => 'Fechar sugestão';
+
+  @override
   String get stripSave => 'Salvar';
 
   @override
@@ -33375,6 +33399,30 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get routeQuestionOffline =>
       'Não consigo responder perguntas com a IA desligada. Nada da pergunta foi salvo.';
+
+  @override
+  String get storyTrackerExists =>
+      'Você já tem uma medição com este nome. Nada novo é adicionado.';
+
+  @override
+  String get storyTrackerUnitDiffers =>
+      'Sua medição com este nome usa outra unidade. Confira a unidade.';
+
+  @override
+  String get storyTrackerUnchecked =>
+      'Não foi possível ler suas medições agora, então esta ainda não pode ser adicionada.';
+
+  @override
+  String get storyTrackerLimit =>
+      'Você atingiu o número de medições ativas. Arquive uma para adicionar outra.';
+
+  @override
+  String storyBubbleExample(String text) {
+    return 'Exemplo, nada é salvo: $text';
+  }
+
+  @override
+  String get storyBubbleClose => 'Fechar sugestão';
 
   @override
   String get stripSave => 'Salvar';

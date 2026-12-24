@@ -16452,6 +16452,30 @@ class AppLocalizationsEn extends AppLocalizations {
       'I can\'t answer questions while AI is off. Nothing was saved from the question.';
 
   @override
+  String get storyTrackerExists =>
+      'You already have a measurement with this name. Nothing new is added.';
+
+  @override
+  String get storyTrackerUnitDiffers =>
+      'Your measurement with this name uses another unit. Check the unit.';
+
+  @override
+  String get storyTrackerUnchecked =>
+      'Your measurements could not be read just now, so this one cannot be added yet.';
+
+  @override
+  String get storyTrackerLimit =>
+      'You have reached the number of active measurements. Archive one to add another.';
+
+  @override
+  String storyBubbleExample(String text) {
+    return 'Example, nothing is saved: $text';
+  }
+
+  @override
+  String get storyBubbleClose => 'Close suggestion';
+
+  @override
   String get stripSave => 'Save';
 
   @override

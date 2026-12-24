@@ -423,6 +423,7 @@ const List<String> _personalMetaParts = [
   'reviewPromptCount',
   'gemmaDownloadConsentV1',
   'debugPremiumOverride',
+  'story_bubbles_closed',
   'app_meta_personal#other',
 ];
 
@@ -1261,6 +1262,12 @@ const List<LegacyKindEntry> kLegacyKindMap = [
     'a consent decision, kept as proof; $_deviceHeld',
   ),
   LegacyKindEntry.exempt(_s, 'debugPremiumOverride', 'developer hook'),
+  LegacyKindEntry.protect(
+    _s,
+    'story_bubbles_closed',
+    'suggestions the person closed or used; a choice of the person',
+    _scope,
+  ),
   LegacyKindEntry.protect(
     _s,
     'app_meta_personal#other',
