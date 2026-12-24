@@ -26,7 +26,9 @@ abstract final class RecordErasureHook {
   /// girip ters bilgiyi işleyemez. Kayıt silme adımı (LIFE-099c2c1) AYRI bir
   /// kilit tutuşudur (kapı commit'i `erase:<kimlik>` anahtarını kendisi alır);
   /// iki adım arasındaki aralığı kalıcı silme işareti korur (yeniden yazım
-  /// reddedilir). İç içe aynı kimlikle çağrılmaz (kilit yeniden girişli değildir).
+  /// reddedilir). The lock is re-entrant for the body's own call chain: a gate
+  /// write of the same record inside [body] (the mood screen's day cell) does
+  /// not wait for its own holder.
   ///
   /// YENİ-66a: gövde hesap değişimi bariyerini tutar; bariyere kilitten ÖNCE
   /// girilir. YENİ-66b: kapı commit'i de bariyeri kilitten önce tutar (aynı

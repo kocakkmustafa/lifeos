@@ -67,4 +67,81 @@ void main() {
     expect(done, ['ab', 'ba']);
     expect(lock.pendingKeyCount, 0);
   });
+
+  group('re-entrant per call chain', () {
+    const limit = Duration(seconds: 5);
+
+    test('a body takes its own key again without waiting', () async {
+      final lock = KeyedFifoLock();
+      final v = await lock
+          .synchronized(['erase:x'], () {
+            return lock.synchronized(['erase:x', 'rec:x'], () async => 7);
+          })
+          .timeout(limit);
+      expect(v, 7);
+      expect(lock.pendingKeyCount, 0);
+    });
+
+    test('another caller still waits for the whole outer body', () async {
+      final lock = KeyedFifoLock();
+      final go = Completer<void>();
+      final order = <String>[];
+      final outer = lock.synchronized(['k'], () async {
+        await lock.synchronized(['k'], () async => order.add('inner'));
+        await go.future;
+        order.add('outer end');
+      });
+      await Future<void>.delayed(Duration.zero);
+      final other = lock.synchronized(['k'], () async => order.add('other'));
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      expect(order, ['inner']);
+      go.complete();
+      await Future.wait([outer, other]).timeout(limit);
+      expect(order, ['inner', 'outer end', 'other']);
+    });
+
+    test(
+      'work the body left behind waits once the body has returned',
+      () async {
+        final lock = KeyedFifoLock();
+        late Future<void> leftBehind;
+        final order = <String>[];
+        final after = Completer<void>();
+        await lock.synchronized(['k'], () async {
+          leftBehind = after.future.then(
+            (_) => lock.synchronized(['k'], () async => order.add('left')),
+          );
+        });
+        final hold = Completer<void>();
+        final other = lock.synchronized(['k'], () async {
+          order.add('other start');
+          await hold.future;
+          order.add('other end');
+        });
+        await Future<void>.delayed(Duration.zero);
+        after.complete();
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        expect(order, ['other start'], reason: 'the left work waits');
+        hold.complete();
+        await Future.wait([other, leftBehind]).timeout(limit);
+        expect(order, ['other start', 'other end', 'left']);
+      },
+    );
+
+    test('two locks do not share what is held', () async {
+      final a = KeyedFifoLock();
+      final b = KeyedFifoLock();
+      final go = Completer<void>();
+      final holder = b.synchronized(['k'], () => go.future);
+      var ran = false;
+      final inner = a.synchronized(['k'], () {
+        return b.synchronized(['k'], () async => ran = true);
+      });
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      expect(ran, isFalse);
+      go.complete();
+      await Future.wait([holder, inner]).timeout(limit);
+      expect(ran, isTrue);
+    });
+  });
 }

@@ -8,6 +8,12 @@ library;
 
 import 'dart:async';
 
+/// Re-entrant per async call chain: a body that already holds a key (its
+/// zone, set by [KeyedFifoLock.synchronized]) takes it again without waiting.
+/// A write that the holder of a record's lock makes itself (the mood screen
+/// writes the day's cell under `erase:mood:<day>`, and the gate's commit asks
+/// for that key again) runs instead of waiting for itself. Work the body left
+/// running after it returned is no longer covered: it waits like any other.
 class KeyedFifoLock {
   KeyedFifoLock();
 
@@ -35,18 +41,40 @@ class KeyedFifoLock {
     Iterable<String> keys,
     Future<T> Function() body,
   ) async {
-    final ordered = keys.toSet().toList()..sort();
+    final outer = Zone.current[this];
+    final held = outer is _Held ? outer : null;
+    final ordered =
+        keys.toSet().where((k) => !(held?.holds(k) ?? false)).toList()..sort();
     final releases = <void Function()>[];
+    final mine = _Held(ordered.toSet(), held);
     try {
       for (final k in ordered) {
         releases.add(await _acquire(k));
       }
-      return await body();
+      return await runZoned(body, zoneValues: {this: mine});
     } finally {
+      mine.live = false;
       for (final r in releases.reversed) {
         r();
       }
     }
+  }
+}
+
+/// The keys one [KeyedFifoLock.synchronized] call holds, and the call it runs
+/// inside. [live] ends with the call: a future its body left behind then
+/// holds nothing.
+final class _Held {
+  _Held(this.keys, this.parent);
+  final Set<String> keys;
+  final _Held? parent;
+  bool live = true;
+
+  bool holds(String key) {
+    for (_Held? h = this; h != null; h = h.parent) {
+      if (h.live && h.keys.contains(key)) return true;
+    }
+    return false;
   }
 }
 

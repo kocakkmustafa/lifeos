@@ -412,8 +412,9 @@ Future<WriteResult> runSteps(
 /// Kilit anahtarları: günlük kimliği (aynı idempotencyKey) ve her adımın
 /// hedefi (aynı kayıt). Sıralı alım KeyedFifoLock içindedir. `erase:` anahtarı
 /// kalıcı silmeyle (silme + ters bilgi boşaltma) commit'i serileştirir; silinmiş
-/// içerikli ters bilgi günlüğe yazılıp kayıt yeniden oluşturulamaz. Silme guard
-/// gövdeleri commit çağırmaz (kilit yeniden girişli değildir).
+/// içerikli ters bilgi günlüğe yazılıp kayıt yeniden oluşturulamaz. A commit
+/// inside a guard body of the same record (its own call chain) does not wait
+/// for that body: the lock is re-entrant there.
 Set<String> _lockKeys(WritePlan plan) => {
   recordEraseLockKey(plan.journal.recordId),
   'journal:${plan.journal.journalId}',

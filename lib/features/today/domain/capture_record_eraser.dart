@@ -229,8 +229,8 @@ abstract interface class CaptureEraseStores {
   Future<void> putBrainCell(Cell cell);
   Future<void> removeBrainCell(String id);
 
-  /// Aynı kimliğin kayıt kilidini ZATEN tutan çağıran için silme (kilit
-  /// yeniden girişli değil: [removeBrainCell] kilitlenirdi).
+  /// Aynı kimliğin kayıt kilidini ZATEN tutan çağıran için silme (no second
+  /// hold of the lock; it is re-entrant for the holder's call chain).
   Future<void> removeBrainCellLocked(String id);
 
   Future<void> removeCandidate(String id, String ownerRef);
