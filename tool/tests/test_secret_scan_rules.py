@@ -12,6 +12,7 @@ gitleaks runs with --redact and only rule ids and paths are compared.
 Run: python3 -I tool/tests/test_secret_scan_rules.py  (needs gitleaks 8.30.x)
 """
 import json
+import math
 import os
 import secrets
 import shutil
@@ -28,11 +29,18 @@ GITLEAKS = shutil.which("gitleaks")
 ALNUM = string.ascii_letters + string.digits
 
 
+def entropy(v):
+    n = len(v)
+    return -sum(v.count(c) / n * math.log2(v.count(c) / n) for c in set(v))
+
+
 def rand(n, alphabet=ALNUM):
-    # Mixed classes so the generic rule's entropy check is met on every draw.
+    # Well above the generic rule's entropy floor (3.5) on every draw, and
+    # mixed classes for the alphanumeric alphabet.
     while True:
         v = "".join(secrets.choice(alphabet) for _ in range(n))
-        if alphabet != ALNUM or (any(c.islower() for c in v) and any(c.isupper() for c in v) and any(c.isdigit() for c in v)):
+        mixed = alphabet != ALNUM or (any(c.islower() for c in v) and any(c.isupper() for c in v) and any(c.isdigit() for c in v))
+        if mixed and entropy(v) >= 3.8:
             return v
 
 
@@ -109,19 +117,20 @@ class SecretScanRulesTest(unittest.TestCase):
         self.repo.commit({"docs/other.html": '<p data-legal-key="%s">x</p>\n' % rand(24)})
         self.assertEqual(self.repo.scan(), [("docs/other.html", "generic-api-key")])
 
-    def test_pod_checksums_are_quiet_but_needed(self):
-        text = "SPEC CHECKSUMS:\n  passkeys_darwin: %s\n  local_auth_darwin: %s\n" % (hexval(40), hexval(40))
-        self.repo.commit({"ios/Podfile.lock": text, "macos/Podfile.lock": text})
-        self.assertEqual(self.repo.scan(), [])
-        self.assertIn(("ios/Podfile.lock", "generic-api-key"), self.repo.scan(rules=False))
+    def test_aws_key_in_legal_key_attribute_is_caught(self):
+        # Another rule matching inside the excepted attribute is still reported.
+        self.repo.commit({"docs/legal/index.html": '<p data-legal-key="AKIA%s">x</p>\n' % rand(16, string.ascii_uppercase + "234567")})
+        self.assertEqual(self.repo.scan(), [("docs/legal/index.html", "aws-access-token")])
 
-    def test_token_in_pod_lock_is_caught(self):
-        self.repo.commit({"ios/Podfile.lock": "SPEC CHECKSUMS:\n  api_token: %s\n" % rand(40)})
+    def test_new_pod_checksum_is_not_excepted(self):
+        # Pod lock lines are answered one by one by fingerprint, never by shape.
+        text = "SPEC CHECKSUMS:\n  passkeys_darwin: %s\n" % hexval(40)
+        self.repo.commit({"ios/Podfile.lock": text})
         self.assertEqual(self.repo.scan(), [("ios/Podfile.lock", "generic-api-key")])
 
-    def test_checksum_shape_outside_pod_lock_is_caught(self):
-        self.repo.commit({"lib/config.yaml": "  passkeys_darwin_key: %s\n" % hexval(40)})
-        self.assertEqual(self.repo.scan(), [("lib/config.yaml", "generic-api-key")])
+    def test_hex_token_in_pod_lock_is_caught(self):
+        self.repo.commit({"ios/Podfile.lock": "SPEC CHECKSUMS:\n  api_token: %s\n" % hexval(40)})
+        self.assertEqual(self.repo.scan(), [("ios/Podfile.lock", "generic-api-key")])
 
     def test_fresh_key_on_answered_path_and_line_is_caught(self):
         # Same path, rule and line as an answered fingerprint, but a new commit.

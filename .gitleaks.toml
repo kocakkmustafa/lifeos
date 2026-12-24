@@ -1,5 +1,5 @@
 # Secret scan rules (gitleaks 8.30.x). The default rule set stays in force;
-# this file only adds narrow exceptions for generated files whose shape trips
+# this file only adds a narrow exception for a generated file whose shape trips
 # the generic rule. Single answered findings of the history are listed by
 # fingerprint in .gitleaksignore. tool/tests/test_secret_scan_rules.py proves
 # that a fresh secret is still caught next to each exception.
@@ -14,11 +14,3 @@ condition = "AND"
 paths = ['''^docs/legal/index\.html$''']
 regexTarget = "match"
 regexes = ['''^data-legal-key="[^"]*"$''']
-
-[[allowlists]]
-description = "CocoaPods lock file: SPEC CHECKSUMS lines are SHA-1 digests of public pod specs."
-targetRules = ["generic-api-key"]
-condition = "AND"
-paths = ['''^(ios|macos)/Podfile\.lock$''']
-regexTarget = "match"
-regexes = ['''^[A-Za-z0-9_+.-]+: [0-9a-f]{40}$''']

@@ -1,7 +1,7 @@
 # Answered findings of the secret scan, one fingerprint per finding
 # (commit:file:rule:line). A new finding is never added here without a reason.
 
-# Old cloud API key: removed from the code long ago and no longer valid at the provider.
+# Old cloud API key: removed from the code long ago and deleted at the provider.
 b743c0b92740215b2f7ac90219bbcd547343fe36:lib/core/config/ai_config.dart:gcp-api-key:2
 
 # Publishable client key (sb_publishable_ form): made to ship inside the app; row security on the server guards the data. The app now reads it from the build settings.
@@ -23,7 +23,7 @@ b463d6ac0173e7e21a39350a7f9a17838e051906:lib/l10n/app_en.arb:generic-api-key:463
 b463d6ac0173e7e21a39350a7f9a17838e051906:lib/l10n/app_en.arb:generic-api-key:4640
 cabccff26fccfb366faab58ff0eb34559f711d29:tool/generate_legal_site.mjs:generic-api-key:138
 
-# Test fixtures: fixed keys, ids and a sealed sample used only by tests; the private key test builds its key at run time.
+# Test fixtures: fixed keys, ids and a sealed sample used only by tests.
 31550075117865a6e453b55f4ab877ce240c5092:test/core/security/simulator_shortcut_flag_test.dart:generic-api-key:49
 3e16c6ed54d300555cae3f381dd192aefcafc7ff:test/core/database/encrypted_migration_guard_test.dart:generic-api-key:16
 418ccf829fed577c0c2d3cf5abd333bc36a22173:supabase/functions/mcp/body_limit_test.ts:generic-api-key:11
@@ -38,7 +38,14 @@ b2ab8ebdc0113d795606cf462894e8de33d64d82:supabase/functions/mcp/handler_test.ts:
 b2ab8ebdc0113d795606cf462894e8de33d64d82:supabase/functions/mcp/testdata/dart_envelope.json:generic-api-key:2
 b2ab8ebdc0113d795606cf462894e8de33d64d82:supabase/functions/mcp/testdata/dart_envelope.json:generic-api-key:3
 b35e0e335f470a0f4aea9972fe25a044a44ead35:test/core/transfer/transfer_restore_service_test.dart:generic-api-key:47
-bf10562ee3654d39b3038307034758f569f74b06:supabase/functions/apple-asn-v2/purchase_verify_test.ts:private-key:335
 bf905256f36207a44f92246906f6375efab11ac8:supabase/functions/mcp/auth_rate_test.ts:generic-api-key:12
 d447c6416d9be17fe43ae264c74b02bb6594a5a9:supabase/functions/delete-account/handler_test.ts:generic-api-key:209
 ec8c2a1ea5a44da561e4eb9da71c7c6d12119f93:test/features/system/boot_retry_full_boot_test.dart:generic-api-key:73
+
+# PEM armour in a test around a throw-away key that WebCrypto generates at run time; no key is stored.
+bf10562ee3654d39b3038307034758f569f74b06:supabase/functions/apple-asn-v2/purchase_verify_test.ts:private-key:335
+
+# CocoaPods lock files: SPEC CHECKSUMS lines (SHA-1 digests of public pod specs) whose pod name contains a key word.
+0544c80de052c90618e335a916a75ae9e0180405:ios/Podfile.lock:generic-api-key:189
+62561d19f84971ce80688f66b3ceb02df861f7a0:ios/Podfile.lock:generic-api-key:188
+8f58c0d941e1906eeb43211afb7983a02fa568c4:macos/Podfile.lock:generic-api-key:139

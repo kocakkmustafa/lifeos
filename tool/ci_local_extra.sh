@@ -108,7 +108,7 @@ case "$step" in
     # every old finding needs an answer there, so this step stays at zero findings. Values redacted.
     need gitleaks
     [ "$(git rev-parse --is-shallow-repository 2>/dev/null)" = "false" ] || unrun "shallow history"
-    gitleaks git --redact --no-banner --config "$ROOT/.gitleaks.toml" --gitleaks-ignore-path "$ROOT/.gitleaksignore" "$ROOT"
+    gitleaks git --redact --no-banner --log-opts="--full-history HEAD" --config "$ROOT/.gitleaks.toml" --gitleaks-ignore-path "$ROOT/.gitleaksignore" "$ROOT"
     ;;
 
   osv)
