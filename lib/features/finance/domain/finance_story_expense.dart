@@ -94,6 +94,73 @@ final class FinanceStoryExpense {
     return result;
   }
 
+  /// L2-080 — corrects amount and note of the story movement saved under
+  /// [storyKey] (one journaled update keyed by [key]); refused when the
+  /// active finance owner is another, or when [day] is not the movement's
+  /// day (a day change moves no movement: nothing is written).
+  Future<WriteResult> change(
+    JournaledWriter gate, {
+    required String ownerRef,
+    required String key,
+    required String storyKey,
+    required double amount,
+    required DateTime day,
+    String? note,
+    WriteSource source = WriteSource.ui,
+    DateTime? occurredAt,
+  }) async {
+    final owner = _ownerOf(ownerRef);
+    final tx = await _store.byKey(owner.ref, storyKey);
+    final id = txId(day, storyKey);
+    // Another day than the movement's: refused (a missing movement goes to
+    // the gate, which answers a retry of a change that stood as that write
+    // and writes nothing else).
+    if (tx != null && tx.id != id) return _otherDay;
+    owner.check();
+    return _store.change(
+      gate,
+      ownerRef: owner.ref,
+      key: key,
+      txId: id,
+      amount: amount,
+      note: note ?? '',
+      source: source,
+      occurredAt: (occurredAt ?? DateTime.now()).toUtc().millisecondsSinceEpoch,
+    );
+  }
+
+  /// L2-080 — deletes the story movement saved under [storyKey] (one
+  /// journaled delete keyed by [key]; the row is marked, the undo brings it
+  /// back).
+  Future<WriteResult> remove(
+    JournaledWriter gate, {
+    required String ownerRef,
+    required String key,
+    required String storyKey,
+    required DateTime day,
+    WriteSource source = WriteSource.ui,
+    DateTime? occurredAt,
+  }) async {
+    final owner = _ownerOf(ownerRef);
+    final tx = await _store.byKey(owner.ref, storyKey);
+    final id = txId(day, storyKey);
+    if (tx != null && tx.id != id) return _otherDay;
+    owner.check();
+    return _store.remove(
+      gate,
+      ownerRef: owner.ref,
+      key: key,
+      txId: id,
+      source: source,
+      occurredAt: (occurredAt ?? DateTime.now()).toUtc().millisecondsSinceEpoch,
+    );
+  }
+
+  static const _otherDay = WriteResult(
+    status: WriteStatus.rejected,
+    error: 'day',
+  );
+
   /// Derived rows of [ownerRef]'s story expenses on [day]: written where
   /// missing, removed where the movement was taken back. Fails (writes
   /// nothing) when the active finance owner is not [ownerRef].
@@ -103,13 +170,29 @@ final class FinanceStoryExpense {
     await _repo.ensureBoxOpen();
     owner.check();
     final stored = await _store.storedOn(owner.ref, day);
-    final takenBack = await _store.takenBackOn(owner.ref, day);
-    owner.check();
-    final shown = {
-      for (final e in _repo.listEntriesByDate(date))
-        if (financeStoryDayOf(e.id) == day) e.id,
+    // L2-080: a movement deleted from the history goes like one taken back.
+    final takenBack = {
+      ...await _store.takenBackOn(owner.ref, day),
+      ...await _store.deletedOn(owner.ref, day),
     };
+    owner.check();
+    final shownRows = {
+      for (final e in _repo.listEntriesByDate(date))
+        if (financeStoryDayOf(e.id) == day) e.id: e,
+    };
+    final shown = shownRows.keys.toSet();
     for (final t in stored) {
+      // L2-080: a corrected movement (or one whose correction was undone)
+      // replaces its derived row and its brain contribution.
+      final row = shownRows[t.id];
+      if (row != null &&
+          (row.amount != t.amount || (row.note ?? '') != t.note)) {
+        await _repo.deleteEntryAs(t.id, owner);
+        owner.check();
+        await _brain.remove(date, t.id);
+        owner.check();
+        shown.remove(t.id);
+      }
       if (!shown.contains(t.id)) {
         await _repo.addEntryAs(
           DailyFinanceEntry(

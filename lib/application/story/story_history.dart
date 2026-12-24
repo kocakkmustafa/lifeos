@@ -49,6 +49,12 @@ class JournalFact {
 /// stood: a cut before the gate, a refused write).
 typedef JournalLookup = Future<JournalFact?> Function(String journalId);
 
+/// The journal lookup bound at start (`story_history_binding.dart`); null =
+/// not bound, no history is offered.
+abstract final class StoryJournalLookups {
+  static JournalLookup? current;
+}
+
 /// Reads the record a kind saved, as a proposal of that kind with the
 /// values the record holds now. A kind without a reader is shown by its
 /// words only and offers neither correction nor deletion.

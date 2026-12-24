@@ -24,6 +24,7 @@ import 'package:lifeos/data/write_families/families_077.dart';
 import 'package:lifeos/data/write_families/registry.dart';
 import 'package:lifeos/app/di/expense_port_binding.dart';
 import 'package:lifeos/app/di/measure_port_binding.dart';
+import 'package:lifeos/app/di/story_history_binding.dart';
 import 'package:lifeos/app/di/story_origin_binding.dart';
 import 'package:lifeos/app/di/story_strip_binding.dart';
 import 'package:lifeos/app/di/story_suggestions_binding.dart';
@@ -79,6 +80,7 @@ class WriteGateRuntime {
     StoryStripSources.clear();
     StorySurface.suggestions = null;
     StoryHistoryIndexes.current = null;
+    unbindStoryHistory();
   }
 
   /// Üretim bileşimi: Hive veri yürütücüsü (şifreli kutu açıcı) + Drift günlüğü
@@ -148,6 +150,7 @@ Future<WriteGateStartupResult?> startWriteGateRuntime(
   // değildir (süreç içi sayaç); kurulum düşse de bağlı kalır.
   WriteGateBarrier.hold = AccountSwitchBarrier.hold;
   bindMemoryChatCommands(); // L2-096: memory commands of the chat
+  bindStoryHistory(db); // L2-080: history readers over this database
   try {
     // Bağlama başarıdan ÖNCE kalıcı olmaz: forDatabase fırlatırsa sonraki
     // çağrı yeniden dener.
