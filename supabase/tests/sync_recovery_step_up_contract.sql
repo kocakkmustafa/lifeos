@@ -295,11 +295,23 @@ BEGIN
   IF EXISTS (SELECT 1 FROM aclexplode(f.proacl) a WHERE a.grantee = 0) THEN
     RAISE EXCEPTION 'guard EXECUTE leaked to PUBLIC';
   END IF;
-  -- The rule is inline (§12.2): no second sync_recovery function, so no new
-  -- EXECUTE and no /rpc surface.
-  IF (SELECT count(*) FROM pg_proc
-       WHERE pronamespace = 'public'::regnamespace AND proname LIKE 'sync\_recovery%' ESCAPE '\') <> 1 THEN
-    RAISE EXCEPTION 'expected exactly one public sync_recovery function (the guard)';
+  -- The rule is inline (§12.2): besides the guard only the trigger of the
+  -- current root (L2-124), which no role may call either, so no new EXECUTE
+  -- and no /rpc surface.
+  IF (SELECT array_agg(proname::text ORDER BY proname) FROM pg_proc
+       WHERE pronamespace = 'public'::regnamespace AND proname LIKE 'sync\_recovery%' ESCAPE '\')
+     IS DISTINCT FROM ARRAY['sync_recovery_wrappers_current_root', 'sync_recovery_wrappers_guard'] THEN
+    RAISE EXCEPTION 'expected exactly the guard and the current-root trigger as public sync_recovery functions';
+  END IF;
+  FOREACH r IN ARRAY ARRAY['anon','authenticated','service_role'] LOOP
+    IF has_function_privilege(r, 'public.sync_recovery_wrappers_current_root()', 'EXECUTE') THEN
+      RAISE EXCEPTION 'current-root trigger EXECUTE leaked to %', r;
+    END IF;
+  END LOOP;
+  IF EXISTS (SELECT 1 FROM pg_proc p, aclexplode(p.proacl) a
+              WHERE p.oid = 'public.sync_recovery_wrappers_current_root()'::regprocedure
+                AND a.grantee = 0) THEN
+    RAISE EXCEPTION 'current-root trigger EXECUTE leaked to PUBLIC';
   END IF;
   -- The delete policy did not change (§12.4): owner only, and only a row with a
   -- newer sibling that is itself at least 7 days old. Still three policies
