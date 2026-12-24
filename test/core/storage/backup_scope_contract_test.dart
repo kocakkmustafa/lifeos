@@ -229,6 +229,10 @@ const Map<String, BoxClass> _boxes = {
 const Map<String, String> _notBoxKeys = {
   'journal_entries':
       "ana kutu 'lifeos' anahtarı; JSON yedeğe 'journal' bölümüyle girer",
+  'journal':
+      'L2-041: yazma kapısının Hive planında günlük listesinin mantıksal '
+      "adı (TrackerHiveExecutor.journalBox); veri ana kutu 'lifeos' içinde "
+      "'<kapsam>::journal_entries' anahtarında",
 };
 
 /// JSON yedeğin (HiveService.exportBackupMap) taşıdığı kutular.
@@ -428,6 +432,28 @@ const Map<String, ({int count, String reason})> _dynamicBoxExceptions = {
   'lib/features/finance/data/finance_owner_purge.dart::name': (
     count: 7,
     reason: 'silme yardımcısı: ad çağıran sabitlerden gelir (finans kutuları)',
+  ),
+  'lib/core/storage/hive_service_tracker_scoped.dart::HiveService._mainBoxName': (
+    count: 3,
+    reason:
+        "L2-041: günlük listesi ana kutu 'lifeos' içinde okunur, yazılır ve "
+        'silinir; ad HiveService\'in sabiti (kendi dosyasında sınıflı); part '
+        'dosyası sabiti çözemediği için dinamik görünür, yeni kutu açmaz',
+  ),
+  'lib/core/storage/hive_service_tracker_scoped.dart::HiveService._streakUserStatusBoxName':
+      (
+        count: 1,
+        reason:
+            'L2-041: türetilmiş güncel seri durumu kapsamla yazılır; ad '
+            'HiveService\'in sabiti (kendi dosyasında sınıflı); part dosyası '
+            'sabiti çözemediği için dinamik görünür, yeni kutu açmaz',
+      ),
+  'lib/core/storage/hive_service_tracker_scoped.dart::HiveService._streakDayStatusesBoxName': (
+    count: 1,
+    reason:
+        'L2-041: izci kapsamlı yazıcının seri gün kutusu; ad HiveService\'in '
+        'sabiti (streak_day_statuses, kendi dosyasında sınıflı); part '
+        'dosyası sabiti çözemediği için dinamik görünür, yeni kutu açmaz',
   ),
 };
 

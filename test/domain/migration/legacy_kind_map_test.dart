@@ -402,9 +402,9 @@ Set<String> _scan(RegExp re) {
 
 Set<String> _cellFamilies() {
   final src = File('lib/features/brain/domain/cell.dart').readAsStringSync();
-  final body = RegExp(
-    r'enum CellFamily \{([^}]*)\}',
-  ).firstMatch(src)!.group(1)!;
+  final body = RegExp(r'enum CellFamily \{([^}]*)\}')
+      .firstMatch(src)!
+      .group(1)!;
   return RegExp(r'^\s*(\w+),', multiLine: true)
       .allMatches(body.replaceAll(RegExp(r'///[^\n]*'), ''))
       .map((m) => m.group(1)!)
@@ -426,7 +426,8 @@ _Inv _inventory() {
   expect(unknownBoxes, isEmpty, reason: 'box argument without a name');
   final declared = {
     for (final f in _files)
-      for (final m in _boxDeclared.allMatches(f.text)) m.group(1)!,
+      for (final m in _boxDeclared.allMatches(f.text))
+        if (_notBoxDeclared[m.group(1)] != f.path) m.group(1)!,
   };
   final prefs = _scanCalls(_prefsCalls);
   final secure = _scanCalls((_) => [_secureSettingCall]);
@@ -501,6 +502,13 @@ Set<String> _directSecureKeys() => {
 // ---- Box name collections (`const … boxNames = {…}`) ----
 
 /// Const collections named like box lists that hold no Hive box names.
+/// Declared names that are not Hive boxes, each with the one file that may
+/// declare it: the journal list is a logical store of the gate's tracker
+/// executor; its data lives under the main box key `lifeos#journal_entries`.
+const Map<String, String> _notBoxDeclared = {
+  'journal': 'data/repositories/tracker_hive_executor.dart',
+};
+
 const Map<String, String> _notBoxCollections = {
   'trackerBoxes': 'logical gate stores of TrackerHiveExecutor, not Hive boxes',
 };
@@ -1647,9 +1655,10 @@ void main() {
         'secure_settings#other',
       );
       // A token or key value: a long run of letters with several digits.
-      bool valueLike(String t) => RegExp(r'[A-Za-z0-9+/=]{20,}')
-          .allMatches(t)
-          .any((m) => RegExp(r'\d').allMatches(m.group(0)!).length >= 3);
+      bool valueLike(String t) =>
+          RegExp(r'[A-Za-z0-9+/=]{20,}')
+              .allMatches(t)
+              .any((m) => RegExp(r'\d').allMatches(m.group(0)!).length >= 3);
       expect(valueLike('sb-${'k3Fq9xZ2' * 3}-auth-token'), isTrue);
       for (final e in kLegacyKindMap) {
         expect(valueLike(e.name), isFalse, reason: e.name);
