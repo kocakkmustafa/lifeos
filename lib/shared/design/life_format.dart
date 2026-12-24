@@ -10,16 +10,18 @@ import 'package:intl/intl.dart';
 /// boşluğu dilin kuralıdır.
 String lifePercent(num value, {String? locale}) {
   final lang = _moneyLang(locale);
+  final n = value.isFinite ? value.round() : 0;
   if (lang != 'tr' && lang != 'az') {
     try {
-      return NumberFormat.percentPattern(
+      final out = NumberFormat.percentPattern(
         locale ?? Intl.defaultLocale,
-      ).format(value.round() / 100);
+      ).format(n.abs() / 100);
+      return n < 0 ? '−$out' : out;
     } catch (_) {
       // Bilinmeyen dil kodu: Türkçe biçim.
     }
   }
-  return '%${value.round()}';
+  return '%$n';
 }
 
 /// Binlik ayırıcı dilin kuralıyla: `12430` → `12.430` (tr, de), `12,430` (en).
@@ -46,30 +48,29 @@ String lifeGrouped(int value, {String? locale}) {
 }
 
 /// Kesirli sayı (en çok 2 hane) dilin kuralıyla: `1.5` → `1,5` (tr, de),
-/// `1.5` (en); `2500` → `2.500` / `2,500`.
-String lifeDecimal(num value, {String? locale}) {
+/// `1.5` (en); `2500` → `2.500` / `2,500`. [twoDigits] ile kesir her zaman
+/// iki hane (`1,50`). Sonlu olmayan değer `—`.
+String lifeDecimal(num value, {String? locale, bool twoDigits = false}) {
+  if (!value.isFinite) return '—';
   final lang = _moneyLang(locale);
-  final rounded = (value * 100).round() / 100;
-  if (rounded == rounded.roundToDouble()) {
-    return lifeGrouped(rounded.round(), locale: locale);
-  }
+  final cents = (value * 100).round();
+  if (cents % 100 == 0) return lifeGrouped(cents ~/ 100, locale: locale);
+  final negative = cents < 0;
   if (lang != 'tr' && lang != 'az') {
     try {
       final f = NumberFormat.decimalPattern(locale ?? Intl.defaultLocale)
-        ..maximumFractionDigits = 2;
-      final out = f.format(rounded.abs());
-      return rounded < 0 ? '−$out' : out;
+        ..maximumFractionDigits = 2
+        ..minimumFractionDigits = twoDigits ? 2 : 0;
+      final out = f.format(cents.abs() / 100);
+      return negative ? '−$out' : out;
     } catch (_) {
       // Bilinmeyen dil kodu: Türkçe biçim.
     }
   }
-  final cents = (rounded.abs() * 100).round();
-  final frac = (cents % 100)
-      .toString()
-      .padLeft(2, '0')
-      .replaceFirst(RegExp(r'0$'), '');
-  final out = '${lifeGrouped(cents ~/ 100, locale: 'tr')},$frac';
-  return rounded < 0 ? '−$out' : out;
+  var frac = (cents.abs() % 100).toString().padLeft(2, '0');
+  if (!twoDigits) frac = frac.replaceFirst(RegExp(r'0$'), '');
+  final out = '${lifeGrouped(cents.abs() ~/ 100, locale: 'tr')},$frac';
+  return negative ? '−$out' : out;
 }
 
 /// Dil kodu: [locale] ya da `Intl.defaultLocale` (uygulama kurar); ikisi de

@@ -58,6 +58,13 @@ void main() {
     expect(lifeDecimal(1.25, locale: 'tr'), '1,25');
     expect(lifeDecimal(-1.5, locale: 'en'), '−1.5');
     expect(lifeDecimal(-1.5, locale: 'tr'), '−1,5');
+    expect(lifeDecimal(1234.5, locale: 'en', twoDigits: true), '1,234.50');
+    expect(lifeDecimal(1234.5, locale: 'tr', twoDigits: true), '1.234,50');
+    expect(lifeDecimal(-0.004, locale: 'en'), '0');
+    expect(lifeDecimal(double.nan, locale: 'en'), '—');
+    expect(lifePercent(-5, locale: 'en'), '−5%');
+    expect(lifePercent(-5, locale: 'tr'), '%-5');
+    expect(lifePercent(double.infinity, locale: 'en'), '0%');
   });
 
   test(
