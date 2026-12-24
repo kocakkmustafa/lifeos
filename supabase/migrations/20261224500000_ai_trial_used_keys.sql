@@ -65,13 +65,12 @@ revoke all on function ai_gateway_private.keep_trial_keys(uuid, boolean, timesta
 --    no row of its own inside its period (then its trial runs, or ran, here already).
 create or replace function ai_gateway_private.trial_used_before(p_user uuid, p_at timestamptz) returns boolean
 language sql stable security definer set search_path = '' as $$
-  with me(owner) as (select ai_gateway_private.trial_owner(p_user))
-  select not exists (select 1 from ai_gateway_private.used_trials u, me
-                      where u.owner_key = me.owner
+  select not exists (select 1 from ai_gateway_private.used_trials u
+                      where u.owner_key = ai_gateway_private.trial_owner(p_user)
                         and u.gone_at >= p_at - public.server_record_period('used_trials'))
-     and exists (select 1 from ai_gateway_private.used_trials u, me
+     and exists (select 1 from ai_gateway_private.used_trials u
                   where u.key_hash = any(ai_gateway_private.trial_keys(p_user))
-                    and u.owner_key is distinct from me.owner
+                    and u.owner_key is distinct from ai_gateway_private.trial_owner(p_user)
                     and u.gone_at >= p_at - public.server_record_period('used_trials'))
 $$;
 
