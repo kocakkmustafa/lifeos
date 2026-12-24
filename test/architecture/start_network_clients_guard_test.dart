@@ -30,7 +30,9 @@ const _start = <String, (String, String)>{
   'lib/core/services/supabase_service.dart': (
     'lib/core/services/supabase_service.dart',
     // Uygulamanın istemcisi ve bağlantı harcayan istemci: ikisi de.
-    r'\bSupabase\.initialize\([\s\S]*?httpClient:\s*StartGatedHttpClient\(\)'
+    // L2-117: the app client may be wrapped by the abandon wrapper only.
+    r'\bSupabase\.initialize\([\s\S]*?httpClient:\s*'
+        r'(?:AbandonableAuthHttpClient\()?StartGatedHttpClient\(\)'
         r'[\s\S]*\bGoTrueClient\([^;]*?httpClient:\s*StartGatedHttpClient\(\)',
   ),
   // Mağaza: sağlayıcı ilk okunduğunda bağlanır; açılışta okuyan tek yer.

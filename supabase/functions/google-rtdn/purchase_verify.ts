@@ -38,7 +38,11 @@ import {
   googlePurchaseOwner,
   googlePurchaseUnlinked,
 } from "./account_owner.ts";
-import { redactUserId } from "./handler.ts";
+import {
+  type GoogleEnvironment,
+  redactUserId,
+  takesTestPurchases,
+} from "./handler.ts";
 import {
   type GooglePlayOrder,
   refundVerdict,
@@ -86,6 +90,8 @@ export type ExistingGoogleRow = {
 
 export type GoogleVerifyDependencies = {
   getUser: GetUser;
+  /** L2-184: absent means Production only (parseGoogleAllowedEnvironments). */
+  allowedEnvironments?: GoogleEnvironment[];
   fetchPurchase(token: string): Promise<GooglePlaySubscriptionPurchaseV2>;
   /** purchases.products.get, for a one-time product; throws on failure. */
   fetchProduct(
@@ -299,6 +305,13 @@ export function createGoogleVerifyHandler(deps: GoogleVerifyDependencies) {
 
     const line = purchase.lineItems?.find((l) => l.productId === productId);
     if (!line) return jsonResponse({ error: "product_mismatch" }, 400);
+    // L2-184: a test purchase gives no right here unless let in on purpose;
+    // the same answer as Apple's for a Sandbox purchase in production.
+    if (
+      purchase.testPurchase && !takesTestPurchases(deps.allowedEnvironments)
+    ) {
+      return jsonResponse({ error: "environment_mismatch" }, 400);
+    }
 
     // Same owner read as the RTDN webhook (YENI-68).
     const account = googlePurchaseOwner(purchase);
