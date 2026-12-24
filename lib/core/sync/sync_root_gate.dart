@@ -395,6 +395,27 @@ final class SyncRootGate {
   Future<SyncRoot> root(String userId) =>
       inTurn(_store, userId, () => _decideAndFill(userId));
 
+  /// L2-124: before a pull. When this device's active root is the newest root
+  /// of the account and was confirmed, the older keys it lacks are fetched
+  /// from the chain of the claims, so records under them are read at this
+  /// pull. It only reads the server: no claim, no new key, no install; any
+  /// other state is left to [root] at the push.
+  Future<void> fillOlderBeforePull(String userId) =>
+      inTurn(_store, userId, () async {
+        final active = await _store.readActiveVersion(userId);
+        if (active == null || active <= keyVersion) return;
+        final current = await _server.readCurrentClaim(userId);
+        if (current == null || current.version != active) return;
+        final held = await _store.readHeld(userId, active);
+        if (held == null) return;
+        final check = await _check(held, userId, active);
+        if (check != current.check ||
+            await _store.readConfirmed(userId, active) != check) {
+          return;
+        }
+        await _fillOlderQuietly(userId, SyncRoot(held, active));
+      });
+
   /// L2-124: replaces the account's root by a new key in one step that only
   /// one device can win. The key is made and kept as pending before its claim
   /// is sent, the claim proves the root before it, and only an accepted claim
@@ -433,18 +454,20 @@ final class SyncRootGate {
 
   Future<SyncRoot> _decideAndFill(String userId) async {
     final root = await _decide(userId);
-    if (root.version > keyVersion) {
-      try {
-        await _fillOlder(userId, root);
-      } on SyncKeyUnavailableException {
-        // An older key item that cannot be read: the walk stops there.
-      } on SyncRootAnswerUnclear {
-        // A link of a form the app does not know: never stored.
-      } on SyncServerRefused {
-        // Asked again at the next start; new data goes on under the root.
-      }
-    }
+    if (root.version > keyVersion) await _fillOlderQuietly(userId, root);
     return root;
+  }
+
+  Future<void> _fillOlderQuietly(String userId, SyncRoot root) async {
+    try {
+      await _fillOlder(userId, root);
+    } on SyncKeyUnavailableException {
+      // An older key item that cannot be read: the walk stops there.
+    } on SyncRootAnswerUnclear {
+      // A link of a form the app does not know: never stored.
+    } on SyncServerRefused {
+      // Asked again at the next start; new data goes on under the root.
+    }
   }
 
   /// L2-124: every older key this device lacks is opened, from the newest
