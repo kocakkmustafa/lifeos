@@ -46,6 +46,7 @@ abstract final class BankFileError {
   static const noTextInPdf = 'no_text_in_pdf';
   static const pdfUnavailable = 'pdf_unavailable';
   static const keyUnavailable = 'key_unavailable';
+  static const tooLarge = 'too_large';
 }
 
 /// Reject reasons of the adapter besides [BankRowReject].
