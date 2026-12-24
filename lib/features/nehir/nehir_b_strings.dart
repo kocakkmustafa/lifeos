@@ -25,6 +25,9 @@ class NehirB {
   String get areas => l.nehirAreasTitle;
   String get notUnderstood => l.nehirNotUnderstood;
   String get outOfScope => l.nehirOutOfScope;
+  String get planNotSaved => l.routePlanNotSaved;
+  String get negationNotSaved => l.routeNegationNotSaved;
+  String get changeAsk => l.routeChangeAsk;
   String get close => l.nehirClose;
   String get answerSources => l.nehirAnswerSources;
   String get askedLabel => l.nehirAskedLabel;

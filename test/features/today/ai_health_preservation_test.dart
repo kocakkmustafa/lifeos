@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../../helpers/ai_answer_confirmed.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -33,7 +34,7 @@ void main() {
             ),
           );
       final service = AiEntryApplyService(db);
-      await service.apply(
+      await service.applyConfirmed(
         const AiParseResult(
           confidence: 1,
           actions: [
@@ -74,7 +75,7 @@ void main() {
       final service = AiEntryApplyService(db);
       var checks = 0;
       await expectLater(
-        service.apply(
+        service.applyConfirmed(
           const AiParseResult(
             confidence: 1,
             actions: [
@@ -104,7 +105,7 @@ void main() {
       var checks = 0;
       final outsideTransaction = Zone.current;
       Future<void>? wipe;
-      final write = AiEntryApplyService(db).apply(
+      final write = AiEntryApplyService(db).applyConfirmed(
         const AiParseResult(
           confidence: 1,
           actions: [

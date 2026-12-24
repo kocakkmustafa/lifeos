@@ -1,0 +1,137 @@
+// L2-043: every direct write of the finance and import family, counted from
+// the code. Each one is behind the write gate or stands here with its reason;
+// a new direct write (or a moved one) turns this test red.
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+
+/// Files of the family (contract requests/L2-038.md section 7).
+List<File> _familyFiles() => [
+  for (final dir in ['lib/features/finance', 'lib/features/import'])
+    ...Directory(dir)
+        .listSync(recursive: true)
+        .whereType<File>()
+        .where((f) => f.path.endsWith('.dart')),
+  File('lib/core/storage/finance_entry_write_lock.dart'),
+  ...Directory('lib/data/repositories/write')
+      .listSync()
+      .whereType<File>()
+      .where((f) => f.uri.pathSegments.last.startsWith('finance_')),
+  File('lib/data/write_families/families_043.dart'),
+];
+
+final _strip = RegExp(
+  r"'''[\s\S]*?'''|"
+  r'"""[\s\S]*?"""|'
+  r"'(?:\\.|[^'\\\n])*'|"
+  r'"(?:\\.|[^"\\\n])*"|//[^\n]*|/\*[\s\S]*?\*/',
+);
+final _drift = RegExp(
+  r'\b_?\w*(?:[dD]b|[dD]atabase)\w*\s*\.\s*'
+  r'(?:into|update|delete|customUpdate|customStatement|customInsert|batch)\s*\(',
+);
+final _hive = RegExp(
+  r'\b_?\w*(?:[bB]ox|_entries|_assets|_snapshots)\w*\s*\.\s*'
+  r'(?:put|putAll|putAt|delete|deleteAll|deleteAt|clear|add|addAll)\s*\(',
+);
+final _gate = RegExp(r'\bfinanceGateWrite\s*<');
+
+/// file -> (Drift writes, Hive writes, reason). Nothing else may write.
+const _allowed = <String, (int, int, String)>{
+  // Behind the gate: every write sits in the body of financeGateWrite.
+  'lib/data/repositories/write/finance_planning_writes.dart': (
+    3,
+    0,
+    'gate: create, edit, soft delete of budgets, goals, holdings, '
+        'recurring items',
+  ),
+  'lib/data/repositories/write/finance_write_repository_impl.dart': (
+    6,
+    0,
+    'gate: profile, transaction insert/edit/soft delete, asset, import run',
+  ),
+  // The gate's own families: restore is called only by the gate's undo,
+  // inside its transaction.
+  'lib/data/write_families/families_043.dart': (
+    6,
+    0,
+    'family restore for undo (inside the gate transaction)',
+  ),
+  // Whole-account erasure: out of the gate's scope (contract section 0),
+  // a direct path under the record lock.
+  'lib/features/finance/data/finance_owner_purge.dart': (
+    3,
+    1,
+    'erasure of one owner (clearScopeData class), locked',
+  ),
+  // Device store of the movements list (Hive). Same ids as the main
+  // database rows; a manual entry is kept by its durable intent, an import
+  // by FinanceImportMirror. Moves to the new store with the switch-over.
+  'lib/features/finance/data/repositories/finance_repository.dart': (
+    0,
+    10,
+    'movements device store: entries, holdings, snapshots',
+  ),
+  // Undo journal of the bridged finance cell (its own box, local only).
+  'lib/features/finance/data/finance_bridge_journal.dart': (
+    0,
+    3,
+    'local bridge journal of the correlation cell',
+  ),
+  // Settings (currency, methodology): not a record (contract section 0).
+  'lib/features/finance/data/finance_prefs_store.dart': (
+    0,
+    2,
+    'settings, not a record',
+  ),
+};
+
+/// Files whose Drift writes must be inside a gate call.
+const _gated = {
+  'lib/data/repositories/write/finance_planning_writes.dart',
+  'lib/data/repositories/write/finance_write_repository_impl.dart',
+};
+
+String _code(File f) => f.readAsStringSync().replaceAllMapped(
+  _strip,
+  (m) => m[0]!.startsWith('//') || m[0]!.startsWith('/*') ? '' : "''",
+);
+
+void main() {
+  test('every direct write of the family is listed with its reason', () {
+    final found = <String, (int, int)>{};
+    for (final f in _familyFiles()) {
+      final code = _code(f);
+      final d = _drift.allMatches(code).length;
+      final h = _hive.allMatches(code).length;
+      if (d + h > 0) found[f.path] = (d, h);
+    }
+    final expected = {
+      for (final e in _allowed.entries) e.key: (e.value.$1, e.value.$2),
+    };
+    expect(found, expected);
+  });
+
+  test('gated files call the gate for each of their Drift writes', () {
+    for (final path in _gated) {
+      final code = _code(File(path));
+      expect(
+        _gate.allMatches(code).length,
+        greaterThanOrEqualTo(_allowed[path]!.$1 - 1),
+        reason: path,
+      );
+    }
+  });
+
+  test('the counter sees a new direct write', () {
+    const probe =
+        'await _db.into(_db.financeBudgets).insert(x);\n'
+        'await box.put(k, v); // await db.delete(t)';
+    final code = probe.replaceAllMapped(
+      _strip,
+      (m) => m[0]!.startsWith('//') ? '' : "''",
+    );
+    expect(_drift.allMatches(code).length, 1);
+    expect(_hive.allMatches(code).length, 1);
+  });
+}

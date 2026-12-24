@@ -1,5 +1,6 @@
 // L2-036-R1 — sohbet kaydı söylenen güne yazılır: "dün" bugüne yazılmaz, onay
 // kartı günü gösterir, çözülemeyen gün sessizce bugün sayılmaz (kullanıcı seçer).
+import 'package:lifeos/features/today/domain/ai_answer_sources.dart';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -31,9 +32,12 @@ import '../../support/capture_world.dart';
 final _now = DateTime(2026, 12, 22, 14, 30); // salı
 
 class _AiParse implements AiParseService {
-  _AiParse(this.date, [this.more = const []]);
+  _AiParse(this.date, [this.more = const [], this.ml = const []]);
   final String date;
   final List<String> more;
+
+  /// Millilitres per row; 500 where none is given.
+  final List<num> ml;
   @override
   bool get requiresSharing => false;
   @override
@@ -45,11 +49,11 @@ class _AiParse implements AiParseService {
   Future<AiParseResult> parse(AiInput input) async => AiParseResult(
     confidence: 1,
     actions: [
-      for (final d in [date, ...more])
+      for (final (i, d) in [date, ...more].indexed)
         AiAction(
           type: 'health_log',
           date: d,
-          data: const {'type': 'health_log', 'water_ml': 500},
+          data: {'type': 'health_log', 'water_ml': i < ml.length ? ml[i] : 500},
         ),
     ],
   );
@@ -58,11 +62,19 @@ class _AiParse implements AiParseService {
 /// AI yazımının gününü kaydeder.
 class _AiApply implements AiEntryApplyService {
   final dates = <String>[];
+  AiAnswerSource? source;
+
+  /// What the real bridge's own check would write (L2-061).
+  final savable = <bool>[];
   @override
   Future<int> apply(
     AiParseResult result, {
+    required AiAnswerSource source,
     void Function()? checkCurrent,
   }) async {
+    this.source = source;
+    final v = source.check(result);
+    savable.addAll([for (final (i, _) in result.actions.indexed) v.canSave(i)]);
     dates.addAll([for (final a in result.actions) a.date]);
     return result.actions.length;
   }
@@ -279,7 +291,6 @@ void main() {
       ('tr', 'birkaç gün önce 7 saat uyudum'),
       ('tr', 'salı günü 50 lira'),
       ('tr', '31 Şubat 50 lira harcadım'),
-      ('tr', 'yarın 50 lira harcayacağım'),
       ('en', 'spent 50 TL a few days ago'),
       ('en', 'spent 50 TL on Tuesday'),
       ('en', 'mood 4 last week'),
@@ -294,6 +305,19 @@ void main() {
         expect(await w.empty, isTrue, reason: 'gün seçilmeden yazılmaz');
       });
     }
+
+    // L2-053: gelecekteki harcama bir plandır; yönlendiricide durur, ne kart
+    // ne bekleyen not olur (eskiden gün sorulan kart çıkıyordu).
+    testWidgets('[tr] yarın 50 lira harcayacağım: plan, kart yok', (
+      tester,
+    ) async {
+      final w = await _pump(tester);
+      final l = await AppLocalizations.delegate.load(const Locale('tr'));
+      await _send(tester, 'yarın 50 lira harcayacağım');
+      expect(find.text(l.routePlanNotSaved), findsOneWidget);
+      expect(find.text(l.chatApprove), findsNothing);
+      expect(await w.empty, isTrue);
+    });
 
     testWidgets('gün seçilince o güne yazılır ve geri alınır', (tester) async {
       final w = await _pump(tester);
@@ -578,6 +602,73 @@ void main() {
   });
 
   group('AI kartı', () {
+    // L2-061: metinde olmayan miktar (400 yazıldı, model 500 dedi) kartta
+    // tek başına sorulur; onaylanmadan kart onaylanamaz.
+    testWidgets('metinde kaynağı olmayan miktar sorulur, onayla açılır', (
+      tester,
+    ) async {
+      final apply = _AiApply();
+      await _pump(tester, ai: _AiParse(today), aiApply: apply);
+      final l = await AppLocalizations.delegate.load(const Locale('tr'));
+      await _send(tester, '400 ml su içtim');
+      expect(
+        find.textContaining(l.aiSourceNotInText(l.aiSourceFieldAmount)),
+        findsOneWidget,
+      );
+      await _tap(tester, l.chatApprove);
+      expect(apply.dates, isEmpty, reason: 'kaynaksız miktar yazılmaz');
+      await _tap(tester, l.aiSourceConfirm(l.aiSourceFieldAmount, '500'));
+      await _tap(tester, l.chatApprove);
+      expect(apply.dates, [today]);
+      expect(apply.source!.confirmed, {(0, SourceField.amount, 'water_ml')});
+      expect(apply.source!.text, '400 ml su içtim');
+    });
+
+    // L2-061 r2 point 11: a day picked for one row can leave another row's
+    // day without a source; that row is asked too.
+    testWidgets('seçilen gün başka satırın gününü açarsa o da sorulur', (
+      tester,
+    ) async {
+      final apply = _AiApply();
+      await _pump(
+        tester,
+        ai: _AiParse('2026-12-01', [yesterday]),
+        aiApply: apply,
+      );
+      await _send(tester, 'dün 500 ml su, bugün 500 ml su içtim');
+      expect(find.textContaining('Tarih seçin'), findsOneWidget);
+      await tester.tap(find.textContaining('Tarih seçin'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('21'));
+      await _tap(tester, 'Tamam');
+      // Both rows on yesterday, today has none: the other row is asked now.
+      expect(find.textContaining('Tarih seçin'), findsNWidgets(2));
+      await _tap(tester, 'Onayla');
+      expect(apply.dates, isEmpty, reason: 'öbür satırın günü açık');
+      final pills = find.textContaining('Tarih seçin');
+      await tester.ensureVisible(pills.at(1));
+      await tester.pumpAndSettle();
+      await tester.tap(pills.at(1));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('22'));
+      await _tap(tester, 'Tamam');
+      await _tap(tester, 'Onayla');
+      expect(apply.dates, [yesterday, today]);
+      expect(apply.savable, [true, true]);
+    });
+
+    // L2-061 r2 point 12: the card and the write check read the same clock;
+    // an empty model date is the card's day, not the wall clock's.
+    testWidgets('boş model günü kartın saatiyle denetlenir', (tester) async {
+      final apply = _AiApply();
+      await _pump(tester, ai: _AiParse(''), aiApply: apply);
+      await _send(tester, '500 ml su içtim');
+      expect(find.textContaining('tarih gerekli'), findsNothing);
+      await _tap(tester, 'Onayla');
+      expect(apply.dates, ['']);
+      expect(apply.savable, [true], reason: 'kartın onayladığı yazılır');
+    });
+
     testWidgets('günü her zaman gösterir, bugünü de', (tester) async {
       final apply = _AiApply();
       await _pump(tester, ai: _AiParse(today), aiApply: apply);
@@ -593,7 +684,8 @@ void main() {
       final apply = _AiApply();
       await _pump(
         tester,
-        ai: _AiParse(yesterday, [today, today]),
+        // One written amount is one record (L2-061): each row its own.
+        ai: _AiParse(yesterday, [today, today], [500, 300, 200]),
         aiApply: apply,
       );
       await _send(

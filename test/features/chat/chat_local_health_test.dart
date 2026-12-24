@@ -22,6 +22,7 @@ import 'package:lifeos/features/today/domain/ai_parse_service.dart';
 import 'package:lifeos/features/today/domain/ai_providers.dart';
 import 'package:lifeos/features/today/domain/models/ai_entry_models.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/l10n/app_localizations_tr.dart';
 import 'package:lifeos/shared/design/app_theme.dart';
 
 class _FakeWrite implements HealthWriteRepository {
@@ -300,13 +301,19 @@ void main() {
       expect(find.text('Onayla'), findsNothing);
     });
 
-    testWidgets('olumsuz ifade: kart ham metin + uyarı, onay ister', (
+    // L2-053: olumsuz cümle yönlendiricide durur; kart da not da olmaz.
+    testWidgets('olumsuz ifade: kart yok, not yok, "kaydedilmedi" yanıtı', (
       tester,
     ) async {
       final e = await _pump(tester);
       await _send(tester, 'hemoglobin 13,5 değil');
-      expect(find.textContaining('İfade belirsiz'), findsOneWidget);
+      expect(
+        find.text(AppLocalizationsTr().routeNegationNotSaved),
+        findsOneWidget,
+      );
+      expect(find.text('Onayla'), findsNothing);
       expect(e.write.entries, isEmpty);
+      expect(e.mem.store.load(), isEmpty);
     });
 
     testWidgets('tanınmayan biyobelirteç: kart yok, yazım yok, bekleyen not', (

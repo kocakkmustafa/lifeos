@@ -122,21 +122,33 @@ void main() {
           captureCurrencyMatches(entry, sample.value.toLowerCase()),
           isTrue,
         );
-        expect(captureCurrencyMatches(entry, 'CAD'), isFalse);
+        // L2-059: a bare "\$" is the dollar of a dollar profile; GBP never.
+        expect(captureCurrencyMatches(entry, 'GBP'), isFalse);
+        expect(
+          captureCurrencyMatches(entry, 'CAD'),
+          sample.key.contains(r'$'),
+        );
         expect(captureCurrencyMatches(entry, null), isFalse);
       }
       for (final raw in [
         'coffee 10 USD EUR',
         'income 10€ USD',
         'kahve 10₺ USD',
-        'coffee 10 GBP',
         // YENİ-70a: JPY artık tanınır; çelişen iki birim yine anlaşılmadı.
         'income 500 JPY TL',
-        r'coffee 10 C$',
-        'income 10£',
         'coffee 10 USD GBP',
       ]) {
         expect(parseQuickCapture(raw).single.type, CaptureType.unknown);
+      }
+      // L2-059: GBP and the listed dollars are read with their own code.
+      for (final (raw, code) in [
+        ('coffee 10 GBP', 'GBP'),
+        (r'coffee 10 C$', 'CAD'),
+        ('income 10£', 'GBP'),
+      ]) {
+        final entry = parseQuickCapture(raw).single;
+        expect(captureCurrencyMatches(entry, code), isTrue, reason: raw);
+        expect(captureCurrencyMatches(entry, 'USD'), isFalse, reason: raw);
       }
       for (final raw in ['coffee 45', 'income 500', 'maaş 500']) {
         final entry = parseQuickCapture(raw).single;

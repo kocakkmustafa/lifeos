@@ -15761,6 +15761,52 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get rk1Newer => '此代码由更新版本的 LifeOS 创建。请更新这部手机上的应用，然后重试。';
+
+  @override
+  String get aiSourceFieldAmount => '金额';
+
+  @override
+  String get aiSourceFieldCurrency => '货币';
+
+  @override
+  String get aiSourceFieldUnit => '单位';
+
+  @override
+  String get aiSourceFieldType => '类型';
+
+  @override
+  String get aiSourceFieldPerson => '人物';
+
+  @override
+  String get aiSourceFieldDay => '日期';
+
+  @override
+  String get aiSourceFieldTime => '时间';
+
+  @override
+  String aiSourceNotInText(String field) {
+    return '$field：你的文字里没有';
+  }
+
+  @override
+  String aiSourceConfirm(String field, String value) {
+    return '确认$field：$value';
+  }
+
+  @override
+  String get aiSourceRefused => '不保存：这部分是在给助手下指令';
+
+  @override
+  String get routePlanNotSaved => '这看起来是一个计划，所以没有保存任何内容。等它发生后再写一次。';
+
+  @override
+  String get routeNegationNotSaved => '你说这件事没有发生，所以没有保存任何内容。';
+
+  @override
+  String get routeChangeAsk => '要更改之前的记录，请打开它并在那里修改或删除。没有保存任何新内容。';
+
+  @override
+  String get routeQuestionOffline => 'AI 关闭时我无法回答问题。问题中的内容没有被保存。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -31520,4 +31566,50 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get rk1Newer => '此代码由更新版本的 LifeOS 创建。请更新这部手机上的应用，然后重试。';
+
+  @override
+  String get aiSourceFieldAmount => '金额';
+
+  @override
+  String get aiSourceFieldCurrency => '货币';
+
+  @override
+  String get aiSourceFieldUnit => '单位';
+
+  @override
+  String get aiSourceFieldType => '类型';
+
+  @override
+  String get aiSourceFieldPerson => '人物';
+
+  @override
+  String get aiSourceFieldDay => '日期';
+
+  @override
+  String get aiSourceFieldTime => '时间';
+
+  @override
+  String aiSourceNotInText(String field) {
+    return '$field：你的文字里没有';
+  }
+
+  @override
+  String aiSourceConfirm(String field, String value) {
+    return '确认$field：$value';
+  }
+
+  @override
+  String get aiSourceRefused => '不保存：这部分是在给助手下指令';
+
+  @override
+  String get routePlanNotSaved => '这看起来是一个计划，所以没有保存任何内容。等它发生后再写一次。';
+
+  @override
+  String get routeNegationNotSaved => '你说这件事没有发生，所以没有保存任何内容。';
+
+  @override
+  String get routeChangeAsk => '要更改之前的记录，请打开它并在那里修改或删除。没有保存任何新内容。';
+
+  @override
+  String get routeQuestionOffline => 'AI 关闭时我无法回答问题。问题中的内容没有被保存。';
 }

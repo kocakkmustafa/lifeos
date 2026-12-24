@@ -16530,6 +16530,57 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get rk1Newer =>
       'Este código foi criado em uma versão mais recente do LifeOS. Atualize o app neste celular e tente novamente.';
+
+  @override
+  String get aiSourceFieldAmount => 'Valor';
+
+  @override
+  String get aiSourceFieldCurrency => 'Moeda';
+
+  @override
+  String get aiSourceFieldUnit => 'Unidade';
+
+  @override
+  String get aiSourceFieldType => 'Tipo';
+
+  @override
+  String get aiSourceFieldPerson => 'Pessoa';
+
+  @override
+  String get aiSourceFieldDay => 'Dia';
+
+  @override
+  String get aiSourceFieldTime => 'Hora';
+
+  @override
+  String aiSourceNotInText(String field) {
+    return '$field: não está no seu texto';
+  }
+
+  @override
+  String aiSourceConfirm(String field, String value) {
+    return 'Confirmar $field: $value';
+  }
+
+  @override
+  String get aiSourceRefused =>
+      'Não será salvo: esta parte dá ordens ao assistente';
+
+  @override
+  String get routePlanNotSaved =>
+      'Isso parece um plano, então nada foi salvo. Escreva de novo quando tiver acontecido.';
+
+  @override
+  String get routeNegationNotSaved =>
+      'Você disse que não aconteceu, então nada foi salvo.';
+
+  @override
+  String get routeChangeAsk =>
+      'Para alterar um registro anterior, abra-o e corrija ou apague lá. Nada novo foi salvo.';
+
+  @override
+  String get routeQuestionOffline =>
+      'Não consigo responder perguntas com a IA desligada. Nada da pergunta foi salvo.';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -33058,4 +33109,55 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get rk1Newer =>
       'Este código foi criado em uma versão mais recente do LifeOS. Atualize o app neste celular e tente novamente.';
+
+  @override
+  String get aiSourceFieldAmount => 'Valor';
+
+  @override
+  String get aiSourceFieldCurrency => 'Moeda';
+
+  @override
+  String get aiSourceFieldUnit => 'Unidade';
+
+  @override
+  String get aiSourceFieldType => 'Tipo';
+
+  @override
+  String get aiSourceFieldPerson => 'Pessoa';
+
+  @override
+  String get aiSourceFieldDay => 'Dia';
+
+  @override
+  String get aiSourceFieldTime => 'Hora';
+
+  @override
+  String aiSourceNotInText(String field) {
+    return '$field: não está no seu texto';
+  }
+
+  @override
+  String aiSourceConfirm(String field, String value) {
+    return 'Confirmar $field: $value';
+  }
+
+  @override
+  String get aiSourceRefused =>
+      'Não será salvo: esta parte dá ordens ao assistente';
+
+  @override
+  String get routePlanNotSaved =>
+      'Isso parece um plano, então nada foi salvo. Escreva de novo quando tiver acontecido.';
+
+  @override
+  String get routeNegationNotSaved =>
+      'Você disse que não aconteceu, então nada foi salvo.';
+
+  @override
+  String get routeChangeAsk =>
+      'Para alterar um registro anterior, abra-o e corrija ou apague lá. Nada novo foi salvo.';
+
+  @override
+  String get routeQuestionOffline =>
+      'Não consigo responder perguntas com a IA desligada. Nada da pergunta foi salvo.';
 }

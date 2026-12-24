@@ -6862,5 +6862,19 @@
   "rk1Seen": "如果其他人可能看到了代码，请立即创建新代码，并更改账户密码。旧代码在至少一周内可能仍然有效，但必须同时能够访问您的账户。如果有人已经复制了您的数据，该副本无法收回。",
   "rk1Confirm": "请再次输入代码，以便我们确认您记录无误。之后才会开始同步。",
   "rk1Invalid": "这看起来不像恢复代码。请检查后重试。",
-  "rk1Newer": "此代码由更新版本的 LifeOS 创建。请更新这部手机上的应用，然后重试。"
+  "rk1Newer": "此代码由更新版本的 LifeOS 创建。请更新这部手机上的应用，然后重试。",
+  "aiSourceFieldAmount": "金额",
+  "aiSourceFieldCurrency": "货币",
+  "aiSourceFieldUnit": "单位",
+  "aiSourceFieldType": "类型",
+  "aiSourceFieldPerson": "人物",
+  "aiSourceFieldDay": "日期",
+  "aiSourceFieldTime": "时间",
+  "aiSourceNotInText": "{field}：你的文字里没有",
+  "aiSourceConfirm": "确认{field}：{value}",
+  "aiSourceRefused": "不保存：这部分是在给助手下指令",
+  "routePlanNotSaved": "这看起来是一个计划，所以没有保存任何内容。等它发生后再写一次。",
+  "routeNegationNotSaved": "你说这件事没有发生，所以没有保存任何内容。",
+  "routeChangeAsk": "要更改之前的记录，请打开它并在那里修改或删除。没有保存任何新内容。",
+  "routeQuestionOffline": "AI 关闭时我无法回答问题。问题中的内容没有被保存。"
 }

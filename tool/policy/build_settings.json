@@ -97,7 +97,9 @@
   "constants": {
     "kPremiumGatingEnabled": {"file": "lib/core/services/premium_service.dart", "value": true, "why": "Paid features need a purchase."},
     "kDevMode": {"file": "lib/core/services/premium_service.dart", "value": false, "why": "Would open every paid feature."},
-    "captureFillsPastWeekday": {"file": "lib/domain/compute/quick_capture_past_weekday.dart", "value": true, "why": "A weekday said in the past form is the last such day, shown on the card before saving; false asks every weekday again."}
+    "captureFillsPastWeekday": {"file": "lib/domain/compute/quick_capture_past_weekday.dart", "value": true, "why": "A weekday said in the past form is the last such day, shown on the card before saving; false asks every weekday again."},
+    "kSourceStrip": {"file": "lib/domain/sources/source_switch.dart", "value": false, "why": "Sources (health, files) in the confirm strip; off until the story slice and the write gate are in."},
+    "kStorySlice": {"file": "lib/domain/story/story_switch.dart", "value": false, "why": "One story into records through the confirm strip and the write gate; off until the slice is proved."}
   },
   "facts": {
     "about": "Fixed true or false values that switch no feature; cloudAiEnabled is the closed old path that nothing reads.",

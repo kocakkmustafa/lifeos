@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:drift/drift.dart';
 
+import 'package:lifeos/data/repositories/write/brain_rows.dart';
+
 import 'package:lifeos/features/brain/data/brain_database.dart';
 import 'package:lifeos/features/brain/data/brain_store.dart';
 import 'package:lifeos/features/brain/domain/semantic_index.dart';
@@ -18,22 +20,21 @@ class DriftSemanticIndex implements SemanticIndex, EnumerableSemanticIndex {
 
   final BrainDatabase _db;
 
-  @override
-  Future<void> put(String cellId, List<double> vector) async {
-    await _db
-        .into(_db.vectors)
-        .insertOnConflictUpdate(
-          VectorsCompanion.insert(
-            cellId: cellId,
-            vectorJson: jsonEncode(vector),
-          ),
-        );
-  }
+  /// The database the vectors live in (the gate's brain rows bind to it).
+  GeneratedDatabase get database => _db;
 
   @override
-  Future<void> remove(String cellId) async {
-    await (_db.delete(_db.vectors)..where((t) => t.cellId.equals(cellId))).go();
-  }
+  Future<void> put(String cellId, List<double> vector) =>
+      BrainRows(_db).put('vectors', vectorRow(cellId, vector));
+
+  static Map<String, Object?> vectorRow(String cellId, List<double> vector) => {
+    'cell_id': cellId,
+    'vector_json': jsonEncode(vector),
+  };
+
+  @override
+  Future<void> remove(String cellId) =>
+      BrainRows(_db).deleteIn('vectors', 'cell_id', [cellId]);
 
   @override
   Future<List<String>> vectorIds() async {

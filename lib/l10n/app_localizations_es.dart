@@ -16552,6 +16552,57 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get rk1Newer =>
       'Este código se creó con una versión más reciente de LifeOS. Actualice la app en este teléfono e inténtelo de nuevo.';
+
+  @override
+  String get aiSourceFieldAmount => 'Monto';
+
+  @override
+  String get aiSourceFieldCurrency => 'Moneda';
+
+  @override
+  String get aiSourceFieldUnit => 'Unidad';
+
+  @override
+  String get aiSourceFieldType => 'Tipo';
+
+  @override
+  String get aiSourceFieldPerson => 'Persona';
+
+  @override
+  String get aiSourceFieldDay => 'Día';
+
+  @override
+  String get aiSourceFieldTime => 'Hora';
+
+  @override
+  String aiSourceNotInText(String field) {
+    return '$field: no está en tu texto';
+  }
+
+  @override
+  String aiSourceConfirm(String field, String value) {
+    return 'Confirmar $field: $value';
+  }
+
+  @override
+  String get aiSourceRefused =>
+      'No se guarda: esta parte le da órdenes al asistente';
+
+  @override
+  String get routePlanNotSaved =>
+      'Parece un plan, así que no se guardó nada. Escríbelo de nuevo cuando haya pasado.';
+
+  @override
+  String get routeNegationNotSaved =>
+      'Dijiste que no pasó, así que no se guardó nada.';
+
+  @override
+  String get routeChangeAsk =>
+      'Para cambiar un registro anterior, ábrelo y corrígelo o bórralo allí. No se guardó nada nuevo.';
+
+  @override
+  String get routeQuestionOffline =>
+      'No puedo responder preguntas mientras la IA está desactivada. No se guardó nada de la pregunta.';
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
@@ -33102,4 +33153,55 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   @override
   String get rk1Newer =>
       'Este código se creó con una versión más reciente de LifeOS. Actualice la app en este teléfono e inténtelo de nuevo.';
+
+  @override
+  String get aiSourceFieldAmount => 'Monto';
+
+  @override
+  String get aiSourceFieldCurrency => 'Moneda';
+
+  @override
+  String get aiSourceFieldUnit => 'Unidad';
+
+  @override
+  String get aiSourceFieldType => 'Tipo';
+
+  @override
+  String get aiSourceFieldPerson => 'Persona';
+
+  @override
+  String get aiSourceFieldDay => 'Día';
+
+  @override
+  String get aiSourceFieldTime => 'Hora';
+
+  @override
+  String aiSourceNotInText(String field) {
+    return '$field: no está en tu texto';
+  }
+
+  @override
+  String aiSourceConfirm(String field, String value) {
+    return 'Confirmar $field: $value';
+  }
+
+  @override
+  String get aiSourceRefused =>
+      'No se guarda: esta parte le da órdenes al asistente';
+
+  @override
+  String get routePlanNotSaved =>
+      'Parece un plan, así que no se guardó nada. Escríbelo de nuevo cuando haya pasado.';
+
+  @override
+  String get routeNegationNotSaved =>
+      'Dijiste que no pasó, así que no se guardó nada.';
+
+  @override
+  String get routeChangeAsk =>
+      'Para cambiar un registro anterior, ábrelo y corrígelo o bórralo allí. No se guardó nada nuevo.';
+
+  @override
+  String get routeQuestionOffline =>
+      'No puedo responder preguntas mientras la IA está desactivada. No se guardó nada de la pregunta.';
 }

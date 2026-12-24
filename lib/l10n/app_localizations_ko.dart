@@ -15995,4 +15995,53 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get rk1Newer =>
       '이 코드는 더 새로운 버전의 LifeOS에서 만들어졌어요. 이 휴대전화의 앱을 업데이트하고 다시 시도해 주세요.';
+
+  @override
+  String get aiSourceFieldAmount => '금액';
+
+  @override
+  String get aiSourceFieldCurrency => '통화';
+
+  @override
+  String get aiSourceFieldUnit => '단위';
+
+  @override
+  String get aiSourceFieldType => '종류';
+
+  @override
+  String get aiSourceFieldPerson => '사람';
+
+  @override
+  String get aiSourceFieldDay => '날짜';
+
+  @override
+  String get aiSourceFieldTime => '시간';
+
+  @override
+  String aiSourceNotInText(String field) {
+    return '$field: 입력한 글에 없어요';
+  }
+
+  @override
+  String aiSourceConfirm(String field, String value) {
+    return '$field 확인: $value';
+  }
+
+  @override
+  String get aiSourceRefused => '저장하지 않아요: 이 부분은 어시스턴트에게 내리는 지시예요';
+
+  @override
+  String get routePlanNotSaved =>
+      '계획처럼 보여서 아무것도 저장하지 않았어요. 실제로 일어난 뒤에 다시 적어 주세요.';
+
+  @override
+  String get routeNegationNotSaved => '일어나지 않았다고 해서 아무것도 저장하지 않았어요.';
+
+  @override
+  String get routeChangeAsk =>
+      '이전 기록을 바꾸려면 그 기록을 열어 수정하거나 삭제해 주세요. 새로 저장한 것은 없어요.';
+
+  @override
+  String get routeQuestionOffline =>
+      'AI가 꺼져 있을 때는 질문에 답할 수 없어요. 질문에서는 아무것도 저장하지 않았어요.';
 }

@@ -16347,4 +16347,55 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get rk1Newer =>
       'Bu kod LifeOS\'un daha yeni bir sürümünde oluşturulmuş. Bu telefondaki uygulamayı güncelleyip yeniden deneyin.';
+
+  @override
+  String get aiSourceFieldAmount => 'Tutar';
+
+  @override
+  String get aiSourceFieldCurrency => 'Para birimi';
+
+  @override
+  String get aiSourceFieldUnit => 'Birim';
+
+  @override
+  String get aiSourceFieldType => 'Tür';
+
+  @override
+  String get aiSourceFieldPerson => 'Kişi';
+
+  @override
+  String get aiSourceFieldDay => 'Gün';
+
+  @override
+  String get aiSourceFieldTime => 'Saat';
+
+  @override
+  String aiSourceNotInText(String field) {
+    return '$field: yazdıklarında yok';
+  }
+
+  @override
+  String aiSourceConfirm(String field, String value) {
+    return 'Onayla, $field: $value';
+  }
+
+  @override
+  String get aiSourceRefused =>
+      'Kaydedilmez: bu kısım asistana talimat veriyor';
+
+  @override
+  String get routePlanNotSaved =>
+      'Bu bir plan gibi görünüyor; hiçbir şey kaydedilmedi. Gerçekleştiğinde yeniden yaz.';
+
+  @override
+  String get routeNegationNotSaved =>
+      'Olmadığını söyledin; hiçbir şey kaydedilmedi.';
+
+  @override
+  String get routeChangeAsk =>
+      'Önceki bir kaydı değiştirmek için kaydı aç, orada düzelt ya da sil. Yeni bir şey kaydedilmedi.';
+
+  @override
+  String get routeQuestionOffline =>
+      'Yapay zekâ kapalıyken soruları yanıtlayamıyorum. Sorudan hiçbir şey kaydedilmedi.';
 }
