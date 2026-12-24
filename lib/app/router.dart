@@ -17,6 +17,8 @@ import 'package:lifeos/features/categories/categories_screen.dart';
 import 'package:lifeos/features/categories/category_detail_screen.dart';
 import 'package:lifeos/features/quick_add/quick_add_screen.dart';
 import 'package:lifeos/features/search/search_screen.dart';
+import 'package:lifeos/core/search/search_switch.dart';
+import 'package:lifeos/features/search/records/record_search_views.dart';
 import 'package:lifeos/features/onboarding/age_gate_screen.dart';
 import 'package:lifeos/features/onboarding/onboarding_v2_screen.dart';
 import 'package:lifeos/features/transfer/presentation/transfer_restore_view.dart';
@@ -255,6 +257,12 @@ GoRouter buildAppRouter({
             builder: (_, _) => const QuickAddScreen(),
           ),
         GoRoute(path: '/search', builder: (_, _) => const SearchScreen()),
+        if (kRecordSearch)
+          GoRoute(
+            path: '/search/record/:id',
+            builder: (_, state) =>
+                RecordSearchView(id: state.pathParameters['id'] ?? ''),
+          ),
         GoRoute(
           path: '/recommend',
           builder: (_, _) => const RecommendationScreen(),

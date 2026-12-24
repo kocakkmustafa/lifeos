@@ -6541,6 +6541,29 @@ class AppLocalizationsEs extends AppLocalizations {
   String get memoryAddedUndo => 'Deshacer';
 
   @override
+  String memoryProposalLine(String sentence) {
+    return '¿Guardar en la memoria? $sentence';
+  }
+
+  @override
+  String get memoryProposalKeep => 'Guardar';
+
+  @override
+  String get memoryProposalNo => 'No';
+
+  @override
+  String get memoryFactPending =>
+      'Propuesto, no está en la memoria hasta que lo guardes';
+
+  @override
+  String get memoryFactUnsupported =>
+      'Los números ya no lo respaldan · no se usa';
+
+  @override
+  String get memoryFactKept =>
+      'Aprendido de tus registros · en la memoria, puedes borrarlo aquí';
+
+  @override
   String get settingsMentorSaveButton => 'Selecciona un estilo';
 
   @override
@@ -9002,7 +9025,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String healthConnectBody(String source) {
-    return 'Lee de $source los datos de pasos, sueño, frecuencia cardíaca y entrenamientos que autorices. Tú controlas el acceso en la configuración de salud del dispositivo.';
+    return 'Lee de $source los datos de pasos, sueño y entrenamientos que autorices. Tú controlas el acceso en la configuración de salud del dispositivo.';
   }
 
   @override
@@ -17149,6 +17172,34 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String storyAssetThingTitle(String name) {
+    return 'Cosa nueva: $name';
+  }
+
+  @override
+  String storyAssetWarrantyTitle(String name, String date) {
+    return 'Garantía de $name hasta $date';
+  }
+
+  @override
+  String storyAssetReminderTitle(String name, String due) {
+    return 'Recordatorio para $name: $due';
+  }
+
+  @override
+  String get storyAssetChooseThing =>
+      '¿Cuál de tus cosas es? No se guarda nada hasta que elijas una.';
+
+  @override
+  String get storyAssetNoThing =>
+      'Ninguna de tus cosas encaja. Añade primero la cosa; no se guardó nada.';
+
+  @override
+  String storyAssetOneReminder(String name) {
+    return '$name ya tiene este recordatorio. Cambia su fecha o consérvala; no se crea un segundo.';
+  }
+
+  @override
   String get storyStudyTypeCourse => 'Curso';
 
   @override
@@ -17319,6 +17370,17 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get recordsPdfScriptNote =>
       'Parte del texto usa una escritura que este PDF no puede dibujar. La exportación ZIP legible la contiene tal cual.';
+
+  @override
+  String searchTabRecords(int count) {
+    return 'Historial ($count)';
+  }
+
+  @override
+  String get searchRecordGone => 'Este registro ya no se puede mostrar.';
+
+  @override
+  String get searchRecordRelated => 'Registros relacionados';
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
@@ -23858,6 +23920,29 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   String get memoryAddedUndo => 'Deshacer';
 
   @override
+  String memoryProposalLine(String sentence) {
+    return '¿Guardar en la memoria? $sentence';
+  }
+
+  @override
+  String get memoryProposalKeep => 'Guardar';
+
+  @override
+  String get memoryProposalNo => 'No';
+
+  @override
+  String get memoryFactPending =>
+      'Propuesto, no está en la memoria hasta que lo guardes';
+
+  @override
+  String get memoryFactUnsupported =>
+      'Los números ya no lo respaldan · no se usa';
+
+  @override
+  String get memoryFactKept =>
+      'Aprendido de tus registros · en la memoria, puedes borrarlo aquí';
+
+  @override
   String get settingsMentorSaveButton => 'Selecciona un estilo';
 
   @override
@@ -26319,7 +26404,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String healthConnectBody(String source) {
-    return 'Lee de $source los datos de pasos, sueño, frecuencia cardíaca y entrenamientos que autorices. Tú controlas el acceso en la configuración de salud del dispositivo.';
+    return 'Lee de $source los datos de pasos, sueño y entrenamientos que autorices. Tú controlas el acceso en la configuración de salud del dispositivo.';
   }
 
   @override
@@ -34466,6 +34551,34 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   }
 
   @override
+  String storyAssetThingTitle(String name) {
+    return 'Cosa nueva: $name';
+  }
+
+  @override
+  String storyAssetWarrantyTitle(String name, String date) {
+    return 'Garantía de $name hasta $date';
+  }
+
+  @override
+  String storyAssetReminderTitle(String name, String due) {
+    return 'Recordatorio para $name: $due';
+  }
+
+  @override
+  String get storyAssetChooseThing =>
+      '¿Cuál de tus cosas es? No se guarda nada hasta que elijas una.';
+
+  @override
+  String get storyAssetNoThing =>
+      'Ninguna de tus cosas encaja. Añade primero la cosa; no se guardó nada.';
+
+  @override
+  String storyAssetOneReminder(String name) {
+    return '$name ya tiene este recordatorio. Cambia su fecha o consérvala; no se crea un segundo.';
+  }
+
+  @override
   String get storyStudyTypeCourse => 'Curso';
 
   @override
@@ -34636,4 +34749,15 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   @override
   String get recordsPdfScriptNote =>
       'Parte del texto usa una escritura que este PDF no puede dibujar. La exportación ZIP legible la contiene tal cual.';
+
+  @override
+  String searchTabRecords(int count) {
+    return 'Historial ($count)';
+  }
+
+  @override
+  String get searchRecordGone => 'Este registro ya no se puede mostrar.';
+
+  @override
+  String get searchRecordRelated => 'Registros relacionados';
 }

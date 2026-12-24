@@ -6464,6 +6464,26 @@ class AppLocalizationsAr extends AppLocalizations {
   String get memoryAddedUndo => 'تراجع';
 
   @override
+  String memoryProposalLine(String sentence) {
+    return 'هل تحتفظ بهذا في الذاكرة؟ $sentence';
+  }
+
+  @override
+  String get memoryProposalKeep => 'احتفظ';
+
+  @override
+  String get memoryProposalNo => 'لا';
+
+  @override
+  String get memoryFactPending => 'مقترح، ليس في الذاكرة حتى تحتفظ به';
+
+  @override
+  String get memoryFactUnsupported => 'لم تعد الأرقام تدعم هذا · غير مستخدم';
+
+  @override
+  String get memoryFactKept => 'مستفاد من سجلاتك · في الذاكرة، ويمكنك حذفه هنا';
+
+  @override
   String get settingsMentorSaveButton => 'اختيار أسلوب';
 
   @override
@@ -8902,7 +8922,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String healthConnectBody(String source) {
-    return 'اقرأ ما تسمح به من بيانات الخطوات والنوم والنبض والتمارين من $source. تتحكّم في الوصول من إعدادات الصحة على جهازك.';
+    return 'اقرأ ما تسمح به من بيانات الخطوات والنوم والتمارين من $source. تتحكّم في الوصول من إعدادات الصحة على جهازك.';
   }
 
   @override
@@ -17033,6 +17053,34 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String storyAssetThingTitle(String name) {
+    return 'غرض جديد: $name';
+  }
+
+  @override
+  String storyAssetWarrantyTitle(String name, String date) {
+    return 'ضمان $name حتى $date';
+  }
+
+  @override
+  String storyAssetReminderTitle(String name, String due) {
+    return 'تذكير لـ $name: $due';
+  }
+
+  @override
+  String get storyAssetChooseThing =>
+      'أي غرض من أغراضك هو؟ لا يُحفظ شيء حتى تختار واحدًا.';
+
+  @override
+  String get storyAssetNoThing =>
+      'لا يناسب أي من أغراضك. أضف الغرض أولًا؛ لم يُحفظ شيء.';
+
+  @override
+  String storyAssetOneReminder(String name) {
+    return 'لدى $name هذا التذكير بالفعل. استبدل تاريخه أو احتفظ به؛ لا يُنشأ تذكير ثانٍ.';
+  }
+
+  @override
   String get storyStudyTypeCourse => 'دورة';
 
   @override
@@ -17203,4 +17251,15 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get recordsPdfScriptNote =>
       'بعض النصوص تستخدم كتابة لا يستطيع ملف PDF هذا رسمها. تصدير ZIP سهل القراءة يحتويها كما هي.';
+
+  @override
+  String searchTabRecords(int count) {
+    return 'السجل ($count)';
+  }
+
+  @override
+  String get searchRecordGone => 'لم يعد بالإمكان عرض هذا السجل.';
+
+  @override
+  String get searchRecordRelated => 'سجلات ذات صلة';
 }

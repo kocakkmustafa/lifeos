@@ -6500,6 +6500,29 @@ class AppLocalizationsHi extends AppLocalizations {
   String get memoryAddedUndo => 'पूर्ववत करें';
 
   @override
+  String memoryProposalLine(String sentence) {
+    return 'क्या इसे स्मृति में रखें? $sentence';
+  }
+
+  @override
+  String get memoryProposalKeep => 'रखें';
+
+  @override
+  String get memoryProposalNo => 'नहीं';
+
+  @override
+  String get memoryFactPending =>
+      'सुझाया गया, जब तक आप इसे न रखें स्मृति में नहीं';
+
+  @override
+  String get memoryFactUnsupported =>
+      'आँकड़े अब इसका समर्थन नहीं करते · उपयोग नहीं होता';
+
+  @override
+  String get memoryFactKept =>
+      'आपके रिकॉर्ड से सीखा · स्मृति में, आप इसे यहाँ मिटा सकते हैं';
+
+  @override
   String get settingsMentorSaveButton => 'शैली चुनें';
 
   @override
@@ -8948,7 +8971,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String healthConnectBody(String source) {
-    return '$source से केवल वे कदम, नींद, हृदय गति और व्यायाम पढ़ें जिनकी आप अनुमति दें। पहुँच आप डिवाइस की स्वास्थ्य सेटिंग में नियंत्रित करते हैं।';
+    return '$source से केवल वे कदम, नींद और व्यायाम पढ़ें जिनकी आप अनुमति दें। पहुँच आप डिवाइस की स्वास्थ्य सेटिंग में नियंत्रित करते हैं।';
   }
 
   @override
@@ -17044,6 +17067,34 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
+  String storyAssetThingTitle(String name) {
+    return 'नई चीज़: $name';
+  }
+
+  @override
+  String storyAssetWarrantyTitle(String name, String date) {
+    return '$name की वारंटी $date तक';
+  }
+
+  @override
+  String storyAssetReminderTitle(String name, String due) {
+    return '$name के लिए रिमाइंडर: $due';
+  }
+
+  @override
+  String get storyAssetChooseThing =>
+      'यह आपकी कौन-सी चीज़ है? जब तक आप एक नहीं चुनते, कुछ सहेजा नहीं जाता।';
+
+  @override
+  String get storyAssetNoThing =>
+      'आपकी कोई भी चीज़ मेल नहीं खाती। पहले चीज़ जोड़ें; कुछ सहेजा नहीं गया।';
+
+  @override
+  String storyAssetOneReminder(String name) {
+    return '$name के लिए यह रिमाइंडर पहले से है। इसकी तारीख बदलें या रखें; दूसरा नहीं बनाया जाता।';
+  }
+
+  @override
   String get storyStudyTypeCourse => 'कोर्स';
 
   @override
@@ -17211,4 +17262,15 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get recordsPdfScriptNote =>
       'कुछ पाठ ऐसी लिपि में है जिसे यह PDF नहीं दिखा सकता। पढ़ने योग्य ZIP निर्यात में वह ठीक वैसा ही है।';
+
+  @override
+  String searchTabRecords(int count) {
+    return 'इतिहास ($count)';
+  }
+
+  @override
+  String get searchRecordGone => 'यह रिकॉर्ड अब दिखाया नहीं जा सकता।';
+
+  @override
+  String get searchRecordRelated => 'संबंधित रिकॉर्ड';
 }

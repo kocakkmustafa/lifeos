@@ -8,7 +8,10 @@ import 'package:lifeos/core/domain/category_models.dart';
 import 'package:lifeos/core/error/app_failure_from.dart';
 import 'package:lifeos/shared/widgets/failure_detail.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/search/search_switch.dart';
 import 'package:lifeos/features/search/presentation/search_providers.dart';
+import 'package:lifeos/features/search/records/record_search_providers.dart';
+import 'package:lifeos/features/search/records/record_search_views.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/life_kit.dart';
 import 'package:lifeos/shared/design/life_strings.dart';
@@ -16,7 +19,10 @@ import 'package:lifeos/shared/design/life_strings_varlik_a.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
 class SearchScreen extends ConsumerStatefulWidget {
-  const SearchScreen({super.key});
+  const SearchScreen({super.key, this.recordSearch = kRecordSearch});
+
+  /// L2-093: the records tab; off while [kRecordSearch] is off.
+  final bool recordSearch;
 
   @override
   ConsumerState<SearchScreen> createState() => _SearchScreenState();
@@ -58,8 +64,12 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     final categoryResults = ref.watch(filteredCategoriesProvider);
 
     final p = LifePalette.of(context);
+    final records = widget.recordSearch;
+    final recordCount = records
+        ? ref.watch(recordHitsProvider).asData?.value.length ?? 0
+        : 0;
     return DefaultTabController(
-      length: 2,
+      length: records ? 3 : 2,
       child: LifeScreenScaffold(
         title: l10n.searchTitle,
         showBack: true,
@@ -87,6 +97,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                         indicatorColor: p.accent,
                         dividerColor: p.line,
                         tabs: [
+                          if (records)
+                            Tab(text: l10n.searchTabRecords(recordCount)),
                           Tab(text: l10n.searchTabEntries(entryResults.total)),
                           Tab(
                             text: l10n.searchTabCategories(
@@ -102,6 +114,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             ],
             body: TabBarView(
               children: [
+                if (records) const RecordSearchTab(),
                 _entriesList(query, entryResults),
                 _categoriesList(query, categoryResults),
               ],

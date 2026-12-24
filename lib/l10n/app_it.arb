@@ -2486,6 +2486,12 @@
   "onThisDayShowFeelings": "Mostra come mi sentivo quel giorno",
   "memoryAddedLine": "Aggiunto alla memoria: {sentence}",
   "memoryAddedUndo": "Annulla",
+  "memoryProposalLine": "Tenere in memoria? {sentence}",
+  "memoryProposalKeep": "Tieni",
+  "memoryProposalNo": "No",
+  "memoryFactPending": "Proposto, non in memoria finché non lo tieni",
+  "memoryFactUnsupported": "I numeri non lo sostengono più · non usato",
+  "memoryFactKept": "Appreso dalle tue voci · in memoria, puoi cancellarlo qui",
   "settingsMentorSaveButton": "Seleziona uno stile",
   "settingsMentorSectionLabel": "PERSONALITÀ DEL MENTORE",
   "settingsMentorIntroQuote": "Scegli un tono. Gli esempi qui sotto mostrano ogni stile.",
@@ -3596,7 +3602,7 @@
   "twinStateDormant": "Sono qui, ti aspetto. Torna quando vuoi.",
   "twinLabel": "IL TUO GEMELLO DIGITALE",
   "healthConnectTitle": "Collega i tuoi dati sanitari",
-  "healthConnectBody": "Leggi da {source} i passi, il sonno, la frequenza cardiaca e gli allenamenti che autorizzi. Controlli l'accesso nelle impostazioni sanitarie del dispositivo.",
+  "healthConnectBody": "Leggi da {source} i passi, il sonno e gli allenamenti che autorizzi. Controlli l'accesso nelle impostazioni sanitarie del dispositivo.",
   "@healthConnectBody": {
     "placeholders": {
       "source": {
@@ -7020,6 +7026,12 @@
   "storyPortfolioToldValue": "È l'importo che hai indicato. LifeOS non cerca alcun prezzo di mercato.",
   "storyPortfolioOtherCurrency": "Il tuo portafoglio è tenuto in {currency}. Indica l'importo in {currency}; nulla viene convertito.",
   "storyPortfolioExists": "{name} è già nel tuo portafoglio. Sostituisci ciò che hai indicato o mantienilo; non ne viene creato un secondo.",
+  "storyAssetThingTitle": "Nuovo oggetto: {name}",
+  "storyAssetWarrantyTitle": "Garanzia di {name} fino al {date}",
+  "storyAssetReminderTitle": "Promemoria per {name}: {due}",
+  "storyAssetChooseThing": "Quale dei tuoi oggetti è? Non viene salvato nulla finché non ne scegli uno.",
+  "storyAssetNoThing": "Nessuno dei tuoi oggetti corrisponde. Aggiungi prima l'oggetto; non è stato salvato nulla.",
+  "storyAssetOneReminder": "{name} ha già questo promemoria. Sostituisci la data o mantienila; non ne viene creato un secondo.",
   "storyStudyTypeCourse": "Corso",
   "storyStudyTypeBook": "Libro",
   "storyStudyNameTooLong": "Questo nome è troppo lungo. Usa al massimo 80 caratteri.",
@@ -7067,5 +7079,8 @@
   "recordsPdfIncomplete": "Questi tipi non sono stati letti e non sono in questo file:",
   "recordsPdfYes": "sì",
   "recordsPdfNo": "no",
-  "recordsPdfScriptNote": "Alcuni testi usano una scrittura che questo PDF non può disegnare. L'esportazione ZIP leggibile li contiene esattamente."
+  "recordsPdfScriptNote": "Alcuni testi usano una scrittura che questo PDF non può disegnare. L'esportazione ZIP leggibile li contiene esattamente.",
+  "searchTabRecords": "Cronologia ({count})",
+  "searchRecordGone": "Questo record non può più essere mostrato.",
+  "searchRecordRelated": "Record correlati"
 }

@@ -264,9 +264,11 @@ const Map<String, int> _unresolvedCounts = {
   'core/database/encryption_key_manager.dart:\'\$_keyPrefix\$nextId\'': 1,
   'core/database/encryption_key_manager.dart:key': 1,
   'core/crypto/sync_device_key_service.dart:key': 3,
-  'core/crypto/sync_key_service.dart:_activeVersionKey': 6,
+  // L2-124: promote, keepOlderKey and the delete after a new root read and
+  // write the same names of this device's sync keys; no new name.
+  'core/crypto/sync_key_service.dart:_activeVersionKey': 8,
   'core/crypto/sync_key_service.dart:_keyStorageKey': 4,
-  'core/crypto/sync_key_service.dart:name': 8,
+  'core/crypto/sync_key_service.dart:name': 16,
   'core/crypto/sync_key_service.dart:_pendingStorageKey': 3,
   'core/crypto/sync_key_service.dart:_confirmedStorageKey': 2,
   'core/transfer/transfer_keys.dart:name': 3,

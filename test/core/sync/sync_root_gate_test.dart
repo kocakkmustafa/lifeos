@@ -272,16 +272,20 @@ void main() {
   });
 
   group('a device that already holds a key', () {
-    test('the server names it: used, and later starts ask nothing', () async {
+    test('the server names it: used, and later starts only look which root '
+        'is the newest', () async {
       final store = MemoryKeyStore()
         ..held = _bytes(6)
         ..marker = true;
       server.claim = await _checkOf(_bytes(6));
       await gate(store).rootKey(_user);
-      var asked = 0;
-      server.before = (_) async => asked++;
+      final asked = <String>[];
+      server.before = (step) async => asked.add(step);
       await gate(store).rootKey(_user);
-      expect(asked, 0);
+      // L2-124: one look, so that a root made on another device is never
+      // written past; nothing is claimed or read beyond it.
+      expect(asked, ['readClaim']);
+      expect(server.inserts, 0);
     });
 
     test('the server names another key: conflict, the key stays', () async {

@@ -33,7 +33,9 @@ class EncryptedSyncFlags {
     await HiveService.appendLog({
       'level': 'info',
       'tag': 'encrypted_sync',
-      'message': enabled ? 'encrypted_sync_enabled' : 'encrypted_sync_rolled_back',
+      'message': enabled
+          ? 'encrypted_sync_enabled'
+          : 'encrypted_sync_rolled_back',
       'timestamp': DateTime.now().toIso8601String(),
       'data': {'previous': was, 'next': enabled},
     });
