@@ -162,6 +162,9 @@ abstract interface class SyncRecoveryWrapperServer {
   /// The wrapper of the highest generation, or null without one.
   Future<SyncRecoveryWrapperHead?> readNewest(String userId);
 
+  /// L2-124: every wrapper of the account, the newest first.
+  Future<List<SyncRecoveryWrapperRow>> readAll(String userId);
+
   /// Inserts [row]. Throws [SyncRecoveryCodeRaced] when its generation or
   /// locator is taken or the root moved meanwhile, [SyncServerRefused] for any
   /// other refusal (LS401: a sign-in of the last ten minutes is needed).
@@ -312,6 +315,101 @@ final class SyncRecoveryCodes {
       await _marks.writeOwed(userId, root.version);
     }
     return _writeFor(userId, code, root);
+  }
+
+  /// L2-124: removes every other device of the account from the encrypted
+  /// sync: a new root ([SyncRootGate.newRoot]; the server wants a sign-in of
+  /// the last ten minutes and ends every other sign-in with it), so that a
+  /// removed device can neither go on nor read what comes later. The new root
+  /// has no code yet: it is marked as owed ([owedRoot]) before it is made, and
+  /// the screen asks for a new code. The old code still opens the roots
+  /// before, so no step leaves the account without a way back.
+  Future<SyncRoot> removeOtherDevices(String userId) async {
+    final before = await _gate.root(userId);
+    return _rootOwingACode(userId, before.version, () => _gate.newRoot(userId));
+  }
+
+  /// L2-124: the way out for an account whose newest root no device holds and
+  /// whose person has no code ([SyncRootGate.startOver]); only after the
+  /// person agreed in plain words that the data under the older roots stays
+  /// closed to this device. The new root is marked as owed before it is made.
+  Future<SyncRoot> startOver(String userId) async {
+    final before = await _gate.newestVersion(userId);
+    if (before == null) {
+      throw const SyncRootStartOverNotAllowed(holdsRoot: false);
+    }
+    return _rootOwingACode(userId, before, () => _gate.startOver(userId));
+  }
+
+  /// L2-124: the way back for a device without the root (the only phone was
+  /// lost): the person types the code. The wrapper it opens gives the root of
+  /// its version, installed only when the claim of that version names it
+  /// ([SyncRootGate.receive]); the roots below it come from the chain. Returns
+  /// that version: a root made after the code was written still needs a
+  /// paired device or a start over ([SyncRootGate.root] says so). A code that
+  /// opens no wrapper, or a root the claim does not name:
+  /// [SyncRecoveryRejected]. [typed] is never kept, logged or part of an error.
+  Future<int> open(String userId, String typed) async {
+    final SyncRecoveryKit kit;
+    try {
+      kit = SyncRecoveryKit.parseCode(typed);
+    } catch (_) {
+      throw const SyncRecoveryRejected();
+    }
+    for (final row in await _server.readAll(userId)) {
+      final material = await kit.derive(
+        accountBinding: userId,
+        generation: row.generation,
+      );
+      if (_b64(material.locator) != row.locator) continue;
+      final wrapper = SyncRecoveryWrapperBlob.decode(
+        row.wrapper,
+        userId: userId,
+        generation: row.generation,
+        keyVersion: row.keyVersion,
+      );
+      final key = await _protocol.unwrapRootKey(
+        wrapper: wrapper,
+        proof: SyncRecoveryProof.offlineKit(kit),
+        expectedContext: wrapper.context,
+        now: _now(),
+      );
+      if (!await _gate.receive(userId, row.keyVersion, key)) {
+        throw const SyncRecoveryRejected();
+      }
+      return row.keyVersion;
+    }
+    throw const SyncRecoveryRejected();
+  }
+
+  /// A new root of the version after [before] by [make], marked as owing a
+  /// code before it is made. A refused one leaves the old root with its code
+  /// and nothing owed; one whose answer was lost was made and stays owed.
+  Future<SyncRoot> _rootOwingACode(
+    String userId,
+    int before,
+    Future<SyncRoot> Function() make,
+  ) async {
+    await _marks.writeOwed(userId, before + 1);
+    final SyncRoot root;
+    try {
+      root = await make();
+    } catch (_) {
+      try {
+        final now = await _gate.root(userId);
+        if (now.version <= before) await _marks.writeOwed(userId, null);
+      } on SyncRootNeedsPairing {
+        // This device holds no newer root: nothing it owes.
+        await _marks.writeOwed(userId, null);
+      } on Exception {
+        // Unknown: the owed mark stays and decides at the next try.
+      }
+      rethrow;
+    }
+    if (root.version != before + 1) {
+      await _marks.writeOwed(userId, root.version);
+    }
+    return root;
   }
 
   /// The root version for which a new code is still owed (a cut between a new
@@ -471,6 +569,40 @@ final class SupabaseSyncRecoveryWrapperServer
       throw const SyncRootAnswerUnclear();
     }
     return SyncRecoveryWrapperHead(generation, locator, keyVersion);
+  }
+
+  @override
+  Future<List<SyncRecoveryWrapperRow>> readAll(String userId) async {
+    checkCurrent?.call();
+    final rows = await syncServerCall(
+      () => _client
+          .from(kSyncRecoveryWrappersTable)
+          .select(
+            'generation, key_version, locator_b64, wrapper_b64, '
+            'rotation_verifier_b64',
+          )
+          .eq('user_id', userId)
+          .order('generation', ascending: false)
+          .timeout(_timeout),
+    );
+    checkCurrent?.call();
+    return [
+      for (final row in rows)
+        if (row['generation'] is int &&
+            row['key_version'] is int &&
+            row['locator_b64'] is String &&
+            row['wrapper_b64'] is String)
+          SyncRecoveryWrapperRow(
+            userId: userId,
+            generation: row['generation'] as int,
+            keyVersion: row['key_version'] as int,
+            locator: row['locator_b64'] as String,
+            wrapper: row['wrapper_b64'] as String,
+            rotationVerifier: row['rotation_verifier_b64'] as String? ?? '',
+          )
+        else
+          throw const SyncRootAnswerUnclear(),
+    ];
   }
 
   @override

@@ -27,6 +27,18 @@ final class SyncRootConflict implements Exception {
   String toString() => 'SyncRootConflict';
 }
 
+/// L2-124: a start over is not for this device: it holds the newest root of
+/// the account ([holdsRoot]; a new root is [SyncRootGate.newRoot]), or the
+/// account has no root claim to start over from.
+final class SyncRootStartOverNotAllowed implements Exception {
+  const SyncRootStartOverNotAllowed({required this.holdsRoot});
+
+  final bool holdsRoot;
+
+  @override
+  String toString() => 'SyncRootStartOverNotAllowed';
+}
+
 /// The server answered in a form the app does not know (half an answer).
 final class SyncRootAnswerUnclear implements Exception {
   const SyncRootAnswerUnclear();
@@ -111,6 +123,8 @@ abstract interface class SyncRootServer {
   /// [previousSealed] carries that root closed under the new one, so that a
   /// device holding only the new root gets the older keys back (migration
   /// 20261224410000; a version above 1 is refused without it).
+  /// [startOver] sends a version above 1 as a start over: no proof and no
+  /// root before it, a fresh sign-in only (migration 20261224800000).
   Future<void> insertClaim({
     required String userId,
     required int keyVersion,
@@ -119,6 +133,7 @@ abstract interface class SyncRootServer {
     String? nextVerifier,
     String? previousProof,
     String? previousSealed,
+    bool startOver = false,
   });
 }
 
@@ -152,6 +167,10 @@ abstract interface class SyncRootKeyStore {
   Future<void> activate(String userId, int version, SecretKey key);
   Future<String?> readConfirmed(String userId, int version);
   Future<void> writeConfirmed(String userId, int version, String check);
+
+  /// L2-124: takes the key of [version] out of use and keeps it aside (see
+  /// [SyncKeyService.setAsideKey]); nothing else is touched.
+  Future<void> setAside(String userId, int version);
 }
 
 final class SecureSyncRootKeyStore implements SyncRootKeyStore {
@@ -210,6 +229,10 @@ final class SecureSyncRootKeyStore implements SyncRootKeyStore {
   @override
   Future<void> writeConfirmed(String userId, int version, String check) =>
       SyncKeyService.writeConfirmedCheck(userId, version, check);
+
+  @override
+  Future<void> setAside(String userId, int version) =>
+      SyncKeyService.setAsideKey(userId, version);
 }
 
 /// The check value of a root key: HMAC-SHA256 under the key itself over the
@@ -426,6 +449,123 @@ final class SyncRootGate {
   /// wants a sign-in of the last ten minutes (its LS401 comes through).
   Future<SyncRoot> newRoot(String userId) =>
       inTurn(_store, userId, () => _next(userId));
+
+  /// L2-124: the version of the newest root claim of the account, or null.
+  Future<int?> newestVersion(String userId) async =>
+      (await _server.readCurrentClaim(userId))?.version;
+
+  /// L2-124: the way out of [SyncRootConflict], called only after the person
+  /// agreed that the key of this device is not the account's. Every key of
+  /// this device that the server does not know for its version (a key above
+  /// the newest claim, or another key under the claim's version) is set aside,
+  /// never deleted ([SyncRootKeyStore.setAside]); keys the claims name stay.
+  /// Then pairing or the recovery code can bring the account's root. False
+  /// when there is no conflict (nothing is touched).
+  Future<bool> setAsideConflict(String userId) =>
+      inTurn(_store, userId, () async {
+        try {
+          await _decideAndFill(userId);
+          return false;
+        } on SyncRootConflict {
+          // Below: which keys the server does not know.
+        }
+        final current = await _server.readCurrentClaim(userId);
+        final version = current?.version ?? keyVersion;
+        final active = await _store.readActiveVersion(userId);
+        if (active != null) {
+          for (var above = active; above > version; above--) {
+            await _write(() => _store.setAside(userId, above));
+          }
+        }
+        final held = await _store.readHeld(userId, version);
+        if (held != null &&
+            (current == null ||
+                await _check(held, userId, version) != current.check)) {
+          await _write(() => _store.setAside(userId, version));
+        }
+        return true;
+      });
+
+  /// L2-124: the way out for an account whose newest root no device holds and
+  /// whose person has no recovery code, called only after the person agreed
+  /// in plain words that the data under the older roots stays closed to this
+  /// device. A new root of the next version without proof
+  /// ([SyncRootServer.insertClaim] with startOver); the server wants a sign-in
+  /// of the last ten minutes and ends the other sign-ins with it. The older
+  /// records stay on the server, and keys this device holds stay. Made and
+  /// kept as pending before its claim, like [newRoot], so a start after a lost
+  /// answer goes on with the same key. Not for a device that holds the newest
+  /// root or for an account without a claim ([SyncRootStartOverNotAllowed]),
+  /// nor while this device holds a conflicting key ([SyncRootConflict]); a
+  /// device that won the version first: [SyncRootNeedsPairing].
+  Future<SyncRoot> startOver(String userId) => inTurn(_store, userId, () async {
+    final before = await _store.readActiveVersion(userId);
+    try {
+      final root = await _decideAndFill(userId);
+      // A start over whose answer was lost was installed just now.
+      if (before == null || root.version > before) return root;
+      throw const SyncRootStartOverNotAllowed(holdsRoot: true);
+    } on SyncRootNeedsPairing {
+      // The case this is for.
+    }
+    final current = await _server.readCurrentClaim(userId);
+    if (current == null) {
+      throw const SyncRootStartOverNotAllowed(holdsRoot: false);
+    }
+    final next = current.version + 1;
+    final SecretKey key =
+        await _store.readPending(userId, next) ??
+        await _write<SecretKey>(() => _store.pending(userId, next));
+    final check = await _check(key, userId, next);
+    try {
+      await _server.insertClaim(
+        userId: userId,
+        keyVersion: next,
+        keyCheck: check,
+        newRoot: true,
+        nextVerifier: await _verifier(key, userId, next),
+        startOver: true,
+      );
+    } on SyncRootClaimTaken {
+      final claim = await _server.readClaim(userId, next);
+      if (claim == null) throw const SyncRootAnswerUnclear();
+      if (claim != check) {
+        await _write(() => _store.deletePending(userId, next));
+        throw const SyncRootNeedsPairing();
+      }
+    }
+    await _install(userId, key, check, version: next);
+    return SyncRoot(key, next);
+  });
+
+  /// L2-124: installs [key], the root of [version] that the person brought
+  /// with the recovery code, when it is the claim of that version. Kept as
+  /// pending first, like a paired key. A version below the active one is kept
+  /// as an older key. Another key already stored under [version]:
+  /// [SyncRootConflict]; a key the claim does not name: false, nothing kept.
+  Future<bool> receive(String userId, int version, SecretKey key) =>
+      inTurn(_store, userId, () async {
+        final check = await _check(key, userId, version);
+        final claim = await _server.readClaim(userId, version);
+        if (claim == null || claim != check) return false;
+        final held = await _store.readHeld(userId, version);
+        if (held != null) {
+          if (await _check(held, userId, version) != check) {
+            throw const SyncRootConflict();
+          }
+          return true;
+        }
+        final active = await _store.readActiveVersion(userId);
+        if (active != null && version < active) {
+          await _write(() => _store.keepOlder(userId, version, key));
+        } else {
+          await _write(() => _store.keepPending(userId, version, key));
+          await _install(userId, key, check, version: version);
+        }
+        // The roots below it come from the chain of the claims.
+        await _fillOlderQuietly(userId, SyncRoot(key, version));
+        return true;
+      });
 
   /// Makes [key] the active root of [version] in [store]: a later version
   /// than the active one moves the marker, else the key is activated.
@@ -862,6 +1002,7 @@ final class SupabaseSyncRootServer implements SyncRootServer {
     String? nextVerifier,
     String? previousProof,
     String? previousSealed,
+    bool startOver = false,
   }) async {
     checkCurrent?.call();
     try {
@@ -872,7 +1013,7 @@ final class SupabaseSyncRootServer implements SyncRootServer {
             'key_version': keyVersion,
             'key_check_b64': keyCheck,
             'origin': keyVersion > SyncRootGate.keyVersion
-                ? 'next'
+                ? (startOver ? 'restart' : 'next')
                 : newRoot
                 ? 'new'
                 : 'kept',

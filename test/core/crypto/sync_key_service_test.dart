@@ -462,6 +462,61 @@ void main() {
       expect(storage.data, {'lifeos_sync_key_v1_user-2': 'other'});
     });
   });
+
+  group('SyncKeyService.setAsideKey (L2-124)', () {
+    test('the key is kept aside before it leaves use, with its marker and '
+        'confirmed mark; another key aside is never overwritten', () async {
+      final key = SecretKey(List<int>.filled(32, 3));
+      await SyncKeyService.activate('user-1', 1, key);
+      await SyncKeyService.writeConfirmedCheck('user-1', 1, 'c' * 43);
+
+      await SyncKeyService.setAsideKey('user-1', 1);
+
+      expect(
+        await (await SyncKeyService.readAsideKey('user-1', 1))!.extractBytes(),
+        List<int>.filled(32, 3),
+      );
+      expect(await SyncKeyService.readHeldKey('user-1', 1), isNull);
+      expect(await SyncKeyService.hasActiveKey('user-1'), isFalse);
+      expect(await SyncKeyService.readConfirmedCheck('user-1', 1), isNull);
+      // Again with nothing left to set aside: nothing changes.
+      await SyncKeyService.setAsideKey('user-1', 1);
+      expect(await SyncKeyService.readAsideKey('user-1', 1), isNotNull);
+
+      await SyncKeyService.activate(
+        'user-1',
+        1,
+        SecretKey(List<int>.filled(32, 4)),
+      );
+      await expectLater(
+        SyncKeyService.setAsideKey('user-1', 1),
+        throwsA(isA<SyncKeyUnavailableException>()),
+      );
+      expect(
+        await (await SyncKeyService.readHeldKey('user-1', 1))!.extractBytes(),
+        List<int>.filled(32, 4),
+      );
+      expect(
+        await (await SyncKeyService.readAsideKey('user-1', 1))!.extractBytes(),
+        List<int>.filled(32, 3),
+      );
+    });
+
+    test('an aside item of another form is never guessed at', () async {
+      await SyncKeyService.activate(
+        'user-1',
+        1,
+        SecretKey(List<int>.filled(32, 3)),
+      );
+      storage.data['lifeos_sync_key_aside_user-1'] = 'not json';
+      await expectLater(
+        SyncKeyService.setAsideKey('user-1', 1),
+        throwsA(isA<SyncKeyUnavailableException>()),
+      );
+      expect(await SyncKeyService.readHeldKey('user-1', 1), isNotNull);
+      expect(storage.data['lifeos_sync_key_aside_user-1'], 'not json');
+    });
+  });
 }
 
 /// Storage whose first delete of [name] fails (a cut in the middle).

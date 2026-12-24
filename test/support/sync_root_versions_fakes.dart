@@ -23,6 +23,9 @@ class VersionedRootServer implements SyncRootServer {
   /// How often a new root ended the other sign-ins of the account.
   int endedOthers = 0;
 
+  /// How many claims were a start over (L2-124).
+  int startOvers = 0;
+
   /// Called before an answer leaves the fake: a test can wait, fail or lose it.
   Future<void> Function(String step)? before;
   Future<void> Function(String step)? after;
@@ -74,6 +77,7 @@ class VersionedRootServer implements SyncRootServer {
     String? nextVerifier,
     String? previousProof,
     String? previousSealed,
+    bool startOver = false,
   }) async {
     await before?.call('insertClaim');
     // Everything that waits comes first: from here on the decision runs
@@ -86,7 +90,19 @@ class VersionedRootServer implements SyncRootServer {
     final current = claims.isEmpty
         ? 0
         : claims.keys.reduce((a, b) => a > b ? a : b);
-    if (keyVersion == 1) {
+    if (startOver) {
+      // Migration 20261224800000: the next version, no proof, nothing
+      // carried, a verifier; ends the other sign-ins.
+      if (keyVersion == 1 || current == 0) throw SyncServerRefused('22023');
+      if (keyVersion != current + 1) throw SyncServerRefused('55000');
+      if (previousProof != null ||
+          previousSealed != null ||
+          nextVerifier == null) {
+        throw SyncServerRefused('22023');
+      }
+      startOvers++;
+      endedOthers++;
+    } else if (keyVersion == 1) {
       if (previousProof != null) throw SyncServerRefused('22023');
       if (newRoot && encryptedState) throw const SyncRootStateExists();
     } else {
@@ -249,5 +265,30 @@ class VersionedKeyStore implements SyncRootKeyStore {
   Future<void> writeConfirmed(String userId, int version, String check) async {
     await _step('writeConfirmed');
     confirmed[version] = check;
+  }
+
+  /// Keys set aside by [setAside] (L2-124), by version.
+  final Map<int, List<int>> aside = {};
+
+  @override
+  Future<void> setAside(String userId, int version) async {
+    final key = keys[version];
+    if (key == null) return;
+    final before = aside[version];
+    if (before != null && !sameBytes(before, key)) {
+      throw const SyncKeyUnavailableException();
+    }
+    if (before == null) {
+      await _step('setAside.copy');
+      aside[version] = List.of(key);
+    }
+    await _step('setAside.confirmed');
+    confirmed.remove(version);
+    if (marker == version) {
+      await _step('setAside.marker');
+      marker = null;
+    }
+    await _step('setAside.key');
+    keys.remove(version);
   }
 }
