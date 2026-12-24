@@ -241,6 +241,11 @@ void main() {
       strip: strip,
       now: () => now,
     );
+    // The person connected Apple Health in the strip once.
+    await status.put(
+      owner(),
+      const SourceStatus(sourceId: 'healthkit', state: SourceState.ok),
+    );
   });
 
   tearDown(() async {
@@ -254,8 +259,8 @@ void main() {
 
   test(
     'yesterday from the source first; the Watch and a phone app that '
-    'recorded one run are one workout of their joined time; written once, '
-    'marked as from the source; the next day suggestion has nothing new',
+    'recorded one run are ONE item (two alternatives), written once, '
+    'marked as from the source; the next suggestion has nothing new',
     () async {
       port.workouts.addAll([
         _w('watch', _at(18), _at(18, 45), origin: 'Watch'),
@@ -268,10 +273,11 @@ void main() {
       expect(d.state, DailyHealthState.suggest);
       expect(d.day, yesterday);
       expect(d.chatOpen, isTrue);
-      expect(d.chatTypes, isEmpty);
+      expect(d.chatTypes, {'sleep'}, reason: 'no sleep: asked, never 0');
       expect(port.asked, 0, reason: 'the suggestion never asks for access');
       final ws = workoutsOf(d);
-      expect(ws.map(minutesOf), [50.0, 30.0]);
+      expect(ws.map(minutesOf), [45.0, 30.0]);
+      expect(ws.first.alternatives, hasLength(2));
       expect(ws.first.source!.externalId, 'workout:watch');
       expect(d.items, hasLength(2));
 
@@ -282,15 +288,45 @@ void main() {
       );
       expect(saved(), [
         ('workout_minutes', 30.0, true),
-        ('workout_minutes', 50.0, true),
+        ('workout_minutes', 45.0, true),
       ]);
 
       final again = await daily.forOwner(owner());
       expect(again.state, DailyHealthState.nothingNew);
-      expect(again.batch!.known, 2);
+      expect(again.batch!.known, 3);
+      expect(again.chatTypes, {'sleep'});
       expect(saved(), hasLength(2));
     },
   );
+
+  test('a record of the same run synced later (another id, an earlier start) '
+      'is known with the written one, never a second workout', () async {
+    port.workouts.add(_w('a', _at(7), _at(7, 45), origin: 'Watch'));
+    final d = await daily.forOwner(owner());
+    await strip.chooseAll(d.batch!, ownerRefNow: owner());
+    expect(saved(), [('workout_minutes', 45.0, true)]);
+
+    port.workouts.add(_w('c', _at(6, 58), _at(7, 44), origin: 'Phone'));
+    final later = await daily.forOwner(owner());
+    expect(later.state, DailyHealthState.nothingNew);
+    expect(later.items, isEmpty);
+    expect(saved(), hasLength(1));
+  });
+
+  test('a run over midnight recorded by the Watch (from 23:50) and the phone '
+      '(from 00:01): the second day knows it, counted once', () async {
+    port.workouts.addAll([
+      _w('w', DateTime(2026, 3, 7, 23, 50), DateTime(2026, 3, 8, 0, 20)),
+      _w('p', DateTime(2026, 3, 8, 0, 1), DateTime(2026, 3, 8, 0, 20)),
+    ]);
+    final first = await daily.forOwner(owner(), day: DateTime(2026, 3, 7));
+    expect(workoutsOf(first).map(minutesOf), [30.0]);
+    await strip.chooseAll(first.batch!, ownerRefNow: owner());
+    final second = await daily.forOwner(owner(), day: DateTime(2026, 3, 8));
+    expect(workoutsOf(second), isEmpty);
+    expect(second.state, DailyHealthState.nothingNew);
+    expect(saved(), [('workout_minutes', 30.0, true)]);
+  });
 
   test('two separate workouts of the source with close minutes are two; a '
       'written one never makes the other a double', () async {
@@ -369,11 +405,35 @@ void main() {
     expect((await say('bugün 40 dk koştum')).duplicate, SourceDuplicate.none);
   });
 
+  test('the said run replaces the workout of the source: it is a cardio '
+      'entry no longer marked as from the source', () async {
+    port.workouts.add(_w('w', _at(18), _at(18, 40)));
+    final d = await daily.forOwner(owner());
+    await strip.chooseAll(d.batch!, ownerRefNow: owner());
+    final it = await say('dün 40 dk koştum');
+    final r = await commit().choose(
+      it.copyWith(conflict: ConflictChoice.replace),
+      ownerRefNow: owner(),
+      now: now,
+    );
+    expect(r.state, StripItemState.saved, reason: '${r.note}');
+    expect(saved(), [('cardio_minutes', 40.0, false)]);
+  });
+
+  test('a workout left open on the platform (over a day long) is never '
+      'written', () async {
+    port.workouts.add(_w('open', _at(0, 10), DateTime(2026, 3, 10, 10, 10)));
+    final d = await daily.forOwner(owner());
+    expect(workoutsOf(d).map(minutesOf), [2040.0]);
+    final b = await strip.chooseAll(d.batch!, ownerRefNow: owner());
+    expect(b.items.where((i) => i.state == StripItemState.saved), isEmpty);
+    expect(saved(), isEmpty);
+  });
+
   test('two workouts said in the chat are never doubles of each other by '
       'the source rule (only a workout from a source has no kind)', () async {
     final run = await say('dün 30 dk koştum');
     await commit().choose(run, ownerRefNow: owner(), now: now);
-    // A stretch of the same minutes on the same day: another workout.
     final stretch = await say('dün 30 dk esneme yaptım', id: 'chat-2');
     expect(stretch.duplicate, SourceDuplicate.none);
   });
@@ -418,16 +478,21 @@ void main() {
   });
 
   test(
-    'one type refused: the others come, the chat asks for that one',
+    'one type refused: the chat asks for it; a type the source gives no '
+    'record of (Apple Health does not tell a refusal) is asked too',
     () async {
       port.grants[HealthReadType.workout] = TypeAccess.refused;
-      port.steps[yesterday] = 5000;
       port.workouts.add(_w('w', _at(18), _at(18, 40)));
       final d = await daily.forOwner(owner());
-      expect(d.state, DailyHealthState.suggest);
+      expect(d.state, DailyHealthState.nothingNew);
       expect(workoutsOf(d), isEmpty);
-      expect(d.items, hasLength(1));
-      expect(d.chatTypes, {'workout'});
+      expect(d.chatTypes, {'sleep', 'workout'});
+
+      port.grants[HealthReadType.workout] = TypeAccess.granted;
+      port.workouts.clear();
+      final none = await daily.forOwner(owner());
+      expect(none.state, DailyHealthState.nothingNew);
+      expect(none.chatTypes, {'sleep', 'workout'});
     },
   );
 
@@ -461,41 +526,55 @@ void main() {
     },
   );
 
-  test('no health source of this platform: the chat asks, no status row is '
-      'written for the other platform', () async {
-    port.platform = HealthPlatform.healthConnect;
+  test('never connected: the chat asks, the platform is not touched and no '
+      'status row is written', () async {
+    await status.forget(owner(), 'healthkit');
+    port.workouts.add(_w('w', _at(18), _at(18, 40)));
     final d = await daily.forOwner(owner());
     expect(d.state, DailyHealthState.askInChat);
-    expect(d.reason, kDailyNoSource);
+    expect(d.reason, kDailyNotConnected);
+    expect(d.chatTypes, kDailyHealthTypes);
+    expect(port.reads, 0);
     expect(await status.get(owner(), 'healthkit'), isNull);
     final none = DailyHealthSuggestion(
       sources: Sources.forTest(const []),
       strip: strip,
       now: () => now,
     );
-    expect((await none.forOwner(owner())).reason, kDailyNoSource);
+    expect((await none.forOwner(owner())).reason, kDailyNotConnected);
   });
 
-  test(
-    'paused or forgotten by the person: the chat asks, nothing is read',
-    () async {
-      for (final c in [SourceChoice.pause, SourceChoice.forget]) {
-        await status.put(
-          owner(),
-          SourceStatus(sourceId: 'healthkit', state: SourceState.ok, choice: c),
-        );
-        final d = await daily.forOwner(owner());
-        expect(d.state, DailyHealthState.askInChat, reason: '$c');
-        expect(d.reason, kDailyPaused);
-        expect(port.reads, 0);
-      }
-    },
-  );
+  test('forgotten in the strip: not read again, no row comes back; paused: '
+      'the chat asks, nothing read', () async {
+    port.workouts.add(_w('w', _at(18), _at(18, 40)));
+    await strip.choose(owner(), 'healthkit', SourceChoice.forget);
+    final f = await daily.forOwner(owner());
+    expect(f.reason, kDailyNotConnected);
+    expect(await status.get(owner(), 'healthkit'), isNull);
 
-  test('a given day; another account reads only its own', () async {
-    port.workouts.add(
-      _w('w', DateTime(2026, 3, 7, 8), DateTime(2026, 3, 7, 9)),
+    await status.put(
+      owner(),
+      const SourceStatus(sourceId: 'healthkit', state: SourceState.ok),
     );
+    await strip.choose(owner(), 'healthkit', SourceChoice.pause);
+    final p = await daily.forOwner(owner());
+    expect(p.state, DailyHealthState.askInChat);
+    expect(p.reason, kDailyPaused);
+    expect(port.reads, 0);
+  });
+
+  test('another account has its own connection: not connected there', () async {
+    port.workouts.add(_w('w', _at(18), _at(18, 40)));
+    final d = await daily.forOwner('acct:other');
+    expect(d.reason, kDailyNotConnected);
+    expect(port.reads, 0);
+  });
+
+  test('a given day: only its items are offered', () async {
+    port.workouts.addAll([
+      _w('w', DateTime(2026, 3, 7, 8), DateTime(2026, 3, 7, 9)),
+      _w('v', DateTime(2026, 3, 6, 8), DateTime(2026, 3, 6, 8, 20)),
+    ]);
     final d = await daily.forOwner(owner(), day: DateTime(2026, 3, 7, 15));
     expect(d.day, '2026-03-07');
     expect(workoutsOf(d).map(minutesOf), [60.0]);
@@ -504,30 +583,39 @@ void main() {
   });
 
   group('pure rules', () {
-    test('overlapping workouts are joined; touching ones are two; a joined '
-        'time is counted once', () {
-      final g = joinOverlappingWorkouts([
-        _w('b', _at(10, 10), _at(10, 40)),
-        _w('a', _at(10), _at(10, 30)),
-        _w('c', _at(10, 40), _at(11)),
-        _w('d', _at(12), _at(13)),
-        _w('e', _at(12, 15), _at(12, 30)),
-      ]);
-      expect(g.map((x) => x.map((w) => w.id).toList()), [
-        ['a', 'b'],
-        ['c'],
-        ['d', 'e'],
-      ]);
-      expect(joinedSeconds(g[0]), 40 * 60);
-      expect(joinedSeconds(g[2]), 60 * 60);
-      // Same start: the longer names the group, then the smaller id.
-      final same = joinOverlappingWorkouts([
-        _w('z', _at(9), _at(9, 20)),
-        _w('y', _at(9), _at(9, 50)),
-        _w('x', _at(9), _at(9, 50)),
-      ]);
-      expect(same.single.map((w) => w.id), ['x', 'y', 'z']);
-      expect(joinedSeconds([]), 0);
+    MeasureProposal timed(DateTime from, DateTime to, {String id = 'x'}) =>
+        adapter.toProposal(
+              SourceRecord(
+                ref: SourceRecordRef(
+                  sourceId: 'healthkit',
+                  externalId: 'workout:$id',
+                  readAt: now,
+                ),
+                type: 'workout',
+                day: yesterday,
+                start: from,
+                end: to,
+                value: to.difference(from).inMinutes,
+              ),
+              kinds.all,
+            )!
+            as MeasureProposal;
+
+    test('workouts of a source are the same when their times overlap; '
+        'touching ones are two; said ones never', () {
+      final m = kinds.byId(MeasureKind.kindId)! as MeasureKind;
+      final a = timed(_at(10), _at(10, 30));
+      expect(m.sameProposal(a, timed(_at(10, 10), _at(10, 40))), isTrue);
+      expect(m.sameProposal(a, timed(_at(10, 30), _at(11))), isFalse);
+      expect(m.sameProposal(a, timed(_at(9), _at(9, 30))), isFalse);
+      final water = proposeStory(story('dün 2 litre su içtim'), [
+        m,
+      ], now: now).single.proposal;
+      expect(m.sameProposal(water, a), isFalse);
+      expect(m.sameProposal(water, water), isFalse);
+      // The times survive an edit of the value.
+      final edited = a.withField('value', a.quantity) as MeasureProposal;
+      expect(m.sameProposal(edited, timed(_at(10, 10), _at(10, 40))), isTrue);
     });
 
     test('the workout entry types are the ones the workout kind keeps', () {
@@ -539,7 +627,7 @@ void main() {
     });
 
     test('the measure kind: a said measure is never a double by the source '
-        'rule; two measures of two inputs are never merged', () async {
+        'rule; only workouts are checked', () {
       final m = kinds.byId(MeasureKind.kindId)! as MeasureKind;
       final p = proposeStory(story('dün 2 litre su içtim'), [
         m,
@@ -553,9 +641,6 @@ void main() {
         ),
       );
       expect(m.same(p, e), isFalse);
-      expect(m.sameProposal(p, p), isFalse);
-      // Only the workout: a mood of a file is not offered without its own
-      // check (L2-156).
       expect(
         [
           for (final t in MeasureType.values)
