@@ -10,7 +10,6 @@ library;
 // ignore_for_file: prefer_initializing_formals
 
 import 'package:lifeos/application/story/kinds/measure_kind.dart';
-import 'package:lifeos/core/storage/record_erasure_hook.dart';
 import 'package:lifeos/domain/sources/source_types.dart';
 import 'package:lifeos/domain/story/story_kind.dart';
 import 'package:lifeos/domain/write_gate/write_types.dart';
@@ -70,24 +69,22 @@ class GateMoodEntryPort implements MoodEntryPort {
       return const WriteResult(status: WriteStatus.rejected, error: 'value');
     }
     final id = _cellId(day);
-    // The same lock as the mood screen's writes of the day.
-    return RecordErasureHook.guard<WriteResult>([id], () async {
-      final existing = await session.repository.cellById(id);
-      final ref = _refOf(source);
+    final ref = _refOf(source);
+    final text = note?.trim() ?? '';
+    // Decided on the cell stored at the write, inside the brain's one write
+    // at a time; no record lock is held here: the gate takes the record's
+    // lock itself (it is not re-entrant).
+    Cell? build(Cell? existing) {
       // A create never writes over the day's mood: only the person's
       // "replace" (an update) does. The row's own retry goes on: the gate
       // answers its key as a duplicate.
       if (c.op == WriteOp.create &&
           existing != null &&
           existing.data[kMoodSourceRef] != ref) {
-        return const WriteResult(
-          status: WriteStatus.rejected,
-          error: kMoodDayTaken,
-        );
+        return null;
       }
-      final text = note?.trim() ?? '';
       final keptNote = existing?.data['note'];
-      final cell = Cell(
+      return Cell(
         id: id,
         family: CellFamily.measurement,
         domain: LifeDomain.health,
@@ -111,17 +108,32 @@ class GateMoodEntryPort implements MoodEntryPort {
           kMoodSourceRef: ref,
         },
       );
-      try {
-        return await session.upsertCellKeyed(
-              cell,
-              idempotencyKey: c.key,
-              source: c.source,
-            ) ??
-            _noGate;
-      } on StateError catch (e) {
-        return WriteResult(status: WriteStatus.failed, error: e.message);
+    }
+
+    try {
+      final r = await session.upsertCellKeyed(
+        id,
+        build,
+        idempotencyKey: c.key,
+        source: c.source,
+      );
+      if (r == null) return _noGate;
+      if (r.status == WriteStatus.rejected && r.error == kCellKeyedRefused) {
+        return const WriteResult(
+          status: WriteStatus.rejected,
+          error: kMoodDayTaken,
+        );
       }
-    });
+      return r;
+    } on StateError catch (e) {
+      return WriteResult(status: WriteStatus.failed, error: e.message);
+    } on Exception catch (e) {
+      // A brain reset or an account switch while it ran, a foreign slot.
+      return WriteResult(
+        status: WriteStatus.failed,
+        error: e.runtimeType.toString(),
+      );
+    }
   }
 
   @override

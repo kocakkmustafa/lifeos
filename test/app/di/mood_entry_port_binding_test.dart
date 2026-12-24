@@ -11,6 +11,11 @@ import 'package:drift/drift.dart' show Variable;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/app/di/mood_entry_port_binding.dart';
+import 'package:lifeos/app/di/write_gate_runtime.dart' show recordEraseLocker;
+import 'package:lifeos/core/services/account_switch_barrier.dart';
+import 'package:lifeos/core/storage/record_erasure_hook.dart';
+import 'package:lifeos/core/storage/record_write_lock.dart';
+import 'package:lifeos/domain/write_gate/write_lock.dart' show WriteGateBarrier;
 import 'package:lifeos/application/sources/file_adapters.dart';
 import 'package:lifeos/application/sources/source_status_store.dart';
 import 'package:lifeos/application/sources/source_strip.dart';
@@ -98,6 +103,11 @@ void main() {
       ),
     );
     TrackerEntryGateWriter.executor = exec;
+    // As production binds them (write_gate_runtime.dart): the record lock
+    // and the account switch barrier.
+    RecordErasureHook.locker = recordEraseLocker;
+    RecordWriteLock.locker = recordEraseLocker;
+    WriteGateBarrier.hold = AccountSwitchBarrier.hold;
     gate = DriftJournaledWriter(db, families: const {}, planned: exec);
     JournaledWriters.current = gate;
     store = BrainStore(
@@ -132,6 +142,9 @@ void main() {
   });
 
   tearDown(() async {
+    RecordErasureHook.locker = null;
+    RecordWriteLock.locker = null;
+    WriteGateBarrier.hold = null;
     MoodEntryPorts.current = null;
     await store.close();
     TrackerEntryGateWriter.executor = null;
@@ -197,9 +210,15 @@ void main() {
         occurredAt: DateTime(2026, 12, 5),
         recordedAt: DateTime(2026, 12, 5, 22),
         provenance: Provenance.userStated,
-        data: const {'value': 3, 'gratitude': 'tea'},
+        data: const {
+          'value': 3,
+          'gratitude': 'tea',
+          'note': 'own words',
+          'factors': ['work'],
+        },
       ),
     );
+    final before = (await moodOf('2026-12-05'))!.data;
     final b = await read();
     final conflict = b.items.singleWhere(
       (i) => i.duplicate == SourceDuplicate.likely,
@@ -214,10 +233,14 @@ void main() {
       ownerRefNow: owner(),
     );
     expect(replaced.state, StripItemState.saved);
-    final now = await moodOf('2026-12-05');
-    expect((now?.data['value'], now?.data['gratitude']), (5, 'tea'));
+    final now = (await moodOf('2026-12-05'))!.data;
+    expect(
+      (now['value'], now['gratitude'], now['note']),
+      (5, 'tea', 'Good day long walk'),
+    );
+    expect(now['factors'], ['work']);
     await strip.commit.undo(replaced, ownerRefNow: owner());
-    expect((await moodOf('2026-12-05'))?.data['value'], 3);
+    expect((await moodOf('2026-12-05'))!.data, before);
   });
 
   test('another owner: a choose for it writes nothing, it reads nothing of '

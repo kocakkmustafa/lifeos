@@ -403,6 +403,9 @@ abstract final class BrainCellOwnership {
   }
 }
 
+/// [BrainSession.upsertCellKeyed] wrote nothing: its builder refused.
+const kCellKeyedRefused = 'refused';
+
 final class BrainSession {
   BrainSession._(this._store, this._generation)
     : _accountRevision = BackupLifecycle.revision,
@@ -436,20 +439,33 @@ final class BrainSession {
   /// The owner every write of this session is stamped with.
   String get ownerRef => _financeOwnerRef;
 
-  /// L2-156 — [cell] (logical id) as ONE journaled write under
+  /// L2-156 — the cell [logicalId] as ONE journaled write under
   /// [idempotencyKey]: a repeated key answers duplicate, never a second
-  /// write. Null when the gate is not bound to this store's database.
+  /// write. [build] gets the cell stored now (null: none) inside the store's
+  /// one-write-at-a-time step and gives the cell to write, or null to write
+  /// nothing (answered `rejected` with [kCellKeyedRefused]). Null when the
+  /// gate is not bound to this store's database. Never call it inside a
+  /// record lock of [logicalId]: the gate takes that lock itself.
   Future<WriteResult?> upsertCellKeyed(
-    Cell cell, {
+    String logicalId,
+    Cell? Function(Cell? current) build, {
     required String idempotencyKey,
     WriteSource source = WriteSource.ui,
   }) => _write(() async {
     final view = _view();
-    final slot = await view.cellSlot(cell.id);
+    final now = await view.current(logicalId);
+    final cell = build(now == null ? null : view.toLogical(now));
+    if (cell == null) {
+      return const WriteResult(
+        status: WriteStatus.rejected,
+        error: kCellKeyedRefused,
+      );
+    }
+    final slot = await view.cellSlot(logicalId);
     await _dropStaleVector(view, slot);
     return BrainSessionWrites.cellKeyed(
       _store._repository,
-      logicalId: cell.id,
+      logicalId: logicalId,
       ownerRef: _financeOwnerRef,
       stored: cell
           .withId(slot)
