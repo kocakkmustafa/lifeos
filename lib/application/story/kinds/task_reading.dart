@@ -270,8 +270,11 @@ bool _stateOnly(String low, String language) => switch (language) {
   _ => false,
 };
 
-/// A Turkish condition: "yağarsa", "gelirse", "olursa".
-final _trIf = _re(r'\p{L}+(?:[ıiuü]?r|[ae]r)(?:sa|se)(?:m|n|k|nız|niz)?');
+/// A Turkish condition: "yağarsa", "gelirse", "olursa", "yağmazsa",
+/// "yattıysa", "geldiyse".
+final _trIf = _re(
+  r'\p{L}+(?:[ıiuü]?r|[ae]r|m[ae]z|[dt][ıiuü]y)(?:sa|se)(?:m|n|k|nız|niz)?',
+);
 
 /// English: "I will", "I need to", "remind me to" at the start of the
 /// clause; never "I should have".

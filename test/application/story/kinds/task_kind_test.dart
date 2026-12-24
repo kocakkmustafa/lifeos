@@ -866,5 +866,28 @@ void main() {
       );
       expect(one('Yarın erken kalkacağım')?.titleValue, 'erken kalkacağım');
     });
+
+    test('R2-3 a Turkish condition in any form is no task; each stop word '
+        'stops its own sentence', () {
+      for (final text in [
+        'Yağmur yağmazsa yürüyüşe git',
+        'Maaş yattıysa kirayı öde',
+        'Toplantı bittiyse raporu gönder',
+        'Kargo geldiyse paketi aç',
+      ]) {
+        expect(one(text), isNull, reason: text);
+      }
+      // Each sentence below is a task but for its one word.
+      for (final (text, lang) in [
+        ('Eğer müsaitsem yarın annemi ara', 'tr'),
+        ('yağmur yağarsa annemi ara', 'tr'),
+        ('todo: want to learn French', 'en'),
+        ('Call mom every day is my goal', 'en'),
+        ('görev: kilo vermek istiyorum', 'tr'),
+        ('Hedefim: her gün kitap oku', 'tr'),
+      ]) {
+        expect(one(text, lang: lang), isNull, reason: text);
+      }
+    });
   });
 }
