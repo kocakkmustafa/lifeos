@@ -5,6 +5,7 @@ library;
 
 import 'package:lifeos/application/sources/source_status_store.dart';
 import 'package:lifeos/application/sources/sources.dart';
+import 'package:lifeos/application/story/kinds/measure_kind.dart';
 import 'package:lifeos/application/story/story_commit.dart';
 import 'package:lifeos/application/story/story_kinds.dart';
 import 'package:lifeos/domain/model_check/model_answer_sources.dart';
@@ -191,6 +192,8 @@ class SourceStrip {
     // In a file, one saved record answers at most one row (N equal rows, M
     // saved: N-M are new); two equal rows of a statement are two movements.
     // A platform's two records of one thing (Watch, phone) stay one thing.
+    // So is a said workout: it answers one workout of a health source, the
+    // second workout of that day is its own (L2-154).
     final oneToOne = id.startsWith('file:');
     final matched = <String>{};
     for (final rec in mapped) {
@@ -212,7 +215,8 @@ class SourceStrip {
           break;
         }
         if (!likelyOf.containsKey(rec.ref) &&
-            !(oneToOne && matched.contains(e.recordId)) &&
+            !((oneToOne || p.kindId == MeasureKind.kindId) &&
+                matched.contains(e.recordId)) &&
             d.same(p, e)) {
           likelyOf[rec.ref] = e;
         }

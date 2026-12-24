@@ -60,7 +60,14 @@ class HealthMeasurePort implements MeasureEntryPort {
     required Quantity value,
     required String day,
   }) async {
-    final row = rowOf(type);
+    // L2-154: a workout read from a health source is kept as the day
+    // entry of a workout without a kind, marked as from a source, so that a
+    // workout said in the chat is the same as it (counted once).
+    final fromSource =
+        type == MeasureType.workout && c.source == WriteSource.import;
+    final row = fromSource
+        ? (type: kSourceWorkoutEntryType, unit: type.unit, factor: 1.0)
+        : rowOf(type);
     final d = parseStoryDay(day);
     if (row == null || c.op != WriteOp.create || d == null) {
       return const WriteResult(
@@ -85,6 +92,7 @@ class HealthMeasurePort implements MeasureEntryPort {
           trackerType: row.type,
           value: value.value * row.factor,
           unit: row.unit,
+          meta: fromSource ? const {kHealthEntryFromSource: true} : null,
           source: 'story',
           createdAt: _clock(),
         ).toJson(),

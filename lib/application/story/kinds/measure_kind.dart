@@ -4,6 +4,9 @@
 /// 1 to 5 and an open day are asked; nothing is guessed.
 library;
 
+import 'dart:math' as math;
+
+import 'package:lifeos/application/story/kinds/health_story_port.dart';
 import 'package:lifeos/application/story/story_kind_support.dart';
 import 'package:lifeos/domain/capture/capture_candidate.dart'
     show CandidateKind, CaptureCandidate;
@@ -13,6 +16,7 @@ import 'package:lifeos/domain/compute/quick_capture_parser.dart'
     show CaptureType;
 import 'package:lifeos/domain/model_check/model_answer_sources.dart';
 import 'package:lifeos/domain/routing/message_router.dart';
+import 'package:lifeos/domain/story/story_duplicates.dart';
 import 'package:lifeos/domain/story/story_kind.dart';
 import 'package:lifeos/domain/story/story_totals.dart';
 import 'package:lifeos/domain/story/story_types.dart';
@@ -177,6 +181,42 @@ const kMeasureForeignOwner = 'owner';
 /// The error of a write refused because no gate is bound.
 const kMeasureNoGate = 'no_gate';
 
+/// L2-154 — the day entry type of a workout read from a health source (the
+/// type of a workout without a kind) and the mark in its meta.
+const kSourceWorkoutEntryType = 'workout_minutes';
+const kHealthEntryFromSource = 'fromSource';
+
+/// The day entry types of a workout (cardio, stretch, the rest); the same
+/// as `WorkoutCategory` keeps them (a test holds it).
+const kWorkoutEntryTypes = {
+  'cardio_minutes',
+  'stretch_minutes',
+  'workout_minutes',
+};
+
+/// A saved workout day entry, as the measure kind compares a workout read
+/// from a health source with it.
+class SavedWorkoutRecord extends ExistingRecord {
+  SavedWorkoutRecord(this.entry)
+    : super(
+        recordId: entry.recordId,
+        kindId: MeasureKind.kindId,
+        summary: '${_fmt(entry.value)} min',
+      );
+  final HealthDayEntry entry;
+
+  static String _fmt(double? v) => v == null
+      ? '?'
+      : v == v.truncateToDouble()
+      ? v.toInt().toString()
+      : v.toStringAsFixed(1);
+}
+
+/// Two records of one workout rarely agree to the minute (a watch counts
+/// from its start): within 2 minutes or a tenth of the longer one.
+bool closeWorkoutMinutes(double a, double b) =>
+    (a - b).abs() <= math.max(2, math.max(a, b) / 10);
+
 abstract final class MeasureEntryPorts {
   static MeasureEntryPort? current;
 }
@@ -228,11 +268,14 @@ class MeasureTotal implements KindTotal {
   }
 }
 
-class MeasureKind implements StoryKind {
-  MeasureKind({this._port, this.release = KindRelease.off});
+class MeasureKind implements StoryKind, KindDuplicates {
+  MeasureKind({this._port, this.release = KindRelease.off, this._entries});
 
   static const kindId = 'measure';
   final MeasureEntryPort? _port;
+
+  /// Reads the saved day entries; else [HealthStoryPorts.current].
+  final HealthStoryPort? _entries;
 
   @override
   String get id => kindId;
@@ -490,6 +533,45 @@ class MeasureKind implements StoryKind {
       storyText: input.text,
     );
   }
+
+  // --- L2-154: a workout from a health source and one said in the chat ----
+
+  /// Workouts saved for [ownerRef] on [day] that were said (not read from a
+  /// source): only they can be the same as a workout of a health source.
+  @override
+  Future<List<ExistingRecord>> existingOn(String ownerRef, String day) async {
+    final port = _entries ?? HealthStoryPorts.current;
+    if (port == null) return const [];
+    return [
+      for (final e in await port.dayEntries(ownerRef, day))
+        if (kWorkoutEntryTypes.contains(e.type) &&
+            e.meta[kHealthEntryFromSource] != true)
+          SavedWorkoutRecord(e),
+    ];
+  }
+
+  /// A workout read from a source is the same as a workout said on its day
+  /// with close minutes, of any kind (the source does not know the kind).
+  /// Two workouts of the source are never the same here: their times tell
+  /// them apart (the adapter joins those that overlap).
+  @override
+  bool same(Proposal p, ExistingRecord e) {
+    if (p is! MeasureProposal ||
+        p.source == null ||
+        p.type != MeasureType.workout ||
+        e is! SavedWorkoutRecord) {
+      return false;
+    }
+    final q = p.quantity, v = e.entry.value;
+    return q != null &&
+        v != null &&
+        p.dayValue == e.entry.day &&
+        closeWorkoutMinutes(q.value, v);
+  }
+
+  /// Measures of two inputs are never merged here (unchanged story path).
+  @override
+  bool sameProposal(Proposal a, Proposal b) => false;
 }
 
 /// The number as the person would write it when the kept unit differs
