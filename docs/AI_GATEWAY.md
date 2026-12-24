@@ -87,6 +87,11 @@ both budgets is refused by the database and by the function.
   trials fill at most half of the global places (the migration makes them at least two; with a single one a trial can hold it).
   Requests of a trial or a store test do not count against the 20 of a plan bought
   the same day.
+- **One trial per person.** When an account that used its trial is removed, a keyed
+  hash of its address and of its Apple or Google sign-in is kept for 12 months
+  (`ai_gateway_private.used_trials`, `docs/RECORD_RETENTION.md`). A new account
+  that matches gets `403 entitlement_required` instead of a second trial; a
+  purchase works as for anybody.
 - **Alarm.** `public.ai_gateway_budget_status()` (service role) returns the
   amounts and the notes. The gateway sends no message itself.
 - **Order.** The migration first, then the function: the older function works with

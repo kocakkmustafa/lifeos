@@ -95,13 +95,14 @@ notification after a 503 only for a limited time. Needed for:
 | `ops-alarm` | `OPS_CALL_KEY`, `OPS_MAIL_HOST`, `OPS_MAIL_USER`, `OPS_MAIL_PASSWORD`, `OPS_MAIL_FROM`, `OPS_MAIL_TO` |
 
 Optional, and closed on that point when empty: `APPLE_ALLOWED_ENVIRONMENTS`
-(production purchases only), `DELETE_ACCOUNT_ALLOWED_ORIGINS` (no browser),
+and `GOOGLE_ALLOWED_ENVIRONMENTS` (production purchases only), `DELETE_ACCOUNT_ALLOWED_ORIGINS` (no browser),
 `RTDN_REQUIRE_OIDC` (no effect).
 
 | Name                              | Source           | Used by      | Notes |
 |-----------------------------------|------------------|--------------|-------|
 | `APPLE_BUNDLE_ID`                 | manual           | apple-asn-v2 | `com.mustafakaankocak.lifeos` |
 | `APPLE_ALLOWED_ENVIRONMENTS`      | manual           | apple-asn-v2 | default `Production` only; comma list, e.g. `Production,Sandbox` for TestFlight/App Review (LIFE-170) |
+| `GOOGLE_ALLOWED_ENVIRONMENTS`     | manual           | google-rtdn  | default `Production` only; `Production,Sandbox` lets Play test purchases (license testers) give a right (L2-184) |
 | `APPLE_IAP_KEY_ID`                | manual (secret)  | apple-asn-v2 | App Store Connect API key id for the `/verify` route (LIFE-182; value entered at LIFE-182a) |
 | `APPLE_IAP_ISSUER_ID`             | manual (secret)  | apple-asn-v2 | App Store Connect issuer id for the `/verify` route (LIFE-182) |
 | `APPLE_IAP_PRIVATE_KEY`           | manual (secret)  | apple-asn-v2 | PKCS#8 PEM text of that API key (ES256), used only to sign the App Store Server API token (LIFE-182) |

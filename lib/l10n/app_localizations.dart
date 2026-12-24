@@ -1122,7 +1122,7 @@ abstract class AppLocalizations {
   /// No description provided for @brainInsightsEmpty.
   ///
   /// In en, this message translates to:
-  /// **'No patterns yet. Analysis needs at least 5 days of overlapping data, for example mood and sleep on the same days. A pattern is not guaranteed, even when there is enough data.'**
+  /// **'No patterns yet. Analysis needs at least 14 days of overlapping data, for example mood and sleep on the same days. A pattern is not guaranteed, even when there is enough data.'**
   String get brainInsightsEmpty;
 
   /// No description provided for @brainInsightsEmptyCta.
@@ -1164,7 +1164,7 @@ abstract class AppLocalizations {
   /// No description provided for @brainCorrelationFootnote.
   ///
   /// In en, this message translates to:
-  /// **'Patterns are correlations. Strength ≥ 0.85 strong · 0.60–0.85 possible · at least 5 shared days. They don\'t imply causation — they\'re signals that move together.'**
+  /// **'Patterns are correlations. Strength ≥ 0.85 strong · 0.60–0.85 possible · at least 14 shared days. They don\'t imply causation — they\'re signals that move together.'**
   String get brainCorrelationFootnote;
 
   /// No description provided for @brainInsightSentencePositive.
@@ -11288,7 +11288,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsDeleteDialogBulletData.
   ///
   /// In en, this message translates to:
-  /// **'• The app requests deletion of your online account and synced records, and erases all data on this device, including the guest area and other accounts. The app then restarts from setup. If online deletion cannot be confirmed, you will see a separate warning.'**
+  /// **'• The app requests deletion of your online account and synced records on our server. Only after the server confirms the deletion does it erase all data on this device, including the guest area and other accounts, and restart from setup. If the deletion fails or cannot be confirmed, no record on this device is erased (keys you entered yourself for outside data services are removed first); you will see what is still there and can try again.'**
   String get settingsDeleteDialogBulletData;
 
   /// No description provided for @settingsDeleteDialogBulletSubscription.
@@ -15454,7 +15454,7 @@ abstract class AppLocalizations {
   /// No description provided for @onb2SeedInsightD.
   ///
   /// In en, this message translates to:
-  /// **'Your first pattern with 5 days of data'**
+  /// **'Your first pattern with 14 days of data'**
   String get onb2SeedInsightD;
 
   /// No description provided for @onb2Ready.
@@ -22378,7 +22378,7 @@ abstract class AppLocalizations {
   /// No description provided for @legalPrivacyS5P4.
   ///
   /// In en, this message translates to:
-  /// **'• Request deletion of your account and data (Settings → ACCOUNT ACTIONS → Permanently delete my account or the web deletion steps). A local result does not prove remote deletion; wait for a separate confirmation. Deletion receipts, service-error logs, security or audit records, and store billing history may be retained where operationally or legally required.'**
+  /// **'• Request deletion of your account and data (Settings → Account → Permanently delete my account or the web deletion steps). A local result does not prove remote deletion; wait for a separate confirmation. Deletion receipts, service-error logs, security or audit records, and store billing history may be retained where operationally or legally required.'**
   String get legalPrivacyS5P4;
 
   /// No description provided for @legalPrivacyS5P5.
@@ -22552,7 +22552,7 @@ abstract class AppLocalizations {
   /// No description provided for @legalTermsS7P1.
   ///
   /// In en, this message translates to:
-  /// **'If you violate these terms, we reserve the right to suspend or close your account. You may also delete your account anytime (Settings → ACCOUNT ACTIONS → Permanently delete my account).'**
+  /// **'If you violate these terms, we reserve the right to suspend or close your account. You may also delete your account anytime (Settings → Account → Permanently delete my account).'**
   String get legalTermsS7P1;
 
   /// No description provided for @legalTermsS8Heading.
@@ -29031,6 +29031,42 @@ abstract class AppLocalizations {
   /// **'Snack'**
   String get storyMealSnack;
 
+  /// Story confirm strip: choice of body measure, weight.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight'**
+  String get storyBodyWeight;
+
+  /// Story confirm strip: choice of body measure, body fat percentage.
+  ///
+  /// In en, this message translates to:
+  /// **'Body fat'**
+  String get storyBodyFat;
+
+  /// Story confirm strip: choice of body measure, waist circumference.
+  ///
+  /// In en, this message translates to:
+  /// **'Waist'**
+  String get storyBodyWaist;
+
+  /// Story confirm strip: choice of body measure, hip circumference.
+  ///
+  /// In en, this message translates to:
+  /// **'Hips'**
+  String get storyBodyHips;
+
+  /// Story confirm strip: choice of body measure, chest circumference.
+  ///
+  /// In en, this message translates to:
+  /// **'Chest'**
+  String get storyBodyChest;
+
+  /// Story confirm strip: choice of body measure, neck circumference.
+  ///
+  /// In en, this message translates to:
+  /// **'Neck'**
+  String get storyBodyNeck;
+
   /// L2-151: source status row above the confirm strip.
   ///
   /// In en, this message translates to:
@@ -29540,6 +29576,168 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You already have this plan. Nothing new is added.'**
   String get storyPlanExists;
+
+  /// No description provided for @settingsDeleteNotDoneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Account deletion not confirmed'**
+  String get settingsDeleteNotDoneTitle;
+
+  /// No description provided for @settingsDeleteNotDoneBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Deletion on our server failed or could not be confirmed. Your records on this phone were not erased; only keys you had entered yourself for outside data services were removed, so add them again if you use them. Your account and its data on our server are most likely still there too, unless the server had already deleted all or part of them before the connection dropped or its answer arrived. Try again later. If it keeps failing, write to support.'**
+  String get settingsDeleteNotDoneBody;
+
+  /// No description provided for @settingsDeleteUnconfirmedSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'The deletion could not be confirmed. Your data on this phone is still here for now, but it may be erased when the app next starts. Try again. Keys you entered yourself for outside data services may already be removed.'**
+  String get settingsDeleteUnconfirmedSnack;
+
+  /// No description provided for @ageGateEraseGuestData.
+  ///
+  /// In en, this message translates to:
+  /// **'Erase my data on this phone'**
+  String get ageGateEraseGuestData;
+
+  /// No description provided for @guestEraseDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Erase data on this phone'**
+  String get guestEraseDialogTitle;
+
+  /// No description provided for @guestEraseDialogIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'You are not signed in, so there is no account to delete. Your records are only on this phone. If you erase them:'**
+  String get guestEraseDialogIntro;
+
+  /// No description provided for @guestEraseDialogBulletRecords.
+  ///
+  /// In en, this message translates to:
+  /// **'• Your records in the app on this phone are erased, and so are keys you entered yourself for outside data services.'**
+  String get guestEraseDialogBulletRecords;
+
+  /// No description provided for @guestEraseDialogBulletBackups.
+  ///
+  /// In en, this message translates to:
+  /// **'• The app\'s own backups on this phone may be erased too.'**
+  String get guestEraseDialogBulletBackups;
+
+  /// No description provided for @guestEraseButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Erase'**
+  String get guestEraseButton;
+
+  /// No description provided for @guestErasedSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Your records on this phone were erased.'**
+  String get guestErasedSnack;
+
+  /// No description provided for @guestEraseFailedSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Erasing did not finish. Part of the data may already be gone. Try again.'**
+  String get guestEraseFailedSnack;
+
+  /// No description provided for @settingsDeleteOtherAccountNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Another account is signed in now, so the deletion did not continue.'**
+  String get settingsDeleteOtherAccountNow;
+
+  /// L2-073: confirm strip item of a subscription from chat: its name, amount (with currency, already formatted) and period (already a word).
+  ///
+  /// In en, this message translates to:
+  /// **'Subscription: {name} · {amount} / {period}'**
+  String storySubscriptionTitle(String name, String amount, String period);
+
+  /// L2-073: the sentence told an expected renewal; it is saved as the subscription's next charge, never as a payment or spending.
+  ///
+  /// In en, this message translates to:
+  /// **'An expected renewal, not a payment: nothing is counted as spent.'**
+  String get storySubscriptionRenewal;
+
+  /// L2-073: a subscription of this name is already saved; the person replaces its amount and day or keeps it. A second one is not made.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is already saved. Replace its amount and day or keep it; a second one is not made.'**
+  String storySubscriptionExists(String name);
+
+  /// L2-073: no charge day was said; the day stays empty, it is never guessed.
+  ///
+  /// In en, this message translates to:
+  /// **'No charge day was said; it stays empty until you give one.'**
+  String get storySubscriptionNoDay;
+
+  /// Chat suggestion strip, study session: what was studied is a course, a class or a lesson.
+  ///
+  /// In en, this message translates to:
+  /// **'Course'**
+  String get storyStudyTypeCourse;
+
+  /// Chat suggestion strip, study session: what was studied is a book that was read.
+  ///
+  /// In en, this message translates to:
+  /// **'Book'**
+  String get storyStudyTypeBook;
+
+  /// Chat suggestion strip, study session: the course or book name is longer than 80 characters and must be shortened before saving.
+  ///
+  /// In en, this message translates to:
+  /// **'This name is too long. Use at most 80 characters.'**
+  String get storyStudyNameTooLong;
+
+  /// L2-155: why a statement file was not read, under its source status row.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose how this statement shows money out: with a minus or with a plus.'**
+  String get srcErrSignRule;
+
+  /// L2-155: why a statement file was not read, under its source status row.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the currency of this statement.'**
+  String get srcErrCurrency;
+
+  /// L2-155: why a statement file was not read, under its source status row.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is protected with a password. Nothing was read.'**
+  String get srcErrEncrypted;
+
+  /// L2-155: why a statement file was not read, under its source status row.
+  ///
+  /// In en, this message translates to:
+  /// **'This file could not be read as a statement. Nothing changed.'**
+  String get srcErrNotStatement;
+
+  /// L2-155: why a statement file was not read, under its source status row.
+  ///
+  /// In en, this message translates to:
+  /// **'This PDF has no text, it looks like a scan. Nothing was read.'**
+  String get srcErrNoTextPdf;
+
+  /// L2-155: why a statement file was not read, under its source status row.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is too large. Nothing was read.'**
+  String get srcErrTooLarge;
+
+  /// L2-155: why a statement file was not read, under its source status row: the file names no account and none was chosen.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose which account this statement belongs to.'**
+  String get srcErrAccount;
+
+  /// L2-155: why a statement file was not read, under its source status row: the order of day and month in its dates is not clear.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose how the dates of this statement are written: day first or month first.'**
+  String get srcErrDateOrder;
 }
 
 class _AppLocalizationsDelegate

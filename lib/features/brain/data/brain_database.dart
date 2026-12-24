@@ -1,5 +1,7 @@
 import 'package:drift/drift.dart';
 
+import 'package:lifeos/data/repositories/write/brain_rows.dart';
+
 part 'brain_database.g.dart';
 
 /// LifeOS v2 "beyin" için AYRI Drift veritabanı — mevcut [AppDatabase]'ten
@@ -98,9 +100,7 @@ class BrainDatabase extends _$BrainDatabase {
   /// All private graph stores, including orphan vectors, in one transaction.
   /// Readback failure rolls back too; callers must not report partial success.
   Future<void> eraseAll() => transaction(() async {
-    await delete(edges).go();
-    await delete(vectors).go();
-    await delete(cells).go();
+    await BrainRows(this).deleteAll();
     final row = await customSelect(
       'SELECT (SELECT COUNT(*) FROM cells) + '
       '(SELECT COUNT(*) FROM edges) + (SELECT COUNT(*) FROM vectors) AS total',

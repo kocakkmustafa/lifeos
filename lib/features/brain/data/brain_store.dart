@@ -11,6 +11,9 @@ import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
 import 'package:lifeos/features/brain/data/brain_id_scope.dart';
 import 'package:lifeos/features/brain/data/brain_owner_move.dart';
 import 'package:lifeos/features/brain/data/brain_owner_view.dart';
+import 'package:lifeos/features/brain/data/brain_session_writes.dart';
+import 'package:lifeos/features/brain/data/drift_brain_repository.dart';
+import 'package:lifeos/data/repositories/write/brain_rows.dart';
 import 'package:lifeos/features/brain/data/in_memory_brain_repository.dart';
 import 'package:lifeos/features/brain/data/in_memory_semantic_index.dart';
 import 'package:lifeos/features/brain/domain/brain_repository.dart';
@@ -33,8 +36,19 @@ final class BrainStore {
     required Future<void> Function() erase,
     String? Function(String sessionOwnerRef)? legacyClaimant,
     bool Function(String ownerRef)? deletesUnclaimed,
-  }) =>
-      BrainStore._(repository, index, erase, legacyClaimant, deletesUnclaimed);
+  }) {
+    // L2-044: the gate's brain executor writes this database from now on.
+    if (repository is DriftBrainRepository) {
+      BrainRows.bind(repository.database);
+    }
+    return BrainStore._(
+      repository,
+      index,
+      erase,
+      legacyClaimant,
+      deletesUnclaimed,
+    );
+  }
 
   BrainStore._(
     this._repository,
@@ -327,6 +341,9 @@ final class BrainStore {
   /// closing/unlinking. It must not wait for an unrelated AI response.
   Future<void> close() async {
     dispose();
+    if (_repository case final DriftBrainRepository r) {
+      BrainRows.unbind(r.database);
+    }
     await Future.wait(_active.map((op) => op.future).toList());
     if (_erasing case final pending?) await pending;
   }
@@ -514,8 +531,11 @@ final class _SessionRepository
     final view = session._view();
     final slot = await view.cellSlot(cell.id, denyForeign: finance);
     await session._dropStaleVector(view, slot);
-    return _repo.upsertCell(
-      cell.withId(slot).copyWith(data: {...cell.data, key: _owner}),
+    return BrainSessionWrites.cell(
+      _repo,
+      logicalId: cell.id,
+      ownerRef: _owner,
+      stored: cell.withId(slot).copyWith(data: {...cell.data, key: _owner}),
     );
   });
   @override
@@ -528,8 +548,11 @@ final class _SessionRepository
         throw const FinanceOwnerMutationDenied();
       }
     }
-    return _repo.upsertEdge(
-      edge.withIds(
+    return BrainSessionWrites.edge(
+      _repo,
+      logicalId: edge.id,
+      ownerRef: _owner,
+      stored: edge.withIds(
         id: await view.edgeSlot(edge.id),
         fromCellId: await view.endpoint(edge.fromCellId),
         toCellId: await view.endpoint(edge.toCellId),
@@ -561,11 +584,16 @@ final class _SessionRepository
 
   Future<void> _removeUnguarded(String id) async {
     var removed = false;
+    final edges = <String>{};
     try {
       await session._write(() async {
         // Missing, unclaimed and foreign cells: the same no-op. An old row
         // shadowed by the current one goes too, or it would reappear.
         for (final cell in await session._view().forms(id)) {
+          // Its relations go with it: their journal rows are emptied too.
+          for (final e in await _repo.edgesOf(cell.id)) {
+            edges.add(BrainIdScope.logical(_owner, e.id));
+          }
           await _repo.removeCell(cell.id);
           removed = true;
           // Same lease as the delete: the vector is derived from this
@@ -580,7 +608,13 @@ final class _SessionRepository
       // Removal happened: erased runs in every case (a lease cancelled
       // after the delete must not leave the inverse for Recovery). Hook and
       // record lock both use the logical id: it is the one callers lock.
-      if (removed) await RecordErasureHook.erased(id);
+      // The owner is the session's (L2-039 g'): never the scope active now.
+      if (removed) {
+        await RecordErasureHook.erased(id, ownerRef: _owner);
+        for (final e in edges) {
+          await RecordErasureHook.erased(e, ownerRef: _owner);
+        }
+      }
     }
   }
 
@@ -629,7 +663,14 @@ final class _SessionIndex implements SemanticIndex {
   Future<void> put(String cellId, List<double> vector) =>
       session._write(() async {
         final cell = await session._view().current(cellId);
-        if (cell != null) await _index.put(cell.id, vector);
+        if (cell == null) return;
+        await BrainSessionWrites.vector(
+          _index,
+          logicalId: cellId,
+          ownerRef: session._financeOwnerRef,
+          physicalId: cell.id,
+          vector: vector,
+        );
       });
 
   /// A vector of a cell another account owns is left alone. A vector with no

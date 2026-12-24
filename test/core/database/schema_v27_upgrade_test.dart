@@ -109,7 +109,7 @@ void main() {
   tearDown(() => dir.deleteSync(recursive: true));
 
   test('the fixture of 26 is what schema 26 creates, 27 is the target', () {
-    expect(appSchemaVersion, 27);
+    expect(appSchemaVersion, greaterThan(26));
     final v26 = File('test/fixtures/app_schema_v26.sql').readAsStringSync();
     for (final t in _new27) {
       expect(v26, isNot(contains('"$t"')), reason: t);
@@ -133,7 +133,10 @@ void main() {
 
       final after = raw.sqlite3.open(file.path);
       addTearDown(after.close);
-      expect(after.select('PRAGMA user_version').single.values.single, 27);
+      expect(
+        after.select('PRAGMA user_version').single.values.single,
+        appSchemaVersion,
+      );
       expect(_rows(after, oldColumns), rowsBefore);
       for (final t in _new27) {
         expect(after.select('SELECT * FROM "$t"'), isEmpty, reason: t);
@@ -202,13 +205,19 @@ void main() {
           mid.close();
           await _open(copy);
           final after = raw.sqlite3.open(copy.path);
-          expect(after.select('PRAGMA user_version').single.values.single, 27);
+          expect(
+            after.select('PRAGMA user_version').single.values.single,
+            appSchemaVersion,
+          );
           expect(_rows(after, oldColumns), rowsBefore, reason: '+$extra');
           after.close();
           continue;
         }
         final done = raw.sqlite3.open(copy.path);
-        expect(done.select('PRAGMA user_version').single.values.single, 27);
+        expect(
+          done.select('PRAGMA user_version').single.values.single,
+          appSchemaVersion,
+        );
         expect(_rows(done, oldColumns), rowsBefore);
         done.close();
         break;
@@ -242,7 +251,10 @@ void main() {
     await _open(file);
     final after = raw.sqlite3.open(file.path);
     addTearDown(after.close);
-    expect(after.select('PRAGMA user_version').single.values.single, 27);
+    expect(
+      after.select('PRAGMA user_version').single.values.single,
+      appSchemaVersion,
+    );
     expect(_rows(after, oldColumns), rowsBefore);
     for (final t in _new27) {
       expect(after.select('SELECT * FROM "$t"'), isEmpty, reason: t);
@@ -262,7 +274,10 @@ void main() {
       await _open(file);
       final after = raw.sqlite3.open(file.path);
       addTearDown(after.close);
-      expect(after.select('PRAGMA user_version').single.values.single, 27);
+      expect(
+        after.select('PRAGMA user_version').single.values.single,
+        appSchemaVersion,
+      );
       expect(_rows(after, columns), before);
     },
   );
@@ -328,6 +343,97 @@ void main() {
           .single
           .values,
       ['', null],
+    );
+  });
+
+  group('schema 28 (L2-045): the progress table of the copy', () {
+    test('28 is the target', () => expect(appSchemaVersion, 28));
+
+    // A 27 file: the fixture of 26 taken to the target, then the one table of
+    // 28 removed and the version set back (28 only adds that table).
+    File file27() {
+      final file = _oldFile(dir, 26);
+      return file;
+    }
+
+    Future<File> real27() async {
+      final file = file27();
+      await _open(file);
+      final db = raw.sqlite3.open(file.path);
+      db.execute('DROP TABLE legacy_copy_runs');
+      db.execute('PRAGMA user_version = 27');
+      db.execute(
+        "INSERT INTO legacy_holds (id, owner_ref, source_ref, legacy_store, "
+        "legacy_name, reason, payload, held_at) VALUES ('h1', 'acct:a', "
+        "'hive/b/s:a::1', 'box', 'b', 'r', '1', 5)",
+      );
+      db.close();
+      return file;
+    }
+
+    test(
+      'from 27: every row stays, the new table is there and empty',
+      () async {
+        final file = await real27();
+        final before = raw.sqlite3.open(file.path);
+        final cols = _columns(before);
+        final rows = _rows(before, cols);
+        before.close();
+        await _open(file);
+        final after = raw.sqlite3.open(file.path);
+        addTearDown(after.close);
+        expect(after.select('PRAGMA user_version').single.values.single, 28);
+        expect(_rows(after, cols), rows);
+        expect(after.select('SELECT * FROM legacy_copy_runs'), isEmpty);
+        expect(after.select('SELECT id FROM legacy_holds').single.values, [
+          'h1',
+        ]);
+      },
+    );
+
+    test('a step to 28 cut after the table was made is finished', () async {
+      final file = await real27();
+      final half = raw.sqlite3.open(file.path);
+      half.execute(
+        'CREATE TABLE legacy_copy_runs ("id" TEXT NOT NULL PRIMARY KEY, '
+        '"run_id" TEXT NOT NULL, "store" TEXT NOT NULL, "name" TEXT NOT NULL, '
+        '"owner_ref" TEXT NOT NULL, "codec_version" INTEGER NOT NULL, '
+        '"last_key" TEXT NULL, "copied_count" INTEGER NOT NULL DEFAULT 0, '
+        '"refused_count" INTEGER NOT NULL DEFAULT 0, "digest" TEXT NULL, '
+        '"sums" TEXT NULL, "difference" TEXT NULL, "finished_at" INTEGER NULL)',
+      );
+      half.execute(
+        "INSERT INTO legacy_copy_runs (id, run_id, store, name, owner_ref, "
+        "codec_version) VALUES ('x', 'r', 'hive', 'b', '*', 1)",
+      );
+      half.close();
+      await _open(file);
+      final after = raw.sqlite3.open(file.path);
+      addTearDown(after.close);
+      expect(after.select('PRAGMA user_version').single.values.single, 28);
+      expect(after.select('SELECT id FROM legacy_copy_runs').single.values, [
+        'x',
+      ]);
+    });
+
+    test(
+      'a reader of 27 still opens a 28 file: no column it reads changed',
+      () async {
+        final file = await real27();
+        final at27 = raw.sqlite3.open(file.path);
+        final cols27 = _columns(at27);
+        at27.close();
+        await _open(file);
+        final at28 = raw.sqlite3.open(file.path);
+        addTearDown(at28.close);
+        final cols28 = _columns(at28);
+        for (final t in cols27.keys) {
+          expect(cols28[t], cols27[t], reason: t);
+        }
+        expect(cols28.keys.toSet().difference(cols27.keys.toSet()), {
+          'legacy_copy_runs',
+        });
+      },
     );
   });
 }

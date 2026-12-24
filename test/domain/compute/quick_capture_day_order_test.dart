@@ -31,7 +31,7 @@ void main() {
       ('en', 'CA', null),
       ('en', 'ca', null),
       ('fr', 'CA', true),
-      ('es', 'US', true),
+      ('es', 'US', null), // L2-060: iki sıra da yaygın, sorulur
       ('es', 'MX', true),
       ('tr', 'US', true),
       ('pt', 'BR', true),

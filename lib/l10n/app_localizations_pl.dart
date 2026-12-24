@@ -572,7 +572,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get brainInsightsEmpty =>
-      'Nie ma jeszcze wzorców. Analiza wymaga danych z co najmniej 5 wspólnych dni, np. nastroju i snu z tych samych dni. Wykrycie wzorca nie jest gwarantowane nawet przy wystarczającej ilości danych.';
+      'Nie ma jeszcze wzorców. Analiza wymaga danych z co najmniej 14 wspólnych dni, np. nastroju i snu z tych samych dni. Wykrycie wzorca nie jest gwarantowane nawet przy wystarczającej ilości danych.';
 
   @override
   String get brainInsightsEmptyCta => 'Zacznij od szablonu';
@@ -600,7 +600,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get brainCorrelationFootnote =>
-      'Wzorce to korelacje. Siła ≥ 0,85: silna · 0,60–0,85: możliwa · co najmniej 5 wspólnych dni. Nie wskazują przyczynowości — to sygnały zmieniające się razem.';
+      'Wzorce to korelacje. Siła ≥ 0,85: silna · 0,60–0,85: możliwa · co najmniej 14 wspólnych dni. Nie wskazują przyczynowości — to sygnały zmieniające się razem.';
 
   @override
   String brainInsightSentencePositive(Object a, Object b) {
@@ -6224,7 +6224,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get settingsDeleteDialogBulletData =>
-      '• Aplikacja zleca usunięcie Twojego konta online i zsynchronizowanych zapisów oraz usuwa wszystkie dane na tym urządzeniu, w tym obszar gościa i inne konta. Następnie aplikacja startuje od konfiguracji początkowej. Jeśli usunięcia online nie da się potwierdzić, pojawi się osobne ostrzeżenie.';
+      '• Aplikacja prosi nasz serwer o usunięcie Twojego konta online i zsynchronizowanych wpisów. Dopiero gdy serwer potwierdzi usunięcie, usuwa wszystkie dane z tego urządzenia, w tym obszar gościa i inne konta, i zaczyna od nowa od konfiguracji. Jeśli usuwanie się nie powiedzie lub nie da się go potwierdzić, na tym urządzeniu nie zostanie usunięty żaden zapis (klucze, które sam(a) wpisałeś(-aś) dla zewnętrznych usług danych, są usuwane najpierw); zobaczysz, co nadal jest, i możesz spróbować ponownie.';
 
   @override
   String get settingsDeleteDialogBulletSubscription =>
@@ -8622,7 +8622,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get onb2SeedInsightT => 'Cel: pierwsze spostrzeżenie';
 
   @override
-  String get onb2SeedInsightD => 'Pierwszy wzorzec po zebraniu danych z 5 dni';
+  String get onb2SeedInsightD => 'Pierwszy wzorzec po zebraniu danych z 14 dni';
 
   @override
   String get onb2Ready => 'Gotowe';
@@ -12632,7 +12632,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get legalPrivacyS5P4 =>
-      '• Żądanie usunięcia konta i danych (Ustawienia → DZIAŁANIA NA KONCIE → Trwale usuń moje konto lub kroki usunięcia przez stronę). Wynik lokalny nie dowodzi usunięcia zdalnego; poczekaj na osobne potwierdzenie. Potwierdzenia usunięcia, logi błędów usługi, zapisy bezpieczeństwa lub audytu i historia rozliczeń sklepu mogą być zachowane, gdy jest to wymagane operacyjnie lub prawnie.';
+      '• Żądanie usunięcia konta i danych (Ustawienia → Konto → Trwale usuń moje konto lub kroki usunięcia przez stronę). Wynik lokalny nie dowodzi usunięcia zdalnego; poczekaj na osobne potwierdzenie. Potwierdzenia usunięcia, logi błędów usługi, zapisy bezpieczeństwa lub audytu i historia rozliczeń sklepu mogą być zachowane, gdy jest to wymagane operacyjnie lub prawnie.';
 
   @override
   String get legalPrivacyS5P5 => '• Sprzeciw wobec przetwarzania';
@@ -12733,7 +12733,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get legalTermsS7P1 =>
-      'W razie naruszenia warunków zastrzegamy prawo do zawieszenia lub zamknięcia konta. Możesz też usunąć konto w dowolnej chwili (Ustawienia → DZIAŁANIA NA KONCIE → Trwale usuń moje konto).';
+      'W razie naruszenia warunków zastrzegamy prawo do zawieszenia lub zamknięcia konta. Możesz też usunąć konto w dowolnej chwili (Ustawienia → Konto → Trwale usuń moje konto).';
 
   @override
   String get legalTermsS8Heading => '8. Prawo właściwe';
@@ -16696,6 +16696,24 @@ class AppLocalizationsPl extends AppLocalizations {
   String get storyMealSnack => 'Przekąska';
 
   @override
+  String get storyBodyWeight => 'Waga';
+
+  @override
+  String get storyBodyFat => 'Tkanka tłuszczowa';
+
+  @override
+  String get storyBodyWaist => 'Talia';
+
+  @override
+  String get storyBodyHips => 'Biodra';
+
+  @override
+  String get storyBodyChest => 'Klatka piersiowa';
+
+  @override
+  String get storyBodyNeck => 'Szyja';
+
+  @override
   String get srcStateNotConnected => 'Nie połączono';
 
   @override
@@ -17018,4 +17036,106 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get storyPlanExists =>
       'Masz już ten plan. Nic nowego nie zostanie dodane.';
+
+  @override
+  String get settingsDeleteNotDoneTitle => 'Usunięcie konta niepotwierdzone';
+
+  @override
+  String get settingsDeleteNotDoneBody =>
+      'Usuwanie na naszym serwerze nie powiodło się lub nie zostało potwierdzone. Twoje zapisy na tym telefonie nie zostały usunięte; usunięto tylko klucze, które sam(a) wpisałeś(-aś) dla zewnętrznych usług danych, więc dodaj je ponownie, jeśli z nich korzystasz. Twoje konto i jego dane na naszym serwerze najprawdopodobniej też nadal istnieją, chyba że serwer usunął je całkowicie lub częściowo, zanim połączenie zostało zerwane lub dotarła jego odpowiedź. Spróbuj ponownie później. Jeśli nadal się nie uda, napisz do pomocy technicznej.';
+
+  @override
+  String get settingsDeleteUnconfirmedSnack =>
+      'Nie udało się potwierdzić usunięcia. Twoje dane na tym telefonie na razie wciąż tu są, ale mogą zostać usunięte przy następnym uruchomieniu aplikacji. Spróbuj ponownie. Klucze, które sam wpisałeś dla zewnętrznych usług danych, mogły już zostać usunięte.';
+
+  @override
+  String get ageGateEraseGuestData => 'Usuń moje dane z tego telefonu';
+
+  @override
+  String get guestEraseDialogTitle => 'Usuń dane z tego telefonu';
+
+  @override
+  String get guestEraseDialogIntro =>
+      'Nie jesteś zalogowany, więc nie ma konta do usunięcia. Twoje wpisy są tylko na tym telefonie. Jeśli je usuniesz:';
+
+  @override
+  String get guestEraseDialogBulletRecords =>
+      '• Twoje wpisy w aplikacji na tym telefonie zostaną usunięte, a także klucze, które sam wpisałeś dla zewnętrznych usług danych.';
+
+  @override
+  String get guestEraseDialogBulletBackups =>
+      '• Kopie zapasowe samej aplikacji na tym telefonie również mogą zostać usunięte.';
+
+  @override
+  String get guestEraseButton => 'Usuń';
+
+  @override
+  String get guestErasedSnack =>
+      'Twoje wpisy na tym telefonie zostały usunięte.';
+
+  @override
+  String get guestEraseFailedSnack =>
+      'Usuwanie nie zostało ukończone. Część danych mogła już zniknąć. Spróbuj ponownie.';
+
+  @override
+  String get settingsDeleteOtherAccountNow =>
+      'Teraz zalogowane jest inne konto, więc usuwanie nie było kontynuowane.';
+
+  @override
+  String storySubscriptionTitle(String name, String amount, String period) {
+    return 'Subskrypcja: $name · $amount / $period';
+  }
+
+  @override
+  String get storySubscriptionRenewal =>
+      'Oczekiwane odnowienie, nie płatność: nic nie jest liczone jako wydatek.';
+
+  @override
+  String storySubscriptionExists(String name) {
+    return '$name jest już zapisana. Zastąp kwotę i dzień albo ją zachowaj; druga nie zostanie utworzona.';
+  }
+
+  @override
+  String get storySubscriptionNoDay =>
+      'Nie podano dnia obciążenia; pozostaje pusty, dopóki go nie podasz.';
+
+  @override
+  String get storyStudyTypeCourse => 'Kurs';
+
+  @override
+  String get storyStudyTypeBook => 'Książka';
+
+  @override
+  String get storyStudyNameTooLong =>
+      'Ta nazwa jest za długa. Użyj najwyżej 80 znaków.';
+
+  @override
+  String get srcErrSignRule =>
+      'Wybierz, jak ten wyciąg pokazuje wydatki: minusem czy plusem.';
+
+  @override
+  String get srcErrCurrency => 'Wybierz walutę tego wyciągu.';
+
+  @override
+  String get srcErrEncrypted =>
+      'Ten plik jest chroniony hasłem. Nic nie zostało odczytane.';
+
+  @override
+  String get srcErrNotStatement =>
+      'Tego pliku nie udało się odczytać jako wyciągu. Nic się nie zmieniło.';
+
+  @override
+  String get srcErrNoTextPdf =>
+      'Ten PDF nie zawiera tekstu, wygląda na skan. Nic nie zostało odczytane.';
+
+  @override
+  String get srcErrTooLarge =>
+      'Ten plik jest za duży. Nic nie zostało odczytane.';
+
+  @override
+  String get srcErrAccount => 'Wybierz konto, do którego należy ten wyciąg.';
+
+  @override
+  String get srcErrDateOrder =>
+      'Wybierz, jak zapisane są daty tego wyciągu: najpierw dzień czy najpierw miesiąc.';
 }

@@ -3,7 +3,7 @@
   "$id": "https://yulalab.com/lifeos/registry/kinds.schema.json",
   "title": "LifeOS tek kayıt defteri: 8 çekirdek tür",
   "description": "Kaynak şema (LIFE-101b). Dart kind_registry.dart ile birebir uyumu test/domain/registry/kinds_schema_conformance_test.dart sınar. Null kuralı (tek): açık null, TANIMLI bir alan için = alan yok (doğrulamadan önce kaldırılmış gibi okunur); BİLİNMEYEN bir anahtar değeri null olsa da reddedilir (zarfta unknownEnvelopeField, yükte invalidPayload). `format: uuid` 2020-12'de yalnız açıklamadır; bu yüzden UUID alanlarında `pattern` da vardır ve bağlayıcı olan odur. Zarf-dışı kurallar (UUID/ofset/localDay tutarlılığı, recordedAt gelecekte olamaz, tür bazlı kısıtlar, geçiş kuralları) şemada değil doğrulayıcıdadır; ortak vektörler test/fixtures/registry/vectors.json.",
-  "x-registryVersion": 1,
+  "x-registryVersion": 2,
   "x-visibleGroups": ["daily", "money", "system"],
   "oneOf": [
     { "$ref": "#/$defs/capture_input_v1" },
@@ -13,7 +13,12 @@
     { "$ref": "#/$defs/asset_v1" },
     { "$ref": "#/$defs/memory_v1" },
     { "$ref": "#/$defs/intent_v1" },
-    { "$ref": "#/$defs/inference_v1" }
+    { "$ref": "#/$defs/inference_v1" },
+    { "$ref": "#/$defs/event_v2" },
+    { "$ref": "#/$defs/measurement_v2" },
+    { "$ref": "#/$defs/movement_v2" },
+    { "$ref": "#/$defs/asset_v2" },
+    { "$ref": "#/$defs/intent_v2" }
   ],
   "$defs": {
     "envelope": {
@@ -199,6 +204,187 @@
             }
           },
           "required": ["statement", "confidence", "basisIds"],
+          "additionalProperties": false
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "event_v2": {
+      "allOf": [{ "$ref": "#/$defs/envelope" }],
+      "x-userVisible": true,
+      "x-visibleGroup": "daily",
+      "properties": {
+        "kind": { "const": "event" },
+        "kindVersion": { "const": 2 },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "title": { "type": "string" },
+            "durationMs": { "type": "integer" },
+            "durationMinutes": { "type": "integer" },
+            "courseId": { "type": "string" },
+            "completed": { "type": "boolean" },
+            "routineId": { "type": "string" },
+            "skipped": { "type": "boolean" },
+            "value": { "type": "number" },
+            "note": { "type": "string" },
+            "assetId": { "type": "string" },
+            "maintenanceType": { "type": "string" },
+            "amount": { "type": "number" },
+            "odometerKm": { "type": "number" },
+            "energyKwh": { "type": "number" },
+            "financeTxId": { "type": "string" },
+            "updatedAt": { "type": "integer" }
+          },
+          "required": [],
+          "additionalProperties": false
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "measurement_v2": {
+      "allOf": [{ "$ref": "#/$defs/envelope" }],
+      "x-userVisible": true,
+      "x-visibleGroup": "daily",
+      "properties": {
+        "kind": { "const": "measurement" },
+        "kindVersion": { "const": 2 },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "metric": { "type": "string", "pattern": "\\S" },
+            "unit": { "type": "string", "pattern": "\\S" },
+            "value": { "type": "number" },
+            "absent": { "type": "boolean" },
+            "caloriesConsumed": { "type": "integer" },
+            "protein": { "type": "integer" },
+            "carbs": { "type": "integer" },
+            "fats": { "type": "integer" },
+            "waterMl": { "type": "integer" },
+            "sleepHours": { "type": "number" },
+            "workoutCompleted": { "type": "boolean" },
+            "cardioMinutes": { "type": "integer" },
+            "stretchCompleted": { "type": "boolean" },
+            "goalId": { "type": "string" },
+            "progressPercent": { "type": "number" },
+            "updatedAt": { "type": "integer" }
+          },
+          "required": [],
+          "additionalProperties": false
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "movement_v2": {
+      "allOf": [{ "$ref": "#/$defs/envelope" }],
+      "x-userVisible": true,
+      "x-visibleGroup": "money",
+      "properties": {
+        "kind": { "const": "movement" },
+        "kindVersion": { "const": 2 },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "amountMinor": { "type": "integer" },
+            "currency": { "type": "string", "pattern": "\\S" },
+            "direction": { "type": "string", "pattern": "\\S" },
+            "category": { "type": "string" },
+            "amount": { "type": "number" },
+            "txType": { "type": "string" },
+            "note": { "type": "string" },
+            "updatedAt": { "type": "integer" }
+          },
+          "required": [],
+          "additionalProperties": false
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "asset_v2": {
+      "allOf": [{ "$ref": "#/$defs/envelope" }],
+      "x-userVisible": true,
+      "x-visibleGroup": "money",
+      "properties": {
+        "kind": { "const": "asset" },
+        "kindVersion": { "const": 2 },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "assetClass": { "type": "string", "pattern": "\\S", "enum": ["financial", "physical", "snapshot"] },
+            "name": { "type": "string" },
+            "assetType": { "type": "string" },
+            "amountMinor": { "type": "integer" },
+            "currency": { "type": "string" },
+            "quantity": { "type": "number" },
+            "avgPrice": { "type": "number" },
+            "currentValueOverride": { "type": "number" },
+            "totalValue": { "type": "number" },
+            "dailyChange": { "type": "number" },
+            "physicalKind": { "type": "string" },
+            "purchaseDate": { "type": "string" },
+            "purchaseCost": { "type": "number" },
+            "warrantyUntil": { "type": "string" },
+            "insuranceRenewal": { "type": "string" },
+            "serialNo": { "type": "string" },
+            "make": { "type": "string" },
+            "model": { "type": "string" },
+            "modelYear": { "type": "integer" },
+            "mileageKm": { "type": "number" },
+            "fuelType": { "type": "string" },
+            "updatedAt": { "type": "integer" }
+          },
+          "required": ["assetClass"],
+          "additionalProperties": false
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "intent_v2": {
+      "allOf": [{ "$ref": "#/$defs/envelope" }],
+      "x-userVisible": true,
+      "x-visibleGroup": "daily",
+      "properties": {
+        "kind": { "const": "intent" },
+        "kindVersion": { "const": 2 },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "title": { "type": "string" },
+            "status": { "type": "string" },
+            "horizon": { "type": "string" },
+            "description": { "type": "string" },
+            "targetDate": { "type": "string" },
+            "linkedModule": { "type": "string" },
+            "measurableTarget": { "type": "string" },
+            "milestonesJson": { "type": "string" },
+            "targetAmount": { "type": "number" },
+            "currentAmount": { "type": "number" },
+            "monthlyContribution": { "type": "number" },
+            "currency": { "type": "string" },
+            "category": { "type": "string" },
+            "monthlyLimit": { "type": "number" },
+            "amount": { "type": "number" },
+            "period": { "type": "string" },
+            "nextChargeDate": { "type": "string" },
+            "subscriptionKind": { "type": "string" },
+            "txType": { "type": "string" },
+            "moduleType": { "type": "string" },
+            "frequency": { "type": "string" },
+            "frequencyType": { "type": "string" },
+            "specificDaysJson": { "type": "string" },
+            "critical": { "type": "boolean" },
+            "streakType": { "type": "string" },
+            "metadataJson": { "type": "string" },
+            "assetId": { "type": "string" },
+            "reminderKind": { "type": "string" },
+            "dueDate": { "type": "string" },
+            "dueMileageKm": { "type": "number" },
+            "programId": { "type": "string" },
+            "startDate": { "type": "string" },
+            "completedDaysJson": { "type": "string" },
+            "updatedAt": { "type": "integer" }
+          },
+          "required": [],
           "additionalProperties": false
         }
       },

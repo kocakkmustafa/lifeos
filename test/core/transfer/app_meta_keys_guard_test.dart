@@ -156,6 +156,8 @@ void main() {
       'okrMetricLinks',
       'habitLogs',
       'habitStacks',
+      // L2-063: kaydın geldiği cümle.
+      'story_origins',
       // YENİ-10g: sağlayıcı kimlik bilgisi defteri.
       'providerCredentialDenied',
       'providerCredentialAccountBinding',

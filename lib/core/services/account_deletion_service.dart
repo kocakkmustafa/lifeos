@@ -246,6 +246,15 @@ final class AccountRemoteDeletionFailed implements Exception {
   String toString() => 'AccountRemoteDeletionFailed';
 }
 
+/// The remote deletion did not happen or was not confirmed, AND the durable
+/// "started" marker could not be withdrawn: the next start may finish the
+/// wipe of this device. Nothing may promise that the device data is kept.
+final class AccountWipeMarkerStuck implements Exception {
+  const AccountWipeMarkerStuck();
+  @override
+  String toString() => 'AccountWipeMarkerStuck';
+}
+
 /// The immutable erasure target, captured synchronously before any await:
 /// the authenticated account that is also the current scope. Login alone,
 /// a raw user ID argument or a test hook is never a target.
@@ -437,16 +446,26 @@ class AccountDeletionService {
   Future<void> _setWipeMarker(String state) =>
       (_setWipeMarkerOverride ?? FailureJournal.setWipeState)(state);
 
-  /// Withdraws the 'started' marker (two attempts, content-free). A marker that
-  /// cannot be withdrawn is logged: the caller still reports the real failure.
-  Future<void> _withdrawWipeMarker() async {
+  /// Withdraws the 'started' marker (two attempts, content-free). False when
+  /// it stays: the next start would then wipe this device although the
+  /// remote account may still exist, so the caller must not report a failure
+  /// that promises the device data is kept.
+  Future<bool> _withdrawWipeMarker() async {
     for (var attempt = 0; attempt < 2; attempt++) {
       try {
         await _setWipeMarker(_wipeMarkerAborted);
-        return;
+        return true;
       } catch (_) {}
     }
     debugPrint('[Wipe] Recovery marker could not be withdrawn.');
+    return false;
+  }
+
+  /// Withdraws the marker, then throws [failure]; when the marker stays, a
+  /// [AccountWipeMarkerStuck] instead (it promises nothing about the device).
+  Future<Never> _withdrawAndThrow(Object failure) async {
+    if (!await _withdrawWipeMarker()) throw const AccountWipeMarkerStuck();
+    throw failure;
   }
 
   Future<int> _purgeScopeData(String scope) =>
@@ -602,7 +621,10 @@ class AccountDeletionService {
       ]) {
         final rows = await db
             .customSelect(
-              'SELECT 1 FROM "$table" WHERE owner_ref NOT IN (?, ?) LIMIT 1',
+              // '*' is the cursor row of the copy's progress (L2-045),
+              // never a person.
+              'SELECT 1 FROM "$table" WHERE owner_ref NOT IN (?, ?, \'*\') '
+              'LIMIT 1',
               variables: [
                 Variable.withString(plan.financeOwnerRef),
                 Variable.withString(FinanceOwnerRefs.unclaimed),
@@ -757,30 +779,26 @@ class AccountDeletionService {
       await _setWipeMarker(_wipeMarkerStarted);
     } catch (_) {
       // The write may have reached the disk before the readback failed.
-      await _withdrawWipeMarker();
-      throw const AccountRemoteDeletionFailed();
+      await _withdrawAndThrow(const AccountRemoteDeletionFailed());
     }
     try {
       // The marker write awaited: re-check the target with NO await between
       // this check and the remote call.
       plan.checkBeforeIrreversible();
-    } catch (_) {
-      await _withdrawWipeMarker();
-      rethrow;
+    } catch (error) {
+      await _withdrawAndThrow(error);
     }
     try {
       await auth.deleteAccount(idempotencyKey: idempotencyKey);
-    } on AccountReauthenticationRequired {
+    } on AccountReauthenticationRequired catch (error) {
       // LIFE-181: the server refused before any side effect; same rollback as
       // any remote failure, but the typed reason goes up so the UI can ask
       // for a fresh sign-in.
-      await _withdrawWipeMarker();
-      rethrow;
+      await _withdrawAndThrow(error);
     } catch (_) {
       // No local record was erased (provider credentials already were); the
       // account may still exist remotely.
-      await _withdrawWipeMarker();
-      throw const AccountRemoteDeletionFailed();
+      await _withdrawAndThrow(const AccountRemoteDeletionFailed());
     }
 
     // Remote deletion is confirmed. From here the target is fixed and the

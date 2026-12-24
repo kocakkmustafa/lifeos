@@ -576,7 +576,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get brainInsightsEmpty =>
-      'Ancora nessuno schema. L\'analisi richiede almeno 5 giorni di dati sovrapposti, ad esempio umore e sonno negli stessi giorni. Anche con dati sufficienti, non è garantito che emerga uno schema.';
+      'Ancora nessuno schema. L\'analisi richiede almeno 14 giorni di dati sovrapposti, ad esempio umore e sonno negli stessi giorni. Anche con dati sufficienti, non è garantito che emerga uno schema.';
 
   @override
   String get brainInsightsEmptyCta => 'Inizia da un modello';
@@ -604,7 +604,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get brainCorrelationFootnote =>
-      'Gli schemi sono correlazioni. Intensità ≥ 0,85: forte · 0,60–0,85: possibile · almeno 5 giorni in comune. Non implicano un rapporto di causa ed effetto: sono segnali che variano insieme.';
+      'Gli schemi sono correlazioni. Intensità ≥ 0,85: forte · 0,60–0,85: possibile · almeno 14 giorni in comune. Non implicano un rapporto di causa ed effetto: sono segnali che variano insieme.';
 
   @override
   String brainInsightSentencePositive(Object a, Object b) {
@@ -6267,7 +6267,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get settingsDeleteDialogBulletData =>
-      '• L\'app richiede l\'eliminazione dell\'account online e dei dati sincronizzati e cancella tutti i dati su questo dispositivo, compresi l\'area ospite e gli altri account. Poi l\'app riparte dalla configurazione iniziale. Se l\'eliminazione online non può essere confermata, vedrai un avviso separato.';
+      '• L’app chiede al nostro server di eliminare il tuo account online e i record sincronizzati. Solo dopo che il server conferma l’eliminazione cancella tutti i dati di questo dispositivo, compresi l’area ospite e gli altri account, e riparte dalla configurazione. Se l’eliminazione non riesce o non può essere confermata, su questo dispositivo non viene cancellato alcun record (le chiavi che hai inserito tu per servizi di dati esterni vengono rimosse per prime); vedrai cosa è ancora presente e potrai riprovare.';
 
   @override
   String get settingsDeleteDialogBulletSubscription =>
@@ -8670,7 +8670,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get onb2SeedInsightT => 'Obiettivo della prima analisi';
 
   @override
-  String get onb2SeedInsightD => 'Il primo schema con 5 giorni di dati';
+  String get onb2SeedInsightD => 'Il primo schema con 14 giorni di dati';
 
   @override
   String get onb2Ready => 'Pronto';
@@ -12686,7 +12686,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get legalPrivacyS5P4 =>
-      '• Richiedere l\'eliminazione dell\'account e dei dati (Impostazioni → AZIONI SULL\'ACCOUNT → Elimina definitivamente il mio account oppure le istruzioni di eliminazione sul web). Un risultato locale non dimostra l\'eliminazione remota: attendi una conferma separata. Ricevute di eliminazione, registri di errori del servizio, registri di sicurezza o audit e cronologia di fatturazione dello store possono essere conservati quando necessario per esigenze operative o legali.';
+      '• Richiedere l\'eliminazione dell\'account e dei dati (Impostazioni → Account → Elimina definitivamente il mio account oppure le istruzioni di eliminazione sul web). Un risultato locale non dimostra l\'eliminazione remota: attendi una conferma separata. Ricevute di eliminazione, registri di errori del servizio, registri di sicurezza o audit e cronologia di fatturazione dello store possono essere conservati quando necessario per esigenze operative o legali.';
 
   @override
   String get legalPrivacyS5P5 => '• Opporsi al trattamento';
@@ -12788,7 +12788,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get legalTermsS7P1 =>
-      'In caso di violazione di queste condizioni, ci riserviamo il diritto di sospendere o chiudere l\'account. Puoi anche eliminare il tuo account in qualsiasi momento (Impostazioni → AZIONI SULL\'ACCOUNT → Elimina definitivamente il mio account).';
+      'In caso di violazione di queste condizioni, ci riserviamo il diritto di sospendere o chiudere l\'account. Puoi anche eliminare il tuo account in qualsiasi momento (Impostazioni → Account → Elimina definitivamente il mio account).';
 
   @override
   String get legalTermsS8Heading => '8. Legge applicabile';
@@ -16721,6 +16721,24 @@ class AppLocalizationsIt extends AppLocalizations {
   String get storyMealSnack => 'Spuntino';
 
   @override
+  String get storyBodyWeight => 'Peso';
+
+  @override
+  String get storyBodyFat => 'Massa grassa';
+
+  @override
+  String get storyBodyWaist => 'Vita';
+
+  @override
+  String get storyBodyHips => 'Fianchi';
+
+  @override
+  String get storyBodyChest => 'Petto';
+
+  @override
+  String get storyBodyNeck => 'Collo';
+
+  @override
   String get srcStateNotConnected => 'Non collegato';
 
   @override
@@ -17041,4 +17059,108 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get storyPlanExists =>
       'Hai già questo piano. Non viene aggiunto nulla di nuovo.';
+
+  @override
+  String get settingsDeleteNotDoneTitle =>
+      'Eliminazione dell’account non confermata';
+
+  @override
+  String get settingsDeleteNotDoneBody =>
+      'L’eliminazione sul nostro server non è riuscita o non è stata confermata. I tuoi record su questo telefono non sono stati cancellati; sono state rimosse solo le chiavi che avevi inserito tu per servizi di dati esterni, quindi aggiungile di nuovo se le usi. Molto probabilmente anche il tuo account e i suoi dati sul nostro server sono ancora lì, a meno che il server non li avesse già eliminati in tutto o in parte prima che la connessione si interrompesse o arrivasse la sua risposta. Riprova più tardi. Se continua a non riuscire, scrivi all’assistenza.';
+
+  @override
+  String get settingsDeleteUnconfirmedSnack =>
+      'Non è stato possibile confermare l\'eliminazione. I tuoi dati su questo telefono per ora sono ancora qui, ma potrebbero essere cancellati al prossimo avvio dell\'app. Riprova. Le chiavi che hai inserito tu per servizi di dati esterni potrebbero essere già state rimosse.';
+
+  @override
+  String get ageGateEraseGuestData => 'Cancella i miei dati su questo telefono';
+
+  @override
+  String get guestEraseDialogTitle => 'Cancella i dati su questo telefono';
+
+  @override
+  String get guestEraseDialogIntro =>
+      'Non hai effettuato l\'accesso, quindi non c\'è nessun account da eliminare. I tuoi dati sono solo su questo telefono. Se li cancelli:';
+
+  @override
+  String get guestEraseDialogBulletRecords =>
+      '• I tuoi dati nell\'app su questo telefono vengono cancellati, insieme alle chiavi che hai inserito tu per servizi di dati esterni.';
+
+  @override
+  String get guestEraseDialogBulletBackups =>
+      '• Anche i backup dell\'app su questo telefono potrebbero essere cancellati.';
+
+  @override
+  String get guestEraseButton => 'Cancella';
+
+  @override
+  String get guestErasedSnack =>
+      'I tuoi dati su questo telefono sono stati cancellati.';
+
+  @override
+  String get guestEraseFailedSnack =>
+      'La cancellazione non è stata completata. Parte dei dati potrebbe essere già stata rimossa. Riprova.';
+
+  @override
+  String get settingsDeleteOtherAccountNow =>
+      'Ora è connesso un altro account, quindi l’eliminazione non è proseguita.';
+
+  @override
+  String storySubscriptionTitle(String name, String amount, String period) {
+    return 'Abbonamento: $name · $amount / $period';
+  }
+
+  @override
+  String get storySubscriptionRenewal =>
+      'Un rinnovo previsto, non un pagamento: non viene contato come spesa.';
+
+  @override
+  String storySubscriptionExists(String name) {
+    return '$name è già salvato. Sostituisci importo e giorno o tienilo; non ne viene creato un secondo.';
+  }
+
+  @override
+  String get storySubscriptionNoDay =>
+      'Nessun giorno di addebito indicato; resta vuoto finché non lo inserisci.';
+
+  @override
+  String get storyStudyTypeCourse => 'Corso';
+
+  @override
+  String get storyStudyTypeBook => 'Libro';
+
+  @override
+  String get storyStudyNameTooLong =>
+      'Questo nome è troppo lungo. Usa al massimo 80 caratteri.';
+
+  @override
+  String get srcErrSignRule =>
+      'Scegli come questo estratto mostra il denaro in uscita: con un meno o con un più.';
+
+  @override
+  String get srcErrCurrency => 'Scegli la valuta di questo estratto.';
+
+  @override
+  String get srcErrEncrypted =>
+      'Questo file è protetto da password. Non è stato letto nulla.';
+
+  @override
+  String get srcErrNotStatement =>
+      'Questo file non può essere letto come estratto. Non è cambiato nulla.';
+
+  @override
+  String get srcErrNoTextPdf =>
+      'Questo PDF non contiene testo, sembra una scansione. Non è stato letto nulla.';
+
+  @override
+  String get srcErrTooLarge =>
+      'Questo file è troppo grande. Non è stato letto nulla.';
+
+  @override
+  String get srcErrAccount =>
+      'Scegli il conto a cui appartiene questo estratto.';
+
+  @override
+  String get srcErrDateOrder =>
+      'Scegli come sono scritte le date di questo estratto: prima il giorno o prima il mese.';
 }
