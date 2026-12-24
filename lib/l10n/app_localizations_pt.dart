@@ -15209,7 +15209,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get chatPhotoLost =>
-      'Não foi possível guardar uma foto que escolheste antes de a app fechar. Escolhe-a de novo se ainda precisares.';
+      'Não foi possível guardar uma foto que você escolheu antes de o app fechar. Escolha de novo se ainda precisar.';
 
   @override
   String get chatVoiceStart => 'Ditar';
