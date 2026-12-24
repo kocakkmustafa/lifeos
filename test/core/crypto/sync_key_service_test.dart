@@ -327,4 +327,159 @@ void main() {
       expect(storage.data, isEmpty);
     });
   });
+
+  group('L2-124 a new root', () {
+    List<int> bytes(int n) => List<int>.filled(32, n);
+    const active = 'lifeos_sync_key_active_version_user-1';
+
+    test('an older key from the chain is stored below the active one only, '
+        'never over another key, and the marker stays', () async {
+      await SyncKeyService.activate('user-1', 3, SecretKey(bytes(3)));
+      await SyncKeyService.keepOlderKey('user-1', 1, SecretKey(bytes(1)));
+      expect(storage.data['lifeos_sync_key_v1_user-1'], base64Encode(bytes(1)));
+      expect(storage.data[active], '3');
+      // The same key again is no change; another one is refused.
+      await SyncKeyService.keepOlderKey('user-1', 1, SecretKey(bytes(1)));
+      await expectLater(
+        SyncKeyService.keepOlderKey('user-1', 1, SecretKey(bytes(9))),
+        throwsA(isA<SyncKeyUnavailableException>()),
+      );
+      expect(storage.data['lifeos_sync_key_v1_user-1'], base64Encode(bytes(1)));
+      for (final version in [3, 4, 0]) {
+        await expectLater(
+          SyncKeyService.keepOlderKey('user-1', version, SecretKey(bytes(5))),
+          throwsA(isA<SyncKeyUnavailableException>()),
+          reason: 'v$version',
+        );
+      }
+      expect(storage.data['lifeos_sync_key_v3_user-1'], base64Encode(bytes(3)));
+      expect(storage.data.containsKey('lifeos_sync_key_v4_user-1'), isFalse);
+      await expectLater(
+        SyncKeyService.keepOlderKey('user-1', 2, SecretKey(List.filled(16, 2))),
+        throwsA(isA<SyncKeyUnavailableException>()),
+      );
+      // Without an active key nothing is stored.
+      await expectLater(
+        SyncKeyService.keepOlderKey('user-2', 1, SecretKey(bytes(1))),
+        throwsA(isA<SyncKeyUnavailableException>()),
+      );
+      expect(storage.data.containsKey('lifeos_sync_key_v1_user-2'), isFalse);
+      // A key from the chain goes with all the others.
+      await SyncKeyService.deleteAllKeys('user-1');
+      expect(storage.data, isEmpty);
+    });
+
+    test('promote stores the key first, then moves the marker; the old key '
+        'stays', () async {
+      await SyncKeyService.activate('user-1', 1, SecretKey(bytes(1)));
+      final writes = <String>[];
+      final before = Map.of(storage.data);
+      await SyncKeyService.promote('user-1', 1, 2, SecretKey(bytes(2)));
+      for (final key in storage.data.keys) {
+        if (storage.data[key] != before[key]) writes.add(key);
+      }
+      expect(writes.toSet(), {'lifeos_sync_key_v2_user-1', active});
+      expect(storage.data[active], '2');
+      expect(storage.data['lifeos_sync_key_v1_user-1'], base64Encode(bytes(1)));
+      expect(await SyncKeyService.readActiveVersion('user-1'), 2);
+      expect(
+        await (await SyncKeyService.getOrCreateActiveKey(
+          'user-1',
+          createIfAbsent: false,
+        )).extractBytes(),
+        bytes(2),
+      );
+      expect(
+        await (await SyncKeyService.getKeyForVersion(
+          'user-1',
+          1,
+        )).extractBytes(),
+        bytes(1),
+      );
+      // Again with the same key (a start after a cut): nothing changes.
+      await SyncKeyService.promote('user-1', 1, 2, SecretKey(bytes(2)));
+      expect(storage.data[active], '2');
+    });
+
+    test('a cut between the key and the marker leaves the old root active, '
+        'and the promotion goes on with the same key', () async {
+      await SyncKeyService.activate('user-1', 1, SecretKey(bytes(1)));
+      storage.data['lifeos_sync_key_v2_user-1'] = base64Encode(bytes(2));
+      expect(await SyncKeyService.readActiveVersion('user-1'), 1);
+      await SyncKeyService.promote('user-1', 1, 2, SecretKey(bytes(2)));
+      expect(storage.data[active], '2');
+    });
+
+    test('promote never overwrites another key, a marker of another version '
+        'or a version that is not later', () async {
+      await SyncKeyService.activate('user-1', 1, SecretKey(bytes(1)));
+      storage.data['lifeos_sync_key_v2_user-1'] = base64Encode(bytes(7));
+      final before = Map.of(storage.data);
+      for (final (from, to) in [(1, 2), (3, 4), (1, 1), (2, 1)]) {
+        await expectLater(
+          SyncKeyService.promote('user-1', from, to, SecretKey(bytes(2))),
+          throwsA(isA<SyncKeyUnavailableException>()),
+          reason: '$from -> $to',
+        );
+      }
+      expect(storage.data, before);
+    });
+
+    test('a marker that is not a version is never guessed at', () async {
+      expect(await SyncKeyService.readActiveVersion('user-1'), isNull);
+      for (final bad in ['x', '0', '-1']) {
+        storage.data[active] = bad;
+        await expectLater(
+          SyncKeyService.readActiveVersion('user-1'),
+          throwsA(isA<SyncKeyUnavailableException>()),
+        );
+      }
+    });
+
+    test('a delete cut in the middle keeps the marker, so a retry removes '
+        'every version', () async {
+      await SyncKeyService.activate('user-1', 1, SecretKey(bytes(1)));
+      await SyncKeyService.promote('user-1', 1, 2, SecretKey(bytes(2)));
+      final failing = _FailOnceDelete(storage, 'lifeos_sync_key_v1_user-1');
+      SyncKeyService.setStorage(failing);
+      await expectLater(
+        SyncKeyService.deleteAllKeys('user-1'),
+        throwsA(isA<StateError>()),
+      );
+      expect(storage.data[active], '2');
+      await SyncKeyService.deleteAllKeys('user-1');
+      expect(storage.data, isEmpty);
+    });
+
+    test('removing all keys after a new root removes every version and the '
+        'pending key of the next', () async {
+      await SyncKeyService.activate('user-1', 1, SecretKey(bytes(1)));
+      await SyncKeyService.promote('user-1', 1, 2, SecretKey(bytes(2)));
+      await SyncKeyService.writeConfirmedCheck('user-1', 2, 'check');
+      await SyncKeyService.pendingKey('user-1', 3);
+      storage.data['lifeos_sync_key_v1_user-2'] = 'other';
+      await SyncKeyService.deleteAllKeys('user-1');
+      expect(storage.data, {'lifeos_sync_key_v1_user-2': 'other'});
+    });
+  });
+}
+
+/// Storage whose first delete of [name] fails (a cut in the middle).
+class _FailOnceDelete extends Fake implements FlutterSecureStorage {
+  _FailOnceDelete(this.inner, this.name);
+
+  final FakeSecureStorage inner;
+  final String name;
+  bool failed = false;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) {
+    if (invocation.memberName == #delete &&
+        invocation.namedArguments[#key] == name &&
+        !failed) {
+      failed = true;
+      return Future<void>.error(StateError('cut'));
+    }
+    return inner.noSuchMethod(invocation);
+  }
 }

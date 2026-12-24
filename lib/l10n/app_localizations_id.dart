@@ -6508,6 +6508,29 @@ class AppLocalizationsId extends AppLocalizations {
   String get memoryAddedUndo => 'Urungkan';
 
   @override
+  String memoryProposalLine(String sentence) {
+    return 'Simpan di memori? $sentence';
+  }
+
+  @override
+  String get memoryProposalKeep => 'Simpan';
+
+  @override
+  String get memoryProposalNo => 'Tidak';
+
+  @override
+  String get memoryFactPending =>
+      'Diusulkan, belum di memori sampai kamu menyimpannya';
+
+  @override
+  String get memoryFactUnsupported =>
+      'Angka tidak lagi mendukung ini · tidak dipakai';
+
+  @override
+  String get memoryFactKept =>
+      'Dipelajari dari catatanmu · ada di memori, bisa dihapus di sini';
+
+  @override
   String get settingsMentorSaveButton => 'Pilih gaya';
 
   @override
@@ -8958,7 +8981,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String healthConnectBody(String source) {
-    return 'Baca langkah, tidur, detak jantung, dan latihan yang Anda izinkan dari $source. Anda mengendalikan akses di pengaturan kesehatan perangkat.';
+    return 'Baca langkah, tidur, dan latihan yang Anda izinkan dari $source. Anda mengendalikan akses di pengaturan kesehatan perangkat.';
   }
 
   @override
@@ -17069,6 +17092,34 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String storyAssetThingTitle(String name) {
+    return 'Barang baru: $name';
+  }
+
+  @override
+  String storyAssetWarrantyTitle(String name, String date) {
+    return 'Garansi $name sampai $date';
+  }
+
+  @override
+  String storyAssetReminderTitle(String name, String due) {
+    return 'Pengingat untuk $name: $due';
+  }
+
+  @override
+  String get storyAssetChooseThing =>
+      'Barangmu yang mana? Tidak ada yang disimpan sampai kamu memilih satu.';
+
+  @override
+  String get storyAssetNoThing =>
+      'Tidak ada barangmu yang cocok. Tambahkan barangnya dulu; tidak ada yang disimpan.';
+
+  @override
+  String storyAssetOneReminder(String name) {
+    return '$name sudah punya pengingat ini. Ganti tanggalnya atau simpan; yang kedua tidak dibuat.';
+  }
+
+  @override
   String get storyStudyTypeCourse => 'Kursus';
 
   @override
@@ -17236,4 +17287,15 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get recordsPdfScriptNote =>
       'Sebagian teks memakai aksara yang tidak dapat digambar PDF ini. Ekspor ZIP yang mudah dibaca memuatnya dengan tepat.';
+
+  @override
+  String searchTabRecords(int count) {
+    return 'Riwayat ($count)';
+  }
+
+  @override
+  String get searchRecordGone => 'Catatan ini tidak dapat ditampilkan lagi.';
+
+  @override
+  String get searchRecordRelated => 'Catatan terkait';
 }

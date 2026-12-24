@@ -68,7 +68,21 @@ class MemoryFact {
   /// derived again; never shown, never purged, removed by a full wipe.
   final bool rejectionMarker;
 
+  /// L2-099: a relation the numbers carry, offered to the person and not
+  /// kept yet. It is not memory: never in a prompt or a notice. A derived
+  /// fact without the flag (also every one 1.6.1 wrote) is kept.
+  final bool pending;
+
+  /// L2-099: a kept relation the numbers no longer carry. It stays visible
+  /// and erasable, marked as such, and is no longer used.
+  final bool unsupported;
+
   bool get isDerived => derivedKey != null;
+
+  /// L2-099: may this fact be used (prompt, notice)? A user's own fact
+  /// always; a derived one only when the person kept it and the numbers
+  /// still carry it.
+  bool get inUse => !deleted && !pending && !unsupported;
 
   const MemoryFact({
     required this.id,
@@ -86,6 +100,8 @@ class MemoryFact {
     this.positive,
     this.evicted = false,
     this.rejectionMarker = false,
+    this.pending = false,
+    this.unsupported = false,
   });
 
   /// The content-free marker that replaces a rejected derived tombstone.
@@ -125,6 +141,8 @@ class MemoryFact {
       positive: raw['positive'] as bool?,
       evicted: (raw['evicted'] as bool?) ?? false,
       rejectionMarker: (raw['rejectionMarker'] as bool?) ?? false,
+      pending: raw['pending'] == true,
+      unsupported: raw['unsupported'] == true,
     );
   }
 
@@ -144,6 +162,8 @@ class MemoryFact {
     if (positive != null) 'positive': positive,
     if (evicted) 'evicted': true,
     if (rejectionMarker) 'rejectionMarker': true,
+    if (pending) 'pending': true,
+    if (unsupported) 'unsupported': true,
   };
 
   MemoryFact copyWith({
@@ -154,6 +174,8 @@ class MemoryFact {
     bool? deleted,
     String? deletedAt,
     bool? evicted,
+    bool? pending,
+    bool? unsupported,
   }) {
     return MemoryFact(
       id: id,
@@ -171,6 +193,8 @@ class MemoryFact {
       positive: positive,
       evicted: evicted ?? this.evicted,
       rejectionMarker: rejectionMarker,
+      pending: pending ?? this.pending,
+      unsupported: unsupported ?? this.unsupported,
     );
   }
 }

@@ -246,17 +246,20 @@ List<int> _publicKeyBytes(String? text) {
   }
 }
 
-SyncRecoveryContext _context(PairingSessionRow row, String approverDeviceId) =>
-    SyncRecoveryContext(
-      accountBinding: row.userId,
-      sourceDeviceId: approverDeviceId,
-      recipientDeviceId: row.requesterDeviceId,
-      generation: _pairingGeneration,
-      keyVersion: SyncRootGate.keyVersion,
-      sessionId: row.id,
-      recipientPublicKeyDigest: row.requesterKeyDigestB64!,
-      expiresAt: row.expiresAt,
-    );
+SyncRecoveryContext _context(
+  PairingSessionRow row,
+  String approverDeviceId,
+  int keyVersion,
+) => SyncRecoveryContext(
+  accountBinding: row.userId,
+  sourceDeviceId: approverDeviceId,
+  recipientDeviceId: row.requesterDeviceId,
+  generation: _pairingGeneration,
+  keyVersion: keyVersion,
+  sessionId: row.id,
+  recipientPublicKeyDigest: row.requesterKeyDigestB64!,
+  expiresAt: row.expiresAt,
+);
 
 /// A request of this (new) device. It holds the private half of a key pair
 /// made for this request only and kept in memory only.
@@ -372,7 +375,7 @@ final class SyncPairing {
     required String userId,
     required String deviceId,
   }) async {
-    if (await _store.readHeld(userId, SyncRootGate.keyVersion) != null) {
+    if (await _store.readHeld(userId, await _currentVersion(userId)) != null) {
       throw const PairingRefused(PairingRefusal.repeated);
     }
     final pair = await _newKeyPair();
@@ -416,10 +419,13 @@ final class SyncPairing {
   Future<PairingProgress> complete(PairingRequest request) async {
     if (request._finished) throw const PairingRefused(PairingRefusal.repeated);
     final userId = request._userId;
-    if (await _store.readHeld(userId, SyncRootGate.keyVersion) != null) {
+    // L2-124: the newest root of the account is the one to receive; a device
+    // that holds an older one keeps it for the records written under it.
+    final version = await _currentVersion(userId);
+    if (await _store.readHeld(userId, version) != null) {
       throw const PairingRefused(PairingRefusal.repeated);
     }
-    if (request._useSent && await _installPending(request)) {
+    if (request._useSent && await _installPending(request, version)) {
       return PairingProgress.paired;
     }
     var row = await _readRequest(request);
@@ -471,7 +477,7 @@ final class SyncPairing {
     final sealed = row.sealedB64;
     if (sealed == null) throw const PairingRefused(PairingRefusal.used);
     final parts = decodePairingMessage(sealed);
-    final context = _context(row, request._approverDeviceId!);
+    final context = _context(row, request._approverDeviceId!, version);
     final shared = await _x25519.sharedSecretKey(
       keyPair: request._keyPair,
       remotePublicKey: SimplePublicKey(
@@ -500,9 +506,9 @@ final class SyncPairing {
     final check = await syncRootKeyCheck(
       root,
       userId: userId,
-      keyVersion: SyncRootGate.keyVersion,
+      keyVersion: version,
     );
-    final claim = await _rootServer.readClaim(userId, SyncRootGate.keyVersion);
+    final claim = await _rootServer.readClaim(userId, version);
     if (claim == null || claim != check) {
       throw const PairingRefused(PairingRefusal.changed);
     }
@@ -513,31 +519,32 @@ final class SyncPairing {
     // device reads or removes the pending key meanwhile.
     return SyncRootGate.inTurn(_store, userId, () async {
       // Another poll of the same request may have finished meanwhile.
-      if (request._finished ||
-          await _store.readHeld(userId, SyncRootGate.keyVersion) != null) {
+      if (request._finished || await _store.readHeld(userId, version) != null) {
         throw const PairingRefused(PairingRefusal.repeated);
       }
       // A poll before this one sent the use: its pending key is the one to
       // install, never to replace or remove.
       if (request._useSent) {
-        if (await _installPendingNow(request)) return PairingProgress.paired;
+        if (await _installPendingNow(request, version)) {
+          return PairingProgress.paired;
+        }
         throw PairingRefused(await _whyNotOpen(request.sessionId));
       }
       checkCurrent();
-      await _store.keepPending(userId, SyncRootGate.keyVersion, root);
+      await _store.keepPending(userId, version, root);
       request._useSent = true;
       if (!await _server.consume(request.sessionId)) {
         checkCurrent();
-        await _store.deletePending(userId, SyncRootGate.keyVersion);
+        await _store.deletePending(userId, version);
         throw PairingRefused(await _whyNotOpen(request.sessionId));
       }
       request._finished = true;
       checkCurrent();
-      await _store.activate(userId, SyncRootGate.keyVersion, root);
+      await SyncRootGate.place(_store, userId, version, root);
       checkCurrent();
-      await _store.writeConfirmed(userId, SyncRootGate.keyVersion, check);
+      await _store.writeConfirmed(userId, version, check);
       checkCurrent();
-      await _store.deletePending(userId, SyncRootGate.keyVersion);
+      await _store.deletePending(userId, version);
       return PairingProgress.paired;
     });
   }
@@ -545,34 +552,34 @@ final class SyncPairing {
   /// After a use whose answer was lost: the pending key is installed when it
   /// is the account's root (it was sealed to the key this device held in
   /// memory only). False when there is none or it does not fit the claim.
-  Future<bool> _installPending(PairingRequest request) => SyncRootGate.inTurn(
-    _store,
-    request._userId,
-    () => _installPendingNow(request),
-  );
+  Future<bool> _installPending(PairingRequest request, int version) =>
+      SyncRootGate.inTurn(
+        _store,
+        request._userId,
+        () => _installPendingNow(request, version),
+      );
 
   /// [_installPending] inside the turn that is already held.
-  Future<bool> _installPendingNow(PairingRequest request) async {
+  Future<bool> _installPendingNow(PairingRequest request, int version) async {
     final userId = request._userId;
     {
-      final pending = await _store.readPending(userId, SyncRootGate.keyVersion);
+      final pending = await _store.readPending(userId, version);
       if (pending == null) return false;
       final check = await syncRootKeyCheck(
         pending,
         userId: userId,
-        keyVersion: SyncRootGate.keyVersion,
+        keyVersion: version,
       );
-      if (await _rootServer.readClaim(userId, SyncRootGate.keyVersion) !=
-          check) {
+      if (await _rootServer.readClaim(userId, version) != check) {
         return false;
       }
       request._finished = true;
       checkCurrent();
-      await _store.activate(userId, SyncRootGate.keyVersion, pending);
+      await SyncRootGate.place(_store, userId, version, pending);
       checkCurrent();
-      await _store.writeConfirmed(userId, SyncRootGate.keyVersion, check);
+      await _store.writeConfirmed(userId, version, check);
       checkCurrent();
-      await _store.deletePending(userId, SyncRootGate.keyVersion);
+      await _store.deletePending(userId, version);
       return true;
     }
   }
@@ -694,9 +701,9 @@ final class SyncPairing {
     final SyncRecoveryWrapper wrapper;
     try {
       wrapper = await _protocol.wrapRootKey(
-        rootKey: root,
+        rootKey: root.key,
         proof: SyncRecoveryProof.pairedDevice(shared),
-        context: _context(row, offer._ownId),
+        context: _context(row, offer._ownId, root.version),
         now: _clock(),
       );
     } on SyncRecoveryRejected {
@@ -709,11 +716,16 @@ final class SyncPairing {
     if (!approved) throw PairingRefused(await _whyNotApproved(row.id));
   }
 
-  Future<SecretKey> _confirmedRoot(String userId) => SyncRootGate(
+  Future<SyncRoot> _confirmedRoot(String userId) => SyncRootGate(
     server: _rootServer,
     store: _store,
     checkCurrent: checkCurrent,
-  ).rootKey(userId);
+  ).root(userId);
+
+  /// The version of the account's newest root; 1 while it has none.
+  Future<int> _currentVersion(String userId) async =>
+      (await _rootServer.readCurrentClaim(userId))?.version ??
+      SyncRootGate.keyVersion;
 
   /// The row of [offer], refused unless it still carries this device's own
   /// answer and is neither approved, used nor ended.

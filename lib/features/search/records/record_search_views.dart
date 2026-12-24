@@ -1,0 +1,213 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
+
+import 'package:lifeos/core/search/search_index.dart';
+import 'package:lifeos/core/search/search_plan.dart';
+import 'package:lifeos/domain/registry/kind_registry.dart';
+import 'package:lifeos/features/search/records/record_search_providers.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/shared/design/life_kit.dart';
+import 'package:lifeos/shared/design/life_strings.dart';
+import 'package:lifeos/shared/design/life_strings_varlik_a.dart';
+import 'package:lifeos/shared/design/tokens.dart';
+
+/// Route of the view a hit opens.
+String recordSearchPath(String id) =>
+    '/search/record/${Uri.encodeComponent(id)}';
+
+String _day(BuildContext context, int day) {
+  final date = DateTime(day ~/ 10000, day ~/ 100 % 100, day % 100);
+  return DateFormat.yMMMd(
+    Localizations.localeOf(context).toString(),
+  ).format(date);
+}
+
+IconData _kindIcon(String kind) => switch (kind) {
+  kKindMeasurement => Icons.favorite_outline,
+  kKindMovement => Icons.payments_outlined,
+  kKindAsset => Icons.account_balance_wallet_outlined,
+  kKindMemory => Icons.auto_stories_outlined,
+  kKindIntent => Icons.flag_outlined,
+  _ => Icons.event_note_outlined,
+};
+
+IconData _entityIcon(String entity) => switch (entity.split(':').first) {
+  'person' => Icons.person_outline,
+  'asset' => Icons.directions_car_outlined,
+  'course' => Icons.school_outlined,
+  'goal' => Icons.flag_outlined,
+  _ => Icons.repeat,
+};
+
+/// The records tab of the search screen: chips for the areas that are on and
+/// the memory, then the hits. Shows only hits; never a number of hidden ones.
+class RecordSearchTab extends ConsumerWidget {
+  const RecordSearchTab({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    final s = LifeStrings.of(context);
+    final p = LifePalette.of(context);
+    final chosen = ref.watch(recordFiltersProvider);
+    final on = ref.watch(searchAreasOnProvider).asData?.value ?? 0;
+    final hits = ref.watch(recordHitsProvider);
+    final filters = ref.read(recordFiltersProvider.notifier);
+    Widget chip(String label, bool selected, VoidCallback onTap) =>
+        LifeChip(label: label, selected: selected, onTap: onTap);
+    final areaChips = [
+      (SearchSensitive.health, l10n.lifeModuleHealth),
+      (SearchSensitive.finance, l10n.lifeModuleFinance),
+      (SearchSensitive.relationships, l10n.settingsMemoryCategoryRelationships),
+    ];
+    Widget note(String text) => LifeCard(
+      child: Text(
+        text,
+        style: LifeType.body(context).copyWith(color: p.inkSecondary),
+      ),
+    );
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+      children: [
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final (bit, label) in areaChips)
+              // An area that is off has no chip: nothing of it can be found.
+              if (on & bit != 0)
+                chip(
+                  label,
+                  chosen.areas & bit != 0,
+                  () => filters.toggleArea(bit),
+                ),
+            chip(
+              l10n.settingsRowMemoryTitle,
+              chosen.memoryOnly,
+              filters.toggleMemory,
+            ),
+            if (chosen.entity != null)
+              LifeChip(
+                label: l10n.searchRecordRelated,
+                icon: _entityIcon(chosen.entity!),
+                selected: true,
+                onTap: () => filters.setEntity(null),
+              ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        ...hits.when(
+          loading: () => [
+            Center(child: CircularProgressIndicator(color: p.accent)),
+          ],
+          // A failed search shows no detail: it could carry record words.
+          error: (_, _) => [note(l10n.searchNoResultsMessage)],
+          data: (items) {
+            if (items.isEmpty) return [note(l10n.searchNoResultsMessage)];
+            return [
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Text(
+                  s.searchResultCount(items.length),
+                  style: LifeType.caption(
+                    context,
+                  ).copyWith(color: p.inkSecondary),
+                ),
+              ),
+              LifeCard(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Column(
+                  children: [
+                    for (var i = 0; i < items.length; i++)
+                      _hitRow(context, items[i], i < items.length - 1),
+                  ],
+                ),
+              ),
+            ];
+          },
+        ),
+      ],
+    );
+  }
+
+  Widget _hitRow(BuildContext context, SearchHit hit, bool divider) => LifeRow(
+    key: ValueKey('record-hit-${hit.ref}'),
+    title: _day(context, hit.day),
+    subtitle: hit.body,
+    trailing: Icon(_kindIcon(hit.kind), size: 18),
+    divider: divider,
+    onTap: () => context.push(recordSearchPath(hit.ref)),
+  );
+}
+
+/// The record a hit opens, read again from the records now. Gone, of another
+/// owner or of an area that is off: one plain line, nothing of the record.
+class RecordSearchView extends ConsumerWidget {
+  const RecordSearchView({super.key, required this.id});
+
+  final String id;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    final p = LifePalette.of(context);
+    final record = ref.watch(openedRecordProvider(id));
+    Widget gone() => LifeCard(
+      child: Text(
+        l10n.searchRecordGone,
+        style: LifeType.body(context).copyWith(color: p.inkSecondary),
+      ),
+    );
+    return LifeScreenScaffold(
+      title: l10n.searchTitle,
+      showBack: true,
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
+        children: record.when(
+          loading: () => [
+            Center(child: CircularProgressIndicator(color: p.accent)),
+          ],
+          error: (_, _) => [gone()],
+          data: (hit) => hit == null
+              ? [gone()]
+              : [
+                  LifeCard(
+                    title: _day(context, hit.day),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Icon(_kindIcon(hit.kind), size: 20),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: SelectableText(
+                            hit.body,
+                            style: LifeType.body(context),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  for (final entity in hit.entities)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 12),
+                      child: LifeChip(
+                        key: ValueKey('record-entity-$entity'),
+                        label: l10n.searchRecordRelated,
+                        icon: _entityIcon(entity),
+                        selected: false,
+                        onTap: () {
+                          ref
+                              .read(recordFiltersProvider.notifier)
+                              .setEntity(entity);
+                          context.pop();
+                        },
+                      ),
+                    ),
+                ],
+        ),
+      ),
+    );
+  }
+}

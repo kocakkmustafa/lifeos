@@ -724,21 +724,45 @@ void main() {
     test('a key that is not the root of the account: refused', () async {
       // An old phone that holds another key (it never was the account's root,
       // or a session token was used to answer): its key never gets in.
+      final liarCheck = await syncRootKeyCheck(
+        SecretKey(_root(2)),
+        userId: _user,
+        keyVersion: 1,
+      );
       final liar = MemoryKeyStore()
         ..held = _root(2)
         ..marker = true
-        ..confirmed = await syncRootKeyCheck(
-          SecretKey(_root(2)),
-          userId: _user,
-          keyVersion: 1,
-        );
+        ..confirmed = liarCheck;
+      // L2-124: its own root gate asks the server which root is the newest,
+      // so an honest server already stops it before it answers.
       final request = await pairing(
         newPhone,
       ).request(userId: _user, deviceId: 'new-phone');
-      final offer = await answerOf(request, store: liar);
+      await expectLater(
+        answerOf(request, store: liar),
+        throwsA(isA<SyncRootConflict>()),
+      );
+      // A server that lies to the old phone (or a changed app): the new phone
+      // still refuses the key, by the claim it reads itself.
+      final lying = SyncPairing(
+        server: server,
+        rootServer: FakeRootServer()..claim = liarCheck,
+        store: liar,
+        clock: () => now,
+        checkCurrent: () {},
+      );
+      final offer = await lying.answer(
+        userId: _user,
+        sessionId: request.sessionId,
+        ownDeviceId: 'old-phone',
+      );
       await pairing(newPhone).complete(request);
-      await pairing(liar).look(offer, userId: _user);
-      await yes(offer, store: liar);
+      await lying.look(offer, userId: _user);
+      await lying.approve(
+        offer,
+        userId: _user,
+        confirmedCode: offer.comparisonCode ?? '',
+      );
       await expectLater(
         pairing(newPhone).complete(request),
         refused(PairingRefusal.changed),

@@ -41,10 +41,16 @@ List<MemoryFact> deriveInsightFacts(
   required Set<String> enabledSensitive,
   required DateTime now,
   int max = kMaxDerivedFacts,
+  Set<String> decided = const {},
 }) {
   final out = <MemoryFact>[];
+  // L2-099: [max] limits what is new; a relation the person already decided
+  // on (kept, or said no to) is always let through, so new offers never
+  // make a kept one look unsupported.
+  var fresh = 0;
   for (final ins in insights) {
-    if (out.length >= max) break;
+    final isDecided = decided.contains(derivedFactId(ins.key));
+    if (!isDecided && fresh >= max) continue;
     // FDR + gecikme kapısından geçmeyen (ya da güveni hesaplanmamış) ilişki
     // olgu olmaz: hafızaya, isteme ve mentör bildirimine girmez. Önceden
     // türetilmiş olgusu syncDerived'da kümenin dışında kaldığı için silinir.
@@ -64,6 +70,7 @@ List<MemoryFact> deriveInsightFacts(
       final n => ', $n days later',
     };
     final dir = ins.r >= 0 ? 'higher' : 'lower';
+    if (!isDecided) fresh++;
     out.add(
       MemoryFact(
         id: derivedFactId(ins.key),
@@ -146,6 +153,7 @@ bool waitsForAnswer(
   required Set<String> enabledSensitive,
   required Set<String> unanswered,
   required DateTime now,
+  Set<String> decided = const {},
 }) {
   if (!learning) return null;
   final heldIds = heldInsightFactIds(
@@ -160,6 +168,7 @@ bool waitsForAnswer(
       domains: domains,
       enabledSensitive: enabledSensitive,
       now: now,
+      decided: decided,
     ),
     hold: (f) =>
         heldIds.contains(f.id) ||

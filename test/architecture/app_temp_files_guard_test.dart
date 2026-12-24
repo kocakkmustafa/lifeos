@@ -101,7 +101,6 @@ const Set<String> _noUserFiles = {
   'flutter_secure_storage_darwin',
   'freezed_annotation',
   'go_router',
-  'google_fonts',
   'health',
   'hive_ce',
   'hive_ce_flutter',

@@ -6329,6 +6329,26 @@ class AppLocalizationsJa extends AppLocalizations {
   String get memoryAddedUndo => '取り消す';
 
   @override
+  String memoryProposalLine(String sentence) {
+    return 'メモリーに残しますか？$sentence';
+  }
+
+  @override
+  String get memoryProposalKeep => '残す';
+
+  @override
+  String get memoryProposalNo => 'いいえ';
+
+  @override
+  String get memoryFactPending => '提案中。残すまでメモリーには入りません';
+
+  @override
+  String get memoryFactUnsupported => '数値がもう裏付けていません · 使用していません';
+
+  @override
+  String get memoryFactKept => 'あなたの記録から学習 · 記憶にあります。ここで削除できます';
+
+  @override
   String get settingsMentorSaveButton => '話し方を選択';
 
   @override
@@ -8703,7 +8723,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String healthConnectBody(String source) {
-    return '$sourceから、許可した歩数、睡眠、心拍数、運動のデータを読み取ります。アクセス権は端末のヘルスケア設定で管理できます。';
+    return '$sourceから、許可した歩数、睡眠、運動のデータを読み取ります。アクセス権は端末のヘルスケア設定で管理できます。';
   }
 
   @override
@@ -16500,6 +16520,32 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String storyAssetThingTitle(String name) {
+    return '新しい持ち物: $name';
+  }
+
+  @override
+  String storyAssetWarrantyTitle(String name, String date) {
+    return '$name の保証は $date まで';
+  }
+
+  @override
+  String storyAssetReminderTitle(String name, String due) {
+    return '$name のリマインダー: $due';
+  }
+
+  @override
+  String get storyAssetChooseThing => 'どの持ち物ですか?選ぶまで何も保存されません。';
+
+  @override
+  String get storyAssetNoThing => '合う持ち物がありません。先に持ち物を追加してください。何も保存されていません。';
+
+  @override
+  String storyAssetOneReminder(String name) {
+    return '$name にはこのリマインダーがすでにあります。日付を置き換えるか、そのままにしてください。2つ目は作成されません。';
+  }
+
+  @override
   String get storyStudyTypeCourse => '講座';
 
   @override
@@ -16655,4 +16701,15 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get recordsPdfScriptNote =>
       '一部のテキストはこのPDFで描画できない文字を使っています。読みやすいZIPエクスポートにはそのまま入っています。';
+
+  @override
+  String searchTabRecords(int count) {
+    return '履歴（$count）';
+  }
+
+  @override
+  String get searchRecordGone => 'この記録はもう表示できません。';
+
+  @override
+  String get searchRecordRelated => '関連する記録';
 }

@@ -2486,6 +2486,12 @@
   "onThisDayShowFeelings": "Tampilkan perasaanku hari itu",
   "memoryAddedLine": "Ditambahkan ke memori: {sentence}",
   "memoryAddedUndo": "Urungkan",
+  "memoryProposalLine": "Simpan di memori? {sentence}",
+  "memoryProposalKeep": "Simpan",
+  "memoryProposalNo": "Tidak",
+  "memoryFactPending": "Diusulkan, belum di memori sampai kamu menyimpannya",
+  "memoryFactUnsupported": "Angka tidak lagi mendukung ini · tidak dipakai",
+  "memoryFactKept": "Dipelajari dari catatanmu · ada di memori, bisa dihapus di sini",
   "settingsMentorSaveButton": "Pilih gaya",
   "settingsMentorSectionLabel": "PERSONA MENTOR",
   "settingsMentorIntroQuote": "Pilih nada. Contoh di bawah menunjukkan setiap gaya.",
@@ -3596,7 +3602,7 @@
   "twinStateDormant": "Saya di sini, saya akan menunggu. Kembalilah saat Anda siap.",
   "twinLabel": "KEMBARAN DIGITAL ANDA",
   "healthConnectTitle": "Hubungkan data kesehatan Anda",
-  "healthConnectBody": "Baca langkah, tidur, detak jantung, dan latihan yang Anda izinkan dari {source}. Anda mengendalikan akses di pengaturan kesehatan perangkat.",
+  "healthConnectBody": "Baca langkah, tidur, dan latihan yang Anda izinkan dari {source}. Anda mengendalikan akses di pengaturan kesehatan perangkat.",
   "@healthConnectBody": {
     "placeholders": {
       "source": {
@@ -7020,6 +7026,12 @@
   "storyPortfolioToldValue": "Ini jumlah yang kamu sebutkan. LifeOS tidak mencari harga pasar apa pun.",
   "storyPortfolioOtherCurrency": "Portofoliomu disimpan dalam {currency}. Berikan jumlahnya dalam {currency}; tidak ada yang dikonversi.",
   "storyPortfolioExists": "{name} sudah ada di portofoliomu. Ganti dengan yang kamu sebutkan atau simpan; yang kedua tidak dibuat.",
+  "storyAssetThingTitle": "Barang baru: {name}",
+  "storyAssetWarrantyTitle": "Garansi {name} sampai {date}",
+  "storyAssetReminderTitle": "Pengingat untuk {name}: {due}",
+  "storyAssetChooseThing": "Barangmu yang mana? Tidak ada yang disimpan sampai kamu memilih satu.",
+  "storyAssetNoThing": "Tidak ada barangmu yang cocok. Tambahkan barangnya dulu; tidak ada yang disimpan.",
+  "storyAssetOneReminder": "{name} sudah punya pengingat ini. Ganti tanggalnya atau simpan; yang kedua tidak dibuat.",
   "storyStudyTypeCourse": "Kursus",
   "storyStudyTypeBook": "Buku",
   "storyStudyNameTooLong": "Nama ini terlalu panjang. Gunakan paling banyak 80 karakter.",
@@ -7067,5 +7079,8 @@
   "recordsPdfIncomplete": "Jenis ini tidak dapat dibaca dan tidak ada di file ini:",
   "recordsPdfYes": "ya",
   "recordsPdfNo": "tidak",
-  "recordsPdfScriptNote": "Sebagian teks memakai aksara yang tidak dapat digambar PDF ini. Ekspor ZIP yang mudah dibaca memuatnya dengan tepat."
+  "recordsPdfScriptNote": "Sebagian teks memakai aksara yang tidak dapat digambar PDF ini. Ekspor ZIP yang mudah dibaca memuatnya dengan tepat.",
+  "searchTabRecords": "Riwayat ({count})",
+  "searchRecordGone": "Catatan ini tidak dapat ditampilkan lagi.",
+  "searchRecordRelated": "Catatan terkait"
 }

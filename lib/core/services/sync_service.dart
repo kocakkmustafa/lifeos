@@ -1261,13 +1261,15 @@ class SyncService {
     // LIFE-217 / L2-123: kök anahtar yalnız SyncRootGate'ten gelir. Sunucu
     // hesabın kökünü, kaydını ya da sarmalını bilip cihazda o anahtar yoksa
     // `SyncRootNeedsPairing`: hiçbir şey yazılmaz, yeni kök üretilmez.
-    final key = await SyncRootGate(
+    // L2-124: records are written under the version of the newest root.
+    final root = await SyncRootGate(
       server: SupabaseSyncRootServer(
         lifetime.client,
         checkCurrent: lifetime.checkCurrent,
       ),
       runWrite: lifetime.local,
-    ).rootKey(userId);
+    ).root(userId);
+    final key = root.key;
     lifetime.checkCurrent();
     var cursor = EncryptedPushCursorState(maxAcceptedAtEpochMs: lastSync);
 
@@ -1286,7 +1288,7 @@ class SyncService {
           recordType: 'tracker',
           id: t.id,
           schemaVersion: 1,
-          keyVersion: SyncKeyService.currentKeyVersion,
+          keyVersion: root.version,
           updatedAt: DateTime.fromMillisecondsSinceEpoch(t.updatedAtEpochMs),
         ),
         deviceId: t.deviceId ?? deviceId,
@@ -1326,7 +1328,7 @@ class SyncService {
           recordType: 'entry',
           id: e.id,
           schemaVersion: 1,
-          keyVersion: SyncKeyService.currentKeyVersion,
+          keyVersion: root.version,
           updatedAt: DateTime.fromMillisecondsSinceEpoch(e.updatedAtEpochMs),
         ),
         deviceId: e.deviceId ?? deviceId,
@@ -1368,7 +1370,7 @@ class SyncService {
           recordType: 'plan',
           id: plan.id,
           schemaVersion: 1,
-          keyVersion: SyncKeyService.currentKeyVersion,
+          keyVersion: root.version,
           updatedAt: DateTime.fromMillisecondsSinceEpoch(plan.updatedAtEpochMs),
         ),
         deviceId: plan.deviceId ?? deviceId,
@@ -1416,7 +1418,7 @@ class SyncService {
           recordType: 'tombstone',
           id: id,
           schemaVersion: 1,
-          keyVersion: SyncKeyService.currentKeyVersion,
+          keyVersion: root.version,
           updatedAt: deletedAtInstant,
         ),
         deviceId: authorDeviceId,
