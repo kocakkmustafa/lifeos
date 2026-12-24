@@ -16724,6 +16724,35 @@ class AppLocalizationsTr extends AppLocalizations {
   String get storyOriginUnconfirmed => 'Sorulmadan kaydedildi';
 
   @override
+  String get storyRoutineStateDone => 'Yapıldı';
+
+  @override
+  String get storyRoutineStateSkipped => 'Atlandı';
+
+  @override
+  String get storyRoutineFreqDaily => 'Her gün';
+
+  @override
+  String get storyRoutineFreqWeekdays => 'Hafta içi';
+
+  @override
+  String get storyRoutineFreqDays => 'Belirli günler';
+
+  @override
+  String get storyRoutineMinutesRange =>
+      'Dakika, 1 ile 1440 arasında tam sayı olmalı.';
+
+  @override
+  String get storyRoutineTimeNotATime => 'Bu bir saat değil.';
+
+  @override
+  String get storyRoutineDaysAsked => 'Hangi günler?';
+
+  @override
+  String get storyRoutineWhich =>
+      'Hangi rutin? Seninkilerden hiçbiri bu sözlerle eşleşmedi.';
+
+  @override
   String get stripSave => 'Kaydet';
 
   @override
@@ -17253,6 +17282,11 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get searchRecordRelated => 'İlgili kayıtlar';
+
+  @override
+  String searchAnswerTotal(String amount) {
+    return 'Bu kayıtların toplamı: $amount';
+  }
 
   @override
   String get storyHistoryOpen => 'Sözlerinden kaydedilenler';

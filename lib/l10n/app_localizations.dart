@@ -29421,6 +29421,60 @@ abstract class AppLocalizations {
   /// **'Saved without asking'**
   String get storyOriginUnconfirmed;
 
+  /// Routine kind of the story strip: storyRoutineStateDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get storyRoutineStateDone;
+
+  /// Routine kind of the story strip: storyRoutineStateSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Skipped'**
+  String get storyRoutineStateSkipped;
+
+  /// Routine kind of the story strip: storyRoutineFreqDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'Every day'**
+  String get storyRoutineFreqDaily;
+
+  /// Routine kind of the story strip: storyRoutineFreqWeekdays.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekdays'**
+  String get storyRoutineFreqWeekdays;
+
+  /// Routine kind of the story strip: storyRoutineFreqDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Certain days'**
+  String get storyRoutineFreqDays;
+
+  /// Routine kind of the story strip: storyRoutineMinutesRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Minutes must be a whole number from 1 to 1440.'**
+  String get storyRoutineMinutesRange;
+
+  /// Routine kind of the story strip: storyRoutineTimeNotATime.
+  ///
+  /// In en, this message translates to:
+  /// **'That is not a time of day.'**
+  String get storyRoutineTimeNotATime;
+
+  /// Routine kind of the story strip: storyRoutineDaysAsked.
+  ///
+  /// In en, this message translates to:
+  /// **'Which days?'**
+  String get storyRoutineDaysAsked;
+
+  /// Routine kind of the story strip: storyRoutineWhich.
+  ///
+  /// In en, this message translates to:
+  /// **'Which routine? None of yours matched these words.'**
+  String get storyRoutineWhich;
+
   /// Confirm strip: button that saves exactly this one item.
   ///
   /// In en, this message translates to:
@@ -30260,6 +30314,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Related records'**
   String get searchRecordRelated;
+
+  /// Sum of the found records, computed again from them; amount is a formatted money value.
+  ///
+  /// In en, this message translates to:
+  /// **'Total of these records: {amount}'**
+  String searchAnswerTotal(String amount);
 
   /// Button on a saved record that opens the list of what the story saved from the person's words.
   ///

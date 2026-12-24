@@ -16995,6 +16995,35 @@ class AppLocalizationsFr extends AppLocalizations {
   String get storyOriginUnconfirmed => 'Enregistré sans demander';
 
   @override
+  String get storyRoutineStateDone => 'Fait';
+
+  @override
+  String get storyRoutineStateSkipped => 'Ignoré';
+
+  @override
+  String get storyRoutineFreqDaily => 'Tous les jours';
+
+  @override
+  String get storyRoutineFreqWeekdays => 'En semaine';
+
+  @override
+  String get storyRoutineFreqDays => 'Certains jours';
+
+  @override
+  String get storyRoutineMinutesRange =>
+      'Les minutes doivent être un nombre entier de 1 à 1440.';
+
+  @override
+  String get storyRoutineTimeNotATime => 'Ce n\'est pas une heure.';
+
+  @override
+  String get storyRoutineDaysAsked => 'Quels jours ?';
+
+  @override
+  String get storyRoutineWhich =>
+      'Quelle routine ? Aucune des tiennes ne correspond à ces mots.';
+
+  @override
   String get stripSave => 'Enregistrer';
 
   @override
@@ -17530,6 +17559,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get searchRecordRelated => 'Enregistrements liés';
+
+  @override
+  String searchAnswerTotal(String amount) {
+    return 'Total de ces entrées : $amount';
+  }
 
   @override
   String get storyHistoryOpen => 'Enregistré à partir de vos mots';

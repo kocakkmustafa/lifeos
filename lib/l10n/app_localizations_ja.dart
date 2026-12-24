@@ -16296,6 +16296,33 @@ class AppLocalizationsJa extends AppLocalizations {
   String get storyOriginUnconfirmed => '確認なしで保存されました';
 
   @override
+  String get storyRoutineStateDone => '完了';
+
+  @override
+  String get storyRoutineStateSkipped => 'スキップ';
+
+  @override
+  String get storyRoutineFreqDaily => '毎日';
+
+  @override
+  String get storyRoutineFreqWeekdays => '平日';
+
+  @override
+  String get storyRoutineFreqDays => '特定の曜日';
+
+  @override
+  String get storyRoutineMinutesRange => '分は1〜1440の整数にしてください。';
+
+  @override
+  String get storyRoutineTimeNotATime => '時刻として読めません。';
+
+  @override
+  String get storyRoutineDaysAsked => 'どの曜日ですか？';
+
+  @override
+  String get storyRoutineWhich => 'どのルーティンですか？あなたのルーティンにこの言葉と合うものはありません。';
+
+  @override
   String get stripSave => '保存';
 
   @override
@@ -16792,6 +16819,11 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get searchRecordRelated => '関連する記録';
+
+  @override
+  String searchAnswerTotal(String amount) {
+    return 'これらの記録の合計：$amount';
+  }
 
   @override
   String get storyHistoryOpen => 'あなたの言葉から保存したもの';

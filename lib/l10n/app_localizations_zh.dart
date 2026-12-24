@@ -16113,6 +16113,33 @@ class AppLocalizationsZh extends AppLocalizations {
   String get storyOriginUnconfirmed => '未经询问直接保存';
 
   @override
+  String get storyRoutineStateDone => '已完成';
+
+  @override
+  String get storyRoutineStateSkipped => '已跳过';
+
+  @override
+  String get storyRoutineFreqDaily => '每天';
+
+  @override
+  String get storyRoutineFreqWeekdays => '工作日';
+
+  @override
+  String get storyRoutineFreqDays => '特定日期';
+
+  @override
+  String get storyRoutineMinutesRange => '分钟必须是 1 到 1440 之间的整数。';
+
+  @override
+  String get storyRoutineTimeNotATime => '这不是一个时间。';
+
+  @override
+  String get storyRoutineDaysAsked => '哪几天？';
+
+  @override
+  String get storyRoutineWhich => '哪个习惯？你的习惯里没有与这些词匹配的。';
+
+  @override
   String get stripSave => '保存';
 
   @override
@@ -16600,6 +16627,11 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get searchRecordRelated => '相关记录';
+
+  @override
+  String searchAnswerTotal(String amount) {
+    return '这些记录的合计：$amount';
+  }
 
   @override
   String get storyHistoryOpen => '从你的话中保存的记录';
@@ -32759,6 +32791,33 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get storyOriginUnconfirmed => '未经询问直接保存';
 
   @override
+  String get storyRoutineStateDone => '已完成';
+
+  @override
+  String get storyRoutineStateSkipped => '已跳过';
+
+  @override
+  String get storyRoutineFreqDaily => '每天';
+
+  @override
+  String get storyRoutineFreqWeekdays => '工作日';
+
+  @override
+  String get storyRoutineFreqDays => '特定日期';
+
+  @override
+  String get storyRoutineMinutesRange => '分钟必须是 1 到 1440 之间的整数。';
+
+  @override
+  String get storyRoutineTimeNotATime => '这不是一个时间。';
+
+  @override
+  String get storyRoutineDaysAsked => '哪几天？';
+
+  @override
+  String get storyRoutineWhich => '哪个习惯？你的习惯里没有与这些词匹配的。';
+
+  @override
   String get stripSave => '保存';
 
   @override
@@ -33246,6 +33305,11 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get searchRecordRelated => '相关记录';
+
+  @override
+  String searchAnswerTotal(String amount) {
+    return '这些记录的合计：$amount';
+  }
 
   @override
   String get storyHistoryOpen => '从你的话中保存的记录';
