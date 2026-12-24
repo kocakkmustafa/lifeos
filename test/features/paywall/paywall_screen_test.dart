@@ -50,7 +50,7 @@ SubscriptionProduct _product(
 }
 
 void main() {
-  // Owner rule 2026-10-23: the paywall promises AI rows only while the AI
+  // Rule 2026-10-23: the paywall promises AI rows only while the AI
   // provider is live; the rest of the comparison is unchanged.
   for (final aiAvailable in [false, true]) {
     testWidgets('AI rows follow provider availability ($aiAvailable)', (
@@ -124,7 +124,7 @@ void main() {
       ),
       findsOneWidget,
     );
-    // 10.7 TR fiyat ilkesi — KURUCU-ONAYLI GENİŞ vaat (2026-07-24):
+    // 10.7 TR fiyat ilkesi — ONAYLI GENİŞ vaat (2026-07-24):
     // "bugün ücretsiz olan, ücretsiz kalır" — K17 fiyat çalışması serbest
     // katmanı DARALTAMAZ. Bu test o vaadin metnini kilitler.
     expect(
