@@ -16721,6 +16721,15 @@ class AppLocalizationsPl extends AppLocalizations {
   String get storyBodyNeck => 'Szyja';
 
   @override
+  String get storyVitalsPulse => 'Tętno';
+
+  @override
+  String get storyVitalsRestingPulse => 'Tętno spoczynkowe';
+
+  @override
+  String get storyVitalsPressure => 'Ciśnienie krwi';
+
+  @override
   String get srcStateNotConnected => 'Nie połączono';
 
   @override

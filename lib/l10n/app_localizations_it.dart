@@ -16746,6 +16746,15 @@ class AppLocalizationsIt extends AppLocalizations {
   String get storyBodyNeck => 'Collo';
 
   @override
+  String get storyVitalsPulse => 'Polso';
+
+  @override
+  String get storyVitalsRestingPulse => 'Polso a riposo';
+
+  @override
+  String get storyVitalsPressure => 'Pressione sanguigna';
+
+  @override
   String get srcStateNotConnected => 'Non collegato';
 
   @override

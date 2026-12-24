@@ -16620,6 +16620,15 @@ class AppLocalizationsHi extends AppLocalizations {
   String get storyBodyNeck => 'गर्दन';
 
   @override
+  String get storyVitalsPulse => 'नाड़ी';
+
+  @override
+  String get storyVitalsRestingPulse => 'आराम के समय नाड़ी';
+
+  @override
+  String get storyVitalsPressure => 'रक्तचाप';
+
+  @override
   String get srcStateNotConnected => 'जुड़ा नहीं है';
 
   @override

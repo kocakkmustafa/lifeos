@@ -53,7 +53,7 @@ final _hive = RegExp(
 );
 final _brain = RegExp(
   r'(?:\b_rows|\bBrainRows\s*\([^()]*\))\s*\.\s*'
-  r'(?:put|insert|deleteIn|deleteEdgesTouching|deleteEdgesInRange|rename|'
+  r'(?:put|insert|deleteIn|deleteEdgesTouching|deleteEdgesInRange|changeId|'
   r'deleteAll)\s*\(',
 );
 final _gate = RegExp(r'\bownedGateWrite\s*<|\bfinanceGateWrite\s*<');

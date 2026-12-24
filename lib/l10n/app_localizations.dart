@@ -29079,6 +29079,24 @@ abstract class AppLocalizations {
   /// **'Neck'**
   String get storyBodyNeck;
 
+  /// Story confirm strip: choice of pulse measure, a pulse (heart rate).
+  ///
+  /// In en, this message translates to:
+  /// **'Pulse'**
+  String get storyVitalsPulse;
+
+  /// Story confirm strip: choice of pulse measure, a resting pulse.
+  ///
+  /// In en, this message translates to:
+  /// **'Resting pulse'**
+  String get storyVitalsRestingPulse;
+
+  /// Story confirm strip: a blood pressure reading (upper and lower number).
+  ///
+  /// In en, this message translates to:
+  /// **'Blood pressure'**
+  String get storyVitalsPressure;
+
   /// L2-151: source status row above the confirm strip.
   ///
   /// In en, this message translates to:

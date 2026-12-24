@@ -33,6 +33,10 @@ const String kSyncErrNeedsPairing = 'needs_pairing';
 
 /// L2-123: this device holds another root key than the one the server knows.
 const String kSyncErrRootConflict = 'root_conflict';
+
+/// L2-124: the server refused a record under a root key that is no longer the
+/// account's current one; this device needs the current root key first.
+const String kSyncErrRootOutdated = 'root_outdated';
 const String kSyncErrUnknown = 'unknown';
 
 /// Diskte kabul edilen kod kümesi (göç: bunun dışındaki ham metin `unknown`).
@@ -50,6 +54,7 @@ const Set<String> kSyncErrorCodes = {
   kSyncErrLegacy,
   kSyncErrNeedsPairing,
   kSyncErrRootConflict,
+  kSyncErrRootOutdated,
   kSyncErrUnknown,
   // Kota yolu zaten sabit sözleşme kodu yazar (sync_quota.dart).
   'sync_quota_exceeded',
@@ -86,9 +91,14 @@ String classifySyncError(Object error) {
 
 String _postgrest(String? code) {
   if (code == null || code.isEmpty) return kSyncErrServer;
-  if (code == '401' || code == 'PGRST301' || code == 'PGRST302') {
+  // LS401: the sign-in was ended or is not one the encrypted sync accepts.
+  if (code == '401' ||
+      code == 'PGRST301' ||
+      code == 'PGRST302' ||
+      code == 'LS401') {
     return kSyncErrAuth;
   }
+  if (code == 'LR004') return kSyncErrRootOutdated;
   if (code == '403' || code == '42501') return kSyncErrForbidden;
   if (code == '408' || code == '57014') return kSyncErrTimeout;
   if (code == '409' ||
