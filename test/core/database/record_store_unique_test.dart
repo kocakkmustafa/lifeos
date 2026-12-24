@@ -95,7 +95,7 @@ void main() {
           .customSelect('PRAGMA user_version')
           .getSingle()
           .then((r) => r.data.values.first),
-      27,
+      db.schemaVersion,
     );
     return db;
   });
