@@ -88,7 +88,8 @@ final _notNow = _words(
   'yemeyeceğim|yer misin|yedin mi|yedi mi|will eat|going to eat|'
   "didn't eat|did not eat|haven't eaten|haven't had|have not eaten|"
   "has not eaten|hadn't eaten|had not eaten|didn't have|did not have|"
-  'never ate|never had|ate nothing|had nothing|skipped|should have|'
+  'never ate|never had|ate nothing|had nothing|skipped|should have eaten|'
+  "should've eaten|should have had|"
   "wish i|i'd eaten|have i|did i|did we|"
   'yedim mi|yedik mi|yaptım mı|yaptık mı|yemedim mi|'
   // Someone else ate: a subject that is not the person.
@@ -120,37 +121,55 @@ final _others = _words(
 );
 
 /// An English eating verb whose subject is not the person ("Ali ate", "the
-/// kids ate", "you ate"): only I or we (or no subject) eat for the person.
+/// kids ate", "you ate"): a pronoun of another, a noun after a determiner,
+/// or a name. Any other word before the verb ("I really ate", "we both
+/// ate", "a burger that had") leaves the person the subject.
 final _enEat = RegExp(
-  "([a-z']+)[\\s]+(?:ate|had|snacked|eaten)(?![a-z])",
-  caseSensitive: false,
+  "(?:([a-zA-Z']+)\\s+)?([a-zA-Z']+)\\s+(?:ate|had|snacked|eaten)(?![a-zA-Z])",
 );
-const _ownSubject = {
+const _otherPronoun = {
+  'he',
+  'she',
+  'they',
+  'you',
+  'everyone',
+  'everybody',
+  'someone',
+  'somebody',
+  'nobody',
+  "he's",
+  "she's",
+  "they've",
+  "you've",
+};
+const _determiner = {'the', 'my', 'his', 'her', 'our', 'their', 'your', 'a'};
+const _ownHead = {
   'i',
   'we',
-  "i've",
-  "we've",
-  'have',
+  'yesterday',
+  'today',
+  'tonight',
+  'then',
+  'finally',
   'also',
   'just',
-  'then',
-  'and',
-  'so',
-  'finally',
-  'already',
-  'today',
-  'yesterday',
-  'tonight',
-  'only',
   'first',
   'later',
-  'quickly',
-  'actually',
+  'so',
+  'and',
+  'already',
+  'only',
   'never',
 };
 bool _otherSubject(String seg) {
   for (final m in _enEat.allMatches(seg)) {
-    if (!_ownSubject.contains(m.group(1)!.toLowerCase())) return true;
+    final word = m.group(2)!, low = word.toLowerCase();
+    final before = m.group(1)?.toLowerCase();
+    if (_ownHead.contains(low) || low.endsWith('ly')) continue;
+    if (_otherPronoun.contains(low)) return true;
+    if (before != null && _determiner.contains(before)) return true;
+    // A name: a capital word that is no word of the person's own.
+    if (word[0] != word[0].toLowerCase()) return true;
   }
   return false;
 }
@@ -180,8 +199,8 @@ final _kcal = RegExp(
 final _grams = RegExp(
   '(?<![\\d.,])($_num)\\s*(?:gram[$_l]*|gr|g)(?![$_l])'
   // Grams of a nutrient are no portion ("40 g protein").
-  '(?!\\s*(?:of\\s+)?(?:protein|karbonhidrat|carb|yağ|fat|şeker|sugar|lif|'
-  'fib))',
+  '(?!\\s*(?:of\\s+)?(?:proteins?|karbonhidrat|carbs?|carbohydrates?|yağ|'
+  'fat|şeker|sugars?|lif|fiber|fibre)(?![$_l]))',
   caseSensitive: false,
 );
 
@@ -505,12 +524,18 @@ class MealKind implements StoryKind, KindDuplicates {
         if (at < 0) {
           out.add(_unplaced(part, ctx));
         } else {
-          final head = run.isNotEmpty || i == 0
+          var head = run.isNotEmpty || i == 0
               ? [
                   ..._foodBefore(part, ctx, (run.firstOrNull ?? (seg, at)).$2),
                   ...run,
                 ]
               : run;
+          // Eating words with a day of their own ("Dün pizza, bugün salata
+          // yedim"): foods of another day before them are not this meal's.
+          if (_dayWords.hasMatch(seg)) {
+            final last = head.lastIndexWhere((h) => _dayWords.hasMatch(h.$1));
+            if (last >= 0) head = head.sublist(last + 1);
+          }
           // "yumurta yedim, 350 kalori": an amount alone after it is its.
           final tail = <(String, int)>[];
           while (i + 1 < segs.length &&
@@ -525,32 +550,43 @@ class MealKind implements StoryKind, KindDuplicates {
           }
           // "kahvaltıda yumurta ve öğle yemeğinde tavuk yedim": a run that
           // names another meal than the eating words is that meal.
-          // The words between them belong to the first named meal
-          // ("kahvaltıda yumurta, peynir ve öğle yemeğinde tavuk": peynir is
-          // breakfast); eating words that name no meal but another time of
-          // the day ("kahvaltıda yumurta, öğlen tavuk yedim") are their own.
-          final own = _mealsIn(seg);
-          var cut = -1;
-          for (var h = head.length - 1; h >= 0; h--) {
-            final named = _mealsIn(head[h].$1);
-            if (named.isEmpty) continue;
-            if (own.isNotEmpty
-                ? !named.containsAll(own)
-                : _dayTime.hasMatch(seg)) {
-              cut = head.length - 1;
+          // The head is split where the named meal changes ("kahvaltıda
+          // yumurta, öğle yemeğinde tavuk ve pilav yedim": two meals); words
+          // between them belong to the meal named before (peynir in
+          // "kahvaltıda yumurta, peynir ve öğle yemeğinde tavuk yedim"). The
+          // last group joins the eating words unless those name another meal
+          // or, naming none, another time of the day ("kahvaltıda yumurta,
+          // öğlen tavuk yedim").
+          final groups = <List<(String, int)>>[];
+          Set<MealTime>? named;
+          for (final h in head) {
+            final m = _mealsIn(h.$1);
+            if (groups.isNotEmpty &&
+                m.isNotEmpty &&
+                named != null &&
+                !named.containsAll(m)) {
+              groups.add([h]);
+              named = m;
+            } else {
+              if (groups.isEmpty) groups.add([]);
+              groups.last.add(h);
+              if (m.isNotEmpty) named ??= m;
             }
-            break;
           }
-          if (cut >= 0) {
-            out.add(_proposal(head.sublist(0, cut + 1), part, ctx));
+          final own = _mealsIn(seg);
+          final joins =
+              groups.isEmpty ||
+              named == null ||
+              (own.isNotEmpty
+                  ? named.containsAll(own)
+                  : !_dayTime.hasMatch(seg));
+          final last = joins && groups.isNotEmpty
+              ? groups.removeLast()
+              : const <(String, int)>[];
+          for (final g in groups) {
+            out.add(_proposal(g, part, ctx));
           }
-          out.add(
-            _proposal(
-              [...head.sublist(cut + 1), (seg, at), ...tail],
-              part,
-              ctx,
-            ),
-          );
+          out.add(_proposal([...last, (seg, at), ...tail], part, ctx));
         }
         run = [];
         continue;

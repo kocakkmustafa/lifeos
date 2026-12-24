@@ -439,6 +439,44 @@ void main() {
       }
     });
 
+    test('foods of another day before the eating words are not its', () {
+      final m = only('Dün pizza, bugün salata yedim');
+      expect(m.foodsValue, isNot(contains('pizza')));
+      expect(m.dayValue, today);
+    });
+
+    test('the person stays the subject of their own words', () {
+      for (final t in const [
+        'I really ate a big salad',
+        'We both ate pasta',
+        'I ate a burger that had bacon',
+        'I ate pizza, more than I should have',
+      ]) {
+        expect(meals(t, lang: 'en'), isNotEmpty, reason: t);
+      }
+    });
+
+    test('a food that starts like a nutrient keeps its grams', () {
+      for (final (t, l) in const [
+        ('ate 200 g carbonara', 'en'),
+        ('150 g yağsız yoğurt yedim', 'tr'),
+      ]) {
+        expect(only(t, lang: l).gramsValue?.value, isNotNull, reason: t);
+      }
+    });
+
+    test('each named meal before the eating words is its own', () {
+      final m = meals(
+        'Kahvaltıda yumurta, öğle yemeğinde tavuk ve pilav yedim',
+      );
+      expect(m, hasLength(2));
+      expect(m.first.mealValue, MealTime.breakfast);
+      expect(m.first.foodsValue, isNot(contains('pilav')));
+      expect(m.last.mealValue, MealTime.lunch);
+      expect(m.last.foodsValue, allOf(contains('tavuk'), contains('pilav')));
+      expect(m.last.foodsValue, isNot(contains('yumurta')));
+    });
+
     test('foods before another eating time are the first meal\'s', () {
       final two = meals('Kahvaltıda yumurta, öğlen tavuk yedim');
       expect(two, hasLength(2));
