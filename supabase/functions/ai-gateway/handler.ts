@@ -730,8 +730,10 @@ export function createAiGateway(deps: Dependencies) {
       // A history-less request keeps the original digest; with history the
       // digest binds the whole conversation sent under this request id.
       // L2-057: a temporary chat's request keeps no fingerprint of its text:
-      // its digest is made of the task and its own id only (the budget row
-      // keeps id, time, task and cost, as for every request).
+      // its digest is made of the task and its own id only. The request row
+      // keeps what every request keeps (account, request id, sign-in session,
+      // time, task, policy version, price list, plan, token counts, cost,
+      // state); the dialog text aiShareTemporaryNote names the same list.
       const hash = await crypto.subtle.digest(
         "SHA-256",
         new TextEncoder().encode(

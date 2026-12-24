@@ -136,7 +136,9 @@ class AiTextGrant {
   final List<AiChatTurn> history;
 
   /// L2-057: sent with `temporary`, so the server keeps no fingerprint of
-  /// the text (only what the budget needs: id, time, task, cost).
+  /// the text; its request row keeps only what every request keeps (account,
+  /// request id, sign-in session, time, task, plan, price list, token
+  /// counts, cost, state). `aiShareTemporaryNote` says the same list.
   final bool temporary;
   Future<Object?>? _result;
 }
