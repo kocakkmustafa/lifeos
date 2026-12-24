@@ -1,13 +1,16 @@
 // Which permission code of permission_handler reaches the iOS binary.
 //
 // iOS plugins are built with Swift Package Manager. There the plugin's own
-// manifest compiles a permission in only when its purpose key is in the app's
-// Info.plist (notifications and critical alerts, which have no key, are on by
-// default). Podfile `PERMISSION_*` macros have no effect in that build, so no
-// claim may rest on them. These checks keep the facts that make the compiled
-// set equal to the purpose keys: SwiftPM on, no plugin left in CocoaPods, no
-// per-flavor file or override that could add a permission, and no purpose key
-// for a permission the app does not use.
+// manifest compiles a permission in when an environment variable of the build
+// machine turns it on, or else when its purpose key is in an Info.plist of the
+// app (every Info.plist it finds is merged, the widget's too); notifications
+// are on by default, critical alerts off. Podfile `PERMISSION_*` macros have no
+// effect in that build, so no claim may rest on them. These checks keep the
+// facts in the repository that make the compiled set equal to the purpose
+// keys: SwiftPM on, no plugin left in CocoaPods, no per-flavor file or
+// override, and no purpose key for a permission the app does not use. The
+// environment of the build machine is outside the repository: the release
+// steps say it sets no `PERMISSION_*` variable.
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -66,6 +69,9 @@ void main() {
         .map((m) => m.group(1)!)
         .toSet();
     expect(keys, _purposeKeys);
+    // The plugin merges every Info.plist it finds; the widget asks for none.
+    final widget = File('ios/LifeOSWidget/Info.plist').readAsStringSync();
+    expect(widget, isNot(contains('UsageDescription')));
   });
 
   test('the only permission_handler permission in Dart is the microphone', () {

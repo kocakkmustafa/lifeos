@@ -73,9 +73,10 @@ dependencies:
   # yazıldığında purpose string'lerle BİRLİKTE geri gelir.
   #
   # iOS eklentileri SwiftPM ile derlenir: permission_handler_apple orada bir
-  # izni YALNIZ amaç anahtarı Info.plist'te varsa derler (bildirim ve kritik
-  # uyarı varsayılan açık). Podfile `PERMISSION_*` makroları bu derlemede
-  # etkisizdir. NSLocation* anahtarı yok, yani konum kodu derlenmez; bunu
+  # izni, derleme makinesinde ortam değişkeni yoksa, YALNIZ amaç anahtarı
+  # bir Info.plist'te varsa derler (bildirim varsayılan açık, kritik uyarı
+  # kapalı). Podfile `PERMISSION_*` makroları bu derlemede etkisizdir.
+  # NSLocation* anahtarı yok, yani konum kodu derlenmez; bunu
   # test/platform/ios_permission_compile_set_test.dart tutar.
   fl_chart: ^1.3.2
   table_calendar: ^3.2.0

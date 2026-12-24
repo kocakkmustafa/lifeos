@@ -65,7 +65,10 @@ account, storage or health code.
 ## App Store Connect
 
 - HealthKit capability: on, reading only, no clinical records.
-- Purpose texts (`NSHealthShareUsageDescription`, `NSHealthUpdateUsageDescription`)
-  name exactly the types above in all 14 languages of the app.
+- The reading purpose text (`NSHealthShareUsageDescription`) names the types
+  above (steps, sleep, workouts; period days only on a cycle update) in all
+  14 languages of the app. The writing purpose text
+  (`NSHealthUpdateUsageDescription`) names no type: it says that nothing is
+  written.
 - The App Privacy answers for Health & Fitness follow `data-safety-matrix.md`;
   values read from Apple Health are not collected by the app's own flows.
