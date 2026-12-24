@@ -49,10 +49,15 @@ class _Sinks implements QuickCaptureSinks {
 final _now = DateTime(2026, 11, 8, 9);
 final _day = DateTime(2026, 11, 8);
 
-List<CaptureCandidate> _parseConfirmed(String text) => [
-  for (final c in parseCaptureCandidates(text, now: _now))
-    if (c.missingFields.isEmpty) c.confirm(_now) else c,
+/// A telling at [at] (default [_now]). Two tellings of the same words are
+/// two drafts only when they were made at different times (L2-040: the same
+/// draft confirmed twice is one capture).
+List<CaptureCandidate> _parseConfirmed(String text, {DateTime? at}) => [
+  for (final c in parseCaptureCandidates(text, now: at ?? _now))
+    if (c.missingFields.isEmpty) c.confirm(at ?? _now) else c,
 ];
+
+final _later = _now.add(const Duration(minutes: 3));
 
 CaptureCandidate _csvExpense(String ref) => CaptureCandidate(
   kind: CandidateKind.expense,
@@ -145,7 +150,10 @@ void main() {
     'olası ikiz yazılmaz; kullanıcı karar verince bir kez eklenir',
     () async {
       final a = _parseConfirmed('elektrik faturası 450 tl 15 Kasım');
-      final b = _parseConfirmed('elektrik faturası 450 tl 15 Kasım');
+      final b = _parseConfirmed(
+        'elektrik faturası 450 tl 15 Kasım',
+        at: _later,
+      );
       expect((await commit(a)).written, 1);
 
       final held = await commit(b);
@@ -161,13 +169,13 @@ void main() {
 
   test('ölçümler meşru biçimde tekrarlanır (ikiz sorulmaz)', () async {
     expect((await commit(_parseConfirmed('su 250'))).written, 1);
-    final again = await commit(_parseConfirmed('su 250'));
+    final again = await commit(_parseConfirmed('su 250', at: _later));
     expect(again.written, 1);
     expect(again.heldTwins, isEmpty);
   });
 
   test(
-    'aşağı akış yazımı patlarsa aday satırı geri alınır; yeniden deneme temiz',
+    'aşağı akış yazımı patlarsa aday satırı yazılmaz; yeniden deneme temiz',
     () async {
       sinks.failOn = 'expense:85';
       final cs = _parseConfirmed('market 85 tl');
@@ -253,20 +261,21 @@ void main() {
   test(
     'fiş taraması: aynı fişin ikinci taraması ikiz olarak tutulur (bakiye bir kez)',
     () async {
-      CaptureCandidate scan() => CaptureCandidate.fromCapturedEntry(
-        const CapturedEntry(
-          type: CaptureType.expense,
-          raw: 'MIGROS 85.50',
-          amount: 85.5,
-          unit: 'tl',
-        ),
-        createdAt: _now,
-        source: CaptureSource.photoOcr,
-        date: DateTime(2026, 11, 7),
-      ).confirm(_now);
+      CaptureCandidate scan([DateTime? at]) =>
+          CaptureCandidate.fromCapturedEntry(
+            const CapturedEntry(
+              type: CaptureType.expense,
+              raw: 'MIGROS 85.50',
+              amount: 85.5,
+              unit: 'tl',
+            ),
+            createdAt: at ?? _now,
+            source: CaptureSource.photoOcr,
+            date: DateTime(2026, 11, 7),
+          ).confirm(_now);
 
       expect((await commit([scan()])).written, 1);
-      final second = await commit([scan()]);
+      final second = await commit([scan(_later)]);
       expect(second.written, 0);
       expect(second.heldTwins, [0]);
       expect(sinks.calls.where((c) => c == 'expense:85').length, 1);

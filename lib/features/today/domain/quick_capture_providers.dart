@@ -21,6 +21,7 @@ import 'package:lifeos/features/finance/domain/providers/finance_today_providers
 import 'package:lifeos/features/today/data/models/daily_entry.dart';
 import 'package:lifeos/features/today/domain/providers/health_entry_providers.dart';
 import 'package:lifeos/features/today/domain/capture_commit_service.dart';
+import 'package:lifeos/features/today/domain/capture_finance_once.dart';
 import 'package:lifeos/features/today/domain/quick_capture_apply_service.dart';
 import 'package:lifeos/domain/compute/quick_capture_parser.dart'
     show CaptureType;
@@ -32,7 +33,7 @@ import 'package:lifeos/features/today/domain/capture_record_eraser.dart';
 /// v2 L3 — apply-service'in PROD kablolaması: sink'ler, kullanıcının zaten
 /// gördüğü yüzeylerin gerçek notifier'larına bağlanır (Today-Hive finans +
 /// sağlık girişleri, mood beyin denetleyicisi, korelasyon köprüsü).
-class _RiverpodSinks implements QuickCaptureSinks {
+class _RiverpodSinks implements KeyedQuickCaptureSinks {
   _RiverpodSinks(this._ref, this._brain, this._mood);
   final Ref _ref;
   final BrainService _brain;
@@ -95,6 +96,153 @@ class _RiverpodSinks implements QuickCaptureSinks {
     await fanout.repair();
     await fanout.record(amount: amount, note: note, date: date);
   }
+
+  // L2-040 — the same capture key writes once (see KeyedQuickCaptureSinks).
+
+  CaptureFinanceOnce _financeOnce() {
+    final brain = _brain;
+    return CaptureFinanceOnce(
+      service: _ref.read(financeEntryServiceProvider),
+      journal: FinanceBridgeJournal(),
+      brain: (value, day, id) => CaptureBrainBridge.fromService(
+        brain,
+      ).ingest(CaptureType.expense, value, day, mutationId: id),
+      movement: (id) async {
+        final db = _ref.read(appDatabaseProvider);
+        final query = db.select(db.financeTransactions)
+          ..where((t) => t.id.equals(id));
+        final rows = await query.get();
+        if (rows.isEmpty) return CaptureMovement.none;
+        return rows.any((r) => r.deletedAt == null)
+            ? CaptureMovement.live
+            : CaptureMovement.erased;
+      },
+    );
+  }
+
+  @override
+  Future<bool> addFinanceOnce(
+    String type,
+    double amount,
+    String? note,
+    DateTime date,
+    String key,
+  ) async {
+    final once = _financeOnce();
+    // No durable intent store (injected service): no replay claim, old way.
+    if (!once.durable) {
+      await addFinance(type, amount, note, date);
+      return true;
+    }
+    return await once.entry(type, amount, note, date, key) ==
+        CaptureFinanceState.stands;
+  }
+
+  @override
+  Future<bool> addExpenseOnce(
+    double amount,
+    String? note,
+    DateTime date,
+    String key,
+  ) async {
+    final once = _financeOnce();
+    if (!once.durable) {
+      await addExpense(amount, note, date);
+      return true;
+    }
+    return await once.expense(amount, note, date, key) ==
+        CaptureFinanceState.stands;
+  }
+
+  @override
+  Future<void> setMoodOnce(int mood, DateTime date, String key) =>
+      _mood.submitMoodOnly(mood, date, captureKey: key);
+
+  @override
+  Future<void> waterCellOnce(
+    double amount,
+    DateTime date, {
+    required bool fresh,
+  }) {
+    final day = _bucket(date);
+    final k =
+        '${day.year}-${day.month.toString().padLeft(2, '0')}-${day.day.toString().padLeft(2, '0')}';
+    final bridge = CaptureBrainBridge.fromService(_brain);
+    return captureWaterCellOnce(
+      cellId: 'water:$k',
+      amount: amount,
+      fresh: fresh,
+      cell: _brain.repo.cellById,
+      quickEntries: () =>
+          _quickEntries(day, TrackerTypes.hydrationMl, captureWaterSources),
+      put: (cell) async {
+        await _brain.repo.upsertCell(cell);
+        await _brain.indexAndLink(cell);
+      },
+      add: (value) => bridge.ingest(CaptureType.water, value, day),
+    );
+  }
+
+  Future<List<DailyEntry>> _quickEntries(
+    DateTime day,
+    String tracker,
+    Set<String> sources,
+  ) async {
+    final repo = _ref.read(dailyEntryRepositoryProvider);
+    await repo.ensureBoxOpen();
+    return [
+      for (final e in repo.listEntriesByDate(day))
+        if (e.trackerType == tracker && sources.contains(e.source)) e,
+    ];
+  }
+
+  @override
+  Future<void> sleepCellOnce(
+    double hours,
+    DateTime date, {
+    required bool fresh,
+  }) {
+    final day = _bucket(date);
+    return captureSleepCellOnce(
+      hours: hours,
+      fresh: fresh,
+      quickEntries: () =>
+          _quickEntries(day, TrackerTypes.sleepTstMin, const {'quick_capture'}),
+      set: (h) => CaptureBrainBridge.fromService(
+        _brain,
+      ).ingest(CaptureType.sleep, h, day),
+    );
+  }
+
+  @override
+  Future<bool> addHealthEntryOnce(
+    String trackerType,
+    double value,
+    String? unit,
+    DateTime date,
+    String key,
+  ) {
+    final day = _bucket(date);
+    return captureHealthEntryOnce(
+      _ref.read(dailyEntryRepositoryProvider),
+      (e) => _ref.read(healthEntriesProvider(day).notifier).addEntry(e),
+      trackerType: trackerType,
+      value: value,
+      unit: unit,
+      date: day,
+      key: key,
+    );
+  }
+
+  @override
+  Future<void> brainIngestOnce(
+    CaptureType type,
+    double amount,
+    DateTime date,
+    String key,
+  ) => CaptureBrainBridge.fromService(
+    _brain,
+  ).ingest(type, amount, date, mutationId: key);
 }
 
 /// LIFE-UI-11: silme API'sinin PROD kablolaması (yazma yoluyla aynı depolar).
@@ -302,6 +450,7 @@ final captureCommitProvider = Provider<CaptureCommitService>(
         day.isBefore(captureDaysBefore(ref.read(clockProvider).now(), 0))
         ? await ref.read(moodBrainControllerProvider).moodOn(day)
         : null,
+    currentOwner: currentCaptureOwnerRef,
   ),
 );
 
