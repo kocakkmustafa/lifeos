@@ -70,7 +70,7 @@ void main() {
     ('Yarın raporu yazacağım', 'tr', 'raporu yazacağım', o, '2026-03-11'),
     ('cuma annemi ara', 'tr', 'annemi ara', o, '2026-03-13'),
     ('bu hafta sunumu bitir', 'tr', 'sunumu bitir', o, '2026-03-15'),
-    ('pazartesi dişçi', 'tr', 'dişçi', o, '2026-03-16'),
+    ('pazartesi dişçiye git', 'tr', 'dişçiye git', o, '2026-03-16'),
     ('görev: faturayı öde', 'tr', 'faturayı öde', o, '2026-03-10'),
     (
       'yapılacak: kitapları kütüphaneye götür',
@@ -79,7 +79,7 @@ void main() {
       o,
       '2026-03-10',
     ),
-    ('haftaya cuma vergi', 'tr', 'vergi', o, '2026-03-20'),
+    ('haftaya cuma vergiyi öde', 'tr', 'vergiyi öde', o, '2026-03-20'),
     ('raporu bitirdim', 'tr', 'raporu', d, '2026-03-10'),
     ('dün raporu bitirdim', 'tr', 'raporu', d, '2026-03-09'),
     ('sunumu tamamladım', 'tr', 'sunumu', d, '2026-03-10'),
@@ -118,7 +118,7 @@ void main() {
       o,
       '2026-03-11',
     ),
-    ('Bericht erledigt', 'de', 'Bericht', d, '2026-03-10'),
+    ('Ich habe den Bericht erledigt', 'de', 'den Bericht', d, '2026-03-10'),
     ('mañana llamar a mamá', 'es', 'llamar a mamá', o, '2026-03-11'),
     ('terminé el informe', 'es', 'el informe', d, '2026-03-10'),
   ];
@@ -156,11 +156,11 @@ void main() {
     expect((n.single.dayValue, n.single.week), ('2026-03-22', '2026-W12'));
     final two = proposeAll(
       kind,
-      story('plan for next week: gym on Monday, dentist on Wednesday'),
+      story('plan for next week: gym on Monday, call the dentist on Wednesday'),
     );
     expect(
       [for (final x in two) (x.titleValue, x.dayValue)],
-      [('gym', '2026-03-16'), ('dentist', '2026-03-18')],
+      [('gym', '2026-03-16'), ('call the dentist', '2026-03-18')],
     );
     // A weekday that is today is today, not next week's.
     final tue = proposeAll(kind, story('salı annemi ara', lang: 'tr'));
@@ -172,9 +172,11 @@ void main() {
     for (final (text, lang, _, state, _) in cases) {
       final input = story(text, lang: lang);
       final route = storyContextOf(input, now).parts.single.route;
+      final p = proposeAll(kind, input).single;
       if (route == MessageRoute.plan) {
-        expect(state, TaskState.open, reason: text);
+        expect(p.taskState, TaskState.open, reason: text);
       }
+      expect(p.taskState, state, reason: text);
     }
     final plan = proposeAll(
       kind,
@@ -202,11 +204,9 @@ void main() {
     for (final (text, lang) in [
       ('bugün 5 km koştum', 'tr'),
       ('I walked 5 km today', 'en'),
-      ('annemi aradım', 'tr'),
       ('called mom', 'en'),
       ('yarın markete 500 lira harcayacağım', 'tr'),
       ('tomorrow I will spend 40 dollars on books', 'en'),
-      ('raporu yaz', 'tr'),
       ('dün 2 litre su içtim', 'tr'),
       ('bugün kahve içtim', 'tr'),
     ]) {

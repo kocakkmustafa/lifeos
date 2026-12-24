@@ -328,19 +328,65 @@ void main() {
     );
   }
 
-  test('a close of a task done meanwhile writes nothing', () async {
-    await commit().choose(await item('yarın raporu yaz'), ownerRefNow: owner());
-    final a = await item('raporu bitirdim', id: 'in-2');
-    final b = await item('raporu bitirdim', id: 'in-3');
-    expect(
-      (await commit().choose(a, ownerRefNow: owner())).state,
-      StripItemState.saved,
+  test(
+    'a close of a task done meanwhile is a done task of its own, once',
+    () async {
+      await commit().choose(
+        await item('yarın raporu yaz'),
+        ownerRefNow: owner(),
+      );
+      final a = await item('raporu bitirdim', id: 'in-2');
+      final b = await item('raporu bitirdim', id: 'in-3');
+      expect((b.proposal as TaskProposal).closes, isNotNull);
+      expect(
+        (await commit().choose(a, ownerRefNow: owner())).state,
+        StripItemState.saved,
+      );
+      final late = await commit().choose(b, ownerRefNow: owner());
+      expect(late.state, StripItemState.saved);
+      final all = await rows();
+      expect(all, hasLength(2));
+      expect([for (final r in all) payload(r)['state']], ['done', 'done']);
+      expect(await journal(), hasLength(3));
+    },
+  );
+
+  test('a stale close: the task to close was undone; choose writes one done '
+      'task of its own, a second choose is the same', () async {
+    final x = await commit().choose(
+      await item('yarın raporu yaz'),
+      ownerRefNow: owner(),
     );
-    final late = await commit().choose(b, ownerRefNow: owner());
-    expect(late.state, isNot(StripItemState.saved));
-    expect(late.note, StripNote.failed);
+    final close = await item('raporu bitirdim', id: 'in-2');
+    expect((close.proposal as TaskProposal).closes, isNotNull);
+    await commit().undo(x, ownerRefNow: owner());
+    expect(await rows(), isEmpty);
+    final saved = await commit().choose(close, ownerRefNow: owner());
+    expect(saved.state, StripItemState.saved);
+    final r = (await rows()).single;
+    expect(
+      (payload(r)['state'], payload(r)['title'], payload(r)['doneOn']),
+      ('done', 'raporu', today),
+    );
+    final created = (await journal()).where((j) => j.recordId == r.id);
+    expect(created.single.op, 'create');
+    final key = storyWriteKey(saved);
+    final again = await kind.writer.write(
+      saved.proposal,
+      KindWriteContext(
+        ownerRef: owner(),
+        key: key,
+        recordId: 'task:$key',
+        source: WriteSource.ui,
+        occurredAt: now,
+        gate: gate,
+      ),
+    );
+    expect(again.status, StoryWriteStatus.duplicate);
     expect(await rows(), hasLength(1));
-    expect(await journal(), hasLength(2));
+    // Undo takes the done task of its own back.
+    await commit().undo(saved, ownerRefNow: owner());
+    expect(await rows(), isEmpty);
   });
 
   test('two accounts: B never reads, closes or undoes A\'s tasks', () async {

@@ -179,6 +179,10 @@ class TaskStoryWrites {
       if (t.done && t.doneOn == day) t,
   ];
 
+  /// Whether the owner has the task row [id].
+  Future<bool> has(TaskOwner o, String id) async =>
+      await (_own(o)..where((t) => t.id.equals(id))).getSingleOrNull() != null;
+
   /// A new task (open with its due day, or done on [day]).
   Future<WriteResult> create(
     TaskStoryWrite w, {

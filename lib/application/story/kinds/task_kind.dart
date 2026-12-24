@@ -22,6 +22,9 @@
 /// day).
 library;
 
+export 'package:lifeos/application/story/kinds/task_reading.dart';
+
+import 'package:lifeos/application/story/kinds/task_reading.dart';
 import 'package:lifeos/application/story/story_kind_support.dart';
 import 'package:lifeos/domain/capture/capture_candidate.dart'
     show CandidateKind;
@@ -35,440 +38,11 @@ import 'package:lifeos/domain/story/story_totals.dart';
 import 'package:lifeos/domain/story/story_types.dart';
 import 'package:lifeos/domain/write_gate/write_types.dart';
 
-/// Open (still to do) or done.
-enum TaskState {
-  open('storyTaskStateOpen'),
-  done('storyTaskStateDone');
-
-  const TaskState(this.option);
-
-  /// The option key of the strip's choice.
-  final String option;
-
-  static TaskState? ofOption(Object? v) {
-    for (final s in values) {
-      if (s.option == v) return s;
-    }
-    return null;
-  }
-}
-
 /// Longest title kept.
 const kTaskTitleMax = 120;
 
 /// Error of the port when the active scope is not the write's owner.
 const kTaskForeignOwner = 'owner';
-
-// --- words -----------------------------------------------------------------
-
-/// Lower case with the same length as [s] (Turkish I and İ kept one letter),
-/// so a place in it is a place in [s].
-String _lower(String s) {
-  final b = StringBuffer();
-  for (final r in s.runes) {
-    final c = String.fromCharCode(r);
-    final l = switch (c) {
-      'I' => 'ı',
-      'İ' => 'i',
-      _ => c.toLowerCase(),
-    };
-    b.write(l.length == c.length ? l : c);
-  }
-  return b.toString();
-}
-
-/// Folded for comparing names: lower case, no marks, single spaces.
-String taskNameKey(String s) {
-  const from = 'ıişğüöçâîûéèêáàíóúñäß';
-  const to = 'iisguocaiueeeaaiounas';
-  final b = StringBuffer();
-  for (final r in _lower(s.trim()).runes) {
-    final c = String.fromCharCode(r);
-    final i = from.indexOf(c);
-    b.write(i >= 0 ? to[i] : c);
-  }
-  return b
-      .toString()
-      .replaceAll(RegExp(r'[^\p{L}\p{N}]+', unicode: true), ' ')
-      .trim();
-}
-
-const _stop = {
-  'the', 'a', 'an', 'my', 'to', 'with', 'of', 'for', 'and', 'task', //
-  'bir', 've', 'ile', 'icin', 'gorev', 'gorevi', 'gorevini', //
-  'den', 'der', 'die', 'das', 'el', 'la', 'los', 'las',
-};
-
-/// The words of a title that name the thing (no articles, no "task").
-Set<String> taskWords(String title) => {
-  for (final w in taskNameKey(title).split(' '))
-    if (w.length >= 2 && !_stop.contains(w)) w,
-};
-
-/// Do the words of a done sentence name this open task? Every word of
-/// [done] meets a word of [open] where one begins the other (a case ending:
-/// "raporu" and "rapor"), at least three letters long.
-bool taskWordsMeet(Set<String> done, Set<String> open) =>
-    done.isNotEmpty &&
-    done.every(
-      (d) => open.any(
-        (o) =>
-            (o.startsWith(d) || d.startsWith(o)) &&
-            (o.length < d.length ? o.length : d.length) >= 3,
-      ),
-    );
-
-const _l = r'(?<![\p{L}\p{N}])';
-const _r = r'(?![\p{L}\p{N}])';
-
-RegExp _re(String body) => RegExp('$_l(?:$body)$_r', unicode: true);
-
-/// Words that say a task is done, in the past.
-final _doneWords = _re(
-  'bitirdim|bitirdik|tamamladım|tamamladık|hallettim|hallettik|yaptım|'
-  'yaptık|bitti|tamamlandı|halledildi|yapıldı|bitirildi|'
-  'finished|completed|done|did|ticked off|checked off|crossed off|'
-  'erledigt|abgeschlossen|terminé|completé|hice|hecho|terminado',
-);
-
-/// A leading mark of a task list ("görev:", "todo -").
-final _marker = RegExp(
-  r'^\s*(?:görev|yapılacaklar|yapılacak|todo|to-do|to do|task|aufgabe|tarea)'
-  r'\s*[:\-–]\s*',
-  unicode: true,
-);
-
-/// Leading words of a plan that are not the task ("I need to", "plan:").
-final _leadIn = RegExp(
-  r'^\s*(?:(?:plan(?: for)?|planı)\s*[:\-–]?\s*)?'
-  // "I" is lowered to the Turkish dotless letter: both are read.
-  r"(?:(?:[iı]\s+)?(?:need to|have to|must|will|'ll|am going to|"
-  r"'m going to|want to|plan to|should)\s+|[iı]\s+|remind me to\s+|"
-  r"(?:[iı]'ve|[iı] have)\s+|just\s+|finally\s+|ich muss\s+|"
-  r'tengo que\s+)*',
-  unicode: true,
-);
-
-/// Words of an English past ("called", "went") that say a thing happened.
-final _pastEn = _re(
-  r'[a-z]{3,}ed|did|went|made|wrote|paid|bought|sent|took|got|ate|drank|'
-  r'slept|ran|met|saw|gave|spent|was|were|had',
-);
-
-/// A Turkish verb in the past ("koştum", "gittik", "aradı").
-final _pastTr = _re(r'\p{L}+[dt][ıiuü](?:m|k|n|nız|niz|nuz|nüz)?');
-
-// --- forward days ----------------------------------------------------------
-
-const _weekdays = <String, int>{
-  'pazartesi': 1, 'salı': 2, 'çarşamba': 3, 'perşembe': 4, 'cuma': 5, //
-  'cumartesi': 6, 'pazar': 7,
-  'monday': 1, 'tuesday': 2, 'wednesday': 3, 'thursday': 4, 'friday': 5,
-  'saturday': 6, 'sunday': 7,
-  'montag': 1, 'dienstag': 2, 'mittwoch': 3, 'donnerstag': 4, 'freitag': 5,
-  'samstag': 6, 'sonntag': 7,
-  'lunes': 1, 'martes': 2, 'miércoles': 3, 'jueves': 4, 'viernes': 5,
-  'sábado': 6, 'domingo': 7,
-};
-
-final _dayAfter = _re(
-  r'öbür gün|yarından sonra|the day after tomorrow|day after tomorrow|'
-  r'übermorgen|pasado mañana',
-);
-final _today = _re(r"bugün(?:e|den|ün)?|today|tonight|bu akşam|heute|hoy");
-final _tomorrow = _re(
-  r'yarın(?:a|dan|ki)?|tomorrow|(?<!am |guten |heute )morgen|'
-  r'(?<!la |esta |por la )mañana',
-);
-final _thisWeek = _re(r'bu hafta(?:ya)?|this week|diese woche|esta semana');
-final _nextWeek = _re(
-  r'haftaya|gelecek hafta|önümüzdeki hafta|next week|nächste woche|'
-  r'la próxima semana|la semana que viene',
-);
-final _weekday = _re(
-  // Turkish names take a case ending, except "pazar" (also "market").
-  '(?:next |on |am |el |by )?(?:'
-  '(?:pazartesi|salı|çarşamba|perşembe|cumartesi|cuma)'
-  "(?:'?(?:ya|ye|a|e|dan|den))?(?: günü)?(?: kadar)?|pazar(?: günü)?|"
-  'monday|tuesday|wednesday|thursday|friday|saturday|sunday|'
-  'montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag|'
-  'lunes|martes|miércoles|jueves|viernes|sábado|domingo)',
-);
-
-/// "by Friday", "until"... after a weekday a Turkish "kadar" and the
-/// English "by" mean the same due day.
-int? _weekdayOf(String match) {
-  for (final w in match.split(RegExp(r"[\s']+"))) {
-    for (final e in _weekdays.entries) {
-      if (w == e.key) return e.value;
-    }
-    // Case endings: the longest name the word begins with.
-    String? best;
-    for (final n in _weekdays.keys) {
-      if (w.startsWith(n) && (best == null || n.length > best.length)) {
-        best = n;
-      }
-    }
-    if (best != null && best != 'pazar') return _weekdays[best];
-  }
-  return null;
-}
-
-DateTime _sundayOf(DateTime d) =>
-    DateTime(d.year, d.month, d.day + (7 - d.weekday));
-
-/// ISO week 'yyyy-Www' of [d].
-String taskWeekOf(DateTime d) {
-  final thursday = DateTime(d.year, d.month, d.day + (4 - d.weekday));
-  final first = DateTime(thursday.year, 1, 1);
-  final n = (thursday.difference(first).inDays ~/ 7) + 1;
-  return '${thursday.year}-W${n.toString().padLeft(2, '0')}';
-}
-
-/// A week the words name.
-enum TaskWeek { current, next }
-
-/// The last week named in [low], or null.
-TaskWeek? taskWeekIn(String low) {
-  TaskWeek? out;
-  var at = -1;
-  for (final m in _thisWeek.allMatches(low)) {
-    if (m.start > at) (at, out) = (m.start, TaskWeek.current);
-  }
-  for (final m in _nextWeek.allMatches(low)) {
-    if (m.start > at) (at, out) = (m.start, TaskWeek.next);
-  }
-  return out;
-}
-
-/// The forward day [low] (lower case of a part) names, from [today] (the
-/// story's local day). [spans]: where the day words stand. [ask]: day words
-/// that do not give one day (two different days).
-class TaskDayReading {
-  const TaskDayReading({
-    this.date,
-    this.week,
-    this.spans = const [],
-    this.ask = false,
-  });
-  final DateTime? date;
-  final String? week;
-  final List<(int, int)> spans;
-  final bool ask;
-  bool get said => spans.isNotEmpty;
-}
-
-TaskDayReading readTaskDay(String low, DateTime today, {TaskWeek? carried}) {
-  final spans = <(int, int)>[];
-  final days = <DateTime>{};
-  String? week;
-  final taken = <(int, int)>[];
-  bool free(Match m) => !taken.any((t) => m.start < t.$2 && t.$1 < m.end);
-  void take(Match m) {
-    taken.add((m.start, m.end));
-    spans.add((m.start, m.end));
-  }
-
-  DateTime plus(int n) => DateTime(today.year, today.month, today.day + n);
-  for (final m in _dayAfter.allMatches(low)) {
-    if (!free(m)) continue;
-    take(m);
-    days.add(plus(2));
-  }
-  for (final m in _today.allMatches(low)) {
-    if (!free(m)) continue;
-    take(m);
-    days.add(plus(0));
-  }
-  for (final m in _tomorrow.allMatches(low)) {
-    if (!free(m)) continue;
-    take(m);
-    days.add(plus(1));
-  }
-  var nextWeek = false, thisWeek = false;
-  for (final m in _nextWeek.allMatches(low)) {
-    if (!free(m)) continue;
-    take(m);
-    nextWeek = true;
-  }
-  for (final m in _thisWeek.allMatches(low)) {
-    if (!free(m)) continue;
-    take(m);
-    thisWeek = true;
-  }
-  final weekdays = <int>{};
-  var nextNamed = false;
-  for (final m in _weekday.allMatches(low)) {
-    if (!free(m)) continue;
-    final wd = _weekdayOf(m.group(0)!);
-    if (wd == null) continue;
-    take(m);
-    weekdays.add(wd);
-    if (m.group(0)!.startsWith('next ')) nextNamed = true;
-  }
-  if (thisWeek && nextWeek) return TaskDayReading(spans: spans, ask: true);
-  // "Next week: gym on Monday, dentist on Wednesday": a weekday of a later
-  // part keeps the week an earlier part of the story named.
-  if (!thisWeek && !nextWeek && !nextNamed) {
-    nextWeek = carried == TaskWeek.next;
-    thisWeek = carried == TaskWeek.current;
-  }
-  final monday = plus(1 - today.weekday);
-  if (weekdays.isNotEmpty) {
-    for (final wd in weekdays) {
-      if (nextWeek || nextNamed) {
-        days.add(DateTime(monday.year, monday.month, monday.day + 7 + wd - 1));
-      } else if (thisWeek) {
-        days.add(DateTime(monday.year, monday.month, monday.day + wd - 1));
-      } else {
-        days.add(plus((wd - today.weekday) % 7));
-      }
-    }
-  } else if (thisWeek || nextWeek) {
-    final d = thisWeek ? today : plus(7);
-    days.add(_sundayOf(d));
-    week = taskWeekOf(d);
-  }
-  if (days.length > 1) return TaskDayReading(spans: spans, ask: true);
-  return TaskDayReading(
-    date: days.isEmpty ? null : days.first,
-    week: week,
-    spans: spans,
-  );
-}
-
-// --- reading one part ------------------------------------------------------
-
-/// What the rule path reads in one part.
-class TaskReading {
-  const TaskReading({
-    required this.state,
-    required this.stateSpan,
-    this.title,
-    this.titleSpan,
-    this.day = const TaskDayReading(),
-  });
-  final TaskState state;
-
-  /// The words that say open or done (the verb, the mark, the day words, or
-  /// the whole part for a plan).
-  final (int, int) stateSpan;
-  final String? title;
-  final (int, int)? titleSpan;
-
-  /// Forward day words (open tasks only).
-  final TaskDayReading day;
-}
-
-/// Reads [text] (one part) routed as [route], written on [today]. Null: no
-/// task in these words. [pastPhrase]: day words of the record rule ("dün")
-/// to leave out of a done title.
-TaskReading? readTask(
-  String text,
-  MessageRoute route,
-  DateTime today, {
-  String pastPhrase = '',
-  TaskWeek? carriedWeek,
-}) {
-  if (route != MessageRoute.plan && route != MessageRoute.record) return null;
-  final low = _lower(text);
-  final cut = <(int, int)>[];
-  final marker = _marker.firstMatch(low);
-  if (marker != null) cut.add((marker.start, marker.end));
-  final day = readTaskDay(low, today, carried: carriedWeek);
-  final doneAt = route == MessageRoute.record
-      ? _doneWords.firstMatch(low)
-      : null;
-  TaskState state;
-  (int, int) stateSpan;
-  if (doneAt != null) {
-    state = TaskState.done;
-    stateSpan = (doneAt.start, doneAt.end);
-    cut.add(stateSpan);
-    // Day words of the record rule and today's words are not the title.
-    for (final s in day.spans) {
-      cut.add(s);
-    }
-    for (final w in pastPhrase.split(' ')) {
-      if (w.isEmpty) continue;
-      final lw = _lower(w);
-      for (var at = low.indexOf(lw); at >= 0; at = low.indexOf(lw, at + 1)) {
-        cut.add((at, at + lw.length));
-      }
-    }
-  } else {
-    if (route == MessageRoute.record) {
-      // An order in the record route is a task only with a list mark or
-      // forward day words, and never when a verb tells a past event.
-      if (marker == null && !day.said) return null;
-      if (_pastTr.hasMatch(_without(low, day.spans)) ||
-          _pastEn.hasMatch(_without(low, day.spans))) {
-        return null;
-      }
-    }
-    state = TaskState.open;
-    for (final s in day.spans) {
-      cut.add(s);
-    }
-    stateSpan = marker != null
-        ? (marker.start, marker.end)
-        : day.said
-        ? day.spans.first
-        : (0, text.length);
-  }
-  final t = _titleOf(text, low, cut);
-  return TaskReading(
-    state: state,
-    stateSpan: stateSpan,
-    title: t?.$1,
-    titleSpan: t == null ? null : (t.$2, t.$3),
-    day: state == TaskState.open ? day : const TaskDayReading(),
-  );
-}
-
-String _without(String low, List<(int, int)> spans) {
-  final b = low.split('');
-  for (final (a, e) in spans) {
-    for (var i = a; i < e; i++) {
-      b[i] = ' ';
-    }
-  }
-  return b.join();
-}
-
-final _letter = RegExp(r'[\p{L}\p{N}]', unicode: true);
-final _trailing = RegExp(r'[\s,.;:!\-–]+$');
-final _leadPunct = RegExp(r'^[\s,.;:!\-–]+');
-final _tailWords = RegExp(
-  r'(?:\s+(?:please|lütfen|bitti|da|de|on|by|until|kadar|günü|with|am|el))+$',
-  unicode: true,
-);
-
-/// The title: the words left when the cut spans are out, from the first to
-/// the last one left, as written. Null when no letter is left.
-(String, int, int)? _titleOf(String text, String low, List<(int, int)> cut) {
-  final masked = _without(low, cut);
-  var a = 0, e = masked.length;
-  // Leading lead-in words and punctuation, then trailing ones.
-  for (var guard = 0; guard < 4; guard++) {
-    final rest = masked.substring(a, e);
-    final p = _leadPunct.firstMatch(rest);
-    if (p != null && p.end > 0) a += p.end;
-    final lead = _leadIn.firstMatch(masked.substring(a, e));
-    if (lead != null && lead.end > 0) a += lead.end;
-  }
-  for (var guard = 0; guard < 4; guard++) {
-    final rest = masked.substring(a, e);
-    final t = _trailing.firstMatch(rest);
-    if (t != null && t.start < rest.length) e = a + t.start;
-    final w = _tailWords.firstMatch(masked.substring(a, e));
-    if (w != null && w.start < e - a) e = a + w.start;
-  }
-  if (a >= e) return null;
-  final title = text.substring(a, e);
-  if (!_letter.hasMatch(title)) return null;
-  return (title, a, e);
-}
 
 // --- proposal ----------------------------------------------------------------
 
@@ -505,10 +79,12 @@ class TaskProposal extends Proposal {
   final SourcedField day;
   final DateTime writtenAt;
 
-  /// 'yyyy-Www' when the words said a week ("this week").
+  /// 'yyyy-Www' when the words said a week ("this week"); dropped when the
+  /// day is changed by hand.
   final String? week;
 
-  /// The owner's open task this done one closes (found by [KindPrepare]).
+  /// The owner's open task this done one closes (found by [KindPrepare]),
+  /// and its name as the person saved it.
   final String? closes;
   final String? closesTitle;
   final String raw;
@@ -519,8 +95,20 @@ class TaskProposal extends Proposal {
   TaskState? get taskState => TaskState.ofOption(state.value);
   String? get dayValue => day.value as String?;
 
+  /// The closed task, shown on the strip: its value is the saved task's own
+  /// name (the person's record, not words of this story: no span, conversion
+  /// confirmed). Clearing it makes the done task one of its own.
+  SourcedField? get closesField => closes == null
+      ? null
+      : SourcedField(
+          key: 'closes',
+          spec: const TextSpec(maxLength: kTaskTitleMax),
+          value: closesTitle ?? '',
+          conversion: SourceConversion.confirmed,
+        );
+
   @override
-  List<SourcedField> get fields => [title, state, day];
+  List<SourcedField> get fields => [title, state, day, ?closesField];
 
   /// Only a done task takes the record rule's day ("dün raporu bitirdim").
   @override
@@ -560,7 +148,12 @@ class TaskProposal extends Proposal {
         state: fix(state, TaskState.ofOption(value) != null),
         clearCloses: true,
       ),
-      'day' => _copy(day: fix(day, value is String)),
+      // A day set by hand is that day only: the week the words said goes.
+      'day' => _copy(day: fix(day, value is String), clearWeek: true),
+      // The closed task can only be taken away (a done task of its own);
+      // another name never picks another record.
+      'closes' =>
+        value == closesTitle && value != null ? this : _copy(clearCloses: true),
       _ => throw ArgumentError.value(key, 'key'),
     };
   }
@@ -576,6 +169,7 @@ class TaskProposal extends Proposal {
     String? closes,
     String? closesTitle,
     bool clearCloses = false,
+    bool clearWeek = false,
   }) => TaskProposal(
     partIndex: partIndex,
     span: span,
@@ -583,7 +177,7 @@ class TaskProposal extends Proposal {
     state: state ?? this.state,
     day: day ?? this.day,
     writtenAt: writtenAt,
-    week: week,
+    week: clearWeek ? null : week,
     closes: clearCloses ? closes : (closes ?? this.closes),
     closesTitle: clearCloses ? closesTitle : (closesTitle ?? this.closesTitle),
     raw: raw,
@@ -601,6 +195,7 @@ class TaskProposal extends Proposal {
     'day': dayValue,
     'week': week,
     'closes': closes,
+    'closesTitle': closesTitle,
   };
 }
 
@@ -798,29 +393,28 @@ class TaskKind implements StoryKind, KindDuplicates, KindPrepare {
     TaskWeek? out;
     for (final p in ctx.parts) {
       if (p.index >= index) break;
-      out = taskWeekIn(_lower(p.text)) ?? out;
+      out = taskWeekIn(taskLower(p.text, tr: p.language == 'tr')) ?? out;
     }
     return out;
   }
 
-  @override
-  List<Proposal> propose(StoryPart part, StoryContext ctx) {
-    if (part.start < 0) return const [];
+  /// The rule reading of one part with every filter, the same for the rule
+  /// path and the model path: the person's own to-do or completion
+  /// ([readTask]) and no other kind's record in the words (money with an
+  /// amount; for a done task anything another kind records: a run, water).
+  TaskReading? _read(StoryPart part, StoryContext ctx) {
+    if (part.start < 0 || !routes.contains(part.route)) return null;
     final input = ctx.input;
     final w = input.writtenAt;
-    final today = DateTime(w.year, w.month, w.day);
-    final phrase = ctx.dayOf(part.text).phrase;
     final r = readTask(
       part.text,
       part.route,
-      today,
-      pastPhrase: phrase,
+      DateTime(w.year, w.month, w.day),
+      language: part.language,
+      dayPhrase: ctx.dayOf(part.text).phrase,
       carriedWeek: _weekBefore(ctx, part.index),
     );
-    if (r == null || r.title == null) return const [];
-    // Another kind's record in these words (money, water, a workout done):
-    // not a task. A plan keeps everything but money, which the finance
-    // kinds read.
+    if (r == null) return null;
     final others = parseCaptureCandidates(
       part.text,
       now: w,
@@ -828,13 +422,19 @@ class TaskKind implements StoryKind, KindDuplicates, KindPrepare {
       languageCode: part.language,
     );
     if (others.any((c) => _money.contains(c.kind) && c.amount != null)) {
-      return const [];
+      return null;
     }
     if (r.state == TaskState.done &&
         others.any((c) => !_notARecord.contains(c.kind))) {
-      return const [];
+      return null;
     }
-    return [_proposal(part, ctx, r)];
+    return r;
+  }
+
+  @override
+  List<Proposal> propose(StoryPart part, StoryContext ctx) {
+    final r = _read(part, ctx);
+    return r == null ? const [] : [_proposal(part, ctx, r)];
   }
 
   TaskProposal _proposal(StoryPart part, StoryContext ctx, TaskReading r) {
@@ -853,14 +453,15 @@ class TaskKind implements StoryKind, KindDuplicates, KindPrepare {
       );
     } else if (r.day.ask || (!r.day.said && ctx.dayOf(part.text).mentioned)) {
       // Two days, or a day the forward words do not read ("3 Ocak", "next
-      // month"): asked, never guessed.
+      // month"), also beside a weekday: asked, never guessed.
       day = _askedDay;
     } else {
+      final span = r.day.span;
       day = SourcedField(
         key: 'day',
         spec: const DaySpec(),
         value: storyDay(r.day.date ?? w),
-        span: r.day.said ? at(r.day.spans.first) : null,
+        span: span == null ? null : at(span),
         conversion: SourceConversion.dayWords,
         checkFields: const {SourceField.day},
       );
@@ -872,7 +473,7 @@ class TaskKind implements StoryKind, KindDuplicates, KindPrepare {
         key: 'title',
         spec: _titleSpec,
         value: r.title,
-        span: at(r.titleSpan!),
+        span: at(r.titleSpan),
         checkFields: const {SourceField.type},
       ),
       state: SourcedField(
@@ -883,19 +484,34 @@ class TaskKind implements StoryKind, KindDuplicates, KindPrepare {
       ),
       day: day,
       writtenAt: w,
-      week: done ? null : r.day.week,
+      week: done || r.day.ask ? null : r.day.week,
       raw: done ? part.text : '',
       dayPhrase: done ? ctx.dayOf(part.text).phrase : null,
       storyText: input.text,
     );
   }
 
+  /// The title's words each must be written in the story (a title may leave
+  /// day words out: "raporu yarın yaz" is "raporu yaz").
   @override
   ModelRow toModelRow(Proposal p) {
     final t = p as TaskProposal;
     final title = t.titleValue;
+    // One name when the title stands in the story as it is; else each of
+    // its words (a title that left day words out between them).
+    final whole =
+        title != null &&
+        taskLower(t.storyText, tr: true).contains(taskLower(title, tr: true));
+    final words = title == null
+        ? const <String>[]
+        : whole
+        ? [title]
+        : title.trim().split(RegExp(r'\s+'));
     return ModelRow(
-      names: {'title': ?title},
+      names: {
+        for (final (i, w) in words.indexed)
+          if (w.isNotEmpty) i == 0 ? 'title' : 'title.$i': w,
+      },
       missing: {if (title == null) 'title': SourceField.type},
       day: parseStoryDay(t.dayValue),
       dayKey: 'day',
@@ -927,13 +543,21 @@ class TaskKind implements StoryKind, KindDuplicates, KindPrepare {
         const FieldProblem('day', 'future'),
       if (day != null && state == TaskState.open && day.isBefore(today))
         const FieldProblem('day', 'past'),
+      if (day != null && t.week != null && taskWeekOf(day) != t.week)
+        const FieldProblem('day', 'week'),
     ];
   }
 
+  static bool _holds(String text, String name, bool tr) => RegExp(
+    '(?<![\\p{L}\\p{N}])${RegExp.escape(taskLower(name.trim(), tr: tr))}'
+    '(?![\\p{L}\\p{N}])',
+    unicode: true,
+  ).hasMatch(taskLower(text, tr: tr));
+
   /// Model rows of the AI path (`task`: data `title`, `state` open|done).
   /// The row counts only where the part's own words read as a task of the
-  /// same state; a title the words do not hold is asked; the day is the
-  /// rule path's.
+  /// same state, with the same filters as the rule path; a title the words
+  /// do not hold as whole words is asked; the day is the rule path's.
   @override
   Proposal? fromModel(
     Map<String, Object?> row,
@@ -948,7 +572,6 @@ class TaskKind implements StoryKind, KindDuplicates, KindPrepare {
     if (partIndex < 0) partIndex = _partOfTitle(data['title'], ctx);
     if (partIndex < 0 || partIndex >= ctx.parts.length) return null;
     final part = ctx.parts[partIndex];
-    if (part.start < 0) return null;
     final r = _read(part, ctx);
     if (r == null) return null;
     final state = switch (data['state']) {
@@ -958,31 +581,25 @@ class TaskKind implements StoryKind, KindDuplicates, KindPrepare {
     };
     // A state the words contradict ("done" for a plan) is not this kind.
     if (state != r.state) return null;
-    final base = _proposal(
-      part,
-      ctx,
-      TaskReading(
-        state: r.state,
-        stateSpan: r.stateSpan,
-        title: r.title ?? '',
-        titleSpan: r.titleSpan ?? (0, 0),
-        day: r.day,
-      ),
-    );
+    final base = _proposal(part, ctx, r);
     final name = data['title'];
     SourcedField title = _askedTitle;
-    if (name is String && name.trim().isNotEmpty) {
-      final low = _lower(part.text), n = _lower(name.trim());
-      final at = low.indexOf(n);
-      if (at >= 0) {
-        title = SourcedField(
-          key: 'title',
-          spec: _titleSpec,
-          value: part.text.substring(at, at + n.length),
-          span: SourceSpan(part.start + at, part.start + at + n.length),
-          checkFields: const {SourceField.type},
-        );
-      }
+    final tr = part.language == 'tr';
+    if (name is String &&
+        name.trim().isNotEmpty &&
+        _holds(part.text, name, tr)) {
+      final n = taskLower(name.trim(), tr: tr);
+      final at = RegExp(
+        '(?<![\\p{L}\\p{N}])${RegExp.escape(n)}(?![\\p{L}\\p{N}])',
+        unicode: true,
+      ).firstMatch(taskLower(part.text, tr: tr))!.start;
+      title = SourcedField(
+        key: 'title',
+        spec: _titleSpec,
+        value: part.text.substring(at, at + n.length),
+        span: SourceSpan(part.start + at, part.start + at + n.length),
+        checkFields: const {SourceField.type},
+      );
     }
     return TaskProposal(
       partIndex: partIndex,
@@ -998,27 +615,14 @@ class TaskKind implements StoryKind, KindDuplicates, KindPrepare {
     );
   }
 
-  TaskReading? _read(StoryPart part, StoryContext ctx) {
-    if (!routes.contains(part.route)) return null;
-    final w = ctx.input.writtenAt;
-    return readTask(
-      part.text,
-      part.route,
-      DateTime(w.year, w.month, w.day),
-      pastPhrase: ctx.dayOf(part.text).phrase,
-      carriedWeek: _weekBefore(ctx, part.index),
-    );
-  }
-
   int _partOfTitle(Object? title, StoryContext ctx) {
     final readable = [
       for (final p in ctx.parts)
-        if (p.start >= 0 && _read(p, ctx) != null) p,
+        if (_read(p, ctx) != null) p,
     ];
     if (title is String && title.trim().isNotEmpty) {
-      final t = _lower(title.trim());
       for (final p in readable) {
-        if (_lower(p.text).contains(t)) return p.index;
+        if (_holds(p.text, title, p.language == 'tr')) return p.index;
       }
     }
     return readable.length == 1 ? readable.single.index : -1;
