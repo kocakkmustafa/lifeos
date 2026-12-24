@@ -13,10 +13,10 @@ import 'package:lifeos/data/repositories/write/owned_gate_write.dart';
 import 'package:lifeos/domain/story/story_kind.dart';
 import 'package:lifeos/domain/write_gate/write_types.dart';
 
+export 'package:lifeos/data/write_families/families_084.dart'
+    show LifePlanFamily, LifePlanProgressFamily;
 export 'package:lifeos/data/repositories/write/life_plan_story_writes.dart'
     show
-        LifePlanFamily,
-        LifePlanProgressFamily,
         kLifePlanKind,
         kLifePlanProgressKind,
         lifePlanIdOf,

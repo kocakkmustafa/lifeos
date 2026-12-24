@@ -383,7 +383,7 @@ void main() {
       // The plan's undo would take the later step away: refused, both stay.
       final refused = await commit().undo(plan, ownerRefNow: owner());
       expect(refused.state, StripItemState.saved);
-      expect(refused.note, isNot(StripNote.none));
+      expect(refused.note, StripNote.interfered);
       expect(await goals(), hasLength(2));
       expect(await logs(), hasLength(1));
 
