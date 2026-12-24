@@ -42,6 +42,7 @@ class SourceBatch {
     this.items = const [],
     this.known = 0,
     this.rejects = const [],
+    this.knownTypeDays = const {},
   });
 
   /// The owner taken at the read; a choose by another owner writes nothing.
@@ -57,12 +58,16 @@ class SourceBatch {
   /// Shown with their reasons.
   final List<SourceReject> rejects;
 
+  /// (type, day) of the known records: the source had them (L2-154).
+  final Set<(String, String)> knownTypeDays;
+
   SourceBatch withItems(List<StripItem> items) => SourceBatch(
     ownerRef: ownerRef,
     status: status,
     items: items,
     known: known,
     rejects: rejects,
+    knownTypeDays: knownTypeDays,
   );
 }
 
@@ -356,6 +361,7 @@ class SourceStrip {
       items: items,
       known: known.length,
       rejects: rejects,
+      knownTypeDays: {for (final rec in known) (rec.type, rec.day)},
     );
   }
 
