@@ -410,6 +410,7 @@ const _noteWords = [
   'details',
   'memo',
   'payee',
+  'merchant',
   'verwendungszweck',
   'libelle',
   'concepto',
