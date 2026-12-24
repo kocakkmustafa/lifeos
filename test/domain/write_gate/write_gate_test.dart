@@ -18,6 +18,18 @@ Future<FakeExecutor> seeded() async {
   return ex;
 }
 
+/// The steps of [plan] written straight into the stores, without a journal
+/// row: a writer outside the gate.
+Future<void> writeOutsideGate(WritePlan plan, FakeExecutor ex) async {
+  for (final st in plan.steps) {
+    if (st.op == WriteOp.delete) {
+      await ex.delete(st.store, st.target);
+    } else {
+      await ex.write(st.store, st.target, st.payload);
+    }
+  }
+}
+
 void main() {
   group('plan', () {
     test('saflık: aynı girdi aynı JSON', () {
@@ -628,8 +640,11 @@ void main() {
       return ex;
     }
 
+    // L2-039: through the gate a write resolves an open row of its record
+    // first (open_step_test.dart); a write in between is now one outside the
+    // gate (an old direct path), which Recovery must not overwrite.
     Future<void> interleave(FakeExecutor ex) async {
-      final r = await WriteGate.commit(
+      await writeOutsideGate(
         planOf(
           makeReq(
             op: WriteOp.update,
@@ -640,7 +655,6 @@ void main() {
         ),
         ex,
       );
-      expect(r.ok, isTrue);
       expect(ex.data['drift/$kRecId']!['revision'], 3);
     }
 
@@ -698,7 +712,9 @@ void main() {
       }
       ex.crashAtMutation = null;
       expect(ex.journals['j-a']!.status, JournalStatus.intent);
-      final r = await WriteGate.commit(
+      // L2-039: the write in between comes from outside the gate (through
+      // the gate it would resolve the open row first).
+      await writeOutsideGate(
         planOf(
           makeReq(
             op: WriteOp.update,
@@ -709,7 +725,6 @@ void main() {
         ),
         ex,
       );
-      expect(r.ok, isTrue);
       return ex;
     }
 

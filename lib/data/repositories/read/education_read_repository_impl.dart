@@ -13,16 +13,19 @@ class EducationReadRepositoryImpl implements EducationReadRepository {
 
   @override
   Future<EducationProfile?> getEducationProfile(String userId) async {
-    final data = await (_db.select(_db.educationProfiles)
-          ..where((t) => t.userId.equals(userId))
-          ..where((t) => t.deletedAt.isNull()))
-        .getSingleOrNull();
+    final data =
+        await (_db.select(_db.educationProfiles)
+              ..where((t) => t.userId.equals(userId))
+              ..where((t) => t.deletedAt.isNull()))
+            .getSingleOrNull();
     return data != null ? EducationProfileMapper.fromData(data) : null;
   }
 
   @override
   Future<List<Course>> getActiveCourses() async {
-    final data = await (_db.selectOwn(_db.courses)..where((t) => t.deletedAt.isNull())).get();
+    final data = await (_db.selectOwn(
+      _db.courses,
+    )..where((t) => t.deletedAt.isNull())).get();
     return data.map<Course>(CourseMapper.fromData).toList();
   }
 

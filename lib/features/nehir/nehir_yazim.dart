@@ -71,6 +71,9 @@ Future<NehirYazimSonucu> nehirYaz({
       currencyCode: kod,
       allowTwinAt: ikizeIzin ? const {0} : const {},
       replaceMood: ruhHaliDegissin,
+      // Each draft is committed alone: its own id keeps two equal lines of
+      // one message two captures, and the same draft again one.
+      draftIds: [taslak.kaliciId ?? 'nehir-session-${taslak.id}'],
     );
     if (r.heldTwins.isNotEmpty) return NehirYazimSonucu.ikiz;
     if (r.written > 0) return NehirYazimSonucu.yazildi;

@@ -261,7 +261,9 @@ void main() {
       // İçgörü satırı başına tam bir kaynak ve bir güven çipi (+ 1 sayım satırı).
       expect(find.text('UYKU × RUH HALI'), findsOneWidget);
       expect(find.text('Olası ilişki (nedensel değil)'), findsOneWidget);
-      expect(find.textContaining('Kaynak: 6 ortak gün'), findsOneWidget);
+      // L2-098: the shared data has 16 matched days (a card needs 14); the
+      // week above still counts only its own 6 days.
+      expect(find.textContaining('Kaynak: 16 ortak gün'), findsOneWidget);
       expect(find.byKey(const ValueKey('degisim-kaynak')), findsNWidgets(2));
       expect(find.byKey(const ValueKey('degisim-guven')), findsNWidgets(2));
     });

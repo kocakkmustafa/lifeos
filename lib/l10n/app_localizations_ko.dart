@@ -549,7 +549,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get brainInsightsEmpty =>
-      '아직 패턴이 없습니다. 분석하려면 같은 날의 기분과 수면처럼 최소 5일간 겹치는 데이터가 필요합니다. 데이터가 충분해도 패턴이 반드시 발견되는 것은 아닙니다.';
+      '아직 패턴이 없습니다. 분석하려면 같은 날의 기분과 수면처럼 최소 14일간 겹치는 데이터가 필요합니다. 데이터가 충분해도 패턴이 반드시 발견되는 것은 아닙니다.';
 
   @override
   String get brainInsightsEmptyCta => '템플릿으로 시작하기';
@@ -577,7 +577,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get brainCorrelationFootnote =>
-      '패턴은 상관관계입니다. 강도 ≥ 0.85: 강함 · 0.60–0.85: 가능성 있음 · 공통 기록 최소 5일. 인과관계를 뜻하지 않으며, 함께 움직이는 신호입니다.';
+      '패턴은 상관관계입니다. 강도 ≥ 0.85: 강함 · 0.60–0.85: 가능성 있음 · 공통 기록 최소 14일. 인과관계를 뜻하지 않으며, 함께 움직이는 신호입니다.';
 
   @override
   String brainInsightSentencePositive(Object a, Object b) {
@@ -8380,7 +8380,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get onb2SeedInsightT => '첫 분석 목표';
 
   @override
-  String get onb2SeedInsightD => '5일간의 데이터로 첫 패턴 찾기';
+  String get onb2SeedInsightD => '14일간의 데이터로 첫 패턴 찾기';
 
   @override
   String get onb2Ready => '준비됨';

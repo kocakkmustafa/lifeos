@@ -208,7 +208,7 @@
   "brainAskThinking": "Le cerveau réfléchit…",
   "brainAskButton": "Interroger le cerveau",
   "brainDisclaimerShort": "Les suggestions sont fournies à titre informatif ; elles ne constituent ni un diagnostic ni un conseil en investissement.",
-  "brainInsightsEmpty": "Aucune tendance pour le moment. L’analyse nécessite au moins 5 jours de données communes, par exemple l’humeur et le sommeil aux mêmes dates. Même avec suffisamment de données, aucune tendance n’est garantie.",
+  "brainInsightsEmpty": "Aucune tendance pour le moment. L’analyse nécessite au moins 14 jours de données communes, par exemple l’humeur et le sommeil aux mêmes dates. Même avec suffisamment de données, aucune tendance n’est garantie.",
   "brainInsightsEmptyCta": "Commencer avec un modèle",
   "brainInsightActionCta": "Transformer en routine",
   "brainInsightsSummary": "J’ai repéré {total} relations, dont {strong} signaux forts. Laquelle souhaitez-vous examiner ?",
@@ -231,7 +231,7 @@
     }
   },
   "brainNoStrongInFilter": "Aucune tendance forte pour ce filtre.",
-  "brainCorrelationFootnote": "Les tendances sont des corrélations. Intensité ≥ 0,85 : forte · 0,60–0,85 : possible · au moins 5 jours communs. Elles n’impliquent pas de causalité : ce sont des signaux qui évoluent ensemble.",
+  "brainCorrelationFootnote": "Les tendances sont des corrélations. Intensité ≥ 0,85 : forte · 0,60–0,85 : possible · au moins 14 jours communs. Elles n’impliquent pas de causalité : ce sont des signaux qui évoluent ensemble.",
   "brainInsightSentencePositive": "Quand « {a} » augmente, « {b} » tend aussi à augmenter.",
   "@brainInsightSentencePositive": {
     "placeholders": {
@@ -3492,7 +3492,7 @@
   "onb2SeedTrackingT": "Le suivi est prêt",
   "onb2SeedTrackingD": "Ajout rapide et saisies manuelles",
   "onb2SeedInsightT": "Premier objectif d’observation",
-  "onb2SeedInsightD": "Votre première tendance avec 5 jours de données",
+  "onb2SeedInsightD": "Votre première tendance avec 14 jours de données",
   "onb2Ready": "Prêt",
   "onb2RoutineSleep": "Retour au calme du soir",
   "onb2RoutineEnergy": "Routine d’énergie matinale",
