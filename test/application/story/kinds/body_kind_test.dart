@@ -347,6 +347,57 @@ void main() {
       }
     });
 
+    test('a goal or wish, another person\'s or a thing\'s weight, a past '
+        'state or a change said other ways give nothing (review round 1)', () {
+      for (final (t, l) in const [
+        // goals and wishes
+        ('ideal kilom 70', 'tr'),
+        ('keşke kilom 70 kg olsa', 'tr'),
+        ("kilomu 70'e indirmem lazım", 'tr'),
+        ('normal kilom 70', 'tr'),
+        ('70 kiloya düşersem mutlu olurum', 'tr'),
+        ('if I weigh 70 kg I will be happy', 'en'),
+        ('my ideal weight is 70 kg', 'en'),
+        ('dream weight 65 kg', 'en'),
+        // someone else's
+        ('ablam tartıda 60 kg', 'tr'),
+        ('dayım tartıda 80 kg', 'tr'),
+        ('dedem 75 kilo geldi', 'tr'),
+        ('sevgilim 58 kilo', 'tr'),
+        ('Ali weighed 80 kg', 'en'),
+        ('weighed the dog, 30 kg', 'en'),
+        ('we weighed 70 kg', 'en'),
+        ('my grandpa weighed 80 kg', 'en'),
+        // a past state
+        ("kilom eskiden 90 kg'dı", 'tr'),
+        ('I used to weigh 90 kg', 'en'),
+        ("20 yaşındayken kilom 60 kg'dı", 'tr'),
+        ('back then I weighed 90 kg', 'en'),
+        // a change
+        ('kilom 25 kg düşmüş', 'tr'),
+        ('weight fell 25 kg', 'en'),
+        ('belim 22 cm incelmiş', 'tr'),
+        ('shed 4 kg', 'en'),
+        ('weight went down 3 kg', 'en'),
+        // a thing
+        ('tartıda 25 kg pirinç', 'tr'),
+        ('weighed the parcel at 25 kg', 'en'),
+      ]) {
+        expect(items(t, lang: l), isEmpty, reason: t);
+      }
+      // The person's own weighing stays one.
+      for (final (t, l) in const [
+        ('yaşadım, tartıldım 72 kg', 'tr'),
+        ('tartıldım 72 kg', 'tr'),
+        ('I weighed 72 kg', 'en'),
+        ('weighed in at 72 kg', 'en'),
+        ('Weighed 72 kg', 'en'),
+        ('Tartıda 72 kg', 'tr'),
+      ]) {
+        expect(only(t, lang: l).quantity, const Quantity(72, 'kg'), reason: t);
+      }
+    });
+
     test('no unit said: the value is asked, never guessed; not choosable', () {
       for (final (t, l, m) in const [
         ('bel ölçüm 85', 'tr', BodyMetric.waist),
@@ -540,6 +591,54 @@ void main() {
       expect(kind.toModelRow(p).missing, containsPair('value', anything));
     });
 
+    test('a model number of a goal, another person, a change or another '
+        'measure is never the value (review round 1)', () {
+      for (final (t, l, data) in const [
+        ('I want to weigh 70 kg', 'en', {'weight': 70}),
+        ('hedefim 65 kilo, kilom 72', 'tr', {'weight': 65}),
+        ('annem 70 kilo, kilom 72', 'tr', {'weight': 70}),
+        ('kilom 72, belim 85', 'tr', {'weight': 85}),
+        ('2 kilo verdim, kilom 72', 'tr', {'weight': 2}),
+      ]) {
+        final p = kind.fromModel(
+          {'type': 'health_log', 'date': today, 'data': data},
+          0,
+          _ctx(t, l),
+        );
+        expect((p as BodyProposal?)?.quantity, isNull, reason: t);
+      }
+      // Only a goal: no measure at all.
+      expect(
+        kind.fromModel(
+          {
+            'type': 'health_log',
+            'data': {'weight': 70},
+          },
+          0,
+          _ctx('I want to weigh 70 kg', 'en'),
+        ),
+        isNull,
+      );
+      // The person's own number in a later part of the words is taken.
+      const text = 'hedefim 65 kilo ve kilom 72';
+      final c = _ctx(text, 'tr');
+      final at = c.parts.indexWhere((p) => p.text.contains('kilom'));
+      final own =
+          kind.fromModel(
+                {
+                  'type': 'health_log',
+                  'date': today,
+                  'data': {'weight': 72},
+                },
+                at,
+                c,
+              )!
+              as BodyProposal;
+      expect(own.quantity, const Quantity(72, 'kg'));
+      expect(words(text, own, 'value'), '72');
+      expect(words(text, own, 'metric'), 'kilom');
+    });
+
     test('a model row that matches the words has the words as sources', () {
       const text = 'kilom 72';
       final ctx = _ctx(text, 'tr');
@@ -714,9 +813,10 @@ void main() {
       final k = BodyKind(port: port);
       final ks = StoryKinds.forTest([k]);
       final existing = await k.existingOn('acct:a', today);
-      expect(existing.map((e) => e.recordId), ['w1', 'b1']);
-      expect(existing.first.summary, '72.4 kg');
-      expect(existing.last.summary, '85 cm');
+      // Newest first; a measure of no known kind is left out.
+      expect(existing.map((e) => e.recordId), ['b1', 'w1']);
+      expect(existing.first.summary, '85 cm');
+      expect(existing.last.summary, '72.4 kg');
       for (final text in ['kilom 72', 'kilom 75']) {
         final merged = await mergeIncoming(
           const [],

@@ -190,7 +190,12 @@ final _plan = _words(
   'hedef[$_l]*|istiyorum|istiyordum|isterim|inmek|inmeye|inmeliyim|'
   'düşmek|olmak|olsun|olmalı[$_l]*|[$_l]+(?:aca[ğk]|ece[ğk])(?:ım|im|ız|iz)|'
   'plan[$_l]*|wants?|wanted|wanna|goal|target|aim(?:ing)?|hope|hoping|will|'
-  'going to|gonna|should|would like|wish|reach|get to|need to|try(?:ing)? to',
+  'going to|gonna|should|would like|wish|reach|get to|need to|try(?:ing)? to|'
+  // an ideal, a wish or a condition: "ideal kilom 70", "keşke 70 olsa",
+  // "70'e indirmem lazım", "70 kiloya düşersem", "if I weigh 70 kg"
+  'ideal[$_l]*|normal|keşke|keske|lazım|lazim|gerek[$_l]*|indir[$_l]*|'
+  'düşür[$_l]*|dusur[$_l]*|olsa[$_l]*|olursa[$_l]*|[$_l]+(?:sem|sam)|if|'
+  'dream|ideally',
 );
 
 /// A question about a measure.
@@ -204,7 +209,9 @@ final _question = RegExp(
 final _change = RegExp(
   '(?<![$_l])(?:verdim|aldım|aldim|vermişim|almışım|vermiştim|almıştım|'
   'kaybettim|azaldı|arttı|düştü|yükseldi|fazla|eksik|lost|lose|losing|'
-  'gained|gain|gaining|put on|dropped|more|less|increased|decreased)'
+  'gained|gain|gaining|put on|dropped|more|less|increased|decreased|'
+  'düşmüş|artmış|azalmış|inmiş|gitti|incel[$_l]*|zayıfla[$_l]*|fell|shed|'
+  'went down|went up|shrank|shrunk)'
   '(?![$_l])|(?<![$_l])(?:down|up)\\s+(?:by\\s+)?\\d',
   caseSensitive: false,
 );
@@ -214,10 +221,35 @@ final _others = _words(
   'annem[$_l]*|babam[$_l]*|oğlum[$_l]*|oglum[$_l]*|kızım[$_l]*|kizim[$_l]*|'
   'eşim[$_l]*|esim[$_l]*|kardeşim[$_l]*|arkadaşım[$_l]*|çocuğum[$_l]*|'
   'bebeğim[$_l]*|kedim[$_l]*|köpeğim[$_l]*|kocam[$_l]*|karım[$_l]*|onun|o|'
-  'he|she|they|you|his|her|their|your|'
+  'abim[$_l]*|ablam[$_l]*|dedem[$_l]*|nenem[$_l]*|ninem[$_l]*|'
+  'anneannem[$_l]*|babaannem[$_l]*|teyzem[$_l]*|amcam[$_l]*|dayım[$_l]*|'
+  'dayim[$_l]*|halam[$_l]*|yeğenim[$_l]*|yegenim[$_l]*|kuzenim[$_l]*|'
+  'sevgilim[$_l]*|eniştem[$_l]*|yengem[$_l]*|biz|bizim|tart[ıi]ld[ıi]k|'
+  'he|she|they|we|you|his|her|their|your|'
   '(?:my|our) (?:son|daughter|wife|husband|mother|mom|mum|father|dad|'
   'brother|sister|friend|kids?|child|baby|dog|cat|partner|boyfriend|'
-  'girlfriend)',
+  'girlfriend|grandpa|grandma|grandfather|grandmother|granny|aunt|uncle|'
+  'cousin|niece|nephew|roommate|colleague)',
+);
+
+/// A weighing of a thing or of another one, in English: "weighed the dog",
+/// "Ali weighed 80 kg" (a capital name before the verb that is no day or
+/// filler word).
+final _enOther = RegExp(
+  '(?<![$_l])weigh(?:s|ed)?\\s+(?:the|a|an|his|her|their|my|our|your|this|'
+  'that|it)\\s|(?<![$_l])(?!(?:Today|Yesterday|This|Then|Just|Finally|Also|'
+  'And|So|Morning|Tonight|Again|Only|Last)(?![$_l]))[A-ZÇĞİÖŞÜ][$_l]+\\s+'
+  'weigh(?:s|ed)(?![$_l])',
+);
+
+/// A state of the past, not a measure taken: "eskiden 90 kg'dı", "I used to
+/// weigh 90 kg", "20 yaşındayken".
+final _past = RegExp(
+  '(?<![$_l])(?:eskiden|önceden|onceden|used to|back then|when i was|'
+  'years ago|yıllar önce|yillar once)(?![$_l])|'
+  '[$_l]{2,}(?<!er|ta|o|a|ic)ken(?![$_l])|'
+  '\\d\\s*(?:kg|kilo|cm|%)?\\s*[\'’]\\s*(?:y?d|t)[ıiuü](?:m|k)?(?![$_l])',
+  caseSensitive: false,
 );
 
 /// A negation: no measure taken.
@@ -242,7 +274,9 @@ final _notBody = RegExp(
   'koş[$_l]*|kostum|yürü[$_l]*|ran|run[$_l]*|walked|km|dakika[$_l]*|dk|'
   'minutes?|mins?|saat|hours?|antrenman[$_l]*|workout|gym|spor|'
   'egzersiz[$_l]*|exercised?|çalıştım|'
-  'tl|lira|usd|eur|euro|dollars?|try').pattern}|(?:kg|kilos?|pounds?|lbs?)\\s+of(?![$_l])|[₺\$€£]',
+  'tl|lira|usd|eur|euro|dollars?|try|pirinç|pirinc|un|şeker|seker|'
+  'çuval[$_l]*|cuval[$_l]*|yük|yükü|yüküm|parcels?|rice|flour|sugar|'
+  'sacks?|load').pattern}|(?:kg|kilos?|pounds?|lbs?)\\s+of(?![$_l])|[₺\$€£]',
   caseSensitive: false,
 );
 
@@ -324,6 +358,8 @@ bool _blocked(String seg) =>
     _question.hasMatch(seg) ||
     _change.hasMatch(seg) ||
     _others.hasMatch(seg) ||
+    _enOther.hasMatch(seg) ||
+    _past.hasMatch(seg) ||
     _negation.hasMatch(seg) ||
     _notBody.hasMatch(seg);
 
@@ -738,19 +774,57 @@ class BodyKind implements StoryKind, KindDuplicates {
     final part = partIndex >= 0 ? ctx.parts[partIndex] : null;
     final placed = part != null && part.start >= 0;
     final text = placed ? part.text : '';
-    final word = placed
-        ? _metricsIn(text).where((m) => m.metric == said).firstOrNull
-        : null;
-    final number = placed
-        ? _numbersIn(
-            text,
-          ).where((n) => (n.value - modelValue).abs() < 1e-9).firstOrNull
-        : null;
+    // Read the words as propose reads them: a segment with a goal, a
+    // question, a change, another person or a thing gives nothing; the
+    // number counts only when the words give exactly it to this measure.
+    ({int start, int end, String words, String? implied})? word;
+    ({int start, int end, double value, String? unit})? number;
+    var onlyBlocked = false;
+    if (placed) {
+      var from = 0;
+      for (final seg in splitCaptureSegments(text, englishAnd: true)) {
+        final at = text.indexOf(seg, from);
+        if (at < 0) continue;
+        from = at + seg.length;
+        final own = _metricsIn(seg).where((m) => m.metric == said).firstOrNull;
+        if (own == null) continue;
+        if (_blocked(seg)) {
+          onlyBlocked = word == null;
+          continue;
+        }
+        onlyBlocked = false;
+        word ??= (
+          start: at + own.word.start,
+          end: at + own.word.end,
+          words: own.word.group(0)!,
+          implied: own.implied,
+        );
+        for (final f in _measuresIn(seg)) {
+          if (f.metric.metric != said || f.numbers.length != 1) continue;
+          final n = f.numbers.single;
+          if ((n.value - modelValue).abs() >= 1e-9) continue;
+          word = (
+            start: at + f.metric.word.start,
+            end: at + f.metric.word.end,
+            words: f.metric.word.group(0)!,
+            implied: f.metric.implied,
+          );
+          number = (
+            start: at + n.start,
+            end: at + n.end,
+            value: n.value,
+            unit: n.unit,
+          );
+        }
+        if (number != null) break;
+      }
+    }
+    // The measure is named only where it is no measure taken: none.
+    if (word == null && onlyBlocked) return null;
     final unit = number?.unit ?? word?.implied;
     final base = placed ? part.start : 0;
     final own = [
-      if (word != null)
-        SourceSpan(base + word.word.start, base + word.word.end),
+      if (word != null) SourceSpan(base + word.start, base + word.end),
       if (number != null) SourceSpan(base + number.start, base + number.end),
     ];
     final date = row['date'];
@@ -789,7 +863,7 @@ class BodyKind implements StoryKind, KindDuplicates {
         checkFields: const {SourceField.day},
       ),
       writtenAt: input.writtenAt,
-      metricWords: word?.word.group(0),
+      metricWords: word?.words,
       storyText: input.text,
       inputId: input.inputId,
     );
