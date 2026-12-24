@@ -9,6 +9,7 @@ import 'package:lifeos/application/story/voice_story.dart';
 class FakeRecorder implements VoiceRecorder {
   bool allow = true;
   bool throwOnStart = false;
+  bool throwOnStopSync = false;
   Completer<bool>? startGate;
   Completer<String>? words;
   int starts = 0, stops = 0, cancels = 0;
@@ -26,6 +27,7 @@ class FakeRecorder implements VoiceRecorder {
   @override
   Future<String> stop() {
     stops++;
+    if (throwOnStopSync) throw StateError('platform');
     words = Completer<String>();
     return words!.future;
   }
@@ -137,7 +139,37 @@ void main() {
     expect(got.end, VoiceEnd.failed);
     expect(got.text, isNull);
     expect(voice.state, VoiceState.idle);
+    // The microphone is closed after a failure too.
+    expect(rec.cancels, 1);
   });
+
+  test(
+    'a recorder whose stop throws at once ends the turn as failed',
+    () async {
+      await voice.start('tr-TR');
+      rec.throwOnStopSync = true;
+      final got = await voice.stop(ownerRefNow: 'acct:a');
+      expect(got.end, VoiceEnd.failed);
+      expect(voice.state, VoiceState.idle);
+      rec.throwOnStopSync = false;
+      expect(await voice.start('tr-TR'), VoiceStart.listening);
+    },
+  );
+
+  test(
+    'a second stop while the first waits is ignored, one turn at a time',
+    () async {
+      await voice.start('tr-TR');
+      final first = voice.stop(ownerRefNow: 'acct:a');
+      await Future<void>.delayed(Duration.zero);
+      expect(voice.state, VoiceState.stopping);
+      final second = await voice.stop(ownerRefNow: 'acct:a');
+      expect(second.end, VoiceEnd.ignored);
+      expect(rec.stops, 1);
+      rec.words!.complete('bir');
+      expect((await first).text, 'bir');
+    },
+  );
 
   test('a result later than the wait adds nothing, also when it comes after '
       'all', () async {
@@ -170,6 +202,9 @@ void main() {
     await voice.start('tr-TR');
     final r = await voice.stop(ownerRefNow: 'guest');
     expect(r.end, VoiceEnd.ownerChanged);
+    expect(rec.stops, 0);
+    expect(rec.cancels, 1);
+    expect(voice.state, VoiceState.idle);
   });
 
   test(

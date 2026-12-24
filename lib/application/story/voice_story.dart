@@ -150,7 +150,7 @@ class VoiceStory {
     final timer = _timer(resultWait, () {
       if (!c.isCompleted) c.complete(const _Late());
     });
-    recorder.stop().then<void>(
+    Future.sync(recorder.stop).then<void>(
       (t) {
         if (!c.isCompleted) c.complete(t);
       },
@@ -167,7 +167,11 @@ class VoiceStory {
       await _quietCancel();
       return r;
     }
-    if (got is _Failed) return end(const VoiceResult(VoiceEnd.failed));
+    if (got is _Failed) {
+      final r = end(const VoiceResult(VoiceEnd.failed));
+      await _quietCancel();
+      return r;
+    }
     // The owner is read again when the words come, with no await between
     // this read and the answer.
     if (_activeOwner() != owner) {

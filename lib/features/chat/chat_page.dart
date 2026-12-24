@@ -211,10 +211,9 @@ class _ChatPageState extends ConsumerState<ChatPage> {
       _promptShown = false;
     });
     // Sürmekte olan dikte de kapanır; metni yeni hesaba yazılmaz.
-    if (_listening || _voiceStarting) {
-      setState(() => _listening = false);
-      unawaited(_voiceTurns?.cancel());
-    }
+    // L2-064: always, also while a stop still waits for its words.
+    if (_listening) setState(() => _listening = false);
+    unawaited(_voiceTurns?.cancel());
   }
 
   /// LIFE-UI-09c: paylaşım menüsü metni + "anlat" isteği. Yalnız sayfa görünür
@@ -1364,11 +1363,16 @@ class _ChatPageState extends ConsumerState<ChatPage> {
       activeOwner: _voiceOwner,
     );
     if (_listening) {
+      // A second tap while the stop waits does nothing.
+      if (voice.state == VoiceState.stopping) return;
       // L2-064: the words go back to the text box only for the owner who
       // started; a refusal, a failure, a late result or another account
       // that signed in meanwhile adds nothing.
       final r = await voice.stop(ownerRefNow: _voiceOwner());
       if (!mounted) return;
+      // A cancelled stop belongs to an older turn: the screen state is the
+      // newer turn's, so it is left as it is.
+      if (r.end == VoiceEnd.cancelled) return;
       setState(() => _listening = false);
       final t = r.text;
       if (r.end == VoiceEnd.text && t != null && r.ownerRef == _voiceOwner()) {
