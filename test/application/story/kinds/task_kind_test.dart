@@ -474,4 +474,335 @@ void main() {
     expect(second.partIndex, 1);
     expect(second.titleValue, 'annemi ara');
   });
+
+  group('review round 1', () {
+    TaskProposal? one(String text, {String lang = 'tr'}) {
+      final all = proposeAll(kind, story(text, lang: lang));
+      return all.isEmpty ? null : all.single;
+    }
+
+    test('R1 only the person\'s own to-do: no wish, goal, condition, regret, '
+        'forecast or other person\'s action', () {
+      for (final (text, lang) in [
+        ('Yarın yağmur yağacak', 'tr'),
+        ('Annem yarın gelecek', 'tr'),
+        ('I should have called mom', 'en'),
+        ('If it rains I will stay home', 'en'),
+        ('Eğer yağmur yağarsa evde kalacağım', 'tr'),
+        ('My goal is 10000 steps a day', 'en'),
+        ('Haftaya 70 kiloya inmek istiyorum', 'tr'),
+        ('I want to learn French next week', 'en'),
+        ('Tomorrow will be sunny', 'en'),
+      ]) {
+        expect(one(text, lang: lang), isNull, reason: text);
+      }
+      for (final (text, lang, title) in [
+        ('raporu yazmam lazım', 'tr', 'raporu yazmam'),
+        ('raporu yazmalıyım', 'tr', 'raporu yazmalıyım'),
+        ("I'll call mom tomorrow", 'en', 'call mom'),
+        ('I have to call the bank', 'en', 'call the bank'),
+        ('I should call the bank', 'en', 'call the bank'),
+        ('Yarın annemi arayacağım', 'tr', 'annemi arayacağım'),
+      ]) {
+        final p = one(text, lang: lang);
+        expect(p?.titleValue, title, reason: text);
+        expect(p?.taskState, TaskState.open, reason: text);
+      }
+    });
+
+    test('R2 done only as the person\'s own completion', () {
+      for (final (text, lang) in [
+        ('Deterjan bitti', 'tr'),
+        ('Maç bitti', 'tr'),
+        ('Okul bitti', 'tr'),
+        ("I'm done for today", 'en'),
+        ('I finished it', 'en'),
+        ("I'm done", 'en'),
+        ('Ali finished the report', 'en'),
+        ('The meeting is over', 'en'),
+      ]) {
+        expect(one(text, lang: lang), isNull, reason: text);
+      }
+      for (final (text, lang, title) in [
+        ('tamamladim raporu', 'tr', 'raporu'),
+        ('raporu bitirdim', 'tr', 'raporu'),
+        ('yapıldı: kitapları geri götür', 'tr', 'kitapları geri götür'),
+        ('done: return the books', 'en', 'return the books'),
+        ("I'm done with the slides", 'en', 'the slides'),
+      ]) {
+        final p = one(text, lang: lang);
+        expect(p?.titleValue, title, reason: text);
+        expect(p?.taskState, TaskState.done, reason: text);
+      }
+    });
+
+    test(
+      'R3 a close needs the same thing, nothing missing and nothing more',
+      () {
+        bool meets(String done, String open) =>
+            taskWordsMeet(taskWords(done), taskWords(open));
+        expect(meets('the car wash', 'wash the carpet'), isFalse);
+        expect(meets('Yemek', 'yemek siparişi ver'), isFalse);
+        expect(meets('raporu', 'raporu yaz'), isTrue);
+        expect(meets('the report', 'write the report'), isTrue);
+        expect(meets('sunumu', 'sunum hazırla'), isTrue);
+        expect(meets('the report and the slides', 'write the report'), isFalse);
+        expect(meets('car', 'carpet'), isFalse);
+      },
+    );
+
+    test('R3 R13 prepare: the car wash and the meal close nothing; "raporu '
+        'bitirdim ve gönderdim" closes the report', () async {
+      TaskRecord open(String id, String title) => TaskRecord(
+        recordId: id,
+        title: title,
+        done: false,
+        day: '2026-03-10',
+      );
+      Future<TaskProposal> prepared(
+        List<TaskRecord> tasks,
+        String text, {
+        String lang = 'tr',
+      }) async {
+        final k = TaskKind(port: _Port(tasks));
+        final p = proposeAll(k, story(text, lang: lang)).single;
+        return await k.prepare(p, 'acct:synthetic-a') as TaskProposal;
+      }
+
+      expect(
+        (await prepared(
+          [open('t1', 'wash the carpet')],
+          'I finished the car wash',
+          lang: 'en',
+        )).closes,
+        isNull,
+      );
+      expect(
+        (await prepared([
+          open('t2', 'yemek siparişi ver'),
+        ], 'Yemek yaptım')).closes,
+        isNull,
+      );
+      final both = await prepared([
+        open('t3', 'raporu yaz'),
+      ], 'raporu bitirdim ve gönderdim');
+      expect(both.titleValue, 'raporu');
+      expect(both.closes, 't3');
+    });
+
+    test(
+      'R4 the closed task is shown, and clearing it closes nothing',
+      () async {
+        final k = TaskKind(
+          port: _Port(const [
+            TaskRecord(
+              recordId: 't1',
+              title: 'raporu yaz',
+              done: false,
+              day: '2026-03-10',
+            ),
+          ]),
+        );
+        final p0 = proposeAll(k, story('raporu bitirdim', lang: 'tr')).single;
+        expect(p0.field('closes'), isNull);
+        final p = await k.prepare(p0, 'acct:synthetic-a') as TaskProposal;
+        final f = p.field('closes')!;
+        expect(
+          (f.value, f.span, f.conversion),
+          ('raporu yaz', null, SourceConversion.confirmed),
+        );
+        expect(f.hasSource, isTrue);
+        expect(p.toJson()['closes'], 't1');
+        expect(p.toJson()['closesTitle'], 'raporu yaz');
+        final cleared = p.withField('closes', null) as TaskProposal;
+        expect(cleared.closes, isNull);
+        expect(cleared.field('closes'), isNull);
+        expect((p.withField('closes', 'başka') as TaskProposal).closes, isNull);
+        expect(identical(p.withField('closes', 'raporu yaz'), p), isTrue);
+      },
+    );
+
+    test('R6 "bu haftaya" is this week; "bu hafta sonu" is this Sunday', () {
+      final w = one('bu haftaya raporu bitir')!;
+      expect(
+        (w.dayValue, w.week, w.titleValue),
+        ('2026-03-15', '2026-W11', 'raporu bitir'),
+      );
+      final end = one('bu hafta sonu annemi ara')!;
+      expect((end.dayValue, end.titleValue), ('2026-03-15', 'annemi ara'));
+      expect(end.day.span!.of('bu hafta sonu annemi ara'), 'bu hafta sonu');
+      final next = one('next weekend clean the garage', lang: 'en')!;
+      expect(next.dayValue, '2026-03-22');
+    });
+
+    test('R7 a date the reader cannot place beside a weekday is asked', () {
+      for (final (text, lang) in [
+        ('3 Nisan cuma vergiyi öde', 'tr'),
+        ('next month on Monday renew the passport', 'en'),
+        ("3 Nisan'da beyannameyi vereceğim", 'tr'),
+      ]) {
+        final p = one(text, lang: lang)!;
+        expect(p.dayValue, isNull, reason: text);
+        expect(p.week, isNull, reason: text);
+        expect(p.titleValue!.contains('3'), isFalse, reason: text);
+      }
+    });
+
+    test('R8 a week is carried only to a later weekday', () {
+      final a = proposeAll(
+        kind,
+        story('Haftaya tatile gideceğim. Yarın annemi ara.', lang: 'tr'),
+      );
+      expect(a.last.titleValue, 'annemi ara');
+      expect(a.last.dayValue, '2026-03-11');
+      final b = proposeAll(
+        kind,
+        story('Bu hafta çok yoğun. Annemi arayacağım.', lang: 'tr'),
+      );
+      final t = b.single;
+      expect((t.dayValue, t.week, t.day.span), ('2026-03-10', null, null));
+    });
+
+    test('R9 the model path has the rule path\'s filters', () {
+      Proposal? model(String text, Map<String, Object?> data) {
+        final ctx = storyContextOf(story(text, lang: 'en'), now);
+        return kind.fromModel({'type': 'task', 'data': data}, -1, ctx);
+      }
+
+      expect(
+        model('tomorrow I will spend 40 dollars on books', {
+          'title': 'spend 40 dollars on books',
+          'state': 'open',
+        }),
+        isNull,
+      );
+      expect(
+        model('I finished a 5 km run today', {
+          'title': 'a 5 km run',
+          'state': 'done',
+        }),
+        isNull,
+      );
+      expect(
+        model('If it rains I will stay home', {
+          'title': 'stay home',
+          'state': 'open',
+        }),
+        isNull,
+      );
+      final ctx = storyContextOf(
+        story('tomorrow I need to write the report'),
+        now,
+      );
+      final port =
+          kind.fromModel(
+                {
+                  'type': 'task',
+                  'data': {'title': 'port', 'state': 'open'},
+                },
+                0,
+                ctx,
+              )
+              as TaskProposal;
+      expect(port.titleValue, isNull);
+    });
+
+    test('R10 a day set by hand drops the week; a day outside the week is a '
+        'problem', () {
+      final input = story('bu hafta sunumu bitir', lang: 'tr');
+      final ctx = storyContextOf(input, now);
+      final p = proposeAll(kind, input).single;
+      expect(p.week, '2026-W11');
+      final moved = p.withField('day', '2026-03-22') as TaskProposal;
+      expect(moved.week, isNull);
+      expect(kind.validate(moved, ctx), isEmpty);
+      final kept = TaskProposal(
+        partIndex: p.partIndex,
+        span: p.span,
+        title: p.title,
+        state: p.state,
+        day: moved.day,
+        writtenAt: p.writtenAt,
+        week: '2026-W11',
+      );
+      expect(kind.validate(kept, ctx), [const FieldProblem('day', 'week')]);
+    });
+
+    test('R11 the day span holds every word that decides the day', () {
+      const tr = 'haftaya cuma vergiyi öde';
+      expect(one(tr)!.day.span!.of(tr), 'haftaya cuma');
+      const en = 'next week on Monday call the bank';
+      expect(one(en, lang: 'en')!.day.span!.of(en), 'next week on Monday');
+    });
+
+    test('R12 a past-looking word inside the clause is no past verb', () {
+      for (final (text, title) in [
+        ('bugün sütü al', 'sütü al'),
+        ('cuma toplantı notlarını gönder', 'toplantı notlarını gönder'),
+        ('bugün kedi maması al', 'kedi maması al'),
+      ]) {
+        expect(one(text)?.titleValue, title, reason: text);
+      }
+    });
+
+    test('R13 day words inside the task are not its name', () {
+      const text = 'raporu yarın yaz';
+      final it = proposeStory(story(text, lang: 'tr'), [kind], now: now).single;
+      final p = it.proposal as TaskProposal;
+      expect(p.titleValue, 'raporu yaz');
+      expect(p.title.span!.of(text), 'raporu yarın yaz');
+      expect(p.dayValue, '2026-03-11');
+      expect(it.verdict.gaps, isEmpty);
+      expect(kind.toModelRow(p).names, {'title': 'raporu', 'title.1': 'yaz'});
+    });
+
+    test('R14 the ISO week from the calendar day only', () {
+      expect(taskWeekOf(DateTime(2026, 3, 10)), '2026-W11');
+      expect(taskWeekOf(DateTime(2026, 3, 29, 23, 30)), '2026-W13');
+      expect(taskWeekOf(DateTime(2026, 1, 1)), '2026-W01');
+      expect(taskWeekOf(DateTime(2027, 1, 1)), '2026-W53');
+      expect(taskWeekOf(DateTime(2024, 12, 30)), '2025-W01');
+      expect(taskWeekOf(DateTime.utc(2026, 10, 25)), '2026-W43');
+    });
+
+    test('R15 Turkish I folding only in Turkish', () {
+      expect(taskLower('Invoice'), 'invoice');
+      expect(taskLower('Invoice', tr: true), 'ınvoice');
+      final ctx = storyContextOf(story('Invoice the client tomorrow'), now);
+      final p =
+          kind.fromModel(
+                {
+                  'type': 'task',
+                  'data': {'title': 'invoice the client', 'state': 'open'},
+                },
+                -1,
+                ctx,
+              )
+              as TaskProposal;
+      expect(p.titleValue, 'Invoice the client');
+    });
+
+    test('R16 a done sentence holding another kind\'s record is no task; '
+        'done words count only on the record route', () {
+      expect(one('I finished my coffee', lang: 'en'), isNull);
+      expect(
+        one('I finished the report', lang: 'en')?.titleValue,
+        'the report',
+      );
+      final plan = readTask(
+        'raporu bitirdim',
+        MessageRoute.plan,
+        DateTime(2026, 3, 10),
+        language: 'tr',
+      );
+      expect(plan?.state, isNot(TaskState.done));
+      final record = readTask(
+        'raporu bitirdim',
+        MessageRoute.record,
+        DateTime(2026, 3, 10),
+        language: 'tr',
+      );
+      expect(record?.state, TaskState.done);
+    });
+  });
 }
