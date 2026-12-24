@@ -164,24 +164,42 @@ abstract final class AppTempFiles {
   static Future<void> deleteAfterUse(String? path) async {
     if (path == null || path.isEmpty) return;
     try {
-      final roots = await _roots();
-      final file = File(path);
-      if (!file.existsSync()) return;
-      final real = file.resolveSymbolicLinksSync();
-      for (final root in roots) {
-        if (!root.existsSync()) continue;
-        final base = root.resolveSymbolicLinksSync();
-        if (!p.isWithin(base, real)) continue;
-        final parts = p.split(p.relative(real, from: base));
-        if (_isScratch(parts.first, folder: parts.length > 1) ||
-            _isHeld(parts.first, folder: parts.length > 1)) {
-          File(real).deleteSync();
-        }
-        return;
-      }
+      final real = await _ownCopy(path);
+      if (real != null) File(real).deleteSync();
     } catch (_) {
       // Sonraki açılışta silinir.
     }
+  }
+
+  /// L2-056: true when [path] is a copy the app made in a listed place of
+  /// its temporary roots (it may be moved or deleted). A file of the person
+  /// (on macOS the picker gives the original) is false: never moved.
+  static Future<bool> isOwnCopy(String path) async {
+    try {
+      return await _ownCopy(path) != null;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  static Future<String?> _ownCopy(String path) async {
+    if (path.isEmpty) return null;
+    final roots = await _roots();
+    final file = File(path);
+    if (!file.existsSync()) return null;
+    final real = file.resolveSymbolicLinksSync();
+    for (final root in roots) {
+      if (!root.existsSync()) continue;
+      final base = root.resolveSymbolicLinksSync();
+      if (!p.isWithin(base, real)) continue;
+      final parts = p.split(p.relative(real, from: base));
+      final folder = parts.length > 1;
+      return _isScratch(parts.first, folder: folder) ||
+              _isHeld(parts.first, folder: folder)
+          ? real
+          : null;
+    }
+    return null;
   }
 
   /// Tam silme: geçici köklerin içindeki HER ŞEY denenir, klasörlerin kendisi

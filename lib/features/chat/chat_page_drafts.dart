@@ -382,11 +382,17 @@ extension _ChatDrafts on _ChatPageState {
       );
       if (!ok) return path;
       final to = '${(await AppTempFiles.chatDraftDir()).path}/$name';
-      try {
-        await File(path).rename(to);
-      } on FileSystemException {
+      if (!await AppTempFiles.isOwnCopy(path)) {
+        // The person's own file (the macOS picker gives the original): a
+        // copy is kept, the file itself is never moved or deleted.
         await File(path).copy(to);
-        await AppTempFiles.deleteAfterUse(path);
+      } else {
+        try {
+          await File(path).rename(to);
+        } on FileSystemException {
+          await File(path).copy(to);
+          await AppTempFiles.deleteAfterUse(path);
+        }
       }
       _drafts.photos[to] = (id, scope);
       return to;

@@ -7,11 +7,13 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/app/di/ai_gateway_providers.dart';
 import 'package:lifeos/app/di/today_providers.dart';
 import 'package:lifeos/core/storage/app_temp_files.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/features/brain/integrations/capture_services.dart';
 import 'package:lifeos/features/chat/chat_page.dart';
 import 'package:lifeos/features/chat/chat_pending_store.dart';
 import 'package:lifeos/features/chat/chat_raw_drafts.dart';
@@ -102,11 +104,23 @@ class _Paths extends Fake
   Future<String?> getTemporaryPath() async => dir.path;
 }
 
+class _Photos implements PhotoCaptureService {
+  _Photos(this.path);
+  final String path;
+  @override
+  Future<bool> isAvailable() async => true;
+  @override
+  Future<String?> takePhoto() async => path;
+  @override
+  Future<String?> pickFromGallery() async => path;
+}
+
 Future<void> _pump(
   WidgetTester t,
   _Device d, {
   _Parse? parse,
   _Apply? apply,
+  List<Override> extra = const [],
 }) async {
   final container = ProviderContainer(
     overrides: [
@@ -116,6 +130,7 @@ Future<void> _pump(
       currencySymbolProvider.overrideWith((ref) async => '₺'),
       aiParseServiceProvider.overrideWithValue(parse ?? _Parse()),
       aiEntryApplyServiceProvider.overrideWithValue(apply ?? _Apply()),
+      ...extra,
     ],
   );
   addTearDown(container.dispose);
@@ -361,6 +376,63 @@ void main() {
       await t.pumpAndSettle();
       expect(d.state.drafts, isEmpty);
       expect(f.existsSync(), isFalse);
+    });
+
+    Future<void> pickFromGallery(WidgetTester t, _Device d, String path) async {
+      await _pump(
+        t,
+        d,
+        extra: [photoCaptureServiceProvider.overrideWithValue(_Photos(path))],
+      );
+      await t.tap(find.byKey(const ValueKey('chat-plus')));
+      await t.pumpAndSettle();
+      await t.tap(find.byIcon(Icons.photo_library_outlined));
+      for (var i = 0; i < 5; i++) {
+        await t.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 100)),
+        );
+        await t.pump();
+      }
+      await t.pumpAndSettle();
+    }
+
+    testWidgets('R1-2: a file of the person (macOS gives the original) is '
+        'copied, never moved or deleted', (t) async {
+      final d = _Device();
+      final own = Directory.systemTemp.createTempSync('l2056own');
+      addTearDown(() => own.deleteSync(recursive: true));
+      final f = File('${own.path}/IMG_1.jpg')..writeAsBytesSync([1, 2, 3]);
+      await pickFromGallery(t, d, f.path);
+      expect(find.textContaining('Fotoğrafı aldım'), findsOneWidget);
+      expect(f.existsSync(), isTrue, reason: 'the original stays');
+      final kept = d.state.drafts.single.file!;
+      expect(
+        File('${tmp.path}/lifeos_sohbet_taslak/$kept').existsSync(),
+        isTrue,
+      );
+      await t.pumpWidget(const SizedBox());
+      await t.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 300)),
+      );
+      expect(f.existsSync(), isTrue, reason: 'closing deletes only the copy');
+      expect(
+        File('${tmp.path}/lifeos_sohbet_taslak/$kept').existsSync(),
+        isFalse,
+      );
+    });
+
+    testWidgets('R1-2: a copy of the picker in the temporary root is moved', (
+      t,
+    ) async {
+      final d = _Device();
+      final f = File('${tmp.path}/image_picker_x.jpg')..writeAsBytesSync([1]);
+      await pickFromGallery(t, d, f.path);
+      expect(f.existsSync(), isFalse);
+      final kept = d.state.drafts.single.file!;
+      expect(
+        File('${tmp.path}/lifeos_sohbet_taslak/$kept').existsSync(),
+        isTrue,
+      );
     });
 
     testWidgets('a kept photo the system let go is said once and the draft '
