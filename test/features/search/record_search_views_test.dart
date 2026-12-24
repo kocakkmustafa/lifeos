@@ -1,0 +1,203 @@
+// L2-093: the records tab of the search screen and the view a hit opens.
+// A hit opens the real record, read again when it is opened; an area that is
+// off shows nothing of its records (no hit, no chip, no word), also not in
+// the opened view.
+import 'dart:convert';
+
+import 'package:drift/drift.dart' hide isNull;
+import 'package:drift/native.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:lifeos/core/database/database_provider.dart';
+import 'package:lifeos/core/search/search_switch.dart';
+import 'package:lifeos/core/services/memory_category_preferences.dart';
+import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/core/storage/backup_lifecycle.dart';
+import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/features/search/presentation/search_providers.dart';
+import 'package:lifeos/features/search/records/record_search_views.dart';
+import 'package:lifeos/features/search/search_screen.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+late AppDatabase db;
+
+Future<void> put(String id, String kind, Map<String, Object?> payload) => db
+    .into(db.records)
+    .insert(
+      RecordsCompanion.insert(
+        id: id,
+        ownerRef: const Value('acct:a'),
+        sourceRef: 'new/$id',
+        kind: kind,
+        kindVersion: kind == 'memory' ? 1 : 2,
+        occurredAt: 0,
+        recordedAt: 1,
+        localDay: '2026-12-16',
+        utcOffsetMinutes: 180,
+        source: 'test',
+        payload: jsonEncode(payload),
+      ),
+    );
+
+void areas({bool relationships = true}) =>
+    SharedPreferences.setMockInitialValues({
+      MemoryCategoryPreferences.key('health'): true,
+      MemoryCategoryPreferences.key('finance'): true,
+      MemoryCategoryPreferences.key('relationships'): relationships,
+    });
+
+Future<void> pumpApp(
+  WidgetTester tester, {
+  bool records = true,
+  String start = '/search',
+}) async {
+  final router = GoRouter(
+    initialLocation: start,
+    routes: [
+      GoRoute(
+        path: '/search',
+        builder: (_, _) => SearchScreen(recordSearch: records),
+      ),
+      GoRoute(
+        path: '/search/record/:id',
+        builder: (_, s) => RecordSearchView(id: s.pathParameters['id']!),
+      ),
+    ],
+  );
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        appDatabaseProvider.overrideWithValue(db),
+        searchDataProvider.overrideWith(
+          (ref) async => const SearchData(categories: [], entries: []),
+        ),
+      ],
+      child: MaterialApp.router(
+        locale: const Locale('tr'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        routerConfig: router,
+      ),
+    ),
+  );
+  await settle(tester);
+}
+
+Future<void> settle(WidgetTester tester) async {
+  for (var i = 0; i < 4; i++) {
+    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+    await tester.pump(const Duration(milliseconds: 350));
+  }
+  await tester.pumpAndSettle();
+}
+
+Future<void> type(WidgetTester tester, String text) async {
+  await tester.enterText(find.byType(TextField).first, text);
+  await settle(tester);
+}
+
+Finder textContaining(String part) => find.byWidgetPredicate(
+  (w) =>
+      (w is Text && (w.data ?? '').contains(part)) ||
+      (w is SelectableText && (w.data ?? '').contains(part)),
+);
+
+void main() {
+  setUp(() async {
+    BackupLifecycle.debugResetForTesting();
+    ScopeService.setCurrentUserId('a');
+    db = AppDatabase.forTesting(NativeDatabase.memory());
+    await put('walk', 'memory', {
+      'text': 'Işıl ile sahilde yürüyüş',
+      'relatedIds': ['p-isil'],
+    });
+    await put('other', 'memory', {
+      'text': 'Işıl ile kahve',
+      'relatedIds': ['p-isil'],
+    });
+    await put('alone', 'memory', {'text': 'Tek başıma sahil'});
+  });
+
+  tearDown(() async {
+    await db.close();
+    ScopeService.setCurrentUserId(null);
+  });
+
+  test('the switch is off', () => expect(kRecordSearch, isFalse));
+
+  testWidgets('switch off: the search screen is the old one', (tester) async {
+    areas();
+    await pumpApp(tester, records: false);
+    expect(find.byType(Tab), findsNWidgets(2));
+    expect(find.byType(RecordSearchTab), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('ışıl finds Işıl; the hit opens the record; related records '
+      'filter by the person', (tester) async {
+    areas();
+    await pumpApp(tester);
+    expect(find.byType(Tab), findsNWidgets(3));
+    await type(tester, 'ışıl');
+    expect(find.byKey(const ValueKey('record-hit-walk')), findsOneWidget);
+    expect(find.byKey(const ValueKey('record-hit-other')), findsOneWidget);
+    expect(find.byKey(const ValueKey('record-hit-alone')), findsNothing);
+
+    await tester.tap(find.byKey(const ValueKey('record-hit-walk')));
+    await settle(tester);
+    expect(find.byType(RecordSearchView), findsOneWidget);
+    expect(textContaining('sahilde'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('record-entity-person:p-isil')));
+    await settle(tester);
+    expect(find.byType(RecordSearchView), findsNothing);
+    await type(tester, 'sahil');
+    // Only the record that names the person, not the other "sahil".
+    expect(find.byKey(const ValueKey('record-hit-walk')), findsOneWidget);
+    expect(find.byKey(const ValueKey('record-hit-alone')), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('relationships off: no hit, no chip, no word of it', (
+    tester,
+  ) async {
+    areas(relationships: false);
+    await pumpApp(tester);
+    final l10n = await AppLocalizations.delegate.load(const Locale('tr'));
+    await type(tester, 'ışıl');
+    expect(find.byKey(const ValueKey('record-hit-walk')), findsNothing);
+    expect(find.byKey(const ValueKey('record-hit-other')), findsNothing);
+    expect(textContaining('Işıl'), findsNothing);
+    expect(find.text(l10n.settingsMemoryCategoryRelationships), findsNothing);
+    expect(find.text(l10n.lifeModuleHealth), findsOneWidget);
+    // The tab counts only what is shown.
+    expect(find.text(l10n.searchTabRecords(0)), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('a record of an area that is off now opens as gone', (
+    tester,
+  ) async {
+    areas(relationships: false);
+    await pumpApp(tester, start: recordSearchPath('walk'));
+    final l10n = await AppLocalizations.delegate.load(const Locale('tr'));
+    expect(find.text(l10n.searchRecordGone), findsOneWidget);
+    expect(textContaining('sahil'), findsNothing);
+    expect(
+      find.byKey(const ValueKey('record-entity-person:p-isil')),
+      findsNothing,
+    );
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('a record that is gone or unknown opens as gone', (tester) async {
+    areas();
+    await pumpApp(tester, start: recordSearchPath('nothing-here'));
+    final l10n = await AppLocalizations.delegate.load(const Locale('tr'));
+    expect(find.text(l10n.searchRecordGone), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
+}

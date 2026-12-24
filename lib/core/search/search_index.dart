@@ -22,6 +22,7 @@ class SearchQuery {
     this.limit = 0,
     this.areas = 0,
     this.entity,
+    this.ref,
   });
 
   final String text;
@@ -40,6 +41,10 @@ class SearchQuery {
   /// only records that name it are hits. See [SearchDocument.entities].
   final String? entity;
 
+  /// One record by its id, when a hit is opened: the rest of the query is
+  /// not used, and the record is given only as the areas allow it now.
+  final String? ref;
+
   /// Filters the shared planner does not know; applied on its rows.
   bool get _filtersAfter => areas != 0 || entity != null;
 }
@@ -53,6 +58,7 @@ class SearchHit {
     required this.day,
     required this.areas,
     required this.body,
+    this.entities = const [],
   });
 
   /// Id of the record; a hit opens this record.
@@ -65,6 +71,10 @@ class SearchHit {
   /// [SearchSensitive] bits of the record.
   final int areas;
   final String body;
+
+  /// What the record points to (`person:`, `asset:`, `course:`, `goal:`,
+  /// `routine:`); set only on a record that was opened.
+  final List<String> entities;
 }
 
 /// A search that failed for a reason inside the index; it carries no data.
@@ -280,7 +290,8 @@ class SearchIndex implements PrivateDataResource {
           _key = key;
         }
         // No await from here on: nothing can drop the index in between.
-        return _hits(_db!, plan, query);
+        final ref = query.ref;
+        return ref == null ? _hits(_db!, plan, query) : _opened(_db!, ref);
       } on SearchPlanException {
         rethrow;
       } catch (_) {
@@ -306,6 +317,48 @@ class SearchIndex implements PrivateDataResource {
         // after them.
         limit: query._filtersAfter ? kSearchMaxLimit : query.limit,
       );
+
+  static List<SearchHit> _opened(sql.Database db, String ref) {
+    final doc = db.select(
+      'SELECT kind, day, sensitive, body FROM search_docs WHERE ref = ?',
+      [ref],
+    );
+    if (doc.isEmpty) return const <SearchHit>[];
+    final row = doc.single;
+    return [
+      SearchHit(
+        ref: ref,
+        kind: row['kind'] as String,
+        day: row['day'] as int,
+        areas: row['sensitive'] as int,
+        body: row['body'] as String,
+        entities: [
+          for (final e in db.select(
+            "SELECT entity FROM search_entities WHERE ref = ? AND "
+            "entity NOT LIKE 'area:%' ORDER BY entity",
+            [ref],
+          ))
+            e['entity'] as String,
+        ],
+      ),
+    ];
+  }
+
+  /// The record [ref] of [owner] as the areas in [enabledMask] allow it now,
+  /// or null: gone, of another owner, or of an area that is off.
+  Future<SearchHit?> open(
+    String ref, {
+    required String owner,
+    required int enabledMask,
+  }) async {
+    if (ref.isEmpty) return null;
+    final hits = await find(
+      SearchQuery(ref: ref, fromDay: 0),
+      owner: owner,
+      enabledMask: enabledMask,
+    );
+    return hits.isEmpty ? null : hits.single;
+  }
 
   static List<SearchHit> _hits(
     sql.Database db,

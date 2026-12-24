@@ -272,4 +272,41 @@ void main() {
       expect(hits.single.body, contains('tansiyon'));
     },
   );
+
+  group('opening a hit', () {
+    test('gives the record with what it points to, for its owner', () async {
+      final hit = await index.open('memory', owner: _a, enabledMask: _all);
+      expect(hit!.body, contains('Işıl'));
+      expect(hit.entities, ['person:p-isil']);
+      final car = await index.open('car', owner: _a, enabledMask: _all);
+      expect(car!.entities, ['asset:car-1']);
+    });
+
+    test('another owner, an area off, a gone or empty id give null', () async {
+      expect(await index.open('theirs', owner: _a, enabledMask: _all), isNull);
+      expect(await index.open('memory', owner: _b, enabledMask: _all), isNull);
+      expect(
+        await index.open('memory', owner: _a, enabledMask: _all & ~_r),
+        isNull,
+      );
+      expect(
+        await index.open('car', owner: _a, enabledMask: _all & ~_f),
+        isNull,
+      );
+      expect(await index.open('nothing', owner: _a, enabledMask: _all), isNull);
+      expect(await index.open('', owner: _a, enabledMask: _all), isNull);
+    });
+
+    test('a record changed after the search opens as it is now', () async {
+      expect(await ask('tansiyon'), ['pressure']);
+      await put('pressure', 'measurement', {
+        'metric': 'nabız',
+        'unit': 'bpm',
+        'value': 70,
+      }, day: '2026-12-23');
+      final hit = await index.open('pressure', owner: _a, enabledMask: _all);
+      expect(hit!.body, isNot(contains('tansiyon')));
+      expect(hit.body, contains('nabız'));
+    });
+  });
 }
