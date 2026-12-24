@@ -12497,7 +12497,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get legalPrivacyS1P4 =>
-      '• Sağlık: uyku, antrenman, beslenme, ilaç, vital kayıtları (Apple Health/Health Connect\'ten okuduğun veriler dahil)';
+      '• Sağlık: kendin girdiğin uyku, antrenman, beslenme, ilaç ve vital kayıtları. LifeOS, izin verirsen Apple Health / Health Connect\'ten yalnızca adım, uyku ve antrenman verilerini okur; adet günlerini yalnızca döngü takibinde ayrıca izin verirsen okur. LifeOS bu uygulamalara hiçbir şey yazmaz.';
 
   @override
   String get legalPrivacyS1P5 =>

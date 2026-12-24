@@ -12182,7 +12182,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get legalPrivacyS1P4 =>
-      '• 健康：睡眠、運動、栄養、薬、バイタルの記録（Appleヘルスケア／Health Connectから読み取るデータを含む）';
+      '• 健康：ご自身で入力した睡眠、運動、栄養、薬、バイタルの記録。許可された場合、LifeOSはAppleヘルスケア／Health Connectから歩数、睡眠、運動のデータのみを読み取ります。月経日のデータは、周期の記録で別に許可した場合にのみ読み取ります。LifeOSはこれらのアプリに何も書き込みません。';
 
   @override
   String get legalPrivacyS1P5 => '• 家計：取引、予算、目標、サブスクリプションの記録';

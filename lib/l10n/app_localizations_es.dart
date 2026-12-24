@@ -12663,7 +12663,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get legalPrivacyS1P4 =>
-      '• Salud: sueño, entrenamiento, alimentación, medicamentos y signos vitales, incluidos datos leídos de Apple Health / Health Connect';
+      '• Salud: registros de sueño, entrenamiento, alimentación, medicamentos y signos vitales que anotas tú. Con tu permiso, LifeOS lee de Apple Health / Health Connect solo pasos, sueño y entrenamientos; los días de menstruación solo los lee si lo permites por separado en el seguimiento del ciclo. LifeOS no escribe nada en esas apps.';
 
   @override
   String get legalPrivacyS1P5 =>
@@ -30107,7 +30107,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get legalPrivacyS1P4 =>
-      '• Salud: sueño, entrenamiento, alimentación, medicamentos y signos vitales, incluidos datos leídos de Apple Health / Health Connect';
+      '• Salud: registros de sueño, entrenamiento, alimentación, medicamentos y signos vitales que anotas tú. Con tu permiso, LifeOS lee de Apple Health / Health Connect solo pasos, sueño y entrenamientos; los días de menstruación solo los lee si lo permites por separado en el seguimiento del ciclo. LifeOS no escribe nada en esas apps.';
 
   @override
   String get legalPrivacyS1P5 =>

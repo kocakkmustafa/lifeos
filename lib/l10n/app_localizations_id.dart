@@ -12595,7 +12595,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get legalPrivacyS1P4 =>
-      '• Kesehatan: catatan tidur, latihan, nutrisi, obat, dan tanda vital (termasuk data yang dibaca dari Apple Health / Health Connect)';
+      '• Kesehatan: catatan tidur, latihan, nutrisi, obat, dan tanda vital yang Anda masukkan sendiri. Dengan izin Anda, LifeOS hanya membaca langkah, tidur, dan latihan dari Apple Health / Health Connect; hari menstruasi hanya dibaca jika Anda mengizinkannya secara terpisah di pelacakan siklus. LifeOS tidak menulis apa pun ke aplikasi tersebut.';
 
   @override
   String get legalPrivacyS1P5 =>

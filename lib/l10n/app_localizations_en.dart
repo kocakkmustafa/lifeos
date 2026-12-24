@@ -12538,7 +12538,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get legalPrivacyS1P4 =>
-      '• Health: sleep, workout, nutrition, medication, and vital records (including data read from Apple Health / Health Connect)';
+      '• Health: sleep, workout, nutrition, medication and vital-sign records you enter yourself. With your permission, LifeOS reads only steps, sleep and workouts from Apple Health / Health Connect; it reads period days only if you allow that separately in cycle tracking. LifeOS writes nothing to these apps.';
 
   @override
   String get legalPrivacyS1P5 =>

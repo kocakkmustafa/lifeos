@@ -5390,7 +5390,7 @@
   "legalPrivacyS1P1": "LifeOS, sağlık, finans, eğitim ve yaşam verilerini öncelikle cihazında işler. Hesap oluşturursan e-posta adresin ve kimlik doğrulama kaydın Supabase'de saklanır. Uygulama, kurulumunu ve senkronizasyon çakışmalarını ayırt etmek için rastgele üretilen bir cihaz kimliği kullanır.",
   "legalPrivacyS1P2": "Toplanabilecek veriler:",
   "legalPrivacyS1P3": "• Hesap: e-posta, hash'lenmiş şifre",
-  "legalPrivacyS1P4": "• Sağlık: uyku, antrenman, beslenme, ilaç, vital kayıtları (Apple Health/Health Connect'ten okuduğun veriler dahil)",
+  "legalPrivacyS1P4": "• Sağlık: kendin girdiğin uyku, antrenman, beslenme, ilaç ve vital kayıtları. LifeOS, izin verirsen Apple Health / Health Connect'ten yalnızca adım, uyku ve antrenman verilerini okur; adet günlerini yalnızca döngü takibinde ayrıca izin verirsen okur. LifeOS bu uygulamalara hiçbir şey yazmaz.",
   "legalPrivacyS1P5": "• Finans: işlem, bütçe, hedef, abonelik kayıtları",
   "legalPrivacyS1P6": "• Yaşam: alışkanlık, journal, şükran, vizyon",
   "legalPrivacyS1P7": "• Tanılama: Sentry hata raporları yalnızca crash reporting seçeneğini açıkça etkinleştirirsen gönderilir. Kullanıcı ve e-posta alanları gönderimden önce kaldırılır; teknik cihaz, işletim sistemi ve hata bağlamı kalabilir.",

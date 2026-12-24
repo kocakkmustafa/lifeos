@@ -12578,7 +12578,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get legalPrivacyS1P4 =>
-      '• स्वास्थ्य: नींद, व्यायाम, पोषण, दवाओं और जीवन संकेतों के रिकॉर्ड (Apple Health / Health Connect से पढ़ा गया डेटा भी)';
+      '• स्वास्थ्य: नींद, व्यायाम, पोषण, दवाओं और जीवन संकेतों के वे रिकॉर्ड जो आप खुद दर्ज करते हैं। आपकी अनुमति से LifeOS, Apple Health / Health Connect से केवल कदम, नींद और व्यायाम का डेटा पढ़ता है; मासिक धर्म के दिन केवल तभी पढ़े जाते हैं जब आप चक्र ट्रैकिंग में अलग से अनुमति दें। LifeOS इन ऐप्स में कुछ नहीं लिखता।';
 
   @override
   String get legalPrivacyS1P5 =>

@@ -22372,7 +22372,7 @@ abstract class AppLocalizations {
   /// No description provided for @legalPrivacyS1P4.
   ///
   /// In en, this message translates to:
-  /// **'• Health: sleep, workout, nutrition, medication, and vital records (including data read from Apple Health / Health Connect)'**
+  /// **'• Health: sleep, workout, nutrition, medication and vital-sign records you enter yourself. With your permission, LifeOS reads only steps, sleep and workouts from Apple Health / Health Connect; it reads period days only if you allow that separately in cycle tracking. LifeOS writes nothing to these apps.'**
   String get legalPrivacyS1P4;
 
   /// No description provided for @legalPrivacyS1P5.

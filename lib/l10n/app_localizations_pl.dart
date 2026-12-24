@@ -12627,7 +12627,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get legalPrivacyS1P4 =>
-      '• Zdrowie: zapisy snu, treningów, odżywiania, leków i parametrów życiowych (w tym dane odczytane z Apple Health / Health Connect)';
+      '• Zdrowie: zapisy snu, treningów, odżywiania, leków i parametrów życiowych, które wprowadzasz samodzielnie. Za Twoją zgodą LifeOS odczytuje z Apple Health / Health Connect tylko kroki, sen i treningi; dni miesiączki odczytuje tylko wtedy, gdy osobno na to pozwolisz w śledzeniu cyklu. LifeOS niczego nie zapisuje w tych aplikacjach.';
 
   @override
   String get legalPrivacyS1P5 =>

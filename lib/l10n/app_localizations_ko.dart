@@ -12218,7 +12218,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get legalPrivacyS1P4 =>
-      '• 건강: 수면, 운동, 영양, 복약 및 활력 징후 기록(Apple Health / Health Connect에서 읽은 데이터 포함)';
+      '• 건강: 직접 입력한 수면, 운동, 영양, 복약 및 활력 징후 기록. 허용한 경우 LifeOS는 Apple Health / Health Connect에서 걸음 수, 수면, 운동 데이터만 읽습니다. 월경일 데이터는 주기 기록에서 따로 허용한 경우에만 읽습니다. LifeOS는 이 앱들에 아무것도 쓰지 않습니다.';
 
   @override
   String get legalPrivacyS1P5 => '• 재정: 거래, 예산, 목표 및 구독 기록';

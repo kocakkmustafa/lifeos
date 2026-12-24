@@ -12680,7 +12680,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get legalPrivacyS1P4 =>
-      '• Salute: dati di sonno, allenamento, alimentazione, farmaci e parametri vitali (inclusi i dati letti da Apple Health / Health Connect)';
+      '• Salute: dati di sonno, allenamento, alimentazione, farmaci e parametri vitali che inserisci tu. Con la tua autorizzazione, LifeOS legge da Apple Health / Health Connect solo passi, sonno e allenamenti; legge i giorni delle mestruazioni solo se lo consenti a parte nel monitoraggio del ciclo. LifeOS non scrive nulla in queste app.';
 
   @override
   String get legalPrivacyS1P5 =>

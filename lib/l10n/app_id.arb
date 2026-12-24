@@ -5482,7 +5482,7 @@
   "legalPrivacyS1P1": "LifeOS terutama memproses data kesehatan, keuangan, pendidikan, dan kehidupan Anda di perangkat Anda. Jika Anda membuat akun, alamat email dan catatan autentikasi Anda disimpan di Supabase. Aplikasi menggunakan pengenal perangkat yang dibuat secara acak untuk membedakan instalasi dan konflik sinkronisasi.",
   "legalPrivacyS1P2": "Data yang dapat dikumpulkan:",
   "legalPrivacyS1P3": "• Akun: email, kata sandi yang di-hash",
-  "legalPrivacyS1P4": "• Kesehatan: catatan tidur, latihan, nutrisi, obat, dan tanda vital (termasuk data yang dibaca dari Apple Health / Health Connect)",
+  "legalPrivacyS1P4": "• Kesehatan: catatan tidur, latihan, nutrisi, obat, dan tanda vital yang Anda masukkan sendiri. Dengan izin Anda, LifeOS hanya membaca langkah, tidur, dan latihan dari Apple Health / Health Connect; hari menstruasi hanya dibaca jika Anda mengizinkannya secara terpisah di pelacakan siklus. LifeOS tidak menulis apa pun ke aplikasi tersebut.",
   "legalPrivacyS1P5": "• Keuangan: catatan transaksi, anggaran, target, dan langganan",
   "legalPrivacyS1P6": "• Kehidupan: kebiasaan, jurnal, syukur, visi",
   "legalPrivacyS1P7": "• Diagnostik: laporan kesalahan Sentry hanya dikirim jika Anda mengaktifkan pelaporan kerusakan secara eksplisit. Kolom pengguna dan email dihapus sebelum pengiriman; konteks teknis perangkat, sistem operasi, dan kesalahan mungkin tetap ada.",

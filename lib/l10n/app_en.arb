@@ -6008,7 +6008,7 @@
   "legalPrivacyS1P1": "LifeOS primarily processes your health, finance, education, and life data on your device. If you create an account, your email address and authentication record are stored in Supabase. The app uses a randomly generated device identifier to distinguish installations and sync conflicts.",
   "legalPrivacyS1P2": "Data that may be collected:",
   "legalPrivacyS1P3": "• Account: email, hashed password",
-  "legalPrivacyS1P4": "• Health: sleep, workout, nutrition, medication, and vital records (including data read from Apple Health / Health Connect)",
+  "legalPrivacyS1P4": "• Health: sleep, workout, nutrition, medication and vital-sign records you enter yourself. With your permission, LifeOS reads only steps, sleep and workouts from Apple Health / Health Connect; it reads period days only if you allow that separately in cycle tracking. LifeOS writes nothing to these apps.",
   "legalPrivacyS1P5": "• Finance: transaction, budget, goal, and subscription records",
   "legalPrivacyS1P6": "• Life: habits, journal, gratitude, vision",
   "legalPrivacyS1P7": "• Diagnostics: Sentry error reports are sent only if you explicitly enable crash reporting. User and email fields are removed before transmission; technical device, operating-system, and error context may remain.",

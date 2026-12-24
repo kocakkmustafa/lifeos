@@ -5482,7 +5482,7 @@
   "legalPrivacyS1P1": "LifeOS traite principalement vos données de santé, financières, d’études et de vie sur votre appareil. Si vous créez un compte, votre adresse e-mail et vos données d’authentification sont stockées dans Supabase. L’application utilise un identifiant d’appareil aléatoire pour distinguer les installations et les conflits de synchronisation.",
   "legalPrivacyS1P2": "Données susceptibles d’être collectées :",
   "legalPrivacyS1P3": "• Compte : adresse e-mail, mot de passe haché",
-  "legalPrivacyS1P4": "• Santé : sommeil, entraînement, nutrition, médicaments et constantes (y compris les données lues depuis Apple Health / Health Connect)",
+  "legalPrivacyS1P4": "• Santé : les données de sommeil, d'entraînement, de nutrition, de médicaments et de constantes que vous saisissez vous-même. Avec votre autorisation, LifeOS lit dans Apple Health / Health Connect uniquement les pas, le sommeil et les entraînements ; il ne lit les jours de règles que si vous l'autorisez séparément dans le suivi du cycle. LifeOS n'écrit rien dans ces apps.",
   "legalPrivacyS1P5": "• Finances : transactions, budgets, objectifs et abonnements",
   "legalPrivacyS1P6": "• Vie : habitudes, journal, gratitude, vision",
   "legalPrivacyS1P7": "• Diagnostic : les rapports d’erreur Sentry ne sont envoyés que si vous activez explicitement les rapports de plantage. Les champs utilisateur et e-mail sont retirés avant l’envoi ; des informations techniques sur l’appareil, le système d’exploitation et l’erreur peuvent subsister.",

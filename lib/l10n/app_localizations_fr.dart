@@ -12705,7 +12705,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get legalPrivacyS1P4 =>
-      '• Santé : sommeil, entraînement, nutrition, médicaments et constantes (y compris les données lues depuis Apple Health / Health Connect)';
+      '• Santé : les données de sommeil, d\'entraînement, de nutrition, de médicaments et de constantes que vous saisissez vous-même. Avec votre autorisation, LifeOS lit dans Apple Health / Health Connect uniquement les pas, le sommeil et les entraînements ; il ne lit les jours de règles que si vous l\'autorisez séparément dans le suivi du cycle. LifeOS n\'écrit rien dans ces apps.';
 
   @override
   String get legalPrivacyS1P5 =>
