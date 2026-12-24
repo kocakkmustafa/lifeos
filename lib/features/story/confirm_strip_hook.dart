@@ -114,8 +114,10 @@ class _ConfirmStripHostState extends State<ConfirmStripHost> {
     if (offer == null) return;
     final owner = widget.ownerRefNow();
     try {
-      final items = await offer(owner);
-      if (!mounted || items.isEmpty || widget.ownerRefNow() != owner) return;
+      bool wanted() => mounted && widget.ownerRefNow() == owner;
+      final items = await offer(owner, wanted: wanted);
+      if (items.isEmpty || !wanted()) return;
+      // Default reading (unknown): every item asks, none is saved by itself.
       await widget.strip.add(items, ownerRef: owner);
     } on Object {
       // The chat stays usable; the person says what the source would have.

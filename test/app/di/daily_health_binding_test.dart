@@ -3,6 +3,7 @@
 // workout of the connected source stands first in the strip as an open item
 // (it asks; nothing is written by itself). Once a day per owner; while the
 // source strip is switched off nothing is read. All data is invented.
+import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -53,6 +54,7 @@ class _Port implements HealthReadPort {
   final workouts = <HealthSample>[];
   int reads = 0;
   void Function()? onRead;
+  Completer<void>? hold;
 
   @override
   Future<Map<HealthReadType, TypeAccess>> access(
@@ -80,6 +82,8 @@ class _Port implements HealthReadPort {
   }) async {
     reads++;
     onRead?.call();
+    final h = hold;
+    if (h != null) await h.future;
     return type == HealthReadType.workout ? workouts : const [];
   }
 }
@@ -114,16 +118,16 @@ void main() {
     now: () => now,
   );
 
-  ConfirmStrip newStrip() => buildStoryStrip(
+  ConfirmStrip newStrip({bool askFirst = true}) => buildStoryStrip(
     activeOwner: owner,
     kinds: kinds,
     isUndone: (_) async => false,
-    askFirst: (_) async => true,
+    askFirst: (_) async => askFirst,
   );
 
   /// Mounts the strip of a surface and lets the suggestion's read finish.
-  Future<ConfirmStrip> open(WidgetTester t) async {
-    final strip = newStrip();
+  Future<ConfirmStrip> open(WidgetTester t, {bool askFirst = true}) async {
+    final strip = newStrip(askFirst: askFirst);
     await t.pumpWidget(
       app(
         ConfirmStripHost(
@@ -223,6 +227,18 @@ void main() {
     await t.pumpWidget(const SizedBox());
   });
 
+  testWidgets('also where the owner turned asking off, a source item asks', (
+    t,
+  ) async {
+    bind();
+    final strip = await open(t, askFirst: false);
+    expect(measures(strip), [(MeasureType.workout, 40.0)]);
+    expect(strip.itemsOf(owner()).single.state, StripItemState.open);
+    expect(Hive.box<Map>(HealthEntryStore.boxName).values, isEmpty);
+    expect(await db.select(db.writeJournals).get(), isEmpty);
+    await t.pumpWidget(const SizedBox());
+  });
+
   testWidgets('once a day per owner: a second surface the same day reads '
       'nothing again', (t) async {
     bind();
@@ -271,6 +287,40 @@ void main() {
     expect(who, 'acct:synthetic-b');
     expect(strip.itemsOf(owner()), isEmpty);
     expect(strip.itemsOf(who), isEmpty);
+    await t.pumpWidget(const SizedBox());
+    // The day was not used up: the owner's next surface reads again.
+    port.onRead = null;
+    final again = await open(t);
+    expect(measures(again), [(MeasureType.workout, 40.0)]);
+    await t.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('a surface closed before the read ends takes nothing; the next '
+      'one of the day offers the items', (t) async {
+    bind();
+    final strip = newStrip();
+    final hold = port.hold = Completer<void>();
+    await t.pumpWidget(
+      app(
+        ConfirmStripHost(
+          strip: strip,
+          ownerRefNow: owner,
+          inputOf: (x, o) => typedStoryInput(x, o, appLanguage: 'en'),
+        ),
+      ),
+    );
+    await t.pumpWidget(const SizedBox());
+    port.hold = null;
+    hold.complete();
+    for (var i = 0; i < 20; i++) {
+      await t.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 25)),
+      );
+      await t.pump();
+    }
+    expect(strip.itemsOf(owner()), isEmpty);
+    final again = await open(t);
+    expect(measures(again), [(MeasureType.workout, 40.0)]);
     await t.pumpWidget(const SizedBox());
   });
 }

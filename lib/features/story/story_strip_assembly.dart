@@ -21,8 +21,13 @@ abstract final class StoryStripSources {
 
   /// L2-154: the items of the daily health suggestion of an owner (empty
   /// when there is nothing to offer, after the first ask of a day, or while
-  /// the source strip is switched off).
-  static Future<List<StripItem>> Function(String ownerRef)? dailyHealth;
+  /// the source strip is switched off). [wanted] is asked when the read
+  /// ends; no = the items are not taken and the day stays unasked.
+  static Future<List<StripItem>> Function(
+    String ownerRef, {
+    bool Function()? wanted,
+  })?
+  dailyHealth;
 
   static void clear() {
     isUndone = null;
