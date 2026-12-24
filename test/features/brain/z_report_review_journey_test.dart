@@ -200,14 +200,12 @@ void main() {
         await preview(tester, l10n);
         // Only the reviewed transcript left the device; nothing was saved.
         expect(f.posts.single['text'], _day);
+        // L2-177: what the online AI made is marked as such.
+        expect(find.byKey(const ValueKey('ai-made-tag')), findsOneWidget);
         expect(await f.repo.cellCount(), 1);
         expect(await f.index.size(), 1);
         expect(find.text('2000 ml'), findsOneWidget);
-        await enterTextWithFocus(
-          tester,
-          find.byType(TextField),
-          _edited,
-        );
+        await enterTextWithFocus(tester, find.byType(TextField), _edited);
         await tester.pump();
         expect(find.text(l10n.brainZReportConfirmSelected), findsNothing);
         expect(await f.repo.cellCount(), 1);

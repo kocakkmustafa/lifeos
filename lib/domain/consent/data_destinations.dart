@@ -7,11 +7,11 @@ enum DataPlace {
   /// Stays on this phone.
   thisPhone,
 
-  /// The LifeOS server (Supabase), the person's own account there.
+  /// The LifeOS server (Supabase).
   lifeosServer,
 
-  /// The online AI provider the server names (Anthropic), in the United
-  /// States.
+  /// The online AI provider, by the name the server gives (the dialog and
+  /// the consent text say where it processes).
   aiProvider,
 
   /// The online AI, only in a text the person approves each time.

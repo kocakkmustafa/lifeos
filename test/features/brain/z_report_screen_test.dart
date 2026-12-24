@@ -410,6 +410,8 @@ void _photoTests() {
     expect(find.text(l10n.brainZReportPhotosPartlyAnalyzed), findsNothing);
     // Önizleme geldi (ikinci basış gerekmedi) ve metin alanı değişmedi.
     expect(find.text(l10n.brainZReportPreviewTitle), findsOneWidget);
+    // L2-177: read without the online AI: no AI mark.
+    expect(find.byKey(const ValueKey('ai-made-tag')), findsNothing);
     expect(
       tester.widget<TextField>(find.byType(TextField)).controller!.text,
       'bugün 2 litre su içtim',
