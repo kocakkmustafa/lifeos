@@ -42,7 +42,13 @@ void main() {
     for (var round = 0; round < 300; round++) {
       final n = 1 + round % 97;
       final spread = 2 + round % 40; // few values → many ties, and the reverse
-      final v = [for (var i = 0; i < n; i++) next(spread)];
+      final v = [
+        for (var i = 0; i < n; i++) next(spread),
+        // Signed zeros and infinities in every round.
+        if (round.isEven) ...[-0.0, 0.0] else ...[0.0, -0.0],
+        if (round % 3 == 0) double.infinity,
+        if (round % 5 == 0) double.negativeInfinity,
+      ];
       expect(averageRanks(v), _bySearch(v), reason: 'round $round: $v');
     }
   });

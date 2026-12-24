@@ -65,15 +65,15 @@ class BenchResult {
 Map<String, Map<String, double>> syntheticSeries(BenchSize size) {
   var x = 12345;
   int next() => x = (1103515245 * x + 12345) % 2147483648;
-  final start = DateTime(2025, 1, 1);
+  // Calendar days by the date constructor (no 24-hour steps across a DST change).
   final byKind = <String, Map<String, double>>{};
   for (var k = 0; k < size.kinds; k++) {
     final series = <String, double>{};
     for (var d = 0; d < size.days; d++) {
       if ((next() >> 16) % 5 == 0) continue;
-      final day = insightDayKey(start.add(Duration(days: d)));
+      final day = insightDayKey(DateTime(2025, 1, 1 + d));
       final prev = byKind['m${k - 1}'];
-      final prevDay = insightDayKey(start.add(Duration(days: d - 1)));
+      final prevDay = insightDayKey(DateTime(2025, 1, d));
       final v = k % 3 == 2 && prev != null && prev.containsKey(prevDay)
           ? 2 * prev[prevDay]! + 1
           : 1.0 + (next() >> 16) % 20;
@@ -155,6 +155,7 @@ Future<void> main(List<String> args) async {
     switch (args[i]) {
       case '--runs':
         runs = int.parse(args[++i]);
+        if (runs < 1) throw ArgumentError.value(runs, '--runs', 'at least 1');
       case '--sizes':
         sizes = args[++i].split(',').map(BenchSize.parse).toList();
       case '--csv':
@@ -173,7 +174,7 @@ Future<void> main(List<String> args) async {
   if (!csv) {
     stdout.writeln(
       '| metrics | days | tests | cards | scan ms median | scan ms min '
-      '| family ms median | family share |',
+      '| family ms median | family share (separate run, approx.) |',
     );
     stdout.writeln('|---|---|---|---|---|---|---|---|');
   }
@@ -181,7 +182,7 @@ Future<void> main(List<String> args) async {
     final r = await measure(size, runs: runs);
     final scan = median(r.scanUs);
     final fam = median(r.familyUs);
-    final share = scan == 0 ? 0 : (100 * fam / scan).round();
+    final share = scan == 0 ? 0 : (100 * fam / scan).round().clamp(0, 100);
     if (csv) {
       stdout.writeln(
         '$mode,${size.kinds},${size.days},${r.tests},${r.cards},'
