@@ -94,7 +94,7 @@
   "tr": {
    "arb-missing": 0,
    "arb-placeholder": 0,
-   "arb-plural": 16,
+   "arb-plural": 6,
    "arb-same-as-en": 85,
    "arb-same-neutral": 8
   },
@@ -165,7 +165,7 @@
  "totals": {
   "arb-missing": 0,
   "arb-placeholder": 0,
-  "arb-plural": 34,
+  "arb-plural": 24,
   "arb-same-as-en": 5451,
   "code-bilingual": 372,
   "code-lang-branch": 9,
