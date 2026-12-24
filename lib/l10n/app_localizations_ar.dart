@@ -12522,7 +12522,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get legalPrivacyS1P4 =>
-      '• الصحة: سجلات النوم والتمارين والتغذية والأدوية والمؤشرات الحيوية (بما فيها البيانات المقروءة من Apple Health / Health Connect)';
+      '• الصحة: سجلات النوم والتمارين والتغذية والأدوية والمؤشرات الحيوية التي تدخلها بنفسك. بإذنك، لا يقرأ LifeOS من Apple Health / Health Connect إلا الخطوات والنوم والتمارين، ولا يقرأ أيام الدورة الشهرية إلا إذا سمحت بذلك على حدة في تتبع الدورة. لا يكتب LifeOS شيئًا في هذه التطبيقات.';
 
   @override
   String get legalPrivacyS1P5 =>
@@ -16814,6 +16814,35 @@ class AppLocalizationsAr extends AppLocalizations {
   String get storyOriginUnconfirmed => 'حُفظ دون سؤال';
 
   @override
+  String get storyRoutineStateDone => 'تم';
+
+  @override
+  String get storyRoutineStateSkipped => 'تم التخطي';
+
+  @override
+  String get storyRoutineFreqDaily => 'كل يوم';
+
+  @override
+  String get storyRoutineFreqWeekdays => 'أيام الأسبوع';
+
+  @override
+  String get storyRoutineFreqDays => 'أيام محددة';
+
+  @override
+  String get storyRoutineMinutesRange =>
+      'يجب أن تكون الدقائق عددًا صحيحًا من 1 إلى 1440.';
+
+  @override
+  String get storyRoutineTimeNotATime => 'هذا ليس وقتًا من اليوم.';
+
+  @override
+  String get storyRoutineDaysAsked => 'أي أيام؟';
+
+  @override
+  String get storyRoutineWhich =>
+      'أي روتين؟ لم يطابق أي من روتيناتك هذه الكلمات.';
+
+  @override
   String get stripSave => 'حفظ';
 
   @override
@@ -17344,4 +17373,59 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get searchRecordRelated => 'سجلات ذات صلة';
+
+  @override
+  String searchAnswerTotal(String amount) {
+    return 'مجموع هذه السجلات: $amount';
+  }
+
+  @override
+  String get storyHistoryOpen => 'محفوظ من كلماتك';
+
+  @override
+  String get storyHistoryTitle => 'محفوظ من كلماتك';
+
+  @override
+  String get storyHistoryEmpty => 'لم يُحفظ شيء من كلماتك بعد.';
+
+  @override
+  String get storyHistorySaved => 'محفوظ';
+
+  @override
+  String get storyHistoryChanged => 'مُصحَّح';
+
+  @override
+  String get storyHistoryDeleted => 'محذوف';
+
+  @override
+  String get storyHistoryCorrect => 'تصحيح';
+
+  @override
+  String get storyHistoryDeleteAsk =>
+      'هل تريد حذف هذا السجل؟ يمكنك التراجع مباشرة بعد ذلك.';
+
+  @override
+  String get storyHistoryDone => 'تم';
+
+  @override
+  String get storyHistoryNotDone => 'تعذّر التغيير. لم يُحفظ شيء.';
+
+  @override
+  String get storyHistoryUndoLate =>
+      'تغيّر مرة أخرى منذ ذلك الحين. لم يُتراجع عن شيء.';
+
+  @override
+  String get storyHistoryAmount => 'المبلغ';
+
+  @override
+  String get storyHistoryNote => 'ملاحظة';
+
+  @override
+  String get storyHistoryWords => 'أو اكتب التصحيح';
+
+  @override
+  String get storyTasksOpen => 'للإنجاز';
+
+  @override
+  String get storyTasksDone => 'أُنجز اليوم';
 }

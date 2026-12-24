@@ -161,6 +161,57 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  testWidgets('L2-095: money of one kind shows its total, computed from '
+      'the records shown', (tester) async {
+    areas();
+    Map<String, Object?> spent(int minor, String currency) => {
+      'amountMinor': minor,
+      'currency': currency,
+      'direction': 'out',
+      'category': 'Eczane',
+    };
+    await put('m1', 'movement', spent(4500, 'TRY'));
+    await put('m2', 'movement', spent(1250, 'TRY'));
+    await pumpApp(tester);
+    await type(tester, 'eczane');
+    expect(find.byKey(const ValueKey('record-hit-m1')), findsOneWidget);
+    expect(find.byKey(const ValueKey('record-hit-m2')), findsOneWidget);
+    expect(find.byKey(const ValueKey('record-answer-total')), findsOneWidget);
+    expect(textContaining('57,50'), findsOneWidget);
+    // Each source with its own amount.
+    expect(
+      find.byKey(const ValueKey('record-answer-source-m1')),
+      findsOneWidget,
+    );
+    expect(textContaining('45,00'), findsOneWidget);
+    expect(textContaining('12,50'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  test('L2-095: money with the digits of the app\'s currency table', () {
+    expect(answerMoney(1500, 'JPY', 'en'), '¥1,500');
+    expect(answerMoney(1500, 'IQD', 'en'), contains('1.500'));
+    expect(answerMoney(1500, 'AFN', 'en'), contains('15.00'));
+    expect(answerMoney(1500, 'XYZ', 'en'), isNull);
+  });
+
+  testWidgets('L2-095: two currencies give no total', (tester) async {
+    areas();
+    Map<String, Object?> spent(int minor, String currency) => {
+      'amountMinor': minor,
+      'currency': currency,
+      'direction': 'out',
+      'category': 'Eczane',
+    };
+    await put('m1', 'movement', spent(4500, 'TRY'));
+    await put('m2', 'movement', spent(1250, 'EUR'));
+    await pumpApp(tester);
+    await type(tester, 'eczane');
+    expect(find.byKey(const ValueKey('record-hit-m1')), findsOneWidget);
+    expect(find.byKey(const ValueKey('record-answer-total')), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+  });
+
   testWidgets('relationships off: no hit, no chip, no word of it', (
     tester,
   ) async {

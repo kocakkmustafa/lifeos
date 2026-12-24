@@ -12643,7 +12643,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get legalPrivacyS1P4 =>
-      '• Saúde: registros de sono, treino, nutrição, medicamentos e sinais vitais (incluindo dados lidos do Apple Health / Health Connect)';
+      '• Saúde: registros de sono, treino, nutrição, medicamentos e sinais vitais que você mesmo insere. Com sua permissão, o LifeOS lê do Apple Health / Health Connect apenas passos, sono e treinos; os dias de menstruação só são lidos se você permitir isso separadamente no acompanhamento do ciclo. O LifeOS não grava nada nesses apps.';
 
   @override
   String get legalPrivacyS1P5 =>
@@ -16909,6 +16909,35 @@ class AppLocalizationsPt extends AppLocalizations {
   String get storyOriginUnconfirmed => 'Salvo sem perguntar';
 
   @override
+  String get storyRoutineStateDone => 'Feito';
+
+  @override
+  String get storyRoutineStateSkipped => 'Ignorado';
+
+  @override
+  String get storyRoutineFreqDaily => 'Todos os dias';
+
+  @override
+  String get storyRoutineFreqWeekdays => 'Dias úteis';
+
+  @override
+  String get storyRoutineFreqDays => 'Certos dias';
+
+  @override
+  String get storyRoutineMinutesRange =>
+      'Os minutos devem ser um número inteiro de 1 a 1440.';
+
+  @override
+  String get storyRoutineTimeNotATime => 'Isso não é uma hora do dia.';
+
+  @override
+  String get storyRoutineDaysAsked => 'Que dias?';
+
+  @override
+  String get storyRoutineWhich =>
+      'Qual rotina? Nenhuma das tuas corresponde a estas palavras.';
+
+  @override
   String get stripSave => 'Salvar';
 
   @override
@@ -17438,6 +17467,62 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get searchRecordRelated => 'Registros relacionados';
+
+  @override
+  String searchAnswerTotal(String amount) {
+    return 'Total destes registros: $amount';
+  }
+
+  @override
+  String get storyHistoryOpen => 'Salvo a partir das suas palavras';
+
+  @override
+  String get storyHistoryTitle => 'Salvo a partir das suas palavras';
+
+  @override
+  String get storyHistoryEmpty =>
+      'Nada foi salvo a partir das suas palavras ainda.';
+
+  @override
+  String get storyHistorySaved => 'Salvo';
+
+  @override
+  String get storyHistoryChanged => 'Corrigido';
+
+  @override
+  String get storyHistoryDeleted => 'Excluído';
+
+  @override
+  String get storyHistoryCorrect => 'Corrigir';
+
+  @override
+  String get storyHistoryDeleteAsk =>
+      'Excluir este registro? Você pode desfazer logo depois.';
+
+  @override
+  String get storyHistoryDone => 'Pronto';
+
+  @override
+  String get storyHistoryNotDone => 'Não foi possível alterar. Nada foi salvo.';
+
+  @override
+  String get storyHistoryUndoLate =>
+      'Ele foi alterado de novo desde então. Nada foi desfeito.';
+
+  @override
+  String get storyHistoryAmount => 'Valor';
+
+  @override
+  String get storyHistoryNote => 'Nota';
+
+  @override
+  String get storyHistoryWords => 'Ou escreva a correção';
+
+  @override
+  String get storyTasksOpen => 'A fazer';
+
+  @override
+  String get storyTasksDone => 'Feito hoje';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -30079,7 +30164,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get legalPrivacyS1P4 =>
-      '• Saúde: registros de sono, treino, nutrição, medicamentos e sinais vitais (incluindo dados lidos do Apple Health / Health Connect)';
+      '• Saúde: registros de sono, treino, nutrição, medicamentos e sinais vitais que você mesmo insere. Com sua permissão, o LifeOS lê do Apple Health / Health Connect apenas passos, sono e treinos; os dias de menstruação só são lidos se você permitir isso separadamente no acompanhamento do ciclo. O LifeOS não grava nada nesses apps.';
 
   @override
   String get legalPrivacyS1P5 =>
@@ -34345,6 +34430,35 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get storyOriginUnconfirmed => 'Salvo sem perguntar';
 
   @override
+  String get storyRoutineStateDone => 'Feito';
+
+  @override
+  String get storyRoutineStateSkipped => 'Ignorado';
+
+  @override
+  String get storyRoutineFreqDaily => 'Todos os dias';
+
+  @override
+  String get storyRoutineFreqWeekdays => 'Dias úteis';
+
+  @override
+  String get storyRoutineFreqDays => 'Certos dias';
+
+  @override
+  String get storyRoutineMinutesRange =>
+      'Os minutos devem ser um número inteiro de 1 a 1440.';
+
+  @override
+  String get storyRoutineTimeNotATime => 'Isso não é uma hora do dia.';
+
+  @override
+  String get storyRoutineDaysAsked => 'Que dias?';
+
+  @override
+  String get storyRoutineWhich =>
+      'Qual rotina? Nenhuma das tuas corresponde a estas palavras.';
+
+  @override
   String get stripSave => 'Salvar';
 
   @override
@@ -34874,4 +34988,60 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get searchRecordRelated => 'Registros relacionados';
+
+  @override
+  String searchAnswerTotal(String amount) {
+    return 'Total destes registros: $amount';
+  }
+
+  @override
+  String get storyHistoryOpen => 'Salvo a partir das suas palavras';
+
+  @override
+  String get storyHistoryTitle => 'Salvo a partir das suas palavras';
+
+  @override
+  String get storyHistoryEmpty =>
+      'Nada foi salvo a partir das suas palavras ainda.';
+
+  @override
+  String get storyHistorySaved => 'Salvo';
+
+  @override
+  String get storyHistoryChanged => 'Corrigido';
+
+  @override
+  String get storyHistoryDeleted => 'Excluído';
+
+  @override
+  String get storyHistoryCorrect => 'Corrigir';
+
+  @override
+  String get storyHistoryDeleteAsk =>
+      'Excluir este registro? Você pode desfazer logo depois.';
+
+  @override
+  String get storyHistoryDone => 'Pronto';
+
+  @override
+  String get storyHistoryNotDone => 'Não foi possível alterar. Nada foi salvo.';
+
+  @override
+  String get storyHistoryUndoLate =>
+      'Ele foi alterado de novo desde então. Nada foi desfeito.';
+
+  @override
+  String get storyHistoryAmount => 'Valor';
+
+  @override
+  String get storyHistoryNote => 'Nota';
+
+  @override
+  String get storyHistoryWords => 'Ou escreva a correção';
+
+  @override
+  String get storyTasksOpen => 'A fazer';
+
+  @override
+  String get storyTasksDone => 'Feito hoje';
 }

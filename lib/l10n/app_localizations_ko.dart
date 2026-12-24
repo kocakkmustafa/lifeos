@@ -12218,7 +12218,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get legalPrivacyS1P4 =>
-      '• 건강: 수면, 운동, 영양, 복약 및 활력 징후 기록(Apple Health / Health Connect에서 읽은 데이터 포함)';
+      '• 건강: 직접 입력한 수면, 운동, 영양, 복약 및 활력 징후 기록. 허용한 경우 LifeOS는 Apple Health / Health Connect에서 걸음 수, 수면, 운동 데이터만 읽습니다. 월경일 데이터는 주기 기록에서 따로 허용한 경우에만 읽습니다. LifeOS는 이 앱들에 아무것도 쓰지 않습니다.';
 
   @override
   String get legalPrivacyS1P5 => '• 재정: 거래, 예산, 목표 및 구독 기록';
@@ -16356,6 +16356,33 @@ class AppLocalizationsKo extends AppLocalizations {
   String get storyOriginUnconfirmed => '묻지 않고 저장됨';
 
   @override
+  String get storyRoutineStateDone => '완료';
+
+  @override
+  String get storyRoutineStateSkipped => '건너뜀';
+
+  @override
+  String get storyRoutineFreqDaily => '매일';
+
+  @override
+  String get storyRoutineFreqWeekdays => '평일';
+
+  @override
+  String get storyRoutineFreqDays => '특정 요일';
+
+  @override
+  String get storyRoutineMinutesRange => '분은 1에서 1440 사이의 정수여야 해요.';
+
+  @override
+  String get storyRoutineTimeNotATime => '시각이 아니에요.';
+
+  @override
+  String get storyRoutineDaysAsked => '어떤 요일인가요?';
+
+  @override
+  String get storyRoutineWhich => '어떤 루틴인가요? 내 루틴 중 이 말과 맞는 것이 없어요.';
+
+  @override
   String get stripSave => '저장';
 
   @override
@@ -16856,4 +16883,57 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get searchRecordRelated => '관련 기록';
+
+  @override
+  String searchAnswerTotal(String amount) {
+    return '이 기록의 합계: $amount';
+  }
+
+  @override
+  String get storyHistoryOpen => '내 말에서 저장된 기록';
+
+  @override
+  String get storyHistoryTitle => '내 말에서 저장된 기록';
+
+  @override
+  String get storyHistoryEmpty => '아직 내 말에서 저장된 기록이 없습니다.';
+
+  @override
+  String get storyHistorySaved => '저장됨';
+
+  @override
+  String get storyHistoryChanged => '수정됨';
+
+  @override
+  String get storyHistoryDeleted => '삭제됨';
+
+  @override
+  String get storyHistoryCorrect => '수정';
+
+  @override
+  String get storyHistoryDeleteAsk => '이 기록을 삭제할까요? 바로 실행 취소할 수 있습니다.';
+
+  @override
+  String get storyHistoryDone => '완료';
+
+  @override
+  String get storyHistoryNotDone => '변경할 수 없었습니다. 아무것도 저장되지 않았습니다.';
+
+  @override
+  String get storyHistoryUndoLate => '그 사이 다시 변경되었습니다. 아무것도 되돌리지 않았습니다.';
+
+  @override
+  String get storyHistoryAmount => '금액';
+
+  @override
+  String get storyHistoryNote => '메모';
+
+  @override
+  String get storyHistoryWords => '또는 수정 내용을 쓰세요';
+
+  @override
+  String get storyTasksOpen => '할 일';
+
+  @override
+  String get storyTasksDone => '오늘 한 일';
 }

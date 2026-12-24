@@ -44,6 +44,7 @@ const _gate = 'inside ownedGateWrite: one transaction with the journal row';
 /// file -> (writes, reason). Nothing else may write these tables.
 const _allowed = <String, (int, String)>{
   'lib/data/repositories/write/routine_writes.dart': (4, _gate),
+  'lib/data/repositories/write/routine_story_writes.dart': (2, _gate),
   'lib/data/repositories/write/program_writes.dart': (
     5,
     '3 inside ownedGateWrite (program runs); 2 the built-in program '

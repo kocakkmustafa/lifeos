@@ -24,6 +24,11 @@ import 'package:lifeos/data/write_families/families_077.dart';
 import 'package:lifeos/data/write_families/registry.dart';
 import 'package:lifeos/app/di/expense_port_binding.dart';
 import 'package:lifeos/app/di/measure_port_binding.dart';
+import 'package:lifeos/app/di/routine_story_port_binding.dart';
+import 'package:lifeos/app/di/story_history_binding.dart';
+import 'package:lifeos/app/di/task_story_binding.dart';
+import 'package:lifeos/application/story/kinds/task_kind.dart'
+    show TaskStoryPorts;
 import 'package:lifeos/app/di/story_origin_binding.dart';
 import 'package:lifeos/app/di/story_strip_binding.dart';
 import 'package:lifeos/app/di/story_suggestions_binding.dart';
@@ -32,6 +37,7 @@ import 'package:lifeos/features/story/story_surface.dart';
 import 'package:lifeos/features/story/story_strip_assembly.dart';
 import 'package:lifeos/application/story/kinds/expense_kind.dart';
 import 'package:lifeos/application/story/kinds/measure_kind.dart';
+import 'package:lifeos/application/story/kinds/routine_kind.dart';
 import 'package:lifeos/application/story/story_origin_store.dart';
 import 'package:lifeos/domain/write_gate/inverse_cipher.dart';
 import 'package:lifeos/features/brain/data/people_store.dart';
@@ -76,9 +82,12 @@ class WriteGateRuntime {
     StoryOriginStores.current = null;
     ExpenseMovementPorts.current = null;
     MeasureEntryPorts.current = null;
+    RoutineStoryPorts.current = null;
     StoryStripSources.clear();
     StorySurface.suggestions = null;
     StoryHistoryIndexes.current = null;
+    unbindStoryHistory();
+    TaskStoryPorts.current = null;
   }
 
   /// Üretim bileşimi: Hive veri yürütücüsü (şifreli kutu açıcı) + Drift günlüğü
@@ -144,10 +153,13 @@ Future<WriteGateStartupResult?> startWriteGateRuntime(
   StoryHistoryIndexes.current = null;
   ExpenseMovementPorts.current = null;
   MeasureEntryPorts.current = null;
+  RoutineStoryPorts.current = null;
+  TaskStoryPorts.current = null;
   // YENİ-66b: kapı commit'i hesap değişimi bariyerini tutar. DB'ye bağlı
   // değildir (süreç içi sayaç); kurulum düşse de bağlı kalır.
   WriteGateBarrier.hold = AccountSwitchBarrier.hold;
   bindMemoryChatCommands(); // L2-096: memory commands of the chat
+  bindStoryHistory(db); // L2-080: history readers over this database
   try {
     // Bağlama başarıdan ÖNCE kalıcı olmaz: forDatabase fırlatırsa sonraki
     // çağrı yeniden dener.
@@ -187,6 +199,9 @@ Future<WriteGateStartupResult?> startWriteGateRuntime(
     // L2-062: the expense and measure kinds meet their families.
     bindExpensePort(db);
     bindMeasurePort();
+    // L2-082: the routine kind meets the routines family.
+    bindRoutineStoryPort(db);
+    bindTaskStoryPort(db); // L2-081: tasks told in a story
     // L2-151: the strip of a surface reads this journal and the stored switch.
     bindStoryStrip();
     // L2-066: the suggestion bubbles of the story surfaces.

@@ -12595,7 +12595,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get legalPrivacyS1P4 =>
-      '• Kesehatan: catatan tidur, latihan, nutrisi, obat, dan tanda vital (termasuk data yang dibaca dari Apple Health / Health Connect)';
+      '• Kesehatan: catatan tidur, latihan, nutrisi, obat, dan tanda vital yang Anda masukkan sendiri. Dengan izin Anda, LifeOS hanya membaca langkah, tidur, dan latihan dari Apple Health / Health Connect; hari menstruasi hanya dibaca jika Anda mengizinkannya secara terpisah di pelacakan siklus. LifeOS tidak menulis apa pun ke aplikasi tersebut.';
 
   @override
   String get legalPrivacyS1P5 =>
@@ -16850,6 +16850,35 @@ class AppLocalizationsId extends AppLocalizations {
   String get storyOriginUnconfirmed => 'Disimpan tanpa bertanya';
 
   @override
+  String get storyRoutineStateDone => 'Selesai';
+
+  @override
+  String get storyRoutineStateSkipped => 'Dilewati';
+
+  @override
+  String get storyRoutineFreqDaily => 'Setiap hari';
+
+  @override
+  String get storyRoutineFreqWeekdays => 'Hari kerja';
+
+  @override
+  String get storyRoutineFreqDays => 'Hari tertentu';
+
+  @override
+  String get storyRoutineMinutesRange =>
+      'Menit harus berupa bilangan bulat dari 1 sampai 1440.';
+
+  @override
+  String get storyRoutineTimeNotATime => 'Itu bukan waktu dalam sehari.';
+
+  @override
+  String get storyRoutineDaysAsked => 'Hari apa saja?';
+
+  @override
+  String get storyRoutineWhich =>
+      'Rutinitas yang mana? Tidak ada rutinitasmu yang cocok dengan kata-kata ini.';
+
+  @override
   String get stripSave => 'Simpan';
 
   @override
@@ -17382,4 +17411,60 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get searchRecordRelated => 'Catatan terkait';
+
+  @override
+  String searchAnswerTotal(String amount) {
+    return 'Total catatan ini: $amount';
+  }
+
+  @override
+  String get storyHistoryOpen => 'Disimpan dari kata-katamu';
+
+  @override
+  String get storyHistoryTitle => 'Disimpan dari kata-katamu';
+
+  @override
+  String get storyHistoryEmpty => 'Belum ada yang disimpan dari kata-katamu.';
+
+  @override
+  String get storyHistorySaved => 'Disimpan';
+
+  @override
+  String get storyHistoryChanged => 'Dikoreksi';
+
+  @override
+  String get storyHistoryDeleted => 'Dihapus';
+
+  @override
+  String get storyHistoryCorrect => 'Koreksi';
+
+  @override
+  String get storyHistoryDeleteAsk =>
+      'Hapus catatan ini? Kamu bisa membatalkannya tepat setelahnya.';
+
+  @override
+  String get storyHistoryDone => 'Selesai';
+
+  @override
+  String get storyHistoryNotDone =>
+      'Ini tidak dapat diubah. Tidak ada yang disimpan.';
+
+  @override
+  String get storyHistoryUndoLate =>
+      'Sudah diubah lagi sejak itu. Tidak ada yang dibatalkan.';
+
+  @override
+  String get storyHistoryAmount => 'Jumlah';
+
+  @override
+  String get storyHistoryNote => 'Catatan';
+
+  @override
+  String get storyHistoryWords => 'Atau tulis koreksinya';
+
+  @override
+  String get storyTasksOpen => 'Akan dikerjakan';
+
+  @override
+  String get storyTasksDone => 'Selesai hari ini';
 }

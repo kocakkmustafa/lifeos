@@ -11,6 +11,7 @@ import 'package:lifeos/domain/story/story_duplicates.dart';
 import 'package:lifeos/domain/story/story_pipeline.dart';
 import 'package:lifeos/domain/story/story_types.dart';
 import 'package:lifeos/features/story/confirm_strip.dart';
+import 'package:lifeos/features/story/kinds/kind_problem_text.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 
 /// Names a kind or a field the strip does not know itself (a leaf's own
@@ -128,7 +129,8 @@ class StripItemCard extends StatelessWidget {
               _Line(l.stripCurrencyUnclear, error: true),
             for (final pr in item.problems)
               _Line(
-                l.stripCheckField(fieldName(l, p.kindId, pr.key, label)),
+                kindProblemText(l, p.kindId, pr) ??
+                    l.stripCheckField(fieldName(l, p.kindId, pr.key, label)),
                 error: true,
               ),
             if (hasConflict(item) && open) ..._conflict(context, l),
