@@ -24,6 +24,7 @@ Docker kapalıysa macOS'ta Docker Desktop'ı açar (en çok 3 dakika bekler). Co
 | `migrations` | yalnız migration kanıtı (salt okur) |
 | `test` | `supabase/tests/*.sql` sözleşmelerini yerel veritabanına koşar (`tool/rls_contract_check.sh`) |
 | `functions` | Edge Runtime'ı geçici açar, altı işlevi yerel kimlikle çağırır (`functions_probe.py`), sonra kapatır |
+| `sessions` | hangi giriş taze sayılır ve oturumlar kapatılınca ne kesilir, gerçek belirteçlerle (`sessions_probe.py`; `docs/END_SESSIONS.md`) |
 | `prove` | L2-106 kabulü: `up` + `test` + `functions`, boş veritabanından iki tur; iki tur farklıysa düşer |
 | `status` / `down` | durum / durdur (yerel volume korunur) |
 
@@ -77,6 +78,12 @@ işlemi gerçekten dener; hepsi reddedilmelidir. Aynı iki yerde koşar (yerel s
 karşılaştırılır. Yeni nesne eklerken satırı aynı değişiklikte ekle ve o nesnenin kendi olumsuz testini yaz.
 `supabase/rollbacks/` bir migration'ın geri dönüşünü tutar; CLI bu klasörü okumaz, elle koşulur.
 
+### Durdurma anahtarı
+
+`supabase/tests/service_stop_contract.sql` (L2-223) yapay zekâ, senkron ve dış erişimin tek anahtarını dener: kim çevirebilir,
+her bölüm tek başına ve hep birlikte, okunamayan anahtar "durdu" sayılır. Aynı iki yerde koşar. `tool/tests/test_service_stop.py`
+ayrı oturumlarda bir sonraki isteği, yeniden başlatmayı ve geri dönüşü dener, sürelerini yazar.
+
 ### Aynı anda gelen AI istekleri
 
 `supabase/local/ai_gateway_races.py` (L2-113) kendi geçici kümesinde 15 bağlantıdan aynı anda istek yollar: bir hesabın günlük
@@ -86,7 +93,7 @@ sınırı, bütün hesapların ortak bütçesi ve aynı kimlikle tekrar. Sonra a
 ## Ayarlar
 
 - **Portlar (LifeOS 3100–3199):** API 3110 · DB 3111 · shadow 3114 · pooler 3115 (kapalı) · işlev denemesi 3120–3121. Yerel DB: `postgresql://postgres:postgres@127.0.0.1:3111/postgres` (yalnız yerel, atılabilir parola; sır değildir).
-- **Açık:** DB, REST (API), Auth. **Kapalı (yük için):** Studio, Realtime, Storage, Analytics, local SMTP. Edge Runtime yalnız `functions` ve `prove` süresince açılır.
+- **Açık:** DB, REST (API), Auth. **Kapalı (yük için):** Studio, Realtime, Storage, Analytics, local SMTP. Edge Runtime yalnız `functions`, `sessions` ve `prove` süresince açılır.
 - `auto_expose_new_tables = false`: yeni tablolar Data API'ye açık gelmez; `fresh_schema_grant_contract.sql` bu varsayımla yazılmıştır (açık GRANT şart).
 - Postgres 17 (`major_version`); canlıyla eşleştirme H1'de `SHOW server_version` ile doğrulanır (**doğrulanmadı**).
 - `pg_cron` yerel imajda varsa `20260820140000_schedule_webhook_redrive.sql` zamanlar; yoksa NOTICE verir (migration o hâliyle tasarlandı).

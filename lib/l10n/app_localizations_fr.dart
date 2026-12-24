@@ -6153,6 +6153,14 @@ class AppLocalizationsFr extends AppLocalizations {
       'Stockage cloud plein : synchronisation suspendue';
 
   @override
+  String get settingsSyncPausedSub =>
+      'La synchronisation est en pause de notre côté. Vos données sont en sécurité sur cet appareil';
+
+  @override
+  String get settingsSyncPausedSnack =>
+      'La synchronisation est en pause de notre côté pour un moment. Vos données sont en sécurité sur cet appareil et rien n\'a été perdu. Elle reprendra d\'elle-même plus tard.';
+
+  @override
   String get settingsRowExportTitle => 'Exporter';
 
   @override
@@ -8426,6 +8434,10 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get authErrorSessionExpired =>
       'Votre session a expiré. Reconnectez-vous.';
+
+  @override
+  String get authErrorSessionEnded =>
+      'Vous avez été déconnecté. Vos données sont toujours sur ce téléphone. Connectez-vous au même compte pour les voir.';
 
   @override
   String get authErrorSessionChanged =>
@@ -13659,6 +13671,10 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get aiGatewayUnavailable =>
       'L’IA est indisponible ou votre session nécessite une intervention. Votre texte est conservé. Vous pouvez utiliser la saisie manuelle.';
+
+  @override
+  String get aiGatewayPaused =>
+      'L\'IA est en pause de notre côté pour un moment. Votre texte a été conservé et rien n\'a été décompté. Vous pouvez utiliser la saisie manuelle.';
 
   @override
   String get aiGatewayLimit =>

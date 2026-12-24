@@ -11081,6 +11081,18 @@ abstract class AppLocalizations {
   /// **'Cloud storage full — sync paused'**
   String get settingsSyncQuotaRowSub;
 
+  /// No description provided for @settingsSyncPausedSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync is paused on our side. Your data is safe on this device'**
+  String get settingsSyncPausedSub;
+
+  /// No description provided for @settingsSyncPausedSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync is paused on our side for a while. Your data is safe on this device and nothing was lost. It will continue by itself later.'**
+  String get settingsSyncPausedSnack;
+
   /// No description provided for @settingsRowExportTitle.
   ///
   /// In en, this message translates to:
@@ -15006,6 +15018,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your session has expired. Sign in again.'**
   String get authErrorSessionExpired;
+
+  /// No description provided for @authErrorSessionEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'You were signed out. Your records are still on this phone. Sign in to the same account to see them.'**
+  String get authErrorSessionEnded;
 
   /// No description provided for @authErrorSessionChanged.
   ///
@@ -24006,6 +24024,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'AI is unavailable or your session needs attention. Your text has been kept. You can use manual entry.'**
   String get aiGatewayUnavailable;
+
+  /// No description provided for @aiGatewayPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'AI is paused on our side for a while. Your text has been kept and nothing was counted. You can use manual entry.'**
+  String get aiGatewayPaused;
 
   /// No description provided for @aiGatewayLimit.
   ///

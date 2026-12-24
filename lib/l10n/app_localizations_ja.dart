@@ -5950,6 +5950,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsSyncQuotaRowSub => 'クラウド容量がいっぱい — 同期を一時停止中';
 
   @override
+  String get settingsSyncPausedSub => '同期はこちら側で一時停止中です。データはこの端末に安全に保存されています';
+
+  @override
+  String get settingsSyncPausedSnack =>
+      '同期はこちら側でしばらく一時停止しています。データはこの端末に安全に保存されており、何も失われていません。後で自動的に再開します。';
+
+  @override
   String get settingsRowExportTitle => '書き出し';
 
   @override
@@ -8134,6 +8141,10 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get authErrorSessionExpired => 'セッションの有効期限が切れました。もう一度ログインしてください。';
+
+  @override
+  String get authErrorSessionEnded =>
+      'ログアウトされました。記録はこのスマートフォンに残っています。同じアカウントでログインすると表示されます。';
 
   @override
   String get authErrorSessionChanged =>
@@ -13107,6 +13118,10 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get aiGatewayUnavailable =>
       'AIを利用できないか、セッションの確認が必要です。テキストは保持されています。手動入力を利用できます。';
+
+  @override
+  String get aiGatewayPaused =>
+      'AIはこちら側でしばらく一時停止しています。テキストは保持され、何もカウントされていません。手動入力を使えます。';
 
   @override
   String get aiGatewayLimit => 'AIの利用上限に達しました。テキストは保持されています。手動入力は引き続き利用できます。';
