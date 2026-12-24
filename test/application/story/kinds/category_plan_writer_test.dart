@@ -261,19 +261,66 @@ void main() {
     expect(await journal(), isEmpty);
   });
 
-  test('the category archived after the strip: the plan is refused', () async {
-    await reading();
-    final it = item('weekly plan for reading: finish one book');
-    expect(it.canChoose, isTrue);
-    final cat = HiveService.readTrackers().single;
-    await HiveService.writeTracker(cat['id'] as String, {
-      ...cat,
-      'isArchived': true,
-    });
-    final r = await commit().choose(it, ownerRefNow: a, now: now);
-    expect(r.state, isNot(StripItemState.saved));
-    expect(HiveService.readTrackerPlans(), isEmpty);
-  });
+  /// The plan port alone, with [between] run after the writer's own checks
+  /// and before the trackers' queue (where the port reads again).
+  void planPortWith(Future<void> Function() between) {
+    kinds = StoryKinds.forTest([
+      PlanKind(
+        port: GatePlanStoryPort(
+          executor: () => exec,
+          clock: () => now,
+          deviceId: () async {
+            await between();
+            return 'fixture-device';
+          },
+        ),
+      ),
+    ]);
+  }
+
+  test(
+    'the category archived after the writer checked: refused in the queue',
+    () async {
+      await reading();
+      planPortWith(() async {
+        final cat = HiveService.readTrackers().single;
+        await HiveService.writeTracker(cat['id'] as String, {
+          ...cat,
+          'isArchived': true,
+        });
+      });
+      final it = item('weekly plan for reading: finish one book');
+      expect(it.canChoose, isTrue);
+      final r = await commit().choose(it, ownerRefNow: a, now: now);
+      expect(r.state, isNot(StripItemState.saved));
+      expect(HiveService.readTrackerPlans(), isEmpty);
+      expect((await journal()).where((r) => r.kind == 'tracker_plan'), isEmpty);
+    },
+  );
+
+  test(
+    'the same plan made after the writer checked: refused in the queue',
+    () async {
+      await reading();
+      final catId = HiveService.readTrackers().single['id'] as String;
+      planPortWith(() async {
+        await HiveService.writeTrackerPlan('screen-plan', {
+          'id': 'screen-plan',
+          'trackerId': catId,
+          'cadence': 'weekly',
+          'title': 'Finish one book',
+          'createdAtEpochMs': 1,
+          'updatedAtEpochMs': 1,
+        });
+      });
+      final it = item('weekly plan for reading: finish one book');
+      expect(it.canChoose, isTrue);
+      final r = await commit().choose(it, ownerRefNow: a, now: now);
+      expect(r.state, isNot(StripItemState.saved));
+      expect(HiveService.readTrackerPlans(), hasLength(1));
+      expect((await journal()).where((r) => r.kind == 'tracker_plan'), isEmpty);
+    },
+  );
 
   test('two same plans at once: one plan, one row', () async {
     await reading();

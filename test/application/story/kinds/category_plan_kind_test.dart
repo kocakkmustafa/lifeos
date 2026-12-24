@@ -141,6 +141,11 @@ void main() {
       ('kategori ekle: soğuk duş', 'tr', 'soğuk duş'),
       ('günlük yazma kategorisi ekle', 'tr', 'günlük yazma'),
       ('lütfen esneme adında bir kategori oluştur', 'tr', 'esneme'),
+      ('yeni kategori ekle: okuma', 'tr', 'okuma'),
+      ('yeni bir kategori oluştur: yoga', 'tr', 'yoga'),
+      ('yeni kategori aç: spor', 'tr', 'spor'),
+      ('şimdi yürüyüş kategorisi ekle', 'tr', 'yürüyüş'),
+      ('I want a new category for drawing', 'en', 'drawing'),
     ];
     for (final (s, lang, name) in cases) {
       test('$lang: "$s" gives "$name", from its own words', () {
@@ -362,6 +367,65 @@ void main() {
         }
       });
     }
+
+    test('a cadence word inside the category name is the name', () {
+      final w = _Port([
+        const KnownTracker(id: 'g', title: 'Günlük', unit: '', yesNo: true),
+        const KnownTracker(id: 'd', title: 'daily walk', unit: 'km'),
+      ]);
+      final k = PlanKind(port: w);
+      final tr =
+          proposeAll(k, story('günlük planı: her akşam yaz', lang: 'tr')).single
+              as PlanProposal;
+      expect(tr.categoryValue, 'Günlük');
+      expect(tr.cadenceValue, isNull);
+      final en =
+          proposeAll(k, story('plan for daily walk: 5 km')).single
+              as PlanProposal;
+      expect(en.categoryValue, 'daily walk');
+      expect(en.cadenceValue, isNull);
+      final both =
+          proposeAll(k, story('weekly plan for daily walk: 3 walks')).single
+              as PlanProposal;
+      expect(both.cadenceValue, 'weekly');
+    });
+
+    test(
+      'names with signs, capital Turkish cadence, a time before the colon',
+      () {
+        final w = _Port([
+          const KnownTracker(id: 's', title: 'Self-care', unit: ''),
+          const KnownTracker(id: 'r', title: 'R&D (#1)', unit: ''),
+          const KnownTracker(id: 'e', title: 'okuma 📚', unit: ''),
+          okuma,
+        ]);
+        final k = PlanKind(port: w);
+        PlanProposal one(String s, [String lang = 'en']) =>
+            proposeAll(k, story(s, lang: lang)).single as PlanProposal;
+        expect(
+          one('weekly plan for self-care: a bath').categoryValue,
+          'Self-care',
+        );
+        expect(
+          one('weekly plan for r&d (#1): one paper').categoryValue,
+          'R&D (#1)',
+        );
+        expect(
+          one('okuma 📚 için aylık plan: iki kitap', 'tr').categoryValue,
+          'okuma 📚',
+        );
+        final caps = one('OKUMA İÇİN HAFTALIK PLAN: BİR KİTAP', 'tr');
+        expect(caps.categoryValue, 'okuma');
+        expect(caps.cadenceValue, 'weekly');
+        expect(
+          one('YILLIK plan for okuma: 20 kitap', 'tr').cadenceValue,
+          'yearly',
+        );
+        final timed = one("okuma için günlük plan 21:30'da: 20 sayfa", 'tr');
+        expect(timed.titleValue, '20 sayfa');
+        expect(timed.cadenceValue, 'daily');
+      },
+    );
 
     test('"I plan to ..." and sentences without a plan give nothing', () {
       for (final s in const [

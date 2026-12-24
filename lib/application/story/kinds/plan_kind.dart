@@ -64,9 +64,9 @@ const planCadences = ['daily', 'weekly', 'monthly', 'yearly'];
 /// Words of a cadence, per language; each group names one cadence.
 final _cadence = RegExp(
   r'(?<![\p{L}])(?:(?<daily>daily|every\s+day|each\s+day|günlük|her\s+gün)'
-  r'|(?<weekly>weekly|every\s+week|each\s+week|haftalık|her\s+hafta)'
-  r'|(?<monthly>monthly|every\s+month|each\s+month|aylık|her\s+ay)'
-  r'|(?<yearly>yearly|annual|every\s+year|each\s+year|yıllık|her\s+yıl))'
+  r'|(?<weekly>weekly|every\s+week|each\s+week|haftal[ıI]k|her\s+hafta)'
+  r'|(?<monthly>monthly|every\s+month|each\s+month|ayl[ıI]k|her\s+ay)'
+  r'|(?<yearly>yearly|annual|every\s+year|each\s+year|y[ıI]ll[ıI]k|her\s+y[ıI]l))'
   r'(?![\p{L}])',
   caseSensitive: false,
   unicode: true,
@@ -86,9 +86,13 @@ const _trEndings =
     r"(?:'?(?:y?[aeıiuü]|n?[ıiuü]n|[dt][ae]n?|y?l[ae]|n[ae]|s[ıiuü]|"
     r's[ıiuü]n[ae]|s[ıiuü]n[ıiuü]n|l[ae]r[ıi]?))?';
 
+/// One letter of a name as a pattern: the four Turkish I's are one; a
+/// letter or digit stands as itself; any other sign by its code point (valid
+/// in a unicode pattern, unlike some escapes).
 String _letterClass(String ch) {
-  if ('İIıi'.contains(ch)) return '[İIıi]̇?';
-  return RegExp.escape(ch);
+  if ('İIıi'.contains(ch)) return '[İIıi]\u0307?';
+  if (RegExp(r'^[\p{L}\p{N}]$', unicode: true).hasMatch(ch)) return ch;
+  return '\\u{${ch.runes.single.toRadixString(16)}}';
 }
 
 /// The name of [t] where it stands in a sentence, case and Turkish I free,
@@ -96,7 +100,7 @@ String _letterClass(String ch) {
 RegExp _nameIn(String title, {required bool turkish}) {
   final words = title.trim().split(RegExp(r'\s+'));
   final body = words
-      .map((w) => w.split('').map(_letterClass).join())
+      .map((w) => w.runes.map(String.fromCharCode).map(_letterClass).join())
       .join(r'\s+');
   return RegExp(
     '(?<![\\p{L}])$body${turkish ? _trEndings : "(?:'s)?"}(?![\\p{L}])',
@@ -351,7 +355,8 @@ class PlanKind implements StoryKind {
   @override
   List<Proposal> propose(StoryPart part, StoryContext ctx) {
     final text = part.text;
-    final colon = text.indexOf(':');
+    // The colon before the plan's words; one between digits is a time.
+    final colon = RegExp(r'(?<!\d):|:(?!\d)').firstMatch(text)?.start ?? -1;
     final head = colon < 0 ? text : text.substring(0, colon);
     final word = _planWord.firstMatch(head);
     if (word == null) return const [];
@@ -376,7 +381,12 @@ class PlanKind implements StoryKind {
     SourceSpan? span(int s, int e) =>
         placed ? SourceSpan(base + s, base + e) : null;
 
-    final cads = _cadence.allMatches(head).toList();
+    // A cadence word inside the category's own name ("Günlük", "daily
+    // walk") is the name, not a cadence.
+    final cads = [
+      for (final m in _cadence.allMatches(head))
+        if (hit == null || m.end <= found!.start || m.start >= found.end) m,
+    ];
     final names = {
       for (final m in cads)
         for (final c in planCadences)

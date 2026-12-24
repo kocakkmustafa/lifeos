@@ -48,14 +48,14 @@ final _starts = <RegExp>[
   // en: "new category: meditation", "add a category called reading"
   RegExp(
     r'\b(?:new|add(?:\s+a)?(?:\s+new)?|create(?:\s+a)?(?:\s+new)?)\s+category'
-    r'\s*(?::|\b(?:called|named)\b)?\s*(?<name>'
+    r'\s*(?::|\b(?:called|named|for)\b)?\s*(?<name>'
     '$_name)$_end',
     caseSensitive: false,
     unicode: true,
   ),
   // tr: "yeni kategori: meditasyon", "kategori ekle: okuma"
   RegExp(
-    r'(?<![\p{L}])(?:yeni\s+(?:bir\s+)?kategori|kategori\s+(?:ekle|oluştur|aç))'
+    r'(?<![\p{L}])(?:yeni\s+(?:bir\s+)?kategori(?:\s+(?:ekle|oluştur|aç))?|kategori\s+(?:ekle|oluştur|aç))'
     r'\s*:?\s*(?<name>'
     '$_name)$_end',
     caseSensitive: false,
@@ -73,7 +73,7 @@ final _starts = <RegExp>[
 
 /// Words before a Turkish start that say when or how, not what.
 final _leadFiller = RegExp(
-  r'^(?:(?:lütfen|bir|yeni|benim|bana|please|a|new|my)\s+)+',
+  r'^(?:(?:lütfen|bir|yeni|benim|bana|şimdi|bugün|hemen|ayrıca|de|da|please|a|new|my)\s+)+',
   caseSensitive: false,
   unicode: true,
 );
