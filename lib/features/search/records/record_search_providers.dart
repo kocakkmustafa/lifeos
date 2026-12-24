@@ -7,6 +7,7 @@ import 'package:lifeos/core/search/search_document.dart';
 import 'package:lifeos/core/search/search_index.dart';
 import 'package:lifeos/core/services/app_refresh.dart';
 import 'package:lifeos/core/services/memory_category_preferences.dart';
+import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/record_erasure_hook.dart';
 import 'package:lifeos/domain/registry/kind_registry.dart';
 import 'package:lifeos/features/search/presentation/search_providers.dart';
@@ -27,9 +28,24 @@ class RecordFilters {
       RecordFilters(areas: areas, memoryOnly: !memoryOnly, entity: entity);
 }
 
+/// Owner key of the active account; rebuilt at once on every account switch,
+/// erasure or restore (the data lifetime), so nothing chosen or found under
+/// one account stays on the screen of the next.
+final searchOwnerProvider = Provider.autoDispose<String>((ref) {
+  void changed() => ref.invalidateSelf();
+  BackupLifecycle.changes.addListener(changed);
+  ref.onDispose(() => BackupLifecycle.changes.removeListener(changed));
+  return RecordErasureHook.currentOwnerRef();
+});
+
 class RecordFiltersNotifier extends Notifier<RecordFilters> {
+  /// Empty again for every owner: a filter chosen under one account is never
+  /// shown to the next.
   @override
-  RecordFilters build() => const RecordFilters();
+  RecordFilters build() {
+    ref.watch(searchOwnerProvider);
+    return const RecordFilters();
+  }
 
   void toggleArea(int bit) => state = state.toggleArea(bit);
   void toggleMemory() => state = state.toggleMemory();
@@ -42,8 +58,9 @@ class RecordFiltersNotifier extends Notifier<RecordFilters> {
   );
 }
 
+/// Lives while the search screen does.
 final recordFiltersProvider =
-    NotifierProvider<RecordFiltersNotifier, RecordFilters>(
+    NotifierProvider.autoDispose<RecordFiltersNotifier, RecordFilters>(
       RecordFiltersNotifier.new,
     );
 
@@ -56,6 +73,20 @@ final searchAreasOnProvider = FutureProvider.autoDispose<int>((ref) async {
 
 int _dayKey(DateTime d) => d.year * 10000 + d.month * 100 + d.day;
 
+/// Day keys of the date chips of the search screen, by the calendar.
+(int?, int?) searchChipDays(SearchFilters dates, DateTime now) {
+  DateTime back(int n) => DateTime(now.year, now.month, now.day - n);
+  return switch (dates.preset) {
+    SearchDatePreset.all => (null, null),
+    SearchDatePreset.last7 => (_dayKey(back(6)), _dayKey(back(0))),
+    SearchDatePreset.last30 => (_dayKey(back(29)), _dayKey(back(0))),
+    SearchDatePreset.custom =>
+      dates.customStart == null || dates.customEnd == null
+          ? (null, null)
+          : (_dayKey(dates.customStart!), _dayKey(dates.customEnd!)),
+  };
+}
+
 /// Hits of the active owner for the words, the date chips and the record
 /// filters, only of the areas that are on.
 final recordHitsProvider = FutureProvider.autoDispose<List<SearchHit>>((
@@ -66,32 +97,20 @@ final recordHitsProvider = FutureProvider.autoDispose<List<SearchHit>>((
   final dates = ref.watch(searchFiltersProvider);
   final chosen = ref.watch(recordFiltersProvider);
   final mask = await ref.watch(searchAreasOnProvider.future);
+  final owner = ref.watch(searchOwnerProvider);
   final now = DateTime.now();
-  final today = DateTime(now.year, now.month, now.day);
-  final (int? from, int? to) = switch (dates.preset) {
-    SearchDatePreset.all => (null, null),
-    SearchDatePreset.last7 => (
-      _dayKey(today.subtract(const Duration(days: 6))),
-      _dayKey(today),
-    ),
-    SearchDatePreset.last30 => (
-      _dayKey(today.subtract(const Duration(days: 29))),
-      _dayKey(today),
-    ),
-    SearchDatePreset.custom =>
-      dates.customStart == null || dates.customEnd == null
-          ? (null, null)
-          : (_dayKey(dates.customStart!), _dayKey(dates.customEnd!)),
-  };
+  final (from, to) = searchChipDays(dates, now);
   return searchRecords(
     ref.watch(searchIndexProvider),
     raw: raw,
     now: now,
-    owner: RecordErasureHook.currentOwnerRef(),
+    owner: owner,
     enabledMask: mask,
     filters: RecordSearchFilters(
       kinds: chosen.memoryOnly ? const [kKindMemory] : const [],
-      areas: chosen.areas,
+      // A chosen area that was turned off since has no chip any more: it
+      // no longer filters.
+      areas: chosen.areas & mask,
       entity: chosen.entity,
       fromDay: from,
       toDay: to,
@@ -104,12 +123,9 @@ final recordHitsProvider = FutureProvider.autoDispose<List<SearchHit>>((
 final openedRecordProvider = FutureProvider.autoDispose
     .family<SearchHit?, String>((ref, id) async {
       ref.watch(appRefreshProvider);
+      final owner = ref.watch(searchOwnerProvider);
       final mask = await ref.watch(searchAreasOnProvider.future);
       return ref
           .watch(searchIndexProvider)
-          .open(
-            id,
-            owner: RecordErasureHook.currentOwnerRef(),
-            enabledMask: mask,
-          );
+          .open(id, owner: owner, enabledMask: mask);
     });

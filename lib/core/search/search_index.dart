@@ -313,8 +313,8 @@ class SearchIndex implements PrivateDataResource {
         owner: owner,
         fromDay: query.fromDay,
         toDay: query.toDay,
-        // The filters after the planner see every row; the limit is cut
-        // after them.
+        // The filters after the planner see every row it may give (at most
+        // kSearchMaxLimit); the limit is cut after them.
         limit: query._filtersAfter ? kSearchMaxLimit : query.limit,
       );
 

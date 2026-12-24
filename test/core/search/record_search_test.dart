@@ -309,4 +309,26 @@ void main() {
       expect(hit.body, contains('nabız'));
     });
   });
+
+  test(
+    'an entity of a dropped document does not survive the rebuild',
+    () async {
+      const person = RecordSearchFilters(entity: 'person:p-isil');
+      expect(await ask('', filters: person), ['memory']);
+      // Relationships off: the index is built again without the document and
+      // its entities; nothing answers for the person.
+      expect(await ask('', filters: person, areas: _all & ~_r), isEmpty);
+      expect(await ask('sahil', filters: person, areas: _all & ~_r), isEmpty);
+      // The record is deleted while relationships are on: gone for good.
+      await put('memory', 'memory', {
+        'text': 'Işıl ile sahilde yürüyüş',
+        'relatedIds': ['p-isil'],
+      }, day: '2026-12-16');
+      await db.customStatement(
+        "UPDATE records SET deleted = 1 WHERE id = 'memory'",
+      );
+      expect(await ask('', filters: person), isEmpty);
+      expect(await index.open('memory', owner: _a, enabledMask: _all), isNull);
+    },
+  );
 }
