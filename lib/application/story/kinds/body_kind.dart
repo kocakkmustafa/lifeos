@@ -801,8 +801,10 @@ class BodyKind implements StoryKind, KindDuplicates {
   Future<List<ExistingRecord>> existingOn(String ownerRef, String day) async {
     final port = _bound;
     if (port == null) return const [];
+    // Newest first: a measure met again meets the value the day shows
+    // ([BodyTotal] reads the last), and a replace changes that one.
     return [
-      for (final e in await port.bodyEntries(ownerRef, day))
+      for (final e in (await port.bodyEntries(ownerRef, day)).reversed)
         if (BodyMetric.ofStoreKey(e.metric) != null) BodyRecord(e),
     ];
   }
