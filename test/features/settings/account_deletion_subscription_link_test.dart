@@ -65,7 +65,10 @@ void main() {
     expect(opened, 1);
     // The confirmation stays open: nothing was confirmed or deleted.
     expect(find.text('Manage subscription'), findsOneWidget);
-    expect(find.byType(SnackBar), findsNothing);
+    expect(
+      find.byKey(const Key('accountDeletionSubscriptionsUnavailable')),
+      findsNothing,
+    );
   });
 
   testWidgets('a page that cannot be opened says so', (tester) async {
@@ -73,8 +76,17 @@ void main() {
     final link = find.byKey(const Key('accountDeletionManageSubscription'));
     await tester.ensureVisible(link);
     await tester.tap(link);
-    await tester.pump();
-    expect(find.byType(SnackBar), findsOneWidget);
+    await tester.pumpAndSettle();
+    // Inside the dialog, where it can be seen.
+    expect(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.byKey(
+          const Key('accountDeletionSubscriptionsUnavailable'),
+        ),
+      ),
+      findsOneWidget,
+    );
   });
 
   test('the page is the store of the platform', () async {

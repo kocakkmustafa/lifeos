@@ -15,6 +15,7 @@ DECLARE
   gone   uuid := 'a1a1a1a1-0000-4000-8000-00000000a142';
   later  uuid := 'b2b2b2b2-0000-4000-8000-00000000b142';
   alive  uuid := 'c3c3c3c3-0000-4000-8000-00000000c142';
+  moved  uuid := 'd4d4d4d4-0000-4000-8000-00000000d142';
   row_text text;
   n int;
   r record;
@@ -23,7 +24,7 @@ BEGIN
                           encrypted_password, created_at, updated_at)
   SELECT u, '00000000-0000-0000-0000-000000000000', 'authenticated',
          'authenticated', u::text || '@redrive.test', 'x', now(), now()
-    FROM unnest(array[gone, later, alive]) AS u
+    FROM unnest(array[gone, later, alive, moved]) AS u
   ON CONFLICT (id) DO NOTHING;
 
   -- (1) Stored while the account still existed; the account goes afterwards
@@ -72,6 +73,12 @@ BEGIN
   -- A second run finds nothing more to do with them.
   PERFORM public.redrive_failed_subscription_writes();
 
+  SELECT count(*) INTO n FROM public.webhook_events
+   WHERE event_id IN ('evt-gone-1', 'evt-gone-2');
+  IF n <> 2 THEN
+    RAISE EXCEPTION 'both ledger rows must still be there, found %', n;
+  END IF;
+
   FOR r IN
     SELECT event_id, outcome, redrive_last_error, redrive_attempts,
            user_id, redrive_payload
@@ -93,7 +100,8 @@ BEGIN
   SELECT string_agg(to_jsonb(w)::text, ' ') INTO row_text
     FROM public.webhook_events w
    WHERE event_id IN ('evt-gone-1', 'evt-gone-2');
-  IF position(gone::text IN lower(row_text)) > 0
+  IF row_text IS NULL
+     OR position(gone::text IN lower(row_text)) > 0
      OR position(later::text IN lower(row_text)) > 0 THEN
     RAISE EXCEPTION 'a removed account''s id is still in its ledger row';
   END IF;
@@ -113,6 +121,58 @@ BEGIN
    WHERE event_id = 'evt-alive-3' AND outcome = 'applied_on_redrive';
   IF n <> 1 THEN
     RAISE EXCEPTION 'the living account''s ledger row must read applied_on_redrive';
+  END IF;
+
+  -- (4) The purchase of a removed account was restored into a living one
+  -- (alive owns otid-alive-3 now). A refund that names the removed account
+  -- still reaches the living owner's row, without the removed id.
+  DELETE FROM auth.users WHERE id = moved;
+  INSERT INTO public.webhook_events (
+    store, event_id, user_id, original_transaction_id,
+    notification_type, outcome, detail, redrive_payload)
+  VALUES ('apple', 'evt-moved-4', null, 'otid-alive-3', 'REFUND', 'error',
+          jsonb_build_object('note', 'buyer ' || moved::text),
+          jsonb_build_object(
+            'user_id', moved, 'store', 'apple', 'product_id', 'pro_monthly',
+            'tier', 'pro', 'period', 'monthly', 'status', 'refunded',
+            'original_transaction_id', 'otid-alive-3',
+            'store_event_at', '2026-12-20T13:00:00Z',
+            'raw_payload', jsonb_build_object('appAccountToken', moved::text)));
+  PERFORM public.redrive_failed_subscription_writes();
+
+  SELECT count(*) INTO n FROM public.subscriptions
+   WHERE original_transaction_id = 'otid-alive-3' AND user_id = alive
+     AND status = 'refunded';
+  IF n <> 1 THEN
+    RAISE EXCEPTION 'a refund for a restored purchase must reach its living owner';
+  END IF;
+  SELECT count(*) INTO n FROM public.webhook_events
+   WHERE event_id = 'evt-moved-4' AND outcome = 'applied_on_redrive';
+  IF n <> 1 THEN
+    RAISE EXCEPTION 'the restored purchase''s refund must read applied_on_redrive';
+  END IF;
+  SELECT to_jsonb(w)::text || ' ' || to_jsonb(s)::text INTO row_text
+    FROM public.webhook_events w, public.subscriptions s
+   WHERE w.event_id = 'evt-moved-4' AND s.original_transaction_id = 'otid-alive-3';
+  IF row_text IS NULL OR position(moved::text IN lower(row_text)) > 0 THEN
+    RAISE EXCEPTION 'the removed id is back after the refund was replayed';
+  END IF;
+
+  -- The deletion receipt and the store ledger stay apart: the receipt holds
+  -- no store identifier, the ledger no deletion key. A new column on either
+  -- side is a decision, not a side effect.
+  SELECT string_agg(column_name, ',' ORDER BY column_name) INTO row_text
+    FROM information_schema.columns
+   WHERE table_schema = 'public' AND table_name = 'account_deletion_receipts';
+  IF row_text <> 'completed_at,idempotency_key,requested_at,tables_processed,user_id,warnings' THEN
+    RAISE EXCEPTION 'the deletion receipt changed its columns: %', row_text;
+  END IF;
+  SELECT count(*) INTO n
+    FROM information_schema.columns
+   WHERE table_schema = 'public' AND table_name = 'webhook_events'
+     AND column_name IN ('idempotency_key', 'tables_processed', 'completed_at');
+  IF n <> 0 THEN
+    RAISE EXCEPTION 'the store ledger carries a deletion receipt column';
   END IF;
 
   RAISE NOTICE 'REDRIVE GONE OWNER CONTRACT PASSED';

@@ -237,6 +237,7 @@ Future<bool> _confirmErasure(
   final l10n = AppLocalizations.of(context)!;
   final confirmWord = l10n.settingsDeleteConfirmWord;
   final confirmCtrl = TextEditingController();
+  var subscriptionsUnavailable = false;
   final confirmed = await showDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
@@ -278,17 +279,25 @@ Future<bool> _confirmErasure(
                     icon: const Icon(Icons.open_in_new, size: 16),
                     label: Text(l10n.paywallManageSubscription),
                     onPressed: () async {
-                      final messenger = ScaffoldMessenger.maybeOf(ctx);
-                      if (await manageSubscription()) return;
-                      messenger?.showSnackBar(
-                        SnackBar(
-                          content: Semantics(
-                            liveRegion: true,
-                            child: Text(l10n.genericError),
-                          ),
-                        ),
-                      );
+                      final opened = await manageSubscription();
+                      // Shown inside the dialog: a message below it would
+                      // stay hidden behind the dialog.
+                      if (ctx.mounted) {
+                        setState(() => subscriptionsUnavailable = !opened);
+                      }
                     },
+                  ),
+                if (subscriptionsUnavailable)
+                  Semantics(
+                    liveRegion: true,
+                    child: Text(
+                      l10n.genericError,
+                      key: const Key('accountDeletionSubscriptionsUnavailable'),
+                      style: LifeType.caption(ctx).copyWith(
+                        fontSize: 12,
+                        color: LifePalette.of(context).danger,
+                      ),
+                    ),
                   ),
                 Text(
                   warning,
