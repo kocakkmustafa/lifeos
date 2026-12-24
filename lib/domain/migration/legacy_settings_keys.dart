@@ -71,6 +71,7 @@ const Map<String, List<String>> kLegacyPartKeys = {
     'debugPremiumOverride',
     'source_status',
     'story_bubbles_closed',
+    'import_undo',
   ],
   'app_meta#device_marks': [
     'schemaVersion',
