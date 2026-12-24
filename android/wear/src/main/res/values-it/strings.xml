@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- L2-165 watch texts; fixed words only, never a record. -->
+<resources>
+    <string name="wear_no_owner">Apri prima LifeOS sul tuo telefono.</string>
+    <string name="wear_prompt">Cosa deve annotare LifeOS?</string>
+    <string name="wear_tell">Racconta a LifeOS</string>
+    <string name="wear_waiting">In attesa del telefono: %d</string>
+    <string name="wear_sent">Inviato al tuo telefono.</string>
+    <string name="wear_not_taken">Il tuo telefono non l\'ha accettato.</string>
+</resources>
