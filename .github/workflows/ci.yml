@@ -242,9 +242,7 @@ jobs:
           cache: true
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
-          # A fixed list and a fixed file: the Temurin lookup answered 403
-          # and stopped every build before it began (2026-12-24).
-          distribution: corretto
+          distribution: zulu
           java-version: '25'
       - name: Install pinned Android SDK packages
         run: |
@@ -327,9 +325,7 @@ jobs:
           cache: true
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
-          # A fixed list and a fixed file: the Temurin lookup answered 403
-          # and stopped every build before it began (2026-12-24).
-          distribution: corretto
+          distribution: zulu
           java-version: '25'
       - name: Install pinned Android SDK packages
         run: |
