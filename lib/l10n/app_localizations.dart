@@ -26631,6 +26631,12 @@ abstract class AppLocalizations {
   /// **'Got your photo. Reading records from images is not connected yet; tell me what it shows and I will record it.'**
   String get chatPhotoReceived;
 
+  /// Chat: a photo chosen before the app was cut is no longer there (L2-056).
+  ///
+  /// In en, this message translates to:
+  /// **'A photo you chose before the app closed could not be kept. Choose it again if you still need it.'**
+  String get chatPhotoLost;
+
   /// No description provided for @chatVoiceStart.
   ///
   /// In en, this message translates to:

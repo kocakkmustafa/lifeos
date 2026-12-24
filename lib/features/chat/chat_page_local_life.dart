@@ -196,12 +196,14 @@ extension _ChatLocalLife on _ChatPageState {
       if (local.leftover.isNotEmpty) {
         final ok = await ref
             .read(chatPendingNotesProvider.notifier)
-            .add(local.leftover.join('; '));
+            .add(local.leftover.join('; '), id: _draftNoteId, now: _draftAt);
         if (mounted && !ok) _add(_Msg.text(_Who.assistant, s.saveFailed));
       }
       return;
     }
-    final ok = await ref.read(chatPendingNotesProvider.notifier).add(text);
+    final ok = await ref
+        .read(chatPendingNotesProvider.notifier)
+        .add(text, id: _draftNoteId, now: _draftAt);
     if (!mounted) return;
     if (ok) {
       _add(_Msg.aiOff());

@@ -15161,6 +15161,10 @@ class AppLocalizationsId extends AppLocalizations {
       'Fotomu sudah kuterima. Membaca catatan dari gambar belum tersambung; tulis apa isinya dan aku akan mencatatnya.';
 
   @override
+  String get chatPhotoLost =>
+      'Foto yang kamu pilih sebelum aplikasi tertutup tidak dapat disimpan. Pilih lagi jika masih diperlukan.';
+
+  @override
   String get chatVoiceStart => 'Dikte';
 
   @override

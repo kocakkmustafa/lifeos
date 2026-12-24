@@ -6420,6 +6420,7 @@
   "chatReceipt": "Recibo",
   "chatGallery": "Galería",
   "chatPhotoReceived": "Recibí tu foto. Leer registros desde imágenes aún no está conectado; dime qué muestra y lo registro.",
+  "chatPhotoLost": "No se pudo conservar una foto que elegiste antes de que se cerrara la app. Vuelve a elegirla si aún la necesitas.",
   "chatVoiceStart": "Dictar",
   "chatVoiceStop": "Dejar de escuchar",
   "chatSend": "Enviar",
