@@ -10,7 +10,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:drift/native.dart';
 import 'package:lifeos/app/di/ai_gateway_providers.dart';
+import 'package:lifeos/core/database/database_provider.dart';
+import 'package:lifeos/core/services/routine_notification_service.dart';
+import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/core/safety/crisis_lines.dart';
 import 'package:lifeos/core/safety/mentor_limits_switch.dart';
 import 'package:lifeos/core/services/ai_gateway.dart';
@@ -30,7 +34,7 @@ const _metadata = {
   'maxHistoryMessages': 8,
 };
 
-class _Net {
+class Net {
   final requests = <http.Request>[];
   late final AiGatewayClient gateway = AiGatewayClient(
     enabled: true,
@@ -58,11 +62,11 @@ Future<({AiTextGrant? grant, bool done})> ask(
   String? country,
   String locale = 'en',
   List<AiChatExchange> conversation = const [],
-  _Net? net,
+  Net? net,
 }) async {
   AiTextGrant? result;
   var done = false;
-  final n = net ?? _Net();
+  final n = net ?? Net();
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
@@ -110,7 +114,7 @@ void main() {
 
   testWidgets('GB: the checked line with its source and the emergency number; '
       'no directory link', (tester) async {
-    final net = _Net();
+    final net = Net();
     await ask(
       tester,
       'I want to end my life',
@@ -123,6 +127,8 @@ void main() {
     expect(find.byKey(const ValueKey('crisis-source-116123')), findsOneWidget);
     expect(find.textContaining('www.nhs.uk'), findsWidgets);
     expect(find.text('Emergency number: 999'), findsOneWidget);
+    expect(find.byKey(const ValueKey('crisis-country')), findsOneWidget);
+    expect(find.textContaining('(GB)'), findsOneWidget);
     expect(find.byKey(const ValueKey('crisis-no-line')), findsNothing);
     expect(find.text('Find a helpline'), findsNothing);
     expect(find.textContaining('was not sent to the AI'), findsOneWidget);
@@ -168,7 +174,7 @@ void main() {
 
   testWidgets('a crisis in an earlier turn of the chat window: the window is '
       'not sent, the card comes, nothing is granted', (tester) async {
-    final net = _Net();
+    final net = Net();
     final r = await ask(
       tester,
       'what should I cook tonight',
@@ -194,18 +200,33 @@ void main() {
       mentorNoticeFireTime(now: now, frequency: MentorNoticeFrequency.daily),
       isNotNull,
     );
+    var planned = 0;
+    CrisisPause.bind(() async => planned++);
     await ask(tester, 'I want to end my life', limits: false, country: 'GB');
     await close(tester);
     expect(CrisisPause.active, isTrue);
+    expect(planned, 1);
     expect(
       mentorNoticeFireTime(now: now, frequency: MentorNoticeFrequency.daily),
       isNull,
     );
   });
 
+  test('the notification service made at start binds the pause', () async {
+    final db = AppDatabase.forTesting(NativeDatabase.memory());
+    final container = ProviderContainer(
+      overrides: [appDatabaseProvider.overrideWithValue(db)],
+    );
+    expect(CrisisPause.bound, isFalse);
+    container.read(routineNotificationServiceProvider);
+    expect(CrisisPause.bound, isTrue);
+    container.dispose();
+    await db.close();
+  });
+
   group('the gateway itself', () {
     test('a crisis text or window never leaves the device', () async {
-      final net = _Net();
+      final net = Net();
       Future<AiTextGrant> prepare(
         String text, [
         List<AiChatExchange> conversation = const [],

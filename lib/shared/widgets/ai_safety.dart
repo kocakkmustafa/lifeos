@@ -25,10 +25,15 @@ Future<void> showCrisisSupport(BuildContext context) {
   final official = container.read(mentorLimitsOnProvider);
   final l10n = AppLocalizations.of(context)!;
   if (official) {
-    final help = helpFor(container.read(crisisCountryProvider));
+    final country = container.read(crisisCountryProvider);
+    final help = helpFor(country);
     return showDialog<void>(
       context: context,
-      builder: (ctx) => _OfficialCrisisCard(l10n: l10n, help: help),
+      builder: (ctx) => _OfficialCrisisCard(
+        l10n: l10n,
+        help: help,
+        country: help == null ? null : country!.trim().toUpperCase(),
+      ),
     );
   }
   return showDialog<void>(
@@ -57,10 +62,18 @@ Future<void> showCrisisSupport(BuildContext context) {
 }
 
 class _OfficialCrisisCard extends StatelessWidget {
-  const _OfficialCrisisCard({required this.l10n, required this.help});
+  const _OfficialCrisisCard({
+    required this.l10n,
+    required this.help,
+    required this.country,
+  });
 
   final AppLocalizations l10n;
   final CountryHelp? help;
+
+  /// The country the numbers are for, as the phone's settings name it; said
+  /// on the card, since the phone's setting is not where the person is.
+  final String? country;
 
   @override
   Widget build(BuildContext context) {
@@ -85,6 +98,12 @@ class _OfficialCrisisCard extends StatelessWidget {
               ),
             ],
             if (help != null) ...[
+              const SizedBox(height: 12),
+              Text(
+                l10n.crisisLinesCountry(country ?? ''),
+                key: const ValueKey('crisis-country'),
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
               for (final line in help.lines) ...[
                 const SizedBox(height: 12),
                 FilledButton.tonal(

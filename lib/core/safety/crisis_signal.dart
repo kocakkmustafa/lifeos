@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:lifeos/core/safety/safety_text.dart';
 
 /// F4 sınır: kendine zarar / intihar sinyali taşıyan metin AI'ya gönderilmez,
@@ -49,12 +51,26 @@ class CrisisPause {
   CrisisPause._();
 
   static bool _active = false;
+  static Future<void> Function()? _onMark;
 
   /// True after [mark] in this run.
   static bool get active => _active;
 
-  static void mark() => _active = true;
+  /// Set once where the notification service is made: what is already
+  /// planned is planned again (and so cancelled) when the card was shown.
+  static void bind(Future<void> Function() onMark) => _onMark = onMark;
+
+  static bool get bound => _onMark != null;
+
+  static void mark() {
+    _active = true;
+    final planAgain = _onMark;
+    if (planAgain != null) unawaited(planAgain().catchError((Object _) {}));
+  }
 
   /// Tests only: a fresh run.
-  static void resetForTesting() => _active = false;
+  static void resetForTesting() {
+    _active = false;
+    _onMark = null;
+  }
 }

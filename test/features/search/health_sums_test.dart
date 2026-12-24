@@ -49,7 +49,7 @@ Future<void> put(String id, String kind, Map<String, Object?> payload) => db
 Map<String, Object?> reading(String metric, num value, String? unit) => {
   'metric': metric,
   'value': value,
-  if (unit != null) 'unit': unit,
+  'unit': ?unit,
 };
 
 Future<void> pumpApp(WidgetTester tester, {required bool limits}) async {
@@ -204,6 +204,51 @@ void main() {
   });
 
   group('the draft and its proof', () {
+    test('an old day log with several fields and zeros is never summed', () {
+      // Water entered on two days; sleep and calories stand as placeholders.
+      Map<String, Object?> day(int water) => {
+        'waterMl': water,
+        'sleepHours': 0,
+        'caloriesConsumed': 0,
+      };
+      expect(
+        proveHealthSums([opened('a', day(250)), opened('b', day(500))]),
+        isNull,
+      );
+      // One field, but a zero in it: a placeholder, not a reading.
+      expect(
+        proveHealthSums([
+          opened('a', {'sleepHours': 7}),
+          opened('b', {'sleepHours': 0}),
+        ]),
+        isNull,
+      );
+    });
+
+    test('a plan is not a reading; a scale unit is a score', () {
+      expect(
+        proveHealthSums([
+          opened('a', {'durationMinutes': 30}, kind: 'intent'),
+          opened('b', {'durationMinutes': 60}, kind: 'intent'),
+        ]),
+        isNull,
+      );
+      expect(
+        proveHealthSums([
+          opened('a', reading('energy', 6, '/10')),
+          opened('b', reading('energy', 8, '/10')),
+        ]),
+        isNull,
+      );
+      expect(
+        proveHealthSums([
+          opened('a', reading('spo2', 96, '%')),
+          opened('b', reading('spo2', 98, '%')),
+        ]),
+        isNull,
+      );
+    });
+
     test('water adds up: total with its unit', () {
       final records = [
         opened('a', {'waterMl': 250}),
@@ -261,8 +306,8 @@ void main() {
       expect(
         proveHealthSums([
           opened('a', {'waterMl': 250}),
-          OpenedRecord(
-            const SearchHit(
+          const OpenedRecord(
+            SearchHit(
               ref: 'memory:f',
               kind: 'memory',
               day: 20261216,

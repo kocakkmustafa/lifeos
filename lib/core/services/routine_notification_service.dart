@@ -1,3 +1,4 @@
+import 'package:lifeos/core/safety/crisis_signal.dart' show CrisisPause;
 import 'package:lifeos/data/database/owned_rows.dart';
 import 'package:lifeos/core/localization/app_locale.dart';
 import 'package:lifeos/core/localization/stored_locale.dart';
@@ -707,6 +708,10 @@ class AwesomeRoutineNotificationService implements RoutineNotificationService {
 final routineNotificationServiceProvider = Provider<RoutineNotificationService>(
   (ref) {
     final db = ref.watch(appDatabaseProvider);
-    return AwesomeRoutineNotificationService(db);
+    final service = AwesomeRoutineNotificationService(db);
+    // L2-103: once the crisis card was shown, the mentor note already
+    // planned is cancelled at once (rearm sees the pause).
+    CrisisPause.bind(service.rearmMentorNotice);
+    return service;
   },
 );

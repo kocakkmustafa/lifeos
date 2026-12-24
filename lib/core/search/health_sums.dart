@@ -1,11 +1,13 @@
 import 'package:lifeos/core/search/search_index.dart';
 import 'package:lifeos/core/search/search_plan.dart';
 import 'package:lifeos/core/search/sourced_answer.dart';
+import 'package:lifeos/domain/registry/kind_registry.dart'
+    show kKindMeasurement;
 
 /// L2-103 — health sums of the record search: arithmetic over the person's
 /// own health records and nothing else. No score, no judgement, no advice:
 /// a count, an average, the lowest and the highest, and a total where adding
-/// up means something (water, steps, minutes, calories). Every number goes
+/// up means something (water, minutes, calories). Every number goes
 /// through [proveAnswer]: one kind, one metric, one unit on every record, or
 /// nothing is said.
 ///
@@ -15,7 +17,6 @@ import 'package:lifeos/core/search/sourced_answer.dart';
 const Map<String, String> kHealthFieldUnits = {
   'sleepHours': 'h',
   'waterMl': 'ml',
-  'steps': '',
   'durationMinutes': 'min',
   'caloriesConsumed': 'kcal',
 };
@@ -23,7 +24,6 @@ const Map<String, String> kHealthFieldUnits = {
 /// Fields where a total is a meaningful sum of the day's records.
 const Set<String> kHealthAdditiveFields = {
   'waterMl',
-  'steps',
   'durationMinutes',
   'caloriesConsumed',
 };
@@ -38,6 +38,8 @@ AnswerDraft? healthDraftFrom(List<OpenedRecord> opened) {
     // Health alone: a record that also touches money or people is not
     // summed here.
     if (o.hit.areas != SearchSensitive.health) return null;
+    // Readings only: a plan's target minutes are not something done.
+    if (o.hit.kind != kKindMeasurement) return null;
   }
   final field = _fieldOf(opened);
   if (field == null) return null;
@@ -55,17 +57,32 @@ AnswerDraft? healthDraftFrom(List<OpenedRecord> opened) {
   );
 }
 
+/// The one number field every record carries, or null. A record that
+/// carries several (an old day log with water, sleep and calories in one,
+/// zeros where nothing was entered) is ambiguous: nothing is said. A zero is
+/// a placeholder, not a reading. A unit with `/` or `%` is a scale or a
+/// score: never summed.
 String? _fieldOf(List<OpenedRecord> opened) {
-  bool everyNum(String f) => opened.every((o) => o.payload![f] is num);
-  for (final f in kHealthFieldUnits.keys) {
-    if (everyNum(f)) return f;
+  bool real(Object? v) => v is num && v != 0;
+  final candidates = <String>{
+    for (final f in kHealthFieldUnits.keys)
+      if (opened.any((o) => o.payload![f] is num)) f,
+    if (opened.any((o) => o.payload!['value'] is num)) 'value',
+  };
+  if (candidates.length != 1) return null;
+  final field = candidates.single;
+  if (!opened.every((o) => real(o.payload![field]))) return null;
+  if (field == 'value') {
+    final unitOk = opened.every((o) {
+      final u = o.payload!['unit'];
+      return u is String &&
+          u.trim().isNotEmpty &&
+          !u.contains('/') &&
+          !u.contains('%');
+    });
+    if (!unitOk) return null;
   }
-  final unitOnAll = opened.every((o) {
-    final u = o.payload!['unit'];
-    return u is String && u.trim().isNotEmpty;
-  });
-  if (unitOnAll && everyNum('value')) return 'value';
-  return null;
+  return field;
 }
 
 /// The proved health sums of [opened], or null: silent.
