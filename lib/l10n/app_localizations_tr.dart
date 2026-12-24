@@ -16518,6 +16518,15 @@ class AppLocalizationsTr extends AppLocalizations {
   String get storyBodyNeck => 'Boyun';
 
   @override
+  String get storyVitalsPulse => 'Nabız';
+
+  @override
+  String get storyVitalsRestingPulse => 'Dinlenik nabız';
+
+  @override
+  String get storyVitalsPressure => 'Tansiyon';
+
+  @override
   String get srcStateNotConnected => 'Bağlı değil';
 
   @override
@@ -16956,4 +16965,115 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get storyTaskCloseOnly =>
       'Bu, yalnız açık görevlerinden birini bitiriyorsa kaydedilir.';
+
+  @override
+  String get recordsPdfButton => 'Okunabilir PDF oluştur';
+
+  @override
+  String get recordsPdfHint =>
+      'Ya da tüm kayıtlarını okumak veya yazdırmak için tek bir PDF olarak al: türe ve güne göre gruplu, ücretsiz ve şifresiz.';
+
+  @override
+  String get recordsPdfExportRow =>
+      'Tüm kayıtlarımın okunabilir PDF\'i (ücretsiz)';
+
+  @override
+  String get recordsPdfTitle => 'Kayıtlarım';
+
+  @override
+  String get recordsPdfFileIntro =>
+      'Bu dosya LifeOS\'taki kendi kayıtlarını içerir. Şifreli değildir: güvenli bir yerde sakla.';
+
+  @override
+  String recordsPdfCreatedOn(String date) {
+    return 'Oluşturulma: $date';
+  }
+
+  @override
+  String get recordsPdfContents => 'İçindekiler';
+
+  @override
+  String recordsPdfRecordCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count kayıt',
+      one: '$count kayıt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recordsPdfGroupProfile => 'Profil';
+
+  @override
+  String get recordsPdfGroupToday => 'Günler, notlar ve özetler';
+
+  @override
+  String get recordsPdfGroupRoutines => 'Rutinler ve alışkanlıklar';
+
+  @override
+  String get recordsPdfGroupGoals => 'Hedefler';
+
+  @override
+  String get recordsPdfGroupHealth => 'Sağlık';
+
+  @override
+  String get recordsPdfGroupNutrition => 'Beslenme';
+
+  @override
+  String get recordsPdfGroupEducation => 'Öğrenme';
+
+  @override
+  String get recordsPdfGroupFinance => 'Para';
+
+  @override
+  String get recordsPdfGroupBelongings => 'Eşyalar ve araçlar';
+
+  @override
+  String get recordsPdfGroupMemory => 'Hafıza';
+
+  @override
+  String get recordsPdfGroupRecords => 'Kayıtlar';
+
+  @override
+  String get recordsPdfGroupSettings => 'Ayarlar';
+
+  @override
+  String get recordsPdfGroupHistory => 'Geçmiş ve saklanan kopyalar';
+
+  @override
+  String get recordsPdfGroupOther => 'Diğer kayıtlar';
+
+  @override
+  String get recordsPdfNoDate => 'Tarih yok';
+
+  @override
+  String get recordsPdfDeleted => 'Silindi';
+
+  @override
+  String get recordsPdfNotInFile => 'bu dosyada yok';
+
+  @override
+  String get recordsPdfBinary => 'dosya içeriği (ZIP dışa aktarımında)';
+
+  @override
+  String get recordsPdfUnreadableValue => 'okunamadı (ZIP dışa aktarımında)';
+
+  @override
+  String get recordsPdfUnmapped =>
+      'Bu türlerin henüz bir yeri yok; kayıtları \"Diğer kayıtlar\" altında:';
+
+  @override
+  String get recordsPdfIncomplete => 'Bu türler okunamadı ve bu dosyada yok:';
+
+  @override
+  String get recordsPdfYes => 'evet';
+
+  @override
+  String get recordsPdfNo => 'hayır';
+
+  @override
+  String get recordsPdfScriptNote =>
+      'Bazı metinler bu PDF\'in çizemediği bir yazı sistemi kullanıyor. Okunabilir ZIP dışa aktarımı onları aynen içerir.';
 }

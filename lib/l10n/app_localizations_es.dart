@@ -16723,6 +16723,15 @@ class AppLocalizationsEs extends AppLocalizations {
   String get storyBodyNeck => 'Cuello';
 
   @override
+  String get storyVitalsPulse => 'Pulso';
+
+  @override
+  String get storyVitalsRestingPulse => 'Pulso en reposo';
+
+  @override
+  String get storyVitalsPressure => 'Presión arterial';
+
+  @override
   String get srcStateNotConnected => 'No conectado';
 
   @override
@@ -17164,6 +17173,119 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get storyTaskCloseOnly =>
       'Solo se guarda si completa una de tus tareas pendientes.';
+
+  @override
+  String get recordsPdfButton => 'Crear PDF legible';
+
+  @override
+  String get recordsPdfHint =>
+      'O descarga todos tus registros en un solo PDF para leer o imprimir: agrupados por tipo y día, gratis y sin cifrar.';
+
+  @override
+  String get recordsPdfExportRow =>
+      'PDF legible de todos mis registros (gratis)';
+
+  @override
+  String get recordsPdfTitle => 'Mis registros';
+
+  @override
+  String get recordsPdfFileIntro =>
+      'Este archivo contiene tus propios registros de LifeOS. No está cifrado: guárdalo en un lugar seguro.';
+
+  @override
+  String recordsPdfCreatedOn(String date) {
+    return 'Creado el $date';
+  }
+
+  @override
+  String get recordsPdfContents => 'Contenido';
+
+  @override
+  String recordsPdfRecordCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count registros',
+      one: '$count registro',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recordsPdfGroupProfile => 'Perfil';
+
+  @override
+  String get recordsPdfGroupToday => 'Días, notas y resúmenes';
+
+  @override
+  String get recordsPdfGroupRoutines => 'Rutinas y hábitos';
+
+  @override
+  String get recordsPdfGroupGoals => 'Metas';
+
+  @override
+  String get recordsPdfGroupHealth => 'Salud';
+
+  @override
+  String get recordsPdfGroupNutrition => 'Nutrición';
+
+  @override
+  String get recordsPdfGroupEducation => 'Aprendizaje';
+
+  @override
+  String get recordsPdfGroupFinance => 'Dinero';
+
+  @override
+  String get recordsPdfGroupBelongings => 'Pertenencias y vehículos';
+
+  @override
+  String get recordsPdfGroupMemory => 'Memoria';
+
+  @override
+  String get recordsPdfGroupRecords => 'Registros';
+
+  @override
+  String get recordsPdfGroupSettings => 'Ajustes';
+
+  @override
+  String get recordsPdfGroupHistory => 'Historial y copias guardadas';
+
+  @override
+  String get recordsPdfGroupOther => 'Otros registros';
+
+  @override
+  String get recordsPdfNoDate => 'Sin fecha';
+
+  @override
+  String get recordsPdfDeleted => 'Eliminado';
+
+  @override
+  String get recordsPdfNotInFile => 'no está en este archivo';
+
+  @override
+  String get recordsPdfBinary => 'contenido de archivo (en la exportación ZIP)';
+
+  @override
+  String get recordsPdfUnreadableValue =>
+      'no se pudo leer (en la exportación ZIP)';
+
+  @override
+  String get recordsPdfUnmapped =>
+      'Estos tipos aún no tienen lugar; sus registros están en \"Otros registros\":';
+
+  @override
+  String get recordsPdfIncomplete =>
+      'Estos tipos no se pudieron leer y no están en este archivo:';
+
+  @override
+  String get recordsPdfYes => 'sí';
+
+  @override
+  String get recordsPdfNo => 'no';
+
+  @override
+  String get recordsPdfScriptNote =>
+      'Parte del texto usa una escritura que este PDF no puede dibujar. La exportación ZIP legible la contiene tal cual.';
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
@@ -33885,6 +34007,15 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   String get storyBodyNeck => 'Cuello';
 
   @override
+  String get storyVitalsPulse => 'Pulso';
+
+  @override
+  String get storyVitalsRestingPulse => 'Pulso en reposo';
+
+  @override
+  String get storyVitalsPressure => 'Presión arterial';
+
+  @override
   String get srcStateNotConnected => 'No conectado';
 
   @override
@@ -34326,4 +34457,117 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   @override
   String get storyTaskCloseOnly =>
       'Solo se guarda si completa una de tus tareas pendientes.';
+
+  @override
+  String get recordsPdfButton => 'Crear PDF legible';
+
+  @override
+  String get recordsPdfHint =>
+      'O descarga todos tus registros en un solo PDF para leer o imprimir: agrupados por tipo y día, gratis y sin cifrar.';
+
+  @override
+  String get recordsPdfExportRow =>
+      'PDF legible de todos mis registros (gratis)';
+
+  @override
+  String get recordsPdfTitle => 'Mis registros';
+
+  @override
+  String get recordsPdfFileIntro =>
+      'Este archivo contiene tus propios registros de LifeOS. No está cifrado: guárdalo en un lugar seguro.';
+
+  @override
+  String recordsPdfCreatedOn(String date) {
+    return 'Creado el $date';
+  }
+
+  @override
+  String get recordsPdfContents => 'Contenido';
+
+  @override
+  String recordsPdfRecordCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count registros',
+      one: '$count registro',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recordsPdfGroupProfile => 'Perfil';
+
+  @override
+  String get recordsPdfGroupToday => 'Días, notas y resúmenes';
+
+  @override
+  String get recordsPdfGroupRoutines => 'Rutinas y hábitos';
+
+  @override
+  String get recordsPdfGroupGoals => 'Metas';
+
+  @override
+  String get recordsPdfGroupHealth => 'Salud';
+
+  @override
+  String get recordsPdfGroupNutrition => 'Nutrición';
+
+  @override
+  String get recordsPdfGroupEducation => 'Aprendizaje';
+
+  @override
+  String get recordsPdfGroupFinance => 'Dinero';
+
+  @override
+  String get recordsPdfGroupBelongings => 'Pertenencias y vehículos';
+
+  @override
+  String get recordsPdfGroupMemory => 'Memoria';
+
+  @override
+  String get recordsPdfGroupRecords => 'Registros';
+
+  @override
+  String get recordsPdfGroupSettings => 'Ajustes';
+
+  @override
+  String get recordsPdfGroupHistory => 'Historial y copias guardadas';
+
+  @override
+  String get recordsPdfGroupOther => 'Otros registros';
+
+  @override
+  String get recordsPdfNoDate => 'Sin fecha';
+
+  @override
+  String get recordsPdfDeleted => 'Eliminado';
+
+  @override
+  String get recordsPdfNotInFile => 'no está en este archivo';
+
+  @override
+  String get recordsPdfBinary => 'contenido de archivo (en la exportación ZIP)';
+
+  @override
+  String get recordsPdfUnreadableValue =>
+      'no se pudo leer (en la exportación ZIP)';
+
+  @override
+  String get recordsPdfUnmapped =>
+      'Estos tipos aún no tienen lugar; sus registros están en \"Otros registros\":';
+
+  @override
+  String get recordsPdfIncomplete =>
+      'Estos tipos no se pudieron leer y no están en este archivo:';
+
+  @override
+  String get recordsPdfYes => 'sí';
+
+  @override
+  String get recordsPdfNo => 'no';
+
+  @override
+  String get recordsPdfScriptNote =>
+      'Parte del texto usa una escritura que este PDF no puede dibujar. La exportación ZIP legible la contiene tal cual.';
 }

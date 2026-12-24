@@ -16159,6 +16159,15 @@ class AppLocalizationsKo extends AppLocalizations {
   String get storyBodyNeck => '목';
 
   @override
+  String get storyVitalsPulse => '맥박';
+
+  @override
+  String get storyVitalsRestingPulse => '안정 시 맥박';
+
+  @override
+  String get storyVitalsPressure => '혈압';
+
+  @override
   String get srcStateNotConnected => '연결되지 않음';
 
   @override
@@ -16568,4 +16577,113 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get storyTaskCloseOnly => '열려 있는 할 일 중 하나를 끝내는 경우에만 저장됩니다.';
+
+  @override
+  String get recordsPdfButton => '읽기 쉬운 PDF 만들기';
+
+  @override
+  String get recordsPdfHint =>
+      '또는 모든 기록을 하나의 PDF로 받아 읽거나 인쇄하세요. 종류와 날짜별로 묶이며, 무료이고 암호화되지 않습니다. PDF의 제목은 영어이며 한국어 글자는 표시되지 않을 수 있습니다. ZIP 내보내기에는 모든 내용이 그대로 들어 있습니다.';
+
+  @override
+  String get recordsPdfExportRow => '모든 기록의 읽기 쉬운 PDF (무료)';
+
+  @override
+  String get recordsPdfTitle => '내 기록';
+
+  @override
+  String get recordsPdfFileIntro =>
+      '이 파일에는 LifeOS의 내 기록이 들어 있습니다. 암호화되어 있지 않으니 안전한 곳에 보관하세요.';
+
+  @override
+  String recordsPdfCreatedOn(String date) {
+    return '만든 날짜 $date';
+  }
+
+  @override
+  String get recordsPdfContents => '목차';
+
+  @override
+  String recordsPdfRecordCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '기록 $count개',
+      one: '기록 $count개',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recordsPdfGroupProfile => '프로필';
+
+  @override
+  String get recordsPdfGroupToday => '하루, 메모, 요약';
+
+  @override
+  String get recordsPdfGroupRoutines => '루틴과 습관';
+
+  @override
+  String get recordsPdfGroupGoals => '목표';
+
+  @override
+  String get recordsPdfGroupHealth => '건강';
+
+  @override
+  String get recordsPdfGroupNutrition => '영양';
+
+  @override
+  String get recordsPdfGroupEducation => '학습';
+
+  @override
+  String get recordsPdfGroupFinance => '돈';
+
+  @override
+  String get recordsPdfGroupBelongings => '소지품과 차량';
+
+  @override
+  String get recordsPdfGroupMemory => '기억';
+
+  @override
+  String get recordsPdfGroupRecords => '기록';
+
+  @override
+  String get recordsPdfGroupSettings => '설정';
+
+  @override
+  String get recordsPdfGroupHistory => '기록 내역과 보관된 사본';
+
+  @override
+  String get recordsPdfGroupOther => '기타 기록';
+
+  @override
+  String get recordsPdfNoDate => '날짜 없음';
+
+  @override
+  String get recordsPdfDeleted => '삭제됨';
+
+  @override
+  String get recordsPdfNotInFile => '이 파일에 없음';
+
+  @override
+  String get recordsPdfBinary => '파일 내용 (ZIP 내보내기에 있음)';
+
+  @override
+  String get recordsPdfUnreadableValue => '읽을 수 없음 (ZIP 내보내기에 있음)';
+
+  @override
+  String get recordsPdfUnmapped => '이 종류들은 아직 자리가 없습니다. 기록은 \"기타 기록\"에 있습니다:';
+
+  @override
+  String get recordsPdfIncomplete => '이 종류들은 읽을 수 없어 이 파일에 없습니다:';
+
+  @override
+  String get recordsPdfYes => '예';
+
+  @override
+  String get recordsPdfNo => '아니요';
+
+  @override
+  String get recordsPdfScriptNote =>
+      '일부 텍스트는 이 PDF가 그릴 수 없는 문자를 사용합니다. 읽기 쉬운 ZIP 내보내기에는 그대로 들어 있습니다.';
 }

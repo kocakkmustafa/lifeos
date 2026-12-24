@@ -56,6 +56,10 @@ const _ownerAware = {
       'Future<List<SubscriptionRecord>> subscriptions(String ownerRef)',
   // L2-160: only reads; the query itself is bound to the owner.
   'lib/data/sources/saved_movements.dart': 'WHERE owner_ref = ? AND',
+  // L2-049: opens no store; only names the group of each kind for the PDF,
+  // which reads the full export (one owner's rows, see above).
+  'lib/core/export/records_pdf_kinds.dart':
+      'Every table and box that [FullExportService] writes',
 };
 
 void main() {

@@ -16746,6 +16746,15 @@ class AppLocalizationsIt extends AppLocalizations {
   String get storyBodyNeck => 'Collo';
 
   @override
+  String get storyVitalsPulse => 'Polso';
+
+  @override
+  String get storyVitalsRestingPulse => 'Polso a riposo';
+
+  @override
+  String get storyVitalsPressure => 'Pressione sanguigna';
+
+  @override
   String get srcStateNotConnected => 'Non collegato';
 
   @override
@@ -17188,4 +17197,117 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get storyTaskCloseOnly =>
       'Viene salvato solo se completa una delle tue attività aperte.';
+
+  @override
+  String get recordsPdfButton => 'Crea PDF leggibile';
+
+  @override
+  String get recordsPdfHint =>
+      'Oppure ottieni tutte le tue registrazioni in un unico PDF da leggere o stampare: raggruppate per tipo e giorno, gratis e non cifrato.';
+
+  @override
+  String get recordsPdfExportRow =>
+      'PDF leggibile di tutte le mie registrazioni (gratis)';
+
+  @override
+  String get recordsPdfTitle => 'Le mie registrazioni';
+
+  @override
+  String get recordsPdfFileIntro =>
+      'Questo file contiene le tue registrazioni di LifeOS. Non è cifrato: conservalo in un posto sicuro.';
+
+  @override
+  String recordsPdfCreatedOn(String date) {
+    return 'Creato il $date';
+  }
+
+  @override
+  String get recordsPdfContents => 'Indice';
+
+  @override
+  String recordsPdfRecordCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count registrazioni',
+      one: '$count registrazione',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recordsPdfGroupProfile => 'Profilo';
+
+  @override
+  String get recordsPdfGroupToday => 'Giorni, note e riepiloghi';
+
+  @override
+  String get recordsPdfGroupRoutines => 'Routine e abitudini';
+
+  @override
+  String get recordsPdfGroupGoals => 'Obiettivi';
+
+  @override
+  String get recordsPdfGroupHealth => 'Salute';
+
+  @override
+  String get recordsPdfGroupNutrition => 'Alimentazione';
+
+  @override
+  String get recordsPdfGroupEducation => 'Apprendimento';
+
+  @override
+  String get recordsPdfGroupFinance => 'Denaro';
+
+  @override
+  String get recordsPdfGroupBelongings => 'Beni e veicoli';
+
+  @override
+  String get recordsPdfGroupMemory => 'Memoria';
+
+  @override
+  String get recordsPdfGroupRecords => 'Registrazioni';
+
+  @override
+  String get recordsPdfGroupSettings => 'Impostazioni';
+
+  @override
+  String get recordsPdfGroupHistory => 'Cronologia e copie conservate';
+
+  @override
+  String get recordsPdfGroupOther => 'Altre registrazioni';
+
+  @override
+  String get recordsPdfNoDate => 'Senza data';
+
+  @override
+  String get recordsPdfDeleted => 'Eliminato';
+
+  @override
+  String get recordsPdfNotInFile => 'non presente in questo file';
+
+  @override
+  String get recordsPdfBinary => 'contenuto di file (nell\'esportazione ZIP)';
+
+  @override
+  String get recordsPdfUnreadableValue =>
+      'non leggibile (nell\'esportazione ZIP)';
+
+  @override
+  String get recordsPdfUnmapped =>
+      'Questi tipi non hanno ancora un posto; le loro registrazioni sono in \"Altre registrazioni\":';
+
+  @override
+  String get recordsPdfIncomplete =>
+      'Questi tipi non sono stati letti e non sono in questo file:';
+
+  @override
+  String get recordsPdfYes => 'sì';
+
+  @override
+  String get recordsPdfNo => 'no';
+
+  @override
+  String get recordsPdfScriptNote =>
+      'Alcuni testi usano una scrittura che questo PDF non può disegnare. L\'esportazione ZIP leggibile li contiene esattamente.';
 }

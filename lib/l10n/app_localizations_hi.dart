@@ -16620,6 +16620,15 @@ class AppLocalizationsHi extends AppLocalizations {
   String get storyBodyNeck => 'गर्दन';
 
   @override
+  String get storyVitalsPulse => 'नाड़ी';
+
+  @override
+  String get storyVitalsRestingPulse => 'आराम के समय नाड़ी';
+
+  @override
+  String get storyVitalsPressure => 'रक्तचाप';
+
+  @override
   String get srcStateNotConnected => 'जुड़ा नहीं है';
 
   @override
@@ -17057,4 +17066,116 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get storyTaskCloseOnly =>
       'यह तभी सहेजा जाता है जब यह आपके किसी खुले काम को पूरा करे।';
+
+  @override
+  String get recordsPdfButton => 'पढ़ने योग्य PDF बनाएँ';
+
+  @override
+  String get recordsPdfHint =>
+      'या अपने सभी रिकॉर्ड पढ़ने या प्रिंट करने के लिए एक PDF में पाएँ: प्रकार और दिन के अनुसार समूहित, मुफ़्त और बिना एन्क्रिप्शन के। PDF के शीर्षक अंग्रेज़ी में हैं और आपकी भाषा के कुछ अक्षर नहीं दिख सकते; ZIP निर्यात सब कुछ ठीक वैसा ही रखता है।';
+
+  @override
+  String get recordsPdfExportRow =>
+      'मेरे सभी रिकॉर्ड का पढ़ने योग्य PDF (मुफ़्त)';
+
+  @override
+  String get recordsPdfTitle => 'मेरे रिकॉर्ड';
+
+  @override
+  String get recordsPdfFileIntro =>
+      'इस फ़ाइल में LifeOS से आपके अपने रिकॉर्ड हैं। यह एन्क्रिप्ट नहीं है: इसे सुरक्षित जगह रखें।';
+
+  @override
+  String recordsPdfCreatedOn(String date) {
+    return '$date को बनाया गया';
+  }
+
+  @override
+  String get recordsPdfContents => 'विषय-सूची';
+
+  @override
+  String recordsPdfRecordCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count रिकॉर्ड',
+      one: '$count रिकॉर्ड',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recordsPdfGroupProfile => 'प्रोफ़ाइल';
+
+  @override
+  String get recordsPdfGroupToday => 'दिन, नोट्स और सारांश';
+
+  @override
+  String get recordsPdfGroupRoutines => 'रूटीन और आदतें';
+
+  @override
+  String get recordsPdfGroupGoals => 'लक्ष्य';
+
+  @override
+  String get recordsPdfGroupHealth => 'स्वास्थ्य';
+
+  @override
+  String get recordsPdfGroupNutrition => 'पोषण';
+
+  @override
+  String get recordsPdfGroupEducation => 'सीखना';
+
+  @override
+  String get recordsPdfGroupFinance => 'पैसा';
+
+  @override
+  String get recordsPdfGroupBelongings => 'सामान और वाहन';
+
+  @override
+  String get recordsPdfGroupMemory => 'स्मृति';
+
+  @override
+  String get recordsPdfGroupRecords => 'रिकॉर्ड';
+
+  @override
+  String get recordsPdfGroupSettings => 'सेटिंग्स';
+
+  @override
+  String get recordsPdfGroupHistory => 'इतिहास और रखी गई प्रतियाँ';
+
+  @override
+  String get recordsPdfGroupOther => 'अन्य रिकॉर्ड';
+
+  @override
+  String get recordsPdfNoDate => 'कोई तारीख नहीं';
+
+  @override
+  String get recordsPdfDeleted => 'हटाया गया';
+
+  @override
+  String get recordsPdfNotInFile => 'इस फ़ाइल में नहीं';
+
+  @override
+  String get recordsPdfBinary => 'फ़ाइल सामग्री (ZIP निर्यात में)';
+
+  @override
+  String get recordsPdfUnreadableValue => 'पढ़ा नहीं जा सका (ZIP निर्यात में)';
+
+  @override
+  String get recordsPdfUnmapped =>
+      'इन प्रकारों की अभी कोई जगह नहीं है; इनके रिकॉर्ड \"अन्य रिकॉर्ड\" में हैं:';
+
+  @override
+  String get recordsPdfIncomplete =>
+      'ये प्रकार पढ़े नहीं जा सके और इस फ़ाइल में नहीं हैं:';
+
+  @override
+  String get recordsPdfYes => 'हाँ';
+
+  @override
+  String get recordsPdfNo => 'नहीं';
+
+  @override
+  String get recordsPdfScriptNote =>
+      'कुछ पाठ ऐसी लिपि में है जिसे यह PDF नहीं दिखा सकता। पढ़ने योग्य ZIP निर्यात में वह ठीक वैसा ही है।';
 }

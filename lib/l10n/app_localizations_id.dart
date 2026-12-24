@@ -16641,6 +16641,15 @@ class AppLocalizationsId extends AppLocalizations {
   String get storyBodyNeck => 'Leher';
 
   @override
+  String get storyVitalsPulse => 'Denyut nadi';
+
+  @override
+  String get storyVitalsRestingPulse => 'Denyut nadi istirahat';
+
+  @override
+  String get storyVitalsPressure => 'Tekanan darah';
+
+  @override
   String get srcStateNotConnected => 'Tidak terhubung';
 
   @override
@@ -17082,4 +17091,116 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get storyTaskCloseOnly =>
       'Ini hanya disimpan jika menyelesaikan salah satu tugasmu yang masih terbuka.';
+
+  @override
+  String get recordsPdfButton => 'Buat PDF yang mudah dibaca';
+
+  @override
+  String get recordsPdfHint =>
+      'Atau dapatkan semua catatanmu dalam satu PDF untuk dibaca atau dicetak: dikelompokkan menurut jenis dan hari, gratis dan tidak dienkripsi.';
+
+  @override
+  String get recordsPdfExportRow =>
+      'PDF semua catatanku yang mudah dibaca (gratis)';
+
+  @override
+  String get recordsPdfTitle => 'Catatanku';
+
+  @override
+  String get recordsPdfFileIntro =>
+      'File ini berisi catatanmu sendiri dari LifeOS. File ini tidak dienkripsi: simpan di tempat yang aman.';
+
+  @override
+  String recordsPdfCreatedOn(String date) {
+    return 'Dibuat $date';
+  }
+
+  @override
+  String get recordsPdfContents => 'Daftar isi';
+
+  @override
+  String recordsPdfRecordCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count catatan',
+      one: '$count catatan',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recordsPdfGroupProfile => 'Profil';
+
+  @override
+  String get recordsPdfGroupToday => 'Hari, catatan, dan ringkasan';
+
+  @override
+  String get recordsPdfGroupRoutines => 'Rutinitas dan kebiasaan';
+
+  @override
+  String get recordsPdfGroupGoals => 'Tujuan';
+
+  @override
+  String get recordsPdfGroupHealth => 'Kesehatan';
+
+  @override
+  String get recordsPdfGroupNutrition => 'Nutrisi';
+
+  @override
+  String get recordsPdfGroupEducation => 'Belajar';
+
+  @override
+  String get recordsPdfGroupFinance => 'Uang';
+
+  @override
+  String get recordsPdfGroupBelongings => 'Barang dan kendaraan';
+
+  @override
+  String get recordsPdfGroupMemory => 'Memori';
+
+  @override
+  String get recordsPdfGroupRecords => 'Catatan';
+
+  @override
+  String get recordsPdfGroupSettings => 'Pengaturan';
+
+  @override
+  String get recordsPdfGroupHistory => 'Riwayat dan salinan tersimpan';
+
+  @override
+  String get recordsPdfGroupOther => 'Catatan lain';
+
+  @override
+  String get recordsPdfNoDate => 'Tanpa tanggal';
+
+  @override
+  String get recordsPdfDeleted => 'Dihapus';
+
+  @override
+  String get recordsPdfNotInFile => 'tidak ada di file ini';
+
+  @override
+  String get recordsPdfBinary => 'isi file (di ekspor ZIP)';
+
+  @override
+  String get recordsPdfUnreadableValue => 'tidak dapat dibaca (di ekspor ZIP)';
+
+  @override
+  String get recordsPdfUnmapped =>
+      'Jenis ini belum punya tempat; catatannya ada di \"Catatan lain\":';
+
+  @override
+  String get recordsPdfIncomplete =>
+      'Jenis ini tidak dapat dibaca dan tidak ada di file ini:';
+
+  @override
+  String get recordsPdfYes => 'ya';
+
+  @override
+  String get recordsPdfNo => 'tidak';
+
+  @override
+  String get recordsPdfScriptNote =>
+      'Sebagian teks memakai aksara yang tidak dapat digambar PDF ini. Ekspor ZIP yang mudah dibaca memuatnya dengan tepat.';
 }

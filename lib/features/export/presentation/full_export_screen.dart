@@ -1,13 +1,17 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/features/export/full_export_actions.dart';
+import 'package:lifeos/features/export/records_pdf_labels.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/life_kit.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
-/// `/settings/export-all` · "Tüm verilerimi indir (okunabilir)" (YENİ-59).
+/// `/settings/export-all` · "Tüm verilerimi indir (okunabilir)" (YENİ-59),
+/// as a ZIP or (L2-049) as a readable PDF.
 ///
 /// Tek ZIP, sistem paylaşım sayfasıyla. Pro kapısı YOK (K7: kullanıcının kendi
 /// verisi ücret duvarına girmez). Dosya şifresizdir; uyarı hep görünür.
@@ -38,7 +42,10 @@ class _FullExportScreenState extends ConsumerState<FullExportScreen> {
     super.dispose();
   }
 
-  Future<void> _run(BuildContext buttonContext, String readme) async {
+  Future<void> _run(
+    BuildContext buttonContext,
+    Future<File> Function() make,
+  ) async {
     if (_working) return;
     final box = buttonContext.findRenderObject() as RenderBox?;
     final origin = box == null
@@ -49,7 +56,7 @@ class _FullExportScreenState extends ConsumerState<FullExportScreen> {
       _failed = false;
     });
     try {
-      final file = await _actions.create(readme: readme);
+      final file = await make();
       if (!mounted) {
         await _actions.discard();
         return;
@@ -129,9 +136,29 @@ class _FullExportScreenState extends ConsumerState<FullExportScreen> {
             Builder(
               builder: (buttonContext) => FilledButton.icon(
                 key: const ValueKey('full-export-button'),
-                onPressed: () => _run(buttonContext, l10n.fullExportReadme),
+                onPressed: () => _run(
+                  buttonContext,
+                  () => _actions.create(readme: l10n.fullExportReadme),
+                ),
                 icon: const Icon(Icons.ios_share),
                 label: Text(l10n.fullExportButton),
+              ),
+            ),
+            // L2-049: the same records as a readable PDF, free as well.
+            const SizedBox(height: LifeTokens.space4),
+            Text(l10n.recordsPdfHint, style: LifeType.body(context)),
+            const SizedBox(height: 8),
+            Builder(
+              builder: (buttonContext) => OutlinedButton.icon(
+                key: const ValueKey('records-pdf-button'),
+                onPressed: () => _run(
+                  buttonContext,
+                  () => _actions.createPdf(
+                    labels: recordsPdfLabelsOf(Localizations.localeOf(context)),
+                  ),
+                ),
+                icon: const Icon(Icons.picture_as_pdf_outlined),
+                label: Text(l10n.recordsPdfButton),
               ),
             ),
           ],

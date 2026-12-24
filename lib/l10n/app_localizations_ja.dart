@@ -16099,6 +16099,15 @@ class AppLocalizationsJa extends AppLocalizations {
   String get storyBodyNeck => '首回り';
 
   @override
+  String get storyVitalsPulse => '脈拍';
+
+  @override
+  String get storyVitalsRestingPulse => '安静時脈拍';
+
+  @override
+  String get storyVitalsPressure => '血圧';
+
+  @override
   String get srcStateNotConnected => '未接続';
 
   @override
@@ -16505,4 +16514,113 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get storyTaskCloseOnly => '未完了のタスクのどれかを完了する場合にのみ保存されます。';
+
+  @override
+  String get recordsPdfButton => '読みやすいPDFを作成';
+
+  @override
+  String get recordsPdfHint =>
+      'または、すべての記録を1つのPDFで受け取り、読んだり印刷したりできます。種類と日ごとにまとめられ、無料で、暗号化されていません。PDFの見出しは英語で、日本語の文字は表示されないことがあります。ZIPエクスポートにはすべてがそのまま入っています。';
+
+  @override
+  String get recordsPdfExportRow => 'すべての記録の読みやすいPDF（無料）';
+
+  @override
+  String get recordsPdfTitle => '私の記録';
+
+  @override
+  String get recordsPdfFileIntro =>
+      'このファイルにはLifeOSのあなた自身の記録が入っています。暗号化されていないので、安全な場所に保管してください。';
+
+  @override
+  String recordsPdfCreatedOn(String date) {
+    return '作成日 $date';
+  }
+
+  @override
+  String get recordsPdfContents => '目次';
+
+  @override
+  String recordsPdfRecordCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件の記録',
+      one: '$count件の記録',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recordsPdfGroupProfile => 'プロフィール';
+
+  @override
+  String get recordsPdfGroupToday => '日々、メモ、まとめ';
+
+  @override
+  String get recordsPdfGroupRoutines => 'ルーティンと習慣';
+
+  @override
+  String get recordsPdfGroupGoals => '目標';
+
+  @override
+  String get recordsPdfGroupHealth => '健康';
+
+  @override
+  String get recordsPdfGroupNutrition => '栄養';
+
+  @override
+  String get recordsPdfGroupEducation => '学習';
+
+  @override
+  String get recordsPdfGroupFinance => 'お金';
+
+  @override
+  String get recordsPdfGroupBelongings => '持ち物と乗り物';
+
+  @override
+  String get recordsPdfGroupMemory => 'メモリー';
+
+  @override
+  String get recordsPdfGroupRecords => '記録';
+
+  @override
+  String get recordsPdfGroupSettings => '設定';
+
+  @override
+  String get recordsPdfGroupHistory => '履歴と保存されたコピー';
+
+  @override
+  String get recordsPdfGroupOther => 'その他の記録';
+
+  @override
+  String get recordsPdfNoDate => '日付なし';
+
+  @override
+  String get recordsPdfDeleted => '削除済み';
+
+  @override
+  String get recordsPdfNotInFile => 'このファイルにはありません';
+
+  @override
+  String get recordsPdfBinary => 'ファイルの内容（ZIPエクスポートにあります）';
+
+  @override
+  String get recordsPdfUnreadableValue => '読み取れませんでした（ZIPエクスポートにあります）';
+
+  @override
+  String get recordsPdfUnmapped => 'これらの種類にはまだ場所がありません。記録は「その他の記録」にあります:';
+
+  @override
+  String get recordsPdfIncomplete => 'これらの種類は読み取れず、このファイルにはありません:';
+
+  @override
+  String get recordsPdfYes => 'はい';
+
+  @override
+  String get recordsPdfNo => 'いいえ';
+
+  @override
+  String get recordsPdfScriptNote =>
+      '一部のテキストはこのPDFで描画できない文字を使っています。読みやすいZIPエクスポートにはそのまま入っています。';
 }

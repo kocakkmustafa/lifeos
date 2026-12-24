@@ -16571,6 +16571,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get storyBodyNeck => 'Neck';
 
   @override
+  String get storyVitalsPulse => 'Pulse';
+
+  @override
+  String get storyVitalsRestingPulse => 'Resting pulse';
+
+  @override
+  String get storyVitalsPressure => 'Blood pressure';
+
+  @override
   String get srcStateNotConnected => 'Not connected';
 
   @override
@@ -17008,4 +17017,116 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get storyTaskCloseOnly =>
       'This is saved only when it finishes one of your open tasks.';
+
+  @override
+  String get recordsPdfButton => 'Create readable PDF';
+
+  @override
+  String get recordsPdfHint =>
+      'Or get all your records as one PDF to read or print: grouped by kind and day, free and not encrypted.';
+
+  @override
+  String get recordsPdfExportRow => 'Readable PDF of all my records (free)';
+
+  @override
+  String get recordsPdfTitle => 'My records';
+
+  @override
+  String get recordsPdfFileIntro =>
+      'This file holds your own records from LifeOS. It is not encrypted: keep it somewhere safe.';
+
+  @override
+  String recordsPdfCreatedOn(String date) {
+    return 'Created $date';
+  }
+
+  @override
+  String get recordsPdfContents => 'Contents';
+
+  @override
+  String recordsPdfRecordCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count records',
+      one: '$count record',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recordsPdfGroupProfile => 'Profile';
+
+  @override
+  String get recordsPdfGroupToday => 'Days, notes and summaries';
+
+  @override
+  String get recordsPdfGroupRoutines => 'Routines and habits';
+
+  @override
+  String get recordsPdfGroupGoals => 'Goals';
+
+  @override
+  String get recordsPdfGroupHealth => 'Health';
+
+  @override
+  String get recordsPdfGroupNutrition => 'Nutrition';
+
+  @override
+  String get recordsPdfGroupEducation => 'Learning';
+
+  @override
+  String get recordsPdfGroupFinance => 'Money';
+
+  @override
+  String get recordsPdfGroupBelongings => 'Belongings and vehicles';
+
+  @override
+  String get recordsPdfGroupMemory => 'Memory';
+
+  @override
+  String get recordsPdfGroupRecords => 'Records';
+
+  @override
+  String get recordsPdfGroupSettings => 'Settings';
+
+  @override
+  String get recordsPdfGroupHistory => 'History and kept copies';
+
+  @override
+  String get recordsPdfGroupOther => 'Other records';
+
+  @override
+  String get recordsPdfNoDate => 'No date';
+
+  @override
+  String get recordsPdfDeleted => 'Deleted';
+
+  @override
+  String get recordsPdfNotInFile => 'not in this file';
+
+  @override
+  String get recordsPdfBinary => 'file content (in the ZIP export)';
+
+  @override
+  String get recordsPdfUnreadableValue =>
+      'could not be read (in the ZIP export)';
+
+  @override
+  String get recordsPdfUnmapped =>
+      'These kinds have no place yet; their records are under \"Other records\":';
+
+  @override
+  String get recordsPdfIncomplete =>
+      'These kinds could not be read and are not in this file:';
+
+  @override
+  String get recordsPdfYes => 'yes';
+
+  @override
+  String get recordsPdfNo => 'no';
+
+  @override
+  String get recordsPdfScriptNote =>
+      'Some text uses a script this PDF cannot draw. The readable ZIP export holds it exactly.';
 }
