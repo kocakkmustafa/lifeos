@@ -143,5 +143,27 @@ void main() {
       await Future.wait([holder, inner]).timeout(limit);
       expect(ran, isTrue);
     });
+
+    test('an inner call begun before the body returned keeps the key until '
+        'it ends', () async {
+      final lock = KeyedFifoLock();
+      final go = Completer<void>();
+      final order = <String>[];
+      late Future<void> inner;
+      final outer = lock.synchronized(['k'], () async {
+        inner = lock.synchronized(['k'], () async {
+          await go.future;
+          order.add('inner end');
+        });
+      });
+      await Future<void>.delayed(Duration.zero);
+      final other = lock.synchronized(['k'], () async => order.add('other'));
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      expect(order, isEmpty, reason: 'the key is not let go under the inner');
+      go.complete();
+      await Future.wait([outer, inner, other]).timeout(limit);
+      expect(order, ['inner end', 'other']);
+      expect(lock.pendingKeyCount, 0);
+    });
   });
 }

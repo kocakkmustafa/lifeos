@@ -383,7 +383,8 @@ class CaptureRecordEraser {
   /// Paylaşılan beyin gün hücresinin oku-değiştir-yaz adımını (okuma → hesap →
   /// put/remove) hücre anahtarıyla serileştirir. Anahtar `cell:<kimlik>`: hücre
   /// kimliğinin kendisi DEĞİL, çünkü beyin deposunun removeCell'i hücre
-  /// kimliğiyle guard alır (aynı anahtar iç içe = kilitlenme). Kilit sırası
+  /// kimliğiyle guard alır (the same key would only be reused, not
+  /// serialised against the record lock). Kilit sırası
   /// sabit: kayıt kilidi → hücre kilidi; hücre kilidi içindeyken kayıt kilidi
   /// ALINMAZ (ters sıra alan yol yok) ve hücre kilidi iç içe alınmaz.
   Future<void> _cellLocked(String cellId, Future<void> Function() body) =>
@@ -728,8 +729,8 @@ class CaptureRecordEraser {
     if (undo.state == MoodUndo.done) await _putOrRemoveMood(c.id, undo.cell);
   }
 
-  /// Kayıt kilidi (erase:mood:<gün>) çağıranda tutuluyor: guard'lı
-  /// removeBrainCell aynı anahtarı yeniden isteyip kilitlenirdi.
+  /// Kayıt kilidi (erase:mood:<gün>) çağıranda tutuluyor; the put goes
+  /// through the gate, which reuses that key in this call chain.
   Future<void> _putOrRemoveMood(String id, Cell? restored) => restored == null
       ? _s.removeBrainCellLocked(id)
       : _s.putBrainCell(restored);
