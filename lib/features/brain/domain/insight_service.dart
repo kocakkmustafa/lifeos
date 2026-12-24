@@ -206,27 +206,29 @@ class BrainInsightService {
       seriesByKind[kind] = await _series.dailySeries(kind);
     }
 
-    final family = _confidenceFamily(metricKinds, seriesByKind);
+    // L2-222: day keys are read once per series, not once per test.
+    final daysByKind = {
+      for (final e in seriesByKind.entries) e.key: DaySeries.of(e.value),
+    };
+    final family = _confidenceFamilyDays(metricKinds, daysByKind);
     final insights = <CrossMetricInsight>[];
     final pending = <PendingInsightPair>[];
     // L2-098: güven çekirdeğinin alt sınırından az günle kart yok.
     final need = minN < kMinConfidenceDays ? kMinConfidenceDays : minN;
 
     void consider(String a, String b, int lag) {
-      final mapA = seriesByKind[a]!;
-      final mapB = seriesByKind[b]!;
-      // B'nin günü d; A'nın günü d - lag. Gün anahtarları yerel takvimden.
+      final seriesA = daysByKind[a]!;
+      final seriesB = daysByKind[b]!;
+      // B'nin günü d; A'nın günü d - lag. Gün numaraları yerel takvimden.
       final days = <String>[];
       final xs = <double>[];
       final ys = <double>[];
-      final bDays = mapB.keys.toList()..sort();
-      for (final d in bDays) {
-        final aDay = lag == 0 ? d : _shiftDayKey(d, -lag);
-        final x = mapA[aDay];
+      for (var k = 0; k < seriesB.days.length; k++) {
+        final x = seriesA.at(seriesB.days[k] - lag);
         if (x == null) continue;
-        days.add(d);
+        days.add(seriesB.keys[k]);
         xs.add(x);
-        ys.add(mapB[d]!);
+        ys.add(seriesB.values[k]);
       }
       if (xs.length < need) {
         if (lag == 0 && xs.length >= 2) {
@@ -360,6 +362,14 @@ class BrainInsightService {
     List<String> kinds,
     Map<String, Map<String, double>> seriesByKind, [
     List<int> lags = kInsightLags,
+  ]) => _confidenceFamilyDays(kinds, {
+    for (final k in kinds) k: DaySeries.of(seriesByKind[k]!),
+  }, lags);
+
+  static Map<String, LagTestResult> _confidenceFamilyDays(
+    List<String> kinds,
+    Map<String, DaySeries> daysByKind, [
+    List<int> lags = kInsightLags,
   ]) {
     final keys = <String>[];
     final tests = <LagTestResult>[];
@@ -370,7 +380,7 @@ class BrainInsightService {
           if (lag == 0 && i > j) continue;
           keys.add(_familyKey(kinds[i], kinds[j], lag));
           tests.add(
-            assessLag(seriesByKind[kinds[i]]!, seriesByKind[kinds[j]]!, lag),
+            assessLagDays(daysByKind[kinds[i]]!, daysByKind[kinds[j]]!, lag),
           );
         }
       }
@@ -425,13 +435,4 @@ class BrainInsightService {
   }
 
   /// 'YYYY-MM-DD' anahtarını takvim günü olarak kaydırır (DST'den bağımsız).
-  static String _shiftDayKey(String key, int days) {
-    final p = key.split('-');
-    final d = DateTime.utc(
-      int.parse(p[0]),
-      int.parse(p[1]),
-      int.parse(p[2]),
-    ).add(Duration(days: days));
-    return '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
-  }
 }
