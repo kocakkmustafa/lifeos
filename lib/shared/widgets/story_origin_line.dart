@@ -7,6 +7,7 @@ library;
 import 'package:flutter/material.dart';
 import 'package:lifeos/application/story/story_history.dart';
 import 'package:lifeos/domain/story/story_origin.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 
 /// The index the app binds at start (null = none yet: no line is shown).
 abstract final class StoryHistoryIndexes {
@@ -63,12 +64,12 @@ class _StoryOriginLineState extends State<StoryOriginLine> {
     if (old.recordId != widget.recordId) _found = _find();
   }
 
-  static String _label(RecordOrigin o) => switch (o) {
-    RecordOrigin.said => 'In your words',
-    RecordOrigin.fromSource => 'From a connected source',
-    RecordOrigin.inferred => 'Some values filled in by the app',
-    RecordOrigin.computed => 'Made by the app from other records',
-    RecordOrigin.unconfirmed => 'Saved without asking',
+  static String _label(AppLocalizations l, RecordOrigin o) => switch (o) {
+    RecordOrigin.said => l.storyOriginSaid,
+    RecordOrigin.fromSource => l.storyOriginFromSource,
+    RecordOrigin.inferred => l.storyOriginInferred,
+    RecordOrigin.computed => l.storyOriginComputed,
+    RecordOrigin.unconfirmed => l.storyOriginUnconfirmed,
   };
 
   @override
@@ -78,6 +79,7 @@ class _StoryOriginLineState extends State<StoryOriginLine> {
       final r = snap.data;
       if (r == null || r.story.isEmpty) return const SizedBox.shrink();
       final theme = Theme.of(context);
+      final l = AppLocalizations.of(context)!;
       final base = theme.textTheme.bodyMedium;
       return Padding(
         key: const ValueKey('story-origin-line'),
@@ -101,7 +103,7 @@ class _StoryOriginLineState extends State<StoryOriginLine> {
               ),
             ),
             const SizedBox(height: 4),
-            Text(_label(r.origin), style: theme.textTheme.bodySmall),
+            Text(_label(l, r.origin), style: theme.textTheme.bodySmall),
           ],
         ),
       );

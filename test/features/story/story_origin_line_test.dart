@@ -8,6 +8,7 @@ import 'package:lifeos/domain/story/story_origin.dart';
 import 'package:lifeos/features/finance/domain/finance_story_expense.dart';
 import 'package:lifeos/features/finance/finance_transactions_screen.dart';
 import 'package:lifeos/features/story/story_origin_line.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 
 import '../ui05/finans_a_harness.dart';
 
@@ -36,6 +37,8 @@ void main() {
   tearDown(() => StoryHistoryIndexes.current = null);
 
   Widget host(String? record, {String owner = 'acct:a'}) => MaterialApp(
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
     home: Scaffold(
       body: StoryOriginLine(recordId: record, ownerRefNow: () => owner),
     ),
@@ -69,6 +72,8 @@ void main() {
       return true;
     });
     expect(bold, ['85 lira']);
+    expect(find.text('From your words'), findsOneWidget);
+    expect(find.text('In your words'), findsOneWidget);
   });
 
   testWidgets('another owner sees nothing', (t) async {

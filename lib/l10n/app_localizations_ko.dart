@@ -16276,6 +16276,24 @@ class AppLocalizationsKo extends AppLocalizations {
   String get storyBubbleClose => '제안 닫기';
 
   @override
+  String get storyOriginTitle => '내가 쓴 말에서';
+
+  @override
+  String get storyOriginSaid => '내가 쓴 말 그대로';
+
+  @override
+  String get storyOriginFromSource => '연결된 소스에서';
+
+  @override
+  String get storyOriginInferred => '일부 값은 앱이 채웠어요';
+
+  @override
+  String get storyOriginComputed => '앱이 다른 기록으로 만들었어요';
+
+  @override
+  String get storyOriginUnconfirmed => '묻지 않고 저장됨';
+
+  @override
   String get stripSave => '저장';
 
   @override

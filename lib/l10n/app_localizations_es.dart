@@ -16848,6 +16848,25 @@ class AppLocalizationsEs extends AppLocalizations {
   String get storyBubbleClose => 'Cerrar sugerencia';
 
   @override
+  String get storyOriginTitle => 'De tus palabras';
+
+  @override
+  String get storyOriginSaid => 'En tus palabras';
+
+  @override
+  String get storyOriginFromSource => 'De una fuente conectada';
+
+  @override
+  String get storyOriginInferred => 'La app completó algunos valores';
+
+  @override
+  String get storyOriginComputed =>
+      'Creado por la app a partir de otros registros';
+
+  @override
+  String get storyOriginUnconfirmed => 'Guardado sin preguntar';
+
+  @override
   String get stripSave => 'Guardar';
 
   @override
@@ -34225,6 +34244,25 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get storyBubbleClose => 'Cerrar sugerencia';
+
+  @override
+  String get storyOriginTitle => 'De tus palabras';
+
+  @override
+  String get storyOriginSaid => 'En tus palabras';
+
+  @override
+  String get storyOriginFromSource => 'De una fuente conectada';
+
+  @override
+  String get storyOriginInferred => 'La app completó algunos valores';
+
+  @override
+  String get storyOriginComputed =>
+      'Creado por la app a partir de otros registros';
+
+  @override
+  String get storyOriginUnconfirmed => 'Guardado sin preguntar';
 
   @override
   String get stripSave => 'Guardar';

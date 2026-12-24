@@ -16034,6 +16034,24 @@ class AppLocalizationsZh extends AppLocalizations {
   String get storyBubbleClose => '关闭建议';
 
   @override
+  String get storyOriginTitle => '来自你的话';
+
+  @override
+  String get storyOriginSaid => '按你的原话';
+
+  @override
+  String get storyOriginFromSource => '来自已连接的来源';
+
+  @override
+  String get storyOriginInferred => '部分数值由应用补全';
+
+  @override
+  String get storyOriginComputed => '由应用根据其他记录生成';
+
+  @override
+  String get storyOriginUnconfirmed => '未经询问直接保存';
+
+  @override
   String get stripSave => '保存';
 
   @override
@@ -32551,6 +32569,24 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get storyBubbleClose => '关闭建议';
+
+  @override
+  String get storyOriginTitle => '来自你的话';
+
+  @override
+  String get storyOriginSaid => '按你的原话';
+
+  @override
+  String get storyOriginFromSource => '来自已连接的来源';
+
+  @override
+  String get storyOriginInferred => '部分数值由应用补全';
+
+  @override
+  String get storyOriginComputed => '由应用根据其他记录生成';
+
+  @override
+  String get storyOriginUnconfirmed => '未经询问直接保存';
 
   @override
   String get stripSave => '保存';

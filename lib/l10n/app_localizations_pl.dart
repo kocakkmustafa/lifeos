@@ -16848,6 +16848,24 @@ class AppLocalizationsPl extends AppLocalizations {
   String get storyBubbleClose => 'Zamknij sugestię';
 
   @override
+  String get storyOriginTitle => 'Z twoich słów';
+
+  @override
+  String get storyOriginSaid => 'Twoimi słowami';
+
+  @override
+  String get storyOriginFromSource => 'Z połączonego źródła';
+
+  @override
+  String get storyOriginInferred => 'Część wartości uzupełniła aplikacja';
+
+  @override
+  String get storyOriginComputed => 'Utworzone przez aplikację z innych wpisów';
+
+  @override
+  String get storyOriginUnconfirmed => 'Zapisane bez pytania';
+
+  @override
   String get stripSave => 'Zapisz';
 
   @override

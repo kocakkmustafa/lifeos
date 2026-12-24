@@ -16745,6 +16745,24 @@ class AppLocalizationsHi extends AppLocalizations {
   String get storyBubbleClose => 'सुझाव बंद करें';
 
   @override
+  String get storyOriginTitle => 'आपके शब्दों से';
+
+  @override
+  String get storyOriginSaid => 'आपके अपने शब्दों में';
+
+  @override
+  String get storyOriginFromSource => 'जुड़े स्रोत से';
+
+  @override
+  String get storyOriginInferred => 'कुछ मान ऐप ने भरे हैं';
+
+  @override
+  String get storyOriginComputed => 'ऐप ने अन्य रिकॉर्ड से बनाया';
+
+  @override
+  String get storyOriginUnconfirmed => 'बिना पूछे सहेजा गया';
+
+  @override
   String get stripSave => 'सहेजें';
 
   @override

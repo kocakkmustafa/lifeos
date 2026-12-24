@@ -16641,6 +16641,24 @@ class AppLocalizationsTr extends AppLocalizations {
   String get storyBubbleClose => 'Öneriyi kapat';
 
   @override
+  String get storyOriginTitle => 'Senin sözlerinden';
+
+  @override
+  String get storyOriginSaid => 'Senin sözlerinle';
+
+  @override
+  String get storyOriginFromSource => 'Bağlı bir kaynaktan';
+
+  @override
+  String get storyOriginInferred => 'Bazı değerleri uygulama doldurdu';
+
+  @override
+  String get storyOriginComputed => 'Uygulama diğer kayıtlardan oluşturdu';
+
+  @override
+  String get storyOriginUnconfirmed => 'Sorulmadan kaydedildi';
+
+  @override
   String get stripSave => 'Kaydet';
 
   @override

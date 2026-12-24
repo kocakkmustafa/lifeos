@@ -16732,6 +16732,24 @@ class AppLocalizationsAr extends AppLocalizations {
   String get storyBubbleClose => 'إغلاق الاقتراح';
 
   @override
+  String get storyOriginTitle => 'من كلماتك';
+
+  @override
+  String get storyOriginSaid => 'بكلماتك';
+
+  @override
+  String get storyOriginFromSource => 'من مصدر متصل';
+
+  @override
+  String get storyOriginInferred => 'أكمل التطبيق بعض القيم';
+
+  @override
+  String get storyOriginComputed => 'أنشأه التطبيق من سجلات أخرى';
+
+  @override
+  String get storyOriginUnconfirmed => 'حُفظ دون سؤال';
+
+  @override
   String get stripSave => 'حفظ';
 
   @override
