@@ -135,7 +135,8 @@ test('all fixed official support/store URLs and both deletion mail subjects surv
     assert.ok(html.includes(`href="${href}"`));
   }
   assert.match(html, /no record on this device is erased/);
-  assert.match(html, /There is no automatic retry/);
+  assert.match(html, /A failed deletion is not retried automatically/);
+  assert.match(html, /as long as you are still signed in to this account/);
   assert.doesNotMatch(html, /local wipe still continues|regardless of the network result/);
   assert.match(html, /fixed deletion period is not promised/);
   assert.match(html, /does not automatically cancel/);

@@ -6204,7 +6204,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get settingsRowDeleteAccountSub =>
-      'Meminta penghapusan daring dan menghapus semua data di perangkat ini.';
+      'Meminta penghapusan daring dan menghapus data akun ini di perangkat ini.';
 
   @override
   String get settingsAppFooter =>
@@ -6222,7 +6222,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get settingsDeleteDialogBulletData =>
-      '• Aplikasi meminta server kami menghapus akun online dan catatan yang disinkronkan. Hanya setelah server mengonfirmasi penghapusan, aplikasi menghapus semua data di perangkat ini, termasuk area tamu dan akun lain, lalu mulai lagi dari penyiapan. Jika penghapusan gagal atau tidak dapat dikonfirmasi, tidak ada catatan di perangkat ini yang dihapus (kunci yang kamu masukkan sendiri untuk layanan data luar dihapus lebih dulu); kamu akan melihat apa yang masih ada dan dapat mencoba lagi.';
+      '• Aplikasi meminta server kami menghapus akun online dan catatan yang disinkronkan. Hanya setelah server mengonfirmasi penghapusan, aplikasi menghapus data akun ini di perangkat ini; area tamu dan akun lain di ponsel ini tetap ada. Jika tidak ada orang lain yang punya data di ponsel, semua isinya dihapus dan aplikasi mulai lagi dari penyiapan. Jika aplikasi tidak dapat memeriksanya, aplikasi hanya menghapus data akun ini. File dari versi aplikasi lama yang bukan milik akun mana pun tetap ada selama orang lain masih memakai ponsel. Jika penghapusan gagal atau tidak dapat dikonfirmasi, tidak ada catatan di perangkat ini yang dihapus (kunci yang kamu masukkan sendiri untuk layanan data luar dihapus lebih dulu); kamu akan melihat apa yang masih ada dan dapat mencoba lagi.';
 
   @override
   String get settingsDeleteDialogBulletSubscription =>
@@ -16526,6 +16526,11 @@ class AppLocalizationsId extends AppLocalizations {
   String get smartQuestionDismiss => 'Nanti saja';
 
   @override
+  String smartQuestionDraft(String metric) {
+    return '$metric hari ini';
+  }
+
+  @override
   String get guestMemoryTitle => 'Pindahkan memori area tamu ke akun Anda?';
 
   @override
@@ -17174,7 +17179,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get settingsDeleteUnconfirmedSnack =>
-      'Penghapusan tidak dapat dipastikan. Data kamu di ponsel ini masih ada untuk saat ini, tetapi bisa terhapus saat aplikasi dibuka berikutnya. Coba lagi. Kunci yang kamu masukkan sendiri untuk layanan data luar mungkin sudah dihapus.';
+      'Penghapusan tidak dapat dipastikan. Datamu di ponsel ini tetap ada: tidak ada yang dihapus sampai server kami mengonfirmasi penghapusan, dan aplikasi menanyakannya lagi saat dibuka berikutnya, selama kamu masih masuk ke akun ini. Coba lagi. Kunci yang kamu masukkan sendiri untuk layanan data luar mungkin sudah dihapus.';
 
   @override
   String get ageGateEraseGuestData => 'Hapus data saya di ponsel ini';
@@ -17568,5 +17573,52 @@ class AppLocalizationsId extends AppLocalizations {
       one: '1 catatan',
     );
     return 'Sumber: $_temp0';
+  }
+
+  @override
+  String get crisisBodyOfficial =>
+      'Terima kasih sudah menulis ini. LifeOS tidak dapat membantu dalam keadaan darurat, dan teks ini tidak dikirim ke AI. Jika kamu dalam bahaya langsung, hubungi nomor darurat setempat.';
+
+  @override
+  String get crisisNoCheckedLine =>
+      'Di sini kami belum punya layanan bantuan yang sudah diperiksa untuk negaramu. Nomor darurat setempat dapat membantu kapan saja.';
+
+  @override
+  String crisisCallLine(String name, String number) {
+    return 'Hubungi $name: $number';
+  }
+
+  @override
+  String crisisLineSource(String host, String date) {
+    return 'Sumber: $host, dibaca pada $date';
+  }
+
+  @override
+  String crisisEmergencyNumber(String number) {
+    return 'Nomor darurat: $number';
+  }
+
+  @override
+  String searchHealthAverage(String value, int count) {
+    return 'Rata-rata: $value · catatan: $count';
+  }
+
+  @override
+  String searchHealthRange(String low, String high) {
+    return 'Terendah: $low · tertinggi: $high';
+  }
+
+  @override
+  String searchHealthTotal(String value) {
+    return 'Total: $value';
+  }
+
+  @override
+  String get searchHealthNote =>
+      'Hanya catatanmu sendiri, dijumlahkan. Ini bukan penilaian medis.';
+
+  @override
+  String crisisLinesCountry(String country) {
+    return 'Nomor-nomor ini untuk negara yang diatur di ponsel ini ($country). Jika kamu berada di tempat lain, hubungi nomor darurat setempat.';
   }
 }

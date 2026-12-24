@@ -6167,7 +6167,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get settingsRowDeleteAccountSub =>
-      'Çevrimiçi silme istenir; bu cihazdaki tüm veriler silinir.';
+      'Çevrimiçi silme istenir; bu hesabın bu cihazdaki verileri silinir.';
 
   @override
   String get settingsAppFooter =>
@@ -6184,7 +6184,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get settingsDeleteDialogBulletData =>
-      '• Sunucumuzda çevrimiçi hesabının ve eşitlenen kayıtlarının silinmesi istenir. Uygulama bu cihazdaki tüm verileri (misafir alanı ve diğer hesaplar dahil) ancak sunucu silmeyi doğruladıktan sonra siler ve kurulumdan yeniden başlar. Silme başarısız olur ya da doğrulanamazsa bu cihazdaki kayıtların silinmez (dış veri servisleri için kendin girdiğin anahtarlar önce kaldırılır); neyin durduğunu görür ve yeniden deneyebilirsin.';
+      '• Sunucumuzda çevrimiçi hesabının ve eşitlenen kayıtlarının silinmesi istenir. Uygulama bu hesabın bu cihazdaki verilerini ancak sunucu silmeyi doğruladıktan sonra siler; bu telefondaki misafir alanı ve diğer hesaplar kalır. Telefonda başka kimsenin verisi yoksa telefondaki her şey silinir ve uygulama kurulumdan yeniden başlar. Uygulama bunu denetleyemezse yalnız bu hesabın verilerini siler. Eski uygulama sürümlerinden kalan ve hiçbir hesaba ait olmayan dosyalar, telefonu başka biri kullandıkça kalır. Silme başarısız olur ya da doğrulanamazsa bu cihazdaki kayıtların silinmez (dış veri servisleri için kendin girdiğin anahtarlar önce kaldırılır); neyin durduğunu görür ve yeniden deneyebilirsin.';
 
   @override
   String get settingsDeleteDialogBulletSubscription =>
@@ -16401,6 +16401,11 @@ class AppLocalizationsTr extends AppLocalizations {
   String get smartQuestionDismiss => 'Şimdi değil';
 
   @override
+  String smartQuestionDraft(String metric) {
+    return '$metric bugün';
+  }
+
+  @override
   String get guestMemoryTitle => 'Misafir hafızası hesabına taşınsın mı?';
 
   @override
@@ -17046,7 +17051,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get settingsDeleteUnconfirmedSnack =>
-      'Silme işlemi doğrulanamadı. Bu telefondaki verilerin şimdilik duruyor, ancak uygulama bir sonraki açılışında silinebilir. Yeniden dene. Dış veri servisleri için kendi girdiğin anahtarlar silinmiş olabilir.';
+      'Silme işlemi doğrulanamadı. Bu telefondaki verilerin duruyor: sunucumuz silmeyi doğrulamadan hiçbir şey silinmez ve bu hesapta oturumun açık kaldığı sürece uygulama bir sonraki açılışında bunu yeniden sorar. Yeniden dene. Dış veri servisleri için kendi girdiğin anahtarlar silinmiş olabilir.';
 
   @override
   String get ageGateEraseGuestData => 'Bu telefondaki verilerimi sil';
@@ -17439,5 +17444,52 @@ class AppLocalizationsTr extends AppLocalizations {
       one: '1 kayıt',
     );
     return 'Kaynaklar: $_temp0';
+  }
+
+  @override
+  String get crisisBodyOfficial =>
+      'Bunu yazdığın için teşekkürler. LifeOS acil bir durumda yardım edemez ve bu metin yapay zekâya gönderilmedi. Hemen tehlikedeysen bulunduğun yerin acil numarasını ara.';
+
+  @override
+  String get crisisNoCheckedLine =>
+      'Ülken için burada denetlenmiş bir yardım hattı yok. Bulunduğun yerin acil numarası her zaman yardım eder.';
+
+  @override
+  String crisisCallLine(String name, String number) {
+    return '$name hattını ara: $number';
+  }
+
+  @override
+  String crisisLineSource(String host, String date) {
+    return 'Kaynak: $host, okunduğu gün $date';
+  }
+
+  @override
+  String crisisEmergencyNumber(String number) {
+    return 'Acil numara: $number';
+  }
+
+  @override
+  String searchHealthAverage(String value, int count) {
+    return 'Ortalama: $value · kayıt: $count';
+  }
+
+  @override
+  String searchHealthRange(String low, String high) {
+    return 'En düşük: $low · en yüksek: $high';
+  }
+
+  @override
+  String searchHealthTotal(String value) {
+    return 'Toplam: $value';
+  }
+
+  @override
+  String get searchHealthNote =>
+      'Yalnız kendi kayıtların, toplanmış hâli. Bu tıbbi bir değerlendirme değildir.';
+
+  @override
+  String crisisLinesCountry(String country) {
+    return 'Bu numaralar telefonda ayarlı ülke içindir ($country). Başka bir yerdeysen oradaki acil numarayı ara.';
   }
 }

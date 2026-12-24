@@ -6040,7 +6040,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingsRowDeleteAccountSub =>
-      'オンラインでの削除をリクエストし、この端末のすべてのデータを消去します。';
+      'オンラインでの削除をリクエストし、この端末にあるこのアカウントのデータを消去します。';
 
   @override
   String get settingsAppFooter => 'LifeOS · オフラインを基本とする、個人の暮らしのためのOS。';
@@ -6056,7 +6056,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingsDeleteDialogBulletData =>
-      '• アプリはまずサーバーにオンラインアカウントと同期済みの記録の削除を依頼します。サーバーが削除を確認した後でのみ、ゲスト領域や他のアカウントを含むこのデバイスのすべてのデータを消去し、セットアップから再起動します。削除に失敗した場合、または確認できなかった場合、このデバイスの記録は何も消去されません（外部データサービス用にご自身で入力したキーは先に削除されます）。何が残っているかが表示され、もう一度試せます。';
+      '• アプリはまずサーバーにオンラインアカウントと同期済みの記録の削除を依頼します。サーバーが削除を確認した後でのみ、このデバイス上のこのアカウントのデータを消去します。このスマートフォンのゲスト領域や他のアカウントは残ります。ほかに誰もデータを持っていない場合は、スマートフォン内のすべてが消去され、セットアップから再起動します。アプリがこれを確認できない場合は、このアカウントのデータだけを消去します。どのアカウントにも属さない旧バージョンのアプリのファイルは、ほかの人がスマートフォンを使っている間は残ります。削除に失敗した場合、または確認できなかった場合、このデバイスの記録は何も消去されません（外部データサービス用にご自身で入力したキーは先に削除されます）。何が残っているかが表示され、もう一度試せます。';
 
   @override
   String get settingsDeleteDialogBulletSubscription =>
@@ -15989,6 +15989,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get smartQuestionDismiss => '今はしない';
 
   @override
+  String smartQuestionDraft(String metric) {
+    return '今日の$metric';
+  }
+
+  @override
   String get guestMemoryTitle => 'ゲスト領域のメモリーをアカウントに移しますか？';
 
   @override
@@ -16596,7 +16601,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingsDeleteUnconfirmedSnack =>
-      '削除を確認できませんでした。このスマートフォンのデータは今のところ残っていますが、次にアプリを起動したときに消去される場合があります。もう一度お試しください。外部データサービス用にご自身で入力したキーは、すでに削除されている場合があります。';
+      '削除を確認できませんでした。このスマートフォンのデータは残ります。当社のサーバーが削除を確認するまで何も消去されず、このアカウントにサインインしたままであれば、次にアプリを起動したときにもう一度確認します。もう一度お試しください。外部データサービス用にご自身で入力したキーは、すでに削除されている場合があります。';
 
   @override
   String get ageGateEraseGuestData => 'このスマートフォンのデータを消去';
@@ -16968,5 +16973,51 @@ class AppLocalizationsJa extends AppLocalizations {
       one: '1件の記録',
     );
     return '出典：$_temp0';
+  }
+
+  @override
+  String get crisisBodyOfficial =>
+      '書いてくれてありがとう。LifeOSは緊急時に助けることはできません。このテキストはAIに送信されていません。今すぐ危険な状態なら、地域の緊急番号に電話してください。';
+
+  @override
+  String get crisisNoCheckedLine =>
+      'ここには、あなたの国について確認済みの相談窓口がありません。地域の緊急番号はいつでも助けになります。';
+
+  @override
+  String crisisCallLine(String name, String number) {
+    return '$nameに電話: $number';
+  }
+
+  @override
+  String crisisLineSource(String host, String date) {
+    return '出典: $host（$dateに確認）';
+  }
+
+  @override
+  String crisisEmergencyNumber(String number) {
+    return '緊急番号: $number';
+  }
+
+  @override
+  String searchHealthAverage(String value, int count) {
+    return '平均: $value · 記録: $count';
+  }
+
+  @override
+  String searchHealthRange(String low, String high) {
+    return '最低: $low · 最高: $high';
+  }
+
+  @override
+  String searchHealthTotal(String value) {
+    return '合計: $value';
+  }
+
+  @override
+  String get searchHealthNote => 'あなた自身の記録を足し合わせただけです。医学的な評価ではありません。';
+
+  @override
+  String crisisLinesCountry(String country) {
+    return 'これらの番号は、この電話で設定されている国（$country）のものです。別の場所にいる場合は、その地域の緊急番号に電話してください。';
   }
 }

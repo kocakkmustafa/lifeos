@@ -6175,7 +6175,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsRowDeleteAccountSub =>
-      'Requests online deletion and erases all data on this device.';
+      'Requests online deletion and erases this account\'s data on this device.';
 
   @override
   String get settingsAppFooter =>
@@ -6193,7 +6193,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsDeleteDialogBulletData =>
-      '• The app requests deletion of your online account and synced records on our server. Only after the server confirms the deletion does it erase all data on this device, including the guest area and other accounts, and restart from setup. If the deletion fails or cannot be confirmed, no record on this device is erased (keys you entered yourself for outside data services are removed first); you will see what is still there and can try again.';
+      '• The app requests deletion of your online account and synced records on our server. Only after the server confirms the deletion does it erase this account\'s data on this device; the guest area and other accounts on this phone stay. If nobody else has data on the phone, everything on it is erased and the app restarts from setup. If the app cannot check this, it erases only this account\'s data. Files from older app versions that belong to no account stay as long as someone else uses the phone. If the deletion fails or cannot be confirmed, no record on this device is erased (keys you entered yourself for outside data services are removed first); you will see what is still there and can try again.';
 
   @override
   String get settingsDeleteDialogBulletSubscription =>
@@ -16453,6 +16453,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get smartQuestionDismiss => 'Not now';
 
   @override
+  String smartQuestionDraft(String metric) {
+    return '$metric today';
+  }
+
+  @override
   String get guestMemoryTitle => 'Move the guest memory to your account?';
 
   @override
@@ -17098,7 +17103,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsDeleteUnconfirmedSnack =>
-      'The deletion could not be confirmed. Your data on this phone is still here for now, but it may be erased when the app next starts. Try again. Keys you entered yourself for outside data services may already be removed.';
+      'The deletion could not be confirmed. Your data on this phone stays: nothing is erased until our server confirms the deletion, and the app asks it again the next time it starts, as long as you are still signed in to this account. Try again. Keys you entered yourself for outside data services may already be removed.';
 
   @override
   String get ageGateEraseGuestData => 'Erase my data on this phone';
@@ -17491,5 +17496,52 @@ class AppLocalizationsEn extends AppLocalizations {
       one: '1 record',
     );
     return 'Sources: $_temp0';
+  }
+
+  @override
+  String get crisisBodyOfficial =>
+      'Thank you for writing this. LifeOS can\'t help in an emergency, and this text was not sent to the AI. If you are in immediate danger, call your local emergency number.';
+
+  @override
+  String get crisisNoCheckedLine =>
+      'We have no checked helpline for your country here. Your local emergency number helps at any time.';
+
+  @override
+  String crisisCallLine(String name, String number) {
+    return 'Call $name: $number';
+  }
+
+  @override
+  String crisisLineSource(String host, String date) {
+    return 'Source: $host, read on $date';
+  }
+
+  @override
+  String crisisEmergencyNumber(String number) {
+    return 'Emergency number: $number';
+  }
+
+  @override
+  String searchHealthAverage(String value, int count) {
+    return 'Average: $value · records: $count';
+  }
+
+  @override
+  String searchHealthRange(String low, String high) {
+    return 'Lowest: $low · highest: $high';
+  }
+
+  @override
+  String searchHealthTotal(String value) {
+    return 'Total: $value';
+  }
+
+  @override
+  String get searchHealthNote =>
+      'Only your own records, added up. This is not a medical assessment.';
+
+  @override
+  String crisisLinesCountry(String country) {
+    return 'These numbers are for the country set on this phone ($country). If you are somewhere else, call the local emergency number there.';
   }
 }

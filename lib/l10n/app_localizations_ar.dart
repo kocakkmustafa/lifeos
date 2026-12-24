@@ -6165,7 +6165,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settingsRowDeleteAccountSub =>
-      'يطلب الحذف عبر الإنترنت ويمسح جميع البيانات على هذا الجهاز.';
+      'يطلب الحذف عبر الإنترنت ويمسح بيانات هذا الحساب على هذا الجهاز.';
 
   @override
   String get settingsAppFooter =>
@@ -6182,7 +6182,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settingsDeleteDialogBulletData =>
-      '• يطلب التطبيق من خادمنا حذف حسابك على الإنترنت وسجلاتك المتزامنة. ولا يمسح كل البيانات على هذا الجهاز، بما فيها منطقة الضيف والحسابات الأخرى، ثم يبدأ من الإعداد من جديد إلا بعد أن يؤكد الخادم الحذف. إذا فشل الحذف أو تعذّر تأكيده، فلا يُمسح أي سجل على هذا الجهاز (تُزال أولًا المفاتيح التي أدخلتها بنفسك لخدمات البيانات الخارجية)؛ وسترى ما بقي ويمكنك المحاولة مرة أخرى.';
+      '• يطلب التطبيق من خادمنا حذف حسابك على الإنترنت وسجلاتك المتزامنة. ولا يمسح بيانات هذا الحساب على هذا الجهاز إلا بعد أن يؤكد الخادم الحذف؛ وتبقى منطقة الضيف والحسابات الأخرى على هذا الهاتف. وإذا لم تكن لأي شخص آخر بيانات على الهاتف، يُمسح كل ما عليه ويبدأ التطبيق من الإعداد من جديد. إذا لم يتمكن التطبيق من التحقق من ذلك، فإنه يمسح بيانات هذا الحساب فقط. وتبقى ملفات الإصدارات السابقة من التطبيق التي لا تخص أي حساب ما دام شخص آخر يستخدم الهاتف. إذا فشل الحذف أو تعذّر تأكيده، فلا يُمسح أي سجل على هذا الجهاز (تُزال أولًا المفاتيح التي أدخلتها بنفسك لخدمات البيانات الخارجية)؛ وسترى ما بقي ويمكنك المحاولة مرة أخرى.';
 
   @override
   String get settingsDeleteDialogBulletSubscription =>
@@ -16496,6 +16496,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get smartQuestionDismiss => 'ليس الآن';
 
   @override
+  String smartQuestionDraft(String metric) {
+    return '$metric اليوم';
+  }
+
+  @override
   String get guestMemoryTitle => 'هل تريد نقل ذاكرة منطقة الضيف إلى حسابك؟';
 
   @override
@@ -17134,7 +17139,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settingsDeleteUnconfirmedSnack =>
-      'تعذّر تأكيد الحذف. بياناتك على هذا الهاتف ما زالت موجودة الآن، لكن قد تُمسح عند تشغيل التطبيق في المرة القادمة. حاول مرة أخرى. قد تكون المفاتيح التي أدخلتها بنفسك لخدمات البيانات الخارجية قد أُزيلت بالفعل.';
+      'تعذّر تأكيد الحذف. تبقى بياناتك على هذا الهاتف: لا يُمسح شيء حتى يؤكد خادمنا الحذف، ويسأل التطبيق عن ذلك مرة أخرى عند تشغيله التالي ما دمت مسجّلًا الدخول بهذا الحساب. حاول مرة أخرى. قد تكون المفاتيح التي أدخلتها بنفسك لخدمات البيانات الخارجية قد أُزيلت بالفعل.';
 
   @override
   String get ageGateEraseGuestData => 'امسح بياناتي على هذا الهاتف';
@@ -17529,5 +17534,52 @@ class AppLocalizationsAr extends AppLocalizations {
       one: 'سجل واحد',
     );
     return 'المصادر: $_temp0';
+  }
+
+  @override
+  String get crisisBodyOfficial =>
+      'شكرًا لأنك كتبت هذا. لا يستطيع LifeOS المساعدة في حالات الطوارئ، ولم يُرسل هذا النص إلى الذكاء الاصطناعي. إذا كنت في خطر فوري، فاتصل برقم الطوارئ المحلي.';
+
+  @override
+  String get crisisNoCheckedLine =>
+      'ليس لدينا هنا خط مساعدة تم التحقق منه لبلدك. رقم الطوارئ المحلي يساعدك في أي وقت.';
+
+  @override
+  String crisisCallLine(String name, String number) {
+    return 'اتصل بـ $name: $number';
+  }
+
+  @override
+  String crisisLineSource(String host, String date) {
+    return 'المصدر: $host، قُرئ في $date';
+  }
+
+  @override
+  String crisisEmergencyNumber(String number) {
+    return 'رقم الطوارئ: $number';
+  }
+
+  @override
+  String searchHealthAverage(String value, int count) {
+    return 'المتوسط: $value · السجلات: $count';
+  }
+
+  @override
+  String searchHealthRange(String low, String high) {
+    return 'الأدنى: $low · الأعلى: $high';
+  }
+
+  @override
+  String searchHealthTotal(String value) {
+    return 'المجموع: $value';
+  }
+
+  @override
+  String get searchHealthNote =>
+      'سجلاتك أنت فقط، مجموعةً. هذا ليس تقييمًا طبيًا.';
+
+  @override
+  String crisisLinesCountry(String country) {
+    return 'هذه الأرقام للبلد المضبوط على هذا الهاتف ($country). إذا كنت في مكان آخر، فاتصل برقم الطوارئ المحلي هناك.';
   }
 }

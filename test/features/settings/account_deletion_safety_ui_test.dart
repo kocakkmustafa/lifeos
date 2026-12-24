@@ -216,6 +216,9 @@ void main() {
       );
       expect(confirm, findsOneWidget);
       expect(tester.widget<ElevatedButton>(confirm).onPressed, isNotNull);
+      // The confirmation scrolls on a small screen, as a person would.
+      await tester.ensureVisible(confirm);
+      await tester.pump();
       expect(confirm.hitTestable(), findsOneWidget);
       await tester.tap(confirm.hitTestable());
       expect(

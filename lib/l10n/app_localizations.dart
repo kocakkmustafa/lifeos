@@ -11258,7 +11258,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsRowDeleteAccountSub.
   ///
   /// In en, this message translates to:
-  /// **'Requests online deletion and erases all data on this device.'**
+  /// **'Requests online deletion and erases this account\'s data on this device.'**
   String get settingsRowDeleteAccountSub;
 
   /// No description provided for @settingsAppFooter.
@@ -11288,7 +11288,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsDeleteDialogBulletData.
   ///
   /// In en, this message translates to:
-  /// **'• The app requests deletion of your online account and synced records on our server. Only after the server confirms the deletion does it erase all data on this device, including the guest area and other accounts, and restart from setup. If the deletion fails or cannot be confirmed, no record on this device is erased (keys you entered yourself for outside data services are removed first); you will see what is still there and can try again.'**
+  /// **'• The app requests deletion of your online account and synced records on our server. Only after the server confirms the deletion does it erase this account\'s data on this device; the guest area and other accounts on this phone stay. If nobody else has data on the phone, everything on it is erased and the app restarts from setup. If the app cannot check this, it erases only this account\'s data. Files from older app versions that belong to no account stay as long as someone else uses the phone. If the deletion fails or cannot be confirmed, no record on this device is erased (keys you entered yourself for outside data services are removed first); you will see what is still there and can try again.'**
   String get settingsDeleteDialogBulletData;
 
   /// No description provided for @settingsDeleteDialogBulletSubscription.
@@ -28881,6 +28881,12 @@ abstract class AppLocalizations {
   /// **'Not now'**
   String get smartQuestionDismiss;
 
+  /// Smart question: the line the answer leaves in the chat input, followed by the value the person types. Short, no colon. {metric} is the metric's name.
+  ///
+  /// In en, this message translates to:
+  /// **'{metric} today'**
+  String smartQuestionDraft(String metric);
+
   /// Title of the question after sign-in when the guest area has a memory.
   ///
   /// In en, this message translates to:
@@ -29934,7 +29940,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsDeleteUnconfirmedSnack.
   ///
   /// In en, this message translates to:
-  /// **'The deletion could not be confirmed. Your data on this phone is still here for now, but it may be erased when the app next starts. Try again. Keys you entered yourself for outside data services may already be removed.'**
+  /// **'The deletion could not be confirmed. Your data on this phone stays: nothing is erased until our server confirms the deletion, and the app asks it again the next time it starts, as long as you are still signed in to this account. Try again. Keys you entered yourself for outside data services may already be removed.'**
   String get settingsDeleteUnconfirmedSnack;
 
   /// No description provided for @ageGateEraseGuestData.
@@ -30560,6 +30566,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sources: {count, plural, =1{1 record} other{{count} records}}'**
   String periodAiSources(int count);
+
+  /// Crisis card body when the checked help lines of the device's country are shown. Cautious, no diagnosis.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you for writing this. LifeOS can\'t help in an emergency, and this text was not sent to the AI. If you are in immediate danger, call your local emergency number.'**
+  String get crisisBodyOfficial;
+
+  /// Crisis card: no help line was checked for the device's country (or the country is unknown); no number is shown.
+  ///
+  /// In en, this message translates to:
+  /// **'We have no checked helpline for your country here. Your local emergency number helps at any time.'**
+  String get crisisNoCheckedLine;
+
+  /// Button that dials a help line; name and number as the official page writes them.
+  ///
+  /// In en, this message translates to:
+  /// **'Call {name}: {number}'**
+  String crisisCallLine(String name, String number);
+
+  /// Under a help line: the host of the official page it was read from and the day it was read.
+  ///
+  /// In en, this message translates to:
+  /// **'Source: {host}, read on {date}'**
+  String crisisLineSource(String host, String date);
+
+  /// Button that dials the general emergency number shown by an official page.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency number: {number}'**
+  String crisisEmergencyNumber(String number);
+
+  /// Record search: average of the found health records with unit, and how many records (always 2 or more).
+  ///
+  /// In en, this message translates to:
+  /// **'Average: {value} · records: {count}'**
+  String searchHealthAverage(String value, int count);
+
+  /// Record search: lowest and highest value of the found health records, each with unit.
+  ///
+  /// In en, this message translates to:
+  /// **'Lowest: {low} · highest: {high}'**
+  String searchHealthRange(String low, String high);
+
+  /// Record search: total of the found health records (water, steps, minutes, calories), with unit.
+  ///
+  /// In en, this message translates to:
+  /// **'Total: {value}'**
+  String searchHealthTotal(String value);
+
+  /// Record search: says the health sums are arithmetic over the person's own records, not a medical assessment.
+  ///
+  /// In en, this message translates to:
+  /// **'Only your own records, added up. This is not a medical assessment.'**
+  String get searchHealthNote;
+
+  /// Crisis card, above the help lines: the numbers follow the country set on the phone, which may not be where the person is; country is an ISO code.
+  ///
+  /// In en, this message translates to:
+  /// **'These numbers are for the country set on this phone ({country}). If you are somewhere else, call the local emergency number there.'**
+  String crisisLinesCountry(String country);
 }
 
 class _AppLocalizationsDelegate

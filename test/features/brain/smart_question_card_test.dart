@@ -7,11 +7,17 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:lifeos/app/di/smart_question_draft_wiring.dart';
+import 'package:lifeos/application/story/story_kinds.dart';
 import 'package:lifeos/core/services/memory_category_preferences.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/features/brain/brain_providers.dart';
 import 'package:lifeos/features/brain/data/in_memory_brain_repository.dart';
 import 'package:lifeos/domain/insights/smart_question.dart';
+import 'package:lifeos/domain/story/story_pipeline.dart';
+import 'package:lifeos/domain/story/story_switch.dart';
+import 'package:lifeos/domain/story/story_types.dart';
+import 'package:lifeos/features/chat/chat_draft.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
 import 'package:lifeos/features/brain/presentation/brain_insights_screen.dart';
 import 'package:lifeos/features/brain/presentation/smart_question_card.dart';
@@ -85,6 +91,7 @@ Widget _app(
   Locale locale = const Locale('tr'),
   VoidCallback? onAnswer,
   Object? key,
+  bool draftOn = false,
 }) {
   SharedPreferences.setMockInitialValues({..._answeredYes, ...prefs});
   return ProviderScope(
@@ -94,6 +101,7 @@ Widget _app(
       smartQuestionNowProvider.overrideWithValue(() => _now),
       smartQuestionAskedLoaderProvider.overrideWithValue(ledger.load),
       smartQuestionAskedRecorderProvider.overrideWithValue(ledger.record),
+      ...smartQuestionDraftOverrides(on: draftOn),
     ],
     child: MaterialApp(
       theme: buildAppTheme(
@@ -227,6 +235,197 @@ void main() {
     expect(opened, 1);
     expect(_card, findsNothing);
     expect(ledger.items, hasLength(1));
+  });
+
+  group('L2-100: one answer, one record; closed does not come again', () {
+    ProviderContainer box(WidgetTester t) =>
+        ProviderScope.containerOf(t.element(find.byType(SmartQuestionCard)));
+    final answer = find.byKey(const ValueKey('smart-question-answer'));
+    final dismiss = find.byKey(const ValueKey('smart-question-dismiss'));
+    final line = '${_tr.smartQuestionDraft(_water)} ';
+    final gapWater = _view({'water': _gap()}, {'water': LifeDomain.life});
+
+    testWidgets('slice on: the answer leaves ONE draft line naming the '
+        'metric, never sent', (t) async {
+      final ledger = _Ledger();
+      var opened = 0;
+      await t.pumpWidget(
+        _app(gapWater, ledger, onAnswer: () => opened++, draftOn: true),
+      );
+      await _settle(t);
+      final c = box(t);
+      c.read(chatDraftProvider.notifier).set('half a thought');
+      await t.tap(answer);
+      await _settle(t);
+      expect(c.read(chatDraftProvider), 'half a thought\n$line');
+      expect(opened, 1);
+      expect(ledger.items, hasLength(1));
+      expect(_card, findsNothing);
+    });
+
+    testWidgets('a double tap gives one draft line, one chat page and one '
+        'ledger entry', (t) async {
+      final ledger = _Ledger();
+      var opened = 0;
+      await t.pumpWidget(
+        _app(gapWater, ledger, onAnswer: () => opened++, draftOn: true),
+      );
+      await _settle(t);
+      final c = box(t);
+      await t.tap(answer);
+      await t.tap(answer, warnIfMissed: false);
+      await _settle(t);
+      expect(c.read(chatDraftProvider), line);
+      expect(opened, 1);
+      expect(ledger.items, hasLength(1));
+    });
+
+    testWidgets('a shift question has its value already: its answer leaves '
+        'no draft', (t) async {
+      final ledger = _Ledger();
+      var opened = 0;
+      await t.pumpWidget(
+        _app(shiftWater, ledger, onAnswer: () => opened++, draftOn: true),
+      );
+      await _settle(t);
+      final c = box(t);
+      await t.tap(answer);
+      await _settle(t);
+      expect(c.read(chatDraftProvider), '');
+      expect(opened, 1);
+      expect(ledger.items, hasLength(1));
+    });
+
+    testWidgets('closed stays closed in the session when the ledger could '
+        'not keep it and a value changed meanwhile', (t) async {
+      var view = shiftWater;
+      final lost = _Ledger();
+      await t.pumpWidget(
+        ProviderScope(
+          overrides: [
+            brainCrossMetricInsightsProvider.overrideWith((_) async => view),
+            smartQuestionNowProvider.overrideWithValue(() => _now),
+            smartQuestionAskedLoaderProvider.overrideWithValue(lost.load),
+            smartQuestionAskedRecorderProvider.overrideWithValue(
+              (_, _) async {},
+            ),
+          ],
+          child: const MaterialApp(
+            locale: Locale('tr'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(body: SmartQuestionCard()),
+          ),
+        ),
+      );
+      await _settle(t);
+      final c = box(t);
+      await t.tap(dismiss);
+      await _settle(t);
+      expect(_card, findsNothing);
+      view = _view({'water': _shift(45)}, {'water': LifeDomain.life});
+      c.invalidate(brainCrossMetricInsightsProvider);
+      await _settle(t);
+      expect(c.read(smartQuestionProvider).asData?.value, isNotNull);
+      expect(_card, findsNothing);
+    });
+
+    testWidgets('a double tap on dismiss records it once', (t) async {
+      final ledger = _Ledger();
+      await t.pumpWidget(_app(shiftWater, ledger));
+      await _settle(t);
+      await t.tap(dismiss);
+      await t.tap(dismiss, warnIfMissed: false);
+      await _settle(t);
+      expect(ledger.items, hasLength(1));
+      expect(_card, findsNothing);
+    });
+
+    testWidgets('slice off: the chat draft stays as it was', (t) async {
+      final ledger = _Ledger();
+      var opened = 0;
+      await t.pumpWidget(_app(shiftWater, ledger, onAnswer: () => opened++));
+      await _settle(t);
+      final c = box(t);
+      await t.tap(answer);
+      await _settle(t);
+      expect(c.read(chatDraftProvider), '');
+      expect(opened, 1);
+    });
+
+    testWidgets('an answered question does not come again on the next start '
+        'nor later that day', (t) async {
+      final ledger = _Ledger();
+      await t.pumpWidget(
+        _app(shiftWater, ledger, onAnswer: () {}, draftOn: true),
+      );
+      await _settle(t);
+      await t.tap(answer);
+      await _settle(t);
+      await t.pumpWidget(_app(shiftWater, ledger, key: 'next', draftOn: true));
+      await _settle(t);
+      expect(_card, findsNothing);
+    });
+
+    test('the root binds the draft only with the story slice on', () {
+      expect(smartQuestionDraftOverrides(on: false), isEmpty);
+      expect(smartQuestionDraftOverrides(), hasLength(kStorySlice ? 1 : 0));
+      final c = ProviderContainer(
+        overrides: smartQuestionDraftOverrides(on: true),
+      );
+      addTearDown(c.dispose);
+      c.read(smartQuestionDraftSinkProvider)!('Su bugün');
+      c.read(smartQuestionDraftSinkProvider)!('Su bugün');
+      expect(c.read(chatDraftProvider), 'Su bugün ');
+      expect(ProviderContainer().read(smartQuestionDraftSinkProvider), isNull);
+    });
+
+    test('the draft line is added once and keeps what was written', () {
+      expect(smartQuestionDraftWith('', 'Su bugün'), 'Su bugün ');
+      expect(smartQuestionDraftWith('x  ', 'Su bugün'), 'x\nSu bugün ');
+      expect(smartQuestionDraftWith('Su bugün ', 'Su bugün'), 'Su bugün ');
+      expect(smartQuestionDraftWith('a\nSu bugün', 'Su bugün'), 'a\nSu bugün');
+    });
+
+    test('the finished line is one story item of one kind', () {
+      final now = DateTime(2026, 12, 16, 12);
+      final en = lookupAppLocalizations(const Locale('en'));
+      for (final (text, lang) in [
+        (
+          '$line'
+              '500 ml',
+          'tr',
+        ),
+        (
+          '${_tr.smartQuestionDraft(canonicalInsightLabel(_tr, 'sleep')!)} '
+              '7 saat',
+          'tr',
+        ),
+        (
+          '${en.smartQuestionDraft(canonicalInsightLabel(en, 'water')!)} '
+              '500 ml',
+          'en',
+        ),
+      ]) {
+        final items = proposeStory(
+          StoryInput(
+            inputId: 'in-1',
+            text: text,
+            ownerRef: 'guest',
+            writtenAt: now,
+            appLanguage: lang,
+          ),
+          allListedKinds(),
+          now: now,
+        );
+        expect(items, hasLength(1), reason: text);
+        expect(
+          {for (final a in items.single.alternatives) a.proposal.kindId},
+          {'measure'},
+          reason: text,
+        );
+      }
+    });
   });
 
   testWidgets('varsayılan yanıt yolu /chat', (t) async {

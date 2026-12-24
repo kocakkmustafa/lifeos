@@ -6230,7 +6230,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsRowDeleteAccountSub =>
-      'Fordert die Online-Löschung an und löscht alle Daten auf diesem Gerät.';
+      'Fordert die Online-Löschung an und löscht die Daten dieses Kontos auf diesem Gerät.';
 
   @override
   String get settingsAppFooter =>
@@ -6248,7 +6248,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsDeleteDialogBulletData =>
-      '• Die App bittet unseren Server, dein Online-Konto und deine synchronisierten Einträge zu löschen. Erst wenn der Server das Löschen bestätigt, löscht sie alle Daten auf diesem Gerät, einschließlich des Gastbereichs und anderer Konten, und startet neu mit der Einrichtung. Schlägt das Löschen fehl oder kann es nicht bestätigt werden, wird kein Eintrag auf diesem Gerät gelöscht (Schlüssel, die du selbst für externe Datendienste eingegeben hast, werden zuerst entfernt); du siehst, was noch da ist, und kannst es erneut versuchen.';
+      '• Die App bittet unseren Server, dein Online-Konto und deine synchronisierten Einträge zu löschen. Erst wenn der Server das Löschen bestätigt, löscht sie die Daten dieses Kontos auf diesem Gerät; der Gastbereich und andere Konten auf diesem Telefon bleiben. Hat sonst niemand Daten auf dem Telefon, wird alles darauf gelöscht und die App startet neu mit der Einrichtung. Kann die App das nicht prüfen, löscht sie nur die Daten dieses Kontos. Dateien aus älteren App-Versionen, die zu keinem Konto gehören, bleiben, solange noch jemand anderes das Telefon nutzt. Schlägt das Löschen fehl oder kann es nicht bestätigt werden, wird kein Eintrag auf diesem Gerät gelöscht (Schlüssel, die du selbst für externe Datendienste eingegeben hast, werden zuerst entfernt); du siehst, was noch da ist, und kannst es erneut versuchen.';
 
   @override
   String get settingsDeleteDialogBulletSubscription =>
@@ -16612,6 +16612,11 @@ class AppLocalizationsDe extends AppLocalizations {
   String get smartQuestionDismiss => 'Jetzt nicht';
 
   @override
+  String smartQuestionDraft(String metric) {
+    return '$metric heute';
+  }
+
+  @override
   String get guestMemoryTitle => 'Gast-Gedächtnis in dein Konto verschieben?';
 
   @override
@@ -17261,7 +17266,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsDeleteUnconfirmedSnack =>
-      'Die Löschung konnte nicht bestätigt werden. Deine Daten auf diesem Telefon sind vorerst noch da, können aber beim nächsten Start der App gelöscht werden. Versuche es erneut. Schlüssel, die du selbst für externe Datendienste eingegeben hast, sind möglicherweise schon entfernt.';
+      'Die Löschung konnte nicht bestätigt werden. Deine Daten auf diesem Telefon bleiben: Nichts wird gelöscht, bevor unser Server das Löschen bestätigt, und die App fragt beim nächsten Start erneut nach, solange du noch mit diesem Konto angemeldet bist. Versuche es erneut. Schlüssel, die du selbst für externe Datendienste eingegeben hast, sind möglicherweise schon entfernt.';
 
   @override
   String get ageGateEraseGuestData => 'Meine Daten auf diesem Telefon löschen';
@@ -17657,5 +17662,52 @@ class AppLocalizationsDe extends AppLocalizations {
       one: '1 Eintrag',
     );
     return 'Quellen: $_temp0';
+  }
+
+  @override
+  String get crisisBodyOfficial =>
+      'Danke, dass du das geschrieben hast. LifeOS kann in einem Notfall nicht helfen, und dieser Text wurde nicht an die KI gesendet. Wenn du in unmittelbarer Gefahr bist, ruf die örtliche Notrufnummer an.';
+
+  @override
+  String get crisisNoCheckedLine =>
+      'Für dein Land haben wir hier keine geprüfte Hilfe-Hotline. Die örtliche Notrufnummer hilft jederzeit.';
+
+  @override
+  String crisisCallLine(String name, String number) {
+    return '$name anrufen: $number';
+  }
+
+  @override
+  String crisisLineSource(String host, String date) {
+    return 'Quelle: $host, gelesen am $date';
+  }
+
+  @override
+  String crisisEmergencyNumber(String number) {
+    return 'Notrufnummer: $number';
+  }
+
+  @override
+  String searchHealthAverage(String value, int count) {
+    return 'Durchschnitt: $value · Einträge: $count';
+  }
+
+  @override
+  String searchHealthRange(String low, String high) {
+    return 'Niedrigster: $low · höchster: $high';
+  }
+
+  @override
+  String searchHealthTotal(String value) {
+    return 'Summe: $value';
+  }
+
+  @override
+  String get searchHealthNote =>
+      'Nur deine eigenen Einträge, zusammengerechnet. Das ist keine medizinische Bewertung.';
+
+  @override
+  String crisisLinesCountry(String country) {
+    return 'Diese Nummern gelten für das auf diesem Telefon eingestellte Land ($country). Wenn du woanders bist, ruf die dortige Notrufnummer an.';
   }
 }

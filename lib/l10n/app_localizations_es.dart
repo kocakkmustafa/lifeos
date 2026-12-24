@@ -6234,7 +6234,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settingsRowDeleteAccountSub =>
-      'Solicita la eliminación en línea y borra todos los datos de este dispositivo.';
+      'Solicita la eliminación en línea y borra los datos de esta cuenta en este dispositivo.';
 
   @override
   String get settingsAppFooter =>
@@ -6252,7 +6252,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settingsDeleteDialogBulletData =>
-      '• La app pide a nuestro servidor que elimine tu cuenta en línea y tus registros sincronizados. Solo cuando el servidor confirma la eliminación borra todos los datos de este dispositivo, incluidos el área de invitado y otras cuentas, y vuelve a empezar desde la configuración. Si la eliminación falla o no se puede confirmar, no se borra ningún registro de este dispositivo (las claves que introdujiste tú para servicios de datos externos se quitan primero); verás qué sigue ahí y podrás intentarlo de nuevo.';
+      '• La app pide a nuestro servidor que elimine tu cuenta en línea y tus registros sincronizados. Solo después de que el servidor confirme la eliminación borra los datos de esta cuenta en este dispositivo; el área de invitado y las demás cuentas de este teléfono se quedan. Si nadie más tiene datos en el teléfono, se borra todo lo que contiene y la app vuelve a empezar desde la configuración. Si la app no puede comprobarlo, borra solo los datos de esta cuenta. Los archivos de versiones anteriores de la app que no pertenecen a ninguna cuenta se quedan mientras otra persona use el teléfono. Si la eliminación falla o no se puede confirmar, no se borra ningún registro de este dispositivo (las claves que introdujiste tú para servicios de datos externos se quitan primero); verás qué sigue ahí y podrás intentarlo de nuevo.';
 
   @override
   String get settingsDeleteDialogBulletSubscription =>
@@ -16607,6 +16607,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get smartQuestionDismiss => 'Ahora no';
 
   @override
+  String smartQuestionDraft(String metric) {
+    return '$metric hoy';
+  }
+
+  @override
   String get guestMemoryTitle =>
       '¿Mover la memoria del espacio de invitado a tu cuenta?';
 
@@ -17256,7 +17261,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settingsDeleteUnconfirmedSnack =>
-      'No se pudo confirmar la eliminación. Tus datos en este teléfono siguen aquí por ahora, pero pueden borrarse la próxima vez que se abra la app. Inténtalo de nuevo. Es posible que ya se hayan quitado las claves que ingresaste tú para servicios de datos externos.';
+      'No se pudo confirmar la eliminación. Tus datos en este teléfono se quedan: no se borra nada hasta que nuestro servidor confirme la eliminación, y la app vuelve a preguntarlo la próxima vez que se abra, mientras sigas con la sesión iniciada en esta cuenta. Inténtalo de nuevo. Es posible que ya se hayan quitado las claves que ingresaste tú para servicios de datos externos.';
 
   @override
   String get ageGateEraseGuestData => 'Borrar mis datos de este teléfono';
@@ -17652,6 +17657,53 @@ class AppLocalizationsEs extends AppLocalizations {
       one: '1 registro',
     );
     return 'Fuentes: $_temp0';
+  }
+
+  @override
+  String get crisisBodyOfficial =>
+      'Gracias por escribir esto. LifeOS no puede ayudar en una emergencia y este texto no se envió a la IA. Si estás en peligro inmediato, llama al número de emergencias local.';
+
+  @override
+  String get crisisNoCheckedLine =>
+      'Aquí no tenemos una línea de ayuda verificada para tu país. El número de emergencias local ayuda en cualquier momento.';
+
+  @override
+  String crisisCallLine(String name, String number) {
+    return 'Llamar a $name: $number';
+  }
+
+  @override
+  String crisisLineSource(String host, String date) {
+    return 'Fuente: $host, leída el $date';
+  }
+
+  @override
+  String crisisEmergencyNumber(String number) {
+    return 'Número de emergencias: $number';
+  }
+
+  @override
+  String searchHealthAverage(String value, int count) {
+    return 'Promedio: $value · registros: $count';
+  }
+
+  @override
+  String searchHealthRange(String low, String high) {
+    return 'Mínimo: $low · máximo: $high';
+  }
+
+  @override
+  String searchHealthTotal(String value) {
+    return 'Total: $value';
+  }
+
+  @override
+  String get searchHealthNote =>
+      'Solo tus propios registros, sumados. Esto no es una evaluación médica.';
+
+  @override
+  String crisisLinesCountry(String country) {
+    return 'Estos números son para el país configurado en este teléfono ($country). Si estás en otro lugar, llama al número de emergencias de allí.';
   }
 }
 
@@ -23885,7 +23937,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get settingsRowDeleteAccountSub =>
-      'Solicita la eliminación en línea y borra todos los datos de este dispositivo.';
+      'Solicita la eliminación en línea y borra los datos de esta cuenta en este dispositivo.';
 
   @override
   String get settingsAppFooter =>
@@ -23903,7 +23955,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get settingsDeleteDialogBulletData =>
-      '• La app pide a nuestro servidor que elimine tu cuenta en línea y tus registros sincronizados. Solo cuando el servidor confirma la eliminación borra todos los datos de este dispositivo, incluidos el área de invitado y otras cuentas, y vuelve a empezar desde la configuración. Si la eliminación falla o no se puede confirmar, no se borra ningún registro de este dispositivo (las claves que introdujiste tú para servicios de datos externos se quitan primero); verás qué sigue ahí y podrás intentarlo de nuevo.';
+      '• La app pide a nuestro servidor que elimine tu cuenta en línea y tus registros sincronizados. Solo después de que el servidor confirme la eliminación borra los datos de esta cuenta en este dispositivo; el área de invitado y las demás cuentas de este teléfono se quedan. Si nadie más tiene datos en el teléfono, se borra todo lo que contiene y la app vuelve a empezar desde la configuración. Si la app no puede comprobarlo, borra solo los datos de esta cuenta. Los archivos de versiones anteriores de la app que no pertenecen a ninguna cuenta se quedan mientras otra persona use el teléfono. Si la eliminación falla o no se puede confirmar, no se borra ningún registro de este dispositivo (las claves que introdujiste tú para servicios de datos externos se quitan primero); verás qué sigue ahí y podrás intentarlo de nuevo.';
 
   @override
   String get settingsDeleteDialogBulletSubscription =>
@@ -34258,6 +34310,11 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   String get smartQuestionDismiss => 'Ahora no';
 
   @override
+  String smartQuestionDraft(String metric) {
+    return '$metric hoy';
+  }
+
+  @override
   String get guestMemoryTitle =>
       '¿Mover la memoria del espacio de invitado a tu cuenta?';
 
@@ -34907,7 +34964,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get settingsDeleteUnconfirmedSnack =>
-      'No se pudo confirmar la eliminación. Tus datos en este teléfono siguen aquí por ahora, pero pueden borrarse la próxima vez que se abra la app. Inténtalo de nuevo. Es posible que ya se hayan quitado las claves que ingresaste tú para servicios de datos externos.';
+      'No se pudo confirmar la eliminación. Tus datos en este teléfono se quedan: no se borra nada hasta que nuestro servidor confirme la eliminación, y la app vuelve a preguntarlo la próxima vez que se abra, mientras sigas con la sesión iniciada en esta cuenta. Inténtalo de nuevo. Es posible que ya se hayan quitado las claves que ingresaste tú para servicios de datos externos.';
 
   @override
   String get ageGateEraseGuestData => 'Borrar mis datos de este teléfono';
@@ -35303,5 +35360,52 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
       one: '1 registro',
     );
     return 'Fuentes: $_temp0';
+  }
+
+  @override
+  String get crisisBodyOfficial =>
+      'Gracias por escribir esto. LifeOS no puede ayudar en una emergencia y este texto no se envió a la IA. Si estás en peligro inmediato, llama al número de emergencias local.';
+
+  @override
+  String get crisisNoCheckedLine =>
+      'Aquí no tenemos una línea de ayuda verificada para tu país. El número de emergencias local ayuda en cualquier momento.';
+
+  @override
+  String crisisCallLine(String name, String number) {
+    return 'Llamar a $name: $number';
+  }
+
+  @override
+  String crisisLineSource(String host, String date) {
+    return 'Fuente: $host, leída el $date';
+  }
+
+  @override
+  String crisisEmergencyNumber(String number) {
+    return 'Número de emergencias: $number';
+  }
+
+  @override
+  String searchHealthAverage(String value, int count) {
+    return 'Promedio: $value · registros: $count';
+  }
+
+  @override
+  String searchHealthRange(String low, String high) {
+    return 'Mínimo: $low · máximo: $high';
+  }
+
+  @override
+  String searchHealthTotal(String value) {
+    return 'Total: $value';
+  }
+
+  @override
+  String get searchHealthNote =>
+      'Solo tus propios registros, sumados. Esto no es una evaluación médica.';
+
+  @override
+  String crisisLinesCountry(String country) {
+    return 'Estos números son para el país configurado en este teléfono ($country). Si estás en otro lugar, llama al número de emergencias de allí.';
   }
 }

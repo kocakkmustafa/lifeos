@@ -5984,7 +5984,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsRowDeleteAccountTitle => '永久删除我的账户';
 
   @override
-  String get settingsRowDeleteAccountSub => '请求在线删除，并清除此设备上的所有数据。';
+  String get settingsRowDeleteAccountSub => '请求在线删除，并清除此设备上该账户的数据。';
 
   @override
   String get settingsAppFooter => 'LifeOS · 离线优先的个人生活操作系统。';
@@ -6000,7 +6000,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsDeleteDialogBulletData =>
-      '• 应用会先请求我们的服务器删除你的在线账户和已同步的记录。只有在服务器确认删除后，才会清除此设备上的所有数据（包括访客区域和其他账户），并从设置重新开始。如果删除失败或无法确认，此设备上不会清除任何记录（你自己为外部数据服务输入的密钥会先被移除）；你会看到仍保留的内容，并可以重试。';
+      '• 应用会先请求我们的服务器删除你的在线账户和已同步的记录。只有在服务器确认删除后，应用才会清除此设备上该账户的数据；这部手机上的访客区域和其他账户会保留。如果手机上没有其他人的数据，手机上的所有内容都会被清除，应用将从设置重新开始。如果应用无法确认这一点，则只清除该账户的数据。旧版应用留下的、不属于任何账户的文件，在其他人仍使用这部手机时会保留。如果删除失败或无法确认，此设备上不会清除任何记录（你自己为外部数据服务输入的密钥会先被移除）；你会看到仍保留的内容，并可以重试。';
 
   @override
   String get settingsDeleteDialogBulletSubscription =>
@@ -15812,6 +15812,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get smartQuestionDismiss => '暂时不用';
 
   @override
+  String smartQuestionDraft(String metric) {
+    return '今天的$metric';
+  }
+
+  @override
   String get guestMemoryTitle => '要把访客区域的记忆移到你的账户吗？';
 
   @override
@@ -16408,7 +16413,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsDeleteUnconfirmedSnack =>
-      '无法确认删除。你在这部手机上的数据目前仍在，但可能会在下次启动应用时被清除。请重试。你为外部数据服务自行输入的密钥可能已被移除。';
+      '无法确认删除。你在这部手机上的数据会保留：在我们的服务器确认删除之前不会清除任何内容，只要你仍登录此账户，应用会在下次启动时再次确认。请重试。你为外部数据服务自行输入的密钥可能已被移除。';
 
   @override
   String get ageGateEraseGuestData => '清除此手机上的我的数据';
@@ -16774,6 +16779,51 @@ class AppLocalizationsZh extends AppLocalizations {
       one: '1 条记录',
     );
     return '来源：$_temp0';
+  }
+
+  @override
+  String get crisisBodyOfficial =>
+      '谢谢你写下这些。LifeOS 无法在紧急情况下提供帮助，这段文字没有发送给 AI。如果你正处于紧急危险中，请拨打当地的紧急电话。';
+
+  @override
+  String get crisisNoCheckedLine => '这里没有经过核实的你所在国家的求助热线。当地的紧急电话随时可以提供帮助。';
+
+  @override
+  String crisisCallLine(String name, String number) {
+    return '拨打$name：$number';
+  }
+
+  @override
+  String crisisLineSource(String host, String date) {
+    return '来源：$host，于$date查阅';
+  }
+
+  @override
+  String crisisEmergencyNumber(String number) {
+    return '紧急电话：$number';
+  }
+
+  @override
+  String searchHealthAverage(String value, int count) {
+    return '平均：$value · 记录：$count';
+  }
+
+  @override
+  String searchHealthRange(String low, String high) {
+    return '最低：$low · 最高：$high';
+  }
+
+  @override
+  String searchHealthTotal(String value) {
+    return '合计：$value';
+  }
+
+  @override
+  String get searchHealthNote => '仅为你自己的记录相加。这不是医学评估。';
+
+  @override
+  String crisisLinesCountry(String country) {
+    return '这些号码适用于此手机设置的国家或地区（$country）。如果你在其他地方，请拨打当地的紧急电话。';
   }
 }
 
@@ -22757,7 +22807,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get settingsRowDeleteAccountTitle => '永久删除我的账户';
 
   @override
-  String get settingsRowDeleteAccountSub => '请求在线删除，并清除此设备上的所有数据。';
+  String get settingsRowDeleteAccountSub => '请求在线删除，并清除此设备上该账户的数据。';
 
   @override
   String get settingsAppFooter => 'LifeOS · 离线优先的个人生活操作系统。';
@@ -22773,7 +22823,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get settingsDeleteDialogBulletData =>
-      '• 应用会先请求我们的服务器删除你的在线账户和已同步的记录。只有在服务器确认删除后，才会清除此设备上的所有数据（包括访客区域和其他账户），并从设置重新开始。如果删除失败或无法确认，此设备上不会清除任何记录（你自己为外部数据服务输入的密钥会先被移除）；你会看到仍保留的内容，并可以重试。';
+      '• 应用会先请求我们的服务器删除你的在线账户和已同步的记录。只有在服务器确认删除后，应用才会清除此设备上该账户的数据；这部手机上的访客区域和其他账户会保留。如果手机上没有其他人的数据，手机上的所有内容都会被清除，应用将从设置重新开始。如果应用无法确认这一点，则只清除该账户的数据。旧版应用留下的、不属于任何账户的文件，在其他人仍使用这部手机时会保留。如果删除失败或无法确认，此设备上不会清除任何记录（你自己为外部数据服务输入的密钥会先被移除）；你会看到仍保留的内容，并可以重试。';
 
   @override
   String get settingsDeleteDialogBulletSubscription =>
@@ -32585,6 +32635,11 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get smartQuestionDismiss => '暂时不用';
 
   @override
+  String smartQuestionDraft(String metric) {
+    return '今天的$metric';
+  }
+
+  @override
   String get guestMemoryTitle => '要把访客区域的记忆移到你的账户吗？';
 
   @override
@@ -33181,7 +33236,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get settingsDeleteUnconfirmedSnack =>
-      '无法确认删除。你在这部手机上的数据目前仍在，但可能会在下次启动应用时被清除。请重试。你为外部数据服务自行输入的密钥可能已被移除。';
+      '无法确认删除。你在这部手机上的数据会保留：在我们的服务器确认删除之前不会清除任何内容，只要你仍登录此账户，应用会在下次启动时再次确认。请重试。你为外部数据服务自行输入的密钥可能已被移除。';
 
   @override
   String get ageGateEraseGuestData => '清除此手机上的我的数据';
@@ -33547,5 +33602,50 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
       one: '1 条记录',
     );
     return '来源：$_temp0';
+  }
+
+  @override
+  String get crisisBodyOfficial =>
+      '谢谢你写下这些。LifeOS 无法在紧急情况下提供帮助，这段文字没有发送给 AI。如果你正处于紧急危险中，请拨打当地的紧急电话。';
+
+  @override
+  String get crisisNoCheckedLine => '这里没有经过核实的你所在国家的求助热线。当地的紧急电话随时可以提供帮助。';
+
+  @override
+  String crisisCallLine(String name, String number) {
+    return '拨打$name：$number';
+  }
+
+  @override
+  String crisisLineSource(String host, String date) {
+    return '来源：$host，于$date查阅';
+  }
+
+  @override
+  String crisisEmergencyNumber(String number) {
+    return '紧急电话：$number';
+  }
+
+  @override
+  String searchHealthAverage(String value, int count) {
+    return '平均：$value · 记录：$count';
+  }
+
+  @override
+  String searchHealthRange(String low, String high) {
+    return '最低：$low · 最高：$high';
+  }
+
+  @override
+  String searchHealthTotal(String value) {
+    return '合计：$value';
+  }
+
+  @override
+  String get searchHealthNote => '仅为你自己的记录相加。这不是医学评估。';
+
+  @override
+  String crisisLinesCountry(String country) {
+    return '这些号码适用于此手机设置的国家或地区（$country）。如果你在其他地方，请拨打当地的紧急电话。';
   }
 }
