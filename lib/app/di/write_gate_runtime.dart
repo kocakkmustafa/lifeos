@@ -26,6 +26,7 @@ import 'package:lifeos/app/di/measure_port_binding.dart';
 import 'package:lifeos/app/di/story_origin_binding.dart';
 import 'package:lifeos/app/di/story_strip_binding.dart';
 import 'package:lifeos/app/di/story_suggestions_binding.dart';
+import 'package:lifeos/features/story/story_origin_line.dart';
 import 'package:lifeos/features/story/story_surface.dart';
 import 'package:lifeos/features/story/story_strip_assembly.dart';
 import 'package:lifeos/application/story/kinds/expense_kind.dart';
@@ -76,6 +77,7 @@ class WriteGateRuntime {
     MeasureEntryPorts.current = null;
     StoryStripSources.clear();
     StorySurface.suggestions = null;
+    StoryHistoryIndexes.current = null;
   }
 
   /// Üretim bileşimi: Hive veri yürütücüsü (şifreli kutu açıcı) + Drift günlüğü
@@ -138,6 +140,7 @@ Future<WriteGateStartupResult?> startWriteGateRuntime(
   RecordErasureHook.locker = null;
   RecordWriteLock.locker = null;
   StoryOriginStores.current = null;
+  StoryHistoryIndexes.current = null;
   ExpenseMovementPorts.current = null;
   MeasureEntryPorts.current = null;
   // YENİ-66b: kapı commit'i hesap değişimi bariyerini tutar. DB'ye bağlı

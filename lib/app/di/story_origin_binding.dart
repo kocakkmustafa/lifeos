@@ -7,7 +7,9 @@ library;
 import 'package:flutter/foundation.dart';
 import 'package:lifeos/application/story/story_origin_store.dart';
 import 'package:lifeos/core/storage/record_erasure_hook.dart';
+import 'package:lifeos/data/story/story_history_index.dart';
 import 'package:lifeos/data/story/story_origin_memory.dart';
+import 'package:lifeos/features/story/story_origin_line.dart';
 
 /// Sets the origin store and wraps the already-set
 /// [RecordErasureHook.ownedHandler]: after the existing handler the origin
@@ -16,6 +18,8 @@ import 'package:lifeos/data/story/story_origin_memory.dart';
 /// are set.
 void bindStoryOrigins() {
   StoryOriginStores.current = const PersonalMetaOriginStore();
+  // L2-063: the same entries, read back at the record's own screen.
+  StoryHistoryIndexes.current = const PersonalMetaHistoryIndex();
   final inner = RecordErasureHook.ownedHandler;
   RecordErasureHook.ownedHandler = (id, owner) async {
     if (inner != null) await inner(id, owner);
