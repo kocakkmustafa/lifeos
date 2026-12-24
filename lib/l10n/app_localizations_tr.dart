@@ -16518,6 +16518,15 @@ class AppLocalizationsTr extends AppLocalizations {
   String get storyBodyNeck => 'Boyun';
 
   @override
+  String get storyVitalsPulse => 'Nabız';
+
+  @override
+  String get storyVitalsRestingPulse => 'Dinlenik nabız';
+
+  @override
+  String get storyVitalsPressure => 'Tansiyon';
+
+  @override
   String get srcStateNotConnected => 'Bağlı değil';
 
   @override

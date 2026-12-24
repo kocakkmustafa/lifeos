@@ -16723,6 +16723,15 @@ class AppLocalizationsEs extends AppLocalizations {
   String get storyBodyNeck => 'Cuello';
 
   @override
+  String get storyVitalsPulse => 'Pulso';
+
+  @override
+  String get storyVitalsRestingPulse => 'Pulso en reposo';
+
+  @override
+  String get storyVitalsPressure => 'Presión arterial';
+
+  @override
   String get srcStateNotConnected => 'No conectado';
 
   @override
@@ -33883,6 +33892,15 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get storyBodyNeck => 'Cuello';
+
+  @override
+  String get storyVitalsPulse => 'Pulso';
+
+  @override
+  String get storyVitalsRestingPulse => 'Pulso en reposo';
+
+  @override
+  String get storyVitalsPressure => 'Presión arterial';
 
   @override
   String get srcStateNotConnected => 'No conectado';

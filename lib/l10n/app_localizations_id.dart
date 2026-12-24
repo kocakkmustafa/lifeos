@@ -16641,6 +16641,15 @@ class AppLocalizationsId extends AppLocalizations {
   String get storyBodyNeck => 'Leher';
 
   @override
+  String get storyVitalsPulse => 'Denyut nadi';
+
+  @override
+  String get storyVitalsRestingPulse => 'Denyut nadi istirahat';
+
+  @override
+  String get storyVitalsPressure => 'Tekanan darah';
+
+  @override
   String get srcStateNotConnected => 'Tidak terhubung';
 
   @override

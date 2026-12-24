@@ -16607,6 +16607,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get storyBodyNeck => 'الرقبة';
 
   @override
+  String get storyVitalsPulse => 'النبض';
+
+  @override
+  String get storyVitalsRestingPulse => 'النبض أثناء الراحة';
+
+  @override
+  String get storyVitalsPressure => 'ضغط الدم';
+
+  @override
   String get srcStateNotConnected => 'غير متصل';
 
   @override

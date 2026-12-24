@@ -16571,6 +16571,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get storyBodyNeck => 'Neck';
 
   @override
+  String get storyVitalsPulse => 'Pulse';
+
+  @override
+  String get storyVitalsRestingPulse => 'Resting pulse';
+
+  @override
+  String get storyVitalsPressure => 'Blood pressure';
+
+  @override
   String get srcStateNotConnected => 'Not connected';
 
   @override

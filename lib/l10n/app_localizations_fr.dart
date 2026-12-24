@@ -16783,6 +16783,15 @@ class AppLocalizationsFr extends AppLocalizations {
   String get storyBodyNeck => 'Cou';
 
   @override
+  String get storyVitalsPulse => 'Pouls';
+
+  @override
+  String get storyVitalsRestingPulse => 'Pouls au repos';
+
+  @override
+  String get storyVitalsPressure => 'Tension artérielle';
+
+  @override
   String get srcStateNotConnected => 'Non connecté';
 
   @override
