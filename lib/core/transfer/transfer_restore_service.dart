@@ -233,6 +233,8 @@ class HiveBoxTransferValidator implements TransferHiveValidator {
     'source_status',
     // L2-066: kapatılan öneri balonları (kişinin seçimi).
     'story_bubbles_closed',
+    // L2-055: kişinin "her yazımdan önce sor" seçimi.
+    'story_ask_first',
     // L2-161: içe aktarma geri alma planları (kişinin kararı).
     'import_undo',
     'e2eAuthUser',

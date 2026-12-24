@@ -12578,7 +12578,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get legalPrivacyS1P4 =>
-      '• स्वास्थ्य: नींद, व्यायाम, पोषण, दवाओं और जीवन संकेतों के रिकॉर्ड (Apple Health / Health Connect से पढ़ा गया डेटा भी)';
+      '• स्वास्थ्य: नींद, व्यायाम, पोषण, दवाओं और जीवन संकेतों के वे रिकॉर्ड जो आप खुद दर्ज करते हैं। आपकी अनुमति से LifeOS, Apple Health / Health Connect से केवल कदम, नींद और व्यायाम का डेटा पढ़ता है; मासिक धर्म के दिन केवल तभी पढ़े जाते हैं जब आप चक्र ट्रैकिंग में अलग से अनुमति दें। LifeOS इन ऐप्स में कुछ नहीं लिखता।';
 
   @override
   String get legalPrivacyS1P5 =>
@@ -14013,6 +14013,47 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get aiShareTemporaryNote =>
       'अस्थायी चैट: LifeOS सर्वर न यह टेक्स्ट रखता है, न उसका फ़िंगरप्रिंट। आपकी दैनिक AI सीमा के लिए वह इस अनुरोध का केवल खाता, ID, साइन-इन सत्र, समय, प्रकार, प्लान, मूल्य सूची, टोकन में लंबाई, लागत और यह कि वह पूरा हुआ या नहीं, रखता है।';
+
+  @override
+  String dataGoesTo(String places) {
+    return 'कहाँ जाता है: $places।';
+  }
+
+  @override
+  String get dataPlaceThisPhone => 'यह फ़ोन';
+
+  @override
+  String get dataPlaceLifeosServer => 'LifeOS सर्वर (Supabase)';
+
+  @override
+  String dataPlaceAiProvider(String provider) {
+    return '$provider, ऑनलाइन AI प्रदाता';
+  }
+
+  @override
+  String get dataPlaceApprovedAiText =>
+      'LifeOS सर्वर से होकर ऑनलाइन AI तक, केवल उस टेक्स्ट में जिसे आप हर बार स्वीकृत करते हैं';
+
+  @override
+  String get dataPlaceCrashService => 'Sentry, क्रैश रिपोर्ट सेवा';
+
+  @override
+  String get dataPlaceExternalTool => 'आपके द्वारा जोड़ा गया बाहरी AI टूल';
+
+  @override
+  String get aiMadeTag => 'AI द्वारा बनाया गया';
+
+  @override
+  String get dataPlaceSpeechService =>
+      'फ़ोन की स्पीच पहचान सेवा, जो आपकी आवाज़ को ऑनलाइन प्रोसेस कर सकती है';
+
+  @override
+  String get dataPlaceAiProviderUnnamed =>
+      'ऑनलाइन AI प्रदाता, हर भेजने से पहले नाम बताया जाता है';
+
+  @override
+  String get mcpConsentNeeded =>
+      'बाहरी AI एक्सेस बंद है, इसलिए कुछ नहीं भेजा गया। पहले अनुमतियों में इसे चालू करें।';
 
   @override
   String aiShareHistoryNote(int count) {
@@ -16815,6 +16856,53 @@ class AppLocalizationsHi extends AppLocalizations {
   String get storyBubbleClose => 'सुझाव बंद करें';
 
   @override
+  String get storyOriginTitle => 'आपके शब्दों से';
+
+  @override
+  String get storyOriginSaid => 'आपके अपने शब्दों में';
+
+  @override
+  String get storyOriginFromSource => 'जुड़े स्रोत से';
+
+  @override
+  String get storyOriginInferred => 'कुछ मान ऐप ने भरे हैं';
+
+  @override
+  String get storyOriginComputed => 'ऐप ने अन्य रिकॉर्ड से बनाया';
+
+  @override
+  String get storyOriginUnconfirmed => 'बिना पूछे सहेजा गया';
+
+  @override
+  String get storyRoutineStateDone => 'हो गया';
+
+  @override
+  String get storyRoutineStateSkipped => 'छोड़ा गया';
+
+  @override
+  String get storyRoutineFreqDaily => 'हर दिन';
+
+  @override
+  String get storyRoutineFreqWeekdays => 'सप्ताह के दिन';
+
+  @override
+  String get storyRoutineFreqDays => 'कुछ खास दिन';
+
+  @override
+  String get storyRoutineMinutesRange =>
+      'मिनट 1 से 1440 के बीच पूर्ण संख्या होने चाहिए।';
+
+  @override
+  String get storyRoutineTimeNotATime => 'यह दिन का कोई समय नहीं है।';
+
+  @override
+  String get storyRoutineDaysAsked => 'कौन से दिन?';
+
+  @override
+  String get storyRoutineWhich =>
+      'कौन सी दिनचर्या? आपकी किसी भी दिनचर्या से ये शब्द मेल नहीं खाए।';
+
+  @override
   String get stripSave => 'सहेजें';
 
   @override
@@ -17343,4 +17431,61 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get searchRecordRelated => 'संबंधित रिकॉर्ड';
+
+  @override
+  String searchAnswerTotal(String amount) {
+    return 'इन रिकॉर्ड का कुल: $amount';
+  }
+
+  @override
+  String get storyHistoryOpen => 'आपके शब्दों से सहेजा गया';
+
+  @override
+  String get storyHistoryTitle => 'आपके शब्दों से सहेजा गया';
+
+  @override
+  String get storyHistoryEmpty =>
+      'आपके शब्दों से अभी तक कुछ सहेजा नहीं गया है।';
+
+  @override
+  String get storyHistorySaved => 'सहेजा गया';
+
+  @override
+  String get storyHistoryChanged => 'सुधारा गया';
+
+  @override
+  String get storyHistoryDeleted => 'हटाया गया';
+
+  @override
+  String get storyHistoryCorrect => 'सुधारें';
+
+  @override
+  String get storyHistoryDeleteAsk =>
+      'यह रिकॉर्ड हटाएँ? आप तुरंत बाद इसे पूर्ववत कर सकते हैं।';
+
+  @override
+  String get storyHistoryDone => 'हो गया';
+
+  @override
+  String get storyHistoryNotDone =>
+      'इसे बदला नहीं जा सका। कुछ भी सहेजा नहीं गया।';
+
+  @override
+  String get storyHistoryUndoLate =>
+      'तब से इसे फिर बदला गया है। कुछ भी वापस नहीं लिया गया।';
+
+  @override
+  String get storyHistoryAmount => 'राशि';
+
+  @override
+  String get storyHistoryNote => 'नोट';
+
+  @override
+  String get storyHistoryWords => 'या सुधार लिखें';
+
+  @override
+  String get storyTasksOpen => 'करना है';
+
+  @override
+  String get storyTasksDone => 'आज पूरे हुए';
 }

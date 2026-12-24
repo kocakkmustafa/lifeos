@@ -200,14 +200,15 @@ void main() {
         await preview(tester, l10n);
         // Only the reviewed transcript left the device; nothing was saved.
         expect(f.posts.single['text'], _day);
+        // L2-177: what the online AI made is marked as such, on each value.
+        expect(
+          find.byKey(const ValueKey('ai-made-tag')),
+          findsNWidgets(find.byType(CheckboxListTile).evaluate().length),
+        );
         expect(await f.repo.cellCount(), 1);
         expect(await f.index.size(), 1);
         expect(find.text('2000 ml'), findsOneWidget);
-        await enterTextWithFocus(
-          tester,
-          find.byType(TextField),
-          _edited,
-        );
+        await enterTextWithFocus(tester, find.byType(TextField), _edited);
         await tester.pump();
         expect(find.text(l10n.brainZReportConfirmSelected), findsNothing);
         expect(await f.repo.cellCount(), 1);
@@ -254,6 +255,22 @@ void main() {
         expect(tile.value, isFalse);
         expect(tile.onChanged, isNull);
         expect(find.text(l10n.brainZReportAlreadyRecorded), findsOneWidget);
+        // L2-177: the AI mark sits on each value the AI made (two cells),
+        // and the value already saved is listed below its cell, not under a
+        // mark of its own.
+        final tags = find.byKey(const ValueKey('ai-made-tag'));
+        expect(tags, findsNWidgets(2));
+        final saved = tester.getTopLeft(find.text('SYNTHETIC EXISTING')).dy;
+        final waterTitle = tester.getTopLeft(find.text('water')).dy;
+        final tagYs = [
+          for (final e in tags.evaluate())
+            tester.getTopLeft(find.byWidget(e.widget)).dy,
+        ];
+        expect(
+          tagYs.where((y) => y < waterTitle && y > waterTitle - 60),
+          hasLength(1),
+        );
+        expect(tagYs.where((y) => y > waterTitle && y < saved), isEmpty);
         await tap(tester, l10n.brainZReportConfirmSelected);
         await waitFor(
           tester,

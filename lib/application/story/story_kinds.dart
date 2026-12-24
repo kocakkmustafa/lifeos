@@ -21,6 +21,7 @@ import 'package:lifeos/application/story/kinds/kinds_079.dart';
 import 'package:lifeos/application/story/kinds/kinds_081.dart';
 import 'package:lifeos/application/story/kinds/kinds_082.dart';
 import 'package:lifeos/application/story/kinds/kinds_084.dart';
+import 'package:lifeos/application/story/kinds/kinds_156.dart';
 import 'package:lifeos/domain/story/story_kind.dart';
 import 'package:lifeos/domain/story/story_switch.dart';
 import 'package:lifeos/domain/story/story_types.dart';
@@ -45,6 +46,7 @@ List<StoryKind> allListedKinds() => [
   ...kinds081(),
   ...kinds082(),
   ...kinds084(),
+  ...kinds156(),
 ];
 
 class StoryKinds {

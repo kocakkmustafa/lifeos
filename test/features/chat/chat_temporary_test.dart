@@ -308,6 +308,26 @@ void main() {
     expect(d.state.drafts, isEmpty, reason: 'it became a pending note');
   });
 
+  testWidgets('L2-177: a card the online AI made is marked as such; a card '
+      'read on the phone is not', (t) async {
+    final d = _Device();
+    await _pump(t, d);
+    await _send(t, '500 ml su içtim');
+    expect(find.text('Onayla'), findsOne);
+    expect(find.byKey(const ValueKey('ai-made-tag')), findsOne);
+    expect(find.text('Yapay zekâ yaptı'), findsOne);
+  });
+
+  testWidgets('L2-177: a card read on the phone (AI off) has no AI mark', (
+    t,
+  ) async {
+    final d = _Device();
+    await _pump(t, d, ai: false);
+    await _send(t, '500 ml su içtim');
+    expect(find.text('Onayla'), findsOne);
+    expect(find.byKey(const ValueKey('ai-made-tag')), findsNothing);
+  });
+
   testWidgets('R1: sent drafts of the normal chat are not lost '
       'by a temporary chat: they come back when it ends', (t) async {
     final d = _Device();
@@ -481,7 +501,16 @@ void main() {
       PathProviderPlatform.instance = paths = _Paths(tmp);
     });
 
-    Future<void> settle(WidgetTester t) async {
+    /// [until] first waits for a step of the real file system (a slow machine
+    /// takes longer than the fixed rounds); the rounds after it stay, so what
+    /// happens later is still seen.
+    Future<void> settle(WidgetTester t, {bool Function()? until}) async {
+      for (var i = 0; until != null && !until() && i < 200; i++) {
+        await t.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 50)),
+        );
+        await t.pump();
+      }
       for (var i = 0; i < 5; i++) {
         await t.runAsync(
           () => Future<void>.delayed(const Duration(milliseconds: 100)),
@@ -503,7 +532,7 @@ void main() {
       await t.tap(find.byKey(const ValueKey('chat-plus')));
       await t.pumpAndSettle();
       await t.tap(find.byIcon(Icons.photo_library_outlined));
-      await settle(t);
+      await settle(t, until: () => !f.existsSync());
       expect(find.textContaining('Fotoğrafı aldım'), findsOne);
       final draft = d.state.drafts.single;
       final held = File('${tmp.path}/lifeos_sohbet_taslak/${draft.file}');
@@ -534,7 +563,7 @@ void main() {
       await _temporary(t);
       d.hold!.complete();
       d.hold = null;
-      await settle(t);
+      await settle(t, until: () => !f.existsSync());
       expect(find.textContaining('Fotoğrafı aldım'), findsNothing);
       final draft = d.state.drafts.single;
       final held = File('${tmp.path}/lifeos_sohbet_taslak/${draft.file}');

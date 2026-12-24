@@ -12680,7 +12680,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get legalPrivacyS1P4 =>
-      '• Salute: dati di sonno, allenamento, alimentazione, farmaci e parametri vitali (inclusi i dati letti da Apple Health / Health Connect)';
+      '• Salute: dati di sonno, allenamento, alimentazione, farmaci e parametri vitali che inserisci tu. Con la tua autorizzazione, LifeOS legge da Apple Health / Health Connect solo passi, sonno e allenamenti; legge i giorni delle mestruazioni solo se lo consenti a parte nel monitoraggio del ciclo. LifeOS non scrive nulla in queste app.';
 
   @override
   String get legalPrivacyS1P5 =>
@@ -14127,6 +14127,48 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get aiShareTemporaryNote =>
       'Chat temporanea: il server di LifeOS non conserva né questo testo né una sua impronta. Per il tuo limite giornaliero di IA conserva solo, di questa richiesta, account, identificativo, sessione di accesso, ora, tipo, piano, listino prezzi, lunghezza in token, costo e se è terminata.';
+
+  @override
+  String dataGoesTo(String places) {
+    return 'Dove va: $places.';
+  }
+
+  @override
+  String get dataPlaceThisPhone => 'questo telefono';
+
+  @override
+  String get dataPlaceLifeosServer => 'il server di LifeOS (Supabase)';
+
+  @override
+  String dataPlaceAiProvider(String provider) {
+    return '$provider, il fornitore dell\'IA online';
+  }
+
+  @override
+  String get dataPlaceApprovedAiText =>
+      'tramite il server di LifeOS all\'IA online, solo in un testo che approvi ogni volta';
+
+  @override
+  String get dataPlaceCrashService =>
+      'Sentry, il servizio di segnalazione arresti anomali';
+
+  @override
+  String get dataPlaceExternalTool => 'lo strumento di IA esterno che colleghi';
+
+  @override
+  String get aiMadeTag => 'Creato dall\'IA';
+
+  @override
+  String get dataPlaceSpeechService =>
+      'il servizio di riconoscimento vocale del telefono, che può elaborare la tua voce online';
+
+  @override
+  String get dataPlaceAiProviderUnnamed =>
+      'il fornitore dell\'IA online, indicato prima di ogni invio';
+
+  @override
+  String get mcpConsentNeeded =>
+      'L\'accesso IA esterno è disattivato, quindi non è stato inviato nulla. Attivalo prima in Autorizzazioni.';
 
   @override
   String aiShareHistoryNote(int count) {
@@ -16943,6 +16985,54 @@ class AppLocalizationsIt extends AppLocalizations {
   String get storyBubbleClose => 'Chiudi suggerimento';
 
   @override
+  String get storyOriginTitle => 'Dalle tue parole';
+
+  @override
+  String get storyOriginSaid => 'Con le tue parole';
+
+  @override
+  String get storyOriginFromSource => 'Da una fonte collegata';
+
+  @override
+  String get storyOriginInferred =>
+      'Alcuni valori sono stati aggiunti dall\'app';
+
+  @override
+  String get storyOriginComputed => 'Creato dall\'app da altri elementi';
+
+  @override
+  String get storyOriginUnconfirmed => 'Salvato senza chiedere';
+
+  @override
+  String get storyRoutineStateDone => 'Fatto';
+
+  @override
+  String get storyRoutineStateSkipped => 'Saltato';
+
+  @override
+  String get storyRoutineFreqDaily => 'Ogni giorno';
+
+  @override
+  String get storyRoutineFreqWeekdays => 'Giorni feriali';
+
+  @override
+  String get storyRoutineFreqDays => 'Certi giorni';
+
+  @override
+  String get storyRoutineMinutesRange =>
+      'I minuti devono essere un numero intero da 1 a 1440.';
+
+  @override
+  String get storyRoutineTimeNotATime => 'Non è un orario.';
+
+  @override
+  String get storyRoutineDaysAsked => 'Quali giorni?';
+
+  @override
+  String get storyRoutineWhich =>
+      'Quale routine? Nessuna delle tue corrisponde a queste parole.';
+
+  @override
   String get stripSave => 'Salva';
 
   @override
@@ -17477,4 +17567,61 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get searchRecordRelated => 'Record correlati';
+
+  @override
+  String searchAnswerTotal(String amount) {
+    return 'Totale di questi record: $amount';
+  }
+
+  @override
+  String get storyHistoryOpen => 'Salvato dalle tue parole';
+
+  @override
+  String get storyHistoryTitle => 'Salvato dalle tue parole';
+
+  @override
+  String get storyHistoryEmpty =>
+      'Non è ancora stato salvato nulla dalle tue parole.';
+
+  @override
+  String get storyHistorySaved => 'Salvato';
+
+  @override
+  String get storyHistoryChanged => 'Corretto';
+
+  @override
+  String get storyHistoryDeleted => 'Eliminato';
+
+  @override
+  String get storyHistoryCorrect => 'Correggi';
+
+  @override
+  String get storyHistoryDeleteAsk =>
+      'Eliminare questo record? Puoi annullare subito dopo.';
+
+  @override
+  String get storyHistoryDone => 'Fatto';
+
+  @override
+  String get storyHistoryNotDone =>
+      'Non è stato possibile modificarlo. Non è stato salvato nulla.';
+
+  @override
+  String get storyHistoryUndoLate =>
+      'Nel frattempo è stato modificato di nuovo. Non è stato annullato nulla.';
+
+  @override
+  String get storyHistoryAmount => 'Importo';
+
+  @override
+  String get storyHistoryNote => 'Nota';
+
+  @override
+  String get storyHistoryWords => 'Oppure scrivi la correzione';
+
+  @override
+  String get storyTasksOpen => 'Da fare';
+
+  @override
+  String get storyTasksDone => 'Fatto oggi';
 }

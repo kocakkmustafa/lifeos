@@ -1,5 +1,8 @@
 import 'package:lifeos/core/localization/stored_locale.dart';
+import 'dart:convert' show utf8;
 import 'dart:ui' show PlatformDispatcher;
+
+import 'package:crypto/crypto.dart' show sha256;
 
 import 'package:flutter/foundation.dart'
     show debugPrint, kDebugMode, visibleForTesting;
@@ -41,6 +44,14 @@ class HomeWidgetService {
   /// Silme/çıkış temizliği her çağrıda artırır. Statik: servis örneği
   /// yeniden kurulsa da uçuştaki güncelleme eski nesli taşır.
   static int _generation = 0;
+
+  /// L2-162: updates started so far. A start check that saw one start while
+  /// it read leaves the store to that update (it writes the signed-in
+  /// owner's tag, or a later account change clears).
+  static int _updatesStarted = 0;
+
+  /// L2-162: updates still running (begun before the check, not yet done).
+  static int _updatesRunning = 0;
   static final _log = Logger('HomeWidgetService');
 
   /// `android/app/src/main/kotlin/.../TodayWidgetProvider.kt` sınıf adıyla
@@ -68,6 +79,8 @@ class HomeWidgetService {
   /// gecikmiş güncelleme yazmadan çekilir (silinmiş/başka hesabın verisi
   /// ortak depoya sızmaz).
   Future<void> updateToday() async {
+    _updatesStarted++;
+    _updatesRunning++;
     try {
       final generation = _generation;
       final owner = ScopeService.currentUserId();
@@ -98,6 +111,8 @@ class HomeWidgetService {
       if (stale()) return;
       await HomeWidget.saveWidgetData<String>('date', dateLabel);
       if (stale()) return;
+      await HomeWidget.saveWidgetData<String>(ownerKey, widgetOwnerTag(owner));
+      if (stale()) return;
       await HomeWidget.updateWidget(
         androidName: _androidWidgetName,
         iOSName: _iosWidgetKind,
@@ -108,6 +123,8 @@ class HomeWidgetService {
       // eklemediyse veya platform kanalı yoksa (test ortamı) sessiz no-op.
       _log.fine('updateToday failed (ignoring): $e');
       if (kDebugMode) debugPrint('[HomeWidget] updateToday FAILED: $e');
+    } finally {
+      _updatesRunning--;
     }
   }
 
@@ -118,6 +135,42 @@ class HomeWidgetService {
   /// must never be the reason the wipe flow fails.
   Future<void> clear() => clearStored();
 
+  /// L2-162: key of the owner tag written beside the summary. The widget
+  /// shows a summary only with a tag (`LifeOSTodayWidget.swift`); the app
+  /// clears a summary whose tag is not the signed-in owner's at start.
+  static const ownerKey = 'owner';
+
+  /// L2-162: at start, before any update, a stored summary of another owner
+  /// (or one without a tag, written before tags existed) is cleared, so the
+  /// widget never keeps showing the account that was signed in before (a
+  /// sign-out or an account change while the app was not running). It only
+  /// clears: the boot update after the database opened writes the signed-in
+  /// owner's summary (`after_database_opens.dart`); nothing here touches the
+  /// database. [stillCurrent] false right before the clear (the account
+  /// changed meanwhile, and that change clears by itself) leaves it alone.
+  /// Returns true when it cleared. Never throws.
+  static Future<bool> settleOwner(
+    String? userId, {
+    bool Function()? stillCurrent,
+  }) async {
+    final want = widgetOwnerTag(userId);
+    final started = _updatesStarted;
+    try {
+      await HomeWidget.setAppGroupId(_appGroupId);
+      final tag = await HomeWidget.getWidgetData<String>(ownerKey);
+      if (tag == want) return false;
+      final summary = await HomeWidget.getWidgetData<String>('summary');
+      if (tag == null && summary == null) return false;
+    } catch (e) {
+      _log.fine('settleOwner read failed (clearing): $e');
+    }
+    // An update that started meanwhile writes the signed-in owner's tag.
+    if (started != _updatesStarted || _updatesRunning > 0) return false;
+    if (stillCurrent != null && !stillCurrent()) return false;
+    await clearStored();
+    return true;
+  }
+
   /// [clear] without a service instance: the full wipe (L2-013) runs while the
   /// providers are closed.
   static Future<void> clearStored() async {
@@ -127,6 +180,7 @@ class HomeWidgetService {
       await HomeWidget.setAppGroupId(_appGroupId);
       await HomeWidget.saveWidgetData<String>('summary', null);
       await HomeWidget.saveWidgetData<String>('date', null);
+      await HomeWidget.saveWidgetData<String>(ownerKey, null);
       await HomeWidget.updateWidget(
         androidName: _androidWidgetName,
         iOSName: _iosWidgetKind,
@@ -138,6 +192,13 @@ class HomeWidgetService {
     }
   }
 }
+
+/// L2-162: the tag of an owner in the widget's shared store. Opaque (a hash,
+/// never the account id itself); the guest has its own tag.
+String widgetOwnerTag(String? userId) => sha256
+    .convert(utf8.encode('lifeos.widget.owner/${userId ?? ''}'))
+    .toString()
+    .substring(0, 16);
 
 /// YENİ-32: kimlik değişimini widget'a bağlar. Kullanıcı kimliği DEĞİŞİRSE
 /// (A→B, A→null çıkış, null→A) önce [HomeWidgetService.clear] (nesli artırır,
@@ -151,6 +212,17 @@ class WidgetAccountSync {
 
   final HomeWidgetService _service;
   String? _lastUserId;
+
+  /// L2-162: called once at start (`app.dart`): clears a stored summary of
+  /// another owner. The signed-in owner's is written by the boot update once
+  /// the database is open, never from here.
+  Future<bool> settleAtStart() {
+    final owner = _lastUserId;
+    return HomeWidgetService.settleOwner(
+      owner,
+      stillCurrent: () => owner == _lastUserId,
+    );
+  }
 
   Future<void> onUserChanged(String? userId) async {
     if (userId == _lastUserId) return;

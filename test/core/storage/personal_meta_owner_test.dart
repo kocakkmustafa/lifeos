@@ -107,6 +107,7 @@ void main() {
       'healthkit': {'sourceId': 'healthkit', 'state': 'ok', 'new': id.length},
     },
     'story_bubbles_closed': ['bubble-$id'],
+    'story_ask_first': id.length.isEven,
     'import_undo': {
       'run:$id': {'run': 'run:$id', 'owner': 'o', 'source': 's', 'entries': []},
     },

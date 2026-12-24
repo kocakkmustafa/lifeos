@@ -46,15 +46,15 @@ class LifestyleFactor {
   }
 
   Map<String, dynamic> toJson() => {
-        'date': date.toIso8601String(),
-        'caffeineCups': caffeineCups,
-        'alcoholUnits': alcoholUnits,
-        'screenTimeMinutes': screenTimeMinutes,
-        'outdoorMinutes': outdoorMinutes,
-        'socialInteractions': socialInteractions,
-        'stressLevel': stressLevel,
-        'notes': notes,
-      };
+    'date': date.toIso8601String(),
+    'caffeineCups': caffeineCups,
+    'alcoholUnits': alcoholUnits,
+    'screenTimeMinutes': screenTimeMinutes,
+    'outdoorMinutes': outdoorMinutes,
+    'socialInteractions': socialInteractions,
+    'stressLevel': stressLevel,
+    'notes': notes,
+  };
 
   factory LifestyleFactor.fromJson(Map<String, dynamic> json) =>
       LifestyleFactor(
