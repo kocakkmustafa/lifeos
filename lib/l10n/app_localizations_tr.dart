@@ -6492,6 +6492,45 @@ class AppLocalizationsTr extends AppLocalizations {
       'Kayıtlarından öğrenildi · hafızada, buradan silebilirsin';
 
   @override
+  String get memoryChatKnowsNothing =>
+      'Henüz senin hakkında bir şey öğrenmedim.';
+
+  @override
+  String get memoryChatKnows => 'Senin hakkında bildiklerim:';
+
+  @override
+  String memoryChatForgetAsk(String fact) {
+    return 'Bunu unutayım mı? “$fact”';
+  }
+
+  @override
+  String memoryChatCorrectAsk(String fact, String words) {
+    return '“$fact”, “$words” olarak değişsin mi?';
+  }
+
+  @override
+  String get memoryChatChoose => 'Birkaç şey uyuyor. Hangisini kastediyorsun?';
+
+  @override
+  String get memoryChatDone => 'Tamam. Değişiklik hafıza ekranında görünüyor.';
+
+  @override
+  String get memoryChatNotFound =>
+      'Bildiklerimden hiçbiri bu sözlere uymuyor. Hiçbir şey değişmedi.';
+
+  @override
+  String get memoryChatFailed => 'Kaydedilemedi. Hiçbir şey değişmedi.';
+
+  @override
+  String get memoryChatUnchanged => 'Peki, hiçbir şey değişmedi.';
+
+  @override
+  String get memoryChatForget => 'Unut';
+
+  @override
+  String get memoryChatChange => 'Değiştir';
+
+  @override
   String get settingsMentorSaveButton => 'Bir stil seç';
 
   @override

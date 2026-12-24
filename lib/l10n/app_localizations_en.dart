@@ -6502,6 +6502,45 @@ class AppLocalizationsEn extends AppLocalizations {
       'Learned from your records · in memory, you can erase it here';
 
   @override
+  String get memoryChatKnowsNothing =>
+      'I have not learned anything about you yet.';
+
+  @override
+  String get memoryChatKnows => 'What I know about you:';
+
+  @override
+  String memoryChatForgetAsk(String fact) {
+    return 'Forget this? “$fact”';
+  }
+
+  @override
+  String memoryChatCorrectAsk(String fact, String words) {
+    return 'Change “$fact” to “$words”?';
+  }
+
+  @override
+  String get memoryChatChoose => 'Several things fit. Which one do you mean?';
+
+  @override
+  String get memoryChatDone => 'Done. The memory screen shows the change.';
+
+  @override
+  String get memoryChatNotFound =>
+      'Nothing I know fits these words. Nothing changed.';
+
+  @override
+  String get memoryChatFailed => 'That could not be saved. Nothing changed.';
+
+  @override
+  String get memoryChatUnchanged => 'All right, nothing changed.';
+
+  @override
+  String get memoryChatForget => 'Forget';
+
+  @override
+  String get memoryChatChange => 'Change';
+
+  @override
   String get settingsMentorSaveButton => 'Select a style';
 
   @override

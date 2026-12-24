@@ -6289,6 +6289,43 @@ class AppLocalizationsZh extends AppLocalizations {
   String get memoryFactKept => '从你的记录中学到 · 已在记忆中，可在此删除';
 
   @override
+  String get memoryChatKnowsNothing => '我还没有了解到关于你的任何信息。';
+
+  @override
+  String get memoryChatKnows => '我所知道的关于你的信息:';
+
+  @override
+  String memoryChatForgetAsk(String fact) {
+    return '要忘记这条吗?“$fact”';
+  }
+
+  @override
+  String memoryChatCorrectAsk(String fact, String words) {
+    return '要把“$fact”改为“$words”吗?';
+  }
+
+  @override
+  String get memoryChatChoose => '有多条符合。你指的是哪一条?';
+
+  @override
+  String get memoryChatDone => '已完成。更改会显示在记忆页面中。';
+
+  @override
+  String get memoryChatNotFound => '我所知道的内容中没有符合这些词的。没有任何更改。';
+
+  @override
+  String get memoryChatFailed => '无法保存。没有任何更改。';
+
+  @override
+  String get memoryChatUnchanged => '好的,没有任何更改。';
+
+  @override
+  String get memoryChatForget => '忘记';
+
+  @override
+  String get memoryChatChange => '更改';
+
+  @override
   String get settingsMentorSaveButton => '选择风格';
 
   @override
@@ -22830,6 +22867,43 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get memoryFactKept => '从你的记录中学到 · 已在记忆中，可在此删除';
+
+  @override
+  String get memoryChatKnowsNothing => '我还没有了解到关于你的任何信息。';
+
+  @override
+  String get memoryChatKnows => '我所知道的关于你的信息:';
+
+  @override
+  String memoryChatForgetAsk(String fact) {
+    return '要忘记这条吗?“$fact”';
+  }
+
+  @override
+  String memoryChatCorrectAsk(String fact, String words) {
+    return '要把“$fact”改为“$words”吗?';
+  }
+
+  @override
+  String get memoryChatChoose => '有多条符合。你指的是哪一条?';
+
+  @override
+  String get memoryChatDone => '已完成。更改会显示在记忆页面中。';
+
+  @override
+  String get memoryChatNotFound => '我所知道的内容中没有符合这些词的。没有任何更改。';
+
+  @override
+  String get memoryChatFailed => '无法保存。没有任何更改。';
+
+  @override
+  String get memoryChatUnchanged => '好的,没有任何更改。';
+
+  @override
+  String get memoryChatForget => '忘记';
+
+  @override
+  String get memoryChatChange => '更改';
 
   @override
   String get settingsMentorSaveButton => '选择风格';

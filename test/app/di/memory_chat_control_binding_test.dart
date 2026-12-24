@@ -23,7 +23,7 @@ class _Service extends MemoryFactsService {
   List<MemoryFact>? snapshotIfAvailable() => List.of(facts);
 
   @override
-  Future<bool> delete(String id) async {
+  Future<bool> delete(String id, {String? onlyScope}) async {
     facts.removeWhere((f) => f.id == id);
     return true;
   }

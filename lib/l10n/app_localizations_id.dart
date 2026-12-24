@@ -6531,6 +6531,46 @@ class AppLocalizationsId extends AppLocalizations {
       'Dipelajari dari catatanmu · ada di memori, bisa dihapus di sini';
 
   @override
+  String get memoryChatKnowsNothing =>
+      'Saya belum mempelajari apa pun tentang kamu.';
+
+  @override
+  String get memoryChatKnows => 'Ini yang saya ketahui tentang kamu:';
+
+  @override
+  String memoryChatForgetAsk(String fact) {
+    return 'Lupakan ini? “$fact”';
+  }
+
+  @override
+  String memoryChatCorrectAsk(String fact, String words) {
+    return 'Ubah “$fact” menjadi “$words”?';
+  }
+
+  @override
+  String get memoryChatChoose => 'Beberapa hal cocok. Yang mana maksudmu?';
+
+  @override
+  String get memoryChatDone => 'Selesai. Perubahannya tampil di layar memori.';
+
+  @override
+  String get memoryChatNotFound =>
+      'Tidak ada yang saya ketahui yang cocok dengan kata-kata ini. Tidak ada yang berubah.';
+
+  @override
+  String get memoryChatFailed =>
+      'Tidak dapat disimpan. Tidak ada yang berubah.';
+
+  @override
+  String get memoryChatUnchanged => 'Baik, tidak ada yang berubah.';
+
+  @override
+  String get memoryChatForget => 'Lupakan';
+
+  @override
+  String get memoryChatChange => 'Ubah';
+
+  @override
   String get settingsMentorSaveButton => 'Pilih gaya';
 
   @override

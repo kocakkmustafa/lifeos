@@ -6533,6 +6533,46 @@ class AppLocalizationsPl extends AppLocalizations {
       'Wyuczone z Twoich wpisów · w pamięci, możesz to tu usunąć';
 
   @override
+  String get memoryChatKnowsNothing =>
+      'Nie dowiedziałem się jeszcze niczego o tobie.';
+
+  @override
+  String get memoryChatKnows => 'Oto, co o tobie wiem:';
+
+  @override
+  String memoryChatForgetAsk(String fact) {
+    return 'Zapomnieć to? „$fact”';
+  }
+
+  @override
+  String memoryChatCorrectAsk(String fact, String words) {
+    return 'Zmienić „$fact” na „$words”?';
+  }
+
+  @override
+  String get memoryChatChoose => 'Pasuje kilka rzeczy. Którą masz na myśli?';
+
+  @override
+  String get memoryChatDone =>
+      'Gotowe. Zmiana jest widoczna na ekranie pamięci.';
+
+  @override
+  String get memoryChatNotFound =>
+      'Nic, co wiem, nie pasuje do tych słów. Nic się nie zmieniło.';
+
+  @override
+  String get memoryChatFailed => 'Nie udało się zapisać. Nic się nie zmieniło.';
+
+  @override
+  String get memoryChatUnchanged => 'Dobrze, nic się nie zmieniło.';
+
+  @override
+  String get memoryChatForget => 'Zapomnij';
+
+  @override
+  String get memoryChatChange => 'Zmień';
+
+  @override
   String get settingsMentorSaveButton => 'Wybierz styl';
 
   @override
