@@ -17569,4 +17569,1005 @@ class AppLocalizationsId extends AppLocalizations {
     );
     return 'Sumber: $_temp0';
   }
+
+  @override
+  String get lifeTextFinTransactions => 'Transaksi';
+
+  @override
+  String get lifeTextFinUpcomingTitle => 'Pembayaran mendatang';
+
+  @override
+  String get lifeTextFinTxDetailTitle => 'Transaksi';
+
+  @override
+  String get lifeTextFinLoadError => 'Tidak dapat dimuat.';
+
+  @override
+  String get lifeTextFinSectionsLabel => 'Bagian';
+
+  @override
+  String get lifeTextFinRulesRow => 'Aturan kategori';
+
+  @override
+  String get lifeTextFinCashflowRow => 'Arus kas';
+
+  @override
+  String get lifeTextFinRemaining => 'Sisa';
+
+  @override
+  String get lifeTextFinOver => 'Lebih';
+
+  @override
+  String lifeTextFinMonthRemaining(String month) {
+    return '$month · sisa';
+  }
+
+  @override
+  String get lifeTextFinLastMonthSameDay => 'Bulan lalu, hari yang sama';
+
+  @override
+  String lifeTextFinLessThanLast(String amount) {
+    return '↓ $amount lebih sedikit dari bulan lalu sejauh ini';
+  }
+
+  @override
+  String lifeTextFinMoreThanLast(String amount) {
+    return '↑ $amount lebih banyak dari bulan lalu sejauh ini';
+  }
+
+  @override
+  String get lifeTextFinNoMonthActivity => 'Belum ada aktivitas bulan ini.';
+
+  @override
+  String get lifeTextFinDueTitle => 'Jatuh tempo sekarang';
+
+  @override
+  String lifeTextFinDueLogged(String title) {
+    return '$title telah dicatat.';
+  }
+
+  @override
+  String get lifeTextFinGoalsSection => 'Target tabungan dan investasi';
+
+  @override
+  String get lifeTextFinNoGoals => 'Belum ada target.';
+
+  @override
+  String lifeTextFinLastMonthHeader(String month, String total) {
+    return 'Bulan lalu · $month · $total';
+  }
+
+  @override
+  String get lifeTextFinReflectTag => 'Refleksi akhir pekan';
+
+  @override
+  String lifeTextFinReflectText(String total, String top) {
+    return 'Minggu ini kamu menghabiskan $total; porsi terbesar untuk $top.';
+  }
+
+  @override
+  String get lifeTextFinYesterday => 'Kemarin';
+
+  @override
+  String get lifeTextFinNoTxToday => 'Belum ada transaksi hari ini.';
+
+  @override
+  String lifeTextFinUpcomingHeader(String total) {
+    return 'Pembayaran mendatang · $total';
+  }
+
+  @override
+  String get lifeTextFinNoUpcoming =>
+      'Tidak ada pembayaran mendatang bulan ini.';
+
+  @override
+  String lifeTextFinRemainingPayments(String month) {
+    return '$month · pembayaran tersisa';
+  }
+
+  @override
+  String lifeTextFinPaymentsCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n pembayaran',
+      one: '1 pembayaran',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTextFinDueGroup => 'Jatuh tempo';
+
+  @override
+  String get lifeTextFinNoPayments => 'Belum ada pembayaran.';
+
+  @override
+  String lifeTextFinMonthRange(String month, int from, int to) {
+    return '$month · $from–$to';
+  }
+
+  @override
+  String lifeTextFinNetLine(String income, String rest) {
+    return 'Pemasukan $income · sisa $rest';
+  }
+
+  @override
+  String get lifeTextFinNoTxMonth => 'Belum ada transaksi bulan ini.';
+
+  @override
+  String get lifeTextFinBudgetImpact => 'Dampak ke anggaran';
+
+  @override
+  String lifeTextFinBudgetLeft(String amount) {
+    return 'Sisa $amount bulan ini';
+  }
+
+  @override
+  String lifeTextFinBudgetOverBy(String amount) {
+    return 'Lebih $amount';
+  }
+
+  @override
+  String lifeTextFinBudgetMonth(String month) {
+    return 'Anggaran $month';
+  }
+
+  @override
+  String lifeTextFinBudgetOfLimit(String limit) {
+    return 'dari $limit';
+  }
+
+  @override
+  String lifeTextFinBudgetSpentPct(int pct, int day, int dayPct) {
+    return '$pct% terpakai · hari ke-$day dalam bulan ($dayPct%)';
+  }
+
+  @override
+  String lifeTextFinBudgetOverText(String cat, String amount) {
+    return '$cat melebihi anggaran sebesar $amount.';
+  }
+
+  @override
+  String get lifeTextFinNoBudgets => 'Belum ada anggaran.';
+
+  @override
+  String get lifeTextFinMethodFlat => 'Batas tetap';
+
+  @override
+  String get lifeTextFinMethod503020 => '50/30/20';
+
+  @override
+  String get lifeTextFinMethodLabel => 'Metode anggaran';
+
+  @override
+  String get lifeTextFinNoIncomeNote =>
+      'Belum ada pemasukan tercatat bulan ini; target tidak dapat dihitung.';
+
+  @override
+  String get lifeTextFinAllAssigned => 'Seluruh pemasukan sudah dialokasikan.';
+
+  @override
+  String lifeTextFinUnassigned(String amount) {
+    return 'Belum dialokasikan: $amount';
+  }
+
+  @override
+  String lifeTextFinOverAssigned(String amount) {
+    return 'Alokasi berlebih $amount';
+  }
+
+  @override
+  String lifeTextFinOverPctLine(int pct, String amount) {
+    return '↑ $pct% · lebih $amount';
+  }
+
+  @override
+  String lifeTextFinPctLine(int pct) {
+    return '$pct%';
+  }
+
+  @override
+  String lifeTextFinWeekShort(int n) {
+    return 'mg$n';
+  }
+
+  @override
+  String get lifeTextFinTopMerchants => 'Terbanyak';
+
+  @override
+  String lifeTextFinPurchases(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n pembelian',
+      one: '1 pembelian',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lifeTextFinWeeklyChart(String cat) {
+    return 'Grafik pengeluaran mingguan $cat';
+  }
+
+  @override
+  String get lifeTextFinNoCategoryTx =>
+      'Tidak ada transaksi di kategori ini bulan ini.';
+
+  @override
+  String get lifeTextFinTotalGoalProgress => 'Total kemajuan target';
+
+  @override
+  String lifeTextFinGoalsAvg(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Rata-rata $n target',
+      one: 'Rata-rata 1 target',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTextFinEtaDone => 'Target tercapai.';
+
+  @override
+  String lifeTextFinEtaAt(String when) {
+    return 'Dengan laju ini, selesai sekitar $when';
+  }
+
+  @override
+  String get lifeTextFinEtaNone =>
+      'Tidak ada setoran bulanan; tidak ada perkiraan.';
+
+  @override
+  String get lifeTextFinEstimatedEnd => 'Perkiraan selesai';
+
+  @override
+  String get lifeTextFinTargetDate => 'Tanggal target';
+
+  @override
+  String get lifeTextFinNeededPerMonth =>
+      'Dibutuhkan per bulan untuk mencapai tanggal';
+
+  @override
+  String lifeTextFinAssetsCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n aset',
+      one: '1 aset',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTextFinAllocation => 'Alokasi';
+
+  @override
+  String get lifeTextFinHoldings => 'Kepemilikan';
+
+  @override
+  String get lifeTextFinNoAssets => 'Belum ada aset.';
+
+  @override
+  String get lifeTextFinShare => 'Porsi dari portofolio';
+
+  @override
+  String get lifeTextFinQuantity => 'Jumlah';
+
+  @override
+  String get lifeTextFinAvgCost => 'Biaya rata-rata';
+
+  @override
+  String get lifeTextFinTotalCost => 'Total biaya';
+
+  @override
+  String get lifeTextFinVsCost => 'Dibanding biaya';
+
+  @override
+  String get lifeTextFinPricesDelayed => 'Harga mungkin tertunda.';
+
+  @override
+  String get lifeTextFinValuesUserEntered =>
+      'Nilai didasarkan pada yang kamu masukkan.';
+
+  @override
+  String get lifeTextFinMonthlyTotal => 'Total bulanan (perkiraan)';
+
+  @override
+  String lifeTextFinSubsSummary(int n, String yearly) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n langganan · ≈ $yearly per tahun',
+      one: '1 langganan · ≈ $yearly per tahun',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTextFinNoSubs => 'Belum ada langganan.';
+
+  @override
+  String get lifeTextFinDueBadge => 'Jatuh tempo';
+
+  @override
+  String lifeTextFinNextCharge(String date) {
+    return 'berikutnya: $date';
+  }
+
+  @override
+  String get lifeTextFinPerMonth => '/bln';
+
+  @override
+  String get lifeTextFinPerYear => '/thn';
+
+  @override
+  String get lifeTextFinanceRecordTitle => 'Catatan keuangan';
+
+  @override
+  String get lifeTextFinanceRecordTag => 'Cara menambahkan';
+
+  @override
+  String get lifeTextFinanceRecordHow =>
+      'Tulis pengeluaran atau pemasukanmu di obrolan, misalnya “Belanja 640 untuk bahan makanan”. Kamu bisa menambahkan foto struk dengan tombol + di obrolan.';
+
+  @override
+  String get lifeTextFinanceRecordPendingTitle => 'Catatan belum selesai';
+
+  @override
+  String get lifeTextFinanceRecordPendingNote =>
+      'Catatan sebelumnya mungkin belum selesai. Lanjutkan untuk menyelesaikannya.';
+
+  @override
+  String get lifeTextFinanceRecordResume => 'Selesaikan catatan';
+
+  @override
+  String get lifeTextFinanceRulesScreenTitle => 'Aturan kategori';
+
+  @override
+  String get lifeTextFinanceRulesIntro =>
+      'Jika transaksi cocok dengan aturan, transaksi itu otomatis masuk ke kategori tersebut. Aturan diperiksa berurutan; yang pertama cocok menang.';
+
+  @override
+  String lifeTextFinanceRulesActiveCount(int active, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$active dari $total aturan aktif',
+      one: '$active dari 1 aturan aktif',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTextFinanceRulesEmpty => 'Belum ada aturan.';
+
+  @override
+  String get lifeTextFinanceRulesOpContains => 'mengandung';
+
+  @override
+  String get lifeTextFinanceRulesOpEquals => 'sama dengan';
+
+  @override
+  String get lifeTextFinanceRulesOpStartsWith => 'diawali dengan';
+
+  @override
+  String get lifeTextFinanceRulesClearsCategory => 'menghapus kategori';
+
+  @override
+  String lifeTextFinanceRulesPriority(int p) {
+    return 'prioritas $p';
+  }
+
+  @override
+  String get lifeTextCashflowScreenTitle => 'Arus kas';
+
+  @override
+  String get lifeTextCashflowBeta => 'Uji coba';
+
+  @override
+  String get lifeTextCashflowWeeklyOutTitle => 'Pengeluaran mingguan';
+
+  @override
+  String lifeTextCashflowWeekLabel(int n) {
+    return 'mg $n';
+  }
+
+  @override
+  String lifeTextCashflowChartSemantics(String summary) {
+    return 'Grafik batang perkiraan pengeluaran mingguan. $summary';
+  }
+
+  @override
+  String lifeTextCashflowInsightPeak(int week, String amount) {
+    return 'Perkiraan pengeluaran tertinggi ada di minggu ke-$week: $amount.';
+  }
+
+  @override
+  String get lifeTextAssetsHeroLabel => 'Asetmu';
+
+  @override
+  String lifeTextAssetsUpcomingJobs(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n tugas mendatang',
+      one: '1 tugas mendatang',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTextAssetsNoUpcoming => 'Tidak ada tugas mendatang';
+
+  @override
+  String get lifeTextAssetsEmptyNeutral => 'Belum ada aset.';
+
+  @override
+  String lifeTextAssetsDueCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n tugas',
+      one: '1 tugas',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTextAssetsKvPurchaseDate => 'Dibeli';
+
+  @override
+  String get lifeTextAssetsKvPurchaseCost => 'Biaya pembelian';
+
+  @override
+  String get lifeTextAssetsKvWarranty => 'Garansi berakhir';
+
+  @override
+  String get lifeTextAssetsKvSerial => 'No. seri';
+
+  @override
+  String get lifeTextAssetsKvMileage => 'Jarak tempuh';
+
+  @override
+  String get lifeTextAssetsInFinance => 'Dicatat di Keuangan';
+
+  @override
+  String get lifeTextAssetsNotFound => 'Aset tidak ditemukan.';
+
+  @override
+  String get lifeTextAssetsGateTitle => 'Menambah dan mengubah aset';
+
+  @override
+  String get lifeTextAssetsGateBody =>
+      'Aset tidak ditambah atau diubah di layar ini. Kamu hanya melihatnya di sini; jika ada pertanyaan, tanyakan di obrolan.';
+
+  @override
+  String get lifeTextLifeCenterHeroLabel => 'Keselarasan harian · hari ini';
+
+  @override
+  String get lifeTextLifeCenterEntriesTitle => 'Catatan hari ini';
+
+  @override
+  String get lifeTextLifeCenterEntriesEmpty =>
+      'Tidak ada catatan untuk hari ini.';
+
+  @override
+  String lifeTextLifeCenterEntryCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n catatan',
+      one: '1 catatan',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lifeTextSearchResultCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n hasil',
+      one: '1 hasil',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTextCatIntro => 'Cara catatanmu disimpan.';
+
+  @override
+  String get lifeTextCatEmpty => 'Belum ada kategori.';
+
+  @override
+  String get lifeTextCatNoMatch => 'Tidak ada kategori yang cocok.';
+
+  @override
+  String get lifeTextCatLoadFailed => 'Tidak dapat memuat kategori.';
+
+  @override
+  String lifeTextCatArchivedCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n kategori',
+      one: '1 kategori',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTextCatNotFound => 'Kategori tidak ditemukan.';
+
+  @override
+  String get lifeTextCatDelete => 'Hapus kategori';
+
+  @override
+  String lifeTextCatRangeDays(int d) {
+    return '$d h';
+  }
+
+  @override
+  String get lifeTextArchivedIntro =>
+      'Kategori yang diarsipkan disembunyikan; catatan lamanya tetap ada.';
+
+  @override
+  String get lifeTextArchivedEmpty => 'Tidak ada kategori yang diarsipkan.';
+
+  @override
+  String get lifeTextTrkIntro => 'Yang kamu lacak dan targetmu.';
+
+  @override
+  String lifeTextTrkPinned(int n, int max) {
+    return 'Disematkan · $n / $max';
+  }
+
+  @override
+  String get lifeTextTrkMenu => 'Opsi';
+
+  @override
+  String get lifeTextTrkDeletedTitle => 'Catatan yang dihapus';
+
+  @override
+  String get lifeTextTrkDeletedEmpty => 'Tidak ada catatan yang dihapus.';
+
+  @override
+  String get lifeTextTrkTarget => 'Target';
+
+  @override
+  String get lifeTextTrkLoadFailed => 'Tidak dapat memuat catatan.';
+
+  @override
+  String get lifeTextEduWeekLabel => 'Minggu ini · belajar';
+
+  @override
+  String get lifeTextEduWeekChartLabel =>
+      '7 hari terakhir · menit belajar per hari';
+
+  @override
+  String get lifeTextEduWeekHint =>
+      'Total mingguan dan pembagian hariannya terbentuk di sini saat kamu mencatat belajar.';
+
+  @override
+  String get lifeTextEduTodayTitle => 'Belajar hari ini';
+
+  @override
+  String get lifeTextEduTodayEmpty => 'Belum ada belajar tercatat hari ini.';
+
+  @override
+  String lifeTextEduTodayTotal(String duration) {
+    return 'Total hari ini $duration';
+  }
+
+  @override
+  String get lifeTextEduMoreTitle => 'Alat belajar';
+
+  @override
+  String get lifeTextEduNavPlan => 'Rencana mingguan';
+
+  @override
+  String get lifeTextEduNavAnalytics => 'Analitik';
+
+  @override
+  String get lifeTextEduLoadError => 'Tidak dapat memuat data.';
+
+  @override
+  String get lifeTextEduCoursesEmpty => 'Belum ada kursus.';
+
+  @override
+  String get lifeTextEduBooksEmpty => 'Belum ada buku.';
+
+  @override
+  String lifeTextEduCoursesSummary(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Berjalan · $n kursus',
+      one: 'Berjalan · 1 kursus',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lifeTextEduBooksSummary(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Dibaca · $n buku',
+      one: 'Dibaca · 1 buku',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTextEduTypeOnline => 'Kursus online';
+
+  @override
+  String get lifeTextEduTypeSelfStudy => 'Belajar mandiri';
+
+  @override
+  String get lifeTextEduFocusNoCourses =>
+      'Belum ada mata pelajaran untuk mencatat waktu fokus. Tambahkan catatan belajar dengan nama mata pelajaran di obrolan, lalu kamu bisa memilihnya di sini.';
+
+  @override
+  String lifeTextEduFocusSessionDots(int done, int total) {
+    return '$done dari $total ronde selesai';
+  }
+
+  @override
+  String lifeTextEduDays(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n hari',
+      one: '1 hari',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTextEduPlanTitle => 'Rencana mingguan';
+
+  @override
+  String lifeTextEduPlanCourseCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Belajar terencana di $n kursus',
+      one: 'Belajar terencana di 1 kursus',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTextEduPlanEmpty =>
+      'Tidak ada rencana mingguan yang tersimpan.';
+
+  @override
+  String lifeTextEduReviewVsPlan(String done, String planned) {
+    return '$done dipelajari dari $planned yang direncanakan';
+  }
+
+  @override
+  String lifeTextEduReviewNoPlan(String done) {
+    return '$done dipelajari · tanpa rencana minggu ini';
+  }
+
+  @override
+  String get lifeTextEduReviewStudied => 'Dipelajari';
+
+  @override
+  String get lifeTextEduReviewSubjects => 'Menurut mata pelajaran';
+
+  @override
+  String get lifeTextEduReviewEmpty => 'Belum ada belajar tercatat minggu ini.';
+
+  @override
+  String lifeTextEduSubjectOf(String done, String planned) {
+    return '$done / $planned';
+  }
+
+  @override
+  String get lifeTextEduSubjectReached => '↑ Target tercapai';
+
+  @override
+  String get lifeTextEduSubjectLow => '↓ Di bawah separuh target';
+
+  @override
+  String get lifeTextEduSubjectOnTrack => '→ Sesuai jalur';
+
+  @override
+  String get lifeTextEduAnalyticsTitle => 'Analitik belajar';
+
+  @override
+  String get lifeTextEduPremiumTag => 'Premium';
+
+  @override
+  String get lifeTextEduAnalyticsHeroLabel => '30 hari terakhir · belajar';
+
+  @override
+  String get lifeTextEduAnalyticsByWeekday =>
+      'Rata-rata per hari dalam seminggu (menit)';
+
+  @override
+  String lifeTextEduAnalyticsChartSummary(String detail) {
+    return 'Rata-rata menit belajar per hari dalam seminggu. $detail';
+  }
+
+  @override
+  String lifeTextEduAnalyticsBestDay(String day, int minutes) {
+    return 'Kamu paling banyak belajar pada hari $day, sekitar $minutes menit per hari.';
+  }
+
+  @override
+  String get lifeTextEduAnalyticsSubjects => 'Pembagian mata pelajaran';
+
+  @override
+  String get lifeTextEduAnalyticsEmpty =>
+      'Tidak ada belajar tercatat dalam 30 hari terakhir.';
+
+  @override
+  String get lifeTextEduHistoryHeatmap => 'Peta konsistensi';
+
+  @override
+  String lifeTextEduHistoryHeatSummary(int days, String top) {
+    return 'Belajar pada $days dari 90 hari terakhir; hari tersibuk: $top.';
+  }
+
+  @override
+  String get lifeTextEduHistoryRecentWeeks => 'Minggu terakhir';
+
+  @override
+  String get lifeTextEduHistoryRecentDays => 'Hari belajar terakhir';
+
+  @override
+  String get lifeTextEduHistoryYesterday => 'Kemarin';
+
+  @override
+  String get lifeTextEduHistoryEmpty => 'Belum ada belajar tercatat.';
+
+  @override
+  String get lifeTextEduRoutineTitle => 'Rutinitas mingguan';
+
+  @override
+  String get lifeTextEduRoutineNone =>
+      'Tidak ada rutinitas mingguan yang tersimpan.';
+
+  @override
+  String get lifeTextEduRoutineDayEmpty => 'Tidak ada blok untuk hari ini.';
+
+  @override
+  String get lifeTextStudyChatAdd => 'Tambah catatan belajar di obrolan';
+
+  @override
+  String get lifeTextProgramDaysSection => 'Hari';
+
+  @override
+  String get lifeTextProgramLoadFailed => 'Tidak dapat memuat program.';
+
+  @override
+  String get lifeTextProgramNoneTitle => 'Belum ada program';
+
+  @override
+  String get lifeTextProgramNoneNote => 'Tidak ada program yang tersedia.';
+
+  @override
+  String get lifeTextProgramChatNote =>
+      'Kamu bisa bertanya tentang program di obrolan.';
+
+  @override
+  String lifeTextProgramDuration(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days hari',
+      one: '1 hari',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lifeTextProgramDayOf(int day, int total) {
+    return 'Hari $day / $total';
+  }
+
+  @override
+  String lifeTextProgramDoneOf(int done, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$done/$total hari selesai',
+      one: '$done/1 hari selesai',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lifeTextProgramDayLabel(int day) {
+    return 'Hari $day';
+  }
+
+  @override
+  String lifeTextProgramWeekLetter(int week) {
+    return 'Minggu $week · Suratmu';
+  }
+
+  @override
+  String get lifeTextProgramStart => 'Mulai program';
+
+  @override
+  String get lifeTextProgramStartedTag => 'Dimulai';
+
+  @override
+  String get lifeTextProgramAbandon => 'Tinggalkan program';
+
+  @override
+  String get lifeTextProgramTodayDone => 'Hari ini selesai';
+
+  @override
+  String get lifeTextProgramFinishedTag => 'Selesai';
+
+  @override
+  String get lifeTextProgramStatusPending => 'menunggu';
+
+  @override
+  String lifeTextProgramStartedSnack(String name) {
+    return '“$name” dimulai.';
+  }
+
+  @override
+  String lifeTextProgramResumedSnack(String name) {
+    return '“$name” dilanjutkan.';
+  }
+
+  @override
+  String lifeTextProgramPausedSnack(String name) {
+    return '“$name” dijeda. Kamu bisa melanjutkan kapan saja.';
+  }
+
+  @override
+  String lifeTextProgramRestartedSnack(String name) {
+    return '“$name” dimulai ulang.';
+  }
+
+  @override
+  String lifeTextProgramStoppedSnack(String name) {
+    return '“$name” dihentikan.';
+  }
+
+  @override
+  String lifeTextProgramDayDoneSnack(int day) {
+    return 'Hari $day selesai.';
+  }
+
+  @override
+  String lifeTextProgramDayDoneRoutinesSnack(int day, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Hari $day selesai · $count rutinitas ditambahkan.',
+      one: 'Hari $day selesai · 1 rutinitas ditambahkan.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTextProgramAbandonTitle => 'Tinggalkan program?';
+
+  @override
+  String lifeTextProgramAbandonBody(String name) {
+    return '“$name” akan berhenti. Kemajuanmu tetap tersimpan dan kamu bisa memulai lagi.';
+  }
+
+  @override
+  String get lifeTextProgramAbandonConfirm => 'Tinggalkan';
+
+  @override
+  String lifeTextProgramPausedNote(String name) {
+    return '“$name” sedang dijeda. Saat dilanjutkan, program berlanjut dari tempat kamu berhenti.';
+  }
+
+  @override
+  String get lifeTextProgramRoutineAsk =>
+      'Program selesai. Kamu bisa bertanya di obrolan.';
+
+  @override
+  String lifeTextProgramSkippedDays(int missed) {
+    String _temp0 = intl.Intl.pluralLogic(
+      missed,
+      locale: localeName,
+      other: '$missed hari terlewat',
+      one: '1 hari terlewat',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lifeTextFinGoalsCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n target',
+      one: '1 target',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lifeTextFinGoalsMonthly(String monthly) {
+    return '$monthly per bulan';
+  }
+
+  @override
+  String get lifeTextAssetsNearestToday => 'Terdekat hari ini';
+
+  @override
+  String lifeTextAssetsNearestInDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Terdekat dalam $days hari',
+      one: 'Terdekat dalam 1 hari',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTextFinSeeAll => 'Lihat semua';
+
+  @override
+  String get lifeTextFinTypeTransfer => 'Transfer';
+
+  @override
+  String get lifeTextFinMethodZero => 'Berbasis nol';
+
+  @override
+  String get lifeTextFinanceRecordRetry => 'Coba lagi';
+
+  @override
+  String get lifeTextFinanceRulesOn => 'Aktif';
+
+  @override
+  String get lifeTextAssetsDetailInfo => 'Detail';
+
+  @override
+  String get lifeTextCatStateArchived => 'Diarsipkan';
+
+  @override
+  String get lifeTextCatEntryCount => 'Jumlah catatan';
+
+  @override
+  String get lifeTextTrkArchived => 'Diarsipkan';
+
+  @override
+  String get lifeTextTrkEmptyArchived =>
+      'Tidak ada pengukuran yang diarsipkan.';
+
+  @override
+  String get lifeTextTrkNoTarget => 'Tanpa target';
+
+  @override
+  String get lifeTextEduRetry => 'Coba lagi';
+
+  @override
+  String get lifeTextEduOngoing => 'Berjalan';
+
+  @override
+  String get lifeTextEduFinished => 'Selesai';
+
+  @override
+  String get lifeTextEduPlanCoursesLabel => 'Kursus';
+
+  @override
+  String get lifeTextEduReviewPlanned => 'Direncanakan';
+
+  @override
+  String get lifeTextEduAnalyticsStreak => 'Beruntun';
+
+  @override
+  String get lifeTextProgramActiveSection => 'Berjalan';
 }

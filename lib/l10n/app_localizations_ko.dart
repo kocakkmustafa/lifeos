@@ -17033,4 +17033,988 @@ class AppLocalizationsKo extends AppLocalizations {
     );
     return '출처: $_temp0';
   }
+
+  @override
+  String get lifeTextFinTransactions => '거래';
+
+  @override
+  String get lifeTextFinUpcomingTitle => '예정된 결제';
+
+  @override
+  String get lifeTextFinTxDetailTitle => '거래';
+
+  @override
+  String get lifeTextFinLoadError => '불러오지 못했습니다.';
+
+  @override
+  String get lifeTextFinSectionsLabel => '섹션';
+
+  @override
+  String get lifeTextFinRulesRow => '카테고리 규칙';
+
+  @override
+  String get lifeTextFinCashflowRow => '현금 흐름';
+
+  @override
+  String get lifeTextFinRemaining => '남음';
+
+  @override
+  String get lifeTextFinOver => '초과';
+
+  @override
+  String lifeTextFinMonthRemaining(String month) {
+    return '$month · 남음';
+  }
+
+  @override
+  String get lifeTextFinLastMonthSameDay => '지난달 같은 날';
+
+  @override
+  String lifeTextFinLessThanLast(String amount) {
+    return '↓ 지금까지 지난달보다 $amount 적음';
+  }
+
+  @override
+  String lifeTextFinMoreThanLast(String amount) {
+    return '↑ 지금까지 지난달보다 $amount 많음';
+  }
+
+  @override
+  String get lifeTextFinNoMonthActivity => '이번 달에는 아직 활동이 없습니다.';
+
+  @override
+  String get lifeTextFinDueTitle => '지금 만기';
+
+  @override
+  String lifeTextFinDueLogged(String title) {
+    return '$title을(를) 기록했습니다.';
+  }
+
+  @override
+  String get lifeTextFinGoalsSection => '저축 및 투자 목표';
+
+  @override
+  String get lifeTextFinNoGoals => '아직 목표가 없습니다.';
+
+  @override
+  String lifeTextFinLastMonthHeader(String month, String total) {
+    return '지난달 · $month · $total';
+  }
+
+  @override
+  String get lifeTextFinReflectTag => '주말 돌아보기';
+
+  @override
+  String lifeTextFinReflectText(String total, String top) {
+    return '이번 주에 $total을(를) 썼고, 가장 큰 비중은 $top였습니다.';
+  }
+
+  @override
+  String get lifeTextFinYesterday => '어제';
+
+  @override
+  String get lifeTextFinNoTxToday => '오늘은 아직 거래가 없습니다.';
+
+  @override
+  String lifeTextFinUpcomingHeader(String total) {
+    return '예정된 결제 · $total';
+  }
+
+  @override
+  String get lifeTextFinNoUpcoming => '이번 달에 예정된 결제가 없습니다.';
+
+  @override
+  String lifeTextFinRemainingPayments(String month) {
+    return '$month · 남은 결제';
+  }
+
+  @override
+  String lifeTextFinPaymentsCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '결제 $n건',
+      one: '결제 1건',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTextFinDueGroup => '만기';
+
+  @override
+  String get lifeTextFinNoPayments => '아직 결제가 없습니다.';
+
+  @override
+  String lifeTextFinMonthRange(String month, int from, int to) {
+    return '$month · $from~$to';
+  }
+
+  @override
+  String lifeTextFinNetLine(String income, String rest) {
+    return '수입 $income · 남음 $rest';
+  }
+
+  @override
+  String get lifeTextFinNoTxMonth => '이번 달에는 아직 거래가 없습니다.';
+
+  @override
+  String get lifeTextFinBudgetImpact => '예산에 미치는 영향';
+
+  @override
+  String lifeTextFinBudgetLeft(String amount) {
+    return '이번 달 $amount 남음';
+  }
+
+  @override
+  String lifeTextFinBudgetOverBy(String amount) {
+    return '$amount 초과';
+  }
+
+  @override
+  String lifeTextFinBudgetMonth(String month) {
+    return '$month 예산';
+  }
+
+  @override
+  String lifeTextFinBudgetOfLimit(String limit) {
+    return '한도 $limit';
+  }
+
+  @override
+  String lifeTextFinBudgetSpentPct(int pct, int day, int dayPct) {
+    return '$pct% 사용 · 이번 달 $day일째 ($dayPct%)';
+  }
+
+  @override
+  String lifeTextFinBudgetOverText(String cat, String amount) {
+    return '$cat이(가) 예산을 $amount 초과했습니다.';
+  }
+
+  @override
+  String get lifeTextFinNoBudgets => '아직 예산이 없습니다.';
+
+  @override
+  String get lifeTextFinMethodFlat => '고정 한도';
+
+  @override
+  String get lifeTextFinMethod503020 => '50/30/20';
+
+  @override
+  String get lifeTextFinMethodLabel => '예산 방식';
+
+  @override
+  String get lifeTextFinNoIncomeNote => '이번 달에 기록된 수입이 없어 목표를 계산할 수 없습니다.';
+
+  @override
+  String get lifeTextFinAllAssigned => '모든 수입이 배분되었습니다.';
+
+  @override
+  String lifeTextFinUnassigned(String amount) {
+    return '미배분: $amount';
+  }
+
+  @override
+  String lifeTextFinOverAssigned(String amount) {
+    return '$amount 초과 배분';
+  }
+
+  @override
+  String lifeTextFinOverPctLine(int pct, String amount) {
+    return '↑ $pct% · $amount 초과';
+  }
+
+  @override
+  String lifeTextFinPctLine(int pct) {
+    return '$pct%';
+  }
+
+  @override
+  String lifeTextFinWeekShort(int n) {
+    return '$n주';
+  }
+
+  @override
+  String get lifeTextFinTopMerchants => '가장 많은';
+
+  @override
+  String lifeTextFinPurchases(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '구매 $n건',
+      one: '구매 1건',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lifeTextFinWeeklyChart(String cat) {
+    return '$cat 주간 지출 차트';
+  }
+
+  @override
+  String get lifeTextFinNoCategoryTx => '이번 달 이 카테고리에는 거래가 없습니다.';
+
+  @override
+  String get lifeTextFinTotalGoalProgress => '목표 전체 진행률';
+
+  @override
+  String lifeTextFinGoalsAvg(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '목표 $n개 평균',
+      one: '목표 1개 평균',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTextFinEtaDone => '목표를 달성했습니다.';
+
+  @override
+  String lifeTextFinEtaAt(String when) {
+    return '이 속도라면 $when쯤 완료됩니다';
+  }
+
+  @override
+  String get lifeTextFinEtaNone => '월 납입액이 없어 예상할 수 없습니다.';
+
+  @override
+  String get lifeTextFinEstimatedEnd => '예상 완료';
+
+  @override
+  String get lifeTextFinTargetDate => '목표일';
+
+  @override
+  String get lifeTextFinNeededPerMonth => '기한을 맞추기 위한 월 필요액';
+
+  @override
+  String lifeTextFinAssetsCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '자산 $n개',
+      one: '자산 1개',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTextFinAllocation => '자산 배분';
+
+  @override
+  String get lifeTextFinHoldings => '보유 자산';
+
+  @override
+  String get lifeTextFinNoAssets => '아직 자산이 없습니다.';
+
+  @override
+  String get lifeTextFinShare => '포트폴리오 비중';
+
+  @override
+  String get lifeTextFinQuantity => '수량';
+
+  @override
+  String get lifeTextFinAvgCost => '평균 단가';
+
+  @override
+  String get lifeTextFinTotalCost => '총 비용';
+
+  @override
+  String get lifeTextFinVsCost => '비용 대비';
+
+  @override
+  String get lifeTextFinPricesDelayed => '가격이 지연될 수 있습니다.';
+
+  @override
+  String get lifeTextFinValuesUserEntered => '값은 직접 입력한 내용을 기준으로 합니다.';
+
+  @override
+  String get lifeTextFinMonthlyTotal => '월 합계(약)';
+
+  @override
+  String lifeTextFinSubsSummary(int n, String yearly) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '구독 $n개 · 연 ≈ $yearly',
+      one: '구독 1개 · 연 ≈ $yearly',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTextFinNoSubs => '아직 구독이 없습니다.';
+
+  @override
+  String get lifeTextFinDueBadge => '만기';
+
+  @override
+  String lifeTextFinNextCharge(String date) {
+    return '다음: $date';
+  }
+
+  @override
+  String get lifeTextFinPerMonth => '/월';
+
+  @override
+  String get lifeTextFinPerYear => '/년';
+
+  @override
+  String get lifeTextFinanceRecordTitle => '재무 기록';
+
+  @override
+  String get lifeTextFinanceRecordTag => '추가 방법';
+
+  @override
+  String get lifeTextFinanceRecordHow =>
+      '채팅에 지출이나 수입을 적어 보세요. 예: “장보는 데 640 썼어”. 채팅의 + 버튼으로 영수증 사진도 추가할 수 있습니다.';
+
+  @override
+  String get lifeTextFinanceRecordPendingTitle => '완료하지 않은 기록';
+
+  @override
+  String get lifeTextFinanceRecordPendingNote =>
+      '이전 기록이 완료되지 않았을 수 있습니다. 이어서 완료하세요.';
+
+  @override
+  String get lifeTextFinanceRecordResume => '기록 완료하기';
+
+  @override
+  String get lifeTextFinanceRulesScreenTitle => '카테고리 규칙';
+
+  @override
+  String get lifeTextFinanceRulesIntro =>
+      '거래가 규칙과 일치하면 자동으로 해당 카테고리에 들어갑니다. 규칙은 순서대로 확인하며, 처음 일치하는 규칙이 적용됩니다.';
+
+  @override
+  String lifeTextFinanceRulesActiveCount(int active, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '규칙 $total개 중 $active개가 켜져 있음',
+      one: '규칙 1개 중 $active개가 켜져 있음',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTextFinanceRulesEmpty => '아직 규칙이 없습니다.';
+
+  @override
+  String get lifeTextFinanceRulesOpContains => '포함';
+
+  @override
+  String get lifeTextFinanceRulesOpEquals => '일치';
+
+  @override
+  String get lifeTextFinanceRulesOpStartsWith => '(으)로 시작';
+
+  @override
+  String get lifeTextFinanceRulesClearsCategory => '카테고리를 지움';
+
+  @override
+  String lifeTextFinanceRulesPriority(int p) {
+    return '우선순위 $p';
+  }
+
+  @override
+  String get lifeTextCashflowScreenTitle => '현금 흐름';
+
+  @override
+  String get lifeTextCashflowBeta => '시험판';
+
+  @override
+  String get lifeTextCashflowWeeklyOutTitle => '주간 지출';
+
+  @override
+  String lifeTextCashflowWeekLabel(int n) {
+    return '$n주';
+  }
+
+  @override
+  String lifeTextCashflowChartSemantics(String summary) {
+    return '주간 예상 지출 막대 차트. $summary';
+  }
+
+  @override
+  String lifeTextCashflowInsightPeak(int week, String amount) {
+    return '예상 지출이 가장 많은 주는 $week주차로 $amount입니다.';
+  }
+
+  @override
+  String get lifeTextAssetsHeroLabel => '내 자산';
+
+  @override
+  String lifeTextAssetsUpcomingJobs(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '예정된 작업 $n개',
+      one: '예정된 작업 1개',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTextAssetsNoUpcoming => '예정된 작업 없음';
+
+  @override
+  String get lifeTextAssetsEmptyNeutral => '아직 자산이 없습니다.';
+
+  @override
+  String lifeTextAssetsDueCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '작업 $n개',
+      one: '작업 1개',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTextAssetsKvPurchaseDate => '구입일';
+
+  @override
+  String get lifeTextAssetsKvPurchaseCost => '구입 비용';
+
+  @override
+  String get lifeTextAssetsKvWarranty => '보증 만료';
+
+  @override
+  String get lifeTextAssetsKvSerial => '일련번호';
+
+  @override
+  String get lifeTextAssetsKvMileage => '주행 거리';
+
+  @override
+  String get lifeTextAssetsInFinance => '재무에 기록됨';
+
+  @override
+  String get lifeTextAssetsNotFound => '자산을 찾을 수 없습니다.';
+
+  @override
+  String get lifeTextAssetsGateTitle => '자산 추가 및 편집';
+
+  @override
+  String get lifeTextAssetsGateBody =>
+      '이 화면에서는 자산을 추가하거나 편집하지 않습니다. 여기서는 보기만 가능하며, 궁금한 점은 채팅에서 물어보세요.';
+
+  @override
+  String get lifeTextLifeCenterHeroLabel => '오늘의 일상 정렬';
+
+  @override
+  String get lifeTextLifeCenterEntriesTitle => '오늘의 기록';
+
+  @override
+  String get lifeTextLifeCenterEntriesEmpty => '오늘 기록이 없습니다.';
+
+  @override
+  String lifeTextLifeCenterEntryCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '기록 $n개',
+      one: '기록 1개',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lifeTextSearchResultCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '결과 $n개',
+      one: '결과 1개',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTextCatIntro => '기록이 정리되는 방식입니다.';
+
+  @override
+  String get lifeTextCatEmpty => '아직 카테고리가 없습니다.';
+
+  @override
+  String get lifeTextCatNoMatch => '일치하는 카테고리가 없습니다.';
+
+  @override
+  String get lifeTextCatLoadFailed => '카테고리를 불러오지 못했습니다.';
+
+  @override
+  String lifeTextCatArchivedCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '카테고리 $n개',
+      one: '카테고리 1개',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTextCatNotFound => '카테고리를 찾을 수 없습니다.';
+
+  @override
+  String get lifeTextCatDelete => '카테고리 삭제';
+
+  @override
+  String lifeTextCatRangeDays(int d) {
+    return '$d일';
+  }
+
+  @override
+  String get lifeTextArchivedIntro => '보관된 카테고리는 숨겨지며, 이전 기록은 그대로 유지됩니다.';
+
+  @override
+  String get lifeTextArchivedEmpty => '보관된 카테고리가 없습니다.';
+
+  @override
+  String get lifeTextTrkIntro => '추적하는 항목과 목표입니다.';
+
+  @override
+  String lifeTextTrkPinned(int n, int max) {
+    return '고정됨 · $n / $max';
+  }
+
+  @override
+  String get lifeTextTrkMenu => '옵션';
+
+  @override
+  String get lifeTextTrkDeletedTitle => '삭제된 기록';
+
+  @override
+  String get lifeTextTrkDeletedEmpty => '삭제된 기록이 없습니다.';
+
+  @override
+  String get lifeTextTrkTarget => '목표';
+
+  @override
+  String get lifeTextTrkLoadFailed => '기록을 불러오지 못했습니다.';
+
+  @override
+  String get lifeTextEduWeekLabel => '이번 주 · 공부';
+
+  @override
+  String get lifeTextEduWeekChartLabel => '최근 7일 · 하루 공부 시간(분)';
+
+  @override
+  String get lifeTextEduWeekHint => '공부를 기록하면 주간 합계와 일별 분포가 여기에 쌓입니다.';
+
+  @override
+  String get lifeTextEduTodayTitle => '오늘의 공부';
+
+  @override
+  String get lifeTextEduTodayEmpty => '오늘은 기록된 공부가 없습니다.';
+
+  @override
+  String lifeTextEduTodayTotal(String duration) {
+    return '오늘 합계 $duration';
+  }
+
+  @override
+  String get lifeTextEduMoreTitle => '학습 도구';
+
+  @override
+  String get lifeTextEduNavPlan => '주간 계획';
+
+  @override
+  String get lifeTextEduNavAnalytics => '분석';
+
+  @override
+  String get lifeTextEduLoadError => '데이터를 불러오지 못했습니다.';
+
+  @override
+  String get lifeTextEduCoursesEmpty => '아직 강좌가 없습니다.';
+
+  @override
+  String get lifeTextEduBooksEmpty => '아직 책이 없습니다.';
+
+  @override
+  String lifeTextEduCoursesSummary(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '진행 중 · 강좌 $n개',
+      one: '진행 중 · 강좌 1개',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lifeTextEduBooksSummary(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '읽는 중 · 책 $n권',
+      one: '읽는 중 · 책 1권',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTextEduTypeOnline => '온라인 강좌';
+
+  @override
+  String get lifeTextEduTypeSelfStudy => '독학';
+
+  @override
+  String get lifeTextEduFocusNoCourses =>
+      '집중 시간을 기록할 과목이 아직 없습니다. 채팅에서 과목 이름이 있는 공부 기록을 추가하면 여기서 고를 수 있습니다.';
+
+  @override
+  String lifeTextEduFocusSessionDots(int done, int total) {
+    return '$total회 중 $done회 완료';
+  }
+
+  @override
+  String lifeTextEduDays(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n일',
+      one: '1일',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTextEduPlanTitle => '주간 계획';
+
+  @override
+  String lifeTextEduPlanCourseCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '강좌 $n개에 공부 계획',
+      one: '강좌 1개에 공부 계획',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTextEduPlanEmpty => '저장된 주간 계획이 없습니다.';
+
+  @override
+  String lifeTextEduReviewVsPlan(String done, String planned) {
+    return '계획 $planned 중 $done 공부함';
+  }
+
+  @override
+  String lifeTextEduReviewNoPlan(String done) {
+    return '$done 공부함 · 이번 주 계획 없음';
+  }
+
+  @override
+  String get lifeTextEduReviewStudied => '공부함';
+
+  @override
+  String get lifeTextEduReviewSubjects => '과목별';
+
+  @override
+  String get lifeTextEduReviewEmpty => '이번 주에는 기록된 공부가 없습니다.';
+
+  @override
+  String lifeTextEduSubjectOf(String done, String planned) {
+    return '$done / $planned';
+  }
+
+  @override
+  String get lifeTextEduSubjectReached => '↑ 목표 달성';
+
+  @override
+  String get lifeTextEduSubjectLow => '↓ 목표의 절반 미만';
+
+  @override
+  String get lifeTextEduSubjectOnTrack => '→ 순조로움';
+
+  @override
+  String get lifeTextEduAnalyticsTitle => '공부 분석';
+
+  @override
+  String get lifeTextEduPremiumTag => 'Premium';
+
+  @override
+  String get lifeTextEduAnalyticsHeroLabel => '최근 30일 · 공부';
+
+  @override
+  String get lifeTextEduAnalyticsByWeekday => '요일별 평균(분)';
+
+  @override
+  String lifeTextEduAnalyticsChartSummary(String detail) {
+    return '요일별 평균 공부 시간(분). $detail';
+  }
+
+  @override
+  String lifeTextEduAnalyticsBestDay(String day, int minutes) {
+    return '$day에 가장 많이 공부하며, 하루 약 $minutes분입니다.';
+  }
+
+  @override
+  String get lifeTextEduAnalyticsSubjects => '과목별 비중';
+
+  @override
+  String get lifeTextEduAnalyticsEmpty => '최근 30일간 기록된 공부가 없습니다.';
+
+  @override
+  String get lifeTextEduHistoryHeatmap => '꾸준함 지도';
+
+  @override
+  String lifeTextEduHistoryHeatSummary(int days, String top) {
+    return '최근 90일 중 $days일 공부했고, 가장 바빴던 요일은 $top입니다.';
+  }
+
+  @override
+  String get lifeTextEduHistoryRecentWeeks => '최근 몇 주';
+
+  @override
+  String get lifeTextEduHistoryRecentDays => '최근 공부한 날';
+
+  @override
+  String get lifeTextEduHistoryYesterday => '어제';
+
+  @override
+  String get lifeTextEduHistoryEmpty => '아직 기록된 공부가 없습니다.';
+
+  @override
+  String get lifeTextEduRoutineTitle => '주간 루틴';
+
+  @override
+  String get lifeTextEduRoutineNone => '저장된 주간 루틴이 없습니다.';
+
+  @override
+  String get lifeTextEduRoutineDayEmpty => '이 날에는 블록이 없습니다.';
+
+  @override
+  String get lifeTextStudyChatAdd => '채팅에서 공부 기록 추가';
+
+  @override
+  String get lifeTextProgramDaysSection => '일정';
+
+  @override
+  String get lifeTextProgramLoadFailed => '프로그램을 불러오지 못했습니다.';
+
+  @override
+  String get lifeTextProgramNoneTitle => '아직 프로그램이 없습니다';
+
+  @override
+  String get lifeTextProgramNoneNote => '이용할 수 있는 프로그램이 없습니다.';
+
+  @override
+  String get lifeTextProgramChatNote => '프로그램에 대한 질문은 채팅에서 할 수 있습니다.';
+
+  @override
+  String lifeTextProgramDuration(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days일',
+      one: '1일',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lifeTextProgramDayOf(int day, int total) {
+    return '$day일째 / $total';
+  }
+
+  @override
+  String lifeTextProgramDoneOf(int done, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total일 중 $done일 완료',
+      one: '1일 중 $done일 완료',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lifeTextProgramDayLabel(int day) {
+    return '$day일째';
+  }
+
+  @override
+  String lifeTextProgramWeekLetter(int week) {
+    return '$week주차 · 나에게 온 편지';
+  }
+
+  @override
+  String get lifeTextProgramStart => '프로그램 시작';
+
+  @override
+  String get lifeTextProgramStartedTag => '시작됨';
+
+  @override
+  String get lifeTextProgramAbandon => '프로그램 그만두기';
+
+  @override
+  String get lifeTextProgramTodayDone => '오늘은 완료했습니다';
+
+  @override
+  String get lifeTextProgramFinishedTag => '완료됨';
+
+  @override
+  String get lifeTextProgramStatusPending => '대기 중';
+
+  @override
+  String lifeTextProgramStartedSnack(String name) {
+    return '“$name”을(를) 시작했습니다.';
+  }
+
+  @override
+  String lifeTextProgramResumedSnack(String name) {
+    return '“$name”을(를) 다시 시작했습니다.';
+  }
+
+  @override
+  String lifeTextProgramPausedSnack(String name) {
+    return '“$name”을(를) 일시중지했습니다. 언제든 다시 시작할 수 있습니다.';
+  }
+
+  @override
+  String lifeTextProgramRestartedSnack(String name) {
+    return '“$name”을(를) 다시 시작했습니다.';
+  }
+
+  @override
+  String lifeTextProgramStoppedSnack(String name) {
+    return '“$name”을(를) 중단했습니다.';
+  }
+
+  @override
+  String lifeTextProgramDayDoneSnack(int day) {
+    return '$day일째를 완료했습니다.';
+  }
+
+  @override
+  String lifeTextProgramDayDoneRoutinesSnack(int day, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$day일째 완료 · 루틴 $count개를 추가했습니다.',
+      one: '$day일째 완료 · 루틴 1개를 추가했습니다.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTextProgramAbandonTitle => '프로그램을 그만둘까요?';
+
+  @override
+  String lifeTextProgramAbandonBody(String name) {
+    return '“$name”이(가) 중단됩니다. 진행 상황은 유지되며 다시 시작할 수 있습니다.';
+  }
+
+  @override
+  String get lifeTextProgramAbandonConfirm => '그만두기';
+
+  @override
+  String lifeTextProgramPausedNote(String name) {
+    return '“$name”이(가) 일시중지되었습니다. 다시 시작하면 멈춘 곳부터 이어집니다.';
+  }
+
+  @override
+  String get lifeTextProgramRoutineAsk => '프로그램이 끝났습니다. 채팅에서 질문할 수 있습니다.';
+
+  @override
+  String lifeTextProgramSkippedDays(int missed) {
+    String _temp0 = intl.Intl.pluralLogic(
+      missed,
+      locale: localeName,
+      other: '$missed일 건너뜀',
+      one: '1일 건너뜀',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lifeTextFinGoalsCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '목표 $n개',
+      one: '목표 1개',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lifeTextFinGoalsMonthly(String monthly) {
+    return '월 $monthly';
+  }
+
+  @override
+  String get lifeTextAssetsNearestToday => '가장 가까운 것은 오늘입니다';
+
+  @override
+  String lifeTextAssetsNearestInDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '가장 가까운 것은 $days일 후입니다',
+      one: '가장 가까운 것은 1일 후입니다',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTextFinSeeAll => '모두 보기';
+
+  @override
+  String get lifeTextFinTypeTransfer => '이체';
+
+  @override
+  String get lifeTextFinMethodZero => '제로 베이스';
+
+  @override
+  String get lifeTextFinanceRecordRetry => '다시 시도';
+
+  @override
+  String get lifeTextFinanceRulesOn => '켜짐';
+
+  @override
+  String get lifeTextAssetsDetailInfo => '상세';
+
+  @override
+  String get lifeTextCatStateArchived => '보관됨';
+
+  @override
+  String get lifeTextCatEntryCount => '기록 수';
+
+  @override
+  String get lifeTextTrkArchived => '보관됨';
+
+  @override
+  String get lifeTextTrkEmptyArchived => '보관된 측정이 없습니다.';
+
+  @override
+  String get lifeTextTrkNoTarget => '목표 없음';
+
+  @override
+  String get lifeTextEduRetry => '다시 시도';
+
+  @override
+  String get lifeTextEduOngoing => '진행 중';
+
+  @override
+  String get lifeTextEduFinished => '완료됨';
+
+  @override
+  String get lifeTextEduPlanCoursesLabel => '강좌';
+
+  @override
+  String get lifeTextEduReviewPlanned => '계획';
+
+  @override
+  String get lifeTextEduAnalyticsStreak => '연속 일수';
+
+  @override
+  String get lifeTextProgramActiveSection => '진행 중';
 }

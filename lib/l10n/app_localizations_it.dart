@@ -17681,4 +17681,1003 @@ class AppLocalizationsIt extends AppLocalizations {
     );
     return 'Fonti: $_temp0';
   }
+
+  @override
+  String get lifeTextFinTransactions => 'Movimenti';
+
+  @override
+  String get lifeTextFinUpcomingTitle => 'Prossimi pagamenti';
+
+  @override
+  String get lifeTextFinTxDetailTitle => 'Movimento';
+
+  @override
+  String get lifeTextFinLoadError => 'Impossibile caricare.';
+
+  @override
+  String get lifeTextFinSectionsLabel => 'Sezioni';
+
+  @override
+  String get lifeTextFinRulesRow => 'Regole delle categorie';
+
+  @override
+  String get lifeTextFinCashflowRow => 'Flusso di cassa';
+
+  @override
+  String get lifeTextFinRemaining => 'Rimanente';
+
+  @override
+  String get lifeTextFinOver => 'Superato';
+
+  @override
+  String lifeTextFinMonthRemaining(String month) {
+    return '$month · rimanente';
+  }
+
+  @override
+  String get lifeTextFinLastMonthSameDay => 'Il mese scorso, stesso giorno';
+
+  @override
+  String lifeTextFinLessThanLast(String amount) {
+    return '↓ $amount in meno rispetto al mese scorso finora';
+  }
+
+  @override
+  String lifeTextFinMoreThanLast(String amount) {
+    return '↑ $amount in più rispetto al mese scorso finora';
+  }
+
+  @override
+  String get lifeTextFinNoMonthActivity =>
+      'Ancora nessuna attività questo mese.';
+
+  @override
+  String get lifeTextFinDueTitle => 'In scadenza ora';
+
+  @override
+  String lifeTextFinDueLogged(String title) {
+    return '$title è stato registrato.';
+  }
+
+  @override
+  String get lifeTextFinGoalsSection => 'Obiettivi di risparmio e investimento';
+
+  @override
+  String get lifeTextFinNoGoals => 'Ancora nessun obiettivo.';
+
+  @override
+  String lifeTextFinLastMonthHeader(String month, String total) {
+    return 'Mese scorso · $month · $total';
+  }
+
+  @override
+  String get lifeTextFinReflectTag => 'Riflessione del weekend';
+
+  @override
+  String lifeTextFinReflectText(String total, String top) {
+    return 'Questa settimana hai speso $total; la quota maggiore è andata a $top.';
+  }
+
+  @override
+  String get lifeTextFinYesterday => 'Ieri';
+
+  @override
+  String get lifeTextFinNoTxToday => 'Ancora nessun movimento oggi.';
+
+  @override
+  String lifeTextFinUpcomingHeader(String total) {
+    return 'Prossimi pagamenti · $total';
+  }
+
+  @override
+  String get lifeTextFinNoUpcoming => 'Nessun pagamento in arrivo questo mese.';
+
+  @override
+  String lifeTextFinRemainingPayments(String month) {
+    return '$month · pagamenti rimasti';
+  }
+
+  @override
+  String lifeTextFinPaymentsCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n pagamenti',
+      one: '1 pagamento',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTextFinDueGroup => 'In scadenza';
+
+  @override
+  String get lifeTextFinNoPayments => 'Ancora nessun pagamento.';
+
+  @override
+  String lifeTextFinMonthRange(String month, int from, int to) {
+    return '$month · $from–$to';
+  }
+
+  @override
+  String lifeTextFinNetLine(String income, String rest) {
+    return 'Entrate $income · restano $rest';
+  }
+
+  @override
+  String get lifeTextFinNoTxMonth => 'Ancora nessun movimento questo mese.';
+
+  @override
+  String get lifeTextFinBudgetImpact => 'Effetto sul budget';
+
+  @override
+  String lifeTextFinBudgetLeft(String amount) {
+    return 'Restano $amount questo mese';
+  }
+
+  @override
+  String lifeTextFinBudgetOverBy(String amount) {
+    return 'Superato di $amount';
+  }
+
+  @override
+  String lifeTextFinBudgetMonth(String month) {
+    return 'Budget di $month';
+  }
+
+  @override
+  String lifeTextFinBudgetOfLimit(String limit) {
+    return 'su $limit';
+  }
+
+  @override
+  String lifeTextFinBudgetSpentPct(int pct, int day, int dayPct) {
+    return '$pct% speso · giorno $day del mese ($dayPct%)';
+  }
+
+  @override
+  String lifeTextFinBudgetOverText(String cat, String amount) {
+    return '$cat supera il budget di $amount.';
+  }
+
+  @override
+  String get lifeTextFinNoBudgets => 'Ancora nessun budget.';
+
+  @override
+  String get lifeTextFinMethodFlat => 'Limiti fissi';
+
+  @override
+  String get lifeTextFinMethod503020 => '50/30/20';
+
+  @override
+  String get lifeTextFinMethodLabel => 'Metodo di budget';
+
+  @override
+  String get lifeTextFinNoIncomeNote =>
+      'Nessuna entrata registrata questo mese; non si può calcolare un obiettivo.';
+
+  @override
+  String get lifeTextFinAllAssigned => 'Tutte le entrate sono assegnate.';
+
+  @override
+  String lifeTextFinUnassigned(String amount) {
+    return 'Non assegnato: $amount';
+  }
+
+  @override
+  String lifeTextFinOverAssigned(String amount) {
+    return 'Assegnato in eccesso di $amount';
+  }
+
+  @override
+  String lifeTextFinOverPctLine(int pct, String amount) {
+    return '↑ $pct% · $amount in più';
+  }
+
+  @override
+  String lifeTextFinPctLine(int pct) {
+    return '$pct%';
+  }
+
+  @override
+  String lifeTextFinWeekShort(int n) {
+    return 's$n';
+  }
+
+  @override
+  String get lifeTextFinTopMerchants => 'Più';
+
+  @override
+  String lifeTextFinPurchases(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n acquisti',
+      one: '1 acquisto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lifeTextFinWeeklyChart(String cat) {
+    return 'Grafico della spesa settimanale: $cat';
+  }
+
+  @override
+  String get lifeTextFinNoCategoryTx =>
+      'Nessun movimento in questa categoria questo mese.';
+
+  @override
+  String get lifeTextFinTotalGoalProgress =>
+      'Avanzamento totale degli obiettivi';
+
+  @override
+  String lifeTextFinGoalsAvg(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Media di $n obiettivi',
+      one: 'Media di 1 obiettivo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTextFinEtaDone => 'Obiettivo raggiunto.';
+
+  @override
+  String lifeTextFinEtaAt(String when) {
+    return 'Con questo ritmo, completato intorno a $when';
+  }
+
+  @override
+  String get lifeTextFinEtaNone => 'Nessun versamento mensile; nessuna stima.';
+
+  @override
+  String get lifeTextFinEstimatedEnd => 'Fine stimata';
+
+  @override
+  String get lifeTextFinTargetDate => 'Data obiettivo';
+
+  @override
+  String get lifeTextFinNeededPerMonth =>
+      'Necessario al mese per rispettare la data';
+
+  @override
+  String lifeTextFinAssetsCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n beni',
+      one: '1 bene',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTextFinAllocation => 'Allocazione';
+
+  @override
+  String get lifeTextFinHoldings => 'Posizioni';
+
+  @override
+  String get lifeTextFinNoAssets => 'Ancora nessun bene.';
+
+  @override
+  String get lifeTextFinShare => 'Quota del portafoglio';
+
+  @override
+  String get lifeTextFinQuantity => 'Quantità';
+
+  @override
+  String get lifeTextFinAvgCost => 'Costo medio';
+
+  @override
+  String get lifeTextFinTotalCost => 'Costo totale';
+
+  @override
+  String get lifeTextFinVsCost => 'Rispetto al costo';
+
+  @override
+  String get lifeTextFinPricesDelayed => 'I prezzi possono essere in ritardo.';
+
+  @override
+  String get lifeTextFinValuesUserEntered =>
+      'I valori si basano su quanto hai inserito.';
+
+  @override
+  String get lifeTextFinMonthlyTotal => 'Totale mensile (circa)';
+
+  @override
+  String lifeTextFinSubsSummary(int n, String yearly) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n abbonamenti · ≈ $yearly all\'anno',
+      one: '1 abbonamento · ≈ $yearly all\'anno',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTextFinNoSubs => 'Ancora nessun abbonamento.';
+
+  @override
+  String get lifeTextFinDueBadge => 'In scadenza';
+
+  @override
+  String lifeTextFinNextCharge(String date) {
+    return 'prossimo: $date';
+  }
+
+  @override
+  String get lifeTextFinPerMonth => '/mese';
+
+  @override
+  String get lifeTextFinPerYear => '/anno';
+
+  @override
+  String get lifeTextFinanceRecordTitle => 'Voce finanziaria';
+
+  @override
+  String get lifeTextFinanceRecordTag => 'Come aggiungere';
+
+  @override
+  String get lifeTextFinanceRecordHow =>
+      'Scrivi la tua spesa o entrata in chat, ad esempio «Speso 640 per la spesa». Puoi aggiungere la foto dello scontrino con il pulsante + nella chat.';
+
+  @override
+  String get lifeTextFinanceRecordPendingTitle => 'Voci non completate';
+
+  @override
+  String get lifeTextFinanceRecordPendingNote =>
+      'Una voce precedente potrebbe essere incompleta. Continua per completarla.';
+
+  @override
+  String get lifeTextFinanceRecordResume => 'Completa la voce';
+
+  @override
+  String get lifeTextFinanceRulesScreenTitle => 'Regole delle categorie';
+
+  @override
+  String get lifeTextFinanceRulesIntro =>
+      'Quando un movimento corrisponde a una regola, finisce automaticamente in quella categoria. Le regole vengono controllate in ordine; vince la prima che corrisponde.';
+
+  @override
+  String lifeTextFinanceRulesActiveCount(int active, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$active regole su $total sono attive',
+      one: '$active regola su 1 è attiva',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTextFinanceRulesEmpty => 'Ancora nessuna regola.';
+
+  @override
+  String get lifeTextFinanceRulesOpContains => 'contiene';
+
+  @override
+  String get lifeTextFinanceRulesOpEquals => 'è uguale a';
+
+  @override
+  String get lifeTextFinanceRulesOpStartsWith => 'inizia con';
+
+  @override
+  String get lifeTextFinanceRulesClearsCategory => 'rimuove la categoria';
+
+  @override
+  String lifeTextFinanceRulesPriority(int p) {
+    return 'priorità $p';
+  }
+
+  @override
+  String get lifeTextCashflowScreenTitle => 'Flusso di cassa';
+
+  @override
+  String get lifeTextCashflowBeta => 'Prova';
+
+  @override
+  String get lifeTextCashflowWeeklyOutTitle => 'Uscite settimanali';
+
+  @override
+  String lifeTextCashflowWeekLabel(int n) {
+    return 'sett. $n';
+  }
+
+  @override
+  String lifeTextCashflowChartSemantics(String summary) {
+    return 'Grafico a colonne delle uscite settimanali previste. $summary';
+  }
+
+  @override
+  String lifeTextCashflowInsightPeak(int week, String amount) {
+    return 'Le uscite previste sono più alte nella settimana $week: $amount.';
+  }
+
+  @override
+  String get lifeTextAssetsHeroLabel => 'I tuoi beni';
+
+  @override
+  String lifeTextAssetsUpcomingJobs(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n attività in arrivo',
+      one: '1 attività in arrivo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTextAssetsNoUpcoming => 'Nessuna attività in arrivo';
+
+  @override
+  String get lifeTextAssetsEmptyNeutral => 'Ancora nessun bene.';
+
+  @override
+  String lifeTextAssetsDueCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n attività',
+      one: '1 attività',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTextAssetsKvPurchaseDate => 'Acquistato';
+
+  @override
+  String get lifeTextAssetsKvPurchaseCost => 'Costo di acquisto';
+
+  @override
+  String get lifeTextAssetsKvWarranty => 'Fine della garanzia';
+
+  @override
+  String get lifeTextAssetsKvSerial => 'N. di serie';
+
+  @override
+  String get lifeTextAssetsKvMileage => 'Chilometraggio';
+
+  @override
+  String get lifeTextAssetsInFinance => 'Registrato in Finanze';
+
+  @override
+  String get lifeTextAssetsNotFound => 'Bene non trovato.';
+
+  @override
+  String get lifeTextAssetsGateTitle => 'Aggiungere e modificare i beni';
+
+  @override
+  String get lifeTextAssetsGateBody =>
+      'In questa schermata i beni non si aggiungono né si modificano. Qui li vedi; se hai una domanda, chiedi in chat.';
+
+  @override
+  String get lifeTextLifeCenterHeroLabel => 'Allineamento giornaliero · oggi';
+
+  @override
+  String get lifeTextLifeCenterEntriesTitle => 'Voci di oggi';
+
+  @override
+  String get lifeTextLifeCenterEntriesEmpty => 'Nessuna voce per oggi.';
+
+  @override
+  String lifeTextLifeCenterEntryCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n voci',
+      one: '1 voce',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lifeTextSearchResultCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n risultati',
+      one: '1 risultato',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTextCatIntro => 'Come vengono organizzati i tuoi dati.';
+
+  @override
+  String get lifeTextCatEmpty => 'Ancora nessuna categoria.';
+
+  @override
+  String get lifeTextCatNoMatch => 'Nessuna categoria corrispondente.';
+
+  @override
+  String get lifeTextCatLoadFailed => 'Impossibile caricare le categorie.';
+
+  @override
+  String lifeTextCatArchivedCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n categorie',
+      one: '1 categoria',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTextCatNotFound => 'Categoria non trovata.';
+
+  @override
+  String get lifeTextCatDelete => 'Elimina categoria';
+
+  @override
+  String lifeTextCatRangeDays(int d) {
+    return '$d g';
+  }
+
+  @override
+  String get lifeTextArchivedIntro =>
+      'Le categorie archiviate sono nascoste; i loro dati passati restano.';
+
+  @override
+  String get lifeTextArchivedEmpty => 'Nessuna categoria archiviata.';
+
+  @override
+  String get lifeTextTrkIntro => 'Cosa monitori e i tuoi obiettivi.';
+
+  @override
+  String lifeTextTrkPinned(int n, int max) {
+    return 'Fissati · $n / $max';
+  }
+
+  @override
+  String get lifeTextTrkMenu => 'Opzioni';
+
+  @override
+  String get lifeTextTrkDeletedTitle => 'Voci eliminate';
+
+  @override
+  String get lifeTextTrkDeletedEmpty => 'Nessuna voce eliminata.';
+
+  @override
+  String get lifeTextTrkTarget => 'Obiettivo';
+
+  @override
+  String get lifeTextTrkLoadFailed => 'Impossibile caricare le voci.';
+
+  @override
+  String get lifeTextEduWeekLabel => 'Questa settimana · studio';
+
+  @override
+  String get lifeTextEduWeekChartLabel =>
+      'Ultimi 7 giorni · minuti di studio al giorno';
+
+  @override
+  String get lifeTextEduWeekHint =>
+      'Il totale settimanale e la ripartizione per giorno si costruiscono qui man mano che registri lo studio.';
+
+  @override
+  String get lifeTextEduTodayTitle => 'Studio di oggi';
+
+  @override
+  String get lifeTextEduTodayEmpty => 'Nessuno studio registrato oggi.';
+
+  @override
+  String lifeTextEduTodayTotal(String duration) {
+    return 'Totale di oggi: $duration';
+  }
+
+  @override
+  String get lifeTextEduMoreTitle => 'Strumenti di studio';
+
+  @override
+  String get lifeTextEduNavPlan => 'Piano settimanale';
+
+  @override
+  String get lifeTextEduNavAnalytics => 'Analisi';
+
+  @override
+  String get lifeTextEduLoadError => 'Impossibile caricare i dati.';
+
+  @override
+  String get lifeTextEduCoursesEmpty => 'Ancora nessun corso.';
+
+  @override
+  String get lifeTextEduBooksEmpty => 'Ancora nessun libro.';
+
+  @override
+  String lifeTextEduCoursesSummary(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'In corso · $n corsi',
+      one: 'In corso · 1 corso',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lifeTextEduBooksSummary(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'In lettura · $n libri',
+      one: 'In lettura · 1 libro',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTextEduTypeOnline => 'Corso online';
+
+  @override
+  String get lifeTextEduTypeSelfStudy => 'Studio autonomo';
+
+  @override
+  String get lifeTextEduFocusNoCourses =>
+      'Non c\'è ancora una materia a cui registrare il tempo di concentrazione. Aggiungi in chat un registro di studio con il nome di una materia e potrai sceglierla qui.';
+
+  @override
+  String lifeTextEduFocusSessionDots(int done, int total) {
+    return '$done round su $total completati';
+  }
+
+  @override
+  String lifeTextEduDays(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n giorni',
+      one: '1 giorno',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTextEduPlanTitle => 'Piano settimanale';
+
+  @override
+  String lifeTextEduPlanCourseCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Studio pianificato in $n corsi',
+      one: 'Studio pianificato in 1 corso',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTextEduPlanEmpty =>
+      'Non c\'è nessun piano settimanale salvato.';
+
+  @override
+  String lifeTextEduReviewVsPlan(String done, String planned) {
+    return '$done studiato su $planned pianificato';
+  }
+
+  @override
+  String lifeTextEduReviewNoPlan(String done) {
+    return '$done studiato · nessun piano per la settimana';
+  }
+
+  @override
+  String get lifeTextEduReviewStudied => 'Studiato';
+
+  @override
+  String get lifeTextEduReviewSubjects => 'Per materia';
+
+  @override
+  String get lifeTextEduReviewEmpty =>
+      'Nessuno studio registrato questa settimana.';
+
+  @override
+  String lifeTextEduSubjectOf(String done, String planned) {
+    return '$done / $planned';
+  }
+
+  @override
+  String get lifeTextEduSubjectReached => '↑ Obiettivo raggiunto';
+
+  @override
+  String get lifeTextEduSubjectLow => '↓ Meno della metà dell\'obiettivo';
+
+  @override
+  String get lifeTextEduSubjectOnTrack => '→ In linea';
+
+  @override
+  String get lifeTextEduAnalyticsTitle => 'Analisi dello studio';
+
+  @override
+  String get lifeTextEduPremiumTag => 'Premium';
+
+  @override
+  String get lifeTextEduAnalyticsHeroLabel => 'Ultimi 30 giorni · studio';
+
+  @override
+  String get lifeTextEduAnalyticsByWeekday =>
+      'Media per giorno della settimana (minuti)';
+
+  @override
+  String lifeTextEduAnalyticsChartSummary(String detail) {
+    return 'Media dei minuti di studio per giorno della settimana. $detail';
+  }
+
+  @override
+  String lifeTextEduAnalyticsBestDay(String day, int minutes) {
+    return 'Studi di più il $day, circa $minutes min al giorno.';
+  }
+
+  @override
+  String get lifeTextEduAnalyticsSubjects => 'Ripartizione per materia';
+
+  @override
+  String get lifeTextEduAnalyticsEmpty =>
+      'Nessuno studio registrato negli ultimi 30 giorni.';
+
+  @override
+  String get lifeTextEduHistoryHeatmap => 'Mappa della costanza';
+
+  @override
+  String lifeTextEduHistoryHeatSummary(int days, String top) {
+    return 'Hai studiato in $days degli ultimi 90 giorni; giorno più intenso: $top.';
+  }
+
+  @override
+  String get lifeTextEduHistoryRecentWeeks => 'Ultime settimane';
+
+  @override
+  String get lifeTextEduHistoryRecentDays => 'Ultimi giorni di studio';
+
+  @override
+  String get lifeTextEduHistoryYesterday => 'Ieri';
+
+  @override
+  String get lifeTextEduHistoryEmpty => 'Ancora nessuno studio registrato.';
+
+  @override
+  String get lifeTextEduRoutineTitle => 'Routine settimanale';
+
+  @override
+  String get lifeTextEduRoutineNone => 'Nessuna routine settimanale salvata.';
+
+  @override
+  String get lifeTextEduRoutineDayEmpty => 'Nessun blocco per questo giorno.';
+
+  @override
+  String get lifeTextStudyChatAdd => 'Aggiungi un registro di studio in chat';
+
+  @override
+  String get lifeTextProgramDaysSection => 'Giorni';
+
+  @override
+  String get lifeTextProgramLoadFailed => 'Impossibile caricare il programma.';
+
+  @override
+  String get lifeTextProgramNoneTitle => 'Ancora nessun programma';
+
+  @override
+  String get lifeTextProgramNoneNote => 'Nessun programma disponibile.';
+
+  @override
+  String get lifeTextProgramChatNote =>
+      'Puoi fare domande sui programmi in chat.';
+
+  @override
+  String lifeTextProgramDuration(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days giorni',
+      one: '1 giorno',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lifeTextProgramDayOf(int day, int total) {
+    return 'Giorno $day / $total';
+  }
+
+  @override
+  String lifeTextProgramDoneOf(int done, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$done/$total giorni completati',
+      one: '$done/1 giorno completato',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lifeTextProgramDayLabel(int day) {
+    return 'Giorno $day';
+  }
+
+  @override
+  String lifeTextProgramWeekLetter(int week) {
+    return 'Settimana $week · La tua lettera';
+  }
+
+  @override
+  String get lifeTextProgramStart => 'Avvia il programma';
+
+  @override
+  String get lifeTextProgramStartedTag => 'Avviato';
+
+  @override
+  String get lifeTextProgramAbandon => 'Lascia il programma';
+
+  @override
+  String get lifeTextProgramTodayDone => 'Oggi è fatto';
+
+  @override
+  String get lifeTextProgramFinishedTag => 'Concluso';
+
+  @override
+  String get lifeTextProgramStatusPending => 'in attesa';
+
+  @override
+  String lifeTextProgramStartedSnack(String name) {
+    return '«$name» è stato avviato.';
+  }
+
+  @override
+  String lifeTextProgramResumedSnack(String name) {
+    return '«$name» è stato ripreso.';
+  }
+
+  @override
+  String lifeTextProgramPausedSnack(String name) {
+    return '«$name» è in pausa. Puoi riprenderlo quando vuoi.';
+  }
+
+  @override
+  String lifeTextProgramRestartedSnack(String name) {
+    return '«$name» è stato riavviato.';
+  }
+
+  @override
+  String lifeTextProgramStoppedSnack(String name) {
+    return '«$name» è stato interrotto.';
+  }
+
+  @override
+  String lifeTextProgramDayDoneSnack(int day) {
+    return 'Giorno $day completato.';
+  }
+
+  @override
+  String lifeTextProgramDayDoneRoutinesSnack(int day, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Giorno $day completato · $count routine aggiunte.',
+      one: 'Giorno $day completato · 1 routine aggiunta.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTextProgramAbandonTitle => 'Lasciare il programma?';
+
+  @override
+  String lifeTextProgramAbandonBody(String name) {
+    return '«$name» verrà interrotto. I tuoi progressi restano e puoi ricominciare.';
+  }
+
+  @override
+  String get lifeTextProgramAbandonConfirm => 'Lascia';
+
+  @override
+  String lifeTextProgramPausedNote(String name) {
+    return '«$name» è in pausa. Quando riprendi, continua da dove eri rimasto.';
+  }
+
+  @override
+  String get lifeTextProgramRoutineAsk =>
+      'Il programma è finito. Puoi fare domande in chat.';
+
+  @override
+  String lifeTextProgramSkippedDays(int missed) {
+    String _temp0 = intl.Intl.pluralLogic(
+      missed,
+      locale: localeName,
+      other: '$missed giorni saltati',
+      one: '1 giorno saltato',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lifeTextFinGoalsCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n obiettivi',
+      one: '1 obiettivo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lifeTextFinGoalsMonthly(String monthly) {
+    return '$monthly al mese';
+  }
+
+  @override
+  String get lifeTextAssetsNearestToday => 'Il più vicino è oggi';
+
+  @override
+  String lifeTextAssetsNearestInDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Il più vicino tra $days giorni',
+      one: 'Il più vicino tra 1 giorno',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTextFinSeeAll => 'Vedi tutto';
+
+  @override
+  String get lifeTextFinTypeTransfer => 'Trasferimento';
+
+  @override
+  String get lifeTextFinMethodZero => 'Base zero';
+
+  @override
+  String get lifeTextFinanceRecordRetry => 'Riprova';
+
+  @override
+  String get lifeTextFinanceRulesOn => 'Attiva';
+
+  @override
+  String get lifeTextAssetsDetailInfo => 'Dettagli';
+
+  @override
+  String get lifeTextCatStateArchived => 'Archiviato';
+
+  @override
+  String get lifeTextCatEntryCount => 'Numero di voci';
+
+  @override
+  String get lifeTextTrkArchived => 'Archiviato';
+
+  @override
+  String get lifeTextTrkEmptyArchived => 'Nessuna misurazione archiviata.';
+
+  @override
+  String get lifeTextTrkNoTarget => 'Nessun obiettivo';
+
+  @override
+  String get lifeTextEduRetry => 'Riprova';
+
+  @override
+  String get lifeTextEduOngoing => 'In corso';
+
+  @override
+  String get lifeTextEduFinished => 'Completati';
+
+  @override
+  String get lifeTextEduPlanCoursesLabel => 'Corsi';
+
+  @override
+  String get lifeTextEduReviewPlanned => 'Pianificato';
+
+  @override
+  String get lifeTextEduAnalyticsStreak => 'Serie';
+
+  @override
+  String get lifeTextProgramActiveSection => 'In corso';
 }

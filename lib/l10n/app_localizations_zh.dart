@@ -16775,6 +16775,987 @@ class AppLocalizationsZh extends AppLocalizations {
     );
     return '来源：$_temp0';
   }
+
+  @override
+  String get lifeTextFinTransactions => '交易';
+
+  @override
+  String get lifeTextFinUpcomingTitle => '即将到期的付款';
+
+  @override
+  String get lifeTextFinTxDetailTitle => '交易';
+
+  @override
+  String get lifeTextFinLoadError => '无法加载。';
+
+  @override
+  String get lifeTextFinSectionsLabel => '板块';
+
+  @override
+  String get lifeTextFinRulesRow => '分类规则';
+
+  @override
+  String get lifeTextFinCashflowRow => '现金流';
+
+  @override
+  String get lifeTextFinRemaining => '剩余';
+
+  @override
+  String get lifeTextFinOver => '超支';
+
+  @override
+  String lifeTextFinMonthRemaining(String month) {
+    return '$month · 剩余';
+  }
+
+  @override
+  String get lifeTextFinLastMonthSameDay => '上月同一天';
+
+  @override
+  String lifeTextFinLessThanLast(String amount) {
+    return '↓ 截至目前比上月少 $amount';
+  }
+
+  @override
+  String lifeTextFinMoreThanLast(String amount) {
+    return '↑ 截至目前比上月多 $amount';
+  }
+
+  @override
+  String get lifeTextFinNoMonthActivity => '本月暂无动态。';
+
+  @override
+  String get lifeTextFinDueTitle => '现已到期';
+
+  @override
+  String lifeTextFinDueLogged(String title) {
+    return '已记录 $title。';
+  }
+
+  @override
+  String get lifeTextFinGoalsSection => '储蓄与投资目标';
+
+  @override
+  String get lifeTextFinNoGoals => '还没有目标。';
+
+  @override
+  String lifeTextFinLastMonthHeader(String month, String total) {
+    return '上月 · $month · $total';
+  }
+
+  @override
+  String get lifeTextFinReflectTag => '周末回顾';
+
+  @override
+  String lifeTextFinReflectText(String total, String top) {
+    return '本周共支出 $total，占比最大的是 $top。';
+  }
+
+  @override
+  String get lifeTextFinYesterday => '昨天';
+
+  @override
+  String get lifeTextFinNoTxToday => '今天还没有交易。';
+
+  @override
+  String lifeTextFinUpcomingHeader(String total) {
+    return '即将到期的付款 · $total';
+  }
+
+  @override
+  String get lifeTextFinNoUpcoming => '本月没有即将到期的付款。';
+
+  @override
+  String lifeTextFinRemainingPayments(String month) {
+    return '$month · 剩余付款';
+  }
+
+  @override
+  String lifeTextFinPaymentsCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n 笔付款',
+      one: '1 笔付款',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTextFinDueGroup => '到期';
+
+  @override
+  String get lifeTextFinNoPayments => '还没有付款。';
+
+  @override
+  String lifeTextFinMonthRange(String month, int from, int to) {
+    return '$month · $from–$to';
+  }
+
+  @override
+  String lifeTextFinNetLine(String income, String rest) {
+    return '收入 $income · 剩余 $rest';
+  }
+
+  @override
+  String get lifeTextFinNoTxMonth => '本月还没有交易。';
+
+  @override
+  String get lifeTextFinBudgetImpact => '对预算的影响';
+
+  @override
+  String lifeTextFinBudgetLeft(String amount) {
+    return '本月还剩 $amount';
+  }
+
+  @override
+  String lifeTextFinBudgetOverBy(String amount) {
+    return '超支 $amount';
+  }
+
+  @override
+  String lifeTextFinBudgetMonth(String month) {
+    return '$month预算';
+  }
+
+  @override
+  String lifeTextFinBudgetOfLimit(String limit) {
+    return '上限 $limit';
+  }
+
+  @override
+  String lifeTextFinBudgetSpentPct(int pct, int day, int dayPct) {
+    return '已花费 $pct% · 本月第 $day 天（$dayPct%）';
+  }
+
+  @override
+  String lifeTextFinBudgetOverText(String cat, String amount) {
+    return '$cat超出预算 $amount。';
+  }
+
+  @override
+  String get lifeTextFinNoBudgets => '还没有预算。';
+
+  @override
+  String get lifeTextFinMethodFlat => '固定限额';
+
+  @override
+  String get lifeTextFinMethod503020 => '50/30/20';
+
+  @override
+  String get lifeTextFinMethodLabel => '预算方法';
+
+  @override
+  String get lifeTextFinNoIncomeNote => '本月没有收入记录，无法计算目标。';
+
+  @override
+  String get lifeTextFinAllAssigned => '收入已全部分配。';
+
+  @override
+  String lifeTextFinUnassigned(String amount) {
+    return '未分配：$amount';
+  }
+
+  @override
+  String lifeTextFinOverAssigned(String amount) {
+    return '超额分配 $amount';
+  }
+
+  @override
+  String lifeTextFinOverPctLine(int pct, String amount) {
+    return '↑ $pct% · 超出 $amount';
+  }
+
+  @override
+  String lifeTextFinPctLine(int pct) {
+    return '$pct%';
+  }
+
+  @override
+  String lifeTextFinWeekShort(int n) {
+    return '第$n周';
+  }
+
+  @override
+  String get lifeTextFinTopMerchants => '最多';
+
+  @override
+  String lifeTextFinPurchases(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n 笔消费',
+      one: '1 笔消费',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lifeTextFinWeeklyChart(String cat) {
+    return '$cat每周支出图表';
+  }
+
+  @override
+  String get lifeTextFinNoCategoryTx => '本月此分类下没有交易。';
+
+  @override
+  String get lifeTextFinTotalGoalProgress => '目标总进度';
+
+  @override
+  String lifeTextFinGoalsAvg(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n 个目标的平均值',
+      one: '1 个目标的平均值',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTextFinEtaDone => '目标已达成。';
+
+  @override
+  String lifeTextFinEtaAt(String when) {
+    return '按当前进度，约在 $when 完成';
+  }
+
+  @override
+  String get lifeTextFinEtaNone => '没有每月投入，无法估算。';
+
+  @override
+  String get lifeTextFinEstimatedEnd => '预计完成';
+
+  @override
+  String get lifeTextFinTargetDate => '目标日期';
+
+  @override
+  String get lifeTextFinNeededPerMonth => '按期达成每月所需金额';
+
+  @override
+  String lifeTextFinAssetsCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n 项资产',
+      one: '1 项资产',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTextFinAllocation => '配置';
+
+  @override
+  String get lifeTextFinHoldings => '持仓';
+
+  @override
+  String get lifeTextFinNoAssets => '还没有资产。';
+
+  @override
+  String get lifeTextFinShare => '占投资组合比例';
+
+  @override
+  String get lifeTextFinQuantity => '数量';
+
+  @override
+  String get lifeTextFinAvgCost => '平均成本';
+
+  @override
+  String get lifeTextFinTotalCost => '总成本';
+
+  @override
+  String get lifeTextFinVsCost => '对比成本';
+
+  @override
+  String get lifeTextFinPricesDelayed => '价格可能有延迟。';
+
+  @override
+  String get lifeTextFinValuesUserEntered => '数值基于你输入的内容。';
+
+  @override
+  String get lifeTextFinMonthlyTotal => '每月合计（约）';
+
+  @override
+  String lifeTextFinSubsSummary(int n, String yearly) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n 项订阅 · 每年约 $yearly',
+      one: '1 项订阅 · 每年约 $yearly',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTextFinNoSubs => '还没有订阅。';
+
+  @override
+  String get lifeTextFinDueBadge => '到期';
+
+  @override
+  String lifeTextFinNextCharge(String date) {
+    return '下次：$date';
+  }
+
+  @override
+  String get lifeTextFinPerMonth => '/月';
+
+  @override
+  String get lifeTextFinPerYear => '/年';
+
+  @override
+  String get lifeTextFinanceRecordTitle => '财务记录';
+
+  @override
+  String get lifeTextFinanceRecordTag => '添加方法';
+
+  @override
+  String get lifeTextFinanceRecordHow =>
+      '在聊天中写下你的支出或收入，例如“买菜花了640”。也可以用聊天里的 + 按钮添加小票照片。';
+
+  @override
+  String get lifeTextFinanceRecordPendingTitle => '未完成的记录';
+
+  @override
+  String get lifeTextFinanceRecordPendingNote => '之前的记录可能尚未完成，继续即可完成。';
+
+  @override
+  String get lifeTextFinanceRecordResume => '完成记录';
+
+  @override
+  String get lifeTextFinanceRulesScreenTitle => '分类规则';
+
+  @override
+  String get lifeTextFinanceRulesIntro => '交易与规则匹配时，会自动归入该分类。规则按顺序检查，先匹配到的生效。';
+
+  @override
+  String lifeTextFinanceRulesActiveCount(int active, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total 条规则中 $active 条已开启',
+      one: '1 条规则中 $active 条已开启',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTextFinanceRulesEmpty => '还没有规则。';
+
+  @override
+  String get lifeTextFinanceRulesOpContains => '包含';
+
+  @override
+  String get lifeTextFinanceRulesOpEquals => '等于';
+
+  @override
+  String get lifeTextFinanceRulesOpStartsWith => '开头为';
+
+  @override
+  String get lifeTextFinanceRulesClearsCategory => '清除分类';
+
+  @override
+  String lifeTextFinanceRulesPriority(int p) {
+    return '优先级 $p';
+  }
+
+  @override
+  String get lifeTextCashflowScreenTitle => '现金流';
+
+  @override
+  String get lifeTextCashflowBeta => '试用';
+
+  @override
+  String get lifeTextCashflowWeeklyOutTitle => '每周支出';
+
+  @override
+  String lifeTextCashflowWeekLabel(int n) {
+    return '第$n周';
+  }
+
+  @override
+  String lifeTextCashflowChartSemantics(String summary) {
+    return '每周预计支出柱状图。$summary';
+  }
+
+  @override
+  String lifeTextCashflowInsightPeak(int week, String amount) {
+    return '预计支出最高的是第 $week 周：$amount。';
+  }
+
+  @override
+  String get lifeTextAssetsHeroLabel => '你的资产';
+
+  @override
+  String lifeTextAssetsUpcomingJobs(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n 项待办',
+      one: '1 项待办',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTextAssetsNoUpcoming => '没有待办';
+
+  @override
+  String get lifeTextAssetsEmptyNeutral => '还没有资产。';
+
+  @override
+  String lifeTextAssetsDueCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n 项任务',
+      one: '1 项任务',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTextAssetsKvPurchaseDate => '购买日期';
+
+  @override
+  String get lifeTextAssetsKvPurchaseCost => '购买成本';
+
+  @override
+  String get lifeTextAssetsKvWarranty => '保修到期';
+
+  @override
+  String get lifeTextAssetsKvSerial => '序列号';
+
+  @override
+  String get lifeTextAssetsKvMileage => '里程';
+
+  @override
+  String get lifeTextAssetsInFinance => '已计入财务';
+
+  @override
+  String get lifeTextAssetsNotFound => '找不到该资产。';
+
+  @override
+  String get lifeTextAssetsGateTitle => '添加和编辑资产';
+
+  @override
+  String get lifeTextAssetsGateBody => '此页面不能添加或编辑资产，只能查看；有疑问可以在聊天中询问。';
+
+  @override
+  String get lifeTextLifeCenterHeroLabel => '每日协调度 · 今天';
+
+  @override
+  String get lifeTextLifeCenterEntriesTitle => '今天的记录';
+
+  @override
+  String get lifeTextLifeCenterEntriesEmpty => '今天没有记录。';
+
+  @override
+  String lifeTextLifeCenterEntryCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n 条记录',
+      one: '1 条记录',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lifeTextSearchResultCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n 条结果',
+      one: '1 条结果',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTextCatIntro => '记录的整理方式。';
+
+  @override
+  String get lifeTextCatEmpty => '还没有分类。';
+
+  @override
+  String get lifeTextCatNoMatch => '没有匹配的分类。';
+
+  @override
+  String get lifeTextCatLoadFailed => '无法加载分类。';
+
+  @override
+  String lifeTextCatArchivedCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n 个分类',
+      one: '1 个分类',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTextCatNotFound => '找不到该分类。';
+
+  @override
+  String get lifeTextCatDelete => '删除分类';
+
+  @override
+  String lifeTextCatRangeDays(int d) {
+    return '$d天';
+  }
+
+  @override
+  String get lifeTextArchivedIntro => '已归档的分类会被隐藏，其过往记录仍会保留。';
+
+  @override
+  String get lifeTextArchivedEmpty => '没有已归档的分类。';
+
+  @override
+  String get lifeTextTrkIntro => '你追踪的内容和目标。';
+
+  @override
+  String lifeTextTrkPinned(int n, int max) {
+    return '已置顶 · $n / $max';
+  }
+
+  @override
+  String get lifeTextTrkMenu => '选项';
+
+  @override
+  String get lifeTextTrkDeletedTitle => '已删除的记录';
+
+  @override
+  String get lifeTextTrkDeletedEmpty => '没有已删除的记录。';
+
+  @override
+  String get lifeTextTrkTarget => '目标';
+
+  @override
+  String get lifeTextTrkLoadFailed => '无法加载记录。';
+
+  @override
+  String get lifeTextEduWeekLabel => '本周 · 学习';
+
+  @override
+  String get lifeTextEduWeekChartLabel => '最近 7 天 · 每天学习分钟数';
+
+  @override
+  String get lifeTextEduWeekHint => '记录学习后，这里会逐步显示本周总量和每日分布。';
+
+  @override
+  String get lifeTextEduTodayTitle => '今日学习';
+
+  @override
+  String get lifeTextEduTodayEmpty => '今天还没有学习记录。';
+
+  @override
+  String lifeTextEduTodayTotal(String duration) {
+    return '今日共 $duration';
+  }
+
+  @override
+  String get lifeTextEduMoreTitle => '学习工具';
+
+  @override
+  String get lifeTextEduNavPlan => '每周计划';
+
+  @override
+  String get lifeTextEduNavAnalytics => '分析';
+
+  @override
+  String get lifeTextEduLoadError => '无法加载数据。';
+
+  @override
+  String get lifeTextEduCoursesEmpty => '还没有课程。';
+
+  @override
+  String get lifeTextEduBooksEmpty => '还没有书。';
+
+  @override
+  String lifeTextEduCoursesSummary(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '进行中 · $n 门课程',
+      one: '进行中 · 1 门课程',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lifeTextEduBooksSummary(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '在读 · $n 本书',
+      one: '在读 · 1 本书',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTextEduTypeOnline => '在线课程';
+
+  @override
+  String get lifeTextEduTypeSelfStudy => '自学';
+
+  @override
+  String get lifeTextEduFocusNoCourses =>
+      '还没有可以记录专注时间的科目。在聊天中添加带科目名称的学习记录后，就能在这里选择。';
+
+  @override
+  String lifeTextEduFocusSessionDots(int done, int total) {
+    return '已完成 $done/$total 轮';
+  }
+
+  @override
+  String lifeTextEduDays(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n 天',
+      one: '1 天',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTextEduPlanTitle => '每周计划';
+
+  @override
+  String lifeTextEduPlanCourseCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '已在 $n 门课程中安排学习',
+      one: '已在 1 门课程中安排学习',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTextEduPlanEmpty => '没有已保存的每周计划。';
+
+  @override
+  String lifeTextEduReviewVsPlan(String done, String planned) {
+    return '已学 $done / 计划 $planned';
+  }
+
+  @override
+  String lifeTextEduReviewNoPlan(String done) {
+    return '已学 $done · 本周无计划';
+  }
+
+  @override
+  String get lifeTextEduReviewStudied => '已学习';
+
+  @override
+  String get lifeTextEduReviewSubjects => '按科目';
+
+  @override
+  String get lifeTextEduReviewEmpty => '本周没有学习记录。';
+
+  @override
+  String lifeTextEduSubjectOf(String done, String planned) {
+    return '$done / $planned';
+  }
+
+  @override
+  String get lifeTextEduSubjectReached => '↑ 已达成目标';
+
+  @override
+  String get lifeTextEduSubjectLow => '↓ 不足目标的一半';
+
+  @override
+  String get lifeTextEduSubjectOnTrack => '→ 进度正常';
+
+  @override
+  String get lifeTextEduAnalyticsTitle => '学习分析';
+
+  @override
+  String get lifeTextEduPremiumTag => 'Premium';
+
+  @override
+  String get lifeTextEduAnalyticsHeroLabel => '最近 30 天 · 学习';
+
+  @override
+  String get lifeTextEduAnalyticsByWeekday => '按星期平均（分钟）';
+
+  @override
+  String lifeTextEduAnalyticsChartSummary(String detail) {
+    return '按星期的平均学习分钟数。$detail';
+  }
+
+  @override
+  String lifeTextEduAnalyticsBestDay(String day, int minutes) {
+    return '你在$day学得最多，平均每天约 $minutes 分钟。';
+  }
+
+  @override
+  String get lifeTextEduAnalyticsSubjects => '科目分布';
+
+  @override
+  String get lifeTextEduAnalyticsEmpty => '最近 30 天没有学习记录。';
+
+  @override
+  String get lifeTextEduHistoryHeatmap => '坚持度地图';
+
+  @override
+  String lifeTextEduHistoryHeatSummary(int days, String top) {
+    return '最近 90 天中有 $days 天学习；最活跃的是$top。';
+  }
+
+  @override
+  String get lifeTextEduHistoryRecentWeeks => '最近几周';
+
+  @override
+  String get lifeTextEduHistoryRecentDays => '最近的学习日';
+
+  @override
+  String get lifeTextEduHistoryYesterday => '昨天';
+
+  @override
+  String get lifeTextEduHistoryEmpty => '还没有学习记录。';
+
+  @override
+  String get lifeTextEduRoutineTitle => '每周例程';
+
+  @override
+  String get lifeTextEduRoutineNone => '没有已保存的每周例程。';
+
+  @override
+  String get lifeTextEduRoutineDayEmpty => '这一天没有时间段。';
+
+  @override
+  String get lifeTextStudyChatAdd => '在聊天中添加学习记录';
+
+  @override
+  String get lifeTextProgramDaysSection => '天数';
+
+  @override
+  String get lifeTextProgramLoadFailed => '无法加载计划。';
+
+  @override
+  String get lifeTextProgramNoneTitle => '还没有计划';
+
+  @override
+  String get lifeTextProgramNoneNote => '没有可用的计划。';
+
+  @override
+  String get lifeTextProgramChatNote => '关于计划的问题，可以在聊天中提问。';
+
+  @override
+  String lifeTextProgramDuration(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days 天',
+      one: '1 天',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lifeTextProgramDayOf(int day, int total) {
+    return '第 $day 天 / 共 $total 天';
+  }
+
+  @override
+  String lifeTextProgramDoneOf(int done, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '已完成 $done/$total 天',
+      one: '已完成 $done/1 天',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lifeTextProgramDayLabel(int day) {
+    return '第 $day 天';
+  }
+
+  @override
+  String lifeTextProgramWeekLetter(int week) {
+    return '第 $week 周 · 你的信';
+  }
+
+  @override
+  String get lifeTextProgramStart => '开始计划';
+
+  @override
+  String get lifeTextProgramStartedTag => '已开始';
+
+  @override
+  String get lifeTextProgramAbandon => '退出计划';
+
+  @override
+  String get lifeTextProgramTodayDone => '今天已完成';
+
+  @override
+  String get lifeTextProgramFinishedTag => '已结束';
+
+  @override
+  String get lifeTextProgramStatusPending => '待办';
+
+  @override
+  String lifeTextProgramStartedSnack(String name) {
+    return '已开始“$name”。';
+  }
+
+  @override
+  String lifeTextProgramResumedSnack(String name) {
+    return '已继续“$name”。';
+  }
+
+  @override
+  String lifeTextProgramPausedSnack(String name) {
+    return '已暂停“$name”，随时可以继续。';
+  }
+
+  @override
+  String lifeTextProgramRestartedSnack(String name) {
+    return '已重新开始“$name”。';
+  }
+
+  @override
+  String lifeTextProgramStoppedSnack(String name) {
+    return '已停止“$name”。';
+  }
+
+  @override
+  String lifeTextProgramDayDoneSnack(int day) {
+    return '第 $day 天已完成。';
+  }
+
+  @override
+  String lifeTextProgramDayDoneRoutinesSnack(int day, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '第 $day 天已完成 · 已添加 $count 个例程。',
+      one: '第 $day 天已完成 · 已添加 1 个例程。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTextProgramAbandonTitle => '退出计划？';
+
+  @override
+  String lifeTextProgramAbandonBody(String name) {
+    return '“$name”将停止。你的进度会保留，可以重新开始。';
+  }
+
+  @override
+  String get lifeTextProgramAbandonConfirm => '退出';
+
+  @override
+  String lifeTextProgramPausedNote(String name) {
+    return '“$name”已暂停。继续后会从你停下的地方接着进行。';
+  }
+
+  @override
+  String get lifeTextProgramRoutineAsk => '计划已结束，可以在聊天中提问。';
+
+  @override
+  String lifeTextProgramSkippedDays(int missed) {
+    String _temp0 = intl.Intl.pluralLogic(
+      missed,
+      locale: localeName,
+      other: '跳过了 $missed 天',
+      one: '跳过了 1 天',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lifeTextFinGoalsCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n 个目标',
+      one: '1 个目标',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lifeTextFinGoalsMonthly(String monthly) {
+    return '每月 $monthly';
+  }
+
+  @override
+  String get lifeTextAssetsNearestToday => '最近的就是今天';
+
+  @override
+  String lifeTextAssetsNearestInDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '最近的在 $days 天后',
+      one: '最近的在 1 天后',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTextFinSeeAll => '查看全部';
+
+  @override
+  String get lifeTextFinTypeTransfer => '转账';
+
+  @override
+  String get lifeTextFinMethodZero => '零基预算';
+
+  @override
+  String get lifeTextFinanceRecordRetry => '重试';
+
+  @override
+  String get lifeTextFinanceRulesOn => '已开启';
+
+  @override
+  String get lifeTextAssetsDetailInfo => '详情';
+
+  @override
+  String get lifeTextCatStateArchived => '已归档';
+
+  @override
+  String get lifeTextCatEntryCount => '记录数';
+
+  @override
+  String get lifeTextTrkArchived => '已归档';
+
+  @override
+  String get lifeTextTrkEmptyArchived => '没有已归档的测量。';
+
+  @override
+  String get lifeTextTrkNoTarget => '无目标';
+
+  @override
+  String get lifeTextEduRetry => '重试';
+
+  @override
+  String get lifeTextEduOngoing => '进行中';
+
+  @override
+  String get lifeTextEduFinished => '已完成';
+
+  @override
+  String get lifeTextEduPlanCoursesLabel => '课程';
+
+  @override
+  String get lifeTextEduReviewPlanned => '计划';
+
+  @override
+  String get lifeTextEduAnalyticsStreak => '连续天数';
+
+  @override
+  String get lifeTextProgramActiveSection => '进行中';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -33548,4 +34529,985 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
     );
     return '来源：$_temp0';
   }
+
+  @override
+  String get lifeTextFinTransactions => '交易';
+
+  @override
+  String get lifeTextFinUpcomingTitle => '即将到期的付款';
+
+  @override
+  String get lifeTextFinTxDetailTitle => '交易';
+
+  @override
+  String get lifeTextFinLoadError => '无法加载。';
+
+  @override
+  String get lifeTextFinSectionsLabel => '板块';
+
+  @override
+  String get lifeTextFinRulesRow => '分类规则';
+
+  @override
+  String get lifeTextFinCashflowRow => '现金流';
+
+  @override
+  String get lifeTextFinRemaining => '剩余';
+
+  @override
+  String get lifeTextFinOver => '超支';
+
+  @override
+  String lifeTextFinMonthRemaining(String month) {
+    return '$month · 剩余';
+  }
+
+  @override
+  String get lifeTextFinLastMonthSameDay => '上月同一天';
+
+  @override
+  String lifeTextFinLessThanLast(String amount) {
+    return '↓ 截至目前比上月少 $amount';
+  }
+
+  @override
+  String lifeTextFinMoreThanLast(String amount) {
+    return '↑ 截至目前比上月多 $amount';
+  }
+
+  @override
+  String get lifeTextFinNoMonthActivity => '本月暂无动态。';
+
+  @override
+  String get lifeTextFinDueTitle => '现已到期';
+
+  @override
+  String lifeTextFinDueLogged(String title) {
+    return '已记录 $title。';
+  }
+
+  @override
+  String get lifeTextFinGoalsSection => '储蓄与投资目标';
+
+  @override
+  String get lifeTextFinNoGoals => '还没有目标。';
+
+  @override
+  String lifeTextFinLastMonthHeader(String month, String total) {
+    return '上月 · $month · $total';
+  }
+
+  @override
+  String get lifeTextFinReflectTag => '周末回顾';
+
+  @override
+  String lifeTextFinReflectText(String total, String top) {
+    return '本周共支出 $total，占比最大的是 $top。';
+  }
+
+  @override
+  String get lifeTextFinYesterday => '昨天';
+
+  @override
+  String get lifeTextFinNoTxToday => '今天还没有交易。';
+
+  @override
+  String lifeTextFinUpcomingHeader(String total) {
+    return '即将到期的付款 · $total';
+  }
+
+  @override
+  String get lifeTextFinNoUpcoming => '本月没有即将到期的付款。';
+
+  @override
+  String lifeTextFinRemainingPayments(String month) {
+    return '$month · 剩余付款';
+  }
+
+  @override
+  String lifeTextFinPaymentsCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n 笔付款',
+      one: '1 笔付款',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTextFinDueGroup => '到期';
+
+  @override
+  String get lifeTextFinNoPayments => '还没有付款。';
+
+  @override
+  String lifeTextFinMonthRange(String month, int from, int to) {
+    return '$month · $from–$to';
+  }
+
+  @override
+  String lifeTextFinNetLine(String income, String rest) {
+    return '收入 $income · 剩余 $rest';
+  }
+
+  @override
+  String get lifeTextFinNoTxMonth => '本月还没有交易。';
+
+  @override
+  String get lifeTextFinBudgetImpact => '对预算的影响';
+
+  @override
+  String lifeTextFinBudgetLeft(String amount) {
+    return '本月还剩 $amount';
+  }
+
+  @override
+  String lifeTextFinBudgetOverBy(String amount) {
+    return '超支 $amount';
+  }
+
+  @override
+  String lifeTextFinBudgetMonth(String month) {
+    return '$month预算';
+  }
+
+  @override
+  String lifeTextFinBudgetOfLimit(String limit) {
+    return '上限 $limit';
+  }
+
+  @override
+  String lifeTextFinBudgetSpentPct(int pct, int day, int dayPct) {
+    return '已花费 $pct% · 本月第 $day 天（$dayPct%）';
+  }
+
+  @override
+  String lifeTextFinBudgetOverText(String cat, String amount) {
+    return '$cat超出预算 $amount。';
+  }
+
+  @override
+  String get lifeTextFinNoBudgets => '还没有预算。';
+
+  @override
+  String get lifeTextFinMethodFlat => '固定限额';
+
+  @override
+  String get lifeTextFinMethod503020 => '50/30/20';
+
+  @override
+  String get lifeTextFinMethodLabel => '预算方法';
+
+  @override
+  String get lifeTextFinNoIncomeNote => '本月没有收入记录，无法计算目标。';
+
+  @override
+  String get lifeTextFinAllAssigned => '收入已全部分配。';
+
+  @override
+  String lifeTextFinUnassigned(String amount) {
+    return '未分配：$amount';
+  }
+
+  @override
+  String lifeTextFinOverAssigned(String amount) {
+    return '超额分配 $amount';
+  }
+
+  @override
+  String lifeTextFinOverPctLine(int pct, String amount) {
+    return '↑ $pct% · 超出 $amount';
+  }
+
+  @override
+  String lifeTextFinPctLine(int pct) {
+    return '$pct%';
+  }
+
+  @override
+  String lifeTextFinWeekShort(int n) {
+    return '第$n周';
+  }
+
+  @override
+  String get lifeTextFinTopMerchants => '最多';
+
+  @override
+  String lifeTextFinPurchases(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n 笔消费',
+      one: '1 笔消费',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lifeTextFinWeeklyChart(String cat) {
+    return '$cat每周支出图表';
+  }
+
+  @override
+  String get lifeTextFinNoCategoryTx => '本月此分类下没有交易。';
+
+  @override
+  String get lifeTextFinTotalGoalProgress => '目标总进度';
+
+  @override
+  String lifeTextFinGoalsAvg(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n 个目标的平均值',
+      one: '1 个目标的平均值',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTextFinEtaDone => '目标已达成。';
+
+  @override
+  String lifeTextFinEtaAt(String when) {
+    return '按当前进度，约在 $when 完成';
+  }
+
+  @override
+  String get lifeTextFinEtaNone => '没有每月投入，无法估算。';
+
+  @override
+  String get lifeTextFinEstimatedEnd => '预计完成';
+
+  @override
+  String get lifeTextFinTargetDate => '目标日期';
+
+  @override
+  String get lifeTextFinNeededPerMonth => '按期达成每月所需金额';
+
+  @override
+  String lifeTextFinAssetsCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n 项资产',
+      one: '1 项资产',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTextFinAllocation => '配置';
+
+  @override
+  String get lifeTextFinHoldings => '持仓';
+
+  @override
+  String get lifeTextFinNoAssets => '还没有资产。';
+
+  @override
+  String get lifeTextFinShare => '占投资组合比例';
+
+  @override
+  String get lifeTextFinQuantity => '数量';
+
+  @override
+  String get lifeTextFinAvgCost => '平均成本';
+
+  @override
+  String get lifeTextFinTotalCost => '总成本';
+
+  @override
+  String get lifeTextFinVsCost => '对比成本';
+
+  @override
+  String get lifeTextFinPricesDelayed => '价格可能有延迟。';
+
+  @override
+  String get lifeTextFinValuesUserEntered => '数值基于你输入的内容。';
+
+  @override
+  String get lifeTextFinMonthlyTotal => '每月合计（约）';
+
+  @override
+  String lifeTextFinSubsSummary(int n, String yearly) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n 项订阅 · 每年约 $yearly',
+      one: '1 项订阅 · 每年约 $yearly',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTextFinNoSubs => '还没有订阅。';
+
+  @override
+  String get lifeTextFinDueBadge => '到期';
+
+  @override
+  String lifeTextFinNextCharge(String date) {
+    return '下次：$date';
+  }
+
+  @override
+  String get lifeTextFinPerMonth => '/月';
+
+  @override
+  String get lifeTextFinPerYear => '/年';
+
+  @override
+  String get lifeTextFinanceRecordTitle => '财务记录';
+
+  @override
+  String get lifeTextFinanceRecordTag => '添加方法';
+
+  @override
+  String get lifeTextFinanceRecordHow =>
+      '在聊天中写下你的支出或收入，例如“买菜花了640”。也可以用聊天里的 + 按钮添加小票照片。';
+
+  @override
+  String get lifeTextFinanceRecordPendingTitle => '未完成的记录';
+
+  @override
+  String get lifeTextFinanceRecordPendingNote => '之前的记录可能尚未完成，继续即可完成。';
+
+  @override
+  String get lifeTextFinanceRecordResume => '完成记录';
+
+  @override
+  String get lifeTextFinanceRulesScreenTitle => '分类规则';
+
+  @override
+  String get lifeTextFinanceRulesIntro => '交易与规则匹配时，会自动归入该分类。规则按顺序检查，先匹配到的生效。';
+
+  @override
+  String lifeTextFinanceRulesActiveCount(int active, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total 条规则中 $active 条已开启',
+      one: '1 条规则中 $active 条已开启',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTextFinanceRulesEmpty => '还没有规则。';
+
+  @override
+  String get lifeTextFinanceRulesOpContains => '包含';
+
+  @override
+  String get lifeTextFinanceRulesOpEquals => '等于';
+
+  @override
+  String get lifeTextFinanceRulesOpStartsWith => '开头为';
+
+  @override
+  String get lifeTextFinanceRulesClearsCategory => '清除分类';
+
+  @override
+  String lifeTextFinanceRulesPriority(int p) {
+    return '优先级 $p';
+  }
+
+  @override
+  String get lifeTextCashflowScreenTitle => '现金流';
+
+  @override
+  String get lifeTextCashflowBeta => '试用';
+
+  @override
+  String get lifeTextCashflowWeeklyOutTitle => '每周支出';
+
+  @override
+  String lifeTextCashflowWeekLabel(int n) {
+    return '第$n周';
+  }
+
+  @override
+  String lifeTextCashflowChartSemantics(String summary) {
+    return '每周预计支出柱状图。$summary';
+  }
+
+  @override
+  String lifeTextCashflowInsightPeak(int week, String amount) {
+    return '预计支出最高的是第 $week 周：$amount。';
+  }
+
+  @override
+  String get lifeTextAssetsHeroLabel => '你的资产';
+
+  @override
+  String lifeTextAssetsUpcomingJobs(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n 项待办',
+      one: '1 项待办',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTextAssetsNoUpcoming => '没有待办';
+
+  @override
+  String get lifeTextAssetsEmptyNeutral => '还没有资产。';
+
+  @override
+  String lifeTextAssetsDueCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n 项任务',
+      one: '1 项任务',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTextAssetsKvPurchaseDate => '购买日期';
+
+  @override
+  String get lifeTextAssetsKvPurchaseCost => '购买成本';
+
+  @override
+  String get lifeTextAssetsKvWarranty => '保修到期';
+
+  @override
+  String get lifeTextAssetsKvSerial => '序列号';
+
+  @override
+  String get lifeTextAssetsKvMileage => '里程';
+
+  @override
+  String get lifeTextAssetsInFinance => '已计入财务';
+
+  @override
+  String get lifeTextAssetsNotFound => '找不到该资产。';
+
+  @override
+  String get lifeTextAssetsGateTitle => '添加和编辑资产';
+
+  @override
+  String get lifeTextAssetsGateBody => '此页面不能添加或编辑资产，只能查看；有疑问可以在聊天中询问。';
+
+  @override
+  String get lifeTextLifeCenterHeroLabel => '每日协调度 · 今天';
+
+  @override
+  String get lifeTextLifeCenterEntriesTitle => '今天的记录';
+
+  @override
+  String get lifeTextLifeCenterEntriesEmpty => '今天没有记录。';
+
+  @override
+  String lifeTextLifeCenterEntryCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n 条记录',
+      one: '1 条记录',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lifeTextSearchResultCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n 条结果',
+      one: '1 条结果',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTextCatIntro => '记录的整理方式。';
+
+  @override
+  String get lifeTextCatEmpty => '还没有分类。';
+
+  @override
+  String get lifeTextCatNoMatch => '没有匹配的分类。';
+
+  @override
+  String get lifeTextCatLoadFailed => '无法加载分类。';
+
+  @override
+  String lifeTextCatArchivedCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n 个分类',
+      one: '1 个分类',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTextCatNotFound => '找不到该分类。';
+
+  @override
+  String get lifeTextCatDelete => '删除分类';
+
+  @override
+  String lifeTextCatRangeDays(int d) {
+    return '$d天';
+  }
+
+  @override
+  String get lifeTextArchivedIntro => '已归档的分类会被隐藏，其过往记录仍会保留。';
+
+  @override
+  String get lifeTextArchivedEmpty => '没有已归档的分类。';
+
+  @override
+  String get lifeTextTrkIntro => '你追踪的内容和目标。';
+
+  @override
+  String lifeTextTrkPinned(int n, int max) {
+    return '已置顶 · $n / $max';
+  }
+
+  @override
+  String get lifeTextTrkMenu => '选项';
+
+  @override
+  String get lifeTextTrkDeletedTitle => '已删除的记录';
+
+  @override
+  String get lifeTextTrkDeletedEmpty => '没有已删除的记录。';
+
+  @override
+  String get lifeTextTrkTarget => '目标';
+
+  @override
+  String get lifeTextTrkLoadFailed => '无法加载记录。';
+
+  @override
+  String get lifeTextEduWeekLabel => '本周 · 学习';
+
+  @override
+  String get lifeTextEduWeekChartLabel => '最近 7 天 · 每天学习分钟数';
+
+  @override
+  String get lifeTextEduWeekHint => '记录学习后，这里会逐步显示本周总量和每日分布。';
+
+  @override
+  String get lifeTextEduTodayTitle => '今日学习';
+
+  @override
+  String get lifeTextEduTodayEmpty => '今天还没有学习记录。';
+
+  @override
+  String lifeTextEduTodayTotal(String duration) {
+    return '今日共 $duration';
+  }
+
+  @override
+  String get lifeTextEduMoreTitle => '学习工具';
+
+  @override
+  String get lifeTextEduNavPlan => '每周计划';
+
+  @override
+  String get lifeTextEduNavAnalytics => '分析';
+
+  @override
+  String get lifeTextEduLoadError => '无法加载数据。';
+
+  @override
+  String get lifeTextEduCoursesEmpty => '还没有课程。';
+
+  @override
+  String get lifeTextEduBooksEmpty => '还没有书。';
+
+  @override
+  String lifeTextEduCoursesSummary(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '进行中 · $n 门课程',
+      one: '进行中 · 1 门课程',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lifeTextEduBooksSummary(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '在读 · $n 本书',
+      one: '在读 · 1 本书',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTextEduTypeOnline => '在线课程';
+
+  @override
+  String get lifeTextEduTypeSelfStudy => '自学';
+
+  @override
+  String get lifeTextEduFocusNoCourses =>
+      '还没有可以记录专注时间的科目。在聊天中添加带科目名称的学习记录后，就能在这里选择。';
+
+  @override
+  String lifeTextEduFocusSessionDots(int done, int total) {
+    return '已完成 $done/$total 轮';
+  }
+
+  @override
+  String lifeTextEduDays(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n 天',
+      one: '1 天',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTextEduPlanTitle => '每周计划';
+
+  @override
+  String lifeTextEduPlanCourseCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '已在 $n 门课程中安排学习',
+      one: '已在 1 门课程中安排学习',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTextEduPlanEmpty => '没有已保存的每周计划。';
+
+  @override
+  String lifeTextEduReviewVsPlan(String done, String planned) {
+    return '已学 $done / 计划 $planned';
+  }
+
+  @override
+  String lifeTextEduReviewNoPlan(String done) {
+    return '已学 $done · 本周无计划';
+  }
+
+  @override
+  String get lifeTextEduReviewStudied => '已学习';
+
+  @override
+  String get lifeTextEduReviewSubjects => '按科目';
+
+  @override
+  String get lifeTextEduReviewEmpty => '本周没有学习记录。';
+
+  @override
+  String lifeTextEduSubjectOf(String done, String planned) {
+    return '$done / $planned';
+  }
+
+  @override
+  String get lifeTextEduSubjectReached => '↑ 已达成目标';
+
+  @override
+  String get lifeTextEduSubjectLow => '↓ 不足目标的一半';
+
+  @override
+  String get lifeTextEduSubjectOnTrack => '→ 进度正常';
+
+  @override
+  String get lifeTextEduAnalyticsTitle => '学习分析';
+
+  @override
+  String get lifeTextEduPremiumTag => 'Premium';
+
+  @override
+  String get lifeTextEduAnalyticsHeroLabel => '最近 30 天 · 学习';
+
+  @override
+  String get lifeTextEduAnalyticsByWeekday => '按星期平均（分钟）';
+
+  @override
+  String lifeTextEduAnalyticsChartSummary(String detail) {
+    return '按星期的平均学习分钟数。$detail';
+  }
+
+  @override
+  String lifeTextEduAnalyticsBestDay(String day, int minutes) {
+    return '你在$day学得最多，平均每天约 $minutes 分钟。';
+  }
+
+  @override
+  String get lifeTextEduAnalyticsSubjects => '科目分布';
+
+  @override
+  String get lifeTextEduAnalyticsEmpty => '最近 30 天没有学习记录。';
+
+  @override
+  String get lifeTextEduHistoryHeatmap => '坚持度地图';
+
+  @override
+  String lifeTextEduHistoryHeatSummary(int days, String top) {
+    return '最近 90 天中有 $days 天学习；最活跃的是$top。';
+  }
+
+  @override
+  String get lifeTextEduHistoryRecentWeeks => '最近几周';
+
+  @override
+  String get lifeTextEduHistoryRecentDays => '最近的学习日';
+
+  @override
+  String get lifeTextEduHistoryYesterday => '昨天';
+
+  @override
+  String get lifeTextEduHistoryEmpty => '还没有学习记录。';
+
+  @override
+  String get lifeTextEduRoutineTitle => '每周例程';
+
+  @override
+  String get lifeTextEduRoutineNone => '没有已保存的每周例程。';
+
+  @override
+  String get lifeTextEduRoutineDayEmpty => '这一天没有时间段。';
+
+  @override
+  String get lifeTextStudyChatAdd => '在聊天中添加学习记录';
+
+  @override
+  String get lifeTextProgramDaysSection => '天数';
+
+  @override
+  String get lifeTextProgramLoadFailed => '无法加载计划。';
+
+  @override
+  String get lifeTextProgramNoneTitle => '还没有计划';
+
+  @override
+  String get lifeTextProgramNoneNote => '没有可用的计划。';
+
+  @override
+  String get lifeTextProgramChatNote => '关于计划的问题，可以在聊天中提问。';
+
+  @override
+  String lifeTextProgramDuration(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days 天',
+      one: '1 天',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lifeTextProgramDayOf(int day, int total) {
+    return '第 $day 天 / 共 $total 天';
+  }
+
+  @override
+  String lifeTextProgramDoneOf(int done, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '已完成 $done/$total 天',
+      one: '已完成 $done/1 天',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lifeTextProgramDayLabel(int day) {
+    return '第 $day 天';
+  }
+
+  @override
+  String lifeTextProgramWeekLetter(int week) {
+    return '第 $week 周 · 你的信';
+  }
+
+  @override
+  String get lifeTextProgramStart => '开始计划';
+
+  @override
+  String get lifeTextProgramStartedTag => '已开始';
+
+  @override
+  String get lifeTextProgramAbandon => '退出计划';
+
+  @override
+  String get lifeTextProgramTodayDone => '今天已完成';
+
+  @override
+  String get lifeTextProgramFinishedTag => '已结束';
+
+  @override
+  String get lifeTextProgramStatusPending => '待办';
+
+  @override
+  String lifeTextProgramStartedSnack(String name) {
+    return '已开始“$name”。';
+  }
+
+  @override
+  String lifeTextProgramResumedSnack(String name) {
+    return '已继续“$name”。';
+  }
+
+  @override
+  String lifeTextProgramPausedSnack(String name) {
+    return '已暂停“$name”，随时可以继续。';
+  }
+
+  @override
+  String lifeTextProgramRestartedSnack(String name) {
+    return '已重新开始“$name”。';
+  }
+
+  @override
+  String lifeTextProgramStoppedSnack(String name) {
+    return '已停止“$name”。';
+  }
+
+  @override
+  String lifeTextProgramDayDoneSnack(int day) {
+    return '第 $day 天已完成。';
+  }
+
+  @override
+  String lifeTextProgramDayDoneRoutinesSnack(int day, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '第 $day 天已完成 · 已添加 $count 个例程。',
+      one: '第 $day 天已完成 · 已添加 1 个例程。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTextProgramAbandonTitle => '退出计划？';
+
+  @override
+  String lifeTextProgramAbandonBody(String name) {
+    return '“$name”将停止。你的进度会保留，可以重新开始。';
+  }
+
+  @override
+  String get lifeTextProgramAbandonConfirm => '退出';
+
+  @override
+  String lifeTextProgramPausedNote(String name) {
+    return '“$name”已暂停。继续后会从你停下的地方接着进行。';
+  }
+
+  @override
+  String get lifeTextProgramRoutineAsk => '计划已结束，可以在聊天中提问。';
+
+  @override
+  String lifeTextProgramSkippedDays(int missed) {
+    String _temp0 = intl.Intl.pluralLogic(
+      missed,
+      locale: localeName,
+      other: '跳过了 $missed 天',
+      one: '跳过了 1 天',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lifeTextFinGoalsCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n 个目标',
+      one: '1 个目标',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lifeTextFinGoalsMonthly(String monthly) {
+    return '每月 $monthly';
+  }
+
+  @override
+  String get lifeTextAssetsNearestToday => '最近的就是今天';
+
+  @override
+  String lifeTextAssetsNearestInDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '最近的在 $days 天后',
+      one: '最近的在 1 天后',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTextFinSeeAll => '查看全部';
+
+  @override
+  String get lifeTextFinTypeTransfer => '转账';
+
+  @override
+  String get lifeTextFinMethodZero => '零基预算';
+
+  @override
+  String get lifeTextFinanceRecordRetry => '重试';
+
+  @override
+  String get lifeTextFinanceRulesOn => '已开启';
+
+  @override
+  String get lifeTextAssetsDetailInfo => '详情';
+
+  @override
+  String get lifeTextCatStateArchived => '已归档';
+
+  @override
+  String get lifeTextCatEntryCount => '记录数';
+
+  @override
+  String get lifeTextTrkArchived => '已归档';
+
+  @override
+  String get lifeTextTrkEmptyArchived => '没有已归档的测量。';
+
+  @override
+  String get lifeTextTrkNoTarget => '无目标';
+
+  @override
+  String get lifeTextEduRetry => '重试';
+
+  @override
+  String get lifeTextEduOngoing => '进行中';
+
+  @override
+  String get lifeTextEduFinished => '已完成';
+
+  @override
+  String get lifeTextEduPlanCoursesLabel => '课程';
+
+  @override
+  String get lifeTextEduReviewPlanned => '计划';
+
+  @override
+  String get lifeTextEduAnalyticsStreak => '连续天数';
+
+  @override
+  String get lifeTextProgramActiveSection => '进行中';
 }

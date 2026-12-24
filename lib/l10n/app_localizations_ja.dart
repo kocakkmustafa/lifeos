@@ -16969,4 +16969,988 @@ class AppLocalizationsJa extends AppLocalizations {
     );
     return '出典：$_temp0';
   }
+
+  @override
+  String get lifeTextFinTransactions => '取引';
+
+  @override
+  String get lifeTextFinUpcomingTitle => '今後の支払い';
+
+  @override
+  String get lifeTextFinTxDetailTitle => '取引';
+
+  @override
+  String get lifeTextFinLoadError => '読み込めませんでした。';
+
+  @override
+  String get lifeTextFinSectionsLabel => 'セクション';
+
+  @override
+  String get lifeTextFinRulesRow => 'カテゴリルール';
+
+  @override
+  String get lifeTextFinCashflowRow => 'キャッシュフロー';
+
+  @override
+  String get lifeTextFinRemaining => '残り';
+
+  @override
+  String get lifeTextFinOver => '超過';
+
+  @override
+  String lifeTextFinMonthRemaining(String month) {
+    return '$month · 残り';
+  }
+
+  @override
+  String get lifeTextFinLastMonthSameDay => '先月の同じ日';
+
+  @override
+  String lifeTextFinLessThanLast(String amount) {
+    return '↓ ここまでで先月より $amount 少ない';
+  }
+
+  @override
+  String lifeTextFinMoreThanLast(String amount) {
+    return '↑ ここまでで先月より $amount 多い';
+  }
+
+  @override
+  String get lifeTextFinNoMonthActivity => '今月はまだ動きがありません。';
+
+  @override
+  String get lifeTextFinDueTitle => '支払期日';
+
+  @override
+  String lifeTextFinDueLogged(String title) {
+    return '$title を記録しました。';
+  }
+
+  @override
+  String get lifeTextFinGoalsSection => '貯蓄と投資の目標';
+
+  @override
+  String get lifeTextFinNoGoals => 'まだ目標がありません。';
+
+  @override
+  String lifeTextFinLastMonthHeader(String month, String total) {
+    return '先月 · $month · $total';
+  }
+
+  @override
+  String get lifeTextFinReflectTag => '週末のふり返り';
+
+  @override
+  String lifeTextFinReflectText(String total, String top) {
+    return '今週は $total を使い、最も多かったのは $top です。';
+  }
+
+  @override
+  String get lifeTextFinYesterday => '昨日';
+
+  @override
+  String get lifeTextFinNoTxToday => '今日はまだ取引がありません。';
+
+  @override
+  String lifeTextFinUpcomingHeader(String total) {
+    return '今後の支払い · $total';
+  }
+
+  @override
+  String get lifeTextFinNoUpcoming => '今月は今後の支払いがありません。';
+
+  @override
+  String lifeTextFinRemainingPayments(String month) {
+    return '$month · 残りの支払い';
+  }
+
+  @override
+  String lifeTextFinPaymentsCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n 件の支払い',
+      one: '1 件の支払い',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTextFinDueGroup => '期日';
+
+  @override
+  String get lifeTextFinNoPayments => 'まだ支払いがありません。';
+
+  @override
+  String lifeTextFinMonthRange(String month, int from, int to) {
+    return '$month · $from～$to';
+  }
+
+  @override
+  String lifeTextFinNetLine(String income, String rest) {
+    return '収入 $income · 残り $rest';
+  }
+
+  @override
+  String get lifeTextFinNoTxMonth => '今月はまだ取引がありません。';
+
+  @override
+  String get lifeTextFinBudgetImpact => '予算への影響';
+
+  @override
+  String lifeTextFinBudgetLeft(String amount) {
+    return '今月はあと $amount';
+  }
+
+  @override
+  String lifeTextFinBudgetOverBy(String amount) {
+    return '$amount 超過';
+  }
+
+  @override
+  String lifeTextFinBudgetMonth(String month) {
+    return '$monthの予算';
+  }
+
+  @override
+  String lifeTextFinBudgetOfLimit(String limit) {
+    return '上限 $limit';
+  }
+
+  @override
+  String lifeTextFinBudgetSpentPct(int pct, int day, int dayPct) {
+    return '$pct% 使用 · 月の$day日目（$dayPct%）';
+  }
+
+  @override
+  String lifeTextFinBudgetOverText(String cat, String amount) {
+    return '$catは予算を $amount 超えています。';
+  }
+
+  @override
+  String get lifeTextFinNoBudgets => 'まだ予算がありません。';
+
+  @override
+  String get lifeTextFinMethodFlat => '固定の上限';
+
+  @override
+  String get lifeTextFinMethod503020 => '50/30/20';
+
+  @override
+  String get lifeTextFinMethodLabel => '予算の方式';
+
+  @override
+  String get lifeTextFinNoIncomeNote => '今月は収入の記録がないため、目標を計算できません。';
+
+  @override
+  String get lifeTextFinAllAssigned => 'すべての収入を割り当て済みです。';
+
+  @override
+  String lifeTextFinUnassigned(String amount) {
+    return '未割り当て: $amount';
+  }
+
+  @override
+  String lifeTextFinOverAssigned(String amount) {
+    return '$amount 割り当て超過';
+  }
+
+  @override
+  String lifeTextFinOverPctLine(int pct, String amount) {
+    return '↑ $pct% · $amount 超過';
+  }
+
+  @override
+  String lifeTextFinPctLine(int pct) {
+    return '$pct%';
+  }
+
+  @override
+  String lifeTextFinWeekShort(int n) {
+    return '第$n週';
+  }
+
+  @override
+  String get lifeTextFinTopMerchants => '多い順';
+
+  @override
+  String lifeTextFinPurchases(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n 件の購入',
+      one: '1 件の購入',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lifeTextFinWeeklyChart(String cat) {
+    return '$catの週ごとの支出グラフ';
+  }
+
+  @override
+  String get lifeTextFinNoCategoryTx => '今月、このカテゴリの取引はありません。';
+
+  @override
+  String get lifeTextFinTotalGoalProgress => '目標の合計進捗';
+
+  @override
+  String lifeTextFinGoalsAvg(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n件の目標の平均',
+      one: '1件の目標の平均',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTextFinEtaDone => '目標を達成しました。';
+
+  @override
+  String lifeTextFinEtaAt(String when) {
+    return 'このペースなら $when ごろ完了します';
+  }
+
+  @override
+  String get lifeTextFinEtaNone => '毎月の積立がないため、見積もりはありません。';
+
+  @override
+  String get lifeTextFinEstimatedEnd => '完了予定';
+
+  @override
+  String get lifeTextFinTargetDate => '目標日';
+
+  @override
+  String get lifeTextFinNeededPerMonth => '期日に間に合わせるための月額';
+
+  @override
+  String lifeTextFinAssetsCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n件の資産',
+      one: '1件の資産',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTextFinAllocation => '配分';
+
+  @override
+  String get lifeTextFinHoldings => '保有銘柄';
+
+  @override
+  String get lifeTextFinNoAssets => 'まだ資産がありません。';
+
+  @override
+  String get lifeTextFinShare => 'ポートフォリオに占める割合';
+
+  @override
+  String get lifeTextFinQuantity => '数量';
+
+  @override
+  String get lifeTextFinAvgCost => '平均取得単価';
+
+  @override
+  String get lifeTextFinTotalCost => '取得総額';
+
+  @override
+  String get lifeTextFinVsCost => '取得額との比較';
+
+  @override
+  String get lifeTextFinPricesDelayed => '価格は遅れて表示されることがあります。';
+
+  @override
+  String get lifeTextFinValuesUserEntered => '値はあなたが入力した内容に基づいています。';
+
+  @override
+  String get lifeTextFinMonthlyTotal => '月額合計（概算）';
+
+  @override
+  String lifeTextFinSubsSummary(int n, String yearly) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n件の定期購読 · 年間 ≈ $yearly',
+      one: '1件の定期購読 · 年間 ≈ $yearly',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTextFinNoSubs => 'まだ定期購読がありません。';
+
+  @override
+  String get lifeTextFinDueBadge => '期日';
+
+  @override
+  String lifeTextFinNextCharge(String date) {
+    return '次回: $date';
+  }
+
+  @override
+  String get lifeTextFinPerMonth => '/月';
+
+  @override
+  String get lifeTextFinPerYear => '/年';
+
+  @override
+  String get lifeTextFinanceRecordTitle => '家計の記録';
+
+  @override
+  String get lifeTextFinanceRecordTag => '追加のしかた';
+
+  @override
+  String get lifeTextFinanceRecordHow =>
+      'チャットに支出や収入を書いてください。例:「食料品に640使った」。チャットの + ボタンでレシートの写真も追加できます。';
+
+  @override
+  String get lifeTextFinanceRecordPendingTitle => '未完了の記録';
+
+  @override
+  String get lifeTextFinanceRecordPendingNote =>
+      '前の記録が未完了の可能性があります。続けて完了させてください。';
+
+  @override
+  String get lifeTextFinanceRecordResume => '記録を完了する';
+
+  @override
+  String get lifeTextFinanceRulesScreenTitle => 'カテゴリルール';
+
+  @override
+  String get lifeTextFinanceRulesIntro =>
+      '取引がルールに一致すると、自動的にそのカテゴリに入ります。ルールは順番に確認され、最初に一致したものが適用されます。';
+
+  @override
+  String lifeTextFinanceRulesActiveCount(int active, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total件中$active件のルールがオン',
+      one: '1件中$active件のルールがオン',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTextFinanceRulesEmpty => 'まだルールがありません。';
+
+  @override
+  String get lifeTextFinanceRulesOpContains => 'を含む';
+
+  @override
+  String get lifeTextFinanceRulesOpEquals => 'と一致';
+
+  @override
+  String get lifeTextFinanceRulesOpStartsWith => 'で始まる';
+
+  @override
+  String get lifeTextFinanceRulesClearsCategory => 'カテゴリを外す';
+
+  @override
+  String lifeTextFinanceRulesPriority(int p) {
+    return '優先度 $p';
+  }
+
+  @override
+  String get lifeTextCashflowScreenTitle => 'キャッシュフロー';
+
+  @override
+  String get lifeTextCashflowBeta => 'テスト版';
+
+  @override
+  String get lifeTextCashflowWeeklyOutTitle => '週ごとの支出';
+
+  @override
+  String lifeTextCashflowWeekLabel(int n) {
+    return '第$n週';
+  }
+
+  @override
+  String lifeTextCashflowChartSemantics(String summary) {
+    return '週ごとの支出見込みの棒グラフ。$summary';
+  }
+
+  @override
+  String lifeTextCashflowInsightPeak(int week, String amount) {
+    return '支出見込みが最も多いのは第$week週で、$amountです。';
+  }
+
+  @override
+  String get lifeTextAssetsHeroLabel => 'あなたの資産';
+
+  @override
+  String lifeTextAssetsUpcomingJobs(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '今後のタスク $n件',
+      one: '今後のタスク 1件',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTextAssetsNoUpcoming => '今後のタスクはありません';
+
+  @override
+  String get lifeTextAssetsEmptyNeutral => 'まだ資産がありません。';
+
+  @override
+  String lifeTextAssetsDueCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n件のタスク',
+      one: '1件のタスク',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTextAssetsKvPurchaseDate => '購入日';
+
+  @override
+  String get lifeTextAssetsKvPurchaseCost => '購入費用';
+
+  @override
+  String get lifeTextAssetsKvWarranty => '保証期限';
+
+  @override
+  String get lifeTextAssetsKvSerial => 'シリアル番号';
+
+  @override
+  String get lifeTextAssetsKvMileage => '走行距離';
+
+  @override
+  String get lifeTextAssetsInFinance => '家計に計上済み';
+
+  @override
+  String get lifeTextAssetsNotFound => '資産が見つかりません。';
+
+  @override
+  String get lifeTextAssetsGateTitle => '資産の追加と編集';
+
+  @override
+  String get lifeTextAssetsGateBody =>
+      'この画面では資産の追加や編集はできません。ここでは確認のみで、質問はチャットでできます。';
+
+  @override
+  String get lifeTextLifeCenterHeroLabel => '今日の整合度';
+
+  @override
+  String get lifeTextLifeCenterEntriesTitle => '今日の記録';
+
+  @override
+  String get lifeTextLifeCenterEntriesEmpty => '今日の記録はありません。';
+
+  @override
+  String lifeTextLifeCenterEntryCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n件の記録',
+      one: '1件の記録',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lifeTextSearchResultCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n件の結果',
+      one: '1件の結果',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTextCatIntro => '記録の整理のしかたです。';
+
+  @override
+  String get lifeTextCatEmpty => 'まだカテゴリがありません。';
+
+  @override
+  String get lifeTextCatNoMatch => '一致するカテゴリがありません。';
+
+  @override
+  String get lifeTextCatLoadFailed => 'カテゴリを読み込めませんでした。';
+
+  @override
+  String lifeTextCatArchivedCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n件のカテゴリ',
+      one: '1件のカテゴリ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTextCatNotFound => 'カテゴリが見つかりません。';
+
+  @override
+  String get lifeTextCatDelete => 'カテゴリを削除';
+
+  @override
+  String lifeTextCatRangeDays(int d) {
+    return '$d日';
+  }
+
+  @override
+  String get lifeTextArchivedIntro => 'アーカイブしたカテゴリは非表示になりますが、過去の記録は残ります。';
+
+  @override
+  String get lifeTextArchivedEmpty => 'アーカイブしたカテゴリはありません。';
+
+  @override
+  String get lifeTextTrkIntro => '記録している項目と目標です。';
+
+  @override
+  String lifeTextTrkPinned(int n, int max) {
+    return 'ピン留め · $n / $max';
+  }
+
+  @override
+  String get lifeTextTrkMenu => 'オプション';
+
+  @override
+  String get lifeTextTrkDeletedTitle => '削除した記録';
+
+  @override
+  String get lifeTextTrkDeletedEmpty => '削除した記録はありません。';
+
+  @override
+  String get lifeTextTrkTarget => '目標';
+
+  @override
+  String get lifeTextTrkLoadFailed => '記録を読み込めませんでした。';
+
+  @override
+  String get lifeTextEduWeekLabel => '今週 · 勉強';
+
+  @override
+  String get lifeTextEduWeekChartLabel => '直近7日間 · 1日あたりの学習時間（分）';
+
+  @override
+  String get lifeTextEduWeekHint => '学習を記録すると、週の合計と日ごとの内訳がここに表示されます。';
+
+  @override
+  String get lifeTextEduTodayTitle => '今日の学習';
+
+  @override
+  String get lifeTextEduTodayEmpty => '今日はまだ学習の記録がありません。';
+
+  @override
+  String lifeTextEduTodayTotal(String duration) {
+    return '今日の合計 $duration';
+  }
+
+  @override
+  String get lifeTextEduMoreTitle => '学習ツール';
+
+  @override
+  String get lifeTextEduNavPlan => '週間プラン';
+
+  @override
+  String get lifeTextEduNavAnalytics => '分析';
+
+  @override
+  String get lifeTextEduLoadError => 'データを読み込めませんでした。';
+
+  @override
+  String get lifeTextEduCoursesEmpty => 'まだコースがありません。';
+
+  @override
+  String get lifeTextEduBooksEmpty => 'まだ本がありません。';
+
+  @override
+  String lifeTextEduCoursesSummary(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '進行中 · $nコース',
+      one: '進行中 · 1コース',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lifeTextEduBooksSummary(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '読書中 · $n冊',
+      one: '読書中 · 1冊',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTextEduTypeOnline => 'オンラインコース';
+
+  @override
+  String get lifeTextEduTypeSelfStudy => '独学';
+
+  @override
+  String get lifeTextEduFocusNoCourses =>
+      '集中時間を記録する科目がまだありません。チャットで科目名つきの学習記録を追加すると、ここで選べます。';
+
+  @override
+  String lifeTextEduFocusSessionDots(int done, int total) {
+    return '$totalセット中$doneセット完了';
+  }
+
+  @override
+  String lifeTextEduDays(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n日',
+      one: '1日',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTextEduPlanTitle => '週間プラン';
+
+  @override
+  String lifeTextEduPlanCourseCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$nコースで学習を計画',
+      one: '1コースで学習を計画',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTextEduPlanEmpty => '保存された週間プランはありません。';
+
+  @override
+  String lifeTextEduReviewVsPlan(String done, String planned) {
+    return '計画 $planned のうち $done を学習';
+  }
+
+  @override
+  String lifeTextEduReviewNoPlan(String done) {
+    return '$done を学習 · 今週のプランなし';
+  }
+
+  @override
+  String get lifeTextEduReviewStudied => '学習済み';
+
+  @override
+  String get lifeTextEduReviewSubjects => '科目別';
+
+  @override
+  String get lifeTextEduReviewEmpty => '今週はまだ学習の記録がありません。';
+
+  @override
+  String lifeTextEduSubjectOf(String done, String planned) {
+    return '$done / $planned';
+  }
+
+  @override
+  String get lifeTextEduSubjectReached => '↑ 目標達成';
+
+  @override
+  String get lifeTextEduSubjectLow => '↓ 目標の半分未満';
+
+  @override
+  String get lifeTextEduSubjectOnTrack => '→ 順調';
+
+  @override
+  String get lifeTextEduAnalyticsTitle => '学習分析';
+
+  @override
+  String get lifeTextEduPremiumTag => 'Premium';
+
+  @override
+  String get lifeTextEduAnalyticsHeroLabel => '直近30日間 · 学習';
+
+  @override
+  String get lifeTextEduAnalyticsByWeekday => '曜日ごとの平均（分）';
+
+  @override
+  String lifeTextEduAnalyticsChartSummary(String detail) {
+    return '曜日ごとの平均学習時間（分）。$detail';
+  }
+
+  @override
+  String lifeTextEduAnalyticsBestDay(String day, int minutes) {
+    return '最も学習するのは$dayで、1日あたり約 $minutes 分です。';
+  }
+
+  @override
+  String get lifeTextEduAnalyticsSubjects => '科目の内訳';
+
+  @override
+  String get lifeTextEduAnalyticsEmpty => '直近30日間の学習記録はありません。';
+
+  @override
+  String get lifeTextEduHistoryHeatmap => '継続マップ';
+
+  @override
+  String lifeTextEduHistoryHeatSummary(int days, String top) {
+    return '直近90日のうち $days 日学習しました。最も多かったのは$topです。';
+  }
+
+  @override
+  String get lifeTextEduHistoryRecentWeeks => '最近の週';
+
+  @override
+  String get lifeTextEduHistoryRecentDays => '最近の学習日';
+
+  @override
+  String get lifeTextEduHistoryYesterday => '昨日';
+
+  @override
+  String get lifeTextEduHistoryEmpty => 'まだ学習の記録がありません。';
+
+  @override
+  String get lifeTextEduRoutineTitle => '週間ルーティン';
+
+  @override
+  String get lifeTextEduRoutineNone => '保存された週間ルーティンはありません。';
+
+  @override
+  String get lifeTextEduRoutineDayEmpty => 'この日のブロックはありません。';
+
+  @override
+  String get lifeTextStudyChatAdd => 'チャットで学習記録を追加';
+
+  @override
+  String get lifeTextProgramDaysSection => '日程';
+
+  @override
+  String get lifeTextProgramLoadFailed => 'プログラムを読み込めませんでした。';
+
+  @override
+  String get lifeTextProgramNoneTitle => 'まだプログラムがありません';
+
+  @override
+  String get lifeTextProgramNoneNote => '利用できるプログラムはありません。';
+
+  @override
+  String get lifeTextProgramChatNote => 'プログラムについての質問はチャットでできます。';
+
+  @override
+  String lifeTextProgramDuration(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days日間',
+      one: '1日間',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lifeTextProgramDayOf(int day, int total) {
+    return '$day日目 / $total';
+  }
+
+  @override
+  String lifeTextProgramDoneOf(int done, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total日中$done日完了',
+      one: '1日中$done日完了',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lifeTextProgramDayLabel(int day) {
+    return '$day日目';
+  }
+
+  @override
+  String lifeTextProgramWeekLetter(int week) {
+    return '第$week週 · あなたへの手紙';
+  }
+
+  @override
+  String get lifeTextProgramStart => 'プログラムを始める';
+
+  @override
+  String get lifeTextProgramStartedTag => '開始済み';
+
+  @override
+  String get lifeTextProgramAbandon => 'プログラムをやめる';
+
+  @override
+  String get lifeTextProgramTodayDone => '今日は完了です';
+
+  @override
+  String get lifeTextProgramFinishedTag => '完了';
+
+  @override
+  String get lifeTextProgramStatusPending => '未着手';
+
+  @override
+  String lifeTextProgramStartedSnack(String name) {
+    return '「$name」を開始しました。';
+  }
+
+  @override
+  String lifeTextProgramResumedSnack(String name) {
+    return '「$name」を再開しました。';
+  }
+
+  @override
+  String lifeTextProgramPausedSnack(String name) {
+    return '「$name」を一時停止しました。いつでも再開できます。';
+  }
+
+  @override
+  String lifeTextProgramRestartedSnack(String name) {
+    return '「$name」をやり直しました。';
+  }
+
+  @override
+  String lifeTextProgramStoppedSnack(String name) {
+    return '「$name」を終了しました。';
+  }
+
+  @override
+  String lifeTextProgramDayDoneSnack(int day) {
+    return '$day日目が完了しました。';
+  }
+
+  @override
+  String lifeTextProgramDayDoneRoutinesSnack(int day, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$day日目が完了 · ルーティンを$count件追加しました。',
+      one: '$day日目が完了 · ルーティンを1件追加しました。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTextProgramAbandonTitle => 'プログラムをやめますか？';
+
+  @override
+  String lifeTextProgramAbandonBody(String name) {
+    return '「$name」を終了します。進捗は保存され、もう一度始められます。';
+  }
+
+  @override
+  String get lifeTextProgramAbandonConfirm => 'やめる';
+
+  @override
+  String lifeTextProgramPausedNote(String name) {
+    return '「$name」は一時停止中です。再開すると、止めたところから続きます。';
+  }
+
+  @override
+  String get lifeTextProgramRoutineAsk => 'プログラムが終了しました。質問はチャットでできます。';
+
+  @override
+  String lifeTextProgramSkippedDays(int missed) {
+    String _temp0 = intl.Intl.pluralLogic(
+      missed,
+      locale: localeName,
+      other: '$missed日スキップ',
+      one: '1日スキップ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lifeTextFinGoalsCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n件の目標',
+      one: '1件の目標',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lifeTextFinGoalsMonthly(String monthly) {
+    return '月 $monthly';
+  }
+
+  @override
+  String get lifeTextAssetsNearestToday => '最も近いのは今日です';
+
+  @override
+  String lifeTextAssetsNearestInDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '最も近いのは$days日後です',
+      one: '最も近いのは1日後です',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTextFinSeeAll => 'すべて表示';
+
+  @override
+  String get lifeTextFinTypeTransfer => '振替';
+
+  @override
+  String get lifeTextFinMethodZero => 'ゼロベース';
+
+  @override
+  String get lifeTextFinanceRecordRetry => 'もう一度試す';
+
+  @override
+  String get lifeTextFinanceRulesOn => 'オン';
+
+  @override
+  String get lifeTextAssetsDetailInfo => '詳細';
+
+  @override
+  String get lifeTextCatStateArchived => 'アーカイブ済み';
+
+  @override
+  String get lifeTextCatEntryCount => '記録数';
+
+  @override
+  String get lifeTextTrkArchived => 'アーカイブ済み';
+
+  @override
+  String get lifeTextTrkEmptyArchived => 'アーカイブした測定はありません。';
+
+  @override
+  String get lifeTextTrkNoTarget => '目標なし';
+
+  @override
+  String get lifeTextEduRetry => 'もう一度試す';
+
+  @override
+  String get lifeTextEduOngoing => '進行中';
+
+  @override
+  String get lifeTextEduFinished => '完了';
+
+  @override
+  String get lifeTextEduPlanCoursesLabel => 'コース';
+
+  @override
+  String get lifeTextEduReviewPlanned => '計画';
+
+  @override
+  String get lifeTextEduAnalyticsStreak => '連続日数';
+
+  @override
+  String get lifeTextProgramActiveSection => '進行中';
 }
