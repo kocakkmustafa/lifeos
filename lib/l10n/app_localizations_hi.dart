@@ -17547,4 +17547,51 @@ class AppLocalizationsHi extends AppLocalizations {
     );
     return 'स्रोत: $_temp0';
   }
+
+  @override
+  String get crisisBodyOfficial =>
+      'यह लिखने के लिए धन्यवाद। LifeOS आपात स्थिति में मदद नहीं कर सकता, और यह टेक्स्ट AI को नहीं भेजा गया। अगर आप तुरंत खतरे में हैं, तो अपने स्थानीय आपातकालीन नंबर पर कॉल करें।';
+
+  @override
+  String get crisisNoCheckedLine =>
+      'यहाँ आपके देश के लिए कोई जाँची हुई हेल्पलाइन नहीं है। आपका स्थानीय आपातकालीन नंबर किसी भी समय मदद करता है।';
+
+  @override
+  String crisisCallLine(String name, String number) {
+    return '$name को कॉल करें: $number';
+  }
+
+  @override
+  String crisisLineSource(String host, String date) {
+    return 'स्रोत: $host, $date को पढ़ा गया';
+  }
+
+  @override
+  String crisisEmergencyNumber(String number) {
+    return 'आपातकालीन नंबर: $number';
+  }
+
+  @override
+  String searchHealthAverage(String value, int count) {
+    return 'औसत: $value · रिकॉर्ड: $count';
+  }
+
+  @override
+  String searchHealthRange(String low, String high) {
+    return 'सबसे कम: $low · सबसे अधिक: $high';
+  }
+
+  @override
+  String searchHealthTotal(String value) {
+    return 'कुल: $value';
+  }
+
+  @override
+  String get searchHealthNote =>
+      'सिर्फ़ आपके अपने रिकॉर्ड, जोड़े गए। यह कोई चिकित्सीय आकलन नहीं है।';
+
+  @override
+  String crisisLinesCountry(String country) {
+    return 'ये नंबर इस फ़ोन पर सेट देश ($country) के लिए हैं। अगर आप कहीं और हैं, तो वहाँ के स्थानीय आपातकालीन नंबर पर कॉल करें।';
+  }
 }

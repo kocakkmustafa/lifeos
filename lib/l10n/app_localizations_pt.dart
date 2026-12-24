@@ -17632,6 +17632,53 @@ class AppLocalizationsPt extends AppLocalizations {
     );
     return 'Fontes: $_temp0';
   }
+
+  @override
+  String get crisisBodyOfficial =>
+      'Obrigado por escrever isto. O LifeOS não pode ajudar em uma emergência e este texto não foi enviado para a IA. Se você estiver em perigo imediato, ligue para o número de emergência local.';
+
+  @override
+  String get crisisNoCheckedLine =>
+      'Aqui não temos uma linha de apoio verificada para o seu país. O número de emergência local ajuda a qualquer momento.';
+
+  @override
+  String crisisCallLine(String name, String number) {
+    return 'Ligar para $name: $number';
+  }
+
+  @override
+  String crisisLineSource(String host, String date) {
+    return 'Fonte: $host, lida em $date';
+  }
+
+  @override
+  String crisisEmergencyNumber(String number) {
+    return 'Número de emergência: $number';
+  }
+
+  @override
+  String searchHealthAverage(String value, int count) {
+    return 'Média: $value · registros: $count';
+  }
+
+  @override
+  String searchHealthRange(String low, String high) {
+    return 'Mínimo: $low · máximo: $high';
+  }
+
+  @override
+  String searchHealthTotal(String value) {
+    return 'Total: $value';
+  }
+
+  @override
+  String get searchHealthNote =>
+      'Apenas os seus próprios registros, somados. Isto não é uma avaliação médica.';
+
+  @override
+  String crisisLinesCountry(String country) {
+    return 'Estes números são do país configurado neste telefone ($country). Se você estiver em outro lugar, ligue para o número de emergência local.';
+  }
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -35261,5 +35308,52 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
       one: '1 registro',
     );
     return 'Fontes: $_temp0';
+  }
+
+  @override
+  String get crisisBodyOfficial =>
+      'Obrigado por escrever isto. O LifeOS não pode ajudar em uma emergência e este texto não foi enviado para a IA. Se você estiver em perigo imediato, ligue para o número de emergência local.';
+
+  @override
+  String get crisisNoCheckedLine =>
+      'Aqui não temos uma linha de apoio verificada para o seu país. O número de emergência local ajuda a qualquer momento.';
+
+  @override
+  String crisisCallLine(String name, String number) {
+    return 'Ligar para $name: $number';
+  }
+
+  @override
+  String crisisLineSource(String host, String date) {
+    return 'Fonte: $host, lida em $date';
+  }
+
+  @override
+  String crisisEmergencyNumber(String number) {
+    return 'Número de emergência: $number';
+  }
+
+  @override
+  String searchHealthAverage(String value, int count) {
+    return 'Média: $value · registros: $count';
+  }
+
+  @override
+  String searchHealthRange(String low, String high) {
+    return 'Mínimo: $low · máximo: $high';
+  }
+
+  @override
+  String searchHealthTotal(String value) {
+    return 'Total: $value';
+  }
+
+  @override
+  String get searchHealthNote =>
+      'Apenas os seus próprios registros, somados. Isto não é uma avaliação médica.';
+
+  @override
+  String crisisLinesCountry(String country) {
+    return 'Estes números são do país configurado neste telefone ($country). Se você estiver em outro lugar, ligue para o número de emergência local.';
   }
 }

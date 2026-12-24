@@ -7157,5 +7157,15 @@
   "periodAiAverage": "{label}: średnio {value}",
   "periodAiMin": "{label}: najniżej {value}",
   "periodAiMax": "{label}: najwyżej {value}",
-  "periodAiSources": "Źródła: {count, plural, =1{1 wpis} few{{count} wpisy} many{{count} wpisów} other{{count} wpisu}}"
+  "periodAiSources": "Źródła: {count, plural, =1{1 wpis} few{{count} wpisy} many{{count} wpisów} other{{count} wpisu}}",
+  "crisisBodyOfficial": "Dziękujemy za tę wiadomość. LifeOS nie może pomóc w nagłym wypadku, a ten tekst nie został wysłany do AI. Jeśli grozi ci bezpośrednie niebezpieczeństwo, zadzwoń pod lokalny numer alarmowy.",
+  "crisisNoCheckedLine": "Nie mamy tu sprawdzonego telefonu zaufania dla twojego kraju. Lokalny numer alarmowy pomoże o każdej porze.",
+  "crisisCallLine": "Zadzwoń: {name}, {number}",
+  "crisisLineSource": "Źródło: {host}, odczytano {date}",
+  "crisisEmergencyNumber": "Numer alarmowy: {number}",
+  "searchHealthAverage": "Średnia: {value} · wpisy: {count}",
+  "searchHealthRange": "Najniższa: {low} · najwyższa: {high}",
+  "searchHealthTotal": "Suma: {value}",
+  "searchHealthNote": "Tylko twoje własne wpisy, zsumowane. To nie jest ocena medyczna.",
+  "crisisLinesCountry": "Te numery dotyczą kraju ustawionego w tym telefonie ({country}). Jeśli jesteś gdzie indziej, zadzwoń pod tamtejszy numer alarmowy."
 }

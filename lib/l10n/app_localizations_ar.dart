@@ -17535,4 +17535,51 @@ class AppLocalizationsAr extends AppLocalizations {
     );
     return 'المصادر: $_temp0';
   }
+
+  @override
+  String get crisisBodyOfficial =>
+      'شكرًا لأنك كتبت هذا. لا يستطيع LifeOS المساعدة في حالات الطوارئ، ولم يُرسل هذا النص إلى الذكاء الاصطناعي. إذا كنت في خطر فوري، فاتصل برقم الطوارئ المحلي.';
+
+  @override
+  String get crisisNoCheckedLine =>
+      'ليس لدينا هنا خط مساعدة تم التحقق منه لبلدك. رقم الطوارئ المحلي يساعدك في أي وقت.';
+
+  @override
+  String crisisCallLine(String name, String number) {
+    return 'اتصل بـ $name: $number';
+  }
+
+  @override
+  String crisisLineSource(String host, String date) {
+    return 'المصدر: $host، قُرئ في $date';
+  }
+
+  @override
+  String crisisEmergencyNumber(String number) {
+    return 'رقم الطوارئ: $number';
+  }
+
+  @override
+  String searchHealthAverage(String value, int count) {
+    return 'المتوسط: $value · السجلات: $count';
+  }
+
+  @override
+  String searchHealthRange(String low, String high) {
+    return 'الأدنى: $low · الأعلى: $high';
+  }
+
+  @override
+  String searchHealthTotal(String value) {
+    return 'المجموع: $value';
+  }
+
+  @override
+  String get searchHealthNote =>
+      'سجلاتك أنت فقط، مجموعةً. هذا ليس تقييمًا طبيًا.';
+
+  @override
+  String crisisLinesCountry(String country) {
+    return 'هذه الأرقام للبلد المضبوط على هذا الهاتف ($country). إذا كنت في مكان آخر، فاتصل برقم الطوارئ المحلي هناك.';
+  }
 }

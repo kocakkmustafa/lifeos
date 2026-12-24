@@ -17497,4 +17497,51 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return 'Sources: $_temp0';
   }
+
+  @override
+  String get crisisBodyOfficial =>
+      'Thank you for writing this. LifeOS can\'t help in an emergency, and this text was not sent to the AI. If you are in immediate danger, call your local emergency number.';
+
+  @override
+  String get crisisNoCheckedLine =>
+      'We have no checked helpline for your country here. Your local emergency number helps at any time.';
+
+  @override
+  String crisisCallLine(String name, String number) {
+    return 'Call $name: $number';
+  }
+
+  @override
+  String crisisLineSource(String host, String date) {
+    return 'Source: $host, read on $date';
+  }
+
+  @override
+  String crisisEmergencyNumber(String number) {
+    return 'Emergency number: $number';
+  }
+
+  @override
+  String searchHealthAverage(String value, int count) {
+    return 'Average: $value · records: $count';
+  }
+
+  @override
+  String searchHealthRange(String low, String high) {
+    return 'Lowest: $low · highest: $high';
+  }
+
+  @override
+  String searchHealthTotal(String value) {
+    return 'Total: $value';
+  }
+
+  @override
+  String get searchHealthNote =>
+      'Only your own records, added up. This is not a medical assessment.';
+
+  @override
+  String crisisLinesCountry(String country) {
+    return 'These numbers are for the country set on this phone ($country). If you are somewhere else, call the local emergency number there.';
+  }
 }

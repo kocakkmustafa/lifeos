@@ -16780,6 +16780,51 @@ class AppLocalizationsZh extends AppLocalizations {
     );
     return '来源：$_temp0';
   }
+
+  @override
+  String get crisisBodyOfficial =>
+      '谢谢你写下这些。LifeOS 无法在紧急情况下提供帮助，这段文字没有发送给 AI。如果你正处于紧急危险中，请拨打当地的紧急电话。';
+
+  @override
+  String get crisisNoCheckedLine => '这里没有经过核实的你所在国家的求助热线。当地的紧急电话随时可以提供帮助。';
+
+  @override
+  String crisisCallLine(String name, String number) {
+    return '拨打$name：$number';
+  }
+
+  @override
+  String crisisLineSource(String host, String date) {
+    return '来源：$host，于$date查阅';
+  }
+
+  @override
+  String crisisEmergencyNumber(String number) {
+    return '紧急电话：$number';
+  }
+
+  @override
+  String searchHealthAverage(String value, int count) {
+    return '平均：$value · 记录：$count';
+  }
+
+  @override
+  String searchHealthRange(String low, String high) {
+    return '最低：$low · 最高：$high';
+  }
+
+  @override
+  String searchHealthTotal(String value) {
+    return '合计：$value';
+  }
+
+  @override
+  String get searchHealthNote => '仅为你自己的记录相加。这不是医学评估。';
+
+  @override
+  String crisisLinesCountry(String country) {
+    return '这些号码适用于此手机设置的国家或地区（$country）。如果你在其他地方，请拨打当地的紧急电话。';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -33557,5 +33602,50 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
       one: '1 条记录',
     );
     return '来源：$_temp0';
+  }
+
+  @override
+  String get crisisBodyOfficial =>
+      '谢谢你写下这些。LifeOS 无法在紧急情况下提供帮助，这段文字没有发送给 AI。如果你正处于紧急危险中，请拨打当地的紧急电话。';
+
+  @override
+  String get crisisNoCheckedLine => '这里没有经过核实的你所在国家的求助热线。当地的紧急电话随时可以提供帮助。';
+
+  @override
+  String crisisCallLine(String name, String number) {
+    return '拨打$name：$number';
+  }
+
+  @override
+  String crisisLineSource(String host, String date) {
+    return '来源：$host，于$date查阅';
+  }
+
+  @override
+  String crisisEmergencyNumber(String number) {
+    return '紧急电话：$number';
+  }
+
+  @override
+  String searchHealthAverage(String value, int count) {
+    return '平均：$value · 记录：$count';
+  }
+
+  @override
+  String searchHealthRange(String low, String high) {
+    return '最低：$low · 最高：$high';
+  }
+
+  @override
+  String searchHealthTotal(String value) {
+    return '合计：$value';
+  }
+
+  @override
+  String get searchHealthNote => '仅为你自己的记录相加。这不是医学评估。';
+
+  @override
+  String crisisLinesCountry(String country) {
+    return '这些号码适用于此手机设置的国家或地区（$country）。如果你在其他地方，请拨打当地的紧急电话。';
   }
 }

@@ -17039,4 +17039,50 @@ class AppLocalizationsKo extends AppLocalizations {
     );
     return '출처: $_temp0';
   }
+
+  @override
+  String get crisisBodyOfficial =>
+      '이 글을 써 주셔서 고마워요. LifeOS는 응급 상황에서 도울 수 없으며, 이 글은 AI로 전송되지 않았어요. 지금 위험하다면 지역 응급 번호로 전화하세요.';
+
+  @override
+  String get crisisNoCheckedLine =>
+      '여기에는 당신의 국가에 대해 확인된 상담 전화가 없어요. 지역 응급 번호는 언제든지 도움이 돼요.';
+
+  @override
+  String crisisCallLine(String name, String number) {
+    return '$name에 전화: $number';
+  }
+
+  @override
+  String crisisLineSource(String host, String date) {
+    return '출처: $host, $date에 확인';
+  }
+
+  @override
+  String crisisEmergencyNumber(String number) {
+    return '응급 번호: $number';
+  }
+
+  @override
+  String searchHealthAverage(String value, int count) {
+    return '평균: $value · 기록: $count';
+  }
+
+  @override
+  String searchHealthRange(String low, String high) {
+    return '최저: $low · 최고: $high';
+  }
+
+  @override
+  String searchHealthTotal(String value) {
+    return '합계: $value';
+  }
+
+  @override
+  String get searchHealthNote => '당신의 기록만 더한 값이에요. 의학적 평가가 아니에요.';
+
+  @override
+  String crisisLinesCountry(String country) {
+    return '이 번호는 이 휴대전화에 설정된 국가($country)의 번호예요. 다른 곳에 있다면 그곳의 응급 번호로 전화하세요.';
+  }
 }

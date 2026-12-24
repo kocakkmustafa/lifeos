@@ -7157,5 +7157,15 @@
   "periodAiAverage": "{label}: {value} em média",
   "periodAiMin": "{label}: mínimo {value}",
   "periodAiMax": "{label}: máximo {value}",
-  "periodAiSources": "Fontes: {count, plural, =1{1 registro} other{{count} registros}}"
+  "periodAiSources": "Fontes: {count, plural, =1{1 registro} other{{count} registros}}",
+  "crisisBodyOfficial": "Obrigado por escrever isto. O LifeOS não pode ajudar em uma emergência e este texto não foi enviado para a IA. Se você estiver em perigo imediato, ligue para o número de emergência local.",
+  "crisisNoCheckedLine": "Aqui não temos uma linha de apoio verificada para o seu país. O número de emergência local ajuda a qualquer momento.",
+  "crisisCallLine": "Ligar para {name}: {number}",
+  "crisisLineSource": "Fonte: {host}, lida em {date}",
+  "crisisEmergencyNumber": "Número de emergência: {number}",
+  "searchHealthAverage": "Média: {value} · registros: {count}",
+  "searchHealthRange": "Mínimo: {low} · máximo: {high}",
+  "searchHealthTotal": "Total: {value}",
+  "searchHealthNote": "Apenas os seus próprios registros, somados. Isto não é uma avaliação médica.",
+  "crisisLinesCountry": "Estes números são do país configurado neste telefone ({country}). Se você estiver em outro lugar, ligue para o número de emergência local."
 }
