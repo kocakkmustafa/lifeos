@@ -6,6 +6,7 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/application/story/kinds/expense_kind.dart';
 import 'package:lifeos/application/story/kinds/measure_kind.dart';
+import 'package:lifeos/application/story/kinds/task_kind.dart';
 import 'package:lifeos/application/story/story_commit.dart';
 import 'package:lifeos/application/story/story_kinds.dart';
 import 'package:lifeos/application/story/story_merge.dart' as merge_lib;
@@ -451,5 +452,22 @@ void main() {
         expect(strip.logOf('acct:a'), hasLength(log.length));
       },
     );
+  });
+  test('a close the person took away stays taken away after the cut', () async {
+    kinds = StoryKinds.forTest([TaskKind()]);
+    final strip = newStrip();
+    addTearDown(strip.dispose);
+    await strip.add(
+      proposeStory(story('raporu bitirdim'), kinds.all, now: now),
+      ownerRef: 'acct:a',
+    );
+    final id = strip.items.single.itemId;
+    strip.fix(id, 'closes', null);
+    expect((strip.item(id)!.proposal as TaskProposal).closeTakenAway, isTrue);
+
+    final again = await cut(strip);
+    final p = again.item(id)!.proposal as TaskProposal;
+    expect(p.closeTakenAway, isTrue);
+    expect(p.closes, isNull);
   });
 }
