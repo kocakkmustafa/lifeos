@@ -6,6 +6,7 @@
 library;
 
 import 'package:lifeos/application/story/story_kind_support.dart';
+import 'package:lifeos/application/story/story_origin_store.dart';
 import 'package:lifeos/domain/capture/capture_candidate.dart'
     show CandidateKind, CaptureCandidate;
 import 'package:lifeos/domain/capture/capture_candidate_days.dart';
@@ -66,6 +67,7 @@ class ExpenseProposal extends Proposal {
     this.raw = '',
     this.dayPhrase,
     this.storyText = '',
+    this.entity,
   });
 
   @override
@@ -93,11 +95,21 @@ class ExpenseProposal extends Proposal {
   /// The story's text, so [withDay] can place the day words.
   final String storyText;
 
+  /// L2-063: the person, account or place the words name. Null = the words
+  /// name none of the owner's entities (no link, no question). One entity:
+  /// linked, with the span of its name. Two or more of that name: asked
+  /// ([EntitySpec.candidates]) until the person picks one or [NoEntity].
+  final SourcedField? entity;
+
+  /// The confirmed link; null for none, asked or [NoEntity].
+  EntityRef? get entityRef =>
+      entity?.value is EntityRef ? entity!.value as EntityRef : null;
+
   Money? get money => amount.value as Money?;
   String? get dayValue => day.value as String?;
 
   @override
-  List<SourcedField> get fields => [amount, day, note];
+  List<SourcedField> get fields => [amount, day, note, ?entity];
 
   @override
   CaptureDayPart? get dayPart => raw.isEmpty
@@ -129,6 +141,9 @@ class ExpenseProposal extends Proposal {
       'amount' => _copy(amount: fix(amount, value is Money)),
       'day' => _copy(day: fix(day, value is String)),
       'note' => _copy(note: fix(note, value is String)),
+      // Only one of the offered entities, the linked one, or none of them:
+      // never a link the words did not offer.
+      'entity' when entity != null => _entityFix(value),
       _ => throw ArgumentError.value(key, 'key'),
     };
   }
@@ -137,6 +152,7 @@ class ExpenseProposal extends Proposal {
     SourcedField? amount,
     SourcedField? day,
     SourcedField? note,
+    SourcedField? entity,
   }) {
     return ExpenseProposal(
       partIndex: partIndex,
@@ -149,8 +165,40 @@ class ExpenseProposal extends Proposal {
       raw: raw,
       dayPhrase: dayPhrase,
       storyText: storyText,
+      entity: entity ?? this.entity,
     );
   }
+
+  ExpenseProposal _entityFix(Object? value) {
+    final f = entity!;
+    // The single linked entity is kept as it was offered (its own label).
+    final v =
+        (f.spec as EntitySpec).valueOf(value) ??
+        (value is EntityRef && value == f.value ? f.value : null);
+    return _copy(
+      entity: SourcedField(
+        key: f.key,
+        spec: f.spec,
+        value: v,
+        conversion: SourceConversion.confirmed,
+      ),
+    );
+  }
+
+  /// A copy with the entity field [f] (the prepare step sets it).
+  ExpenseProposal withEntity(SourcedField? f) => ExpenseProposal(
+    partIndex: partIndex,
+    span: span,
+    income: income,
+    amount: amount,
+    day: day,
+    note: note,
+    writtenAt: writtenAt,
+    raw: raw,
+    dayPhrase: dayPhrase,
+    storyText: storyText,
+    entity: f,
+  );
 
   @override
   Map<String, Object?> toJson() => {
@@ -163,6 +211,7 @@ class ExpenseProposal extends Proposal {
         : {'minor': money!.minor, 'currency': money!.currency},
     'day': dayValue,
     'note': note.value,
+    if (entityRef != null) 'entity': entityRef!.toJson(),
   };
 }
 
@@ -249,11 +298,47 @@ class SpendTotal implements KindTotal {
   }
 }
 
-class ExpenseKind implements StoryKind, KindDuplicates {
-  ExpenseKind({this._port, this.release = KindRelease.off});
+class ExpenseKind implements StoryKind, KindDuplicates, KindPrepare {
+  ExpenseKind({this._port, this.release = KindRelease.off, this._entities});
 
   static const kindId = 'expense';
   final ExpenseMovementPort? _port;
+  final EntityDirectory? _entities;
+
+  /// L2-063: the entity the proposal's own words name, read from the owner's
+  /// directory. Renewed after every fix (the words may have changed); a link
+  /// the person already confirmed or declined stays. No directory, an
+  /// unreadable one, or no name in the words: no entity field.
+  @override
+  Future<Proposal> prepare(Proposal p, String ownerRef) async {
+    if (p is! ExpenseProposal) return p;
+    // Words the person changed no longer offer the old name: no link, also
+    // not one chosen on the old words.
+    final words = p.note.span == null ? '' : (p.note.value as String? ?? '');
+    if (words.isEmpty) return p.withEntity(null);
+    final f = p.entity;
+    if (f != null && f.conversion == SourceConversion.confirmed) return p;
+    final dir = _entities ?? EntityDirectories.current;
+    if (dir == null) return p.withEntity(null);
+    final List<EntityRef> all;
+    try {
+      all = await dir.entitiesOf(ownerRef);
+    } on Object {
+      return p.withEntity(null);
+    }
+    final m = entityMentionIn(words, all);
+    if (m == null) return p.withEntity(null);
+    final at = p.note.span!.start;
+    final one = m.candidates.length == 1;
+    return p.withEntity(
+      SourcedField(
+        key: 'entity',
+        spec: EntitySpec(one ? const [] : m.candidates),
+        value: one ? m.candidates.single : null,
+        span: one ? SourceSpan(at + m.start, at + m.end) : null,
+      ),
+    );
+  }
 
   @override
   String get id => kindId;
@@ -433,6 +518,8 @@ class ExpenseKind implements StoryKind, KindDuplicates {
         const FieldProblem('day', 'future'),
       if (((e.note.value as String?) ?? '').length > 200)
         const FieldProblem('note', 'tooLong'),
+      if (e.entity != null && e.entity!.value == null)
+        const FieldProblem('entity', 'choose'),
     ];
   }
 
