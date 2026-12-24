@@ -452,9 +452,16 @@ final _nextWeek = _re(
   r'haftaya|gelecek hafta|önümüzdeki hafta|next week|nächste woche|'
   r'la próxima semana|la semana que viene',
 );
+
+/// "Next" before a weekday: the weekday of next week.
+const _nextNamed =
+    '(?:next |gelecek |önümüzdeki |(?:am )?nächsten |nächste |kommenden |'
+    '(?:el )?próximo )';
+final _nextNamedAt = RegExp('^$_nextNamed', unicode: true);
+
 final _weekday = _re(
   // Turkish names take a case ending, except "pazar" (also "market").
-  '(?:next |on |am |el |by )?(?:'
+  '(?:$_nextNamed|on |am |el |by )?(?:'
   '(?:pazartesi|salı|çarşamba|perşembe|cumartesi|cuma)'
   "(?:'?(?:ya|ye|a|e|dan|den))?(?: günü)?(?: kadar)?|pazar(?: günü)?|"
   'monday|tuesday|wednesday|thursday|friday|saturday|sunday|'
@@ -601,7 +608,7 @@ TaskDayReading readTaskDay(String low, DateTime today, {TaskWeek? carried}) {
     if (wd == null) continue;
     spans.add((m.start, m.end));
     weekdays.add(wd);
-    if (m.group(0)!.startsWith('next ')) nextNamed = true;
+    if (_nextNamedAt.hasMatch(m.group(0)!)) nextNamed = true;
   }
   // A date, a month or a year the forward words do not read: asked.
   if (_otherDate.hasMatch(low)) {

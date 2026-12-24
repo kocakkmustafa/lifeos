@@ -957,5 +957,31 @@ void main() {
         expect(one(text, lang: 'en')?.titleValue, title, reason: text);
       }
     });
+
+    test('R2-9 "next <weekday>" on that weekday is the same weekday next '
+        'week, in every language', () {
+      final monday = DateTime(2026, 12, 21, 10);
+      for (final (text, lang, title) in [
+        ('gelecek pazartesi dişçiye git', 'tr', 'dişçiye git'),
+        ('önümüzdeki pazartesi dişçiye git', 'tr', 'dişçiye git'),
+        ('haftaya pazartesi dişçiye git', 'tr', 'dişçiye git'),
+        (
+          'nächsten Montag den Bericht schreiben',
+          'de',
+          'den Bericht schreiben',
+        ),
+        ('el próximo lunes llamar a mamá', 'es', 'llamar a mamá'),
+        ('next monday call mom', 'en', 'call mom'),
+      ]) {
+        final p = one(text, lang: lang, at: monday);
+        expect(
+          (p?.titleValue, p?.dayValue),
+          (title, '2026-12-28'),
+          reason: text,
+        );
+      }
+      // A bare weekday on its own day is that day.
+      expect(one('pazartesi dişçiye git', at: monday)?.dayValue, '2026-12-21');
+    });
   });
 }
