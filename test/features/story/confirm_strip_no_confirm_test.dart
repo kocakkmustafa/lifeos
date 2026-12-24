@@ -102,6 +102,7 @@ void main() {
   late Gate gate;
   late StoryKinds kinds;
   late String active;
+  late DateTime clockNow;
   Future<bool> Function(String)? askFirst;
 
   ConfirmStrip newStrip({bool ready = true, StripMerge? merge}) => ConfirmStrip(
@@ -112,7 +113,7 @@ void main() {
       gate: () => gate,
     ),
     kinds: kinds,
-    clock: () => now,
+    clock: () => clockNow,
     askFirst: askFirst,
     autoSaveKinds: ready ? readyList : null,
     merge: merge,
@@ -121,6 +122,7 @@ void main() {
   setUp(() {
     gate = Gate();
     active = 'acct:a';
+    clockNow = now;
     kinds = StoryKinds.forTest([ExpenseKind(), MeasureKind(port: Port())]);
     askFirst = (_) async => false;
   });
@@ -167,8 +169,9 @@ void main() {
     await strip.undo(id, ownerRefNow: 'acct:a');
     expect(strip.item(id)!.state, StripItemState.undone);
     expect(strip.savedWithoutAsking(id), isFalse);
-    // Opened again: never saved by itself a second time; a tap saves it
-    // as a confirmed write, not marked.
+    // Opened again and the same input sent again: its id is known, so it
+    // is not new (attempt 2 alone stops too: no_confirm_test). A tap saves
+    // it as a confirmed write, not marked.
     strip.reopen(id);
     await strip.add(
       items(water, id: 'in1'),
@@ -407,6 +410,68 @@ void main() {
     );
     expect(n, greaterThanOrEqualTo(3));
     expect(strip.items, hasLength(2));
+    expect(gate.applies, 0);
+  });
+
+  test('a tap that ends while the switch is read: the same words of a new '
+      'input ask (their twin check ran before that record)', () async {
+    final askHold = Completer<bool>();
+    askFirst = (_) => askHold.future;
+    final strip = newStrip();
+    await strip.add(items(water), ownerRef: 'acct:a');
+    final a = strip.items.single.itemId;
+    gate.hold = Completer<void>();
+    final tap = strip.choose(a, ownerRefNow: 'acct:a');
+    final adding = strip.add(
+      items(water, id: 'in2'),
+      ownerRef: 'acct:a',
+      reading: StoryReading.words,
+    );
+    await Future<void>.delayed(Duration.zero);
+    gate.hold!.complete();
+    gate.hold = null;
+    await tap;
+    askHold.complete(false);
+    await adding;
+    expect(gate.applies, 1);
+    expect(strip.items.last.state, StripItemState.open);
+  });
+
+  test('the same values twice in one input: the first is saved, the second '
+      'asks', () async {
+    final strip = newStrip();
+    final one = items(water).single;
+    await strip.add(
+      [one, one.copyWith(itemId: '${one.itemId}:b')],
+      ownerRef: 'acct:a',
+      reading: StoryReading.words,
+    );
+    expect(gate.applies, 1);
+    expect(strip.items.last.state, StripItemState.open);
+    // Two different values of one input are both saved.
+    final other = newStrip();
+    await other.add(
+      [
+        ...items('dün 3 litre su içtim', id: 'in3'),
+        ...items(
+          'dün 7 saat uyudum',
+          id: 'in3',
+        ).map((i) => i.copyWith(itemId: 'in3:sleep')),
+      ],
+      ownerRef: 'acct:a',
+      reading: StoryReading.words,
+    );
+    expect(gate.applies, 3);
+  });
+
+  test('processed on another day than written: asks', () async {
+    clockNow = now.add(const Duration(hours: 4));
+    final strip = newStrip();
+    await strip.add(
+      items(water),
+      ownerRef: 'acct:a',
+      reading: StoryReading.words,
+    );
     expect(gate.applies, 0);
   });
 

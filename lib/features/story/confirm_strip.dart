@@ -20,6 +20,7 @@ import 'package:intl/intl.dart';
 import 'package:lifeos/application/story/kinds/expense_kind.dart'
     show currencyDigits;
 import 'package:lifeos/application/story/no_confirm.dart';
+import 'package:lifeos/application/story/story_kind_support.dart' show storyDay;
 import 'package:lifeos/application/story/story_commit.dart';
 import 'package:lifeos/application/story/story_kinds.dart';
 import 'package:lifeos/application/story/story_merge.dart' as merge_lib;
@@ -59,6 +60,10 @@ class ConfirmStrip extends ChangeNotifier {
   final Set<String> _withoutAsking = {};
   final Map<String, AutoSaveKind>? _autoSaveKinds;
   int _held = 0;
+
+  /// Counts every start and end of a choose or undo: an add that saw it
+  /// move did its twin check against an old set of saved records.
+  int _writeEvents = 0;
 
   /// Runs [f] with no save without asking: an input processed again later
   /// (a pending note, a retry) has no right written day of its own.
@@ -138,6 +143,7 @@ class ConfirmStrip extends ChangeNotifier {
   }) async {
     final known = {for (final i in _items) i.itemId};
     final held = _held > 0;
+    final writes = _writeEvents;
     final unmerged = await _addOpen(incoming, ownerRef: ownerRef);
     if (held) return;
     await _saveWithoutAsking(
@@ -152,6 +158,7 @@ class ConfirmStrip extends ChangeNotifier {
       all: incoming,
       ownerRef: ownerRef,
       reading: reading,
+      writes: writes,
     );
   }
 
@@ -162,6 +169,7 @@ class ConfirmStrip extends ChangeNotifier {
     required List<StripItem> all,
     required String ownerRef,
     required StoryReading reading,
+    required int writes,
   }) async {
     final ask = askFirst;
     if (fresh.isEmpty || ask == null || reading != StoryReading.words) return;
@@ -176,8 +184,17 @@ class ConfirmStrip extends ChangeNotifier {
     for (final i in all) {
       perInput.update(i.input.inputId, (n) => n + 1, ifAbsent: () => 1);
     }
+    var own = 0;
+    final saved = <String>{};
     for (final f in fresh) {
       if (_disposed) return;
+      // A choose or undo began or ended since this add began (a tap that
+      // finished while the switch was read): the twin check of the new
+      // items may have missed its record, so every item left asks.
+      if (_writeEvents - writes != own) return;
+      // A day without words is the day the person wrote; processed on
+      // another day than written, it asks.
+      if (storyDay(f.input.writtenAt) != storyDay(_clock())) continue;
       // Read again: a merge may have joined it with another item, or the
       // person may have acted on it meanwhile.
       final it = item(f.itemId);
@@ -192,9 +209,19 @@ class ConfirmStrip extends ChangeNotifier {
         list: _autoSaveKinds,
       );
       if (stops.isNotEmpty) continue;
+      // The same values twice in one add: the second could be a twin of the
+      // first, written after its check ran.
+      if (!saved.add(_valuesOf(it))) continue;
+      final before = _writeEvents;
       await _choose(it.itemId, ownerRefNow: ownerRef, withoutAsking: true);
+      own += _writeEvents - before;
     }
   }
+
+  static String _valuesOf(StripItem i) => [
+    i.proposal.kindId,
+    for (final f in i.proposal.fields) '${f.key}=${f.value}',
+  ].join('|');
 
   /// Returns the ids kept apart without a merge (never saved without
   /// asking: no twin or conflict check ran on them).
@@ -294,6 +321,7 @@ class ConfirmStrip extends ChangeNotifier {
     final it = item(itemId);
     if (it == null || _busy.contains(itemId) || !it.canChoose) return;
     _busy.add(itemId);
+    _writeEvents++;
     notifyListeners();
     StripItem out;
     try {
@@ -317,6 +345,7 @@ class ConfirmStrip extends ChangeNotifier {
       out = it.copyWith(note: StripNote.failed);
     } finally {
       _busy.remove(itemId);
+      _writeEvents++;
     }
     // Only a write of this call is marked; a tap's write never is, and a
     // duplicate answer keeps what the first write was.
@@ -339,6 +368,7 @@ class ConfirmStrip extends ChangeNotifier {
       return;
     }
     _busy.add(itemId);
+    _writeEvents++;
     notifyListeners();
     StripItem out;
     try {
@@ -347,6 +377,7 @@ class ConfirmStrip extends ChangeNotifier {
       out = it.copyWith(note: StripNote.failed);
     } finally {
       _busy.remove(itemId);
+      _writeEvents++;
     }
     _replace(out);
   }
