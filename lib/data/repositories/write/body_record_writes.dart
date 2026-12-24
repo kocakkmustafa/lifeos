@@ -46,6 +46,14 @@ const kBodyWeightList = 'bio_list_weight';
 const kBodyFatList = 'bio_list_body_fat';
 const kBodyMeasureList = 'bodyMeasure_list';
 
+/// L2-078: the lists of pulse and blood pressure readings (the family of
+/// `vitals_record_writes.dart`); this executor writes one element of them the
+/// same way.
+const kVitalsPulseList = 'bio_list_heart_rate';
+const kVitalsRestingPulseList = 'bio_list_resting_hr';
+const kVitalsSystolicList = 'bio_list_systolic_bp';
+const kVitalsDiastolicList = 'bio_list_diastolic_bp';
+
 /// The list key and, for a circumference, the field of a measure named by
 /// its store key ('weight', 'body_fat', 'waist', 'hips', 'chest', 'neck');
 /// null for any other name.
@@ -79,8 +87,11 @@ const kBodyMeasureFields = [
 typedef BodyListRead = Future<Map?> Function(String scope, String list);
 
 /// Writes the map under (scope, list key).
-typedef BodyListWrite =
-    Future<void> Function(String scope, String list, Map<String, dynamic> v);
+typedef BodyListWrite = Future<void> Function(
+  String scope,
+  String list,
+  Map<String, dynamic> v,
+);
 
 Future<Map?> _storeRead(String scope, String list) async {
   final s = HealthRecordsStore.store;
@@ -129,6 +140,8 @@ Object? _plainValue(Object? v) => switch (v) {
 /// Runs [body] after every earlier body of the same [key] (one list of one
 /// scope): a read-modify-write of a list never meets another one.
 final _tails = <String, Future<void>>{};
+Future<T> bodyListSerial<T>(String key, Future<T> Function() body) =>
+    _serial(key, body);
 Future<T> _serial<T>(String key, Future<T> Function() body) {
   final next = (_tails[key] ?? Future<void>.value()).then((_) => body());
   final tail = next.then<void>((_) {}, onError: (Object _) {});
@@ -157,7 +170,15 @@ class BodyRecordHiveExecutor implements StoreExecutor {
   /// The store's own reader of one list (what the health screens read).
   static const BodyListRead readList = _storeRead;
 
-  static const lists = {kBodyWeightList, kBodyFatList, kBodyMeasureList};
+  static const lists = {
+    kBodyWeightList,
+    kBodyFatList,
+    kBodyMeasureList,
+    kVitalsPulseList,
+    kVitalsRestingPulseList,
+    kVitalsSystolicList,
+    kVitalsDiastolicList,
+  };
 
   /// The gate's Hive target names `<box>/<scope>/<id>`: the list rides in
   /// the id part, before the first ':' (no list key holds one).
