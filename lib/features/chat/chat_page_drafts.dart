@@ -25,6 +25,10 @@ class _Drafts {
 
   ChatRawDraftStore? store;
 
+  /// The scope each owner's strip log is kept in (kept over a switch: a
+  /// late answer of the old account goes to its own place).
+  final ownerScope = <String, String>{};
+
   /// Words of the field came from dictation.
   bool voice = false;
 
@@ -32,6 +36,7 @@ class _Drafts {
   /// nothing is stored for it.
   bool quiet = false;
   Timer? composerTimer;
+  String? composerScope;
   bool resuming = false;
 
   void forget() {
@@ -65,22 +70,29 @@ extension _ChatDrafts on _ChatPageState {
 
   void _initDrafts() {
     _drafts.store = ref.read(chatRawDraftStoreProvider);
+    _noteOwnerScope();
     final strip = _strip;
     if (strip != null) {
-      // Each answer of the strip is kept at once, for the account of now.
-      strip.onKept = () => unawaited(
-        _draftStore.setStrip(strip.logOf(currentCaptureOwnerRef())),
-      );
+      // Each answer of the strip is kept at once, in the place of the
+      // account it belongs to (never while data is being erased).
+      strip.onKept = (owner) {
+        final scope = _drafts.ownerScope[owner];
+        if (scope == null || BackupLifecycle.isWiping) return;
+        unawaited(_draftStore.setStrip(strip.logOf(owner), scope: scope));
+      };
     }
     WidgetsBinding.instance.addPostFrameCallback((_) => _resumeDrafts());
   }
+
+  void _noteOwnerScope() =>
+      _drafts.ownerScope[currentCaptureOwnerRef()] = _draftStore.scopeNow;
 
   /// The field changed: its text is kept a moment later (never a crisis
   /// text, never a change the page made itself).
   void _keepComposer() {
     if (_drafts.quiet) return;
     _drafts.composerTimer?.cancel();
-    final scope = _draftStore.scopeNow;
+    final scope = _drafts.composerScope = _draftStore.scopeNow;
     _drafts.composerTimer = Timer(const Duration(milliseconds: 300), () {
       if (!mounted || BackupLifecycle.isWiping) return;
       if (scope != _draftStore.scopeNow) return;
@@ -99,12 +111,16 @@ extension _ChatDrafts on _ChatPageState {
   /// The page closes while a keep of the field waits: it is kept now.
   void _flushComposer() {
     final t = _drafts.composerTimer;
-    if (t == null || !t.isActive) return;
+    if (t == null || !t.isActive || BackupLifecycle.isWiping) return;
     t.cancel();
     final text = _ctrl.text;
     final keep = text.trim().isEmpty || looksLikeCrisis(text) ? '' : text;
     unawaited(
-      _draftStore.setComposer(keep, voice: keep.isNotEmpty && _drafts.voice),
+      _draftStore.setComposer(
+        keep,
+        voice: keep.isNotEmpty && _drafts.voice,
+        scope: _drafts.composerScope,
+      ),
     );
   }
 
@@ -144,6 +160,7 @@ extension _ChatDrafts on _ChatPageState {
   /// stay stored for it) and works off those of the new one.
   void _forgetDrafts() {
     _drafts.forget();
+    _noteOwnerScope();
     _setFieldQuietly('');
     WidgetsBinding.instance.addPostFrameCallback((_) => _resumeDrafts());
   }
@@ -320,11 +337,15 @@ extension _ChatDrafts on _ChatPageState {
         await _resumePhoto(d, scope);
       }
       final strip = _strip;
-      if (strip != null && st.strip.isNotEmpty && strip.items.isEmpty) {
+      // Also when the strip holds items (another account's, or this
+      // account's of this session): revive replays only what it lacks.
+      if (strip != null && st.strip.isNotEmpty) {
         await strip.revive([
           for (final e in st.strip)
             if (e['w'] == owner) e,
         ]);
+        if (gone()) return;
+        strip.onKept?.call(owner);
       }
       for (final d in mine.where((d) => d.origin != RawDraftOrigin.photo)) {
         if (gone()) return;
