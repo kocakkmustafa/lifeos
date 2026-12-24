@@ -412,6 +412,9 @@ class _ChatPageState extends ConsumerState<ChatPage> {
         profileCurrency: ref.read(currencyCodeProvider).asData?.value,
         // The card, its live check and the write check read one clock.
         now: day,
+        // The day order of the place, as the chat reads its own days.
+        dayFirst: () => dayFirst,
+        countryCode: _country,
       );
       final verdict = source.check(result);
       _add(

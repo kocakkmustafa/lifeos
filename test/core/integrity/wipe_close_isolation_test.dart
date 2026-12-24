@@ -19,6 +19,7 @@ import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/features/brain/brain_persistence.dart';
 import 'package:lifeos/features/brain/data/brain_database.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+// The platform interface comes with shared_preferences; only this test uses it.
 // ignore: depend_on_referenced_packages
 import 'package:shared_preferences_platform_interface/shared_preferences_platform_interface.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';

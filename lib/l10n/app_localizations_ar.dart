@@ -7019,7 +7019,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String authResetLinkSent(Object email) {
-    return 'أُرسل رابط إعادة الضبط إلى $email';
+    return 'إذا كان هناك حساب يستخدم $email، فرابط إعادة الضبط في الطريق إليك.';
   }
 
   @override
@@ -8293,7 +8293,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get authErrorRateLimited =>
-      'محاولات كثيرة. انتظر قليلًا وحاول مجددًا.';
+      'محاولات كثيرة في وقت قصير. لحماية الحسابات نوقف المحاولات الجديدة لبضع دقائق. تحقّق من العنوان وكلمة المرور ثم حاول مجددًا؛ قد يستغرق وصول البريد المطلوب حتى ساعة.';
+
+  @override
+  String get authErrorRateLimitedMail =>
+      'طُلبت رسائل كثيرة في وقت قصير. لحماية الحسابات نوقف الطلبات الجديدة لبعض الوقت. تحقّق من البريد الوارد ومجلد الرسائل غير المرغوب فيها؛ يمكنك طلب رسالة جديدة لاحقًا، خلال ساعة على الأكثر.';
 
   @override
   String get authErrorEmailUnconfirmed =>
@@ -8324,7 +8328,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String authCheckEmailBody(Object email) {
-    return 'أرسلنا رابط التأكيد إلى $email. افتحه لإكمال إعداد حسابك.';
+    return 'إذا كان يمكن استخدام $email لحساب جديد، فرابط التأكيد في الطريق إليك. افتحه لإكمال إعداد حسابك. هل لديك حساب بهذا العنوان بالفعل؟ سجّل الدخول أو أعد تعيين كلمة المرور.';
   }
 
   @override
@@ -8336,7 +8340,13 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get authCheckEmailResent => 'تمت إعادة إرسال البريد.';
+  String get authCheckEmailResent =>
+      'إذا كان هذا العنوان يستطيع استلام رابط، فهو في الطريق إليك.';
+
+  @override
+  String authCheckEmailUnconfirmedBody(Object email) {
+    return 'أكّد $email أولًا: افتح الرابط في البريد الذي أرسلناه. إذا لم يصل أو انتهت صلاحيته، فاطلب رابطًا جديدًا أدناه.';
+  }
 
   @override
   String get authCheckEmailChange => 'استخدام عنوان آخر';

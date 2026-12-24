@@ -7060,7 +7060,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String authResetLinkSent(Object email) {
-    return 'Tautan reset dikirim ke $email';
+    return 'Jika ada akun yang memakai $email, tautan reset sedang dikirim.';
   }
 
   @override
@@ -8340,7 +8340,11 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get authErrorRateLimited =>
-      'Terlalu banyak percobaan. Tunggu sebentar dan coba lagi.';
+      'Terlalu banyak percobaan dalam waktu singkat. Untuk melindungi akun, kami menjeda percobaan baru selama beberapa menit. Periksa alamat dan kata sandi, lalu coba lagi; email yang diminta bisa butuh hingga satu jam.';
+
+  @override
+  String get authErrorRateLimitedMail =>
+      'Terlalu banyak email diminta dalam waktu singkat. Untuk melindungi akun, kami menjeda permintaan baru sebentar. Periksa kotak masuk dan folder spam; Anda bisa meminta email baru nanti, paling lambat dalam satu jam.';
 
   @override
   String get authErrorEmailUnconfirmed =>
@@ -8372,7 +8376,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String authCheckEmailBody(Object email) {
-    return 'Kami mengirim tautan konfirmasi ke $email. Buka tautan itu untuk menyelesaikan pembuatan akun Anda.';
+    return 'Jika $email bisa dipakai untuk akun baru, tautan konfirmasi sedang dikirim. Buka tautan itu untuk menyelesaikan pembuatan akun Anda. Sudah punya akun dengan alamat ini? Masuk atau atur ulang kata sandi Anda.';
   }
 
   @override
@@ -8384,7 +8388,13 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get authCheckEmailResent => 'Email dikirim ulang.';
+  String get authCheckEmailResent =>
+      'Jika alamat ini bisa menerima tautan, tautannya sedang dikirim.';
+
+  @override
+  String authCheckEmailUnconfirmedBody(Object email) {
+    return 'Konfirmasi $email dulu: buka tautan di email yang kami kirim. Jika belum datang atau sudah kedaluwarsa, minta yang baru di bawah.';
+  }
 
   @override
   String get authCheckEmailChange => 'Gunakan alamat lain';

@@ -6878,7 +6878,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String authResetLinkSent(Object email) {
-    return '$emailにリセット用リンクを送信しました';
+    return '$email を使うアカウントがある場合は、再設定リンクがまもなく届きます。';
   }
 
   @override
@@ -8118,7 +8118,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get authErrorOffline => 'オフラインです。接続を確認し、再試行してください。';
 
   @override
-  String get authErrorRateLimited => '試行回数が多すぎます。少し待ってから再試行してください。';
+  String get authErrorRateLimited =>
+      '短時間に試行が多すぎます。アカウントを守るため、新しい試行を数分間止めています。アドレスとパスワードを確認してから、もう一度お試しください。依頼したメールは届くまで最大1時間かかることがあります。';
+
+  @override
+  String get authErrorRateLimitedMail =>
+      '短時間にメールの依頼が多すぎます。アカウントを守るため、新しい依頼をしばらく止めています。受信トレイと迷惑メールフォルダを確認してください。新しいメールは少し後、遅くとも1時間後には依頼できます。';
 
   @override
   String get authErrorEmailUnconfirmed => 'ログインする前にメールアドレスを確認してください。';
@@ -8148,7 +8153,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String authCheckEmailBody(Object email) {
-    return '$email に確認リンクを送りました。リンクを開いてアカウントの設定を完了してください。';
+    return '$email が新しいアカウントに使える場合は、確認リンクが届きます。リンクを開いてアカウントの設定を完了してください。このアドレスのアカウントをすでにお持ちですか？ログインするか、パスワードを再設定してください。';
   }
 
   @override
@@ -8160,7 +8165,12 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get authCheckEmailResent => 'メールを再送しました。';
+  String get authCheckEmailResent => 'このアドレスでリンクを受け取れる場合は、まもなく届きます。';
+
+  @override
+  String authCheckEmailUnconfirmedBody(Object email) {
+    return 'まず $email を確認してください。お送りしたメールのリンクを開きます。届いていないか期限が切れている場合は、下から新しいリンクを依頼してください。';
+  }
 
   @override
   String get authCheckEmailChange => '別のアドレスを使う';
