@@ -48,6 +48,8 @@ String? sourceErrorText(AppLocalizations l, SourceStatus s) {
     BankReadError.signRuleNeeded ||
     BankReadError.directionUnknown => l.srcErrSignRule,
     BankReadError.currencyNeeded => l.srcErrCurrency,
+    BankReadError.accountNeeded => l.srcErrAccount,
+    BankReadError.dateOrderNeeded => l.srcErrDateOrder,
     BankFileError.encrypted => l.srcErrEncrypted,
     BankFileError.noTextInPdf => l.srcErrNoTextPdf,
     BankFileError.tooLarge => l.srcErrTooLarge,

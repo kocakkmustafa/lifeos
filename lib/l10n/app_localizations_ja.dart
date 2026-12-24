@@ -16413,4 +16413,10 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get srcErrTooLarge => 'このファイルは大きすぎます。何も読み込んでいません。';
+
+  @override
+  String get srcErrAccount => 'この明細がどの口座のものか選んでください。';
+
+  @override
+  String get srcErrDateOrder => 'この明細の日付の書き方を選んでください：日が先か月が先か。';
 }

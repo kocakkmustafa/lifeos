@@ -6998,5 +6998,7 @@
   "srcErrEncrypted": "Ce fichier est protégé par un mot de passe. Rien n'a été lu.",
   "srcErrNotStatement": "Ce fichier n'a pas pu être lu comme relevé. Rien n'a changé.",
   "srcErrNoTextPdf": "Ce PDF ne contient pas de texte, il ressemble à un scan. Rien n'a été lu.",
-  "srcErrTooLarge": "Ce fichier est trop volumineux. Rien n'a été lu."
+  "srcErrTooLarge": "Ce fichier est trop volumineux. Rien n'a été lu.",
+  "srcErrAccount": "Choisis le compte auquel appartient ce relevé.",
+  "srcErrDateOrder": "Choisis comment les dates de ce relevé sont écrites : le jour d'abord ou le mois d'abord."
 }

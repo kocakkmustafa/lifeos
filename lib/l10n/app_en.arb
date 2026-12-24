@@ -8738,5 +8738,9 @@
   "srcErrNoTextPdf": "This PDF has no text, it looks like a scan. Nothing was read.",
   "@srcErrNoTextPdf": {"description": "L2-155: why a statement file was not read, under its source status row."},
   "srcErrTooLarge": "This file is too large. Nothing was read.",
-  "@srcErrTooLarge": {"description": "L2-155: why a statement file was not read, under its source status row."}
+  "@srcErrTooLarge": {"description": "L2-155: why a statement file was not read, under its source status row."},
+  "srcErrAccount": "Choose which account this statement belongs to.",
+  "@srcErrAccount": {"description": "L2-155: why a statement file was not read, under its source status row: the file names no account and none was chosen."},
+  "srcErrDateOrder": "Choose how the dates of this statement are written: day first or month first.",
+  "@srcErrDateOrder": {"description": "L2-155: why a statement file was not read, under its source status row: the order of day and month in its dates is not clear."}
 }

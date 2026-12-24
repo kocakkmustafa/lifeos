@@ -6998,5 +6998,7 @@
   "srcErrEncrypted": "Diese Datei ist mit einem Passwort geschützt. Nichts wurde gelesen.",
   "srcErrNotStatement": "Diese Datei konnte nicht als Auszug gelesen werden. Nichts wurde geändert.",
   "srcErrNoTextPdf": "Dieses PDF enthält keinen Text, es sieht wie ein Scan aus. Nichts wurde gelesen.",
-  "srcErrTooLarge": "Diese Datei ist zu groß. Nichts wurde gelesen."
+  "srcErrTooLarge": "Diese Datei ist zu groß. Nichts wurde gelesen.",
+  "srcErrAccount": "Wähle das Konto, zu dem dieser Auszug gehört.",
+  "srcErrDateOrder": "Wähle, wie die Daten dieses Auszugs geschrieben sind: Tag zuerst oder Monat zuerst."
 }

@@ -6998,5 +6998,7 @@
   "srcErrEncrypted": "Este arquivo está protegido por senha. Nada foi lido.",
   "srcErrNotStatement": "Este arquivo não pôde ser lido como extrato. Nada mudou.",
   "srcErrNoTextPdf": "Este PDF não tem texto, parece uma digitalização. Nada foi lido.",
-  "srcErrTooLarge": "Este arquivo é grande demais. Nada foi lido."
+  "srcErrTooLarge": "Este arquivo é grande demais. Nada foi lido.",
+  "srcErrAccount": "Escolha a conta a que pertence este extrato.",
+  "srcErrDateOrder": "Escolha como as datas deste extrato estão escritas: primeiro o dia ou primeiro o mês."
 }

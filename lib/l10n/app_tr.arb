@@ -6866,5 +6866,7 @@
   "srcErrEncrypted": "Bu dosya parolayla korunuyor. Hiçbir şey okunmadı.",
   "srcErrNotStatement": "Bu dosya ekstre olarak okunamadı. Hiçbir şey değişmedi.",
   "srcErrNoTextPdf": "Bu PDF'te metin yok, taranmış gibi görünüyor. Hiçbir şey okunmadı.",
-  "srcErrTooLarge": "Bu dosya çok büyük. Hiçbir şey okunmadı."
+  "srcErrTooLarge": "Bu dosya çok büyük. Hiçbir şey okunmadı.",
+  "srcErrAccount": "Bu ekstrenin hangi hesaba ait olduğunu seç.",
+  "srcErrDateOrder": "Bu ekstrede tarihlerin nasıl yazıldığını seç: önce gün mü önce ay mı."
 }

@@ -17088,4 +17088,12 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get srcErrTooLarge =>
       'Questo file è troppo grande. Non è stato letto nulla.';
+
+  @override
+  String get srcErrAccount =>
+      'Scegli il conto a cui appartiene questo estratto.';
+
+  @override
+  String get srcErrDateOrder =>
+      'Scegli come sono scritte le date di questo estratto: prima il giorno o prima il mese.';
 }

@@ -16476,4 +16476,10 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get srcErrTooLarge => '이 파일은 너무 큽니다. 아무것도 읽지 않았습니다.';
+
+  @override
+  String get srcErrAccount => '이 명세서가 어느 계좌의 것인지 선택하세요.';
+
+  @override
+  String get srcErrDateOrder => '이 명세서의 날짜가 어떻게 쓰였는지 선택하세요: 일 먼저 또는 월 먼저.';
 }

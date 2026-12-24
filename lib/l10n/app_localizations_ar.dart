@@ -16945,4 +16945,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get srcErrTooLarge => 'هذا الملف كبير جدًا. لم تتم قراءة أي شيء.';
+
+  @override
+  String get srcErrAccount => 'اختر الحساب الذي يخصه هذا الكشف.';
+
+  @override
+  String get srcErrDateOrder =>
+      'اختر كيف كُتبت تواريخ هذا الكشف: اليوم أولاً أم الشهر أولاً.';
 }

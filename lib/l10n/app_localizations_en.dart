@@ -16911,4 +16911,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get srcErrTooLarge => 'This file is too large. Nothing was read.';
+
+  @override
+  String get srcErrAccount => 'Choose which account this statement belongs to.';
+
+  @override
+  String get srcErrDateOrder =>
+      'Choose how the dates of this statement are written: day first or month first.';
 }

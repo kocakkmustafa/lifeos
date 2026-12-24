@@ -17041,6 +17041,13 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get srcErrTooLarge => 'Este arquivo é grande demais. Nada foi lido.';
+
+  @override
+  String get srcErrAccount => 'Escolha a conta a que pertence este extrato.';
+
+  @override
+  String get srcErrDateOrder =>
+      'Escolha como as datas deste extrato estão escritas: primeiro o dia ou primeiro o mês.';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -34080,4 +34087,11 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get srcErrTooLarge => 'Este arquivo é grande demais. Nada foi lido.';
+
+  @override
+  String get srcErrAccount => 'Escolha a conta a que pertence este extrato.';
+
+  @override
+  String get srcErrDateOrder =>
+      'Escolha como as datas deste extrato estão escritas: primeiro o dia ou primeiro o mês.';
 }

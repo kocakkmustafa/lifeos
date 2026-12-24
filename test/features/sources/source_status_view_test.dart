@@ -217,10 +217,21 @@ void main() {
       findsOneWidget,
     );
     expect(t.takeException(), isNull);
+    final en = await AppLocalizations.delegate.load(const Locale('en'));
+    expect(
+      sourceErrorText(en, failed(BankReadError.accountNeeded)),
+      en.srcErrAccount,
+    );
+    expect(
+      sourceErrorText(en, failed(BankReadError.dateOrderNeeded)),
+      en.srcErrDateOrder,
+    );
 
     const codes = [
       BankReadError.signRuleNeeded,
       BankReadError.currencyNeeded,
+      BankReadError.accountNeeded,
+      BankReadError.dateOrderNeeded,
       BankReadError.wrongFormat,
       BankReadError.empty,
       BankFileError.encrypted,

@@ -6998,5 +6998,7 @@
   "srcErrEncrypted": "Ten plik jest chroniony hasłem. Nic nie zostało odczytane.",
   "srcErrNotStatement": "Tego pliku nie udało się odczytać jako wyciągu. Nic się nie zmieniło.",
   "srcErrNoTextPdf": "Ten PDF nie zawiera tekstu, wygląda na skan. Nic nie zostało odczytane.",
-  "srcErrTooLarge": "Ten plik jest za duży. Nic nie zostało odczytane."
+  "srcErrTooLarge": "Ten plik jest za duży. Nic nie zostało odczytane.",
+  "srcErrAccount": "Wybierz konto, do którego należy ten wyciąg.",
+  "srcErrDateOrder": "Wybierz, jak zapisane są daty tego wyciągu: najpierw dzień czy najpierw miesiąc."
 }

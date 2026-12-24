@@ -17127,4 +17127,11 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get srcErrTooLarge =>
       'Ce fichier est trop volumineux. Rien n\'a été lu.';
+
+  @override
+  String get srcErrAccount => 'Choisis le compte auquel appartient ce relevé.';
+
+  @override
+  String get srcErrDateOrder =>
+      'Choisis comment les dates de ce relevé sont écrites : le jour d\'abord ou le mois d\'abord.';
 }

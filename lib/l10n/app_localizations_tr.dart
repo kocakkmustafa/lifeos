@@ -16859,4 +16859,11 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get srcErrTooLarge => 'Bu dosya çok büyük. Hiçbir şey okunmadı.';
+
+  @override
+  String get srcErrAccount => 'Bu ekstrenin hangi hesaba ait olduğunu seç.';
+
+  @override
+  String get srcErrDateOrder =>
+      'Bu ekstrede tarihlerin nasıl yazıldığını seç: önce gün mü önce ay mı.';
 }

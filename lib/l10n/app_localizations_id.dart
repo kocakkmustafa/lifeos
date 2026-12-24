@@ -16984,4 +16984,11 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get srcErrTooLarge => 'File ini terlalu besar. Tidak ada yang dibaca.';
+
+  @override
+  String get srcErrAccount => 'Pilih rekening pemilik laporan ini.';
+
+  @override
+  String get srcErrDateOrder =>
+      'Pilih cara tanggal di laporan ini ditulis: hari dulu atau bulan dulu.';
 }

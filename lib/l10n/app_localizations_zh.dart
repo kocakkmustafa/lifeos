@@ -16228,6 +16228,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get srcErrTooLarge => '此文件太大。未读取任何内容。';
+
+  @override
+  String get srcErrAccount => '选择此对账单属于哪个账户。';
+
+  @override
+  String get srcErrDateOrder => '选择此对账单的日期写法：先日还是先月。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -32454,4 +32460,10 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get srcErrTooLarge => '此文件太大。未读取任何内容。';
+
+  @override
+  String get srcErrAccount => '选择此对账单属于哪个账户。';
+
+  @override
+  String get srcErrDateOrder => '选择此对账单的日期写法：先日还是先月。';
 }

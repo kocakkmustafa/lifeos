@@ -16960,4 +16960,11 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get srcErrTooLarge => 'यह फ़ाइल बहुत बड़ी है। कुछ भी नहीं पढ़ा गया।';
+
+  @override
+  String get srcErrAccount => 'चुनें कि यह स्टेटमेंट किस खाते का है।';
+
+  @override
+  String get srcErrDateOrder =>
+      'चुनें कि इस स्टेटमेंट की तारीखें कैसे लिखी हैं: पहले दिन या पहले महीना।';
 }

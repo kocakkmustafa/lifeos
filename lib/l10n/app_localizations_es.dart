@@ -17065,6 +17065,14 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get srcErrTooLarge =>
       'Este archivo es demasiado grande. No se leyó nada.';
+
+  @override
+  String get srcErrAccount =>
+      'Elige la cuenta a la que pertenece este extracto.';
+
+  @override
+  String get srcErrDateOrder =>
+      'Elige cómo están escritas las fechas de este extracto: primero el día o primero el mes.';
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
@@ -34128,4 +34136,12 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   @override
   String get srcErrTooLarge =>
       'Este archivo es demasiado grande. No se leyó nada.';
+
+  @override
+  String get srcErrAccount =>
+      'Elige la cuenta a la que pertenece este extracto.';
+
+  @override
+  String get srcErrDateOrder =>
+      'Elige cómo están escritas las fechas de este extracto: primero el día o primero el mes.';
 }

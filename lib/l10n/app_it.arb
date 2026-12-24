@@ -6998,5 +6998,7 @@
   "srcErrEncrypted": "Questo file è protetto da password. Non è stato letto nulla.",
   "srcErrNotStatement": "Questo file non può essere letto come estratto. Non è cambiato nulla.",
   "srcErrNoTextPdf": "Questo PDF non contiene testo, sembra una scansione. Non è stato letto nulla.",
-  "srcErrTooLarge": "Questo file è troppo grande. Non è stato letto nulla."
+  "srcErrTooLarge": "Questo file è troppo grande. Non è stato letto nulla.",
+  "srcErrAccount": "Scegli il conto a cui appartiene questo estratto.",
+  "srcErrDateOrder": "Scegli come sono scritte le date di questo estratto: prima il giorno o prima il mese."
 }

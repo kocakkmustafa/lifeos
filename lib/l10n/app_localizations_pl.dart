@@ -17065,4 +17065,11 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get srcErrTooLarge =>
       'Ten plik jest za duży. Nic nie zostało odczytane.';
+
+  @override
+  String get srcErrAccount => 'Wybierz konto, do którego należy ten wyciąg.';
+
+  @override
+  String get srcErrDateOrder =>
+      'Wybierz, jak zapisane są daty tego wyciągu: najpierw dzień czy najpierw miesiąc.';
 }
