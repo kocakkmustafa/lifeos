@@ -617,6 +617,35 @@ void main() {
     }
   });
 
+  group('review round 2: no wrong record from one tap', () {
+    for (final t in [
+      '0.250 BTC aldım, toplam 500.000 TL',
+      'I bought 0,250 BTC for 500,000 TRY',
+      '1.000 Apple hissem var toplam 5000 TL',
+    ]) {
+      test('a decimal or a thousand is asked: $t', () {
+        expect(one(t).quantity, isNull);
+      });
+    }
+
+    test('more than an amount is no price per unit', () {
+      for (final t in [
+        "100.000 TL'den fazla değerinde 50 gram altınım var",
+        '100.000 liradan fazla değerinde 50 gram altınım var',
+      ]) {
+        expect(one(t).role, isNot('unit'), reason: t);
+      }
+    });
+
+    test('a currency code before a number is no quantity', () {
+      expect(
+        one('USD 1800 Apple shares I own', profile: 'USD').quantity,
+        isNull,
+      );
+      expect(one('TL 500 bitcoin aldım').quantity, isNull);
+    });
+  });
+
   group('one holding per name; keep or replace', () {
     const t = "10 Apple hissem var, tanesi 180 TL'den aldım";
 

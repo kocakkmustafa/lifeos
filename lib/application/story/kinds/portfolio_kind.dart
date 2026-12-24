@@ -63,15 +63,15 @@ final _goldWord = _re(
 
 /// Grams before gold ("50 gram altın", "50 g gold", "50 grams of gold").
 final _gramBefore = _re(
-  r'(?<![\d.,])(?<![\$€£₺¥₹₩]\s?)(\d+(?:[.,]\d+)*)\s*'
-  r'(?:gram\p{L}*|gr|g|gramm|gramos?)\s*'
+  r'(?<![\d.,])(?<![\$€£₺¥₹₩]\s?)(?<!(?:usd|eur|gbp|try|tl|chf)\s?)'
+  r'(\d+(?:[.,]\d+)*)\s*(?:gram\p{L}*|gr|g|gramm|gramos?)\s*'
   r'(?:of\s+|de\s+)?$',
 );
 
 /// A number right before a coin ("0,5 BTC", "2 adet bitcoin").
 final _countBefore = _re(
-  r'(?<![\d.,])(?<![\$€£₺¥₹₩]\s?)(\d+(?:[.,]\d+)*)\s*'
-  r'(?:(?:adet|tane|units?|unidades?|stück)\s+)?$',
+  r'(?<![\d.,])(?<![\$€£₺¥₹₩]\s?)(?<!(?:usd|eur|gbp|try|tl|chf)\s?)'
+  r'(\d+(?:[.,]\d+)*)\s*(?:(?:adet|tane|units?|unidades?|stück)\s+)?$',
 );
 
 /// The person holds it or got it: without such a word a price is no holding.
@@ -148,9 +148,12 @@ final _unitBefore = _re(
   r'gramı\p{L}*|at|@|à|a\s+razón\s+de|zu\s+je|zu|je)\s*$|@\s*$',
 );
 
+/// "'den fazla", "'dan az": more or less than, no price per unit.
+const _moreThan = r'(?:fazla|az|çok|aşkın|yukarı|aşağı|düşük|yüksek|üstü|altı)';
+
 /// The amount is per unit: words after it.
 final _unitAfter = _re(
-  r"^(?:['’]?(?:dan|den|tan|ten))(?!\p{L})|"
+  "^(?:['’]?(?:dan|den|tan|ten))(?!\\p{L})(?!\\s+$_moreThan)|"
   r'^\s*(?:each|apiece|a\s+(?:share|coin|gram)|per\s+(?:share|coin|gram|unit)|'
   r'/\s*(?:share|gram|adet|gr|g|hisse)|cada\s+una|por\s+(?:acción|gramo|'
   r'unidad)|je\s+(?:aktie|stück|gramm)|pro\s+(?:aktie|stück|gramm))(?!\p{L})',
@@ -305,6 +308,14 @@ String _sentenceOf(StoryPart part, StoryContext ctx) {
   return ctx.input.text.substring(from, to);
 }
 
+/// A told quantity; null (asked) when one separator stands before exactly
+/// three digits ("0.250 BTC", "1.000 hisse"): a decimal or a thousand,
+/// never guessed.
+double? _quantityOf(String token, String language) {
+  if (RegExp(r'^\d+[.,]\d{3}$').hasMatch(token)) return null;
+  return readWrittenNumber(token, language);
+}
+
 /// What the amount at [s, e] of [text] stands for, with the span of its
 /// words; null when no word or more than one kind of word tells it.
 (String, int, int)? _roleOf(String text, int s, int e) {
@@ -326,6 +337,7 @@ String _sentenceOf(StoryPart part, StoryContext ctx) {
   // A Turkish case ending glued to the currency word: "180 dolardan" per
   // unit, "1800 dolara" in all.
   if (RegExp(r'\p{L}(?:dan|den|tan|ten)$', unicode: true).hasMatch(words) &&
+      !RegExp('^\\s+$_moreThan(?!\\p{L})', unicode: true).hasMatch(after) &&
       RegExp(
         r'(?:dolar|lira|avro|euro|sterlin)\p{L}+$',
         unicode: true,
@@ -794,7 +806,7 @@ class PortfolioKind implements StoryKind, KindDuplicates {
       q = _countBefore.firstMatch(text.substring(0, anchor));
     }
     if (q != null) {
-      final v = readWrittenNumber(q.group(1)!, part.language);
+      final v = _quantityOf(q.group(1)!, part.language);
       if (v != null && v > 0) {
         qty = (Quantity(v, unit), q.start, q.start + q.group(1)!.length);
       }
