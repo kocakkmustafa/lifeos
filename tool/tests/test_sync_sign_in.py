@@ -165,7 +165,7 @@ class SignIn(unittest.TestCase):
         self.assertEqual(self.act(db, record(A, 1)), "written")
         with self.assertRaisesRegex(replay.Failed, "LR004"):
             self.act(db, record(A, 2))
-        # A later root of the account (the claim of step B is written past its rule here).
+        # A later root of the account, a claim written past its version check for the test.
         db.sql("alter table public.sync_root_claims drop constraint sync_root_claims_key_version_check;"
                " set session_replication_role = replica; insert into public.sync_root_claims"
                f" (user_id, key_version, key_check_b64, origin) values ('{A}', 2, '{'D' * 43}', 'new')")
@@ -182,6 +182,10 @@ class SignIn(unittest.TestCase):
                      " content_hash = 'y' where key_version = 1")
         self.assertEqual(self.act(db, "select string_agg(key_version::text, ',' order by key_version)"
                                       " from public.encrypted_sync_records"), "2,2,2,2")
+        # A write in a repeatable read transaction would not see a claim written while it waited:
+        # refused by the erasure guard of the table, which lets only read committed write.
+        with self.assertRaisesRegex(replay.Failed, "40001"):
+            self.act(db, f"begin isolation level repeatable read; {record(A, 2)}; commit")
         # An account without a claim keeps writing the records of a key from before claims.
         self.assertEqual(self.act(db, record(B, 7), OTHER, B), "written")
 

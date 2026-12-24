@@ -27,8 +27,11 @@
 --    claim lock shared, so a new root and a write of the old one cannot pass
 --    each other.
 --
--- Server paths (the service role, the functions of the erasure) are not asked:
--- the rules are about what a phone may do. A device is removed on the server by
+-- Server paths (the service role and functions running with the owner's rights)
+-- are not asked: the rules are about what a phone may do. A function that runs
+-- with the phone's own rights (the erasure of a tracker) is asked like the
+-- phone. The end time is the database's clock; a sign-in the auth service dates
+-- a moment before it counts as older and signs in again. A device is removed on the server by
 -- ending its sign-in (by the auth service, or with sync_end_other_sign_ins).
 -- Way back: supabase/rollbacks/20261224200000_sync_sign_in_and_root_version.sql.
 
@@ -147,6 +150,9 @@ begin
   if current_user <> 'authenticated' then
     return new;
   end if;
+  -- The claim is read after the lock wait, so it must be read committed to see
+  -- a claim written while this write waited; the erasure guard of this table
+  -- already refuses every other isolation level (40001).
   -- Shared with every write of the account, exclusive with a root claim.
   perform pg_catalog.pg_advisory_xact_lock_shared(
     pg_catalog.hashtextextended('sync_root_claims:' || new.user_id::text, 0));

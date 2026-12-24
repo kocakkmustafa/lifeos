@@ -31,7 +31,8 @@ BEGIN
     -- reads one switch and answers true or raises; it takes no argument.
     ('authenticated', 'public.sync_open()'),
     -- L2-124: the policy sync_sign_in calls it with the rights of the account.
-    -- It reads only the asking sign-in and answers true or raises; no argument.
+    -- It reads the asking sign-in, its account and the account's row of
+    -- sync_access, and answers true or raises; no argument.
     ('authenticated', 'public.sync_sign_in_ok()'),
     -- L2-124: ends the account's other sign-ins for the encrypted sync; only
     -- for the caller's own account (auth.uid()) and a sign-in of the last ten
