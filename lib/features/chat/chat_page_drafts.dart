@@ -53,6 +53,13 @@ class _Drafts {
 /// as "may already be saved". The text being written and the chosen photos
 /// come back after a cut too, always in the account they were given in.
 extension _ChatDrafts on _ChatPageState {
+  /// L2-056: the id of the pending note a raw draft leaves (AI off), so a
+  /// draft worked off again after a cut never leaves a second note.
+  String? get _draftNoteId {
+    final id = Zone.current[#chatDraft] as String?;
+    return id == null ? null : '$id~note';
+  }
+
   /// Read once at start: dispose may not use ref.
   ChatRawDraftStore get _draftStore => _drafts.store!;
 

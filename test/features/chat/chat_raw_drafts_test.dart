@@ -121,10 +121,11 @@ Future<void> _pump(
   _Parse? parse,
   _Apply? apply,
   List<Override> extra = const [],
+  bool ai = true,
 }) async {
   final container = ProviderContainer(
     overrides: [
-      aiAvailableProvider.overrideWith((ref) async => true),
+      aiAvailableProvider.overrideWith((ref) async => ai),
       chatPendingStoreProvider.overrideWithValue(d.notes),
       chatRawDraftStoreProvider.overrideWithValue(d.drafts),
       currencySymbolProvider.overrideWith((ref) async => '₺'),
@@ -154,15 +155,19 @@ Future<void> _cut(WidgetTester t) async {
   await t.pumpAndSettle();
 }
 
-RawDraft _sent(String id, {String owner = 'guest', DateTime? started}) =>
-    RawDraft(
-      id: id,
-      origin: RawDraftOrigin.typed,
-      ownerRef: owner,
-      at: DateTime(2026, 11, 18, 9),
-      text: '500 ml su içtim',
-      startedAt: started,
-    );
+RawDraft _sent(
+  String id, {
+  String owner = 'guest',
+  DateTime? started,
+  String text = '500 ml su içtim',
+}) => RawDraft(
+  id: id,
+  origin: RawDraftOrigin.typed,
+  ownerRef: owner,
+  at: DateTime(2026, 11, 18, 9),
+  text: text,
+  startedAt: started,
+);
 
 void main() {
   group('store', () {
@@ -287,6 +292,25 @@ void main() {
     expect(find.text('Onayla'), findsNothing);
     d.scope = 'guest';
     expect(d.state.drafts.single.text, '500 ml su içtim');
+  });
+
+  testWidgets('R1-3: AI off, a draft cut after its pending note was kept '
+      'leaves that one note, never a second', (t) async {
+    final d = _Device();
+    const text = 'bugün hava çok güzeldi';
+    await _pump(t, d, ai: false);
+    await t.enterText(find.byType(TextField), text);
+    await t.testTextInput.receiveAction(TextInputAction.send);
+    await t.pumpAndSettle();
+    final note = d.notes.load().single;
+    expect(note.text, text);
+    expect(d.state.drafts, isEmpty);
+    // A cut came after the note and before the draft let go.
+    await _cut(t);
+    await d.drafts.add(_sent(note.id.replaceAll('~note', ''), text: text));
+    await _pump(t, d, ai: false);
+    expect(d.notes.load(), hasLength(1));
+    expect(d.state.drafts, isEmpty);
   });
 
   testWidgets('drafts of another account stay where they are', (t) async {
