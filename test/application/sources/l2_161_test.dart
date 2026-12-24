@@ -289,9 +289,10 @@ void main() {
   });
   tearDown(() => db.close());
 
-  ImportRunUndo undoer() => ImportRunUndo(
+  ImportRunUndo undoer({int progressEvery = 1}) => ImportRunUndo(
     kinds: kinds,
     store: plans,
+    progressEvery: progressEvery,
     activeOwner: () => active,
     gate: () => gate,
     origins: () => origins,
@@ -374,10 +375,11 @@ void main() {
     final first = (await u.undoBatch(b, ownerRefNow: 'acct:a'))!;
     expect(first.undone, 3);
     expect(keptFirst, 1, reason: 'the plan is kept before the first undo');
-    final undos = gate.undos;
+    // The finished plan is dropped; asked again, the gate answers every
+    // record as undone before: nothing twice, the counts stay true.
+    expect(await plans.all('acct:a'), isEmpty);
     final second = (await u.undoBatch(b, ownerRefNow: 'acct:a'))!;
-    expect([second.repeated, second.undone, second.finished], [true, 3, true]);
-    expect(gate.undos, undos);
+    expect([second.undone, second.finished], [3, true]);
     expect(await undoRows(), 3);
   });
 
@@ -473,6 +475,17 @@ void main() {
     final r = (await undoer().undoBatch(b, ownerRefNow: 'acct:a'))!;
     expect([r.undone, r.expired, r.missing, r.finished], [1, 1, 1, true]);
     expect(await fam.rows('acct:a'), hasLength(2));
+  });
+
+  test('progress is written every n marks, not after each record; a '
+      'finished plan is dropped', () async {
+    final b = await imported('acct:a');
+    final r = (await undoer(
+      progressEvery: 50,
+    ).undoBatch(b, ownerRefNow: 'acct:a'))!;
+    expect(r.undone, 3);
+    expect(plans.puts, 1, reason: 'only the plan before the first undo');
+    expect(await plans.all('acct:a'), isEmpty);
   });
 
   test('the run id hangs on owner, source and journal ids, not on their '

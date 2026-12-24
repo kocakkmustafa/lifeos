@@ -16,8 +16,8 @@
 /// `duplicate` at the gate and counts once; a run whose plan is finished
 /// answers with its report and touches nothing.
 ///
-/// The plan holds journal ids, kinds and days only, never a value of a
-/// record; it lives in the personal meta of the owner's scope (key
+/// The plan holds journal ids, kinds and days only (no amount, text or
+/// other value of a record); a finished plan is dropped; it lives in the personal meta of the owner's scope (key
 /// [importUndoKey]), so another account never sees or carries on it, and a
 /// deleted account takes it with it.
 library;
@@ -212,6 +212,10 @@ abstract interface class RunUndoStore {
   Future<RunUndoPlan?> get(String ownerRef, String runId);
   Future<List<RunUndoPlan>> all(String ownerRef);
   Future<void> put(RunUndoPlan plan);
+
+  /// Drops a finished plan: asked again, the gate answers each record as
+  /// undone before, so nothing is undone twice and the counts stay true.
+  Future<void> remove(String ownerRef, String runId);
 }
 
 /// Plans in the personal meta of the owner's scope. Writes run one after
@@ -252,10 +256,21 @@ class PersonalMetaRunUndoStore implements RunUndoStore {
   ];
 
   @override
-  Future<void> put(RunUndoPlan plan) {
-    final scope = scopeOfSourceOwner(plan.ownerRef);
+  Future<void> put(RunUndoPlan plan) =>
+      _change(plan.ownerRef, (rows) => rows[plan.runId] = plan.toJson());
+
+  @override
+  Future<void> remove(String ownerRef, String runId) =>
+      _change(ownerRef, (rows) => rows.remove(runId));
+
+  Future<void> _change(
+    String ownerRef,
+    void Function(Map<String, Object?> rows) change,
+  ) {
+    final scope = scopeOfSourceOwner(ownerRef);
     final done = _queue.then((_) async {
-      final rows = _rows(scope)..[plan.runId] = plan.toJson();
+      final rows = _rows(scope);
+      change(rows);
       await write({importUndoKey: rows}, scope: scope);
     });
     _queue = done.catchError((Object _) {});
@@ -280,6 +295,12 @@ class MemoryRunUndoStore implements RunUndoStore {
   ];
 
   @override
+  Future<void> remove(String ownerRef, String runId) async {
+    final p = RunUndoPlan.fromJson(_plans[runId]);
+    if (p != null && p.ownerRef == ownerRef) _plans.remove(runId);
+  }
+
+  @override
   Future<void> put(RunUndoPlan plan) async {
     puts++;
     _plans[plan.runId] =
@@ -291,6 +312,7 @@ class ImportRunUndo {
   ImportRunUndo({
     required this.kinds,
     required this.store,
+    this.progressEvery = 50,
     required this._activeOwner,
     JournaledWriter? Function()? gate,
     StoryOriginStore? Function()? origins,
@@ -299,6 +321,9 @@ class ImportRunUndo {
 
   final StoryKinds kinds;
   final RunUndoStore store;
+
+  /// Marks between two writes of a plan's progress.
+  final int progressEvery;
   final String Function() _activeOwner;
   final JournaledWriter? Function() _gate;
   final StoryOriginStore? Function() _origins;
@@ -379,6 +404,7 @@ class ImportRunUndo {
 
   Future<RunUndoReport> _carryOn(RunUndoPlan start, String owner) async {
     var plan = start;
+    var marked = 0;
     final gate = _gate();
     if (gate != null) {
       for (var i = 0; i < plan.entries.length; i++) {
@@ -398,13 +424,19 @@ class ImportRunUndo {
         };
         if (mark == RunUndoMark.open) continue;
         plan = plan.copyWith(entries: [...plan.entries]..[i] = e.marked(mark));
-        await store.put(plan);
+        // Progress is kept every [progressEvery] marks: a cut before it
+        // only makes the gate answer those records as undone before.
+        if (++marked % progressEvery == 0) await store.put(plan);
       }
     }
-    if (plan.hasOpen) return RunUndoReport.of(plan);
+    if (plan.hasOpen) {
+      if (marked % progressEvery != 0) await store.put(plan);
+      return RunUndoReport.of(plan);
+    }
     await _settle(plan, owner);
     plan = plan.copyWith(finished: true);
-    await store.put(plan);
+    // A finished plan is dropped (see [RunUndoStore.remove]).
+    await store.remove(owner, plan.runId);
     return RunUndoReport.of(plan);
   }
 
@@ -413,6 +445,9 @@ class ImportRunUndo {
   /// the screen's read repairs it).
   Future<void> _settle(RunUndoPlan plan, String owner) async {
     final days = <(String, String)>{};
+    // Another account signed in meanwhile: nothing is touched for it; the
+    // next settle or the screen's read repairs this owner's rows.
+    if (_activeOwner() != owner) return;
     for (final e in plan.entries) {
       if (e.mark != RunUndoMark.undone) continue;
       if (e.kindId != null && e.day != null) days.add((e.kindId!, e.day!));
