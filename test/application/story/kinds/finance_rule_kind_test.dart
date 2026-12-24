@@ -589,9 +589,29 @@ void main() {
       );
     });
 
-    test('the list file stays empty until the rules store has its family', () {
-      expect(kinds070(), isEmpty);
+    test('the list file holds the rule kind, off, over the bound store', () {
+      final k = kinds070().single as FinanceRuleKind;
+      expect(k.release, KindRelease.off);
+      expect(k.store, isA<BoundFinanceRuleStore>());
     });
+
+    test(
+      'an unbound store reads nothing and the writer answers noGate',
+      () async {
+        FinanceRuleStores.current = null;
+        const s = BoundFinanceRuleStore();
+        expect(await s.all(), isEmpty);
+        expect(await s.get('x'), isNull);
+        expect(() => s.put('x', const {}), throwsStateError);
+        final db = memoryDb();
+        addTearDown(db.close);
+        final r = await FinanceRuleWriter(s).write(
+          one("Migros'u hep market kategorisine koy"),
+          writeContext(gateOf(db), financeRuleKind),
+        );
+        expect(r.status, StoryWriteStatus.noGate);
+      },
+    );
 
     test('the rule covers only its own words and replaces nothing', () {
       expect(kind.replaces, isEmpty);

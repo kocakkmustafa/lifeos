@@ -381,12 +381,41 @@ Future<List<FinanceRule>> ownerRulesOf(
 // ── Store and writer ─────────────────────────────────────────────────────
 
 /// Where rule rows live, by record id. The app's store is the finance rules
-/// box; it joins the gate through the finance family (see the receipt).
+/// box, bound at start with its gate family (`bindFinanceRules`).
 abstract interface class FinanceRuleStore {
   Future<Map<String, Object?>?> get(String id);
   Future<void> put(String id, Map<String, Object?> row);
   Future<void> remove(String id);
   Future<List<Map<String, Object?>>> all();
+}
+
+/// The store the app binds at start (the finance rules box); null = none
+/// yet (the writer answers noGate).
+abstract final class FinanceRuleStores {
+  static FinanceRuleStore? current;
+}
+
+/// The store of [FinanceRuleStores] at the moment of each call: the kind
+/// list is built before the start binds the box. Unbound, it reads nothing
+/// and refuses to write.
+class BoundFinanceRuleStore implements FinanceRuleStore {
+  const BoundFinanceRuleStore();
+
+  bool get bound => FinanceRuleStores.current != null;
+
+  FinanceRuleStore get _store =>
+      FinanceRuleStores.current ?? (throw StateError('no rule store'));
+
+  @override
+  Future<Map<String, Object?>?> get(String id) async =>
+      FinanceRuleStores.current?.get(id);
+  @override
+  Future<void> put(String id, Map<String, Object?> row) => _store.put(id, row);
+  @override
+  Future<void> remove(String id) => _store.remove(id);
+  @override
+  Future<List<Map<String, Object?>>> all() async =>
+      await FinanceRuleStores.current?.all() ?? const [];
 }
 
 /// The gate family of [financeRuleKind] over [store].
@@ -413,6 +442,10 @@ class FinanceRuleWriter implements KindWriter {
 
   @override
   Future<KindWriteResult> write(Proposal p, KindWriteContext c) async {
+    final store = this.store;
+    if (store is BoundFinanceRuleStore && !store.bound) {
+      return const KindWriteResult(StoryWriteStatus.noGate);
+    }
     if (p is! FinanceRuleProposal || financeRuleProblems(p).isNotEmpty) {
       return KindWriteResult(StoryWriteStatus.rejected, recordId: c.recordId);
     }

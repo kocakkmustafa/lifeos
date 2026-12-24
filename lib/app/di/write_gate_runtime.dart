@@ -24,6 +24,7 @@ import 'package:lifeos/data/write_families/families_077.dart';
 import 'package:lifeos/data/write_families/registry.dart';
 import 'package:lifeos/app/di/asset_story_binding.dart';
 import 'package:lifeos/app/di/expense_port_binding.dart';
+import 'package:lifeos/app/di/finance_rule_binding.dart';
 import 'package:lifeos/app/di/measure_port_binding.dart';
 import 'package:lifeos/app/di/routine_story_port_binding.dart';
 import 'package:lifeos/app/di/story_history_binding.dart';
@@ -90,6 +91,7 @@ class WriteGateRuntime {
     unbindStoryHistory();
     TaskStoryPorts.current = null;
     unbindAssetStory();
+    unbindFinanceRules();
   }
 
   /// Üretim bileşimi: Hive veri yürütücüsü (şifreli kutu açıcı) + Drift günlüğü
@@ -158,6 +160,7 @@ Future<WriteGateStartupResult?> startWriteGateRuntime(
   RoutineStoryPorts.current = null;
   TaskStoryPorts.current = null;
   unbindAssetStory();
+  unbindFinanceRules();
   // YENİ-66b: kapı commit'i hesap değişimi bariyerini tutar. DB'ye bağlı
   // değildir (süreç içi sayaç); kurulum düşse de bağlı kalır.
   WriteGateBarrier.hold = AccountSwitchBarrier.hold;
@@ -176,7 +179,7 @@ Future<WriteGateStartupResult?> startWriteGateRuntime(
     // their journal row. A kind registered twice throws here: no gate.
     JournaledWriters.current = DriftJournaledWriter(
       db,
-      families: writeFamilies(db),
+      families: writeFamilies(db, extra: financeRuleFamilies()),
       cipher: inverseCipherOf(rt.executor),
       planned: rt.executor,
       clock: clock,
@@ -194,6 +197,7 @@ Future<WriteGateStartupResult?> startWriteGateRuntime(
     // L2-083: a story names the owner's people (own cards only).
     EntityDirectories.current = const PeopleEntityDirectory();
     bindAssetStory(db); // L2-067: things and their costs, after the people
+    bindFinanceRules(db); // L2-070: rules told in chat, with their preview
     RecordErasureHook.pendingFilter = rt.journal.recordIdsInJournal;
     RecordErasureHook.locker = recordEraseLocker;
     RecordWriteLock.locker = recordEraseLocker;
