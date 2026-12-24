@@ -527,6 +527,43 @@ void main() {
     }
   });
 
+  group('review round 2: no wrong value shown as sourced', () {
+    for (final t in [
+      'I got a Hulu subscription a week ago for \$18',
+      "I've had my Spotify subscription for a year, it's \$10.99",
+      'a cleaning subscription of \$30 twice a month',
+      'Netflix aboneliği ayda iki kez 100 TL',
+    ]) {
+      test('no period from a time or a count: $t', () {
+        expect(
+          one(t, profile: t.contains(r'$') ? 'USD' : 'TRY').period,
+          isNull,
+        );
+      });
+    }
+
+    for (final t in [
+      'Netflix aboneliğimi yeniledim aylık 229 TL',
+      'Spotify aboneliği aylık 60 TL, bugün karta yansıdı',
+      'Spotify subscription \$10.99 a month, billed today',
+      'renové mi suscripción de Netflix por 13 euros al año',
+      'Ich habe mein Netflix-Abo für 13 Euro im Monat verlängert',
+    ]) {
+      test('a charge already made is a payment: $t', () {
+        expect(all(t), isEmpty);
+      });
+    }
+
+    for (final t in [
+      'Adobe yearly subscription \$120 renews on the 5th',
+      'I subscribed to Adobe on the 5th for \$600 a year',
+    ]) {
+      test('a day of the month is no next day of a yearly one: $t', () {
+        expect(one(t, profile: 'USD').nextDate, isNull);
+      });
+    }
+  });
+
   group('asked, never guessed', () {
     test('no period: asked', () {
       final p = one('Netflix aboneliğim 229 TL');

@@ -70,7 +70,9 @@ final _paid = _re(
   r'pagamos|cobraron|cobró|se\s+renovó|renovado|bezahlt|gezahlt|'
   r'abgebucht\s+wurde|wurde\s+abgebucht|hat\s+sich\s+verlängert|'
   r'wurde\s+verlängert|harcadım|harcadık|verdim|ödeme\s+yaptım|spent|'
-  r'cost\s+me|gasté|gastado|ausgegeben|bezahlte)(?!\p{L})|'
+  r'cost\s+me|gasté|gastado|ausgegeben|bezahlte|yeniledim|yeniledik|çekti|'
+  r'kesti|yansıdı|billed|renové|renovamos|renovaron)(?!\p{L})|'
+  r'(?<!\p{L})(?:habe|hat|haben)\s[^.!?]*?verlängert(?!\p{L})|'
   // "charged" or "abgebucht" without a future before it.
   r'(?<!(?:be|get)\s)(?<!\p{L})charged(?!\p{L})|'
   r'(?<!wird\s)(?<!\p{L})abgebucht(?!\p{L})',
@@ -81,6 +83,14 @@ final _paid = _re(
 final _countBefore = _re(
   r'(?:\d+|iki|üç|dört|beş|altı|on\s+iki|two|three|four|six|twelve|dos|tres|'
   r'cuatro|seis|doce|zwei|drei|vier|sechs|zwölf)\s*$',
+);
+
+/// A period word that tells no period: a time ago or a length ("a week
+/// ago", "for a year"), or a count of times ("twice a month", "ayda iki
+/// kez"): the period is asked.
+final _periodNoise = _re(
+  r'(?<!\p{L})(?:ago|önce|hace|vor|for\s+(?:a|one|the\s+last)\s+(?:day|week|month|year)|'
+  r'since|twice|times|kez|defa|kere|zweimal|mal|veces|dos\s+veces)(?!\p{L})',
 );
 
 /// A month named in the words: a day with it ("the 5th of March") is not
@@ -305,6 +315,7 @@ final _monthDay = _re(
   String text,
   DateTime writtenAt, {
   required bool renewal,
+  required bool monthly,
 }) {
   if (_monthName.hasMatch(text)) return null;
   final found = <(String, int, int)>[];
@@ -319,7 +330,10 @@ final _monthDay = _re(
       found.add((storyDay(today), m.start, m.end));
     }
   }
-  for (final m in _monthDay.allMatches(text)) {
+  // A day of the month is the next charge only of a monthly subscription;
+  // of a yearly one the month is not told.
+  for (final m
+      in monthly ? _monthDay.allMatches(text) : const <RegExpMatch>[]) {
     final raw = [
       'a',
       'b',
@@ -738,7 +752,9 @@ class SubscriptionKind implements StoryKind, KindDuplicates {
       ),
     );
     final kinds = {for (final (k, _) in found) k};
-    var period = kinds.length == 1 ? found.first : null;
+    var period = kinds.length == 1 && !_periodNoise.hasMatch(text)
+        ? found.first
+        : null;
     // A count right before the period word ("6 aylık") makes another
     // period; the amount itself ("\$15 a month") is no count.
     final count = period == null
@@ -756,7 +772,12 @@ class SubscriptionKind implements StoryKind, KindDuplicates {
 
     final day = base < 0
         ? null
-        : _nextDay(text, ctx.input.writtenAt, renewal: renew != null);
+        : _nextDay(
+            text,
+            ctx.input.writtenAt,
+            renewal: renew != null,
+            monthly: period?.$1 == 'monthly',
+          );
 
     // A name at the start of its part may have been split off at a joining
     // word ("Netflix ve Spotify aboneliği"): asked.
