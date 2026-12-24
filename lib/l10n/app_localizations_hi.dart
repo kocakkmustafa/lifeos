@@ -16477,6 +16477,45 @@ class AppLocalizationsHi extends AppLocalizations {
       'यह कोड LifeOS के नए संस्करण से बनाया गया है। इस फ़ोन पर ऐप अपडेट करें और फिर से कोशिश करें।';
 
   @override
+  String get syncNeedsPairing =>
+      'आपके खाते में पहले से एन्क्रिप्ट किया हुआ डेटा है। इसे इस फ़ोन पर खोलने के लिए, इस फ़ोन को किसी ऐसे फ़ोन से मंज़ूरी दें जो पहले से सिंक करता है, या अपना रिकवरी कोड डालें। कुछ भी बदला या भेजा नहीं गया।';
+
+  @override
+  String get syncRootConflict =>
+      'इस फ़ोन में आपके खाते से अलग कुंजी है। सिंक रोक दिया गया है ताकि कुछ भी ओवरराइट न हो। इस फ़ोन पर आपका डेटा बना रहता है।';
+
+  @override
+  String get pairingCompareTitle => 'नया फ़ोन जोड़ें?';
+
+  @override
+  String pairingCompareBody(Object code, Object device) {
+    return '“$device” आपका सिंक किया हुआ डेटा खोलना चाहता है। हाँ तभी कहें जब वह फ़ोन भी यही कोड दिखाए: $code';
+  }
+
+  @override
+  String get pairingRefusedUsed =>
+      'यह अनुरोध पहले ही इस्तेमाल हो चुका है। नए फ़ोन पर फिर से शुरू करें।';
+
+  @override
+  String get pairingRefusedExpired =>
+      'इस अनुरोध की समय-सीमा खत्म हो गई है। नए फ़ोन पर फिर से शुरू करें।';
+
+  @override
+  String get pairingRefusedChanged =>
+      'इस अनुरोध में कुछ बदल गया है, इसलिए कुछ भी साझा नहीं किया गया। नए फ़ोन पर फिर से शुरू करें।';
+
+  @override
+  String get pairingRefusedForeign => 'यह अनुरोध किसी दूसरे खाते का है।';
+
+  @override
+  String get pairingRefusedRepeated =>
+      'इस फ़ोन के पास पहले से आपके सिंक किए हुए डेटा की पहुँच है।';
+
+  @override
+  String get pairingRefusedNotConfirmed =>
+      'कोड की पुष्टि नहीं हुई, इसलिए कुछ भी साझा नहीं किया गया।';
+
+  @override
   String get aiSourceFieldAmount => 'राशि';
 
   @override
@@ -16526,4 +16565,377 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get routeQuestionOffline =>
       'AI बंद होने पर मैं सवालों का जवाब नहीं दे सकता। सवाल से कुछ भी सहेजा नहीं गया।';
+
+  @override
+  String get storyWorkoutCardio => 'कार्डियो';
+
+  @override
+  String get storyWorkoutStretch => 'स्ट्रेचिंग';
+
+  @override
+  String get storyWorkoutStrength => 'स्ट्रेंथ';
+
+  @override
+  String get storyWorkoutOther => 'अन्य वर्कआउट';
+
+  @override
+  String get storyMealBreakfast => 'नाश्ता';
+
+  @override
+  String get storyMealLunch => 'दोपहर का खाना';
+
+  @override
+  String get storyMealDinner => 'रात का खाना';
+
+  @override
+  String get storyMealSnack => 'स्नैक';
+
+  @override
+  String get srcStateNotConnected => 'जुड़ा नहीं है';
+
+  @override
+  String get srcStateReading => 'पढ़ा जा रहा है…';
+
+  @override
+  String get srcStateOk => 'पढ़ लिया';
+
+  @override
+  String get srcStatePartial =>
+      'आंशिक रूप से पढ़ा: कुछ प्रकारों की अनुमति नहीं है';
+
+  @override
+  String get srcStateRefused => 'पहुँच अस्वीकार';
+
+  @override
+  String get srcStateRevoked => 'पहुँच वापस ली गई';
+
+  @override
+  String get srcStateCancelled => 'रद्द किया गया';
+
+  @override
+  String get srcStateError => 'पढ़ा नहीं जा सका';
+
+  @override
+  String get srcStatePaused => 'रुका हुआ';
+
+  @override
+  String get srcNeverRead => 'अभी तक नहीं पढ़ा';
+
+  @override
+  String srcLastRead(String time) {
+    return 'पिछली बार पढ़ा: $time';
+  }
+
+  @override
+  String srcCounts(int newCount, int known, int conflicts, int rejects) {
+    return 'नए $newCount · पहले से सहेजे $known · जाँचने हैं $conflicts · नहीं पढ़े गए $rejects';
+  }
+
+  @override
+  String srcUndone(int count) {
+    return 'आपने पूर्ववत किए: $count';
+  }
+
+  @override
+  String get srcReadNow => 'अभी पढ़ें';
+
+  @override
+  String get srcPause => 'रोकें';
+
+  @override
+  String get srcForget => 'भूल जाएँ';
+
+  @override
+  String get storyTrackerExists =>
+      'इस नाम का माप आपके पास पहले से है। कुछ नया नहीं जोड़ा गया।';
+
+  @override
+  String get storyTrackerUnitDiffers =>
+      'इस नाम का आपका माप किसी दूसरी इकाई का उपयोग करता है। इकाई जाँच लें।';
+
+  @override
+  String get storyTrackerUnchecked =>
+      'आपके माप अभी पढ़े नहीं जा सके, इसलिए यह अभी नहीं जोड़ा जा सकता।';
+
+  @override
+  String get storyTrackerLimit =>
+      'आप सक्रिय मापों की संख्या तक पहुँच गए हैं। दूसरा जोड़ने के लिए एक को संग्रहित करें।';
+
+  @override
+  String storyBubbleExample(String text) {
+    return 'उदाहरण, कुछ भी सहेजा नहीं जाता: $text';
+  }
+
+  @override
+  String get storyBubbleClose => 'सुझाव बंद करें';
+
+  @override
+  String get stripSave => 'सहेजें';
+
+  @override
+  String get stripDrop => 'छोड़ें';
+
+  @override
+  String get stripFix => 'सुधारें';
+
+  @override
+  String get stripUndo => 'पूर्ववत करें';
+
+  @override
+  String get stripSaveAgain => 'फिर से सहेजें';
+
+  @override
+  String get stripSaved => 'सहेजा गया';
+
+  @override
+  String get stripSavedWithoutAsking => 'बिना पूछे सहेजा गया';
+
+  @override
+  String get stripDropped => 'छोड़ा गया, कुछ नहीं सहेजा गया';
+
+  @override
+  String get stripUndone => 'पूर्ववत किया गया';
+
+  @override
+  String get stripRefused =>
+      'नहीं सहेजा गया: ये मान निर्देशों से आए, आपकी कही बात से नहीं।';
+
+  @override
+  String get stripFailed =>
+      'अभी तक नहीं सहेजा गया। फिर कोशिश करें; यह दो बार नहीं सहेजा जा सकता।';
+
+  @override
+  String get stripAsked => 'नहीं बताया';
+
+  @override
+  String stripCheckField(String field) {
+    return '$field जाँचें';
+  }
+
+  @override
+  String stripOtherReading(int n, int m) {
+    return 'दूसरा अर्थ ($n / $m)';
+  }
+
+  @override
+  String stripAlreadySaved(String summary) {
+    return 'पहले से सहेजा गया: $summary';
+  }
+
+  @override
+  String get stripKeepExisting => 'सहेजा हुआ रखें';
+
+  @override
+  String get stripKeepBoth => 'दोनों रखें';
+
+  @override
+  String get stripReplace => 'बदलें';
+
+  @override
+  String get stripCurrencyUnclear =>
+      'मुद्रा स्पष्ट नहीं है, इसलिए नहीं सहेजा गया।';
+
+  @override
+  String stripFromSource(String source) {
+    return '$source से';
+  }
+
+  @override
+  String get stripNoteDuplicate =>
+      'यह एक बार सहेजा जा चुका है; कुछ नया नहीं सहेजा गया।';
+
+  @override
+  String get stripNoteForeignOwner => 'अभी दूसरा खाता खुला है; कुछ नहीं बदला।';
+
+  @override
+  String get stripNoteNoGate =>
+      'इस फ़ोन पर यहाँ से सहेजना अभी तैयार नहीं है; कुछ नहीं सहेजा गया।';
+
+  @override
+  String get stripNoteInterfered =>
+      'सहेजने के बाद यह प्रविष्टि बदली गई; कुछ पूर्ववत नहीं हुआ।';
+
+  @override
+  String get stripNoteExpired => 'यहाँ पूर्ववत करने में बहुत देर हो गई है।';
+
+  @override
+  String get stripNoteRejected => 'एक मान मान्य नहीं है; कुछ नहीं सहेजा गया।';
+
+  @override
+  String get stripNoteNotUnderstood => 'समझ नहीं आया; इससे कुछ नहीं सहेजा गया।';
+
+  @override
+  String get stripKindExpense => 'खर्च';
+
+  @override
+  String get stripKindMeasure => 'माप';
+
+  @override
+  String get stripFieldAmount => 'राशि';
+
+  @override
+  String get stripFieldDay => 'दिन';
+
+  @override
+  String get stripFieldTime => 'समय';
+
+  @override
+  String get stripFieldValue => 'मान';
+
+  @override
+  String get stripFieldNote => 'नोट';
+
+  @override
+  String get stripCurrency => 'मुद्रा';
+
+  @override
+  String get stripInvalid => 'यह मान्य मान नहीं है।';
+
+  @override
+  String get stripFixCancel => 'रद्द करें';
+
+  @override
+  String get stripFixDone => 'हो गया';
+
+  @override
+  String chatUndone(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'पूर्ववत: $n प्रविष्टियाँ हटाई गईं।',
+      one: 'पूर्ववत: 1 प्रविष्टि हटाई गई।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get chatSendNoteAgain => 'फिर से भेजें';
+
+  @override
+  String chatPendingMaybeSaved(String text) {
+    return 'यह नोट शायद पहले ही सहेजा जा चुका है (सहेजते समय ऐप बंद हो गया): \"$text\"। जाँच लें, फिर दोबारा भेजें या हटाएँ।';
+  }
+
+  @override
+  String get stripKeepSeparately => 'अलग रखें';
+
+  @override
+  String storyFinanceRuleTitle(String pattern, String category) {
+    return 'नियम: $pattern → $category';
+  }
+
+  @override
+  String storyFinanceRulePreview(int matching, int already) {
+    return 'इन शब्दों वाले सहेजे गए लेन-देन: $matching. पहले से इस श्रेणी में: $already.';
+  }
+
+  @override
+  String storyFinanceRuleReview(int count) {
+    return 'दूसरी श्रेणी में, आपकी समीक्षा के लिए जैसे के तैसे: $count';
+  }
+
+  @override
+  String get storyFinanceRuleNewOnly =>
+      'यह श्रेणी केवल नए लेन-देन को मिलेगी; सहेजे गए नहीं बदलेंगे।';
+
+  @override
+  String get storyFinanceRuleNoPreview =>
+      'अभी सहेजा नहीं गया: पहले इस नियम का पूर्वावलोकन देखें।';
+
+  @override
+  String get storyFinanceRuleConflict =>
+      'ये शब्द पहले से दूसरी श्रेणी में जाते हैं। पहले एक ही नियम रखें।';
+
+  @override
+  String get storyFinanceRuleTooGeneral =>
+      'कोई दुकान या नोट का कोई शब्द बताएं; हर लेन-देन के लिए नियम नहीं बनाया जाता।';
+
+  @override
+  String storyBudgetTitle(String category, String amount) {
+    return 'बजट: $category · $amount प्रति माह';
+  }
+
+  @override
+  String get storyBudgetLimitOnly =>
+      'केवल सीमा सहेजी जाती है; आपका खर्च आपके लेन-देन से गिना जाता है।';
+
+  @override
+  String get storyBudgetMonthOnly =>
+      'बजट महीने के हिसाब से रखे जाते हैं। मासिक राशि लिखें; आपके लिए कुछ बदला नहीं जाता।';
+
+  @override
+  String storyBudgetExists(String category) {
+    return '$category का बजट पहले से है। उसे बदलें या रखें; दूसरा नहीं बनाया जाता।';
+  }
+
+  @override
+  String storyFinanceGoalTitle(String name, String amount) {
+    return 'बचत लक्ष्य: $name · $amount';
+  }
+
+  @override
+  String get storyFinanceGoalApart =>
+      'यह आपके पैसों के लक्ष्यों में सहेजा जाता है, जीवन के लक्ष्यों में नहीं।';
+
+  @override
+  String storyFinanceGoalCurrencyKept(String currency) {
+    return 'यह लक्ष्य $currency में रखा जाता है। किसी दूसरी मुद्रा में बदलाव नहीं किया जाता और कुछ भी बदला नहीं जाता।';
+  }
+
+  @override
+  String storyFinanceGoalExists(String name) {
+    return '$name के लिए पहले से एक बचत लक्ष्य है। इसे बदलें या रखें; दूसरा नहीं बनाया जाता।';
+  }
+
+  @override
+  String get storyCategoryExists =>
+      'इस नाम की श्रेणी आपके पास पहले से है। कुछ नया नहीं जोड़ा गया।';
+
+  @override
+  String get storyCategoryUnchecked =>
+      'आपकी श्रेणियाँ अभी पढ़ी नहीं जा सकीं, इसलिए यह अभी नहीं जोड़ी जा सकती।';
+
+  @override
+  String get storyCategoryLimit =>
+      'आप सक्रिय श्रेणियों की संख्या तक पहुँच गए हैं। दूसरी जोड़ने के लिए एक को संग्रहित करें।';
+
+  @override
+  String get storyPlanCategoryNotFound =>
+      'इस नाम की कोई श्रेणी आपके पास नहीं है। योजना केवल पहले से मौजूद श्रेणी में जोड़ी जाती है।';
+
+  @override
+  String get storyPlanUnchecked =>
+      'आपकी श्रेणियाँ और योजनाएँ अभी पढ़ी नहीं जा सकीं, इसलिए यह योजना अभी नहीं जोड़ी जा सकती।';
+
+  @override
+  String get storyPlanExists =>
+      'यह योजना आपके पास पहले से है। कुछ नया नहीं जोड़ा गया।';
+
+  @override
+  String storySubscriptionTitle(String name, String amount, String period) {
+    return 'सदस्यता: $name · $amount / $period';
+  }
+
+  @override
+  String get storySubscriptionRenewal =>
+      'अपेक्षित नवीनीकरण, भुगतान नहीं: इसे खर्च नहीं गिना जाता।';
+
+  @override
+  String storySubscriptionExists(String name) {
+    return '$name पहले से सहेजी गई है। राशि और दिन बदलें या इसे रखें; दूसरी नहीं बनाई जाती।';
+  }
+
+  @override
+  String get storySubscriptionNoDay =>
+      'शुल्क का दिन नहीं बताया गया; जब तक आप न दें, यह खाली रहेगा।';
+
+  @override
+  String get storyStudyTypeCourse => 'कोर्स';
+
+  @override
+  String get storyStudyTypeBook => 'किताब';
+
+  @override
+  String get storyStudyNameTooLong =>
+      'यह नाम बहुत लंबा है। अधिकतम 80 अक्षर रखें।';
 }

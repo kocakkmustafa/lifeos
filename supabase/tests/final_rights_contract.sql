@@ -40,10 +40,11 @@ columns public.account_deletion_receipts service_role=r (completed_at,idempotenc
 columns public.account_deletion_receipts service_role=w (completed_at,tables_processed,warnings)
 columns public.subscriptions authenticated=r (expires_at,grace_period_expires_at,last_notification_at,latest_transaction_id,original_transaction_id,product_id,status,tier,user_id)
 columns public.subscriptions service_role=r (environment,expires_at,grace_period_expires_at,product_id,status,tier,user_id)
-columns public.sync_pairing_sessions authenticated=a (requester_device_id,requester_key_digest_b64,requester_public_key_b64,user_id)
-columns public.sync_pairing_sessions authenticated=w (approved_wrapper_b64,approver_device_id,approver_public_key_b64,consumed_at)
+columns public.sync_pairing_sessions authenticated=a (requester_commitment_b64,requester_device_id,user_id)
+columns public.sync_pairing_sessions authenticated=w (approved_wrapper_b64,approver_device_id,approver_public_key_b64,consumed_at,requester_key_digest_b64,requester_public_key_b64)
 columns public.sync_pairing_sessions service_role=r (approved_at,consumed_at,expires_at,id)
 columns public.sync_recovery_wrappers authenticated=a (generation,key_version,locator_b64,rotation_proof_b64,rotation_verifier_b64,user_id,wrapper_b64,wrapper_version)
+columns public.sync_root_claims authenticated=a (key_check_b64,key_version,origin,user_id)
 function ai_gateway_private.actual_usage_cost(jsonb,integer,integer) caller-rights service_role
 function ai_gateway_private.budget_room(text,timestamp with time zone) owner-rights service_role
 function ai_gateway_private.bump_policy_version() caller-rights
@@ -125,6 +126,7 @@ function public.subscriptions_reject_stale_notification() caller-rights anon aut
 function public.sync_open() owner-rights authenticated
 function public.sync_pairing_sessions_guard() caller-rights
 function public.sync_recovery_wrappers_guard() caller-rights
+function public.sync_root_claims_guard() caller-rights
 function public.webhook_event_insert(text,text,uuid,text,text,text,text,jsonb,jsonb) owner-rights service_role
 function public.webhook_event_outcome(text,text) owner-rights service_role
 function public.webhook_event_release(text,text) owner-rights service_role
@@ -176,6 +178,9 @@ policy public.sync_recovery_wrappers sync_recovery_wrappers_delete_superseded DE
 policy public.sync_recovery_wrappers sync_recovery_wrappers_insert_own INSERT public using - check own
 policy public.sync_recovery_wrappers sync_recovery_wrappers_select_own SELECT public using own check -
 policy public.sync_recovery_wrappers sync_stop ALL RESTRICTIVE authenticated using public.sync_open() check public.sync_open()
+policy public.sync_root_claims sync_root_claims_insert_own INSERT public using - check own
+policy public.sync_root_claims sync_root_claims_select_own SELECT public using own check -
+policy public.sync_root_claims sync_stop ALL RESTRICTIVE authenticated using (SELECTpublic.sync_open()ASsync_open) check (SELECTpublic.sync_open()ASsync_open)
 policy public.tracker_entries sync_stop ALL RESTRICTIVE authenticated using (SELECTpublic.sync_open()ASsync_open) check (SELECTpublic.sync_open()ASsync_open)
 policy public.tracker_entries tracker_entries_delete_own DELETE public using own check -
 policy public.tracker_entries tracker_entries_insert_own INSERT public using - check own
@@ -259,6 +264,7 @@ table public.households
 table public.subscriptions
 table public.sync_pairing_sessions authenticated=r service_role=d
 table public.sync_recovery_wrappers authenticated=rd
+table public.sync_root_claims authenticated=r
 table public.tracker_entries authenticated=rawd
 table public.tracker_erasure_markers authenticated=ra
 table public.trackers authenticated=rawd
@@ -279,6 +285,7 @@ trigger trg_encrypted_sync_records_number_change BEFORE INSERT OR UPDATE ON publ
 trigger trg_mcp_tokens_limit_new BEFORE INSERT ON mcp_private.tokens FOR EACH ROW EXECUTE FUNCTION mcp_private.limit_new_tokens()
 trigger trg_sync_pairing_sessions_guard BEFORE INSERT OR UPDATE ON public.sync_pairing_sessions FOR EACH ROW EXECUTE FUNCTION public.sync_pairing_sessions_guard()
 trigger trg_sync_recovery_wrappers_guard BEFORE INSERT OR UPDATE ON public.sync_recovery_wrappers FOR EACH ROW EXECUTE FUNCTION public.sync_recovery_wrappers_guard()
+trigger trg_sync_root_claims_guard BEFORE INSERT OR UPDATE ON public.sync_root_claims FOR EACH ROW EXECUTE FUNCTION public.sync_root_claims_guard()
 view ai_gateway_private.v_request_counters_by_plan
 view public.admin_health_summary service_role=r
 view public.v_subscribers_by_environment

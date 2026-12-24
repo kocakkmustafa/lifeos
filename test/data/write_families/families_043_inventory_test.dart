@@ -50,12 +50,25 @@ const _allowed = <String, (int, int, String)>{
     0,
     'gate: profile, transaction insert/edit/soft delete, asset, import run',
   ),
+  // The expense of a story: the insert is the body of `gate.run` itself (one
+  // TxWrite with owner, origin and idempotency key), not of financeGateWrite.
+  'lib/data/repositories/write/finance_story_expense_store.dart': (
+    1,
+    0,
+    'gate: one journaled movement of a story, inside gate.run',
+  ),
+  'lib/data/repositories/write/finance_import_run_store.dart': (
+    1,
+    0,
+    'gate: the rows of one import run, one transaction in one gate write',
+  ),
   // The gate's own families: restore is called only by the gate's undo,
   // inside its transaction.
   'lib/data/write_families/families_043.dart': (
-    6,
+    8,
     0,
-    'family restore for undo (inside the gate transaction)',
+    'family restore for undo (inside the gate transaction): delete and put '
+        'back for a row, the profile, an import batch, an import run',
   ),
   // Whole-account erasure: out of the gate's scope (contract section 0),
   // a direct path under the record lock.
@@ -75,8 +88,9 @@ const _allowed = <String, (int, int, String)>{
   // Undo journal of the bridged finance cell (its own box, local only).
   'lib/features/finance/data/finance_bridge_journal.dart': (
     0,
-    3,
-    'local bridge journal of the correlation cell',
+    4,
+    'local bridge journal of the correlation cell, and the per-owner mark up '
+        'to which story expenses were settled (a time, not a record)',
   ),
   // Settings (currency, methodology): not a record (contract section 0).
   'lib/features/finance/data/finance_prefs_store.dart': (
@@ -88,6 +102,7 @@ const _allowed = <String, (int, int, String)>{
 
 /// Files whose Drift writes must be inside a gate call.
 const _gated = {
+  'lib/data/repositories/write/finance_import_run_store.dart',
   'lib/data/repositories/write/finance_planning_writes.dart',
   'lib/data/repositories/write/finance_write_repository_impl.dart',
 };

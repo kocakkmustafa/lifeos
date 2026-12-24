@@ -109,7 +109,9 @@ INSERT INTO _excluded VALUES
   ('sync_recovery_wrappers',
    'Column-grant-only table (INSERT per column, no UPDATE grant or policy; DELETE only for superseded generations): this file''s generic probe needs table-level UPDATE for every _spec table, so it cannot express it. Covered by sync_recovery_contract.sql (same tool/rls_contract_check.sh run): exact table/column privileges, owner/cross-user/anon/forged-owner, immutability, cap, cascade.'),
   ('sync_pairing_sessions',
-   'Column-grant-only state machine (approve once, consume once, server-decided lifetime, no client DELETE). Covered by sync_recovery_contract.sql (same tool/rls_contract_check.sh run), including blind (column-free WHERE) cross-user UPDATEs.');
+   'Column-grant-only state machine (approve once, consume once, server-decided lifetime, no client DELETE). Covered by sync_recovery_contract.sql (same tool/rls_contract_check.sh run), including blind (column-free WHERE) cross-user UPDATEs.'),
+  ('sync_root_claims',
+   'Insert-once table (SELECT and per-column INSERT, no UPDATE or DELETE for clients): the generic probe needs table-level UPDATE. Covered by tool/tests/test_sync_root_and_pairing.py with parallel sessions: cross-user read and insert, immutability, one claim per account, cascade.');
 
 DO $contract$
 DECLARE

@@ -8,6 +8,9 @@ import 'package:lifeos/core/storage/owned_records_provider.dart';
 import 'package:lifeos/data/database/owned_rows.dart';
 import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/data/repositories/write/owned_gate_write.dart';
+import 'package:lifeos/data/repositories/write/routine_writes.dart';
+import 'package:lifeos/domain/write_gate/write_types.dart' show WriteOp;
 import 'package:lifeos/features/routines/domain/routine_frequency_label.dart';
 import 'package:lifeos/data/mappers/cross_module/cross_module_mappers.dart';
 import 'package:lifeos/domain/models/cross_module/routine.dart';
@@ -31,9 +34,13 @@ import 'package:lifeos/features/templates/models/preset_template.dart';
 /// public surface — they will extend the optional parameters here.
 class RoutineRepository {
   RoutineRepository(this._db, {Uuid? uuid, this.onMutated})
-    : _uuid = uuid ?? const Uuid();
+    : _uuid = uuid ?? const Uuid(),
+      _writes = RoutineWrites(_db);
 
   final AppDatabase _db;
+
+  /// L2-042: every write goes through the write gate (owner taken once).
+  final RoutineWrites _writes;
   final Uuid _uuid;
 
   /// v2 L9.2 mühür fix (P1) — merkezî mutasyon kancası. Her rutin/rutin-log
@@ -58,38 +65,25 @@ class RoutineRepository {
   ///
   /// Returns the id of the newly inserted routine.
   Future<String> createFromTemplate(PresetTemplate t) async {
-    final id = await _insertFromTemplate(t);
+    final row = _templateRow(t);
+    await _writes.createRoutine(OwnerAtWrite.now(), row);
     onMutated?.call();
-    return id;
+    return row.id.value;
   }
 
   /// Automatic/retried suggestions reuse an active template-backed routine,
   /// preserving its user edits. Explicit library copies may still be created.
   Future<bool> ensureFromTemplate(PresetTemplate t) async {
-    final created = await _db.transaction(() async {
-      final active = await (_db.selectOwn(
-        _db.routines,
-      )..where((r) => r.deletedAt.isNull())).get();
-      for (final row in active) {
-        try {
-          final metadata = jsonDecode(row.metadataJson);
-          if (metadata is Map &&
-              metadata['templateSource'] is Map &&
-              metadata['templateSource']['templateId'] == t.id) {
-            return false;
-          }
-        } on FormatException {
-          // Malformed older metadata cannot identify a matching template.
-        }
-      }
-      await _insertFromTemplate(t);
-      return true;
-    });
+    final created = await _writes.ensureFromTemplate(
+      OwnerAtWrite.now(),
+      t.id,
+      _templateRow(t),
+    );
     if (created) onMutated?.call();
     return created;
   }
 
-  Future<String> _insertFromTemplate(PresetTemplate t) async {
+  RoutinesCompanion _templateRow(PresetTemplate t) {
     final now = DateTime.now().toUtc();
     final id = _uuid.v4();
 
@@ -101,27 +95,19 @@ class RoutineRepository {
       if (t.metadata.isNotEmpty) ...t.metadata,
     };
 
-    await _db
-        .into(_db.routines)
-        .insert(
-          RoutinesCompanion.insert(
-            id: id,
-            moduleType: _moduleTypeForDomain(t.domain),
-            name: t.title,
-            // v2 L-031(b) — kanonik anahtar; etiket çeviriden gelir.
-            frequency: t.duration ?? RoutineFrequency.daily,
-            // Kind-streak by default — Gentler Streak / 2026 trend. Strict
-            // streak is opt-in via Settings later.
-            streakType: const Value('flexible'),
-            metadataJson: Value(
-              jsonEncode({'templateSource': templateMetadata}),
-            ),
-            createdAt: now,
-            updatedAt: now,
-          ),
-        );
-
-    return id;
+    return RoutinesCompanion.insert(
+      id: id,
+      moduleType: _moduleTypeForDomain(t.domain),
+      name: t.title,
+      // v2 L-031(b) — kanonik anahtar; etiket çeviriden gelir.
+      frequency: t.duration ?? RoutineFrequency.daily,
+      // Kind-streak by default — Gentler Streak / 2026 trend. Strict
+      // streak is opt-in via Settings later.
+      streakType: const Value('flexible'),
+      metadataJson: Value(jsonEncode({'templateSource': templateMetadata})),
+      createdAt: now,
+      updatedAt: now,
+    );
   }
 
   /// Create a custom routine — no template backing.
@@ -148,23 +134,22 @@ class RoutineRepository {
     final now = DateTime.now().toUtc();
     final id = _uuid.v4();
 
-    await _db
-        .into(_db.routines)
-        .insert(
-          RoutinesCompanion.insert(
-            id: id,
-            moduleType: moduleType,
-            name: name,
-            frequency: frequency,
-            frequencyType: Value(frequencyType),
-            specificDays: Value(jsonEncode(specificDays)),
-            critical: Value(critical),
-            streakType: Value(streakType),
-            metadataJson: Value(jsonEncode(metadata ?? const {})),
-            createdAt: now,
-            updatedAt: now,
-          ),
-        );
+    await _writes.createRoutine(
+      OwnerAtWrite.now(),
+      RoutinesCompanion.insert(
+        id: id,
+        moduleType: moduleType,
+        name: name,
+        frequency: frequency,
+        frequencyType: Value(frequencyType),
+        specificDays: Value(jsonEncode(specificDays)),
+        critical: Value(critical),
+        streakType: Value(streakType),
+        metadataJson: Value(jsonEncode(metadata ?? const {})),
+        createdAt: now,
+        updatedAt: now,
+      ),
+    );
 
     onMutated?.call();
     return id;
@@ -204,13 +189,8 @@ class RoutineRepository {
   }
 
   /// A log belongs to the owner of its routine: none is written for a routine
-  /// that is not one of the person using the app now.
-  Future<bool> _isOwn(String routineId) async =>
-      await (_db.selectOwn(_db.routines)
-            ..where((r) => r.id.equals(routineId))
-            ..limit(1))
-          .getSingleOrNull() !=
-      null;
+  /// that is not one of the person using the app now (checked inside the
+  /// write, with the owner taken once).
 
   /// Mark a routine as completed for a specific date.
   ///
@@ -232,28 +212,24 @@ class RoutineRepository {
     double? value,
     String? note,
   }) async {
-    if (!await _isOwn(routineId)) return;
     final now = DateTime.now().toUtc();
     final dateStr =
         '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
 
-    await _db
-        .into(_db.routineLogs)
-        .insert(
-          RoutineLogsCompanion.insert(
-            id: _uuid.v4(),
-            routineId: routineId,
-            date: dateStr,
-            completed: true,
-            value: Value(value),
-            note: Value(note),
-            createdAt: now,
-            updatedAt: now,
-          ),
-          mode: InsertMode.insertOrReplace,
-        );
-
-    onMutated?.call();
+    final written = await _writes.createLog(
+      OwnerAtWrite.now(),
+      RoutineLogsCompanion.insert(
+        id: _uuid.v4(),
+        routineId: routineId,
+        date: dateStr,
+        completed: true,
+        value: Value(value),
+        note: Value(note),
+        createdAt: now,
+        updatedAt: now,
+      ),
+    );
+    if (written) onMutated?.call();
   }
 
   /// v2 L2.2 — bugünü BİLİNÇLİ ATLA: `completed=false, skipped=true` satırı
@@ -265,30 +241,26 @@ class RoutineRepository {
     DateTime date, {
     String? note,
   }) async {
-    if (!await _isOwn(routineId)) return;
     final now = DateTime.now().toUtc();
     final dateStr =
         '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
 
-    await _db
-        .into(_db.routineLogs)
-        .insert(
-          RoutineLogsCompanion.insert(
-            id: _uuid.v4(),
-            routineId: routineId,
-            date: dateStr,
-            completed: false,
-            skipped: const Value(true),
-            // v2 L-035 — Loop export'undaki gün notu atlanan günlerde de
-            // korunur (markCompleted'le simetrik).
-            note: Value(note),
-            createdAt: now,
-            updatedAt: now,
-          ),
-          mode: InsertMode.insertOrReplace,
-        );
-
-    onMutated?.call();
+    final written = await _writes.createLog(
+      OwnerAtWrite.now(),
+      RoutineLogsCompanion.insert(
+        id: _uuid.v4(),
+        routineId: routineId,
+        date: dateStr,
+        completed: false,
+        skipped: const Value(true),
+        // v2 L-035 — Loop export'undaki gün notu atlanan günlerde de
+        // korunur (markCompleted'le simetrik).
+        note: Value(note),
+        createdAt: now,
+        updatedAt: now,
+      ),
+    );
+    if (written) onMutated?.call();
   }
 
   // NOT (toplu merge 2026-07-24): L8 ve L9 dalları countCompletedOn'u
@@ -347,9 +319,9 @@ class RoutineRepository {
     Map<String, dynamic>? metadata,
   }) async {
     final now = DateTime.now().toUtc();
-    await (_db.updateOwn(
-      _db.routines,
-    )..where((r) => r.id.equals(routineId))).write(
+    await _writes.updateRoutine(
+      OwnerAtWrite.now(),
+      routineId,
       RoutinesCompanion(
         name: name == null ? const Value.absent() : Value(name),
         moduleType: moduleType == null
@@ -396,8 +368,12 @@ class RoutineRepository {
   /// hide it via the `deletedAt IS NULL` filter.
   Future<void> softDelete(String routineId) async {
     final now = DateTime.now().toUtc();
-    await (_db.updateOwn(_db.routines)..where((r) => r.id.equals(routineId)))
-        .write(RoutinesCompanion(deletedAt: Value(now), updatedAt: Value(now)));
+    await _writes.updateRoutine(
+      OwnerAtWrite.now(),
+      routineId,
+      RoutinesCompanion(deletedAt: Value(now), updatedAt: Value(now)),
+      op: WriteOp.delete,
+    );
 
     onMutated?.call();
   }
