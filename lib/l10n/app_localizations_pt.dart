@@ -7081,7 +7081,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String authResetLinkSent(Object email) {
-    return 'Link de redefinição enviado para $email';
+    return 'Se uma conta usar $email, um link de redefinição está a caminho.';
   }
 
   @override
@@ -8370,7 +8370,11 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get authErrorRateLimited =>
-      'Muitas tentativas. Aguarde um momento e tente novamente.';
+      'Tentativas demais em pouco tempo. Para proteger as contas, pausamos novas tentativas por alguns minutos. Confira o endereço e a senha e tente de novo; um e-mail pedido pode levar até uma hora.';
+
+  @override
+  String get authErrorRateLimitedMail =>
+      'Foram pedidos e-mails demais em pouco tempo. Para proteger as contas, pausamos novos pedidos por um tempo. Confira a caixa de entrada e o spam; você pode pedir um novo e-mail mais tarde, no máximo em uma hora.';
 
   @override
   String get authErrorEmailUnconfirmed =>
@@ -8407,7 +8411,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String authCheckEmailBody(Object email) {
-    return 'Enviamos um link de confirmação para $email. Abra-o para concluir a criação da sua conta.';
+    return 'Se $email puder ser usado para uma conta nova, um link de confirmação está a caminho. Abra-o para concluir a criação da sua conta. Já tem uma conta com este endereço? Entre ou redefina sua senha.';
   }
 
   @override
@@ -8419,7 +8423,13 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get authCheckEmailResent => 'E-mail reenviado.';
+  String get authCheckEmailResent =>
+      'Se este endereço puder receber um link, ele está a caminho.';
+
+  @override
+  String authCheckEmailUnconfirmedBody(Object email) {
+    return 'Primeiro confirme $email: abra o link do e-mail que enviamos. Se ele não chegou ou expirou, peça um novo abaixo.';
+  }
 
   @override
   String get authCheckEmailChange => 'Usar outro endereço';
@@ -23613,7 +23623,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String authResetLinkSent(Object email) {
-    return 'Link de redefinição enviado para $email';
+    return 'Se uma conta usar $email, um link de redefinição está a caminho.';
   }
 
   @override
@@ -24902,7 +24912,11 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get authErrorRateLimited =>
-      'Muitas tentativas. Aguarde um momento e tente novamente.';
+      'Tentativas demais em pouco tempo. Para proteger as contas, pausamos novas tentativas por alguns minutos. Confira o endereço e a senha e tente de novo; um e-mail pedido pode levar até uma hora.';
+
+  @override
+  String get authErrorRateLimitedMail =>
+      'Foram pedidos e-mails demais em pouco tempo. Para proteger as contas, pausamos novos pedidos por um tempo. Confira a caixa de entrada e o spam; você pode pedir um novo e-mail mais tarde, no máximo em uma hora.';
 
   @override
   String get authErrorEmailUnconfirmed =>
@@ -24939,7 +24953,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String authCheckEmailBody(Object email) {
-    return 'Enviamos um link de confirmação para $email. Abra-o para concluir a criação da sua conta.';
+    return 'Se $email puder ser usado para uma conta nova, um link de confirmação está a caminho. Abra-o para concluir a criação da sua conta. Já tem uma conta com este endereço? Entre ou redefina sua senha.';
   }
 
   @override
@@ -24951,7 +24965,13 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   }
 
   @override
-  String get authCheckEmailResent => 'E-mail reenviado.';
+  String get authCheckEmailResent =>
+      'Se este endereço puder receber um link, ele está a caminho.';
+
+  @override
+  String authCheckEmailUnconfirmedBody(Object email) {
+    return 'Primeiro confirme $email: abra o link do e-mail que enviamos. Se ele não chegou ou expirou, peça um novo abaixo.';
+  }
 
   @override
   String get authCheckEmailChange => 'Usar outro endereço';
