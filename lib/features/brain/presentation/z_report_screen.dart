@@ -120,6 +120,9 @@ class _ZReportScreenState extends ConsumerState<_ZReportBody>
 
   /// Son işleme sonucu (null = henüz işlenmedi).
   ZReportResult? _result;
+
+  /// L2-177: the shown result was made by the online AI.
+  bool _resultAi = false;
   final Set<String> _selected = {};
   ZReportCommit? _saved;
   BrainService? _reviewOwner;
@@ -453,6 +456,7 @@ class _ZReportScreenState extends ConsumerState<_ZReportBody>
     });
 
     ZReportResult? result;
+    var fromAi = false;
     try {
       final now = DateTime.now();
       final day = DateTime(now.year, now.month, now.day);
@@ -474,6 +478,7 @@ class _ZReportScreenState extends ConsumerState<_ZReportBody>
             setState(() => _ingesting = false);
             return;
           }
+          fromAi = true;
           result = await service.ingestZReportApproved(
             transcript,
             day: day,
@@ -512,6 +517,7 @@ class _ZReportScreenState extends ConsumerState<_ZReportBody>
     setState(() {
       _ingesting = false;
       _result = result;
+      _resultAi = fromAi;
       _selected.addAll(
         result?.cells
                 .where(
@@ -707,6 +713,7 @@ class _ZReportScreenState extends ConsumerState<_ZReportBody>
             const SizedBox(height: LifeTokens.space4),
             _ResultView(
               result: _result!,
+              aiMade: _resultAi,
               selected: _selected,
               busy: _ingesting || _recording || _transcribing,
               onToggle: (id) => setState(() {
@@ -996,6 +1003,7 @@ class _PhotoThumb extends StatelessWidget {
 class _ResultView extends StatelessWidget {
   const _ResultView({
     required this.result,
+    this.aiMade = false,
     required this.selected,
     required this.busy,
     required this.onToggle,
@@ -1003,6 +1011,9 @@ class _ResultView extends StatelessWidget {
     required this.onDiscard,
   });
   final ZReportResult result;
+
+  /// L2-177: made by the online AI, so marked as such.
+  final bool aiMade;
   final Set<String> selected;
   final bool busy;
   final ValueChanged<String> onToggle;
@@ -1020,6 +1031,7 @@ class _ResultView extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        if (aiMade) const AiMadeTag(),
         Text(l10n.brainZReportPreviewTitle, style: LifeType.h2(context)),
         Text(l10n.brainZReportPreviewBody),
         for (final cell in result.cells) ...[

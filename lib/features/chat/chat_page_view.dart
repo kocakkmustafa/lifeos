@@ -373,6 +373,8 @@ extension _ChatPageView on _ChatPageState {
       Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // L2-177: a card the online AI made says so.
+          if (c.ai != null) const AiMadeTag(),
           Text(
             c.health?.title ?? c.health?.heading ?? s.candidates(c.count),
             style: _msgStyle(context),

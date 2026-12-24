@@ -1,0 +1,63 @@
+import 'package:lifeos/domain/consent/consent.dart';
+
+/// L2-177 — where data can really go. The one source every screen reads
+/// before anything is shared: a screen says the places of its flow from
+/// here, never in words of its own.
+enum DataPlace {
+  /// Stays on this phone.
+  thisPhone,
+
+  /// The LifeOS server (Supabase), the person's own account there.
+  lifeosServer,
+
+  /// The online AI provider the server names (Anthropic), in the United
+  /// States.
+  aiProvider,
+
+  /// The online AI, only in a text the person approves each time.
+  approvedAiText,
+
+  /// Sentry, the crash report service.
+  crashService,
+
+  /// The external AI tool the person connects.
+  externalTool,
+}
+
+/// A kind of data that can leave the app, its places and the consent that
+/// opens it (null: it has a switch of its own, no consent record).
+enum DataFlow {
+  /// A text sent to the online AI (chat, journal, Z report).
+  aiText([
+    DataPlace.lifeosServer,
+    DataPlace.aiProvider,
+  ], ConsentPurpose.aiTransfer),
+
+  /// Data of the health platform: read in the app; to the AI only inside a
+  /// text the person approves.
+  health([
+    DataPlace.thisPhone,
+    DataPlace.approvedAiText,
+  ], ConsentPurpose.health),
+
+  /// A crash report.
+  crashReport([DataPlace.crashService], ConsentPurpose.crashReport),
+
+  /// Summaries an external AI tool may read, through the LifeOS server.
+  externalAccess([
+    DataPlace.lifeosServer,
+    DataPlace.externalTool,
+  ], ConsentPurpose.externalAccess),
+
+  /// Cloud sync of supported records to the person's account.
+  cloudSync([DataPlace.lifeosServer], null);
+
+  const DataFlow(this.places, this.consent);
+
+  final List<DataPlace> places;
+  final ConsentPurpose? consent;
+
+  /// The flow a consent opens; every consent has exactly one.
+  static DataFlow ofConsent(ConsentPurpose p) =>
+      values.singleWhere((f) => f.consent == p);
+}
