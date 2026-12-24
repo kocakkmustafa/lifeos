@@ -16294,6 +16294,33 @@ class AppLocalizationsKo extends AppLocalizations {
   String get storyOriginUnconfirmed => '묻지 않고 저장됨';
 
   @override
+  String get storyRoutineStateDone => '완료';
+
+  @override
+  String get storyRoutineStateSkipped => '건너뜀';
+
+  @override
+  String get storyRoutineFreqDaily => '매일';
+
+  @override
+  String get storyRoutineFreqWeekdays => '평일';
+
+  @override
+  String get storyRoutineFreqDays => '특정 요일';
+
+  @override
+  String get storyRoutineMinutesRange => '분은 1에서 1440 사이의 정수여야 해요.';
+
+  @override
+  String get storyRoutineTimeNotATime => '시각이 아니에요.';
+
+  @override
+  String get storyRoutineDaysAsked => '어떤 요일인가요?';
+
+  @override
+  String get storyRoutineWhich => '어떤 루틴인가요? 내 루틴 중 이 말과 맞는 것이 없어요.';
+
+  @override
   String get stripSave => '저장';
 
   @override

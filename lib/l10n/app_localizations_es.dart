@@ -16867,6 +16867,35 @@ class AppLocalizationsEs extends AppLocalizations {
   String get storyOriginUnconfirmed => 'Guardado sin preguntar';
 
   @override
+  String get storyRoutineStateDone => 'Hecho';
+
+  @override
+  String get storyRoutineStateSkipped => 'Omitido';
+
+  @override
+  String get storyRoutineFreqDaily => 'Todos los días';
+
+  @override
+  String get storyRoutineFreqWeekdays => 'Entre semana';
+
+  @override
+  String get storyRoutineFreqDays => 'Ciertos días';
+
+  @override
+  String get storyRoutineMinutesRange =>
+      'Los minutos deben ser un número entero de 1 a 1440.';
+
+  @override
+  String get storyRoutineTimeNotATime => 'Eso no es una hora del día.';
+
+  @override
+  String get storyRoutineDaysAsked => '¿Qué días?';
+
+  @override
+  String get storyRoutineWhich =>
+      '¿Qué rutina? Ninguna de las tuyas coincide con estas palabras.';
+
+  @override
   String get stripSave => 'Guardar';
 
   @override
@@ -34263,6 +34292,35 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get storyOriginUnconfirmed => 'Guardado sin preguntar';
+
+  @override
+  String get storyRoutineStateDone => 'Hecho';
+
+  @override
+  String get storyRoutineStateSkipped => 'Omitido';
+
+  @override
+  String get storyRoutineFreqDaily => 'Todos los días';
+
+  @override
+  String get storyRoutineFreqWeekdays => 'Entre semana';
+
+  @override
+  String get storyRoutineFreqDays => 'Ciertos días';
+
+  @override
+  String get storyRoutineMinutesRange =>
+      'Los minutos deben ser un número entero de 1 a 1440.';
+
+  @override
+  String get storyRoutineTimeNotATime => 'Eso no es una hora del día.';
+
+  @override
+  String get storyRoutineDaysAsked => '¿Qué días?';
+
+  @override
+  String get storyRoutineWhich =>
+      '¿Qué rutina? Ninguna de las tuyas coincide con estas palabras.';
 
   @override
   String get stripSave => 'Guardar';

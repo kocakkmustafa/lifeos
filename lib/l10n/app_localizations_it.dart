@@ -16890,6 +16890,35 @@ class AppLocalizationsIt extends AppLocalizations {
   String get storyOriginUnconfirmed => 'Salvato senza chiedere';
 
   @override
+  String get storyRoutineStateDone => 'Fatto';
+
+  @override
+  String get storyRoutineStateSkipped => 'Saltato';
+
+  @override
+  String get storyRoutineFreqDaily => 'Ogni giorno';
+
+  @override
+  String get storyRoutineFreqWeekdays => 'Giorni feriali';
+
+  @override
+  String get storyRoutineFreqDays => 'Certi giorni';
+
+  @override
+  String get storyRoutineMinutesRange =>
+      'I minuti devono essere un numero intero da 1 a 1440.';
+
+  @override
+  String get storyRoutineTimeNotATime => 'Non è un orario.';
+
+  @override
+  String get storyRoutineDaysAsked => 'Quali giorni?';
+
+  @override
+  String get storyRoutineWhich =>
+      'Quale routine? Nessuna delle tue corrisponde a queste parole.';
+
+  @override
   String get stripSave => 'Salva';
 
   @override

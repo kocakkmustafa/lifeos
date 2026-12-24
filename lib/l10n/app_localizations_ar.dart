@@ -16750,6 +16750,35 @@ class AppLocalizationsAr extends AppLocalizations {
   String get storyOriginUnconfirmed => 'حُفظ دون سؤال';
 
   @override
+  String get storyRoutineStateDone => 'تم';
+
+  @override
+  String get storyRoutineStateSkipped => 'تم التخطي';
+
+  @override
+  String get storyRoutineFreqDaily => 'كل يوم';
+
+  @override
+  String get storyRoutineFreqWeekdays => 'أيام الأسبوع';
+
+  @override
+  String get storyRoutineFreqDays => 'أيام محددة';
+
+  @override
+  String get storyRoutineMinutesRange =>
+      'يجب أن تكون الدقائق عددًا صحيحًا من 1 إلى 1440.';
+
+  @override
+  String get storyRoutineTimeNotATime => 'هذا ليس وقتًا من اليوم.';
+
+  @override
+  String get storyRoutineDaysAsked => 'أي أيام؟';
+
+  @override
+  String get storyRoutineWhich =>
+      'أي روتين؟ لم يطابق أي من روتيناتك هذه الكلمات.';
+
+  @override
   String get stripSave => 'حفظ';
 
   @override

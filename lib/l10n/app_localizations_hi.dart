@@ -16763,6 +16763,35 @@ class AppLocalizationsHi extends AppLocalizations {
   String get storyOriginUnconfirmed => 'बिना पूछे सहेजा गया';
 
   @override
+  String get storyRoutineStateDone => 'हो गया';
+
+  @override
+  String get storyRoutineStateSkipped => 'छोड़ा गया';
+
+  @override
+  String get storyRoutineFreqDaily => 'हर दिन';
+
+  @override
+  String get storyRoutineFreqWeekdays => 'सप्ताह के दिन';
+
+  @override
+  String get storyRoutineFreqDays => 'कुछ खास दिन';
+
+  @override
+  String get storyRoutineMinutesRange =>
+      'मिनट 1 से 1440 के बीच पूर्ण संख्या होने चाहिए।';
+
+  @override
+  String get storyRoutineTimeNotATime => 'यह दिन का कोई समय नहीं है।';
+
+  @override
+  String get storyRoutineDaysAsked => 'कौन से दिन?';
+
+  @override
+  String get storyRoutineWhich =>
+      'कौन सी दिनचर्या? आपकी किसी भी दिनचर्या से ये शब्द मेल नहीं खाए।';
+
+  @override
   String get stripSave => 'सहेजें';
 
   @override

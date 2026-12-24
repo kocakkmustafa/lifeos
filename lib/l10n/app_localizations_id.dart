@@ -16784,6 +16784,35 @@ class AppLocalizationsId extends AppLocalizations {
   String get storyOriginUnconfirmed => 'Disimpan tanpa bertanya';
 
   @override
+  String get storyRoutineStateDone => 'Selesai';
+
+  @override
+  String get storyRoutineStateSkipped => 'Dilewati';
+
+  @override
+  String get storyRoutineFreqDaily => 'Setiap hari';
+
+  @override
+  String get storyRoutineFreqWeekdays => 'Hari kerja';
+
+  @override
+  String get storyRoutineFreqDays => 'Hari tertentu';
+
+  @override
+  String get storyRoutineMinutesRange =>
+      'Menit harus berupa bilangan bulat dari 1 sampai 1440.';
+
+  @override
+  String get storyRoutineTimeNotATime => 'Itu bukan waktu dalam sehari.';
+
+  @override
+  String get storyRoutineDaysAsked => 'Hari apa saja?';
+
+  @override
+  String get storyRoutineWhich =>
+      'Rutinitas yang mana? Tidak ada rutinitasmu yang cocok dengan kata-kata ini.';
+
+  @override
   String get stripSave => 'Simpan';
 
   @override
