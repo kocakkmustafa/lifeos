@@ -548,6 +548,87 @@ void main() {
     });
   });
 
+  group('review round 2', () {
+    test('only an end date is a warranty date', () {
+      final bought = one("15.12.2026'da buzdolabı aldım, 2 yıl garantili");
+      expect(bought.purchaseDay, '2026-12-15');
+      expect(bought.warrantyUntil, '2028-12-15');
+      for (final t in [
+        'I bought a fridge with 2 year warranty on December 15, 2026',
+        "2 yıl garantili buzdolabı aldım 15.12.2026'da",
+        "buzdolabının garantisi 2026-01-01'de başladı",
+        'the fridge warranty from 2026-01-01 for 2 years',
+      ]) {
+        final w = all(t).map((p) => p.warrantyUntil).toList();
+        expect(w.every((x) => x == null), isTrue, reason: '$t: $w');
+      }
+      expect(
+        one('fridge warranty until 2028-01-01').warrantyUntil,
+        '2028-01-01',
+      );
+    });
+
+    test('a distance not told as the point it is due at is asked', () {
+      for (final t in [
+        "10.000 km'de bir yağ değişimi",
+        'yağ değişimine 5.000 km kaldı',
+        'oil change after 5,000 km',
+        'noch 5.000 km bis zum Ölwechsel',
+        'My car is at 80,000 km, remind me the oil change',
+      ]) {
+        expect(all(t).single.dueKm, isNull, reason: t);
+      }
+      expect(one('oil change at 60,000 km').dueKm, 60000);
+      expect(one("yağ değişimi 60.000 km'de").dueKm, 60000);
+    });
+
+    test('done before is no reminder', () {
+      for (final t in [
+        "Arabanın son muayenesi 15 Aralık'taydı",
+        "car's last service: March 3, remind me",
+        'I got my new phone screen fixed',
+      ]) {
+        expect(all(t), isEmpty, reason: t);
+      }
+    });
+
+    test('an accessory, a rental, a bank: no thing, no warranty', () {
+      for (final t in [
+        'I bought a phone case',
+        'laptop çantası aldım',
+        'telefon kılıfı aldım',
+        'araba lastiği aldım',
+        'Havalimanından kiralık araba aldım',
+        'Arabanın servis randevusunu aldım',
+      ]) {
+        expect(
+          all(t).where((p) => p.act == AssetAct.thing),
+          isEmpty,
+          reason: t,
+        );
+      }
+      final bank = one(
+        'Garanti kartıyla buzdolabı aldım, ilk taksit 15.01.2027',
+      );
+      expect(bank.field('warranty'), isNull);
+      final rem = one('Arabanın muayenesi 15 Ocak 2027, Garanti kartından öde');
+      expect(rem.act, AssetAct.reminder);
+    });
+
+    test('a saved name of another class is not the thing', () async {
+      await seed('Samsung', 'electronics');
+      final fridge = await seed('Beko', 'appliance');
+      final p = await ready(
+        "Samsung buzdolabının garantisi 2029-01-01'e kadar",
+      );
+      expect(p.thingId, fridge);
+    });
+
+    test("today's day and month is asked, not next year", () {
+      expect(one('arabanın muayenesi 23 Aralık').dueDay, isNull);
+    });
+  });
+
   group('owners and the gate', () {
     test('another active owner writes nothing', () async {
       final p = one('yeni araba aldım');

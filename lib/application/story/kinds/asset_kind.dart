@@ -121,7 +121,9 @@ final _bought = _re(
 /// taken back from a service: no new thing.
 final _notBought = _re(
   r'(?<!\p{L})(?:almak|alaca[ğk]|alsam|almadım|almadık|istiyorum|'
-  r'd[üu]ş[üu]n[üu]yorum|sattım|için|servisten|tamirden|randevu|'
+  r'd[üu]ş[üu]n[üu]yorum|sattım|için|servisten|tamirden|randevu\p{L}*|'
+  r'kiralık|kiraladım|otoparktan|havalimanından|rental|rented|hired|'
+  r'picked up|gemietet|alquil\p{L}*|'
   r'want|wanna|will|going to|plan|planning|sold|selling|not|never|no|'
   r"haven't|didn't|for (?:my|the|our)|from (?:the )?(?:service|repair|shop)|"
   r'm[öo]chte|werde|verkauft|nicht|kein\p{L}*|f[üu]r (?:mein|das|den|die)\p{L}*|'
@@ -163,6 +165,41 @@ final _done = _re(
   r'did|done|had|has been|have been|was|were|changed|replaced|sent|took|'
   r'serviced|paid|gemacht|machen lassen|gewechselt|geschickt|erledigt|'
   r'bezahlt|hice|hicimos|cambié|cambiamos|envié|llevé|pagué)(?!\p{L})',
+);
+
+/// The end of a warranty ("…'e kadar", "until", "bis", "hasta").
+final _warrantyEnd = _re(
+  r'(?<!\p{L})(?:kadar|bitiyor|biter|bitecek|sona|geçerli|until|till|'
+  r'expires?|ends?|valid|through|bis|l[äa]uft|endet|g[üu]ltig|hasta|vence|'
+  r"termina)(?!\p{L})|^['’]?\p{L}{0,3}\s+kadar",
+);
+
+/// The start of a warranty: its date is no end date.
+final _warrantyStart = _re(
+  r'(?<!\p{L})(?:başla\p{L}*|itibaren|from|since|started|starts|ab|seit|'
+  r'desde|empez\p{L}*|on)(?!\p{L})',
+);
+
+/// "Garanti" the bank, not a warranty.
+final _bank = _re(
+  r'(?<!\p{L})garanti(?:\s*(?:bbva|bankas\p{L}*|kart\p{L}*|bonus)|'
+  r"['’](?:den|ten|yle|ye|nin))(?!\p{L})",
+);
+
+/// Done before ("son muayenesi", "last service", "15 Aralık'taydı").
+final _before = _re(
+  r'(?<!\p{L})(?:son|last|previous|letzte\p{L}*|vorige\p{L}*|[úu]ltim[oa])'
+  r"(?!\p{L})|['’]?(?:t|d)[ae]yd[ıi](?!\p{L})|(?:fixed|repaired|repariert|"
+  r'arregl[ée]|tamir ettirdim|tamir ettim)(?!\p{L})',
+);
+
+/// A part or an accessory bought for a thing ("telefon kılıfı", "phone
+/// case"): no new thing.
+final _accessory = _re(
+  r'^\s*(?:kılıf\p{L}*|çanta\p{L}*|lastiğ\p{L}*|lastik\p{L}*|şarj\p{L}*|'
+  r'ekran\p{L}*|kablo\p{L}*|aksesuar\p{L}*|parça\p{L}*|case|cover|bag|'
+  r'charger|cable|screen|tyres?|tires?|parts?|stand|h[üu]lle|tasche|'
+  r'ladeger[äa]t|kabel|reifen|funda|cargador|bolsa|neum[áa]ticos)(?!\p{L})',
 );
 
 final _remindWord = _re(
@@ -327,6 +364,7 @@ final _yearOnly = RegExp(r'(?<![\d.,/-])(20\d{2})(?![\d./-])');
     if (needYear) return (null, m.start, m.end);
     // The next such day after today.
     var t = real(today.year, month, day);
+    if (t != null && t == today) return (null, m.start, m.end);
     if (t != null && !t.isAfter(today)) t = real(today.year + 1, month, day);
     return (t, m.start, m.end);
   }
@@ -665,7 +703,10 @@ SourcedField thingFieldOf(AssetProposal p, List<AssetThing> things) {
   );
   // Its saved name first; a name inside a longer found name counts with it.
   final hits = <(AssetThing, int, int)>[];
+  final cls0 = p.thingClass;
   for (final t in things) {
+    // A name of a thing of another class than the words name is not it.
+    if (cls0 != null && t.kind != cls0) continue;
     final at = _nameIn(p.words, t.name);
     if (at != null) hits.add((t, at.$1, at.$2));
   }
@@ -1023,11 +1064,14 @@ class AssetKind implements StoryKind, KindDuplicates, KindPrepare {
     }
 
     const thingAsked = SourcedField(key: 'thing', spec: ChoiceSpec([]));
-    final warranty = _warrantyWord.firstMatch(sentence);
-    final done = _done.hasMatch(sentence);
+    final warranty = _bank.hasMatch(sentence)
+        ? null
+        : _warrantyWord.firstMatch(sentence);
+    final done = _done.hasMatch(sentence) || _before.hasMatch(sentence);
 
     // 1. A thing bought now ("yeni bir buzdolabı aldım").
     if (clsAt != null &&
+        !_accessory.hasMatch(sentence.substring(clsAt.end)) &&
         _bought.hasMatch(sentence) &&
         !_notBought.hasMatch(sentence)) {
       final token = clsAt.group(0)!;
@@ -1158,18 +1202,39 @@ class AssetKind implements StoryKind, KindDuplicates, KindPrepare {
     double? kmValue;
     // A distance from now ("10.000 km sonra", "in 5,000 km", "every
     // 10,000 km") is no reading of the odometer: the due is asked.
-    final relative =
+    // A reading only when told as the point it is due at ("15.000 km'de",
+    // "at 60,000 km", "bei 60.000 km", "a los 60.000 km"); anything else
+    // ("km'de bir", "kaldı", "daha", "after", "noch", "en") is asked.
+    final at0 =
         km != null &&
         (RegExp(
-              r"^\S*\s*(?:sonra|later|from now|more|mehr|später|después|más)",
+              r"^['’]?\s*(?:de|da|te|ta)(?!\s*bir)(?!\p{L})",
               caseSensitive: false,
               unicode: true,
             ).hasMatch(sentence.substring(km.end)) ||
             RegExp(
-              r'(?:\bin|every|each|her|alle|in|cada|dentro de)\s+$',
+              r'(?:\bat|bei|a los|al llegar a)\s+$',
               caseSensitive: false,
               unicode: true,
             ).hasMatch(sentence.substring(0, km.start)));
+    final relative =
+        km != null &&
+        (!at0 ||
+            (RegExp(
+                  r"^\S*\s*(?:sonra|later|from now|more|mehr|später|después|más)",
+                  caseSensitive: false,
+                  unicode: true,
+                ).hasMatch(sentence.substring(km.end)) ||
+                RegExp(
+                  r'(?:\bin|every|each|her|alle|in|cada|dentro de)\s+$',
+                  caseSensitive: false,
+                  unicode: true,
+                ).hasMatch(sentence.substring(0, km.start)) ||
+                RegExp(
+                  r'(?<!\p{L})(?:kaldı|daha|after|noch|en|is at)',
+                  caseSensitive: false,
+                  unicode: true,
+                ).hasMatch(sentence)));
     if (relative) dayTold = true;
     if (km != null && !relative) {
       final digits = km.group(1)!.replaceAll(RegExp(r'[.,]'), '');
@@ -1232,7 +1297,26 @@ class AssetKind implements StoryKind, KindDuplicates, KindPrepare {
       needYear: true,
       dayFirst: ctx.input.dayFirst,
     );
-    final d = d0 == null ? null : (d0.$1, word.end + d0.$2, word.end + d0.$3);
+    var d = d0 == null ? null : (d0.$1, word.end + d0.$2, word.end + d0.$3);
+    if (d != null) {
+      // Only an END date: an end word beside it, or the date right after
+      // the warranty word. A start ("başladı", "from") or another date
+      // after it (the purchase "on December 15") is asked.
+      final gap = sentence.substring(word.end, d.$2);
+      final tail = sentence.substring(d.$3);
+      final end =
+          _warrantyEnd.hasMatch(
+            tail.length > 30 ? tail.substring(0, 30) : tail,
+          ) ||
+          _warrantyEnd.hasMatch(gap);
+      final start =
+          _warrantyStart.hasMatch(gap) ||
+          _warrantyStart.hasMatch(
+            tail.length > 30 ? tail.substring(0, 30) : tail,
+          );
+      final right = RegExp(r'^\s*$').hasMatch(gap);
+      if (start || !(end || right)) d = (null, d.$2, d.$3);
+    }
     if (d != null) {
       return SourcedField(
         key: 'warranty',
