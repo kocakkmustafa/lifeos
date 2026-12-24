@@ -9,6 +9,8 @@ import 'package:lifeos/application/story/story_origin_store.dart';
 import 'package:lifeos/core/storage/record_erasure_hook.dart';
 import 'package:lifeos/data/story/story_history_index.dart';
 import 'package:lifeos/data/story/story_origin_memory.dart';
+import 'package:lifeos/features/finance/domain/finance_story_expense.dart'
+    show storyRecordIdOfTx;
 import 'package:lifeos/features/story/story_origin_line.dart';
 
 /// Sets the origin store and wraps the already-set
@@ -24,7 +26,12 @@ void bindStoryOrigins() {
   RecordErasureHook.ownedHandler = (id, owner) async {
     if (inner != null) await inner(id, owner);
     try {
-      await StoryOriginStores.current?.forgetRecord(owner, id);
+      final store = StoryOriginStores.current;
+      await store?.forgetRecord(owner, id);
+      // A story expense movement is kept in the origins under its story
+      // record id (`expense:<key>`), not under the movement id.
+      final story = storyRecordIdOfTx(id);
+      if (story != null && story != id) await store?.forgetRecord(owner, story);
     } catch (e) {
       debugPrint('story_origin_forget: hata ${e.runtimeType}');
     }

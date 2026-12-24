@@ -97,8 +97,6 @@ import 'package:lifeos/features/today/domain/providers/health_entry_providers.da
     show todayDateProvider;
 import 'package:lifeos/features/today/presentation/widgets/ai_confirmation_sheet.dart';
 import 'package:lifeos/features/z_raporu/domain/services/voice_recording_service.dart';
-import 'package:lifeos/application/story/story_commit.dart';
-import 'package:lifeos/application/story/story_kinds.dart';
 import 'package:lifeos/features/story/confirm_strip.dart';
 import 'package:lifeos/features/story/confirm_strip_hook.dart';
 import 'package:lifeos/features/story/story_surface.dart';

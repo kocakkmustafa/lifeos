@@ -9,7 +9,10 @@ import 'package:lifeos/application/story/story_kinds.dart';
 import 'package:lifeos/application/story/story_origin_store.dart';
 import 'package:lifeos/core/storage/record_erasure_hook.dart';
 import 'package:lifeos/data/story/story_history_index.dart';
+import 'package:lifeos/data/repositories/write/finance_story_expense_store.dart'
+    show financeStoryTxId;
 import 'package:lifeos/data/story/story_origin_memory.dart';
+import 'package:lifeos/domain/story/story_origin.dart';
 import 'package:lifeos/domain/story/story_pipeline.dart';
 
 import 'story_binding_harness.dart';
@@ -53,6 +56,31 @@ void main() {
     await c.undo(saved, ownerRefNow: a);
     entries = await index.entriesOf(a);
     expect(entries, isEmpty);
+  });
+
+  test('erasing a story expense movement by its movement id forgets the '
+      'origin kept under its story record id', () async {
+    const story = 'dün markete 85 lira verdim';
+    await StoryOriginStores.current!.put(
+      a,
+      'j-exp-1',
+      const StoryOriginRef(
+        inputId: 'in-exp',
+        itemId: 'it-exp',
+        kindId: 'expense',
+        origin: RecordOrigin.said,
+        story: story,
+        start: 0,
+        end: story.length,
+        recordId: 'expense:k-exp-1',
+      ),
+    );
+    expect((await index.entriesOf(a)).keys, ['j-exp-1']);
+    await RecordErasureHook.erased(
+      financeStoryTxId('2026-12-23', 'k-exp-1'),
+      ownerRef: a,
+    );
+    expect(await index.entriesOf(a), isEmpty);
   });
 
   test('a permanent erase of the record forgets its origin, and keeps the '
