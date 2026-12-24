@@ -57,6 +57,7 @@ void main() {
       ('it', 'sabato abbiamo mangiato fuori, 60 €', 12),
       ('tr', 'cumartesi giyecek 500 TL aldım', 12),
       ('en', 'Friday I got to the gym and ran 30 minutes', 11),
+      ('en', 'hit 14k steps on Saturday', 12),
       ('tr', 'salı günü markette içecek 45 TL aldım', 8),
       ('en', 'spent 40 dollars on Sunday', 13),
     ]) {

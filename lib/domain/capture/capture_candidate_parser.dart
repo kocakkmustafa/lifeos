@@ -28,7 +28,7 @@ List<CaptureCandidate> parseCaptureCandidates(
   required DateTime now,
   CaptureSource source = CaptureSource.userManual,
   String? sourceRef,
-  bool dayFirst = true,
+  bool? dayFirst = true,
   String? languageCode,
 }) {
   final today = DateTime(now.year, now.month, now.day);
@@ -224,7 +224,7 @@ _DateScan _scanDates(
   String folded, {
   required DateTime today,
   required bool past,
-  required bool dayFirst,
+  required bool? dayFirst,
 }) {
   final scan = _DateScan(folded);
 
@@ -276,10 +276,15 @@ _DateScan _scanDates(
   DateTime? numeric(Match m, {required bool hasYear}) {
     final a = int.parse(m[1]!);
     final b = int.parse(m[2]!);
-    final day = dayFirst ? a : b;
-    final mon = dayFirst ? b : a;
-    // Her iki sıra da geçerli ve farklıysa gün/ay belirsizdir.
-    if (a != b && a <= 12 && b <= 12) scan.ambiguous = true;
+    final first = dayFirst ?? a > 12;
+    final day = first ? a : b;
+    final mon = first ? b : a;
+    // Her iki sıra da geçerli ve farklıysa gün/ay belirsizdir; yer de
+    // bilinmiyorsa (L2-059) gün uydurulmaz, sorulur.
+    if (a != b && a <= 12 && b <= 12) {
+      scan.ambiguous = true;
+      if (dayFirst == null) return null;
+    }
     return hasYear
         ? captureDate(int.parse(m[3]!), mon, day)
         : withYear(null, mon, day);
@@ -320,7 +325,8 @@ _DateScan _scanDates(
 // önceki parçanın eksik miktarıdır.
 const _amountPat = r'\d+(?:[.,]\d+)*';
 const _moneyUnit =
-    r'(?:tl|lira|try|usd|eur|dolar|dollars?|bucks|euros?|avro|[$€₺])';
+    r'(?:tl|lira|try|usd|eur|gbp|dolar|dollars?|bucks|euros?|avro|pounds?|'
+    r'sterlin|[$€₺£])';
 final _bareMoney = RegExp(
   '^(?:(?:toplam|total|it was|(?:it )?(?:came to|cost)(?: me)?|(?:i )?paid|'
   '(?:i )?spent|(?:the )?total was|hesap|odedim|harcadim)\\s+)?'
@@ -473,7 +479,7 @@ CaptureCandidate _documentCandidate(
   required DateTime today,
   required CaptureSource source,
   required String? sourceRef,
-  required bool dayFirst,
+  required bool? dayFirst,
 }) {
   final kind = kinds.first;
   final spelled = readSpelledNumbers(captureDashAsSpace(raw));
@@ -513,9 +519,9 @@ CaptureCandidate _documentCandidate(
   double? amount;
   String? unit;
   if (kind == CandidateKind.bill || kind == CandidateKind.receipt) {
-    final rest = scan.rest
-        .replaceAll(captureTimePattern, ' ')
-        .replaceAll(_notMoney, ' ');
+    final rest = captureThousandSuffix(
+      scan.rest.replaceAll(captureTimePattern, ' ').replaceAll(_notMoney, ' '),
+    );
     final toks = _moneyTok.allMatches(rest).map((m) => m.group(0)!).toList();
     if (toks.length == 1 &&
         captureAmountSeparatorAmbiguous(raw, amountToken: rest)) {

@@ -90,17 +90,19 @@ void main() {
     expect(captureCurrencyMatches(_one(r'R$ 120 mercado'), 'USD'), isFalse);
   });
 
-  group('desteklenmeyen birimler yine anlaşılmadı kalır', () {
-    for (final raw in [
-      'coffee 10 GBP',
-      'income 10£',
-      r'coffee 10 C$',
-      r'coffee 10 A$',
-      r'market 10 HK$',
+  // L2-059: profil listesindeki birimler artık kendi koduyla okunur.
+  group('profil listesindeki birimler kendi koduyla okunur', () {
+    for (final (raw, code, type) in <(String, String, CaptureType)>[
+      ('coffee 10 GBP', 'GBP', CaptureType.expense),
+      ('income 10£', 'GBP', CaptureType.income),
+      (r'coffee 10 C$', 'CAD', CaptureType.expense),
+      (r'coffee 10 A$', 'AUD', CaptureType.expense),
+      (r'market 10 HK$', 'HKD', CaptureType.expense),
     ]) {
       test(raw, () {
-        expect(_one(raw).type, CaptureType.unknown);
-        expect(captureExplicitCurrencyCode(raw), isNull);
+        expect((_one(raw).type, _one(raw).amount), (type, 10));
+        expect(captureExplicitCurrencyCode(raw), code);
+        expect(captureCurrencyMatches(_one(raw), 'USD'), isFalse);
       });
     }
   });
@@ -184,10 +186,19 @@ void main() {
   });
 
   group(r'karşıt inceleme: harf önekli $ USD değil', () {
-    for (final raw in [r'BR$ 50 market', r'MX$ 50', r'S$ 50', r'AU$ 50']) {
+    test(r'BR$ 50 market', () {
+      expect(_one(r'BR$ 50 market').type, CaptureType.unknown);
+      expect(captureExplicitCurrencyCode(r'BR$ 50 market'), isNull);
+    });
+    // L2-059: listedeki dolarlar kendi birimidir, USD değil.
+    for (final (raw, code) in [
+      (r'MX$ 50', 'MXN'),
+      (r'S$ 50', 'SGD'),
+      (r'AU$ 50', 'AUD'),
+    ]) {
       test(raw, () {
-        expect(_one(raw).type, CaptureType.unknown);
-        expect(captureExplicitCurrencyCode(raw), isNull);
+        expect(captureExplicitCurrencyCode(raw), code);
+        expect(captureCurrencyMatches(_one(raw), 'USD'), isFalse);
       });
     }
   });
