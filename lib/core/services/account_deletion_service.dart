@@ -256,9 +256,6 @@ final class AccountRemoteDeletionFailed implements Exception {
   String toString() => 'AccountRemoteDeletionFailed';
 }
 
-/// The remote deletion did not happen, AND the durable "asked" marker could
-/// not be withdrawn: the next start asks the server again before anything is
-/// erased. Nothing may promise that the deletion did not happen.
 /// The answer to the deletion request was not clear and the account could
 /// not be read afterwards either. Nothing on this device was erased; the
 /// request stays marked as asked and the next start asks the server again.
@@ -269,6 +266,9 @@ final class AccountRemoteDeletionUnclear implements Exception {
   String toString() => 'AccountRemoteDeletionUnclear';
 }
 
+/// The remote deletion did not happen, AND the durable "asked" marker could
+/// not be withdrawn: the next start asks the server again before anything is
+/// erased. Nothing may promise that the deletion did not happen.
 final class AccountWipeMarkerStuck implements Exception {
   const AccountWipeMarkerStuck();
   @override
@@ -463,10 +463,10 @@ class AccountDeletionService {
   Future<void> _setWipeMarker(String state) =>
       (_setWipeMarkerOverride ?? FailureJournal.setWipeState)(state);
 
-  /// Withdraws the 'started' marker (two attempts, content-free). False when
-  /// it stays: the next start would then wipe this device although the
-  /// remote account may still exist, so the caller must not report a failure
-  /// that promises the device data is kept.
+  /// Withdraws the "asked" marker (two attempts, content-free). False when it
+  /// stays: the next start then asks the server again before anything is
+  /// erased, so the caller reports [AccountWipeMarkerStuck], which promises
+  /// nothing about the account.
   Future<bool> _withdrawWipeMarker() async {
     for (var attempt = 0; attempt < 2; attempt++) {
       try {
@@ -759,7 +759,9 @@ class AccountDeletionService {
     @visibleForTesting Directory? documentsDir,
   }) {
     if (_accountPending case final pending?) return pending;
-    if (_localPending != null) {
+    // A deletion left by an earlier run is being settled: its answer decides
+    // the marker, so a new request waits for the next try.
+    if (_localPending != null || _resolving) {
       return Future.error(const AccountOwnerPurgeUnavailable());
     }
     final plan = _OwnerPurgePlan.capture(container: _container, account: true);
@@ -789,13 +791,12 @@ class AccountDeletionService {
     final providerCredentials = await _requireProviderCredentialsRemoved();
     plan.checkBeforeIrreversible();
     final idempotencyKey = idempotencyKeyOverride ?? _uuid.v4();
-    // LIFE-DEL-04: the durable recovery marker is written BEFORE the remote
-    // deletion. If the app dies after the server deleted the account but
-    // before the local wipe ran, the next boot (SecureWipeService
-    // .checkAndResumeWipe) finishes the wipe instead of leaving the data of a
-    // deleted account on the device. Fail closed: no marker, no remote call.
-    // Any path that ends without a remote deletion withdraws the marker: a
-    // stale 'started' would wipe a live account's data at the next boot.
+    // LIFE-DEL-04, L2-141: the durable "asked" marker is written BEFORE the
+    // remote deletion. If the app dies after the server deleted the account
+    // but before the local erase ran, the next start asks the server
+    // ([resolvePendingDeletion]) and erases only on a clear "gone". The cold
+    // boot wipe never reads this marker. Fail closed: no marker, no remote
+    // call. A path that ends with the account still there withdraws it.
     final userId = plan.userId!;
     try {
       await _setWipeMarker('$accountDeletionAskedPrefix$userId');
@@ -882,6 +883,10 @@ class AccountDeletionService {
       );
     }
     await _requireNoPendingRestore(documentsDir);
+    // Every scheduled reminder goes, also another owner's: they carry routine
+    // names and cannot be told apart by owner here. The remaining owner's
+    // reminders are scheduled again when the scope follows the sign-out
+    // (account_rows_follow rehydrates them).
     for (final clear in [_cancelNotifications, _clearWidget]) {
       await clear().timeout(clearLimit, onTimeout: () {});
     }
@@ -925,7 +930,10 @@ class AccountDeletionService {
       if (state.startsWith(accountDeletionAskedPrefix)) {
         userId = state.substring(accountDeletionAskedPrefix.length);
         if (userId.isEmpty || auth.currentUser?.id != userId) return;
-        switch (await _askAccountState(auth, userId)) {
+        final answer = await _askAccountState(auth, userId);
+        // The answer took time: act only on the marker that was asked about.
+        if (await FailureJournal.getWipeState() != state) return;
+        switch (answer) {
           case RemoteAccountState.exists:
             await _withdrawWipeMarker();
             return;
@@ -1021,7 +1029,7 @@ class AccountDeletionService {
     String? userId,
     @visibleForTesting Directory? documentsDir,
   }) {
-    if (_accountPending != null || _localPending != null) {
+    if (_accountPending != null || _localPending != null || _resolving) {
       return Future.error(const AccountOwnerPurgeUnavailable());
     }
     final plan = _OwnerPurgePlan.capture(
