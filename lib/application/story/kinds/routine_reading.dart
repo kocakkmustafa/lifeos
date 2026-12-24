@@ -459,7 +459,10 @@ RoutineLogReading? readRoutineLog(String text) {
   if (!turkish) {
     for (var i = 0; i < at; i++) {
       final w = toks[i].w;
-      if (!_ownLead.contains(w) && !_filler.contains(w) && !german) {
+      if (!_ownLead.contains(w) &&
+          !_filler.contains(w) &&
+          !_durationTok(toks[i], toks, i) &&
+          !german) {
         return null;
       }
     }
@@ -704,6 +707,11 @@ RoutinePlanReading? readRoutinePlan(String text) {
   for (var i = 0; i < first; i++) {
     final w = toks[i].w;
     if (i >= rf && i <= rt) continue;
+    if (timeSpan != null &&
+        toks[i].start >= timeSpan.$1 &&
+        toks[i].end <= timeSpan.$2 + 3) {
+      continue;
+    }
     if (!_ownLead.contains(w) &&
         !_planWords.contains(w) &&
         !_filler.contains(w) &&
