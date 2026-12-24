@@ -311,8 +311,7 @@ class LifePlanCountTotal implements KindTotal {
 }
 
 class LifePlanKind implements StoryKind {
-  LifePlanKind({LifePlanStoryPort? port, this.release = KindRelease.off})
-    : _port = port;
+  LifePlanKind({this._port, this.release = KindRelease.off});
 
   static const kindId = 'life_plan';
   final LifePlanStoryPort? _port;
@@ -573,10 +572,7 @@ class LifePlanProgressTotal implements KindTotal {
 }
 
 class LifePlanProgressKind implements StoryKind, KindPrepare {
-  LifePlanProgressKind({
-    LifePlanStoryPort? port,
-    this.release = KindRelease.off,
-  }) : _port = port;
+  LifePlanProgressKind({this._port, this.release = KindRelease.off});
 
   static const kindId = 'life_plan_progress';
   final LifePlanStoryPort? _port;

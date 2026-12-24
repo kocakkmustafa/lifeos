@@ -4,7 +4,6 @@
 // choose, the same key twice is one record, undo restores exactly, a cut
 // leaves nothing, another owner reads and writes nothing, a missing field is
 // asked, and a plan never makes a finance goal. Invented values only.
-import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/application/story/kinds/finance_goal_kind.dart';
@@ -23,7 +22,6 @@ import 'package:lifeos/domain/story/story_kind.dart';
 import 'package:lifeos/domain/story/story_pipeline.dart';
 import 'package:lifeos/domain/story/story_totals.dart';
 import 'package:lifeos/domain/story/story_types.dart';
-import 'package:lifeos/domain/write_gate/journaled_write.dart';
 import 'package:lifeos/domain/write_gate/write_types.dart';
 
 final now = DateTime(2026, 3, 10, 21);
