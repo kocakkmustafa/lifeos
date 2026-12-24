@@ -9,7 +9,10 @@ import 'package:lifeos/core/services/ai_gateway.dart';
 import 'package:lifeos/features/brain/brain_providers.dart';
 import 'package:lifeos/features/brain/data/in_memory_brain_repository.dart';
 import 'package:lifeos/features/brain/data/in_memory_semantic_index.dart';
+import 'package:lifeos/domain/insights/insight_confidence.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
+import 'package:lifeos/features/brain/domain/correlation_candidate.dart';
+import 'package:lifeos/features/brain/domain/insight_service.dart';
 import 'package:lifeos/features/brain/domain/semantic_index.dart';
 import 'package:lifeos/features/brain/integrations/brain_embedder.dart';
 import 'package:lifeos/core/services/premium_service.dart';
@@ -103,9 +106,12 @@ Widget _harness({
   required SemanticIndex index,
   required BrainEmbedder embedder,
   AiGatewayClient? gateway,
+  BrainInsightsView? view,
 }) {
   return ProviderScope(
     overrides: [
+      if (view != null)
+        brainCrossMetricInsightsProvider.overrideWith((ref) async => view),
       aiGatewayClientProvider.overrideWithValue(
         gateway ?? _gateway(enabled: false),
       ),
@@ -421,6 +427,57 @@ void main() {
     expect(find.text('güçlü'), findsNothing);
     expect(find.text('olası'), findsNothing);
     expect(find.textContaining('Güçlü · 1'), findsNothing);
+  });
+
+  // L2-098: the engine no longer hands an uncertain card to the screen, but
+  // the card itself still must never say "strong" for one (defence in depth;
+  // this is what the two LIFE-106 tests above protected before the gate).
+  testWidgets('LIFE-106: belirsiz güvenli kart verilse de "güçlü" demez', (
+    tester,
+  ) async {
+    _useTallView(tester);
+    final (repo, index) = await _populated();
+    final view = BrainInsightsView(
+      insights: [
+        CrossMetricInsight(
+          metricA: 'sleep',
+          metricB: 'mood',
+          r: 0.95,
+          n: 16,
+          verdict: CorrelationVerdict.strong,
+          note: 'test',
+          firstDay: DateTime(2026, 5, 1),
+          lastDay: DateTime(2026, 5, 16),
+          ciLow: 0.8,
+          ciHigh: 0.99,
+          confidence: const LagTestResult(
+            n: 16,
+            lag: 0,
+            status: LagTestStatus.ok,
+            rho: 0.2,
+            p: 0.4,
+            q: 0.4,
+            level: InsightConfidence.uncertain,
+          ),
+        ),
+      ],
+      labels: const {},
+      domains: const {'sleep': LifeDomain.health, 'mood': LifeDomain.health},
+      series: const {},
+    );
+    await tester.pumpWidget(
+      _harness(repo: repo, index: index, embedder: _FakeEmbedder(), view: view),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+
+    final line = find.byKey(const ValueKey('insight-confidence'));
+    expect(line, findsOneWidget);
+    expect(tester.widget<Text>(line).data!, contains('Belirsiz'));
+    expect(find.text('olası'), findsOneWidget);
+    expect(find.text('güçlü'), findsNothing);
+    expect(find.textContaining('Güçlü · 1'), findsNothing);
+    expect(find.textContaining('Orta güven'), findsNothing);
   });
 }
 

@@ -160,6 +160,52 @@ void main() {
       expect(out.insights, isEmpty);
     });
 
+    test('lag 1, Pearson strong but ranks unrelated: no card', () async {
+      // The same data as above, B one day later: only lag 1 meets the
+      // extreme day; its level is "uncertain" → silent (the gate holds at
+      // lag 1 too, not only from lag 2 on).
+      final out = await _scan({
+        'a': _series([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 1000]),
+        'b': _series([
+          7,
+          2,
+          12,
+          5,
+          10,
+          1,
+          13,
+          4,
+          9,
+          6,
+          11,
+          3,
+          8,
+          1000,
+        ], firstDay: 2),
+      });
+      expect(out.insights, isEmpty);
+    });
+
+    test('near-flat on one side only gives no card (either side)', () async {
+      // A is 5 on 25 of 30 days (5 days vary, under a fifth); B varies and is
+      // highest on exactly those 5 days. Ranks then agree enough to pass the
+      // corrected level (ρ ≈ 0.65), so only the near-flat rule keeps it
+      // silent, whichever side the flat series is on.
+      const varying = [2, 7, 15, 19, 26];
+      final flat = List<double>.filled(30, 5);
+      final varied = _values(1, 30);
+      for (var k = 0; k < varying.length; k++) {
+        flat[varying[k]] = 10.0 * (k + 1);
+        varied[varying[k]] = 30.0 + 5 * k;
+      }
+      expect(BrainInsightService.nearlyFlat(flat), isTrue);
+      expect(BrainInsightService.nearlyFlat(varied), isFalse);
+      for (final (x, y) in [(flat, varied), (varied, flat)]) {
+        final out = await _scan({'a': _series(x), 'b': _series(y)});
+        expect(out.insights, isEmpty);
+      }
+    });
+
     test('independent seeded series give no card', () async {
       for (var seed = 1; seed <= 12; seed++) {
         final out = await _scan({

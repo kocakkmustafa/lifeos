@@ -646,7 +646,7 @@ class _InsightsSection extends StatelessWidget {
     if (all.isEmpty) {
       // Bearable pattern: eşiği görünür yap ("ne loglarsam ne görürüm") +
       // boş ekrandan tek dokunuşla aksiyona (şablon kütüphanesi) çıkış ver.
-      // Eşik gerçek: InsightService pearson minN=5 ortak gün ister.
+      // Eşik gerçek: scanV2 en az kMinConfidenceDays (14) ortak gün ister.
       final empty = EmptyState(
         icon: Icons.insights_outlined,
         message: AppLocalizations.of(context)!.brainInsightsEmpty,

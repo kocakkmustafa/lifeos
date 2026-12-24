@@ -160,14 +160,22 @@ void main() {
       expect(lagged.r, closeTo(1, 1e-9));
     });
 
-    test('aralığı sıfırı kesen aday içgörü olmaz', () async {
+    // L2-098: at n ≥ 14 a candidate |r| ≥ 0.6 always has an interval above 0,
+    // so the 14-day floor is what keeps this n=6 candidate silent now (was: the
+    // interval gate alone). The pair is reported as pending instead.
+    test('aralığı sıfırı kesen n=6 aday içgörü olmaz, bekleyen olur', () async {
       // n=6, r ≈ 0.7: candidate eşiğini geçer ama %95 aralığı 0'ı keser.
       await _addMetric(repo, 'a', {1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6});
       await _addMetric(repo, 'b', {1: 2, 2: 1, 3: 4, 4: 2, 5: 5, 6: 4});
       final legacy = await svc.scan(['a', 'b']);
       expect(legacy, isNotEmpty, reason: 'eski motor aday sayar');
+      expect(
+        intervalExcludesZero(fisherInterval95(legacy.single.r, 6)),
+        isFalse,
+      );
       final out = await svc.scanV2(['a', 'b']);
-      expect(out.insights.where((i) => i.lagDays == 0), isEmpty);
+      expect(out.insights, isEmpty);
+      expect(out.pending.single.n, 6);
     });
 
     test('yetersiz veri: bekleyen çift ve kalan gün sayısı', () async {
@@ -245,7 +253,11 @@ void main() {
     );
 
     test('bir metrik kendisiyle gecikmeli taranmaz', () async {
-      await _addMetric(repo, 'sleep', {1: 6, 2: 7, 3: 8, 4: 9, 5: 10, 6: 11});
+      // L2-098: 20 rising days, so the 14-day floor is not what keeps it silent
+      // (a series against itself a day later would have r = 1).
+      await _addMetric(repo, 'sleep', {
+        for (var d = 1; d <= 20; d++) d: 5.0 + d,
+      });
       final out = await svc.scanV2(['sleep']);
       expect(out.insights, isEmpty);
     });
