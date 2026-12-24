@@ -256,6 +256,58 @@ void main() {
       ]);
     });
 
+    test('a known zone wins over an offset written in the time; an inverted '
+        'Etc zone goes through the zone data', () async {
+      final r = await readAs(
+        _json(
+          _journal([
+            _entry('2026-12-05T20:30:00-05:00', 'Known zone.'),
+            _entry('2026-12-05T22:30:00Z', 'Etc.', zone: 'Etc/GMT-3'),
+          ]),
+        ),
+      );
+      expect(r.records[0].day, '2026-12-06');
+      expect(r.records[0].fields['time'], '04:30');
+      expect(r.records[1].day, '2026-12-06');
+      expect(r.records[1].fields['time'], '01:30');
+      expect(zones.asked, [
+        {'Europe/Istanbul', 'Etc/GMT-3'},
+      ]);
+    });
+
+    test('times: no real calendar day is bad; fractions are dropped; '
+        '+0530 is read; -00:00 names no offset, +00:00 does', () async {
+      final r = await readAs(
+        _json(
+          _journal([
+            _entry('2026-02-30T10:00:00Z', 'No such day.'),
+            _entry('2026-12-05T22:30:00.123Z', 'Fraction.'),
+            _entry('2026-12-05T20:00:00+0530', 'Short.', zone: 'Mars/A'),
+            _entry('2026-12-05T22:30:00-00:00', 'Unknown.', zone: 'Mars/B'),
+            _entry('2026-12-05T22:30:00+00:00', 'Zero.', zone: 'Mars/C'),
+          ]),
+        ),
+      );
+      expect(
+        r.rejects.singleWhere((x) => x.reason == DayOneReject.badDate).line,
+        1,
+      );
+      expect(
+        [for (final x in r.records) (x.ref.line, x.day, x.fields['time'])],
+        [
+          (2, '2026-12-06', '01:30'),
+          (3, '2026-12-05', '20:00'),
+          (5, '2026-12-05', '22:30'),
+        ],
+      );
+      expect(
+        r.rejects
+            .singleWhere((x) => x.reason == DayOneReject.unknownZone)
+            .detail,
+        'Mars/B',
+      );
+    });
+
     test('only the zones the file names are loaded, once, and only when a '
         'read runs', () async {
       expect(zones.asked, isEmpty);
@@ -310,8 +362,9 @@ void main() {
       expect(r.records[1].day, '2026-12-08');
     });
 
-    test('every attachment is counted with its entry and never read; the '
-        'files of the export are not counted twice; other files are', () async {
+    test('every attachment is counted with its entry and never read; a '
+        'file an entry names is not counted twice, also inside a top '
+        'folder; a file no entry names is counted', () async {
       final r = await readAs(
         _zip({
           'Journal.json': _journal([
@@ -328,8 +381,9 @@ void main() {
             ),
           ]),
           'photos/m0.jpeg': 'binary',
-          'photos/m1.jpeg': 'binary',
+          'Export/photos/m1.jpeg': 'binary',
           'audios/a0.m4a': 'binary',
+          'photos/orphan.jpeg': 'binary',
           'ReadMe.txt': 'hello',
           '__MACOSX/._Journal.json': 'system',
         }),
@@ -344,10 +398,33 @@ void main() {
       expect(att, [(1, 'photo'), (1, 'photo'), (1, 'audio'), (2, 'photo')]);
       expect(reasons(r), contains(DayOneReject.emptyEntry));
       expect(
-        r.rejects.singleWhere((x) => x.reason == DayOneReject.notRead).detail,
-        'ReadMe.txt',
+        r.rejects
+            .where((x) => x.reason == DayOneReject.notRead)
+            .map((x) => x.detail),
+        ['photos/orphan.jpeg', 'ReadMe.txt'],
       );
-      expect(r.rejects, hasLength(6));
+      expect(r.rejects, hasLength(7));
+    });
+
+    test('an archive too large in JSON files, in declared or real size, or '
+        'in other files is too large and gives nothing', () async {
+      final many = await readAs(
+        _zip({
+          for (var i = 0; i < 201; i++) 'J$i.json': _journal([_late]),
+        }),
+      );
+      expect(many.error, FileReadError.tooLarge);
+      final big = ' ' * (26 * 1024 * 1024);
+      final huge = await readAs(_zip({'A.json': big, 'B.json': big}));
+      expect(huge.error, FileReadError.tooLarge);
+      expect(huge.records, isEmpty);
+      final files = await readAs(
+        _zip({
+          'Journal.json': _journal([_late]),
+          for (var i = 0; i <= kDayOneMaxOtherFiles; i++) 'photos/$i.jpeg': '',
+        }),
+      );
+      expect(files.error, FileReadError.tooLarge);
     });
 
     test('several journals in one export are all read; a JSON file that is '
@@ -557,6 +634,7 @@ void main() {
     expect(writtenZoneOffset('GMT+15'), isNull);
     expect(writtenZoneOffset('+05:75'), isNull);
     expect(writtenZoneOffset('-0330'), const Duration(hours: -3, minutes: -30));
+    expect(writtenZoneOffset('+0530'), const Duration(hours: 5, minutes: 30));
     expect(writtenZoneOffset('Europe/Istanbul'), isNull);
   });
 }

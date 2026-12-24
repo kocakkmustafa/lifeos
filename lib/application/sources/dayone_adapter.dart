@@ -34,6 +34,10 @@ const kDayOneSourceId = 'file:dayone';
 /// A journal entry of Day One (the same type as other journal files).
 const kDayOneJournalEntry = 'journal_entry';
 
+/// Files of an export that are no journal (photos and the like) taken by
+/// name at most; a larger archive is too large.
+const kDayOneMaxOtherFiles = 10000;
+
 /// The zone data could not be read: nothing of the file is taken.
 const kDayOneZoneDataUnreadable = 'zone_data_unreadable';
 
@@ -227,6 +231,10 @@ _Opened _open(Uint8List b) {
       if (!f.name.toLowerCase().endsWith('.json') ||
           f.name.startsWith('__MACOSX/') ||
           f.name.substring(f.name.lastIndexOf('/') + 1).startsWith('.')) {
+        // Listed by name only, never unpacked; their number is bounded too.
+        if (others.length >= kDayOneMaxOtherFiles) {
+          return err(FileReadError.tooLarge);
+        }
         others.add(f.name);
         continue;
       }

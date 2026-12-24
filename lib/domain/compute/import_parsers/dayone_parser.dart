@@ -180,7 +180,10 @@ Duration? writtenZoneOffset(String zone) {
   final wall = DateTime.utc(y, mo, d, h, mi, s);
   if (wall.month != mo || wall.day != d) return null;
   final z = m.group(7)!;
-  if (z == 'Z') return (utc: wall, offset: null);
+  // `-00:00` says the place's offset is unknown (RFC 3339): no offset.
+  if (z == 'Z' || z == '-00:00' || z == '-0000') {
+    return (utc: wall, offset: null);
+  }
   final off = writtenZoneOffset(z);
   if (off == null) return null;
   return (utc: wall.subtract(off), offset: off);
@@ -209,15 +212,21 @@ bool _systemFile(String name) {
 }
 
 /// Reads the journal files of an export: [json] holds the decoded JSON of
-/// each journal file (name -> decoded value, or a [FormatException] when it
-/// was no JSON); [others] the names of the other files of the archive.
-/// A single JSON file is given with the name ''.
+/// each journal file (name -> decoded value; any value that is no journal
+/// object when it was no JSON); [others] the names of the other files of the
+/// archive. A single JSON file is given with the name ''.
+///
+/// A file of a media folder (`photos/`, `videos/`, `audios/`, `pdfs/`, also
+/// inside one top folder) is counted with its entry when an entry names it
+/// (its `md5` or `identifier` is the file's name without extension); every
+/// other file is counted `not_read`, so no file of the export goes unseen.
 DayOneParse parseDayOne(
   Map<String, Object?> json, {
   List<String> others = const [],
 }) {
   final entries = <DayOneEntry>[];
   final rejects = <DayOneRowReject>[];
+  final named = <String>{};
   var journals = 0;
   final names = json.keys.where((n) => !_systemFile(n)).toList()..sort();
   for (final name in names) {
@@ -234,16 +243,20 @@ DayOneParse parseDayOne(
     }
     journals++;
     for (var i = 0; i < list.length; i++) {
-      _readEntry(name, i + 1, list[i], entries, rejects);
+      _readEntry(name, i + 1, list[i], entries, rejects, named);
     }
   }
   if (journals == 0) {
     return const DayOneParse(error: DayOneError.wrongFormat);
   }
   for (final o in others.where((n) => !_systemFile(n) && !n.endsWith('/'))) {
-    // The attachment files themselves are counted with their entries.
-    final top = o.contains('/') ? o.substring(0, o.indexOf('/')) : '';
-    if (const {'photos', 'videos', 'audios', 'pdfs'}.contains(top)) continue;
+    final parts = o.split('/');
+    final folder = parts.length >= 2 ? parts[parts.length - 2] : '';
+    final base = parts.last;
+    final dot = base.lastIndexOf('.');
+    final stem = dot > 0 ? base.substring(0, dot) : base;
+    // An attachment file an entry names is counted with that entry.
+    if (_mediaFolders.contains(folder) && named.contains(stem)) continue;
     rejects.add(DayOneRowReject(o, null, DayOneReject.notRead, detail: o));
   }
   if (entries.isEmpty && rejects.isEmpty) {
@@ -252,12 +265,15 @@ DayOneParse parseDayOne(
   return DayOneParse(entries: entries, rejects: rejects);
 }
 
+const _mediaFolders = {'photos', 'videos', 'audios', 'pdfs'};
+
 void _readEntry(
   String file,
   int index,
   Object? raw,
   List<DayOneEntry> entries,
   List<DayOneRowReject> rejects,
+  Set<String> named,
 ) {
   if (raw is! Map) {
     rejects.add(DayOneRowReject(file, index, DayOneReject.notAnEntry));
@@ -267,6 +283,16 @@ void _readEntry(
   for (final a in kDayOneAttachmentLists.entries) {
     final l = raw[a.key];
     if (l is List && l.isNotEmpty) attachments[a.value] = l.length;
+    if (l is List) {
+      for (final x in l) {
+        if (x is! Map) continue;
+        for (final k in const ['md5', 'identifier']) {
+          if (x[k] is String && (x[k] as String).isNotEmpty) {
+            named.add(x[k] as String);
+          }
+        }
+      }
+    }
   }
   for (final a in attachments.entries) {
     for (var k = 0; k < a.value; k++) {

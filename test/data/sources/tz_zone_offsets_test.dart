@@ -100,6 +100,14 @@ void main() {
         throwsA(isA<ZoneDataUnreadable>()),
       );
     }
+    // A chunk whose name is asked but whose body is broken: the package's
+    // reader fails, and its database is emptied all the same.
+    final body = TzZoneOffsets(
+      bytes: () async =>
+          Uint8List.fromList([0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]),
+    );
+    await expectLater(body.load({''}), throwsA(isA<ZoneDataUnreadable>()));
+    expect(tz.timeZoneDatabase.locations, isEmpty);
     final broken = TzZoneOffsets(bytes: () async => throw StateError('gone'));
     await expectLater(
       broken.load({'Europe/Istanbul'}),
