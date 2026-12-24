@@ -2166,6 +2166,40 @@ void main() {
       expect(await FailureJournal.getWipeState(), 'completed');
     });
 
+    test('a pending transfer restore refuses the deletion before the server '
+        'is asked', () async {
+      File(
+        '${tempDir.path}/${SetAsideFolders.restoreMarkerName}',
+      ).writeAsStringSync('x');
+      final run = await runAccountOperation(
+        operation: (service) =>
+            service.deleteAccountAndWipe(documentsDir: dbDir),
+      );
+      expect(run.outcome, isA<AccountOwnerPurgeUnavailable>());
+      expectUntouched(run);
+      expect(await FailureJournal.getWipeState(), isNull);
+    });
+
+    for (final marker in ['account_pending:user-b', 'account_gone:user-b']) {
+      test('another account\'s unsettled deletion ($marker) is not '
+          'overwritten: a new one is refused before any step', () async {
+        final run = await runAccountOperation(
+          operation: (service) async {
+            await FailureJournal.setWipeState(marker);
+            return service.deleteAccountAndWipe(documentsDir: dbDir);
+          },
+        );
+        expect(run.outcome, isA<AccountOwnerPurgeUnavailable>());
+        // The marker is this test's own set-up; nothing else moved.
+        expect(run.auth.deleteCalls, 0);
+        expect(run.auth.signOutCalls, 0);
+        expect(run.callbacks, isEmpty);
+        expect(run.after.sql, run.before.sql);
+        expect(run.after.dbKeys, run.before.dbKeys);
+        expect(await FailureJournal.getWipeState(), marker);
+      });
+    }
+
     test('at start, no marker or another one changes nothing', () async {
       for (final marker in ['aborted', 'completed']) {
         final run = await resolveAtStart(

@@ -788,6 +788,11 @@ class AccountDeletionService {
     plan.checkBeforeIrreversible();
     // YENI-73: before the first local step (provider keys).
     _requireRecentSignIn(auth, afterFreshSignIn: afterFreshSignIn);
+    // Refusals that come after the server's answer would read as "nothing
+    // happened": a pending transfer restore, or another account's deletion
+    // still unsettled (its marker must not be overwritten), refuse here.
+    await _requireNoPendingRestore(documentsDir);
+    await _requireNoOtherDeletion(plan.userId!);
     final providerCredentials = await _requireProviderCredentialsRemoved();
     plan.checkBeforeIrreversible();
     final idempotencyKey = idempotencyKeyOverride ?? _uuid.v4();
@@ -838,6 +843,25 @@ class AccountDeletionService {
       providerCredentials: providerCredentials,
       documentsDir: documentsDir,
     );
+  }
+
+  Future<void> _requireNoOtherDeletion(String userId) async {
+    final String? state;
+    try {
+      state = await FailureJournal.getWipeState();
+    } catch (_) {
+      throw const AccountOwnerPurgeUnavailable();
+    }
+    for (final prefix in [
+      accountDeletionAskedPrefix,
+      accountDeletionGonePrefix,
+    ]) {
+      if (state != null &&
+          state.startsWith(prefix) &&
+          state.substring(prefix.length) != userId) {
+        throw const AccountOwnerPurgeUnavailable();
+      }
+    }
   }
 
   Future<RemoteAccountState> _askAccountState(
@@ -911,6 +935,14 @@ class AccountDeletionService {
   /// are erased; no clear answer, nothing changes until the next try.
   /// "Gone" erases that account's records without asking again.
   static bool _resolving = false;
+
+  /// A new process in a test: nothing of an earlier run is pending.
+  @visibleForTesting
+  static void resetPendingForTesting() {
+    _accountPending = null;
+    _localPending = null;
+    _resolving = false;
+  }
 
   Future<void> resolvePendingDeletion({
     @visibleForTesting Directory? documentsDir,
