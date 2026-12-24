@@ -71,7 +71,8 @@ OnThisDay? onThisDay({
   for (final kind in byKindDay.keys.toList()..sort()) {
     final value = byKindDay[kind]![key];
     if (value == null) continue;
-    if (!pastRecordVisible(kindAreas[kind] ?? const {}, enabledSensitive)) {
+    final areas = pastKindAreas(kind, kindAreas[kind]);
+    if (!pastRecordVisible(areas, enabledSensitive)) {
       continue;
     }
     (kTwoStepKinds.contains(kind) ? feelings : metrics)[kind] = value;

@@ -21,6 +21,41 @@ import 'package:lifeos/features/brain/domain/period_summary.dart'
 /// Kinds that say how the person felt; shown only after one more tap.
 const Set<String> kTwoStepKinds = {'mood', 'energy', 'anxiety'};
 
+/// Kinds that are health whatever area their cells carry: a habit of the
+/// life module named "go to bed early" or "weigh myself" becomes `sleep` or
+/// `weight` (routine_metric_mapper.dart) with the area of its module.
+const Set<String> kHealthKinds = {
+  ...kTwoStepKinds,
+  'sleep',
+  'sleep_target',
+  'water',
+  'steps',
+  'workout',
+  'workout_minutes',
+  'caffeine',
+  'weight',
+  'height',
+  'body_fat',
+  'waist',
+  'calories',
+  'meditation',
+  'activity_level',
+  'cycle_phase',
+  'pulse',
+  'resting_pulse',
+  'heart_rate',
+  'blood_pressure',
+  'systolic',
+  'diastolic',
+};
+
+/// The areas of a past value of [kind]: those of its cells ([cellAreas]),
+/// and health for a kind in [kHealthKinds]. Empty = not known.
+Set<LifeDomain> pastKindAreas(String kind, Set<LifeDomain>? cellAreas) => {
+  ...?cellAreas,
+  if (kHealthKinds.contains(kind)) LifeDomain.health,
+};
+
 /// May a past record of [areas] be shown? Empty [areas] = not known = no.
 bool pastRecordVisible(Set<LifeDomain> areas, Set<String> enabledSensitive) =>
     areas.isNotEmpty &&

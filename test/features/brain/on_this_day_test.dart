@@ -141,6 +141,43 @@ void main() {
       expect(r.feelings.keys, isNot(contains('mystery')));
     });
 
+    test('a health kind from a habit of the life area stays health', () {
+      final r = onThisDay(
+        today: today,
+        byKindDay: const {
+          'sleep': {'2025-11-02': 1.0},
+          'weight': {'2025-11-02': 1.0},
+          'mood': {'2025-11-02': 1.0},
+          'reading': {'2025-11-02': 1.0},
+        },
+        kindAreas: const {
+          'sleep': {LifeDomain.life},
+          'weight': {LifeDomain.life},
+          'mood': {LifeDomain.life},
+          'reading': {LifeDomain.life},
+        },
+        enabledSensitive: const {},
+        journal: const [],
+      )!;
+      expect(r.metrics, {'reading': 1.0});
+      expect(r.feelings, isEmpty);
+    });
+
+    test('a health kind without cells is health, not unknown', () {
+      final r = onThisDay(
+        today: today,
+        byKindDay: const {
+          'sleep': {'2025-11-02': 6.0},
+        },
+        kindAreas: const {},
+        enabledSensitive: const {'health'},
+        journal: const [],
+      )!;
+      expect(r.metrics, {'sleep': 6.0});
+      expect(pastKindAreas('sleep', null), {LifeDomain.health});
+      expect(pastKindAreas('routine_guitar', null), isEmpty);
+    });
+
     test('a day with only hidden records gives no card', () {
       expect(
         onThisDay(
@@ -241,6 +278,27 @@ void main() {
     await tester.pump();
     expect(find.byKey(const ValueKey('on-this-day-feelings')), findsOneWidget);
     expect(find.text('Show how I felt that day'), findsNothing);
+
+    // The same day with other feelings (the switch went off and on): the
+    // person asks again.
+    await tester.pumpWidget(
+      card(
+        OnThisDay(
+          date: DateTime(2025, 11, 2),
+          metrics: const {'sleep': 7},
+          notes: const [],
+        ),
+      ),
+    );
+    expect(find.byKey(const ValueKey('on-this-day-feelings')), findsNothing);
+    await tester.pumpWidget(card(first));
+    expect(find.byKey(const ValueKey('on-this-day-feelings')), findsNothing);
+    expect(
+      find.byKey(const ValueKey('on-this-day-show-feelings')),
+      findsOneWidget,
+    );
+    await tester.tap(find.byKey(const ValueKey('on-this-day-show-feelings')));
+    await tester.pump();
 
     // Another day starts hidden again.
     await tester.pumpWidget(

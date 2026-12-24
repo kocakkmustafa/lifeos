@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show mapEquals;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -11,6 +12,11 @@ import 'package:lifeos/features/brain/presentation/insight_text.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/tokens.dart' hide LifeDomain;
 
+/// The clock of the card; tests give a fixed day.
+final onThisDayClockProvider = Provider<DateTime Function()>(
+  (_) => DateTime.now,
+);
+
 /// FK4: bugünün bir yıl öncesinden onaylı kayıtlar (yerel; AI yok).
 /// L2-097: health and finance only when the person turned that memory
 /// category on; follows every change of the switch.
@@ -23,7 +29,7 @@ final onThisDayProvider = FutureProvider<OnThisDay?>((ref) async {
         (date: d, content: m['content'] as String? ?? ''),
   ];
   return onThisDay(
-    today: DateTime.now(),
+    today: ref.watch(onThisDayClockProvider)(),
     byKindDay: view.byKindDay,
     kindAreas: view.kindAreas,
     enabledSensitive: enabled,
@@ -48,7 +54,12 @@ class _OnThisDayCardState extends State<OnThisDayCard> {
   @override
   void didUpdateWidget(OnThisDayCard old) {
     super.didUpdateWidget(old);
-    if (old.memory.date != widget.memory.date) _feelingsShown = false;
+    // Another day, or feelings that changed (the switch went off and on):
+    // the person asks again.
+    if (old.memory.date != widget.memory.date ||
+        !mapEquals(old.memory.feelings, widget.memory.feelings)) {
+      _feelingsShown = false;
+    }
   }
 
   @override

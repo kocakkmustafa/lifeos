@@ -18,7 +18,6 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   late Directory dir;
 
-  // The key of the day one year before today, as the card computes it.
   String keyOf(DateTime d) =>
       '${d.year.toString().padLeft(4, '0')}-'
       '${d.month.toString().padLeft(2, '0')}-'
@@ -36,11 +35,9 @@ void main() {
   });
 
   ProviderContainer container() {
-    final now = DateTime.now();
-    final y = now.year - 1;
-    final last = DateTime(y, now.month + 1, 0).day;
-    final day = DateTime(y, now.month, now.day > last ? last : now.day);
-    final key = keyOf(day);
+    // A fixed day: 29 February has no twin, the card reads 28 February.
+    final now = DateTime(2028, 2, 29, 23, 59);
+    final key = keyOf(DateTime(2027, 2, 28));
     final view = BrainInsightsView(
       insights: const [],
       labels: const {},
@@ -62,6 +59,7 @@ void main() {
     final c = ProviderContainer(
       overrides: [
         brainCrossMetricInsightsProvider.overrideWith((ref) async => view),
+        onThisDayClockProvider.overrideWithValue(() => now),
       ],
     );
     addTearDown(c.dispose);
