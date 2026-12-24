@@ -208,7 +208,7 @@
   "brainAskThinking": "브레인이 생각하고 있어요…",
   "brainAskButton": "브레인에 질문하기",
   "brainDisclaimerShort": "제안은 정보 제공용이며, 진단이나 투자 조언이 아닙니다.",
-  "brainInsightsEmpty": "아직 패턴이 없습니다. 분석하려면 같은 날의 기분과 수면처럼 최소 5일간 겹치는 데이터가 필요합니다. 데이터가 충분해도 패턴이 반드시 발견되는 것은 아닙니다.",
+  "brainInsightsEmpty": "아직 패턴이 없습니다. 분석하려면 같은 날의 기분과 수면처럼 최소 14일간 겹치는 데이터가 필요합니다. 데이터가 충분해도 패턴이 반드시 발견되는 것은 아닙니다.",
   "brainInsightsEmptyCta": "템플릿으로 시작하기",
   "brainInsightActionCta": "루틴으로 만들기",
   "brainInsightsSummary": "{total}개의 관계를 찾았어요. 그중 {strong}개는 강한 신호예요. 어떤 것을 살펴볼까요?",
@@ -231,7 +231,7 @@
     }
   },
   "brainNoStrongInFilter": "이 필터에는 강한 패턴이 없습니다.",
-  "brainCorrelationFootnote": "패턴은 상관관계입니다. 강도 ≥ 0.85: 강함 · 0.60–0.85: 가능성 있음 · 공통 기록 최소 5일. 인과관계를 뜻하지 않으며, 함께 움직이는 신호입니다.",
+  "brainCorrelationFootnote": "패턴은 상관관계입니다. 강도 ≥ 0.85: 강함 · 0.60–0.85: 가능성 있음 · 공통 기록 최소 14일. 인과관계를 뜻하지 않으며, 함께 움직이는 신호입니다.",
   "brainInsightSentencePositive": "‘{a}’가 높아지면 ‘{b}’도 높아지는 경향이 있습니다.",
   "@brainInsightSentencePositive": {
     "placeholders": {
@@ -3495,7 +3495,7 @@
   "onb2SeedTrackingT": "기록할 준비가 되었습니다",
   "onb2SeedTrackingD": "빠른 추가 및 수동 입력",
   "onb2SeedInsightT": "첫 분석 목표",
-  "onb2SeedInsightD": "5일간의 데이터로 첫 패턴 찾기",
+  "onb2SeedInsightD": "14일간의 데이터로 첫 패턴 찾기",
   "onb2Ready": "준비됨",
   "onb2RoutineSleep": "저녁 마무리",
   "onb2RoutineEnergy": "아침 에너지 루틴",

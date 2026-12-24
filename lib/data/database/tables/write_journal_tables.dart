@@ -11,6 +11,10 @@ import 'package:drift/drift.dart';
 /// etkilenmez.
 @DataClassName('WriteJournalRow')
 @TableIndex(name: 'idx_write_journals_status', columns: {#status})
+@TableIndex(
+  name: 'idx_write_journals_owner_record',
+  columns: {#ownerRef, #recordId},
+)
 class WriteJournals extends Table {
   TextColumn get journalId => text()();
   IntColumn get ts => integer()();
@@ -32,6 +36,13 @@ class WriteJournals extends Table {
   IntColumn get stepCount => integer()();
   IntColumn get schemaVersion => integer()();
   BlobColumn get inverseEnc => blob()();
+
+  /// L2-038 (schema 27): owner key of the write (`'guest'`, `'acct:<scope>'`);
+  /// `''` only on rows written before schema 27. Undo is refused for `''`.
+  TextColumn get ownerRef => text().withDefault(const Constant(''))();
+
+  /// L2-038 (schema 27): on an undo row, the journal row it undid.
+  TextColumn get undoOf => text().nullable()();
 
   @override
   Set<Column> get primaryKey => {journalId};

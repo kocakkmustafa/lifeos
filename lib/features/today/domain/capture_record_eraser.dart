@@ -23,6 +23,8 @@ import 'package:lifeos/features/brain/domain/mood_replacement.dart';
 import 'package:lifeos/features/finance/data/models/finance_models.dart';
 import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
 import 'package:lifeos/features/today/data/models/daily_entry.dart';
+import 'package:lifeos/features/today/domain/capture_finance_once.dart'
+    show captureWaterSources;
 
 enum EraseKind { water, sleep, expense, income, mood, lab }
 
@@ -346,10 +348,14 @@ class CaptureRecordEraser {
   static const _qc = 'quick_capture';
 
   /// Kalan hızlı-kayıt girişleri (en yeni sonda).
-  Future<List<DailyEntry>> _quickEntries(DateTime day, String tracker) async {
+  Future<List<DailyEntry>> _quickEntries(
+    DateTime day,
+    String tracker, {
+    Set<String> sources = const {_qc},
+  }) async {
     final out = [
       for (final e in await _s.healthEntries(day))
-        if (e.trackerType == tracker && e.source == _qc) e,
+        if (e.trackerType == tracker && sources.contains(e.source)) e,
     ]..sort((a, b) => a.createdAt.compareTo(b.createdAt));
     return out;
   }
@@ -361,9 +367,11 @@ class CaptureRecordEraser {
       _cellLocked('water:${_key(day)}', () async {
         final c = await _s.brainCell('water:${_key(day)}');
         if (c == null || c.data['source'] != _qc) return;
+        // The onboarding's first water writes the cell the same way (L2-040).
         final sum = (await _quickEntries(
           day,
           TrackerTypes.hydrationMl,
+          sources: captureWaterSources,
         )).fold<double>(0, (t, e) => t + e.value);
         if (sum <= 1e-6) {
           await _s.removeBrainCell(c.id);

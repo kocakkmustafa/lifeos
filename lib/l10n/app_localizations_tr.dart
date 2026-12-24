@@ -575,7 +575,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get brainInsightsEmpty =>
-      'Henüz örüntü yok. Analiz için aynı günlerde kaydedilmiş en az 5 günlük ortak veri gerekir; örneğin ruh hâli ve uyku. Yeterli veri olsa da örüntü bulunması garanti edilmez.';
+      'Henüz örüntü yok. Analiz için aynı günlerde kaydedilmiş en az 14 günlük ortak veri gerekir; örneğin ruh hâli ve uyku. Yeterli veri olsa da örüntü bulunması garanti edilmez.';
 
   @override
   String get brainInsightsEmptyCta => 'Şablonla başla';
@@ -603,7 +603,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get brainCorrelationFootnote =>
-      'Örüntüler korelasyondur. Güç ≥ 0.85 güçlü · 0.60–0.85 olası · en az 5 ortak gün. Nedensellik ima etmez — birlikte değişen sinyallerdir.';
+      'Örüntüler korelasyondur. Güç ≥ 0.85 güçlü · 0.60–0.85 olası · en az 14 ortak gün. Nedensellik ima etmez — birlikte değişen sinyallerdir.';
 
   @override
   String brainInsightSentencePositive(Object a, Object b) {
@@ -8550,7 +8550,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get onb2SeedInsightT => 'İlk içgörü hedefi';
 
   @override
-  String get onb2SeedInsightD => '5 günlük veriyle ilk örüntün';
+  String get onb2SeedInsightD => '14 günlük veriyle ilk örüntün';
 
   @override
   String get onb2Ready => 'Hazır';

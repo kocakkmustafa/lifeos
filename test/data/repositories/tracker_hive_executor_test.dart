@@ -86,17 +86,42 @@ void main() {
     },
   );
 
-  test(
-    '(2) harita localSync* dahil birebir geri okunur (dört kutu: yaşam tarzı dahil)',
-    () async {
-      for (final box in TrackerHiveExecutor.trackerBoxes) {
-        final t = TrackerHiveExecutor.target(box, _scopeA, 'x-1');
-        final m = _entry(v: 7);
-        await ex.write(StoreKind.hive, t, m);
-        expect(await ex.read(StoreKind.hive, t), m, reason: box);
-      }
-    },
-  );
+  test('(2) harita localSync* dahil birebir geri okunur (izci, yaşam tarzı ve '
+      'seri gün kutuları); günlük listesi {entries: [...]} olarak', () async {
+    for (final box in TrackerHiveExecutor.trackerBoxes) {
+      if (box == TrackerHiveExecutor.journalBox) continue;
+      final t = TrackerHiveExecutor.target(box, _scopeA, 'x-1');
+      final m = _entry(v: 7);
+      await ex.write(StoreKind.hive, t, m);
+      expect(await ex.read(StoreKind.hive, t), m, reason: box);
+    }
+    // L2-041: günlük listesi kutuda liste olarak durur, kapsam hedeften.
+    final j = TrackerHiveExecutor.target(
+      TrackerHiveExecutor.journalBox,
+      _scopeA,
+      TrackerHiveExecutor.journalListId,
+    );
+    expect(await ex.read(StoreKind.hive, j), isNull);
+    final list = {
+      'entries': [
+        {
+          'id': 'e1',
+          'content': 'a',
+          'tags': ['x'],
+        },
+      ],
+    };
+    await ex.write(StoreKind.hive, j, list);
+    expect(await ex.read(StoreKind.hive, j), list);
+    expect(readJournalListInScope(_scopeA), list['entries']);
+    expect(readJournalListInScope('$_scopeA-other'), isNull);
+    await expectLater(
+      ex.write(StoreKind.hive, j, {'entries': 'bozuk'}),
+      throwsFormatException,
+    );
+    await ex.delete(StoreKind.hive, j);
+    expect(readJournalListInScope(_scopeA), isNull);
+  });
 
   test('(3) izci dışı kutu, başka depo ve günlük others\'a gider', () async {
     await ex.write(StoreKind.hive, 'baska_kutu/anahtar', {'a': 1});

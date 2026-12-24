@@ -18,15 +18,15 @@ class OnboardingRepository {
 
   /// Get current onboarding state. Creates default row if missing.
   Future<OnboardingState> getState() async {
-    final row = await (_db.select(_db.onboardingStates)
-          ..where((t) => t.id.equals(1)))
-        .getSingleOrNull();
+    final row = await (_db.select(
+      _db.onboardingStates,
+    )..where((t) => t.id.equals(1))).getSingleOrNull();
 
     if (row == null) {
       // First access — create default row
-      await _db.into(_db.onboardingStates).insert(
-            OnboardingStatesCompanion.insert(),
-          );
+      await _db
+          .into(_db.onboardingStates)
+          .insert(OnboardingStatesCompanion.insert());
       return const OnboardingState();
     }
 
@@ -35,8 +35,9 @@ class OnboardingRepository {
       completedAt: row.completedAt,
       exitMode: OnboardingExitMode.fromStorageString(row.exitMode),
       lastStep: row.lastStep,
-      moduleStatuses:
-          OnboardingState.moduleStatusesFromJson(row.moduleStatuses),
+      moduleStatuses: OnboardingState.moduleStatusesFromJson(
+        row.moduleStatuses,
+      ),
     );
   }
 
@@ -44,10 +45,7 @@ class OnboardingRepository {
 
   /// Checkpoint current step progress. Called when entering each step.
   Future<void> checkpoint(String stepId) async {
-    await _upsert(
-      exitMode: const Value('none'),
-      lastStep: Value(stepId),
-    );
+    await _upsert(exitMode: const Value('none'), lastStep: Value(stepId));
     await _syncHive(OnboardingExitMode.none);
     if (kDebugMode) {
       debugPrint('[Onboarding] Checkpoint: $stepId');
@@ -57,9 +55,7 @@ class OnboardingRepository {
   /// Mark onboarding as "finish later".
   /// Preserves lastStep for future resume. Prevents auto-open.
   Future<void> finishLater() async {
-    await _upsert(
-      exitMode: const Value('finish_later'),
-    );
+    await _upsert(exitMode: const Value('finish_later'));
     await _syncHive(OnboardingExitMode.finishLater);
     if (kDebugMode) {
       debugPrint('[Onboarding] Finish later');
@@ -81,13 +77,11 @@ class OnboardingRepository {
   }
 
   /// Update a single module's config status.
-  Future<void> setModuleStatus(
-    String module,
-    ModuleConfigStatus status,
-  ) async {
+  Future<void> setModuleStatus(String module, ModuleConfigStatus status) async {
     final current = await getState();
-    final updated =
-        Map<String, ModuleConfigStatus>.from(current.moduleStatuses);
+    final updated = Map<String, ModuleConfigStatus>.from(
+      current.moduleStatuses,
+    );
     updated[module] = status;
 
     await _upsert(
@@ -100,10 +94,12 @@ class OnboardingRepository {
 
   /// Update multiple modules' config statuses at once.
   Future<void> setModuleStatuses(
-      Map<String, ModuleConfigStatus> statuses) async {
+    Map<String, ModuleConfigStatus> statuses,
+  ) async {
     final current = await getState();
-    final updated =
-        Map<String, ModuleConfigStatus>.from(current.moduleStatuses);
+    final updated = Map<String, ModuleConfigStatus>.from(
+      current.moduleStatuses,
+    );
     updated.addAll(statuses);
 
     await _upsert(
@@ -199,7 +195,8 @@ class OnboardingRepository {
   Future<void> _syncHive(OnboardingExitMode mode) async {
     try {
       await HiveService.writeOnboardingCompleted(
-          mode == OnboardingExitMode.completed);
+        mode == OnboardingExitMode.completed,
+      );
       await HiveService.writeOnboardingExitMode(mode.toStorageString());
     } catch (_) {
       // best-effort önbellek

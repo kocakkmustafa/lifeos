@@ -19,8 +19,7 @@ class EducationWriteRepositoryImpl implements EducationWriteRepository {
   EducationWriteRepositoryImpl(this.db, {this.domainEventBus});
 
   @override
-  Future<void> insertEducationProfile(
-      EducationProfile profile) async {
+  Future<void> insertEducationProfile(EducationProfile profile) async {
     final now = DateTime.now().toUtc();
     final companion = profile.toCompanion();
     final prepared = companion.copyWith(
@@ -43,16 +42,17 @@ class EducationWriteRepositoryImpl implements EducationWriteRepository {
     // bu alanlar doluysa latent veri kaybı olurdu. Var olan satırı önce
     // çekip üç alanı korur (yeni id'de `existing` null → davranış aynı).
     final owner = OwnedRows.forWrite();
-    final existing = await (db.selectOwn(db.courses)
-          ..where((t) => t.id.equals(resolvedId)))
-        .getSingleOrNull();
+    final existing = await (db.selectOwn(
+      db.courses,
+    )..where((t) => t.id.equals(resolvedId))).getSingleOrNull();
     final prepared = companion.copyWith(
       ownerRef: Value(owner),
       id: Value(resolvedId),
       createdAt: companion.createdAt.present ? companion.createdAt : Value(now),
       updatedAt: Value(now),
-      platform:
-          existing != null ? Value(existing.platform) : const Value.absent(),
+      platform: existing != null
+          ? Value(existing.platform)
+          : const Value.absent(),
       progressPct: existing != null
           ? Value(existing.progressPct)
           : const Value.absent(),
@@ -86,12 +86,14 @@ class EducationWriteRepositoryImpl implements EducationWriteRepository {
     );
     await db.into(db.studyDailyLogs).insert(prepared, mode: InsertMode.replace);
     if (companion.date.present && domainEventBus != null) {
-      domainEventBus!.broadcast(LogChangedEvent(
-        date: companion.date.value,
-        module: 'education',
-        entityType: 'daily_log',
-        change: ChangeType.created,
-      ));
+      domainEventBus!.broadcast(
+        LogChangedEvent(
+          date: companion.date.value,
+          module: 'education',
+          entityType: 'daily_log',
+          change: ChangeType.created,
+        ),
+      );
     }
   }
 }

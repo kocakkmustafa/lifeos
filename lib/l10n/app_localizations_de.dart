@@ -577,7 +577,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get brainInsightsEmpty =>
-      'Noch keine Muster. Die Analyse benötigt mindestens 5 Tage mit überlappenden Daten, zum Beispiel Stimmung und Schlaf an denselben Tagen. Auch bei ausreichenden Daten ist ein Muster nicht garantiert.';
+      'Noch keine Muster. Die Analyse benötigt mindestens 14 Tage mit überlappenden Daten, zum Beispiel Stimmung und Schlaf an denselben Tagen. Auch bei ausreichenden Daten ist ein Muster nicht garantiert.';
 
   @override
   String get brainInsightsEmptyCta => 'Mit einer Vorlage beginnen';
@@ -605,7 +605,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get brainCorrelationFootnote =>
-      'Muster sind Korrelationen. Stärke ≥ 0,85 stark · 0,60–0,85 möglich · mindestens 5 gemeinsame Tage. Sie belegen keine Ursache — es sind Signale, die sich gemeinsam verändern.';
+      'Muster sind Korrelationen. Stärke ≥ 0,85 stark · 0,60–0,85 möglich · mindestens 14 gemeinsame Tage. Sie belegen keine Ursache — es sind Signale, die sich gemeinsam verändern.';
 
   @override
   String brainInsightSentencePositive(Object a, Object b) {
@@ -8653,7 +8653,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get onb2SeedInsightT => 'Erstes Erkenntnisziel';
 
   @override
-  String get onb2SeedInsightD => 'Dein erstes Muster mit 5 Tagen Daten';
+  String get onb2SeedInsightD => 'Dein erstes Muster mit 14 Tagen Daten';
 
   @override
   String get onb2Ready => 'Bereit';

@@ -14,6 +14,7 @@ import 'dart:io';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lifeos/domain/insights/insight_confidence.dart';
 import 'package:lifeos/features/brain/data/in_memory_brain_repository.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
 import 'package:lifeos/features/brain/domain/correlation_candidate.dart';
@@ -438,11 +439,12 @@ void main() {
   group('bulgu çıktısı gözlem aralığı + kaynak taşır', () {
     test('scanV2: aralık, örneklem ve iki kaynak metrik dolu', () async {
       final repo = InMemoryBrainRepository();
+      // L2-098: a card needs 14 matched days and a passing level → 20 days.
       await _addMetric(repo, 'sleep', {
-        for (var d = 1; d <= 12; d++) d: 5.0 + (d % 5),
+        for (var d = 1; d <= 20; d++) d: 5.0 + (d % 5),
       });
       await _addMetric(repo, 'mood', {
-        for (var d = 1; d <= 12; d++) d: 3.0 + (d % 5) * 0.8 + (d % 2) * 0.1,
+        for (var d = 1; d <= 20; d++) d: 3.0 + (d % 5) * 0.8 + (d % 2) * 0.1,
       });
 
       final scan = await BrainInsightService(repo).scanV2(['sleep', 'mood']);
@@ -451,7 +453,7 @@ void main() {
         expect(ins.metricA, isNotEmpty);
         expect(ins.metricB, isNotEmpty);
         expect(ins.metricA, isNot(ins.metricB));
-        expect(ins.n, greaterThanOrEqualTo(5));
+        expect(ins.n, greaterThanOrEqualTo(kMinConfidenceDays));
         expect(ins.firstDay, isNotNull);
         expect(ins.lastDay, isNotNull);
         expect(ins.firstDay!.isAfter(ins.lastDay!), isFalse);
@@ -467,12 +469,34 @@ void main() {
 
     test('scanV2 gecikmeli (lag>0) bulgu da aralık + kaynak taşır', () async {
       final repo = InMemoryBrainRepository();
-      const a = [1.0, 5.0, 2.0, 8.0, 3.0, 9.0, 4.0, 7.0, 2.0, 6.0, 1.0, 8.0];
+      // L2-098: 20 days, so the lagged pair has 19 matched days (≥ 14).
+      const a = [
+        1.0,
+        5.0,
+        2.0,
+        8.0,
+        3.0,
+        9.0,
+        4.0,
+        7.0,
+        2.0,
+        6.0,
+        1.0,
+        8.0,
+        5.0,
+        3.0,
+        9.0,
+        2.0,
+        7.0,
+        4.0,
+        6.0,
+        1.0,
+      ];
       await _addMetric(repo, 'caffeine', {
-        for (var d = 1; d <= 12; d++) d: a[d - 1],
+        for (var d = 1; d <= 20; d++) d: a[d - 1],
       });
       await _addMetric(repo, 'energy', {
-        for (var d = 2; d <= 12; d++) d: a[d - 2] * 2 + (d % 2) * 0.1,
+        for (var d = 2; d <= 20; d++) d: a[d - 2] * 2 + (d % 2) * 0.1,
       });
       final scan = await BrainInsightService(
         repo,
