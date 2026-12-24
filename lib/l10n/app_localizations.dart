@@ -29775,6 +29775,42 @@ abstract class AppLocalizations {
   /// **'{name} is already in your portfolio. Replace what you told or keep it; a second one is not made.'**
   String storyPortfolioExists(String name);
 
+  /// L2-067: confirm strip item of a thing bought now (a vehicle, an appliance, electronics), with the name from the person's words.
+  ///
+  /// In en, this message translates to:
+  /// **'New thing: {name}'**
+  String storyAssetThingTitle(String name);
+
+  /// L2-067: confirm strip item of a warranty end date of a saved thing; the date is already formatted.
+  ///
+  /// In en, this message translates to:
+  /// **'Warranty of {name} until {date}'**
+  String storyAssetWarrantyTitle(String name, String date);
+
+  /// L2-067: confirm strip item of a maintenance reminder of a saved thing; due is the formatted day or distance.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder for {name}: {due}'**
+  String storyAssetReminderTitle(String name, String due);
+
+  /// L2-067: the words name two or more of the person's things (or none by name); the person chooses which one. Nothing is saved before.
+  ///
+  /// In en, this message translates to:
+  /// **'Which of your things is it? Nothing is saved until you choose one.'**
+  String get storyAssetChooseThing;
+
+  /// L2-067: the person has no saved thing a warranty date or reminder could go to; nothing was saved.
+  ///
+  /// In en, this message translates to:
+  /// **'None of your things fits. Add the thing first; nothing was saved.'**
+  String get storyAssetNoThing;
+
+  /// L2-067: the thing already has an open reminder of this kind; replace its date or keep it. A second one is not made.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} already has this reminder. Replace its date or keep it; a second one is not made.'**
+  String storyAssetOneReminder(String name);
+
   /// Chat suggestion strip, study session: what was studied is a course, a class or a lesson.
   ///
   /// In en, this message translates to:

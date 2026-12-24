@@ -17092,6 +17092,34 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String storyAssetThingTitle(String name) {
+    return 'Barang baru: $name';
+  }
+
+  @override
+  String storyAssetWarrantyTitle(String name, String date) {
+    return 'Garansi $name sampai $date';
+  }
+
+  @override
+  String storyAssetReminderTitle(String name, String due) {
+    return 'Pengingat untuk $name: $due';
+  }
+
+  @override
+  String get storyAssetChooseThing =>
+      'Barangmu yang mana? Tidak ada yang disimpan sampai kamu memilih satu.';
+
+  @override
+  String get storyAssetNoThing =>
+      'Tidak ada barangmu yang cocok. Tambahkan barangnya dulu; tidak ada yang disimpan.';
+
+  @override
+  String storyAssetOneReminder(String name) {
+    return '$name sudah punya pengingat ini. Ganti tanggalnya atau simpan; yang kedua tidak dibuat.';
+  }
+
+  @override
   String get storyStudyTypeCourse => 'Kursus';
 
   @override

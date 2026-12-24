@@ -16520,6 +16520,32 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String storyAssetThingTitle(String name) {
+    return '新しい持ち物: $name';
+  }
+
+  @override
+  String storyAssetWarrantyTitle(String name, String date) {
+    return '$name の保証は $date まで';
+  }
+
+  @override
+  String storyAssetReminderTitle(String name, String due) {
+    return '$name のリマインダー: $due';
+  }
+
+  @override
+  String get storyAssetChooseThing => 'どの持ち物ですか?選ぶまで何も保存されません。';
+
+  @override
+  String get storyAssetNoThing => '合う持ち物がありません。先に持ち物を追加してください。何も保存されていません。';
+
+  @override
+  String storyAssetOneReminder(String name) {
+    return '$name にはこのリマインダーがすでにあります。日付を置き換えるか、そのままにしてください。2つ目は作成されません。';
+  }
+
+  @override
   String get storyStudyTypeCourse => '講座';
 
   @override
