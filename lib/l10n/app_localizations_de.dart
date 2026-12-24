@@ -14063,6 +14063,37 @@ class AppLocalizationsDe extends AppLocalizations {
       'Temporärer Chat: Der LifeOS-Server speichert weder diesen Text noch einen Fingerabdruck davon. Für dein tägliches KI-Limit speichert er von dieser Anfrage nur Konto, ID, Anmeldesitzung, Zeit, Art, Tarif, Preisliste, Länge in Tokens, Kosten und ob sie abgeschlossen wurde.';
 
   @override
+  String dataGoesTo(String places) {
+    return 'Wohin es geht: $places.';
+  }
+
+  @override
+  String get dataPlaceThisPhone => 'dieses Telefon';
+
+  @override
+  String get dataPlaceLifeosServer =>
+      'der LifeOS-Server (Supabase), dein Konto dort';
+
+  @override
+  String dataPlaceAiProvider(String provider) {
+    return '$provider in den USA';
+  }
+
+  @override
+  String get dataPlaceApprovedAiText =>
+      'die Online-KI, nur in einem Text, den du jedes Mal freigibst';
+
+  @override
+  String get dataPlaceCrashService => 'Sentry, der Absturzbericht-Dienst';
+
+  @override
+  String get dataPlaceExternalTool =>
+      'das externe KI-Werkzeug, das du verbindest';
+
+  @override
+  String get aiMadeTag => 'Von KI erstellt';
+
+  @override
   String aiShareHistoryNote(int count) {
     return 'Die letzten $count Nachrichten dieses Chats (deine Fragen und die KI-Antworten) werden als Kontext mitgesendet. LifeOS speichert sie nicht auf seinem Server.';
   }

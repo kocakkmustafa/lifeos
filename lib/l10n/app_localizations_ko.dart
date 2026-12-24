@@ -13592,6 +13592,34 @@ class AppLocalizationsKo extends AppLocalizations {
       '임시 채팅: LifeOS 서버는 이 텍스트도, 그 지문도 보관하지 않습니다. 일일 AI 한도를 위해 이 요청의 계정, ID, 로그인 세션, 시간, 종류, 요금제, 가격표, 토큰 길이, 비용, 완료 여부만 기록합니다.';
 
   @override
+  String dataGoesTo(String places) {
+    return '보내지는 곳: $places.';
+  }
+
+  @override
+  String get dataPlaceThisPhone => '이 휴대폰';
+
+  @override
+  String get dataPlaceLifeosServer => 'LifeOS 서버(Supabase)의 내 계정';
+
+  @override
+  String dataPlaceAiProvider(String provider) {
+    return '미국의 $provider';
+  }
+
+  @override
+  String get dataPlaceApprovedAiText => '온라인 AI, 매번 승인한 텍스트에서만';
+
+  @override
+  String get dataPlaceCrashService => '충돌 보고 서비스 Sentry';
+
+  @override
+  String get dataPlaceExternalTool => '연결한 외부 AI 도구';
+
+  @override
+  String get aiMadeTag => 'AI가 만듦';
+
+  @override
   String aiShareHistoryNote(int count) {
     return '이 대화의 최근 메시지 $count개(내 질문과 AI 답변)도 맥락으로 함께 전송됩니다. LifeOS는 이를 서버에 저장하지 않습니다.';
   }

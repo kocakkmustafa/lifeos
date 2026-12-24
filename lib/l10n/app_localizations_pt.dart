@@ -14046,6 +14046,38 @@ class AppLocalizationsPt extends AppLocalizations {
       'Chat temporário: o servidor do LifeOS não guarda este texto nem uma impressão digital dele. Para o seu limite diário de IA guarda só, desta solicitação, a conta, o identificador, a sessão, o horário, o tipo, o plano, a tabela de preços, o tamanho em tokens, o custo e se ela terminou.';
 
   @override
+  String dataGoesTo(String places) {
+    return 'Para onde vai: $places.';
+  }
+
+  @override
+  String get dataPlaceThisPhone => 'este telefone';
+
+  @override
+  String get dataPlaceLifeosServer =>
+      'o servidor do LifeOS (Supabase), sua conta lá';
+
+  @override
+  String dataPlaceAiProvider(String provider) {
+    return '$provider nos Estados Unidos';
+  }
+
+  @override
+  String get dataPlaceApprovedAiText =>
+      'a IA on-line, só em um texto que você aprova a cada vez';
+
+  @override
+  String get dataPlaceCrashService =>
+      'Sentry, o serviço de relatórios de falhas';
+
+  @override
+  String get dataPlaceExternalTool =>
+      'a ferramenta de IA externa que você conecta';
+
+  @override
+  String get aiMadeTag => 'Feito por IA';
+
+  @override
   String aiShareHistoryNote(int count) {
     return 'As últimas $count mensagens desta conversa (suas perguntas e as respostas da IA) também são enviadas como contexto. O LifeOS não as guarda no servidor.';
   }
@@ -31394,6 +31426,38 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get aiShareTemporaryNote =>
       'Chat temporário: o servidor do LifeOS não guarda este texto nem uma impressão digital dele. Para o seu limite diário de IA guarda só, desta solicitação, a conta, o identificador, a sessão, o horário, o tipo, o plano, a tabela de preços, o tamanho em tokens, o custo e se ela terminou.';
+
+  @override
+  String dataGoesTo(String places) {
+    return 'Para onde vai: $places.';
+  }
+
+  @override
+  String get dataPlaceThisPhone => 'este telefone';
+
+  @override
+  String get dataPlaceLifeosServer =>
+      'o servidor do LifeOS (Supabase), sua conta lá';
+
+  @override
+  String dataPlaceAiProvider(String provider) {
+    return '$provider nos Estados Unidos';
+  }
+
+  @override
+  String get dataPlaceApprovedAiText =>
+      'a IA on-line, só em um texto que você aprova a cada vez';
+
+  @override
+  String get dataPlaceCrashService =>
+      'Sentry, o serviço de relatórios de falhas';
+
+  @override
+  String get dataPlaceExternalTool =>
+      'a ferramenta de IA externa que você conecta';
+
+  @override
+  String get aiMadeTag => 'Feito por IA';
 
   @override
   String aiShareHistoryNote(int count) {

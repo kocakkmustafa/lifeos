@@ -13405,6 +13405,34 @@ class AppLocalizationsZh extends AppLocalizations {
       '临时聊天：LifeOS 服务器既不保存这段文字，也不保存它的指纹。为你的每日 AI 限额，只记录本次请求的账户、ID、登录会话、时间、类型、套餐、价目表、以 token 计的长度、费用以及是否完成。';
 
   @override
+  String dataGoesTo(String places) {
+    return '去向：$places。';
+  }
+
+  @override
+  String get dataPlaceThisPhone => '这部手机';
+
+  @override
+  String get dataPlaceLifeosServer => 'LifeOS 服务器（Supabase）上你的账户';
+
+  @override
+  String dataPlaceAiProvider(String provider) {
+    return '美国的 $provider';
+  }
+
+  @override
+  String get dataPlaceApprovedAiText => '在线 AI，仅限你每次批准的文字';
+
+  @override
+  String get dataPlaceCrashService => '崩溃报告服务 Sentry';
+
+  @override
+  String get dataPlaceExternalTool => '你连接的外部 AI 工具';
+
+  @override
+  String get aiMadeTag => '由 AI 生成';
+
+  @override
   String aiShareHistoryNote(int count) {
     return '本次对话最近的 $count 条消息（你的问题和 AI 回复）也会作为上下文一并发送。LifeOS 不会在服务器上保存这些内容。';
   }
@@ -29920,6 +29948,34 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   @override
   String get aiShareTemporaryNote =>
       '临时聊天：LifeOS 服务器既不保存这段文字，也不保存它的指纹。为你的每日 AI 限额，只记录本次请求的账户、ID、登录会话、时间、类型、套餐、价目表、以 token 计的长度、费用以及是否完成。';
+
+  @override
+  String dataGoesTo(String places) {
+    return '去向：$places。';
+  }
+
+  @override
+  String get dataPlaceThisPhone => '这部手机';
+
+  @override
+  String get dataPlaceLifeosServer => 'LifeOS 服务器（Supabase）上你的账户';
+
+  @override
+  String dataPlaceAiProvider(String provider) {
+    return '美国的 $provider';
+  }
+
+  @override
+  String get dataPlaceApprovedAiText => '在线 AI，仅限你每次批准的文字';
+
+  @override
+  String get dataPlaceCrashService => '崩溃报告服务 Sentry';
+
+  @override
+  String get dataPlaceExternalTool => '你连接的外部 AI 工具';
+
+  @override
+  String get aiMadeTag => '由 AI 生成';
 
   @override
   String aiShareHistoryNote(int count) {

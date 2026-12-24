@@ -13976,6 +13976,35 @@ class AppLocalizationsHi extends AppLocalizations {
       'अस्थायी चैट: LifeOS सर्वर न यह टेक्स्ट रखता है, न उसका फ़िंगरप्रिंट। आपकी दैनिक AI सीमा के लिए वह इस अनुरोध का केवल खाता, ID, साइन-इन सत्र, समय, प्रकार, प्लान, मूल्य सूची, टोकन में लंबाई, लागत और यह कि वह पूरा हुआ या नहीं, रखता है।';
 
   @override
+  String dataGoesTo(String places) {
+    return 'कहाँ जाता है: $places।';
+  }
+
+  @override
+  String get dataPlaceThisPhone => 'यह फ़ोन';
+
+  @override
+  String get dataPlaceLifeosServer => 'LifeOS सर्वर (Supabase), वहाँ आपका खाता';
+
+  @override
+  String dataPlaceAiProvider(String provider) {
+    return 'अमेरिका में $provider';
+  }
+
+  @override
+  String get dataPlaceApprovedAiText =>
+      'ऑनलाइन AI, केवल उस टेक्स्ट में जिसे आप हर बार स्वीकृत करते हैं';
+
+  @override
+  String get dataPlaceCrashService => 'Sentry, क्रैश रिपोर्ट सेवा';
+
+  @override
+  String get dataPlaceExternalTool => 'आपके द्वारा जोड़ा गया बाहरी AI टूल';
+
+  @override
+  String get aiMadeTag => 'AI द्वारा बनाया गया';
+
+  @override
   String aiShareHistoryNote(int count) {
     return 'इस चैट के पिछले $count संदेश (आपके सवाल और AI के जवाब) भी संदर्भ के रूप में भेजे जाते हैं। LifeOS इन्हें अपने सर्वर पर नहीं रखता।';
   }

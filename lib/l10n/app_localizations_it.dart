@@ -14088,6 +14088,37 @@ class AppLocalizationsIt extends AppLocalizations {
       'Chat temporanea: il server di LifeOS non conserva né questo testo né una sua impronta. Per il tuo limite giornaliero di IA conserva solo, di questa richiesta, account, identificativo, sessione di accesso, ora, tipo, piano, listino prezzi, lunghezza in token, costo e se è terminata.';
 
   @override
+  String dataGoesTo(String places) {
+    return 'Dove va: $places.';
+  }
+
+  @override
+  String get dataPlaceThisPhone => 'questo telefono';
+
+  @override
+  String get dataPlaceLifeosServer =>
+      'il server di LifeOS (Supabase), il tuo account lì';
+
+  @override
+  String dataPlaceAiProvider(String provider) {
+    return '$provider negli Stati Uniti';
+  }
+
+  @override
+  String get dataPlaceApprovedAiText =>
+      'l\'IA online, solo in un testo che approvi ogni volta';
+
+  @override
+  String get dataPlaceCrashService =>
+      'Sentry, il servizio di segnalazione arresti anomali';
+
+  @override
+  String get dataPlaceExternalTool => 'lo strumento di IA esterno che colleghi';
+
+  @override
+  String get aiMadeTag => 'Creato dall\'IA';
+
+  @override
   String aiShareHistoryNote(int count) {
     return 'Anche gli ultimi $count messaggi di questa chat (le tue domande e le risposte dell’IA) vengono inviati come contesto. LifeOS non li conserva sul suo server.';
   }

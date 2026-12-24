@@ -13933,6 +13933,36 @@ class AppLocalizationsEn extends AppLocalizations {
       'Temporary chat: the LifeOS server keeps neither this text nor a fingerprint of it. For your daily AI limit it keeps only this request\'s account, id, sign-in session, time, kind, plan, price list, length in tokens, cost and whether it finished.';
 
   @override
+  String dataGoesTo(String places) {
+    return 'Where it goes: $places.';
+  }
+
+  @override
+  String get dataPlaceThisPhone => 'this phone';
+
+  @override
+  String get dataPlaceLifeosServer =>
+      'the LifeOS server (Supabase), your account there';
+
+  @override
+  String dataPlaceAiProvider(String provider) {
+    return '$provider in the United States';
+  }
+
+  @override
+  String get dataPlaceApprovedAiText =>
+      'the online AI, only in a text you approve each time';
+
+  @override
+  String get dataPlaceCrashService => 'Sentry, the crash report service';
+
+  @override
+  String get dataPlaceExternalTool => 'the external AI tool you connect';
+
+  @override
+  String get aiMadeTag => 'Made by AI';
+
+  @override
   String aiShareHistoryNote(int count) {
     return 'The last $count messages of this chat (your questions and the AI replies) are also sent as context. LifeOS does not store them on its server.';
   }

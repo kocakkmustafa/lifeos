@@ -14042,6 +14042,36 @@ class AppLocalizationsPl extends AppLocalizations {
       'Czat tymczasowy: serwer LifeOS nie przechowuje ani tego tekstu, ani jego odcisku. Na potrzeby dziennego limitu AI przechowuje z tego zapytania tylko konto, identyfikator, sesję logowania, czas, rodzaj, plan, cennik, długość w tokenach, koszt i to, czy się zakończyło.';
 
   @override
+  String dataGoesTo(String places) {
+    return 'Dokąd trafia: $places.';
+  }
+
+  @override
+  String get dataPlaceThisPhone => 'ten telefon';
+
+  @override
+  String get dataPlaceLifeosServer =>
+      'serwer LifeOS (Supabase), twoje konto tam';
+
+  @override
+  String dataPlaceAiProvider(String provider) {
+    return '$provider w Stanach Zjednoczonych';
+  }
+
+  @override
+  String get dataPlaceApprovedAiText =>
+      'AI online, tylko w tekście, który za każdym razem zatwierdzasz';
+
+  @override
+  String get dataPlaceCrashService => 'Sentry, usługa raportów o awariach';
+
+  @override
+  String get dataPlaceExternalTool => 'zewnętrzne narzędzie AI, które łączysz';
+
+  @override
+  String get aiMadeTag => 'Utworzone przez AI';
+
+  @override
   String aiShareHistoryNote(int count) {
     return 'Ostatnie wiadomości z tej rozmowy ($count: Twoje pytania i odpowiedzi AI) są również wysyłane jako kontekst. LifeOS nie przechowuje ich na swoim serwerze.';
   }

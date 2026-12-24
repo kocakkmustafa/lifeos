@@ -14114,6 +14114,38 @@ class AppLocalizationsFr extends AppLocalizations {
       'Discussion temporaire : le serveur LifeOS ne garde ni ce texte ni son empreinte. Pour votre limite quotidienne d\'IA, il garde seulement, pour cette requête, le compte, l\'identifiant, la session de connexion, l\'heure, le type, la formule, la grille de prix, la longueur en jetons, le coût et si elle a abouti.';
 
   @override
+  String dataGoesTo(String places) {
+    return 'Où cela va : $places.';
+  }
+
+  @override
+  String get dataPlaceThisPhone => 'ce téléphone';
+
+  @override
+  String get dataPlaceLifeosServer =>
+      'le serveur LifeOS (Supabase), votre compte là-bas';
+
+  @override
+  String dataPlaceAiProvider(String provider) {
+    return '$provider aux États-Unis';
+  }
+
+  @override
+  String get dataPlaceApprovedAiText =>
+      'l\'IA en ligne, seulement dans un texte que vous approuvez à chaque fois';
+
+  @override
+  String get dataPlaceCrashService =>
+      'Sentry, le service de rapports de plantage';
+
+  @override
+  String get dataPlaceExternalTool =>
+      'l\'outil d\'IA externe que vous connectez';
+
+  @override
+  String get aiMadeTag => 'Créé par l\'IA';
+
+  @override
   String aiShareHistoryNote(int count) {
     return 'Les $count derniers messages de cette conversation (vos questions et les réponses de l’IA) sont aussi envoyés comme contexte. LifeOS ne les conserve pas sur son serveur.';
   }

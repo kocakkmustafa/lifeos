@@ -13942,6 +13942,36 @@ class AppLocalizationsAr extends AppLocalizations {
       'محادثة مؤقتة: لا يحتفظ خادم LifeOS بهذا النص ولا ببصمته. ومن أجل حدّك اليومي للذكاء الاصطناعي يحتفظ فقط بالحساب والمعرّف وجلسة الدخول والوقت والنوع والخطة وقائمة الأسعار والطول بالرموز والتكلفة وما إذا اكتمل، لهذا الطلب.';
 
   @override
+  String dataGoesTo(String places) {
+    return 'إلى أين يذهب: $places.';
+  }
+
+  @override
+  String get dataPlaceThisPhone => 'هذا الهاتف';
+
+  @override
+  String get dataPlaceLifeosServer => 'خادم LifeOS (Supabase)، حسابك هناك';
+
+  @override
+  String dataPlaceAiProvider(String provider) {
+    return '$provider في الولايات المتحدة';
+  }
+
+  @override
+  String get dataPlaceApprovedAiText =>
+      'الذكاء الاصطناعي عبر الإنترنت، فقط في نص توافق عليه في كل مرة';
+
+  @override
+  String get dataPlaceCrashService => 'Sentry، خدمة تقارير الأعطال';
+
+  @override
+  String get dataPlaceExternalTool =>
+      'أداة الذكاء الاصطناعي الخارجية التي تربطها';
+
+  @override
+  String get aiMadeTag => 'من صنع الذكاء الاصطناعي';
+
+  @override
   String aiShareHistoryNote(int count) {
     return 'تُرسَل أيضًا آخر $count رسائل من هذه المحادثة (أسئلتك وردود الذكاء الاصطناعي) كسياق. لا يحتفظ LifeOS بها على خادمه.';
   }

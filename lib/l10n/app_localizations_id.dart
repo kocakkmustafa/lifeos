@@ -13995,6 +13995,36 @@ class AppLocalizationsId extends AppLocalizations {
       'Obrolan sementara: server LifeOS tidak menyimpan teks ini maupun sidik jarinya. Untuk batas AI harianmu, server hanya menyimpan akun, ID, sesi masuk, waktu, jenis, paket, daftar harga, panjang dalam token, biaya, dan status selesai permintaan ini.';
 
   @override
+  String dataGoesTo(String places) {
+    return 'Ke mana perginya: $places.';
+  }
+
+  @override
+  String get dataPlaceThisPhone => 'ponsel ini';
+
+  @override
+  String get dataPlaceLifeosServer =>
+      'server LifeOS (Supabase), akunmu di sana';
+
+  @override
+  String dataPlaceAiProvider(String provider) {
+    return '$provider di Amerika Serikat';
+  }
+
+  @override
+  String get dataPlaceApprovedAiText =>
+      'AI online, hanya dalam teks yang kamu setujui setiap kali';
+
+  @override
+  String get dataPlaceCrashService => 'Sentry, layanan laporan error';
+
+  @override
+  String get dataPlaceExternalTool => 'alat AI eksternal yang kamu hubungkan';
+
+  @override
+  String get aiMadeTag => 'Dibuat oleh AI';
+
+  @override
   String aiShareHistoryNote(int count) {
     return '$count pesan terakhir dalam obrolan ini (pertanyaan Anda dan balasan AI) juga dikirim sebagai konteks. LifeOS tidak menyimpannya di servernya.';
   }

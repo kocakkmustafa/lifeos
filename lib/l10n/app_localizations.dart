@@ -24723,6 +24723,54 @@ abstract class AppLocalizations {
   /// **'Temporary chat: the LifeOS server keeps neither this text nor a fingerprint of it. For your daily AI limit it keeps only this request\'s account, id, sign-in session, time, kind, plan, price list, length in tokens, cost and whether it finished.'**
   String get aiShareTemporaryNote;
 
+  /// L2-177: one line naming where shared data really goes; {places} is a list of the places below, joined by '; '.
+  ///
+  /// In en, this message translates to:
+  /// **'Where it goes: {places}.'**
+  String dataGoesTo(String places);
+
+  /// L2-177: place: data stays on this phone.
+  ///
+  /// In en, this message translates to:
+  /// **'this phone'**
+  String get dataPlaceThisPhone;
+
+  /// L2-177: place: the LifeOS server, the person's own account.
+  ///
+  /// In en, this message translates to:
+  /// **'the LifeOS server (Supabase), your account there'**
+  String get dataPlaceLifeosServer;
+
+  /// L2-177: place: the online AI provider; {provider} is its display name.
+  ///
+  /// In en, this message translates to:
+  /// **'{provider} in the United States'**
+  String dataPlaceAiProvider(String provider);
+
+  /// L2-177: place: the online AI, only inside a text approved each time.
+  ///
+  /// In en, this message translates to:
+  /// **'the online AI, only in a text you approve each time'**
+  String get dataPlaceApprovedAiText;
+
+  /// L2-177: place: the crash report service.
+  ///
+  /// In en, this message translates to:
+  /// **'Sentry, the crash report service'**
+  String get dataPlaceCrashService;
+
+  /// L2-177: place: the external AI tool the person connects.
+  ///
+  /// In en, this message translates to:
+  /// **'the external AI tool you connect'**
+  String get dataPlaceExternalTool;
+
+  /// L2-177: visible mark on every answer made by the online AI.
+  ///
+  /// In en, this message translates to:
+  /// **'Made by AI'**
+  String get aiMadeTag;
+
   /// No description provided for @aiShareHistoryNote.
   ///
   /// In en, this message translates to:
