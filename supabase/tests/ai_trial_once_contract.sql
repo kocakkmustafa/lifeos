@@ -1,6 +1,6 @@
 -- L2-117: the free AI trial is given once per person, also across a removed account.
 -- Synthetic fixtures only; run on a disposable LOCAL database. Everything is rolled back.
--- Needs 20261224300000.
+-- Needs 20261224300000 and 20261224500000 (rows kept at the use: kept() counts those of removed accounts).
 \set ON_ERROR_STOP on
 \o /dev/null
 
@@ -33,7 +33,8 @@ create function pg_temp.is(p_got text, p_want text, p_what text) returns void la
 begin
   if p_got is distinct from p_want then raise exception '%: % instead of %', p_what, p_got, p_want; end if;
 end $$;
-create function pg_temp.kept() returns bigint language sql as $$ select count(*) from ai_gateway_private.used_trials $$;
+create function pg_temp.kept() returns bigint language sql as $$
+  select count(*) from ai_gateway_private.used_trials where owner_key is null $$;
 
 -- (a) Rights: no API role reads the kept rows or the key, or makes a key; service_role may only ask.
 do $$
@@ -48,10 +49,10 @@ begin
   assert not has_function_privilege('anon', 'ai_gateway_private.trial_used_before(uuid, timestamptz)', 'execute'), '(a) anon asks';
   assert not has_function_privilege('authenticated', 'ai_gateway_private.trial_used_before(uuid, timestamptz)', 'execute'), '(a) user asks';
   assert has_function_privilege('service_role', 'ai_gateway_private.trial_used_before(uuid, timestamptz)', 'execute'), '(a) gateway asks';
-  -- Only a hash and a time: no address, no account id.
+  -- Only hashes and a time: no address, no account id.
   assert (select array_agg(attname::text order by attnum) from pg_attribute
            where attrelid = 'ai_gateway_private.used_trials'::regclass and attnum > 0 and not attisdropped)
-         = array['key_hash', 'gone_at'], '(a) columns';
+         = array['key_hash', 'gone_at', 'owner_key'], '(a) columns';
   assert (select octet_length(secret) from ai_gateway_private.trial_key_secret) >= 32, '(a) key length';
 end $$;
 
@@ -145,20 +146,24 @@ update ai_gateway_private.totals set held_nano_usd = 0, spent_nano_usd = 0;
 do $$
 declare got jsonb;
 begin
-  update ai_gateway_private.used_trials set gone_at = now() - interval '12 months' + interval '10 minutes';
+  update ai_gateway_private.used_trials set gone_at = now() - interval '12 months' + interval '10 minutes' where owner_key is null;
   perform pg_temp.is(pg_temp.ask(2), 'reserved', '(e) paid account is untouched');
   perform pg_temp.open(31, 'some.one@googlemail.com');
   perform pg_temp.is(pg_temp.ask(31), 'entitlement_required', '(e) ten minutes before its day');
   assert (select o.overdue from public.server_records_overdue(interval '0') o where o.kind = 'used_trials') = 0, '(e) not yet due';
   got := public.purge_expired_server_records(5000);
   assert (got ->> 'used_trials')::int = 0, '(e) nothing taken before its day: ' || got::text;
-  update ai_gateway_private.used_trials set gone_at = now() - interval '12 months' - interval '10 minutes';
+  update ai_gateway_private.used_trials set gone_at = now() - interval '12 months' - interval '10 minutes' where owner_key is null;
   assert (select o.overdue from public.server_records_overdue(interval '0') o where o.kind = 'used_trials') = 3, '(e) due';
   perform pg_temp.open(32, 'someone+again@gmail.com');
   perform pg_temp.is(pg_temp.ask(32), 'reserved', '(e) after its day, a trial again');
+  -- The row of the address used again went to that account with a new time; the other two go.
   got := public.purge_expired_server_records(5000);
-  assert (got ->> 'used_trials')::int = 3, '(e) taken on its day: ' || got::text;
+  assert (got ->> 'used_trials')::int = 2, '(e) taken on its day: ' || got::text;
   assert pg_temp.kept() = 0, '(e) gone';
+  assert (select count(*) from ai_gateway_private.used_trials
+           where owner_key = ai_gateway_private.trial_owner(pg_temp.who(32)) and gone_at > now() - interval '1 minute') = 1,
+         '(e) the address used again counts from its new use';
 end $$;
 delete from ai_gateway_private.requests; delete from ai_gateway_private.spend_days;
 update ai_gateway_private.totals set held_nano_usd = 0, spent_nano_usd = 0;
