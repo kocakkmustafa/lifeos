@@ -6464,6 +6464,26 @@ class AppLocalizationsAr extends AppLocalizations {
   String get memoryAddedUndo => 'تراجع';
 
   @override
+  String memoryProposalLine(String sentence) {
+    return 'هل تحتفظ بهذا في الذاكرة؟ $sentence';
+  }
+
+  @override
+  String get memoryProposalKeep => 'احتفظ';
+
+  @override
+  String get memoryProposalNo => 'لا';
+
+  @override
+  String get memoryFactPending => 'مقترح، ليس في الذاكرة حتى تحتفظ به';
+
+  @override
+  String get memoryFactUnsupported => 'لم تعد الأرقام تدعم هذا · غير مستخدم';
+
+  @override
+  String get memoryFactKept => 'مستفاد من سجلاتك · في الذاكرة، ويمكنك حذفه هنا';
+
+  @override
   String get settingsMentorSaveButton => 'اختيار أسلوب';
 
   @override

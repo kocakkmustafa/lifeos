@@ -6510,6 +6510,29 @@ class AppLocalizationsPl extends AppLocalizations {
   String get memoryAddedUndo => 'Cofnij';
 
   @override
+  String memoryProposalLine(String sentence) {
+    return 'Zachować w pamięci? $sentence';
+  }
+
+  @override
+  String get memoryProposalKeep => 'Zachowaj';
+
+  @override
+  String get memoryProposalNo => 'Nie';
+
+  @override
+  String get memoryFactPending =>
+      'Zaproponowane, nie w pamięci, dopóki tego nie zachowasz';
+
+  @override
+  String get memoryFactUnsupported =>
+      'Liczby już tego nie potwierdzają · nieużywane';
+
+  @override
+  String get memoryFactKept =>
+      'Wyuczone z Twoich wpisów · w pamięci, możesz to tu usunąć';
+
+  @override
   String get settingsMentorSaveButton => 'Wybierz styl';
 
   @override
