@@ -554,6 +554,15 @@ void main() {
       );
       expect(m.same(p, e), isFalse);
       expect(m.sameProposal(p, p), isFalse);
+      // Only the workout: a mood of a file is not offered without its own
+      // check (L2-156).
+      expect(
+        [
+          for (final t in MeasureType.values)
+            if (m.checksDoubles(t)) t,
+        ],
+        [MeasureType.workout],
+      );
       expect(e.summary, '30 min');
       expect(
         SavedWorkoutRecord(

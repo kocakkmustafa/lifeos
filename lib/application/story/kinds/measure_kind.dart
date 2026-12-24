@@ -536,6 +536,11 @@ class MeasureKind implements StoryKind, KindDuplicates {
 
   // --- L2-154: a workout from a health source and one said in the chat ----
 
+  /// The measure types whose doubles this kind tells (rule 2 of the
+  /// strip). A source of another type (a mood of a file) needs its own check
+  /// and is not offered without it.
+  bool checksDoubles(MeasureType t) => t == MeasureType.workout;
+
   /// Workouts saved for [ownerRef] on [day] that were said (not read from a
   /// source): only they can be the same as a workout of a health source.
   @override
