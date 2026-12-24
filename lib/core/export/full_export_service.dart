@@ -160,6 +160,9 @@ class FullExportService {
     'write_journals': 'local only: write-ahead journal, never exported/synced',
     'write_journal_steps':
         'local only: write-ahead journal step marks, never exported/synced',
+    'record_outbox':
+        'local only: sync queue of the new record store; the records it '
+        'names are exported from records',
   };
 
   /// Zaten açıksa açık olanı döner (ikinci kez AÇMAZ). `boxExists` beklerken

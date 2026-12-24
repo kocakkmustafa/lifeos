@@ -22,13 +22,13 @@ class CrossModuleWriteRepositoryImpl implements CrossModuleWriteRepository {
   Future<void> insertDailyEntry(DailyEntry entry) async {
     final now = DateTime.now().toUtc();
     final companion = entry.toCompanion();
-    
+
     final owner = OwnedRows.forWrite();
     String? existingId;
     if (companion.date.present) {
-      final existing = await (_db.selectOwn(_db.dailyEntries)
-            ..where((t) => t.date.equals(companion.date.value)))
-          .getSingleOrNull();
+      final existing = await (_db.selectOwn(
+        _db.dailyEntries,
+      )..where((t) => t.date.equals(companion.date.value))).getSingleOrNull();
       existingId = existing?.id;
     }
 
@@ -42,26 +42,26 @@ class CrossModuleWriteRepositoryImpl implements CrossModuleWriteRepository {
     await _db.into(_db.dailyEntries).insert(prepared, mode: InsertMode.replace);
 
     if (companion.date.present && domainEventBus != null) {
-      domainEventBus!.broadcast(LogChangedEvent(
-        date: companion.date.value,
-        module: 'life',
-        entityType: 'daily_entry',
-        change: ChangeType.created,
-      ));
+      domainEventBus!.broadcast(
+        LogChangedEvent(
+          date: companion.date.value,
+          module: 'life',
+          entityType: 'daily_entry',
+          change: ChangeType.created,
+        ),
+      );
     }
   }
 
   @override
-  Future<void> insertWeeklySummary(
-      LegacyWeeklySummary summary) async {
+  Future<void> insertWeeklySummary(LegacyWeeklySummary summary) async {
     await _db
         .into(_db.legacyWeeklySummaries)
         .insert(summary.toCompanion(), mode: InsertMode.replace);
   }
 
   @override
-  Future<void> insertMonthlySummary(
-      LegacyMonthlySummary summary) async {
+  Future<void> insertMonthlySummary(LegacyMonthlySummary summary) async {
     await _db
         .into(_db.legacyMonthlySummaries)
         .insert(summary.toCompanion(), mode: InsertMode.replace);
@@ -76,7 +76,9 @@ class CrossModuleWriteRepositoryImpl implements CrossModuleWriteRepository {
       final companion = log.toCompanion();
       return companion.copyWith(
         id: companion.id.present ? companion.id : Value(_uuid.v4()),
-        createdAt: companion.createdAt.present ? companion.createdAt : Value(now),
+        createdAt: companion.createdAt.present
+            ? companion.createdAt
+            : Value(now),
         updatedAt: Value(now),
       );
     }).toList();
@@ -86,16 +88,16 @@ class CrossModuleWriteRepositoryImpl implements CrossModuleWriteRepository {
     });
 
     if (domainEventBus != null) {
-      final uniqueDates = logs
-          .map((l) => l.date)
-          .toSet();
+      final uniqueDates = logs.map((l) => l.date).toSet();
       for (final date in uniqueDates) {
-        domainEventBus!.broadcast(LogChangedEvent(
-          date: date,
-          module: 'routines',
-          entityType: 'routineLog',
-          change: ChangeType.updated,
-        ));
+        domainEventBus!.broadcast(
+          LogChangedEvent(
+            date: date,
+            module: 'routines',
+            entityType: 'routineLog',
+            change: ChangeType.updated,
+          ),
+        );
       }
     }
   }

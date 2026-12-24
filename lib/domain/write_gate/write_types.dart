@@ -22,6 +22,12 @@ T _enumByName<T extends Enum>(List<T> values, Object? name, String what) {
   throw FormatException('$what bilinmiyor: $name');
 }
 
+/// Owner key of a scope (L2-038 contract section 1): `'guest'` for the device
+/// guest area, `'acct:<scope>'` for an account. Same mapping as
+/// `FinanceOwnerRefs.forScope` (domain does not import core). Never empty.
+String ownerRefForScope(String scope) =>
+    scope == 'guest' ? 'guest' : 'acct:$scope';
+
 /// Kapıya gelen yazma isteği.
 class WriteRequest {
   /// Registry tür kimliği (`kKindRegistry` anahtarı).
@@ -114,6 +120,36 @@ class HiveWriteRequest {
     required this.occurredAt,
     required this.idempotencyKey,
   });
+}
+
+/// L2-039: one journaled write of several steps into ONE store that is not
+/// the main database (brain, or several Hive keys of one owner).
+class StepsWriteRequest {
+  const StepsWriteRequest({
+    required this.kind,
+    required this.op,
+    required this.recordId,
+    required this.ownerRef,
+    required this.source,
+    this.origin = WriteOrigin.confirmed,
+    required this.occurredAt,
+    required this.idempotencyKey,
+    required this.steps,
+  });
+
+  final String kind;
+  final WriteOp op;
+  final String recordId;
+
+  /// Owner key, taken once by the writer; never empty.
+  final String ownerRef;
+  final WriteSource source;
+  final WriteOrigin origin;
+  final int occurredAt;
+  final String idempotencyKey;
+
+  /// Numbered 0..n-1, all of one store.
+  final List<WriteStep> steps;
 }
 
 /// Bir deponun tek adımı: `put` (create/update) ya da `delete`.
