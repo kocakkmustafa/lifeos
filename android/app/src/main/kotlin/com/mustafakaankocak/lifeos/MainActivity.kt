@@ -72,12 +72,18 @@ class MainActivity : FlutterFragmentActivity() {
         super.onUserLeaveHint()
     }
 
-    // L2-027: Activity.startActivity and the activity result API end here.
-    // A screen LifeOS opens itself is no leaving of the person.
+    // L2-027: Activity.startActivity and the activity result launchers for
+    // intents end here (not intent senders). A screen LifeOS opens itself is
+    // no leaving of the person.
     @Deprecated("Deprecated in Java")
     override fun startActivityForResult(intent: Intent, requestCode: Int, options: Bundle?) {
         recentsPreview.onOwnStart()
-        super.startActivityForResult(intent, requestCode, options)
+        try {
+            super.startActivityForResult(intent, requestCode, options)
+        } catch (e: Throwable) {
+            recentsPreview.onOwnStartFailed() // nothing opened: no hint follows
+            throw e
+        }
     }
 
     override fun onResume() {

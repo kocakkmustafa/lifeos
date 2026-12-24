@@ -31,8 +31,11 @@ import android.view.ViewGroup
  * - Leaving without the hint (a call, a notification that opens another app),
  *   leaving from a screen LifeOS opened itself (also a link opened in the
  *   browser) and multi-window mode are not covered.
- * - A system permission dialog is not seen by [onOwnStart]: the app behind it
- *   shows the plain colour until the person answers.
+ * - A system permission dialog and a screen opened through an intent sender
+ *   (sign-in or update sheets) are not seen by [onOwnStart]: the app behind
+ *   them shows the plain colour until the person is back.
+ * - An own start with `FLAG_ACTIVITY_NO_USER_ACTION` brings no hint, so the
+ *   next Home press of the person is not covered once.
  * - The colour follows the system theme, which may differ from the app's.
  */
 class RecentsPreviewGuard(private val activity: Activity) {
@@ -50,6 +53,11 @@ class RecentsPreviewGuard(private val activity: Activity) {
     /** Called when LifeOS itself starts another activity (`startActivityForResult`). */
     fun onOwnStart() {
         ownStart = true
+    }
+
+    /** The own start threw: nothing opened, so no hint follows. */
+    fun onOwnStartFailed() {
+        ownStart = false
     }
 
     /** Called from `onUserLeaveHint`. */

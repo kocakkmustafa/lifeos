@@ -111,7 +111,7 @@ void main() {
     expect(
       start.indexOf('recentsPreview.onOwnStart()'),
       lessThan(start.indexOf('super.startActivityForResult(')),
-      reason: 'the hint comes inside the start',
+      reason: 'the flag must stand before the pause that brings the hint',
     );
     final leaving = _body(guard, 'fun onLeaving()');
     expect(
@@ -120,6 +120,11 @@ void main() {
     );
     expect(leaving, contains('ownStart = false'));
     expect(_body(guard, 'fun onBack()'), contains('ownStart = false'));
+    expect(start, contains('recentsPreview.onOwnStartFailed()'));
+    expect(
+      _body(guard, 'fun onOwnStartFailed()'),
+      contains('ownStart = false'),
+    );
   });
 
   test('the person can still take screenshots', () {
