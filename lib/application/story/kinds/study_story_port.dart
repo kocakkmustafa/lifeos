@@ -12,21 +12,19 @@ import 'package:lifeos/data/repositories/write/owned_gate_write.dart';
 import 'package:lifeos/data/repositories/write/study_story_writes.dart';
 import 'package:lifeos/domain/story/story_kind.dart';
 import 'package:lifeos/domain/write_gate/write_types.dart';
-import 'package:lifeos/features/education/domain/services/study_log_service.dart';
 
 export 'package:lifeos/data/repositories/write/study_story_writes.dart'
     show kStudyCourseStartKind, studyCourseIdOf, studyLogIdOf;
 
 class GateStudyStoryPort implements StudyStoryPort {
   GateStudyStoryPort(
-    this._db, {
+    AppDatabase db, {
     String Function()? scope,
     DateTime Function()? clock,
-  }) : _writes = StudyStoryWrites(_db),
+  }) : _writes = StudyStoryWrites(db),
        _scope = scope ?? ScopeService.currentScope,
        _clock = clock ?? DateTime.now;
 
-  final AppDatabase _db;
   final StudyStoryWrites _writes;
   final String Function() _scope;
   final DateTime Function() _clock;
@@ -81,11 +79,10 @@ class GateStudyStoryPort implements StudyStoryPort {
 
   @override
   Future<Map<String, num>> minutesOn(String ownerRef, String day) async {
-    final d = parseStoryDay(day);
-    if (d == null || _ownerOf(ownerRef) == null) return const {};
-    // The education screens' own sum (the active owner's rows).
-    final byDay = await StudyLogService(_db).minutesByDay(d, d);
-    final n = byDay[day] ?? 0;
+    final owner = _ownerOf(ownerRef);
+    if (parseStoryDay(day) == null || owner == null) return const {};
+    // The education screens' sum, read with the owner taken above.
+    final n = await _writes.minutesOn(owner, day);
     return n == 0 ? const {} : {'min': n};
   }
 

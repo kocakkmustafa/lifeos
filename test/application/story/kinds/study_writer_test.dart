@@ -4,15 +4,20 @@
 // twice is one record, undo restores exactly, a cut leaves nothing, another
 // owner reads and writes nothing; the minutes the education screens sum move
 // once. Invented values only.
+import 'dart:io';
+
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hive_ce/hive.dart';
 import 'package:lifeos/application/story/kinds/study_kind.dart';
 import 'package:lifeos/application/story/kinds/study_story_port.dart';
 import 'package:lifeos/application/story/story_commit.dart';
 import 'package:lifeos/application/story/story_kinds.dart';
 import 'package:lifeos/core/services/account_switch_barrier.dart';
+import 'package:lifeos/core/security/encrypted_box_opener.dart';
 import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/repositories/journaled_transaction.dart';
 import 'package:lifeos/data/repositories/write/owned_gate_write.dart';
@@ -387,6 +392,185 @@ void main() {
     expect(r.status, WriteStatus.failed);
     expect(await logs(), isEmpty);
     expect(await journal(), isEmpty);
+  });
+
+  group('review round 1, write path', () {
+    Future<dynamic> again(StripItem saved, String journalId) {
+      final key = journalId.substring(2);
+      return kind.writer.write(
+        saved.proposal,
+        KindWriteContext(
+          ownerRef: owner(),
+          key: key,
+          recordId: 'study:$key',
+          source: WriteSource.ui,
+          occurredAt: now,
+          gate: gate,
+        ),
+      );
+    }
+
+    Future<void> deleteCourse(String id) =>
+        (db.update(db.courses)..where((t) => t.id.equals(id))).write(
+          CoursesCompanion(deletedAt: Value(now)),
+        );
+
+    Future<dynamic> replace(String logId, {String key = 'story:in-1:x:1:r'}) =>
+        kind.writer.write(
+          item('studied Python for 50 minutes').proposal,
+          KindWriteContext(
+            ownerRef: owner(),
+            key: key,
+            recordId: logId,
+            source: WriteSource.ui,
+            occurredAt: now,
+            gate: gate,
+            op: WriteOp.update,
+            replaces: logId,
+          ),
+        );
+
+    test('a retry after a new course: an older course of that name made '
+        'since does not turn it into a second session', () async {
+      final saved = await commit().choose(
+        item('studied Python for 45 minutes'),
+        ownerRefNow: owner(),
+      );
+      final j = (await journal()).single;
+      await db
+          .into(db.courses)
+          .insert(
+            CoursesCompanion.insert(
+              id: 'course-older',
+              name: 'Python',
+              type: 'online',
+              startDate: '2026-01-01',
+              createdAt: DateTime(2026),
+              updatedAt: now,
+              ownerRef: Value(owner()),
+            ),
+          );
+      final r = await again(saved, j.journalId);
+      expect(r.status, StoryWriteStatus.duplicate);
+      expect(r.journalId, j.journalId);
+      expect(await logs(), hasLength(1));
+      expect(await journal(), hasLength(1));
+      expect(await minutes(), 45);
+    });
+
+    test('a retry after a session on an own course that was deleted since '
+        'makes no new course', () async {
+      final id = await ownCourse('Python');
+      final saved = await commit().choose(
+        item('studied Python for 45 minutes'),
+        ownerRefNow: owner(),
+      );
+      final j = (await journal()).single;
+      expect(j.kind, Kinds042.studyLog);
+      await deleteCourse(id);
+      final r = await again(saved, j.journalId);
+      expect(r.status, StoryWriteStatus.duplicate);
+      expect(r.journalId, j.journalId);
+      expect(await courses(), hasLength(1));
+      expect(await logs(), hasLength(1));
+      expect(await journal(), hasLength(1));
+    });
+
+    test(
+      'replace of a session whose course was deleted: nothing written',
+      () async {
+        final id = await ownCourse('Python');
+        await StudyLogService(
+          db,
+        ).logStudy(minutes: 45, courseId: id, date: now);
+        final old = (await logs()).single;
+        await deleteCourse(id);
+        final before = (await journal()).length;
+        final r = await replace(old.id);
+        expect(r.status, StoryWriteStatus.failed);
+        expect((await logs()).single.minutesStudied, 45);
+        expect(await journal(), hasLength(before));
+      },
+    );
+
+    test('replace of a deleted session: nothing written', () async {
+      final id = await ownCourse('Python');
+      await StudyLogService(db).logStudy(minutes: 45, courseId: id, date: now);
+      final old = (await logs()).single;
+      await (db.update(db.studyDailyLogs)..where((t) => t.id.equals(old.id)))
+          .write(StudyDailyLogsCompanion(deletedAt: Value(now)));
+      final before = (await journal()).length;
+      final r = await replace(old.id);
+      expect(r.status, StoryWriteStatus.failed);
+      expect((await logs()).single.minutesStudied, 45);
+      expect(await journal(), hasLength(before));
+    });
+
+    test('replace of another owner\'s session: nothing written', () async {
+      ScopeService.setCurrentUserId('synthetic-b');
+      final id = await ownCourse('Python');
+      await StudyLogService(db).logStudy(minutes: 45, courseId: id, date: now);
+      final theirs = (await logs()).single;
+      ScopeService.setCurrentUserId('synthetic-a');
+      final before = (await journal()).length;
+      final r = await replace(theirs.id);
+      expect(r.status, isNot(StoryWriteStatus.applied));
+      expect((await logs()).single.minutesStudied, 45);
+      expect(await journal(), hasLength(before));
+    });
+
+    test('the minutes are read with the owner taken, not the scope of the '
+        'moment', () async {
+      final aScope = ScopeService.currentScope();
+      final a = owner();
+      await commit().choose(
+        item('studied Python for 45 minutes'),
+        ownerRefNow: a,
+      );
+      ScopeService.setCurrentUserId('synthetic-b');
+      final held = GateStudyStoryPort(
+        db,
+        scope: () => aScope,
+        clock: () => now,
+      );
+      expect(await held.minutesOn(a, today), {'min': 45});
+      expect(await port.minutesOn(a, today), isEmpty);
+    });
+  });
+
+  group('the device guest', () {
+    late Directory dir;
+    final key = List<int>.generate(32, (i) => i + 3);
+    setUp(() async {
+      dir = await Directory.systemTemp.createTemp('lifeos_l2_074_');
+      EncryptedBoxOpener.debugCipherProvider = () async => HiveAesCipher(key);
+      ScopeService.setCurrentUserId(null);
+      await HiveService.initForTesting(dir.path, cipher: HiveAesCipher(key));
+      await HiveService.writeAppMeta({'schemaVersion': 1});
+    });
+    tearDown(() async {
+      EncryptedBoxOpener.debugCipherProvider = null;
+      await Hive.close();
+      HiveService.debugResetInitializedForTesting();
+      await dir.delete(recursive: true);
+    });
+
+    test('the guest\'s course and session carry no named owner; its journal '
+        'row says guest; undo takes both back', () async {
+      final saved = await commit().choose(
+        item('studied Python for 45 minutes'),
+        ownerRefNow: owner(),
+      );
+      expect(saved.state, StripItemState.saved);
+      expect((await courses()).single.ownerRef, '');
+      expect(await minutes(), 45);
+      final j = (await journal()).single;
+      expect((j.kind, j.ownerRef), (kStudyCourseStartKind, 'guest'));
+      final undone = await commit().undo(saved, ownerRefNow: owner());
+      expect(undone.state, StripItemState.undone);
+      expect(await courses(), isEmpty);
+      expect(await logs(), isEmpty);
+    });
   });
 
   test('an undo after a later session of the course is refused', () async {

@@ -94,6 +94,16 @@ class StudyStoryWrites {
         _db.studyDailyLogs,
       )..where((t) => t.date.equals(day) & t.deletedAt.isNull())).get();
 
+  /// The minutes of the owner's sessions of [day], as the education screens
+  /// sum them (sessions not deleted), read with the owner taken once.
+  Future<int> minutesOn(OwnerAtWrite owner, String day) async {
+    var n = 0;
+    for (final l in await sessionsOn(owner, day)) {
+      n += l.minutesStudied;
+    }
+    return n;
+  }
+
   /// The update of a saved session's minutes and day ([w.replaces]).
   Future<WriteResult> updateSession(
     StudyStoryWrite w, {
@@ -107,6 +117,19 @@ class StudyStoryWrites {
       kind: Kinds042.studyLog,
       recordId: id,
       body: () async {
+        // Only a session of the owner on a course the owner still has: a
+        // session of a deleted course is not brought back by a story.
+        final log =
+            await (selectOf(_db, w.owner, _db.studyDailyLogs)
+                  ..where((t) => t.id.equals(id) & t.deletedAt.isNull()))
+                .getSingleOrNull();
+        if (log == null) throw const _Refused('gone');
+        final course =
+            await (selectOf(_db, w.owner, _db.courses)..where(
+                  (t) => t.id.equals(log.courseId) & t.deletedAt.isNull(),
+                ))
+                .getSingleOrNull();
+        if (course == null) throw const _Refused('gone');
         final n =
             await (updateOf(
               _db,
@@ -139,6 +162,23 @@ class StudyStoryWrites {
     final owner = w.owner;
     final courseId = studyCourseIdOf(w.storyRecordId);
     final logId = studyLogIdOf(w.storyRecordId);
+    // An earlier try of this item that was applied is answered as itself:
+    // the kind and record follow the session it wrote, never what the
+    // courses look like now (a course of that name made or deleted since).
+    final earlier = await (selectOf(
+      _db,
+      owner,
+      _db.studyDailyLogs,
+    )..where((t) => t.id.equals(logId))).getSingleOrNull();
+    if (earlier != null) {
+      final started = earlier.courseId == courseId;
+      return _run(
+        w,
+        kind: started ? kStudyCourseStartKind : Kinds042.studyLog,
+        recordId: started ? courseId : logId,
+        body: () async => throw const _Refused('exists'),
+      );
+    }
     final found = await courseNamed(owner, nameKey, keyOf);
     // The course this item made itself on an earlier try stays the same
     // record, so the gate answers the same key with the same journal row.
