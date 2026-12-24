@@ -286,9 +286,32 @@ void main() {
         ("my dad's blood pressure 160/95", 'en'),
         ('my pulse used to be 90', 'en'),
         ('blood pressure between 120 and 130', 'en'),
+        // review round 1
+        ('senin nabzın 92', 'tr'),
+        ('nabzın 88', 'tr'),
+        ('nabzımız 80', 'tr'),
+        ('komşumun tansiyonu 150/95', 'tr'),
+        ('mehmetin nabzı 96', 'tr'),
+        ('nabzım için 25 aldım', 'tr'),
+        ('took 50 for my heart rate', 'en'),
+        ("nabız saati aldım 200'e", 'tr'),
+        ('her pulse 80', 'en'),
       ]) {
         expect(items(t, lang: l), isEmpty, reason: t);
       }
+    });
+
+    test('another person of an earlier part reaches a later one; own words '
+        'after it still count (review round 1)', () {
+      expect(
+        items('Annemi doktora götürdüm. Çok bekledik. Tansiyonu 150/95 çıktı.'),
+        isEmpty,
+      );
+      expect(only('her sabah nabzım 60').quantity, const Quantity(60, 'bpm'));
+      final p = only('dun aksam tansiyonum 125/82');
+      expect((p.upperValue?.value, p.lowerValue?.value), (125, 82));
+      final dot = only('Tansiyonum 120/80.');
+      expect((dot.upperValue?.value, dot.lowerValue?.value), (120, 80));
     });
 
     test('a goal or another person reaches the next segment of the part', () {

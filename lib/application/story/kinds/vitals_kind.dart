@@ -135,7 +135,7 @@ final _metricWords = <(VitalsMetric, RegExp)>[
   (
     VitalsMetric.pulse,
     _words(
-      'nab[ıi]z(?:[ıi]m)?|nabz[ıi](?:m|m[ıi]|n|m[ıi]z)?|'
+      'nab[ıi]z(?:[ıi]m)?|nabz[ıi](?:m|m[ıi])?|'
       'kalp (?:at[ıi]ş[ıi]m?|atis[ıi]m?|h[ıi]z[ıi]m?|ritmim)|'
       'pulse|heart ?rate|heartbeat',
     ),
@@ -161,7 +161,7 @@ final _plan = _words(
   'plan[$_l]*|wants?|wanted|wanna|goal|target|aim(?:ing)?|hope|hoping|will|'
   'going to|gonna|should|would like|wish|reach|get to|need to|try(?:ing)? to|'
   'ideal[$_l]*|normal[$_l]*|keşke|keske|lazım|lazim|gerek[$_l]*|indir[$_l]*|'
-  'düşür[$_l]*|dusur[$_l]*|olsa[$_l]*|olursa[$_l]*|[$_l]+(?:sem|sam)|if|'
+  'düşür[$_l]*|dusur[$_l]*|olsa[$_l]*|olursa[$_l]*|(?!aksam)[$_l]+(?:sem|sam)|if|'
   'ideally|must|might|shall|have to|umar[$_l]*|inşallah|insallah|olur|'
   'olacak[$_l]*|'
   // a limit or a range is no reading: "130'un altında", "below 140"
@@ -200,7 +200,11 @@ final _others = _words(
   'anneannem[$_l]*|babaannem[$_l]*|teyzem[$_l]*|amcam[$_l]*|dayım[$_l]*|'
   'dayim[$_l]*|halam[$_l]*|yeğenim[$_l]*|yegenim[$_l]*|kuzenim[$_l]*|'
   'sevgilim[$_l]*|eniştem[$_l]*|yengem[$_l]*|hasta[$_l]*|biz|bizim|'
-  'he|she|they|we|you|his|her|their|your|mom|mum|dad|grandpa|grandma|'
+  'sen|senin|siz|sizin|'
+  // another one's reading in the genitive: "komşumun tansiyonu"
+  '[$_l]+n?[ıiuü]n (?:tansiyonu|nabz[ıi]|kan bas[ıi]nc[ıi]|kalp h[ıi]z[ıi])|'
+  'he|she|they|we|you|his|her (?:pulse|heart|blood|bp|resting)|their|your|'
+  'mom|mum|dad|grandpa|grandma|'
   'patient[$_l]*|the (?:dog|cat|baby|kid|child|boy|girl|puppy)|'
   '(?:my|our) (?:son|daughter|wife|husband|mother|mom|mum|father|dad|'
   'brother|sister|friend|kids?|child|baby|dog|cat|partner|boyfriend|'
@@ -240,6 +244,8 @@ final _negation = _words(
 final _notVitals = RegExp(
   '${_words('mg|miligram[$_l]*|mcg|µg|ml|ilaç[$_l]*|ilac[$_l]*|hap[$_l]*|'
   'tablet[$_l]*|doz[$_l]*|dose[$_l]*|dosage|pills?|medication[$_l]*|'
+  'aldım|aldim|içtim|ictim|took|takes?|taken|taking|bought|blockers?|'
+  'aleti|ölçer[$_l]*|olcer[$_l]*|cihaz[$_l]*|'
   'medicine[$_l]*|drugs?|iğne[$_l]*|igne[$_l]*|injection[$_l]*|'
   'ins[üu]lin[$_l]*|units?|ünite[$_l]*|reçete[$_l]*|recete[$_l]*|'
   'prescri[$_l]*|kutu[$_l]*|tl|lira|usd|eur|euro|dollars?|'
@@ -265,7 +271,7 @@ const _unitAlt =
 final _pair = RegExp(
   '(?<![\\d.,/$_l])(\\d{1,3})\\s*'
   '(?:[/\\\\-]\\s*|[\'’]\\s*y?[ea](?![$_l])\\s*|\\s+(?:over|üzerine)\\s+|\\s+)'
-  '(\\d{1,3})(?![\\d.,/])(?:\\s*($_unitAlt))?',
+  '(\\d{1,3})(?![\\d/]|[.,]\\d)(?:\\s*($_unitAlt))?',
   caseSensitive: false,
 );
 
@@ -375,11 +381,12 @@ bool _carries(String seg) =>
 
 bool _carriedInto(int index, StoryContext ctx) {
   if (index <= 0 || index > ctx.parts.length) return false;
-  final segs = splitCaptureSegments(
-    ctx.parts[index - 1].text,
-    englishAnd: true,
-  );
-  return segs.isNotEmpty && segs.any(_carries);
+  // Every earlier part: "Annemi götürdüm. Çok bekledik. Tansiyonu 150/95."
+  for (var i = index - 1; i >= 0; i--) {
+    final segs = splitCaptureSegments(ctx.parts[i].text, englishAnd: true);
+    if (segs.any(_carries)) return true;
+  }
+  return false;
 }
 
 final _ownMarker = _words(
