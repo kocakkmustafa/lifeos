@@ -36,6 +36,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   @override
   void initState() {
     super.initState();
+    // L2-164: a question handed over by the assistant stands in the field.
+    _controller.text = ref.read(searchQueryProvider);
     Future.microtask(() {
       HiveService.appendLog({
         'level': 'info',

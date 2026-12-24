@@ -27,6 +27,9 @@ import WatchConnectivity
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "WatchIntentBridge") {
       WatchIntentBridge.register(with: registrar)
     }
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "AssistantIntentBridge") {
+      AssistantIntentBridge.register(with: registrar)
+    }
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "BackupExclusionBridge") {
       BackupExclusionBridge.register(with: registrar)
     }
@@ -376,6 +379,105 @@ private final class WatchIntentBridge: NSObject, FlutterPlugin, WCSessionDelegat
   }
 }
 
+/// L2-164: Siri and Shortcuts hand words to save or a memory question to
+/// Dart (`intent` on `lifeos.assistant`) as `{id, text, owner, kind,
+/// unlocked}`. The owner is the tag the app keeps in the shared store (the
+/// widget's); Dart refuses another owner's. An intent waits here until Dart
+/// said `ready`, which it does only while its release switch is on; a few at
+/// most, kept in memory only. Nothing is saved or answered on this side.
+private final class AssistantIntentBridge: NSObject, FlutterPlugin {
+  private let channel: FlutterMethodChannel
+  private var ready = false
+  private static weak var current: AssistantIntentBridge?
+  private static var pending: [[String: Any]] = []
+  private static let groupId = "group.com.mustafakaankocak.lifeos"
+
+  static func register(with registrar: FlutterPluginRegistrar) {
+    let channel = FlutterMethodChannel(
+      name: "lifeos.assistant", binaryMessenger: registrar.messenger())
+    let instance = AssistantIntentBridge(channel: channel)
+    registrar.addMethodCallDelegate(instance, channel: channel)
+    current = instance
+  }
+
+  private init(channel: FlutterMethodChannel) {
+    self.channel = channel
+    super.init()
+  }
+
+  func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
+    guard call.method == "ready" else {
+      result(FlutterMethodNotImplemented)
+      return
+    }
+    ready = true
+    let queued = Self.pending
+    Self.pending = []
+    queued.forEach { deliver($0) }
+    result(nil)
+  }
+
+  private func deliver(_ args: [String: Any]) {
+    channel.invokeMethod("intent", arguments: args)
+  }
+
+  static func hand(text: String, kind: String) {
+    let owner = UserDefaults(suiteName: groupId)?.string(forKey: "owner") ?? ""
+    let args: [String: Any] = [
+      "id": UUID().uuidString,
+      "text": text,
+      "owner": owner,
+      "kind": kind,
+      "unlocked": UIApplication.shared.isProtectedDataAvailable,
+    ]
+    if let bridge = current, bridge.ready {
+      bridge.deliver(args)
+    } else if pending.count < 4 {
+      pending.append(args)
+    }
+  }
+}
+
+/// L2-164: "Save to LifeOS". The words go to the chat's text box; only the
+/// chat's confirm writes. Needs the owner's save permission in Settings.
+@available(iOS 16.0, *)
+struct SaveToLifeOSIntent: AppIntent {
+  static var title = LocalizedStringResource("SaveIntentTitle", table: "InfoPlist")
+  static var description = IntentDescription(
+    LocalizedStringResource("SaveIntentDescription", table: "InfoPlist"))
+  static var openAppWhenRun = true
+  static var authenticationPolicy = IntentAuthenticationPolicy.requiresAuthentication
+
+  @Parameter(title: LocalizedStringResource("SaveIntentText", table: "InfoPlist"))
+  var text: String
+
+  @MainActor
+  func perform() async throws -> some IntentResult {
+    AssistantIntentBridge.hand(text: text, kind: "save")
+    return .result()
+  }
+}
+
+/// L2-164: "Ask LifeOS". A memory question, answered in the app only with
+/// proof; never while the phone is locked. Needs its own permission.
+@available(iOS 16.0, *)
+struct AskLifeOSMemoryIntent: AppIntent {
+  static var title = LocalizedStringResource("AskIntentTitle", table: "InfoPlist")
+  static var description = IntentDescription(
+    LocalizedStringResource("AskIntentDescription", table: "InfoPlist"))
+  static var openAppWhenRun = true
+  static var authenticationPolicy = IntentAuthenticationPolicy.requiresAuthentication
+
+  @Parameter(title: LocalizedStringResource("AskIntentQuestion", table: "InfoPlist"))
+  var question: String
+
+  @MainActor
+  func perform() async throws -> some IntentResult {
+    AssistantIntentBridge.hand(text: question, kind: "memory")
+    return .result()
+  }
+}
+
 /// FK7: Kısayollar ve Siri "Anlat" eylemi. Uygulamayı açar ve widget ile aynı
 /// yoldan Bugün'ü mikrofonla başlatır (kilit açıkken); hiçbir şey kaydetmez.
 /// Başlık ve açıklama `InfoPlist.strings` tablosundan yerelleşir.
@@ -404,6 +506,22 @@ struct LifeOSAppShortcuts: AppShortcutsProvider {
       ],
       shortTitle: LocalizedStringResource("TellIntentShortTitle", table: "InfoPlist"),
       systemImageName: "mic.fill")
+    AppShortcut(
+      intent: SaveToLifeOSIntent(),
+      phrases: [
+        "Save to \(.applicationName)",
+        "\(.applicationName) kaydet",
+      ],
+      shortTitle: LocalizedStringResource("SaveIntentShortTitle", table: "InfoPlist"),
+      systemImageName: "square.and.pencil")
+    AppShortcut(
+      intent: AskLifeOSMemoryIntent(),
+      phrases: [
+        "Ask \(.applicationName)",
+        "\(.applicationName) sor",
+      ],
+      shortTitle: LocalizedStringResource("AskIntentShortTitle", table: "InfoPlist"),
+      systemImageName: "questionmark.bubble")
   }
 }
 

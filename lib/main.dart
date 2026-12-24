@@ -37,6 +37,7 @@ import 'package:lifeos/app/di/health_integration_providers.dart';
 import 'package:lifeos/app/di/home_widget_providers.dart';
 import 'package:lifeos/features/today/domain/quick_capture_launch.dart';
 import 'package:lifeos/app/watch_intent_binding.dart';
+import 'package:lifeos/app/assistant_intent_binding.dart';
 import 'package:lifeos/features/today/domain/shared_capture_inbox.dart';
 import 'package:lifeos/features/today/domain/receipt_scan_service.dart';
 import 'package:lifeos/features/today/integrations/receipt_scan_platform.dart';
@@ -260,6 +261,12 @@ Future<void> main() async {
     );
     _listenQuickCapture(container);
     bindWatchIntents(container, openChat: _openChat);
+    bindAssistantIntents(
+      container,
+      openChat: _openChat,
+      openSearch: () => unawaited(router.push<void>('/search')),
+      openSettings: () => unawaited(router.push<void>('/settings')),
+    );
     _listenSharedCapture(container);
 
     // Do not retain an erased logger or create a new one mid-wipe.
