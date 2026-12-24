@@ -8642,7 +8642,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String healthConnectBody(String source) {
-    return '从 $source 读取你允许的步数、睡眠、心率和训练数据。可在设备健康设置中控制访问权限。';
+    return '从 $source 读取你允许的步数、睡眠和训练数据。可在设备健康设置中控制访问权限。';
   }
 
   @override
@@ -25124,7 +25124,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String healthConnectBody(String source) {
-    return '从 $source 读取你允许的步数、睡眠、心率和训练数据。可在设备健康设置中控制访问权限。';
+    return '从 $source 读取你允许的步数、睡眠和训练数据。可在设备健康设置中控制访问权限。';
   }
 
   @override

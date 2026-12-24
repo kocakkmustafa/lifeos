@@ -4627,7 +4627,7 @@
   "twinStateDormant": "Jestem tutaj, poczekam. Wróć, gdy będziesz gotowy.",
   "twinLabel": "TWÓJ CYFROWY BLIŹNIAK",
   "healthConnectTitle": "Połącz dane zdrowotne",
-  "healthConnectBody": "Odczytuj dozwolone przez Ciebie kroki, sen, tętno i treningi z {source}. Kontrolujesz dostęp w ustawieniach zdrowia na urządzeniu.",
+  "healthConnectBody": "Odczytuj dozwolone przez Ciebie kroki, sen i treningi z {source}. Kontrolujesz dostęp w ustawieniach zdrowia na urządzeniu.",
   "healthConnectCta": "Połącz",
   "healthConnectConnected": "Połączono",
   "healthConnectAppleRequestCompleted": "Żądanie dostępu zakończone",

@@ -3601,7 +3601,7 @@
   "twinStateDormant": "Buradayım, beklerim. Hazır olduğunda dönersin.",
   "twinLabel": "İKİNCİ BENLİĞİN",
   "healthConnectTitle": "Sağlık verilerini bağla",
-  "healthConnectBody": "{source} üzerinden izin verdiğin adım, uyku, kalp atışı ve antrenman verilerini oku. Erişimi cihazının sağlık ayarlarından yönetebilirsin.",
+  "healthConnectBody": "{source} üzerinden izin verdiğin adım, uyku ve antrenman verilerini oku. Erişimi cihazının sağlık ayarlarından yönetebilirsin.",
   "@healthConnectBody": {
     "placeholders": {
       "source": {

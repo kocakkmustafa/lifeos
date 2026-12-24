@@ -8922,7 +8922,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String healthConnectBody(String source) {
-    return 'اقرأ ما تسمح به من بيانات الخطوات والنوم والنبض والتمارين من $source. تتحكّم في الوصول من إعدادات الصحة على جهازك.';
+    return 'اقرأ ما تسمح به من بيانات الخطوات والنوم والتمارين من $source. تتحكّم في الوصول من إعدادات الصحة على جهازك.';
   }
 
   @override

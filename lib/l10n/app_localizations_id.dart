@@ -8981,7 +8981,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String healthConnectBody(String source) {
-    return 'Baca langkah, tidur, detak jantung, dan latihan yang Anda izinkan dari $source. Anda mengendalikan akses di pengaturan kesehatan perangkat.';
+    return 'Baca langkah, tidur, dan latihan yang Anda izinkan dari $source. Anda mengendalikan akses di pengaturan kesehatan perangkat.';
   }
 
   @override

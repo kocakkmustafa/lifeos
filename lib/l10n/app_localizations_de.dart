@@ -9022,7 +9022,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String healthConnectBody(String source) {
-    return 'Lies die von dir freigegebenen Schritte, Schlaf-, Herzfrequenz- und Trainingsdaten aus $source. Du steuerst den Zugriff in den Gesundheitseinstellungen deines Geräts.';
+    return 'Lies die von dir freigegebenen Schritte, Schlaf- und Trainingsdaten aus $source. Du steuerst den Zugriff in den Gesundheitseinstellungen deines Geräts.';
   }
 
   @override

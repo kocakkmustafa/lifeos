@@ -16096,7 +16096,7 @@ abstract class AppLocalizations {
   /// No description provided for @healthConnectBody.
   ///
   /// In en, this message translates to:
-  /// **'Read the steps, sleep, heart rate and workouts you allow from {source}. You control access in your device\'s health settings.'**
+  /// **'Read the steps, sleep and workouts you allow from {source}. You control access in your device\'s health settings.'**
   String healthConnectBody(String source);
 
   /// No description provided for @healthConnectCta.

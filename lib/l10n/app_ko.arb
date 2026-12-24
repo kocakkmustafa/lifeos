@@ -3602,7 +3602,7 @@
   "twinStateDormant": "여기에서 기다릴게요. 준비되면 돌아오세요.",
   "twinLabel": "나의 트윈",
   "healthConnectTitle": "건강 데이터 연결",
-  "healthConnectBody": "{source}에서 허용한 걸음 수, 수면, 심박수 및 운동 데이터를 읽습니다. 기기의 건강 설정에서 접근을 관리할 수 있습니다.",
+  "healthConnectBody": "{source}에서 허용한 걸음 수, 수면 및 운동 데이터를 읽습니다. 기기의 건강 설정에서 접근을 관리할 수 있습니다.",
   "@healthConnectBody": {
     "placeholders": {
       "source": {

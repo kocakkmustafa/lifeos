@@ -20,7 +20,23 @@ const _shortcutKeys = {
 };
 
 void main() {
-  for (final locale in ['en', 'tr']) {
+  // Every language the app ships has its own purpose texts (L2-178).
+  for (final locale in [
+    'en',
+    'tr',
+    'de',
+    'fr',
+    'es-419',
+    'pt-BR',
+    'it',
+    'pl',
+    'id',
+    'ja',
+    'ko',
+    'zh-Hans',
+    'hi',
+    'ar',
+  ]) {
     test('native permission keys are complete and non-empty ($locale)', () {
       final source = File(
         'ios/Runner/$locale.lproj/InfoPlist.strings',
