@@ -137,8 +137,12 @@ create policy sync_sign_in on public.sync_root_claims as restrictive for all to 
   using ((select public.sync_sign_in_ok())) with check ((select public.sync_sign_in_ok()));
 create policy sync_sign_in on public.sync_access as restrictive for all to authenticated
   using ((select public.sync_sign_in_ok())) with check ((select public.sync_sign_in_ok()));
+-- CASE fixes the order: first whose row it is, then the sign-in. Without it the
+-- planner chooses which policy answers first, and the guard's own read of the
+-- table (sequence rule) would get another answer on another server version.
 create policy sync_sign_in on public.sync_recovery_wrappers as restrictive for all to authenticated
-  using (public.sync_sign_in_ok()) with check (public.sync_sign_in_ok());
+  using (case when auth.uid() = user_id then public.sync_sign_in_ok() else false end)
+  with check (case when auth.uid() = user_id then public.sync_sign_in_ok() else false end);
 create policy sync_stop on public.sync_access as restrictive for all to authenticated
   using ((select public.sync_open())) with check ((select public.sync_open()));
 
