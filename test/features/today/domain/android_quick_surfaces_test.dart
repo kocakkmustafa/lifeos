@@ -87,6 +87,33 @@ void main() {
     expect(kt, isNot(contains('requestDismissKeyguard')));
   });
 
+  test('a Tell launch opened again from recent apps is dropped first', () {
+    final kt = _read('$_kt/MainActivity.kt');
+    expect(
+      kt,
+      contains('import es.antonborri.home_widget.HomeWidgetLaunchIntent'),
+    );
+    final drop = kt.substring(kt.indexOf('private fun dropReplayedLink('));
+    final body = drop.substring(0, drop.indexOf('\n    }\n'));
+    expect(
+      body,
+      contains(
+        'val isQuickLink = intent.action == '
+        'HomeWidgetLaunchIntent.HOME_WIDGET_LAUNCH_ACTION\n'
+        '        if ((savedInstanceState != null || fromHistory) && '
+        'isQuickLink) {\n'
+        '            intent.action = Intent.ACTION_MAIN\n'
+        '            intent.data = null\n'
+        '        }',
+      ),
+    );
+    // It runs before Flutter (and home_widget) reads the intent.
+    expect(
+      kt.indexOf('dropReplayedLink(savedInstanceState)'),
+      lessThan(kt.indexOf('super.onCreate(savedInstanceState)')),
+    );
+  });
+
   group('app icon shortcut', () {
     final xml = _read('$_res/xml/lifeos_shortcuts.xml');
 
