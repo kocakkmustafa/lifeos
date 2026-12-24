@@ -247,6 +247,34 @@ void main() {
     expect(s.last.origin, isNull);
   });
 
+  test(
+    'Health Connect: the sleep session is asked and read as a session',
+    () async {
+      final hc = port(platform: HealthPlatform.healthConnect);
+      await hc.askAccess({HealthReadType.sleep});
+      expect(h.askedTypes, contains(HealthDataType.SLEEP_SESSION));
+      h.points = [
+        _point(
+          's',
+          HealthDataType.SLEEP_SESSION,
+          NumericHealthValue(numericValue: 420),
+        ),
+        _point(
+          'd',
+          HealthDataType.SLEEP_DEEP,
+          NumericHealthValue(numericValue: 60),
+        ),
+      ];
+      final s = await hc.samples(
+        HealthReadType.sleep,
+        DateTime(2026, 12, 18),
+        DateTime(2026, 12, 19),
+        owner: 'acct:a',
+      );
+      expect(s.map((x) => (x.id, x.session)), [('s', true), ('d', false)]);
+    },
+  );
+
   test('binding: the read asks the consent of its owner, the screen the '
       'active account; a withdrawal stops the next call', () async {
     final c = ProviderContainer(

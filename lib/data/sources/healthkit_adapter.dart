@@ -307,9 +307,19 @@ const _nightGap = Duration(hours: 4);
 /// whole day is left out until a later read, never written as a part (a
 /// day's total is one record, and a first write is never replaced).
 Map<String, int> _nights(List<HealthSample> s, {required DateTime readAt}) {
-  final list = [
+  final stages = [
     for (final x in s)
-      if (x.to.isAfter(x.from)) x,
+      if (!x.session && x.to.isAfter(x.from)) x,
+  ];
+  // A session counts whole only when none of the read stages lies inside
+  // it (a session without stages); else its stages count, never both.
+  bool hasStages(HealthSample session) => stages.any(
+    (x) => x.from.isBefore(session.to) && x.to.isAfter(session.from),
+  );
+  final list = [
+    ...stages,
+    for (final x in s)
+      if (x.session && x.to.isAfter(x.from) && !hasStages(x)) x,
   ]..sort((a, b) => a.from.compareTo(b.from));
   final out = <String, int>{};
   final held = <String>{};

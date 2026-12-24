@@ -24,6 +24,7 @@ class HealthSample {
     required this.to,
     this.value,
     this.origin,
+    this.session = false,
   });
 
   /// The platform's record id (stable over reads).
@@ -37,6 +38,10 @@ class HealthSample {
 
   /// App or device ("Watch"); shown, never used to decide.
   final String? origin;
+
+  /// A whole sleep session (Health Connect), not one of its stages: it
+  /// counts only when no asleep stage lies inside it.
+  final bool session;
 }
 
 /// [owner] in every call: the owner the data is read for (`ownerRef`); its
@@ -77,17 +82,25 @@ class HealthConsentMissing implements Exception {
   const HealthConsentMissing();
 }
 
-const _platformTypes = <HealthReadType, List<HealthDataType>>{
-  HealthReadType.steps: [HealthDataType.STEPS],
+/// The platform types per read type. Every one is covered by a read
+/// permission the app already declares (Android manifest: READ_STEPS,
+/// READ_SLEEP, READ_EXERCISE; a guard test holds it).
+Map<HealthReadType, List<HealthDataType>> healthPlatformTypes(
+  HealthPlatform? platform,
+) => {
+  HealthReadType.steps: const [HealthDataType.STEPS],
   // The Watch writes its stages (core, deep, REM) as their own types;
-  // overlaps are joined by the adapter.
+  // overlaps are joined by the adapter. Health Connect also has sessions
+  // without stages: the session is read too and counts only when no asleep
+  // stage lies inside it.
   HealthReadType.sleep: [
     HealthDataType.SLEEP_ASLEEP,
     HealthDataType.SLEEP_LIGHT,
     HealthDataType.SLEEP_DEEP,
     HealthDataType.SLEEP_REM,
+    if (platform == HealthPlatform.healthConnect) HealthDataType.SLEEP_SESSION,
   ],
-  HealthReadType.workout: [HealthDataType.WORKOUT],
+  HealthReadType.workout: const [HealthDataType.WORKOUT],
 };
 
 /// The port over the `health` package.
@@ -103,6 +116,8 @@ class PackageHealthReadPort implements HealthReadPort {
   final HealthPlatform? platform;
   final bool Function(String? owner) _consented;
   final Health _health;
+  late final Map<HealthReadType, List<HealthDataType>> _platformTypes =
+      healthPlatformTypes(platform);
   bool _configured = false;
 
   Future<Health> _ready(String? owner) async {
@@ -199,6 +214,7 @@ class PackageHealthReadPort implements HealthReadPort {
               ? (p.value as NumericHealthValue).numericValue
               : null,
           origin: p.sourceName.isEmpty ? null : p.sourceName,
+          session: p.type == HealthDataType.SLEEP_SESSION,
         ),
     ];
   }
