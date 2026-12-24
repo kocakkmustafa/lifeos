@@ -29025,6 +29025,42 @@ abstract class AppLocalizations {
   /// **'Snack'**
   String get storyMealSnack;
 
+  /// Story confirm strip: choice of body measure, weight.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight'**
+  String get storyBodyWeight;
+
+  /// Story confirm strip: choice of body measure, body fat percentage.
+  ///
+  /// In en, this message translates to:
+  /// **'Body fat'**
+  String get storyBodyFat;
+
+  /// Story confirm strip: choice of body measure, waist circumference.
+  ///
+  /// In en, this message translates to:
+  /// **'Waist'**
+  String get storyBodyWaist;
+
+  /// Story confirm strip: choice of body measure, hip circumference.
+  ///
+  /// In en, this message translates to:
+  /// **'Hips'**
+  String get storyBodyHips;
+
+  /// Story confirm strip: choice of body measure, chest circumference.
+  ///
+  /// In en, this message translates to:
+  /// **'Chest'**
+  String get storyBodyChest;
+
+  /// Story confirm strip: choice of body measure, neck circumference.
+  ///
+  /// In en, this message translates to:
+  /// **'Neck'**
+  String get storyBodyNeck;
+
   /// L2-151: source status row above the confirm strip.
   ///
   /// In en, this message translates to:

@@ -16071,6 +16071,24 @@ class AppLocalizationsJa extends AppLocalizations {
   String get storyMealSnack => '間食';
 
   @override
+  String get storyBodyWeight => '体重';
+
+  @override
+  String get storyBodyFat => '体脂肪率';
+
+  @override
+  String get storyBodyWaist => 'ウエスト';
+
+  @override
+  String get storyBodyHips => 'ヒップ';
+
+  @override
+  String get storyBodyChest => '胸囲';
+
+  @override
+  String get storyBodyNeck => '首回り';
+
+  @override
   String get srcStateNotConnected => '未接続';
 
   @override

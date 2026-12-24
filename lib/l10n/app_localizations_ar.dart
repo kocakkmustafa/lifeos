@@ -16578,6 +16578,24 @@ class AppLocalizationsAr extends AppLocalizations {
   String get storyMealSnack => 'وجبة خفيفة';
 
   @override
+  String get storyBodyWeight => 'الوزن';
+
+  @override
+  String get storyBodyFat => 'نسبة الدهون';
+
+  @override
+  String get storyBodyWaist => 'الخصر';
+
+  @override
+  String get storyBodyHips => 'الوركان';
+
+  @override
+  String get storyBodyChest => 'الصدر';
+
+  @override
+  String get storyBodyNeck => 'الرقبة';
+
+  @override
   String get srcStateNotConnected => 'غير متصل';
 
   @override
