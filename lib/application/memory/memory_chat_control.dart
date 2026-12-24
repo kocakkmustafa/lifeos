@@ -112,11 +112,27 @@ class MemoryChatControl {
         }
         if (!fact.isDerived) return _done(await _port.edit(fact.id, next));
         // A derived fact is made again from the records with its old words:
-        // it is forgotten, and the person's words stand as their own fact.
-        if (!await _port.forget(fact.id)) return _done(false);
+        // the person's words are written first as their own fact, then the
+        // derived one is forgotten. When the forget fails the own fact is
+        // taken back, so a failure leaves memory as it was.
+        final MemoryFact own;
         try {
-          await _port.addOwn(next, category: fact.category);
+          own = await _port.addOwn(next, category: fact.category);
         } on Object {
+          return const MemoryReply(MemoryReplyKind.failed);
+        }
+        var forgotten = false;
+        try {
+          forgotten = await _port.forget(fact.id);
+        } on Object {
+          forgotten = false;
+        }
+        if (!forgotten) {
+          try {
+            await _port.forget(own.id);
+          } on Object {
+            // The own fact stays visible on the memory screen.
+          }
           return const MemoryReply(MemoryReplyKind.failed);
         }
         return const MemoryReply(MemoryReplyKind.done);

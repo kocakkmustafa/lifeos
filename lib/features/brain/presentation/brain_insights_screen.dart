@@ -222,7 +222,11 @@ Future<void> _syncMentorMemory(
       for (final f in svc.all())
         if (f.isDerived) f.id,
     };
-    final changed = await svc.syncDerived(plan.derived, held: plan.held);
+    final changed = await svc.syncDerived(
+      plan.derived,
+      held: plan.held,
+      heldSensitive: plan.heldSensitive,
+    );
     // YENİ-61c: silmelerin 30 günlük süresi eşitleme sonunda da işler (günde
     // en çok bir kez; açılıştaki çağrı zaten koştuysa bu atlanır).
     unawaited(svc.purgeIfDue().then((_) {}, onError: (Object _) {}));

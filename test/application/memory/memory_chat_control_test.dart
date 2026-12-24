@@ -20,6 +20,10 @@ class FakeMemory implements MemoryControlPort {
   final categories = <String, bool>{};
   bool? learning;
   bool failWrites = false;
+
+  /// Ids whose forget fails (the rest of the store works).
+  final failForget = <String>{};
+  bool failAdd = false;
   int writes = 0;
 
   @override
@@ -31,7 +35,7 @@ class FakeMemory implements MemoryControlPort {
   @override
   Future<bool> forget(String id) async {
     final f = facts[id];
-    if (failWrites || f == null) return false;
+    if (failWrites || f == null || failForget.contains(id)) return false;
     writes++;
     facts[id] = f.copyWith(deleted: true);
     return true;
@@ -48,7 +52,7 @@ class FakeMemory implements MemoryControlPort {
 
   @override
   Future<MemoryFact> addOwn(String content, {String? category}) async {
-    if (failWrites) throw StateError('store');
+    if (failWrites || failAdd) throw StateError('store');
     writes++;
     final f = MemoryFact(
       id: 'own${facts.length}',
@@ -111,7 +115,22 @@ void main() {
         (p('forget that I live in Ankara') as ForgetMemory).target,
         'I live in Ankara',
       );
-      for (final s in ['unut gitsin', 'forget it', 'unut', 'bunu unut']) {
+      expect(
+        (p('forget: my old address') as ForgetMemory).target,
+        'my old address',
+      );
+      for (final s in [
+        'unut gitsin',
+        'forget it',
+        'unut',
+        'bunu unut',
+        // Ordinary sentences that end in "unut" or start with "forget".
+        'sağlık harcaması 200 TL unut',
+        'Toplantıyı unut',
+        'Forget the coffee, I had tea',
+        'forget about the meeting',
+        'Şunu unut: kahve?',
+      ]) {
         expect(p(s), isNull, reason: s);
       }
     });
@@ -124,6 +143,13 @@ void main() {
       final c = p('correct Ankara to Izmir') as CorrectMemory;
       expect((c.target, c.replacement), ('Ankara', 'Izmir'));
       expect(p('düzelt: Ankara -> Ankara'), isNull);
+      for (final s in [
+        'Correct, I paid 50 to Ali',
+        'Fix my budget to 500',
+        'Fix lunch with Ayşe',
+      ]) {
+        expect(p(s), isNull, reason: s);
+      }
       expect(p('düzelt'), isNull);
     });
 
@@ -142,6 +168,15 @@ void main() {
       expect(s('turn on memory').on, isTrue);
       // An unknown thing is not a switch.
       expect(p('arabamı hatırlama'), isNull);
+      // A question or a record word is no switch.
+      for (final s in [
+        'Hafızayı kapat?',
+        'stop learning?',
+        'sağlığımı hatırlama?',
+        'harcamalarımı kaydetme',
+      ]) {
+        expect(p(s), isNull, reason: s);
+      }
     });
 
     test('ordinary sentences are no command', () {
@@ -264,6 +299,36 @@ void main() {
         expect(shown.last.isDerived, isFalse);
       },
     );
+
+    test(
+      'a derived correction whose forget fails leaves memory as it was',
+      () async {
+        m.failForget.add('d');
+        final r = await c.handle(
+          const CorrectMemory('daha çok harcıyor', 'daha az harcıyor'),
+          confirmedId: 'd',
+        );
+        expect(r.kind, MemoryReplyKind.failed);
+        expect(m.facts['d']!.deleted, isFalse, reason: 'old fact not lost');
+        final shown = (await c.handle(const ShowMemory())).facts;
+        expect(
+          shown.map((f) => f.content),
+          isNot(contains('Uykusu az olan günlerde daha az harcıyor')),
+          reason: 'no half-written own fact in use',
+        );
+      },
+    );
+
+    test('a derived correction whose own fact cannot be written loses '
+        'nothing', () async {
+      m.failAdd = true;
+      final r = await c.handle(
+        const CorrectMemory('daha çok harcıyor', 'daha az harcıyor'),
+        confirmedId: 'd',
+      );
+      expect(r.kind, MemoryReplyKind.failed);
+      expect(m.facts['d']!.deleted, isFalse, reason: 'old fact not lost');
+    });
 
     test('switches go to the store; a failure is said', () async {
       await c.handle(const SwitchMemory(on: false, category: 'health'));

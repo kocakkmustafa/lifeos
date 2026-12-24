@@ -48,6 +48,8 @@ abstract final class MemoryCommandParser {
   static MemoryCommand? parse(String text) {
     final raw = text.trim();
     if (raw.isEmpty || raw.length > maxLength) return null;
+    // A question never changes memory; only "what do you know" is asked.
+    if (raw.endsWith('?')) return _show(raw);
     return _correct(raw) ?? _forget(raw) ?? _switch(raw) ?? _show(raw);
   }
 
@@ -73,9 +75,12 @@ abstract final class MemoryCommandParser {
   /// The target is cut from the raw text (its letters as the person wrote
   /// them), so it can be found among the facts.
   static final _forgetRe = RegExp(
+    // Only forms that name memory: a sentence that merely ends in "unut"
+    // ("toplantıyı unut") or starts with "forget" ("forget the coffee, I had
+    // tea") is no command.
     r'^(?:(?:şunu|sunu|bunu)\s+)?unut\s*[:,-]?\s+(.+)$'
-    r'|^(.+?)\s*[,:-]?\s+(?:bilgisini\s+|bunu\s+)?unut$'
-    r'|^forget\s+(?:that\s+|about\s+)?[:,-]?\s*(.+)$',
+    r'|^(.+?)\s+bilgisini\s+unut$'
+    r'|^forget\s*(?:that\s+|:\s*)(.+)$',
     caseSensitive: false,
     unicode: true,
   );
@@ -110,7 +115,8 @@ abstract final class MemoryCommandParser {
   static final _correctRe = RegExp(
     r'^(?:düzelt|duzelt|correct|fix)\s*[:,-]?\s+(.+?)\s*(?:->|→|=>)\s*(.+)$'
     r'|^(?:düzelt|duzelt)\s*[:,-]?\s+(.+?)\s+yerine\s+(.+)$'
-    r'|^(?:correct|fix)\s*[:,-]?\s+(.+?)\s+(?:to|with)\s+(.+)$',
+    // "Correct, I paid 50 to Ali" answers a question: no comma form here.
+    r'|^correct\s*:?\s+(.+?)\s+to\s+(.+)$',
     caseSensitive: false,
     unicode: true,
   );
@@ -150,7 +156,7 @@ abstract final class MemoryCommandParser {
   };
 
   static final _offRe = RegExp(
-    r'^(.+?) (hatirlama|ogrenme|kaydetme)$'
+    r'^(.+?) (hatirlama|ogrenme)$'
     r'|^(.+?) (hafizasini kapat|ogrenmeyi kapat)$'
     r'|^stop (remembering|learning) (about )?(.+)$'
     r'|^(do not|dont|don t) (remember|learn) (anything about )?(.+)$',

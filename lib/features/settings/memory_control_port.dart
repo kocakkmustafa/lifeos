@@ -26,8 +26,17 @@ class MemoryFactsControlPort implements MemoryControlPort {
   final Future<void> Function()? onChanged;
 
   Future<T> _changed<T>(T result) async {
-    await onChanged?.call();
+    await _notify();
     return result;
+  }
+
+  /// A refresh that fails does not turn a written change into a failure.
+  Future<void> _notify() async {
+    try {
+      await onChanged?.call();
+    } on Object {
+      // the screen reads the store again when it opens
+    }
   }
 
   @override
@@ -51,7 +60,7 @@ class MemoryFactsControlPort implements MemoryControlPort {
   Future<void> setCategory(String category, bool on) async {
     await MemoryCategoryPreferences.write(await _prefs(), category, on);
     if (!on) await _facts.removeDerivedWithSensitive(category);
-    await onChanged?.call();
+    await _notify();
   }
 
   /// All learning off: memory derives nothing new and leaves what it
@@ -59,6 +68,6 @@ class MemoryFactsControlPort implements MemoryControlPort {
   @override
   Future<void> setLearning(bool on) async {
     await MemoryLearningPreference.write(await _prefs(), on);
-    await onChanged?.call();
+    await _notify();
   }
 }

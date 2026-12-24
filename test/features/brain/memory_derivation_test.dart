@@ -419,7 +419,8 @@ void main() {
       _ins('study', 'mood', r: 0.75),
     ];
 
-    ({List<MemoryFact> derived, Set<String> held})? plan({
+    ({List<MemoryFact> derived, Set<String> held, Set<String> heldSensitive})?
+    plan({
       bool learning = true,
       Set<String> enabled = const {},
       Set<String> unanswered = const {},
@@ -472,6 +473,37 @@ void main() {
       final after = svc.all().firstWhere((f) => f.derivedKey == 'sleep__mood');
       expect(after.deleted, isFalse);
       expect(after.content, before.content);
+    });
+
+    test('a stored fact of an unanswered category stays when its insight '
+        'is gone', () async {
+      await svc.syncDerived(
+        _derive([_ins('sleep', 'mood'), _ins('study', 'mood', r: 0.75)]),
+      );
+      final p = plan(
+        unanswered: {'health', 'finance', 'relationships'},
+        insights: [_ins('study', 'mood', r: 0.75)],
+      )!;
+      await svc.syncDerived(
+        p.derived,
+        held: p.held,
+        heldSensitive: p.heldSensitive,
+      );
+      expect(
+        svc.all().map((f) => f.derivedKey),
+        containsAll(['sleep__mood', 'study__mood']),
+      );
+      // Answered: the same sync removes it (its insight is gone).
+      final q = plan(
+        enabled: {'health'},
+        insights: [_ins('study', 'mood', r: 0.75)],
+      )!;
+      await svc.syncDerived(
+        q.derived,
+        held: q.held,
+        heldSensitive: q.heldSensitive,
+      );
+      expect(svc.all().map((f) => f.derivedKey), ['study__mood']);
     });
 
     test('all learning off: no plan, so nothing is added or removed', () async {

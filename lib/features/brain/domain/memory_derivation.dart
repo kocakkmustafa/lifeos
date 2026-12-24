@@ -119,9 +119,11 @@ Set<String> heldInsightFactIds(
 /// L2-096: what one sync of the derived facts may do under the person's
 /// answers. Null = all learning is off: nothing is derived and nothing
 /// derived before is changed. Otherwise [derived] holds only facts of
-/// answered-yes categories and [held] the stored facts that wait for an
-/// answer (kept as they are).
-({List<MemoryFact> derived, Set<String> held})? planInsightFacts(
+/// answered-yes categories, [held] the stored facts whose insight waits for
+/// an answer and [heldSensitive] the unanswered categories: a stored fact
+/// marked with one of them is kept as it is even when its insight is gone.
+({List<MemoryFact> derived, Set<String> held, Set<String> heldSensitive})?
+planInsightFacts(
   List<CrossMetricInsight> insights, {
   required Map<String, LifeDomain> domains,
   required bool learning,
@@ -143,5 +145,6 @@ Set<String> heldInsightFactIds(
       unanswered: unanswered,
       enabledSensitive: enabledSensitive,
     ),
+    heldSensitive: unanswered,
   );
 }
