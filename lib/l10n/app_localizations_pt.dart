@@ -16905,26 +16905,25 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get srcErrSignRule =>
-      'Escolhe como este extrato mostra o dinheiro que sai: com um menos ou com um mais.';
+      'Escolha como este extrato mostra o dinheiro que sai: com um menos ou com um mais.';
 
   @override
-  String get srcErrCurrency => 'Escolhe a moeda deste extrato.';
+  String get srcErrCurrency => 'Escolha a moeda deste extrato.';
 
   @override
   String get srcErrEncrypted =>
-      'Este ficheiro está protegido por palavra-passe. Nada foi lido.';
+      'Este arquivo está protegido por senha. Nada foi lido.';
 
   @override
   String get srcErrNotStatement =>
-      'Este ficheiro não pôde ser lido como extrato. Nada mudou.';
+      'Este arquivo não pôde ser lido como extrato. Nada mudou.';
 
   @override
   String get srcErrNoTextPdf =>
       'Este PDF não tem texto, parece uma digitalização. Nada foi lido.';
 
   @override
-  String get srcErrTooLarge =>
-      'Este ficheiro é demasiado grande. Nada foi lido.';
+  String get srcErrTooLarge => 'Este arquivo é grande demais. Nada foi lido.';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
