@@ -242,6 +242,16 @@ class TrackerForms(unittest.TestCase):
         db.file(RULES_FILE)
         self.assertEqual(schema(db), before)
 
+    def test_a_policy_of_these_names_with_another_condition_stops_the_migration_unchanged(self):
+        db = self.database(until=BEFORE_RULES)
+        db.sql("create policy entries_select_own on public.user_entries for select to authenticated using (true);"
+               " create trigger trg_trackers_updated before update on public.trackers"
+               " for each row execute function public.set_updated_at()")
+        form = schema(db)
+        with self.assertRaisesRegex(replay.Failed, re.escape("another condition: entries_select_own on user_entries")):
+            db.migrate(after=BEFORE_RULES, until=RULES)
+        self.assertEqual(schema(db), form)
+
     def test_missing_values_of_the_fresh_form_get_the_column_default(self):
         db = self.database(until=BEFORE_JOIN)
         db.sql(f"insert into auth.users(id) values ('{USER}'); insert into public.trackers"
