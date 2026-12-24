@@ -99,6 +99,7 @@
     "kDevMode": {"file": "lib/core/services/premium_service.dart", "value": false, "why": "Would open every paid feature."},
     "captureFillsPastWeekday": {"file": "lib/domain/compute/quick_capture_past_weekday.dart", "value": true, "why": "A weekday said in the past form is the last such day, shown on the card before saving; false asks every weekday again."},
     "kSourceStrip": {"file": "lib/domain/sources/source_switch.dart", "value": false, "why": "Sources (health, files) in the confirm strip; off until the story slice and the write gate are in."},
+    "kImageTextReading": {"file": "lib/features/image_text/domain/image_text_switch.dart", "value": false, "why": "Reading the text of a picked photo on the phone (journal entry); off until the release step; Android says it is not available."},
     "kStorySlice": {"file": "lib/domain/story/story_switch.dart", "value": false, "why": "One story into records through the confirm strip and the write gate; off until the slice is proved."},
     "kRecordSearch": {"file": "lib/core/search/search_switch.dart", "value": false, "why": "One search over the records of every area and the memory on the search screen, and the view a hit opens; off until it is proved on a device."},
     "kMemoryChatCommands": {"file": "lib/domain/memory/memory_chat_switch.dart", "value": false, "why": "Show, forget and correct what memory learned, and stop learning, by a sentence in the chat; off until it is proved on a device."},
