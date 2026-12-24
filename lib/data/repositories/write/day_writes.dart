@@ -13,6 +13,7 @@ library;
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
+import 'package:lifeos/core/storage/owned_box.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/repositories/write/finance_gate_write.dart';
 import 'package:lifeos/data/repositories/write/owned_gate_write.dart';
@@ -22,8 +23,13 @@ import 'package:lifeos/data/write_families/families_044.dart';
 import 'package:lifeos/domain/write_gate/write_types.dart' show WriteOp;
 
 class DayWrites {
-  DayWrites(this._db);
+  DayWrites(this._db, {bool Function(String scope)? ownsBare})
+    : _ownsBare = ownsBare ?? OwnedBox.ownsBare;
   final AppDatabase _db;
+
+  /// Whether [scope] owns the rows without an owner column (the rule of
+  /// `OwnedRows.condition` for the archive tables, `daily_status` among them).
+  final bool Function(String scope) _ownsBare;
 
   static const _uuid = Uuid();
 
@@ -158,13 +164,17 @@ class DayWrites {
   }
 
   /// Marks [date] closed with [aligned] (one row per date on the device,
-  /// written by [owner]'s closure).
-  Future<void> closeDay(
+  /// written by [owner]'s closure). The table has no owner column: only the
+  /// owner of the rows without an owner writes it (the one who also reads
+  /// it); for anyone else nothing is written, no journal row, false. A
+  /// second closure of the same day replaces the first (undoable).
+  Future<bool> closeDay(
     OwnerAtWrite owner,
     String date,
     bool aligned,
     DateTime now,
   ) async {
+    if (!_ownsBare(owner.scope)) return false;
     await ownedGateWrite<void>(
       _db,
       kind: Kinds044.dailyStatus,
@@ -189,5 +199,6 @@ class DayWrites {
             );
       },
     );
+    return true;
   }
 }

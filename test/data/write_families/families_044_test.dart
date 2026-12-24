@@ -85,14 +85,17 @@ FinanceTransactionsCompanion _tx(String id) =>
 
 /// One write of each kind, owner [scope].
 Future<void> _writeAll(String scope) async {
-  final w = DayWrites(db);
+  final w = _w();
   final o = OwnerAtWrite(scope);
   await w.ensureDailyEntry(o, _day, _now, health: true);
-  await w.upsertAlignment(o, _day, 77, _now);
+  await w.upsertAlignment(o, _day, 77.25, _now);
   await w.closeDay(o, _day, true, _now);
   await w.upsertHealthDay(o, _day, (s) => _health(s));
   await w.insertFinanceTx(_owner(scope), _tx);
 }
+
+/// A owns the rows without an owner column (the day status) on this device.
+DayWrites _w() => DayWrites(db, ownsBare: (scope) => scope == _a);
 
 void main() {
   setUp(() {
@@ -120,18 +123,18 @@ void main() {
     for (final r in j) {
       for (final c in ['journal_id', 'kind', 'op', 'record_id', 'source']) {
         expect('${r[c]}'.contains(_secret), isFalse);
-        expect('${r[c]}'.contains('77'), isFalse);
+        expect('${r[c]}'.contains('77.25'), isFalse);
       }
     }
     final rows = await _rows('daily_alignment_logs');
     expect(rows.single['owner_ref'], _owner());
-    expect(rows.single['alignment_score'], 77);
+    expect(rows.single['alignment_score'], 77.25);
   });
 
   test('a second alignment of the day replaces the first (one row per '
       'owner and day); a second closure updates the day', () async {
     _bind();
-    final w = DayWrites(db);
+    final w = _w();
     final o = OwnerAtWrite(_a);
     await w.upsertAlignment(o, _day, 10, _now);
     final first = (await _rows('daily_alignment_logs')).single;
@@ -161,7 +164,7 @@ void main() {
           if (s == step) throw StateError('cut');
         },
       );
-      final w = DayWrites(db);
+      final w = _w();
       final o = OwnerAtWrite(_a);
       for (final write in <Future<Object?> Function()>[
         () => w.upsertAlignment(o, _day, 5, _now),
@@ -180,7 +183,7 @@ void main() {
   test('undo by the owner restores exactly; another owner is refused; a '
       'second undo is a duplicate', () async {
     final g = _bind();
-    final w = DayWrites(db);
+    final w = _w();
     final o = OwnerAtWrite(_a);
     await w.upsertAlignment(o, _day, 10, _now);
     await w.closeDay(o, _day, false, _now);
@@ -212,7 +215,7 @@ void main() {
         t: await _rows(t, "WHERE owner_ref = '${_owner()}'"),
     };
     ScopeService.setCurrentUserId(_b);
-    final w = DayWrites(db);
+    final w = _w();
     final o = OwnerAtWrite(_b);
     await w.ensureDailyEntry(o, _day, _now, education: true);
     await w.upsertAlignment(o, _day, 3, _now);
@@ -224,11 +227,24 @@ void main() {
     expect(j.skip(5).map((r) => r['owner_ref']), [_owner(_b), _owner(_b)]);
   });
 
+  test('a closure by an owner who does not own the day status of the device '
+      'writes nothing there and leaves no journal row', () async {
+    _bind();
+    final o = OwnerAtWrite(_a);
+    expect(await _w().closeDay(o, _day, true, _now), isTrue);
+    final status = await _rows('daily_status');
+    final j = await _journal();
+    ScopeService.setCurrentUserId(_b);
+    expect(await _w().closeDay(OwnerAtWrite(_b), _day, false, _now), isFalse);
+    expect(await _rows('daily_status'), status);
+    expect(await _journal(), j);
+  });
+
   test('the owner taken at the start holds when the account changes inside '
       'the write', () async {
     _bind();
     final o = OwnerAtWrite(_a);
-    await DayWrites(db).upsertHealthDay(o, _day, (s) {
+    await _w().upsertHealthDay(o, _day, (s) {
       ScopeService.setCurrentUserId(_b);
       return _health(s);
     });

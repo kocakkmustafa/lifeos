@@ -109,6 +109,9 @@ HealthDailyLogsCompanion _health(HealthDailyLogData? s, int water) =>
       updatedAt: _now,
     );
 
+/// A owns the rows without an owner column (the day status) on this device.
+DayWrites _w() => DayWrites(db, ownsBare: (scope) => scope == _a);
+
 void main() {
   late DriftJournaledWriter gate;
 
@@ -223,7 +226,7 @@ void main() {
     final o = OwnerAtWrite(_a);
 
     test('alignment', () async {
-      final w = DayWrites(db);
+      final w = _w();
       await w.upsertAlignment(o, _day, 10, _now);
       await expectGuard(
         'daily_alignment_logs',
@@ -235,7 +238,7 @@ void main() {
     });
 
     test('closure', () async {
-      final w = DayWrites(db);
+      final w = _w();
       await w.closeDay(o, _day, false, _now);
       await expectGuard(
         'daily_status',
@@ -245,7 +248,7 @@ void main() {
     });
 
     test('health row of the day', () async {
-      final w = DayWrites(db);
+      final w = _w();
       await w.upsertHealthDay(o, _day, (s) => _health(s, 100));
       await expectGuard(
         'health_daily_logs',
@@ -257,7 +260,7 @@ void main() {
     test(
       'day summary: a later row written after the undo target is kept',
       () async {
-        final w = DayWrites(db);
+        final w = _w();
         await w.ensureDailyEntry(o, _day, _now, health: true);
         final createId = await _lastJournalId();
         await db.customStatement(
