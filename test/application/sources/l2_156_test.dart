@@ -120,6 +120,9 @@ class _MoodKind extends MeasureKind implements KindDuplicates {
 
   @override
   bool sameProposal(Proposal a, Proposal b) => false;
+
+  @override
+  bool checksDoubles(MeasureType t) => true;
 }
 
 class _NoMovements implements ExpenseMovementPort {
