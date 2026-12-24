@@ -225,9 +225,20 @@ void main() {
     expect(h.confirmed, isTrue);
     expect(find.textContaining('Deleted'), findsOneWidget);
 
-    await t.tap(find.text('Undo'));
+    await t.tap(
+      find.descendant(of: find.byType(SnackBar), matching: find.text('Undo')),
+    );
     await t.pumpAndSettle();
     expect(h.calls, ['delete', 'undo:j-del']);
+
+    // After the snack bar the deleted record keeps its own undo.
+    ScaffoldMessenger.of(
+      t.element(find.byType(StoryHistoryScreen)),
+    ).hideCurrentSnackBar();
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('story_history_undo_expense:k1')));
+    await t.pumpAndSettle();
+    expect(h.calls, ['delete', 'undo:j-del', 'undo:j-del']);
   });
 
   testWidgets('the form corrects amount and note', (t) async {

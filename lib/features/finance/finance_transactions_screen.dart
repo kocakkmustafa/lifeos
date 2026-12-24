@@ -102,6 +102,12 @@ class _FinanceTransactionsScreenState
       child: ListView(
         padding: kFinPadding,
         children: [
+          // L2-080: the history also from the list, so a deleted story
+          // expense (no row here any more) can still be undone.
+          StoryHistoryEntry(
+            activeOwner: () =>
+                FinanceOwnerRefs.forScope(ScopeService.currentScope()),
+          ),
           Wrap(
             spacing: 8,
             runSpacing: 4,
