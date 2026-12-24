@@ -88,16 +88,18 @@ both budgets is refused by the database and by the function.
   Requests of a trial or a store test do not count against the 20 of a plan bought
   the same day.
 - **One trial per person.** When a trial request is admitted, a keyed hash of the
-  account's address (lower case, without a `+` part, without dots at gmail.com) and
-  of its Apple or Google sign-in is kept, with a keyed hash of the account as owner
-  (`ai_gateway_private.used_trials`, `docs/RECORD_RETENTION.md`). An address change
-  adds the new address; the removal of the account drops the owner and starts its
-  12 months; when every trial request of the account is put back, its rows go. A
-  living account never takes a row of another account, or of a removed one, inside
-  its 12 months. Any other account that matches, living or new, gets
-  `403 entitlement_required` instead of a second trial; an account that holds a row
-  of its own inside its period keeps its trial whatever its keys meet (an honest
-  address change, a newly linked sign-in), and a purchase works as for anybody.
+  account's address (lower case, without a `+` part unless the name begins with it,
+  without dots at gmail.com) and of its Apple or Google sign-in is kept, with a keyed
+  hash of the account as owner (`ai_gateway_private.used_trials`,
+  `docs/RECORD_RETENTION.md`). An address change adds the new address with the time of
+  the last trial request; the removal of the account drops the owner and starts its
+  12 months; when every trial request of the account is put back, its rows go, unless
+  its keys meet a row of another account inside its period. A living account never
+  takes a row of another account, or of a removed one, inside its 12 months. Any other
+  account that matches, living or new, gets `403 entitlement_required` instead of a
+  second trial; an account that holds a row of its own inside its period keeps its
+  trial whatever its keys meet (an honest address change, a newly linked sign-in), and
+  a purchase works as for anybody.
 - **Alarm.** `public.ai_gateway_budget_status()` (service role) returns the
   amounts and the notes. The gateway sends no message itself.
 - **Order.** The migration first, then the function: the older function works with
