@@ -6329,6 +6329,26 @@ class AppLocalizationsJa extends AppLocalizations {
   String get memoryAddedUndo => '取り消す';
 
   @override
+  String memoryProposalLine(String sentence) {
+    return 'メモリーに残しますか？$sentence';
+  }
+
+  @override
+  String get memoryProposalKeep => '残す';
+
+  @override
+  String get memoryProposalNo => 'いいえ';
+
+  @override
+  String get memoryFactPending => '提案中。残すまでメモリーには入りません';
+
+  @override
+  String get memoryFactUnsupported => '数値がもう裏付けていません · 使用していません';
+
+  @override
+  String get memoryFactKept => 'あなたの記録から学習 · 記憶にあります。ここで削除できます';
+
+  @override
   String get settingsMentorSaveButton => '話し方を選択';
 
   @override
@@ -16680,4 +16700,15 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get recordsPdfScriptNote =>
       '一部のテキストはこのPDFで描画できない文字を使っています。読みやすいZIPエクスポートにはそのまま入っています。';
+
+  @override
+  String searchTabRecords(int count) {
+    return '履歴（$count）';
+  }
+
+  @override
+  String get searchRecordGone => 'この記録はもう表示できません。';
+
+  @override
+  String get searchRecordRelated => '関連する記録';
 }

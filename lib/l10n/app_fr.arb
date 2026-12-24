@@ -2486,6 +2486,12 @@
   "onThisDayShowFeelings": "Montrer comment je me sentais ce jour-là",
   "memoryAddedLine": "Ajouté à la mémoire : {sentence}",
   "memoryAddedUndo": "Annuler",
+  "memoryProposalLine": "Garder en mémoire ? {sentence}",
+  "memoryProposalKeep": "Garder",
+  "memoryProposalNo": "Non",
+  "memoryFactPending": "Proposé, pas en mémoire tant que vous ne le gardez pas",
+  "memoryFactUnsupported": "Les chiffres ne le confirment plus · non utilisé",
+  "memoryFactKept": "Appris de vos entrées · en mémoire, vous pouvez l’effacer ici",
   "settingsMentorSaveButton": "Choisir un style",
   "settingsMentorSectionLabel": "PERSONNALITÉ DU MENTOR",
   "settingsMentorIntroQuote": "Choisissez un ton. Les exemples ci-dessous présentent chaque style.",
@@ -7074,5 +7080,8 @@
   "recordsPdfIncomplete": "Ces types n'ont pas pu être lus et ne sont pas dans ce fichier :",
   "recordsPdfYes": "oui",
   "recordsPdfNo": "non",
-  "recordsPdfScriptNote": "Certains textes utilisent une écriture que ce PDF ne peut pas afficher. L'export ZIP lisible les contient à l'identique."
+  "recordsPdfScriptNote": "Certains textes utilisent une écriture que ce PDF ne peut pas afficher. L'export ZIP lisible les contient à l'identique.",
+  "searchTabRecords": "Historique ({count})",
+  "searchRecordGone": "Cet enregistrement ne peut plus être affiché.",
+  "searchRecordRelated": "Enregistrements liés"
 }

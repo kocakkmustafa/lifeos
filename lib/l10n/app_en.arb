@@ -2913,6 +2913,19 @@
     }
   },
   "memoryAddedUndo": "Undo",
+  "memoryProposalLine": "Keep in memory? {sentence}",
+  "@memoryProposalLine": {
+    "placeholders": {
+      "sentence": {
+        "type": "String"
+      }
+    }
+  },
+  "memoryProposalKeep": "Keep",
+  "memoryProposalNo": "No",
+  "memoryFactPending": "Offered, not in memory until you keep it",
+  "memoryFactUnsupported": "The numbers no longer carry this · not used",
+  "memoryFactKept": "Learned from your records · in memory, you can erase it here",
   "settingsMentorSaveButton": "Select a style",
   "settingsMentorSectionLabel": "MENTOR PERSONA",
   "settingsMentorIntroQuote": "Choose a tone. The examples below show each style.",
@@ -8886,5 +8899,15 @@
   "recordsPdfIncomplete": "These kinds could not be read and are not in this file:",
   "recordsPdfYes": "yes",
   "recordsPdfNo": "no",
-  "recordsPdfScriptNote": "Some text uses a script this PDF cannot draw. The readable ZIP export holds it exactly."
+  "recordsPdfScriptNote": "Some text uses a script this PDF cannot draw. The readable ZIP export holds it exactly.",
+  "searchTabRecords": "History ({count})",
+  "@searchTabRecords": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchRecordGone": "This record can no longer be shown.",
+  "searchRecordRelated": "Related records"
 }

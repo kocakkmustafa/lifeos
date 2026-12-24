@@ -6480,6 +6480,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String get memoryAddedUndo => 'Undo';
 
   @override
+  String memoryProposalLine(String sentence) {
+    return 'Keep in memory? $sentence';
+  }
+
+  @override
+  String get memoryProposalKeep => 'Keep';
+
+  @override
+  String get memoryProposalNo => 'No';
+
+  @override
+  String get memoryFactPending => 'Offered, not in memory until you keep it';
+
+  @override
+  String get memoryFactUnsupported =>
+      'The numbers no longer carry this · not used';
+
+  @override
+  String get memoryFactKept =>
+      'Learned from your records · in memory, you can erase it here';
+
+  @override
   String get settingsMentorSaveButton => 'Select a style';
 
   @override
@@ -17188,4 +17210,15 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get recordsPdfScriptNote =>
       'Some text uses a script this PDF cannot draw. The readable ZIP export holds it exactly.';
+
+  @override
+  String searchTabRecords(int count) {
+    return 'History ($count)';
+  }
+
+  @override
+  String get searchRecordGone => 'This record can no longer be shown.';
+
+  @override
+  String get searchRecordRelated => 'Related records';
 }

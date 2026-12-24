@@ -6269,6 +6269,26 @@ class AppLocalizationsZh extends AppLocalizations {
   String get memoryAddedUndo => '撤销';
 
   @override
+  String memoryProposalLine(String sentence) {
+    return '保留在记忆中吗？$sentence';
+  }
+
+  @override
+  String get memoryProposalKeep => '保留';
+
+  @override
+  String get memoryProposalNo => '不';
+
+  @override
+  String get memoryFactPending => '已建议，保留之前不在记忆中';
+
+  @override
+  String get memoryFactUnsupported => '数据已不再支持这一点 · 未使用';
+
+  @override
+  String get memoryFactKept => '从你的记录中学到 · 已在记忆中，可在此删除';
+
+  @override
   String get settingsMentorSaveButton => '选择风格';
 
   @override
@@ -16488,6 +16508,17 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get recordsPdfScriptNote =>
       '部分文字使用了此 PDF 无法显示的文字系统。易读的 ZIP 导出中完整保留了它们。';
+
+  @override
+  String searchTabRecords(int count) {
+    return '历史（$count）';
+  }
+
+  @override
+  String get searchRecordGone => '此记录已无法显示。';
+
+  @override
+  String get searchRecordRelated => '相关记录';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -22755,6 +22786,26 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get memoryAddedUndo => '撤销';
 
   @override
+  String memoryProposalLine(String sentence) {
+    return '保留在记忆中吗？$sentence';
+  }
+
+  @override
+  String get memoryProposalKeep => '保留';
+
+  @override
+  String get memoryProposalNo => '不';
+
+  @override
+  String get memoryFactPending => '已建议，保留之前不在记忆中';
+
+  @override
+  String get memoryFactUnsupported => '数据已不再支持这一点 · 未使用';
+
+  @override
+  String get memoryFactKept => '从你的记录中学到 · 已在记忆中，可在此删除';
+
+  @override
   String get settingsMentorSaveButton => '选择风格';
 
   @override
@@ -32974,4 +33025,15 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   @override
   String get recordsPdfScriptNote =>
       '部分文字使用了此 PDF 无法显示的文字系统。易读的 ZIP 导出中完整保留了它们。';
+
+  @override
+  String searchTabRecords(int count) {
+    return '历史（$count）';
+  }
+
+  @override
+  String get searchRecordGone => '此记录已无法显示。';
+
+  @override
+  String get searchRecordRelated => '相关记录';
 }

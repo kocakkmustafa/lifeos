@@ -6508,6 +6508,29 @@ class AppLocalizationsId extends AppLocalizations {
   String get memoryAddedUndo => 'Urungkan';
 
   @override
+  String memoryProposalLine(String sentence) {
+    return 'Simpan di memori? $sentence';
+  }
+
+  @override
+  String get memoryProposalKeep => 'Simpan';
+
+  @override
+  String get memoryProposalNo => 'Tidak';
+
+  @override
+  String get memoryFactPending =>
+      'Diusulkan, belum di memori sampai kamu menyimpannya';
+
+  @override
+  String get memoryFactUnsupported =>
+      'Angka tidak lagi mendukung ini · tidak dipakai';
+
+  @override
+  String get memoryFactKept =>
+      'Dipelajari dari catatanmu · ada di memori, bisa dihapus di sini';
+
+  @override
   String get settingsMentorSaveButton => 'Pilih gaya';
 
   @override
@@ -17262,4 +17285,15 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get recordsPdfScriptNote =>
       'Sebagian teks memakai aksara yang tidak dapat digambar PDF ini. Ekspor ZIP yang mudah dibaca memuatnya dengan tepat.';
+
+  @override
+  String searchTabRecords(int count) {
+    return 'Riwayat ($count)';
+  }
+
+  @override
+  String get searchRecordGone => 'Catatan ini tidak dapat ditampilkan lagi.';
+
+  @override
+  String get searchRecordRelated => 'Catatan terkait';
 }

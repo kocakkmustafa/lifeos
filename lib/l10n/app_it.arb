@@ -2486,6 +2486,12 @@
   "onThisDayShowFeelings": "Mostra come mi sentivo quel giorno",
   "memoryAddedLine": "Aggiunto alla memoria: {sentence}",
   "memoryAddedUndo": "Annulla",
+  "memoryProposalLine": "Tenere in memoria? {sentence}",
+  "memoryProposalKeep": "Tieni",
+  "memoryProposalNo": "No",
+  "memoryFactPending": "Proposto, non in memoria finché non lo tieni",
+  "memoryFactUnsupported": "I numeri non lo sostengono più · non usato",
+  "memoryFactKept": "Appreso dalle tue voci · in memoria, puoi cancellarlo qui",
   "settingsMentorSaveButton": "Seleziona uno stile",
   "settingsMentorSectionLabel": "PERSONALITÀ DEL MENTORE",
   "settingsMentorIntroQuote": "Scegli un tono. Gli esempi qui sotto mostrano ogni stile.",
@@ -7074,5 +7080,8 @@
   "recordsPdfIncomplete": "Questi tipi non sono stati letti e non sono in questo file:",
   "recordsPdfYes": "sì",
   "recordsPdfNo": "no",
-  "recordsPdfScriptNote": "Alcuni testi usano una scrittura che questo PDF non può disegnare. L'esportazione ZIP leggibile li contiene esattamente."
+  "recordsPdfScriptNote": "Alcuni testi usano una scrittura che questo PDF non può disegnare. L'esportazione ZIP leggibile li contiene esattamente.",
+  "searchTabRecords": "Cronologia ({count})",
+  "searchRecordGone": "Questo record non può più essere mostrato.",
+  "searchRecordRelated": "Record correlati"
 }

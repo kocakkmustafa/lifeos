@@ -6470,6 +6470,28 @@ class AppLocalizationsTr extends AppLocalizations {
   String get memoryAddedUndo => 'Geri al';
 
   @override
+  String memoryProposalLine(String sentence) {
+    return 'Hafızada kalsın mı? $sentence';
+  }
+
+  @override
+  String get memoryProposalKeep => 'Kalsın';
+
+  @override
+  String get memoryProposalNo => 'Hayır';
+
+  @override
+  String get memoryFactPending => 'Önerildi, sen tutana kadar hafızada değil';
+
+  @override
+  String get memoryFactUnsupported =>
+      'Sayılar bunu artık taşımıyor · kullanılmıyor';
+
+  @override
+  String get memoryFactKept =>
+      'Kayıtlarından öğrenildi · hafızada, buradan silebilirsin';
+
+  @override
   String get settingsMentorSaveButton => 'Bir stil seç';
 
   @override
@@ -17135,4 +17157,15 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get recordsPdfScriptNote =>
       'Bazı metinler bu PDF\'in çizemediği bir yazı sistemi kullanıyor. Okunabilir ZIP dışa aktarımı onları aynen içerir.';
+
+  @override
+  String searchTabRecords(int count) {
+    return 'Geçmiş ($count)';
+  }
+
+  @override
+  String get searchRecordGone => 'Bu kayıt artık gösterilemiyor.';
+
+  @override
+  String get searchRecordRelated => 'İlgili kayıtlar';
 }

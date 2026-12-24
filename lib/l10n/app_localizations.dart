@@ -11731,6 +11731,42 @@ abstract class AppLocalizations {
   /// **'Undo'**
   String get memoryAddedUndo;
 
+  /// No description provided for @memoryProposalLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep in memory? {sentence}'**
+  String memoryProposalLine(String sentence);
+
+  /// No description provided for @memoryProposalKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep'**
+  String get memoryProposalKeep;
+
+  /// No description provided for @memoryProposalNo.
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get memoryProposalNo;
+
+  /// No description provided for @memoryFactPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Offered, not in memory until you keep it'**
+  String get memoryFactPending;
+
+  /// No description provided for @memoryFactUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'The numbers no longer carry this · not used'**
+  String get memoryFactUnsupported;
+
+  /// No description provided for @memoryFactKept.
+  ///
+  /// In en, this message translates to:
+  /// **'Learned from your records · in memory, you can erase it here'**
+  String get memoryFactKept;
+
   /// No description provided for @settingsMentorSaveButton.
   ///
   /// In en, this message translates to:
@@ -30068,6 +30104,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Some text uses a script this PDF cannot draw. The readable ZIP export holds it exactly.'**
   String get recordsPdfScriptNote;
+
+  /// No description provided for @searchTabRecords.
+  ///
+  /// In en, this message translates to:
+  /// **'History ({count})'**
+  String searchTabRecords(int count);
+
+  /// No description provided for @searchRecordGone.
+  ///
+  /// In en, this message translates to:
+  /// **'This record can no longer be shown.'**
+  String get searchRecordGone;
+
+  /// No description provided for @searchRecordRelated.
+  ///
+  /// In en, this message translates to:
+  /// **'Related records'**
+  String get searchRecordRelated;
 }
 
 class _AppLocalizationsDelegate

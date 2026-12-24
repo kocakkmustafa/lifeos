@@ -71,8 +71,14 @@ CREATE TABLE auth.identities (
 GRANT ALL ON auth.users, auth.sessions, auth.identities TO postgres WITH GRANT OPTION;
 CREATE FUNCTION auth.jwt() RETURNS jsonb LANGUAGE sql STABLE AS
   $$ SELECT nullif(current_setting('request.jwt.claims', true), '')::jsonb $$;
-CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS
-  $$ SELECT (nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'sub')::uuid $$;
+-- plpgsql and VOLATILE on purpose (the platform's is SQL and STABLE): the planner
+-- can then neither inline it nor ask it once before the scan. Which of two
+-- policies answers first is the planner's choice and differs between server
+-- versions; a contract that leans on that choice fails here and not only in CI.
+CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE plpgsql VOLATILE AS
+  $$ BEGIN
+       RETURN (nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'sub')::uuid;
+     END $$;
 GRANT EXECUTE ON FUNCTION auth.jwt(), auth.uid() TO postgres, anon, authenticated, service_role;
 
 ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public

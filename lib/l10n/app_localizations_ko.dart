@@ -6338,6 +6338,26 @@ class AppLocalizationsKo extends AppLocalizations {
   String get memoryAddedUndo => '실행 취소';
 
   @override
+  String memoryProposalLine(String sentence) {
+    return '기억에 남길까요? $sentence';
+  }
+
+  @override
+  String get memoryProposalKeep => '남기기';
+
+  @override
+  String get memoryProposalNo => '아니요';
+
+  @override
+  String get memoryFactPending => '제안됨, 남기기 전까지는 기억에 없음';
+
+  @override
+  String get memoryFactUnsupported => '숫자가 더 이상 뒷받침하지 않음 · 사용 안 함';
+
+  @override
+  String get memoryFactKept => '내 기록에서 학습 · 메모리에 있음, 여기서 지울 수 있음';
+
+  @override
   String get settingsMentorSaveButton => '말투 선택';
 
   @override
@@ -16744,4 +16764,15 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get recordsPdfScriptNote =>
       '일부 텍스트는 이 PDF가 그릴 수 없는 문자를 사용합니다. 읽기 쉬운 ZIP 내보내기에는 그대로 들어 있습니다.';
+
+  @override
+  String searchTabRecords(int count) {
+    return '기록 ($count)';
+  }
+
+  @override
+  String get searchRecordGone => '이 기록은 더 이상 표시할 수 없습니다.';
+
+  @override
+  String get searchRecordRelated => '관련 기록';
 }

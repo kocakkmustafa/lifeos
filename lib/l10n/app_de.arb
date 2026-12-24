@@ -2486,6 +2486,12 @@
   "onThisDayShowFeelings": "Zeigen, wie es mir an dem Tag ging",
   "memoryAddedLine": "Zum Gedächtnis hinzugefügt: {sentence}",
   "memoryAddedUndo": "Rückgängig",
+  "memoryProposalLine": "Im Gedächtnis behalten? {sentence}",
+  "memoryProposalKeep": "Behalten",
+  "memoryProposalNo": "Nein",
+  "memoryFactPending": "Vorgeschlagen, erst im Gedächtnis, wenn du es behältst",
+  "memoryFactUnsupported": "Die Zahlen tragen das nicht mehr · nicht verwendet",
+  "memoryFactKept": "Aus deinen Einträgen gelernt · im Gedächtnis, du kannst es hier löschen",
   "settingsMentorSaveButton": "Stil wählen",
   "settingsMentorSectionLabel": "MENTOR-PERSÖNLICHKEIT",
   "settingsMentorIntroQuote": "Wähle einen Ton. Die Beispiele unten zeigen die einzelnen Stile.",
@@ -7074,5 +7080,8 @@
   "recordsPdfIncomplete": "Diese Arten konnten nicht gelesen werden und fehlen in dieser Datei:",
   "recordsPdfYes": "ja",
   "recordsPdfNo": "nein",
-  "recordsPdfScriptNote": "Manche Texte nutzen eine Schrift, die dieses PDF nicht darstellen kann. Der lesbare ZIP-Export enthält sie genau."
+  "recordsPdfScriptNote": "Manche Texte nutzen eine Schrift, die dieses PDF nicht darstellen kann. Der lesbare ZIP-Export enthält sie genau.",
+  "searchTabRecords": "Verlauf ({count})",
+  "searchRecordGone": "Dieser Eintrag kann nicht mehr angezeigt werden.",
+  "searchRecordRelated": "Verwandte Einträge"
 }

@@ -6527,6 +6527,28 @@ class AppLocalizationsPt extends AppLocalizations {
   String get memoryAddedUndo => 'Desfazer';
 
   @override
+  String memoryProposalLine(String sentence) {
+    return 'Manter na memória? $sentence';
+  }
+
+  @override
+  String get memoryProposalKeep => 'Manter';
+
+  @override
+  String get memoryProposalNo => 'Não';
+
+  @override
+  String get memoryFactPending => 'Sugerido, fora da memória até você manter';
+
+  @override
+  String get memoryFactUnsupported =>
+      'Os números não sustentam mais isso · não usado';
+
+  @override
+  String get memoryFactKept =>
+      'Aprendido com seus registros · na memória, pode apagar aqui';
+
+  @override
   String get settingsMentorSaveButton => 'Selecione um estilo';
 
   @override
@@ -17319,6 +17341,17 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get recordsPdfScriptNote =>
       'Parte do texto usa uma escrita que este PDF não consegue desenhar. A exportação ZIP legível a contém exatamente.';
+
+  @override
+  String searchTabRecords(int count) {
+    return 'Histórico ($count)';
+  }
+
+  @override
+  String get searchRecordGone => 'Este registro não pode mais ser exibido.';
+
+  @override
+  String get searchRecordRelated => 'Registros relacionados';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -23844,6 +23877,28 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get memoryAddedUndo => 'Desfazer';
 
   @override
+  String memoryProposalLine(String sentence) {
+    return 'Manter na memória? $sentence';
+  }
+
+  @override
+  String get memoryProposalKeep => 'Manter';
+
+  @override
+  String get memoryProposalNo => 'Não';
+
+  @override
+  String get memoryFactPending => 'Sugerido, fora da memória até você manter';
+
+  @override
+  String get memoryFactUnsupported =>
+      'Os números não sustentam mais isso · não usado';
+
+  @override
+  String get memoryFactKept =>
+      'Aprendido com seus registros · na memória, pode apagar aqui';
+
+  @override
   String get settingsMentorSaveButton => 'Selecione um estilo';
 
   @override
@@ -34636,4 +34691,15 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get recordsPdfScriptNote =>
       'Parte do texto usa uma escrita que este PDF não consegue desenhar. A exportação ZIP legível a contém exatamente.';
+
+  @override
+  String searchTabRecords(int count) {
+    return 'Histórico ($count)';
+  }
+
+  @override
+  String get searchRecordGone => 'Este registro não pode mais ser exibido.';
+
+  @override
+  String get searchRecordRelated => 'Registros relacionados';
 }

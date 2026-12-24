@@ -213,6 +213,9 @@ void main() {
       }),
     ]);
     expect(await facts().delete('derived:rejected'), isTrue);
+    // L2-099: a derived relation is memory only after the person's yes; the
+    // guest kept this one.
+    expect(await facts().approveDerived(_insight.id), isTrue);
     await facts().add(content: 'Likes tea');
     await facts().add(content: 'Runs on Sundays');
   }

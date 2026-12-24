@@ -189,7 +189,7 @@ policy public.sync_pairing_sessions sync_stop ALL RESTRICTIVE authenticated usin
 policy public.sync_recovery_wrappers sync_recovery_wrappers_delete_superseded DELETE public using ((auth.uid()=user_id)AND(EXISTS(SELECT1FROMpublic.sync_recovery_wrappersnWHERE((n.user_id=sync_recovery_wrappers.user_id)AND(n.generation>sync_recovery_wrappers.generation)AND(n.created_at<(now()-'7days'::interval)))))) check -
 policy public.sync_recovery_wrappers sync_recovery_wrappers_insert_own INSERT public using - check own
 policy public.sync_recovery_wrappers sync_recovery_wrappers_select_own SELECT public using own check -
-policy public.sync_recovery_wrappers sync_sign_in ALL RESTRICTIVE authenticated using public.sync_sign_in_ok() check public.sync_sign_in_ok()
+policy public.sync_recovery_wrappers sync_sign_in ALL RESTRICTIVE authenticated using CASEWHEN(auth.uid()=user_id)THENpublic.sync_sign_in_ok()ELSEfalseEND check CASEWHEN(auth.uid()=user_id)THENpublic.sync_sign_in_ok()ELSEfalseEND
 policy public.sync_recovery_wrappers sync_stop ALL RESTRICTIVE authenticated using public.sync_open() check public.sync_open()
 policy public.sync_root_claims sync_root_claims_insert_own INSERT public using - check own
 policy public.sync_root_claims sync_root_claims_select_own SELECT public using own check -
