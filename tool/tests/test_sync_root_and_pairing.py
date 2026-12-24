@@ -56,10 +56,12 @@ class RootAndPairing(unittest.TestCase):
             db.migrate(until=BEFORE)
             db.migrate(self.migrations, after=BEFORE, until=until)
         db.sql(f"insert into auth.users (id) values ('{A}'), ('{B}')")
+        # A live sign-in of each account, as the auth service keeps one (L2-124).
+        db.sql(f"insert into auth.sessions (id, user_id) values ('{A}', '{A}'), ('{B}', '{B}')")
         return db
 
     def session(self, db, text, owner=A):
-        claims = json.dumps({"sub": owner, "role": "authenticated"}, separators=(",", ":"))
+        claims = json.dumps({"sub": owner, "role": "authenticated", "session_id": owner}, separators=(",", ":"))
         return subprocess.Popen(
             [str(db.tools / "psql"), "-X", "-q", "-At", "-h", str(db.dir), "-U", "postgres", "-d", "postgres",
              "-v", "ON_ERROR_STOP=1", "-v", "VERBOSITY=verbose", "-c", text],
@@ -143,7 +145,7 @@ class RootAndPairing(unittest.TestCase):
         with self.assertRaisesRegex(replay.Failed, "LR001"):
             self.act(db, claim(A, 1))
 
-    def test_a_record_that_commits_first_stops_a_waiting_claim(self):
+    def test_a_record_waits_for_a_claim_under_way_and_then_stops_a_new_root(self):
         db = self.database()
         holder = subprocess.Popen(
             [str(db.tools / "psql"), "-X", "-q", "-h", str(db.dir), "-U", "postgres", "-d", "postgres"],
@@ -156,15 +158,22 @@ class RootAndPairing(unittest.TestCase):
             if int(db.sql("select count(*) from pg_locks where locktype = 'advisory' and granted")):
                 break
             db.sql("select pg_sleep(0.05)")
-        waiting = self.session(db, claim(A, 1))
+        # L2-124: a write of a record holds the same lock shared, so it waits for
+        # the claim under way and cannot slip in beside it.
+        writer = self.session(db, "insert into public.encrypted_sync_records (id, user_id, record_type,"
+                                  " schema_version, key_version, nonce_b64, ciphertext_b64, content_hash, device_id,"
+                                  f" updated_at) values (gen_random_uuid(), '{A}', 'entry', 1, 1, 'n', 'c', 'h', 'd',"
+                                  " now()) returning 'written'")
         for _ in range(600):
             if int(db.sql("select count(*) from pg_stat_activity where wait_event_type = 'Lock'")):
                 break
             db.sql("select pg_sleep(0.05)")
-        self.record(db, A)
+        self.assertEqual(db.sql("select count(*) from public.encrypted_sync_records"), "0")
         holder.communicate("commit;\n", timeout=60)
-        out = waiting.communicate(timeout=60)[0]
-        self.assertIn("LR001", out)
+        self.assertIn("written", writer.communicate(timeout=60)[0])
+        # The record committed first: a new root is refused afterwards.
+        with self.assertRaisesRegex(replay.Failed, "LR001"):
+            self.act(db, claim(A, 1))
 
     def test_a_claim_is_private_and_never_changes(self):
         db = self.database()
