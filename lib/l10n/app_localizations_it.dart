@@ -15256,6 +15256,10 @@ class AppLocalizationsIt extends AppLocalizations {
       'Ho ricevuto la foto. La lettura dei registri dalle immagini non è ancora collegata; scrivimi cosa mostra e la registro.';
 
   @override
+  String get chatPhotoLost =>
+      'Non è stato possibile conservare una foto scelta prima che l\'app si chiudesse. Sceglila di nuovo se ti serve ancora.';
+
+  @override
   String get chatVoiceStart => 'Detta';
 
   @override

@@ -6420,6 +6420,7 @@
   "chatReceipt": "Paragon",
   "chatGallery": "Galeria",
   "chatPhotoReceived": "Mam Twoje zdjęcie. Odczytywanie zapisów ze zdjęć nie jest jeszcze podłączone; napisz, co przedstawia, a zapiszę to.",
+  "chatPhotoLost": "Nie udało się zachować zdjęcia wybranego przed zamknięciem aplikacji. Wybierz je ponownie, jeśli nadal go potrzebujesz.",
   "chatVoiceStart": "Dyktuj",
   "chatVoiceStop": "Przestań słuchać",
   "chatSend": "Wyślij",

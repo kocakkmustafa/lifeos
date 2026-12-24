@@ -89,6 +89,7 @@ $$;
 
 INSERT INTO auth.users (id) VALUES
   ('22300000-0000-0000-0000-000000000001'), ('22300000-0000-0000-0000-000000000002');
+INSERT INTO auth.sessions (id, user_id) SELECT u.id, u.id FROM auth.users u ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.trackers (id, user_id, title) VALUES
   ('22300000-0000-0000-0000-000000000101', '22300000-0000-0000-0000-000000000001', 'stop A');
 INSERT INTO public.tracker_entries (id, user_id, tracker_id, occurred_at, value_text) VALUES
@@ -126,7 +127,7 @@ DECLARE
   ];
   i int;
 BEGIN
-  PERFORM set_config('request.jwt.claims', json_build_object('sub', p_user, 'role', 'authenticated')::text, true);
+  PERFORM set_config('request.jwt.claims', json_build_object('sub', p_user, 'role', 'authenticated', 'session_id', p_user)::text, true);
   SET LOCAL ROLE authenticated;
   FOR i IN 1 .. array_length(ways, 1) LOOP
     w := ways[i][1];

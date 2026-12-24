@@ -2,6 +2,7 @@
   "version": 1,
   "_comment": "Y4 justified allow list. Entries are exempt from the 'new package' rule but are still recorded in policy_check.json. Every entry needs a reason; changing this file needs review.",
   "allowed": [
+    { "name": "timezone", "why": "Time zone database of the Dart team, pinned to 0.11.2, BSD-3-Clause; gives the day of an imported entry at its own place (L2-157), its data read from an app asset only while an import runs. The app imports only timezone.dart, whose code has no network, file or platform access; the http import sits in standalone.dart and the data tools, never imported. No analytics or advertising." },
     { "name": "sentry", "why": "Crash reporting core; consent-gated (LIFE-155), sendDefaultPii=false, not analytics or advertising." },
     { "name": "sentry_flutter", "why": "Crash reporting; consent-gated (LIFE-155), no DSN means disabled, not analytics or advertising." },
     { "name": "lifeos_rust", "why": "Own package in rust/ (LIFE-204), not published: the bridge to our Rust core. No network, analytics or advertising." },
