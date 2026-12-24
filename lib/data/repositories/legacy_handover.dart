@@ -11,6 +11,7 @@ import 'package:drift/drift.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/repositories/legacy_copy_sources.dart';
 import 'package:lifeos/data/repositories/legacy_copy_store.dart';
+import 'package:lifeos/domain/migration/legacy_copy_codec.dart';
 import 'package:lifeos/domain/migration/legacy_copy_plan.dart';
 import 'package:lifeos/domain/migration/legacy_kind_map.dart';
 import 'package:lifeos/domain/migration/legacy_record_convert.dart';
@@ -28,6 +29,11 @@ final class LegacyTableCheck {
 
   /// Source ref → what differs. Any entry blocks the handover.
   final Map<String, String> differences = {};
+
+  /// Rows of the table without a claimed owner (`''`). The old app shows
+  /// them to a guest that owns bare rows; while one exists no owner is
+  /// handed over (they wait for a claim, never guessed).
+  int unclaimed = 0;
 }
 
 /// Every Drift entry the map sends to a kind, in map order.
@@ -56,7 +62,7 @@ class LegacyDoubleRead {
     String? after;
     while (true) {
       final page = await src.read(after: after, limit: 500);
-      out.addAll(page.values.where((v) => v.ownerRef == owner));
+      out.addAll(page.values);
       if (page.done || page.lastKey == null) return out;
       after = page.lastKey;
     }
@@ -87,6 +93,7 @@ class LegacyDoubleRead {
       final table = legacyColumnOf(e.name);
       final existing = await _records(table, owner);
       for (final v in await _oldRows(table, e, owner)) {
+        if (v.ownerRef != owner) continue;
         final row = v.value;
         if (row is! Map<String, Object?>) continue;
         final c = legacyRecordOf(e, owner, row, nowMs: nowMs());
@@ -146,6 +153,8 @@ class LegacyDoubleRead {
       final t = LegacyTableCheck(table);
       final records = await _records(table, owner);
       for (final v in await _oldRows(table, e, owner)) {
+        if (v.ownerRef.isEmpty) t.unclaimed++;
+        if (v.ownerRef != owner) continue;
         final rec = records.remove(v.sourceRef);
         final row = v.value;
         if (row is! Map<String, Object?>) {
@@ -154,10 +163,28 @@ class LegacyDoubleRead {
         }
         final c = legacyRecordOf(e, owner, row, nowMs: nowMs());
         if (c.record == null) {
-          if (rec == null) {
-            t.held[v.sourceRef] = c.held!;
-          } else {
+          if (rec != null) {
             t.differences[v.sourceRef] = 'record for a row that stays held';
+          } else {
+            // A held row must be in the protected area as it is now (a row
+            // added or changed after the copy run is not).
+            final hold = await db
+                .customSelect(
+                  'SELECT payload FROM legacy_holds WHERE owner_ref = ? '
+                  'AND source_ref = ?',
+                  variables: [
+                    Variable.withString(owner),
+                    Variable.withString(v.sourceRef),
+                  ],
+                )
+                .getSingleOrNull();
+            if (hold == null) {
+              t.differences[v.sourceRef] = 'held row not in the protected area';
+            } else if (hold.read<String>('payload') != legacyEncode(row)) {
+              t.differences[v.sourceRef] = 'held row changed since the copy';
+            } else {
+              t.held[v.sourceRef] = c.held!;
+            }
           }
           continue;
         }
@@ -219,13 +246,18 @@ class LegacyDoubleRead {
       deleted: rec.read<bool>('deleted'),
     );
     if (cols.isNotEmpty) return 'columns differ: ${cols.join(', ')}';
-    // Envelope fields derived from the row must match too.
+    // Every field of the record must be the one the row gives, exactly
+    // (also the derived envelope fields and the fields set from the source).
     if (got.occurredAt != want.occurredAt ||
+        got.recordedAt != want.recordedAt ||
+        got.localDay != want.localDay ||
         got.utcOffsetMinutes != want.utcOffsetMinutes ||
         rec.read<String>('source') != want.source.name ||
+        rec.read<bool>('deleted') != (want.deletedAt != null) ||
         got.revision != 1) {
       return 'envelope differs';
     }
+    if (!legacyDeepEquals(payload, want.payload)) return 'payload differs';
     return null;
   }
 }
@@ -268,13 +300,13 @@ class LegacyHandover {
   LegacyHandoverOutcome _refused(String why, [List<LegacyTableCheck>? c]) =>
       LegacyHandoverOutcome(LegacyHandoverStep.refused, why, c ?? const []);
 
-  /// The log of [owner], oldest first.
+  /// The log of [owner] in the order it was written (never by the clock).
   Future<List<LegacyHandoverMark>> log(String owner) async {
     final rows = await db
         .customSelect(
           'SELECT name, finished_at, last_key FROM legacy_copy_runs '
           'WHERE run_id = ? AND store = ? AND owner_ref = ? '
-          'ORDER BY finished_at, rowid',
+          'ORDER BY rowid',
           variables: [
             Variable.withString(runId),
             Variable.withString(runId),
@@ -332,6 +364,16 @@ class LegacyHandover {
         !sources.any((s) => s.store == 'brain' && s.name == 'edges')) {
       return _refused('the run does not read the brain');
     }
+    // A full run: every Drift table the map copies (the Hive boxes are
+    // listed by `legacyCopySources`, the one list the app builds).
+    for (final table in db.allTables) {
+      final t = table.actualTableName;
+      final e = legacyDriftEntry(t);
+      if (e == null || e.outcome == LegacyOutcome.exempt) continue;
+      if (!sources.any((s) => s.store == 'drift' && s.name == t)) {
+        return _refused('the run does not read drift/$t');
+      }
+    }
     final open = await db
         .customSelect(
           "SELECT 1 FROM legacy_copy_runs WHERE store = '*' AND name = '*' "
@@ -340,11 +382,18 @@ class LegacyHandover {
         .get();
     // A cut run continued later is not fresh (contract Changes 02:20).
     if (open.isNotEmpty) return _refused('a cut copy run is still open');
+    final startedUs = DateTime.now().toUtc().microsecondsSinceEpoch;
     final run = await LegacyCopier(
       db,
       nowMs: nowMs,
       moneyOf: moneyOf,
     ).run(sources);
+    // A run another copy opened meanwhile and this one continued is not
+    // fresh: its id is older than this call.
+    final runUs = int.tryParse(run.runId.substring(1));
+    if (runUs == null || runUs < startedUs) {
+      return _refused('the copy run was not fresh');
+    }
     for (final s in run.sources) {
       final why = s.differences[owner] ?? s.differences[''];
       if (why != null) return _refused('copy differs in ${s.store}/${s.name}');
@@ -362,6 +411,11 @@ class LegacyHandover {
             for (final d in c.differences.entries) '${d.key}: ${d.value}',
         ];
         if (bad.isNotEmpty) throw _NotEqual(checks, bad.first);
+        for (final c in checks) {
+          if (c.unclaimed > 0) {
+            throw _NotEqual(checks, 'unclaimed rows of ${c.table} wait');
+          }
+        }
         final held = checks.fold<int>(0, (n, c) => n + c.held.length);
         await _mark(owner, true, 'equal; rows kept as holds: $held');
         return LegacyHandoverOutcome(
@@ -371,14 +425,22 @@ class LegacyHandover {
         );
       });
     } on _NotEqual catch (e) {
-      return _refused('double read differs: ${e.first}', e.checks);
+      return _refused(
+        e.first.startsWith('unclaimed')
+            ? '${e.first} for a claim'
+            : 'double read differs: ${e.first}',
+        e.checks,
+      );
     }
   }
 
   /// The way back for [owner]: only before its first new write in the new
   /// store; after it a blind return is refused and every new record and
   /// the write journal stay.
-  Future<LegacyHandoverOutcome> rollback(String owner, String reason) async {
+  Future<LegacyHandoverOutcome> rollback(String owner, String reason) =>
+      db.transaction(() => _rollback(owner, reason));
+
+  Future<LegacyHandoverOutcome> _rollback(String owner, String reason) async {
     if (!await isOn(owner)) return _refused('not handed over');
     final wrote = await db
         .customSelect(

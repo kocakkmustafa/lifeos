@@ -9,7 +9,9 @@ import 'package:lifeos/app/di/legacy_copy_runtime.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/repositories/legacy_copy_sources.dart';
 import 'package:lifeos/data/repositories/legacy_handover.dart';
+import 'package:lifeos/data/repositories/legacy_copy_store.dart';
 import 'package:lifeos/domain/migration/legacy_copy_plan.dart';
+import 'package:lifeos/domain/migration/legacy_kind_map.dart';
 import 'package:lifeos/domain/migration/legacy_record_convert.dart';
 
 const _a = 'acct:acct-a';
@@ -48,9 +50,7 @@ void main() {
       "('$_a', 'tx-old', '2026-01-04', 'expense', 1, 'food', '', 1700000000, "
       '1700000100, NULL), '
       "('$_b', '$_u3', '2026-01-02', 'expense', 7, 'food', '', 1700000000, "
-      '1700000100, NULL), '
-      "('', '66666666-6666-4666-8666-666666666666', '2026-01-02', 'expense', "
-      "1, 'food', '', 1700000000, 1700000100, NULL)",
+      '1700000100, NULL)',
     );
     await db.customStatement(
       'INSERT INTO routines (id, owner_ref, module_type, name, frequency, '
@@ -66,9 +66,13 @@ void main() {
 
   tearDown(() => db.close());
 
-  List<LegacyCopySource> sources({bool brain = true}) => [
-    for (final t in ['finance_transactions', 'routines', 'routine_logs'])
-      DriftTableCopySource(db, t, legacyDriftEntry(t)!),
+  /// Every Drift table the map copies, and the brain.
+  List<LegacyCopySource> sources({bool brain = true, String? without}) => [
+    for (final t in db.allTables)
+      if (legacyDriftEntry(t.actualTableName) case final e?
+          when e.outcome != LegacyOutcome.exempt &&
+              t.actualTableName != without)
+        DriftTableCopySource(db, t.actualTableName, e),
     if (brain) ...[const _EmptyBrain('cells'), const _EmptyBrain('edges')],
   ];
 
@@ -174,14 +178,82 @@ void main() {
     expect(l.single.on, isTrue);
     expect(l.single.reason, 'equal; rows kept as holds: 1');
     // The fresh copy ran: every value is held as well.
-    expect(await count('legacy_holds'), 7); // 5 money rows, 1 routine, 1 log
+    expect(await count('legacy_holds'), 6); // 5 money rows, 1 routine, 1 log
   });
 
-  test('the run must read the brain', () async {
-    final o = await handover().switchOwner(_a, sources(brain: false));
-    expect(o.reason, 'the run does not read the brain');
-    expect(await count('records'), 0);
+  test(
+    'the run must be full: the brain and every copied Drift table',
+    () async {
+      final o = await handover().switchOwner(_a, sources(brain: false));
+      expect(o.reason, 'the run does not read the brain');
+      final p = await handover().switchOwner(
+        _a,
+        sources(without: 'diet_targets'),
+      );
+      expect(p.reason, 'the run does not read drift/diet_targets');
+      expect(await count('records'), 0);
+      expect(await count('legacy_copy_runs'), 0);
+    },
+  );
+
+  test('an unclaimed row of a mapped table blocks every owner; it waits '
+      'for a claim and is never given to anyone', () async {
+    await db.customStatement(
+      'INSERT INTO finance_transactions (owner_ref, id, date, type, amount, '
+      "category, note, created_at, updated_at) VALUES ('', "
+      "'66666666-6666-4666-8666-666666666666', '2026-01-02', 'expense', 1, "
+      "'food', '', 1700000000, 1700000100)",
+    );
+    final o = await handover().switchOwner(_a, sources());
+    expect(o.step, LegacyHandoverStep.refused);
+    expect(o.reason, 'unclaimed rows of finance_transactions wait for a claim');
+    expect(await records(), isEmpty);
+    expect(await handover().log(_a), isEmpty);
   });
+
+  test('a held row added or changed after the copy run is not in the '
+      'protected area: a difference', () async {
+    final read = LegacyDoubleRead(db, nowMs: () => _now);
+    await LegacyCopier(db, nowMs: () => _now).run(sources());
+    await db.customStatement(
+      'INSERT INTO finance_transactions (owner_ref, id, date, type, amount, '
+      "category, note, created_at, updated_at) VALUES ('$_a', 'tx-late', "
+      "'2026-01-05', 'expense', 2, 'food', '', 1700000000, 1700000100)",
+    );
+    await db.customStatement(
+      "UPDATE finance_transactions SET note = 'later' WHERE id = 'tx-old'",
+    );
+    await read.fill(_a);
+    final ft = (await read.check(
+      _a,
+    )).singleWhere((c) => c.table == 'finance_transactions');
+    expect(ft.differences, {
+      'drift/finance_transactions/["tx-late"]':
+          'held row not in the protected area',
+      'drift/finance_transactions/["tx-old"]':
+          'held row changed since the copy',
+    });
+    expect(ft.held, isEmpty);
+  });
+
+  test(
+    'the newest mark is the last one written, whatever the clock says',
+    () async {
+      var now = _now;
+      final h = LegacyHandover(db, enabled: true, nowMs: () => now);
+      expect(
+        (await h.switchOwner(_a, sources())).step,
+        LegacyHandoverStep.switched,
+      );
+      now = _now - 3600000; // clock set back
+      expect(
+        (await h.rollback(_a, 'back')).step,
+        LegacyHandoverStep.rolledBack,
+      );
+      expect(await h.isOn(_a), isFalse);
+      expect([for (final m in await h.log(_a)) m.on], [true, false]);
+    },
+  );
 
   test('a cut copy run still open is not fresh', () async {
     await db.customStatement(
@@ -240,6 +312,7 @@ void main() {
     'a value changed in the record after the fill is a difference',
     () async {
       final read = LegacyDoubleRead(db, nowMs: () => _now);
+      await LegacyCopier(db, nowMs: () => _now).run(sources());
       await read.fill(_a);
       expect((await read.check(_a)).expand((c) => c.differences.keys), isEmpty);
       await db.customStatement(

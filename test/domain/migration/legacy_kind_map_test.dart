@@ -1010,10 +1010,9 @@ List<String> _typeMisfits(LegacyKindEntry e) {
     final col = types[old];
     final f = spec.field(target);
     final ok = switch (col) {
+      // Every carried old string is `text` (6.1.3), never a v1 `string`.
       'TextColumn' =>
-        textEnvelope.contains(target) ||
-            f?.type == PayloadFieldType.text ||
-            f?.type == PayloadFieldType.string,
+        textEnvelope.contains(target) || f?.type == PayloadFieldType.text,
       'IntColumn' => f?.type == PayloadFieldType.integer,
       'RealColumn' => f?.type == PayloadFieldType.number,
       'BoolColumn' => f?.type == PayloadFieldType.boolean,
@@ -1759,8 +1758,7 @@ void main() {
       final we = _sourceFields(
         const LegacyKindEntry.protect(LegacyStore.hive, 'WorkoutExercise', 'x'),
       );
-      expect(we, isNotNull);
-      expect(we, isNotEmpty);
+      expect(we, {'name', 'setsReps', 'isCompleted'});
     });
   });
 

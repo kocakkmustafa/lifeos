@@ -527,7 +527,8 @@ fn mutate(env: &mut Map<String, Value>, which: u8, n: i64, s: &str, ws: &str) ->
             Violation::InvalidPayload
         }
         10 => {
-            env.insert("kindVersion".into(), json!(2 + small));
+            // Version 2 exists for five kinds (L2-047); 3 and up for none.
+            env.insert("kindVersion".into(), json!(3 + small));
             Violation::UnknownKindVersion
         }
         11 => {
