@@ -15234,6 +15234,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Foto erhalten. Einträge aus Bildern zu lesen ist noch nicht angebunden; schreib mir, was darauf zu sehen ist, dann speichere ich es.';
 
   @override
+  String get chatPhotoLost =>
+      'Ein Foto, das du vor dem Schließen der App gewählt hast, konnte nicht behalten werden. Wähle es erneut, wenn du es noch brauchst.';
+
+  @override
   String get chatVoiceStart => 'Diktieren';
 
   @override

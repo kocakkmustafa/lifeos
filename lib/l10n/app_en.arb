@@ -7554,6 +7554,10 @@
   "chatReceipt": "Receipt",
   "chatGallery": "Gallery",
   "chatPhotoReceived": "Got your photo. Reading records from images is not connected yet; tell me what it shows and I will record it.",
+  "chatPhotoLost": "A photo you chose before the app closed could not be kept. Choose it again if you still need it.",
+  "@chatPhotoLost": {
+    "description": "Chat: a photo chosen before the app was cut is no longer there (L2-056)."
+  },
   "chatVoiceStart": "Dictate",
   "chatVoiceStop": "Stop listening",
   "chatSend": "Send",

@@ -6420,6 +6420,7 @@
   "chatReceipt": "Struk",
   "chatGallery": "Galeri",
   "chatPhotoReceived": "Fotomu sudah kuterima. Membaca catatan dari gambar belum tersambung; tulis apa isinya dan aku akan mencatatnya.",
+  "chatPhotoLost": "Foto yang kamu pilih sebelum aplikasi tertutup tidak dapat disimpan. Pilih lagi jika masih diperlukan.",
   "chatVoiceStart": "Dikte",
   "chatVoiceStop": "Berhenti mendengarkan",
   "chatSend": "Kirim",

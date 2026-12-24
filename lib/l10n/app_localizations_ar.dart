@@ -15141,6 +15141,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'استلمتُ صورتك. قراءة السجلات من الصور غير متاحة بعد؛ اكتب ما تُظهره وسأسجّله.';
 
   @override
+  String get chatPhotoLost =>
+      'تعذّر الاحتفاظ بصورة اخترتها قبل إغلاق التطبيق. اخترها مرة أخرى إن كنت لا تزال تحتاجها.';
+
+  @override
   String get chatVoiceStart => 'إملاء صوتي';
 
   @override

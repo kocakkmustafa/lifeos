@@ -45,6 +45,7 @@ class ChatStrings {
   String get receipt => l.chatReceipt;
   String get gallery => l.chatGallery;
   String get photoReceived => l.chatPhotoReceived;
+  String get photoLost => l.chatPhotoLost;
 
   // Ses
   String get voiceStart => l.chatVoiceStart;

@@ -217,6 +217,9 @@ class _Card {
               : candidates?.any((x) => x.date == null) ?? false));
   final _HealthItem? health;
   final String? pendingId;
+
+  /// L2-056: the raw draft this card came from (set when it is shown).
+  String? draftId;
   final DateTime day;
   _CardState state = _CardState.idle;
   String? result;
