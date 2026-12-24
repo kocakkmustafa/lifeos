@@ -950,8 +950,8 @@ List<String> _problems(List<LegacyKindEntry> map, _Inv inv) {
 /// Reasons a mapped [e] would lose a field; empty when it carries all.
 /// [fields] = the old fields; default: read from the source ([_sourceFields]).
 List<String> _lossOf(LegacyKindEntry e, {Set<String>? fields}) {
-  final spec = e.kind == null ? null : lookupKind(e.kind!, 1);
-  if (spec == null) return ['unknown kind ${e.kind}'];
+  final spec = e.kind == null ? null : lookupKind(e.kind!, e.kindVersion);
+  if (spec == null) return ['unknown kind ${e.kind} v${e.kindVersion}'];
   final out = <String>[];
   if (e.carries.isEmpty) out.add('no field list');
   final old = fields ?? _sourceFields(e);
@@ -972,8 +972,58 @@ List<String> _lossOf(LegacyKindEntry e, {Set<String>? fields}) {
   for (final MapEntry(:key, :value) in e.carries.entries) {
     if (!targets.contains(value)) out.add('$key → $value is not a field');
   }
+  for (final MapEntry(:key, :value) in e.sets.entries) {
+    final f = spec.field(key);
+    if (f == null) out.add('sets $key, not a field');
+    if (e.carries.containsValue(key)) out.add('$key both carried and set');
+    if (key == 'assetClass' && !kAssetClasses.contains(value)) {
+      out.add('assetClass $value not in the closed set');
+    }
+  }
   for (final f in spec.requiredFields) {
-    if (!e.carries.containsValue(f.name)) out.add('${f.name} not filled');
+    if (!e.carries.containsValue(f.name) && !e.sets.containsKey(f.name)) {
+      out.add('${f.name} not filled');
+    }
+  }
+  // One old field → one target; two old fields never land in one target.
+  final targets2 = e.carries.values.toList();
+  if (targets2.toSet().length != targets2.length) {
+    out.add('two old fields share one target');
+  }
+  return out;
+}
+
+/// Drift column type of each column getter of a table body.
+Map<String, String> _driftColumnTypes(String body) => {
+  for (final m in RegExp(r'\b(\w+Column)\s+get\s+(\w+)\s*=>').allMatches(body))
+    m.group(2)!: m.group(1)!,
+};
+
+/// Reasons the old Drift column types of [e] do not fit their targets.
+List<String> _typeMisfits(LegacyKindEntry e) {
+  final spec = lookupKind(e.kind!, e.kindVersion)!;
+  final types = _driftColumnTypes(_tableBody(e.name)!);
+  const textEnvelope = {'id', 'ownerRef', 'localDay'};
+  const timeEnvelope = {'recordedAt', 'deletedAt'};
+  final out = <String>[];
+  for (final MapEntry(key: old, value: target) in e.carries.entries) {
+    final col = types[old];
+    final f = spec.field(target);
+    final ok = switch (col) {
+      'TextColumn' =>
+        textEnvelope.contains(target) ||
+            f?.type == PayloadFieldType.text ||
+            f?.type == PayloadFieldType.string,
+      'IntColumn' => f?.type == PayloadFieldType.integer,
+      'RealColumn' => f?.type == PayloadFieldType.number,
+      'BoolColumn' => f?.type == PayloadFieldType.boolean,
+      // Unix seconds to epoch ms exactly (6.1.5); updatedAt is a payload int.
+      'DateTimeColumn' =>
+        timeEnvelope.contains(target) ||
+            (target == 'updatedAt' && f?.type == PayloadFieldType.integer),
+      _ => false,
+    };
+    if (!ok) out.add('$old ($col) → $target (${f?.type.name})');
   }
   return out;
 }
@@ -1055,7 +1105,7 @@ void main() {
       switch (e.outcome) {
         case LegacyOutcome.mapped:
           expect(kKindRegistry.containsKey(e.kind), isTrue, reason: what);
-          expect(lookupKind(e.kind!, 1), isNotNull, reason: what);
+          expect(lookupKind(e.kind!, e.kindVersion), isNotNull, reason: what);
         case LegacyOutcome.protectedArea:
         case LegacyOutcome.exempt:
         case LegacyOutcome.split:
@@ -1098,21 +1148,25 @@ void main() {
   });
 
   test('intent-like targets and plans that drop fields are protected', () {
+    for (final n in ['DietTargets', 'HydrationTargets', 'SleepTargets']) {
+      expect(
+        lookupLegacyKind(LegacyStore.drift, n)?.outcome,
+        LegacyOutcome.protectedArea,
+        reason: n,
+      );
+    }
+    // L2-047: intent version 2 carries every field of these plans, so they
+    // are mapped to it (version 1 still drops fields and is never named).
     for (final n in [
-      'DietTargets',
-      'HydrationTargets',
-      'SleepTargets',
       'FinanceBudgets',
       'FinanceGoals',
       'Subscriptions',
       'AssetReminders',
       'LongTermGoals',
     ]) {
-      expect(
-        lookupLegacyKind(LegacyStore.drift, n)?.outcome,
-        LegacyOutcome.protectedArea,
-        reason: n,
-      );
+      final e = lookupLegacyKind(LegacyStore.drift, n)!;
+      expect(e.outcome, LegacyOutcome.mapped, reason: n);
+      expect((e.kind, e.kindVersion), (kKindIntent, 2), reason: n);
     }
     for (final n in ['DailyMed', 'DailyMeal']) {
       expect(
@@ -1256,8 +1310,13 @@ void main() {
   });
 
   test('lookupLegacyKind finds a known entry, not an unknown one', () {
+    // L2-047: movement version 2 carries the old money row.
     expect(
       lookupLegacyKind(LegacyStore.drift, 'FinanceTransactions')?.outcome,
+      LegacyOutcome.mapped,
+    );
+    expect(
+      lookupLegacyKind(LegacyStore.drift, 'DietTargets')?.outcome,
       LegacyOutcome.protectedArea,
     );
     expect(
@@ -1538,6 +1597,120 @@ void main() {
     expect(_lossOf(drift), isNotEmpty);
   });
 
+  group('L2-047: old Drift sources carried by kinds version 2', () {
+    final mapped = [
+      for (final e in kLegacyKindMap)
+        if (e.outcome == LegacyOutcome.mapped) e,
+    ];
+
+    test('the sixteen daily Drift sources are mapped to version 2', () {
+      expect(
+        {for (final e in mapped) '${e.store.name}/${e.name}'},
+        {
+          for (final n in [
+            'FinanceTransactions', 'HealthDailyLogs', 'GoalProgressLogs',
+            'StudyDailyLogs', 'RoutineLogs', 'AssetMaintenanceRecords',
+            'LongTermGoals', 'FinanceGoals', 'FinanceBudgets',
+            'Subscriptions', 'Routines', 'AssetReminders',
+            'ProgramEnrollments', 'Assets', 'PortfolioSnapshots',
+            'PhysicalAssets', //
+          ])
+            'drift/$n',
+        },
+      );
+      for (final e in mapped) {
+        expect(e.kindVersion, 2, reason: e.name);
+      }
+    });
+
+    test('every old column type fits its target type', () {
+      for (final e in mapped) {
+        expect(_typeMisfits(e), isEmpty, reason: e.name);
+      }
+      // The check itself: a real column into an integer field is caught.
+      const wrong = LegacyKindEntry.mapsTo(
+        LegacyStore.drift,
+        'FinanceTransactions',
+        kKindMovement,
+        kindVersion: 2,
+        carries: {'amount': 'amountMinor', 'date': 'localDay'},
+      );
+      expect(_typeMisfits(wrong).join(), contains('amount'));
+      expect(_typeMisfits(wrong).join(), isNot(contains('date')));
+    });
+
+    test('no version 2 field is left without a source', () {
+      for (final MapEntry(key: kind, value: versions)
+          in kKindRegistry.entries) {
+        final v2 = versions[2];
+        if (v2 == null) continue;
+        final v1 = versions[1]!.fields.map((f) => f.name).toSet();
+        final filled = {
+          for (final e in mapped.where((e) => e.kind == kind)) ...[
+            ...e.carries.values,
+            ...e.sets.keys,
+          ],
+        };
+        final dead = {
+          for (final f in v2.fields)
+            if (!v1.contains(f.name) && !filled.contains(f.name)) f.name,
+        };
+        expect(dead, isEmpty, reason: kind);
+      }
+    });
+
+    test('the asset class comes from the source, one per source', () {
+      final classes = {
+        for (final e in mapped.where((e) => e.kind == kKindAsset))
+          e.name: e.sets['assetClass'],
+      };
+      expect(classes, {
+        'Assets': 'financial',
+        'PortfolioSnapshots': 'snapshot',
+        'PhysicalAssets': 'physical',
+      });
+      const bad = LegacyKindEntry.mapsTo(
+        LegacyStore.drift,
+        'X',
+        kKindAsset,
+        kindVersion: 2,
+        sets: {'assetClass': 'vehicle'},
+        carries: {'name': 'name'},
+      );
+      expect(_lossOf(bad, fields: {'name'}).join(), contains('vehicle'));
+      const unset = LegacyKindEntry.mapsTo(
+        LegacyStore.drift,
+        'X',
+        kKindAsset,
+        kindVersion: 2,
+        carries: {'name': 'name'},
+      );
+      expect(_lossOf(unset, fields: {'name'}).join(), contains('assetClass'));
+      const twice = LegacyKindEntry.mapsTo(
+        LegacyStore.drift,
+        'X',
+        kKindIntent,
+        kindVersion: 2,
+        carries: {'name': 'title', 'title': 'title'},
+      );
+      expect(
+        _lossOf(twice, fields: {'name', 'title'}).join(),
+        contains('share'),
+      );
+    });
+
+    test('a child keeps the owner of its parent row', () {
+      for (final e in mapped.where((e) => e.parent != null)) {
+        expect(e.ownerSource, LegacyOwnerSource.parentRow, reason: e.name);
+        expect(e.carries.containsKey('ownerRef'), isFalse, reason: e.name);
+      }
+      for (final e in mapped.where((e) => e.parent == null)) {
+        expect(e.ownerSource, LegacyOwnerSource.ownerColumn, reason: e.name);
+        expect(e.carries['ownerRef'], 'ownerRef', reason: e.name);
+      }
+    });
+  });
+
   group('L2-047 6.1.1: scan fixes', () {
     test('Table overrides that are not columns are no fields', () {
       const body = """
@@ -1559,7 +1732,9 @@ void main() {
       expect(_driftFieldsOf(body), {'id', 'waterMl'});
       // The real tables: the getter is gone from the scanned fields.
       for (final t in ['HealthDailyLogs', 'PortfolioSnapshots']) {
-        final f = _sourceFields(LegacyKindEntry.protect(LegacyStore.drift, t, 'x'))!;
+        final f = _sourceFields(
+          LegacyKindEntry.protect(LegacyStore.drift, t, 'x'),
+        )!;
         expect(f, isNot(contains('uniqueKeys')), reason: t);
         expect(f, contains('id'), reason: t);
       }
@@ -1572,7 +1747,8 @@ void main() {
       );
       const hive = (
         path: 'b.dart',
-        text: '@HiveType(typeId: 1)\nclass Twin {\n  @HiveField(0)\n'
+        text:
+            '@HiveType(typeId: 1)\nclass Twin {\n  @HiveField(0)\n'
             '  final String name;\n  @HiveField(1)\n  int sets = 0;\n}\n',
       );
       expect(_hiveFieldsIn([plain, hive], 'Twin'), {'name', 'sets'});
@@ -1581,7 +1757,7 @@ void main() {
       // The real twin: `WorkoutExercise` has a plain class in
       // lib/domain/models and the Hive one in daily_models.dart.
       final we = _sourceFields(
-        LegacyKindEntry.protect(LegacyStore.hive, 'WorkoutExercise', 'x'),
+        const LegacyKindEntry.protect(LegacyStore.hive, 'WorkoutExercise', 'x'),
       );
       expect(we, isNotNull);
       expect(we, isNotEmpty);

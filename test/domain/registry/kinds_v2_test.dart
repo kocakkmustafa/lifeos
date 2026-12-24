@@ -129,7 +129,10 @@ void main() {
   });
 
   test('movement v2: money and direction rules apply when present', () {
-    expect(_check(kKindMovement, {'amount': 3.25, 'txType': 'saving'}), isEmpty);
+    expect(
+      _check(kKindMovement, {'amount': 3.25, 'txType': 'saving'}),
+      isEmpty,
+    );
     expect(
       _check(kKindMovement, {
         'amountMinor': 1250,
@@ -138,22 +141,18 @@ void main() {
       }),
       isEmpty,
     );
-    expect(
-      _check(kKindMovement, {'amountMinor': 0, 'currency': 'TRY'}),
-      [RegistryViolation.invalidMoney],
-    );
-    expect(
-      _check(kKindMovement, {'amountMinor': 5, 'currency': 'try'}),
-      [RegistryViolation.invalidMoney],
-    );
-    expect(
-      _check(kKindMovement, {'currency': 'TRY'}),
-      [RegistryViolation.invalidMoney],
-    );
-    expect(
-      _check(kKindMovement, {'direction': 'sideways'}),
-      [RegistryViolation.invalidPayload],
-    );
+    expect(_check(kKindMovement, {'amountMinor': 0, 'currency': 'TRY'}), [
+      RegistryViolation.invalidMoney,
+    ]);
+    expect(_check(kKindMovement, {'amountMinor': 5, 'currency': 'try'}), [
+      RegistryViolation.invalidMoney,
+    ]);
+    expect(_check(kKindMovement, {'currency': 'TRY'}), [
+      RegistryViolation.invalidMoney,
+    ]);
+    expect(_check(kKindMovement, {'direction': 'sideways'}), [
+      RegistryViolation.invalidPayload,
+    ]);
   });
 
   test('measurement v2: a metric present follows the v1 metric rule', () {
@@ -166,7 +165,11 @@ void main() {
       isEmpty,
     );
     expect(
-      _check(kKindMeasurement, {'metric': 'sleep_hours', 'unit': 'kg', 'value': 7}),
+      _check(kKindMeasurement, {
+        'metric': 'sleep_hours',
+        'unit': 'kg',
+        'value': 7,
+      }),
       [RegistryViolation.invalidPayload],
     );
     // A value without a metric is not a measurement of the v1 kind.
@@ -184,10 +187,9 @@ void main() {
       expect(_check(kKindAsset, {'assetClass': c}), isEmpty, reason: c);
     }
     expect(_check(kKindAsset, {}), [RegistryViolation.missingPayloadField]);
-    expect(
-      _check(kKindAsset, {'assetClass': 'vehicle'}),
-      [RegistryViolation.invalidPayload],
-    );
+    expect(_check(kKindAsset, {'assetClass': 'vehicle'}), [
+      RegistryViolation.invalidPayload,
+    ]);
     expect(
       _check(kKindAsset, {
         'assetClass': 'financial',
@@ -207,21 +209,19 @@ void main() {
   });
 
   test('version 2 payload stays strict; kinds without v2 refuse it', () {
-    expect(
-      _check(kKindEvent, {'note': 'x', 'place': 'home'}),
-      [RegistryViolation.invalidPayload],
-    );
-    expect(_check(kKindEvent, {'note': 5}), [RegistryViolation.wrongPayloadType]);
-    expect(
-      _check(kKindEvent, {'updatedAt': 1.5}),
-      [RegistryViolation.wrongPayloadType],
-    );
+    expect(_check(kKindEvent, {'note': 'x', 'place': 'home'}), [
+      RegistryViolation.invalidPayload,
+    ]);
+    expect(_check(kKindEvent, {'note': 5}), [
+      RegistryViolation.wrongPayloadType,
+    ]);
+    expect(_check(kKindEvent, {'updatedAt': 1.5}), [
+      RegistryViolation.wrongPayloadType,
+    ]);
     for (final k in [kKindMemory, kKindInference, kKindCaptureInput]) {
-      expect(
-        _check(k, {'text': 'x'}),
-        [RegistryViolation.unknownKindVersion],
-        reason: k,
-      );
+      expect(_check(k, {'text': 'x'}), [
+        RegistryViolation.unknownKindVersion,
+      ], reason: k);
     }
   });
 }

@@ -42,6 +42,8 @@
 /// it later.
 library;
 
+import 'package:lifeos/domain/registry/kind_registry.dart';
+
 export 'package:lifeos/domain/migration/legacy_settings_keys.dart';
 
 /// Where the old value lives.
@@ -142,9 +144,18 @@ class LegacyKindEntry {
   /// Only for [LegacyOutcome.mapped]: a `kKindRegistry` key.
   final String? kind;
 
+  /// Only for [LegacyOutcome.mapped]: the version of [kind] the values are
+  /// written in (L2-047: version 2 carries the old Drift fields).
+  final int kindVersion;
+
   /// Only for [LegacyOutcome.mapped]: every old field → the kind payload
   /// field or envelope field ([kLegacyEnvelopeFields]) that carries it.
   final Map<String, String> carries;
+
+  /// Only for [LegacyOutcome.mapped]: payload fields the copy sets from the
+  /// SOURCE, the same for every value of it, never read from a value
+  /// (L2-047 6.1.11: asset `assetClass`).
+  final Map<String, String> sets;
 
   /// Only for [LegacyOutcome.split]: names of the part entries, all in
   /// [partStore].
@@ -165,12 +176,29 @@ class LegacyKindEntry {
     this.name,
     String this.kind, {
     required this.carries,
+    this.kindVersion = 1,
+    this.sets = const {},
     this.note = '',
     this.owner,
   }) : outcome = LegacyOutcome.mapped,
        parts = const [],
        partStore = null,
        parent = null;
+
+  /// A child row mapped with the owner of its [parent] row.
+  const LegacyKindEntry.mapsChild(
+    this.store,
+    this.name,
+    String this.kind, {
+    required this.carries,
+    required String this.parent,
+    this.kindVersion = 1,
+    this.sets = const {},
+    this.note = '',
+  }) : outcome = LegacyOutcome.mapped,
+       owner = LegacyOwnerSource.parentRow,
+       parts = const [],
+       partStore = null;
 
   const LegacyKindEntry.protect(
     this.store,
@@ -180,6 +208,8 @@ class LegacyKindEntry {
   ]) : outcome = LegacyOutcome.protectedArea,
        kind = null,
        carries = const {},
+       kindVersion = 1,
+       sets = const {},
        parts = const [],
        partStore = null,
        parent = null,
@@ -195,6 +225,8 @@ class LegacyKindEntry {
        owner = LegacyOwnerSource.parentRow,
        kind = null,
        carries = const {},
+       kindVersion = 1,
+       sets = const {},
        parts = const [],
        partStore = null,
        note = reason;
@@ -207,6 +239,8 @@ class LegacyKindEntry {
   ]) : outcome = LegacyOutcome.exempt,
        kind = null,
        carries = const {},
+       kindVersion = 1,
+       sets = const {},
        parts = const [],
        partStore = null,
        parent = null,
@@ -222,6 +256,8 @@ class LegacyKindEntry {
        owner = LegacyOwnerSource.parentRow,
        kind = null,
        carries = const {},
+       kindVersion = 1,
+       sets = const {},
        parts = const [],
        partStore = null,
        note = reason;
@@ -236,6 +272,8 @@ class LegacyKindEntry {
   }) : outcome = LegacyOutcome.split,
        kind = null,
        carries = const {},
+       kindVersion = 1,
+       sets = const {},
        parent = null,
        note = note_;
 
@@ -559,10 +597,29 @@ const List<LegacyKindEntry> kLegacyKindMap = [
     'plan or stock cannot be told apart',
     _device,
   ),
-  LegacyKindEntry.protect(
+  LegacyKindEntry.mapsTo(
     _d,
     'HealthDailyLogs',
-    'one row holds many values (food, water, sleep, workout flags)',
+    kKindMeasurement,
+    kindVersion: 2,
+    note: 'kinds v2 (L2-047): held until the handover',
+    carries: {
+      'ownerRef': 'ownerRef',
+      'id': 'id',
+      'date': 'localDay',
+      'caloriesConsumed': 'caloriesConsumed',
+      'protein': 'protein',
+      'carbs': 'carbs',
+      'fats': 'fats',
+      'waterMl': 'waterMl',
+      'sleepHours': 'sleepHours',
+      'workoutCompleted': 'workoutCompleted',
+      'cardioMinutes': 'cardioMinutes',
+      'stretchCompleted': 'stretchCompleted',
+      'createdAt': 'recordedAt',
+      'updatedAt': 'updatedAt',
+      'deletedAt': 'deletedAt',
+    },
   ),
   LegacyKindEntry.protect(_d, 'EducationProfiles', _profile, _device),
   LegacyKindEntry.protect(
@@ -576,63 +633,213 @@ const List<LegacyKindEntry> kLegacyKindMap = [
     _template,
     parent: 'Courses',
   ),
-  LegacyKindEntry.protectChild(
+  LegacyKindEntry.mapsChild(
     _d,
     'StudyDailyLogs',
-    'event has no field for course and completed flag',
+    kKindEvent,
+    kindVersion: 2,
     parent: 'Courses',
+    note: 'kinds v2 (L2-047): held until the handover',
+    carries: {
+      'id': 'id',
+      'date': 'localDay',
+      'courseId': 'courseId',
+      'minutesStudied': 'durationMinutes',
+      'completed': 'completed',
+      'createdAt': 'recordedAt',
+      'updatedAt': 'updatedAt',
+      'deletedAt': 'deletedAt',
+    },
   ),
   LegacyKindEntry.protect(
     _d,
     'FinanceProfiles',
     'stated income is a setting, never a movement',
   ),
-  LegacyKindEntry.protect(
+  LegacyKindEntry.mapsTo(
     _d,
     'Assets',
-    'asset has no field for quantity, average price, value override',
+    kKindAsset,
+    kindVersion: 2,
+    sets: {'assetClass': 'financial'},
+    note: 'kinds v2 (L2-047): held until the handover',
+    carries: {
+      'ownerRef': 'ownerRef',
+      'id': 'id',
+      'assetName': 'name',
+      'assetType': 'assetType',
+      'quantity': 'quantity',
+      'avgPrice': 'avgPrice',
+      'currentValueOverride': 'currentValueOverride',
+      'createdAt': 'recordedAt',
+      'updatedAt': 'updatedAt',
+      'deletedAt': 'deletedAt',
+    },
   ),
-  LegacyKindEntry.protect(
+  LegacyKindEntry.mapsTo(
     _d,
     'FinanceTransactions',
-    'movement has no field for the note; converters exist (L2-045 decides)',
+    kKindMovement,
+    kindVersion: 2,
+    note: 'kinds v2 (L2-047): held until the handover',
+    carries: {
+      'ownerRef': 'ownerRef',
+      'id': 'id',
+      'date': 'localDay',
+      'type': 'txType',
+      'amount': 'amount',
+      'category': 'category',
+      'note': 'note',
+      'createdAt': 'recordedAt',
+      'updatedAt': 'updatedAt',
+      'deletedAt': 'deletedAt',
+    },
   ),
-  LegacyKindEntry.protect(
+  LegacyKindEntry.mapsTo(
     _d,
     'PortfolioSnapshots',
-    'value at a date in a real column; measurement would round money',
+    kKindAsset,
+    kindVersion: 2,
+    sets: {'assetClass': 'snapshot'},
+    note: 'kinds v2 (L2-047): held until the handover',
+    carries: {
+      'ownerRef': 'ownerRef',
+      'id': 'id',
+      'date': 'localDay',
+      'totalValue': 'totalValue',
+      'dailyChange': 'dailyChange',
+      'createdAt': 'recordedAt',
+      'updatedAt': 'updatedAt',
+      'deletedAt': 'deletedAt',
+    },
   ),
-  LegacyKindEntry.protect(
+  LegacyKindEntry.mapsTo(
     _d,
     'FinanceBudgets',
-    'intent has no field for the monthly limit and currency',
+    kKindIntent,
+    kindVersion: 2,
+    note: 'kinds v2 (L2-047): held until the handover',
+    carries: {
+      'ownerRef': 'ownerRef',
+      'id': 'id',
+      'category': 'category',
+      'monthlyLimit': 'monthlyLimit',
+      'currency': 'currency',
+      'createdAt': 'recordedAt',
+      'updatedAt': 'updatedAt',
+      'deletedAt': 'deletedAt',
+    },
   ),
-  LegacyKindEntry.protect(
+  LegacyKindEntry.mapsTo(
     _d,
     'FinanceGoals',
-    'intent has no field for target, current, contribution, date',
+    kKindIntent,
+    kindVersion: 2,
+    note: 'kinds v2 (L2-047): held until the handover',
+    carries: {
+      'ownerRef': 'ownerRef',
+      'id': 'id',
+      'name': 'title',
+      'targetAmount': 'targetAmount',
+      'currentAmount': 'currentAmount',
+      'monthlyContribution': 'monthlyContribution',
+      'targetDate': 'targetDate',
+      'currency': 'currency',
+      'createdAt': 'recordedAt',
+      'updatedAt': 'updatedAt',
+      'deletedAt': 'deletedAt',
+    },
   ),
-  LegacyKindEntry.protect(
+  LegacyKindEntry.mapsTo(
     _d,
     'Subscriptions',
-    'a plan; intent has no field for amount, period, next charge',
+    kKindIntent,
+    kindVersion: 2,
+    note: 'kinds v2 (L2-047): held until the handover',
+    carries: {
+      'ownerRef': 'ownerRef',
+      'id': 'id',
+      'title': 'title',
+      'amount': 'amount',
+      'period': 'period',
+      'category': 'category',
+      'nextChargeDate': 'nextChargeDate',
+      'currency': 'currency',
+      'kind': 'subscriptionKind',
+      'txType': 'txType',
+      'createdAt': 'recordedAt',
+      'updatedAt': 'updatedAt',
+      'deletedAt': 'deletedAt',
+    },
   ),
-  LegacyKindEntry.protect(
+  LegacyKindEntry.mapsTo(
     _d,
     'PhysicalAssets',
-    'asset has no field for dates, warranty, serial, make, model, mileage',
+    kKindAsset,
+    kindVersion: 2,
+    sets: {'assetClass': 'physical'},
+    note: 'kinds v2 (L2-047): held until the handover',
+    carries: {
+      'ownerRef': 'ownerRef',
+      'id': 'id',
+      'name': 'name',
+      'kind': 'physicalKind',
+      'purchaseDate': 'purchaseDate',
+      'purchaseCost': 'purchaseCost',
+      'currency': 'currency',
+      'warrantyUntil': 'warrantyUntil',
+      'insuranceRenewal': 'insuranceRenewal',
+      'serialNo': 'serialNo',
+      'make': 'make',
+      'model': 'model',
+      'modelYear': 'modelYear',
+      'mileageKm': 'mileageKm',
+      'fuelType': 'fuelType',
+      'createdAt': 'recordedAt',
+      'updatedAt': 'updatedAt',
+      'deletedAt': 'deletedAt',
+    },
   ),
-  LegacyKindEntry.protectChild(
+  LegacyKindEntry.mapsChild(
     _d,
     'AssetMaintenanceRecords',
-    'event has no field for amount, odometer, energy, note, link',
+    kKindEvent,
+    kindVersion: 2,
     parent: 'PhysicalAssets',
+    note: 'kinds v2 (L2-047): held until the handover',
+    carries: {
+      'id': 'id',
+      'date': 'localDay',
+      'assetId': 'assetId',
+      'type': 'maintenanceType',
+      'amount': 'amount',
+      'odometerKm': 'odometerKm',
+      'energyKwh': 'energyKwh',
+      'note': 'note',
+      'financeTxId': 'financeTxId',
+      'createdAt': 'recordedAt',
+      'updatedAt': 'updatedAt',
+      'deletedAt': 'deletedAt',
+    },
   ),
-  LegacyKindEntry.protectChild(
+  LegacyKindEntry.mapsChild(
     _d,
     'AssetReminders',
-    'intent has no field for kind, due date, due mileage',
+    kKindIntent,
+    kindVersion: 2,
     parent: 'PhysicalAssets',
+    note: 'kinds v2 (L2-047): held until the handover',
+    carries: {
+      'id': 'id',
+      'assetId': 'assetId',
+      'kind': 'reminderKind',
+      'title': 'title',
+      'dueDate': 'dueDate',
+      'dueMileageKm': 'dueMileageKm',
+      'createdAt': 'recordedAt',
+      'updatedAt': 'updatedAt',
+      'deletedAt': 'deletedAt',
+    },
   ),
   LegacyKindEntry.protect(
     _d,
@@ -640,39 +847,110 @@ const List<LegacyKindEntry> kLegacyKindMap = [
     'identity text is a setting; a memory only by the person\'s choice',
     _device,
   ),
-  LegacyKindEntry.protect(
+  LegacyKindEntry.mapsTo(
     _d,
     'LongTermGoals',
-    'intent has no field for horizon, description, date, milestones',
+    kKindIntent,
+    kindVersion: 2,
+    note: 'kinds v2 (L2-047): held until the handover',
+    carries: {
+      'ownerRef': 'ownerRef',
+      'id': 'id',
+      'horizon': 'horizon',
+      'title': 'title',
+      'description': 'description',
+      'targetDate': 'targetDate',
+      'linkedModule': 'linkedModule',
+      'measurableTarget': 'measurableTarget',
+      'milestonesJson': 'milestonesJson',
+      'createdAt': 'recordedAt',
+      'updatedAt': 'updatedAt',
+      'deletedAt': 'deletedAt',
+    },
   ),
-  LegacyKindEntry.protectChild(
+  LegacyKindEntry.mapsChild(
     _d,
     'GoalProgressLogs',
-    'measurement needs a metric and unit; the row holds a goal link',
+    kKindMeasurement,
+    kindVersion: 2,
     parent: 'LongTermGoals',
+    note: 'kinds v2 (L2-047): held until the handover',
+    carries: {
+      'id': 'id',
+      'date': 'localDay',
+      'goalId': 'goalId',
+      'progressPercent': 'progressPercent',
+      'createdAt': 'recordedAt',
+      'updatedAt': 'updatedAt',
+      'deletedAt': 'deletedAt',
+    },
   ),
   LegacyKindEntry.protect(
     _d,
     'DailyAlignmentLogs',
     'own score next to a computed one in one row',
   ),
-  LegacyKindEntry.protect(
+  LegacyKindEntry.mapsTo(
     _d,
     'Routines',
-    'intent has no field for module, frequency, days, streak, metadata',
+    kKindIntent,
+    kindVersion: 2,
+    note: 'kinds v2 (L2-047): held until the handover',
+    carries: {
+      'ownerRef': 'ownerRef',
+      'id': 'id',
+      'moduleType': 'moduleType',
+      'name': 'title',
+      'frequency': 'frequency',
+      'frequencyType': 'frequencyType',
+      'specificDays': 'specificDaysJson',
+      'critical': 'critical',
+      'streakType': 'streakType',
+      'metadataJson': 'metadataJson',
+      'createdAt': 'recordedAt',
+      'updatedAt': 'updatedAt',
+      'deletedAt': 'deletedAt',
+    },
   ),
-  LegacyKindEntry.protectChild(
+  LegacyKindEntry.mapsChild(
     _d,
     'RoutineLogs',
-    'event has no field for completed, skipped, value, note',
+    kKindEvent,
+    kindVersion: 2,
     parent: 'Routines',
+    note: 'kinds v2 (L2-047): held until the handover',
+    carries: {
+      'id': 'id',
+      'date': 'localDay',
+      'routineId': 'routineId',
+      'completed': 'completed',
+      'skipped': 'skipped',
+      'value': 'value',
+      'note': 'note',
+      'createdAt': 'recordedAt',
+      'updatedAt': 'updatedAt',
+      'deletedAt': 'deletedAt',
+    },
   ),
   LegacyKindEntry.protect(_d, 'Programs', _template, _device),
   LegacyKindEntry.protect(_d, 'ProgramDays', _template, _device),
-  LegacyKindEntry.protect(
+  LegacyKindEntry.mapsTo(
     _d,
     'ProgramEnrollments',
-    'intent has no field for program, start date, completed days',
+    kKindIntent,
+    kindVersion: 2,
+    note: 'kinds v2 (L2-047): held until the handover',
+    carries: {
+      'ownerRef': 'ownerRef',
+      'id': 'id',
+      'programId': 'programId',
+      'startDate': 'startDate',
+      'status': 'status',
+      'completedDaysJson': 'completedDaysJson',
+      'createdAt': 'recordedAt',
+      'updatedAt': 'updatedAt',
+      'deletedAt': 'deletedAt',
+    },
   ),
   LegacyKindEntry.protect(_d, 'DailyEntries', _mixed),
   LegacyKindEntry.protect(
