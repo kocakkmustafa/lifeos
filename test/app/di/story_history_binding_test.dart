@@ -14,6 +14,8 @@ import 'package:lifeos/domain/story/story_pipeline.dart';
 import 'package:lifeos/features/finance/data/repositories/finance_repository.dart';
 import 'package:lifeos/domain/story/story_totals.dart';
 import 'package:lifeos/domain/story/story_types.dart';
+import 'package:lifeos/domain/story/story_kind.dart';
+import 'package:lifeos/domain/write_gate/journaled_write.dart';
 import 'package:lifeos/domain/write_gate/write_types.dart';
 import 'package:lifeos/shared/widgets/story_origin_line.dart';
 
@@ -34,6 +36,9 @@ void main() {
   tearDown(h.tearDown);
 
   String owner() => ownerRefForScope(ScopeService.currentScope());
+
+  var recordKey = '';
+  String storyKeyOf() => recordKey;
 
   // Only what the start bound: index, journal lookup and readers.
   StoryHistory history() => StoryHistory(
@@ -286,5 +291,66 @@ void main() {
     );
     expect(await journalRows(), journals);
     expect(await rows(), [(amount: 250.0, note: text, deleted: false)]);
+  });
+
+  // Below the history: the bound port itself, as the gate sees it.
+  KindWriteContext ctx(String key, WriteOp op, {String owner = a}) =>
+      KindWriteContext(
+        ownerRef: owner,
+        key: key,
+        recordId: 'expense:${storyKeyOf()}',
+        replaces: 'expense:${storyKeyOf()}',
+        source: WriteSource.ui,
+        occurredAt: DateTime(2026, 12, 23, 12),
+        gate: JournaledWriters.current!,
+        op: op,
+      );
+
+  test('the port refuses another signed-in owner below the history', () async {
+    final r = await saveOne();
+    recordKey = r.recordId.substring('expense:'.length);
+    final journals = await journalRows();
+    ScopeService.setCurrentUserId('user-b');
+    for (final op in [WriteOp.update, WriteOp.delete]) {
+      Object? out;
+      try {
+        out = (await ExpenseMovementPorts.current!.writeMovement(
+          ctx('edit:x:${op.name}', op),
+          amount: const Money(30000, 'USD'),
+          day: day,
+          income: false,
+          note: '',
+        )).status;
+      } on StateError catch (e) {
+        out = e;
+      }
+      expect(out, isNot(WriteStatus.applied), reason: op.name);
+    }
+    ScopeService.setCurrentUserId('user-a');
+    expect(await journalRows(), journals);
+    expect(await rows(), [(amount: 250.0, note: text, deleted: false)]);
+  });
+
+  test('the same key at the port is one write, also for a deletion', () async {
+    final r = await saveOne();
+    recordKey = r.recordId.substring('expense:'.length);
+    final port = ExpenseMovementPorts.current!;
+    Future<WriteResult> run(String key, WriteOp op) => port.writeMovement(
+      ctx(key, op),
+      amount: const Money(30000, 'USD'),
+      day: day,
+      income: false,
+      note: 'pazar',
+    );
+    final first = await run('edit:k:1', WriteOp.update);
+    expect((first.status, first.duplicate), (WriteStatus.applied, false));
+    final again = await run('edit:k:1', WriteOp.update);
+    expect((again.status, again.duplicate), (WriteStatus.applied, true));
+    final del = await run('delete:k:1', WriteOp.delete);
+    expect((del.status, del.duplicate), (WriteStatus.applied, false));
+    final delAgain = await run('delete:k:1', WriteOp.delete);
+    expect((delAgain.status, delAgain.duplicate), (WriteStatus.applied, true));
+    expect(await journalRows(), 3);
+    expect(await rows(), [(amount: 300.0, note: 'pazar', deleted: true)]);
   });
 }

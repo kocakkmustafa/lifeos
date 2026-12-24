@@ -147,7 +147,8 @@ class _StoryHistoryScreenState extends State<StoryHistoryScreen> {
   }
 
   Future<void> _undo(String journalId) async {
-    if (_busy) return;
+    // The snack bar can outlive the screen: no undo from a closed screen.
+    if (_busy || !mounted) return;
     setState(() => _busy = true);
     HistoryResult r = const HistoryResult(HistoryStatus.notOffered);
     try {
