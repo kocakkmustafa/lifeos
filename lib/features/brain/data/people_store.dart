@@ -54,7 +54,9 @@ class PeopleStore {
 
   /// Runs [change] on the cards of the owner of the moment of the call; an
   /// account first takes its bare cards over (once).
-  Future<void> _change(List<PersonCard> Function(List<PersonCard>) change) async {
+  Future<void> _change(
+    List<PersonCard> Function(List<PersonCard>) change,
+  ) async {
     final scope = _now();
     final box = _box();
     if (box == null) {

@@ -145,7 +145,9 @@ abstract final class PeopleCardKeys {
     final raw = box.get(legacyKey);
     final complete =
         raw is List &&
-        raw.every((m) => m is Map && m['id'] is String && back.contains(m['id']));
+        raw.every(
+          (m) => m is Map && m['id'] is String && back.contains(m['id']),
+        );
     if (!complete) return false;
     await box.delete(legacyKey);
     return true;
@@ -165,8 +167,7 @@ abstract final class PeopleCardKeys {
   }) async {
     const guest = ScopeService.guestScope;
     if (to == guest || ids.isEmpty) return 0;
-    final bareIsGuests =
-        box.containsKey(legacyKey) && owner(guest) == guest;
+    final bareIsGuests = box.containsKey(legacyKey) && owner(guest) == guest;
     final key = keyOf(to);
     final theirs = {for (final c in _cards(box.get(key))) c['id']: c};
     final source = [

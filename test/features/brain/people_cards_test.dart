@@ -167,10 +167,7 @@ void main() {
       await box.put(PeopleStore.legacyKey, old);
       var who = 'u1';
       // The old memory belongs to u1 (decided as for the memory facts).
-      final store = PeopleStore(
-        scope: () => who,
-        legacyOwner: (_) => 'u1',
-      );
+      final store = PeopleStore(scope: () => who, legacyOwner: (_) => 'u1');
       expect(store.list().map((c) => c.name), ['Eski']);
       await store.link({_ayse}, date: DateTime(2026, 11, 2), text: 'Ayşe');
       expect(box.containsKey(PeopleStore.legacyKey), isFalse);
@@ -234,8 +231,10 @@ void main() {
         store.list().firstWhere((c) => c.id == 'bare2').mentions,
         hasLength(1),
       );
-      expect((box.get(PeopleStore.legacyKey) as List).single['mentions'],
-          hasLength(1));
+      expect(
+        (box.get(PeopleStore.legacyKey) as List).single['mentions'],
+        hasLength(1),
+      );
       who = 'acct-x';
       expect(store.list(), isEmpty);
       await store.link({_ayse}, date: DateTime(2026, 11, 4), text: 'Ayşe');

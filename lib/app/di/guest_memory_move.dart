@@ -169,10 +169,7 @@ class GuestMemoryMove {
       final state = _facts.guestMemoryState(scope);
       final meta = HiveService.readAppMeta();
       final peopleBox = _peopleBox();
-      if (erase == null ||
-          state == null ||
-          meta == null ||
-          peopleBox == null) {
+      if (erase == null || state == null || meta == null || peopleBox == null) {
         return null;
       }
       if (state.otherUnfinished) return null;

@@ -21,6 +21,7 @@ import 'package:lifeos/core/storage/guest_data_claim.dart';
 import 'package:lifeos/core/storage/guest_legacy_rows.dart';
 import 'package:lifeos/core/storage/guest_memory_job.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/storage/people_card_keys.dart';
 import 'package:lifeos/core/storage/user_profile_store.dart';
 import 'package:lifeos/domain/ai/memory_fact.dart';
 import 'package:lifeos/features/brain/brain_persistence.dart';
@@ -30,6 +31,8 @@ import 'package:lifeos/features/brain/data/brain_export_filter.dart';
 import 'package:lifeos/features/brain/data/brain_legacy_claim.dart';
 import 'package:lifeos/features/brain/data/brain_store.dart';
 import 'package:lifeos/features/brain/data/drift_brain_repository.dart';
+import 'package:lifeos/features/brain/data/people_store.dart';
+import 'package:lifeos/features/brain/domain/people_suggest.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
 
 final _day = DateTime.utc(2026, 12, 1, 9);
@@ -987,5 +990,156 @@ void main() {
     await move().accept('a');
     final cells = await DriftBrainRepository(db).queryCells();
     expect(cells.map(BrainCellOwnership.stampOf).toSet(), {'acct:a'});
+  });
+
+  group('L2-083: people cards', () {
+    Map<String, Object?> v161(String id, String name) => {
+      'id': id,
+      'name': name,
+      'isRole': false,
+      'createdAt': '2026-10-01T00:00:00.000Z',
+      'mentions': [
+        {'date': '2026-10-01', 'snippet': '$name ile kahve'},
+      ],
+    };
+
+    List<String> namesOf(String? user) {
+      ScopeService.setCurrentUserId(user);
+      return [for (final c in const PeopleStore().list()) c.name];
+    }
+
+    Future<void> guestCards() async {
+      ScopeService.setCurrentUserId(null);
+      const store = PeopleStore();
+      await store.link(
+        {const PersonSuggestion(name: 'Ayşe', isRole: false)},
+        date: DateTime(2026, 12, 1),
+        text: 'Ayşe ile kahve',
+      );
+      // Another Ayşe: her own card.
+      await store.link(
+        {const PersonSuggestion(name: 'Ayşe', isRole: false)},
+        date: DateTime(2026, 12, 2),
+        text: 'Ayşe ile yürüyüş',
+      );
+    }
+
+    test(
+      'the guest\'s cards move only after the yes, to the first account; '
+      'two cards of one name stay two; after a no they stay with the guest',
+      () async {
+        await guestCards();
+        final offer = (await signIn('a'))!;
+        expect(offer.people, 2);
+        expect(namesOf('a'), isEmpty);
+        await move().decline('a');
+        await restart();
+        expect(namesOf('a'), isEmpty);
+        expect(namesOf(null), ['Ayşe', 'Ayşe']);
+
+        expect(await signIn('b'), isNull);
+        expect(namesOf('b'), isEmpty);
+
+        ScopeService.setCurrentUserId('a');
+        expect(await move().accept('a'), GuestMemoryMoveResult.moved);
+        expect(namesOf('a'), ['Ayşe', 'Ayşe']);
+        expect(namesOf(null), isEmpty);
+        expect(namesOf('b'), isEmpty);
+      },
+    );
+
+    test('a card the guest makes after the yes stays with the guest when a '
+        'cut move is finished', () async {
+      await guestCards();
+      await signIn('a');
+      final ids = PeopleCardKeys.guestCardsFor(
+        Hive.box<dynamic>('lifeos'),
+        'a',
+      ).toList();
+      // The yes is written; the app dies before anything moved.
+      await facts().beginGuestMove('a', people: ids);
+      await restart();
+      ScopeService.setCurrentUserId(null);
+      await const PeopleStore().link(
+        {const PersonSuggestion(name: 'Mert', isRole: false)},
+        date: DateTime(2026, 12, 3),
+        text: 'Mert aradı',
+      );
+      ScopeService.setCurrentUserId('a');
+      await move().resume();
+      expect(namesOf('a'), ['Ayşe', 'Ayşe']);
+      expect(namesOf(null), ['Mert']);
+    });
+
+    group('written by 1.6.1 under the one bare key', () {
+      Future<void> seed161() async {
+        ScopeService.setCurrentUserId(null);
+        await HiveService.writeAppMeta({
+          ...?HiveService.readAppMeta(),
+          'schemaVersion': 1,
+        });
+        await Hive.box<dynamic>('lifeos').put(PeopleCardKeys.legacyKey, [
+          v161('c1', 'Ayşe'),
+          v161('c2', 'Ayşe'),
+        ]);
+      }
+
+      String? owner() =>
+          (HiveService.readAppMeta()?[GuestDataClaim.memoryLegacyMetaKey]
+                  as Map?)?['owner']
+              as String?;
+
+      test('the person signed in before the update sees them and takes them '
+          'over at the first change; a second account never', () async {
+        await seed161();
+        GuestLegacyRows.listen();
+        ScopeService.setSessionRestoredOnly(true);
+        ScopeService.setCurrentUserId('a');
+        expect(namesOf('a'), ['Ayşe', 'Ayşe']);
+        await const PeopleStore().link(
+          {const PersonSuggestion(name: 'Mert', isRole: false)},
+          date: DateTime(2026, 12, 3),
+          text: 'Mert',
+        );
+        expect(
+          Hive.box<dynamic>('lifeos').containsKey(PeopleCardKeys.legacyKey),
+          isFalse,
+        );
+        expect(namesOf('a'), ['Ayşe', 'Ayşe', 'Mert']);
+        ScopeService.setSessionRestoredOnly(false);
+        expect(namesOf('b'), isEmpty);
+        expect(namesOf(null), isEmpty);
+        await restart();
+        expect(namesOf('a'), ['Ayşe', 'Ayşe', 'Mert']);
+      });
+
+      test('on a guest phone they stay the guest\'s until the yes; a no keeps '
+          'them with the guest also after the question', () async {
+        await seed161();
+        GuestLegacyRows.listen();
+        ScopeService.setCurrentUserId('a');
+        expect(namesOf('a'), isEmpty);
+        final offer = (await move().offer())!;
+        expect(offer.people, 2);
+        expect(namesOf(null), ['Ayşe', 'Ayşe']);
+        expect(owner(), 'guest');
+
+        ScopeService.setCurrentUserId('a');
+        await move().decline('a');
+        await restart();
+        ScopeService.setCurrentUserId('a');
+        await move().offer();
+        expect(namesOf('a'), isEmpty);
+        expect(namesOf(null), ['Ayşe', 'Ayşe']);
+        expect(owner(), 'guest');
+
+        ScopeService.setCurrentUserId('a');
+        expect(await move().accept('a'), GuestMemoryMoveResult.moved);
+        expect(namesOf('a'), ['Ayşe', 'Ayşe']);
+        expect(namesOf(null), isEmpty);
+        expect(namesOf('b'), isEmpty);
+        expect(owner(), 'a');
+      });
+    });
   });
 }
