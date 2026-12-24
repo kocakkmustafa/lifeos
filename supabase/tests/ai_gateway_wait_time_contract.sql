@@ -53,7 +53,8 @@ begin
   assert pg_temp.ask(1) ->> 'outcome' = 'reserved', '(a) closed: a new request goes';
 end $$;
 
--- (b) Two places: a young open row keeps the short wait even next to an old one.
+-- (b) Two places: a young open row keeps the short wait even next to an old one; with
+-- both dead the wait follows the oldest.
 do $$
 declare a jsonb;
 begin
@@ -63,6 +64,12 @@ begin
   assert pg_temp.ask(2) ->> 'outcome' = 'reserved', '(b) second';
   a := pg_temp.ask(2);
   assert a ->> 'outcome' = 'concurrent_limit' and (a ->> 'retry_after')::int = 3, '(b) one runs: ' || a::text;
+  -- Both dead, four and two minutes old: the wait ends when the OLDER one closes.
+  update ai_gateway_private.requests set created_at = clock_timestamp() - interval '2 minutes'
+   where user_id = '11500000-0000-4000-8000-000000000002' and created_at > clock_timestamp() - interval '1 minute';
+  a := pg_temp.ask(2);
+  assert a ->> 'outcome' = 'concurrent_limit' and (a ->> 'retry_after')::int between 357 and 360,
+    '(b) both dead, the oldest closes first: ' || a::text;
   update ai_gateway_private.policy set concurrent_requests = 1;
 end $$;
 

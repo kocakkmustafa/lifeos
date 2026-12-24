@@ -21,16 +21,18 @@ token count call. Each row names its exact status, error code and money outcome:
 | `held_no_release` | refused before the paid call and the database refused the release: the whole maximum hold stays, as `uncertain` |
 
 A result reaches the app only when the whole answer is valid; there is no partial
-record. Fields the provider adds later and that carry no money are ignored.
+record. The test checks what the handler hands to the database; that the database
+keeps the hold of an `uncertain` row (the transport marks the row, it sends no
+amount) is proven by the L2-114 contracts. Fields the provider adds later and that carry no money are ignored.
 
 ## 2. The way back
 
 A provider or model change has two parts, and each has its own way back.
 
 **The policy row** (`ai_gateway_private.policy`): provider, model, billing version
-and prices. Changed by a migration, or by the founder in the SQL editor of the
-project as `postgres`; nobody else, and only with his word (a live change,
-`release-steps.md`). The row has a new `version`; the gateway reads the row on every
+and prices. Changed by a migration, or in the SQL editor of the project as
+`postgres` (the server role cannot write it); a live change, so only through the
+release steps. The row has a new `version`; the gateway reads the row on every
 request, so the change counts from the next request on, with no deploy.
 
 - A request admitted before the switch carries its `billing_snapshot` and is
@@ -40,15 +42,16 @@ request, so the change counts from the next request on, with no deploy.
   before each new request (`AiGateway.prepare`), so the next try uses the new row.
 - A row naming a model the adapter was not reviewed for (`SUPPORTED_MODELS`) is
   answered `503 provider_unconfigured` before any hold; the reviewed model under
-  another billing version, or with other price floors, `503 gateway_disabled`
+  another billing version, or with prices below its floors, `503 gateway_disabled`
   (also `haiku_estimate_profile` in SQL). A wrong row therefore stops paid calls; it
   never charges at the wrong price.
 - Way back: set the row to its former values with a new `version`. Tried in
   `provider_change_test.ts` ("way back", switch while a call is under way).
 
 **The function** (`supabase/functions/ai-gateway`): deploy the former version from
-its commit (`supabase functions deploy ai-gateway`), the founder only. One deploy;
-the time was not measured here. A call under way finishes on the instance that
+its commit (`supabase functions deploy ai-gateway`), through the release steps. One deploy
+command; its time was not measured here, so plan a window of some minutes and read
+back with one request that the former version answers. A call under way finishes on the instance that
 started it; its row closes as in section 1 or by the L2-114 rule after ten minutes.
 Migrations and functions go back in the order of `docs/AI_GATEWAY.md` ("Order"):
 the function first, then `supabase/rollbacks/` from the newest to the oldest.

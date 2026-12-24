@@ -82,7 +82,8 @@ const VALID_JOURNAL =
 type Wire = { json: unknown } | { raw: string; type?: string };
 type Money =
   | "measured" // settled exactly once as succeeded with the measured cost
-  | "uncertain" // settled exactly once as uncertain with the confirmed reserve
+  | "uncertain" // settled exactly once as uncertain with the confirmed reserve (the
+  //   database keeps its own row amount: L2-114 contracts)
   | "released" // no paid call, no settle, the hold given back
   | "held_no_release"; // no paid call, release refused: uncertain at max reserve
 
