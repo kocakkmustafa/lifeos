@@ -87,20 +87,36 @@ String lifePlanNameKey(String s) => trackerNameKey(s);
 
 RegExp _re(String s) => RegExp(s, caseSensitive: false, unicode: true);
 
-/// Money talk belongs to the finance goal (L2-072): a saving word.
+/// Money talk belongs to the finance goal (L2-072): a saving word, or an
+/// amount with its currency (written, or the profile's in a money frame).
 final _saving = _re(
   r'(?<!\p{L})(?:save|saving|savings|budget|biriktir\p{L}*|birikim\p{L}*|'
   r'tasarruf\p{L}*|bütçe\p{L}*)(?!\p{L})',
 );
 
-bool _aboutMoney(String text, StoryPart part, StoryContext ctx) =>
-    _saving.hasMatch(text) ||
-    findMoney(
-      text,
-      offset: 0,
-      language: part.language,
-      profileCurrency: ctx.input.profileCurrency,
-    ).isNotEmpty;
+bool _aboutMoney(StoryPart part, StoryContext ctx) {
+  final text = _sentenceOf(part, ctx.input.text);
+  return _saving.hasMatch(text) ||
+      findMoney(
+        text,
+        offset: 0,
+        language: part.language,
+        profileCurrency: ctx.input.profileCurrency,
+      ).any((m) => m.marked || m.currency != null);
+}
+
+/// The whole sentence of [part] in the story ("car fund 40% done, saved
+/// 2000 TL" is one sentence even when the router splits it).
+String _sentenceOf(StoryPart part, String all) {
+  if (part.start < 0) return part.text;
+  final end = part.start + part.text.length;
+  final before = RegExp(
+    r'[.!?\n](?=\s|$)',
+  ).allMatches(all.substring(0, part.start));
+  final from = before.isEmpty ? 0 : before.last.end;
+  final after = RegExp(r'[.!?\n](?=\s|$)').firstMatch(all.substring(end));
+  return all.substring(from, after == null ? all.length : end + after.start);
+}
 
 /// The head of a plan sentence: an optional lead word, the type and an
 /// optional possessive; nothing else.
@@ -320,7 +336,7 @@ class LifePlanKind implements StoryKind {
   @override
   List<Proposal> propose(StoryPart part, StoryContext ctx) {
     final text = part.text;
-    if (_aboutMoney(text, part, ctx)) return const [];
+    if (_aboutMoney(part, ctx)) return const [];
     // The colon before the plan's words; one between digits is a time.
     final colon = RegExp(r'(?<!\d):|:(?!\d)').firstMatch(text)?.start ?? -1;
     final head = _head.firstMatch(colon < 0 ? text : text.substring(0, colon));
@@ -571,7 +587,7 @@ class LifePlanProgressKind implements StoryKind, KindPrepare {
   @override
   List<Proposal> propose(StoryPart part, StoryContext ctx) {
     final text = part.text;
-    if (_aboutMoney(text, part, ctx)) return const [];
+    if (_aboutMoney(part, ctx)) return const [];
     if (!_progressWord.hasMatch(text)) return const [];
     final ps = _percent.allMatches(text).toList();
     // Two numbers are two steps or a range: asked by not proposing.
