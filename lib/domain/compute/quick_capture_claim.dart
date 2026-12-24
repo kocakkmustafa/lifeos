@@ -168,7 +168,7 @@ final _moneyDoubt = _re(
 // Prim, burs, bahşiş: alındıysa gelirdir, verildiyse gider.
 final _incomeThing = _re(
   r'prim|ikramiye|burs|harclik|bahsis|yevmiye|temettu|komisyon|bonus|tips?|allowance|'
-  r'dividends?|scholarship|commission',
+  r'dividends?|scholarship|commission|pensions?|emekli\s+maas\p{L}*',
 );
 final _gotIt = _re(
   r'aldim|aldik|geldi|yatti|got|received|came in|in(?=\s*(?:[.!,]|today|$))',

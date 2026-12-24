@@ -97,6 +97,8 @@ function setup(opts: {
   gone?: string[] | "unclear";
   /** orders.get answer; "fails" rejects. */
   order?: GooglePlayOrder | "fails";
+  /** L2-184: let Play test purchases in (as a closed test would). */
+  allowSandbox?: boolean;
 } = {}) {
   const asked: string[] = [];
   const binds: string[] = [];
@@ -104,6 +106,9 @@ function setup(opts: {
   const rows = opts.rows ?? new Map<string, SubscriptionRow>();
   const acks: string[] = [];
   const handler = createGoogleVerifyHandler({
+    ...(opts.allowSandbox
+      ? { allowedEnvironments: ["Production", "Sandbox"] as const }
+      : {}),
     fetchOrder: (orderId) => {
       reads.push(`order:${orderId}`);
       return opts.order === "fails"
@@ -1206,6 +1211,8 @@ Deno.test("L2-181 refund: only a promo code may come without an order", async ()
   for (const [purchaseType, want] of [[1, 200], [0, 409], [undefined, 409]]) {
     const s = setup({
       product: { purchaseState: 0, purchaseType },
+      // A test purchase (type 0) reaches the order check only when let in.
+      allowSandbox: true,
     });
     const [status] = await verify(s, BIND_LIFETIME);
     assert(status === want, `type ${purchaseType}: ${status}`);
@@ -1269,4 +1276,35 @@ Deno.test("L2-181 order: URL, time limit, and a failed read throws without the b
     thrown = (e as Error).message;
   }
   assert(thrown === "google_order_read_failed: 403", thrown);
+});
+
+// L2-184: a test purchase never gives a right in production, by restore either.
+Deno.test("L2-184: by default a test purchase is refused, subscription and lifetime", async () => {
+  const sub = setup({ purchase: purchase({ testPurchase: {} }) });
+  const [subStatus, subBody] = await verify(sub, BIND);
+  assert(
+    subStatus === 400 && subBody.error === "environment_mismatch",
+    `sub ${subStatus} ${subBody.error}`,
+  );
+  assert(sub.rows.size === 0 && sub.binds.length === 0);
+  assert(sub.acks.length === 0);
+
+  const life = setup({ product: { purchaseState: 0, purchaseType: 0 } });
+  const [lifeStatus, lifeBody] = await verify(life, BIND_LIFETIME);
+  assert(
+    lifeStatus === 400 && lifeBody.error === "environment_mismatch",
+    `life ${lifeStatus} ${lifeBody.error}`,
+  );
+  assert(life.rows.size === 0 && life.binds.length === 0);
+  assert(life.acks.length === 0);
+});
+
+Deno.test("L2-184: a test purchase let in on purpose is written as Sandbox", async () => {
+  const s = setup({
+    purchase: purchase({ testPurchase: {} }),
+    allowSandbox: true,
+  });
+  const [status, body] = await verify(s, BIND);
+  assert(status === 200, `${status} ${body.error}`);
+  assert([...s.rows.values()][0].environment === "Sandbox");
 });
