@@ -119,6 +119,67 @@ extension _ChatDrafts on _ChatPageState {
     }
   }
 
+  /// Zone values of a flow: epoch, owner and the raw draft its cards
+  /// belong to (inherited from the flow it runs in).
+  Map<Object?, Object?> _flowZone(String? draftId) => {
+    #chatEpoch: _epoch,
+    #chatOwner: currentCaptureOwnerRef(),
+    #chatDraft: draftId ?? Zone.current[#chatDraft],
+  };
+
+  /// A new card gets its turn and the raw draft of the flow it comes from.
+  void _tagCard(_Card? c) {
+    if (c == null) return;
+    c.turn = _turn;
+    c.draftId ??= Zone.current[#chatDraft] as String?;
+  }
+
+  /// The field changed: shared draft text and the kept copy follow.
+  void _fieldChanged() {
+    ref.read(chatDraftProvider.notifier).set(_ctrl.text);
+    _keepComposer();
+  }
+
+  /// Account switch: this page lets go of the old account's drafts (they
+  /// stay stored for it) and works off those of the new one.
+  void _forgetDrafts() {
+    _drafts.forget();
+    _setFieldQuietly('');
+    WidgetsBinding.instance.addPostFrameCallback((_) => _resumeDrafts());
+  }
+
+  /// The page closes: a waiting keep of the field is done now.
+  void _closeDrafts() {
+    _flushComposer();
+    _deletePhotos();
+  }
+
+  /// Takes the note's mark and the draft's lock before a card writes.
+  Future<bool> _lockCard(_Card c, String? note, bool Function() stale) async {
+    if (note != null && !await _lockNote(c, note, stale)) return false;
+    if (await _lockDraft(c, stale)) return true;
+    if (note != null) _writingNotes.remove(note);
+    return false;
+  }
+
+  /// A card of a draft wrote (or may have): the mark stays until it goes.
+  void _cardWrote(_Card c) {
+    final id = c.draftId;
+    if (id != null) _drafts.wrote.add(id);
+  }
+
+  /// The card's write is over: its draft may let go.
+  void _cardDone(_Card c) {
+    _drafts.writing.remove(c.draftId);
+    _settleDrafts();
+  }
+
+  /// After this frame, drafts with no open card let go.
+  void _settleSoon() {
+    if (_drafts.scopeOf.isEmpty) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) => _settleDrafts());
+  }
+
   /// Keeps [text] as a raw draft, then works it off. A crisis text is never
   /// kept; when the store fails the text is worked off as before.
   Future<void> _sendDraft(String text) async {
@@ -157,7 +218,7 @@ extension _ChatDrafts on _ChatPageState {
     _drafts.scopeOf[d.id] = scope;
     _drafts.handling.add(d.id);
     try {
-      await _handle(text, draftId: d.id);
+      await _runFlow(() => _handleImpl(text), draftId: d.id);
     } finally {
       _drafts.handling.remove(d.id);
     }
@@ -275,7 +336,12 @@ extension _ChatDrafts on _ChatPageState {
         _drafts.scopeOf[d.id] = scope;
         _drafts.handling.add(d.id);
         try {
-          await _later(() => _handle(d.text, draftId: d.id, refDate: d.at));
+          await _later(
+            () => _runFlow(
+              () => _handleImpl(d.text, refDate: d.at),
+              draftId: d.id,
+            ),
+          );
         } finally {
           _drafts.handling.remove(d.id);
         }

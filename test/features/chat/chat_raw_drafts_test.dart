@@ -133,6 +133,7 @@ class _Commit extends Fake implements CaptureCommitService {
     String? currencyCode,
     Set<int> allowTwinAt = const {},
     bool replaceMood = false,
+    List<String?>? draftIds,
   }) async {
     if (calls++ == 0) throw StateError('cut in the middle');
     return CaptureCommitResult(

@@ -191,8 +191,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
       });
     }
     _ctrl.addListener(() {
-      ref.read(chatDraftProvider.notifier).set(_ctrl.text);
-      _keepComposer();
+      _fieldChanged();
       setState(() {});
     });
     _ownerRevision = BackupLifecycle.revision;
@@ -212,8 +211,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     _epoch++;
     _busy = false;
     _deletePhotos();
-    _drafts.forget();
-    _setFieldQuietly('');
+    _forgetDrafts();
     _openDays.clear();
     // LIFE-UI-12: önceki hesabın açık onay kartları sonraki hesaba yazamaz.
     // Konuşma, yarım PSS-10, bekleyen düzenleme ve oturum yazım günlüğü de
@@ -233,7 +231,6 @@ class _ChatPageState extends ConsumerState<ChatPage> {
       _lastWriteKind = null;
       _promptShown = false;
     });
-    WidgetsBinding.instance.addPostFrameCallback((_) => _resumeDrafts());
     // Sürmekte olan dikte de kapanır; metni yeni hesaba yazılmaz.
     // L2-064: always, also while a stop still waits for its words.
     if (_listening) setState(() => _listening = false);
@@ -284,8 +281,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     BackupLifecycle.changes.removeListener(_ownerChanged);
     final v = _voice;
     if (v != null) unawaited(v.dispose());
-    _flushComposer();
-    _deletePhotos();
+    _closeDrafts();
     _ctrl.dispose();
     _strip?.dispose();
     _scroll.dispose();
@@ -297,15 +293,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
   int _epoch = 0;
 
   Future<T> _runFlow<T>(Future<T> Function() body, {String? draftId}) =>
-      runZoned(
-        body,
-        zoneValues: {
-          #chatEpoch: _epoch,
-          #chatOwner: currentCaptureOwnerRef(),
-          // L2-056: the cards of this flow belong to this raw draft.
-          #chatDraft: draftId ?? Zone.current[#chatDraft],
-        },
-      );
+      runZoned(body, zoneValues: _flowZone(draftId));
 
   /// Çalışan akış, başladığı hesaptan farklı bir hesapta mı (ya da silme)?
   bool get _flowStale {
@@ -324,8 +312,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
 
   void _add(_Msg m) {
     if (!mounted || _flowStale) return;
-    m.card?.turn = _turn;
-    m.card?.draftId ??= Zone.current[#chatDraft] as String?;
+    _tagCard(m.card);
     setState(() => _msgs.add(m));
     final spoken = m.text;
     // Uygulama kilitliyken (AppLockGate: Offstage + TickerMode kapalı +
@@ -367,21 +354,12 @@ class _ChatPageState extends ConsumerState<ChatPage> {
   Future<void> _send() async {
     final text = _ctrl.text.trim();
     if (text.isEmpty || _busy) return;
-    _drafts.quiet = true;
-    _ctrl.clear();
-    _drafts.quiet = false;
+    _setFieldQuietly('');
     await _sendDraft(text);
   }
 
-  Future<void> _handle(
-    String text, {
-    String? pendingId,
-    DateTime? refDate,
-    String? draftId,
-  }) => _runFlow(
-    () => _handleImpl(text, pendingId: pendingId, refDate: refDate),
-    draftId: draftId,
-  );
+  Future<void> _handle(String text, {String? pendingId, DateTime? refDate}) =>
+      _runFlow(() => _handleImpl(text, pendingId: pendingId, refDate: refDate));
 
   Future<void> _handleImpl(
     String text, {
@@ -618,11 +596,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     setState(() => c.state = _CardState.busy);
     // L2-054: a pending note is marked BEFORE its records are written.
     final note = c.pendingId;
-    if (note != null && !await _lockNote(c, note, stale)) return;
-    if (!await _lockDraft(c, stale)) {
-      if (note != null) _writingNotes.remove(note);
-      return;
-    }
+    if (!await _lockCard(c, note, stale)) return;
     try {
       final n = await _runFlow(
         () => c.health != null
@@ -633,14 +607,11 @@ class _ChatPageState extends ConsumerState<ChatPage> {
       );
       // Hesap/kapsam değişti ya da silme başladı: eski sonuç UI'ya sızmaz.
       if (stale()) return _revoke(c);
-      // L2-056: a draft a card of which wrote keeps its mark until it goes.
-      if (n > 0 && c.draftId != null) _drafts.wrote.add(c.draftId!);
-      if (n > 0) {
-        if (note != null) {
-          await ref.read(chatPendingNotesProvider.notifier).remove(note);
-          _retriedNotes.remove(note);
-        }
-      } else {
+      if (n > 0) _cardWrote(c);
+      if (n > 0 && note != null) {
+        await ref.read(chatPendingNotesProvider.notifier).remove(note);
+        _retriedNotes.remove(note);
+      } else if (n == 0) {
         // Nothing was written (one transaction): the note is free again.
         await _freeMarks(c, note);
       }
@@ -669,7 +640,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
       });
     } on _EraseNotDone catch (e) {
       if (stale()) return _revoke(c);
-      if (c.draftId != null) _drafts.wrote.add(c.draftId!);
+      _cardWrote(c);
       final w = c.health?.edits;
       setState(() {
         // Kayıt bittiyse kart da biter; vazgeçilecek bir şey kalmadı.
@@ -689,11 +660,10 @@ class _ChatPageState extends ConsumerState<ChatPage> {
       });
     } catch (_) {
       if (stale()) return _revoke(c);
-      // L2-056: some records may be written: the draft keeps its mark.
-      if (c.applyStarted && c.draftId != null) _drafts.wrote.add(c.draftId!);
       setState(() {
         if (c.applyStarted) {
           // Bazı kayıtlar yazılmış olabilir: kart kapanır, yeniden onay yok.
+          _cardWrote(c);
           c.state = _CardState.dismissed;
           c.result = AppLocalizations.of(context)!.todayCaptureUncertain;
         } else {
@@ -704,8 +674,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
       // A note's mark stays: its write may have begun (shown after a cut).
     } finally {
       if (note != null) _writingNotes.remove(note);
-      _drafts.writing.remove(c.draftId);
-      _settleDrafts();
+      _cardDone(c);
     }
   }
 
@@ -1452,9 +1421,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     ref.watch(voiceCaptureRequestProvider);
     _consumeLaunchRequests();
     final pending = ref.watch(chatPendingNotesProvider);
-    if (_drafts.scopeOf.isNotEmpty) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => _settleDrafts());
-    }
+    _settleSoon();
     final aiAsync = ref.watch(aiAvailableProvider);
     final aiOn = aiAsync.asData?.value ?? false;
     if (aiOn && pending.isNotEmpty && !_promptShown) {
