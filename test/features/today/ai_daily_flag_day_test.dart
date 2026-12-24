@@ -1,4 +1,5 @@
 // L2-036-R1 — AI eyleminin gün özeti eylemin KENDİ gününe yazılır.
+import '../../helpers/ai_answer_confirmed.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/data/database/app_database.dart';
@@ -9,7 +10,7 @@ void main() {
   test('iki günün eylemi iki güne işaretlenir, bugün boş kalır', () async {
     final db = AppDatabase.forTesting(NativeDatabase.memory());
     addTearDown(db.close);
-    await AiEntryApplyService(db).apply(
+    await AiEntryApplyService(db).applyConfirmed(
       const AiParseResult(
         confidence: 1,
         actions: [

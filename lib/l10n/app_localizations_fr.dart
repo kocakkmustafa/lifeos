@@ -16677,4 +16677,403 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get pairingRefusedNotConfirmed =>
       'Rien n’a été partagé, car les codes n’ont pas été confirmés.';
+
+  @override
+  String get aiSourceFieldAmount => 'Montant';
+
+  @override
+  String get aiSourceFieldCurrency => 'Devise';
+
+  @override
+  String get aiSourceFieldUnit => 'Unité';
+
+  @override
+  String get aiSourceFieldType => 'Type';
+
+  @override
+  String get aiSourceFieldPerson => 'Personne';
+
+  @override
+  String get aiSourceFieldDay => 'Jour';
+
+  @override
+  String get aiSourceFieldTime => 'Heure';
+
+  @override
+  String aiSourceNotInText(String field) {
+    return '$field : absent de ton texte';
+  }
+
+  @override
+  String aiSourceConfirm(String field, String value) {
+    return 'Confirmer $field : $value';
+  }
+
+  @override
+  String get aiSourceRefused =>
+      'Non enregistré : cette partie donne des ordres à l’assistant';
+
+  @override
+  String get routePlanNotSaved =>
+      'Cela ressemble à un projet, rien n\'a donc été enregistré. Écris-le à nouveau une fois que c\'est fait.';
+
+  @override
+  String get routeNegationNotSaved =>
+      'Tu as dit que cela n\'a pas eu lieu, rien n\'a donc été enregistré.';
+
+  @override
+  String get routeChangeAsk =>
+      'Pour modifier une entrée précédente, ouvre-la et corrige-la ou supprime-la. Rien de nouveau n\'a été enregistré.';
+
+  @override
+  String get routeQuestionOffline =>
+      'Je ne peux pas répondre aux questions tant que l\'IA est désactivée. Rien de la question n\'a été enregistré.';
+
+  @override
+  String get storyWorkoutCardio => 'Cardio';
+
+  @override
+  String get storyWorkoutStretch => 'Étirements';
+
+  @override
+  String get storyWorkoutStrength => 'Renforcement';
+
+  @override
+  String get storyWorkoutOther => 'Autre séance';
+
+  @override
+  String get storyMealBreakfast => 'Petit-déjeuner';
+
+  @override
+  String get storyMealLunch => 'Déjeuner';
+
+  @override
+  String get storyMealDinner => 'Dîner';
+
+  @override
+  String get storyMealSnack => 'En-cas';
+
+  @override
+  String get srcStateNotConnected => 'Non connecté';
+
+  @override
+  String get srcStateReading => 'Lecture…';
+
+  @override
+  String get srcStateOk => 'Lu';
+
+  @override
+  String get srcStatePartial =>
+      'Lu en partie : certains types ne sont pas autorisés';
+
+  @override
+  String get srcStateRefused => 'Accès refusé';
+
+  @override
+  String get srcStateRevoked => 'Accès retiré';
+
+  @override
+  String get srcStateCancelled => 'Annulé';
+
+  @override
+  String get srcStateError => 'Lecture impossible';
+
+  @override
+  String get srcStatePaused => 'En pause';
+
+  @override
+  String get srcNeverRead => 'Pas encore lu';
+
+  @override
+  String srcLastRead(String time) {
+    return 'Dernière lecture : $time';
+  }
+
+  @override
+  String srcCounts(int newCount, int known, int conflicts, int rejects) {
+    return 'Nouveaux $newCount · Déjà enregistrés $known · À vérifier $conflicts · Non lus $rejects';
+  }
+
+  @override
+  String srcUndone(int count) {
+    return 'Annulés par toi : $count';
+  }
+
+  @override
+  String get srcReadNow => 'Lire maintenant';
+
+  @override
+  String get srcPause => 'Mettre en pause';
+
+  @override
+  String get srcForget => 'Oublier';
+
+  @override
+  String get storyTrackerExists =>
+      'Vous avez déjà une mesure portant ce nom. Rien de nouveau n\'est ajouté.';
+
+  @override
+  String get storyTrackerUnitDiffers =>
+      'Votre mesure portant ce nom utilise une autre unité. Vérifiez l\'unité.';
+
+  @override
+  String get storyTrackerUnchecked =>
+      'Vos mesures n\'ont pas pu être lues pour le moment, celle-ci ne peut donc pas encore être ajoutée.';
+
+  @override
+  String get storyTrackerLimit =>
+      'Vous avez atteint le nombre de mesures actives. Archivez-en une pour en ajouter une autre.';
+
+  @override
+  String storyBubbleExample(String text) {
+    return 'Exemple, rien n’est enregistré : $text';
+  }
+
+  @override
+  String get storyBubbleClose => 'Fermer la suggestion';
+
+  @override
+  String get stripSave => 'Enregistrer';
+
+  @override
+  String get stripDrop => 'Écarter';
+
+  @override
+  String get stripFix => 'Corriger';
+
+  @override
+  String get stripUndo => 'Annuler';
+
+  @override
+  String get stripSaveAgain => 'Enregistrer à nouveau';
+
+  @override
+  String get stripSaved => 'Enregistré';
+
+  @override
+  String get stripSavedWithoutAsking => 'Enregistré sans demander';
+
+  @override
+  String get stripDropped => 'Écarté, rien n\'a été enregistré';
+
+  @override
+  String get stripUndone => 'Annulé';
+
+  @override
+  String get stripRefused =>
+      'Non enregistré : ces valeurs viennent d\'instructions, pas de ce que vous avez dit.';
+
+  @override
+  String get stripFailed =>
+      'Pas encore enregistré. Réessayez ; cela ne peut pas être enregistré deux fois.';
+
+  @override
+  String get stripAsked => 'non précisé';
+
+  @override
+  String stripCheckField(String field) {
+    return 'Vérifiez $field';
+  }
+
+  @override
+  String stripOtherReading(int n, int m) {
+    return 'Autre lecture ($n sur $m)';
+  }
+
+  @override
+  String stripAlreadySaved(String summary) {
+    return 'Déjà enregistré : $summary';
+  }
+
+  @override
+  String get stripKeepExisting => 'Garder l\'enregistré';
+
+  @override
+  String get stripKeepBoth => 'Garder les deux';
+
+  @override
+  String get stripReplace => 'Remplacer';
+
+  @override
+  String get stripCurrencyUnclear =>
+      'La devise n\'est pas claire, donc rien n\'est enregistré.';
+
+  @override
+  String stripFromSource(String source) {
+    return 'Depuis $source';
+  }
+
+  @override
+  String get stripNoteDuplicate =>
+      'Déjà enregistré une fois ; rien de nouveau n\'a été enregistré.';
+
+  @override
+  String get stripNoteForeignOwner =>
+      'Un autre compte est ouvert ; rien n\'a été modifié.';
+
+  @override
+  String get stripNoteNoGate =>
+      'L\'enregistrement ici n\'est pas encore prêt sur ce téléphone ; rien n\'a été enregistré.';
+
+  @override
+  String get stripNoteInterfered =>
+      'Cette entrée a été modifiée après l\'enregistrement ; rien n\'a été annulé.';
+
+  @override
+  String get stripNoteExpired => 'Il est trop tard pour annuler ici.';
+
+  @override
+  String get stripNoteRejected =>
+      'Une valeur n\'est pas valide ; rien n\'a été enregistré.';
+
+  @override
+  String get stripNoteNotUnderstood =>
+      'Non compris ; rien n\'en a été enregistré.';
+
+  @override
+  String get stripKindExpense => 'Dépense';
+
+  @override
+  String get stripKindMeasure => 'Mesure';
+
+  @override
+  String get stripFieldAmount => 'Montant';
+
+  @override
+  String get stripFieldDay => 'Jour';
+
+  @override
+  String get stripFieldTime => 'Heure';
+
+  @override
+  String get stripFieldValue => 'Valeur';
+
+  @override
+  String get stripFieldNote => 'Note';
+
+  @override
+  String get stripCurrency => 'Devise';
+
+  @override
+  String get stripInvalid => 'Ce n\'est pas une valeur valide.';
+
+  @override
+  String get stripFixCancel => 'Annuler';
+
+  @override
+  String get stripFixDone => 'OK';
+
+  @override
+  String chatUndone(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Annulé : $n entrées ont été retirées.',
+      one: 'Annulé : 1 entrée a été retirée.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get chatSendNoteAgain => 'Renvoyer';
+
+  @override
+  String chatPendingMaybeSaved(String text) {
+    return 'Cette note est peut-être déjà enregistrée (l\'app s\'est fermée pendant l\'enregistrement) : « $text ». Vérifie-la, puis renvoie-la ou supprime-la.';
+  }
+
+  @override
+  String get stripKeepSeparately => 'Garder séparément';
+
+  @override
+  String storyFinanceRuleTitle(String pattern, String category) {
+    return 'Règle : $pattern → $category';
+  }
+
+  @override
+  String storyFinanceRulePreview(int matching, int already) {
+    return 'Mouvements enregistrés avec ces mots : $matching. Déjà dans cette catégorie : $already.';
+  }
+
+  @override
+  String storyFinanceRuleReview(int count) {
+    return 'Dans une autre catégorie, laissés tels quels pour vérification : $count';
+  }
+
+  @override
+  String get storyFinanceRuleNewOnly =>
+      'Seuls les nouveaux mouvements reçoivent cette catégorie ; ceux enregistrés ne changent pas.';
+
+  @override
+  String get storyFinanceRuleNoPreview =>
+      'Pas encore enregistrée : regarde d\'abord l\'aperçu de cette règle.';
+
+  @override
+  String get storyFinanceRuleConflict =>
+      'Ces mots vont déjà dans une autre catégorie. Garde d\'abord une seule règle.';
+
+  @override
+  String get storyFinanceRuleTooGeneral =>
+      'Indique un magasin ou un mot de la note ; aucune règle n\'est créée pour tous les mouvements.';
+
+  @override
+  String storyBudgetTitle(String category, String amount) {
+    return 'Budget : $category · $amount par mois';
+  }
+
+  @override
+  String get storyBudgetLimitOnly =>
+      'Seule la limite est enregistrée ; tes dépenses sont comptées à partir de tes mouvements.';
+
+  @override
+  String get storyBudgetMonthOnly =>
+      'Les budgets sont mensuels. Indique le montant du mois ; rien n\'est converti à ta place.';
+
+  @override
+  String storyBudgetExists(String category) {
+    return '$category a déjà un budget. Remplace-le ou garde-le ; un second n\'est pas créé.';
+  }
+
+  @override
+  String storyFinanceGoalTitle(String name, String amount) {
+    return 'Objectif d\'épargne : $name · $amount';
+  }
+
+  @override
+  String get storyFinanceGoalApart =>
+      'Enregistré dans tes objectifs financiers, pas dans tes objectifs de vie.';
+
+  @override
+  String storyFinanceGoalCurrencyKept(String currency) {
+    return 'Cet objectif est tenu en $currency. Une modification dans une autre devise n\'est pas faite, rien n\'est converti.';
+  }
+
+  @override
+  String storyFinanceGoalExists(String name) {
+    return '$name a déjà un objectif d\'épargne. Remplace-le ou garde-le ; un second n\'est pas créé.';
+  }
+
+  @override
+  String get storyCategoryExists =>
+      'Vous avez déjà une catégorie portant ce nom. Rien de nouveau n\'est ajouté.';
+
+  @override
+  String get storyCategoryUnchecked =>
+      'Vos catégories n\'ont pas pu être lues pour le moment, celle-ci ne peut donc pas encore être ajoutée.';
+
+  @override
+  String get storyCategoryLimit =>
+      'Vous avez atteint le nombre de catégories actives. Archivez-en une pour en ajouter une autre.';
+
+  @override
+  String get storyPlanCategoryNotFound =>
+      'Vous n\'avez aucune catégorie portant ce nom. Un plan n\'est ajouté qu\'à une catégorie existante.';
+
+  @override
+  String get storyPlanUnchecked =>
+      'Vos catégories et vos plans n\'ont pas pu être lus pour le moment, ce plan ne peut donc pas encore être ajouté.';
+
+  @override
+  String get storyPlanExists =>
+      'Vous avez déjà ce plan. Rien de nouveau n\'est ajouté.';
 }

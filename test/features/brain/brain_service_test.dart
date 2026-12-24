@@ -109,7 +109,10 @@ void main() {
         ),
       );
 
-      final res = await svc.ingestZReport('akşam raporu', day: day);
+      final res = await svc.ingestZReport(
+        'akşam raporu, 2 litre su içtim, gün sonunda toplam 3 litre su',
+        day: day,
+      );
 
       expect(res.cells.length, 1); // tek water metriği
       expect(res.cells.single.data['value'], 3000); // 2+3=5 DEĞİL — mutabakat

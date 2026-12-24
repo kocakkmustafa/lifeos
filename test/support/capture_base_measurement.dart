@@ -75,29 +75,35 @@ String describeRecord(
   String lang,
 ) {
   final dayFirst = lang != 'en';
-  final candidates = nehirGunleri(
-    parseCaptureCandidates(
-      text,
-      now: baseNow,
-      dayFirst: dayFirst,
-      languageCode: lang,
-    ),
-    seciliGun: baseNow,
-    bugun: baseNow,
-    languageCode: lang,
-    dayOf: (raw, {sleep = false}) => captureDayOf(
-      raw,
-      now: baseNow,
-      dayFirst: dayFirst,
-      sleep: sleep,
-      languageCode: lang,
+  // As Nehir does (L2-053): the router splits the message first; only its
+  // record parts are parsed, each with the language that judged them.
+  final ayrim = nehirAyir(
+    text,
+    baseNow,
+    dil: lang,
+    adayla: (metin, dil) => nehirGunleri(
+      parseCaptureCandidates(
+        metin,
+        now: baseNow,
+        dayFirst: dayFirst,
+        languageCode: dil,
+      ),
+      seciliGun: baseNow,
+      bugun: baseNow,
+      languageCode: dil,
+      dayOf: (raw, {sleep = false}) => captureDayOf(
+        raw,
+        now: baseNow,
+        dayFirst: dayFirst,
+        sleep: sleep,
+        languageCode: dil,
+      ),
     ),
   );
   final records = <String>[];
   final asked = <String>[];
-  if (nehirNiyet(text, baseNow, candidates) != NehirNiyet.kayit) {
-    return (records: records, asked: asked);
-  }
+  if (!ayrim.kayitVar) return (records: records, asked: asked);
+  final candidates = ayrim.adaylar;
   final profile = lang == 'tr' ? 'TRY' : 'USD';
   for (final c in candidates) {
     if (c.kind == CandidateKind.unknown) continue;

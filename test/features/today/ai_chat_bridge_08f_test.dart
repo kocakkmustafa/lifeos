@@ -1,5 +1,6 @@
 // LIFE-UI-08f — köprü: sohbet (AI) su/uyku yazınca ekranın okuduğu depoda
 // (Today-Hive `DailyEntry`) GÖRÜNÜR; çift sayım yok.
+import '../../helpers/ai_answer_confirmed.dart';
 import 'dart:io';
 
 import 'package:drift/native.dart';
@@ -65,7 +66,7 @@ void main() {
     expect(container.read(sleepEntriesProvider), isEmpty);
     final n = await container
         .read(aiEntryApplyServiceProvider)
-        .apply(log({'sleep_hours': 7.5}));
+        .applyConfirmed(log({'sleep_hours': 7.5}));
     expect(n, 1);
     final e = container.read(sleepEntriesProvider);
     expect(e, hasLength(1));
@@ -79,7 +80,7 @@ void main() {
   test('AI su: günlük hydration toplamı görür, tek kez sayılır', () async {
     await container
         .read(aiEntryApplyServiceProvider)
-        .apply(log({'water_ml': 500}));
+        .applyConfirmed(log({'water_ml': 500}));
     container.invalidate(healthEntriesProvider(today));
     expect(container.read(healthAggregatesProvider(today)).hydrationMl, 500);
     // Drift'te de kalıcı kayıt var ama ekran toplamı Hive'dan: 500, 1000 değil.
@@ -93,7 +94,7 @@ void main() {
     () async {
       await container
           .read(aiEntryApplyServiceProvider)
-          .apply(log({'calories': 300}));
+          .applyConfirmed(log({'calories': 300}));
       expect(legacy.listEntriesByDate(today), isEmpty);
     },
   );

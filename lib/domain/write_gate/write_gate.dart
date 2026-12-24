@@ -227,6 +227,7 @@ class WriteGate {
       stepCount: steps.length,
       schemaVersion: kJournalSchemaVersion,
       inverseEnc: JournalEntry.emptyInverse,
+      ownerRef: r.ownerRef,
     );
     return PlanResult.ok(
       WritePlan(
@@ -265,6 +266,70 @@ class WriteGate {
   /// değişmez); update/delete'te varlık denetimi yoktur. Ret: boş anahtar/kimlik, onaysız AI, create/update'te boş yük,
   /// bozuk hedef, boş kapsam, '::' içeren hedef ya da hedef kimliği
   /// recordId'den farklı (invalidRecord).
+  /// Owner of a Hive target `'<box>/<scope>/<id>'` (L2-038 section 1).
+  static String _hiveOwner(String target) =>
+      ownerRefForScope(target.split('/')[1]);
+
+  /// L2-039: several steps of one owner in one journal row (brain writers,
+  /// L2-044). All steps go to ONE store, never the main database (that is
+  /// [JournaledWriter]); step numbers are 0..n-1. A Hive step's target must
+  /// carry the scope of [StepsWriteRequest.ownerRef].
+  static PlanResult planSteps(StepsWriteRequest r, WriteContext ctx) {
+    final bad = <WriteViolation>{};
+    if (r.idempotencyKey.trim().isEmpty) {
+      bad.add(WriteViolation.emptyIdempotencyKey);
+    }
+    if (r.recordId.trim().isEmpty) bad.add(WriteViolation.emptyRecordId);
+    if (r.ownerRef.isEmpty) bad.add(WriteViolation.invalidRecord);
+    if (r.source == WriteSource.ai && r.origin == WriteOrigin.unconfirmed) {
+      bad.add(WriteViolation.unconfirmedAiOrigin);
+    }
+    final stores = {for (final s in r.steps) s.store};
+    if (r.steps.isEmpty ||
+        stores.length != 1 ||
+        stores.single == StoreKind.drift) {
+      bad.add(WriteViolation.invalidRecord);
+    }
+    for (var i = 0; i < r.steps.length; i++) {
+      final s = r.steps[i];
+      if (s.stepNo != i ||
+          s.target.isEmpty ||
+          (s.op != WriteOp.delete && s.payload.isEmpty) ||
+          (s.store == StoreKind.hive &&
+              (!_validHiveTarget(s.target, s.target.split('/').last) ||
+                  _hiveOwner(s.target) != r.ownerRef))) {
+        bad.add(WriteViolation.invalidRecord);
+      }
+    }
+    if (bad.isNotEmpty) return PlanResult.rejected(bad.toList());
+    final journal = JournalEntry(
+      journalId: journalIdFor(r.idempotencyKey),
+      ts: ctx.nowMs,
+      source: r.source,
+      origin: r.origin,
+      kind: r.kind,
+      op: r.op,
+      recordId: r.recordId,
+      occurredAt: r.occurredAt,
+      status: JournalStatus.intent,
+      stepCount: r.steps.length,
+      schemaVersion: kJournalSchemaVersion,
+      inverseEnc: JournalEntry.emptyInverse,
+      ownerRef: r.ownerRef,
+    );
+    return PlanResult.ok(
+      WritePlan(
+        steps: r.steps,
+        undo: UndoPlan([
+          for (final s in r.steps.reversed)
+            UndoTarget(stepNo: s.stepNo, store: s.store, target: s.target),
+        ]),
+        journal: journal,
+        idempotencyKey: r.idempotencyKey,
+      ),
+    );
+  }
+
   static PlanResult planHive(HiveWriteRequest r, WriteContext ctx) {
     final bad = <WriteViolation>[];
     if (r.idempotencyKey.trim().isEmpty) {
@@ -300,6 +365,7 @@ class WriteGate {
       stepCount: 1,
       schemaVersion: kJournalSchemaVersion,
       inverseEnc: JournalEntry.emptyInverse,
+      ownerRef: _hiveOwner(r.target),
     );
     return PlanResult.ok(
       WritePlan(

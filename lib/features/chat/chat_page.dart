@@ -29,9 +29,12 @@ import 'package:lifeos/domain/compute/quick_capture_parser.dart'
         captureExplicitCurrencyCode,
         splitCaptureSegments;
 import 'package:lifeos/domain/compute/receipt_parser.dart';
+import 'package:lifeos/domain/routing/message_router.dart';
+import 'package:lifeos/domain/story/story_switch.dart';
 import 'package:lifeos/features/nehir/nehir_b_strings.dart';
 import 'package:lifeos/features/brain/domain/crisis_signal.dart';
 import 'package:lifeos/features/brain/integrations/capture_services.dart';
+import 'package:lifeos/shared/capture_day_order.dart';
 import 'package:lifeos/shared/widgets/ai_safety.dart';
 import 'package:lifeos/features/chat/chat_pending_store.dart';
 import 'package:lifeos/features/chat/chat_session_writes.dart';
@@ -83,6 +86,7 @@ import 'package:lifeos/features/paywall/paywall_screen.dart';
 import 'package:lifeos/features/today/domain/ai_parse_service.dart';
 import 'package:lifeos/features/today/domain/ai_providers.dart';
 import 'package:lifeos/features/today/domain/capture_commit_service.dart';
+import 'package:lifeos/features/today/domain/ai_answer_sources.dart';
 import 'package:lifeos/features/today/domain/models/ai_entry_models.dart';
 import 'package:lifeos/features/today/domain/quick_capture_providers.dart';
 import 'package:lifeos/features/today/domain/receipt_scan_service.dart';
@@ -90,6 +94,11 @@ import 'package:lifeos/features/today/domain/providers/health_entry_providers.da
     show todayDateProvider;
 import 'package:lifeos/features/today/presentation/widgets/ai_confirmation_sheet.dart';
 import 'package:lifeos/features/z_raporu/domain/services/voice_recording_service.dart';
+import 'package:lifeos/application/story/story_commit.dart';
+import 'package:lifeos/application/story/story_kinds.dart';
+import 'package:lifeos/features/story/confirm_strip.dart';
+import 'package:lifeos/features/story/confirm_strip_hook.dart';
+import 'package:lifeos/features/story/story_surface.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/aurora_glass.dart';
 import 'package:lifeos/shared/design/life_kit.dart';
@@ -101,6 +110,8 @@ import 'package:lifeos/shared/widgets/consent_required_card.dart';
 part 'chat_page_erase.dart';
 part 'chat_page_local_life.dart';
 part 'chat_page_models.dart';
+part 'chat_page_pending.dart';
+part 'chat_page_route.dart';
 part 'chat_page_view.dart';
 
 /// LifeOS sohbeti — TAM sayfa (LIFE-UI-01). Mevcut AI hattı aynen kullanılır:
@@ -122,6 +133,12 @@ class ChatPage extends ConsumerStatefulWidget {
 
 class _ChatPageState extends ConsumerState<ChatPage> {
   final _ctrl = TextEditingController();
+
+  /// L2-054: the one confirm strip of this surface, only with the story slice.
+  late final ConfirmStrip? _strip = kStorySlice
+      ? _ChatPending._newStrip()
+      : null;
+
   final _scroll = ScrollController();
   final _msgs = <_Msg>[];
   VoiceRecordingService? _voice;
@@ -129,6 +146,12 @@ class _ChatPageState extends ConsumerState<ChatPage> {
   bool _voiceStarting = false;
   bool _busy = false;
   bool _promptShown = false;
+
+  /// L2-054: notes already shown as "may be saved" this session; notes whose
+  /// write runs now (one per note); notes the person sent again.
+  final _toldStarted = <String>{};
+  final _writingNotes = <String>{};
+  final _retriedNotes = <String>{};
 
   /// LIFE-UI-08d: sürmekte olan PSS-10 sohbet akışının yanıtları (null = yok).
   List<int>? _pss;
@@ -252,6 +275,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     if (v != null) unawaited(v.dispose());
     _deletePhotos();
     _ctrl.dispose();
+    _strip?.dispose();
     _scroll.dispose();
     super.dispose();
   }
@@ -339,7 +363,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     _turn++;
     final s = ChatStrings.of(context);
     final l10n = AppLocalizations.of(context)!;
-    final dayFirst = Localizations.localeOf(context).languageCode != 'en';
+    final dayFirst = _dayFirst;
     // GÜVENLİK (F4): kriz ifadesi AI kapalıyken de en başta yakalanır. Metin
     // ne baloncuğa, ne bekleyen notlara yazılır ne de AI'ya/ağa gider; yalnız
     // yerel destek kartı gösterilir.
@@ -365,26 +389,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
           _pssStart(text, s, l10n);
           return;
         }
-        // LIFE-UI-08a: kriz kontrolünden SONRA, cihazda kural tabanlı tanıma.
-        // Ağ/AI yok; yazma yalnız onay kartından sonra. Tanınmayan metin
-        // eskisi gibi bekleyen nota gider.
-        if (await _handleLocalEdit(text, s)) return;
-        if (!mounted) return;
-        if (await _handleLocalLife(text, s)) return;
-        if (!mounted) return;
-        if (await _handleLocalLifestyle(text, s)) return;
-        if (!mounted) return;
-        final lab = _handleLocalHealth(text, s);
-        final rest = lab?.rest;
-        if (lab == null || rest == null) {
-          await _localCapture(text, s, dayFirst);
-        } else if (rest.isNotEmpty) {
-          // Tahlil parçası çıkarıldı; kalan metin kaybolmaz (08a yolu).
-          if (_onlyLabDay(lab.dayText)) {
-            return; // yalnız tahlilin günü
-          }
-          await _localCapture(rest, s, dayFirst, whole: lab.dayText);
-        }
+        await _routeLocal(text, s, dayFirst);
         return;
       }
       if (!mounted) return;
@@ -417,24 +422,30 @@ class _ChatPageState extends ConsumerState<ChatPage> {
         return;
       }
       final day = ref.read(clockProvider).now();
-      final said = saidDays(
-        text,
-        now: input.createdAt,
-        dayFirst: dayFirst,
-        languageCode: _language,
-        monthNames: _monthNames,
+      // L2-061: her model satırı kişinin metnine karşı denetlenir; metinde
+      // kaynağı olmayan alan (gün dahil) kartta sorulur.
+      final source = aiAnswerSourceFor(
+        context,
+        input,
+        profileCurrency: ref.read(currencyCodeProvider).asData?.value,
+        // The card, its live check and the write check read one clock.
+        now: day,
       );
+      final verdict = source.check(result);
       _add(
         _Msg.card(
           _Card(
             original: text,
             ai: result,
+            aiSource: source,
             // Modelin günü metinde yazan günlerden biri değilse sorulur.
             aiAsk: {
-              for (final (i, a) in result.actions.indexed)
-                if (a.type != 'unknown' &&
-                    _asksDay(a, result.actions, said, input.createdAt))
-                  i,
+              for (final g in verdict.gaps)
+                if (g.field == SourceField.day &&
+                    !g.blocked &&
+                    !verdict.refused.contains(g.row) &&
+                    result.actions[g.row].type != 'unknown')
+                  g.row,
             },
             input: input,
             grant: grant,
@@ -574,6 +585,9 @@ class _ChatPageState extends ConsumerState<ChatPage> {
         startRevision != BackupLifecycle.revision ||
         startOwner != currentCaptureOwnerRef();
     setState(() => c.state = _CardState.busy);
+    // L2-054: a pending note is marked BEFORE its records are written.
+    final note = c.pendingId;
+    if (note != null && !await _lockNote(c, note, stale)) return;
     try {
       final n = await _runFlow(
         () => c.health != null
@@ -584,8 +598,12 @@ class _ChatPageState extends ConsumerState<ChatPage> {
       );
       // Hesap/kapsam değişti ya da silme başladı: eski sonuç UI'ya sızmaz.
       if (stale()) return _revoke(c);
-      if (n > 0 && c.pendingId != null) {
-        await ref.read(chatPendingNotesProvider.notifier).remove(c.pendingId!);
+      if (n > 0 && note != null) {
+        await ref.read(chatPendingNotesProvider.notifier).remove(note);
+        _retriedNotes.remove(note);
+      } else if (note != null) {
+        // Nothing was written (one transaction): the note is free again.
+        await _markNote(note, on: false);
       }
       if (n > 0 && c.askDay) {
         _openDays.kinds(
@@ -604,6 +622,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     } on MoodReplaceNeeded catch (e) {
       // Hiçbir şey yazılmadı: geçmiş ruh hâli yalnız ayrı onayla değişir.
       if (stale()) return _revoke(c);
+      if (note != null) await _markNote(note, on: false);
       setState(() {
         c.applyStarted = false;
         c.moodSwap = e;
@@ -621,6 +640,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
       });
     } on CaptureCurrencyChanged {
       if (stale()) return _revoke(c);
+      if (note != null) await _markNote(note, on: false);
       final profile = ref.read(currencyCodeProvider).asData?.value;
       setState(() {
         c.state = _CardState.idle;
@@ -639,6 +659,9 @@ class _ChatPageState extends ConsumerState<ChatPage> {
           c.result = s.failedBeforeWrite;
         }
       });
+      // A note's mark stays: its write may have begun (shown after a cut).
+    } finally {
+      if (note != null) _writingNotes.remove(note);
     }
   }
 
@@ -660,6 +683,9 @@ class _ChatPageState extends ConsumerState<ChatPage> {
           c.health!.trackOn?.call(c.recordDay ?? c.day) ?? c.health!.track;
       if (mounted && !_flowStale) {
         if (t != null) _writes.add(t);
+        if (t != null && !c.health!.edit && kRecordKinds.contains(t.kind)) {
+          c.writes = [t];
+        }
         if (!c.health!.edit) _lastWriteKind = t?.kind ?? EditKind.multi;
       }
     }
@@ -1036,6 +1062,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     final input = c.input!;
     final count = await apply.apply(
       c.ai!,
+      source: c.aiSource!,
       checkCurrent: () {
         if (grant != null) parse.checkApproved(input, grant);
       },
@@ -1085,7 +1112,16 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     }
     if (r.written > 0) {
       if (mounted && !_flowStale) {
+        final before = _writes.length;
         final tracked = _trackCommitted(approved, r, c.day, owner);
+        // L2-054: the card's visible undo erases exactly these records; only
+        // when every record the card wrote is among them (else no undo: it
+        // would leave a record and say all were taken back).
+        final mine = _writes.sublist(before);
+        final written = r.outcomes
+            .where((o) => o == CandidateWriteOutcome.written)
+            .length;
+        c.writes = mine.length == written ? mine : const [];
         _lastWriteKind = tracked.length == 1 ? tracked.single : EditKind.multi;
       }
       invalidateFinanceProviders(container.invalidate);
@@ -1185,16 +1221,6 @@ class _ChatPageState extends ConsumerState<ChatPage> {
         _Who.assistant,
         id != null && !canRestore ? s.fixKeptPending : s.fixHint,
       ),
-    );
-  }
-
-  Future<void> _processPending() async {
-    final notes = ref.read(chatPendingNotesProvider);
-    if (notes.isEmpty || _busy) return;
-    await _handle(
-      notes.first.text,
-      pendingId: notes.first.id,
-      refDate: notes.first.createdAt,
     );
   }
 
@@ -1444,6 +1470,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
                               : _msgView(ctx, _msgs[i], s),
                         ),
                 ),
+                if (_strip case final strip?) _stripHost(strip),
                 _composer(context, s, aiOff),
               ],
             ),
