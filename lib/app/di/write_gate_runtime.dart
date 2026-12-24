@@ -21,6 +21,11 @@ import 'package:lifeos/data/repositories/write_gate_startup.dart';
 import 'package:lifeos/data/write_families/families_044.dart';
 import 'package:lifeos/data/write_families/families_077.dart';
 import 'package:lifeos/data/write_families/registry.dart';
+import 'package:lifeos/app/di/expense_port_binding.dart';
+import 'package:lifeos/app/di/measure_port_binding.dart';
+import 'package:lifeos/app/di/story_origin_binding.dart';
+import 'package:lifeos/application/story/kinds/expense_kind.dart';
+import 'package:lifeos/application/story/kinds/measure_kind.dart';
 import 'package:lifeos/application/story/story_origin_store.dart';
 import 'package:lifeos/domain/write_gate/inverse_cipher.dart';
 import 'package:lifeos/features/brain/data/people_store.dart';
@@ -62,6 +67,9 @@ class WriteGateRuntime {
     RecordErasureHook.locker = null;
     RecordWriteLock.locker = null;
     WriteGateBarrier.hold = null;
+    StoryOriginStores.current = null;
+    ExpenseMovementPorts.current = null;
+    MeasureEntryPorts.current = null;
   }
 
   /// Üretim bileşimi: Hive veri yürütücüsü (şifreli kutu açıcı) + Drift günlüğü
@@ -123,6 +131,9 @@ Future<WriteGateStartupResult?> startWriteGateRuntime(
   RecordErasureHook.pendingFilter = null;
   RecordErasureHook.locker = null;
   RecordWriteLock.locker = null;
+  StoryOriginStores.current = null;
+  ExpenseMovementPorts.current = null;
+  MeasureEntryPorts.current = null;
   // YENİ-66b: kapı commit'i hesap değişimi bariyerini tutar. DB'ye bağlı
   // değildir (süreç içi sayaç); kurulum düşse de bağlı kalır.
   WriteGateBarrier.hold = AccountSwitchBarrier.hold;
@@ -156,6 +167,12 @@ Future<WriteGateStartupResult?> startWriteGateRuntime(
     };
     // L2-083: a story names the owner's people (own cards only).
     EntityDirectories.current = const PeopleEntityDirectory();
+    // L2-063: where a saved story record came from; after the erasure
+    // handlers above (it wraps the owned one).
+    bindStoryOrigins();
+    // L2-062: the expense and measure kinds meet their families.
+    bindExpensePort(db);
+    bindMeasurePort();
     RecordErasureHook.pendingFilter = rt.journal.recordIdsInJournal;
     RecordErasureHook.locker = recordEraseLocker;
     RecordWriteLock.locker = recordEraseLocker;
