@@ -16482,6 +16482,24 @@ class AppLocalizationsJa extends AppLocalizations {
   String get storySubscriptionNoDay => '請求日は言われていません。入力するまで空のままです。';
 
   @override
+  String storyPortfolioTitle(String name, String quantity) {
+    return '保有資産: $name · $quantity';
+  }
+
+  @override
+  String get storyPortfolioToldValue => 'これはあなたが伝えた金額です。LifeOS は市場価格を調べません。';
+
+  @override
+  String storyPortfolioOtherCurrency(String currency) {
+    return 'ポートフォリオは $currency で管理されています。金額は $currency で入力してください。換算はしません。';
+  }
+
+  @override
+  String storyPortfolioExists(String name) {
+    return '$name はすでにポートフォリオにあります。伝えた内容で置き換えるか、そのままにしてください。2つ目は作成されません。';
+  }
+
+  @override
   String get storyStudyTypeCourse => '講座';
 
   @override

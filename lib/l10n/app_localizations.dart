@@ -29715,6 +29715,30 @@ abstract class AppLocalizations {
   /// **'No charge day was said; it stays empty until you give one.'**
   String get storySubscriptionNoDay;
 
+  /// L2-079: confirm strip item of a portfolio holding from chat: its name and the quantity told (already formatted, with gram for gold).
+  ///
+  /// In en, this message translates to:
+  /// **'Holding: {name} · {quantity}'**
+  String storyPortfolioTitle(String name, String quantity);
+
+  /// L2-079: the money of a holding is only the amount the person told (paid per unit, in all, or worth); the app looks up no market price and claims none.
+  ///
+  /// In en, this message translates to:
+  /// **'This is the amount you told. LifeOS looks up no market price.'**
+  String get storyPortfolioToldValue;
+
+  /// L2-079: the portfolio is kept in one currency (the profile currency); an amount in another currency cannot be saved and is not converted.
+  ///
+  /// In en, this message translates to:
+  /// **'Your portfolio is kept in {currency}. Give the amount in {currency}; nothing is converted.'**
+  String storyPortfolioOtherCurrency(String currency);
+
+  /// L2-079: a holding of the same name is already saved; the person replaces the told values or keeps it. A second one is not made.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is already in your portfolio. Replace what you told or keep it; a second one is not made.'**
+  String storyPortfolioExists(String name);
+
   /// Chat suggestion strip, study session: what was studied is a course, a class or a lesson.
   ///
   /// In en, this message translates to:

@@ -17014,6 +17014,25 @@ class AppLocalizationsAr extends AppLocalizations {
       'لم يُذكر يوم الخصم؛ يبقى فارغًا حتى تحدده.';
 
   @override
+  String storyPortfolioTitle(String name, String quantity) {
+    return 'استثمار: $name · $quantity';
+  }
+
+  @override
+  String get storyPortfolioToldValue =>
+      'هذا هو المبلغ الذي ذكرته. لا يبحث LifeOS عن أي سعر سوق.';
+
+  @override
+  String storyPortfolioOtherCurrency(String currency) {
+    return 'تُحفظ محفظتك بعملة $currency. أدخل المبلغ بعملة $currency؛ لا يتم تحويل أي شيء.';
+  }
+
+  @override
+  String storyPortfolioExists(String name) {
+    return '$name موجود بالفعل في محفظتك. استبدل ما ذكرته أو احتفظ به؛ لا تُنشأ نسخة ثانية.';
+  }
+
+  @override
   String get storyStudyTypeCourse => 'دورة';
 
   @override
