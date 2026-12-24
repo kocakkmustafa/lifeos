@@ -98,6 +98,14 @@ void main() {
     expect(rows(), 0);
   });
 
+  test("the store lists the signed-in owner's rules only", () async {
+    const store = HiveFinanceRuleStore();
+    for (final o in [a, 'acct:user-b']) {
+      await store.put('rule-$o', {'id': 'rule-$o', financeRuleOwnerKey: o});
+    }
+    expect((await store.all()).map((r) => r['id']), ['rule-$a']);
+  });
+
   test("the preview reads the owner's own movements only", () async {
     await movement('m1', a, 'Migros Kadıköy', 'gıda');
     await movement('m2', a, 'Migros', 'market');

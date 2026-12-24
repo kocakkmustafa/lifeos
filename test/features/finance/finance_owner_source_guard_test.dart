@@ -54,8 +54,18 @@ const _ownerAware = {
   // L2-062: opens no store; asks the port for the subscriptions of one owner.
   'lib/application/story/kinds/subscription_kind.dart':
       'Future<List<SubscriptionRecord>> subscriptions(String ownerRef)',
-  // L2-160: only reads; the query itself is bound to the owner.
-  'lib/data/sources/saved_movements.dart': 'WHERE owner_ref = ? AND',
+  // L2-160: only reads; the query itself is bound to the owner, as the
+  // screens read the rows.
+  'lib/data/sources/saved_movements.dart':
+      "OwnedRows.condition('finance_transactions', scope)",
+  // L2-070 to L2-079: the ports of the story. The owner is taken once from
+  // the active scope, another one is refused; every query names it.
+  'lib/data/story/finance_rule_store.dart':
+      'FinanceOwnerEnvelope.owns(raw, owner)',
+  'lib/data/story/finance_budget_store.dart': 'o.owns(_db.financeBudgets)',
+  'lib/data/story/finance_goal_store.dart': 'o.owns(_db.financeGoals)',
+  'lib/data/story/finance_portfolio_store.dart': 'o.owns(_db.assets)',
+  'lib/data/story/finance_subscription_store.dart': 'o.owns(_db.subscriptions)',
   // L2-049: opens no store; only names the group of each kind for the PDF,
   // which reads the full export (one owner's rows, see above).
   'lib/core/export/records_pdf_kinds.dart':
