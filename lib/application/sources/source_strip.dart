@@ -127,7 +127,7 @@ class SourceStrip {
       );
       return _finish(owner, statusAfter(failed, before: before));
     }
-    final raw = await adapter.read(r, cancel);
+    final raw = withRevoked(await adapter.read(r, cancel), before);
     final read = cancel.cancelled && !raw.cancelled
         ? SourceRead(
             sourceId: raw.sourceId,

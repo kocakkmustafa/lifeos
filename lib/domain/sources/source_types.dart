@@ -202,6 +202,31 @@ SourceState stateOf(SourceRead read) {
   return SourceState.ok;
 }
 
+/// [read] with a type that is refused now but was granted (or revoked)
+/// at the last finished read shown as revoked: the person took the access
+/// back between two reads. Its records are never offered either way.
+SourceRead withRevoked(SourceRead read, SourceStatus? before) {
+  final was = before?.access ?? const <String, TypeAccess>{};
+  if (!read.access.values.contains(TypeAccess.refused)) return read;
+  return SourceRead(
+    sourceId: read.sourceId,
+    readAt: read.readAt,
+    records: read.records,
+    rejects: read.rejects,
+    cancelled: read.cancelled,
+    error: read.error,
+    access: {
+      for (final e in read.access.entries)
+        e.key:
+            e.value == TypeAccess.refused &&
+                (was[e.key] == TypeAccess.granted ||
+                    was[e.key] == TypeAccess.revoked)
+            ? TypeAccess.revoked
+            : e.value,
+    },
+  );
+}
+
 /// The status after [read]. [known], [conflicts] come from the doubles rules
 /// (`source_duplicates.dart`); new = usable records that are neither
 /// ([usableCount]: the usable records after removing repeats of one ref). A
