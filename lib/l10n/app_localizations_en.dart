@@ -6469,6 +6469,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onThisDaySource => 'Source: your confirmed records from that day.';
 
   @override
+  String get onThisDayShowFeelings => 'Show how I felt that day';
+
+  @override
   String memoryAddedLine(String sentence) {
     return 'Added to memory: $sentence';
   }

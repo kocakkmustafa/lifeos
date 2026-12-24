@@ -26,7 +26,7 @@ class RelatedRecordParams {
     this.maxDraftTerms = 32,
     this.commonTermMinCandidates = 10,
     this.commonTermMaxFraction = 0.2,
-    this.includeSensitive = false,
+    this.enabledSensitive = const {},
     this.includeArchived = false,
   });
 
@@ -51,8 +51,11 @@ class RelatedRecordParams {
   /// Uygun adayların bu oranından FAZLASINA uyan taslak kelimesi yok sayılır.
   final double commonTermMaxFraction;
 
-  /// Hassas kayıtlar önerilsin mi (rıza bağlama dilimindedir).
-  final bool includeSensitive;
+  /// L2-097: the sensitive categories the person turned on (the memory
+  /// category switch of L2-096, unanswered = off). A candidate is suggested
+  /// only when every one of its categories is here; one whose category is
+  /// not known is never suggested. Empty = no sensitive record at all.
+  final Set<String> enabledSensitive;
 
   /// Arşivli kayıtlar önerilsin mi.
   final bool includeArchived;
@@ -66,6 +69,28 @@ class RelatedRecordRef {
 
   final RelatedRecordKind kind;
   final String id;
+}
+
+/// L2-097: what a candidate is, as far as sensitive data goes. There is no
+/// default: the caller states it for every candidate.
+class RelatedRecordSensitivity {
+  /// Known, and not sensitive.
+  const RelatedRecordSensitivity.none() : categories = const {}, known = true;
+
+  /// Known; belongs to these sensitive categories (empty = not sensitive).
+  const RelatedRecordSensitivity.of(this.categories) : known = true;
+
+  /// Not known: counts as sensitive and is never suggested.
+  const RelatedRecordSensitivity.unknown()
+    : categories = const {},
+      known = false;
+
+  final Set<String> categories;
+  final bool known;
+
+  /// May it be suggested while [enabled] categories are on?
+  bool allowedBy(Set<String> enabled) =>
+      known && enabled.containsAll(categories);
 }
 
 /// Kullanıcının yazmakta olduğu taslak.
@@ -88,7 +113,7 @@ class RelatedRecordCandidate {
     required this.kind,
     required this.text,
     required this.occurredAt,
-    required this.isSensitive,
+    required this.sensitivity,
     this.categoryId,
     this.isArchived = false,
     this.isDeleted = false,
@@ -105,7 +130,7 @@ class RelatedRecordCandidate {
   final DateTime occurredAt;
 
   /// Hassas veri mi; varsayılanı yok, çağıran her aday için açıkça verir.
-  final bool isSensitive;
+  final RelatedRecordSensitivity sensitivity;
   final bool isArchived;
   final bool isDeleted;
 }
@@ -262,7 +287,7 @@ List<RelatedRecordSuggestion> suggestRelatedRecords({
       continue;
     }
     if (cand.occurredAt.isAfter(now)) continue;
-    if (cand.isSensitive && !params.includeSensitive) continue;
+    if (!cand.sensitivity.allowedBy(params.enabledSensitive)) continue;
     if (cand.isArchived && !params.includeArchived) continue;
     eligible.add(cand);
   }

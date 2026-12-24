@@ -6516,6 +6516,9 @@ class AppLocalizationsPt extends AppLocalizations {
       'Fonte: seus registros confirmados daquele dia.';
 
   @override
+  String get onThisDayShowFeelings => 'Mostrar como eu me sentia naquele dia';
+
+  @override
   String memoryAddedLine(String sentence) {
     return 'Adicionado à memória: $sentence';
   }
@@ -23772,6 +23775,9 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get onThisDaySource =>
       'Fonte: seus registros confirmados daquele dia.';
+
+  @override
+  String get onThisDayShowFeelings => 'Mostrar como eu me sentia naquele dia';
 
   @override
   String memoryAddedLine(String sentence) {

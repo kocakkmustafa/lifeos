@@ -2483,6 +2483,7 @@
   "peopleDeleteBody": "Kartu dan tautannya dihapus. Catatanmu tetap ada.",
   "onThisDayTitle": "SETAHUN LALU HARI INI · {date}",
   "onThisDaySource": "Sumber: catatan terkonfirmasi dari hari itu.",
+  "onThisDayShowFeelings": "Tampilkan perasaanku hari itu",
   "memoryAddedLine": "Ditambahkan ke memori: {sentence}",
   "memoryAddedUndo": "Urungkan",
   "settingsMentorSaveButton": "Pilih gaya",

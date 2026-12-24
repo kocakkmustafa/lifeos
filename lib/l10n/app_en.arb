@@ -2903,6 +2903,7 @@
     }
   },
   "onThisDaySource": "Source: your confirmed records from that day.",
+  "onThisDayShowFeelings": "Show how I felt that day",
   "memoryAddedLine": "Added to memory: {sentence}",
   "@memoryAddedLine": {
     "placeholders": {
