@@ -8,6 +8,7 @@ import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/repositories/legacy_copy_brain.dart';
 import 'package:lifeos/data/repositories/legacy_copy_sources.dart';
 import 'package:lifeos/data/repositories/legacy_copy_store.dart';
+import 'package:lifeos/data/repositories/legacy_handover.dart';
 import 'package:lifeos/domain/migration/legacy_copy_plan.dart';
 import 'package:lifeos/domain/migration/legacy_kind_map.dart';
 import 'package:lifeos/core/services/scope_service.dart';
@@ -21,6 +22,19 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// `LIFEOS_LEGACY_COPY` (tool/policy/build_settings.json): off in the store
 /// build until L2-047 has proved the double read.
 const bool kLegacyCopyEnabled = bool.fromEnvironment('LIFEOS_LEGACY_COPY');
+
+/// `LIFEOS_LEGACY_HANDOVER` (tool/policy/build_settings.json): the double
+/// read and the handover mark of L2-047. Off in the store build: no owner is
+/// handed over, nothing reads the new store.
+const bool kLegacyHandoverEnabled = bool.fromEnvironment(
+  'LIFEOS_LEGACY_HANDOVER',
+);
+
+/// The handover of the old store with this build's switch and money sums.
+LegacyHandover legacyHandover(
+  AppDatabase db, {
+  bool enabled = kLegacyHandoverEnabled,
+}) => LegacyHandover(db, enabled: enabled, moneyOf: legacyCopyMoney);
 
 /// Runs the copy once when [enabled]; null when switched off or when an
 /// equal run ended less than a day ago. Never throws: a failed run leaves its
