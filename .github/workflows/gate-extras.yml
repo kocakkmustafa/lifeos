@@ -108,6 +108,10 @@ jobs:
             export CI_LOCAL_BASE="${PUSH_BEFORE}"
           fi
           bash tool/ci_local_extra.sh secrets
+      - name: gitleaks rules keep their exceptions narrow
+        run: PYTHONDONTWRITEBYTECODE=1 python3 -I tool/tests/test_secret_scan_rules.py
+      - name: gitleaks (whole history, every finding answered)
+        run: bash tool/ci_local_extra.sh secrets-history
 
   osv:
     name: Gate extras · osv
