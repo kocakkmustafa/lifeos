@@ -1,0 +1,323 @@
+// L2-124: a recovery code is made here, shown once, and written to the server
+// only as its wrapper, and only after the person confirmed it was seen. A code
+// somebody else saw gets a new root first. Older wrappers go only when the
+// server allows it. The server is an in-memory fake with the rules of the
+// wrapper table (next generation, unique locator, root of the claim).
+import 'dart:convert';
+
+import 'package:cryptography/cryptography.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lifeos/core/crypto/sync_recovery_kit.dart';
+import 'package:lifeos/core/crypto/sync_recovery_protocol.dart';
+import 'package:lifeos/core/sync/sync_recovery_code.dart';
+import 'package:lifeos/core/sync/sync_root_gate.dart';
+
+import '../../support/sync_root_fakes.dart' show sameBytes;
+import '../../support/sync_root_versions_fakes.dart';
+
+const _user = 'a1240000-0000-4000-8000-0000000000c2';
+const _device = 'device-of-c2';
+
+List<int> _bytes(int n) => List<int>.generate(32, (i) => (i * 13 + n) % 256);
+
+/// The wrapper rows of one account, with the rules of the table.
+class _WrapperServer implements SyncRecoveryWrapperServer {
+  _WrapperServer(this.roots);
+
+  final VersionedRootServer roots;
+  final List<SyncRecoveryWrapperRow> rows = [];
+  final List<String> steps = [];
+
+  /// The generations below which a delete was asked for.
+  final List<int> deletes = [];
+
+  /// Generations the server lets go (the seven days have passed).
+  Set<int> agedOut = {};
+
+  /// Thrown by the next insert instead of storing (a refusal of the server).
+  Object? refuseNext;
+
+  /// The next insert is stored but its answer is lost.
+  bool loseNextAnswer = false;
+
+  @override
+  Future<SyncRecoveryWrapperHead?> readNewest(String userId) async {
+    if (rows.isEmpty) return null;
+    final newest = rows.reduce((a, b) => a.generation > b.generation ? a : b);
+    return SyncRecoveryWrapperHead(newest.generation, newest.locator);
+  }
+
+  @override
+  Future<void> insert(SyncRecoveryWrapperRow row) async {
+    steps.add('wrapper ${row.generation} of root ${row.keyVersion}');
+    final refusal = refuseNext;
+    if (refusal != null) {
+      refuseNext = null;
+      throw refusal;
+    }
+    final newest = rows.isEmpty
+        ? 0
+        : rows.map((r) => r.generation).reduce((a, b) => a > b ? a : b);
+    if (row.generation != newest + 1) throw const SyncRecoveryCodeRaced();
+    if (rows.any((r) => r.locator == row.locator)) {
+      throw const SyncRecoveryCodeRaced();
+    }
+    final current = roots.claims.keys.reduce((a, b) => a > b ? a : b);
+    if (row.keyVersion != current) throw const SyncRecoveryCodeRaced();
+    rows.add(row);
+    if (loseNextAnswer) {
+      loseNextAnswer = false;
+      throw SyncServerRefused('timeout');
+    }
+  }
+
+  @override
+  Future<void> deleteBelow(String userId, int generation) async {
+    deletes.add(generation);
+    rows.removeWhere(
+      (r) => r.generation < generation && agedOut.contains(r.generation),
+    );
+  }
+}
+
+/// A new phone that has only the code: it opens the root of [row].
+Future<SecretKey> _openWithCode(String code, SyncRecoveryWrapperRow row) {
+  final wrapper = SyncRecoveryWrapperBlob.decode(
+    row.wrapper,
+    userId: _user,
+    generation: row.generation,
+    keyVersion: row.keyVersion,
+  );
+  return SyncRecoveryProtocol().unwrapRootKey(
+    wrapper: wrapper,
+    proof: SyncRecoveryProof.offlineKit(SyncRecoveryKit.parseCode(code)),
+    expectedContext: wrapper.context,
+    now: DateTime.utc(2026, 12, 24),
+  );
+}
+
+void main() {
+  late VersionedRootServer roots;
+  late VersionedKeyStore store;
+  late _WrapperServer server;
+  late SyncRecoveryCodes codes;
+
+  setUp(() async {
+    roots = VersionedRootServer()
+      ..claims[1] = await syncRootKeyCheck(
+        SecretKey(_bytes(1)),
+        userId: _user,
+        keyVersion: 1,
+      )
+      ..verifiers[1] = await syncRootNextVerifier(
+        SecretKey(_bytes(1)),
+        userId: _user,
+        keyVersion: 1,
+      );
+    store = VersionedKeyStore()
+      ..keys[1] = _bytes(1)
+      ..marker = 1
+      ..confirmed[1] = roots.claims[1]!;
+    server = _WrapperServer(roots);
+    codes = SyncRecoveryCodes(
+      gate: SyncRootGate(server: roots, store: store),
+      server: server,
+      deviceId: _device,
+      now: () => DateTime.utc(2026, 12, 24),
+    );
+  });
+
+  test('nothing is written before the person confirmed the code', () async {
+    final code = codes.make();
+    await expectLater(
+      codes.write(_user, code),
+      throwsA(isA<SyncRecoveryCodeNotConfirmed>()),
+    );
+    await expectLater(
+      codes.writeAfterSeen(_user, code),
+      throwsA(isA<SyncRecoveryCodeNotConfirmed>()),
+    );
+    expect(server.rows, isEmpty);
+    expect(roots.claims.keys, [1], reason: 'no new root either');
+  });
+
+  test('the wrapper closes the current root for a phone that has only the '
+      'code, ends never by date, and holds no part of the code', () async {
+    final code = codes.make()..confirmSeen();
+
+    final generation = await codes.write(_user, code);
+
+    expect(generation, 1);
+    final row = server.rows.single;
+    expect(row.keyVersion, 1);
+    expect(row.locator, matches(RegExp(r'^[A-Za-z0-9_-]{43}$')));
+    expect(row.rotationVerifier, matches(RegExp(r'^[A-Za-z0-9_-]{43}$')));
+    expect(
+      sameBytes(await (await _openWithCode(code.text, row)).extractBytes(), [
+        ..._bytes(1),
+      ]),
+      isTrue,
+    );
+    final wrapper = SyncRecoveryWrapperBlob.decode(
+      row.wrapper,
+      userId: _user,
+      generation: 1,
+      keyVersion: 1,
+    );
+    expect(
+      wrapper.context.expiresAt.toIso8601String(),
+      '9999-12-31T23:59:59.000Z',
+    );
+    expect(wrapper.context.sourceDeviceId, _device);
+    // Neither the code nor its bytes travel.
+    final raw = utf8.decode(base64Url.decode(base64Url.normalize(row.wrapper)));
+    final plain = code.text.replaceAll('-', '');
+    for (final text in [row.wrapper, raw, row.locator, row.rotationVerifier]) {
+      expect(text, isNot(contains(plain.substring(3, 19))));
+    }
+    expect(code.toString(), isNot(contains(code.text)));
+    // Another code opens nothing.
+    await expectLater(
+      _openWithCode(codes.make().text, row),
+      throwsA(isA<SyncRecoveryRejected>()),
+    );
+  });
+
+  test('a new code is the next generation; the old one stays the way back '
+      'until the server lets it go', () async {
+    final first = codes.make()..confirmSeen();
+    await codes.write(_user, first);
+    final second = codes.make();
+
+    // Shown, not confirmed: the first code still opens the root.
+    await expectLater(
+      codes.write(_user, second),
+      throwsA(isA<SyncRecoveryCodeNotConfirmed>()),
+    );
+    await codes.retireSuperseded(_user);
+    expect(server.rows.map((r) => r.generation), [1]);
+    expect(server.deletes, isEmpty, reason: 'one wrapper: nothing to ask');
+
+    second.confirmSeen();
+    expect(await codes.write(_user, second), 2);
+    await codes.retireSuperseded(_user);
+    expect(server.deletes, [2]);
+    expect(server.rows.map((r) => r.generation), [
+      1,
+      2,
+    ], reason: 'the server keeps the first one for seven days');
+
+    server.agedOut = {1};
+    await codes.retireSuperseded(_user);
+    expect(server.rows.map((r) => r.generation), [2]);
+    expect(
+      await (await _openWithCode(
+        second.text,
+        server.rows.single,
+      )).extractBytes(),
+      _bytes(1),
+    );
+  });
+
+  test('a wrapper whose answer was lost is found, not written twice', () async {
+    final code = codes.make()..confirmSeen();
+    server.loseNextAnswer = true;
+    await expectLater(
+      codes.write(_user, code),
+      throwsA(isA<SyncServerRefused>()),
+    );
+    expect(await codes.write(_user, code), 1);
+    expect(server.rows, hasLength(1));
+  });
+
+  test('a code raced by another one is not lost: written again it becomes '
+      'the next generation', () async {
+    final code = codes.make()..confirmSeen();
+    server.refuseNext = const SyncRecoveryCodeRaced();
+    await expectLater(
+      codes.write(_user, code),
+      throwsA(isA<SyncRecoveryCodeRaced>()),
+    );
+    final other = codes.make()..confirmSeen();
+    await codes.write(_user, other);
+
+    expect(await codes.write(_user, code), 2);
+    expect(
+      await (await _openWithCode(code.text, server.rows.last)).extractBytes(),
+      _bytes(1),
+    );
+  });
+
+  test('a code somebody saw: the new root comes first, then the new code '
+      'closes the new root', () async {
+    final old = codes.make()..confirmSeen();
+    await codes.write(_user, old);
+    final fresh = codes.make()..confirmSeen();
+
+    expect(await codes.writeAfterSeen(_user, fresh), 2);
+
+    expect(roots.claims.keys, [1, 2]);
+    final row = server.rows.last;
+    expect(row.keyVersion, 2);
+    final newRoot = await _openWithCode(fresh.text, row);
+    expect(sameBytes(await newRoot.extractBytes(), store.keys[2]!), isTrue);
+    // The code that was seen opens only the root before.
+    final opened = await _openWithCode(old.text, server.rows.first);
+    expect(sameBytes(await opened.extractBytes(), store.keys[2]!), isFalse);
+    expect(server.steps, ['wrapper 1 of root 1', 'wrapper 2 of root 2']);
+  });
+
+  test('a new root that is refused writes no wrapper; the old way back stays '
+      'and the same code can be written later', () async {
+    final old = codes.make()..confirmSeen();
+    await codes.write(_user, old);
+    final fresh = codes.make()..confirmSeen();
+    roots.before = (step) async {
+      if (step == 'insertClaim') throw SyncServerRefused('LS401');
+    };
+
+    await expectLater(
+      codes.writeAfterSeen(_user, fresh),
+      throwsA(isA<SyncServerRefused>()),
+    );
+    expect(server.rows, hasLength(1));
+    expect(roots.claims.keys, [1]);
+
+    roots.before = null;
+    expect(await codes.writeAfterSeen(_user, fresh), 2);
+    expect(server.rows.last.keyVersion, 2);
+  });
+
+  test('a cut after the new root: the old wrapper stays, and write with the '
+      'same code closes the new root', () async {
+    final old = codes.make()..confirmSeen();
+    await codes.write(_user, old);
+    final fresh = codes.make()..confirmSeen();
+    server.refuseNext = SyncServerRefused('timeout');
+
+    await expectLater(
+      codes.writeAfterSeen(_user, fresh),
+      throwsA(isA<SyncServerRefused>()),
+    );
+    expect(roots.claims.keys, [1, 2]);
+    expect(server.rows.single.keyVersion, 1, reason: 'the way back stays');
+
+    expect(await codes.write(_user, fresh), 2);
+    expect(server.rows.last.keyVersion, 2);
+    expect(roots.claims.keys, [1, 2], reason: 'no third root');
+  });
+
+  test('a blob of another form is refused', () {
+    for (final blob in ['', 'e30', base64Url.encode(utf8.encode('{"v":2}'))]) {
+      expect(
+        () => SyncRecoveryWrapperBlob.decode(
+          blob,
+          userId: _user,
+          generation: 1,
+          keyVersion: 1,
+        ),
+        throwsA(isA<SyncRecoveryRejected>()),
+      );
+    }
+  });
+}

@@ -22,6 +22,7 @@ import 'package:lifeos/core/services/sync_service.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/sync/encrypted_sync_repository.dart';
 import 'package:lifeos/core/crypto/sync_envelope.dart';
+import 'package:lifeos/core/sync/sync_recovery_code.dart';
 import 'package:lifeos/core/sync/sync_root_gate.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -41,6 +42,7 @@ void main() {
   late List<Map<String, dynamic>> records;
   late SecretKey first;
   late SecretKey second;
+  late List<int> wrapperGenerations;
 
   http.Response reply(http.Request request, Object? body, [int status = 200]) =>
       http.Response(
@@ -201,6 +203,7 @@ void main() {
     await HiveService.writeTracker(local.id, local.toMap());
 
     requests = [];
+    wrapperGenerations = [];
     client = SupabaseClient(
       'https://lifeos-sync-fixture.invalid',
       'fixture-publishable-key',
@@ -212,6 +215,20 @@ void main() {
         if (table == kSyncRootClaimsTable) {
           if (request.method == 'GET') return reply(request, claimsFor(q));
           return reply(request, {'code': '23505', 'message': 'dup'}, 409);
+        }
+        if (table == kSyncRecoveryWrappersTable) {
+          if (request.method == 'GET') {
+            return reply(request, [
+              if (wrapperGenerations.isNotEmpty)
+                {
+                  'generation': wrapperGenerations.reduce(
+                    (a, b) => a > b ? a : b,
+                  ),
+                  'locator_b64': 'l' * 43,
+                },
+            ]);
+          }
+          return reply(request, []);
         }
         if (request.method != 'GET') return reply(request, []);
         if (table == kEncryptedSyncTable) {
@@ -283,5 +300,26 @@ void main() {
             version == 2 ? second : throw StateError('key $version'),
       );
     }
+  });
+
+  test('each sync asks the server to retire the wrappers of older codes, '
+      'never the newest one', () async {
+    List<http.Request> deletes() => [
+      for (final r in requests)
+        if (r.method == 'DELETE' &&
+            r.url.pathSegments.last == kSyncRecoveryWrappersTable)
+          r,
+    ];
+
+    wrapperGenerations = [1];
+    await SyncService.syncNow();
+    expect(deletes(), isEmpty, reason: 'one code: nothing to retire');
+
+    wrapperGenerations = [1, 2, 3];
+    await SyncService.syncNow();
+    expect(deletes(), hasLength(1));
+    expect(deletes().single.url.queryParameters['generation'], 'lt.3');
+    expect(deletes().single.url.queryParameters['user_id'], 'eq.$_user');
+    expect(HiveService.readScopedMeta()['syncStatus'], 'success');
   });
 }

@@ -27,6 +27,7 @@ import 'package:lifeos/core/sync/sync_error_code.dart';
 import 'package:lifeos/core/sync/service_pause.dart';
 import 'package:lifeos/core/sync/sync_quota.dart';
 import 'package:lifeos/core/sync/sync_resync.dart';
+import 'package:lifeos/core/sync/sync_recovery_code.dart';
 import 'package:lifeos/core/sync/sync_root_gate.dart';
 import 'package:lifeos/data/repositories/tracker_sync_gate_writer.dart';
 
@@ -603,6 +604,7 @@ class SyncService {
         );
       }
     }
+    await _retireOldRecoveryCodes(lifetime, userId);
     // Display windows never authorize deleting the persisted history.
     final maxSeen = pullMax > pushMax ? pullMax : pushMax;
     return _SyncResult(
@@ -721,6 +723,26 @@ class SyncService {
   ) async {
     try {
       await _gate(lifetime).fillOlderBeforePull(userId);
+    } on Exception {
+      lifetime.checkCurrent();
+    }
+  }
+
+  /// L2-124: after a new recovery code, the wrappers of the codes before it
+  /// go as soon as the server allows it (seven days after the newer one);
+  /// asked at every sync. A failure here stops nothing.
+  static Future<void> _retireOldRecoveryCodes(
+    _SyncLifetime lifetime,
+    String userId,
+  ) async {
+    try {
+      await retireSupersededRecoveryWrappers(
+        SupabaseSyncRecoveryWrapperServer(
+          lifetime.client,
+          checkCurrent: lifetime.checkCurrent,
+        ),
+        userId,
+      );
     } on Exception {
       lifetime.checkCurrent();
     }
