@@ -8,3 +8,11 @@
 "TellIntentTitle" = "Cerita ke LifeOS";
 "TellIntentDescription" = "Buka LifeOS dengan mikrofon untuk menceritakan harimu.";
 "TellIntentShortTitle" = "Cerita";
+"SaveIntentTitle" = "Simpan ke LifeOS";
+"SaveIntentDescription" = "Memasukkan kata-katamu ke kotak obrolan LifeOS. Tidak ada yang disimpan tanpa persetujuanmu.";
+"SaveIntentText" = "Kata-kata";
+"SaveIntentShortTitle" = "Simpan";
+"AskIntentTitle" = "Tanya LifeOS";
+"AskIntentDescription" = "Membuka LifeOS dengan pertanyaanmu. Hanya menjawab dari catatanmu sendiri, dengan sumber.";
+"AskIntentQuestion" = "Pertanyaan";
+"AskIntentShortTitle" = "Tanya";

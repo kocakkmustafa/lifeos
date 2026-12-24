@@ -12182,7 +12182,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get legalPrivacyS1P4 =>
-      '• 健康：睡眠、運動、栄養、薬、バイタルの記録（Appleヘルスケア／Health Connectから読み取るデータを含む）';
+      '• 健康：ご自身で入力した睡眠、運動、栄養、薬、バイタルの記録。許可された場合、LifeOSはAppleヘルスケア／Health Connectから歩数、睡眠、運動のデータのみを読み取ります。月経日のデータは、周期の記録で別に許可した場合にのみ読み取ります。LifeOSはこれらのアプリに何も書き込みません。';
 
   @override
   String get legalPrivacyS1P5 => '• 家計：取引、予算、目標、サブスクリプションの記録';
@@ -13581,6 +13581,44 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get aiShareTemporaryNote =>
       '一時チャット：LifeOSのサーバーはこのテキストもその指紋も保存しません。1日のAI上限のために、このリクエストのアカウント、ID、ログインセッション、時刻、種類、プラン、料金表、トークン数での長さ、費用、完了したかどうかだけを記録します。';
+
+  @override
+  String dataGoesTo(String places) {
+    return '送信先：$places。';
+  }
+
+  @override
+  String get dataPlaceThisPhone => 'この電話';
+
+  @override
+  String get dataPlaceLifeosServer => 'LifeOSのサーバー（Supabase）';
+
+  @override
+  String dataPlaceAiProvider(String provider) {
+    return 'オンラインAIの提供元である$provider';
+  }
+
+  @override
+  String get dataPlaceApprovedAiText =>
+      'LifeOSのサーバー経由でオンラインAIへ（毎回あなたが承認したテキストのみ）';
+
+  @override
+  String get dataPlaceCrashService => 'クラッシュレポートサービスのSentry';
+
+  @override
+  String get dataPlaceExternalTool => 'あなたが接続する外部AIツール';
+
+  @override
+  String get aiMadeTag => 'AIが作成';
+
+  @override
+  String get dataPlaceSpeechService => '電話の音声認識サービス（音声がオンラインで処理されることがあります）';
+
+  @override
+  String get dataPlaceAiProviderUnnamed => 'オンラインAIの提供元（送信のたびに事前に表示）';
+
+  @override
+  String get mcpConsentNeeded => '外部AIアクセスがオフのため、何も送信されていません。先に「権限」でオンにしてください。';
 
   @override
   String aiShareHistoryNote(int count) {
@@ -16278,6 +16316,51 @@ class AppLocalizationsJa extends AppLocalizations {
   String get storyBubbleClose => '提案を閉じる';
 
   @override
+  String get storyOriginTitle => 'あなたの言葉から';
+
+  @override
+  String get storyOriginSaid => 'あなたの言葉のまま';
+
+  @override
+  String get storyOriginFromSource => '連携したソースから';
+
+  @override
+  String get storyOriginInferred => '一部の値はアプリが補いました';
+
+  @override
+  String get storyOriginComputed => 'アプリが他の記録から作成しました';
+
+  @override
+  String get storyOriginUnconfirmed => '確認なしで保存されました';
+
+  @override
+  String get storyRoutineStateDone => '完了';
+
+  @override
+  String get storyRoutineStateSkipped => 'スキップ';
+
+  @override
+  String get storyRoutineFreqDaily => '毎日';
+
+  @override
+  String get storyRoutineFreqWeekdays => '平日';
+
+  @override
+  String get storyRoutineFreqDays => '特定の曜日';
+
+  @override
+  String get storyRoutineMinutesRange => '分は1〜1440の整数にしてください。';
+
+  @override
+  String get storyRoutineTimeNotATime => '時刻として読めません。';
+
+  @override
+  String get storyRoutineDaysAsked => 'どの曜日ですか？';
+
+  @override
+  String get storyRoutineWhich => 'どのルーティンですか？あなたのルーティンにこの言葉と合うものはありません。';
+
+  @override
   String get stripSave => '保存';
 
   @override
@@ -16774,4 +16857,116 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get searchRecordRelated => '関連する記録';
+
+  @override
+  String searchAnswerTotal(String amount) {
+    return 'これらの記録の合計：$amount';
+  }
+
+  @override
+  String get storyHistoryOpen => 'あなたの言葉から保存したもの';
+
+  @override
+  String get storyHistoryTitle => 'あなたの言葉から保存したもの';
+
+  @override
+  String get storyHistoryEmpty => 'あなたの言葉から保存したものはまだありません。';
+
+  @override
+  String get storyHistorySaved => '保存済み';
+
+  @override
+  String get storyHistoryChanged => '修正済み';
+
+  @override
+  String get storyHistoryDeleted => '削除済み';
+
+  @override
+  String get storyHistoryCorrect => '修正';
+
+  @override
+  String get storyHistoryDeleteAsk => 'この記録を削除しますか？直後なら元に戻せます。';
+
+  @override
+  String get storyHistoryDone => '完了';
+
+  @override
+  String get storyHistoryNotDone => '変更できませんでした。何も保存されていません。';
+
+  @override
+  String get storyHistoryUndoLate => 'その後また変更されています。何も元に戻していません。';
+
+  @override
+  String get storyHistoryAmount => '金額';
+
+  @override
+  String get storyHistoryNote => 'メモ';
+
+  @override
+  String get storyHistoryWords => 'または修正内容を書く';
+
+  @override
+  String get storyTasksOpen => 'やること';
+
+  @override
+  String get storyTasksDone => '今日やったこと';
+
+  @override
+  String get assistantSaveSettingTitle => 'Siriで保存';
+
+  @override
+  String get assistantSaveSettingSub =>
+      'Siriに話した言葉はチャット欄に入ります。あなたの確認なしに保存されることはありません。';
+
+  @override
+  String get assistantMemorySettingTitle => 'Siriでメモリーに質問';
+
+  @override
+  String get assistantMemorySettingSub =>
+      '質問を入れてアプリを開きます。答えはあなた自身の記録だけから出典つきで示され、ロック中は表示されません。';
+
+  @override
+  String get periodAiAsk => 'AIにハイライトを選ばせる';
+
+  @override
+  String get periodAiLabel => 'AIが選択 · 数値はすべて記録から計算';
+
+  @override
+  String get periodAiNothing => '根拠とともに示せるものはありません。';
+
+  @override
+  String periodAiCount(String label, String value) {
+    return '$label、記録数：$value';
+  }
+
+  @override
+  String periodAiSum(String label, String value) {
+    return '$label：合計 $value';
+  }
+
+  @override
+  String periodAiAverage(String label, String value) {
+    return '$label：平均 $value';
+  }
+
+  @override
+  String periodAiMin(String label, String value) {
+    return '$label：最低 $value';
+  }
+
+  @override
+  String periodAiMax(String label, String value) {
+    return '$label：最高 $value';
+  }
+
+  @override
+  String periodAiSources(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件の記録',
+      one: '1件の記録',
+    );
+    return '出典：$_temp0';
+  }
 }

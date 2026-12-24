@@ -464,6 +464,9 @@ const List<String> _personalMetaParts = [
   'debugPremiumOverride',
   'source_status',
   'story_bubbles_closed',
+  'story_ask_first',
+  'assistant_save_allowed',
+  'assistant_memory_allowed',
   'import_undo',
   'app_meta_personal#other',
 ];
@@ -1295,6 +1298,27 @@ const List<LegacyKindEntry> _kLegacyMapTail = [
     _s,
     'story_bubbles_closed',
     'suggestions the person closed or used; a choice of the person',
+    _scope,
+  ),
+  LegacyKindEntry.protect(
+    _s,
+    'story_ask_first',
+    'whether the person is asked before every story write; a choice of '
+        'the person',
+    _scope,
+  ),
+  LegacyKindEntry.protect(
+    _s,
+    'assistant_save_allowed',
+    'whether the system assistant may hand over words to save; a choice '
+        'of the person',
+    _scope,
+  ),
+  LegacyKindEntry.protect(
+    _s,
+    'assistant_memory_allowed',
+    'whether the system assistant may hand over a memory question; a '
+        'choice of the person',
     _scope,
   ),
   LegacyKindEntry.protect(

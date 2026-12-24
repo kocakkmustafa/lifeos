@@ -10,7 +10,10 @@ import 'package:lifeos/core/security/encrypted_box_opener.dart';
 import 'package:lifeos/core/services/account_switch_barrier.dart';
 import 'package:lifeos/core/storage/record_erasure_hook.dart';
 import 'package:lifeos/core/storage/record_write_lock.dart';
+import 'package:lifeos/app/di/habit_check_port_binding.dart';
+import 'package:lifeos/app/di/journal_entry_port_binding.dart';
 import 'package:lifeos/app/di/memory_chat_control_binding.dart';
+import 'package:lifeos/app/di/mood_entry_port_binding.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/repositories/aes_gcm_inverse_cipher.dart';
 import 'package:lifeos/data/repositories/drift_write_journal_store.dart';
@@ -22,7 +25,34 @@ import 'package:lifeos/data/repositories/write_gate_startup.dart';
 import 'package:lifeos/data/write_families/families_044.dart';
 import 'package:lifeos/data/write_families/families_077.dart';
 import 'package:lifeos/data/write_families/registry.dart';
+import 'package:lifeos/app/di/daily_health_binding.dart';
+import 'package:lifeos/app/di/asset_story_binding.dart';
+import 'package:lifeos/app/di/expense_port_binding.dart';
+import 'package:lifeos/app/di/finance_budget_binding.dart';
+import 'package:lifeos/app/di/finance_goal_binding.dart';
+import 'package:lifeos/app/di/finance_portfolio_binding.dart';
+import 'package:lifeos/app/di/finance_rule_binding.dart';
+import 'package:lifeos/app/di/finance_subscription_binding.dart';
+import 'package:lifeos/app/di/measure_port_binding.dart';
+import 'package:lifeos/app/di/routine_story_port_binding.dart';
+import 'package:lifeos/app/di/story_history_binding.dart';
+import 'package:lifeos/app/di/task_story_binding.dart';
+import 'package:lifeos/application/story/kinds/task_kind.dart'
+    show TaskStoryPorts;
+import 'package:lifeos/app/di/story_origin_binding.dart';
+import 'package:lifeos/app/di/story_strip_binding.dart';
+import 'package:lifeos/app/di/story_suggestions_binding.dart';
+import 'package:lifeos/features/story/story_origin_line.dart';
+import 'package:lifeos/features/story/story_surface.dart';
+import 'package:lifeos/features/story/story_strip_assembly.dart';
+import 'package:lifeos/application/story/kinds/expense_kind.dart';
+import 'package:lifeos/application/story/kinds/measure_kind.dart';
+import 'package:lifeos/application/story/kinds/routine_kind.dart';
+import 'package:lifeos/application/story/kinds/habit_check_kind.dart';
+import 'package:lifeos/application/story/kinds/journal_entry_kind.dart';
 import 'package:lifeos/application/story/story_origin_store.dart';
+import 'package:lifeos/domain/write_gate/item_list_undo.dart';
+import 'package:lifeos/features/brain/data/brain_store.dart';
 import 'package:lifeos/domain/write_gate/inverse_cipher.dart';
 import 'package:lifeos/features/brain/data/people_store.dart';
 import 'package:lifeos/domain/write_gate/journaled_write.dart';
@@ -63,6 +93,28 @@ class WriteGateRuntime {
     RecordErasureHook.locker = null;
     RecordWriteLock.locker = null;
     WriteGateBarrier.hold = null;
+    StoryOriginStores.current = null;
+    ExpenseMovementPorts.current = null;
+    MeasureEntryPorts.current = null;
+    RoutineStoryPorts.current = null;
+    StoryStripSources.clear();
+    StorySurface.suggestions = null;
+    StoryHistoryIndexes.current = null;
+    unbindStoryHistory();
+    TaskStoryPorts.current = null;
+    MoodEntryPorts.current = null;
+    HabitCheckPorts.current = null;
+    JournalEntryPorts.current = null;
+    ItemListUndo.reset();
+    // The open brain store is bound by the brain's own opening (before the
+    // gate in the app): only a test clears it.
+    BrainStore.bound = null;
+    unbindAssetStory();
+    unbindFinanceRules();
+    unbindFinanceBudget();
+    unbindFinanceGoal();
+    unbindFinanceSubscription();
+    unbindFinancePortfolio();
   }
 
   /// Üretim bileşimi: Hive veri yürütücüsü (şifreli kutu açıcı) + Drift günlüğü
@@ -124,10 +176,31 @@ Future<WriteGateStartupResult?> startWriteGateRuntime(
   RecordErasureHook.pendingFilter = null;
   RecordErasureHook.locker = null;
   RecordWriteLock.locker = null;
+  StoryOriginStores.current = null;
+  StoryHistoryIndexes.current = null;
+  ExpenseMovementPorts.current = null;
+  MeasureEntryPorts.current = null;
+  RoutineStoryPorts.current = null;
+  TaskStoryPorts.current = null;
+  // L2-156: the source ports of the old instance (bound again below).
+  MoodEntryPorts.current = null;
+  HabitCheckPorts.current = null;
+  JournalEntryPorts.current = null;
+  ItemListUndo.reset();
+  unbindAssetStory();
+  unbindFinanceRules();
+  unbindFinanceBudget();
+  unbindFinanceGoal();
+  unbindFinanceSubscription();
+  unbindFinancePortfolio();
   // YENİ-66b: kapı commit'i hesap değişimi bariyerini tutar. DB'ye bağlı
   // değildir (süreç içi sayaç); kurulum düşse de bağlı kalır.
   WriteGateBarrier.hold = AccountSwitchBarrier.hold;
   bindMemoryChatCommands(); // L2-096: memory commands of the chat
+  bindStoryHistory(db); // L2-080: history readers over this database
+  bindMoodEntryPort(); // L2-156: a source's mood is the day's mood
+  bindHabitCheckPort(db); // L2-156: a source's habit check, a routine log
+  bindJournalEntryPort(); // L2-156: a source's journal entry
   try {
     // Bağlama başarıdan ÖNCE kalıcı olmaz: forDatabase fırlatırsa sonraki
     // çağrı yeniden dener.
@@ -141,7 +214,7 @@ Future<WriteGateStartupResult?> startWriteGateRuntime(
     // their journal row. A kind registered twice throws here: no gate.
     JournaledWriters.current = DriftJournaledWriter(
       db,
-      families: writeFamilies(db),
+      families: writeFamilies(db, extra: financeRuleFamilies()),
       cipher: inverseCipherOf(rt.executor),
       planned: rt.executor,
       clock: clock,
@@ -158,9 +231,30 @@ Future<WriteGateStartupResult?> startWriteGateRuntime(
     };
     // L2-083: a story names the owner's people (own cards only).
     EntityDirectories.current = const PeopleEntityDirectory();
+    bindAssetStory(db); // L2-067: things and their costs, after the people
+    bindFinanceRules(db); // L2-070: rules told in chat, with their preview
+    bindFinanceBudget(db); // L2-071: budgets told in chat
+    bindFinanceGoal(db); // L2-072: finance goals told in chat
+    bindFinanceSubscription(db); // L2-073: subscriptions told in chat
+    bindFinancePortfolio(db); // L2-079: holdings told in chat
     RecordErasureHook.pendingFilter = rt.journal.recordIdsInJournal;
     RecordErasureHook.locker = recordEraseLocker;
     RecordWriteLock.locker = recordEraseLocker;
+    // L2-063: where a saved story record came from; after the erasure
+    // handlers and locks above (it wraps the owned one).
+    bindStoryOrigins();
+    // L2-062: the expense and measure kinds meet their families.
+    bindExpensePort(db);
+    bindMeasurePort();
+    // L2-082: the routine kind meets the routines family.
+    bindRoutineStoryPort(db);
+    bindTaskStoryPort(db); // L2-081: tasks told in a story
+    // L2-151: the strip of a surface reads this journal and the stored switch.
+    bindStoryStrip();
+    // L2-154: the daily health suggestion of the strip (no read while off).
+    bindDailyHealth(db);
+    // L2-066: the suggestion bubbles of the story surfaces.
+    bindStorySuggestions();
     final r = await runWriteGateStartup(
       journal: rt.journal,
       executor: rt.executor,

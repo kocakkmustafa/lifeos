@@ -17,6 +17,15 @@ const _shortcutKeys = {
   'TellIntentTitle',
   'TellIntentDescription',
   'TellIntentShortTitle',
+  // L2-164: Siri's save and memory question intents.
+  'SaveIntentTitle',
+  'SaveIntentDescription',
+  'SaveIntentText',
+  'SaveIntentShortTitle',
+  'AskIntentTitle',
+  'AskIntentDescription',
+  'AskIntentQuestion',
+  'AskIntentShortTitle',
 };
 
 void main() {

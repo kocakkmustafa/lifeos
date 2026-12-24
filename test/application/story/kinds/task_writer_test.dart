@@ -89,7 +89,8 @@ void main() {
     clock = now;
     gate = DriftJournaledWriter(
       db,
-      families: writeFamilies(db, extra: [TaskRecordFamily(db)]),
+      // The task family is one of the registered families since L2-081.
+      families: writeFamilies(db),
       cutAt: (s) {
         if (s == cut) throw StateError('cut at ${s.name}');
       },

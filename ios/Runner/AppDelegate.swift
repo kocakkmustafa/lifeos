@@ -2,6 +2,7 @@ import AppIntents
 import Flutter
 import UIKit
 import Vision
+import WatchConnectivity
 
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
@@ -22,6 +23,12 @@ import Vision
     }
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "QuickCaptureBridge") {
       QuickCaptureBridge.register(with: registrar)
+    }
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "WatchIntentBridge") {
+      WatchIntentBridge.register(with: registrar)
+    }
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "AssistantIntentBridge") {
+      AssistantIntentBridge.register(with: registrar)
     }
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "BackupExclusionBridge") {
       BackupExclusionBridge.register(with: registrar)
@@ -290,6 +297,203 @@ private final class ReceiptOcrBridge: NSObject, FlutterPlugin {
   }
 }
 
+/// L2-165: a quick intent from the paired watch. The session starts only
+/// after Dart sent the owner tag (`owner`), which Dart does only while its
+/// release switch is on; the tag goes to the watch as application context.
+/// A watch message `{id, text, owner}` is handed to Dart (`intent`); its
+/// answer (one per id, also for retries) goes back to the watch. Without a
+/// Dart answer the watch hears `later` and retries with the same id.
+private final class WatchIntentBridge: NSObject, FlutterPlugin, WCSessionDelegate {
+  private let channel: FlutterMethodChannel
+  private var ownerTag: String?
+
+  static func register(with registrar: FlutterPluginRegistrar) {
+    let channel = FlutterMethodChannel(
+      name: "lifeos.watch", binaryMessenger: registrar.messenger())
+    let instance = WatchIntentBridge(channel: channel)
+    registrar.addMethodCallDelegate(instance, channel: channel)
+  }
+
+  private init(channel: FlutterMethodChannel) {
+    self.channel = channel
+    super.init()
+  }
+
+  func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
+    guard call.method == "owner", let tag = call.arguments as? String else {
+      result(FlutterMethodNotImplemented)
+      return
+    }
+    ownerTag = tag
+    if WCSession.isSupported() {
+      let session = WCSession.default
+      if session.delegate == nil { session.delegate = self }
+      if session.activationState == .activated {
+        push(session)
+      } else {
+        session.activate()
+      }
+    }
+    result(nil)
+  }
+
+  private func push(_ session: WCSession) {
+    guard session.activationState == .activated, session.isPaired,
+      session.isWatchAppInstalled, let tag = ownerTag
+    else { return }
+    try? session.updateApplicationContext(["owner": tag])
+  }
+
+  func session(
+    _ session: WCSession, activationDidCompleteWith activationState: WCSessionActivationState,
+    error: Error?
+  ) {
+    DispatchQueue.main.async { self.push(session) }
+  }
+
+  /// The watch app installed or paired later: it gets the tag now.
+  func sessionWatchStateDidChange(_ session: WCSession) {
+    DispatchQueue.main.async { self.push(session) }
+  }
+
+  func sessionDidBecomeInactive(_ session: WCSession) {}
+
+  func sessionDidDeactivate(_ session: WCSession) {
+    session.activate()
+  }
+
+  func session(
+    _ session: WCSession, didReceiveMessage message: [String: Any],
+    replyHandler: @escaping ([String: Any]) -> Void
+  ) {
+    let args: [String: Any] = [
+      "id": message["id"] as? String ?? "",
+      "text": message["text"] as? String ?? "",
+      "owner": message["owner"] as? String ?? "",
+    ]
+    DispatchQueue.main.async {
+      self.channel.invokeMethod("intent", arguments: args) { answer in
+        replyHandler(["result": (answer as? String) ?? "later"])
+      }
+    }
+  }
+}
+
+/// L2-164: Siri and Shortcuts hand words to save or a memory question to
+/// Dart (`intent` on `lifeos.assistant`) as `{id, text, owner, kind,
+/// unlocked}`. The owner is the tag the app keeps in the shared store (the
+/// widget's); Dart refuses another owner's. An intent waits here until Dart
+/// said `ready`, which it does only while its release switch is on; a few at
+/// most, kept in memory only and for a minute at most. Without a Dart answer
+/// (erasing, or the owner's permissions not readable yet) the same intent is
+/// tried again within that minute, then dropped. Nothing is saved or
+/// answered on this side.
+private final class AssistantIntentBridge: NSObject, FlutterPlugin {
+  private let channel: FlutterMethodChannel
+  private var ready = false
+  private static weak var current: AssistantIntentBridge?
+  private static var pending: [([String: Any], Date)] = []
+  private static let groupId = "group.com.mustafakaankocak.lifeos"
+  private static let lifetime: TimeInterval = 60
+
+  static func register(with registrar: FlutterPluginRegistrar) {
+    let channel = FlutterMethodChannel(
+      name: "lifeos.assistant", binaryMessenger: registrar.messenger())
+    let instance = AssistantIntentBridge(channel: channel)
+    registrar.addMethodCallDelegate(instance, channel: channel)
+    current = instance
+  }
+
+  private init(channel: FlutterMethodChannel) {
+    self.channel = channel
+    super.init()
+  }
+
+  func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
+    guard call.method == "ready" else {
+      result(FlutterMethodNotImplemented)
+      return
+    }
+    ready = true
+    let queued = Self.pending
+    Self.pending = []
+    queued.forEach { deliver($0.0, since: $0.1) }
+    result(nil)
+  }
+
+  private func deliver(_ args: [String: Any], since: Date) {
+    guard Date().timeIntervalSince(since) < Self.lifetime else { return }
+    var args = args
+    // Read at every try: a phone locked meanwhile is locked.
+    args["unlocked"] = UIApplication.shared.isProtectedDataAvailable
+    channel.invokeMethod("intent", arguments: args) { [weak self] answer in
+      guard !(answer is String) else { return }
+      DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
+        self?.deliver(args, since: since)
+      }
+    }
+  }
+
+  @MainActor
+  static func hand(text: String, kind: String) {
+    let owner = UserDefaults(suiteName: groupId)?.string(forKey: "owner") ?? ""
+    let args: [String: Any] = [
+      "id": UUID().uuidString,
+      "text": text,
+      "owner": owner,
+      "kind": kind,
+      "unlocked": UIApplication.shared.isProtectedDataAvailable,
+    ]
+    let now = Date()
+    pending.removeAll { now.timeIntervalSince($0.1) >= lifetime }
+    if let bridge = current, bridge.ready {
+      bridge.deliver(args, since: now)
+    } else if pending.count < 4 {
+      pending.append((args, now))
+    }
+  }
+}
+
+/// L2-164: "Save to LifeOS". The words go to the chat's text box; only the
+/// chat's confirm writes. Needs the owner's save permission in Settings.
+@available(iOS 16.0, *)
+struct SaveToLifeOSIntent: AppIntent {
+  static var title = LocalizedStringResource("SaveIntentTitle", table: "InfoPlist")
+  static var description = IntentDescription(
+    LocalizedStringResource("SaveIntentDescription", table: "InfoPlist"))
+  static var openAppWhenRun = true
+  static var authenticationPolicy = IntentAuthenticationPolicy.requiresAuthentication
+
+  @Parameter(title: LocalizedStringResource("SaveIntentText", table: "InfoPlist"))
+  var text: String
+
+  @MainActor
+  func perform() async throws -> some IntentResult {
+    AssistantIntentBridge.hand(text: text, kind: "save")
+    return .result()
+  }
+}
+
+/// L2-164: "Ask LifeOS". A memory question, answered in the app only with
+/// proof; never while the phone is locked. Needs its own permission.
+@available(iOS 16.0, *)
+struct AskLifeOSMemoryIntent: AppIntent {
+  static var title = LocalizedStringResource("AskIntentTitle", table: "InfoPlist")
+  static var description = IntentDescription(
+    LocalizedStringResource("AskIntentDescription", table: "InfoPlist"))
+  static var openAppWhenRun = true
+  static var authenticationPolicy = IntentAuthenticationPolicy.requiresAuthentication
+
+  @Parameter(title: LocalizedStringResource("AskIntentQuestion", table: "InfoPlist"))
+  var question: String
+
+  @MainActor
+  func perform() async throws -> some IntentResult {
+    AssistantIntentBridge.hand(text: question, kind: "memory")
+    return .result()
+  }
+}
+
 /// FK7: Kısayollar ve Siri "Anlat" eylemi. Uygulamayı açar ve widget ile aynı
 /// yoldan Bugün'ü mikrofonla başlatır (kilit açıkken); hiçbir şey kaydetmez.
 /// Başlık ve açıklama `InfoPlist.strings` tablosundan yerelleşir.
@@ -318,6 +522,22 @@ struct LifeOSAppShortcuts: AppShortcutsProvider {
       ],
       shortTitle: LocalizedStringResource("TellIntentShortTitle", table: "InfoPlist"),
       systemImageName: "mic.fill")
+    AppShortcut(
+      intent: SaveToLifeOSIntent(),
+      phrases: [
+        "Save to \(.applicationName)",
+        "\(.applicationName) kaydet",
+      ],
+      shortTitle: LocalizedStringResource("SaveIntentShortTitle", table: "InfoPlist"),
+      systemImageName: "square.and.pencil")
+    AppShortcut(
+      intent: AskLifeOSMemoryIntent(),
+      phrases: [
+        "Ask \(.applicationName)",
+        "\(.applicationName) sor",
+      ],
+      shortTitle: LocalizedStringResource("AskIntentShortTitle", table: "InfoPlist"),
+      systemImageName: "questionmark.bubble")
   }
 }
 

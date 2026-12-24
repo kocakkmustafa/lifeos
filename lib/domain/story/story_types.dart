@@ -178,8 +178,9 @@ final class ChoiceSpec extends FieldSpec {
   final List<String> options;
 }
 
-/// A thing a record is about: a person, an account or a place.
-enum EntityKind { person, account, place }
+/// A thing a record is about: a person, an account, a place, or one of the
+/// owner's things (a vehicle, an appliance: L2-067).
+enum EntityKind { person, account, place, thing }
 
 /// One entity of the owner, as its own store names it.
 class EntityRef {

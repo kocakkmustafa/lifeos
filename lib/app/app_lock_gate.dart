@@ -6,8 +6,9 @@ import 'package:lifeos/core/security/app_lock.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
-/// Uygulama kilidi kapısı. Kilit açıksa soğuk açılışta ve [kAppLockGrace]'ten
-/// uzun arka plandan dönüşte içeriği gizler ve sistem doğrulamasını ister.
+/// Uygulama kilidi kapısı. Kilit açıksa soğuk açılışta ve ön planın ilk
+/// kaybından (`inactive` dahil, kendi istemimiz hariç) [kAppLockGrace]'ten
+/// uzun süre sonra dönüşte içeriği gizler ve sistem doğrulamasını ister.
 ///
 /// İçerik ağaçta KALIR (durum kaybolmaz) ama kilitliyken boyanmaz, dokunuş
 /// almaz ve erişilebilirlik ağacına girmez. Cihazda doğrulama yöntemi
@@ -100,7 +101,14 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
         // `hidden/paused`, Android'de bu yol önizlemeyi GÜVENCEYE ALMAZ;
         // `FLAG_SECURE` kapsam dışı). Kendi doğrulama istemimiz sırasında
         // örtü çizilmez.
-        if (_enabled && !_covered && !_authInFlight) {
+        //
+        // Süre ön planın İLK kaybında başlar, `inactive` dahil: Android'de
+        // son uygulamalar listesinden dönüş `paused` vermeyebilir. Arama ya
+        // da izin diyaloğu 30 sn'yi aşarsa kilit istenir (güvenli taraf).
+        // Kendi istemimiz (Face ID/PIN) uçuştayken sayılmaz: döngü olmaz.
+        if (_authInFlight) return;
+        _backgroundedAt ??= _now();
+        if (_enabled && !_covered) {
           setState(() => _covered = true);
         }
       case AppLifecycleState.detached:

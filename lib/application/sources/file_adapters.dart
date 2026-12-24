@@ -8,8 +8,9 @@
 /// the person chooses. Every row is a record with its keyed id
 /// ([fileRowIds], owner key of the secure store), so a row read again is
 /// known and two equal rows stay two. A row that is no record is counted
-/// with its reason. Rows of a kind that has no writer yet (habit checks,
-/// fuel and costs) are read and counted as `no_target_yet`, never written.
+/// with its reason. Rows of a kind that has no writer yet (fuel and costs)
+/// and habits the person has not matched to a routine are read and counted
+/// as `no_target_yet`, never written.
 library;
 
 import 'dart:convert';
@@ -17,6 +18,7 @@ import 'dart:typed_data';
 
 import 'package:lifeos/application/sources/bank_statement_adapter.dart'
     show BankStatementPorts;
+import 'package:lifeos/application/story/kinds/habit_check_kind.dart';
 import 'package:lifeos/application/story/kinds/measure_kind.dart';
 import 'package:lifeos/domain/capture/capture_candidate_days.dart'
     show ResolvedDay;
@@ -67,11 +69,20 @@ abstract final class FileRowReject {
   /// A mood is offered only when its kind can tell a mood already saved
   /// that day (rule 2); until then it is counted, never written twice.
   static const noDoublesCheck = 'no_doubles_check_yet';
+
+  /// A day keeps one mood: the latest entry of the day; an earlier entry of
+  /// that day is counted with this reason (L2-156).
+  static const earlierMoodOfDay = 'earlier_mood_of_day';
 }
 
 /// The person's answer for a Daylio mood the app does not know:
 /// `mood:<label in lower case>` -> '1' to '5'.
 String daylioMoodOption(String label) => 'mood:${label.trim().toLowerCase()}';
+
+/// The person's match of a Loop habit to one of their routines:
+/// `habit:<name in lower case>` -> the routine's id. A habit without it is
+/// counted (`no_target_yet`), never matched by a guess (L2-156).
+String loopHabitOption(String habit) => 'habit:${habit.trim().toLowerCase()}';
 
 /// One row of a file before its keyed id: the parts that make it what it is.
 class _Row {
@@ -247,9 +258,12 @@ bool _blank(List<String> cells) => cells.every((c) => c.trim().isEmpty);
 const _daylioMoods = {'awful': 1, 'bad': 2, 'meh': 3, 'good': 4, 'rad': 5};
 
 /// Daylio's CSV (`full_date,date,weekday,time,mood,activities,note_title,
-/// note`; the columns are found by their names). One entry is one mood
-/// record: two entries of one day stay two. Only `full_date` (ISO) is read
-/// as the day: `date` and `weekday` follow the phone's language.
+/// note`; the columns are found by their names). The app keeps one mood
+/// per day: the latest entry of a day (by its time; on equal or unreadable
+/// times the first in the file, as Daylio lists the newest first) is the
+/// record, an earlier one is counted ([FileRowReject.earlierMoodOfDay]).
+/// Only `full_date` (ISO) is read as the day: `date` and `weekday` follow
+/// the phone's language.
 class DaylioAdapter extends _FileAdapter {
   const DaylioAdapter({super.release = KindRelease.off, super.keys});
 
@@ -332,7 +346,32 @@ class DaylioAdapter extends _FileAdapter {
         ),
       );
     }
-    return _Parsed(rows: rows, rejects: rejects);
+    final latest = <String, _Row>{};
+    for (final r in rows) {
+      final kept = latest[r.day];
+      if (kept == null || _later(r, kept)) latest[r.day] = r;
+    }
+    return _Parsed(
+      rows: [
+        for (final r in rows)
+          if (identical(latest[r.day], r)) r,
+      ],
+      rejects: [
+        ...rejects,
+        for (final r in rows)
+          if (!identical(latest[r.day], r))
+            SourceReject(r.line, FileRowReject.earlierMoodOfDay),
+      ],
+    );
+  }
+
+  /// [a] was later in its day than [b]: both times read as 'HH:mm'.
+  static bool _later(_Row a, _Row b) {
+    final ta = _clock('${a.fields['time'] ?? ''}');
+    final tb = _clock('${b.fields['time'] ?? ''}');
+    final clock = RegExp(r'^\d{2}:\d{2}$');
+    if (!clock.hasMatch(ta) || !clock.hasMatch(tb)) return false;
+    return ta.compareTo(tb) > 0;
   }
 
   @override
@@ -351,6 +390,7 @@ class DaylioAdapter extends _FileAdapter {
     }
     return FileMeasureProposal(
       ref: rec.ref,
+      note: rec.text,
       base: MeasureProposal(
         partIndex: -1,
         span: const SourceSpan(0, 0),
@@ -398,18 +438,25 @@ String _clock(String raw) {
 
 /// A measure proposal from a file row: it names the row and keeps it
 /// through a fix.
-class FileMeasureProposal extends MeasureProposal {
-  FileMeasureProposal({required this.ref, required MeasureProposal base})
-    : super(
-        partIndex: base.partIndex,
-        span: base.span,
-        type: base.type,
-        value: base.value,
-        day: base.day,
-        writtenAt: base.writtenAt,
-      );
+class FileMeasureProposal extends MeasureProposal implements NotedProposal {
+  FileMeasureProposal({
+    required this.ref,
+    required MeasureProposal base,
+    this.note,
+  }) : super(
+         partIndex: base.partIndex,
+         span: base.span,
+         type: base.type,
+         value: base.value,
+         day: base.day,
+         writtenAt: base.writtenAt,
+       );
 
   final SourceRecordRef ref;
+
+  /// The entry's title and note, kept with the day's mood.
+  @override
+  final String? note;
 
   @override
   SourceRecordRef? get source => ref;
@@ -417,6 +464,7 @@ class FileMeasureProposal extends MeasureProposal {
   @override
   Proposal withField(String key, Object? value) => FileMeasureProposal(
     ref: ref,
+    note: note,
     base: super.withField(key, value) as MeasureProposal,
   );
 
@@ -554,7 +602,16 @@ class LoopAdapter extends _FileAdapter {
         );
         continue;
       }
-      _check(rows, rejects, c.line, c.day, c.habit, c.raw, c.note);
+      _check(
+        rows,
+        rejects,
+        c.line,
+        c.day,
+        c.habit,
+        c.raw,
+        c.note,
+        file.options[loopHabitOption(c.habit)] ?? '',
+      );
     }
     return _Parsed(rows: rows, rejects: rejects);
   }
@@ -581,6 +638,7 @@ class LoopAdapter extends _FileAdapter {
     String habit,
     String raw,
     String note,
+    String routine,
   ) {
     final state = switch (raw) {
       'YES_MANUAL' || 'YES_AUTO' || '2' || '1' => 'done',
@@ -603,14 +661,33 @@ class LoopAdapter extends _FileAdapter {
         value: state,
         text: note.isEmpty ? habit : '$habit · $note',
         idParts: [habit, day, state, note],
-        fields: {'habit': habit, 'note': note},
+        fields: {'habit': habit, 'note': note, 'routine': routine},
       ),
     );
   }
 
-  /// No kind writes a habit check yet.
+  /// A check of a habit the person matched to a routine is that routine's
+  /// day log (done or skipped); an unmatched habit gives none.
   @override
-  Proposal? toProposal(SourceRecord rec, List<StoryKind> kinds) => null;
+  Proposal? toProposal(SourceRecord rec, List<StoryKind> kinds) {
+    final routine = rec.fields['routine'];
+    final v = rec.value;
+    if (rec.type != kFileHabitCheck ||
+        routine is! String ||
+        routine.isEmpty ||
+        (v != 'done' && v != 'skipped') ||
+        !kinds.any((k) => k.id == HabitCheckKind.kindId)) {
+      return null;
+    }
+    return HabitCheckProposal(
+      ref: rec.ref,
+      routineId: routine,
+      habit: '${rec.fields['habit'] ?? ''}',
+      day: rec.day,
+      skipped: v == 'skipped',
+      note: '${rec.fields['note'] ?? ''}',
+    );
+  }
 }
 
 class _LoopCell {

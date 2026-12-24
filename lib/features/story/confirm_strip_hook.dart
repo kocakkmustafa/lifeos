@@ -11,8 +11,14 @@ import 'package:lifeos/domain/story/story_pipeline.dart';
 import 'package:lifeos/domain/story/story_types.dart';
 import 'package:lifeos/features/story/confirm_strip.dart';
 import 'package:lifeos/features/story/confirm_strip_view.dart';
+import 'package:lifeos/features/story/story_strip_assembly.dart'
+    show StoryStripSources;
 import 'package:lifeos/features/story/story_surface.dart';
 import 'package:uuid/uuid.dart';
+
+// A surface that already imports this file builds its strip with it.
+export 'package:lifeos/features/story/story_strip_assembly.dart'
+    show buildStoryStrip;
 
 /// Makes the [StoryInput] of a sent text for [ownerRef].
 typedef StoryInputOf = StoryInput Function(String text, String ownerRef);
@@ -73,7 +79,11 @@ class ConfirmStripHost extends StatefulWidget {
     required this.strip,
     required this.ownerRefNow,
     required this.inputOf,
+    this.onFill,
   });
+
+  /// Puts text into the composer. Without it no suggestion bubbles are shown.
+  final void Function(String text)? onFill;
 
   final ConfirmStrip strip;
   final String Function() ownerRefNow;
@@ -95,6 +105,25 @@ class _ConfirmStripHostState extends State<ConfirmStripHost> {
       inputOf: (t, o) => widget.inputOf(t, o),
     );
     StorySurface.onRouted = _hook;
+    _offerDailyHealth();
+  }
+
+  /// L2-154: the day before of the connected health source, before anything
+  /// is typed (its items come first); each item asks, nothing is written
+  /// by itself. A failure leaves the strip as it was: the chat asks.
+  Future<void> _offerDailyHealth() async {
+    final offer = StoryStripSources.dailyHealth;
+    if (offer == null) return;
+    final owner = widget.ownerRefNow();
+    try {
+      bool wanted() => mounted && widget.ownerRefNow() == owner;
+      final items = await offer(owner, wanted: wanted);
+      if (items.isEmpty || !wanted()) return;
+      // Default reading (unknown): every item asks, none is saved by itself.
+      await widget.strip.add(items, ownerRef: owner);
+    } on Object {
+      // The chat stays usable; the person says what the source would have.
+    }
   }
 
   @override
@@ -104,6 +133,35 @@ class _ConfirmStripHostState extends State<ConfirmStripHost> {
   }
 
   @override
-  Widget build(BuildContext context) =>
-      ConfirmStripView(strip: widget.strip, ownerRefNow: widget.ownerRefNow);
+  Widget build(BuildContext context) {
+    final view = ConfirmStripView(
+      strip: widget.strip,
+      ownerRefNow: widget.ownerRefNow,
+    );
+    final fill = widget.onFill;
+    if (fill == null) return view;
+    // L2-066: the suggestion bubbles of the surface while the strip has no
+    // open item. The strip has no example mode: an example bubble puts the
+    // example story's words into the composer (never written by itself).
+    return ListenableBuilder(
+      listenable: widget.strip,
+      builder: (context, _) {
+        final owner = widget.ownerRefNow();
+        final bubbles = widget.strip.itemsOf(owner).isEmpty
+            ? StorySurface.suggestions?.call(
+                context,
+                ownerRef: owner,
+                onExample: (example) => fill(example.text),
+                onFill: fill,
+              )
+            : null;
+        if (bubbles == null) return view;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [bubbles, view],
+        );
+      },
+    );
+  }
 }

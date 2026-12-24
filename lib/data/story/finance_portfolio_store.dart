@@ -1,0 +1,107 @@
+/// L2-079 — the portfolio port of the story over the assets table the
+/// portfolio screen reads, kept in the owner's finance profile currency (the
+/// table has no currency of its own). Reads serve the signed-in owner only;
+/// the write runs inside the gate's transaction, and the asset family of
+/// L2-043 puts the row back on undo. Only the person's own numbers are kept:
+/// no price is looked up.
+library;
+
+import 'package:drift/drift.dart';
+
+import 'package:lifeos/application/story/kinds/portfolio_kind.dart';
+import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/data/repositories/write/owned_gate_write.dart';
+import 'package:lifeos/data/story/finance_story_rows.dart';
+
+class DriftFinancePortfolioPort implements FinancePortfolioPort {
+  DriftFinancePortfolioPort(
+    this._db, {
+    String Function()? scope,
+    DateTime Function()? clock,
+  }) : _scope = scope ?? ScopeService.currentScope,
+       _clock = clock ?? DateTime.now;
+
+  final AppDatabase _db;
+  final String Function() _scope;
+  final DateTime Function() _clock;
+
+  Expression<bool> _active($AssetsTable t, OwnerAtWrite o) =>
+      t.deletedAt.isNull() & o.owns(_db.assets);
+
+  @override
+  Future<String?> currency(String ownerRef) async {
+    final o = financeStoryOwner(_scope(), ownerRef);
+    final rows =
+        await (selectOf(_db, o, _db.financeProfiles)
+              ..where((t) => t.deletedAt.isNull() & o.owns(_db.financeProfiles))
+              ..limit(1))
+            .get();
+    return rows.isEmpty ? null : rows.single.currency;
+  }
+
+  @override
+  Future<List<PortfolioRecord>> holdings(String ownerRef) async {
+    final o = financeStoryOwner(_scope(), ownerRef);
+    final rows = await (selectOf(
+      _db,
+      o,
+      _db.assets,
+    )..where((t) => _active(t, o))).get();
+    return [
+      for (final r in rows)
+        PortfolioRecord(
+          id: r.id,
+          name: r.assetName,
+          type: r.assetType,
+          quantity: r.quantity,
+          unitPrice: r.avgPrice,
+          value: r.currentValueOverride,
+        ),
+    ];
+  }
+
+  @override
+  Future<void> put(
+    String ownerRef,
+    String recordId,
+    PortfolioRecord row, {
+    required bool create,
+  }) async {
+    final o = financeStoryOwner(_scope(), ownerRef);
+    final now = _clock().toUtc();
+    if (create) {
+      await _db
+          .into(_db.assets)
+          .insert(
+            AssetsCompanion.insert(
+              id: recordId,
+              ownerRef: Value(o.rowOwner),
+              assetName: row.name,
+              assetType: row.type,
+              quantity: Value(row.quantity),
+              avgPrice: Value(row.unitPrice),
+              currentValueOverride: Value(row.value),
+              createdAt: now,
+              updatedAt: now,
+            ),
+          );
+      return;
+    }
+    // Quantity, unit price and value only; name and type stay.
+    final n =
+        await (updateOf(
+          _db,
+          o,
+          _db.assets,
+        )..where((t) => t.id.equals(recordId) & _active(t, o))).write(
+          AssetsCompanion(
+            quantity: Value(row.quantity),
+            avgPrice: Value(row.unitPrice),
+            currentValueOverride: Value(row.value),
+            updatedAt: Value(now),
+          ),
+        );
+    if (n != 1) throw const FinanceStoryRowGone();
+  }
+}

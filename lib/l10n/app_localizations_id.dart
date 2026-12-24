@@ -12595,7 +12595,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get legalPrivacyS1P4 =>
-      '• Kesehatan: catatan tidur, latihan, nutrisi, obat, dan tanda vital (termasuk data yang dibaca dari Apple Health / Health Connect)';
+      '• Kesehatan: catatan tidur, latihan, nutrisi, obat, dan tanda vital yang Anda masukkan sendiri. Dengan izin Anda, LifeOS hanya membaca langkah, tidur, dan latihan dari Apple Health / Health Connect; hari menstruasi hanya dibaca jika Anda mengizinkannya secara terpisah di pelacakan siklus. LifeOS tidak menulis apa pun ke aplikasi tersebut.';
 
   @override
   String get legalPrivacyS1P5 =>
@@ -14033,6 +14033,47 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get aiShareTemporaryNote =>
       'Obrolan sementara: server LifeOS tidak menyimpan teks ini maupun sidik jarinya. Untuk batas AI harianmu, server hanya menyimpan akun, ID, sesi masuk, waktu, jenis, paket, daftar harga, panjang dalam token, biaya, dan status selesai permintaan ini.';
+
+  @override
+  String dataGoesTo(String places) {
+    return 'Ke mana perginya: $places.';
+  }
+
+  @override
+  String get dataPlaceThisPhone => 'ponsel ini';
+
+  @override
+  String get dataPlaceLifeosServer => 'server LifeOS (Supabase)';
+
+  @override
+  String dataPlaceAiProvider(String provider) {
+    return '$provider, penyedia AI online';
+  }
+
+  @override
+  String get dataPlaceApprovedAiText =>
+      'melalui server LifeOS ke AI online, hanya dalam teks yang kamu setujui setiap kali';
+
+  @override
+  String get dataPlaceCrashService => 'Sentry, layanan laporan error';
+
+  @override
+  String get dataPlaceExternalTool => 'alat AI eksternal yang kamu hubungkan';
+
+  @override
+  String get aiMadeTag => 'Dibuat oleh AI';
+
+  @override
+  String get dataPlaceSpeechService =>
+      'layanan pengenalan suara ponsel, yang bisa memproses suaramu secara online';
+
+  @override
+  String get dataPlaceAiProviderUnnamed =>
+      'penyedia AI online, disebutkan sebelum setiap pengiriman';
+
+  @override
+  String get mcpConsentNeeded =>
+      'Akses AI eksternal mati, jadi tidak ada yang dikirim. Nyalakan dulu di Izin.';
 
   @override
   String aiShareHistoryNote(int count) {
@@ -16832,6 +16873,53 @@ class AppLocalizationsId extends AppLocalizations {
   String get storyBubbleClose => 'Tutup saran';
 
   @override
+  String get storyOriginTitle => 'Dari kata-katamu';
+
+  @override
+  String get storyOriginSaid => 'Dengan kata-katamu';
+
+  @override
+  String get storyOriginFromSource => 'Dari sumber yang terhubung';
+
+  @override
+  String get storyOriginInferred => 'Beberapa nilai diisi oleh aplikasi';
+
+  @override
+  String get storyOriginComputed => 'Dibuat aplikasi dari catatan lain';
+
+  @override
+  String get storyOriginUnconfirmed => 'Disimpan tanpa bertanya';
+
+  @override
+  String get storyRoutineStateDone => 'Selesai';
+
+  @override
+  String get storyRoutineStateSkipped => 'Dilewati';
+
+  @override
+  String get storyRoutineFreqDaily => 'Setiap hari';
+
+  @override
+  String get storyRoutineFreqWeekdays => 'Hari kerja';
+
+  @override
+  String get storyRoutineFreqDays => 'Hari tertentu';
+
+  @override
+  String get storyRoutineMinutesRange =>
+      'Menit harus berupa bilangan bulat dari 1 sampai 1440.';
+
+  @override
+  String get storyRoutineTimeNotATime => 'Itu bukan waktu dalam sehari.';
+
+  @override
+  String get storyRoutineDaysAsked => 'Hari apa saja?';
+
+  @override
+  String get storyRoutineWhich =>
+      'Rutinitas yang mana? Tidak ada rutinitasmu yang cocok dengan kata-kata ini.';
+
+  @override
   String get stripSave => 'Simpan';
 
   @override
@@ -17364,4 +17452,121 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get searchRecordRelated => 'Catatan terkait';
+
+  @override
+  String searchAnswerTotal(String amount) {
+    return 'Total catatan ini: $amount';
+  }
+
+  @override
+  String get storyHistoryOpen => 'Disimpan dari kata-katamu';
+
+  @override
+  String get storyHistoryTitle => 'Disimpan dari kata-katamu';
+
+  @override
+  String get storyHistoryEmpty => 'Belum ada yang disimpan dari kata-katamu.';
+
+  @override
+  String get storyHistorySaved => 'Disimpan';
+
+  @override
+  String get storyHistoryChanged => 'Dikoreksi';
+
+  @override
+  String get storyHistoryDeleted => 'Dihapus';
+
+  @override
+  String get storyHistoryCorrect => 'Koreksi';
+
+  @override
+  String get storyHistoryDeleteAsk =>
+      'Hapus catatan ini? Kamu bisa membatalkannya tepat setelahnya.';
+
+  @override
+  String get storyHistoryDone => 'Selesai';
+
+  @override
+  String get storyHistoryNotDone =>
+      'Ini tidak dapat diubah. Tidak ada yang disimpan.';
+
+  @override
+  String get storyHistoryUndoLate =>
+      'Sudah diubah lagi sejak itu. Tidak ada yang dibatalkan.';
+
+  @override
+  String get storyHistoryAmount => 'Jumlah';
+
+  @override
+  String get storyHistoryNote => 'Catatan';
+
+  @override
+  String get storyHistoryWords => 'Atau tulis koreksinya';
+
+  @override
+  String get storyTasksOpen => 'Akan dikerjakan';
+
+  @override
+  String get storyTasksDone => 'Selesai hari ini';
+
+  @override
+  String get assistantSaveSettingTitle => 'Siri boleh menyimpan';
+
+  @override
+  String get assistantSaveSettingSub =>
+      'Kata-kata yang kamu ucapkan ke Siri masuk ke kotak obrolan. Tidak ada yang disimpan tanpa persetujuanmu.';
+
+  @override
+  String get assistantMemorySettingTitle => 'Siri boleh bertanya ke memorimu';
+
+  @override
+  String get assistantMemorySettingSub =>
+      'Membuka aplikasi dengan pertanyaanmu. Jawaban hanya dari catatanmu sendiri, dengan sumbernya, dan tidak pernah saat ponsel terkunci.';
+
+  @override
+  String get periodAiAsk => 'Biarkan AI memilih sorotan';
+
+  @override
+  String get periodAiLabel =>
+      'Dipilih AI · setiap angka dihitung dari catatanmu';
+
+  @override
+  String get periodAiNothing =>
+      'Tidak ada yang bisa ditampilkan dengan buktinya.';
+
+  @override
+  String periodAiCount(String label, String value) {
+    return '$label, jumlah catatan: $value';
+  }
+
+  @override
+  String periodAiSum(String label, String value) {
+    return '$label: total $value';
+  }
+
+  @override
+  String periodAiAverage(String label, String value) {
+    return '$label: rata-rata $value';
+  }
+
+  @override
+  String periodAiMin(String label, String value) {
+    return '$label: terendah $value';
+  }
+
+  @override
+  String periodAiMax(String label, String value) {
+    return '$label: tertinggi $value';
+  }
+
+  @override
+  String periodAiSources(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count catatan',
+      one: '1 catatan',
+    );
+    return 'Sumber: $_temp0';
+  }
 }

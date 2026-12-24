@@ -79,6 +79,10 @@
               android:name="io.flutter.embedding.android.NormalTheme"
               android:resource="@style/NormalTheme"
               />
+            <!-- L2-163: app icon shortcut "Tell" (off by its own switch). -->
+            <meta-data
+              android:name="android.app.shortcuts"
+              android:resource="@xml/lifeos_shortcuts" />
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>

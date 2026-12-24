@@ -227,12 +227,78 @@ abstract final class MeasureEntryPorts {
   static MeasureEntryPort? current;
 }
 
+/// L2-156 — the day's mood a source record (a Daylio entry) writes: one
+/// mood per day, where the mood screen reads it. A said mood does not go
+/// here (unchanged story path).
+abstract interface class MoodEntryPort {
+  /// ONE journaled write with [c.key] as idempotency key into the scope of
+  /// [c.ownerRef]. A create on a day that has a mood already is refused
+  /// (error [kMoodDayTaken]); an update ([c.op]) replaces it. Errors as
+  /// [MeasureEntryPort.writeEntry].
+  Future<WriteResult> writeMood(
+    KindWriteContext c, {
+    required int value,
+    required String day,
+    required SourceRecordRef source,
+    String? note,
+  });
+
+  /// The mood saved for [ownerRef] on [day]; null when none (or another
+  /// owner is active).
+  Future<SavedMood?> moodOn(String ownerRef, String day);
+}
+
+/// A create refused because the day has a mood already.
+const kMoodDayTaken = 'mood_day_taken';
+
+class SavedMood {
+  const SavedMood({
+    required this.recordId,
+    required this.day,
+    required this.value,
+    this.source,
+  });
+  final String recordId;
+  final String day;
+  final int value;
+
+  /// The source row it was written from; null for one the person gave.
+  final SourceRecordRef? source;
+}
+
+abstract final class MoodEntryPorts {
+  static MoodEntryPort? current;
+}
+
+/// A proposal that carries the words of its record (a Daylio entry's note).
+abstract interface class NotedProposal {
+  String? get note;
+}
+
+/// The day's saved mood as the measure kind compares a source mood with it.
+class SavedMoodRecord extends ExistingRecord {
+  SavedMoodRecord(this.mood)
+    : super(
+        recordId: mood.recordId,
+        kindId: MeasureKind.kindId,
+        summary: 'mood ${mood.value}',
+        sourceRef: mood.source,
+      );
+  final SavedMood mood;
+}
+
 class MeasureWriter implements KindWriter {
-  MeasureWriter([this._port]);
+  MeasureWriter([this._port, this._moods]);
   final MeasureEntryPort? _port;
+  final MoodEntryPort? _moods;
 
   @override
   Future<KindWriteResult> write(Proposal p, KindWriteContext c) async {
+    if (p is MeasureProposal &&
+        p.type == MeasureType.mood &&
+        p.source != null) {
+      return _writeMood(p, p.source!, c);
+    }
     final port = _port ?? MeasureEntryPorts.current;
     if (port == null) return const KindWriteResult(StoryWriteStatus.noGate);
     if (p is! MeasureProposal) {
@@ -243,6 +309,36 @@ class MeasureWriter implements KindWriter {
       return const KindWriteResult(StoryWriteStatus.rejected, error: 'asked');
     }
     final r = await port.writeEntry(c, type: p.type, value: q, day: day);
+    if (r.status == WriteStatus.rejected) {
+      if (r.error == kMeasureForeignOwner) {
+        return const KindWriteResult(StoryWriteStatus.foreignOwner);
+      }
+      if (r.error == kMeasureNoGate) {
+        return const KindWriteResult(StoryWriteStatus.noGate);
+      }
+    }
+    return storyResultOf(r, c.recordId);
+  }
+
+  /// A mood of a source record: the day's mood of the mood screen.
+  Future<KindWriteResult> _writeMood(
+    MeasureProposal p,
+    SourceRecordRef source,
+    KindWriteContext c,
+  ) async {
+    final port = _moods ?? MoodEntryPorts.current;
+    if (port == null) return const KindWriteResult(StoryWriteStatus.noGate);
+    final q = p.quantity, day = p.dayValue;
+    if (q == null || day == null || !MeasureKind._inRange(p.type, q.value)) {
+      return const KindWriteResult(StoryWriteStatus.rejected, error: 'asked');
+    }
+    final r = await port.writeMood(
+      c,
+      value: q.value.toInt(),
+      day: day,
+      source: source,
+      note: p is NotedProposal ? (p as NotedProposal).note : null,
+    );
     if (r.status == WriteStatus.rejected) {
       if (r.error == kMeasureForeignOwner) {
         return const KindWriteResult(StoryWriteStatus.foreignOwner);
@@ -275,10 +371,18 @@ class MeasureTotal implements KindTotal {
 }
 
 class MeasureKind implements StoryKind, KindDuplicates {
-  MeasureKind({this._port, this.release = KindRelease.off, this._entries});
+  MeasureKind({
+    this._port,
+    this.release = KindRelease.off,
+    this._entries,
+    this._moods,
+  });
 
   static const kindId = 'measure';
   final MeasureEntryPort? _port;
+
+  /// The day's mood of a source record; else [MoodEntryPorts.current].
+  final MoodEntryPort? _moods;
 
   /// Reads the saved day entries; else [HealthStoryPorts.current].
   final HealthStoryPort? _entries;
@@ -295,7 +399,7 @@ class MeasureKind implements StoryKind, KindDuplicates {
   Set<String> get replaces => const {};
 
   @override
-  late final KindWriter writer = MeasureWriter(_port);
+  late final KindWriter writer = MeasureWriter(_port, _moods);
 
   @override
   late final List<KindTotal> totals = [
@@ -543,21 +647,27 @@ class MeasureKind implements StoryKind, KindDuplicates {
   // --- L2-154: a workout from a health source and one said in the chat ----
 
   /// The measure types whose doubles this kind tells (rule 2 of the
-  /// strip). A source of another type (a mood of a file) needs its own check
-  /// and is not offered without it.
-  bool checksDoubles(MeasureType t) => t == MeasureType.workout;
+  /// strip). A mood of a file is told once the day's mood can be read (the
+  /// mood port is bound); without it, it is not offered.
+  bool checksDoubles(MeasureType t) =>
+      t == MeasureType.workout ||
+      (t == MeasureType.mood && (_moods ?? MoodEntryPorts.current) != null);
 
   /// Workouts saved for [ownerRef] on [day] that were said (not read from a
   /// source): only they can be the same as a workout of a health source.
+  /// And the day's mood, when the mood port is bound (L2-156).
   @override
   Future<List<ExistingRecord>> existingOn(String ownerRef, String day) async {
     final port = _entries ?? HealthStoryPorts.current;
-    if (port == null) return const [];
+    final moods = _moods ?? MoodEntryPorts.current;
+    final mood = moods == null ? null : await moods.moodOn(ownerRef, day);
     return [
-      for (final e in await port.dayEntries(ownerRef, day))
-        if (kWorkoutEntryTypes.contains(e.type) &&
-            e.meta[kHealthEntryFromSource] != true)
-          SavedWorkoutRecord(e),
+      if (port != null)
+        for (final e in await port.dayEntries(ownerRef, day))
+          if (kWorkoutEntryTypes.contains(e.type) &&
+              e.meta[kHealthEntryFromSource] != true)
+            SavedWorkoutRecord(e),
+      if (mood != null) SavedMoodRecord(mood),
     ];
   }
 
@@ -565,8 +675,18 @@ class MeasureKind implements StoryKind, KindDuplicates {
   /// with close minutes, of any kind (the source does not know the kind).
   /// Two workouts of the source are never the same here: their times tell
   /// them apart ([sameProposal] groups those that overlap).
+  ///
+  /// A mood of a source and the day's saved mood are the same day's mood:
+  /// one mood per day, so any saved mood of that day is met as a conflict
+  /// (its own written row is known by its source).
   @override
   bool same(Proposal p, ExistingRecord e) {
+    if (p is MeasureProposal &&
+        p.type == MeasureType.mood &&
+        p.source != null &&
+        e is SavedMoodRecord) {
+      return p.dayValue == e.mood.day;
+    }
     if (p is! MeasureProposal ||
         p.source == null ||
         p.type != MeasureType.workout ||

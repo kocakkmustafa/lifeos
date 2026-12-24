@@ -116,6 +116,14 @@ void main() {
     expect(body, contains("According to Anthropic's commercial terms"));
     expect(find.textContaining('anthropic ('), findsNothing);
     expect(find.text(o.l10n.aiShareConsentLabel), findsOneWidget);
+    // L2-177: where the text goes, from the one table, before it is sent.
+    expect(
+      find.text(
+        'Where it goes: the LifeOS server (Supabase); '
+        'Anthropic, PBC (USA), the online AI provider.',
+      ),
+      findsOneWidget,
+    );
     expect(find.text(o.l10n.aiSharePrivacyLink), findsOneWidget);
     expect(find.text('Synthetic question about sleep'), findsOneWidget);
     expect(find.text(o.l10n.aiShareSend), findsOneWidget);

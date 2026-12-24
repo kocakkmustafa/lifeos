@@ -12522,7 +12522,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get legalPrivacyS1P4 =>
-      '• الصحة: سجلات النوم والتمارين والتغذية والأدوية والمؤشرات الحيوية (بما فيها البيانات المقروءة من Apple Health / Health Connect)';
+      '• الصحة: سجلات النوم والتمارين والتغذية والأدوية والمؤشرات الحيوية التي تدخلها بنفسك. بإذنك، لا يقرأ LifeOS من Apple Health / Health Connect إلا الخطوات والنوم والتمارين، ولا يقرأ أيام الدورة الشهرية إلا إذا سمحت بذلك على حدة في تتبع الدورة. لا يكتب LifeOS شيئًا في هذه التطبيقات.';
 
   @override
   String get legalPrivacyS1P5 =>
@@ -13978,6 +13978,48 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get aiShareTemporaryNote =>
       'محادثة مؤقتة: لا يحتفظ خادم LifeOS بهذا النص ولا ببصمته. ومن أجل حدّك اليومي للذكاء الاصطناعي يحتفظ فقط بالحساب والمعرّف وجلسة الدخول والوقت والنوع والخطة وقائمة الأسعار والطول بالرموز والتكلفة وما إذا اكتمل، لهذا الطلب.';
+
+  @override
+  String dataGoesTo(String places) {
+    return 'إلى أين يذهب: $places.';
+  }
+
+  @override
+  String get dataPlaceThisPhone => 'هذا الهاتف';
+
+  @override
+  String get dataPlaceLifeosServer => 'خادم LifeOS (Supabase)';
+
+  @override
+  String dataPlaceAiProvider(String provider) {
+    return '$provider، مزوّد الذكاء الاصطناعي عبر الإنترنت';
+  }
+
+  @override
+  String get dataPlaceApprovedAiText =>
+      'عبر خادم LifeOS إلى الذكاء الاصطناعي عبر الإنترنت، فقط في نص توافق عليه في كل مرة';
+
+  @override
+  String get dataPlaceCrashService => 'Sentry، خدمة تقارير الأعطال';
+
+  @override
+  String get dataPlaceExternalTool =>
+      'أداة الذكاء الاصطناعي الخارجية التي تربطها';
+
+  @override
+  String get aiMadeTag => 'من صنع الذكاء الاصطناعي';
+
+  @override
+  String get dataPlaceSpeechService =>
+      'خدمة التعرف على الكلام في الهاتف، وقد تعالج صوتك عبر الإنترنت';
+
+  @override
+  String get dataPlaceAiProviderUnnamed =>
+      'مزوّد الذكاء الاصطناعي عبر الإنترنت، ويُذكر اسمه قبل كل إرسال';
+
+  @override
+  String get mcpConsentNeeded =>
+      'الوصول الخارجي للذكاء الاصطناعي متوقف، لذلك لم يُرسل شيء. شغّله أولًا من الأذونات.';
 
   @override
   String aiShareHistoryNote(int count) {
@@ -16796,6 +16838,53 @@ class AppLocalizationsAr extends AppLocalizations {
   String get storyBubbleClose => 'إغلاق الاقتراح';
 
   @override
+  String get storyOriginTitle => 'من كلماتك';
+
+  @override
+  String get storyOriginSaid => 'بكلماتك';
+
+  @override
+  String get storyOriginFromSource => 'من مصدر متصل';
+
+  @override
+  String get storyOriginInferred => 'أكمل التطبيق بعض القيم';
+
+  @override
+  String get storyOriginComputed => 'أنشأه التطبيق من سجلات أخرى';
+
+  @override
+  String get storyOriginUnconfirmed => 'حُفظ دون سؤال';
+
+  @override
+  String get storyRoutineStateDone => 'تم';
+
+  @override
+  String get storyRoutineStateSkipped => 'تم التخطي';
+
+  @override
+  String get storyRoutineFreqDaily => 'كل يوم';
+
+  @override
+  String get storyRoutineFreqWeekdays => 'أيام الأسبوع';
+
+  @override
+  String get storyRoutineFreqDays => 'أيام محددة';
+
+  @override
+  String get storyRoutineMinutesRange =>
+      'يجب أن تكون الدقائق عددًا صحيحًا من 1 إلى 1440.';
+
+  @override
+  String get storyRoutineTimeNotATime => 'هذا ليس وقتًا من اليوم.';
+
+  @override
+  String get storyRoutineDaysAsked => 'أي أيام؟';
+
+  @override
+  String get storyRoutineWhich =>
+      'أي روتين؟ لم يطابق أي من روتيناتك هذه الكلمات.';
+
+  @override
   String get stripSave => 'حفظ';
 
   @override
@@ -17326,4 +17415,119 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get searchRecordRelated => 'سجلات ذات صلة';
+
+  @override
+  String searchAnswerTotal(String amount) {
+    return 'مجموع هذه السجلات: $amount';
+  }
+
+  @override
+  String get storyHistoryOpen => 'محفوظ من كلماتك';
+
+  @override
+  String get storyHistoryTitle => 'محفوظ من كلماتك';
+
+  @override
+  String get storyHistoryEmpty => 'لم يُحفظ شيء من كلماتك بعد.';
+
+  @override
+  String get storyHistorySaved => 'محفوظ';
+
+  @override
+  String get storyHistoryChanged => 'مُصحَّح';
+
+  @override
+  String get storyHistoryDeleted => 'محذوف';
+
+  @override
+  String get storyHistoryCorrect => 'تصحيح';
+
+  @override
+  String get storyHistoryDeleteAsk =>
+      'هل تريد حذف هذا السجل؟ يمكنك التراجع مباشرة بعد ذلك.';
+
+  @override
+  String get storyHistoryDone => 'تم';
+
+  @override
+  String get storyHistoryNotDone => 'تعذّر التغيير. لم يُحفظ شيء.';
+
+  @override
+  String get storyHistoryUndoLate =>
+      'تغيّر مرة أخرى منذ ذلك الحين. لم يُتراجع عن شيء.';
+
+  @override
+  String get storyHistoryAmount => 'المبلغ';
+
+  @override
+  String get storyHistoryNote => 'ملاحظة';
+
+  @override
+  String get storyHistoryWords => 'أو اكتب التصحيح';
+
+  @override
+  String get storyTasksOpen => 'للإنجاز';
+
+  @override
+  String get storyTasksDone => 'أُنجز اليوم';
+
+  @override
+  String get assistantSaveSettingTitle => 'يمكن لـ Siri الحفظ';
+
+  @override
+  String get assistantSaveSettingSub =>
+      'ما تقوله لـ Siri يذهب إلى مربع الدردشة. لا يُحفظ شيء دون موافقتك.';
+
+  @override
+  String get assistantMemorySettingTitle => 'يمكن لـ Siri سؤال ذاكرتك';
+
+  @override
+  String get assistantMemorySettingSub =>
+      'يفتح التطبيق بسؤالك. تأتي الإجابات من سجلاتك فقط مع مصادرها، ولا تأتي أبدًا والهاتف مقفل.';
+
+  @override
+  String get periodAiAsk => 'دع الذكاء الاصطناعي يختار الأبرز';
+
+  @override
+  String get periodAiLabel =>
+      'اختاره الذكاء الاصطناعي · كل رقم محسوب من سجلاتك';
+
+  @override
+  String get periodAiNothing => 'لا يوجد هنا ما يمكن عرضه مع دليله.';
+
+  @override
+  String periodAiCount(String label, String value) {
+    return '$label، عدد السجلات: $value';
+  }
+
+  @override
+  String periodAiSum(String label, String value) {
+    return '$label: الإجمالي $value';
+  }
+
+  @override
+  String periodAiAverage(String label, String value) {
+    return '$label: المتوسط $value';
+  }
+
+  @override
+  String periodAiMin(String label, String value) {
+    return '$label: الأدنى $value';
+  }
+
+  @override
+  String periodAiMax(String label, String value) {
+    return '$label: الأعلى $value';
+  }
+
+  @override
+  String periodAiSources(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count سجلات',
+      one: 'سجل واحد',
+    );
+    return 'المصادر: $_temp0';
+  }
 }

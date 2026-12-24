@@ -11,5 +11,5 @@
     android:updatePeriodMillis="0"
     android:initialLayout="@layout/lifeos_today_widget"
     android:resizeMode="horizontal|vertical"
-    android:widgetCategory="home_screen">
+    android:widgetCategory="home_screen|not_keyguard">
 </appwidget-provider>

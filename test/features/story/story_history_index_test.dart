@@ -2,8 +2,8 @@
 // and gives them back unchanged (so a restart lists the same records).
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/domain/story/story_origin.dart';
-import 'package:lifeos/features/story/story_history_index.dart';
-import 'package:lifeos/features/story/story_origin_memory.dart';
+import 'package:lifeos/data/story/story_history_index.dart';
+import 'package:lifeos/data/story/story_origin_memory.dart';
 
 void main() {
   final boxes = <String, Map<String, dynamic>>{};

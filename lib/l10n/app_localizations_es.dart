@@ -12663,7 +12663,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get legalPrivacyS1P4 =>
-      '• Salud: sueño, entrenamiento, alimentación, medicamentos y signos vitales, incluidos datos leídos de Apple Health / Health Connect';
+      '• Salud: registros de sueño, entrenamiento, alimentación, medicamentos y signos vitales que anotas tú. Con tu permiso, LifeOS lee de Apple Health / Health Connect solo pasos, sueño y entrenamientos; los días de menstruación solo los lee si lo permites por separado en el seguimiento del ciclo. LifeOS no escribe nada en esas apps.';
 
   @override
   String get legalPrivacyS1P5 =>
@@ -14102,6 +14102,49 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get aiShareTemporaryNote =>
       'Chat temporal: el servidor de LifeOS no guarda este texto ni una huella de él. Para tu límite diario de IA guarda solo, de esta solicitud, la cuenta, el identificador, la sesión, la hora, el tipo, el plan, la lista de precios, la longitud en tokens, el costo y si terminó.';
+
+  @override
+  String dataGoesTo(String places) {
+    return 'Adónde va: $places.';
+  }
+
+  @override
+  String get dataPlaceThisPhone => 'este teléfono';
+
+  @override
+  String get dataPlaceLifeosServer => 'el servidor de LifeOS (Supabase)';
+
+  @override
+  String dataPlaceAiProvider(String provider) {
+    return '$provider, el proveedor de la IA en línea';
+  }
+
+  @override
+  String get dataPlaceApprovedAiText =>
+      'a través del servidor de LifeOS a la IA en línea, solo en un texto que apruebas cada vez';
+
+  @override
+  String get dataPlaceCrashService =>
+      'Sentry, el servicio de informes de fallos';
+
+  @override
+  String get dataPlaceExternalTool =>
+      'la herramienta de IA externa que conectas';
+
+  @override
+  String get aiMadeTag => 'Hecho por IA';
+
+  @override
+  String get dataPlaceSpeechService =>
+      'el servicio de reconocimiento de voz del teléfono, que puede procesar tu voz en línea';
+
+  @override
+  String get dataPlaceAiProviderUnnamed =>
+      'el proveedor de la IA en línea, nombrado antes de cada envío';
+
+  @override
+  String get mcpConsentNeeded =>
+      'El acceso de IA externa está desactivado, así que no se envió nada. Actívalo primero en Permisos.';
 
   @override
   String aiShareHistoryNote(int count) {
@@ -16913,6 +16956,54 @@ class AppLocalizationsEs extends AppLocalizations {
   String get storyBubbleClose => 'Cerrar sugerencia';
 
   @override
+  String get storyOriginTitle => 'De tus palabras';
+
+  @override
+  String get storyOriginSaid => 'En tus palabras';
+
+  @override
+  String get storyOriginFromSource => 'De una fuente conectada';
+
+  @override
+  String get storyOriginInferred => 'La app completó algunos valores';
+
+  @override
+  String get storyOriginComputed =>
+      'Creado por la app a partir de otros registros';
+
+  @override
+  String get storyOriginUnconfirmed => 'Guardado sin preguntar';
+
+  @override
+  String get storyRoutineStateDone => 'Hecho';
+
+  @override
+  String get storyRoutineStateSkipped => 'Omitido';
+
+  @override
+  String get storyRoutineFreqDaily => 'Todos los días';
+
+  @override
+  String get storyRoutineFreqWeekdays => 'Entre semana';
+
+  @override
+  String get storyRoutineFreqDays => 'Ciertos días';
+
+  @override
+  String get storyRoutineMinutesRange =>
+      'Los minutos deben ser un número entero de 1 a 1440.';
+
+  @override
+  String get storyRoutineTimeNotATime => 'Eso no es una hora del día.';
+
+  @override
+  String get storyRoutineDaysAsked => '¿Qué días?';
+
+  @override
+  String get storyRoutineWhich =>
+      '¿Qué rutina? Ninguna de las tuyas coincide con estas palabras.';
+
+  @override
   String get stripSave => 'Guardar';
 
   @override
@@ -17446,6 +17537,122 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get searchRecordRelated => 'Registros relacionados';
+
+  @override
+  String searchAnswerTotal(String amount) {
+    return 'Total de estos registros: $amount';
+  }
+
+  @override
+  String get storyHistoryOpen => 'Guardado a partir de tus palabras';
+
+  @override
+  String get storyHistoryTitle => 'Guardado a partir de tus palabras';
+
+  @override
+  String get storyHistoryEmpty =>
+      'Aún no se ha guardado nada a partir de tus palabras.';
+
+  @override
+  String get storyHistorySaved => 'Guardado';
+
+  @override
+  String get storyHistoryChanged => 'Corregido';
+
+  @override
+  String get storyHistoryDeleted => 'Eliminado';
+
+  @override
+  String get storyHistoryCorrect => 'Corregir';
+
+  @override
+  String get storyHistoryDeleteAsk =>
+      '¿Eliminar este registro? Puedes deshacerlo justo después.';
+
+  @override
+  String get storyHistoryDone => 'Listo';
+
+  @override
+  String get storyHistoryNotDone => 'No se pudo cambiar. No se guardó nada.';
+
+  @override
+  String get storyHistoryUndoLate =>
+      'Cambió de nuevo desde entonces. No se deshizo nada.';
+
+  @override
+  String get storyHistoryAmount => 'Importe';
+
+  @override
+  String get storyHistoryNote => 'Nota';
+
+  @override
+  String get storyHistoryWords => 'O escribe la corrección';
+
+  @override
+  String get storyTasksOpen => 'Por hacer';
+
+  @override
+  String get storyTasksDone => 'Hecho hoy';
+
+  @override
+  String get assistantSaveSettingTitle => 'Siri puede guardar';
+
+  @override
+  String get assistantSaveSettingSub =>
+      'Lo que le dices a Siri va al cuadro del chat. Nada se guarda sin tu sí.';
+
+  @override
+  String get assistantMemorySettingTitle => 'Siri puede consultar tu memoria';
+
+  @override
+  String get assistantMemorySettingSub =>
+      'Abre la app con tu pregunta. Las respuestas salen solo de tus propios registros, con sus fuentes, y nunca con el teléfono bloqueado.';
+
+  @override
+  String get periodAiAsk => 'Que la IA elija lo destacado';
+
+  @override
+  String get periodAiLabel =>
+      'Elegido por IA · cada número calculado de tus registros';
+
+  @override
+  String get periodAiNothing => 'No hay nada que mostrar con su prueba.';
+
+  @override
+  String periodAiCount(String label, String value) {
+    return '$label, número de registros: $value';
+  }
+
+  @override
+  String periodAiSum(String label, String value) {
+    return '$label: $value en total';
+  }
+
+  @override
+  String periodAiAverage(String label, String value) {
+    return '$label: $value en promedio';
+  }
+
+  @override
+  String periodAiMin(String label, String value) {
+    return '$label: mínimo $value';
+  }
+
+  @override
+  String periodAiMax(String label, String value) {
+    return '$label: máximo $value';
+  }
+
+  @override
+  String periodAiSources(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count registros',
+      one: '1 registro',
+    );
+    return 'Fuentes: $_temp0';
+  }
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
@@ -30107,7 +30314,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get legalPrivacyS1P4 =>
-      '• Salud: sueño, entrenamiento, alimentación, medicamentos y signos vitales, incluidos datos leídos de Apple Health / Health Connect';
+      '• Salud: registros de sueño, entrenamiento, alimentación, medicamentos y signos vitales que anotas tú. Con tu permiso, LifeOS lee de Apple Health / Health Connect solo pasos, sueño y entrenamientos; los días de menstruación solo los lee si lo permites por separado en el seguimiento del ciclo. LifeOS no escribe nada en esas apps.';
 
   @override
   String get legalPrivacyS1P5 =>
@@ -31546,6 +31753,49 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   @override
   String get aiShareTemporaryNote =>
       'Chat temporal: el servidor de LifeOS no guarda este texto ni una huella de él. Para tu límite diario de IA guarda solo, de esta solicitud, la cuenta, el identificador, la sesión, la hora, el tipo, el plan, la lista de precios, la longitud en tokens, el costo y si terminó.';
+
+  @override
+  String dataGoesTo(String places) {
+    return 'Adónde va: $places.';
+  }
+
+  @override
+  String get dataPlaceThisPhone => 'este teléfono';
+
+  @override
+  String get dataPlaceLifeosServer => 'el servidor de LifeOS (Supabase)';
+
+  @override
+  String dataPlaceAiProvider(String provider) {
+    return '$provider, el proveedor de la IA en línea';
+  }
+
+  @override
+  String get dataPlaceApprovedAiText =>
+      'a través del servidor de LifeOS a la IA en línea, solo en un texto que apruebas cada vez';
+
+  @override
+  String get dataPlaceCrashService =>
+      'Sentry, el servicio de informes de fallos';
+
+  @override
+  String get dataPlaceExternalTool =>
+      'la herramienta de IA externa que conectas';
+
+  @override
+  String get aiMadeTag => 'Hecho por IA';
+
+  @override
+  String get dataPlaceSpeechService =>
+      'el servicio de reconocimiento de voz del teléfono, que puede procesar tu voz en línea';
+
+  @override
+  String get dataPlaceAiProviderUnnamed =>
+      'el proveedor de la IA en línea, nombrado antes de cada envío';
+
+  @override
+  String get mcpConsentNeeded =>
+      'El acceso de IA externa está desactivado, así que no se envió nada. Actívalo primero en Permisos.';
 
   @override
   String aiShareHistoryNote(int count) {
@@ -34357,6 +34607,54 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   String get storyBubbleClose => 'Cerrar sugerencia';
 
   @override
+  String get storyOriginTitle => 'De tus palabras';
+
+  @override
+  String get storyOriginSaid => 'En tus palabras';
+
+  @override
+  String get storyOriginFromSource => 'De una fuente conectada';
+
+  @override
+  String get storyOriginInferred => 'La app completó algunos valores';
+
+  @override
+  String get storyOriginComputed =>
+      'Creado por la app a partir de otros registros';
+
+  @override
+  String get storyOriginUnconfirmed => 'Guardado sin preguntar';
+
+  @override
+  String get storyRoutineStateDone => 'Hecho';
+
+  @override
+  String get storyRoutineStateSkipped => 'Omitido';
+
+  @override
+  String get storyRoutineFreqDaily => 'Todos los días';
+
+  @override
+  String get storyRoutineFreqWeekdays => 'Entre semana';
+
+  @override
+  String get storyRoutineFreqDays => 'Ciertos días';
+
+  @override
+  String get storyRoutineMinutesRange =>
+      'Los minutos deben ser un número entero de 1 a 1440.';
+
+  @override
+  String get storyRoutineTimeNotATime => 'Eso no es una hora del día.';
+
+  @override
+  String get storyRoutineDaysAsked => '¿Qué días?';
+
+  @override
+  String get storyRoutineWhich =>
+      '¿Qué rutina? Ninguna de las tuyas coincide con estas palabras.';
+
+  @override
   String get stripSave => 'Guardar';
 
   @override
@@ -34890,4 +35188,120 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get searchRecordRelated => 'Registros relacionados';
+
+  @override
+  String searchAnswerTotal(String amount) {
+    return 'Total de estos registros: $amount';
+  }
+
+  @override
+  String get storyHistoryOpen => 'Guardado a partir de tus palabras';
+
+  @override
+  String get storyHistoryTitle => 'Guardado a partir de tus palabras';
+
+  @override
+  String get storyHistoryEmpty =>
+      'Aún no se ha guardado nada a partir de tus palabras.';
+
+  @override
+  String get storyHistorySaved => 'Guardado';
+
+  @override
+  String get storyHistoryChanged => 'Corregido';
+
+  @override
+  String get storyHistoryDeleted => 'Eliminado';
+
+  @override
+  String get storyHistoryCorrect => 'Corregir';
+
+  @override
+  String get storyHistoryDeleteAsk =>
+      '¿Eliminar este registro? Puedes deshacerlo justo después.';
+
+  @override
+  String get storyHistoryDone => 'Listo';
+
+  @override
+  String get storyHistoryNotDone => 'No se pudo cambiar. No se guardó nada.';
+
+  @override
+  String get storyHistoryUndoLate =>
+      'Cambió de nuevo desde entonces. No se deshizo nada.';
+
+  @override
+  String get storyHistoryAmount => 'Importe';
+
+  @override
+  String get storyHistoryNote => 'Nota';
+
+  @override
+  String get storyHistoryWords => 'O escribe la corrección';
+
+  @override
+  String get storyTasksOpen => 'Por hacer';
+
+  @override
+  String get storyTasksDone => 'Hecho hoy';
+
+  @override
+  String get assistantSaveSettingTitle => 'Siri puede guardar';
+
+  @override
+  String get assistantSaveSettingSub =>
+      'Lo que le dices a Siri va al cuadro del chat. Nada se guarda sin tu sí.';
+
+  @override
+  String get assistantMemorySettingTitle => 'Siri puede consultar tu memoria';
+
+  @override
+  String get assistantMemorySettingSub =>
+      'Abre la app con tu pregunta. Las respuestas salen solo de tus propios registros, con sus fuentes, y nunca con el teléfono bloqueado.';
+
+  @override
+  String get periodAiAsk => 'Que la IA elija lo destacado';
+
+  @override
+  String get periodAiLabel =>
+      'Elegido por IA · cada número calculado de tus registros';
+
+  @override
+  String get periodAiNothing => 'No hay nada que mostrar con su prueba.';
+
+  @override
+  String periodAiCount(String label, String value) {
+    return '$label, número de registros: $value';
+  }
+
+  @override
+  String periodAiSum(String label, String value) {
+    return '$label: $value en total';
+  }
+
+  @override
+  String periodAiAverage(String label, String value) {
+    return '$label: $value en promedio';
+  }
+
+  @override
+  String periodAiMin(String label, String value) {
+    return '$label: mínimo $value';
+  }
+
+  @override
+  String periodAiMax(String label, String value) {
+    return '$label: máximo $value';
+  }
+
+  @override
+  String periodAiSources(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count registros',
+      one: '1 registro',
+    );
+    return 'Fuentes: $_temp0';
+  }
 }

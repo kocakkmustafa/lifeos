@@ -12497,7 +12497,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get legalPrivacyS1P4 =>
-      '• Sağlık: uyku, antrenman, beslenme, ilaç, vital kayıtları (Apple Health/Health Connect\'ten okuduğun veriler dahil)';
+      '• Sağlık: kendin girdiğin uyku, antrenman, beslenme, ilaç ve vital kayıtları. LifeOS, izin verirsen Apple Health / Health Connect\'ten yalnızca adım, uyku ve antrenman verilerini okur; adet günlerini yalnızca döngü takibinde ayrıca izin verirsen okur. LifeOS bu uygulamalara hiçbir şey yazmaz.';
 
   @override
   String get legalPrivacyS1P5 =>
@@ -13923,6 +13923,47 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get aiShareTemporaryNote =>
       'Geçici sohbet: LifeOS sunucusu bu metni de onun parmak izini de tutmaz. Günlük yapay zekâ sınırın için bu isteğin yalnız hesabını, kimliğini, oturumunu, zamanını, türünü, planını, fiyat listesini, token cinsinden uzunluğunu, maliyetini ve bitip bitmediğini tutar.';
+
+  @override
+  String dataGoesTo(String places) {
+    return 'Nereye gider: $places.';
+  }
+
+  @override
+  String get dataPlaceThisPhone => 'bu telefon';
+
+  @override
+  String get dataPlaceLifeosServer => 'LifeOS sunucusu (Supabase)';
+
+  @override
+  String dataPlaceAiProvider(String provider) {
+    return '$provider, çevrimiçi yapay zekâ sağlayıcısı';
+  }
+
+  @override
+  String get dataPlaceApprovedAiText =>
+      'LifeOS sunucusu üzerinden çevrimiçi yapay zekâya, yalnız her seferinde onayladığın bir metinde';
+
+  @override
+  String get dataPlaceCrashService => 'Sentry, çökme raporu hizmeti';
+
+  @override
+  String get dataPlaceExternalTool => 'bağladığın dış yapay zekâ aracı';
+
+  @override
+  String get aiMadeTag => 'Yapay zekâ yaptı';
+
+  @override
+  String get dataPlaceSpeechService =>
+      'telefonun konuşma tanıma hizmeti, sesini çevrimiçi işleyebilir';
+
+  @override
+  String get dataPlaceAiProviderUnnamed =>
+      'her gönderimden önce adı söylenen çevrimiçi yapay zekâ sağlayıcısı';
+
+  @override
+  String get mcpConsentNeeded =>
+      'Dış yapay zekâ erişimi kapalı, hiçbir şey gönderilmedi. Önce İzinler\'den aç.';
 
   @override
   String aiShareHistoryNote(int count) {
@@ -16706,6 +16747,53 @@ class AppLocalizationsTr extends AppLocalizations {
   String get storyBubbleClose => 'Öneriyi kapat';
 
   @override
+  String get storyOriginTitle => 'Senin sözlerinden';
+
+  @override
+  String get storyOriginSaid => 'Senin sözlerinle';
+
+  @override
+  String get storyOriginFromSource => 'Bağlı bir kaynaktan';
+
+  @override
+  String get storyOriginInferred => 'Bazı değerleri uygulama doldurdu';
+
+  @override
+  String get storyOriginComputed => 'Uygulama diğer kayıtlardan oluşturdu';
+
+  @override
+  String get storyOriginUnconfirmed => 'Sorulmadan kaydedildi';
+
+  @override
+  String get storyRoutineStateDone => 'Yapıldı';
+
+  @override
+  String get storyRoutineStateSkipped => 'Atlandı';
+
+  @override
+  String get storyRoutineFreqDaily => 'Her gün';
+
+  @override
+  String get storyRoutineFreqWeekdays => 'Hafta içi';
+
+  @override
+  String get storyRoutineFreqDays => 'Belirli günler';
+
+  @override
+  String get storyRoutineMinutesRange =>
+      'Dakika, 1 ile 1440 arasında tam sayı olmalı.';
+
+  @override
+  String get storyRoutineTimeNotATime => 'Bu bir saat değil.';
+
+  @override
+  String get storyRoutineDaysAsked => 'Hangi günler?';
+
+  @override
+  String get storyRoutineWhich =>
+      'Hangi rutin? Seninkilerden hiçbiri bu sözlerle eşleşmedi.';
+
+  @override
   String get stripSave => 'Kaydet';
 
   @override
@@ -17235,4 +17323,121 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get searchRecordRelated => 'İlgili kayıtlar';
+
+  @override
+  String searchAnswerTotal(String amount) {
+    return 'Bu kayıtların toplamı: $amount';
+  }
+
+  @override
+  String get storyHistoryOpen => 'Sözlerinden kaydedilenler';
+
+  @override
+  String get storyHistoryTitle => 'Sözlerinden kaydedilenler';
+
+  @override
+  String get storyHistoryEmpty => 'Sözlerinden henüz bir şey kaydedilmedi.';
+
+  @override
+  String get storyHistorySaved => 'Kaydedildi';
+
+  @override
+  String get storyHistoryChanged => 'Düzeltildi';
+
+  @override
+  String get storyHistoryDeleted => 'Silindi';
+
+  @override
+  String get storyHistoryCorrect => 'Düzelt';
+
+  @override
+  String get storyHistoryDeleteAsk =>
+      'Bu kayıt silinsin mi? Hemen ardından geri alabilirsin.';
+
+  @override
+  String get storyHistoryDone => 'Tamam';
+
+  @override
+  String get storyHistoryNotDone =>
+      'Bu değiştirilemedi. Hiçbir şey kaydedilmedi.';
+
+  @override
+  String get storyHistoryUndoLate =>
+      'O zamandan beri yeniden değişti. Hiçbir şey geri alınmadı.';
+
+  @override
+  String get storyHistoryAmount => 'Tutar';
+
+  @override
+  String get storyHistoryNote => 'Not';
+
+  @override
+  String get storyHistoryWords => 'Ya da düzeltmeyi yaz';
+
+  @override
+  String get storyTasksOpen => 'Yapılacak';
+
+  @override
+  String get storyTasksDone => 'Bugün yapılanlar';
+
+  @override
+  String get assistantSaveSettingTitle => 'Siri kaydedebilir';
+
+  @override
+  String get assistantSaveSettingSub =>
+      'Siri\'ye söylediklerin sohbet kutusuna gelir. Senin onayın olmadan hiçbir şey kaydedilmez.';
+
+  @override
+  String get assistantMemorySettingTitle => 'Siri hafızana sorabilir';
+
+  @override
+  String get assistantMemorySettingSub =>
+      'Uygulamayı sorunla açar. Yanıt yalnız kendi kayıtlarından, kaynaklarıyla gelir; telefon kilitliyken hiç gelmez.';
+
+  @override
+  String get periodAiAsk => 'Öne çıkanları yapay zekâ seçsin';
+
+  @override
+  String get periodAiLabel =>
+      'Yapay zekâ seçti · her sayı kayıtlarından hesaplandı';
+
+  @override
+  String get periodAiNothing =>
+      'Burada kanıtıyla gösterilebilecek bir şey yok.';
+
+  @override
+  String periodAiCount(String label, String value) {
+    return '$label, kayıt sayısı: $value';
+  }
+
+  @override
+  String periodAiSum(String label, String value) {
+    return '$label: toplam $value';
+  }
+
+  @override
+  String periodAiAverage(String label, String value) {
+    return '$label: ortalama $value';
+  }
+
+  @override
+  String periodAiMin(String label, String value) {
+    return '$label: en düşük $value';
+  }
+
+  @override
+  String periodAiMax(String label, String value) {
+    return '$label: en yüksek $value';
+  }
+
+  @override
+  String periodAiSources(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count kayıt',
+      one: '1 kayıt',
+    );
+    return 'Kaynaklar: $_temp0';
+  }
 }
