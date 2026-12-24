@@ -87,6 +87,7 @@ class PairingV2(unittest.TestCase):
             db.migrate(until=BEFORE)
             db.migrate(self.migrations, after=BEFORE, until=until)
         db.sql(f"insert into auth.users (id) values ('{A}'), ('{B}')")
+        db.sql(f"insert into auth.sessions (id, user_id) values (\'{A}\', \'{A}\'), (\'{B}\', \'{B}\')")
         return db
 
     def request(self, db, owner=A, n=1):
