@@ -47,13 +47,14 @@ class LocalGramEmbedder implements MeaningEmbedder {
 
 const int kLocalGramDimensions = 512;
 
-/// Question and filler words that say nothing about what is searched for.
-const Set<String> _quiet = {
+/// Question and filler words that say nothing about what is searched for;
+/// folded.
+const Set<String> kMeaningQuietWords = {
   // Turkish, folded.
   'ne', 'neler', 'nedir', 'zaman', 'kadar', 'kac', 'hangi', 'nerede',
   'nereye', 'mi', 'mu', 'misin', 'miydi', 'muydu', 'bir', 've', 'ile',
   'icin', 'bu', 'su', 'o', 'en', 'son', 'da', 'de', 'ki', 'ben', 'benim',
-  'bana', 'beni', 'ya', 'gibi', 'olan', 'oldu', 'var', 'yok', 'mi?',
+  'bana', 'beni', 'ya', 'gibi', 'olan', 'oldu', 'var', 'yok',
   // English.
   'what', 'when', 'where', 'which', 'how', 'much', 'many', 'did', 'do',
   'does', 'i', 'my', 'me', 'the', 'a', 'an', 'of', 'for', 'to', 'in', 'on',
@@ -75,7 +76,7 @@ Float32List localGramVector(String text) {
   }
 
   for (final token in searchTokens(text)) {
-    if (_quiet.contains(token)) continue;
+    if (kMeaningQuietWords.contains(token)) continue;
     final word = '<$token>';
     for (final n in const [3, 4]) {
       for (var i = 0; i + n <= word.length; i++) {

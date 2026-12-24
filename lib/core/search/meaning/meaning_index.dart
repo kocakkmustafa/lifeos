@@ -53,6 +53,10 @@ class MeaningIndex {
   final Map<String, Float32List> _queries = {};
   String? _contentKey;
   MeaningIndexVersion? _version;
+  int _epoch = 0;
+
+  /// Raised by every [deleteContent]: vectors made before it are not kept.
+  int get epoch => _epoch;
 
   MeaningIndexVersion get wantedVersion =>
       MeaningIndexVersion(_embedder.modelId, _embedder.dimensions);
@@ -146,6 +150,7 @@ class MeaningIndex {
 
   /// Throws the vectors of the content away; queries and version go too.
   void deleteContent() {
+    _epoch++;
     _vectors = const {};
     _contentKey = null;
     _version = null;

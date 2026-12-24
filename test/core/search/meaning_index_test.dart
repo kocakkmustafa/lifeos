@@ -44,6 +44,12 @@ class _Embedder implements MeaningEmbedder {
   }
 }
 
+class _Failing extends _Embedder {
+  @override
+  Future<List<Float32List>> embed(List<String> texts) async =>
+      throw StateError('no meaning');
+}
+
 void main() {
   late AppDatabase db;
   late DatabaseSearchRecordSource source;
@@ -249,7 +255,7 @@ void main() {
     'a drop while the vectors are made gives nothing and keeps none',
     () async {
       embedder.hold = Completer<void>();
-      final pending = find('koştuğum');
+      final pending = find('sabah koşusu');
       await pumpEventQueue();
       index.drop();
       embedder.hold!.complete();
@@ -261,12 +267,125 @@ void main() {
   test('an account change while the query is made gives nothing', () async {
     expect(await find('koştuğum'), ['run']);
     embedder.hold = Completer<void>();
-    final pending = find('koştuğumda');
+    final pending = find('sahilde koşusu');
     await pumpEventQueue();
     ScopeService.setCurrentUserId('someone-else');
     embedder.hold!.complete();
     expect(await pending, isEmpty);
     expect(meaning().debugVectorCount, 0);
+  });
+
+  test('deleting meaning while vectors are made keeps the words', () async {
+    embedder.hold = Completer<void>();
+    final pending = find('koşusu');
+    await pumpEventQueue();
+    index.deleteMeaning();
+    embedder.hold!.complete();
+    expect(await pending, ['run']);
+    expect(meaning().debugVectorCount, 0, reason: 'not put back');
+  });
+
+  test('a new version while the query is made gives the words', () async {
+    expect(await find('koşusu'), ['run']);
+    embedder.hold = Completer<void>();
+    final pending = find('sabah koşusu');
+    await pumpEventQueue();
+    embedder.id = 'test-grams-2';
+    embedder.hold!.complete();
+    expect(await pending, ['run']);
+  });
+
+  test('a failing meaning part leaves the words and the index', () async {
+    final failing = SearchIndex(source, meaning: _Failing());
+    addTearDown(failing.dispose);
+    final hits = await failing.find(
+      const SearchQuery(
+        text: 'koşusu',
+        mode: SearchTextMode.prefix,
+        meaning: true,
+      ),
+      owner: _a,
+      enabledMask: _all,
+    );
+    expect([for (final h in hits) h.ref], ['run']);
+    expect(failing.debugDocumentCount, 3, reason: 'not dropped');
+  });
+
+  test('areas and the last day bind the records close in meaning', () async {
+    await put('run-late', 'event', {
+      'title': 'Geç koşu',
+      'note': 'koştum',
+    }, day: '2026-12-22');
+    expect(await find('koştuğum'), unorderedEquals(['run', 'run-late']));
+    final late = await index.find(
+      const SearchQuery(
+        text: 'koştuğum',
+        mode: SearchTextMode.prefix,
+        meaning: true,
+        toDay: 20261221,
+      ),
+      owner: _a,
+      enabledMask: _all,
+    );
+    expect([for (final h in late) h.ref], ['run']);
+    await put('shoes', 'movement', {
+      'amountMinor': 90000,
+      'currency': 'TRY',
+      'direction': 'out',
+      'category': 'Koşu',
+      'note': 'koştum',
+    });
+    expect(await find('koştuğum'), contains('shoes'));
+    final money = await index.find(
+      const SearchQuery(
+        text: 'koştuğum',
+        mode: SearchTextMode.prefix,
+        meaning: true,
+        areas: SearchSensitive.finance,
+      ),
+      owner: _a,
+      enabledMask: _all,
+    );
+    // Only a record whose structure is of money; free text names no area.
+    expect([for (final h in money) h.ref], ['shoes']);
+  });
+
+  test('a hit of the words never gives way to one of meaning', () async {
+    await put('run-two', 'event', {'title': 'Koşusu uzun', 'note': 'koştum'});
+    Future<List<SearchHit>> first(int limit) => index.find(
+      SearchQuery(
+        text: 'koşusu',
+        mode: SearchTextMode.prefix,
+        meaning: true,
+        limit: limit,
+      ),
+      owner: _a,
+      enabledMask: _all,
+    );
+    final one = await first(1);
+    expect(one.single.byMeaning, isFalse);
+    final words = await index.find(
+      const SearchQuery(text: 'koşusu', mode: SearchTextMode.prefix),
+      owner: _a,
+      enabledMask: _all,
+    );
+    final both = await first(10);
+    expect(
+      [for (final h in both.take(words.length)) h.ref],
+      [for (final h in words) h.ref],
+    );
+    expect(both.where((h) => h.byMeaning), isEmpty);
+    final close = await index.find(
+      const SearchQuery(
+        text: 'koştuğum',
+        mode: SearchTextMode.prefix,
+        meaning: true,
+      ),
+      owner: _a,
+      enabledMask: _all,
+    );
+    expect(close, isNotEmpty);
+    expect(close.every((h) => h.byMeaning), isTrue);
   });
 
   test('the record search asks for meaning only when told to', () async {

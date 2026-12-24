@@ -70,6 +70,7 @@ class SearchHit {
     required this.areas,
     required this.body,
     this.entities = const [],
+    this.byMeaning = false,
   });
 
   /// Id of the record; a hit opens this record.
@@ -86,6 +87,10 @@ class SearchHit {
   /// What the record points to (`person:`, `asset:`, `course:`, `goal:`,
   /// `routine:`); set only on a record that was opened.
   final List<String> entities;
+
+  /// Found only because it is close in meaning, not by the words; an answer
+  /// built on numbers is never made over such a hit.
+  final bool byMeaning;
 }
 
 /// A record opened for an answer: what may be shown of it and its payload
@@ -351,24 +356,14 @@ class SearchIndex implements PrivateDataResource {
             searchTokens(query.text).isEmpty) {
           return words;
         }
-        // Every wait below may see a drop, a wipe or another account: the
-        // generation then differs, and nothing of before comes out.
-        final built = _key!;
-        if (!meaning.isCurrent(built)) {
-          final bodies = {
-            for (final r in _db!.select('SELECT ref, body FROM search_docs'))
-              r['ref'] as String: r['body'] as String,
-          };
-          final vectors = await meaning.embedContent(bodies);
-          if (stale() || _key != built) return const <SearchHit>[];
-          meaning.install(built, vectors);
-        }
-        final said = await meaning.queryVector(query.text);
-        if (stale() || _key != built || !meaning.isCurrent(built)) {
-          return const <SearchHit>[];
-        }
-        if (said == null) return words;
-        return _mixed(_db!, words, meaning, said, query);
+        return await _withMeaning(
+          meaning,
+          words,
+          query,
+          owner: owner,
+          mask: mask,
+          stale: stale,
+        );
       } on SearchPlanException {
         rethrow;
       } catch (_) {
@@ -379,6 +374,44 @@ class SearchIndex implements PrivateDataResource {
         throw const SearchIndexFailure();
       }
     });
+  }
+
+  /// [words] with the records close in meaning after them. Every wait may
+  /// see a drop, a wipe or another account ([stale]): then nothing of before
+  /// comes out. The meaning part thrown away in between ([deleteMeaning]),
+  /// or failing, leaves the hits of the words.
+  Future<List<SearchHit>> _withMeaning(
+    MeaningIndex meaning,
+    List<SearchHit> words,
+    SearchQuery query, {
+    required String owner,
+    required int mask,
+    required bool Function() stale,
+  }) async {
+    final built = _key!;
+    try {
+      if (!meaning.isCurrent(built)) {
+        final epoch = meaning.epoch;
+        final vectors = await meaning.embedContent({
+          for (final r in _db!.select(
+            'SELECT ref, body FROM search_docs WHERE owner = ? '
+            'AND sensitive & ? = 0',
+            [owner, SearchSensitive.all & ~mask],
+          ))
+            r['ref'] as String: r['body'] as String,
+        });
+        if (stale() || _key != built) return const <SearchHit>[];
+        if (meaning.epoch != epoch) return words;
+        meaning.install(built, vectors);
+      }
+      final said = await meaning.queryVector(query.text);
+      if (stale() || _key != built) return const <SearchHit>[];
+      if (said == null || !meaning.isCurrent(built)) return words;
+      return _mixed(_db!, words, meaning, said, query, owner, mask);
+    } on Object {
+      if (stale()) return const <SearchHit>[];
+      return words;
+    }
   }
 
   static SearchIntent _intent(SearchQuery query, String owner, int mask) =>
@@ -540,55 +573,48 @@ class SearchIndex implements PrivateDataResource {
     }
   }
 
-  /// The hits of the words and the records close in meaning, ranked
-  /// together (reciprocal rank: 1 / (60 + place) from each list), the
-  /// filters of [query] kept.
+  /// The hits of the words, in their order, then the records close in
+  /// meaning that the words did not find, closest first, marked
+  /// [SearchHit.byMeaning]; the filters of [query] kept. A hit of the words
+  /// never gives way to one of meaning.
   static List<SearchHit> _mixed(
     sql.Database db,
     List<SearchHit> words,
     MeaningIndex meaning,
     Float32List asked,
     SearchQuery query,
+    String owner,
+    int mask,
   ) {
     final limit = query.limit <= 0
         ? kSearchDefaultLimit
         : (query.limit > kSearchMaxLimit ? kSearchMaxLimit : query.limit);
+    if (words.length >= limit) return words.take(limit).toList();
+    final found = {for (final hit in words) hit.ref};
     final close = meaning.nearest(
       asked,
-      allowed: _allowed(db, query),
+      allowed: _allowed(db, query, owner, mask)..removeAll(found),
       minCloseness: kMeaningMinCloseness,
-      limit: limit,
+      limit: limit - words.length,
     );
-    final score = <String, double>{};
-    for (var i = 0; i < words.length; i++) {
-      score[words[i].ref] = (score[words[i].ref] ?? 0) + 1 / (61 + i);
-    }
-    for (var i = 0; i < close.length; i++) {
-      score[close[i].ref] = (score[close[i].ref] ?? 0) + 1 / (61 + i);
-    }
-    final refs = score.keys.toList()
-      ..sort((a, b) {
-        final by = score[b]!.compareTo(score[a]!);
-        return by != 0 ? by : a.compareTo(b);
-      });
-    final byRef = {for (final hit in words) hit.ref: hit};
     final docs = db.prepare(
       'SELECT kind, day, sensitive, body FROM search_docs WHERE ref = ?',
     );
     try {
       return [
-        for (final ref in refs.take(limit))
-          byRef[ref] ??
-              () {
-                final doc = docs.select([ref]).first;
-                return SearchHit(
-                  ref: ref,
-                  kind: doc['kind'] as String,
-                  day: doc['day'] as int,
-                  areas: doc['sensitive'] as int,
-                  body: doc['body'] as String,
-                );
-              }(),
+        ...words,
+        for (final match in close)
+          () {
+            final doc = docs.select([match.ref]).first;
+            return SearchHit(
+              ref: match.ref,
+              kind: doc['kind'] as String,
+              day: doc['day'] as int,
+              areas: doc['sensitive'] as int,
+              body: doc['body'] as String,
+              byMeaning: true,
+            );
+          }(),
       ];
     } finally {
       docs.close();
@@ -597,7 +623,12 @@ class SearchIndex implements PrivateDataResource {
 
   /// Refs of the documents held now that pass the kinds, days, areas and
   /// entity of [query]: what a record close in meaning must also pass.
-  static Set<String> _allowed(sql.Database db, SearchQuery query) {
+  static Set<String> _allowed(
+    sql.Database db,
+    SearchQuery query,
+    String owner,
+    int mask,
+  ) {
     final wanted = [
       for (final MapEntry(:key, :value) in SearchAreas.bits.entries)
         if (query.areas & value != 0) 'area:$key',
@@ -608,7 +639,11 @@ class SearchIndex implements PrivateDataResource {
     );
     try {
       return {
-        for (final r in db.select('SELECT ref, kind, day FROM search_docs'))
+        for (final r in db.select(
+          'SELECT ref, kind, day FROM search_docs WHERE owner = ? '
+          'AND sensitive & ? = 0',
+          [owner, SearchSensitive.all & ~mask],
+        ))
           if ((query.kinds.isEmpty || query.kinds.contains(r['kind'])) &&
               (query.fromDay == null || (r['day'] as int) >= query.fromDay!) &&
               (query.toDay == null || (r['day'] as int) <= query.toDay!) &&

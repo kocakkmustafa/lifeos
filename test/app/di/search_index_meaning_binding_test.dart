@@ -18,6 +18,8 @@ import 'package:lifeos/core/services/memory_category_preferences.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/features/search/presentation/search_providers.dart';
+import 'package:lifeos/features/search/records/record_search_providers.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -115,6 +117,31 @@ void main() {
         ),
         isEmpty,
       );
+    },
+  );
+
+  test(
+    'the search screen asks for meaning; its answer is not made of it',
+    () async {
+      final c = ProviderContainer(
+        overrides: [
+          appDatabaseProvider.overrideWithValue(db),
+          meaningEmbedderProvider.overrideWithValue(const LocalGramEmbedder()),
+        ],
+      );
+      addTearDown(c.dispose);
+      c.listen(recordHitsProvider, (_, _) {});
+      c.listen(recordAnswerProvider, (_, _) {});
+      c.read(searchQueryProvider.notifier).setQuery('koştuğum');
+      final hits = await c.read(recordHitsProvider.future);
+      expect([for (final h in hits) h.ref], ['run']);
+      expect(hits.single.byMeaning, isTrue);
+      expect(await c.read(recordAnswerProvider.future), isNull);
+      // The words find it too: then the answer counts it.
+      c.read(searchQueryProvider.notifier).setQuery('koşusu');
+      final words = await c.read(recordHitsProvider.future);
+      expect(words.single.byMeaning, isFalse);
+      expect(await c.read(recordAnswerProvider.future), isNotNull);
     },
   );
 }

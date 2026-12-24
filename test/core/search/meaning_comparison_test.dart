@@ -11,6 +11,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/core/search/meaning/meaning_vectors.dart';
 import 'package:lifeos/core/search/record_search.dart';
+import 'package:lifeos/core/search/search_fold.dart';
 import 'package:lifeos/core/search/search_index.dart';
 import 'package:lifeos/core/search/search_plan.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
@@ -247,13 +248,13 @@ const List<(String, QuestionGroup, String?)> kSampleQuestions = [
   ('toplantı ertelendi mi', QuestionGroup.forms, 'meeting'),
   ('antrenman yaptım', QuestionGroup.forms, 'gym'),
   ('uykum nasıldı', QuestionGroup.forms, 'sleep'),
+  ('roman', QuestionGroup.forms, 'book'),
   ('otomobil bakımı', QuestionGroup.synonyms, 'car'),
   ('kan tahlili', QuestionGroup.synonyms, 'doctor'),
   ('jogging', QuestionGroup.synonyms, 'run2'),
   ('pills', QuestionGroup.synonyms, 'pharm'),
   ('paycheck', QuestionGroup.synonyms, 'salary'),
   ('how much water did I drink', QuestionGroup.synonyms, 'water'),
-  ('roman', QuestionGroup.synonyms, 'book'),
   ('piyano dersi', QuestionGroup.none, null),
   ('yüzme havuzu', QuestionGroup.none, null),
   ('vergi iadesi', QuestionGroup.none, null),
@@ -262,7 +263,9 @@ const List<(String, QuestionGroup, String?)> kSampleQuestions = [
 ];
 
 /// Per group: questions, found with the words only, found with meaning.
-typedef GroupResult = ({int asked, int words, int meaning});
+/// Per group: questions, found with the words, with the words less the
+/// question words, and with meaning.
+typedef GroupResult = ({int asked, int words, int quiet, int meaning});
 
 /// Questions not answered right, for the report.
 final List<String> misses = [];
@@ -271,10 +274,17 @@ Future<Map<QuestionGroup, GroupResult>> measure(SearchIndex index) async {
   final now = DateTime(2026, 12, 24, 12);
   final out = <QuestionGroup, GroupResult>{};
   for (final (text, group, want) in kSampleQuestions) {
-    Future<bool> found(bool meaning) async {
+    Future<bool> found(bool meaning, {bool quiet = false}) async {
+      // The fair baseline: the words without the question words the vectors
+      // leave out too.
+      final raw = quiet
+          ? searchTokens(
+              text,
+            ).where((t) => !kMeaningQuietWords.contains(t)).join(' ')
+          : text;
       final hits = await searchRecords(
         index,
-        raw: text,
+        raw: raw,
         now: now,
         owner: _owner,
         enabledMask: SearchSensitive.all,
@@ -283,14 +293,19 @@ Future<Map<QuestionGroup, GroupResult>> measure(SearchIndex index) async {
       );
       final refs = [for (final h in hits.take(5)) h.ref];
       final ok = want == null ? refs.isEmpty : refs.contains(want);
-      if (!ok) misses.add('${meaning ? 'meaning' : 'words'} · $text · $refs');
+      if (!ok) {
+        misses.add(
+          '${meaning ? 'meaning' : (quiet ? 'quiet' : 'words')} · $text · $refs',
+        );
+      }
       return ok;
     }
 
-    final was = out[group] ?? (asked: 0, words: 0, meaning: 0);
+    final was = out[group] ?? (asked: 0, words: 0, quiet: 0, meaning: 0);
     out[group] = (
       asked: was.asked + 1,
       words: was.words + (await found(false) ? 1 : 0),
+      quiet: was.quiet + (await found(false, quiet: true) ? 1 : 0),
       meaning: was.meaning + (await found(true) ? 1 : 0),
     );
   }
@@ -351,10 +366,10 @@ void main() {
   test('measured: words only against words and meaning', () async {
     final result = await measure(index);
     final lines = [
-      '| group | questions | words only, top 5 | words and meaning, top 5 |',
-      '|---|---|---|---|',
+      '| group | questions | words | words less question words | words and meaning |',
+      '|---|---|---|---|---|',
       for (final MapEntry(:key, :value) in result.entries)
-        '| ${key.name} | ${value.asked} | ${value.words} | ${value.meaning} |',
+        '| ${key.name} | ${value.asked} | ${value.words} | ${value.quiet} | ${value.meaning} |',
     ];
     // ignore: avoid_print
     print(
@@ -362,16 +377,17 @@ void main() {
     );
     expect({
       for (final MapEntry(:key, :value) in result.entries)
-        key.name: [value.asked, value.words, value.meaning],
+        key.name: [value.asked, value.words, value.quiet, value.meaning],
     }, kMeasured);
   });
 }
 
 /// The numbers of docs/search/meaning-index-comparison.md:
-/// group: [questions, found with the words only, found with meaning].
+/// group: [questions, found with the words, with the words less the question
+/// words, with words and meaning].
 const Map<String, List<int>> kMeasured = {
-  'same': [10, 10, 10],
-  'forms': [16, 0, 12],
-  'synonyms': [7, 1, 1],
-  'none': [5, 5, 3],
+  'same': [10, 10, 10, 10],
+  'forms': [17, 1, 3, 13],
+  'synonyms': [6, 0, 0, 0],
+  'none': [5, 5, 5, 3],
 };
