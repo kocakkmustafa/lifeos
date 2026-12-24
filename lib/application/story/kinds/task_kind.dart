@@ -57,6 +57,7 @@ class TaskProposal extends Proposal {
     this.week,
     this.closes,
     this.closesTitle,
+    this.closeTakenAway = false,
     this.doneVerbs = const [],
     this.raw = '',
     this.dayPhrase,
@@ -88,6 +89,9 @@ class TaskProposal extends Proposal {
   /// and its name as the person saved it.
   final String? closes;
   final String? closesTitle;
+
+  /// The person took the shown close away: no later step finds one again.
+  final bool closeTakenAway;
 
   /// The completion words of a done proposal (folded): which open tasks it
   /// may close ([taskDoneFits]) and whether it is saved only as a close
@@ -166,7 +170,9 @@ class TaskProposal extends Proposal {
       // The closed task can only be taken away (a done task of its own);
       // another name never picks another record.
       'closes' =>
-        value == closesTitle && value != null ? this : _copy(clearCloses: true),
+        value == closesTitle && value != null
+            ? this
+            : _copy(clearCloses: true, closeTakenAway: true),
       _ => throw ArgumentError.value(key, 'key'),
     };
   }
@@ -182,6 +188,7 @@ class TaskProposal extends Proposal {
     String? closes,
     String? closesTitle,
     bool clearCloses = false,
+    bool? closeTakenAway,
     bool clearWeek = false,
   }) => TaskProposal(
     partIndex: partIndex,
@@ -193,6 +200,7 @@ class TaskProposal extends Proposal {
     week: clearWeek ? null : week,
     closes: clearCloses ? closes : (closes ?? this.closes),
     closesTitle: clearCloses ? closesTitle : (closesTitle ?? this.closesTitle),
+    closeTakenAway: closeTakenAway ?? this.closeTakenAway,
     doneVerbs: doneVerbs,
     raw: raw,
     dayPhrase: dayPhrase,
@@ -210,6 +218,7 @@ class TaskProposal extends Proposal {
     'week': week,
     'closes': closes,
     'closesTitle': closesTitle,
+    if (closeTakenAway) 'closeTakenAway': true,
     'doneVerbs': doneVerbs,
   };
 }
@@ -685,6 +694,11 @@ class TaskKind implements StoryKind, KindDuplicates, KindPrepare {
   @override
   Future<Proposal> prepare(Proposal p, String ownerRef) async {
     if (p is! TaskProposal) return p;
+    // What the person saw is what is written: a close once found stays until
+    // the words or the state change (the writer answers for a task done or
+    // gone meanwhile), and one taken away is not found again. The step runs
+    // a second time at choose.
+    if (p.closeTakenAway || p.closes != null) return p;
     final port = _port ?? TaskStoryPorts.current;
     final title = p.titleValue;
     if (port == null || p.taskState != TaskState.done || title == null) {
