@@ -6,6 +6,14 @@
 /// hesaba hiç girmez; tercih ya da hesap kapsamı okunamazsa soru YOKTUR.
 /// Kapatma ya da "Sohbeti aç" soruyu sorulmuş sayar (tekrar sınırı ve günde
 /// bir soru için hesap başına kalıcı kayıt). Günlüğe hiçbir değer yazılmaz.
+///
+/// L2-100: the answer is ONE record. With the story slice on, "Open chat"
+/// leaves one draft line naming the metric in the chat's input (never sent
+/// by itself); the sentence the person finishes goes through the confirm
+/// strip and the write gate like any other, so it becomes one record with
+/// its undo. A question closed or answered is gone at once and does not come
+/// again: a second tap does nothing, and the ledger keeps it away on the next
+/// start. While the slice is off the card is exactly the earlier one.
 library;
 
 import 'package:flutter/material.dart';
@@ -39,6 +47,23 @@ final smartQuestionAskedRecorderProvider =
     Provider<Future<void> Function(String scope, AskedQuestion)>(
       (_) => persistSmartQuestionAsked,
     );
+
+/// L2-100: where the answer leaves its draft line for the chat; null = no
+/// draft (the card is the earlier one). The composition root binds it to the
+/// chat's draft while the story slice is on (`lib/app/di`).
+final smartQuestionDraftSinkProvider = Provider<void Function(String line)?>(
+  (_) => null,
+);
+
+/// [current] chat draft with the answer's [line] added on its own line, once:
+/// the person's half-written text stays, and a line already there is not
+/// added again. The trailing space lets the value follow the words.
+String smartQuestionDraftWith(String current, String line) {
+  final add = '${line.trim()} ';
+  if (current.split('\n').any((l) => l.trim() == add.trim())) return current;
+  final kept = current.trimRight();
+  return kept.isEmpty ? add : '$kept\n$add';
+}
 
 /// Etiket kararı dilden bağımsızdır: kanonik etiket var mı, yoksa kayıtta
 /// saklanan etiket var mı. İkisi de yoksa ekranda ham anahtar görünürdü.
@@ -85,8 +110,15 @@ class _SmartQuestionCardState extends ConsumerState<SmartQuestionCard> {
   /// gizli kalır; başka hesabın kapatması bu hesabı etkilemez).
   final Set<(String, SmartQuestion)> _closed = <(String, SmartQuestion)>{};
 
-  Future<void> _markAsked(String scope, SmartQuestion q) async {
+  /// False when [q] was closed already: a second tap before the card is
+  /// gone does nothing (one draft, one chat page, one ledger entry).
+  bool _close(String scope, SmartQuestion q) {
+    if (_closed.contains((scope, q))) return false;
     setState(() => _closed.add((scope, q)));
+    return true;
+  }
+
+  Future<void> _markAsked(String scope, SmartQuestion q) async {
     await ref.read(smartQuestionAskedRecorderProvider)(
       scope,
       q.asked(ref.read(smartQuestionNowProvider)()),
@@ -128,6 +160,10 @@ class _SmartQuestionCardState extends ConsumerState<SmartQuestionCard> {
                 key: const ValueKey('smart-question-answer'),
                 label: l.smartQuestionAnswer,
                 onTap: () {
+                  if (!_close(scope, q)) return;
+                  ref
+                      .read(smartQuestionDraftSinkProvider)
+                      ?.call(l.smartQuestionDraft(metric));
                   _markAsked(scope, q);
                   (widget.onAnswer ?? () => context.push('/chat'))();
                 },
@@ -135,7 +171,9 @@ class _SmartQuestionCardState extends ConsumerState<SmartQuestionCard> {
               LifeChip(
                 key: const ValueKey('smart-question-dismiss'),
                 label: l.smartQuestionDismiss,
-                onTap: () => _markAsked(scope, q),
+                onTap: () {
+                  if (_close(scope, q)) _markAsked(scope, q);
+                },
               ),
             ],
           ),

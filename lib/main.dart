@@ -35,6 +35,7 @@ import 'package:lifeos/app/di/consent_providers.dart';
 import 'package:lifeos/core/privacy/consent_providers.dart';
 import 'package:lifeos/app/di/health_integration_providers.dart';
 import 'package:lifeos/app/di/home_widget_providers.dart';
+import 'package:lifeos/app/di/smart_question_draft_wiring.dart';
 import 'package:lifeos/features/today/domain/quick_capture_launch.dart';
 import 'package:lifeos/features/today/domain/shared_capture_inbox.dart';
 import 'package:lifeos/features/today/domain/receipt_scan_service.dart';
@@ -229,6 +230,8 @@ Future<void> main() async {
         ...brainOverrides,
         // v2 L9.2 mühür fix (P1) — merkezî widget-mutasyon kancası.
         ...homeWidgetWiringOverrides,
+        // L2-100: the smart question's answer as a chat draft (story slice).
+        ...smartQuestionDraftOverrides(),
       ],
     );
     StartupTracker.mark('T2: Composition root ready');
