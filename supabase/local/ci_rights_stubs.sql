@@ -10,11 +10,14 @@
 --   * auth and storage belong to the platform; postgres holds every table right there, with
 --     the grant option (the migrations pass rights there on to service_role)
 --     (as on the stack, where a trigger on auth.users is the usual pattern);
---   * the run log of pg_cron (cron.job_run_details) belongs to the platform; postgres may
---     read, insert, change and delete rows, but holds no TRIGGER right, no right on the
---     sequence of run ids, and owns nothing there. cron.job is left out on purpose: the
---     migrations schedule only where pg_cron is installed, and the job list is asserted
---     by CI itself.
+--   * the run log of pg_cron (cron.job_run_details) is as the extension's own scripts and the
+--     stack's after-create script leave it: owned by the platform, SELECT and DELETE for
+--     PUBLIC, row security on with the policy of pg_cron (a role that cannot bypass it sees
+--     and deletes only the runs under its own user name; a delete of other rows takes zero
+--     rows instead of failing); postgres holds every right except TRIGGER, with the grant
+--     option, and bypasses row security; on the sequence of run ids only SELECT for PUBLIC.
+--     cron.job is left out on purpose: the migrations schedule only where pg_cron is
+--     installed, and the job list is asserted by CI itself.
 CREATE ROLE postgres LOGIN CREATEROLE CREATEDB BYPASSRLS;
 -- The stack lets postgres switch triggers off for a session (supautils); contracts use it.
 GRANT SET ON PARAMETER session_replication_role TO postgres;
@@ -85,8 +88,24 @@ GRANT ALL ON storage.buckets, storage.objects TO postgres WITH GRANT OPTION;
 GRANT ALL ON storage.buckets, storage.objects TO anon, authenticated, service_role;
 
 CREATE SCHEMA cron;
-GRANT USAGE ON SCHEMA cron TO postgres;
+CREATE SEQUENCE cron.runid_seq;
 CREATE TABLE cron.job_run_details (
-  jobid bigint, runid bigserial PRIMARY KEY, job_pid integer, database text, username text,
-  command text, status text, return_message text, start_time timestamptz, end_time timestamptz);
-GRANT SELECT, INSERT, UPDATE, DELETE ON cron.job_run_details TO postgres;
+  jobid bigint, runid bigint PRIMARY KEY DEFAULT pg_catalog.nextval('cron.runid_seq'), job_pid integer,
+  database text, username text, command text, status text, return_message text,
+  start_time timestamptz, end_time timestamptz);
+-- pg_cron--1.2--1.3.sql and pg_cron--1.4--1.4-1.sql:
+GRANT SELECT ON cron.job_run_details TO public;
+GRANT DELETE ON cron.job_run_details TO public;
+ALTER TABLE cron.job_run_details ENABLE ROW LEVEL SECURITY;
+CREATE POLICY cron_job_run_details_policy ON cron.job_run_details
+  USING (username OPERATOR(pg_catalog.=) current_user);
+GRANT SELECT ON SEQUENCE cron.runid_seq TO public;
+-- On the stack table and sequence are members of the extension pg_cron (contracts that list
+-- rights tell the extension's own grants to PUBLIC apart by that). This cluster has no pg_cron,
+-- so they join the one extension every cluster has; only the membership is read.
+ALTER EXTENSION plpgsql ADD SEQUENCE cron.runid_seq;
+ALTER EXTENSION plpgsql ADD TABLE cron.job_run_details;
+-- the stack's after-create script of pg_cron:
+GRANT USAGE ON SCHEMA cron TO postgres WITH GRANT OPTION;
+GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA cron TO postgres WITH GRANT OPTION;
+REVOKE TRIGGER ON cron.job_run_details FROM postgres CASCADE;

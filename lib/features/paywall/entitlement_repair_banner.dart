@@ -19,7 +19,7 @@ import 'package:lifeos/shared/design/tokens.dart';
 /// granted byte-identical access and the field asserted an invariant the app
 /// did not keep. This widget is that consumer.
 ///
-/// It never gates anything. The founder decision (2026-08-20) was a prompt
+/// It never gates anything. The decision (2026-08-20) was a prompt
 /// rather than a downgrade: every premium gate in this app is client-side, so
 /// revoking an unconfirmed grant buys almost nothing against someone able to
 /// patch the binary, while reliably taking access from people who paid.

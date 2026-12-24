@@ -21,6 +21,7 @@ import 'package:lifeos/domain/compute/quick_capture_numbers.dart';
 import 'package:lifeos/domain/compute/quick_capture_spelled.dart';
 
 part 'quick_capture_day_words.dart';
+part 'quick_capture_past_weekday.dart';
 part 'quick_capture_measures.dart';
 
 enum CaptureType {
@@ -81,7 +82,7 @@ List<CapturedEntry> parseQuickCapture(String input, {String? languageCode}) => [
 final _splitBase = RegExp(
   '[;·\\n]|,(?!\\d)'
   '(?!(?<=(?<![a-z])(?:$_enMonthPat)\\.?\\s*\\d{1,2}(?:st|nd|rd|th)?,)'
-  '\\s*(?:19|20)\\d{2}(?!\\d))| ve |\\s+hem\\s+(?!de\\s)(?=.*\\d)',
+  '\\s*(?:19|20)\\d{2}(?!\\d))| ve |\\s+hem(?:\\s+de)?\\s+(?=.*\\d)',
   caseSensitive: false,
 );
 
@@ -883,6 +884,14 @@ class _DayScan {
       dates.add(captureDaysBefore(_today, 2));
       return true;
     });
+    if (dates.isEmpty && !open && !today) {
+      if (_lastWeekday(_text, _today, _lang) case final last?) {
+        _take(last.match.pattern, (_) {
+          dates.add(last.date);
+          return true;
+        });
+      }
+    }
     _take(_dayPastVague, (_) => past = open = true);
     _take(_dayVague, (_) => open = true);
     _take(_dayVagueCommon, (_) => open = true);
@@ -905,6 +914,8 @@ class _DayScan {
       return true;
     });
     _take(_dayWeekday, (m) {
+      // Endonezcede "cuma" "yalnız" demektir, gün değildir.
+      if (_lang == 'id' && m[1] == 'cuma') return false;
       weekdays.add(captureWeekdays[m[1] ?? m[2]]!);
       return true;
     });

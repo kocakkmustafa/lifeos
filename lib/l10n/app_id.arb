@@ -2712,7 +2712,7 @@
   "todayLifestyleNotesHint": "Hal penting hari ini...",
   "todayLifestyleSave": "Simpan jurnal",
   "todayLifestyleSavedSnack": "Jurnal gaya hidup disimpan",
-  "authResetLinkSent": "Tautan reset dikirim ke {email}",
+  "authResetLinkSent": "Jika ada akun yang memakai {email}, tautan reset sedang dikirim.",
   "@authResetLinkSent": {
     "placeholders": {
       "email": {}
@@ -3416,7 +3416,8 @@
   "resetPasswordSuccess": "Kata sandi Anda telah diperbarui.",
   "resetPasswordFailed": "Tidak dapat memperbarui kata sandi. Silakan coba lagi.",
   "authErrorOffline": "Anda sedang luring. Periksa koneksi dan coba lagi.",
-  "authErrorRateLimited": "Terlalu banyak percobaan. Tunggu sebentar dan coba lagi.",
+  "authErrorRateLimited": "Terlalu banyak percobaan dalam waktu singkat. Untuk melindungi akun, kami menjeda percobaan baru selama beberapa menit. Periksa alamat dan kata sandi, lalu coba lagi; email yang diminta bisa butuh hingga satu jam.",
+  "authErrorRateLimitedMail": "Terlalu banyak email diminta dalam waktu singkat. Untuk melindungi akun, kami menjeda permintaan baru sebentar. Periksa kotak masuk dan folder spam; Anda bisa meminta email baru nanti, paling lambat dalam satu jam.",
   "authErrorEmailUnconfirmed": "Konfirmasikan email Anda sebelum masuk.",
   "authErrorRecoveryExpired": "Tautan reset ini kedaluwarsa atau sudah digunakan. Minta tautan baru.",
   "authErrorSessionExpired": "Sesi Anda kedaluwarsa. Masuk lagi.",
@@ -3426,10 +3427,11 @@
   "authErrorCaptchaFailed": "Pemeriksaan keamanan gagal. Coba lagi.",
   "authCaptchaLabel": "Pemeriksaan keamanan",
   "authCheckEmailTitle": "Periksa email Anda",
-  "authCheckEmailBody": "Kami mengirim tautan konfirmasi ke {email}. Buka tautan itu untuk menyelesaikan pembuatan akun Anda.",
+  "authCheckEmailBody": "Jika {email} bisa dipakai untuk akun baru, tautan konfirmasi sedang dikirim. Buka tautan itu untuk menyelesaikan pembuatan akun Anda. Sudah punya akun dengan alamat ini? Masuk atau atur ulang kata sandi Anda.",
   "authCheckEmailResend": "Kirim ulang email",
   "authCheckEmailResendIn": "Kirim ulang dalam {seconds} dtk",
-  "authCheckEmailResent": "Email dikirim ulang.",
+  "authCheckEmailResent": "Jika alamat ini bisa menerima tautan, tautannya sedang dikirim.",
+  "authCheckEmailUnconfirmedBody": "Konfirmasi {email} dulu: buka tautan di email yang kami kirim. Jika belum datang atau sudah kedaluwarsa, minta yang baru di bawah.",
   "authCheckEmailChange": "Gunakan alamat lain",
   "authLinkWorking": "Membuka tautan Anda…",
   "authLinkSwitchTitle": "Ganti akun?",

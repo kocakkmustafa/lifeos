@@ -7054,7 +7054,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String authResetLinkSent(Object email) {
-    return 'रीसेट लिंक $email पर भेज दिया गया';
+    return 'अगर कोई खाता $email का इस्तेमाल करता है, तो रीसेट लिंक आ रहा है।';
   }
 
   @override
@@ -8330,7 +8330,11 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get authErrorRateLimited =>
-      'बहुत ज़्यादा कोशिशें हुई हैं। थोड़ा रुककर फिर कोशिश करें।';
+      'कम समय में बहुत ज़्यादा कोशिशें हुईं। खातों की सुरक्षा के लिए हम नई कोशिशें कुछ मिनट रोकते हैं। पता और पासवर्ड जाँचें, फिर दोबारा कोशिश करें; मांगा गया ईमेल आने में एक घंटे तक लग सकता है।';
+
+  @override
+  String get authErrorRateLimitedMail =>
+      'कम समय में बहुत ज़्यादा ईमेल मांगे गए। खातों की सुरक्षा के लिए हम नए अनुरोध कुछ देर रोकते हैं। इनबॉक्स और स्पैम फ़ोल्डर देखें; नया ईमेल आप थोड़ी देर बाद, ज़्यादा से ज़्यादा एक घंटे में मांग सकते हैं।';
 
   @override
   String get authErrorEmailUnconfirmed =>
@@ -8368,7 +8372,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String authCheckEmailBody(Object email) {
-    return 'हमने $email पर पुष्टि लिंक भेजा है। खाता सेट करना पूरा करने के लिए उसे खोलें।';
+    return 'अगर $email से नया खाता बन सकता है, तो पुष्टि लिंक आ रहा है। खाता सेट करना पूरा करने के लिए उसे खोलें। क्या इस पते से आपका खाता पहले से है? साइन इन करें या पासवर्ड रीसेट करें।';
   }
 
   @override
@@ -8380,7 +8384,13 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get authCheckEmailResent => 'ईमेल दोबारा भेजा गया।';
+  String get authCheckEmailResent =>
+      'अगर यह पता लिंक पा सकता है, तो लिंक आ रहा है।';
+
+  @override
+  String authCheckEmailUnconfirmedBody(Object email) {
+    return 'पहले $email की पुष्टि करें: हमारे भेजे ईमेल का लिंक खोलें। अगर ईमेल नहीं आया या उसकी समय-सीमा खत्म हो गई, तो नीचे से नया लिंक मांगें।';
+  }
 
   @override
   String get authCheckEmailChange => 'दूसरा पता इस्तेमाल करें';

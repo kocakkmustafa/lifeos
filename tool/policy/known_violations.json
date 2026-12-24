@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "_comment": "Known Y5 texts in two historical drafts under docs/ that the app does not show; the app's own legal texts are in lib/l10n and are clean. Matching is bound to the matched text (or an ARB key), never to a line number. A baseline entry that no longer matches is reported as BASELINE-STALE and fails the gate; a new violation outside this list fails too. Do NOT grow this list without review (Kalite + Orchestration).",
+  "_comment": "Known Y5 texts in two historical drafts under docs/ that the app does not show; the app's own legal texts are in lib/l10n and are clean. Matching is bound to the matched text (or an ARB key), never to a line number. A baseline entry that no longer matches is reported as BASELINE-STALE and fails the gate; a new violation outside this list fails too. Do NOT grow this list without review.",
   "entries": [
     {"rule": "Y5-CLAIM", "file": "docs/privacy_policy.md", "match": "cihaz-içi model", "count": 2, "ticket": "LIFE-093a"},
     {"rule": "Y5-CLAIM", "file": "docs/privacy_policy.md", "match": "cihazdan çıkmaz", "ticket": "LIFE-093a"},
