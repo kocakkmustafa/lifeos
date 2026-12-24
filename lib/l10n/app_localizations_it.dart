@@ -16938,6 +16938,54 @@ class AppLocalizationsIt extends AppLocalizations {
   String get storyBubbleClose => 'Chiudi suggerimento';
 
   @override
+  String get storyOriginTitle => 'Dalle tue parole';
+
+  @override
+  String get storyOriginSaid => 'Con le tue parole';
+
+  @override
+  String get storyOriginFromSource => 'Da una fonte collegata';
+
+  @override
+  String get storyOriginInferred =>
+      'Alcuni valori sono stati aggiunti dall\'app';
+
+  @override
+  String get storyOriginComputed => 'Creato dall\'app da altri elementi';
+
+  @override
+  String get storyOriginUnconfirmed => 'Salvato senza chiedere';
+
+  @override
+  String get storyRoutineStateDone => 'Fatto';
+
+  @override
+  String get storyRoutineStateSkipped => 'Saltato';
+
+  @override
+  String get storyRoutineFreqDaily => 'Ogni giorno';
+
+  @override
+  String get storyRoutineFreqWeekdays => 'Giorni feriali';
+
+  @override
+  String get storyRoutineFreqDays => 'Certi giorni';
+
+  @override
+  String get storyRoutineMinutesRange =>
+      'I minuti devono essere un numero intero da 1 a 1440.';
+
+  @override
+  String get storyRoutineTimeNotATime => 'Non è un orario.';
+
+  @override
+  String get storyRoutineDaysAsked => 'Quali giorni?';
+
+  @override
+  String get storyRoutineWhich =>
+      'Quale routine? Nessuna delle tue corrisponde a queste parole.';
+
+  @override
   String get stripSave => 'Salva';
 
   @override

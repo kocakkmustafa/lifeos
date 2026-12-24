@@ -16890,6 +16890,54 @@ class AppLocalizationsPt extends AppLocalizations {
   String get storyBubbleClose => 'Fechar sugestão';
 
   @override
+  String get storyOriginTitle => 'Das tuas palavras';
+
+  @override
+  String get storyOriginSaid => 'Nas tuas palavras';
+
+  @override
+  String get storyOriginFromSource => 'De uma fonte conectada';
+
+  @override
+  String get storyOriginInferred => 'O app preencheu alguns valores';
+
+  @override
+  String get storyOriginComputed =>
+      'Criado pelo app a partir de outros registros';
+
+  @override
+  String get storyOriginUnconfirmed => 'Salvo sem perguntar';
+
+  @override
+  String get storyRoutineStateDone => 'Feito';
+
+  @override
+  String get storyRoutineStateSkipped => 'Ignorado';
+
+  @override
+  String get storyRoutineFreqDaily => 'Todos os dias';
+
+  @override
+  String get storyRoutineFreqWeekdays => 'Dias úteis';
+
+  @override
+  String get storyRoutineFreqDays => 'Certos dias';
+
+  @override
+  String get storyRoutineMinutesRange =>
+      'Os minutos devem ser um número inteiro de 1 a 1440.';
+
+  @override
+  String get storyRoutineTimeNotATime => 'Isso não é uma hora do dia.';
+
+  @override
+  String get storyRoutineDaysAsked => 'Que dias?';
+
+  @override
+  String get storyRoutineWhich =>
+      'Qual rotina? Nenhuma das tuas corresponde a estas palavras.';
+
+  @override
   String get stripSave => 'Salvar';
 
   @override
@@ -34305,6 +34353,54 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get storyBubbleClose => 'Fechar sugestão';
+
+  @override
+  String get storyOriginTitle => 'Das tuas palavras';
+
+  @override
+  String get storyOriginSaid => 'Nas tuas palavras';
+
+  @override
+  String get storyOriginFromSource => 'De uma fonte conectada';
+
+  @override
+  String get storyOriginInferred => 'O app preencheu alguns valores';
+
+  @override
+  String get storyOriginComputed =>
+      'Criado pelo app a partir de outros registros';
+
+  @override
+  String get storyOriginUnconfirmed => 'Salvo sem perguntar';
+
+  @override
+  String get storyRoutineStateDone => 'Feito';
+
+  @override
+  String get storyRoutineStateSkipped => 'Ignorado';
+
+  @override
+  String get storyRoutineFreqDaily => 'Todos os dias';
+
+  @override
+  String get storyRoutineFreqWeekdays => 'Dias úteis';
+
+  @override
+  String get storyRoutineFreqDays => 'Certos dias';
+
+  @override
+  String get storyRoutineMinutesRange =>
+      'Os minutos devem ser um número inteiro de 1 a 1440.';
+
+  @override
+  String get storyRoutineTimeNotATime => 'Isso não é uma hora do dia.';
+
+  @override
+  String get storyRoutineDaysAsked => 'Que dias?';
+
+  @override
+  String get storyRoutineWhich =>
+      'Qual rotina? Nenhuma das tuas corresponde a estas palavras.';
 
   @override
   String get stripSave => 'Salvar';

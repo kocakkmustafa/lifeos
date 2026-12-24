@@ -16278,6 +16278,51 @@ class AppLocalizationsJa extends AppLocalizations {
   String get storyBubbleClose => '提案を閉じる';
 
   @override
+  String get storyOriginTitle => 'あなたの言葉から';
+
+  @override
+  String get storyOriginSaid => 'あなたの言葉のまま';
+
+  @override
+  String get storyOriginFromSource => '連携したソースから';
+
+  @override
+  String get storyOriginInferred => '一部の値はアプリが補いました';
+
+  @override
+  String get storyOriginComputed => 'アプリが他の記録から作成しました';
+
+  @override
+  String get storyOriginUnconfirmed => '確認なしで保存されました';
+
+  @override
+  String get storyRoutineStateDone => '完了';
+
+  @override
+  String get storyRoutineStateSkipped => 'スキップ';
+
+  @override
+  String get storyRoutineFreqDaily => '毎日';
+
+  @override
+  String get storyRoutineFreqWeekdays => '平日';
+
+  @override
+  String get storyRoutineFreqDays => '特定の曜日';
+
+  @override
+  String get storyRoutineMinutesRange => '分は1〜1440の整数にしてください。';
+
+  @override
+  String get storyRoutineTimeNotATime => '時刻として読めません。';
+
+  @override
+  String get storyRoutineDaysAsked => 'どの曜日ですか？';
+
+  @override
+  String get storyRoutineWhich => 'どのルーティンですか？あなたのルーティンにこの言葉と合うものはありません。';
+
+  @override
   String get stripSave => '保存';
 
   @override

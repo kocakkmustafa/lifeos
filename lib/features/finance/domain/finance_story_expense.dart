@@ -197,3 +197,11 @@ final class BridgeSpendingBrainCell implements SpendingBrainCell {
   Future<void> remove(DateTime day, String mutationId) =>
       _withdraw(CaptureType.expense, day, mutationId);
 }
+
+/// L2-063: the record id the story origin memory keeps for the story expense
+/// movement [txId] (`expense:<key>`), or null for another movement.
+String? storyRecordIdOfTx(String txId) {
+  final day = financeStoryDayOf(txId);
+  if (day == null) return null;
+  return 'expense:${txId.substring(financeStoryIdPrefix.length + 11)}';
+}

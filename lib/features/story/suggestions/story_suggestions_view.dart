@@ -19,6 +19,8 @@ void installStorySuggestions({
   StorySurface.suggestions =
       (context, {required ownerRef, required onExample, required onFill}) =>
           StorySuggestions(
+            // A new owner gets a new state (bubbles closed here stay theirs).
+            key: ValueKey(ownerRef),
             ownerRef: ownerRef,
             memory: memory,
             now: now,

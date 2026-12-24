@@ -29385,6 +29385,96 @@ abstract class AppLocalizations {
   /// **'Close suggestion'**
   String get storyBubbleClose;
 
+  /// Origin line of a record saved from the story: storyOriginTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'From your words'**
+  String get storyOriginTitle;
+
+  /// Origin line of a record saved from the story: storyOriginSaid.
+  ///
+  /// In en, this message translates to:
+  /// **'In your words'**
+  String get storyOriginSaid;
+
+  /// Origin line of a record saved from the story: storyOriginFromSource.
+  ///
+  /// In en, this message translates to:
+  /// **'From a connected source'**
+  String get storyOriginFromSource;
+
+  /// Origin line of a record saved from the story: storyOriginInferred.
+  ///
+  /// In en, this message translates to:
+  /// **'Some values filled in by the app'**
+  String get storyOriginInferred;
+
+  /// Origin line of a record saved from the story: storyOriginComputed.
+  ///
+  /// In en, this message translates to:
+  /// **'Made by the app from other records'**
+  String get storyOriginComputed;
+
+  /// Origin line of a record saved from the story: storyOriginUnconfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved without asking'**
+  String get storyOriginUnconfirmed;
+
+  /// Routine kind of the story strip: storyRoutineStateDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get storyRoutineStateDone;
+
+  /// Routine kind of the story strip: storyRoutineStateSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Skipped'**
+  String get storyRoutineStateSkipped;
+
+  /// Routine kind of the story strip: storyRoutineFreqDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'Every day'**
+  String get storyRoutineFreqDaily;
+
+  /// Routine kind of the story strip: storyRoutineFreqWeekdays.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekdays'**
+  String get storyRoutineFreqWeekdays;
+
+  /// Routine kind of the story strip: storyRoutineFreqDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Certain days'**
+  String get storyRoutineFreqDays;
+
+  /// Routine kind of the story strip: storyRoutineMinutesRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Minutes must be a whole number from 1 to 1440.'**
+  String get storyRoutineMinutesRange;
+
+  /// Routine kind of the story strip: storyRoutineTimeNotATime.
+  ///
+  /// In en, this message translates to:
+  /// **'That is not a time of day.'**
+  String get storyRoutineTimeNotATime;
+
+  /// Routine kind of the story strip: storyRoutineDaysAsked.
+  ///
+  /// In en, this message translates to:
+  /// **'Which days?'**
+  String get storyRoutineDaysAsked;
+
+  /// Routine kind of the story strip: storyRoutineWhich.
+  ///
+  /// In en, this message translates to:
+  /// **'Which routine? None of yours matched these words.'**
+  String get storyRoutineWhich;
+
   /// Confirm strip: button that saves exactly this one item.
   ///
   /// In en, this message translates to:

@@ -64,6 +64,8 @@ class PersonalMetaBox {
     'source_status',
     // L2-066: bubbles of the story surface the owner closed or used.
     'story_bubbles_closed',
+    // L2-055: whether the owner is asked before every story write.
+    'story_ask_first',
     // L2-161: undo plans of import runs (journal ids, kinds, days; never a
     // value of a record).
     'import_undo',
@@ -88,6 +90,8 @@ class PersonalMetaBox {
     'lastHealthSyncTime',
     'source_status',
     'story_bubbles_closed',
+    // L2-055: whether the owner is asked before every story write.
+    'story_ask_first',
     'import_undo',
   };
 
