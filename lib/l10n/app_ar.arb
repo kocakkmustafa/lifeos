@@ -2483,6 +2483,7 @@
   "peopleDeleteBody": "تُزال البطاقة وروابطها. تبقى ملاحظاتك.",
   "onThisDayTitle": "قبل عام في مثل هذا اليوم · {date}",
   "onThisDaySource": "المصدر: سجلاتك المؤكدة من ذلك اليوم.",
+  "onThisDayShowFeelings": "إظهار حالتي المزاجية في ذلك اليوم",
   "memoryAddedLine": "أُضيف إلى الذاكرة: {sentence}",
   "memoryAddedUndo": "تراجع",
   "settingsMentorSaveButton": "اختيار أسلوب",

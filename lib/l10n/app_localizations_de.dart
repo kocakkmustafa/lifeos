@@ -6526,6 +6526,9 @@ class AppLocalizationsDe extends AppLocalizations {
       'Quelle: deine bestätigten Einträge von diesem Tag.';
 
   @override
+  String get onThisDayShowFeelings => 'Zeigen, wie es mir an dem Tag ging';
+
+  @override
   String memoryAddedLine(String sentence) {
     return 'Zum Gedächtnis hinzugefügt: $sentence';
   }

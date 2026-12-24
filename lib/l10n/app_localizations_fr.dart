@@ -6548,6 +6548,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Source : tes entrées confirmées de ce jour-là.';
 
   @override
+  String get onThisDayShowFeelings =>
+      'Montrer comment je me sentais ce jour-là';
+
+  @override
   String memoryAddedLine(String sentence) {
     return 'Ajouté à la mémoire : $sentence';
   }

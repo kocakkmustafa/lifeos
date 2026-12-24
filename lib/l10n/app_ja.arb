@@ -2483,6 +2483,7 @@
   "peopleDeleteBody": "カードとリンクが削除されます。メモはそのまま残ります。",
   "onThisDayTitle": "1年前の今日 · {date}",
   "onThisDaySource": "出典：その日の確認済みの記録。",
+  "onThisDayShowFeelings": "その日の気分を表示",
   "memoryAddedLine": "メモリーに追加：{sentence}",
   "memoryAddedUndo": "取り消す",
   "settingsMentorSaveButton": "話し方を選択",

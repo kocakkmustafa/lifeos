@@ -6453,6 +6453,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get onThisDaySource => 'المصدر: سجلاتك المؤكدة من ذلك اليوم.';
 
   @override
+  String get onThisDayShowFeelings => 'إظهار حالتي المزاجية في ذلك اليوم';
+
+  @override
   String memoryAddedLine(String sentence) {
     return 'أُضيف إلى الذاكرة: $sentence';
   }

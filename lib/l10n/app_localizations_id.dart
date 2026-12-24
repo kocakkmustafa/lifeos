@@ -6497,6 +6497,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get onThisDaySource => 'Sumber: catatan terkonfirmasi dari hari itu.';
 
   @override
+  String get onThisDayShowFeelings => 'Tampilkan perasaanku hari itu';
+
+  @override
   String memoryAddedLine(String sentence) {
     return 'Ditambahkan ke memori: $sentence';
   }

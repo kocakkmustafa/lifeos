@@ -6318,6 +6318,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get onThisDaySource => '出典：その日の確認済みの記録。';
 
   @override
+  String get onThisDayShowFeelings => 'その日の気分を表示';
+
+  @override
   String memoryAddedLine(String sentence) {
     return 'メモリーに追加：$sentence';
   }
