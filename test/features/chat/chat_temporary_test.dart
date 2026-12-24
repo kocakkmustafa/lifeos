@@ -491,6 +491,31 @@ void main() {
       await t.pumpAndSettle();
     }
 
+    testWidgets('R2: a normal photo kept before a temporary chat is not '
+        'deleted by the switch and comes back after it', (t) async {
+      final d = _Device();
+      final f = File('${tmp.path}/image_picker_z.jpg')..writeAsBytesSync([1]);
+      await _pump(
+        t,
+        d,
+        extra: [photoCaptureServiceProvider.overrideWithValue(_Photos(f.path))],
+      );
+      await t.tap(find.byKey(const ValueKey('chat-plus')));
+      await t.pumpAndSettle();
+      await t.tap(find.byIcon(Icons.photo_library_outlined));
+      await settle(t);
+      expect(find.textContaining('Fotoğrafı aldım'), findsOne);
+      final draft = d.state.drafts.single;
+      final held = File('${tmp.path}/lifeos_sohbet_taslak/${draft.file}');
+      await _temporary(t);
+      await settle(t);
+      expect(held.existsSync(), isTrue, reason: 'the switch deletes nothing');
+      await _temporary(t);
+      await settle(t);
+      expect(find.textContaining('Fotoğrafı aldım'), findsOne);
+      expect(d.state.drafts.map((x) => x.id), [draft.id]);
+    });
+
     testWidgets('R2: a normal photo still being kept when a temporary chat '
         'begins stays a draft and comes back with the normal chat', (t) async {
       final d = _Device();
