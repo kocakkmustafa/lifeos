@@ -21,13 +21,13 @@ class _Service extends MemoryFactsService {
   List<MemoryFact> all() => List.of(facts);
 
   @override
-  Future<bool> delete(String id) async {
+  Future<bool> delete(String id, {String? onlyScope}) async {
     calls.add('delete $id');
     return true;
   }
 
   @override
-  Future<bool> edit(String id, String newContent) async {
+  Future<bool> edit(String id, String newContent, {String? onlyScope}) async {
     calls.add('edit $id $newContent');
     return true;
   }
@@ -37,6 +37,7 @@ class _Service extends MemoryFactsService {
     required String content,
     String? category,
     double confidence = 1.0,
+    String? onlyScope,
   }) async {
     calls.add('add $content');
     return MemoryFact(id: 'n', content: content, addedAt: 't');

@@ -33,7 +33,7 @@ class FakeMemory implements MemoryControlPort {
   ];
 
   @override
-  Future<bool> forget(String id) async {
+  Future<bool> forget(String id, {String? owner}) async {
     final f = facts[id];
     if (failWrites || f == null || failForget.contains(id)) return false;
     writes++;
@@ -42,7 +42,7 @@ class FakeMemory implements MemoryControlPort {
   }
 
   @override
-  Future<bool> edit(String id, String content) async {
+  Future<bool> edit(String id, String content, {String? owner}) async {
     final f = facts[id];
     if (failWrites || f == null || f.deleted) return false;
     writes++;
@@ -51,7 +51,11 @@ class FakeMemory implements MemoryControlPort {
   }
 
   @override
-  Future<MemoryFact> addOwn(String content, {String? category}) async {
+  Future<MemoryFact> addOwn(
+    String content, {
+    String? category,
+    String? owner,
+  }) async {
     if (failWrites || failAdd) throw StateError('store');
     // As the store: equal words join the fact in use that has them.
     for (final f in facts.values) {
