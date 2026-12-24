@@ -16919,6 +16919,25 @@ class AppLocalizationsDe extends AppLocalizations {
   String get storyBubbleClose => 'Vorschlag schließen';
 
   @override
+  String get storyOriginTitle => 'Aus deinen Worten';
+
+  @override
+  String get storyOriginSaid => 'In deinen Worten';
+
+  @override
+  String get storyOriginFromSource => 'Aus einer verbundenen Quelle';
+
+  @override
+  String get storyOriginInferred => 'Einige Werte hat die App ergänzt';
+
+  @override
+  String get storyOriginComputed =>
+      'Von der App aus anderen Einträgen erstellt';
+
+  @override
+  String get storyOriginUnconfirmed => 'Ohne Nachfrage gespeichert';
+
+  @override
   String get stripSave => 'Speichern';
 
   @override

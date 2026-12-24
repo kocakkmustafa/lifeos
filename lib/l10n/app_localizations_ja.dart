@@ -16278,6 +16278,24 @@ class AppLocalizationsJa extends AppLocalizations {
   String get storyBubbleClose => '提案を閉じる';
 
   @override
+  String get storyOriginTitle => 'あなたの言葉から';
+
+  @override
+  String get storyOriginSaid => 'あなたの言葉のまま';
+
+  @override
+  String get storyOriginFromSource => '連携したソースから';
+
+  @override
+  String get storyOriginInferred => '一部の値はアプリが補いました';
+
+  @override
+  String get storyOriginComputed => 'アプリが他の記録から作成しました';
+
+  @override
+  String get storyOriginUnconfirmed => '確認なしで保存されました';
+
+  @override
   String get stripSave => '保存';
 
   @override

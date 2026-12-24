@@ -16759,6 +16759,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get storyBubbleClose => 'Close suggestion';
 
   @override
+  String get storyOriginTitle => 'From your words';
+
+  @override
+  String get storyOriginSaid => 'In your words';
+
+  @override
+  String get storyOriginFromSource => 'From a connected source';
+
+  @override
+  String get storyOriginInferred => 'Some values filled in by the app';
+
+  @override
+  String get storyOriginComputed => 'Made by the app from other records';
+
+  @override
+  String get storyOriginUnconfirmed => 'Saved without asking';
+
+  @override
   String get stripSave => 'Save';
 
   @override

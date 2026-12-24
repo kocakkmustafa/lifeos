@@ -16832,6 +16832,24 @@ class AppLocalizationsId extends AppLocalizations {
   String get storyBubbleClose => 'Tutup saran';
 
   @override
+  String get storyOriginTitle => 'Dari kata-katamu';
+
+  @override
+  String get storyOriginSaid => 'Dengan kata-katamu';
+
+  @override
+  String get storyOriginFromSource => 'Dari sumber yang terhubung';
+
+  @override
+  String get storyOriginInferred => 'Beberapa nilai diisi oleh aplikasi';
+
+  @override
+  String get storyOriginComputed => 'Dibuat aplikasi dari catatan lain';
+
+  @override
+  String get storyOriginUnconfirmed => 'Disimpan tanpa bertanya';
+
+  @override
   String get stripSave => 'Simpan';
 
   @override

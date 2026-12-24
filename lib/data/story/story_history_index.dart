@@ -6,7 +6,7 @@ library;
 import 'package:lifeos/application/story/story_history.dart';
 import 'package:lifeos/core/storage/personal_meta_box.dart';
 import 'package:lifeos/domain/story/story_origin.dart';
-import 'package:lifeos/features/story/story_origin_memory.dart';
+import 'package:lifeos/data/story/story_origin_memory.dart';
 
 class PersonalMetaHistoryIndex implements StoryHistoryIndex {
   const PersonalMetaHistoryIndex({this.read = PersonalMetaBox.read});
