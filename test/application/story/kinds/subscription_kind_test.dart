@@ -448,6 +448,85 @@ void main() {
     }
   });
 
+  group('review round 1: no wrong value shown as sourced', () {
+    for (final t in [
+      'spor salonu üyeliğim 6 aylık 3000 TL',
+      'Netflix aboneliği 2 ayda bir 400 TL',
+      'Netflix aboneliği 12 aylık 2400 TL',
+      'Exxen aboneliği 2 haftada bir 50 TL',
+    ]) {
+      test('a counted period is asked: $t', () {
+        final p = one(t);
+        expect(p.period, isNull);
+        expect(p.amount, isNotNull);
+      });
+    }
+
+    test('the amount before a period word is no count', () {
+      expect(
+        one('Netflix subscription \$15 a month', profile: 'USD').period,
+        'monthly',
+      );
+      expect(one('Netflix aboneliğim 229 aylık').period, 'monthly');
+    });
+
+    for (final t in [
+      'I spent \$15.49 on my Netflix subscription',
+      'Spotify subscription \$10.99 a month, charged my card today',
+      'Netflix-Abo wurde verlängert, 13 Euro',
+      'Netflix aboneliğine 229 TL harcadım',
+      'gasté 13 euros en la suscripción de Netflix',
+      'für das Netflix-Abo 13 Euro ausgegeben',
+      'the Netflix subscription cost me \$15 this month',
+      'Netflix hat 13 Euro für das Abo abgebucht',
+    ]) {
+      test('a charge already made is a payment: $t', () {
+        expect(all(t, profile: 'TRY'), isEmpty);
+      });
+    }
+
+    test('a future charge is still a renewal', () {
+      expect(
+        one(
+          'Netflix will be charged tomorrow \$15.49 a month',
+          profile: 'USD',
+        ).renewal,
+        isTrue,
+      );
+      expect(
+        one(
+          'Netflix-Abo wird abgebucht morgen 13 Euro im Monat',
+          profile: 'EUR',
+        ).renewal,
+        isTrue,
+      );
+    });
+
+    for (final (t, name, cur) in [
+      ('Netflix subscription for the family \$20 a month', 'Netflix', 'USD'),
+      ('Netflix-Abo für die Familie 18 Euro im Monat', 'Netflix', 'EUR'),
+      ('I subscribed to Netflix for \$15.49 a month', 'Netflix', 'USD'),
+      ('subscription to Audible \$15 a month', 'Audible', 'USD'),
+    ]) {
+      test('the name before the word wins: $t', () {
+        expect(one(t, profile: cur).name, name);
+      });
+    }
+
+    for (final t in [
+      "Netflix'e bugün abone oldum aylık 229 TL",
+      'I subscribed to Netflix today for \$15.49 a month',
+      'Adobe yearly subscription \$120 renews on the 5th of March',
+      'Netflix aboneliğim 5 Mart günü yenilenecek yıllık 999 TL',
+      'la suscripción de Netflix se renueva por la mañana 13 euros al mes',
+    ]) {
+      test('no next day guessed: $t', () {
+        final p = one(t, profile: t.contains(r'$') ? 'USD' : 'TRY');
+        expect(p.nextDate, isNull);
+      });
+    }
+  });
+
   group('asked, never guessed', () {
     test('no period: asked', () {
       final p = one('Netflix aboneliğim 229 TL');

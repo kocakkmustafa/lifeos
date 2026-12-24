@@ -68,7 +68,30 @@ final _paid = _re(
   r'(?<!\p{L})(?:ödedim|ödedik|ödendi|ödemiştim|çekildi|kesildi|yenilendi|'
   r'paid|charged\s+me|was\s+charged|got\s+charged|renewed|pagué|pagado|'
   r'pagamos|cobraron|cobró|se\s+renovó|renovado|bezahlt|gezahlt|'
-  r'abgebucht\s+wurde|wurde\s+abgebucht|hat\s+sich\s+verlängert)(?!\p{L})',
+  r'abgebucht\s+wurde|wurde\s+abgebucht|hat\s+sich\s+verlängert|'
+  r'wurde\s+verlängert|harcadım|harcadık|verdim|ödeme\s+yaptım|spent|'
+  r'cost\s+me|gasté|gastado|ausgegeben|bezahlte)(?!\p{L})|'
+  // "charged" or "abgebucht" without a future before it.
+  r'(?<!(?:be|get)\s)(?<!\p{L})charged(?!\p{L})|'
+  r'(?<!wird\s)(?<!\p{L})abgebucht(?!\p{L})',
+);
+
+/// A count before a period word ("6 aylık", "2 ayda bir", "12 monthly"):
+/// another period than the word alone, asked.
+final _countBefore = _re(
+  r'(?:\d+|iki|üç|dört|beş|altı|on\s+iki|two|three|four|six|twelve|dos|tres|'
+  r'cuatro|seis|doce|zwei|drei|vier|sechs|zwölf)\s*$',
+);
+
+/// A month named in the words: a day with it ("the 5th of March") is not
+/// a day of every month; the next charge day is left empty.
+final _monthName = _re(
+  r'(?<!\p{L})(?:ocak|şubat|mart|nisan|mayıs|haziran|temmuz|ağustos|eylül|'
+  r'ekim|kasım|aralık|january|february|march|april|may|june|july|august|'
+  r'september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sep|'
+  r'sept|oct|nov|dec|enero|febrero|marzo|abril|mayo|junio|julio|agosto|'
+  r'septiembre|octubre|noviembre|diciembre|januar|februar|märz|juni|juli|'
+  r'oktober|dezember)\p{L}*(?!\p{L})',
 );
 
 /// A refusal, an ending, a wish or a question: no subscription.
@@ -262,7 +285,9 @@ String _sentenceOf(StoryPart part, StoryContext ctx) {
 
 // ── The next charge day ──────────────────────────────────────────────────
 
-final _tomorrow = _re(r'(?<!\p{L})(?:yarın|tomorrow|mañana|morgen)(?!\p{L})');
+final _tomorrow = _re(
+  r'(?<!\p{L})(?<!la\s)(?:yarın|tomorrow|mañana|morgen)(?!\p{L})',
+);
 final _today = _re(r'(?<!\p{L})(?:bugün|today|hoy|heute)(?!\p{L})');
 
 /// A day of the month: "ayın 5'inde", "on the 5th", "el día 5", "am 5.".
@@ -276,14 +301,23 @@ final _monthDay = _re(
 
 /// The next charge day the words give, with their span in [text]; null when
 /// none or more than one is told (then it is left empty, never guessed).
-(String, int, int)? _nextDay(String text, DateTime writtenAt) {
+(String, int, int)? _nextDay(
+  String text,
+  DateTime writtenAt, {
+  required bool renewal,
+}) {
+  if (_monthName.hasMatch(text)) return null;
   final found = <(String, int, int)>[];
   final today = DateTime(writtenAt.year, writtenAt.month, writtenAt.day);
-  for (final m in _tomorrow.allMatches(text)) {
-    found.add((storyDay(today.add(const Duration(days: 1))), m.start, m.end));
-  }
-  for (final m in _today.allMatches(text)) {
-    found.add((storyDay(today), m.start, m.end));
+  // "yarın" or "today" is the charge day only beside a renewal word; else
+  // it may be the day of subscribing ("bugün abone oldum").
+  if (renewal) {
+    for (final m in _tomorrow.allMatches(text)) {
+      found.add((storyDay(today.add(const Duration(days: 1))), m.start, m.end));
+    }
+    for (final m in _today.allMatches(text)) {
+      found.add((storyDay(today), m.start, m.end));
+    }
   }
   for (final m in _monthDay.allMatches(text)) {
     final raw = [
@@ -672,10 +706,13 @@ class SubscriptionKind implements StoryKind, KindDuplicates {
       r'^\s+(\S+)',
       unicode: true,
     ).firstMatch(text.substring(key.end));
-    if (next != null && _namePreps.contains(_fold(next.group(1)!))) {
+    // A name before the word wins ("Netflix subscription for the family").
+    name = back(key.start);
+    if (name == null &&
+        next != null &&
+        _namePreps.contains(_fold(next.group(1)!))) {
       name = _nameForward(full, o + key.end + next.end);
     }
-    name ??= back(key.start);
     // "Netflix aboneliğim ... yenileniyor": the renewal word may stand after.
     if (name == null &&
         sub != null &&
@@ -701,9 +738,25 @@ class SubscriptionKind implements StoryKind, KindDuplicates {
       ),
     );
     final kinds = {for (final (k, _) in found) k};
-    final period = kinds.length == 1 ? found.first : null;
+    var period = kinds.length == 1 ? found.first : null;
+    // A count right before the period word ("6 aylık") makes another
+    // period; the amount itself ("\$15 a month") is no count.
+    final count = period == null
+        ? null
+        : _countBefore.firstMatch(text.substring(0, period.$2.start));
+    if (count != null &&
+        !money.any(
+          (m) =>
+              m.money != null &&
+              m.span.start <= o + count.start &&
+              m.span.end >= o + count.start,
+        )) {
+      period = null;
+    }
 
-    final day = base < 0 ? null : _nextDay(text, ctx.input.writtenAt);
+    final day = base < 0
+        ? null
+        : _nextDay(text, ctx.input.writtenAt, renewal: renew != null);
 
     // A name at the start of its part may have been split off at a joining
     // word ("Netflix ve Spotify aboneliği"): asked.
