@@ -22,7 +22,6 @@ import 'package:lifeos/domain/story/story_duplicates.dart';
 import 'package:lifeos/domain/story/story_kind.dart';
 import 'package:lifeos/domain/story/story_totals.dart';
 import 'package:lifeos/domain/story/story_types.dart';
-import 'package:lifeos/domain/write_gate/write_types.dart';
 
 /// The kinds of a workout the health screens keep apart.
 enum WorkoutCategory {
@@ -421,21 +420,7 @@ class WorkoutWriter implements KindWriter {
         meta: {'category': cat.name, 'activity': ?p.activityValue},
       ),
     );
-    // A key whose earlier write was cut and rolled back (or failed) saved
-    // nothing: never answered as a duplicate of a save.
-    if (r.duplicate && r.status != WriteStatus.applied) {
-      return KindWriteResult(
-        StoryWriteStatus.failed,
-        error: r.error ?? 'spent',
-      );
-    }
-    if (r.status == WriteStatus.rejected && r.error == kHealthForeignOwner) {
-      return const KindWriteResult(
-        StoryWriteStatus.foreignOwner,
-        error: kHealthForeignOwner,
-      );
-    }
-    return storyResultOf(r, c.recordId);
+    return healthResultOf(r, c.recordId);
   }
 
   /// A day entry has no derived rows.

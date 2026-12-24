@@ -20,7 +20,6 @@ import 'package:lifeos/domain/story/story_duplicates.dart';
 import 'package:lifeos/domain/story/story_kind.dart';
 import 'package:lifeos/domain/story/story_totals.dart';
 import 'package:lifeos/domain/story/story_types.dart';
-import 'package:lifeos/domain/write_gate/write_types.dart';
 
 /// The meals a day has; the option is the l10n key the strip shows.
 enum MealTime {
@@ -340,21 +339,7 @@ class MealWriter implements KindWriter {
         meta: {'meal': p.mealValue?.name, 'foods': foods, 'grams': g?.value},
       ),
     );
-    // A key whose earlier write was cut and rolled back (or failed) saved
-    // nothing: never answered as a duplicate of a save.
-    if (r.duplicate && r.status != WriteStatus.applied) {
-      return KindWriteResult(
-        StoryWriteStatus.failed,
-        error: r.error ?? 'spent',
-      );
-    }
-    if (r.status == WriteStatus.rejected && r.error == kHealthForeignOwner) {
-      return const KindWriteResult(
-        StoryWriteStatus.foreignOwner,
-        error: kHealthForeignOwner,
-      );
-    }
-    return storyResultOf(r, c.recordId);
+    return healthResultOf(r, c.recordId);
   }
 
   /// A day entry has no derived rows.

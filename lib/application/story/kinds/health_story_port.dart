@@ -4,6 +4,7 @@
 /// kind answers noGate and nothing is written.
 library;
 
+import 'package:lifeos/application/story/story_kind_support.dart';
 import 'package:lifeos/domain/story/story_kind.dart';
 import 'package:lifeos/domain/write_gate/write_types.dart';
 
@@ -37,6 +38,10 @@ class HealthDayEntry {
 /// owner's; the story shows it as another owner's item.
 const kHealthForeignOwner = 'owner';
 
+/// The error of a write refused because the health family has no bound
+/// gate: nothing was written, and the story keeps today's path.
+const kHealthNoGate = 'no_gate';
+
 abstract interface class HealthStoryPort {
   /// ONE journaled write of [e] with [c.key] as idempotency key, under the
   /// journal [c.gate] writes and undoes with (so `undo(journalId)` finds the
@@ -47,7 +52,11 @@ abstract interface class HealthStoryPort {
   /// [c.op] create writes record [c.recordId]; update replaces the saved
   /// record [c.replaces] in one write, keeping the fields a story does not
   /// own (a program session id, the source), and its undo restores the old
-  /// record. The result carries the journal id.
+  /// record. The result carries the journal id. Every write names each meta
+  /// key the kind owns (unsaid ones as null) and whether [e.value] is absent,
+  /// because the family merges an update's meta into the saved one: a key
+  /// not named would survive the replace. Without a bound gate it writes
+  /// nothing and answers rejected with error [kHealthNoGate].
   Future<WriteResult> writeDayEntry(KindWriteContext c, HealthDayEntry e);
 
   /// The entries of [ownerRef]'s [day] from the store the Today and health
@@ -55,6 +64,25 @@ abstract interface class HealthStoryPort {
   /// 'stretch_minutes'); undone ones are gone. Empty when the active scope is
   /// not [ownerRef]'s.
   Future<List<HealthDayEntry>> dayEntries(String ownerRef, String day);
+}
+
+/// The story's answer to one health write [r] of record [recordId].
+KindWriteResult healthResultOf(WriteResult r, String recordId) {
+  // A key whose earlier write was cut and rolled back (or failed) saved
+  // nothing: never answered as a duplicate of a save.
+  if (r.duplicate && r.status != WriteStatus.applied) {
+    return KindWriteResult(StoryWriteStatus.failed, error: r.error ?? 'spent');
+  }
+  if (r.status == WriteStatus.rejected && r.error == kHealthForeignOwner) {
+    return const KindWriteResult(
+      StoryWriteStatus.foreignOwner,
+      error: kHealthForeignOwner,
+    );
+  }
+  if (r.status == WriteStatus.rejected && r.error == kHealthNoGate) {
+    return const KindWriteResult(StoryWriteStatus.noGate);
+  }
+  return storyResultOf(r, recordId);
 }
 
 abstract final class HealthStoryPorts {

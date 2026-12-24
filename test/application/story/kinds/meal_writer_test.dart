@@ -4,7 +4,10 @@
 // back, a cut leaves nothing, a picture and the words of one meal are written
 // once, another owner writes and reads nothing.
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lifeos/application/story/kinds/health_story_port.dart';
 import 'package:lifeos/application/story/kinds/meal_kind.dart';
+import 'package:lifeos/application/story/kinds/workout_kind.dart';
+import 'package:lifeos/application/story/story_kinds.dart';
 import 'package:lifeos/application/story/story_merge.dart';
 import 'package:lifeos/domain/story/story_duplicates.dart';
 import 'package:lifeos/domain/story/story_kind.dart';
@@ -259,6 +262,39 @@ void main() {
       expect(await h.journal(), isEmpty);
     },
   );
+
+  test('the family without a gate is noGate, never a refusal', () async {
+    final ctx = KindWriteContext(
+      ownerRef: a,
+      key: 'k',
+      recordId: 'meal:k',
+      source: WriteSource.ui,
+      occurredAt: now,
+      gate: h.gate,
+    );
+    final meal = items('tost yedim', a).single.proposal;
+    final r = await MealWriter(_NoGatePort()).write(meal, ctx);
+    expect(r.status, StoryWriteStatus.noGate);
+    final workout = proposeStory(
+      story('30 dk koştum', a),
+      StoryKinds.forTest([WorkoutKind()]).all,
+      now: now,
+    ).single.proposal;
+    final w = await WorkoutWriter(_NoGatePort()).write(workout, ctx);
+    expect(w.status, StoryWriteStatus.noGate);
+  });
+}
+
+class _NoGatePort implements HealthStoryPort {
+  @override
+  Future<WriteResult> writeDayEntry(
+    KindWriteContext c,
+    HealthDayEntry e,
+  ) async =>
+      const WriteResult(status: WriteStatus.rejected, error: kHealthNoGate);
+  @override
+  Future<List<HealthDayEntry>> dayEntries(String ownerRef, String day) async =>
+      const [];
 }
 
 class _Other extends Proposal {
