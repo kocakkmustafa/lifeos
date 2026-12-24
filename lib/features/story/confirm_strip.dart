@@ -46,6 +46,7 @@ class ConfirmStrip extends ChangeNotifier {
     StripMerge? merge,
     DateTime Function()? clock,
     this.askFirst,
+    @visibleForTesting this._autoSaveKinds,
   }) : _merge = merge ?? merge_lib.mergeIncoming,
        _clock = clock ?? DateTime.now;
 
@@ -56,6 +57,19 @@ class ConfirmStrip extends ChangeNotifier {
   final Future<bool> Function(String ownerRef)? askFirst;
 
   final Set<String> _withoutAsking = {};
+  final Map<String, AutoSaveKind>? _autoSaveKinds;
+  int _held = 0;
+
+  /// Runs [f] with no save without asking: an input processed again later
+  /// (a pending note, a retry) has no right written day of its own.
+  Future<T> withoutAutoSave<T>(Future<T> Function() f) async {
+    _held++;
+    try {
+      return await f();
+    } finally {
+      _held--;
+    }
+  }
 
   /// [itemId] was saved by the strip without a tap and is still saved.
   bool savedWithoutAsking(String itemId) =>
@@ -123,12 +137,19 @@ class ConfirmStrip extends ChangeNotifier {
     StoryReading reading = StoryReading.unknown,
   }) async {
     final known = {for (final i in _items) i.itemId};
-    await _addOpen(incoming, ownerRef: ownerRef);
+    final held = _held > 0;
+    final unmerged = await _addOpen(incoming, ownerRef: ownerRef);
+    if (held) return;
     await _saveWithoutAsking(
       [
         for (final i in incoming)
-          if (!known.contains(i.itemId) && _ownerOf(i) == ownerRef) i,
+          if (!known.contains(i.itemId) &&
+              !unmerged.contains(i.itemId) &&
+              _ownerOf(i) == ownerRef)
+            i,
       ],
+      // Counted over every item of the input, also those kept apart.
+      all: incoming,
       ownerRef: ownerRef,
       reading: reading,
     );
@@ -138,6 +159,7 @@ class ConfirmStrip extends ChangeNotifier {
   /// after the other, each exactly as a tap would save it.
   Future<void> _saveWithoutAsking(
     List<StripItem> fresh, {
+    required List<StripItem> all,
     required String ownerRef,
     required StoryReading reading,
   }) async {
@@ -151,7 +173,7 @@ class ConfirmStrip extends ChangeNotifier {
     }
     if (asking || _disposed) return;
     final perInput = <String, int>{};
-    for (final i in fresh) {
+    for (final i in all) {
       perInput.update(i.input.inputId, (n) => n + 1, ifAbsent: () => 1);
     }
     for (final f in fresh) {
@@ -159,19 +181,24 @@ class ConfirmStrip extends ChangeNotifier {
       // Read again: a merge may have joined it with another item, or the
       // person may have acted on it meanwhile.
       final it = item(f.itemId);
-      if (it == null || _busy.contains(it.itemId)) continue;
+      // Another write still running (a tap, or the same words of another
+      // input): its record is not there yet for the twin check, so ask.
+      if (it == null || _busy.isNotEmpty) continue;
       final stops = autoSaveStops(
         it,
         kind: kinds.byId(it.proposal.kindId),
         reading: reading,
         itemsOfInput: perInput[f.input.inputId] ?? 0,
+        list: _autoSaveKinds,
       );
       if (stops.isNotEmpty) continue;
       await _choose(it.itemId, ownerRefNow: ownerRef, withoutAsking: true);
     }
   }
 
-  Future<void> _addOpen(
+  /// Returns the ids kept apart without a merge (never saved without
+  /// asking: no twin or conflict check ran on them).
+  Future<Set<String>> _addOpen(
     List<StripItem> incoming, {
     required String ownerRef,
   }) async {
@@ -181,7 +208,7 @@ class ConfirmStrip extends ChangeNotifier {
         for (final i in incoming)
           if (!known.contains(i.itemId) && _ownerOf(i) == ownerRef) i,
       ];
-      if (fresh.isEmpty) return;
+      if (fresh.isEmpty) return const {};
       final before = _items;
       final busyBefore = {..._busy};
       final open = [
@@ -215,7 +242,7 @@ class ConfirmStrip extends ChangeNotifier {
             if (ids.add(f.itemId)) f,
         ]);
         notifyListeners();
-        return;
+        return {for (final f in fresh) f.itemId};
       }
       final byId = {for (final m in merged) m.itemId: m};
       final next = [
@@ -232,7 +259,7 @@ class ConfirmStrip extends ChangeNotifier {
       }
       _items = List.unmodifiable(next);
       notifyListeners();
-      return;
+      return const {};
     }
   }
 

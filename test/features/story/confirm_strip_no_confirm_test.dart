@@ -18,6 +18,7 @@ import 'package:lifeos/domain/write_gate/write_types.dart';
 import 'package:lifeos/features/story/confirm_strip.dart';
 import 'package:lifeos/features/story/confirm_strip_view.dart';
 
+import '../../application/story/no_confirm_test.dart' show readyList;
 import 'confirm_strip_view_test.dart' show app;
 
 final now = DateTime(2026, 3, 10, 21);
@@ -103,7 +104,7 @@ void main() {
   late String active;
   Future<bool> Function(String)? askFirst;
 
-  ConfirmStrip newStrip() => ConfirmStrip(
+  ConfirmStrip newStrip({bool ready = true, StripMerge? merge}) => ConfirmStrip(
     commit: StoryCommit(
       kinds: kinds,
       activeOwner: () => active,
@@ -113,6 +114,8 @@ void main() {
     kinds: kinds,
     clock: () => now,
     askFirst: askFirst,
+    autoSaveKinds: ready ? readyList : null,
+    merge: merge,
   );
 
   setUp(() {
@@ -319,6 +322,91 @@ void main() {
     ];
     await strip.add(many, ownerRef: 'acct:a', reading: StoryReading.words);
     expect(strip.items, hasLength(4));
+    expect(gate.applies, 0);
+  });
+
+  test('with the list of today nothing is saved without asking', () async {
+    final strip = newStrip(ready: false);
+    await strip.add(
+      items(water),
+      ownerRef: 'acct:a',
+      reading: StoryReading.words,
+    );
+    expect(strip.items.single.state, StripItemState.open);
+    expect(gate.applies, 0);
+  });
+
+  test('while another write runs, a new item asks', () async {
+    final strip = newStrip();
+    await strip.add(items(water), ownerRef: 'acct:a');
+    final first = strip.items.single.itemId;
+    gate.hold = Completer<void>();
+    final tap = strip.choose(first, ownerRefNow: 'acct:a');
+    await strip.add(
+      items('dün 7 saat uyudum', id: 'in2'),
+      ownerRef: 'acct:a',
+      reading: StoryReading.words,
+    );
+    gate.hold!.complete();
+    gate.hold = null;
+    await tap;
+    expect(gate.applies, 1);
+    expect(
+      strip.items.where((i) => i.state == StripItemState.open),
+      hasLength(1),
+    );
+  });
+
+  test('a note processed again later is never saved without asking', () async {
+    final strip = newStrip();
+    await strip.withoutAutoSave(
+      () => strip.add(
+        items(water),
+        ownerRef: 'acct:a',
+        reading: StoryReading.words,
+      ),
+    );
+    expect(strip.items.single.state, StripItemState.open);
+    // The hold ends with the call.
+    await strip.add(
+      items('dün 7 saat uyudum', id: 'in2'),
+      ownerRef: 'acct:a',
+      reading: StoryReading.words,
+    );
+    expect(gate.applies, 1);
+  });
+
+  test('items kept apart after three changed merges are not saved without '
+      'asking (no twin check ran on them)', () async {
+    late ConfirmStrip strip;
+    var n = 0;
+    strip = newStrip(
+      merge:
+          (
+            open,
+            incoming, {
+            required kinds,
+            required ownerRef,
+            required now,
+          }) async {
+            if (strip.items.isEmpty) return [...open, ...incoming];
+            // The strip changes during every merge.
+            final x = strip.items.first.itemId;
+            strip.fix(x, 'value', Quantity(1000.0 + n++, 'ml'));
+            return [...open, ...incoming];
+          },
+    );
+    await strip.add(
+      items('dün 3 litre su içtim', id: 'in0'),
+      ownerRef: 'acct:a',
+    );
+    await strip.add(
+      items(water),
+      ownerRef: 'acct:a',
+      reading: StoryReading.words,
+    );
+    expect(n, greaterThanOrEqualTo(3));
+    expect(strip.items, hasLength(2));
     expect(gate.applies, 0);
   });
 

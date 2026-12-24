@@ -34,6 +34,18 @@ StoryInput story(
 
 final kinds = StoryKinds.forTest([ExpenseKind(), MeasureKind()]);
 
+/// The list as it will be once its kinds carry the origin and read twins.
+final readyList = {
+  for (final e in kAutoSaveKinds.entries)
+    e.key: AutoSaveKind(
+      version: e.value.version,
+      required: e.value.required,
+      optional: e.value.optional,
+      reading: e.value.reading,
+      ready: true,
+    ),
+};
+
 StripItem one(String text, {StoryOrigin origin = StoryOrigin.typed}) =>
     proposeStory(story(text, origin: origin), kinds.all, now: now).single;
 
@@ -43,11 +55,13 @@ Set<AutoSaveStop> stopsOf(
   int count = 1,
   StoryKind? kind,
   bool noKind = false,
+  Map<String, AutoSaveKind>? list,
 }) => autoSaveStops(
   i,
   kind: noKind ? null : (kind ?? kinds.byId(i.proposal.kindId)),
   reading: reading,
   itemsOfInput: count,
+  list: list ?? readyList,
 );
 
 /// [i] with another item origin or source (not in copyWith).
@@ -110,7 +124,75 @@ void main() {
     expect(stopsOf(one('kahveye 250 TL harcadım')), isEmpty);
   });
 
+  test('today no kind is ready: the expense drops the origin and reads no '
+      'saved twins, the measure has no twin reader', () {
+    expect(stopsOf(one('dün 2 litre su içtim'), list: kAutoSaveKinds), {
+      AutoSaveStop.notReady,
+    });
+    expect(stopsOf(one('kahveye 250 TL harcadım'), list: kAutoSaveKinds), {
+      AutoSaveStop.notReady,
+    });
+    expect(
+      () => kAutoSaveKinds['x'] = readyList['expense']!,
+      throwsUnsupportedError,
+    );
+  });
+
   group('every risk stops on its own rule', () {
+    test('a number that is not the number of its words stops: spelled, '
+        'glasses, a span outside the text', () {
+      final i = one('dün 2 litre su içtim');
+      final p = i.proposal as MeasureProposal;
+      MeasureProposal withValue(SourcedField v) => MeasureProposal(
+        partIndex: p.partIndex,
+        span: p.span,
+        type: p.type,
+        value: v,
+        day: p.day,
+        writtenAt: now,
+      );
+      StripItem withIt(SourcedField v) =>
+          rebuilt(i, alternatives: [StripAlternative(withValue(v), i.input)]);
+      final spelled = p.value.copyWith(
+        conversion: SourceConversion.wordsToNumber,
+      );
+      expect(stopsOf(withIt(spelled)), {AutoSaveStop.notInWords});
+      // '2 bardak su' read as 500 ml: the words say 2, not 0.5 litres.
+      final glasses = SourcedField(
+        key: 'value',
+        spec: const QuantitySpec(['ml']),
+        value: const Quantity(500, 'ml'),
+        span: SourceSpan(0, i.input.text.length),
+        conversion: SourceConversion.litresToMl,
+        checkFields: p.value.checkFields,
+      );
+      expect(stopsOf(withIt(glasses)), {AutoSaveStop.notInWords});
+      final outside = p.value.copyWith(
+        span: SourceSpan(0, i.input.text.length + 5),
+      );
+      expect(stopsOf(withIt(outside)), {
+        AutoSaveStop.notInWords,
+      }); // A money amount read from spelled words, even where its span holds
+      // the digits.
+      final ei = one('kahveye 250 TL harcadım');
+      final e = ei.proposal as ExpenseProposal;
+      final spelledMoney = ExpenseProposal(
+        partIndex: e.partIndex,
+        span: e.span,
+        income: false,
+        amount: e.amount.copyWith(conversion: SourceConversion.wordsToNumber),
+        day: e.day,
+        note: e.note,
+        writtenAt: now,
+      );
+      expect(
+        stopsOf(
+          rebuilt(ei, alternatives: [StripAlternative(spelledMoney, ei.input)]),
+        ),
+        {AutoSaveStop.notInWords},
+      );
+    });
+
     test('saved, failed before, opened again after an undo', () {
       final i = one('dün 2 litre su içtim');
       expect(
@@ -126,6 +208,21 @@ void main() {
 
     test('an unclear amount is asked', () {
       expect(stopsOf(one('dün kahve aldım')), contains(AutoSaveStop.openField));
+      // Asked, although the check and the validator saw nothing.
+      final i = one('dün 2 litre su içtim');
+      final p = i.proposal as MeasureProposal;
+      final asked = MeasureProposal(
+        partIndex: p.partIndex,
+        span: p.span,
+        type: p.type,
+        value: const SourcedField(key: 'value', spec: QuantitySpec(['ml'])),
+        day: p.day,
+        writtenAt: now,
+      );
+      expect(
+        stopsOf(rebuilt(i, alternatives: [StripAlternative(asked, i.input)])),
+        {AutoSaveStop.openField},
+      );
     });
 
     test('an unclear day is asked', () {
@@ -193,6 +290,7 @@ void main() {
       expect(stopsOf(i.copyWith(duplicate: DuplicateVerdict.known)), {
         AutoSaveStop.conflict,
       });
+      expect(stopsOf(i.copyWith(existing: existing)), {AutoSaveStop.conflict});
     });
 
     test('an item of an automatic source is always a candidate', () {
@@ -219,6 +317,34 @@ void main() {
       expect(stopsOf(rebuilt(i, origin: StoryOrigin.pasted)), {
         AutoSaveStop.notStated,
       });
+      // The input was spoken although the item says typed.
+      final spoken = StoryInput(
+        inputId: 'in1',
+        text: i.input.text,
+        ownerRef: 'acct:a',
+        writtenAt: now,
+        origin: StoryOrigin.voice,
+      );
+      expect(
+        stopsOf(
+          rebuilt(i, alternatives: [StripAlternative(i.proposal, spoken)]),
+        ),
+        {AutoSaveStop.notStated},
+      );
+      // A model row no part holds.
+      final p = i.proposal as MeasureProposal;
+      final row = MeasureProposal(
+        partIndex: -1,
+        span: p.span,
+        type: p.type,
+        value: p.value,
+        day: p.day,
+        writtenAt: now,
+      );
+      expect(
+        stopsOf(rebuilt(i, alternatives: [StripAlternative(row, i.input)])),
+        {AutoSaveStop.notStated},
+      );
       expect(
         stopsOf(rebuilt(i, origin: StoryOrigin.example)),
         contains(AutoSaveStop.notStated),
@@ -267,7 +393,7 @@ void main() {
       );
       expect(
         stopsOf(rebuilt(i, alternatives: [StripAlternative(mood, i.input)])),
-        {AutoSaveStop.unknownKind},
+        contains(AutoSaveStop.unknownKind),
       );
     });
 
@@ -278,6 +404,17 @@ void main() {
         alternatives: [StripAlternative(Wider(i.proposal), i.input)],
       );
       expect(stopsOf(wide), contains(AutoSaveStop.unknownField));
+      final strict = {
+        ...readyList,
+        'expense': AutoSaveKind(
+          version: 1,
+          required: const {'amount', 'day', 'payee'},
+          optional: const {'note'},
+          reading: readyList['expense']!.reading,
+          ready: true,
+        ),
+      };
+      expect(stopsOf(i, list: strict), {AutoSaveStop.unknownField});
     });
 
     test('a value not in the words stops: a fix, the profile currency, a '
