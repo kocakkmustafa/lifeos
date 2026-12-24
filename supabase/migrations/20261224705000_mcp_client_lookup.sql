@@ -1,5 +1,5 @@
 -- L2-167: the app's approval screen names the client that asks.
--- Way back: supabase/rollbacks/20261224700000_mcp_client_lookup.sql
+-- Way back: supabase/rollbacks/20261224705000_mcp_client_lookup.sql
 --
 -- A client opens the app with its client id and return address. Before the
 -- person sees anything, the app asks here for the client's name. The answer is

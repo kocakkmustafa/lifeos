@@ -6,7 +6,10 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:lifeos/features/brain/domain/cell.dart';
+import 'package:lifeos/features/brain/domain/insight_service.dart';
 import 'package:lifeos/features/brain/domain/mcp_access.dart';
+import 'package:lifeos/features/brain/presentation/brain_insights_screen.dart';
+import 'package:lifeos/features/brain/domain/correlation_candidate.dart';
 import 'package:lifeos/features/settings/mcp_snapshot_source.dart';
 
 final _now = DateTime(2026, 11, 2, 9);
@@ -135,5 +138,109 @@ void main() {
     expect(back.revoked(_now).ownerId, 'owner-a');
     final old = Map<String, Object?>.of(r.toJson())..remove('ownerId');
     expect(McpTokenRecord.fromJson(old).ownerId, isNull);
+  });
+
+  test('a kind written in two areas goes only when both are chosen', () {
+    Map<String, Object?> snap(Set<McpCategory> chosen) => buildMcpSnapshot(
+      categories: chosen,
+      byKindDay: {
+        'sleep': {'2026-11-01': 7},
+        'mood': {'2026-11-01': 4},
+      },
+      domains: const {'sleep': LifeDomain.life, 'mood': LifeDomain.life},
+      kindAreas: const {
+        'sleep': {LifeDomain.health, LifeDomain.life},
+        'mood': {LifeDomain.life},
+      },
+      labels: const {},
+      insights: const [],
+      now: _now,
+    );
+    final lifeOnly = snap({McpCategory.life});
+    expect((lifeOnly['metrics']! as Map).keys, ['mood']);
+    final both = snap({McpCategory.life, McpCategory.health});
+    expect((both['metrics']! as Map).keys.toSet(), {'mood', 'sleep'});
+  });
+
+  test(
+    'patterns are found again from the chosen period and kinds only',
+    () async {
+      final seen = <Map<String, Map<String, double>>>[];
+      final view = BrainInsightsView(
+        insights: const [
+          CrossMetricInsight(
+            metricA: 'sleep',
+            metricB: 'mood',
+            r: 0.9,
+            n: 200,
+            verdict: CorrelationVerdict.strong,
+            note: 'whole history',
+          ),
+        ],
+        labels: const {},
+        domains: const {
+          'sleep': LifeDomain.health,
+          'mood': LifeDomain.life,
+          'spend': LifeDomain.finance,
+        },
+        series: const {},
+        byKindDay: const {
+          'sleep': {'2026-11-01': 7, '2026-01-01': 5},
+          'mood': {'2026-11-01': 4, '2026-01-01': 2},
+          'spend': {'2026-11-01': 30},
+        },
+      );
+      final out = await buildMcpSummary(
+        categories: {McpCategory.health, McpCategory.life},
+        view: view,
+        now: _now,
+        periodDays: 7,
+        excludedKinds: const {},
+        insightsOf: (series) async {
+          seen.add(series);
+          return const [
+            CrossMetricInsight(
+              metricA: 'sleep',
+              metricB: 'mood',
+              r: 0.5,
+              n: 6,
+              verdict: CorrelationVerdict.candidate,
+              note: 'period',
+            ),
+          ];
+        },
+      );
+      expect(seen.single, {
+        'mood': {'2026-11-01': 4.0},
+        'sleep': {'2026-11-01': 7.0},
+      });
+      final insights = out['insights']! as List;
+      expect(insights.single, containsPair('n', 6));
+    },
+  );
+
+  test('one kind in the period: no patterns are looked for', () async {
+    var asked = false;
+    final out = await buildMcpSummary(
+      categories: {McpCategory.life},
+      view: const BrainInsightsView(
+        insights: [],
+        labels: {},
+        domains: {'mood': LifeDomain.life},
+        series: {},
+        byKindDay: {
+          'mood': {'2026-11-01': 4},
+        },
+      ),
+      now: _now,
+      periodDays: 7,
+      excludedKinds: const {},
+      insightsOf: (_) async {
+        asked = true;
+        return const [];
+      },
+    );
+    expect(asked, isFalse);
+    expect(out['insights'], isEmpty);
   });
 }

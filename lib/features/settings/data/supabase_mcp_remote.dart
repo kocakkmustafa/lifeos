@@ -7,7 +7,7 @@ import 'package:lifeos/features/settings/domain/mcp_connect_service.dart';
 
 /// L2-167: [McpRemote] through the account's own session: the functions of
 /// `supabase/migrations/20261223130000_mcp_code_grant.sql` and
-/// `20261224700000_mcp_client_lookup.sql`. Every call needs the session of
+/// `20261224705000_mcp_client_lookup.sql`. Every call needs the session of
 /// [accountId]; another or no session sends nothing.
 class SupabaseMcpRemote implements McpRemote {
   const SupabaseMcpRemote(this.client, this.accountId);

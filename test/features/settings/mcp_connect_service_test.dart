@@ -86,6 +86,12 @@ class _Vault implements McpKeyVault {
   Future<void> delete(String tokenId) async => keys.remove(tokenId);
 }
 
+class _BrokenVault extends _Vault {
+  @override
+  Future<void> write(String tokenId, List<int> key) async =>
+      throw StateError('locked');
+}
+
 final _now = DateTime(2026, 11, 2, 9);
 const _resource = 'https://fixture.invalid/functions/v1/mcp';
 
@@ -199,6 +205,77 @@ void main() {
       expect(remote.grants, hasLength(2));
     },
   );
+
+  test('another account never gets the answer held for the first', () async {
+    final remote = _Remote();
+    var account = 'owner-a';
+    final s = _service(remote, _Vault(), account: () => account);
+    final first = await _approve(s);
+    account = 'owner-b';
+    final second = await _approve(s);
+    expect(second.redirect, isNot(first.redirect));
+    expect(second.record.ownerId, 'owner-b');
+    expect(remote.grants, hasLength(2));
+  });
+
+  test('a request shown to one account is not approved for another', () async {
+    final remote = _Remote();
+    final s = _service(remote, _Vault(), account: () => 'owner-b');
+    await expectLater(
+      s.approve(
+        request: _request(),
+        clientName: 'Known',
+        categories: const {McpCategory.life},
+        periodDays: 30,
+        enabledSensitive: const {},
+        snapshot: _snap,
+        expectedOwner: 'owner-a',
+      ),
+      throwsA(isA<McpNotOwner>()),
+    );
+    expect(remote.grants, isEmpty);
+  });
+
+  test('a held answer is not given again once the consent is gone', () async {
+    final remote = _Remote();
+    var granted = true;
+    final s = _service(remote, _Vault(), consent: () => granted);
+    await _approve(s);
+    granted = false;
+    await expectLater(_approve(s), throwsA(isA<McpConsentRequired>()));
+  });
+
+  test(
+    'kept nowhere here: the server ends the grant, no code goes out',
+    () async {
+      final remote = _Remote();
+      final s = _service(remote, _BrokenVault());
+      await expectLater(_approve(s), throwsStateError);
+      expect(remote.revoked, [remote.grants.single.record.tokenId]);
+      expect(await const McpTokenStore().list(), isEmpty);
+    },
+  );
+
+  test('a refresh sends the period that was approved, no more', () async {
+    final remote = _Remote();
+    final s = _service(remote, _Vault());
+    await _approve(s, period: 30);
+    final days = <int>[];
+    await s.refreshAll(
+      enabledSensitive: const {},
+      snapshot: (scope, d) async {
+        days.add(d);
+        return _snap(scope, d);
+      },
+    );
+    expect(days, [30]);
+    final stored = (await const McpTokenStore().list()).single;
+    expect(stored.periodDays, 30);
+    expect(McpTokenRecord.fromJson(stored.toJson()).periodDays, 30);
+    // A record written before it has a period gets the narrowest.
+    final old = stored.toJson()..remove('periodDays');
+    expect(McpTokenRecord.fromJson(old).periodDays, kMcpNarrowestPeriodDays);
+  });
 
   test('sunucu reddederse hiçbir şey kalmaz ve yeniden denenebilir', () async {
     final remote = _Remote()..failNext = StateError('down');

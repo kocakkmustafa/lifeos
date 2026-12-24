@@ -11,6 +11,7 @@ import 'package:lifeos/core/privacy/consent_providers.dart';
 import 'package:lifeos/domain/consent/consent.dart';
 import 'package:lifeos/features/brain/domain/mcp_access.dart';
 import 'package:lifeos/features/settings/domain/mcp_authorize_request.dart';
+import 'package:lifeos/features/settings/domain/one_answer_per_key.dart';
 
 /// K6-A istemci akışı: bağlantı kur, özeti yenile, iptal et, günlüğü oku.
 /// Sunucu (`mcp` edge function + `mcp_private` şeması) canlı değilken
@@ -225,7 +226,7 @@ class McpConnectService {
 
   /// One answer per request ([McpAuthorizeRequest.key]): a second tap or a
   /// retry after a lost answer gets the first one, and no second grant.
-  final Map<String, Future<McpApproval>> _answered = {};
+  final OneAnswerPerKey<McpApproval> _answers = OneAnswerPerKey();
 
   /// The client's name for the approval screen, or null when the server does
   /// not know the client with this return address. Without a consent nothing
@@ -252,28 +253,28 @@ class McpConnectService {
     required int periodDays,
     required Set<String> enabledSensitive,
     required McpSnapshotSource snapshot,
-  }) {
-    final earlier = _answered[request.key];
-    if (earlier != null) return earlier;
-    final answer = _approve(
-      request: request,
-      clientName: clientName,
-      categories: categories,
-      periodDays: periodDays,
-      enabledSensitive: enabledSensitive,
-      snapshot: snapshot,
+    String? expectedOwner,
+  }) async {
+    // The held answer belongs to one account and is given only while the
+    // consent stands; a refused or failed attempt may be tried again.
+    if (!consentGranted()) throw const McpConsentRequired();
+    final owner = accountId();
+    if (owner == null) throw const McpUnavailable();
+    // The request was shown to [expectedOwner]; nobody else approves it.
+    if (expectedOwner != null && owner != expectedOwner) {
+      throw const McpNotOwner();
+    }
+    return _answers.answer(
+      '$owner\n${request.key}',
+      () => _approve(
+        request: request,
+        clientName: clientName,
+        categories: categories,
+        periodDays: periodDays,
+        enabledSensitive: enabledSensitive,
+        snapshot: snapshot,
+      ),
     );
-    _answered[request.key] = answer;
-    // A refused or failed attempt may be tried again.
-    answer.then<void>(
-      (_) {},
-      onError: (Object _) {
-        if (identical(_answered[request.key], answer)) {
-          _answered.remove(request.key);
-        }
-      },
-    );
-    return answer;
   }
 
   Future<McpApproval> _approve({
@@ -284,7 +285,7 @@ class McpConnectService {
     required Set<String> enabledSensitive,
     required McpSnapshotSource snapshot,
   }) async {
-    if (!consentGranted()) throw const McpConsentRequired();
+    // [approve] asked the consent and the account just before.
     final owner = accountId();
     if (!remote.available || owner == null) throw const McpUnavailable();
     var scope = categories.intersection(allowedMcpCategories(enabledSensitive));
@@ -304,6 +305,7 @@ class McpConnectService {
       createdAt: now,
       expiresAt: now.add(kMcpGrantLifetime),
       ownerId: owner,
+      periodDays: periodDays,
     );
     final envelope = await McpEnvelope.seal(
       snapshot: await snapshot(scope, periodDays),
@@ -322,8 +324,24 @@ class McpConnectService {
       ),
       envelope: envelope,
     );
-    await vault.write(secret.tokenId, secret.key);
-    await store.saveAll([...await store.list(), record]);
+    try {
+      await vault.write(secret.tokenId, secret.key);
+      await store.saveAll([...await store.list(), record]);
+    } catch (_) {
+      // Not kept here means not listed and not revocable here: the server
+      // ends it at once, and the client never gets the code.
+      try {
+        await vault.delete(secret.tokenId);
+      } catch (_) {
+        // Ended on the server below all the same.
+      }
+      try {
+        await remote.revoke(secret.tokenId);
+      } catch (_) {
+        // The unused code ends by itself within minutes.
+      }
+      rethrow;
+    }
     return McpApproval(request.answer({'code': code}), record: record);
   }
 
@@ -358,7 +376,7 @@ class McpConnectService {
         tokenId: r.tokenId,
         categories: scope,
         envelope: await McpEnvelope.seal(
-          snapshot: await snapshot(scope, kMcpSnapshotDays),
+          snapshot: await snapshot(scope, r.periodDays),
           key: key,
           tokenId: r.tokenId,
         ),

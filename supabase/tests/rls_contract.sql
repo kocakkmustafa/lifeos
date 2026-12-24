@@ -263,6 +263,12 @@ BEGIN
                           'redrive_failed_subscription_writes',
                           'mcp_authorize', 'mcp_refresh', 'mcp_revoke',
                           'mcp_access_log', 'mcp_resolve', 'mcp_redeem', 'mcp_log',
+                          -- L2-167: the name of a known outside client for the
+                          -- approval screen; reads mcp_private.clients only,
+                          -- bound to auth.uid() and the account's consent, writes
+                          -- nothing (mcp_client_lookup_contract.sql). EXECUTE:
+                          -- authenticated yes, anon/public no (asserted below).
+                          'mcp_client_lookup',
                           -- called only by the delete-account edge function with
                           -- the service role; closed-case body, EXECUTE revoked
                           -- from clients (delete_account_cleanup_rpc_contract.sql).
@@ -446,8 +452,8 @@ BEGIN
   IF (SELECT count(*) FROM pg_proc p JOIN pg_namespace ns ON ns.oid = p.pronamespace
        WHERE ns.nspname = 'public'
          AND p.proname IN ('mcp_authorize', 'mcp_refresh', 'mcp_revoke', 'mcp_access_log',
-                           'mcp_resolve', 'mcp_redeem', 'mcp_log')) <> 7 THEN
-    RAISE EXCEPTION 'expected exactly 7 mcp_* functions in public; update this allowlist with the migration';
+                           'mcp_resolve', 'mcp_redeem', 'mcp_log', 'mcp_client_lookup')) <> 8 THEN
+    RAISE EXCEPTION 'expected exactly 8 mcp_* functions in public; update this allowlist with the migration';
   END IF;
   IF EXISTS (
     SELECT 1
@@ -455,7 +461,7 @@ BEGIN
       JOIN pg_namespace ns ON ns.oid = p.pronamespace
      WHERE ns.nspname = 'public'
        AND p.proname IN ('mcp_authorize', 'mcp_refresh', 'mcp_revoke', 'mcp_access_log',
-                         'mcp_resolve', 'mcp_redeem', 'mcp_log')
+                         'mcp_resolve', 'mcp_redeem', 'mcp_log', 'mcp_client_lookup')
        AND has_function_privilege('anon', p.oid, 'EXECUTE')
   ) THEN
     RAISE EXCEPTION 'an mcp_* SECURITY DEFINER function is EXECUTE-able by anon';

@@ -148,3 +148,14 @@ Deno.test("/token: all callers together are limited too, also with new addresses
   assert(refused === 5);
   assert(f.calls.length === TOKEN_CALLS_PER_MINUTE);
 });
+
+Deno.test("/token: one address over its own limit takes nothing from the limit of all callers", async () => {
+  const f = tokenFixture();
+  for (let i = 0; i < TOKEN_CALLS_PER_MINUTE + 10; i++) {
+    await f.post("192.0.2.9");
+  }
+  assert(f.calls.length === TOKEN_CALLS_PER_ADDRESS_PER_MINUTE);
+  // Others still reach the exchange.
+  assert((await f.post("192.0.2.10")).status === 400);
+  assert(f.calls.length === TOKEN_CALLS_PER_ADDRESS_PER_MINUTE + 1);
+});

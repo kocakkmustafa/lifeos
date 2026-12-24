@@ -105,9 +105,11 @@ export function createTokenHandler(
     const address =
       (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim()
         .slice(0, 64) || "?";
+    // The address first: a call over its own limit takes nothing from the
+    // limit of all callers.
     if (
-      !take("*", TOKEN_CALLS_PER_MINUTE) ||
-      !take(`a:${address}`, TOKEN_CALLS_PER_ADDRESS_PER_MINUTE)
+      !take(`a:${address}`, TOKEN_CALLS_PER_ADDRESS_PER_MINUTE) ||
+      !take("*", TOKEN_CALLS_PER_MINUTE)
     ) {
       await req.body?.cancel();
       return slowDown();

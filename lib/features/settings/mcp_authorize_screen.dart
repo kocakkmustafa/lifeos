@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'package:lifeos/config/supabase_config.dart';
+import 'package:lifeos/core/privacy/consent_providers.dart';
 import 'package:lifeos/core/services/memory_category_preferences.dart';
 import 'package:lifeos/features/brain/domain/mcp_access.dart';
 import 'package:lifeos/features/settings/domain/mcp_authorize_request.dart';
@@ -49,9 +50,16 @@ class _McpAuthorizeScreenState extends ConsumerState<McpAuthorizeScreen> {
   _Stage _stage = _Stage.loading;
   McpAuthorizeRequest? _request;
   String _client = '';
+
+  /// The account the request was shown to; another one never approves it.
+  String? _shownTo;
   final Set<McpCategory> _chosen = {};
   int _period = kMcpPeriodDays.first;
   Future<Map<String, Object?>>? _sample;
+
+  /// The summary the screen shows, with its areas and period: exactly this is
+  /// sealed on approval, nothing made again after it was shown.
+  ({Map<String, Object?> summary, Set<McpCategory> scope, int period})? _shown;
 
   @override
   void initState() {
@@ -74,6 +82,7 @@ class _McpAuthorizeScreenState extends ConsumerState<McpAuthorizeScreen> {
       final allowed = allowedMcpCategories(enabled);
       _request = request;
       _client = name;
+      _shownTo = ref.read(consentAccountIdProvider);
       // Sensitive areas start off; a named area is chosen only if allowed.
       _chosen.addAll({
         for (final c
@@ -99,25 +108,48 @@ class _McpAuthorizeScreenState extends ConsumerState<McpAuthorizeScreen> {
 
   void _refreshSample() {
     final scope = Set<McpCategory>.of(_chosen);
-    _sample = scope.isEmpty
-        ? null
-        : ref.read(mcpSnapshotSourceProvider)(scope, _period);
+    final period = _period;
+    _shown = null;
+    if (scope.isEmpty) {
+      _sample = null;
+      return;
+    }
+    final sample = ref.read(mcpSnapshotSourceProvider)(scope, period);
+    _sample = sample;
+    sample.then<void>((summary) {
+      if (!identical(_sample, sample) || !mounted) return;
+      setState(() => _shown = (summary: summary, scope: scope, period: period));
+    }, onError: (Object _) {});
   }
 
   Future<void> _allow() async {
     final request = _request!;
+    if (_shownTo == null || ref.read(consentAccountIdProvider) != _shownTo) {
+      return _set(_Stage.refused);
+    }
     setState(() => _stage = _Stage.busy);
     try {
+      final shown = _shown!;
       final enabled = await ref.read(memoryCategoryPreferencesProvider.future);
       final approval = await ref
           .read(mcpConnectServiceProvider)
           .approve(
             request: request,
             clientName: _client,
-            categories: _chosen,
-            periodDays: _period,
+            categories: shown.scope,
+            periodDays: shown.period,
             enabledSensitive: enabled,
-            snapshot: ref.read(mcpSnapshotSourceProvider),
+            expectedOwner: _shownTo,
+            // What was shown, or nothing: other areas or another period
+            // than the shown ones are refused.
+            snapshot: (scope, days) async {
+              if (days != shown.period ||
+                  scope.length != shown.scope.length ||
+                  !scope.containsAll(shown.scope)) {
+                throw StateError('not the shown summary');
+              }
+              return shown.summary;
+            },
           );
       ref.invalidate(mcpTokensProvider);
       _set(_Stage.done);
@@ -247,6 +279,13 @@ class _McpAuthorizeScreenState extends ConsumerState<McpAuthorizeScreen> {
             if (_sample != null && !snap.hasData && !snap.hasError) {
               return const LinearProgressIndicator();
             }
+            if (snap.hasError) {
+              return Text(
+                l10n.mcpApproveSampleFailed,
+                key: const ValueKey('mcp-approve-sample-failed'),
+                style: LifeType.caption(context),
+              );
+            }
             if (rows.isEmpty) {
               return Text(
                 l10n.mcpApproveSampleEmpty,
@@ -254,10 +293,24 @@ class _McpAuthorizeScreenState extends ConsumerState<McpAuthorizeScreen> {
                 style: LifeType.caption(context),
               );
             }
+            final shared = mcpSharedKinds(snap.data!);
             return Column(
               key: const ValueKey('mcp-approve-sample'),
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                // Every kind that goes, not only those of the sample rows.
+                Text(
+                  l10n.mcpApproveKinds(shared.labels.join(', ')),
+                  key: const ValueKey('mcp-approve-kinds'),
+                  style: LifeType.body(context),
+                ),
+                if (shared.patterns)
+                  Text(
+                    l10n.mcpApprovePatterns,
+                    key: const ValueKey('mcp-approve-patterns'),
+                    style: LifeType.caption(context),
+                  ),
+                const SizedBox(height: 8),
                 for (final r in rows)
                   Text(
                     '${r.label} · ${r.date} · ${r.value}',
@@ -292,7 +345,8 @@ class _McpAuthorizeScreenState extends ConsumerState<McpAuthorizeScreen> {
                 height: kLifeTouchTarget,
                 child: FilledButton(
                   key: const ValueKey('mcp-approve-allow'),
-                  onPressed: _chosen.isEmpty ? null : _allow,
+                  // Only once the summary that goes has been shown.
+                  onPressed: _shown == null ? null : _allow,
                   child: Text(l10n.mcpApproveAllow),
                 ),
               ),

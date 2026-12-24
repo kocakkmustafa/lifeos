@@ -45,6 +45,9 @@ McpCategory? mcpCategoryOfDomain(LifeDomain? domain) => switch (domain) {
 /// The access itself always ends [kMcpAccessMinutes] after the client fetched
 /// its token; there is no long-lived key any more.
 const List<int> kMcpPeriodDays = [7, 30, 90];
+
+/// The narrowest of [kMcpPeriodDays].
+const int kMcpNarrowestPeriodDays = 7;
 const int kMcpSnapshotDays = 90;
 const int kMcpAccessMinutes = 15;
 
@@ -154,7 +157,12 @@ class McpTokenRecord {
     required this.expiresAt,
     this.revokedAt,
     this.ownerId,
+    this.periodDays = kMcpNarrowestPeriodDays,
   });
+
+  /// The period of data the person approved; a refresh never sends more.
+  /// A record without one gets the narrowest period.
+  final int periodDays;
 
   /// L2-167: the account that approved it; a record of another account is
   /// neither listed nor ended from this account.
@@ -177,6 +185,7 @@ class McpTokenRecord {
     expiresAt: expiresAt,
     revokedAt: at,
     ownerId: ownerId,
+    periodDays: periodDays,
   );
 
   /// K3'te kapatılan kategori açık tokenlardan o an düşer (tasarım §11).
@@ -191,6 +200,7 @@ class McpTokenRecord {
     'expiresAt': expiresAt.toUtc().toIso8601String(),
     'revokedAt': revokedAt?.toUtc().toIso8601String(),
     if (ownerId != null) 'ownerId': ownerId,
+    'periodDays': periodDays,
   };
 
   static McpTokenRecord fromJson(Map<String, Object?> j) => McpTokenRecord(
@@ -206,6 +216,9 @@ class McpTokenRecord {
         ? null
         : DateTime.parse(j['revokedAt']! as String),
     ownerId: j['ownerId'] as String?,
+    periodDays: kMcpPeriodDays.contains(j['periodDays'])
+        ? j['periodDays']! as int
+        : kMcpNarrowestPeriodDays,
   );
 }
 
@@ -221,6 +234,7 @@ Map<String, Object?> buildMcpSnapshot({
   required DateTime now,
   int periodDays = kMcpSnapshotDays,
   Set<String> excludedKinds = const {},
+  Map<String, Set<LifeDomain>> kindAreas = const {},
 }) {
   if (!kMcpPeriodDays.contains(periodDays)) {
     throw ArgumentError.value(periodDays, 'periodDays');
@@ -239,6 +253,15 @@ Map<String, Object?> buildMcpSnapshot({
   for (final kind in byKindDay.keys.toList()..sort()) {
     final category = mcpCategoryOfDomain(domains[kind]);
     if (category == null || !categories.contains(category)) continue;
+    // L2-167: a kind written in several areas goes only when every one of
+    // them is chosen; its days are not told apart by area.
+    final areas = kindAreas[kind] ?? const <LifeDomain>{};
+    if (areas.any((a) {
+      final c = mcpCategoryOfDomain(a);
+      return c == null || !categories.contains(c);
+    })) {
+      continue;
+    }
     if (kMcpNeverShared.contains(kind)) continue;
     // L2-167: a health platform in the source chain: no output, in any area.
     if (excludedKinds.contains(kind) || kMcpPlatformOnlyKinds.contains(kind)) {

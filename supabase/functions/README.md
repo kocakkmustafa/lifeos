@@ -365,7 +365,7 @@ The log holds the tool (only a name of ours), category, count and outcome.
 `supabase/local/mcp_refusals.py` tries every case on the real function and a
 throwaway database; `tool/edge_functions_check.sh` runs it. Order: migration
 `20261223130000` first, then the function; with only one of them no
-token is accepted. `20261224700000` (the client's name) before an app build
+token is accepted. `20261224705000` (the client's name) before an app build
 with the approval screen; without it that screen refuses every request.
 
 ### Stop switch (L2-223)

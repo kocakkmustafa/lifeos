@@ -9,6 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:lifeos/core/crypto/mcp_envelope.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
+import 'package:lifeos/core/privacy/consent_providers.dart';
 import 'package:lifeos/features/brain/domain/mcp_access.dart';
 import 'package:lifeos/features/settings/domain/mcp_authorize_request.dart';
 import 'package:lifeos/features/settings/domain/mcp_connect_service.dart';
@@ -72,7 +73,15 @@ Uri _link({String client = 'known-client', String extra = ''}) => Uri.parse(
 
 /// A summary made by the same rules as the app's: the sleep of a platform
 /// never in it.
+/// How often a summary was made; a test may make the next one fail.
+var _made = 0;
+Object? _failNext;
+
 Future<Map<String, Object?>> _source(Set<McpCategory> scope, int days) async {
+  _made++;
+  final fail = _failNext;
+  _failNext = null;
+  if (fail != null) throw fail;
   final now = DateTime.now();
   String day(int back) =>
       now.subtract(Duration(days: back)).toIso8601String().substring(0, 10);
@@ -104,6 +113,16 @@ Future<Map<String, Object?>> _source(Set<McpCategory> scope, int days) async {
   );
 }
 
+/// The signed-in account; a test may change it while the screen is open.
+class _Account extends Notifier<String?> {
+  @override
+  String? build() => 'owner-a';
+
+  void signIn(String? id) => state = id;
+}
+
+final _account = NotifierProvider<_Account, String?>(_Account.new);
+
 Future<(_Remote, List<Uri>)> _pump(
   WidgetTester tester, {
   required Uri? link,
@@ -116,6 +135,7 @@ Future<(_Remote, List<Uri>)> _pump(
   addTearDown(tester.view.resetDevicePixelRatio);
   final remote = _Remote();
   final opened = <Uri>[];
+  _made = 0;
   var pending = link;
   await tester.pumpWidget(
     ProviderScope(
@@ -131,12 +151,13 @@ Future<(_Remote, List<Uri>)> _pump(
           return true;
         }),
         mcpSnapshotSourceProvider.overrideWithValue(_source),
+        consentAccountIdProvider.overrideWith((ref) => ref.watch(_account)),
         mcpConnectServiceProvider.overrideWith(
           (ref) => McpConnectService(
             remote: remote,
             vault: _Vault(),
             consentGranted: () => consent,
-            accountId: () => 'owner-a',
+            accountId: () => ref.read(consentAccountIdProvider),
           ),
         ),
       ],
@@ -184,14 +205,20 @@ void main() {
     expect(find.byKey(const ValueKey('mcp-approve-sample')), findsOneWidget);
     expect(find.textContaining('Mood ·'), findsOneWidget);
     expect(find.textContaining('Sleep'), findsNothing);
+    // Every kind that goes is named, not only the sample rows.
+    expect(find.text('What goes, day by day: Mood.'), findsOneWidget);
+    expect(find.byKey(const ValueKey('mcp-approve-patterns')), findsNothing);
 
     // Choosing health too still leaves the platform's sleep out.
     await tester.tap(find.byKey(const ValueKey('mcp-approve-area-health')));
     await tester.pumpAndSettle();
-    expect(find.textContaining('Sleep ·'), findsNothing);
+    expect(find.textContaining('Sleep'), findsNothing);
 
+    final madeBefore = _made;
     await tester.tap(find.byKey(const ValueKey('mcp-approve-allow')));
     await tester.pumpAndSettle();
+    // The shown summary is sealed; none is made again after it was shown.
+    expect(_made, madeBefore);
     expect(remote.grants, hasLength(1));
     expect(remote.grants.single.label, 'Known');
     expect(opened, hasLength(1));
@@ -251,6 +278,42 @@ void main() {
     final (remote, opened) = await _pump(tester, link: _link(), consent: false);
     expect(find.byKey(const ValueKey('mcp-approve-consent')), findsOneWidget);
     expect(remote.asked, isEmpty);
+    expect(opened, isEmpty);
+  });
+
+  testWidgets('another account signed in while the screen is open never '
+      'approves the request shown to the first', (tester) async {
+    final (remote, opened) = await _pump(tester, link: _link());
+    ProviderScope.containerOf(
+      tester.element(find.byType(McpAuthorizeScreen)),
+    ).read(_account.notifier).signIn('owner-b');
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('mcp-approve-allow')));
+    await tester.pumpAndSettle();
+    expect(remote.grants, isEmpty);
+    expect(opened, isEmpty);
+    expect(find.byKey(const ValueKey('mcp-approve-refused')), findsOneWidget);
+  });
+
+  testWidgets('a summary that could not be made shows so and cannot be '
+      'allowed', (tester) async {
+    _failNext = StateError('read failed');
+    final (remote, opened) = await _pump(tester, link: _link());
+    expect(
+      find.byKey(const ValueKey('mcp-approve-sample-failed')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey('mcp-approve-sample-empty')),
+      findsNothing,
+    );
+    final allow = tester.widget<FilledButton>(
+      find.byKey(const ValueKey('mcp-approve-allow')),
+    );
+    expect(allow.onPressed, isNull);
+    await tester.tap(find.byKey(const ValueKey('mcp-approve-allow')));
+    await tester.pumpAndSettle();
+    expect(remote.grants, isEmpty);
     expect(opened, isEmpty);
   });
 }
