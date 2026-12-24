@@ -36,6 +36,7 @@ extension _ChatPending on _ChatPageState {
           now: _draftAt,
           appLanguage: Localizations.localeOf(context).languageCode,
           profileCurrency: ref.read(currencyCodeProvider).asData?.value,
+          temporary: _flowTemporary,
         ),
       ),
     ),

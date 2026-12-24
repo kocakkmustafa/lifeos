@@ -642,6 +642,9 @@ export function createAiGateway(deps: Dependencies) {
         // Advertised so a client only sends history to a gateway that
         // accepts it (an older deployment answers without this field).
         maxHistoryMessages: MAX_HISTORY_MESSAGES,
+        // L2-057: this gateway takes `temporary` (a client sends a temporary
+        // chat's text only to a gateway that says so).
+        temporaryRequests: true,
       }, { headers: { "Cache-Control": "no-store" } });
     }
 
@@ -659,6 +662,7 @@ export function createAiGateway(deps: Dependencies) {
     let digest: string;
     let sensitivity: Sensitivity;
     let background: boolean;
+    let temporary: boolean;
     try {
       body = JSON.parse(await limitedBody(req));
       if (
@@ -673,6 +677,7 @@ export function createAiGateway(deps: Dependencies) {
             "policyVersion",
             "sensitivity",
             "background",
+            "temporary",
           ].includes(k)
         )
       ) throw new Error("shape");
@@ -681,6 +686,10 @@ export function createAiGateway(deps: Dependencies) {
         throw new Error("shape");
       }
       background = body.background === true;
+      if ("temporary" in body && typeof body.temporary !== "boolean") {
+        throw new Error("shape");
+      }
+      temporary = body.temporary === true;
       task = body.task as Task;
       // Privacy class the client declares for the text. It can only add to
       // the classes the server derives itself (task floor and text reading);
@@ -720,10 +729,19 @@ export function createAiGateway(deps: Dependencies) {
       ) throw new Error("input");
       // A history-less request keeps the original digest; with history the
       // digest binds the whole conversation sent under this request id.
+      // L2-057: a temporary chat's request keeps no fingerprint of its text:
+      // its digest is made of the task and its own id only (the budget row
+      // keeps id, time, task and cost, as for every request).
       const hash = await crypto.subtle.digest(
         "SHA-256",
         new TextEncoder().encode(
-          JSON.stringify(history ? [task, text, history] : [task, text]),
+          JSON.stringify(
+            temporary
+              ? [task, "temporary", id]
+              : history
+              ? [task, text, history]
+              : [task, text],
+          ),
         ),
       );
       digest = Array.from(
