@@ -2763,7 +2763,7 @@
       "percent": {}
     }
   },
-  "lifeDashboardGoalsStreak": "{habitCount, plural, one{習慣1件を実施中 · {streak}日継続} other{習慣{habitCount}件を実施中 · {streak}日継続}}",
+  "lifeDashboardGoalsStreak": "{habitCount, plural, one{習慣1件を実施中 · 記録{streak}日連続} other{習慣{habitCount}件を実施中 · 記録{streak}日連続}}",
   "@lifeDashboardGoalsStreak": {
     "placeholders": {
       "habitCount": {},

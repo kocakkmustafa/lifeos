@@ -2763,7 +2763,7 @@
       "percent": {}
     }
   },
-  "lifeDashboardGoalsStreak": "{habitCount, plural, =0{0 habitude active · série de {streak} jours} one{1 habitude active · série de {streak} jours} other{{habitCount} habitudes actives · série de {streak} jours}}",
+  "lifeDashboardGoalsStreak": "{habitCount, plural, =0{0 habitude active · série de {streak} jours avec des entrées} one{1 habitude active · série de {streak} jours avec des entrées} other{{habitCount} habitudes actives · série de {streak} jours avec des entrées}}",
   "@lifeDashboardGoalsStreak": {
     "placeholders": {
       "habitCount": {},

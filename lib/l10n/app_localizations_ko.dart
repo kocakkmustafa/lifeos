@@ -6983,8 +6983,8 @@ class AppLocalizationsKo extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       habitCount,
       locale: localeName,
-      other: '습관 $habitCount개 진행 중 · $streak일 연속',
-      one: '습관 1개 진행 중 · $streak일 연속',
+      other: '습관 $habitCount개 진행 중 · 기록 $streak일 연속',
+      one: '습관 1개 진행 중 · 기록 $streak일 연속',
     );
     return '$_temp0';
   }

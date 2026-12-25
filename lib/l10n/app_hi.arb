@@ -2762,7 +2762,7 @@
       "percent": {}
     }
   },
-  "lifeDashboardGoalsStreak": "{habitCount, plural, one{{habitCount} आदत सक्रिय · {streak} दिनों का सिलसिला} other{{habitCount} आदतें सक्रिय · {streak} दिनों का सिलसिला}}",
+  "lifeDashboardGoalsStreak": "{habitCount, plural, one{{habitCount} आदत सक्रिय · {streak} दिनों से लगातार प्रविष्टियों का सिलसिला} other{{habitCount} आदतें सक्रिय · {streak} दिनों से लगातार प्रविष्टियों का सिलसिला}}",
   "@lifeDashboardGoalsStreak": {
     "placeholders": {
       "habitCount": {},

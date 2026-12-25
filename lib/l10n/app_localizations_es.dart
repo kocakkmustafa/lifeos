@@ -7223,8 +7223,9 @@ class AppLocalizationsEs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       habitCount,
       locale: localeName,
-      other: '$habitCount hábitos activos · racha de $streak días',
-      one: '1 hábito activo · racha de $streak días',
+      other:
+          '$habitCount hábitos activos · racha de $streak días con registros',
+      one: '1 hábito activo · racha de $streak días con registros',
     );
     return '$_temp0';
   }
@@ -27030,8 +27031,9 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
     String _temp0 = intl.Intl.pluralLogic(
       habitCount,
       locale: localeName,
-      other: '$habitCount hábitos activos · racha de $streak días',
-      one: '1 hábito activo · racha de $streak días',
+      other:
+          '$habitCount hábitos activos · racha de $streak días con registros',
+      one: '1 hábito activo · racha de $streak días con registros',
     );
     return '$_temp0';
   }

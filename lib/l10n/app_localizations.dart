@@ -12964,7 +12964,7 @@ abstract class AppLocalizations {
   /// No description provided for @lifeDashboardGoalsStreak.
   ///
   /// In en, this message translates to:
-  /// **'{habitCount, plural, one{1 habit active · {streak}-day streak} other{{habitCount} habits active · {streak}-day streak}}'**
+  /// **'{habitCount, plural, one{1 habit active · {streak}-day logging streak} other{{habitCount} habits active · {streak}-day logging streak}}'**
   String lifeDashboardGoalsStreak(num habitCount, Object streak);
 
   /// No description provided for @lifeHabitsTodayCompleted.

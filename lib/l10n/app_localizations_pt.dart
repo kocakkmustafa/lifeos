@@ -7201,9 +7201,10 @@ class AppLocalizationsPt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       habitCount,
       locale: localeName,
-      other: '$habitCount hábitos ativos · sequência de $streak dias',
-      one: '1 hábito ativo · sequência de $streak dias',
-      zero: '0 hábitos ativos · sequência de $streak dias',
+      other:
+          '$habitCount hábitos ativos · sequência de $streak dias com registros',
+      one: '1 hábito ativo · sequência de $streak dias com registros',
+      zero: '0 hábitos ativos · sequência de $streak dias com registros',
     );
     return '$_temp0';
   }
@@ -26969,9 +26970,10 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
     String _temp0 = intl.Intl.pluralLogic(
       habitCount,
       locale: localeName,
-      other: '$habitCount hábitos ativos · sequência de $streak dias',
-      one: '1 hábito ativo · sequência de $streak dias',
-      zero: '0 hábitos ativos · sequência de $streak dias',
+      other:
+          '$habitCount hábitos ativos · sequência de $streak dias com registros',
+      one: '1 hábito ativo · sequência de $streak dias com registros',
+      zero: '0 hábitos ativos · sequência de $streak dias com registros',
     );
     return '$_temp0';
   }

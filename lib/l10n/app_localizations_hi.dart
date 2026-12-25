@@ -7173,8 +7173,10 @@ class AppLocalizationsHi extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       habitCount,
       locale: localeName,
-      other: '$habitCount आदतें सक्रिय · $streak दिनों का सिलसिला',
-      one: '$habitCount आदत सक्रिय · $streak दिनों का सिलसिला',
+      other:
+          '$habitCount आदतें सक्रिय · $streak दिनों से लगातार प्रविष्टियों का सिलसिला',
+      one:
+          '$habitCount आदत सक्रिय · $streak दिनों से लगातार प्रविष्टियों का सिलसिला',
     );
     return '$_temp0';
   }
