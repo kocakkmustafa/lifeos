@@ -21,7 +21,7 @@ migration that defines it); its way back; and, where it holds more than it needs
 | `mcp` | an outside app holding an access token an account gave it | its own key `mcp`, which the platform maps to `service_role` | rpc mcp_log; rpc mcp_redeem; rpc mcp_resolve; rpc ops_call_refused; rpc service_open | deploy the version of the commit before; the stop switch for external access stops it at once without a deploy (docs/SERVICE_STOP.md) | The key could also call the functions listed for the other server functions; the authority test keeps the code of each one to its own list, and a key of its own per function (LIFE-192a) lets each be taken back alone. |
 | `ops-alarm` | a job of the database, with a call key of its own | its own key `ops_alarm`, which the platform maps to `service_role` | rpc ops_alarm_failed; rpc ops_alarm_sent; rpc ops_alarm_status; rpc ops_alarm_take | deploy the version of the commit before; mail stays off until switched on by hand | The key could also call the functions listed for the other server functions; the authority test keeps the code of each one to its own list, and a key of its own per function (LIFE-192a) lets each be taken back alone. |
 
-## Database functions (100)
+## Database functions (101)
 
 | Function | Called by | Runs with | Needs at the least | Way back | More than it needs, because |
 |---|---|---|---|---|---|
