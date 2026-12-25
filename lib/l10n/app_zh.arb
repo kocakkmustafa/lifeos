@@ -7185,7 +7185,7 @@
   "searchHealthRange": "最低：{low} · 最高：{high}",
   "searchHealthTotal": "合计：{value}",
   "searchHealthNote": "仅为你自己的记录相加。这不是医学评估。",
-  "crisisLinesCountry": "这些号码适用于此手机设置的国家或地区（{country}）。如果你在其他地方，请拨打当地的紧急电话。",
+  "crisisLinesCountry": "这些号码适用于此手机似乎所在的国家或地区（{country}，根据移动网络或时区判断）。如果你在其他地方，请拨打当地的紧急电话。",
   "imageTextEntry": "从照片读取文字",
   "imageTextTitle": "照片中的文字",
   "imageTextIntro": "照片在这台手机上读取，不会发送到任何地方，离开此页面时即被删除。在你亲自发送文字之前，不会保存任何内容。",
@@ -7226,5 +7226,17 @@
   "experimentStop": "停止实验",
   "experimentTooEarly": "自开始以来还没有过完整的一天。",
   "experimentNothing": "这些日子没有可显示的记录。",
-  "decisionNotWhole": "此处不显示：这些记录已关闭，或无法完整读取。"
+  "decisionNotWhole": "此处不显示：这些记录已关闭，或无法完整读取。",
+  "searchWordOther": "其他",
+  "searchWordAssetStock": "股票",
+  "searchWordAssetCrypto": "加密货币",
+  "searchWordAssetGold": "黄金",
+  "searchWordAssetCash": "现金",
+  "searchWordBiweekly": "每两周",
+  "searchWordQuarterly": "每三个月",
+  "searchWordYears": "{count, plural, =1{1年} other{{count}年}}",
+  "searchWordPaused": "已暂停",
+  "searchWordStopped": "已放弃",
+  "searchWordCompleted": "已完成",
+  "searchWordStudy": "学习"
 }

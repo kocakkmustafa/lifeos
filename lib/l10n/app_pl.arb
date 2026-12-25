@@ -7185,7 +7185,7 @@
   "searchHealthRange": "Najniższa: {low} · najwyższa: {high}",
   "searchHealthTotal": "Suma: {value}",
   "searchHealthNote": "Tylko twoje własne wpisy, zsumowane. To nie jest ocena medyczna.",
-  "crisisLinesCountry": "Te numery dotyczą kraju ustawionego w tym telefonie ({country}). Jeśli jesteś gdzie indziej, zadzwoń pod tamtejszy numer alarmowy.",
+  "crisisLinesCountry": "Te numery dotyczą kraju {country}, w którym wydaje się być ten telefon (według sieci komórkowej lub strefy czasowej). Jeśli jesteś gdzie indziej, zadzwoń pod tamtejszy numer alarmowy.",
   "imageTextEntry": "Odczytaj tekst ze zdjęcia",
   "imageTextTitle": "Tekst ze zdjęcia",
   "imageTextIntro": "Zdjęcie jest odczytywane na tym telefonie. Nie jest nigdzie wysyłane i zostaje usunięte, gdy opuścisz ten ekran. Nic nie jest zapisywane, dopóki sam nie wyślesz tekstu.",
@@ -7226,5 +7226,17 @@
   "experimentStop": "Zakończ eksperyment",
   "experimentTooEarly": "Od rozpoczęcia nie minął jeszcze pełny dzień.",
   "experimentNothing": "Brak wpisów do pokazania dla tych dni.",
-  "decisionNotWhole": "Tu nie pokazano: te wpisy są wyłączone lub nie da się ich odczytać w całości."
+  "decisionNotWhole": "Tu nie pokazano: te wpisy są wyłączone lub nie da się ich odczytać w całości.",
+  "searchWordOther": "Inne",
+  "searchWordAssetStock": "Akcje",
+  "searchWordAssetCrypto": "Kryptowaluty",
+  "searchWordAssetGold": "Złoto",
+  "searchWordAssetCash": "Gotówka",
+  "searchWordBiweekly": "Co dwa tygodnie",
+  "searchWordQuarterly": "Co trzy miesiące",
+  "searchWordYears": "{count, plural, =1{1 rok} few{{count} lata} many{{count} lat} other{{count} roku}}",
+  "searchWordPaused": "Wstrzymane",
+  "searchWordStopped": "Porzucone",
+  "searchWordCompleted": "Ukończone",
+  "searchWordStudy": "Nauka"
 }

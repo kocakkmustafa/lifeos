@@ -17689,7 +17689,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String crisisLinesCountry(String country) {
-    return 'Nomor-nomor ini untuk negara yang diatur di ponsel ini ($country). Jika kamu berada di tempat lain, hubungi nomor darurat setempat.';
+    return 'Nomor-nomor ini untuk $country, tempat ponsel ini tampaknya berada (menurut jaringan seluler atau zona waktunya). Jika kamu berada di tempat lain, hubungi nomor darurat setempat.';
   }
 
   @override
@@ -17835,4 +17835,48 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get decisionNotWhole =>
       'Tidak ditampilkan di sini: catatan ini dimatikan atau tidak bisa dibaca utuh.';
+
+  @override
+  String get searchWordOther => 'Lainnya';
+
+  @override
+  String get searchWordAssetStock => 'Saham';
+
+  @override
+  String get searchWordAssetCrypto => 'Kripto';
+
+  @override
+  String get searchWordAssetGold => 'Emas';
+
+  @override
+  String get searchWordAssetCash => 'Tunai';
+
+  @override
+  String get searchWordBiweekly => 'Setiap dua minggu';
+
+  @override
+  String get searchWordQuarterly => 'Setiap tiga bulan';
+
+  @override
+  String searchWordYears(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tahun',
+      one: '1 tahun',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get searchWordPaused => 'Dijeda';
+
+  @override
+  String get searchWordStopped => 'Dihentikan';
+
+  @override
+  String get searchWordCompleted => 'Selesai';
+
+  @override
+  String get searchWordStudy => 'Belajar';
 }

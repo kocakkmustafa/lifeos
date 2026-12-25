@@ -7185,7 +7185,7 @@
   "searchHealthRange": "Mínimo: {low} · máximo: {high}",
   "searchHealthTotal": "Total: {value}",
   "searchHealthNote": "Apenas os seus próprios registros, somados. Isto não é uma avaliação médica.",
-  "crisisLinesCountry": "Estes números são do país configurado neste telefone ({country}). Se você estiver em outro lugar, ligue para o número de emergência local.",
+  "crisisLinesCountry": "Estes números são de {country}, onde este telefone parece estar (pela rede móvel ou pelo fuso horário). Se você estiver em outro lugar, ligue para o número de emergência local.",
   "imageTextEntry": "Ler texto de uma foto",
   "imageTextTitle": "Texto de uma foto",
   "imageTextIntro": "A foto é lida neste celular. Ela não é enviada para lugar nenhum e é apagada quando você sai desta tela. Nada é salvo até você mesmo enviar o texto.",
@@ -7226,5 +7226,17 @@
   "experimentStop": "Parar o experimento",
   "experimentTooEarly": "Ainda não passou um dia completo desde o início.",
   "experimentNothing": "Nenhum registro para mostrar nestes dias.",
-  "decisionNotWhole": "Não mostrado aqui: estes registros estão desativados ou não podem ser lidos por inteiro."
+  "decisionNotWhole": "Não mostrado aqui: estes registros estão desativados ou não podem ser lidos por inteiro.",
+  "searchWordOther": "Outro",
+  "searchWordAssetStock": "Ações",
+  "searchWordAssetCrypto": "Cripto",
+  "searchWordAssetGold": "Ouro",
+  "searchWordAssetCash": "Dinheiro",
+  "searchWordBiweekly": "A cada duas semanas",
+  "searchWordQuarterly": "A cada três meses",
+  "searchWordYears": "{count, plural, =1{1 ano} other{{count} anos}}",
+  "searchWordPaused": "Pausado",
+  "searchWordStopped": "Abandonado",
+  "searchWordCompleted": "Concluído",
+  "searchWordStudy": "Estudo"
 }

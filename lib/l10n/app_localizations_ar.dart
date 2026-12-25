@@ -17650,7 +17650,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String crisisLinesCountry(String country) {
-    return 'هذه الأرقام للبلد المضبوط على هذا الهاتف ($country). إذا كنت في مكان آخر، فاتصل برقم الطوارئ المحلي هناك.';
+    return 'هذه الأرقام لـ $country، حيث يبدو أن هذا الهاتف موجود (حسب شبكة الجوال أو المنطقة الزمنية). إذا كنت في مكان آخر، فاتصل برقم الطوارئ المحلي هناك.';
   }
 
   @override
@@ -17792,4 +17792,51 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get decisionNotWhole =>
       'لا يُعرض شيء هنا: هذه السجلات متوقفة أو لا يمكن قراءتها كاملة.';
+
+  @override
+  String get searchWordOther => 'أخرى';
+
+  @override
+  String get searchWordAssetStock => 'أسهم';
+
+  @override
+  String get searchWordAssetCrypto => 'عملات مشفرة';
+
+  @override
+  String get searchWordAssetGold => 'ذهب';
+
+  @override
+  String get searchWordAssetCash => 'نقد';
+
+  @override
+  String get searchWordBiweekly => 'كل أسبوعين';
+
+  @override
+  String get searchWordQuarterly => 'كل ثلاثة أشهر';
+
+  @override
+  String searchWordYears(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count سنة',
+      many: '$count سنة',
+      few: '$count سنوات',
+      two: 'سنتان',
+      one: 'سنة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get searchWordPaused => 'متوقف مؤقتًا';
+
+  @override
+  String get searchWordStopped => 'متروك';
+
+  @override
+  String get searchWordCompleted => 'مكتمل';
+
+  @override
+  String get searchWordStudy => 'دراسة';
 }

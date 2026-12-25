@@ -17081,7 +17081,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String crisisLinesCountry(String country) {
-    return 'これらの番号は、この電話で設定されている国（$country）のものです。別の場所にいる場合は、その地域の緊急番号に電話してください。';
+    return 'これらの番号は、この電話がいると思われる国（$country）のものです（モバイルネットワークまたはタイムゾーンによる）。別の場所にいる場合は、その地域の緊急番号に電話してください。';
   }
 
   @override
@@ -17218,4 +17218,48 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get decisionNotWhole => 'ここには表示しません。これらの記録はオフになっているか、すべてを読み取れません。';
+
+  @override
+  String get searchWordOther => 'その他';
+
+  @override
+  String get searchWordAssetStock => '株式';
+
+  @override
+  String get searchWordAssetCrypto => '暗号資産';
+
+  @override
+  String get searchWordAssetGold => '金';
+
+  @override
+  String get searchWordAssetCash => '現金';
+
+  @override
+  String get searchWordBiweekly => '2週間ごと';
+
+  @override
+  String get searchWordQuarterly => '3か月ごと';
+
+  @override
+  String searchWordYears(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count年',
+      one: '1年',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get searchWordPaused => '一時停止中';
+
+  @override
+  String get searchWordStopped => '中止';
+
+  @override
+  String get searchWordCompleted => '完了';
+
+  @override
+  String get searchWordStudy => '学習';
 }

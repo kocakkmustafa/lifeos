@@ -17746,7 +17746,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String crisisLinesCountry(String country) {
-    return 'Estes números são do país configurado neste telefone ($country). Se você estiver em outro lugar, ligue para o número de emergência local.';
+    return 'Estes números são de $country, onde este telefone parece estar (pela rede móvel ou pelo fuso horário). Se você estiver em outro lugar, ligue para o número de emergência local.';
   }
 
   @override
@@ -17891,6 +17891,50 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get decisionNotWhole =>
       'Não mostrado aqui: estes registros estão desativados ou não podem ser lidos por inteiro.';
+
+  @override
+  String get searchWordOther => 'Outro';
+
+  @override
+  String get searchWordAssetStock => 'Ações';
+
+  @override
+  String get searchWordAssetCrypto => 'Cripto';
+
+  @override
+  String get searchWordAssetGold => 'Ouro';
+
+  @override
+  String get searchWordAssetCash => 'Dinheiro';
+
+  @override
+  String get searchWordBiweekly => 'A cada duas semanas';
+
+  @override
+  String get searchWordQuarterly => 'A cada três meses';
+
+  @override
+  String searchWordYears(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count anos',
+      one: '1 ano',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get searchWordPaused => 'Em pausa';
+
+  @override
+  String get searchWordStopped => 'Abandonado';
+
+  @override
+  String get searchWordCompleted => 'Concluído';
+
+  @override
+  String get searchWordStudy => 'Estudo';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -35635,7 +35679,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String crisisLinesCountry(String country) {
-    return 'Estes números são do país configurado neste telefone ($country). Se você estiver em outro lugar, ligue para o número de emergência local.';
+    return 'Estes números são de $country, onde este telefone parece estar (pela rede móvel ou pelo fuso horário). Se você estiver em outro lugar, ligue para o número de emergência local.';
   }
 
   @override
@@ -35780,4 +35824,48 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get decisionNotWhole =>
       'Não mostrado aqui: estes registros estão desativados ou não podem ser lidos por inteiro.';
+
+  @override
+  String get searchWordOther => 'Outro';
+
+  @override
+  String get searchWordAssetStock => 'Ações';
+
+  @override
+  String get searchWordAssetCrypto => 'Cripto';
+
+  @override
+  String get searchWordAssetGold => 'Ouro';
+
+  @override
+  String get searchWordAssetCash => 'Dinheiro';
+
+  @override
+  String get searchWordBiweekly => 'A cada duas semanas';
+
+  @override
+  String get searchWordQuarterly => 'A cada três meses';
+
+  @override
+  String searchWordYears(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count anos',
+      one: '1 ano',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get searchWordPaused => 'Pausado';
+
+  @override
+  String get searchWordStopped => 'Abandonado';
+
+  @override
+  String get searchWordCompleted => 'Concluído';
+
+  @override
+  String get searchWordStudy => 'Estudo';
 }

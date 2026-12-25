@@ -17775,7 +17775,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String crisisLinesCountry(String country) {
-    return 'Te numery dotyczą kraju ustawionego w tym telefonie ($country). Jeśli jesteś gdzie indziej, zadzwoń pod tamtejszy numer alarmowy.';
+    return 'Te numery dotyczą kraju $country, w którym wydaje się być ten telefon (według sieci komórkowej lub strefy czasowej). Jeśli jesteś gdzie indziej, zadzwoń pod tamtejszy numer alarmowy.';
   }
 
   @override
@@ -17921,4 +17921,50 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get decisionNotWhole =>
       'Tu nie pokazano: te wpisy są wyłączone lub nie da się ich odczytać w całości.';
+
+  @override
+  String get searchWordOther => 'Inne';
+
+  @override
+  String get searchWordAssetStock => 'Akcje';
+
+  @override
+  String get searchWordAssetCrypto => 'Kryptowaluty';
+
+  @override
+  String get searchWordAssetGold => 'Złoto';
+
+  @override
+  String get searchWordAssetCash => 'Gotówka';
+
+  @override
+  String get searchWordBiweekly => 'Co dwa tygodnie';
+
+  @override
+  String get searchWordQuarterly => 'Co trzy miesiące';
+
+  @override
+  String searchWordYears(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count roku',
+      many: '$count lat',
+      few: '$count lata',
+      one: '1 rok',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get searchWordPaused => 'Wstrzymane';
+
+  @override
+  String get searchWordStopped => 'Porzucone';
+
+  @override
+  String get searchWordCompleted => 'Ukończone';
+
+  @override
+  String get searchWordStudy => 'Nauka';
 }

@@ -7185,7 +7185,7 @@
   "searchHealthRange": "최저: {low} · 최고: {high}",
   "searchHealthTotal": "합계: {value}",
   "searchHealthNote": "당신의 기록만 더한 값이에요. 의학적 평가가 아니에요.",
-  "crisisLinesCountry": "이 번호는 이 휴대전화에 설정된 국가({country})의 번호예요. 다른 곳에 있다면 그곳의 응급 번호로 전화하세요.",
+  "crisisLinesCountry": "이 번호는 이 휴대전화가 있는 것으로 보이는 국가({country})의 번호예요(모바일 네트워크 또는 시간대 기준). 다른 곳에 있다면 그곳의 응급 번호로 전화하세요.",
   "imageTextEntry": "사진에서 텍스트 읽기",
   "imageTextTitle": "사진 속 텍스트",
   "imageTextIntro": "사진은 이 휴대폰에서 읽습니다. 어디에도 보내지 않으며 이 화면을 나가면 삭제됩니다. 직접 텍스트를 보내기 전까지는 아무것도 저장되지 않습니다.",
@@ -7226,5 +7226,17 @@
   "experimentStop": "실험 멈추기",
   "experimentTooEarly": "시작한 뒤 아직 온전한 하루가 지나지 않았습니다.",
   "experimentNothing": "이 날들에 보여 줄 기록이 없습니다.",
-  "decisionNotWhole": "여기에는 표시하지 않습니다. 이 기록이 꺼져 있거나 전부 읽을 수 없습니다."
+  "decisionNotWhole": "여기에는 표시하지 않습니다. 이 기록이 꺼져 있거나 전부 읽을 수 없습니다.",
+  "searchWordOther": "기타",
+  "searchWordAssetStock": "주식",
+  "searchWordAssetCrypto": "암호화폐",
+  "searchWordAssetGold": "금",
+  "searchWordAssetCash": "현금",
+  "searchWordBiweekly": "2주마다",
+  "searchWordQuarterly": "3개월마다",
+  "searchWordYears": "{count, plural, =1{1년} other{{count}년}}",
+  "searchWordPaused": "일시 중지됨",
+  "searchWordStopped": "중단됨",
+  "searchWordCompleted": "완료됨",
+  "searchWordStudy": "공부"
 }

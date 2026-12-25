@@ -16885,7 +16885,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String crisisLinesCountry(String country) {
-    return '这些号码适用于此手机设置的国家或地区（$country）。如果你在其他地方，请拨打当地的紧急电话。';
+    return '这些号码适用于此手机似乎所在的国家或地区（$country，根据移动网络或时区判断）。如果你在其他地方，请拨打当地的紧急电话。';
   }
 
   @override
@@ -17020,6 +17020,50 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get decisionNotWhole => '此处不显示：这些记录已关闭，或无法完整读取。';
+
+  @override
+  String get searchWordOther => '其他';
+
+  @override
+  String get searchWordAssetStock => '股票';
+
+  @override
+  String get searchWordAssetCrypto => '加密货币';
+
+  @override
+  String get searchWordAssetGold => '黄金';
+
+  @override
+  String get searchWordAssetCash => '现金';
+
+  @override
+  String get searchWordBiweekly => '每两周';
+
+  @override
+  String get searchWordQuarterly => '每三个月';
+
+  @override
+  String searchWordYears(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count年',
+      one: '1年',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get searchWordPaused => '已暂停';
+
+  @override
+  String get searchWordStopped => '已放弃';
+
+  @override
+  String get searchWordCompleted => '已完成';
+
+  @override
+  String get searchWordStudy => '学习';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -33903,7 +33947,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String crisisLinesCountry(String country) {
-    return '这些号码适用于此手机设置的国家或地区（$country）。如果你在其他地方，请拨打当地的紧急电话。';
+    return '这些号码适用于此手机似乎所在的国家或地区（$country，根据移动网络或时区判断）。如果你在其他地方，请拨打当地的紧急电话。';
   }
 
   @override
@@ -34038,4 +34082,48 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get decisionNotWhole => '此处不显示：这些记录已关闭，或无法完整读取。';
+
+  @override
+  String get searchWordOther => '其他';
+
+  @override
+  String get searchWordAssetStock => '股票';
+
+  @override
+  String get searchWordAssetCrypto => '加密货币';
+
+  @override
+  String get searchWordAssetGold => '黄金';
+
+  @override
+  String get searchWordAssetCash => '现金';
+
+  @override
+  String get searchWordBiweekly => '每两周';
+
+  @override
+  String get searchWordQuarterly => '每三个月';
+
+  @override
+  String searchWordYears(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count年',
+      one: '1年',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get searchWordPaused => '已暂停';
+
+  @override
+  String get searchWordStopped => '已放弃';
+
+  @override
+  String get searchWordCompleted => '已完成';
+
+  @override
+  String get searchWordStudy => '学习';
 }

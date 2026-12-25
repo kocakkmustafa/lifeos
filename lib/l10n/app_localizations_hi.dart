@@ -17661,7 +17661,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String crisisLinesCountry(String country) {
-    return 'ये नंबर इस फ़ोन पर सेट देश ($country) के लिए हैं। अगर आप कहीं और हैं, तो वहाँ के स्थानीय आपातकालीन नंबर पर कॉल करें।';
+    return 'ये नंबर $country के लिए हैं, जहाँ यह फ़ोन लगता है (मोबाइल नेटवर्क या समय क्षेत्र के अनुसार)। अगर आप कहीं और हैं, तो वहाँ के स्थानीय आपातकालीन नंबर पर कॉल करें।';
   }
 
   @override
@@ -17807,4 +17807,48 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get decisionNotWhole =>
       'यहाँ नहीं दिखाया गया: ये रिकॉर्ड बंद हैं या पूरे नहीं पढ़े जा सकते।';
+
+  @override
+  String get searchWordOther => 'अन्य';
+
+  @override
+  String get searchWordAssetStock => 'शेयर';
+
+  @override
+  String get searchWordAssetCrypto => 'क्रिप्टो';
+
+  @override
+  String get searchWordAssetGold => 'सोना';
+
+  @override
+  String get searchWordAssetCash => 'नकद';
+
+  @override
+  String get searchWordBiweekly => 'हर दो हफ़्ते';
+
+  @override
+  String get searchWordQuarterly => 'हर तीन महीने';
+
+  @override
+  String searchWordYears(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count साल',
+      one: '1 साल',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get searchWordPaused => 'रुका हुआ';
+
+  @override
+  String get searchWordStopped => 'छोड़ा गया';
+
+  @override
+  String get searchWordCompleted => 'पूरा हुआ';
+
+  @override
+  String get searchWordStudy => 'पढ़ाई';
 }
