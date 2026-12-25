@@ -437,6 +437,7 @@ class ConfirmStrip extends ChangeNotifier {
     List<StripItem> incoming, {
     required String ownerRef,
     StoryReading reading = StoryReading.unknown,
+    Future<List<StripItem>> Function(List<StripItem> fresh)? afterPrepare,
   }) async {
     final known = {for (final i in _items) i.itemId};
     final before = {for (final i in _items) i.itemId: i};
@@ -449,6 +450,10 @@ class ConfirmStrip extends ChangeNotifier {
     await _prepare([
       for (final i in _items)
         if (!identical(before[i.itemId], i)) i.itemId,
+    ]);
+    await _learnOnce(afterPrepare, [
+      for (final i in _items)
+        if (!known.contains(i.itemId)) i.itemId,
     ]);
     final unmerged = r.apart;
     if (held) return;
@@ -802,6 +807,36 @@ class ConfirmStrip extends ChangeNotifier {
       if (_disposed || !identical(item(id), it) || isBusy(id)) continue;
       if (out.note == StripNote.foreignOwner) continue;
       _replace(out);
+    }
+  }
+
+  /// L2-085: the learned values of the new items [itemIds], once, after
+  /// their first prepare. An item the person changed meanwhile, or one being
+  /// saved, stays as it is; a failure leaves every item as it was.
+  Future<void> _learnOnce(
+    Future<List<StripItem>> Function(List<StripItem>)? learn,
+    List<String> itemIds,
+  ) async {
+    if (learn == null || itemIds.isEmpty) return;
+    final now = [
+      for (final id in itemIds)
+        if (item(id) case final it?
+            when it.state == StripItemState.open && !isBusy(id))
+          it,
+    ];
+    if (now.isEmpty) return;
+    final List<StripItem> out;
+    try {
+      out = await learn(now);
+    } on Object {
+      return;
+    }
+    if (_disposed || out.length != now.length) return;
+    for (var k = 0; k < now.length; k++) {
+      final id = now[k].itemId;
+      if (identical(out[k], now[k]) || out[k].itemId != id) continue;
+      if (!identical(item(id), now[k]) || isBusy(id)) continue;
+      _replace(out[k]);
     }
   }
 

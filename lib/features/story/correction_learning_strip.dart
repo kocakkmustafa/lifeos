@@ -10,6 +10,7 @@ library;
 import 'package:lifeos/application/story/correction_learning.dart';
 import 'package:lifeos/application/story/story_commit.dart';
 import 'package:lifeos/application/story/story_kinds.dart';
+import 'package:lifeos/domain/story/story_kind.dart' show KindPrepare;
 import 'package:lifeos/domain/story/story_origin.dart' show originRefOf;
 import 'package:lifeos/domain/story/story_pipeline.dart';
 import 'package:lifeos/domain/story/story_types.dart';
@@ -23,6 +24,11 @@ bool _same(Object? a, Object? b) =>
 
 /// [items] with the learned values of [ownerRef]'s rules. A failure leaves
 /// an item as it was (the person sees and fixes what was said).
+///
+/// [prepared]: which items take their rules in this call. A kind with a
+/// prepare step builds some fields only there (the person's card), so its
+/// items take their rules once, right after the strip's first prepare
+/// (`true`); the others take them before the strip (`false`); `null` = all.
 Future<List<StripItem>> learnedStripItems(
   List<StripItem> items, {
   required String ownerRef,
@@ -31,6 +37,7 @@ Future<List<StripItem>> learnedStripItems(
   required DateTime now,
   StoryKinds? kinds,
   CorrectionLearning? learning,
+  bool? prepared,
 }) async {
   if (!correctionLearningOn || items.isEmpty) return items;
   final l =
@@ -44,7 +51,10 @@ Future<List<StripItem>> learnedStripItems(
   for (final item in items) {
     var it = item;
     try {
-      if (item.source == null &&
+      final hasPrepare =
+          (kinds ?? commit.kinds).byId(item.proposal.kindId) is KindPrepare;
+      if ((prepared == null || prepared == hasPrepare) &&
+          item.source == null &&
           item.state == StripItemState.open &&
           item.origin != StoryOrigin.example &&
           item.input.origin != StoryOrigin.example) {

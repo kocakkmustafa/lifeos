@@ -10,15 +10,16 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:lifeos/application/story/correction_learning.dart';
 import 'package:lifeos/application/story/kinds/person_kind.dart';
-import 'package:lifeos/application/story/story_history.dart';
 import 'package:lifeos/application/story/story_kinds.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/domain/story/correction_rule.dart';
 import 'package:lifeos/domain/story/story_pipeline.dart';
 import 'package:lifeos/domain/write_gate/write_types.dart';
 import 'package:lifeos/domain/story/story_types.dart';
+import 'package:lifeos/domain/routing/message_router.dart';
 import 'package:lifeos/features/brain/data/people_store.dart';
-import 'package:lifeos/features/story/correction_learning_strip.dart';
+import 'package:lifeos/features/story/confirm_strip.dart';
+import 'package:lifeos/features/story/confirm_strip_hook.dart';
 import 'package:lifeos/shared/widgets/story_origin_line.dart';
 import 'package:lifeos/shared/widgets/correction_learning_ui.dart'
     show debugCorrectionLearningOn;
@@ -70,6 +71,7 @@ void main() {
     String cardId, {
     String ownerRef = a,
     Set<String> words = const {'ayşe'},
+    int? withdrawnAt,
   }) => CorrectionLearningPorts.store!.put(
     CorrectionRule(
       id: 'r-$cardId',
@@ -79,31 +81,35 @@ void main() {
       value: cardId,
       words: words,
       createdAt: 1,
+      withdrawnAt: withdrawnAt,
     ),
   );
 
   /// The item of [text] as the strip shows it: prepared, then the rules.
+  /// The item of [text] in the app's order: the chat hook (rules), then
+  /// the strip's add (its prepare reads the cards). The test calls no
+  /// prepare itself.
+  late ConfirmStrip last;
   Future<StripItem> next(String text, {String id = 'in-9'}) async {
-    final c = h.commit(kinds);
-    final it = await c.prepare(h.items(kinds, text, id: id).single, h.now);
-    final out = await learnedStripItems(
-      [it],
-      ownerRef: a,
-      activeOwner: owner,
-      commit: c,
-      now: h.now,
+    final s = last = ConfirmStrip(
+      commit: h.commit(kinds),
       kinds: kinds,
-      learning: CorrectionLearning(
-        history: StoryHistory(
-          kinds: kinds,
-          index: StoryHistoryIndexes.current!,
-          journal: StoryJournalLookups.current!,
-          activeOwner: owner,
-        ),
-        activeOwner: owner,
-      ),
+      clock: () => h.now,
     );
-    return out.single;
+    await confirmStripHook(
+      strip: s,
+      ownerRefNow: owner,
+      inputOf: (x, o) => typedStoryInput(
+        x,
+        o,
+        appLanguage: 'tr',
+        profileCurrency: 'TRY',
+        now: h.now,
+        inputId: id,
+      ),
+      clock: () => h.now,
+    )(routeMessage(text, appLanguage: 'tr'), text);
+    return s.itemsOf(a).single;
   }
 
   Object? cardOf(StripItem it) => (it.proposal as PersonProposal).cardValue;
@@ -152,6 +158,40 @@ void main() {
       expect(it.canChoose, isFalse);
       final spec = (it.proposal as PersonProposal).card!.spec as EntitySpec;
       expect(spec.candidates.map((e) => e.id), ['c1']);
+    });
+
+    test('a card the person changes after the rule stays theirs: the '
+        'prepare at the choose applies no rule over it', () async {
+      await putCard('user-a', 'c1', 'Ayşe');
+      await putCard('user-a', 'c2', 'Ayşe');
+      await rule('c2');
+      final it = await next("Ayşe'yle kahve içtim");
+      expect((cardOf(it)! as EntityRef).id, 'c2');
+      final spec = (it.proposal as PersonProposal).card!.spec as EntitySpec;
+      last.fix(
+        it.itemId,
+        'card',
+        entityOptionOf(spec.candidates.firstWhere((c) => c.id == 'c1')),
+      );
+      final mine = last.item(it.itemId)!;
+      expect((cardOf(mine)! as EntityRef).id, 'c1');
+      final saved = await h
+          .commit(kinds)
+          .choose(mine, ownerRefNow: a, now: h.now);
+      expect(saved.state, StripItemState.saved, reason: '${saved.note}');
+      final cards = const PeopleStore().list(scope: 'user-a');
+      expect(
+        cards.firstWhere((c) => c.id == 'c1').mentions.last.snippet,
+        "Ayşe'yle kahve içtim",
+      );
+      expect(cards.firstWhere((c) => c.id == 'c2').mentions, hasLength(1));
+    });
+
+    test('a withdrawn rule is not used', () async {
+      await putCard('user-a', 'c1', 'Ayşe');
+      await putCard('user-a', 'c2', 'Ayşe');
+      await rule('c2', withdrawnAt: 5);
+      expect(cardOf(await next("Ayşe'yle kahve içtim")), isNull);
     });
 
     test("another owner's rule is never used", () async {
