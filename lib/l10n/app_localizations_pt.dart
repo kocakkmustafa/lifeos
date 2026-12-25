@@ -19746,6 +19746,58 @@ class AppLocalizationsPt extends AppLocalizations {
   String get countryNameTR => 'Turquia';
 
   @override
+  String get healthReadTypes => 'O que ler';
+
+  @override
+  String get healthTypeSleep => 'Sono';
+
+  @override
+  String get healthTypeWorkout => 'Treinos';
+
+  @override
+  String get healthTypeSteps => 'Passos';
+
+  @override
+  String healthReadPeriod(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'últimos $count dias',
+      one: 'último $count dia',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthReadSummary(String what, String period) {
+    return 'Será lido: $what, $period.';
+  }
+
+  @override
+  String get healthReadNothing => 'Escolha pelo menos um tipo.';
+
+  @override
+  String get healthPausedNote =>
+      'Pausado: nada é lido até você escolher Ler agora.';
+
+  @override
+  String get healthReadCancelled => 'Leitura cancelada. Nada dela foi mantido.';
+
+  @override
+  String get healthForgetTitle => 'Esquecer esta fonte?';
+
+  @override
+  String get healthForgetStays => 'Fica: os registros que você já salvou.';
+
+  @override
+  String get healthForgetGoes =>
+      'Sai: a conexão, suas marcas, sua escolha de tipos e período e o que esta tela leu mas não salvou.';
+
+  @override
+  String get healthForgetSystem =>
+      'O acesso dado no sistema só pode ser retirado nos ajustes do sistema.';
+
+  @override
   String chatEntryFrom(String area) {
     return 'De $area';
   }
@@ -20026,6 +20078,31 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get syncKeysChanged =>
       'Sua conta ou este celular mudou nesse meio-tempo. Verifique de novo antes de tentar mais uma vez.';
+
+  @override
+  String get healthReadNoneHere =>
+      'Este celular não consegue fornecer nenhum destes tipos de saúde.';
+
+  @override
+  String get startSimpleIntro =>
+      'Comece contando seu dia no chat. Mais coisas aparecem aqui conforme você usa o app.';
+
+  @override
+  String startHiddenAreas(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Mais $count áreas aparecerão aqui quando você usá-las',
+      one: 'Mais 1 área aparecerá aqui quando você usá-la',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get startShowFormer => 'Mostrar a tela inicial completa';
+
+  @override
+  String get startShowSimple => 'Usar a tela inicial mais simples';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -39770,6 +39847,58 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get countryNameTR => 'Turquia';
 
   @override
+  String get healthReadTypes => 'O que ler';
+
+  @override
+  String get healthTypeSleep => 'Sono';
+
+  @override
+  String get healthTypeWorkout => 'Treinos';
+
+  @override
+  String get healthTypeSteps => 'Passos';
+
+  @override
+  String healthReadPeriod(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'últimos $count dias',
+      one: 'último $count dia',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthReadSummary(String what, String period) {
+    return 'Será lido: $what, $period.';
+  }
+
+  @override
+  String get healthReadNothing => 'Escolha pelo menos um tipo.';
+
+  @override
+  String get healthPausedNote =>
+      'Pausado: nada é lido até você escolher Ler agora.';
+
+  @override
+  String get healthReadCancelled => 'Leitura cancelada. Nada dela foi mantido.';
+
+  @override
+  String get healthForgetTitle => 'Esquecer esta fonte?';
+
+  @override
+  String get healthForgetStays => 'Fica: os registros que você já salvou.';
+
+  @override
+  String get healthForgetGoes =>
+      'Sai: a conexão, suas marcas, sua escolha de tipos e período e o que esta tela leu mas não salvou.';
+
+  @override
+  String get healthForgetSystem =>
+      'O acesso dado no sistema só pode ser retirado nos ajustes do sistema.';
+
+  @override
   String chatEntryFrom(String area) {
     return 'De $area';
   }
@@ -40050,4 +40179,29 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get syncKeysChanged =>
       'Sua conta ou este celular mudou nesse meio-tempo. Verifique de novo antes de tentar mais uma vez.';
+
+  @override
+  String get healthReadNoneHere =>
+      'Este celular não consegue fornecer nenhum destes tipos de saúde.';
+
+  @override
+  String get startSimpleIntro =>
+      'Comece contando seu dia no chat. Mais coisas aparecem aqui conforme você usa o app.';
+
+  @override
+  String startHiddenAreas(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Mais $count áreas aparecerão aqui quando você usá-las',
+      one: 'Mais 1 área aparecerá aqui quando você usá-la',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get startShowFormer => 'Mostrar a tela inicial completa';
+
+  @override
+  String get startShowSimple => 'Usar a tela inicial mais simples';
 }

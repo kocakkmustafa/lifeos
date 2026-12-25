@@ -19798,6 +19798,60 @@ class AppLocalizationsDe extends AppLocalizations {
   String get countryNameTR => 'Türkei';
 
   @override
+  String get healthReadTypes => 'Was gelesen wird';
+
+  @override
+  String get healthTypeSleep => 'Schlaf';
+
+  @override
+  String get healthTypeWorkout => 'Trainings';
+
+  @override
+  String get healthTypeSteps => 'Schritte';
+
+  @override
+  String healthReadPeriod(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'letzte $count Tage',
+      one: 'letzter $count Tag',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthReadSummary(String what, String period) {
+    return 'Gelesen wird: $what, $period.';
+  }
+
+  @override
+  String get healthReadNothing => 'Wähle mindestens eine Art.';
+
+  @override
+  String get healthPausedNote =>
+      'Pausiert: Nichts wird gelesen, bis du „Jetzt lesen“ wählst.';
+
+  @override
+  String get healthReadCancelled =>
+      'Lesen abgebrochen. Nichts davon wurde behalten.';
+
+  @override
+  String get healthForgetTitle => 'Diese Quelle vergessen?';
+
+  @override
+  String get healthForgetStays =>
+      'Bleibt: die Einträge, die du schon gespeichert hast.';
+
+  @override
+  String get healthForgetGoes =>
+      'Geht: die Verbindung, ihre Markierungen, deine Wahl von Arten und Zeitraum und was dieser Bildschirm gelesen, aber nicht gespeichert hat.';
+
+  @override
+  String get healthForgetSystem =>
+      'Den Zugriff, den du im System erlaubt hast, kannst du nur in den Systemeinstellungen zurücknehmen.';
+
+  @override
   String chatEntryFrom(String area) {
     return 'Aus dem Bereich $area';
   }
@@ -20081,4 +20135,29 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get syncKeysChanged =>
       'Dein Konto oder dieses Telefon hat sich inzwischen geändert. Sieh erneut nach, bevor du es noch einmal versuchst.';
+
+  @override
+  String get healthReadNoneHere =>
+      'Dieses Telefon kann keine dieser Gesundheitsarten liefern.';
+
+  @override
+  String get startSimpleIntro =>
+      'Erzähl im Chat von deinem Tag. Je mehr du die App nutzt, desto mehr erscheint hier.';
+
+  @override
+  String startHiddenAreas(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count weitere Bereiche erscheinen hier, wenn du sie nutzt',
+      one: '1 weiterer Bereich erscheint hier, wenn du ihn nutzt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get startShowFormer => 'Vollständigen Startbildschirm zeigen';
+
+  @override
+  String get startShowSimple => 'Einfacheren Startbildschirm nutzen';
 }

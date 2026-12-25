@@ -22,8 +22,37 @@ import 'package:lifeos/domain/story/story_pipeline.dart';
 /// The health adapters' reason for a record no kind takes yet.
 const kHealthRejectNoTarget = 'no_target_yet';
 
-/// Finished days the first read covers.
+/// Finished days the first read covers when the person chose nothing else.
 const kHealthConnectDays = 7;
+
+/// The periods a person may choose, in days back; the first is the preset
+/// (the smallest useful one).
+const kHealthPeriods = [kHealthConnectDays, 30, 90];
+
+/// The order types are offered in; only those the adapter reads.
+const kHealthTypeOrder = ['sleep', 'workout', 'steps'];
+
+/// Error code of a read with no type chosen (nothing is asked or read).
+const kHealthNothingChosen = 'nothing_chosen';
+
+/// What the person may choose before a read, and what is chosen now.
+class HealthReadChoice {
+  const HealthReadChoice({
+    required this.offered,
+    required this.types,
+    required this.days,
+  });
+
+  /// Types this phone's store can give, in [kHealthTypeOrder].
+  final List<String> offered;
+
+  /// The chosen types: the person's last choice, else the preset (sleep and
+  /// workouts where the store gives them).
+  final Set<String> types;
+
+  /// The chosen period in days back ([kHealthPeriods]).
+  final int days;
+}
 
 /// The first read after a connect: the strip's batch and its counts.
 class HealthConnectRead {
@@ -31,7 +60,15 @@ class HealthConnectRead {
     required this.sourceId,
     required this.batch,
     this.access = const {},
+    this.paused = false,
   });
+
+  /// The person paused the source: nothing was asked or read.
+  final bool paused;
+
+  /// Cancelled by the person, by closing the screen or by another account:
+  /// nothing of it can be saved.
+  bool get cancelled => state == SourceState.cancelled;
 
   final SourceId sourceId;
   final SourceBatch batch;
@@ -119,12 +156,68 @@ class HealthSourceConnect {
   Future<SourceStatus?> status(SourceId id) =>
       strip.status.get(_activeOwner(), id);
 
-  /// The person's tap: asks the platform's sheet for sleep and workouts,
-  /// then reads the last [kHealthConnectDays] days once. Writes no record;
-  /// the status row it leaves makes the source connected. A source the
-  /// person paused is read again (the tap is the person's choice).
-  Future<HealthConnectRead> connect(SourceId id) async {
+  /// What the person may choose for [id]: the types this phone's store can
+  /// give (a type it cannot give is not offered) and the kept choice, else
+  /// the preset.
+  Future<HealthReadChoice> choice(SourceId id) async {
+    final a = sources.byId(id);
+    if (a == null) {
+      return const HealthReadChoice(
+        offered: [],
+        types: {},
+        days: kHealthConnectDays,
+      );
+    }
+    final all = [
+      for (final t in kHealthTypeOrder)
+        if (a.types.contains(t)) t,
+    ];
+    Map<String, TypeAccess> access;
+    try {
+      access = await a.access(all.toSet());
+    } on Object {
+      access = const {};
+    }
+    final offered = [
+      for (final t in all)
+        if (access[t] != TypeAccess.unavailable) t,
+    ];
+    final st = await strip.status.get(_activeOwner(), id);
+    final kept = st?.readTypes?.where(offered.contains).toSet();
+    final preset = offered.where(kDailyHealthTypes.contains).toSet();
+    return HealthReadChoice(
+      offered: offered,
+      types: kept != null && kept.isNotEmpty
+          ? kept
+          : preset.isNotEmpty
+          ? preset
+          : offered.take(1).toSet(),
+      days: kHealthPeriods.contains(st?.readDays)
+          ? st!.readDays!
+          : kHealthConnectDays,
+    );
+  }
+
+  /// The person's choice from the status row: "read now" ends a pause,
+  /// "pause" stops every read until the person goes on, "forget" removes
+  /// the connection with its marks and choice; saved records stay.
+  Future<void> choose(SourceId id, SourceChoice choice) =>
+      strip.choose(_activeOwner(), id, choice);
+
+  /// The person's tap: keeps the chosen [types] and [days] (else the kept
+  /// choice or the preset) for the owner, asks the platform's sheet for
+  /// those types only, then reads that period once. Writes no record; the
+  /// status row it leaves makes the source connected. A paused source is
+  /// neither asked nor read. [cancel] stops the read: nothing of it can be
+  /// saved, also when the account changed while it ran.
+  Future<HealthConnectRead> connect(
+    SourceId id, {
+    Set<String>? types,
+    int? days,
+    SourceCancelFlag? cancel,
+  }) async {
     final owner = _activeOwner();
+    final flag = cancel ?? SourceCancelFlag();
     final a = sources.byId(id);
     if (a == null) {
       return HealthConnectRead(
@@ -139,28 +232,83 @@ class HealthSourceConnect {
         ),
       );
     }
-    final types = a.types.intersection(kDailyHealthTypes);
+    final before = await strip.status.get(owner, id);
+    if (before?.choice == SourceChoice.pause) {
+      return HealthConnectRead(
+        sourceId: id,
+        batch: SourceBatch(ownerRef: owner, status: before!),
+        paused: true,
+      );
+    }
+    final c = types == null || days == null ? await choice(id) : null;
+    final chosen = (types ?? c!.types).intersection(a.types);
+    final back = days ?? c!.days;
+    if (chosen.isEmpty) {
+      return HealthConnectRead(
+        sourceId: id,
+        batch: SourceBatch(
+          ownerRef: owner,
+          status: SourceStatus(
+            sourceId: id,
+            state: SourceState.error,
+            errorCode: kHealthNothingChosen,
+          ),
+        ),
+      );
+    }
+    await strip.status.update(
+      owner,
+      id,
+      (now) =>
+          (now ?? SourceStatus(sourceId: id, state: SourceState.notConnected))
+              .withRead(chosen, back),
+    );
     Map<String, TypeAccess> access;
     try {
-      access = await a.askAccess(types);
+      access = await a.askAccess(chosen);
     } on Object {
       access = const {};
     }
-    final before = await strip.status.get(owner, id);
-    if (before?.choice == SourceChoice.pause) {
-      await strip.choose(owner, id, SourceChoice.readNow);
+    // Cancelled or another account while the system sheet was open: the
+    // store is not read at all.
+    if (flag.cancelled || _activeOwner() != owner) {
+      return HealthConnectRead(
+        sourceId: id,
+        batch: SourceBatch(
+          ownerRef: owner,
+          status: SourceStatus(sourceId: id, state: SourceState.cancelled),
+        ),
+        access: access,
+      );
     }
     final now = _clock();
     final batch = await strip.read(
       id,
       SourceReadRequest(
         ownerRef: owner,
-        types: types,
-        from: DateTime(now.year, now.month, now.day - kHealthConnectDays),
+        types: chosen,
+        from: DateTime(now.year, now.month, now.day - back),
         to: now,
       ),
-      SourceCancelFlag(),
+      // Another account now counts as a cancel: the strip writes nothing.
+      _CancelOrOwner(flag, () => _activeOwner() != owner),
     );
+    // A late answer after a cancel, or another account now: nothing of the
+    // read is offered (the strip counts it as cancelled).
+    if (flag.cancelled || _activeOwner() != owner) {
+      return HealthConnectRead(
+        sourceId: id,
+        batch: SourceBatch(
+          ownerRef: owner,
+          status: SourceStatus(
+            sourceId: id,
+            state: SourceState.cancelled,
+            lastReadAt: batch.status.lastReadAt,
+          ),
+        ),
+        access: access,
+      );
+    }
     return HealthConnectRead(sourceId: id, batch: batch, access: access);
   }
 
@@ -200,4 +348,15 @@ class HealthSourceConnect {
 /// The bound way; null until the gate starts (and in tests).
 abstract final class HealthSourceConnects {
   static HealthSourceConnect? current;
+}
+
+/// The screen's cancel, or another account than the read's owner.
+class _CancelOrOwner implements SourceCancel {
+  _CancelOrOwner(this.flag, this.otherOwner);
+
+  final SourceCancel flag;
+  final bool Function() otherOwner;
+
+  @override
+  bool get cancelled => flag.cancelled || otherOwner();
 }

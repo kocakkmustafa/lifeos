@@ -18809,6 +18809,55 @@ class AppLocalizationsZh extends AppLocalizations {
   String get countryNameTR => '土耳其';
 
   @override
+  String get healthReadTypes => '读取内容';
+
+  @override
+  String get healthTypeSleep => '睡眠';
+
+  @override
+  String get healthTypeWorkout => '锻炼';
+
+  @override
+  String get healthTypeSteps => '步数';
+
+  @override
+  String healthReadPeriod(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '最近 $count 天',
+      one: '最近 $count 天',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthReadSummary(String what, String period) {
+    return '将读取：$what，$period。';
+  }
+
+  @override
+  String get healthReadNothing => '请至少选择一种类型。';
+
+  @override
+  String get healthPausedNote => '已暂停：在你选择立即读取之前不会读取任何内容。';
+
+  @override
+  String get healthReadCancelled => '已取消读取。未保留任何内容。';
+
+  @override
+  String get healthForgetTitle => '忘记此来源？';
+
+  @override
+  String get healthForgetStays => '保留：你已保存的记录。';
+
+  @override
+  String get healthForgetGoes => '移除：连接、其标记、你对类型和时段的选择，以及此页面已读取但未保存的内容。';
+
+  @override
+  String get healthForgetSystem => '你在系统中授予的权限只能在系统设置中撤回。';
+
+  @override
   String chatEntryFrom(String area) {
     return '来自$area';
   }
@@ -19053,6 +19102,29 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get syncKeysChanged => '在此期间，你的账户或这台手机发生了变化。请先重新查看，再试一次。';
+
+  @override
+  String get healthReadNoneHere => '这部手机无法提供这些健康类型中的任何一种。';
+
+  @override
+  String get startSimpleIntro => '先在聊天中讲讲你的一天。你使用得越多，这里显示的内容就越多。';
+
+  @override
+  String startHiddenAreas(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '还有 $count 个领域，使用后会显示在这里',
+      one: '还有 1 个领域，使用后会显示在这里',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get startShowFormer => '显示完整的开始界面';
+
+  @override
+  String get startShowSimple => '使用更简单的开始界面';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -37860,6 +37932,55 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get countryNameTR => '土耳其';
 
   @override
+  String get healthReadTypes => '读取内容';
+
+  @override
+  String get healthTypeSleep => '睡眠';
+
+  @override
+  String get healthTypeWorkout => '锻炼';
+
+  @override
+  String get healthTypeSteps => '步数';
+
+  @override
+  String healthReadPeriod(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '最近 $count 天',
+      one: '最近 $count 天',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthReadSummary(String what, String period) {
+    return '将读取：$what，$period。';
+  }
+
+  @override
+  String get healthReadNothing => '请至少选择一种类型。';
+
+  @override
+  String get healthPausedNote => '已暂停：在你选择立即读取之前不会读取任何内容。';
+
+  @override
+  String get healthReadCancelled => '已取消读取。未保留任何内容。';
+
+  @override
+  String get healthForgetTitle => '忘记此来源？';
+
+  @override
+  String get healthForgetStays => '保留：你已保存的记录。';
+
+  @override
+  String get healthForgetGoes => '移除：连接、其标记、你对类型和时段的选择，以及此页面已读取但未保存的内容。';
+
+  @override
+  String get healthForgetSystem => '你在系统中授予的权限只能在系统设置中撤回。';
+
+  @override
   String chatEntryFrom(String area) {
     return '来自$area';
   }
@@ -38104,4 +38225,27 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get syncKeysChanged => '在此期间，你的账户或这台手机发生了变化。请先重新查看，再试一次。';
+
+  @override
+  String get healthReadNoneHere => '这部手机无法提供这些健康类型中的任何一种。';
+
+  @override
+  String get startSimpleIntro => '先在聊天中讲讲你的一天。你使用得越多，这里显示的内容就越多。';
+
+  @override
+  String startHiddenAreas(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '还有 $count 个领域，使用后会显示在这里',
+      one: '还有 1 个领域，使用后会显示在这里',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get startShowFormer => '显示完整的开始界面';
+
+  @override
+  String get startShowSimple => '使用更简单的开始界面';
 }

@@ -21,6 +21,7 @@ import 'package:lifeos/core/storage/app_meta_profile_migration.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/capture_erase_intents.dart';
 import 'package:lifeos/core/storage/conflict_audit_log.dart';
+import 'package:lifeos/core/storage/finance_entry_day.dart';
 import 'package:lifeos/core/storage/legacy_backup_keep.dart';
 import 'package:lifeos/core/storage/legacy_plain_migration.dart';
 import 'package:lifeos/core/storage/owned_boxes.dart';
@@ -3050,24 +3051,21 @@ class HiveService {
     }
   }
 
-  /// A/1: only the current finance owner's rows (legacy unclaimed and other
-  /// owners' rows never count). Note: finance rows serialize `date`, not
-  /// `dateKey`; that pre-existing contract gap is unchanged here.
+  /// A/1: only the current finance owner's rows. The day: [financeEntryDay].
   static List<Map<String, dynamic>> readRecentFinanceEntries(int days) {
     try {
       final owner = FinanceOwner.tryCapture();
       if (owner == null) return [];
-      final ownerRef = owner.ref;
       final box = Hive.box<Map>(_financeDailyEntriesBoxName);
       final cutoff = DateTime.now().subtract(Duration(days: days));
       final cutoffStr = cutoff.toIso8601String().split('T')[0];
-      return box.values
-          .where((v) => FinanceOwnerEnvelope.owns(v, ownerRef))
-          .map((v) => Map<String, dynamic>.from(v))
-          .where(
-            (e) => (e['dateKey'] as String? ?? '').compareTo(cutoffStr) >= 0,
-          )
-          .toList();
+      return [
+        for (final v in box.values)
+          if (FinanceOwnerEnvelope.owns(v, owner.ref))
+            if (financeEntryDay(v) case final day?
+                when day.compareTo(cutoffStr) >= 0)
+              Map<String, dynamic>.from(v)..['dateKey'] = day,
+      ];
     } catch (_) {
       return [];
     }

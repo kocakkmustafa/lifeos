@@ -19601,6 +19601,58 @@ class AppLocalizationsEn extends AppLocalizations {
   String get countryNameTR => 'Türkiye';
 
   @override
+  String get healthReadTypes => 'What to read';
+
+  @override
+  String get healthTypeSleep => 'Sleep';
+
+  @override
+  String get healthTypeWorkout => 'Workouts';
+
+  @override
+  String get healthTypeSteps => 'Steps';
+
+  @override
+  String healthReadPeriod(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'last $count days',
+      one: 'last $count day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthReadSummary(String what, String period) {
+    return 'Will read: $what, $period.';
+  }
+
+  @override
+  String get healthReadNothing => 'Choose at least one type.';
+
+  @override
+  String get healthPausedNote =>
+      'Paused: nothing is read until you choose Read now.';
+
+  @override
+  String get healthReadCancelled => 'Read cancelled. Nothing of it was kept.';
+
+  @override
+  String get healthForgetTitle => 'Forget this source?';
+
+  @override
+  String get healthForgetStays => 'Stays: the records you already saved.';
+
+  @override
+  String get healthForgetGoes =>
+      'Goes: the connection, its marks, your choice of types and period, and what this screen read but did not save.';
+
+  @override
+  String get healthForgetSystem =>
+      'The access you gave in the system can only be taken back in the system settings.';
+
+  @override
   String chatEntryFrom(String area) {
     return 'From $area';
   }
@@ -19877,4 +19929,29 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get syncKeysChanged =>
       'Your account or this phone changed in the meantime. Look again before you try once more.';
+
+  @override
+  String get healthReadNoneHere =>
+      'This phone cannot give any of these health types.';
+
+  @override
+  String get startSimpleIntro =>
+      'Start by telling about your day in the chat. More appears here as you use the app.';
+
+  @override
+  String startHiddenAreas(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count more areas appear here when you use them',
+      one: '1 more area appears here when you use it',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get startShowFormer => 'Show the full start screen';
+
+  @override
+  String get startShowSimple => 'Use the simpler start screen';
 }

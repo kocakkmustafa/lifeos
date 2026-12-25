@@ -19087,6 +19087,56 @@ class AppLocalizationsKo extends AppLocalizations {
   String get countryNameTR => '튀르키예';
 
   @override
+  String get healthReadTypes => '읽을 항목';
+
+  @override
+  String get healthTypeSleep => '수면';
+
+  @override
+  String get healthTypeWorkout => '운동';
+
+  @override
+  String get healthTypeSteps => '걸음 수';
+
+  @override
+  String healthReadPeriod(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '최근 $count일',
+      one: '최근 $count일',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthReadSummary(String what, String period) {
+    return '읽을 내용: $what, $period.';
+  }
+
+  @override
+  String get healthReadNothing => '종류를 하나 이상 선택하세요.';
+
+  @override
+  String get healthPausedNote => '일시 중지됨: 지금 읽기를 선택할 때까지 아무것도 읽지 않아요.';
+
+  @override
+  String get healthReadCancelled => '읽기가 취소되었어요. 아무것도 남기지 않았어요.';
+
+  @override
+  String get healthForgetTitle => '이 소스를 잊을까요?';
+
+  @override
+  String get healthForgetStays => '남는 것: 이미 저장한 기록.';
+
+  @override
+  String get healthForgetGoes =>
+      '사라지는 것: 연결, 그 표시, 종류와 기간 선택, 이 화면에서 읽었지만 저장하지 않은 것.';
+
+  @override
+  String get healthForgetSystem => '시스템에서 준 권한은 시스템 설정에서만 철회할 수 있어요.';
+
+  @override
   String chatEntryFrom(String area) {
     return '$area에서';
   }
@@ -19347,4 +19397,28 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get syncKeysChanged => '그동안 계정이나 이 휴대폰이 바뀌었습니다. 다시 시도하기 전에 다시 확인하세요.';
+
+  @override
+  String get healthReadNoneHere => '이 휴대폰은 이 건강 유형 중 어느 것도 제공할 수 없어요.';
+
+  @override
+  String get startSimpleIntro =>
+      '채팅에서 오늘 하루를 이야기하며 시작하세요. 앱을 쓸수록 여기에 더 많은 것이 나타납니다.';
+
+  @override
+  String startHiddenAreas(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '영역 $count개가 더 있으며, 사용하면 여기에 나타납니다',
+      one: '영역 1개가 더 있으며, 사용하면 여기에 나타납니다',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get startShowFormer => '전체 시작 화면 보기';
+
+  @override
+  String get startShowSimple => '더 간단한 시작 화면 사용';
 }
