@@ -118,9 +118,15 @@ const String _brainDay =
     'repeat records searched where they live; the mood note lives only '
     'here, in the brain\'s own database with per-owner ids: named '
     'follow-up';
-const String _brainProfile =
-    'profile cells the app seeds from the setup answers and the profile '
-    '(identity, values, cycle profile); shown on the profile screens';
+const String _brainTyped =
+    'what the person typed at setup, kept as brain cells (illnesses, '
+    'allergies, medicines and supplements; who they are and want to be; '
+    'their stated goals), next to cells the app seeds (identity, values, '
+    'cycle); the brain\'s own database with per-owner ids, no reader yet: '
+    'named follow-up';
+const String _trackerPlans =
+    'plans of the person\'s trackers, each with a typed title and text; no '
+    'reader yet: named follow-up';
 const String _brainEvent =
     'no writer in this version; cells of earlier versions are kept as found';
 const String _feedback =
@@ -169,9 +175,9 @@ const Map<String, String> kNotSearched = {
   // ---- brain cell families
   'brain/event': _brainEvent,
   'brain/measurement': _brainDay,
-  'brain/entity': _brainProfile,
-  'brain/concept': _brainProfile,
-  'brain/goal': _brainProfile,
+  'brain/entity': _brainTyped,
+  'brain/concept': _brainTyped,
+  'brain/goal': _brainTyped,
   'brain/inference': _derived,
   'drift/Edges': _relation,
   // ---- Drift tables
@@ -236,7 +242,7 @@ const Map<String, String> kNotSearched = {
   'box/education_plans': _plan,
   'box/nutrition_daily_goals': _plan,
   'box/quarterly_plans': _plan,
-  'box/lifeos_category_plans': _plan,
+  'box/lifeos_category_plans': _trackerPlans,
   'box/health_v2_cache#health_meds_management': _plan,
   'box/health_v2_cache#health_nutrition_plans': _plan,
   'box/health_v2_cache#health_routines': _plan,
