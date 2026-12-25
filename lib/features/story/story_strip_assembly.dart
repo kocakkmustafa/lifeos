@@ -9,6 +9,7 @@ import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:lifeos/application/story/story_commit.dart';
 import 'package:lifeos/application/story/story_kinds.dart';
 import 'package:lifeos/domain/story/story_pipeline.dart' show StripItem;
+import 'package:lifeos/domain/story/story_switch.dart';
 import 'package:lifeos/features/story/confirm_strip.dart';
 
 /// What the app gives the strip at start; null = not bound.
@@ -29,6 +30,16 @@ abstract final class StoryStripSources {
   })?
   dailyHealth;
 
+  /// Tests only: the kinds of a switched build, so a real surface (the chat
+  /// page) runs the slice while [kStorySlice] is off. Nothing in lib sets
+  /// it; [clear] keeps it (the start clears the sources).
+  @visibleForTesting
+  static StoryKinds? debugKinds;
+
+  /// Whether a surface shows the strip: the slice is on (or a test gave the
+  /// kinds of a switched build).
+  static bool get sliceOn => kStorySlice || debugKinds != null;
+
   static void clear() {
     isUndone = null;
     askFirst = null;
@@ -48,7 +59,7 @@ ConfirmStrip buildStoryStrip({
   @visibleForTesting Future<bool> Function(String ownerRef)? askFirst,
   DateTime Function()? clock,
 }) {
-  final k = kinds ?? StoryKinds.live();
+  final k = kinds ?? StoryStripSources.debugKinds ?? StoryKinds.live();
   return ConfirmStrip(
     commit: StoryCommit(
       kinds: k,

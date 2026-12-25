@@ -22,17 +22,26 @@ extension _ChatRoute on _ChatPageState {
     // parçaları onay şeridine gider; dönen metin, hiçbir türün almadığı
     // kayıt parçalarıdır (boş: hepsi alındı). Soru, olumsuz, değişiklik ve
     // plan parçaları HER ZAMAN özgün mesajdan aşağıda yanıtlanır.
-    final story = StorySurface.routedHook(sliceOn: kStorySlice);
-    String? storyRest;
+    final story = StorySurface.routedHook(sliceOn: StoryStripSources.sliceOn);
+    StoryTaken? taken;
     if (story != null) {
       try {
-        storyRest = await story(routed, text);
+        taken = await story(routed, text);
       } on Object {
         // Şerit düşerse mesaj eski yoldan gider; hiçbir kayıt kaybolmaz.
-        storyRest = null;
+        taken = null;
       }
       if (!mounted) return;
     }
+    final storyRest = taken?.rest;
+    // Şeridin aldığı parça (plan, soru, olumsuz da olsa) yeniden
+    // yanıtlanmaz: bir girdinin tek yanıtı olur (cihaz masası 19, B).
+    final left = [
+      for (final (i, p) in routed.parts.indexed)
+        if (!(taken?.parts.contains(i) ?? false)) p,
+    ];
+    Iterable<RoutedPart> open(MessageRoute r) =>
+        left.where((p) => p.route == r);
     if (storyRest == null && (routed.parts.isEmpty || routed.onlyRecords)) {
       // Düzelt tanıyıcısı ikinci koruma olarak kalır (adı geçen kayıt).
       if (await _handleLocalEdit(text, s)) return;
@@ -47,18 +56,19 @@ extension _ChatRoute on _ChatPageState {
       await _localRecord(record, s, dayFirst, routed.recordLanguage);
       if (!mounted) return;
     }
-    final change = routed.changeText;
+    final changes = [for (final p in open(MessageRoute.change)) p.text];
+    final change = changes.isEmpty ? null : changes.join('; ');
     if (change != null) {
       // Değişiklik tek kaydı adlandırır ya da sorar; yeni kayıt olmaz.
       final named = await _handleLocalEdit(change, s);
       if (!mounted) return;
       if (!named) _add(_Msg.text(_Who.assistant, s.routeChangeAsk));
     }
-    if (routed.has(MessageRoute.question)) {
+    if (open(MessageRoute.question).isNotEmpty) {
       _add(_Msg.text(_Who.assistant, s.routeQuestionOffline));
     }
     var planAnswered = false;
-    for (final part in routed.of(MessageRoute.plan)) {
+    for (final part in open(MessageRoute.plan)) {
       // İlaç, alışkanlık ve hedef planları kendi onay kartını alır.
       if (await _handleLocalLife(part.text, s)) continue;
       if (!mounted) return;
@@ -67,7 +77,7 @@ extension _ChatRoute on _ChatPageState {
         _add(_Msg.text(_Who.assistant, s.routePlanNotSaved));
       }
     }
-    if (routed.has(MessageRoute.negation)) {
+    if (open(MessageRoute.negation).isNotEmpty) {
       _add(_Msg.text(_Who.assistant, s.routeNegationNotSaved));
     }
   }

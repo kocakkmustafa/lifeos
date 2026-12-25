@@ -7,6 +7,7 @@ import 'package:lifeos/application/story/kinds/task_kind.dart';
 import 'package:lifeos/application/story/story_kinds.dart';
 import 'package:lifeos/domain/story/story_kind.dart';
 import 'package:lifeos/domain/write_gate/write_types.dart';
+import 'package:lifeos/core/services/story_writes.dart';
 import 'package:lifeos/features/today/widgets/story_tasks_card.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 
@@ -145,5 +146,27 @@ void main() {
     await t.pump(const Duration(seconds: 31));
     await t.pumpAndSettle();
     expect(port.asked.last, 'done:acct:a:2026-12-25');
+  });
+
+  testWidgets('desk 19 C: a strip save or undo in the chat reads the tasks '
+      'again at once, not after the 30 s tick', (t) async {
+    final port = _Port();
+    await t.pumpWidget(
+      app(
+        StoryTasksCard(
+          date: day,
+          owner: () => 'acct:a',
+          port: port,
+          kinds: live,
+          clock: () => day,
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    final before = port.asked.length;
+    storyWrites.value++;
+    await t.pump();
+    await t.pumpAndSettle();
+    expect(port.asked.length, greaterThan(before));
   });
 }

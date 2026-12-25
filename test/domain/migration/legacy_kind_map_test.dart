@@ -146,6 +146,7 @@ const Map<String, String> _notPrefsReceivers = {
   'core/services/memory_facts_service.dart:_unconfirmedDeletes': 'a map',
   'core/services/memory_category_preferences.dart:current': 'a set',
   'features/chat/chat_page.dart:_writes': 'a set of pending writes',
+  'features/chat/chat_page.dart:data': 'the fields of a chat action',
   'features/chat/chat_page.dart:_retriedNotes': 'a set of note ids',
   'features/chat/chat_page.dart:_writingNotes': 'a set of note ids',
   'features/brain/presentation/brain_insights_screen.dart:data': 'a map',
