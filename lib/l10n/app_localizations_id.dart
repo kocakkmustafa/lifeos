@@ -19747,4 +19747,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get startShowSimple => 'Gunakan layar awal yang lebih sederhana';
+
+  @override
+  String get startShowRiver => 'Tampilkan sungai hari';
 }

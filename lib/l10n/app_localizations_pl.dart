@@ -19892,4 +19892,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get startShowSimple => 'Użyj prostszego ekranu startowego';
+
+  @override
+  String get startShowRiver => 'Pokaż rzekę dnia';
 }

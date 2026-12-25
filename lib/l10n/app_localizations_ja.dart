@@ -19058,4 +19058,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get startShowSimple => 'シンプルなスタート画面にする';
+
+  @override
+  String get startShowRiver => '一日の流れを表示';
 }

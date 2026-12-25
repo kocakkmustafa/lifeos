@@ -33860,6 +33860,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Use the simpler start screen'**
   String get startShowSimple;
+
+  /// L2-224 c: button on the full start screen that shows the Day River (the day as one flowing line) as the start screen instead.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the Day River'**
+  String get startShowRiver;
 }
 
 class _AppLocalizationsDelegate

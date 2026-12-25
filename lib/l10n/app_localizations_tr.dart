@@ -19600,4 +19600,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get startShowSimple => 'Daha sade başlangıç ekranını kullan';
+
+  @override
+  String get startShowRiver => 'Gün Nehri\'ni göster';
 }

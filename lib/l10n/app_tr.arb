@@ -7585,5 +7585,6 @@
   "startSimpleIntro": "Gününü sohbette anlatarak başla. Uygulamayı kullandıkça burada daha fazlası görünür.",
   "startHiddenAreas": "{count} alan daha, kullandığında burada görünür",
   "startShowFormer": "Tam başlangıç ekranını göster",
-  "startShowSimple": "Daha sade başlangıç ekranını kullan"
+  "startShowSimple": "Daha sade başlangıç ekranını kullan",
+  "startShowRiver": "Gün Nehri'ni göster"
 }

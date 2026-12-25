@@ -19831,6 +19831,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get startShowSimple => 'Usar la pantalla de inicio más sencilla';
+
+  @override
+  String get startShowRiver => 'Mostrar el río del día';
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
@@ -39660,4 +39663,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get startShowSimple => 'Usar la pantalla de inicio más sencilla';
+
+  @override
+  String get startShowRiver => 'Mostrar el río del día';
 }

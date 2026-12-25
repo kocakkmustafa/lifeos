@@ -19774,4 +19774,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get startShowSimple => 'استخدام شاشة بداية أبسط';
+
+  @override
+  String get startShowRiver => 'عرض نهر اليوم';
 }

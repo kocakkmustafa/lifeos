@@ -19129,4 +19129,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get startShowSimple => '더 간단한 시작 화면 사용';
+
+  @override
+  String get startShowRiver => '하루의 흐름 보기';
 }

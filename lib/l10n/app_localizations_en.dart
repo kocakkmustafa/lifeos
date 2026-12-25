@@ -19647,4 +19647,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get startShowSimple => 'Use the simpler start screen';
+
+  @override
+  String get startShowRiver => 'Show the Day River';
 }

@@ -10677,5 +10677,7 @@
   "startShowFormer": "Show the full start screen",
   "@startShowFormer": {"description": "L2-088: button on the simple start screen that switches back to the full (former) start screen."},
   "startShowSimple": "Use the simpler start screen",
-  "@startShowSimple": {"description": "L2-088: button on the full start screen that switches to the simple start screen."}
+  "@startShowSimple": {"description": "L2-088: button on the full start screen that switches to the simple start screen."},
+  "startShowRiver": "Show the Day River",
+  "@startShowRiver": {"description": "L2-224 c: button on the full start screen that shows the Day River (the day as one flowing line) as the start screen instead."}
 }

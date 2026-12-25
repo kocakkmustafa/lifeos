@@ -18849,6 +18849,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get startShowSimple => '使用更简单的开始界面';
+
+  @override
+  String get startShowRiver => '显示一天的河流';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -37696,4 +37699,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get startShowSimple => '使用更简单的开始界面';
+
+  @override
+  String get startShowRiver => '显示一天的河流';
 }

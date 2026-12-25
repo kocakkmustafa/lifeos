@@ -19916,4 +19916,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get startShowSimple => 'Utiliser l’écran d’accueil simplifié';
+
+  @override
+  String get startShowRiver => 'Afficher la rivière du jour';
 }
