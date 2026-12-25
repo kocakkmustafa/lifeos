@@ -17881,7 +17881,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String lifeTextFinBudgetSpentPct(int pct, int day, int dayPct) {
-    return '$pct % gasto · dia $day do mês ($dayPct %)';
+    return '$pct% gasto · dia $day do mês ($dayPct%)';
   }
 
   @override
@@ -17920,12 +17920,12 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String lifeTextFinOverPctLine(int pct, String amount) {
-    return '↑ $pct % · $amount a mais';
+    return '↑ $pct% · $amount a mais';
   }
 
   @override
   String lifeTextFinPctLine(int pct) {
-    return '$pct %';
+    return '$pct%';
   }
 
   @override
@@ -37911,7 +37911,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String lifeTextFinBudgetSpentPct(int pct, int day, int dayPct) {
-    return '$pct % gasto · dia $day do mês ($dayPct %)';
+    return '$pct% gasto · dia $day do mês ($dayPct%)';
   }
 
   @override
@@ -37950,12 +37950,12 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String lifeTextFinOverPctLine(int pct, String amount) {
-    return '↑ $pct % · $amount a mais';
+    return '↑ $pct% · $amount a mais';
   }
 
   @override
   String lifeTextFinPctLine(int pct) {
-    return '$pct %';
+    return '$pct%';
   }
 
   @override

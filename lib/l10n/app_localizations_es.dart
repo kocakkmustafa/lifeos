@@ -107,7 +107,7 @@ class AppLocalizationsEs extends AppLocalizations {
     String tstHours,
     String efficiencyPercent,
   ) {
-    return 'MÉTRICAS DEL SUEÑO — CÓMO SE CALCULAN\n\n1) Tiempo en cama (TIB)\n   = Hora de despertar − Hora de acostarse\n   = $wakeTime − $bedTime\n   = $tibMinutes min  (${tibHours}h)\n\n2) Tiempo total de sueño (TST)\n   = TIB − SOL − WASO\n   = $tibMinutes − $solMinutes − $wasoMinutes\n   = $tstMinutes min  (${tstHours}h)\n\n3) Eficiencia del sueño (SE%)\n   = (TST / TIB) × 100\n   = ($tstMinutes / $tibMinutes) × 100\n   = $efficiencyPercent%\n\nDefiniciones\n  SOL  = Latencia de inicio del sueño (tiempo para dormirse)\n  WASO = Vigilia después del inicio del sueño (tiempo despierto durante la noche)\n\nRef.: Buysse et al. PSQI 1989; AASM Standards\n';
+    return 'MÉTRICAS DEL SUEÑO — CÓMO SE CALCULAN\n\n1) Tiempo en cama (TIB)\n   = Hora de despertar − Hora de acostarse\n   = $wakeTime − $bedTime\n   = $tibMinutes min  (${tibHours}h)\n\n2) Tiempo total de sueño (TST)\n   = TIB − SOL − WASO\n   = $tibMinutes − $solMinutes − $wasoMinutes\n   = $tstMinutes min  (${tstHours}h)\n\n3) Eficiencia del sueño (SE%)\n   = (TST / TIB) × 100\n   = ($tstMinutes / $tibMinutes) × 100\n   = $efficiencyPercent %\n\nDefiniciones\n  SOL  = Latencia de inicio del sueño (tiempo para dormirse)\n  WASO = Vigilia después del inicio del sueño (tiempo despierto durante la noche)\n\nRef.: Buysse et al. PSQI 1989; AASM Standards\n';
   }
 
   @override
@@ -2289,7 +2289,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String saglikStringsSleepInsightBelow(int pct) {
-    return 'Tu sueño promedio en este periodo está un $pct% por debajo de tu objetivo.';
+    return 'Tu sueño promedio en este periodo está un $pct % por debajo de tu objetivo.';
   }
 
   @override
@@ -2359,12 +2359,12 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String educationTaskDetailHistoryProgress(Object percent, Object minutes) {
-    return '$percent% · $minutes min trabajados';
+    return '$percent % · $minutes min trabajados';
   }
 
   @override
   String educationTaskDetailSnackSaved(Object minutes, Object percent) {
-    return '$minutes min · $percent% guardado';
+    return '$minutes min · $percent % guardado';
   }
 
   @override
@@ -2431,7 +2431,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String educationTrackerDetailCrushingGoal(Object percent) {
-    return '¡Superaste tu meta semanal ($percent%)! ¿La aumentamos un 10%?';
+    return '¡Superaste tu meta semanal ($percent %)! ¿La aumentamos un 10 %?';
   }
 
   @override
@@ -2467,7 +2467,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String educationWeeklyReviewGoalsCompleted(Object score) {
-    return 'Completaste el $score% de tus metas esta semana.';
+    return 'Completaste el $score % de tus metas esta semana.';
   }
 
   @override
@@ -3190,7 +3190,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String healthStringsHealthConfidence(int pct) {
-    return 'Confianza $pct%';
+    return 'Confianza $pct %';
   }
 
   @override
@@ -3437,7 +3437,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String healthLowConfidenceWarning(Object percent) {
-    return 'Confianza baja ($percent%). Faltan algunos datos (sueño, VFC o actividad).';
+    return 'Confianza baja ($percent %). Faltan algunos datos (sueño, VFC o actividad).';
   }
 
   @override
@@ -3450,7 +3450,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String healthScoreConfidencePct(Object percent) {
-    return 'CONFIANZA $percent%';
+    return 'CONFIANZA $percent %';
   }
 
   @override
@@ -3484,7 +3484,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String healthHowWeightConf(Object weight, Object confidence) {
-    return 'Peso $weight% · confianza $confidence%';
+    return 'Peso $weight % · confianza $confidence %';
   }
 
   @override
@@ -3504,7 +3504,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String healthHowDataQuality(Object active, Object total, Object percent) {
-    return '$active de $total áreas tienen datos suficientes · confianza promedio $percent%';
+    return '$active de $total áreas tienen datos suficientes · confianza promedio $percent %';
   }
 
   @override
@@ -7215,7 +7215,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String financeBudgetOverLimit(Object percent) {
-    return '$percent% · límite superado';
+    return '$percent % · límite superado';
   }
 
   @override
@@ -7323,7 +7323,7 @@ class AppLocalizationsEs extends AppLocalizations {
     Object consistency,
     Object missedSuffix,
   ) {
-    return 'Tu recorrido “$programName” terminó. Completaste $completed/$total días ($consistency% de constancia)$missedSuffix.';
+    return 'Tu recorrido “$programName” terminó. Completaste $completed/$total días ($consistency % de constancia)$missedSuffix.';
   }
 
   @override
@@ -9043,7 +9043,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String pw2YearlySavings(Object percent) {
-    return 'Ahorra $percent%';
+    return 'Ahorra $percent %';
   }
 
   @override
@@ -9489,7 +9489,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String weeklyValuePercent(int pct) {
-    return '$pct%';
+    return '$pct %';
   }
 
   @override
@@ -11428,7 +11428,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String financeBudgetConsumedPct(int percent) {
-    return '$percent% usado';
+    return '$percent % usado';
   }
 
   @override
@@ -11785,7 +11785,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String aiConfirmConfidence(int percent) {
-    return 'Confianza: $percent%';
+    return 'Confianza: $percent %';
   }
 
   @override
@@ -12057,7 +12057,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String healthInsightLoadSpikeReason(int percent) {
-    return 'La carga semanal de entrenamiento aumentó un $percent% respecto a la semana pasada. Los aumentos rápidos pueden incrementar el riesgo de lesión.';
+    return 'La carga semanal de entrenamiento aumentó un $percent % respecto a la semana pasada. Los aumentos rápidos pueden incrementar el riesgo de lesión.';
   }
 
   @override
@@ -13489,7 +13489,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String coursesProgressPct(int pct) {
-    return '$pct%';
+    return '$pct %';
   }
 
   @override
@@ -15061,7 +15061,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String lifeStringsTasksProgress(int pct) {
-    return 'Tareas completadas: $pct %';
+    return 'Tareas completadas: $pct %';
   }
 
   @override
@@ -17917,7 +17917,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String lifeTextFinBudgetSpentPct(int pct, int day, int dayPct) {
-    return '$pct % gastado · día $day del mes ($dayPct %)';
+    return '$pct % gastado · día $day del mes ($dayPct %)';
   }
 
   @override
@@ -17956,12 +17956,12 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String lifeTextFinOverPctLine(int pct, String amount) {
-    return '↑ $pct % · $amount de más';
+    return '↑ $pct % · $amount de más';
   }
 
   @override
   String lifeTextFinPctLine(int pct) {
-    return '$pct %';
+    return '$pct %';
   }
 
   @override
@@ -19452,7 +19452,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String stripUnitPercent(String value) {
-    return '$value %';
+    return '$value %';
   }
 
   @override
@@ -20175,7 +20175,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
     String tstHours,
     String efficiencyPercent,
   ) {
-    return 'MÉTRICAS DEL SUEÑO — CÓMO SE CALCULAN\n\n1) Tiempo en cama (TIB)\n   = Hora de despertar − Hora de acostarse\n   = $wakeTime − $bedTime\n   = $tibMinutes min  (${tibHours}h)\n\n2) Tiempo total de sueño (TST)\n   = TIB − SOL − WASO\n   = $tibMinutes − $solMinutes − $wasoMinutes\n   = $tstMinutes min  (${tstHours}h)\n\n3) Eficiencia del sueño (SE%)\n   = (TST / TIB) × 100\n   = ($tstMinutes / $tibMinutes) × 100\n   = $efficiencyPercent%\n\nDefiniciones\n  SOL  = Latencia de inicio del sueño (tiempo para dormirse)\n  WASO = Vigilia después del inicio del sueño (tiempo despierto durante la noche)\n\nRef.: Buysse et al. PSQI 1989; AASM Standards\n';
+    return 'MÉTRICAS DEL SUEÑO — CÓMO SE CALCULAN\n\n1) Tiempo en cama (TIB)\n   = Hora de despertar − Hora de acostarse\n   = $wakeTime − $bedTime\n   = $tibMinutes min  (${tibHours}h)\n\n2) Tiempo total de sueño (TST)\n   = TIB − SOL − WASO\n   = $tibMinutes − $solMinutes − $wasoMinutes\n   = $tstMinutes min  (${tstHours}h)\n\n3) Eficiencia del sueño (SE%)\n   = (TST / TIB) × 100\n   = ($tstMinutes / $tibMinutes) × 100\n   = $efficiencyPercent %\n\nDefiniciones\n  SOL  = Latencia de inicio del sueño (tiempo para dormirse)\n  WASO = Vigilia después del inicio del sueño (tiempo despierto durante la noche)\n\nRef.: Buysse et al. PSQI 1989; AASM Standards\n';
   }
 
   @override
@@ -22357,7 +22357,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String saglikStringsSleepInsightBelow(int pct) {
-    return 'Tu sueño promedio en este periodo está un $pct% por debajo de tu objetivo.';
+    return 'Tu sueño promedio en este periodo está un $pct % por debajo de tu objetivo.';
   }
 
   @override
@@ -22427,12 +22427,12 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String educationTaskDetailHistoryProgress(Object percent, Object minutes) {
-    return '$percent% · $minutes min trabajados';
+    return '$percent % · $minutes min trabajados';
   }
 
   @override
   String educationTaskDetailSnackSaved(Object minutes, Object percent) {
-    return '$minutes min · $percent% guardado';
+    return '$minutes min · $percent % guardado';
   }
 
   @override
@@ -22499,7 +22499,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String educationTrackerDetailCrushingGoal(Object percent) {
-    return '¡Superaste tu meta semanal ($percent%)! ¿La aumentamos un 10%?';
+    return '¡Superaste tu meta semanal ($percent %)! ¿La aumentamos un 10 %?';
   }
 
   @override
@@ -22535,7 +22535,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String educationWeeklyReviewGoalsCompleted(Object score) {
-    return 'Completaste el $score% de tus metas esta semana.';
+    return 'Completaste el $score % de tus metas esta semana.';
   }
 
   @override
@@ -23258,7 +23258,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String healthStringsHealthConfidence(int pct) {
-    return 'Confianza $pct%';
+    return 'Confianza $pct %';
   }
 
   @override
@@ -23505,7 +23505,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String healthLowConfidenceWarning(Object percent) {
-    return 'Confianza baja ($percent%). Faltan algunos datos (sueño, VFC o actividad).';
+    return 'Confianza baja ($percent %). Faltan algunos datos (sueño, VFC o actividad).';
   }
 
   @override
@@ -23518,7 +23518,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String healthScoreConfidencePct(Object percent) {
-    return 'CONFIANZA $percent%';
+    return 'CONFIANZA $percent %';
   }
 
   @override
@@ -23552,7 +23552,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String healthHowWeightConf(Object weight, Object confidence) {
-    return 'Peso $weight% · confianza $confidence%';
+    return 'Peso $weight % · confianza $confidence %';
   }
 
   @override
@@ -23572,7 +23572,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String healthHowDataQuality(Object active, Object total, Object percent) {
-    return '$active de $total áreas tienen datos suficientes · confianza promedio $percent%';
+    return '$active de $total áreas tienen datos suficientes · confianza promedio $percent %';
   }
 
   @override
@@ -27283,7 +27283,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String financeBudgetOverLimit(Object percent) {
-    return '$percent% · límite superado';
+    return '$percent % · límite superado';
   }
 
   @override
@@ -27391,7 +27391,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
     Object consistency,
     Object missedSuffix,
   ) {
-    return 'Tu recorrido “$programName” terminó. Completaste $completed/$total días ($consistency% de constancia)$missedSuffix.';
+    return 'Tu recorrido “$programName” terminó. Completaste $completed/$total días ($consistency % de constancia)$missedSuffix.';
   }
 
   @override
@@ -29111,7 +29111,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String pw2YearlySavings(Object percent) {
-    return 'Ahorra $percent%';
+    return 'Ahorra $percent %';
   }
 
   @override
@@ -29557,7 +29557,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String weeklyValuePercent(int pct) {
-    return '$pct%';
+    return '$pct %';
   }
 
   @override
@@ -31496,7 +31496,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String financeBudgetConsumedPct(int percent) {
-    return '$percent% usado';
+    return '$percent % usado';
   }
 
   @override
@@ -31853,7 +31853,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String aiConfirmConfidence(int percent) {
-    return 'Confianza: $percent%';
+    return 'Confianza: $percent %';
   }
 
   @override
@@ -32125,7 +32125,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String healthInsightLoadSpikeReason(int percent) {
-    return 'La carga semanal de entrenamiento aumentó un $percent% respecto a la semana pasada. Los aumentos rápidos pueden incrementar el riesgo de lesión.';
+    return 'La carga semanal de entrenamiento aumentó un $percent % respecto a la semana pasada. Los aumentos rápidos pueden incrementar el riesgo de lesión.';
   }
 
   @override
@@ -33557,7 +33557,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String coursesProgressPct(int pct) {
-    return '$pct%';
+    return '$pct %';
   }
 
   @override
@@ -35129,7 +35129,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String lifeStringsTasksProgress(int pct) {
-    return 'Tareas completadas: $pct %';
+    return 'Tareas completadas: $pct %';
   }
 
   @override
@@ -37985,7 +37985,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String lifeTextFinBudgetSpentPct(int pct, int day, int dayPct) {
-    return '$pct % gastado · día $day del mes ($dayPct %)';
+    return '$pct % gastado · día $day del mes ($dayPct %)';
   }
 
   @override
@@ -38024,12 +38024,12 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String lifeTextFinOverPctLine(int pct, String amount) {
-    return '↑ $pct % · $amount de más';
+    return '↑ $pct % · $amount de más';
   }
 
   @override
   String lifeTextFinPctLine(int pct) {
-    return '$pct %';
+    return '$pct %';
   }
 
   @override
@@ -39520,7 +39520,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String stripUnitPercent(String value) {
-    return '$value %';
+    return '$value %';
   }
 
   @override

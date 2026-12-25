@@ -107,7 +107,7 @@ class AppLocalizationsTr extends AppLocalizations {
     String tstHours,
     String efficiencyPercent,
   ) {
-    return 'UYKU ÖLÇÜMLERİ — NASIL HESAPLANIYOR\n\n1) Yatakta Geçen Süre (TIB)\n   = Kalkış saati − Yatış saati\n   = $wakeTime − $bedTime\n   = $tibMinutes dk  (${tibHours}sa)\n\n2) Toplam Uyku Süresi (TST)\n   = TIB − SOL − WASO\n   = $tibMinutes − $solMinutes − $wasoMinutes\n   = $tstMinutes dk  (${tstHours}sa)\n\n3) Uyku Verimliliği (SE%)\n   = (TST / TIB) × 100\n   = ($tstMinutes / $tibMinutes) × 100\n   = $efficiencyPercent%\n\nTanımlar\n  SOL  = Uykuya dalma gecikmesi (uykuya dalmak için geçen süre)\n  WASO = Uyku başladıktan sonraki uyanıklık (gece boyunca uyanık kalınan süre)\n\nRef: Buysse et al. PSQI 1989; AASM Standards\n';
+    return 'UYKU ÖLÇÜMLERİ — NASIL HESAPLANIYOR\n\n1) Yatakta Geçen Süre (TIB)\n   = Kalkış saati − Yatış saati\n   = $wakeTime − $bedTime\n   = $tibMinutes dk  (${tibHours}sa)\n\n2) Toplam Uyku Süresi (TST)\n   = TIB − SOL − WASO\n   = $tibMinutes − $solMinutes − $wasoMinutes\n   = $tstMinutes dk  (${tstHours}sa)\n\n3) Uyku Verimliliği (SE%)\n   = (TST / TIB) × 100\n   = ($tstMinutes / $tibMinutes) × 100\n   = %$efficiencyPercent\n\nTanımlar\n  SOL  = Uykuya dalma gecikmesi (uykuya dalmak için geçen süre)\n  WASO = Uyku başladıktan sonraki uyanıklık (gece boyunca uyanık kalınan süre)\n\nRef: Buysse et al. PSQI 1989; AASM Standards\n';
   }
 
   @override
@@ -2329,7 +2329,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String educationTaskDetailHistoryProgress(Object percent, Object minutes) {
-    return '$percent% · $minutes dk çalışıldı';
+    return '%$percent · $minutes dk çalışıldı';
   }
 
   @override
@@ -2401,7 +2401,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String educationTrackerDetailCrushingGoal(Object percent) {
-    return 'Haftalık hedefini eziyorsun ($percent%)! Hedefi %10 artıralım mı?';
+    return 'Haftalık hedefini eziyorsun (%$percent)! Hedefi %10 artıralım mı?';
   }
 
   @override
@@ -3390,7 +3390,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String healthLowConfidenceWarning(Object percent) {
-    return 'Düşük güven ($percent%). Bazı veriler eksik (Uyku, HRV veya Aktivite).';
+    return 'Düşük güven (%$percent). Bazı veriler eksik (Uyku, HRV veya Aktivite).';
   }
 
   @override

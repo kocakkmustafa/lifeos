@@ -29,7 +29,7 @@
       }
     }
   },
-  "todaySleepComputationExplanation": "SCHLAFWERTE — BERECHNUNG\n\n1) Bettzeit (TIB)\n   = Aufwachzeit − Zubettgehzeit\n   = {wakeTime} − {bedTime}\n   = {tibMinutes} Min.  ({tibHours} h)\n\n2) Gesamtschlafzeit (TST)\n   = TIB − SOL − WASO\n   = {tibMinutes} − {solMinutes} − {wasoMinutes}\n   = {tstMinutes} Min.  ({tstHours} h)\n\n3) Schlafeffizienz (SE%)\n   = (TST / TIB) × 100\n   = ({tstMinutes} / {tibMinutes}) × 100\n   = {efficiencyPercent}%\n\nDefinitionen\n  SOL  = Einschlaflatenz (Zeit bis zum Einschlafen)\n  WASO = Wachzeit nach dem Einschlafen (nächtliche Wachzeit)\n\nQuelle: Buysse et al. PSQI 1989; AASM Standards\n",
+  "todaySleepComputationExplanation": "SCHLAFWERTE — BERECHNUNG\n\n1) Bettzeit (TIB)\n   = Aufwachzeit − Zubettgehzeit\n   = {wakeTime} − {bedTime}\n   = {tibMinutes} Min.  ({tibHours} h)\n\n2) Gesamtschlafzeit (TST)\n   = TIB − SOL − WASO\n   = {tibMinutes} − {solMinutes} − {wasoMinutes}\n   = {tstMinutes} Min.  ({tstHours} h)\n\n3) Schlafeffizienz (SE%)\n   = (TST / TIB) × 100\n   = ({tstMinutes} / {tibMinutes}) × 100\n   = {efficiencyPercent} %\n\nDefinitionen\n  SOL  = Einschlaflatenz (Zeit bis zum Einschlafen)\n  WASO = Wachzeit nach dem Einschlafen (nächtliche Wachzeit)\n\nQuelle: Buysse et al. PSQI 1989; AASM Standards\n",
   "@todaySleepComputationExplanation": {
     "description": "Sleep-screen calculation explanation; retain existing equations and citation, localize presentation only.",
     "placeholders": {
@@ -865,7 +865,7 @@
   "saglikStringsLastRecordOf": "Letzter Eintrag · {day}.{month}.",
   "saglikStringsSleepEfficiency": "Effizienz",
   "saglikStringsSleepEmpty": "Noch keine Schlafeinträge. Du kannst es dem Chat sagen.",
-  "saglikStringsSleepInsightBelow": "Dein durchschnittlicher Schlaf liegt in diesem Zeitraum {pct} % unter deinem Ziel.",
+  "saglikStringsSleepInsightBelow": "Dein durchschnittlicher Schlaf liegt in diesem Zeitraum {pct} % unter deinem Ziel.",
   "saglikStringsSleepInsightMeets": "Der Durchschnitt der {nights} erfassten Nächte liegt auf oder über deinem Ziel.",
   "saglikStringsHourUnit": "Std.",
   "saglikStringsMinUnit": "min",
@@ -885,14 +885,14 @@
   "saglikStringsCardioEmpty": "Für heute gibt es keinen Cardio-Plan.",
   "saglikStringsStretchEmpty": "Für heute gibt es keinen Dehnplan.",
   "saglikStringsDone": "Fertig",
-  "educationTaskDetailHistoryProgress": "{percent}% · {minutes} Min. gearbeitet",
+  "educationTaskDetailHistoryProgress": "{percent} % · {minutes} Min. gearbeitet",
   "@educationTaskDetailHistoryProgress": {
     "placeholders": {
       "percent": {},
       "minutes": {}
     }
   },
-  "educationTaskDetailSnackSaved": "{minutes} Min. · {percent}% gespeichert",
+  "educationTaskDetailSnackSaved": "{minutes} Min. · {percent} % gespeichert",
   "@educationTaskDetailSnackSaved": {
     "placeholders": {
       "minutes": {},
@@ -927,7 +927,7 @@
   "educationTrackerDetailForecast": "LANGFRISTIGE PROGNOSE",
   "educationTrackerDetailForecastLocked": "Bei deinem derzeitigen Tempo (durchschn. 140 Min./Woche) erreichst du etwa 78% deines Jahresziels.",
   "educationTrackerDetailAdaptiveSuggestion": "Anpassbarer Zielvorschlag",
-  "educationTrackerDetailCrushingGoal": "Du übertriffst dein Wochenziel ({percent}%)! Sollen wir es um 10% erhöhen?",
+  "educationTrackerDetailCrushingGoal": "Du übertriffst dein Wochenziel ({percent} %)! Sollen wir es um 10 % erhöhen?",
   "@educationTrackerDetailCrushingGoal": {
     "placeholders": {
       "percent": {}
@@ -947,7 +947,7 @@
       "hours": {}
     }
   },
-  "educationWeeklyReviewGoalsCompleted": "Du hast diese Woche {score}% deiner Ziele erreicht.",
+  "educationWeeklyReviewGoalsCompleted": "Du hast diese Woche {score} % deiner Ziele erreicht.",
   "@educationWeeklyReviewGoalsCompleted": {
     "placeholders": {
       "score": {}
@@ -1213,7 +1213,7 @@
   "healthStringsHealthTitle": "Gesundheit",
   "healthStringsHealthReadiness": "Bereitschaft · heute",
   "healthStringsHealthOutOf100": "/ 100",
-  "healthStringsHealthConfidence": "Verlässlichkeit {pct} %",
+  "healthStringsHealthConfidence": "Verlässlichkeit {pct} %",
   "healthStringsHealthNoScore": "Noch kein Wert. Er wird berechnet, sobald sich Daten ansammeln.",
   "healthStringsAreaTraining": "Training",
   "healthStringsAreaTrainingSub": "Einheiten und Körperzusammensetzung",
@@ -1296,7 +1296,7 @@
   "healthWellnessScoreTitle": "Wohlbefindenswert",
   "healthDailyReadinessSubtitle": "Tägliche Bereitschaft",
   "healthTotalWellness": "Gesamtes Wohlbefinden",
-  "healthLowConfidenceWarning": "Geringe Sicherheit ({percent}%). Einige Daten fehlen (Schlaf, HRV oder Aktivität).",
+  "healthLowConfidenceWarning": "Geringe Sicherheit ({percent} %). Einige Daten fehlen (Schlaf, HRV oder Aktivität).",
   "@healthLowConfidenceWarning": {
     "placeholders": {
       "percent": {}
@@ -1311,7 +1311,7 @@
       "end": {}
     }
   },
-  "healthScoreConfidencePct": "SICHERHEIT {percent}%",
+  "healthScoreConfidencePct": "SICHERHEIT {percent} %",
   "@healthScoreConfidencePct": {
     "placeholders": {
       "percent": {}
@@ -1326,7 +1326,7 @@
   "healthDimCardio": "Kardiometabolik",
   "healthHowTitle": "SO WIRD DIESER WERT BERECHNET",
   "healthHowShrinkage": "Jeder Bereich erhält einen Sicherheitsgrad anhand der Menge erfasster Daten. Bereiche mit geringer Sicherheit werden zum neutralen Wert 70 hin verschoben und geringer gewichtet — wenige Daten können keinen starken Wert vortäuschen.",
-  "healthHowWeightConf": "Gewichtung {weight}% · Sicherheit {confidence}%",
+  "healthHowWeightConf": "Gewichtung {weight} % · Sicherheit {confidence} %",
   "@healthHowWeightConf": {
     "placeholders": {
       "weight": {},
@@ -1351,7 +1351,7 @@
       "delta": {}
     }
   },
-  "healthHowDataQuality": "{active} von {total} Bereichen haben genug Daten · durchschnittliche Sicherheit {percent}%",
+  "healthHowDataQuality": "{active} von {total} Bereichen haben genug Daten · durchschnittliche Sicherheit {percent} %",
   "@healthHowDataQuality": {
     "placeholders": {
       "active": {},
@@ -2757,7 +2757,7 @@
       "title": {}
     }
   },
-  "financeBudgetOverLimit": "{percent}% · Limit überschritten",
+  "financeBudgetOverLimit": "{percent} % · Limit überschritten",
   "@financeBudgetOverLimit": {
     "placeholders": {
       "percent": {}
@@ -2879,7 +2879,7 @@
       "days": {}
     }
   },
-  "programsGraduationSummary": "Dein Weg mit „{programName}“ ist abgeschlossen. Du hast {completed}/{total} Tage abgehakt ({consistency}% Regelmäßigkeit){missedSuffix}.",
+  "programsGraduationSummary": "Dein Weg mit „{programName}“ ist abgeschlossen. Du hast {completed}/{total} Tage abgehakt ({consistency} % Regelmäßigkeit){missedSuffix}.",
   "@programsGraduationSummary": {
     "placeholders": {
       "programName": {},
@@ -3605,7 +3605,7 @@
   "pw2PriceCaptionYearly": "{price}/Jahr · automatische Verlängerung · jederzeit kündbar",
   "pw2PeriodMonthly": "Monatlich",
   "pw2PeriodYearly": "Jährlich",
-  "pw2YearlySavings": "{percent}% sparen",
+  "pw2YearlySavings": "{percent} % sparen",
   "pw2YearlyTrialNote": "Der kostenlose Testzeitraum gilt für monatliche Tarife — der Jahrestarif beginnt sofort.",
   "pw2NoTrialNote": "Für dieses Produkt gibt es keinen Testzeitraum — die kostenlose Stufe bleibt aber vollständig und unbegrenzt. Probiere sie zuerst, wenn du möchtest.",
   "pw2StoreFailMsg": "Der Store konnte nicht erreicht werden. Preise wurden nicht geladen — prüfe deine Verbindung.",
@@ -3821,7 +3821,7 @@
       }
     }
   },
-  "weeklyValuePercent": "{pct}%",
+  "weeklyValuePercent": "{pct} %",
   "@weeklyValuePercent": {
     "placeholders": {
       "pct": {
@@ -4867,7 +4867,7 @@
       }
     }
   },
-  "financeBudgetConsumedPct": "{percent}% verbraucht",
+  "financeBudgetConsumedPct": "{percent} % verbraucht",
   "@financeBudgetConsumedPct": {
     "placeholders": {
       "percent": {
@@ -5038,7 +5038,7 @@
   "dosedTagAdd": "Hinzufügen",
   "aiConfirmReviewTitle": "KI-Ergebnisse prüfen",
   "aiConfirmActionsTitle": "Aktionen bestätigen",
-  "aiConfirmConfidence": "Sicherheit: {percent}%",
+  "aiConfirmConfidence": "Sicherheit: {percent} %",
   "@aiConfirmConfidence": {
     "placeholders": {
       "percent": {
@@ -5191,7 +5191,7 @@
   "healthInsightSleepDebtStep2": "Halte regelmäßige Schlafzeiten ein",
   "healthInsightSleepDebtStep3": "Begrenze die Bildschirmzeit 1 Stunde vor dem Schlafengehen",
   "healthInsightLoadSpikeTitle": "Spitze der Trainingsbelastung",
-  "healthInsightLoadSpikeReason": "Die wöchentliche Trainingsbelastung ist gegenüber letzter Woche um {percent}% gestiegen. Schnelle Belastungssteigerungen können das Verletzungsrisiko erhöhen.",
+  "healthInsightLoadSpikeReason": "Die wöchentliche Trainingsbelastung ist gegenüber letzter Woche um {percent} % gestiegen. Schnelle Belastungssteigerungen können das Verletzungsrisiko erhöhen.",
   "@healthInsightLoadSpikeReason": {
     "placeholders": {
       "percent": {
@@ -5828,7 +5828,7 @@
   "courseTypeOnline": "Online",
   "courseTypeSelfStudy": "Selbststudium",
   "courseTypeBook": "Buch",
-  "coursesProgressPct": "{pct}%",
+  "coursesProgressPct": "{pct} %",
   "@coursesProgressPct": {
     "placeholders": {
       "pct": {
@@ -6325,7 +6325,7 @@
   "lifeStringsToday": "Heute",
   "lifeStringsGoalsLabel": "Ziele für heute",
   "lifeStringsSearch": "Suchen",
-  "lifeStringsTasksProgress": "Aufgaben erledigt: {pct} %",
+  "lifeStringsTasksProgress": "Aufgaben erledigt: {pct} %",
   "lifeStringsTasksName": "Tägliche Aufgaben",
   "lifeStringsWaterName": "Wasser",
   "lifeStringsCaloriesIn": "Aufgenommene Kalorien",
@@ -7221,7 +7221,7 @@
   "lifeTextFinBudgetOverBy": "Um {amount} überzogen",
   "lifeTextFinBudgetMonth": "Budget {month}",
   "lifeTextFinBudgetOfLimit": "von {limit}",
-  "lifeTextFinBudgetSpentPct": "{pct} % ausgegeben · Tag {day} des Monats ({dayPct} %)",
+  "lifeTextFinBudgetSpentPct": "{pct} % ausgegeben · Tag {day} des Monats ({dayPct} %)",
   "lifeTextFinBudgetOverText": "{cat} liegt {amount} über dem Budget.",
   "lifeTextFinNoBudgets": "Noch keine Budgets.",
   "lifeTextFinMethodFlat": "Feste Limits",
@@ -7231,8 +7231,8 @@
   "lifeTextFinAllAssigned": "Alle Einnahmen sind verteilt.",
   "lifeTextFinUnassigned": "Nicht verteilt: {amount}",
   "lifeTextFinOverAssigned": "Um {amount} zu viel verteilt",
-  "lifeTextFinOverPctLine": "↑ {pct} % · {amount} drüber",
-  "lifeTextFinPctLine": "{pct} %",
+  "lifeTextFinOverPctLine": "↑ {pct} % · {amount} drüber",
+  "lifeTextFinPctLine": "{pct} %",
   "lifeTextFinWeekShort": "W{n}",
   "lifeTextFinTopMerchants": "Meiste",
   "lifeTextFinPurchases": "{n, plural, =1{1 Kauf} other{{n} Käufe}}",
@@ -7615,7 +7615,7 @@
   "stripUnitCups": "{count, plural, =1{1 Tasse} other{{count} Tassen}}",
   "stripUnitMood": "{value} von 5",
   "stripUnitBpm": "{value} S/min",
-  "stripUnitPercent": "{value} %",
+  "stripUnitPercent": "{value} %",
   "stripUnitShares": "{count, plural, =1{1 Stück} other{{count} Stück}}",
   "stripEntityKindPerson": "Person",
   "stripEntityKindAccount": "Konto",

@@ -38,7 +38,7 @@
       }
     }
   },
-  "todaySleepComputationExplanation": "مقاييس النوم — طريقة الحساب\n\n1) الوقت في السرير (TIB)\n   = وقت الاستيقاظ − وقت النوم\n   = {wakeTime} − {bedTime}\n   = {tibMinutes} دقيقة  ({tibHours} ساعة)\n\n2) إجمالي وقت النوم (TST)\n   = TIB − SOL − WASO\n   = {tibMinutes} − {solMinutes} − {wasoMinutes}\n   = {tstMinutes} دقيقة  ({tstHours} ساعة)\n\n3) كفاءة النوم (SE%)\n   = (TST / TIB) × 100\n   = ({tstMinutes} / {tibMinutes}) × 100\n   = {efficiencyPercent}%\n\nالتعريفات\n  SOL  = مدة الاستغراق في النوم\n  WASO = وقت اليقظة بعد بدء النوم (مدة الاستيقاظ ليلًا)\n\nالمرجع: Buysse et al. PSQI 1989; AASM Standards\n",
+  "todaySleepComputationExplanation": "مقاييس النوم — طريقة الحساب\n\n1) الوقت في السرير (TIB)\n   = وقت الاستيقاظ − وقت النوم\n   = {wakeTime} − {bedTime}\n   = {tibMinutes} دقيقة  ({tibHours} ساعة)\n\n2) إجمالي وقت النوم (TST)\n   = TIB − SOL − WASO\n   = {tibMinutes} − {solMinutes} − {wasoMinutes}\n   = {tstMinutes} دقيقة  ({tstHours} ساعة)\n\n3) كفاءة النوم (SE%)\n   = (TST / TIB) × 100\n   = ({tstMinutes} / {tibMinutes}) × 100\n   = {efficiencyPercent}٪\n\nالتعريفات\n  SOL  = مدة الاستغراق في النوم\n  WASO = وقت اليقظة بعد بدء النوم (مدة الاستيقاظ ليلًا)\n\nالمرجع: Buysse et al. PSQI 1989; AASM Standards\n",
   "@todaySleepComputationExplanation": {
     "description": "Sleep-screen calculation explanation; retain existing equations and citation, localize presentation only.",
     "placeholders": {
@@ -865,7 +865,7 @@
   "saglikStringsLastRecordOf": "آخر سجل · {month}/{day}",
   "saglikStringsSleepEfficiency": "الكفاءة",
   "saglikStringsSleepEmpty": "لا سجلات نوم بعد. يمكنك إخبار الدردشة.",
-  "saglikStringsSleepInsightBelow": "متوسط نومك في هذه الفترة أقل من هدفك بنسبة {pct}%.",
+  "saglikStringsSleepInsightBelow": "متوسط نومك في هذه الفترة أقل من هدفك بنسبة {pct}٪.",
   "saglikStringsSleepInsightMeets": "متوسط {nights} ليالٍ مسجلة يساوي هدفك أو يزيد عليه.",
   "saglikStringsHourUnit": "س",
   "saglikStringsMinUnit": "د",
@@ -885,14 +885,14 @@
   "saglikStringsCardioEmpty": "لا خطة كارديو لهذا اليوم.",
   "saglikStringsStretchEmpty": "لا خطة إطالة لهذا اليوم.",
   "saglikStringsDone": "تم",
-  "educationTaskDetailHistoryProgress": "{percent}% · تمت الدراسة لمدة {minutes} دقيقة",
+  "educationTaskDetailHistoryProgress": "{percent}٪ · تمت الدراسة لمدة {minutes} دقيقة",
   "@educationTaskDetailHistoryProgress": {
     "placeholders": {
       "percent": {},
       "minutes": {}
     }
   },
-  "educationTaskDetailSnackSaved": "{minutes} دقيقة · تم حفظ {percent}%",
+  "educationTaskDetailSnackSaved": "{minutes} دقيقة · تم حفظ {percent}٪",
   "@educationTaskDetailSnackSaved": {
     "placeholders": {
       "minutes": {},
@@ -927,7 +927,7 @@
   "educationTrackerDetailForecast": "توقّع طويل الأمد",
   "educationTrackerDetailForecastLocked": "بوتيرتك الحالية (متوسط 140 دقيقة أسبوعيًا)، ستصل إلى نحو 78% من هدفك السنوي.",
   "educationTrackerDetailAdaptiveSuggestion": "اقتراح هدف متكيّف",
-  "educationTrackerDetailCrushingGoal": "تتجاوز هدفك الأسبوعي بقوة ({percent}%)! هل نرفعه بنسبة 10%؟",
+  "educationTrackerDetailCrushingGoal": "تتجاوز هدفك الأسبوعي بقوة ({percent}٪)! هل نرفعه بنسبة 10٪؟",
   "@educationTrackerDetailCrushingGoal": {
     "placeholders": {
       "percent": {}
@@ -947,7 +947,7 @@
       "hours": {}
     }
   },
-  "educationWeeklyReviewGoalsCompleted": "أكملت {score}% من أهدافك هذا الأسبوع.",
+  "educationWeeklyReviewGoalsCompleted": "أكملت {score}٪ من أهدافك هذا الأسبوع.",
   "@educationWeeklyReviewGoalsCompleted": {
     "placeholders": {
       "score": {}
@@ -1213,7 +1213,7 @@
   "healthStringsHealthTitle": "الصحة",
   "healthStringsHealthReadiness": "الجاهزية · اليوم",
   "healthStringsHealthOutOf100": "/ 100",
-  "healthStringsHealthConfidence": "الثقة {pct}%",
+  "healthStringsHealthConfidence": "الثقة {pct}٪",
   "healthStringsHealthNoScore": "لا نتيجة بعد. تُحسب مع تراكم البيانات.",
   "healthStringsAreaTraining": "التمرين",
   "healthStringsAreaTrainingSub": "الجلسات وتركيب الجسم",
@@ -1296,7 +1296,7 @@
   "healthWellnessScoreTitle": "درجة العافية",
   "healthDailyReadinessSubtitle": "الاستعداد اليومي",
   "healthTotalWellness": "العافية الإجمالية",
-  "healthLowConfidenceWarning": "ثقة منخفضة ({percent}%). بعض البيانات مفقود (النوم أو HRV أو النشاط).",
+  "healthLowConfidenceWarning": "ثقة منخفضة ({percent}٪). بعض البيانات مفقود (النوم أو HRV أو النشاط).",
   "@healthLowConfidenceWarning": {
     "placeholders": {
       "percent": {}
@@ -1311,7 +1311,7 @@
       "end": {}
     }
   },
-  "healthScoreConfidencePct": "الثقة {percent}%",
+  "healthScoreConfidencePct": "الثقة {percent}٪",
   "@healthScoreConfidencePct": {
     "placeholders": {
       "percent": {}
@@ -1326,7 +1326,7 @@
   "healthDimCardio": "صحة القلب والأيض",
   "healthHowTitle": "كيفية حساب هذه الدرجة",
   "healthHowShrinkage": "يُحدَّد لكل مجال مستوى ثقة بحسب مقدار البيانات التي سجّلتها. تُقرَّب المجالات منخفضة الثقة من الدرجة المحايدة 70 ويُمنَح لها وزن أقل؛ فلا توحي البيانات الشحيحة بدرجة قوية زائفة.",
-  "healthHowWeightConf": "الوزن النسبي {weight}% · الثقة {confidence}%",
+  "healthHowWeightConf": "الوزن النسبي {weight}٪ · الثقة {confidence}٪",
   "@healthHowWeightConf": {
     "placeholders": {
       "weight": {},
@@ -1351,7 +1351,7 @@
       "delta": {}
     }
   },
-  "healthHowDataQuality": "تتوافر بيانات كافية في {active} من {total} مجالًا · متوسط الثقة {percent}%",
+  "healthHowDataQuality": "تتوافر بيانات كافية في {active} من {total} مجالًا · متوسط الثقة {percent}٪",
   "@healthHowDataQuality": {
     "placeholders": {
       "active": {},
@@ -2757,7 +2757,7 @@
       "title": {}
     }
   },
-  "financeBudgetOverLimit": "{percent}% · تم تجاوز الحد",
+  "financeBudgetOverLimit": "{percent}٪ · تم تجاوز الحد",
   "@financeBudgetOverLimit": {
     "placeholders": {
       "percent": {}
@@ -2879,7 +2879,7 @@
       "days": {}
     }
   },
-  "programsGraduationSummary": "اكتمل مسارك في «{programName}». أنجزت {completed}/{total} يومًا (انتظام {consistency}%){missedSuffix}.",
+  "programsGraduationSummary": "اكتمل مسارك في «{programName}». أنجزت {completed}/{total} يومًا (انتظام {consistency}٪){missedSuffix}.",
   "@programsGraduationSummary": {
     "placeholders": {
       "programName": {},
@@ -3605,7 +3605,7 @@
   "pw2PriceCaptionYearly": "{price}/سنة · يتجدّد تلقائيًا · الإلغاء في أي وقت",
   "pw2PeriodMonthly": "شهري",
   "pw2PeriodYearly": "سنوي",
-  "pw2YearlySavings": "وفّر {percent}%",
+  "pw2YearlySavings": "وفّر {percent}٪",
   "pw2YearlyTrialNote": "تنطبق التجربة المجانية على الخطط الشهرية؛ وتبدأ الخطة السنوية فورًا.",
   "pw2NoTrialNote": "لا تتوافر تجربة لهذا المنتج؛ لكن الخطة المجانية كاملة وغير محدودة دائمًا. جرّبها أولًا إن أردت.",
   "pw2StoreFailMsg": "تعذّر الوصول إلى المتجر. لم تُحمَّل الأسعار؛ تحقّق من اتصالك.",
@@ -3821,7 +3821,7 @@
       }
     }
   },
-  "weeklyValuePercent": "{pct}%",
+  "weeklyValuePercent": "{pct}٪",
   "@weeklyValuePercent": {
     "placeholders": {
       "pct": {
@@ -4867,7 +4867,7 @@
       }
     }
   },
-  "financeBudgetConsumedPct": "استُخدم {percent}%",
+  "financeBudgetConsumedPct": "استُخدم {percent}٪",
   "@financeBudgetConsumedPct": {
     "placeholders": {
       "percent": {
@@ -5038,7 +5038,7 @@
   "dosedTagAdd": "إضافة",
   "aiConfirmReviewTitle": "مراجعة نتائج الذكاء الاصطناعي",
   "aiConfirmActionsTitle": "تأكيد الإجراءات",
-  "aiConfirmConfidence": "الثقة: {percent}%",
+  "aiConfirmConfidence": "الثقة: {percent}٪",
   "@aiConfirmConfidence": {
     "placeholders": {
       "percent": {
@@ -5191,7 +5191,7 @@
   "healthInsightSleepDebtStep2": "حافظ على جدول نوم ثابت",
   "healthInsightSleepDebtStep3": "قلّل وقت الشاشة خلال الساعة السابقة للنوم",
   "healthInsightLoadSpikeTitle": "ارتفاع مفاجئ في الحِمل التدريبي",
-  "healthInsightLoadSpikeReason": "زاد حِملك التدريبي الأسبوعي بنسبة {percent}% مقارنة بالأسبوع الماضي. قد تزيد الزيادة السريعة في الحِمل خطر الإصابة.",
+  "healthInsightLoadSpikeReason": "زاد حِملك التدريبي الأسبوعي بنسبة {percent}٪ مقارنة بالأسبوع الماضي. قد تزيد الزيادة السريعة في الحِمل خطر الإصابة.",
   "@healthInsightLoadSpikeReason": {
     "placeholders": {
       "percent": {
@@ -5828,7 +5828,7 @@
   "courseTypeOnline": "عبر الإنترنت",
   "courseTypeSelfStudy": "تعلّم ذاتي",
   "courseTypeBook": "كتاب",
-  "coursesProgressPct": "{pct}%",
+  "coursesProgressPct": "{pct}٪",
   "@coursesProgressPct": {
     "placeholders": {
       "pct": {
@@ -6325,7 +6325,7 @@
   "lifeStringsToday": "اليوم",
   "lifeStringsGoalsLabel": "أهداف اليوم",
   "lifeStringsSearch": "بحث",
-  "lifeStringsTasksProgress": "المهام المنجزة {pct}%",
+  "lifeStringsTasksProgress": "المهام المنجزة {pct}٪",
   "lifeStringsTasksName": "المهام اليومية",
   "lifeStringsWaterName": "الماء",
   "lifeStringsCaloriesIn": "السعرات المتناولة",
