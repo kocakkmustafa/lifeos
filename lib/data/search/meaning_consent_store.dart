@@ -12,7 +12,8 @@ import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/personal_meta_box.dart';
 
 /// Personal meta key. Value: `{'v': <text version>, 'granted': bool,
-/// 'at': <ISO time>}`.
+/// 'at': <ISO time>, 'forget': bool}`; `forget` is true while the service
+/// has not confirmed the deletion asked for by a withdrawal.
 const String meaningConsentKey = 'meaning_consent';
 
 /// Version of the consent text shown now. A consent given to another
@@ -55,22 +56,62 @@ class MeaningConsentStore {
     }
   }
 
-  Future<void> grant({required String scope}) => _set(true, scope);
+  /// True while the service has not confirmed the deletion asked for by a
+  /// withdrawal of the account of [scope]. Never throws.
+  bool forgetPending({required String scope}) {
+    if (scope == ScopeService.guestScope) return false;
+    try {
+      if (!isOpen()) return false;
+      final v = read(scope: scope)[meaningConsentKey];
+      return v is Map && v['forget'] == true;
+    } catch (_) {
+      return false;
+    }
+  }
 
-  Future<void> withdraw({required String scope}) => _set(false, scope);
+  /// Stores the consent of now. A deletion still owed by the service stays
+  /// marked.
+  Future<void> grant({required String scope}) =>
+      _set(scope, granted: true, forget: forgetPending(scope: scope));
 
-  Future<void> _set(bool value, String scope) async {
+  /// Stores the withdrawal, with the deletion at the service marked as owed
+  /// until [forgotten] is called: a stop in between does not lose it.
+  Future<void> withdraw({required String scope}) =>
+      _set(scope, granted: false, forget: true);
+
+  /// The service confirmed the deletion for the account of [scope].
+  Future<void> forgotten({required String scope}) async {
+    final v = _value(scope);
+    if (v == null || v['forget'] != true) return;
+    await _write(scope, {...v, 'forget': false});
+  }
+
+  Map<String, dynamic>? _value(String scope) {
+    try {
+      final v = read(scope: scope)[meaningConsentKey];
+      return v is Map ? Map<String, dynamic>.from(v) : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> _set(
+    String scope, {
+    required bool granted,
+    required bool forget,
+  }) => _write(scope, {
+    'v': meaningConsentVersion,
+    'granted': granted,
+    'at': clock().toUtc().toIso8601String(),
+    'forget': forget,
+  });
+
+  Future<void> _write(String scope, Map<String, dynamic> value) async {
     if (scope == ScopeService.guestScope) {
       throw StateError('The guest has no meaning consent.');
     }
     // [PersonalMetaBox.write] opens the box itself, and throws without the
     // data key (nothing written).
-    await write({
-      meaningConsentKey: {
-        'v': meaningConsentVersion,
-        'granted': value,
-        'at': clock().toUtc().toIso8601String(),
-      },
-    }, scope: scope);
+    await write({meaningConsentKey: value}, scope: scope);
   }
 }

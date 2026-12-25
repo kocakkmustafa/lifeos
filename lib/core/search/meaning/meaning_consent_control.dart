@@ -8,7 +8,8 @@ enum MeaningConsentOutcome {
   done,
 
   /// Withdrawn on the phone; the service has not confirmed the deletion
-  /// yet, it is asked again at the next [MeaningConsentControl.retryForget].
+  /// yet. It stays marked in the store and is asked again by
+  /// [MeaningConsentControl.retryForget].
   forgetPending,
 
   /// Nothing was stored; the state is as before.
@@ -25,6 +26,8 @@ class MeaningConsentControl {
     required this.isGranted,
     required this.store,
     required this.deleteMeaning,
+    required this.forgetPending,
+    required this.forgotten,
   });
 
   final MeaningProvider provider;
@@ -38,7 +41,11 @@ class MeaningConsentControl {
   /// Throws the meaning part of the search index away.
   final void Function() deleteMeaning;
 
-  final Set<String> _forgetPending = {};
+  /// Whether the service still owes the deletion for the owner of the scope.
+  final bool Function(String scope) forgetPending;
+
+  /// Clears that mark once the service confirmed the deletion.
+  final Future<void> Function(String scope) forgotten;
 
   /// The guest cannot give it: a deletion at the service needs an account.
   bool get canAsk => ScopeService.currentScope() != ScopeService.guestScope;
@@ -59,7 +66,6 @@ class MeaningConsentControl {
   Future<MeaningConsentOutcome> withdraw() async {
     final scope = ScopeService.currentScope();
     if (scope == ScopeService.guestScope) return MeaningConsentOutcome.failed;
-    final account = RecordErasureHook.ownerRefOfScope(scope);
     try {
       await store(scope, false);
     } catch (_) {
@@ -68,26 +74,30 @@ class MeaningConsentControl {
       return MeaningConsentOutcome.failed;
     }
     deleteMeaning();
-    return await _forget(account)
+    return await _forget(scope)
         ? MeaningConsentOutcome.done
         : MeaningConsentOutcome.forgetPending;
   }
 
-  /// Asks the service again for the deletions it did not confirm.
+  /// Asks the service again for a deletion of the signed-in account it did
+  /// not confirm (the consent section calls it when it opens).
   Future<void> retryForget() async {
-    for (final account in _forgetPending.toList()) {
-      await _forget(account);
-    }
+    final scope = ScopeService.currentScope();
+    if (scope == ScopeService.guestScope || !forgetPending(scope)) return;
+    await _forget(scope);
   }
 
-  Future<bool> _forget(String account) async {
+  Future<bool> _forget(String scope) async {
     try {
-      await provider.forget(account);
-      _forgetPending.remove(account);
-      return true;
+      await provider.forget(RecordErasureHook.ownerRefOfScope(scope));
     } catch (_) {
-      _forgetPending.add(account);
       return false;
     }
+    try {
+      await forgotten(scope);
+    } catch (_) {
+      // Asked again later; a second deletion does no harm.
+    }
+    return true;
   }
 }

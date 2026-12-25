@@ -147,7 +147,7 @@ void main() {
     expect(await control.withdraw(), MeaningConsentOutcome.done);
     expect(
       PersonalMetaBox.read(scope: 'a')[meaningConsentKey],
-      containsPair('granted', false),
+      allOf(containsPair('granted', false), containsPair('forget', false)),
     );
     expect(index.debugMeaning!.debugVectorCount, 0);
     expect(index.debugMeaning!.debugQueryCount, 0);

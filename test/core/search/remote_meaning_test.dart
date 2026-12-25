@@ -62,6 +62,7 @@ void main() {
   late SearchIndex index;
   late _Held provider;
   late Map<String, bool> consent;
+  late Set<String> owed;
 
   Future<void> add(String id, String owner, Map<String, Object?> payload) =>
       db
@@ -100,9 +101,13 @@ void main() {
     provider: provider,
     isGranted: (scope) =>
         consent[RecordErasureHook.ownerRefOfScope(scope)] ?? false,
-    store: (scope, granted) async =>
-        consent[RecordErasureHook.ownerRefOfScope(scope)] = granted,
+    store: (scope, granted) async {
+      consent[RecordErasureHook.ownerRefOfScope(scope)] = granted;
+      if (!granted) owed.add(scope);
+    },
     deleteMeaning: () => index.deleteMeaning(),
+    forgetPending: owed.contains,
+    forgotten: (scope) async => owed.remove(scope),
   );
 
   Future<List<String>> search(String raw, {String owner = 'acct:a'}) async => [
@@ -129,6 +134,7 @@ void main() {
     source = DatabaseSearchRecordSource(db);
     provider = _Held();
     consent = {};
+    owed = {};
     index = SearchIndex(
       source,
       activeOwner: RecordErasureHook.currentOwnerRef,
@@ -239,10 +245,17 @@ void main() {
     final c = control();
     expect(await c.withdraw(), MeaningConsentOutcome.forgetPending);
     expect(consent['acct:a'], isFalse);
+    expect(owed, {'a'});
     expect(provider.inner.forgotten, isEmpty);
+    // Another account opens the section: A's deletion is not asked for it.
+    ScopeService.setCurrentUserId('b');
     provider.failForget = false;
     await c.retryForget();
+    expect(provider.inner.forgotten, isEmpty);
+    ScopeService.setCurrentUserId('a');
+    await c.retryForget();
     expect(provider.inner.forgotten, {'acct:a'});
+    expect(owed, isEmpty);
   });
 
   test('a withdrawal that cannot be stored still drops the vectors', () async {
@@ -253,6 +266,8 @@ void main() {
       isGranted: (_) => true,
       store: (_, _) async => throw StateError('closed'),
       deleteMeaning: () => index.deleteMeaning(),
+      forgetPending: (_) => false,
+      forgotten: (_) async {},
     );
     expect(await c.withdraw(), MeaningConsentOutcome.failed);
     expect(index.debugMeaning!.debugVectorCount, 0);
@@ -290,9 +305,26 @@ void main() {
         'v': meaningConsentVersion,
         'granted': true,
         'at': '2026-12-25T08:00:00.000Z',
+        'forget': false,
       });
       await s.withdraw(scope: 'a');
       expect(s.granted(scope: 'a'), isFalse);
+    });
+
+    test('a withdrawal marks the deletion owed until confirmed', () async {
+      final s = store();
+      await s.grant(scope: 'a');
+      expect(s.forgetPending(scope: 'a'), isFalse);
+      await s.withdraw(scope: 'a');
+      expect(s.forgetPending(scope: 'a'), isTrue);
+      expect(s.forgetPending(scope: 'b'), isFalse);
+      // Given again before the service confirmed: still owed.
+      await s.grant(scope: 'a');
+      expect(s.granted(scope: 'a'), isTrue);
+      expect(s.forgetPending(scope: 'a'), isTrue);
+      await s.forgotten(scope: 'a');
+      expect(s.forgetPending(scope: 'a'), isFalse);
+      expect(s.granted(scope: 'a'), isTrue);
     });
 
     test('a consent to an older text does not count', () {

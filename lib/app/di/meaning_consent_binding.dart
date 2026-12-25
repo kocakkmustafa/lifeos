@@ -20,5 +20,7 @@ final meaningConsentControlProvider = Provider<MeaningConsentControl?>((ref) {
         ? consent.grant(scope: scope)
         : consent.withdraw(scope: scope),
     deleteMeaning: () => ref.read(searchIndexProvider).deleteMeaning(),
+    forgetPending: (scope) => consent.forgetPending(scope: scope),
+    forgotten: (scope) => consent.forgotten(scope: scope),
   );
 });
