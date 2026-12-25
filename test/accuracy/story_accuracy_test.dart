@@ -181,6 +181,39 @@ String _buildTable(
       'Cell: found / expected, `+n` = proposals of that kind that '
       'were not expected, `·` = no sample.',
     )
+    ..writeln()
+    ..writeln('## Notes on the sets')
+    ..writeln()
+    ..writeln(
+      '- v1 (tr, en) stays as measured with its three debatable '
+      'expectations: a future deposit expects nothing (v2: a task), a '
+      'correction ("not 6") expects an expense (v2: nothing new). So '
+      '`expense | mixed` and `task | mixed` of tr and en are not read with the '
+      'same rule as the twelve other languages.',
+    )
+    ..writeln(
+      '- v2 settles them: the future deposit is a task, a correction '
+      'proposes nothing new, and a sentence that calls itself a "plan" with a '
+      'target is a tracker_plan while a repeated habit without that word '
+      'is a routine. The `life_plan-2` samples ("study plan: learn Italian") '
+      'use the word plan too, so a tracker_plan reading of them is arguable; '
+      'they stay as written (frozen) and count as failures where it happens.',
+    )
+    ..writeln(
+      '- Known weak wording in v2, left as written: pl-multi-2 ("zważyłem"), '
+      'hi-study-1 (gender of "पढ़ी"), hi-tracker_plan-1 ("पढ़ाई" reads as '
+      'study), ja-finance_asset-2 (counter of bitcoin), ja-tracker_plan-2 '
+      '("毎日プラン"). The sentences were read by us only, never by a native '
+      'speaker.',
+    )
+    ..writeln(
+      '- The 95 % intervals treat every proposal as independent; proposals '
+      'of one sentence are not, so the true range may be wider.',
+    )
+    ..writeln(
+      '- life_plan and life_plan_progress have samples only in the twelve '
+      'languages of v2; tr and en have none yet.',
+    )
     ..writeln();
   final head = '| kind | path | ${_languages.join(' | ')} |';
   final rule = '|---|---|${List.filled(_languages.length, '---').join('|')}|';
@@ -378,7 +411,32 @@ void main() {
     );
   });
 
-  test('the table is equal on three different days (no hidden wall clock)', () {
+  test('the story path reads the wall clock only as a default', () {
+    // Every `DateTime.now()` of the files the runner goes through must be the
+    // fallback of an argument (`now ?? DateTime.now()`); a new bare read
+    // would make a dated sample flip on some day.
+    for (final path in const [
+      'lib/domain/routing/message_router.dart',
+      'lib/domain/story/story_pipeline.dart',
+      'lib/domain/model_check/model_answer_sources.dart',
+      'lib/domain/capture/capture_candidate_parser.dart',
+      'lib/domain/capture/capture_candidate_days.dart',
+      'lib/domain/compute/quick_capture_parser.dart',
+      'lib/application/story/kinds/expense_kind.dart',
+      'lib/application/story/kinds/measure_kind.dart',
+    ]) {
+      for (final (i, line) in File(path).readAsLinesSync().indexed) {
+        if (!line.contains('DateTime.now()')) continue;
+        expect(
+          line.contains('?? DateTime.now()'),
+          isTrue,
+          reason: '$path:${i + 1} reads the wall clock',
+        );
+      }
+    }
+  });
+
+  test('the table does not depend on the day the samples are read on', () {
     final kinds = allListedKinds();
     final ids = [for (final k in kinds) k.id];
     final wordless = {

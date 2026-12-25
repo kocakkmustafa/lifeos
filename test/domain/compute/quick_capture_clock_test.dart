@@ -1,6 +1,8 @@
 // L2-090: the day the text was written is passed in; the wall clock is only
 // the default.
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lifeos/domain/capture/capture_candidate_days.dart';
+import 'package:lifeos/domain/capture/capture_candidate_parser.dart';
 import 'package:lifeos/domain/compute/quick_capture_parser.dart';
 import 'package:lifeos/domain/routing/message_router.dart';
 
@@ -22,26 +24,46 @@ void main() {
     expect(other.confident, isFalse, reason: 'another day than today');
   });
 
-  test('parseQuickCapture hands the day on to every segment', () {
-    final a = parseQuickCapture(
+  test('parseQuickCapture takes the day and reads the same entry', () {
+    final q = parseQuickCapture(
       text,
       languageCode: 'tr',
       now: DateTime(2026, 11, 3, 12),
-    );
-    expect(a, hasLength(1));
-    expect(a.single.amount, 50);
+    ).single;
+    expect(q.type, CaptureType.expense);
+    expect(q.amount, 50);
   });
 
-  test('the default is the wall clock: no day given reads like today', () {
-    final today = DateTime.now();
-    final a = parseCaptureSegment('dün 50 lira kahve', languageCode: 'tr');
-    final b = parseCaptureSegment(
-      'dün 50 lira kahve',
+  test('the default is the wall clock: today named reads as today', () {
+    const months = [
+      'Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', //
+      'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık',
+    ];
+    final d = DateTime.now();
+    final todayText = "${d.day} ${months[d.month - 1]}'da market 50 lira";
+    final byDefault = parseCaptureSegment(todayText, languageCode: 'tr');
+    final other = parseCaptureSegment(
+      todayText,
       languageCode: 'tr',
-      now: today,
+      now: d.subtract(const Duration(days: 40)),
     );
-    expect(a.type, b.type);
-    expect(a.confident, b.confident);
+    expect(byDefault.confident, isTrue);
+    expect(other.confident, isFalse);
+  });
+
+  test('the amount check reads the day given too', () {
+    final cands = parseCaptureCandidates(
+      text,
+      now: DateTime(2026, 11, 3, 12),
+      dayFirst: true,
+      languageCode: 'tr',
+    );
+    expect(cands, isNotEmpty);
+    final c = cands.first;
+    expect(
+      captureAmountSure(c, languageCode: 'tr', now: DateTime(2026, 11, 3, 12)),
+      isTrue,
+    );
   });
 
   test('routing takes the day too and keeps its answer', () {

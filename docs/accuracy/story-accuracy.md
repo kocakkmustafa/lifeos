@@ -6,6 +6,14 @@ These are made-up sentences written by us, not the people-made set of roadmap 4.
 
 Cell: found / expected, `+n` = proposals of that kind that were not expected, `·` = no sample.
 
+## Notes on the sets
+
+- v1 (tr, en) stays as measured with its three debatable expectations: a future deposit expects nothing (v2: a task), a correction ("not 6") expects an expense (v2: nothing new). So `expense | mixed` and `task | mixed` of tr and en are not read with the same rule as the twelve other languages.
+- v2 settles them: the future deposit is a task, a correction proposes nothing new, and a sentence that calls itself a "plan" with a target is a tracker_plan while a repeated habit without that word is a routine. The `life_plan-2` samples ("study plan: learn Italian") use the word plan too, so a tracker_plan reading of them is arguable; they stay as written (frozen) and count as failures where it happens.
+- Known weak wording in v2, left as written: pl-multi-2 ("zważyłem"), hi-study-1 (gender of "पढ़ी"), hi-tracker_plan-1 ("पढ़ाई" reads as study), ja-finance_asset-2 (counter of bitcoin), ja-tracker_plan-2 ("毎日プラン"). The sentences were read by us only, never by a native speaker.
+- The 95 % intervals treat every proposal as independent; proposals of one sentence are not, so the true range may be wider.
+- life_plan and life_plan_progress have samples only in the twelve languages of v2; tr and en have none yet.
+
 ## Kinds in the join
 
 | kind | path | tr | en | es | pt-BR | de | fr | ja | ar | it | ko | id | pl | hi | zh-Hans |
