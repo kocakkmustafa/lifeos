@@ -539,6 +539,22 @@ void main() {
       final r = await running;
       expect(r.cancelled, isTrue);
       expect(port.readTypes, isEmpty);
+
+      // Another account while the sheet is open: nothing is read for the
+      // first one.
+      var who = owner;
+      final other = switchOn(who: () => who);
+      port
+        ..asked = 0
+        ..holdAsk = Completer<void>();
+      final switching = other.connect('healthkit');
+      for (var i = 0; i < 2000 && port.asked == 0; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 1));
+      }
+      who = 'acct:other';
+      port.holdAsk!.complete();
+      expect((await switching).cancelled, isTrue);
+      expect(port.readTypes, isEmpty);
     },
   );
 
