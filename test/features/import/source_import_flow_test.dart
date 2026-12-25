@@ -443,7 +443,7 @@ void main() {
         name: 'notes.csv',
       ),
     );
-    await tester.tap(find.byKey(ValueKey('src-ask-$kDaylioSourceId')));
+    await tester.tap(find.byKey(const ValueKey('src-ask-$kDaylioSourceId')));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('src-failed')), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('src-close')));
@@ -463,7 +463,7 @@ void main() {
         name: 'notes.csv',
       ),
     );
-    await tester.tap(find.byKey(ValueKey('src-ask-$kDaylioSourceId')));
+    await tester.tap(find.byKey(const ValueKey('src-ask-$kDaylioSourceId')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('src-save')));
     await tester.pumpAndSettle();
