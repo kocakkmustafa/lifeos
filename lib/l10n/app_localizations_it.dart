@@ -7237,8 +7237,9 @@ class AppLocalizationsIt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       habitCount,
       locale: localeName,
-      other: '$habitCount abitudini attive · serie di $streak giorni',
-      one: '1 abitudine attiva · serie di $streak giorni',
+      other:
+          '$habitCount abitudini attive · serie di $streak giorni con registrazioni',
+      one: '1 abitudine attiva · serie di $streak giorni con registrazioni',
     );
     return '$_temp0';
   }

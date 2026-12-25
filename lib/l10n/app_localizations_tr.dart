@@ -7130,7 +7130,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String lifeDashboardGoalsStreak(num habitCount, Object streak) {
-    return '$habitCount aktif alışkanlık · $streak günlük seri';
+    return '$habitCount aktif alışkanlık · $streak günlük kayıt serisi';
   }
 
   @override

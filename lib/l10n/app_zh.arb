@@ -4105,7 +4105,7 @@
   "categoriesValueWithUnit": "数值（{unit}）",
   "educationTrackerTitle": "教育 · {title}",
   "financeBudgetOverLimit": "{percent}% · 已超出限额",
-  "lifeDashboardGoalsStreak": "{habitCount, plural, one{1 个习惯进行中 · 连续 {streak} 天} other{{habitCount} 个习惯进行中 · 连续 {streak} 天}}",
+  "lifeDashboardGoalsStreak": "{habitCount, plural, one{1 个习惯进行中 · 连续 {streak} 天有记录} other{{habitCount} 个习惯进行中 · 连续 {streak} 天有记录}}",
   "lifeHabitsTodayCompleted": "今天已完成 {completed}/{total}",
   "lifeQpWeeksLeft": "还剩 {weeks} 周",
   "lifeQpPriority": "优先级 {priority}",

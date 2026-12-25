@@ -6910,8 +6910,8 @@ class AppLocalizationsZh extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       habitCount,
       locale: localeName,
-      other: '$habitCount 个习惯进行中 · 连续 $streak 天',
-      one: '1 个习惯进行中 · 连续 $streak 天',
+      other: '$habitCount 个习惯进行中 · 连续 $streak 天有记录',
+      one: '1 个习惯进行中 · 连续 $streak 天有记录',
     );
     return '$_temp0';
   }
@@ -25480,8 +25480,8 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
     String _temp0 = intl.Intl.pluralLogic(
       habitCount,
       locale: localeName,
-      other: '$habitCount 个习惯进行中 · 连续 $streak 天',
-      one: '1 个习惯进行中 · 连续 $streak 天',
+      other: '$habitCount 个习惯进行中 · 连续 $streak 天有记录',
+      one: '1 个习惯进行中 · 连续 $streak 天有记录',
     );
     return '$_temp0';
   }

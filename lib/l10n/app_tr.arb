@@ -2760,7 +2760,7 @@
       "percent": {}
     }
   },
-  "lifeDashboardGoalsStreak": "{habitCount} aktif alışkanlık · {streak} günlük seri",
+  "lifeDashboardGoalsStreak": "{habitCount} aktif alışkanlık · {streak} günlük kayıt serisi",
   "@lifeDashboardGoalsStreak": {
     "placeholders": {
       "habitCount": {

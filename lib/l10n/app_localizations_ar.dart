@@ -7148,12 +7148,12 @@ class AppLocalizationsAr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       habitCount,
       locale: localeName,
-      other: '$habitCount عادة نشطة · سلسلة استمرار $streak يومًا',
-      many: '$habitCount عادة نشطة · سلسلة استمرار $streak يومًا',
-      few: '$habitCount عادات نشطة · سلسلة استمرار $streak يومًا',
-      two: 'عادتان نشطتان · سلسلة استمرار $streak يومًا',
-      one: 'عادة واحدة نشطة · سلسلة استمرار $streak يومًا',
-      zero: 'لا عادات نشطة · سلسلة استمرار $streak يومًا',
+      other: '$habitCount عادة نشطة · سلسلة تسجيل $streak يومًا',
+      many: '$habitCount عادة نشطة · سلسلة تسجيل $streak يومًا',
+      few: '$habitCount عادات نشطة · سلسلة تسجيل $streak يومًا',
+      two: 'عادتان نشطتان · سلسلة تسجيل $streak يومًا',
+      one: 'عادة واحدة نشطة · سلسلة تسجيل $streak يومًا',
+      zero: 'لا عادات نشطة · سلسلة تسجيل $streak يومًا',
     );
     return '$_temp0';
   }

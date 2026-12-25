@@ -6972,8 +6972,8 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       habitCount,
       locale: localeName,
-      other: '習慣$habitCount件を実施中 · $streak日継続',
-      one: '習慣1件を実施中 · $streak日継続',
+      other: '習慣$habitCount件を実施中 · 記録$streak日連続',
+      one: '習慣1件を実施中 · 記録$streak日連続',
     );
     return '$_temp0';
   }

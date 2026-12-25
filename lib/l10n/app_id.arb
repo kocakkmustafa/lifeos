@@ -2763,7 +2763,7 @@
       "percent": {}
     }
   },
-  "lifeDashboardGoalsStreak": "{habitCount, plural, one{1 kebiasaan aktif · rentetan {streak} hari} other{{habitCount} kebiasaan aktif · rentetan {streak} hari}}",
+  "lifeDashboardGoalsStreak": "{habitCount, plural, one{1 kebiasaan aktif · rentetan {streak} hari dengan catatan} other{{habitCount} kebiasaan aktif · rentetan {streak} hari dengan catatan}}",
   "@lifeDashboardGoalsStreak": {
     "placeholders": {
       "habitCount": {},

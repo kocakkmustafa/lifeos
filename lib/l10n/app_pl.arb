@@ -4106,7 +4106,7 @@
   "categoriesValueWithUnit": "Wartość ({unit})",
   "educationTrackerTitle": "Edukacja · {title}",
   "financeBudgetOverLimit": "{percent}% · przekroczony limit",
-  "lifeDashboardGoalsStreak": "{habitCount, plural, one{1 aktywny nawyk · seria: {streak} dni} few{{habitCount} aktywne nawyki · seria: {streak} dni} many{{habitCount} aktywnych nawyków · seria: {streak} dni} other{{habitCount} aktywnego nawyku · seria: {streak} dni}}",
+  "lifeDashboardGoalsStreak": "{habitCount, plural, one{1 aktywny nawyk · seria: {streak} dni z wpisami} few{{habitCount} aktywne nawyki · seria: {streak} dni z wpisami} many{{habitCount} aktywnych nawyków · seria: {streak} dni z wpisami} other{{habitCount} aktywnego nawyku · seria: {streak} dni z wpisami}}",
   "lifeHabitsTodayCompleted": "Dzisiaj ukończono {completed}/{total}",
   "lifeQpWeeksLeft": "Pozostałe tygodnie: {weeks}",
   "lifeQpPriority": "Priorytet {priority}",
