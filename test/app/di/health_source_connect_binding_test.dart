@@ -9,6 +9,7 @@
 // writes nothing twice, a refused source saves nothing and the chat stays
 // open. The platform package cannot run in a test: a fake port stands in
 // for it after the start bound the real one. All data is invented.
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -25,6 +26,7 @@ import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/data/sources/health_read_port.dart';
 import 'package:lifeos/data/sources/healthkit_adapter.dart';
 import 'package:lifeos/domain/consent/consent.dart';
+import 'package:lifeos/domain/sources/source_adapter.dart' show SourceCancelFlag;
 import 'package:lifeos/domain/sources/source_types.dart';
 import 'package:lifeos/domain/story/story_types.dart';
 import 'package:lifeos/domain/write_gate/write_types.dart'
@@ -46,17 +48,31 @@ class _Port implements HealthReadPort {
   final samplesOf = <HealthReadType, List<HealthSample>>{};
   int asked = 0;
 
+  /// Types this store cannot give.
+  Set<HealthReadType> unavailable = {};
+
+  /// The types of the last ask, and every type read.
+  Set<HealthReadType> askedTypes = {};
+  final readTypes = <HealthReadType>{};
+
+  /// When set, a read waits for it (a slow platform).
+  Completer<void>? hold;
+
   @override
   Future<Map<HealthReadType, TypeAccess>> access(
     Set<HealthReadType> t, {
     String? owner,
-  }) async => {for (final x in t) x: grant};
+  }) async => {
+    for (final x in t)
+      x: unavailable.contains(x) ? TypeAccess.unavailable : grant,
+  };
 
   @override
   Future<Map<HealthReadType, TypeAccess>> askAccess(
     Set<HealthReadType> t,
   ) async {
     asked++;
+    askedTypes = t;
     return access(t);
   }
 
@@ -73,10 +89,14 @@ class _Port implements HealthReadPort {
     DateTime from,
     DateTime to, {
     required String owner,
-  }) async => [
-    for (final s in samplesOf[type] ?? const <HealthSample>[])
-      if (!s.from.isBefore(from) && s.from.isBefore(to)) s,
-  ];
+  }) async {
+    readTypes.add(type);
+    await hold?.future;
+    return [
+      for (final s in samplesOf[type] ?? const <HealthSample>[])
+        if (!s.from.isBefore(from) && s.from.isBefore(to)) s,
+    ];
+  }
 }
 
 class _NoKeys implements SourceRowKeys {
@@ -325,12 +345,110 @@ void main() {
     },
   );
 
-  test('a paused source is read again on the person\'s tap', () async {
+  test('types and period: the preset is sleep and workouts of the last 7 '
+      'days; a type this store cannot give is not offered; only the chosen '
+      'types are asked and read, only the chosen period; the choice is kept '
+      'for the owner', () async {
+    port
+      ..unavailable = {HealthReadType.steps}
+      ..samplesOf[HealthReadType.sleep]!.add(
+        HealthSample(
+          id: 'night-old',
+          type: HealthReadType.sleep,
+          from: DateTime(2026, 12, 10, 23),
+          to: DateTime(2026, 12, 11, 6),
+        ),
+      );
     final way = switchOn();
-    await way.strip.choose(owner, 'healthkit', SourceChoice.pause);
-    final r = await way.connect('healthkit');
+    final preset = await way.choice('healthkit');
+    expect(preset.offered, ['sleep', 'workout']);
+    expect(preset.types, {'sleep', 'workout'});
+    expect(preset.days, 7);
+
+    final r = await way.connect('healthkit', types: {'sleep'}, days: 30);
+    expect(port.askedTypes, {HealthReadType.sleep});
+    expect(port.readTypes, {HealthReadType.sleep});
+    // Both nights of the 30 days, no workout.
     expect(r.toAdd, 2);
-    final st = await way.status('healthkit');
-    expect(st!.choice, SourceChoice.readNow);
+    final kept = await way.choice('healthkit');
+    expect(kept.types, {'sleep'});
+    expect(kept.days, 30);
+
+    // Another owner has its own choice: the preset.
+    final other = switchOn(who: () => 'acct:other');
+    expect((await other.choice('healthkit')).types, {'sleep', 'workout'});
   });
+
+  test('pause: nothing is asked or read until the person goes on; read now '
+      'goes on', () async {
+    final way = switchOn();
+    await way.connect('healthkit');
+    final asked = port.asked;
+    port.readTypes.clear();
+    await way.choose('healthkit', SourceChoice.pause);
+    final r = await way.connect('healthkit');
+    expect(r.paused, isTrue);
+    expect(r.toAdd, 0);
+    expect(port.asked, asked);
+    expect(port.readTypes, isEmpty);
+    expect((await way.status('healthkit'))!.choice, SourceChoice.pause);
+
+    await way.choose('healthkit', SourceChoice.readNow);
+    final again = await way.connect('healthkit');
+    expect(again.paused, isFalse);
+    expect(port.readTypes, isNotEmpty);
+  });
+
+  test('forget: the connection, its marks and the choice go; saved records '
+      'stay', () async {
+    final way = switchOn();
+    final r = await way.connect('healthkit', types: {'sleep'}, days: 30);
+    await way.save(r);
+    final rows = await journalRows();
+    await way.choose('healthkit', SourceChoice.forget);
+    expect(await way.status('healthkit'), isNull);
+    expect((await way.choice('healthkit')).days, 7);
+    expect(await journalRows(), rows);
+    // Read again: what was saved is known, nothing new.
+    final again = await way.connect('healthkit', types: {'sleep'}, days: 30);
+    expect(again.toAdd, 0);
+  });
+
+  test('cancel: a late answer of the port changes nothing, nothing of it can '
+      'be saved, the next read starts clean', () async {
+    final way = switchOn();
+    final base = await journalRows();
+    port.hold = Completer<void>();
+    final flag = SourceCancelFlag();
+    final running = way.connect('healthkit', cancel: flag);
+    await Future<void>.delayed(Duration.zero);
+    flag.cancelled = true;
+    port.hold!.complete();
+    final r = await running;
+    expect(r.cancelled, isTrue);
+    expect(r.toAdd, 0);
+    await way.save(r);
+    expect(await journalRows(), base);
+
+    port.hold = null;
+    final next = await way.connect('healthkit');
+    expect(next.cancelled, isFalse);
+    expect(next.toAdd, 2);
+  });
+
+  test(
+    'another account while the read runs: nothing of it is offered',
+    () async {
+      var who = owner;
+      final way = switchOn(who: () => who);
+      port.hold = Completer<void>();
+      final running = way.connect('healthkit');
+      await Future<void>.delayed(Duration.zero);
+      who = 'acct:other';
+      port.hold!.complete();
+      final r = await running;
+      expect(r.cancelled, isTrue);
+      expect(r.toAdd, 0);
+    },
+  );
 }

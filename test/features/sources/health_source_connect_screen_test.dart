@@ -4,11 +4,14 @@
 // offers no save; an error shows a retry. The way is a stand-in here (its
 // real gate and binding are proved in
 // test/app/di/health_source_connect_binding_test.dart). All data invented.
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/application/sources/health_source_connect.dart';
 import 'package:lifeos/application/sources/source_strip.dart';
 import 'package:lifeos/application/story/kinds/habit_check_kind.dart';
+import 'package:lifeos/domain/sources/source_adapter.dart'
+    show SourceCancelFlag;
 import 'package:lifeos/domain/sources/source_types.dart';
 import 'package:lifeos/domain/story/story_pipeline.dart';
 import 'package:lifeos/domain/story/story_types.dart';
@@ -69,12 +72,51 @@ class _Way implements HealthSourceConnect {
   bool fail;
   final calls = <String>[];
 
-  @override
-  Future<SourceStatus?> status(SourceId id) async => null;
+  /// The stored row; a choice changes it like the real strip.
+  SourceStatus? row;
+  Set<String>? types;
+  int? days;
+
+  SourceCancelFlag? flag;
+
+  /// When set, a read waits for it.
+  Completer<void>? hold;
 
   @override
-  Future<HealthConnectRead> connect(SourceId id) async {
+  Future<SourceStatus?> status(SourceId id) async => row;
+
+  @override
+  Future<HealthReadChoice> choice(SourceId id) async => const HealthReadChoice(
+    offered: ['sleep', 'workout'],
+    types: {'sleep', 'workout'},
+    days: 7,
+  );
+
+  @override
+  Future<void> choose(SourceId id, SourceChoice choice) async {
+    calls.add('choose ${choice.name}');
+    row = choice == SourceChoice.forget
+        ? null
+        : SourceStatus(
+            sourceId: id,
+            state: SourceState.ok,
+            lastReadAt: DateTime(2026, 12, 7, 9),
+            choice: choice,
+          );
+  }
+
+  @override
+  Future<HealthConnectRead> connect(
+    SourceId id, {
+    Set<String>? types,
+    int? days,
+    SourceCancelFlag? cancel,
+  }) async {
     calls.add('connect');
+    this.types = types;
+    this.days = days;
+    flag = cancel;
+    await hold?.future;
     if (fail) throw StateError('platform');
     return HealthConnectRead(
       sourceId: id,
@@ -210,5 +252,119 @@ void main() {
     await t.pumpAndSettle();
     expect(way.calls, ['connect', 'connect']);
     expect(find.text(_en.srcImportToAdd(2)), findsOneWidget);
+  });
+
+  testWidgets('types and period are chosen before the read and said in '
+      'words; the read gets only the chosen ones', (t) async {
+    final way = _Way();
+    await t.pumpWidget(_app(way));
+    await t.pumpAndSettle();
+    final all = '${_en.healthTypeSleep}, ${_en.healthTypeWorkout}';
+    expect(
+      find.text(_en.healthReadSummary(all, _en.healthReadPeriod(7))),
+      findsOneWidget,
+    );
+    await t.tap(find.byKey(const ValueKey('health-type-workout')));
+    await t.tap(find.byKey(const ValueKey('health-days-30')));
+    await t.pumpAndSettle();
+    expect(
+      find.text(
+        _en.healthReadSummary(_en.healthTypeSleep, _en.healthReadPeriod(30)),
+      ),
+      findsOneWidget,
+    );
+    await t.tap(find.byKey(const ValueKey('health-connect-go')));
+    await t.pumpAndSettle();
+    expect(way.types, {'sleep'});
+    expect(way.days, 30);
+
+    // Nothing chosen: no read can start.
+    await t.pumpWidget(const SizedBox());
+    final none = _Way();
+    await t.pumpWidget(_app(none));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const ValueKey('health-type-sleep')));
+    await t.tap(find.byKey(const ValueKey('health-type-workout')));
+    await t.pumpAndSettle();
+    expect(find.text(_en.healthReadNothing), findsOneWidget);
+    await t.tap(find.byKey(const ValueKey('health-connect-go')));
+    await t.pumpAndSettle();
+    expect(none.calls, isEmpty);
+  });
+
+  testWidgets('pause and read now are reachable on the status row; paused, '
+      'no read starts', (t) async {
+    final way = _Way()
+      ..row = SourceStatus(
+        sourceId: 'healthkit',
+        state: SourceState.ok,
+        lastReadAt: DateTime(2026, 12, 7, 9),
+      );
+    await t.pumpWidget(_app(way));
+    await t.pumpAndSettle();
+    await t.tap(find.text(_en.srcPause));
+    await t.pumpAndSettle();
+    expect(way.calls, ['choose pause']);
+    expect(find.byKey(const ValueKey('health-paused')), findsOneWidget);
+    expect(find.byKey(const ValueKey('health-connect-go')), findsNothing);
+
+    await t.tap(find.text(_en.srcReadNow));
+    await t.pumpAndSettle();
+    expect(way.calls, ['choose pause', 'choose readNow', 'connect']);
+  });
+
+  testWidgets('forget says what stays and what goes and where the system '
+      'access is taken back; only yes forgets', (t) async {
+    final way = _Way()
+      ..row = SourceStatus(
+        sourceId: 'healthkit',
+        state: SourceState.ok,
+        lastReadAt: DateTime(2026, 12, 7, 9),
+      );
+    await t.pumpWidget(_app(way));
+    await t.pumpAndSettle();
+    await t.tap(find.text(_en.srcForget));
+    await t.pumpAndSettle();
+    expect(find.text(_en.healthForgetStays), findsOneWidget);
+    expect(find.text(_en.healthForgetGoes), findsOneWidget);
+    expect(find.text(_en.healthForgetSystem), findsOneWidget);
+    await t.tap(find.byKey(const ValueKey('health-forget-no')));
+    await t.pumpAndSettle();
+    expect(way.calls, isEmpty);
+
+    await t.tap(find.text(_en.srcForget));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const ValueKey('health-forget-yes')));
+    await t.pumpAndSettle();
+    expect(way.calls, ['choose forget']);
+    expect(find.byKey(const ValueKey('source-status-healthkit')), findsNothing);
+  });
+
+  testWidgets('cancel is reachable while the read runs; its late answer '
+      'shows nothing to save; closing the screen cancels too', (t) async {
+    final way = _Way()..hold = Completer<void>();
+    await t.pumpWidget(_app(way));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const ValueKey('health-connect-go')));
+    await t.pump();
+    await t.tap(find.byKey(const ValueKey('health-cancel')));
+    await t.pump();
+    way.hold!.complete();
+    await t.pumpAndSettle();
+    expect(find.byKey(const ValueKey('health-save')), findsNothing);
+    expect(find.byKey(const ValueKey('health-connect-go')), findsOneWidget);
+    expect(way.flag!.cancelled, isTrue);
+
+    // Closing the screen while a read runs cancels it.
+    final closing = _Way()..hold = Completer<void>();
+    await t.pumpWidget(_app(closing));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const ValueKey('health-connect-go')));
+    await t.pump();
+    expect(closing.flag!.cancelled, isFalse);
+    await t.pumpWidget(const SizedBox());
+    expect(closing.flag!.cancelled, isTrue);
+    closing.hold!.complete();
+    await t.pumpAndSettle();
   });
 }
