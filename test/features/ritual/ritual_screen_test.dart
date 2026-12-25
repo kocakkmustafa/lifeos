@@ -6,7 +6,6 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:hive_ce/hive.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -47,10 +46,14 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   final h = StoryBindingHarness();
   late DateTime now;
+
+  /// Whether [h] still has to be taken down after the test.
+  var harnessUp = false;
   const ledger = PersonalMetaRitualLedger();
 
   setUp(() async {
     await h.setUp();
+    harnessUp = true;
     // A set-up adult: the router's first-start gates pass.
     await HiveService.writeAgeDeclaration('adult');
     await HiveService.writeMedicalDisclaimerAccepted(true);
@@ -65,7 +68,8 @@ void main() {
     debugRitualOn = false;
     debugChatEntries = null;
     PersonalMetaRitualLedger.debugReset();
-    await h.tearDown();
+    if (harnessUp) await h.tearDown();
+    harnessUp = false;
   });
 
   /// A test on the real app: the tree and the providers end inside the
@@ -86,18 +90,19 @@ void main() {
           app.container.dispose();
           app.router.dispose();
           await settle(t);
-          // A box write begun on the test's fake clock ends only while it
-          // is pumped: the boxes are closed here, so the harness's own
-          // close finds nothing left to wait for.
+          // A box write or a database step begun on the test's fake clock
+          // ends only while it is pumped: the harness is taken down here,
+          // pumped, and has nothing left to wait for afterwards.
           var closed = false;
-          unawaited(Hive.close().then((_) => closed = true));
+          harnessUp = false;
+          unawaited(h.tearDown().then((_) => closed = true));
           for (var i = 0; i < 1000 && !closed; i++) {
             await t.runAsync(
               () => Future<void>.delayed(const Duration(milliseconds: 10)),
             );
             await t.pump(const Duration(milliseconds: 50));
           }
-          expect(closed, isTrue, reason: 'the boxes closed');
+          expect(closed, isTrue, reason: 'the harness is down');
         }
       }
       // A hang ends as a failure, not as a stalled run.
@@ -105,11 +110,46 @@ void main() {
   }
 
   /// A read of the database or the box outside the fake clock of the test.
-  Future<T> real<T>(WidgetTester t, Future<T> Function() read) async =>
-      (await t.runAsync(read)) as T;
+  /// The tree is pumped meanwhile: a box write begun on the fake clock ends
+  /// only then, and a read that waits for it alone would wait for ever.
+  Future<T> real<T>(WidgetTester t, Future<T> Function() read) async {
+    ({T value})? out;
+    Object? failed;
+    await t.runAsync(() async {
+      unawaited(
+        read().then<void>(
+          (v) => out = (value: v),
+          onError: (Object e) => failed = e,
+        ),
+      );
+    });
+    await until(t, () => out != null || failed != null);
+    if (failed case final e?) fail('the read failed: $e');
+    expect(out, isNotNull, reason: 'the read ended');
+    return out!.value;
+  }
 
   Future<int> journalRows() async =>
       (await h.db.select(h.db.writeJournals).get()).length;
+
+  /// Settles until the ritual has finished what it began: the due slot is
+  /// read, the screen shows no spinner and its buttons are open again (they
+  /// are closed while the ledger is written). A fixed wait was too short on
+  /// a slow machine: the next tap met a closed button and did nothing.
+  Future<void> quiet(WidgetTester t) async {
+    await settle(t);
+    await until(t, () {
+      if (current!.container.read(ritualDueProvider).isLoading) return false;
+      if (find.byType(CircularProgressIndicator).evaluate().isNotEmpty) {
+        return false;
+      }
+      final send = find.byKey(const ValueKey('ritual-send')).evaluate();
+      return send.isEmpty ||
+          (send.first.widget as ButtonStyleButton).onPressed != null;
+    });
+    // What was read last is drawn.
+    await settle(t);
+  }
 
   Future<_App> pump(
     WidgetTester t, {
@@ -164,7 +204,7 @@ void main() {
     );
     final app = current = _App(container, router);
     router.go('/today');
-    await settle(t);
+    await quiet(t);
     return app;
   }
 
@@ -172,9 +212,10 @@ void main() {
   final input = find.byKey(const ValueKey('ritual-input'));
 
   Future<void> tap(WidgetTester t, Finder f) async {
+    await until(t, () => f.evaluate().isNotEmpty);
     await t.ensureVisible(f);
     await t.tap(f);
-    await settle(t);
+    await quiet(t);
   }
 
   Future<void> answer(WidgetTester t, String text) async {
@@ -191,9 +232,7 @@ void main() {
   /// Settles until the ritual screen has read its ledger (no spinner).
   Future<void> loaded(WidgetTester t) async {
     final spinner = find.byType(CircularProgressIndicator);
-    for (var i = 0; i < 40 && spinner.evaluate().isNotEmpty; i++) {
-      await settle(t);
-    }
+    await quiet(t);
     expect(spinner, findsNothing, reason: 'the ritual screen loaded');
   }
 
@@ -207,7 +246,7 @@ void main() {
 
   Future<void> reread(WidgetTester t, _App app) async {
     app.container.invalidate(ritualDueProvider);
-    await settle(t);
+    await quiet(t);
   }
 
   testWidgets('the switch is off in the code, and so is the route', (t) async {
@@ -240,6 +279,7 @@ void main() {
     expect(find.byKey(const ValueKey('ritual-question-spend')), findsOneWidget);
     await answer(t, _spent);
     // The next question comes after the send, before the choose.
+    await shown(t, find.byKey(const ValueKey('ritual-question-intention')));
     expect(
       find.byKey(const ValueKey('ritual-question-intention')),
       findsOneWidget,
@@ -258,6 +298,7 @@ void main() {
     });
 
     await tap(t, find.byKey(const ValueKey('ritual-skip')));
+    await shown(t, find.byKey(const ValueKey('ritual-done')));
     expect(find.byKey(const ValueKey('ritual-done')), findsOneWidget);
     expect(await real(t, journalRows), 1, reason: 'a skip writes nothing');
     expect(
@@ -305,6 +346,7 @@ void main() {
     await openFromCard(t, app);
     await tap(t, find.byKey(const ValueKey('ritual-skip')));
     await tap(t, find.byKey(const ValueKey('ritual-not-today')));
+    await shown(t, find.byKey(const ValueKey('ritual-skipped')));
     expect(find.byKey(const ValueKey('ritual-skipped')), findsOneWidget);
     expect(await real(t, journalRows), 0);
     expect(
@@ -333,6 +375,7 @@ void main() {
     app.router.go('/ritual/evening');
     await settle(t);
     await loaded(t);
+    await shown(t, find.byKey(const ValueKey('ritual-settled')));
     expect(find.byKey(const ValueKey('ritual-settled')), findsOneWidget);
     expect(input, findsNothing);
     // The next morning is a new date.
@@ -353,6 +396,7 @@ void main() {
     now = DateTime(2026, 12, 25, 0, 20);
     await settle(t);
     await answer(t, _spent);
+    await shown(t, find.byKey(const ValueKey('ritual-day-note')));
     expect(find.byKey(const ValueKey('ritual-day-note')), findsOneWidget);
     await tap(t, saveButton());
     final port = ExpenseMovementPorts.current!;
@@ -424,6 +468,7 @@ void main() {
     expect(find.byKey(const ValueKey('ritual-question-spend')), findsOneWidget);
     ScopeService.setCurrentUserId('user-a');
     await answer(t, _spent);
+    await shown(t, find.byKey(const ValueKey('ritual-other-owner')));
     expect(find.byKey(const ValueKey('ritual-other-owner')), findsOneWidget);
     expect(saveButton(), findsNothing);
     expect(await real(t, journalRows), 0);
@@ -442,14 +487,17 @@ void main() {
     now = DateTime(2026, 12, 24, 8);
     final app = await pump(t);
     await tap(t, find.byKey(const ValueKey('ritual-card-off')));
+    await until(t, () => card.evaluate().isEmpty);
     expect(card, findsNothing);
     expect(await real(t, () => ledger.isOff(_a)), isTrue);
     app.router.go('/ritual/morning');
     await settle(t);
     await loaded(t);
+    await shown(t, find.byKey(const ValueKey('ritual-off')));
     expect(find.byKey(const ValueKey('ritual-off')), findsOneWidget);
     expect(input, findsNothing);
     await tap(t, find.byKey(const ValueKey('ritual-switch')));
+    await shown(t, input);
     expect(await real(t, () => ledger.isOff(_a)), isFalse);
     expect(input, findsOneWidget);
     app.router.go('/today');
@@ -466,15 +514,18 @@ void main() {
     final app = await pump(t);
     await openFromCard(t, app);
     await tap(t, find.byKey(const ValueKey('ritual-skip')));
+    await shown(t, find.byKey(const ValueKey('ritual-question-intention')));
     expect(
       find.byKey(const ValueKey('ritual-question-intention')),
       findsOneWidget,
     );
     await tap(t, find.byKey(const ValueKey('ritual-switch')));
+    await shown(t, find.byKey(const ValueKey('ritual-off')));
     expect(find.byKey(const ValueKey('ritual-off')), findsOneWidget);
     await tap(t, find.byKey(const ValueKey('ritual-switch')));
     await loaded(t);
     expect(t.takeException(), isNull);
+    await shown(t, find.byKey(const ValueKey('ritual-question-intention')));
     expect(
       find.byKey(const ValueKey('ritual-question-intention')),
       findsOneWidget,
@@ -500,11 +551,13 @@ void main() {
     await openFromCard(t, app);
     ScopeService.setCurrentUserId('user-b');
     await tap(t, find.byKey(const ValueKey('ritual-skip')));
+    await shown(t, find.byKey(const ValueKey('ritual-other-owner')));
     expect(find.byKey(const ValueKey('ritual-other-owner')), findsOneWidget);
     expect(
       await real(t, () => ledger.answered(_a, DateTime(2026, 12, 24))),
       isEmpty,
     );
+    await shown(t, input);
     expect(await real(t, () => ledger.isOff(_a)), isFalse);
     ScopeService.setCurrentUserId('user-a');
     return app;
@@ -539,6 +592,19 @@ void main() {
     return app;
   });
 }
+
+/// Settles until [ready] holds, for at most ten real seconds. The caller
+/// still says what it expects: a state that never comes stays a failure.
+Future<void> until(WidgetTester t, bool Function() ready) async {
+  final spent = Stopwatch()..start();
+  while (!ready() && spent.elapsed < const Duration(seconds: 10)) {
+    await settle(t);
+  }
+}
+
+/// Waits for [f] to come; the caller's own expectation follows.
+Future<void> shown(WidgetTester t, Finder f) =>
+    until(t, () => f.evaluate().isNotEmpty);
 
 Future<void> settle(WidgetTester t) async {
   for (var i = 0; i < 20; i++) {
