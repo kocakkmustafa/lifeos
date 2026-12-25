@@ -21,8 +21,7 @@ import 'package:lifeos/domain/story/correction_rule.dart';
 import 'package:lifeos/domain/story/story_pipeline.dart';
 import 'package:lifeos/domain/story/story_types.dart';
 import 'package:lifeos/domain/write_gate/write_types.dart';
-import 'package:lifeos/features/brain/data/people_store.dart';
-import 'package:lifeos/features/brain/domain/people_suggest.dart';
+import 'package:lifeos/application/story/story_origin_store.dart';
 import 'package:lifeos/features/story/confirm_strip.dart';
 import 'package:lifeos/features/story/confirm_strip_hook.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
@@ -441,28 +440,33 @@ void main() {
       'of the linked record of the same owner, a gone one as a sentence; '
       'never an id', (t) async {
     final tr = lookupAppLocalizations(const Locale('tr'));
-    late String ayse;
+    // The owner's things as the directory of the start names them; owner B
+    // has a thing with the same id that A's list must never read.
+    const id = 'asset:story:in-9:item-1:0';
+    final before = EntityDirectories.current;
+    EntityDirectories.current = const _Things({
+      a: [EntityRef(kind: EntityKind.thing, id: id, label: 'Mavi bisiklet')],
+      'acct:user-b': [
+        EntityRef(kind: EntityKind.thing, id: id, label: 'Gri araba'),
+        EntityRef(kind: EntityKind.thing, id: 'gone-thing-0', label: 'Gri'),
+      ],
+    });
+    addTearDown(() => EntityDirectories.current = before);
     await t.runAsync(() async {
-      await const PeopleStore().link(
-        {const PersonSuggestion(name: 'Ayşe', isRole: false)},
-        date: DateTime(2026, 12, 1),
-        text: 'Ayşe ile kahve',
-      );
-      ayse = const PeopleStore().list().single.id;
       final store = CorrectionLearningPorts.store!;
-      for (final (id, kind, field, value) in [
+      for (final (rid, kind, field, value) in [
         ('rule-meal', 'meal', 'meal', 'storyMealLunch'),
-        ('rule-ayse', 'expense', 'entity', 'entity:person:$ayse'),
-        ('rule-gone', 'expense', 'entity', 'entity:person:gone-card-0'),
+        ('rule-bike', 'asset', 'thing', id),
+        ('rule-gone', 'asset', 'thing', 'gone-thing-0'),
       ]) {
         await store.put(
           CorrectionRule(
-            id: id,
+            id: rid,
             ownerRef: a,
             kindId: kind,
             field: field,
             value: value,
-            words: {id.substring(5)},
+            words: {rid.substring(5)},
             createdAt: 1,
           ),
         );
@@ -470,15 +474,9 @@ void main() {
     });
     await openRules(t);
     expect(find.text('“meal”: ${tr.storyMealLunch}'), findsOneWidget);
-    expect(find.text('“ayse”: Ayşe'), findsOneWidget);
+    expect(find.text('“bike”: Mavi bisiklet'), findsOneWidget);
     expect(find.text('“gone”: ${tr.correctionValueGone}'), findsOneWidget);
-    for (final raw in [
-      'storyMeal',
-      'entity:',
-      ayse,
-      'gone-card',
-      'Bir ayrıntı',
-    ]) {
+    for (final raw in ['storyMeal', 'asset:', 'gone-thing', 'Gri', 'Bir ayr']) {
       expect(find.textContaining(raw), findsNothing, reason: raw);
     }
   });
@@ -596,4 +594,13 @@ void main() {
       s3.dispose();
     });
   });
+}
+
+/// The things of each owner, as a directory of the start gives them.
+class _Things implements EntityDirectory {
+  const _Things(this.byOwner);
+  final Map<String, List<EntityRef>> byOwner;
+  @override
+  Future<List<EntityRef>> entitiesOf(String ownerRef) async =>
+      byOwner[ownerRef] ?? const [];
 }

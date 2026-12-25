@@ -196,8 +196,9 @@ class CorrectionLearning {
       return CorrectionLearnStatus.foreignOwner;
     }
     final f = record.proposal?.field(field);
-    // The same check as every save ([ruleValueFits]): a value a rule can
-    // never keep, or one without words for the person, is not asked about.
+    // The check every save asks too ([ruleValueFits] here, with the field
+    // at hand; [ruleValueKeepable] where only the rule is): a value a rule
+    // can never keep is not asked about. The screen also asks for words.
     if (_store() == null ||
         f == null ||
         !ruleValueFits(record.kindId, f, f.value) ||

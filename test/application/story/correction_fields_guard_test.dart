@@ -89,10 +89,19 @@ Set<String> _fieldsIn(String text) {
   for (final m in RegExp(
     r'Proposal withField\(String \w+, Object\? \w+\)\s*(?:=>|\{)',
   ).allMatches(text)) {
-    final open = text.indexOf(RegExp(r'[{(]'), m.end - 1);
+    // A block body, or an expression: `=> switch (key) {` (the cases are
+    // in the switch's braces, not in its parenthesis).
+    var open = m.end - 1;
+    if (text[open] != '{') {
+      final sw = RegExp(
+        r'switch\s*\([^)]*\)\s*\{',
+      ).matchAsPrefix(text.substring(m.end).trimLeft());
+      if (sw == null) continue;
+      open = text.indexOf('{', m.end);
+    }
     final body = _block(text, open);
     for (final c in RegExp(
-      r"(?:case\s+|^\s*)'(\w+)'(?:\s+when\b[^=]*)?\s*(?:=>|:)",
+      r"(?:case\s+|^\s*)'(\w+)'(?:\s+when\b.*?)?\s*(?:=>|:)",
       multiLine: true,
     ).allMatches(body)) {
       out.add(c[1]!);
@@ -151,27 +160,38 @@ Set<String> _units() {
   return out;
 }
 
+/// The owner A's records [list]; owner B's [other].
 class _Dir implements EntityDirectory {
-  const _Dir(this.list);
+  const _Dir(this.list, {this.other = const []});
   final List<EntityRef> list;
+  final List<EntityRef> other;
   @override
   Future<List<EntityRef>> entitiesOf(String ownerRef) async =>
-      ownerRef == 'acct:a' ? list : const [];
+      switch (ownerRef) {
+        'acct:a' => list,
+        'acct:b' => other,
+        _ => const [],
+      };
 }
 
 AppLocalizations _l(String tag) => _all.firstWhere((e) => e.$1 == tag).$2;
 
 /// The English words of a value read with [dir] as the owner's records.
-Future<String?> _en(String kind, String field, Object v, EntityDirectory dir) =>
-    ruleValueWords(
-      s: _l('en'),
-      locale: 'en',
-      ownerRef: 'acct:a',
-      kindId: kind,
-      field: field,
-      value: v,
-      directory: dir,
-    );
+Future<String?> _en(
+  String kind,
+  String field,
+  Object v,
+  EntityDirectory dir, {
+  String owner = 'acct:a',
+}) => ruleValueWords(
+  s: _l('en'),
+  locale: 'en',
+  ownerRef: owner,
+  kindId: kind,
+  field: field,
+  value: v,
+  directory: dir,
+);
 
 void main() {
   setUpAll(bindCorrectionLearning);
@@ -297,35 +317,23 @@ void main() {
               }
               // A unit the person typed is their own word.
               await expectWords(kind, field, const Quantity(3, 'sayfa'));
-            case RuleLink(kind: final linkKind?):
-              final e = EntityRef(
-                kind: linkKind,
-                id: 'thing-one',
-                label: 'Mavi',
+            case RuleLink(kind: final linkKind):
+              // The id as the kind keeps it: a thing made from a story.
+              const id = 'asset:story:in-1:item-1:0';
+              final e = EntityRef(kind: linkKind, id: id, label: 'Mavi');
+              // Another owner's record with the same id is never read.
+              final other = EntityRef(kind: linkKind, id: id, label: 'Gri');
+              final dir = _Dir([e], other: [other]);
+              expect(ruleValueKeepable(kind, field, id), isTrue);
+              await expectWords(kind, field, id, dir: dir);
+              expect(await _en(kind, field, id, dir), 'Mavi');
+              expect(await _en(kind, field, id, dir, owner: 'acct:b'), 'Gri');
+              // Gone from the owner's records: a plain sentence, no id.
+              await expectWords(kind, field, id);
+              expect(
+                await _en(kind, field, id, _Dir(const [], other: [other])),
+                _l('en').correctionValueGone,
               );
-              for (final v in ['thing-one', 'asset:thing-one']) {
-                expect(ruleValueKeepable(kind, field, v), isTrue);
-                await expectWords(kind, field, v, dir: _Dir([e]));
-                expect(await _en(kind, field, v, _Dir([e])), 'Mavi');
-                // Gone from the owner's records: a plain sentence, no id.
-                await expectWords(kind, field, v);
-                expect(
-                  await _en(kind, field, v, const _Dir([])),
-                  _l('en').correctionValueGone,
-                );
-              }
-            case RuleLink():
-              const p = EntityRef(
-                kind: EntityKind.person,
-                id: 'person-one',
-                label: 'Ayşe',
-              );
-              final v = entityOptionOf(p);
-              expect(ruleValueKeepable(kind, field, v), isTrue);
-              await expectWords(kind, field, v, dir: const _Dir([p]));
-              expect(await _en(kind, field, v, const _Dir([p])), 'Ayşe');
-              await expectWords(kind, field, v);
-              await expectWords(kind, field, noEntityOption);
             case RuleNever():
               break;
           }

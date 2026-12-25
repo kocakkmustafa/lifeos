@@ -49,9 +49,8 @@ final class RuleChoice extends RuleField {
 final class RuleLink extends RuleField {
   const RuleLink(this.kind);
 
-  /// The kind of record linked; null = the option names it
-  /// ('entity:<kind>:<id>').
-  final EntityKind? kind;
+  /// The kind of record linked.
+  final EntityKind kind;
 }
 
 /// Free text, a day, a time: never learned (a date learned "always" would
@@ -70,7 +69,9 @@ final Map<String, Map<String, RuleField>> correctionFields = {
   'expense': {
     'amount': _money,
     'day': _never,
-    'entity': const RuleLink(null),
+    // The record holds the linked entity as an object of its own
+    // candidates, which a rule cannot keep.
+    'entity': _never,
     'note': _never,
   },
   'measure': {'value': _qty, 'day': _never},
@@ -149,6 +150,7 @@ final Map<String, Map<String, RuleField>> correctionFields = {
     'title': _never,
   },
   'routine': {
+    'day': _never,
     'days': _never,
     'frequency': const RuleChoice([
       'storyRoutineFreqDaily',
@@ -208,19 +210,10 @@ bool ruleValueFits(String kindId, SourcedField f, Object? value) =>
       RuleNever() => false,
     };
 
-/// The record a link value names: (kind, id); null when it names none
-/// ("none of them" is not a link a rule keeps). [kind] null: the option
-/// names its kind ('entity:<kind>:<id>'); else the value is the id or the
-/// option of a thing ('asset:<id>').
-(EntityKind, String)? linkOf(EntityKind? kind, Object? value) {
-  if (value is! String || value.isEmpty || value == noEntityOption) {
-    return null;
-  }
-  if (kind == null) {
-    final m = RegExp(r'^entity:(\w+):(.+)$').firstMatch(value);
-    final k = m == null ? null : EntityKind.values.asNameMap()[m.group(1)];
-    return k == null ? null : (k, m!.group(2)!);
-  }
-  final id = value.startsWith('asset:') ? value.substring(6) : value;
-  return id.isEmpty || id.contains(':') ? null : (kind, id);
-}
+/// The record a link value names: (kind, id); null when it names none.
+/// The field holds the linked record's own id as it is (a thing made from a
+/// story has an id like 'asset:story:...'; nothing is cut from it).
+(EntityKind, String)? linkOf(EntityKind kind, Object? value) =>
+    value is String && value.isNotEmpty && value != noEntityOption
+    ? (kind, value)
+    : null;
