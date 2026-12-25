@@ -17450,6 +17450,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get storyHistoryWords => 'Ya da düzeltmeyi yaz';
 
   @override
+  String get storyHistoryValueOther => 'Bir ayrıntı daha kayıtlı';
+
+  @override
   String get storyTasksOpen => 'Yapılacak';
 
   @override

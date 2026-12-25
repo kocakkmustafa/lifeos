@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:lifeos/app/di/owned_records_provider.dart';
 import 'package:lifeos/core/services/app_refresh.dart';
+import 'package:lifeos/core/storage/health_entry_store.dart';
 import 'package:lifeos/features/today/data/models/daily_entry.dart';
 import 'package:lifeos/features/today/data/models/plan_models.dart';
 import 'package:lifeos/features/today/data/repositories/daily_entry_repository.dart';
@@ -24,6 +25,16 @@ final todayDateProvider = StateProvider<DateTime>((ref) {
   return DateTime(now.year, now.month, now.day);
 });
 
+/// L2-080: changes of day entries made through the write gate (a save in the
+/// chat, a correction or deletion in the history, an undo). A provider that
+/// reads the repository by itself watches this to be told.
+final healthEntryChangesProvider = Provider<int>((ref) {
+  void onChange() => ref.invalidateSelf();
+  HealthEntryStore.changes.addListener(onChange);
+  ref.onDispose(() => HealthEntryStore.changes.removeListener(onChange));
+  return HealthEntryStore.changes.value;
+});
+
 // ─── Health Entries Notifier (drives live updates) ────────────────
 class HealthEntriesNotifier extends StateNotifier<List<DailyEntry>> {
   final DailyEntryRepository _repo;
@@ -36,6 +47,19 @@ class HealthEntriesNotifier extends StateNotifier<List<DailyEntry>> {
     if (!_repo.isReady) {
       _openBoxAndRefresh();
     }
+    // L2-080: a change made through the write gate (the chat, the history,
+    // an undo) is read again at once.
+    HealthEntryStore.changes.addListener(_told);
+  }
+
+  void _told() {
+    if (mounted) refresh();
+  }
+
+  @override
+  void dispose() {
+    HealthEntryStore.changes.removeListener(_told);
+    super.dispose();
   }
 
   Future<void> _openBoxAndRefresh() async {
