@@ -296,12 +296,12 @@ void main() {
           replacing: fixture.service.currentUser?.id,
         );
       });
-      await settle(tester);
+      await until(tester, () => server.asked.isNotEmpty);
       expect(fixture.service.currentUser?.id, 'user-c');
       expect(find.byKey(const ValueKey('paywall-checking-account')), findsOne);
       expectNoOffer(tester);
       server.held['user-c']!.complete();
-      await settle(tester);
+      await until(tester, () => check.current == EntitlementCheckPhase.settled);
       expect(find.byKey(const ValueKey('paywall-subscribed')), findsOne);
     } finally {
       await finish(tester);
