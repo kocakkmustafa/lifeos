@@ -30980,6 +30980,642 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not shown here: these records are switched off or cannot be read whole.'**
   String get decisionNotWhole;
+
+  /// Confirm strip: kind word of an item about the person's own things (a new thing, its warranty, a reminder).
+  ///
+  /// In en, this message translates to:
+  /// **'Your things'**
+  String get stripKindAsset;
+
+  /// Confirm strip: kind word of a new measurement to track.
+  ///
+  /// In en, this message translates to:
+  /// **'New measurement'**
+  String get stripKindTracker;
+
+  /// Confirm strip: kind word of a new category.
+  ///
+  /// In en, this message translates to:
+  /// **'New category'**
+  String get stripKindCategory;
+
+  /// Confirm strip: kind word of a plan inside a category.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan'**
+  String get stripKindPlan;
+
+  /// Confirm strip: kind word of a rule that gives movements with certain words a category.
+  ///
+  /// In en, this message translates to:
+  /// **'Category rule'**
+  String get stripKindFinanceRule;
+
+  /// Confirm strip: kind word of a monthly budget.
+  ///
+  /// In en, this message translates to:
+  /// **'Budget'**
+  String get stripKindBudget;
+
+  /// Confirm strip: kind word of a savings goal.
+  ///
+  /// In en, this message translates to:
+  /// **'Savings goal'**
+  String get stripKindFinanceGoal;
+
+  /// Confirm strip: kind word of a subscription.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscription'**
+  String get stripKindSubscription;
+
+  /// Confirm strip: kind word of a holding in the person's portfolio.
+  ///
+  /// In en, this message translates to:
+  /// **'Holding'**
+  String get stripKindPortfolio;
+
+  /// Confirm strip: kind word of a study session.
+  ///
+  /// In en, this message translates to:
+  /// **'Study'**
+  String get stripKindStudy;
+
+  /// Confirm strip: kind word of a workout.
+  ///
+  /// In en, this message translates to:
+  /// **'Workout'**
+  String get stripKindWorkout;
+
+  /// Confirm strip: kind word of a meal.
+  ///
+  /// In en, this message translates to:
+  /// **'Meal'**
+  String get stripKindMeal;
+
+  /// Confirm strip: kind word of a body measurement (weight, waist and similar).
+  ///
+  /// In en, this message translates to:
+  /// **'Body measurement'**
+  String get stripKindBody;
+
+  /// Confirm strip: kind word of a pulse or blood pressure reading.
+  ///
+  /// In en, this message translates to:
+  /// **'Pulse and blood pressure'**
+  String get stripKindVitals;
+
+  /// Confirm strip: kind word of a task.
+  ///
+  /// In en, this message translates to:
+  /// **'Task'**
+  String get stripKindTask;
+
+  /// Confirm strip: kind word of a routine.
+  ///
+  /// In en, this message translates to:
+  /// **'Routine'**
+  String get stripKindRoutine;
+
+  /// Confirm strip: kind word of a long-term life plan (project, vision, education).
+  ///
+  /// In en, this message translates to:
+  /// **'Life plan'**
+  String get stripKindLifePlan;
+
+  /// Confirm strip: kind word of progress on one of the person's life plans.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan progress'**
+  String get stripKindLifePlanProgress;
+
+  /// Confirm strip: kind word of marking one of the person's routines for a day.
+  ///
+  /// In en, this message translates to:
+  /// **'Habit'**
+  String get stripKindHabitCheck;
+
+  /// Confirm strip: kind word of a journal entry.
+  ///
+  /// In en, this message translates to:
+  /// **'Journal'**
+  String get stripKindJournal;
+
+  /// Confirm strip: neutral kind word when the strip has no word for an item's kind.
+  ///
+  /// In en, this message translates to:
+  /// **'Entry'**
+  String get stripKindOther;
+
+  /// Confirm strip field: the person, account or place of the person's own a record is linked to.
+  ///
+  /// In en, this message translates to:
+  /// **'Linked to'**
+  String get stripFieldEntity;
+
+  /// Confirm strip field: a name (of a subscription, goal, holding or thing).
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get stripFieldName;
+
+  /// Confirm strip field: the title of a task, plan, category or measurement.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get stripFieldTitle;
+
+  /// Confirm strip field: a category.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get stripFieldCategory;
+
+  /// Confirm strip field: how often a budget or subscription repeats.
+  ///
+  /// In en, this message translates to:
+  /// **'Period'**
+  String get stripFieldPeriod;
+
+  /// Confirm strip field: the day of the next expected charge of a subscription.
+  ///
+  /// In en, this message translates to:
+  /// **'Next charge'**
+  String get stripFieldNextCharge;
+
+  /// Confirm strip field: the words of a movement's note a category rule looks for.
+  ///
+  /// In en, this message translates to:
+  /// **'Words in the note'**
+  String get stripFieldPattern;
+
+  /// Confirm strip field: a type (of a holding, study or life plan).
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get stripFieldType;
+
+  /// Confirm strip field: how many units or grams of a holding.
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity'**
+  String get stripFieldQuantity;
+
+  /// Confirm strip field: the amount the person told for a holding (no market price is looked up).
+  ///
+  /// In en, this message translates to:
+  /// **'Amount you told'**
+  String get stripFieldAmountTold;
+
+  /// Confirm strip field: what the told amount of a holding stands for (price of one, total paid, current worth).
+  ///
+  /// In en, this message translates to:
+  /// **'The amount is'**
+  String get stripFieldRole;
+
+  /// Confirm strip field: which of the person's own things a warranty or reminder goes to.
+  ///
+  /// In en, this message translates to:
+  /// **'Thing'**
+  String get stripFieldThing;
+
+  /// Confirm strip field: the kind of a new thing (vehicle, appliance, electronics).
+  ///
+  /// In en, this message translates to:
+  /// **'Kind of thing'**
+  String get stripFieldThingKind;
+
+  /// Confirm strip field: the day a thing was bought.
+  ///
+  /// In en, this message translates to:
+  /// **'Bought on'**
+  String get stripFieldBoughtOn;
+
+  /// Confirm strip field: the last day of a thing's warranty.
+  ///
+  /// In en, this message translates to:
+  /// **'Warranty until'**
+  String get stripFieldWarranty;
+
+  /// Confirm strip field: what a reminder for a thing is about (oil change, inspection and similar).
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder'**
+  String get stripFieldReminder;
+
+  /// Confirm strip field: the day a reminder for a thing is due.
+  ///
+  /// In en, this message translates to:
+  /// **'Due'**
+  String get stripFieldDue;
+
+  /// Confirm strip field: the kilometre reading a vehicle reminder is due at.
+  ///
+  /// In en, this message translates to:
+  /// **'At kilometres'**
+  String get stripFieldKm;
+
+  /// Confirm strip field: how often a plan or routine repeats.
+  ///
+  /// In en, this message translates to:
+  /// **'How often'**
+  String get stripFieldCadence;
+
+  /// Confirm strip field: the target value of a measurement to track.
+  ///
+  /// In en, this message translates to:
+  /// **'Target'**
+  String get stripFieldTarget;
+
+  /// Confirm strip field: the unit of a measurement to track.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit'**
+  String get stripFieldUnit;
+
+  /// Confirm strip field: how many minutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Minutes'**
+  String get stripFieldMinutes;
+
+  /// Confirm strip field: what was eaten in a meal.
+  ///
+  /// In en, this message translates to:
+  /// **'Foods'**
+  String get stripFieldFoods;
+
+  /// Confirm strip field: the calories of a meal.
+  ///
+  /// In en, this message translates to:
+  /// **'Calories'**
+  String get stripFieldCalories;
+
+  /// Confirm strip field: the weight of a meal in grams.
+  ///
+  /// In en, this message translates to:
+  /// **'Grams'**
+  String get stripFieldGrams;
+
+  /// Confirm strip field: which meal (breakfast, lunch, dinner, snack).
+  ///
+  /// In en, this message translates to:
+  /// **'Meal'**
+  String get stripFieldMeal;
+
+  /// Confirm strip field: which body measurement or vital sign.
+  ///
+  /// In en, this message translates to:
+  /// **'Measurement'**
+  String get stripFieldMetric;
+
+  /// Confirm strip field: the lower number of a blood pressure reading.
+  ///
+  /// In en, this message translates to:
+  /// **'Lower value'**
+  String get stripFieldLower;
+
+  /// Confirm strip field: the upper number of a blood pressure reading.
+  ///
+  /// In en, this message translates to:
+  /// **'Upper value'**
+  String get stripFieldUpper;
+
+  /// Confirm strip field: the activity of a workout, in the person's words.
+  ///
+  /// In en, this message translates to:
+  /// **'Activity'**
+  String get stripFieldActivity;
+
+  /// Confirm strip field: the state of a task or routine (to do, done, skipped).
+  ///
+  /// In en, this message translates to:
+  /// **'State'**
+  String get stripFieldState;
+
+  /// Confirm strip field: the open task of the person this item finishes.
+  ///
+  /// In en, this message translates to:
+  /// **'Finishes task'**
+  String get stripFieldCloses;
+
+  /// Confirm strip field: which of the person's routines.
+  ///
+  /// In en, this message translates to:
+  /// **'Routine'**
+  String get stripFieldRoutine;
+
+  /// Confirm strip field: on which days a routine repeats.
+  ///
+  /// In en, this message translates to:
+  /// **'Days'**
+  String get stripFieldDays;
+
+  /// Confirm strip field: how many years a life plan looks ahead.
+  ///
+  /// In en, this message translates to:
+  /// **'Horizon'**
+  String get stripFieldHorizon;
+
+  /// Confirm strip field: which of the person's life plans.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan'**
+  String get stripFieldPlan;
+
+  /// Confirm strip field: how far a life plan has come, in percent.
+  ///
+  /// In en, this message translates to:
+  /// **'Progress'**
+  String get stripFieldPercent;
+
+  /// Confirm strip field: the text of a journal entry.
+  ///
+  /// In en, this message translates to:
+  /// **'Text'**
+  String get stripFieldText;
+
+  /// Confirm strip field: the preview of a category rule (which saved movements it would meet).
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get stripFieldPreview;
+
+  /// Confirm strip field: the course or book studied.
+  ///
+  /// In en, this message translates to:
+  /// **'Course or book'**
+  String get stripFieldCourse;
+
+  /// Confirm strip: neutral field word when the strip has no word for a field.
+  ///
+  /// In en, this message translates to:
+  /// **'Detail'**
+  String get stripFieldOther;
+
+  /// Confirm strip: the choice 'none of these' when a name in the words fits several of the person's entries; also shown as the value once chosen.
+  ///
+  /// In en, this message translates to:
+  /// **'None of these'**
+  String get stripEntityNone;
+
+  /// Confirm strip: a name in the words fits several of the person's entries; nothing is linked until one (or none) is chosen.
+  ///
+  /// In en, this message translates to:
+  /// **'Several of your entries have this name. Choose one, or none of them.'**
+  String get stripEntityChoose;
+
+  /// Confirm strip: a value the strip cannot put into words; tapping the field lets the person give it.
+  ///
+  /// In en, this message translates to:
+  /// **'not clear'**
+  String get stripValueUnreadable;
+
+  /// Confirm strip: a subscription period of every three months.
+  ///
+  /// In en, this message translates to:
+  /// **'Every three months'**
+  String get stripPeriodQuarterly;
+
+  /// Confirm strip: holding type stock (shares).
+  ///
+  /// In en, this message translates to:
+  /// **'Stock'**
+  String get stripPortfolioTypeStock;
+
+  /// Confirm strip: holding type crypto.
+  ///
+  /// In en, this message translates to:
+  /// **'Crypto'**
+  String get stripPortfolioTypeCrypto;
+
+  /// Confirm strip: holding type gold.
+  ///
+  /// In en, this message translates to:
+  /// **'Gold'**
+  String get stripPortfolioTypeGold;
+
+  /// Confirm strip: the told amount of a holding is the price of one unit or gram.
+  ///
+  /// In en, this message translates to:
+  /// **'Price of one'**
+  String get stripPortfolioRoleUnit;
+
+  /// Confirm strip: the told amount of a holding is the total paid.
+  ///
+  /// In en, this message translates to:
+  /// **'Total paid'**
+  String get stripPortfolioRoleTotal;
+
+  /// Confirm strip: the told amount of a holding is what it is worth now, as the person said.
+  ///
+  /// In en, this message translates to:
+  /// **'Worth now, as you said'**
+  String get stripPortfolioRoleValue;
+
+  /// Confirm strip problem: a needed field was not said; {field} is the field word.
+  ///
+  /// In en, this message translates to:
+  /// **'{field} was not said yet. Tap it to give it.'**
+  String stripProblemAsked(String field);
+
+  /// Confirm strip problem: the value of {field} is not a day.
+  ///
+  /// In en, this message translates to:
+  /// **'{field} is not a day. Choose a day.'**
+  String stripProblemNotADay(String field);
+
+  /// Confirm strip problem: the day in {field} is after today; a record of something done cannot be in the future.
+  ///
+  /// In en, this message translates to:
+  /// **'{field} is after today. Choose today or an earlier day.'**
+  String stripProblemFuture(String field);
+
+  /// Confirm strip problem: the due day in {field} is today or earlier; a reminder needs a later day.
+  ///
+  /// In en, this message translates to:
+  /// **'{field} must be after today.'**
+  String stripProblemPast(String field);
+
+  /// Confirm strip problem: the text of {field} is too long.
+  ///
+  /// In en, this message translates to:
+  /// **'{field} is too long. Make it shorter.'**
+  String stripProblemTooLong(String field);
+
+  /// Confirm strip problem: the number in {field} must be more than zero.
+  ///
+  /// In en, this message translates to:
+  /// **'{field} must be more than zero.'**
+  String stripProblemNotPositive(String field);
+
+  /// Confirm strip problem: the number in {field} is outside the values the app can keep for it.
+  ///
+  /// In en, this message translates to:
+  /// **'{field} is outside the values that can be saved. Check it.'**
+  String stripProblemRange(String field);
+
+  /// Confirm strip problem: a mood is saved as a whole number from 1 to 5.
+  ///
+  /// In en, this message translates to:
+  /// **'Mood is a whole number from 1 to 5.'**
+  String get stripProblemMoodRange;
+
+  /// Confirm strip problem: the unit of {field} does not fit this record.
+  ///
+  /// In en, this message translates to:
+  /// **'The unit of {field} does not fit. Check it.'**
+  String stripProblemUnit(String field);
+
+  /// Confirm strip problem: {field} needs one of the offered choices.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose {field}.'**
+  String stripProblemChoose(String field);
+
+  /// Confirm strip problem: the value of {field} was not found in the person's words, so it is not saved as said.
+  ///
+  /// In en, this message translates to:
+  /// **'{field} was not found in your words. Check it.'**
+  String stripProblemNoSource(String field);
+
+  /// Confirm strip problem: in a blood pressure reading the lower value must be below the upper one.
+  ///
+  /// In en, this message translates to:
+  /// **'The lower value must be below the upper one.'**
+  String get stripProblemPressureOrder;
+
+  /// Confirm strip: the item looks like a record of this kind already saved on that day.
+  ///
+  /// In en, this message translates to:
+  /// **'You already saved one like this that day.'**
+  String get stripAlreadySavedThatDay;
+
+  /// L2-070: the person already has a rule with these words and this category; nothing new is added.
+  ///
+  /// In en, this message translates to:
+  /// **'You already have this rule. Nothing new is added.'**
+  String get storyFinanceRuleExists;
+
+  /// L2-067: a thing with this name is already among the person's things; it is kept, a second one is not made. {name} is the person's own name of it.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is already among your things. It stays as it is; a second one is not made.'**
+  String storyAssetThingExists(String name);
+
+  /// Confirm strip: how many years a life plan looks ahead.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 year} other{{count} years}}'**
+  String stripHorizonYears(int count);
+
+  /// Confirm strip: a number of minutes; {value} is the formatted number.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} min'**
+  String stripUnitMinutes(String value);
+
+  /// Confirm strip: a number of hours (sleep); {value} is the formatted number.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} h'**
+  String stripUnitHours(String value);
+
+  /// Confirm strip: a number of steps.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 step} other{{count} steps}}'**
+  String stripUnitSteps(num count);
+
+  /// Confirm strip: a number of caffeinated drinks (cups).
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 cup} other{{count} cups}}'**
+  String stripUnitCups(num count);
+
+  /// Confirm strip: a mood score on a scale of 1 to 5; {value} is the number.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} of 5'**
+  String stripUnitMood(String value);
+
+  /// Confirm strip: a pulse in beats per minute; {value} is the number.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} bpm'**
+  String stripUnitBpm(String value);
+
+  /// Confirm strip: a percentage; {value} is the number.
+  ///
+  /// In en, this message translates to:
+  /// **'{value}%'**
+  String stripUnitPercent(String value);
+
+  /// Confirm strip: a number of units (shares, coins) of a holding.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 unit} other{{count} units}}'**
+  String stripUnitShares(num count);
+
+  /// Confirm strip: added after a name when two of the person's entries share it: this one is a person.
+  ///
+  /// In en, this message translates to:
+  /// **'Person'**
+  String get stripEntityKindPerson;
+
+  /// Confirm strip: added after a name when two of the person's entries share it: this one is a money account.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get stripEntityKindAccount;
+
+  /// Confirm strip: added after a name when two of the person's entries share it: this one is a place.
+  ///
+  /// In en, this message translates to:
+  /// **'Place'**
+  String get stripEntityKindPlace;
+
+  /// Confirm strip: added after a name when two of the person's entries share it: this one is one of their things.
+  ///
+  /// In en, this message translates to:
+  /// **'Thing'**
+  String get stripEntityKindThing;
+
+  /// L2-073: a replace of a saved subscription in another currency is not made. {currency} is the currency code it is kept in.
+  ///
+  /// In en, this message translates to:
+  /// **'This subscription is kept in {currency}. A change in another currency is not made, and nothing is converted.'**
+  String storySubscriptionCurrencyKept(String currency);
+
+  /// L2-079: a replace of a saved holding with another type (gold grams against shares, for example) is not made. {name} is the person's own name of the holding.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is saved as another type of holding. A change of type is not made; nothing was saved.'**
+  String storyPortfolioTypeKept(String name);
+
+  /// Confirm strip: a change of a saved record in another currency was not made; the record's currency is not known on the card.
+  ///
+  /// In en, this message translates to:
+  /// **'This is kept in another currency. A change in another currency is not made, and nothing is converted.'**
+  String get stripCurrencyKept;
+
+  /// L2-070: the person's saved movements cannot be read here, so a category rule has no preview and is not saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Your movements cannot be read here, so this rule has no preview. Nothing is saved.'**
+  String get storyFinanceRuleNoMovements;
+
+  /// Confirm strip: the item came from a bank statement file the person imported; used as {source} in 'From {source}'.
+  ///
+  /// In en, this message translates to:
+  /// **'your bank statement'**
+  String get stripSourceBank;
+
+  /// Confirm strip: the item came from a file the person imported; used as {source} in 'From {source}'.
+  ///
+  /// In en, this message translates to:
+  /// **'a file you imported'**
+  String get stripSourceFile;
 }
 
 class _AppLocalizationsDelegate

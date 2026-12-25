@@ -17792,4 +17792,420 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get decisionNotWhole =>
       'لا يُعرض شيء هنا: هذه السجلات متوقفة أو لا يمكن قراءتها كاملة.';
+
+  @override
+  String get stripKindAsset => 'أغراضك';
+
+  @override
+  String get stripKindTracker => 'قياس جديد';
+
+  @override
+  String get stripKindCategory => 'فئة جديدة';
+
+  @override
+  String get stripKindPlan => 'خطة';
+
+  @override
+  String get stripKindFinanceRule => 'قاعدة فئة';
+
+  @override
+  String get stripKindBudget => 'ميزانية';
+
+  @override
+  String get stripKindFinanceGoal => 'هدف ادخار';
+
+  @override
+  String get stripKindSubscription => 'اشتراك';
+
+  @override
+  String get stripKindPortfolio => 'استثمار';
+
+  @override
+  String get stripKindStudy => 'دراسة';
+
+  @override
+  String get stripKindWorkout => 'تمرين';
+
+  @override
+  String get stripKindMeal => 'وجبة';
+
+  @override
+  String get stripKindBody => 'قياس الجسم';
+
+  @override
+  String get stripKindVitals => 'النبض وضغط الدم';
+
+  @override
+  String get stripKindTask => 'مهمة';
+
+  @override
+  String get stripKindRoutine => 'روتين';
+
+  @override
+  String get stripKindLifePlan => 'خطة الحياة';
+
+  @override
+  String get stripKindLifePlanProgress => 'تقدم الخطة';
+
+  @override
+  String get stripKindHabitCheck => 'عادة';
+
+  @override
+  String get stripKindJournal => 'يوميات';
+
+  @override
+  String get stripKindOther => 'إدخال';
+
+  @override
+  String get stripFieldEntity => 'مرتبط بـ';
+
+  @override
+  String get stripFieldName => 'الاسم';
+
+  @override
+  String get stripFieldTitle => 'العنوان';
+
+  @override
+  String get stripFieldCategory => 'الفئة';
+
+  @override
+  String get stripFieldPeriod => 'الفترة';
+
+  @override
+  String get stripFieldNextCharge => 'الخصم التالي';
+
+  @override
+  String get stripFieldPattern => 'كلمات الملاحظة';
+
+  @override
+  String get stripFieldType => 'النوع';
+
+  @override
+  String get stripFieldQuantity => 'الكمية';
+
+  @override
+  String get stripFieldAmountTold => 'المبلغ الذي ذكرته';
+
+  @override
+  String get stripFieldRole => 'المبلغ هو';
+
+  @override
+  String get stripFieldThing => 'الغرض';
+
+  @override
+  String get stripFieldThingKind => 'نوع الغرض';
+
+  @override
+  String get stripFieldBoughtOn => 'تاريخ الشراء';
+
+  @override
+  String get stripFieldWarranty => 'الضمان حتى';
+
+  @override
+  String get stripFieldReminder => 'التذكير';
+
+  @override
+  String get stripFieldDue => 'الموعد';
+
+  @override
+  String get stripFieldKm => 'عند الكيلومترات';
+
+  @override
+  String get stripFieldCadence => 'كم مرة';
+
+  @override
+  String get stripFieldTarget => 'الهدف';
+
+  @override
+  String get stripFieldUnit => 'الوحدة';
+
+  @override
+  String get stripFieldMinutes => 'الدقائق';
+
+  @override
+  String get stripFieldFoods => 'الأطعمة';
+
+  @override
+  String get stripFieldCalories => 'السعرات';
+
+  @override
+  String get stripFieldGrams => 'الغرامات';
+
+  @override
+  String get stripFieldMeal => 'الوجبة';
+
+  @override
+  String get stripFieldMetric => 'القياس';
+
+  @override
+  String get stripFieldLower => 'القيمة الدنيا';
+
+  @override
+  String get stripFieldUpper => 'القيمة العليا';
+
+  @override
+  String get stripFieldActivity => 'النشاط';
+
+  @override
+  String get stripFieldState => 'الحالة';
+
+  @override
+  String get stripFieldCloses => 'تنهي المهمة';
+
+  @override
+  String get stripFieldRoutine => 'الروتين';
+
+  @override
+  String get stripFieldDays => 'الأيام';
+
+  @override
+  String get stripFieldHorizon => 'المدى';
+
+  @override
+  String get stripFieldPlan => 'الخطة';
+
+  @override
+  String get stripFieldPercent => 'التقدم';
+
+  @override
+  String get stripFieldText => 'النص';
+
+  @override
+  String get stripFieldPreview => 'المعاينة';
+
+  @override
+  String get stripFieldCourse => 'الدورة أو الكتاب';
+
+  @override
+  String get stripFieldOther => 'التفصيل';
+
+  @override
+  String get stripEntityNone => 'لا شيء منها';
+
+  @override
+  String get stripEntityChoose =>
+      'عدة إدخالات لديك تحمل هذا الاسم. اختر واحدًا أو لا شيء منها.';
+
+  @override
+  String get stripValueUnreadable => 'غير واضح';
+
+  @override
+  String get stripPeriodQuarterly => 'كل ثلاثة أشهر';
+
+  @override
+  String get stripPortfolioTypeStock => 'سهم';
+
+  @override
+  String get stripPortfolioTypeCrypto => 'عملة مشفرة';
+
+  @override
+  String get stripPortfolioTypeGold => 'ذهب';
+
+  @override
+  String get stripPortfolioRoleUnit => 'سعر الواحدة';
+
+  @override
+  String get stripPortfolioRoleTotal => 'إجمالي المدفوع';
+
+  @override
+  String get stripPortfolioRoleValue => 'القيمة الحالية كما ذكرتها';
+
+  @override
+  String stripProblemAsked(String field) {
+    return 'لم يُذكر $field بعد. انقر عليه لإدخاله.';
+  }
+
+  @override
+  String stripProblemNotADay(String field) {
+    return '$field ليس يومًا. اختر يومًا.';
+  }
+
+  @override
+  String stripProblemFuture(String field) {
+    return '$field بعد اليوم. اختر اليوم أو يومًا سابقًا.';
+  }
+
+  @override
+  String stripProblemPast(String field) {
+    return 'يجب أن يكون $field بعد اليوم.';
+  }
+
+  @override
+  String stripProblemTooLong(String field) {
+    return '$field طويل جدًا. اجعله أقصر.';
+  }
+
+  @override
+  String stripProblemNotPositive(String field) {
+    return 'يجب أن يكون $field أكبر من صفر.';
+  }
+
+  @override
+  String stripProblemRange(String field) {
+    return '$field خارج القيم التي يمكن حفظها. تحقق منه.';
+  }
+
+  @override
+  String get stripProblemMoodRange => 'المزاج رقم صحيح من 1 إلى 5.';
+
+  @override
+  String stripProblemUnit(String field) {
+    return 'وحدة $field غير مناسبة. تحقق منها.';
+  }
+
+  @override
+  String stripProblemChoose(String field) {
+    return 'اختر $field.';
+  }
+
+  @override
+  String stripProblemNoSource(String field) {
+    return 'لم يُعثر على $field في كلماتك. تحقق منه.';
+  }
+
+  @override
+  String get stripProblemPressureOrder =>
+      'يجب أن تكون القيمة الدنيا أقل من العليا.';
+
+  @override
+  String get stripAlreadySavedThatDay =>
+      'لديك بالفعل إدخال مثل هذا في ذلك اليوم.';
+
+  @override
+  String get storyFinanceRuleExists =>
+      'لديك هذه القاعدة بالفعل. لن تتم إضافة شيء جديد.';
+
+  @override
+  String storyAssetThingExists(String name) {
+    return '$name موجود بالفعل بين أغراضك. يبقى كما هو؛ لن يُنشأ ثانٍ.';
+  }
+
+  @override
+  String stripHorizonYears(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count سنة',
+      many: '$count سنة',
+      few: '$count سنوات',
+      two: 'سنتان',
+      one: 'سنة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String stripUnitMinutes(String value) {
+    return '$value دقيقة';
+  }
+
+  @override
+  String stripUnitHours(String value) {
+    return '$value ساعة';
+  }
+
+  @override
+  String stripUnitSteps(num count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString خطوة',
+      many: '$countString خطوة',
+      few: '$countString خطوات',
+      two: 'خطوتان',
+      one: 'خطوة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String stripUnitCups(num count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString كوب',
+      many: '$countString كوبًا',
+      few: '$countString أكواب',
+      two: 'كوبان',
+      one: 'كوب واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String stripUnitMood(String value) {
+    return '$value من 5';
+  }
+
+  @override
+  String stripUnitBpm(String value) {
+    return '$value نبضة/دقيقة';
+  }
+
+  @override
+  String stripUnitPercent(String value) {
+    return '$value٪';
+  }
+
+  @override
+  String stripUnitShares(num count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString وحدة',
+      many: '$countString وحدة',
+      few: '$countString وحدات',
+      two: 'وحدتان',
+      one: 'وحدة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stripEntityKindPerson => 'شخص';
+
+  @override
+  String get stripEntityKindAccount => 'حساب';
+
+  @override
+  String get stripEntityKindPlace => 'مكان';
+
+  @override
+  String get stripEntityKindThing => 'غرض';
+
+  @override
+  String storySubscriptionCurrencyKept(String currency) {
+    return 'يُحتفظ بهذا الاشتراك بعملة $currency. لا يُجرى تغيير بعملة أخرى ولا يُحوَّل شيء.';
+  }
+
+  @override
+  String storyPortfolioTypeKept(String name) {
+    return '$name محفوظ كنوع آخر من الأصول. لا يتغيّر النوع؛ لم يُحفظ شيء.';
+  }
+
+  @override
+  String get stripCurrencyKept =>
+      'يُحتفظ بهذا بعملة أخرى. لا يُجرى تغيير بعملة أخرى ولا يُحوَّل شيء.';
+
+  @override
+  String get storyFinanceRuleNoMovements =>
+      'لا يمكن قراءة حركاتك هنا، لذا لا توجد معاينة لهذه القاعدة. لا يُحفظ شيء.';
+
+  @override
+  String get stripSourceBank => 'كشف حسابك البنكي';
+
+  @override
+  String get stripSourceFile => 'ملف استوردته';
 }
