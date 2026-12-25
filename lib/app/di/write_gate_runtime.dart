@@ -29,6 +29,7 @@ import 'package:lifeos/app/di/daily_health_binding.dart';
 import 'package:lifeos/app/di/asset_story_binding.dart';
 import 'package:lifeos/app/di/expense_port_binding.dart';
 import 'package:lifeos/app/di/finance_budget_binding.dart';
+import 'package:lifeos/app/di/correction_learning_binding.dart';
 import 'package:lifeos/app/di/finance_goal_binding.dart';
 import 'package:lifeos/app/di/life_plan_binding.dart';
 import 'package:lifeos/app/di/finance_portfolio_binding.dart';
@@ -115,6 +116,7 @@ class WriteGateRuntime {
     unbindFinanceBudget();
     unbindFinanceGoal();
     unbindLifePlan();
+    unbindCorrectionLearning();
     unbindFinanceSubscription();
     unbindFinancePortfolio();
   }
@@ -194,12 +196,14 @@ Future<WriteGateStartupResult?> startWriteGateRuntime(
   unbindFinanceBudget();
   unbindFinanceGoal();
   unbindLifePlan();
+  unbindCorrectionLearning();
   unbindFinanceSubscription();
   unbindFinancePortfolio();
   // YENİ-66b: kapı commit'i hesap değişimi bariyerini tutar. DB'ye bağlı
   // değildir (süreç içi sayaç); kurulum düşse de bağlı kalır.
   WriteGateBarrier.hold = AccountSwitchBarrier.hold;
   bindMemoryChatCommands(); // L2-096: memory commands of the chat
+  bindCorrectionLearning(); // L2-085: rules learned from corrections
   bindStoryHistory(db); // L2-080: history readers over this database
   bindMoodEntryPort(); // L2-156: a source's mood is the day's mood
   bindHabitCheckPort(db); // L2-156: a source's habit check, a routine log

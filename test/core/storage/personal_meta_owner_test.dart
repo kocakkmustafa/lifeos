@@ -115,6 +115,9 @@ void main() {
     'import_undo': {
       'run:$id': {'run': 'run:$id', 'owner': 'o', 'source': 's', 'entries': []},
     },
+    'correction_rules': {
+      'rule-$id': {'id': 'rule-$id', 'owner': 'o', 'kind': 'expense'},
+    },
   };
 
   List<String> ids() => [for (final r in NotificationService.reminders) r.id];
