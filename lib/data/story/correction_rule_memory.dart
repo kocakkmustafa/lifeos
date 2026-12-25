@@ -46,6 +46,7 @@ class PersonalMetaCorrectionRuleStore implements CorrectionRuleStore {
 
   @override
   Future<List<CorrectionRule>> rules(String ownerRef) async {
+    await _queue; // a change in flight is read after it stands
     if (!isOpen()) return const [];
     return [
       for (final v in _stored(storyScopeOf(ownerRef)).values)
@@ -55,11 +56,19 @@ class PersonalMetaCorrectionRuleStore implements CorrectionRuleStore {
   }
 
   @override
-  Future<void> put(CorrectionRule rule) {
-    final scope = storyScopeOf(rule.ownerRef);
+  Future<void> put(CorrectionRule rule) =>
+      _change(rule.ownerRef, (rows) => rows[rule.id] = rule.toJson());
+
+  @override
+  Future<void> remove(String ownerRef, String ruleId) =>
+      _change(ownerRef, (rows) => rows.remove(ruleId));
+
+  Future<void> _change(String ownerRef, void Function(Map<String, Object?>) f) {
+    final scope = storyScopeOf(ownerRef);
     final done = _queue.then((_) async {
       if (!isOpen()) throw StateError('Personal meta box is not open.');
-      final rows = _stored(scope)..[rule.id] = rule.toJson();
+      final rows = _stored(scope);
+      f(rows);
       await write({correctionRulesKey: rows}, scope: scope);
     });
     // The queue goes on after a failure; the caller sees the failure.

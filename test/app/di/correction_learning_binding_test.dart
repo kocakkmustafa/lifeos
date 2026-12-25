@@ -162,6 +162,74 @@ void main() {
     );
     expect(again.changed, isEmpty);
     expect((await h.db.select(h.db.writeJournals).get()).length, journals + 1);
+    // ...and keeps what the first tap changed (a withdrawal still finds it).
+    expect((await learning().rules(a)).single.changed, hasLength(1));
+
+    // A preview not made here cannot reach another kind's record or one the
+    // words do not meet.
+    final forged = CorrectionPreview(
+      rule: kept,
+      rows: [
+        CorrectionPreviewRow(
+          record: await current(sleep.recordId),
+          from: const Quantity(7, 'h'),
+          to: liters,
+        ),
+      ],
+    );
+    final f = await l.always(
+      forged,
+      ownerRefNow: a,
+      keep: {sleep.recordId},
+      now: h.now,
+    );
+    expect(f.left, [sleep.recordId]);
+    expect(valueOf(await current(sleep.recordId)), const Quantity(7, 'h'));
+  });
+
+  test('another value for the same words is a conflict, also when it was '
+      'kept after the preview; a rule can be erased whole', () async {
+    final first = await corrected(await save('dün 2 litre su içtim', 'in-1'));
+    final l = learning();
+    final p1 = (await l.preview(first, 'value', liters, words: {'su'}))!;
+    final p2 = (await l.preview(
+      first,
+      'value',
+      const Quantity(1000, 'ml'),
+      words: {'su'},
+    ))!;
+    expect(p2.conflict, isNull);
+    final made = await l.always(p1, ownerRefNow: a, keep: const {}, now: h.now);
+    final c = await l.always(p2, ownerRefNow: a, keep: const {}, now: h.now);
+    expect(c.status, CorrectionLearnStatus.conflict);
+    expect(c.rule!.id, made.rule!.id);
+    expect(
+      (await l.preview(
+        first,
+        'value',
+        const Quantity(1000, 'ml'),
+        words: {'su'},
+      ))!.conflict?.id,
+      made.rule!.id,
+    );
+    // A value in another unit does not fit the field: no rule offered.
+    expect(
+      await l.preview(first, 'value', const Quantity(6, 'h'), words: {'su'}),
+      isNull,
+    );
+    expect(
+      await l.erase(made.rule!.id, ownerRefNow: b),
+      CorrectionLearnStatus.foreignOwner,
+    );
+    expect(
+      await l.erase(made.rule!.id, ownerRefNow: a),
+      CorrectionLearnStatus.withdrawn,
+    );
+    expect(await l.rules(a), isEmpty);
+    expect(
+      await l.erase(made.rule!.id, ownerRefNow: a),
+      CorrectionLearnStatus.unknownRule,
+    );
   });
 
   test('a record changed after the preview is left as it is', () async {
@@ -252,18 +320,27 @@ void main() {
       final l = learning();
       final p = (await l.preview(first, 'value', liters, words: {'su'}))!;
       await l.always(p, ownerRefNow: a, keep: const {}, now: h.now);
+      // A second preview made while allowed, chosen after the switch.
+      final p2 = (await l.preview(
+        first,
+        'value',
+        liters,
+        words: {'litre', 'su'},
+      ))!;
+      expect(p2.rows.single.record.recordId, other.recordId);
       SharedPreferences.setMockInitialValues(prefs);
       expect(await l.offer(first, 'value'), CorrectionLearnStatus.notAllowed);
       expect(await l.preview(first, 'value', liters), isNull);
-      final p2 = CorrectionPreview(rule: p.rule, rows: p.rows);
       final r = await l.always(
         p2,
         ownerRefNow: a,
         keep: {other.recordId},
         now: h.now,
       );
-      // The rule was kept before; asked again now it changes nothing.
+      // The permission is read again when the person says always.
+      expect(r.status, CorrectionLearnStatus.notAllowed);
       expect(r.changed, isEmpty);
+      expect(await l.rules(a), hasLength(1));
       expect(
         valueOf(await current(other.recordId)),
         const Quantity(2000, 'ml'),
@@ -283,11 +360,17 @@ void main() {
       final first = await save('dün 2 litre su içtim', 'in-1');
       expect(correctionAreaOf('measure'), CorrectionArea.health);
       expect(correctionAreaOf('finance_rule'), CorrectionArea.money);
+      expect(correctionAreaOf('asset'), CorrectionArea.money);
       expect(correctionAreaOf('unknown_kind'), isNull);
       expect(sensitiveCategoryOf(CorrectionArea.day), isNull);
       expect(sensitiveCategoryOf(CorrectionArea.people), 'relationships');
       expect(
         await learning().offer(first, 'missing'),
+        CorrectionLearnStatus.notOffered,
+      );
+      // A day is never learned "always".
+      expect(
+        await learning().offer(first, 'day'),
         CorrectionLearnStatus.notOffered,
       );
       // Words that are not in the record are refused.

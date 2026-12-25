@@ -26,6 +26,9 @@ abstract interface class CorrectionRuleStore {
 
   /// Adds or replaces the rule with the same id under its owner.
   Future<void> put(CorrectionRule rule);
+
+  /// Removes the rule [ruleId] of [ownerRef]; nothing when it is not there.
+  Future<void> remove(String ownerRef, String ruleId);
 }
 
 /// Whether learning is allowed in an area now (learning switch and memory
@@ -146,6 +149,41 @@ class CorrectionLearning {
     }
   }
 
+  /// A field a rule may learn: not free text, not a day or a time (a date
+  /// learned "always" would move every later record to it).
+  static bool _learnable(SourcedField f) =>
+      f.spec is! TextSpec && f.spec is! DaySpec && f.spec is! TimeSpec;
+
+  /// The rule's value fits [now]: the same kind of value, and a quantity or
+  /// an amount only in the same unit or currency (1500 ml never goes to a
+  /// sleep in hours).
+  static bool _fits(Object? now, Object value) => switch ((now, value)) {
+    (Quantity a, Quantity b) => a.unit == b.unit,
+    (Money a, Money b) => a.currency == b.currency,
+    (Quantity _, _) || (Money _, _) || (_, Quantity _) || (_, Money _) => false,
+    (num _, num _) || (bool _, bool _) || (String _, String _) => true,
+    (null, _) => true,
+    _ => false,
+  };
+
+  /// An active rule of the owner with the same kind, field and words but
+  /// another value.
+  Future<CorrectionRule?> _conflictOf(CorrectionRule rule) async {
+    for (final r in await _store()!.rules(rule.ownerRef)) {
+      if (r.id != rule.id &&
+          r.active &&
+          r.ownerRef == rule.ownerRef &&
+          r.kindId == rule.kindId &&
+          r.field == rule.field &&
+          r.words.length == rule.words.length &&
+          r.words.containsAll(rule.words) &&
+          !_same(r.value, rule.value)) {
+        return r;
+      }
+    }
+    return null;
+  }
+
   /// Whether "always" is offered for [field] of [record]: a storable field of
   /// a kind in one of the five areas, the area allowed, a store bound.
   Future<CorrectionLearnStatus> offer(
@@ -158,7 +196,7 @@ class CorrectionLearning {
     final f = record.proposal?.field(field);
     if (_store() == null ||
         f == null ||
-        f.spec is TextSpec ||
+        !_learnable(f) ||
         correctionWordsOf(wordsOf(record)).isEmpty) {
       return CorrectionLearnStatus.notOffered;
     }
@@ -180,6 +218,7 @@ class CorrectionLearning {
     Set<String>? words,
   }) async {
     if (!storableRuleValue(value)) return null;
+    if (!_fits(record.proposal?.field(field)?.value, value)) return null;
     if (await offer(record, field) != CorrectionLearnStatus.learned) {
       return null;
     }
@@ -195,25 +234,14 @@ class CorrectionLearning {
       words: w,
       createdAt: _clock(),
     );
-    final kept = await _store()!.rules(record.ownerRef);
-    CorrectionRule? conflict;
-    for (final r in kept) {
-      if (r.active &&
-          r.ownerRef == record.ownerRef &&
-          r.kindId == rule.kindId &&
-          r.field == field &&
-          r.words.length == w.length &&
-          r.words.containsAll(w) &&
-          !_same(r.value, value)) {
-        conflict = r;
-      }
-    }
+    final conflict = await _conflictOf(rule);
     final rows = <CorrectionPreviewRow>[];
     for (final r in await history.list(record.ownerRef)) {
       if (r.recordId == record.recordId || !r.canCorrect) continue;
       if (!rule.meets(r.kindId, wordsOf(r))) continue;
       final now = r.proposal!.field(field);
-      if (now == null || _same(now.value, value)) continue;
+      if (now == null || !_learnable(now) || _same(now.value, value)) continue;
+      if (!_fits(now.value, value)) continue;
       rows.add(CorrectionPreviewRow(record: r, from: now.value, to: value));
     }
     return CorrectionPreview(rule: rule, rows: rows, conflict: conflict);
@@ -232,43 +260,55 @@ class CorrectionLearning {
     if (ownerRefNow != rule.ownerRef || _activeOwner() != rule.ownerRef) {
       return const CorrectionLearnResult(CorrectionLearnStatus.foreignOwner);
     }
-    if (p.conflict != null) {
-      return CorrectionLearnResult(
-        CorrectionLearnStatus.conflict,
-        rule: p.conflict,
-      );
-    }
     final store = _store();
-    if (store == null) {
+    if (store == null || !storableRuleValue(rule.value)) {
       return const CorrectionLearnResult(CorrectionLearnStatus.notOffered);
     }
     // The permission is read again: it may have been switched off since.
     if (!await _areaAllowed(rule.kindId)) {
       return const CorrectionLearnResult(CorrectionLearnStatus.notAllowed);
     }
+    // A conflict is read again from the store: one kept since the preview
+    // counts too. The person settles it first.
+    final conflict = p.conflict ?? await _conflictOf(rule);
+    if (conflict != null) {
+      return CorrectionLearnResult(
+        CorrectionLearnStatus.conflict,
+        rule: conflict,
+      );
+    }
     final existing = [
       for (final r in await store.rules(rule.ownerRef))
         if (r.id == rule.id) r,
     ];
-    // The same tap again: the rule stands, nothing is changed twice.
-    if (existing.isNotEmpty) {
+    // The same tap again: the rule stands and only what a cut left undone is
+    // finished (a correction under the rule's key never writes twice).
+    if (existing.isNotEmpty && !existing.single.active) {
       return CorrectionLearnResult(
-        CorrectionLearnStatus.learned,
+        CorrectionLearnStatus.withdrawn,
         rule: existing.single,
       );
     }
-    await store.put(rule);
+    final journal = [...?existing.firstOrNull?.changed];
+    final done = {for (final c in journal) c.split('|').first};
+    if (existing.isEmpty) await store.put(rule);
     final current = {
       for (final r in await history.list(rule.ownerRef)) r.recordId: r,
     };
-    final changed = <String>[], left = <String>[], journal = <String>[];
+    final changed = <String>[], left = <String>[];
     for (final row in p.rows) {
       final id = row.record.recordId;
-      if (!keep.contains(id)) continue;
+      if (!keep.contains(id) || done.contains(id)) continue;
       final r = current[id];
       final f = r?.proposal?.field(rule.field);
-      // Changed since the preview (or gone): left as it is.
-      if (r == null || f == null || !_same(f.value, row.from)) {
+      // Changed since the preview, gone, or a row the rule does not meet (a
+      // preview not made here): left as it is.
+      if (r == null ||
+          f == null ||
+          !_learnable(f) ||
+          !_same(f.value, row.from) ||
+          !_fits(f.value, rule.value) ||
+          !rule.meets(r.kindId, wordsOf(r))) {
         left.add(id);
         continue;
       }
@@ -286,7 +326,7 @@ class CorrectionLearning {
         left.add(id);
       }
     }
-    final kept = rule.copyWith(changed: journal);
+    final kept = (existing.firstOrNull ?? rule).copyWith(changed: journal);
     await store.put(kept);
     return CorrectionLearnResult(
       CorrectionLearnStatus.learned,
@@ -343,6 +383,7 @@ class CorrectionLearning {
       final rest = <String>[];
       for (final c in rule.changed) {
         final i = c.indexOf('|');
+        if (i <= 0) continue; // a broken entry is dropped, never guessed
         final id = c.substring(0, i), jid = c.substring(i + 1);
         final r = current[id];
         if (r == null) {
@@ -375,7 +416,27 @@ class CorrectionLearning {
     );
   }
 
-  /// A NEW proposal of [ownerRef] told in [text]: the fields the owner's
+  /// Removes the rule whole (its words and value leave the phone's store);
+  /// what it changed stays as it stands. Withdraw first to undo changes.
+  Future<CorrectionLearnStatus> erase(
+    String ruleId, {
+    required String ownerRefNow,
+  }) async {
+    final store = _store();
+    if (store == null) return CorrectionLearnStatus.notOffered;
+    if (_activeOwner() != ownerRefNow) {
+      return CorrectionLearnStatus.foreignOwner;
+    }
+    final known = (await store.rules(
+      ownerRefNow,
+    )).any((r) => r.id == ruleId && r.ownerRef == ownerRefNow);
+    if (!known) return CorrectionLearnStatus.unknownRule;
+    await store.remove(ownerRefNow, ruleId);
+    return CorrectionLearnStatus.withdrawn;
+  }
+
+  /// A NEW proposal of [ownerRef] told in [text] (the words of ITS part of
+  /// the story, not the whole story): the fields the owner's
   /// active rules give, while the area may learn. Two rules that give one
   /// field different values change nothing there (never guessed).
   Future<Proposal> adjust(String ownerRef, Proposal p, String text) async {
@@ -387,7 +448,7 @@ class CorrectionLearning {
       if (!r.active || r.ownerRef != ownerRef) continue;
       if (!r.meets(p.kindId, text)) continue;
       final f = p.field(r.field);
-      if (f == null || f.spec is TextSpec) continue;
+      if (f == null || !_learnable(f) || !_fits(f.value, r.value)) continue;
       (byField[r.field] ??= {}).add(r.value);
     }
     var out = p;

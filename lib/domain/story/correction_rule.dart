@@ -26,7 +26,7 @@ const _areas = <String, CorrectionArea>{
   'finance_budget': CorrectionArea.money,
   'finance_subscription': CorrectionArea.money,
   'finance_asset': CorrectionArea.money,
-  'physical_asset': CorrectionArea.money,
+  'asset': CorrectionArea.money,
   'measure': CorrectionArea.health,
   'meal': CorrectionArea.health,
   'workout': CorrectionArea.health,
@@ -44,7 +44,8 @@ const _areas = <String, CorrectionArea>{
   'journal_entry': CorrectionArea.growth,
 };
 
-/// The area of a story kind; null = the kind learns nothing.
+/// The area of a story kind; null = the kind learns nothing. No people kind
+/// tells records yet: the people area learns once one does.
 CorrectionArea? correctionAreaOf(String kindId) {
   final a = _areas[kindId];
   if (a != null) return a;
