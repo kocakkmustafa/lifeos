@@ -17723,6 +17723,146 @@ class AppLocalizationsAr extends AppLocalizations {
   String get imageTextUse => 'استخدام هذا النص';
 
   @override
+  String get srcImportTitle => 'استيراد من تطبيق آخر';
+
+  @override
+  String get srcImportAsk => 'من أي تطبيق هذا الملف؟';
+
+  @override
+  String get srcImportAskOther => 'لا شيء مما سبق';
+
+  @override
+  String get srcImportHabits =>
+      'لأي من روتيناتك تنتمي كل عادة؟ العادة التي بلا روتين لا تُستورد.';
+
+  @override
+  String get srcImportMoods =>
+      'أي مزاج تعنيه كل تسمية من هذه؟ التسمية التي بلا مزاج لا تُستورد.';
+
+  @override
+  String get srcImportSkip => 'لا تستورد';
+
+  @override
+  String get srcImportShowPreview => 'اعرض المعاينة';
+
+  @override
+  String get srcImportPreviewNote => 'لا يُحفظ شيء حتى توافق.';
+
+  @override
+  String srcImportToAdd(int count) {
+    return 'للإضافة: $count';
+  }
+
+  @override
+  String srcImportKnown(int count) {
+    return 'موجودة بالفعل: $count';
+  }
+
+  @override
+  String srcImportMaybe(int count) {
+    return 'ربما موجودة بالفعل، تُركت كما هي: $count';
+  }
+
+  @override
+  String srcImportAttachments(int count) {
+    return 'مرفقات محسوبة ولم تُستورد: $count';
+  }
+
+  @override
+  String srcImportRefused(int count) {
+    return 'لم تؤخذ: $count';
+  }
+
+  @override
+  String srcImportSave(int count) {
+    return 'نعم، احفظ ($count)';
+  }
+
+  @override
+  String get srcImportNothingNew => 'لا جديد للإضافة.';
+
+  @override
+  String srcImportSaved(int count) {
+    return 'حُفظت: $count';
+  }
+
+  @override
+  String get srcImportUndo => 'تراجع عن هذا الاستيراد كله';
+
+  @override
+  String srcImportUndone(int count) {
+    return 'أُعيدت: $count';
+  }
+
+  @override
+  String srcImportKeptChanged(int count) {
+    return 'تغيّرت بعد الاستيراد فبقيت: $count';
+  }
+
+  @override
+  String get srcImportOtherOwner => 'تغيّر الحساب. لم يُحفظ شيء.';
+
+  @override
+  String get srcImportFileError => 'تعذّرت قراءة هذا الملف. لم يُحفظ شيء.';
+
+  @override
+  String get srcImportTooLarge => 'هذا الملف أكبر من أن يُستورد. لم يُحفظ شيء.';
+
+  @override
+  String get srcImportReasonDate => 'التاريخ غير مقروء';
+
+  @override
+  String get srcImportReasonMood => 'المزاج غير معروف';
+
+  @override
+  String get srcImportReasonValue => 'القيمة غير معروفة';
+
+  @override
+  String get srcImportReasonPeriod => 'تاريخ خارج النطاق الذي يمكن استيراده';
+
+  @override
+  String get srcImportReasonNoTarget =>
+      'لا مكان لحفظه (لم يُختر روتين أو لا نص)';
+
+  @override
+  String get srcImportReasonEarlierMood => 'مزاج سابق في اليوم نفسه';
+
+  @override
+  String get srcImportReasonNotMarked => 'ملأه التطبيق وليس أنت';
+
+  @override
+  String get srcImportReasonMissed => 'مُعلَّم كفائت';
+
+  @override
+  String get srcImportReasonOther => 'ليس بصيغة مقروءة';
+
+  @override
+  String get srcImportReasonSameDay => 'علامة أخرى لليوم نفسه';
+
+  @override
+  String srcImportNotSaved(int count) {
+    return 'لم يُحفظ: $count';
+  }
+
+  @override
+  String get srcImportSaveStopped =>
+      'توقف الحفظ بسبب خطأ. ما حُفظ يبقى؛ افتح الملف مرة أخرى لتراه.';
+
+  @override
+  String get srcImportUndoStopped => 'توقف التراجع بسبب خطأ. حاول مرة أخرى.';
+
+  @override
+  String get srcImportUndoOtherOwner => 'تغيّر الحساب. لم يُسترجع شيء.';
+
+  @override
+  String get srcImportNothingUndone => 'لم يكن هناك ما يُسترجع.';
+
+  @override
+  String srcImportUndoOpen(int count) {
+    return 'لم يُسترجع بعد: $count. حاول التراجع مرة أخرى.';
+  }
+
+  @override
   String get affordTitle => 'هل أستطيع تحمّل هذا؟';
 
   @override

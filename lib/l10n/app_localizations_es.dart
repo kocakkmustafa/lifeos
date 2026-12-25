@@ -17847,6 +17847,152 @@ class AppLocalizationsEs extends AppLocalizations {
   String get imageTextUse => 'Usar este texto';
 
   @override
+  String get srcImportTitle => 'Importar desde otra app';
+
+  @override
+  String get srcImportAsk => '¿De qué app es este archivo?';
+
+  @override
+  String get srcImportAskOther => 'Ninguna de estas';
+
+  @override
+  String get srcImportHabits =>
+      '¿A cuál de tus rutinas corresponde cada hábito? Un hábito sin rutina no se importa.';
+
+  @override
+  String get srcImportMoods =>
+      '¿Qué estado de ánimo es cada una de estas etiquetas? Una etiqueta sin estado de ánimo no se importa.';
+
+  @override
+  String get srcImportSkip => 'No importar';
+
+  @override
+  String get srcImportShowPreview => 'Mostrar la vista previa';
+
+  @override
+  String get srcImportPreviewNote =>
+      'No se guarda nada hasta que digas que sí.';
+
+  @override
+  String srcImportToAdd(int count) {
+    return 'Para agregar: $count';
+  }
+
+  @override
+  String srcImportKnown(int count) {
+    return 'Ya están: $count';
+  }
+
+  @override
+  String srcImportMaybe(int count) {
+    return 'Quizá ya estén, se dejan como están: $count';
+  }
+
+  @override
+  String srcImportAttachments(int count) {
+    return 'Adjuntos contados, no importados: $count';
+  }
+
+  @override
+  String srcImportRefused(int count) {
+    return 'No tomados: $count';
+  }
+
+  @override
+  String srcImportSave(int count) {
+    return 'Sí, guardar ($count)';
+  }
+
+  @override
+  String get srcImportNothingNew => 'No hay nada nuevo que agregar.';
+
+  @override
+  String srcImportSaved(int count) {
+    return 'Guardados: $count';
+  }
+
+  @override
+  String get srcImportUndo => 'Deshacer toda esta importación';
+
+  @override
+  String srcImportUndone(int count) {
+    return 'Retirados: $count';
+  }
+
+  @override
+  String srcImportKeptChanged(int count) {
+    return 'Cambiados después de la importación, así que se conservan: $count';
+  }
+
+  @override
+  String get srcImportOtherOwner => 'La cuenta cambió. No se guardó nada.';
+
+  @override
+  String get srcImportFileError =>
+      'No se pudo leer este archivo. No se guardó nada.';
+
+  @override
+  String get srcImportTooLarge =>
+      'Este archivo es demasiado grande para importarlo. No se guardó nada.';
+
+  @override
+  String get srcImportReasonDate => 'fecha ilegible';
+
+  @override
+  String get srcImportReasonMood => 'estado de ánimo desconocido';
+
+  @override
+  String get srcImportReasonValue => 'valor desconocido';
+
+  @override
+  String get srcImportReasonPeriod =>
+      'fecha fuera del rango que se puede importar';
+
+  @override
+  String get srcImportReasonNoTarget =>
+      'no hay dónde guardarlo (sin rutina elegida o sin texto)';
+
+  @override
+  String get srcImportReasonEarlierMood =>
+      'un estado de ánimo anterior del mismo día';
+
+  @override
+  String get srcImportReasonNotMarked => 'lo completó la app, no tú';
+
+  @override
+  String get srcImportReasonMissed => 'marcado como no cumplido';
+
+  @override
+  String get srcImportReasonOther => 'no está en una forma legible';
+
+  @override
+  String get srcImportReasonSameDay => 'otra marca del mismo día';
+
+  @override
+  String srcImportNotSaved(int count) {
+    return 'Sin guardar: $count';
+  }
+
+  @override
+  String get srcImportSaveStopped =>
+      'El guardado se detuvo por un error. Lo guardado se queda; abre el archivo otra vez para verlo.';
+
+  @override
+  String get srcImportUndoStopped =>
+      'Deshacer se detuvo por un error. Inténtalo de nuevo.';
+
+  @override
+  String get srcImportUndoOtherOwner => 'La cuenta cambió. No se quitó nada.';
+
+  @override
+  String get srcImportNothingUndone => 'No había nada que quitar.';
+
+  @override
+  String srcImportUndoOpen(int count) {
+    return 'Aún sin quitar: $count. Intenta deshacer de nuevo.';
+  }
+
+  @override
   String get affordTitle => '¿Me lo puedo permitir?';
 
   @override
@@ -36372,6 +36518,152 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get imageTextUse => 'Usar este texto';
+
+  @override
+  String get srcImportTitle => 'Importar desde otra app';
+
+  @override
+  String get srcImportAsk => '¿De qué app es este archivo?';
+
+  @override
+  String get srcImportAskOther => 'Ninguna de estas';
+
+  @override
+  String get srcImportHabits =>
+      '¿A cuál de tus rutinas corresponde cada hábito? Un hábito sin rutina no se importa.';
+
+  @override
+  String get srcImportMoods =>
+      '¿Qué estado de ánimo es cada una de estas etiquetas? Una etiqueta sin estado de ánimo no se importa.';
+
+  @override
+  String get srcImportSkip => 'No importar';
+
+  @override
+  String get srcImportShowPreview => 'Mostrar la vista previa';
+
+  @override
+  String get srcImportPreviewNote =>
+      'No se guarda nada hasta que digas que sí.';
+
+  @override
+  String srcImportToAdd(int count) {
+    return 'Para agregar: $count';
+  }
+
+  @override
+  String srcImportKnown(int count) {
+    return 'Ya están: $count';
+  }
+
+  @override
+  String srcImportMaybe(int count) {
+    return 'Quizá ya estén, se dejan como están: $count';
+  }
+
+  @override
+  String srcImportAttachments(int count) {
+    return 'Adjuntos contados, no importados: $count';
+  }
+
+  @override
+  String srcImportRefused(int count) {
+    return 'No tomados: $count';
+  }
+
+  @override
+  String srcImportSave(int count) {
+    return 'Sí, guardar ($count)';
+  }
+
+  @override
+  String get srcImportNothingNew => 'No hay nada nuevo que agregar.';
+
+  @override
+  String srcImportSaved(int count) {
+    return 'Guardados: $count';
+  }
+
+  @override
+  String get srcImportUndo => 'Deshacer toda esta importación';
+
+  @override
+  String srcImportUndone(int count) {
+    return 'Retirados: $count';
+  }
+
+  @override
+  String srcImportKeptChanged(int count) {
+    return 'Cambiados después de la importación, así que se conservan: $count';
+  }
+
+  @override
+  String get srcImportOtherOwner => 'La cuenta cambió. No se guardó nada.';
+
+  @override
+  String get srcImportFileError =>
+      'No se pudo leer este archivo. No se guardó nada.';
+
+  @override
+  String get srcImportTooLarge =>
+      'Este archivo es demasiado grande para importarlo. No se guardó nada.';
+
+  @override
+  String get srcImportReasonDate => 'fecha ilegible';
+
+  @override
+  String get srcImportReasonMood => 'estado de ánimo desconocido';
+
+  @override
+  String get srcImportReasonValue => 'valor desconocido';
+
+  @override
+  String get srcImportReasonPeriod =>
+      'fecha fuera del rango que se puede importar';
+
+  @override
+  String get srcImportReasonNoTarget =>
+      'no hay dónde guardarlo (sin rutina elegida o sin texto)';
+
+  @override
+  String get srcImportReasonEarlierMood =>
+      'un estado de ánimo anterior del mismo día';
+
+  @override
+  String get srcImportReasonNotMarked => 'lo completó la app, no tú';
+
+  @override
+  String get srcImportReasonMissed => 'marcado como no cumplido';
+
+  @override
+  String get srcImportReasonOther => 'no está en una forma legible';
+
+  @override
+  String get srcImportReasonSameDay => 'otra marca del mismo día';
+
+  @override
+  String srcImportNotSaved(int count) {
+    return 'Sin guardar: $count';
+  }
+
+  @override
+  String get srcImportSaveStopped =>
+      'El guardado se detuvo por un error. Lo guardado se queda; abre el archivo otra vez para verlo.';
+
+  @override
+  String get srcImportUndoStopped =>
+      'Deshacer se detuvo por un error. Inténtalo de nuevo.';
+
+  @override
+  String get srcImportUndoOtherOwner => 'La cuenta cambió. No se quitó nada.';
+
+  @override
+  String get srcImportNothingUndone => 'No había nada que quitar.';
+
+  @override
+  String srcImportUndoOpen(int count) {
+    return 'Aún sin quitar: $count. Intenta deshacer de nuevo.';
+  }
 
   @override
   String get affordTitle => '¿Me lo puedo permitir?';

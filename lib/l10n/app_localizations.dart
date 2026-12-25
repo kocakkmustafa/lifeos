@@ -30861,6 +30861,234 @@ abstract class AppLocalizations {
   /// **'Use this text'**
   String get imageTextUse;
 
+  /// No description provided for @srcImportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Import from another app'**
+  String get srcImportTitle;
+
+  /// No description provided for @srcImportAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Which app is this file from?'**
+  String get srcImportAsk;
+
+  /// No description provided for @srcImportAskOther.
+  ///
+  /// In en, this message translates to:
+  /// **'None of these'**
+  String get srcImportAskOther;
+
+  /// No description provided for @srcImportHabits.
+  ///
+  /// In en, this message translates to:
+  /// **'Which of your routines is each habit? A habit without a routine is not imported.'**
+  String get srcImportHabits;
+
+  /// No description provided for @srcImportMoods.
+  ///
+  /// In en, this message translates to:
+  /// **'Which mood is each of these labels? A label without a mood is not imported.'**
+  String get srcImportMoods;
+
+  /// No description provided for @srcImportSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Do not import'**
+  String get srcImportSkip;
+
+  /// No description provided for @srcImportShowPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the preview'**
+  String get srcImportShowPreview;
+
+  /// No description provided for @srcImportPreviewNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is saved until you say yes.'**
+  String get srcImportPreviewNote;
+
+  /// No description provided for @srcImportToAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'To add: {count}'**
+  String srcImportToAdd(int count);
+
+  /// No description provided for @srcImportKnown.
+  ///
+  /// In en, this message translates to:
+  /// **'Already there: {count}'**
+  String srcImportKnown(int count);
+
+  /// No description provided for @srcImportMaybe.
+  ///
+  /// In en, this message translates to:
+  /// **'Maybe already there, kept as they are: {count}'**
+  String srcImportMaybe(int count);
+
+  /// No description provided for @srcImportAttachments.
+  ///
+  /// In en, this message translates to:
+  /// **'Attachments counted, not imported: {count}'**
+  String srcImportAttachments(int count);
+
+  /// No description provided for @srcImportRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'Not taken: {count}'**
+  String srcImportRefused(int count);
+
+  /// No description provided for @srcImportSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, save ({count})'**
+  String srcImportSave(int count);
+
+  /// No description provided for @srcImportNothingNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing new to add.'**
+  String get srcImportNothingNew;
+
+  /// No description provided for @srcImportSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved: {count}'**
+  String srcImportSaved(int count);
+
+  /// No description provided for @srcImportUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo this whole import'**
+  String get srcImportUndo;
+
+  /// No description provided for @srcImportUndone.
+  ///
+  /// In en, this message translates to:
+  /// **'Taken back: {count}'**
+  String srcImportUndone(int count);
+
+  /// No description provided for @srcImportKeptChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Changed since the import, so kept: {count}'**
+  String srcImportKeptChanged(int count);
+
+  /// No description provided for @srcImportOtherOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'The account changed. Nothing was saved.'**
+  String get srcImportOtherOwner;
+
+  /// No description provided for @srcImportFileError.
+  ///
+  /// In en, this message translates to:
+  /// **'This file could not be read. Nothing was saved.'**
+  String get srcImportFileError;
+
+  /// No description provided for @srcImportTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is too large to import. Nothing was saved.'**
+  String get srcImportTooLarge;
+
+  /// No description provided for @srcImportReasonDate.
+  ///
+  /// In en, this message translates to:
+  /// **'date not readable'**
+  String get srcImportReasonDate;
+
+  /// No description provided for @srcImportReasonMood.
+  ///
+  /// In en, this message translates to:
+  /// **'mood not known'**
+  String get srcImportReasonMood;
+
+  /// No description provided for @srcImportReasonValue.
+  ///
+  /// In en, this message translates to:
+  /// **'value not known'**
+  String get srcImportReasonValue;
+
+  /// No description provided for @srcImportReasonPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'date outside the range that can be imported'**
+  String get srcImportReasonPeriod;
+
+  /// No description provided for @srcImportReasonNoTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'nowhere to save it (no routine chosen, or no words)'**
+  String get srcImportReasonNoTarget;
+
+  /// No description provided for @srcImportReasonEarlierMood.
+  ///
+  /// In en, this message translates to:
+  /// **'an earlier mood of the same day'**
+  String get srcImportReasonEarlierMood;
+
+  /// No description provided for @srcImportReasonNotMarked.
+  ///
+  /// In en, this message translates to:
+  /// **'filled in by the app, not by you'**
+  String get srcImportReasonNotMarked;
+
+  /// No description provided for @srcImportReasonMissed.
+  ///
+  /// In en, this message translates to:
+  /// **'marked as missed'**
+  String get srcImportReasonMissed;
+
+  /// No description provided for @srcImportReasonOther.
+  ///
+  /// In en, this message translates to:
+  /// **'not in a readable form'**
+  String get srcImportReasonOther;
+
+  /// No description provided for @srcImportReasonSameDay.
+  ///
+  /// In en, this message translates to:
+  /// **'another mark of the same day'**
+  String get srcImportReasonSameDay;
+
+  /// No description provided for @srcImportNotSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Not saved: {count}'**
+  String srcImportNotSaved(int count);
+
+  /// No description provided for @srcImportSaveStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving stopped with an error. What was saved stays; open the file again to see it.'**
+  String get srcImportSaveStopped;
+
+  /// No description provided for @srcImportUndoStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo stopped with an error. Try again.'**
+  String get srcImportUndoStopped;
+
+  /// No description provided for @srcImportUndoOtherOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'The account changed. Nothing was taken back.'**
+  String get srcImportUndoOtherOwner;
+
+  /// No description provided for @srcImportNothingUndone.
+  ///
+  /// In en, this message translates to:
+  /// **'There was nothing to take back.'**
+  String get srcImportNothingUndone;
+
+  /// No description provided for @srcImportUndoOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Not taken back yet: {count}. Try undo again.'**
+  String srcImportUndoOpen(int count);
+
   /// L2-224b: title of the 'can I afford this' card on the freedom screen.
   ///
   /// In en, this message translates to:

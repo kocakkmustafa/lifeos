@@ -13,12 +13,14 @@
 library;
 
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:lifeos/application/sources/source_file_import.dart';
 import 'package:lifeos/core/error/app_failure.dart';
 import 'package:lifeos/core/error/app_failure_from.dart';
 import 'package:lifeos/core/services/routine_repository.dart';
@@ -37,6 +39,7 @@ import 'package:lifeos/features/import/domain/import_file_guard.dart';
 import 'package:lifeos/features/import/domain/import_providers.dart';
 import 'package:lifeos/features/import/domain/pdf_statement_candidates.dart';
 import 'package:lifeos/features/import/domain/pdf_text_extraction.dart';
+import 'package:lifeos/features/import/presentation/source_import_flow.dart';
 import 'package:lifeos/features/today/widgets/day_summary_card.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
@@ -234,18 +237,27 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
       label: 'import',
       extensions: ['csv', 'zip', 'txt', 'pdf'],
     );
-    XFile? file;
+    XFile? picked;
     try {
-      file = await ref.read(importFilePickerProvider)(typeGroup);
+      picked = await ref.read(importFilePickerProvider)(typeGroup);
     } catch (e, st) {
       if (mounted) setState(() => _failure = appFailureFrom(e, st));
       return;
     }
-    if (file == null) return;
-    if (!mounted) return AppTempFiles.deleteAfterUse(file.path);
+    if (picked == null) return;
+    if (!mounted) return AppTempFiles.deleteAfterUse(picked.path);
+    var file = _Picked.file(picked);
 
     try {
       setState(() => _loading = true);
+      // L2-156: with the file sources of the strip on, a file of another
+      // app goes the one way in (preview, yes, one undo); the rest stays.
+      final importer = SourceFileImports.current;
+      if (importer != null && importer.available) {
+        final rest = await _offerSourceFlow(importer, picked);
+        if (rest == null) return;
+        file = rest;
+      }
       if (file.name.toLowerCase().endsWith('.zip')) {
         // Size is checked from the file's LENGTH, before a single byte is
         // read. Doing it inside readArchiveTextEntries was too late: the file
@@ -289,10 +301,47 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
     }
   }
 
+  /// L2-156 — hands a file of Daylio, Loop, Day One or Streaks to
+  /// [SourceImportFlow]. The bytes are read once and the picker's copy is
+  /// removed at once. Null when the flow took the file; else the file (from
+  /// memory) for this screen's own path (Fuelio, Drivvo, a PDF, a table, or
+  /// "none of these").
+  Future<_Picked?> _offerSourceFlow(
+    SourceFileImport importer,
+    XFile picked,
+  ) async {
+    ImportFileGuard.checkFileSize(await picked.length());
+    final bytes = await picked.readAsBytes();
+    await AppTempFiles.deleteAfterUse(picked.path);
+    final rest = _Picked.memory(picked.name, bytes);
+    final guess = recogniseSourceFile(picked.name, bytes);
+    if (guess.guess == FileGuess.legacy) return rest;
+    if (!mounted) return null;
+    setState(() => _loading = false);
+    final handled = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (_) => SourceImportFlow(
+          importer: importer,
+          fileName: picked.name,
+          bytes: bytes,
+          guess: guess,
+          routines: () async => [
+            for (final r
+                in await ref.read(routineRepositoryProvider).listActive())
+              (id: r.id, name: r.name),
+          ],
+        ),
+      ),
+    );
+    if (handled ?? true) return null;
+    if (mounted) setState(() => _loading = true);
+    return rest;
+  }
+
   /// LIFE-P1-01e — PDF: metin cihaz içinde çıkarılır (OCR yok), "tarih ...
   /// tutar" satırları CSV adayına çevrilir ve MEVCUT genel CSV eşleme/önizleme
   /// hattına girer (mükerrer/"yine de ekle" akışı aynen geçerli).
-  Future<void> _onPdfPicked(XFile file) async {
+  Future<void> _onPdfPicked(_Picked file) async {
     ImportFileGuard.checkFileSize(await file.length());
     final bytes = await file.readAsBytes();
     final result = await ref
@@ -324,7 +373,7 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
   /// 1254 kaydedilmiş CSV); `readAsString()` bu durumda [FormatException]
   /// fırlatır. SESSİZCE terk etmek yerine baytları `allowMalformed: true` ile
   /// yeniden okuyoruz — bozuk karakterler kaybolabilir ama dosya reddedilmez.
-  Future<String> _readTextFile(XFile file) async {
+  Future<String> _readTextFile(_Picked file) async {
     ImportFileGuard.checkFileSize(await file.length());
     try {
       return await file.readAsString();
@@ -1295,4 +1344,33 @@ String _rowValue(ImportRow row) {
   if (row.mood != null) return '${row.mood}/5';
   if (row.habitDone != null) return row.habitDone! ? '✓' : '×';
   return '—';
+}
+
+/// The picked file as this screen reads it: the picker's copy, or its bytes
+/// already in memory (the sources' way in read them and removed the copy).
+class _Picked {
+  _Picked.file(XFile f)
+    : name = f.name,
+      path = f.path,
+      _file = f,
+      _bytes = null;
+  _Picked.memory(this.name, Uint8List bytes)
+    : path = null,
+      _file = null,
+      _bytes = bytes;
+
+  final String name;
+
+  /// The picker's copy on disk; null once only the bytes are left.
+  final String? path;
+  final XFile? _file;
+  final Uint8List? _bytes;
+
+  Future<int> length() async => _bytes?.length ?? await _file!.length();
+
+  Future<Uint8List> readAsBytes() async => _bytes ?? await _file!.readAsBytes();
+
+  /// UTF-8; throws [FormatException] for other text, like the picker's file.
+  Future<String> readAsString() async =>
+      _bytes != null ? utf8.decode(_bytes) : await _file!.readAsString();
 }

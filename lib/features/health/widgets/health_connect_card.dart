@@ -4,7 +4,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:lifeos/application/sources/health_source_connect.dart';
+import 'package:lifeos/domain/sources/source_switch.dart';
 import 'package:lifeos/features/health/integrations/health_sync_provider.dart';
+import 'package:lifeos/features/sources/health_source_connect_screen.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 import 'package:lifeos/shared/widgets/failure_detail.dart';
@@ -23,10 +26,19 @@ import 'package:lifeos/shared/widgets/failure_detail.dart';
 ///  - Android bağlı → kaynak adı + bugünkü adım + Şimdi senkronla
 ///  - İzin reddi/hata → Ayarlar yönlendirmesi (akış kesilmez)
 class HealthConnectCard extends ConsumerWidget {
-  const HealthConnectCard({super.key, this.compact = false});
+  const HealthConnectCard({
+    super.key,
+    this.compact = false,
+    this.sourceStrip = kSourceStrip,
+  });
 
   /// Today'de daha küçük; Health panosunda tam.
   final bool compact;
+
+  /// L2-152: the strip's switch (off in release). While on and the phone's
+  /// health source is offered, Connect opens the strip's connect screen
+  /// (first read, preview, save after yes) instead of the old sync.
+  final bool sourceStrip;
 
   static bool get _isApple =>
       defaultTargetPlatform == TargetPlatform.iOS ||
@@ -41,6 +53,10 @@ class HealthConnectCard extends ConsumerWidget {
     final connected = state.connected;
     final syncing = state.syncInProgress;
     final steps = state.dailyData?.steps;
+    // With the strip on and the phone's source offered, the button opens
+    // the strip's connect screen, also for a person the old sync connected.
+    final opensStrip =
+        sourceStrip && HealthSourceConnects.current?.offered != null;
 
     return Container(
       width: double.infinity,
@@ -153,7 +169,20 @@ class HealthConnectCard extends ConsumerWidget {
                   ? null
                   : () async {
                       HapticFeedback.lightImpact();
-                      if (connected) {
+                      final strip = sourceStrip
+                          ? HealthSourceConnects.current
+                          : null;
+                      final id = strip?.offered;
+                      if (strip != null && id != null) {
+                        await Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => HealthSourceConnectScreen(
+                              connector: strip,
+                              sourceId: id,
+                            ),
+                          ),
+                        );
+                      } else if (connected) {
                         await ref.read(healthSyncProvider.notifier).syncNow();
                       } else {
                         await ref.read(healthSyncProvider.notifier).connect();
@@ -186,7 +215,7 @@ class HealthConnectCard extends ConsumerWidget {
                       ],
                     )
                   : Text(
-                      connected
+                      connected && !opensStrip
                           ? l10n.healthConnectSyncNow
                           : l10n.healthConnectCta,
                     ),

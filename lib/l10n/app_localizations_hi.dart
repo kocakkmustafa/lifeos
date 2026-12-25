@@ -17735,6 +17735,152 @@ class AppLocalizationsHi extends AppLocalizations {
   String get imageTextUse => 'यह टेक्स्ट इस्तेमाल करें';
 
   @override
+  String get srcImportTitle => 'किसी दूसरे ऐप से आयात करें';
+
+  @override
+  String get srcImportAsk => 'यह फ़ाइल किस ऐप की है?';
+
+  @override
+  String get srcImportAskOther => 'इनमें से कोई नहीं';
+
+  @override
+  String get srcImportHabits =>
+      'हर आदत आपकी किस दिनचर्या की है? जिस आदत की दिनचर्या नहीं चुनी गई, वह आयात नहीं होगी।';
+
+  @override
+  String get srcImportMoods =>
+      'इनमें से हर लेबल कौन-सा मूड है? जिस लेबल का मूड नहीं चुना गया, वह आयात नहीं होगा।';
+
+  @override
+  String get srcImportSkip => 'आयात न करें';
+
+  @override
+  String get srcImportShowPreview => 'पूर्वावलोकन दिखाएँ';
+
+  @override
+  String get srcImportPreviewNote =>
+      'जब तक आप हाँ नहीं कहते, कुछ भी सहेजा नहीं जाता।';
+
+  @override
+  String srcImportToAdd(int count) {
+    return 'जोड़ने के लिए: $count';
+  }
+
+  @override
+  String srcImportKnown(int count) {
+    return 'पहले से मौजूद: $count';
+  }
+
+  @override
+  String srcImportMaybe(int count) {
+    return 'शायद पहले से मौजूद, जैसे थे वैसे छोड़े गए: $count';
+  }
+
+  @override
+  String srcImportAttachments(int count) {
+    return 'अटैचमेंट गिने गए, आयात नहीं हुए: $count';
+  }
+
+  @override
+  String srcImportRefused(int count) {
+    return 'नहीं लिए गए: $count';
+  }
+
+  @override
+  String srcImportSave(int count) {
+    return 'हाँ, सहेजें ($count)';
+  }
+
+  @override
+  String get srcImportNothingNew => 'जोड़ने के लिए कुछ नया नहीं है।';
+
+  @override
+  String srcImportSaved(int count) {
+    return 'सहेजे गए: $count';
+  }
+
+  @override
+  String get srcImportUndo => 'यह पूरा आयात वापस लें';
+
+  @override
+  String srcImportUndone(int count) {
+    return 'वापस लिए गए: $count';
+  }
+
+  @override
+  String srcImportKeptChanged(int count) {
+    return 'आयात के बाद बदले गए, इसलिए रखे गए: $count';
+  }
+
+  @override
+  String get srcImportOtherOwner => 'खाता बदल गया। कुछ भी सहेजा नहीं गया।';
+
+  @override
+  String get srcImportFileError =>
+      'यह फ़ाइल पढ़ी नहीं जा सकी। कुछ भी सहेजा नहीं गया।';
+
+  @override
+  String get srcImportTooLarge =>
+      'यह फ़ाइल आयात के लिए बहुत बड़ी है। कुछ भी सहेजा नहीं गया।';
+
+  @override
+  String get srcImportReasonDate => 'तारीख़ पढ़ी नहीं जा सकी';
+
+  @override
+  String get srcImportReasonMood => 'मूड पता नहीं';
+
+  @override
+  String get srcImportReasonValue => 'मान पता नहीं';
+
+  @override
+  String get srcImportReasonPeriod =>
+      'तारीख़ आयात की जा सकने वाली सीमा से बाहर';
+
+  @override
+  String get srcImportReasonNoTarget =>
+      'सहेजने की जगह नहीं (कोई दिनचर्या नहीं चुनी या कोई शब्द नहीं)';
+
+  @override
+  String get srcImportReasonEarlierMood => 'उसी दिन का पहले का मूड';
+
+  @override
+  String get srcImportReasonNotMarked => 'ऐप ने भरा, आपने नहीं';
+
+  @override
+  String get srcImportReasonMissed => 'छूटा हुआ चिह्नित';
+
+  @override
+  String get srcImportReasonOther => 'पढ़ने योग्य रूप में नहीं';
+
+  @override
+  String get srcImportReasonSameDay => 'उसी दिन का एक और निशान';
+
+  @override
+  String srcImportNotSaved(int count) {
+    return 'सहेजा नहीं गया: $count';
+  }
+
+  @override
+  String get srcImportSaveStopped =>
+      'सहेजना एक त्रुटि से रुक गया। जो सहेजा गया वह रहेगा; देखने के लिए फ़ाइल फिर से खोलें।';
+
+  @override
+  String get srcImportUndoStopped =>
+      'पूर्ववत करना एक त्रुटि से रुक गया। फिर से कोशिश करें।';
+
+  @override
+  String get srcImportUndoOtherOwner =>
+      'खाता बदल गया। कुछ भी वापस नहीं लिया गया।';
+
+  @override
+  String get srcImportNothingUndone => 'वापस लेने के लिए कुछ नहीं था।';
+
+  @override
+  String srcImportUndoOpen(int count) {
+    return 'अभी वापस नहीं लिया गया: $count। फिर से पूर्ववत करें।';
+  }
+
+  @override
   String get affordTitle => 'क्या मैं इसे खरीद सकता हूँ?';
 
   @override
