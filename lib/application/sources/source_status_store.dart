@@ -135,6 +135,8 @@ Map<String, Object?> sourceStatusToJson(SourceStatus s) => {
   'choice': s.choice?.name,
   if (s.kept.isNotEmpty) 'kept': s.kept,
   if (s.runs.isNotEmpty) 'runs': s.runs,
+  if (s.readTypes != null) 'readTypes': (s.readTypes!.toList()..sort()),
+  if (s.readDays != null) 'readDays': s.readDays,
 };
 
 /// Null for a row this version cannot read (it is then read again).
@@ -190,6 +192,13 @@ SourceStatus? sourceStatusFromJson(Map<String, Object?> j) {
     choice: by(SourceChoice.values, j['choice']),
     kept: kept,
     runs: runs,
+    readTypes: j['readTypes'] is List
+        ? {
+            for (final t in j['readTypes']! as List)
+              if (t is String) t,
+          }
+        : null,
+    readDays: j['readDays'] is int ? j['readDays']! as int : null,
   );
 }
 

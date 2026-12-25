@@ -402,6 +402,9 @@ class SourceStrip {
       clearChoice: now?.choice == null,
       kept: now?.kept ?? const {},
       runs: now?.runs ?? const {},
+      readTypes: now?.readTypes,
+      readDays: now?.readDays,
+      clearRead: now?.readTypes == null,
     ),
   );
 
@@ -489,6 +492,8 @@ class SourceStrip {
         choice: s.choice,
         kept: {...s.kept, ...answered},
         runs: s.runs,
+        readTypes: s.readTypes,
+        readDays: s.readDays,
       );
     });
     return SourceBatch(
@@ -544,6 +549,9 @@ SourceStatus _copy(
   bool clearChoice = false,
   Map<String, String>? kept,
   Map<String, List<String>>? runs,
+  Set<String>? readTypes,
+  int? readDays,
+  bool clearRead = false,
 }) => SourceStatus(
   sourceId: s.sourceId,
   state: s.state,
@@ -558,6 +566,8 @@ SourceStatus _copy(
   choice: clearChoice ? null : (choice ?? s.choice),
   kept: kept ?? s.kept,
   runs: runs ?? s.runs,
+  readTypes: clearRead ? null : (readTypes ?? s.readTypes),
+  readDays: clearRead ? null : (readDays ?? s.readDays),
 );
 
 /// The journal's traces plus records a saved record already names by its
