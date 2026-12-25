@@ -17819,6 +17819,107 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get imageTextUse => 'Usar este texto';
+
+  @override
+  String get affordTitle => '¿Me lo puedo permitir?';
+
+  @override
+  String get affordIntro =>
+      'Tus propios registros de dinero de los últimos tres meses completos, junto al precio que escribas. No es asesoría financiera; tú decides.';
+
+  @override
+  String get affordPriceLabel => 'Precio';
+
+  @override
+  String affordPriceLine(String price) {
+    return 'El precio que escribiste: $price';
+  }
+
+  @override
+  String get affordPriceInvalid => 'Escribe un monto, como 120 o 120.50.';
+
+  @override
+  String get affordMoneyIn => 'Ingresos';
+
+  @override
+  String get affordMoneyOut => 'Gastos';
+
+  @override
+  String get affordNoRecords => 'sin registros';
+
+  @override
+  String get affordNothing =>
+      'Tus registros no tienen movimientos de dinero de los últimos tres meses completos que se puedan mostrar, o el área de finanzas está desactivada.';
+
+  @override
+  String get weeklySupportTitle => 'Lo que sigues, semana a semana';
+
+  @override
+  String get weeklySupportIntro =>
+      'Para cada cosa que elegiste, tus propios registros de las últimas dos semanas completas, uno al lado del otro. Sin metas ni consejos; tú decides qué hacer.';
+
+  @override
+  String get weeklySupportNoneChosen =>
+      'Elige lo que quieres seguir cada semana.';
+
+  @override
+  String get weeklySupportNothing =>
+      'No hay registros para mostrar en esta semana.';
+
+  @override
+  String get weeklySupportChoose => 'Elegir qué seguir';
+
+  @override
+  String get experimentTitle => 'Tu experimento personal';
+
+  @override
+  String get experimentIntro =>
+      'Elige algo que registras y algo que mides. La app pone los días con lo primero junto a los demás días, solo con tus registros y en este teléfono.';
+
+  @override
+  String get experimentStart => 'Empezar un experimento';
+
+  @override
+  String get experimentConditionLabel => 'Días con';
+
+  @override
+  String get experimentOutcomeLabel => 'Mirar';
+
+  @override
+  String get experimentConsent =>
+      'Desde hoy la app lee tus registros de salud en este teléfono para poner estos dos lado a lado. Nada sale del teléfono. Esto no muestra una causa y no es consejo médico. Puedes detenerlo cuando quieras; entonces no se guarda nada del experimento.';
+
+  @override
+  String get experimentAgree => 'Estoy de acuerdo';
+
+  @override
+  String experimentDaysWith(String thing) {
+    return 'Días con $thing';
+  }
+
+  @override
+  String experimentDaysWithout(String thing) {
+    return 'Días sin $thing';
+  }
+
+  @override
+  String get experimentNoCause =>
+      'Esto no muestra una causa: son solo tus registros lado a lado.';
+
+  @override
+  String get experimentStop => 'Detener el experimento';
+
+  @override
+  String get experimentTooEarly =>
+      'Todavía no pasó un día completo desde el inicio.';
+
+  @override
+  String get experimentNothing =>
+      'No hay registros para mostrar en estos días.';
+
+  @override
+  String get decisionNotWhole =>
+      'No se muestra aquí: estos registros están desactivados o no se pueden leer completos.';
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
@@ -35636,4 +35737,105 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get imageTextUse => 'Usar este texto';
+
+  @override
+  String get affordTitle => '¿Me lo puedo permitir?';
+
+  @override
+  String get affordIntro =>
+      'Tus propios registros de dinero de los últimos tres meses completos, junto al precio que escribas. No es asesoría financiera; tú decides.';
+
+  @override
+  String get affordPriceLabel => 'Precio';
+
+  @override
+  String affordPriceLine(String price) {
+    return 'El precio que escribiste: $price';
+  }
+
+  @override
+  String get affordPriceInvalid => 'Escribe un monto, como 120 o 120.50.';
+
+  @override
+  String get affordMoneyIn => 'Ingresos';
+
+  @override
+  String get affordMoneyOut => 'Gastos';
+
+  @override
+  String get affordNoRecords => 'sin registros';
+
+  @override
+  String get affordNothing =>
+      'Tus registros no tienen movimientos de dinero de los últimos tres meses completos que se puedan mostrar, o el área de finanzas está desactivada.';
+
+  @override
+  String get weeklySupportTitle => 'Lo que sigues, semana a semana';
+
+  @override
+  String get weeklySupportIntro =>
+      'Para cada cosa que elegiste, tus propios registros de las últimas dos semanas completas, uno al lado del otro. Sin metas ni consejos; tú decides qué hacer.';
+
+  @override
+  String get weeklySupportNoneChosen =>
+      'Elige lo que quieres seguir cada semana.';
+
+  @override
+  String get weeklySupportNothing =>
+      'No hay registros para mostrar en esta semana.';
+
+  @override
+  String get weeklySupportChoose => 'Elegir qué seguir';
+
+  @override
+  String get experimentTitle => 'Tu experimento personal';
+
+  @override
+  String get experimentIntro =>
+      'Elige algo que registras y algo que mides. La app pone los días con lo primero junto a los demás días, solo con tus registros y en este teléfono.';
+
+  @override
+  String get experimentStart => 'Empezar un experimento';
+
+  @override
+  String get experimentConditionLabel => 'Días con';
+
+  @override
+  String get experimentOutcomeLabel => 'Mirar';
+
+  @override
+  String get experimentConsent =>
+      'Desde hoy la app lee tus registros de salud en este teléfono para poner estos dos lado a lado. Nada sale del teléfono. Esto no muestra una causa y no es consejo médico. Puedes detenerlo cuando quieras; entonces no se guarda nada del experimento.';
+
+  @override
+  String get experimentAgree => 'Estoy de acuerdo';
+
+  @override
+  String experimentDaysWith(String thing) {
+    return 'Días con $thing';
+  }
+
+  @override
+  String experimentDaysWithout(String thing) {
+    return 'Días sin $thing';
+  }
+
+  @override
+  String get experimentNoCause =>
+      'Esto no muestra una causa: son solo tus registros lado a lado.';
+
+  @override
+  String get experimentStop => 'Detener el experimento';
+
+  @override
+  String get experimentTooEarly =>
+      'Todavía no pasó un día completo desde el inicio.';
+
+  @override
+  String get experimentNothing =>
+      'No hay registros para mostrar en estos días.';
+
+  @override
+  String get decisionNotWhole =>
+      'No se muestra aquí: estos registros están desactivados o no se pueden leer completos.';
 }

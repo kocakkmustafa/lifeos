@@ -16927,6 +16927,99 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get imageTextUse => '使用这段文字';
+
+  @override
+  String get affordTitle => '我负担得起吗？';
+
+  @override
+  String get affordIntro => '你自己最近三个完整月份的资金记录，与你输入的价格并列显示。这不是理财建议，由你自己决定。';
+
+  @override
+  String get affordPriceLabel => '价格';
+
+  @override
+  String affordPriceLine(String price) {
+    return '你输入的价格：$price';
+  }
+
+  @override
+  String get affordPriceInvalid => '请输入金额，例如 120 或 120.50。';
+
+  @override
+  String get affordMoneyIn => '收入';
+
+  @override
+  String get affordMoneyOut => '支出';
+
+  @override
+  String get affordNoRecords => '无记录';
+
+  @override
+  String get affordNothing => '你的记录中没有最近三个完整月份可显示的资金记录，或者财务领域已关闭。';
+
+  @override
+  String get weeklySupportTitle => '你每周关注的内容';
+
+  @override
+  String get weeklySupportIntro =>
+      '你选择的每一项，都会并列显示你自己最近两个完整周的记录。没有目标，没有建议；怎么做由你决定。';
+
+  @override
+  String get weeklySupportNoneChosen => '选择你每周想关注的内容。';
+
+  @override
+  String get weeklySupportNothing => '这一周没有可显示的记录。';
+
+  @override
+  String get weeklySupportChoose => '选择关注内容';
+
+  @override
+  String get experimentTitle => '你自己的实验';
+
+  @override
+  String get experimentIntro =>
+      '选一项你记录的内容和一项你测量的内容。应用会把有前者的日子与其他日子并列显示，只用你自己的记录，只在这部手机上。';
+
+  @override
+  String get experimentStart => '开始实验';
+
+  @override
+  String get experimentConditionLabel => '有记录的日子';
+
+  @override
+  String get experimentOutcomeLabel => '查看';
+
+  @override
+  String get experimentConsent =>
+      '从今天起，应用会在这部手机上读取你的健康记录，把这两项并列显示。任何内容都不会离开手机。这并不说明原因，也不是医疗建议。你可以随时停止，停止后不会保留实验的任何内容。';
+
+  @override
+  String get experimentAgree => '我同意';
+
+  @override
+  String experimentDaysWith(String thing) {
+    return '有$thing的日子';
+  }
+
+  @override
+  String experimentDaysWithout(String thing) {
+    return '没有$thing的日子';
+  }
+
+  @override
+  String get experimentNoCause => '这并不说明原因：只是把你的记录并列在一起。';
+
+  @override
+  String get experimentStop => '停止实验';
+
+  @override
+  String get experimentTooEarly => '自开始以来还没有过完整的一天。';
+
+  @override
+  String get experimentNothing => '这些日子没有可显示的记录。';
+
+  @override
+  String get decisionNotWhole => '此处不显示：这些记录已关闭，或无法完整读取。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -33852,4 +33945,97 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get imageTextUse => '使用这段文字';
+
+  @override
+  String get affordTitle => '我负担得起吗？';
+
+  @override
+  String get affordIntro => '你自己最近三个完整月份的资金记录，与你输入的价格并列显示。这不是理财建议，由你自己决定。';
+
+  @override
+  String get affordPriceLabel => '价格';
+
+  @override
+  String affordPriceLine(String price) {
+    return '你输入的价格：$price';
+  }
+
+  @override
+  String get affordPriceInvalid => '请输入金额，例如 120 或 120.50。';
+
+  @override
+  String get affordMoneyIn => '收入';
+
+  @override
+  String get affordMoneyOut => '支出';
+
+  @override
+  String get affordNoRecords => '无记录';
+
+  @override
+  String get affordNothing => '你的记录中没有最近三个完整月份可显示的资金记录，或者财务领域已关闭。';
+
+  @override
+  String get weeklySupportTitle => '你每周关注的内容';
+
+  @override
+  String get weeklySupportIntro =>
+      '你选择的每一项，都会并列显示你自己最近两个完整周的记录。没有目标，没有建议；怎么做由你决定。';
+
+  @override
+  String get weeklySupportNoneChosen => '选择你每周想关注的内容。';
+
+  @override
+  String get weeklySupportNothing => '这一周没有可显示的记录。';
+
+  @override
+  String get weeklySupportChoose => '选择关注内容';
+
+  @override
+  String get experimentTitle => '你自己的实验';
+
+  @override
+  String get experimentIntro =>
+      '选一项你记录的内容和一项你测量的内容。应用会把有前者的日子与其他日子并列显示，只用你自己的记录，只在这部手机上。';
+
+  @override
+  String get experimentStart => '开始实验';
+
+  @override
+  String get experimentConditionLabel => '有记录的日子';
+
+  @override
+  String get experimentOutcomeLabel => '查看';
+
+  @override
+  String get experimentConsent =>
+      '从今天起，应用会在这部手机上读取你的健康记录，把这两项并列显示。任何内容都不会离开手机。这并不说明原因，也不是医疗建议。你可以随时停止，停止后不会保留实验的任何内容。';
+
+  @override
+  String get experimentAgree => '我同意';
+
+  @override
+  String experimentDaysWith(String thing) {
+    return '有$thing的日子';
+  }
+
+  @override
+  String experimentDaysWithout(String thing) {
+    return '没有$thing的日子';
+  }
+
+  @override
+  String get experimentNoCause => '这并不说明原因：只是把你的记录并列在一起。';
+
+  @override
+  String get experimentStop => '停止实验';
+
+  @override
+  String get experimentTooEarly => '自开始以来还没有过完整的一天。';
+
+  @override
+  String get experimentNothing => '这些日子没有可显示的记录。';
+
+  @override
+  String get decisionNotWhole => '此处不显示：这些记录已关闭，或无法完整读取。';
 }
