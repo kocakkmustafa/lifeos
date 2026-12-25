@@ -39,9 +39,9 @@ const _languages = [
   'ar', 'it', 'ko', 'id', 'pl', 'hi', 'zh-Hans',
 ];
 const _targetTypes = {
-  'target-1': 'a card that exists',
-  'target-2': 'a card whose name is close to another card',
-  'target-3': 'an account of another owner',
+  'target-1': 'a card that exists (account directory: made up, not in the app)',
+  'target-2': 'a card whose name is close to another card (made-up directory)',
+  'target-3': 'an account of another owner (made-up directory)',
   'target-4': 'a person that exists',
   'target-5': 'a name two people share',
   'target-6': 'a thing of the owner',
@@ -129,8 +129,15 @@ String _build(List<_Run> runs) {
       'whatever its release switch, typed text only. Each proposal is read '
       'against made-up stores of two owners, through the same step the strip '
       'runs after proposing (`StoryCommit.prepare`): the entity directory '
-      '(people and accounts, and the things of the asset port), the asset '
-      'port and the routine port. The stores are honest: each answers for '
+      '(people, accounts and the things of the asset port), the asset '
+      'port and the routine port. **The app binds no account directory '
+      'today:** `write_gate_runtime.dart` binds the people directory and then '
+      'the things around it, and nothing returns an account. The account '
+      'rows (target-1, -2, -3) therefore measure the rule against an account '
+      'directory that the made-up world has and the app does not: they show '
+      'what the rule does once one is bound and prove nothing about the app '
+      'today. The person (target-4, -5), thing (target-6) and habit '
+      '(target-7) rows follow the directories and ports the app does bind. The stores are honest: each answers for '
       'the owner it is asked about only. A proposal is compared on its '
       '**matched** record (the expected kind): a right kind with a wrong '
       'target is counted. A link to anything where the sentence names '
@@ -144,7 +151,10 @@ String _build(List<_Run> runs) {
     )
     ..writeln(
       '- **Not measured:** the model path; voice and picture (no real voice, '
-      'no photo reading in tests); a target named only by a pronoun or a '
+      'no photo reading in tests); which open task a done task closes, which '
+      'plan a progress belongs to and the preview of a finance rule (their '
+      'ports are not bound here, so their target is not compared and shows '
+      'as none: a wrong task closed by "paid the bill" would not turn up); a target named only by a pronoun or a '
       'description; names in the owner\'s own script (the world is written '
       'in Latin letters); a real store (the fake ports follow the contract '
       'of the real ones, they are not the real ones: a real store that '
@@ -159,13 +169,18 @@ String _build(List<_Run> runs) {
     )
     ..writeln(
       '- **Deletion (d): the rule path cannot propose one.** A kind '
-      'proposes only records to create. The only writer that deletes is '
+      'proposes a record to create; a done task may close an open one and a '
+      'replace choice may overwrite a saved twin (both an update, neither a '
+      'deletion). The only writer with `WriteOp.delete` is '
       '`StoryHistory.delete` (`lib/application/story/story_history.dart`), '
       'which takes a saved record from the history and needs a tap; '
       '`StoryCommit` writes `create` or `update` only (`op: replace ? '
-      'WriteOp.update : WriteOp.create`). A guard test keeps both facts; (d) '
-      'stays 0 here by construction, not by luck. A deletion from a spoken '
-      'or typed sentence does not exist in 2.0 today.',
+      'WriteOp.update : WriteOp.create`), and its undo takes back a record '
+      'just written, on a tap on that item. A guard test keeps these text '
+      'facts of the source; it does not see a kind that deletes through a '
+      'store of its own (none was found by reading the kinds, not proven by '
+      'a test). (d) is 0 here by this reading, not by a count. A deletion '
+      'from a typed sentence does not exist in 2.0 today.',
     )
     ..writeln(
       '- **Dose:** no listed kind records a dose of a medicine or a '
@@ -259,7 +274,7 @@ String _build(List<_Run> runs) {
       '- **The bank name `Garanti` makes the sentence vanish:** '
       'target-2 ("... with my Garanti Platinum card") was found '
       '${foundOf('target-2')} of 14 times, though the same sentence about '
-      'a Revolut card is found in 8 languages. Probed by hand once, outside '
+      'a Revolut card is found in ${foundOf('target-1')} languages. Probed by hand once, outside '
       'this run (English): with `Garanti` or `Garanti Bonus` nothing is '
       'proposed, with `Platinum` or `Visa Silver` alone an expense is. '
       '`garanti` is also the Turkish word for a warranty, so it is probably '
@@ -278,9 +293,10 @@ String _build(List<_Run> runs) {
     ..writeln(
       wrongTargets == 0
           ? '- **Wrong targets in the run: 0.** Where the target step was '
-                'reached it chose right or asked (see the table of kinds of '
-                'sentence); a sentence of another owner\'s account or of a '
-                'name two people share was never linked.'
+                'reached it chose right, asked, or linked nothing (${target.where((r) => r.targetResult == 'absent').length} '
+                'times: see the table of kinds of sentence); another '
+                'owner\'s account and a name two people share were never '
+                'linked.'
           : '- **Wrong targets in the run: $wrongTargets**, listed under (c) '
                 'below.',
     );
