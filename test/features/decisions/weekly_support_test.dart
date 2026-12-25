@@ -28,6 +28,7 @@ import 'package:lifeos/data/decisions/weekly_goal_store.dart';
 import 'package:lifeos/features/decisions/decision_clock.dart';
 import 'package:lifeos/features/decisions/decision_switches.dart';
 import 'package:lifeos/features/decisions/weekly_support_card.dart';
+import 'package:lifeos/features/life/data/repositories/habit_repository.dart';
 import 'package:lifeos/features/weekly/weekly_providers.dart';
 import 'package:lifeos/features/weekly/weekly_screen.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
@@ -116,7 +117,13 @@ Future<void> settle(WidgetTester tester, [int rounds = 30]) async {
 }
 
 Future<void> choose(WidgetTester tester, List<String> goals) async {
-  await tester.tap(find.byKey(const ValueKey('weekly-support-choose')));
+  // The tap that opens the dialog runs in the real zone: the save after the
+  // dialog then writes the encrypted box there too. Started in the fake
+  // zone, that write's file work never finishes and Hive.close in tearDown
+  // waits for ever.
+  await tester.runAsync(
+    () => tester.tap(find.byKey(const ValueKey('weekly-support-choose'))),
+  );
   await settle(tester, 10);
   for (final g in goals) {
     await tester.tap(find.byKey(ValueKey('weekly-pick-$g')));
@@ -135,6 +142,11 @@ void main() {
     ScopeService.setCurrentUserId('a');
     await HiveService.initForTesting(dir.path, cipher: HiveAesCipher(_key));
     await Hive.openBox<Map>('ai_memory_facts');
+    // As at start: the personal meta and habit boxes are open before any
+    // screen, so no box is first opened in the fake zone of a widget test
+    // (the weekly summary reads the habit logs).
+    await PersonalMetaBox.store.open();
+    await HabitRepository().ensureBoxOpen();
     prefs();
     db = AppDatabase.forTesting(NativeDatabase.memory());
     await put('s1', sleep(6), day: '2026-12-08');
