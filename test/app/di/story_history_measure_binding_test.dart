@@ -10,7 +10,7 @@ import 'package:lifeos/application/story/kinds/measure_kind.dart';
 import 'package:lifeos/application/story/story_history.dart';
 import 'package:lifeos/application/story/story_kinds.dart';
 import 'package:lifeos/core/services/scope_service.dart';
-import 'package:lifeos/data/story/measure_record_reader.dart';
+import 'package:lifeos/features/story/measure_record_reader.dart';
 import 'package:lifeos/domain/story/story_pipeline.dart';
 import 'package:lifeos/domain/story/story_types.dart';
 import 'package:lifeos/domain/write_gate/write_types.dart';

@@ -12,7 +12,7 @@ import 'package:lifeos/application/story/story_history.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/repositories/write/finance_story_expense_store.dart';
 import 'package:lifeos/data/story/expense_record_reader.dart';
-import 'package:lifeos/data/story/measure_record_reader.dart';
+import 'package:lifeos/features/story/measure_record_reader.dart';
 import 'package:lifeos/data/story/story_journal_lookup.dart';
 import 'package:lifeos/features/finance/providers/finance_planning_providers.dart';
 
