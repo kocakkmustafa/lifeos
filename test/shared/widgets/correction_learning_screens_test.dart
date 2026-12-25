@@ -21,6 +21,8 @@ import 'package:lifeos/domain/story/correction_rule.dart';
 import 'package:lifeos/domain/story/story_pipeline.dart';
 import 'package:lifeos/domain/story/story_types.dart';
 import 'package:lifeos/domain/write_gate/write_types.dart';
+import 'package:lifeos/features/brain/data/people_store.dart';
+import 'package:lifeos/features/brain/domain/people_suggest.dart';
 import 'package:lifeos/features/story/confirm_strip.dart';
 import 'package:lifeos/features/story/confirm_strip_hook.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
@@ -104,6 +106,23 @@ void main() {
     }
   }
 
+  /// Settles until [f] shows (the preview reads its values' words after
+  /// every tap; a loaded machine needs more frames). Never longer than a
+  /// bounded number of rounds; the expectation after it still decides.
+  Future<void> until(WidgetTester t, Finder f) async {
+    for (var i = 0; i < 40 && f.evaluate().isEmpty; i++) {
+      await settle(t, rounds: 2);
+    }
+  }
+
+  /// Settles while a screen still reads (its spinner shows), bounded.
+  Future<void> loaded(WidgetTester t) async {
+    final spinner = find.byType(CircularProgressIndicator);
+    for (var i = 0; i < 40 && spinner.evaluate().isNotEmpty; i++) {
+      await settle(t, rounds: 2);
+    }
+  }
+
   /// A tap whose handler runs in real time: the real reads and writes it
   /// starts finish without waiting for a pump.
   Future<void> tap(WidgetTester t, Finder f) async {
@@ -112,6 +131,7 @@ void main() {
       await Future<void>.delayed(const Duration(milliseconds: 300));
     });
     await settle(t);
+    await loaded(t);
   }
 
   Widget app(Widget home) => MaterialApp(
@@ -132,6 +152,7 @@ void main() {
       ),
     );
     await settle(t);
+    await loaded(t);
   }
 
   /// The person corrects [r] on its history card in words.
@@ -162,6 +183,9 @@ void main() {
     await correctInWords(t, r[0], 'dün 1.5 litre su içtim');
     // The question comes only after the written correction.
     expect(find.byKey(const Key('correction_learn_ask')), findsOneWidget);
+    // Both values in words: what the record held and what it holds now.
+    expect(find.text('Şimdi: 2.000 ml su · yeni: 1.500 ml su'), findsOneWidget);
+    expect(find.textContaining('Bir ayrıntı daha'), findsNothing);
     await tap(t, find.byKey(const Key('correction_learn_once')));
     await t.runAsync(() async {
       expect(await now(r[0].recordId), ml1500);
@@ -188,6 +212,7 @@ void main() {
       await tap(t, find.byKey(Key('correction_preview_word_$w')));
     }
     // 'su' alone: the two other water records, never the sleep.
+    await until(t, find.byKey(Key('correction_preview_${r[2].recordId}')));
     expect(find.byKey(Key('correction_preview_${r[1].recordId}')), findsOne);
     expect(find.byKey(Key('correction_preview_${r[2].recordId}')), findsOne);
     expect(
@@ -300,6 +325,7 @@ void main() {
     for (final w in ['dün', 'litre', 'içtim']) {
       await tap(t, find.byKey(Key('correction_preview_word_$w')));
     }
+    await until(t, find.byKey(const Key('correction_preview_conflict')));
     expect(find.byKey(const Key('correction_preview_conflict')), findsOne);
     final apply = t.widget<FilledButton>(
       find.byKey(const Key('correction_preview_apply')),
@@ -351,6 +377,7 @@ void main() {
       ),
     );
     await settle(t);
+    await loaded(t);
   }
 
   testWidgets('rules list: withdraw and undo its changes, then erase', (
@@ -408,6 +435,52 @@ void main() {
     await t.runAsync(
       () async => expect((await stored()).map((x) => x.id), [third.id]),
     );
+  });
+
+  testWidgets('rules list: a choice reads by its label, a link by the name '
+      'of the linked record of the same owner, a gone one as a sentence; '
+      'never an id', (t) async {
+    final tr = lookupAppLocalizations(const Locale('tr'));
+    late String ayse;
+    await t.runAsync(() async {
+      await const PeopleStore().link(
+        {const PersonSuggestion(name: 'Ayşe', isRole: false)},
+        date: DateTime(2026, 12, 1),
+        text: 'Ayşe ile kahve',
+      );
+      ayse = const PeopleStore().list().single.id;
+      final store = CorrectionLearningPorts.store!;
+      for (final (id, kind, field, value) in [
+        ('rule-meal', 'meal', 'meal', 'storyMealLunch'),
+        ('rule-ayse', 'expense', 'entity', 'entity:person:$ayse'),
+        ('rule-gone', 'expense', 'entity', 'entity:person:gone-card-0'),
+      ]) {
+        await store.put(
+          CorrectionRule(
+            id: id,
+            ownerRef: a,
+            kindId: kind,
+            field: field,
+            value: value,
+            words: {id.substring(5)},
+            createdAt: 1,
+          ),
+        );
+      }
+    });
+    await openRules(t);
+    expect(find.text('“meal”: ${tr.storyMealLunch}'), findsOneWidget);
+    expect(find.text('“ayse”: Ayşe'), findsOneWidget);
+    expect(find.text('“gone”: ${tr.correctionValueGone}'), findsOneWidget);
+    for (final raw in [
+      'storyMeal',
+      'entity:',
+      ayse,
+      'gone-card',
+      'Bir ayrıntı',
+    ]) {
+      expect(find.textContaining(raw), findsNothing, reason: raw);
+    }
   });
 
   testWidgets('rules list: withdraw keeping its changes', (t) async {
