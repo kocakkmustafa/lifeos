@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
+import 'package:lifeos/shared/chat_entry/chat_entry_request.dart';
 import 'package:lifeos/shared/design/aurora_glass.dart';
 import 'package:lifeos/shared/design/motion.dart';
 import 'package:lifeos/shared/design/tokens.dart';
@@ -716,7 +716,8 @@ class LifeBrandMark extends StatelessWidget {
 class LifeChatLink extends StatelessWidget {
   final String label;
 
-  /// Test / special routes; defaults to `context.push('/chat')`.
+  /// Test / special routes; defaults to the one way into the chat (L2-086,
+  /// [ChatEntryPort]) with the area of the screen the link sits on.
   final VoidCallback? onTap;
   const LifeChatLink({super.key, required this.label, this.onTap});
 
@@ -727,11 +728,11 @@ class LifeChatLink extends StatelessWidget {
       button: true,
       label: label,
       excludeSemantics: true,
-      onTap: onTap ?? () => context.push('/chat'),
+      onTap: onTap ?? () => ChatEntryPort.openFromScreen(context),
       child: LifeCard(
         key: const ValueKey('life-chat-link'),
         padding: EdgeInsets.zero,
-        onTap: onTap ?? () => context.push('/chat'),
+        onTap: onTap ?? () => ChatEntryPort.openFromScreen(context),
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: LifeRow.minHeight),
           child: Padding(

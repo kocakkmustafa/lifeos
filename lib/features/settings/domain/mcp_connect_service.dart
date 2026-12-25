@@ -350,14 +350,41 @@ class McpConnectService {
   Uri deny(McpAuthorizeRequest request) =>
       request.answer({'error': 'access_denied'});
 
-  /// The connections of the signed-in account.
+  /// The connections of the signed-in account. Keys of ended connections
+  /// leave the device first ([dropEndedKeys]).
   Future<List<McpTokenRecord>> list() async {
+    try {
+      await dropEndedKeys();
+    } catch (_) {
+      // The list is shown all the same; the next start or list tries again.
+    }
     final owner = accountId();
     if (owner == null) return const [];
     return [
       for (final r in await store.list())
         if (r.ownerId == owner) r,
     ];
+  }
+
+  /// L2-168: the key of every connection that ended (its time ran out, or it
+  /// was revoked) leaves this device; the record stays for its log. Of every
+  /// account on the device: an ended key opens nothing for anybody. Called at
+  /// start and before each list. Returns how many keys went.
+  Future<int> dropEndedKeys() async {
+    final now = _clock();
+    var dropped = 0;
+    for (final r in await store.list()) {
+      if (r.isActive(now)) continue;
+      // One key the store cannot read or delete does not keep the others.
+      try {
+        if (await vault.read(r.tokenId) == null) continue;
+        await vault.delete(r.tokenId);
+        dropped++;
+      } catch (_) {
+        continue;
+      }
+    }
+    return dropped;
   }
 
   /// Açık tokenların özetini yeniler; K3'te kapanan kategori o an düşer.

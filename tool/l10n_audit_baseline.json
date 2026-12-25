@@ -1,0 +1,165 @@
+{
+ "arb": {
+  "ar": {
+   "arb-missing": 0,
+   "arb-placeholder": 0,
+   "arb-plural": 0,
+   "arb-same-as-en": 24,
+   "arb-same-neutral": 14
+  },
+  "de": {
+   "arb-missing": 0,
+   "arb-placeholder": 0,
+   "arb-plural": 0,
+   "arb-same-as-en": 161,
+   "arb-same-neutral": 14
+  },
+  "es": {
+   "arb-missing": 0,
+   "arb-placeholder": 0,
+   "arb-plural": 0,
+   "arb-same-as-en": 106,
+   "arb-same-neutral": 14
+  },
+  "es_419": {
+   "arb-missing": 0,
+   "arb-placeholder": 0,
+   "arb-plural": 0,
+   "arb-same-as-en": 106,
+   "arb-same-neutral": 14
+  },
+  "fr": {
+   "arb-missing": 0,
+   "arb-placeholder": 0,
+   "arb-plural": 0,
+   "arb-same-as-en": 200,
+   "arb-same-neutral": 12
+  },
+  "hi": {
+   "arb-missing": 0,
+   "arb-placeholder": 0,
+   "arb-plural": 0,
+   "arb-same-as-en": 42,
+   "arb-same-neutral": 16
+  },
+  "id": {
+   "arb-missing": 0,
+   "arb-placeholder": 0,
+   "arb-plural": 0,
+   "arb-same-as-en": 136,
+   "arb-same-neutral": 17
+  },
+  "it": {
+   "arb-missing": 0,
+   "arb-placeholder": 0,
+   "arb-plural": 0,
+   "arb-same-as-en": 124,
+   "arb-same-neutral": 16
+  },
+  "ja": {
+   "arb-missing": 0,
+   "arb-placeholder": 0,
+   "arb-plural": 0,
+   "arb-same-as-en": 33,
+   "arb-same-neutral": 13
+  },
+  "ko": {
+   "arb-missing": 0,
+   "arb-placeholder": 0,
+   "arb-plural": 0,
+   "arb-same-as-en": 35,
+   "arb-same-neutral": 15
+  },
+  "pl": {
+   "arb-missing": 0,
+   "arb-placeholder": 0,
+   "arb-plural": 0,
+   "arb-same-as-en": 84,
+   "arb-same-neutral": 16
+  },
+  "pt": {
+   "arb-missing": 0,
+   "arb-placeholder": 0,
+   "arb-plural": 0,
+   "arb-same-as-en": 104,
+   "arb-same-neutral": 16
+  },
+  "pt_BR": {
+   "arb-missing": 0,
+   "arb-placeholder": 0,
+   "arb-plural": 0,
+   "arb-same-as-en": 104,
+   "arb-same-neutral": 16
+  },
+  "tr": {
+   "arb-missing": 0,
+   "arb-placeholder": 0,
+   "arb-plural": 6,
+   "arb-same-as-en": 88,
+   "arb-same-neutral": 12
+  },
+  "zh": {
+   "arb-missing": 0,
+   "arb-placeholder": 0,
+   "arb-plural": 0,
+   "arb-same-as-en": 35,
+   "arb-same-neutral": 13
+  },
+  "zh_Hans": {
+   "arb-missing": 0,
+   "arb-placeholder": 0,
+   "arb-plural": 0,
+   "arb-same-as-en": 35,
+   "arb-same-neutral": 13
+  }
+ },
+ "arb_keys": 5529,
+ "code-bilingual": {},
+ "code-english-only-table": {
+  "lib/features/templates/data/template_l10n.dart": 342
+ },
+ "code-lang-branch": {
+  "lib/domain/compute/quick_capture_claim.dart": 4,
+  "lib/domain/compute/quick_capture_regional.dart": 1,
+  "lib/features/today/presentation/widgets/ai_confirmation_sheet.dart": 1,
+  "lib/shared/design/life_strings.dart": 2
+ },
+ "code-lang-table": {
+  "lib/features/templates/data/template_l10n.dart": 4
+ },
+ "code-literal": {
+  "lib/app/di/mood_entry_port_binding.dart": 1,
+  "lib/app/routes/life_routes.dart": 1,
+  "lib/core/export/doctor_report_service.dart": 7,
+  "lib/core/export/records_pdf_service.dart": 1,
+  "lib/core/services/subscription_service.dart": 1,
+  "lib/data/repositories/streak_gate_writer.dart": 2,
+  "lib/data/repositories/tracker_entry_gate_writer.dart": 1,
+  "lib/data/repositories/tracker_plan_gate_writer.dart": 2,
+  "lib/data/repositories/tracker_sync_gate_writer.dart": 1,
+  "lib/features/brain/cycle_brain_controller.dart": 2,
+  "lib/features/brain/domain/identity_brain_seeder.dart": 2,
+  "lib/features/brain/mood_brain_controller.dart": 1,
+  "lib/features/health/domain/services/sleep_score_service.dart": 2,
+  "lib/features/privacy/consent/consent_copy.dart": 5,
+  "lib/features/templates/data/finance_templates.dart": 42,
+  "lib/features/templates/data/habit_templates.dart": 38,
+  "lib/features/templates/data/mindfulness_templates.dart": 26,
+  "lib/features/templates/data/misc_templates.dart": 19,
+  "lib/features/templates/data/nutrition_templates.dart": 22,
+  "lib/features/templates/data/retired_templates.dart": 2,
+  "lib/features/templates/data/study_templates.dart": 20,
+  "lib/features/templates/data/supplement_templates.dart": 9,
+  "lib/features/templates/data/workout_templates.dart": 26
+ },
+ "totals": {
+  "arb-missing": 0,
+  "arb-placeholder": 0,
+  "arb-plural": 6,
+  "arb-same-as-en": 1422,
+  "code-bilingual": 0,
+  "code-lang-branch": 8,
+  "code-lang-table": 4,
+  "code-literal": 233
+ }
+}

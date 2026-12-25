@@ -7152,8 +7152,8 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       habitCount,
       locale: localeName,
-      other: '$habitCount habits active · $streak-day streak',
-      one: '1 habit active · $streak-day streak',
+      other: '$habitCount habits active · $streak-day logging streak',
+      one: '1 habit active · $streak-day logging streak',
     );
     return '$_temp0';
   }
@@ -16662,11 +16662,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rk1Seen =>
-      'If someone else may have seen the code, create a new one right away and change your account password. The old code can still work for at least a week, but only together with access to your account. If someone has already copied your data, that copy cannot be taken back.';
+      'Someone may have seen your old code. This new code replaces it: what you sync from now on is closed to the old code. For at least a week, the old code together with your account sign-in still opens what was synced before today, so keep your sign-in safe. Your other phones are signed out and stop syncing until you approve them again. Data someone already copied cannot be taken back.';
 
   @override
   String get rk1Confirm =>
-      'Enter the code once more so we can check that you have written it down correctly. Sync starts only after that.';
+      'Enter the code once more so we can check that you have written it down correctly.';
 
   @override
   String get rk1Invalid =>
@@ -17592,6 +17592,998 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return 'Sources: $_temp0';
   }
+
+  @override
+  String get lifeTextFinTransactions => 'Transactions';
+
+  @override
+  String get lifeTextFinUpcomingTitle => 'Upcoming payments';
+
+  @override
+  String get lifeTextFinTxDetailTitle => 'Transaction';
+
+  @override
+  String get lifeTextFinLoadError => 'Could not load.';
+
+  @override
+  String get lifeTextFinSectionsLabel => 'Sections';
+
+  @override
+  String get lifeTextFinRulesRow => 'Category rules';
+
+  @override
+  String get lifeTextFinCashflowRow => 'Cash flow';
+
+  @override
+  String get lifeTextFinRemaining => 'Remaining';
+
+  @override
+  String get lifeTextFinOver => 'Over';
+
+  @override
+  String lifeTextFinMonthRemaining(String month) {
+    return '$month · remaining';
+  }
+
+  @override
+  String get lifeTextFinLastMonthSameDay => 'Last month, same day';
+
+  @override
+  String lifeTextFinLessThanLast(String amount) {
+    return '↓ $amount less than last month so far';
+  }
+
+  @override
+  String lifeTextFinMoreThanLast(String amount) {
+    return '↑ $amount more than last month so far';
+  }
+
+  @override
+  String get lifeTextFinNoMonthActivity => 'No activity this month yet.';
+
+  @override
+  String get lifeTextFinDueTitle => 'Due now';
+
+  @override
+  String lifeTextFinDueLogged(String title) {
+    return '$title was logged.';
+  }
+
+  @override
+  String get lifeTextFinGoalsSection => 'Savings and investment goals';
+
+  @override
+  String get lifeTextFinNoGoals => 'No goals yet.';
+
+  @override
+  String lifeTextFinLastMonthHeader(String month, String total) {
+    return 'Last month · $month · $total';
+  }
+
+  @override
+  String get lifeTextFinReflectTag => 'Weekend reflection';
+
+  @override
+  String lifeTextFinReflectText(String total, String top) {
+    return 'You spent $total this week; the largest share was $top.';
+  }
+
+  @override
+  String get lifeTextFinYesterday => 'Yesterday';
+
+  @override
+  String get lifeTextFinNoTxToday => 'No transactions today yet.';
+
+  @override
+  String lifeTextFinUpcomingHeader(String total) {
+    return 'Upcoming payments · $total';
+  }
+
+  @override
+  String get lifeTextFinNoUpcoming => 'No upcoming payments this month.';
+
+  @override
+  String lifeTextFinRemainingPayments(String month) {
+    return '$month · payments left';
+  }
+
+  @override
+  String lifeTextFinPaymentsCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n payments',
+      one: '1 payment',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTextFinDueGroup => 'Due';
+
+  @override
+  String get lifeTextFinNoPayments => 'No payments yet.';
+
+  @override
+  String lifeTextFinMonthRange(String month, int from, int to) {
+    return '$month · $from–$to';
+  }
+
+  @override
+  String lifeTextFinNetLine(String income, String rest) {
+    return 'Income $income · left $rest';
+  }
+
+  @override
+  String get lifeTextFinNoTxMonth => 'No transactions this month yet.';
+
+  @override
+  String get lifeTextFinBudgetImpact => 'Budget impact';
+
+  @override
+  String lifeTextFinBudgetLeft(String amount) {
+    return '$amount left this month';
+  }
+
+  @override
+  String lifeTextFinBudgetOverBy(String amount) {
+    return 'Over by $amount';
+  }
+
+  @override
+  String lifeTextFinBudgetMonth(String month) {
+    return '$month budget';
+  }
+
+  @override
+  String lifeTextFinBudgetOfLimit(String limit) {
+    return 'of $limit';
+  }
+
+  @override
+  String lifeTextFinBudgetSpentPct(int pct, int day, int dayPct) {
+    return '$pct% spent · day $day of the month ($dayPct%)';
+  }
+
+  @override
+  String lifeTextFinBudgetOverText(String cat, String amount) {
+    return '$cat is $amount over budget.';
+  }
+
+  @override
+  String get lifeTextFinNoBudgets => 'No budgets yet.';
+
+  @override
+  String get lifeTextFinMethodFlat => 'Flat limits';
+
+  @override
+  String get lifeTextFinMethod503020 => '50/30/20';
+
+  @override
+  String get lifeTextFinMethodLabel => 'Budget method';
+
+  @override
+  String get lifeTextFinNoIncomeNote =>
+      'No income recorded this month; no target can be computed.';
+
+  @override
+  String get lifeTextFinAllAssigned => 'All income is assigned.';
+
+  @override
+  String lifeTextFinUnassigned(String amount) {
+    return 'Unassigned: $amount';
+  }
+
+  @override
+  String lifeTextFinOverAssigned(String amount) {
+    return 'Over-assigned by $amount';
+  }
+
+  @override
+  String lifeTextFinOverPctLine(int pct, String amount) {
+    return '↑ $pct% · $amount over';
+  }
+
+  @override
+  String lifeTextFinPctLine(int pct) {
+    return '$pct%';
+  }
+
+  @override
+  String lifeTextFinWeekShort(int n) {
+    return 'w$n';
+  }
+
+  @override
+  String get lifeTextFinTopMerchants => 'Most';
+
+  @override
+  String lifeTextFinPurchases(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n purchases',
+      one: '1 purchase',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lifeTextFinWeeklyChart(String cat) {
+    return '$cat weekly spending chart';
+  }
+
+  @override
+  String get lifeTextFinNoCategoryTx =>
+      'No transactions in this category this month.';
+
+  @override
+  String get lifeTextFinTotalGoalProgress => 'Total goal progress';
+
+  @override
+  String lifeTextFinGoalsAvg(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Average of $n goals',
+      one: 'Average of 1 goal',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTextFinEtaDone => 'Goal reached.';
+
+  @override
+  String lifeTextFinEtaAt(String when) {
+    return 'At this pace, done around $when';
+  }
+
+  @override
+  String get lifeTextFinEtaNone => 'No monthly contribution; no estimate.';
+
+  @override
+  String get lifeTextFinEstimatedEnd => 'Estimated finish';
+
+  @override
+  String get lifeTextFinTargetDate => 'Target date';
+
+  @override
+  String get lifeTextFinNeededPerMonth => 'Needed per month to hit the date';
+
+  @override
+  String lifeTextFinAssetsCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n assets',
+      one: '1 asset',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTextFinAllocation => 'Allocation';
+
+  @override
+  String get lifeTextFinHoldings => 'Holdings';
+
+  @override
+  String get lifeTextFinNoAssets => 'No assets yet.';
+
+  @override
+  String get lifeTextFinShare => 'Share of portfolio';
+
+  @override
+  String get lifeTextFinQuantity => 'Quantity';
+
+  @override
+  String get lifeTextFinAvgCost => 'Average cost';
+
+  @override
+  String get lifeTextFinTotalCost => 'Total cost';
+
+  @override
+  String get lifeTextFinVsCost => 'Versus cost';
+
+  @override
+  String get lifeTextFinPricesDelayed => 'Prices may be delayed.';
+
+  @override
+  String get lifeTextFinValuesUserEntered =>
+      'Values are based on what you entered.';
+
+  @override
+  String get lifeTextFinMonthlyTotal => 'Monthly total (approx.)';
+
+  @override
+  String lifeTextFinSubsSummary(int n, String yearly) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n subscriptions · ≈ $yearly a year',
+      one: '1 subscription · ≈ $yearly a year',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTextFinNoSubs => 'No subscriptions yet.';
+
+  @override
+  String get lifeTextFinDueBadge => 'Due';
+
+  @override
+  String lifeTextFinNextCharge(String date) {
+    return 'next: $date';
+  }
+
+  @override
+  String get lifeTextFinPerMonth => '/mo';
+
+  @override
+  String get lifeTextFinPerYear => '/yr';
+
+  @override
+  String get lifeTextFinanceRecordTitle => 'Finance entry';
+
+  @override
+  String get lifeTextFinanceRecordTag => 'How to add';
+
+  @override
+  String get lifeTextFinanceRecordHow =>
+      'Write your expense or income in the chat, for example “Spent 640 on groceries”. You can add a photo of the receipt with the + button in the chat.';
+
+  @override
+  String get lifeTextFinanceRecordPendingTitle => 'Unfinished entries';
+
+  @override
+  String get lifeTextFinanceRecordPendingNote =>
+      'An earlier entry may be unfinished. Continue to complete it.';
+
+  @override
+  String get lifeTextFinanceRecordResume => 'Complete entry';
+
+  @override
+  String get lifeTextFinanceRulesScreenTitle => 'Category rules';
+
+  @override
+  String get lifeTextFinanceRulesIntro =>
+      'When a transaction matches a rule it is put into that category automatically. Rules are checked in order; the first match wins.';
+
+  @override
+  String lifeTextFinanceRulesActiveCount(int active, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$active of $total rules are on',
+      one: '$active of 1 rule is on',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTextFinanceRulesEmpty => 'No rules yet.';
+
+  @override
+  String get lifeTextFinanceRulesOpContains => 'contains';
+
+  @override
+  String get lifeTextFinanceRulesOpEquals => 'equals';
+
+  @override
+  String get lifeTextFinanceRulesOpStartsWith => 'starts with';
+
+  @override
+  String get lifeTextFinanceRulesClearsCategory => 'clears the category';
+
+  @override
+  String lifeTextFinanceRulesPriority(int p) {
+    return 'priority $p';
+  }
+
+  @override
+  String get lifeTextCashflowScreenTitle => 'Cash flow';
+
+  @override
+  String get lifeTextCashflowBeta => 'Trial';
+
+  @override
+  String get lifeTextCashflowWeeklyOutTitle => 'Weekly outflow';
+
+  @override
+  String lifeTextCashflowWeekLabel(int n) {
+    return 'wk $n';
+  }
+
+  @override
+  String lifeTextCashflowChartSemantics(String summary) {
+    return 'Weekly projected outflow column chart. $summary';
+  }
+
+  @override
+  String lifeTextCashflowInsightPeak(int week, String amount) {
+    return 'Projected outflow is highest in week $week: $amount.';
+  }
+
+  @override
+  String get lifeTextAssetsHeroLabel => 'Your assets';
+
+  @override
+  String lifeTextAssetsUpcomingJobs(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n upcoming tasks',
+      one: '1 upcoming task',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTextAssetsNoUpcoming => 'No upcoming tasks';
+
+  @override
+  String get lifeTextAssetsEmptyNeutral => 'No assets yet.';
+
+  @override
+  String lifeTextAssetsDueCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n tasks',
+      one: '1 task',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTextAssetsKvPurchaseDate => 'Purchased';
+
+  @override
+  String get lifeTextAssetsKvPurchaseCost => 'Purchase cost';
+
+  @override
+  String get lifeTextAssetsKvWarranty => 'Warranty ends';
+
+  @override
+  String get lifeTextAssetsKvSerial => 'Serial no.';
+
+  @override
+  String get lifeTextAssetsKvMileage => 'Mileage';
+
+  @override
+  String get lifeTextAssetsInFinance => 'Posted to Finance';
+
+  @override
+  String get lifeTextAssetsNotFound => 'Asset not found.';
+
+  @override
+  String get lifeTextAssetsGateTitle => 'Adding and editing assets';
+
+  @override
+  String get lifeTextAssetsGateBody =>
+      'Assets are not added or edited on this screen. You see them here; you can ask in chat if you have a question.';
+
+  @override
+  String get lifeTextLifeCenterHeroLabel => 'Daily alignment · today';
+
+  @override
+  String get lifeTextLifeCenterEntriesTitle => 'Today\'s entries';
+
+  @override
+  String get lifeTextLifeCenterEntriesEmpty => 'No entries for today.';
+
+  @override
+  String lifeTextLifeCenterEntryCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n entries',
+      one: '1 entry',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lifeTextSearchResultCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n results',
+      one: '1 result',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTextCatIntro => 'How your records are kept.';
+
+  @override
+  String get lifeTextCatEmpty => 'No categories yet.';
+
+  @override
+  String get lifeTextCatNoMatch => 'No matching category.';
+
+  @override
+  String get lifeTextCatLoadFailed => 'Could not load categories.';
+
+  @override
+  String lifeTextCatArchivedCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n categories',
+      one: '1 category',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTextCatNotFound => 'Category not found.';
+
+  @override
+  String get lifeTextCatDelete => 'Delete category';
+
+  @override
+  String lifeTextCatRangeDays(int d) {
+    return '$d d';
+  }
+
+  @override
+  String get lifeTextArchivedIntro =>
+      'Archived categories are hidden; their past records stay.';
+
+  @override
+  String get lifeTextArchivedEmpty => 'No archived categories.';
+
+  @override
+  String get lifeTextTrkIntro => 'What you track and your targets.';
+
+  @override
+  String lifeTextTrkPinned(int n, int max) {
+    return 'Pinned · $n / $max';
+  }
+
+  @override
+  String get lifeTextTrkMenu => 'Options';
+
+  @override
+  String get lifeTextTrkDeletedTitle => 'Deleted records';
+
+  @override
+  String get lifeTextTrkDeletedEmpty => 'No deleted records.';
+
+  @override
+  String get lifeTextTrkTarget => 'Target';
+
+  @override
+  String get lifeTextTrkLoadFailed => 'Could not load records.';
+
+  @override
+  String get lifeTextEduWeekLabel => 'This week · study';
+
+  @override
+  String get lifeTextEduWeekChartLabel => 'Last 7 days · study minutes per day';
+
+  @override
+  String get lifeTextEduWeekHint =>
+      'Your weekly total and daily split build up here as study is logged.';
+
+  @override
+  String get lifeTextEduTodayTitle => 'Today\'s study';
+
+  @override
+  String get lifeTextEduTodayEmpty => 'No study logged today.';
+
+  @override
+  String lifeTextEduTodayTotal(String duration) {
+    return 'Today total $duration';
+  }
+
+  @override
+  String get lifeTextEduMoreTitle => 'Education tools';
+
+  @override
+  String get lifeTextEduNavPlan => 'Weekly plan';
+
+  @override
+  String get lifeTextEduNavAnalytics => 'Analytics';
+
+  @override
+  String get lifeTextEduLoadError => 'Could not load the data.';
+
+  @override
+  String get lifeTextEduCoursesEmpty => 'No courses yet.';
+
+  @override
+  String get lifeTextEduBooksEmpty => 'No books yet.';
+
+  @override
+  String lifeTextEduCoursesSummary(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'In progress · $n courses',
+      one: 'In progress · 1 course',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lifeTextEduBooksSummary(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Reading · $n books',
+      one: 'Reading · 1 book',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTextEduTypeOnline => 'Online course';
+
+  @override
+  String get lifeTextEduTypeSelfStudy => 'Self study';
+
+  @override
+  String get lifeTextEduFocusNoCourses =>
+      'There is no subject to log focus time to yet. Add a study log with a subject name in chat and you can pick it here.';
+
+  @override
+  String lifeTextEduFocusSessionDots(int done, int total) {
+    return '$done of $total rounds completed';
+  }
+
+  @override
+  String lifeTextEduDays(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTextEduPlanTitle => 'Weekly plan';
+
+  @override
+  String lifeTextEduPlanCourseCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Planned study in $n courses',
+      one: 'Planned study in 1 course',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTextEduPlanEmpty => 'There is no saved weekly plan.';
+
+  @override
+  String lifeTextEduReviewVsPlan(String done, String planned) {
+    return '$done studied of $planned planned';
+  }
+
+  @override
+  String lifeTextEduReviewNoPlan(String done) {
+    return '$done studied · no plan for the week';
+  }
+
+  @override
+  String get lifeTextEduReviewStudied => 'Studied';
+
+  @override
+  String get lifeTextEduReviewSubjects => 'By subject';
+
+  @override
+  String get lifeTextEduReviewEmpty => 'No study logged this week.';
+
+  @override
+  String lifeTextEduSubjectOf(String done, String planned) {
+    return '$done / $planned';
+  }
+
+  @override
+  String get lifeTextEduSubjectReached => '↑ Goal reached';
+
+  @override
+  String get lifeTextEduSubjectLow => '↓ Under half of the goal';
+
+  @override
+  String get lifeTextEduSubjectOnTrack => '→ On track';
+
+  @override
+  String get lifeTextEduAnalyticsTitle => 'Study analytics';
+
+  @override
+  String get lifeTextEduPremiumTag => 'Premium';
+
+  @override
+  String get lifeTextEduAnalyticsHeroLabel => 'Last 30 days · study';
+
+  @override
+  String get lifeTextEduAnalyticsByWeekday => 'Average by weekday (minutes)';
+
+  @override
+  String lifeTextEduAnalyticsChartSummary(String detail) {
+    return 'Average study minutes by weekday. $detail';
+  }
+
+  @override
+  String lifeTextEduAnalyticsBestDay(String day, int minutes) {
+    return 'You study most on $day, about $minutes min a day.';
+  }
+
+  @override
+  String get lifeTextEduAnalyticsSubjects => 'Subject split';
+
+  @override
+  String get lifeTextEduAnalyticsEmpty =>
+      'No study logged in the last 30 days.';
+
+  @override
+  String get lifeTextEduHistoryHeatmap => 'Consistency map';
+
+  @override
+  String lifeTextEduHistoryHeatSummary(int days, String top) {
+    return 'Studied on $days of the last 90 days; busiest day $top.';
+  }
+
+  @override
+  String get lifeTextEduHistoryRecentWeeks => 'Recent weeks';
+
+  @override
+  String get lifeTextEduHistoryRecentDays => 'Recent study days';
+
+  @override
+  String get lifeTextEduHistoryYesterday => 'Yesterday';
+
+  @override
+  String get lifeTextEduHistoryEmpty => 'No study logged yet.';
+
+  @override
+  String get lifeTextEduRoutineTitle => 'Weekly routine';
+
+  @override
+  String get lifeTextEduRoutineNone => 'No weekly routine saved.';
+
+  @override
+  String get lifeTextEduRoutineDayEmpty => 'No blocks for this day.';
+
+  @override
+  String get lifeTextStudyChatAdd => 'Add a study log in chat';
+
+  @override
+  String get lifeTextProgramDaysSection => 'Days';
+
+  @override
+  String get lifeTextProgramLoadFailed => 'Could not load the program.';
+
+  @override
+  String get lifeTextProgramNoneTitle => 'No programs yet';
+
+  @override
+  String get lifeTextProgramNoneNote => 'No programs are available.';
+
+  @override
+  String get lifeTextProgramChatNote =>
+      'You can ask questions about programs in the chat.';
+
+  @override
+  String lifeTextProgramDuration(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lifeTextProgramDayOf(int day, int total) {
+    return 'Day $day / $total';
+  }
+
+  @override
+  String lifeTextProgramDoneOf(int done, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$done/$total days done',
+      one: '$done/1 day done',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lifeTextProgramDayLabel(int day) {
+    return 'Day $day';
+  }
+
+  @override
+  String lifeTextProgramWeekLetter(int week) {
+    return 'Week $week · Your letter';
+  }
+
+  @override
+  String get lifeTextProgramStart => 'Start program';
+
+  @override
+  String get lifeTextProgramStartedTag => 'Started';
+
+  @override
+  String get lifeTextProgramAbandon => 'Leave program';
+
+  @override
+  String get lifeTextProgramTodayDone => 'Today is done';
+
+  @override
+  String get lifeTextProgramFinishedTag => 'Finished';
+
+  @override
+  String get lifeTextProgramStatusPending => 'pending';
+
+  @override
+  String lifeTextProgramStartedSnack(String name) {
+    return '“$name” started.';
+  }
+
+  @override
+  String lifeTextProgramResumedSnack(String name) {
+    return '“$name” resumed.';
+  }
+
+  @override
+  String lifeTextProgramPausedSnack(String name) {
+    return '“$name” paused. You can resume any time.';
+  }
+
+  @override
+  String lifeTextProgramRestartedSnack(String name) {
+    return '“$name” restarted.';
+  }
+
+  @override
+  String lifeTextProgramStoppedSnack(String name) {
+    return '“$name” stopped.';
+  }
+
+  @override
+  String lifeTextProgramDayDoneSnack(int day) {
+    return 'Day $day done.';
+  }
+
+  @override
+  String lifeTextProgramDayDoneRoutinesSnack(int day, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Day $day done · $count routines added.',
+      one: 'Day $day done · 1 routine added.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTextProgramAbandonTitle => 'Leave program?';
+
+  @override
+  String lifeTextProgramAbandonBody(String name) {
+    return '“$name” will stop. Your progress is kept and you can start again.';
+  }
+
+  @override
+  String get lifeTextProgramAbandonConfirm => 'Leave';
+
+  @override
+  String lifeTextProgramPausedNote(String name) {
+    return '“$name” is paused. When you resume, it continues from where you were.';
+  }
+
+  @override
+  String get lifeTextProgramRoutineAsk =>
+      'Program finished. You can ask questions in the chat.';
+
+  @override
+  String lifeTextProgramSkippedDays(int missed) {
+    String _temp0 = intl.Intl.pluralLogic(
+      missed,
+      locale: localeName,
+      other: '$missed days skipped',
+      one: '1 day skipped',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lifeTextFinGoalsCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n goals',
+      one: '1 goal',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lifeTextFinGoalsMonthly(String monthly) {
+    return '$monthly a month';
+  }
+
+  @override
+  String get lifeTextAssetsNearestToday => 'nearest is today';
+
+  @override
+  String lifeTextAssetsNearestInDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'nearest in $days days',
+      one: 'nearest in 1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTextFinSeeAll => 'See all';
+
+  @override
+  String get lifeTextFinTypeTransfer => 'Transfer';
+
+  @override
+  String get lifeTextFinMethodZero => 'Zero-based';
+
+  @override
+  String get lifeTextFinanceRecordRetry => 'Try again';
+
+  @override
+  String get lifeTextFinanceRulesOn => 'On';
+
+  @override
+  String get lifeTextAssetsDetailInfo => 'Details';
+
+  @override
+  String get lifeTextCatStateArchived => 'Archived';
+
+  @override
+  String get lifeTextCatEntryCount => 'Records';
+
+  @override
+  String get lifeTextTrkArchived => 'Archived';
+
+  @override
+  String get lifeTextTrkEmptyArchived => 'No archived measurements.';
+
+  @override
+  String get lifeTextTrkNoTarget => 'No target';
+
+  @override
+  String get lifeTextEduRetry => 'Try again';
+
+  @override
+  String get lifeTextEduOngoing => 'In progress';
+
+  @override
+  String get lifeTextEduFinished => 'Completed';
+
+  @override
+  String get lifeTextEduPlanCoursesLabel => 'Courses';
+
+  @override
+  String get lifeTextEduReviewPlanned => 'Planned';
+
+  @override
+  String get lifeTextEduAnalyticsStreak => 'Streak';
+
+  @override
+  String get lifeTextProgramActiveSection => 'In progress';
 
   @override
   String get crisisBodyOfficial =>
@@ -18607,4 +19599,282 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get countryNameTR => 'Türkiye';
+
+  @override
+  String chatEntryFrom(String area) {
+    return 'From $area';
+  }
+
+  @override
+  String get chatEntryHide => 'Hide';
+
+  @override
+  String get chatEntryExampleHealth =>
+      'For example: slept 7 hours, drank 2 litres of water';
+
+  @override
+  String get chatEntryExampleFinance => 'For example: spent 40 on lunch';
+
+  @override
+  String get chatEntryExampleEducation =>
+      'For example: studied English for 30 minutes';
+
+  @override
+  String get chatEntryExampleLife =>
+      'For example: went for a morning run, call mum on Friday';
+
+  @override
+  String get chatEntryExampleVehicle =>
+      'For example: car serviced today at 45,000 km';
+
+  @override
+  String get rk1WroteDown => 'I have written it down';
+
+  @override
+  String get rk1Field => 'Recovery code';
+
+  @override
+  String get rk1Check => 'Check code';
+
+  @override
+  String get rk1ShowAgain => 'Show the code again';
+
+  @override
+  String get rk1Hidden =>
+      'The code is hidden while LifeOS is in the background.';
+
+  @override
+  String get rk1NotWritten =>
+      'The new code was not saved. Try again; until it is saved, keep any code you had before.';
+
+  @override
+  String get syncKeysRowTitle => 'Encrypted sync keys';
+
+  @override
+  String get syncKeysRowSub => 'Recovery code, your phones, the way back';
+
+  @override
+  String get syncKeysTitle => 'Encrypted sync';
+
+  @override
+  String get syncKeysSignedOut =>
+      'Encrypted sync is not on for this account on this phone.';
+
+  @override
+  String get syncKeysSignInAgain =>
+      'For your security, sign in to your account again, then try once more.';
+
+  @override
+  String get syncKeysFailed =>
+      'That did not work. Check your connection and try again.';
+
+  @override
+  String get syncKeysTryAgain => 'Try again';
+
+  @override
+  String get syncKeysCancel => 'Cancel';
+
+  @override
+  String get syncKeysCodeNoMatch =>
+      'This code does not open the synced data of this account. Check it and try again.';
+
+  @override
+  String get syncKeysSignInNeeded =>
+      'On a new phone you first sign in to this account, then you enter the code. The code alone is not enough.';
+
+  @override
+  String get syncKeysSignInApple =>
+      'This account has no password: it signs in with Apple. On a new phone you first sign in with the same Apple account, then you enter the code.';
+
+  @override
+  String get syncKeysSignInGoogle =>
+      'This account has no password: it signs in with Google. On a new phone you first sign in with the same Google account, then you enter the code.';
+
+  @override
+  String syncKeysStartedOver(String date) {
+    return 'Your encrypted sync was started over on $date. What was synced before then does not open on phones set up since.';
+  }
+
+  @override
+  String get syncKeysOwed =>
+      'Your keys changed. Make a new recovery code now, so that you can always get back to your data.';
+
+  @override
+  String get syncKeysNoCode =>
+      'You have no recovery code yet. Make one now, so that you can open your data on a new phone.';
+
+  @override
+  String get syncKeysReady =>
+      'This phone syncs encrypted. Only your phones, or your recovery code together with your account, can open your data.';
+
+  @override
+  String get syncKeysNewCode => 'Make a new recovery code';
+
+  @override
+  String get syncKeysAddPhone => 'Add a phone';
+
+  @override
+  String get syncKeysCodeSeen => 'Someone may have seen my code';
+
+  @override
+  String get syncKeysRemoveOthers => 'Remove all other phones';
+
+  @override
+  String get syncKeysRemoveOthersBody =>
+      'All your other phones stop syncing and cannot read what you add from now on. What they already have stays on them. You may be asked to sign in again, and afterwards you make a new recovery code.';
+
+  @override
+  String get syncKeysRemoveOthersYes => 'Remove them';
+
+  @override
+  String get syncKeysOlderStays =>
+      'What was synced before this step still opens on your phones that had it, and with your new recovery code.';
+
+  @override
+  String get syncKeysPairThis => 'Approve this phone on my other phone';
+
+  @override
+  String get syncKeysEnterCode => 'Enter recovery code';
+
+  @override
+  String get syncKeysEnterCodeBody =>
+      'Type the recovery code you wrote down. It is checked before anything is stored on this phone.';
+
+  @override
+  String get syncKeysOpen => 'Open my data';
+
+  @override
+  String get syncKeysOpened => 'Your synced data opens on this phone again.';
+
+  @override
+  String get syncKeysOpenedOlder =>
+      'Your code opened part of your data: what was synced before your keys changed after this code was made. For the rest, approve this phone on another of your phones. Without one, go back for the other ways.';
+
+  @override
+  String get syncKeysTakeBack => 'Take my account back';
+
+  @override
+  String get syncKeysTakeBackBody =>
+      'This phone holds your keys from before the start over. Taking back makes them the keys of your account again. All your other phones stop syncing until you approve them again, and what the phones set up after the start over synced since then does not open here. You may be asked to sign in again, and afterwards you make a new recovery code.';
+
+  @override
+  String get syncKeysTakeBackNo =>
+      'This phone cannot take your account back. Use another of your phones that synced before, or your recovery code.';
+
+  @override
+  String get syncKeysStartOver => 'Start over';
+
+  @override
+  String get syncKeysStartOverFirst =>
+      'Do you still have your recovery code, or another phone with your data? Try that first; it may open your data without starting over.';
+
+  @override
+  String get syncKeysStartOverBody =>
+      'If you start over, everything synced so far stays locked: it cannot be opened on this phone, and nobody can open it for you, not even us. The data on this phone stays. Your other phones stop syncing until you approve them again.';
+
+  @override
+  String get syncKeysStartOverAgree =>
+      'I understand that my synced data from before cannot be opened here.';
+
+  @override
+  String get syncKeysStartedOverDone =>
+      'Sync started over. Make a new recovery code now.';
+
+  @override
+  String get syncKeysSetAside => 'Use the key of my account';
+
+  @override
+  String get syncKeysSetAsideBody =>
+      'The key of this phone is put aside, not deleted. Then approve this phone on another of your phones, or enter your recovery code.';
+
+  @override
+  String get syncKeysPairWaiting =>
+      'On a phone that already syncs, open Settings, Encrypted sync keys, Add a phone. Keep this screen open.';
+
+  @override
+  String get syncKeysPairCompare =>
+      'Your other phone now shows a code. Say yes there only if it is the same as this one:';
+
+  @override
+  String get syncKeysPaired => 'This phone now opens your synced data.';
+
+  @override
+  String get syncKeysAddWaiting =>
+      'Waiting for the new phone. Keep this screen open.';
+
+  @override
+  String get syncKeysAddNone =>
+      'No phone is asking right now. On the new phone, sign in and choose “Approve this phone on my other phone”.';
+
+  @override
+  String get syncKeysAddWho =>
+      'These phones ask to open your synced data. Choose one only if you asked for it yourself just now, on a phone you are holding:';
+
+  @override
+  String get syncKeysLookAgain => 'Look again';
+
+  @override
+  String get syncKeysSameCode => 'Same code, add this phone';
+
+  @override
+  String get syncKeysNotSame => 'The codes differ';
+
+  @override
+  String get syncKeysAdded => 'The new phone was added. It syncs from now on.';
+
+  @override
+  String syncKeysCompareBody(String code, String device) {
+    return '“$device” asks to open your synced data. Say yes only if you asked for it yourself just now, on a phone you are holding, and it shows the same code: $code';
+  }
+
+  @override
+  String get syncKeysNotYouPassword =>
+      'If this was not you, change your password and approve no phone you do not know.';
+
+  @override
+  String get syncKeysNotYouApple =>
+      'If this was not you, secure your Apple account, for example with a new password there, and approve no phone you do not know.';
+
+  @override
+  String get syncKeysNotYouGoogle =>
+      'If this was not you, secure your Google account, for example with a new password there, and approve no phone you do not know.';
+
+  @override
+  String get syncKeysNotYouOther =>
+      'If this was not you, secure the way you sign in and approve no phone you do not know.';
+
+  @override
+  String get syncKeysStartOverNotNeeded =>
+      'This phone already opens your synced data. Nothing needs to start over.';
+
+  @override
+  String get syncKeysStartOverNothing =>
+      'There is no encrypted sync to start over yet.';
+
+  @override
+  String get syncKeysStartOverRaced =>
+      'Another phone changed your keys at the same moment. Nothing was changed here. Go back and look again.';
+
+  @override
+  String get syncKeysStartOverOlderBody =>
+      'This phone still opens what was synced while it was in use. If you start over, what your other phones synced after this phone stopped syncing stays locked: it cannot be opened on this phone, and nobody can open it for you, not even us. Your other phones stop syncing until you approve them again.';
+
+  @override
+  String get syncKeysStartOverOlderAgree =>
+      'I understand that data my other phones synced later cannot be opened here.';
+
+  @override
+  String get syncKeysPairDiffer =>
+      'If the codes are not the same, approve nothing on the other phone and start again here.';
+
+  @override
+  String get syncKeysStartAgain => 'Start again';
+
+  @override
+  String get syncKeysNotSameNext =>
+      'On the new phone, tap “Start again”, then choose it here once more.';
+
+  @override
+  String get syncKeysChanged =>
+      'Your account or this phone changed in the meantime. Look again before you try once more.';
 }

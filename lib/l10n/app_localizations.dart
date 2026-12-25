@@ -12964,7 +12964,7 @@ abstract class AppLocalizations {
   /// No description provided for @lifeDashboardGoalsStreak.
   ///
   /// In en, this message translates to:
-  /// **'{habitCount, plural, one{1 habit active · {streak}-day streak} other{{habitCount} habits active · {streak}-day streak}}'**
+  /// **'{habitCount, plural, one{1 habit active · {streak}-day logging streak} other{{habitCount} habits active · {streak}-day logging streak}}'**
   String lifeDashboardGoalsStreak(num habitCount, Object streak);
 
   /// No description provided for @lifeHabitsTodayCompleted.
@@ -29208,13 +29208,13 @@ abstract class AppLocalizations {
   /// No description provided for @rk1Seen.
   ///
   /// In en, this message translates to:
-  /// **'If someone else may have seen the code, create a new one right away and change your account password. The old code can still work for at least a week, but only together with access to your account. If someone has already copied your data, that copy cannot be taken back.'**
+  /// **'Someone may have seen your old code. This new code replaces it: what you sync from now on is closed to the old code. For at least a week, the old code together with your account sign-in still opens what was synced before today, so keep your sign-in safe. Your other phones are signed out and stop syncing until you approve them again. Data someone already copied cannot be taken back.'**
   String get rk1Seen;
 
   /// No description provided for @rk1Confirm.
   ///
   /// In en, this message translates to:
-  /// **'Enter the code once more so we can check that you have written it down correctly. Sync starts only after that.'**
+  /// **'Enter the code once more so we can check that you have written it down correctly.'**
   String get rk1Confirm;
 
   /// No description provided for @rk1Invalid.
@@ -30722,6 +30722,1428 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sources: {count, plural, =1{1 record} other{{count} records}}'**
   String periodAiSources(int count);
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Transactions'**
+  String get lifeTextFinTransactions;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming payments'**
+  String get lifeTextFinUpcomingTitle;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Transaction'**
+  String get lifeTextFinTxDetailTitle;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load.'**
+  String get lifeTextFinLoadError;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Sections'**
+  String get lifeTextFinSectionsLabel;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Category rules'**
+  String get lifeTextFinRulesRow;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash flow'**
+  String get lifeTextFinCashflowRow;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Remaining'**
+  String get lifeTextFinRemaining;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Over'**
+  String get lifeTextFinOver;
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'{month} · remaining'**
+  String lifeTextFinMonthRemaining(String month);
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Last month, same day'**
+  String get lifeTextFinLastMonthSameDay;
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'↓ {amount} less than last month so far'**
+  String lifeTextFinLessThanLast(String amount);
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'↑ {amount} more than last month so far'**
+  String lifeTextFinMoreThanLast(String amount);
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'No activity this month yet.'**
+  String get lifeTextFinNoMonthActivity;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Due now'**
+  String get lifeTextFinDueTitle;
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'{title} was logged.'**
+  String lifeTextFinDueLogged(String title);
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Savings and investment goals'**
+  String get lifeTextFinGoalsSection;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'No goals yet.'**
+  String get lifeTextFinNoGoals;
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Last month · {month} · {total}'**
+  String lifeTextFinLastMonthHeader(String month, String total);
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekend reflection'**
+  String get lifeTextFinReflectTag;
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'You spent {total} this week; the largest share was {top}.'**
+  String lifeTextFinReflectText(String total, String top);
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get lifeTextFinYesterday;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'No transactions today yet.'**
+  String get lifeTextFinNoTxToday;
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming payments · {total}'**
+  String lifeTextFinUpcomingHeader(String total);
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'No upcoming payments this month.'**
+  String get lifeTextFinNoUpcoming;
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'{month} · payments left'**
+  String lifeTextFinRemainingPayments(String month);
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 payment} other{{n} payments}}'**
+  String lifeTextFinPaymentsCount(int n);
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Due'**
+  String get lifeTextFinDueGroup;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'No payments yet.'**
+  String get lifeTextFinNoPayments;
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'{month} · {from}–{to}'**
+  String lifeTextFinMonthRange(String month, int from, int to);
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Income {income} · left {rest}'**
+  String lifeTextFinNetLine(String income, String rest);
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'No transactions this month yet.'**
+  String get lifeTextFinNoTxMonth;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Budget impact'**
+  String get lifeTextFinBudgetImpact;
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} left this month'**
+  String lifeTextFinBudgetLeft(String amount);
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Over by {amount}'**
+  String lifeTextFinBudgetOverBy(String amount);
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'{month} budget'**
+  String lifeTextFinBudgetMonth(String month);
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'of {limit}'**
+  String lifeTextFinBudgetOfLimit(String limit);
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'{pct}% spent · day {day} of the month ({dayPct}%)'**
+  String lifeTextFinBudgetSpentPct(int pct, int day, int dayPct);
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'{cat} is {amount} over budget.'**
+  String lifeTextFinBudgetOverText(String cat, String amount);
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'No budgets yet.'**
+  String get lifeTextFinNoBudgets;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Flat limits'**
+  String get lifeTextFinMethodFlat;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'50/30/20'**
+  String get lifeTextFinMethod503020;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Budget method'**
+  String get lifeTextFinMethodLabel;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'No income recorded this month; no target can be computed.'**
+  String get lifeTextFinNoIncomeNote;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'All income is assigned.'**
+  String get lifeTextFinAllAssigned;
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Unassigned: {amount}'**
+  String lifeTextFinUnassigned(String amount);
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Over-assigned by {amount}'**
+  String lifeTextFinOverAssigned(String amount);
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'↑ {pct}% · {amount} over'**
+  String lifeTextFinOverPctLine(int pct, String amount);
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'{pct}%'**
+  String lifeTextFinPctLine(int pct);
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'w{n}'**
+  String lifeTextFinWeekShort(int n);
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Most'**
+  String get lifeTextFinTopMerchants;
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 purchase} other{{n} purchases}}'**
+  String lifeTextFinPurchases(int n);
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'{cat} weekly spending chart'**
+  String lifeTextFinWeeklyChart(String cat);
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'No transactions in this category this month.'**
+  String get lifeTextFinNoCategoryTx;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Total goal progress'**
+  String get lifeTextFinTotalGoalProgress;
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{Average of 1 goal} other{Average of {n} goals}}'**
+  String lifeTextFinGoalsAvg(int n);
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal reached.'**
+  String get lifeTextFinEtaDone;
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'At this pace, done around {when}'**
+  String lifeTextFinEtaAt(String when);
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'No monthly contribution; no estimate.'**
+  String get lifeTextFinEtaNone;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated finish'**
+  String get lifeTextFinEstimatedEnd;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Target date'**
+  String get lifeTextFinTargetDate;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Needed per month to hit the date'**
+  String get lifeTextFinNeededPerMonth;
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 asset} other{{n} assets}}'**
+  String lifeTextFinAssetsCount(int n);
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Allocation'**
+  String get lifeTextFinAllocation;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Holdings'**
+  String get lifeTextFinHoldings;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'No assets yet.'**
+  String get lifeTextFinNoAssets;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Share of portfolio'**
+  String get lifeTextFinShare;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity'**
+  String get lifeTextFinQuantity;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Average cost'**
+  String get lifeTextFinAvgCost;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Total cost'**
+  String get lifeTextFinTotalCost;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Versus cost'**
+  String get lifeTextFinVsCost;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Prices may be delayed.'**
+  String get lifeTextFinPricesDelayed;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Values are based on what you entered.'**
+  String get lifeTextFinValuesUserEntered;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly total (approx.)'**
+  String get lifeTextFinMonthlyTotal;
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 subscription · ≈ {yearly} a year} other{{n} subscriptions · ≈ {yearly} a year}}'**
+  String lifeTextFinSubsSummary(int n, String yearly);
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'No subscriptions yet.'**
+  String get lifeTextFinNoSubs;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Due'**
+  String get lifeTextFinDueBadge;
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'next: {date}'**
+  String lifeTextFinNextCharge(String date);
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'/mo'**
+  String get lifeTextFinPerMonth;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'/yr'**
+  String get lifeTextFinPerYear;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Finance entry'**
+  String get lifeTextFinanceRecordTitle;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'How to add'**
+  String get lifeTextFinanceRecordTag;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Write your expense or income in the chat, for example “Spent 640 on groceries”. You can add a photo of the receipt with the + button in the chat.'**
+  String get lifeTextFinanceRecordHow;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Unfinished entries'**
+  String get lifeTextFinanceRecordPendingTitle;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'An earlier entry may be unfinished. Continue to complete it.'**
+  String get lifeTextFinanceRecordPendingNote;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete entry'**
+  String get lifeTextFinanceRecordResume;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Category rules'**
+  String get lifeTextFinanceRulesScreenTitle;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'When a transaction matches a rule it is put into that category automatically. Rules are checked in order; the first match wins.'**
+  String get lifeTextFinanceRulesIntro;
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'{total, plural, =1{{active} of 1 rule is on} other{{active} of {total} rules are on}}'**
+  String lifeTextFinanceRulesActiveCount(int active, int total);
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'No rules yet.'**
+  String get lifeTextFinanceRulesEmpty;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'contains'**
+  String get lifeTextFinanceRulesOpContains;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'equals'**
+  String get lifeTextFinanceRulesOpEquals;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'starts with'**
+  String get lifeTextFinanceRulesOpStartsWith;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'clears the category'**
+  String get lifeTextFinanceRulesClearsCategory;
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'priority {p}'**
+  String lifeTextFinanceRulesPriority(int p);
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash flow'**
+  String get lifeTextCashflowScreenTitle;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Trial'**
+  String get lifeTextCashflowBeta;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly outflow'**
+  String get lifeTextCashflowWeeklyOutTitle;
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'wk {n}'**
+  String lifeTextCashflowWeekLabel(int n);
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly projected outflow column chart. {summary}'**
+  String lifeTextCashflowChartSemantics(String summary);
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Projected outflow is highest in week {week}: {amount}.'**
+  String lifeTextCashflowInsightPeak(int week, String amount);
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Your assets'**
+  String get lifeTextAssetsHeroLabel;
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 upcoming task} other{{n} upcoming tasks}}'**
+  String lifeTextAssetsUpcomingJobs(int n);
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'No upcoming tasks'**
+  String get lifeTextAssetsNoUpcoming;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'No assets yet.'**
+  String get lifeTextAssetsEmptyNeutral;
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 task} other{{n} tasks}}'**
+  String lifeTextAssetsDueCount(int n);
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchased'**
+  String get lifeTextAssetsKvPurchaseDate;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase cost'**
+  String get lifeTextAssetsKvPurchaseCost;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Warranty ends'**
+  String get lifeTextAssetsKvWarranty;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Serial no.'**
+  String get lifeTextAssetsKvSerial;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Mileage'**
+  String get lifeTextAssetsKvMileage;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Posted to Finance'**
+  String get lifeTextAssetsInFinance;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Asset not found.'**
+  String get lifeTextAssetsNotFound;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Adding and editing assets'**
+  String get lifeTextAssetsGateTitle;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Assets are not added or edited on this screen. You see them here; you can ask in chat if you have a question.'**
+  String get lifeTextAssetsGateBody;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily alignment · today'**
+  String get lifeTextLifeCenterHeroLabel;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s entries'**
+  String get lifeTextLifeCenterEntriesTitle;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'No entries for today.'**
+  String get lifeTextLifeCenterEntriesEmpty;
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 entry} other{{n} entries}}'**
+  String lifeTextLifeCenterEntryCount(int n);
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 result} other{{n} results}}'**
+  String lifeTextSearchResultCount(int n);
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'How your records are kept.'**
+  String get lifeTextCatIntro;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'No categories yet.'**
+  String get lifeTextCatEmpty;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching category.'**
+  String get lifeTextCatNoMatch;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load categories.'**
+  String get lifeTextCatLoadFailed;
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 category} other{{n} categories}}'**
+  String lifeTextCatArchivedCount(int n);
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Category not found.'**
+  String get lifeTextCatNotFound;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete category'**
+  String get lifeTextCatDelete;
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'{d} d'**
+  String lifeTextCatRangeDays(int d);
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived categories are hidden; their past records stay.'**
+  String get lifeTextArchivedIntro;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'No archived categories.'**
+  String get lifeTextArchivedEmpty;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'What you track and your targets.'**
+  String get lifeTextTrkIntro;
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Pinned · {n} / {max}'**
+  String lifeTextTrkPinned(int n, int max);
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Options'**
+  String get lifeTextTrkMenu;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted records'**
+  String get lifeTextTrkDeletedTitle;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'No deleted records.'**
+  String get lifeTextTrkDeletedEmpty;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Target'**
+  String get lifeTextTrkTarget;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load records.'**
+  String get lifeTextTrkLoadFailed;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'This week · study'**
+  String get lifeTextEduWeekLabel;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 7 days · study minutes per day'**
+  String get lifeTextEduWeekChartLabel;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Your weekly total and daily split build up here as study is logged.'**
+  String get lifeTextEduWeekHint;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s study'**
+  String get lifeTextEduTodayTitle;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'No study logged today.'**
+  String get lifeTextEduTodayEmpty;
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Today total {duration}'**
+  String lifeTextEduTodayTotal(String duration);
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Education tools'**
+  String get lifeTextEduMoreTitle;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly plan'**
+  String get lifeTextEduNavPlan;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Analytics'**
+  String get lifeTextEduNavAnalytics;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the data.'**
+  String get lifeTextEduLoadError;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'No courses yet.'**
+  String get lifeTextEduCoursesEmpty;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'No books yet.'**
+  String get lifeTextEduBooksEmpty;
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{In progress · 1 course} other{In progress · {n} courses}}'**
+  String lifeTextEduCoursesSummary(int n);
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{Reading · 1 book} other{Reading · {n} books}}'**
+  String lifeTextEduBooksSummary(int n);
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Online course'**
+  String get lifeTextEduTypeOnline;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Self study'**
+  String get lifeTextEduTypeSelfStudy;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no subject to log focus time to yet. Add a study log with a subject name in chat and you can pick it here.'**
+  String get lifeTextEduFocusNoCourses;
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} rounds completed'**
+  String lifeTextEduFocusSessionDots(int done, int total);
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 day} other{{n} days}}'**
+  String lifeTextEduDays(int n);
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly plan'**
+  String get lifeTextEduPlanTitle;
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{Planned study in 1 course} other{Planned study in {n} courses}}'**
+  String lifeTextEduPlanCourseCount(int n);
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no saved weekly plan.'**
+  String get lifeTextEduPlanEmpty;
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} studied of {planned} planned'**
+  String lifeTextEduReviewVsPlan(String done, String planned);
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} studied · no plan for the week'**
+  String lifeTextEduReviewNoPlan(String done);
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Studied'**
+  String get lifeTextEduReviewStudied;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'By subject'**
+  String get lifeTextEduReviewSubjects;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'No study logged this week.'**
+  String get lifeTextEduReviewEmpty;
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} / {planned}'**
+  String lifeTextEduSubjectOf(String done, String planned);
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'↑ Goal reached'**
+  String get lifeTextEduSubjectReached;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'↓ Under half of the goal'**
+  String get lifeTextEduSubjectLow;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'→ On track'**
+  String get lifeTextEduSubjectOnTrack;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Study analytics'**
+  String get lifeTextEduAnalyticsTitle;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Premium'**
+  String get lifeTextEduPremiumTag;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 30 days · study'**
+  String get lifeTextEduAnalyticsHeroLabel;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Average by weekday (minutes)'**
+  String get lifeTextEduAnalyticsByWeekday;
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Average study minutes by weekday. {detail}'**
+  String lifeTextEduAnalyticsChartSummary(String detail);
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'You study most on {day}, about {minutes} min a day.'**
+  String lifeTextEduAnalyticsBestDay(String day, int minutes);
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Subject split'**
+  String get lifeTextEduAnalyticsSubjects;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'No study logged in the last 30 days.'**
+  String get lifeTextEduAnalyticsEmpty;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Consistency map'**
+  String get lifeTextEduHistoryHeatmap;
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Studied on {days} of the last 90 days; busiest day {top}.'**
+  String lifeTextEduHistoryHeatSummary(int days, String top);
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent weeks'**
+  String get lifeTextEduHistoryRecentWeeks;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent study days'**
+  String get lifeTextEduHistoryRecentDays;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get lifeTextEduHistoryYesterday;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'No study logged yet.'**
+  String get lifeTextEduHistoryEmpty;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly routine'**
+  String get lifeTextEduRoutineTitle;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'No weekly routine saved.'**
+  String get lifeTextEduRoutineNone;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'No blocks for this day.'**
+  String get lifeTextEduRoutineDayEmpty;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a study log in chat'**
+  String get lifeTextStudyChatAdd;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Days'**
+  String get lifeTextProgramDaysSection;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the program.'**
+  String get lifeTextProgramLoadFailed;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'No programs yet'**
+  String get lifeTextProgramNoneTitle;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'No programs are available.'**
+  String get lifeTextProgramNoneNote;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'You can ask questions about programs in the chat.'**
+  String get lifeTextProgramChatNote;
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =1{1 day} other{{days} days}}'**
+  String lifeTextProgramDuration(int days);
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Day {day} / {total}'**
+  String lifeTextProgramDayOf(int day, int total);
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'{total, plural, =1{{done}/1 day done} other{{done}/{total} days done}}'**
+  String lifeTextProgramDoneOf(int done, int total);
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Day {day}'**
+  String lifeTextProgramDayLabel(int day);
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Week {week} · Your letter'**
+  String lifeTextProgramWeekLetter(int week);
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Start program'**
+  String get lifeTextProgramStart;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Started'**
+  String get lifeTextProgramStartedTag;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave program'**
+  String get lifeTextProgramAbandon;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Today is done'**
+  String get lifeTextProgramTodayDone;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Finished'**
+  String get lifeTextProgramFinishedTag;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'pending'**
+  String get lifeTextProgramStatusPending;
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” started.'**
+  String lifeTextProgramStartedSnack(String name);
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” resumed.'**
+  String lifeTextProgramResumedSnack(String name);
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” paused. You can resume any time.'**
+  String lifeTextProgramPausedSnack(String name);
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” restarted.'**
+  String lifeTextProgramRestartedSnack(String name);
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” stopped.'**
+  String lifeTextProgramStoppedSnack(String name);
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Day {day} done.'**
+  String lifeTextProgramDayDoneSnack(int day);
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Day {day} done · 1 routine added.} other{Day {day} done · {count} routines added.}}'**
+  String lifeTextProgramDayDoneRoutinesSnack(int day, int count);
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave program?'**
+  String get lifeTextProgramAbandonTitle;
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” will stop. Your progress is kept and you can start again.'**
+  String lifeTextProgramAbandonBody(String name);
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave'**
+  String get lifeTextProgramAbandonConfirm;
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” is paused. When you resume, it continues from where you were.'**
+  String lifeTextProgramPausedNote(String name);
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Program finished. You can ask questions in the chat.'**
+  String get lifeTextProgramRoutineAsk;
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'{missed, plural, =1{1 day skipped} other{{missed} days skipped}}'**
+  String lifeTextProgramSkippedDays(int missed);
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 goal} other{{n} goals}}'**
+  String lifeTextFinGoalsCount(int n);
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'{monthly} a month'**
+  String lifeTextFinGoalsMonthly(String monthly);
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'nearest is today'**
+  String get lifeTextAssetsNearestToday;
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =1{nearest in 1 day} other{nearest in {days} days}}'**
+  String lifeTextAssetsNearestInDays(int days);
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'See all'**
+  String get lifeTextFinSeeAll;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer'**
+  String get lifeTextFinTypeTransfer;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Zero-based'**
+  String get lifeTextFinMethodZero;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get lifeTextFinanceRecordRetry;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'On'**
+  String get lifeTextFinanceRulesOn;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get lifeTextAssetsDetailInfo;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived'**
+  String get lifeTextCatStateArchived;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Records'**
+  String get lifeTextCatEntryCount;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived'**
+  String get lifeTextTrkArchived;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'No archived measurements.'**
+  String get lifeTextTrkEmptyArchived;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'No target'**
+  String get lifeTextTrkNoTarget;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get lifeTextEduRetry;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'In progress'**
+  String get lifeTextEduOngoing;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get lifeTextEduFinished;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Courses'**
+  String get lifeTextEduPlanCoursesLabel;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Planned'**
+  String get lifeTextEduReviewPlanned;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Streak'**
+  String get lifeTextEduAnalyticsStreak;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'In progress'**
+  String get lifeTextProgramActiveSection;
 
   /// Crisis card body when the checked help lines of the device's country are shown. Cautious, no diagnosis.
   ///
@@ -32372,6 +33794,462 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Türkiye'**
   String get countryNameTR;
+
+  /// Line above the chat when it was opened from an area screen; {area} is the area's name.
+  ///
+  /// In en, this message translates to:
+  /// **'From {area}'**
+  String chatEntryFrom(String area);
+
+  /// Button that hides the line naming the area the chat was opened from.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide'**
+  String get chatEntryHide;
+
+  /// One example sentence of what can be told in the chat about health.
+  ///
+  /// In en, this message translates to:
+  /// **'For example: slept 7 hours, drank 2 litres of water'**
+  String get chatEntryExampleHealth;
+
+  /// One example sentence of what can be told in the chat about money.
+  ///
+  /// In en, this message translates to:
+  /// **'For example: spent 40 on lunch'**
+  String get chatEntryExampleFinance;
+
+  /// One example sentence of what can be told in the chat about learning.
+  ///
+  /// In en, this message translates to:
+  /// **'For example: studied English for 30 minutes'**
+  String get chatEntryExampleEducation;
+
+  /// One example sentence of what can be told in the chat about plans and routines.
+  ///
+  /// In en, this message translates to:
+  /// **'For example: went for a morning run, call mum on Friday'**
+  String get chatEntryExampleLife;
+
+  /// One example sentence of what can be told in the chat about a vehicle or other asset.
+  ///
+  /// In en, this message translates to:
+  /// **'For example: car serviced today at 45,000 km'**
+  String get chatEntryExampleVehicle;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'I have written it down'**
+  String get rk1WroteDown;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'Recovery code'**
+  String get rk1Field;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'Check code'**
+  String get rk1Check;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the code again'**
+  String get rk1ShowAgain;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'The code is hidden while LifeOS is in the background.'**
+  String get rk1Hidden;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'The new code was not saved. Try again; until it is saved, keep any code you had before.'**
+  String get rk1NotWritten;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'Encrypted sync keys'**
+  String get syncKeysRowTitle;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'Recovery code, your phones, the way back'**
+  String get syncKeysRowSub;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'Encrypted sync'**
+  String get syncKeysTitle;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'Encrypted sync is not on for this account on this phone.'**
+  String get syncKeysSignedOut;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'For your security, sign in to your account again, then try once more.'**
+  String get syncKeysSignInAgain;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'That did not work. Check your connection and try again.'**
+  String get syncKeysFailed;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get syncKeysTryAgain;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get syncKeysCancel;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'This code does not open the synced data of this account. Check it and try again.'**
+  String get syncKeysCodeNoMatch;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'On a new phone you first sign in to this account, then you enter the code. The code alone is not enough.'**
+  String get syncKeysSignInNeeded;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'This account has no password: it signs in with Apple. On a new phone you first sign in with the same Apple account, then you enter the code.'**
+  String get syncKeysSignInApple;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'This account has no password: it signs in with Google. On a new phone you first sign in with the same Google account, then you enter the code.'**
+  String get syncKeysSignInGoogle;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'Your encrypted sync was started over on {date}. What was synced before then does not open on phones set up since.'**
+  String syncKeysStartedOver(String date);
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'Your keys changed. Make a new recovery code now, so that you can always get back to your data.'**
+  String get syncKeysOwed;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'You have no recovery code yet. Make one now, so that you can open your data on a new phone.'**
+  String get syncKeysNoCode;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone syncs encrypted. Only your phones, or your recovery code together with your account, can open your data.'**
+  String get syncKeysReady;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'Make a new recovery code'**
+  String get syncKeysNewCode;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a phone'**
+  String get syncKeysAddPhone;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone may have seen my code'**
+  String get syncKeysCodeSeen;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove all other phones'**
+  String get syncKeysRemoveOthers;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'All your other phones stop syncing and cannot read what you add from now on. What they already have stays on them. You may be asked to sign in again, and afterwards you make a new recovery code.'**
+  String get syncKeysRemoveOthersBody;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove them'**
+  String get syncKeysRemoveOthersYes;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'What was synced before this step still opens on your phones that had it, and with your new recovery code.'**
+  String get syncKeysOlderStays;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve this phone on my other phone'**
+  String get syncKeysPairThis;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter recovery code'**
+  String get syncKeysEnterCode;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'Type the recovery code you wrote down. It is checked before anything is stored on this phone.'**
+  String get syncKeysEnterCodeBody;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'Open my data'**
+  String get syncKeysOpen;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'Your synced data opens on this phone again.'**
+  String get syncKeysOpened;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'Your code opened part of your data: what was synced before your keys changed after this code was made. For the rest, approve this phone on another of your phones. Without one, go back for the other ways.'**
+  String get syncKeysOpenedOlder;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'Take my account back'**
+  String get syncKeysTakeBack;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone holds your keys from before the start over. Taking back makes them the keys of your account again. All your other phones stop syncing until you approve them again, and what the phones set up after the start over synced since then does not open here. You may be asked to sign in again, and afterwards you make a new recovery code.'**
+  String get syncKeysTakeBackBody;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone cannot take your account back. Use another of your phones that synced before, or your recovery code.'**
+  String get syncKeysTakeBackNo;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'Start over'**
+  String get syncKeysStartOver;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'Do you still have your recovery code, or another phone with your data? Try that first; it may open your data without starting over.'**
+  String get syncKeysStartOverFirst;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'If you start over, everything synced so far stays locked: it cannot be opened on this phone, and nobody can open it for you, not even us. The data on this phone stays. Your other phones stop syncing until you approve them again.'**
+  String get syncKeysStartOverBody;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'I understand that my synced data from before cannot be opened here.'**
+  String get syncKeysStartOverAgree;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync started over. Make a new recovery code now.'**
+  String get syncKeysStartedOverDone;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the key of my account'**
+  String get syncKeysSetAside;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'The key of this phone is put aside, not deleted. Then approve this phone on another of your phones, or enter your recovery code.'**
+  String get syncKeysSetAsideBody;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'On a phone that already syncs, open Settings, Encrypted sync keys, Add a phone. Keep this screen open.'**
+  String get syncKeysPairWaiting;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'Your other phone now shows a code. Say yes there only if it is the same as this one:'**
+  String get syncKeysPairCompare;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone now opens your synced data.'**
+  String get syncKeysPaired;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the new phone. Keep this screen open.'**
+  String get syncKeysAddWaiting;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'No phone is asking right now. On the new phone, sign in and choose “Approve this phone on my other phone”.'**
+  String get syncKeysAddNone;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'These phones ask to open your synced data. Choose one only if you asked for it yourself just now, on a phone you are holding:'**
+  String get syncKeysAddWho;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'Look again'**
+  String get syncKeysLookAgain;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'Same code, add this phone'**
+  String get syncKeysSameCode;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'The codes differ'**
+  String get syncKeysNotSame;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'The new phone was added. It syncs from now on.'**
+  String get syncKeysAdded;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'“{device}” asks to open your synced data. Say yes only if you asked for it yourself just now, on a phone you are holding, and it shows the same code: {code}'**
+  String syncKeysCompareBody(String code, String device);
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'If this was not you, change your password and approve no phone you do not know.'**
+  String get syncKeysNotYouPassword;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'If this was not you, secure your Apple account, for example with a new password there, and approve no phone you do not know.'**
+  String get syncKeysNotYouApple;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'If this was not you, secure your Google account, for example with a new password there, and approve no phone you do not know.'**
+  String get syncKeysNotYouGoogle;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'If this was not you, secure the way you sign in and approve no phone you do not know.'**
+  String get syncKeysNotYouOther;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone already opens your synced data. Nothing needs to start over.'**
+  String get syncKeysStartOverNotNeeded;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no encrypted sync to start over yet.'**
+  String get syncKeysStartOverNothing;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'Another phone changed your keys at the same moment. Nothing was changed here. Go back and look again.'**
+  String get syncKeysStartOverRaced;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone still opens what was synced while it was in use. If you start over, what your other phones synced after this phone stopped syncing stays locked: it cannot be opened on this phone, and nobody can open it for you, not even us. Your other phones stop syncing until you approve them again.'**
+  String get syncKeysStartOverOlderBody;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'I understand that data my other phones synced later cannot be opened here.'**
+  String get syncKeysStartOverOlderAgree;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'If the codes are not the same, approve nothing on the other phone and start again here.'**
+  String get syncKeysPairDiffer;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'Start again'**
+  String get syncKeysStartAgain;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'On the new phone, tap “Start again”, then choose it here once more.'**
+  String get syncKeysNotSameNext;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account or this phone changed in the meantime. Look again before you try once more.'**
+  String get syncKeysChanged;
 }
 
 class _AppLocalizationsDelegate

@@ -1,3 +1,4 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -19,3 +20,11 @@ Override mcpRemoteOverride({
 );
 
 SupabaseClient? _appClient() => SupabaseService.clientOrNull;
+
+/// L2-168: at start, the keys of external connections that ended leave the
+/// device (`lib/main.dart`). Not awaited: the start does not wait for the key
+/// store, and a failure is tried again before the next list.
+Future<void> dropEndedMcpKeysAtStart(ProviderContainer container) => container
+    .read(mcpConnectServiceProvider)
+    .dropEndedKeys()
+    .then<void>((_) {}, onError: (Object _) {});
