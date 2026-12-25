@@ -115,6 +115,25 @@ void main() {
       expect(names(), isEmpty);
     });
 
+    test('the same words told again in another input: the card of the first '
+        'is asked, no second card made without asking', () async {
+      final c = h.commit(kinds);
+      final first = await item("Ayşe'yle kahve içtim");
+      final saved = await c.choose(first, ownerRefNow: a, now: h.now);
+      expect(saved.state, StripItemState.saved, reason: '${saved.note}');
+      final made = people.list(scope: 'user-a').single;
+
+      final second = await item("Ayşe'yle kahve içtim", id: 'in-2');
+      final p = second.proposal as PersonProposal;
+      expect(p.cardValue, isNull, reason: 'asked, not "a new person"');
+      expect(second.canChoose, isFalse);
+      final spec = p.card!.spec as EntitySpec;
+      expect(spec.candidates.map((e) => e.id), [made.id]);
+      final refused = await c.choose(second, ownerRefNow: a, now: h.now);
+      expect(refused.state, isNot(StripItemState.saved));
+      expect(names(), ['Ayşe']);
+    });
+
     test('a name the owner has is asked, never joined by itself; the picked '
         'card gets the mention, undo puts it back as it was', () async {
       await putCard('c1', 'Ayşe', 'okuldan Ayşe');

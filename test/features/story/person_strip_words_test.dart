@@ -75,8 +75,7 @@ class _Port implements PersonStoryPort {
   Future<List<EntityRef>> cardsNamed(
     String ownerRef,
     String name, {
-    String? day,
-    String? snippet,
+    String? except,
   }) async => name == 'Ayşe' ? const [_c1, _c2] : const [];
 
   @override

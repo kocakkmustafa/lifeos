@@ -41,13 +41,13 @@ abstract interface class PersonStoryPort {
 
   /// [ownerRef]'s cards of [name] (case folded), each labelled so two of one
   /// name can be told apart; empty for another owner than the active one.
-  /// A card that already holds the mention ([day], [snippet]) is left out:
-  /// it is this story's own card (a retry), not another person.
+  /// The card [except] is left out: it is the one this story item made
+  /// itself (a retry), not another person. Every other card of the name is
+  /// returned, also one that holds the same words.
   Future<List<EntityRef>> cardsNamed(
     String ownerRef,
     String name, {
-    String? day,
-    String? snippet,
+    String? except,
   });
 
   /// ONE journaled write: a new card [cardId] ([isNew]) or the mention added
@@ -237,7 +237,7 @@ class PersonWriter implements KindWriter {
   Future<void> settle(String ownerRef, String day) async {}
 }
 
-class PersonKind implements StoryKind, KindPrepare {
+class PersonKind implements StoryKind, KindPrepareOwn {
   PersonKind({PersonStoryPort? port, this.release = KindRelease.off})
     : _port = port; // ignore: prefer_initializing_formals
 
@@ -330,7 +330,15 @@ class PersonKind implements StoryKind, KindPrepare {
   /// the person's tap); one or more = asked, never joined by itself. What
   /// was shown or picked for this name stays.
   @override
-  Future<Proposal> prepare(Proposal p, String ownerRef) async {
+  Future<Proposal> prepare(Proposal p, String ownerRef) =>
+      _prepare(p, ownerRef, null);
+
+  /// As [prepare]; the card the item writes under [recordId] is its own.
+  @override
+  Future<Proposal> prepareOwn(Proposal p, String ownerRef, String recordId) =>
+      _prepare(p, ownerRef, personCardIdOf(recordId));
+
+  Future<Proposal> _prepare(Proposal p, String ownerRef, String? own) async {
     if (p is! PersonProposal) return p;
     final name = p.nameValue;
     // What the person saw is what is written: a card found or picked for
@@ -346,12 +354,7 @@ class PersonKind implements StoryKind, KindPrepare {
     if (port == null || name == null) return p.withCard(askedCard(const []));
     final List<EntityRef> same;
     try {
-      same = await port.cardsNamed(
-        ownerRef,
-        name,
-        day: p.day,
-        snippet: p.snippet,
-      );
+      same = await port.cardsNamed(ownerRef, name, except: own);
     } on Object {
       return p.withCard(askedCard(const []));
     }
