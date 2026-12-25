@@ -18436,4 +18436,48 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get searchWordStudy => 'Études';
+
+  @override
+  String get meaningConsentTitle =>
+      'Recherche par le sens avec un service externe';
+
+  @override
+  String meaningConsentBody(String recipient, String country) {
+    return 'Pour retrouver vos entrées par leur sens et pas seulement par leurs mots, LifeOS envoie à $recipient, en $country : le texte des entrées et des souvenirs conservés que la recherche peut lire (uniquement les domaines que vous avez activés), les mots que vous recherchez et un code pour votre compte (ni votre nom ni votre e-mail). Le service transforme les textes en nombres et les renvoie. Rien n\'est envoyé avant votre accord ici.';
+  }
+
+  @override
+  String get meaningConsentHealth =>
+      'Ces textes peuvent contenir des informations de santé. En acceptant, vous donnez votre consentement explicite à ce transfert. Il est distinct de toutes les autres autorisations, et refuser ne change rien d\'autre.';
+
+  @override
+  String meaningConsentRetention(String recipient) {
+    return '$recipient utilise les textes uniquement pour produire ces nombres, et pour rien d\'autre. Il ne les garde pas plus longtemps que nécessaire pour répondre et supprime tout ce qu\'il détient pour votre compte au plus tard 30 jours après votre retrait. Sur ce téléphone, les nombres ne sont gardés que pendant que l\'app fonctionne.';
+  }
+
+  @override
+  String meaningConsentWithdrawNote(String recipient) {
+    return 'Vous pouvez retirer votre accord à tout moment. La recherche n\'utilise alors que les mots, les nombres sur ce téléphone sont supprimés et $recipient est invité à supprimer ce qu\'il détient pour votre compte.';
+  }
+
+  @override
+  String get meaningConsentOn => 'Autorisé';
+
+  @override
+  String get meaningConsentOff => 'Non autorisé';
+
+  @override
+  String get meaningConsentGrant => 'J\'accepte';
+
+  @override
+  String get meaningConsentWithdraw => 'Retirer';
+
+  @override
+  String get meaningConsentFailed =>
+      'Enregistrement impossible. Votre choix reste tel qu\'il était.';
+
+  @override
+  String meaningConsentForgetPending(String recipient) {
+    return 'Accord retiré. $recipient n\'a pas encore confirmé la suppression ; LifeOS redemande à chaque ouverture de cette page.';
+  }
 }

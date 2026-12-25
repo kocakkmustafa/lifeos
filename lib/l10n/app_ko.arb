@@ -7344,5 +7344,16 @@
   "searchWordPaused": "일시 중지됨",
   "searchWordStopped": "중단됨",
   "searchWordCompleted": "완료됨",
-  "searchWordStudy": "공부"
+  "searchWordStudy": "공부",
+  "meaningConsentTitle": "외부 서비스를 이용한 의미 검색",
+  "meaningConsentBody": "기록을 단어뿐 아니라 의미로도 찾을 수 있도록 LifeOS는 {country}에 있는 {recipient}에 다음을 보냅니다: 검색이 읽을 수 있는 기록과 저장된 기억의 텍스트(켜 둔 영역만), 검색하는 단어, 계정을 나타내는 코드(이름이나 이메일이 아님). 서비스는 텍스트를 숫자로 바꿔 돌려보냅니다. 여기서 동의하기 전에는 아무것도 보내지 않습니다.",
+  "meaningConsentHealth": "이 텍스트에는 건강 정보가 들어 있을 수 있습니다. 동의하면 이 전송에 명시적으로 동의하는 것입니다. 이 동의는 다른 모든 권한과 별개이며, 거부해도 다른 것은 바뀌지 않습니다.",
+  "meaningConsentRetention": "{recipient}는 텍스트를 이 숫자를 만드는 데만 사용하고 다른 용도로는 쓰지 않습니다. 응답에 필요한 기간보다 오래 보관하지 않으며, 동의를 철회하면 30일 이내에 계정에 대해 보관한 모든 것을 삭제합니다. 이 휴대폰에서는 앱이 실행되는 동안에만 숫자를 보관합니다.",
+  "meaningConsentWithdrawNote": "언제든지 동의를 철회할 수 있습니다. 그러면 검색은 단어만 사용하고, 이 휴대폰의 숫자는 삭제되며, {recipient}에 계정에 대해 보관한 것을 삭제하도록 요청합니다.",
+  "meaningConsentOn": "허용됨",
+  "meaningConsentOff": "허용 안 됨",
+  "meaningConsentGrant": "동의합니다",
+  "meaningConsentWithdraw": "동의 철회",
+  "meaningConsentFailed": "저장하지 못했습니다. 선택은 이전 그대로입니다.",
+  "meaningConsentForgetPending": "동의를 철회했습니다. {recipient}가 아직 삭제를 확인하지 않았습니다. 이 페이지를 열 때마다 LifeOS가 다시 요청합니다."
 }

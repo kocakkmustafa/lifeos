@@ -18254,4 +18254,47 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get searchWordStudy => 'पढ़ाई';
+
+  @override
+  String get meaningConsentTitle => 'बाहरी सेवा के साथ अर्थ से खोज';
+
+  @override
+  String meaningConsentBody(String recipient, String country) {
+    return 'रिकॉर्ड को केवल उनके शब्दों से नहीं, उनके अर्थ से भी ढूँढने के लिए LifeOS $country में $recipient को ये भेजता है: उन रिकॉर्ड और सहेजी गई यादों का टेक्स्ट जिन्हें खोज पढ़ सकती है (केवल वे क्षेत्र जिन्हें आपने चालू किया है), वे शब्द जो आप खोजते हैं, और आपके खाते का एक कोड (आपका नाम या ईमेल नहीं)। यह सेवा टेक्स्ट को संख्याओं में बदलकर वापस भेजती है। यहाँ आपकी सहमति से पहले कुछ भी नहीं भेजा जाता।';
+  }
+
+  @override
+  String get meaningConsentHealth =>
+      'इन टेक्स्ट में स्वास्थ्य की जानकारी हो सकती है। सहमति देकर आप इस भेजने के लिए अपनी स्पष्ट सहमति देते हैं। यह बाकी सभी अनुमतियों से अलग है, और मना करने से और कुछ नहीं बदलता।';
+
+  @override
+  String meaningConsentRetention(String recipient) {
+    return '$recipient टेक्स्ट का उपयोग केवल ये संख्याएँ बनाने के लिए करती है, किसी और काम के लिए नहीं। यह उन्हें जवाब देने के लिए ज़रूरी समय से ज़्यादा नहीं रखती और आपकी सहमति वापस लेने के 30 दिनों के भीतर आपके खाते के लिए रखी हर चीज़ मिटा देती है। इस फ़ोन पर संख्याएँ केवल ऐप चलने तक रखी जाती हैं।';
+  }
+
+  @override
+  String meaningConsentWithdrawNote(String recipient) {
+    return 'आप कभी भी सहमति वापस ले सकते हैं। तब खोज केवल शब्दों से होगी, इस फ़ोन की संख्याएँ मिटा दी जाएँगी और $recipient से आपके खाते के लिए रखी चीज़ें मिटाने को कहा जाएगा।';
+  }
+
+  @override
+  String get meaningConsentOn => 'अनुमति है';
+
+  @override
+  String get meaningConsentOff => 'अनुमति नहीं है';
+
+  @override
+  String get meaningConsentGrant => 'मैं सहमत हूँ';
+
+  @override
+  String get meaningConsentWithdraw => 'सहमति वापस लें';
+
+  @override
+  String get meaningConsentFailed =>
+      'सहेजा नहीं जा सका। आपका चुनाव पहले जैसा है।';
+
+  @override
+  String meaningConsentForgetPending(String recipient) {
+    return 'सहमति वापस ली गई। $recipient ने अभी मिटाने की पुष्टि नहीं की है; जब भी आप यह पेज खोलते हैं, LifeOS फिर से पूछता है।';
+  }
 }

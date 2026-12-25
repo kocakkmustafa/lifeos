@@ -31688,6 +31688,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Study'**
   String get searchWordStudy;
+
+  /// Consent center: title of the separate consent to the outside meaning service (L2-174).
+  ///
+  /// In en, this message translates to:
+  /// **'Search by meaning with an outside service'**
+  String get meaningConsentTitle;
+
+  /// Consent center, meaning consent: what is sent, to whom and where. recipient = company name, country = where the texts are handled.
+  ///
+  /// In en, this message translates to:
+  /// **'To find records by what they mean, not only by their words, LifeOS sends to {recipient} in {country}: the text of the records and kept memory facts the search may read (only the areas you turned on), the words you search for, and a code for your account (not your name or email). The service turns the texts into numbers and sends them back. Nothing is sent before you agree here.'**
+  String meaningConsentBody(String recipient, String country);
+
+  /// Consent center, meaning consent: the texts may hold health details; this is the separate explicit consent.
+  ///
+  /// In en, this message translates to:
+  /// **'These texts may contain health details. By agreeing you give your explicit consent to this transfer. It is separate from every other permission, and saying no changes nothing else.'**
+  String get meaningConsentHealth;
+
+  /// Consent center, meaning consent: what the service does with the texts and how long they are kept.
+  ///
+  /// In en, this message translates to:
+  /// **'{recipient} uses the texts only to make these numbers, for nothing else. It keeps them no longer than it needs to answer and deletes everything it holds for your account within 30 days of your withdrawal. On this phone the numbers are kept only while the app is running.'**
+  String meaningConsentRetention(String recipient);
+
+  /// Consent center, meaning consent: what a withdrawal does.
+  ///
+  /// In en, this message translates to:
+  /// **'You can withdraw at any time. Search then uses words only, the numbers on this phone are deleted and {recipient} is asked to delete what it holds for your account.'**
+  String meaningConsentWithdrawNote(String recipient);
+
+  /// Consent center, meaning consent: state, given.
+  ///
+  /// In en, this message translates to:
+  /// **'Allowed'**
+  String get meaningConsentOn;
+
+  /// Consent center, meaning consent: state, not given.
+  ///
+  /// In en, this message translates to:
+  /// **'Not allowed'**
+  String get meaningConsentOff;
+
+  /// Consent center, meaning consent: button that gives it.
+  ///
+  /// In en, this message translates to:
+  /// **'I agree'**
+  String get meaningConsentGrant;
+
+  /// Consent center, meaning consent: button that withdraws it.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw'**
+  String get meaningConsentWithdraw;
+
+  /// Consent center, meaning consent: storing the choice failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save. Your choice is as it was.'**
+  String get meaningConsentFailed;
+
+  /// Consent center, meaning consent: withdrawn, the service did not confirm the deletion yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdrawn. {recipient} has not confirmed the deletion yet; LifeOS asks again each time you open this page.'**
+  String meaningConsentForgetPending(String recipient);
 }
 
 class _AppLocalizationsDelegate

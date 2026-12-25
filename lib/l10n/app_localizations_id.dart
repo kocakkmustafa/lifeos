@@ -18284,4 +18284,48 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get searchWordStudy => 'Belajar';
+
+  @override
+  String get meaningConsentTitle =>
+      'Pencarian berdasarkan makna dengan layanan luar';
+
+  @override
+  String meaningConsentBody(String recipient, String country) {
+    return 'Agar catatan bisa ditemukan berdasarkan maknanya, bukan hanya kata-katanya, LifeOS mengirim ke $recipient di $country: teks catatan dan ingatan tersimpan yang boleh dibaca pencarian (hanya area yang kamu aktifkan), kata yang kamu cari, dan sebuah kode untuk akunmu (bukan nama atau emailmu). Layanan itu mengubah teks menjadi angka lalu mengirimnya kembali. Tidak ada yang dikirim sebelum kamu setuju di sini.';
+  }
+
+  @override
+  String get meaningConsentHealth =>
+      'Teks ini bisa berisi informasi kesehatan. Dengan setuju, kamu memberi persetujuan tegas untuk pengiriman ini. Izin ini terpisah dari semua izin lain, dan menolak tidak mengubah apa pun selain ini.';
+
+  @override
+  String meaningConsentRetention(String recipient) {
+    return '$recipient memakai teks hanya untuk membuat angka-angka ini, tidak untuk hal lain. Layanan itu tidak menyimpannya lebih lama dari yang dibutuhkan untuk menjawab dan menghapus semua yang disimpannya untuk akunmu paling lambat 30 hari setelah kamu menarik izin. Di ponsel ini angka hanya disimpan selama aplikasi berjalan.';
+  }
+
+  @override
+  String meaningConsentWithdrawNote(String recipient) {
+    return 'Kamu bisa menarik izin kapan saja. Pencarian lalu hanya memakai kata, angka di ponsel ini dihapus, dan $recipient diminta menghapus apa yang disimpannya untuk akunmu.';
+  }
+
+  @override
+  String get meaningConsentOn => 'Diizinkan';
+
+  @override
+  String get meaningConsentOff => 'Tidak diizinkan';
+
+  @override
+  String get meaningConsentGrant => 'Saya setuju';
+
+  @override
+  String get meaningConsentWithdraw => 'Tarik izin';
+
+  @override
+  String get meaningConsentFailed =>
+      'Tidak bisa menyimpan. Pilihanmu tetap seperti sebelumnya.';
+
+  @override
+  String meaningConsentForgetPending(String recipient) {
+    return 'Izin ditarik. $recipient belum mengonfirmasi penghapusan; LifeOS meminta lagi setiap kali kamu membuka halaman ini.';
+  }
 }

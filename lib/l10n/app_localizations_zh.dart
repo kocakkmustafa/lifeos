@@ -17462,6 +17462,48 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get searchWordStudy => '学习';
+
+  @override
+  String get meaningConsentTitle => '通过外部服务按含义搜索';
+
+  @override
+  String meaningConsentBody(String recipient, String country) {
+    return '为了按含义而不只是按字词找到记录,LifeOS 会向位于$country的$recipient发送:搜索可以读取的记录和已保存记忆的文本(仅限你开启的领域)、你搜索的字词,以及代表你账户的一个代码(不是你的姓名或邮箱)。该服务把文本转换成数字并返回。在你于此处同意之前,不会发送任何内容。';
+  }
+
+  @override
+  String get meaningConsentHealth =>
+      '这些文本可能包含健康信息。同意即表示你明确同意这次传输。此同意独立于其他所有权限,拒绝不会改变其他任何设置。';
+
+  @override
+  String meaningConsentRetention(String recipient) {
+    return '$recipient只用这些文本生成数字,不作其他用途。它保存文本的时间不超过回答所需,并在你撤回同意后 30 天内删除为你的账户保存的全部内容。在这部手机上,数字只在应用运行时保留。';
+  }
+
+  @override
+  String meaningConsentWithdrawNote(String recipient) {
+    return '你可以随时撤回同意。之后搜索只使用字词,这部手机上的数字会被删除,并会要求$recipient删除为你的账户保存的内容。';
+  }
+
+  @override
+  String get meaningConsentOn => '已允许';
+
+  @override
+  String get meaningConsentOff => '未允许';
+
+  @override
+  String get meaningConsentGrant => '我同意';
+
+  @override
+  String get meaningConsentWithdraw => '撤回同意';
+
+  @override
+  String get meaningConsentFailed => '无法保存。你的选择保持不变。';
+
+  @override
+  String meaningConsentForgetPending(String recipient) {
+    return '已撤回同意。$recipient尚未确认删除;每次打开此页面时,LifeOS 都会再次请求。';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -34922,4 +34964,46 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get searchWordStudy => '学习';
+
+  @override
+  String get meaningConsentTitle => '通过外部服务按含义搜索';
+
+  @override
+  String meaningConsentBody(String recipient, String country) {
+    return '为了按含义而不只是按字词找到记录,LifeOS 会向位于$country的$recipient发送:搜索可以读取的记录和已保存记忆的文本(仅限你开启的领域)、你搜索的字词,以及代表你账户的一个代码(不是你的姓名或邮箱)。该服务把文本转换成数字并返回。在你于此处同意之前,不会发送任何内容。';
+  }
+
+  @override
+  String get meaningConsentHealth =>
+      '这些文本可能包含健康信息。同意即表示你明确同意这次传输。此同意独立于其他所有权限,拒绝不会改变其他任何设置。';
+
+  @override
+  String meaningConsentRetention(String recipient) {
+    return '$recipient只用这些文本生成数字,不作其他用途。它保存文本的时间不超过回答所需,并在你撤回同意后 30 天内删除为你的账户保存的全部内容。在这部手机上,数字只在应用运行时保留。';
+  }
+
+  @override
+  String meaningConsentWithdrawNote(String recipient) {
+    return '你可以随时撤回同意。之后搜索只使用字词,这部手机上的数字会被删除,并会要求$recipient删除为你的账户保存的内容。';
+  }
+
+  @override
+  String get meaningConsentOn => '已允许';
+
+  @override
+  String get meaningConsentOff => '未允许';
+
+  @override
+  String get meaningConsentGrant => '我同意';
+
+  @override
+  String get meaningConsentWithdraw => '撤回同意';
+
+  @override
+  String get meaningConsentFailed => '无法保存。你的选择保持不变。';
+
+  @override
+  String meaningConsentForgetPending(String recipient) {
+    return '已撤回同意。$recipient尚未确认删除;每次打开此页面时,LifeOS 都会再次请求。';
+  }
 }
