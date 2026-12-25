@@ -451,9 +451,15 @@ class ConfirmStrip extends ChangeNotifier {
       for (final i in _items)
         if (!identical(before[i.itemId], i)) i.itemId,
     ]);
+    // Only this add's own new items of this owner (an add running at the
+    // same time keeps its items to itself).
+    final mine = {
+      for (final i in incoming)
+        if (_ownerOf(i) == ownerRef) i.itemId,
+    };
     await _learnOnce(afterPrepare, [
       for (final i in _items)
-        if (!known.contains(i.itemId)) i.itemId,
+        if (!known.contains(i.itemId) && mine.contains(i.itemId)) i.itemId,
     ]);
     final unmerged = r.apart;
     if (held) return;
@@ -832,12 +838,19 @@ class ConfirmStrip extends ChangeNotifier {
       return;
     }
     if (_disposed || out.length != now.length) return;
+    final changed = <String>[];
     for (var k = 0; k < now.length; k++) {
       final id = now[k].itemId;
       if (identical(out[k], now[k]) || out[k].itemId != id) continue;
       if (!identical(item(id), now[k]) || isBusy(id)) continue;
       _replace(out[k]);
+      changed.add(id);
     }
+    // A learned value can change what the kind reads (the task a 'done'
+    // closes, the saved twin): read again with it, so the card shows what
+    // a choose would write. Learned values are confirmed; the prepare
+    // keeps them.
+    await _prepare(changed);
   }
 
   /// Shows another reading of the same words (the item id stays).

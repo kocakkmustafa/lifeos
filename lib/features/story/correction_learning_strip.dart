@@ -55,6 +55,7 @@ Future<List<StripItem>> learnedStripItems(
           (kinds ?? commit.kinds).byId(item.proposal.kindId) is KindPrepare;
       if ((prepared == null || prepared == hasPrepare) &&
           item.source == null &&
+          item.input.ownerRef == ownerRef &&
           item.state == StripItemState.open &&
           item.origin != StoryOrigin.example &&
           item.input.origin != StoryOrigin.example) {
