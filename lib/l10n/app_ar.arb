@@ -298,7 +298,7 @@
   "brainInsightConfNotCausationShort": "علاقة وليست سببًا",
   "brainInsightSentenceLaggedPositive": "بعد يوم يكون فيه \"{a}\" أعلى، يميل \"{b}\" إلى الارتفاع في اليوم التالي.",
   "brainInsightSentenceLaggedNegative": "بعد يوم يكون فيه \"{a}\" أعلى، يميل \"{b}\" إلى الانخفاض في اليوم التالي.",
-  "brainInsightDetailInterval": "نطاق 95% لمعامل r: من {low} إلى {high}.",
+  "brainInsightDetailInterval": "نطاق 95٪ لمعامل r: من {low} إلى {high}.",
   "brainInsightDetailSplit": "أيام \"{a}\" الأعلى (n={highDays}): متوسط \"{b}\" ‏{highMean} · الأيام الأدنى (n={lowDays}): {lowMean}.",
   "brainInsightDetailSplitLagged": "بعد أيام \"{a}\" الأعلى (n={highDays}): متوسط \"{b}\" في اليوم التالي {highMean} · بعد الأيام الأدنى (n={lowDays}): {lowMean}.",
   "brainInsightSentenceLaterPositive": "بعد يوم يكون فيه \"{a}\" أعلى، يميل \"{b}\" إلى الارتفاع بعد {days} أيام.",
@@ -925,7 +925,7 @@
   "educationTrackerDetailHealthLockedScore": "الدرجة: 85/100",
   "educationTrackerDetailHealthLockedReason": "• تسجيل منتظم...",
   "educationTrackerDetailForecast": "توقّع طويل الأمد",
-  "educationTrackerDetailForecastLocked": "بوتيرتك الحالية (متوسط 140 دقيقة أسبوعيًا)، ستصل إلى نحو 78% من هدفك السنوي.",
+  "educationTrackerDetailForecastLocked": "بوتيرتك الحالية (متوسط 140 دقيقة أسبوعيًا)، ستصل إلى نحو 78٪ من هدفك السنوي.",
   "educationTrackerDetailAdaptiveSuggestion": "اقتراح هدف متكيّف",
   "educationTrackerDetailCrushingGoal": "تتجاوز هدفك الأسبوعي بقوة ({percent}٪)! هل نرفعه بنسبة 10٪؟",
   "@educationTrackerDetailCrushingGoal": {
@@ -2810,13 +2810,13 @@
       "total": {}
     }
   },
-  "lifeFreedomAgeQuote": "«بوتيرتك الحالية — أي بالاستثمار الدوري الفصلي ومعدل ادخار 38% — تصل إلى الاستقلال المالي في عمر {age}».",
+  "lifeFreedomAgeQuote": "«بوتيرتك الحالية — أي بالاستثمار الدوري الفصلي ومعدل ادخار 38٪ — تصل إلى الاستقلال المالي في عمر {age}».",
   "@lifeFreedomAgeQuote": {
     "placeholders": {
       "age": {}
     }
   },
-  "lifeFreedomYearsSwr": "خلال {years} سنة · معدل سحب آمن 4%",
+  "lifeFreedomYearsSwr": "خلال {years} سنة · معدل سحب آمن 4٪",
   "@lifeFreedomYearsSwr": {
     "placeholders": {
       "years": {}
@@ -3487,7 +3487,7 @@
   "onb2Start": "البدء",
   "onboardingPhoneEnough": "لا تحتاج إلى ساعة ذكية؛ يعمل LifeOS بالكامل ببيانات هاتفك وما تسجّله يدويًا.",
   "onboardingAhaExampleTag": "مثال على الرؤى",
-  "onboardingAhaExampleInsight": "في الأسابيع التي يقل نومك فيها عن ست ساعات، يرتفع إنفاقك بنسبة 23%.",
+  "onboardingAhaExampleInsight": "في الأسابيع التي يقل نومك فيها عن ست ساعات، يرتفع إنفاقك بنسبة 23٪.",
   "onboardingAhaExampleSubtitle": "يبحث LifeOS عن علاقات في البيانات التي تختار تسجيلها. هذا مثال توضيحي وليس تنبؤًا؛ ويتوقف العثور على نمط على توافر بيانات متداخلة كافية، ولا نضمن ظهوره.",
   "onb2IntentTitle": "ما الذي ترغب في تحسينه أكثر الآن؟",
   "onb2IntentSub": "اختر مجالًا واحدًا؛ فمنه يبدأ توأمك. يمكنك تغييره لاحقًا دائمًا.",
@@ -5201,7 +5201,7 @@
   },
   "healthInsightLoadSpikeStep1": "فكّر في جلسة أخف أو يوم تعافٍ نشط",
   "healthInsightLoadSpikeStep2": "راقب التعب غير المعتاد أو انزعاج المفاصل",
-  "healthInsightLoadSpikeStep3": "زِد الحِمل التدريبي تدريجيًا بنسبة 10–15% أسبوعيًا",
+  "healthInsightLoadSpikeStep3": "زِد الحِمل التدريبي تدريجيًا بنسبة 10–15٪ أسبوعيًا",
   "healthInsightStressHighTitle": "رُصد توتر مرتفع",
   "healthInsightStressHighReason": "درجة توترك {score}/100.",
   "@healthInsightStressHighReason": {

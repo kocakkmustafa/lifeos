@@ -809,7 +809,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String brainInsightDetailInterval(Object low, Object high) {
-    return 'Rango del 95 % para r: de $low a $high.';
+    return 'Rango del 95 % para r: de $low a $high.';
   }
 
   @override
@@ -2423,7 +2423,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get educationTrackerDetailForecastLocked =>
-      'A tu ritmo actual (promedio de 140 min/semana), alcanzarás ~78% de tu meta anual.';
+      'A tu ritmo actual (promedio de 140 min/semana), alcanzarás ~78 % de tu meta anual.';
 
   @override
   String get educationTrackerDetailAdaptiveSuggestion =>
@@ -7262,12 +7262,12 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String lifeFreedomAgeQuote(Object age) {
-    return '“A tu ritmo actual, es decir, DCA trimestral y ahorro del 38%, alcanzas la libertad a los $age años”.';
+    return '“A tu ritmo actual, es decir, DCA trimestral y ahorro del 38 %, alcanzas la libertad a los $age años”.';
   }
 
   @override
   String lifeFreedomYearsSwr(Object years) {
-    return 'en $years años · tasa de retiro seguro del 4%';
+    return 'en $years años · tasa de retiro seguro del 4 %';
   }
 
   @override
@@ -8654,7 +8654,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get onboardingAhaExampleInsight =>
-      'En las semanas en que duermes menos de 6 horas, tus gastos aumentan un 23%.';
+      'En las semanas en que duermes menos de 6 horas, tus gastos aumentan un 23 %.';
 
   @override
   String get onboardingAhaExampleSubtitle =>
@@ -12070,7 +12070,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get healthInsightLoadSpikeStep3 =>
-      'Aumenta gradualmente la carga de entrenamiento un 10-15% por semana';
+      'Aumenta gradualmente la carga de entrenamiento un 10-15 % por semana';
 
   @override
   String get healthInsightStressHighTitle => 'Se detectó estrés elevado';
@@ -12124,7 +12124,7 @@ class AppLocalizationsEs extends AppLocalizations {
     String systolic,
     String diastolic,
   ) {
-    return 'Tu presión arterial media de $systolic/$diastolic mmHg está fuera del rango normal.';
+    return 'Tu presión arterial promedio de $systolic/$diastolic mmHg está fuera del rango normal.';
   }
 
   @override
@@ -12138,7 +12138,7 @@ class AppLocalizationsEs extends AppLocalizations {
     String diastolic,
     String hba1c,
   ) {
-    return 'Tu presión arterial media de $systolic/$diastolic mmHg y tu HbA1c de $hba1c están fuera del rango normal.';
+    return 'Tu presión arterial promedio de $systolic/$diastolic mmHg y tu HbA1c de $hba1c están fuera del rango normal.';
   }
 
   @override
@@ -21093,7 +21093,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String brainInsightDetailInterval(Object low, Object high) {
-    return 'Rango del 95 % para r: de $low a $high.';
+    return 'Rango del 95 % para r: de $low a $high.';
   }
 
   @override
@@ -22707,7 +22707,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get educationTrackerDetailForecastLocked =>
-      'A tu ritmo actual (promedio de 140 min/semana), alcanzarás ~78% de tu meta anual.';
+      'A tu ritmo actual (promedio de 140 min/semana), alcanzarás ~78 % de tu meta anual.';
 
   @override
   String get educationTrackerDetailAdaptiveSuggestion =>
@@ -27546,12 +27546,12 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String lifeFreedomAgeQuote(Object age) {
-    return '“A tu ritmo actual, es decir, DCA trimestral y ahorro del 38%, alcanzas la libertad a los $age años”.';
+    return '“A tu ritmo actual, es decir, DCA trimestral y ahorro del 38 %, alcanzas la libertad a los $age años”.';
   }
 
   @override
   String lifeFreedomYearsSwr(Object years) {
-    return 'en $years años · tasa de retiro seguro del 4%';
+    return 'en $years años · tasa de retiro seguro del 4 %';
   }
 
   @override
@@ -28938,7 +28938,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get onboardingAhaExampleInsight =>
-      'En las semanas en que duermes menos de 6 horas, tus gastos aumentan un 23%.';
+      'En las semanas en que duermes menos de 6 horas, tus gastos aumentan un 23 %.';
 
   @override
   String get onboardingAhaExampleSubtitle =>
@@ -32354,7 +32354,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get healthInsightLoadSpikeStep3 =>
-      'Aumenta gradualmente la carga de entrenamiento un 10-15% por semana';
+      'Aumenta gradualmente la carga de entrenamiento un 10-15 % por semana';
 
   @override
   String get healthInsightStressHighTitle => 'Se detectó estrés elevado';

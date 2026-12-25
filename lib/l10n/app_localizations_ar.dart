@@ -810,7 +810,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String brainInsightDetailInterval(Object low, Object high) {
-    return 'نطاق 95% لمعامل r: من $low إلى $high.';
+    return 'نطاق 95٪ لمعامل r: من $low إلى $high.';
   }
 
   @override
@@ -2400,7 +2400,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get educationTrackerDetailForecastLocked =>
-      'بوتيرتك الحالية (متوسط 140 دقيقة أسبوعيًا)، ستصل إلى نحو 78% من هدفك السنوي.';
+      'بوتيرتك الحالية (متوسط 140 دقيقة أسبوعيًا)، ستصل إلى نحو 78٪ من هدفك السنوي.';
 
   @override
   String get educationTrackerDetailAdaptiveSuggestion => 'اقتراح هدف متكيّف';
@@ -7190,12 +7190,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String lifeFreedomAgeQuote(Object age) {
-    return '«بوتيرتك الحالية — أي بالاستثمار الدوري الفصلي ومعدل ادخار 38% — تصل إلى الاستقلال المالي في عمر $age».';
+    return '«بوتيرتك الحالية — أي بالاستثمار الدوري الفصلي ومعدل ادخار 38٪ — تصل إلى الاستقلال المالي في عمر $age».';
   }
 
   @override
   String lifeFreedomYearsSwr(Object years) {
-    return 'خلال $years سنة · معدل سحب آمن 4%';
+    return 'خلال $years سنة · معدل سحب آمن 4٪';
   }
 
   @override
@@ -8557,7 +8557,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get onboardingAhaExampleInsight =>
-      'في الأسابيع التي يقل نومك فيها عن ست ساعات، يرتفع إنفاقك بنسبة 23%.';
+      'في الأسابيع التي يقل نومك فيها عن ست ساعات، يرتفع إنفاقك بنسبة 23٪.';
 
   @override
   String get onboardingAhaExampleSubtitle =>
@@ -11942,7 +11942,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get healthInsightLoadSpikeStep3 =>
-      'زِد الحِمل التدريبي تدريجيًا بنسبة 10–15% أسبوعيًا';
+      'زِد الحِمل التدريبي تدريجيًا بنسبة 10–15٪ أسبوعيًا';
 
   @override
   String get healthInsightStressHighTitle => 'رُصد توتر مرتفع';

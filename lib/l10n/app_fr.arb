@@ -298,7 +298,7 @@
   "brainInsightConfNotCausationShort": "Une relation, pas une cause",
   "brainInsightSentenceLaggedPositive": "Après une journée où « {a} » est plus élevé, « {b} » tend à être plus élevé le lendemain.",
   "brainInsightSentenceLaggedNegative": "Après une journée où « {a} » est plus élevé, « {b} » tend à être plus bas le lendemain.",
-  "brainInsightDetailInterval": "Intervalle à 95 % pour r : {low} à {high}.",
+  "brainInsightDetailInterval": "Intervalle à 95 % pour r : {low} à {high}.",
   "brainInsightDetailSplit": "Jours où « {a} » est plus élevé (n={highDays}) : « {b} » en moyenne {highMean} · jours plus bas (n={lowDays}) : {lowMean}.",
   "brainInsightDetailSplitLagged": "Après les jours où « {a} » est plus élevé (n={highDays}) : « {b} » le lendemain en moyenne {highMean} · après les jours plus bas (n={lowDays}) : {lowMean}.",
   "brainInsightSentenceLaterPositive": "Après une journée où « {a} » est plus élevé, « {b} » tend à être plus élevé {days} jours plus tard.",
@@ -925,7 +925,7 @@
   "educationTrackerDetailHealthLockedScore": "Score : 85/100",
   "educationTrackerDetailHealthLockedReason": "• Saisies régulières…",
   "educationTrackerDetailForecast": "PRÉVISION À LONG TERME",
-  "educationTrackerDetailForecastLocked": "À votre rythme actuel (140 min/semaine en moyenne), vous atteindrez environ 78% de votre objectif annuel.",
+  "educationTrackerDetailForecastLocked": "À votre rythme actuel (140 min/semaine en moyenne), vous atteindrez environ 78 % de votre objectif annuel.",
   "educationTrackerDetailAdaptiveSuggestion": "Suggestion d’objectif adaptatif",
   "educationTrackerDetailCrushingGoal": "Vous dépassez largement votre objectif hebdomadaire ({percent} %) ! L’augmenter de 10 % ?",
   "@educationTrackerDetailCrushingGoal": {
@@ -2810,13 +2810,13 @@
       "total": {}
     }
   },
-  "lifeFreedomAgeQuote": "« À votre rythme actuel — investissement programmé trimestriel et 38% d’épargne — vous atteignez l’indépendance à {age} ans. »",
+  "lifeFreedomAgeQuote": "« À votre rythme actuel — investissement programmé trimestriel et 38 % d’épargne — vous atteignez l’indépendance à {age} ans. »",
   "@lifeFreedomAgeQuote": {
     "placeholders": {
       "age": {}
     }
   },
-  "lifeFreedomYearsSwr": "dans {years} ans · taux de retrait prudent de 4%",
+  "lifeFreedomYearsSwr": "dans {years} ans · taux de retrait prudent de 4 %",
   "@lifeFreedomYearsSwr": {
     "placeholders": {
       "years": {}
@@ -3487,7 +3487,7 @@
   "onb2Start": "Commencer",
   "onboardingPhoneEnough": "Aucune montre connectée n’est nécessaire : LifeOS fonctionne entièrement avec les données du téléphone et vos saisies manuelles.",
   "onboardingAhaExampleTag": "EXEMPLE D’OBSERVATION",
-  "onboardingAhaExampleInsight": "Les semaines où vous dormez moins de 6 heures, vos dépenses augmentent de 23%.",
+  "onboardingAhaExampleInsight": "Les semaines où vous dormez moins de 6 heures, vos dépenses augmentent de 23 %.",
   "onboardingAhaExampleSubtitle": "LifeOS recherche des relations dans les données que vous choisissez de saisir. Cet exemple est illustratif, pas une prévision ; la détection d’une tendance dépend de données communes suffisantes et n’est pas garantie.",
   "onb2IntentTitle": "Que souhaitez-vous améliorer en priorité ?",
   "onb2IntentSub": "Choisissez un domaine : votre jumeau commencera ici. Vous pourrez toujours le modifier ensuite.",
@@ -5201,7 +5201,7 @@
   },
   "healthInsightLoadSpikeStep1": "Envisagez une séance plus légère ou une journée de récupération active",
   "healthInsightLoadSpikeStep2": "Surveillez toute fatigue inhabituelle ou gêne articulaire",
-  "healthInsightLoadSpikeStep3": "Augmentez progressivement la charge d’entraînement de 10 à 15% par semaine",
+  "healthInsightLoadSpikeStep3": "Augmentez progressivement la charge d’entraînement de 10 à 15 % par semaine",
   "healthInsightStressHighTitle": "Stress élevé détecté",
   "healthInsightStressHighReason": "Votre score de stress est de {score}/100.",
   "@healthInsightStressHighReason": {

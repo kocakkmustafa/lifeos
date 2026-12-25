@@ -810,7 +810,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String brainInsightDetailInterval(Object low, Object high) {
-    return 'Intervalle à 95 % pour r : $low à $high.';
+    return 'Intervalle à 95 % pour r : $low à $high.';
   }
 
   @override
@@ -2425,7 +2425,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get educationTrackerDetailForecastLocked =>
-      'À votre rythme actuel (140 min/semaine en moyenne), vous atteindrez environ 78% de votre objectif annuel.';
+      'À votre rythme actuel (140 min/semaine en moyenne), vous atteindrez environ 78 % de votre objectif annuel.';
 
   @override
   String get educationTrackerDetailAdaptiveSuggestion =>
@@ -7292,12 +7292,12 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String lifeFreedomAgeQuote(Object age) {
-    return '« À votre rythme actuel — investissement programmé trimestriel et 38% d’épargne — vous atteignez l’indépendance à $age ans. »';
+    return '« À votre rythme actuel — investissement programmé trimestriel et 38 % d’épargne — vous atteignez l’indépendance à $age ans. »';
   }
 
   @override
   String lifeFreedomYearsSwr(Object years) {
-    return 'dans $years ans · taux de retrait prudent de 4%';
+    return 'dans $years ans · taux de retrait prudent de 4 %';
   }
 
   @override
@@ -8686,7 +8686,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get onboardingAhaExampleInsight =>
-      'Les semaines où vous dormez moins de 6 heures, vos dépenses augmentent de 23%.';
+      'Les semaines où vous dormez moins de 6 heures, vos dépenses augmentent de 23 %.';
 
   @override
   String get onboardingAhaExampleSubtitle =>
@@ -12117,7 +12117,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get healthInsightLoadSpikeStep3 =>
-      'Augmentez progressivement la charge d’entraînement de 10 à 15% par semaine';
+      'Augmentez progressivement la charge d’entraînement de 10 à 15 % par semaine';
 
   @override
   String get healthInsightStressHighTitle => 'Stress élevé détecté';

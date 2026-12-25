@@ -925,7 +925,7 @@
   "educationTrackerDetailHealthLockedScore": "Wert: 85/100",
   "educationTrackerDetailHealthLockedReason": "• Regelmäßige Einträge...",
   "educationTrackerDetailForecast": "LANGFRISTIGE PROGNOSE",
-  "educationTrackerDetailForecastLocked": "Bei deinem derzeitigen Tempo (durchschn. 140 Min./Woche) erreichst du etwa 78% deines Jahresziels.",
+  "educationTrackerDetailForecastLocked": "Bei deinem derzeitigen Tempo (durchschn. 140 Min./Woche) erreichst du etwa 78 % deines Jahresziels.",
   "educationTrackerDetailAdaptiveSuggestion": "Anpassbarer Zielvorschlag",
   "educationTrackerDetailCrushingGoal": "Du übertriffst dein Wochenziel ({percent} %)! Sollen wir es um 10 % erhöhen?",
   "@educationTrackerDetailCrushingGoal": {
@@ -2810,13 +2810,13 @@
       "total": {}
     }
   },
-  "lifeFreedomAgeQuote": "„Bei deinem aktuellen Tempo — also vierteljährlichem DCA und 38% Sparquote — bist du mit {age} frei.“",
+  "lifeFreedomAgeQuote": "„Bei deinem aktuellen Tempo — also vierteljährlichem DCA und 38 % Sparquote — bist du mit {age} frei.“",
   "@lifeFreedomAgeQuote": {
     "placeholders": {
       "age": {}
     }
   },
-  "lifeFreedomYearsSwr": "in {years} Jahren · 4% sichere Entnahmerate",
+  "lifeFreedomYearsSwr": "in {years} Jahren · 4 % sichere Entnahmerate",
   "@lifeFreedomYearsSwr": {
     "placeholders": {
       "years": {}
@@ -3487,7 +3487,7 @@
   "onb2Start": "Loslegen",
   "onboardingPhoneEnough": "Eine Smartwatch ist nicht erforderlich — LifeOS funktioniert vollständig mit den Daten deines Telefons und deinen manuellen Einträgen.",
   "onboardingAhaExampleTag": "BEISPIELERKENNTNIS",
-  "onboardingAhaExampleInsight": "In Wochen, in denen dein Schlaf unter 6 Stunden fällt, steigen deine Ausgaben um 23%.",
+  "onboardingAhaExampleInsight": "In Wochen, in denen dein Schlaf unter 6 Stunden fällt, steigen deine Ausgaben um 23 %.",
   "onboardingAhaExampleSubtitle": "LifeOS sucht Zusammenhänge in den Daten, die du erfassen möchtest. Dies ist ein veranschaulichendes Beispiel, keine Vorhersage; Muster setzen ausreichend überlappende Daten voraus und sind nicht garantiert.",
   "onb2IntentTitle": "Was möchtest du gerade am liebsten verbessern?",
   "onb2IntentSub": "Wähle eines — hier beginnt dein Zwilling. Du kannst es später jederzeit ändern.",
@@ -5201,7 +5201,7 @@
   },
   "healthInsightLoadSpikeStep1": "Erwäge eine leichtere Einheit oder einen aktiven Erholungstag",
   "healthInsightLoadSpikeStep2": "Achte auf ungewöhnliche Müdigkeit oder Gelenkbeschwerden",
-  "healthInsightLoadSpikeStep3": "Steigere die Trainingsbelastung schrittweise um 10–15% pro Woche",
+  "healthInsightLoadSpikeStep3": "Steigere die Trainingsbelastung schrittweise um 10–15 % pro Woche",
   "healthInsightStressHighTitle": "Erhöhter Stress erkannt",
   "healthInsightStressHighReason": "Dein Stresswert beträgt {score}/100.",
   "@healthInsightStressHighReason": {

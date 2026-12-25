@@ -7170,7 +7170,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String lifeFreedomYearsSwr(Object years) {
-    return '$years yıl sonra · 4% güvenli çekim oranı';
+    return '$years yıl sonra · %4 güvenli çekim oranı';
   }
 
   @override

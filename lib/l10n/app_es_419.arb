@@ -298,7 +298,7 @@
   "brainInsightConfNotCausationShort": "Una relación, no una causa",
   "brainInsightSentenceLaggedPositive": "Tras un día con \"{a}\" más alto, \"{b}\" tiende a ser más alto al día siguiente.",
   "brainInsightSentenceLaggedNegative": "Tras un día con \"{a}\" más alto, \"{b}\" tiende a ser más bajo al día siguiente.",
-  "brainInsightDetailInterval": "Rango del 95 % para r: de {low} a {high}.",
+  "brainInsightDetailInterval": "Rango del 95 % para r: de {low} a {high}.",
   "brainInsightDetailSplit": "Días con \"{a}\" más alto (n={highDays}): \"{b}\" promedió {highMean} · días más bajos (n={lowDays}): {lowMean}.",
   "brainInsightDetailSplitLagged": "Tras días con \"{a}\" más alto (n={highDays}): \"{b}\" al día siguiente promedió {highMean} · tras días más bajos (n={lowDays}): {lowMean}.",
   "brainInsightSentenceLaterPositive": "Tras un día con \"{a}\" más alto, \"{b}\" tiende a ser más alto {days} días después.",
@@ -925,7 +925,7 @@
   "educationTrackerDetailHealthLockedScore": "Puntuación: 85/100",
   "educationTrackerDetailHealthLockedReason": "• Registros constantes...",
   "educationTrackerDetailForecast": "PRONÓSTICO A LARGO PLAZO",
-  "educationTrackerDetailForecastLocked": "A tu ritmo actual (promedio de 140 min/semana), alcanzarás ~78% de tu meta anual.",
+  "educationTrackerDetailForecastLocked": "A tu ritmo actual (promedio de 140 min/semana), alcanzarás ~78 % de tu meta anual.",
   "educationTrackerDetailAdaptiveSuggestion": "Sugerencia de meta adaptable",
   "educationTrackerDetailCrushingGoal": "¡Superaste tu meta semanal ({percent} %)! ¿La aumentamos un 10 %?",
   "@educationTrackerDetailCrushingGoal": {
@@ -2810,13 +2810,13 @@
       "total": {}
     }
   },
-  "lifeFreedomAgeQuote": "“A tu ritmo actual, es decir, DCA trimestral y ahorro del 38%, alcanzas la libertad a los {age} años”.",
+  "lifeFreedomAgeQuote": "“A tu ritmo actual, es decir, DCA trimestral y ahorro del 38 %, alcanzas la libertad a los {age} años”.",
   "@lifeFreedomAgeQuote": {
     "placeholders": {
       "age": {}
     }
   },
-  "lifeFreedomYearsSwr": "en {years} años · tasa de retiro seguro del 4%",
+  "lifeFreedomYearsSwr": "en {years} años · tasa de retiro seguro del 4 %",
   "@lifeFreedomYearsSwr": {
     "placeholders": {
       "years": {}
@@ -3487,7 +3487,7 @@
   "onb2Start": "Comenzar",
   "onboardingPhoneEnough": "No necesitas reloj inteligente: LifeOS funciona por completo con los datos de tu teléfono y lo que registres manualmente.",
   "onboardingAhaExampleTag": "ANÁLISIS DE EJEMPLO",
-  "onboardingAhaExampleInsight": "En las semanas en que duermes menos de 6 horas, tus gastos aumentan un 23%.",
+  "onboardingAhaExampleInsight": "En las semanas en que duermes menos de 6 horas, tus gastos aumentan un 23 %.",
   "onboardingAhaExampleSubtitle": "LifeOS busca relaciones en los datos que eliges registrar. Este es un ejemplo ilustrativo, no una predicción; encontrar un patrón requiere suficientes datos coincidentes y no está garantizado.",
   "onb2IntentTitle": "¿Qué es lo que más quieres mejorar ahora?",
   "onb2IntentSub": "Elige una opción: tu gemelo comienza aquí. Siempre puedes cambiarla después.",
@@ -5201,7 +5201,7 @@
   },
   "healthInsightLoadSpikeStep1": "Considera una sesión más ligera o un día de recuperación activa",
   "healthInsightLoadSpikeStep2": "Observa si hay fatiga inusual o molestias articulares",
-  "healthInsightLoadSpikeStep3": "Aumenta gradualmente la carga de entrenamiento un 10-15% por semana",
+  "healthInsightLoadSpikeStep3": "Aumenta gradualmente la carga de entrenamiento un 10-15 % por semana",
   "healthInsightStressHighTitle": "Se detectó estrés elevado",
   "healthInsightStressHighReason": "Tu puntuación de estrés es {score}/100.",
   "@healthInsightStressHighReason": {

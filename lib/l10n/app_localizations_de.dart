@@ -2418,7 +2418,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get educationTrackerDetailForecastLocked =>
-      'Bei deinem derzeitigen Tempo (durchschn. 140 Min./Woche) erreichst du etwa 78% deines Jahresziels.';
+      'Bei deinem derzeitigen Tempo (durchschn. 140 Min./Woche) erreichst du etwa 78 % deines Jahresziels.';
 
   @override
   String get educationTrackerDetailAdaptiveSuggestion =>
@@ -7257,12 +7257,12 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String lifeFreedomAgeQuote(Object age) {
-    return '„Bei deinem aktuellen Tempo — also vierteljährlichem DCA und 38% Sparquote — bist du mit $age frei.“';
+    return '„Bei deinem aktuellen Tempo — also vierteljährlichem DCA und 38 % Sparquote — bist du mit $age frei.“';
   }
 
   @override
   String lifeFreedomYearsSwr(Object years) {
-    return 'in $years Jahren · 4% sichere Entnahmerate';
+    return 'in $years Jahren · 4 % sichere Entnahmerate';
   }
 
   @override
@@ -8647,7 +8647,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get onboardingAhaExampleInsight =>
-      'In Wochen, in denen dein Schlaf unter 6 Stunden fällt, steigen deine Ausgaben um 23%.';
+      'In Wochen, in denen dein Schlaf unter 6 Stunden fällt, steigen deine Ausgaben um 23 %.';
 
   @override
   String get onboardingAhaExampleSubtitle =>
@@ -12062,7 +12062,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get healthInsightLoadSpikeStep3 =>
-      'Steigere die Trainingsbelastung schrittweise um 10–15% pro Woche';
+      'Steigere die Trainingsbelastung schrittweise um 10–15 % pro Woche';
 
   @override
   String get healthInsightStressHighTitle => 'Erhöhter Stress erkannt';
