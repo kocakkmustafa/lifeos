@@ -4,6 +4,8 @@
 /// slice is on; nothing here writes (writes happen on choose in the strip).
 library;
 
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:lifeos/application/story/no_confirm.dart' show StoryReading;
 import 'package:lifeos/domain/routing/message_router.dart';
@@ -22,12 +24,14 @@ import 'package:uuid/uuid.dart';
 export 'package:lifeos/features/story/story_strip_assembly.dart'
     show buildStoryStrip;
 
-/// Makes the [StoryInput] of a sent text for [ownerRef].
-typedef StoryInputOf = StoryInput Function(String text, String ownerRef);
+/// Makes the [StoryInput] of a sent text for [ownerRef]. May wait (the
+/// profile currency is read from storage): the text is read only after it.
+typedef StoryInputOf =
+    FutureOr<StoryInput> Function(String text, String ownerRef);
 
 /// The hook: the parts some kind takes go to [strip] as open items; the
-/// answer is the text of the record parts no kind took ('' when every part
-/// was taken, null when the strip took nothing).
+/// answer names them and the text of the record parts no kind took (''
+/// when every record part was taken); null when the strip took nothing.
 StoryRoutedHook confirmStripHook({
   required ConfirmStrip strip,
   required String Function() ownerRefNow,
@@ -37,9 +41,12 @@ StoryRoutedHook confirmStripHook({
   if (strip.kinds.all.isEmpty) return null;
   final owner = ownerRefNow();
   final now = (clock ?? DateTime.now)();
+  final input = await inputOf(text, owner);
+  // Another owner meanwhile: nothing of this text goes to the strip.
+  if (ownerRefNow() != owner) return null;
   // L2-085: the owner's learned values, each item by its own words.
   final items = await learnedStripItems(
-    proposeStory(inputOf(text, owner), strip.kinds.all, now: now),
+    proposeStory(input, strip.kinds.all, now: now),
     ownerRef: owner,
     activeOwner: ownerRefNow,
     commit: strip.commit,
@@ -54,7 +61,7 @@ StoryRoutedHook confirmStripHook({
       if (i.proposal.partIndex >= 0) i.proposal.partIndex,
   };
   if (taken.isEmpty) return null;
-  return untakenText(routed, taken) ?? '';
+  return StoryTaken(untakenText(routed, taken) ?? '', taken);
 };
 
 /// A typed input: a new id at send (a raw draft id of L2-056 replaces it).
@@ -63,6 +70,7 @@ StoryInput typedStoryInput(
   String ownerRef, {
   required String? appLanguage,
   String? profileCurrency,
+  bool currencyChosen = true,
   DateTime? now,
   String? inputId,
   bool temporary = false,
@@ -73,6 +81,7 @@ StoryInput typedStoryInput(
   writtenAt: now ?? DateTime.now(),
   appLanguage: appLanguage,
   profileCurrency: profileCurrency,
+  currencyChosen: currencyChosen,
   // A date like 03/04 is asked, never guessed.
   dayFirst: null,
   temporary: temporary,
