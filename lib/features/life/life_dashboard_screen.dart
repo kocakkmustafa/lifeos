@@ -465,7 +465,10 @@ class _LifeDashboardScreenState extends ConsumerState<LifeDashboardScreen> {
     final score = alignment.score ?? 0;
     final habitCount = ref.watch(habitProvider).habits.length;
     // D5 (LIFE-130): seri yalnız tercih açıkken hesaplanıp gösterilir;
-    // yumuşak boşluk ve duraklatma motora verilir.
+    // yumuşak boşluk ve duraklatma motora verilir. L2-087: bu, kayıt
+    // günlerinin genel serisidir (sağlık, eğitim, finans, günlük), alışkanlık
+    // serisi değil; metin onu "kayıt serisi" diye adlandırır, alışkanlık
+    // satırlarının kendi serisiyle karışmaz.
     final prefs = ref.watch(streakPreferencesProvider).value;
     String? caption;
     if (prefs != null && prefs.enabled) {
