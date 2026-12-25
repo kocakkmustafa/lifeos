@@ -9,6 +9,8 @@ import 'dart:convert';
 import 'package:drift/drift.dart' hide isNull;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lifeos/core/search/meaning/fake_meaning_provider.dart';
+import 'package:lifeos/core/search/meaning/meaning_provider.dart';
 import 'package:lifeos/core/search/meaning/meaning_vectors.dart';
 import 'package:lifeos/core/search/record_search.dart';
 import 'package:lifeos/core/search/search_fold.dart';
@@ -363,6 +365,38 @@ void main() {
     }
   });
 
+  test('measured (L2-190): the stand-in service behind the consent', () async {
+    final remote = SearchIndex(
+      source,
+      meaning: RemoteMeaningEmbedder(
+        FakeMeaningProvider(),
+        activeAccount: () => _owner,
+        generation: () => 0,
+        allowed: (_) => true,
+      ),
+    );
+    addTearDown(remote.dispose);
+    misses.clear();
+    final local = await measure(index);
+    misses.clear();
+    final service = await measure(remote);
+    final lines = [
+      '| group | questions | words | on the phone | stand-in service |',
+      '|---|---|---|---|---|',
+      for (final MapEntry(:key, :value) in service.entries)
+        '| ${key.name} | ${value.asked} | ${value.words} | '
+            '${local[key]!.meaning} | ${value.meaning} |',
+    ];
+    // ignore: avoid_print
+    print(
+      [...lines, ...misses.where((m) => m.startsWith('meaning'))].join('\n'),
+    );
+    expect({
+      for (final MapEntry(:key, :value) in service.entries)
+        key.name: [value.asked, value.words, value.meaning],
+    }, kMeasuredRemote);
+  });
+
   test('measured: words only against words and meaning', () async {
     final result = await measure(index);
     final lines = [
@@ -390,4 +424,13 @@ const Map<String, List<int>> kMeasured = {
   'forms': [17, 1, 3, 13],
   'synonyms': [6, 0, 0, 0],
   'none': [5, 5, 5, 3],
+};
+
+/// L2-190, docs/search/meaning-index-comparison.md: group: [questions,
+/// found with the words, with words and the stand-in service's meaning].
+const Map<String, List<int>> kMeasuredRemote = {
+  'same': [10, 10, 10],
+  'forms': [17, 1, 13],
+  'synonyms': [6, 0, 5],
+  'none': [5, 5, 3],
 };
