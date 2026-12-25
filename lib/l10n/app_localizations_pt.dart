@@ -20080,7 +20080,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get healthReadNoneHere =>
-      'Este telemóvel não consegue dar nenhum destes tipos de saúde.';
+      'Este celular não consegue fornecer nenhum destes tipos de saúde.';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
