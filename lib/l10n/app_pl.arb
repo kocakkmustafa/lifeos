@@ -7153,6 +7153,7 @@
   "searchTabRecords": "Historia ({count})",
   "searchRecordGone": "Tego wpisu nie można już wyświetlić.",
   "searchRecordRelated": "Powiązane wpisy",
+  "searchRecordOpenPlace": "Otwórz tam, gdzie jest zapisane",
   "searchAnswerTotal": "Suma tych wpisów: {amount}",
   "storyHistoryOpen": "Zapisane z Twoich słów",
   "storyHistoryTitle": "Zapisane z Twoich słów",

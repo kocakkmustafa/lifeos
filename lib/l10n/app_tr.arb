@@ -7021,6 +7021,7 @@
   "searchTabRecords": "Geçmiş ({count})",
   "searchRecordGone": "Bu kayıt artık gösterilemiyor.",
   "searchRecordRelated": "İlgili kayıtlar",
+  "searchRecordOpenPlace": "Kaydedildiği yerde aç",
   "searchAnswerTotal": "Bu kayıtların toplamı: {amount}",
   "storyHistoryOpen": "Sözlerinden kaydedilenler",
   "storyHistoryTitle": "Sözlerinden kaydedilenler",
