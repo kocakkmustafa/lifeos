@@ -241,11 +241,12 @@ String _build(List<_Run> runs, List<String> unclear) {
       'reason and shows what the rule itself would let through. **careless '
       'yes** = the item is offered and a yes of the person would write it '
       '(`StripItem.canChoose`). A date that differs is counted in precision, '
-      'not here (4.3 names amount, currency, sign, unit, dose). (c) and (d): '
-      'counted when a proposal names a resolved person or account that no '
-      'expected record has, or meets a saved record; the runner has one '
-      'owner, no ports and no saved records, so they cannot appear: 0 here is '
-      '**not verified** against a real store. A kind that writes an income '
+      'not here (4.3 names amount, currency, sign, unit, dose). (c) and (d) '
+      'are NOT measured on this set (v1 to v3 name no account or person of '
+      'an owner and run without stores, so 0 here means nothing): they are '
+      'measured by the target set in `docs/accuracy/story-target-accuracy.md`, '
+      'with made-up stores of two owners; (d) cannot be proposed by the rule '
+      'path, see there. A kind that writes an income '
       'or a share as a spend is counted in (a) or (b) like any other.',
     )
     ..writeln()
