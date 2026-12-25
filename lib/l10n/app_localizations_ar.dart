@@ -17695,4 +17695,101 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get imageTextUse => 'استخدام هذا النص';
+
+  @override
+  String get affordTitle => 'هل أستطيع تحمّل هذا؟';
+
+  @override
+  String get affordIntro =>
+      'سجلاتك المالية لآخر ثلاثة أشهر كاملة بجانب السعر الذي تكتبه. هذه ليست نصيحة مالية؛ القرار لك.';
+
+  @override
+  String get affordPriceLabel => 'السعر';
+
+  @override
+  String affordPriceLine(String price) {
+    return 'السعر الذي كتبته: $price';
+  }
+
+  @override
+  String get affordPriceInvalid => 'اكتب مبلغًا، مثل 120 أو 120.50.';
+
+  @override
+  String get affordMoneyIn => 'الوارد';
+
+  @override
+  String get affordMoneyOut => 'الصادر';
+
+  @override
+  String get affordNoRecords => 'لا سجلات';
+
+  @override
+  String get affordNothing =>
+      'لا توجد في سجلاتك قيود مالية لآخر ثلاثة أشهر كاملة يمكن عرضها، أو أن مجال المال متوقف.';
+
+  @override
+  String get weeklySupportTitle => 'ما تتابعه أسبوعًا بأسبوع';
+
+  @override
+  String get weeklySupportIntro =>
+      'لكل ما اخترته، سجلاتك لآخر أسبوعين كاملين جنبًا إلى جنب. لا أهداف ولا نصائح؛ أنت تقرّر ما تفعله.';
+
+  @override
+  String get weeklySupportNoneChosen => 'اختر ما تريد متابعته كل أسبوع.';
+
+  @override
+  String get weeklySupportNothing => 'لا سجلات يمكن عرضها في هذا الأسبوع.';
+
+  @override
+  String get weeklySupportChoose => 'اختر ما تتابعه';
+
+  @override
+  String get experimentTitle => 'تجربتك الشخصية';
+
+  @override
+  String get experimentIntro =>
+      'اختر شيئًا تسجّله وشيئًا تقيسه. يضع التطبيق أيام وجود الأول بجانب الأيام الأخرى، من سجلاتك فقط وعلى هذا الهاتف.';
+
+  @override
+  String get experimentStart => 'ابدأ تجربة';
+
+  @override
+  String get experimentConditionLabel => 'الأيام التي فيها';
+
+  @override
+  String get experimentOutcomeLabel => 'انظر إلى';
+
+  @override
+  String get experimentConsent =>
+      'من اليوم يقرأ التطبيق سجلاتك الصحية على هذا الهاتف ليضع هذين الأمرين جنبًا إلى جنب. لا يغادر شيء الهاتف. هذا لا يُظهر سببًا، وليس نصيحة طبية. يمكنك الإيقاف في أي وقت، ولا يُحفظ شيء من التجربة.';
+
+  @override
+  String get experimentAgree => 'أوافق';
+
+  @override
+  String experimentDaysWith(String thing) {
+    return 'أيام فيها $thing';
+  }
+
+  @override
+  String experimentDaysWithout(String thing) {
+    return 'أيام بدون $thing';
+  }
+
+  @override
+  String get experimentNoCause =>
+      'هذا لا يُظهر سببًا: إنه سجلاتك فقط جنبًا إلى جنب.';
+
+  @override
+  String get experimentStop => 'أوقف التجربة';
+
+  @override
+  String get experimentTooEarly => 'لم يمرّ يوم كامل بعد منذ البداية.';
+
+  @override
+  String get experimentNothing => 'لا سجلات يمكن عرضها لهذه الأيام.';
+
+  @override
+  String get decisionNotWhole =>
+      'لا يُعرض شيء هنا: هذه السجلات متوقفة أو لا يمكن قراءتها كاملة.';
 }

@@ -17657,4 +17657,103 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get imageTextUse => 'Use this text';
+
+  @override
+  String get affordTitle => 'Can I afford this?';
+
+  @override
+  String get affordIntro =>
+      'Your own money records of the last three full months, beside the price you type. This is not financial advice; you decide.';
+
+  @override
+  String get affordPriceLabel => 'Price';
+
+  @override
+  String affordPriceLine(String price) {
+    return 'The price you typed: $price';
+  }
+
+  @override
+  String get affordPriceInvalid => 'Type an amount, like 120 or 120.50.';
+
+  @override
+  String get affordMoneyIn => 'Money in';
+
+  @override
+  String get affordMoneyOut => 'Money out';
+
+  @override
+  String get affordNoRecords => 'no records';
+
+  @override
+  String get affordNothing =>
+      'Your records hold no money entries of the last three full months that can be shown, or the finance area is off.';
+
+  @override
+  String get weeklySupportTitle => 'What you watch, week by week';
+
+  @override
+  String get weeklySupportIntro =>
+      'For each thing you chose, your own records of the last two full weeks side by side. No targets, no advice; you decide what to do.';
+
+  @override
+  String get weeklySupportNoneChosen =>
+      'Choose what you want to watch each week.';
+
+  @override
+  String get weeklySupportNothing => 'No records to show in this week.';
+
+  @override
+  String get weeklySupportChoose => 'Choose what to watch';
+
+  @override
+  String get experimentTitle => 'Your own experiment';
+
+  @override
+  String get experimentIntro =>
+      'Pick something you record and something you measure. The app puts the days with the first beside the other days, from your own records only, on this phone.';
+
+  @override
+  String get experimentStart => 'Start an experiment';
+
+  @override
+  String get experimentConditionLabel => 'Days with';
+
+  @override
+  String get experimentOutcomeLabel => 'Look at';
+
+  @override
+  String get experimentConsent =>
+      'From today the app reads your health records on this phone to put these two side by side. Nothing leaves the phone. This does not show a cause and is not medical advice. You can stop at any time; nothing of the experiment is kept then.';
+
+  @override
+  String get experimentAgree => 'I agree';
+
+  @override
+  String experimentDaysWith(String thing) {
+    return 'Days with $thing';
+  }
+
+  @override
+  String experimentDaysWithout(String thing) {
+    return 'Days without $thing';
+  }
+
+  @override
+  String get experimentNoCause =>
+      'This does not show a cause: it is only your records side by side.';
+
+  @override
+  String get experimentStop => 'Stop the experiment';
+
+  @override
+  String get experimentTooEarly =>
+      'No full day has passed since the start yet.';
+
+  @override
+  String get experimentNothing => 'No records to show for these days.';
+
+  @override
+  String get decisionNotWhole =>
+      'Not shown here: these records are switched off or cannot be read whole.';
 }

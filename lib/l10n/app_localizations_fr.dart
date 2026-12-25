@@ -17886,4 +17886,105 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get imageTextUse => 'Utiliser ce texte';
+
+  @override
+  String get affordTitle => 'Puis-je me le permettre ?';
+
+  @override
+  String get affordIntro =>
+      'Tes propres entrées d\'argent des trois derniers mois complets, à côté du prix que tu saisis. Ce n\'est pas un conseil financier ; c\'est toi qui décides.';
+
+  @override
+  String get affordPriceLabel => 'Prix';
+
+  @override
+  String affordPriceLine(String price) {
+    return 'Le prix saisi : $price';
+  }
+
+  @override
+  String get affordPriceInvalid =>
+      'Saisis un montant, par exemple 120 ou 120,50.';
+
+  @override
+  String get affordMoneyIn => 'Entrées';
+
+  @override
+  String get affordMoneyOut => 'Sorties';
+
+  @override
+  String get affordNoRecords => 'aucune entrée';
+
+  @override
+  String get affordNothing =>
+      'Tes données ne contiennent aucune entrée d\'argent affichable des trois derniers mois complets, ou le domaine finances est désactivé.';
+
+  @override
+  String get weeklySupportTitle => 'Ce que tu suis, semaine après semaine';
+
+  @override
+  String get weeklySupportIntro =>
+      'Pour chaque élément choisi, tes propres données des deux dernières semaines complètes côte à côte. Pas d\'objectif, pas de conseil ; c\'est toi qui décides.';
+
+  @override
+  String get weeklySupportNoneChosen =>
+      'Choisis ce que tu veux suivre chaque semaine.';
+
+  @override
+  String get weeklySupportNothing =>
+      'Aucune donnée à afficher pour cette semaine.';
+
+  @override
+  String get weeklySupportChoose => 'Choisir quoi suivre';
+
+  @override
+  String get experimentTitle => 'Ton expérience personnelle';
+
+  @override
+  String get experimentIntro =>
+      'Choisis une chose que tu notes et une chose que tu mesures. L\'app place les jours avec la première à côté des autres jours, uniquement à partir de tes données, sur ce téléphone.';
+
+  @override
+  String get experimentStart => 'Lancer une expérience';
+
+  @override
+  String get experimentConditionLabel => 'Jours avec';
+
+  @override
+  String get experimentOutcomeLabel => 'Regarder';
+
+  @override
+  String get experimentConsent =>
+      'À partir d\'aujourd\'hui, l\'app lit tes données de santé sur ce téléphone pour placer ces deux éléments côte à côte. Rien ne quitte le téléphone. Cela ne montre pas une cause et n\'est pas un avis médical. Tu peux arrêter à tout moment ; rien de l\'expérience n\'est alors conservé.';
+
+  @override
+  String get experimentAgree => 'J\'accepte';
+
+  @override
+  String experimentDaysWith(String thing) {
+    return 'Jours avec $thing';
+  }
+
+  @override
+  String experimentDaysWithout(String thing) {
+    return 'Jours sans $thing';
+  }
+
+  @override
+  String get experimentNoCause =>
+      'Cela ne montre pas une cause : ce sont seulement tes données côte à côte.';
+
+  @override
+  String get experimentStop => 'Arrêter l\'expérience';
+
+  @override
+  String get experimentTooEarly =>
+      'Aucune journée complète ne s\'est encore écoulée depuis le début.';
+
+  @override
+  String get experimentNothing => 'Aucune donnée à afficher pour ces jours.';
+
+  @override
+  String get decisionNotWhole =>
+      'Non affiché ici : ces données sont désactivées ou ne peuvent pas être lues en entier.';
 }

@@ -17124,4 +17124,98 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get imageTextUse => 'このテキストを使う';
+
+  @override
+  String get affordTitle => 'これを買う余裕はある？';
+
+  @override
+  String get affordIntro =>
+      '直近3か月分のあなた自身のお金の記録を、入力した価格と並べて表示します。金融アドバイスではありません。決めるのはあなたです。';
+
+  @override
+  String get affordPriceLabel => '価格';
+
+  @override
+  String affordPriceLine(String price) {
+    return '入力した価格：$price';
+  }
+
+  @override
+  String get affordPriceInvalid => '120 や 120.50 のように金額を入力してください。';
+
+  @override
+  String get affordMoneyIn => '入金';
+
+  @override
+  String get affordMoneyOut => '出金';
+
+  @override
+  String get affordNoRecords => '記録なし';
+
+  @override
+  String get affordNothing => '直近3か月分で表示できるお金の記録がないか、お金の分野がオフになっています。';
+
+  @override
+  String get weeklySupportTitle => '週ごとに見ているもの';
+
+  @override
+  String get weeklySupportIntro =>
+      '選んだ項目ごとに、直近2週間分のあなた自身の記録を並べて表示します。目標もアドバイスもありません。どうするかはあなたが決めます。';
+
+  @override
+  String get weeklySupportNoneChosen => '毎週見たい項目を選んでください。';
+
+  @override
+  String get weeklySupportNothing => 'この週に表示できる記録はありません。';
+
+  @override
+  String get weeklySupportChoose => '見る項目を選ぶ';
+
+  @override
+  String get experimentTitle => 'あなた自身の実験';
+
+  @override
+  String get experimentIntro =>
+      '記録しているものと測っているものを選びます。前者がある日とない日を、あなた自身の記録だけで、この端末の中で並べます。';
+
+  @override
+  String get experimentStart => '実験を始める';
+
+  @override
+  String get experimentConditionLabel => '記録がある日';
+
+  @override
+  String get experimentOutcomeLabel => '見る項目';
+
+  @override
+  String get experimentConsent =>
+      '今日からアプリはこの端末上のあなたの健康の記録を読み、この2つを並べて表示します。端末の外には何も出ません。原因を示すものではなく、医学的な助言でもありません。いつでもやめられ、その場合は実験の内容は何も残りません。';
+
+  @override
+  String get experimentAgree => '同意します';
+
+  @override
+  String experimentDaysWith(String thing) {
+    return '$thingがある日';
+  }
+
+  @override
+  String experimentDaysWithout(String thing) {
+    return '$thingがない日';
+  }
+
+  @override
+  String get experimentNoCause => 'これは原因を示すものではありません。あなたの記録を並べただけです。';
+
+  @override
+  String get experimentStop => '実験をやめる';
+
+  @override
+  String get experimentTooEarly => '開始からまだまる1日たっていません。';
+
+  @override
+  String get experimentNothing => 'これらの日に表示できる記録はありません。';
+
+  @override
+  String get decisionNotWhole => 'ここには表示しません。これらの記録はオフになっているか、すべてを読み取れません。';
 }
