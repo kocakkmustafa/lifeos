@@ -143,13 +143,19 @@ class PeopleStore {
   /// change of this card never brings the removed person back. Held under
   /// the erasure lock of the card, so a gate write of it waits.
   Future<void> remove(String id) {
-    final owner = RecordErasureHook.ownerRefOfScope(_now());
+    // The owner is taken once, at the call: an account change while the
+    // erasure lock is awaited removes nothing of the next owner.
+    final scope = _now();
+    final owner = RecordErasureHook.ownerRefOfScope(scope);
     return RecordErasureHook.guard<void>([id], () async {
-      await _change(
-        (cards) => [
-          for (final c in cards)
-            if (c.id != id) c,
-        ],
+      await PeopleCardKeys.serial(
+        () => _changeNow(
+          scope,
+          (cards) => [
+            for (final c in cards)
+              if (c.id != id) c,
+          ],
+        ),
       );
       await RecordErasureHook.erased(id, ownerRef: owner);
     });

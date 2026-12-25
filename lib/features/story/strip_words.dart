@@ -242,11 +242,12 @@ class StripWords {
         };
   }
 
-  /// The person's own name of [e]; when another of [among] has the same
-  /// name, the word of its kind follows, so the two read apart.
+  /// The word of "none" of an entity field: "a new person" for a person.
   String _none(String kindId) =>
       kindId == PersonKind.kindId ? l.stripPersonNew : l.stripEntityNone;
 
+  /// The person's own name of [e]; when another of [among] has the same
+  /// name, the word of its kind follows, so the two read apart.
   String entityName(EntityRef e, List<EntityRef> among) {
     final same = among.where(
       (o) =>

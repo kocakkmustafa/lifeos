@@ -64,7 +64,9 @@ typedef PersonCardsWrite =
 
 Box<dynamic> _mainBox() {
   if (!Hive.isBoxOpen(PeopleCardKeys.boxName)) {
-    throw PersonCardRefused('People cards: storage is not open, nothing written.');
+    throw PersonCardRefused(
+      'People cards: storage is not open, nothing written.',
+    );
   }
   return Hive.box<dynamic>(PeopleCardKeys.boxName);
 }
@@ -85,7 +87,9 @@ Object? _plainValue(Object? v) => switch (v) {
 List<Map<String, Object?>> _storeRead(String scope) {
   if (!Hive.isBoxOpen(PeopleCardKeys.boxName)) return [];
   if (PeopleCardKeys.unreadable(_mainBox(), scope)) {
-    throw PersonCardRefused('People cards unreadable; nothing read or written.');
+    throw PersonCardRefused(
+      'People cards unreadable; nothing read or written.',
+    );
   }
   return [for (final m in PeopleCardKeys.read(_mainBox(), scope)) _plain(m)];
 }
@@ -171,7 +175,9 @@ class PersonCardHiveExecutor implements StoreExecutor {
       final i = all.indexWhere((c) => c['id'] == id);
       if (expected != null &&
           (i < 0 || jsonEncode(all[i]) != jsonEncode(expected))) {
-        throw PersonCardRefused('People card changed or removed; nothing written.');
+        throw PersonCardRefused(
+          'People card changed or removed; nothing written.',
+        );
       }
       if (i >= 0) {
         all[i] = card;
