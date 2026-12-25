@@ -17613,7 +17613,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get searchRecordRelated => 'Registros relacionados';
 
   @override
-  String get searchRecordOpenPlace => 'Abrir onde está guardado';
+  String get searchRecordOpenPlace => 'Abrir onde está salvo';
 
   @override
   String searchAnswerTotal(String amount) {

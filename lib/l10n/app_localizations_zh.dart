@@ -16732,7 +16732,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get searchRecordRelated => '相关记录';
 
   @override
-  String get searchRecordOpenPlace => '在儲存位置開啟';
+  String get searchRecordOpenPlace => '在保存位置打开';
 
   @override
   String searchAnswerTotal(String amount) {
