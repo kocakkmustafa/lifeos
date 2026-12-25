@@ -47,14 +47,14 @@ extension _ChatPending on _ChatPageState {
     ),
   );
 
-  /// The currency the finance store keeps (the profile's, else its default)
-  /// and whether the person chose it, WAITED for: a provider read once while
-  /// it still loads gave null, and every named amount was 'not clear'
-  /// (device desk 19). Unreadable storage: unknown, so money asks.
   /// How long a send waits for the stored currency. No answer in time =
   /// unknown: the card or strip asks (never guessed, never lost).
   static const _currencyLimit = Duration(seconds: 2);
 
+  /// The currency the finance store keeps (the profile's, else its default)
+  /// and whether the person chose it, WAITED for: a provider read once while
+  /// it still loads gave null, and every named amount was 'not clear'
+  /// (device desk 19). Unreadable storage: unknown, so money asks.
   Future<({String? code, bool chosen})> _storyCurrency() async {
     try {
       final chosen = await ref

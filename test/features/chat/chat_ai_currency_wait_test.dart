@@ -19,14 +19,23 @@ import 'package:lifeos/features/today/domain/ai_providers.dart';
 import 'package:lifeos/features/today/domain/models/ai_entry_models.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 
-/// A finance store that never answers.
+/// A finance store that never answers, or answers [code].
 class _SilentPlanning extends Fake implements FinancePlanningRepository {
+  _SilentPlanning([this.code]);
+  final String? code;
   int asked = 0;
   @override
   Future<String?> profileCurrency() {
     asked++;
-    return Completer<String?>().future;
+    return code == null ? Completer<String?>().future : Future.value(code);
   }
+}
+
+/// Today as the model writes it (the text names no day: no day is asked).
+String _today() {
+  final d = DateTime.now();
+  return '${d.year.toString().padLeft(4, '0')}-'
+      '${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 }
 
 class _Parse implements AiParseService {
@@ -48,10 +57,15 @@ class _Parse implements AiParseService {
           data: {'type': 'health_log', 'water_ml': 500},
         )
       else
-        const AiAction(
+        AiAction(
           type: 'finance_tx',
-          date: '2026-11-18',
-          data: {'type': 'finance_tx', 'amount': 12, 'category': 'coffee'},
+          date: _today(),
+          data: const {
+            'type': 'finance_tx',
+            'amount': 12,
+            'currency': 'TRY',
+            'category': 'coffee',
+          },
         ),
     ],
   );
@@ -74,8 +88,8 @@ void main() {
   late _SilentPlanning planning;
   late _Apply apply;
 
-  Future<void> open(WidgetTester t) async {
-    planning = _SilentPlanning();
+  Future<void> open(WidgetTester t, {String? code}) async {
+    planning = _SilentPlanning(code);
     apply = _Apply();
     Object? pending;
     final container = ProviderContainer(
@@ -128,14 +142,24 @@ void main() {
   testWidgets('a money note waits at most the limit, then its card comes; the '
       'currency is not guessed', (t) async {
     await open(t);
-    await send(t, '12 kahve');
+    await send(t, '12 TL kahve');
     expect(find.text('Onayla'), findsNothing, reason: 'still within limit');
     await t.pump(const Duration(seconds: 2));
     await t.pumpAndSettle();
     expect(find.text('Onayla'), findsOneWidget);
     expect(planning.asked, greaterThan(0));
-    await t.tap(find.text('Onayla'));
+    await t.tap(find.text('Onayla'), warnIfMissed: false);
     await t.pumpAndSettle();
     expect(apply.applied, 0, reason: 'no write with a guessed currency');
+  });
+
+  testWidgets('control: the same money note with the store answering TRY is '
+      'written (the check above is not met by something else)', (t) async {
+    await open(t, code: 'TRY');
+    await send(t, '12 TL kahve');
+    await t.pumpAndSettle();
+    await t.tap(find.text('Onayla'));
+    await t.pumpAndSettle();
+    expect(apply.applied, 1);
   });
 }
