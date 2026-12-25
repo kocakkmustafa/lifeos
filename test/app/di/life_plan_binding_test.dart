@@ -4,16 +4,21 @@
 // second row, undo takes it away, another owner is refused, and a reset (a
 // new database or an account switch) clears the port. The kinds stay off.
 // Invented values only.
+import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifeos/app/di/life_plan_binding.dart';
 import 'package:lifeos/app/di/write_gate_runtime.dart';
 import 'package:lifeos/application/story/kinds/kinds_084.dart';
 import 'package:lifeos/application/story/kinds/life_plan_kind.dart';
 import 'package:lifeos/application/story/story_kinds.dart';
+import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/repositories/read/life_read_repository_impl.dart';
+import 'package:lifeos/data/repositories/write/life_write_repository_impl.dart';
 import 'package:lifeos/data/story/life_plan_story_port.dart';
 import 'package:lifeos/domain/story/story_pipeline.dart';
+import 'package:lifeos/domain/models/life/long_term_goal.dart';
 import 'package:lifeos/domain/story/story_types.dart';
+import 'package:lifeos/domain/write_gate/journaled_write.dart';
 
 import 'story_binding_harness.dart';
 
@@ -36,12 +41,22 @@ void main() {
   Future<StripItem> told(String t, {String id = 'in-1'}) =>
       h.commit(kinds).prepare(h.items(kinds, t, id: id).single, h.now);
 
-  test('start binds the plan port and both families; a reset clears it', () {
+  test('start binds the plan port; a reset or a failed new start clears '
+      'it', () async {
     expect(LifePlanStoryPorts.current, isA<GateLifePlanStoryPort>());
-    final kindsOfGate = lifePlanFamilies(h.db).map((f) => f.kind).toSet();
-    expect(kindsOfGate, {LifePlanKind.kindId, LifePlanProgressKind.kindId});
-    // The gate of the start holds them: the writes below go through it.
     WriteGateRuntime.resetForTest();
+    expect(LifePlanStoryPorts.current, isNull);
+    // A new database (account switch, wipe): the old port goes first, and a
+    // start that fails leaves none bound to the old database.
+    await startWriteGateRuntime(h.db, diag: (_) {});
+    expect(LifePlanStoryPorts.current, isNotNull);
+    final other = AppDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(other.close);
+    await startWriteGateRuntime(
+      other,
+      build: (_) => throw StateError('no gate'),
+      diag: (_) {},
+    );
     expect(LifePlanStoryPorts.current, isNull);
   });
 
@@ -51,23 +66,38 @@ void main() {
     }
   });
 
-  test('create writes one plan the goals screen reads, a retry no second, '
-      'undo removes it', () async {
+  test('create writes one plan the goals screen reads (the gate holds its '
+      'family), a retry no second, undo removes only it', () async {
+    // A goal made on the goals screen itself stays whatever the chat does.
+    await LifeWriteRepositoryImpl(h.db).insertLongTermGoal(
+      LongTermGoal(
+        id: 'hand-made',
+        horizon: '1Y',
+        title: 'run a marathon',
+        description: '',
+        targetDate: '',
+        createdAt: h.now,
+        updatedAt: h.now,
+      ),
+    );
     final c = h.commit(kinds);
     final saved = await c.choose(await told(text), ownerRefNow: a, now: h.now);
     expect(saved.state, StripItemState.saved, reason: '${saved.note}');
     final goals = await LifeReadRepositoryImpl(h.db).getLongTermGoals();
-    expect(goals, hasLength(1));
-    expect(goals.single.title, 'kitchen renovation');
+    expect(goals.map((g) => g.title), containsAll(['kitchen renovation']));
     // Never a finance goal.
     expect(await h.db.select(h.db.financeGoals).get(), isEmpty);
 
-    final again = await c.choose(saved, ownerRefNow: a, now: h.now);
+    // The same sentence prepared and chosen again reaches the gate: the
+    // gate knows its key and writes no second row.
+    final again = await c.choose(await told(text), ownerRefNow: a, now: h.now);
     expect(again.note, StripNote.duplicate);
-    expect(await h.db.select(h.db.longTermGoals).get(), hasLength(1));
+    expect(await h.db.select(h.db.longTermGoals).get(), hasLength(2));
 
-    await c.undo(saved, ownerRefNow: a);
-    expect(await LifeReadRepositoryImpl(h.db).getLongTermGoals(), isEmpty);
+    final undone = await c.undo(saved, ownerRefNow: a);
+    expect(undone.state, StripItemState.undone, reason: '${undone.note}');
+    final left = await h.db.select(h.db.longTermGoals).get();
+    expect(left.map((g) => g.id), ['hand-made']);
   });
 
   test('progress under the plan is one log, undone exactly', () async {
@@ -91,12 +121,29 @@ void main() {
     expect(await h.db.select(h.db.longTermGoals).get(), hasLength(1));
   });
 
-  test('another owner than the signed-in one is refused', () async {
+  test('another owner than the signed-in one is refused, by the strip, '
+      'the port and the gate', () async {
     final r = await h
         .commit(kinds)
         .choose(await told(text), ownerRefNow: 'acct:user-b', now: h.now);
     expect(r.note, StripNote.foreignOwner);
     expect(await h.db.select(h.db.longTermGoals).get(), isEmpty);
+
+    final saved = await h
+        .commit(kinds)
+        .choose(await told(text), ownerRefNow: a, now: h.now);
+    expect(saved.state, StripItemState.saved, reason: '${saved.note}');
+    // Signed in as B: A's plan is neither read nor undone.
+    ScopeService.setCurrentUserId('user-b');
+    expect(await LifePlanStoryPorts.current!.plans(a), isEmpty);
     expect(await LifePlanStoryPorts.current!.plans('acct:user-b'), isEmpty);
+    final u = await JournaledWriters.current!.undo(
+      saved.journalId!,
+      ownerRef: 'acct:user-b',
+    );
+    expect(u.status, UndoStatus.foreignOwner);
+    expect(await h.db.select(h.db.longTermGoals).get(), hasLength(1));
+    ScopeService.setCurrentUserId('user-a');
+    expect(await LifePlanStoryPorts.current!.plans(a), hasLength(1));
   });
 }
