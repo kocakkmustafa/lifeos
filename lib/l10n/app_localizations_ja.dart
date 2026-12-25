@@ -16700,7 +16700,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String storySubscriptionTitle(String name, String amount, String period) {
-    return 'サブスクリプション: $name · $amount / $period';
+    return 'サブスクリプション：$name · $amount / $period';
   }
 
   @override
@@ -16716,7 +16716,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String storyPortfolioTitle(String name, String quantity) {
-    return '保有資産: $name · $quantity';
+    return '保有資産：$name · $quantity';
   }
 
   @override
@@ -16734,7 +16734,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String storyAssetThingTitle(String name) {
-    return '新しい持ち物: $name';
+    return '新しい持ち物：$name';
   }
 
   @override
@@ -16744,11 +16744,11 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String storyAssetReminderTitle(String name, String due) {
-    return '$name のリマインダー: $due';
+    return '$name のリマインダー：$due';
   }
 
   @override
-  String get storyAssetChooseThing => 'どの持ち物ですか?選ぶまで何も保存されません。';
+  String get storyAssetChooseThing => 'どの持ち物ですか？選ぶまで何も保存されません。';
 
   @override
   String get storyAssetNoThing => '合う持ち物がありません。先に持ち物を追加してください。何も保存されていません。';
@@ -17218,4 +17218,403 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get decisionNotWhole => 'ここには表示しません。これらの記録はオフになっているか、すべてを読み取れません。';
+
+  @override
+  String get stripKindAsset => '持ち物';
+
+  @override
+  String get stripKindTracker => '新しい測定';
+
+  @override
+  String get stripKindCategory => '新しいカテゴリ';
+
+  @override
+  String get stripKindPlan => 'プラン';
+
+  @override
+  String get stripKindFinanceRule => 'カテゴリのルール';
+
+  @override
+  String get stripKindBudget => '予算';
+
+  @override
+  String get stripKindFinanceGoal => '貯蓄目標';
+
+  @override
+  String get stripKindSubscription => 'サブスクリプション';
+
+  @override
+  String get stripKindPortfolio => '保有資産';
+
+  @override
+  String get stripKindStudy => '学習';
+
+  @override
+  String get stripKindWorkout => '運動';
+
+  @override
+  String get stripKindMeal => '食事';
+
+  @override
+  String get stripKindBody => '体の測定';
+
+  @override
+  String get stripKindVitals => '脈拍と血圧';
+
+  @override
+  String get stripKindTask => 'タスク';
+
+  @override
+  String get stripKindRoutine => 'ルーティン';
+
+  @override
+  String get stripKindLifePlan => '人生の計画';
+
+  @override
+  String get stripKindLifePlanProgress => '計画の進み具合';
+
+  @override
+  String get stripKindHabitCheck => '習慣';
+
+  @override
+  String get stripKindJournal => '日記';
+
+  @override
+  String get stripKindOther => '記録';
+
+  @override
+  String get stripFieldEntity => '関連先';
+
+  @override
+  String get stripFieldName => '名前';
+
+  @override
+  String get stripFieldTitle => 'タイトル';
+
+  @override
+  String get stripFieldCategory => 'カテゴリ';
+
+  @override
+  String get stripFieldPeriod => '期間';
+
+  @override
+  String get stripFieldNextCharge => '次回の請求';
+
+  @override
+  String get stripFieldPattern => 'メモの言葉';
+
+  @override
+  String get stripFieldType => '種類';
+
+  @override
+  String get stripFieldQuantity => '数量';
+
+  @override
+  String get stripFieldAmountTold => '伝えた金額';
+
+  @override
+  String get stripFieldRole => '金額の意味';
+
+  @override
+  String get stripFieldThing => '持ち物';
+
+  @override
+  String get stripFieldThingKind => '持ち物の種類';
+
+  @override
+  String get stripFieldBoughtOn => '購入日';
+
+  @override
+  String get stripFieldWarranty => '保証期限';
+
+  @override
+  String get stripFieldReminder => 'リマインダー';
+
+  @override
+  String get stripFieldDue => '期日';
+
+  @override
+  String get stripFieldKm => '走行距離';
+
+  @override
+  String get stripFieldCadence => '頻度';
+
+  @override
+  String get stripFieldTarget => '目標';
+
+  @override
+  String get stripFieldUnit => '単位';
+
+  @override
+  String get stripFieldMinutes => '分数';
+
+  @override
+  String get stripFieldFoods => '食べたもの';
+
+  @override
+  String get stripFieldCalories => 'カロリー';
+
+  @override
+  String get stripFieldGrams => 'グラム';
+
+  @override
+  String get stripFieldMeal => '食事';
+
+  @override
+  String get stripFieldMetric => '測定項目';
+
+  @override
+  String get stripFieldLower => '下の値';
+
+  @override
+  String get stripFieldUpper => '上の値';
+
+  @override
+  String get stripFieldActivity => '内容';
+
+  @override
+  String get stripFieldState => '状態';
+
+  @override
+  String get stripFieldCloses => '完了するタスク';
+
+  @override
+  String get stripFieldRoutine => 'ルーティン';
+
+  @override
+  String get stripFieldDays => '曜日';
+
+  @override
+  String get stripFieldHorizon => '期間';
+
+  @override
+  String get stripFieldPlan => '計画';
+
+  @override
+  String get stripFieldPercent => '進み具合';
+
+  @override
+  String get stripFieldText => '本文';
+
+  @override
+  String get stripFieldPreview => 'プレビュー';
+
+  @override
+  String get stripFieldCourse => '講座または本';
+
+  @override
+  String get stripFieldOther => '項目';
+
+  @override
+  String get stripEntityNone => 'どれでもない';
+
+  @override
+  String get stripEntityChoose => 'この名前の記録が複数あります。1つ選ぶか、どれでもないを選んでください。';
+
+  @override
+  String get stripValueUnreadable => '不明';
+
+  @override
+  String get stripPeriodQuarterly => '3か月ごと';
+
+  @override
+  String get stripPortfolioTypeStock => '株式';
+
+  @override
+  String get stripPortfolioTypeCrypto => '暗号資産';
+
+  @override
+  String get stripPortfolioTypeGold => '金';
+
+  @override
+  String get stripPortfolioRoleUnit => '1つあたりの価格';
+
+  @override
+  String get stripPortfolioRoleTotal => '支払った合計';
+
+  @override
+  String get stripPortfolioRoleValue => '伝えた現在の価値';
+
+  @override
+  String stripProblemAsked(String field) {
+    return '$fieldがまだありません。タップして入力してください。';
+  }
+
+  @override
+  String stripProblemNotADay(String field) {
+    return '$fieldが日付ではありません。日付を選んでください。';
+  }
+
+  @override
+  String stripProblemFuture(String field) {
+    return '$fieldが今日より後です。今日かそれ以前の日を選んでください。';
+  }
+
+  @override
+  String stripProblemPast(String field) {
+    return '$fieldは今日より後にしてください。';
+  }
+
+  @override
+  String stripProblemTooLong(String field) {
+    return '$fieldが長すぎます。短くしてください。';
+  }
+
+  @override
+  String stripProblemNotPositive(String field) {
+    return '$fieldは0より大きくしてください。';
+  }
+
+  @override
+  String stripProblemRange(String field) {
+    return '$fieldが保存できる範囲の外です。確認してください。';
+  }
+
+  @override
+  String get stripProblemMoodRange => '気分は1〜5の整数です。';
+
+  @override
+  String stripProblemUnit(String field) {
+    return '$fieldの単位が合いません。確認してください。';
+  }
+
+  @override
+  String stripProblemChoose(String field) {
+    return '$fieldを選んでください。';
+  }
+
+  @override
+  String stripProblemNoSource(String field) {
+    return '$fieldがあなたの言葉に見つかりません。確認してください。';
+  }
+
+  @override
+  String get stripProblemPressureOrder => '下の値は上の値より小さくしてください。';
+
+  @override
+  String get stripAlreadySavedThatDay => 'その日に同じような記録がすでにあります。';
+
+  @override
+  String get storyFinanceRuleExists => 'このルールはすでにあります。新しく追加されるものはありません。';
+
+  @override
+  String storyAssetThingExists(String name) {
+    return '$nameはすでに持ち物にあります。そのまま残ります。2つ目は作られません。';
+  }
+
+  @override
+  String stripHorizonYears(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count年',
+      one: '1年',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String stripUnitMinutes(String value) {
+    return '$value分';
+  }
+
+  @override
+  String stripUnitHours(String value) {
+    return '$value時間';
+  }
+
+  @override
+  String stripUnitSteps(num count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString歩',
+      one: '1歩',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String stripUnitCups(num count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString杯',
+      one: '1杯',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String stripUnitMood(String value) {
+    return '5段階中$value';
+  }
+
+  @override
+  String stripUnitBpm(String value) {
+    return '$value 拍/分';
+  }
+
+  @override
+  String stripUnitPercent(String value) {
+    return '$value%';
+  }
+
+  @override
+  String stripUnitShares(num count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString単位',
+      one: '1単位',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stripEntityKindPerson => '人';
+
+  @override
+  String get stripEntityKindAccount => '口座';
+
+  @override
+  String get stripEntityKindPlace => '場所';
+
+  @override
+  String get stripEntityKindThing => '持ち物';
+
+  @override
+  String storySubscriptionCurrencyKept(String currency) {
+    return 'このサブスクリプションは$currencyで管理されています。別の通貨での変更は行われず、換算もされません。';
+  }
+
+  @override
+  String storyPortfolioTypeKept(String name) {
+    return '$nameは別の種類の資産として保存されています。種類は変更されず、何も保存されませんでした。';
+  }
+
+  @override
+  String get stripCurrencyKept => 'これは別の通貨で管理されています。別の通貨での変更は行われず、換算もされません。';
+
+  @override
+  String get storyFinanceRuleNoMovements =>
+      'ここでは取引を読み込めないため、このルールのプレビューはありません。何も保存されません。';
+
+  @override
+  String get stripSourceBank => '銀行明細';
+
+  @override
+  String get stripSourceFile => 'インポートしたファイル';
 }
