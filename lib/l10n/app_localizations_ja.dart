@@ -16167,10 +16167,10 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get rk1Seen =>
-      'ほかの人にコードを見られた可能性がある場合は、すぐに新しいコードを作成し、アカウントのパスワードを変更してください。古いコードは少なくとも1週間は使えることがありますが、アカウントにもアクセスできる場合に限られます。すでに誰かがデータをコピーしていた場合、そのコピーは取り戻せません。';
+      '古いコードを誰かに見られた可能性があります。この新しいコードが古いコードに代わります。今後同期するデータは、古いコードでは開けません。少なくとも1週間は、古いコードとアカウントへのログインがそろうと、今日より前に同期したデータをまだ開けます。ログイン情報は安全に守ってください。ほかのスマートフォンはログアウトされ、もう一度承認するまで同期を停止します。すでに誰かがコピーしたデータは取り戻せません。';
 
   @override
-  String get rk1Confirm => '正しく書き留めたことを確認するため、コードをもう一度入力してください。同期が始まるのはその後です。';
+  String get rk1Confirm => '正しく書き留めたか確認するため、コードをもう一度入力してください。';
 
   @override
   String get rk1Invalid => '復元コードではないようです。確認して、もう一度お試しください。';
@@ -19038,6 +19038,248 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get chatEntryExampleVehicle => '例：今日45,000kmで車を点検';
+
+  @override
+  String get rk1WroteDown => '書き留めました';
+
+  @override
+  String get rk1Field => '復元コード';
+
+  @override
+  String get rk1Check => 'コードを確認';
+
+  @override
+  String get rk1ShowAgain => 'コードをもう一度表示';
+
+  @override
+  String get rk1Hidden => 'LifeOS がバックグラウンドにある間、コードは隠されます。';
+
+  @override
+  String get rk1NotWritten =>
+      '新しいコードは保存されませんでした。もう一度お試しください。保存されるまでは、以前のコードがあればそのまま保管してください。';
+
+  @override
+  String get syncKeysRowTitle => '暗号化同期のキー';
+
+  @override
+  String get syncKeysRowSub => '復元コード、お使いのスマートフォン、データに戻る方法';
+
+  @override
+  String get syncKeysTitle => '暗号化同期';
+
+  @override
+  String get syncKeysSignedOut => 'このスマートフォンでは、このアカウントの暗号化同期はオンになっていません。';
+
+  @override
+  String get syncKeysSignInAgain => '安全のため、アカウントにもう一度ログインしてから、再度お試しください。';
+
+  @override
+  String get syncKeysFailed => 'うまくいきませんでした。接続を確認して、もう一度お試しください。';
+
+  @override
+  String get syncKeysTryAgain => '再試行';
+
+  @override
+  String get syncKeysCancel => 'キャンセル';
+
+  @override
+  String get syncKeysCodeNoMatch =>
+      'このコードでは、このアカウントの同期データを開けません。確認して、もう一度お試しください。';
+
+  @override
+  String get syncKeysSignInNeeded =>
+      '新しいスマートフォンでは、まずこのアカウントにログインし、そのあとでコードを入力します。コードだけでは足りません。';
+
+  @override
+  String get syncKeysSignInApple =>
+      'このアカウントにはパスワードがありません。Apple でログインします。新しいスマートフォンでは、まず同じ Apple アカウントでログインし、そのあとでコードを入力します。';
+
+  @override
+  String get syncKeysSignInGoogle =>
+      'このアカウントにはパスワードがありません。Google でログインします。新しいスマートフォンでは、まず同じ Google アカウントでログインし、そのあとでコードを入力します。';
+
+  @override
+  String syncKeysStartedOver(String date) {
+    return '暗号化同期は $date にやり直されました。それより前に同期したデータは、その後に設定したスマートフォンでは開けません。';
+  }
+
+  @override
+  String get syncKeysOwed => 'キーが変わりました。いつでもデータに戻れるように、今すぐ新しい復元コードを作成してください。';
+
+  @override
+  String get syncKeysNoCode =>
+      '復元コードがまだありません。新しいスマートフォンでデータを開けるように、今すぐ作成してください。';
+
+  @override
+  String get syncKeysReady =>
+      'このスマートフォンは暗号化して同期しています。データを開けるのは、お使いのスマートフォンか、復元コードとアカウントの組み合わせだけです。';
+
+  @override
+  String get syncKeysNewCode => '新しい復元コードを作成';
+
+  @override
+  String get syncKeysAddPhone => 'スマートフォンを追加';
+
+  @override
+  String get syncKeysCodeSeen => 'コードを誰かに見られたかもしれない';
+
+  @override
+  String get syncKeysRemoveOthers => 'ほかのスマートフォンをすべて削除';
+
+  @override
+  String get syncKeysRemoveOthersBody =>
+      'ほかのスマートフォンはすべて同期を停止し、今後追加するデータを読めなくなります。それらにすでにあるデータは残ります。もう一度ログインを求められることがあり、そのあとで新しい復元コードを作成します。';
+
+  @override
+  String get syncKeysRemoveOthersYes => '削除する';
+
+  @override
+  String get syncKeysOlderStays =>
+      'この操作より前に同期したデータは、それを持っていたスマートフォンと、新しい復元コードで、引き続き開けます。';
+
+  @override
+  String get syncKeysPairThis => 'ほかのスマートフォンでこのスマートフォンを承認';
+
+  @override
+  String get syncKeysEnterCode => '復元コードを入力';
+
+  @override
+  String get syncKeysEnterCodeBody =>
+      '書き留めた復元コードを入力してください。このスマートフォンに何かを保存する前に確認されます。';
+
+  @override
+  String get syncKeysOpen => 'データを開く';
+
+  @override
+  String get syncKeysOpened => '同期データがこのスマートフォンで再び開けるようになりました。';
+
+  @override
+  String get syncKeysOpenedOlder =>
+      'コードで開けたのはデータの一部です。このコードを作成した後にキーが変わり、開けたのはその変更より前に同期したデータです。残りを開くには、ほかのスマートフォンでこのスマートフォンを承認してください。そのようなスマートフォンがない場合は、戻ってほかの方法をご覧ください。';
+
+  @override
+  String get syncKeysTakeBack => 'アカウントを取り戻す';
+
+  @override
+  String get syncKeysTakeBackBody =>
+      'このスマートフォンには、やり直す前のキーがあります。取り戻すと、それらが再びアカウントのキーになります。ほかのスマートフォンはすべて、もう一度承認するまで同期を停止します。また、やり直した後に設定したスマートフォンがそれ以降に同期したデータは、ここでは開けません。もう一度ログインを求められることがあり、そのあとで新しい復元コードを作成します。';
+
+  @override
+  String get syncKeysTakeBackNo =>
+      'このスマートフォンではアカウントを取り戻せません。以前に同期していたほかのスマートフォンか、復元コードを使ってください。';
+
+  @override
+  String get syncKeysStartOver => 'やり直す';
+
+  @override
+  String get syncKeysStartOverFirst =>
+      '復元コードや、データのあるほかのスマートフォンはまだありますか？まずそちらをお試しください。やり直さずにデータを開けるかもしれません。';
+
+  @override
+  String get syncKeysStartOverBody =>
+      'やり直すと、これまでに同期したデータはすべてロックされたままになります。このスマートフォンでは開けず、誰もあなたの代わりに開くことはできません。私たちにもできません。このスマートフォンのデータは残ります。ほかのスマートフォンは、もう一度承認するまで同期を停止します。';
+
+  @override
+  String get syncKeysStartOverAgree => '以前に同期したデータがここでは開けないことを理解しました。';
+
+  @override
+  String get syncKeysStartedOverDone => '同期をやり直しました。今すぐ新しい復元コードを作成してください。';
+
+  @override
+  String get syncKeysSetAside => 'アカウントのキーを使う';
+
+  @override
+  String get syncKeysSetAsideBody =>
+      'このスマートフォンのキーは削除されず、別に保管されます。そのあと、ほかのスマートフォンでこのスマートフォンを承認するか、復元コードを入力してください。';
+
+  @override
+  String get syncKeysPairWaiting =>
+      'すでに同期しているスマートフォンで、「設定」、「暗号化同期のキー」、「スマートフォンを追加」を開いてください。この画面は開いたままにしてください。';
+
+  @override
+  String get syncKeysPairCompare =>
+      'ほかのスマートフォンにコードが表示されています。このコードと同じ場合だけ、そちらで「はい」と答えてください：';
+
+  @override
+  String get syncKeysPaired => 'このスマートフォンで同期データを開けるようになりました。';
+
+  @override
+  String get syncKeysAddWaiting => '新しいスマートフォンを待っています。この画面は開いたままにしてください。';
+
+  @override
+  String get syncKeysAddNone =>
+      '今リクエストしているスマートフォンはありません。新しいスマートフォンでログインし、「ほかのスマートフォンでこのスマートフォンを承認」を選んでください。';
+
+  @override
+  String get syncKeysAddWho =>
+      '次のスマートフォンが同期データを開こうとしています。たった今、手元のスマートフォンで自分でリクエストした場合だけ選んでください：';
+
+  @override
+  String get syncKeysLookAgain => 'もう一度確認';
+
+  @override
+  String get syncKeysSameCode => '同じコード。このスマートフォンを追加';
+
+  @override
+  String get syncKeysNotSame => 'コードが違う';
+
+  @override
+  String get syncKeysAdded => '新しいスマートフォンを追加しました。今後は同期されます。';
+
+  @override
+  String syncKeysCompareBody(String code, String device) {
+    return '「$device」が同期データを開こうとしています。たった今、手元のスマートフォンで自分でリクエストし、同じコードが表示されている場合だけ「はい」と答えてください：$code';
+  }
+
+  @override
+  String get syncKeysNotYouPassword =>
+      '心当たりがない場合は、パスワードを変更し、知らないスマートフォンは承認しないでください。';
+
+  @override
+  String get syncKeysNotYouApple =>
+      '心当たりがない場合は、Apple アカウントを保護し（たとえばそこでパスワードを変更するなど）、知らないスマートフォンは承認しないでください。';
+
+  @override
+  String get syncKeysNotYouGoogle =>
+      '心当たりがない場合は、Google アカウントを保護し（たとえばそこでパスワードを変更するなど）、知らないスマートフォンは承認しないでください。';
+
+  @override
+  String get syncKeysNotYouOther =>
+      '心当たりがない場合は、ログイン方法を保護し、知らないスマートフォンは承認しないでください。';
+
+  @override
+  String get syncKeysStartOverNotNeeded =>
+      'このスマートフォンはすでに同期データを開けます。やり直す必要はありません。';
+
+  @override
+  String get syncKeysStartOverNothing => 'やり直せる暗号化同期はまだありません。';
+
+  @override
+  String get syncKeysStartOverRaced =>
+      '同じタイミングで別のスマートフォンがキーを変更しました。ここでは何も変更されていません。戻って、もう一度確認してください。';
+
+  @override
+  String get syncKeysStartOverOlderBody =>
+      'このスマートフォンでは、使っていた間に同期したデータは引き続き開けます。やり直すと、このスマートフォンが同期をやめた後にほかのスマートフォンが同期したデータはロックされたままになります。このスマートフォンでは開けず、誰もあなたの代わりに開くことはできません。私たちにもできません。ほかのスマートフォンは、もう一度承認するまで同期を停止します。';
+
+  @override
+  String get syncKeysStartOverOlderAgree =>
+      'ほかのスマートフォンが後から同期したデータは、ここでは開けないことを理解しました。';
+
+  @override
+  String get syncKeysPairDiffer =>
+      'コードが同じでない場合は、ほかのスマートフォンでは何も承認せず、ここでもう一度始めてください。';
+
+  @override
+  String get syncKeysStartAgain => 'もう一度始める';
+
+  @override
+  String get syncKeysNotSameNext =>
+      '新しいスマートフォンで「もう一度始める」をタップし、ここでもう一度そのスマートフォンを選んでください。';
+
+  @override
+  String get syncKeysChanged =>
+      'その間にアカウントまたはこのスマートフォンが変わりました。もう一度試す前に、確認し直してください。';
 
   @override
   String get startSimpleIntro =>

@@ -16720,11 +16720,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get rk1Seen =>
-      'إذا كان من المحتمل أن شخصًا آخر رأى الرمز، فأنشئ رمزًا جديدًا فورًا وغيّر كلمة مرور حسابك. قد يظل الرمز القديم يعمل لمدة أسبوع على الأقل، ولكن فقط مع إمكانية الدخول إلى حسابك. وإذا كان أحد قد نسخ بياناتك من قبل، فلا يمكن استرجاع تلك النسخة.';
+      'ربما رأى أحدٌ رمزك القديم. هذا الرمز الجديد يحلّ محلّه: ما تزامنه من الآن فصاعدًا يبقى مغلقًا أمام الرمز القديم. ولمدة أسبوع على الأقل، يظل الرمز القديم مع تسجيل الدخول إلى حسابك يفتح ما تمت مزامنته قبل اليوم، لذا حافظ على أمان تسجيل دخولك. يُسجَّل الخروج من هواتفك الأخرى وتتوقف عن المزامنة حتى توافق عليها مرة أخرى. البيانات التي نسخها أحدٌ بالفعل لا يمكن استرجاعها منه.';
 
   @override
   String get rk1Confirm =>
-      'أدخل الرمز مرة أخرى لنتحقق من أنك دوّنته بشكل صحيح. لا تبدأ المزامنة إلا بعد ذلك.';
+      'أدخل الرمز مرة أخرى لنتحقق من أنك دوّنته بشكل صحيح.';
 
   @override
   String get rk1Invalid => 'لا يبدو هذا رمز استرداد. تحقق منه وحاول مرة أخرى.';
@@ -19749,6 +19749,256 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get chatEntryExampleVehicle =>
       'مثلًا: صيانة السيارة اليوم عند 45,000 كم';
+
+  @override
+  String get rk1WroteDown => 'لقد كتبته';
+
+  @override
+  String get rk1Field => 'رمز الاسترداد';
+
+  @override
+  String get rk1Check => 'تحقّق من الرمز';
+
+  @override
+  String get rk1ShowAgain => 'اعرض الرمز مرة أخرى';
+
+  @override
+  String get rk1Hidden => 'يكون الرمز مخفيًا ما دام LifeOS في الخلفية.';
+
+  @override
+  String get rk1NotWritten =>
+      'لم يُحفظ الرمز الجديد. حاول مرة أخرى؛ وإلى أن يُحفظ، احتفظ بأي رمز كان لديك من قبل.';
+
+  @override
+  String get syncKeysRowTitle => 'مفاتيح المزامنة المشفّرة';
+
+  @override
+  String get syncKeysRowSub => 'رمز الاسترداد، هواتفك، طريق العودة';
+
+  @override
+  String get syncKeysTitle => 'المزامنة المشفّرة';
+
+  @override
+  String get syncKeysSignedOut =>
+      'المزامنة المشفّرة غير مفعّلة لهذا الحساب على هذا الهاتف.';
+
+  @override
+  String get syncKeysSignInAgain =>
+      'لأمانك، سجّل الدخول إلى حسابك مرة أخرى، ثم حاول مجددًا.';
+
+  @override
+  String get syncKeysFailed => 'لم ينجح ذلك. تحقّق من اتصالك وحاول مرة أخرى.';
+
+  @override
+  String get syncKeysTryAgain => 'حاول مرة أخرى';
+
+  @override
+  String get syncKeysCancel => 'إلغاء';
+
+  @override
+  String get syncKeysCodeNoMatch =>
+      'هذا الرمز لا يفتح البيانات المتزامنة لهذا الحساب. تحقّق منه وحاول مرة أخرى.';
+
+  @override
+  String get syncKeysSignInNeeded =>
+      'على هاتف جديد، تسجّل الدخول أولًا إلى هذا الحساب، ثم تُدخل الرمز. الرمز وحده لا يكفي.';
+
+  @override
+  String get syncKeysSignInApple =>
+      'هذا الحساب ليس له كلمة مرور: يُسجَّل الدخول إليه عبر Apple. على هاتف جديد، تسجّل الدخول أولًا بحساب Apple نفسه، ثم تُدخل الرمز.';
+
+  @override
+  String get syncKeysSignInGoogle =>
+      'هذا الحساب ليس له كلمة مرور: يُسجَّل الدخول إليه عبر Google. على هاتف جديد، تسجّل الدخول أولًا بحساب Google نفسه، ثم تُدخل الرمز.';
+
+  @override
+  String syncKeysStartedOver(String date) {
+    return 'بدأت مزامنتك المشفّرة من الصفر في $date. ما تمت مزامنته قبل ذلك لا يُفتح على الهواتف التي أُعدّت منذ ذلك الحين.';
+  }
+
+  @override
+  String get syncKeysOwed =>
+      'تغيّرت مفاتيحك. أنشئ رمز استرداد جديدًا الآن، حتى تتمكن دائمًا من العودة إلى بياناتك.';
+
+  @override
+  String get syncKeysNoCode =>
+      'ليس لديك رمز استرداد بعد. أنشئ واحدًا الآن، حتى تتمكن من فتح بياناتك على هاتف جديد.';
+
+  @override
+  String get syncKeysReady =>
+      'هذا الهاتف يزامن بشكل مشفّر. لا يستطيع فتح بياناتك إلا هواتفك، أو رمز الاسترداد الخاص بك مع حسابك.';
+
+  @override
+  String get syncKeysNewCode => 'أنشئ رمز استرداد جديدًا';
+
+  @override
+  String get syncKeysAddPhone => 'أضف هاتفًا';
+
+  @override
+  String get syncKeysCodeSeen => 'ربما رأى أحدٌ رمزي';
+
+  @override
+  String get syncKeysRemoveOthers => 'أزل كل الهواتف الأخرى';
+
+  @override
+  String get syncKeysRemoveOthersBody =>
+      'تتوقف كل هواتفك الأخرى عن المزامنة ولا يمكنها قراءة ما تضيفه من الآن فصاعدًا. ما لديها بالفعل يبقى عليها. قد يُطلب منك تسجيل الدخول مرة أخرى، وبعد ذلك تنشئ رمز استرداد جديدًا.';
+
+  @override
+  String get syncKeysRemoveOthersYes => 'أزلها';
+
+  @override
+  String get syncKeysOlderStays =>
+      'ما تمت مزامنته قبل هذه الخطوة لا يزال يُفتح على هواتفك التي كان عليها، وبرمز الاسترداد الجديد.';
+
+  @override
+  String get syncKeysPairThis => 'وافق على هذا الهاتف من هاتفي الآخر';
+
+  @override
+  String get syncKeysEnterCode => 'أدخل رمز الاسترداد';
+
+  @override
+  String get syncKeysEnterCodeBody =>
+      'اكتب رمز الاسترداد الذي دوّنته. يتم التحقق منه قبل حفظ أي شيء على هذا الهاتف.';
+
+  @override
+  String get syncKeysOpen => 'افتح بياناتي';
+
+  @override
+  String get syncKeysOpened =>
+      'بياناتك المتزامنة تُفتح على هذا الهاتف من جديد.';
+
+  @override
+  String get syncKeysOpenedOlder =>
+      'فتح رمزك جزءًا من بياناتك: ما تمت مزامنته قبل أن تتغير مفاتيحك بعد إنشاء هذا الرمز. أما الباقي، فوافق على هذا الهاتف من هاتف آخر من هواتفك. وإن لم يكن لديك هاتف آخر، فارجع لترى الطرق الأخرى.';
+
+  @override
+  String get syncKeysTakeBack => 'استعد حسابي';
+
+  @override
+  String get syncKeysTakeBackBody =>
+      'يحمل هذا الهاتف مفاتيحك من قبل البدء من الصفر. عند الاستعادة تصبح مفاتيح حسابك من جديد. تتوقف كل هواتفك الأخرى عن المزامنة حتى توافق عليها مرة أخرى، وما زامنته منذ ذلك الحين الهواتف التي أُعدّت بعد البدء من الصفر لا يُفتح هنا. قد يُطلب منك تسجيل الدخول مرة أخرى، وبعد ذلك تنشئ رمز استرداد جديدًا.';
+
+  @override
+  String get syncKeysTakeBackNo =>
+      'لا يستطيع هذا الهاتف استعادة حسابك. استخدم هاتفًا آخر من هواتفك كان يزامن من قبل، أو رمز الاسترداد الخاص بك.';
+
+  @override
+  String get syncKeysStartOver => 'ابدأ من الصفر';
+
+  @override
+  String get syncKeysStartOverFirst =>
+      'هل لا يزال لديك رمز الاسترداد، أو هاتف آخر عليه بياناتك؟ جرّب ذلك أولًا؛ فقد يفتح بياناتك من دون البدء من الصفر.';
+
+  @override
+  String get syncKeysStartOverBody =>
+      'إذا بدأت من الصفر، يبقى كل ما تمت مزامنته حتى الآن مقفلًا: لا يمكن فتحه على هذا الهاتف، ولا يستطيع أحد فتحه لك، ولا حتى نحن. تبقى البيانات الموجودة على هذا الهاتف. تتوقف هواتفك الأخرى عن المزامنة حتى توافق عليها مرة أخرى.';
+
+  @override
+  String get syncKeysStartOverAgree =>
+      'أفهم أن بياناتي المتزامنة من قبل لا يمكن فتحها هنا.';
+
+  @override
+  String get syncKeysStartedOverDone =>
+      'بدأت المزامنة من الصفر. أنشئ رمز استرداد جديدًا الآن.';
+
+  @override
+  String get syncKeysSetAside => 'استخدم مفتاح حسابي';
+
+  @override
+  String get syncKeysSetAsideBody =>
+      'يُوضع مفتاح هذا الهاتف جانبًا، ولا يُحذف. ثم وافق على هذا الهاتف من هاتف آخر من هواتفك، أو أدخل رمز الاسترداد الخاص بك.';
+
+  @override
+  String get syncKeysPairWaiting =>
+      'على هاتف يزامن بالفعل، افتح الإعدادات، ثم مفاتيح المزامنة المشفّرة، ثم أضف هاتفًا. أبقِ هذه الشاشة مفتوحة.';
+
+  @override
+  String get syncKeysPairCompare =>
+      'يعرض هاتفك الآخر الآن رمزًا. وافق هناك فقط إذا كان مطابقًا لهذا الرمز:';
+
+  @override
+  String get syncKeysPaired => 'هذا الهاتف يفتح الآن بياناتك المتزامنة.';
+
+  @override
+  String get syncKeysAddWaiting =>
+      'في انتظار الهاتف الجديد. أبقِ هذه الشاشة مفتوحة.';
+
+  @override
+  String get syncKeysAddNone =>
+      'لا يطلب أي هاتف الآن. على الهاتف الجديد، سجّل الدخول واختر “وافق على هذا الهاتف من هاتفي الآخر”.';
+
+  @override
+  String get syncKeysAddWho =>
+      'تطلب هذه الهواتف فتح بياناتك المتزامنة. اختر واحدًا فقط إذا كنت أنت من طلب ذلك للتو، على هاتف تمسكه بيدك:';
+
+  @override
+  String get syncKeysLookAgain => 'انظر مرة أخرى';
+
+  @override
+  String get syncKeysSameCode => 'الرمز نفسه، أضف هذا الهاتف';
+
+  @override
+  String get syncKeysNotSame => 'الرمزان مختلفان';
+
+  @override
+  String get syncKeysAdded => 'أُضيف الهاتف الجديد. يزامن من الآن فصاعدًا.';
+
+  @override
+  String syncKeysCompareBody(String code, String device) {
+    return 'يطلب “$device” فتح بياناتك المتزامنة. وافق فقط إذا كنت أنت من طلب ذلك للتو، على هاتف تمسكه بيدك، وكان يعرض الرمز نفسه: $code';
+  }
+
+  @override
+  String get syncKeysNotYouPassword =>
+      'إذا لم تكن أنت، فغيّر كلمة المرور ولا توافق على أي هاتف لا تعرفه.';
+
+  @override
+  String get syncKeysNotYouApple =>
+      'إذا لم تكن أنت، فأمّن حسابك في Apple، مثلًا بكلمة مرور جديدة هناك، ولا توافق على أي هاتف لا تعرفه.';
+
+  @override
+  String get syncKeysNotYouGoogle =>
+      'إذا لم تكن أنت، فأمّن حسابك في Google، مثلًا بكلمة مرور جديدة هناك، ولا توافق على أي هاتف لا تعرفه.';
+
+  @override
+  String get syncKeysNotYouOther =>
+      'إذا لم تكن أنت، فأمّن الطريقة التي تسجّل بها الدخول ولا توافق على أي هاتف لا تعرفه.';
+
+  @override
+  String get syncKeysStartOverNotNeeded =>
+      'هذا الهاتف يفتح بياناتك المتزامنة بالفعل. لا حاجة إلى البدء من الصفر.';
+
+  @override
+  String get syncKeysStartOverNothing =>
+      'لا توجد بعد مزامنة مشفّرة للبدء فيها من الصفر.';
+
+  @override
+  String get syncKeysStartOverRaced =>
+      'غيّر هاتف آخر مفاتيحك في اللحظة نفسها. لم يتغير شيء هنا. ارجع وانظر مرة أخرى.';
+
+  @override
+  String get syncKeysStartOverOlderBody =>
+      'لا يزال هذا الهاتف يفتح ما تمت مزامنته أثناء استخدامه. إذا بدأت من الصفر، يبقى مقفلًا ما زامنته هواتفك الأخرى بعد أن توقف هذا الهاتف عن المزامنة: لا يمكن فتحه على هذا الهاتف، ولا يستطيع أحد فتحه لك، ولا حتى نحن. تتوقف هواتفك الأخرى عن المزامنة حتى توافق عليها مرة أخرى.';
+
+  @override
+  String get syncKeysStartOverOlderAgree =>
+      'أفهم أن البيانات التي زامنتها هواتفي الأخرى لاحقًا لا يمكن فتحها هنا.';
+
+  @override
+  String get syncKeysPairDiffer =>
+      'إذا لم يكن الرمزان متطابقين، فلا توافق على أي شيء على الهاتف الآخر وابدأ هنا من جديد.';
+
+  @override
+  String get syncKeysStartAgain => 'ابدأ من جديد';
+
+  @override
+  String get syncKeysNotSameNext =>
+      'على الهاتف الجديد، اضغط “ابدأ من جديد”، ثم اختره هنا مرة أخرى.';
+
+  @override
+  String get syncKeysChanged =>
+      'تغيّر حسابك أو هذا الهاتف في هذه الأثناء. انظر مرة أخرى قبل أن تحاول مجددًا.';
 
   @override
   String get startSimpleIntro =>

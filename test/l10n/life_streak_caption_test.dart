@@ -2,7 +2,6 @@
 // (health, education, finance, journal), not a habit. In every shipped
 // language its caption names the records, so the general streak is never
 // read as the streak of the habits named beside it.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 
