@@ -1,5 +1,6 @@
 import AppIntents
 import Flutter
+import ImageIO
 import UIKit
 import Vision
 import WatchConnectivity
@@ -20,6 +21,9 @@ import WatchConnectivity
     }
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "ReceiptOcrBridge") {
       ReceiptOcrBridge.register(with: registrar)
+    }
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "ImageTextBridge") {
+      ImageTextBridge.register(with: registrar)
     }
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "QuickCaptureBridge") {
       QuickCaptureBridge.register(with: registrar)
@@ -294,6 +298,103 @@ private final class ReceiptOcrBridge: NSObject, FlutterPlugin {
       row.sorted { $0.0.minX < $1.0.minX }.map { $0.1 }.joined(separator: " ")
     }
     return lines
+  }
+}
+
+/// L2-065: reads the text of a picked photo on the device (Apple Vision),
+/// optionally only a part of it. The file is only read; this bridge writes,
+/// keeps and sends nothing. The Dart side deletes the photo.
+private final class ImageTextBridge: NSObject, FlutterPlugin {
+  static func register(with registrar: FlutterPluginRegistrar) {
+    let channel = FlutterMethodChannel(
+      name: "lifeos.image.text", binaryMessenger: registrar.messenger())
+    registrar.addMethodCallDelegate(ImageTextBridge(), channel: channel)
+  }
+
+  func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
+    guard call.method == "readText" else {
+      result(FlutterMethodNotImplemented)
+      return
+    }
+    guard let args = call.arguments as? [String: Any],
+      let path = args["path"] as? String
+    else {
+      result(FlutterError(code: "invalid_arguments", message: nil, details: nil))
+      return
+    }
+    // Dart sends the part with origin top left, in fractions; Vision wants
+    // origin bottom left.
+    var region = CGRect(x: 0, y: 0, width: 1, height: 1)
+    if let crop = args["crop"] as? [String: Double],
+      let l = crop["left"], let t = crop["top"],
+      let w = crop["width"], let h = crop["height"]
+    {
+      region = CGRect(x: l, y: 1 - t - h, width: w, height: h)
+        .intersection(CGRect(x: 0, y: 0, width: 1, height: 1))
+    }
+    DispatchQueue.global(qos: .userInitiated).async {
+      let lines = Self.recognize(url: URL(fileURLWithPath: path), region: region)
+      DispatchQueue.main.async {
+        if let lines = lines {
+          result(lines)
+        } else {
+          result(FlutterError(code: "read_failed", message: nil, details: nil))
+        }
+      }
+    }
+  }
+
+  private static func orientation(of url: URL) -> CGImagePropertyOrientation {
+    guard let source = CGImageSourceCreateWithURL(url as CFURL, nil),
+      let props = CGImageSourceCopyPropertiesAtIndex(source, 0, nil)
+        as? [CFString: Any],
+      let raw = props[kCGImagePropertyOrientation] as? UInt32,
+      let value = CGImagePropertyOrientation(rawValue: raw)
+    else { return .up }
+    return value
+  }
+
+  private static func recognize(url: URL, region: CGRect) -> [String]? {
+    guard !region.isNull, region.width > 0, region.height > 0 else { return [] }
+    let request = VNRecognizeTextRequest()
+    request.recognitionLevel = .accurate
+    // Figures are not "corrected" into words; the person fixes them.
+    request.usesLanguageCorrection = false
+    request.automaticallyDetectsLanguage = true
+    request.regionOfInterest = region
+    // The crop was drawn on the photo as shown (its EXIF orientation
+    // applied); Vision gets the same orientation, so the part matches.
+    let handler = VNImageRequestHandler(
+      url: url, orientation: Self.orientation(of: url), options: [:])
+    do {
+      try handler.perform([request])
+    } catch {
+      return nil
+    }
+    // Boxes are relative to the region; their order is the same. Top to
+    // bottom (origin bottom left), then left to right; boxes at the same
+    // height make one line.
+    let observations = (request.results ?? []).compactMap {
+      obs -> (CGRect, String)? in
+      guard let text = obs.topCandidates(1).first?.string else { return nil }
+      return (obs.boundingBox, text)
+    }
+    let sorted = observations.sorted {
+      $0.0.midY != $1.0.midY ? $0.0.midY > $1.0.midY : $0.0.minX < $1.0.minX
+    }
+    var rows: [[(CGRect, String)]] = []
+    for item in sorted {
+      if let anchor = rows.last?.first?.0,
+        abs(anchor.midY - item.0.midY) < min(anchor.height, item.0.height) / 2
+      {
+        rows[rows.count - 1].append(item)
+      } else {
+        rows.append([item])
+      }
+    }
+    return rows.map { row in
+      row.sorted { $0.0.minX < $1.0.minX }.map { $0.1 }.joined(separator: " ")
+    }
   }
 }
 

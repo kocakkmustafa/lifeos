@@ -7167,5 +7167,18 @@
   "searchHealthRange": "Minimum : {low} · maximum : {high}",
   "searchHealthTotal": "Total : {value}",
   "searchHealthNote": "Uniquement tes propres entrées, additionnées. Ce n'est pas une évaluation médicale.",
-  "crisisLinesCountry": "Ces numéros concernent le pays réglé sur ce téléphone ({country}). Si tu es ailleurs, appelle le numéro d'urgence local."
+  "crisisLinesCountry": "Ces numéros concernent le pays réglé sur ce téléphone ({country}). Si tu es ailleurs, appelle le numéro d'urgence local.",
+  "imageTextEntry": "Lire le texte d'une photo",
+  "imageTextTitle": "Texte d'une photo",
+  "imageTextIntro": "La photo est lue sur ce téléphone. Elle n'est envoyée nulle part et elle est supprimée quand tu quittes cet écran. Rien n'est enregistré tant que tu n'envoies pas le texte toi-même.",
+  "imageTextUnavailable": "Ce téléphone ne peut pas encore lire le texte d'une photo. Tu peux saisir le texte à la place.",
+  "imageTextFromGallery": "Choisir une photo",
+  "imageTextFromCamera": "Prendre une photo",
+  "imageTextCropHint": "Fais glisser sur la photo pour n'en lire qu'une partie.",
+  "imageTextReadPart": "Lire cette partie",
+  "imageTextWholePhoto": "Photo entière",
+  "imageTextNothingFound": "Aucun texte trouvé ici. Essaie une autre partie ou une autre photo.",
+  "imageTextFailed": "Cette photo n'a pas pu être lue. Essaie-en une autre.",
+  "imageTextCheckFigures": "Vérifie les lignes marquées : les erreurs de lecture touchent surtout les chiffres. Tu peux corriger chaque ligne.",
+  "imageTextUse": "Utiliser ce texte"
 }

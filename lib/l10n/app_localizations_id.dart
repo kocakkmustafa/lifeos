@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -12127,8 +12128,7 @@ class AppLocalizationsId extends AppLocalizations {
       locale: localeName,
       other:
           'Anda memiliki $count skrining pencegahan yang mungkin sudah perlu dijadwalkan.',
-      one:
-          'Anda memiliki 1 skrining pencegahan yang mungkin sudah perlu dijadwalkan.',
+      one: 'Anda memiliki 1 skrining pencegahan yang mungkin sudah perlu dijadwalkan.',
     );
     return '$_temp0';
   }
@@ -17621,4 +17621,48 @@ class AppLocalizationsId extends AppLocalizations {
   String crisisLinesCountry(String country) {
     return 'Nomor-nomor ini untuk negara yang diatur di ponsel ini ($country). Jika kamu berada di tempat lain, hubungi nomor darurat setempat.';
   }
+
+  @override
+  String get imageTextEntry => 'Baca teks dari foto';
+
+  @override
+  String get imageTextTitle => 'Teks dari foto';
+
+  @override
+  String get imageTextIntro =>
+      'Foto dibaca di ponsel ini. Foto tidak dikirim ke mana pun dan dihapus saat kamu meninggalkan layar ini. Tidak ada yang disimpan sampai kamu sendiri mengirim teksnya.';
+
+  @override
+  String get imageTextUnavailable =>
+      'Ponsel ini belum bisa membaca teks dari foto. Kamu bisa mengetik teksnya.';
+
+  @override
+  String get imageTextFromGallery => 'Pilih foto';
+
+  @override
+  String get imageTextFromCamera => 'Ambil foto';
+
+  @override
+  String get imageTextCropHint =>
+      'Seret di atas foto untuk membaca satu bagian saja.';
+
+  @override
+  String get imageTextReadPart => 'Baca bagian ini';
+
+  @override
+  String get imageTextWholePhoto => 'Seluruh foto';
+
+  @override
+  String get imageTextNothingFound =>
+      'Tidak ada teks yang ditemukan di sini. Coba bagian lain atau foto lain.';
+
+  @override
+  String get imageTextFailed => 'Foto ini tidak bisa dibaca. Coba foto lain.';
+
+  @override
+  String get imageTextCheckFigures =>
+      'Periksa baris yang ditandai: kesalahan baca paling sering ada pada angka. Kamu bisa memperbaiki setiap baris.';
+
+  @override
+  String get imageTextUse => 'Gunakan teks ini';
 }
