@@ -404,6 +404,15 @@ void main() {
     expect(HiveService.readTrackerEntries(), hasLength(7));
   });
 
+  test('an entry marked erased for good after a search, before its row is '
+      'gone, is not found at the next', () async {
+    await tracker('t-1', 'Kitap sayfası');
+    await entry('e-1', 't-1', note: 'Dostoyevski bitti');
+    expect(await search('dostoyevski'), ['tracker:e-1']);
+    await HiveService.writePermanentErasures({'e-1': 'entry'});
+    expect(await search('dostoyevski'), isEmpty);
+  });
+
   test('a journal entry whose erasure began is not found', () async {
     await HiveService.writeJournalEntries([
       {

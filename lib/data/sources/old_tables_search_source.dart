@@ -394,7 +394,16 @@ class OldTablesSearchSource implements SearchRecordSource {
     parts.add('j${journal == null ? '-' : _hash(journal.toString())}');
     for (final box in const ['trackers', 'tracker_entries']) {
       final list = scope == null ? null : _trackers(box, scope);
-      parts.add('t${list == null ? '-' : _hash(list.toString())}');
+      // A permanent erasure marked (also from another device) before the
+      // row itself is gone moves the stamp too.
+      final erased = [
+        for (final m in list ?? const <Map<String, dynamic>>[])
+          if (m['id'] case final String id when _erasedForGood(scope!, id)) id,
+      ];
+      parts.add(
+        't${list == null ? '-' : _hash(list.toString())}'
+        'x${_hash(erased.join(','))}',
+      );
     }
     if (scope != null) {
       final erasing = CaptureEraseIntents.pendingEntryIds(scope).toList()
