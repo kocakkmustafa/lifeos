@@ -9,6 +9,7 @@ library;
 
 import 'package:lifeos/application/story/correction_learning.dart';
 import 'package:lifeos/application/story/story_commit.dart';
+import 'package:lifeos/application/story/story_kinds.dart';
 import 'package:lifeos/domain/story/story_origin.dart' show originRefOf;
 import 'package:lifeos/domain/story/story_pipeline.dart';
 import 'package:lifeos/domain/story/story_types.dart';
@@ -28,12 +29,13 @@ Future<List<StripItem>> learnedStripItems(
   required String Function() activeOwner,
   required StoryCommit commit,
   required DateTime now,
+  StoryKinds? kinds,
   CorrectionLearning? learning,
 }) async {
   if (!correctionLearningOn || items.isEmpty) return items;
   final l =
       learning ??
-      switch (storyHistoryNow(activeOwner: activeOwner)) {
+      switch (storyHistoryNow(activeOwner: activeOwner, kinds: kinds)) {
         null => null,
         final h => CorrectionLearning(history: h, activeOwner: activeOwner),
       };

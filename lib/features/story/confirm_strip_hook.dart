@@ -44,6 +44,7 @@ StoryRoutedHook confirmStripHook({
     activeOwner: ownerRefNow,
     commit: strip.commit,
     now: now,
+    kinds: strip.kinds,
   );
   if (items.isEmpty) return null;
   // Read by the rule path from the words alone (no model rows).

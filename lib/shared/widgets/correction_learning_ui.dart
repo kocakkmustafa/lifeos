@@ -172,14 +172,49 @@ class _CorrectionPreviewScreenState extends State<CorrectionPreviewScreen> {
   final Set<String> _dropped = {};
   bool _busy = false;
 
+  /// The record's words in the order told; the rule holds the chosen ones
+  /// (at least one), so a word like 'yesterday' can be left out.
+  late final List<String> _all = _ordered(
+    CorrectionLearning.wordsOf(widget.record),
+  );
+  late final Set<String> _words = {..._all};
+
+  static List<String> _ordered(String text) {
+    final set = correctionWordsOf(text);
+    final out = <String>[];
+    for (final w in text.split(RegExp(r'\s+'))) {
+      for (final x in correctionWordsOf(w)) {
+        if (set.contains(x) && !out.contains(x)) out.add(x);
+      }
+    }
+    for (final x in set) {
+      if (!out.contains(x)) out.add(x);
+    }
+    return out;
+  }
+
+  void _toggle(String word) {
+    if (_busy) return;
+    if (_words.contains(word) && _words.length == 1) return;
+    setState(() {
+      _words.contains(word) ? _words.remove(word) : _words.add(word);
+      _dropped.clear();
+      _preview = _read();
+    });
+  }
+
   @override
   void initState() {
     super.initState();
     _preview = _read();
   }
 
-  Future<CorrectionPreview?> _read() =>
-      widget.learning.preview(widget.record, widget.field, widget.value);
+  Future<CorrectionPreview?> _read() => widget.learning.preview(
+    widget.record,
+    widget.field,
+    widget.value,
+    words: {..._words},
+  );
 
   void _tell(String text) {
     ScaffoldMessenger.of(context)
@@ -227,7 +262,9 @@ class _CorrectionPreviewScreenState extends State<CorrectionPreviewScreen> {
     }
     if (!mounted) return;
     if (r.status == CorrectionLearnStatus.conflict) {
-      setState(() => _preview = _read());
+      setState(() {
+        _preview = _read();
+      });
       return;
     }
     _tell(
@@ -288,6 +325,20 @@ class _CorrectionPreviewScreenState extends State<CorrectionPreviewScreen> {
                 ),
                 const SizedBox(height: LifeTokens.space3),
               ],
+              Text(s.correctionLearnWords, style: LifeType.caption(context)),
+              Wrap(
+                spacing: LifeTokens.space2,
+                children: [
+                  for (final w in _all)
+                    FilterChip(
+                      key: Key('correction_preview_word_$w'),
+                      label: Text(w),
+                      selected: _words.contains(w),
+                      onSelected: _busy ? null : (_) => _toggle(w),
+                    ),
+                ],
+              ),
+              const SizedBox(height: LifeTokens.space3),
               Text(
                 p.rows.isEmpty
                     ? s.correctionLearnPreviewNone
@@ -296,27 +347,31 @@ class _CorrectionPreviewScreenState extends State<CorrectionPreviewScreen> {
               ),
               const SizedBox(height: LifeTokens.space2),
               for (final row in p.rows)
-                CheckboxListTile(
-                  key: Key('correction_preview_${row.record.recordId}'),
-                  contentPadding: EdgeInsets.zero,
-                  value: !_dropped.contains(row.record.recordId),
-                  onChanged: _busy
-                      ? null
-                      : (on) => setState(() {
-                          on == true
-                              ? _dropped.remove(row.record.recordId)
-                              : _dropped.add(row.record.recordId);
-                        }),
-                  title: Text(
-                    '"${CorrectionLearning.wordsOf(row.record).trim()}"',
-                    style: LifeType.body(context),
-                  ),
-                  subtitle: Text(
-                    s.correctionLearnNowNew(
-                      _shown(context, spec, row.from),
-                      _shown(context, spec, row.to),
+                // Its own Material: the card behind would hide the ink.
+                Material(
+                  type: MaterialType.transparency,
+                  child: CheckboxListTile(
+                    key: Key('correction_preview_${row.record.recordId}'),
+                    contentPadding: EdgeInsets.zero,
+                    value: !_dropped.contains(row.record.recordId),
+                    onChanged: _busy
+                        ? null
+                        : (on) => setState(() {
+                            on == true
+                                ? _dropped.remove(row.record.recordId)
+                                : _dropped.add(row.record.recordId);
+                          }),
+                    title: Text(
+                      '"${CorrectionLearning.wordsOf(row.record).trim()}"',
+                      style: LifeType.body(context),
                     ),
-                    style: LifeType.caption(context),
+                    subtitle: Text(
+                      s.correctionLearnNowNew(
+                        _shown(context, spec, row.from),
+                        _shown(context, spec, row.to),
+                      ),
+                      style: LifeType.caption(context),
+                    ),
                   ),
                 ),
               const SizedBox(height: LifeTokens.space3),
@@ -408,7 +463,9 @@ class _CorrectionRulesScreenState extends State<CorrectionRulesScreen> {
 
   void _reload() {
     final next = widget.learning.rules(widget.activeOwner());
-    setState(() => _rules = next);
+    setState(() {
+      _rules = next;
+    });
   }
 
   Future<void> _guard(Future<String?> Function() action) async {
