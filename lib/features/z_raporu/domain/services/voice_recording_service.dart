@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:speech_to_text/speech_to_text.dart';
 import 'package:speech_to_text/speech_recognition_result.dart';
 import 'package:speech_to_text/speech_recognition_error.dart';
@@ -14,9 +16,20 @@ class VoiceRecordingService {
   VoiceRecordingService({
     SpeechToText? speechToText,
     Future<bool> Function()? requestMicrophonePermission,
+    this.systemLimit = defaultSystemLimit,
   }) : _speechToText = speechToText ?? SpeechToText(),
        _requestMicrophonePermission =
            requestMicrophonePermission ?? _requestMicrophone;
+
+  /// L2-064: how long one wait on the phone's speech service may take
+  /// (starting it, its languages, opening the microphone). The permission
+  /// question is the person's and has no limit.
+  static const defaultSystemLimit = Duration(seconds: 4);
+
+  /// See [defaultSystemLimit]. When it runs out the start is over, the
+  /// microphone is closed, and a late answer changes nothing; the next tap
+  /// tries again.
+  final Duration systemLimit;
 
   final SpeechToText _speechToText;
   final Future<bool> Function() _requestMicrophonePermission;
@@ -38,11 +51,24 @@ class VoiceRecordingService {
     if (_disposed) return false;
     try {
       if (!await _requestMicrophonePermission() || _disposed) return false;
-      final available = await _speechToText.initialize(
+      final epoch = _epoch;
+      final asked = _speechToText.initialize(
         onError: _onError,
         onStatus: _onStatus,
         debugLogging: false,
       );
+      final bool available;
+      try {
+        available = await asked.timeout(systemLimit);
+      } on TimeoutException {
+        // The service never answered: no voice now. A late yes closes again.
+        unawaited(_closeIfLate(asked, ++_epoch));
+        return false;
+      }
+      if (_disposed || epoch != _epoch) {
+        if (available) await _speechToText.cancel();
+        return false;
+      }
       if (_disposed) {
         if (available) await _speechToText.cancel();
         return false;
@@ -63,7 +89,7 @@ class VoiceRecordingService {
     final epoch = _epoch;
     _startPending = true;
     try {
-      final locales = await _speechToText.locales();
+      final locales = await _speechToText.locales().timeout(systemLimit);
       if (_disposed || epoch != _epoch) return SpeechListenResult.unavailable;
       final selected = resolveSpeechLocale(
         localeId,
@@ -75,7 +101,7 @@ class VoiceRecordingService {
       // session's callbacks. Manual text lives in the screen and is untouched.
       _lastTranscript = '';
       _sessionRequested = true;
-      await _speechToText.listen(
+      final opened = _speechToText.listen(
         onResult: (result) {
           if (!_disposed && epoch == _epoch && _sessionRequested) {
             _onSpeechResult(result);
@@ -83,6 +109,17 @@ class VoiceRecordingService {
         },
         listenOptions: SpeechListenOptions(localeId: selected),
       );
+      try {
+        await opened.timeout(systemLimit);
+      } on TimeoutException {
+        // The microphone did not open in time: this start is over; a late
+        // opening is closed at once (see [_closeIfLate]).
+        _sessionRequested = false;
+        _lastTranscript = '';
+        unawaited(_closeIfLate(opened, ++_epoch));
+        await _quietCancel();
+        return SpeechListenResult.unavailable;
+      }
       if (_disposed || epoch != _epoch) {
         // A stop/cancel/dispose can finish while the SDK listen Future is
         // pending. No new start is admitted until this one has settled.
@@ -106,6 +143,28 @@ class VoiceRecordingService {
       return SpeechListenResult.unavailable;
     } finally {
       _startPending = false;
+    }
+  }
+
+  /// A system answer that came after its limit: whatever it opened is
+  /// closed, unless a newer start (the next tap) runs meanwhile; it changes
+  /// nothing else.
+  Future<void> _closeIfLate(Future<Object?> late, int epoch) async {
+    try {
+      await late;
+    } catch (_) {
+      return;
+    }
+    if (epoch == _epoch && !_sessionRequested && !_startPending) {
+      await _quietCancel();
+    }
+  }
+
+  Future<void> _quietCancel() async {
+    try {
+      await _speechToText.cancel();
+    } catch (_) {
+      // Recognition stays unavailable; nothing to tell beyond that.
     }
   }
 
