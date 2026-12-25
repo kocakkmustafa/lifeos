@@ -52,7 +52,11 @@ class AffordMonth {
 /// What the screen may show: per currency found in the records, the months
 /// from the oldest to the newest. Empty when nothing can be shown.
 class AffordView {
-  const AffordView({required this.byCurrency});
+  const AffordView({required this.byCurrency, this.anyNotWhole = false});
+
+  /// A month could not be read whole: an empty view is then never said as
+  /// "no money records".
+  final bool anyNotWhole;
 
   final Map<String, List<AffordMonth>> byCurrency;
 
@@ -128,10 +132,7 @@ Future<AffordView> buildAffordView(
     final seen = {
       ...byCurrency.keys,
       for (final o in period.opened)
-        if (o.hit.kind == 'movement')
-          if (o.payload?['currency'] case final String c
-              when currencyMinorUnitExponent(c) != null)
-            c,
+        if (isMoneyRecord(o)) o.payload!['currency']! as String,
     };
     final shown = <String, AffordMonth>{};
     for (final currency in seen) {
@@ -155,6 +156,7 @@ Future<AffordView> buildAffordView(
   }
   final sorted = currencies.toList()..sort();
   return AffordView(
+    anyNotWhole: unreadMonths.isNotEmpty,
     byCurrency: {
       for (final currency in sorted)
         currency: [

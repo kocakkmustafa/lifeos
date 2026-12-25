@@ -239,6 +239,19 @@ void main() {
     expect(find.text('Money out: ₺500.50'), findsOneWidget);
   });
 
+  testWidgets('savings are neither money in nor out: the month is said', (
+    tester,
+  ) async {
+    await put('v1', {...money(7000), 'txType': 'savings'}, day: '2026-11-10');
+    await tester.runAsync(() => pump(tester));
+    await settle(tester);
+    expect(find.text('Money out: ₺500.50'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('afford-not-whole-2026-11')),
+      findsNothing,
+    );
+  });
+
   testWidgets('two currencies: one at a time, never added together', (
     tester,
   ) async {

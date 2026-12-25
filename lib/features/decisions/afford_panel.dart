@@ -74,8 +74,13 @@ class _AffordPanelState extends ConsumerState<AffordPanel> {
           const SizedBox(height: LifeTokens.space3),
           switch (view) {
             AsyncData(:final value) when !value.isEmpty => _body(l, value),
-            AsyncData() || AsyncError() => Text(
+            AsyncData(:final value) when !value.anyNotWhole => Text(
               l.affordNothing,
+              key: const ValueKey('afford-nothing'),
+              style: LifeType.body(context),
+            ),
+            AsyncData() || AsyncError() => Text(
+              l.decisionNotWhole,
               key: const ValueKey('afford-nothing'),
               style: LifeType.body(context),
             ),

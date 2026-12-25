@@ -255,6 +255,7 @@ Future<bool> periodSurelyEmpty(
 }) async {
   final bit = SearchAreas.bits[areaKey];
   if (bit == null || enabledMask & bit == 0 || owner.isEmpty) return false;
+  if (fromDay > toDay) return false;
   final every = await searchRecords(
     index,
     raw: '',
@@ -290,6 +291,8 @@ Future<bool> periodSurelyEmpty(
 /// entry is proved before it is offered; null when there is nothing to say.
 /// At most [maxEntries] entries: the model's menu keeps
 /// [kPeriodMenuMaxEntries]; a screen that computes all itself passes more.
+/// With [keepEmpty], records read whole that make no figure give an empty
+/// menu instead of null.
 Future<PeriodMenu?> buildPeriodMenu(
   SearchIndex index, {
   required String areaKey,
@@ -301,6 +304,7 @@ Future<PeriodMenu?> buildPeriodMenu(
   @visibleForTesting int maxRecords = kPeriodAnswerMaxRecords,
   @visibleForTesting int plannerRows = kSearchMaxLimit,
   int maxEntries = kPeriodMenuMaxEntries,
+  bool keepEmpty = false,
 }) async {
   final found = await _openPeriod(
     index,
@@ -376,7 +380,7 @@ Future<PeriodMenu?> buildPeriodMenu(
       offer(key, AnswerFigure(op: op, field: field, refs: groupRefs));
     }
   }
-  if (entries.isEmpty) return null;
+  if (entries.isEmpty && !keepEmpty) return null;
   return PeriodMenu(
     areaKey: areaKey,
     owner: owner,

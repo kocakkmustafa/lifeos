@@ -196,10 +196,17 @@ Future<ExperimentView> buildExperiment(
     return AffordFigure(proved: proved.figures.single, sources: proved.sources);
   }
 
+  final withFigure = average(withRefs);
+  final withoutFigure = average(withoutRefs);
+  // Records that cannot be proved are never said as none.
+  if ((withRefs.isNotEmpty && withFigure == null) ||
+      (withoutRefs.isNotEmpty && withoutFigure == null)) {
+    return notWhole;
+  }
   return ExperimentView(
     fromDay: from,
     toDay: to,
-    withCondition: average(withRefs),
-    withoutCondition: average(withoutRefs),
+    withCondition: withFigure,
+    withoutCondition: withoutFigure,
   );
 }

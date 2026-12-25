@@ -110,7 +110,7 @@ class WeeklySupportCard extends ConsumerWidget {
                 children: [for (final g in value) _Goal(view: g)],
               ),
               AsyncError() => Text(
-                l.weeklySupportNothing,
+                l.decisionNotWhole,
                 style: LifeType.body(context),
               ),
               _ => const Padding(

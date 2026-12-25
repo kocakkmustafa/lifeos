@@ -138,8 +138,12 @@ class ExperimentCard extends ConsumerWidget {
           ] else ...[
             switch (view) {
               AsyncData(:final value?) => _Sides(plan: plan, view: value),
-              AsyncData() || AsyncError() => Text(
+              AsyncData() => Text(
                 l.experimentNothing,
+                style: LifeType.body(context),
+              ),
+              AsyncError() => Text(
+                l.decisionNotWhole,
                 style: LifeType.body(context),
               ),
               _ => const Padding(

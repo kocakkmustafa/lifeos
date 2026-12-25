@@ -1,5 +1,7 @@
 import 'package:lifeos/core/search/period_answer.dart';
 import 'package:lifeos/core/search/search_index.dart';
+import 'package:lifeos/domain/migration/legacy_value_converters.dart'
+    show currencyMinorUnitExponent;
 
 /// L2-224 — the records of some days of one area, read for a decision
 /// screen. The screen computes every figure itself (no model picks), so the
@@ -59,6 +61,7 @@ Future<DecisionPeriod> readDecisionPeriod(
     enabledMask: enabledMask,
     now: now,
     maxEntries: kDecisionMenuEntries,
+    keepEmpty: true,
   );
   if (menu == null) {
     return DecisionPeriod(
@@ -88,8 +91,17 @@ Future<DecisionPeriod> readDecisionPeriod(
 bool isMetricRecord(OpenedRecord o, String metric) =>
     o.hit.kind == 'measurement' && o.payload?['metric'] == metric;
 
-/// Whether [o] is money of [direction] (and of [currency] when given).
-bool isMoneyRecord(OpenedRecord o, {String? direction, String? currency}) =>
-    o.hit.kind == 'movement' &&
-    (direction == null || o.payload?['direction'] == direction) &&
-    (currency == null || o.payload?['currency'] == currency);
+/// Whether [o] is money in or out of a currency the app knows ([direction]
+/// and [currency] when given). Savings and other moves of money that are
+/// neither an expense nor an income are not part of money in or out.
+bool isMoneyRecord(OpenedRecord o, {String? direction, String? currency}) {
+  final p = o.payload;
+  if (o.hit.kind != 'movement' || p == null) return false;
+  final c = p['currency'];
+  final type = p['txType'];
+  return c is String &&
+      currencyMinorUnitExponent(c) != null &&
+      (type == null || type == 'expense' || type == 'income') &&
+      (direction == null || p['direction'] == direction) &&
+      (currency == null || c == currency);
+}
