@@ -67,12 +67,26 @@ class RemoteMeaningEmbedder implements MeaningEmbedder {
   @override
   int get dimensions => _provider.dimensions;
 
+  final Set<Future<void>> _inFlight = {};
+
+  /// Completes when every call that was on its way when asked has ended
+  /// (answered or failed). A withdrawal waits for it before the deletion.
+  Future<void> idle() => Future.wait([..._inFlight]);
+
   @override
   Future<List<Float32List>> embed(List<String> texts) async {
     final account = activeAccount();
     final gen = generation();
     if (account == null || !allowed(account)) throw const MeaningRefused();
-    final out = await _provider.embed(texts, account: account);
+    final call = _provider.embed(texts, account: account);
+    final ended = call.then<void>((_) {}, onError: (Object _, StackTrace _) {});
+    _inFlight.add(ended);
+    final List<Float32List> out;
+    try {
+      out = await call;
+    } finally {
+      _inFlight.remove(ended);
+    }
     // Another account, or the consent withdrawn, while the service answered:
     // the vectors are not handed out.
     if (generation() != gen ||

@@ -6,7 +6,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:drift/drift.dart' hide isNull;
+import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/core/search/meaning/fake_meaning_provider.dart';
@@ -62,7 +62,9 @@ void main() {
   late SearchIndex index;
   late _Held provider;
   late Map<String, bool> consent;
-  late Set<String> owed;
+  late Map<String, String> owed;
+  late RemoteMeaningEmbedder gate;
+  var clock = 0;
 
   Future<void> add(String id, String owner, Map<String, Object?> payload) =>
       db
@@ -101,13 +103,20 @@ void main() {
     provider: provider,
     isGranted: (scope) =>
         consent[RecordErasureHook.ownerRefOfScope(scope)] ?? false,
-    store: (scope, granted) async {
-      consent[RecordErasureHook.ownerRefOfScope(scope)] = granted;
-      if (!granted) owed.add(scope);
+    grantedBefore: (scope) =>
+        consent[RecordErasureHook.ownerRefOfScope(scope)] ?? false,
+    grantStore: (scope) async =>
+        consent[RecordErasureHook.ownerRefOfScope(scope)] = true,
+    withdrawStore: (scope) async {
+      consent[RecordErasureHook.ownerRefOfScope(scope)] = false;
+      return owed[scope] = 't${clock++}';
     },
     deleteMeaning: () => index.deleteMeaning(),
-    forgetPending: owed.contains,
-    forgotten: (scope) async => owed.remove(scope),
+    idle: gate.idle,
+    owedSince: (scope) => owed[scope],
+    forgotten: (scope, at) async {
+      if (owed[scope] == at) owed.remove(scope);
+    },
   );
 
   Future<List<String>> search(String raw, {String owner = 'acct:a'}) async => [
@@ -135,10 +144,11 @@ void main() {
     provider = _Held();
     consent = {};
     owed = {};
+    gate = embedder();
     index = SearchIndex(
       source,
       activeOwner: RecordErasureHook.currentOwnerRef,
-      meaning: embedder(),
+      meaning: gate,
     );
   });
 
@@ -239,13 +249,50 @@ void main() {
     expect(provider.started.length, before);
   });
 
+  test('the deletion is asked for after calls already on their way', () async {
+    consent['acct:a'] = true;
+    provider.hold = Completer<void>();
+    final pending = search('otomobil');
+    await pumpEventQueue();
+    expect(provider.started, ['acct:a']);
+    final withdrawn = control().withdraw();
+    await pumpEventQueue();
+    // Stored and dropped at once, but the service is not asked yet.
+    expect(consent['acct:a'], isFalse);
+    expect(provider.inner.forgotten, isEmpty);
+    provider.hold!.complete();
+    expect(await withdrawn, MeaningConsentOutcome.done);
+    expect(await pending, isEmpty);
+    // The call that was on its way did not come after the deletion.
+    expect(provider.inner.forgotten, {'acct:a'});
+    expect(provider.inner.callsFor('acct:a'), 0);
+  });
+
+  test('a late confirmation does not clear a newer owed deletion', () async {
+    consent['acct:a'] = true;
+    provider.failForget = true;
+    final c = control();
+    expect(await c.withdraw(), MeaningConsentOutcome.forgetPending);
+    final first = owed['a'];
+    // Given and withdrawn again before the first deletion is confirmed.
+    await c.grant();
+    expect(await c.withdraw(), MeaningConsentOutcome.forgetPending);
+    expect(owed['a'], isNot(first));
+    provider.failForget = false;
+    // The first withdrawal's confirmation names the first time only.
+    await control().forgotten('a', first!);
+    expect(owed['a'], isNotNull);
+    await c.retryForget();
+    expect(owed, isEmpty);
+  });
+
   test('a deletion the service did not confirm is asked again', () async {
     consent['acct:a'] = true;
     provider.failForget = true;
     final c = control();
     expect(await c.withdraw(), MeaningConsentOutcome.forgetPending);
     expect(consent['acct:a'], isFalse);
-    expect(owed, {'a'});
+    expect(owed.keys, ['a']);
     expect(provider.inner.forgotten, isEmpty);
     // Another account opens the section: A's deletion is not asked for it.
     ScopeService.setCurrentUserId('b');
@@ -264,10 +311,13 @@ void main() {
     final c = MeaningConsentControl(
       provider: provider,
       isGranted: (_) => true,
-      store: (_, _) async => throw StateError('closed'),
+      grantedBefore: (_) => true,
+      grantStore: (_) async {},
+      withdrawStore: (_) async => throw StateError('closed'),
       deleteMeaning: () => index.deleteMeaning(),
-      forgetPending: (_) => false,
-      forgotten: (_) async {},
+      idle: gate.idle,
+      owedSince: (_) => null,
+      forgotten: (_, _) async {},
     );
     expect(await c.withdraw(), MeaningConsentOutcome.failed);
     expect(index.debugMeaning!.debugVectorCount, 0);
@@ -322,9 +372,25 @@ void main() {
       await s.grant(scope: 'a');
       expect(s.granted(scope: 'a'), isTrue);
       expect(s.forgetPending(scope: 'a'), isTrue);
-      await s.forgotten(scope: 'a');
+      // A confirmation of another withdrawal does not clear it.
+      await s.forgotten(scope: 'a', withdrawnAt: 'other');
+      expect(s.forgetPending(scope: 'a'), isTrue);
+      await s.forgotten(scope: 'a', withdrawnAt: s.owedSince(scope: 'a')!);
       expect(s.forgetPending(scope: 'a'), isFalse);
+      expect(s.owedSince(scope: 'a'), isNull);
       expect(s.granted(scope: 'a'), isTrue);
+    });
+
+    test('a consent to an older text can still be withdrawn', () async {
+      box['a'] = {
+        meaningConsentKey: {'v': 'meaning-v0', 'granted': true},
+      };
+      final s = store();
+      expect(s.granted(scope: 'a'), isFalse);
+      expect(s.grantedAnyVersion(scope: 'a'), isTrue);
+      final at = await s.withdraw(scope: 'a');
+      expect(s.grantedAnyVersion(scope: 'a'), isFalse);
+      expect(s.owedSince(scope: 'a'), at);
     });
 
     test('a consent to an older text does not count', () {

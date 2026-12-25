@@ -76,14 +76,48 @@ class MeaningConsentStore {
 
   /// Stores the withdrawal, with the deletion at the service marked as owed
   /// until [forgotten] is called: a stop in between does not lose it.
-  Future<void> withdraw({required String scope}) =>
-      _set(scope, granted: false, forget: true);
+  /// Returns the time stored, which names this withdrawal.
+  Future<String> withdraw({required String scope}) async {
+    final at = clock().toUtc().toIso8601String();
+    await _write(scope, {
+      'v': meaningConsentVersion,
+      'granted': false,
+      'at': at,
+      'forget': true,
+    });
+    return at;
+  }
 
-  /// The service confirmed the deletion for the account of [scope].
-  Future<void> forgotten({required String scope}) async {
+  /// The service confirmed the deletion asked for by the withdrawal stored
+  /// at [withdrawnAt]. A later withdrawal keeps its own mark.
+  Future<void> forgotten({
+    required String scope,
+    required String withdrawnAt,
+  }) async {
     final v = _value(scope);
-    if (v == null || v['forget'] != true) return;
+    if (v == null || v['forget'] != true || v['at'] != withdrawnAt) return;
     await _write(scope, {...v, 'forget': false});
+  }
+
+  /// Time of the withdrawal whose deletion is still owed; null when none.
+  String? owedSince({required String scope}) {
+    final v = _value(scope);
+    return v != null && v['forget'] == true && v['at'] is String
+        ? v['at'] as String
+        : null;
+  }
+
+  /// True when the account of [scope] consented to any text version, also
+  /// an older one: it can still withdraw.
+  bool grantedAnyVersion({required String scope}) {
+    if (scope == ScopeService.guestScope) return false;
+    try {
+      if (!isOpen()) return false;
+      final v = read(scope: scope)[meaningConsentKey];
+      return v is Map && v['granted'] == true;
+    } catch (_) {
+      return false;
+    }
   }
 
   Map<String, dynamic>? _value(String scope) {

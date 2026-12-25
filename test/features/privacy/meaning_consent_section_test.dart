@@ -109,4 +109,22 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Not allowed'), findsOneWidget);
   });
+
+  testWidgets('a consent to an older text shows Withdraw too', (tester) async {
+    box['a'] = {
+      meaningConsentKey: {'v': 'meaning-v0', 'granted': true},
+    };
+    await pump(tester);
+    await tester.pumpAndSettle();
+    expect(find.text('Not allowed'), findsOneWidget);
+    expect(find.byKey(const ValueKey('consent-meaning-grant')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('consent-meaning-withdraw')));
+    await tester.pumpAndSettle();
+    expect(box['a']![meaningConsentKey], containsPair('granted', false));
+    expect(service.forgotten, {'acct:a'});
+    expect(
+      find.byKey(const ValueKey('consent-meaning-withdraw')),
+      findsNothing,
+    );
+  });
 }

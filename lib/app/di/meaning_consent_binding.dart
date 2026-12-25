@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lifeos/app/di/meaning_remote_binding.dart';
 import 'package:lifeos/app/di/search_index_provider.dart';
 import 'package:lifeos/core/search/meaning/meaning_consent_control.dart';
+import 'package:lifeos/core/search/meaning/meaning_provider.dart';
 
 final meaningConsentControlProvider = Provider<MeaningConsentControl?>((ref) {
   final provider = ref.watch(meaningProviderProvider);
@@ -16,11 +17,15 @@ final meaningConsentControlProvider = Provider<MeaningConsentControl?>((ref) {
   return MeaningConsentControl(
     provider: provider,
     isGranted: (scope) => consent.granted(scope: scope),
-    store: (scope, granted) => granted
-        ? consent.grant(scope: scope)
-        : consent.withdraw(scope: scope),
+    grantedBefore: (scope) => consent.grantedAnyVersion(scope: scope),
+    grantStore: (scope) => consent.grant(scope: scope),
+    withdrawStore: (scope) => consent.withdraw(scope: scope),
     deleteMeaning: () => ref.read(searchIndexProvider).deleteMeaning(),
-    forgetPending: (scope) => consent.forgetPending(scope: scope),
-    forgotten: (scope) => consent.forgotten(scope: scope),
+    idle: () async {
+      final embedder = ref.read(remoteMeaningEmbedderProvider);
+      if (embedder is RemoteMeaningEmbedder) await embedder.idle();
+    },
+    owedSince: (scope) => consent.owedSince(scope: scope),
+    forgotten: (scope, at) => consent.forgotten(scope: scope, withdrawnAt: at),
   );
 });

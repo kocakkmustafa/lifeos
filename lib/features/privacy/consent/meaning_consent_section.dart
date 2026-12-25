@@ -51,7 +51,12 @@ class _MeaningConsentSectionState extends ConsumerState<MeaningConsentSection> {
     if (_busy) return;
     final generation = ScopeService.generation;
     setState(() => _busy = true);
-    final outcome = await action();
+    MeaningConsentOutcome outcome;
+    try {
+      outcome = await action();
+    } catch (_) {
+      outcome = MeaningConsentOutcome.failed;
+    }
     if (!mounted) return;
     setState(() {
       _busy = false;
@@ -95,13 +100,15 @@ class _MeaningConsentSectionState extends ConsumerState<MeaningConsentSection> {
             Wrap(
               spacing: 8,
               children: [
-                if (on)
+                // Also for a consent to an older text, which no longer
+                // counts but can still be withdrawn.
+                if (on || control.canWithdraw)
                   OutlinedButton(
                     key: const ValueKey('consent-meaning-withdraw'),
                     onPressed: _busy ? null : () => _run(control.withdraw),
                     child: Text(l10n.meaningConsentWithdraw),
-                  )
-                else
+                  ),
+                if (!on)
                   FilledButton(
                     key: const ValueKey('consent-meaning-grant'),
                     onPressed: _busy ? null : () => _run(control.grant),
