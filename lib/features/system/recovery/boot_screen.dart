@@ -16,6 +16,7 @@ import 'package:lifeos/core/utils/completion_tracker.dart';
 import 'package:lifeos/core/utils/startup_tracker.dart';
 import 'package:lifeos/app/di/private_data_erasure.dart';
 import 'package:lifeos/app/router.dart' as app_router;
+import 'package:lifeos/app/di/health_read_port_binding.dart';
 import 'package:lifeos/app/di/legacy_copy_runtime.dart';
 import 'package:lifeos/app/di/write_gate_runtime.dart';
 import 'package:lifeos/features/brain/brain_persistence.dart';
@@ -211,6 +212,7 @@ class _BootScreenState extends ConsumerState<BootScreen>
       // LIFE-099c2b1: Hive + Drift açık; kapı saklama + Recovery'si ARKA
       // PLANDA koşar (açılışı beklemez/düşürmez; hata içeride yakalanır).
       unawaited(startWriteGateRuntime(db));
+      startHealthReadPort(ref.read); // L2-154: behind the strip's switch
       // L2-045: eski kutuların korunan alana kopyası; anahtar kapalıyken boş.
       // Olay kuyruğuna bırakılır: ilk ekranı beklemez, hatası açılışı düşürmez.
       final brain = ref.read(brainPersistenceOwnerProvider);
