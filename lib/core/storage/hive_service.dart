@@ -3051,8 +3051,10 @@ class HiveService {
   }
 
   /// A/1: only the current finance owner's rows (legacy unclaimed and other
-  /// owners' rows never count). Note: finance rows serialize `date`, not
-  /// `dateKey`; that pre-existing contract gap is unchanged here.
+  /// owners' rows never count). Finance rows serialize the day as `date`
+  /// (`DailyFinanceEntry.toJson`, a local midnight ISO string), not as
+  /// `dateKey`: the day is the first 10 characters of `date`, else `dateKey`.
+  /// Each returned copy carries that day as `dateKey`; nothing is written.
   static List<Map<String, dynamic>> readRecentFinanceEntries(int days) {
     try {
       final owner = FinanceOwner.tryCapture();
@@ -3061,16 +3063,32 @@ class HiveService {
       final box = Hive.box<Map>(_financeDailyEntriesBoxName);
       final cutoff = DateTime.now().subtract(Duration(days: days));
       final cutoffStr = cutoff.toIso8601String().split('T')[0];
-      return box.values
-          .where((v) => FinanceOwnerEnvelope.owns(v, ownerRef))
-          .map((v) => Map<String, dynamic>.from(v))
-          .where(
-            (e) => (e['dateKey'] as String? ?? '').compareTo(cutoffStr) >= 0,
-          )
-          .toList();
+      final out = <Map<String, dynamic>>[];
+      for (final v in box.values) {
+        if (!FinanceOwnerEnvelope.owns(v, ownerRef)) continue;
+        final e = Map<String, dynamic>.from(v);
+        final day = financeEntryDayKey(e);
+        if (day == null || day.compareTo(cutoffStr) < 0) continue;
+        out.add(e..['dateKey'] = day);
+      }
+      return out;
     } catch (_) {
       return [];
     }
+  }
+
+  /// The `yyyy-MM-dd` day of a stored finance row: the first 10 characters
+  /// of `date` when they form a day, else `dateKey`; null when neither does.
+  @visibleForTesting
+  static String? financeEntryDayKey(Map<String, dynamic> row) {
+    bool isDay(String s) => RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(s);
+    final date = row['date'];
+    if (date is String && date.length >= 10 && isDay(date.substring(0, 10))) {
+      return date.substring(0, 10);
+    }
+    final key = row['dateKey'];
+    if (key is String && isDay(key)) return key;
+    return null;
   }
 
   static List<Map<String, dynamic>> readRecentEducationEntries(int days) {
