@@ -8962,7 +8962,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get pw2CheckFailed =>
-      'Die Käufe dieses Kontos konnten nicht geprüft werden, daher wird ein Anspruch, den du hast, hier vielleicht noch nicht angezeigt. Prüfe deine Verbindung und versuche es erneut.';
+      'Die Käufe dieses Kontos konnten nicht geprüft werden, daher wird dein Abo hier vielleicht noch nicht angezeigt. Prüfe deine Verbindung und versuche es erneut.';
 
   @override
   String get restoreRefusedOtherAccount =>

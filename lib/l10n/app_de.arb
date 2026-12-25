@@ -3586,7 +3586,7 @@
   "pw2GoPro": "Premium wählen",
   "pw2AlreadyPremium": "Du hast bereits Premium",
   "pw2CheckingAccount": "Die Käufe dieses Kontos werden geprüft …",
-  "pw2CheckFailed": "Die Käufe dieses Kontos konnten nicht geprüft werden, daher wird ein Anspruch, den du hast, hier vielleicht noch nicht angezeigt. Prüfe deine Verbindung und versuche es erneut.",
+  "pw2CheckFailed": "Die Käufe dieses Kontos konnten nicht geprüft werden, daher wird dein Abo hier vielleicht noch nicht angezeigt. Prüfe deine Verbindung und versuche es erneut.",
   "restoreRefusedOtherAccount": "Dieser Kauf gehört zu einem anderen LifeOS-Konto. Melde dich mit diesem Konto an, um ihn zu nutzen.",
   "restoreRefusedSignIn": "Melde dich bei deinem LifeOS-Konto an und stelle den Kauf dann erneut wieder her.",
   "restoreRefusedNotConfirmed": "Der Store hat für dieses Konto keinen aktiven Kauf bestätigt.",
