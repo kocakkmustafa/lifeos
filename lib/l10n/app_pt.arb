@@ -7782,5 +7782,7 @@
   "syncKeysPairDiffer": "Se os códigos não forem iguais, não aprove nada no outro celular e comece de novo aqui.",
   "syncKeysStartAgain": "Começar de novo",
   "syncKeysNotSameNext": "No novo celular, toque em “Começar de novo” e depois escolha-o aqui mais uma vez.",
-  "syncKeysChanged": "Sua conta ou este celular mudou nesse meio-tempo. Verifique de novo antes de tentar mais uma vez."
+  "syncKeysChanged": "Sua conta ou este celular mudou nesse meio-tempo. Verifique de novo antes de tentar mais uma vez.",
+  "searchClearTooltip": "Limpar pesquisa",
+  "zReportPhotoRemove": "Remover foto"
 }

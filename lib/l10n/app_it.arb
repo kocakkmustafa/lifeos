@@ -6564,7 +6564,7 @@
   "chatPssInvalid": "Non ho potuto leggerlo come una risposta; non è stato salvato nulla. Scrivi un numero da 0 a 4 o una delle opzioni. Ripropongo la stessa domanda.",
   "chatPssCancelled": "PSS-10 annullato. Non è stato salvato nulla.",
   "chatPssCardTitle": "PSS-10 completato. Totale: {total}/40. Lo salvo appena confermi:",
-  "chatPssRow": "Item {n}: {answer} ({label})",
+  "chatPssRow": "Voce {n}: {answer} ({label})",
   "chatPssTotalRow": "Totale: {total}/40 (gli item 4, 5, 7 e 8 hanno punteggio inverso)",
   "chatEditKindMed": "piano farmaco/integratore",
   "chatEditKindHabit": "abitudine",
@@ -7782,5 +7782,7 @@
   "syncKeysPairDiffer": "Se i codici non sono uguali, non approvare nulla sull'altro telefono e ricomincia qui.",
   "syncKeysStartAgain": "Ricomincia",
   "syncKeysNotSameNext": "Sul nuovo telefono, tocca “Ricomincia”, poi sceglilo di nuovo qui.",
-  "syncKeysChanged": "Il tuo account o questo telefono è cambiato nel frattempo. Controlla di nuovo prima di riprovare."
+  "syncKeysChanged": "Il tuo account o questo telefono è cambiato nel frattempo. Controlla di nuovo prima di riprovare.",
+  "searchClearTooltip": "Cancella ricerca",
+  "zReportPhotoRemove": "Rimuovi foto"
 }

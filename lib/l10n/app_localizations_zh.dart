@@ -19053,6 +19053,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get syncKeysChanged => '在此期间，你的账户或这台手机发生了变化。请先重新查看，再试一次。';
+
+  @override
+  String get searchClearTooltip => '清除搜索';
+
+  @override
+  String get zReportPhotoRemove => '移除照片';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -38104,4 +38110,10 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get syncKeysChanged => '在此期间，你的账户或这台手机发生了变化。请先重新查看，再试一次。';
+
+  @override
+  String get searchClearTooltip => '清除搜索';
+
+  @override
+  String get zReportPhotoRemove => '移除照片';
 }

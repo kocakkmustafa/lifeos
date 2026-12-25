@@ -2029,7 +2029,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get educationHubStudyTechniquesSub =>
-      'Spaced rep, Active recall, Feynman';
+      'Aralıklı tekrar, Aktif hatırlama, Feynman';
 
   @override
   String get educationSectionAdvancedTools => 'GELİŞMİŞ ARAÇLAR';
@@ -2462,7 +2462,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get educationAnalyticsKpiActiveDays => 'Çalışılan gün';
 
   @override
-  String get educationAnalyticsKpiStreak => 'Streak';
+  String get educationAnalyticsKpiStreak => 'Seri';
 
   @override
   String get educationAnalyticsKpiFocusPercent => 'Odak %';
@@ -2837,7 +2837,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get financeRulesAssignCategoryLabel => 'KATEGORİ ATA';
 
   @override
-  String get financeRulesCategoryHint => 'cafes';
+  String get financeRulesCategoryHint => 'kafeler';
 
   @override
   String get financeRulesApplyNote =>
@@ -3492,7 +3492,7 @@ class AppLocalizationsTr extends AppLocalizations {
       'Magnezyum ve antibiyotikler 2 saat içinde alınırsa etkileşim olası.';
 
   @override
-  String get healthSupplementStackHeader => 'SUPPLEMENT STACK';
+  String get healthSupplementStackHeader => 'TAKVİYE SETİ';
 
   @override
   String get healthVitalsTopBarLabel => 'Sağlık · Vitals';
@@ -3520,7 +3520,7 @@ class AppLocalizationsTr extends AppLocalizations {
       'Panel PDF\'lerini sürükle bırak ya da fotoğraf çek — AI marker\'ları otomatik çıkarır. Referans aralıkları laboratuvara göre normalize edilir.';
 
   @override
-  String get healthMarkerLabel => 'Marker';
+  String get healthMarkerLabel => 'Belirteç';
 
   @override
   String get healthNoteOptionalHint => 'Not (opsiyonel)';
@@ -5874,7 +5874,7 @@ class AppLocalizationsTr extends AppLocalizations {
       'Arşivlediklerini gör ve geri getir';
 
   @override
-  String get settingsRowMentorPersonaTitle => 'Mentor Persona';
+  String get settingsRowMentorPersonaTitle => 'Mentor kişiliği';
 
   @override
   String get settingsRowMentorPersonaSub => 'AI koçluk tonunu seç';
@@ -6550,7 +6550,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get settingsMentorSaveButton => 'Bir stil seç';
 
   @override
-  String get settingsMentorSectionLabel => 'MENTOR PERSONA';
+  String get settingsMentorSectionLabel => 'MENTOR KİŞİLİĞİ';
 
   @override
   String get settingsMentorIntroQuote =>
@@ -12353,7 +12353,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get meditationProg1Title => '7 Günlük Mindfulness';
 
   @override
-  String get meditationProg1Style => 'Mindfulness';
+  String get meditationProg1Style => 'Farkındalık';
 
   @override
   String get meditationProg1Duration => '7 gün × 10 dk';
@@ -12387,7 +12387,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get meditationProg2Title => 'Metta (Sevgi-Şefkat)';
 
   @override
-  String get meditationProg2Style => 'Loving-Kindness';
+  String get meditationProg2Style => 'Sevgi-Şefkat';
 
   @override
   String get meditationProg2Duration => '14 gün × 12 dk';
@@ -12451,7 +12451,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get meditationProg5Title => 'Odak Geliştirme';
 
   @override
-  String get meditationProg5Style => 'Concentration';
+  String get meditationProg5Style => 'Konsantrasyon';
 
   @override
   String get meditationProg5Duration => '30 gün × 12 dk';
@@ -12473,10 +12473,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get meditationProg5S4 => 'Hafta 4 — Açık dikkat';
 
   @override
-  String get meditationProg6Title => 'Vipassana (Insight)';
+  String get meditationProg6Title => 'Vipassana (İçgörü)';
 
   @override
-  String get meditationProg6Style => 'Insight';
+  String get meditationProg6Style => 'İçgörü';
 
   @override
   String get meditationProg6Duration => '60 gün × 30 dk';
@@ -19838,4 +19838,10 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get syncKeysChanged =>
       'Bu arada hesabınız ya da bu telefon değişti. Bir kez daha denemeden önce yeniden bakın.';
+
+  @override
+  String get searchClearTooltip => 'Aramayı temizle';
+
+  @override
+  String get zReportPhotoRemove => 'Fotoğrafı kaldır';
 }

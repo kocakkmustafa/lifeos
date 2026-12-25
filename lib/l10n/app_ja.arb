@@ -7782,5 +7782,7 @@
   "syncKeysPairDiffer": "コードが同じでない場合は、ほかのスマートフォンでは何も承認せず、ここでもう一度始めてください。",
   "syncKeysStartAgain": "もう一度始める",
   "syncKeysNotSameNext": "新しいスマートフォンで「もう一度始める」をタップし、ここでもう一度そのスマートフォンを選んでください。",
-  "syncKeysChanged": "その間にアカウントまたはこのスマートフォンが変わりました。もう一度試す前に、確認し直してください。"
+  "syncKeysChanged": "その間にアカウントまたはこのスマートフォンが変わりました。もう一度試す前に、確認し直してください。",
+  "searchClearTooltip": "検索をクリア",
+  "zReportPhotoRemove": "写真を削除"
 }

@@ -19935,4 +19935,10 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get syncKeysChanged =>
       'इस बीच आपका खाता या यह फ़ोन बदल गया। एक बार और कोशिश करने से पहले फिर से देखें।';
+
+  @override
+  String get searchClearTooltip => 'खोज साफ़ करें';
+
+  @override
+  String get zReportPhotoRemove => 'फ़ोटो हटाएँ';
 }

@@ -19280,4 +19280,10 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get syncKeysChanged =>
       'その間にアカウントまたはこのスマートフォンが変わりました。もう一度試す前に、確認し直してください。';
+
+  @override
+  String get searchClearTooltip => '検索をクリア';
+
+  @override
+  String get zReportPhotoRemove => '写真を削除';
 }

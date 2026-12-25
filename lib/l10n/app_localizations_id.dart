@@ -11695,7 +11695,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get safeRecoveryResetLocal => 'Reset data lokal';
 
   @override
-  String get safeRecoveryResetDialogTitle => 'Reset data?';
+  String get safeRecoveryResetDialogTitle => 'Atur ulang data?';
 
   @override
   String get safeRecoveryResetDialogBody =>
@@ -19981,4 +19981,10 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get syncKeysChanged =>
       'Akun Anda atau ponsel ini berubah sementara itu. Periksa lagi sebelum mencoba sekali lagi.';
+
+  @override
+  String get searchClearTooltip => 'Hapus pencarian';
+
+  @override
+  String get zReportPhotoRemove => 'Hapus foto';
 }

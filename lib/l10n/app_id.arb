@@ -5030,7 +5030,7 @@
   "safeRecoveryQuote": "\"LifeOS tidak dapat melanjutkan dengan aman. Coba mulai ulang aplikasi.\"",
   "safeRecoveryRestart": "Mulai ulang aplikasi",
   "safeRecoveryResetLocal": "Reset data lokal",
-  "safeRecoveryResetDialogTitle": "Reset data?",
+  "safeRecoveryResetDialogTitle": "Atur ulang data?",
   "safeRecoveryResetDialogBody": "Semua data lokal akan dihapus. Tindakan ini tidak dapat dibatalkan.",
   "safeRecoveryResetDialogCancel": "Batal",
   "safeRecoveryResetDialogConfirm": "Reset",
@@ -7782,5 +7782,7 @@
   "syncKeysPairDiffer": "Jika kodenya tidak sama, jangan setujui apa pun di ponsel lain dan mulai lagi di sini.",
   "syncKeysStartAgain": "Mulai lagi",
   "syncKeysNotSameNext": "Di ponsel baru, ketuk “Mulai lagi”, lalu pilih ponsel itu di sini sekali lagi.",
-  "syncKeysChanged": "Akun Anda atau ponsel ini berubah sementara itu. Periksa lagi sebelum mencoba sekali lagi."
+  "syncKeysChanged": "Akun Anda atau ponsel ini berubah sementara itu. Periksa lagi sebelum mencoba sekali lagi.",
+  "searchClearTooltip": "Hapus pencarian",
+  "zReportPhotoRemove": "Hapus foto"
 }

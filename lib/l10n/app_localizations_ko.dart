@@ -19347,4 +19347,10 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get syncKeysChanged => '그동안 계정이나 이 휴대폰이 바뀌었습니다. 다시 시도하기 전에 다시 확인하세요.';
+
+  @override
+  String get searchClearTooltip => '검색어 지우기';
+
+  @override
+  String get zReportPhotoRemove => '사진 삭제';
 }

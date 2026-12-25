@@ -20121,4 +20121,10 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get syncKeysChanged =>
       'W międzyczasie zmieniło się Twoje konto albo ten telefon. Sprawdź ponownie, zanim spróbujesz jeszcze raz.';
+
+  @override
+  String get searchClearTooltip => 'Wyczyść wyszukiwanie';
+
+  @override
+  String get zReportPhotoRemove => 'Usuń zdjęcie';
 }

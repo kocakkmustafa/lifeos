@@ -7782,5 +7782,7 @@
   "syncKeysPairDiffer": "如果代码不同，请不要在另一台手机上批准任何内容，并在这里从头再来。",
   "syncKeysStartAgain": "从头再来",
   "syncKeysNotSameNext": "请在新手机上点按“从头再来”，然后在这里再次选择它。",
-  "syncKeysChanged": "在此期间，你的账户或这台手机发生了变化。请先重新查看，再试一次。"
+  "syncKeysChanged": "在此期间，你的账户或这台手机发生了变化。请先重新查看，再试一次。",
+  "searchClearTooltip": "清除搜索",
+  "zReportPhotoRemove": "移除照片"
 }

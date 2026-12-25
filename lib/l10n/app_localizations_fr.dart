@@ -20150,4 +20150,10 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get syncKeysChanged =>
       'Votre compte ou ce téléphone a changé entre-temps. Vérifiez à nouveau avant de réessayer.';
+
+  @override
+  String get searchClearTooltip => 'Effacer la recherche';
+
+  @override
+  String get zReportPhotoRemove => 'Retirer la photo';
 }

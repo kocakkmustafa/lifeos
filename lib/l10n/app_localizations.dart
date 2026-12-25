@@ -34250,6 +34250,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your account or this phone changed in the meantime. Look again before you try once more.'**
   String get syncKeysChanged;
+
+  /// No description provided for @searchClearTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search'**
+  String get searchClearTooltip;
+
+  /// No description provided for @zReportPhotoRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove photo'**
+  String get zReportPhotoRemove;
 }
 
 class _AppLocalizationsDelegate

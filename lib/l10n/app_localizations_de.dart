@@ -20081,4 +20081,10 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get syncKeysChanged =>
       'Dein Konto oder dieses Telefon hat sich inzwischen geändert. Sieh erneut nach, bevor du es noch einmal versuchst.';
+
+  @override
+  String get searchClearTooltip => 'Suche löschen';
+
+  @override
+  String get zReportPhotoRemove => 'Foto entfernen';
 }

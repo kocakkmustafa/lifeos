@@ -15841,7 +15841,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String chatPssRow(int n, int answer, String label) {
-    return 'Item $n: $answer ($label)';
+    return 'Voce $n: $answer ($label)';
   }
 
   @override
@@ -20099,4 +20099,10 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get syncKeysChanged =>
       'Il tuo account o questo telefono è cambiato nel frattempo. Controlla di nuovo prima di riprovare.';
+
+  @override
+  String get searchClearTooltip => 'Cancella ricerca';
+
+  @override
+  String get zReportPhotoRemove => 'Rimuovi foto';
 }

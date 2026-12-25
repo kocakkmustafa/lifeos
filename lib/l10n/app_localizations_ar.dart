@@ -19999,4 +19999,10 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get syncKeysChanged =>
       'تغيّر حسابك أو هذا الهاتف في هذه الأثناء. انظر مرة أخرى قبل أن تحاول مجددًا.';
+
+  @override
+  String get searchClearTooltip => 'مسح البحث';
+
+  @override
+  String get zReportPhotoRemove => 'إزالة الصورة';
 }

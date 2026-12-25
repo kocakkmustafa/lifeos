@@ -20026,6 +20026,12 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get syncKeysChanged =>
       'Sua conta ou este celular mudou nesse meio-tempo. Verifique de novo antes de tentar mais uma vez.';
+
+  @override
+  String get searchClearTooltip => 'Limpar pesquisa';
+
+  @override
+  String get zReportPhotoRemove => 'Remover foto';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -40050,4 +40056,10 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get syncKeysChanged =>
       'Sua conta ou este celular mudou nesse meio-tempo. Verifique de novo antes de tentar mais uma vez.';
+
+  @override
+  String get searchClearTooltip => 'Limpar pesquisa';
+
+  @override
+  String get zReportPhotoRemove => 'Remover foto';
 }

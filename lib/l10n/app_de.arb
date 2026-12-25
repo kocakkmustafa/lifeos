@@ -7782,5 +7782,7 @@
   "syncKeysPairDiffer": "Wenn die Codes nicht gleich sind, bestätige auf dem anderen Telefon nichts und beginne hier von vorn.",
   "syncKeysStartAgain": "Von vorn beginnen",
   "syncKeysNotSameNext": "Tippe auf dem neuen Telefon auf „Von vorn beginnen“ und wähle es dann hier noch einmal.",
-  "syncKeysChanged": "Dein Konto oder dieses Telefon hat sich inzwischen geändert. Sieh erneut nach, bevor du es noch einmal versuchst."
+  "syncKeysChanged": "Dein Konto oder dieses Telefon hat sich inzwischen geändert. Sieh erneut nach, bevor du es noch einmal versuchst.",
+  "searchClearTooltip": "Suche löschen",
+  "zReportPhotoRemove": "Foto entfernen"
 }
