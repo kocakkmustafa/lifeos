@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:lifeos/app/di/owned_records_provider.dart';
 import 'package:lifeos/core/services/app_refresh.dart';
+import 'package:lifeos/core/storage/health_entry_store.dart';
 import 'package:lifeos/features/today/data/models/daily_entry.dart';
 import 'package:lifeos/features/today/data/models/plan_models.dart';
 import 'package:lifeos/features/today/data/repositories/daily_entry_repository.dart';
@@ -36,6 +37,19 @@ class HealthEntriesNotifier extends StateNotifier<List<DailyEntry>> {
     if (!_repo.isReady) {
       _openBoxAndRefresh();
     }
+    // L2-080: a change made through the write gate (the chat, the history,
+    // an undo) is read again at once.
+    HealthEntryStore.changes.addListener(_told);
+  }
+
+  void _told() {
+    if (mounted) refresh();
+  }
+
+  @override
+  void dispose() {
+    HealthEntryStore.changes.removeListener(_told);
+    super.dispose();
   }
 
   Future<void> _openBoxAndRefresh() async {
