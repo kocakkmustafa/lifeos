@@ -190,6 +190,16 @@ class ChatDesk {
     await t.pump();
     await t.tap(find.byKey(const ValueKey('chat-send')));
     await settle(t);
+    // Under load the strip comes later than a few pumps.
+    await settleUntil(
+      t,
+      find.byWidgetPredicate(
+        (w) =>
+            w.key is ValueKey<String> &&
+            (w.key! as ValueKey<String>).value.startsWith('strip-item-'),
+      ),
+      rounds: 200,
+    );
   }
 
   static Finder save() => find.byWidgetPredicate(
