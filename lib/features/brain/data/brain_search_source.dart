@@ -128,8 +128,11 @@ class BrainSearchSource implements SearchRecordSource {
       case CellFamily.goal
           when kBrainGoalKinds.contains(cell.kind) && label.isNotEmpty:
         kind = kKindIntent;
+        // Under `name`, never `title`: the title of an education record is
+        // its course, found with the sensitive areas off; a typed goal is
+        // free words and needs every area.
         payload = {
-          'title': label,
+          'name': label,
           if (switch (cell.domain) {
                 LifeDomain.health => 'health',
                 LifeDomain.finance => 'finance',

@@ -123,6 +123,11 @@ bool oldTableChangesOpen(AppDatabase db) => _changes[db] != null;
 /// Sleep minutes in hours, to the hundredth (450 -> 7.5, 400 -> 6.67).
 num _hours(num minutes) => (minutes / 60 * 100).round() / 100;
 
+/// Ref prefix of a money row of the finance day box without its movement
+/// (r7). No screen of this version lists such a row: the opened record is
+/// the place it is shown.
+const String kOldMoneyDayRefPrefix = 'moneyday:';
+
 class OldEntriesSearchSource implements SearchRecordSource {
   OldEntriesSearchSource(
     this._db, {
@@ -137,8 +142,8 @@ class OldEntriesSearchSource implements SearchRecordSource {
   final String Function() _scope;
   final Box<Map>? Function() _healthBox;
 
-  /// The rows of the finance day box under [owner]'s envelope (r7): the
-  /// money screen lists them next to the movements.
+  /// The rows of the finance day box under [owner]'s envelope (r7): money
+  /// an earlier version kept there; the money summaries count them.
   final List<Map<String, dynamic>> Function(String owner) _financeDays;
 
   static Box<Map>? _openHealthBox() => Hive.isBoxOpen(HealthEntryStore.boxName)
@@ -311,11 +316,15 @@ class OldEntriesSearchSource implements SearchRecordSource {
       final id = e['id'];
       if (id is! String || id.isEmpty) continue;
       if (known.contains(id) || erasing.contains(id)) continue;
-      // A manual write not confirmed yet, or cancelled: not a record.
-      final manual = e[_manualKey];
-      if (manual is Map &&
-          (manual['state'] == 'pending' || manual['state'] == 'cancelled')) {
-        continue;
+      // A manual write counts once it is complete (or superseded by an
+      // edit); one not confirmed yet, cancelled or unreadable is no record.
+      if (e.containsKey(_manualKey)) {
+        final manual = e[_manualKey];
+        if (manual is! Map ||
+            (manual['state'] != 'complete' &&
+                manual['state'] != 'superseded')) {
+          continue;
+        }
       }
       final date = e['date'];
       if (date is! String || date.length < 10) continue;
@@ -326,7 +335,7 @@ class OldEntriesSearchSource implements SearchRecordSource {
       final created = DateTime.tryParse('${e['createdAt']}');
       out.add(
         _row(
-          id: '$kOldMoneyRefPrefix$id',
+          id: '$kOldMoneyDayRefPrefix$id',
           owner: owner,
           sourceRef: 'finance_daily_entries/$id',
           kind: kKindMovement,

@@ -9,8 +9,9 @@
 ///
 /// Only the signed-in owner is read. A value an earlier version kept
 /// without an owner follows the rule that already decides who may see such
-/// values, never a second account: the bare personal keys and the bare stock
-/// items only for the scope that owns the device's bare values
+/// values, never a second account: the bare personal keys only for the scope
+/// that owns the device's bare values (the stock screen shows no bare stock
+/// item, so none is read)
 /// ([OwnedBox.ownsBare], as [PersonalMetaBox.read] does), the gratitude lines
 /// (device-wide, no owner at all) by the same rule, the bare people cards
 /// only for the owner of the memory written before per-account keys
@@ -123,7 +124,9 @@ class PersonalWordsSearchSource implements SearchRecordSource {
       _personalMeta(scope)['reminders'],
       today,
     );
-    final stock = _stockOf(owner, _stock(scope, bare: bare), today);
+    // Only the items of the scope: the stock screen shows no bare item, so
+    // a hit of one could lead nowhere.
+    final stock = _stockOf(owner, _stock(scope, bare: false), today);
     final people = _peopleOf(owner, _people(scope));
     final gratitude = bare
         ? _gratitudeOf(owner, {

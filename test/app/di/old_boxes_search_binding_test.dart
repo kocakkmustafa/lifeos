@@ -228,6 +228,8 @@ void main() {
       ScopeService.setCurrentUserId('user-b');
       index().drop();
       expect(await search('güç'), isEmpty);
+      // Nor is user-b's list read as user-a's.
+      expect(await search('başkasının'), isEmpty);
       expect(
         await index().search(
           const SearchQuery(text: 'başkasının'),
@@ -351,6 +353,19 @@ void main() {
     expect(await search('geç yattım'), ['box:lifestyle:lf_2026-12-08']);
     expect(await search('yürüyüş'), ['box:lifecenter:lc-1']);
     expect(await search('özdeğer'), ['box:eduTask:t-1']);
+    expect(await search('lineer'), ['box:eduTask:t-1']);
+    // A typed study title is free words: with a sensitive area off it is
+    // not found (only a course name is found so).
+    for (final off in const [
+      SearchSensitive.health,
+      SearchSensitive.finance,
+      SearchSensitive.relationships,
+    ]) {
+      expect(await search('lineer', mask: _all & ~off), isEmpty);
+      expect(await search('esneme', mask: _all & ~off), isEmpty);
+      expect(await search('seramik', mask: _all & ~off), isEmpty);
+      expect(await search('yürüyüş', mask: _all & ~off), isEmpty);
+    }
     // A tracker without a creation time has no day: it is left out, never
     // put on a made-up day.
     expect(await search('almanca'), isEmpty);
@@ -442,18 +457,19 @@ void main() {
     );
 
     expect(await search('sahaf'), ['money:tx-1']);
-    expect(await search('kırtasiye'), ['money:fd-1']);
+    expect(await search('kırtasiye'), ['moneyday:fd-1']);
     expect(await search('kopyası'), isEmpty);
     expect(await search('sahipsiz'), isEmpty);
     expect(await search('başkasının'), isEmpty);
     expect(await search('onaylanmamış'), isEmpty);
     expect(await search('iptal'), isEmpty);
-    expect(searchHitPlace('money:fd-1', 20261201), '/finance');
+    // No screen lists such a row: the opened record is its place.
+    expect(searchHitPlace('moneyday:fd-1', 20261201), isNull);
     // The finance area off: the row is not found by its amount.
     expect(await search('80', mask: _all & ~SearchSensitive.finance), isEmpty);
     // A changed word of a row is found at the next search.
     await days.put('fd-1', row('fd-1', 'kırtasiye kalem'));
-    expect(await search('kalem'), ['money:fd-1']);
+    expect(await search('kalem'), ['moneyday:fd-1']);
     expect(await h.db.select(h.db.records).get(), isEmpty);
   });
 }

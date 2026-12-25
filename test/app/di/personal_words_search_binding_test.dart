@@ -153,7 +153,7 @@ void main() {
   });
 
   test('the medicine stock is found in the health area; a bare item of an '
-      'earlier version only for the owner of the bare values', () async {
+      'earlier version, which the stock screen does not show, never', () async {
     await stockBox().put('user-a::Magnezyum', {
       'name': 'Magnezyum',
       'currentServings': 28,
@@ -171,9 +171,6 @@ void main() {
     expect(await search('melatonin'), isEmpty);
     expect(await search('omega'), isEmpty);
     await bareOwner('user-a');
-    index().drop();
-    expect(await search('omega'), ['stock:Omega 3']);
-    await bareOwner('user-b');
     index().drop();
     expect(await search('omega'), isEmpty);
   });

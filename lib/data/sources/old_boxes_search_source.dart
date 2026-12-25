@@ -85,7 +85,7 @@ class OldBoxesSearchSource implements SearchRecordSource {
   }) : _scope = scope ?? ScopeService.currentScope,
        _records = records ?? _ownRecords,
        _lifestyle = lifestyle ?? _readLifestyle,
-       _erasing = erasing ?? CaptureEraseIntents.pendingEntryIds;
+       _erasing = erasing ?? _readErasing;
 
   final String Function() _scope;
   final Map<String, Map<dynamic, dynamic>> Function(
@@ -95,6 +95,14 @@ class OldBoxesSearchSource implements SearchRecordSource {
   _records;
   final List<Map<String, dynamic>> Function(String scope) _lifestyle;
   final Set<String> Function(String scope) _erasing;
+
+  /// The ids whose erasure began in [scope]; unreadable throws, and then
+  /// nothing is shown.
+  static Set<String> _readErasing(String scope) {
+    final pending = CaptureEraseIntents.pendingNow(scope);
+    if (pending == null) throw StateError('erasures not readable');
+    return {for (final x in pending) ?x.entryId};
+  }
 
   static List<Map<String, dynamic>> _readLifestyle(String scope) {
     try {
@@ -237,10 +245,13 @@ class OldBoxesSearchSource implements SearchRecordSource {
         words: const ['text'],
       );
     }
-    for (final (part, store, words) in [
-      ('eduTask', OwnedRecordStores.educationTasks, ['title', 'description']),
-      ('eduTracker', OwnedRecordStores.educationTrackers, ['title']),
-      ('eduAssignment', OwnedRecordStores.educationAssignments, ['title']),
+    // A study title goes under `name`, never `title`: the title of an
+    // education record is its course, found with the sensitive areas off;
+    // these are free words and need every area.
+    for (final (part, store, description) in [
+      ('eduTask', OwnedRecordStores.educationTasks, true),
+      ('eduTracker', OwnedRecordStores.educationTrackers, false),
+      ('eduAssignment', OwnedRecordStores.educationAssignments, false),
     ]) {
       for (final MapEntry(key: id, value: t) in _records(
         store,
@@ -248,8 +259,9 @@ class OldBoxesSearchSource implements SearchRecordSource {
       ).entries) {
         b.add(part, t['id'] ?? id, kKindIntent, _dayOf(t['createdAt']), {
           'moduleType': 'education',
-          for (final w in words) w: _text(t[w]),
-        }, words: words);
+          'name': _text(t['title']),
+          if (description) 'description': _text(t['description']),
+        });
       }
     }
     return b.rows;
