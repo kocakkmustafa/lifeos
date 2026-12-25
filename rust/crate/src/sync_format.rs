@@ -57,6 +57,9 @@ pub fn known_fields(kind: &str) -> &'static [&'static str] {
             "deviceId",
             "createdAtEpochMs",
             "updatedAtEpochMs",
+            "iconCodePoint",
+            "orderIndex",
+            "isDeleted",
         ],
         "entry" => &[
             "id",
@@ -116,8 +119,9 @@ pub fn unknown_fields(kind: &str, payload: &Map<String, Value>) -> Map<String, V
 }
 
 /// Kaydı zarfa bağlayan ek veri metni: `user_id|record_type|id|schema_version|key_version|
-/// updated_at`. `updated_at` satırdaki biçimiyle (UTC, milisaniyeli ISO) alınır. Eksik ya da yanlış
-/// tipte sütun: `None`.
+/// updated_at`. `updated_at` satırdaki metniyle alınır; Dart onu UTC, milisaniyeli ISO yazar ve
+/// okurken o biçime çevirir. Başka biçimdeki bir metin (`+00:00`) burada çevrilmez. Eksik ya da
+/// yanlış tipte sütun: `None`.
 pub fn aad(row: &Map<String, Value>) -> Option<String> {
     Some(
         [

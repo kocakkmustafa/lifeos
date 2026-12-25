@@ -103,6 +103,33 @@ List<(String, String, int, Row, bool)> _written() => [
   ('plan', 'plan', 1, _planPayload(), false),
   ('tombstone', 'tombstone', 1, _tombstonePayload(), true),
   (
+    'tombstone of a plan, at a time with milliseconds',
+    'tombstone',
+    1,
+    {
+      'id': 'plan-fixture-2',
+      'entityType': 'tracker_plan',
+      'deletedAtEpochMs': _ms + 123,
+      'deviceId': _device,
+    },
+    true,
+  ),
+  (
+    'deleted entry with empty fields',
+    'entry',
+    1,
+    TrackerEntry.fromMap({
+      'id': 'entry-fixture-4',
+      'trackerId': 'tracker-fixture-1',
+      'occurredAtEpochMs': _ms,
+      'entryDateEpochMs': _ms,
+      'createdAtEpochMs': _ms,
+      'updatedAtEpochMs': _ms,
+      'isDeleted': true,
+    }).toMap(),
+    false,
+  ),
+  (
     'entry of a newer format',
     'entry',
     2,
@@ -124,6 +151,7 @@ Future<Row> _seal(
   Row payload, {
   bool deleted = false,
   String owner = _owner,
+  DateTime? at,
 }) async {
   final row = await EncryptedSyncRowCodec.toRow(
     payload: payload,
@@ -134,12 +162,19 @@ Future<Row> _seal(
       id: payload['id'] as String,
       schemaVersion: version,
       keyVersion: 1,
-      updatedAt: _at,
+      updatedAt: at ?? _at,
     ),
     deviceId: _device,
   );
-  if (deleted) row['deleted_at'] = _at.toIso8601String();
+  if (deleted) row['deleted_at'] = (at ?? _at).toIso8601String();
   return row;
+}
+
+DateTime? _timeOf(Row payload) {
+  final ms = payload['deletedAtEpochMs'];
+  return ms is int
+      ? DateTime.fromMillisecondsSinceEpoch(ms, isUtc: true)
+      : null;
 }
 
 String _aad(Row row) => [
@@ -165,7 +200,13 @@ void main() {
     test('write the fixed examples', () async {
       final examples = <Row>[];
       for (final (name, kind, version, payload, deleted) in _written()) {
-        final row = await _seal(kind, version, payload, deleted: deleted);
+        final row = await _seal(
+          kind,
+          version,
+          payload,
+          deleted: deleted,
+          at: _timeOf(payload),
+        );
         final refusal = SyncRecordFormat.classify(
           recordType: kind,
           schemaVersion: version,
@@ -236,7 +277,10 @@ void main() {
           example['unknown'],
         );
         expect(SyncEnvelope.hashPayload(record.payload), row['content_hash']);
-        expect(record.meta.deletedAt, row['deleted_at'] == null ? isNull : _at);
+        expect(
+          record.meta.deletedAt,
+          row['deleted_at'] == null ? isNull : record.meta.updatedAt,
+        );
       });
     }
 
@@ -248,7 +292,13 @@ void main() {
           jsonDecode(jsonEncode(payload)),
           reason: name,
         );
-        final fresh = await _seal(kind, version, payload, deleted: deleted);
+        final fresh = await _seal(
+          kind,
+          version,
+          payload,
+          deleted: deleted,
+          at: _timeOf(payload),
+        );
         final kept = Row.from(example['row'] as Map);
         for (final column in fresh.keys.where(
           (c) => c != 'nonce_b64' && c != 'ciphertext_b64',

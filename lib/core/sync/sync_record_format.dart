@@ -68,6 +68,9 @@ abstract final class SyncRecordFormat {
       'deviceId',
       'createdAtEpochMs',
       'updatedAtEpochMs',
+      'iconCodePoint',
+      'orderIndex',
+      'isDeleted',
     },
     'entry': {
       'id',

@@ -582,6 +582,24 @@ void main() {
       });
     });
 
+    test('the same at equal time and author, the field kept here: it stays '
+        'and goes to the server', () async {
+      await cursor(-50000);
+      await have({
+        ...version(-3000),
+        SyncRecordFormat.unknownKey: {'mood': mood},
+      }, unsent: true);
+      served = [await sealed(version(-3000))];
+      atPush = served.single;
+      await SyncService.syncNow();
+      expect(HiveService.readEntry('e1')![SyncRecordFormat.unknownKey], {
+        'mood': mood,
+      });
+      final sent = uploads.where((row) => row['id'] == 'e1').toList();
+      expect(sent, isNotEmpty);
+      expect((await opened(sent.last))['mood'], mood);
+    });
+
     test('a newer format is neither applied nor written over', () async {
       await cursor(-50000);
       final mine = version(-1000, device: _here, note: 'Mine, unsent');

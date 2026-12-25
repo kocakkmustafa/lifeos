@@ -999,11 +999,7 @@ class SyncService {
           localDeviceId: localDeviceId,
           remoteDeleted: false,
         );
-        // The whole winner, with the unknown fields of the side it came from.
-        final merged = result.merged.toMap();
-        return (syncContentKey(result.merged) == syncContentKey(remote)
-              ? SyncRecordFormat.stored('entry', merged, payload)
-              : SyncRecordFormat.carryUnknown(raw, merged))
+        return _withUnknownOfWinner(result.merged, local, remote, raw, payload)
           ..['lastSyncedAtEpochMs'] = now;
       },
       then: () async {
@@ -1013,6 +1009,25 @@ class SyncService {
         }
       },
     );
+  }
+
+  /// The whole winner with the unknown fields of the side it came from; when
+  /// both sides have its known content, those of the side with more fields.
+  static Map<String, dynamic> _withUnknownOfWinner(
+    models.TrackerEntry merged,
+    models.TrackerEntry local,
+    models.TrackerEntry remote,
+    Map<String, dynamic> raw,
+    Map<String, dynamic> payload,
+  ) {
+    final mine = SyncRecordFormat.carryUnknown(raw, merged.toMap());
+    final theirs = SyncRecordFormat.stored('entry', merged.toMap(), payload);
+    final key = syncContentKey(merged);
+    if (key != syncContentKey(local)) return theirs;
+    if (key != syncContentKey(remote)) return mine;
+    String wire(Map<String, dynamic> m) =>
+        syncContentKeyFromMap(SyncRecordFormat.wireOf('entry', m));
+    return wire(mine).compareTo(wire(theirs)) >= 0 ? mine : theirs;
   }
 
   @foundation.visibleForTesting
