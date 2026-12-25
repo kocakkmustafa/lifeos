@@ -468,6 +468,7 @@ const List<String> _personalMetaParts = [
   'assistant_save_allowed',
   'assistant_memory_allowed',
   'weekly_goals',
+  'experiments',
   'import_undo',
   'app_meta_personal#other',
 ];
@@ -1327,6 +1328,13 @@ const List<LegacyKindEntry> _kLegacyMapTail = [
     'weekly_goals',
     'which of the app\'s closed goals the person watches week by week; a '
         'choice of the person',
+    _scope,
+  ),
+  LegacyKindEntry.protect(
+    _s,
+    'experiments',
+    'the personal experiment the person started and agreed to (two of the '
+        'app\'s closed metric names and a start day); a choice of the person',
     _scope,
   ),
   LegacyKindEntry.protect(

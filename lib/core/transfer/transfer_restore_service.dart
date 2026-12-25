@@ -240,6 +240,8 @@ class HiveBoxTransferValidator implements TransferHiveValidator {
     'assistant_memory_allowed',
     // L2-224d: kişinin haftalık izlemek için seçtikleri.
     'weekly_goals',
+    // L2-224a: kişinin onayıyla başlattığı kişisel deney.
+    'experiments',
     // L2-161: içe aktarma geri alma planları (kişinin kararı).
     'import_undo',
     'e2eAuthUser',

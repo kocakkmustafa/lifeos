@@ -181,6 +181,8 @@ void main() {
       'assistant_memory_allowed',
       // L2-224d: the goals watched week by week.
       'weekly_goals',
+      // L2-224a: the personal experiment.
+      'experiments',
       // L2-161: undo plans of import runs.
       'import_undo',
     };

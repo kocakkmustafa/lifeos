@@ -105,7 +105,8 @@
     "kQuickIntents": {"file": "lib/domain/quick_intent/quick_intent_switch.dart", "value": false, "why": "Words from a paired watch or the system assistant reach the chat's text box, one result per tap; off until it is proved on a device."},
     "kPeriodAiSummary": {"file": "lib/features/brain/domain/period_ai_switch.dart", "value": false, "why": "The AI part of the week and month summary: the model picks proved figures, the app computes and words them; off until it is proved on a device."},
     "kAffordCheck": {"file": "lib/features/decisions/decision_switches.dart", "value": false, "why": "Can I afford this: the person's own money records of the last full months beside a price they type, every sum proved from its records, no advice; off until it is proved on a device."},
-    "kWeeklySupport": {"file": "lib/features/decisions/decision_switches.dart", "value": false, "why": "Weekly support for the goals the person chose: the last two full weeks side by side from their own records, every number proved, no target and no advice; off until it is proved on a device."}
+    "kWeeklySupport": {"file": "lib/features/decisions/decision_switches.dart", "value": false, "why": "Weekly support for the goals the person chose: the last two full weeks side by side from their own records, every number proved, no target and no advice; off until it is proved on a device."},
+    "kExperiment": {"file": "lib/features/decisions/decision_switches.dart", "value": false, "why": "A personal experiment with consent: the outcome of the days with a recorded thing beside the days without, from the person's own records, every number proved, no cause claimed; off until it is proved on a device."}
   },
   "facts": {
     "about": "Fixed true or false values that switch no feature; cloudAiEnabled is the closed old path that nothing reads.",
