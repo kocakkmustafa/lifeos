@@ -201,6 +201,11 @@ class PersonWriter implements KindWriter {
     if (p is! PersonProposal) {
       return const KindWriteResult(StoryWriteStatus.rejected, error: 'kind');
     }
+    // The answer of memory is read again at the write: relationships or all
+    // learning turned off after the offer stores nobody.
+    if (!port.enabledSensitive().contains('relationships')) {
+      return const KindWriteResult(StoryWriteStatus.rejected, error: 'off');
+    }
     final name = p.nameValue?.trim();
     final card = p.cardValue;
     // A card not answered, or answered for another name, is never guessed.

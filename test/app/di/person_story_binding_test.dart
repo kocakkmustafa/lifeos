@@ -314,6 +314,21 @@ void main() {
       expect(names(), isEmpty, reason: 'a removed person came back');
     });
 
+    for (final off in [
+      ('memory.sensitive.relationships', 'relationships turned off'),
+      ('memory.learning', 'learning turned off'),
+    ]) {
+      test('${off.$2} after the offer: the choose writes nothing', () async {
+        final it = await item("Ayşe'yle kahve içtim");
+        expect(it.canChoose, isTrue, reason: '${it.problems}');
+        await (await SharedPreferences.getInstance()).setBool(off.$1, false);
+        final r = await h.commit(kinds).choose(it, ownerRefNow: a, now: h.now);
+        expect(r.state, isNot(StripItemState.saved), reason: '${r.note}');
+        expect(names(), isEmpty);
+        expect(await h.db.select(h.db.writeJournals).get(), isEmpty);
+      });
+    }
+
     test('two quick picks of one card both keep their mention', () async {
       await putCard('c1', 'Ayşe', 'okuldan Ayşe');
       final port = PersonStoryPorts.current!;
