@@ -662,6 +662,14 @@ void main() {
     },
   );
 
+  test('a cancelled first read leaves no row: the source is not connected '
+      'by it', () async {
+    adapter.cancelDuringRead = true;
+    final b = await read('acct:a');
+    expect(b.status.state, SourceState.cancelled);
+    expect(await store.get('acct:a', 'healthkit'), isNull);
+  });
+
   test('refused type gives no record, others still come (partial)', () async {
     adapter.grants = const {
       'steps': TypeAccess.granted,

@@ -269,6 +269,18 @@ class HealthSourceConnect {
     } on Object {
       access = const {};
     }
+    // Cancelled or another account while the system sheet was open: the
+    // store is not read at all.
+    if (flag.cancelled || _activeOwner() != owner) {
+      return HealthConnectRead(
+        sourceId: id,
+        batch: SourceBatch(
+          ownerRef: owner,
+          status: SourceStatus(sourceId: id, state: SourceState.cancelled),
+        ),
+        access: access,
+      );
+    }
     final now = _clock();
     final batch = await strip.read(
       id,

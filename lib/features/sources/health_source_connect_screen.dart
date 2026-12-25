@@ -59,6 +59,13 @@ class _HealthSourceConnectScreenState extends State<HealthSourceConnectScreen> {
   int _undone = 0;
   bool _working = false;
 
+  /// The status or the store could not be read: said, with a retry.
+  bool _loadFailed = false;
+
+  /// This screen's own read was cancelled (by the person or by another
+  /// account): said at once, not only when the row is read again.
+  bool _cancelledNow = false;
+
   @override
   void initState() {
     super.initState();
@@ -75,14 +82,16 @@ class _HealthSourceConnectScreenState extends State<HealthSourceConnectScreen> {
   Future<void> _load() async {
     SourceStatus? st;
     HealthReadChoice? c;
+    var failed = false;
     try {
       st = await widget.connector.status(widget.sourceId);
       c = await widget.connector.choice(widget.sourceId);
     } on Object {
-      // The status or the store could not be read: the preset is shown.
+      failed = true;
     }
     if (!mounted) return;
     setState(() {
+      _loadFailed = failed;
       _status = st;
       _choice = c;
       _types = {...?c?.types};
@@ -93,7 +102,9 @@ class _HealthSourceConnectScreenState extends State<HealthSourceConnectScreen> {
   }
 
   Future<void> _connect() async {
-    _flag?.cancelled = true;
+    // A second tap while a read runs starts no second read.
+    if (_stage == _Stage.busy) return;
+    _cancelledNow = false;
     final flag = SourceCancelFlag();
     final gen = ++_gen;
     setState(() {
@@ -108,16 +119,19 @@ class _HealthSourceConnectScreenState extends State<HealthSourceConnectScreen> {
         cancel: flag,
       );
       if (!mounted || gen != _gen) return;
+      if (r.paused || r.cancelled) {
+        // The row and the choice are read again: after another account took
+        // over, what is shown and what Pause or Forget acts on are the same.
+        _flag = null;
+        await _load();
+        if (mounted && r.cancelled) setState(() => _cancelledNow = true);
+        return;
+      }
       setState(() {
         _flag = null;
         _status = r.batch.status;
-        if (r.paused || r.cancelled) {
-          _read = null;
-          _stage = _Stage.intro;
-        } else {
-          _read = r;
-          _stage = _Stage.result;
-        }
+        _read = r;
+        _stage = _Stage.result;
       });
     } on Object {
       if (!mounted || gen != _gen) return;
@@ -135,6 +149,7 @@ class _HealthSourceConnectScreenState extends State<HealthSourceConnectScreen> {
     _gen++;
     _flag = null;
     await _load();
+    if (mounted) setState(() => _cancelledNow = true);
   }
 
   Future<void> _onChoice(SourceId id, SourceChoice choice) async {
@@ -157,6 +172,8 @@ class _HealthSourceConnectScreenState extends State<HealthSourceConnectScreen> {
     final yes = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
+        // Large text on a small screen: the three lines scroll, none is cut.
+        scrollable: true,
         title: Text(l10n.healthForgetTitle),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -293,11 +310,28 @@ class _HealthSourceConnectScreenState extends State<HealthSourceConnectScreen> {
         key: const ValueKey('health-paused'),
       )
     else ...[
-      if (_status?.state == SourceState.cancelled)
+      if (_cancelledNow || _status?.state == SourceState.cancelled)
         _text(
           context,
           l10n.healthReadCancelled,
           key: const ValueKey('health-cancelled'),
+        ),
+      if (_loadFailed) ...[
+        _text(
+          context,
+          l10n.srcStateError,
+          key: const ValueKey('health-load-failed'),
+        ),
+        LifeButton.ghost(
+          key: const ValueKey('health-load-retry'),
+          label: l10n.retry,
+          onPressed: _load,
+        ),
+      ] else if (_choice != null && _choice!.offered.isEmpty)
+        _text(
+          context,
+          l10n.healthReadNoneHere,
+          key: const ValueKey('health-none-here'),
         ),
       ..._chooser(context, l10n),
       LifeButton.accent(

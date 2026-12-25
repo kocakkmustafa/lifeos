@@ -102,6 +102,28 @@ class PersonalMetaSourceStatusStore implements SourceStatusStore {
     });
     return out;
   }
+
+  @override
+  Future<SourceStatus?> updateIf(
+    String ownerRef,
+    SourceId sourceId,
+    SourceStatus? Function(SourceStatus? current) change,
+  ) async {
+    SourceStatus? out;
+    await _change(ownerRef, (rows) {
+      final j = rows[sourceId];
+      final cur = j is Map
+          ? sourceStatusFromJson({
+              for (final e in j.entries)
+                if (e.key is String) e.key as String: e.value,
+            })
+          : null;
+      final next = change(cur);
+      out = next ?? cur;
+      if (next != null) rows[sourceId] = sourceStatusToJson(next);
+    });
+    return out;
+  }
 }
 
 abstract interface class SourceStatusStore {
@@ -117,6 +139,14 @@ abstract interface class SourceStatusStore {
     String ownerRef,
     SourceId sourceId,
     SourceStatus Function(SourceStatus? current) change,
+  );
+
+  /// As [update], but [change] may answer null: then nothing is written and
+  /// the row as it is now comes back (null when there is none).
+  Future<SourceStatus?> updateIf(
+    String ownerRef,
+    SourceId sourceId,
+    SourceStatus? Function(SourceStatus? current) change,
   );
 }
 
@@ -230,5 +260,18 @@ class MemorySourceStatusStore implements SourceStatusStore {
     final out = change(await get(ownerRef, sourceId));
     await put(ownerRef, out);
     return out;
+  }
+
+  @override
+  Future<SourceStatus?> updateIf(
+    String ownerRef,
+    SourceId sourceId,
+    SourceStatus? Function(SourceStatus? current) change,
+  ) async {
+    final cur = await get(ownerRef, sourceId);
+    final next = change(cur);
+    if (next == null) return cur;
+    await put(ownerRef, next);
+    return next;
   }
 }

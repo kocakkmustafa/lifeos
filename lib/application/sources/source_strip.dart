@@ -3,6 +3,8 @@
 /// choose is one write per record through `StoryCommit.chooseSource`.
 library;
 
+import 'dart:convert';
+
 import 'package:lifeos/application/sources/source_status_store.dart';
 import 'package:lifeos/application/sources/sources.dart';
 import 'package:lifeos/application/story/kinds/measure_kind.dart';
@@ -100,9 +102,10 @@ class SourceStrip {
     bool offerUndone = false,
   }) async {
     final owner = r.ownerRef;
-    final before = await status.get(owner, id);
+    final start = _ReadStart(owner, id, await status.get(owner, id));
+    final before = start.before;
     try {
-      return await _read(id, r, cancel, before, offerUndone);
+      return await _read(id, r, cancel, start, offerUndone);
     } on Object {
       // A failing platform or store shows what went wrong; old items stay.
       final failed = SourceRead(
@@ -111,7 +114,7 @@ class SourceStrip {
         records: const [],
         error: kErrorReadFailed,
       );
-      return _finish(owner, statusAfter(failed, before: before));
+      return _finish(owner, statusAfter(failed, before: before), start);
     }
   }
 
@@ -119,10 +122,11 @@ class SourceStrip {
     SourceId id,
     SourceReadRequest r,
     SourceCancel cancel,
-    SourceStatus? before,
+    _ReadStart start,
     bool offerUndone,
   ) async {
     final owner = r.ownerRef;
+    final before = start.before;
     final adapter = sources.byId(id);
     if (adapter == null) {
       final failed = SourceRead(
@@ -131,7 +135,7 @@ class SourceStrip {
         records: const [],
         error: kRejectNoAdapter,
       );
-      return _finish(owner, statusAfter(failed, before: before));
+      return _finish(owner, statusAfter(failed, before: before), start);
     }
     final raw = withRevoked(await adapter.read(r, cancel), before);
     final read = cancel.cancelled && !raw.cancelled
@@ -145,7 +149,7 @@ class SourceStrip {
           )
         : raw;
     if (read.cancelled || read.error != null) {
-      return _finish(owner, statusAfter(read, before: before));
+      return _finish(owner, statusAfter(read, before: before), start);
     }
 
     // Only chosen types; each record a proposal of an existing kind, else a
@@ -376,7 +380,7 @@ class SourceStrip {
           .where((rec) => sorted.traces[rec.ref]?.undone ?? false)
           .length,
     );
-    final saved = await _put(owner, st);
+    final saved = await _put(owner, st, start);
     return SourceBatch(
       ownerRef: owner,
       status: saved,
@@ -387,26 +391,49 @@ class SourceStrip {
     );
   }
 
-  Future<SourceBatch> _finish(String owner, SourceStatus st) async =>
-      SourceBatch(ownerRef: owner, status: await _put(owner, st));
+  Future<SourceBatch> _finish(
+    String owner,
+    SourceStatus st,
+    _ReadStart start,
+  ) async => SourceBatch(ownerRef: owner, status: await _put(owner, st, start));
 
   /// Writes the status of a read; the choice and the answers are taken from
   /// the row as it is now, so a pause, a keep or a forget given while the
-  /// read ran stays.
-  Future<SourceStatus> _put(String owner, SourceStatus st) => status.update(
-    owner,
-    st.sourceId,
-    (now) => _copy(
-      st,
-      choice: now?.choice,
-      clearChoice: now?.choice == null,
-      kept: now?.kept ?? const {},
-      runs: now?.runs ?? const {},
-      readTypes: now?.readTypes,
-      readDays: now?.readDays,
-      clearRead: now?.readTypes == null,
-    ),
-  );
+  /// read ran stays. A forget given while it ran is not undone: a row that
+  /// was there at the start and is gone now is not made again. A cancelled
+  /// read writes only over the very row it began with and only while no
+  /// later read of the source began, so its late answer never covers a
+  /// later read, a pause or a forget, and a cancelled first read leaves no
+  /// row behind.
+  Future<SourceStatus> _put(
+    String owner,
+    SourceStatus st,
+    _ReadStart start,
+  ) async {
+    final before = start.before;
+    // What this read ends with, with the answers as they are now; shown to
+    // the caller also when it is not written.
+    var shown = st;
+    await status.updateIf(owner, st.sourceId, (now) {
+      shown = _copy(
+        st,
+        choice: now?.choice,
+        clearChoice: now?.choice == null,
+        kept: now?.kept ?? const {},
+        runs: now?.runs ?? const {},
+        readTypes: now?.readTypes,
+        readDays: now?.readDays,
+        clearRead: now?.readTypes == null,
+      );
+      if (now == null && before != null) return null;
+      if (st.state == SourceState.cancelled &&
+          (!start.isLatest || !_sameRow(now, before))) {
+        return null;
+      }
+      return shown;
+    });
+    return shown;
+  }
 
   /// One write per choosable item (each its own transaction). Another owner
   /// now writes nothing; a second run after a cut writes only the rest (the
@@ -590,4 +617,28 @@ class _WithSaved implements SourceMemory {
           r: SourceTrace(lastAttempt: t[r]?.lastAttempt ?? 0),
     };
   }
+}
+
+/// The same stored row: nothing was written between the two reads of it.
+bool _sameRow(SourceStatus? a, SourceStatus? b) =>
+    a != null &&
+    b != null &&
+    jsonEncode(sourceStatusToJson(a)) == jsonEncode(sourceStatusToJson(b));
+
+/// One read of one source for one owner: the row it began with, and its
+/// place among the reads of that source (kept for the life of the app; a
+/// late answer only ever comes within it).
+class _ReadStart {
+  _ReadStart(this.owner, this.id, this.before)
+    : seq = _last[(owner, id)] = (_last[(owner, id)] ?? 0) + 1;
+
+  static final _last = <(String, SourceId), int>{};
+
+  final String owner;
+  final SourceId id;
+  final SourceStatus? before;
+  final int seq;
+
+  /// No later read of the same source and owner began.
+  bool get isLatest => _last[(owner, id)] == seq;
 }

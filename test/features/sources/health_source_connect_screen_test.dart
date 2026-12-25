@@ -17,6 +17,7 @@ import 'package:lifeos/domain/story/story_pipeline.dart';
 import 'package:lifeos/domain/story/story_types.dart';
 import 'package:lifeos/features/sources/health_source_connect_screen.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/shared/design/atoms.dart' show LifeButton;
 
 StripItem _item(String day, {StripItemState state = StripItemState.open}) {
   final ref = SourceRecordRef(
@@ -82,15 +83,21 @@ class _Way implements HealthSourceConnect {
   /// When set, a read waits for it.
   Completer<void>? hold;
 
-  @override
-  Future<SourceStatus?> status(SourceId id) async => row;
+  /// The types this phone's store can give.
+  List<String> storeGives = const ['sleep', 'workout'];
+
+  /// The status or the store cannot be read.
+  bool failLoad = false;
 
   @override
-  Future<HealthReadChoice> choice(SourceId id) async => const HealthReadChoice(
-    offered: ['sleep', 'workout'],
-    types: {'sleep', 'workout'},
-    days: 7,
-  );
+  Future<SourceStatus?> status(SourceId id) async {
+    if (failLoad) throw StateError('store');
+    return row;
+  }
+
+  @override
+  Future<HealthReadChoice> choice(SourceId id) async =>
+      HealthReadChoice(offered: storeGives, types: storeGives.toSet(), days: 7);
 
   @override
   Future<void> choose(SourceId id, SourceChoice choice) async {
@@ -366,5 +373,47 @@ void main() {
     expect(closing.flag!.cancelled, isTrue);
     closing.hold!.complete();
     await t.pumpAndSettle();
+  });
+
+  testWidgets('a cancel says at once that nothing of the read was kept; a '
+      'second tap on connect starts no second read', (t) async {
+    final way = _Way()..hold = Completer<void>();
+    await t.pumpWidget(_app(way));
+    await t.pumpAndSettle();
+    final go = find.byKey(const ValueKey('health-connect-go'));
+    await t.tap(go);
+    await t.tap(go, warnIfMissed: false);
+    await t.pump();
+    expect(way.calls, ['connect']);
+    await t.tap(find.byKey(const ValueKey('health-cancel')));
+    await t.pumpAndSettle();
+    expect(find.byKey(const ValueKey('health-cancelled')), findsOneWidget);
+    way.hold!.complete();
+    await t.pumpAndSettle();
+    expect(find.byKey(const ValueKey('health-save')), findsNothing);
+  });
+
+  testWidgets('a phone whose store gives none of the types says so; a store '
+      'that cannot be read says so and offers a retry', (t) async {
+    final none = _Way()..storeGives = const [];
+    await t.pumpWidget(_app(none));
+    await t.pumpAndSettle();
+    expect(find.text(_en.healthReadNoneHere), findsOneWidget);
+    final go = t.widget<LifeButton>(
+      find.byKey(const ValueKey('health-connect-go')),
+    );
+    expect(go.onPressed, isNull);
+
+    final broken = _Way()..failLoad = true;
+    await t.pumpWidget(const SizedBox());
+    await t.pumpWidget(_app(broken));
+    await t.pumpAndSettle();
+    expect(find.byKey(const ValueKey('health-load-failed')), findsOneWidget);
+    expect(find.byKey(const ValueKey('health-type-sleep')), findsNothing);
+    broken.failLoad = false;
+    await t.tap(find.byKey(const ValueKey('health-load-retry')));
+    await t.pumpAndSettle();
+    expect(find.byKey(const ValueKey('health-load-failed')), findsNothing);
+    expect(find.byKey(const ValueKey('health-type-sleep')), findsOneWidget);
   });
 }

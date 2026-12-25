@@ -26,7 +26,8 @@ import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/data/sources/health_read_port.dart';
 import 'package:lifeos/data/sources/healthkit_adapter.dart';
 import 'package:lifeos/domain/consent/consent.dart';
-import 'package:lifeos/domain/sources/source_adapter.dart' show SourceCancelFlag;
+import 'package:lifeos/domain/sources/source_adapter.dart'
+    show SourceCancelFlag;
 import 'package:lifeos/domain/sources/source_types.dart';
 import 'package:lifeos/domain/story/story_types.dart';
 import 'package:lifeos/domain/write_gate/write_types.dart'
@@ -58,6 +59,9 @@ class _Port implements HealthReadPort {
   /// When set, a read waits for it (a slow platform).
   Completer<void>? hold;
 
+  /// When set, the system sheet stays open until it completes.
+  Completer<void>? holdAsk;
+
   @override
   Future<Map<HealthReadType, TypeAccess>> access(
     Set<HealthReadType> t, {
@@ -73,6 +77,7 @@ class _Port implements HealthReadPort {
   ) async {
     asked++;
     askedTypes = t;
+    await holdAsk?.future;
     return access(t);
   }
 
@@ -180,6 +185,16 @@ void main() {
     );
     return HealthSourceConnects.current!;
   }
+
+  /// Until the port is really reading (waiting on [_Port.hold]).
+  Future<void> reading() async {
+    for (var i = 0; i < 2000 && port.readTypes.isEmpty; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 1));
+    }
+    expect(port.readTypes, isNotEmpty, reason: 'the read never began');
+  }
+
+  Map<String, Object?> rowOf(SourceStatus? s) => sourceStatusToJson(s!);
 
   Future<int> journalRows() async =>
       (await h.db.select(h.db.writeJournals).get()).length;
@@ -451,4 +466,110 @@ void main() {
       expect(r.toAdd, 0);
     },
   );
+
+  test('a forget given while a read runs stays: neither the late answer of '
+      'a cancelled read nor a read that ends makes the row again', () async {
+    final way = switchOn();
+    await way.connect('healthkit');
+    expect(await way.status('healthkit'), isNotNull);
+
+    // Cancelled, then forgotten, then the port answers.
+    port
+      ..readTypes.clear()
+      ..hold = Completer<void>();
+    final flag = SourceCancelFlag();
+    final cancelled = way.connect('healthkit', cancel: flag);
+    await reading();
+    flag.cancelled = true;
+    await way.choose('healthkit', SourceChoice.forget);
+    port.hold!.complete();
+    expect((await cancelled).cancelled, isTrue);
+    expect(await way.status('healthkit'), isNull);
+
+    // A read that is not cancelled (as the daily one) ends after a forget.
+    await way.connect('healthkit');
+    port
+      ..readTypes.clear()
+      ..hold = Completer<void>();
+    final running = way.connect('healthkit');
+    await reading();
+    await way.choose('healthkit', SourceChoice.forget);
+    port.hold!.complete();
+    await running;
+    expect(await way.status('healthkit'), isNull);
+  });
+
+  test('the late answer of a cancelled read does not cover the read that '
+      'came after it', () async {
+    final way = switchOn();
+    await way.connect('healthkit');
+    port
+      ..readTypes.clear()
+      ..hold = Completer<void>();
+    final late = port.hold!;
+    final flag = SourceCancelFlag();
+    final first = way.connect('healthkit', cancel: flag);
+    await reading();
+    flag.cancelled = true;
+
+    port.hold = null;
+    final next = await way.connect('healthkit');
+    expect(next.cancelled, isFalse);
+    final after = rowOf(await way.status('healthkit'));
+    expect(after['state'], isNot(SourceState.cancelled.name));
+
+    late.complete();
+    expect((await first).cancelled, isTrue);
+    expect(rowOf(await way.status('healthkit')), after);
+  });
+
+  test(
+    'a cancel while the system sheet is open: the store is not read',
+    () async {
+      final way = switchOn();
+      port.holdAsk = Completer<void>();
+      final flag = SourceCancelFlag();
+      final running = way.connect('healthkit', cancel: flag);
+      for (var i = 0; i < 2000 && port.asked == 0; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 1));
+      }
+      expect(port.asked, 1);
+      flag.cancelled = true;
+      port.holdAsk!.complete();
+      final r = await running;
+      expect(r.cancelled, isTrue);
+      expect(port.readTypes, isEmpty);
+    },
+  );
+
+  test('the daily read: only the types the person chose; a first connect '
+      'that was cancelled connects nothing', () async {
+    final way = switchOn();
+    DailyHealthSuggestion daily() => DailyHealthSuggestion(
+      sources: way.sources,
+      strip: way.strip,
+      now: () => h.now,
+    );
+
+    // A first connect cancelled while the sheet was open: no daily read.
+    port.holdAsk = Completer<void>();
+    final flag = SourceCancelFlag();
+    final first = way.connect('healthkit', cancel: flag);
+    for (var i = 0; i < 2000 && port.asked == 0; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 1));
+    }
+    flag.cancelled = true;
+    port.holdAsk!.complete();
+    expect((await first).cancelled, isTrue);
+    port.holdAsk = null;
+    final none = await daily().forOwner(owner);
+    expect(none.reason, kDailyNotConnected);
+    expect(port.readTypes, isEmpty);
+
+    // Only workouts chosen: the daily read never reads sleep.
+    await way.connect('healthkit', types: {'workout'}, days: 7);
+    port.readTypes.clear();
+    await daily().forOwner(owner);
+    expect(port.readTypes, {HealthReadType.workout});
+  });
 }
