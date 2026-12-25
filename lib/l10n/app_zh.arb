@@ -7161,6 +7161,7 @@
   "storyHistoryAmount": "金额",
   "storyHistoryNote": "备注",
   "storyHistoryWords": "或写下更正",
+  "storyHistoryValueOther": "还保存了一项其他内容",
   "storyTasksOpen": "待办",
   "storyTasksDone": "今天完成",
   "assistantSaveSettingTitle": "允许 Siri 保存",
@@ -7393,5 +7394,16 @@
   "searchWordPaused": "已暂停",
   "searchWordStopped": "已放弃",
   "searchWordCompleted": "已完成",
-  "searchWordStudy": "学习"
+  "searchWordStudy": "学习",
+  "meaningConsentTitle": "通过外部服务按含义搜索",
+  "meaningConsentBody": "为了按含义而不只是按字词找到记录,LifeOS 会向位于{country}的{recipient}发送:搜索可以读取的记录和已保存记忆的文本(仅限你开启的领域)、你搜索的字词,以及代表你账户的一个代码(不是你的姓名或邮箱)。该服务把文本转换成数字并返回。在你于此处同意之前,不会发送任何内容。",
+  "meaningConsentHealth": "这些文本可能包含健康信息。同意即表示你明确同意这次传输。此同意独立于其他所有权限,拒绝不会改变其他任何设置。",
+  "meaningConsentRetention": "{recipient}只用这些文本生成数字,不作其他用途。它保存文本的时间不超过回答所需,并在你撤回同意后 30 天内删除为你的账户保存的全部内容。在这部手机上,数字只在应用运行时保留。",
+  "meaningConsentWithdrawNote": "你可以随时撤回同意。之后搜索只使用字词,这部手机上的数字会被删除,并会要求{recipient}删除为你的账户保存的内容。",
+  "meaningConsentOn": "已允许",
+  "meaningConsentOff": "未允许",
+  "meaningConsentGrant": "我同意",
+  "meaningConsentWithdraw": "撤回同意",
+  "meaningConsentFailed": "无法保存。你的选择保持不变。",
+  "meaningConsentForgetPending": "已撤回同意。{recipient}尚未确认删除;每次打开此页面时,LifeOS 都会再次请求。"
 }

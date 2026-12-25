@@ -16974,6 +16974,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get storyHistoryWords => 'または修正内容を書く';
 
   @override
+  String get storyHistoryValueOther => 'ほかにも保存された項目があります';
+
+  @override
   String get storyTasksOpen => 'やること';
 
   @override
@@ -17798,4 +17801,46 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get searchWordStudy => '学習';
+
+  @override
+  String get meaningConsentTitle => '外部サービスによる意味検索';
+
+  @override
+  String meaningConsentBody(String recipient, String country) {
+    return '記録を言葉だけでなく意味でも見つけられるように、LifeOS は $country の $recipient に次のものを送ります:検索が読める記録と保存された記憶のテキスト(オンにした分野のみ)、あなたが検索する言葉、アカウントを示すコード(名前やメールアドレスではありません)。サービスはテキストを数値に変えて返します。ここで同意するまで何も送られません。';
+  }
+
+  @override
+  String get meaningConsentHealth =>
+      'これらのテキストには健康に関する情報が含まれることがあります。同意すると、この送信に明示的に同意したことになります。この同意は他のすべての許可とは別で、同意しなくても他には何も変わりません。';
+
+  @override
+  String meaningConsentRetention(String recipient) {
+    return '$recipient はテキストをこの数値を作るためだけに使い、ほかの目的には使いません。応答に必要な期間を超えて保持せず、同意を取り消してから 30 日以内にあなたのアカウントについて保持しているものをすべて削除します。この端末では、数値はアプリの実行中のみ保持されます。';
+  }
+
+  @override
+  String meaningConsentWithdrawNote(String recipient) {
+    return '同意はいつでも取り消せます。取り消すと検索は言葉だけで行われ、この端末の数値は削除され、$recipient にはあなたのアカウントについて保持しているものの削除を依頼します。';
+  }
+
+  @override
+  String get meaningConsentOn => '許可済み';
+
+  @override
+  String get meaningConsentOff => '未許可';
+
+  @override
+  String get meaningConsentGrant => '同意する';
+
+  @override
+  String get meaningConsentWithdraw => '同意を取り消す';
+
+  @override
+  String get meaningConsentFailed => '保存できませんでした。選択は前のままです。';
+
+  @override
+  String meaningConsentForgetPending(String recipient) {
+    return '同意を取り消しました。$recipient はまだ削除を確認していません。このページを開くたびに LifeOS が再度依頼します。';
+  }
 }

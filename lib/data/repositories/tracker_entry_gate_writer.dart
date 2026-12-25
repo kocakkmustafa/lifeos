@@ -21,6 +21,7 @@ import 'package:flutter/foundation.dart';
 import 'package:uuid/uuid.dart';
 
 import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/sync/sync_record_format.dart';
 import 'package:lifeos/data/repositories/tracker_hive_executor.dart';
 import 'package:lifeos/domain/write_gate/inverse_cipher.dart';
 import 'package:lifeos/domain/write_gate/journal_entry.dart';
@@ -47,14 +48,13 @@ abstract final class TrackerEntryGateWriter {
     String id,
     Map<String, dynamic> data,
   ) {
-    final stored = HiveService.readTrackerRecordInScope(
-      box,
-      scope,
-      id,
-    )?['updatedAtEpochMs'];
-    final at = data['updatedAtEpochMs'];
-    if (stored is! int || (at is int && at > stored)) return data;
-    return {...data, 'updatedAtEpochMs': stored + 1};
+    final current = HiveService.readTrackerRecordInScope(box, scope, id);
+    // L2-127: fields a newer app wrote stay with the record through the edit.
+    final edit = SyncRecordFormat.carryUnknown(current, data);
+    final stored = current?['updatedAtEpochMs'];
+    final at = edit['updatedAtEpochMs'];
+    if (stored is! int || (at is int && at > stored)) return edit;
+    return {...edit, 'updatedAtEpochMs': stored + 1};
   }
 
   /// [data] = `TrackerEntry.toMap()`. Kalıcı silinmiş kimlik/izci: StateError

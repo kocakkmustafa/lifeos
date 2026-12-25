@@ -7161,6 +7161,7 @@
   "storyHistoryAmount": "Importo",
   "storyHistoryNote": "Nota",
   "storyHistoryWords": "Oppure scrivi la correzione",
+  "storyHistoryValueOther": "È salvato un altro dettaglio",
   "storyTasksOpen": "Da fare",
   "storyTasksDone": "Fatto oggi",
   "assistantSaveSettingTitle": "Siri può salvare",
@@ -7393,5 +7394,16 @@
   "searchWordPaused": "In pausa",
   "searchWordStopped": "Interrotto",
   "searchWordCompleted": "Completato",
-  "searchWordStudy": "Studio"
+  "searchWordStudy": "Studio",
+  "meaningConsentTitle": "Ricerca per significato con un servizio esterno",
+  "meaningConsentBody": "Per trovare le tue voci in base al significato e non solo alle parole, LifeOS invia a {recipient}, in {country}: il testo delle voci e dei ricordi conservati che la ricerca può leggere (solo le aree che hai attivato), le parole che cerchi e un codice del tuo account (non il tuo nome né la tua email). Il servizio trasforma i testi in numeri e li rimanda indietro. Nulla viene inviato prima che tu accetti qui.",
+  "meaningConsentHealth": "Questi testi possono contenere dati sulla salute. Accettando dai il tuo consenso esplicito a questo trasferimento. È separato da tutti gli altri permessi e dire di no non cambia nient'altro.",
+  "meaningConsentRetention": "{recipient} usa i testi solo per creare questi numeri, per nient'altro. Non li conserva più del necessario per rispondere e cancella tutto ciò che conserva per il tuo account entro 30 giorni dal ritiro del consenso. Su questo telefono i numeri restano solo mentre l'app è in funzione.",
+  "meaningConsentWithdrawNote": "Puoi ritirare il consenso in qualsiasi momento. La ricerca usa allora solo le parole, i numeri su questo telefono vengono cancellati e a {recipient} viene chiesto di cancellare ciò che conserva per il tuo account.",
+  "meaningConsentOn": "Consentito",
+  "meaningConsentOff": "Non consentito",
+  "meaningConsentGrant": "Accetto",
+  "meaningConsentWithdraw": "Ritira",
+  "meaningConsentFailed": "Impossibile salvare. La tua scelta è rimasta com'era.",
+  "meaningConsentForgetPending": "Consenso ritirato. {recipient} non ha ancora confermato la cancellazione; LifeOS lo chiede di nuovo ogni volta che apri questa pagina."
 }

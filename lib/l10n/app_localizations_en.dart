@@ -17502,6 +17502,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get storyHistoryWords => 'Or write the correction';
 
   @override
+  String get storyHistoryValueOther => 'One more detail is saved';
+
+  @override
   String get storyTasksOpen => 'To do';
 
   @override
@@ -18348,4 +18351,47 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get searchWordStudy => 'Study';
+
+  @override
+  String get meaningConsentTitle => 'Search by meaning with an outside service';
+
+  @override
+  String meaningConsentBody(String recipient, String country) {
+    return 'To find records by what they mean, not only by their words, LifeOS sends to $recipient in $country: the text of the records and kept memory facts the search may read (only the areas you turned on), the words you search for, and a code for your account (not your name or email). The service turns the texts into numbers and sends them back. Nothing is sent before you agree here.';
+  }
+
+  @override
+  String get meaningConsentHealth =>
+      'These texts may contain health details. By agreeing you give your explicit consent to this transfer. It is separate from every other permission, and saying no changes nothing else.';
+
+  @override
+  String meaningConsentRetention(String recipient) {
+    return '$recipient uses the texts only to make these numbers, for nothing else. It keeps them no longer than it needs to answer and deletes everything it holds for your account within 30 days of your withdrawal. On this phone the numbers are kept only while the app is running.';
+  }
+
+  @override
+  String meaningConsentWithdrawNote(String recipient) {
+    return 'You can withdraw at any time. Search then uses words only, the numbers on this phone are deleted and $recipient is asked to delete what it holds for your account.';
+  }
+
+  @override
+  String get meaningConsentOn => 'Allowed';
+
+  @override
+  String get meaningConsentOff => 'Not allowed';
+
+  @override
+  String get meaningConsentGrant => 'I agree';
+
+  @override
+  String get meaningConsentWithdraw => 'Withdraw';
+
+  @override
+  String get meaningConsentFailed =>
+      'Could not save. Your choice is as it was.';
+
+  @override
+  String meaningConsentForgetPending(String recipient) {
+    return 'Withdrawn. $recipient has not confirmed the deletion yet; LifeOS asks again each time you open this page.';
+  }
 }

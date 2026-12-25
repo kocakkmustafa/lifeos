@@ -78,6 +78,8 @@ const Map<String, List<String>> kLegacyPartKeys = {
     'experiments',
     'import_undo',
     'correction_rules',
+    // L2-190: kişinin dış anlam hizmetine ayrı izni.
+    'meaning_consent',
   ],
   'app_meta#device_marks': [
     'schemaVersion',

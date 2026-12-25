@@ -118,6 +118,7 @@ void main() {
     'correction_rules': {
       'rule-$id': {'id': 'rule-$id', 'owner': 'o', 'kind': 'expense'},
     },
+    'meaning_consent': {'v': 'meaning-v1', 'granted': true, 'at': id},
   };
 
   List<String> ids() => [for (final r in NotificationService.reminders) r.id];
