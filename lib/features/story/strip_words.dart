@@ -533,14 +533,59 @@ class StripWords {
       assetKindId when p is AssetProposal => l.storyAssetThingExists(
         p.name ?? '',
       ),
-      ExpenseKind.kindId ||
-      BodyKind.kindId ||
-      TaskKind.kindId ||
-      RoutineKind.kindId => l.stripAlreadySaved(e.summary),
+      // The stored summary of a movement or a measure is no sentence: the
+      // amount or the measure in the app's words (the day is the card's).
+      ExpenseKind.kindId when p is ExpenseProposal && p.money != null =>
+        l.stripAlreadySaved(formatMoney(p.money!, locale)),
+      BodyKind.kindId when e is BodyRecord => l.stripAlreadySaved(
+        quantity(Quantity(e.entry.value, e.entry.unit)),
+      ),
+      // A task's title and a routine's name are the person's own words.
+      TaskKind.kindId || RoutineKind.kindId when e.summary.trim().isNotEmpty =>
+        l.stripAlreadySaved(e.summary.trim()),
       _ => l.stripAlreadySavedThatDay,
     };
   }
 
   /// False when the kind's writer refuses a second record beside a saved one.
   bool offersKeepBoth(String kindId) => !_oneRecordKinds.contains(kindId);
+
+  /// False when a replace would write only part of what the card shows: a
+  /// thing of the same name takes only a warranty date, so it is not offered
+  /// (kept or left, never half replaced).
+  bool offersReplace(Proposal p) =>
+      !(p is AssetProposal && p.act == AssetAct.thing);
+
+  /// The sentence of a writer's refusal [code] of [p]; null = the strip's
+  /// general refusal line. [existing] is the saved record a replace met.
+  String? refusal(
+    Proposal p,
+    String? code, {
+    ExistingRecord? existing,
+    String? profileCurrency,
+  }) {
+    String name(String key) => switch (p.field(key)?.value) {
+      final String v when v.trim().isNotEmpty => v.trim(),
+      _ => '',
+    };
+    final kept = existing?.currency;
+    return switch ((p.kindId, code)) {
+      (_, 'exists') when _oneRecordKinds.contains(p.kindId) =>
+        existing != null ? this.existing(p, existing) : _exists(p),
+      (financeRuleKind, 'exists') => l.storyFinanceRuleExists,
+      (financeGoalKind, 'currency') when kept != null =>
+        l.storyFinanceGoalCurrencyKept(kept),
+      (subscriptionKind, 'currency') when kept != null =>
+        l.storySubscriptionCurrencyKept(kept),
+      (portfolioKind, 'currency') when profileCurrency != null =>
+        l.storyPortfolioOtherCurrency(profileCurrency),
+      (portfolioKind, 'type') => l.storyPortfolioTypeKept(name('name')),
+      (_, 'currency') => l.stripCurrencyKept,
+      (assetKindId, 'thing') => l.storyAssetNoThing,
+      _ => null,
+    };
+  }
+
+  String _exists(Proposal p) =>
+      existing(p, ExistingRecord(recordId: '', kindId: p.kindId, summary: ''));
 }

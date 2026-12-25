@@ -975,7 +975,8 @@ class AssetEntityDirectory implements EntityDirectory {
 
 // ── Kind ─────────────────────────────────────────────────────────────────
 
-class AssetKind implements StoryKind, KindDuplicates, KindPrepare {
+class AssetKind
+    implements StoryKind, KindDuplicates, KindDaylessTwins, KindPrepare {
   AssetKind({
     AssetStoryPort? port,
     String Function() activeOwner = activeFinanceOwner,

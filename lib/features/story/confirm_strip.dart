@@ -761,10 +761,11 @@ class ConfirmStrip extends ChangeNotifier {
       final it = item(id);
       if (it == null || it.state != StripItemState.open) continue;
       if (it.source != null || isBusy(id)) continue;
-      if (kinds.byId(it.proposal.kindId) is! KindPrepare) continue;
+      final kind = kinds.byId(it.proposal.kindId);
+      if (kind is! KindPrepare && kind is! KindDuplicates) continue;
       final StripItem out;
       try {
-        out = await commit.prepare(it, _clock());
+        out = await commit.prepare(it, _clock(), twins: true);
       } on Object {
         continue;
       }

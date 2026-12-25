@@ -50,16 +50,9 @@ Future<List<StripItem>> mergeIncoming(
       );
       continue;
     }
-    final day = item.proposal.field('day')?.value;
-    ExistingRecord? twin;
-    if (day is String && item.input.ownerRef == ownerRef) {
-      for (final e in await dup.existingOn(ownerRef, day)) {
-        if (dup.same(item.proposal, e)) {
-          twin = e;
-          break;
-        }
-      }
-    }
+    final twin = item.input.ownerRef == ownerRef
+        ? await savedTwin(dup, item.proposal, ownerRef)
+        : null;
     out.add(
       twin == null
           ? item

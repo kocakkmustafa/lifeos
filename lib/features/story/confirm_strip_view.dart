@@ -105,7 +105,16 @@ class StripItemCard extends StatelessWidget {
     final state = strip.savedWithoutAsking(item.itemId)
         ? l.stripSavedWithoutAsking
         : _stateText(l, item);
-    final note = _noteText(l, item.note);
+    final note =
+        (item.note == StripNote.rejected
+            ? words.refusal(
+                item.proposal,
+                item.refusal,
+                existing: item.existing,
+                profileCurrency: item.input.profileCurrency,
+              )
+            : null) ??
+        _noteText(l, item.note);
     final kind = kindName(l, p.kindId, label);
     final title = words.title(p);
     final notes = words.notes(p);
@@ -274,7 +283,8 @@ class StripItemCard extends StatelessWidget {
           (ConflictChoice.keepExisting, l.stripKeepExisting),
           if (words.offersKeepBoth(item.proposal.kindId))
             (ConflictChoice.keepBoth, l.stripKeepBoth),
-          (ConflictChoice.replace, l.stripReplace),
+          if (words.offersReplace(item.proposal))
+            (ConflictChoice.replace, l.stripReplace),
         ])
           ChoiceChip(
             key: ValueKey('strip-conflict-${c.name}-${item.itemId}'),
