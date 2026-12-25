@@ -139,7 +139,12 @@ class PersonProposal extends Proposal {
         final f = card;
         if (f == null) return this;
         final spec = f.spec;
-        final v = spec is EntitySpec ? spec.valueOf(value) : null;
+        // An option of the strip, or a card's own id (a learned rule keeps
+        // the id): only a card among THIS owner's cards for the name.
+        final v = spec is EntitySpec
+            ? spec.valueOf(value) ??
+                  spec.candidates.where((c) => c.id == value).firstOrNull
+            : null;
         return _copy(
           card: SourcedField(
             key: 'card',
