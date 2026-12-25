@@ -18527,7 +18527,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String chatEntryFrom(String area) {
-    return 'Z: $area';
+    return 'Z obszaru: $area';
   }
 
   @override
@@ -18535,18 +18535,17 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get chatEntryExampleHealth =>
-      'Na przykład: spałem 7 godzin, wypiłem 2 litry wody';
+      'Na przykład: 7 godzin snu, 2 litry wody';
 
   @override
-  String get chatEntryExampleFinance => 'Na przykład: wydałem 40 na obiad';
+  String get chatEntryExampleFinance => 'Na przykład: 40 na obiad';
 
   @override
-  String get chatEntryExampleEducation =>
-      'Na przykład: uczyłem się angielskiego 30 minut';
+  String get chatEntryExampleEducation => 'Na przykład: 30 minut angielskiego';
 
   @override
   String get chatEntryExampleLife =>
-      'Na przykład: rano biegałem, w piątek zadzwonić do mamy';
+      'Na przykład: poranny bieg, w piątek zadzwonić do mamy';
 
   @override
   String get chatEntryExampleVehicle =>

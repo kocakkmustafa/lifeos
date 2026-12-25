@@ -18408,7 +18408,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get chatEntryHide => 'छिपाएँ';
 
   @override
-  String get chatEntryExampleHealth => 'उदाहरण: 7 घंटे सोया, 2 लीटर पानी पिया';
+  String get chatEntryExampleHealth => 'उदाहरण: 7 घंटे की नींद, 2 लीटर पानी';
 
   @override
   String get chatEntryExampleFinance => 'उदाहरण: दोपहर के खाने पर 40 खर्च किए';

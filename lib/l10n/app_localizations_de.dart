@@ -18524,7 +18524,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String chatEntryFrom(String area) {
-    return 'Aus $area';
+    return 'Aus dem Bereich $area';
   }
 
   @override

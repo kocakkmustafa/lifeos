@@ -7383,7 +7383,7 @@
   "correctionRulesEraseAsk": "Diese Regel vom Telefon löschen? Was sie geändert hat, bleibt, wie es ist.",
   "correctionRulesLeft": "Seitdem erneut geändert, unverändert gelassen: {count}",
   "correctionLearnWords": "Die Regel gilt für Einträge mit all diesen Wörtern (tippe eins an, um es wegzulassen):",
-  "chatEntryFrom": "Aus {area}",
+  "chatEntryFrom": "Aus dem Bereich {area}",
   "chatEntryHide": "Ausblenden",
   "chatEntryExampleHealth": "Zum Beispiel: 7 Stunden geschlafen, 2 Liter Wasser getrunken",
   "chatEntryExampleFinance": "Zum Beispiel: 40 fürs Mittagessen ausgegeben",

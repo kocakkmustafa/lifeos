@@ -7383,11 +7383,11 @@
   "correctionRulesEraseAsk": "Usunąć tę regułę z telefonu? To, co zmieniła, zostaje bez zmian.",
   "correctionRulesLeft": "Zmienione ponownie od tamtej pory, pozostawione bez zmian: {count}",
   "correctionLearnWords": "Reguła obowiązuje dla wpisów ze wszystkimi tymi słowami (dotknij słowa, aby je pominąć):",
-  "chatEntryFrom": "Z: {area}",
+  "chatEntryFrom": "Z obszaru: {area}",
   "chatEntryHide": "Ukryj",
-  "chatEntryExampleHealth": "Na przykład: spałem 7 godzin, wypiłem 2 litry wody",
-  "chatEntryExampleFinance": "Na przykład: wydałem 40 na obiad",
-  "chatEntryExampleEducation": "Na przykład: uczyłem się angielskiego 30 minut",
-  "chatEntryExampleLife": "Na przykład: rano biegałem, w piątek zadzwonić do mamy",
+  "chatEntryExampleHealth": "Na przykład: 7 godzin snu, 2 litry wody",
+  "chatEntryExampleFinance": "Na przykład: 40 na obiad",
+  "chatEntryExampleEducation": "Na przykład: 30 minut angielskiego",
+  "chatEntryExampleLife": "Na przykład: poranny bieg, w piątek zadzwonić do mamy",
   "chatEntryExampleVehicle": "Na przykład: dziś serwis auta przy 45 000 km"
 }
