@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:lifeos/core/crypto/sync_envelope.dart';
 import 'package:lifeos/core/sync/encrypted_sync_repository.dart';
+import 'package:lifeos/core/sync/sync_record_format.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../support/encrypted_sync_server.dart';
@@ -335,7 +336,13 @@ void main() {
                 return key;
               },
             ),
-            throwsA(isA<EncryptedSyncPageException>()),
+            throwsA(
+              isA<EncryptedSyncPageException>().having(
+                (e) => e.refusal,
+                'refusal (L2-127)',
+                SyncRefusal.notYours,
+              ),
+            ),
           );
           expect(keyLookups, 0);
           expect(requests, hasLength(1));
