@@ -1,7 +1,7 @@
 // L2-085 — a learned value of a kind with a prepare step, in the app's
-// order (chat hook, then the strip's add; no prepare called here): an item
-// whose state a rule changed is read again by the task's prepare, so the
-// card shows what a choose would write. A task closes an open one only by a
+// order (chat hook, then the strip's add; no prepare called here): a rule
+// is applied before the strip merges and prepares, so the card shows what
+// a choose would write. A task closes an open one only by a
 // completion word of the sentence, so a rule alone closes nothing. Invented
 // words.
 import 'package:flutter_test/flutter_test.dart';
@@ -41,8 +41,24 @@ void main() {
 
   String owner() => ownerRefForScope(ScopeService.currentScope());
 
-  /// Saves the open task, keeps the rule raporu -> [state], then sends [text]
-  /// the way the chat does.
+  /// Sends [text] the way the chat does.
+  Future<void> send(ConfirmStrip s, String text, {String id = 'in-2'}) =>
+      confirmStripHook(
+        strip: s,
+        ownerRefNow: owner,
+        inputOf: (x, o) => typedStoryInput(
+          x,
+          o,
+          appLanguage: 'tr',
+          profileCurrency: 'TRY',
+          now: h.now,
+          inputId: id,
+        ),
+        clock: () => h.now,
+      )(routeMessage(text, appLanguage: 'tr'), text);
+
+  /// Saves the open task, keeps the rule raporu -> [state], then sends
+  /// [text].
   Future<ConfirmStrip> sendWithRule(String state, String text) async {
     final first = h.items(kinds, 'bugün raporu yaz', id: 'in-1').single;
     final saved = await h
@@ -69,19 +85,7 @@ void main() {
       kinds: kinds,
       clock: () => h.now,
     );
-    await confirmStripHook(
-      strip: s,
-      ownerRefNow: owner,
-      inputOf: (x, o) => typedStoryInput(
-        x,
-        o,
-        appLanguage: 'tr',
-        profileCurrency: 'TRY',
-        now: h.now,
-        inputId: 'in-2',
-      ),
-      clock: () => h.now,
-    )(routeMessage(text, appLanguage: 'tr'), text);
+    await send(s, text);
     return s;
   }
 
@@ -95,8 +99,8 @@ void main() {
   });
 
   test('a rule that makes a task done without a completion word closes '
-      'nothing, on the card and at the choose, and is read again: it is '
-      'no longer the saved open task', () async {
+      'nothing, on the card and at the choose, and is not taken for the '
+      'saved open task', () async {
     final s = await sendWithRule('storyTaskStateDone', 'bugün raporu yaz');
     final it = s.itemsOf(a).single;
     final p = it.proposal as TaskProposal;
@@ -110,6 +114,12 @@ void main() {
       isNull,
       reason: 'the choose reads the same: the card promised nothing else',
     );
+  });
+
+  test('the same sentence twice with a rule stays one item', () async {
+    final s = await sendWithRule('storyTaskStateDone', 'bugün raporu yaz');
+    await send(s, 'bugün raporu yaz', id: 'in-3');
+    expect(s.itemsOf(a), hasLength(1));
   });
 
   test('a rule that says what the sentence says keeps the close', () async {

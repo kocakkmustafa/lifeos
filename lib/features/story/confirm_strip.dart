@@ -44,6 +44,14 @@ typedef StripMerge =
       required DateTime now,
     });
 
+/// L2-085: items with their owner's learned values, only in the fields
+/// [made] names (item id to field keys).
+typedef StripLearn =
+    Future<List<StripItem>> Function(
+      List<StripItem> items,
+      Map<String, Set<String>> made,
+    );
+
 class ConfirmStrip extends ChangeNotifier {
   ConfirmStrip({
     required this.commit,
@@ -224,6 +232,7 @@ class ConfirmStrip extends ChangeNotifier {
 
   /// L2-057: nothing of a temporary chat's input enters the log.
   void _keepItem(String event, StripItem it, [Map<String, Object?>? data]) {
+    _answered.add(it.itemId);
     if (it.input.temporary) return;
     _keep(event, _ownerOf(it), {'id': it.itemId, ...?data});
   }
@@ -394,6 +403,9 @@ class ConfirmStrip extends ChangeNotifier {
   }
 
   final Set<String> _busy = {};
+
+  /// Items the person answered (fixed, switched, split, chose for).
+  final Set<String> _answered = {};
   List<SourceStatus> _header = const [];
 
   /// Every item in the order it came, of every owner (the view shows only
@@ -437,7 +449,7 @@ class ConfirmStrip extends ChangeNotifier {
     List<StripItem> incoming, {
     required String ownerRef,
     StoryReading reading = StoryReading.unknown,
-    Future<List<StripItem>> Function(List<StripItem> fresh)? afterPrepare,
+    StripLearn? afterPrepare,
   }) async {
     final known = {for (final i in _items) i.itemId};
     final before = {for (final i in _items) i.itemId: i};
@@ -452,15 +464,12 @@ class ConfirmStrip extends ChangeNotifier {
         if (!identical(before[i.itemId], i)) i.itemId,
     ]);
     // Only this add's own new items of this owner (an add running at the
-    // same time keeps its items to itself).
-    final mine = {
+    // same time keeps its items to itself), with the fields they came with.
+    await _learnOnce(afterPrepare, {
       for (final i in incoming)
-        if (_ownerOf(i) == ownerRef) i.itemId,
-    };
-    await _learnOnce(afterPrepare, [
-      for (final i in _items)
-        if (!known.contains(i.itemId) && mine.contains(i.itemId)) i.itemId,
-    ]);
+        if (_ownerOf(i) == ownerRef && !known.contains(i.itemId))
+          i.itemId: {for (final f in i.proposal.fields) f.key},
+    });
     final unmerged = r.apart;
     if (held) return;
     await _saveWithoutAsking(
@@ -816,24 +825,34 @@ class ConfirmStrip extends ChangeNotifier {
     }
   }
 
-  /// L2-085: the learned values of the new items [itemIds], once, after
-  /// their first prepare. An item the person changed meanwhile, or one being
-  /// saved, stays as it is; a failure leaves every item as it was.
+  /// L2-085: the learned values of the fields the first prepare made (the
+  /// person's card), once. [cameWith]: this add's new items with the fields
+  /// they had before; those took their rules before the merge. An item the
+  /// person answered since it is shown, or one being saved, stays as it is;
+  /// a failure leaves every item as it was.
   Future<void> _learnOnce(
-    Future<List<StripItem>> Function(List<StripItem>)? learn,
-    List<String> itemIds,
+    StripLearn? learn,
+    Map<String, Set<String>> cameWith,
   ) async {
-    if (learn == null || itemIds.isEmpty) return;
-    final now = [
-      for (final id in itemIds)
-        if (item(id) case final it?
-            when it.state == StripItemState.open && !isBusy(id))
-          it,
-    ];
+    if (learn == null) return;
+    final now = <StripItem>[];
+    final made = <String, Set<String>>{};
+    for (final MapEntry(key: id, value: had) in cameWith.entries) {
+      final it = item(id);
+      if (it == null || it.state != StripItemState.open) continue;
+      if (isBusy(id) || _answered.contains(id)) continue;
+      final fresh = {
+        for (final f in it.proposal.fields)
+          if (!had.contains(f.key)) f.key,
+      };
+      if (fresh.isEmpty) continue;
+      now.add(it);
+      made[id] = fresh;
+    }
     if (now.isEmpty) return;
     final List<StripItem> out;
     try {
-      out = await learn(now);
+      out = await learn(now, made);
     } on Object {
       return;
     }
@@ -846,10 +865,9 @@ class ConfirmStrip extends ChangeNotifier {
       _replace(out[k]);
       changed.add(id);
     }
-    // A learned value can change what the kind reads (the task a 'done'
-    // closes, the saved twin): read again with it, so the card shows what
-    // a choose would write. Learned values are confirmed; the prepare
-    // keeps them.
+    // A learned value can change what the kind reads (the saved twin): read
+    // again with it, so the card shows what a choose would write. Learned
+    // values are confirmed; the prepare keeps them.
     await _prepare(changed);
   }
 

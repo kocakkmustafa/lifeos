@@ -10,7 +10,6 @@ library;
 import 'package:lifeos/application/story/correction_learning.dart';
 import 'package:lifeos/application/story/story_commit.dart';
 import 'package:lifeos/application/story/story_kinds.dart';
-import 'package:lifeos/domain/story/story_kind.dart' show KindPrepare;
 import 'package:lifeos/domain/story/story_origin.dart' show originRefOf;
 import 'package:lifeos/domain/story/story_pipeline.dart';
 import 'package:lifeos/domain/story/story_types.dart';
@@ -25,10 +24,9 @@ bool _same(Object? a, Object? b) =>
 /// [items] with the learned values of [ownerRef]'s rules. A failure leaves
 /// an item as it was (the person sees and fixes what was said).
 ///
-/// [prepared]: which items take their rules in this call. A kind with a
-/// prepare step builds some fields only there (the person's card), so its
-/// items take their rules once, right after the strip's first prepare
-/// (`true`); the others take them before the strip (`false`); `null` = all.
+/// [onlyFields] (item id to field keys): only these fields take a rule in
+/// this call, for the ones a kind's prepare step made after the first call
+/// (the person's card); `null` = every field.
 Future<List<StripItem>> learnedStripItems(
   List<StripItem> items, {
   required String ownerRef,
@@ -37,7 +35,7 @@ Future<List<StripItem>> learnedStripItems(
   required DateTime now,
   StoryKinds? kinds,
   CorrectionLearning? learning,
-  bool? prepared,
+  Map<String, Set<String>>? onlyFields,
 }) async {
   if (!correctionLearningOn || items.isEmpty) return items;
   final l =
@@ -51,9 +49,8 @@ Future<List<StripItem>> learnedStripItems(
   for (final item in items) {
     var it = item;
     try {
-      final hasPrepare =
-          (kinds ?? commit.kinds).byId(item.proposal.kindId) is KindPrepare;
-      if ((prepared == null || prepared == hasPrepare) &&
+      final only = onlyFields?[item.itemId] ?? const <String>{};
+      if ((onlyFields == null || only.isNotEmpty) &&
           item.source == null &&
           item.input.ownerRef == ownerRef &&
           item.state == StripItemState.open &&
@@ -63,6 +60,7 @@ Future<List<StripItem>> learnedStripItems(
         final adjusted = await l.adjust(ownerRef, p, originRefOf(item).words);
         if (!identical(adjusted, p)) {
           for (final f in adjusted.fields) {
+            if (onlyFields != null && !only.contains(f.key)) continue;
             if (_same(p.field(f.key)?.value, f.value)) continue;
             it = commit.fix(it, f.key, f.value, now);
           }

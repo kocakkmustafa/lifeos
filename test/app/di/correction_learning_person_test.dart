@@ -20,7 +20,6 @@ import 'package:lifeos/domain/routing/message_router.dart';
 import 'package:lifeos/features/brain/data/people_store.dart';
 import 'package:lifeos/features/story/confirm_strip.dart';
 import 'package:lifeos/features/story/confirm_strip_hook.dart';
-import 'package:lifeos/shared/widgets/story_origin_line.dart';
 import 'package:lifeos/shared/widgets/correction_learning_ui.dart'
     show debugCorrectionLearningOn;
 import 'package:shared_preferences/shared_preferences.dart';
@@ -85,17 +84,21 @@ void main() {
     ),
   );
 
-  /// The item of [text] as the strip shows it: prepared, then the rules.
   /// The item of [text] in the app's order: the chat hook (rules), then
   /// the strip's add (its prepare reads the cards). The test calls no
   /// prepare itself.
   late ConfirmStrip last;
-  Future<StripItem> next(String text, {String id = 'in-9'}) async {
+  Future<StripItem> next(
+    String text, {
+    String id = 'in-9',
+    void Function(ConfirmStrip s)? onChange,
+  }) async {
     final s = last = ConfirmStrip(
       commit: h.commit(kinds),
       kinds: kinds,
       clock: () => h.now,
     );
+    if (onChange != null) s.addListener(() => onChange(s));
     await confirmStripHook(
       strip: s,
       ownerRefNow: owner,
@@ -109,7 +112,7 @@ void main() {
       ),
       clock: () => h.now,
     )(routeMessage(text, appLanguage: 'tr'), text);
-    return s.itemsOf(a).single;
+    return s.itemsOf(a).first;
   }
 
   Object? cardOf(StripItem it) => (it.proposal as PersonProposal).cardValue;
@@ -185,6 +188,37 @@ void main() {
         "Ayşe'yle kahve içtim",
       );
       expect(cards.firstWhere((c) => c.id == 'c2').mentions, hasLength(1));
+    });
+
+    test('a card the person picks while another item is still being read '
+        'stays theirs: the rule comes too late', () async {
+      await putCard('user-a', 'c1', 'Ayşe');
+      await putCard('user-a', 'c2', 'Ayşe');
+      await putCard('user-a', 'z1', 'Zeynep');
+      await rule('c2');
+      var picked = false;
+      final it = await next(
+        "Ayşe'yle kahve içtim. Zeynep'le yürüdük.",
+        onChange: (s) {
+          final first = s.itemsOf(a).first;
+          final card = (first.proposal as PersonProposal).card;
+          if (picked || card == null) return;
+          picked = true;
+          expect(card.value, isNull, reason: 'no rule was applied yet');
+          s.fix(
+            first.itemId,
+            'card',
+            entityOptionOf(
+              (card.spec as EntitySpec).candidates.firstWhere(
+                (c) => c.id == 'c1',
+              ),
+            ),
+          );
+        },
+      );
+      expect(last.itemsOf(a), hasLength(2));
+      expect(picked, isTrue);
+      expect((cardOf(it)! as EntityRef).id, 'c1');
     });
 
     test('a withdrawn rule is not used', () async {
