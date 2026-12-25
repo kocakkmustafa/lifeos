@@ -185,8 +185,8 @@ String _buildTable(
     ..writeln('## Notes on the sets')
     ..writeln()
     ..writeln(
-      '- v1 (tr, en) stays as measured with its three debatable '
-      'expectations: a future deposit expects nothing (v2: a task), a '
+      '- v1 (tr, en) stays as measured with two of its three debatable '
+      'expectations (the third, the daily plan, reads the same in both): a future deposit expects nothing (v2: a task), a '
       'correction ("not 6") expects an expense (v2: nothing new). So '
       '`expense | mixed` and `task | mixed` of tr and en are not read with the '
       'same rule as the twelve other languages.',
@@ -195,7 +195,7 @@ String _buildTable(
       '- v2 settles them: the future deposit is a task, a correction '
       'proposes nothing new, and a sentence that calls itself a "plan" with a '
       'target is a tracker_plan while a repeated habit without that word '
-      'is a routine. The `life_plan-2` samples ("study plan: learn Italian") '
+      'is a routine. The `life_plan-2` samples ("study plan: learn a language") '
       'use the word plan too, so a tracker_plan reading of them is arguable; '
       'they stay as written (frozen) and count as failures where it happens.',
     )
@@ -207,7 +207,7 @@ String _buildTable(
       'speaker.',
     )
     ..writeln(
-      '- The 95 % intervals treat every proposal as independent; proposals '
+      '- The 95 % intervals of the precision table treat every proposal as independent; proposals '
       'of one sentence are not, so the true range may be wider.',
     )
     ..writeln(
