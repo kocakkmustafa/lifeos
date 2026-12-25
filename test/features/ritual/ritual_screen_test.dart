@@ -125,12 +125,13 @@ void main() {
         ritualAreasProvider.overrideWith((ref) async => inUse),
         ritualHealthAllowedProvider.overrideWithValue((_) => healthAllowed),
         ritualStripProvider.overrideWithValue(
-          (owner) => buildStoryStrip(
+          (owner, clock) => buildStoryStrip(
             activeOwner: owner,
             kinds: StoryKinds.forTest([ExpenseKind()]),
             isUndone: (j) async => (await h.db.select(h.db.writeJournals).get())
                 .any((r) => r.undoOf == j && r.status == 'applied'),
             askFirst: (_) async => true,
+            clock: clock,
           ),
         ),
         currencyCodeProvider.overrideWith((ref) async => 'USD'),
@@ -374,29 +375,31 @@ void main() {
 
   ritualTest('a time zone change back over midnight keeps the ritual day; '
       'after 6 hours nothing is taken', (t) async {
-    now = DateTime(2026, 12, 25, 4, 30);
+    // Years ahead of any wall clock: a check at save that read the wall
+    // would take the ritual's day for a future one.
+    now = DateTime(2030, 1, 1, 4, 30);
     final app = await pump(t);
     await openFromCard(t, app);
     expect(app.top, '/ritual/morning');
     // The phone moves west: its local time is the evening before.
-    now = DateTime(2026, 12, 24, 23, 50);
+    now = DateTime(2029, 12, 31, 23, 50);
     await settle(t);
     await answer(t, _spent);
     await tap(t, saveButton());
     final port = ExpenseMovementPorts.current!;
-    expect(await real(t, () => port.spend(_a, '2026-12-25', TotalPeriod.day)), {
+    expect(await real(t, () => port.spend(_a, '2030-01-01', TotalPeriod.day)), {
       'USD': 25000,
     });
     expect(
-      await real(t, () => port.spend(_a, '2026-12-24', TotalPeriod.day)),
+      await real(t, () => port.spend(_a, '2029-12-31', TotalPeriod.day)),
       isEmpty,
     );
 
-    now = DateTime(2026, 12, 25, 10, 31);
+    now = DateTime(2030, 1, 1, 10, 31);
     await answer(t, 'bugün kitap okumak');
     expect(find.byKey(const ValueKey('ritual-ended')), findsOneWidget);
     expect(await real(t, journalRows), 1);
-    expect(await real(t, () => ledger.answered(_a, DateTime(2026, 12, 25))), {
+    expect(await real(t, () => ledger.answered(_a, DateTime(2030, 1, 1))), {
       RitualQuestion.spend,
     });
     return app;
@@ -451,6 +454,57 @@ void main() {
     await reread(t, app);
     expect(card, findsOneWidget);
     expect(find.byKey(const ValueKey('ritual-card-continue')), findsOneWidget);
+    return app;
+  });
+
+  ritualTest('off and on again after a skipped question asks only what is '
+      'left, from its first; a second open of the one action stacks no '
+      'second ritual', (t) async {
+    now = DateTime(2026, 12, 24, 8);
+    final app = await pump(t);
+    await openFromCard(t, app);
+    await tap(t, find.byKey(const ValueKey('ritual-skip')));
+    expect(
+      find.byKey(const ValueKey('ritual-question-intention')),
+      findsOneWidget,
+    );
+    await tap(t, find.byKey(const ValueKey('ritual-switch')));
+    expect(find.byKey(const ValueKey('ritual-off')), findsOneWidget);
+    await tap(t, find.byKey(const ValueKey('ritual-switch')));
+    await loaded(t);
+    expect(t.takeException(), isNull);
+    expect(
+      find.byKey(const ValueKey('ritual-question-intention')),
+      findsOneWidget,
+    );
+    expect(find.text('Soru 1 / 1'), findsOneWidget);
+    openChatEntry(
+      app.container,
+      app.router,
+      const ChatEntryRequest(origin: ChatEntryOrigin.ritual, ritual: 'morning'),
+      launch: false,
+    );
+    await settle(t);
+    final stacked = app.router.routerDelegate.currentConfiguration.matches
+        .where((m) => m.matchedLocation.startsWith('/ritual/'));
+    expect(stacked, hasLength(1));
+    return app;
+  });
+
+  ritualTest('after an owner change while open, skip, not today and the '
+      'switch mark nothing of the first owner', (t) async {
+    now = DateTime(2026, 12, 24, 8);
+    final app = await pump(t);
+    await openFromCard(t, app);
+    ScopeService.setCurrentUserId('user-b');
+    await tap(t, find.byKey(const ValueKey('ritual-skip')));
+    expect(find.byKey(const ValueKey('ritual-other-owner')), findsOneWidget);
+    expect(
+      await real(t, () => ledger.answered(_a, DateTime(2026, 12, 24))),
+      isEmpty,
+    );
+    expect(await real(t, () => ledger.isOff(_a)), isFalse);
+    ScopeService.setCurrentUserId('user-a');
     return app;
   });
 

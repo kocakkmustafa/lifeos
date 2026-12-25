@@ -138,7 +138,12 @@ Future<void> _openRitual(
     }
   }
   if (launch) router.go('/today');
-  if (slot != null && due == slot) {
+  // A ritual already on top (a second tap while the first opened) is not
+  // stacked twice: the lower one would ask its questions again.
+  final top = router.routerDelegate.currentConfiguration.matches;
+  final open =
+      top.isNotEmpty && top.last.matchedLocation.startsWith('/ritual/');
+  if (slot != null && due == slot && !open) {
     unawaited(router.push<void>('/ritual/${slot.name}'));
   }
 }

@@ -16,6 +16,10 @@ import 'package:lifeos/features/routines/routines_list_screen.dart'
 const int kRitualAreaDays = 30;
 
 /// The areas in use at [now] (local).
+/// How far back the wall-clock reads of [ritualAreasInUse] go before its
+/// own window is applied (a passed-in day far from the wall still fits).
+const int kRitualAreaReadDays = 400;
+
 Future<Set<RitualArea>> ritualAreasInUse(Ref ref, DateTime now) async {
   bool safe(bool Function() read) {
     try {
@@ -30,20 +34,29 @@ Future<Set<RitualArea>> ritualAreasInUse(Ref ref, DateTime now) async {
       f.then((v) => v.isNotEmpty, onError: (Object _) => false);
   final routines = any(ref.watch(activeRoutinesProvider.future));
   final assets = any(ref.watch(assetsListProvider.future));
+  final today = ritualDay(now);
   final cutoff = ritualDateKey(
-    ritualDay(now).subtract(const Duration(days: kRitualAreaDays)),
+    DateTime(today.year, today.month, today.day - kRitualAreaDays),
   );
+  final todayKey = ritualDateKey(today);
+  // The stores cut by the wall clock; the window here is the passed-in day's
+  // (a wide read, then the ritual's own dates).
+  bool inWindow(List<Map<String, dynamic>> rows) => rows.any((e) {
+    final k = e['dateKey'] as String? ?? '';
+    return k.compareTo(cutoff) >= 0 && k.compareTo(todayKey) <= 0;
+  });
   final health = safe(
-    () => HiveService.readRecentHealthEntries(kRitualAreaDays).isNotEmpty,
+    () => inWindow(HiveService.readRecentHealthEntries(kRitualAreaReadDays)),
   );
   final education = safe(
-    () => HiveService.readRecentEducationEntries(kRitualAreaDays).isNotEmpty,
+    () => inWindow(HiveService.readRecentEducationEntries(kRitualAreaReadDays)),
   );
   final finance = safe(() {
     final repo = ref.read(financeRepoProvider);
     if (repo.listAssets().isNotEmpty) return true;
     for (var i = 0; i <= kRitualAreaDays; i++) {
-      final day = ritualDay(now).subtract(Duration(days: i));
+      // Calendar days, not 24 hours: a clock change keeps every date.
+      final day = DateTime(today.year, today.month, today.day - i);
       if (repo.listEntriesByDate(day).isNotEmpty) return true;
     }
     return false;

@@ -3,8 +3,8 @@
 /// store; the caller passes the local time it read.
 library;
 
-/// The app's five areas, in its own order; the feature maps them from its
-/// design tokens (the domain imports no screen code).
+/// The app's five areas, in the app's order; the feature finds which are in
+/// use (the domain imports no screen code).
 enum RitualArea { health, finance, education, life, vehicle }
 
 /// Stored and linked as 'morning' / 'evening'.

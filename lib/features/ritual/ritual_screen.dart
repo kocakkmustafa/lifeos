@@ -24,12 +24,15 @@ import 'package:lifeos/shared/design/life_kit.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 import 'package:lifeos/shared/widgets/ai_safety.dart';
 
-/// Makes the confirm strip of one ritual; tests pass a strip with the kinds
-/// and the commit of the real gate.
+/// Makes the confirm strip of one ritual on the ritual's clock (its checks
+/// at save, such as "not a future day", read the answer's moment, not the
+/// wall); tests pass a strip with the kinds and the commit of the real gate.
 final ritualStripProvider =
-    Provider<ConfirmStrip Function(String Function() owner)>(
+    Provider<
+      ConfirmStrip Function(String Function() owner, DateTime Function() clock)
+    >(
       (_) =>
-          (owner) => buildStoryStrip(activeOwner: owner),
+          (owner, clock) => buildStoryStrip(activeOwner: owner, clock: clock),
     );
 
 enum _Phase { loading, asking, done, settled, skipped, off, ended, otherOwner }
@@ -59,6 +62,14 @@ class _RitualScreenState extends ConsumerState<RitualScreen> {
 
   DateTime get _day => ritualDay(_openedAt);
 
+  /// The strip's moment: the same as an answer's (now on the ritual's date,
+  /// else the opening), so a day of the ritual is never taken for a future
+  /// or a past one.
+  DateTime _stripNow() {
+    final now = _clock();
+    return ritualAnswerMoment(_openedAt, now) ?? now;
+  }
+
   @override
   void initState() {
     super.initState();
@@ -67,7 +78,7 @@ class _RitualScreenState extends ConsumerState<RitualScreen> {
     _ledger = ref.read(ritualLedgerProvider);
     _owner = _ownerNow();
     _openedAt = _clock();
-    _strip = ref.read(ritualStripProvider)(_ownerNow);
+    _strip = ref.read(ritualStripProvider)(_ownerNow, _stripNow);
     unawaited(_load());
   }
 
@@ -119,7 +130,10 @@ class _RitualScreenState extends ConsumerState<RitualScreen> {
         await _mark(RitualDayStatus.finished);
         return _set(_Phase.settled);
       }
+      // A new list (after off and on again): from its first question.
       _questions = questions;
+      _index = 0;
+      _nothingTaken = false;
       await _mark(RitualDayStatus.started);
       _set(_Phase.asking);
     } on Object {
@@ -183,15 +197,16 @@ class _RitualScreenState extends ConsumerState<RitualScreen> {
   Future<void> _send() async {
     final text = _ctrl.text.trim();
     if (text.isEmpty || _busy || _phase != _Phase.asking) return;
-    final moment = _answerMoment();
-    if (moment == null) return;
-    // Safety first, as in the chat: nothing of the sentence is kept.
+    // Safety first, as in the chat, before any other check: nothing of the
+    // sentence is kept.
     if (looksLikeCrisis(text)) {
       _ctrl.clear();
       FocusScope.of(context).unfocus();
       await showCrisisSupport(context);
       return;
     }
+    final moment = _answerMoment();
+    if (moment == null) return;
     final q = _questions[_index];
     final language = Localizations.localeOf(context).languageCode;
     setState(() => _busy = true);
@@ -229,18 +244,29 @@ class _RitualScreenState extends ConsumerState<RitualScreen> {
 
   Future<void> _skip() async {
     if (_busy || _phase != _Phase.asking) return;
+    // Another owner or a ritual open too long marks nothing.
+    if (_answerMoment() == null) return;
+    setState(() => _busy = true);
     _nothingTaken = false;
     await _settle(_questions[_index]);
+    if (!mounted) return;
+    setState(() => _busy = false);
     await _next();
   }
 
   Future<void> _notToday() async {
     if (_busy || _phase != _Phase.asking) return;
+    if (_answerMoment() == null) return;
+    setState(() => _busy = true);
     await _mark(RitualDayStatus.skipped);
+    if (!mounted) return;
+    _busy = false;
     _set(_Phase.skipped);
   }
 
   Future<void> _setOff(bool off) async {
+    // Only the owner who opened it switches their ritual off or on.
+    if (_ownerNow() != _owner) return _set(_Phase.otherOwner);
     try {
       await _ledger.setOff(_owner, off);
     } on Object {
@@ -274,7 +300,7 @@ class _RitualScreenState extends ConsumerState<RitualScreen> {
     final morning = widget.slot == RitualSlot.morning;
     final otherDay = ritualDateKey(_clock()) != ritualDateKey(_openedAt);
     final children = <Widget>[
-      if (otherDay && _phase == _Phase.asking)
+      if (otherDay && (_phase == _Phase.asking || _phase == _Phase.done))
         Padding(
           padding: const EdgeInsets.only(bottom: 12),
           child: Text(
