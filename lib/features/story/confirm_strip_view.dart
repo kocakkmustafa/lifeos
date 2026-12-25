@@ -126,14 +126,20 @@ class StripItemCard extends StatelessWidget {
           _valueText(words, f) ?? l.stripAsked,
         ),
     ];
+    // A field whose source is missing says only that, not also 'missing'.
+    final noSource = {
+      for (final pr in item.problems)
+        if (pr.code == 'no_source') pr.key,
+    };
     final problems = [
       for (final pr in item.problems)
-        words.problem(
-          p.kindId,
-          pr,
-          proposal: p,
-          profileCurrency: item.input.profileCurrency,
-        ),
+        if (!(pr.code == 'missing' && noSource.contains(pr.key)))
+          words.problem(
+            p.kindId,
+            pr,
+            proposal: p,
+            profileCurrency: item.input.profileCurrency,
+          ),
     ];
     // A screen reader reads the card as one sentence first; the fields stay
     // their own buttons (fix) after it.
@@ -627,7 +633,16 @@ class _StripFieldDialogState extends State<StripFieldDialog> {
                 isExpanded: true,
                 items: [
                   for (final u in spec.units)
-                    DropdownMenuItem(value: u, child: Text(u)),
+                    DropdownMenuItem(
+                      value: u,
+                      // The unit in words, with the number typed (or one).
+                      child: Text(
+                        StripWords(
+                          l,
+                          l.localeName,
+                        ).quantity(Quantity(numberOf(_text.text) ?? 1, u)),
+                      ),
+                    ),
                 ],
                 onChanged: (u) => setState(() => _unit = u),
               ),

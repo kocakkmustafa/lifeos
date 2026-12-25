@@ -246,7 +246,7 @@ final class EntitySpec extends ChoiceSpec {
   EntitySpec(this.candidates)
     : super([for (final c in candidates) entityOptionOf(c), noEntityOption]);
 
-  /// What the strip offers on a clash (two or more); empty otherwise.
+  /// What the strip offers: the clash (two or more) or the one linked.
   final List<EntityRef> candidates;
 
   /// The candidate or [NoEntity] an option stands for; null when unknown.

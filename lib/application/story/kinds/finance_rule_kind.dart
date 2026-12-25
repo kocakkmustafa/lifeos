@@ -674,7 +674,13 @@ class FinanceRuleKind implements StoryKind, KindPrepare {
   @override
   List<FieldProblem> validate(Proposal p, StoryContext ctx) =>
       p is FinanceRuleProposal
-      ? financeRuleProblems(p)
+      ? [
+          ...financeRuleProblems(p),
+          // No movements to look at: the preview cannot come, so the card
+          // says why (the strip shows this one instead of 'missing').
+          if (rows == null && !p.previewCurrent)
+            const FieldProblem('preview', 'no_source'),
+        ]
       : const [FieldProblem('kind', 'other')];
 
   @override

@@ -21,6 +21,7 @@ import 'package:lifeos/domain/story/story_kind.dart';
 import 'package:lifeos/domain/story/story_types.dart';
 import 'package:lifeos/features/story/confirm_strip.dart';
 import 'package:lifeos/features/story/confirm_strip_hook.dart';
+import 'package:lifeos/features/story/confirm_strip_view.dart';
 import 'package:lifeos/features/story/story_surface.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 
@@ -90,6 +91,21 @@ class _People implements EntityDirectory {
   Future<List<EntityRef>> entitiesOf(String ownerRef) async => const [
     EntityRef(kind: EntityKind.person, id: 'p2', label: 'Ali'),
     EntityRef(kind: EntityKind.account, id: 'a1', label: 'Ali'),
+  ];
+}
+
+class _TwoAli implements EntityDirectory {
+  @override
+  Future<List<EntityRef>> entitiesOf(String ownerRef) async => const [
+    EntityRef(kind: EntityKind.person, id: 'p1', label: 'Ali'),
+    EntityRef(kind: EntityKind.person, id: 'p2', label: 'Ali'),
+  ];
+}
+
+class _OneAli implements EntityDirectory {
+  @override
+  Future<List<EntityRef>> entitiesOf(String ownerRef) async => const [
+    EntityRef(kind: EntityKind.person, id: 'p1', label: 'Ali'),
   ];
 }
 
@@ -245,7 +261,8 @@ void main() {
         FinanceRuleKind(store: _RuleStore()),
       ], lang: 'de');
       await say(t, 'always put Tesco under groceries', 'en');
-      expect(texts(t), contains(l.storyFinanceRuleNoPreview)); // words
+      expect(texts(t), contains(l.storyFinanceRuleNoMovements)); // words
+      expect(texts(t), isNot(contains(l.storyFinanceRuleNoPreview)));
       readsWords(t);
     },
   );
@@ -318,6 +335,65 @@ void main() {
     await t.tap(find.byKey(const ValueKey('strip-field-done')));
     await t.pumpAndSettle();
     expect(texts(t), contains('Ali · ${l.stripEntityKindAccount}'));
+    readsWords(t);
+  });
+
+  testWidgets('L2-063: two of the same name and kind are told apart', (
+    t,
+  ) async {
+    final l = await show(t, [ExpenseKind(entities: _TwoAli())], lang: 'en');
+    await say(t, 'dün Ali ile 120 TL harcadım', 'tr');
+    await t.tap(find.text('${l.stripFieldEntity}:'));
+    await t.pumpAndSettle();
+    final kind = l.stripEntityKindPerson;
+    expect(find.text('Ali · $kind 1'), findsOneWidget);
+    expect(find.text('Ali · $kind 2'), findsOneWidget);
+    expect(find.text('Ali · $kind'), findsNothing);
+    readsWords(t);
+  });
+
+  testWidgets('L2-063: the one linked name can be fixed to itself or none', (
+    t,
+  ) async {
+    final l = await show(t, [ExpenseKind(entities: _OneAli())], lang: 'en');
+    await say(t, 'dün Ali ile 120 TL harcadım', 'tr');
+    expect(texts(t), contains('Ali'));
+    await t.tap(find.text('${l.stripFieldEntity}:'));
+    await t.pumpAndSettle();
+    expect(find.byType(AlertDialog), findsOneWidget);
+    final inDialog = find.descendant(
+      of: find.byType(AlertDialog),
+      matching: find.text('Ali'),
+    );
+    expect(inDialog, findsOneWidget);
+    expect(find.text(l.stripEntityNone), findsOneWidget);
+    readsWords(t);
+  });
+
+  testWidgets('a unit to choose reads in words, never its id', (t) async {
+    final l = lookupAppLocalizations(const Locale('de'));
+    await t.pumpWidget(
+      MaterialApp(
+        locale: const Locale('de'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: const Scaffold(
+          body: StripFieldDialog(
+            field: SourcedField(
+              key: 'value',
+              spec: QuantitySpec(['percent', 'bpm']),
+              value: Quantity(2, 'percent'),
+            ),
+            name: 'x',
+          ),
+        ),
+      ),
+    );
+    await t.tap(find.byKey(const ValueKey('strip-field-unit')));
+    await t.pumpAndSettle();
+    expect(find.text('percent'), findsNothing);
+    expect(find.text('bpm'), findsNothing);
+    expect(find.text(l.stripUnitBpm('2')), findsWidgets);
     readsWords(t);
   });
 

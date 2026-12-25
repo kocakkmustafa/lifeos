@@ -251,6 +251,19 @@ class StripWords {
       EntityKind.place => l.stripEntityKindPlace,
       EntityKind.thing => l.stripEntityKindThing,
     };
+    // Same name and same kind: told apart by their place in the list.
+    final twins = [
+      for (final o in among)
+        if (o.kind == e.kind &&
+            o.label.trim().toLowerCase() == e.label.trim().toLowerCase())
+          o,
+    ];
+    if (twins.length > 1 && twins.contains(e)) {
+      final n = NumberFormat.decimalPattern(
+        locale,
+      ).format(twins.indexOf(e) + 1);
+      return '${e.label} · $kind $n';
+    }
     return '${e.label} · $kind';
   }
 
@@ -366,6 +379,8 @@ class StripWords {
           (financeRuleKind, 'pattern', 'exists') => l.storyFinanceRuleExists,
           (financeRuleKind, 'preview', 'missing') =>
             l.storyFinanceRuleNoPreview,
+          (financeRuleKind, 'preview', 'no_source') =>
+            l.storyFinanceRuleNoMovements,
           (budgetKind, 'period', 'unsupported') => l.storyBudgetMonthOnly,
           (_, _, 'moodRange') => l.stripProblemMoodRange,
           (_, 'lower', 'order') => l.stripProblemPressureOrder,
