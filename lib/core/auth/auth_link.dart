@@ -27,6 +27,20 @@ const String kAuthLinkRefusedPath = '/lifeos/link-refused';
 const String kAuthLinkAppScheme = 'io.supabase.lifeos';
 const String kAuthLinkAppHost = 'login-callback';
 
+/// L2-167: the authorization endpoint of external access. A client sends the
+/// person here with its request; the app's approval screen answers it. Same
+/// host and prefix as the verified links, so no new link set-up is needed.
+const String kMcpAuthorizeLinkPath = '/lifeos/auth/mcp/authorize';
+
+/// L2-167: is [uri] the approval link (our host exactly, or the bare path the
+/// system hands over)? Only the address is checked; the request is checked by
+/// the approval screen.
+bool isMcpAuthorizeLink(Uri uri) {
+  if (uri.path != kMcpAuthorizeLinkPath || uri.hasFragment) return false;
+  if (!uri.hasScheme && !uri.hasAuthority) return true;
+  return _isAuthLinkOrigin(uri);
+}
+
 /// `token_hash` için üst uzunluk sınırı.
 const int kAuthLinkMaxTokenHashLength = 512;
 

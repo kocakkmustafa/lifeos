@@ -24699,6 +24699,114 @@ abstract class AppLocalizations {
   /// **'The connection server is not ready yet.'**
   String get mcpUnavailable;
 
+  /// No description provided for @mcpApproveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Access request'**
+  String get mcpApproveTitle;
+
+  /// No description provided for @mcpApproveWho.
+  ///
+  /// In en, this message translates to:
+  /// **'{client} asks to read a summary of your records. The answer goes to {host}.'**
+  String mcpApproveWho(String client, String host);
+
+  /// No description provided for @mcpPeriodLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Data from the last'**
+  String get mcpPeriodLabel;
+
+  /// No description provided for @mcpApproveSample.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample of what it gets'**
+  String get mcpApproveSample;
+
+  /// No description provided for @mcpApproveSampleEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing in these areas for this period.'**
+  String get mcpApproveSampleEmpty;
+
+  /// No description provided for @mcpApproveKinds.
+  ///
+  /// In en, this message translates to:
+  /// **'What goes, day by day: {kinds}.'**
+  String mcpApproveKinds(String kinds);
+
+  /// No description provided for @mcpApprovePatterns.
+  ///
+  /// In en, this message translates to:
+  /// **'Also the patterns found between them in this period.'**
+  String get mcpApprovePatterns;
+
+  /// No description provided for @mcpApproveSampleFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The summary could not be made, so nothing can be shared now.'**
+  String get mcpApproveSampleFailed;
+
+  /// No description provided for @mcpApproveEnds.
+  ///
+  /// In en, this message translates to:
+  /// **'The access ends 15 minutes after {client} picks it up, and at once when you revoke it.'**
+  String mcpApproveEnds(String client);
+
+  /// No description provided for @mcpApproveHealthNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Data from Apple Health or Health Connect is never shared.'**
+  String get mcpApproveHealthNote;
+
+  /// No description provided for @mcpApproveIrreversible.
+  ///
+  /// In en, this message translates to:
+  /// **'What the app has already read cannot be taken back.'**
+  String get mcpApproveIrreversible;
+
+  /// No description provided for @mcpApproveAllow.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow'**
+  String get mcpApproveAllow;
+
+  /// No description provided for @mcpApproveDeny.
+  ///
+  /// In en, this message translates to:
+  /// **'Deny'**
+  String get mcpApproveDeny;
+
+  /// No description provided for @mcpApproveDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Access given. You can go back to {client}.'**
+  String mcpApproveDone(String client);
+
+  /// No description provided for @mcpApproveRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'This request cannot be answered: the app that sent it is not known, or the link is incomplete.'**
+  String get mcpApproveRefused;
+
+  /// No description provided for @mcpApproveConsent.
+  ///
+  /// In en, this message translates to:
+  /// **'First allow access for outside apps in your privacy settings.'**
+  String get mcpApproveConsent;
+
+  /// No description provided for @mcpServerAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Address for your AI app'**
+  String get mcpServerAddress;
+
+  /// No description provided for @mcpServerAddressHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add this address in your AI app. It then asks here for your approval each time.'**
+  String get mcpServerAddressHint;
+
   /// No description provided for @aiReportEmailAction.
   ///
   /// In en, this message translates to:

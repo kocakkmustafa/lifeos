@@ -13920,6 +13920,75 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mcpUnavailable => 'The connection server is not ready yet.';
 
   @override
+  String get mcpApproveTitle => 'Access request';
+
+  @override
+  String mcpApproveWho(String client, String host) {
+    return '$client asks to read a summary of your records. The answer goes to $host.';
+  }
+
+  @override
+  String get mcpPeriodLabel => 'Data from the last';
+
+  @override
+  String get mcpApproveSample => 'Sample of what it gets';
+
+  @override
+  String get mcpApproveSampleEmpty => 'Nothing in these areas for this period.';
+
+  @override
+  String mcpApproveKinds(String kinds) {
+    return 'What goes, day by day: $kinds.';
+  }
+
+  @override
+  String get mcpApprovePatterns =>
+      'Also the patterns found between them in this period.';
+
+  @override
+  String get mcpApproveSampleFailed =>
+      'The summary could not be made, so nothing can be shared now.';
+
+  @override
+  String mcpApproveEnds(String client) {
+    return 'The access ends 15 minutes after $client picks it up, and at once when you revoke it.';
+  }
+
+  @override
+  String get mcpApproveHealthNote =>
+      'Data from Apple Health or Health Connect is never shared.';
+
+  @override
+  String get mcpApproveIrreversible =>
+      'What the app has already read cannot be taken back.';
+
+  @override
+  String get mcpApproveAllow => 'Allow';
+
+  @override
+  String get mcpApproveDeny => 'Deny';
+
+  @override
+  String mcpApproveDone(String client) {
+    return 'Access given. You can go back to $client.';
+  }
+
+  @override
+  String get mcpApproveRefused =>
+      'This request cannot be answered: the app that sent it is not known, or the link is incomplete.';
+
+  @override
+  String get mcpApproveConsent =>
+      'First allow access for outside apps in your privacy settings.';
+
+  @override
+  String get mcpServerAddress => 'Address for your AI app';
+
+  @override
+  String get mcpServerAddressHint =>
+      'Add this address in your AI app. It then asks here for your approval each time.';
+
+  @override
   String get aiReportEmailAction => 'Send to support by email';
 
   @override

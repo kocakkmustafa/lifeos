@@ -76,6 +76,7 @@ GoRouter buildAppRouter({
   bool mcpEnabled = McpConfig.enabled,
   bool unlinkedScreens = kUnlinkedScreens,
   AuthLinkInbox? linkInbox,
+  McpAuthorizeInbox? mcpInbox,
 }) => GoRouter(
   initialLocation: nehirEnabled ? '/nehir' : '/home',
   errorBuilder: (context, state) =>
@@ -89,6 +90,15 @@ GoRouter buildAppRouter({
     // sorgusuz bağlantı ekranına gidilir (L2-118); yabancı alan adı ve yol
     // hilesi reddedilir. İki durumda da `token_hash` hedefte, ekranda ya da
     // günlükte kalmaz. Hive kapısından ÖNCE denetlenir.
+    // L2-167: a client's request for external access goes to the approval
+    // screen, held in memory; with the release switch off it is refused like
+    // any foreign link. Before the gates below, which keep their order: the
+    // screen is reached after them.
+    if (isMcpAuthorizeLink(state.uri)) {
+      if (!mcpEnabled) return kAuthLinkRefusedPath;
+      (mcpInbox ?? mcpAuthorizeInbox).offer(state.uri);
+      return kMcpAuthorizePath;
+    }
     final linkTarget = authLinkRedirect(state.uri);
     if (linkTarget == kAuthLinkOpenPath) {
       (linkInbox ?? authLinkInbox).offer(state.uri);

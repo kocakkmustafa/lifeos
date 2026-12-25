@@ -13532,6 +13532,69 @@ class AppLocalizationsJa extends AppLocalizations {
   String get mcpUnavailable => '接続サーバーはまだ準備ができていません。';
 
   @override
+  String get mcpApproveTitle => 'アクセスのリクエスト';
+
+  @override
+  String mcpApproveWho(String client, String host) {
+    return '$client があなたの記録の要約を読みたいと求めています。応答は $host に送られます。';
+  }
+
+  @override
+  String get mcpPeriodLabel => 'データの期間：直近';
+
+  @override
+  String get mcpApproveSample => '受け取る内容の例';
+
+  @override
+  String get mcpApproveSampleEmpty => 'この期間、これらの分野には何もありません。';
+
+  @override
+  String mcpApproveKinds(String kinds) {
+    return '日ごとに共有される項目: $kinds。';
+  }
+
+  @override
+  String get mcpApprovePatterns => 'この期間にそれらの間で見つかったパターンも共有されます。';
+
+  @override
+  String get mcpApproveSampleFailed => '要約を作成できなかったため、今は何も共有できません。';
+
+  @override
+  String mcpApproveEnds(String client) {
+    return 'アクセスは $client が受け取ってから15分後に終わり、取り消せばすぐに終わります。';
+  }
+
+  @override
+  String get mcpApproveHealthNote =>
+      'Apple ヘルスケアや Health Connect のデータは共有されません。';
+
+  @override
+  String get mcpApproveIrreversible => 'アプリがすでに読んだ内容は取り消せません。';
+
+  @override
+  String get mcpApproveAllow => '許可';
+
+  @override
+  String get mcpApproveDeny => '拒否';
+
+  @override
+  String mcpApproveDone(String client) {
+    return 'アクセスを許可しました。$client に戻れます。';
+  }
+
+  @override
+  String get mcpApproveRefused => 'このリクエストには応答できません。送信したアプリが不明か、リンクが不完全です。';
+
+  @override
+  String get mcpApproveConsent => 'まずプライバシー設定で外部アプリへのアクセスを許可してください。';
+
+  @override
+  String get mcpServerAddress => 'AI アプリ用のアドレス';
+
+  @override
+  String get mcpServerAddressHint => 'このアドレスを AI アプリに追加してください。以後、毎回ここで承認を求めます。';
+
+  @override
   String get aiReportEmailAction => 'サポートにメールで送信';
 
   @override
