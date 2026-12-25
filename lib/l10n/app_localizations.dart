@@ -34364,6 +34364,204 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'a record that is no longer there'**
   String get correctionValueGone;
+
+  /// L2-102: title of the morning ritual (screen and Today card).
+  ///
+  /// In en, this message translates to:
+  /// **'Your morning'**
+  String get ritualTitleMorning;
+
+  /// L2-102: title of the evening ritual (screen and Today card).
+  ///
+  /// In en, this message translates to:
+  /// **'Your evening'**
+  String get ritualTitleEvening;
+
+  /// L2-102: line on the Today card when the ritual of this morning or evening has not been started.
+  ///
+  /// In en, this message translates to:
+  /// **'A few short questions, one per area you use.'**
+  String get ritualCardStart;
+
+  /// L2-102: line on the Today card when the ritual was started earlier today and left.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue where you left off.'**
+  String get ritualCardContinue;
+
+  /// L2-102: morning question of the health area.
+  ///
+  /// In en, this message translates to:
+  /// **'How did you sleep?'**
+  String get ritualQuestionSleep;
+
+  /// L2-102: morning question of the life area.
+  ///
+  /// In en, this message translates to:
+  /// **'What matters most to you today?'**
+  String get ritualQuestionIntention;
+
+  /// L2-102: evening question of the health area.
+  ///
+  /// In en, this message translates to:
+  /// **'How are you feeling this evening?'**
+  String get ritualQuestionMood;
+
+  /// L2-102: question of the finance area (morning and evening).
+  ///
+  /// In en, this message translates to:
+  /// **'Anything spent or paid?'**
+  String get ritualQuestionSpend;
+
+  /// L2-102: question of the education area (morning and evening).
+  ///
+  /// In en, this message translates to:
+  /// **'Anything you learned or want to learn?'**
+  String get ritualQuestionLearn;
+
+  /// L2-102: evening question of the life area.
+  ///
+  /// In en, this message translates to:
+  /// **'What did you get done today?'**
+  String get ritualQuestionDone;
+
+  /// L2-102: question of the vehicle and assets area (morning and evening).
+  ///
+  /// In en, this message translates to:
+  /// **'Anything about your vehicle, like fuel or a service?'**
+  String get ritualQuestionVehicle;
+
+  /// L2-102: the one open question when no area is in use yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Anything to note?'**
+  String get ritualQuestionOpen;
+
+  /// L2-102: which question of how many.
+  ///
+  /// In en, this message translates to:
+  /// **'Question {current} of {total}'**
+  String ritualStep(int current, int total);
+
+  /// L2-102: hint in the answer field.
+  ///
+  /// In en, this message translates to:
+  /// **'Your answer'**
+  String get ritualAnswerHint;
+
+  /// L2-102: button that sends an answer.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get ritualSend;
+
+  /// L2-102: button that goes to the next question; skipping is no failure and is never counted.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get ritualSkip;
+
+  /// L2-102: button that ends the ritual for now; no sad word, nothing counted.
+  ///
+  /// In en, this message translates to:
+  /// **'Not today'**
+  String get ritualNotToday;
+
+  /// L2-102: last line of the morning ritual.
+  ///
+  /// In en, this message translates to:
+  /// **'That\'s it for this morning.'**
+  String get ritualDoneMorning;
+
+  /// L2-102: last line of the evening ritual.
+  ///
+  /// In en, this message translates to:
+  /// **'That\'s it for this evening.'**
+  String get ritualDoneEvening;
+
+  /// L2-102: after an answer from which nothing can be saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing here to save. You can tell it in the chat any time.'**
+  String get ritualNothingTaken;
+
+  /// L2-102: the ritual was already finished or ended for this morning or evening, or nothing is left to ask.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing more to ask for now.'**
+  String get ritualSettled;
+
+  /// L2-102: after 'Not today'; friendly, no reproach.
+  ///
+  /// In en, this message translates to:
+  /// **'All right. See you next time.'**
+  String get ritualSkipped;
+
+  /// L2-102: the person switched the ritual off.
+  ///
+  /// In en, this message translates to:
+  /// **'Morning and evening questions are switched off.'**
+  String get ritualIsOff;
+
+  /// L2-102: the ritual screen was left open for hours; nothing more is saved.
+  ///
+  /// In en, this message translates to:
+  /// **'This ritual was opened a while ago, so it takes no more answers.'**
+  String get ritualEnded;
+
+  /// L2-102: another account signed in while the ritual was open; nothing is saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Another account is signed in now, so nothing is saved here.'**
+  String get ritualOtherAccount;
+
+  /// L2-102: after midnight or a change of time zone, the answers still go to the day the ritual was opened for. {day} is a formatted date.
+  ///
+  /// In en, this message translates to:
+  /// **'These answers go to {day}.'**
+  String ritualDayNote(String day);
+
+  /// L2-102: switches the morning and evening questions off.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off'**
+  String get ritualTurnOff;
+
+  /// L2-102: switches the morning and evening questions on again.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on'**
+  String get ritualTurnOn;
+
+  /// L2-102: snackbar after the person switched the ritual off from Today.
+  ///
+  /// In en, this message translates to:
+  /// **'Morning and evening questions are off. You can turn them on in Settings.'**
+  String get ritualOffSaid;
+
+  /// L2-102: the on or off choice could not be stored.
+  ///
+  /// In en, this message translates to:
+  /// **'That choice could not be saved. Please try again.'**
+  String get ritualChoiceNotKept;
+
+  /// L2-102: button back to the Today screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to Today'**
+  String get ritualBackToToday;
+
+  /// L2-102: Settings row title of the ritual switch.
+  ///
+  /// In en, this message translates to:
+  /// **'Morning and evening questions'**
+  String get ritualSettingsTitle;
+
+  /// L2-102: Settings row subtitle of the ritual switch.
+  ///
+  /// In en, this message translates to:
+  /// **'A few short questions on Today in the morning and the evening. Skipping is always fine.'**
+  String get ritualSettingsSub;
 }
 
 class _AppLocalizationsDelegate

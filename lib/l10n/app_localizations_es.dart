@@ -20145,6 +20145,120 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get correctionValueGone => 'un registro que ya no existe';
+
+  @override
+  String get ritualTitleMorning => 'Tu mañana';
+
+  @override
+  String get ritualTitleEvening => 'Tu tarde';
+
+  @override
+  String get ritualCardStart =>
+      'Unas preguntas breves, una por cada área que usas.';
+
+  @override
+  String get ritualCardContinue => 'Continúa donde lo dejaste.';
+
+  @override
+  String get ritualQuestionSleep => '¿Cómo dormiste?';
+
+  @override
+  String get ritualQuestionIntention =>
+      '¿Qué es lo más importante para ti hoy?';
+
+  @override
+  String get ritualQuestionMood => '¿Cómo te sientes esta tarde?';
+
+  @override
+  String get ritualQuestionSpend => '¿Algún gasto o pago?';
+
+  @override
+  String get ritualQuestionLearn =>
+      '¿Algo que aprendiste o que quieres aprender?';
+
+  @override
+  String get ritualQuestionDone => '¿Qué terminaste hoy?';
+
+  @override
+  String get ritualQuestionVehicle =>
+      '¿Algo sobre tu vehículo, como combustible o mantenimiento?';
+
+  @override
+  String get ritualQuestionOpen => '¿Algo que anotar?';
+
+  @override
+  String ritualStep(int current, int total) {
+    return 'Pregunta $current de $total';
+  }
+
+  @override
+  String get ritualAnswerHint => 'Tu respuesta';
+
+  @override
+  String get ritualSend => 'Enviar';
+
+  @override
+  String get ritualSkip => 'Omitir';
+
+  @override
+  String get ritualNotToday => 'Hoy no';
+
+  @override
+  String get ritualDoneMorning => 'Eso es todo por esta mañana.';
+
+  @override
+  String get ritualDoneEvening => 'Eso es todo por esta tarde.';
+
+  @override
+  String get ritualNothingTaken =>
+      'Aquí no hay nada que guardar. Puedes contarlo en el chat cuando quieras.';
+
+  @override
+  String get ritualSettled => 'Por ahora no hay nada más que preguntar.';
+
+  @override
+  String get ritualSkipped => 'De acuerdo. Hasta la próxima.';
+
+  @override
+  String get ritualIsOff =>
+      'Las preguntas de la mañana y la tarde están desactivadas.';
+
+  @override
+  String get ritualEnded =>
+      'Este ritual se abrió hace un rato, así que ya no admite respuestas.';
+
+  @override
+  String get ritualOtherAccount =>
+      'Ahora hay otra cuenta abierta, así que aquí no se guarda nada.';
+
+  @override
+  String ritualDayNote(String day) {
+    return 'Estas respuestas van al día $day.';
+  }
+
+  @override
+  String get ritualTurnOff => 'Desactivar';
+
+  @override
+  String get ritualTurnOn => 'Activar';
+
+  @override
+  String get ritualOffSaid =>
+      'Las preguntas de la mañana y la tarde están desactivadas. Puedes activarlas en Ajustes.';
+
+  @override
+  String get ritualChoiceNotKept =>
+      'No se pudo guardar esa elección. Inténtalo de nuevo.';
+
+  @override
+  String get ritualBackToToday => 'Volver a Hoy';
+
+  @override
+  String get ritualSettingsTitle => 'Preguntas de la mañana y la tarde';
+
+  @override
+  String get ritualSettingsSub =>
+      'Unas preguntas breves en Hoy por la mañana y por la tarde. Omitirlas siempre está bien.';
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
@@ -40288,4 +40402,118 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get correctionValueGone => 'un registro que ya no existe';
+
+  @override
+  String get ritualTitleMorning => 'Tu mañana';
+
+  @override
+  String get ritualTitleEvening => 'Tu tarde';
+
+  @override
+  String get ritualCardStart =>
+      'Unas preguntas breves, una por cada área que usas.';
+
+  @override
+  String get ritualCardContinue => 'Continúa donde lo dejaste.';
+
+  @override
+  String get ritualQuestionSleep => '¿Cómo dormiste?';
+
+  @override
+  String get ritualQuestionIntention =>
+      '¿Qué es lo más importante para ti hoy?';
+
+  @override
+  String get ritualQuestionMood => '¿Cómo te sientes esta tarde?';
+
+  @override
+  String get ritualQuestionSpend => '¿Algún gasto o pago?';
+
+  @override
+  String get ritualQuestionLearn =>
+      '¿Algo que aprendiste o que quieres aprender?';
+
+  @override
+  String get ritualQuestionDone => '¿Qué terminaste hoy?';
+
+  @override
+  String get ritualQuestionVehicle =>
+      '¿Algo sobre tu vehículo, como combustible o mantenimiento?';
+
+  @override
+  String get ritualQuestionOpen => '¿Algo que anotar?';
+
+  @override
+  String ritualStep(int current, int total) {
+    return 'Pregunta $current de $total';
+  }
+
+  @override
+  String get ritualAnswerHint => 'Tu respuesta';
+
+  @override
+  String get ritualSend => 'Enviar';
+
+  @override
+  String get ritualSkip => 'Omitir';
+
+  @override
+  String get ritualNotToday => 'Hoy no';
+
+  @override
+  String get ritualDoneMorning => 'Eso es todo por esta mañana.';
+
+  @override
+  String get ritualDoneEvening => 'Eso es todo por esta tarde.';
+
+  @override
+  String get ritualNothingTaken =>
+      'Aquí no hay nada que guardar. Puedes contarlo en el chat cuando quieras.';
+
+  @override
+  String get ritualSettled => 'Por ahora no hay nada más que preguntar.';
+
+  @override
+  String get ritualSkipped => 'De acuerdo. Hasta la próxima.';
+
+  @override
+  String get ritualIsOff =>
+      'Las preguntas de la mañana y la tarde están desactivadas.';
+
+  @override
+  String get ritualEnded =>
+      'Este ritual se abrió hace un rato, así que ya no admite respuestas.';
+
+  @override
+  String get ritualOtherAccount =>
+      'Ahora hay otra cuenta abierta, así que aquí no se guarda nada.';
+
+  @override
+  String ritualDayNote(String day) {
+    return 'Estas respuestas van al día $day.';
+  }
+
+  @override
+  String get ritualTurnOff => 'Desactivar';
+
+  @override
+  String get ritualTurnOn => 'Activar';
+
+  @override
+  String get ritualOffSaid =>
+      'Las preguntas de la mañana y la tarde están desactivadas. Puedes activarlas en Ajustes.';
+
+  @override
+  String get ritualChoiceNotKept =>
+      'No se pudo guardar esa elección. Inténtalo de nuevo.';
+
+  @override
+  String get ritualBackToToday => 'Volver a Hoy';
+
+  @override
+  String get ritualSettingsTitle => 'Preguntas de la mañana y la tarde';
+
+  @override
+  String get ritualSettingsSub =>
+      'Unas preguntas breves en Hoy por la mañana y por la tarde. Omitirlas siempre está bien.';
 }
