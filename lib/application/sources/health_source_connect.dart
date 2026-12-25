@@ -72,19 +72,29 @@ class HealthSourceConnect {
     required this.strip,
     required this._activeOwner,
     DateTime Function()? clock,
-  }) : _clock = clock ?? DateTime.now;
+    bool Function(SourceAdapter adapter)? onThisPhone,
+  }) : _clock = clock ?? DateTime.now,
+       _onThisPhone = onThisPhone ?? _any;
 
   final Sources sources;
   final SourceStrip strip;
   final String Function() _activeOwner;
   final DateTime Function() _clock;
 
+  /// Whether an adapter reads the health store of this phone (Apple Health
+  /// on an iPhone, Health Connect on Android); the binding knows the port.
+  final bool Function(SourceAdapter adapter) _onThisPhone;
+
+  static bool _any(SourceAdapter _) => true;
+
   /// The health source of this phone the strip can read now; null while
   /// the switch or the adapter's release is off (the old card stays).
   SourceId? get offered {
     for (final id in kHealthSourceIds) {
       final a = sources.byId(id);
-      if (a != null && a.types.intersection(kDailyHealthTypes).isNotEmpty) {
+      if (a != null &&
+          _onThisPhone(a) &&
+          a.types.intersection(kDailyHealthTypes).isNotEmpty) {
         return id;
       }
     }

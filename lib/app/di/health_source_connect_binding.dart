@@ -16,6 +16,8 @@ import 'package:lifeos/application/story/story_commit.dart';
 import 'package:lifeos/application/story/story_kinds.dart';
 import 'package:lifeos/core/storage/record_erasure_hook.dart';
 import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/data/sources/health_read_port.dart';
+import 'package:lifeos/data/sources/healthkit_adapter.dart';
 import 'package:lifeos/data/sources/journal_source_memory.dart';
 import 'package:lifeos/data/sources/secure_source_row_keys.dart';
 import 'package:lifeos/domain/sources/source_types.dart' show SourceRowKeys;
@@ -55,6 +57,11 @@ void bindHealthSourceConnect(
     strip: strip,
     activeOwner: owner,
     clock: clock,
+    // Only the adapter of this phone's store: an Apple Health adapter on
+    // Android would read nothing and say "no access".
+    onThisPhone: (a) =>
+        a is! HealthSourceAdapter ||
+        a.platform == HealthReadPorts.current?.platform,
   );
 }
 

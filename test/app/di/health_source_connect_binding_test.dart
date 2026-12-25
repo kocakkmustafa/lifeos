@@ -35,6 +35,8 @@ import 'package:lifeos/features/health/widgets/health_connect_card.dart';
 import 'package:lifeos/features/sources/health_source_connect_screen.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 
+import 'package:lifeos/data/sources/health_connect_adapter.dart';
+
 import 'story_binding_harness.dart';
 
 class _Port implements HealthReadPort {
@@ -187,6 +189,29 @@ void main() {
     expect(bound!.offered, isNull);
     // The start leaves the read port unbound while the switch is off.
     expect(HealthReadPorts.current, isNull);
+  });
+
+  test('switch on with both health adapters: the one of this phone\'s store '
+      'is offered (Health Connect on Android, never Apple Health)', () {
+    HealthReadPorts.current = port..platform = HealthPlatform.healthConnect;
+    bindHealthSourceConnect(
+      h.db,
+      sources: Sources.forTest([
+        HealthSourceAdapter(
+          sourceId: 'healthkit',
+          platform: HealthPlatform.appleHealth,
+          release: KindRelease.on,
+          now: () => h.now,
+        ),
+        healthConnectAdapter(release: KindRelease.on, now: () => h.now),
+      ]),
+      kinds: StoryKinds.forTest([MeasureKind()]),
+      keys: _NoKeys(),
+      clock: () => h.now,
+    );
+    expect(HealthSourceConnects.current!.offered, kHealthConnectSourceId);
+    port.platform = HealthPlatform.appleHealth;
+    expect(HealthSourceConnects.current!.offered, 'healthkit');
   });
 
   testWidgets('switch off: the card keeps its old way, no connect screen', (
