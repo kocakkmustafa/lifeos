@@ -17,8 +17,9 @@ const quickCaptureChannel = MethodChannel('lifeos.quick_capture');
 
 /// Binds [handle] to the channel. Asks for a held link at once and again each
 /// time the app comes back to the front, so a tap that came before Dart was
-/// listening is not lost. Every link reaches [handle] exactly once: the
-/// native side clears what it gave.
+/// listening is not lost. The native side clears what it gave. On a cold
+/// start the iPhone bridge may give the same link twice (pushed and taken);
+/// that is harmless: the chat takes waiting voice requests as one.
 void bindQuickCaptureChannel(
   void Function(Uri uri) handle, {
   MethodChannel channel = quickCaptureChannel,
