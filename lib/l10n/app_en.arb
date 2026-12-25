@@ -2696,12 +2696,12 @@
   "settingsRowTermsSub": "Terms of service, subscription rules",
   "settingsSectionAccountActions": "ACCOUNT ACTIONS",
   "settingsRowDeleteAccountTitle": "Permanently delete my account",
-  "settingsRowDeleteAccountSub": "Requests online deletion and erases all data on this device.",
+  "settingsRowDeleteAccountSub": "Requests online deletion and erases this account's data on this device.",
   "settingsAppFooter": "LifeOS · Offline-first personal life operating system.",
   "settingsDeleteDialogTitle": "Delete account",
   "settingsDeleteConfirmWord": "DELETE",
   "settingsDeleteDialogIntro": "If you delete your account, this happens:",
-  "settingsDeleteDialogBulletData": "• The app requests deletion of your online account and synced records on our server. Only after the server confirms the deletion does it erase all data on this device, including the guest area and other accounts, and restart from setup. If the deletion fails or cannot be confirmed, no record on this device is erased (keys you entered yourself for outside data services are removed first); you will see what is still there and can try again.",
+  "settingsDeleteDialogBulletData": "• The app requests deletion of your online account and synced records on our server. Only after the server confirms the deletion does it erase this account's data on this device; the guest area and other accounts on this phone stay. If nobody else has data on the phone, everything on it is erased and the app restarts from setup. If the app cannot check this, it erases only this account's data. Files from older app versions that belong to no account stay as long as someone else uses the phone. If the deletion fails or cannot be confirmed, no record on this device is erased (keys you entered yourself for outside data services are removed first); you will see what is still there and can try again.",
   "settingsDeleteDialogBulletSubscription": "• If you have an active subscription, you must also cancel it separately in the App Store/Play.",
   "settingsDeleteDialogBulletIrreversible": "• This action cannot be undone.",
   "settingsDeleteConfirmPrompt": "To confirm, type \"DELETE\" below:",
@@ -6840,6 +6840,55 @@
     }
   },
   "mcpUnavailable": "The connection server is not ready yet.",
+  "mcpApproveTitle": "Access request",
+  "mcpApproveWho": "{client} asks to read a summary of your records. The answer goes to {host}.",
+  "@mcpApproveWho": {
+    "placeholders": {
+      "client": {
+        "type": "String"
+      },
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "mcpPeriodLabel": "Data from the last",
+  "mcpApproveSample": "Sample of what it gets",
+  "mcpApproveSampleEmpty": "Nothing in these areas for this period.",
+  "mcpApproveKinds": "What goes, day by day: {kinds}.",
+  "@mcpApproveKinds": {
+    "placeholders": {
+      "kinds": {
+        "type": "String"
+      }
+    }
+  },
+  "mcpApprovePatterns": "Also the patterns found between them in this period.",
+  "mcpApproveSampleFailed": "The summary could not be made, so nothing can be shared now.",
+  "mcpApproveEnds": "The access ends 15 minutes after {client} picks it up, and at once when you revoke it.",
+  "@mcpApproveEnds": {
+    "placeholders": {
+      "client": {
+        "type": "String"
+      }
+    }
+  },
+  "mcpApproveHealthNote": "Data from Apple Health or Health Connect is never shared.",
+  "mcpApproveIrreversible": "What the app has already read cannot be taken back.",
+  "mcpApproveAllow": "Allow",
+  "mcpApproveDeny": "Deny",
+  "mcpApproveDone": "Access given. You can go back to {client}.",
+  "@mcpApproveDone": {
+    "placeholders": {
+      "client": {
+        "type": "String"
+      }
+    }
+  },
+  "mcpApproveRefused": "This request cannot be answered: the app that sent it is not known, or the link is incomplete.",
+  "mcpApproveConsent": "First allow access for outside apps in your privacy settings.",
+  "mcpServerAddress": "Address for your AI app",
+  "mcpServerAddressHint": "Add this address in your AI app. It then asks here for your approval each time.",
   "aiReportEmailAction": "Send to support by email",
   "aiReportIncludeAnswer": "Include the answer text",
   "aiReportEmailSubject": "LifeOS AI answer report",
@@ -6874,6 +6923,60 @@
   "aiShareTemporaryNote": "Temporary chat: the LifeOS server keeps neither this text nor a fingerprint of it. For your daily AI limit it keeps only this request's account, id, sign-in session, time, kind, plan, price list, length in tokens, cost and whether it finished.",
   "@aiShareTemporaryNote": {
     "description": "AI sharing dialog: what the server keeps of a request from a temporary chat (L2-057)."
+  },
+  "dataGoesTo": "Where it goes: {places}.",
+  "@dataGoesTo": {
+    "description": "L2-177: one line naming where shared data really goes; {places} is a list of the places below, joined by '; '.",
+    "placeholders": {
+      "places": {
+        "type": "String"
+      }
+    }
+  },
+  "dataPlaceThisPhone": "this phone",
+  "@dataPlaceThisPhone": {
+    "description": "L2-177: place: data stays on this phone."
+  },
+  "dataPlaceLifeosServer": "the LifeOS server (Supabase)",
+  "@dataPlaceLifeosServer": {
+    "description": "L2-177: place: the LifeOS server, the person's own account."
+  },
+  "dataPlaceAiProvider": "{provider}, the online AI provider",
+  "@dataPlaceAiProvider": {
+    "description": "L2-177: place: the online AI provider; {provider} is its display name.",
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "dataPlaceApprovedAiText": "through the LifeOS server to the online AI, only in a text you approve each time",
+  "@dataPlaceApprovedAiText": {
+    "description": "L2-177: place: the online AI, only inside a text approved each time."
+  },
+  "dataPlaceCrashService": "Sentry, the crash report service",
+  "@dataPlaceCrashService": {
+    "description": "L2-177: place: the crash report service."
+  },
+  "dataPlaceExternalTool": "the external AI tool you connect",
+  "@dataPlaceExternalTool": {
+    "description": "L2-177: place: the external AI tool the person connects."
+  },
+  "aiMadeTag": "Made by AI",
+  "@aiMadeTag": {
+    "description": "L2-177: visible mark on every answer made by the online AI."
+  },
+  "dataPlaceSpeechService": "the phone's speech recognition service, which may process your voice online",
+  "@dataPlaceSpeechService": {
+    "description": "L2-177: place: the phone's own speech recognition; it may work online."
+  },
+  "dataPlaceAiProviderUnnamed": "the online AI provider, named before each sending",
+  "@dataPlaceAiProviderUnnamed": {
+    "description": "L2-177: place: the online AI provider when no name is known yet (consent card)."
+  },
+  "mcpConsentNeeded": "External AI access is off, so nothing was sent. Turn it on in Permissions first.",
+  "@mcpConsentNeeded": {
+    "description": "L2-177: MCP connect: external access consent is missing; nothing was sent; points to Permissions."
   },
   "aiShareHistoryNote": "The last {count} messages of this chat (your questions and the AI replies) are also sent as context. LifeOS does not store them on its server.",
   "aiAnswerConversationOnly": "Based only on this chat. Your saved records were not shared.",
@@ -8523,6 +8626,8 @@
   "@smartQuestionAnswer": {"description": "Smart question: button that opens the chat to answer."},
   "smartQuestionDismiss": "Not now",
   "@smartQuestionDismiss": {"description": "Smart question: button that dismisses the question."},
+  "smartQuestionDraft": "{metric} today",
+  "@smartQuestionDraft": {"description": "Smart question: the line the answer leaves in the chat input, followed by the value the person types. Short, no colon. {metric} is the metric's name.", "placeholders": {"metric": {"type": "String"}}},
   "guestMemoryTitle": "Move the guest memory to your account?",
   "@guestMemoryTitle": {"description": "Title of the question after sign-in when the guest area has a memory."},
   "guestMemoryWhat": "While you used this phone without signing in, LifeOS built a memory in the guest area: notes from your entries, the links between them, and facts and insights about you.",
@@ -8848,7 +8953,7 @@
   "@storyPlanExists": {"description": "Chat suggestion strip: the same plan (same category, how often and words) already exists."},
   "settingsDeleteNotDoneTitle": "Account deletion not confirmed",
   "settingsDeleteNotDoneBody": "Deletion on our server failed or could not be confirmed. Your records on this phone were not erased; only keys you had entered yourself for outside data services were removed, so add them again if you use them. Your account and its data on our server are most likely still there too, unless the server had already deleted all or part of them before the connection dropped or its answer arrived. Try again later. If it keeps failing, write to support.",
-  "settingsDeleteUnconfirmedSnack": "The deletion could not be confirmed. Your data on this phone is still here for now, but it may be erased when the app next starts. Try again. Keys you entered yourself for outside data services may already be removed.",
+  "settingsDeleteUnconfirmedSnack": "The deletion could not be confirmed. Your data on this phone stays: nothing is erased until our server confirms the deletion, and the app asks it again the next time it starts, as long as you are still signed in to this account. Try again. Keys you entered yourself for outside data services may already be removed.",
   "ageGateEraseGuestData": "Erase my data on this phone",
   "guestEraseDialogTitle": "Erase data on this phone",
   "guestEraseDialogIntro": "You are not signed in, so there is no account to delete. Your records are only on this phone. If you erase them:",
@@ -9014,5 +9119,761 @@
   "storyTasksOpen": "To do",
   "@storyTasksOpen": {"description": "Today screen: heading of tasks told in the chat that are still open."},
   "storyTasksDone": "Done today",
-  "@storyTasksDone": {"description": "Today screen: heading of tasks told in the chat that were done today."}
+  "@storyTasksDone": {"description": "Today screen: heading of tasks told in the chat that were done today."},
+  "assistantSaveSettingTitle": "Siri can save",
+  "@assistantSaveSettingTitle": {"description": "Settings, privacy: switch title, whether Siri may hand over words to save."},
+  "assistantSaveSettingSub": "Words you say to Siri go into the chat box. Nothing is saved without your yes.",
+  "@assistantSaveSettingSub": {"description": "Settings: subtitle of the Siri save switch."},
+  "assistantMemorySettingTitle": "Siri can ask your memory",
+  "@assistantMemorySettingTitle": {"description": "Settings, privacy: switch title, whether Siri may hand over a question about the person's own records."},
+  "assistantMemorySettingSub": "Opens the app with your question. Answers come only from your own records, with their sources, and never while the phone is locked.",
+  "@assistantMemorySettingSub": {"description": "Settings: subtitle of the Siri memory question switch."},
+  "periodAiAsk": "Let AI pick the highlights",
+  "@periodAiAsk": {"description": "Period summary: button that sends the menu of figures (no values) to AI so it picks the highlights."},
+  "periodAiLabel": "Picked by AI · every number computed from your records",
+  "@periodAiLabel": {"description": "Period summary: label over the lines picked by AI; numbers are computed on the device."},
+  "periodAiNothing": "Nothing here can be shown with its proof.",
+  "@periodAiNothing": {"description": "Period summary: the AI part says nothing because nothing could be proved."},
+  "periodAiCount": "{label}, number of records: {value}",
+  "@periodAiCount": {"description": "Period summary AI line: what is counted (label) and the computed number (value); the app fills both.", "placeholders": {"label": {"type": "String"}, "value": {"type": "String"}}},
+  "periodAiSum": "{label}: {value} in total",
+  "@periodAiSum": {"description": "Period summary AI line: what is counted (label) and the computed number (value); the app fills both.", "placeholders": {"label": {"type": "String"}, "value": {"type": "String"}}},
+  "periodAiAverage": "{label}: {value} on average",
+  "@periodAiAverage": {"description": "Period summary AI line: what is counted (label) and the computed number (value); the app fills both.", "placeholders": {"label": {"type": "String"}, "value": {"type": "String"}}},
+  "periodAiMin": "{label}: lowest {value}",
+  "@periodAiMin": {"description": "Period summary AI line: what is counted (label) and the computed number (value); the app fills both.", "placeholders": {"label": {"type": "String"}, "value": {"type": "String"}}},
+  "periodAiMax": "{label}: highest {value}",
+  "@periodAiMax": {"description": "Period summary AI line: what is counted (label) and the computed number (value); the app fills both.", "placeholders": {"label": {"type": "String"}, "value": {"type": "String"}}},
+  "periodAiSources": "Sources: {count, plural, =1{1 record} other{{count} records}}",
+  "@periodAiSources": {"description": "Period summary AI line: number of records the figure is computed from.", "placeholders": {"count": {"type": "int"}}},
+  "crisisBodyOfficial": "Thank you for writing this. LifeOS can't help in an emergency, and this text was not sent to the AI. If you are in immediate danger, call your local emergency number.",
+  "@crisisBodyOfficial": {
+    "description": "Crisis card body when the checked help lines of the device's country are shown. Cautious, no diagnosis."
+  },
+  "crisisNoCheckedLine": "We have no checked helpline for your country here. Your local emergency number helps at any time.",
+  "@crisisNoCheckedLine": {
+    "description": "Crisis card: no help line was checked for the device's country (or the country is unknown); no number is shown."
+  },
+  "crisisCallLine": "Call {name}: {number}",
+  "@crisisCallLine": {
+    "description": "Button that dials a help line; name and number as the official page writes them.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "crisisLineSource": "Source: {host}, read on {date}",
+  "@crisisLineSource": {
+    "description": "Under a help line: the host of the official page it was read from and the day it was read.",
+    "placeholders": {
+      "host": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "crisisEmergencyNumber": "Emergency number: {number}",
+  "@crisisEmergencyNumber": {
+    "description": "Button that dials the general emergency number shown by an official page.",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "searchHealthAverage": "Average: {value} · records: {count}",
+  "@searchHealthAverage": {
+    "description": "Record search: average of the found health records with unit, and how many records (always 2 or more).",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchHealthRange": "Lowest: {low} · highest: {high}",
+  "@searchHealthRange": {
+    "description": "Record search: lowest and highest value of the found health records, each with unit.",
+    "placeholders": {
+      "low": {
+        "type": "String"
+      },
+      "high": {
+        "type": "String"
+      }
+    }
+  },
+  "searchHealthTotal": "Total: {value}",
+  "@searchHealthTotal": {
+    "description": "Record search: total of the found health records (water, steps, minutes, calories), with unit.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "searchHealthNote": "Only your own records, added up. This is not a medical assessment.",
+  "@searchHealthNote": {
+    "description": "Record search: says the health sums are arithmetic over the person's own records, not a medical assessment."
+  },
+  "crisisLinesCountry": "These numbers are for the country where this phone seems to be ({country}), by its mobile network or time zone. If you are somewhere else, call the local emergency number there.",
+  "@crisisLinesCountry": {
+    "description": "Crisis card, above the help lines: the numbers follow the country where the phone seems to be (mobile network, else time zone), never its language; the person may be elsewhere; country is an ISO code.",
+    "placeholders": {
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "imageTextEntry": "Read text from a photo",
+  "@imageTextEntry": {"description": "Journal entry screen: button that opens reading the text of a photo."},
+  "imageTextTitle": "Text from a photo",
+  "@imageTextTitle": {"description": "Title of the screen that reads the text of a photo."},
+  "imageTextIntro": "The photo is read on this phone. It is not sent anywhere and is deleted when you leave this screen. Nothing is saved until you send the text yourself.",
+  "@imageTextIntro": {"description": "Text-from-photo screen: how the photo is treated."},
+  "imageTextUnavailable": "This phone cannot read text from a photo yet. You can type the text instead.",
+  "@imageTextUnavailable": {"description": "Text-from-photo screen: this phone cannot read text on the device."},
+  "imageTextFromGallery": "Choose a photo",
+  "@imageTextFromGallery": {"description": "Text-from-photo screen: choose a photo from the library."},
+  "imageTextFromCamera": "Take a photo",
+  "@imageTextFromCamera": {"description": "Text-from-photo screen: take a photo with the camera."},
+  "imageTextCropHint": "Drag over the photo to read only one part.",
+  "@imageTextCropHint": {"description": "Text-from-photo screen: how to read only a part of the photo."},
+  "imageTextReadPart": "Read this part",
+  "@imageTextReadPart": {"description": "Text-from-photo screen: read only the marked part."},
+  "imageTextWholePhoto": "Whole photo",
+  "@imageTextWholePhoto": {"description": "Text-from-photo screen: read the whole photo again."},
+  "imageTextNothingFound": "No text was found here. Try another part or another photo.",
+  "@imageTextNothingFound": {"description": "Text-from-photo screen: no text was found."},
+  "imageTextFailed": "This photo could not be read. Try another one.",
+  "@imageTextFailed": {"description": "Text-from-photo screen: the photo could not be read."},
+  "imageTextCheckFigures": "Check the marked lines: reading mistakes are most often in numbers. You can correct every line.",
+  "@imageTextCheckFigures": {"description": "Text-from-photo screen: numbers are marked for checking."},
+  "imageTextUse": "Use this text",
+  "@imageTextUse": {"description": "Text-from-photo screen: put the corrected text into the entry field."},
+  "affordTitle": "Can I afford this?",
+  "@affordTitle": {"description": "L2-224b: title of the 'can I afford this' card on the freedom screen."},
+  "affordIntro": "Your own money records of the last three full months, beside the price you type. This is not financial advice; you decide.",
+  "@affordIntro": {"description": "L2-224b: what the card shows; no advice, the person decides."},
+  "affordPriceLabel": "Price",
+  "@affordPriceLabel": {"description": "L2-224b: label of the price field."},
+  "affordPriceLine": "The price you typed: {price}",
+  "@affordPriceLine": {"description": "L2-224b: the price the person typed, shown back.", "placeholders": {"price": {"type": "String"}}},
+  "affordPriceInvalid": "Type an amount, like 120 or 120.50.",
+  "@affordPriceInvalid": {"description": "L2-224b: the typed price is not an amount."},
+  "affordMoneyIn": "Money in",
+  "@affordMoneyIn": {"description": "L2-224b: money that came in during a month."},
+  "affordMoneyOut": "Money out",
+  "@affordMoneyOut": {"description": "L2-224b: money that went out during a month."},
+  "affordNoRecords": "no records",
+  "@affordNoRecords": {"description": "L2-224b: a month holds no records of this kind."},
+  "affordNothing": "Your records hold no money entries of the last three full months that can be shown, or the finance area is off.",
+  "@affordNothing": {"description": "L2-224b: nothing of the last months can be shown (no money records, or the finance area is off)."},
+  "weeklySupportTitle": "What you watch, week by week",
+  "@weeklySupportTitle": {"description": "L2-224d: title of the weekly support card for the goals the person chose."},
+  "weeklySupportIntro": "For each thing you chose, your own records of the last two full weeks side by side. No targets, no advice; you decide what to do.",
+  "@weeklySupportIntro": {"description": "L2-224d: what the weekly support card shows; no target, no advice."},
+  "weeklySupportNoneChosen": "Choose what you want to watch each week.",
+  "@weeklySupportNoneChosen": {"description": "L2-224d: nothing chosen yet."},
+  "weeklySupportNothing": "No records to show in this week.",
+  "@weeklySupportNothing": {"description": "L2-224d: a week holds no records of this goal that can be shown."},
+  "weeklySupportChoose": "Choose what to watch",
+  "@weeklySupportChoose": {"description": "L2-224d: button and dialog title to choose what to watch."},
+  "experimentTitle": "Your own experiment",
+  "@experimentTitle": {"description": "L2-224a: title of the personal experiment card on the insights screen."},
+  "experimentIntro": "Pick something you record and something you measure. The app puts the days with the first beside the other days, from your own records only, on this phone.",
+  "@experimentIntro": {"description": "L2-224a: what an experiment does, before it is started."},
+  "experimentStart": "Start an experiment",
+  "@experimentStart": {"description": "L2-224a: button and dialog title to start an experiment."},
+  "experimentConditionLabel": "Days with",
+  "@experimentConditionLabel": {"description": "L2-224a: the thing the person records; days with it are compared with days without."},
+  "experimentOutcomeLabel": "Look at",
+  "@experimentOutcomeLabel": {"description": "L2-224a: the thing the person measures and looks at on both kinds of days."},
+  "experimentConsent": "From today the app reads your health records on this phone to put these two side by side. Nothing leaves the phone. This does not show a cause and is not medical advice. You can stop at any time; nothing of the experiment is kept then.",
+  "@experimentConsent": {"description": "L2-224a: what the person agrees to before the experiment starts."},
+  "experimentAgree": "I agree",
+  "@experimentAgree": {"description": "L2-224a: the person's consent box in the start dialog."},
+  "experimentDaysWith": "Days with {thing}",
+  "@experimentDaysWith": {"description": "L2-224a: heading of the days that hold a record of the thing.", "placeholders": {"thing": {"type": "String"}}},
+  "experimentDaysWithout": "Days without {thing}",
+  "@experimentDaysWithout": {"description": "L2-224a: heading of the days that hold no record of the thing.", "placeholders": {"thing": {"type": "String"}}},
+  "experimentNoCause": "This does not show a cause: it is only your records side by side.",
+  "@experimentNoCause": {"description": "L2-224a: shown under every experiment result."},
+  "experimentStop": "Stop the experiment",
+  "@experimentStop": {"description": "L2-224a: button that stops the experiment and keeps nothing of it."},
+  "experimentTooEarly": "No full day has passed since the start yet.",
+  "@experimentTooEarly": {"description": "L2-224a: no full day has passed since the start of the experiment."},
+  "experimentNothing": "No records to show for these days.",
+  "@experimentNothing": {"description": "L2-224a: one side of the experiment holds no records of the outcome that can be shown."},
+  "decisionNotWhole": "Not shown here: these records are switched off or cannot be read whole.",
+  "@decisionNotWhole": {"description": "L2-224: the records of these days are off or cannot be read whole, so no figure is shown (never said as 'no records')."},
+  "stripKindAsset": "Your things",
+  "@stripKindAsset": {
+    "description": "Confirm strip: kind word of an item about the person's own things (a new thing, its warranty, a reminder)."
+  },
+  "stripKindTracker": "New measurement",
+  "@stripKindTracker": {
+    "description": "Confirm strip: kind word of a new measurement to track."
+  },
+  "stripKindCategory": "New category",
+  "@stripKindCategory": {
+    "description": "Confirm strip: kind word of a new category."
+  },
+  "stripKindPlan": "Plan",
+  "@stripKindPlan": {
+    "description": "Confirm strip: kind word of a plan inside a category."
+  },
+  "stripKindFinanceRule": "Category rule",
+  "@stripKindFinanceRule": {
+    "description": "Confirm strip: kind word of a rule that gives movements with certain words a category."
+  },
+  "stripKindBudget": "Budget",
+  "@stripKindBudget": {
+    "description": "Confirm strip: kind word of a monthly budget."
+  },
+  "stripKindFinanceGoal": "Savings goal",
+  "@stripKindFinanceGoal": {
+    "description": "Confirm strip: kind word of a savings goal."
+  },
+  "stripKindSubscription": "Subscription",
+  "@stripKindSubscription": {
+    "description": "Confirm strip: kind word of a subscription."
+  },
+  "stripKindPortfolio": "Holding",
+  "@stripKindPortfolio": {
+    "description": "Confirm strip: kind word of a holding in the person's portfolio."
+  },
+  "stripKindStudy": "Study",
+  "@stripKindStudy": {
+    "description": "Confirm strip: kind word of a study session."
+  },
+  "stripKindWorkout": "Workout",
+  "@stripKindWorkout": {
+    "description": "Confirm strip: kind word of a workout."
+  },
+  "stripKindMeal": "Meal",
+  "@stripKindMeal": {
+    "description": "Confirm strip: kind word of a meal."
+  },
+  "stripKindBody": "Body measurement",
+  "@stripKindBody": {
+    "description": "Confirm strip: kind word of a body measurement (weight, waist and similar)."
+  },
+  "stripKindVitals": "Pulse and blood pressure",
+  "@stripKindVitals": {
+    "description": "Confirm strip: kind word of a pulse or blood pressure reading."
+  },
+  "stripKindTask": "Task",
+  "@stripKindTask": {
+    "description": "Confirm strip: kind word of a task."
+  },
+  "stripKindRoutine": "Routine",
+  "@stripKindRoutine": {
+    "description": "Confirm strip: kind word of a routine."
+  },
+  "stripKindLifePlan": "Life plan",
+  "@stripKindLifePlan": {
+    "description": "Confirm strip: kind word of a long-term life plan (project, vision, education)."
+  },
+  "stripKindLifePlanProgress": "Plan progress",
+  "@stripKindLifePlanProgress": {
+    "description": "Confirm strip: kind word of progress on one of the person's life plans."
+  },
+  "stripKindHabitCheck": "Habit",
+  "@stripKindHabitCheck": {
+    "description": "Confirm strip: kind word of marking one of the person's routines for a day."
+  },
+  "stripKindJournal": "Journal",
+  "@stripKindJournal": {
+    "description": "Confirm strip: kind word of a journal entry."
+  },
+  "stripKindOther": "Entry",
+  "@stripKindOther": {
+    "description": "Confirm strip: neutral kind word when the strip has no word for an item's kind."
+  },
+  "stripFieldEntity": "Linked to",
+  "@stripFieldEntity": {
+    "description": "Confirm strip field: the person, account or place of the person's own a record is linked to."
+  },
+  "stripFieldName": "Name",
+  "@stripFieldName": {
+    "description": "Confirm strip field: a name (of a subscription, goal, holding or thing)."
+  },
+  "stripFieldTitle": "Title",
+  "@stripFieldTitle": {
+    "description": "Confirm strip field: the title of a task, plan, category or measurement."
+  },
+  "stripFieldCategory": "Category",
+  "@stripFieldCategory": {
+    "description": "Confirm strip field: a category."
+  },
+  "stripFieldPeriod": "Period",
+  "@stripFieldPeriod": {
+    "description": "Confirm strip field: how often a budget or subscription repeats."
+  },
+  "stripFieldNextCharge": "Next charge",
+  "@stripFieldNextCharge": {
+    "description": "Confirm strip field: the day of the next expected charge of a subscription."
+  },
+  "stripFieldPattern": "Words in the note",
+  "@stripFieldPattern": {
+    "description": "Confirm strip field: the words of a movement's note a category rule looks for."
+  },
+  "stripFieldType": "Type",
+  "@stripFieldType": {
+    "description": "Confirm strip field: a type (of a holding, study or life plan)."
+  },
+  "stripFieldQuantity": "Quantity",
+  "@stripFieldQuantity": {
+    "description": "Confirm strip field: how many units or grams of a holding."
+  },
+  "stripFieldAmountTold": "Amount you told",
+  "@stripFieldAmountTold": {
+    "description": "Confirm strip field: the amount the person told for a holding (no market price is looked up)."
+  },
+  "stripFieldRole": "The amount is",
+  "@stripFieldRole": {
+    "description": "Confirm strip field: what the told amount of a holding stands for (price of one, total paid, current worth)."
+  },
+  "stripFieldThing": "Thing",
+  "@stripFieldThing": {
+    "description": "Confirm strip field: which of the person's own things a warranty or reminder goes to."
+  },
+  "stripFieldThingKind": "Kind of thing",
+  "@stripFieldThingKind": {
+    "description": "Confirm strip field: the kind of a new thing (vehicle, appliance, electronics)."
+  },
+  "stripFieldBoughtOn": "Bought on",
+  "@stripFieldBoughtOn": {
+    "description": "Confirm strip field: the day a thing was bought."
+  },
+  "stripFieldWarranty": "Warranty until",
+  "@stripFieldWarranty": {
+    "description": "Confirm strip field: the last day of a thing's warranty."
+  },
+  "stripFieldReminder": "Reminder",
+  "@stripFieldReminder": {
+    "description": "Confirm strip field: what a reminder for a thing is about (oil change, inspection and similar)."
+  },
+  "stripFieldDue": "Due",
+  "@stripFieldDue": {
+    "description": "Confirm strip field: the day a reminder for a thing is due."
+  },
+  "stripFieldKm": "At kilometres",
+  "@stripFieldKm": {
+    "description": "Confirm strip field: the kilometre reading a vehicle reminder is due at."
+  },
+  "stripFieldCadence": "How often",
+  "@stripFieldCadence": {
+    "description": "Confirm strip field: how often a plan or routine repeats."
+  },
+  "stripFieldTarget": "Target",
+  "@stripFieldTarget": {
+    "description": "Confirm strip field: the target value of a measurement to track."
+  },
+  "stripFieldUnit": "Unit",
+  "@stripFieldUnit": {
+    "description": "Confirm strip field: the unit of a measurement to track."
+  },
+  "stripFieldMinutes": "Minutes",
+  "@stripFieldMinutes": {
+    "description": "Confirm strip field: how many minutes."
+  },
+  "stripFieldFoods": "Foods",
+  "@stripFieldFoods": {
+    "description": "Confirm strip field: what was eaten in a meal."
+  },
+  "stripFieldCalories": "Calories",
+  "@stripFieldCalories": {
+    "description": "Confirm strip field: the calories of a meal."
+  },
+  "stripFieldGrams": "Grams",
+  "@stripFieldGrams": {
+    "description": "Confirm strip field: the weight of a meal in grams."
+  },
+  "stripFieldMeal": "Meal",
+  "@stripFieldMeal": {
+    "description": "Confirm strip field: which meal (breakfast, lunch, dinner, snack)."
+  },
+  "stripFieldMetric": "Measurement",
+  "@stripFieldMetric": {
+    "description": "Confirm strip field: which body measurement or vital sign."
+  },
+  "stripFieldLower": "Lower value",
+  "@stripFieldLower": {
+    "description": "Confirm strip field: the lower number of a blood pressure reading."
+  },
+  "stripFieldUpper": "Upper value",
+  "@stripFieldUpper": {
+    "description": "Confirm strip field: the upper number of a blood pressure reading."
+  },
+  "stripFieldActivity": "Activity",
+  "@stripFieldActivity": {
+    "description": "Confirm strip field: the activity of a workout, in the person's words."
+  },
+  "stripFieldState": "State",
+  "@stripFieldState": {
+    "description": "Confirm strip field: the state of a task or routine (to do, done, skipped)."
+  },
+  "stripFieldCloses": "Finishes task",
+  "@stripFieldCloses": {
+    "description": "Confirm strip field: the open task of the person this item finishes."
+  },
+  "stripFieldRoutine": "Routine",
+  "@stripFieldRoutine": {
+    "description": "Confirm strip field: which of the person's routines."
+  },
+  "stripFieldDays": "Days",
+  "@stripFieldDays": {
+    "description": "Confirm strip field: on which days a routine repeats."
+  },
+  "stripFieldHorizon": "Horizon",
+  "@stripFieldHorizon": {
+    "description": "Confirm strip field: how many years a life plan looks ahead."
+  },
+  "stripFieldPlan": "Plan",
+  "@stripFieldPlan": {
+    "description": "Confirm strip field: which of the person's life plans."
+  },
+  "stripFieldPercent": "Progress",
+  "@stripFieldPercent": {
+    "description": "Confirm strip field: how far a life plan has come, in percent."
+  },
+  "stripFieldText": "Text",
+  "@stripFieldText": {
+    "description": "Confirm strip field: the text of a journal entry."
+  },
+  "stripFieldPreview": "Preview",
+  "@stripFieldPreview": {
+    "description": "Confirm strip field: the preview of a category rule (which saved movements it would meet)."
+  },
+  "stripFieldCourse": "Course or book",
+  "@stripFieldCourse": {
+    "description": "Confirm strip field: the course or book studied."
+  },
+  "stripFieldOther": "Detail",
+  "@stripFieldOther": {
+    "description": "Confirm strip: neutral field word when the strip has no word for a field."
+  },
+  "stripEntityNone": "None of these",
+  "@stripEntityNone": {
+    "description": "Confirm strip: the choice 'none of these' when a name in the words fits several of the person's entries; also shown as the value once chosen."
+  },
+  "stripEntityChoose": "Several of your entries have this name. Choose one, or none of them.",
+  "@stripEntityChoose": {
+    "description": "Confirm strip: a name in the words fits several of the person's entries; nothing is linked until one (or none) is chosen."
+  },
+  "stripValueUnreadable": "not clear",
+  "@stripValueUnreadable": {
+    "description": "Confirm strip: a value the strip cannot put into words; tapping the field lets the person give it."
+  },
+  "stripPeriodQuarterly": "Every three months",
+  "@stripPeriodQuarterly": {
+    "description": "Confirm strip: a subscription period of every three months."
+  },
+  "stripPortfolioTypeStock": "Stock",
+  "@stripPortfolioTypeStock": {
+    "description": "Confirm strip: holding type stock (shares)."
+  },
+  "stripPortfolioTypeCrypto": "Crypto",
+  "@stripPortfolioTypeCrypto": {
+    "description": "Confirm strip: holding type crypto."
+  },
+  "stripPortfolioTypeGold": "Gold",
+  "@stripPortfolioTypeGold": {
+    "description": "Confirm strip: holding type gold."
+  },
+  "stripPortfolioRoleUnit": "Price of one",
+  "@stripPortfolioRoleUnit": {
+    "description": "Confirm strip: the told amount of a holding is the price of one unit or gram."
+  },
+  "stripPortfolioRoleTotal": "Total paid",
+  "@stripPortfolioRoleTotal": {
+    "description": "Confirm strip: the told amount of a holding is the total paid."
+  },
+  "stripPortfolioRoleValue": "Worth now, as you said",
+  "@stripPortfolioRoleValue": {
+    "description": "Confirm strip: the told amount of a holding is what it is worth now, as the person said."
+  },
+  "stripProblemAsked": "{field} was not said yet. Tap it to give it.",
+  "@stripProblemAsked": {
+    "description": "Confirm strip problem: a needed field was not said; {field} is the field word.",
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "stripProblemNotADay": "{field} is not a day. Choose a day.",
+  "@stripProblemNotADay": {
+    "description": "Confirm strip problem: the value of {field} is not a day.",
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "stripProblemFuture": "{field} is after today. Choose today or an earlier day.",
+  "@stripProblemFuture": {
+    "description": "Confirm strip problem: the day in {field} is after today; a record of something done cannot be in the future.",
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "stripProblemPast": "{field} must be after today.",
+  "@stripProblemPast": {
+    "description": "Confirm strip problem: the due day in {field} is today or earlier; a reminder needs a later day.",
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "stripProblemTooLong": "{field} is too long. Make it shorter.",
+  "@stripProblemTooLong": {
+    "description": "Confirm strip problem: the text of {field} is too long.",
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "stripProblemNotPositive": "{field} must be more than zero.",
+  "@stripProblemNotPositive": {
+    "description": "Confirm strip problem: the number in {field} must be more than zero.",
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "stripProblemRange": "{field} is outside the values that can be saved. Check it.",
+  "@stripProblemRange": {
+    "description": "Confirm strip problem: the number in {field} is outside the values the app can keep for it.",
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "stripProblemMoodRange": "Mood is a whole number from 1 to 5.",
+  "@stripProblemMoodRange": {
+    "description": "Confirm strip problem: a mood is saved as a whole number from 1 to 5."
+  },
+  "stripProblemUnit": "The unit of {field} does not fit. Check it.",
+  "@stripProblemUnit": {
+    "description": "Confirm strip problem: the unit of {field} does not fit this record.",
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "stripProblemChoose": "Choose {field}.",
+  "@stripProblemChoose": {
+    "description": "Confirm strip problem: {field} needs one of the offered choices.",
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "stripProblemNoSource": "{field} was not found in your words. Check it.",
+  "@stripProblemNoSource": {
+    "description": "Confirm strip problem: the value of {field} was not found in the person's words, so it is not saved as said.",
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "stripProblemPressureOrder": "The lower value must be below the upper one.",
+  "@stripProblemPressureOrder": {
+    "description": "Confirm strip problem: in a blood pressure reading the lower value must be below the upper one."
+  },
+  "stripAlreadySavedThatDay": "You already saved one like this that day.",
+  "@stripAlreadySavedThatDay": {
+    "description": "Confirm strip: the item looks like a record of this kind already saved on that day."
+  },
+  "storyFinanceRuleExists": "You already have this rule. Nothing new is added.",
+  "@storyFinanceRuleExists": {
+    "description": "L2-070: the person already has a rule with these words and this category; nothing new is added."
+  },
+  "storyAssetThingExists": "{name} is already among your things. It stays as it is; a second one is not made.",
+  "@storyAssetThingExists": {
+    "description": "L2-067: a thing with this name is already among the person's things; it is kept, a second one is not made. {name} is the person's own name of it.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "stripHorizonYears": "{count, plural, =1{1 year} other{{count} years}}",
+  "@stripHorizonYears": {
+    "description": "Confirm strip: how many years a life plan looks ahead.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "stripUnitMinutes": "{value} min",
+  "@stripUnitMinutes": {
+    "description": "Confirm strip: a number of minutes; {value} is the formatted number.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "stripUnitHours": "{value} h",
+  "@stripUnitHours": {
+    "description": "Confirm strip: a number of hours (sleep); {value} is the formatted number.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "stripUnitSteps": "{count, plural, =1{1 step} other{{count} steps}}",
+  "@stripUnitSteps": {
+    "description": "Confirm strip: a number of steps.",
+    "placeholders": {
+      "count": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "stripUnitCups": "{count, plural, =1{1 cup} other{{count} cups}}",
+  "@stripUnitCups": {
+    "description": "Confirm strip: a number of caffeinated drinks (cups).",
+    "placeholders": {
+      "count": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "stripUnitMood": "{value} of 5",
+  "@stripUnitMood": {
+    "description": "Confirm strip: a mood score on a scale of 1 to 5; {value} is the number.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "stripUnitBpm": "{value} bpm",
+  "@stripUnitBpm": {
+    "description": "Confirm strip: a pulse in beats per minute; {value} is the number.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "stripUnitPercent": "{value}%",
+  "@stripUnitPercent": {
+    "description": "Confirm strip: a percentage; {value} is the number.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "stripUnitShares": "{count, plural, =1{1 unit} other{{count} units}}",
+  "@stripUnitShares": {
+    "description": "Confirm strip: a number of units (shares, coins) of a holding.",
+    "placeholders": {
+      "count": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "stripEntityKindPerson": "Person",
+  "@stripEntityKindPerson": {
+    "description": "Confirm strip: added after a name when two of the person's entries share it: this one is a person."
+  },
+  "stripEntityKindAccount": "Account",
+  "@stripEntityKindAccount": {
+    "description": "Confirm strip: added after a name when two of the person's entries share it: this one is a money account."
+  },
+  "stripEntityKindPlace": "Place",
+  "@stripEntityKindPlace": {
+    "description": "Confirm strip: added after a name when two of the person's entries share it: this one is a place."
+  },
+  "stripEntityKindThing": "Thing",
+  "@stripEntityKindThing": {
+    "description": "Confirm strip: added after a name when two of the person's entries share it: this one is one of their things."
+  },
+  "storySubscriptionCurrencyKept": "This subscription is kept in {currency}. A change in another currency is not made, and nothing is converted.",
+  "@storySubscriptionCurrencyKept": {
+    "description": "L2-073: a replace of a saved subscription in another currency is not made. {currency} is the currency code it is kept in.",
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "storyPortfolioTypeKept": "{name} is saved as another type of holding. A change of type is not made; nothing was saved.",
+  "@storyPortfolioTypeKept": {
+    "description": "L2-079: a replace of a saved holding with another type (gold grams against shares, for example) is not made. {name} is the person's own name of the holding.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "stripCurrencyKept": "This is kept in another currency. A change in another currency is not made, and nothing is converted.",
+  "@stripCurrencyKept": {
+    "description": "Confirm strip: a change of a saved record in another currency was not made; the record's currency is not known on the card."
+  },
+  "storyFinanceRuleNoMovements": "Your movements cannot be read here, so this rule has no preview. Nothing is saved.",
+  "@storyFinanceRuleNoMovements": {
+    "description": "L2-070: the person's saved movements cannot be read here, so a category rule has no preview and is not saved."
+  },
+  "stripSourceBank": "your bank statement",
+  "@stripSourceBank": {
+    "description": "Confirm strip: the item came from a bank statement file the person imported; used as {source} in 'From {source}'."
+  },
+  "stripSourceFile": "a file you imported",
+  "@stripSourceFile": {
+    "description": "Confirm strip: the item came from a file the person imported; used as {source} in 'From {source}'."
+  },
+  "searchWordOther": "Other",
+  "@searchWordOther": {"description": "Search: a found record's value the app has no word for; shown instead of the stored id."},
+  "searchWordAssetStock": "Stocks",
+  "@searchWordAssetStock": {"description": "Search: asset type stocks, in a found record."},
+  "searchWordAssetCrypto": "Crypto",
+  "@searchWordAssetCrypto": {"description": "Search: asset type crypto, in a found record."},
+  "searchWordAssetGold": "Gold",
+  "@searchWordAssetGold": {"description": "Search: asset type gold, in a found record."},
+  "searchWordAssetCash": "Cash",
+  "@searchWordAssetCash": {"description": "Search: asset type cash, in a found record."},
+  "searchWordBiweekly": "Every two weeks",
+  "@searchWordBiweekly": {"description": "Search: a payment period of every two weeks, in a found record."},
+  "searchWordQuarterly": "Every three months",
+  "@searchWordQuarterly": {"description": "Search: a payment period of every three months, in a found record."},
+  "searchWordYears": "{count, plural, =1{1 year} other{{count} years}}",
+  "@searchWordYears": {"description": "Search: horizon of a life plan in years, in a found record.", "placeholders": {"count": {"type": "int"}}},
+  "searchWordPaused": "Paused",
+  "@searchWordPaused": {"description": "Search: status of a program, paused."},
+  "searchWordStopped": "Stopped",
+  "@searchWordStopped": {"description": "Search: status of a program the person stopped."},
+  "searchWordCompleted": "Completed",
+  "@searchWordCompleted": {"description": "Search: status of a program, completed."},
+  "searchWordStudy": "Study",
+  "@searchWordStudy": {"description": "Search: the study minutes measure of a found record."}
 }

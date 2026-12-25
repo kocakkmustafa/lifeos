@@ -193,3 +193,38 @@ class DailyHealthSuggestion {
     }
   }
 }
+
+/// L2-154 — the suggestion as the strip of a surface asks for it: at most
+/// one read per owner and day (the first surface that opens that day), its
+/// items only when there are some. A read that failed or found nothing is
+/// not repeated the same day; the chat asks, as always. A new day or
+/// another owner reads again.
+class DailyHealthOffer {
+  DailyHealthOffer(this._suggestion, {DateTime Function()? now})
+    : _now = now ?? _systemNow;
+
+  final DailyHealthSuggestion _suggestion;
+  final DateTime Function() _now;
+
+  /// The owners asked today, with the day they were asked.
+  final Map<String, String> _asked = {};
+
+  /// The items of [ownerRef]'s day before; empty after the first call of a
+  /// day. When [wanted] says no once the read ends (the surface closed or
+  /// another owner is signed in), the items are not given and the day is
+  /// not counted as asked: the next surface of that owner reads again.
+  Future<List<StripItem>> itemsFor(
+    String ownerRef, {
+    bool Function()? wanted,
+  }) async {
+    final today = _dayOf(_now());
+    if (_asked[ownerRef] == today) return const [];
+    _asked[ownerRef] = today;
+    final d = await _suggestion.forOwner(ownerRef);
+    if (wanted != null && !wanted()) {
+      if (_asked[ownerRef] == today) _asked.remove(ownerRef);
+      return const [];
+    }
+    return d.state == DailyHealthState.suggest ? d.items : const [];
+  }
+}

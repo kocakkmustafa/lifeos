@@ -333,7 +333,8 @@ class ExpenseKind implements StoryKind, KindDuplicates, KindPrepare {
     return p.withEntity(
       SourcedField(
         key: 'entity',
-        spec: EntitySpec(one ? const [] : m.candidates),
+        // The one linked entity is offered too: a fix chooses it or none.
+        spec: EntitySpec(m.candidates),
         value: one ? m.candidates.single : null,
         span: one ? SourceSpan(at + m.start, at + m.end) : null,
       ),

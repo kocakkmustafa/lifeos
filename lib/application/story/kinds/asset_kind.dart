@@ -691,13 +691,18 @@ List<FieldProblem> assetProblems(AssetProposal p, DateTime today) {
 
 /// The thing [p]'s words name among [things]: (the field, the candidates).
 SourcedField thingFieldOf(AssetProposal p, List<AssetThing> things) {
+  // The strip shows the person's own names of the things, never their ids
+  // (an option and the saved value both find the name).
+  Map<String, String> names(List<AssetThing> c) => {
+    for (final t in c) ...{assetOptionOf(t.id): t.name, t.id: t.name},
+  };
   SourcedField asked(List<AssetThing> c) => SourcedField(
     key: 'thing',
-    spec: ChoiceSpec([for (final t in c) assetOptionOf(t.id)]),
+    spec: ChoiceSpec([for (final t in c) assetOptionOf(t.id)], names: names(c)),
   );
   SourcedField one(AssetThing t, SourceSpan s) => SourcedField(
     key: 'thing',
-    spec: ChoiceSpec([assetOptionOf(t.id)]),
+    spec: ChoiceSpec([assetOptionOf(t.id)], names: names([t])),
     value: t.id,
     span: s,
   );
@@ -941,34 +946,37 @@ class AssetCountTotal implements KindTotal {
 // ── Entity link of the cost (L2-063) ─────────────────────────────────────
 
 /// The owner's people and accounts ([inner]) and their things, so the ONE
-/// expense of a thing's cost carries the thing as its entity. A thing is an
-/// entity of the kind named 'thing'; while [EntityKind] has no such value
-/// (requests/L2-062.md, owner L2-062), no thing is offered: switched off.
-/// [kind] is for tests only; the app passes none.
+/// expense of a thing's cost carries the thing as its entity
+/// ([EntityKind.thing]). Bound at start by `bindAssetStory` around the
+/// directory bound before it. [kind] is for tests only; the app passes none.
 class AssetEntityDirectory implements EntityDirectory {
   AssetEntityDirectory(this._inner, {this._port, EntityKind? kind})
-    : _kind = kind ?? EntityKind.values.asNameMap()['thing'];
+    : _kind = kind ?? EntityKind.thing;
   final EntityDirectory? _inner;
   final AssetStoryPort? _port;
-  final EntityKind? _kind;
+  final EntityKind _kind;
+
+  /// True when it wraps another asset directory (a start that wrapped
+  /// twice); tests only.
+  bool get wrapsAsset => _inner is AssetEntityDirectory;
 
   @override
   Future<List<EntityRef>> entitiesOf(String ownerRef) async {
     final inner = await _inner?.entitiesOf(ownerRef) ?? const <EntityRef>[];
     final port = _port ?? AssetStoryPorts.current;
-    final kind = _kind;
-    if (port == null || kind == null) return inner;
+    if (port == null) return inner;
     return [
       ...inner,
       for (final t in await port.things(ownerRef))
-        EntityRef(kind: kind, id: t.id, label: t.name),
+        EntityRef(kind: _kind, id: t.id, label: t.name),
     ];
   }
 }
 
 // ── Kind ─────────────────────────────────────────────────────────────────
 
-class AssetKind implements StoryKind, KindDuplicates, KindPrepare {
+class AssetKind
+    implements StoryKind, KindDuplicates, KindDaylessTwins, KindPrepare {
   AssetKind({
     AssetStoryPort? port,
     String Function() activeOwner = activeFinanceOwner,

@@ -14,6 +14,24 @@ bool isVoiceCaptureUri(Uri? uri) =>
     uri.host == 'capture' &&
     uri.queryParameters['voice'] == '1';
 
+/// L2-162: the one handler of a quick surface link (widget, Shortcuts, tile),
+/// bound in `main.dart`. A voice link only asks the chat to start the
+/// microphone; the words go into the text box and are written only through
+/// the chat's own confirm (the strip, with the owner's stored switch). The
+/// request is dropped when the owner changes before the chat takes it, so a
+/// late one never opens the next account's microphone. True when [uri] was a
+/// voice link.
+bool handleQuickCaptureLink(
+  ProviderContainer container,
+  Uri? uri, {
+  required void Function() openChat,
+}) {
+  if (!isVoiceCaptureUri(uri)) return false;
+  container.read(voiceCaptureRequestProvider.notifier).request();
+  openChat();
+  return true;
+}
+
 /// Bekleyen sesli kayıt isteği. Sohbet sayfası görünür olduğunda (uygulama
 /// kilidi açıkken) [consume] ile tek kez tüketir; kilit ekranının arkasında
 /// mikrofon açılmaz.

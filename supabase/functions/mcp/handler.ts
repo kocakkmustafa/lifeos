@@ -1,6 +1,7 @@
 // K6-A salt-okunur MCP uç noktası (tasarım §11). Düz metin diske, loga ya
 // da veritabanına yazılmaz; zarf yalnız istek anında bellekte açılır.
 // Protokol: MCP Streamable HTTP, tek JSON yanıt (SSE yok), JSON-RPC 2.0.
+import { resourceMetadataUrl } from "./discovery.ts";
 
 export type Resolved = {
   keySha256: string;
@@ -11,6 +12,9 @@ export type Resolved = {
 };
 
 export type Dependencies = {
+  /** L2-167: the target this function answers for; named in every refusal so a
+   * client finds the discovery data (RFC 9728). */
+  resource?: string;
   resolve(tokenId: string): Promise<Resolved | null>;
   log(
     tokenId: string,
@@ -148,8 +152,11 @@ export const json = (
   });
 
 // L2-166: every refused token gets this one answer, whatever was wrong with it.
-const unauthorized = () =>
-  json({ error: "unauthorized" }, 401, { "WWW-Authenticate": "Bearer" });
+// L2-167: the same for all, with the address of the discovery data.
+const challenge = (resource?: string) =>
+  resource === undefined
+    ? "Bearer"
+    : `Bearer resource_metadata="${resourceMetadataUrl(resource)}"`;
 
 const rpcError = (id: unknown, code: number, message: string, status = 200) =>
   json({ jsonrpc: "2.0", id: id ?? null, error: { code, message } }, status);
@@ -285,6 +292,10 @@ export function createMcpHandler(
   };
   return async (req: Request): Promise<Response> => {
     if (req.method !== "POST") return new Response(null, { status: 405 });
+    const unauthorized = () =>
+      json({ error: "unauthorized" }, 401, {
+        "WWW-Authenticate": challenge(deps.resource),
+      });
     const token = parseToken(req.headers.get("authorization"));
     if (!token) return unauthorized();
 

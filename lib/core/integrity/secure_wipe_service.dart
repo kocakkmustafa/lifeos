@@ -218,13 +218,16 @@ class SecureWipeService {
   /// inmezse silme başlamaz; başarısız yazımın bellekte bıraktığı «started»
   /// geri alınır (yarım kalmış eski bir sıfırlamanınki hariç).
   static Future<void> _markStarted() async {
-    final resuming = await FailureJournal.getWipeState() == 'started';
+    final previous = await FailureJournal.getWipeState();
+    final resuming = previous == 'started';
     try {
       await FailureJournal.setWipeState('started');
     } catch (_) {
       if (!resuming) {
         try {
-          await FailureJournal.setWipeState('aborted');
+          // The earlier value comes back (an account deletion's own marker
+          // must not turn into 'aborted'); none: 'aborted'.
+          await FailureJournal.setWipeState(previous ?? 'aborted');
         } catch (_) {
           // Önbellek yine de değişti; diskte «started» hiç yoktu.
         }

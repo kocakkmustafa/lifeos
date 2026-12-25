@@ -79,6 +79,10 @@
               android:name="io.flutter.embedding.android.NormalTheme"
               android:resource="@style/NormalTheme"
               />
+            <!-- L2-163: app icon shortcut "Tell" (off by its own switch). -->
+            <meta-data
+              android:name="android.app.shortcuts"
+              android:resource="@xml/lifeos_shortcuts" />
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
@@ -175,5 +179,18 @@
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
-    </application>
+            <!-- L2-165: answers `later` to a watch intent while LifeOS is not
+             running, so the watch keeps the words (nothing is read or kept). -->
+        <service
+            android:name=".WearLaterService"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.google.android.gms.wearable.MESSAGE_RECEIVED" />
+                <data
+                    android:host="*"
+                    android:pathPrefix="/lifeos/intent"
+                    android:scheme="wear" />
+            </intent-filter>
+        </service>
+</application>
 </manifest>

@@ -70,8 +70,13 @@ void main() {
     () async {
       expect(StoryStripSources.isUndone, isNotNull);
       expect(StoryStripSources.askFirst, isNotNull);
+      // L2-154: the daily health suggestion is bound; switched off it offers
+      // nothing and reads nothing.
+      expect(StoryStripSources.dailyHealth, isNotNull);
+      expect(await StoryStripSources.dailyHealth!(a), isEmpty);
       WriteGateRuntime.resetForTest();
       expect(StoryStripSources.isUndone, isNull);
+      expect(StoryStripSources.dailyHealth, isNull);
       final strip = buildStoryStrip(activeOwner: () => a, kinds: kinds);
       // No reader: the repeated-key path never answers saved; ask by default.
       expect(await strip.askFirst!(a), isTrue);

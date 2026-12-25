@@ -174,12 +174,18 @@ final class TextSpec extends FieldSpec {
 
 /// Value: one of [options] (l10n keys).
 final class ChoiceSpec extends FieldSpec {
-  const ChoiceSpec(this.options);
+  const ChoiceSpec(this.options, {this.names = const {}});
   final List<String> options;
+
+  /// The names the person gave the things some options stand for (an option
+  /// or the value it saves -> their own name); the strip shows these, never
+  /// the option or the id itself.
+  final Map<String, String> names;
 }
 
-/// A thing a record is about: a person, an account or a place.
-enum EntityKind { person, account, place }
+/// A thing a record is about: a person, an account, a place, or one of the
+/// owner's things (a vehicle, an appliance: L2-067).
+enum EntityKind { person, account, place, thing }
 
 /// One entity of the owner, as its own store names it.
 class EntityRef {
@@ -240,7 +246,7 @@ final class EntitySpec extends ChoiceSpec {
   EntitySpec(this.candidates)
     : super([for (final c in candidates) entityOptionOf(c), noEntityOption]);
 
-  /// What the strip offers on a clash (two or more); empty otherwise.
+  /// What the strip offers: the clash (two or more) or the one linked.
   final List<EntityRef> candidates;
 
   /// The candidate or [NoEntity] an option stands for; null when unknown.

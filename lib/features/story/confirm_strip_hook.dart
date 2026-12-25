@@ -11,7 +11,10 @@ import 'package:lifeos/domain/story/story_pipeline.dart';
 import 'package:lifeos/domain/story/story_types.dart';
 import 'package:lifeos/features/story/confirm_strip.dart';
 import 'package:lifeos/features/story/confirm_strip_view.dart';
+import 'package:lifeos/features/story/story_strip_assembly.dart'
+    show StoryStripSources;
 import 'package:lifeos/features/story/story_surface.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:uuid/uuid.dart';
 
 // A surface that already imports this file builds its strip with it.
@@ -78,7 +81,11 @@ class ConfirmStripHost extends StatefulWidget {
     required this.ownerRefNow,
     required this.inputOf,
     this.onFill,
+    @visibleForTesting this.clock,
   });
+
+  /// The clock of the hook's reading and of an example (now by default).
+  final DateTime Function()? clock;
 
   /// Puts text into the composer. Without it no suggestion bubbles are shown.
   final void Function(String text)? onFill;
@@ -101,9 +108,52 @@ class _ConfirmStripHostState extends State<ConfirmStripHost> {
       strip: widget.strip,
       ownerRefNow: widget.ownerRefNow,
       inputOf: (t, o) => widget.inputOf(t, o),
+      clock: widget.clock,
     );
     StorySurface.onRouted = _hook;
+    _offerDailyHealth();
   }
+
+  /// L2-154: the day before of the connected health source, before anything
+  /// is typed (its items come first); each item asks, nothing is written
+  /// by itself. A failure leaves the strip as it was: the chat asks.
+  Future<void> _offerDailyHealth() async {
+    final offer = StoryStripSources.dailyHealth;
+    if (offer == null) return;
+    final owner = widget.ownerRefNow();
+    try {
+      bool wanted() => mounted && widget.ownerRefNow() == owner;
+      final items = await offer(owner, wanted: wanted);
+      if (items.isEmpty || !wanted()) return;
+      // Default reading (unknown): every item asks, none is saved by itself.
+      await widget.strip.add(items, ownerRef: owner);
+    } on Object {
+      // The chat stays usable; the person says what the source would have.
+    }
+  }
+
+  /// L2-066: an example story is shown in the strip as an example: its
+  /// items carry [StoryOrigin.example], cannot be chosen, and the commit
+  /// refuses them. It never goes through the composer, so no send, draft or
+  /// other reading of the chat can make the person's record of it.
+  Future<void> _showExample(StoryInput example) async {
+    final owner = widget.ownerRefNow();
+    if (example.origin != StoryOrigin.example || example.ownerRef != owner) {
+      return;
+    }
+    final items = proposeStory(
+      example,
+      widget.strip.kinds.all,
+      now: (widget.clock ?? DateTime.now)(),
+    );
+    if (items.isEmpty || !mounted || widget.ownerRefNow() != owner) return;
+    // Default reading (unknown): nothing is saved without a tap, and the
+    // example's items cannot be chosen at all.
+    await widget.strip.add(items, ownerRef: owner);
+  }
+
+  static bool _isExample(StripItem i) =>
+      i.input.origin == StoryOrigin.example || i.origin == StoryOrigin.example;
 
   @override
   void dispose() {
@@ -120,17 +170,42 @@ class _ConfirmStripHostState extends State<ConfirmStripHost> {
     final fill = widget.onFill;
     if (fill == null) return view;
     // L2-066: the suggestion bubbles of the surface while the strip has no
-    // open item. The strip has no example mode: an example bubble puts the
-    // example story's words into the composer (never written by itself).
+    // open item. An example bubble shows the example story in the strip,
+    // marked as an example (never written); a fill bubble puts a sentence
+    // into the composer that the person may change and send.
     return ListenableBuilder(
       listenable: widget.strip,
       builder: (context, _) {
         final owner = widget.ownerRefNow();
-        final bubbles = widget.strip.itemsOf(owner).isEmpty
+        // Example items the person dropped are gone for this surface: no
+        // mark, and the bubbles come back.
+        final mine = [
+          for (final i in widget.strip.itemsOf(owner))
+            if (!_isExample(i) || i.state == StripItemState.open) i,
+        ];
+        final example = mine.where(_isExample).firstOrNull;
+        if (example != null) {
+          // Said plainly above the strip, whose example items cannot be
+          // chosen.
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                AppLocalizations.of(
+                  context,
+                )!.storyBubbleExample(example.input.text),
+                key: const ValueKey('strip-example-mark'),
+              ),
+              view,
+            ],
+          );
+        }
+        final bubbles = mine.isEmpty
             ? StorySurface.suggestions?.call(
                 context,
                 ownerRef: owner,
-                onExample: (example) => fill(example.text),
+                onExample: _showExample,
                 onFill: fill,
               )
             : null;

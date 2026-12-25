@@ -49,7 +49,7 @@ class _Keys implements SourceRowKeys {
 
 /// Mood entries behind the gate (the real day entry writer is not bound
 /// yet in the app: this row is built against this fake, as L2-152).
-class _Moods implements TxFamily, MeasureEntryPort {
+class _Moods implements TxFamily, MeasureEntryPort, MoodEntryPort {
   final rows = <String, Map<String, Object?>>{};
   @override
   String get kind => 'test_file_mood';
@@ -89,6 +89,23 @@ class _Moods implements TxFamily, MeasureEntryPort {
   );
 
   @override
+  Future<WriteResult> writeMood(
+    KindWriteContext c, {
+    required int value,
+    required String day,
+    required SourceRecordRef source,
+    String? note,
+  }) => writeEntry(
+    c,
+    type: MeasureType.mood,
+    value: Quantity(value.toDouble(), MeasureType.mood.unit),
+    day: day,
+  );
+
+  @override
+  Future<SavedMood?> moodOn(String ownerRef, String day) async => null;
+
+  @override
   Future<Map<String, num>> total(String o, String d, MeasureType t) async =>
       const {};
 }
@@ -96,7 +113,7 @@ class _Moods implements TxFamily, MeasureEntryPort {
 /// The measure kind as it will be once it tells a mood already saved that
 /// day (rule 2): same day and same score is the same thing.
 class _MoodKind extends MeasureKind implements KindDuplicates {
-  _MoodKind(this.moods) : super(port: moods);
+  _MoodKind(this.moods) : super(port: moods, moods: moods);
   final _Moods moods;
 
   @override
@@ -287,22 +304,23 @@ void main() {
   MeasureProposal mood(StripItem i) => i.proposal as MeasureProposal;
 
   group('Daylio', () {
-    test('preview: every entry is an item with its mood, two of one day stay '
-        'two; a custom mood and a day that does not exist are counted with '
+    test('preview: every entry is an item with its mood, a day keeps its '
+        'latest entry (the earlier counted); a custom mood and a day that does not exist are counted with '
         'their reason; nothing is written by a read', () async {
       final b = await read(kDaylioSourceId, _file(_daylio));
       expect(
         [for (final i in b.items) (mood(i).dayValue, mood(i).quantity!.value)],
-        [('2026-12-05', 5.0), ('2026-12-05', 3.0), ('2026-12-04', 4.0)],
+        [('2026-12-05', 5.0), ('2026-12-04', 4.0)],
       );
       expect(
         {for (final r in b.rejects) r.line: (r.reason, r.detail)},
         {
+          3: (FileRowReject.earlierMoodOfDay, null),
           4: (FileRowReject.unknownMood, 'sleepy'),
           5: (FileRowReject.badDate, '2026-11-31'),
         },
       );
-      expect([b.status.newCount, b.status.rejectCount], [3, 2]);
+      expect([b.status.newCount, b.status.rejectCount], [2, 3]);
       expect(moods.rows, isEmpty);
     });
 
@@ -311,19 +329,18 @@ void main() {
         'entry', () async {
       final f = _file(_daylio, options: {daylioMoodOption('Sleepy'): '2'});
       final b = await read(kDaylioSourceId, f);
-      expect(b.items, hasLength(4));
+      expect(b.items, hasLength(3));
       final c = await strip.chooseAll(b, ownerRefNow: owner());
       expect({for (final i in c.items) i.state}, {StripItemState.saved});
       expect(moods.rows.values.map((r) => r['value']).toList()..sort(), [
         2.0,
-        3.0,
         4.0,
         5.0,
       ]);
       expect({for (final r in moods.rows.values) r['owner']}, {owner()});
 
       final again = await read(kDaylioSourceId, f);
-      expect([again.items.length, again.known], [0, 4]);
+      expect([again.items.length, again.known], [0, 3]);
 
       final newer = _file(
         '$_daylio'
@@ -331,7 +348,7 @@ void main() {
         options: {daylioMoodOption('sleepy'): '2'},
       );
       final n = await read(kDaylioSourceId, newer);
-      expect([n.items.length, n.known], [1, 4]);
+      expect([n.items.length, n.known], [1, 3]);
       expect(mood(n.items.single).dayValue, '2026-12-07');
     });
 
@@ -395,7 +412,7 @@ void main() {
       expect(moods.rows.values.where((r) => r['value'] == 5.0), hasLength(1));
       expect(
         c.items.where((i) => i.state == StripItemState.saved),
-        hasLength(2),
+        hasLength(1),
       );
     });
 
@@ -458,7 +475,7 @@ void main() {
       await strip.chooseAll(a, ownerRefNow: owner());
       ScopeService.setCurrentUserId('synthetic-b');
       final b = await read(kDaylioSourceId, f);
-      expect(b.items, hasLength(3), reason: 'not known for the other owner');
+      expect(b.items, hasLength(2), reason: 'not known for the other owner');
       expect(
         b.items
             .map((i) => i.itemId)

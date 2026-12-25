@@ -27,6 +27,8 @@ BEGIN
     ('authenticated', 'public.mcp_refresh(text,text[],text,text)'),
     ('authenticated', 'public.mcp_revoke(text)'),
     ('authenticated', 'public.mcp_access_log(text)'),
+    -- L2-167: the client's name for the approval screen; null for every refusal.
+    ('authenticated', 'public.mcp_client_lookup(text,text)'),
     -- L2-223: the policy sync_stop calls it with the rights of the account. It
     -- reads one switch and answers true or raises; it takes no argument.
     ('authenticated', 'public.sync_open()'),

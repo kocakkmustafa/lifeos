@@ -128,6 +128,8 @@ class AccountSafetyFixture {
     // Owner-targeted ports: record the explicit target, erase only it.
     supportDir: directory,
     tempDir: Directory('${directory.path}/cache'),
+    // One account on this phone: the deletion wipes the whole device.
+    othersHaveData: () async => false,
     purgeFinanceOwner: (ownerRef) async {
       calls.add('finance-purge:$ownerRef');
       return 1;

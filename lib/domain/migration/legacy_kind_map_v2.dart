@@ -284,3 +284,35 @@ const List<Map<String, Object?>> _kLegacyDriftV2 = [
     },
   },
 ];
+
+// L2-224: the decision screens' choices of the person in the personal meta
+// (in the lists of the library, after the assistant permissions); L2-085:
+// the rules the person chose to learn from a correction.
+const List<String> _kDecisionMetaNames = [
+  'weekly_goals',
+  'experiments',
+  'correction_rules',
+];
+const List<LegacyKindEntry> _kDecisionMetaEntries = [
+  LegacyKindEntry.protect(
+    _s,
+    'weekly_goals',
+    'which of the app\'s closed goals the person watches week by week; a '
+        'choice of the person',
+    _scope,
+  ),
+  LegacyKindEntry.protect(
+    _s,
+    'experiments',
+    'the personal experiment the person started and agreed to (two of the '
+        'app\'s closed metric names and a start day); a choice of the person',
+    _scope,
+  ),
+  LegacyKindEntry.protect(
+    _s,
+    'correction_rules',
+    'rules the person chose to learn from a correction (kind, field, value, '
+        'words); a decision of the person',
+    _scope,
+  ),
+];

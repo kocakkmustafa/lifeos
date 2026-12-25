@@ -320,11 +320,11 @@ BEGIN
        WHERE polrelid = 'public.sync_recovery_wrappers'::regclass
          AND polname = 'sync_recovery_wrappers_delete_superseded' AND polcmd = 'd')
      IS DISTINCT FROM (SELECT pg_get_expr(polqual, polrelid) FROM pg_policy
-       WHERE polrelid = 'public.sync_recovery_wrappers'::regclass AND polcmd = 'd')
+       WHERE polrelid = 'public.sync_recovery_wrappers'::regclass AND polcmd = 'd' AND polpermissive)
      OR COALESCE((SELECT position('7 days' IN pg_get_expr(polqual, polrelid)) FROM pg_policy
-       WHERE polrelid = 'public.sync_recovery_wrappers'::regclass AND polcmd = 'd'), 0) = 0
+       WHERE polrelid = 'public.sync_recovery_wrappers'::regclass AND polcmd = 'd' AND polpermissive), 0) = 0
      OR COALESCE((SELECT position('amr' IN pg_get_expr(polqual, polrelid)) FROM pg_policy
-       WHERE polrelid = 'public.sync_recovery_wrappers'::regclass AND polcmd = 'd'), 1) <> 0 THEN
+       WHERE polrelid = 'public.sync_recovery_wrappers'::regclass AND polcmd = 'd' AND polpermissive), 1) <> 0 THEN
     RAISE EXCEPTION 'delete policy missing or changed';
   END IF;
   IF (SELECT array_agg(polcmd::text ORDER BY polcmd::text) FROM pg_policy
@@ -334,11 +334,14 @@ BEGIN
   END IF;
   -- L2-223: besides them only the restrictive stop switch of sync, which can only
   -- narrow (service_stop_contract.sql checks its expression); L2-124: and the
-  -- restrictive sign-in rule (final_rights_contract.sql lists its expression).
+  -- restrictive sign-in rule (final_rights_contract.sql lists its expression),
+  -- and the restrictive delete rules that keep the wrappers below a start over
+  -- and, after a take-back, the ones of the roots of the start over.
   IF (SELECT array_agg(polname || ' ' || polcmd::text ORDER BY polname) FROM pg_policy
        WHERE polrelid = 'public.sync_recovery_wrappers'::regclass AND NOT polpermissive)
-     IS DISTINCT FROM ARRAY['sync_sign_in *', 'sync_stop *'] THEN
-    RAISE EXCEPTION 'sync_recovery_wrappers must have no restrictive policy but sync_sign_in and sync_stop';
+     IS DISTINCT FROM ARRAY['sync_recovery_wrappers_keep_after_take_back d',
+                         'sync_recovery_wrappers_keep_before_restart d', 'sync_sign_in *', 'sync_stop *'] THEN
+    RAISE EXCEPTION 'sync_recovery_wrappers must have no restrictive policy but sync_sign_in, sync_stop and the keep rules';
   END IF;
 END
 $catalog$;

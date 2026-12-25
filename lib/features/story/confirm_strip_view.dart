@@ -11,12 +11,17 @@ import 'package:lifeos/domain/story/story_duplicates.dart';
 import 'package:lifeos/domain/story/story_pipeline.dart';
 import 'package:lifeos/domain/story/story_types.dart';
 import 'package:lifeos/features/story/confirm_strip.dart';
-import 'package:lifeos/features/story/kinds/kind_problem_text.dart';
+import 'package:lifeos/features/story/strip_words.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 
 /// Names a kind or a field the strip does not know itself (a leaf's own
-/// kind); null = the strip's own word or the key.
+/// kind); null = the strip's own words ([StripWords]), never the key.
 typedef StripLabel = String? Function(String kindId, String? fieldKey);
+
+/// Words of option [option] of field [fieldKey] of [kindId]; null = the
+/// strip's own words ([StripWords.option]), never the option itself.
+typedef StripOptionLabel =
+    String? Function(String kindId, String fieldKey, String option);
 
 class ConfirmStripView extends StatelessWidget {
   const ConfirmStripView({
@@ -39,7 +44,7 @@ class ConfirmStripView extends StatelessWidget {
   final StripLabel? label;
 
   /// Words of a [ChoiceSpec] option key.
-  final String Function(String option)? optionLabel;
+  final StripOptionLabel? optionLabel;
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -84,13 +89,14 @@ class StripItemCard extends StatelessWidget {
   final ConfirmStrip strip;
   final String Function() ownerRefNow;
   final StripLabel? label;
-  final String Function(String option)? optionLabel;
+  final StripOptionLabel? optionLabel;
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final locale = Localizations.localeOf(context).toLanguageTag();
+    final words = StripWords(l, locale);
     final busy = strip.isBusy(item.itemId);
     final open = item.state == StripItemState.open;
     final openFields = openFieldsOf(item);
@@ -99,139 +105,190 @@ class StripItemCard extends StatelessWidget {
     final state = strip.savedWithoutAsking(item.itemId)
         ? l.stripSavedWithoutAsking
         : _stateText(l, item);
-    final note = _noteText(l, item.note);
+    final note =
+        (item.note == StripNote.rejected
+            ? words.refusal(
+                item.proposal,
+                item.refusal,
+                existing: item.existing,
+                profileCurrency: item.input.profileCurrency,
+              )
+            : null) ??
+        _noteText(l, item.note);
+    final kind = kindName(l, p.kindId, label);
+    final title = words.title(p);
+    final notes = words.notes(p);
+    final shown = [
+      for (final f in p.fields)
+        (
+          f,
+          fieldName(l, p.kindId, f.key, label),
+          _valueText(words, f) ?? l.stripAsked,
+        ),
+    ];
+    // A field whose source is missing says only that, not also 'missing'.
+    final noSource = {
+      for (final pr in item.problems)
+        if (pr.code == 'no_source') pr.key,
+    };
+    final problems = [
+      for (final pr in item.problems)
+        if (!(pr.code == 'missing' && noSource.contains(pr.key)))
+          words.problem(
+            p.kindId,
+            pr,
+            proposal: p,
+            profileCurrency: item.input.profileCurrency,
+          ),
+    ];
+    // A screen reader reads the card as one sentence first; the fields stay
+    // their own buttons (fix) after it.
+    final sentence = [
+      kind,
+      ?title,
+      for (final (_, name, value) in shown) '$name: $value',
+    ].join('. ');
     return Card(
       margin: const EdgeInsets.symmetric(vertical: 4),
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              kindName(l, p.kindId, label),
-              style: theme.textTheme.titleSmall,
-            ),
-            if (item.source != null)
-              Text(
-                l.stripFromSource(item.source!.origin ?? item.source!.sourceId),
-                style: theme.textTheme.bodySmall,
+      child: Semantics(
+        container: true,
+        label: sentence,
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              ExcludeSemantics(
+                child: Text(kind, style: theme.textTheme.titleSmall),
               ),
-            const SizedBox(height: 4),
-            for (final f in p.fields)
-              _FieldRow(
-                field: f,
-                name: fieldName(l, p.kindId, f.key, label),
-                value: _valueText(l, f, locale),
-                open: openFields.contains(f.key),
-                onTap: open && !busy ? () => _fixField(context, f) : null,
-              ),
-            if (currencyBlocked(item))
-              _Line(l.stripCurrencyUnclear, error: true),
-            for (final pr in item.problems)
-              _Line(
-                kindProblemText(l, p.kindId, pr) ??
-                    l.stripCheckField(fieldName(l, p.kindId, pr.key, label)),
-                error: true,
-              ),
-            if (hasConflict(item) && open) ..._conflict(context, l),
-            if (item.alternatives.length > 1 && open)
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: TextButton(
-                  onPressed: busy
-                      ? null
-                      : () => strip.switchAlternative(
-                          item.itemId,
-                          (item.shown + 1) % item.alternatives.length,
-                        ),
-                  child: Text(
-                    l.stripOtherReading(
-                      item.shown + 1,
-                      item.alternatives.length,
+              if (title != null)
+                ExcludeSemantics(
+                  child: Text(title, style: theme.textTheme.bodyMedium),
+                ),
+              if (item.source != null)
+                Text(
+                  l.stripFromSource(words.sourceName(item.source!)),
+                  style: theme.textTheme.bodySmall,
+                ),
+              const SizedBox(height: 4),
+              for (final (f, name, value) in shown)
+                _FieldRow(
+                  field: f,
+                  name: name,
+                  value: f.value == null ? null : value,
+                  open: openFields.contains(f.key),
+                  onTap: open && !busy ? () => _fixField(context, f) : null,
+                ),
+              for (final n in notes) _Line(n),
+              if (currencyBlocked(item))
+                _Line(l.stripCurrencyUnclear, error: true),
+              for (final text in problems) _Line(text, error: true),
+              if (hasConflict(item) && open) ..._conflict(context, l, words),
+              if (item.alternatives.length > 1 && open)
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: TextButton(
+                    onPressed: busy
+                        ? null
+                        : () => strip.switchAlternative(
+                            item.itemId,
+                            (item.shown + 1) % item.alternatives.length,
+                          ),
+                    child: Text(
+                      l.stripOtherReading(
+                        item.shown + 1,
+                        item.alternatives.length,
+                      ),
                     ),
                   ),
                 ),
-              ),
-            if (_otherInput(item, open) case final k?)
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: TextButton(
-                  key: ValueKey('strip-split-${item.itemId}'),
-                  onPressed: busy ? null : () => strip.split(item.itemId, k),
-                  child: Text(l.stripKeepSeparately),
+              if (_otherInput(item, open) case final k?)
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: TextButton(
+                    key: ValueKey('strip-split-${item.itemId}'),
+                    onPressed: busy ? null : () => strip.split(item.itemId, k),
+                    child: Text(l.stripKeepSeparately),
+                  ),
                 ),
-              ),
-            if (state != null) _Line(state),
-            if (note != null) _Line(note, error: item.note != StripNote.none),
-            const SizedBox(height: 4),
-            Wrap(
-              spacing: 8,
-              runSpacing: 4,
-              children: [
-                if (open) ...[
-                  FilledButton(
-                    key: ValueKey('strip-save-${item.itemId}'),
-                    onPressed: !busy && item.canChoose
-                        ? () => strip.choose(
-                            item.itemId,
-                            ownerRefNow: ownerRefNow(),
-                          )
-                        : null,
-                    child: Text(l.stripSave),
-                  ),
-                  OutlinedButton(
-                    key: ValueKey('strip-fix-${item.itemId}'),
-                    onPressed: busy || p.fields.isEmpty
-                        ? null
-                        : () => _fixField(context, _firstToFix(openFields)),
-                    child: Text(l.stripFix),
-                  ),
-                  TextButton(
-                    key: ValueKey('strip-drop-${item.itemId}'),
-                    onPressed: busy ? null : () => strip.drop(item.itemId),
-                    child: Text(l.stripDrop),
-                  ),
+              if (state != null) _Line(state),
+              if (note != null) _Line(note, error: item.note != StripNote.none),
+              const SizedBox(height: 4),
+              Wrap(
+                spacing: 8,
+                runSpacing: 4,
+                children: [
+                  if (open) ...[
+                    FilledButton(
+                      key: ValueKey('strip-save-${item.itemId}'),
+                      onPressed: !busy && item.canChoose
+                          ? () => strip.choose(
+                              item.itemId,
+                              ownerRefNow: ownerRefNow(),
+                            )
+                          : null,
+                      child: Text(l.stripSave),
+                    ),
+                    OutlinedButton(
+                      key: ValueKey('strip-fix-${item.itemId}'),
+                      onPressed: busy || p.fields.isEmpty
+                          ? null
+                          : () => _fixField(context, _firstToFix(openFields)),
+                      child: Text(l.stripFix),
+                    ),
+                    TextButton(
+                      key: ValueKey('strip-drop-${item.itemId}'),
+                      onPressed: busy ? null : () => strip.drop(item.itemId),
+                      child: Text(l.stripDrop),
+                    ),
+                  ],
+                  if (canUndo(item))
+                    OutlinedButton.icon(
+                      key: ValueKey('strip-undo-${item.itemId}'),
+                      icon: const Icon(Icons.undo),
+                      onPressed: busy
+                          ? null
+                          : () => strip.undo(
+                              item.itemId,
+                              ownerRefNow: ownerRefNow(),
+                            ),
+                      label: Text(l.stripUndo),
+                    ),
+                  if (item.state == StripItemState.undone)
+                    TextButton(
+                      key: ValueKey('strip-again-${item.itemId}'),
+                      onPressed: busy ? null : () => strip.reopen(item.itemId),
+                      child: Text(l.stripSaveAgain),
+                    ),
+                  if (busy)
+                    const SizedBox.square(
+                      dimension: 20,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    ),
                 ],
-                if (canUndo(item))
-                  OutlinedButton.icon(
-                    key: ValueKey('strip-undo-${item.itemId}'),
-                    icon: const Icon(Icons.undo),
-                    onPressed: busy
-                        ? null
-                        : () => strip.undo(
-                            item.itemId,
-                            ownerRefNow: ownerRefNow(),
-                          ),
-                    label: Text(l.stripUndo),
-                  ),
-                if (item.state == StripItemState.undone)
-                  TextButton(
-                    key: ValueKey('strip-again-${item.itemId}'),
-                    onPressed: busy ? null : () => strip.reopen(item.itemId),
-                    child: Text(l.stripSaveAgain),
-                  ),
-                if (busy)
-                  const SizedBox.square(
-                    dimension: 20,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  ),
-              ],
-            ),
-          ],
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
 
-  List<Widget> _conflict(BuildContext context, AppLocalizations l) => [
-    _Line(l.stripAlreadySaved(existingSummary(item) ?? '')),
+  List<Widget> _conflict(
+    BuildContext context,
+    AppLocalizations l,
+    StripWords words,
+  ) => [
+    _Line(words.existing(item.proposal, item.existing!)),
     Wrap(
       spacing: 8,
       children: [
         for (final (c, text) in [
           (ConflictChoice.keepExisting, l.stripKeepExisting),
-          (ConflictChoice.keepBoth, l.stripKeepBoth),
-          (ConflictChoice.replace, l.stripReplace),
+          if (words.offersKeepBoth(item.proposal.kindId))
+            (ConflictChoice.keepBoth, l.stripKeepBoth),
+          if (words.offersReplace(item.proposal, item.existing))
+            (ConflictChoice.replace, l.stripReplace),
         ])
           ChoiceChip(
             key: ValueKey('strip-conflict-${c.name}-${item.itemId}'),
@@ -252,37 +309,31 @@ class StripItemCard extends StatelessWidget {
     return item.proposal.fields.first;
   }
 
-  String? _valueText(AppLocalizations l, SourcedField f, String locale) {
-    final spec = f.spec;
-    final e = f.value;
-    // L2-083: an entity shows its own label; a person kind's none is a new
-    // person.
-    if (spec is EntitySpec && (e is EntityRef || e is NoEntity)) {
-      return entityOptionWords(l, item.proposal.kindId, spec, optionLabel)!(
-        e is EntityRef ? entityOptionOf(e) : noEntityOption,
-      );
+  String? _valueText(StripWords words, SourcedField f) {
+    final v = f.value;
+    if (v is String && f.spec is ChoiceSpec && optionLabel != null) {
+      final own = optionLabel!(item.proposal.kindId, f.key, v);
+      if (own != null) return own;
     }
-    final v = showValue(f, locale);
-    if (v == null) return null;
-    if (spec is ChoiceSpec && f.value is String && optionLabel != null) {
-      return optionLabel!(f.value! as String);
-    }
-    return v;
+    return words.value(item.proposal.kindId, f);
   }
 
   Future<void> _fixField(BuildContext context, SourcedField f) async {
     final l = AppLocalizations.of(context)!;
+    final words = StripWords(
+      l,
+      Localizations.localeOf(context).toLanguageTag(),
+    );
+    final kindId = item.proposal.kindId;
     final value = await editStripField(
       context,
       field: f,
-      name: fieldName(l, item.proposal.kindId, f.key, label),
+      name: fieldName(l, kindId, f.key, label),
       fallbackCurrency: item.input.profileCurrency,
-      optionLabel: entityOptionWords(
-        l,
-        item.proposal.kindId,
-        f.spec,
-        optionLabel,
-      ),
+      optionLabel: (o) =>
+          optionLabel?.call(kindId, f.key, o) ??
+          words.option(kindId, f.key, f.spec, o) ??
+          l.stripValueUnreadable,
     );
     if (value == null) return;
     strip.fix(item.itemId, f.key, value);
@@ -362,35 +413,15 @@ class _Line extends StatelessWidget {
   }
 }
 
-/// L2-083: words of the options of an [EntitySpec]: a candidate shows its
-/// own label (two people of one name differ by it); the person kind's
-/// "none" is a new person. Any other spec keeps [fallback].
-String Function(String option)? entityOptionWords(
-  AppLocalizations l,
-  String kindId,
-  FieldSpec spec,
-  String Function(String option)? fallback,
-) {
-  if (spec is! EntitySpec) return fallback;
-  return (o) {
-    final v = spec.valueOf(o);
-    if (v is EntityRef) return v.label;
-    if (v is NoEntity && kindId == 'person') return l.stripPersonNew;
-    return fallback?.call(o) ?? o;
-  };
-}
-
-/// The strip's word for a kind.
+/// The strip's word for a kind: a leaf's own [label], else [StripWords],
+/// else the neutral word. Never the id.
 String kindName(AppLocalizations l, String kindId, StripLabel? label) =>
     label?.call(kindId, null) ??
-    switch (kindId) {
-      'expense' => l.stripKindExpense,
-      'measure' => l.stripKindMeasure,
-      'person' => l.stripKindPerson,
-      _ => kindId,
-    };
+    StripWords(l, l.localeName).kind(kindId) ??
+    l.stripKindOther;
 
-/// The strip's word for a field.
+/// The strip's word for a field: a leaf's own [label], else [StripWords],
+/// else the neutral word. Never the key.
 String fieldName(
   AppLocalizations l,
   String kindId,
@@ -398,20 +429,7 @@ String fieldName(
   StripLabel? label,
 ) =>
     label?.call(kindId, key) ??
-    switch ((kindId, key)) {
-      ('person', 'name') => l.stripFieldPersonName,
-      ('person', 'card') => l.stripFieldPersonCard,
-      _ => null,
-    } ??
-    switch (key) {
-      'amount' => l.stripFieldAmount,
-      'day' => l.stripFieldDay,
-      'time' => l.stripFieldTime,
-      'value' => l.stripFieldValue,
-      'note' => l.stripFieldNote,
-      'currency' => l.stripCurrency,
-      _ => key,
-    };
+    StripWords(l, l.localeName).fieldOrOther(kindId, key);
 
 String? _stateText(AppLocalizations l, StripItem i) => switch (i.state) {
   StripItemState.open => null,
@@ -613,7 +631,16 @@ class _StripFieldDialogState extends State<StripFieldDialog> {
                 isExpanded: true,
                 items: [
                   for (final u in spec.units)
-                    DropdownMenuItem(value: u, child: Text(u)),
+                    DropdownMenuItem(
+                      value: u,
+                      // The unit in words, with the number typed (or one).
+                      child: Text(
+                        StripWords(
+                          l,
+                          l.localeName,
+                        ).quantity(Quantity(numberOf(_text.text) ?? 1, u)),
+                      ),
+                    ),
                 ],
                 onChanged: (u) => setState(() => _unit = u),
               ),

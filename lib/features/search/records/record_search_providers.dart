@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:lifeos/app/di/search_index_provider.dart';
+import 'package:lifeos/core/safety/mentor_limits_switch.dart';
+import 'package:lifeos/core/search/health_sums.dart';
 import 'package:lifeos/core/search/record_search.dart';
 import 'package:lifeos/core/search/search_document.dart';
 import 'package:lifeos/core/search/search_index.dart';
@@ -128,6 +130,8 @@ final recordHitsProvider = FutureProvider.autoDispose<List<SearchHit>>((
       fromDay: from,
       toDay: to,
     ),
+    // Only when a meaning part is bound (kMeaningSearch); else the words.
+    meaning: true,
   );
 });
 
@@ -161,5 +165,10 @@ final recordAnswerProvider = FutureProvider.autoDispose<ProvedAnswer?>((
       .watch(searchIndexProvider)
       .openAll(draft.refs, owner: owner, enabledMask: mask);
   if (opened == null || !sameAsShown(opened, hits)) return null;
+  // L2-103: health records of one kind and unit get their proved sums.
+  if (ref.watch(mentorLimitsOnProvider)) {
+    final health = proveHealthSums(opened);
+    if (health != null) return health;
+  }
   return proveSearchAnswer(draft, opened);
 });

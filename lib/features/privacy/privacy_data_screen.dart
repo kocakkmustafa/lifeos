@@ -5,7 +5,9 @@ import 'package:go_router/go_router.dart';
 import 'package:lifeos/app/routes/consent_route_path.dart';
 import 'package:lifeos/core/services/diagnostics_settings_provider.dart';
 import 'package:lifeos/core/health/logging_policy.dart';
+import 'package:lifeos/domain/consent/data_destinations.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/shared/widgets/data_destination_text.dart';
 import 'package:lifeos/shared/design/life_kit.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
@@ -39,6 +41,8 @@ class PrivacyDataScreen extends ConsumerWidget {
             title: l10n.privacySyncTitle,
             body: [
               l10n.privacySyncBody1,
+              // L2-177: where it goes, from the one table of places.
+              dataFlowLine(l10n, DataFlow.cloudSync),
               l10n.privacySyncBody2,
               l10n.privacySyncBody3,
             ],
@@ -139,6 +143,11 @@ class PrivacyDataScreen extends ConsumerWidget {
                   Text(
                     l10n.privacyCrashReportsBody,
                     style: LifeType.body(context),
+                  ),
+                  Text(
+                    dataFlowLine(l10n, DataFlow.crashReport),
+                    key: const ValueKey('privacy-crash-destination'),
+                    style: LifeType.caption(context),
                   ),
                   const SizedBox(height: 4),
                   SwitchListTile(

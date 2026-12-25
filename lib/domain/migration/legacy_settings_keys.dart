@@ -72,7 +72,12 @@ const Map<String, List<String>> kLegacyPartKeys = {
     'source_status',
     'story_bubbles_closed',
     'story_ask_first',
+    'assistant_save_allowed',
+    'assistant_memory_allowed',
+    'weekly_goals',
+    'experiments',
     'import_undo',
+    'correction_rules',
   ],
   'app_meta#device_marks': [
     'schemaVersion',

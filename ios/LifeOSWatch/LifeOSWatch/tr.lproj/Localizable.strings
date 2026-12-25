@@ -1,0 +1,7 @@
+/* L2-165 watch texts; fixed words only, never a record. */
+"watch.noOwner" = "Önce iPhone'unda LifeOS'u aç.";
+"watch.prompt" = "LifeOS neyi not etsin?";
+"watch.tell" = "LifeOS'a anlat";
+"watch.waiting %lld" = "Telefon bekleniyor: %lld";
+"watch.sent" = "Telefonuna gönderildi.";
+"watch.notTaken" = "Telefonun bunu almadı.";

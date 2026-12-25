@@ -1,4 +1,7 @@
 import 'package:lifeos/features/settings/account_deletion_dialog.dart';
+import 'package:lifeos/features/settings/assistant_permission_rows.dart';
+import 'package:lifeos/data/assistant/assistant_permission_store.dart'
+    show AssistantPermission;
 import 'package:lifeos/features/settings/domain/mcp_connect_service.dart';
 import 'package:lifeos/features/settings/language_controls.dart';
 import 'package:lifeos/features/settings/streak_controls.dart';
@@ -327,6 +330,17 @@ class SettingsScreen extends ConsumerWidget {
               () => context.push('/settings/your-data'),
             ),
             (d) => _AppLockRow(divider: d),
+            // L2-164: Siri's two permissions, each off until turned on.
+            if (showAssistantPermissions) ...[
+              (d) => AssistantPermissionRow(
+                permission: AssistantPermission.save,
+                divider: d,
+              ),
+              (d) => AssistantPermissionRow(
+                permission: AssistantPermission.memory,
+                divider: d,
+              ),
+            ],
             _r(
               l10n.settingsRowPrivacyTitle,
               l10n.settingsRowPrivacySub,
@@ -432,8 +446,9 @@ class SettingsScreen extends ConsumerWidget {
             onPressed: () => Navigator.pop(ctx, false),
             child: Text(
               l10n.settingsCancelButton,
-              style: LifeType.body(ctx)
-                  .copyWith(color: LifePalette.of(context).inkTertiary),
+              style: LifeType.body(
+                ctx,
+              ).copyWith(color: LifePalette.of(context).inkTertiary),
             ),
           ),
           ElevatedButton(
@@ -500,8 +515,9 @@ class SettingsScreen extends ConsumerWidget {
             onPressed: () => Navigator.pop(ctx, false),
             child: Text(
               l10n.settingsCancelButton,
-              style: LifeType.body(ctx)
-                  .copyWith(color: LifePalette.of(context).inkTertiary),
+              style: LifeType.body(
+                ctx,
+              ).copyWith(color: LifePalette.of(context).inkTertiary),
             ),
           ),
           ElevatedButton(
@@ -880,8 +896,9 @@ Future<void> _showDoctorReportSheet(BuildContext context, WidgetRef ref) async {
             const SizedBox(height: 10),
             Text(
               l10n.doctorReportNote,
-              style: LifeType.caption(ctx)
-                  .copyWith(color: LifePalette.of(context).inkSecondary),
+              style: LifeType.caption(
+                ctx,
+              ).copyWith(color: LifePalette.of(context).inkSecondary),
             ),
             const SizedBox(height: 16),
             SizedBox(

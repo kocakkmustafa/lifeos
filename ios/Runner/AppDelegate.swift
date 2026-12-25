@@ -1,7 +1,9 @@
 import AppIntents
 import Flutter
+import ImageIO
 import UIKit
 import Vision
+import WatchConnectivity
 
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
@@ -20,11 +22,23 @@ import Vision
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "ReceiptOcrBridge") {
       ReceiptOcrBridge.register(with: registrar)
     }
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "ImageTextBridge") {
+      ImageTextBridge.register(with: registrar)
+    }
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "QuickCaptureBridge") {
       QuickCaptureBridge.register(with: registrar)
     }
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "WatchIntentBridge") {
+      WatchIntentBridge.register(with: registrar)
+    }
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "AssistantIntentBridge") {
+      AssistantIntentBridge.register(with: registrar)
+    }
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "BackupExclusionBridge") {
       BackupExclusionBridge.register(with: registrar)
+    }
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "DeviceCountryBridge") {
+      DeviceCountryBridge.register(with: registrar)
     }
     PrivacyCover.installOnce()
     DeviceBackupExclusion.installOnce()
@@ -290,6 +304,300 @@ private final class ReceiptOcrBridge: NSObject, FlutterPlugin {
   }
 }
 
+/// L2-065: reads the text of a picked photo on the device (Apple Vision),
+/// optionally only a part of it. The file is only read; this bridge writes,
+/// keeps and sends nothing. The Dart side deletes the photo.
+private final class ImageTextBridge: NSObject, FlutterPlugin {
+  static func register(with registrar: FlutterPluginRegistrar) {
+    let channel = FlutterMethodChannel(
+      name: "lifeos.image.text", binaryMessenger: registrar.messenger())
+    registrar.addMethodCallDelegate(ImageTextBridge(), channel: channel)
+  }
+
+  func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
+    guard call.method == "readText" else {
+      result(FlutterMethodNotImplemented)
+      return
+    }
+    guard let args = call.arguments as? [String: Any],
+      let path = args["path"] as? String
+    else {
+      result(FlutterError(code: "invalid_arguments", message: nil, details: nil))
+      return
+    }
+    // Dart sends the part with origin top left, in fractions; Vision wants
+    // origin bottom left.
+    var region = CGRect(x: 0, y: 0, width: 1, height: 1)
+    if let crop = args["crop"] as? [String: Double],
+      let l = crop["left"], let t = crop["top"],
+      let w = crop["width"], let h = crop["height"]
+    {
+      region = CGRect(x: l, y: 1 - t - h, width: w, height: h)
+        .intersection(CGRect(x: 0, y: 0, width: 1, height: 1))
+    }
+    DispatchQueue.global(qos: .userInitiated).async {
+      let lines = Self.recognize(url: URL(fileURLWithPath: path), region: region)
+      DispatchQueue.main.async {
+        if let lines = lines {
+          result(lines)
+        } else {
+          result(FlutterError(code: "read_failed", message: nil, details: nil))
+        }
+      }
+    }
+  }
+
+  private static func orientation(of url: URL) -> CGImagePropertyOrientation {
+    guard let source = CGImageSourceCreateWithURL(url as CFURL, nil),
+      let props = CGImageSourceCopyPropertiesAtIndex(source, 0, nil)
+        as? [CFString: Any],
+      let raw = props[kCGImagePropertyOrientation] as? UInt32,
+      let value = CGImagePropertyOrientation(rawValue: raw)
+    else { return .up }
+    return value
+  }
+
+  private static func recognize(url: URL, region: CGRect) -> [String]? {
+    guard !region.isNull, region.width > 0, region.height > 0 else { return [] }
+    let request = VNRecognizeTextRequest()
+    request.recognitionLevel = .accurate
+    // Figures are not "corrected" into words; the person fixes them.
+    request.usesLanguageCorrection = false
+    request.automaticallyDetectsLanguage = true
+    request.regionOfInterest = region
+    // The crop was drawn on the photo as shown (its EXIF orientation
+    // applied); Vision gets the same orientation, so the part matches.
+    let handler = VNImageRequestHandler(
+      url: url, orientation: Self.orientation(of: url), options: [:])
+    do {
+      try handler.perform([request])
+    } catch {
+      return nil
+    }
+    // Boxes are relative to the region; their order is the same. Top to
+    // bottom (origin bottom left), then left to right; boxes at the same
+    // height make one line.
+    let observations = (request.results ?? []).compactMap {
+      obs -> (CGRect, String)? in
+      guard let text = obs.topCandidates(1).first?.string else { return nil }
+      return (obs.boundingBox, text)
+    }
+    let sorted = observations.sorted {
+      $0.0.midY != $1.0.midY ? $0.0.midY > $1.0.midY : $0.0.minX < $1.0.minX
+    }
+    var rows: [[(CGRect, String)]] = []
+    for item in sorted {
+      if let anchor = rows.last?.first?.0,
+        abs(anchor.midY - item.0.midY) < min(anchor.height, item.0.height) / 2
+      {
+        rows[rows.count - 1].append(item)
+      } else {
+        rows.append([item])
+      }
+    }
+    return rows.map { row in
+      row.sorted { $0.0.minX < $1.0.minX }.map { $0.1 }.joined(separator: " ")
+    }
+  }
+}
+
+/// L2-165: a quick intent from the paired watch. The session starts only
+/// after Dart sent the owner tag (`owner`), which Dart does only while its
+/// release switch is on; the tag goes to the watch as application context.
+/// A watch message `{id, text, owner}` is handed to Dart (`intent`); its
+/// answer (one per id, also for retries) goes back to the watch. Without a
+/// Dart answer the watch hears `later` and retries with the same id.
+private final class WatchIntentBridge: NSObject, FlutterPlugin, WCSessionDelegate {
+  private let channel: FlutterMethodChannel
+  private var ownerTag: String?
+
+  static func register(with registrar: FlutterPluginRegistrar) {
+    let channel = FlutterMethodChannel(
+      name: "lifeos.watch", binaryMessenger: registrar.messenger())
+    let instance = WatchIntentBridge(channel: channel)
+    registrar.addMethodCallDelegate(instance, channel: channel)
+  }
+
+  private init(channel: FlutterMethodChannel) {
+    self.channel = channel
+    super.init()
+  }
+
+  func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
+    guard call.method == "owner", let tag = call.arguments as? String else {
+      result(FlutterMethodNotImplemented)
+      return
+    }
+    ownerTag = tag
+    if WCSession.isSupported() {
+      let session = WCSession.default
+      if session.delegate == nil { session.delegate = self }
+      if session.activationState == .activated {
+        push(session)
+      } else {
+        session.activate()
+      }
+    }
+    result(nil)
+  }
+
+  private func push(_ session: WCSession) {
+    guard session.activationState == .activated, session.isPaired,
+      session.isWatchAppInstalled, let tag = ownerTag
+    else { return }
+    try? session.updateApplicationContext(["owner": tag])
+  }
+
+  func session(
+    _ session: WCSession, activationDidCompleteWith activationState: WCSessionActivationState,
+    error: Error?
+  ) {
+    DispatchQueue.main.async { self.push(session) }
+  }
+
+  /// The watch app installed or paired later: it gets the tag now.
+  func sessionWatchStateDidChange(_ session: WCSession) {
+    DispatchQueue.main.async { self.push(session) }
+  }
+
+  func sessionDidBecomeInactive(_ session: WCSession) {}
+
+  func sessionDidDeactivate(_ session: WCSession) {
+    session.activate()
+  }
+
+  func session(
+    _ session: WCSession, didReceiveMessage message: [String: Any],
+    replyHandler: @escaping ([String: Any]) -> Void
+  ) {
+    let args: [String: Any] = [
+      "id": message["id"] as? String ?? "",
+      "text": message["text"] as? String ?? "",
+      "owner": message["owner"] as? String ?? "",
+    ]
+    DispatchQueue.main.async {
+      self.channel.invokeMethod("intent", arguments: args) { answer in
+        replyHandler(["result": (answer as? String) ?? "later"])
+      }
+    }
+  }
+}
+
+/// L2-164: Siri and Shortcuts hand words to save or a memory question to
+/// Dart (`intent` on `lifeos.assistant`) as `{id, text, owner, kind,
+/// unlocked}`. The owner is the tag the app keeps in the shared store (the
+/// widget's); Dart refuses another owner's. An intent waits here until Dart
+/// said `ready`, which it does only while its release switch is on; a few at
+/// most, kept in memory only and for a minute at most. Without a Dart answer
+/// (erasing, or the owner's permissions not readable yet) the same intent is
+/// tried again within that minute, then dropped. Nothing is saved or
+/// answered on this side.
+private final class AssistantIntentBridge: NSObject, FlutterPlugin {
+  private let channel: FlutterMethodChannel
+  private var ready = false
+  private static weak var current: AssistantIntentBridge?
+  private static var pending: [([String: Any], Date)] = []
+  private static let groupId = "group.com.mustafakaankocak.lifeos"
+  private static let lifetime: TimeInterval = 60
+
+  static func register(with registrar: FlutterPluginRegistrar) {
+    let channel = FlutterMethodChannel(
+      name: "lifeos.assistant", binaryMessenger: registrar.messenger())
+    let instance = AssistantIntentBridge(channel: channel)
+    registrar.addMethodCallDelegate(instance, channel: channel)
+    current = instance
+  }
+
+  private init(channel: FlutterMethodChannel) {
+    self.channel = channel
+    super.init()
+  }
+
+  func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
+    guard call.method == "ready" else {
+      result(FlutterMethodNotImplemented)
+      return
+    }
+    ready = true
+    let queued = Self.pending
+    Self.pending = []
+    queued.forEach { deliver($0.0, since: $0.1) }
+    result(nil)
+  }
+
+  private func deliver(_ args: [String: Any], since: Date) {
+    guard Date().timeIntervalSince(since) < Self.lifetime else { return }
+    var args = args
+    // Read at every try: a phone locked meanwhile is locked.
+    args["unlocked"] = UIApplication.shared.isProtectedDataAvailable
+    channel.invokeMethod("intent", arguments: args) { [weak self] answer in
+      guard !(answer is String) else { return }
+      DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
+        self?.deliver(args, since: since)
+      }
+    }
+  }
+
+  @MainActor
+  static func hand(text: String, kind: String) {
+    let owner = UserDefaults(suiteName: groupId)?.string(forKey: "owner") ?? ""
+    let args: [String: Any] = [
+      "id": UUID().uuidString,
+      "text": text,
+      "owner": owner,
+      "kind": kind,
+      "unlocked": UIApplication.shared.isProtectedDataAvailable,
+    ]
+    let now = Date()
+    pending.removeAll { now.timeIntervalSince($0.1) >= lifetime }
+    if let bridge = current, bridge.ready {
+      bridge.deliver(args, since: now)
+    } else if pending.count < 4 {
+      pending.append((args, now))
+    }
+  }
+}
+
+/// L2-164: "Save to LifeOS". The words go to the chat's text box; only the
+/// chat's confirm writes. Needs the owner's save permission in Settings.
+@available(iOS 16.0, *)
+struct SaveToLifeOSIntent: AppIntent {
+  static var title = LocalizedStringResource("SaveIntentTitle", table: "InfoPlist")
+  static var description = IntentDescription(
+    LocalizedStringResource("SaveIntentDescription", table: "InfoPlist"))
+  static var openAppWhenRun = true
+  static var authenticationPolicy = IntentAuthenticationPolicy.requiresAuthentication
+
+  @Parameter(title: LocalizedStringResource("SaveIntentText", table: "InfoPlist"))
+  var text: String
+
+  @MainActor
+  func perform() async throws -> some IntentResult {
+    AssistantIntentBridge.hand(text: text, kind: "save")
+    return .result()
+  }
+}
+
+/// L2-164: "Ask LifeOS". A memory question, answered in the app only with
+/// proof; never while the phone is locked. Needs its own permission.
+@available(iOS 16.0, *)
+struct AskLifeOSMemoryIntent: AppIntent {
+  static var title = LocalizedStringResource("AskIntentTitle", table: "InfoPlist")
+  static var description = IntentDescription(
+    LocalizedStringResource("AskIntentDescription", table: "InfoPlist"))
+  static var openAppWhenRun = true
+  static var authenticationPolicy = IntentAuthenticationPolicy.requiresAuthentication
+
+  @Parameter(title: LocalizedStringResource("AskIntentQuestion", table: "InfoPlist"))
+  var question: String
+
+  @MainActor
+  func perform() async throws -> some IntentResult {
+    AssistantIntentBridge.hand(text: question, kind: "memory")
+    return .result()
+  }
+}
+
 /// FK7: Kısayollar ve Siri "Anlat" eylemi. Uygulamayı açar ve widget ile aynı
 /// yoldan Bugün'ü mikrofonla başlatır (kilit açıkken); hiçbir şey kaydetmez.
 /// Başlık ve açıklama `InfoPlist.strings` tablosundan yerelleşir.
@@ -318,6 +626,22 @@ struct LifeOSAppShortcuts: AppShortcutsProvider {
       ],
       shortTitle: LocalizedStringResource("TellIntentShortTitle", table: "InfoPlist"),
       systemImageName: "mic.fill")
+    AppShortcut(
+      intent: SaveToLifeOSIntent(),
+      phrases: [
+        "Save to \(.applicationName)",
+        "\(.applicationName) kaydet",
+      ],
+      shortTitle: LocalizedStringResource("SaveIntentShortTitle", table: "InfoPlist"),
+      systemImageName: "square.and.pencil")
+    AppShortcut(
+      intent: AskLifeOSMemoryIntent(),
+      phrases: [
+        "Ask \(.applicationName)",
+        "\(.applicationName) sor",
+      ],
+      shortTitle: LocalizedStringResource("AskIntentShortTitle", table: "InfoPlist"),
+      systemImageName: "questionmark.bubble")
   }
 }
 
@@ -443,5 +767,24 @@ private final class BackupExclusionBridge: NSObject, FlutterPlugin {
       (try? FileManager.default.destinationOfSymbolicLink(atPath: url.path)) == nil
     else { return nil }
     return url
+  }
+}
+
+/// L2-103 — where the phone is, for the help lines of the crisis card: the
+/// time zone id of the phone (iOS gives no network country). Read on each
+/// call; nothing is kept, logged or sent; no permission.
+private final class DeviceCountryBridge: NSObject, FlutterPlugin {
+  static func register(with registrar: FlutterPluginRegistrar) {
+    let channel = FlutterMethodChannel(
+      name: "lifeos.device.country", binaryMessenger: registrar.messenger())
+    registrar.addMethodCallDelegate(DeviceCountryBridge(), channel: channel)
+  }
+
+  func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
+    guard call.method == "where" else {
+      result(FlutterMethodNotImplemented)
+      return
+    }
+    result(["zone": TimeZone.autoupdatingCurrent.identifier])
   }
 }

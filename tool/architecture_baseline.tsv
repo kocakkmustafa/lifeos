@@ -39,6 +39,5 @@ PRES-STORE	features/import/presentation/import_screen.dart	data/database/app_dat
 PRES-STORE	features/system/recovery/boot_screen.dart	core/database/database_boot_manager.dart
 PRES-STORE	features/system/recovery/boot_screen.dart	core/database/database_provider.dart
 PRES-STORE	features/system/recovery/recovery_screen.dart	core/database/database_boot_manager.dart
-SHARED-FEAT	shared/widgets/ai_text_sharing.dart	features/brain/domain/crisis_signal.dart
 SIZE	core/services/sync_service.dart	1732
 SIZE	core/storage/hive_service.dart	3211

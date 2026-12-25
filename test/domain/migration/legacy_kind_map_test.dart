@@ -190,6 +190,9 @@ const Map<String, String> _dynamicKeys = {
   // L2-124: the marks of the recovery code (written, owed).
   'core/crypto/sync_key_service.dart:_recoveryMarkKey':
       'lifeos_recovery_<mark>_<account>',
+  // L2-124: the keys set aside after a root conflict, never deleted.
+  'core/crypto/sync_key_service.dart:_asideStorageKey':
+      'lifeos_sync_key_aside_<account>',
   'core/transfer/transfer_keys.dart:name': 'lifeos_db_key_<id>',
   'data/sources/secure_source_row_keys.dart:name':
       'lifeos_source_row_key.<owner>',
@@ -267,14 +270,16 @@ const Map<String, int> _unresolvedCounts = {
   'core/database/encryption_key_manager.dart:\'\$_keyPrefix\$nextId\'': 1,
   'core/database/encryption_key_manager.dart:key': 1,
   'core/crypto/sync_device_key_service.dart:key': 3,
-  // L2-124: promote, keepOlderKey and the delete after a new root read and
-  // write the same names of this device's sync keys; no new name.
-  'core/crypto/sync_key_service.dart:_activeVersionKey': 8,
-  'core/crypto/sync_key_service.dart:_keyStorageKey': 4,
-  'core/crypto/sync_key_service.dart:name': 16,
+  // L2-124: promote, keepOlderKey, the delete after a new root, the set
+  // aside and the read lookup read and write the same names of this device's
+  // sync keys; the one new name is the item of the keys set aside.
+  'core/crypto/sync_key_service.dart:_activeVersionKey': 10,
+  'core/crypto/sync_key_service.dart:_keyStorageKey': 5,
+  'core/crypto/sync_key_service.dart:name': 20,
   'core/crypto/sync_key_service.dart:_pendingStorageKey': 3,
-  'core/crypto/sync_key_service.dart:_confirmedStorageKey': 2,
+  'core/crypto/sync_key_service.dart:_confirmedStorageKey': 3,
   'core/crypto/sync_key_service.dart:_recoveryMarkKey': 3,
+  'core/crypto/sync_key_service.dart:_asideStorageKey': 2,
   'core/transfer/transfer_keys.dart:name': 3,
   'core/storage/private_preferences_erasure.dart:key': 1,
   'core/storage/gratitude_journal_store.dart:key': 6,

@@ -5,6 +5,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lifeos/domain/consent/data_destinations.dart';
+import 'package:lifeos/shared/widgets/data_destination_text.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lifeos/app/di/ai_gateway_providers.dart';
 import 'package:lifeos/core/services/scope_service.dart';
@@ -73,6 +75,18 @@ class _Voice extends VoiceRecordingService {
   Future<String> stopListening() async => transcript;
   @override
   Future<void> dispose() async => disposed = true;
+}
+
+/// The microphone question is still open until [gate] completes.
+class _HeldVoice extends _Voice {
+  _HeldVoice(this.gate);
+  final Completer<bool> gate;
+  bool asked = false;
+  @override
+  Future<bool> initialize() {
+    asked = true;
+    return gate.future;
+  }
 }
 
 class _Source implements ReceiptImageSource {
@@ -312,7 +326,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(e.source.captures, 1);
       expect(find.textContaining('MİGROS'), findsWidgets);
-      expect(find.textContaining('245.9'), findsWidgets);
+      expect(find.textContaining('245,9'), findsWidgets);
       expect(find.textContaining('Fiş tarihi:'), findsOneWidget);
       expect(find.textContaining('saklanmadı'), findsOneWidget);
       expect(e.sinks.calls, isEmpty, reason: 'onaysız yazma YOK');
@@ -364,6 +378,53 @@ void main() {
       expect(_field(tester), '7 saat uyudum, su 500 ml');
       expect(find.text('Onayla'), findsNothing);
       expect(e.sinks.calls, isEmpty);
+    });
+
+    testWidgets('L2-177: where the voice goes is said from the one table '
+        'on the start button and while it listens', (tester) async {
+      final l = lookupAppLocalizations(const Locale('tr'));
+      final line = dataFlowLine(l, DataFlow.voice);
+      await _pump(tester, voice: _Voice(transcript: 'x'));
+      final button = find.byKey(const ValueKey('chat-voice'));
+      expect(tester.widget<IconButton>(button).tooltip, contains(line));
+      expect(
+        find.byKey(const ValueKey('chat-voice-destination')),
+        findsNothing,
+      );
+      await tester.tap(button);
+      await tester.pump();
+      expect(
+        tester
+            .widget<Text>(find.byKey(const ValueKey('chat-voice-destination')))
+            .data,
+        line,
+      );
+      await tester.tap(button);
+      await tester.pump();
+      expect(
+        find.byKey(const ValueKey('chat-voice-destination')),
+        findsNothing,
+      );
+    });
+
+    testWidgets('L2-177: the voice line shows while the microphone is still '
+        'being asked for', (tester) async {
+      final gate = Completer<bool>();
+      final v = _HeldVoice(gate);
+      await _pump(tester, voice: v);
+      await tester.tap(find.byKey(const ValueKey('chat-voice')));
+      await tester.pump();
+      expect(v.asked, isTrue);
+      expect(
+        find.byKey(const ValueKey('chat-voice-destination')),
+        findsOneWidget,
+      );
+      gate.complete(false);
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey('chat-voice-destination')),
+        findsNothing,
+      );
     });
 
     testWidgets('ses kullanılamıyorsa nazik bilgi, metin korunur', (

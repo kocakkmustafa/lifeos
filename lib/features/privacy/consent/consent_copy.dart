@@ -1,7 +1,9 @@
 import 'package:lifeos/core/privacy/consent_service.dart';
 import 'package:lifeos/domain/consent/ai_task_consent.dart';
 import 'package:lifeos/domain/consent/consent.dart';
+import 'package:lifeos/domain/consent/data_destinations.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/shared/widgets/data_destination_text.dart';
 
 /// Bir iznin ekran metni. Her izin AYRI satırdır (KVKK notu, LIFE-080).
 class ConsentPurposeCopy {
@@ -12,9 +14,14 @@ class ConsentPurposeCopy {
     required this.withdraw,
     required this.reconsent,
     required this.notNow,
+    this.destination = '',
   });
 
   final String title, body, grant, withdraw, reconsent, notNow;
+
+  /// L2-177: where the data really goes, from the one table of places
+  /// (`DataFlow`); shown before the consent is given.
+  final String destination;
 }
 
 /// Rıza merkezinin TÜM metinleri tek yerde. Bileşen metin üretmez; ekran
@@ -106,6 +113,10 @@ class ConsentCopy {
         withdraw: l.consentAiWithdraw,
         reconsent: l.consentAiReconsent,
         notNow: l.consentNotNow,
+        destination: dataFlowLine(
+          l,
+          DataFlow.ofConsent(ConsentPurpose.aiTransfer),
+        ),
       ),
       ConsentPurpose.health: ConsentPurposeCopy(
         title: l.consentHealthTitle,
@@ -114,6 +125,7 @@ class ConsentCopy {
         withdraw: l.consentHealthWithdraw,
         reconsent: l.consentHealthReconsent,
         notNow: l.consentNotNow,
+        destination: dataFlowLine(l, DataFlow.ofConsent(ConsentPurpose.health)),
       ),
       ConsentPurpose.crashReport: ConsentPurposeCopy(
         title: l.consentCrashTitle,
@@ -122,6 +134,10 @@ class ConsentCopy {
         withdraw: l.consentCrashWithdraw,
         reconsent: l.consentCrashReconsent,
         notNow: l.consentNotNow,
+        destination: dataFlowLine(
+          l,
+          DataFlow.ofConsent(ConsentPurpose.crashReport),
+        ),
       ),
       ConsentPurpose.externalAccess: ConsentPurposeCopy(
         title: l.consentExternalTitle,
@@ -130,6 +146,10 @@ class ConsentCopy {
         withdraw: l.consentExternalWithdraw,
         reconsent: l.consentExternalReconsent,
         notNow: l.consentNotNow,
+        destination: dataFlowLine(
+          l,
+          DataFlow.ofConsent(ConsentPurpose.externalAccess),
+        ),
       ),
     },
     statusNotAsked: l.consentStatusNotAsked,

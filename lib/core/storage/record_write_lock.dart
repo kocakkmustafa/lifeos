@@ -15,8 +15,9 @@ abstract final class RecordWriteLock {
 
   /// [body] (tek kayıt yazımı + hesap denetimi) kilit içinde çalışır; hesap
   /// değişimi bariyerine kilitten ÖNCE girilir (`RecordErasureHook.guard` ile
-  /// aynı sıra). Kayıt başına, kısa tutulur; iç içe aynı kimlikle çağrılmaz
-  /// (kilit yeniden girişli değildir).
+  /// aynı sıra). Kayıt başına, kısa tutulur. The lock is re-entrant for its own
+  /// call chain (`KeyedFifoLock`): a gate write inside [body] does not wait
+  /// for it.
   static Future<T> run<T>(Iterable<String> ids, Future<T> Function() body) {
     final l = locker;
     return AccountSwitchBarrier.hold<T>(

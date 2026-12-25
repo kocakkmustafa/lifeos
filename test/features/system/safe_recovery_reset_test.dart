@@ -179,7 +179,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(exits, 1);
       expect(cancels, 1);
-      expect(widgetData, {'summary': null, 'date': null});
+      expect(widgetData, {'summary': null, 'date': null, 'owner': null});
       expect(erasedAtExit, isTrue);
       await tester.runAsync(() async {
         expect(await storage.readAll(), isEmpty);

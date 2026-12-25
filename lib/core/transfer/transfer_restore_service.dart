@@ -235,8 +235,17 @@ class HiveBoxTransferValidator implements TransferHiveValidator {
     'story_bubbles_closed',
     // L2-055: kişinin "her yazımdan önce sor" seçimi.
     'story_ask_first',
+    // L2-164: kişinin iki asistan izni (kayıt, hafıza sorusu).
+    'assistant_save_allowed',
+    'assistant_memory_allowed',
+    // L2-224d: kişinin haftalık izlemek için seçtikleri.
+    'weekly_goals',
+    // L2-224a: kişinin onayıyla başlattığı kişisel deney.
+    'experiments',
     // L2-161: içe aktarma geri alma planları (kişinin kararı).
     'import_undo',
+    // L2-085: düzeltmeden öğrenilen kurallar (kişinin kararı).
+    'correction_rules',
     'e2eAuthUser',
     // Eski sürümlerin `schemaVersion` takma adı: bugün hiçbir kod yazmaz, yalnız
     // silme yolu (`_appMetaKeysSurvivingWipe`) varsa kopyalar. Bekçi taraması

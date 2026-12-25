@@ -1,13 +1,17 @@
 import 'dart:convert';
+import 'dart:math';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:lifeos/core/crypto/mcp_code_grant.dart';
 import 'package:lifeos/core/crypto/mcp_envelope.dart';
 import 'package:lifeos/core/privacy/consent_providers.dart';
 import 'package:lifeos/domain/consent/consent.dart';
 import 'package:lifeos/features/brain/domain/mcp_access.dart';
+import 'package:lifeos/features/settings/domain/mcp_authorize_request.dart';
+import 'package:lifeos/features/settings/domain/one_answer_per_key.dart';
 
 /// K6-A istemci akışı: bağlantı kur, özeti yenile, iptal et, günlüğü oku.
 /// Sunucu (`mcp` edge function + `mcp_private` şeması) canlı değilken
@@ -40,21 +44,31 @@ class McpUnavailable implements Exception {
 
 /// R4 (dış yapay zekâ / MCP erişimi rızası) yok: sunucuya hiçbir şey gitmez.
 ///
-/// [McpUnavailable]'ın alt türüdür: mevcut ekran bunu "kullanılamıyor" olarak
-/// yakalar (MCP yayın bayrağı kapalıyken görünmez). R4'e özel yönlendirmeyi
-/// Arayüz ekler (`docs`: LIFE-155 Arayüz sözleşmesi).
+/// [McpUnavailable]'ın alt türüdür; bağlantı ekranı onu önce ayrı yakalar ve
+/// kişiyi izin merkezine götürür (L2-177), "kullanılamıyor" demez.
 class McpConsentRequired extends McpUnavailable {
   const McpConsentRequired();
 }
 
-/// Sunucu ucu. Gerçek uygulama sunucu canlıya alınınca `lib/app/di`'de
-/// takılır; şimdilik [DisabledMcpRemote].
+/// Sunucu ucu. Gerçek uygulama `lib/app/di/mcp_providers.dart`'da takılır
+/// (yayın bayrağı açıkken); kapalıyken [DisabledMcpRemote].
 abstract class McpRemote {
   bool get available;
 
-  Future<void> register({
+  /// L2-167: the client's name when the client is entered and [redirectUri]
+  /// is one of its return addresses; null for every refusal.
+  Future<String?> clientName({
+    required String clientId,
+    required String redirectUri,
+  });
+
+  /// L2-167: the person's approval of one request; good for one code.
+  Future<void> authorize({
+    required McpAuthorizeRequest request,
     required McpTokenRecord record,
+    required String codeSha256,
     required String keySha256,
+    required String wrappedKey,
     required McpEnvelope envelope,
   });
 
@@ -76,9 +90,18 @@ class DisabledMcpRemote implements McpRemote {
   bool get available => false;
 
   @override
-  Future<void> register({
+  Future<String?> clientName({
+    required String clientId,
+    required String redirectUri,
+  }) => Future.error(const McpUnavailable());
+
+  @override
+  Future<void> authorize({
+    required McpAuthorizeRequest request,
     required McpTokenRecord record,
+    required String codeSha256,
     required String keySha256,
+    required String wrappedKey,
     required McpEnvelope envelope,
   }) => Future.error(const McpUnavailable());
 
@@ -155,64 +178,186 @@ class McpTokenStore {
 
 /// Özet girdisi: çağıran (ekran) güncel içgörü görünümünden kurar.
 typedef McpSnapshotSource =
-    Future<Map<String, Object?>> Function(Set<McpCategory> categories);
+    Future<Map<String, Object?>> Function(
+      Set<McpCategory> categories,
+      int periodDays,
+    );
+
+/// L2-167: the person's answer to a request, handed to the client.
+class McpApproval {
+  const McpApproval(this.redirect, {required this.record});
+
+  /// The return address with the code and the state.
+  final Uri redirect;
+
+  /// What was approved (client, areas, end of use); never the code.
+  final McpTokenRecord record;
+}
+
+/// Another account's connection: not listed, not ended from here.
+class McpNotOwner implements Exception {
+  const McpNotOwner();
+}
 
 class McpConnectService {
   McpConnectService({
     required this.remote,
     required this.vault,
     required this.consentGranted,
+    required this.accountId,
     this.store = const McpTokenStore(),
     DateTime Function()? clock,
+    this.random,
   }) : _clock = clock ?? DateTime.now;
 
-  /// R4 etkin mi (LIFE-155). Kapalıyken [connect] ve [refreshAll] sunucuya
+  /// R4 etkin mi (LIFE-155). Kapalıyken [approve] ve [refreshAll] sunucuya
   /// HİÇ gitmez; [revoke] / [revokeAll] her zaman çalışır (geri çekme yolu).
   final bool Function() consentGranted;
+
+  /// L2-167: the signed-in account; null without a session.
+  final String? Function() accountId;
   final McpRemote remote;
   final McpKeyVault vault;
   final McpTokenStore store;
   final DateTime Function() _clock;
 
-  /// Yeni bağlantı. Dönen token metni ekranda BİR KEZ gösterilir; burada
-  /// saklanmaz. Sunucu kayda almazsa hiçbir şey yerelde kalmaz.
-  Future<String> connect({
-    required String label,
+  /// Only for tests; the secure source otherwise.
+  final Random? random;
+
+  /// One answer per request ([McpAuthorizeRequest.key]): a second tap or a
+  /// retry after a lost answer gets the first one, and no second grant.
+  final OneAnswerPerKey<McpApproval> _answers = OneAnswerPerKey();
+
+  /// The client's name for the approval screen, or null when the server does
+  /// not know the client with this return address. Without a consent nothing
+  /// is asked.
+  Future<String?> clientName(McpAuthorizeRequest request) async {
+    if (!consentGranted()) throw const McpConsentRequired();
+    if (!remote.available || accountId() == null) {
+      throw const McpUnavailable();
+    }
+    return remote.clientName(
+      clientId: request.clientId,
+      redirectUri: request.redirectUri.toString(),
+    );
+  }
+
+  /// The person approved [request] for [categories] and [periodDays] of data.
+  /// The summary is made and sealed here, the server gets the digest of a new
+  /// code and the key sealed with it; the client gets the code in the answer.
+  /// What the server did not take leaves nothing here.
+  Future<McpApproval> approve({
+    required McpAuthorizeRequest request,
+    required String clientName,
     required Set<McpCategory> categories,
-    required int days,
+    required int periodDays,
+    required Set<String> enabledSensitive,
+    required McpSnapshotSource snapshot,
+    String? expectedOwner,
+  }) async {
+    // The held answer belongs to one account and is given only while the
+    // consent stands; a refused or failed attempt may be tried again.
+    if (!consentGranted()) throw const McpConsentRequired();
+    final owner = accountId();
+    if (owner == null) throw const McpUnavailable();
+    // The request was shown to [expectedOwner]; nobody else approves it.
+    if (expectedOwner != null && owner != expectedOwner) {
+      throw const McpNotOwner();
+    }
+    return _answers.answer(
+      '$owner\n${request.key}',
+      () => _approve(
+        request: request,
+        clientName: clientName,
+        categories: categories,
+        periodDays: periodDays,
+        enabledSensitive: enabledSensitive,
+        snapshot: snapshot,
+      ),
+    );
+  }
+
+  Future<McpApproval> _approve({
+    required McpAuthorizeRequest request,
+    required String clientName,
+    required Set<McpCategory> categories,
+    required int periodDays,
     required Set<String> enabledSensitive,
     required McpSnapshotSource snapshot,
   }) async {
-    if (!consentGranted()) throw const McpConsentRequired();
-    if (!remote.available) throw const McpUnavailable();
-    final scope = categories.intersection(
-      allowedMcpCategories(enabledSensitive),
-    );
-    if (scope.isEmpty || !kMcpDurationDays.contains(days)) {
-      throw ArgumentError('empty scope or unsupported duration');
+    // [approve] asked the consent and the account just before.
+    final owner = accountId();
+    if (!remote.available || owner == null) throw const McpUnavailable();
+    var scope = categories.intersection(allowedMcpCategories(enabledSensitive));
+    if (request.askedCategories.isNotEmpty) {
+      scope = scope.intersection(request.askedCategories);
+    }
+    if (scope.isEmpty || !kMcpPeriodDays.contains(periodDays)) {
+      throw ArgumentError('empty scope or unsupported period');
     }
     final now = _clock();
-    final secret = McpTokenSecret.generate();
+    final secret = McpTokenSecret.generate(random);
+    final code = McpCodeGrant.newCode(random);
     final record = McpTokenRecord(
       tokenId: secret.tokenId,
-      label: label.trim().isEmpty ? 'AI' : label.trim(),
+      label: clientName,
       categories: scope,
       createdAt: now,
-      expiresAt: now.add(Duration(days: days)),
+      expiresAt: now.add(kMcpGrantLifetime),
+      ownerId: owner,
+      periodDays: periodDays,
     );
     final envelope = await McpEnvelope.seal(
-      snapshot: await snapshot(scope),
+      snapshot: await snapshot(scope, periodDays),
       key: secret.key,
       tokenId: secret.tokenId,
     );
-    await remote.register(
+    await remote.authorize(
+      request: request,
       record: record,
+      codeSha256: McpCodeGrant.codeSha256Hex(code),
       keySha256: McpEnvelope.keySha256Hex(secret.key),
+      wrappedKey: await McpCodeGrant.wrapKey(
+        code: code,
+        tokenId: secret.tokenId,
+        key: secret.key,
+      ),
       envelope: envelope,
     );
-    await vault.write(secret.tokenId, secret.key);
-    await store.saveAll([...await store.list(), record]);
-    return secret.token;
+    try {
+      await vault.write(secret.tokenId, secret.key);
+      await store.saveAll([...await store.list(), record]);
+    } catch (_) {
+      // Not kept here means not listed and not revocable here: the server
+      // ends it at once, and the client never gets the code.
+      try {
+        await vault.delete(secret.tokenId);
+      } catch (_) {
+        // Ended on the server below all the same.
+      }
+      try {
+        await remote.revoke(secret.tokenId);
+      } catch (_) {
+        // The unused code ends by itself within minutes.
+      }
+      rethrow;
+    }
+    return McpApproval(request.answer({'code': code}), record: record);
+  }
+
+  /// The person said no: the client hears `access_denied`, nothing is asked
+  /// of the server and nothing is kept.
+  Uri deny(McpAuthorizeRequest request) =>
+      request.answer({'error': 'access_denied'});
+
+  /// The connections of the signed-in account.
+  Future<List<McpTokenRecord>> list() async {
+    final owner = accountId();
+    if (owner == null) return const [];
+    return [
+      for (final r in await store.list())
+        if (r.ownerId == owner) r,
+    ];
   }
 
   /// Açık tokenların özetini yeniler; K3'te kapanan kategori o an düşer.
@@ -222,7 +367,7 @@ class McpConnectService {
   }) async {
     if (!consentGranted() || !remote.available) return;
     final now = _clock();
-    for (final r in await store.list()) {
+    for (final r in await list()) {
       if (!r.isActive(now)) continue;
       final key = await vault.read(r.tokenId);
       if (key == null) continue;
@@ -231,7 +376,7 @@ class McpConnectService {
         tokenId: r.tokenId,
         categories: scope,
         envelope: await McpEnvelope.seal(
-          snapshot: await snapshot(scope),
+          snapshot: await snapshot(scope, r.periodDays),
           key: key,
           tokenId: r.tokenId,
         ),
@@ -240,23 +385,28 @@ class McpConnectService {
   }
 
   /// Tek dokunuşla iptal: anahtar cihazdan hemen silinir, kayıt iptal
-  /// olarak kalır (günlük görülebilsin), sunucuya iptal gider.
+  /// olarak kalır (günlük görülebilsin), sunucuya iptal gider. Başka bir
+  /// hesabın bağlantısı buradan bitirilmez ([McpNotOwner]).
   Future<void> revoke(String tokenId) async {
+    final owner = accountId();
+    final all = await store.list();
+    final mine = all.where((r) => r.tokenId == tokenId && r.ownerId == owner);
+    if (owner == null || mine.isEmpty) throw const McpNotOwner();
     final now = _clock();
     await vault.delete(tokenId);
     await store.saveAll([
-      for (final r in await store.list())
+      for (final r in all)
         r.tokenId == tokenId && r.revokedAt == null ? r.revoked(now) : r,
     ]);
     await remote.revoke(tokenId);
   }
 
-  /// R4 geri çekilince: açık tüm belirteçler iptal edilir (anahtar cihazdan
-  /// silinir, kayıt iptal olarak kalır, sunucuya iptal gider). Biri sunucuya
-  /// iletilemese de diğerleri sürer; iletilemeyenlerin sayısı döner.
+  /// R4 geri çekilince: hesabın açık tüm belirteçleri iptal edilir (anahtar
+  /// cihazdan silinir, kayıt iptal olarak kalır, sunucuya iptal gider). Biri
+  /// sunucuya iletilemese de diğerleri sürer; iletilemeyenlerin sayısı döner.
   Future<int> revokeAll() async {
     var failed = 0;
-    for (final r in await store.list()) {
+    for (final r in await list()) {
       if (r.revokedAt != null) continue;
       try {
         await revoke(r.tokenId);
@@ -276,6 +426,7 @@ final mcpConnectServiceProvider = Provider<McpConnectService>(
   (ref) => McpConnectService(
     remote: ref.watch(mcpRemoteProvider),
     vault: const SecureMcpKeyVault(),
+    accountId: () => ref.read(consentAccountIdProvider),
     consentGranted: () => ref
         .read(consentSnapshotProvider)
         .isGranted(
@@ -286,5 +437,34 @@ final mcpConnectServiceProvider = Provider<McpConnectService>(
 );
 
 final mcpTokensProvider = FutureProvider<List<McpTokenRecord>>(
-  (ref) => const McpTokenStore().list(),
+  (ref) => ref.watch(mcpConnectServiceProvider).list(),
 );
+
+/// L2-167: the target of this app's external access, the same address the
+/// server function names (`supabase/functions/mcp/transport.ts`); null
+/// without a server.
+String? mcpResource(String supabaseUrl) {
+  final base = Uri.tryParse(supabaseUrl);
+  if (base == null || base.scheme != 'https' || base.host.isEmpty) return null;
+  return base.replace(path: '/functions/v1/mcp', query: null).toString();
+}
+
+/// L2-167: the approval screen's route; reached only through the link.
+const String kMcpAuthorizePath = '/settings/mcp/authorize';
+
+/// L2-167: the request that came in through the link, held until the
+/// approval screen takes it. Never written anywhere.
+class McpAuthorizeInbox {
+  Uri? _pending;
+
+  void offer(Uri uri) => _pending = uri;
+
+  /// Hands the request over once.
+  Uri? take() {
+    final u = _pending;
+    _pending = null;
+    return u;
+  }
+}
+
+final McpAuthorizeInbox mcpAuthorizeInbox = McpAuthorizeInbox();

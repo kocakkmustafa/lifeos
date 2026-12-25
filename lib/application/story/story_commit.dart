@@ -127,6 +127,8 @@ class StoryCommit {
       if (_activeOwner() != owner) {
         return item.copyWith(note: StripNote.foreignOwner);
       }
+      // The saved twin is the kind's writer's to answer here (its own
+      // duplicate rule, or a refusal the strip turns into keep / replace).
       final ready = await prepare(item, now ?? DateTime.now());
       if (!ready.canChoose) return ready.copyWith(note: StripNote.rejected);
       item = ready;
@@ -214,7 +216,14 @@ class StoryCommit {
         return item.copyWith(note: StripNote.foreignOwner);
       case StoryWriteStatus.rejected:
         await takeBack();
-        return item.copyWith(note: StripNote.rejected);
+        if (r.error == 'exists' && !replace) {
+          // Saved since the strip looked: the person chooses keep / replace.
+          final found = await _twin(item);
+          if (_newTwin(item, found)) {
+            return found.copyWith(note: StripNote.none);
+          }
+        }
+        return item.copyWith(note: StripNote.rejected, refusal: r.error);
       case StoryWriteStatus.failed:
         await takeBack();
         // A gate that keeps a row under a failed key: the next choose takes
@@ -453,19 +462,83 @@ class StoryCommit {
   /// the check again. Call it after propose and after every [fix] or
   /// [switchAlternative]; an item of another owner than the signed-in one is
   /// not prepared (no read of another account's data).
-  Future<StripItem> prepare(StripItem item, DateTime now) async {
+  ///
+  /// [twins]: the item is also checked against the owner's saved records
+  /// with the words it shows now (see [_twin]).
+  Future<StripItem> prepare(
+    StripItem item,
+    DateTime now, {
+    bool twins = false,
+  }) async {
     if (item.state != StripItemState.open) return item;
     final kind = kinds.byId(item.proposal.kindId);
-    if (kind is! KindPrepare) return item;
+    if (kind is! KindPrepare && !(twins && kind is KindDuplicates)) {
+      return item;
+    }
     final owner = item.input.ownerRef;
     if (_activeOwner() != owner) {
       return item.copyWith(note: StripNote.foreignOwner);
     }
-    final p = await (kind as KindPrepare).prepare(item.proposal, owner);
-    final alts = [...item.alternatives];
-    alts[item.shown] = StripAlternative(p, item.input);
-    return _recheck(item.copyWith(alternatives: alts), now);
+    var out = item;
+    if (kind is KindPrepare) {
+      final p = await (kind as KindPrepare).prepare(item.proposal, owner);
+      final alts = [...item.alternatives];
+      alts[item.shown] = StripAlternative(p, item.input);
+      out = _recheck(item.copyWith(alternatives: alts), now);
+    }
+    return twins ? _twin(out) : out;
   }
+
+  /// [item] against the owner's saved records again, with the words it shows
+  /// now (a reminder knows its thing only after prepare; a fixed name may
+  /// meet another record or none): a twin found is asked as keep / replace,
+  /// one no longer met is let go. A source item keeps its own verdict.
+  Future<StripItem> _twin(StripItem item) async {
+    final kind = kinds.byId(item.proposal.kindId);
+    if (kind is! KindDuplicates || item.source != null) return item;
+    if (item.origin == StoryOrigin.example ||
+        item.input.origin == StoryOrigin.example) {
+      return item;
+    }
+    final owner = item.input.ownerRef;
+    if (_activeOwner() != owner) return item;
+    final dup = kind as KindDuplicates;
+    final found = await savedTwin(dup, item.proposal, owner);
+    if (found == null) {
+      return item.duplicate == DuplicateVerdict.likely
+          ? item.copyWith(
+              duplicate: DuplicateVerdict.none,
+              clearExisting: true,
+              conflict: ConflictChoice.keepExisting,
+            )
+          : item;
+    }
+    if (item.duplicate == DuplicateVerdict.likely &&
+        item.existing?.recordId == found.recordId) {
+      // A replace in another currency than the saved one is refused by the
+      // writer: the choice goes back to keep (Replace is not offered).
+      final told = item.proposal.field('amount')?.value;
+      final refused =
+          item.conflict == ConflictChoice.replace &&
+          found.currency != null &&
+          told is Money &&
+          told.currency != found.currency;
+      return item.copyWith(
+        existing: found,
+        conflict: refused ? ConflictChoice.keepExisting : null,
+      );
+    }
+    return item.copyWith(
+      duplicate: DuplicateVerdict.likely,
+      existing: found,
+      conflict: ConflictChoice.keepExisting,
+    );
+  }
+
+  static bool _newTwin(StripItem before, StripItem after) =>
+      after.duplicate == DuplicateVerdict.likely &&
+      after.existing != null &&
+      after.existing?.recordId != before.existing?.recordId;
 
   /// Changes one field of the shown proposal; checked and validated again.
   /// A saved item is not fixed here (a later change is L2-080).
@@ -474,7 +547,10 @@ class StoryCommit {
     final p = item.proposal.withField(key, value);
     final alts = [...item.alternatives];
     alts[item.shown] = StripAlternative(p, item.input);
-    return _recheck(item.copyWith(alternatives: alts), now);
+    return _recheck(
+      item.copyWith(alternatives: alts, note: _afterChange(item)),
+      now,
+    );
   }
 
   /// Shows another alternative of the item (the item id stays).
@@ -484,8 +560,12 @@ class StoryCommit {
         shown >= item.alternatives.length) {
       return item;
     }
-    return _recheck(item.copyWith(shown: shown), now);
+    return _recheck(item.copyWith(shown: shown, note: _afterChange(item)), now);
   }
+
+  /// A refusal belongs to the words that were refused: a change lets it go.
+  static StripNote? _afterChange(StripItem item) =>
+      item.note == StripNote.rejected ? StripNote.none : null;
 
   /// Takes alternative [index] of a merged item out as an item of its own,
   /// both checked again (see [splitAlternative]); null when it cannot be

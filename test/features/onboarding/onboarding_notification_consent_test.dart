@@ -37,6 +37,9 @@ void main() {
   var grantRequest = false;
   var denyReadback = false;
   var createResult = true;
+  // What the system holds; [plansSilently]: planned, but answered false.
+  final planned = <Object?, Object?>{};
+  var plansSilently = false;
   String? failMethod;
   Completer<void>? permissionGate;
   Completer<void>? cancelGate;
@@ -90,6 +93,8 @@ void main() {
     grantRequest = false;
     denyReadback = false;
     createResult = true;
+    planned.clear();
+    plansSilently = false;
     failMethod = null;
     permissionGate = null;
     cancelGate = null;
@@ -112,8 +117,20 @@ void main() {
               call.method == 'getUtcTimeZoneIdentifier') {
             return 'UTC';
           }
-          if (call.method == 'cancelNotification') await cancelGate?.future;
-          if (call.method == 'createNewNotification') return createResult;
+          if (call.method == 'cancelNotification') {
+            await cancelGate?.future;
+            planned.remove(call.arguments);
+          }
+          if (call.method == 'createNewNotification') {
+            final model = call.arguments as Map;
+            if (createResult || plansSilently) {
+              planned[(model['content'] as Map)['id']] = model;
+            }
+            return createResult && !plansSilently;
+          }
+          if (call.method == 'listAllSchedules') {
+            return planned.values.toList();
+          }
           return true;
         });
   });
@@ -409,6 +426,60 @@ void main() {
         }
       });
     }
+
+    testWidgets('$locale a planned reminder answered false goes on', (
+      tester,
+    ) async {
+      try {
+        allowed = true;
+        plansSilently = true;
+        final l10n = await reachReminder(tester, locale);
+        final repo = RoutineRepository(db);
+        final id = (await tester.runAsync(repo.listActive))!.single.id;
+        await tap(
+          tester,
+          find.widgetWithText(FilledButton, l10n.onb2NotifAccept),
+        );
+        expect(find.text(l10n.genericError), findsNothing);
+        expect(find.text(l10n.onb2PaywallTitle).hitTestable(), findsOneWidget);
+        expect(planned.keys, [noticeId(id)]);
+      } finally {
+        await tester.pumpWidget(const SizedBox.shrink());
+      }
+    });
+
+    testWidgets('$locale a refusal after a failed step removes the plan', (
+      tester,
+    ) async {
+      try {
+        allowed = true;
+        plansSilently = true;
+        failMethod = 'listAllSchedules';
+        final l10n = await reachReminder(tester, locale);
+        final repo = RoutineRepository(db);
+        final id = (await tester.runAsync(repo.listActive))!.single.id;
+        await tap(
+          tester,
+          find.widgetWithText(FilledButton, l10n.onb2NotifAccept),
+        );
+        expect(find.text(l10n.genericError), findsOneWidget);
+        expect(planned.keys, [noticeId(id)]);
+        await tester.pump(const Duration(seconds: 5));
+        await settleIO(tester);
+        await tap(
+          tester,
+          find.widgetWithText(TextButton, l10n.onb2NotifDecline),
+        );
+        expect(find.text(l10n.onb2PaywallTitle).hitTestable(), findsOneWidget);
+        expect(planned, isEmpty);
+        expect(
+          (await tester.runAsync(() => repo.metadataFor(id)))!['reminderTime'],
+          isNull,
+        );
+      } finally {
+        await tester.pumpWidget(const SizedBox.shrink());
+      }
+    });
 
     for (final failure in ['cancel', 'create-throws', 'create-false']) {
       testWidgets(
