@@ -1,0 +1,216 @@
+// L2-167: the approval screen names every kind that leaves the phone in the
+// person's language, through the app's own summary source (nothing injected
+// but the records): the app's word for a kind it writes, never the name it
+// once stored in Turkish; the name the person gave a routine as given; a raw
+// id without a word is not shown, does not go, and a plain sentence says so.
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'package:lifeos/core/crypto/mcp_envelope.dart';
+import 'package:lifeos/core/privacy/consent_providers.dart';
+import 'package:lifeos/features/brain/brain_providers.dart';
+import 'package:lifeos/features/brain/domain/brain_repository.dart';
+import 'package:lifeos/features/brain/domain/cell.dart';
+import 'package:lifeos/features/brain/domain/mcp_access.dart';
+import 'package:lifeos/features/brain/presentation/brain_insights_screen.dart';
+import 'package:lifeos/features/settings/domain/mcp_authorize_request.dart';
+import 'package:lifeos/features/settings/domain/mcp_connect_service.dart';
+import 'package:lifeos/features/settings/mcp_authorize_screen.dart';
+import 'package:lifeos/features/settings/mcp_snapshot_source.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
+
+const _resource = 'https://fixture.invalid/functions/v1/mcp';
+
+class _Repo implements BrainRepository {
+  @override
+  Future<List<Cell>> queryCells({
+    LifeDomain? domain,
+    CellFamily? family,
+    String? kind,
+    DateTime? since,
+    DateTime? until,
+  }) async => const [];
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _Remote implements McpRemote {
+  final grants = <McpTokenRecord>[];
+  @override
+  bool get available => true;
+  @override
+  Future<String?> clientName({
+    required String clientId,
+    required String redirectUri,
+  }) async => 'Known';
+  @override
+  Future<void> authorize({
+    required McpAuthorizeRequest request,
+    required McpTokenRecord record,
+    required String codeSha256,
+    required String keySha256,
+    required String wrappedKey,
+    required McpEnvelope envelope,
+  }) async => grants.add(record);
+  @override
+  Future<void> refresh({
+    required String tokenId,
+    required Set<McpCategory> categories,
+    required McpEnvelope envelope,
+  }) async {}
+  @override
+  Future<void> revoke(String tokenId) async {}
+  @override
+  Future<List<McpAccessEntry>> accessLog(String tokenId) async => const [];
+}
+
+class _Vault implements McpKeyVault {
+  @override
+  Future<List<int>?> read(String tokenId) async => null;
+  @override
+  Future<void> write(String tokenId, List<int> key) async {}
+  @override
+  Future<void> delete(String tokenId) async {}
+}
+
+String _day(int back) => DateTime.now()
+    .subtract(Duration(days: back))
+    .toIso8601String()
+    .substring(0, 10);
+
+/// The records as the brain view gives them: names stored in Turkish by the
+/// app, a routine the person named, a kind the app has no word for.
+BrainInsightsView _view() => BrainInsightsView(
+  insights: const [],
+  labels: const {
+    'mood': 'Ruh hali',
+    'anxiety': 'Kaygı',
+    'routine_kosu': 'Koşu',
+    'model_x': 'Ölçüm',
+  },
+  domains: const {
+    'mood': LifeDomain.life,
+    'anxiety': LifeDomain.life,
+    'routine_kosu': LifeDomain.life,
+    'model_x': LifeDomain.life,
+  },
+  series: const {},
+  byKindDay: {
+    'mood': {_day(0): 4},
+    'anxiety': {_day(1): 3},
+    'routine_kosu': {_day(2): 1},
+    'model_x': {_day(0): 9},
+  },
+  routineKinds: const {'routine_kosu'},
+);
+
+List<Override> _records(Locale locale) => [
+  brainRepositoryProvider.overrideWithValue(_Repo()),
+  brainCrossMetricInsightsProvider.overrideWith((ref) async => _view()),
+  mcpLocalizationsProvider.overrideWithValue(lookupAppLocalizations(locale)),
+];
+
+Uri _link() => Uri.parse(
+  'https://links.yulalab.com/lifeos/auth/mcp/authorize?response_type=code'
+  '&client_id=known-client&redirect_uri=https%3A%2F%2Fclient.example%2Fcb'
+  '&code_challenge=${'A' * 43}&code_challenge_method=S256&state=s1'
+  '&resource=${Uri.encodeComponent(_resource)}',
+);
+
+void main() {
+  test(
+    'the summary carries the words of the language, never a raw id',
+    () async {
+      final c = ProviderContainer(overrides: _records(const Locale('de')));
+      addTearDown(c.dispose);
+      final summary = await c.read(mcpSnapshotSourceProvider)({
+        McpCategory.life,
+      }, 7);
+      final metrics = (summary['metrics']! as Map).cast<String, Map>();
+      expect(
+        metrics.keys,
+        unorderedEquals(['mood', 'anxiety', 'routine_kosu']),
+      );
+      final de = lookupAppLocalizations(const Locale('de'));
+      expect(metrics['mood']!['label'], de.brainMetricMood);
+      expect(metrics['anxiety']!['label'], de.brainMetricAnxiety);
+      expect(metrics['routine_kosu']!['label'], 'Koşu');
+      expect(await c.read(mcpWithheldKindsProvider)({McpCategory.life}, 7), 1);
+      // Nothing withheld when every kind has a word.
+      expect(
+        await c.read(mcpWithheldKindsProvider)({McpCategory.health}, 7),
+        0,
+      );
+    },
+  );
+
+  for (final locale in AppLocalizations.supportedLocales) {
+    testWidgets('the approval screen names what goes in $locale', (
+      tester,
+    ) async {
+      SharedPreferences.setMockInitialValues({});
+      tester.view.physicalSize = const Size(402, 2000);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final remote = _Remote();
+      var pending = _link() as Uri?;
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            ..._records(locale),
+            mcpResourceProvider.overrideWithValue(_resource),
+            mcpPendingRequestProvider.overrideWithValue(() {
+              final u = pending;
+              pending = null;
+              return u;
+            }),
+            mcpAnswerLauncherProvider.overrideWithValue((uri) async => true),
+            consentAccountIdProvider.overrideWith((ref) => 'owner-a'),
+            mcpConnectServiceProvider.overrideWith(
+              (ref) => McpConnectService(
+                remote: remote,
+                vault: _Vault(),
+                consentGranted: () => true,
+                accountId: () => 'owner-a',
+              ),
+            ),
+          ],
+          child: MaterialApp(
+            locale: locale,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: const McpAuthorizeScreen(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final l10n = lookupAppLocalizations(locale);
+      final kinds = tester
+          .widget<Text>(find.byKey(const ValueKey('mcp-approve-kinds')))
+          .data!;
+      final words = [l10n.brainMetricAnxiety, 'Koşu', l10n.brainMetricMood]
+        ..sort();
+      expect(kinds, l10n.mcpApproveKinds(words.join(', ')));
+      final shown = [
+        for (final t in tester.widgetList<Text>(find.byType(Text)))
+          t.data ?? '',
+      ].join('\n');
+      expect(shown, isNot(contains('model_x')));
+      expect(shown, isNot(contains('Ölçüm')));
+      if (locale.languageCode != 'tr') {
+        expect(shown, isNot(contains('Ruh hali')));
+        expect(shown, isNot(contains('Kaygı')));
+      }
+      expect(find.byKey(const ValueKey('mcp-approve-unnamed')), findsOneWidget);
+      expect(find.text(l10n.mcpApproveUnnamed), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('mcp-approve-allow')));
+      await tester.pumpAndSettle();
+      expect(remote.grants, hasLength(1));
+    });
+  }
+}

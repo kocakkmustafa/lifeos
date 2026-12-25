@@ -60,6 +60,9 @@ class _McpAuthorizeScreenState extends ConsumerState<McpAuthorizeScreen> {
   int _period = kMcpPeriodDays.first;
   Future<Map<String, Object?>>? _sample;
 
+  /// How many kinds of the scope have no word and so do not go.
+  Future<int>? _withheld;
+
   /// The summary the screen shows, with its areas and period: exactly this is
   /// sealed on approval, nothing made again after it was shown.
   ({Map<String, Object?> summary, Set<McpCategory> scope, int period})? _shown;
@@ -115,10 +118,17 @@ class _McpAuthorizeScreenState extends ConsumerState<McpAuthorizeScreen> {
     _shown = null;
     if (scope.isEmpty) {
       _sample = null;
+      _withheld = null;
       return;
     }
     final sample = ref.read(mcpSnapshotSourceProvider)(scope, period);
     _sample = sample;
+    // Read after the summary, not beside it: both read the records afresh.
+    final withheld = ref.read(mcpWithheldKindsProvider);
+    // A failed read only hides the sentence: such kinds never go anyway.
+    _withheld = sample
+        .then((_) => withheld(scope, period))
+        .catchError((Object _) => 0);
     sample.then<void>((summary) {
       if (!identical(_sample, sample) || !mounted) return;
       setState(() => _shown = (summary: summary, scope: scope, period: period));
@@ -343,6 +353,21 @@ class _McpAuthorizeScreenState extends ConsumerState<McpAuthorizeScreen> {
               ],
             );
           },
+        ),
+        // L2-167: a kind without a word in the person's language does not go,
+        // and the screen says so in a plain sentence.
+        FutureBuilder<int>(
+          future: _withheld,
+          builder: (context, snap) => (snap.data ?? 0) > 0
+              ? Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Text(
+                    l10n.mcpApproveUnnamed,
+                    key: const ValueKey('mcp-approve-unnamed'),
+                    style: LifeType.caption(context),
+                  ),
+                )
+              : const SizedBox.shrink(),
         ),
         const SizedBox(height: 16),
         Text(l10n.mcpApproveEnds(_client), style: LifeType.body(context)),
