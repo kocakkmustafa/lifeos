@@ -5203,14 +5203,11 @@
   "healthInsightLoadSpikeStep2": "평소와 다른 피로나 관절 불편감이 있는지 살펴보세요",
   "healthInsightLoadSpikeStep3": "훈련 부하를 매주 10-15%씩 점진적으로 높이세요",
   "healthInsightStressHighTitle": "높아진 스트레스 감지",
-  "healthInsightStressHighReason": "스트레스 점수는 {score}/100입니다. {detail}",
+  "healthInsightStressHighReason": "스트레스 점수는 {score}/100입니다.",
   "@healthInsightStressHighReason": {
     "placeholders": {
       "score": {
         "type": "int"
-      },
-      "detail": {
-        "type": "String"
       }
     }
   },
@@ -5230,10 +5227,36 @@
   "healthInsightNutritionStep2": "앞으로 2-3일의 식사를 미리 계획하세요",
   "healthInsightNutritionStep3": "기록이 어렵다면 우선 단백질 섭취에 집중하세요",
   "healthInsightCardioTitle": "심혈관·대사 지표",
-  "healthInsightCardioReason": "일부 심혈관·대사 지표가 정상 범위를 벗어났습니다. {detail}",
-  "@healthInsightCardioReason": {
+  "healthInsightCardioReason": "일부 심혈관·대사 지표가 정상 범위를 벗어났습니다.",
+  "healthInsightCardioReasonBloodPressure": "평균 혈압({systolic}/{diastolic} mmHg)이 정상 범위를 벗어났습니다.",
+  "@healthInsightCardioReasonBloodPressure": {
     "placeholders": {
-      "detail": {
+      "systolic": {
+        "type": "String"
+      },
+      "diastolic": {
+        "type": "String"
+      }
+    }
+  },
+  "healthInsightCardioReasonHba1c": "HbA1c 수치({value})가 정상 범위를 벗어났습니다.",
+  "@healthInsightCardioReasonHba1c": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "healthInsightCardioReasonBoth": "평균 혈압({systolic}/{diastolic} mmHg)과 HbA1c 수치({hba1c})가 정상 범위를 벗어났습니다.",
+  "@healthInsightCardioReasonBoth": {
+    "placeholders": {
+      "systolic": {
+        "type": "String"
+      },
+      "diastolic": {
+        "type": "String"
+      },
+      "hba1c": {
         "type": "String"
       }
     }
@@ -5300,14 +5323,11 @@
   "healthInsightScreeningOverdueStep1": "건강 타임라인에서 검진 일정을 확인하세요",
   "healthInsightScreeningOverdueStep2": "예정일이 지난 검진은 의료진과 일정을 잡으세요",
   "healthInsightScreeningOverdueDisclaimer": "일반적인 관심을 위한 알림입니다. 실제 검진 일정은 의료진이 결정합니다.",
-  "healthInsightDimensionScoreReason": "점수: {score}/100. {detail}",
+  "healthInsightDimensionScoreReason": "점수: {score}/100.",
   "@healthInsightDimensionScoreReason": {
     "placeholders": {
       "score": {
         "type": "int"
-      },
-      "detail": {
-        "type": "String"
       }
     }
   },
@@ -7801,6 +7821,8 @@
   "syncKeysStartAgain": "다시 시작",
   "syncKeysNotSameNext": "새 휴대폰에서 ‘다시 시작’을 누른 다음, 여기서 그 휴대폰을 한 번 더 선택하세요.",
   "syncKeysChanged": "그동안 계정이나 이 휴대폰이 바뀌었습니다. 다시 시도하기 전에 다시 확인하세요.",
+  "searchClearTooltip": "검색어 지우기",
+  "zReportPhotoRemove": "사진 삭제",
   "healthReadNoneHere": "이 휴대폰은 이 건강 유형 중 어느 것도 제공할 수 없어요.",
   "startSimpleIntro": "채팅에서 오늘 하루를 이야기하며 시작하세요. 앱을 쓸수록 여기에 더 많은 것이 나타납니다.",
   "startHiddenAreas": "{count, plural, one{영역 1개가 더 있으며, 사용하면 여기에 나타납니다} other{영역 {count}개가 더 있으며, 사용하면 여기에 나타납니다}}",

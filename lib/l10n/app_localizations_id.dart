@@ -11695,7 +11695,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get safeRecoveryResetLocal => 'Reset data lokal';
 
   @override
-  String get safeRecoveryResetDialogTitle => 'Reset data?';
+  String get safeRecoveryResetDialogTitle => 'Atur ulang data?';
 
   @override
   String get safeRecoveryResetDialogBody =>
@@ -12007,8 +12007,8 @@ class AppLocalizationsId extends AppLocalizations {
   String get healthInsightStressHighTitle => 'Stres Tinggi Terdeteksi';
 
   @override
-  String healthInsightStressHighReason(int score, String detail) {
-    return 'Skor stres Anda $score/100. $detail';
+  String healthInsightStressHighReason(int score) {
+    return 'Skor stres Anda $score/100.';
   }
 
   @override
@@ -12047,8 +12047,29 @@ class AppLocalizationsId extends AppLocalizations {
   String get healthInsightCardioTitle => 'Metrik Kardiometabolik';
 
   @override
-  String healthInsightCardioReason(String detail) {
-    return 'Beberapa indikator kardiometabolik berada di luar rentang normal. $detail';
+  String get healthInsightCardioReason =>
+      'Beberapa indikator kardiometabolik berada di luar rentang normal.';
+
+  @override
+  String healthInsightCardioReasonBloodPressure(
+    String systolic,
+    String diastolic,
+  ) {
+    return 'Rata-rata tekanan darah Anda $systolic/$diastolic mmHg berada di luar rentang normal.';
+  }
+
+  @override
+  String healthInsightCardioReasonHba1c(String value) {
+    return 'HbA1c Anda $value berada di luar rentang normal.';
+  }
+
+  @override
+  String healthInsightCardioReasonBoth(
+    String systolic,
+    String diastolic,
+    String hba1c,
+  ) {
+    return 'Rata-rata tekanan darah Anda $systolic/$diastolic mmHg dan HbA1c Anda $hba1c berada di luar rentang normal.';
   }
 
   @override
@@ -12176,8 +12197,8 @@ class AppLocalizationsId extends AppLocalizations {
       'Pengingat kesadaran umum. Tenaga kesehatan Anda menentukan jadwal skrining yang sebenarnya.';
 
   @override
-  String healthInsightDimensionScoreReason(int score, String detail) {
-    return 'Skor: $score/100. $detail';
+  String healthInsightDimensionScoreReason(int score) {
+    return 'Skor: $score/100.';
   }
 
   @override
@@ -20050,6 +20071,12 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get syncKeysChanged =>
       'Akun Anda atau ponsel ini berubah sementara itu. Periksa lagi sebelum mencoba sekali lagi.';
+
+  @override
+  String get searchClearTooltip => 'Hapus pencarian';
+
+  @override
+  String get zReportPhotoRemove => 'Hapus foto';
 
   @override
   String get healthReadNoneHere =>

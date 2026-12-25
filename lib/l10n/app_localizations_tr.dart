@@ -107,7 +107,7 @@ class AppLocalizationsTr extends AppLocalizations {
     String tstHours,
     String efficiencyPercent,
   ) {
-    return 'UYKU ÖLÇÜMLERİ — NASIL HESAPLANIYOR\n\n1) Yatakta Geçen Süre (TIB)\n   = Kalkış saati − Yatış saati\n   = $wakeTime − $bedTime\n   = $tibMinutes dk  (${tibHours}sa)\n\n2) Toplam Uyku Süresi (TST)\n   = TIB − SOL − WASO\n   = $tibMinutes − $solMinutes − $wasoMinutes\n   = $tstMinutes dk  (${tstHours}sa)\n\n3) Uyku Verimliliği (SE%)\n   = (TST / TIB) × 100\n   = ($tstMinutes / $tibMinutes) × 100\n   = $efficiencyPercent%\n\nTanımlar\n  SOL  = Uykuya dalma gecikmesi (uykuya dalmak için geçen süre)\n  WASO = Uyku başladıktan sonraki uyanıklık (gece boyunca uyanık kalınan süre)\n\nRef: Buysse et al. PSQI 1989; AASM Standards\n';
+    return 'UYKU ÖLÇÜMLERİ — NASIL HESAPLANIYOR\n\n1) Yatakta Geçen Süre (TIB)\n   = Kalkış saati − Yatış saati\n   = $wakeTime − $bedTime\n   = $tibMinutes dk  (${tibHours}sa)\n\n2) Toplam Uyku Süresi (TST)\n   = TIB − SOL − WASO\n   = $tibMinutes − $solMinutes − $wasoMinutes\n   = $tstMinutes dk  (${tstHours}sa)\n\n3) Uyku Verimliliği (SE%)\n   = (TST / TIB) × 100\n   = ($tstMinutes / $tibMinutes) × 100\n   = %$efficiencyPercent\n\nTanımlar\n  SOL  = Uykuya dalma gecikmesi (uykuya dalmak için geçen süre)\n  WASO = Uyku başladıktan sonraki uyanıklık (gece boyunca uyanık kalınan süre)\n\nRef: Buysse et al. PSQI 1989; AASM Standards\n';
   }
 
   @override
@@ -2029,7 +2029,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get educationHubStudyTechniquesSub =>
-      'Spaced rep, Active recall, Feynman';
+      'Aralıklı tekrar, Aktif hatırlama, Feynman';
 
   @override
   String get educationSectionAdvancedTools => 'GELİŞMİŞ ARAÇLAR';
@@ -2329,7 +2329,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String educationTaskDetailHistoryProgress(Object percent, Object minutes) {
-    return '$percent% · $minutes dk çalışıldı';
+    return '%$percent · $minutes dk çalışıldı';
   }
 
   @override
@@ -2401,7 +2401,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String educationTrackerDetailCrushingGoal(Object percent) {
-    return 'Haftalık hedefini eziyorsun ($percent%)! Hedefi %10 artıralım mı?';
+    return 'Haftalık hedefini eziyorsun (%$percent)! Hedefi %10 artıralım mı?';
   }
 
   @override
@@ -2462,7 +2462,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get educationAnalyticsKpiActiveDays => 'Çalışılan gün';
 
   @override
-  String get educationAnalyticsKpiStreak => 'Streak';
+  String get educationAnalyticsKpiStreak => 'Seri';
 
   @override
   String get educationAnalyticsKpiFocusPercent => 'Odak %';
@@ -2837,7 +2837,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get financeRulesAssignCategoryLabel => 'KATEGORİ ATA';
 
   @override
-  String get financeRulesCategoryHint => 'cafes';
+  String get financeRulesCategoryHint => 'kafeler';
 
   @override
   String get financeRulesApplyNote =>
@@ -3390,7 +3390,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String healthLowConfidenceWarning(Object percent) {
-    return 'Düşük güven ($percent%). Bazı veriler eksik (Uyku, HRV veya Aktivite).';
+    return 'Düşük güven (%$percent). Bazı veriler eksik (Uyku, HRV veya Aktivite).';
   }
 
   @override
@@ -3492,7 +3492,7 @@ class AppLocalizationsTr extends AppLocalizations {
       'Magnezyum ve antibiyotikler 2 saat içinde alınırsa etkileşim olası.';
 
   @override
-  String get healthSupplementStackHeader => 'SUPPLEMENT STACK';
+  String get healthSupplementStackHeader => 'TAKVİYE SETİ';
 
   @override
   String get healthVitalsTopBarLabel => 'Sağlık · Vitals';
@@ -3520,7 +3520,7 @@ class AppLocalizationsTr extends AppLocalizations {
       'Panel PDF\'lerini sürükle bırak ya da fotoğraf çek — AI marker\'ları otomatik çıkarır. Referans aralıkları laboratuvara göre normalize edilir.';
 
   @override
-  String get healthMarkerLabel => 'Marker';
+  String get healthMarkerLabel => 'Belirteç';
 
   @override
   String get healthNoteOptionalHint => 'Not (opsiyonel)';
@@ -5874,7 +5874,7 @@ class AppLocalizationsTr extends AppLocalizations {
       'Arşivlediklerini gör ve geri getir';
 
   @override
-  String get settingsRowMentorPersonaTitle => 'Mentor Persona';
+  String get settingsRowMentorPersonaTitle => 'Mentor kişiliği';
 
   @override
   String get settingsRowMentorPersonaSub => 'AI koçluk tonunu seç';
@@ -6550,7 +6550,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get settingsMentorSaveButton => 'Bir stil seç';
 
   @override
-  String get settingsMentorSectionLabel => 'MENTOR PERSONA';
+  String get settingsMentorSectionLabel => 'MENTOR KİŞİLİĞİ';
 
   @override
   String get settingsMentorIntroQuote =>
@@ -7170,7 +7170,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String lifeFreedomYearsSwr(Object years) {
-    return '$years yıl sonra · 4% güvenli çekim oranı';
+    return '$years yıl sonra · %4 güvenli çekim oranı';
   }
 
   @override
@@ -11916,8 +11916,8 @@ class AppLocalizationsTr extends AppLocalizations {
   String get healthInsightStressHighTitle => 'Yüksek Stres Tespit Edildi';
 
   @override
-  String healthInsightStressHighReason(int score, String detail) {
-    return 'Stres puanınız $score/100. $detail';
+  String healthInsightStressHighReason(int score) {
+    return 'Stres puanınız $score/100.';
   }
 
   @override
@@ -11956,8 +11956,29 @@ class AppLocalizationsTr extends AppLocalizations {
   String get healthInsightCardioTitle => 'Kardiyometabolik Metrikler';
 
   @override
-  String healthInsightCardioReason(String detail) {
-    return 'Bazı kardiyometabolik göstergeler normal aralığın dışında. $detail';
+  String get healthInsightCardioReason =>
+      'Bazı kardiyometabolik göstergeler normal aralığın dışında.';
+
+  @override
+  String healthInsightCardioReasonBloodPressure(
+    String systolic,
+    String diastolic,
+  ) {
+    return 'Ortalama tansiyonunuz $systolic/$diastolic mmHg; normal aralığın dışında.';
+  }
+
+  @override
+  String healthInsightCardioReasonHba1c(String value) {
+    return 'HbA1c değeriniz $value; normal aralığın dışında.';
+  }
+
+  @override
+  String healthInsightCardioReasonBoth(
+    String systolic,
+    String diastolic,
+    String hba1c,
+  ) {
+    return 'Ortalama tansiyonunuz $systolic/$diastolic mmHg ve HbA1c değeriniz $hba1c; ikisi de normal aralığın dışında.';
   }
 
   @override
@@ -12078,8 +12099,8 @@ class AppLocalizationsTr extends AppLocalizations {
       'Genel farkındalık hatırlatıcıları. Gerçek tarama programınızı sağlık uzmanınız belirler.';
 
   @override
-  String healthInsightDimensionScoreReason(int score, String detail) {
-    return 'Puan: $score/100. $detail';
+  String healthInsightDimensionScoreReason(int score) {
+    return 'Puan: $score/100.';
   }
 
   @override
@@ -12353,7 +12374,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get meditationProg1Title => '7 Günlük Mindfulness';
 
   @override
-  String get meditationProg1Style => 'Mindfulness';
+  String get meditationProg1Style => 'Farkındalık';
 
   @override
   String get meditationProg1Duration => '7 gün × 10 dk';
@@ -12387,7 +12408,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get meditationProg2Title => 'Metta (Sevgi-Şefkat)';
 
   @override
-  String get meditationProg2Style => 'Loving-Kindness';
+  String get meditationProg2Style => 'Sevgi-Şefkat';
 
   @override
   String get meditationProg2Duration => '14 gün × 12 dk';
@@ -12451,7 +12472,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get meditationProg5Title => 'Odak Geliştirme';
 
   @override
-  String get meditationProg5Style => 'Concentration';
+  String get meditationProg5Style => 'Konsantrasyon';
 
   @override
   String get meditationProg5Duration => '30 gün × 12 dk';
@@ -12473,10 +12494,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get meditationProg5S4 => 'Hafta 4 — Açık dikkat';
 
   @override
-  String get meditationProg6Title => 'Vipassana (Insight)';
+  String get meditationProg6Title => 'Vipassana (İçgörü)';
 
   @override
-  String get meditationProg6Style => 'Insight';
+  String get meditationProg6Style => 'İçgörü';
 
   @override
   String get meditationProg6Duration => '60 gün × 30 dk';
@@ -19907,6 +19928,12 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get syncKeysChanged =>
       'Bu arada hesabınız ya da bu telefon değişti. Bir kez daha denemeden önce yeniden bakın.';
+
+  @override
+  String get searchClearTooltip => 'Aramayı temizle';
+
+  @override
+  String get zReportPhotoRemove => 'Fotoğrafı kaldır';
 
   @override
   String get healthReadNoneHere =>

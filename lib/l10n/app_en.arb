@@ -5731,14 +5731,11 @@
   "healthInsightLoadSpikeStep2": "Monitor for unusual fatigue or joint discomfort",
   "healthInsightLoadSpikeStep3": "Gradually increase training load by 10-15% per week",
   "healthInsightStressHighTitle": "Elevated Stress Detected",
-  "healthInsightStressHighReason": "Your stress score is {score}/100. {detail}",
+  "healthInsightStressHighReason": "Your stress score is {score}/100.",
   "@healthInsightStressHighReason": {
     "placeholders": {
       "score": {
         "type": "int"
-      },
-      "detail": {
-        "type": "String"
       }
     }
   },
@@ -5758,10 +5755,36 @@
   "healthInsightNutritionStep2": "Plan meals ahead for the next 2-3 days",
   "healthInsightNutritionStep3": "Focus on protein intake first if tracking is difficult",
   "healthInsightCardioTitle": "Cardiometabolic Metrics",
-  "healthInsightCardioReason": "Some cardiometabolic indicators are outside the normal range. {detail}",
-  "@healthInsightCardioReason": {
+  "healthInsightCardioReason": "Some cardiometabolic indicators are outside the normal range.",
+  "healthInsightCardioReasonBloodPressure": "Your average blood pressure of {systolic}/{diastolic} mmHg is outside the normal range.",
+  "@healthInsightCardioReasonBloodPressure": {
     "placeholders": {
-      "detail": {
+      "systolic": {
+        "type": "String"
+      },
+      "diastolic": {
+        "type": "String"
+      }
+    }
+  },
+  "healthInsightCardioReasonHba1c": "Your HbA1c of {value} is outside the normal range.",
+  "@healthInsightCardioReasonHba1c": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "healthInsightCardioReasonBoth": "Your average blood pressure of {systolic}/{diastolic} mmHg and your HbA1c of {hba1c} are outside the normal range.",
+  "@healthInsightCardioReasonBoth": {
+    "placeholders": {
+      "systolic": {
+        "type": "String"
+      },
+      "diastolic": {
+        "type": "String"
+      },
+      "hba1c": {
         "type": "String"
       }
     }
@@ -5828,14 +5851,11 @@
   "healthInsightScreeningOverdueStep1": "Review your screening schedule in Health Timeline",
   "healthInsightScreeningOverdueStep2": "Schedule overdue checkups with your provider",
   "healthInsightScreeningOverdueDisclaimer": "General awareness reminders. Your provider determines actual screening schedule.",
-  "healthInsightDimensionScoreReason": "Score: {score}/100. {detail}",
+  "healthInsightDimensionScoreReason": "Score: {score}/100.",
   "@healthInsightDimensionScoreReason": {
     "placeholders": {
       "score": {
         "type": "int"
-      },
-      "detail": {
-        "type": "String"
       }
     }
   },
@@ -10833,6 +10853,8 @@
   "@syncKeysNotSameNext": {"description": "L2-125: encrypted sync keys screens."},
   "syncKeysChanged": "Your account or this phone changed in the meantime. Look again before you try once more.",
   "@syncKeysChanged": {"description": "L2-125: encrypted sync keys screens."},
+  "searchClearTooltip": "Clear search",
+  "zReportPhotoRemove": "Remove photo",
   "healthReadNoneHere": "This phone cannot give any of these health types.",
   "startSimpleIntro": "Start by telling about your day in the chat. More appears here as you use the app.",
   "@startSimpleIntro": {"description": "L2-088: first line of the simple start screen; the chat link follows."},

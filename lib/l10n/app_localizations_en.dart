@@ -11949,8 +11949,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get healthInsightStressHighTitle => 'Elevated Stress Detected';
 
   @override
-  String healthInsightStressHighReason(int score, String detail) {
-    return 'Your stress score is $score/100. $detail';
+  String healthInsightStressHighReason(int score) {
+    return 'Your stress score is $score/100.';
   }
 
   @override
@@ -11989,8 +11989,29 @@ class AppLocalizationsEn extends AppLocalizations {
   String get healthInsightCardioTitle => 'Cardiometabolic Metrics';
 
   @override
-  String healthInsightCardioReason(String detail) {
-    return 'Some cardiometabolic indicators are outside the normal range. $detail';
+  String get healthInsightCardioReason =>
+      'Some cardiometabolic indicators are outside the normal range.';
+
+  @override
+  String healthInsightCardioReasonBloodPressure(
+    String systolic,
+    String diastolic,
+  ) {
+    return 'Your average blood pressure of $systolic/$diastolic mmHg is outside the normal range.';
+  }
+
+  @override
+  String healthInsightCardioReasonHba1c(String value) {
+    return 'Your HbA1c of $value is outside the normal range.';
+  }
+
+  @override
+  String healthInsightCardioReasonBoth(
+    String systolic,
+    String diastolic,
+    String hba1c,
+  ) {
+    return 'Your average blood pressure of $systolic/$diastolic mmHg and your HbA1c of $hba1c are outside the normal range.';
   }
 
   @override
@@ -12116,8 +12137,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'General awareness reminders. Your provider determines actual screening schedule.';
 
   @override
-  String healthInsightDimensionScoreReason(int score, String detail) {
-    return 'Score: $score/100. $detail';
+  String healthInsightDimensionScoreReason(int score) {
+    return 'Score: $score/100.';
   }
 
   @override
@@ -19945,6 +19966,12 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get syncKeysChanged =>
       'Your account or this phone changed in the meantime. Look again before you try once more.';
+
+  @override
+  String get searchClearTooltip => 'Clear search';
+
+  @override
+  String get zReportPhotoRemove => 'Remove photo';
 
   @override
   String get healthReadNoneHere =>

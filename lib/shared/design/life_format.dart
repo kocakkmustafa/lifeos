@@ -7,21 +7,34 @@ library;
 import 'package:intl/intl.dart';
 
 /// `62` → `%62` (tr), `62%` (en), `62 %` (de, fr). Yüzde işaretinin yeri ve
-/// boşluğu dilin kuralıdır.
-String lifePercent(num value, {String? locale}) {
+/// boşluğu dilin kuralıdır. [fractionDigits] > 0: `13.1` → `%13,1` (tr),
+/// `13.1%` (en), `13,1 %` (de). TEK yer: ekranda görünen ya da sesli okunan
+/// her yüzde buradan geçer (`test/l10n/percent_sign_guard_test.dart`); bilinmeyen
+/// dil kodunun Türkçe biçimi yalnız aşağıdaki son satırdır.
+String lifePercent(num value, {String? locale, int fractionDigits = 0}) {
   final lang = _moneyLang(locale);
-  final n = value.isFinite ? value.round() : 0;
+  if (fractionDigits > 0 && !value.isFinite) return '—';
+  final n = value.isFinite ? value : 0;
+  final shown = fractionDigits == 0 ? n.round() : n;
   if (lang != 'tr' && lang != 'az') {
     try {
-      final out = NumberFormat.percentPattern(
-        locale ?? Intl.defaultLocale,
-      ).format(n.abs() / 100);
-      return n < 0 ? '−$out' : out;
+      final out = fractionDigits == 0
+          ? NumberFormat.percentPattern(
+              locale ?? Intl.defaultLocale,
+            ).format(shown.abs() / 100)
+          : NumberFormat.decimalPercentPattern(
+              locale: locale ?? Intl.defaultLocale,
+              decimalDigits: fractionDigits,
+            ).format(shown.abs() / 100);
+      return shown < 0 ? '−$out' : out;
     } catch (_) {
       // Bilinmeyen dil kodu: Türkçe biçim.
     }
   }
-  return '%$n';
+  final text = fractionDigits == 0
+      ? '$shown'
+      : shown.toStringAsFixed(fractionDigits).replaceAll('.', ',');
+  return '%$text';
 }
 
 /// Binlik ayırıcı dilin kuralıyla: `12430` → `12.430` (tr, de), `12,430` (en).

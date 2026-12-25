@@ -108,7 +108,7 @@ class AppLocalizationsDe extends AppLocalizations {
     String tstHours,
     String efficiencyPercent,
   ) {
-    return 'SCHLAFWERTE — BERECHNUNG\n\n1) Bettzeit (TIB)\n   = Aufwachzeit − Zubettgehzeit\n   = $wakeTime − $bedTime\n   = $tibMinutes Min.  ($tibHours h)\n\n2) Gesamtschlafzeit (TST)\n   = TIB − SOL − WASO\n   = $tibMinutes − $solMinutes − $wasoMinutes\n   = $tstMinutes Min.  ($tstHours h)\n\n3) Schlafeffizienz (SE%)\n   = (TST / TIB) × 100\n   = ($tstMinutes / $tibMinutes) × 100\n   = $efficiencyPercent%\n\nDefinitionen\n  SOL  = Einschlaflatenz (Zeit bis zum Einschlafen)\n  WASO = Wachzeit nach dem Einschlafen (nächtliche Wachzeit)\n\nQuelle: Buysse et al. PSQI 1989; AASM Standards\n';
+    return 'SCHLAFWERTE — BERECHNUNG\n\n1) Bettzeit (TIB)\n   = Aufwachzeit − Zubettgehzeit\n   = $wakeTime − $bedTime\n   = $tibMinutes Min.  ($tibHours h)\n\n2) Gesamtschlafzeit (TST)\n   = TIB − SOL − WASO\n   = $tibMinutes − $solMinutes − $wasoMinutes\n   = $tstMinutes Min.  ($tstHours h)\n\n3) Schlafeffizienz (SE%)\n   = (TST / TIB) × 100\n   = ($tstMinutes / $tibMinutes) × 100\n   = $efficiencyPercent %\n\nDefinitionen\n  SOL  = Einschlaflatenz (Zeit bis zum Einschlafen)\n  WASO = Wachzeit nach dem Einschlafen (nächtliche Wachzeit)\n\nQuelle: Buysse et al. PSQI 1989; AASM Standards\n';
   }
 
   @override
@@ -2284,7 +2284,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String saglikStringsSleepInsightBelow(int pct) {
-    return 'Dein durchschnittlicher Schlaf liegt in diesem Zeitraum $pct % unter deinem Ziel.';
+    return 'Dein durchschnittlicher Schlaf liegt in diesem Zeitraum $pct % unter deinem Ziel.';
   }
 
   @override
@@ -2355,12 +2355,12 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String educationTaskDetailHistoryProgress(Object percent, Object minutes) {
-    return '$percent% · $minutes Min. gearbeitet';
+    return '$percent % · $minutes Min. gearbeitet';
   }
 
   @override
   String educationTaskDetailSnackSaved(Object minutes, Object percent) {
-    return '$minutes Min. · $percent% gespeichert';
+    return '$minutes Min. · $percent % gespeichert';
   }
 
   @override
@@ -2418,7 +2418,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get educationTrackerDetailForecastLocked =>
-      'Bei deinem derzeitigen Tempo (durchschn. 140 Min./Woche) erreichst du etwa 78% deines Jahresziels.';
+      'Bei deinem derzeitigen Tempo (durchschn. 140 Min./Woche) erreichst du etwa 78 % deines Jahresziels.';
 
   @override
   String get educationTrackerDetailAdaptiveSuggestion =>
@@ -2426,7 +2426,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String educationTrackerDetailCrushingGoal(Object percent) {
-    return 'Du übertriffst dein Wochenziel ($percent%)! Sollen wir es um 10% erhöhen?';
+    return 'Du übertriffst dein Wochenziel ($percent %)! Sollen wir es um 10 % erhöhen?';
   }
 
   @override
@@ -2462,7 +2462,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String educationWeeklyReviewGoalsCompleted(Object score) {
-    return 'Du hast diese Woche $score% deiner Ziele erreicht.';
+    return 'Du hast diese Woche $score % deiner Ziele erreicht.';
   }
 
   @override
@@ -3181,7 +3181,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String healthStringsHealthConfidence(int pct) {
-    return 'Verlässlichkeit $pct %';
+    return 'Verlässlichkeit $pct %';
   }
 
   @override
@@ -3430,7 +3430,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String healthLowConfidenceWarning(Object percent) {
-    return 'Geringe Sicherheit ($percent%). Einige Daten fehlen (Schlaf, HRV oder Aktivität).';
+    return 'Geringe Sicherheit ($percent %). Einige Daten fehlen (Schlaf, HRV oder Aktivität).';
   }
 
   @override
@@ -3443,7 +3443,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String healthScoreConfidencePct(Object percent) {
-    return 'SICHERHEIT $percent%';
+    return 'SICHERHEIT $percent %';
   }
 
   @override
@@ -3477,7 +3477,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String healthHowWeightConf(Object weight, Object confidence) {
-    return 'Gewichtung $weight% · Sicherheit $confidence%';
+    return 'Gewichtung $weight % · Sicherheit $confidence %';
   }
 
   @override
@@ -3497,7 +3497,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String healthHowDataQuality(Object active, Object total, Object percent) {
-    return '$active von $total Bereichen haben genug Daten · durchschnittliche Sicherheit $percent%';
+    return '$active von $total Bereichen haben genug Daten · durchschnittliche Sicherheit $percent %';
   }
 
   @override
@@ -7210,7 +7210,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String financeBudgetOverLimit(Object percent) {
-    return '$percent% · Limit überschritten';
+    return '$percent % · Limit überschritten';
   }
 
   @override
@@ -7257,12 +7257,12 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String lifeFreedomAgeQuote(Object age) {
-    return '„Bei deinem aktuellen Tempo — also vierteljährlichem DCA und 38% Sparquote — bist du mit $age frei.“';
+    return '„Bei deinem aktuellen Tempo — also vierteljährlichem DCA und 38 % Sparquote — bist du mit $age frei.“';
   }
 
   @override
   String lifeFreedomYearsSwr(Object years) {
-    return 'in $years Jahren · 4% sichere Entnahmerate';
+    return 'in $years Jahren · 4 % sichere Entnahmerate';
   }
 
   @override
@@ -7318,7 +7318,7 @@ class AppLocalizationsDe extends AppLocalizations {
     Object consistency,
     Object missedSuffix,
   ) {
-    return 'Dein Weg mit „$programName“ ist abgeschlossen. Du hast $completed/$total Tage abgehakt ($consistency% Regelmäßigkeit)$missedSuffix.';
+    return 'Dein Weg mit „$programName“ ist abgeschlossen. Du hast $completed/$total Tage abgehakt ($consistency % Regelmäßigkeit)$missedSuffix.';
   }
 
   @override
@@ -8647,7 +8647,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get onboardingAhaExampleInsight =>
-      'In Wochen, in denen dein Schlaf unter 6 Stunden fällt, steigen deine Ausgaben um 23%.';
+      'In Wochen, in denen dein Schlaf unter 6 Stunden fällt, steigen deine Ausgaben um 23 %.';
 
   @override
   String get onboardingAhaExampleSubtitle =>
@@ -9038,7 +9038,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String pw2YearlySavings(Object percent) {
-    return '$percent% sparen';
+    return '$percent % sparen';
   }
 
   @override
@@ -9483,7 +9483,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String weeklyValuePercent(int pct) {
-    return '$pct%';
+    return '$pct %';
   }
 
   @override
@@ -11420,7 +11420,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String financeBudgetConsumedPct(int percent) {
-    return '$percent% verbraucht';
+    return '$percent % verbraucht';
   }
 
   @override
@@ -11779,7 +11779,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String aiConfirmConfidence(int percent) {
-    return 'Sicherheit: $percent%';
+    return 'Sicherheit: $percent %';
   }
 
   @override
@@ -12049,7 +12049,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String healthInsightLoadSpikeReason(int percent) {
-    return 'Die wöchentliche Trainingsbelastung ist gegenüber letzter Woche um $percent% gestiegen. Schnelle Belastungssteigerungen können das Verletzungsrisiko erhöhen.';
+    return 'Die wöchentliche Trainingsbelastung ist gegenüber letzter Woche um $percent % gestiegen. Schnelle Belastungssteigerungen können das Verletzungsrisiko erhöhen.';
   }
 
   @override
@@ -12062,14 +12062,14 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get healthInsightLoadSpikeStep3 =>
-      'Steigere die Trainingsbelastung schrittweise um 10–15% pro Woche';
+      'Steigere die Trainingsbelastung schrittweise um 10–15 % pro Woche';
 
   @override
   String get healthInsightStressHighTitle => 'Erhöhter Stress erkannt';
 
   @override
-  String healthInsightStressHighReason(int score, String detail) {
-    return 'Dein Stresswert beträgt $score/100. $detail';
+  String healthInsightStressHighReason(int score) {
+    return 'Dein Stresswert beträgt $score/100.';
   }
 
   @override
@@ -12108,8 +12108,29 @@ class AppLocalizationsDe extends AppLocalizations {
   String get healthInsightCardioTitle => 'Kardiometabolische Werte';
 
   @override
-  String healthInsightCardioReason(String detail) {
-    return 'Einige kardiometabolische Indikatoren liegen außerhalb des Normalbereichs. $detail';
+  String get healthInsightCardioReason =>
+      'Einige kardiometabolische Indikatoren liegen außerhalb des Normalbereichs.';
+
+  @override
+  String healthInsightCardioReasonBloodPressure(
+    String systolic,
+    String diastolic,
+  ) {
+    return 'Dein durchschnittlicher Blutdruck von $systolic/$diastolic mmHg liegt außerhalb des Normalbereichs.';
+  }
+
+  @override
+  String healthInsightCardioReasonHba1c(String value) {
+    return 'Dein HbA1c-Wert von $value liegt außerhalb des Normalbereichs.';
+  }
+
+  @override
+  String healthInsightCardioReasonBoth(
+    String systolic,
+    String diastolic,
+    String hba1c,
+  ) {
+    return 'Dein durchschnittlicher Blutdruck von $systolic/$diastolic mmHg und dein HbA1c-Wert von $hba1c liegen außerhalb des Normalbereichs.';
   }
 
   @override
@@ -12240,8 +12261,8 @@ class AppLocalizationsDe extends AppLocalizations {
       'Allgemeine Hinweise zur Aufmerksamkeit. Deine medizinische Fachperson legt den tatsächlichen Vorsorgeplan fest.';
 
   @override
-  String healthInsightDimensionScoreReason(int score, String detail) {
-    return 'Wert: $score/100. $detail';
+  String healthInsightDimensionScoreReason(int score) {
+    return 'Wert: $score/100.';
   }
 
   @override
@@ -13484,7 +13505,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String coursesProgressPct(int pct) {
-    return '$pct%';
+    return '$pct %';
   }
 
   @override
@@ -15061,7 +15082,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String lifeStringsTasksProgress(int pct) {
-    return 'Aufgaben erledigt: $pct %';
+    return 'Aufgaben erledigt: $pct %';
   }
 
   @override
@@ -17936,7 +17957,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String lifeTextFinBudgetSpentPct(int pct, int day, int dayPct) {
-    return '$pct % ausgegeben · Tag $day des Monats ($dayPct %)';
+    return '$pct % ausgegeben · Tag $day des Monats ($dayPct %)';
   }
 
   @override
@@ -17975,12 +17996,12 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String lifeTextFinOverPctLine(int pct, String amount) {
-    return '↑ $pct % · $amount drüber';
+    return '↑ $pct % · $amount drüber';
   }
 
   @override
   String lifeTextFinPctLine(int pct) {
-    return '$pct %';
+    return '$pct %';
   }
 
   @override
@@ -19480,7 +19501,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String stripUnitPercent(String value) {
-    return '$value %';
+    return '$value %';
   }
 
   @override
@@ -20151,6 +20172,12 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get syncKeysChanged =>
       'Dein Konto oder dieses Telefon hat sich inzwischen geändert. Sieh erneut nach, bevor du es noch einmal versuchst.';
+
+  @override
+  String get searchClearTooltip => 'Suche löschen';
+
+  @override
+  String get zReportPhotoRemove => 'Foto entfernen';
 
   @override
   String get healthReadNoneHere =>

@@ -5030,7 +5030,7 @@
   "safeRecoveryQuote": "\"LifeOS tidak dapat melanjutkan dengan aman. Coba mulai ulang aplikasi.\"",
   "safeRecoveryRestart": "Mulai ulang aplikasi",
   "safeRecoveryResetLocal": "Reset data lokal",
-  "safeRecoveryResetDialogTitle": "Reset data?",
+  "safeRecoveryResetDialogTitle": "Atur ulang data?",
   "safeRecoveryResetDialogBody": "Semua data lokal akan dihapus. Tindakan ini tidak dapat dibatalkan.",
   "safeRecoveryResetDialogCancel": "Batal",
   "safeRecoveryResetDialogConfirm": "Reset",
@@ -5203,14 +5203,11 @@
   "healthInsightLoadSpikeStep2": "Pantau kelelahan yang tidak biasa atau rasa tidak nyaman pada sendi",
   "healthInsightLoadSpikeStep3": "Naikkan beban latihan secara bertahap sebesar 10-15% per minggu",
   "healthInsightStressHighTitle": "Stres Tinggi Terdeteksi",
-  "healthInsightStressHighReason": "Skor stres Anda {score}/100. {detail}",
+  "healthInsightStressHighReason": "Skor stres Anda {score}/100.",
   "@healthInsightStressHighReason": {
     "placeholders": {
       "score": {
         "type": "int"
-      },
-      "detail": {
-        "type": "String"
       }
     }
   },
@@ -5230,10 +5227,36 @@
   "healthInsightNutritionStep2": "Rencanakan makanan untuk 2-3 hari ke depan",
   "healthInsightNutritionStep3": "Fokus pada asupan protein terlebih dahulu jika pencatatan terasa sulit",
   "healthInsightCardioTitle": "Metrik Kardiometabolik",
-  "healthInsightCardioReason": "Beberapa indikator kardiometabolik berada di luar rentang normal. {detail}",
-  "@healthInsightCardioReason": {
+  "healthInsightCardioReason": "Beberapa indikator kardiometabolik berada di luar rentang normal.",
+  "healthInsightCardioReasonBloodPressure": "Rata-rata tekanan darah Anda {systolic}/{diastolic} mmHg berada di luar rentang normal.",
+  "@healthInsightCardioReasonBloodPressure": {
     "placeholders": {
-      "detail": {
+      "systolic": {
+        "type": "String"
+      },
+      "diastolic": {
+        "type": "String"
+      }
+    }
+  },
+  "healthInsightCardioReasonHba1c": "HbA1c Anda {value} berada di luar rentang normal.",
+  "@healthInsightCardioReasonHba1c": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "healthInsightCardioReasonBoth": "Rata-rata tekanan darah Anda {systolic}/{diastolic} mmHg dan HbA1c Anda {hba1c} berada di luar rentang normal.",
+  "@healthInsightCardioReasonBoth": {
+    "placeholders": {
+      "systolic": {
+        "type": "String"
+      },
+      "diastolic": {
+        "type": "String"
+      },
+      "hba1c": {
         "type": "String"
       }
     }
@@ -5300,14 +5323,11 @@
   "healthInsightScreeningOverdueStep1": "Tinjau jadwal skrining di Linimasa Kesehatan",
   "healthInsightScreeningOverdueStep2": "Jadwalkan pemeriksaan yang terlambat dengan tenaga kesehatan Anda",
   "healthInsightScreeningOverdueDisclaimer": "Pengingat kesadaran umum. Tenaga kesehatan Anda menentukan jadwal skrining yang sebenarnya.",
-  "healthInsightDimensionScoreReason": "Skor: {score}/100. {detail}",
+  "healthInsightDimensionScoreReason": "Skor: {score}/100.",
   "@healthInsightDimensionScoreReason": {
     "placeholders": {
       "score": {
         "type": "int"
-      },
-      "detail": {
-        "type": "String"
       }
     }
   },
@@ -7801,6 +7821,8 @@
   "syncKeysStartAgain": "Mulai lagi",
   "syncKeysNotSameNext": "Di ponsel baru, ketuk “Mulai lagi”, lalu pilih ponsel itu di sini sekali lagi.",
   "syncKeysChanged": "Akun Anda atau ponsel ini berubah sementara itu. Periksa lagi sebelum mencoba sekali lagi.",
+  "searchClearTooltip": "Hapus pencarian",
+  "zReportPhotoRemove": "Hapus foto",
   "healthReadNoneHere": "Ponsel ini tidak dapat memberikan satu pun jenis kesehatan ini.",
   "startSimpleIntro": "Mulailah dengan menceritakan harimu di chat. Lebih banyak akan muncul di sini seiring kamu memakai aplikasi.",
   "startHiddenAreas": "{count, plural, one{1 area lagi akan muncul di sini saat kamu memakainya} other{{count} area lagi akan muncul di sini saat kamu memakainya}}",
