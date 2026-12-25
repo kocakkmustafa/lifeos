@@ -14578,10 +14578,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get nehirSaySomething => 'Şunu söyleyebilirsin:';
 
   @override
-  String get nehirExample1 => 'I have a doctor appointment tomorrow';
+  String get nehirExample1 => 'Yarın doktor randevum var';
 
   @override
-  String get nehirExample2 => 'My bills in the next 14 days?';
+  String get nehirExample2 => 'Önümüzdeki 14 günde faturalarım?';
 
   @override
   String get nehirExample3 => 'Garantisi yaklaşan cihazım var mı?';
@@ -15359,10 +15359,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get chatKindRecord => 'kayıt';
 
   @override
-  String get chatExampleWater => 'drank 500 ml water';
+  String get chatExampleWater => '500 ml su içtim';
 
   @override
-  String get chatExampleSleep => 'slept 7 hours';
+  String get chatExampleSleep => '7 saat uyudum';
 
   @override
   String get chatExampleExpense => '120 TL market';
@@ -15371,7 +15371,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get chatExampleIncome => '3000 TL maaş';
 
   @override
-  String get chatExampleMood => 'mood 4';
+  String get chatExampleMood => 'ruh halim 4';
 
   @override
   String chatAskAmount(String names, String example) {
@@ -17913,8 +17913,8 @@ class AppLocalizationsTr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       total,
       locale: localeName,
-      other: '$total kuraldan $active tanesi açık',
-      one: '1 kuraldan $active tanesi açık',
+      other: '$total kuralın $active tanesi etkin',
+      one: '1 kuralın $active tanesi etkin',
     );
     return '$_temp0';
   }
