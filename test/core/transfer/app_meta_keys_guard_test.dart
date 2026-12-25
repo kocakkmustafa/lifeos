@@ -185,6 +185,8 @@ void main() {
       'experiments',
       // L2-161: undo plans of import runs.
       'import_undo',
+      // L2-085: rules learned from a correction.
+      'correction_rules',
     };
     expect(written.intersection(personal), isEmpty);
     // Şifreli kutunun anahtar kümesi bu listeyle birebir aynı.

@@ -77,6 +77,7 @@ const Map<String, List<String>> kLegacyPartKeys = {
     'weekly_goals',
     'experiments',
     'import_undo',
+    'correction_rules',
   ],
   'app_meta#device_marks': [
     'schemaVersion',

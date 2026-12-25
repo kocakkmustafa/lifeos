@@ -7185,7 +7185,7 @@
   "searchHealthRange": "الأدنى: {low} · الأعلى: {high}",
   "searchHealthTotal": "المجموع: {value}",
   "searchHealthNote": "سجلاتك أنت فقط، مجموعةً. هذا ليس تقييمًا طبيًا.",
-  "crisisLinesCountry": "هذه الأرقام للبلد المضبوط على هذا الهاتف ({country}). إذا كنت في مكان آخر، فاتصل برقم الطوارئ المحلي هناك.",
+  "crisisLinesCountry": "هذه الأرقام للبلد الذي يبدو أن هذا الهاتف موجود فيه ({country})، حسب شبكة الجوال أو المنطقة الزمنية. إذا كنت في مكان آخر، فاتصل برقم الطوارئ المحلي هناك.",
   "imageTextEntry": "قراءة النص من صورة",
   "imageTextTitle": "النص من صورة",
   "imageTextIntro": "تُقرأ الصورة على هذا الهاتف. لا تُرسل إلى أي مكان وتُحذف عند مغادرة هذه الشاشة. لا يُحفظ شيء حتى ترسل النص بنفسك.",
@@ -7332,5 +7332,17 @@
   "stripCurrencyKept": "يُحتفظ بهذا بعملة أخرى. لا يُجرى تغيير بعملة أخرى ولا يُحوَّل شيء.",
   "storyFinanceRuleNoMovements": "لا يمكن قراءة حركاتك هنا، لذا لا توجد معاينة لهذه القاعدة. لا يُحفظ شيء.",
   "stripSourceBank": "كشف حسابك البنكي",
-  "stripSourceFile": "ملف استوردته"
+  "stripSourceFile": "ملف استوردته",
+  "searchWordOther": "أخرى",
+  "searchWordAssetStock": "أسهم",
+  "searchWordAssetCrypto": "عملات مشفرة",
+  "searchWordAssetGold": "ذهب",
+  "searchWordAssetCash": "نقد",
+  "searchWordBiweekly": "كل أسبوعين",
+  "searchWordQuarterly": "كل ثلاثة أشهر",
+  "searchWordYears": "{count, plural, =1{سنة واحدة} =2{سنتان} few{{count} سنوات} many{{count} سنة} other{{count} سنة}}",
+  "searchWordPaused": "متوقف مؤقتًا",
+  "searchWordStopped": "متروك",
+  "searchWordCompleted": "مكتمل",
+  "searchWordStudy": "دراسة"
 }

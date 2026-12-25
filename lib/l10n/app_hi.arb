@@ -7185,7 +7185,7 @@
   "searchHealthRange": "सबसे कम: {low} · सबसे अधिक: {high}",
   "searchHealthTotal": "कुल: {value}",
   "searchHealthNote": "सिर्फ़ आपके अपने रिकॉर्ड, जोड़े गए। यह कोई चिकित्सीय आकलन नहीं है।",
-  "crisisLinesCountry": "ये नंबर इस फ़ोन पर सेट देश ({country}) के लिए हैं। अगर आप कहीं और हैं, तो वहाँ के स्थानीय आपातकालीन नंबर पर कॉल करें।",
+  "crisisLinesCountry": "ये नंबर उस देश ({country}) के लिए हैं जहाँ यह फ़ोन लगता है, मोबाइल नेटवर्क या समय क्षेत्र के अनुसार। अगर आप कहीं और हैं, तो वहाँ के स्थानीय आपातकालीन नंबर पर कॉल करें।",
   "imageTextEntry": "फ़ोटो से टेक्स्ट पढ़ें",
   "imageTextTitle": "फ़ोटो का टेक्स्ट",
   "imageTextIntro": "फ़ोटो इसी फ़ोन पर पढ़ी जाती है। यह कहीं नहीं भेजी जाती और इस स्क्रीन से निकलते ही मिटा दी जाती है। जब तक आप ख़ुद टेक्स्ट नहीं भेजते, कुछ भी सेव नहीं होता।",
@@ -7332,5 +7332,17 @@
   "stripCurrencyKept": "यह किसी दूसरी मुद्रा में रखा जाता है। किसी दूसरी मुद्रा में बदलाव नहीं किया जाता और कुछ भी बदला नहीं जाता।",
   "storyFinanceRuleNoMovements": "आपके लेन-देन यहाँ पढ़े नहीं जा सकते, इसलिए इस नियम का कोई पूर्वावलोकन नहीं है। कुछ भी सहेजा नहीं जाता।",
   "stripSourceBank": "आपके बैंक स्टेटमेंट",
-  "stripSourceFile": "आपकी आयात की हुई फ़ाइल"
+  "stripSourceFile": "आपकी आयात की हुई फ़ाइल",
+  "searchWordOther": "अन्य",
+  "searchWordAssetStock": "शेयर",
+  "searchWordAssetCrypto": "क्रिप्टो",
+  "searchWordAssetGold": "सोना",
+  "searchWordAssetCash": "नकद",
+  "searchWordBiweekly": "हर दो हफ़्ते",
+  "searchWordQuarterly": "हर तीन महीने",
+  "searchWordYears": "{count, plural, =1{1 साल} other{{count} साल}}",
+  "searchWordPaused": "रुका हुआ",
+  "searchWordStopped": "छोड़ा गया",
+  "searchWordCompleted": "पूरा हुआ",
+  "searchWordStudy": "पढ़ाई"
 }

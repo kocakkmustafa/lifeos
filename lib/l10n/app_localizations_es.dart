@@ -17773,7 +17773,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String crisisLinesCountry(String country) {
-    return 'Estos números son para el país configurado en este teléfono ($country). Si estás en otro lugar, llama al número de emergencias de allí.';
+    return 'Estos números son para el país donde parece estar este teléfono ($country), según su red móvil o su zona horaria. Si estás en otro lugar, llama al número de emergencias de allí.';
   }
 
   @override
@@ -18324,6 +18324,50 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get stripSourceFile => 'un archivo que importaste';
+
+  @override
+  String get searchWordOther => 'Otro';
+
+  @override
+  String get searchWordAssetStock => 'Acciones';
+
+  @override
+  String get searchWordAssetCrypto => 'Cripto';
+
+  @override
+  String get searchWordAssetGold => 'Oro';
+
+  @override
+  String get searchWordAssetCash => 'Efectivo';
+
+  @override
+  String get searchWordBiweekly => 'Cada dos semanas';
+
+  @override
+  String get searchWordQuarterly => 'Cada tres meses';
+
+  @override
+  String searchWordYears(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count años',
+      one: '1 año',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get searchWordPaused => 'En pausa';
+
+  @override
+  String get searchWordStopped => 'Abandonado';
+
+  @override
+  String get searchWordCompleted => 'Completado';
+
+  @override
+  String get searchWordStudy => 'Estudio';
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
@@ -36095,7 +36139,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String crisisLinesCountry(String country) {
-    return 'Estos números son para el país configurado en este teléfono ($country). Si estás en otro lugar, llama al número de emergencias de allí.';
+    return 'Estos números son para el país donde parece estar este teléfono ($country), según su red móvil o su zona horaria. Si estás en otro lugar, llama al número de emergencias de allí.';
   }
 
   @override
@@ -36646,4 +36690,48 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get stripSourceFile => 'un archivo que importaste';
+
+  @override
+  String get searchWordOther => 'Otro';
+
+  @override
+  String get searchWordAssetStock => 'Acciones';
+
+  @override
+  String get searchWordAssetCrypto => 'Cripto';
+
+  @override
+  String get searchWordAssetGold => 'Oro';
+
+  @override
+  String get searchWordAssetCash => 'Efectivo';
+
+  @override
+  String get searchWordBiweekly => 'Cada dos semanas';
+
+  @override
+  String get searchWordQuarterly => 'Cada tres meses';
+
+  @override
+  String searchWordYears(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count años',
+      one: '1 año',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get searchWordPaused => 'En pausa';
+
+  @override
+  String get searchWordStopped => 'Abandonado';
+
+  @override
+  String get searchWordCompleted => 'Completado';
+
+  @override
+  String get searchWordStudy => 'Estudio';
 }

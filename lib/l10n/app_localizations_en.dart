@@ -17611,7 +17611,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String crisisLinesCountry(String country) {
-    return 'These numbers are for the country set on this phone ($country). If you are somewhere else, call the local emergency number there.';
+    return 'These numbers are for the country where this phone seems to be ($country), by its mobile network or time zone. If you are somewhere else, call the local emergency number there.';
   }
 
   @override
@@ -18160,4 +18160,48 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get stripSourceFile => 'a file you imported';
+
+  @override
+  String get searchWordOther => 'Other';
+
+  @override
+  String get searchWordAssetStock => 'Stocks';
+
+  @override
+  String get searchWordAssetCrypto => 'Crypto';
+
+  @override
+  String get searchWordAssetGold => 'Gold';
+
+  @override
+  String get searchWordAssetCash => 'Cash';
+
+  @override
+  String get searchWordBiweekly => 'Every two weeks';
+
+  @override
+  String get searchWordQuarterly => 'Every three months';
+
+  @override
+  String searchWordYears(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count years',
+      one: '1 year',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get searchWordPaused => 'Paused';
+
+  @override
+  String get searchWordStopped => 'Stopped';
+
+  @override
+  String get searchWordCompleted => 'Completed';
+
+  @override
+  String get searchWordStudy => 'Study';
 }

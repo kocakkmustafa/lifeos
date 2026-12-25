@@ -17778,7 +17778,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String crisisLinesCountry(String country) {
-    return 'Diese Nummern gelten für das auf diesem Telefon eingestellte Land ($country). Wenn du woanders bist, ruf die dortige Notrufnummer an.';
+    return 'Diese Nummern gelten für das Land, in dem dieses Telefon zu sein scheint ($country), nach Mobilfunknetz oder Zeitzone. Wenn du woanders bist, ruf die dortige Notrufnummer an.';
   }
 
   @override
@@ -18331,4 +18331,48 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get stripSourceFile => 'einer importierten Datei';
+
+  @override
+  String get searchWordOther => 'Sonstiges';
+
+  @override
+  String get searchWordAssetStock => 'Aktien';
+
+  @override
+  String get searchWordAssetCrypto => 'Krypto';
+
+  @override
+  String get searchWordAssetGold => 'Gold';
+
+  @override
+  String get searchWordAssetCash => 'Bargeld';
+
+  @override
+  String get searchWordBiweekly => 'Alle zwei Wochen';
+
+  @override
+  String get searchWordQuarterly => 'Alle drei Monate';
+
+  @override
+  String searchWordYears(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Jahre',
+      one: '1 Jahr',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get searchWordPaused => 'Pausiert';
+
+  @override
+  String get searchWordStopped => 'Beendet';
+
+  @override
+  String get searchWordCompleted => 'Abgeschlossen';
+
+  @override
+  String get searchWordStudy => 'Lernen';
 }

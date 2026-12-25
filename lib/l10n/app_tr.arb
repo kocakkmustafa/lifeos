@@ -7053,7 +7053,7 @@
   "searchHealthRange": "En düşük: {low} · en yüksek: {high}",
   "searchHealthTotal": "Toplam: {value}",
   "searchHealthNote": "Yalnız kendi kayıtların, toplanmış hâli. Bu tıbbi bir değerlendirme değildir.",
-  "crisisLinesCountry": "Bu numaralar telefonda ayarlı ülke içindir ({country}). Başka bir yerdeysen oradaki acil numarayı ara.",
+  "crisisLinesCountry": "Bu numaralar, telefonun bulunduğu görünen ülke ({country}) içindir (mobil ağa ya da saat dilimine göre). Başka bir yerdeysen oradaki acil numarayı ara.",
   "imageTextEntry": "Fotoğraftan metin oku",
   "imageTextTitle": "Fotoğraftaki metin",
   "imageTextIntro": "Fotoğraf bu telefonda okunur. Hiçbir yere gönderilmez ve bu ekrandan çıkınca silinir. Metni kendin gönderene kadar hiçbir şey kaydedilmez.",
@@ -7200,5 +7200,17 @@
   "stripCurrencyKept": "Bu kayıt başka bir para biriminde tutuluyor. Başka para birimiyle değişiklik yapılmaz, hiçbir şey çevrilmez.",
   "storyFinanceRuleNoMovements": "Hareketlerin burada okunamıyor, bu yüzden bu kuralın önizlemesi yok. Hiçbir şey kaydedilmez.",
   "stripSourceBank": "banka ekstren",
-  "stripSourceFile": "içe aktardığın bir dosya"
+  "stripSourceFile": "içe aktardığın bir dosya",
+  "searchWordOther": "Diğer",
+  "searchWordAssetStock": "Hisse",
+  "searchWordAssetCrypto": "Kripto",
+  "searchWordAssetGold": "Altın",
+  "searchWordAssetCash": "Nakit",
+  "searchWordBiweekly": "İki haftada bir",
+  "searchWordQuarterly": "Üç ayda bir",
+  "searchWordYears": "{count, plural, =1{1 yıl} other{{count} yıl}}",
+  "searchWordPaused": "Duraklatıldı",
+  "searchWordStopped": "Bırakıldı",
+  "searchWordCompleted": "Tamamlandı",
+  "searchWordStudy": "Ders çalışma"
 }

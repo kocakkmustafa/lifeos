@@ -168,6 +168,57 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     });
 
+    testWidgets('L2-103: the card, the rows and the opened record say the '
+        'app\'s words, never a stored id', (tester) async {
+      await put('s1', 'measurement', reading('sleep_hours', 7, 'h'));
+      await put('s2', 'measurement', reading('sleep_hours', 8.5, 'h'));
+      await pumpApp(tester, limits: true);
+      await type(tester, 'sleep');
+      expect(find.byKey(_card), findsOneWidget);
+      expect(textContaining('Ortalama: 7,8 sa · kayıt: 2'), findsOneWidget);
+      // Row and source line: "Uyku · 7 sa", in the language's form.
+      expect(find.text('Uyku · 7 sa'), findsNWidgets(2));
+      expect(find.text('Uyku · 8,5 sa'), findsNWidgets(2));
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('record-answer-health-source-s2')),
+          matching: find.text('Uyku · 8,5 sa'),
+        ),
+        findsOneWidget,
+      );
+      expect(textContaining('sleep'), findsNothing);
+      expect(textContaining('_'), findsNothing);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('L2-103: a value the app does not know is a plain word, also '
+        'in the opened record; a unit without a word is left out', (
+      tester,
+    ) async {
+      await put('g1', 'measurement', {
+        ...reading('blood_glucose', 90, 'mg/dL'),
+        'note': 'aç karnına',
+      });
+      await pumpApp(tester, limits: true);
+      await type(tester, 'glucose');
+      expect(find.text('Diğer · 90 · aç karnına'), findsOneWidget);
+      expect(textContaining('glucose'), findsNothing);
+      expect(textContaining('mg/dL'), findsNothing);
+      await tester.tap(find.byKey(const ValueKey('record-hit-g1')));
+      await settle(tester);
+      final opened = find.byWidgetPredicate(
+        (w) => w is SelectableText && w.data == 'Diğer · 90 · aç karnına',
+      );
+      expect(opened, findsOneWidget);
+      expect(
+        find.byWidgetPredicate(
+          (w) => w is SelectableText && (w.data ?? '').contains('glucose'),
+        ),
+        findsNothing,
+      );
+      await tester.pumpWidget(const SizedBox());
+    });
+
     testWidgets('switch off: the same records show no health sums', (
       tester,
     ) async {
@@ -247,6 +298,17 @@ void main() {
         ]),
         isNull,
       );
+      // L2-103: a score or a count has no unit the app can say.
+      for (final unit in ['score5', 'count', 'points']) {
+        expect(
+          proveHealthSums([
+            opened('a', reading('mood_score', 3, unit)),
+            opened('b', reading('mood_score', 4, unit)),
+          ]),
+          isNull,
+          reason: unit,
+        );
+      }
     });
 
     test('water adds up: total with its unit', () {

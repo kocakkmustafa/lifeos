@@ -7185,7 +7185,7 @@
   "searchHealthRange": "Mínimo: {low} · máximo: {high}",
   "searchHealthTotal": "Total: {value}",
   "searchHealthNote": "Solo tus propios registros, sumados. Esto no es una evaluación médica.",
-  "crisisLinesCountry": "Estos números son para el país configurado en este teléfono ({country}). Si estás en otro lugar, llama al número de emergencias de allí.",
+  "crisisLinesCountry": "Estos números son para el país donde parece estar este teléfono ({country}), según su red móvil o su zona horaria. Si estás en otro lugar, llama al número de emergencias de allí.",
   "imageTextEntry": "Leer texto de una foto",
   "imageTextTitle": "Texto de una foto",
   "imageTextIntro": "La foto se lee en este teléfono. No se envía a ningún lado y se borra cuando sales de esta pantalla. No se guarda nada hasta que tú envíes el texto.",
@@ -7332,5 +7332,17 @@
   "stripCurrencyKept": "Esto se lleva en otra moneda. Un cambio en otra moneda no se hace y no se convierte nada.",
   "storyFinanceRuleNoMovements": "Tus movimientos no se pueden leer aquí, así que esta regla no tiene vista previa. No se guarda nada.",
   "stripSourceBank": "tu estado de cuenta",
-  "stripSourceFile": "un archivo que importaste"
+  "stripSourceFile": "un archivo que importaste",
+  "searchWordOther": "Otro",
+  "searchWordAssetStock": "Acciones",
+  "searchWordAssetCrypto": "Cripto",
+  "searchWordAssetGold": "Oro",
+  "searchWordAssetCash": "Efectivo",
+  "searchWordBiweekly": "Cada dos semanas",
+  "searchWordQuarterly": "Cada tres meses",
+  "searchWordYears": "{count, plural, =1{1 año} other{{count} años}}",
+  "searchWordPaused": "En pausa",
+  "searchWordStopped": "Abandonado",
+  "searchWordCompleted": "Completado",
+  "searchWordStudy": "Estudio"
 }
