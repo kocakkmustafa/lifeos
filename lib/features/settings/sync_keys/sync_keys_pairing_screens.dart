@@ -316,8 +316,8 @@ class _SyncKeysAddPhoneScreenState extends State<SyncKeysAddPhoneScreen> {
       _busy = true;
       _error = null;
     });
+    final generation = _generation;
     try {
-      final generation = _generation;
       final offer = await widget.actions.answer(row.id);
       if (!mounted || generation != _generation) return;
       setState(() => _offer = offer);
@@ -325,7 +325,9 @@ class _SyncKeysAddPhoneScreenState extends State<SyncKeysAddPhoneScreen> {
       _timer = Timer.periodic(widget.poll, (_) => _look());
       await _look();
     } catch (error) {
-      if (mounted) setState(() => _error = error);
+      if (mounted && generation == _generation) {
+        setState(() => _error = error);
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
