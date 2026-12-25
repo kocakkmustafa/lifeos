@@ -1535,7 +1535,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get brainZReportAbsentValue => 'n\'a pas eu lieu';
 
   @override
-  String get brainZReportTopBar => 'Z-Report';
+  String get brainZReportTopBar => 'Rapport Z';
 
   @override
   String get brainZReportTitle => 'Intégrer votre journée au cerveau';
@@ -4967,7 +4967,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get miscWeeklyTopBarLabel => 'Vie · Réflexion';
 
   @override
-  String get miscWeeklyTitle => 'Z-Report';
+  String get miscWeeklyTitle => 'Rapport Z';
 
   @override
   String get miscWeeklySectionEssence => 'L’ESSENTIEL DE LA SEMAINE';
@@ -6275,7 +6275,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settingsDeleteDialogTitle => 'Supprimer le compte';
 
   @override
-  String get settingsDeleteConfirmWord => 'SUPPRIMER';
+  String get settingsDeleteConfirmWord => 'DELETE';
 
   @override
   String get settingsDeleteDialogIntro =>
@@ -12475,7 +12475,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get paywallLabelCrossDomain => 'Observations entre domaines';
 
   @override
-  String get paywallLabelZReport => 'Z-Report';
+  String get paywallLabelZReport => 'Rapport Z';
 
   @override
   String unitMinutesShort(String value) {

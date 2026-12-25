@@ -204,7 +204,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String rutinStringsInsightWeekday(String day) {
-    return 'いちばん調子のよい曜日：$day。';
+    return 'いちばん多く完了した曜日：$day。';
   }
 
   @override
@@ -2147,7 +2147,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get saglikStringsSleepBest => '最長';
+  String get saglikStringsSleepBest => '最高';
 
   @override
   String get saglikStringsSleepShortest => '最短';
@@ -6031,7 +6031,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsDeleteDialogTitle => 'アカウントを削除';
 
   @override
-  String get settingsDeleteConfirmWord => '削除';
+  String get settingsDeleteConfirmWord => 'DELETE';
 
   @override
   String get settingsDeleteDialogIntro => 'アカウントを削除すると、次の処理が行われます。';
@@ -14689,7 +14689,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get yasamStringsCharacterScreenTitle => 'キャラクター';
+  String get yasamStringsCharacterScreenTitle => '人柄';
 
   @override
   String get yasamStringsVisionScreenTitle => 'ビジョン';

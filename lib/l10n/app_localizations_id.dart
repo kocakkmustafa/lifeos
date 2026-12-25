@@ -6220,7 +6220,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get settingsDeleteDialogTitle => 'Hapus akun';
 
   @override
-  String get settingsDeleteConfirmWord => 'HAPUS';
+  String get settingsDeleteConfirmWord => 'DELETE';
 
   @override
   String get settingsDeleteDialogIntro =>

@@ -3674,7 +3674,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String healthStringsCaloriesOfTarget(int target) {
-    return 'الهدف $target كالوري';
+    return 'الهدف $target سعرة حرارية';
   }
 
   @override
@@ -6189,7 +6189,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsDeleteDialogTitle => 'حذف الحساب';
 
   @override
-  String get settingsDeleteConfirmWord => 'حذف';
+  String get settingsDeleteConfirmWord => 'DELETE';
 
   @override
   String get settingsDeleteDialogIntro => 'إذا حذفت حسابك، سيحدث ما يلي:';
@@ -18479,7 +18479,7 @@ class AppLocalizationsAr extends AppLocalizations {
       many: 'تم $done من $total يومًا',
       few: 'تم $done من $total أيام',
       two: 'تم $done من يومين',
-      one: 'تم يوم واحد من $total',
+      one: 'تم $done من يوم واحد',
     );
     return '$_temp0';
   }

@@ -6235,7 +6235,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get settingsDeleteDialogTitle => 'Excluir conta';
 
   @override
-  String get settingsDeleteConfirmWord => 'EXCLUIR';
+  String get settingsDeleteConfirmWord => 'DELETE';
 
   @override
   String get settingsDeleteDialogIntro =>
@@ -15254,7 +15254,7 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get yasamStringsCharacterScreenTitle => 'Personagem';
+  String get yasamStringsCharacterScreenTitle => 'Caráter';
 
   @override
   String get yasamStringsVisionScreenTitle => 'Visão';
@@ -25619,7 +25619,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get settingsDeleteDialogTitle => 'Excluir conta';
 
   @override
-  String get settingsDeleteConfirmWord => 'EXCLUIR';
+  String get settingsDeleteConfirmWord => 'DELETE';
 
   @override
   String get settingsDeleteDialogIntro =>
@@ -34638,7 +34638,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   }
 
   @override
-  String get yasamStringsCharacterScreenTitle => 'Personagem';
+  String get yasamStringsCharacterScreenTitle => 'Caráter';
 
   @override
   String get yasamStringsVisionScreenTitle => 'Visão';

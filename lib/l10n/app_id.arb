@@ -2372,7 +2372,7 @@
   "settingsRowDeleteAccountSub": "Meminta penghapusan daring dan menghapus data akun ini di perangkat ini.",
   "settingsAppFooter": "LifeOS · Sistem operasi kehidupan pribadi yang mengutamakan penggunaan luring.",
   "settingsDeleteDialogTitle": "Hapus akun",
-  "settingsDeleteConfirmWord": "HAPUS",
+  "settingsDeleteConfirmWord": "DELETE",
   "settingsDeleteDialogIntro": "Jika Anda menghapus akun, berikut yang terjadi:",
   "settingsDeleteDialogBulletData": "• Aplikasi meminta server kami menghapus akun online dan catatan yang disinkronkan. Hanya setelah server mengonfirmasi penghapusan, aplikasi menghapus data akun ini di perangkat ini; area tamu dan akun lain di ponsel ini tetap ada. Jika tidak ada orang lain yang punya data di ponsel, semua isinya dihapus dan aplikasi mulai lagi dari penyiapan. Jika aplikasi tidak dapat memeriksanya, aplikasi hanya menghapus data akun ini. File dari versi aplikasi lama yang bukan milik akun mana pun tetap ada selama orang lain masih memakai ponsel. Jika penghapusan gagal atau tidak dapat dikonfirmasi, tidak ada catatan di perangkat ini yang dihapus (kunci yang kamu masukkan sendiri untuk layanan data luar dihapus lebih dulu); kamu akan melihat apa yang masih ada dan dapat mencoba lagi.",
   "settingsDeleteDialogBulletSubscription": "• Jika Anda memiliki langganan aktif, Anda juga harus membatalkannya secara terpisah di App Store/Play.",

@@ -6207,7 +6207,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get settingsDeleteDialogTitle => 'खाता मिटाएँ';
 
   @override
-  String get settingsDeleteConfirmWord => 'हटाएं';
+  String get settingsDeleteConfirmWord => 'DELETE';
 
   @override
   String get settingsDeleteDialogIntro => 'खाता मिटाने पर यह होगा:';

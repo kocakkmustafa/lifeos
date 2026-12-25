@@ -127,19 +127,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get routinesSuggestFocusRationale => '预留一段适合当天安排的专注时间。';
 
   @override
-  String get rutinStringsRoutinesTitle => '我的习惯日程';
+  String get rutinStringsRoutinesTitle => '我的例行事项';
 
   @override
-  String get rutinStringsRoutineScreenTitle => '日程';
+  String get rutinStringsRoutineScreenTitle => '例行事项';
 
   @override
   String get rutinStringsRoutinesTodayLabel => '今天';
 
   @override
-  String get rutinStringsRoutinesTodayCaption => '个日程已完成';
+  String get rutinStringsRoutinesTodayCaption => '个例行事项已完成';
 
   @override
-  String get rutinStringsRoutinesTodayNoRoutine => '今天没有日程';
+  String get rutinStringsRoutinesTodayNoRoutine => '今天没有例行事项';
 
   @override
   String get rutinStringsRoutineDoneToday => '今天已完成';
@@ -164,28 +164,28 @@ class AppLocalizationsZh extends AppLocalizations {
   String get rutinStringsRoutineMarkedDone => '已完成';
 
   @override
-  String get rutinStringsRoutinesInsightsLink => '日程洞察';
+  String get rutinStringsRoutinesInsightsLink => '例行事项洞察';
 
   @override
-  String get rutinStringsRoutinesEmptyTitle => '还没有日程';
+  String get rutinStringsRoutinesEmptyTitle => '还没有例行事项';
 
   @override
-  String get rutinStringsRoutinesEmptyBody => '你还没有已保存的日程。创建后会列在这里。';
+  String get rutinStringsRoutinesEmptyBody => '你还没有已保存的例行事项。创建后会列在这里。';
 
   @override
-  String get rutinStringsRoutinesCountSuffix => '个日程';
+  String get rutinStringsRoutinesCountSuffix => '个例行事项';
 
   @override
-  String get rutinStringsInsightsTitle => '日程洞察';
+  String get rutinStringsInsightsTitle => '例行事项洞察';
 
   @override
   String get rutinStringsInsightsConsistency => '坚持度';
 
   @override
-  String get rutinStringsInsightsConsistencyCaption => '近 30 天，每个日程的平均值';
+  String get rutinStringsInsightsConsistencyCaption => '近 30 天，每个例行事项的平均值';
 
   @override
-  String get rutinStringsInsightsStatActive => '进行中的日程';
+  String get rutinStringsInsightsStatActive => '进行中的例行事项';
 
   @override
   String get rutinStringsInsightsStatLast30 => '近 30 天';
@@ -195,7 +195,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String rutinStringsInsightTop(String name, int n) {
-    return '近 30 天你完成最多的日程：$name（$n 天）。';
+    return '近 30 天你完成最多的例行事项：$name（$n 天）。';
   }
 
   @override
@@ -1638,7 +1638,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get saglikDetayStringsProgramMedsTab => '药物';
 
   @override
-  String get saglikDetayStringsProgramRoutineTab => '日程';
+  String get saglikDetayStringsProgramRoutineTab => '例行事项';
 
   @override
   String get saglikDetayStringsProgramReadOnlyNote =>
@@ -5973,7 +5973,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsDeleteDialogTitle => '删除账户';
 
   @override
-  String get settingsDeleteConfirmWord => '删除';
+  String get settingsDeleteConfirmWord => 'DELETE';
 
   @override
   String get settingsDeleteDialogIntro => '删除账户后，将发生以下情况：';
@@ -9737,7 +9737,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get healthRecoveryUnitMs => 'ms';
 
   @override
-  String get healthRecoveryUnitBpm => 'bpm';
+  String get healthRecoveryUnitBpm => '次/分';
 
   @override
   String healthRecoveryCurrentValue(String value, String unit) {
@@ -14527,7 +14527,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get yasamStringsCharacterScreenTitle => '角色';
+  String get yasamStringsCharacterScreenTitle => '性格';
 
   @override
   String get yasamStringsVisionScreenTitle => '愿景';
@@ -18591,19 +18591,19 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get routinesSuggestFocusRationale => '预留一段适合当天安排的专注时间。';
 
   @override
-  String get rutinStringsRoutinesTitle => '我的习惯日程';
+  String get rutinStringsRoutinesTitle => '我的例行事项';
 
   @override
-  String get rutinStringsRoutineScreenTitle => '日程';
+  String get rutinStringsRoutineScreenTitle => '例行事项';
 
   @override
   String get rutinStringsRoutinesTodayLabel => '今天';
 
   @override
-  String get rutinStringsRoutinesTodayCaption => '个日程已完成';
+  String get rutinStringsRoutinesTodayCaption => '个例行事项已完成';
 
   @override
-  String get rutinStringsRoutinesTodayNoRoutine => '今天没有日程';
+  String get rutinStringsRoutinesTodayNoRoutine => '今天没有例行事项';
 
   @override
   String get rutinStringsRoutineDoneToday => '今天已完成';
@@ -18628,28 +18628,28 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get rutinStringsRoutineMarkedDone => '已完成';
 
   @override
-  String get rutinStringsRoutinesInsightsLink => '日程洞察';
+  String get rutinStringsRoutinesInsightsLink => '例行事项洞察';
 
   @override
-  String get rutinStringsRoutinesEmptyTitle => '还没有日程';
+  String get rutinStringsRoutinesEmptyTitle => '还没有例行事项';
 
   @override
-  String get rutinStringsRoutinesEmptyBody => '你还没有已保存的日程。创建后会列在这里。';
+  String get rutinStringsRoutinesEmptyBody => '你还没有已保存的例行事项。创建后会列在这里。';
 
   @override
-  String get rutinStringsRoutinesCountSuffix => '个日程';
+  String get rutinStringsRoutinesCountSuffix => '个例行事项';
 
   @override
-  String get rutinStringsInsightsTitle => '日程洞察';
+  String get rutinStringsInsightsTitle => '例行事项洞察';
 
   @override
   String get rutinStringsInsightsConsistency => '坚持度';
 
   @override
-  String get rutinStringsInsightsConsistencyCaption => '近 30 天，每个日程的平均值';
+  String get rutinStringsInsightsConsistencyCaption => '近 30 天，每个例行事项的平均值';
 
   @override
-  String get rutinStringsInsightsStatActive => '进行中的日程';
+  String get rutinStringsInsightsStatActive => '进行中的例行事项';
 
   @override
   String get rutinStringsInsightsStatLast30 => '近 30 天';
@@ -18659,7 +18659,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String rutinStringsInsightTop(String name, int n) {
-    return '近 30 天你完成最多的日程：$name（$n 天）。';
+    return '近 30 天你完成最多的例行事项：$name（$n 天）。';
   }
 
   @override
@@ -20102,7 +20102,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get saglikDetayStringsProgramMedsTab => '药物';
 
   @override
-  String get saglikDetayStringsProgramRoutineTab => '日程';
+  String get saglikDetayStringsProgramRoutineTab => '例行事项';
 
   @override
   String get saglikDetayStringsProgramReadOnlyNote =>
@@ -24437,7 +24437,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get settingsDeleteDialogTitle => '删除账户';
 
   @override
-  String get settingsDeleteConfirmWord => '删除';
+  String get settingsDeleteConfirmWord => 'DELETE';
 
   @override
   String get settingsDeleteDialogIntro => '删除账户后，将发生以下情况：';
@@ -28201,7 +28201,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get healthRecoveryUnitMs => 'ms';
 
   @override
-  String get healthRecoveryUnitBpm => 'bpm';
+  String get healthRecoveryUnitBpm => '次/分';
 
   @override
   String healthRecoveryCurrentValue(String value, String unit) {
@@ -32991,7 +32991,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   }
 
   @override
-  String get yasamStringsCharacterScreenTitle => '角色';
+  String get yasamStringsCharacterScreenTitle => '性格';
 
   @override
   String get yasamStringsVisionScreenTitle => '愿景';

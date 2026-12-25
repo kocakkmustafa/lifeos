@@ -2248,7 +2248,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get saglikStringsSleepInBed => 'W łóżku';
 
   @override
-  String get saglikStringsSleepAwake => 'Na jawie';
+  String get saglikStringsSleepAwake => 'Czuwanie';
 
   @override
   String saglikStringsLastRecordOf(int day, int month) {
@@ -6227,7 +6227,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get settingsDeleteDialogTitle => 'Usuń konto';
 
   @override
-  String get settingsDeleteConfirmWord => 'USUŃ';
+  String get settingsDeleteConfirmWord => 'DELETE';
 
   @override
   String get settingsDeleteDialogIntro => 'Usunięcie konta spowoduje:';

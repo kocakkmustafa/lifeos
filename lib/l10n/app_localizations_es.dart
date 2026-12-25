@@ -6254,7 +6254,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsDeleteDialogTitle => 'Eliminar cuenta';
 
   @override
-  String get settingsDeleteConfirmWord => 'ELIMINAR';
+  String get settingsDeleteConfirmWord => 'DELETE';
 
   @override
   String get settingsDeleteDialogIntro =>
@@ -25675,7 +25675,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   String get settingsDeleteDialogTitle => 'Eliminar cuenta';
 
   @override
-  String get settingsDeleteConfirmWord => 'ELIMINAR';
+  String get settingsDeleteConfirmWord => 'DELETE';
 
   @override
   String get settingsDeleteDialogIntro =>

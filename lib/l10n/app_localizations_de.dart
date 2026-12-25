@@ -6247,7 +6247,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsDeleteDialogTitle => 'Konto löschen';
 
   @override
-  String get settingsDeleteConfirmWord => 'LÖSCHEN';
+  String get settingsDeleteConfirmWord => 'DELETE';
 
   @override
   String get settingsDeleteDialogIntro =>
@@ -7475,7 +7475,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get authEmailLabel => 'E-MAIL';
 
   @override
-  String get authEmailSampleHint => 'name@beispiel.de';
+  String get authEmailSampleHint => 'name@example.com';
 
   @override
   String get authPasswordLabel => 'PASSWORT';

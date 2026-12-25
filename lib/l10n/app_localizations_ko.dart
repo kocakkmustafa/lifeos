@@ -6040,7 +6040,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsDeleteDialogTitle => '계정 삭제';
 
   @override
-  String get settingsDeleteConfirmWord => '삭제';
+  String get settingsDeleteConfirmWord => 'DELETE';
 
   @override
   String get settingsDeleteDialogIntro => '계정을 삭제하면 다음과 같이 처리됩니다:';
@@ -14740,7 +14740,7 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get yasamStringsCharacterScreenTitle => '캐릭터';
+  String get yasamStringsCharacterScreenTitle => '성격';
 
   @override
   String get yasamStringsVisionScreenTitle => '비전';
