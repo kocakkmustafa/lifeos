@@ -34328,6 +34328,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your account or this phone changed in the meantime. Look again before you try once more.'**
   String get syncKeysChanged;
+
+  /// No description provided for @healthReadNoneHere.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone cannot give any of these health types.'**
+  String get healthReadNoneHere;
 }
 
 class _AppLocalizationsDelegate

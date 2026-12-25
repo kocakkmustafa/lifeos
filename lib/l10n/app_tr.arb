@@ -7583,10 +7583,10 @@
   "healthReadSummary": "Okunacak: {what}, {period}.",
   "healthReadNothing": "En az bir tür seç.",
   "healthPausedNote": "Duraklatıldı: Şimdi oku'yu seçene kadar hiçbir şey okunmaz.",
-  "healthReadCancelled": "Okuma iptal edildi. Ondan hiçbir şey tutulmadı.",
+  "healthReadCancelled": "Okuma iptal edildi. Okunanlardan hiçbir şey kaydedilmedi.",
   "healthForgetTitle": "Bu kaynak unutulsun mu?",
   "healthForgetStays": "Kalır: zaten kaydettiğin kayıtlar.",
-  "healthForgetGoes": "Gider: bağlantı, işaretleri, tür ve dönem seçimin, okunup kaydedilmeyenler.",
+  "healthForgetGoes": "Gider: bağlantı, kaynağa ait işaretler, tür ve dönem seçimin, okunup kaydedilmeyenler.",
   "healthForgetSystem": "Sistemde verdiğin izin yalnız sistem ayarlarından geri alınabilir.",
   "chatEntryFrom": "{area} ekranından",
   "chatEntryHide": "Gizle",
@@ -7663,5 +7663,6 @@
   "syncKeysPairDiffer": "Kodlar aynı değilse diğer telefonda hiçbir şeyi onaylamayın ve burada yeniden başlayın.",
   "syncKeysStartAgain": "Yeniden başla",
   "syncKeysNotSameNext": "Yeni telefonda “Yeniden başla”ya dokunun, sonra onu burada bir kez daha seçin.",
-  "syncKeysChanged": "Bu arada hesabınız ya da bu telefon değişti. Bir kez daha denemeden önce yeniden bakın."
+  "syncKeysChanged": "Bu arada hesabınız ya da bu telefon değişti. Bir kez daha denemeden önce yeniden bakın.",
+  "healthReadNoneHere": "Bu telefon bu sağlık türlerinin hiçbirini veremiyor."
 }

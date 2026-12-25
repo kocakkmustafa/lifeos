@@ -7795,5 +7795,6 @@
   "syncKeysPairDiffer": "Jika kodenya tidak sama, jangan setujui apa pun di ponsel lain dan mulai lagi di sini.",
   "syncKeysStartAgain": "Mulai lagi",
   "syncKeysNotSameNext": "Di ponsel baru, ketuk “Mulai lagi”, lalu pilih ponsel itu di sini sekali lagi.",
-  "syncKeysChanged": "Akun Anda atau ponsel ini berubah sementara itu. Periksa lagi sebelum mencoba sekali lagi."
+  "syncKeysChanged": "Akun Anda atau ponsel ini berubah sementara itu. Periksa lagi sebelum mencoba sekali lagi.",
+  "healthReadNoneHere": "Ponsel ini tidak dapat memberikan satu pun jenis kesehatan ini."
 }

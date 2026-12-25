@@ -20173,4 +20173,8 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get syncKeysChanged =>
       'W międzyczasie zmieniło się Twoje konto albo ten telefon. Sprawdź ponownie, zanim spróbujesz jeszcze raz.';
+
+  @override
+  String get healthReadNoneHere =>
+      'Ten telefon nie może podać żadnego z tych typów danych zdrowotnych.';
 }

@@ -20077,6 +20077,10 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get syncKeysChanged =>
       'Sua conta ou este celular mudou nesse meio-tempo. Verifique de novo antes de tentar mais uma vez.';
+
+  @override
+  String get healthReadNoneHere =>
+      'Este telemóvel não consegue dar nenhum destes tipos de saúde.';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -40152,4 +40156,8 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get syncKeysChanged =>
       'Sua conta ou este celular mudou nesse meio-tempo. Verifique de novo antes de tentar mais uma vez.';
+
+  @override
+  String get healthReadNoneHere =>
+      'Este celular não consegue fornecer nenhum destes tipos de saúde.';
 }

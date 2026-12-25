@@ -20033,4 +20033,8 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get syncKeysChanged =>
       'Akun Anda atau ponsel ini berubah sementara itu. Periksa lagi sebelum mencoba sekali lagi.';
+
+  @override
+  String get healthReadNoneHere =>
+      'Ponsel ini tidak dapat memberikan satu pun jenis kesehatan ini.';
 }

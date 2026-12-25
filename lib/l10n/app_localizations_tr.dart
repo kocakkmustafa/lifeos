@@ -19595,7 +19595,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get healthReadCancelled =>
-      'Okuma iptal edildi. Ondan hiçbir şey tutulmadı.';
+      'Okuma iptal edildi. Okunanlardan hiçbir şey kaydedilmedi.';
 
   @override
   String get healthForgetTitle => 'Bu kaynak unutulsun mu?';
@@ -19605,7 +19605,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get healthForgetGoes =>
-      'Gider: bağlantı, işaretleri, tür ve dönem seçimin, okunup kaydedilmeyenler.';
+      'Gider: bağlantı, kaynağa ait işaretler, tür ve dönem seçimin, okunup kaydedilmeyenler.';
 
   @override
   String get healthForgetSystem =>
@@ -19890,4 +19890,8 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get syncKeysChanged =>
       'Bu arada hesabınız ya da bu telefon değişti. Bir kez daha denemeden önce yeniden bakın.';
+
+  @override
+  String get healthReadNoneHere =>
+      'Bu telefon bu sağlık türlerinin hiçbirini veremiyor.';
 }

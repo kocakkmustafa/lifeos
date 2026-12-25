@@ -10822,5 +10822,6 @@
   "syncKeysNotSameNext": "On the new phone, tap “Start again”, then choose it here once more.",
   "@syncKeysNotSameNext": {"description": "L2-125: encrypted sync keys screens."},
   "syncKeysChanged": "Your account or this phone changed in the meantime. Look again before you try once more.",
-  "@syncKeysChanged": {"description": "L2-125: encrypted sync keys screens."}
+  "@syncKeysChanged": {"description": "L2-125: encrypted sync keys screens."},
+  "healthReadNoneHere": "This phone cannot give any of these health types."
 }

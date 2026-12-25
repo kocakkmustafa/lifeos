@@ -19395,4 +19395,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get syncKeysChanged => '그동안 계정이나 이 휴대폰이 바뀌었습니다. 다시 시도하기 전에 다시 확인하세요.';
+
+  @override
+  String get healthReadNoneHere => '이 휴대폰은 이 건강 유형 중 어느 것도 제공할 수 없어요.';
 }

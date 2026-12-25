@@ -20116,6 +20116,10 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get syncKeysChanged =>
       'Tu cuenta o este teléfono cambió mientras tanto. Vuelve a mirar antes de intentarlo otra vez.';
+
+  @override
+  String get healthReadNoneHere =>
+      'Este teléfono no puede dar ninguno de estos tipos de salud.';
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
@@ -40230,4 +40234,8 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   @override
   String get syncKeysChanged =>
       'Tu cuenta o este teléfono cambió mientras tanto. Vuelve a mirar antes de intentarlo otra vez.';
+
+  @override
+  String get healthReadNoneHere =>
+      'Este teléfono no puede dar ninguno de estos tipos de salud.';
 }

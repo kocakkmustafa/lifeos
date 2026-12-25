@@ -7711,7 +7711,7 @@
   "healthTypeSleep": "النوم",
   "healthTypeWorkout": "التمارين",
   "healthTypeSteps": "الخطوات",
-  "healthReadPeriod": "{count, plural, other{آخر {count} يومًا}}",
+  "healthReadPeriod": "{count, plural, few{آخر {count} أيام} many{آخر {count} يومًا} other{آخر {count} يومًا}}",
   "healthReadSummary": "سيُقرأ: {what}، {period}.",
   "healthReadNothing": "اختر نوعًا واحدًا على الأقل.",
   "healthPausedNote": "متوقف مؤقتًا: لا يُقرأ شيء حتى تختار اقرأ الآن.",
@@ -7795,5 +7795,6 @@
   "syncKeysPairDiffer": "إذا لم يكن الرمزان متطابقين، فلا توافق على أي شيء على الهاتف الآخر وابدأ هنا من جديد.",
   "syncKeysStartAgain": "ابدأ من جديد",
   "syncKeysNotSameNext": "على الهاتف الجديد، اضغط “ابدأ من جديد”، ثم اختره هنا مرة أخرى.",
-  "syncKeysChanged": "تغيّر حسابك أو هذا الهاتف في هذه الأثناء. انظر مرة أخرى قبل أن تحاول مجددًا."
+  "syncKeysChanged": "تغيّر حسابك أو هذا الهاتف في هذه الأثناء. انظر مرة أخرى قبل أن تحاول مجددًا.",
+  "healthReadNoneHere": "لا يستطيع هذا الهاتف تقديم أي من أنواع الصحة هذه."
 }

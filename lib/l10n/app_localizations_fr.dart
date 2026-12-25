@@ -20202,4 +20202,8 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get syncKeysChanged =>
       'Votre compte ou ce téléphone a changé entre-temps. Vérifiez à nouveau avant de réessayer.';
+
+  @override
+  String get healthReadNoneHere =>
+      'Ce téléphone ne peut fournir aucun de ces types de santé.';
 }

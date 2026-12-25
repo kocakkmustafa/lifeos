@@ -7795,5 +7795,6 @@
   "syncKeysPairDiffer": "코드가 같지 않으면 다른 휴대폰에서 아무것도 승인하지 말고 여기서 다시 시작하세요.",
   "syncKeysStartAgain": "다시 시작",
   "syncKeysNotSameNext": "새 휴대폰에서 ‘다시 시작’을 누른 다음, 여기서 그 휴대폰을 한 번 더 선택하세요.",
-  "syncKeysChanged": "그동안 계정이나 이 휴대폰이 바뀌었습니다. 다시 시도하기 전에 다시 확인하세요."
+  "syncKeysChanged": "그동안 계정이나 이 휴대폰이 바뀌었습니다. 다시 시도하기 전에 다시 확인하세요.",
+  "healthReadNoneHere": "이 휴대폰은 이 건강 유형 중 어느 것도 제공할 수 없어요."
 }

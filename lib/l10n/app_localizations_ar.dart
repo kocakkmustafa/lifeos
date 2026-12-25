@@ -19743,6 +19743,8 @@ class AppLocalizationsAr extends AppLocalizations {
       count,
       locale: localeName,
       other: 'آخر $count يومًا',
+      many: 'آخر $count يومًا',
+      few: 'آخر $count أيام',
     );
     return '$_temp0';
   }
@@ -20050,4 +20052,8 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get syncKeysChanged =>
       'تغيّر حسابك أو هذا الهاتف في هذه الأثناء. انظر مرة أخرى قبل أن تحاول مجددًا.';
+
+  @override
+  String get healthReadNoneHere =>
+      'لا يستطيع هذا الهاتف تقديم أي من أنواع الصحة هذه.';
 }

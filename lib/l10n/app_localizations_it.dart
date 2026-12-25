@@ -20151,4 +20151,8 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get syncKeysChanged =>
       'Il tuo account o questo telefono è cambiato nel frattempo. Controlla di nuovo prima di riprovare.';
+
+  @override
+  String get healthReadNoneHere =>
+      'Questo telefono non può fornire nessuno di questi tipi di salute.';
 }

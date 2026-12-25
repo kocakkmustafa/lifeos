@@ -20134,4 +20134,8 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get syncKeysChanged =>
       'Dein Konto oder dieses Telefon hat sich inzwischen geändert. Sieh erneut nach, bevor du es noch einmal versuchst.';
+
+  @override
+  String get healthReadNoneHere =>
+      'Dieses Telefon kann keine dieser Gesundheitsarten liefern.';
 }

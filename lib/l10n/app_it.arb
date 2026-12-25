@@ -7795,5 +7795,6 @@
   "syncKeysPairDiffer": "Se i codici non sono uguali, non approvare nulla sull'altro telefono e ricomincia qui.",
   "syncKeysStartAgain": "Ricomincia",
   "syncKeysNotSameNext": "Sul nuovo telefono, tocca “Ricomincia”, poi sceglilo di nuovo qui.",
-  "syncKeysChanged": "Il tuo account o questo telefono è cambiato nel frattempo. Controlla di nuovo prima di riprovare."
+  "syncKeysChanged": "Il tuo account o questo telefono è cambiato nel frattempo. Controlla di nuovo prima di riprovare.",
+  "healthReadNoneHere": "Questo telefono non può fornire nessuno di questi tipi di salute."
 }

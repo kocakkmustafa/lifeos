@@ -19101,6 +19101,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get syncKeysChanged => '在此期间，你的账户或这台手机发生了变化。请先重新查看，再试一次。';
+
+  @override
+  String get healthReadNoneHere => '这部手机无法提供这些健康类型中的任何一种。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -38200,4 +38203,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get syncKeysChanged => '在此期间，你的账户或这台手机发生了变化。请先重新查看，再试一次。';
+
+  @override
+  String get healthReadNoneHere => '这部手机无法提供这些健康类型中的任何一种。';
 }

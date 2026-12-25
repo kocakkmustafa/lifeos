@@ -19328,4 +19328,7 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get syncKeysChanged =>
       'その間にアカウントまたはこのスマートフォンが変わりました。もう一度試す前に、確認し直してください。';
+
+  @override
+  String get healthReadNoneHere => 'このスマートフォンでは、これらの健康データの種類をどれも取得できません。';
 }

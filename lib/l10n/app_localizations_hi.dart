@@ -19988,4 +19988,8 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get syncKeysChanged =>
       'इस बीच आपका खाता या यह फ़ोन बदल गया। एक बार और कोशिश करने से पहले फिर से देखें।';
+
+  @override
+  String get healthReadNoneHere =>
+      'यह फ़ोन इनमें से कोई भी स्वास्थ्य प्रकार नहीं दे सकता।';
 }
