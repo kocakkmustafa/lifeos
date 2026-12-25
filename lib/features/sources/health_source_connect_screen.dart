@@ -180,11 +180,17 @@ class _HealthSourceConnectScreenState extends State<HealthSourceConnectScreen> {
     final name = healthSourceName(l10n, widget.sourceId);
     return [
       _statusRow(name),
-      if (r.refused || r.failed)
+      if (r.refused)
         _text(
           context,
           l10n.healthConnectDenied,
           key: const ValueKey('health-connect-refused'),
+        )
+      else if (r.failed)
+        _text(
+          context,
+          l10n.srcStateError,
+          key: const ValueKey('health-connect-failed'),
         )
       else ...[
         _text(context, l10n.srcImportPreviewNote),

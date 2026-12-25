@@ -53,6 +53,10 @@ class HealthConnectCard extends ConsumerWidget {
     final connected = state.connected;
     final syncing = state.syncInProgress;
     final steps = state.dailyData?.steps;
+    // With the strip on and the phone's source offered, the button opens
+    // the strip's connect screen, also for a person the old sync connected.
+    final opensStrip =
+        sourceStrip && HealthSourceConnects.current?.offered != null;
 
     return Container(
       width: double.infinity,
@@ -211,7 +215,7 @@ class HealthConnectCard extends ConsumerWidget {
                       ],
                     )
                   : Text(
-                      connected
+                      connected && !opensStrip
                           ? l10n.healthConnectSyncNow
                           : l10n.healthConnectCta,
                     ),

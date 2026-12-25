@@ -185,6 +185,17 @@ void main() {
     expect(find.byKey(const ValueKey('health-save')), findsNothing);
   });
 
+  testWidgets('a read that ended in an error says it could not read, not '
+      'that access was refused', (t) async {
+    await t.pumpWidget(_app(_Way(state: SourceState.error)));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const ValueKey('health-connect-go')));
+    await t.pumpAndSettle();
+    expect(find.byKey(const ValueKey('health-connect-failed')), findsOneWidget);
+    expect(find.byKey(const ValueKey('health-connect-refused')), findsNothing);
+    expect(find.byKey(const ValueKey('health-save')), findsNothing);
+  });
+
   testWidgets('an error shows the failed state and a retry that reads again', (
     t,
   ) async {

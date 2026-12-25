@@ -61,6 +61,8 @@ Future<GoRouter> _pumpHome(
   return router;
 }
 
+final _trConnect = lookupAppLocalizations(const Locale('tr')).healthConnectCta;
+
 /// The old sync's state: connected (no platform call in the test).
 class _Connected extends HealthSyncNotifier {
   _Connected()
@@ -84,9 +86,13 @@ void main() {
     late _Connected sync;
     tearDown(() => HealthSourceConnects.current = null);
 
-    Future<void> pump(WidgetTester t, {required bool strip}) async {
+    Future<void> pump(
+      WidgetTester t, {
+      required bool strip,
+      bool offers = true,
+    }) async {
       sync = _Connected();
-      HealthSourceConnects.current = _Offers();
+      HealthSourceConnects.current = offers ? _Offers() : null;
       await _pumpHome(
         t,
         strip: strip,
@@ -106,6 +112,14 @@ void main() {
       await pump(t, strip: true);
       final card = t.widget<HealthConnectCard>(find.byType(HealthConnectCard));
       expect(card.sourceStrip, isTrue);
+      // Its button opens the connect screen and says so.
+      expect(find.widgetWithText(FilledButton, _trConnect), findsOneWidget);
+    });
+
+    testWidgets('switch on but no source offered: the card hides once '
+        'connected', (t) async {
+      await pump(t, strip: true, offers: false);
+      expect(find.byType(HealthConnectCard), findsNothing);
     });
   });
 
