@@ -20099,4 +20099,112 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get correctionValueGone => 'سجل لم يعد موجودًا';
+
+  @override
+  String get ritualTitleMorning => 'صباحك';
+
+  @override
+  String get ritualTitleEvening => 'مساؤك';
+
+  @override
+  String get ritualCardStart => 'بعض الأسئلة القصيرة، سؤال لكل مجال تستخدمه.';
+
+  @override
+  String get ritualCardContinue => 'تابع من حيث توقفت.';
+
+  @override
+  String get ritualQuestionSleep => 'كيف كان نومك؟';
+
+  @override
+  String get ritualQuestionIntention => 'ما الأهم بالنسبة إليك اليوم؟';
+
+  @override
+  String get ritualQuestionMood => 'كيف تشعر هذا المساء؟';
+
+  @override
+  String get ritualQuestionSpend => 'هل هناك إنفاق أو دفع؟';
+
+  @override
+  String get ritualQuestionLearn => 'هل تعلمت شيئًا أو تريد تعلم شيء؟';
+
+  @override
+  String get ritualQuestionDone => 'ماذا أنجزت اليوم؟';
+
+  @override
+  String get ritualQuestionVehicle =>
+      'هل هناك شيء يخص مركبتك، مثل الوقود أو الصيانة؟';
+
+  @override
+  String get ritualQuestionOpen => 'هل هناك ما تريد تدوينه؟';
+
+  @override
+  String ritualStep(int current, int total) {
+    return 'السؤال $current من $total';
+  }
+
+  @override
+  String get ritualAnswerHint => 'إجابتك';
+
+  @override
+  String get ritualSend => 'إرسال';
+
+  @override
+  String get ritualSkip => 'تخطٍّ';
+
+  @override
+  String get ritualNotToday => 'ليس اليوم';
+
+  @override
+  String get ritualDoneMorning => 'هذا كل شيء لهذا الصباح.';
+
+  @override
+  String get ritualDoneEvening => 'هذا كل شيء لهذا المساء.';
+
+  @override
+  String get ritualNothingTaken =>
+      'لا يوجد هنا ما يُحفظ. يمكنك قوله في الدردشة في أي وقت.';
+
+  @override
+  String get ritualSettled => 'لا يوجد ما يُسأل الآن.';
+
+  @override
+  String get ritualSkipped => 'حسنًا. إلى المرة القادمة.';
+
+  @override
+  String get ritualIsOff => 'أسئلة الصباح والمساء متوقفة.';
+
+  @override
+  String get ritualEnded => 'فُتح هذا الطقس منذ مدة، لذا لم يعد يقبل إجابات.';
+
+  @override
+  String get ritualOtherAccount =>
+      'حساب آخر مسجل الدخول الآن، لذا لا يُحفظ شيء هنا.';
+
+  @override
+  String ritualDayNote(String day) {
+    return 'تُسجَّل هذه الإجابات في يوم $day.';
+  }
+
+  @override
+  String get ritualTurnOff => 'إيقاف';
+
+  @override
+  String get ritualTurnOn => 'تشغيل';
+
+  @override
+  String get ritualOffSaid =>
+      'أسئلة الصباح والمساء متوقفة. يمكنك تشغيلها من الإعدادات.';
+
+  @override
+  String get ritualChoiceNotKept => 'تعذّر حفظ هذا الاختيار. حاول مرة أخرى.';
+
+  @override
+  String get ritualBackToToday => 'العودة إلى اليوم';
+
+  @override
+  String get ritualSettingsTitle => 'أسئلة الصباح والمساء';
+
+  @override
+  String get ritualSettingsSub =>
+      'بعض الأسئلة القصيرة في اليوم صباحًا ومساءً. التخطي مقبول دائمًا.';
 }

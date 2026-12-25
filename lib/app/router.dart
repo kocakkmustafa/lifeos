@@ -51,6 +51,7 @@ import 'package:lifeos/app/routes/finance_routes.dart';
 import 'package:lifeos/app/routes/education_routes.dart';
 import 'package:lifeos/app/routes/life_routes.dart';
 import 'package:lifeos/app/routes/nehir_routes.dart';
+import 'package:lifeos/app/routes/ritual_routes.dart';
 import 'package:lifeos/core/config/runtime_flags.dart';
 import 'package:lifeos/features/settings/domain/mcp_connect_service.dart';
 import 'package:lifeos/app/routes/settings_routes.dart';
@@ -65,6 +66,8 @@ import 'package:lifeos/features/brain/presentation/z_report_screen.dart';
 import 'package:lifeos/features/chat/chat_entry.dart';
 import 'package:lifeos/features/chat/chat_entry_bar.dart';
 import 'package:lifeos/features/chat/chat_page.dart';
+import 'package:lifeos/features/ritual/ritual_providers.dart' show ritualOn;
+import 'package:lifeos/features/ritual/ritual_today_card.dart';
 import 'package:lifeos/shared/design/motion.dart';
 
 final router = buildAppRouter();
@@ -77,6 +80,7 @@ GoRouter buildAppRouter({
   bool cashflowForecastEnabled = kCashflowForecast,
   bool mcpEnabled = McpConfig.enabled,
   bool unlinkedScreens = kUnlinkedScreens,
+  bool? ritualEnabled,
   AuthLinkInbox? linkInbox,
   McpAuthorizeInbox? mcpInbox,
 }) => GoRouter(
@@ -198,6 +202,8 @@ GoRouter buildAppRouter({
     // LIFE-UX-04: Gün Nehri kendi iskelesiyle ShellRoute dışındadır (çift alt
     // çubuk olmaz); yalnız bayrak açıkken vardır.
     if (nehirEnabled) ...nehirRoutes,
+    // L2-102: the ritual's screen, only while its switch is on.
+    if (ritualEnabled ?? ritualOn) ...ritualRoutes,
 
     // LIFE-UI-01: LifeOS sohbeti TAM sayfa, kabuğun (dok) dışında; açıkken dok
     // yoktur. 500 ms yaylı yükseliş; hareketi azalt: 150 ms solma.
@@ -237,7 +243,14 @@ GoRouter buildAppRouter({
       routes: [
         // ── Main tabs ──────────────────────────────────────────
         GoRoute(path: '/home', builder: (_, _) => const HomeScreen()),
-        GoRoute(path: '/today', builder: (_, _) => const TodayScreen()),
+        GoRoute(
+          path: '/today',
+          builder: (_, _) => TodayScreen(
+            ritualCard: (ritualEnabled ?? ritualOn)
+                ? const RitualTodayCard()
+                : null,
+          ),
+        ),
         GoRoute(path: '/journal', redirect: (_, _) => '/today'),
 
         // ── Imported route groups ──────────────────────────────

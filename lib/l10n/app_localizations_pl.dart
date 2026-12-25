@@ -20221,4 +20221,117 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get correctionValueGone => 'wpis, którego już nie ma';
+
+  @override
+  String get ritualTitleMorning => 'Twój poranek';
+
+  @override
+  String get ritualTitleEvening => 'Twój wieczór';
+
+  @override
+  String get ritualCardStart =>
+      'Kilka krótkich pytań, po jednym na każdy obszar, z którego korzystasz.';
+
+  @override
+  String get ritualCardContinue => 'Kontynuuj od miejsca, w którym przerwano.';
+
+  @override
+  String get ritualQuestionSleep => 'Jak minęła noc?';
+
+  @override
+  String get ritualQuestionIntention =>
+      'Co jest dziś dla ciebie najważniejsze?';
+
+  @override
+  String get ritualQuestionMood => 'Jak się dziś wieczorem czujesz?';
+
+  @override
+  String get ritualQuestionSpend => 'Jakieś wydatki lub płatności?';
+
+  @override
+  String get ritualQuestionLearn =>
+      'Coś nowego, czego udało się nauczyć, albo coś, czego chcesz się nauczyć?';
+
+  @override
+  String get ritualQuestionDone => 'Co udało się dziś zrobić?';
+
+  @override
+  String get ritualQuestionVehicle =>
+      'Coś w sprawie pojazdu, na przykład paliwo lub serwis?';
+
+  @override
+  String get ritualQuestionOpen => 'Coś do zapisania?';
+
+  @override
+  String ritualStep(int current, int total) {
+    return 'Pytanie $current z $total';
+  }
+
+  @override
+  String get ritualAnswerHint => 'Twoja odpowiedź';
+
+  @override
+  String get ritualSend => 'Wyślij';
+
+  @override
+  String get ritualSkip => 'Pomiń';
+
+  @override
+  String get ritualNotToday => 'Nie dziś';
+
+  @override
+  String get ritualDoneMorning => 'To wszystko na ten poranek.';
+
+  @override
+  String get ritualDoneEvening => 'To wszystko na ten wieczór.';
+
+  @override
+  String get ritualNothingTaken =>
+      'Nie ma tu nic do zapisania. Możesz o tym napisać na czacie w dowolnej chwili.';
+
+  @override
+  String get ritualSettled => 'Na razie nie ma więcej pytań.';
+
+  @override
+  String get ritualSkipped => 'Dobrze. Do następnego razu.';
+
+  @override
+  String get ritualIsOff => 'Pytania poranne i wieczorne są wyłączone.';
+
+  @override
+  String get ritualEnded =>
+      'Ten rytuał otwarto jakiś czas temu, więc nie przyjmuje już odpowiedzi.';
+
+  @override
+  String get ritualOtherAccount =>
+      'Teraz jest zalogowane inne konto, więc nic nie zostanie tu zapisane.';
+
+  @override
+  String ritualDayNote(String day) {
+    return 'Te odpowiedzi trafią do dnia $day.';
+  }
+
+  @override
+  String get ritualTurnOff => 'Wyłącz';
+
+  @override
+  String get ritualTurnOn => 'Włącz';
+
+  @override
+  String get ritualOffSaid =>
+      'Pytania poranne i wieczorne są wyłączone. Możesz je włączyć w Ustawieniach.';
+
+  @override
+  String get ritualChoiceNotKept =>
+      'Nie udało się zapisać tego wyboru. Spróbuj ponownie.';
+
+  @override
+  String get ritualBackToToday => 'Wróć do Dziś';
+
+  @override
+  String get ritualSettingsTitle => 'Pytania poranne i wieczorne';
+
+  @override
+  String get ritualSettingsSub =>
+      'Kilka krótkich pytań w Dziś, rano i wieczorem. Pominięcie jest zawsze w porządku.';
 }

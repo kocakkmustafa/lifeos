@@ -19368,4 +19368,107 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get correctionValueGone => 'もう存在しない記録';
+
+  @override
+  String get ritualTitleMorning => 'あなたの朝';
+
+  @override
+  String get ritualTitleEvening => 'あなたの夜';
+
+  @override
+  String get ritualCardStart => '使っている分野ごとに一つ、短い質問をします。';
+
+  @override
+  String get ritualCardContinue => '前回の続きから始めましょう。';
+
+  @override
+  String get ritualQuestionSleep => 'よく眠れましたか？';
+
+  @override
+  String get ritualQuestionIntention => '今日いちばん大切なことは何ですか？';
+
+  @override
+  String get ritualQuestionMood => '今夜の気分はどうですか？';
+
+  @override
+  String get ritualQuestionSpend => '支出や支払いはありましたか？';
+
+  @override
+  String get ritualQuestionLearn => '学んだこと、学びたいことはありますか？';
+
+  @override
+  String get ritualQuestionDone => '今日は何を終えましたか？';
+
+  @override
+  String get ritualQuestionVehicle => '給油や点検など、乗り物のことで何かありますか？';
+
+  @override
+  String get ritualQuestionOpen => 'メモしておきたいことはありますか？';
+
+  @override
+  String ritualStep(int current, int total) {
+    return '質問 $current / $total';
+  }
+
+  @override
+  String get ritualAnswerHint => 'あなたの答え';
+
+  @override
+  String get ritualSend => '送信';
+
+  @override
+  String get ritualSkip => 'スキップ';
+
+  @override
+  String get ritualNotToday => '今日はやめておく';
+
+  @override
+  String get ritualDoneMorning => '今朝はここまでです。';
+
+  @override
+  String get ritualDoneEvening => '今夜はここまでです。';
+
+  @override
+  String get ritualNothingTaken => 'ここで保存するものはありません。いつでもチャットで話せます。';
+
+  @override
+  String get ritualSettled => '今は他に聞くことはありません。';
+
+  @override
+  String get ritualSkipped => 'わかりました。また次回に。';
+
+  @override
+  String get ritualIsOff => '朝と夜の質問はオフになっています。';
+
+  @override
+  String get ritualEnded => 'このひとときは少し前に開かれたため、もう答えを受け付けていません。';
+
+  @override
+  String get ritualOtherAccount => '今は別のアカウントでサインインしているため、ここでは何も保存されません。';
+
+  @override
+  String ritualDayNote(String day) {
+    return 'これらの答えは $day に記録されます。';
+  }
+
+  @override
+  String get ritualTurnOff => 'オフにする';
+
+  @override
+  String get ritualTurnOn => 'オンにする';
+
+  @override
+  String get ritualOffSaid => '朝と夜の質問をオフにしました。設定からオンに戻せます。';
+
+  @override
+  String get ritualChoiceNotKept => 'その選択を保存できませんでした。もう一度お試しください。';
+
+  @override
+  String get ritualBackToToday => '今日に戻る';
+
+  @override
+  String get ritualSettingsTitle => '朝と夜の質問';
+
+  @override
+  String get ritualSettingsSub => '朝と夜に今日の画面でいくつか短い質問をします。スキップはいつでも大丈夫です。';
 }
