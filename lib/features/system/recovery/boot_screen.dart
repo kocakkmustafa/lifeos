@@ -16,6 +16,7 @@ import 'package:lifeos/core/utils/completion_tracker.dart';
 import 'package:lifeos/core/utils/startup_tracker.dart';
 import 'package:lifeos/app/di/private_data_erasure.dart';
 import 'package:lifeos/app/router.dart' as app_router;
+import 'package:lifeos/app/di/health_read_port_binding.dart';
 import 'package:lifeos/app/di/legacy_copy_runtime.dart';
 import 'package:lifeos/app/di/write_gate_runtime.dart';
 import 'package:lifeos/features/brain/brain_persistence.dart';
@@ -211,11 +212,23 @@ class _BootScreenState extends ConsumerState<BootScreen>
       // LIFE-099c2b1: Hive + Drift açık; kapı saklama + Recovery'si ARKA
       // PLANDA koşar (açılışı beklemez/düşürmez; hata içeride yakalanır).
       unawaited(startWriteGateRuntime(db));
+      // L2-154: behind the strip's switch. The app's container reads the
+      // consent at every later call; this screen's ref ends with the screen.
+      if (mounted) {
+        startHealthReadPort(
+          ProviderScope.containerOf(context, listen: false).read,
+        );
+      }
       // L2-045: eski kutuların korunan alana kopyası; anahtar kapalıyken boş.
       // Olay kuyruğuna bırakılır: ilk ekranı beklemez, hatası açılışı düşürmez.
       final brain = ref.read(brainPersistenceOwnerProvider);
+      // L2-093: then the handover of the signed-in owner; switched off
+      // (LIFEOS_LEGACY_HANDOVER) it reads and writes nothing.
       unawaited(
-        Future<void>(() => startLegacyCopyRuntime(db, brain: () => brain)),
+        Future<void>(() async {
+          await startLegacyCopyRuntime(db, brain: () => brain);
+          await startLegacyHandoverRuntime(db, brain: () => brain);
+        }),
       );
     }
 

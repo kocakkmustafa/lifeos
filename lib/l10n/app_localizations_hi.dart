@@ -17735,6 +17735,152 @@ class AppLocalizationsHi extends AppLocalizations {
   String get imageTextUse => 'यह टेक्स्ट इस्तेमाल करें';
 
   @override
+  String get srcImportTitle => 'किसी दूसरे ऐप से आयात करें';
+
+  @override
+  String get srcImportAsk => 'यह फ़ाइल किस ऐप की है?';
+
+  @override
+  String get srcImportAskOther => 'इनमें से कोई नहीं';
+
+  @override
+  String get srcImportHabits =>
+      'हर आदत आपकी किस दिनचर्या की है? जिस आदत की दिनचर्या नहीं चुनी गई, वह आयात नहीं होगी।';
+
+  @override
+  String get srcImportMoods =>
+      'इनमें से हर लेबल कौन-सा मूड है? जिस लेबल का मूड नहीं चुना गया, वह आयात नहीं होगा।';
+
+  @override
+  String get srcImportSkip => 'आयात न करें';
+
+  @override
+  String get srcImportShowPreview => 'पूर्वावलोकन दिखाएँ';
+
+  @override
+  String get srcImportPreviewNote =>
+      'जब तक आप हाँ नहीं कहते, कुछ भी सहेजा नहीं जाता।';
+
+  @override
+  String srcImportToAdd(int count) {
+    return 'जोड़ने के लिए: $count';
+  }
+
+  @override
+  String srcImportKnown(int count) {
+    return 'पहले से मौजूद: $count';
+  }
+
+  @override
+  String srcImportMaybe(int count) {
+    return 'शायद पहले से मौजूद, जैसे थे वैसे छोड़े गए: $count';
+  }
+
+  @override
+  String srcImportAttachments(int count) {
+    return 'अटैचमेंट गिने गए, आयात नहीं हुए: $count';
+  }
+
+  @override
+  String srcImportRefused(int count) {
+    return 'नहीं लिए गए: $count';
+  }
+
+  @override
+  String srcImportSave(int count) {
+    return 'हाँ, सहेजें ($count)';
+  }
+
+  @override
+  String get srcImportNothingNew => 'जोड़ने के लिए कुछ नया नहीं है।';
+
+  @override
+  String srcImportSaved(int count) {
+    return 'सहेजे गए: $count';
+  }
+
+  @override
+  String get srcImportUndo => 'यह पूरा आयात वापस लें';
+
+  @override
+  String srcImportUndone(int count) {
+    return 'वापस लिए गए: $count';
+  }
+
+  @override
+  String srcImportKeptChanged(int count) {
+    return 'आयात के बाद बदले गए, इसलिए रखे गए: $count';
+  }
+
+  @override
+  String get srcImportOtherOwner => 'खाता बदल गया। कुछ भी सहेजा नहीं गया।';
+
+  @override
+  String get srcImportFileError =>
+      'यह फ़ाइल पढ़ी नहीं जा सकी। कुछ भी सहेजा नहीं गया।';
+
+  @override
+  String get srcImportTooLarge =>
+      'यह फ़ाइल आयात के लिए बहुत बड़ी है। कुछ भी सहेजा नहीं गया।';
+
+  @override
+  String get srcImportReasonDate => 'तारीख़ पढ़ी नहीं जा सकी';
+
+  @override
+  String get srcImportReasonMood => 'मूड पता नहीं';
+
+  @override
+  String get srcImportReasonValue => 'मान पता नहीं';
+
+  @override
+  String get srcImportReasonPeriod =>
+      'तारीख़ आयात की जा सकने वाली सीमा से बाहर';
+
+  @override
+  String get srcImportReasonNoTarget =>
+      'सहेजने की जगह नहीं (कोई दिनचर्या नहीं चुनी या कोई शब्द नहीं)';
+
+  @override
+  String get srcImportReasonEarlierMood => 'उसी दिन का पहले का मूड';
+
+  @override
+  String get srcImportReasonNotMarked => 'ऐप ने भरा, आपने नहीं';
+
+  @override
+  String get srcImportReasonMissed => 'छूटा हुआ चिह्नित';
+
+  @override
+  String get srcImportReasonOther => 'पढ़ने योग्य रूप में नहीं';
+
+  @override
+  String get srcImportReasonSameDay => 'उसी दिन का एक और निशान';
+
+  @override
+  String srcImportNotSaved(int count) {
+    return 'सहेजा नहीं गया: $count';
+  }
+
+  @override
+  String get srcImportSaveStopped =>
+      'सहेजना एक त्रुटि से रुक गया। जो सहेजा गया वह रहेगा; देखने के लिए फ़ाइल फिर से खोलें।';
+
+  @override
+  String get srcImportUndoStopped =>
+      'पूर्ववत करना एक त्रुटि से रुक गया। फिर से कोशिश करें।';
+
+  @override
+  String get srcImportUndoOtherOwner =>
+      'खाता बदल गया। कुछ भी वापस नहीं लिया गया।';
+
+  @override
+  String get srcImportNothingUndone => 'वापस लेने के लिए कुछ नहीं था।';
+
+  @override
+  String srcImportUndoOpen(int count) {
+    return 'अभी वापस नहीं लिया गया: $count। फिर से पूर्ववत करें।';
+  }
+
+  @override
   String get affordTitle => 'क्या मैं इसे खरीद सकता हूँ?';
 
   @override
@@ -18414,4 +18560,103 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get correctionLearnWords =>
       'नियम उन रिकॉर्ड पर लागू है जिनमें ये सभी शब्द हों (किसी को छोड़ने के लिए उस पर टैप करें):';
+
+  @override
+  String get countryNameAT => 'ऑस्ट्रिया';
+
+  @override
+  String get countryNameBE => 'बेल्जियम';
+
+  @override
+  String get countryNameBG => 'बुल्गारिया';
+
+  @override
+  String get countryNameHR => 'क्रोएशिया';
+
+  @override
+  String get countryNameCY => 'साइप्रस';
+
+  @override
+  String get countryNameCZ => 'चेकिया';
+
+  @override
+  String get countryNameDK => 'डेनमार्क';
+
+  @override
+  String get countryNameEE => 'एस्टोनिया';
+
+  @override
+  String get countryNameFI => 'फ़िनलैंड';
+
+  @override
+  String get countryNameFR => 'फ़्रांस';
+
+  @override
+  String get countryNameDE => 'जर्मनी';
+
+  @override
+  String get countryNameGR => 'यूनान';
+
+  @override
+  String get countryNameHU => 'हंगरी';
+
+  @override
+  String get countryNameIE => 'आयरलैंड';
+
+  @override
+  String get countryNameIT => 'इटली';
+
+  @override
+  String get countryNameLV => 'लातविया';
+
+  @override
+  String get countryNameLT => 'लिथुआनिया';
+
+  @override
+  String get countryNameLU => 'लग्ज़मबर्ग';
+
+  @override
+  String get countryNameMT => 'माल्टा';
+
+  @override
+  String get countryNameNL => 'नीदरलैंड';
+
+  @override
+  String get countryNamePL => 'पोलैंड';
+
+  @override
+  String get countryNamePT => 'पुर्तगाल';
+
+  @override
+  String get countryNameRO => 'रोमानिया';
+
+  @override
+  String get countryNameSK => 'स्लोवाकिया';
+
+  @override
+  String get countryNameSI => 'स्लोवेनिया';
+
+  @override
+  String get countryNameES => 'स्पेन';
+
+  @override
+  String get countryNameSE => 'स्वीडन';
+
+  @override
+  String get countryNameUS => 'संयुक्त राज्य';
+
+  @override
+  String get countryNameGB => 'यूनाइटेड किंगडम';
+
+  @override
+  String get countryNameBR => 'ब्राज़ील';
+
+  @override
+  String get countryNameJP => 'जापान';
+
+  @override
+  String get countryNameKR => 'दक्षिण कोरिया';
+
+  @override
+  String get countryNameTR => 'तुर्किये';
 }

@@ -17914,6 +17914,152 @@ class AppLocalizationsFr extends AppLocalizations {
   String get imageTextUse => 'Utiliser ce texte';
 
   @override
+  String get srcImportTitle => 'Importer depuis une autre app';
+
+  @override
+  String get srcImportAsk => 'De quelle app vient ce fichier ?';
+
+  @override
+  String get srcImportAskOther => 'Aucune de celles-ci';
+
+  @override
+  String get srcImportHabits =>
+      'À quelle routine correspond chaque habitude ? Une habitude sans routine n\'est pas importée.';
+
+  @override
+  String get srcImportMoods =>
+      'Quelle humeur correspond à chacun de ces libellés ? Un libellé sans humeur n\'est pas importé.';
+
+  @override
+  String get srcImportSkip => 'Ne pas importer';
+
+  @override
+  String get srcImportShowPreview => 'Afficher l\'aperçu';
+
+  @override
+  String get srcImportPreviewNote =>
+      'Rien n\'est enregistré tant que tu ne dis pas oui.';
+
+  @override
+  String srcImportToAdd(int count) {
+    return 'À ajouter : $count';
+  }
+
+  @override
+  String srcImportKnown(int count) {
+    return 'Déjà présents : $count';
+  }
+
+  @override
+  String srcImportMaybe(int count) {
+    return 'Peut-être déjà présents, laissés tels quels : $count';
+  }
+
+  @override
+  String srcImportAttachments(int count) {
+    return 'Pièces jointes comptées, non importées : $count';
+  }
+
+  @override
+  String srcImportRefused(int count) {
+    return 'Non repris : $count';
+  }
+
+  @override
+  String srcImportSave(int count) {
+    return 'Oui, enregistrer ($count)';
+  }
+
+  @override
+  String get srcImportNothingNew => 'Rien de nouveau à ajouter.';
+
+  @override
+  String srcImportSaved(int count) {
+    return 'Enregistrés : $count';
+  }
+
+  @override
+  String get srcImportUndo => 'Annuler tout cet import';
+
+  @override
+  String srcImportUndone(int count) {
+    return 'Retirés : $count';
+  }
+
+  @override
+  String srcImportKeptChanged(int count) {
+    return 'Modifiés depuis l\'import, donc conservés : $count';
+  }
+
+  @override
+  String get srcImportOtherOwner =>
+      'Le compte a changé. Rien n\'a été enregistré.';
+
+  @override
+  String get srcImportFileError =>
+      'Ce fichier n\'a pas pu être lu. Rien n\'a été enregistré.';
+
+  @override
+  String get srcImportTooLarge =>
+      'Ce fichier est trop volumineux pour être importé. Rien n\'a été enregistré.';
+
+  @override
+  String get srcImportReasonDate => 'date illisible';
+
+  @override
+  String get srcImportReasonMood => 'humeur inconnue';
+
+  @override
+  String get srcImportReasonValue => 'valeur inconnue';
+
+  @override
+  String get srcImportReasonPeriod => 'date hors de la période importable';
+
+  @override
+  String get srcImportReasonNoTarget =>
+      'aucun endroit où l\'enregistrer (pas de routine choisie, ou pas de texte)';
+
+  @override
+  String get srcImportReasonEarlierMood => 'une humeur antérieure du même jour';
+
+  @override
+  String get srcImportReasonNotMarked => 'rempli par l\'app, pas par toi';
+
+  @override
+  String get srcImportReasonMissed => 'marqué comme manqué';
+
+  @override
+  String get srcImportReasonOther => 'pas sous une forme lisible';
+
+  @override
+  String get srcImportReasonSameDay => 'une autre marque du même jour';
+
+  @override
+  String srcImportNotSaved(int count) {
+    return 'Non enregistrés : $count';
+  }
+
+  @override
+  String get srcImportSaveStopped =>
+      'L\'enregistrement s\'est arrêté sur une erreur. Ce qui est enregistré reste ; rouvre le fichier pour le voir.';
+
+  @override
+  String get srcImportUndoStopped =>
+      'L\'annulation s\'est arrêtée sur une erreur. Réessaie.';
+
+  @override
+  String get srcImportUndoOtherOwner =>
+      'Le compte a changé. Rien n\'a été retiré.';
+
+  @override
+  String get srcImportNothingUndone => 'Il n\'y avait rien à retirer.';
+
+  @override
+  String srcImportUndoOpen(int count) {
+    return 'Pas encore retirés : $count. Réessaie d\'annuler.';
+  }
+
+  @override
   String get affordTitle => 'Puis-je me le permettre ?';
 
   @override
@@ -18598,4 +18744,103 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get correctionLearnWords =>
       'La règle vaut pour les entrées contenant tous ces mots (touche-en un pour l\'exclure) :';
+
+  @override
+  String get countryNameAT => 'Autriche';
+
+  @override
+  String get countryNameBE => 'Belgique';
+
+  @override
+  String get countryNameBG => 'Bulgarie';
+
+  @override
+  String get countryNameHR => 'Croatie';
+
+  @override
+  String get countryNameCY => 'Chypre';
+
+  @override
+  String get countryNameCZ => 'Tchéquie';
+
+  @override
+  String get countryNameDK => 'Danemark';
+
+  @override
+  String get countryNameEE => 'Estonie';
+
+  @override
+  String get countryNameFI => 'Finlande';
+
+  @override
+  String get countryNameFR => 'France';
+
+  @override
+  String get countryNameDE => 'Allemagne';
+
+  @override
+  String get countryNameGR => 'Grèce';
+
+  @override
+  String get countryNameHU => 'Hongrie';
+
+  @override
+  String get countryNameIE => 'Irlande';
+
+  @override
+  String get countryNameIT => 'Italie';
+
+  @override
+  String get countryNameLV => 'Lettonie';
+
+  @override
+  String get countryNameLT => 'Lituanie';
+
+  @override
+  String get countryNameLU => 'Luxembourg';
+
+  @override
+  String get countryNameMT => 'Malte';
+
+  @override
+  String get countryNameNL => 'Pays-Bas';
+
+  @override
+  String get countryNamePL => 'Pologne';
+
+  @override
+  String get countryNamePT => 'Portugal';
+
+  @override
+  String get countryNameRO => 'Roumanie';
+
+  @override
+  String get countryNameSK => 'Slovaquie';
+
+  @override
+  String get countryNameSI => 'Slovénie';
+
+  @override
+  String get countryNameES => 'Espagne';
+
+  @override
+  String get countryNameSE => 'Suède';
+
+  @override
+  String get countryNameUS => 'États-Unis';
+
+  @override
+  String get countryNameGB => 'Royaume-Uni';
+
+  @override
+  String get countryNameBR => 'Brésil';
+
+  @override
+  String get countryNameJP => 'Japon';
+
+  @override
+  String get countryNameKR => 'Corée du Sud';
+
+  @override
+  String get countryNameTR => 'Turquie';
 }

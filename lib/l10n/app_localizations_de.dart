@@ -17853,6 +17853,156 @@ class AppLocalizationsDe extends AppLocalizations {
   String get imageTextUse => 'Diesen Text verwenden';
 
   @override
+  String get srcImportTitle => 'Aus einer anderen App importieren';
+
+  @override
+  String get srcImportAsk => 'Aus welcher App stammt diese Datei?';
+
+  @override
+  String get srcImportAskOther => 'Keine davon';
+
+  @override
+  String get srcImportHabits =>
+      'Zu welcher deiner Routinen gehört jede Gewohnheit? Eine Gewohnheit ohne Routine wird nicht importiert.';
+
+  @override
+  String get srcImportMoods =>
+      'Welche Stimmung ist jede dieser Bezeichnungen? Eine Bezeichnung ohne Stimmung wird nicht importiert.';
+
+  @override
+  String get srcImportSkip => 'Nicht importieren';
+
+  @override
+  String get srcImportShowPreview => 'Vorschau zeigen';
+
+  @override
+  String get srcImportPreviewNote =>
+      'Nichts wird gespeichert, bevor du Ja sagst.';
+
+  @override
+  String srcImportToAdd(int count) {
+    return 'Hinzuzufügen: $count';
+  }
+
+  @override
+  String srcImportKnown(int count) {
+    return 'Schon vorhanden: $count';
+  }
+
+  @override
+  String srcImportMaybe(int count) {
+    return 'Vielleicht schon vorhanden, unverändert gelassen: $count';
+  }
+
+  @override
+  String srcImportAttachments(int count) {
+    return 'Anhänge gezählt, nicht importiert: $count';
+  }
+
+  @override
+  String srcImportRefused(int count) {
+    return 'Nicht übernommen: $count';
+  }
+
+  @override
+  String srcImportSave(int count) {
+    return 'Ja, speichern ($count)';
+  }
+
+  @override
+  String get srcImportNothingNew => 'Nichts Neues hinzuzufügen.';
+
+  @override
+  String srcImportSaved(int count) {
+    return 'Gespeichert: $count';
+  }
+
+  @override
+  String get srcImportUndo => 'Diesen ganzen Import rückgängig machen';
+
+  @override
+  String srcImportUndone(int count) {
+    return 'Zurückgenommen: $count';
+  }
+
+  @override
+  String srcImportKeptChanged(int count) {
+    return 'Seit dem Import geändert, daher behalten: $count';
+  }
+
+  @override
+  String get srcImportOtherOwner =>
+      'Das Konto hat gewechselt. Nichts wurde gespeichert.';
+
+  @override
+  String get srcImportFileError =>
+      'Diese Datei konnte nicht gelesen werden. Nichts wurde gespeichert.';
+
+  @override
+  String get srcImportTooLarge =>
+      'Diese Datei ist zu groß für den Import. Nichts wurde gespeichert.';
+
+  @override
+  String get srcImportReasonDate => 'Datum nicht lesbar';
+
+  @override
+  String get srcImportReasonMood => 'Stimmung unbekannt';
+
+  @override
+  String get srcImportReasonValue => 'Wert unbekannt';
+
+  @override
+  String get srcImportReasonPeriod =>
+      'Datum außerhalb des importierbaren Bereichs';
+
+  @override
+  String get srcImportReasonNoTarget =>
+      'kein Ort zum Speichern (keine Routine gewählt oder kein Text)';
+
+  @override
+  String get srcImportReasonEarlierMood =>
+      'eine frühere Stimmung desselben Tages';
+
+  @override
+  String get srcImportReasonNotMarked =>
+      'von der App ausgefüllt, nicht von dir';
+
+  @override
+  String get srcImportReasonMissed => 'als verpasst markiert';
+
+  @override
+  String get srcImportReasonOther => 'nicht in lesbarer Form';
+
+  @override
+  String get srcImportReasonSameDay =>
+      'eine weitere Markierung desselben Tages';
+
+  @override
+  String srcImportNotSaved(int count) {
+    return 'Nicht gespeichert: $count';
+  }
+
+  @override
+  String get srcImportSaveStopped =>
+      'Das Speichern wurde durch einen Fehler beendet. Gespeichertes bleibt; öffne die Datei erneut, um es zu sehen.';
+
+  @override
+  String get srcImportUndoStopped =>
+      'Das Rückgängigmachen wurde durch einen Fehler beendet. Versuche es erneut.';
+
+  @override
+  String get srcImportUndoOtherOwner =>
+      'Das Konto hat gewechselt. Nichts wurde zurückgenommen.';
+
+  @override
+  String get srcImportNothingUndone => 'Es gab nichts zurückzunehmen.';
+
+  @override
+  String srcImportUndoOpen(int count) {
+    return 'Noch nicht zurückgenommen: $count. Versuche es erneut.';
+  }
+
+  @override
   String get affordTitle => 'Kann ich mir das leisten?';
 
   @override
@@ -18537,4 +18687,103 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get correctionLearnWords =>
       'Die Regel gilt für Einträge mit all diesen Wörtern (tippe eins an, um es wegzulassen):';
+
+  @override
+  String get countryNameAT => 'Österreich';
+
+  @override
+  String get countryNameBE => 'Belgien';
+
+  @override
+  String get countryNameBG => 'Bulgarien';
+
+  @override
+  String get countryNameHR => 'Kroatien';
+
+  @override
+  String get countryNameCY => 'Zypern';
+
+  @override
+  String get countryNameCZ => 'Tschechien';
+
+  @override
+  String get countryNameDK => 'Dänemark';
+
+  @override
+  String get countryNameEE => 'Estland';
+
+  @override
+  String get countryNameFI => 'Finnland';
+
+  @override
+  String get countryNameFR => 'Frankreich';
+
+  @override
+  String get countryNameDE => 'Deutschland';
+
+  @override
+  String get countryNameGR => 'Griechenland';
+
+  @override
+  String get countryNameHU => 'Ungarn';
+
+  @override
+  String get countryNameIE => 'Irland';
+
+  @override
+  String get countryNameIT => 'Italien';
+
+  @override
+  String get countryNameLV => 'Lettland';
+
+  @override
+  String get countryNameLT => 'Litauen';
+
+  @override
+  String get countryNameLU => 'Luxemburg';
+
+  @override
+  String get countryNameMT => 'Malta';
+
+  @override
+  String get countryNameNL => 'Niederlande';
+
+  @override
+  String get countryNamePL => 'Polen';
+
+  @override
+  String get countryNamePT => 'Portugal';
+
+  @override
+  String get countryNameRO => 'Rumänien';
+
+  @override
+  String get countryNameSK => 'Slowakei';
+
+  @override
+  String get countryNameSI => 'Slowenien';
+
+  @override
+  String get countryNameES => 'Spanien';
+
+  @override
+  String get countryNameSE => 'Schweden';
+
+  @override
+  String get countryNameUS => 'Vereinigte Staaten';
+
+  @override
+  String get countryNameGB => 'Vereinigtes Königreich';
+
+  @override
+  String get countryNameBR => 'Brasilien';
+
+  @override
+  String get countryNameJP => 'Japan';
+
+  @override
+  String get countryNameKR => 'Südkorea';
+
+  @override
+  String get countryNameTR => 'Türkei';
 }

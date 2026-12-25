@@ -17634,6 +17634,151 @@ class AppLocalizationsTr extends AppLocalizations {
   String get imageTextUse => 'Bu metni kullan';
 
   @override
+  String get srcImportTitle => 'Başka bir uygulamadan getir';
+
+  @override
+  String get srcImportAsk => 'Bu dosya hangi uygulamadan?';
+
+  @override
+  String get srcImportAskOther => 'Hiçbiri';
+
+  @override
+  String get srcImportHabits =>
+      'Her alışkanlık hangi rutinin? Rutini seçilmeyen alışkanlık getirilmez.';
+
+  @override
+  String get srcImportMoods =>
+      'Bu etiketlerin her biri hangi ruh hâli? Ruh hâli seçilmeyen etiket getirilmez.';
+
+  @override
+  String get srcImportSkip => 'Getirme';
+
+  @override
+  String get srcImportShowPreview => 'Önizlemeyi göster';
+
+  @override
+  String get srcImportPreviewNote =>
+      'Sen evet diyene kadar hiçbir şey kaydedilmez.';
+
+  @override
+  String srcImportToAdd(int count) {
+    return 'Eklenecek: $count';
+  }
+
+  @override
+  String srcImportKnown(int count) {
+    return 'Zaten var: $count';
+  }
+
+  @override
+  String srcImportMaybe(int count) {
+    return 'Zaten olabilir, olduğu gibi bırakıldı: $count';
+  }
+
+  @override
+  String srcImportAttachments(int count) {
+    return 'Ekler sayıldı, getirilmedi: $count';
+  }
+
+  @override
+  String srcImportRefused(int count) {
+    return 'Alınmadı: $count';
+  }
+
+  @override
+  String srcImportSave(int count) {
+    return 'Evet, kaydet ($count)';
+  }
+
+  @override
+  String get srcImportNothingNew => 'Eklenecek yeni bir şey yok.';
+
+  @override
+  String srcImportSaved(int count) {
+    return 'Kaydedildi: $count';
+  }
+
+  @override
+  String get srcImportUndo => 'Bu getirmenin tamamını geri al';
+
+  @override
+  String srcImportUndone(int count) {
+    return 'Geri alındı: $count';
+  }
+
+  @override
+  String srcImportKeptChanged(int count) {
+    return 'Getirmeden sonra değiştiği için korundu: $count';
+  }
+
+  @override
+  String get srcImportOtherOwner => 'Hesap değişti. Hiçbir şey kaydedilmedi.';
+
+  @override
+  String get srcImportFileError =>
+      'Bu dosya okunamadı. Hiçbir şey kaydedilmedi.';
+
+  @override
+  String get srcImportTooLarge =>
+      'Bu dosya getirmek için çok büyük. Hiçbir şey kaydedilmedi.';
+
+  @override
+  String get srcImportReasonDate => 'tarih okunamadı';
+
+  @override
+  String get srcImportReasonMood => 'ruh hâli bilinmiyor';
+
+  @override
+  String get srcImportReasonValue => 'değer bilinmiyor';
+
+  @override
+  String get srcImportReasonPeriod => 'tarih getirilebilecek aralığın dışında';
+
+  @override
+  String get srcImportReasonNoTarget =>
+      'kaydedilecek yer yok (rutin seçilmedi ya da yazı yok)';
+
+  @override
+  String get srcImportReasonEarlierMood => 'aynı günün daha önceki ruh hâli';
+
+  @override
+  String get srcImportReasonNotMarked => 'uygulama doldurmuş, sen değil';
+
+  @override
+  String get srcImportReasonMissed => 'yapılmadı diye işaretli';
+
+  @override
+  String get srcImportReasonOther => 'okunabilir biçimde değil';
+
+  @override
+  String get srcImportReasonSameDay => 'aynı günün başka bir işareti';
+
+  @override
+  String srcImportNotSaved(int count) {
+    return 'Kaydedilmedi: $count';
+  }
+
+  @override
+  String get srcImportSaveStopped =>
+      'Kaydetme bir hatayla durdu. Kaydedilenler kalır; görmek için dosyayı yeniden aç.';
+
+  @override
+  String get srcImportUndoStopped =>
+      'Geri alma bir hatayla durdu. Yeniden dene.';
+
+  @override
+  String get srcImportUndoOtherOwner =>
+      'Hesap değişti. Hiçbir şey geri alınmadı.';
+
+  @override
+  String get srcImportNothingUndone => 'Geri alınacak bir şey yoktu.';
+
+  @override
+  String srcImportUndoOpen(int count) {
+    return 'Henüz geri alınmadı: $count. Geri almayı yeniden dene.';
+  }
+
+  @override
   String get affordTitle => 'Bunu karşılayabilir miyim?';
 
   @override
@@ -18314,4 +18459,103 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get correctionLearnWords =>
       'Kural bu sözcüklerin hepsi geçen kayıtlar için geçerli (dışarıda bırakmak için birine dokun):';
+
+  @override
+  String get countryNameAT => 'Avusturya';
+
+  @override
+  String get countryNameBE => 'Belçika';
+
+  @override
+  String get countryNameBG => 'Bulgaristan';
+
+  @override
+  String get countryNameHR => 'Hırvatistan';
+
+  @override
+  String get countryNameCY => 'Kıbrıs';
+
+  @override
+  String get countryNameCZ => 'Çekya';
+
+  @override
+  String get countryNameDK => 'Danimarka';
+
+  @override
+  String get countryNameEE => 'Estonya';
+
+  @override
+  String get countryNameFI => 'Finlandiya';
+
+  @override
+  String get countryNameFR => 'Fransa';
+
+  @override
+  String get countryNameDE => 'Almanya';
+
+  @override
+  String get countryNameGR => 'Yunanistan';
+
+  @override
+  String get countryNameHU => 'Macaristan';
+
+  @override
+  String get countryNameIE => 'İrlanda';
+
+  @override
+  String get countryNameIT => 'İtalya';
+
+  @override
+  String get countryNameLV => 'Letonya';
+
+  @override
+  String get countryNameLT => 'Litvanya';
+
+  @override
+  String get countryNameLU => 'Lüksemburg';
+
+  @override
+  String get countryNameMT => 'Malta';
+
+  @override
+  String get countryNameNL => 'Hollanda';
+
+  @override
+  String get countryNamePL => 'Polonya';
+
+  @override
+  String get countryNamePT => 'Portekiz';
+
+  @override
+  String get countryNameRO => 'Romanya';
+
+  @override
+  String get countryNameSK => 'Slovakya';
+
+  @override
+  String get countryNameSI => 'Slovenya';
+
+  @override
+  String get countryNameES => 'İspanya';
+
+  @override
+  String get countryNameSE => 'İsveç';
+
+  @override
+  String get countryNameUS => 'Amerika Birleşik Devletleri';
+
+  @override
+  String get countryNameGB => 'Birleşik Krallık';
+
+  @override
+  String get countryNameBR => 'Brezilya';
+
+  @override
+  String get countryNameJP => 'Japonya';
+
+  @override
+  String get countryNameKR => 'Güney Kore';
+
+  @override
+  String get countryNameTR => 'Türkiye';
 }

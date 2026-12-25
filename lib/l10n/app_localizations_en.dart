@@ -17685,6 +17685,150 @@ class AppLocalizationsEn extends AppLocalizations {
   String get imageTextUse => 'Use this text';
 
   @override
+  String get srcImportTitle => 'Import from another app';
+
+  @override
+  String get srcImportAsk => 'Which app is this file from?';
+
+  @override
+  String get srcImportAskOther => 'None of these';
+
+  @override
+  String get srcImportHabits =>
+      'Which of your routines is each habit? A habit without a routine is not imported.';
+
+  @override
+  String get srcImportMoods =>
+      'Which mood is each of these labels? A label without a mood is not imported.';
+
+  @override
+  String get srcImportSkip => 'Do not import';
+
+  @override
+  String get srcImportShowPreview => 'Show the preview';
+
+  @override
+  String get srcImportPreviewNote => 'Nothing is saved until you say yes.';
+
+  @override
+  String srcImportToAdd(int count) {
+    return 'To add: $count';
+  }
+
+  @override
+  String srcImportKnown(int count) {
+    return 'Already there: $count';
+  }
+
+  @override
+  String srcImportMaybe(int count) {
+    return 'Maybe already there, kept as they are: $count';
+  }
+
+  @override
+  String srcImportAttachments(int count) {
+    return 'Attachments counted, not imported: $count';
+  }
+
+  @override
+  String srcImportRefused(int count) {
+    return 'Not taken: $count';
+  }
+
+  @override
+  String srcImportSave(int count) {
+    return 'Yes, save ($count)';
+  }
+
+  @override
+  String get srcImportNothingNew => 'Nothing new to add.';
+
+  @override
+  String srcImportSaved(int count) {
+    return 'Saved: $count';
+  }
+
+  @override
+  String get srcImportUndo => 'Undo this whole import';
+
+  @override
+  String srcImportUndone(int count) {
+    return 'Taken back: $count';
+  }
+
+  @override
+  String srcImportKeptChanged(int count) {
+    return 'Changed since the import, so kept: $count';
+  }
+
+  @override
+  String get srcImportOtherOwner => 'The account changed. Nothing was saved.';
+
+  @override
+  String get srcImportFileError =>
+      'This file could not be read. Nothing was saved.';
+
+  @override
+  String get srcImportTooLarge =>
+      'This file is too large to import. Nothing was saved.';
+
+  @override
+  String get srcImportReasonDate => 'date not readable';
+
+  @override
+  String get srcImportReasonMood => 'mood not known';
+
+  @override
+  String get srcImportReasonValue => 'value not known';
+
+  @override
+  String get srcImportReasonPeriod =>
+      'date outside the range that can be imported';
+
+  @override
+  String get srcImportReasonNoTarget =>
+      'nowhere to save it (no routine chosen, or no words)';
+
+  @override
+  String get srcImportReasonEarlierMood => 'an earlier mood of the same day';
+
+  @override
+  String get srcImportReasonNotMarked => 'filled in by the app, not by you';
+
+  @override
+  String get srcImportReasonMissed => 'marked as missed';
+
+  @override
+  String get srcImportReasonOther => 'not in a readable form';
+
+  @override
+  String get srcImportReasonSameDay => 'another mark of the same day';
+
+  @override
+  String srcImportNotSaved(int count) {
+    return 'Not saved: $count';
+  }
+
+  @override
+  String get srcImportSaveStopped =>
+      'Saving stopped with an error. What was saved stays; open the file again to see it.';
+
+  @override
+  String get srcImportUndoStopped => 'Undo stopped with an error. Try again.';
+
+  @override
+  String get srcImportUndoOtherOwner =>
+      'The account changed. Nothing was taken back.';
+
+  @override
+  String get srcImportNothingUndone => 'There was nothing to take back.';
+
+  @override
+  String srcImportUndoOpen(int count) {
+    return 'Not taken back yet: $count. Try undo again.';
+  }
+
+  @override
   String get affordTitle => 'Can I afford this?';
 
   @override
@@ -18364,4 +18508,103 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get correctionLearnWords =>
       'The rule holds for records with all of these words (tap one to leave it out):';
+
+  @override
+  String get countryNameAT => 'Austria';
+
+  @override
+  String get countryNameBE => 'Belgium';
+
+  @override
+  String get countryNameBG => 'Bulgaria';
+
+  @override
+  String get countryNameHR => 'Croatia';
+
+  @override
+  String get countryNameCY => 'Cyprus';
+
+  @override
+  String get countryNameCZ => 'Czechia';
+
+  @override
+  String get countryNameDK => 'Denmark';
+
+  @override
+  String get countryNameEE => 'Estonia';
+
+  @override
+  String get countryNameFI => 'Finland';
+
+  @override
+  String get countryNameFR => 'France';
+
+  @override
+  String get countryNameDE => 'Germany';
+
+  @override
+  String get countryNameGR => 'Greece';
+
+  @override
+  String get countryNameHU => 'Hungary';
+
+  @override
+  String get countryNameIE => 'Ireland';
+
+  @override
+  String get countryNameIT => 'Italy';
+
+  @override
+  String get countryNameLV => 'Latvia';
+
+  @override
+  String get countryNameLT => 'Lithuania';
+
+  @override
+  String get countryNameLU => 'Luxembourg';
+
+  @override
+  String get countryNameMT => 'Malta';
+
+  @override
+  String get countryNameNL => 'Netherlands';
+
+  @override
+  String get countryNamePL => 'Poland';
+
+  @override
+  String get countryNamePT => 'Portugal';
+
+  @override
+  String get countryNameRO => 'Romania';
+
+  @override
+  String get countryNameSK => 'Slovakia';
+
+  @override
+  String get countryNameSI => 'Slovenia';
+
+  @override
+  String get countryNameES => 'Spain';
+
+  @override
+  String get countryNameSE => 'Sweden';
+
+  @override
+  String get countryNameUS => 'United States';
+
+  @override
+  String get countryNameGB => 'United Kingdom';
+
+  @override
+  String get countryNameBR => 'Brazil';
+
+  @override
+  String get countryNameJP => 'Japan';
+
+  @override
+  String get countryNameKR => 'South Korea';
+
+  @override
+  String get countryNameTR => 'Türkiye';
 }

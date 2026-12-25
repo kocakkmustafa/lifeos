@@ -17850,6 +17850,154 @@ class AppLocalizationsPl extends AppLocalizations {
   String get imageTextUse => 'Użyj tego tekstu';
 
   @override
+  String get srcImportTitle => 'Importuj z innej aplikacji';
+
+  @override
+  String get srcImportAsk => 'Z której aplikacji jest ten plik?';
+
+  @override
+  String get srcImportAskOther => 'Żadna z tych';
+
+  @override
+  String get srcImportHabits =>
+      'Do której z twoich rutyn należy każdy nawyk? Nawyk bez rutyny nie zostanie zaimportowany.';
+
+  @override
+  String get srcImportMoods =>
+      'Jakim nastrojem jest każda z tych etykiet? Etykieta bez nastroju nie zostanie zaimportowana.';
+
+  @override
+  String get srcImportSkip => 'Nie importuj';
+
+  @override
+  String get srcImportShowPreview => 'Pokaż podgląd';
+
+  @override
+  String get srcImportPreviewNote =>
+      'Nic nie zostanie zapisane, dopóki nie powiesz tak.';
+
+  @override
+  String srcImportToAdd(int count) {
+    return 'Do dodania: $count';
+  }
+
+  @override
+  String srcImportKnown(int count) {
+    return 'Już są: $count';
+  }
+
+  @override
+  String srcImportMaybe(int count) {
+    return 'Być może już są, zostawione bez zmian: $count';
+  }
+
+  @override
+  String srcImportAttachments(int count) {
+    return 'Załączniki policzone, nie zaimportowane: $count';
+  }
+
+  @override
+  String srcImportRefused(int count) {
+    return 'Nie wzięte: $count';
+  }
+
+  @override
+  String srcImportSave(int count) {
+    return 'Tak, zapisz ($count)';
+  }
+
+  @override
+  String get srcImportNothingNew => 'Nie ma nic nowego do dodania.';
+
+  @override
+  String srcImportSaved(int count) {
+    return 'Zapisane: $count';
+  }
+
+  @override
+  String get srcImportUndo => 'Cofnij cały ten import';
+
+  @override
+  String srcImportUndone(int count) {
+    return 'Cofnięte: $count';
+  }
+
+  @override
+  String srcImportKeptChanged(int count) {
+    return 'Zmienione po imporcie, więc zachowane: $count';
+  }
+
+  @override
+  String get srcImportOtherOwner =>
+      'Konto się zmieniło. Nic nie zostało zapisane.';
+
+  @override
+  String get srcImportFileError =>
+      'Nie udało się odczytać tego pliku. Nic nie zostało zapisane.';
+
+  @override
+  String get srcImportTooLarge =>
+      'Ten plik jest za duży do importu. Nic nie zostało zapisane.';
+
+  @override
+  String get srcImportReasonDate => 'data nieczytelna';
+
+  @override
+  String get srcImportReasonMood => 'nieznany nastrój';
+
+  @override
+  String get srcImportReasonValue => 'nieznana wartość';
+
+  @override
+  String get srcImportReasonPeriod =>
+      'data poza zakresem, który można zaimportować';
+
+  @override
+  String get srcImportReasonNoTarget =>
+      'nie ma gdzie zapisać (nie wybrano rutyny albo brak tekstu)';
+
+  @override
+  String get srcImportReasonEarlierMood =>
+      'wcześniejszy nastrój z tego samego dnia';
+
+  @override
+  String get srcImportReasonNotMarked =>
+      'wypełnione przez aplikację, nie przez ciebie';
+
+  @override
+  String get srcImportReasonMissed => 'oznaczone jako pominięte';
+
+  @override
+  String get srcImportReasonOther => 'nie w czytelnej formie';
+
+  @override
+  String get srcImportReasonSameDay => 'inne oznaczenie tego samego dnia';
+
+  @override
+  String srcImportNotSaved(int count) {
+    return 'Nie zapisano: $count';
+  }
+
+  @override
+  String get srcImportSaveStopped =>
+      'Zapisywanie przerwał błąd. Zapisane zostaje; otwórz plik ponownie, aby to zobaczyć.';
+
+  @override
+  String get srcImportUndoStopped => 'Cofanie przerwał błąd. Spróbuj ponownie.';
+
+  @override
+  String get srcImportUndoOtherOwner =>
+      'Konto się zmieniło. Nic nie zostało cofnięte.';
+
+  @override
+  String get srcImportNothingUndone => 'Nie było nic do cofnięcia.';
+
+  @override
+  String srcImportUndoOpen(int count) {
+    return 'Jeszcze nie cofnięto: $count. Spróbuj cofnąć ponownie.';
+  }
+
+  @override
   String get affordTitle => 'Czy mnie na to stać?';
 
   @override
@@ -18540,4 +18688,103 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get correctionLearnWords =>
       'Reguła obowiązuje dla wpisów ze wszystkimi tymi słowami (dotknij słowa, aby je pominąć):';
+
+  @override
+  String get countryNameAT => 'Austria';
+
+  @override
+  String get countryNameBE => 'Belgia';
+
+  @override
+  String get countryNameBG => 'Bułgaria';
+
+  @override
+  String get countryNameHR => 'Chorwacja';
+
+  @override
+  String get countryNameCY => 'Cypr';
+
+  @override
+  String get countryNameCZ => 'Czechy';
+
+  @override
+  String get countryNameDK => 'Dania';
+
+  @override
+  String get countryNameEE => 'Estonia';
+
+  @override
+  String get countryNameFI => 'Finlandia';
+
+  @override
+  String get countryNameFR => 'Francja';
+
+  @override
+  String get countryNameDE => 'Niemcy';
+
+  @override
+  String get countryNameGR => 'Grecja';
+
+  @override
+  String get countryNameHU => 'Węgry';
+
+  @override
+  String get countryNameIE => 'Irlandia';
+
+  @override
+  String get countryNameIT => 'Włochy';
+
+  @override
+  String get countryNameLV => 'Łotwa';
+
+  @override
+  String get countryNameLT => 'Litwa';
+
+  @override
+  String get countryNameLU => 'Luksemburg';
+
+  @override
+  String get countryNameMT => 'Malta';
+
+  @override
+  String get countryNameNL => 'Holandia';
+
+  @override
+  String get countryNamePL => 'Polska';
+
+  @override
+  String get countryNamePT => 'Portugalia';
+
+  @override
+  String get countryNameRO => 'Rumunia';
+
+  @override
+  String get countryNameSK => 'Słowacja';
+
+  @override
+  String get countryNameSI => 'Słowenia';
+
+  @override
+  String get countryNameES => 'Hiszpania';
+
+  @override
+  String get countryNameSE => 'Szwecja';
+
+  @override
+  String get countryNameUS => 'Stany Zjednoczone';
+
+  @override
+  String get countryNameGB => 'Wielka Brytania';
+
+  @override
+  String get countryNameBR => 'Brazylia';
+
+  @override
+  String get countryNameJP => 'Japonia';
+
+  @override
+  String get countryNameKR => 'Korea Południowa';
+
+  @override
+  String get countryNameTR => 'Turcja';
 }

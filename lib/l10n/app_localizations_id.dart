@@ -17763,6 +17763,153 @@ class AppLocalizationsId extends AppLocalizations {
   String get imageTextUse => 'Gunakan teks ini';
 
   @override
+  String get srcImportTitle => 'Impor dari aplikasi lain';
+
+  @override
+  String get srcImportAsk => 'File ini dari aplikasi apa?';
+
+  @override
+  String get srcImportAskOther => 'Bukan salah satunya';
+
+  @override
+  String get srcImportHabits =>
+      'Setiap kebiasaan termasuk rutinitasmu yang mana? Kebiasaan tanpa rutinitas tidak diimpor.';
+
+  @override
+  String get srcImportMoods =>
+      'Suasana hati apa untuk setiap label ini? Label tanpa suasana hati tidak diimpor.';
+
+  @override
+  String get srcImportSkip => 'Jangan impor';
+
+  @override
+  String get srcImportShowPreview => 'Tampilkan pratinjau';
+
+  @override
+  String get srcImportPreviewNote =>
+      'Tidak ada yang disimpan sampai kamu bilang ya.';
+
+  @override
+  String srcImportToAdd(int count) {
+    return 'Akan ditambahkan: $count';
+  }
+
+  @override
+  String srcImportKnown(int count) {
+    return 'Sudah ada: $count';
+  }
+
+  @override
+  String srcImportMaybe(int count) {
+    return 'Mungkin sudah ada, dibiarkan apa adanya: $count';
+  }
+
+  @override
+  String srcImportAttachments(int count) {
+    return 'Lampiran dihitung, tidak diimpor: $count';
+  }
+
+  @override
+  String srcImportRefused(int count) {
+    return 'Tidak diambil: $count';
+  }
+
+  @override
+  String srcImportSave(int count) {
+    return 'Ya, simpan ($count)';
+  }
+
+  @override
+  String get srcImportNothingNew => 'Tidak ada yang baru untuk ditambahkan.';
+
+  @override
+  String srcImportSaved(int count) {
+    return 'Disimpan: $count';
+  }
+
+  @override
+  String get srcImportUndo => 'Batalkan seluruh impor ini';
+
+  @override
+  String srcImportUndone(int count) {
+    return 'Ditarik kembali: $count';
+  }
+
+  @override
+  String srcImportKeptChanged(int count) {
+    return 'Diubah setelah impor, jadi dipertahankan: $count';
+  }
+
+  @override
+  String get srcImportOtherOwner => 'Akun berganti. Tidak ada yang disimpan.';
+
+  @override
+  String get srcImportFileError =>
+      'File ini tidak dapat dibaca. Tidak ada yang disimpan.';
+
+  @override
+  String get srcImportTooLarge =>
+      'File ini terlalu besar untuk diimpor. Tidak ada yang disimpan.';
+
+  @override
+  String get srcImportReasonDate => 'tanggal tidak terbaca';
+
+  @override
+  String get srcImportReasonMood => 'suasana hati tidak dikenal';
+
+  @override
+  String get srcImportReasonValue => 'nilai tidak dikenal';
+
+  @override
+  String get srcImportReasonPeriod =>
+      'tanggal di luar rentang yang bisa diimpor';
+
+  @override
+  String get srcImportReasonNoTarget =>
+      'tidak ada tempat menyimpannya (rutinitas tidak dipilih, atau tanpa teks)';
+
+  @override
+  String get srcImportReasonEarlierMood =>
+      'suasana hati sebelumnya di hari yang sama';
+
+  @override
+  String get srcImportReasonNotMarked => 'diisi oleh aplikasi, bukan olehmu';
+
+  @override
+  String get srcImportReasonMissed => 'ditandai terlewat';
+
+  @override
+  String get srcImportReasonOther => 'tidak dalam bentuk yang terbaca';
+
+  @override
+  String get srcImportReasonSameDay => 'tanda lain di hari yang sama';
+
+  @override
+  String srcImportNotSaved(int count) {
+    return 'Tidak disimpan: $count';
+  }
+
+  @override
+  String get srcImportSaveStopped =>
+      'Penyimpanan berhenti karena kesalahan. Yang sudah tersimpan tetap ada; buka file lagi untuk melihatnya.';
+
+  @override
+  String get srcImportUndoStopped =>
+      'Pembatalan berhenti karena kesalahan. Coba lagi.';
+
+  @override
+  String get srcImportUndoOtherOwner =>
+      'Akun berganti. Tidak ada yang ditarik kembali.';
+
+  @override
+  String get srcImportNothingUndone => 'Tidak ada yang perlu ditarik kembali.';
+
+  @override
+  String srcImportUndoOpen(int count) {
+    return 'Belum ditarik kembali: $count. Coba batalkan lagi.';
+  }
+
+  @override
   String get affordTitle => 'Apakah saya mampu membelinya?';
 
   @override
@@ -18445,4 +18592,103 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get correctionLearnWords =>
       'Aturan berlaku untuk catatan dengan semua kata ini (ketuk satu untuk mengecualikannya):';
+
+  @override
+  String get countryNameAT => 'Austria';
+
+  @override
+  String get countryNameBE => 'Belgia';
+
+  @override
+  String get countryNameBG => 'Bulgaria';
+
+  @override
+  String get countryNameHR => 'Kroasia';
+
+  @override
+  String get countryNameCY => 'Siprus';
+
+  @override
+  String get countryNameCZ => 'Ceko';
+
+  @override
+  String get countryNameDK => 'Denmark';
+
+  @override
+  String get countryNameEE => 'Estonia';
+
+  @override
+  String get countryNameFI => 'Finlandia';
+
+  @override
+  String get countryNameFR => 'Prancis';
+
+  @override
+  String get countryNameDE => 'Jerman';
+
+  @override
+  String get countryNameGR => 'Yunani';
+
+  @override
+  String get countryNameHU => 'Hungaria';
+
+  @override
+  String get countryNameIE => 'Irlandia';
+
+  @override
+  String get countryNameIT => 'Italia';
+
+  @override
+  String get countryNameLV => 'Latvia';
+
+  @override
+  String get countryNameLT => 'Lituania';
+
+  @override
+  String get countryNameLU => 'Luksemburg';
+
+  @override
+  String get countryNameMT => 'Malta';
+
+  @override
+  String get countryNameNL => 'Belanda';
+
+  @override
+  String get countryNamePL => 'Polandia';
+
+  @override
+  String get countryNamePT => 'Portugal';
+
+  @override
+  String get countryNameRO => 'Rumania';
+
+  @override
+  String get countryNameSK => 'Slovakia';
+
+  @override
+  String get countryNameSI => 'Slovenia';
+
+  @override
+  String get countryNameES => 'Spanyol';
+
+  @override
+  String get countryNameSE => 'Swedia';
+
+  @override
+  String get countryNameUS => 'Amerika Serikat';
+
+  @override
+  String get countryNameGB => 'Inggris Raya';
+
+  @override
+  String get countryNameBR => 'Brasil';
+
+  @override
+  String get countryNameJP => 'Jepang';
+
+  @override
+  String get countryNameKR => 'Korea Selatan';
+
+  @override
+  String get countryNameTR => 'Turki';
 }

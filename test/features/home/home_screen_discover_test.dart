@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lifeos/application/sources/health_source_connect.dart';
 import 'package:lifeos/domain/discover/discover_lens.dart';
 import 'package:lifeos/features/finance/providers/finance_dashboard_provider.dart';
 import 'package:lifeos/features/health/integrations/health_platform_service.dart';
@@ -15,6 +16,7 @@ import 'package:lifeos/shared/design/app_theme.dart';
 Future<GoRouter> _pumpHome(
   WidgetTester tester, {
   List<Override> extra = const [],
+  bool strip = false,
 }) async {
   tester.view.physicalSize = const Size(900, 3200);
   tester.view.devicePixelRatio = 1;
@@ -22,7 +24,10 @@ Future<GoRouter> _pumpHome(
   final router = GoRouter(
     initialLocation: '/home',
     routes: [
-      GoRoute(path: '/home', builder: (_, _) => const HomeScreen()),
+      GoRoute(
+        path: '/home',
+        builder: (_, _) => HomeScreen(sourceStrip: strip),
+      ),
       GoRoute(
         path: '/chat',
         builder: (_, _) => const Scaffold(key: ValueKey('chat')),
@@ -56,7 +61,68 @@ Future<GoRouter> _pumpHome(
   return router;
 }
 
+final _trConnect = lookupAppLocalizations(const Locale('tr')).healthConnectCta;
+
+/// The old sync's state: connected (no platform call in the test).
+class _Connected extends HealthSyncNotifier {
+  _Connected()
+    : super(HealthPlatformServiceStub(), healthConsented: () => true);
+
+  void connect_() =>
+      state = HealthSyncState(connected: true, syncInProgress: false);
+}
+
+/// A bound connect way that offers the phone's health source.
+class _Offers implements HealthSourceConnect {
+  @override
+  String? get offered => 'healthkit';
+
+  @override
+  dynamic noSuchMethod(Invocation i) => super.noSuchMethod(i);
+}
+
 void main() {
+  group('L2-152: a person the old sync connected', () {
+    late _Connected sync;
+    tearDown(() => HealthSourceConnects.current = null);
+
+    Future<void> pump(
+      WidgetTester t, {
+      required bool strip,
+      bool offers = true,
+    }) async {
+      sync = _Connected();
+      HealthSourceConnects.current = offers ? _Offers() : null;
+      await _pumpHome(
+        t,
+        strip: strip,
+        extra: [healthSyncProvider.overrideWith((ref) => sync)],
+      );
+      sync.connect_();
+      await t.pump(const Duration(milliseconds: 50));
+    }
+
+    testWidgets('switch off: the card hides once connected', (t) async {
+      await pump(t, strip: false);
+      expect(find.byType(HealthConnectCard), findsNothing);
+    });
+
+    testWidgets('switch on and the strip offers the source: the card stays '
+        'and carries the switch to its button', (t) async {
+      await pump(t, strip: true);
+      final card = t.widget<HealthConnectCard>(find.byType(HealthConnectCard));
+      expect(card.sourceStrip, isTrue);
+      // Its button opens the connect screen and says so.
+      expect(find.widgetWithText(FilledButton, _trConnect), findsOneWidget);
+    });
+
+    testWidgets('switch on but no source offered: the card hides once '
+        'connected', (t) async {
+      await pump(t, strip: true, offers: false);
+      expect(find.byType(HealthConnectCard), findsNothing);
+    });
+  });
+
   testWidgets('HomeScreen: 5 alan satırı, anahtarlar ayrı; elle girdi yok', (
     tester,
   ) async {

@@ -17151,6 +17151,143 @@ class AppLocalizationsJa extends AppLocalizations {
   String get imageTextUse => 'このテキストを使う';
 
   @override
+  String get srcImportTitle => 'ほかのアプリから取り込む';
+
+  @override
+  String get srcImportAsk => 'このファイルはどのアプリのものですか？';
+
+  @override
+  String get srcImportAskOther => 'どれでもない';
+
+  @override
+  String get srcImportHabits => 'それぞれの習慣はどのルーティンですか？ルーティンを選ばなかった習慣は取り込みません。';
+
+  @override
+  String get srcImportMoods => 'それぞれのラベルはどの気分ですか？気分を選ばなかったラベルは取り込みません。';
+
+  @override
+  String get srcImportSkip => '取り込まない';
+
+  @override
+  String get srcImportShowPreview => 'プレビューを表示';
+
+  @override
+  String get srcImportPreviewNote => 'あなたが「はい」と言うまで何も保存しません。';
+
+  @override
+  String srcImportToAdd(int count) {
+    return '追加: $count';
+  }
+
+  @override
+  String srcImportKnown(int count) {
+    return 'すでにある: $count';
+  }
+
+  @override
+  String srcImportMaybe(int count) {
+    return 'すでにあるかもしれないのでそのまま: $count';
+  }
+
+  @override
+  String srcImportAttachments(int count) {
+    return '添付は数えただけで取り込みません: $count';
+  }
+
+  @override
+  String srcImportRefused(int count) {
+    return '取り込まない行: $count';
+  }
+
+  @override
+  String srcImportSave(int count) {
+    return 'はい、保存する（$count）';
+  }
+
+  @override
+  String get srcImportNothingNew => '新しく追加するものはありません。';
+
+  @override
+  String srcImportSaved(int count) {
+    return '保存しました: $count';
+  }
+
+  @override
+  String get srcImportUndo => 'この取り込みをすべて元に戻す';
+
+  @override
+  String srcImportUndone(int count) {
+    return '元に戻しました: $count';
+  }
+
+  @override
+  String srcImportKeptChanged(int count) {
+    return '取り込み後に変更されたので残しました: $count';
+  }
+
+  @override
+  String get srcImportOtherOwner => 'アカウントが変わりました。何も保存していません。';
+
+  @override
+  String get srcImportFileError => 'このファイルを読めませんでした。何も保存していません。';
+
+  @override
+  String get srcImportTooLarge => 'このファイルは大きすぎて取り込めません。何も保存していません。';
+
+  @override
+  String get srcImportReasonDate => '日付が読めない';
+
+  @override
+  String get srcImportReasonMood => '不明な気分';
+
+  @override
+  String get srcImportReasonValue => '不明な値';
+
+  @override
+  String get srcImportReasonPeriod => '取り込める範囲外の日付';
+
+  @override
+  String get srcImportReasonNoTarget => '保存先がない（ルーティン未選択、または文章なし）';
+
+  @override
+  String get srcImportReasonEarlierMood => '同じ日の前の気分';
+
+  @override
+  String get srcImportReasonNotMarked => 'あなたではなくアプリが記入';
+
+  @override
+  String get srcImportReasonMissed => '未達成として記録';
+
+  @override
+  String get srcImportReasonOther => '読める形式ではない';
+
+  @override
+  String get srcImportReasonSameDay => '同じ日のもう一つの記録';
+
+  @override
+  String srcImportNotSaved(int count) {
+    return '保存されなかった件数: $count';
+  }
+
+  @override
+  String get srcImportSaveStopped =>
+      'エラーで保存が止まりました。保存済みのものは残ります。ファイルをもう一度開くと確認できます。';
+
+  @override
+  String get srcImportUndoStopped => 'エラーで取り消しが止まりました。もう一度お試しください。';
+
+  @override
+  String get srcImportUndoOtherOwner => 'アカウントが変わりました。何も取り消されていません。';
+
+  @override
+  String get srcImportNothingUndone => '取り消すものはありませんでした。';
+
+  @override
+  String srcImportUndoOpen(int count) {
+    return 'まだ取り消されていない件数: $count。もう一度取り消してください。';
+  }
+
+  @override
   String get affordTitle => 'これを買う余裕はある？';
 
   @override
@@ -17814,4 +17951,103 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get correctionLearnWords => 'このルールは、これらの言葉をすべて含む記録に使われます（外す言葉はタップ）:';
+
+  @override
+  String get countryNameAT => 'オーストリア';
+
+  @override
+  String get countryNameBE => 'ベルギー';
+
+  @override
+  String get countryNameBG => 'ブルガリア';
+
+  @override
+  String get countryNameHR => 'クロアチア';
+
+  @override
+  String get countryNameCY => 'キプロス';
+
+  @override
+  String get countryNameCZ => 'チェコ';
+
+  @override
+  String get countryNameDK => 'デンマーク';
+
+  @override
+  String get countryNameEE => 'エストニア';
+
+  @override
+  String get countryNameFI => 'フィンランド';
+
+  @override
+  String get countryNameFR => 'フランス';
+
+  @override
+  String get countryNameDE => 'ドイツ';
+
+  @override
+  String get countryNameGR => 'ギリシャ';
+
+  @override
+  String get countryNameHU => 'ハンガリー';
+
+  @override
+  String get countryNameIE => 'アイルランド';
+
+  @override
+  String get countryNameIT => 'イタリア';
+
+  @override
+  String get countryNameLV => 'ラトビア';
+
+  @override
+  String get countryNameLT => 'リトアニア';
+
+  @override
+  String get countryNameLU => 'ルクセンブルク';
+
+  @override
+  String get countryNameMT => 'マルタ';
+
+  @override
+  String get countryNameNL => 'オランダ';
+
+  @override
+  String get countryNamePL => 'ポーランド';
+
+  @override
+  String get countryNamePT => 'ポルトガル';
+
+  @override
+  String get countryNameRO => 'ルーマニア';
+
+  @override
+  String get countryNameSK => 'スロバキア';
+
+  @override
+  String get countryNameSI => 'スロベニア';
+
+  @override
+  String get countryNameES => 'スペイン';
+
+  @override
+  String get countryNameSE => 'スウェーデン';
+
+  @override
+  String get countryNameUS => 'アメリカ合衆国';
+
+  @override
+  String get countryNameGB => 'イギリス';
+
+  @override
+  String get countryNameBR => 'ブラジル';
+
+  @override
+  String get countryNameJP => '日本';
+
+  @override
+  String get countryNameKR => '韓国';
+
+  @override
+  String get countryNameTR => 'トルコ';
 }
