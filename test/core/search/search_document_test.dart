@@ -113,6 +113,21 @@ void main() {
       }
     });
 
+    test('the progress of a goal and the total of a portfolio day are '
+        'found by their number', () {
+      final progress = record('measurement', {'progressPercent': 42});
+      final total = record('asset', {
+        'assetClass': 'snapshot',
+        'totalValue': 15250.5,
+      });
+      expect(buildSearchDocument(progress, _h)!.body, contains('42'));
+      expect(buildSearchDocument(total, _f)!.body, contains('15250.5'));
+      expect(
+        buildSearchDocument(progress, _h)!.parts,
+        contains((field: 'progressPercent', value: '42')),
+      );
+    });
+
     test('a plan of the health module is health', () {
       final plan = record('intent', {
         'moduleType': 'health',

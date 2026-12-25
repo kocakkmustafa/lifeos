@@ -136,6 +136,8 @@ const List<String> kSearchNumberFields = [
   'durationMinutes',
   'odometerKm',
   'mileageKm',
+  'progressPercent',
+  'totalValue',
 ];
 
 const Set<String> _eventMoney = {

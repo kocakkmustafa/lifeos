@@ -78,6 +78,7 @@ const Map<String, String> kSearchFieldUnits = {
   'durationMinutes': 'min',
   'odometerKm': 'km',
   'mileageKm': 'km',
+  'progressPercent': '%',
 };
 
 /// Units written the same in every language of the app.
