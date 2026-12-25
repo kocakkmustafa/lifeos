@@ -479,7 +479,8 @@ class McpConnectService {
     if (owner == null) return Future.value(0);
     // One send at a time per account; another account's own goes on.
     return _sending[owner] ??= _sendPending(owner).whenComplete(() {
-      _sending.remove(owner);
+      // In memory only; nothing of it is stored.
+      _sending.removeWhere((key, _) => key == owner);
     });
   }
 
