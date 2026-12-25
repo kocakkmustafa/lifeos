@@ -164,6 +164,18 @@ void main() {
     expect((await h.db.select(h.db.writeJournals).get()).length, journals + 1);
     // ...and keeps what the first tap changed (a withdrawal still finds it).
     expect((await learning().rules(a)).single.changed, hasLength(1));
+    // A run cut before its list was kept: the next tap finds the change again
+    // under the rule's key and writes nothing new.
+    await CorrectionLearningPorts.store!.put(kept.copyWith(changed: const []));
+    final resumed = await l.always(
+      p,
+      ownerRefNow: a,
+      keep: {keep.recordId},
+      now: h.now,
+    );
+    expect(resumed.changed, [keep.recordId]);
+    expect((await learning().rules(a)).single.changed, kept.changed);
+    expect((await h.db.select(h.db.writeJournals).get()).length, journals + 1);
 
     // A preview not made here cannot reach another kind's record or one the
     // words do not meet.

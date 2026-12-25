@@ -256,7 +256,7 @@ class CorrectionLearning {
     required Set<String> keep,
     required DateTime now,
   }) async {
-    final rule = p.rule;
+    var rule = p.rule;
     if (ownerRefNow != rule.ownerRef || _activeOwner() != rule.ownerRef) {
       return const CorrectionLearnResult(CorrectionLearnStatus.foreignOwner);
     }
@@ -289,6 +289,8 @@ class CorrectionLearning {
         rule: existing.single,
       );
     }
+    // A stored rule wins over the preview's copy (its value is what holds).
+    if (existing.isNotEmpty) rule = existing.single;
     final journal = [...?existing.firstOrNull?.changed];
     final done = {for (final c in journal) c.split('|').first};
     if (existing.isEmpty) await store.put(rule);
@@ -306,7 +308,9 @@ class CorrectionLearning {
       if (r == null ||
           f == null ||
           !_learnable(f) ||
-          !_same(f.value, row.from) ||
+          // Already at the rule's value: a cut run wrote it; asked again under
+          // the rule's key it answers that write, so its id is kept.
+          !(_same(f.value, row.from) || _same(f.value, rule.value)) ||
           !_fits(f.value, rule.value) ||
           !rule.meets(r.kindId, wordsOf(r))) {
         left.add(id);
@@ -326,7 +330,7 @@ class CorrectionLearning {
         left.add(id);
       }
     }
-    final kept = (existing.firstOrNull ?? rule).copyWith(changed: journal);
+    final kept = rule.copyWith(changed: journal);
     await store.put(kept);
     return CorrectionLearnResult(
       CorrectionLearnStatus.learned,

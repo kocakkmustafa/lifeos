@@ -469,7 +469,6 @@ const List<String> _personalMetaParts = [
   'assistant_memory_allowed',
   ..._kDecisionMetaNames,
   'import_undo',
-  'correction_rules',
   'app_meta_personal#other',
 ];
 
@@ -1327,13 +1326,6 @@ const List<LegacyKindEntry> _kLegacyMapTail = [
     'import_undo',
     'undo plans of import runs (journal ids, kinds, days); a decision of '
         'the person',
-    _scope,
-  ),
-  LegacyKindEntry.protect(
-    _s,
-    'correction_rules',
-    'rules the person chose to learn from a correction (kind, field, value, '
-        'words); a decision of the person',
     _scope,
   ),
   LegacyKindEntry.protect(
