@@ -12037,6 +12037,7 @@ class AppLocalizationsTr extends AppLocalizations {
       count,
       locale: localeName,
       other: 'Planlanması gerekebilecek $count koruyucu taramanız var.',
+      one: 'Planlanması gerekebilecek 1 koruyucu taramanız var.',
     );
     return '$_temp0';
   }
@@ -12715,6 +12716,7 @@ class AppLocalizationsTr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count varlık',
+      one: '1 varlık',
     );
     return '$_temp0';
   }
@@ -12725,6 +12727,7 @@ class AppLocalizationsTr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count vadesi geldi',
+      one: '1 vadesi geldi',
     );
     return '$_temp0';
   }
@@ -12859,6 +12862,7 @@ class AppLocalizationsTr extends AppLocalizations {
       days,
       locale: localeName,
       other: '$days gün içinde',
+      one: '1 gün içinde',
     );
     return '$_temp0';
   }
@@ -12869,6 +12873,7 @@ class AppLocalizationsTr extends AppLocalizations {
       km,
       locale: localeName,
       other: '$km km kaldı',
+      one: '1 km kaldı',
     );
     return '$_temp0';
   }
@@ -13310,6 +13315,7 @@ class AppLocalizationsTr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count ders',
+      one: '1 ders',
     );
     return '$_temp0';
   }
@@ -13320,6 +13326,7 @@ class AppLocalizationsTr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count rutin',
+      one: '1 rutin',
     );
     return '$_temp0';
   }
@@ -13330,6 +13337,7 @@ class AppLocalizationsTr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count antrenman',
+      one: '1 antrenman',
     );
     return '$_temp0';
   }
@@ -14547,10 +14555,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get nehirSaySomething => 'Şunu söyleyebilirsin:';
 
   @override
-  String get nehirExample1 => 'Yarın doktor randevum var';
+  String get nehirExample1 => 'I have a doctor appointment tomorrow';
 
   @override
-  String get nehirExample2 => 'Önümüzdeki 14 günde faturalarım?';
+  String get nehirExample2 => 'My bills in the next 14 days?';
 
   @override
   String get nehirExample3 => 'Garantisi yaklaşan cihazım var mı?';
@@ -15328,10 +15336,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get chatKindRecord => 'kayıt';
 
   @override
-  String get chatExampleWater => '500 ml su içtim';
+  String get chatExampleWater => 'drank 500 ml water';
 
   @override
-  String get chatExampleSleep => '7 saat uyudum';
+  String get chatExampleSleep => 'slept 7 hours';
 
   @override
   String get chatExampleExpense => '120 TL market';
@@ -15340,7 +15348,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get chatExampleIncome => '3000 TL maaş';
 
   @override
-  String get chatExampleMood => 'ruh halim 4';
+  String get chatExampleMood => 'mood 4';
 
   @override
   String chatAskAmount(String names, String example) {

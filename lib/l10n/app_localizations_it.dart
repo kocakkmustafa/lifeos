@@ -149,193 +149,194 @@ class AppLocalizationsIt extends AppLocalizations {
       'Riserva un blocco di concentrazione adatto alla tua giornata.';
 
   @override
-  String get rutinStringsRoutinesTitle => 'My routines';
+  String get rutinStringsRoutinesTitle => 'Le mie routine';
 
   @override
   String get rutinStringsRoutineScreenTitle => 'Routine';
 
   @override
-  String get rutinStringsRoutinesTodayLabel => 'Today';
+  String get rutinStringsRoutinesTodayLabel => 'Oggi';
 
   @override
-  String get rutinStringsRoutinesTodayCaption => 'routines completed';
+  String get rutinStringsRoutinesTodayCaption => 'routine completate';
 
   @override
-  String get rutinStringsRoutinesTodayNoRoutine => 'No routines for today';
+  String get rutinStringsRoutinesTodayNoRoutine => 'Nessuna routine per oggi';
 
   @override
-  String get rutinStringsRoutineDoneToday => 'Done today';
+  String get rutinStringsRoutineDoneToday => 'Fatta oggi';
 
   @override
-  String get rutinStringsRoutineWaitingToday => 'Waiting today';
+  String get rutinStringsRoutineWaitingToday => 'In attesa oggi';
 
   @override
   String rutinStringsRoutineLast7(String pct) {
-    return 'last 7 days $pct';
+    return 'ultimi 7 giorni $pct';
   }
 
   @override
-  String get rutinStringsRoutineMarkDone => 'Complete today';
+  String get rutinStringsRoutineMarkDone => 'Completa oggi';
 
   @override
   String rutinStringsRoutineMarkDoneFor(String name) {
-    return 'Complete $name today';
+    return 'Completa $name oggi';
   }
 
   @override
-  String get rutinStringsRoutineMarkedDone => 'Completed';
+  String get rutinStringsRoutineMarkedDone => 'Completata';
 
   @override
-  String get rutinStringsRoutinesInsightsLink => 'Routine insights';
+  String get rutinStringsRoutinesInsightsLink => 'Analisi delle routine';
 
   @override
-  String get rutinStringsRoutinesEmptyTitle => 'No routines yet';
+  String get rutinStringsRoutinesEmptyTitle => 'Ancora nessuna routine';
 
   @override
   String get rutinStringsRoutinesEmptyBody =>
-      'You have no saved routines. They will be listed here once they exist.';
+      'Non hai routine salvate. Compariranno qui appena esisteranno.';
 
   @override
-  String get rutinStringsRoutinesCountSuffix => 'routines';
+  String get rutinStringsRoutinesCountSuffix => 'routine';
 
   @override
-  String get rutinStringsInsightsTitle => 'Routine insights';
+  String get rutinStringsInsightsTitle => 'Analisi delle routine';
 
   @override
-  String get rutinStringsInsightsConsistency => 'Consistency';
+  String get rutinStringsInsightsConsistency => 'Costanza';
 
   @override
   String get rutinStringsInsightsConsistencyCaption =>
-      'last 30 days, average per routine';
+      'ultimi 30 giorni, media per routine';
 
   @override
-  String get rutinStringsInsightsStatActive => 'Active routines';
+  String get rutinStringsInsightsStatActive => 'Routine attive';
 
   @override
-  String get rutinStringsInsightsStatLast30 => 'Last 30 days';
+  String get rutinStringsInsightsStatLast30 => 'Ultimi 30 giorni';
 
   @override
-  String get rutinStringsInsightsStatTotal => 'Total';
+  String get rutinStringsInsightsStatTotal => 'Totale';
 
   @override
   String rutinStringsInsightTop(String name, int n) {
-    return 'Your most completed routine in the last 30 days: $name ($n days).';
+    return 'La tua routine completata più volte negli ultimi 30 giorni: $name ($n giorni).';
   }
 
   @override
   String rutinStringsInsightWeekday(String day) {
-    return 'Your strongest weekday: $day.';
+    return 'Il tuo giorno della settimana migliore: $day.';
   }
 
   @override
-  String get rutinStringsInsightsModulesTitle => 'By area';
+  String get rutinStringsInsightsModulesTitle => 'Per area';
 
   @override
   String rutinStringsInsightsModuleValue(int count, String pct) {
-    return '$count completions · $pct';
+    return '$count completamenti · $pct';
   }
 
   @override
-  String get rutinStringsInsightsHealthTitle => 'Health data';
+  String get rutinStringsInsightsHealthTitle => 'Dati sulla salute';
 
   @override
-  String get rutinStringsRoutineStreakCaption => 'day streak';
+  String get rutinStringsRoutineStreakCaption => 'giorni di fila';
 
   @override
-  String get rutinStringsRoutineLongest => 'Longest';
+  String get rutinStringsRoutineLongest => 'Più lunga';
 
   @override
-  String get rutinStringsRoutineStrength => 'Habit strength';
+  String get rutinStringsRoutineStrength => 'Forza dell’abitudine';
 
   @override
-  String get rutinStringsRoutineLast30 => 'Last 30 days';
+  String get rutinStringsRoutineLast30 => 'Ultimi 30 giorni';
 
   @override
   String rutinStringsRoutineDaysShort(int n) {
-    return '$n d';
+    return '$n g';
   }
 
   @override
   String get rutinStringsRoutineFreezeNote =>
-      'A grace day was used; the streak continues.';
+      'È stato usato un giorno di tolleranza; la serie continua.';
 
   @override
-  String get rutinStringsRoutineTodayTitle => 'Today';
+  String get rutinStringsRoutineTodayTitle => 'Oggi';
 
   @override
-  String get rutinStringsRoutineDetailsTitle => 'Details';
+  String get rutinStringsRoutineDetailsTitle => 'Dettagli';
 
   @override
   String get rutinStringsRoutineKvArea => 'Area';
 
   @override
-  String get rutinStringsRoutineKvFrequency => 'Frequency';
+  String get rutinStringsRoutineKvFrequency => 'Frequenza';
 
   @override
-  String get rutinStringsRoutineKvStreakType => 'Streak type';
+  String get rutinStringsRoutineKvStreakType => 'Tipo di serie';
 
   @override
-  String get rutinStringsRoutineKvCritical => 'Important';
+  String get rutinStringsRoutineKvCritical => 'Importante';
 
   @override
-  String get rutinStringsRoutineKvReminder => 'Reminder';
+  String get rutinStringsRoutineKvReminder => 'Promemoria';
 
   @override
-  String get rutinStringsRoutineKvTracking => 'Tracking';
+  String get rutinStringsRoutineKvTracking => 'Monitoraggio';
 
   @override
-  String get rutinStringsRoutineKvIdentity => 'Identity statement';
+  String get rutinStringsRoutineKvIdentity => 'Frase di identità';
 
   @override
-  String get rutinStringsRoutineKvTemplate => 'Template source';
+  String get rutinStringsRoutineKvTemplate => 'Origine del modello';
 
   @override
-  String get rutinStringsRoutineYes => 'Yes';
+  String get rutinStringsRoutineYes => 'Sì';
 
   @override
-  String get rutinStringsHeatmapTitle => 'Last 12 weeks';
+  String get rutinStringsHeatmapTitle => 'Ultime 12 settimane';
 
   @override
-  String get rutinStringsHeatmapLegendDone => 'Done';
+  String get rutinStringsHeatmapLegendDone => 'Fatto';
 
   @override
-  String get rutinStringsHeatmapLegendSkipped => 'Skipped';
+  String get rutinStringsHeatmapLegendSkipped => 'Saltato';
 
   @override
-  String get rutinStringsHeatmapLegendNone => 'No record';
+  String get rutinStringsHeatmapLegendNone => 'Nessun dato';
 
   @override
   String rutinStringsHeatmapSummary(int done, int skipped) {
-    return 'In the last 12 weeks: $done days done, $skipped skipped.';
+    return 'Nelle ultime 12 settimane: $done giorni fatti, $skipped saltati.';
   }
 
   @override
-  String get rutinStringsHeatmapStateDone => 'done';
+  String get rutinStringsHeatmapStateDone => 'fatto';
 
   @override
-  String get rutinStringsHeatmapStateSkipped => 'skipped';
+  String get rutinStringsHeatmapStateSkipped => 'saltato';
 
   @override
-  String get rutinStringsHeatmapStateNone => 'no record';
+  String get rutinStringsHeatmapStateNone => 'nessun dato';
 
   @override
-  String get rutinStringsWeeklyTitle => 'Weekly completion';
+  String get rutinStringsWeeklyTitle => 'Completamento settimanale';
 
   @override
   String rutinStringsWeeklyChartLabel(String list) {
-    return 'Days done per week: $list';
+    return 'Giorni fatti per settimana: $list';
   }
 
   @override
   String rutinStringsWeeklySummary(int total, int best) {
-    return '$total days done in 12 weeks. Best week: $best days.';
+    return '$total giorni fatti in 12 settimane. Settimana migliore: $best giorni.';
   }
 
   @override
-  String get rutinStringsWeeklyEmpty => 'No completed days in this period.';
+  String get rutinStringsWeeklyEmpty =>
+      'Nessun giorno completato in questo periodo.';
 
   @override
-  String get rutinStringsRoutineNotesTitle => 'Notes';
+  String get rutinStringsRoutineNotesTitle => 'Note';
 
   @override
   String get routinesSuggestFinanceWeeklyHeadline =>
@@ -649,37 +650,38 @@ class AppLocalizationsIt extends AppLocalizations {
   String get brainInsightConfUncertain => 'Incerto';
 
   @override
-  String get periodSummaryTitle => 'Period summary';
+  String get periodSummaryTitle => 'Riepilogo del periodo';
 
   @override
   String get periodSummaryComputedNote =>
-      'Calculated on this device from your records.';
+      'Calcolato su questo dispositivo a partire dai tuoi dati registrati.';
 
   @override
-  String get periodSummaryWeek => 'This week';
+  String get periodSummaryWeek => 'Questa settimana';
 
   @override
-  String get periodSummaryMonth => 'This month';
+  String get periodSummaryMonth => 'Questo mese';
 
   @override
   String get periodSummaryWeekSoFar =>
-      'This week so far, compared with the same part of last week.';
+      'Questa settimana finora, confrontata con la stessa parte della settimana scorsa.';
 
   @override
   String get periodSummaryMonthSoFar =>
-      'This month so far, compared with the same part of last month.';
+      'Questo mese finora, confrontato con la stessa parte del mese scorso.';
 
   @override
   String get periodSummaryEmpty =>
-      'No records in this area for this period yet.';
+      'Ancora nessuna registrazione in quest’area per questo periodo.';
 
   @override
   String periodSummaryRecords(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count records',
-      one: '1 record',
+      other: '$count registrazioni',
+      many: '$count registrazioni',
+      one: '$count registrazione',
     );
     return '$_temp0';
   }
@@ -689,20 +691,21 @@ class AppLocalizationsIt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'on $count days',
-      one: 'on 1 day',
+      other: 'in $count giorni',
+      many: 'in $count giorni',
+      one: 'in $count giorno',
     );
     return '$_temp0';
   }
 
   @override
   String periodSummaryMean(String mean, String min, String max) {
-    return 'Average $mean (lowest $min, highest $max)';
+    return 'Media $mean (minimo $min, massimo $max)';
   }
 
   @override
   String periodSummarySingleValue(String value) {
-    return 'One value: $value';
+    return 'Un solo valore: $value';
   }
 
   @override
@@ -710,49 +713,52 @@ class AppLocalizationsIt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count entries marked as did not happen, counted as 0',
-      one: '1 entry marked as did not happen, counted as 0',
+      other: '$count voci segnate come non avvenute, contate come 0',
+      many: '$count voci segnate come non avvenute, contate come 0',
+      one: '$count voce segnata come non avvenuta, contata come 0',
     );
     return '$_temp0';
   }
 
   @override
-  String get periodSummaryNoneThisPeriod => 'No records this period';
+  String get periodSummaryNoneThisPeriod =>
+      'Nessuna registrazione in questo periodo';
 
   @override
   String periodSummaryPrevious(String records) {
-    return 'Previous period: $records';
+    return 'Periodo precedente: $records';
   }
 
   @override
   String get periodSummaryNoPrevious =>
-      'No records in the previous period, so no comparison.';
+      'Nessuna registrazione nel periodo precedente, quindi nessun confronto.';
 
   @override
   String periodSummaryMeanChange(String delta) {
-    return 'Average change: $delta';
+    return 'Variazione della media: $delta';
   }
 
   @override
-  String get periodSummaryMeanSame => 'Average unchanged';
+  String get periodSummaryMeanSame => 'Media invariata';
 
   @override
   String get periodSummaryMeanTooLittle =>
-      'Too few values to compare averages.';
+      'Troppi pochi valori per confrontare le medie.';
 
   @override
   String get periodSummaryMeanNotComparable =>
-      'Averages could not be compared.';
+      'Non è stato possibile confrontare le medie.';
 
   @override
   String periodSummarySources(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count records',
-      one: '1 record',
+      other: '$count registrazioni',
+      many: '$count registrazioni',
+      one: '$count registrazione',
     );
-    return 'Sources: $_temp0';
+    return 'Fonti: $_temp0';
   }
 
   @override
@@ -760,21 +766,22 @@ class AppLocalizationsIt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count more records not listed',
-      one: '1 more record not listed',
+      other: '$count altre registrazioni non elencate',
+      many: '$count altre registrazioni non elencate',
+      one: '$count altra registrazione non elencata',
     );
     return '$_temp0';
   }
 
   @override
-  String get periodSummarySourceAbsent => 'did not happen';
+  String get periodSummarySourceAbsent => 'non è avvenuto';
 
   @override
   String get periodSummaryHiddenNote =>
-      'Areas whose category is turned off in memory settings are not shown here.';
+      'Le aree la cui categoria è disattivata nelle impostazioni della memoria non vengono mostrate qui.';
 
   @override
-  String get periodSummaryNearZero => 'almost 0';
+  String get periodSummaryNearZero => 'quasi 0';
 
   @override
   String brainInsightConfDays(Object n) {
@@ -1663,11 +1670,11 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String saglikDetayStringsBloodLastTest(String date) {
-    return 'Latest test · $date';
+    return 'Ultimo test · $date';
   }
 
   @override
-  String get saglikDetayStringsBloodValuesWord => 'values';
+  String get saglikDetayStringsBloodValuesWord => 'valori';
 
   @override
   String saglikDetayStringsBloodReference(
@@ -1675,72 +1682,73 @@ class AppLocalizationsIt extends AppLocalizations {
     String high,
     String unit,
   ) {
-    return 'reference $low–$high $unit';
+    return 'riferimento $low–$high $unit';
   }
 
   @override
-  String get saglikDetayStringsThisValue => 'This value';
+  String get saglikDetayStringsThisValue => 'Questo valore';
 
   @override
-  String get saglikDetayStringsConsultTag => 'Talk to a doctor';
+  String get saglikDetayStringsConsultTag => 'Parla con un medico';
 
   @override
-  String get saglikDetayStringsRecoveryToday => 'Recovery · today';
+  String get saglikDetayStringsRecoveryToday => 'Recupero · oggi';
 
   @override
-  String get saglikDetayStringsFactors => 'Factors';
+  String get saglikDetayStringsFactors => 'Fattori';
 
   @override
   String get saglikDetayStringsRecoveryEmptyBody =>
-      'Recovery appears here once sleep, HRV or heart-rate data is available.';
+      'Il recupero compare qui appena sono disponibili dati su sonno, HRV o frequenza cardiaca.';
 
   @override
-  String get saglikDetayStringsStressDailyEmpty => 'No stress entries yet.';
+  String get saglikDetayStringsStressDailyEmpty =>
+      'Ancora nessuna voce sullo stress.';
 
   @override
-  String get saglikDetayStringsAnalysisHeroLabel => 'Analysis · latest';
+  String get saglikDetayStringsAnalysisHeroLabel => 'Analisi · ultima';
 
   @override
   String saglikDetayStringsAnalysisHeroCaption(int perf, int def) {
-    return '$perf performance · $def nutrition and metabolic';
+    return '$perf prestazioni · $def alimentazione e metabolismo';
   }
 
   @override
-  String get saglikDetayStringsAnalysisCountWord => 'insights';
+  String get saglikDetayStringsAnalysisCountWord => 'approfondimenti';
 
   @override
-  String get saglikDetayStringsSeverityAlert => 'Alert';
+  String get saglikDetayStringsSeverityAlert => 'Allerta';
 
   @override
-  String get saglikDetayStringsSeverityWarning => 'Attention';
+  String get saglikDetayStringsSeverityWarning => 'Attenzione';
 
   @override
-  String get saglikDetayStringsSeverityNudge => 'Suggestion';
+  String get saglikDetayStringsSeverityNudge => 'Suggerimento';
 
   @override
   String get saglikDetayStringsSeverityInfo => 'Info';
 
   @override
-  String get saglikDetayStringsProgramTrainingTab => 'Training';
+  String get saglikDetayStringsProgramTrainingTab => 'Allenamento';
 
   @override
-  String get saglikDetayStringsProgramNutritionTab => 'Nutrition';
+  String get saglikDetayStringsProgramNutritionTab => 'Alimentazione';
 
   @override
-  String get saglikDetayStringsProgramMedsTab => 'Meds';
+  String get saglikDetayStringsProgramMedsTab => 'Farmaci';
 
   @override
   String get saglikDetayStringsProgramRoutineTab => 'Routine';
 
   @override
   String get saglikDetayStringsProgramReadOnlyNote =>
-      'This screen shows your saved program. Changing it by chat is coming soon.';
+      'Questa schermata mostra il tuo programma salvato. La modifica tramite chat arriverà presto.';
 
   @override
-  String get saglikDetayStringsProgramActive => 'Active';
+  String get saglikDetayStringsProgramActive => 'Attivo';
 
   @override
-  String get saglikDetayStringsProgramPaused => 'Paused';
+  String get saglikDetayStringsProgramPaused => 'In pausa';
 
   @override
   String get brainCycleEdit => 'Modifica';
@@ -2216,65 +2224,65 @@ class AppLocalizationsIt extends AppLocalizations {
   String get educationTaskDetailTodayActivity => 'ATTIVITÀ DI OGGI';
 
   @override
-  String get saglikStringsSleepDetail => 'Sleep details';
+  String get saglikStringsSleepDetail => 'Dettagli del sonno';
 
   @override
-  String get saglikStringsWeek => 'Week';
+  String get saglikStringsWeek => 'Settimana';
 
   @override
-  String get saglikStringsMonth => 'Month';
+  String get saglikStringsMonth => 'Mese';
 
   @override
   String saglikStringsSleepAvgLabel(int days) {
-    return 'Last $days nights · average';
+    return 'Ultime $days notti · media';
   }
 
   @override
-  String get saglikStringsSleepBest => 'Best';
+  String get saglikStringsSleepBest => 'Migliore';
 
   @override
-  String get saglikStringsSleepShortest => 'Shortest';
+  String get saglikStringsSleepShortest => 'Più breve';
 
   @override
   String saglikStringsSleepChartTitle(int days) {
-    return 'Last $days nights';
+    return 'Ultime $days notti';
   }
 
   @override
-  String get saglikStringsSleepTarget7 => 'target 7 h';
+  String get saglikStringsSleepTarget7 => 'obiettivo 7 h';
 
   @override
-  String get saglikStringsLastNight => 'Last night';
+  String get saglikStringsLastNight => 'Ieri notte';
 
   @override
-  String get saglikStringsSleepTotal => 'Time asleep';
+  String get saglikStringsSleepTotal => 'Tempo di sonno';
 
   @override
-  String get saglikStringsSleepInBed => 'In bed';
+  String get saglikStringsSleepInBed => 'A letto';
 
   @override
-  String get saglikStringsSleepAwake => 'Awake';
+  String get saglikStringsSleepAwake => 'Sveglio';
 
   @override
   String saglikStringsLastRecordOf(int day, int month) {
-    return 'Last record · $month/$day';
+    return 'Ultima registrazione · $day/$month';
   }
 
   @override
-  String get saglikStringsSleepEfficiency => 'Efficiency';
+  String get saglikStringsSleepEfficiency => 'Efficienza';
 
   @override
   String get saglikStringsSleepEmpty =>
-      'No sleep records yet. You can tell the chat.';
+      'Ancora nessuna registrazione del sonno. Puoi dirlo alla chat.';
 
   @override
   String saglikStringsSleepInsightBelow(int pct) {
-    return 'Your average sleep this period is $pct% below your target.';
+    return 'Il tuo sonno medio in questo periodo è inferiore del $pct% rispetto al tuo obiettivo.';
   }
 
   @override
   String saglikStringsSleepInsightMeets(int nights) {
-    return 'The average of $nights recorded nights is at or above your target.';
+    return 'La media delle $nights notti registrate è pari o superiore al tuo obiettivo.';
   }
 
   @override
@@ -2284,56 +2292,58 @@ class AppLocalizationsIt extends AppLocalizations {
   String get saglikStringsMinUnit => 'min';
 
   @override
-  String get saglikStringsNoData => 'No data yet.';
+  String get saglikStringsNoData => 'Ancora nessun dato.';
 
   @override
-  String get saglikStringsStressFactors => 'Factors';
+  String get saglikStringsStressFactors => 'Fattori';
 
   @override
   String get saglikStringsStressNoInputsNote =>
-      'The score uses data from your device and records only; missing factors count with a default value.';
+      'Il punteggio usa solo i dati del tuo dispositivo e le tue registrazioni; i fattori mancanti vengono contati con un valore predefinito.';
 
   @override
-  String get saglikStringsMedsTaken => 'Taken';
+  String get saglikStringsMedsTaken => 'Preso';
 
   @override
-  String get saglikStringsMedsPending => 'Pending';
+  String get saglikStringsMedsPending => 'In attesa';
 
   @override
   String get saglikStringsMedsEmpty =>
-      'No medication or supplement plan for today.';
+      'Nessun piano di farmaci o integratori per oggi.';
 
   @override
-  String get saglikStringsMealsEmpty => 'No meal plan for today.';
+  String get saglikStringsMealsEmpty => 'Nessun piano pasti per oggi.';
 
   @override
-  String get saglikStringsWaterToday => 'Water · today';
+  String get saglikStringsWaterToday => 'Acqua · oggi';
 
   @override
-  String get saglikStringsWaterEmpty => 'No water records for today yet.';
+  String get saglikStringsWaterEmpty =>
+      'Ancora nessuna registrazione di acqua per oggi.';
 
   @override
-  String get saglikStringsWaterLogs => 'Today\'s records';
+  String get saglikStringsWaterLogs => 'Registrazioni di oggi';
 
   @override
   String saglikStringsWaterGoal(int ml) {
-    return 'Goal $ml ml';
+    return 'Obiettivo $ml ml';
   }
 
   @override
-  String get saglikStringsWorkoutRest => 'Today is a rest day.';
+  String get saglikStringsWorkoutRest => 'Oggi è un giorno di riposo.';
 
   @override
-  String get saglikStringsProgramToday => 'Today\'s program';
+  String get saglikStringsProgramToday => 'Programma di oggi';
 
   @override
-  String get saglikStringsCardioEmpty => 'No cardio plan for today.';
+  String get saglikStringsCardioEmpty => 'Nessun piano cardio per oggi.';
 
   @override
-  String get saglikStringsStretchEmpty => 'No stretch plan for today.';
+  String get saglikStringsStretchEmpty =>
+      'Nessun piano di stretching per oggi.';
 
   @override
-  String get saglikStringsDone => 'Done';
+  String get saglikStringsDone => 'Fatto';
 
   @override
   String educationTaskDetailHistoryProgress(Object percent, Object minutes) {
@@ -3158,119 +3168,119 @@ class AppLocalizationsIt extends AppLocalizations {
   String get healthReadinessLabel => 'PRONTEZZA';
 
   @override
-  String get healthStringsHealthTitle => 'Health';
+  String get healthStringsHealthTitle => 'Salute';
 
   @override
-  String get healthStringsHealthReadiness => 'Readiness · today';
+  String get healthStringsHealthReadiness => 'Prontezza · oggi';
 
   @override
   String get healthStringsHealthOutOf100 => '/ 100';
 
   @override
   String healthStringsHealthConfidence(int pct) {
-    return 'Confidence $pct%';
+    return 'Affidabilità $pct%';
   }
 
   @override
   String get healthStringsHealthNoScore =>
-      'No score yet. It is calculated as data builds up.';
+      'Ancora nessun punteggio. Viene calcolato man mano che si accumulano i dati.';
 
   @override
-  String get healthStringsAreaTraining => 'Training';
+  String get healthStringsAreaTraining => 'Allenamento';
 
   @override
-  String get healthStringsAreaTrainingSub => 'Sessions and body composition';
+  String get healthStringsAreaTrainingSub => 'Sessioni e composizione corporea';
 
   @override
-  String get healthStringsAreaNutrition => 'Nutrition';
+  String get healthStringsAreaNutrition => 'Alimentazione';
 
   @override
-  String get healthStringsAreaNutritionSub => 'Meals and macros';
+  String get healthStringsAreaNutritionSub => 'Pasti e macro';
 
   @override
-  String get healthStringsAreaHydration => 'Hydration';
+  String get healthStringsAreaHydration => 'Idratazione';
 
   @override
-  String get healthStringsAreaHydrationSub => 'Today\'s water and target';
+  String get healthStringsAreaHydrationSub => 'Acqua di oggi e obiettivo';
 
   @override
-  String get healthStringsAreaSleep => 'Sleep';
+  String get healthStringsAreaSleep => 'Sonno';
 
   @override
-  String get healthStringsAreaSleepSub => 'Duration and regularity';
+  String get healthStringsAreaSleepSub => 'Durata e regolarità';
 
   @override
-  String get healthStringsAreaMeds => 'Medications';
+  String get healthStringsAreaMeds => 'Farmaci';
 
   @override
-  String get healthStringsAreaMedsSub => 'Today\'s schedule';
+  String get healthStringsAreaMedsSub => 'Programma di oggi';
 
   @override
-  String get healthStringsAreaBiology => 'Biology and vitals';
+  String get healthStringsAreaBiology => 'Biologia e parametri vitali';
 
   @override
   String get healthStringsAreaBiologySub =>
-      'Heart rate, blood pressure, oxygen';
+      'Frequenza cardiaca, pressione, ossigeno';
 
   @override
-  String get healthStringsAreaBloodwork => 'Bloodwork';
+  String get healthStringsAreaBloodwork => 'Esami del sangue';
 
   @override
-  String get healthStringsAreaBloodworkSub => 'Markers and panels';
+  String get healthStringsAreaBloodworkSub => 'Marcatori e pannelli';
 
   @override
-  String get healthStringsAreaBody => 'Body measurements';
+  String get healthStringsAreaBody => 'Misure corporee';
 
   @override
-  String get healthStringsAreaBodySub => 'Weight, fat, circumferences';
+  String get healthStringsAreaBodySub => 'Peso, grasso, circonferenze';
 
   @override
-  String get healthStringsAreaStress => 'Stress and mind';
+  String get healthStringsAreaStress => 'Stress e mente';
 
   @override
-  String get healthStringsAreaStressSub => 'Stress level and breathing';
+  String get healthStringsAreaStressSub => 'Livello di stress e respirazione';
 
   @override
-  String get healthStringsAreaChronic => 'Chronic care';
+  String get healthStringsAreaChronic => 'Cura cronica';
 
   @override
   String get healthStringsAreaChronicSub =>
-      'Meds, measurements and labs in one place';
+      'Farmaci, misurazioni ed esami in un unico posto';
 
   @override
-  String get healthStringsAreaTimeline => 'Timeline';
+  String get healthStringsAreaTimeline => 'Cronologia';
 
   @override
-  String get healthStringsAreaTimelineSub => 'Flow of health events';
+  String get healthStringsAreaTimelineSub => 'Flusso degli eventi di salute';
 
   @override
-  String get healthStringsAreaHealthAnalytics => 'Health analytics';
+  String get healthStringsAreaHealthAnalytics => 'Analisi della salute';
 
   @override
   String get healthStringsAreaHealthAnalyticsSub =>
-      'Trends and detailed analysis';
+      'Tendenze e analisi dettagliata';
 
   @override
   String healthStringsSessionsValue(int n) {
-    return '$n sessions';
+    return '$n sessioni';
   }
 
   @override
   String healthStringsActiveMedsValue(int n) {
-    return '$n active';
+    return '$n attivi';
   }
 
   @override
-  String get healthStringsLoading => 'Loading';
+  String get healthStringsLoading => 'Caricamento';
 
   @override
-  String get healthStringsLoadError => 'Could not load data.';
+  String get healthStringsLoadError => 'Impossibile caricare i dati.';
 
   @override
-  String get healthStringsSeeAll => 'All measurements';
+  String get healthStringsSeeAll => 'Tutte le misurazioni';
 
   @override
-  String get healthStringsBloodworkLink => 'Bloodwork';
+  String get healthStringsBloodworkLink => 'Esami del sangue';
 
   @override
   String get healthMetricMovement => 'Movimento';
@@ -3676,100 +3686,100 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get healthStringsTrainingSessions => 'Recent sessions';
+  String get healthStringsTrainingSessions => 'Sessioni recenti';
 
   @override
-  String get healthStringsTrainingEmpty => 'No training yet.';
+  String get healthStringsTrainingEmpty => 'Ancora nessun allenamento.';
 
   @override
-  String get healthStringsBodyComposition => 'Body composition';
+  String get healthStringsBodyComposition => 'Composizione corporea';
 
   @override
-  String get healthStringsBodyEmpty => 'No body data yet.';
+  String get healthStringsBodyEmpty => 'Ancora nessun dato corporeo.';
 
   @override
-  String get healthStringsNutritionToday => 'Today\'s balance';
+  String get healthStringsNutritionToday => 'Bilancio di oggi';
 
   @override
-  String get healthStringsNutritionEmpty => 'No meals today.';
+  String get healthStringsNutritionEmpty => 'Nessun pasto oggi.';
 
   @override
-  String get healthStringsMeals => 'Meals';
+  String get healthStringsMeals => 'Pasti';
 
   @override
-  String get healthStringsCalories => 'Calories';
+  String get healthStringsCalories => 'Calorie';
 
   @override
-  String get healthStringsProtein => 'Protein';
+  String get healthStringsProtein => 'Proteine';
 
   @override
-  String get healthStringsCarbs => 'Carbs';
+  String get healthStringsCarbs => 'Carboidrati';
 
   @override
-  String get healthStringsFat => 'Fat';
+  String get healthStringsFat => 'Grassi';
 
   @override
   String healthStringsCaloriesOfTarget(int target) {
-    return 'Target $target kcal';
+    return 'Obiettivo $target kcal';
   }
 
   @override
-  String get healthStringsVitals => 'Vitals';
+  String get healthStringsVitals => 'Parametri vitali';
 
   @override
-  String get healthStringsVitalsEmpty => 'No vitals yet.';
+  String get healthStringsVitalsEmpty => 'Ancora nessun parametro vitale.';
 
   @override
-  String get healthStringsMedsToday => 'Today\'s schedule';
+  String get healthStringsMedsToday => 'Programma di oggi';
 
   @override
-  String get healthStringsMedsEmpty => 'No medications today.';
+  String get healthStringsMedsEmpty => 'Nessun farmaco oggi.';
 
   @override
-  String get healthStringsTaken => 'Taken';
+  String get healthStringsTaken => 'Preso';
 
   @override
-  String get healthStringsPending => 'Pending';
+  String get healthStringsPending => 'In attesa';
 
   @override
-  String get healthStringsSupplementStack => 'Supplement stack';
+  String get healthStringsSupplementStack => 'Integratori';
 
   @override
-  String get healthStringsChronicTitle => 'Chronic care';
+  String get healthStringsChronicTitle => 'Cura cronica';
 
   @override
   String get healthStringsChronicIntro =>
-      'Your regular medication, measurement and lab tracking in one screen.';
+      'Il monitoraggio regolare di farmaci, misurazioni ed esami in un’unica schermata.';
 
   @override
-  String get healthStringsBodyTitle => 'Body measurements';
+  String get healthStringsBodyTitle => 'Misure corporee';
 
   @override
-  String get healthStringsBodyRecords => 'Records';
+  String get healthStringsBodyRecords => 'Registrazioni';
 
   @override
-  String get healthStringsBodyNone => 'No measurements yet.';
+  String get healthStringsBodyNone => 'Ancora nessuna misurazione.';
 
   @override
-  String get healthStringsScoreTitle => 'Health score';
+  String get healthStringsScoreTitle => 'Punteggio di salute';
 
   @override
-  String get healthStringsComponents => 'Components';
+  String get healthStringsComponents => 'Componenti';
 
   @override
-  String get healthStringsHowTitle => 'How the score is calculated';
+  String get healthStringsHowTitle => 'Come viene calcolato il punteggio';
 
   @override
   String get healthStringsLowConfidence =>
-      'Confidence is low; the score rests on partial data.';
+      'L’affidabilità è bassa; il punteggio si basa su dati parziali.';
 
   @override
   String get healthStringsPssBody =>
-      'You answer PSS-10 in chat: I ask the 10 questions one by one and show the total for your approval at the end. To start, write \"let\'s do PSS-10\" in chat. This is not a diagnosis or medical interpretation.';
+      'Rispondi al PSS-10 in chat: ti faccio le 10 domande una per una e alla fine ti mostro il totale per la tua approvazione. Per iniziare, scrivi «facciamo il PSS-10» in chat. Questa non è una diagnosi né un’interpretazione medica.';
 
   @override
   String get healthStringsPssSafety =>
-      'If you feel overwhelmed or unsafe, write in chat and we will show support options. In an emergency call your local emergency number.';
+      'Se ti senti sopraffatto o non al sicuro, scrivi in chat e ti mostreremo le opzioni di supporto. In caso di emergenza chiama il numero di emergenza locale.';
 
   @override
   String homeMetricMinutesToday(Object minutes) {
@@ -6259,7 +6269,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get settingsDeleteDialogTitle => 'Elimina account';
 
   @override
-  String get settingsDeleteConfirmWord => 'DELETE';
+  String get settingsDeleteConfirmWord => 'ELIMINA';
 
   @override
   String get settingsDeleteDialogIntro =>
@@ -7484,7 +7494,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get authEmailLabel => 'EMAIL';
 
   @override
-  String get authEmailSampleHint => 'name@example.com';
+  String get authEmailSampleHint => 'nome@example.com';
 
   @override
   String get authPasswordLabel => 'PASSWORD';
@@ -12951,7 +12961,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get assetsFuelEv => 'Elettrico (EV)';
 
   @override
-  String get assetsFuelLpg => 'LPG';
+  String get assetsFuelLpg => 'GPL';
 
   @override
   String get assetsFuelOther => 'Altro';
@@ -15101,183 +15111,187 @@ class AppLocalizationsIt extends AppLocalizations {
   String get lifeStringsSuggestionTag => 'Suggerimento';
 
   @override
-  String get yasamStringsSections => 'Sections';
+  String get yasamStringsSections => 'Sezioni';
 
   @override
-  String get yasamStringsAlignmentBarLabel => 'Today\'s alignment';
+  String get yasamStringsAlignmentBarLabel => 'Allineamento di oggi';
 
   @override
-  String get yasamStringsGoalIntroTitle => 'Goal setting has left the screen';
+  String get yasamStringsGoalIntroTitle =>
+      'L’impostazione degli obiettivi ha lasciato questa schermata';
 
   @override
   String get yasamStringsGoalIntroBody =>
-      'Setting goals by chat is coming soon. For now this screen shows your saved goals.';
+      'L’impostazione degli obiettivi tramite chat arriverà presto. Per ora questa schermata mostra i tuoi obiettivi salvati.';
 
   @override
   String get yasamStringsGoalSafetyNote =>
-      'Setting a goal is not a medical or psychological assessment. If you are thinking of harming yourself, chat points you to a helpline; in an emergency call your local emergency number.';
+      'Fissare un obiettivo non è una valutazione medica o psicologica. Se stai pensando di farti del male, la chat ti indirizza a una linea di aiuto; in caso di emergenza chiama il numero di emergenza locale.';
 
   @override
-  String get yasamStringsGoalsSaved => 'Saved goals';
+  String get yasamStringsGoalsSaved => 'Obiettivi salvati';
 
   @override
-  String get yasamStringsGoalsNoneSaved => 'No saved goals yet.';
+  String get yasamStringsGoalsNoneSaved => 'Ancora nessun obiettivo salvato.';
 
   @override
-  String get yasamStringsHabitsTitle => 'Your habits';
+  String get yasamStringsHabitsTitle => 'Le tue abitudini';
 
   @override
-  String get yasamStringsHabitsEmpty => 'No habits yet.';
+  String get yasamStringsHabitsEmpty => 'Ancora nessuna abitudine.';
 
   @override
   String yasamStringsStreakDays(int n) {
-    return '$n d';
+    return '$n g';
   }
 
   @override
-  String get yasamStringsHabitDoneToday => 'Done today';
+  String get yasamStringsHabitDoneToday => 'Fatta oggi';
 
   @override
-  String get yasamStringsHabitNotYet => 'Not yet today';
+  String get yasamStringsHabitNotYet => 'Non ancora oggi';
 
   @override
   String yasamStringsWeekOf(int w) {
-    return 'Week $w / 12';
+    return 'Settimana $w / 12';
   }
 
   @override
-  String get yasamStringsQpGoals => 'Goals';
+  String get yasamStringsQpGoals => 'Obiettivi';
 
   @override
-  String get yasamStringsQpEmptyBody => 'There is no plan for this quarter.';
+  String get yasamStringsQpEmptyBody =>
+      'Non c’è un piano per questo trimestre.';
 
   @override
-  String get yasamStringsQpTimeline => 'Milestones';
+  String get yasamStringsQpTimeline => 'Traguardi';
 
   @override
-  String get yasamStringsQpNoMilestones => 'No milestones yet.';
+  String get yasamStringsQpNoMilestones => 'Ancora nessun traguardo.';
 
   @override
-  String get benStringsSettingsTitle => 'Me';
+  String get benStringsSettingsTitle => 'Io';
 
   @override
-  String get benStringsForget => 'Forget';
+  String get benStringsForget => 'Dimentica';
 
   @override
-  String get benStringsAddFact => 'Add';
+  String get benStringsAddFact => 'Aggiungi';
 
   @override
-  String get benStringsSelected => 'Selected';
+  String get benStringsSelected => 'Selezionato';
 
   @override
-  String get benStringsProfileSummaryLabel => 'Profile summary';
+  String get benStringsProfileSummaryLabel => 'Riepilogo del profilo';
 
   @override
-  String get benStringsSaving => 'Saving';
+  String get benStringsSaving => 'Salvataggio';
 
   @override
-  String get benStringsPlanSelected => 'selected';
+  String get benStringsPlanSelected => 'selezionato';
 
   @override
-  String get benStringsPlanNotSelected => 'not selected';
+  String get benStringsPlanNotSelected => 'non selezionato';
 
   @override
-  String get benStringsLastBackup => 'Last backup';
+  String get benStringsLastBackup => 'Ultimo backup';
 
   @override
-  String get benStringsNoBackupYet => 'No backup yet';
+  String get benStringsNoBackupYet => 'Ancora nessun backup';
 
   @override
-  String get benStringsOnThisDevice => 'On this device';
+  String get benStringsOnThisDevice => 'Su questo dispositivo';
 
   @override
-  String get benStringsDays7 => '7 days';
+  String get benStringsDays7 => '7 giorni';
 
   @override
-  String get benStringsDays30 => '30 days';
+  String get benStringsDays30 => '30 giorni';
 
   @override
-  String get benStringsArchivedSection => 'Archived';
+  String get benStringsArchivedSection => 'Archiviati';
 
   @override
-  String get benStringsSupportSection => 'Support';
+  String get benStringsSupportSection => 'Supporto';
 
   @override
-  String get benStringsExportSection => 'Export';
+  String get benStringsExportSection => 'Esporta';
 
   @override
-  String get benStringsLogsLevelSection => 'Level';
+  String get benStringsLogsLevelSection => 'Livello';
 
   @override
-  String get benStringsLogsActionsSection => 'Actions';
+  String get benStringsLogsActionsSection => 'Azioni';
 
   @override
-  String get benStringsLogsEntriesSection => 'Entries';
+  String get benStringsLogsEntriesSection => 'Voci';
 
   @override
-  String get yasamStringsGratitudeScreenTitle => 'Gratitude journal';
+  String get yasamStringsGratitudeScreenTitle => 'Diario della gratitudine';
 
   @override
-  String get yasamStringsGratitudeWeekLabel => 'Last 7 days';
+  String get yasamStringsGratitudeWeekLabel => 'Ultimi 7 giorni';
 
   @override
   String yasamStringsGratitudeNoteCount(int n) {
-    return '$n notes';
+    return '$n note';
   }
 
   @override
-  String get yasamStringsGratitudeYesterday => 'Yesterday';
+  String get yasamStringsGratitudeYesterday => 'Ieri';
 
   @override
-  String get yasamStringsGratitudeEmpty => 'No gratitude notes yet.';
+  String get yasamStringsGratitudeEmpty =>
+      'Ancora nessuna nota di gratitudine.';
 
   @override
-  String get yasamStringsMeditationScreenTitle => 'Meditation';
+  String get yasamStringsMeditationScreenTitle => 'Meditazione';
 
   @override
-  String get yasamStringsBreathingScreenTitle => 'Breathing';
+  String get yasamStringsBreathingScreenTitle => 'Respirazione';
 
   @override
-  String get yasamStringsLifestyleActivitiesTitle => 'Lifestyle activities';
+  String get yasamStringsLifestyleActivitiesTitle =>
+      'Attività di stile di vita';
 
   @override
-  String get yasamStringsStatusTodo => 'To do';
+  String get yasamStringsStatusTodo => 'Da fare';
 
   @override
-  String get yasamStringsStatusInProgress => 'In progress';
+  String get yasamStringsStatusInProgress => 'In corso';
 
   @override
-  String get yasamStringsStatusCompleted => 'Done';
+  String get yasamStringsStatusCompleted => 'Completata';
 
   @override
-  String get yasamStringsStatusDropped => 'Dropped';
+  String get yasamStringsStatusDropped => 'Abbandonata';
 
   @override
-  String get yasamStringsJournalNoEntry => 'No entry for today.';
+  String get yasamStringsJournalNoEntry => 'Nessuna voce per oggi.';
 
   @override
-  String get yasamStringsJournalRecent => 'Recent entries';
+  String get yasamStringsJournalRecent => 'Voci recenti';
 
   @override
-  String get yasamStringsJournalCaffeine => 'Caffeine (cups)';
+  String get yasamStringsJournalCaffeine => 'Caffeina (tazze)';
 
   @override
-  String get yasamStringsJournalAlcohol => 'Alcohol (units)';
+  String get yasamStringsJournalAlcohol => 'Alcol (unità)';
 
   @override
-  String get yasamStringsJournalScreen => 'Screen time';
+  String get yasamStringsJournalScreen => 'Tempo davanti allo schermo';
 
   @override
-  String get yasamStringsJournalOutdoor => 'Time outdoors';
+  String get yasamStringsJournalOutdoor => 'Tempo all’aperto';
 
   @override
-  String get yasamStringsJournalSocial => 'Social contacts';
+  String get yasamStringsJournalSocial => 'Contatti sociali';
 
   @override
-  String get yasamStringsJournalStress => 'Stress level';
+  String get yasamStringsJournalStress => 'Livello di stress';
 
   @override
-  String get yasamStringsJournalNotes => 'Note';
+  String get yasamStringsJournalNotes => 'Nota';
 
   @override
   String yasamStringsMinutesShort(int m) {
@@ -15286,56 +15300,56 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String yasamStringsHoursMinutesShort(int h, int r) {
-    return '${h}h $r min';
+    return '$h h $r min';
   }
 
   @override
   String yasamStringsHoursShort(int h) {
-    return '${h}h';
+    return '$h h';
   }
 
   @override
-  String get yasamStringsCharacterScreenTitle => 'Character';
+  String get yasamStringsCharacterScreenTitle => 'Carattere';
 
   @override
-  String get yasamStringsVisionScreenTitle => 'Vision';
+  String get yasamStringsVisionScreenTitle => 'Visione';
 
   @override
-  String get yasamStringsVisionEmpty => 'No vision written yet.';
+  String get yasamStringsVisionEmpty => 'Ancora nessuna visione scritta.';
 
   @override
-  String get yasamStringsAreaHealth => 'Health';
+  String get yasamStringsAreaHealth => 'Salute';
 
   @override
-  String get yasamStringsAreaWealth => 'Money';
+  String get yasamStringsAreaWealth => 'Denaro';
 
   @override
-  String get yasamStringsAreaRelationships => 'Relationships';
+  String get yasamStringsAreaRelationships => 'Relazioni';
 
   @override
-  String get yasamStringsAreaGrowth => 'Growth';
+  String get yasamStringsAreaGrowth => 'Crescita';
 
   @override
-  String get yasamStringsAreaContribution => 'Contribution';
+  String get yasamStringsAreaContribution => 'Contributo';
 
   @override
-  String get yasamStringsAreaLifestyle => 'Lifestyle';
+  String get yasamStringsAreaLifestyle => 'Stile di vita';
 
   @override
-  String get yasamStringsProjectScreenTitle => 'Project';
+  String get yasamStringsProjectScreenTitle => 'Progetto';
 
   @override
-  String get yasamStringsProjectNoSteps => 'No steps yet.';
+  String get yasamStringsProjectNoSteps => 'Ancora nessun passo.';
 
   @override
-  String get yasamStringsProjectSteps => 'Steps';
+  String get yasamStringsProjectSteps => 'Passi';
 
   @override
-  String get yasamStringsFreedomScreenTitle => 'Freedom calculator';
+  String get yasamStringsFreedomScreenTitle => 'Calcolatore della libertà';
 
   @override
   String get yasamStringsTemplatesChatHint =>
-      'Applying a template by chat is coming soon.';
+      'L’applicazione di un modello tramite chat arriverà presto.';
 
   @override
   String get financeForecastTitle => 'Prossimi 30/90 giorni';

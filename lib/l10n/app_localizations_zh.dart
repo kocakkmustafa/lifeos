@@ -127,193 +127,190 @@ class AppLocalizationsZh extends AppLocalizations {
   String get routinesSuggestFocusRationale => '预留一段适合当天安排的专注时间。';
 
   @override
-  String get rutinStringsRoutinesTitle => 'My routines';
+  String get rutinStringsRoutinesTitle => '我的习惯日程';
 
   @override
-  String get rutinStringsRoutineScreenTitle => 'Routine';
+  String get rutinStringsRoutineScreenTitle => '日程';
 
   @override
-  String get rutinStringsRoutinesTodayLabel => 'Today';
+  String get rutinStringsRoutinesTodayLabel => '今天';
 
   @override
-  String get rutinStringsRoutinesTodayCaption => 'routines completed';
+  String get rutinStringsRoutinesTodayCaption => '个日程已完成';
 
   @override
-  String get rutinStringsRoutinesTodayNoRoutine => 'No routines for today';
+  String get rutinStringsRoutinesTodayNoRoutine => '今天没有日程';
 
   @override
-  String get rutinStringsRoutineDoneToday => 'Done today';
+  String get rutinStringsRoutineDoneToday => '今天已完成';
 
   @override
-  String get rutinStringsRoutineWaitingToday => 'Waiting today';
+  String get rutinStringsRoutineWaitingToday => '今天待完成';
 
   @override
   String rutinStringsRoutineLast7(String pct) {
-    return 'last 7 days $pct';
+    return '近 7 天 $pct';
   }
 
   @override
-  String get rutinStringsRoutineMarkDone => 'Complete today';
+  String get rutinStringsRoutineMarkDone => '今天完成';
 
   @override
   String rutinStringsRoutineMarkDoneFor(String name) {
-    return 'Complete $name today';
+    return '今天完成$name';
   }
 
   @override
-  String get rutinStringsRoutineMarkedDone => 'Completed';
+  String get rutinStringsRoutineMarkedDone => '已完成';
 
   @override
-  String get rutinStringsRoutinesInsightsLink => 'Routine insights';
+  String get rutinStringsRoutinesInsightsLink => '日程洞察';
 
   @override
-  String get rutinStringsRoutinesEmptyTitle => 'No routines yet';
+  String get rutinStringsRoutinesEmptyTitle => '还没有日程';
 
   @override
-  String get rutinStringsRoutinesEmptyBody =>
-      'You have no saved routines. They will be listed here once they exist.';
+  String get rutinStringsRoutinesEmptyBody => '你还没有已保存的日程。创建后会列在这里。';
 
   @override
-  String get rutinStringsRoutinesCountSuffix => 'routines';
+  String get rutinStringsRoutinesCountSuffix => '个日程';
 
   @override
-  String get rutinStringsInsightsTitle => 'Routine insights';
+  String get rutinStringsInsightsTitle => '日程洞察';
 
   @override
-  String get rutinStringsInsightsConsistency => 'Consistency';
+  String get rutinStringsInsightsConsistency => '坚持度';
 
   @override
-  String get rutinStringsInsightsConsistencyCaption =>
-      'last 30 days, average per routine';
+  String get rutinStringsInsightsConsistencyCaption => '近 30 天，每个日程的平均值';
 
   @override
-  String get rutinStringsInsightsStatActive => 'Active routines';
+  String get rutinStringsInsightsStatActive => '进行中的日程';
 
   @override
-  String get rutinStringsInsightsStatLast30 => 'Last 30 days';
+  String get rutinStringsInsightsStatLast30 => '近 30 天';
 
   @override
-  String get rutinStringsInsightsStatTotal => 'Total';
+  String get rutinStringsInsightsStatTotal => '总计';
 
   @override
   String rutinStringsInsightTop(String name, int n) {
-    return 'Your most completed routine in the last 30 days: $name ($n days).';
+    return '近 30 天你完成最多的日程：$name（$n 天）。';
   }
 
   @override
   String rutinStringsInsightWeekday(String day) {
-    return 'Your strongest weekday: $day.';
+    return '你完成得最好的星期：$day。';
   }
 
   @override
-  String get rutinStringsInsightsModulesTitle => 'By area';
+  String get rutinStringsInsightsModulesTitle => '按领域';
 
   @override
   String rutinStringsInsightsModuleValue(int count, String pct) {
-    return '$count completions · $pct';
+    return '完成 $count 次 · $pct';
   }
 
   @override
-  String get rutinStringsInsightsHealthTitle => 'Health data';
+  String get rutinStringsInsightsHealthTitle => '健康数据';
 
   @override
-  String get rutinStringsRoutineStreakCaption => 'day streak';
+  String get rutinStringsRoutineStreakCaption => '天连续';
 
   @override
-  String get rutinStringsRoutineLongest => 'Longest';
+  String get rutinStringsRoutineLongest => '最长';
 
   @override
-  String get rutinStringsRoutineStrength => 'Habit strength';
+  String get rutinStringsRoutineStrength => '习惯强度';
 
   @override
-  String get rutinStringsRoutineLast30 => 'Last 30 days';
+  String get rutinStringsRoutineLast30 => '近 30 天';
 
   @override
   String rutinStringsRoutineDaysShort(int n) {
-    return '$n d';
+    return '$n天';
   }
 
   @override
-  String get rutinStringsRoutineFreezeNote =>
-      'A grace day was used; the streak continues.';
+  String get rutinStringsRoutineFreezeNote => '已使用一个宽限日，连续记录继续保持。';
 
   @override
-  String get rutinStringsRoutineTodayTitle => 'Today';
+  String get rutinStringsRoutineTodayTitle => '今天';
 
   @override
-  String get rutinStringsRoutineDetailsTitle => 'Details';
+  String get rutinStringsRoutineDetailsTitle => '详情';
 
   @override
-  String get rutinStringsRoutineKvArea => 'Area';
+  String get rutinStringsRoutineKvArea => '领域';
 
   @override
-  String get rutinStringsRoutineKvFrequency => 'Frequency';
+  String get rutinStringsRoutineKvFrequency => '频率';
 
   @override
-  String get rutinStringsRoutineKvStreakType => 'Streak type';
+  String get rutinStringsRoutineKvStreakType => '连续类型';
 
   @override
-  String get rutinStringsRoutineKvCritical => 'Important';
+  String get rutinStringsRoutineKvCritical => '重要';
 
   @override
-  String get rutinStringsRoutineKvReminder => 'Reminder';
+  String get rutinStringsRoutineKvReminder => '提醒';
 
   @override
-  String get rutinStringsRoutineKvTracking => 'Tracking';
+  String get rutinStringsRoutineKvTracking => '追踪';
 
   @override
-  String get rutinStringsRoutineKvIdentity => 'Identity statement';
+  String get rutinStringsRoutineKvIdentity => '身份宣言';
 
   @override
-  String get rutinStringsRoutineKvTemplate => 'Template source';
+  String get rutinStringsRoutineKvTemplate => '模板来源';
 
   @override
-  String get rutinStringsRoutineYes => 'Yes';
+  String get rutinStringsRoutineYes => '是';
 
   @override
-  String get rutinStringsHeatmapTitle => 'Last 12 weeks';
+  String get rutinStringsHeatmapTitle => '近 12 周';
 
   @override
-  String get rutinStringsHeatmapLegendDone => 'Done';
+  String get rutinStringsHeatmapLegendDone => '已完成';
 
   @override
-  String get rutinStringsHeatmapLegendSkipped => 'Skipped';
+  String get rutinStringsHeatmapLegendSkipped => '已跳过';
 
   @override
-  String get rutinStringsHeatmapLegendNone => 'No record';
+  String get rutinStringsHeatmapLegendNone => '无记录';
 
   @override
   String rutinStringsHeatmapSummary(int done, int skipped) {
-    return 'In the last 12 weeks: $done days done, $skipped skipped.';
+    return '近 12 周：完成 $done 天，跳过 $skipped 天。';
   }
 
   @override
-  String get rutinStringsHeatmapStateDone => 'done';
+  String get rutinStringsHeatmapStateDone => '已完成';
 
   @override
-  String get rutinStringsHeatmapStateSkipped => 'skipped';
+  String get rutinStringsHeatmapStateSkipped => '已跳过';
 
   @override
-  String get rutinStringsHeatmapStateNone => 'no record';
+  String get rutinStringsHeatmapStateNone => '无记录';
 
   @override
-  String get rutinStringsWeeklyTitle => 'Weekly completion';
+  String get rutinStringsWeeklyTitle => '每周完成情况';
 
   @override
   String rutinStringsWeeklyChartLabel(String list) {
-    return 'Days done per week: $list';
+    return '每周完成天数：$list';
   }
 
   @override
   String rutinStringsWeeklySummary(int total, int best) {
-    return '$total days done in 12 weeks. Best week: $best days.';
+    return '12 周内共完成 $total 天。最佳一周：$best 天。';
   }
 
   @override
-  String get rutinStringsWeeklyEmpty => 'No completed days in this period.';
+  String get rutinStringsWeeklyEmpty => '此期间没有已完成的天数。';
 
   @override
-  String get rutinStringsRoutineNotesTitle => 'Notes';
+  String get rutinStringsRoutineNotesTitle => '备注';
 
   @override
   String get routinesSuggestFinanceWeeklyHeadline => '周日 20:00——每周回顾';
@@ -614,37 +611,33 @@ class AppLocalizationsZh extends AppLocalizations {
   String get brainInsightConfUncertain => '不确定';
 
   @override
-  String get periodSummaryTitle => 'Period summary';
+  String get periodSummaryTitle => '周期摘要';
 
   @override
-  String get periodSummaryComputedNote =>
-      'Calculated on this device from your records.';
+  String get periodSummaryComputedNote => '根据你的记录在此设备上计算。';
 
   @override
-  String get periodSummaryWeek => 'This week';
+  String get periodSummaryWeek => '本周';
 
   @override
-  String get periodSummaryMonth => 'This month';
+  String get periodSummaryMonth => '本月';
 
   @override
-  String get periodSummaryWeekSoFar =>
-      'This week so far, compared with the same part of last week.';
+  String get periodSummaryWeekSoFar => '本周截至目前，与上周同一时段相比。';
 
   @override
-  String get periodSummaryMonthSoFar =>
-      'This month so far, compared with the same part of last month.';
+  String get periodSummaryMonthSoFar => '本月截至目前，与上月同一时段相比。';
 
   @override
-  String get periodSummaryEmpty =>
-      'No records in this area for this period yet.';
+  String get periodSummaryEmpty => '此周期内该领域暂无记录。';
 
   @override
   String periodSummaryRecords(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count records',
-      one: '1 record',
+      other: '$count 条记录',
+      one: '1 条记录',
     );
     return '$_temp0';
   }
@@ -654,20 +647,20 @@ class AppLocalizationsZh extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'on $count days',
-      one: 'on 1 day',
+      other: '共 $count 天',
+      one: '共 1 天',
     );
     return '$_temp0';
   }
 
   @override
   String periodSummaryMean(String mean, String min, String max) {
-    return 'Average $mean (lowest $min, highest $max)';
+    return '平均 $mean（最低 $min，最高 $max）';
   }
 
   @override
   String periodSummarySingleValue(String value) {
-    return 'One value: $value';
+    return '仅一个值：$value';
   }
 
   @override
@@ -675,49 +668,46 @@ class AppLocalizationsZh extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count entries marked as did not happen, counted as 0',
-      one: '1 entry marked as did not happen, counted as 0',
+      other: '$count 条记录标记为未发生，按 0 计算',
+      one: '1 条记录标记为未发生，按 0 计算',
     );
     return '$_temp0';
   }
 
   @override
-  String get periodSummaryNoneThisPeriod => 'No records this period';
+  String get periodSummaryNoneThisPeriod => '本周期无记录';
 
   @override
   String periodSummaryPrevious(String records) {
-    return 'Previous period: $records';
+    return '上一周期：$records';
   }
 
   @override
-  String get periodSummaryNoPrevious =>
-      'No records in the previous period, so no comparison.';
+  String get periodSummaryNoPrevious => '上一周期没有记录，因此无法比较。';
 
   @override
   String periodSummaryMeanChange(String delta) {
-    return 'Average change: $delta';
+    return '平均值变化：$delta';
   }
 
   @override
-  String get periodSummaryMeanSame => 'Average unchanged';
+  String get periodSummaryMeanSame => '平均值不变';
 
   @override
-  String get periodSummaryMeanTooLittle =>
-      'Too few values to compare averages.';
+  String get periodSummaryMeanTooLittle => '数值太少，无法比较平均值。';
 
   @override
-  String get periodSummaryMeanNotComparable =>
-      'Averages could not be compared.';
+  String get periodSummaryMeanNotComparable => '无法比较平均值。';
 
   @override
   String periodSummarySources(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count records',
-      one: '1 record',
+      other: '$count 条记录',
+      one: '1 条记录',
     );
-    return 'Sources: $_temp0';
+    return '来源：$_temp0';
   }
 
   @override
@@ -725,21 +715,20 @@ class AppLocalizationsZh extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count more records not listed',
-      one: '1 more record not listed',
+      other: '另有 $count 条记录未列出',
+      one: '另有 1 条记录未列出',
     );
     return '$_temp0';
   }
 
   @override
-  String get periodSummarySourceAbsent => 'did not happen';
+  String get periodSummarySourceAbsent => '未发生';
 
   @override
-  String get periodSummaryHiddenNote =>
-      'Areas whose category is turned off in memory settings are not shown here.';
+  String get periodSummaryHiddenNote => '在记忆设置中已关闭类别的领域不会显示在这里。';
 
   @override
-  String get periodSummaryNearZero => 'almost 0';
+  String get periodSummaryNearZero => '接近 0';
 
   @override
   String brainInsightConfDays(Object n) {
@@ -1455,7 +1444,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get brainZReportAbsentValue => '没有发生';
 
   @override
-  String get brainZReportTopBar => 'Z-Report';
+  String get brainZReportTopBar => 'Z 报告';
 
   @override
   String get brainZReportTitle => '将一天的记录整理到大脑中';
@@ -1582,11 +1571,11 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String saglikDetayStringsBloodLastTest(String date) {
-    return 'Latest test · $date';
+    return '最近一次检查 · $date';
   }
 
   @override
-  String get saglikDetayStringsBloodValuesWord => 'values';
+  String get saglikDetayStringsBloodValuesWord => '项数值';
 
   @override
   String saglikDetayStringsBloodReference(
@@ -1594,72 +1583,72 @@ class AppLocalizationsZh extends AppLocalizations {
     String high,
     String unit,
   ) {
-    return 'reference $low–$high $unit';
+    return '参考范围 $low–$high $unit';
   }
 
   @override
-  String get saglikDetayStringsThisValue => 'This value';
+  String get saglikDetayStringsThisValue => '此数值';
 
   @override
-  String get saglikDetayStringsConsultTag => 'Talk to a doctor';
+  String get saglikDetayStringsConsultTag => '请咨询医生';
 
   @override
-  String get saglikDetayStringsRecoveryToday => 'Recovery · today';
+  String get saglikDetayStringsRecoveryToday => '恢复 · 今天';
 
   @override
-  String get saglikDetayStringsFactors => 'Factors';
+  String get saglikDetayStringsFactors => '影响因素';
 
   @override
   String get saglikDetayStringsRecoveryEmptyBody =>
-      'Recovery appears here once sleep, HRV or heart-rate data is available.';
+      '有睡眠、心率变异性或心率数据后，恢复情况会显示在这里。';
 
   @override
-  String get saglikDetayStringsStressDailyEmpty => 'No stress entries yet.';
+  String get saglikDetayStringsStressDailyEmpty => '还没有压力记录。';
 
   @override
-  String get saglikDetayStringsAnalysisHeroLabel => 'Analysis · latest';
+  String get saglikDetayStringsAnalysisHeroLabel => '分析 · 最新';
 
   @override
   String saglikDetayStringsAnalysisHeroCaption(int perf, int def) {
-    return '$perf performance · $def nutrition and metabolic';
+    return '$perf 项表现 · $def 项营养与代谢';
   }
 
   @override
-  String get saglikDetayStringsAnalysisCountWord => 'insights';
+  String get saglikDetayStringsAnalysisCountWord => '条洞察';
 
   @override
-  String get saglikDetayStringsSeverityAlert => 'Alert';
+  String get saglikDetayStringsSeverityAlert => '警示';
 
   @override
-  String get saglikDetayStringsSeverityWarning => 'Attention';
+  String get saglikDetayStringsSeverityWarning => '注意';
 
   @override
-  String get saglikDetayStringsSeverityNudge => 'Suggestion';
+  String get saglikDetayStringsSeverityNudge => '建议';
 
   @override
-  String get saglikDetayStringsSeverityInfo => 'Info';
+  String get saglikDetayStringsSeverityInfo => '信息';
 
   @override
-  String get saglikDetayStringsProgramTrainingTab => 'Training';
+  String get saglikDetayStringsProgramTrainingTab => '训练';
 
   @override
-  String get saglikDetayStringsProgramNutritionTab => 'Nutrition';
+  String get saglikDetayStringsProgramNutritionTab => '营养';
 
   @override
-  String get saglikDetayStringsProgramMedsTab => 'Meds';
+  String get saglikDetayStringsProgramMedsTab => '药物';
 
   @override
-  String get saglikDetayStringsProgramRoutineTab => 'Routine';
+  String get saglikDetayStringsProgramRoutineTab => '日程';
 
   @override
   String get saglikDetayStringsProgramReadOnlyNote =>
-      'This screen shows your saved program. Changing it by chat is coming soon.';
+      '此页面显示你已保存的计划。通过聊天修改计划的功能即将推出。';
 
   @override
-  String get saglikDetayStringsProgramActive => 'Active';
+  String get saglikDetayStringsProgramActive => '进行中';
 
   @override
-  String get saglikDetayStringsProgramPaused => 'Paused';
+  String get saglikDetayStringsProgramPaused => '已暂停';
 
   @override
   String get brainCycleEdit => '编辑';
@@ -2113,124 +2102,121 @@ class AppLocalizationsZh extends AppLocalizations {
   String get educationTaskDetailTodayActivity => '今天的活动';
 
   @override
-  String get saglikStringsSleepDetail => 'Sleep details';
+  String get saglikStringsSleepDetail => '睡眠详情';
 
   @override
-  String get saglikStringsWeek => 'Week';
+  String get saglikStringsWeek => '周';
 
   @override
-  String get saglikStringsMonth => 'Month';
+  String get saglikStringsMonth => '月';
 
   @override
   String saglikStringsSleepAvgLabel(int days) {
-    return 'Last $days nights · average';
+    return '近 $days 晚 · 平均';
   }
 
   @override
-  String get saglikStringsSleepBest => 'Best';
+  String get saglikStringsSleepBest => '最佳';
 
   @override
-  String get saglikStringsSleepShortest => 'Shortest';
+  String get saglikStringsSleepShortest => '最短';
 
   @override
   String saglikStringsSleepChartTitle(int days) {
-    return 'Last $days nights';
+    return '近 $days 晚';
   }
 
   @override
-  String get saglikStringsSleepTarget7 => 'target 7 h';
+  String get saglikStringsSleepTarget7 => '目标 7 小时';
 
   @override
-  String get saglikStringsLastNight => 'Last night';
+  String get saglikStringsLastNight => '昨晚';
 
   @override
-  String get saglikStringsSleepTotal => 'Time asleep';
+  String get saglikStringsSleepTotal => '睡眠时长';
 
   @override
-  String get saglikStringsSleepInBed => 'In bed';
+  String get saglikStringsSleepInBed => '在床时间';
 
   @override
-  String get saglikStringsSleepAwake => 'Awake';
+  String get saglikStringsSleepAwake => '清醒';
 
   @override
   String saglikStringsLastRecordOf(int day, int month) {
-    return 'Last record · $month/$day';
+    return '最近记录 · $month/$day';
   }
 
   @override
-  String get saglikStringsSleepEfficiency => 'Efficiency';
+  String get saglikStringsSleepEfficiency => '睡眠效率';
 
   @override
-  String get saglikStringsSleepEmpty =>
-      'No sleep records yet. You can tell the chat.';
+  String get saglikStringsSleepEmpty => '还没有睡眠记录。你可以告诉聊天。';
 
   @override
   String saglikStringsSleepInsightBelow(int pct) {
-    return 'Your average sleep this period is $pct% below your target.';
+    return '此期间你的平均睡眠比目标低 $pct%。';
   }
 
   @override
   String saglikStringsSleepInsightMeets(int nights) {
-    return 'The average of $nights recorded nights is at or above your target.';
+    return '$nights 个已记录夜晚的平均值达到或高于你的目标。';
   }
 
   @override
-  String get saglikStringsHourUnit => 'h';
+  String get saglikStringsHourUnit => '小时';
 
   @override
-  String get saglikStringsMinUnit => 'min';
+  String get saglikStringsMinUnit => '分钟';
 
   @override
-  String get saglikStringsNoData => 'No data yet.';
+  String get saglikStringsNoData => '暂无数据。';
 
   @override
-  String get saglikStringsStressFactors => 'Factors';
+  String get saglikStringsStressFactors => '影响因素';
 
   @override
-  String get saglikStringsStressNoInputsNote =>
-      'The score uses data from your device and records only; missing factors count with a default value.';
+  String get saglikStringsStressNoInputsNote => '分数仅使用来自你设备和记录的数据；缺失的因素按默认值计算。';
 
   @override
-  String get saglikStringsMedsTaken => 'Taken';
+  String get saglikStringsMedsTaken => '已服用';
 
   @override
-  String get saglikStringsMedsPending => 'Pending';
+  String get saglikStringsMedsPending => '待服用';
 
   @override
-  String get saglikStringsMedsEmpty =>
-      'No medication or supplement plan for today.';
+  String get saglikStringsMedsEmpty => '今天没有药物或补剂计划。';
 
   @override
-  String get saglikStringsMealsEmpty => 'No meal plan for today.';
+  String get saglikStringsMealsEmpty => '今天没有饮食计划。';
 
   @override
-  String get saglikStringsWaterToday => 'Water · today';
+  String get saglikStringsWaterToday => '饮水 · 今天';
 
   @override
-  String get saglikStringsWaterEmpty => 'No water records for today yet.';
+  String get saglikStringsWaterEmpty => '今天还没有饮水记录。';
 
   @override
-  String get saglikStringsWaterLogs => 'Today\'s records';
+  String get saglikStringsWaterLogs => '今天的记录';
 
   @override
   String saglikStringsWaterGoal(int ml) {
-    return 'Goal $ml ml';
+    return '目标 $ml ml';
   }
 
   @override
-  String get saglikStringsWorkoutRest => 'Today is a rest day.';
+  String get saglikStringsWorkoutRest => '今天是休息日。';
 
   @override
-  String get saglikStringsProgramToday => 'Today\'s program';
+  String get saglikStringsProgramToday => '今天的计划';
 
   @override
-  String get saglikStringsCardioEmpty => 'No cardio plan for today.';
+  String get saglikStringsCardioEmpty => '今天没有有氧运动计划。';
 
   @override
-  String get saglikStringsStretchEmpty => 'No stretch plan for today.';
+  String get saglikStringsStretchEmpty => '今天没有拉伸计划。';
 
   @override
-  String get saglikStringsDone => 'Done';
+  String get saglikStringsDone => '完成';
 
   @override
   String educationTaskDetailHistoryProgress(Object percent, Object minutes) {
@@ -3021,119 +3007,115 @@ class AppLocalizationsZh extends AppLocalizations {
   String get healthReadinessLabel => '准备状态';
 
   @override
-  String get healthStringsHealthTitle => 'Health';
+  String get healthStringsHealthTitle => '健康';
 
   @override
-  String get healthStringsHealthReadiness => 'Readiness · today';
+  String get healthStringsHealthReadiness => '状态就绪度 · 今天';
 
   @override
   String get healthStringsHealthOutOf100 => '/ 100';
 
   @override
   String healthStringsHealthConfidence(int pct) {
-    return 'Confidence $pct%';
+    return '可信度 $pct%';
   }
 
   @override
-  String get healthStringsHealthNoScore =>
-      'No score yet. It is calculated as data builds up.';
+  String get healthStringsHealthNoScore => '暂无分数。随着数据积累会自动计算。';
 
   @override
-  String get healthStringsAreaTraining => 'Training';
+  String get healthStringsAreaTraining => '训练';
 
   @override
-  String get healthStringsAreaTrainingSub => 'Sessions and body composition';
+  String get healthStringsAreaTrainingSub => '训练课程与身体成分';
 
   @override
-  String get healthStringsAreaNutrition => 'Nutrition';
+  String get healthStringsAreaNutrition => '营养';
 
   @override
-  String get healthStringsAreaNutritionSub => 'Meals and macros';
+  String get healthStringsAreaNutritionSub => '饮食与宏量营养素';
 
   @override
-  String get healthStringsAreaHydration => 'Hydration';
+  String get healthStringsAreaHydration => '饮水';
 
   @override
-  String get healthStringsAreaHydrationSub => 'Today\'s water and target';
+  String get healthStringsAreaHydrationSub => '今日饮水与目标';
 
   @override
-  String get healthStringsAreaSleep => 'Sleep';
+  String get healthStringsAreaSleep => '睡眠';
 
   @override
-  String get healthStringsAreaSleepSub => 'Duration and regularity';
+  String get healthStringsAreaSleepSub => '时长与规律';
 
   @override
-  String get healthStringsAreaMeds => 'Medications';
+  String get healthStringsAreaMeds => '药物';
 
   @override
-  String get healthStringsAreaMedsSub => 'Today\'s schedule';
+  String get healthStringsAreaMedsSub => '今天的安排';
 
   @override
-  String get healthStringsAreaBiology => 'Biology and vitals';
+  String get healthStringsAreaBiology => '生理与生命体征';
 
   @override
-  String get healthStringsAreaBiologySub =>
-      'Heart rate, blood pressure, oxygen';
+  String get healthStringsAreaBiologySub => '心率、血压、血氧';
 
   @override
-  String get healthStringsAreaBloodwork => 'Bloodwork';
+  String get healthStringsAreaBloodwork => '血液检查';
 
   @override
-  String get healthStringsAreaBloodworkSub => 'Markers and panels';
+  String get healthStringsAreaBloodworkSub => '指标与检查套餐';
 
   @override
-  String get healthStringsAreaBody => 'Body measurements';
+  String get healthStringsAreaBody => '身体测量';
 
   @override
-  String get healthStringsAreaBodySub => 'Weight, fat, circumferences';
+  String get healthStringsAreaBodySub => '体重、体脂、围度';
 
   @override
-  String get healthStringsAreaStress => 'Stress and mind';
+  String get healthStringsAreaStress => '压力与心理';
 
   @override
-  String get healthStringsAreaStressSub => 'Stress level and breathing';
+  String get healthStringsAreaStressSub => '压力水平与呼吸';
 
   @override
-  String get healthStringsAreaChronic => 'Chronic care';
+  String get healthStringsAreaChronic => '慢性病管理';
 
   @override
-  String get healthStringsAreaChronicSub =>
-      'Meds, measurements and labs in one place';
+  String get healthStringsAreaChronicSub => '药物、测量与检查集中在一处';
 
   @override
-  String get healthStringsAreaTimeline => 'Timeline';
+  String get healthStringsAreaTimeline => '时间线';
 
   @override
-  String get healthStringsAreaTimelineSub => 'Flow of health events';
+  String get healthStringsAreaTimelineSub => '健康事件的时间流';
 
   @override
-  String get healthStringsAreaHealthAnalytics => 'Health analytics';
+  String get healthStringsAreaHealthAnalytics => '健康分析';
 
   @override
-  String get healthStringsAreaHealthAnalyticsSub =>
-      'Trends and detailed analysis';
+  String get healthStringsAreaHealthAnalyticsSub => '趋势与详细分析';
 
   @override
   String healthStringsSessionsValue(int n) {
-    return '$n sessions';
+    return '$n 次训练';
   }
 
   @override
   String healthStringsActiveMedsValue(int n) {
-    return '$n active';
+    return '$n 个进行中';
   }
 
   @override
-  String get healthStringsLoading => 'Loading';
+  String get healthStringsLoading => '加载中';
 
   @override
-  String get healthStringsLoadError => 'Could not load data.';
+  String get healthStringsLoadError => '无法加载数据。';
 
   @override
-  String get healthStringsSeeAll => 'All measurements';
+  String get healthStringsSeeAll => '全部测量';
 
   @override
-  String get healthStringsBloodworkLink => 'Bloodwork';
+  String get healthStringsBloodworkLink => '血液检查';
 
   @override
   String get healthMetricMovement => '活动';
@@ -3528,100 +3510,98 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get healthStringsTrainingSessions => 'Recent sessions';
+  String get healthStringsTrainingSessions => '最近的训练';
 
   @override
-  String get healthStringsTrainingEmpty => 'No training yet.';
+  String get healthStringsTrainingEmpty => '还没有训练记录。';
 
   @override
-  String get healthStringsBodyComposition => 'Body composition';
+  String get healthStringsBodyComposition => '身体成分';
 
   @override
-  String get healthStringsBodyEmpty => 'No body data yet.';
+  String get healthStringsBodyEmpty => '暂无身体数据。';
 
   @override
-  String get healthStringsNutritionToday => 'Today\'s balance';
+  String get healthStringsNutritionToday => '今日平衡';
 
   @override
-  String get healthStringsNutritionEmpty => 'No meals today.';
+  String get healthStringsNutritionEmpty => '今天没有饮食记录。';
 
   @override
-  String get healthStringsMeals => 'Meals';
+  String get healthStringsMeals => '饮食';
 
   @override
-  String get healthStringsCalories => 'Calories';
+  String get healthStringsCalories => '热量';
 
   @override
-  String get healthStringsProtein => 'Protein';
+  String get healthStringsProtein => '蛋白质';
 
   @override
-  String get healthStringsCarbs => 'Carbs';
+  String get healthStringsCarbs => '碳水化合物';
 
   @override
-  String get healthStringsFat => 'Fat';
+  String get healthStringsFat => '脂肪';
 
   @override
   String healthStringsCaloriesOfTarget(int target) {
-    return 'Target $target kcal';
+    return '目标 $target kcal';
   }
 
   @override
-  String get healthStringsVitals => 'Vitals';
+  String get healthStringsVitals => '生命体征';
 
   @override
-  String get healthStringsVitalsEmpty => 'No vitals yet.';
+  String get healthStringsVitalsEmpty => '还没有生命体征记录。';
 
   @override
-  String get healthStringsMedsToday => 'Today\'s schedule';
+  String get healthStringsMedsToday => '今天的安排';
 
   @override
-  String get healthStringsMedsEmpty => 'No medications today.';
+  String get healthStringsMedsEmpty => '今天没有药物。';
 
   @override
-  String get healthStringsTaken => 'Taken';
+  String get healthStringsTaken => '已服用';
 
   @override
-  String get healthStringsPending => 'Pending';
+  String get healthStringsPending => '待服用';
 
   @override
-  String get healthStringsSupplementStack => 'Supplement stack';
+  String get healthStringsSupplementStack => '补剂清单';
 
   @override
-  String get healthStringsChronicTitle => 'Chronic care';
+  String get healthStringsChronicTitle => '慢性病管理';
 
   @override
-  String get healthStringsChronicIntro =>
-      'Your regular medication, measurement and lab tracking in one screen.';
+  String get healthStringsChronicIntro => '你的定期用药、测量和检查追踪，集中在一个页面。';
 
   @override
-  String get healthStringsBodyTitle => 'Body measurements';
+  String get healthStringsBodyTitle => '身体测量';
 
   @override
-  String get healthStringsBodyRecords => 'Records';
+  String get healthStringsBodyRecords => '记录';
 
   @override
-  String get healthStringsBodyNone => 'No measurements yet.';
+  String get healthStringsBodyNone => '还没有测量记录。';
 
   @override
-  String get healthStringsScoreTitle => 'Health score';
+  String get healthStringsScoreTitle => '健康分数';
 
   @override
-  String get healthStringsComponents => 'Components';
+  String get healthStringsComponents => '组成部分';
 
   @override
-  String get healthStringsHowTitle => 'How the score is calculated';
+  String get healthStringsHowTitle => '分数如何计算';
 
   @override
-  String get healthStringsLowConfidence =>
-      'Confidence is low; the score rests on partial data.';
+  String get healthStringsLowConfidence => '可信度较低；分数基于不完整的数据。';
 
   @override
   String get healthStringsPssBody =>
-      'You answer PSS-10 in chat: I ask the 10 questions one by one and show the total for your approval at the end. To start, write \"let\'s do PSS-10\" in chat. This is not a diagnosis or medical interpretation.';
+      '你在聊天中回答 PSS-10：我会逐个提出 10 个问题，最后把总分展示给你确认。要开始，请在聊天中输入“我们来做 PSS-10”。这不是诊断或医学解读。';
 
   @override
   String get healthStringsPssSafety =>
-      'If you feel overwhelmed or unsafe, write in chat and we will show support options. In an emergency call your local emergency number.';
+      '如果你感到不堪重负或不安全，请在聊天中告诉我们，我们会显示求助选项。紧急情况下，请拨打当地紧急电话。';
 
   @override
   String homeMetricMinutesToday(Object minutes) {
@@ -4773,7 +4753,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get miscWeeklyTopBarLabel => '生活 · 反思';
 
   @override
-  String get miscWeeklyTitle => 'Z-Report';
+  String get miscWeeklyTitle => 'Z 报告';
 
   @override
   String get miscWeeklySectionEssence => '本周要点';
@@ -5993,7 +5973,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsDeleteDialogTitle => '删除账户';
 
   @override
-  String get settingsDeleteConfirmWord => 'DELETE';
+  String get settingsDeleteConfirmWord => '删除';
 
   @override
   String get settingsDeleteDialogIntro => '删除账户后，将发生以下情况：';
@@ -11829,7 +11809,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get paywallLabelCrossDomain => '跨领域洞察';
 
   @override
-  String get paywallLabelZReport => 'Z-Report';
+  String get paywallLabelZReport => 'Z 报告';
 
   @override
   String unitMinutesShort(String value) {
@@ -14354,241 +14334,239 @@ class AppLocalizationsZh extends AppLocalizations {
   String get lifeStringsSuggestionTag => '建议';
 
   @override
-  String get yasamStringsSections => 'Sections';
+  String get yasamStringsSections => '板块';
 
   @override
-  String get yasamStringsAlignmentBarLabel => 'Today\'s alignment';
+  String get yasamStringsAlignmentBarLabel => '今日契合度';
 
   @override
-  String get yasamStringsGoalIntroTitle => 'Goal setting has left the screen';
+  String get yasamStringsGoalIntroTitle => '设定目标已不在此页面进行';
 
   @override
-  String get yasamStringsGoalIntroBody =>
-      'Setting goals by chat is coming soon. For now this screen shows your saved goals.';
+  String get yasamStringsGoalIntroBody => '通过聊天设定目标的功能即将推出。目前此页面显示你已保存的目标。';
 
   @override
   String get yasamStringsGoalSafetyNote =>
-      'Setting a goal is not a medical or psychological assessment. If you are thinking of harming yourself, chat points you to a helpline; in an emergency call your local emergency number.';
+      '设定目标不是医学或心理评估。如果你正在考虑伤害自己，聊天会为你指引求助热线；紧急情况下，请拨打当地紧急电话。';
 
   @override
-  String get yasamStringsGoalsSaved => 'Saved goals';
+  String get yasamStringsGoalsSaved => '已保存的目标';
 
   @override
-  String get yasamStringsGoalsNoneSaved => 'No saved goals yet.';
+  String get yasamStringsGoalsNoneSaved => '还没有已保存的目标。';
 
   @override
-  String get yasamStringsHabitsTitle => 'Your habits';
+  String get yasamStringsHabitsTitle => '你的习惯';
 
   @override
-  String get yasamStringsHabitsEmpty => 'No habits yet.';
+  String get yasamStringsHabitsEmpty => '还没有习惯。';
 
   @override
   String yasamStringsStreakDays(int n) {
-    return '$n d';
+    return '$n天';
   }
 
   @override
-  String get yasamStringsHabitDoneToday => 'Done today';
+  String get yasamStringsHabitDoneToday => '今天已完成';
 
   @override
-  String get yasamStringsHabitNotYet => 'Not yet today';
+  String get yasamStringsHabitNotYet => '今天还没做';
 
   @override
   String yasamStringsWeekOf(int w) {
-    return 'Week $w / 12';
+    return '第 $w 周 / 12';
   }
 
   @override
-  String get yasamStringsQpGoals => 'Goals';
+  String get yasamStringsQpGoals => '目标';
 
   @override
-  String get yasamStringsQpEmptyBody => 'There is no plan for this quarter.';
+  String get yasamStringsQpEmptyBody => '本季度没有计划。';
 
   @override
-  String get yasamStringsQpTimeline => 'Milestones';
+  String get yasamStringsQpTimeline => '里程碑';
 
   @override
-  String get yasamStringsQpNoMilestones => 'No milestones yet.';
+  String get yasamStringsQpNoMilestones => '还没有里程碑。';
 
   @override
-  String get benStringsSettingsTitle => 'Me';
+  String get benStringsSettingsTitle => '我';
 
   @override
-  String get benStringsForget => 'Forget';
+  String get benStringsForget => '忘记';
 
   @override
-  String get benStringsAddFact => 'Add';
+  String get benStringsAddFact => '添加';
 
   @override
-  String get benStringsSelected => 'Selected';
+  String get benStringsSelected => '已选择';
 
   @override
-  String get benStringsProfileSummaryLabel => 'Profile summary';
+  String get benStringsProfileSummaryLabel => '资料摘要';
 
   @override
-  String get benStringsSaving => 'Saving';
+  String get benStringsSaving => '保存中';
 
   @override
-  String get benStringsPlanSelected => 'selected';
+  String get benStringsPlanSelected => '已选择';
 
   @override
-  String get benStringsPlanNotSelected => 'not selected';
+  String get benStringsPlanNotSelected => '未选择';
 
   @override
-  String get benStringsLastBackup => 'Last backup';
+  String get benStringsLastBackup => '上次备份';
 
   @override
-  String get benStringsNoBackupYet => 'No backup yet';
+  String get benStringsNoBackupYet => '还没有备份';
 
   @override
-  String get benStringsOnThisDevice => 'On this device';
+  String get benStringsOnThisDevice => '在此设备上';
 
   @override
-  String get benStringsDays7 => '7 days';
+  String get benStringsDays7 => '7 天';
 
   @override
-  String get benStringsDays30 => '30 days';
+  String get benStringsDays30 => '30 天';
 
   @override
-  String get benStringsArchivedSection => 'Archived';
+  String get benStringsArchivedSection => '已归档';
 
   @override
-  String get benStringsSupportSection => 'Support';
+  String get benStringsSupportSection => '支持';
 
   @override
-  String get benStringsExportSection => 'Export';
+  String get benStringsExportSection => '导出';
 
   @override
-  String get benStringsLogsLevelSection => 'Level';
+  String get benStringsLogsLevelSection => '级别';
 
   @override
-  String get benStringsLogsActionsSection => 'Actions';
+  String get benStringsLogsActionsSection => '操作';
 
   @override
-  String get benStringsLogsEntriesSection => 'Entries';
+  String get benStringsLogsEntriesSection => '条目';
 
   @override
-  String get yasamStringsGratitudeScreenTitle => 'Gratitude journal';
+  String get yasamStringsGratitudeScreenTitle => '感恩日记';
 
   @override
-  String get yasamStringsGratitudeWeekLabel => 'Last 7 days';
+  String get yasamStringsGratitudeWeekLabel => '近 7 天';
 
   @override
   String yasamStringsGratitudeNoteCount(int n) {
-    return '$n notes';
+    return '$n 条笔记';
   }
 
   @override
-  String get yasamStringsGratitudeYesterday => 'Yesterday';
+  String get yasamStringsGratitudeYesterday => '昨天';
 
   @override
-  String get yasamStringsGratitudeEmpty => 'No gratitude notes yet.';
+  String get yasamStringsGratitudeEmpty => '还没有感恩笔记。';
 
   @override
-  String get yasamStringsMeditationScreenTitle => 'Meditation';
+  String get yasamStringsMeditationScreenTitle => '冥想';
 
   @override
-  String get yasamStringsBreathingScreenTitle => 'Breathing';
+  String get yasamStringsBreathingScreenTitle => '呼吸';
 
   @override
-  String get yasamStringsLifestyleActivitiesTitle => 'Lifestyle activities';
+  String get yasamStringsLifestyleActivitiesTitle => '生活方式活动';
 
   @override
-  String get yasamStringsStatusTodo => 'To do';
+  String get yasamStringsStatusTodo => '待办';
 
   @override
-  String get yasamStringsStatusInProgress => 'In progress';
+  String get yasamStringsStatusInProgress => '进行中';
 
   @override
-  String get yasamStringsStatusCompleted => 'Done';
+  String get yasamStringsStatusCompleted => '已完成';
 
   @override
-  String get yasamStringsStatusDropped => 'Dropped';
+  String get yasamStringsStatusDropped => '已放弃';
 
   @override
-  String get yasamStringsJournalNoEntry => 'No entry for today.';
+  String get yasamStringsJournalNoEntry => '今天没有记录。';
 
   @override
-  String get yasamStringsJournalRecent => 'Recent entries';
+  String get yasamStringsJournalRecent => '最近记录';
 
   @override
-  String get yasamStringsJournalCaffeine => 'Caffeine (cups)';
+  String get yasamStringsJournalCaffeine => '咖啡因（杯）';
 
   @override
-  String get yasamStringsJournalAlcohol => 'Alcohol (units)';
+  String get yasamStringsJournalAlcohol => '酒精（单位）';
 
   @override
-  String get yasamStringsJournalScreen => 'Screen time';
+  String get yasamStringsJournalScreen => '屏幕时间';
 
   @override
-  String get yasamStringsJournalOutdoor => 'Time outdoors';
+  String get yasamStringsJournalOutdoor => '户外时间';
 
   @override
-  String get yasamStringsJournalSocial => 'Social contacts';
+  String get yasamStringsJournalSocial => '社交接触';
 
   @override
-  String get yasamStringsJournalStress => 'Stress level';
+  String get yasamStringsJournalStress => '压力水平';
 
   @override
-  String get yasamStringsJournalNotes => 'Note';
+  String get yasamStringsJournalNotes => '备注';
 
   @override
   String yasamStringsMinutesShort(int m) {
-    return '$m min';
+    return '$m分钟';
   }
 
   @override
   String yasamStringsHoursMinutesShort(int h, int r) {
-    return '${h}h $r min';
+    return '$h小时$r分钟';
   }
 
   @override
   String yasamStringsHoursShort(int h) {
-    return '${h}h';
+    return '$h小时';
   }
 
   @override
-  String get yasamStringsCharacterScreenTitle => 'Character';
+  String get yasamStringsCharacterScreenTitle => '角色';
 
   @override
-  String get yasamStringsVisionScreenTitle => 'Vision';
+  String get yasamStringsVisionScreenTitle => '愿景';
 
   @override
-  String get yasamStringsVisionEmpty => 'No vision written yet.';
+  String get yasamStringsVisionEmpty => '还没有写下愿景。';
 
   @override
-  String get yasamStringsAreaHealth => 'Health';
+  String get yasamStringsAreaHealth => '健康';
 
   @override
-  String get yasamStringsAreaWealth => 'Money';
+  String get yasamStringsAreaWealth => '财富';
 
   @override
-  String get yasamStringsAreaRelationships => 'Relationships';
+  String get yasamStringsAreaRelationships => '人际关系';
 
   @override
-  String get yasamStringsAreaGrowth => 'Growth';
+  String get yasamStringsAreaGrowth => '成长';
 
   @override
-  String get yasamStringsAreaContribution => 'Contribution';
+  String get yasamStringsAreaContribution => '贡献';
 
   @override
-  String get yasamStringsAreaLifestyle => 'Lifestyle';
+  String get yasamStringsAreaLifestyle => '生活方式';
 
   @override
-  String get yasamStringsProjectScreenTitle => 'Project';
+  String get yasamStringsProjectScreenTitle => '项目';
 
   @override
-  String get yasamStringsProjectNoSteps => 'No steps yet.';
+  String get yasamStringsProjectNoSteps => '还没有步骤。';
 
   @override
-  String get yasamStringsProjectSteps => 'Steps';
+  String get yasamStringsProjectSteps => '步骤';
 
   @override
-  String get yasamStringsFreedomScreenTitle => 'Freedom calculator';
+  String get yasamStringsFreedomScreenTitle => '自由计算器';
 
   @override
-  String get yasamStringsTemplatesChatHint =>
-      'Applying a template by chat is coming soon.';
+  String get yasamStringsTemplatesChatHint => '通过聊天应用模板的功能即将推出。';
 
   @override
   String get financeForecastTitle => '未来 30/90 天';
@@ -18613,193 +18591,190 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get routinesSuggestFocusRationale => '预留一段适合当天安排的专注时间。';
 
   @override
-  String get rutinStringsRoutinesTitle => 'My routines';
+  String get rutinStringsRoutinesTitle => '我的习惯日程';
 
   @override
-  String get rutinStringsRoutineScreenTitle => 'Routine';
+  String get rutinStringsRoutineScreenTitle => '日程';
 
   @override
-  String get rutinStringsRoutinesTodayLabel => 'Today';
+  String get rutinStringsRoutinesTodayLabel => '今天';
 
   @override
-  String get rutinStringsRoutinesTodayCaption => 'routines completed';
+  String get rutinStringsRoutinesTodayCaption => '个日程已完成';
 
   @override
-  String get rutinStringsRoutinesTodayNoRoutine => 'No routines for today';
+  String get rutinStringsRoutinesTodayNoRoutine => '今天没有日程';
 
   @override
-  String get rutinStringsRoutineDoneToday => 'Done today';
+  String get rutinStringsRoutineDoneToday => '今天已完成';
 
   @override
-  String get rutinStringsRoutineWaitingToday => 'Waiting today';
+  String get rutinStringsRoutineWaitingToday => '今天待完成';
 
   @override
   String rutinStringsRoutineLast7(String pct) {
-    return 'last 7 days $pct';
+    return '近 7 天 $pct';
   }
 
   @override
-  String get rutinStringsRoutineMarkDone => 'Complete today';
+  String get rutinStringsRoutineMarkDone => '今天完成';
 
   @override
   String rutinStringsRoutineMarkDoneFor(String name) {
-    return 'Complete $name today';
+    return '今天完成$name';
   }
 
   @override
-  String get rutinStringsRoutineMarkedDone => 'Completed';
+  String get rutinStringsRoutineMarkedDone => '已完成';
 
   @override
-  String get rutinStringsRoutinesInsightsLink => 'Routine insights';
+  String get rutinStringsRoutinesInsightsLink => '日程洞察';
 
   @override
-  String get rutinStringsRoutinesEmptyTitle => 'No routines yet';
+  String get rutinStringsRoutinesEmptyTitle => '还没有日程';
 
   @override
-  String get rutinStringsRoutinesEmptyBody =>
-      'You have no saved routines. They will be listed here once they exist.';
+  String get rutinStringsRoutinesEmptyBody => '你还没有已保存的日程。创建后会列在这里。';
 
   @override
-  String get rutinStringsRoutinesCountSuffix => 'routines';
+  String get rutinStringsRoutinesCountSuffix => '个日程';
 
   @override
-  String get rutinStringsInsightsTitle => 'Routine insights';
+  String get rutinStringsInsightsTitle => '日程洞察';
 
   @override
-  String get rutinStringsInsightsConsistency => 'Consistency';
+  String get rutinStringsInsightsConsistency => '坚持度';
 
   @override
-  String get rutinStringsInsightsConsistencyCaption =>
-      'last 30 days, average per routine';
+  String get rutinStringsInsightsConsistencyCaption => '近 30 天，每个日程的平均值';
 
   @override
-  String get rutinStringsInsightsStatActive => 'Active routines';
+  String get rutinStringsInsightsStatActive => '进行中的日程';
 
   @override
-  String get rutinStringsInsightsStatLast30 => 'Last 30 days';
+  String get rutinStringsInsightsStatLast30 => '近 30 天';
 
   @override
-  String get rutinStringsInsightsStatTotal => 'Total';
+  String get rutinStringsInsightsStatTotal => '总计';
 
   @override
   String rutinStringsInsightTop(String name, int n) {
-    return 'Your most completed routine in the last 30 days: $name ($n days).';
+    return '近 30 天你完成最多的日程：$name（$n 天）。';
   }
 
   @override
   String rutinStringsInsightWeekday(String day) {
-    return 'Your strongest weekday: $day.';
+    return '你完成得最好的星期：$day。';
   }
 
   @override
-  String get rutinStringsInsightsModulesTitle => 'By area';
+  String get rutinStringsInsightsModulesTitle => '按领域';
 
   @override
   String rutinStringsInsightsModuleValue(int count, String pct) {
-    return '$count completions · $pct';
+    return '完成 $count 次 · $pct';
   }
 
   @override
-  String get rutinStringsInsightsHealthTitle => 'Health data';
+  String get rutinStringsInsightsHealthTitle => '健康数据';
 
   @override
-  String get rutinStringsRoutineStreakCaption => 'day streak';
+  String get rutinStringsRoutineStreakCaption => '天连续';
 
   @override
-  String get rutinStringsRoutineLongest => 'Longest';
+  String get rutinStringsRoutineLongest => '最长';
 
   @override
-  String get rutinStringsRoutineStrength => 'Habit strength';
+  String get rutinStringsRoutineStrength => '习惯强度';
 
   @override
-  String get rutinStringsRoutineLast30 => 'Last 30 days';
+  String get rutinStringsRoutineLast30 => '近 30 天';
 
   @override
   String rutinStringsRoutineDaysShort(int n) {
-    return '$n d';
+    return '$n天';
   }
 
   @override
-  String get rutinStringsRoutineFreezeNote =>
-      'A grace day was used; the streak continues.';
+  String get rutinStringsRoutineFreezeNote => '已使用一个宽限日，连续记录继续保持。';
 
   @override
-  String get rutinStringsRoutineTodayTitle => 'Today';
+  String get rutinStringsRoutineTodayTitle => '今天';
 
   @override
-  String get rutinStringsRoutineDetailsTitle => 'Details';
+  String get rutinStringsRoutineDetailsTitle => '详情';
 
   @override
-  String get rutinStringsRoutineKvArea => 'Area';
+  String get rutinStringsRoutineKvArea => '领域';
 
   @override
-  String get rutinStringsRoutineKvFrequency => 'Frequency';
+  String get rutinStringsRoutineKvFrequency => '频率';
 
   @override
-  String get rutinStringsRoutineKvStreakType => 'Streak type';
+  String get rutinStringsRoutineKvStreakType => '连续类型';
 
   @override
-  String get rutinStringsRoutineKvCritical => 'Important';
+  String get rutinStringsRoutineKvCritical => '重要';
 
   @override
-  String get rutinStringsRoutineKvReminder => 'Reminder';
+  String get rutinStringsRoutineKvReminder => '提醒';
 
   @override
-  String get rutinStringsRoutineKvTracking => 'Tracking';
+  String get rutinStringsRoutineKvTracking => '追踪';
 
   @override
-  String get rutinStringsRoutineKvIdentity => 'Identity statement';
+  String get rutinStringsRoutineKvIdentity => '身份宣言';
 
   @override
-  String get rutinStringsRoutineKvTemplate => 'Template source';
+  String get rutinStringsRoutineKvTemplate => '模板来源';
 
   @override
-  String get rutinStringsRoutineYes => 'Yes';
+  String get rutinStringsRoutineYes => '是';
 
   @override
-  String get rutinStringsHeatmapTitle => 'Last 12 weeks';
+  String get rutinStringsHeatmapTitle => '近 12 周';
 
   @override
-  String get rutinStringsHeatmapLegendDone => 'Done';
+  String get rutinStringsHeatmapLegendDone => '已完成';
 
   @override
-  String get rutinStringsHeatmapLegendSkipped => 'Skipped';
+  String get rutinStringsHeatmapLegendSkipped => '已跳过';
 
   @override
-  String get rutinStringsHeatmapLegendNone => 'No record';
+  String get rutinStringsHeatmapLegendNone => '无记录';
 
   @override
   String rutinStringsHeatmapSummary(int done, int skipped) {
-    return 'In the last 12 weeks: $done days done, $skipped skipped.';
+    return '近 12 周：完成 $done 天，跳过 $skipped 天。';
   }
 
   @override
-  String get rutinStringsHeatmapStateDone => 'done';
+  String get rutinStringsHeatmapStateDone => '已完成';
 
   @override
-  String get rutinStringsHeatmapStateSkipped => 'skipped';
+  String get rutinStringsHeatmapStateSkipped => '已跳过';
 
   @override
-  String get rutinStringsHeatmapStateNone => 'no record';
+  String get rutinStringsHeatmapStateNone => '无记录';
 
   @override
-  String get rutinStringsWeeklyTitle => 'Weekly completion';
+  String get rutinStringsWeeklyTitle => '每周完成情况';
 
   @override
   String rutinStringsWeeklyChartLabel(String list) {
-    return 'Days done per week: $list';
+    return '每周完成天数：$list';
   }
 
   @override
   String rutinStringsWeeklySummary(int total, int best) {
-    return '$total days done in 12 weeks. Best week: $best days.';
+    return '12 周内共完成 $total 天。最佳一周：$best 天。';
   }
 
   @override
-  String get rutinStringsWeeklyEmpty => 'No completed days in this period.';
+  String get rutinStringsWeeklyEmpty => '此期间没有已完成的天数。';
 
   @override
-  String get rutinStringsRoutineNotesTitle => 'Notes';
+  String get rutinStringsRoutineNotesTitle => '备注';
 
   @override
   String get routinesSuggestFinanceWeeklyHeadline => '周日 20:00——每周回顾';
@@ -19100,37 +19075,33 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get brainInsightConfUncertain => '不确定';
 
   @override
-  String get periodSummaryTitle => 'Period summary';
+  String get periodSummaryTitle => '周期摘要';
 
   @override
-  String get periodSummaryComputedNote =>
-      'Calculated on this device from your records.';
+  String get periodSummaryComputedNote => '根据你的记录在此设备上计算。';
 
   @override
-  String get periodSummaryWeek => 'This week';
+  String get periodSummaryWeek => '本周';
 
   @override
-  String get periodSummaryMonth => 'This month';
+  String get periodSummaryMonth => '本月';
 
   @override
-  String get periodSummaryWeekSoFar =>
-      'This week so far, compared with the same part of last week.';
+  String get periodSummaryWeekSoFar => '本周截至目前，与上周同一时段相比。';
 
   @override
-  String get periodSummaryMonthSoFar =>
-      'This month so far, compared with the same part of last month.';
+  String get periodSummaryMonthSoFar => '本月截至目前，与上月同一时段相比。';
 
   @override
-  String get periodSummaryEmpty =>
-      'No records in this area for this period yet.';
+  String get periodSummaryEmpty => '此周期内该领域暂无记录。';
 
   @override
   String periodSummaryRecords(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count records',
-      one: '1 record',
+      other: '$count 条记录',
+      one: '1 条记录',
     );
     return '$_temp0';
   }
@@ -19140,20 +19111,20 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'on $count days',
-      one: 'on 1 day',
+      other: '共 $count 天',
+      one: '共 1 天',
     );
     return '$_temp0';
   }
 
   @override
   String periodSummaryMean(String mean, String min, String max) {
-    return 'Average $mean (lowest $min, highest $max)';
+    return '平均 $mean（最低 $min，最高 $max）';
   }
 
   @override
   String periodSummarySingleValue(String value) {
-    return 'One value: $value';
+    return '仅一个值：$value';
   }
 
   @override
@@ -19161,49 +19132,46 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count entries marked as did not happen, counted as 0',
-      one: '1 entry marked as did not happen, counted as 0',
+      other: '$count 条记录标记为未发生，按 0 计算',
+      one: '1 条记录标记为未发生，按 0 计算',
     );
     return '$_temp0';
   }
 
   @override
-  String get periodSummaryNoneThisPeriod => 'No records this period';
+  String get periodSummaryNoneThisPeriod => '本周期无记录';
 
   @override
   String periodSummaryPrevious(String records) {
-    return 'Previous period: $records';
+    return '上一周期：$records';
   }
 
   @override
-  String get periodSummaryNoPrevious =>
-      'No records in the previous period, so no comparison.';
+  String get periodSummaryNoPrevious => '上一周期没有记录，因此无法比较。';
 
   @override
   String periodSummaryMeanChange(String delta) {
-    return 'Average change: $delta';
+    return '平均值变化：$delta';
   }
 
   @override
-  String get periodSummaryMeanSame => 'Average unchanged';
+  String get periodSummaryMeanSame => '平均值不变';
 
   @override
-  String get periodSummaryMeanTooLittle =>
-      'Too few values to compare averages.';
+  String get periodSummaryMeanTooLittle => '数值太少，无法比较平均值。';
 
   @override
-  String get periodSummaryMeanNotComparable =>
-      'Averages could not be compared.';
+  String get periodSummaryMeanNotComparable => '无法比较平均值。';
 
   @override
   String periodSummarySources(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count records',
-      one: '1 record',
+      other: '$count 条记录',
+      one: '1 条记录',
     );
-    return 'Sources: $_temp0';
+    return '来源：$_temp0';
   }
 
   @override
@@ -19211,21 +19179,20 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count more records not listed',
-      one: '1 more record not listed',
+      other: '另有 $count 条记录未列出',
+      one: '另有 1 条记录未列出',
     );
     return '$_temp0';
   }
 
   @override
-  String get periodSummarySourceAbsent => 'did not happen';
+  String get periodSummarySourceAbsent => '未发生';
 
   @override
-  String get periodSummaryHiddenNote =>
-      'Areas whose category is turned off in memory settings are not shown here.';
+  String get periodSummaryHiddenNote => '在记忆设置中已关闭类别的领域不会显示在这里。';
 
   @override
-  String get periodSummaryNearZero => 'almost 0';
+  String get periodSummaryNearZero => '接近 0';
 
   @override
   String brainInsightConfDays(Object n) {
@@ -19941,7 +19908,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get brainZReportAbsentValue => '没有发生';
 
   @override
-  String get brainZReportTopBar => 'Z-Report';
+  String get brainZReportTopBar => 'Z 报告';
 
   @override
   String get brainZReportTitle => '将一天的记录整理到大脑中';
@@ -20068,11 +20035,11 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String saglikDetayStringsBloodLastTest(String date) {
-    return 'Latest test · $date';
+    return '最近一次检查 · $date';
   }
 
   @override
-  String get saglikDetayStringsBloodValuesWord => 'values';
+  String get saglikDetayStringsBloodValuesWord => '项数值';
 
   @override
   String saglikDetayStringsBloodReference(
@@ -20080,72 +20047,72 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
     String high,
     String unit,
   ) {
-    return 'reference $low–$high $unit';
+    return '参考范围 $low–$high $unit';
   }
 
   @override
-  String get saglikDetayStringsThisValue => 'This value';
+  String get saglikDetayStringsThisValue => '此数值';
 
   @override
-  String get saglikDetayStringsConsultTag => 'Talk to a doctor';
+  String get saglikDetayStringsConsultTag => '请咨询医生';
 
   @override
-  String get saglikDetayStringsRecoveryToday => 'Recovery · today';
+  String get saglikDetayStringsRecoveryToday => '恢复 · 今天';
 
   @override
-  String get saglikDetayStringsFactors => 'Factors';
+  String get saglikDetayStringsFactors => '影响因素';
 
   @override
   String get saglikDetayStringsRecoveryEmptyBody =>
-      'Recovery appears here once sleep, HRV or heart-rate data is available.';
+      '有睡眠、心率变异性或心率数据后，恢复情况会显示在这里。';
 
   @override
-  String get saglikDetayStringsStressDailyEmpty => 'No stress entries yet.';
+  String get saglikDetayStringsStressDailyEmpty => '还没有压力记录。';
 
   @override
-  String get saglikDetayStringsAnalysisHeroLabel => 'Analysis · latest';
+  String get saglikDetayStringsAnalysisHeroLabel => '分析 · 最新';
 
   @override
   String saglikDetayStringsAnalysisHeroCaption(int perf, int def) {
-    return '$perf performance · $def nutrition and metabolic';
+    return '$perf 项表现 · $def 项营养与代谢';
   }
 
   @override
-  String get saglikDetayStringsAnalysisCountWord => 'insights';
+  String get saglikDetayStringsAnalysisCountWord => '条洞察';
 
   @override
-  String get saglikDetayStringsSeverityAlert => 'Alert';
+  String get saglikDetayStringsSeverityAlert => '警示';
 
   @override
-  String get saglikDetayStringsSeverityWarning => 'Attention';
+  String get saglikDetayStringsSeverityWarning => '注意';
 
   @override
-  String get saglikDetayStringsSeverityNudge => 'Suggestion';
+  String get saglikDetayStringsSeverityNudge => '建议';
 
   @override
-  String get saglikDetayStringsSeverityInfo => 'Info';
+  String get saglikDetayStringsSeverityInfo => '信息';
 
   @override
-  String get saglikDetayStringsProgramTrainingTab => 'Training';
+  String get saglikDetayStringsProgramTrainingTab => '训练';
 
   @override
-  String get saglikDetayStringsProgramNutritionTab => 'Nutrition';
+  String get saglikDetayStringsProgramNutritionTab => '营养';
 
   @override
-  String get saglikDetayStringsProgramMedsTab => 'Meds';
+  String get saglikDetayStringsProgramMedsTab => '药物';
 
   @override
-  String get saglikDetayStringsProgramRoutineTab => 'Routine';
+  String get saglikDetayStringsProgramRoutineTab => '日程';
 
   @override
   String get saglikDetayStringsProgramReadOnlyNote =>
-      'This screen shows your saved program. Changing it by chat is coming soon.';
+      '此页面显示你已保存的计划。通过聊天修改计划的功能即将推出。';
 
   @override
-  String get saglikDetayStringsProgramActive => 'Active';
+  String get saglikDetayStringsProgramActive => '进行中';
 
   @override
-  String get saglikDetayStringsProgramPaused => 'Paused';
+  String get saglikDetayStringsProgramPaused => '已暂停';
 
   @override
   String get brainCycleEdit => '编辑';
@@ -20599,124 +20566,121 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get educationTaskDetailTodayActivity => '今天的活动';
 
   @override
-  String get saglikStringsSleepDetail => 'Sleep details';
+  String get saglikStringsSleepDetail => '睡眠详情';
 
   @override
-  String get saglikStringsWeek => 'Week';
+  String get saglikStringsWeek => '周';
 
   @override
-  String get saglikStringsMonth => 'Month';
+  String get saglikStringsMonth => '月';
 
   @override
   String saglikStringsSleepAvgLabel(int days) {
-    return 'Last $days nights · average';
+    return '近 $days 晚 · 平均';
   }
 
   @override
-  String get saglikStringsSleepBest => 'Best';
+  String get saglikStringsSleepBest => '最佳';
 
   @override
-  String get saglikStringsSleepShortest => 'Shortest';
+  String get saglikStringsSleepShortest => '最短';
 
   @override
   String saglikStringsSleepChartTitle(int days) {
-    return 'Last $days nights';
+    return '近 $days 晚';
   }
 
   @override
-  String get saglikStringsSleepTarget7 => 'target 7 h';
+  String get saglikStringsSleepTarget7 => '目标 7 小时';
 
   @override
-  String get saglikStringsLastNight => 'Last night';
+  String get saglikStringsLastNight => '昨晚';
 
   @override
-  String get saglikStringsSleepTotal => 'Time asleep';
+  String get saglikStringsSleepTotal => '睡眠时长';
 
   @override
-  String get saglikStringsSleepInBed => 'In bed';
+  String get saglikStringsSleepInBed => '在床时间';
 
   @override
-  String get saglikStringsSleepAwake => 'Awake';
+  String get saglikStringsSleepAwake => '清醒';
 
   @override
   String saglikStringsLastRecordOf(int day, int month) {
-    return 'Last record · $month/$day';
+    return '最近记录 · $month/$day';
   }
 
   @override
-  String get saglikStringsSleepEfficiency => 'Efficiency';
+  String get saglikStringsSleepEfficiency => '睡眠效率';
 
   @override
-  String get saglikStringsSleepEmpty =>
-      'No sleep records yet. You can tell the chat.';
+  String get saglikStringsSleepEmpty => '还没有睡眠记录。你可以告诉聊天。';
 
   @override
   String saglikStringsSleepInsightBelow(int pct) {
-    return 'Your average sleep this period is $pct% below your target.';
+    return '此期间你的平均睡眠比目标低 $pct%。';
   }
 
   @override
   String saglikStringsSleepInsightMeets(int nights) {
-    return 'The average of $nights recorded nights is at or above your target.';
+    return '$nights 个已记录夜晚的平均值达到或高于你的目标。';
   }
 
   @override
-  String get saglikStringsHourUnit => 'h';
+  String get saglikStringsHourUnit => '小时';
 
   @override
-  String get saglikStringsMinUnit => 'min';
+  String get saglikStringsMinUnit => '分钟';
 
   @override
-  String get saglikStringsNoData => 'No data yet.';
+  String get saglikStringsNoData => '暂无数据。';
 
   @override
-  String get saglikStringsStressFactors => 'Factors';
+  String get saglikStringsStressFactors => '影响因素';
 
   @override
-  String get saglikStringsStressNoInputsNote =>
-      'The score uses data from your device and records only; missing factors count with a default value.';
+  String get saglikStringsStressNoInputsNote => '分数仅使用来自你设备和记录的数据；缺失的因素按默认值计算。';
 
   @override
-  String get saglikStringsMedsTaken => 'Taken';
+  String get saglikStringsMedsTaken => '已服用';
 
   @override
-  String get saglikStringsMedsPending => 'Pending';
+  String get saglikStringsMedsPending => '待服用';
 
   @override
-  String get saglikStringsMedsEmpty =>
-      'No medication or supplement plan for today.';
+  String get saglikStringsMedsEmpty => '今天没有药物或补剂计划。';
 
   @override
-  String get saglikStringsMealsEmpty => 'No meal plan for today.';
+  String get saglikStringsMealsEmpty => '今天没有饮食计划。';
 
   @override
-  String get saglikStringsWaterToday => 'Water · today';
+  String get saglikStringsWaterToday => '饮水 · 今天';
 
   @override
-  String get saglikStringsWaterEmpty => 'No water records for today yet.';
+  String get saglikStringsWaterEmpty => '今天还没有饮水记录。';
 
   @override
-  String get saglikStringsWaterLogs => 'Today\'s records';
+  String get saglikStringsWaterLogs => '今天的记录';
 
   @override
   String saglikStringsWaterGoal(int ml) {
-    return 'Goal $ml ml';
+    return '目标 $ml ml';
   }
 
   @override
-  String get saglikStringsWorkoutRest => 'Today is a rest day.';
+  String get saglikStringsWorkoutRest => '今天是休息日。';
 
   @override
-  String get saglikStringsProgramToday => 'Today\'s program';
+  String get saglikStringsProgramToday => '今天的计划';
 
   @override
-  String get saglikStringsCardioEmpty => 'No cardio plan for today.';
+  String get saglikStringsCardioEmpty => '今天没有有氧运动计划。';
 
   @override
-  String get saglikStringsStretchEmpty => 'No stretch plan for today.';
+  String get saglikStringsStretchEmpty => '今天没有拉伸计划。';
 
   @override
-  String get saglikStringsDone => 'Done';
+  String get saglikStringsDone => '完成';
 
   @override
   String educationTaskDetailHistoryProgress(Object percent, Object minutes) {
@@ -21507,119 +21471,115 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get healthReadinessLabel => '准备状态';
 
   @override
-  String get healthStringsHealthTitle => 'Health';
+  String get healthStringsHealthTitle => '健康';
 
   @override
-  String get healthStringsHealthReadiness => 'Readiness · today';
+  String get healthStringsHealthReadiness => '状态就绪度 · 今天';
 
   @override
   String get healthStringsHealthOutOf100 => '/ 100';
 
   @override
   String healthStringsHealthConfidence(int pct) {
-    return 'Confidence $pct%';
+    return '可信度 $pct%';
   }
 
   @override
-  String get healthStringsHealthNoScore =>
-      'No score yet. It is calculated as data builds up.';
+  String get healthStringsHealthNoScore => '暂无分数。随着数据积累会自动计算。';
 
   @override
-  String get healthStringsAreaTraining => 'Training';
+  String get healthStringsAreaTraining => '训练';
 
   @override
-  String get healthStringsAreaTrainingSub => 'Sessions and body composition';
+  String get healthStringsAreaTrainingSub => '训练课程与身体成分';
 
   @override
-  String get healthStringsAreaNutrition => 'Nutrition';
+  String get healthStringsAreaNutrition => '营养';
 
   @override
-  String get healthStringsAreaNutritionSub => 'Meals and macros';
+  String get healthStringsAreaNutritionSub => '饮食与宏量营养素';
 
   @override
-  String get healthStringsAreaHydration => 'Hydration';
+  String get healthStringsAreaHydration => '饮水';
 
   @override
-  String get healthStringsAreaHydrationSub => 'Today\'s water and target';
+  String get healthStringsAreaHydrationSub => '今日饮水与目标';
 
   @override
-  String get healthStringsAreaSleep => 'Sleep';
+  String get healthStringsAreaSleep => '睡眠';
 
   @override
-  String get healthStringsAreaSleepSub => 'Duration and regularity';
+  String get healthStringsAreaSleepSub => '时长与规律';
 
   @override
-  String get healthStringsAreaMeds => 'Medications';
+  String get healthStringsAreaMeds => '药物';
 
   @override
-  String get healthStringsAreaMedsSub => 'Today\'s schedule';
+  String get healthStringsAreaMedsSub => '今天的安排';
 
   @override
-  String get healthStringsAreaBiology => 'Biology and vitals';
+  String get healthStringsAreaBiology => '生理与生命体征';
 
   @override
-  String get healthStringsAreaBiologySub =>
-      'Heart rate, blood pressure, oxygen';
+  String get healthStringsAreaBiologySub => '心率、血压、血氧';
 
   @override
-  String get healthStringsAreaBloodwork => 'Bloodwork';
+  String get healthStringsAreaBloodwork => '血液检查';
 
   @override
-  String get healthStringsAreaBloodworkSub => 'Markers and panels';
+  String get healthStringsAreaBloodworkSub => '指标与检查套餐';
 
   @override
-  String get healthStringsAreaBody => 'Body measurements';
+  String get healthStringsAreaBody => '身体测量';
 
   @override
-  String get healthStringsAreaBodySub => 'Weight, fat, circumferences';
+  String get healthStringsAreaBodySub => '体重、体脂、围度';
 
   @override
-  String get healthStringsAreaStress => 'Stress and mind';
+  String get healthStringsAreaStress => '压力与心理';
 
   @override
-  String get healthStringsAreaStressSub => 'Stress level and breathing';
+  String get healthStringsAreaStressSub => '压力水平与呼吸';
 
   @override
-  String get healthStringsAreaChronic => 'Chronic care';
+  String get healthStringsAreaChronic => '慢性病管理';
 
   @override
-  String get healthStringsAreaChronicSub =>
-      'Meds, measurements and labs in one place';
+  String get healthStringsAreaChronicSub => '药物、测量与检查集中在一处';
 
   @override
-  String get healthStringsAreaTimeline => 'Timeline';
+  String get healthStringsAreaTimeline => '时间线';
 
   @override
-  String get healthStringsAreaTimelineSub => 'Flow of health events';
+  String get healthStringsAreaTimelineSub => '健康事件的时间流';
 
   @override
-  String get healthStringsAreaHealthAnalytics => 'Health analytics';
+  String get healthStringsAreaHealthAnalytics => '健康分析';
 
   @override
-  String get healthStringsAreaHealthAnalyticsSub =>
-      'Trends and detailed analysis';
+  String get healthStringsAreaHealthAnalyticsSub => '趋势与详细分析';
 
   @override
   String healthStringsSessionsValue(int n) {
-    return '$n sessions';
+    return '$n 次训练';
   }
 
   @override
   String healthStringsActiveMedsValue(int n) {
-    return '$n active';
+    return '$n 个进行中';
   }
 
   @override
-  String get healthStringsLoading => 'Loading';
+  String get healthStringsLoading => '加载中';
 
   @override
-  String get healthStringsLoadError => 'Could not load data.';
+  String get healthStringsLoadError => '无法加载数据。';
 
   @override
-  String get healthStringsSeeAll => 'All measurements';
+  String get healthStringsSeeAll => '全部测量';
 
   @override
-  String get healthStringsBloodworkLink => 'Bloodwork';
+  String get healthStringsBloodworkLink => '血液检查';
 
   @override
   String get healthMetricMovement => '活动';
@@ -22014,100 +21974,98 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   }
 
   @override
-  String get healthStringsTrainingSessions => 'Recent sessions';
+  String get healthStringsTrainingSessions => '最近的训练';
 
   @override
-  String get healthStringsTrainingEmpty => 'No training yet.';
+  String get healthStringsTrainingEmpty => '还没有训练记录。';
 
   @override
-  String get healthStringsBodyComposition => 'Body composition';
+  String get healthStringsBodyComposition => '身体成分';
 
   @override
-  String get healthStringsBodyEmpty => 'No body data yet.';
+  String get healthStringsBodyEmpty => '暂无身体数据。';
 
   @override
-  String get healthStringsNutritionToday => 'Today\'s balance';
+  String get healthStringsNutritionToday => '今日平衡';
 
   @override
-  String get healthStringsNutritionEmpty => 'No meals today.';
+  String get healthStringsNutritionEmpty => '今天没有饮食记录。';
 
   @override
-  String get healthStringsMeals => 'Meals';
+  String get healthStringsMeals => '饮食';
 
   @override
-  String get healthStringsCalories => 'Calories';
+  String get healthStringsCalories => '热量';
 
   @override
-  String get healthStringsProtein => 'Protein';
+  String get healthStringsProtein => '蛋白质';
 
   @override
-  String get healthStringsCarbs => 'Carbs';
+  String get healthStringsCarbs => '碳水化合物';
 
   @override
-  String get healthStringsFat => 'Fat';
+  String get healthStringsFat => '脂肪';
 
   @override
   String healthStringsCaloriesOfTarget(int target) {
-    return 'Target $target kcal';
+    return '目标 $target kcal';
   }
 
   @override
-  String get healthStringsVitals => 'Vitals';
+  String get healthStringsVitals => '生命体征';
 
   @override
-  String get healthStringsVitalsEmpty => 'No vitals yet.';
+  String get healthStringsVitalsEmpty => '还没有生命体征记录。';
 
   @override
-  String get healthStringsMedsToday => 'Today\'s schedule';
+  String get healthStringsMedsToday => '今天的安排';
 
   @override
-  String get healthStringsMedsEmpty => 'No medications today.';
+  String get healthStringsMedsEmpty => '今天没有药物。';
 
   @override
-  String get healthStringsTaken => 'Taken';
+  String get healthStringsTaken => '已服用';
 
   @override
-  String get healthStringsPending => 'Pending';
+  String get healthStringsPending => '待服用';
 
   @override
-  String get healthStringsSupplementStack => 'Supplement stack';
+  String get healthStringsSupplementStack => '补剂清单';
 
   @override
-  String get healthStringsChronicTitle => 'Chronic care';
+  String get healthStringsChronicTitle => '慢性病管理';
 
   @override
-  String get healthStringsChronicIntro =>
-      'Your regular medication, measurement and lab tracking in one screen.';
+  String get healthStringsChronicIntro => '你的定期用药、测量和检查追踪，集中在一个页面。';
 
   @override
-  String get healthStringsBodyTitle => 'Body measurements';
+  String get healthStringsBodyTitle => '身体测量';
 
   @override
-  String get healthStringsBodyRecords => 'Records';
+  String get healthStringsBodyRecords => '记录';
 
   @override
-  String get healthStringsBodyNone => 'No measurements yet.';
+  String get healthStringsBodyNone => '还没有测量记录。';
 
   @override
-  String get healthStringsScoreTitle => 'Health score';
+  String get healthStringsScoreTitle => '健康分数';
 
   @override
-  String get healthStringsComponents => 'Components';
+  String get healthStringsComponents => '组成部分';
 
   @override
-  String get healthStringsHowTitle => 'How the score is calculated';
+  String get healthStringsHowTitle => '分数如何计算';
 
   @override
-  String get healthStringsLowConfidence =>
-      'Confidence is low; the score rests on partial data.';
+  String get healthStringsLowConfidence => '可信度较低；分数基于不完整的数据。';
 
   @override
   String get healthStringsPssBody =>
-      'You answer PSS-10 in chat: I ask the 10 questions one by one and show the total for your approval at the end. To start, write \"let\'s do PSS-10\" in chat. This is not a diagnosis or medical interpretation.';
+      '你在聊天中回答 PSS-10：我会逐个提出 10 个问题，最后把总分展示给你确认。要开始，请在聊天中输入“我们来做 PSS-10”。这不是诊断或医学解读。';
 
   @override
   String get healthStringsPssSafety =>
-      'If you feel overwhelmed or unsafe, write in chat and we will show support options. In an emergency call your local emergency number.';
+      '如果你感到不堪重负或不安全，请在聊天中告诉我们，我们会显示求助选项。紧急情况下，请拨打当地紧急电话。';
 
   @override
   String homeMetricMinutesToday(Object minutes) {
@@ -23259,7 +23217,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get miscWeeklyTopBarLabel => '生活 · 反思';
 
   @override
-  String get miscWeeklyTitle => 'Z-Report';
+  String get miscWeeklyTitle => 'Z 报告';
 
   @override
   String get miscWeeklySectionEssence => '本周要点';
@@ -24479,7 +24437,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get settingsDeleteDialogTitle => '删除账户';
 
   @override
-  String get settingsDeleteConfirmWord => 'DELETE';
+  String get settingsDeleteConfirmWord => '删除';
 
   @override
   String get settingsDeleteDialogIntro => '删除账户后，将发生以下情况：';
@@ -30315,7 +30273,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get paywallLabelCrossDomain => '跨领域洞察';
 
   @override
-  String get paywallLabelZReport => 'Z-Report';
+  String get paywallLabelZReport => 'Z 报告';
 
   @override
   String unitMinutesShort(String value) {
@@ -32840,241 +32798,239 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get lifeStringsSuggestionTag => '建议';
 
   @override
-  String get yasamStringsSections => 'Sections';
+  String get yasamStringsSections => '板块';
 
   @override
-  String get yasamStringsAlignmentBarLabel => 'Today\'s alignment';
+  String get yasamStringsAlignmentBarLabel => '今日契合度';
 
   @override
-  String get yasamStringsGoalIntroTitle => 'Goal setting has left the screen';
+  String get yasamStringsGoalIntroTitle => '设定目标已不在此页面进行';
 
   @override
-  String get yasamStringsGoalIntroBody =>
-      'Setting goals by chat is coming soon. For now this screen shows your saved goals.';
+  String get yasamStringsGoalIntroBody => '通过聊天设定目标的功能即将推出。目前此页面显示你已保存的目标。';
 
   @override
   String get yasamStringsGoalSafetyNote =>
-      'Setting a goal is not a medical or psychological assessment. If you are thinking of harming yourself, chat points you to a helpline; in an emergency call your local emergency number.';
+      '设定目标不是医学或心理评估。如果你正在考虑伤害自己，聊天会为你指引求助热线；紧急情况下，请拨打当地紧急电话。';
 
   @override
-  String get yasamStringsGoalsSaved => 'Saved goals';
+  String get yasamStringsGoalsSaved => '已保存的目标';
 
   @override
-  String get yasamStringsGoalsNoneSaved => 'No saved goals yet.';
+  String get yasamStringsGoalsNoneSaved => '还没有已保存的目标。';
 
   @override
-  String get yasamStringsHabitsTitle => 'Your habits';
+  String get yasamStringsHabitsTitle => '你的习惯';
 
   @override
-  String get yasamStringsHabitsEmpty => 'No habits yet.';
+  String get yasamStringsHabitsEmpty => '还没有习惯。';
 
   @override
   String yasamStringsStreakDays(int n) {
-    return '$n d';
+    return '$n天';
   }
 
   @override
-  String get yasamStringsHabitDoneToday => 'Done today';
+  String get yasamStringsHabitDoneToday => '今天已完成';
 
   @override
-  String get yasamStringsHabitNotYet => 'Not yet today';
+  String get yasamStringsHabitNotYet => '今天还没做';
 
   @override
   String yasamStringsWeekOf(int w) {
-    return 'Week $w / 12';
+    return '第 $w 周 / 12';
   }
 
   @override
-  String get yasamStringsQpGoals => 'Goals';
+  String get yasamStringsQpGoals => '目标';
 
   @override
-  String get yasamStringsQpEmptyBody => 'There is no plan for this quarter.';
+  String get yasamStringsQpEmptyBody => '本季度没有计划。';
 
   @override
-  String get yasamStringsQpTimeline => 'Milestones';
+  String get yasamStringsQpTimeline => '里程碑';
 
   @override
-  String get yasamStringsQpNoMilestones => 'No milestones yet.';
+  String get yasamStringsQpNoMilestones => '还没有里程碑。';
 
   @override
-  String get benStringsSettingsTitle => 'Me';
+  String get benStringsSettingsTitle => '我';
 
   @override
-  String get benStringsForget => 'Forget';
+  String get benStringsForget => '忘记';
 
   @override
-  String get benStringsAddFact => 'Add';
+  String get benStringsAddFact => '添加';
 
   @override
-  String get benStringsSelected => 'Selected';
+  String get benStringsSelected => '已选择';
 
   @override
-  String get benStringsProfileSummaryLabel => 'Profile summary';
+  String get benStringsProfileSummaryLabel => '资料摘要';
 
   @override
-  String get benStringsSaving => 'Saving';
+  String get benStringsSaving => '保存中';
 
   @override
-  String get benStringsPlanSelected => 'selected';
+  String get benStringsPlanSelected => '已选择';
 
   @override
-  String get benStringsPlanNotSelected => 'not selected';
+  String get benStringsPlanNotSelected => '未选择';
 
   @override
-  String get benStringsLastBackup => 'Last backup';
+  String get benStringsLastBackup => '上次备份';
 
   @override
-  String get benStringsNoBackupYet => 'No backup yet';
+  String get benStringsNoBackupYet => '还没有备份';
 
   @override
-  String get benStringsOnThisDevice => 'On this device';
+  String get benStringsOnThisDevice => '在此设备上';
 
   @override
-  String get benStringsDays7 => '7 days';
+  String get benStringsDays7 => '7 天';
 
   @override
-  String get benStringsDays30 => '30 days';
+  String get benStringsDays30 => '30 天';
 
   @override
-  String get benStringsArchivedSection => 'Archived';
+  String get benStringsArchivedSection => '已归档';
 
   @override
-  String get benStringsSupportSection => 'Support';
+  String get benStringsSupportSection => '支持';
 
   @override
-  String get benStringsExportSection => 'Export';
+  String get benStringsExportSection => '导出';
 
   @override
-  String get benStringsLogsLevelSection => 'Level';
+  String get benStringsLogsLevelSection => '级别';
 
   @override
-  String get benStringsLogsActionsSection => 'Actions';
+  String get benStringsLogsActionsSection => '操作';
 
   @override
-  String get benStringsLogsEntriesSection => 'Entries';
+  String get benStringsLogsEntriesSection => '条目';
 
   @override
-  String get yasamStringsGratitudeScreenTitle => 'Gratitude journal';
+  String get yasamStringsGratitudeScreenTitle => '感恩日记';
 
   @override
-  String get yasamStringsGratitudeWeekLabel => 'Last 7 days';
+  String get yasamStringsGratitudeWeekLabel => '近 7 天';
 
   @override
   String yasamStringsGratitudeNoteCount(int n) {
-    return '$n notes';
+    return '$n 条笔记';
   }
 
   @override
-  String get yasamStringsGratitudeYesterday => 'Yesterday';
+  String get yasamStringsGratitudeYesterday => '昨天';
 
   @override
-  String get yasamStringsGratitudeEmpty => 'No gratitude notes yet.';
+  String get yasamStringsGratitudeEmpty => '还没有感恩笔记。';
 
   @override
-  String get yasamStringsMeditationScreenTitle => 'Meditation';
+  String get yasamStringsMeditationScreenTitle => '冥想';
 
   @override
-  String get yasamStringsBreathingScreenTitle => 'Breathing';
+  String get yasamStringsBreathingScreenTitle => '呼吸';
 
   @override
-  String get yasamStringsLifestyleActivitiesTitle => 'Lifestyle activities';
+  String get yasamStringsLifestyleActivitiesTitle => '生活方式活动';
 
   @override
-  String get yasamStringsStatusTodo => 'To do';
+  String get yasamStringsStatusTodo => '待办';
 
   @override
-  String get yasamStringsStatusInProgress => 'In progress';
+  String get yasamStringsStatusInProgress => '进行中';
 
   @override
-  String get yasamStringsStatusCompleted => 'Done';
+  String get yasamStringsStatusCompleted => '已完成';
 
   @override
-  String get yasamStringsStatusDropped => 'Dropped';
+  String get yasamStringsStatusDropped => '已放弃';
 
   @override
-  String get yasamStringsJournalNoEntry => 'No entry for today.';
+  String get yasamStringsJournalNoEntry => '今天没有记录。';
 
   @override
-  String get yasamStringsJournalRecent => 'Recent entries';
+  String get yasamStringsJournalRecent => '最近记录';
 
   @override
-  String get yasamStringsJournalCaffeine => 'Caffeine (cups)';
+  String get yasamStringsJournalCaffeine => '咖啡因（杯）';
 
   @override
-  String get yasamStringsJournalAlcohol => 'Alcohol (units)';
+  String get yasamStringsJournalAlcohol => '酒精（单位）';
 
   @override
-  String get yasamStringsJournalScreen => 'Screen time';
+  String get yasamStringsJournalScreen => '屏幕时间';
 
   @override
-  String get yasamStringsJournalOutdoor => 'Time outdoors';
+  String get yasamStringsJournalOutdoor => '户外时间';
 
   @override
-  String get yasamStringsJournalSocial => 'Social contacts';
+  String get yasamStringsJournalSocial => '社交接触';
 
   @override
-  String get yasamStringsJournalStress => 'Stress level';
+  String get yasamStringsJournalStress => '压力水平';
 
   @override
-  String get yasamStringsJournalNotes => 'Note';
+  String get yasamStringsJournalNotes => '备注';
 
   @override
   String yasamStringsMinutesShort(int m) {
-    return '$m min';
+    return '$m分钟';
   }
 
   @override
   String yasamStringsHoursMinutesShort(int h, int r) {
-    return '${h}h $r min';
+    return '$h小时$r分钟';
   }
 
   @override
   String yasamStringsHoursShort(int h) {
-    return '${h}h';
+    return '$h小时';
   }
 
   @override
-  String get yasamStringsCharacterScreenTitle => 'Character';
+  String get yasamStringsCharacterScreenTitle => '角色';
 
   @override
-  String get yasamStringsVisionScreenTitle => 'Vision';
+  String get yasamStringsVisionScreenTitle => '愿景';
 
   @override
-  String get yasamStringsVisionEmpty => 'No vision written yet.';
+  String get yasamStringsVisionEmpty => '还没有写下愿景。';
 
   @override
-  String get yasamStringsAreaHealth => 'Health';
+  String get yasamStringsAreaHealth => '健康';
 
   @override
-  String get yasamStringsAreaWealth => 'Money';
+  String get yasamStringsAreaWealth => '财富';
 
   @override
-  String get yasamStringsAreaRelationships => 'Relationships';
+  String get yasamStringsAreaRelationships => '人际关系';
 
   @override
-  String get yasamStringsAreaGrowth => 'Growth';
+  String get yasamStringsAreaGrowth => '成长';
 
   @override
-  String get yasamStringsAreaContribution => 'Contribution';
+  String get yasamStringsAreaContribution => '贡献';
 
   @override
-  String get yasamStringsAreaLifestyle => 'Lifestyle';
+  String get yasamStringsAreaLifestyle => '生活方式';
 
   @override
-  String get yasamStringsProjectScreenTitle => 'Project';
+  String get yasamStringsProjectScreenTitle => '项目';
 
   @override
-  String get yasamStringsProjectNoSteps => 'No steps yet.';
+  String get yasamStringsProjectNoSteps => '还没有步骤。';
 
   @override
-  String get yasamStringsProjectSteps => 'Steps';
+  String get yasamStringsProjectSteps => '步骤';
 
   @override
-  String get yasamStringsFreedomScreenTitle => 'Freedom calculator';
+  String get yasamStringsFreedomScreenTitle => '自由计算器';
 
   @override
-  String get yasamStringsTemplatesChatHint =>
-      'Applying a template by chat is coming soon.';
+  String get yasamStringsTemplatesChatHint => '通过聊天应用模板的功能即将推出。';
 
   @override
   String get financeForecastTitle => '未来 30/90 天';

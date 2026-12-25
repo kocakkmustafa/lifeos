@@ -5190,7 +5190,7 @@
       }
     }
   },
-  "healthInsightScreeningOverdueReason": "{count, plural, other{Planlanması gerekebilecek {count} koruyucu taramanız var.}}",
+  "healthInsightScreeningOverdueReason": "{count, plural, =1{Planlanması gerekebilecek 1 koruyucu taramanız var.} other{Planlanması gerekebilecek {count} koruyucu taramanız var.}}",
   "@healthInsightScreeningOverdueReason": {
     "placeholders": {
       "count": {
@@ -5457,7 +5457,7 @@
   },
   "routerNotFoundGoHomeButton": "Ana sayfaya dön",
   "homeDomainAssets": "Varlıklar",
-  "assetsHomeCount": "{count, plural, other{{count} varlık}}",
+  "assetsHomeCount": "{count, plural, =1{1 varlık} other{{count} varlık}}",
   "@assetsHomeCount": {
     "placeholders": {
       "count": {
@@ -5465,7 +5465,7 @@
       }
     }
   },
-  "assetsHomeDue": "{count, plural, other{{count} vadesi geldi}}",
+  "assetsHomeDue": "{count, plural, =1{1 vadesi geldi} other{{count} vadesi geldi}}",
   "@assetsHomeDue": {
     "placeholders": {
       "count": {
@@ -5514,7 +5514,7 @@
   "assetsReminderWarranty": "Garanti bitiyor",
   "assetsReminderInsurance": "Sigorta yenileme",
   "assetsDueBadge": "vadesi geldi",
-  "assetsDueInDays": "{days, plural, other{{days} gün içinde}}",
+  "assetsDueInDays": "{days, plural, =1{1 gün içinde} other{{days} gün içinde}}",
   "@assetsDueInDays": {
     "placeholders": {
       "days": {
@@ -5522,7 +5522,7 @@
       }
     }
   },
-  "assetsKmRemaining": "{km, plural, other{{km} km kaldı}}",
+  "assetsKmRemaining": "{km, plural, =1{1 km kaldı} other{{km} km kaldı}}",
   "@assetsKmRemaining": {
     "placeholders": {
       "km": {
@@ -5743,7 +5743,7 @@
   "coursesDeleteConfirmConfirm": "Sil",
   "coursesDeleteConfirmCancel": "Vazgeç",
   "daySummaryPrefix": "Bugün:",
-  "daySummaryLessons": "{count, plural, other{{count} ders}}",
+  "daySummaryLessons": "{count, plural, =1{1 ders} other{{count} ders}}",
   "@daySummaryLessons": {
     "placeholders": {
       "count": {
@@ -5751,7 +5751,7 @@
       }
     }
   },
-  "daySummaryRoutines": "{count, plural, other{{count} rutin}}",
+  "daySummaryRoutines": "{count, plural, =1{1 rutin} other{{count} rutin}}",
   "@daySummaryRoutines": {
     "placeholders": {
       "count": {
@@ -5759,7 +5759,7 @@
       }
     }
   },
-  "daySummaryWorkouts": "{count, plural, other{{count} antrenman}}",
+  "daySummaryWorkouts": "{count, plural, =1{1 antrenman} other{{count} antrenman}}",
   "@daySummaryWorkouts": {
     "placeholders": {
       "count": {
@@ -6059,8 +6059,8 @@
   "nehirTomorrowNone": "Yarın · plan yok",
   "nehirEmptyPlan": "Bugün için plan yok.",
   "nehirSaySomething": "Şunu söyleyebilirsin:",
-  "nehirExample1": "Yarın doktor randevum var",
-  "nehirExample2": "Önümüzdeki 14 günde faturalarım?",
+  "nehirExample1": "I have a doctor appointment tomorrow",
+  "nehirExample2": "My bills in the next 14 days?",
   "nehirExample3": "Garantisi yaklaşan cihazım var mı?",
   "nehirMood": "Ruh hâli",
   "nehirJournalHint": "Günlük… bugün aklından neler geçiyor?",
@@ -6366,11 +6366,11 @@
   "chatKindIncome": "gelir",
   "chatKindMood": "ruh hâli",
   "chatKindRecord": "kayıt",
-  "chatExampleWater": "500 ml su içtim",
-  "chatExampleSleep": "7 saat uyudum",
+  "chatExampleWater": "drank 500 ml water",
+  "chatExampleSleep": "slept 7 hours",
   "chatExampleExpense": "120 TL market",
   "chatExampleIncome": "3000 TL maaş",
-  "chatExampleMood": "ruh halim 4",
+  "chatExampleMood": "mood 4",
   "chatAskAmount": "Bunu kaydetmek için tam miktar lazım ({names}). Hiçbir kayıt yazmadım; miktarla yeniden yazar mısın? Örnek: {example}",
   "chatRawLine": "Yazdığın: “{raw}”",
   "chatHedgeNote": "İfade belirsiz görünüyor (olumsuz, geçmiş ya da gelecek olabilir). Ham metne bakıp yalnız doğruysa onayla.",
