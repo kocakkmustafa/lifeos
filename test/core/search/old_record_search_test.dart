@@ -34,6 +34,13 @@ class _Rows implements SearchRecordSource {
   Future<String> stampOf(String owner) async => stamp;
 }
 
+class _Broken implements SearchRecordSource {
+  @override
+  Future<List<RecordRow>> recordsOf(String owner) => throw StateError('x');
+  @override
+  Future<String> stampOf(String owner) => throw StateError('x');
+}
+
 void main() {
   test('unbound: the record table only, its stamp unchanged', () async {
     final table = _Rows([_row('r1')], 's1');
@@ -44,12 +51,10 @@ void main() {
 
   test('bound: old entries follow; a filled one and another owner\'s are '
       'left out; the stamp follows the old side', () async {
-    final table = _Rows([
-      _row('r1', source: '${kOldMoneySourcePrefix}tx-1'),
-    ], 's1');
+    final table = _Rows([_row('r1', source: 'drift/t/1')], 's1');
     final old = _Rows([
-      _row('money:tx-1', source: '${kOldMoneySourcePrefix}tx-1'),
-      _row('money:tx-2', source: '${kOldMoneySourcePrefix}tx-2'),
+      _row('money:tx-1', source: 'drift/t/1'),
+      _row('money:tx-2', source: 'drift/t/2'),
       _row('money:tx-3', owner: 'acct:b', source: 'x'),
     ], 'o1');
     final source = WithOldRecords(table, old: () => old);
@@ -62,13 +67,12 @@ void main() {
     expect(await source.stampOf('acct:a'), isNot(before));
   });
 
-  test('the holder is read at every call', () async {
-    final table = _Rows(const [], 's');
-    final source = WithOldRecords(table);
-    OldRecordSearch.current = _Rows([_row('money:x')], 'o');
-    addTearDown(() => OldRecordSearch.current = null);
-    expect(await source.recordsOf('acct:a'), hasLength(1));
-    OldRecordSearch.current = null;
-    expect(await source.recordsOf('acct:a'), isEmpty);
+  test('the old side failing leaves the record table', () async {
+    final source = WithOldRecords(
+      _Rows([_row('r1')], 's1'),
+      old: () => _Broken(),
+    );
+    expect((await source.recordsOf('acct:a')).map((r) => r.id), ['r1']);
+    expect(await source.stampOf('acct:a'), 's1|none');
   });
 }

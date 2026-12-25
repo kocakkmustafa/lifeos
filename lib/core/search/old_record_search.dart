@@ -20,25 +20,28 @@ const String kOldMoneyRefPrefix = 'money:';
 /// Ref prefix of an old health day entry's document.
 const String kOldHealthRefPrefix = 'health:';
 
-/// Source refs a filled record names for its old money row (L2-047).
-const String kOldMoneySourcePrefix = 'drift/finance_transactions/';
-
-/// The reader of the old entries the start binds; null = not bound (then the
-/// search reads the record table only).
+/// How the start reads the old entries of a database; null = not bound
+/// (then the search reads the record table only). Each index makes its
+/// reader over its own database, so a database opened again (an export, a
+/// reset) is read, never a closed one.
 abstract final class OldRecordSearch {
-  static SearchRecordSource? current;
+  static SearchRecordSource Function(AppDatabase db)? reader;
+
+  /// The reader of [db], or null while none is bound.
+  static SearchRecordSource? of(AppDatabase db) => reader?.call(db);
 }
 
 /// [SearchRecordSource] of the record table plus the old entries of
-/// [OldRecordSearch.current] read at every call (a reader bound or unbound
-/// after the index was made is followed at the next search).
+/// [old] read at every call (a reader bound or unbound after the index was
+/// made is followed at the next search). The old side failing to read
+/// leaves the record table: the search goes on without the old entries.
 ///
 /// An old entry whose row was already filled into the record table (any
 /// record of the owner naming it as its source, deleted or not) is left out:
 /// the record stands for it.
 class WithOldRecords implements SearchRecordSource {
-  WithOldRecords(this._records, {SearchRecordSource? Function()? old})
-    : _old = old ?? (() => OldRecordSearch.current);
+  WithOldRecords(this._records, {required SearchRecordSource? Function() old})
+    : _old = old;
 
   final SearchRecordSource _records;
   final SearchRecordSource? Function() _old;
@@ -58,10 +61,16 @@ class WithOldRecords implements SearchRecordSource {
     final records = await _records.recordsOf(owner);
     final old = _old();
     if (old == null) return records;
+    final List<RecordRow> rows;
+    try {
+      rows = await old.recordsOf(owner);
+    } on Object {
+      return records;
+    }
     final filled = await _filled(owner);
     return [
       ...records,
-      for (final row in await old.recordsOf(owner))
+      for (final row in rows)
         if (row.ownerRef == owner && !filled.contains(row.sourceRef)) row,
     ];
   }
@@ -71,6 +80,10 @@ class WithOldRecords implements SearchRecordSource {
     final stamp = await _records.stampOf(owner);
     final old = _old();
     if (old == null) return stamp;
-    return '$stamp|${await old.stampOf(owner)}';
+    try {
+      return '$stamp|${await old.stampOf(owner)}';
+    } on Object {
+      return '$stamp|none';
+    }
   }
 }

@@ -29,10 +29,11 @@ final meaningEmbedderProvider = Provider<MeaningEmbedder?>(
 /// own store (read only, no copy written anywhere), and the money and health
 /// entries saved in the stores the screens read ([OldRecordSearch]).
 final searchIndexProvider = Provider<SearchIndex>((ref) {
-  final source = DatabaseSearchRecordSource(ref.watch(appDatabaseProvider));
+  final db = ref.watch(appDatabaseProvider);
+  final source = DatabaseSearchRecordSource(db);
   final index = SearchIndex(
     // L2-093: and the money and health entries saved in the screens' stores.
-    WithOldRecords(source),
+    WithOldRecords(source, old: () => OldRecordSearch.of(db)),
     activeOwner: RecordErasureHook.currentOwnerRef,
     storedAreas: () async =>
         SearchAreas.enabledMask(await SharedPreferences.getInstance()),

@@ -1,8 +1,10 @@
 /// L2-093 — the money and health entries a person saved, read for the search
 /// where the screens read them: the movements of `finance_transactions`
-/// (owner column equal to the owner, not deleted) and the day entries of
-/// `health_daily_entries` (keys of the signed-in scope only, an entry whose
-/// erasure began left out). Each becomes a [RecordRow] of its kind that
+/// (owner column equal to the owner, not deleted), the day logs of
+/// `health_daily_logs` (the signed-in owner's rows as the health screens
+/// read them, not deleted) and the day entries of `health_daily_entries`
+/// (keys of the signed-in scope only, an entry whose erasure began left
+/// out). Each becomes a [RecordRow] of its kind that
 /// exists only in memory; the stores are only read: nothing is written,
 /// moved, adopted or deleted, and no box is opened that is not open.
 library;
@@ -19,6 +21,8 @@ import 'package:lifeos/core/storage/capture_erase_intents.dart';
 import 'package:lifeos/core/storage/health_entry_store.dart';
 import 'package:lifeos/core/storage/record_erasure_hook.dart';
 import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/data/database/owned_rows.dart';
+import 'package:lifeos/domain/migration/legacy_copy_codec.dart';
 import 'package:lifeos/domain/registry/kind_registry.dart';
 import 'package:lifeos/domain/registry/registry_envelope.dart';
 
@@ -34,6 +38,27 @@ const String kOldWaterType = 'hydration_ml';
 const String kOldSleepType = 'sleep_tst_min';
 
 final RegExp _day = RegExp(r'^\d{4}-\d{2}-\d{2}$');
+
+/// Source ref of the old row [id] of [table], as the copy of the old store
+/// names it in the record table (L2-047): a row filled there is found as
+/// its record, not twice.
+String oldDriftSourceRef(String table, String id) =>
+    'drift/$table/${legacyEncode([id])}';
+
+/// Number columns of a day log, each its own measurement: metric and unit
+/// as the record table names them. Zero is "not recorded".
+const List<(String, String, String)> _dayLogMetrics = [
+  ('water_ml', 'water_ml', 'ml'),
+  ('sleep_hours', 'sleep_hours', 'h'),
+  ('calories_consumed', 'calories', 'kcal'),
+  ('protein', 'protein_g', 'g'),
+  ('carbs', 'carbs_g', 'g'),
+  ('fats', 'fats_g', 'g'),
+  ('cardio_minutes', 'cardio_minutes', 'min'),
+];
+
+/// Sleep minutes in hours, to the hundredth (450 -> 7.5, 400 -> 6.67).
+num _hours(num minutes) => (minutes / 60 * 100).round() / 100;
 
 class OldEntriesSearchSource implements SearchRecordSource {
   OldEntriesSearchSource(
@@ -57,8 +82,12 @@ class OldEntriesSearchSource implements SearchRecordSource {
     // The health box shows the signed-in scope only: read before the money
     // await, so an account switch cannot fall between check and read.
     final health = _healthOf(owner);
+    final logs = _dayLogCondition(owner);
     final money = await _moneyOf(owner);
-    return [...money, ...health];
+    final days = logs == null
+        ? const <RecordRow>[]
+        : await _dayLogsOf(owner, logs);
+    return [...money, ...days, ...health];
   }
 
   @override
@@ -99,23 +128,70 @@ class OldEntriesSearchSource implements SearchRecordSource {
       final date = r.read<String>('date');
       final day = date.length >= 10 ? date.substring(0, 10) : date;
       if (!_day.hasMatch(day)) continue;
+      final amount = r.read<double>('amount');
+      // A broken amount would break the whole search: that row is left out.
+      if (!amount.isFinite) continue;
       final at = r.read<DateTime>('created_at').millisecondsSinceEpoch;
       out.add(
         _row(
           id: '$kOldMoneyRefPrefix$id',
           owner: owner,
-          sourceRef: '$kOldMoneySourcePrefix$id',
+          sourceRef: oldDriftSourceRef('finance_transactions', id),
           kind: kKindMovement,
           day: day,
           at: at,
           payload: {
-            'amount': r.read<double>('amount'),
+            'amount': amount,
             'txType': r.read<String>('type'),
             'category': r.read<String>('category'),
             'note': r.read<String>('note'),
           },
         ),
       );
+    }
+    return out;
+  }
+
+  /// The condition of the day logs the health screens show [owner], or null
+  /// when [owner] is not the signed-in one (they are read for it only).
+  String? _dayLogCondition(String owner) {
+    final scope = _scope();
+    if (RecordErasureHook.ownerRefOfScope(scope) != owner) return null;
+    return OwnedRows.condition('health_daily_logs', scope, shown: true);
+  }
+
+  Future<List<RecordRow>> _dayLogsOf(String owner, String own) async {
+    final rows = await _db
+        .customSelect(
+          'SELECT id, date, water_ml, sleep_hours, calories_consumed, '
+          'protein, carbs, fats, cardio_minutes, created_at '
+          'FROM health_daily_logs WHERE $own AND deleted_at IS NULL '
+          'ORDER BY id',
+          readsFrom: {_db.healthDailyLogs},
+        )
+        .get();
+    final out = <RecordRow>[];
+    for (final r in rows) {
+      final id = r.read<String>('id');
+      final date = r.read<String>('date');
+      final day = date.length >= 10 ? date.substring(0, 10) : date;
+      if (!_day.hasMatch(day)) continue;
+      final at = r.read<DateTime>('created_at').millisecondsSinceEpoch;
+      for (final (column, metric, unit) in _dayLogMetrics) {
+        final v = r.data[column];
+        if (v is! num || !v.isFinite || v == 0) continue;
+        out.add(
+          _row(
+            id: '${kOldHealthRefPrefix}log:$id:$metric',
+            owner: owner,
+            sourceRef: oldDriftSourceRef('health_daily_logs', id),
+            kind: kKindMeasurement,
+            day: day,
+            at: at,
+            payload: {'metric': metric, 'unit': unit, 'value': v},
+          ),
+        );
+      }
     }
     return out;
   }
@@ -162,7 +238,7 @@ class OldEntriesSearchSource implements SearchRecordSource {
       kOldSleepType => {
         'metric': 'sleep_hours',
         'unit': 'h',
-        'value': value / 60,
+        'value': _hours(value),
       },
       _ => {
         'metric': type,

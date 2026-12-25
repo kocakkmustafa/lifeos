@@ -4,6 +4,7 @@
 // are on, never an entry whose erasure began; nothing is written, moved or
 // deleted; an entry already filled into the record table is found once.
 import 'package:drift/drift.dart' hide isNull, isNotNull;
+import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
@@ -18,6 +19,9 @@ import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/capture_erase_intents.dart';
 import 'package:lifeos/core/storage/health_entry_store.dart';
 import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/data/repositories/legacy_copy_sources.dart';
+import 'package:lifeos/data/repositories/legacy_handover.dart';
+import 'package:lifeos/domain/migration/legacy_record_convert.dart';
 import 'package:lifeos/data/sources/old_entries_search_source.dart';
 import 'package:lifeos/features/today/data/models/daily_entry.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -109,7 +113,7 @@ void main() {
   });
 
   test('the real start binds the reader of the old entries', () {
-    expect(OldRecordSearch.current, isA<OldEntriesSearchSource>());
+    expect(OldRecordSearch.of(h.db), isA<OldEntriesSearchSource>());
   });
 
   test('a saved money movement of this owner is found, opened with its '
@@ -232,7 +236,7 @@ void main() {
           RecordsCompanion.insert(
             id: 'rec-1',
             ownerRef: const Value(storyBindingOwnerA),
-            sourceRef: 'drift/finance_transactions/tx-a',
+            sourceRef: oldDriftSourceRef('finance_transactions', 'tx-a'),
             kind: 'movement',
             kindVersion: 2,
             occurredAt: DateTime.utc(2026, 12, 1).millisecondsSinceEpoch,
@@ -252,6 +256,75 @@ void main() {
     expect(await find('250'), ['money:tx-a']);
     await money('tx-2', amount: 251);
     expect(await find('251'), ['money:tx-2']);
+  });
+
+  test(
+    'the copy of the old store names a movement as this reader does',
+    () async {
+      await money('tx-a');
+      final entry = legacyMappedDriftEntries.firstWhere(
+        (e) => legacyColumnOf(e.name) == 'finance_transactions',
+      );
+      final page = await DriftTableCopySource(
+        h.db,
+        'finance_transactions',
+        entry,
+      ).read(after: null, limit: 10);
+      expect(
+        page.values.single.sourceRef,
+        oldDriftSourceRef('finance_transactions', 'tx-a'),
+      );
+    },
+  );
+
+  test('a day log of the health screens is found by its metrics; a broken '
+      'amount is left out, the rest is still found', () async {
+    await h.db
+        .into(h.db.healthDailyLogs)
+        .insert(
+          HealthDailyLogsCompanion.insert(
+            ownerRef: const Value(storyBindingOwnerA),
+            id: 'log-1',
+            date: '2026-12-04',
+            caloriesConsumed: 0,
+            protein: 0,
+            carbs: 0,
+            fats: 0,
+            waterMl: 0,
+            sleepHours: 6.5,
+            workoutCompleted: false,
+            cardioMinutes: 0,
+            stretchCompleted: false,
+            createdAt: DateTime(2026, 12, 4, 8),
+            updatedAt: DateTime(2026, 12, 4, 8),
+          ),
+        );
+    await money('tx-inf', amount: double.infinity);
+    await money('tx-a', amount: 250);
+    expect(await find('sleep'), ['health:log:log-1:sleep_hours']);
+    expect(await find('6.5'), ['health:log:log-1:sleep_hours']);
+    expect(await find('250'), ['money:tx-a']);
+  });
+
+  test('another database is read by its own reader', () async {
+    final other = AppDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(other.close);
+    await other
+        .into(other.financeTransactions)
+        .insert(
+          FinanceTransactionsCompanion.insert(
+            ownerRef: const Value(storyBindingOwnerA),
+            id: 'tx-o',
+            date: '2026-12-01',
+            type: 'expense',
+            amount: 99,
+            category: 'Market',
+            createdAt: DateTime(2026, 12, 1),
+            updatedAt: DateTime(2026, 12, 1),
+          ),
+        );
+    final rows = await OldRecordSearch.of(other)!.recordsOf(storyBindingOwnerA);
+    expect(rows.map((r) => r.id), ['money:tx-o']);
   });
 }
 

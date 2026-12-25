@@ -151,13 +151,14 @@ class DatabaseSearchRecordSource implements SearchRecordSource {
   /// Source refs of every record of [owner], deleted ones too: an old entry
   /// filled into the record table is found as its record, never twice.
   Future<Set<String>> sourceRefsOf(String owner) async => {
-    for (final row in await _db
-        .customSelect(
-          'SELECT source_ref FROM records WHERE owner_ref = ?',
-          variables: [Variable.withString(owner)],
-          readsFrom: {_db.records},
-        )
-        .get())
+    for (final row
+        in await _db
+            .customSelect(
+              'SELECT source_ref FROM records WHERE owner_ref = ?',
+              variables: [Variable.withString(owner)],
+              readsFrom: {_db.records},
+            )
+            .get())
       row.read<String>('source_ref'),
   };
 

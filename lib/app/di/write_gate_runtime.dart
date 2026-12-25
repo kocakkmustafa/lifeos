@@ -200,7 +200,7 @@ Future<WriteGateStartupResult?> startWriteGateRuntime(
   WriteGateBarrier.hold = AccountSwitchBarrier.hold;
   bindMemoryChatCommands(); // L2-096: memory commands of the chat
   bindStoryHistory(db); // L2-080: history readers over this database
-  bindOldRecordSearch(db); // L2-093: search finds saved money and health
+  bindOldRecordSearch(); // L2-093: search finds saved money and health
   bindMoodEntryPort(); // L2-156: a source's mood is the day's mood
   bindHabitCheckPort(db); // L2-156: a source's habit check, a routine log
   bindJournalEntryPort(); // L2-156: a source's journal entry
