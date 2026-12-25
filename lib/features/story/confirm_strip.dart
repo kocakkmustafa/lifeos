@@ -29,6 +29,7 @@ import 'package:lifeos/application/story/story_merge.dart' as merge_lib;
 import 'package:lifeos/domain/sources/source_duplicates.dart';
 import 'package:lifeos/domain/sources/source_types.dart';
 import 'package:lifeos/domain/story/story_duplicates.dart';
+import 'package:lifeos/domain/story/story_kind.dart' show KindPrepare;
 import 'package:lifeos/domain/story/story_pipeline.dart';
 import 'package:lifeos/domain/story/story_types.dart';
 import 'package:lifeos/features/story/confirm_strip_log.dart';
@@ -408,10 +409,17 @@ class ConfirmStrip extends ChangeNotifier {
     StoryReading reading = StoryReading.unknown,
   }) async {
     final known = {for (final i in _items) i.itemId};
+    final before = {for (final i in _items) i.itemId: i};
     final held = _held > 0;
     final writes = _writeEvents;
     final r = await _addOpen(incoming, ownerRef: ownerRef);
     _keepInputs(incoming, ownerRef, r);
+    // New and merged items read what their kind reads from the owner's own
+    // data before anything is chosen or saved.
+    await _prepare([
+      for (final i in _items)
+        if (!identical(before[i.itemId], i)) i.itemId,
+    ]);
     final unmerged = r.apart;
     if (held) return;
     await _saveWithoutAsking(
@@ -738,6 +746,32 @@ class ConfirmStrip extends ChangeNotifier {
     final v = encodeFieldValue(value);
     _keepItem('fix', it, {'k': key, 'v': v.value, if (!v.ok) 'lost': true});
     _replace(commit.fix(it, key, value, _clock()));
+    unawaited(_prepare([itemId]));
+  }
+
+  /// The async step of a [KindPrepare] kind ([StoryCommit.prepare]) on open
+  /// items, after they are added and after every fix or switch: the card
+  /// shows what the kind reads from the owner's own data (a rule's preview of
+  /// exactly the shown words, the names of their things, a name clash)
+  /// before the person chooses. Nothing is written. A change of the item
+  /// meanwhile wins: the prepared copy is dropped; a failed read leaves the
+  /// item as it was (its kind asks).
+  Future<void> _prepare(List<String> itemIds) async {
+    for (final id in itemIds) {
+      final it = item(id);
+      if (it == null || it.state != StripItemState.open) continue;
+      if (it.source != null || isBusy(id)) continue;
+      if (kinds.byId(it.proposal.kindId) is! KindPrepare) continue;
+      final StripItem out;
+      try {
+        out = await commit.prepare(it, _clock());
+      } on Object {
+        continue;
+      }
+      if (_disposed || !identical(item(id), it) || isBusy(id)) continue;
+      if (out.note == StripNote.foreignOwner) continue;
+      _replace(out);
+    }
   }
 
   /// Shows another reading of the same words (the item id stays).
@@ -750,6 +784,7 @@ class ConfirmStrip extends ChangeNotifier {
     }
     _keepItem('alt', it, {'n': shown});
     _replace(commit.switchAlternative(it, shown, _clock()));
+    unawaited(_prepare([itemId]));
   }
 
   /// A merged alternative of another input taken out as its own item, so
@@ -766,6 +801,7 @@ class ConfirmStrip extends ChangeNotifier {
         if (i.itemId == itemId) ...[parts.$1, parts.$2] else i,
     ]);
     notifyListeners();
+    unawaited(_prepare([parts.$1.itemId, parts.$2.itemId]));
   }
 
   /// An undone item may be saved again (a new attempt, a new key).

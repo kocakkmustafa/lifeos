@@ -165,7 +165,7 @@ class StripWords {
   String? option(String kindId, String key, FieldSpec? spec, String option) {
     if (spec is EntitySpec) {
       final v = spec.valueOf(option);
-      if (v is EntityRef) return v.label;
+      if (v is EntityRef) return entityName(v, spec.candidates);
       if (v is NoEntity) return l.stripEntityNone;
     }
     if (spec is ChoiceSpec) {
@@ -208,13 +208,50 @@ class StripWords {
           (assetKindId, 'reminder', 'brake_fluid') =>
             l.assetsReminderKindBrakeFluid,
           (assetKindId, 'reminder', 'service') => l.assetsReminderKindService,
-          (LifePlanKind.kindId, 'type', 'project') =>
+          (
+            LifePlanKind.kindId || LifePlanProgressKind.kindId,
+            'type',
+            'project',
+          ) =>
             l.yasamStringsProjectScreenTitle,
-          (LifePlanKind.kindId, 'type', 'vision') => l.lifePillVision,
-          (LifePlanKind.kindId, 'type', 'education') => l.education,
-          (LifePlanKind.kindId, 'horizon', final h) => _years(h),
+          (
+            LifePlanKind.kindId || LifePlanProgressKind.kindId,
+            'type',
+            'vision',
+          ) =>
+            l.lifePillVision,
+          (
+            LifePlanKind.kindId || LifePlanProgressKind.kindId,
+            'type',
+            'education',
+          ) =>
+            l.education,
+          (
+            LifePlanKind.kindId || LifePlanProgressKind.kindId,
+            'horizon',
+            final h,
+          ) =>
+            _years(h),
           _ => null,
         };
+  }
+
+  /// The person's own name of [e]; when another of [among] has the same
+  /// name, the word of its kind follows, so the two read apart.
+  String entityName(EntityRef e, List<EntityRef> among) {
+    final same = among.where(
+      (o) =>
+          o != e &&
+          o.label.trim().toLowerCase() == e.label.trim().toLowerCase(),
+    );
+    if (same.isEmpty) return e.label;
+    final kind = switch (e.kind) {
+      EntityKind.person => l.stripEntityKindPerson,
+      EntityKind.account => l.stripEntityKindAccount,
+      EntityKind.place => l.stripEntityKindPlace,
+      EntityKind.thing => l.stripEntityKindThing,
+    };
+    return '${e.label} · $kind';
   }
 
   String? _years(String horizon) {
@@ -258,20 +295,25 @@ class StripWords {
   /// [q] with its number formatted for the language and its unit in words.
   String quantity(Quantity q) {
     final n = NumberFormat.decimalPattern(locale).format(q.value);
-    return switch (q.unit) {
-      'min' => l.stripUnitMinutes(n),
-      'h' => l.stripUnitHours(n),
-      'steps' => l.stripUnitSteps(q.value),
-      'count' => l.stripUnitCups(q.value),
-      'score' => l.stripUnitMood(n),
-      'bpm' => l.stripUnitBpm(n),
-      'percent' || '%' => l.stripUnitPercent(n),
-      'unit' => l.stripUnitShares(q.value),
-      'gram' => '$n g',
-      '' => n,
-      _ => '$n ${q.unit}',
-    };
+    return _unitWords(q, n) ?? (q.unit.isEmpty ? n : '$n ${q.unit}');
   }
+
+  /// True when [unit] has its own words here; a symbol of
+  /// [stripSymbolUnits] and a unit the person typed stay as written.
+  bool hasUnitWords(String unit) => _unitWords(Quantity(2, unit), '2') != null;
+
+  String? _unitWords(Quantity q, String n) => switch (q.unit) {
+    'min' => l.stripUnitMinutes(n),
+    'h' => l.stripUnitHours(n),
+    'steps' => l.stripUnitSteps(q.value),
+    'count' => l.stripUnitCups(q.value),
+    'score' => l.stripUnitMood(n),
+    'bpm' => l.stripUnitBpm(n),
+    'percent' || '%' => l.stripUnitPercent(n),
+    'unit' => l.stripUnitShares(q.value),
+    'gram' => '$n g',
+    _ => null,
+  };
 
   /// The shown value of [f] of [kindId]; null = not said (asked).
   String? value(String kindId, SourcedField f) {
@@ -280,7 +322,7 @@ class StripWords {
     final spec = f.spec;
     switch (v) {
       case EntityRef e:
-        return e.label;
+        return spec is EntitySpec ? entityName(e, spec.candidates) : e.label;
       case NoEntity _:
         return l.stripEntityNone;
       case Money m:
