@@ -670,7 +670,15 @@ class LifeFlatTopBar extends StatelessWidget {
                 )
               else
                 const Spacer(),
-              ?trailing,
+              // At large text a wide trailing chip may take at most a little
+              // over half of the bar; its label wraps instead of overflowing.
+              if (trailing != null)
+                ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxWidth: MediaQuery.sizeOf(context).width * .55,
+                  ),
+                  child: trailing,
+                ),
               const SizedBox(width: 8),
             ],
           ),

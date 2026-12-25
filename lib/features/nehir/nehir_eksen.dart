@@ -73,11 +73,13 @@ class NehirEksen extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: LifeTokens.space2),
           child: Row(
             children: [
-              Text(
-                '${c.axisNow} ${nehirSaatMetni(model.simdiDk!)}',
-                style: LifeType.caption(
-                  context,
-                ).copyWith(color: p.accent, fontWeight: FontWeight.w700),
+              Flexible(
+                child: Text(
+                  '${c.axisNow} ${nehirSaatMetni(model.simdiDk!)}',
+                  style: LifeType.caption(
+                    context,
+                  ).copyWith(color: p.accent, fontWeight: FontWeight.w700),
+                ),
               ),
               const SizedBox(width: LifeTokens.space2),
               Expanded(

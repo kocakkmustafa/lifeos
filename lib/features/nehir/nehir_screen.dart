@@ -38,80 +38,83 @@ class NehirScreen extends ConsumerWidget {
       backgroundColor: p.bgPrimary,
       body: SafeArea(
         bottom: false,
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                LifeTokens.space4,
-                LifeTokens.space2,
-                LifeTokens.space4,
-                LifeTokens.space2,
+        child: _OlcekKaydirma(
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  LifeTokens.space4,
+                  LifeTokens.space2,
+                  LifeTokens.space4,
+                  LifeTokens.space2,
+                ),
+                child: LifeGlass(
+                  level: GlassLevel.control,
+                  padding: const EdgeInsets.all(LifeTokens.space3),
+                  child: _Baslik(
+                    strings: s,
+                    secili: secili,
+                    zoom: zoom,
+                    onBugun: () {
+                      ref.read(nehirSeciliGunProvider.notifier).sec(bugun);
+                      ref.read(nehirZoomProvider.notifier).sec(NehirZoom.gun);
+                    },
+                    onTarih: () => nehirTariheGit(context),
+                    onZoom: (z) => ref.read(nehirZoomProvider.notifier).sec(z),
+                  ),
+                ),
               ),
-              child: LifeGlass(
-                level: GlassLevel.control,
-                padding: const EdgeInsets.all(LifeTokens.space3),
-                child: _Baslik(
-                  strings: s,
-                  secili: secili,
-                  zoom: zoom,
-                  onBugun: () {
-                    ref.read(nehirSeciliGunProvider.notifier).sec(bugun);
-                    ref.read(nehirZoomProvider.notifier).sec(NehirZoom.gun);
+              const NehirUstKatman(),
+              Expanded(
+                child: indeks.when(
+                  skipLoadingOnReload: true,
+                  loading: () =>
+                      const Center(child: CircularProgressIndicator()),
+                  error: (_, _) => Center(
+                    child: Text(s.loadError, style: LifeType.body(context)),
+                  ),
+                  data: (ix) => switch (zoom) {
+                    NehirZoom.gun => _GunGorunumu(
+                      indeks: ix,
+                      gun: secili,
+                      bugun: bugun,
+                      strings: s,
+                    ),
+                    NehirZoom.hafta => _HaftaGorunumu(
+                      indeks: ix,
+                      secili: secili,
+                      bugun: bugun,
+                      strings: s,
+                    ),
+                    NehirZoom.ay => _AyGorunumu(
+                      indeks: ix,
+                      secili: secili,
+                      bugun: bugun,
+                      strings: s,
+                    ),
                   },
-                  onTarih: () => nehirTariheGit(context),
-                  onZoom: (z) => ref.read(nehirZoomProvider.notifier).sec(z),
                 ),
               ),
-            ),
-            const NehirUstKatman(),
-            Expanded(
-              child: indeks.when(
-                skipLoadingOnReload: true,
-                loading: () => const Center(child: CircularProgressIndicator()),
-                error: (_, _) => Center(
-                  child: Text(s.loadError, style: LifeType.body(context)),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  LifeTokens.space4,
+                  LifeTokens.space1,
+                  LifeTokens.space4,
+                  0,
                 ),
-                data: (ix) => switch (zoom) {
-                  NehirZoom.gun => _GunGorunumu(
-                    indeks: ix,
-                    gun: secili,
-                    bugun: bugun,
-                    strings: s,
+                child: LifeGlass(
+                  level: GlassLevel.control,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: LifeTokens.space1,
                   ),
-                  NehirZoom.hafta => _HaftaGorunumu(
-                    indeks: ix,
-                    secili: secili,
-                    bugun: bugun,
-                    strings: s,
+                  child: NehirAnlatSor(
+                    onAlanlar: () => nehirAlanlariAc(context),
+                    onHizli: () => nehirHizliKayitAc(context),
                   ),
-                  NehirZoom.ay => _AyGorunumu(
-                    indeks: ix,
-                    secili: secili,
-                    bugun: bugun,
-                    strings: s,
-                  ),
-                },
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                LifeTokens.space4,
-                LifeTokens.space1,
-                LifeTokens.space4,
-                0,
-              ),
-              child: LifeGlass(
-                level: GlassLevel.control,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: LifeTokens.space1,
-                ),
-                child: NehirAnlatSor(
-                  onAlanlar: () => nehirAlanlariAc(context),
-                  onHizli: () => nehirHizliKayitAc(context),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
       bottomNavigationBar: SafeArea(
@@ -130,6 +133,27 @@ class NehirScreen extends ConsumerWidget {
               children: [_AltCubuk(strings: s)],
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// At large text (200 %) on a small screen the header and the strip above the
+/// day list fill the whole screen. The page then scrolls as one, and the list
+/// below keeps a height it can be read in.
+class _OlcekKaydirma extends StatelessWidget {
+  const _OlcekKaydirma({required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    if (MediaQuery.textScalerOf(context).scale(10) <= 13) return child;
+    return LayoutBuilder(
+      builder: (context, c) => SingleChildScrollView(
+        child: SizedBox(
+          height: c.maxHeight < 1000 ? 1000 : c.maxHeight,
+          child: child,
         ),
       ),
     );
