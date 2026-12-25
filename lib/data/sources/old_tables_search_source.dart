@@ -3,7 +3,8 @@
 /// sends to a kind of version 2 (courses' study days, assets, subscriptions,
 /// budgets, money goals, portfolio days, physical assets with their upkeep
 /// and reminders, long-term goals with their progress, routines with their
-/// days, program enrolments), the courses themselves and the journal.
+/// days, program enrolments), the courses themselves, the journal and the
+/// entries of the person's own trackers (`lifeos_category_entries`).
 ///
 /// Money and health day entries have their own reader
 /// (`old_entries_search_source.dart`). Each row becomes a [RecordRow] of its
@@ -13,8 +14,11 @@
 /// Every query names the owner itself: a money table by its owner column
 /// (`owner_ref = ?`), a table the screens share with a guest's earlier rows
 /// by the screens' own condition for the signed-in scope
-/// ([OwnedRows.condition]), a child table through its parent. Deleted rows,
-/// children of a deleted parent and rows whose erasure began are left out.
+/// ([OwnedRows.condition]), a child table through its parent; the journal
+/// and the trackers by the keys of the signed-in scope only. Deleted rows,
+/// children of a deleted or archived parent and rows whose erasure began
+/// are left out. A row without a day of its own takes the local day of its
+/// creation.
 library;
 
 import 'dart:convert';
@@ -40,6 +44,9 @@ const String kOldTableRefPrefix = 'table:';
 
 /// Ref prefix of a journal entry's document.
 const String kOldJournalRefPrefix = 'journal:';
+
+/// Ref prefix of a tracker entry's document.
+const String kOldTrackerRefPrefix = 'tracker:';
 
 /// Tables of the kinds-v2 map read by [OldEntriesSearchSource] instead.
 const Set<String> kOldTablesReadElsewhere = {
@@ -84,12 +91,39 @@ class OldTablesSearchSource implements SearchRecordSource {
     this._db, {
     String Function()? scope,
     List<Map<String, dynamic>>? Function(String scope)? journal,
+    List<Map<String, dynamic>>? Function(String box, String scope)? trackers,
+    bool Function(String scope, String id)? erasedForGood,
   }) : _scope = scope ?? ScopeService.currentScope,
-       _journal = journal ?? _readJournal;
+       _journal = journal ?? _readJournal,
+       _trackers = trackers ?? _readTrackers,
+       _erasedForGood = erasedForGood ?? _readErasedForGood;
 
   final AppDatabase _db;
   final String Function() _scope;
   final List<Map<String, dynamic>>? Function(String scope) _journal;
+  final List<Map<String, dynamic>>? Function(String box, String scope)
+  _trackers;
+  final bool Function(String scope, String id) _erasedForGood;
+
+  /// A tracker or entry the person erased for good (its permanent mark in
+  /// the scope's tombstones). Unreadable counts as erased: nothing of it is
+  /// shown.
+  static bool _readErasedForGood(String scope, String id) {
+    try {
+      return HiveService.readTombstoneInScope(scope, id)?['permanent'] == true;
+    } on Object {
+      return true;
+    }
+  }
+
+  static List<Map<String, dynamic>>? _readTrackers(String box, String scope) {
+    try {
+      return readTrackerListInScope(box, scope);
+    } on Object {
+      // The tracker boxes are not open (yet): there is nothing to read.
+      return null;
+    }
+  }
 
   static List<Map<String, dynamic>>? _readJournal(String scope) {
     try {
@@ -130,9 +164,10 @@ class OldTablesSearchSource implements SearchRecordSource {
   Future<List<RecordRow>> recordsOf(String owner) async {
     if (owner.isEmpty) return const [];
     // Read before any await, so an account switch cannot fall between the
-    // check of the scope and the read of its journal.
-    final journal = _journalOf(owner);
+    // check of the scope and the read of its journal and trackers.
     final erasing = _erasing(owner);
+    final journal = _journalOf(owner, erasing);
+    final trackers = _trackerEntriesOf(owner, erasing);
     final out = <RecordRow>[];
     for (final t in oldSearchTables) {
       final owned = _owned(t.name, owner);
@@ -158,7 +193,7 @@ class OldTablesSearchSource implements SearchRecordSource {
         if (row != null) out.add(row);
       }
     }
-    return [...out, ...journal];
+    return [...out, ...journal, ...trackers];
   }
 
   /// A row of [e] as its record: every carried value that is text or a
@@ -183,7 +218,7 @@ class OldTablesSearchSource implements SearchRecordSource {
       if (v is String || (v is num && v.isFinite)) payload[target] = v;
     }
     final at = _createdMs(data['created_at']);
-    day ??= at == null ? null : _utcDay(at);
+    day ??= at == null ? null : _localDay(at);
     if (day == null) return null;
     final id = data['id']! as String;
     return _row(
@@ -206,7 +241,7 @@ class OldTablesSearchSource implements SearchRecordSource {
     final start = data['start_date'];
     final day = start is String && _day.hasMatch(start)
         ? start
-        : (at == null ? null : _utcDay(at));
+        : (at == null ? null : _localDay(at));
     if (day == null) return null;
     final id = data['id']! as String;
     return _row(
@@ -221,8 +256,8 @@ class OldTablesSearchSource implements SearchRecordSource {
   }
 
   /// The journal of the signed-in owner: each entry with words, its title
-  /// and text as the person wrote them.
-  List<RecordRow> _journalOf(String owner) {
+  /// and text as the person wrote them; one whose erasure began is not.
+  List<RecordRow> _journalOf(String owner, Set<String> erasing) {
     final scope = _ownScope(owner);
     if (scope == null) return const [];
     final entries = _journal(scope) ?? const [];
@@ -233,6 +268,7 @@ class OldTablesSearchSource implements SearchRecordSource {
       final text = e['content'];
       final date = DateTime.tryParse('${e['date']}');
       if (id is! String || id.isEmpty || date == null) continue;
+      if (erasing.contains(id)) continue;
       final payload = <String, Object?>{
         if (title is String && title.trim().isNotEmpty) 'title': title,
         if (text is String && text.trim().isNotEmpty) 'text': text,
@@ -251,6 +287,66 @@ class OldTablesSearchSource implements SearchRecordSource {
           kindVersion: 1,
           day: day,
           at: date.millisecondsSinceEpoch,
+          payload: payload,
+        ),
+      );
+    }
+    return out;
+  }
+
+  /// The entries of the signed-in owner's own trackers, as the tracker
+  /// screens show them: the tracker's name, the typed text and note, the
+  /// number. A deleted entry, one of a tracker that is gone, archived or
+  /// erased for good, and one whose erasure began are left out. A tracker is
+  /// the person's own grouping, so nothing says which area its words touch:
+  /// the record needs every area (an event with no area of its own).
+  List<RecordRow> _trackerEntriesOf(String owner, Set<String> erasing) {
+    final scope = _ownScope(owner);
+    if (scope == null) return const [];
+    final entries = _trackers('tracker_entries', scope);
+    if (entries == null || entries.isEmpty) return const [];
+    final trackers = <String, Map<String, dynamic>>{
+      for (final t in _trackers('trackers', scope) ?? const [])
+        if (t['id'] case final String id) id: t,
+    };
+    bool erased(String id) => _erasedForGood(scope, id);
+    final out = <RecordRow>[];
+    for (final e in entries) {
+      final id = e['id'];
+      final trackerId = e['trackerId'] ?? e['categoryId'];
+      if (id is! String || id.isEmpty || trackerId is! String) continue;
+      if (e['isDeleted'] == true || erasing.contains(id)) continue;
+      final tracker = trackers[trackerId];
+      if (tracker == null ||
+          tracker['isArchived'] == true ||
+          tracker['isDeleted'] == true ||
+          erasing.contains(trackerId) ||
+          erased(id) ||
+          erased(trackerId)) {
+        continue;
+      }
+      final dayMs = e['entryDateEpochMs'] ?? e['dateEpochMs'];
+      final at = e['occurredAtEpochMs'] ?? dayMs ?? e['createdAtEpochMs'];
+      final dayAt = dayMs is int ? dayMs : at;
+      if (dayAt is! int || at is! int) continue;
+      final title = tracker['title'];
+      final number = e['valueNum'] ?? e['value'];
+      final payload = <String, Object?>{
+        if (title is String && title.trim().isNotEmpty) 'title': title,
+        if (e['valueText'] case final String t when t.trim().isNotEmpty)
+          'text': t,
+        if (e['note'] case final String n when n.trim().isNotEmpty) 'note': n,
+        if (number is num && number.isFinite) 'value': number,
+      };
+      if (payload.isEmpty) continue;
+      out.add(
+        _row(
+          id: '$kOldTrackerRefPrefix$id',
+          owner: owner,
+          sourceRef: 'tracker_entries/$scope/$id',
+          kind: kKindEvent,
+          day: _localDay(dayAt),
+          at: at,
           payload: payload,
         ),
       );
@@ -296,6 +392,10 @@ class OldTablesSearchSource implements SearchRecordSource {
     final scope = _ownScope(owner);
     final journal = scope == null ? null : _journal(scope);
     parts.add('j${journal == null ? '-' : _hash(journal.toString())}');
+    for (final box in const ['trackers', 'tracker_entries']) {
+      final list = scope == null ? null : _trackers(box, scope);
+      parts.add('t${list == null ? '-' : _hash(list.toString())}');
+    }
     if (scope != null) {
       final erasing = CaptureEraseIntents.pendingEntryIds(scope).toList()
         ..sort();
@@ -322,8 +422,9 @@ int? _createdMs(Object? v) => switch (v) {
   _ => null,
 };
 
-String _utcDay(int ms) {
-  final d = DateTime.fromMillisecondsSinceEpoch(ms, isUtc: true);
+/// The local day of [ms], as the screens show the day of a row.
+String _localDay(int ms) {
+  final d = DateTime.fromMillisecondsSinceEpoch(ms);
   return '${d.year.toString().padLeft(4, '0')}-'
       '${d.month.toString().padLeft(2, '0')}-'
       '${d.day.toString().padLeft(2, '0')}';

@@ -9,9 +9,11 @@
 /// moved, adopted or deleted, and no box is opened that is not open.
 library;
 
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:drift/drift.dart';
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:hive_ce/hive.dart';
 
 import 'package:lifeos/core/search/old_record_search.dart';
@@ -86,7 +88,7 @@ final Expando<_Changes> _changes = Expando('old search changes');
 
 final class _Changes {
   _Changes(AppDatabase db, Set<String> tables) {
-    db
+    _sub = db
         .tableUpdates(
           TableUpdateQuery.onAllTables([
             for (final t in db.allTables)
@@ -95,12 +97,27 @@ final class _Changes {
         )
         .listen((_) => count++);
   }
+  late final StreamSubscription<Set<TableUpdate>> _sub;
   int count = 0;
 }
 
 /// The number of writes drift reported on [tables] of [db] so far.
 int oldTableChanges(AppDatabase db, Set<String> tables) =>
     (_changes[db] ??= _Changes(db, tables)).count;
+
+/// Ends the count of [db]'s writes (the index over [db] is thrown away). A
+/// later search starts a new count, and its stamp differs from every older
+/// one, so nothing stale is kept.
+Future<void> closeOldTableChanges(AppDatabase db) async {
+  final changes = _changes[db];
+  if (changes == null) return;
+  _changes[db] = null;
+  await changes._sub.cancel();
+}
+
+/// Whether [db]'s writes are counted now.
+@visibleForTesting
+bool oldTableChangesOpen(AppDatabase db) => _changes[db] != null;
 
 /// Sleep minutes in hours, to the hundredth (450 -> 7.5, 400 -> 6.67).
 num _hours(num minutes) => (minutes / 60 * 100).round() / 100;

@@ -1,6 +1,7 @@
 // L2-093 r6: the search finds what a person saved in the app's own tables
 // (routines, courses, physical and money assets, subscriptions, goals, their
-// child rows) and the journal, through the REAL start (its binding line) and
+// child rows), the journal and the entries of the person's own trackers,
+// through the REAL start (its binding line) and
 // the app's own search index provider (the screen:
 // test/features/search/old_tables_search_screen_test.dart). Only this
 // owner's rows, never a deleted one, one of a deleted parent or one whose
@@ -20,6 +21,7 @@ import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/repositories/legacy_copy_sources.dart';
 import 'package:lifeos/data/repositories/legacy_handover.dart';
 import 'package:lifeos/data/sources/old_entries_search_source.dart';
+import 'package:lifeos/data/sources/old_tables_search_source.dart';
 import 'package:lifeos/domain/migration/legacy_record_convert.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -300,5 +302,161 @@ void main() {
     expect(await search('eczane', mask: finance), isEmpty);
     expect(await search('4321', mask: SearchSensitive.health), isEmpty);
     expect(await search('eczane'), ['money:tx-1']);
+  });
+
+  Future<void> tracker(String id, String title, {bool archived = false}) =>
+      HiveService.writeTracker(id, {
+        'id': id,
+        'title': title,
+        'valueType': 'numeric',
+        'isArchived': archived,
+        'createdAtEpochMs': _t * 1000,
+        'updatedAtEpochMs': _t * 1000,
+      });
+
+  Future<void> entry(
+    String id,
+    String trackerId, {
+    String? note,
+    String? text,
+    num? value,
+    bool deleted = false,
+  }) => HiveService.writeTrackerEntry(id, {
+    'id': id,
+    'trackerId': trackerId,
+    'occurredAtEpochMs': _t * 1000,
+    'entryDateEpochMs': DateTime(2026, 12, 4).millisecondsSinceEpoch,
+    'valueNum': ?value,
+    'valueText': ?text,
+    'note': ?note,
+    'isDeleted': deleted,
+    'createdAtEpochMs': _t * 1000,
+    'updatedAtEpochMs': _t * 1000,
+  });
+
+  test('the entries of the person\'s own trackers are found by their note, '
+      'text, number and the tracker\'s name, only with every area on (a '
+      'tracker names no area); on the local day of the entry', () async {
+    await tracker('t-1', 'Kitap sayfası');
+    await entry('e-1', 't-1', note: 'Dostoyevski bitti', value: 37);
+    await entry('e-2', 't-1', text: 'tren yolculuğunda');
+    expect(await search('dostoyevski'), ['tracker:e-1']);
+    expect(await search('yolculuğunda'), ['tracker:e-2']);
+    expect(await search('37'), ['tracker:e-1']);
+    expect((await search('kitap')).toSet(), {'tracker:e-1', 'tracker:e-2'});
+    // Its words may touch any area: one area off and it is not found.
+    expect(
+      await search('dostoyevski', mask: _all & ~SearchSensitive.health),
+      isEmpty,
+    );
+    final opened = await index().openAll(
+      ['tracker:e-1'],
+      owner: _a,
+      enabledMask: _all,
+    );
+    expect(opened!.single.payload!['note'], 'Dostoyevski bitti');
+    expect(opened.single.hit.day, 20261204);
+  });
+
+  test('a deleted tracker entry, one of an archived, missing or erased '
+      'tracker, one erased for good and one whose erasure began are not '
+      'found; another owner\'s are not read; nothing is changed', () async {
+    await tracker('t-1', 'Kitap sayfası');
+    await tracker('t-old', 'Eski izci', archived: true);
+    await tracker('t-gone', 'Silinecek izci');
+    await entry('e-del', 't-1', note: 'silindi bir', deleted: true);
+    await entry('e-arch', 't-old', note: 'arşivde iki');
+    await entry('e-orphan', 't-none', note: 'sahipsiz üç');
+    await entry('e-perm', 't-1', note: 'kalıcı dört');
+    await entry('e-tperm', 't-gone', note: 'izciyle beş');
+    await entry('e-erasing', 't-1', note: 'siliniyor altı');
+    await entry('e-live', 't-1', note: 'canlı yedi');
+    await HiveService.writePermanentErasures({
+      'e-perm': 'entry',
+      't-gone': 'tracker',
+    });
+    await const CaptureEraseIntents().begin(
+      'user-a',
+      const CaptureEraseIntent(
+        kind: 'tracker',
+        day: '2026-12-04',
+        entryId: 'e-erasing',
+      ),
+    );
+    for (final w in ['bir', 'iki', 'üç', 'dört', 'beş', 'altı']) {
+      expect(await search(w), isEmpty, reason: w);
+    }
+    expect(await search('yedi'), ['tracker:e-live']);
+    // Another owner's trackers are never read for this owner.
+    final source = OldTablesSearchSource(
+      h.db,
+      scope: () => 'user-a',
+      journal: (_) => null,
+      trackers: (box, scope) => fail('read for another owner: $scope'),
+    );
+    expect(await source.recordsOf('acct:user-b'), isEmpty);
+    expect(HiveService.readTrackerEntries(), hasLength(7));
+  });
+
+  test('a journal entry whose erasure began is not found', () async {
+    await HiveService.writeJournalEntries([
+      {
+        'id': 'j-1',
+        'date': '2026-12-05T21:00:00.000',
+        'title': 'Deniz',
+        'content': 'Kumsalda uzun yürüyüş',
+      },
+      {
+        'id': 'j-2',
+        'date': '2026-12-06T21:00:00.000',
+        'title': 'Dağ',
+        'content': 'Zirvede rüzgar',
+      },
+    ], scope: 'user-a');
+    await const CaptureEraseIntents().begin(
+      'user-a',
+      const CaptureEraseIntent(
+        kind: 'journal',
+        day: '2026-12-06',
+        entryId: 'j-2',
+      ),
+    );
+    expect(await search('kumsalda'), ['journal:j-1']);
+    expect(await search('zirvede'), isEmpty);
+  });
+
+  test('a row without a day of its own takes the local day of its '
+      'creation', () async {
+    // 23:30 UTC: the next day east of Greenwich, the same day at it.
+    final late = DateTime.utc(2026, 12, 1, 23, 30);
+    await sql('routines', {
+      'owner_ref': _a,
+      'id': 'r-late',
+      'module_type': 'health',
+      'name': 'Gece yürüyüşü',
+      'frequency': 'daily',
+      'created_at': late.millisecondsSinceEpoch ~/ 1000,
+      'updated_at': late.millisecondsSinceEpoch ~/ 1000,
+    });
+    final local = late.toLocal();
+    final day = local.year * 10000 + local.month * 100 + local.day;
+    final opened = await index().openAll(
+      (await search('gece')),
+      owner: _a,
+      enabledMask: _all,
+    );
+    expect(opened!.single.hit.day, day);
+  });
+
+  test('the count of the old tables\' writes ends with the index', () async {
+    await routine('r-1', 'Sabah koşusu');
+    expect(await search('koşusu'), ['table:routines:r-1']);
+    expect(oldTableChangesOpen(h.db), isTrue);
+    container.dispose();
+    container = ProviderContainer(
+      overrides: [appDatabaseProvider.overrideWithValue(h.db)],
+    );
+    await Future<void>.delayed(Duration.zero);
+    expect(oldTableChangesOpen(h.db), isFalse);
   });
 }
