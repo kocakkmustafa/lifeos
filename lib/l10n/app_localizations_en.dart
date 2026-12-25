@@ -18607,4 +18607,25 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get countryNameTR => 'Türkiye';
+
+  @override
+  String get startSimpleIntro =>
+      'Start by telling about your day in the chat. More appears here as you use the app.';
+
+  @override
+  String startHiddenAreas(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count more areas appear here when you use them',
+      one: '1 more area appears here when you use it',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get startShowFormer => 'Show the full start screen';
+
+  @override
+  String get startShowSimple => 'Use the simpler start screen';
 }

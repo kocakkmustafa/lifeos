@@ -17848,6 +17848,25 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get countryNameTR => '土耳其';
+
+  @override
+  String get startSimpleIntro => '先在聊天中讲讲你的一天。你使用得越多，这里显示的内容就越多。';
+
+  @override
+  String startHiddenAreas(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '还有 $count 个领域，使用后会显示在这里',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get startShowFormer => '显示完整的开始界面';
+
+  @override
+  String get startShowSimple => '使用更简单的开始界面';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -35694,4 +35713,23 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get countryNameTR => '土耳其';
+
+  @override
+  String get startSimpleIntro => '先在聊天中讲讲你的一天。你使用得越多，这里显示的内容就越多。';
+
+  @override
+  String startHiddenAreas(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '还有 $count 个领域，使用后会显示在这里',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get startShowFormer => '显示完整的开始界面';
+
+  @override
+  String get startShowSimple => '使用更简单的开始界面';
 }

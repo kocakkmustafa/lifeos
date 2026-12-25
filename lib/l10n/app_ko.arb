@@ -7469,5 +7469,9 @@
   "countryNameBR": "브라질",
   "countryNameJP": "일본",
   "countryNameKR": "대한민국",
-  "countryNameTR": "튀르키예"
+  "countryNameTR": "튀르키예",
+  "startSimpleIntro": "채팅에서 오늘 하루를 이야기하며 시작하세요. 앱을 쓸수록 여기에 더 많은 것이 나타납니다.",
+  "startHiddenAreas": "{count, plural, other{영역 {count}개가 더 있으며, 사용하면 여기에 나타납니다}}",
+  "startShowFormer": "전체 시작 화면 보기",
+  "startShowSimple": "더 간단한 시작 화면 사용"
 }

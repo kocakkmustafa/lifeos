@@ -7337,5 +7337,9 @@
   "countryNameBR": "Brezilya",
   "countryNameJP": "Japonya",
   "countryNameKR": "Güney Kore",
-  "countryNameTR": "Türkiye"
+  "countryNameTR": "Türkiye",
+  "startSimpleIntro": "Gününü sohbette anlatarak başla. Uygulamayı kullandıkça burada daha fazlası görünür.",
+  "startHiddenAreas": "{count} alan daha, kullandığında burada görünür",
+  "startShowFormer": "Tam başlangıç ekranını göster",
+  "startShowSimple": "Daha sade başlangıç ekranını kullan"
 }

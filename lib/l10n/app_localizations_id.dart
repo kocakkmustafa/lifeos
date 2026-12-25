@@ -18691,4 +18691,24 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get countryNameTR => 'Turki';
+
+  @override
+  String get startSimpleIntro =>
+      'Mulailah dengan menceritakan harimu di chat. Lebih banyak akan muncul di sini seiring kamu memakai aplikasi.';
+
+  @override
+  String startHiddenAreas(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count area lagi akan muncul di sini saat kamu memakainya',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get startShowFormer => 'Tampilkan layar awal lengkap';
+
+  @override
+  String get startShowSimple => 'Gunakan layar awal yang lebih sederhana';
 }

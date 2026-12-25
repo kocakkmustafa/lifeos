@@ -18742,6 +18742,27 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get countryNameTR => 'Turquia';
+
+  @override
+  String get startSimpleIntro =>
+      'Comece contando seu dia no chat. Mais coisas aparecem aqui conforme você usa o app.';
+
+  @override
+  String startHiddenAreas(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Mais $count áreas aparecerão aqui quando você usá-las',
+      one: 'Mais 1 área aparecerá aqui quando você usá-la',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get startShowFormer => 'Mostrar a tela inicial completa';
+
+  @override
+  String get startShowSimple => 'Usar a tela inicial mais simples';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -37482,4 +37503,25 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get countryNameTR => 'Turquia';
+
+  @override
+  String get startSimpleIntro =>
+      'Comece contando seu dia no chat. Mais coisas aparecem aqui conforme você usa o app.';
+
+  @override
+  String startHiddenAreas(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Mais $count áreas aparecerão aqui quando você usá-las',
+      one: 'Mais 1 área aparecerá aqui quando você usá-la',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get startShowFormer => 'Mostrar a tela inicial completa';
+
+  @override
+  String get startShowSimple => 'Usar a tela inicial mais simples';
 }

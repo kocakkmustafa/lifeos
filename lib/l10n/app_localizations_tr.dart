@@ -18558,4 +18558,19 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get countryNameTR => 'Türkiye';
+
+  @override
+  String get startSimpleIntro =>
+      'Gününü sohbette anlatarak başla. Uygulamayı kullandıkça burada daha fazlası görünür.';
+
+  @override
+  String startHiddenAreas(int count) {
+    return '$count alan daha, kullandığında burada görünür';
+  }
+
+  @override
+  String get startShowFormer => 'Tam başlangıç ekranını göster';
+
+  @override
+  String get startShowSimple => 'Daha sade başlangıç ekranını kullan';
 }

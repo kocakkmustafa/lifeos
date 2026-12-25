@@ -7469,5 +7469,9 @@
   "countryNameBR": "Brasil",
   "countryNameJP": "Japón",
   "countryNameKR": "Corea del Sur",
-  "countryNameTR": "Turquía"
+  "countryNameTR": "Turquía",
+  "startSimpleIntro": "Empieza contando tu día en el chat. Aquí aparecerá más a medida que uses la app.",
+  "startHiddenAreas": "{count, plural, one{1 área más aparecerá aquí cuando la uses} other{{count} áreas más aparecerán aquí cuando las uses}}",
+  "startShowFormer": "Mostrar la pantalla de inicio completa",
+  "startShowSimple": "Usar la pantalla de inicio más sencilla"
 }

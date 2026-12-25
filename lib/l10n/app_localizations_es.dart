@@ -18774,6 +18774,27 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get countryNameTR => 'Turquía';
+
+  @override
+  String get startSimpleIntro =>
+      'Empieza contando tu día en el chat. Aquí aparecerá más a medida que uses la app.';
+
+  @override
+  String startHiddenAreas(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count áreas más aparecerán aquí cuando las uses',
+      one: '1 área más aparecerá aquí cuando la uses',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get startShowFormer => 'Mostrar la pantalla de inicio completa';
+
+  @override
+  String get startShowSimple => 'Usar la pantalla de inicio más sencilla';
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
@@ -37546,4 +37567,25 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get countryNameTR => 'Turquía';
+
+  @override
+  String get startSimpleIntro =>
+      'Empieza contando tu día en el chat. Aquí aparecerá más a medida que uses la app.';
+
+  @override
+  String startHiddenAreas(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count áreas más aparecerán aquí cuando las uses',
+      one: '1 área más aparecerá aquí cuando la uses',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get startShowFormer => 'Mostrar la pantalla de inicio completa';
+
+  @override
+  String get startShowSimple => 'Usar la pantalla de inicio más sencilla';
 }

@@ -18653,4 +18653,29 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get countryNameTR => 'تركيا';
+
+  @override
+  String get startSimpleIntro =>
+      'ابدأ بالحديث عن يومك في الدردشة. سيظهر هنا المزيد كلما استخدمت التطبيق.';
+
+  @override
+  String startHiddenAreas(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'سيظهر هنا $count مجال آخر عند استخدامها',
+      many: 'سيظهر هنا $count مجالًا آخر عند استخدامها',
+      few: 'ستظهر هنا $count مجالات أخرى عند استخدامها',
+      two: 'سيظهر هنا مجالان آخران عند استخدامهما',
+      one: 'سيظهر هنا مجال آخر عند استخدامه',
+      zero: 'لا توجد مجالات أخرى',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get startShowFormer => 'عرض شاشة البداية الكاملة';
+
+  @override
+  String get startShowSimple => 'استخدام شاشة بداية أبسط';
 }

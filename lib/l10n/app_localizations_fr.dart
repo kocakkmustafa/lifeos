@@ -18843,4 +18843,26 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get countryNameTR => 'Turquie';
+
+  @override
+  String get startSimpleIntro =>
+      'Commencez par raconter votre journée dans le chat. D’autres éléments apparaîtront ici au fil de votre utilisation.';
+
+  @override
+  String startHiddenAreas(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count autres domaines apparaîtront ici quand vous les utiliserez',
+      one: '1 autre domaine apparaîtra ici quand vous l’utiliserez',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get startShowFormer => 'Afficher l’écran d’accueil complet';
+
+  @override
+  String get startShowSimple => 'Utiliser l’écran d’accueil simplifié';
 }
