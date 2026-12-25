@@ -62,6 +62,9 @@ const logged: string[] = [];
 let meanwhile: (() => Promise<unknown>) | null = null;
 /** The report of refused calls (L2-148) goes on after the answer. */
 let counting: Promise<unknown> | null = null;
+/** L2-169: work the function hands to the platform to finish after the
+ * answer (the log line of a call that was answered). */
+const afterwards: Promise<unknown>[] = [];
 let serve: (req: Request) => Response | Promise<Response>;
 
 async function start() {
@@ -70,6 +73,9 @@ async function start() {
   for (const level of ["log", "info", "warn", "error", "debug"] as const) {
     console[level] = (...parts: unknown[]) => logged.push(parts.join(" "));
   }
+  (globalThis as { EdgeRuntime?: unknown }).EdgeRuntime = {
+    waitUntil: (work: Promise<unknown>) => afterwards.push(work),
+  };
   globalThis.fetch = async (url, init) => {
     const { pathname, origin } = new URL(String(url));
     const name = /^\/rest\/v1\/rpc\/(mcp_[a-z]+|ops_call_refused|service_open)$/
@@ -121,6 +127,8 @@ type Answer = {
 async function answer(req: Request): Promise<Answer> {
   const res = await serve(req);
   const text = await res.text();
+  // As the platform does: what was handed over is finished, too.
+  await Promise.all(afterwards.splice(0));
   if (counting) {
     await counting;
     counting = null;
