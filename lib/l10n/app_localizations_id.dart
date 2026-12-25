@@ -1976,6 +1976,22 @@ class AppLocalizationsId extends AppLocalizations {
   String get brainMetricCyclePhase => 'Fase siklus';
 
   @override
+  String get brainMetricCalories => 'Kalori';
+
+  @override
+  String get brainMetricAnxiety => 'Kecemasan';
+
+  @override
+  String get brainMetricHeight => 'Tinggi badan';
+
+  @override
+  String get brainMetricSpending => 'Pengeluaran';
+
+  @override
+  String get mcpApproveUnnamed =>
+      'Beberapa catatan tidak punya nama dalam bahasamu, jadi tidak dibagikan.';
+
+  @override
   String get educationPillPomodoro => 'Pomodoro';
 
   @override

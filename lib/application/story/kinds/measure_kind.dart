@@ -455,7 +455,7 @@ class MeasureKind implements StoryKind, KindDuplicates {
     }
     final start = part.start + at;
     final span = SourceSpan(start, start + c.raw.length);
-    final v = captureAmountSure(c, languageCode: part.language)
+    final v = captureAmountSure(c, languageCode: part.language, now: ctx.now)
         ? c.amount
         : null;
     final ok = v != null && v.isFinite && v > 0 && _inRange(type, v);

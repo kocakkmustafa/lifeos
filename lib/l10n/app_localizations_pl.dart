@@ -1973,6 +1973,22 @@ class AppLocalizationsPl extends AppLocalizations {
   String get brainMetricCyclePhase => 'Faza cyklu';
 
   @override
+  String get brainMetricCalories => 'Kalorie';
+
+  @override
+  String get brainMetricAnxiety => 'Lęk';
+
+  @override
+  String get brainMetricHeight => 'Wzrost';
+
+  @override
+  String get brainMetricSpending => 'Wydatki';
+
+  @override
+  String get mcpApproveUnnamed =>
+      'Niektóre wpisy nie mają nazwy w Twoim języku, więc nie są udostępniane.';
+
+  @override
   String get educationPillPomodoro => 'Pomodoro';
 
   @override

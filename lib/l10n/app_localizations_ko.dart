@@ -1924,6 +1924,21 @@ class AppLocalizationsKo extends AppLocalizations {
   String get brainMetricCyclePhase => '주기 단계';
 
   @override
+  String get brainMetricCalories => '칼로리';
+
+  @override
+  String get brainMetricAnxiety => '불안';
+
+  @override
+  String get brainMetricHeight => '키';
+
+  @override
+  String get brainMetricSpending => '지출';
+
+  @override
+  String get mcpApproveUnnamed => '일부 기록은 사용자의 언어로 된 이름이 없어 공유되지 않습니다.';
+
+  @override
   String get educationPillPomodoro => '포모도로';
 
   @override

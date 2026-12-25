@@ -1969,6 +1969,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get brainMetricCyclePhase => 'Cycle phase';
 
   @override
+  String get brainMetricCalories => 'Calories';
+
+  @override
+  String get brainMetricAnxiety => 'Anxiety';
+
+  @override
+  String get brainMetricHeight => 'Height';
+
+  @override
+  String get brainMetricSpending => 'Spending';
+
+  @override
+  String get mcpApproveUnnamed =>
+      'Some records have no name in your language, so they are not shared.';
+
+  @override
   String get educationPillPomodoro => 'Pomodoro';
 
   @override
