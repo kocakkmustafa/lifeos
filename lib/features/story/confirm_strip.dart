@@ -256,6 +256,7 @@ class ConfirmStrip extends ChangeNotifier {
     ];
     if (replay.isEmpty) return;
     final inputs = {for (final e in replay) ?_groupOf(e)};
+    final before = {for (final i in _items) i.itemId: i};
     _revivingInputs.addAll(inputs);
     try {
       await runZoned(() => _replayLog(replay), zoneValues: {_replay: true});
@@ -266,6 +267,13 @@ class ConfirmStrip extends ChangeNotifier {
       _log.insertAll(0, replay);
       notifyListeners();
     }
+    // Revived open items read what their kind reads from the owner's own
+    // data, as after [add]: a rule's preview, the names of their things, a
+    // saved twin.
+    await _prepare([
+      for (final i in _items)
+        if (!identical(before[i.itemId], i)) i.itemId,
+    ]);
   }
 
   Future<void> _replayLog(List<Map<String, Object?>> log) async {

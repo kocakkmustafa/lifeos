@@ -352,6 +352,26 @@ void main() {
     meets(t, l.storyAssetOneReminder('Kırmızı araba'));
   });
 
+  testWidgets('L2-067: a strip revived after a restart prepares its items', (
+    t,
+  ) async {
+    final port = _Things(
+      const [AssetThing(id: 't1', name: 'Kırmızı araba', kind: 'vehicle')],
+      const [AssetDue(id: 'd1', assetId: 't1', kind: 'service')],
+    );
+    final l = await show(t, [AssetKind(port: port, activeOwner: _own)]);
+    await say(t, 'arabanın bakımı cuma', 'tr');
+    final log = strip.logOf(_owner);
+    // The app is cut: a new strip from what was kept, in the real host.
+    await show(t, [AssetKind(port: port, activeOwner: _own)]);
+    expect(strip.items, isEmpty);
+    await t.runAsync(() => strip.revive(log));
+    await t.pumpAndSettle();
+    expect((strip.items.single.proposal as AssetProposal).thingId, 't1');
+    expect(texts(t), isNot(contains(l.storyAssetChooseThing)));
+    meets(t, l.storyAssetOneReminder('Kırmızı araba'));
+  });
+
   testWidgets(
     'L2-072: a goal saved after the strip opened: the refusal becomes the '
     'keep / replace choice',
