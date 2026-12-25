@@ -44,18 +44,30 @@ StoryRoutedHook confirmStripHook({
   final input = await inputOf(text, owner);
   // Another owner meanwhile: nothing of this text goes to the strip.
   if (ownerRefNow() != owner) return null;
-  // L2-085: the owner's learned values, each item by its own words.
-  final items = await learnedStripItems(
-    proposeStory(input, strip.kinds.all, now: now),
+  // L2-085: the owner's learned values, each item by its own words: here,
+  // before the strip merges, and for the fields only the strip's first
+  // prepare makes (the person's card) right after it.
+  Future<List<StripItem>> learn(
+    List<StripItem> of, [
+    Map<String, Set<String>>? made,
+  ]) => learnedStripItems(
+    of,
     ownerRef: owner,
     activeOwner: ownerRefNow,
     commit: strip.commit,
     now: now,
     kinds: strip.kinds,
+    onlyFields: made,
   );
+  final items = await learn(proposeStory(input, strip.kinds.all, now: now));
   if (items.isEmpty) return null;
   // Read by the rule path from the words alone (no model rows).
-  await strip.add(items, ownerRef: owner, reading: StoryReading.words);
+  await strip.add(
+    items,
+    ownerRef: owner,
+    reading: StoryReading.words,
+    afterPrepare: learn,
+  );
   final taken = {
     for (final i in items)
       if (i.proposal.partIndex >= 0) i.proposal.partIndex,
