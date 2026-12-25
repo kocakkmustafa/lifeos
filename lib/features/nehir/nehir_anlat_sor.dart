@@ -33,6 +33,7 @@ import 'package:lifeos/features/nehir/nehir_c_strings.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/capture_day_order.dart';
 import 'package:lifeos/shared/design/tokens.dart';
+import 'package:lifeos/shared/design/life_format.dart';
 
 /// Girdi satırı: metin alanı + gönder + Alanlar.
 class NehirAnlatSor extends ConsumerStatefulWidget {
@@ -648,7 +649,7 @@ class _NehirOnayKartiState extends ConsumerState<NehirOnayKarti> {
               ),
             Text(
               '${s.sourcePrefix}: ${s.kaynakEtiketi(c.provenance.source)} · '
-              '%${(c.provenance.confidence * 100).round()}',
+              '${lifePercent(c.provenance.confidence * 100)}',
               style: LifeType.caption(context).copyWith(color: p.inkSecondary),
             ),
             if (t.dusukGuven) ...[

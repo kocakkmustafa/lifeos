@@ -11629,8 +11629,8 @@ class AppLocalizationsJa extends AppLocalizations {
   String get healthInsightStressHighTitle => 'ストレスの高まりを検出';
 
   @override
-  String healthInsightStressHighReason(int score, String detail) {
-    return 'ストレススコアは$score/100です。$detail';
+  String healthInsightStressHighReason(int score) {
+    return 'ストレススコアは$score/100です。';
   }
 
   @override
@@ -11663,8 +11663,28 @@ class AppLocalizationsJa extends AppLocalizations {
   String get healthInsightCardioTitle => '心血管・代謝の指標';
 
   @override
-  String healthInsightCardioReason(String detail) {
-    return '一部の心血管・代謝の指標が正常範囲外です。$detail';
+  String get healthInsightCardioReason => '一部の心血管・代謝の指標が正常範囲外です。';
+
+  @override
+  String healthInsightCardioReasonBloodPressure(
+    String systolic,
+    String diastolic,
+  ) {
+    return '平均血圧（$systolic/$diastolic mmHg）が正常範囲外です。';
+  }
+
+  @override
+  String healthInsightCardioReasonHba1c(String value) {
+    return 'HbA1c（$value）が正常範囲外です。';
+  }
+
+  @override
+  String healthInsightCardioReasonBoth(
+    String systolic,
+    String diastolic,
+    String hba1c,
+  ) {
+    return '平均血圧（$systolic/$diastolic mmHg）とHbA1c（$hba1c）が正常範囲外です。';
   }
 
   @override
@@ -11774,8 +11794,8 @@ class AppLocalizationsJa extends AppLocalizations {
       '一般的な健康意識向上のためのリマインダーです。実際の検診日程は医療従事者が判断します。';
 
   @override
-  String healthInsightDimensionScoreReason(int score, String detail) {
-    return 'スコア：$score/100。$detail';
+  String healthInsightDimensionScoreReason(int score) {
+    return 'スコア：$score/100。';
   }
 
   @override
@@ -19344,6 +19364,12 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get syncKeysChanged =>
       'その間にアカウントまたはこのスマートフォンが変わりました。もう一度試す前に、確認し直してください。';
+
+  @override
+  String get searchClearTooltip => '検索をクリア';
+
+  @override
+  String get zReportPhotoRemove => '写真を削除';
 
   @override
   String get healthReadNoneHere => 'このスマートフォンでは、これらの健康データの種類をどれも取得できません。';

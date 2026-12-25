@@ -5203,14 +5203,11 @@
   "healthInsightLoadSpikeStep2": "Presta attenzione a stanchezza insolita o fastidi articolari",
   "healthInsightLoadSpikeStep3": "Aumenta gradualmente il carico di allenamento del 10-15% alla settimana",
   "healthInsightStressHighTitle": "Rilevato stress elevato",
-  "healthInsightStressHighReason": "Il tuo punteggio di stress è {score}/100. {detail}",
+  "healthInsightStressHighReason": "Il tuo punteggio di stress è {score}/100.",
   "@healthInsightStressHighReason": {
     "placeholders": {
       "score": {
         "type": "int"
-      },
-      "detail": {
-        "type": "String"
       }
     }
   },
@@ -5230,10 +5227,36 @@
   "healthInsightNutritionStep2": "Pianifica i pasti per i prossimi 2-3 giorni",
   "healthInsightNutritionStep3": "Se monitorare è difficile, concentrati prima sull'apporto proteico",
   "healthInsightCardioTitle": "Metriche cardiometaboliche",
-  "healthInsightCardioReason": "Alcuni indicatori cardiometabolici sono fuori dall'intervallo normale. {detail}",
-  "@healthInsightCardioReason": {
+  "healthInsightCardioReason": "Alcuni indicatori cardiometabolici sono fuori dall'intervallo normale.",
+  "healthInsightCardioReasonBloodPressure": "La tua pressione arteriosa media di {systolic}/{diastolic} mmHg è fuori dall'intervallo normale.",
+  "@healthInsightCardioReasonBloodPressure": {
     "placeholders": {
-      "detail": {
+      "systolic": {
+        "type": "String"
+      },
+      "diastolic": {
+        "type": "String"
+      }
+    }
+  },
+  "healthInsightCardioReasonHba1c": "Il tuo HbA1c di {value} è fuori dall'intervallo normale.",
+  "@healthInsightCardioReasonHba1c": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "healthInsightCardioReasonBoth": "La tua pressione arteriosa media di {systolic}/{diastolic} mmHg e il tuo HbA1c di {hba1c} sono fuori dall'intervallo normale.",
+  "@healthInsightCardioReasonBoth": {
+    "placeholders": {
+      "systolic": {
+        "type": "String"
+      },
+      "diastolic": {
+        "type": "String"
+      },
+      "hba1c": {
         "type": "String"
       }
     }
@@ -5300,14 +5323,11 @@
   "healthInsightScreeningOverdueStep1": "Rivedi il calendario dei controlli nella Cronologia della salute",
   "healthInsightScreeningOverdueStep2": "Prenota i controlli scaduti con il tuo professionista sanitario",
   "healthInsightScreeningOverdueDisclaimer": "Promemoria di consapevolezza generale. Il calendario effettivo dei controlli è stabilito dal tuo professionista sanitario.",
-  "healthInsightDimensionScoreReason": "Punteggio: {score}/100. {detail}",
+  "healthInsightDimensionScoreReason": "Punteggio: {score}/100.",
   "@healthInsightDimensionScoreReason": {
     "placeholders": {
       "score": {
         "type": "int"
-      },
-      "detail": {
-        "type": "String"
       }
     }
   },
@@ -6565,7 +6585,7 @@
   "chatPssInvalid": "Non ho potuto leggerlo come una risposta; non è stato salvato nulla. Scrivi un numero da 0 a 4 o una delle opzioni. Ripropongo la stessa domanda.",
   "chatPssCancelled": "PSS-10 annullato. Non è stato salvato nulla.",
   "chatPssCardTitle": "PSS-10 completato. Totale: {total}/40. Lo salvo appena confermi:",
-  "chatPssRow": "Item {n}: {answer} ({label})",
+  "chatPssRow": "Voce {n}: {answer} ({label})",
   "chatPssTotalRow": "Totale: {total}/40 (gli item 4, 5, 7 e 8 hanno punteggio inverso)",
   "chatEditKindMed": "piano farmaco/integratore",
   "chatEditKindHabit": "abitudine",
@@ -7801,6 +7821,8 @@
   "syncKeysStartAgain": "Ricomincia",
   "syncKeysNotSameNext": "Sul nuovo telefono, tocca “Ricomincia”, poi sceglilo di nuovo qui.",
   "syncKeysChanged": "Il tuo account o questo telefono è cambiato nel frattempo. Controlla di nuovo prima di riprovare.",
+  "searchClearTooltip": "Cancella ricerca",
+  "zReportPhotoRemove": "Rimuovi foto",
   "healthReadNoneHere": "Questo telefono non può fornire nessuno di questi tipi di salute.",
   "startSimpleIntro": "Inizia raccontando la tua giornata nella chat. Qui apparirà altro man mano che usi l’app.",
   "startHiddenAreas": "{count, plural, one{1 altra area apparirà qui quando la userai} other{Altre {count} aree appariranno qui quando le userai}}",

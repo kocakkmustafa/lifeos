@@ -10,6 +10,7 @@ import 'package:lifeos/shared/design/life_kit.dart';
 import 'package:lifeos/shared/design/life_strings.dart';
 import 'package:lifeos/shared/design/life_strings_health.dart';
 import 'package:lifeos/shared/design/tokens.dart';
+import 'package:lifeos/shared/design/life_format.dart';
 
 /// `/health/workout` — antrenman + vücut kompozisyonu (Gümüş Erik, UI-04).
 /// Yalnız okur: seanslar `trainingEntriesProvider`, vücut verisi
@@ -89,7 +90,7 @@ class FitnessDetailScreen extends ConsumerWidget {
                 if (snapshot.bodyFatPct != null)
                   (
                     l10n.healthStatFat,
-                    '${decimal.format(snapshot.bodyFatPct)}%',
+                    lifePercent(snapshot.bodyFatPct!, fractionDigits: 1),
                   ),
                 if (m?.waistCm != null)
                   (l10n.healthMeasureWaist, '${decimal.format(m!.waistCm)} cm'),

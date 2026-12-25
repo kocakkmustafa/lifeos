@@ -48,11 +48,15 @@ class NehirEksen extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       SizedBox(
-        width: 48,
+        // The hour column grows with the text size (up to 2x), so "08:00"
+        // is never broken inside at large text.
+        width: MediaQuery.textScalerOf(context).scale(48).clamp(48, 96),
         child: Padding(
           padding: const EdgeInsets.only(top: LifeTokens.space3),
           child: Text(
             nehirSaatMetni(r.saatDk!),
+            maxLines: 1,
+            softWrap: false,
             style: LifeType.caption(context),
           ),
         ),
@@ -73,11 +77,13 @@ class NehirEksen extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: LifeTokens.space2),
           child: Row(
             children: [
-              Text(
-                '${c.axisNow} ${nehirSaatMetni(model.simdiDk!)}',
-                style: LifeType.caption(
-                  context,
-                ).copyWith(color: p.accent, fontWeight: FontWeight.w700),
+              Flexible(
+                child: Text(
+                  '${c.axisNow} ${nehirSaatMetni(model.simdiDk!)}',
+                  style: LifeType.caption(
+                    context,
+                  ).copyWith(color: p.accent, fontWeight: FontWeight.w700),
+                ),
               ),
               const SizedBox(width: LifeTokens.space2),
               Expanded(

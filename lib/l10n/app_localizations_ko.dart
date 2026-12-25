@@ -11661,8 +11661,8 @@ class AppLocalizationsKo extends AppLocalizations {
   String get healthInsightStressHighTitle => '높아진 스트레스 감지';
 
   @override
-  String healthInsightStressHighReason(int score, String detail) {
-    return '스트레스 점수는 $score/100입니다. $detail';
+  String healthInsightStressHighReason(int score) {
+    return '스트레스 점수는 $score/100입니다.';
   }
 
   @override
@@ -11696,8 +11696,28 @@ class AppLocalizationsKo extends AppLocalizations {
   String get healthInsightCardioTitle => '심혈관·대사 지표';
 
   @override
-  String healthInsightCardioReason(String detail) {
-    return '일부 심혈관·대사 지표가 정상 범위를 벗어났습니다. $detail';
+  String get healthInsightCardioReason => '일부 심혈관·대사 지표가 정상 범위를 벗어났습니다.';
+
+  @override
+  String healthInsightCardioReasonBloodPressure(
+    String systolic,
+    String diastolic,
+  ) {
+    return '평균 혈압($systolic/$diastolic mmHg)이 정상 범위를 벗어났습니다.';
+  }
+
+  @override
+  String healthInsightCardioReasonHba1c(String value) {
+    return 'HbA1c 수치($value)가 정상 범위를 벗어났습니다.';
+  }
+
+  @override
+  String healthInsightCardioReasonBoth(
+    String systolic,
+    String diastolic,
+    String hba1c,
+  ) {
+    return '평균 혈압($systolic/$diastolic mmHg)과 HbA1c 수치($hba1c)가 정상 범위를 벗어났습니다.';
   }
 
   @override
@@ -11808,8 +11828,8 @@ class AppLocalizationsKo extends AppLocalizations {
       '일반적인 관심을 위한 알림입니다. 실제 검진 일정은 의료진이 결정합니다.';
 
   @override
-  String healthInsightDimensionScoreReason(int score, String detail) {
-    return '점수: $score/100. $detail';
+  String healthInsightDimensionScoreReason(int score) {
+    return '점수: $score/100.';
   }
 
   @override
@@ -19412,6 +19432,12 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get syncKeysChanged => '그동안 계정이나 이 휴대폰이 바뀌었습니다. 다시 시도하기 전에 다시 확인하세요.';
+
+  @override
+  String get searchClearTooltip => '검색어 지우기';
+
+  @override
+  String get zReportPhotoRemove => '사진 삭제';
 
   @override
   String get healthReadNoneHere => '이 휴대폰은 이 건강 유형 중 어느 것도 제공할 수 없어요.';

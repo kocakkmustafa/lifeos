@@ -11993,8 +11993,8 @@ class AppLocalizationsHi extends AppLocalizations {
   String get healthInsightStressHighTitle => 'बढ़ा हुआ तनाव मिला';
 
   @override
-  String healthInsightStressHighReason(int score, String detail) {
-    return 'आपका तनाव स्कोर $score/100 है। $detail';
+  String healthInsightStressHighReason(int score) {
+    return 'आपका तनाव स्कोर $score/100 है।';
   }
 
   @override
@@ -12031,8 +12031,29 @@ class AppLocalizationsHi extends AppLocalizations {
   String get healthInsightCardioTitle => 'हृदय और चयापचय के माप';
 
   @override
-  String healthInsightCardioReason(String detail) {
-    return 'कुछ हृदय और चयापचय संकेतक सामान्य सीमा से बाहर हैं। $detail';
+  String get healthInsightCardioReason =>
+      'कुछ हृदय और चयापचय संकेतक सामान्य सीमा से बाहर हैं।';
+
+  @override
+  String healthInsightCardioReasonBloodPressure(
+    String systolic,
+    String diastolic,
+  ) {
+    return 'आपका औसत रक्तचाप $systolic/$diastolic mmHg सामान्य सीमा से बाहर है।';
+  }
+
+  @override
+  String healthInsightCardioReasonHba1c(String value) {
+    return 'आपका HbA1c $value सामान्य सीमा से बाहर है।';
+  }
+
+  @override
+  String healthInsightCardioReasonBoth(
+    String systolic,
+    String diastolic,
+    String hba1c,
+  ) {
+    return 'आपका औसत रक्तचाप $systolic/$diastolic mmHg और आपका HbA1c $hba1c सामान्य सीमा से बाहर हैं।';
   }
 
   @override
@@ -12158,8 +12179,8 @@ class AppLocalizationsHi extends AppLocalizations {
       'सामान्य जागरूकता के अनुस्मारक। जाँच का वास्तविक कार्यक्रम आपका प्रदाता तय करता है।';
 
   @override
-  String healthInsightDimensionScoreReason(int score, String detail) {
-    return 'स्कोर: $score/100। $detail';
+  String healthInsightDimensionScoreReason(int score) {
+    return 'स्कोर: $score/100।';
   }
 
   @override
@@ -20005,6 +20026,12 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get syncKeysChanged =>
       'इस बीच आपका खाता या यह फ़ोन बदल गया। एक बार और कोशिश करने से पहले फिर से देखें।';
+
+  @override
+  String get searchClearTooltip => 'खोज साफ़ करें';
+
+  @override
+  String get zReportPhotoRemove => 'फ़ोटो हटाएँ';
 
   @override
   String get healthReadNoneHere =>

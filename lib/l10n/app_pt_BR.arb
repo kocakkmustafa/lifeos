@@ -5203,14 +5203,11 @@
   "healthInsightLoadSpikeStep2": "Observe fadiga incomum ou desconforto nas articulações",
   "healthInsightLoadSpikeStep3": "Aumente a carga de treino gradualmente em 10-15% por semana",
   "healthInsightStressHighTitle": "Estresse elevado detectado",
-  "healthInsightStressHighReason": "Sua pontuação de estresse é {score}/100. {detail}",
+  "healthInsightStressHighReason": "Sua pontuação de estresse é {score}/100.",
   "@healthInsightStressHighReason": {
     "placeholders": {
       "score": {
         "type": "int"
-      },
-      "detail": {
-        "type": "String"
       }
     }
   },
@@ -5230,10 +5227,36 @@
   "healthInsightNutritionStep2": "Planeje as refeições dos próximos 2-3 dias",
   "healthInsightNutritionStep3": "Priorize a ingestão de proteína se o acompanhamento estiver difícil",
   "healthInsightCardioTitle": "Métricas cardiometabólicas",
-  "healthInsightCardioReason": "Alguns indicadores cardiometabólicos estão fora da faixa normal. {detail}",
-  "@healthInsightCardioReason": {
+  "healthInsightCardioReason": "Alguns indicadores cardiometabólicos estão fora da faixa normal.",
+  "healthInsightCardioReasonBloodPressure": "Sua pressão arterial média de {systolic}/{diastolic} mmHg está fora da faixa normal.",
+  "@healthInsightCardioReasonBloodPressure": {
     "placeholders": {
-      "detail": {
+      "systolic": {
+        "type": "String"
+      },
+      "diastolic": {
+        "type": "String"
+      }
+    }
+  },
+  "healthInsightCardioReasonHba1c": "Sua HbA1c de {value} está fora da faixa normal.",
+  "@healthInsightCardioReasonHba1c": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "healthInsightCardioReasonBoth": "Sua pressão arterial média de {systolic}/{diastolic} mmHg e sua HbA1c de {hba1c} estão fora da faixa normal.",
+  "@healthInsightCardioReasonBoth": {
+    "placeholders": {
+      "systolic": {
+        "type": "String"
+      },
+      "diastolic": {
+        "type": "String"
+      },
+      "hba1c": {
         "type": "String"
       }
     }
@@ -5300,14 +5323,11 @@
   "healthInsightScreeningOverdueStep1": "Revise sua agenda de exames na Linha do tempo da saúde",
   "healthInsightScreeningOverdueStep2": "Agende consultas atrasadas com seu profissional de saúde",
   "healthInsightScreeningOverdueDisclaimer": "Lembretes gerais de conscientização. Seu profissional de saúde define a agenda real de exames.",
-  "healthInsightDimensionScoreReason": "Pontuação: {score}/100. {detail}",
+  "healthInsightDimensionScoreReason": "Pontuação: {score}/100.",
   "@healthInsightDimensionScoreReason": {
     "placeholders": {
       "score": {
         "type": "int"
-      },
-      "detail": {
-        "type": "String"
       }
     }
   },
@@ -7226,7 +7246,7 @@
   "lifeTextFinBudgetOverBy": "Excedido em {amount}",
   "lifeTextFinBudgetMonth": "Orçamento de {month}",
   "lifeTextFinBudgetOfLimit": "de {limit}",
-  "lifeTextFinBudgetSpentPct": "{pct} % gasto · dia {day} do mês ({dayPct} %)",
+  "lifeTextFinBudgetSpentPct": "{pct}% gasto · dia {day} do mês ({dayPct}%)",
   "lifeTextFinBudgetOverText": "{cat} excede o orçamento em {amount}.",
   "lifeTextFinNoBudgets": "Ainda não há orçamentos.",
   "lifeTextFinMethodFlat": "Limites fixos",
@@ -7236,8 +7256,8 @@
   "lifeTextFinAllAssigned": "Todas as receitas estão atribuídas.",
   "lifeTextFinUnassigned": "Não atribuído: {amount}",
   "lifeTextFinOverAssigned": "Atribuído a mais em {amount}",
-  "lifeTextFinOverPctLine": "↑ {pct} % · {amount} a mais",
-  "lifeTextFinPctLine": "{pct} %",
+  "lifeTextFinOverPctLine": "↑ {pct}% · {amount} a mais",
+  "lifeTextFinPctLine": "{pct}%",
   "lifeTextFinWeekShort": "s{n}",
   "lifeTextFinTopMerchants": "Mais",
   "lifeTextFinPurchases": "{n, plural, =1{1 compra} other{{n} compras}}",
@@ -7801,6 +7821,8 @@
   "syncKeysStartAgain": "Começar de novo",
   "syncKeysNotSameNext": "No novo celular, toque em “Começar de novo” e depois escolha-o aqui mais uma vez.",
   "syncKeysChanged": "Sua conta ou este celular mudou nesse meio-tempo. Verifique de novo antes de tentar mais uma vez.",
+  "searchClearTooltip": "Limpar pesquisa",
+  "zReportPhotoRemove": "Remover foto",
   "healthReadNoneHere": "Este celular não consegue fornecer nenhum destes tipos de saúde.",
   "startSimpleIntro": "Comece contando seu dia no chat. Mais coisas aparecem aqui conforme você usa o app.",
   "startHiddenAreas": "{count, plural, one{Mais 1 área aparecerá aqui quando você usá-la} other{Mais {count} áreas aparecerão aqui quando você usá-las}}",

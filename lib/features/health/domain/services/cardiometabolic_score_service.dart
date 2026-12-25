@@ -23,6 +23,19 @@ import 'package:lifeos/features/health/domain/entities/health_goal_profile.dart'
 class CardiometabolicScoreService {
   CardiometabolicScoreService._();
 
+  /// Keys of [SubScore.measured] for this score.
+  static const systolicKey = 'systolic';
+  static const diastolicKey = 'diastolic';
+  static const hba1cKey = 'hba1c';
+
+  /// Blood pressure outside the normal range (AHA/ACC 2017: normal is
+  /// SBP < 120 and DBP < 80).
+  static bool bloodPressureOutOfRange(double systolic, double diastolic) =>
+      !(systolic < 120 && diastolic < 80);
+
+  /// HbA1c outside the normal range (ADA: normal is < 5.7 %).
+  static bool hba1cOutOfRange(double hba1c) => hba1c >= 5.7;
+
   /// Compute cardiometabolic subscore.
   ///
   /// [systolicBP]: rolling average systolic blood pressure (mmHg)
@@ -55,7 +68,7 @@ class CardiometabolicScoreService {
       final sbp = systolicBP;
       final dbp = diastolicBP;
 
-      if (sbp < 120 && dbp < 80) {
+      if (!bloodPressureOutOfRange(sbp, dbp)) {
         bpScore = 100;
         category = 'Normal';
       } else if (sbp < 130 && dbp < 80) {
@@ -72,8 +85,10 @@ class CardiometabolicScoreService {
       totalScore += bpScore * 0.6;
       totalWeight += 0.6;
 
-      explain.add('BP: ${sbp.round()}/${dbp.round()} mmHg ($category) '
-          '[$bpMeasurementCount measurements]');
+      explain.add(
+        'BP: ${sbp.round()}/${dbp.round()} mmHg ($category) '
+        '[$bpMeasurementCount measurements]',
+      );
       explain.add('Not a diagnosis. Consult your healthcare provider.');
     }
 
@@ -83,7 +98,7 @@ class CardiometabolicScoreService {
       String category;
       final a1c = hba1c;
 
-      if (a1c < 5.7) {
+      if (!hba1cOutOfRange(a1c)) {
         hba1cScore = 100;
         category = 'Normal';
       } else if (a1c < 6.5) {
@@ -118,6 +133,11 @@ class CardiometabolicScoreService {
       explain: explain,
       sourcesUsed: sources,
       guidelineRef: 'AHA/ACC 2017 (BP); ADA Standards of Care (HbA1c)',
+      measured: {
+        if (hasBP) systolicKey: systolicBP,
+        if (hasBP) diastolicKey: diastolicBP,
+        if (hasHba1c) hba1cKey: hba1c,
+      },
     );
   }
 }

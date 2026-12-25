@@ -12035,8 +12035,8 @@ class AppLocalizationsPl extends AppLocalizations {
   String get healthInsightStressHighTitle => 'Wykryto podwyższony stres';
 
   @override
-  String healthInsightStressHighReason(int score, String detail) {
-    return 'Twój wynik stresu to $score/100. $detail';
+  String healthInsightStressHighReason(int score) {
+    return 'Twój wynik stresu to $score/100.';
   }
 
   @override
@@ -12075,8 +12075,29 @@ class AppLocalizationsPl extends AppLocalizations {
   String get healthInsightCardioTitle => 'Parametry kardiometaboliczne';
 
   @override
-  String healthInsightCardioReason(String detail) {
-    return 'Niektóre wskaźniki kardiometaboliczne są poza prawidłowym zakresem. $detail';
+  String get healthInsightCardioReason =>
+      'Niektóre wskaźniki kardiometaboliczne są poza prawidłowym zakresem.';
+
+  @override
+  String healthInsightCardioReasonBloodPressure(
+    String systolic,
+    String diastolic,
+  ) {
+    return 'Twoje średnie ciśnienie krwi $systolic/$diastolic mmHg jest poza prawidłowym zakresem.';
+  }
+
+  @override
+  String healthInsightCardioReasonHba1c(String value) {
+    return 'Twoje HbA1c $value jest poza prawidłowym zakresem.';
+  }
+
+  @override
+  String healthInsightCardioReasonBoth(
+    String systolic,
+    String diastolic,
+    String hba1c,
+  ) {
+    return 'Twoje średnie ciśnienie krwi $systolic/$diastolic mmHg i HbA1c $hba1c są poza prawidłowym zakresem.';
   }
 
   @override
@@ -12213,8 +12234,8 @@ class AppLocalizationsPl extends AppLocalizations {
       'Ogólne przypomnienia o zdrowiu. Rzeczywisty harmonogram badań określa Twój specjalista medyczny.';
 
   @override
-  String healthInsightDimensionScoreReason(int score, String detail) {
-    return 'Wynik: $score/100. $detail';
+  String healthInsightDimensionScoreReason(int score) {
+    return 'Wynik: $score/100.';
   }
 
   @override
@@ -20192,6 +20213,12 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get syncKeysChanged =>
       'W międzyczasie zmieniło się Twoje konto albo ten telefon. Sprawdź ponownie, zanim spróbujesz jeszcze raz.';
+
+  @override
+  String get searchClearTooltip => 'Wyczyść wyszukiwanie';
+
+  @override
+  String get zReportPhotoRemove => 'Usuń zdjęcie';
 
   @override
   String get healthReadNoneHere =>

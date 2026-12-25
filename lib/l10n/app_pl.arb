@@ -1695,9 +1695,6 @@
     "placeholders": {
       "score": {
         "type": "int"
-      },
-      "detail": {
-        "type": "String"
       }
     }
   },
@@ -1705,13 +1702,6 @@
     "placeholders": {
       "score": {
         "type": "int"
-      }
-    }
-  },
-  "@healthInsightCardioReason": {
-    "placeholders": {
-      "detail": {
-        "type": "String"
       }
     }
   },
@@ -1753,9 +1743,6 @@
     "placeholders": {
       "score": {
         "type": "int"
-      },
-      "detail": {
-        "type": "String"
       }
     }
   },
@@ -5495,7 +5482,7 @@
   "healthInsightLoadSpikeStep2": "Obserwuj nietypowe zmęczenie lub dyskomfort stawów",
   "healthInsightLoadSpikeStep3": "Zwiększaj obciążenie treningowe stopniowo o 10–15% tygodniowo",
   "healthInsightStressHighTitle": "Wykryto podwyższony stres",
-  "healthInsightStressHighReason": "Twój wynik stresu to {score}/100. {detail}",
+  "healthInsightStressHighReason": "Twój wynik stresu to {score}/100.",
   "healthInsightStressHighStep1": "Wypróbuj 5-minutowe ćwiczenie oddechowe",
   "healthInsightStressHighStep2": "Jeśli to możliwe, wybierz się na krótki spacer na zewnątrz",
   "healthInsightStressHighStep3": "Rozważ zapisanie przyczyn stresu, aby lepiej je zauważać",
@@ -5505,7 +5492,40 @@
   "healthInsightNutritionStep2": "Zaplanuj posiłki na kolejne 2–3 dni",
   "healthInsightNutritionStep3": "Jeśli śledzenie jest trudne, zacznij od spożycia białka",
   "healthInsightCardioTitle": "Parametry kardiometaboliczne",
-  "healthInsightCardioReason": "Niektóre wskaźniki kardiometaboliczne są poza prawidłowym zakresem. {detail}",
+  "healthInsightCardioReason": "Niektóre wskaźniki kardiometaboliczne są poza prawidłowym zakresem.",
+  "healthInsightCardioReasonBloodPressure": "Twoje średnie ciśnienie krwi {systolic}/{diastolic} mmHg jest poza prawidłowym zakresem.",
+  "@healthInsightCardioReasonBloodPressure": {
+    "placeholders": {
+      "systolic": {
+        "type": "String"
+      },
+      "diastolic": {
+        "type": "String"
+      }
+    }
+  },
+  "healthInsightCardioReasonHba1c": "Twoje HbA1c {value} jest poza prawidłowym zakresem.",
+  "@healthInsightCardioReasonHba1c": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "healthInsightCardioReasonBoth": "Twoje średnie ciśnienie krwi {systolic}/{diastolic} mmHg i HbA1c {hba1c} są poza prawidłowym zakresem.",
+  "@healthInsightCardioReasonBoth": {
+    "placeholders": {
+      "systolic": {
+        "type": "String"
+      },
+      "diastolic": {
+        "type": "String"
+      },
+      "hba1c": {
+        "type": "String"
+      }
+    }
+  },
   "healthInsightCardioStep1": "Omów te trendy ze swoim specjalistą medycznym",
   "healthInsightCardioStep2": "Kontynuuj regularne monitorowanie",
   "healthInsightCardioDisclaimer": "To nie jest diagnoza medyczna. W sprawie interpretacji klinicznej skonsultuj się ze specjalistą medycznym.",
@@ -5534,7 +5554,7 @@
   "healthInsightScreeningOverdueStep1": "Sprawdź harmonogram badań na Osi czasu zdrowia",
   "healthInsightScreeningOverdueStep2": "Zaplanuj zaległe badania ze swoim specjalistą",
   "healthInsightScreeningOverdueDisclaimer": "Ogólne przypomnienia o zdrowiu. Rzeczywisty harmonogram badań określa Twój specjalista medyczny.",
-  "healthInsightDimensionScoreReason": "Wynik: {score}/100. {detail}",
+  "healthInsightDimensionScoreReason": "Wynik: {score}/100.",
   "healthInsightFitnessLowTitle": "Sprawność wymaga uwagi",
   "healthInsightFitnessModerateTitle": "Sprawność może się poprawić",
   "healthInsightStrengthLowTitle": "Siła wymaga uwagi",
@@ -7801,6 +7821,8 @@
   "syncKeysStartAgain": "Zacznij jeszcze raz",
   "syncKeysNotSameNext": "Na nowym telefonie dotknij „Zacznij jeszcze raz”, a potem wybierz go tutaj ponownie.",
   "syncKeysChanged": "W międzyczasie zmieniło się Twoje konto albo ten telefon. Sprawdź ponownie, zanim spróbujesz jeszcze raz.",
+  "searchClearTooltip": "Wyczyść wyszukiwanie",
+  "zReportPhotoRemove": "Usuń zdjęcie",
   "healthReadNoneHere": "Ten telefon nie może podać żadnego z tych typów danych zdrowotnych.",
   "startSimpleIntro": "Zacznij od opowiedzenia o swoim dniu na czacie. Im dłużej korzystasz z aplikacji, tym więcej pojawi się tutaj.",
   "startHiddenAreas": "{count, plural, one{1 kolejny obszar pojawi się tutaj, gdy zaczniesz z niego korzystać} few{{count} kolejne obszary pojawią się tutaj, gdy zaczniesz z nich korzystać} many{{count} kolejnych obszarów pojawi się tutaj, gdy zaczniesz z nich korzystać} other{{count} kolejnego obszaru pojawi się tutaj, gdy zaczniesz z niego korzystać}}",
