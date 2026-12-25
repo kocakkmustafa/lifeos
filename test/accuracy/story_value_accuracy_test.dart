@@ -196,6 +196,8 @@ String _build(List<_Run> runs, List<String> unclear) {
         (r) => r.sample.lang == l && r.sample.path == path,
       )) {
         for (final e in r.judgement.tallies.entries) {
+          // v1 to v3 have no world: no target is compared there.
+          if (e.key == 'target') continue;
           t[e.key]!
             ..n += e.value.n
             ..k += e.value.k;
@@ -403,7 +405,7 @@ void main() {
         _Sample(m as Map<String, Object?>),
   ];
 
-  List<_Run> run(DateTime now) {
+  Future<List<_Run>> run(DateTime now) async {
     final kinds = allListedKinds();
     return [
       for (final s in samples)
@@ -411,7 +413,7 @@ void main() {
           _Run(
             s,
             e,
-            judgeText(
+            await judgeText(
               id: s.id,
               lang: s.lang,
               text: s.text,
@@ -444,8 +446,8 @@ void main() {
     }
   });
 
-  test('the value table equals the run (every wrong case listed)', () {
-    final runs = run(_now);
+  test('the value table equals the run (every wrong case listed)', () async {
+    final runs = await run(_now);
     final table = _build(runs, unclear);
     // Every dangerous case of the run stands in the list, one line each.
     var expected = 0;
@@ -481,22 +483,26 @@ void main() {
     );
   });
 
-  test('the proposals do not depend on the day the samples are read on', () {
-    final base = _build(run(_now), unclear);
-    for (final day in [
-      DateTime(2026, 11, 3, 8, 30),
-      DateTime(2027, 1, 18, 23, 50),
-    ]) {
-      // The dates of the expected values are fixed to the written day, so
-      // only the kind and value figures may be compared: dates move with the
-      // day, hence this checks the kind-only figures and proposals count.
-      final other = run(day);
-      expect(
-        [for (final r in other) r.judgement.judged.length],
-        [for (final r in run(_now)) r.judgement.judged.length],
-        reason: 'proposals on $day',
-      );
-    }
-    expect(base, isNotEmpty);
-  });
+  test(
+    'the proposals do not depend on the day the samples are read on',
+    () async {
+      final baseRuns = await run(_now);
+      final base = _build(baseRuns, unclear);
+      for (final day in [
+        DateTime(2026, 11, 3, 8, 30),
+        DateTime(2027, 1, 18, 23, 50),
+      ]) {
+        // The dates of the expected values are fixed to the written day, so
+        // only the kind and value figures may be compared: dates move with the
+        // day, hence this checks the kind-only figures and proposals count.
+        final other = await run(day);
+        expect(
+          [for (final r in other) r.judgement.judged.length],
+          [for (final r in baseRuns) r.judgement.judged.length],
+          reason: 'proposals on $day',
+        );
+      }
+      expect(base, isNotEmpty);
+    },
+  );
 }
