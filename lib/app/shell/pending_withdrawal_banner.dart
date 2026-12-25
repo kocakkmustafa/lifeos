@@ -48,7 +48,7 @@ class PendingWithdrawalBanner extends ConsumerWidget {
               top: avoidTopInset,
               bottom: false,
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
+                padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 8, 8),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [

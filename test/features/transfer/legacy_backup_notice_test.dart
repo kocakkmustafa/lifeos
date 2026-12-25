@@ -224,6 +224,7 @@ void main() {
       String at = '/today',
       bool withdrawal = false,
       String language = 'tr',
+      Brightness brightness = Brightness.light,
     }) => ProviderScope(
       overrides: [
         legacyBackupGatewayProvider.overrideWithValue(gateway),
@@ -250,7 +251,7 @@ void main() {
             ),
           ],
         ),
-        theme: buildAppTheme(),
+        theme: buildAppTheme(brightness: brightness),
         locale: Locale(language),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
@@ -520,10 +521,14 @@ void main() {
             }
 
             final region = t.widget<AnnotatedRegion<SystemUiOverlayStyle>>(
-              find.ancestor(
-                of: find.byKey(banner),
-                matching: find.byType(AnnotatedRegion<SystemUiOverlayStyle>),
-              ),
+              find
+                  .ancestor(
+                    of: find.byKey(banner),
+                    matching: find.byType(
+                      AnnotatedRegion<SystemUiOverlayStyle>,
+                    ),
+                  )
+                  .first, // en yakın: afişin kendi bölgesi
             );
             final material = t.widget<Material>(find.byKey(banner));
             final dark =
@@ -546,6 +551,40 @@ void main() {
           });
         }
       }
+    }
+    // L2-026 dönüşü, ikinci tur: platforma giden biçim. Afiş varken simgeler
+    // afişin renginde; afiş gidince (burada "Göz at" ile) kabuk zemininin
+    // biçimi döner, eski biçim kalmaz. Gezinme çubuğuna dokunulmaz.
+    for (final brightness in Brightness.values) {
+      testWidgets('durum çubuğu biçimi afişle gelir, afişle gider '
+          '($brightness)', (t) async {
+        await t.pumpWidget(app(gateway: _Fake(), brightness: brightness));
+        await t.pumpAndSettle();
+        Brightness iconsOn(Color c) =>
+            ThemeData.estimateBrightnessForColor(c) == Brightness.dark
+            ? Brightness.light
+            : Brightness.dark;
+        final bannerColor = t.widget<Material>(find.byKey(banner)).color!;
+        final page = Theme.of(
+          t.element(find.text('BUGUN')),
+        ).scaffoldBackgroundColor;
+        // Aynı biçim olsaydı test bir şey ölçmezdi.
+        expect(iconsOn(bannerColor), isNot(iconsOn(page)));
+        await t.pump();
+        expect(
+          SystemChrome.latestStyle?.statusBarIconBrightness,
+          iconsOn(bannerColor),
+        );
+        expect(SystemChrome.latestStyle?.systemNavigationBarColor, isNull);
+        await t.tap(find.byKey(const ValueKey('legacy-banner-review')));
+        await t.pumpAndSettle();
+        expect(find.byKey(banner), findsNothing);
+        await t.pump();
+        expect(
+          SystemChrome.latestStyle?.statusBarIconBrightness,
+          iconsOn(page),
+        );
+      });
     }
   });
 }
