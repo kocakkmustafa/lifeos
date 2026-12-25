@@ -527,56 +527,59 @@ final class SyncPairing {
     // claim). A request that cannot be used leaves no key behind.
     // It runs in the turn of the root gate, so that no root decision of this
     // device reads or removes the pending key meanwhile.
-    return _write(
-      () => SyncRootGate.inTurn(_store, userId, () async {
-        // Another poll of the same request may have finished meanwhile.
-        if (request._finished ||
-            await _store.readHeld(userId, version) != null) {
-          throw const PairingRefused(PairingRefusal.repeated);
+    return SyncRootGate.inTurn(_store, userId, () async {
+      // Another poll of the same request may have finished meanwhile.
+      if (request._finished || await _store.readHeld(userId, version) != null) {
+        throw const PairingRefused(PairingRefusal.repeated);
+      }
+      // A poll before this one sent the use: its pending key is the one to
+      // install, never to replace or remove.
+      if (request._useSent) {
+        if (await _installPendingNow(request, version)) {
+          return PairingProgress.paired;
         }
-        // A poll before this one sent the use: its pending key is the one to
-        // install, never to replace or remove.
-        if (request._useSent) {
-          if (await _installPendingNow(request, version)) {
-            return PairingProgress.paired;
-          }
-          throw PairingRefused(await _whyNotOpen(request.sessionId));
-        }
-        checkCurrent();
-        await _store.keepPending(userId, version, root);
-        request._useSent = true;
-        if (!await _server.consume(request.sessionId)) {
-          checkCurrent();
-          await _store.deletePending(userId, version);
-          throw PairingRefused(await _whyNotOpen(request.sessionId));
-        }
-        request._finished = true;
-        checkCurrent();
+        throw PairingRefused(await _whyNotOpen(request.sessionId));
+      }
+      await _write(() => _store.keepPending(userId, version, root));
+      request._useSent = true;
+      if (!await _server.consume(request.sessionId)) {
+        await _write(() => _store.deletePending(userId, version));
+        throw PairingRefused(await _whyNotOpen(request.sessionId));
+      }
+      request._finished = true;
+      await _write(() async {
         await SyncRootGate.place(_store, userId, version, root);
         checkCurrent();
         await _store.writeConfirmed(userId, version, check);
         checkCurrent();
         await _store.deletePending(userId, version);
-        return PairingProgress.paired;
-      }),
-    );
+      });
+      return PairingProgress.paired;
+    });
   }
 
+  /// One local write to the key store: stops when the account changed, and
+  /// runs inside [runWrite] so that a wipe waits for it. No server call runs
+  /// inside, so a wipe never waits for the network.
   Future<T> _write<T>(Future<T> Function() write) {
+    Future<T> checked() {
+      checkCurrent();
+      return write();
+    }
+
     final run = runWrite;
-    return run == null ? write() : run<T>(write);
+    return run == null ? checked() : run<T>(checked);
   }
 
   /// After a use whose answer was lost: the pending key is installed when it
   /// is the account's root (it was sealed to the key this device held in
   /// memory only). False when there is none or it does not fit the claim.
-  Future<bool> _installPending(PairingRequest request, int version) => _write(
-    () => SyncRootGate.inTurn(
-      _store,
-      request._userId,
-      () => _installPendingNow(request, version),
-    ),
-  );
+  Future<bool> _installPending(PairingRequest request, int version) =>
+      SyncRootGate.inTurn(
+        _store,
+        request._userId,
+        () => _installPendingNow(request, version),
+      );
 
   /// [_installPending] inside the turn that is already held.
   Future<bool> _installPendingNow(PairingRequest request, int version) async {
@@ -593,12 +596,13 @@ final class SyncPairing {
         return false;
       }
       request._finished = true;
-      checkCurrent();
-      await SyncRootGate.place(_store, userId, version, pending);
-      checkCurrent();
-      await _store.writeConfirmed(userId, version, check);
-      checkCurrent();
-      await _store.deletePending(userId, version);
+      await _write(() async {
+        await SyncRootGate.place(_store, userId, version, pending);
+        checkCurrent();
+        await _store.writeConfirmed(userId, version, check);
+        checkCurrent();
+        await _store.deletePending(userId, version);
+      });
       return true;
     }
   }

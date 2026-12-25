@@ -1,10 +1,11 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
 
 import 'package:lifeos/core/services/secure_window.dart';
 import 'package:lifeos/core/sync/sync_pairing.dart';
-import 'package:lifeos/core/sync/sync_root_gate.dart';
 import 'package:lifeos/features/settings/sync_keys/sync_keys_actions.dart';
 import 'package:lifeos/features/settings/sync_keys/sync_keys_screen.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
@@ -16,19 +17,23 @@ const Duration kSyncKeysPairingPoll = Duration(seconds: 3);
 /// told: a short loss of the network does not end a pairing.
 const int kSyncKeysPairingQuietRetries = 3;
 
-/// A poll that failed for a reason worth another try: not a refusal of the
-/// pairing and not a refusal of the server.
+/// A poll that failed on the way to the server (no network, no answer in
+/// time): worth another try. Every other failure is told at once.
 bool _mayRetry(Object error) =>
-    error is! PairingRefused && error is! SyncServerRefused;
+    error is SocketException ||
+    error is TimeoutException ||
+    error is HttpException ||
+    error is http.ClientException;
 
 /// The eight digits of a pairing code read out one by one.
 String _spoken(String code) => code.replaceAll(' ', '').split('').join(' ');
 
-Widget _codeBox(BuildContext context, String code) {
+/// The code in a box, read out digit by digit ([read]), or not at all when
+/// the words around it already read it.
+Widget _codeBox(BuildContext context, String code, {bool read = true}) {
   final theme = Theme.of(context);
   return Semantics(
-    liveRegion: true,
-    label: _spoken(code),
+    label: read ? _spoken(code) : null,
     excludeSemantics: true,
     child: Container(
       key: const ValueKey('pairing-code'),
@@ -106,6 +111,10 @@ class _SyncKeysPairThisScreenState extends State<SyncKeysPairThisScreen> {
   bool _stepping = false;
   int _failedPolls = 0;
 
+  /// Counts the requests of this screen: an answer to an earlier one, still
+  /// on its way when the person started again, is dropped.
+  int _generation = 0;
+
   @override
   void initState() {
     super.initState();
@@ -119,7 +128,9 @@ class _SyncKeysPairThisScreenState extends State<SyncKeysPairThisScreen> {
   }
 
   Future<void> _start() async {
+    final generation = ++_generation;
     _timer?.cancel();
+    _timer = null;
     setState(() {
       _error = null;
       _request = null;
@@ -128,30 +139,35 @@ class _SyncKeysPairThisScreenState extends State<SyncKeysPairThisScreen> {
     });
     try {
       final request = await widget.actions.request();
-      if (!mounted) return;
+      if (!mounted || generation != _generation) return;
       setState(() => _request = request);
+      _timer?.cancel();
       _timer = Timer.periodic(widget.poll, (_) => _step());
     } catch (error) {
-      if (mounted) setState(() => _error = error);
+      if (mounted && generation == _generation) {
+        setState(() => _error = error);
+      }
     }
   }
 
   Future<void> _step() async {
     final request = _request;
     if (request == null || _stepping || !mounted) return;
+    final generation = _generation;
     _stepping = true;
     try {
       final progress = await widget.actions.complete(request);
+      if (!mounted || generation != _generation) return;
       _failedPolls = 0;
-      if (!mounted) return;
       if (progress == PairingProgress.paired) _timer?.cancel();
       setState(() => _progress = progress);
     } catch (error) {
+      if (!mounted || generation != _generation) return;
       if (_mayRetry(error) && ++_failedPolls <= kSyncKeysPairingQuietRetries) {
         return;
       }
       _timer?.cancel();
-      if (mounted) setState(() => _error = error);
+      setState(() => _error = error);
     } finally {
       _stepping = false;
     }
@@ -177,9 +193,21 @@ class _SyncKeysPairThisScreenState extends State<SyncKeysPairThisScreen> {
       );
     } else if (_progress == PairingProgress.compare && code != null) {
       children
-        ..add(Text(l.syncKeysPairCompare, style: theme.textTheme.bodyLarge))
-        ..add(const SizedBox(height: 16))
-        ..add(_codeBox(context, code))
+        ..add(
+          // Read out once, with the words before it, when it comes.
+          Semantics(
+            container: true,
+            liveRegion: true,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(l.syncKeysPairCompare, style: theme.textTheme.bodyLarge),
+                const SizedBox(height: 16),
+                _codeBox(context, code),
+              ],
+            ),
+          ),
+        )
         ..add(const SizedBox(height: 24))
         ..add(Text(l.syncKeysPairDiffer, style: theme.textTheme.bodyMedium))
         ..add(const SizedBox(height: 8))
@@ -363,8 +391,11 @@ class _SyncKeysAddPhoneScreenState extends State<SyncKeysAddPhoneScreen> {
         )
         ..add(const SizedBox(height: 12))
         ..add(
-          // Read out with the code digit by digit, not as one number.
+          // Read out with the code digit by digit, not as one number, once
+          // when it comes.
           Semantics(
+            container: true,
+            liveRegion: true,
             label: l.syncKeysCompareBody(
               offer.requesterDeviceId,
               _spoken(offer.comparisonCode!),
@@ -380,7 +411,7 @@ class _SyncKeysAddPhoneScreenState extends State<SyncKeysAddPhoneScreen> {
           ),
         )
         ..add(const SizedBox(height: 16))
-        ..add(_codeBox(context, offer.comparisonCode!))
+        ..add(_codeBox(context, offer.comparisonCode!, read: false))
         ..add(const SizedBox(height: 24))
         ..add(
           FilledButton(

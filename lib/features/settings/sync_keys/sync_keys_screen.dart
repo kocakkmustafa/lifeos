@@ -7,6 +7,7 @@ import 'package:lifeos/app/di/sync_keys_binding.dart';
 import 'package:lifeos/core/crypto/human_code.dart';
 import 'package:lifeos/core/crypto/sync_recovery_protocol.dart';
 import 'package:lifeos/core/services/secure_window.dart';
+import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/sync/sync_pairing.dart';
 import 'package:lifeos/core/sync/sync_recovery_code.dart';
 import 'package:lifeos/core/sync/sync_root_gate.dart';
@@ -30,6 +31,7 @@ String syncKeysProblem(AppLocalizations l, Object error) => switch (error) {
   PairingRefused(reason: PairingRefusal.notConfirmed) =>
     l.pairingRefusedNotConfirmed,
   SyncRecoveryRejected() => l.syncKeysCodeNoMatch,
+  BackupOperationCancelled() => l.syncKeysChanged,
   _ => l.syncKeysFailed,
 };
 
@@ -111,6 +113,11 @@ class _SyncKeysScreenState extends ConsumerState<SyncKeysScreen> {
       await step();
       return true;
     } catch (error) {
+      // The account or this phone changed meanwhile: the steps are built
+      // again for the account signed in now.
+      if (error is BackupOperationCancelled) {
+        ref.invalidate(syncKeysActionsProvider);
+      }
       if (mounted) {
         setState(
           () => _problem = error is SyncRootNeedsPairing && needsPairing != null
@@ -185,7 +192,7 @@ class _SyncKeysScreenState extends ConsumerState<SyncKeysScreen> {
     final l = AppLocalizations.of(context)!;
     if (!await _agree(
       l.syncKeysTakeBack,
-      '${l.syncKeysTakeBackBody}\n\n${l.syncKeysOlderStays}',
+      l.syncKeysTakeBackBody,
       l.syncKeysTakeBack,
     )) {
       return;
@@ -337,7 +344,8 @@ class _SyncKeysScreenState extends ConsumerState<SyncKeysScreen> {
           l.syncKeysEnterCode,
           () => _push(SyncKeysOpenScreen(actions: actions)),
         );
-        final mayTakeBack = startedOver != null || view.holdsOlderRoot;
+        // Only a phone that holds the root from before a start over.
+        final mayTakeBack = startedOver != null && view.holdsOlderRoot;
         if (mayTakeBack) {
           button(l.syncKeysTakeBack, () => _takeBack(actions));
         }
@@ -348,6 +356,9 @@ class _SyncKeysScreenState extends ConsumerState<SyncKeysScreen> {
               actions: actions,
               holdsOlderRoot: view.holdsOlderRoot,
               onTakeBack: mayTakeBack ? () => _takeBack(actions) : null,
+              onEnterCode: () => _push(SyncKeysOpenScreen(actions: actions)),
+              onPair: () => _push(SyncKeysPairThisScreen(actions: actions)),
+              onStartedOver: () => _newCode(actions),
             ),
           ),
         );
@@ -624,6 +635,9 @@ class SyncKeysStartOverScreen extends StatefulWidget {
     required this.actions,
     this.holdsOlderRoot = false,
     this.onTakeBack,
+    this.onEnterCode,
+    this.onPair,
+    this.onStartedOver,
   });
 
   final SyncKeysActions actions;
@@ -635,6 +649,15 @@ class SyncKeysStartOverScreen extends StatefulWidget {
   /// Offered before a start over when this phone may take the account back;
   /// the screen closes first.
   final VoidCallback? onTakeBack;
+
+  /// Offered first, before the loss: the recovery code and the pairing. The
+  /// screen closes, and the screen that called it opens the step, so that it
+  /// shows the new state when the person comes back.
+  final VoidCallback? onEnterCode;
+  final VoidCallback? onPair;
+
+  /// After the start over: the screen closes and a new code is made.
+  final VoidCallback? onStartedOver;
 
   @override
   State<SyncKeysStartOverScreen> createState() =>
@@ -664,6 +687,12 @@ class _SyncKeysStartOverScreenState extends State<SyncKeysStartOverScreen> {
     }
   }
 
+  /// Runs [step]; first closes this screen when [leave].
+  void _leaveFor(VoidCallback step, {bool leave = true}) {
+    if (leave) Navigator.of(context).pop();
+    step();
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
@@ -678,6 +707,16 @@ class _SyncKeysStartOverScreenState extends State<SyncKeysStartOverScreen> {
                 style: theme.textTheme.bodyLarge,
               ),
             ),
+            const SizedBox(height: 20),
+            FilledButton(
+              key: const ValueKey('sync-keys-started-over-new-code'),
+              onPressed: () {
+                final next = widget.onStartedOver;
+                Navigator.of(context).pop();
+                next?.call();
+              },
+              child: Text(l.syncKeysNewCode),
+            ),
           ]
         : <Widget>[
             Text(l.syncKeysStartOverFirst, style: theme.textTheme.bodyLarge),
@@ -685,24 +724,30 @@ class _SyncKeysStartOverScreenState extends State<SyncKeysStartOverScreen> {
             OutlinedButton(
               onPressed: _busy
                   ? null
-                  : () => Navigator.of(context).pushReplacement(
-                      MaterialPageRoute<void>(
-                        builder: (_) =>
-                            SyncKeysOpenScreen(actions: widget.actions),
-                      ),
+                  : () => _leaveFor(
+                      widget.onEnterCode ??
+                          () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) =>
+                                  SyncKeysOpenScreen(actions: widget.actions),
+                            ),
+                          ),
+                      leave: widget.onEnterCode != null,
                     ),
               child: Text(l.syncKeysEnterCode),
             ),
+            if (widget.onPair case final pair?) ...[
+              const SizedBox(height: 12),
+              OutlinedButton(
+                onPressed: _busy ? null : () => _leaveFor(pair),
+                child: Text(l.syncKeysPairThis),
+              ),
+            ],
             if (takeBack != null) ...[
               const SizedBox(height: 12),
               OutlinedButton(
                 key: const ValueKey('sync-keys-start-over-take-back'),
-                onPressed: _busy
-                    ? null
-                    : () {
-                        Navigator.of(context).pop();
-                        takeBack();
-                      },
+                onPressed: _busy ? null : () => _leaveFor(takeBack),
                 child: Text(l.syncKeysTakeBack),
               ),
             ],
