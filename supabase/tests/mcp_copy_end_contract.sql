@@ -88,11 +88,15 @@ do $$ begin
   assert (select count(*) from ops_private.rules where subject = 'mcp-end-ended-copies' and active
            and kind in ('job_late', 'job_stuck')) = 2, 'job not watched';
 end $$;
-do $$ begin
+do $$
+declare ok boolean;
+begin
   if pg_catalog.to_regclass('cron.job') is not null then
-    execute $q$select 1 from cron.job where jobname = 'mcp-end-ended-copies' and schedule = '* * * * *'
-                and btrim(command) = 'select mcp_private.end_ended_copies();'$q$;
-    if not found then raise exception 'job mcp-end-ended-copies not scheduled every minute'; end if;
+    -- EXECUTE does not set FOUND: the answer is read into a variable.
+    execute $q$select exists (select 1 from cron.job where jobname = 'mcp-end-ended-copies'
+                and schedule = '* * * * *' and btrim(command) = 'select mcp_private.end_ended_copies();')$q$
+      into ok;
+    if not ok then raise exception 'job mcp-end-ended-copies not scheduled every minute'; end if;
   end if;
 end $$;
 
