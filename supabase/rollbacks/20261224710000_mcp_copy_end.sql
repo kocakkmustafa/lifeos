@@ -3,9 +3,11 @@
 -- unredeemed code with the next approval of its account or the 90-day purge.
 do $$
 begin
-  if pg_catalog.to_regclass('cron.job') is not null
-     and exists (select 1 from cron.job where jobname = 'mcp-end-ended-copies') then
-    perform cron.unschedule('mcp-end-ended-copies');
+  -- Nested: the inner statement names cron.job, planned only where it exists.
+  if pg_catalog.to_regclass('cron.job') is not null then
+    if exists (select 1 from cron.job where jobname = 'mcp-end-ended-copies') then
+      perform cron.unschedule('mcp-end-ended-copies');
+    end if;
   end if;
 end
 $$;
