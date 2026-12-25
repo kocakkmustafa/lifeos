@@ -38,15 +38,12 @@ abstract final class StoryStripSources {
 
 /// Builds the strip of a surface. Without a bound journal [isUndone] throws,
 /// so a repeated key is never answered "saved". [kinds], [isUndone] and
-/// [askFirst] are injectable for tests. [clock]: the moment the strip reads
-/// and writes at (now by default); a surface that dates its answers on
-/// another day than the wall's (the ritual after midnight) passes its own.
+/// [askFirst] are injectable for tests.
 ConfirmStrip buildStoryStrip({
   required String Function() activeOwner,
   @visibleForTesting StoryKinds? kinds,
   @visibleForTesting Future<bool> Function(String journalId)? isUndone,
   @visibleForTesting Future<bool> Function(String ownerRef)? askFirst,
-  DateTime Function()? clock,
 }) {
   final k = kinds ?? StoryKinds.live();
   return ConfirmStrip(
@@ -62,6 +59,5 @@ ConfirmStrip buildStoryStrip({
     kinds: k,
     askFirst: (owner) async =>
         await (askFirst ?? StoryStripSources.askFirst)?.call(owner) ?? true,
-    clock: clock,
   );
 }

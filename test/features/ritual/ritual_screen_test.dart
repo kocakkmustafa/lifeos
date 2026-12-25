@@ -125,13 +125,12 @@ void main() {
         ritualAreasProvider.overrideWith((ref) async => inUse),
         ritualHealthAllowedProvider.overrideWithValue((_) => healthAllowed),
         ritualStripProvider.overrideWithValue(
-          (owner, clock) => buildStoryStrip(
+          (owner) => buildStoryStrip(
             activeOwner: owner,
             kinds: StoryKinds.forTest([ExpenseKind()]),
             isUndone: (j) async => (await h.db.select(h.db.writeJournals).get())
                 .any((r) => r.undoOf == j && r.status == 'applied'),
             askFirst: (_) async => true,
-            clock: clock,
           ),
         ),
         currencyCodeProvider.overrideWith((ref) async => 'USD'),

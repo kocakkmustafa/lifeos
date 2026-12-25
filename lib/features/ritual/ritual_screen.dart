@@ -24,15 +24,12 @@ import 'package:lifeos/shared/design/life_kit.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 import 'package:lifeos/shared/widgets/ai_safety.dart';
 
-/// Makes the confirm strip of one ritual on the ritual's own clock (an
-/// answer after midnight is read and written on the ritual's day); tests
-/// pass a strip with the kinds and the commit of the real gate.
+/// Makes the confirm strip of one ritual; tests pass a strip with the kinds
+/// and the commit of the real gate.
 final ritualStripProvider =
-    Provider<
-      ConfirmStrip Function(String Function() owner, DateTime Function() clock)
-    >(
+    Provider<ConfirmStrip Function(String Function() owner)>(
       (_) =>
-          (owner, clock) => buildStoryStrip(activeOwner: owner, clock: clock),
+          (owner) => buildStoryStrip(activeOwner: owner),
     );
 
 enum _Phase { loading, asking, done, settled, skipped, off, ended, otherOwner }
@@ -62,14 +59,6 @@ class _RitualScreenState extends ConsumerState<RitualScreen> {
 
   DateTime get _day => ritualDay(_openedAt);
 
-  /// The strip's moment: now on the ritual's date, else the opening (the
-  /// same as an answer's), so a proposal of the ritual day is not taken for
-  /// one processed on another day.
-  DateTime _stripNow() {
-    final now = _clock();
-    return ritualAnswerMoment(_openedAt, now) ?? now;
-  }
-
   @override
   void initState() {
     super.initState();
@@ -78,7 +67,7 @@ class _RitualScreenState extends ConsumerState<RitualScreen> {
     _ledger = ref.read(ritualLedgerProvider);
     _owner = _ownerNow();
     _openedAt = _clock();
-    _strip = ref.read(ritualStripProvider)(_ownerNow, _stripNow);
+    _strip = ref.read(ritualStripProvider)(_ownerNow);
     unawaited(_load());
   }
 
