@@ -17839,7 +17839,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String crisisLinesCountry(String country) {
-    return 'Ces numéros concernent $country, où ce téléphone semble se trouver (d\'après son réseau mobile ou son fuseau horaire). Si tu es ailleurs, appelle le numéro d\'urgence local.';
+    return 'Ces numéros concernent le pays où ce téléphone semble se trouver ($country), d\'après son réseau mobile ou son fuseau horaire. Si tu es ailleurs, appelle le numéro d\'urgence local.';
   }
 
   @override

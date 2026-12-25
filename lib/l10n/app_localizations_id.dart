@@ -17689,7 +17689,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String crisisLinesCountry(String country) {
-    return 'Nomor-nomor ini untuk $country, tempat ponsel ini tampaknya berada (menurut jaringan seluler atau zona waktunya). Jika kamu berada di tempat lain, hubungi nomor darurat setempat.';
+    return 'Nomor-nomor ini untuk negara tempat ponsel ini tampaknya berada ($country), menurut jaringan seluler atau zona waktunya. Jika kamu berada di tempat lain, hubungi nomor darurat setempat.';
   }
 
   @override

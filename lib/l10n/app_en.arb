@@ -9224,7 +9224,7 @@
   "@searchHealthNote": {
     "description": "Record search: says the health sums are arithmetic over the person's own records, not a medical assessment."
   },
-  "crisisLinesCountry": "These numbers are for {country}, where this phone seems to be (by its mobile network or time zone). If you are somewhere else, call the local emergency number there.",
+  "crisisLinesCountry": "These numbers are for the country where this phone seems to be ({country}), by its mobile network or time zone. If you are somewhere else, call the local emergency number there.",
   "@crisisLinesCountry": {
     "description": "Crisis card, above the help lines: the numbers follow the country where the phone seems to be (mobile network, else time zone), never its language; the person may be elsewhere; country is an ISO code.",
     "placeholders": {

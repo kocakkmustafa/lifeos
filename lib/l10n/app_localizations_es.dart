@@ -17773,7 +17773,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String crisisLinesCountry(String country) {
-    return 'Estos números son para $country, donde parece estar este teléfono (según su red móvil o su zona horaria). Si estás en otro lugar, llama al número de emergencias de allí.';
+    return 'Estos números son para el país donde parece estar este teléfono ($country), según su red móvil o su zona horaria. Si estás en otro lugar, llama al número de emergencias de allí.';
   }
 
   @override
@@ -35735,7 +35735,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String crisisLinesCountry(String country) {
-    return 'Estos números son para $country, donde parece estar este teléfono (según su red móvil o su zona horaria). Si estás en otro lugar, llama al número de emergencias de allí.';
+    return 'Estos números son para el país donde parece estar este teléfono ($country), según su red móvil o su zona horaria. Si estás en otro lugar, llama al número de emergencias de allí.';
   }
 
   @override

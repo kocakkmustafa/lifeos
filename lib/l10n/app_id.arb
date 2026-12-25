@@ -7185,7 +7185,7 @@
   "searchHealthRange": "Terendah: {low} · tertinggi: {high}",
   "searchHealthTotal": "Total: {value}",
   "searchHealthNote": "Hanya catatanmu sendiri, dijumlahkan. Ini bukan penilaian medis.",
-  "crisisLinesCountry": "Nomor-nomor ini untuk {country}, tempat ponsel ini tampaknya berada (menurut jaringan seluler atau zona waktunya). Jika kamu berada di tempat lain, hubungi nomor darurat setempat.",
+  "crisisLinesCountry": "Nomor-nomor ini untuk negara tempat ponsel ini tampaknya berada ({country}), menurut jaringan seluler atau zona waktunya. Jika kamu berada di tempat lain, hubungi nomor darurat setempat.",
   "imageTextEntry": "Baca teks dari foto",
   "imageTextTitle": "Teks dari foto",
   "imageTextIntro": "Foto dibaca di ponsel ini. Foto tidak dikirim ke mana pun dan dihapus saat kamu meninggalkan layar ini. Tidak ada yang disimpan sampai kamu sendiri mengirim teksnya.",

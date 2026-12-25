@@ -17775,7 +17775,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String crisisLinesCountry(String country) {
-    return 'Te numery dotyczą kraju $country, w którym wydaje się być ten telefon (według sieci komórkowej lub strefy czasowej). Jeśli jesteś gdzie indziej, zadzwoń pod tamtejszy numer alarmowy.';
+    return 'Te numery dotyczą kraju, w którym wydaje się być ten telefon ($country), według sieci komórkowej lub strefy czasowej. Jeśli jesteś gdzie indziej, zadzwoń pod tamtejszy numer alarmowy.';
   }
 
   @override

@@ -7185,7 +7185,7 @@
   "searchHealthRange": "Minimum : {low} · maximum : {high}",
   "searchHealthTotal": "Total : {value}",
   "searchHealthNote": "Uniquement tes propres entrées, additionnées. Ce n'est pas une évaluation médicale.",
-  "crisisLinesCountry": "Ces numéros concernent {country}, où ce téléphone semble se trouver (d'après son réseau mobile ou son fuseau horaire). Si tu es ailleurs, appelle le numéro d'urgence local.",
+  "crisisLinesCountry": "Ces numéros concernent le pays où ce téléphone semble se trouver ({country}), d'après son réseau mobile ou son fuseau horaire. Si tu es ailleurs, appelle le numéro d'urgence local.",
   "imageTextEntry": "Lire le texte d'une photo",
   "imageTextTitle": "Texte d'une photo",
   "imageTextIntro": "La photo est lue sur ce téléphone. Elle n'est envoyée nulle part et elle est supprimée quand tu quittes cet écran. Rien n'est enregistré tant que tu n'envoies pas le texte toi-même.",

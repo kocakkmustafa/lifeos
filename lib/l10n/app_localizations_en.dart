@@ -17611,7 +17611,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String crisisLinesCountry(String country) {
-    return 'These numbers are for $country, where this phone seems to be (by its mobile network or time zone). If you are somewhere else, call the local emergency number there.';
+    return 'These numbers are for the country where this phone seems to be ($country), by its mobile network or time zone. If you are somewhere else, call the local emergency number there.';
   }
 
   @override

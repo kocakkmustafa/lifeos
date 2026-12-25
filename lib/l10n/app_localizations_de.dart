@@ -17778,7 +17778,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String crisisLinesCountry(String country) {
-    return 'Diese Nummern gelten für $country, wo dieses Telefon zu sein scheint (nach Mobilfunknetz oder Zeitzone). Wenn du woanders bist, ruf die dortige Notrufnummer an.';
+    return 'Diese Nummern gelten für das Land, in dem dieses Telefon zu sein scheint ($country), nach Mobilfunknetz oder Zeitzone. Wenn du woanders bist, ruf die dortige Notrufnummer an.';
   }
 
   @override

@@ -17801,7 +17801,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String crisisLinesCountry(String country) {
-    return 'Questi numeri valgono per $country, dove sembra trovarsi questo telefono (in base alla rete mobile o al fuso orario). Se ti trovi altrove, chiama il numero di emergenza del posto.';
+    return 'Questi numeri valgono per il paese in cui sembra trovarsi questo telefono ($country), in base alla rete mobile o al fuso orario. Se ti trovi altrove, chiama il numero di emergenza del posto.';
   }
 
   @override

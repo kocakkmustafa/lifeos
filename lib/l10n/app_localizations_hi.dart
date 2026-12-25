@@ -17661,7 +17661,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String crisisLinesCountry(String country) {
-    return 'ये नंबर $country के लिए हैं, जहाँ यह फ़ोन लगता है (मोबाइल नेटवर्क या समय क्षेत्र के अनुसार)। अगर आप कहीं और हैं, तो वहाँ के स्थानीय आपातकालीन नंबर पर कॉल करें।';
+    return 'ये नंबर उस देश ($country) के लिए हैं जहाँ यह फ़ोन लगता है, मोबाइल नेटवर्क या समय क्षेत्र के अनुसार। अगर आप कहीं और हैं, तो वहाँ के स्थानीय आपातकालीन नंबर पर कॉल करें।';
   }
 
   @override

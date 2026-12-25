@@ -30732,7 +30732,7 @@ abstract class AppLocalizations {
   /// Crisis card, above the help lines: the numbers follow the country where the phone seems to be (mobile network, else time zone), never its language; the person may be elsewhere; country is an ISO code.
   ///
   /// In en, this message translates to:
-  /// **'These numbers are for {country}, where this phone seems to be (by its mobile network or time zone). If you are somewhere else, call the local emergency number there.'**
+  /// **'These numbers are for the country where this phone seems to be ({country}), by its mobile network or time zone. If you are somewhere else, call the local emergency number there.'**
   String crisisLinesCountry(String country);
 
   /// Journal entry screen: button that opens reading the text of a photo.
