@@ -139,6 +139,7 @@ function public.sync_pairing_sessions_guard() caller-rights
 function public.sync_recovery_wrappers_current_root() caller-rights
 function public.sync_recovery_wrappers_guard() caller-rights
 function public.sync_root_claims_guard() caller-rights
+function public.sync_root_claims_owner() caller-rights
 function public.sync_sign_in_ok() owner-rights authenticated
 function public.webhook_event_insert(text,text,uuid,text,text,text,text,jsonb,jsonb) owner-rights service_role
 function public.webhook_event_outcome(text,text) owner-rights service_role
@@ -316,6 +317,7 @@ trigger trg_mcp_tokens_limit_new BEFORE INSERT ON mcp_private.tokens FOR EACH RO
 trigger trg_sync_pairing_sessions_guard BEFORE INSERT OR UPDATE ON public.sync_pairing_sessions FOR EACH ROW EXECUTE FUNCTION public.sync_pairing_sessions_guard()
 trigger trg_sync_recovery_wrappers_current_root BEFORE INSERT ON public.sync_recovery_wrappers FOR EACH ROW EXECUTE FUNCTION public.sync_recovery_wrappers_current_root()
 trigger trg_sync_recovery_wrappers_guard BEFORE INSERT OR UPDATE ON public.sync_recovery_wrappers FOR EACH ROW EXECUTE FUNCTION public.sync_recovery_wrappers_guard()
+trigger trg_sync_root_claims_a_owner BEFORE INSERT ON public.sync_root_claims FOR EACH ROW EXECUTE FUNCTION public.sync_root_claims_owner()
 trigger trg_sync_root_claims_guard BEFORE INSERT OR UPDATE ON public.sync_root_claims FOR EACH ROW EXECUTE FUNCTION public.sync_root_claims_guard()
 view ai_gateway_private.v_request_counters_by_plan
 view public.admin_health_summary service_role=r
