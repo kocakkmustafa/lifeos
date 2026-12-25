@@ -30,7 +30,10 @@ begin
     from due where t.token_id = due.token_id;
   get diagnostics keys = row_count;
   delete from mcp_private.snapshots s using mcp_private.tokens t
-   where s.token_id = t.token_id and (t.revoked_at is not null or t.expires_at <= now());
+   -- An unredeemed code counts only once closed above: one held by an exchange
+   -- was passed over and may get new time; it is taken at the next run.
+   where s.token_id = t.token_id
+     and (t.revoked_at is not null or (t.redeemed_at is not null and t.expires_at <= now()));
   get diagnostics copies = row_count;
 end $$;
 revoke all on function mcp_private.end_ended_copies()
