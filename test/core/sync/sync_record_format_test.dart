@@ -153,7 +153,7 @@ String _aad(Row row) => [
 
 Future<SyncRefusal?> _refusalOf(Row row) async {
   try {
-    await EncryptedSyncRowCodec.fromRow(row: row, keyResolver: _resolver);
+    await EncryptedSyncRowCodec.read(row: row, keyResolver: _resolver);
     return null;
   } on EncryptedSyncRowException catch (e) {
     return e.refusal;
@@ -289,8 +289,8 @@ void main() {
       () => refused({...good, 'schema_version': 0}, SyncRefusal.tryAgain),
     );
     test(
-      'changed version, higher',
-      () => refused({...good, 'schema_version': 2}, SyncRefusal.updateApp),
+      'changed version, higher (the seal no longer fits)',
+      () => refused({...good, 'schema_version': 2}, SyncRefusal.tryAgain),
     );
     test(
       'unknown newer version',
@@ -381,26 +381,32 @@ void main() {
       expect(await _refusalOf(row), isNull);
       await refused(moved, SyncRefusal.tryAgain);
     });
-    test('a newer format is refused before a key is asked for', () async {
-      var asked = 0;
-      Future<SecretKey> counting(String _, int _) async {
-        asked++;
-        return _key;
-      }
-
-      for (final name in [
-        'entry of a newer format',
-        'kind this app does not know',
-      ]) {
-        await expectLater(
-          EncryptedSyncRowCodec.fromRow(
+    test(
+      'a newer format still opens with its key, and is not applied',
+      () async {
+        // The key check of the root gate and the erasure finder open records
+        // of every format: a record a newer app wrote proves the key as well.
+        for (final name in [
+          'entry of a newer format',
+          'kind this app does not know',
+        ]) {
+          final opened = await EncryptedSyncRowCodec.fromRow(
             row: rowOf(name),
-            keyResolver: counting,
-          ),
-          throwsA(isA<EncryptedSyncRowException>()),
+            keyResolver: _resolver,
+          );
+          expect(opened.refusal, SyncRefusal.updateApp, reason: name);
+          expect(opened.payload['id'], rowOf(name)['id'], reason: name);
+        }
+        final good = await EncryptedSyncRowCodec.fromRow(
+          row: rowOf('entry'),
+          keyResolver: _resolver,
         );
-      }
-      expect(asked, 0);
+        expect(good.refusal, isNull);
+      },
+    );
+    test('a version below 1, even when sealed so', () async {
+      final row = await _seal('entry', 0, _entryPayload());
+      await refused(row, SyncRefusal.tryAgain);
     });
   });
 

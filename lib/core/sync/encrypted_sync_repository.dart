@@ -73,10 +73,17 @@ class EncryptedSyncRecordMeta {
 
 /// A successfully decrypted `encrypted_sync_records` row.
 class DecryptedSyncRecord {
-  const DecryptedSyncRecord({required this.meta, required this.payload});
+  const DecryptedSyncRecord({
+    required this.meta,
+    required this.payload,
+    this.refusal,
+  });
 
   final EncryptedSyncRecordMeta meta;
   final Map<String, dynamic> payload;
+
+  /// L2-127: set when the record opened but this app must not apply it.
+  final SyncRefusal? refusal;
 }
 
 /// Resolves the [SecretKey] for a given user + key version — normally
@@ -158,19 +165,6 @@ class EncryptedSyncRowCodec {
         'malformed row: missing/wrong-typed column ($e)',
       );
     }
-    // A newer kind or format is refused before any key is asked for: this app
-    // could not apply it, and must never send an older version over it.
-    final refusal = SyncRecordFormat.classify(
-      recordType: recordType,
-      schemaVersion: schemaVersion,
-    );
-    if (refusal != null) {
-      throw EncryptedSyncRowException(
-        'row $id has format $recordType/$schemaVersion',
-        refusal: refusal,
-      );
-    }
-
     final SecretKey key;
     try {
       key = await keyResolver(userId, keyVersion);
@@ -202,9 +196,14 @@ class EncryptedSyncRowCodec {
         'row $id failed to decrypt: ${e.message}',
       );
     }
-    if (payload['id'] != id) {
-      throw EncryptedSyncRowException('row $id carries another record');
-    }
+    // Opened: the key is the right one. Whether this app may apply it is a
+    // second question (L2-127), answered by [read].
+    final refusal =
+        SyncRecordFormat.classify(
+          recordType: recordType,
+          schemaVersion: schemaVersion,
+        ) ??
+        (payload['id'] == id ? null : SyncRefusal.tryAgain);
 
     return DecryptedSyncRecord(
       meta: EncryptedSyncRecordMeta(
@@ -218,6 +217,24 @@ class EncryptedSyncRowCodec {
         deletedAt: deletedAt,
       ),
       payload: payload,
+      refusal: refusal,
+    );
+  }
+
+  /// [fromRow] for a reader that applies or compares the record: a record
+  /// this app must not apply (newer kind or format, payload of another record)
+  /// is thrown as [EncryptedSyncRowException] with its [SyncRefusal].
+  static Future<DecryptedSyncRecord> read({
+    required Map<String, dynamic> row,
+    required SyncKeyResolver keyResolver,
+  }) async {
+    final record = await fromRow(row: row, keyResolver: keyResolver);
+    final refusal = record.refusal;
+    if (refusal == null) return record;
+    throw EncryptedSyncRowException(
+      'row ${record.meta.id} is not applied here '
+      '(${record.meta.recordType}/${record.meta.schemaVersion})',
+      refusal: refusal,
     );
   }
 }
@@ -551,7 +568,7 @@ class EncryptedSyncRepository {
         // Even an undecryptable row must advance the pagination cursor.
         lastChange = change;
         try {
-          final record = await EncryptedSyncRowCodec.fromRow(
+          final record = await EncryptedSyncRowCodec.read(
             row: row,
             keyResolver: keyResolver,
           );
@@ -640,7 +657,7 @@ class _SupabaseEncryptedSyncCasPort implements EncryptedSyncCasPort {
     final row = Map<String, dynamic>.from(raw);
     final DecryptedSyncRecord decrypted;
     try {
-      decrypted = await EncryptedSyncRowCodec.fromRow(
+      decrypted = await EncryptedSyncRowCodec.read(
         row: row,
         keyResolver: _keyResolver,
       );
