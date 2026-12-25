@@ -9,9 +9,11 @@
 /// moved, adopted or deleted, and no box is opened that is not open.
 library;
 
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:drift/drift.dart';
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:hive_ce/hive.dart';
 
 import 'package:lifeos/core/search/old_record_search.dart';
@@ -39,6 +41,28 @@ const String kOldSleepType = 'sleep_tst_min';
 
 final RegExp _day = RegExp(r'^\d{4}-\d{2}-\d{2}$');
 
+/// Every Drift table the search reads besides the record table (this
+/// reader's and `old_tables_search_source.dart`'s); a test keeps it whole.
+const Set<String> kOldSearchedTables = {
+  'finance_transactions',
+  'health_daily_logs',
+  'study_daily_logs',
+  'assets',
+  'portfolio_snapshots',
+  'finance_budgets',
+  'finance_goals',
+  'subscriptions',
+  'physical_assets',
+  'asset_maintenance_records',
+  'asset_reminders',
+  'long_term_goals',
+  'goal_progress_logs',
+  'routines',
+  'routine_logs',
+  'program_enrollments',
+  'courses',
+};
+
 /// Source ref of the old row [id] of [table], as the copy of the old store
 /// names it in the record table (L2-047): a row filled there is found as
 /// its record, not twice.
@@ -56,6 +80,44 @@ const List<(String, String, String)> _dayLogMetrics = [
   ('fats', 'fats_g', 'g'),
   ('cardio_minutes', 'cardio_minutes', 'min'),
 ];
+
+/// Writes drift reported on the old tables the search reads, per database:
+/// a row changed in place without a new change time still moves the stamp.
+/// Counted from the first search on (before it, the index holds nothing).
+final Expando<_Changes> _changes = Expando('old search changes');
+
+final class _Changes {
+  _Changes(AppDatabase db, Set<String> tables) {
+    _sub = db
+        .tableUpdates(
+          TableUpdateQuery.onAllTables([
+            for (final t in db.allTables)
+              if (tables.contains(t.actualTableName)) t,
+          ]),
+        )
+        .listen((_) => count++);
+  }
+  late final StreamSubscription<Set<TableUpdate>> _sub;
+  int count = 0;
+}
+
+/// The number of writes drift reported on [tables] of [db] so far.
+int oldTableChanges(AppDatabase db, Set<String> tables) =>
+    (_changes[db] ??= _Changes(db, tables)).count;
+
+/// Ends the count of [db]'s writes (the index over [db] is thrown away). A
+/// later search starts a new count, and its stamp differs from every older
+/// one, so nothing stale is kept.
+Future<void> closeOldTableChanges(AppDatabase db) async {
+  final changes = _changes[db];
+  if (changes == null) return;
+  _changes[db] = null;
+  await changes._sub.cancel();
+}
+
+/// Whether [db]'s writes are counted now.
+@visibleForTesting
+bool oldTableChangesOpen(AppDatabase db) => _changes[db] != null;
 
 /// Sleep minutes in hours, to the hundredth (450 -> 7.5, 400 -> 6.67).
 num _hours(num minutes) => (minutes / 60 * 100).round() / 100;
@@ -90,24 +152,73 @@ class OldEntriesSearchSource implements SearchRecordSource {
     return [...money, ...days, ...health];
   }
 
+  /// A cheap stamp (L2-093 d): reading and hashing every old row at each
+  /// search cost about 0.8 s on 20,000 movements and 5,000 day entries. Per
+  /// table it takes the number of the owner's rows, their newest creation,
+  /// change and deletion time and the sum of their change times (an edit of
+  /// an older row moves it); per day entry the fields its document is made
+  /// of, in memory; and the ids whose erasure began.
   @override
   Future<String> stampOf(String owner) async {
-    final rows = await recordsOf(owner);
-    // FNV-1a, 64 bit, over every field a document is built from.
-    var hash = 0xcbf29ce484222325;
-    void add(String value) {
-      for (final unit in value.codeUnits) {
-        hash = (hash ^ unit) * 0x100000001b3;
-      }
-      hash = (hash ^ 0x1f) * 0x100000001b3;
-    }
+    if (owner.isEmpty) return 'old|-';
+    final health = _healthStamp(owner);
+    final erasing = _erasing(owner).toList()..sort();
+    final logs = _dayLogCondition(owner);
+    final money = await _tableStamp('finance_transactions', 'owner_ref = ?', [
+      Variable.withString(owner),
+    ]);
+    final days = logs == null
+        ? '-'
+        : await _tableStamp('health_daily_logs', logs, const []);
+    final changes = oldTableChanges(_db, kOldSearchedTables);
+    return 'old|$changes|$money|$days|$health|${erasing.join(',')}';
+  }
 
-    for (final r in rows) {
-      add(r.id);
-      add(r.localDay);
-      add(r.payload);
+  Future<String> _tableStamp(
+    String table,
+    String where,
+    List<Variable<Object>> vars,
+  ) async {
+    final r = await _db
+        .customSelect(
+          'SELECT COUNT(*) AS n, MAX(created_at) AS c, MAX(updated_at) AS u, '
+          'SUM(updated_at) AS s, MAX(deleted_at) AS d FROM $table '
+          'WHERE $where',
+          variables: vars,
+        )
+        .getSingle();
+    return [
+      for (final c in const ['n', 'c', 'u', 's', 'd']) r.data[c],
+    ].join(',');
+  }
+
+  String _healthStamp(String owner) {
+    final scope = _scope();
+    if (RecordErasureHook.ownerRefOfScope(scope) != owner) return '-';
+    final box = _healthBox();
+    if (box == null) return '-';
+    // FNV-1a, 64 bit, over the fields a day entry's document is built from.
+    var hash = 0xcbf29ce484222325;
+    var n = 0;
+    for (final key in HealthEntryStore.keysOf(box, scope)) {
+      final e = box.get(key);
+      n++;
+      for (final f in const [
+        'id',
+        'date',
+        'trackerType',
+        'value',
+        'unit',
+        'module',
+        'createdAt',
+      ]) {
+        for (final unit in '${e?[f]}'.codeUnits) {
+          hash = (hash ^ unit) * 0x100000001b3;
+        }
+        hash = (hash ^ 0x1f) * 0x100000001b3;
+      }
     }
-    return 'old|${rows.length}|$hash';
+    return '$n,$hash';
   }
 
   Future<List<RecordRow>> _moneyOf(String owner) async {

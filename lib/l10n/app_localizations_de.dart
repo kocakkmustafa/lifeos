@@ -18687,4 +18687,103 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get correctionLearnWords =>
       'Die Regel gilt für Einträge mit all diesen Wörtern (tippe eins an, um es wegzulassen):';
+
+  @override
+  String get countryNameAT => 'Österreich';
+
+  @override
+  String get countryNameBE => 'Belgien';
+
+  @override
+  String get countryNameBG => 'Bulgarien';
+
+  @override
+  String get countryNameHR => 'Kroatien';
+
+  @override
+  String get countryNameCY => 'Zypern';
+
+  @override
+  String get countryNameCZ => 'Tschechien';
+
+  @override
+  String get countryNameDK => 'Dänemark';
+
+  @override
+  String get countryNameEE => 'Estland';
+
+  @override
+  String get countryNameFI => 'Finnland';
+
+  @override
+  String get countryNameFR => 'Frankreich';
+
+  @override
+  String get countryNameDE => 'Deutschland';
+
+  @override
+  String get countryNameGR => 'Griechenland';
+
+  @override
+  String get countryNameHU => 'Ungarn';
+
+  @override
+  String get countryNameIE => 'Irland';
+
+  @override
+  String get countryNameIT => 'Italien';
+
+  @override
+  String get countryNameLV => 'Lettland';
+
+  @override
+  String get countryNameLT => 'Litauen';
+
+  @override
+  String get countryNameLU => 'Luxemburg';
+
+  @override
+  String get countryNameMT => 'Malta';
+
+  @override
+  String get countryNameNL => 'Niederlande';
+
+  @override
+  String get countryNamePL => 'Polen';
+
+  @override
+  String get countryNamePT => 'Portugal';
+
+  @override
+  String get countryNameRO => 'Rumänien';
+
+  @override
+  String get countryNameSK => 'Slowakei';
+
+  @override
+  String get countryNameSI => 'Slowenien';
+
+  @override
+  String get countryNameES => 'Spanien';
+
+  @override
+  String get countryNameSE => 'Schweden';
+
+  @override
+  String get countryNameUS => 'Vereinigte Staaten';
+
+  @override
+  String get countryNameGB => 'Vereinigtes Königreich';
+
+  @override
+  String get countryNameBR => 'Brasilien';
+
+  @override
+  String get countryNameJP => 'Japan';
+
+  @override
+  String get countryNameKR => 'Südkorea';
+
+  @override
+  String get countryNameTR => 'Türkei';
 }

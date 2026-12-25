@@ -162,12 +162,30 @@ void main() {
     expect(find.textContaining('www.nhs.uk'), findsWidgets);
     expect(find.text('Emergency number: 999'), findsOneWidget);
     expect(find.byKey(const ValueKey('crisis-country')), findsOneWidget);
-    expect(find.textContaining('(GB)'), findsOneWidget);
+    // L2-103: the country's name in the app's language, never its code.
+    expect(find.textContaining('(United Kingdom)'), findsOneWidget);
+    expect(find.textContaining('(GB)'), findsNothing);
     expect(find.byKey(const ValueKey('crisis-no-line')), findsNothing);
     expect(find.text('Find a helpline'), findsNothing);
     expect(find.textContaining('was not sent to the AI'), findsOneWidget);
     expect(net.requests, isEmpty);
     await close(tester);
+  });
+
+  testWidgets('the country is named in the app\'s language (Turkish app, '
+      'phone in Germany)', (tester) async {
+    await ask(
+      tester,
+      'I want to end my life',
+      limits: true,
+      country: 'DE',
+      locale: 'tr',
+    );
+    expect(find.byKey(const ValueKey('crisis-country')), findsOneWidget);
+    expect(find.textContaining('(Almanya)'), findsOneWidget);
+    expect(find.textContaining('(DE)'), findsNothing);
+    await tester.tap(find.text('Kapat'));
+    await tester.pumpAndSettle();
   });
 
   testWidgets('unknown country: no number at all, only the local emergency '
@@ -202,7 +220,7 @@ void main() {
       );
       expect(find.text('Emergency number: 112'), findsOneWidget);
       expect(find.textContaining('www.saglik.gov.tr'), findsOneWidget);
-      expect(find.textContaining('(TR)'), findsOneWidget);
+      expect(find.textContaining('(Türkiye)'), findsOneWidget);
       expect(find.textContaining('988'), findsNothing);
       await close(tester);
     });
@@ -231,7 +249,7 @@ void main() {
         where: const {'zone': 'America/New_York'},
       );
       expect(find.byKey(const ValueKey('crisis-line-988')), findsOneWidget);
-      expect(find.textContaining('(US)'), findsOneWidget);
+      expect(find.textContaining('(Amerika Birleşik Devletleri)'), findsOneWidget);
       expect(find.textContaining('112'), findsNothing);
       await tester.tap(find.text('Kapat'));
       await tester.pumpAndSettle();

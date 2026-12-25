@@ -89,8 +89,11 @@ const Set<String> kSearchProseFields = {
 
 /// Names the person typed (a title, a name, a category of their own, the
 /// make and model of a vehicle). Free text like the prose: it may touch any
-/// area, so it enters a document that then carries every bit, except for an
-/// education record, whose title is its course.
+/// area, so it enters a document only while every area is on, and then the
+/// document carries every bit; the record itself is still found in its own
+/// area by the rest of it. Two exceptions: the title of an education record
+/// is its course, and the names of a record whose area is unclear make it
+/// need every area (they are all it may be found by).
 const List<String> kSearchFreeLabelFields = [
   'title',
   'name',
@@ -133,6 +136,8 @@ const List<String> kSearchNumberFields = [
   'durationMinutes',
   'odometerKm',
   'mileageKm',
+  'progressPercent',
+  'totalValue',
 ];
 
 const Set<String> _eventMoney = {
@@ -238,9 +243,20 @@ SearchDocument? buildSearchDocument(RecordRow record, int enabledMask) {
   final relations = related is List && related.isNotEmpty
       ? SearchSensitive.relationships
       : 0;
+  final allOn = enabledMask & SearchSensitive.all == SearchSensitive.all;
+  // A typed name of a record whose structure names its area (money, a
+  // measurement, an asset) is left out unless every area is on, like its
+  // free text: its own area decides whether the record is found, and the
+  // words of a name never open it in another area. The title of a study
+  // record is its course; the names of an unclear record count as before.
   final named = <String, String>{
     for (final f in kSearchFreeLabelFields)
-      if (payload[f] case final String s when s.trim().isNotEmpty) f: s.trim(),
+      if (payload[f] case final String s
+          when s.trim().isNotEmpty &&
+              (structural == null ||
+                  allOn ||
+                  (structural == 0 && f == 'title')))
+        f: s.trim(),
   };
   final parts = <SearchPart>[
     for (final MapEntry(:key, :value) in named.entries)
@@ -260,7 +276,6 @@ SearchDocument? buildSearchDocument(RecordRow record, int enabledMask) {
       : named.keys;
   if (freeNames.isNotEmpty) mask = SearchSensitive.all;
 
-  final allOn = enabledMask & SearchSensitive.all == SearchSensitive.all;
   if (allOn) {
     for (final f in kSearchProseFields) {
       if (payload[f] case final String s when s.trim().isNotEmpty) {

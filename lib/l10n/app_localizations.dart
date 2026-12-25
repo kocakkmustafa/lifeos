@@ -30777,7 +30777,7 @@ abstract class AppLocalizations {
   /// **'Only your own records, added up. This is not a medical assessment.'**
   String get searchHealthNote;
 
-  /// Crisis card, above the help lines: the numbers follow the country where the phone seems to be (mobile network, else time zone), never its language; the person may be elsewhere; country is an ISO code.
+  /// Crisis card, above the help lines: the numbers follow the country where the phone seems to be (mobile network, else time zone), never its language; the person may be elsewhere; country is the country's name (countryName<ISO>).
   ///
   /// In en, this message translates to:
   /// **'These numbers are for the country where this phone seems to be ({country}), by its mobile network or time zone. If you are somewhere else, call the local emergency number there.'**
@@ -32174,6 +32174,204 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The rule holds for records with all of these words (tap one to leave it out):'**
   String get correctionLearnWords;
+
+  /// Name of the country with ISO code AT, plain (nominative) form; shown in parentheses or after a colon, never inside a sentence that would change its case.
+  ///
+  /// In en, this message translates to:
+  /// **'Austria'**
+  String get countryNameAT;
+
+  /// Name of the country with ISO code BE, plain (nominative) form; shown in parentheses or after a colon, never inside a sentence that would change its case.
+  ///
+  /// In en, this message translates to:
+  /// **'Belgium'**
+  String get countryNameBE;
+
+  /// Name of the country with ISO code BG, plain (nominative) form; shown in parentheses or after a colon, never inside a sentence that would change its case.
+  ///
+  /// In en, this message translates to:
+  /// **'Bulgaria'**
+  String get countryNameBG;
+
+  /// Name of the country with ISO code HR, plain (nominative) form; shown in parentheses or after a colon, never inside a sentence that would change its case.
+  ///
+  /// In en, this message translates to:
+  /// **'Croatia'**
+  String get countryNameHR;
+
+  /// Name of the country with ISO code CY, plain (nominative) form; shown in parentheses or after a colon, never inside a sentence that would change its case.
+  ///
+  /// In en, this message translates to:
+  /// **'Cyprus'**
+  String get countryNameCY;
+
+  /// Name of the country with ISO code CZ, plain (nominative) form; shown in parentheses or after a colon, never inside a sentence that would change its case.
+  ///
+  /// In en, this message translates to:
+  /// **'Czechia'**
+  String get countryNameCZ;
+
+  /// Name of the country with ISO code DK, plain (nominative) form; shown in parentheses or after a colon, never inside a sentence that would change its case.
+  ///
+  /// In en, this message translates to:
+  /// **'Denmark'**
+  String get countryNameDK;
+
+  /// Name of the country with ISO code EE, plain (nominative) form; shown in parentheses or after a colon, never inside a sentence that would change its case.
+  ///
+  /// In en, this message translates to:
+  /// **'Estonia'**
+  String get countryNameEE;
+
+  /// Name of the country with ISO code FI, plain (nominative) form; shown in parentheses or after a colon, never inside a sentence that would change its case.
+  ///
+  /// In en, this message translates to:
+  /// **'Finland'**
+  String get countryNameFI;
+
+  /// Name of the country with ISO code FR, plain (nominative) form; shown in parentheses or after a colon, never inside a sentence that would change its case.
+  ///
+  /// In en, this message translates to:
+  /// **'France'**
+  String get countryNameFR;
+
+  /// Name of the country with ISO code DE, plain (nominative) form; shown in parentheses or after a colon, never inside a sentence that would change its case.
+  ///
+  /// In en, this message translates to:
+  /// **'Germany'**
+  String get countryNameDE;
+
+  /// Name of the country with ISO code GR, plain (nominative) form; shown in parentheses or after a colon, never inside a sentence that would change its case.
+  ///
+  /// In en, this message translates to:
+  /// **'Greece'**
+  String get countryNameGR;
+
+  /// Name of the country with ISO code HU, plain (nominative) form; shown in parentheses or after a colon, never inside a sentence that would change its case.
+  ///
+  /// In en, this message translates to:
+  /// **'Hungary'**
+  String get countryNameHU;
+
+  /// Name of the country with ISO code IE, plain (nominative) form; shown in parentheses or after a colon, never inside a sentence that would change its case.
+  ///
+  /// In en, this message translates to:
+  /// **'Ireland'**
+  String get countryNameIE;
+
+  /// Name of the country with ISO code IT, plain (nominative) form; shown in parentheses or after a colon, never inside a sentence that would change its case.
+  ///
+  /// In en, this message translates to:
+  /// **'Italy'**
+  String get countryNameIT;
+
+  /// Name of the country with ISO code LV, plain (nominative) form; shown in parentheses or after a colon, never inside a sentence that would change its case.
+  ///
+  /// In en, this message translates to:
+  /// **'Latvia'**
+  String get countryNameLV;
+
+  /// Name of the country with ISO code LT, plain (nominative) form; shown in parentheses or after a colon, never inside a sentence that would change its case.
+  ///
+  /// In en, this message translates to:
+  /// **'Lithuania'**
+  String get countryNameLT;
+
+  /// Name of the country with ISO code LU, plain (nominative) form; shown in parentheses or after a colon, never inside a sentence that would change its case.
+  ///
+  /// In en, this message translates to:
+  /// **'Luxembourg'**
+  String get countryNameLU;
+
+  /// Name of the country with ISO code MT, plain (nominative) form; shown in parentheses or after a colon, never inside a sentence that would change its case.
+  ///
+  /// In en, this message translates to:
+  /// **'Malta'**
+  String get countryNameMT;
+
+  /// Name of the country with ISO code NL, plain (nominative) form; shown in parentheses or after a colon, never inside a sentence that would change its case.
+  ///
+  /// In en, this message translates to:
+  /// **'Netherlands'**
+  String get countryNameNL;
+
+  /// Name of the country with ISO code PL, plain (nominative) form; shown in parentheses or after a colon, never inside a sentence that would change its case.
+  ///
+  /// In en, this message translates to:
+  /// **'Poland'**
+  String get countryNamePL;
+
+  /// Name of the country with ISO code PT, plain (nominative) form; shown in parentheses or after a colon, never inside a sentence that would change its case.
+  ///
+  /// In en, this message translates to:
+  /// **'Portugal'**
+  String get countryNamePT;
+
+  /// Name of the country with ISO code RO, plain (nominative) form; shown in parentheses or after a colon, never inside a sentence that would change its case.
+  ///
+  /// In en, this message translates to:
+  /// **'Romania'**
+  String get countryNameRO;
+
+  /// Name of the country with ISO code SK, plain (nominative) form; shown in parentheses or after a colon, never inside a sentence that would change its case.
+  ///
+  /// In en, this message translates to:
+  /// **'Slovakia'**
+  String get countryNameSK;
+
+  /// Name of the country with ISO code SI, plain (nominative) form; shown in parentheses or after a colon, never inside a sentence that would change its case.
+  ///
+  /// In en, this message translates to:
+  /// **'Slovenia'**
+  String get countryNameSI;
+
+  /// Name of the country with ISO code ES, plain (nominative) form; shown in parentheses or after a colon, never inside a sentence that would change its case.
+  ///
+  /// In en, this message translates to:
+  /// **'Spain'**
+  String get countryNameES;
+
+  /// Name of the country with ISO code SE, plain (nominative) form; shown in parentheses or after a colon, never inside a sentence that would change its case.
+  ///
+  /// In en, this message translates to:
+  /// **'Sweden'**
+  String get countryNameSE;
+
+  /// Name of the country with ISO code US, plain (nominative) form; shown in parentheses or after a colon, never inside a sentence that would change its case.
+  ///
+  /// In en, this message translates to:
+  /// **'United States'**
+  String get countryNameUS;
+
+  /// Name of the country with ISO code GB, plain (nominative) form; shown in parentheses or after a colon, never inside a sentence that would change its case.
+  ///
+  /// In en, this message translates to:
+  /// **'United Kingdom'**
+  String get countryNameGB;
+
+  /// Name of the country with ISO code BR, plain (nominative) form; shown in parentheses or after a colon, never inside a sentence that would change its case.
+  ///
+  /// In en, this message translates to:
+  /// **'Brazil'**
+  String get countryNameBR;
+
+  /// Name of the country with ISO code JP, plain (nominative) form; shown in parentheses or after a colon, never inside a sentence that would change its case.
+  ///
+  /// In en, this message translates to:
+  /// **'Japan'**
+  String get countryNameJP;
+
+  /// Name of the country with ISO code KR, plain (nominative) form; shown in parentheses or after a colon, never inside a sentence that would change its case.
+  ///
+  /// In en, this message translates to:
+  /// **'South Korea'**
+  String get countryNameKR;
+
+  /// Name of the country with ISO code TR, plain (nominative) form; shown in parentheses or after a colon, never inside a sentence that would change its case.
+  ///
+  /// In en, this message translates to:
+  /// **'Türkiye'**
+  String get countryNameTR;
 }
 
 class _AppLocalizationsDelegate

@@ -18554,4 +18554,103 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get correctionLearnWords =>
       'تسري القاعدة على السجلات التي فيها كل هذه الكلمات (اضغط على كلمة لاستبعادها):';
+
+  @override
+  String get countryNameAT => 'النمسا';
+
+  @override
+  String get countryNameBE => 'بلجيكا';
+
+  @override
+  String get countryNameBG => 'بلغاريا';
+
+  @override
+  String get countryNameHR => 'كرواتيا';
+
+  @override
+  String get countryNameCY => 'قبرص';
+
+  @override
+  String get countryNameCZ => 'التشيك';
+
+  @override
+  String get countryNameDK => 'الدنمارك';
+
+  @override
+  String get countryNameEE => 'إستونيا';
+
+  @override
+  String get countryNameFI => 'فنلندا';
+
+  @override
+  String get countryNameFR => 'فرنسا';
+
+  @override
+  String get countryNameDE => 'ألمانيا';
+
+  @override
+  String get countryNameGR => 'اليونان';
+
+  @override
+  String get countryNameHU => 'المجر';
+
+  @override
+  String get countryNameIE => 'أيرلندا';
+
+  @override
+  String get countryNameIT => 'إيطاليا';
+
+  @override
+  String get countryNameLV => 'لاتفيا';
+
+  @override
+  String get countryNameLT => 'ليتوانيا';
+
+  @override
+  String get countryNameLU => 'لوكسمبورغ';
+
+  @override
+  String get countryNameMT => 'مالطا';
+
+  @override
+  String get countryNameNL => 'هولندا';
+
+  @override
+  String get countryNamePL => 'بولندا';
+
+  @override
+  String get countryNamePT => 'البرتغال';
+
+  @override
+  String get countryNameRO => 'رومانيا';
+
+  @override
+  String get countryNameSK => 'سلوفاكيا';
+
+  @override
+  String get countryNameSI => 'سلوفينيا';
+
+  @override
+  String get countryNameES => 'إسبانيا';
+
+  @override
+  String get countryNameSE => 'السويد';
+
+  @override
+  String get countryNameUS => 'الولايات المتحدة';
+
+  @override
+  String get countryNameGB => 'المملكة المتحدة';
+
+  @override
+  String get countryNameBR => 'البرازيل';
+
+  @override
+  String get countryNameJP => 'اليابان';
+
+  @override
+  String get countryNameKR => 'كوريا الجنوبية';
+
+  @override
+  String get countryNameTR => 'تركيا';
 }

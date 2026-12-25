@@ -13,6 +13,8 @@ import 'package:lifeos/core/services/memory_category_preferences.dart';
 import 'package:lifeos/core/services/memory_facts_service.dart';
 import 'package:lifeos/core/storage/private_data_lifetime.dart';
 import 'package:lifeos/core/storage/record_erasure_hook.dart';
+import 'package:lifeos/data/sources/old_entries_search_source.dart'
+    show closeOldTableChanges;
 
 /// The meaning part of the search index: vectors made on the phone while
 /// [kMeaningSearch] is on, none while it is off (the words only). With
@@ -51,6 +53,8 @@ final searchIndexProvider = Provider<SearchIndex>((ref) {
     PrivateDataResources.unregister(index);
     index.dispose();
     source.close();
+    // L2-093: the count of the old tables' writes ends with its index.
+    closeOldTableChanges(db);
   });
   return index;
 });

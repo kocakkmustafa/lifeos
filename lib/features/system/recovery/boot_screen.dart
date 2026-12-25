@@ -222,8 +222,13 @@ class _BootScreenState extends ConsumerState<BootScreen>
       // L2-045: eski kutuların korunan alana kopyası; anahtar kapalıyken boş.
       // Olay kuyruğuna bırakılır: ilk ekranı beklemez, hatası açılışı düşürmez.
       final brain = ref.read(brainPersistenceOwnerProvider);
+      // L2-093: then the handover of the signed-in owner; switched off
+      // (LIFEOS_LEGACY_HANDOVER) it reads and writes nothing.
       unawaited(
-        Future<void>(() => startLegacyCopyRuntime(db, brain: () => brain)),
+        Future<void>(() async {
+          await startLegacyCopyRuntime(db, brain: () => brain);
+          await startLegacyHandoverRuntime(db, brain: () => brain);
+        }),
       );
     }
 

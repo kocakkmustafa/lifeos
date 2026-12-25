@@ -87,3 +87,30 @@ class WithOldRecords implements SearchRecordSource {
     }
   }
 }
+
+/// The old sources of [parts] read as one: their rows one after the other,
+/// their stamps side by side. A part that fails to read is left out of that
+/// search (its stamp says so, so the next search tries it again); the other
+/// parts are still found.
+class OldSourcesTogether implements SearchRecordSource {
+  OldSourcesTogether(this.parts);
+  final List<SearchRecordSource> parts;
+
+  @override
+  Future<List<RecordRow>> recordsOf(String owner) async => [
+    for (final p in parts) ...await _orNone(() => p.recordsOf(owner), const []),
+  ];
+
+  @override
+  Future<String> stampOf(String owner) async => [
+    for (final p in parts) await _orNone(() => p.stampOf(owner), 'none'),
+  ].join('#');
+
+  static Future<T> _orNone<T>(Future<T> Function() read, T none) async {
+    try {
+      return await read();
+    } on Object {
+      return none;
+    }
+  }
+}
