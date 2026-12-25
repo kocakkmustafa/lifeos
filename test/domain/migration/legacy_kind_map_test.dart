@@ -230,6 +230,9 @@ const Map<String, String> _passThrough = {
       'loop over recordsKey, unreadableKey, syncedKey of the same file',
   'app/di/legacy_copy_runtime.dart:k':
       'L2-045 copy reads each preference key getKeys() lists; names no key',
+  'data/sources/personal_words_search_source.dart:key':
+      'L2-093 r7 search reads the gratitude_<day>_l<n> keys getKeys() lists '
+      '(placed on their own line); names no key',
 };
 
 /// How often each dynamic argument ([_dynamicBoxes], [_dynamicKeys],
@@ -265,6 +268,7 @@ const Map<String, int> _unresolvedCounts = {
   'data/repositories/hive_data_executor.dart:n': 2,
   'data/repositories/hive_data_executor.dart:name': 1,
   'data/sources/secure_source_row_keys.dart:name': 2,
+  'data/sources/personal_words_search_source.dart:key': 1,
   'core/database/encryption_key_manager.dart:\'\$_keyPrefix\$activeId\'': 2,
   'core/database/encryption_key_manager.dart:\'\$_keyPrefix\$version\'': 1,
   'core/database/encryption_key_manager.dart:\'\$_keyPrefix\$nextId\'': 1,
