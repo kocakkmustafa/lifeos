@@ -10,6 +10,7 @@ import 'package:hive_ce/hive.dart';
 
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/services/streak_service.dart';
+import 'package:lifeos/core/storage/finance_entry_day.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/features/finance/data/models/finance_models.dart';
 import 'package:lifeos/features/finance/data/repositories/finance_repository.dart';
@@ -25,7 +26,7 @@ void main() {
   late Directory tempDir;
   late FinanceRepository repo;
 
-  final now = DateTime.now();
+  late DateTime now;
   DateTime ago(int n) => DateTime(now.year, now.month, now.day - n, 15, 30);
 
   Future<void> add(int daysAgo) => repo.addEntry(
@@ -38,6 +39,7 @@ void main() {
   );
 
   setUp(() async {
+    now = DateTime.now();
     ScopeService.setCurrentUserId('synthetic-a');
     tempDir = await Directory.systemTemp.createTemp('lifeos_streak_fin_');
     Hive.init(tempDir.path);
@@ -128,7 +130,8 @@ void main() {
     expect(result.currentStreak, 2, reason: 'the paused day neither counts');
   });
 
-  test('a rest day keeps counting; a finance day never shortens it', () {
+  test('the rest-day rule is unchanged: a day with any record never '
+      'shortens a streak', () {
     final restKey = _k(ago(1));
     StreakResult run(Iterable<String> days) => StreakService.calculateStreak(
       activities: [
@@ -146,30 +149,24 @@ void main() {
     expect(withFinance.currentStreak, without.currentStreak);
   });
 
-  group('financeEntryDayKey', () {
+  group('financeEntryDay', () {
     test('takes the day from `date`', () {
       expect(
-        HiveService.financeEntryDayKey({'date': '2026-12-24T00:00:00.000'}),
+        financeEntryDay({'date': '2026-12-24T00:00:00.000'}),
         '2026-12-24',
       );
     });
     test('falls back to `dateKey`', () {
+      expect(financeEntryDay({'dateKey': '2026-12-23'}), '2026-12-23');
       expect(
-        HiveService.financeEntryDayKey({'dateKey': '2026-12-23'}),
-        '2026-12-23',
-      );
-      expect(
-        HiveService.financeEntryDayKey({
-          'date': 'not a day',
-          'dateKey': '2026-12-22',
-        }),
+        financeEntryDay({'date': 'not a day', 'dateKey': '2026-12-22'}),
         '2026-12-22',
       );
     });
     test('is null without a day', () {
-      expect(HiveService.financeEntryDayKey({}), isNull);
-      expect(HiveService.financeEntryDayKey({'date': 42}), isNull);
-      expect(HiveService.financeEntryDayKey({'dateKey': 'soon'}), isNull);
+      expect(financeEntryDay({}), isNull);
+      expect(financeEntryDay({'date': 42}), isNull);
+      expect(financeEntryDay({'dateKey': 'soon'}), isNull);
     });
   });
 }

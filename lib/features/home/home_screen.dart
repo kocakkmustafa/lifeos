@@ -50,9 +50,11 @@ class HomeScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
     final p = LifePalette.of(context);
     final connected = ref.watch(healthSyncProvider).connected;
-    final choice = progressive
-        ? ref.watch(startScreenChoiceProvider).value
-        : null;
+    // A choice that cannot be read is the former start screen.
+    final read = progressive ? ref.watch(startScreenChoiceProvider) : null;
+    final choice = read != null && read.hasError
+        ? StartScreenChoice.former
+        : read?.value;
     // While the stored choice loads, nothing of the areas is shown: no flash
     // of the former start screen before the simple one.
     final loading = progressive && choice == null;

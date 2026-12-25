@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:lifeos/core/services/streak_service.dart';
+import 'package:lifeos/core/storage/owned_records_provider.dart';
 import 'package:lifeos/core/utils/date_keys.dart';
 import 'package:lifeos/domain/discover/discover_lens.dart';
 import 'package:lifeos/features/assets/providers/assets_providers.dart';
@@ -73,13 +74,16 @@ typedef StartOwnDataCheck =
 
 final startOwnDataCheckProvider = Provider<StartOwnDataCheck>(
   (ref) => ({required bool setupLoggedWater}) async {
-    final days = StreakService.recordDayKeysByModule();
-    final today = dateKeyFromDate(DateTime.now());
-    for (final entry in days.entries) {
-      final own = setupLoggedWater && entry.key == 'health'
-          ? entry.value.difference({today})
-          : entry.value;
-      if (own.isNotEmpty) return true;
+    // Every day, not only the last year: data of a restore may be old.
+    final days = StreakService.recordDayKeysByModule(
+      maxDaysBack: kStartOwnDataDaysBack,
+    );
+    if (startDaysHoldOwnData(
+      days,
+      setupLoggedWater: setupLoggedWater,
+      today: dateKeyFromDate(DateTime.now()),
+    )) {
+      return true;
     }
     if ((await ref.read(habitRepositoryProvider).getHabits()).isNotEmpty) {
       return true;
@@ -87,6 +91,25 @@ final startOwnDataCheckProvider = Provider<StartOwnDataCheck>(
     return (await ref.read(assetsRepositoryProvider).getAssets()).isNotEmpty;
   },
 );
+
+/// How far back the own-data check looks: about a hundred years.
+const int kStartOwnDataDaysBack = 36500;
+
+/// Whether record days hold data of the person. A health record of [today]
+/// alone does not count when the setup itself logged today's water.
+bool startDaysHoldOwnData(
+  Map<String, Set<String>> days, {
+  required bool setupLoggedWater,
+  required String today,
+}) {
+  for (final MapEntry(:key, :value) in days.entries) {
+    final own = setupLoggedWater && key == 'health'
+        ? value.difference({today})
+        : value;
+    if (own.isNotEmpty) return true;
+  }
+  return false;
+}
 
 /// What the end of the first setup calls (OnboardingV2Screen._complete).
 typedef StartNewPersonMark =
@@ -169,6 +192,10 @@ class StartUsage {
 /// Read when `/home` is built and again each time the person comes back to
 /// it (HomeScreen invalidates it); the record days come from the same
 /// readers as the general streak.
-final startRecordDaysProvider = Provider.autoDispose<Map<String, Set<String>>>(
-  (ref) => StreakService.recordDayKeysByModule(),
-);
+final startRecordDaysProvider = Provider.autoDispose<Map<String, Set<String>>>((
+  ref,
+) {
+  // Another person's records: what they used is read again (L2-018).
+  ref.watch(ownedRecordsProvider);
+  return StreakService.recordDayKeysByModule();
+});

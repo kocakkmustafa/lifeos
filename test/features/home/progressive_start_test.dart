@@ -56,22 +56,28 @@ Future<void> _pump(
   t.view.physicalSize = const Size(900, 3200);
   t.view.devicePixelRatio = 1;
   addTearDown(t.view.reset);
+  // As in the app: /home and the areas inside a shell, the chat outside.
   final router = GoRouter(
     initialLocation: '/home',
     routes: [
-      GoRoute(
-        path: '/home',
-        builder: (_, _) => HomeScreen(progressive: progressive),
+      ShellRoute(
+        builder: (_, _, child) => child,
+        routes: [
+          GoRoute(
+            path: '/home',
+            builder: (_, _) => HomeScreen(progressive: progressive),
+          ),
+          for (final lens in discoverLenses)
+            GoRoute(
+              path: lens.route,
+              builder: (_, _) => Scaffold(key: ValueKey('area:${lens.route}')),
+            ),
+        ],
       ),
       GoRoute(
         path: '/chat',
         builder: (_, _) => const Scaffold(key: ValueKey('chat')),
       ),
-      for (final lens in discoverLenses)
-        GoRoute(
-          path: lens.route,
-          builder: (_, _) => Scaffold(key: ValueKey('area:${lens.route}')),
-        ),
     ],
   );
   addTearDown(router.dispose);
@@ -182,11 +188,11 @@ void main() {
     test(
       'the own-data check: habits and assets count, nothing is none',
       () async {
-        Future<bool> check({int habits = 0}) async {
+        Future<bool> check({int habits = 0, int assets = 0}) async {
           final c = ProviderContainer(
             overrides: [
               habitRepositoryProvider.overrideWithValue(_Habits(habits)),
-              assetsRepositoryProvider.overrideWithValue(_NoAssets()),
+              assetsRepositoryProvider.overrideWithValue(_Assets(assets)),
             ],
           );
           addTearDown(c.dispose);
@@ -195,8 +201,48 @@ void main() {
 
         expect(await check(), isFalse);
         expect(await check(habits: 1), isTrue);
+        expect(await check(assets: 1), isTrue);
       },
     );
+
+    test("record days: the setup's own water of today alone is no data; "
+        'any other day or area is', () {
+      const today = '2026-12-25';
+      bool own(Map<String, Set<String>> d, {bool water = true}) =>
+          startDaysHoldOwnData(d, setupLoggedWater: water, today: today);
+      expect(own(_days()), isFalse);
+      expect(
+        own({
+          'health': {today},
+        }),
+        isFalse,
+      );
+      expect(
+        own({
+          'health': {today},
+        }, water: false),
+        isTrue,
+      );
+      expect(
+        own({
+          'health': {today, '2026-12-24'},
+        }),
+        isTrue,
+      );
+      expect(
+        own({
+          'finance': {today},
+        }),
+        isTrue,
+      );
+      expect(
+        own({
+          'journal': {'2019-03-01'},
+        }),
+        isTrue,
+      );
+      expect(kStartOwnDataDaysBack, greaterThan(365 * 50));
+    });
 
     test(
       'the default mark asks nothing while the release switch is off',
@@ -449,6 +495,19 @@ void main() {
     }
   });
 
+  testWidgets('a choice that cannot be read is the former start screen, '
+      'with its row', (t) async {
+    await _pump(
+      t,
+      progressive: true,
+      extra: [startScreenChoiceProvider.overrideWith(_Broken.new)],
+    );
+    for (final lens in discoverLenses) {
+      expect(_row(lens.route), findsOneWidget);
+    }
+    expect(find.text(_en.startShowSimple), findsOneWidget);
+  });
+
   testWidgets('the choice row stands above the legal line', (t) async {
     await _pump(
       t,
@@ -502,9 +561,27 @@ class _Habits implements HabitRepository {
   dynamic noSuchMethod(Invocation i) => super.noSuchMethod(i);
 }
 
-class _NoAssets implements AssetsRepository {
+class _Assets implements AssetsRepository {
+  _Assets(this.count);
+  final int count;
   @override
-  Future<List<PhysicalAssetData>> getAssets() async => const [];
+  Future<List<PhysicalAssetData>> getAssets() async => [
+    for (var i = 0; i < count; i++)
+      PhysicalAssetData(
+        ownerRef: 'synthetic-owner',
+        id: 'sample-asset-$i',
+        name: 'Sample bike',
+        kind: 'vehicle',
+        currency: 'EUR',
+        createdAt: DateTime(2026),
+        updatedAt: DateTime(2026),
+      ),
+  ];
   @override
   dynamic noSuchMethod(Invocation i) => super.noSuchMethod(i);
+}
+
+class _Broken extends StartScreenChoiceNotifier {
+  @override
+  Future<StartScreenChoice> build() async => throw StateError('prefs closed');
 }
