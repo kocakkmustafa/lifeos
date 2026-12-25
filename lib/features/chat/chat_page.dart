@@ -417,9 +417,19 @@ class _ChatPageState extends ConsumerState<ChatPage> {
         return;
       }
       final day = ref.read(clockProvider).now();
-      // Waited for: a provider read once while loading gave null (desk 19).
-      final profile = (await _storyCurrency()).code;
-      if (!mounted) return;
+      // Only money waits for the stored currency (desk 19), within a short
+      // limit; an entry without money gets its card at once.
+      final money = result.actions.any(
+        (a) => a.type == 'finance_tx' || a.data.containsKey('amount'),
+      );
+      final owner = currentCaptureOwnerRef();
+      final temporary = _flowTemporary;
+      final profile = money ? (await _storyCurrency()).code : null;
+      if (!mounted ||
+          owner != currentCaptureOwnerRef() ||
+          temporary != _flowTemporary) {
+        return;
+      }
       // L2-061: her model satırı kişinin metnine karşı denetlenir; metinde
       // kaynağı olmayan alan (gün dahil) kartta sorulur.
       final source = aiAnswerSourceFor(
@@ -645,7 +655,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
       if (stale()) return _revoke(c);
       await _freeMarks(c, note);
       final profile = (await _storyCurrency()).code;
-      if (!mounted) return;
+      if (stale()) return _revoke(c);
       setState(() {
         c.state = _CardState.idle;
         c.result =
