@@ -7186,8 +7186,9 @@ class AppLocalizationsId extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       habitCount,
       locale: localeName,
-      other: '$habitCount kebiasaan aktif · rentetan $streak hari',
-      one: '1 kebiasaan aktif · rentetan $streak hari',
+      other:
+          '$habitCount kebiasaan aktif · rentetan $streak hari dengan catatan',
+      one: '1 kebiasaan aktif · rentetan $streak hari dengan catatan',
     );
     return '$_temp0';
   }
@@ -16743,11 +16744,11 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get rk1Seen =>
-      'Jika orang lain mungkin telah melihat kode, segera buat yang baru dan ubah kata sandi akun Anda. Kode lama masih dapat berfungsi setidaknya selama seminggu, tetapi hanya bersama akses ke akun Anda. Jika seseorang sudah menyalin data Anda, salinan itu tidak dapat ditarik kembali.';
+      'Seseorang mungkin telah melihat kode lama Anda. Kode baru ini menggantikannya: apa yang Anda sinkronkan mulai sekarang tertutup bagi kode lama. Setidaknya selama seminggu, kode lama bersama login akun Anda masih membuka apa yang disinkronkan sebelum hari ini, jadi jaga keamanan login Anda. Ponsel Anda yang lain dikeluarkan dari akun dan berhenti menyinkronkan sampai Anda menyetujuinya lagi. Data yang sudah disalin seseorang tidak dapat ditarik kembali.';
 
   @override
   String get rk1Confirm =>
-      'Masukkan kode sekali lagi agar kami dapat memeriksa apakah Anda mencatatnya dengan benar. Sinkronisasi baru dimulai setelah itu.';
+      'Masukkan kode sekali lagi agar kami dapat memeriksa apakah Anda mencatatnya dengan benar.';
 
   @override
   String get rk1Invalid =>
@@ -19701,6 +19702,59 @@ class AppLocalizationsId extends AppLocalizations {
   String get countryNameTR => 'Turki';
 
   @override
+  String get healthReadTypes => 'Yang dibaca';
+
+  @override
+  String get healthTypeSleep => 'Tidur';
+
+  @override
+  String get healthTypeWorkout => 'Latihan';
+
+  @override
+  String get healthTypeSteps => 'Langkah';
+
+  @override
+  String healthReadPeriod(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hari terakhir',
+      one: '$count hari terakhir',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthReadSummary(String what, String period) {
+    return 'Akan dibaca: $what, $period.';
+  }
+
+  @override
+  String get healthReadNothing => 'Pilih setidaknya satu jenis.';
+
+  @override
+  String get healthPausedNote =>
+      'Dijeda: tidak ada yang dibaca sampai kamu memilih Baca sekarang.';
+
+  @override
+  String get healthReadCancelled =>
+      'Pembacaan dibatalkan. Tidak ada yang disimpan darinya.';
+
+  @override
+  String get healthForgetTitle => 'Lupakan sumber ini?';
+
+  @override
+  String get healthForgetStays => 'Tetap: catatan yang sudah kamu simpan.';
+
+  @override
+  String get healthForgetGoes =>
+      'Hilang: koneksi, tandanya, pilihan jenis dan periode, serta yang dibaca layar ini tetapi belum disimpan.';
+
+  @override
+  String get healthForgetSystem =>
+      'Akses yang kamu berikan di sistem hanya bisa dicabut di pengaturan sistem.';
+
+  @override
   String chatEntryFrom(String area) {
     return 'Dari $area';
   }
@@ -19726,4 +19780,286 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get chatEntryExampleVehicle =>
       'Misalnya: servis mobil hari ini di 45.000 km';
+
+  @override
+  String get rk1WroteDown => 'Saya sudah mencatatnya';
+
+  @override
+  String get rk1Field => 'Kode pemulihan';
+
+  @override
+  String get rk1Check => 'Periksa kode';
+
+  @override
+  String get rk1ShowAgain => 'Tampilkan kode lagi';
+
+  @override
+  String get rk1Hidden =>
+      'Kode disembunyikan selama LifeOS berjalan di latar belakang.';
+
+  @override
+  String get rk1NotWritten =>
+      'Kode baru tidak tersimpan. Coba lagi; sampai kode itu tersimpan, simpan kode apa pun yang Anda miliki sebelumnya.';
+
+  @override
+  String get syncKeysRowTitle => 'Kunci sinkronisasi terenkripsi';
+
+  @override
+  String get syncKeysRowSub => 'Kode pemulihan, ponsel Anda, jalan kembali';
+
+  @override
+  String get syncKeysTitle => 'Sinkronisasi terenkripsi';
+
+  @override
+  String get syncKeysSignedOut =>
+      'Sinkronisasi terenkripsi belum aktif untuk akun ini di ponsel ini.';
+
+  @override
+  String get syncKeysSignInAgain =>
+      'Demi keamanan Anda, masuk lagi ke akun Anda, lalu coba sekali lagi.';
+
+  @override
+  String get syncKeysFailed =>
+      'Itu tidak berhasil. Periksa koneksi Anda lalu coba lagi.';
+
+  @override
+  String get syncKeysTryAgain => 'Coba lagi';
+
+  @override
+  String get syncKeysCancel => 'Batal';
+
+  @override
+  String get syncKeysCodeNoMatch =>
+      'Kode ini tidak membuka data tersinkron akun ini. Periksa lalu coba lagi.';
+
+  @override
+  String get syncKeysSignInNeeded =>
+      'Di ponsel baru, Anda masuk dulu ke akun ini, lalu memasukkan kode. Kode saja tidak cukup.';
+
+  @override
+  String get syncKeysSignInApple =>
+      'Akun ini tidak punya kata sandi: akun ini masuk dengan Apple. Di ponsel baru, Anda masuk dulu dengan akun Apple yang sama, lalu memasukkan kode.';
+
+  @override
+  String get syncKeysSignInGoogle =>
+      'Akun ini tidak punya kata sandi: akun ini masuk dengan Google. Di ponsel baru, Anda masuk dulu dengan akun Google yang sama, lalu memasukkan kode.';
+
+  @override
+  String syncKeysStartedOver(String date) {
+    return 'Sinkronisasi terenkripsi Anda dimulai dari awal pada $date. Apa yang disinkronkan sebelum itu tidak terbuka di ponsel yang disiapkan sejak saat itu.';
+  }
+
+  @override
+  String get syncKeysOwed =>
+      'Kunci Anda berubah. Buat kode pemulihan baru sekarang, agar Anda selalu bisa kembali ke data Anda.';
+
+  @override
+  String get syncKeysNoCode =>
+      'Anda belum punya kode pemulihan. Buat sekarang, agar Anda bisa membuka data Anda di ponsel baru.';
+
+  @override
+  String get syncKeysReady =>
+      'Ponsel ini menyinkronkan secara terenkripsi. Hanya ponsel Anda, atau kode pemulihan Anda bersama akun Anda, yang dapat membuka data Anda.';
+
+  @override
+  String get syncKeysNewCode => 'Buat kode pemulihan baru';
+
+  @override
+  String get syncKeysAddPhone => 'Tambahkan ponsel';
+
+  @override
+  String get syncKeysCodeSeen => 'Seseorang mungkin telah melihat kode saya';
+
+  @override
+  String get syncKeysRemoveOthers => 'Keluarkan semua ponsel lain';
+
+  @override
+  String get syncKeysRemoveOthersBody =>
+      'Semua ponsel Anda yang lain berhenti menyinkronkan dan tidak dapat membaca apa yang Anda tambahkan mulai sekarang. Apa yang sudah ada di ponsel itu tetap di sana. Anda mungkin diminta masuk lagi, dan setelah itu Anda membuat kode pemulihan baru.';
+
+  @override
+  String get syncKeysRemoveOthersYes => 'Keluarkan';
+
+  @override
+  String get syncKeysOlderStays =>
+      'Apa yang disinkronkan sebelum langkah ini masih terbuka di ponsel Anda yang memilikinya, dan dengan kode pemulihan baru Anda.';
+
+  @override
+  String get syncKeysPairThis => 'Setujui ponsel ini di ponsel saya yang lain';
+
+  @override
+  String get syncKeysEnterCode => 'Masukkan kode pemulihan';
+
+  @override
+  String get syncKeysEnterCodeBody =>
+      'Ketik kode pemulihan yang Anda catat. Kode diperiksa sebelum apa pun disimpan di ponsel ini.';
+
+  @override
+  String get syncKeysOpen => 'Buka data saya';
+
+  @override
+  String get syncKeysOpened =>
+      'Data tersinkron Anda terbuka lagi di ponsel ini.';
+
+  @override
+  String get syncKeysOpenedOlder =>
+      'Kode Anda membuka sebagian data Anda: apa yang disinkronkan sebelum kunci Anda berubah setelah kode ini dibuat. Untuk sisanya, setujui ponsel ini di ponsel Anda yang lain. Jika tidak ada, kembali untuk cara lainnya.';
+
+  @override
+  String get syncKeysTakeBack => 'Ambil kembali akun saya';
+
+  @override
+  String get syncKeysTakeBackBody =>
+      'Ponsel ini menyimpan kunci Anda dari sebelum dimulai dari awal. Mengambil kembali akun menjadikannya kunci akun Anda lagi. Semua ponsel Anda yang lain berhenti menyinkronkan sampai Anda menyetujuinya lagi, dan apa yang disinkronkan sejak itu oleh ponsel yang disiapkan setelah dimulai dari awal tidak terbuka di sini. Anda mungkin diminta masuk lagi, dan setelah itu Anda membuat kode pemulihan baru.';
+
+  @override
+  String get syncKeysTakeBackNo =>
+      'Ponsel ini tidak dapat mengambil kembali akun Anda. Gunakan ponsel Anda yang lain yang sebelumnya menyinkronkan, atau kode pemulihan Anda.';
+
+  @override
+  String get syncKeysStartOver => 'Mulai dari awal';
+
+  @override
+  String get syncKeysStartOverFirst =>
+      'Apakah Anda masih punya kode pemulihan, atau ponsel lain dengan data Anda? Coba itu dulu; mungkin itu dapat membuka data Anda tanpa memulai dari awal.';
+
+  @override
+  String get syncKeysStartOverBody =>
+      'Jika Anda memulai dari awal, semua yang sudah disinkronkan tetap terkunci: tidak dapat dibuka di ponsel ini, dan tidak seorang pun dapat membukanya untuk Anda, termasuk kami. Data di ponsel ini tetap ada. Ponsel Anda yang lain berhenti menyinkronkan sampai Anda menyetujuinya lagi.';
+
+  @override
+  String get syncKeysStartOverAgree =>
+      'Saya mengerti bahwa data tersinkron saya dari sebelumnya tidak dapat dibuka di sini.';
+
+  @override
+  String get syncKeysStartedOverDone =>
+      'Sinkronisasi dimulai dari awal. Buat kode pemulihan baru sekarang.';
+
+  @override
+  String get syncKeysSetAside => 'Gunakan kunci akun saya';
+
+  @override
+  String get syncKeysSetAsideBody =>
+      'Kunci ponsel ini disisihkan, tidak dihapus. Lalu setujui ponsel ini di ponsel Anda yang lain, atau masukkan kode pemulihan Anda.';
+
+  @override
+  String get syncKeysPairWaiting =>
+      'Di ponsel yang sudah menyinkronkan, buka Pengaturan, Kunci sinkronisasi terenkripsi, Tambahkan ponsel. Biarkan layar ini tetap terbuka.';
+
+  @override
+  String get syncKeysPairCompare =>
+      'Ponsel Anda yang lain sekarang menampilkan kode. Jawab ya di sana hanya jika kodenya sama dengan yang ini:';
+
+  @override
+  String get syncKeysPaired =>
+      'Ponsel ini sekarang membuka data tersinkron Anda.';
+
+  @override
+  String get syncKeysAddWaiting =>
+      'Menunggu ponsel baru. Biarkan layar ini tetap terbuka.';
+
+  @override
+  String get syncKeysAddNone =>
+      'Saat ini tidak ada ponsel yang meminta. Di ponsel baru, masuk lalu pilih “Setujui ponsel ini di ponsel saya yang lain”.';
+
+  @override
+  String get syncKeysAddWho =>
+      'Ponsel-ponsel ini meminta untuk membuka data tersinkron Anda. Pilih salah satu hanya jika Anda sendiri yang memintanya barusan, di ponsel yang sedang Anda pegang:';
+
+  @override
+  String get syncKeysLookAgain => 'Periksa lagi';
+
+  @override
+  String get syncKeysSameCode => 'Kode sama, tambahkan ponsel ini';
+
+  @override
+  String get syncKeysNotSame => 'Kodenya berbeda';
+
+  @override
+  String get syncKeysAdded =>
+      'Ponsel baru telah ditambahkan. Ponsel itu menyinkronkan mulai sekarang.';
+
+  @override
+  String syncKeysCompareBody(String code, String device) {
+    return '“$device” meminta untuk membuka data tersinkron Anda. Jawab ya hanya jika Anda sendiri yang memintanya barusan, di ponsel yang sedang Anda pegang, dan ponsel itu menampilkan kode yang sama: $code';
+  }
+
+  @override
+  String get syncKeysNotYouPassword =>
+      'Jika itu bukan Anda, ubah kata sandi Anda dan jangan setujui ponsel yang tidak Anda kenal.';
+
+  @override
+  String get syncKeysNotYouApple =>
+      'Jika itu bukan Anda, amankan akun Apple Anda, misalnya dengan kata sandi baru di sana, dan jangan setujui ponsel yang tidak Anda kenal.';
+
+  @override
+  String get syncKeysNotYouGoogle =>
+      'Jika itu bukan Anda, amankan akun Google Anda, misalnya dengan kata sandi baru di sana, dan jangan setujui ponsel yang tidak Anda kenal.';
+
+  @override
+  String get syncKeysNotYouOther =>
+      'Jika itu bukan Anda, amankan cara Anda masuk dan jangan setujui ponsel yang tidak Anda kenal.';
+
+  @override
+  String get syncKeysStartOverNotNeeded =>
+      'Ponsel ini sudah membuka data tersinkron Anda. Tidak ada yang perlu dimulai dari awal.';
+
+  @override
+  String get syncKeysStartOverNothing =>
+      'Belum ada sinkronisasi terenkripsi yang bisa dimulai dari awal.';
+
+  @override
+  String get syncKeysStartOverRaced =>
+      'Ponsel lain mengubah kunci Anda pada saat yang sama. Tidak ada yang diubah di sini. Kembali lalu periksa lagi.';
+
+  @override
+  String get syncKeysStartOverOlderBody =>
+      'Ponsel ini masih membuka apa yang disinkronkan selama ponsel ini digunakan. Jika Anda memulai dari awal, apa yang disinkronkan ponsel Anda yang lain setelah ponsel ini berhenti menyinkronkan tetap terkunci: tidak dapat dibuka di ponsel ini, dan tidak seorang pun dapat membukanya untuk Anda, termasuk kami. Ponsel Anda yang lain berhenti menyinkronkan sampai Anda menyetujuinya lagi.';
+
+  @override
+  String get syncKeysStartOverOlderAgree =>
+      'Saya mengerti bahwa data yang disinkronkan kemudian oleh ponsel saya yang lain tidak dapat dibuka di sini.';
+
+  @override
+  String get syncKeysPairDiffer =>
+      'Jika kodenya tidak sama, jangan setujui apa pun di ponsel lain dan mulai lagi di sini.';
+
+  @override
+  String get syncKeysStartAgain => 'Mulai lagi';
+
+  @override
+  String get syncKeysNotSameNext =>
+      'Di ponsel baru, ketuk “Mulai lagi”, lalu pilih ponsel itu di sini sekali lagi.';
+
+  @override
+  String get syncKeysChanged =>
+      'Akun Anda atau ponsel ini berubah sementara itu. Periksa lagi sebelum mencoba sekali lagi.';
+
+  @override
+  String get healthReadNoneHere =>
+      'Ponsel ini tidak dapat memberikan satu pun jenis kesehatan ini.';
+
+  @override
+  String get startSimpleIntro =>
+      'Mulailah dengan menceritakan harimu di chat. Lebih banyak akan muncul di sini seiring kamu memakai aplikasi.';
+
+  @override
+  String startHiddenAreas(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count area lagi akan muncul di sini saat kamu memakainya',
+      one: '1 area lagi akan muncul di sini saat kamu memakainya',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get startShowFormer => 'Tampilkan layar awal lengkap';
+
+  @override
+  String get startShowSimple => 'Gunakan layar awal yang lebih sederhana';
+
+  @override
+  String get correctionValueGone => 'catatan yang sudah tidak ada';
 }

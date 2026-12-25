@@ -304,12 +304,16 @@ String _buildTable(
   }
   b
     ..writeln()
-    ..writeln('## Precision: wrongly proposed kinds per path and language')
+    ..writeln(
+      '## Precision (kind only): wrongly proposed kinds per path and language',
+    )
     ..writeln()
     ..writeln(
       'A proposal is wrong when its kind is not among the expected kinds of '
       'the sentence (or comes more often than expected). Wrong % is wrong '
-      'proposals of all proposals, with the 95 % interval; `·` = no proposal.',
+      'proposals of all proposals, with the 95 % interval; `·` = no proposal. '
+      'This is the kind-only figure; the figure with values, the dangerous '
+      'wrong write and the questions are in `story-value-accuracy.md`.',
     )
     ..writeln()
     ..writeln(
