@@ -11,6 +11,7 @@ import 'package:lifeos/domain/migration/legacy_value_converters.dart'
 import 'package:lifeos/domain/registry/kind_registry.dart';
 import 'package:lifeos/features/search/records/health_sum_card.dart';
 import 'package:lifeos/features/search/records/record_search_providers.dart';
+import 'package:lifeos/features/search/records/search_part_words.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/life_kit.dart';
 import 'package:lifeos/shared/design/life_strings.dart';
@@ -141,7 +142,7 @@ class RecordSearchTab extends ConsumerWidget {
   Widget _hitRow(BuildContext context, SearchHit hit, bool divider) => LifeRow(
     key: ValueKey('record-hit-${hit.ref}'),
     title: _day(context, hit.day),
-    subtitle: hit.body,
+    subtitle: hitText(context, hit),
     trailing: Icon(_kindIcon(hit.kind), size: 18),
     divider: divider,
     onTap: () => context.push(recordSearchPath(hit.ref)),
@@ -188,7 +189,7 @@ class RecordSearchView extends ConsumerWidget {
                         const SizedBox(width: 12),
                         Expanded(
                           child: SelectableText(
-                            hit.body,
+                            hitText(context, hit),
                             style: LifeType.body(context),
                           ),
                         ),
@@ -259,7 +260,9 @@ class _AnswerTotal extends ConsumerWidget {
     final locale = Localizations.localeOf(context).toLanguageTag();
     final total = answerMoney(sum.value, currency, locale);
     if (total == null) return const SizedBox.shrink();
-    final words = {for (final hit in answer.sources) hit.ref: hit.body};
+    final words = {
+      for (final hit in answer.sources) hit.ref: hitText(context, hit),
+    };
     final p = LifePalette.of(context);
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
