@@ -356,6 +356,12 @@ void main() {
     );
     expect(opened!.single.payload!['note'], 'Dostoyevski bitti');
     expect(opened.single.hit.day, 20261204);
+    // An entry saved or changed after a search is found at the next.
+    await entry('e-1', 't-1', note: 'Tolstoy başladı', value: 37);
+    await entry('e-3', 't-1', note: 'Gogol paltosu');
+    expect(await search('dostoyevski'), isEmpty);
+    expect(await search('tolstoy'), ['tracker:e-1']);
+    expect(await search('paltosu'), ['tracker:e-3']);
   });
 
   test('a deleted tracker entry, one of an archived, missing or erased '
