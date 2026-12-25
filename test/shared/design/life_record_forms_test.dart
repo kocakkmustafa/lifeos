@@ -38,16 +38,20 @@ void main() {
     expect(lifeGrouped(-2500), '−2,500');
   });
 
-  test('chat: a told goal target keeps every digit, money keeps its form', () {
-    GoalCandidate g(double v) =>
-        GoalCandidate(title: 'x', target: v, unit: 'ml', raw: '');
-    expect(ChatStrings(en).goalRow(g(0.005)), contains('0.005 ml'));
-    expect(ChatStrings(tr).goalRow(g(0.005)), contains('0,005 ml'));
-    expect(ChatStrings(tr).goalRow(g(12500)), contains('12.500 ml'));
-    expect(ChatStrings(en).goalRow(g(1234.5)), contains('1,234.5 ml'));
-    expect(ChatStrings(en).number(12430.456), '12,430.46');
-    expect(ChatStrings(tr).number(12430), '12.430');
-  });
+  test(
+    'chat: a told goal target keeps every digit, a money amount on the confirm card keeps every digit',
+    () {
+      GoalCandidate g(double v) =>
+          GoalCandidate(title: 'x', target: v, unit: 'ml', raw: '');
+      expect(ChatStrings(en).goalRow(g(0.005)), contains('0.005 ml'));
+      expect(ChatStrings(tr).goalRow(g(0.005)), contains('0,005 ml'));
+      expect(ChatStrings(tr).goalRow(g(12500)), contains('12.500 ml'));
+      expect(ChatStrings(en).goalRow(g(1234.5)), contains('1,234.5 ml'));
+      expect(ChatStrings(en).number(12430.456), '12,430.456');
+      expect(ChatStrings(en).number(2.555), '2.555');
+      expect(ChatStrings(tr).number(12430), '12.430');
+    },
+  );
 
   test('percent sign and thousands mark follow the language', () {
     Intl.defaultLocale = 'de';
