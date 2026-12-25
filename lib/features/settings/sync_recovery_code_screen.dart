@@ -183,7 +183,7 @@ class _SyncRecoveryCodeScreenState extends State<SyncRecoveryCodeScreen> {
               widget.code.text.replaceAll('-', ' '),
               key: const ValueKey('recovery-code'),
               style: theme.textTheme.titleLarge?.copyWith(
-                fontFamily: 'monospace',
+                fontFeatures: const [FontFeature.tabularFigures()],
                 letterSpacing: 1.5,
               ),
             ),

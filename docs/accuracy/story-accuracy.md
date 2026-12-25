@@ -90,9 +90,9 @@ Cell: found / expected, `+n` = proposals of that kind that were not expected, `�
 | hi | 52 | 11 | 21.2 (12.2–34.0) | 2 | 0 |
 | zh-Hans | 52 | 11 | 21.2 (12.2–34.0) | 9 | 4 |
 
-## Precision: wrongly proposed kinds per path and language
+## Precision (kind only): wrongly proposed kinds per path and language
 
-A proposal is wrong when its kind is not among the expected kinds of the sentence (or comes more often than expected). Wrong % is wrong proposals of all proposals, with the 95 % interval; `·` = no proposal.
+A proposal is wrong when its kind is not among the expected kinds of the sentence (or comes more often than expected). Wrong % is wrong proposals of all proposals, with the 95 % interval; `·` = no proposal. This is the kind-only figure; the figure with values, the dangerous wrong write and the questions are in `story-value-accuracy.md`.
 
 | language | path | proposals | wrong | wrong % (95 % interval) |
 |---|---|---|---|---|
