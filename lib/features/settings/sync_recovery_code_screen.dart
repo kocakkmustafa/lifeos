@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'package:lifeos/core/crypto/human_code.dart';
 import 'package:lifeos/core/sync/sync_recovery_code.dart';
+import 'package:lifeos/core/sync/sync_root_gate.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 
 /// L2-125: shows a new recovery code once and has it written only after the
@@ -19,7 +21,17 @@ class SyncRecoveryCodeScreen extends StatefulWidget {
     required this.code,
     required this.write,
     required this.onDone,
+    this.afterSeen = false,
+    this.signInNote,
   });
+
+  /// How this account signs in on a new phone: the code alone opens nothing
+  /// there.
+  final String? signInNote;
+
+  /// The code before was seen by somebody else ([SyncRecoveryCodes.writeAfterSeen]):
+  /// the screen says what that means first.
+  final bool afterSeen;
 
   /// The new code, made by [SyncRecoveryCodes.make]; nothing is written yet.
   final PendingRecoveryCode code;
@@ -38,6 +50,7 @@ class SyncRecoveryCodeScreen extends StatefulWidget {
 
 class _SyncRecoveryCodeScreenState extends State<SyncRecoveryCodeScreen> {
   final TextEditingController _typed = TextEditingController();
+  final FocusNode _field = FocusNode();
   late final AppLifecycleListener _life;
   bool _confirming = false;
   bool _hidden = false;
@@ -62,6 +75,7 @@ class _SyncRecoveryCodeScreenState extends State<SyncRecoveryCodeScreen> {
     _life.dispose();
     _typed.clear();
     _typed.dispose();
+    _field.dispose();
     super.dispose();
   }
 
@@ -93,20 +107,47 @@ class _SyncRecoveryCodeScreenState extends State<SyncRecoveryCodeScreen> {
     });
     try {
       await widget.write(widget.code);
-    } catch (_) {
-      // The error may name the server or the key store: never shown.
+    } catch (error) {
+      // The error may name the server or the key store: never shown. Only a
+      // sign-in that is too old gets its own sentence: trying again alone
+      // would never help.
       if (mounted) {
         setState(() {
           _busy = false;
-          _problem = l.rk1NotWritten;
+          _problem = error is SyncServerRefused && error.code == 'LS401'
+              ? l.syncKeysSignInAgain
+              : l.rk1NotWritten;
         });
+        _field.requestFocus();
       }
       return;
     }
-    if (!mounted) return;
     _typed.clear();
+    if (!mounted) return;
+    setState(() => _busy = false);
     widget.onDone();
   }
+
+  /// Copy, cut and select-all by the keys of a hardware keyboard do nothing
+  /// in the field of the typed code (the menu offers paste only).
+  static const Map<ShortcutActivator, Intent> _noCopyKeys = {
+    SingleActivator(LogicalKeyboardKey.keyC, control: true):
+        DoNothingAndStopPropagationTextIntent(),
+    SingleActivator(LogicalKeyboardKey.keyC, meta: true):
+        DoNothingAndStopPropagationTextIntent(),
+    SingleActivator(LogicalKeyboardKey.keyX, control: true):
+        DoNothingAndStopPropagationTextIntent(),
+    SingleActivator(LogicalKeyboardKey.keyX, meta: true):
+        DoNothingAndStopPropagationTextIntent(),
+    SingleActivator(LogicalKeyboardKey.keyA, control: true):
+        DoNothingAndStopPropagationTextIntent(),
+    SingleActivator(LogicalKeyboardKey.keyA, meta: true):
+        DoNothingAndStopPropagationTextIntent(),
+    SingleActivator(LogicalKeyboardKey.copy):
+        DoNothingAndStopPropagationTextIntent(),
+    SingleActivator(LogicalKeyboardKey.cut):
+        DoNothingAndStopPropagationTextIntent(),
+  };
 
   /// The code read out group by group and sign by sign by a screen reader.
   static String _spoken(String code) =>
@@ -117,6 +158,10 @@ class _SyncRecoveryCodeScreenState extends State<SyncRecoveryCodeScreen> {
     final l = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final children = <Widget>[
+      if (widget.afterSeen) ...[
+        Text(l.rk1Seen, style: theme.textTheme.bodyLarge),
+        const SizedBox(height: 12),
+      ],
       Text(l.rk1Why, style: theme.textTheme.bodyLarge),
       const SizedBox(height: 16),
     ];
@@ -149,6 +194,10 @@ class _SyncRecoveryCodeScreenState extends State<SyncRecoveryCodeScreen> {
         Text(l.rk1Avoid),
         const SizedBox(height: 8),
         Text(l.rk1Lost),
+        if (widget.signInNote != null) ...[
+          const SizedBox(height: 8),
+          Text(widget.signInNote!),
+        ],
         const SizedBox(height: 24),
         FilledButton(
           onPressed: () => setState(() => _confirming = true),
@@ -159,27 +208,33 @@ class _SyncRecoveryCodeScreenState extends State<SyncRecoveryCodeScreen> {
       children.addAll([
         Text(l.rk1Confirm),
         const SizedBox(height: 16),
-        TextField(
-          key: const ValueKey('recovery-code-typed'),
-          controller: _typed,
-          enabled: !_busy,
-          autocorrect: false,
-          enableSuggestions: false,
-          enableIMEPersonalizedLearning: false,
-          keyboardType: TextInputType.visiblePassword,
-          textCapitalization: TextCapitalization.characters,
-          decoration: InputDecoration(labelText: l.rk1Field),
-          autofocus: true,
-          // Paste only (from a password manager): no copy, cut, share or
-          // look-up of what was typed.
-          contextMenuBuilder: (context, state) =>
-              AdaptiveTextSelectionToolbar.buttonItems(
-                anchors: state.contextMenuAnchors,
-                buttonItems: state.contextMenuButtonItems
-                    .where((item) => item.type == ContextMenuButtonType.paste)
-                    .toList(),
-              ),
-          onSubmitted: (_) => _check(l),
+        // No copy, cut or select-all of what was typed, also not by the keys
+        // of a hardware keyboard.
+        Shortcuts(
+          shortcuts: _noCopyKeys,
+          child: TextField(
+            key: const ValueKey('recovery-code-typed'),
+            controller: _typed,
+            focusNode: _field,
+            enabled: !_busy,
+            autocorrect: false,
+            enableSuggestions: false,
+            enableIMEPersonalizedLearning: false,
+            keyboardType: TextInputType.visiblePassword,
+            textCapitalization: TextCapitalization.characters,
+            decoration: InputDecoration(labelText: l.rk1Field),
+            autofocus: true,
+            // Paste only (from a password manager): no copy, cut, share or
+            // look-up of what was typed.
+            contextMenuBuilder: (context, state) =>
+                AdaptiveTextSelectionToolbar.buttonItems(
+                  anchors: state.contextMenuAnchors,
+                  buttonItems: state.contextMenuButtonItems
+                      .where((item) => item.type == ContextMenuButtonType.paste)
+                      .toList(),
+                ),
+            onSubmitted: (_) => _check(l),
+          ),
         ),
         if (_problem != null) ...[
           const SizedBox(height: 8),
