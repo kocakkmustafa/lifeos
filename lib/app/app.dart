@@ -24,6 +24,7 @@ import 'package:lifeos/core/services/account_switch_barrier.dart';
 import 'package:lifeos/features/system/recovery/boot_screen.dart';
 import 'package:lifeos/shared/design/app_theme.dart';
 import 'package:lifeos/shared/design/aurora_glass.dart';
+import 'package:lifeos/shared/design/status_bar_style.dart';
 import 'package:lifeos/features/settings/appearance_preferences.dart';
 import 'package:lifeos/app/router.dart';
 import 'package:lifeos/app/session_ended_notice.dart';
@@ -262,8 +263,14 @@ class _LifeOSAppState extends ConsumerState<LifeOSApp>
                   Intl.defaultLocale = Localizations.localeOf(
                     context,
                   ).toLanguageTag();
-                  return BootScreen(
-                    child: AppLockGate(child: child ?? const SizedBox.shrink()),
+                  // L2-026: base status bar style for every screen; a top
+                  // strip sets its own while it shows.
+                  return StatusBarBase(
+                    child: BootScreen(
+                      child: AppLockGate(
+                        child: child ?? const SizedBox.shrink(),
+                      ),
+                    ),
                   );
                 },
               );

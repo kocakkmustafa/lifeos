@@ -10,6 +10,7 @@ import 'package:lifeos/core/storage/legacy_backup_cleanup.dart';
 import 'package:lifeos/core/storage/legacy_backup_gateway.dart';
 import 'package:lifeos/core/storage/legacy_backup_keep.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/shared/design/status_bar_style.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
 export 'package:lifeos/core/storage/legacy_backup_gateway.dart';
@@ -99,45 +100,54 @@ class LegacyBackupBanner extends ConsumerWidget {
     // Ayrıntıyı ve başkasının kaydı olabileceğini "Göz at" sonrası kart söyler.
     final text = '${l10n.xferLegacyTitle}: ${summary.fileCount}';
     final button = TextButton.styleFrom(foregroundColor: palette.onAccent);
-    return Semantics(
-      container: true,
-      liveRegion: true,
-      label: text,
-      child: Material(
-        key: const ValueKey('legacy-backup-banner'),
-        color: palette.warning.withValues(alpha: 0.95),
-        child: SafeArea(
-          top: avoidTopInset,
-          bottom: false,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                ExcludeSemantics(
-                  child: Text(
-                    text,
-                    style: TextStyle(color: palette.onAccent, fontSize: 13),
-                  ),
-                ),
-                Wrap(
-                  alignment: WrapAlignment.end,
+    final color = palette.warning.withValues(alpha: 0.95);
+    // Tam genişlik: kabuğun sütunu gevşek genişlik verse de afiş kendi
+    // içeriği kadar daralıp ortada kalmaz (iPhone'da iki yan siyah kalıyordu).
+    return StatusBarStripRegion(
+      background: color,
+      child: Semantics(
+        container: true,
+        liveRegion: true,
+        label: text,
+        child: Material(
+          key: const ValueKey('legacy-backup-banner'),
+          color: color,
+          child: SizedBox(
+            width: double.infinity,
+            child: SafeArea(
+              top: avoidTopInset,
+              bottom: false,
+              child: Padding(
+                padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 8, 8),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    TextButton(
-                      key: const ValueKey('legacy-banner-review'),
-                      style: button,
-                      onPressed: () => context.push('/settings/backup'),
-                      child: Text(l10n.xferLegacyReview),
+                    ExcludeSemantics(
+                      child: Text(
+                        text,
+                        style: TextStyle(color: palette.onAccent, fontSize: 13),
+                      ),
                     ),
-                    TextButton(
-                      key: const ValueKey('legacy-banner-keep'),
-                      style: button,
-                      onPressed: () => keepLegacyBackups(ref),
-                      child: Text(l10n.xferLegacyKeep),
+                    Wrap(
+                      alignment: WrapAlignment.end,
+                      children: [
+                        TextButton(
+                          key: const ValueKey('legacy-banner-review'),
+                          style: button,
+                          onPressed: () => context.push('/settings/backup'),
+                          child: Text(l10n.xferLegacyReview),
+                        ),
+                        TextButton(
+                          key: const ValueKey('legacy-banner-keep'),
+                          style: button,
+                          onPressed: () => keepLegacyBackups(ref),
+                          child: Text(l10n.xferLegacyKeep),
+                        ),
+                      ],
                     ),
                   ],
                 ),
-              ],
+              ),
             ),
           ),
         ),

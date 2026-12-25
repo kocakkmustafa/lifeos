@@ -114,6 +114,82 @@ void main() {
     );
   });
 
+  // L2-163 return: with Flutter's deep linking on (needed for the mail
+  // links), a Tell link left in the intent reached the router as a page right
+  // after the chat opened, and the person stayed on Discover. The link leaves
+  // the intent before Flutter reads it, cold and warm, and goes to Dart on the
+  // same channel as on the iPhone.
+  group('the Tell link never reaches the router as a page', () {
+    final kt = _read('$_kt/MainActivity.kt');
+    String body(String head) {
+      final from = kt.substring(kt.indexOf(head));
+      return from.substring(0, from.indexOf('\n    }\n'));
+    }
+
+    test('only a capture link of a home_widget launch is taken out', () {
+      final take = body('private fun takeQuickLink(');
+      expect(
+        take,
+        contains(
+          'if (intent?.action != '
+          'HomeWidgetLaunchIntent.HOME_WIDGET_LAUNCH_ACTION) return null',
+        ),
+      );
+      expect(
+        take,
+        contains(
+          'if (data.scheme != "lifeos" || data.host != "capture") '
+          'return null',
+        ),
+      );
+      expect(take, contains('intent.data = null'));
+      final link = Uri.parse(kQuickCaptureUri);
+      expect([link.scheme, link.host], ['lifeos', 'capture']);
+    });
+
+    test('cold start: taken before super.onCreate, after the replay drop', () {
+      final create = body('override fun onCreate(');
+      final take = create.indexOf('pendingQuickLink = takeQuickLink(intent)');
+      expect(take, greaterThan(0));
+      expect(
+        create.indexOf('dropReplayedLink(savedInstanceState)'),
+        lessThan(take),
+      );
+      expect(take, lessThan(create.indexOf('super.onCreate(')));
+    });
+
+    test('running app: taken before super.onNewIntent, then pushed', () {
+      final next = body('override fun onNewIntent(');
+      final take = next.indexOf('val quickLink = takeQuickLink(intent)');
+      expect(take, greaterThan(0));
+      expect(take, lessThan(next.indexOf('super.onNewIntent(intent)')));
+      expect(next, contains('deliverQuickLink(quickLink)'));
+      // Not reachable now: kept for the next takeLaunchUrl.
+      final deliver = body('private fun deliverQuickLink(');
+      expect('pendingQuickLink = link'.allMatches(deliver).length, 3);
+      expect(deliver, contains('channel.invokeMethod("open", link'));
+    });
+
+    test('takeLaunchUrl gives the held link once', () {
+      expect(
+        kt,
+        contains(
+          'MethodChannel(flutterEngine.dartExecutor.binaryMessenger, '
+          '"lifeos.quick_capture")',
+        ),
+      );
+      expect(
+        kt,
+        contains(
+          'if (call.method == "takeLaunchUrl") {\n'
+          '                    val link = pendingQuickLink\n'
+          '                    pendingQuickLink = null\n'
+          '                    result.success(link)',
+        ),
+      );
+    });
+  });
+
   group('app icon shortcut', () {
     final xml = _read('$_res/xml/lifeos_shortcuts.xml');
 

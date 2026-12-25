@@ -78,7 +78,9 @@ void main() {
       contains('handleQuickCaptureLink(container, uri, openChat: _openChat)'),
     );
     expect(body, contains('HomeWidget.widgetClicked.listen(handle'));
-    expect(body, contains("if (call.method == 'open') handle("));
+    // L2-163: the native bridge's channel on both phones.
+    expect(body, contains('defaultTargetPlatform == TargetPlatform.android'));
+    expect(body, contains('bindQuickCaptureChannel(handle)'));
   });
 
   test('the iOS widget shows a summary only with the owner tag', () {
