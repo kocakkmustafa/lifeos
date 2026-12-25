@@ -286,6 +286,34 @@ void main() {
       gate: JournaledWriters.current!,
     );
 
+    test('a card removed on the people screen is not brought back by an '
+        'undo of an earlier pick, and its undo data is gone', () async {
+      await putCard('c1', 'Ayşe', 'okuldan Ayşe');
+      final it = await item("Ayşe'yle yürüdük");
+      final spec = (it.proposal as PersonProposal).card!.spec as EntitySpec;
+      final c = h.commit(kinds);
+      final saved = await c.choose(
+        c.fix(it, 'card', entityOptionOf(spec.candidates.single), h.now),
+        ownerRefNow: a,
+        now: h.now,
+      );
+      expect(saved.state, StripItemState.saved, reason: '${saved.note}');
+
+      await people.remove('c1');
+      expect(names(), isEmpty);
+      // The journal keeps no copy of the removed card.
+      for (final r in await h.db.select(h.db.writeJournals).get()) {
+        expect(
+          r.recordId == 'c1' && r.inverseEnc.isNotEmpty,
+          isFalse,
+          reason: r.journalId,
+        );
+      }
+
+      await c.undo(saved, ownerRefNow: a);
+      expect(names(), isEmpty, reason: 'a removed person came back');
+    });
+
     test('two quick picks of one card both keep their mention', () async {
       await putCard('c1', 'Ayşe', 'okuldan Ayşe');
       final port = PersonStoryPorts.current!;

@@ -9,6 +9,7 @@ import 'package:lifeos/application/story/story_origin_store.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/storage/people_card_keys.dart';
+import 'package:lifeos/core/storage/record_erasure_hook.dart';
 import 'package:lifeos/domain/story/story_types.dart';
 import 'package:lifeos/features/brain/domain/people_suggest.dart';
 import 'package:lifeos/features/brain/domain/person_card.dart';
@@ -110,12 +111,22 @@ class PeopleStore {
     );
   }
 
-  Future<void> remove(String id) => _change(
-    (cards) => [
-      for (final c in cards)
-        if (c.id != id) c,
-    ],
-  );
+  /// Removes the card [id] of the owner of the moment of the call, and
+  /// empties its undo data in the journal (L2-083): an undo of an earlier
+  /// change of this card never brings the removed person back. Held under
+  /// the erasure lock of the card, so a gate write of it waits.
+  Future<void> remove(String id) {
+    final owner = RecordErasureHook.ownerRefOfScope(_now());
+    return RecordErasureHook.guard<void>([id], () async {
+      await _change(
+        (cards) => [
+          for (final c in cards)
+            if (c.id != id) c,
+        ],
+      );
+      await RecordErasureHook.erased(id, ownerRef: owner);
+    });
+  }
 
   /// Erases the cards of [scope] and the bare cards it owns; other owners'
   /// cards stay. Returns how many keys were removed.
