@@ -56,8 +56,12 @@ class FakeRootServer implements SyncRootServer {
   }
 
   @override
-  Future<String?> readPreviousSealed(String userId, int keyVersion) async =>
+  Future<SyncRootLink?> readPreviousLink(String userId, int keyVersion) async =>
       throw StateError('a first root only');
+
+  @override
+  Future<DateTime?> readStartedOver(String userId, int aboveVersion) async =>
+      null;
 
   @override
   Future<void> insertClaim({
@@ -68,6 +72,8 @@ class FakeRootServer implements SyncRootServer {
     String? nextVerifier,
     String? previousProof,
     String? previousSealed,
+    bool startOver = false,
+    bool takeBack = false,
   }) async {
     await _step('insertClaim');
     inserts++;
@@ -75,7 +81,10 @@ class FakeRootServer implements SyncRootServer {
     if (newRoot && (encryptedState || record != null)) {
       throw const SyncRootStateExists();
     }
-    if (keyVersion != 1 || previousProof != null || previousSealed != null) {
+    if (keyVersion != 1 ||
+        previousProof != null ||
+        previousSealed != null ||
+        startOver) {
       throw StateError('a first root only');
     }
     claim = keyCheck;
@@ -159,6 +168,26 @@ class MemoryKeyStore implements SyncRootKeyStore {
   @override
   Future<void> writeConfirmed(String userId, int version, String check) async =>
       confirmed = check;
+
+  /// The key set aside by [setAside] (L2-124).
+  List<int>? aside;
+
+  @override
+  Future<List<int>> asideVersions(String userId) async =>
+      aside == null ? [] : [1];
+
+  @override
+  Future<void> setAside(String userId, int version) async {
+    final key = held;
+    if (key == null) return;
+    if (aside != null && !sameBytes(aside!, key)) {
+      throw const SyncKeyUnavailableException();
+    }
+    aside = key;
+    confirmed = null;
+    marker = false;
+    held = null;
+  }
 }
 
 bool sameBytes(List<int> a, List<int> b) =>
