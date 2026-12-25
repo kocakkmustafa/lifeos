@@ -16713,11 +16713,11 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get rk1Seen =>
-      'अगर संभव है कि किसी और ने कोड देख लिया हो, तो तुरंत नया कोड बनाएँ और अपने खाते का पासवर्ड बदलें। पुराना कोड कम से कम एक हफ़्ते तक काम कर सकता है, लेकिन केवल आपके खाते तक पहुँच के साथ। अगर किसी ने पहले ही आपका डेटा कॉपी कर लिया है, तो वह कॉपी वापस नहीं ली जा सकती।';
+      'हो सकता है किसी ने आपका पुराना कोड देख लिया हो। यह नया कोड उसकी जगह लेता है: अब से आप जो सिंक करेंगे, वह पुराने कोड से नहीं खुलेगा। कम से कम एक हफ़्ते तक, पुराना कोड आपके खाते के साइन-इन के साथ मिलकर आज से पहले सिंक किया गया डेटा अब भी खोलता है, इसलिए अपना साइन-इन सुरक्षित रखें। आपके दूसरे फ़ोन साइन आउट हो जाते हैं और तब तक सिंक नहीं करते जब तक आप उन्हें फिर से मंज़ूरी न दें। जो डेटा किसी ने पहले ही कॉपी कर लिया है, उसे वापस नहीं लिया जा सकता।';
 
   @override
   String get rk1Confirm =>
-      'कोड एक बार फिर दर्ज करें, ताकि हम जाँच सकें कि आपने उसे सही लिखा है। सिंक इसके बाद ही शुरू होता है।';
+      'कोड एक बार फिर दर्ज करें, ताकि हम जाँच सकें कि आपने उसे सही लिखा है।';
 
   @override
   String get rk1Invalid =>
@@ -18659,4 +18659,255 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get countryNameTR => 'तुर्किये';
+
+  @override
+  String get rk1WroteDown => 'मैंने इसे लिख लिया है';
+
+  @override
+  String get rk1Field => 'रिकवरी कोड';
+
+  @override
+  String get rk1Check => 'कोड जाँचें';
+
+  @override
+  String get rk1ShowAgain => 'कोड फिर से दिखाएँ';
+
+  @override
+  String get rk1Hidden => 'जब तक LifeOS बैकग्राउंड में है, कोड छिपा रहता है।';
+
+  @override
+  String get rk1NotWritten =>
+      'नया कोड सहेजा नहीं गया। फिर से कोशिश करें; जब तक यह सहेजा न जाए, पहले वाला कोई भी कोड संभालकर रखें।';
+
+  @override
+  String get syncKeysRowTitle => 'एन्क्रिप्टेड सिंक की कुंजियाँ';
+
+  @override
+  String get syncKeysRowSub => 'रिकवरी कोड, आपके फ़ोन, वापसी का रास्ता';
+
+  @override
+  String get syncKeysTitle => 'एन्क्रिप्टेड सिंक';
+
+  @override
+  String get syncKeysSignedOut =>
+      'इस फ़ोन पर इस खाते के लिए एन्क्रिप्टेड सिंक चालू नहीं है।';
+
+  @override
+  String get syncKeysSignInAgain =>
+      'आपकी सुरक्षा के लिए, अपने खाते में फिर से साइन इन करें, फिर एक बार और कोशिश करें।';
+
+  @override
+  String get syncKeysFailed =>
+      'यह नहीं हो पाया। अपना कनेक्शन जाँचें और फिर से कोशिश करें।';
+
+  @override
+  String get syncKeysTryAgain => 'फिर से कोशिश करें';
+
+  @override
+  String get syncKeysCancel => 'रद्द करें';
+
+  @override
+  String get syncKeysCodeNoMatch =>
+      'यह कोड इस खाते का सिंक किया हुआ डेटा नहीं खोलता। इसे जाँचें और फिर से कोशिश करें।';
+
+  @override
+  String get syncKeysSignInNeeded =>
+      'नए फ़ोन पर आप पहले इस खाते में साइन इन करते हैं, फिर कोड डालते हैं। सिर्फ़ कोड काफ़ी नहीं है।';
+
+  @override
+  String get syncKeysSignInApple =>
+      'इस खाते का कोई पासवर्ड नहीं है: यह Apple से साइन इन करता है। नए फ़ोन पर आप पहले उसी Apple खाते से साइन इन करते हैं, फिर कोड डालते हैं।';
+
+  @override
+  String get syncKeysSignInGoogle =>
+      'इस खाते का कोई पासवर्ड नहीं है: यह Google से साइन इन करता है। नए फ़ोन पर आप पहले उसी Google खाते से साइन इन करते हैं, फिर कोड डालते हैं।';
+
+  @override
+  String syncKeysStartedOver(String date) {
+    return 'आपका एन्क्रिप्टेड सिंक $date को नए सिरे से शुरू किया गया। उससे पहले सिंक किया गया डेटा उसके बाद सेट किए गए फ़ोन पर नहीं खुलता।';
+  }
+
+  @override
+  String get syncKeysOwed =>
+      'आपकी कुंजियाँ बदल गई हैं। अभी नया रिकवरी कोड बनाएँ, ताकि आप हमेशा अपने डेटा तक वापस पहुँच सकें।';
+
+  @override
+  String get syncKeysNoCode =>
+      'आपके पास अभी कोई रिकवरी कोड नहीं है। अभी एक बनाएँ, ताकि आप नए फ़ोन पर अपना डेटा खोल सकें।';
+
+  @override
+  String get syncKeysReady =>
+      'यह फ़ोन एन्क्रिप्ट करके सिंक करता है। सिर्फ़ आपके फ़ोन, या आपके खाते के साथ आपका रिकवरी कोड, आपका डेटा खोल सकते हैं।';
+
+  @override
+  String get syncKeysNewCode => 'नया रिकवरी कोड बनाएँ';
+
+  @override
+  String get syncKeysAddPhone => 'फ़ोन जोड़ें';
+
+  @override
+  String get syncKeysCodeSeen => 'हो सकता है किसी ने मेरा कोड देख लिया हो';
+
+  @override
+  String get syncKeysRemoveOthers => 'बाकी सभी फ़ोन हटाएँ';
+
+  @override
+  String get syncKeysRemoveOthersBody =>
+      'आपके बाकी सभी फ़ोन सिंक करना बंद कर देते हैं और अब से आप जो जोड़ेंगे, उसे नहीं पढ़ सकते। जो उनके पास पहले से है, वह उन्हीं पर रहता है। हो सकता है आपसे फिर से साइन इन करने को कहा जाए, और उसके बाद आप नया रिकवरी कोड बनाएँगे।';
+
+  @override
+  String get syncKeysRemoveOthersYes => 'हटाएँ';
+
+  @override
+  String get syncKeysOlderStays =>
+      'इस कदम से पहले सिंक किया गया डेटा आपके उन फ़ोन पर अब भी खुलता है जिन पर वह था, और आपके नए रिकवरी कोड से भी।';
+
+  @override
+  String get syncKeysPairThis => 'इस फ़ोन को मेरे दूसरे फ़ोन पर मंज़ूरी दें';
+
+  @override
+  String get syncKeysEnterCode => 'रिकवरी कोड डालें';
+
+  @override
+  String get syncKeysEnterCodeBody =>
+      'वह रिकवरी कोड टाइप करें जो आपने लिखा था। इस फ़ोन पर कुछ भी सहेजने से पहले इसकी जाँच होती है।';
+
+  @override
+  String get syncKeysOpen => 'मेरा डेटा खोलें';
+
+  @override
+  String get syncKeysOpened =>
+      'आपका सिंक किया हुआ डेटा इस फ़ोन पर फिर से खुलता है।';
+
+  @override
+  String get syncKeysOpenedOlder =>
+      'आपके कोड ने आपके डेटा का एक हिस्सा खोला: वह, जो इस कोड के बनने के बाद आपकी कुंजियाँ बदलने से पहले सिंक हुआ था। बाकी के लिए, इस फ़ोन को अपने किसी दूसरे फ़ोन पर मंज़ूरी दें। अगर ऐसा कोई फ़ोन नहीं है, तो दूसरे तरीकों के लिए वापस जाएँ।';
+
+  @override
+  String get syncKeysTakeBack => 'मेरा खाता वापस लें';
+
+  @override
+  String get syncKeysTakeBackBody =>
+      'इस फ़ोन में नए सिरे से शुरू करने से पहले की आपकी कुंजियाँ हैं। वापस लेने पर वे फिर से आपके खाते की कुंजियाँ बन जाती हैं। आपके बाकी सभी फ़ोन तब तक सिंक नहीं करते जब तक आप उन्हें फिर से मंज़ूरी न दें, और नए सिरे से शुरू करने के बाद सेट किए गए फ़ोन ने तब से जो सिंक किया है, वह यहाँ नहीं खुलता। हो सकता है आपसे फिर से साइन इन करने को कहा जाए, और उसके बाद आप नया रिकवरी कोड बनाएँगे।';
+
+  @override
+  String get syncKeysTakeBackNo =>
+      'यह फ़ोन आपका खाता वापस नहीं ले सकता। अपने किसी दूसरे फ़ोन का इस्तेमाल करें जो पहले सिंक करता था, या अपने रिकवरी कोड का।';
+
+  @override
+  String get syncKeysStartOver => 'नए सिरे से शुरू करें';
+
+  @override
+  String get syncKeysStartOverFirst =>
+      'क्या आपके पास अब भी आपका रिकवरी कोड है, या आपके डेटा वाला कोई दूसरा फ़ोन? पहले वह आज़माएँ; हो सकता है उससे नए सिरे से शुरू किए बिना आपका डेटा खुल जाए।';
+
+  @override
+  String get syncKeysStartOverBody =>
+      'अगर आप नए सिरे से शुरू करते हैं, तो अब तक सिंक किया गया सब कुछ बंद रहता है: इसे इस फ़ोन पर नहीं खोला जा सकता, और कोई भी इसे आपके लिए नहीं खोल सकता, हम भी नहीं। इस फ़ोन पर मौजूद डेटा बना रहता है। आपके दूसरे फ़ोन तब तक सिंक नहीं करते जब तक आप उन्हें फिर से मंज़ूरी न दें।';
+
+  @override
+  String get syncKeysStartOverAgree =>
+      'मैं समझता/समझती हूँ कि पहले सिंक किया गया मेरा डेटा यहाँ नहीं खोला जा सकता।';
+
+  @override
+  String get syncKeysStartedOverDone =>
+      'सिंक नए सिरे से शुरू हो गया। अभी नया रिकवरी कोड बनाएँ।';
+
+  @override
+  String get syncKeysSetAside => 'मेरे खाते की कुंजी इस्तेमाल करें';
+
+  @override
+  String get syncKeysSetAsideBody =>
+      'इस फ़ोन की कुंजी अलग रख दी जाती है, मिटाई नहीं जाती। फिर इस फ़ोन को अपने किसी दूसरे फ़ोन पर मंज़ूरी दें, या अपना रिकवरी कोड डालें।';
+
+  @override
+  String get syncKeysPairWaiting =>
+      'जो फ़ोन पहले से सिंक करता है, उस पर सेटिंग, एन्क्रिप्टेड सिंक की कुंजियाँ, फ़ोन जोड़ें खोलें। यह स्क्रीन खुली रखें।';
+
+  @override
+  String get syncKeysPairCompare =>
+      'आपका दूसरा फ़ोन अब एक कोड दिखा रहा है। वहाँ हाँ तभी कहें जब वह इस कोड जैसा ही हो:';
+
+  @override
+  String get syncKeysPaired => 'यह फ़ोन अब आपका सिंक किया हुआ डेटा खोलता है।';
+
+  @override
+  String get syncKeysAddWaiting =>
+      'नए फ़ोन का इंतज़ार है। यह स्क्रीन खुली रखें।';
+
+  @override
+  String get syncKeysAddNone =>
+      'अभी कोई फ़ोन अनुरोध नहीं कर रहा है। नए फ़ोन पर साइन इन करें और “इस फ़ोन को मेरे दूसरे फ़ोन पर मंज़ूरी दें” चुनें।';
+
+  @override
+  String get syncKeysAddWho =>
+      'ये फ़ोन आपका सिंक किया हुआ डेटा खोलने का अनुरोध कर रहे हैं। किसी एक को तभी चुनें जब आपने अभी-अभी खुद उसका अनुरोध किया हो, उस फ़ोन पर जो आपके हाथ में है:';
+
+  @override
+  String get syncKeysLookAgain => 'फिर से देखें';
+
+  @override
+  String get syncKeysSameCode => 'कोड वही है, यह फ़ोन जोड़ें';
+
+  @override
+  String get syncKeysNotSame => 'कोड अलग हैं';
+
+  @override
+  String get syncKeysAdded => 'नया फ़ोन जोड़ दिया गया। यह अब से सिंक करता है।';
+
+  @override
+  String syncKeysCompareBody(String code, String device) {
+    return '“$device” आपका सिंक किया हुआ डेटा खोलने का अनुरोध कर रहा है। हाँ तभी कहें जब आपने अभी-अभी खुद इसका अनुरोध किया हो, उस फ़ोन पर जो आपके हाथ में है, और वह यही कोड दिखाए: $code';
+  }
+
+  @override
+  String get syncKeysNotYouPassword =>
+      'अगर यह आप नहीं थे, तो अपना पासवर्ड बदलें और किसी भी अनजान फ़ोन को मंज़ूरी न दें।';
+
+  @override
+  String get syncKeysNotYouApple =>
+      'अगर यह आप नहीं थे, तो अपना Apple खाता सुरक्षित करें, जैसे वहाँ नया पासवर्ड रखकर, और किसी भी अनजान फ़ोन को मंज़ूरी न दें।';
+
+  @override
+  String get syncKeysNotYouGoogle =>
+      'अगर यह आप नहीं थे, तो अपना Google खाता सुरक्षित करें, जैसे वहाँ नया पासवर्ड रखकर, और किसी भी अनजान फ़ोन को मंज़ूरी न दें।';
+
+  @override
+  String get syncKeysNotYouOther =>
+      'अगर यह आप नहीं थे, तो साइन इन करने का अपना तरीका सुरक्षित करें और किसी भी अनजान फ़ोन को मंज़ूरी न दें।';
+
+  @override
+  String get syncKeysStartOverNotNeeded =>
+      'यह फ़ोन पहले से आपका सिंक किया हुआ डेटा खोलता है। कुछ भी नए सिरे से शुरू करने की ज़रूरत नहीं है।';
+
+  @override
+  String get syncKeysStartOverNothing =>
+      'अभी कोई एन्क्रिप्टेड सिंक नहीं है जिसे नए सिरे से शुरू किया जा सके।';
+
+  @override
+  String get syncKeysStartOverRaced =>
+      'उसी समय किसी दूसरे फ़ोन ने आपकी कुंजियाँ बदल दीं। यहाँ कुछ भी नहीं बदला गया। वापस जाएँ और फिर से देखें।';
+
+  @override
+  String get syncKeysStartOverOlderBody =>
+      'यह फ़ोन अब भी वह डेटा खोलता है जो इसके इस्तेमाल के दौरान सिंक हुआ था। अगर आप नए सिरे से शुरू करते हैं, तो इस फ़ोन के सिंक बंद होने के बाद आपके दूसरे फ़ोन ने जो सिंक किया, वह बंद रहता है: इसे इस फ़ोन पर नहीं खोला जा सकता, और कोई भी इसे आपके लिए नहीं खोल सकता, हम भी नहीं। आपके दूसरे फ़ोन तब तक सिंक नहीं करते जब तक आप उन्हें फिर से मंज़ूरी न दें।';
+
+  @override
+  String get syncKeysStartOverOlderAgree =>
+      'मैं समझता/समझती हूँ कि मेरे दूसरे फ़ोन ने बाद में जो डेटा सिंक किया, उसे यहाँ नहीं खोला जा सकता।';
+
+  @override
+  String get syncKeysPairDiffer =>
+      'अगर कोड एक जैसे नहीं हैं, तो दूसरे फ़ोन पर किसी चीज़ को मंज़ूरी न दें और यहाँ फिर से शुरू करें।';
+
+  @override
+  String get syncKeysStartAgain => 'फिर से शुरू करें';
+
+  @override
+  String get syncKeysNotSameNext =>
+      'नए फ़ोन पर “फिर से शुरू करें” पर टैप करें, फिर यहाँ उसे एक बार और चुनें।';
+
+  @override
+  String get syncKeysChanged =>
+      'इस बीच आपका खाता या यह फ़ोन बदल गया। एक बार और कोशिश करने से पहले फिर से देखें।';
 }

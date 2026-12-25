@@ -16818,11 +16818,11 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get rk1Seen =>
-      'Jeśli ktoś inny mógł zobaczyć kod, proszę od razu utworzyć nowy i zmienić hasło do konta. Stary kod może działać jeszcze co najmniej tydzień, ale tylko razem z dostępem do konta. Jeśli ktoś wcześniej skopiował dane, tej kopii nie da się już odebrać.';
+      'Ktoś mógł zobaczyć stary kod. Nowy kod go zastępuje: tego, co będzie synchronizowane od teraz, stary kod nie otworzy. Przez co najmniej tydzień stary kod razem z logowaniem do konta nadal otwiera to, co zsynchronizowano przed dzisiejszym dniem, dlatego proszę dbać o bezpieczeństwo logowania. Pozostałe telefony zostają wylogowane i przestają synchronizować, dopóki nie zostaną ponownie zatwierdzone. Danych, które ktoś już skopiował, nie da się odebrać.';
 
   @override
   String get rk1Confirm =>
-      'Proszę wpisać kod jeszcze raz, abyśmy mogli sprawdzić, czy został dobrze zapisany. Synchronizacja zacznie się dopiero potem.';
+      'Proszę wpisać kod jeszcze raz, abyśmy mogli sprawdzić, czy został dobrze zapisany.';
 
   @override
   String get rk1Invalid =>
@@ -18787,4 +18787,259 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get countryNameTR => 'Turcja';
+
+  @override
+  String get rk1WroteDown => 'Kod jest zapisany';
+
+  @override
+  String get rk1Field => 'Kod odzyskiwania';
+
+  @override
+  String get rk1Check => 'Sprawdź kod';
+
+  @override
+  String get rk1ShowAgain => 'Pokaż kod ponownie';
+
+  @override
+  String get rk1Hidden => 'Kod jest ukryty, gdy LifeOS działa w tle.';
+
+  @override
+  String get rk1NotWritten =>
+      'Nowy kod nie został zapisany. Proszę spróbować ponownie; dopóki nie zostanie zapisany, proszę zachować poprzedni kod, jeśli był.';
+
+  @override
+  String get syncKeysRowTitle => 'Klucze szyfrowanej synchronizacji';
+
+  @override
+  String get syncKeysRowSub =>
+      'Kod odzyskiwania, Twoje telefony, droga powrotu';
+
+  @override
+  String get syncKeysTitle => 'Szyfrowana synchronizacja';
+
+  @override
+  String get syncKeysSignedOut =>
+      'Szyfrowana synchronizacja nie jest włączona dla tego konta na tym telefonie.';
+
+  @override
+  String get syncKeysSignInAgain =>
+      'Dla bezpieczeństwa zaloguj się ponownie na swoje konto, a potem spróbuj jeszcze raz.';
+
+  @override
+  String get syncKeysFailed =>
+      'Nie udało się. Sprawdź połączenie i spróbuj ponownie.';
+
+  @override
+  String get syncKeysTryAgain => 'Spróbuj ponownie';
+
+  @override
+  String get syncKeysCancel => 'Anuluj';
+
+  @override
+  String get syncKeysCodeNoMatch =>
+      'Ten kod nie otwiera zsynchronizowanych danych tego konta. Sprawdź go i spróbuj ponownie.';
+
+  @override
+  String get syncKeysSignInNeeded =>
+      'Na nowym telefonie najpierw logujesz się na to konto, a potem wpisujesz kod. Sam kod nie wystarczy.';
+
+  @override
+  String get syncKeysSignInApple =>
+      'To konto nie ma hasła: logowanie odbywa się przez Apple. Na nowym telefonie najpierw logujesz się tym samym kontem Apple, a potem wpisujesz kod.';
+
+  @override
+  String get syncKeysSignInGoogle =>
+      'To konto nie ma hasła: logowanie odbywa się przez Google. Na nowym telefonie najpierw logujesz się tym samym kontem Google, a potem wpisujesz kod.';
+
+  @override
+  String syncKeysStartedOver(String date) {
+    return 'Twoja szyfrowana synchronizacja została zaczęta od nowa w dniu $date. To, co zsynchronizowano wcześniej, nie otwiera się na telefonach skonfigurowanych od tego czasu.';
+  }
+
+  @override
+  String get syncKeysOwed =>
+      'Twoje klucze się zmieniły. Utwórz teraz nowy kod odzyskiwania, aby zawsze móc wrócić do swoich danych.';
+
+  @override
+  String get syncKeysNoCode =>
+      'Nie masz jeszcze kodu odzyskiwania. Utwórz go teraz, aby móc otworzyć swoje dane na nowym telefonie.';
+
+  @override
+  String get syncKeysReady =>
+      'Ten telefon synchronizuje dane w postaci zaszyfrowanej. Twoje dane mogą otworzyć tylko Twoje telefony albo Twój kod odzyskiwania razem z Twoim kontem.';
+
+  @override
+  String get syncKeysNewCode => 'Utwórz nowy kod odzyskiwania';
+
+  @override
+  String get syncKeysAddPhone => 'Dodaj telefon';
+
+  @override
+  String get syncKeysCodeSeen => 'Ktoś mógł zobaczyć mój kod';
+
+  @override
+  String get syncKeysRemoveOthers => 'Usuń wszystkie inne telefony';
+
+  @override
+  String get syncKeysRemoveOthersBody =>
+      'Wszystkie Twoje inne telefony przestają synchronizować i nie mogą odczytać tego, co dodasz od teraz. To, co już mają, zostaje na nich. Może pojawić się prośba o ponowne zalogowanie, a potem utworzysz nowy kod odzyskiwania.';
+
+  @override
+  String get syncKeysRemoveOthersYes => 'Usuń je';
+
+  @override
+  String get syncKeysOlderStays =>
+      'To, co zsynchronizowano przed tym krokiem, nadal otwiera się na Twoich telefonach, które to miały, oraz za pomocą nowego kodu odzyskiwania.';
+
+  @override
+  String get syncKeysPairThis =>
+      'Zatwierdź ten telefon na moim drugim telefonie';
+
+  @override
+  String get syncKeysEnterCode => 'Wpisz kod odzyskiwania';
+
+  @override
+  String get syncKeysEnterCodeBody =>
+      'Wpisz zapisany kod odzyskiwania. Zostanie sprawdzony, zanim cokolwiek zostanie zapisane na tym telefonie.';
+
+  @override
+  String get syncKeysOpen => 'Otwórz moje dane';
+
+  @override
+  String get syncKeysOpened =>
+      'Twoje zsynchronizowane dane znowu otwierają się na tym telefonie.';
+
+  @override
+  String get syncKeysOpenedOlder =>
+      'Twój kod otworzył część danych: to, co zsynchronizowano przed zmianą Twoich kluczy, która nastąpiła po utworzeniu tego kodu. Aby otworzyć resztę, zatwierdź ten telefon na innym swoim telefonie. Jeśli takiego nie masz, wróć, aby zobaczyć inne sposoby.';
+
+  @override
+  String get syncKeysTakeBack => 'Odzyskaj moje konto';
+
+  @override
+  String get syncKeysTakeBackBody =>
+      'Ten telefon ma Twoje klucze sprzed rozpoczęcia od nowa. Odzyskanie sprawi, że znów będą kluczami Twojego konta. Wszystkie Twoje inne telefony przestaną synchronizować, dopóki ich ponownie nie zatwierdzisz, a to, co telefony skonfigurowane po rozpoczęciu od nowa zsynchronizowały od tamtej pory, nie otworzy się tutaj. Może pojawić się prośba o ponowne zalogowanie, a potem utworzysz nowy kod odzyskiwania.';
+
+  @override
+  String get syncKeysTakeBackNo =>
+      'Ten telefon nie może odzyskać Twojego konta. Użyj innego swojego telefonu, który synchronizował wcześniej, albo kodu odzyskiwania.';
+
+  @override
+  String get syncKeysStartOver => 'Zacznij od nowa';
+
+  @override
+  String get syncKeysStartOverFirst =>
+      'Czy masz jeszcze kod odzyskiwania albo inny telefon ze swoimi danymi? Spróbuj najpierw tego; może otworzyć Twoje dane bez zaczynania od nowa.';
+
+  @override
+  String get syncKeysStartOverBody =>
+      'Jeśli zaczniesz od nowa, wszystko, co dotąd zsynchronizowano, pozostanie zablokowane: nie da się tego otworzyć na tym telefonie i nikt nie otworzy tego za Ciebie, nawet my. Dane na tym telefonie zostają. Twoje inne telefony przestaną synchronizować, dopóki ich ponownie nie zatwierdzisz.';
+
+  @override
+  String get syncKeysStartOverAgree =>
+      'Rozumiem, że moich wcześniej zsynchronizowanych danych nie da się tu otworzyć.';
+
+  @override
+  String get syncKeysStartedOverDone =>
+      'Synchronizacja zaczęta od nowa. Utwórz teraz nowy kod odzyskiwania.';
+
+  @override
+  String get syncKeysSetAside => 'Użyj klucza mojego konta';
+
+  @override
+  String get syncKeysSetAsideBody =>
+      'Klucz tego telefonu zostanie odłożony, nie usunięty. Potem zatwierdź ten telefon na innym swoim telefonie albo wpisz kod odzyskiwania.';
+
+  @override
+  String get syncKeysPairWaiting =>
+      'Na telefonie, który już synchronizuje, otwórz Ustawienia, Klucze szyfrowanej synchronizacji, Dodaj telefon. Nie zamykaj tego ekranu.';
+
+  @override
+  String get syncKeysPairCompare =>
+      'Twój drugi telefon pokazuje teraz kod. Zgódź się tam tylko wtedy, gdy jest taki sam jak ten:';
+
+  @override
+  String get syncKeysPaired =>
+      'Ten telefon otwiera teraz Twoje zsynchronizowane dane.';
+
+  @override
+  String get syncKeysAddWaiting =>
+      'Oczekiwanie na nowy telefon. Nie zamykaj tego ekranu.';
+
+  @override
+  String get syncKeysAddNone =>
+      'Żaden telefon teraz nie prosi. Na nowym telefonie zaloguj się i wybierz „Zatwierdź ten telefon na moim drugim telefonie”.';
+
+  @override
+  String get syncKeysAddWho =>
+      'Te telefony proszą o otwarcie Twoich zsynchronizowanych danych. Wybierz jeden tylko wtedy, gdy prośba wyszła przed chwilą od Ciebie, z telefonu, który trzymasz w ręku:';
+
+  @override
+  String get syncKeysLookAgain => 'Sprawdź ponownie';
+
+  @override
+  String get syncKeysSameCode => 'Ten sam kod, dodaj ten telefon';
+
+  @override
+  String get syncKeysNotSame => 'Kody się różnią';
+
+  @override
+  String get syncKeysAdded =>
+      'Nowy telefon został dodany. Od teraz synchronizuje.';
+
+  @override
+  String syncKeysCompareBody(String code, String device) {
+    return '„$device” prosi o otwarcie Twoich zsynchronizowanych danych. Zgódź się tylko wtedy, gdy prośba wyszła przed chwilą od Ciebie, z telefonu, który trzymasz w ręku, i pokazuje on ten sam kod: $code';
+  }
+
+  @override
+  String get syncKeysNotYouPassword =>
+      'Jeśli to nie Ty, zmień hasło i nie zatwierdzaj żadnego telefonu, którego nie znasz.';
+
+  @override
+  String get syncKeysNotYouApple =>
+      'Jeśli to nie Ty, zabezpiecz swoje konto Apple, na przykład ustawiając tam nowe hasło, i nie zatwierdzaj żadnego telefonu, którego nie znasz.';
+
+  @override
+  String get syncKeysNotYouGoogle =>
+      'Jeśli to nie Ty, zabezpiecz swoje konto Google, na przykład ustawiając tam nowe hasło, i nie zatwierdzaj żadnego telefonu, którego nie znasz.';
+
+  @override
+  String get syncKeysNotYouOther =>
+      'Jeśli to nie Ty, zabezpiecz swój sposób logowania i nie zatwierdzaj żadnego telefonu, którego nie znasz.';
+
+  @override
+  String get syncKeysStartOverNotNeeded =>
+      'Ten telefon już otwiera Twoje zsynchronizowane dane. Nie trzeba niczego zaczynać od nowa.';
+
+  @override
+  String get syncKeysStartOverNothing =>
+      'Nie ma jeszcze szyfrowanej synchronizacji, którą można zacząć od nowa.';
+
+  @override
+  String get syncKeysStartOverRaced =>
+      'Inny telefon zmienił Twoje klucze w tej samej chwili. Tutaj nic nie zostało zmienione. Wróć i sprawdź ponownie.';
+
+  @override
+  String get syncKeysStartOverOlderBody =>
+      'Ten telefon nadal otwiera to, co zsynchronizowano, gdy był używany. Jeśli zaczniesz od nowa, to, co Twoje inne telefony zsynchronizowały po tym, jak ten telefon przestał synchronizować, pozostanie zablokowane: nie da się tego otworzyć na tym telefonie i nikt nie otworzy tego za Ciebie, nawet my. Twoje inne telefony przestaną synchronizować, dopóki ich ponownie nie zatwierdzisz.';
+
+  @override
+  String get syncKeysStartOverOlderAgree =>
+      'Rozumiem, że danych, które moje inne telefony zsynchronizowały później, nie da się tu otworzyć.';
+
+  @override
+  String get syncKeysPairDiffer =>
+      'Jeśli kody nie są takie same, niczego nie zatwierdzaj na drugim telefonie i zacznij tutaj jeszcze raz.';
+
+  @override
+  String get syncKeysStartAgain => 'Zacznij jeszcze raz';
+
+  @override
+  String get syncKeysNotSameNext =>
+      'Na nowym telefonie dotknij „Zacznij jeszcze raz”, a potem wybierz go tutaj ponownie.';
+
+  @override
+  String get syncKeysChanged =>
+      'W międzyczasie zmieniło się Twoje konto albo ten telefon. Sprawdź ponownie, zanim spróbujesz jeszcze raz.';
 }

@@ -16662,11 +16662,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rk1Seen =>
-      'If someone else may have seen the code, create a new one right away and change your account password. The old code can still work for at least a week, but only together with access to your account. If someone has already copied your data, that copy cannot be taken back.';
+      'Someone may have seen your old code. This new code replaces it: what you sync from now on is closed to the old code. For at least a week, the old code together with your account sign-in still opens what was synced before today, so keep your sign-in safe. Your other phones are signed out and stop syncing until you approve them again. Data someone already copied cannot be taken back.';
 
   @override
   String get rk1Confirm =>
-      'Enter the code once more so we can check that you have written it down correctly. Sync starts only after that.';
+      'Enter the code once more so we can check that you have written it down correctly.';
 
   @override
   String get rk1Invalid =>
@@ -18607,4 +18607,255 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get countryNameTR => 'Türkiye';
+
+  @override
+  String get rk1WroteDown => 'I have written it down';
+
+  @override
+  String get rk1Field => 'Recovery code';
+
+  @override
+  String get rk1Check => 'Check code';
+
+  @override
+  String get rk1ShowAgain => 'Show the code again';
+
+  @override
+  String get rk1Hidden =>
+      'The code is hidden while LifeOS is in the background.';
+
+  @override
+  String get rk1NotWritten =>
+      'The new code was not saved. Try again; until it is saved, keep any code you had before.';
+
+  @override
+  String get syncKeysRowTitle => 'Encrypted sync keys';
+
+  @override
+  String get syncKeysRowSub => 'Recovery code, your phones, the way back';
+
+  @override
+  String get syncKeysTitle => 'Encrypted sync';
+
+  @override
+  String get syncKeysSignedOut =>
+      'Encrypted sync is not on for this account on this phone.';
+
+  @override
+  String get syncKeysSignInAgain =>
+      'For your security, sign in to your account again, then try once more.';
+
+  @override
+  String get syncKeysFailed =>
+      'That did not work. Check your connection and try again.';
+
+  @override
+  String get syncKeysTryAgain => 'Try again';
+
+  @override
+  String get syncKeysCancel => 'Cancel';
+
+  @override
+  String get syncKeysCodeNoMatch =>
+      'This code does not open the synced data of this account. Check it and try again.';
+
+  @override
+  String get syncKeysSignInNeeded =>
+      'On a new phone you first sign in to this account, then you enter the code. The code alone is not enough.';
+
+  @override
+  String get syncKeysSignInApple =>
+      'This account has no password: it signs in with Apple. On a new phone you first sign in with the same Apple account, then you enter the code.';
+
+  @override
+  String get syncKeysSignInGoogle =>
+      'This account has no password: it signs in with Google. On a new phone you first sign in with the same Google account, then you enter the code.';
+
+  @override
+  String syncKeysStartedOver(String date) {
+    return 'Your encrypted sync was started over on $date. What was synced before then does not open on phones set up since.';
+  }
+
+  @override
+  String get syncKeysOwed =>
+      'Your keys changed. Make a new recovery code now, so that you can always get back to your data.';
+
+  @override
+  String get syncKeysNoCode =>
+      'You have no recovery code yet. Make one now, so that you can open your data on a new phone.';
+
+  @override
+  String get syncKeysReady =>
+      'This phone syncs encrypted. Only your phones, or your recovery code together with your account, can open your data.';
+
+  @override
+  String get syncKeysNewCode => 'Make a new recovery code';
+
+  @override
+  String get syncKeysAddPhone => 'Add a phone';
+
+  @override
+  String get syncKeysCodeSeen => 'Someone may have seen my code';
+
+  @override
+  String get syncKeysRemoveOthers => 'Remove all other phones';
+
+  @override
+  String get syncKeysRemoveOthersBody =>
+      'All your other phones stop syncing and cannot read what you add from now on. What they already have stays on them. You may be asked to sign in again, and afterwards you make a new recovery code.';
+
+  @override
+  String get syncKeysRemoveOthersYes => 'Remove them';
+
+  @override
+  String get syncKeysOlderStays =>
+      'What was synced before this step still opens on your phones that had it, and with your new recovery code.';
+
+  @override
+  String get syncKeysPairThis => 'Approve this phone on my other phone';
+
+  @override
+  String get syncKeysEnterCode => 'Enter recovery code';
+
+  @override
+  String get syncKeysEnterCodeBody =>
+      'Type the recovery code you wrote down. It is checked before anything is stored on this phone.';
+
+  @override
+  String get syncKeysOpen => 'Open my data';
+
+  @override
+  String get syncKeysOpened => 'Your synced data opens on this phone again.';
+
+  @override
+  String get syncKeysOpenedOlder =>
+      'Your code opened part of your data: what was synced before your keys changed after this code was made. For the rest, approve this phone on another of your phones. Without one, go back for the other ways.';
+
+  @override
+  String get syncKeysTakeBack => 'Take my account back';
+
+  @override
+  String get syncKeysTakeBackBody =>
+      'This phone holds your keys from before the start over. Taking back makes them the keys of your account again. All your other phones stop syncing until you approve them again, and what the phones set up after the start over synced since then does not open here. You may be asked to sign in again, and afterwards you make a new recovery code.';
+
+  @override
+  String get syncKeysTakeBackNo =>
+      'This phone cannot take your account back. Use another of your phones that synced before, or your recovery code.';
+
+  @override
+  String get syncKeysStartOver => 'Start over';
+
+  @override
+  String get syncKeysStartOverFirst =>
+      'Do you still have your recovery code, or another phone with your data? Try that first; it may open your data without starting over.';
+
+  @override
+  String get syncKeysStartOverBody =>
+      'If you start over, everything synced so far stays locked: it cannot be opened on this phone, and nobody can open it for you, not even us. The data on this phone stays. Your other phones stop syncing until you approve them again.';
+
+  @override
+  String get syncKeysStartOverAgree =>
+      'I understand that my synced data from before cannot be opened here.';
+
+  @override
+  String get syncKeysStartedOverDone =>
+      'Sync started over. Make a new recovery code now.';
+
+  @override
+  String get syncKeysSetAside => 'Use the key of my account';
+
+  @override
+  String get syncKeysSetAsideBody =>
+      'The key of this phone is put aside, not deleted. Then approve this phone on another of your phones, or enter your recovery code.';
+
+  @override
+  String get syncKeysPairWaiting =>
+      'On a phone that already syncs, open Settings, Encrypted sync keys, Add a phone. Keep this screen open.';
+
+  @override
+  String get syncKeysPairCompare =>
+      'Your other phone now shows a code. Say yes there only if it is the same as this one:';
+
+  @override
+  String get syncKeysPaired => 'This phone now opens your synced data.';
+
+  @override
+  String get syncKeysAddWaiting =>
+      'Waiting for the new phone. Keep this screen open.';
+
+  @override
+  String get syncKeysAddNone =>
+      'No phone is asking right now. On the new phone, sign in and choose “Approve this phone on my other phone”.';
+
+  @override
+  String get syncKeysAddWho =>
+      'These phones ask to open your synced data. Choose one only if you asked for it yourself just now, on a phone you are holding:';
+
+  @override
+  String get syncKeysLookAgain => 'Look again';
+
+  @override
+  String get syncKeysSameCode => 'Same code, add this phone';
+
+  @override
+  String get syncKeysNotSame => 'The codes differ';
+
+  @override
+  String get syncKeysAdded => 'The new phone was added. It syncs from now on.';
+
+  @override
+  String syncKeysCompareBody(String code, String device) {
+    return '“$device” asks to open your synced data. Say yes only if you asked for it yourself just now, on a phone you are holding, and it shows the same code: $code';
+  }
+
+  @override
+  String get syncKeysNotYouPassword =>
+      'If this was not you, change your password and approve no phone you do not know.';
+
+  @override
+  String get syncKeysNotYouApple =>
+      'If this was not you, secure your Apple account, for example with a new password there, and approve no phone you do not know.';
+
+  @override
+  String get syncKeysNotYouGoogle =>
+      'If this was not you, secure your Google account, for example with a new password there, and approve no phone you do not know.';
+
+  @override
+  String get syncKeysNotYouOther =>
+      'If this was not you, secure the way you sign in and approve no phone you do not know.';
+
+  @override
+  String get syncKeysStartOverNotNeeded =>
+      'This phone already opens your synced data. Nothing needs to start over.';
+
+  @override
+  String get syncKeysStartOverNothing =>
+      'There is no encrypted sync to start over yet.';
+
+  @override
+  String get syncKeysStartOverRaced =>
+      'Another phone changed your keys at the same moment. Nothing was changed here. Go back and look again.';
+
+  @override
+  String get syncKeysStartOverOlderBody =>
+      'This phone still opens what was synced while it was in use. If you start over, what your other phones synced after this phone stopped syncing stays locked: it cannot be opened on this phone, and nobody can open it for you, not even us. Your other phones stop syncing until you approve them again.';
+
+  @override
+  String get syncKeysStartOverOlderAgree =>
+      'I understand that data my other phones synced later cannot be opened here.';
+
+  @override
+  String get syncKeysPairDiffer =>
+      'If the codes are not the same, approve nothing on the other phone and start again here.';
+
+  @override
+  String get syncKeysStartAgain => 'Start again';
+
+  @override
+  String get syncKeysNotSameNext =>
+      'On the new phone, tap “Start again”, then choose it here once more.';
+
+  @override
+  String get syncKeysChanged =>
+      'Your account or this phone changed in the meantime. Look again before you try once more.';
 }
