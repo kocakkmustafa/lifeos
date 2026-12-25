@@ -10,6 +10,7 @@ import 'package:lifeos/application/story/story_commit.dart';
 import 'package:lifeos/application/story/story_kinds.dart';
 import 'package:lifeos/application/story/story_origin_store.dart';
 import 'package:lifeos/domain/routing/message_router.dart';
+import 'package:lifeos/domain/story/story_duplicates.dart';
 import 'package:lifeos/domain/story/story_kind.dart';
 import 'package:lifeos/domain/story/story_types.dart';
 import 'package:lifeos/features/story/confirm_strip.dart';
@@ -22,13 +23,15 @@ final _now = DateTime(2026, 12, 23, 10);
 String _own() => _owner;
 
 class _Things implements AssetStoryPort {
+  _Things([this.dues = const []]);
+  final List<AssetDue> dues;
   @override
   Future<List<AssetThing>> things(String ownerRef) async => const [
     AssetThing(id: 't1', name: 'Kırmızı araba', kind: 'vehicle'),
     AssetThing(id: 't2', name: 'Mavi araba', kind: 'vehicle'),
   ];
   @override
-  Future<List<AssetDue>> reminders(String ownerRef) async => const [];
+  Future<List<AssetDue>> reminders(String ownerRef) async => dues;
   @override
   dynamic noSuchMethod(Invocation i) => throw UnimplementedError();
 }
@@ -121,6 +124,25 @@ void main() {
     expect(texts(t), contains('Mavi araba'));
     expect(texts(t), isNot(contains(l.stripValueUnreadable)));
     expect(texts(t), isNot(contains(l.storyAssetChooseThing)));
+  });
+
+  testWidgets('L2-067: a Replace chosen after a fix comes back as chosen', (
+    t,
+  ) async {
+    const dues = [AssetDue(id: 'd2', assetId: 't2', kind: 'service')];
+    final l = await show(t, [
+      AssetKind(port: _Things(dues), activeOwner: _own),
+    ]);
+    await say(t, 'arabanın bakımı cuma');
+    await pick(t, l.stripFieldThing, 'Mavi araba');
+    expect(texts(t), contains(l.storyAssetOneReminder('Mavi araba')));
+    strip.setConflict(strip.items.single.itemId, ConflictChoice.replace);
+    await t.pumpAndSettle();
+    await restart(t, [AssetKind(port: _Things(dues), activeOwner: _own)]);
+    final it = strip.items.single;
+    expect(it.existing?.recordId, 'd2');
+    expect(it.conflict, ConflictChoice.replace);
+    expect(texts(t), contains(l.storyAssetOneReminder('Mavi araba')));
   });
 
   testWidgets('L2-063: a chosen name of a clash comes back, and the replay '

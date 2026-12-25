@@ -515,7 +515,18 @@ class StoryCommit {
     }
     if (item.duplicate == DuplicateVerdict.likely &&
         item.existing?.recordId == found.recordId) {
-      return item.copyWith(existing: found);
+      // A replace in another currency than the saved one is refused by the
+      // writer: the choice goes back to keep (Replace is not offered).
+      final told = item.proposal.field('amount')?.value;
+      final refused =
+          item.conflict == ConflictChoice.replace &&
+          found.currency != null &&
+          told is Money &&
+          told.currency != found.currency;
+      return item.copyWith(
+        existing: found,
+        conflict: refused ? ConflictChoice.keepExisting : null,
+      );
     }
     return item.copyWith(
       duplicate: DuplicateVerdict.likely,

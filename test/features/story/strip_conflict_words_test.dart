@@ -408,6 +408,23 @@ void main() {
     expect(texts(t), isNot(contains(l.storyFinanceGoalExists('araba'))));
   });
 
+  testWidgets('L2-072: a Replace goes back to keep when the amount moves to '
+      'another currency', (t) async {
+    final goals = _Goals(const [
+      FinanceGoalRecord(id: 'g1', name: 'araba', target: Money(100000, 'TRY')),
+    ]);
+    final l = await show(t, [FinanceGoalKind(port: goals, activeOwner: _own)]);
+    await say(t, 'araba için 20000 TL biriktirmek istiyorum', 'tr');
+    await t.tap(chip(ConflictChoice.replace));
+    await t.pumpAndSettle();
+    strip.fix(strip.items.single.itemId, 'amount', const Money(500000, 'EUR'));
+    await t.runAsync(() => Future<void>.delayed(Duration.zero));
+    await t.pumpAndSettle();
+    expect(strip.items.single.conflict, ConflictChoice.keepExisting);
+    meets(t, l.storyFinanceGoalCurrencyKept('TRY'), replace: false);
+    expect(strip.items.single.canChoose, isFalse);
+  });
+
   testWidgets('L2-072: a refusal is let go when the words change', (t) async {
     final goals = _Goals(const [
       FinanceGoalRecord(id: 'g1', name: 'araba', target: Money(100000, 'EUR')),

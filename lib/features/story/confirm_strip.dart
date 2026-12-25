@@ -276,6 +276,13 @@ class ConfirmStrip extends ChangeNotifier {
     ]);
   }
 
+  /// A replayed change is prepared before the next step is replayed, as it
+  /// was then: a later choice meets what prepare gave (a twin, a name).
+  Future<void> _prepareReplayed(String id) => _prepare([
+    for (final i in _items)
+      if (i.itemId == id || i.itemId.startsWith('$id~')) i.itemId,
+  ]);
+
   Future<void> _replayLog(List<Map<String, Object?>> log) async {
     for (final e in log) {
       final owner = e['w'];
@@ -336,12 +343,19 @@ class ConfirmStrip extends ChangeNotifier {
           final v = decodeFieldValue(e['v']);
           // A value that cannot be read back is asked, never the old one.
           fix(id, k, (e['lost'] == true || !v.ok) ? null : v.value);
+          await _prepareReplayed(id);
         case 'alt':
           final n = e['n'];
-          if (id is String && n is int) switchAlternative(id, n);
+          if (id is String && n is int) {
+            switchAlternative(id, n);
+            await _prepareReplayed(id);
+          }
         case 'split':
           final n = e['n'];
-          if (id is String && n is int) split(id, n);
+          if (id is String && n is int) {
+            split(id, n);
+            await _prepareReplayed(id);
+          }
         case 'conflict':
           final c = ConflictChoice.values
               .where((x) => x.name == e['c'])
