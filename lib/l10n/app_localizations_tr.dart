@@ -13873,6 +13873,76 @@ class AppLocalizationsTr extends AppLocalizations {
   String get mcpUnavailable => 'Bağlantı sunucusu henüz hazır değil.';
 
   @override
+  String get mcpApproveTitle => 'Erişim isteği';
+
+  @override
+  String mcpApproveWho(String client, String host) {
+    return '$client kayıtlarının bir özetini okumak istiyor. Yanıt $host adresine gider.';
+  }
+
+  @override
+  String get mcpPeriodLabel => 'Son';
+
+  @override
+  String get mcpApproveSample => 'Alacağı verinin örneği';
+
+  @override
+  String get mcpApproveSampleEmpty =>
+      'Bu dönemde bu alanlarda paylaşılacak bir şey yok.';
+
+  @override
+  String mcpApproveKinds(String kinds) {
+    return 'Gün gün gidecek olanlar: $kinds.';
+  }
+
+  @override
+  String get mcpApprovePatterns =>
+      'Bu dönemde aralarında bulunan örüntüler de gider.';
+
+  @override
+  String get mcpApproveSampleFailed =>
+      'Özet hazırlanamadı, bu yüzden şu an hiçbir şey paylaşılamaz.';
+
+  @override
+  String mcpApproveEnds(String client) {
+    return 'Erişim, $client onu aldıktan 15 dakika sonra, sen iptal edersen hemen biter.';
+  }
+
+  @override
+  String get mcpApproveHealthNote =>
+      'Apple Sağlık ya da Health Connect\'ten gelen veri hiçbir zaman paylaşılmaz.';
+
+  @override
+  String get mcpApproveIrreversible =>
+      'Uygulamanın daha önce okuduğu geri alınamaz.';
+
+  @override
+  String get mcpApproveAllow => 'İzin ver';
+
+  @override
+  String get mcpApproveDeny => 'Reddet';
+
+  @override
+  String mcpApproveDone(String client) {
+    return 'Erişim verildi. $client uygulamasına dönebilirsin.';
+  }
+
+  @override
+  String get mcpApproveRefused =>
+      'Bu istek yanıtlanamaz: gönderen uygulama tanınmıyor ya da bağlantı eksik.';
+
+  @override
+  String get mcpApproveConsent =>
+      'Önce gizlilik ayarlarında dış uygulamalara erişime izin ver.';
+
+  @override
+  String get mcpServerAddress => 'Yapay zekâ uygulaman için adres';
+
+  @override
+  String get mcpServerAddressHint =>
+      'Bu adresi yapay zekâ uygulamana ekle. Uygulama her seferinde onayını burada ister.';
+
+  @override
   String get aiReportEmailAction => 'E-postayla destek ekibine gönder';
 
   @override
@@ -17492,4 +17562,147 @@ class AppLocalizationsTr extends AppLocalizations {
   String crisisLinesCountry(String country) {
     return 'Bu numaralar telefonda ayarlı ülke içindir ($country). Başka bir yerdeysen oradaki acil numarayı ara.';
   }
+
+  @override
+  String get imageTextEntry => 'Fotoğraftan metin oku';
+
+  @override
+  String get imageTextTitle => 'Fotoğraftaki metin';
+
+  @override
+  String get imageTextIntro =>
+      'Fotoğraf bu telefonda okunur. Hiçbir yere gönderilmez ve bu ekrandan çıkınca silinir. Metni kendin gönderene kadar hiçbir şey kaydedilmez.';
+
+  @override
+  String get imageTextUnavailable =>
+      'Bu telefon fotoğraftaki metni henüz okuyamıyor. Metni yazarak girebilirsin.';
+
+  @override
+  String get imageTextFromGallery => 'Fotoğraf seç';
+
+  @override
+  String get imageTextFromCamera => 'Fotoğraf çek';
+
+  @override
+  String get imageTextCropHint =>
+      'Yalnız bir bölümü okumak için fotoğrafın üzerinde sürükle.';
+
+  @override
+  String get imageTextReadPart => 'Bu bölümü oku';
+
+  @override
+  String get imageTextWholePhoto => 'Tüm fotoğraf';
+
+  @override
+  String get imageTextNothingFound =>
+      'Burada metin bulunamadı. Başka bir bölümü ya da başka bir fotoğrafı dene.';
+
+  @override
+  String get imageTextFailed => 'Bu fotoğraf okunamadı. Başka bir tane dene.';
+
+  @override
+  String get imageTextCheckFigures =>
+      'İşaretli satırlara bak: okuma hataları en çok sayılarda olur. Her satırı düzeltebilirsin.';
+
+  @override
+  String get imageTextUse => 'Bu metni kullan';
+
+  @override
+  String get affordTitle => 'Bunu karşılayabilir miyim?';
+
+  @override
+  String get affordIntro =>
+      'Son üç tam ayın kendi para kayıtların, yazdığın fiyatın yanında. Bu bir finansal tavsiye değildir; kararı sen verirsin.';
+
+  @override
+  String get affordPriceLabel => 'Fiyat';
+
+  @override
+  String affordPriceLine(String price) {
+    return 'Yazdığın fiyat: $price';
+  }
+
+  @override
+  String get affordPriceInvalid => '120 ya da 120,50 gibi bir tutar yaz.';
+
+  @override
+  String get affordMoneyIn => 'Gelen para';
+
+  @override
+  String get affordMoneyOut => 'Giden para';
+
+  @override
+  String get affordNoRecords => 'kayıt yok';
+
+  @override
+  String get affordNothing =>
+      'Kayıtlarında son üç tam aya ait gösterilebilecek para kaydı yok ya da finans alanı kapalı.';
+
+  @override
+  String get weeklySupportTitle => 'Hafta hafta izlediklerin';
+
+  @override
+  String get weeklySupportIntro =>
+      'Seçtiğin her şey için son iki tam haftanın kendi kayıtların yan yana. Hedef yok, tavsiye yok; ne yapacağına sen karar verirsin.';
+
+  @override
+  String get weeklySupportNoneChosen =>
+      'Her hafta neyi izlemek istediğini seç.';
+
+  @override
+  String get weeklySupportNothing => 'Bu haftada gösterilecek kayıt yok.';
+
+  @override
+  String get weeklySupportChoose => 'Neyi izleyeceğini seç';
+
+  @override
+  String get experimentTitle => 'Kendi deneyin';
+
+  @override
+  String get experimentIntro =>
+      'Kaydettiğin bir şeyi ve ölçtüğün bir şeyi seç. Uygulama ilkinin olduğu günleri diğer günlerin yanına koyar; yalnız kendi kayıtlarından, bu telefonda.';
+
+  @override
+  String get experimentStart => 'Deney başlat';
+
+  @override
+  String get experimentConditionLabel => 'Olan günler';
+
+  @override
+  String get experimentOutcomeLabel => 'Bakılacak';
+
+  @override
+  String get experimentConsent =>
+      'Bugünden itibaren uygulama bu telefondaki sağlık kayıtlarını okur ve bu ikisini yan yana koyar. Hiçbir şey telefondan çıkmaz. Bu bir neden göstermez ve tıbbi tavsiye değildir. İstediğin an durdurabilirsin; o zaman deneyden hiçbir şey saklanmaz.';
+
+  @override
+  String get experimentAgree => 'Kabul ediyorum';
+
+  @override
+  String experimentDaysWith(String thing) {
+    return '$thing olan günler';
+  }
+
+  @override
+  String experimentDaysWithout(String thing) {
+    return '$thing olmayan günler';
+  }
+
+  @override
+  String get experimentNoCause =>
+      'Bu bir neden göstermez: yalnız kendi kayıtların yan yana.';
+
+  @override
+  String get experimentStop => 'Deneyi durdur';
+
+  @override
+  String get experimentTooEarly =>
+      'Başlangıçtan bu yana henüz tam bir gün geçmedi.';
+
+  @override
+  String get experimentNothing => 'Bu günler için gösterilecek kayıt yok.';
+
+  @override
+  String get decisionNotWhole =>
+      'Burada gösterilmiyor: bu kayıtlar kapalı ya da tamamı okunamıyor.';
 }

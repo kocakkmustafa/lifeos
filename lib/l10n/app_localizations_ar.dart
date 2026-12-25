@@ -13929,6 +13929,76 @@ class AppLocalizationsAr extends AppLocalizations {
   String get mcpUnavailable => 'خادم الاتصال ليس جاهزاً بعد.';
 
   @override
+  String get mcpApproveTitle => 'طلب وصول';
+
+  @override
+  String mcpApproveWho(String client, String host) {
+    return 'يطلب $client قراءة ملخص لسجلاتك. يذهب الرد إلى $host.';
+  }
+
+  @override
+  String get mcpPeriodLabel => 'بيانات آخر';
+
+  @override
+  String get mcpApproveSample => 'مثال لما سيحصل عليه';
+
+  @override
+  String get mcpApproveSampleEmpty =>
+      'لا يوجد شيء في هذه المجالات لهذه الفترة.';
+
+  @override
+  String mcpApproveKinds(String kinds) {
+    return 'ما يُشارَك يومًا بيوم: $kinds.';
+  }
+
+  @override
+  String get mcpApprovePatterns =>
+      'وكذلك الأنماط التي وُجدت بينها في هذه الفترة.';
+
+  @override
+  String get mcpApproveSampleFailed =>
+      'تعذّر إعداد الملخص، لذا لا يمكن مشاركة أي شيء الآن.';
+
+  @override
+  String mcpApproveEnds(String client) {
+    return 'ينتهي الوصول بعد 15 دقيقة من استلام $client له، وفورًا إذا ألغيته.';
+  }
+
+  @override
+  String get mcpApproveHealthNote =>
+      'لا تتم مشاركة بيانات Apple Health أو Health Connect أبدًا.';
+
+  @override
+  String get mcpApproveIrreversible =>
+      'لا يمكن استرجاع ما قرأه التطبيق بالفعل.';
+
+  @override
+  String get mcpApproveAllow => 'سماح';
+
+  @override
+  String get mcpApproveDeny => 'رفض';
+
+  @override
+  String mcpApproveDone(String client) {
+    return 'تم منح الوصول. يمكنك العودة إلى $client.';
+  }
+
+  @override
+  String get mcpApproveRefused =>
+      'لا يمكن الرد على هذا الطلب: التطبيق المرسل غير معروف أو الرابط غير مكتمل.';
+
+  @override
+  String get mcpApproveConsent =>
+      'اسمح أولًا بوصول التطبيقات الخارجية في إعدادات الخصوصية.';
+
+  @override
+  String get mcpServerAddress => 'عنوان لتطبيق الذكاء الاصطناعي';
+
+  @override
+  String get mcpServerAddressHint =>
+      'أضف هذا العنوان في تطبيق الذكاء الاصطناعي. سيطلب موافقتك هنا في كل مرة.';
+
+  @override
   String get aiReportEmailAction => 'أرسل إلى الدعم بالبريد';
 
   @override
@@ -17582,4 +17652,144 @@ class AppLocalizationsAr extends AppLocalizations {
   String crisisLinesCountry(String country) {
     return 'هذه الأرقام للبلد المضبوط على هذا الهاتف ($country). إذا كنت في مكان آخر، فاتصل برقم الطوارئ المحلي هناك.';
   }
+
+  @override
+  String get imageTextEntry => 'قراءة النص من صورة';
+
+  @override
+  String get imageTextTitle => 'النص من صورة';
+
+  @override
+  String get imageTextIntro =>
+      'تُقرأ الصورة على هذا الهاتف. لا تُرسل إلى أي مكان وتُحذف عند مغادرة هذه الشاشة. لا يُحفظ شيء حتى ترسل النص بنفسك.';
+
+  @override
+  String get imageTextUnavailable =>
+      'لا يستطيع هذا الهاتف قراءة النص من صورة بعد. يمكنك كتابة النص بدلًا من ذلك.';
+
+  @override
+  String get imageTextFromGallery => 'اختيار صورة';
+
+  @override
+  String get imageTextFromCamera => 'التقاط صورة';
+
+  @override
+  String get imageTextCropHint => 'اسحب فوق الصورة لقراءة جزء واحد فقط.';
+
+  @override
+  String get imageTextReadPart => 'قراءة هذا الجزء';
+
+  @override
+  String get imageTextWholePhoto => 'الصورة كاملة';
+
+  @override
+  String get imageTextNothingFound =>
+      'لم يُعثر على نص هنا. جرّب جزءًا آخر أو صورة أخرى.';
+
+  @override
+  String get imageTextFailed => 'تعذّرت قراءة هذه الصورة. جرّب صورة أخرى.';
+
+  @override
+  String get imageTextCheckFigures =>
+      'راجع الأسطر المعلَّمة: أخطاء القراءة تكون غالبًا في الأرقام. يمكنك تصحيح كل سطر.';
+
+  @override
+  String get imageTextUse => 'استخدام هذا النص';
+
+  @override
+  String get affordTitle => 'هل أستطيع تحمّل هذا؟';
+
+  @override
+  String get affordIntro =>
+      'سجلاتك المالية لآخر ثلاثة أشهر كاملة بجانب السعر الذي تكتبه. هذه ليست نصيحة مالية؛ القرار لك.';
+
+  @override
+  String get affordPriceLabel => 'السعر';
+
+  @override
+  String affordPriceLine(String price) {
+    return 'السعر الذي كتبته: $price';
+  }
+
+  @override
+  String get affordPriceInvalid => 'اكتب مبلغًا، مثل 120 أو 120.50.';
+
+  @override
+  String get affordMoneyIn => 'الوارد';
+
+  @override
+  String get affordMoneyOut => 'الصادر';
+
+  @override
+  String get affordNoRecords => 'لا سجلات';
+
+  @override
+  String get affordNothing =>
+      'لا توجد في سجلاتك قيود مالية لآخر ثلاثة أشهر كاملة يمكن عرضها، أو أن مجال المال متوقف.';
+
+  @override
+  String get weeklySupportTitle => 'ما تتابعه أسبوعًا بأسبوع';
+
+  @override
+  String get weeklySupportIntro =>
+      'لكل ما اخترته، سجلاتك لآخر أسبوعين كاملين جنبًا إلى جنب. لا أهداف ولا نصائح؛ أنت تقرّر ما تفعله.';
+
+  @override
+  String get weeklySupportNoneChosen => 'اختر ما تريد متابعته كل أسبوع.';
+
+  @override
+  String get weeklySupportNothing => 'لا سجلات يمكن عرضها في هذا الأسبوع.';
+
+  @override
+  String get weeklySupportChoose => 'اختر ما تتابعه';
+
+  @override
+  String get experimentTitle => 'تجربتك الشخصية';
+
+  @override
+  String get experimentIntro =>
+      'اختر شيئًا تسجّله وشيئًا تقيسه. يضع التطبيق أيام وجود الأول بجانب الأيام الأخرى، من سجلاتك فقط وعلى هذا الهاتف.';
+
+  @override
+  String get experimentStart => 'ابدأ تجربة';
+
+  @override
+  String get experimentConditionLabel => 'الأيام التي فيها';
+
+  @override
+  String get experimentOutcomeLabel => 'انظر إلى';
+
+  @override
+  String get experimentConsent =>
+      'من اليوم يقرأ التطبيق سجلاتك الصحية على هذا الهاتف ليضع هذين الأمرين جنبًا إلى جنب. لا يغادر شيء الهاتف. هذا لا يُظهر سببًا، وليس نصيحة طبية. يمكنك الإيقاف في أي وقت، ولا يُحفظ شيء من التجربة.';
+
+  @override
+  String get experimentAgree => 'أوافق';
+
+  @override
+  String experimentDaysWith(String thing) {
+    return 'أيام فيها $thing';
+  }
+
+  @override
+  String experimentDaysWithout(String thing) {
+    return 'أيام بدون $thing';
+  }
+
+  @override
+  String get experimentNoCause =>
+      'هذا لا يُظهر سببًا: إنه سجلاتك فقط جنبًا إلى جنب.';
+
+  @override
+  String get experimentStop => 'أوقف التجربة';
+
+  @override
+  String get experimentTooEarly => 'لم يمرّ يوم كامل بعد منذ البداية.';
+
+  @override
+  String get experimentNothing => 'لا سجلات يمكن عرضها لهذه الأيام.';
+
+  @override
+  String get decisionNotWhole =>
+      'لا يُعرض شيء هنا: هذه السجلات متوقفة أو لا يمكن قراءتها كاملة.';
 }

@@ -6840,6 +6840,55 @@
     }
   },
   "mcpUnavailable": "The connection server is not ready yet.",
+  "mcpApproveTitle": "Access request",
+  "mcpApproveWho": "{client} asks to read a summary of your records. The answer goes to {host}.",
+  "@mcpApproveWho": {
+    "placeholders": {
+      "client": {
+        "type": "String"
+      },
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "mcpPeriodLabel": "Data from the last",
+  "mcpApproveSample": "Sample of what it gets",
+  "mcpApproveSampleEmpty": "Nothing in these areas for this period.",
+  "mcpApproveKinds": "What goes, day by day: {kinds}.",
+  "@mcpApproveKinds": {
+    "placeholders": {
+      "kinds": {
+        "type": "String"
+      }
+    }
+  },
+  "mcpApprovePatterns": "Also the patterns found between them in this period.",
+  "mcpApproveSampleFailed": "The summary could not be made, so nothing can be shared now.",
+  "mcpApproveEnds": "The access ends 15 minutes after {client} picks it up, and at once when you revoke it.",
+  "@mcpApproveEnds": {
+    "placeholders": {
+      "client": {
+        "type": "String"
+      }
+    }
+  },
+  "mcpApproveHealthNote": "Data from Apple Health or Health Connect is never shared.",
+  "mcpApproveIrreversible": "What the app has already read cannot be taken back.",
+  "mcpApproveAllow": "Allow",
+  "mcpApproveDeny": "Deny",
+  "mcpApproveDone": "Access given. You can go back to {client}.",
+  "@mcpApproveDone": {
+    "placeholders": {
+      "client": {
+        "type": "String"
+      }
+    }
+  },
+  "mcpApproveRefused": "This request cannot be answered: the app that sent it is not known, or the link is incomplete.",
+  "mcpApproveConsent": "First allow access for outside apps in your privacy settings.",
+  "mcpServerAddress": "Address for your AI app",
+  "mcpServerAddressHint": "Add this address in your AI app. It then asks here for your approval each time.",
   "aiReportEmailAction": "Send to support by email",
   "aiReportIncludeAnswer": "Include the answer text",
   "aiReportEmailSubject": "LifeOS AI answer report",
@@ -9183,5 +9232,87 @@
         "type": "String"
       }
     }
-  }
+  },
+  "imageTextEntry": "Read text from a photo",
+  "@imageTextEntry": {"description": "Journal entry screen: button that opens reading the text of a photo."},
+  "imageTextTitle": "Text from a photo",
+  "@imageTextTitle": {"description": "Title of the screen that reads the text of a photo."},
+  "imageTextIntro": "The photo is read on this phone. It is not sent anywhere and is deleted when you leave this screen. Nothing is saved until you send the text yourself.",
+  "@imageTextIntro": {"description": "Text-from-photo screen: how the photo is treated."},
+  "imageTextUnavailable": "This phone cannot read text from a photo yet. You can type the text instead.",
+  "@imageTextUnavailable": {"description": "Text-from-photo screen: this phone cannot read text on the device."},
+  "imageTextFromGallery": "Choose a photo",
+  "@imageTextFromGallery": {"description": "Text-from-photo screen: choose a photo from the library."},
+  "imageTextFromCamera": "Take a photo",
+  "@imageTextFromCamera": {"description": "Text-from-photo screen: take a photo with the camera."},
+  "imageTextCropHint": "Drag over the photo to read only one part.",
+  "@imageTextCropHint": {"description": "Text-from-photo screen: how to read only a part of the photo."},
+  "imageTextReadPart": "Read this part",
+  "@imageTextReadPart": {"description": "Text-from-photo screen: read only the marked part."},
+  "imageTextWholePhoto": "Whole photo",
+  "@imageTextWholePhoto": {"description": "Text-from-photo screen: read the whole photo again."},
+  "imageTextNothingFound": "No text was found here. Try another part or another photo.",
+  "@imageTextNothingFound": {"description": "Text-from-photo screen: no text was found."},
+  "imageTextFailed": "This photo could not be read. Try another one.",
+  "@imageTextFailed": {"description": "Text-from-photo screen: the photo could not be read."},
+  "imageTextCheckFigures": "Check the marked lines: reading mistakes are most often in numbers. You can correct every line.",
+  "@imageTextCheckFigures": {"description": "Text-from-photo screen: numbers are marked for checking."},
+  "imageTextUse": "Use this text",
+  "@imageTextUse": {"description": "Text-from-photo screen: put the corrected text into the entry field."},
+  "affordTitle": "Can I afford this?",
+  "@affordTitle": {"description": "L2-224b: title of the 'can I afford this' card on the freedom screen."},
+  "affordIntro": "Your own money records of the last three full months, beside the price you type. This is not financial advice; you decide.",
+  "@affordIntro": {"description": "L2-224b: what the card shows; no advice, the person decides."},
+  "affordPriceLabel": "Price",
+  "@affordPriceLabel": {"description": "L2-224b: label of the price field."},
+  "affordPriceLine": "The price you typed: {price}",
+  "@affordPriceLine": {"description": "L2-224b: the price the person typed, shown back.", "placeholders": {"price": {"type": "String"}}},
+  "affordPriceInvalid": "Type an amount, like 120 or 120.50.",
+  "@affordPriceInvalid": {"description": "L2-224b: the typed price is not an amount."},
+  "affordMoneyIn": "Money in",
+  "@affordMoneyIn": {"description": "L2-224b: money that came in during a month."},
+  "affordMoneyOut": "Money out",
+  "@affordMoneyOut": {"description": "L2-224b: money that went out during a month."},
+  "affordNoRecords": "no records",
+  "@affordNoRecords": {"description": "L2-224b: a month holds no records of this kind."},
+  "affordNothing": "Your records hold no money entries of the last three full months that can be shown, or the finance area is off.",
+  "@affordNothing": {"description": "L2-224b: nothing of the last months can be shown (no money records, or the finance area is off)."},
+  "weeklySupportTitle": "What you watch, week by week",
+  "@weeklySupportTitle": {"description": "L2-224d: title of the weekly support card for the goals the person chose."},
+  "weeklySupportIntro": "For each thing you chose, your own records of the last two full weeks side by side. No targets, no advice; you decide what to do.",
+  "@weeklySupportIntro": {"description": "L2-224d: what the weekly support card shows; no target, no advice."},
+  "weeklySupportNoneChosen": "Choose what you want to watch each week.",
+  "@weeklySupportNoneChosen": {"description": "L2-224d: nothing chosen yet."},
+  "weeklySupportNothing": "No records to show in this week.",
+  "@weeklySupportNothing": {"description": "L2-224d: a week holds no records of this goal that can be shown."},
+  "weeklySupportChoose": "Choose what to watch",
+  "@weeklySupportChoose": {"description": "L2-224d: button and dialog title to choose what to watch."},
+  "experimentTitle": "Your own experiment",
+  "@experimentTitle": {"description": "L2-224a: title of the personal experiment card on the insights screen."},
+  "experimentIntro": "Pick something you record and something you measure. The app puts the days with the first beside the other days, from your own records only, on this phone.",
+  "@experimentIntro": {"description": "L2-224a: what an experiment does, before it is started."},
+  "experimentStart": "Start an experiment",
+  "@experimentStart": {"description": "L2-224a: button and dialog title to start an experiment."},
+  "experimentConditionLabel": "Days with",
+  "@experimentConditionLabel": {"description": "L2-224a: the thing the person records; days with it are compared with days without."},
+  "experimentOutcomeLabel": "Look at",
+  "@experimentOutcomeLabel": {"description": "L2-224a: the thing the person measures and looks at on both kinds of days."},
+  "experimentConsent": "From today the app reads your health records on this phone to put these two side by side. Nothing leaves the phone. This does not show a cause and is not medical advice. You can stop at any time; nothing of the experiment is kept then.",
+  "@experimentConsent": {"description": "L2-224a: what the person agrees to before the experiment starts."},
+  "experimentAgree": "I agree",
+  "@experimentAgree": {"description": "L2-224a: the person's consent box in the start dialog."},
+  "experimentDaysWith": "Days with {thing}",
+  "@experimentDaysWith": {"description": "L2-224a: heading of the days that hold a record of the thing.", "placeholders": {"thing": {"type": "String"}}},
+  "experimentDaysWithout": "Days without {thing}",
+  "@experimentDaysWithout": {"description": "L2-224a: heading of the days that hold no record of the thing.", "placeholders": {"thing": {"type": "String"}}},
+  "experimentNoCause": "This does not show a cause: it is only your records side by side.",
+  "@experimentNoCause": {"description": "L2-224a: shown under every experiment result."},
+  "experimentStop": "Stop the experiment",
+  "@experimentStop": {"description": "L2-224a: button that stops the experiment and keeps nothing of it."},
+  "experimentTooEarly": "No full day has passed since the start yet.",
+  "@experimentTooEarly": {"description": "L2-224a: no full day has passed since the start of the experiment."},
+  "experimentNothing": "No records to show for these days.",
+  "@experimentNothing": {"description": "L2-224a: one side of the experiment holds no records of the outcome that can be shown."},
+  "decisionNotWhole": "Not shown here: these records are switched off or cannot be read whole.",
+  "@decisionNotWhole": {"description": "L2-224: the records of these days are off or cannot be read whole, so no figure is shown (never said as 'no records')."}
 }

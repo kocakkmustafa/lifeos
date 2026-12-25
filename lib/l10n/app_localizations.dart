@@ -24699,6 +24699,114 @@ abstract class AppLocalizations {
   /// **'The connection server is not ready yet.'**
   String get mcpUnavailable;
 
+  /// No description provided for @mcpApproveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Access request'**
+  String get mcpApproveTitle;
+
+  /// No description provided for @mcpApproveWho.
+  ///
+  /// In en, this message translates to:
+  /// **'{client} asks to read a summary of your records. The answer goes to {host}.'**
+  String mcpApproveWho(String client, String host);
+
+  /// No description provided for @mcpPeriodLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Data from the last'**
+  String get mcpPeriodLabel;
+
+  /// No description provided for @mcpApproveSample.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample of what it gets'**
+  String get mcpApproveSample;
+
+  /// No description provided for @mcpApproveSampleEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing in these areas for this period.'**
+  String get mcpApproveSampleEmpty;
+
+  /// No description provided for @mcpApproveKinds.
+  ///
+  /// In en, this message translates to:
+  /// **'What goes, day by day: {kinds}.'**
+  String mcpApproveKinds(String kinds);
+
+  /// No description provided for @mcpApprovePatterns.
+  ///
+  /// In en, this message translates to:
+  /// **'Also the patterns found between them in this period.'**
+  String get mcpApprovePatterns;
+
+  /// No description provided for @mcpApproveSampleFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The summary could not be made, so nothing can be shared now.'**
+  String get mcpApproveSampleFailed;
+
+  /// No description provided for @mcpApproveEnds.
+  ///
+  /// In en, this message translates to:
+  /// **'The access ends 15 minutes after {client} picks it up, and at once when you revoke it.'**
+  String mcpApproveEnds(String client);
+
+  /// No description provided for @mcpApproveHealthNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Data from Apple Health or Health Connect is never shared.'**
+  String get mcpApproveHealthNote;
+
+  /// No description provided for @mcpApproveIrreversible.
+  ///
+  /// In en, this message translates to:
+  /// **'What the app has already read cannot be taken back.'**
+  String get mcpApproveIrreversible;
+
+  /// No description provided for @mcpApproveAllow.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow'**
+  String get mcpApproveAllow;
+
+  /// No description provided for @mcpApproveDeny.
+  ///
+  /// In en, this message translates to:
+  /// **'Deny'**
+  String get mcpApproveDeny;
+
+  /// No description provided for @mcpApproveDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Access given. You can go back to {client}.'**
+  String mcpApproveDone(String client);
+
+  /// No description provided for @mcpApproveRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'This request cannot be answered: the app that sent it is not known, or the link is incomplete.'**
+  String get mcpApproveRefused;
+
+  /// No description provided for @mcpApproveConsent.
+  ///
+  /// In en, this message translates to:
+  /// **'First allow access for outside apps in your privacy settings.'**
+  String get mcpApproveConsent;
+
+  /// No description provided for @mcpServerAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Address for your AI app'**
+  String get mcpServerAddress;
+
+  /// No description provided for @mcpServerAddressHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add this address in your AI app. It then asks here for your approval each time.'**
+  String get mcpServerAddressHint;
+
   /// No description provided for @aiReportEmailAction.
   ///
   /// In en, this message translates to:
@@ -30626,6 +30734,252 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'These numbers are for the country set on this phone ({country}). If you are somewhere else, call the local emergency number there.'**
   String crisisLinesCountry(String country);
+
+  /// Journal entry screen: button that opens reading the text of a photo.
+  ///
+  /// In en, this message translates to:
+  /// **'Read text from a photo'**
+  String get imageTextEntry;
+
+  /// Title of the screen that reads the text of a photo.
+  ///
+  /// In en, this message translates to:
+  /// **'Text from a photo'**
+  String get imageTextTitle;
+
+  /// Text-from-photo screen: how the photo is treated.
+  ///
+  /// In en, this message translates to:
+  /// **'The photo is read on this phone. It is not sent anywhere and is deleted when you leave this screen. Nothing is saved until you send the text yourself.'**
+  String get imageTextIntro;
+
+  /// Text-from-photo screen: this phone cannot read text on the device.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone cannot read text from a photo yet. You can type the text instead.'**
+  String get imageTextUnavailable;
+
+  /// Text-from-photo screen: choose a photo from the library.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a photo'**
+  String get imageTextFromGallery;
+
+  /// Text-from-photo screen: take a photo with the camera.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a photo'**
+  String get imageTextFromCamera;
+
+  /// Text-from-photo screen: how to read only a part of the photo.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag over the photo to read only one part.'**
+  String get imageTextCropHint;
+
+  /// Text-from-photo screen: read only the marked part.
+  ///
+  /// In en, this message translates to:
+  /// **'Read this part'**
+  String get imageTextReadPart;
+
+  /// Text-from-photo screen: read the whole photo again.
+  ///
+  /// In en, this message translates to:
+  /// **'Whole photo'**
+  String get imageTextWholePhoto;
+
+  /// Text-from-photo screen: no text was found.
+  ///
+  /// In en, this message translates to:
+  /// **'No text was found here. Try another part or another photo.'**
+  String get imageTextNothingFound;
+
+  /// Text-from-photo screen: the photo could not be read.
+  ///
+  /// In en, this message translates to:
+  /// **'This photo could not be read. Try another one.'**
+  String get imageTextFailed;
+
+  /// Text-from-photo screen: numbers are marked for checking.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the marked lines: reading mistakes are most often in numbers. You can correct every line.'**
+  String get imageTextCheckFigures;
+
+  /// Text-from-photo screen: put the corrected text into the entry field.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this text'**
+  String get imageTextUse;
+
+  /// L2-224b: title of the 'can I afford this' card on the freedom screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Can I afford this?'**
+  String get affordTitle;
+
+  /// L2-224b: what the card shows; no advice, the person decides.
+  ///
+  /// In en, this message translates to:
+  /// **'Your own money records of the last three full months, beside the price you type. This is not financial advice; you decide.'**
+  String get affordIntro;
+
+  /// L2-224b: label of the price field.
+  ///
+  /// In en, this message translates to:
+  /// **'Price'**
+  String get affordPriceLabel;
+
+  /// L2-224b: the price the person typed, shown back.
+  ///
+  /// In en, this message translates to:
+  /// **'The price you typed: {price}'**
+  String affordPriceLine(String price);
+
+  /// L2-224b: the typed price is not an amount.
+  ///
+  /// In en, this message translates to:
+  /// **'Type an amount, like 120 or 120.50.'**
+  String get affordPriceInvalid;
+
+  /// L2-224b: money that came in during a month.
+  ///
+  /// In en, this message translates to:
+  /// **'Money in'**
+  String get affordMoneyIn;
+
+  /// L2-224b: money that went out during a month.
+  ///
+  /// In en, this message translates to:
+  /// **'Money out'**
+  String get affordMoneyOut;
+
+  /// L2-224b: a month holds no records of this kind.
+  ///
+  /// In en, this message translates to:
+  /// **'no records'**
+  String get affordNoRecords;
+
+  /// L2-224b: nothing of the last months can be shown (no money records, or the finance area is off).
+  ///
+  /// In en, this message translates to:
+  /// **'Your records hold no money entries of the last three full months that can be shown, or the finance area is off.'**
+  String get affordNothing;
+
+  /// L2-224d: title of the weekly support card for the goals the person chose.
+  ///
+  /// In en, this message translates to:
+  /// **'What you watch, week by week'**
+  String get weeklySupportTitle;
+
+  /// L2-224d: what the weekly support card shows; no target, no advice.
+  ///
+  /// In en, this message translates to:
+  /// **'For each thing you chose, your own records of the last two full weeks side by side. No targets, no advice; you decide what to do.'**
+  String get weeklySupportIntro;
+
+  /// L2-224d: nothing chosen yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose what you want to watch each week.'**
+  String get weeklySupportNoneChosen;
+
+  /// L2-224d: a week holds no records of this goal that can be shown.
+  ///
+  /// In en, this message translates to:
+  /// **'No records to show in this week.'**
+  String get weeklySupportNothing;
+
+  /// L2-224d: button and dialog title to choose what to watch.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose what to watch'**
+  String get weeklySupportChoose;
+
+  /// L2-224a: title of the personal experiment card on the insights screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Your own experiment'**
+  String get experimentTitle;
+
+  /// L2-224a: what an experiment does, before it is started.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick something you record and something you measure. The app puts the days with the first beside the other days, from your own records only, on this phone.'**
+  String get experimentIntro;
+
+  /// L2-224a: button and dialog title to start an experiment.
+  ///
+  /// In en, this message translates to:
+  /// **'Start an experiment'**
+  String get experimentStart;
+
+  /// L2-224a: the thing the person records; days with it are compared with days without.
+  ///
+  /// In en, this message translates to:
+  /// **'Days with'**
+  String get experimentConditionLabel;
+
+  /// L2-224a: the thing the person measures and looks at on both kinds of days.
+  ///
+  /// In en, this message translates to:
+  /// **'Look at'**
+  String get experimentOutcomeLabel;
+
+  /// L2-224a: what the person agrees to before the experiment starts.
+  ///
+  /// In en, this message translates to:
+  /// **'From today the app reads your health records on this phone to put these two side by side. Nothing leaves the phone. This does not show a cause and is not medical advice. You can stop at any time; nothing of the experiment is kept then.'**
+  String get experimentConsent;
+
+  /// L2-224a: the person's consent box in the start dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'I agree'**
+  String get experimentAgree;
+
+  /// L2-224a: heading of the days that hold a record of the thing.
+  ///
+  /// In en, this message translates to:
+  /// **'Days with {thing}'**
+  String experimentDaysWith(String thing);
+
+  /// L2-224a: heading of the days that hold no record of the thing.
+  ///
+  /// In en, this message translates to:
+  /// **'Days without {thing}'**
+  String experimentDaysWithout(String thing);
+
+  /// L2-224a: shown under every experiment result.
+  ///
+  /// In en, this message translates to:
+  /// **'This does not show a cause: it is only your records side by side.'**
+  String get experimentNoCause;
+
+  /// L2-224a: button that stops the experiment and keeps nothing of it.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop the experiment'**
+  String get experimentStop;
+
+  /// L2-224a: no full day has passed since the start of the experiment.
+  ///
+  /// In en, this message translates to:
+  /// **'No full day has passed since the start yet.'**
+  String get experimentTooEarly;
+
+  /// L2-224a: one side of the experiment holds no records of the outcome that can be shown.
+  ///
+  /// In en, this message translates to:
+  /// **'No records to show for these days.'**
+  String get experimentNothing;
+
+  /// L2-224: the records of these days are off or cannot be read whole, so no figure is shown (never said as 'no records').
+  ///
+  /// In en, this message translates to:
+  /// **'Not shown here: these records are switched off or cannot be read whole.'**
+  String get decisionNotWhole;
 }
 
 class _AppLocalizationsDelegate

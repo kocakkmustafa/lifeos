@@ -14052,6 +14052,76 @@ class AppLocalizationsDe extends AppLocalizations {
   String get mcpUnavailable => 'Der Verbindungsserver ist noch nicht bereit.';
 
   @override
+  String get mcpApproveTitle => 'Zugriffsanfrage';
+
+  @override
+  String mcpApproveWho(String client, String host) {
+    return '$client möchte eine Zusammenfassung deiner Einträge lesen. Die Antwort geht an $host.';
+  }
+
+  @override
+  String get mcpPeriodLabel => 'Daten der letzten';
+
+  @override
+  String get mcpApproveSample => 'Beispiel dessen, was es erhält';
+
+  @override
+  String get mcpApproveSampleEmpty =>
+      'In diesen Bereichen gibt es für diesen Zeitraum nichts.';
+
+  @override
+  String mcpApproveKinds(String kinds) {
+    return 'Was Tag für Tag geteilt wird: $kinds.';
+  }
+
+  @override
+  String get mcpApprovePatterns =>
+      'Dazu die Muster, die in diesem Zeitraum zwischen ihnen gefunden wurden.';
+
+  @override
+  String get mcpApproveSampleFailed =>
+      'Die Zusammenfassung konnte nicht erstellt werden, daher kann jetzt nichts geteilt werden.';
+
+  @override
+  String mcpApproveEnds(String client) {
+    return 'Der Zugriff endet 15 Minuten, nachdem $client ihn abgeholt hat, und sofort, wenn du ihn widerrufst.';
+  }
+
+  @override
+  String get mcpApproveHealthNote =>
+      'Daten aus Apple Health oder Health Connect werden nie geteilt.';
+
+  @override
+  String get mcpApproveIrreversible =>
+      'Was die App bereits gelesen hat, lässt sich nicht zurücknehmen.';
+
+  @override
+  String get mcpApproveAllow => 'Erlauben';
+
+  @override
+  String get mcpApproveDeny => 'Ablehnen';
+
+  @override
+  String mcpApproveDone(String client) {
+    return 'Zugriff erteilt. Du kannst zu $client zurückkehren.';
+  }
+
+  @override
+  String get mcpApproveRefused =>
+      'Diese Anfrage kann nicht beantwortet werden: Die sendende App ist unbekannt oder der Link ist unvollständig.';
+
+  @override
+  String get mcpApproveConsent =>
+      'Erlaube zuerst in deinen Datenschutzeinstellungen den Zugriff für externe Apps.';
+
+  @override
+  String get mcpServerAddress => 'Adresse für deine KI-App';
+
+  @override
+  String get mcpServerAddressHint =>
+      'Füge diese Adresse in deiner KI-App hinzu. Sie bittet dann jedes Mal hier um deine Zustimmung.';
+
+  @override
   String get aiReportEmailAction => 'Per E-Mail an den Support senden';
 
   @override
@@ -17710,4 +17780,150 @@ class AppLocalizationsDe extends AppLocalizations {
   String crisisLinesCountry(String country) {
     return 'Diese Nummern gelten für das auf diesem Telefon eingestellte Land ($country). Wenn du woanders bist, ruf die dortige Notrufnummer an.';
   }
+
+  @override
+  String get imageTextEntry => 'Text aus einem Foto lesen';
+
+  @override
+  String get imageTextTitle => 'Text aus einem Foto';
+
+  @override
+  String get imageTextIntro =>
+      'Das Foto wird auf diesem Telefon gelesen. Es wird nirgendwohin gesendet und gelöscht, wenn du diesen Bildschirm verlässt. Nichts wird gespeichert, bis du den Text selbst sendest.';
+
+  @override
+  String get imageTextUnavailable =>
+      'Dieses Telefon kann noch keinen Text aus einem Foto lesen. Du kannst den Text stattdessen eintippen.';
+
+  @override
+  String get imageTextFromGallery => 'Foto auswählen';
+
+  @override
+  String get imageTextFromCamera => 'Foto aufnehmen';
+
+  @override
+  String get imageTextCropHint =>
+      'Zieh über das Foto, um nur einen Teil zu lesen.';
+
+  @override
+  String get imageTextReadPart => 'Diesen Teil lesen';
+
+  @override
+  String get imageTextWholePhoto => 'Ganzes Foto';
+
+  @override
+  String get imageTextNothingFound =>
+      'Hier wurde kein Text gefunden. Versuch einen anderen Teil oder ein anderes Foto.';
+
+  @override
+  String get imageTextFailed =>
+      'Dieses Foto konnte nicht gelesen werden. Versuch ein anderes.';
+
+  @override
+  String get imageTextCheckFigures =>
+      'Prüfe die markierten Zeilen: Lesefehler stecken meist in Zahlen. Du kannst jede Zeile korrigieren.';
+
+  @override
+  String get imageTextUse => 'Diesen Text verwenden';
+
+  @override
+  String get affordTitle => 'Kann ich mir das leisten?';
+
+  @override
+  String get affordIntro =>
+      'Deine eigenen Geldeinträge der letzten drei vollen Monate neben dem Preis, den du eingibst. Das ist keine Finanzberatung; du entscheidest.';
+
+  @override
+  String get affordPriceLabel => 'Preis';
+
+  @override
+  String affordPriceLine(String price) {
+    return 'Dein eingegebener Preis: $price';
+  }
+
+  @override
+  String get affordPriceInvalid =>
+      'Gib einen Betrag ein, etwa 120 oder 120,50.';
+
+  @override
+  String get affordMoneyIn => 'Eingänge';
+
+  @override
+  String get affordMoneyOut => 'Ausgaben';
+
+  @override
+  String get affordNoRecords => 'keine Einträge';
+
+  @override
+  String get affordNothing =>
+      'Deine Einträge enthalten keine zeigbaren Geldeinträge der letzten drei vollen Monate, oder der Bereich Finanzen ist aus.';
+
+  @override
+  String get weeklySupportTitle => 'Was du Woche für Woche beobachtest';
+
+  @override
+  String get weeklySupportIntro =>
+      'Für alles, was du gewählt hast, deine eigenen Einträge der letzten zwei vollen Wochen nebeneinander. Keine Vorgaben, keine Ratschläge; du entscheidest, was du tust.';
+
+  @override
+  String get weeklySupportNoneChosen =>
+      'Wähle, was du jede Woche beobachten möchtest.';
+
+  @override
+  String get weeklySupportNothing =>
+      'In dieser Woche keine zeigbaren Einträge.';
+
+  @override
+  String get weeklySupportChoose => 'Auswahl ändern';
+
+  @override
+  String get experimentTitle => 'Dein persönliches Experiment';
+
+  @override
+  String get experimentIntro =>
+      'Wähle etwas, das du einträgst, und etwas, das du misst. Die App stellt die Tage mit dem Ersten neben die anderen Tage, nur aus deinen Einträgen und nur auf diesem Telefon.';
+
+  @override
+  String get experimentStart => 'Experiment starten';
+
+  @override
+  String get experimentConditionLabel => 'Tage mit';
+
+  @override
+  String get experimentOutcomeLabel => 'Ansehen';
+
+  @override
+  String get experimentConsent =>
+      'Ab heute liest die App deine Gesundheitseinträge auf diesem Telefon, um diese beiden nebeneinanderzustellen. Nichts verlässt das Telefon. Das zeigt keine Ursache und ist kein medizinischer Rat. Du kannst jederzeit aufhören; dann bleibt vom Experiment nichts gespeichert.';
+
+  @override
+  String get experimentAgree => 'Ich stimme zu';
+
+  @override
+  String experimentDaysWith(String thing) {
+    return 'Tage mit $thing';
+  }
+
+  @override
+  String experimentDaysWithout(String thing) {
+    return 'Tage ohne $thing';
+  }
+
+  @override
+  String get experimentNoCause =>
+      'Das zeigt keine Ursache: nur deine Einträge nebeneinander.';
+
+  @override
+  String get experimentStop => 'Experiment beenden';
+
+  @override
+  String get experimentTooEarly =>
+      'Seit dem Start ist noch kein voller Tag vergangen.';
+
+  @override
+  String get experimentNothing => 'Für diese Tage keine zeigbaren Einträge.';
+
+  @override
+  String get decisionNotWhole =>
+      'Hier nicht gezeigt: Diese Einträge sind ausgeschaltet oder nicht vollständig lesbar.';
 }

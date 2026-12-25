@@ -13391,6 +13391,68 @@ class AppLocalizationsZh extends AppLocalizations {
   String get mcpUnavailable => '连接服务器尚未就绪。';
 
   @override
+  String get mcpApproveTitle => '访问请求';
+
+  @override
+  String mcpApproveWho(String client, String host) {
+    return '$client 请求读取你的记录摘要。回复将发送到 $host。';
+  }
+
+  @override
+  String get mcpPeriodLabel => '数据范围：最近';
+
+  @override
+  String get mcpApproveSample => '它将收到的内容示例';
+
+  @override
+  String get mcpApproveSampleEmpty => '这段时间内这些领域没有内容。';
+
+  @override
+  String mcpApproveKinds(String kinds) {
+    return '按天分享的内容：$kinds。';
+  }
+
+  @override
+  String get mcpApprovePatterns => '以及这段时间内它们之间发现的规律。';
+
+  @override
+  String get mcpApproveSampleFailed => '无法生成摘要，因此现在无法分享任何内容。';
+
+  @override
+  String mcpApproveEnds(String client) {
+    return '$client 取走访问权 15 分钟后访问结束；你撤销时立即结束。';
+  }
+
+  @override
+  String get mcpApproveHealthNote => '来自 Apple 健康或 Health Connect 的数据绝不会被共享。';
+
+  @override
+  String get mcpApproveIrreversible => '应用已经读取的内容无法收回。';
+
+  @override
+  String get mcpApproveAllow => '允许';
+
+  @override
+  String get mcpApproveDeny => '拒绝';
+
+  @override
+  String mcpApproveDone(String client) {
+    return '已授予访问。你可以返回 $client。';
+  }
+
+  @override
+  String get mcpApproveRefused => '无法回应此请求：发送请求的应用未知，或链接不完整。';
+
+  @override
+  String get mcpApproveConsent => '请先在隐私设置中允许外部应用访问。';
+
+  @override
+  String get mcpServerAddress => 'AI 应用的地址';
+
+  @override
+  String get mcpServerAddressHint => '在你的 AI 应用中添加此地址。之后它每次都会在这里请求你的批准。';
+
+  @override
   String get aiReportEmailAction => '通过邮件发送给支持团队';
 
   @override
@@ -16825,6 +16887,139 @@ class AppLocalizationsZh extends AppLocalizations {
   String crisisLinesCountry(String country) {
     return '这些号码适用于此手机设置的国家或地区（$country）。如果你在其他地方，请拨打当地的紧急电话。';
   }
+
+  @override
+  String get imageTextEntry => '从照片读取文字';
+
+  @override
+  String get imageTextTitle => '照片中的文字';
+
+  @override
+  String get imageTextIntro =>
+      '照片在这台手机上读取，不会发送到任何地方，离开此页面时即被删除。在你亲自发送文字之前，不会保存任何内容。';
+
+  @override
+  String get imageTextUnavailable => '这台手机暂时无法读取照片中的文字。你可以直接输入文字。';
+
+  @override
+  String get imageTextFromGallery => '选择照片';
+
+  @override
+  String get imageTextFromCamera => '拍照';
+
+  @override
+  String get imageTextCropHint => '在照片上拖动，只读取其中一部分。';
+
+  @override
+  String get imageTextReadPart => '读取这部分';
+
+  @override
+  String get imageTextWholePhoto => '整张照片';
+
+  @override
+  String get imageTextNothingFound => '这里没有找到文字。试试其他部分或其他照片。';
+
+  @override
+  String get imageTextFailed => '无法读取这张照片。请换一张试试。';
+
+  @override
+  String get imageTextCheckFigures => '请检查标记的行：读取错误大多出现在数字上。每一行都可以修改。';
+
+  @override
+  String get imageTextUse => '使用这段文字';
+
+  @override
+  String get affordTitle => '我负担得起吗？';
+
+  @override
+  String get affordIntro => '你自己最近三个完整月份的资金记录，与你输入的价格并列显示。这不是理财建议，由你自己决定。';
+
+  @override
+  String get affordPriceLabel => '价格';
+
+  @override
+  String affordPriceLine(String price) {
+    return '你输入的价格：$price';
+  }
+
+  @override
+  String get affordPriceInvalid => '请输入金额，例如 120 或 120.50。';
+
+  @override
+  String get affordMoneyIn => '收入';
+
+  @override
+  String get affordMoneyOut => '支出';
+
+  @override
+  String get affordNoRecords => '无记录';
+
+  @override
+  String get affordNothing => '你的记录中没有最近三个完整月份可显示的资金记录，或者财务领域已关闭。';
+
+  @override
+  String get weeklySupportTitle => '你每周关注的内容';
+
+  @override
+  String get weeklySupportIntro =>
+      '你选择的每一项，都会并列显示你自己最近两个完整周的记录。没有目标，没有建议；怎么做由你决定。';
+
+  @override
+  String get weeklySupportNoneChosen => '选择你每周想关注的内容。';
+
+  @override
+  String get weeklySupportNothing => '这一周没有可显示的记录。';
+
+  @override
+  String get weeklySupportChoose => '选择关注内容';
+
+  @override
+  String get experimentTitle => '你自己的实验';
+
+  @override
+  String get experimentIntro =>
+      '选一项你记录的内容和一项你测量的内容。应用会把有前者的日子与其他日子并列显示，只用你自己的记录，只在这部手机上。';
+
+  @override
+  String get experimentStart => '开始实验';
+
+  @override
+  String get experimentConditionLabel => '有记录的日子';
+
+  @override
+  String get experimentOutcomeLabel => '查看';
+
+  @override
+  String get experimentConsent =>
+      '从今天起，应用会在这部手机上读取你的健康记录，把这两项并列显示。任何内容都不会离开手机。这并不说明原因，也不是医疗建议。你可以随时停止，停止后不会保留实验的任何内容。';
+
+  @override
+  String get experimentAgree => '我同意';
+
+  @override
+  String experimentDaysWith(String thing) {
+    return '有$thing的日子';
+  }
+
+  @override
+  String experimentDaysWithout(String thing) {
+    return '没有$thing的日子';
+  }
+
+  @override
+  String get experimentNoCause => '这并不说明原因：只是把你的记录并列在一起。';
+
+  @override
+  String get experimentStop => '停止实验';
+
+  @override
+  String get experimentTooEarly => '自开始以来还没有过完整的一天。';
+
+  @override
+  String get experimentNothing => '这些日子没有可显示的记录。';
+
+  @override
+  String get decisionNotWhole => '此处不显示：这些记录已关闭，或无法完整读取。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -30214,6 +30409,68 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get mcpUnavailable => '连接服务器尚未就绪。';
 
   @override
+  String get mcpApproveTitle => '访问请求';
+
+  @override
+  String mcpApproveWho(String client, String host) {
+    return '$client 请求读取你的记录摘要。回复将发送到 $host。';
+  }
+
+  @override
+  String get mcpPeriodLabel => '数据范围：最近';
+
+  @override
+  String get mcpApproveSample => '它将收到的内容示例';
+
+  @override
+  String get mcpApproveSampleEmpty => '这段时间内这些领域没有内容。';
+
+  @override
+  String mcpApproveKinds(String kinds) {
+    return '按天分享的内容：$kinds。';
+  }
+
+  @override
+  String get mcpApprovePatterns => '以及这段时间内它们之间发现的规律。';
+
+  @override
+  String get mcpApproveSampleFailed => '无法生成摘要，因此现在无法分享任何内容。';
+
+  @override
+  String mcpApproveEnds(String client) {
+    return '$client 取走访问权 15 分钟后访问结束；你撤销时立即结束。';
+  }
+
+  @override
+  String get mcpApproveHealthNote => '来自 Apple 健康或 Health Connect 的数据绝不会被共享。';
+
+  @override
+  String get mcpApproveIrreversible => '应用已经读取的内容无法收回。';
+
+  @override
+  String get mcpApproveAllow => '允许';
+
+  @override
+  String get mcpApproveDeny => '拒绝';
+
+  @override
+  String mcpApproveDone(String client) {
+    return '已授予访问。你可以返回 $client。';
+  }
+
+  @override
+  String get mcpApproveRefused => '无法回应此请求：发送请求的应用未知，或链接不完整。';
+
+  @override
+  String get mcpApproveConsent => '请先在隐私设置中允许外部应用访问。';
+
+  @override
+  String get mcpServerAddress => 'AI 应用的地址';
+
+  @override
+  String get mcpServerAddressHint => '在你的 AI 应用中添加此地址。之后它每次都会在这里请求你的批准。';
+
+  @override
   String get aiReportEmailAction => '通过邮件发送给支持团队';
 
   @override
@@ -33648,4 +33905,137 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String crisisLinesCountry(String country) {
     return '这些号码适用于此手机设置的国家或地区（$country）。如果你在其他地方，请拨打当地的紧急电话。';
   }
+
+  @override
+  String get imageTextEntry => '从照片读取文字';
+
+  @override
+  String get imageTextTitle => '照片中的文字';
+
+  @override
+  String get imageTextIntro =>
+      '照片在这台手机上读取，不会发送到任何地方，离开此页面时即被删除。在你亲自发送文字之前，不会保存任何内容。';
+
+  @override
+  String get imageTextUnavailable => '这台手机暂时无法读取照片中的文字。你可以直接输入文字。';
+
+  @override
+  String get imageTextFromGallery => '选择照片';
+
+  @override
+  String get imageTextFromCamera => '拍照';
+
+  @override
+  String get imageTextCropHint => '在照片上拖动，只读取其中一部分。';
+
+  @override
+  String get imageTextReadPart => '读取这部分';
+
+  @override
+  String get imageTextWholePhoto => '整张照片';
+
+  @override
+  String get imageTextNothingFound => '这里没有找到文字。试试其他部分或其他照片。';
+
+  @override
+  String get imageTextFailed => '无法读取这张照片。请换一张试试。';
+
+  @override
+  String get imageTextCheckFigures => '请检查标记的行：读取错误大多出现在数字上。每一行都可以修改。';
+
+  @override
+  String get imageTextUse => '使用这段文字';
+
+  @override
+  String get affordTitle => '我负担得起吗？';
+
+  @override
+  String get affordIntro => '你自己最近三个完整月份的资金记录，与你输入的价格并列显示。这不是理财建议，由你自己决定。';
+
+  @override
+  String get affordPriceLabel => '价格';
+
+  @override
+  String affordPriceLine(String price) {
+    return '你输入的价格：$price';
+  }
+
+  @override
+  String get affordPriceInvalid => '请输入金额，例如 120 或 120.50。';
+
+  @override
+  String get affordMoneyIn => '收入';
+
+  @override
+  String get affordMoneyOut => '支出';
+
+  @override
+  String get affordNoRecords => '无记录';
+
+  @override
+  String get affordNothing => '你的记录中没有最近三个完整月份可显示的资金记录，或者财务领域已关闭。';
+
+  @override
+  String get weeklySupportTitle => '你每周关注的内容';
+
+  @override
+  String get weeklySupportIntro =>
+      '你选择的每一项，都会并列显示你自己最近两个完整周的记录。没有目标，没有建议；怎么做由你决定。';
+
+  @override
+  String get weeklySupportNoneChosen => '选择你每周想关注的内容。';
+
+  @override
+  String get weeklySupportNothing => '这一周没有可显示的记录。';
+
+  @override
+  String get weeklySupportChoose => '选择关注内容';
+
+  @override
+  String get experimentTitle => '你自己的实验';
+
+  @override
+  String get experimentIntro =>
+      '选一项你记录的内容和一项你测量的内容。应用会把有前者的日子与其他日子并列显示，只用你自己的记录，只在这部手机上。';
+
+  @override
+  String get experimentStart => '开始实验';
+
+  @override
+  String get experimentConditionLabel => '有记录的日子';
+
+  @override
+  String get experimentOutcomeLabel => '查看';
+
+  @override
+  String get experimentConsent =>
+      '从今天起，应用会在这部手机上读取你的健康记录，把这两项并列显示。任何内容都不会离开手机。这并不说明原因，也不是医疗建议。你可以随时停止，停止后不会保留实验的任何内容。';
+
+  @override
+  String get experimentAgree => '我同意';
+
+  @override
+  String experimentDaysWith(String thing) {
+    return '有$thing的日子';
+  }
+
+  @override
+  String experimentDaysWithout(String thing) {
+    return '没有$thing的日子';
+  }
+
+  @override
+  String get experimentNoCause => '这并不说明原因：只是把你的记录并列在一起。';
+
+  @override
+  String get experimentStop => '停止实验';
+
+  @override
+  String get experimentTooEarly => '自开始以来还没有过完整的一天。';
+
+  @override
+  String get experimentNothing => '这些日子没有可显示的记录。';
+
+  @override
+  String get decisionNotWhole => '此处不显示：这些记录已关闭，或无法完整读取。';
 }

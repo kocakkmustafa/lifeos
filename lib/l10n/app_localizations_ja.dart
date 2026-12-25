@@ -13532,6 +13532,69 @@ class AppLocalizationsJa extends AppLocalizations {
   String get mcpUnavailable => '接続サーバーはまだ準備ができていません。';
 
   @override
+  String get mcpApproveTitle => 'アクセスのリクエスト';
+
+  @override
+  String mcpApproveWho(String client, String host) {
+    return '$client があなたの記録の要約を読みたいと求めています。応答は $host に送られます。';
+  }
+
+  @override
+  String get mcpPeriodLabel => 'データの期間：直近';
+
+  @override
+  String get mcpApproveSample => '受け取る内容の例';
+
+  @override
+  String get mcpApproveSampleEmpty => 'この期間、これらの分野には何もありません。';
+
+  @override
+  String mcpApproveKinds(String kinds) {
+    return '日ごとに共有される項目: $kinds。';
+  }
+
+  @override
+  String get mcpApprovePatterns => 'この期間にそれらの間で見つかったパターンも共有されます。';
+
+  @override
+  String get mcpApproveSampleFailed => '要約を作成できなかったため、今は何も共有できません。';
+
+  @override
+  String mcpApproveEnds(String client) {
+    return 'アクセスは $client が受け取ってから15分後に終わり、取り消せばすぐに終わります。';
+  }
+
+  @override
+  String get mcpApproveHealthNote =>
+      'Apple ヘルスケアや Health Connect のデータは共有されません。';
+
+  @override
+  String get mcpApproveIrreversible => 'アプリがすでに読んだ内容は取り消せません。';
+
+  @override
+  String get mcpApproveAllow => '許可';
+
+  @override
+  String get mcpApproveDeny => '拒否';
+
+  @override
+  String mcpApproveDone(String client) {
+    return 'アクセスを許可しました。$client に戻れます。';
+  }
+
+  @override
+  String get mcpApproveRefused => 'このリクエストには応答できません。送信したアプリが不明か、リンクが不完全です。';
+
+  @override
+  String get mcpApproveConsent => 'まずプライバシー設定で外部アプリへのアクセスを許可してください。';
+
+  @override
+  String get mcpServerAddress => 'AI アプリ用のアドレス';
+
+  @override
+  String get mcpServerAddressHint => 'このアドレスを AI アプリに追加してください。以後、毎回ここで承認を求めます。';
+
+  @override
   String get aiReportEmailAction => 'サポートにメールで送信';
 
   @override
@@ -17020,4 +17083,139 @@ class AppLocalizationsJa extends AppLocalizations {
   String crisisLinesCountry(String country) {
     return 'これらの番号は、この電話で設定されている国（$country）のものです。別の場所にいる場合は、その地域の緊急番号に電話してください。';
   }
+
+  @override
+  String get imageTextEntry => '写真から文字を読み取る';
+
+  @override
+  String get imageTextTitle => '写真の文字';
+
+  @override
+  String get imageTextIntro =>
+      '写真はこの端末上で読み取られます。どこにも送信されず、この画面を離れると削除されます。自分でテキストを送るまで、何も保存されません。';
+
+  @override
+  String get imageTextUnavailable => 'この端末はまだ写真から文字を読み取れません。代わりにテキストを入力できます。';
+
+  @override
+  String get imageTextFromGallery => '写真を選ぶ';
+
+  @override
+  String get imageTextFromCamera => '写真を撮る';
+
+  @override
+  String get imageTextCropHint => '一部だけ読み取るには、写真の上をドラッグしてください。';
+
+  @override
+  String get imageTextReadPart => 'この部分を読み取る';
+
+  @override
+  String get imageTextWholePhoto => '写真全体';
+
+  @override
+  String get imageTextNothingFound => 'ここでは文字が見つかりませんでした。別の部分か別の写真を試してください。';
+
+  @override
+  String get imageTextFailed => 'この写真を読み取れませんでした。別の写真を試してください。';
+
+  @override
+  String get imageTextCheckFigures =>
+      '印の付いた行を確認してください。読み取りの誤りは数字に多く出ます。どの行も修正できます。';
+
+  @override
+  String get imageTextUse => 'このテキストを使う';
+
+  @override
+  String get affordTitle => 'これを買う余裕はある？';
+
+  @override
+  String get affordIntro =>
+      '直近3か月分のあなた自身のお金の記録を、入力した価格と並べて表示します。金融アドバイスではありません。決めるのはあなたです。';
+
+  @override
+  String get affordPriceLabel => '価格';
+
+  @override
+  String affordPriceLine(String price) {
+    return '入力した価格：$price';
+  }
+
+  @override
+  String get affordPriceInvalid => '120 や 120.50 のように金額を入力してください。';
+
+  @override
+  String get affordMoneyIn => '入金';
+
+  @override
+  String get affordMoneyOut => '出金';
+
+  @override
+  String get affordNoRecords => '記録なし';
+
+  @override
+  String get affordNothing => '直近3か月分で表示できるお金の記録がないか、お金の分野がオフになっています。';
+
+  @override
+  String get weeklySupportTitle => '週ごとに見ているもの';
+
+  @override
+  String get weeklySupportIntro =>
+      '選んだ項目ごとに、直近2週間分のあなた自身の記録を並べて表示します。目標もアドバイスもありません。どうするかはあなたが決めます。';
+
+  @override
+  String get weeklySupportNoneChosen => '毎週見たい項目を選んでください。';
+
+  @override
+  String get weeklySupportNothing => 'この週に表示できる記録はありません。';
+
+  @override
+  String get weeklySupportChoose => '見る項目を選ぶ';
+
+  @override
+  String get experimentTitle => 'あなた自身の実験';
+
+  @override
+  String get experimentIntro =>
+      '記録しているものと測っているものを選びます。前者がある日とない日を、あなた自身の記録だけで、この端末の中で並べます。';
+
+  @override
+  String get experimentStart => '実験を始める';
+
+  @override
+  String get experimentConditionLabel => '記録がある日';
+
+  @override
+  String get experimentOutcomeLabel => '見る項目';
+
+  @override
+  String get experimentConsent =>
+      '今日からアプリはこの端末上のあなたの健康の記録を読み、この2つを並べて表示します。端末の外には何も出ません。原因を示すものではなく、医学的な助言でもありません。いつでもやめられ、その場合は実験の内容は何も残りません。';
+
+  @override
+  String get experimentAgree => '同意します';
+
+  @override
+  String experimentDaysWith(String thing) {
+    return '$thingがある日';
+  }
+
+  @override
+  String experimentDaysWithout(String thing) {
+    return '$thingがない日';
+  }
+
+  @override
+  String get experimentNoCause => 'これは原因を示すものではありません。あなたの記録を並べただけです。';
+
+  @override
+  String get experimentStop => '実験をやめる';
+
+  @override
+  String get experimentTooEarly => '開始からまだまる1日たっていません。';
+
+  @override
+  String get experimentNothing => 'これらの日に表示できる記録はありません。';
+
+  @override
+  String get decisionNotWhole => 'ここには表示しません。これらの記録はオフになっているか、すべてを読み取れません。';
 }

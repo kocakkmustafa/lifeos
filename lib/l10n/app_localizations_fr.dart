@@ -14102,6 +14102,76 @@ class AppLocalizationsFr extends AppLocalizations {
       'Le serveur de connexion n\'est pas encore prêt.';
 
   @override
+  String get mcpApproveTitle => 'Demande d\'accès';
+
+  @override
+  String mcpApproveWho(String client, String host) {
+    return '$client demande à lire un résumé de tes données. La réponse va à $host.';
+  }
+
+  @override
+  String get mcpPeriodLabel => 'Données des derniers';
+
+  @override
+  String get mcpApproveSample => 'Exemple de ce qu\'elle reçoit';
+
+  @override
+  String get mcpApproveSampleEmpty =>
+      'Rien dans ces domaines pour cette période.';
+
+  @override
+  String mcpApproveKinds(String kinds) {
+    return 'Ce qui est partagé, jour par jour : $kinds.';
+  }
+
+  @override
+  String get mcpApprovePatterns =>
+      'Ainsi que les liens trouvés entre eux sur cette période.';
+
+  @override
+  String get mcpApproveSampleFailed =>
+      'Le résumé n\'a pas pu être préparé, rien ne peut donc être partagé pour l\'instant.';
+
+  @override
+  String mcpApproveEnds(String client) {
+    return 'L\'accès prend fin 15 minutes après que $client l\'a récupéré, et immédiatement si tu le révoques.';
+  }
+
+  @override
+  String get mcpApproveHealthNote =>
+      'Les données d\'Apple Santé ou de Health Connect ne sont jamais partagées.';
+
+  @override
+  String get mcpApproveIrreversible =>
+      'Ce que l\'app a déjà lu ne peut pas être repris.';
+
+  @override
+  String get mcpApproveAllow => 'Autoriser';
+
+  @override
+  String get mcpApproveDeny => 'Refuser';
+
+  @override
+  String mcpApproveDone(String client) {
+    return 'Accès accordé. Tu peux revenir à $client.';
+  }
+
+  @override
+  String get mcpApproveRefused =>
+      'Impossible de répondre à cette demande : l\'app qui l\'a envoyée est inconnue ou le lien est incomplet.';
+
+  @override
+  String get mcpApproveConsent =>
+      'Autorise d\'abord l\'accès des apps externes dans tes réglages de confidentialité.';
+
+  @override
+  String get mcpServerAddress => 'Adresse pour ton app d\'IA';
+
+  @override
+  String get mcpServerAddressHint =>
+      'Ajoute cette adresse dans ton app d\'IA. Elle demandera ensuite ici ton accord à chaque fois.';
+
+  @override
   String get aiReportEmailAction => 'Envoyer au support par e-mail';
 
   @override
@@ -17771,4 +17841,150 @@ class AppLocalizationsFr extends AppLocalizations {
   String crisisLinesCountry(String country) {
     return 'Ces numéros concernent le pays réglé sur ce téléphone ($country). Si tu es ailleurs, appelle le numéro d\'urgence local.';
   }
+
+  @override
+  String get imageTextEntry => 'Lire le texte d\'une photo';
+
+  @override
+  String get imageTextTitle => 'Texte d\'une photo';
+
+  @override
+  String get imageTextIntro =>
+      'La photo est lue sur ce téléphone. Elle n\'est envoyée nulle part et elle est supprimée quand tu quittes cet écran. Rien n\'est enregistré tant que tu n\'envoies pas le texte toi-même.';
+
+  @override
+  String get imageTextUnavailable =>
+      'Ce téléphone ne peut pas encore lire le texte d\'une photo. Tu peux saisir le texte à la place.';
+
+  @override
+  String get imageTextFromGallery => 'Choisir une photo';
+
+  @override
+  String get imageTextFromCamera => 'Prendre une photo';
+
+  @override
+  String get imageTextCropHint =>
+      'Fais glisser sur la photo pour n\'en lire qu\'une partie.';
+
+  @override
+  String get imageTextReadPart => 'Lire cette partie';
+
+  @override
+  String get imageTextWholePhoto => 'Photo entière';
+
+  @override
+  String get imageTextNothingFound =>
+      'Aucun texte trouvé ici. Essaie une autre partie ou une autre photo.';
+
+  @override
+  String get imageTextFailed =>
+      'Cette photo n\'a pas pu être lue. Essaie-en une autre.';
+
+  @override
+  String get imageTextCheckFigures =>
+      'Vérifie les lignes marquées : les erreurs de lecture touchent surtout les chiffres. Tu peux corriger chaque ligne.';
+
+  @override
+  String get imageTextUse => 'Utiliser ce texte';
+
+  @override
+  String get affordTitle => 'Puis-je me le permettre ?';
+
+  @override
+  String get affordIntro =>
+      'Tes propres entrées d\'argent des trois derniers mois complets, à côté du prix que tu saisis. Ce n\'est pas un conseil financier ; c\'est toi qui décides.';
+
+  @override
+  String get affordPriceLabel => 'Prix';
+
+  @override
+  String affordPriceLine(String price) {
+    return 'Le prix saisi : $price';
+  }
+
+  @override
+  String get affordPriceInvalid =>
+      'Saisis un montant, par exemple 120 ou 120,50.';
+
+  @override
+  String get affordMoneyIn => 'Entrées';
+
+  @override
+  String get affordMoneyOut => 'Sorties';
+
+  @override
+  String get affordNoRecords => 'aucune entrée';
+
+  @override
+  String get affordNothing =>
+      'Tes données ne contiennent aucune entrée d\'argent affichable des trois derniers mois complets, ou le domaine finances est désactivé.';
+
+  @override
+  String get weeklySupportTitle => 'Ce que tu suis, semaine après semaine';
+
+  @override
+  String get weeklySupportIntro =>
+      'Pour chaque élément choisi, tes propres données des deux dernières semaines complètes côte à côte. Pas d\'objectif, pas de conseil ; c\'est toi qui décides.';
+
+  @override
+  String get weeklySupportNoneChosen =>
+      'Choisis ce que tu veux suivre chaque semaine.';
+
+  @override
+  String get weeklySupportNothing =>
+      'Aucune donnée à afficher pour cette semaine.';
+
+  @override
+  String get weeklySupportChoose => 'Choisir quoi suivre';
+
+  @override
+  String get experimentTitle => 'Ton expérience personnelle';
+
+  @override
+  String get experimentIntro =>
+      'Choisis une chose que tu notes et une chose que tu mesures. L\'app place les jours avec la première à côté des autres jours, uniquement à partir de tes données, sur ce téléphone.';
+
+  @override
+  String get experimentStart => 'Lancer une expérience';
+
+  @override
+  String get experimentConditionLabel => 'Jours avec';
+
+  @override
+  String get experimentOutcomeLabel => 'Regarder';
+
+  @override
+  String get experimentConsent =>
+      'À partir d\'aujourd\'hui, l\'app lit tes données de santé sur ce téléphone pour placer ces deux éléments côte à côte. Rien ne quitte le téléphone. Cela ne montre pas une cause et n\'est pas un avis médical. Tu peux arrêter à tout moment ; rien de l\'expérience n\'est alors conservé.';
+
+  @override
+  String get experimentAgree => 'J\'accepte';
+
+  @override
+  String experimentDaysWith(String thing) {
+    return 'Jours avec $thing';
+  }
+
+  @override
+  String experimentDaysWithout(String thing) {
+    return 'Jours sans $thing';
+  }
+
+  @override
+  String get experimentNoCause =>
+      'Cela ne montre pas une cause : ce sont seulement tes données côte à côte.';
+
+  @override
+  String get experimentStop => 'Arrêter l\'expérience';
+
+  @override
+  String get experimentTooEarly =>
+      'Aucune journée complète ne s\'est encore écoulée depuis le début.';
+
+  @override
+  String get experimentNothing => 'Aucune donnée à afficher pour ces jours.';
+
+  @override
+  String get decisionNotWhole =>
+      'Non affiché ici : ces données sont désactivées ou ne peuvent pas être lues en entier.';
 }

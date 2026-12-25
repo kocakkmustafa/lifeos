@@ -13963,6 +13963,75 @@ class AppLocalizationsHi extends AppLocalizations {
   String get mcpUnavailable => 'कनेक्शन सर्वर अभी तैयार नहीं है।';
 
   @override
+  String get mcpApproveTitle => 'पहुँच का अनुरोध';
+
+  @override
+  String mcpApproveWho(String client, String host) {
+    return '$client आपके रिकॉर्ड का सारांश पढ़ना चाहता है। जवाब $host पर जाता है।';
+  }
+
+  @override
+  String get mcpPeriodLabel => 'पिछले इतने दिनों का डेटा';
+
+  @override
+  String get mcpApproveSample => 'उसे क्या मिलेगा, इसका नमूना';
+
+  @override
+  String get mcpApproveSampleEmpty =>
+      'इस अवधि में इन क्षेत्रों में कुछ नहीं है।';
+
+  @override
+  String mcpApproveKinds(String kinds) {
+    return 'दिन-ब-दिन जो साझा होगा: $kinds.';
+  }
+
+  @override
+  String get mcpApprovePatterns => 'इस अवधि में इनके बीच मिले पैटर्न भी।';
+
+  @override
+  String get mcpApproveSampleFailed =>
+      'सारांश नहीं बन सका, इसलिए अभी कुछ भी साझा नहीं किया जा सकता।';
+
+  @override
+  String mcpApproveEnds(String client) {
+    return '$client के इसे लेने के 15 मिनट बाद पहुँच खत्म हो जाती है, और आप रद्द करें तो तुरंत।';
+  }
+
+  @override
+  String get mcpApproveHealthNote =>
+      'Apple Health या Health Connect का डेटा कभी साझा नहीं होता।';
+
+  @override
+  String get mcpApproveIrreversible =>
+      'ऐप जो पहले पढ़ चुका है, उसे वापस नहीं लिया जा सकता।';
+
+  @override
+  String get mcpApproveAllow => 'अनुमति दें';
+
+  @override
+  String get mcpApproveDeny => 'मना करें';
+
+  @override
+  String mcpApproveDone(String client) {
+    return 'पहुँच दे दी गई। आप $client पर लौट सकते हैं।';
+  }
+
+  @override
+  String get mcpApproveRefused =>
+      'इस अनुरोध का जवाब नहीं दिया जा सकता: भेजने वाला ऐप ज्ञात नहीं है या लिंक अधूरा है।';
+
+  @override
+  String get mcpApproveConsent =>
+      'पहले अपनी गोपनीयता सेटिंग में बाहरी ऐप्स को पहुँच की अनुमति दें।';
+
+  @override
+  String get mcpServerAddress => 'आपके AI ऐप के लिए पता';
+
+  @override
+  String get mcpServerAddressHint =>
+      'यह पता अपने AI ऐप में जोड़ें। फिर वह हर बार यहाँ आपकी मंज़ूरी माँगेगा।';
+
+  @override
   String get aiReportEmailAction => 'ईमेल से सपोर्ट को भेजें';
 
   @override
@@ -17594,4 +17663,148 @@ class AppLocalizationsHi extends AppLocalizations {
   String crisisLinesCountry(String country) {
     return 'ये नंबर इस फ़ोन पर सेट देश ($country) के लिए हैं। अगर आप कहीं और हैं, तो वहाँ के स्थानीय आपातकालीन नंबर पर कॉल करें।';
   }
+
+  @override
+  String get imageTextEntry => 'फ़ोटो से टेक्स्ट पढ़ें';
+
+  @override
+  String get imageTextTitle => 'फ़ोटो का टेक्स्ट';
+
+  @override
+  String get imageTextIntro =>
+      'फ़ोटो इसी फ़ोन पर पढ़ी जाती है। यह कहीं नहीं भेजी जाती और इस स्क्रीन से निकलते ही मिटा दी जाती है। जब तक आप ख़ुद टेक्स्ट नहीं भेजते, कुछ भी सेव नहीं होता।';
+
+  @override
+  String get imageTextUnavailable =>
+      'यह फ़ोन अभी फ़ोटो से टेक्स्ट नहीं पढ़ सकता। आप टेक्स्ट टाइप कर सकते हैं।';
+
+  @override
+  String get imageTextFromGallery => 'फ़ोटो चुनें';
+
+  @override
+  String get imageTextFromCamera => 'फ़ोटो लें';
+
+  @override
+  String get imageTextCropHint =>
+      'सिर्फ़ एक हिस्सा पढ़ने के लिए फ़ोटो पर खींचें।';
+
+  @override
+  String get imageTextReadPart => 'यह हिस्सा पढ़ें';
+
+  @override
+  String get imageTextWholePhoto => 'पूरी फ़ोटो';
+
+  @override
+  String get imageTextNothingFound =>
+      'यहाँ कोई टेक्स्ट नहीं मिला। कोई दूसरा हिस्सा या दूसरी फ़ोटो आज़माएँ।';
+
+  @override
+  String get imageTextFailed => 'यह फ़ोटो पढ़ी नहीं जा सकी। कोई दूसरी आज़माएँ।';
+
+  @override
+  String get imageTextCheckFigures =>
+      'चिह्नित पंक्तियाँ जाँचें: पढ़ने की ग़लतियाँ ज़्यादातर अंकों में होती हैं। आप हर पंक्ति ठीक कर सकते हैं।';
+
+  @override
+  String get imageTextUse => 'यह टेक्स्ट इस्तेमाल करें';
+
+  @override
+  String get affordTitle => 'क्या मैं इसे खरीद सकता हूँ?';
+
+  @override
+  String get affordIntro =>
+      'पिछले तीन पूरे महीनों के आपके अपने पैसों के रिकॉर्ड, आपकी लिखी कीमत के साथ। यह वित्तीय सलाह नहीं है; फ़ैसला आपका है।';
+
+  @override
+  String get affordPriceLabel => 'कीमत';
+
+  @override
+  String affordPriceLine(String price) {
+    return 'आपकी लिखी कीमत: $price';
+  }
+
+  @override
+  String get affordPriceInvalid => 'कोई राशि लिखें, जैसे 120 या 120.50।';
+
+  @override
+  String get affordMoneyIn => 'आमदनी';
+
+  @override
+  String get affordMoneyOut => 'ख़र्च';
+
+  @override
+  String get affordNoRecords => 'कोई रिकॉर्ड नहीं';
+
+  @override
+  String get affordNothing =>
+      'पिछले तीन पूरे महीनों का कोई दिखाने लायक पैसों का रिकॉर्ड नहीं है, या वित्त क्षेत्र बंद है।';
+
+  @override
+  String get weeklySupportTitle => 'आप जो हर हफ़्ते देखते हैं';
+
+  @override
+  String get weeklySupportIntro =>
+      'आपकी चुनी हर चीज़ के लिए, पिछले दो पूरे हफ़्तों के आपके अपने रिकॉर्ड साथ-साथ। कोई लक्ष्य नहीं, कोई सलाह नहीं; क्या करना है, आप तय करते हैं।';
+
+  @override
+  String get weeklySupportNoneChosen =>
+      'चुनें कि आप हर हफ़्ते क्या देखना चाहते हैं।';
+
+  @override
+  String get weeklySupportNothing =>
+      'इस हफ़्ते दिखाने के लिए कोई रिकॉर्ड नहीं।';
+
+  @override
+  String get weeklySupportChoose => 'चुनें क्या देखना है';
+
+  @override
+  String get experimentTitle => 'आपका अपना प्रयोग';
+
+  @override
+  String get experimentIntro =>
+      'कोई चीज़ चुनें जिसे आप दर्ज करते हैं और कोई चीज़ जिसे आप मापते हैं। ऐप पहली वाली के दिनों को बाकी दिनों के साथ रखता है, सिर्फ़ आपके रिकॉर्ड से, इसी फ़ोन पर।';
+
+  @override
+  String get experimentStart => 'प्रयोग शुरू करें';
+
+  @override
+  String get experimentConditionLabel => 'वे दिन जिनमें';
+
+  @override
+  String get experimentOutcomeLabel => 'देखें';
+
+  @override
+  String get experimentConsent =>
+      'आज से ऐप इस फ़ोन पर आपके स्वास्थ्य रिकॉर्ड पढ़ता है ताकि इन दोनों को साथ-साथ रख सके। फ़ोन से कुछ बाहर नहीं जाता। यह कोई कारण नहीं दिखाता और यह चिकित्सा सलाह नहीं है। आप कभी भी रोक सकते हैं; तब प्रयोग का कुछ भी नहीं रखा जाता।';
+
+  @override
+  String get experimentAgree => 'मैं सहमत हूँ';
+
+  @override
+  String experimentDaysWith(String thing) {
+    return '$thing वाले दिन';
+  }
+
+  @override
+  String experimentDaysWithout(String thing) {
+    return '$thing के बिना दिन';
+  }
+
+  @override
+  String get experimentNoCause =>
+      'यह कोई कारण नहीं दिखाता: यह सिर्फ़ आपके रिकॉर्ड साथ-साथ हैं।';
+
+  @override
+  String get experimentStop => 'प्रयोग रोकें';
+
+  @override
+  String get experimentTooEarly =>
+      'शुरुआत से अभी तक एक भी पूरा दिन नहीं बीता है।';
+
+  @override
+  String get experimentNothing => 'इन दिनों के लिए दिखाने को कोई रिकॉर्ड नहीं।';
+
+  @override
+  String get decisionNotWhole =>
+      'यहाँ नहीं दिखाया गया: ये रिकॉर्ड बंद हैं या पूरे नहीं पढ़े जा सकते।';
 }

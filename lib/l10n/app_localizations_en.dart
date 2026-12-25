@@ -13920,6 +13920,75 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mcpUnavailable => 'The connection server is not ready yet.';
 
   @override
+  String get mcpApproveTitle => 'Access request';
+
+  @override
+  String mcpApproveWho(String client, String host) {
+    return '$client asks to read a summary of your records. The answer goes to $host.';
+  }
+
+  @override
+  String get mcpPeriodLabel => 'Data from the last';
+
+  @override
+  String get mcpApproveSample => 'Sample of what it gets';
+
+  @override
+  String get mcpApproveSampleEmpty => 'Nothing in these areas for this period.';
+
+  @override
+  String mcpApproveKinds(String kinds) {
+    return 'What goes, day by day: $kinds.';
+  }
+
+  @override
+  String get mcpApprovePatterns =>
+      'Also the patterns found between them in this period.';
+
+  @override
+  String get mcpApproveSampleFailed =>
+      'The summary could not be made, so nothing can be shared now.';
+
+  @override
+  String mcpApproveEnds(String client) {
+    return 'The access ends 15 minutes after $client picks it up, and at once when you revoke it.';
+  }
+
+  @override
+  String get mcpApproveHealthNote =>
+      'Data from Apple Health or Health Connect is never shared.';
+
+  @override
+  String get mcpApproveIrreversible =>
+      'What the app has already read cannot be taken back.';
+
+  @override
+  String get mcpApproveAllow => 'Allow';
+
+  @override
+  String get mcpApproveDeny => 'Deny';
+
+  @override
+  String mcpApproveDone(String client) {
+    return 'Access given. You can go back to $client.';
+  }
+
+  @override
+  String get mcpApproveRefused =>
+      'This request cannot be answered: the app that sent it is not known, or the link is incomplete.';
+
+  @override
+  String get mcpApproveConsent =>
+      'First allow access for outside apps in your privacy settings.';
+
+  @override
+  String get mcpServerAddress => 'Address for your AI app';
+
+  @override
+  String get mcpServerAddressHint =>
+      'Add this address in your AI app. It then asks here for your approval each time.';
+
+  @override
   String get aiReportEmailAction => 'Send to support by email';
 
   @override
@@ -17544,4 +17613,147 @@ class AppLocalizationsEn extends AppLocalizations {
   String crisisLinesCountry(String country) {
     return 'These numbers are for the country set on this phone ($country). If you are somewhere else, call the local emergency number there.';
   }
+
+  @override
+  String get imageTextEntry => 'Read text from a photo';
+
+  @override
+  String get imageTextTitle => 'Text from a photo';
+
+  @override
+  String get imageTextIntro =>
+      'The photo is read on this phone. It is not sent anywhere and is deleted when you leave this screen. Nothing is saved until you send the text yourself.';
+
+  @override
+  String get imageTextUnavailable =>
+      'This phone cannot read text from a photo yet. You can type the text instead.';
+
+  @override
+  String get imageTextFromGallery => 'Choose a photo';
+
+  @override
+  String get imageTextFromCamera => 'Take a photo';
+
+  @override
+  String get imageTextCropHint => 'Drag over the photo to read only one part.';
+
+  @override
+  String get imageTextReadPart => 'Read this part';
+
+  @override
+  String get imageTextWholePhoto => 'Whole photo';
+
+  @override
+  String get imageTextNothingFound =>
+      'No text was found here. Try another part or another photo.';
+
+  @override
+  String get imageTextFailed =>
+      'This photo could not be read. Try another one.';
+
+  @override
+  String get imageTextCheckFigures =>
+      'Check the marked lines: reading mistakes are most often in numbers. You can correct every line.';
+
+  @override
+  String get imageTextUse => 'Use this text';
+
+  @override
+  String get affordTitle => 'Can I afford this?';
+
+  @override
+  String get affordIntro =>
+      'Your own money records of the last three full months, beside the price you type. This is not financial advice; you decide.';
+
+  @override
+  String get affordPriceLabel => 'Price';
+
+  @override
+  String affordPriceLine(String price) {
+    return 'The price you typed: $price';
+  }
+
+  @override
+  String get affordPriceInvalid => 'Type an amount, like 120 or 120.50.';
+
+  @override
+  String get affordMoneyIn => 'Money in';
+
+  @override
+  String get affordMoneyOut => 'Money out';
+
+  @override
+  String get affordNoRecords => 'no records';
+
+  @override
+  String get affordNothing =>
+      'Your records hold no money entries of the last three full months that can be shown, or the finance area is off.';
+
+  @override
+  String get weeklySupportTitle => 'What you watch, week by week';
+
+  @override
+  String get weeklySupportIntro =>
+      'For each thing you chose, your own records of the last two full weeks side by side. No targets, no advice; you decide what to do.';
+
+  @override
+  String get weeklySupportNoneChosen =>
+      'Choose what you want to watch each week.';
+
+  @override
+  String get weeklySupportNothing => 'No records to show in this week.';
+
+  @override
+  String get weeklySupportChoose => 'Choose what to watch';
+
+  @override
+  String get experimentTitle => 'Your own experiment';
+
+  @override
+  String get experimentIntro =>
+      'Pick something you record and something you measure. The app puts the days with the first beside the other days, from your own records only, on this phone.';
+
+  @override
+  String get experimentStart => 'Start an experiment';
+
+  @override
+  String get experimentConditionLabel => 'Days with';
+
+  @override
+  String get experimentOutcomeLabel => 'Look at';
+
+  @override
+  String get experimentConsent =>
+      'From today the app reads your health records on this phone to put these two side by side. Nothing leaves the phone. This does not show a cause and is not medical advice. You can stop at any time; nothing of the experiment is kept then.';
+
+  @override
+  String get experimentAgree => 'I agree';
+
+  @override
+  String experimentDaysWith(String thing) {
+    return 'Days with $thing';
+  }
+
+  @override
+  String experimentDaysWithout(String thing) {
+    return 'Days without $thing';
+  }
+
+  @override
+  String get experimentNoCause =>
+      'This does not show a cause: it is only your records side by side.';
+
+  @override
+  String get experimentStop => 'Stop the experiment';
+
+  @override
+  String get experimentTooEarly =>
+      'No full day has passed since the start yet.';
+
+  @override
+  String get experimentNothing => 'No records to show for these days.';
+
+  @override
+  String get decisionNotWhole =>
+      'Not shown here: these records are switched off or cannot be read whole.';
 }

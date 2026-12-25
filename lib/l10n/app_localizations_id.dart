@@ -13983,6 +13983,76 @@ class AppLocalizationsId extends AppLocalizations {
   String get mcpUnavailable => 'Server koneksi belum siap.';
 
   @override
+  String get mcpApproveTitle => 'Permintaan akses';
+
+  @override
+  String mcpApproveWho(String client, String host) {
+    return '$client meminta membaca ringkasan catatanmu. Jawabannya dikirim ke $host.';
+  }
+
+  @override
+  String get mcpPeriodLabel => 'Data dari';
+
+  @override
+  String get mcpApproveSample => 'Contoh yang akan diterimanya';
+
+  @override
+  String get mcpApproveSampleEmpty =>
+      'Tidak ada apa pun di area ini untuk periode ini.';
+
+  @override
+  String mcpApproveKinds(String kinds) {
+    return 'Yang dibagikan, hari demi hari: $kinds.';
+  }
+
+  @override
+  String get mcpApprovePatterns =>
+      'Juga pola yang ditemukan di antaranya pada periode ini.';
+
+  @override
+  String get mcpApproveSampleFailed =>
+      'Ringkasan tidak dapat dibuat, jadi saat ini tidak ada yang bisa dibagikan.';
+
+  @override
+  String mcpApproveEnds(String client) {
+    return 'Akses berakhir 15 menit setelah $client mengambilnya, dan langsung jika kamu mencabutnya.';
+  }
+
+  @override
+  String get mcpApproveHealthNote =>
+      'Data dari Apple Health atau Health Connect tidak pernah dibagikan.';
+
+  @override
+  String get mcpApproveIrreversible =>
+      'Apa yang sudah dibaca aplikasi tidak bisa ditarik kembali.';
+
+  @override
+  String get mcpApproveAllow => 'Izinkan';
+
+  @override
+  String get mcpApproveDeny => 'Tolak';
+
+  @override
+  String mcpApproveDone(String client) {
+    return 'Akses diberikan. Kamu bisa kembali ke $client.';
+  }
+
+  @override
+  String get mcpApproveRefused =>
+      'Permintaan ini tidak bisa dijawab: aplikasi pengirimnya tidak dikenal atau tautannya tidak lengkap.';
+
+  @override
+  String get mcpApproveConsent =>
+      'Izinkan dulu akses untuk aplikasi luar di pengaturan privasimu.';
+
+  @override
+  String get mcpServerAddress => 'Alamat untuk aplikasi AI-mu';
+
+  @override
+  String get mcpServerAddressHint =>
+      'Tambahkan alamat ini di aplikasi AI-mu. Aplikasi itu lalu meminta persetujuanmu di sini setiap kali.';
+
+  @override
   String get aiReportEmailAction => 'Kirim ke dukungan lewat email';
 
   @override
@@ -17621,4 +17691,148 @@ class AppLocalizationsId extends AppLocalizations {
   String crisisLinesCountry(String country) {
     return 'Nomor-nomor ini untuk negara yang diatur di ponsel ini ($country). Jika kamu berada di tempat lain, hubungi nomor darurat setempat.';
   }
+
+  @override
+  String get imageTextEntry => 'Baca teks dari foto';
+
+  @override
+  String get imageTextTitle => 'Teks dari foto';
+
+  @override
+  String get imageTextIntro =>
+      'Foto dibaca di ponsel ini. Foto tidak dikirim ke mana pun dan dihapus saat kamu meninggalkan layar ini. Tidak ada yang disimpan sampai kamu sendiri mengirim teksnya.';
+
+  @override
+  String get imageTextUnavailable =>
+      'Ponsel ini belum bisa membaca teks dari foto. Kamu bisa mengetik teksnya.';
+
+  @override
+  String get imageTextFromGallery => 'Pilih foto';
+
+  @override
+  String get imageTextFromCamera => 'Ambil foto';
+
+  @override
+  String get imageTextCropHint =>
+      'Seret di atas foto untuk membaca satu bagian saja.';
+
+  @override
+  String get imageTextReadPart => 'Baca bagian ini';
+
+  @override
+  String get imageTextWholePhoto => 'Seluruh foto';
+
+  @override
+  String get imageTextNothingFound =>
+      'Tidak ada teks yang ditemukan di sini. Coba bagian lain atau foto lain.';
+
+  @override
+  String get imageTextFailed => 'Foto ini tidak bisa dibaca. Coba foto lain.';
+
+  @override
+  String get imageTextCheckFigures =>
+      'Periksa baris yang ditandai: kesalahan baca paling sering ada pada angka. Kamu bisa memperbaiki setiap baris.';
+
+  @override
+  String get imageTextUse => 'Gunakan teks ini';
+
+  @override
+  String get affordTitle => 'Apakah saya mampu membelinya?';
+
+  @override
+  String get affordIntro =>
+      'Catatan uangmu sendiri dari tiga bulan penuh terakhir, di samping harga yang kamu ketik. Ini bukan nasihat keuangan; kamu yang memutuskan.';
+
+  @override
+  String get affordPriceLabel => 'Harga';
+
+  @override
+  String affordPriceLine(String price) {
+    return 'Harga yang kamu ketik: $price';
+  }
+
+  @override
+  String get affordPriceInvalid => 'Ketik jumlah, misalnya 120 atau 120,50.';
+
+  @override
+  String get affordMoneyIn => 'Uang masuk';
+
+  @override
+  String get affordMoneyOut => 'Uang keluar';
+
+  @override
+  String get affordNoRecords => 'tidak ada catatan';
+
+  @override
+  String get affordNothing =>
+      'Catatanmu tidak memiliki entri uang dari tiga bulan penuh terakhir yang bisa ditampilkan, atau area keuangan dimatikan.';
+
+  @override
+  String get weeklySupportTitle => 'Yang kamu pantau, minggu demi minggu';
+
+  @override
+  String get weeklySupportIntro =>
+      'Untuk setiap hal yang kamu pilih, catatanmu sendiri dari dua minggu penuh terakhir berdampingan. Tanpa target, tanpa saran; kamu yang memutuskan.';
+
+  @override
+  String get weeklySupportNoneChosen =>
+      'Pilih apa yang ingin kamu pantau setiap minggu.';
+
+  @override
+  String get weeklySupportNothing =>
+      'Tidak ada catatan untuk ditampilkan minggu ini.';
+
+  @override
+  String get weeklySupportChoose => 'Pilih yang dipantau';
+
+  @override
+  String get experimentTitle => 'Eksperimen pribadimu';
+
+  @override
+  String get experimentIntro =>
+      'Pilih sesuatu yang kamu catat dan sesuatu yang kamu ukur. Aplikasi menaruh hari-hari dengan yang pertama di samping hari lainnya, hanya dari catatanmu, di ponsel ini.';
+
+  @override
+  String get experimentStart => 'Mulai eksperimen';
+
+  @override
+  String get experimentConditionLabel => 'Hari dengan';
+
+  @override
+  String get experimentOutcomeLabel => 'Lihat';
+
+  @override
+  String get experimentConsent =>
+      'Mulai hari ini aplikasi membaca catatan kesehatanmu di ponsel ini untuk menaruh keduanya berdampingan. Tidak ada yang keluar dari ponsel. Ini tidak menunjukkan sebab dan bukan nasihat medis. Kamu bisa berhenti kapan saja; setelah itu tidak ada bagian eksperimen yang disimpan.';
+
+  @override
+  String get experimentAgree => 'Saya setuju';
+
+  @override
+  String experimentDaysWith(String thing) {
+    return 'Hari dengan $thing';
+  }
+
+  @override
+  String experimentDaysWithout(String thing) {
+    return 'Hari tanpa $thing';
+  }
+
+  @override
+  String get experimentNoCause =>
+      'Ini tidak menunjukkan sebab: hanya catatanmu yang berdampingan.';
+
+  @override
+  String get experimentStop => 'Hentikan eksperimen';
+
+  @override
+  String get experimentTooEarly => 'Belum ada satu hari penuh sejak dimulai.';
+
+  @override
+  String get experimentNothing =>
+      'Tidak ada catatan untuk ditampilkan pada hari-hari ini.';
+
+  @override
+  String get decisionNotWhole =>
+      'Tidak ditampilkan di sini: catatan ini dimatikan atau tidak bisa dibaca utuh.';
 }
