@@ -36,6 +36,8 @@ String? canonicalInsightLabel(AppLocalizations l10n, String kind) {
       return l10n.brainMetricHeight;
     case 'spending':
       return l10n.brainMetricSpending;
+    case 'calories':
+      return l10n.brainMetricCalories;
     default:
       return null;
   }

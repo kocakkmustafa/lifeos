@@ -31,9 +31,19 @@ Set<String> _writtenKinds() {
     if (f.path.endsWith('routine_metric_mapper.dart')) {
       kinds.addAll(groupKey.allMatches(src).map((m) => m.group(1)!));
     }
+    if (f.path.endsWith('z_report_pipeline.dart')) {
+      // The kinds a z-report writes as `kind: group.key`: its unit map.
+      final units = RegExp(
+        r'_canonicalUnits = \{([^}]*)\}',
+      ).firstMatch(src)!.group(1)!;
+      kinds.addAll(
+        RegExp(
+          r"'([a-z][a-z0-9_]*)':",
+        ).allMatches(units).map((m) => m.group(1)!),
+      );
+    }
     if (!src.contains('CellFamily.measurement')) continue;
-    // Only the writers of the brain; the kinds of a z-report come from the
-    // capture map ([kTrackedMetricKinds] holds them).
+    // Only the writers of the brain and of the start-up bindings.
     if (!f.path.contains('features${Platform.pathSeparator}brain') &&
         !f.path.contains('app${Platform.pathSeparator}di')) {
       continue;
@@ -74,6 +84,7 @@ void main() {
         'water',
         'spending',
         'meditation',
+        'calories',
       ]),
     );
   });

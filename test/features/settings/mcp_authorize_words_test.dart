@@ -10,6 +10,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:lifeos/core/crypto/mcp_envelope.dart';
+import 'package:lifeos/core/services/routine_repository.dart';
+import 'package:lifeos/domain/models/cross_module/routine.dart';
 import 'package:lifeos/core/privacy/consent_providers.dart';
 import 'package:lifeos/features/brain/brain_providers.dart';
 import 'package:lifeos/features/brain/domain/brain_repository.dart';
@@ -24,6 +26,18 @@ import 'package:lifeos/l10n/app_localizations.dart';
 
 const _resource = 'https://fixture.invalid/functions/v1/mcp';
 
+Cell _routineCell(String kind, String routineId, String label) => Cell(
+  id: 'rt:$routineId:${_day(0)}',
+  family: CellFamily.measurement,
+  domain: LifeDomain.life,
+  kind: kind,
+  label: label,
+  occurredAt: DateTime.now(),
+  recordedAt: DateTime.now(),
+  provenance: Provenance.userStated,
+  data: {'value': 1.0, 'routineId': routineId, 'source': 'routine'},
+);
+
 class _Repo implements BrainRepository {
   @override
   Future<List<Cell>> queryCells({
@@ -32,7 +46,48 @@ class _Repo implements BrainRepository {
     String? kind,
     DateTime? since,
     DateTime? until,
-  }) async => const [];
+  }) async => [
+    // The cell keeps an old name; the routine's own name now is 'Koşu'.
+    _routineCell('routine_kosu', 'r-own', 'Eski ad'),
+    _routineCell('routine_sabah', 'r-template', 'Sabah Rutini'),
+    _routineCell('routine_ilk', 'r-setup', 'İlk rutin'),
+  ];
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+Routine _routine(String id, String name, String meta) => Routine(
+  id: id,
+  moduleType: 'life',
+  name: name,
+  frequency: 'daily',
+  frequencyType: 'daily',
+  specificDays: '[]',
+  critical: false,
+  streakType: 'flexible',
+  metadataJson: meta,
+  createdAt: DateTime(2026),
+  updatedAt: DateTime(2026),
+);
+
+class _Routines implements RoutineRepository {
+  static final _all = {
+    'r-own': _routine('r-own', 'Koşu', '{}'),
+    'r-template': _routine(
+      'r-template',
+      'Sabah Rutini',
+      '{"templateSource":{"templateId":"t1"}}',
+    ),
+    'r-setup': _routine(
+      'r-setup',
+      'İlk rutin',
+      '{"intent":"health","source":"onboarding_v2"}',
+    ),
+  };
+
+  @override
+  Future<Routine?> byId(String id) async => _all[id];
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -83,19 +138,25 @@ String _day(int back) => DateTime.now()
     .substring(0, 10);
 
 /// The records as the brain view gives them: names stored in Turkish by the
-/// app, a routine the person named, a kind the app has no word for.
+/// app, routines (one the person named, one from a template, one from the
+/// first-run setup) and a kind the app has no word for. The view's own
+/// labels and routine kinds are not trusted for a person's name.
 BrainInsightsView _view() => BrainInsightsView(
   insights: const [],
   labels: const {
     'mood': 'Ruh hali',
     'anxiety': 'Kaygı',
-    'routine_kosu': 'Koşu',
+    'routine_kosu': 'Eski ad',
+    'routine_sabah': 'Sabah Rutini',
+    'routine_ilk': 'İlk rutin',
     'model_x': 'Ölçüm',
   },
   domains: const {
     'mood': LifeDomain.life,
     'anxiety': LifeDomain.life,
     'routine_kosu': LifeDomain.life,
+    'routine_sabah': LifeDomain.life,
+    'routine_ilk': LifeDomain.life,
     'model_x': LifeDomain.life,
   },
   series: const {},
@@ -103,13 +164,21 @@ BrainInsightsView _view() => BrainInsightsView(
     'mood': {_day(0): 4},
     'anxiety': {_day(1): 3},
     'routine_kosu': {_day(2): 1},
+    'routine_sabah': {_day(2): 1},
+    'routine_ilk': {_day(3): 1},
     'model_x': {_day(0): 9},
   },
-  routineKinds: const {'routine_kosu'},
+  routineKinds: const {
+    'routine_kosu',
+    'routine_sabah',
+    'routine_ilk',
+    'model_x',
+  },
 );
 
 List<Override> _records(Locale locale) => [
   brainRepositoryProvider.overrideWithValue(_Repo()),
+  routineRepositoryProvider.overrideWithValue(_Routines()),
   brainCrossMetricInsightsProvider.overrideWith((ref) async => _view()),
   mcpLocalizationsProvider.overrideWithValue(lookupAppLocalizations(locale)),
 ];
@@ -139,12 +208,10 @@ void main() {
       expect(metrics['mood']!['label'], de.brainMetricMood);
       expect(metrics['anxiety']!['label'], de.brainMetricAnxiety);
       expect(metrics['routine_kosu']!['label'], 'Koşu');
-      expect(await c.read(mcpWithheldKindsProvider)({McpCategory.life}, 7), 1);
+      final preview = c.read(mcpPreviewProvider);
+      expect((await preview({McpCategory.life}, 7)).withheld, 3);
       // Nothing withheld when every kind has a word.
-      expect(
-        await c.read(mcpWithheldKindsProvider)({McpCategory.health}, 7),
-        0,
-      );
+      expect((await preview({McpCategory.health}, 7)).withheld, 0);
     },
   );
 
@@ -201,7 +268,9 @@ void main() {
           t.data ?? '',
       ].join('\n');
       expect(shown, isNot(contains('model_x')));
-      expect(shown, isNot(contains('Ölçüm')));
+      for (final stored in ['Ölçüm', 'Sabah Rutini', 'İlk rutin', 'Eski ad']) {
+        expect(shown, isNot(contains(stored)));
+      }
       if (locale.languageCode != 'tr') {
         expect(shown, isNot(contains('Ruh hali')));
         expect(shown, isNot(contains('Kaygı')));
