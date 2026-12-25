@@ -91,11 +91,7 @@ class BrainSearchSource implements SearchRecordSource {
     return out;
   }
 
-  RecordRow? _rowOf(
-    Cell cell,
-    String owner,
-    List<CaptureEraseIntent> erasing,
-  ) {
+  RecordRow? _rowOf(Cell cell, String owner, List<CaptureEraseIntent> erasing) {
     final label = cell.label.trim();
     final String kind;
     final Map<String, Object?> payload;

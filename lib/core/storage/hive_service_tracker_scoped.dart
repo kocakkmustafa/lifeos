@@ -95,11 +95,12 @@ Map<String, dynamic>? readRecordByStorageKey(String box, String storageKey) {
   return v == null ? null : Map<String, dynamic>.from(v);
 }
 
-/// L2-093 — the trackers (`trackers`) or tracker entries (`tracker_entries`)
-/// of [scope], read only (the record search). The scope is given, never the
-/// session's; a key of another scope is never read.
+/// L2-093 — the trackers (`trackers`), tracker entries (`tracker_entries`)
+/// or tracker plans (`tracker_plans`) of [scope], read only (the record
+/// search). The scope is given, never the session's; a key of another scope
+/// is never read.
 List<Map<String, dynamic>> readTrackerListInScope(String box, String scope) {
-  if (box != 'trackers' && box != 'tracker_entries') {
+  if (box != 'trackers' && box != 'tracker_entries' && box != 'tracker_plans') {
     throw ArgumentError.value(box, 'box', 'not a tracker list');
   }
   return HiveService._scopedValues(_TrackerScoped._box(box), scope);

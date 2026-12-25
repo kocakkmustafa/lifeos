@@ -38,6 +38,7 @@ const Map<String, String> kSearched = {
   'box/lifeos#journal_entries': '$_tables (journal)',
   'box/lifeos_category_entries': '$_tables (tracker entries)',
   'box/lifeos_categories': '$_tables (the tracker\'s name, with each entry)',
+  'box/lifeos_category_plans': '$_tables (tracker plans: title and text)',
   'box/ai_memory_facts': 'memory_search_source.dart (kept memory facts)',
   'brain/measurement':
       'brain_search_source.dart (the day\'s mood with its note and '
@@ -127,9 +128,6 @@ const String _typedSetting =
 const String _origins =
     'the person\'s own sentence behind a saved record; the record it made '
     'is searched where it lives';
-const String _trackerPlans =
-    'plans of the person\'s trackers, each with a typed title and text; no '
-    'reader yet: named follow-up';
 const String _brainEvent =
     'no writer in this version; cells of earlier versions are kept as found';
 const String _feedback =
@@ -241,7 +239,6 @@ const Map<String, String> kNotSearched = {
   'box/education_plans': _plan,
   'box/nutrition_daily_goals': _plan,
   'box/quarterly_plans': _plan,
-  'box/lifeos_category_plans': _trackerPlans,
   'box/health_v2_cache#health_meds_management': _plan,
   'box/health_v2_cache#health_nutrition_plans': _plan,
   'box/health_v2_cache#health_routines': _plan,
@@ -522,13 +519,10 @@ void main() {
       r'follow-up|no reader|not read yet|until the row|named later',
       caseSensitive: false,
     );
-    expect(
-      [
-        for (final MapEntry(:key, :value) in kNotSearched.entries)
-          if (banned.hasMatch(value)) key,
-      ],
-      isEmpty,
-    );
+    expect([
+      for (final MapEntry(:key, :value) in kNotSearched.entries)
+        if (banned.hasMatch(value)) key,
+    ], isEmpty);
     expect(banned.hasMatch('no reader yet: named follow-up'), isTrue);
   });
 

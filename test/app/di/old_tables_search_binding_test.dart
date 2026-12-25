@@ -15,6 +15,7 @@ import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/core/search/search_index.dart';
 import 'package:lifeos/core/search/search_plan.dart';
 import 'package:lifeos/core/services/memory_category_preferences.dart';
+import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/capture_erase_intents.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/data/database/app_database.dart';
@@ -473,5 +474,53 @@ void main() {
     );
     await Future<void>.delayed(Duration.zero);
     expect(oldTableChangesOpen(h.db), isFalse);
+  });
+
+  // ---- r7: the plans of the person's trackers.
+  Future<void> plan(
+    String id,
+    String trackerId,
+    String title, {
+    String? body,
+  }) => HiveService.writeTrackerPlan(id, {
+    'id': id,
+    'trackerId': trackerId,
+    'cadence': 'weekly',
+    'title': title,
+    'body': ?body,
+    'createdAtEpochMs': _t * 1000,
+    'updatedAtEpochMs': _t * 1000,
+  });
+
+  test('r7: the plans of the person\'s trackers are found by their title '
+      'and text, only with every area on; a plan of an archived tracker, '
+      'one whose deletion began and one of another account are not', () async {
+    await tracker('t-1', 'Kitap sayfası');
+    await tracker('t-2', 'Eski defter', archived: true);
+    await plan('p-1', 't-1', 'Haftada iki roman', body: 'tren yolunda oku');
+    await plan('p-2', 't-2', 'Arşivdeki planım');
+    await plan('p-3', 't-1', 'Silinen planım');
+    expect(await search('roman'), ['plan:p-1']);
+    expect(await search('yolunda'), ['plan:p-1']);
+    expect(await search('arşivdeki'), isEmpty);
+    expect(
+      await search('roman', mask: _all & ~SearchSensitive.relationships),
+      isEmpty,
+    );
+    expect(await search('silinen'), ['plan:p-3']);
+    await HiveService.writeTombstone(
+      id: 'p-3',
+      entityType: 'tracker_plan',
+      deviceId: 'd',
+    );
+    expect(await search('silinen'), isEmpty);
+    // Another account's plan under the same tracker id.
+    ScopeService.setCurrentUserId('user-b');
+    await tracker('t-1', 'Kitap sayfası');
+    await plan('p-9', 't-1', 'Başkasının romanı');
+    ScopeService.setCurrentUserId('user-a');
+    expect(await search('başkasının'), isEmpty);
+    final opened = await index().open('plan:p-1', owner: _a, enabledMask: _all);
+    expect(opened?.parts.map((p) => p.value), contains('tren yolunda oku'));
   });
 }

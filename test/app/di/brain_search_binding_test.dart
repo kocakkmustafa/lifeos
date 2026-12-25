@@ -101,7 +101,8 @@ void main() {
   );
 
   /// Written through the signed-in owner's own session (stamped).
-  Future<void> put(Cell c) => BrainStore.bound!.session.repository.upsertCell(c);
+  Future<void> put(Cell c) =>
+      BrainStore.bound!.session.repository.upsertCell(c);
 
   Future<void> saveAll() async {
     await put(
@@ -211,32 +212,34 @@ void main() {
     ScopeService.setCurrentUserId('user-a');
   });
 
-  test('a mood whose erasure began is not found; rewritten after it, it is',
-      () async {
-    await saveAll();
-    expect(await search('yürüyüş'), hasLength(1));
-    await const CaptureEraseIntents().begin(
-      'user-a',
-      CaptureEraseIntent(
-        kind: 'mood',
-        day: '2026-12-02',
-        cellRev: day.millisecondsSinceEpoch,
-      ),
-    );
-    expect(await search('yürüyüş'), isEmpty);
-    // The day's cell written again after the intent: it is a new value.
-    await put(
-      cell(
-        'mood:2026-12-02',
-        CellFamily.measurement,
-        'mood',
-        'Ruh hali',
-        data: {'value': 3, 'note': 'yeniden yazılan yürüyüş'},
-        recorded: day.add(const Duration(hours: 5)),
-      ),
-    );
-    expect(await search('yürüyüş'), ['brain:mood:2026-12-02']);
-  });
+  test(
+    'a mood whose erasure began is not found; rewritten after it, it is',
+    () async {
+      await saveAll();
+      expect(await search('yürüyüş'), hasLength(1));
+      await const CaptureEraseIntents().begin(
+        'user-a',
+        CaptureEraseIntent(
+          kind: 'mood',
+          day: '2026-12-02',
+          cellRev: day.millisecondsSinceEpoch,
+        ),
+      );
+      expect(await search('yürüyüş'), isEmpty);
+      // The day's cell written again after the intent: it is a new value.
+      await put(
+        cell(
+          'mood:2026-12-02',
+          CellFamily.measurement,
+          'mood',
+          'Ruh hali',
+          data: {'value': 3, 'note': 'yeniden yazılan yürüyüş'},
+          recorded: day.add(const Duration(hours: 5)),
+        ),
+      );
+      expect(await search('yürüyüş'), ['brain:mood:2026-12-02']);
+    },
+  );
 
   test('cells the app seeds, numbers and inferences are not found', () async {
     await put(
@@ -251,9 +254,7 @@ void main() {
     await put(
       cell('cycle:profile', CellFamily.entity, 'menstrual_cycle', 'Döngü'),
     );
-    await put(
-      cell('inf:1', CellFamily.inference, 'pattern', 'uyku düşüyor'),
-    );
+    await put(cell('inf:1', CellFamily.inference, 'pattern', 'uyku düşüyor'));
     expect(await search('dürüstlük'), isEmpty);
     expect(await search('döngü'), isEmpty);
     expect(await search('uyku'), isEmpty);
