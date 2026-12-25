@@ -4,6 +4,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -472,6 +473,79 @@ void main() {
         }
         expect(find.text('BUGUN').hitTestable(), findsOneWidget);
       });
+    }
+
+    // L2-026 dönüşü: iPhone'da afiş durum çubuğunun üstünde dar bir şerit
+    // olarak çizildi, iki yanı siyah kaldı, saat görünmedi. Afiş ekranın tam
+    // genişliğini kaplar, yazısı durum çubuğunun altında başlar, durum
+    // çubuğu simgeleri afişin renginde okunur.
+    final phones = {
+      // mantıksal boyut, üst pay, alt pay
+      'çentikli iPhone': (const Size(430, 932), 59.0, 34.0),
+      'Android telefon': (const Size(412, 915), 24.0, 0.0),
+    };
+    for (final MapEntry(key: phone, value: (size, top, bottom))
+        in phones.entries) {
+      for (final language in ['en', 'ar']) {
+        for (final scale in [1.0, 2.0]) {
+          testWidgets('$phone, $language, yazı x$scale: tam genişlik, yazı '
+              'durum çubuğunun altında, simgeler okunur', (t) async {
+            t.view
+              ..physicalSize = size * 3
+              ..devicePixelRatio = 3
+              ..padding = FakeViewPadding(top: top * 3, bottom: bottom * 3);
+            t.platformDispatcher.textScaleFactorTestValue = scale;
+            addTearDown(t.view.reset);
+            addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+            await t.pumpWidget(app(gateway: _Fake(), language: language));
+            await t.pumpAndSettle();
+            expect(t.takeException(), isNull);
+
+            final rect = t.getRect(find.byKey(banner));
+            expect(rect.left, 0);
+            expect(rect.top, 0);
+            expect(rect.width, size.width);
+
+            final label = find.descendant(
+              of: find.byKey(banner),
+              matching: find.byType(Text),
+            );
+            expect(t.getRect(label.first).top, greaterThanOrEqualTo(top));
+            for (final key in ['legacy-banner-review', 'legacy-banner-keep']) {
+              expect(find.byKey(ValueKey(key)).hitTestable(), findsOneWidget);
+            }
+            if (language == 'ar') {
+              // Sağdan sola: yazı sağ kenara yaslanır.
+              expect(t.getRect(label.first).right, greaterThan(size.width / 2));
+            }
+
+            final region = t.widget<AnnotatedRegion<SystemUiOverlayStyle>>(
+              find.ancestor(
+                of: find.byKey(banner),
+                matching: find.byType(AnnotatedRegion<SystemUiOverlayStyle>),
+              ),
+            );
+            final material = t.widget<Material>(find.byKey(banner));
+            final dark =
+                ThemeData.estimateBrightnessForColor(material.color!) ==
+                Brightness.dark;
+            // Koyu afişte açık simge (Android) ve koyu çubuk (iOS) beklenir.
+            expect(
+              region.value.statusBarIconBrightness,
+              dark ? Brightness.light : Brightness.dark,
+            );
+            expect(
+              region.value.statusBarBrightness,
+              dark ? Brightness.dark : Brightness.light,
+            );
+            // Sayfanın içeriği afişin altında kalır.
+            expect(
+              t.getRect(find.text('BUGUN')).top,
+              greaterThanOrEqualTo(rect.bottom),
+            );
+          });
+        }
+      }
     }
   });
 }
