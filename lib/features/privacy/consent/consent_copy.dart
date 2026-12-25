@@ -236,7 +236,7 @@ class ConsentCopy {
       ConsentPurpose.usageCount: ConsentPurposeCopy(
         title: 'İlk ayın sayımı',
         body:
-            'İlk kaydın ve 1., 7. ve 30. günde geri dönüp dönmediğin, içeriksiz olarak sayılır.',
+            'LifeOS\'un ilk ayda işe yarayıp yaramadığını görmemize yardım eder. Sunucumuza yalnız dört işaret gider: ilk kaydettiğin giriş ve uygulamayı 1., 7. ve 30. günde yeniden açıp açmadığın, her biri başladığın haftayla. İçerik, tutar ya da sağlık verisi gitmez. Kapatınca gönderilenler silinir; uygulama iki durumda da aynı çalışır.',
         grant: 'Sayıma izin ver',
         withdraw: 'Sayımı durdur',
         reconsent: 'Sayımı yeniden onayla',

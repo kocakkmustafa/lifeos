@@ -116,7 +116,7 @@ class UsageState {
       return UsageState(
         existing: j['existing'] == true,
         closed: j['closed'] == true,
-        firstDay: first == null ? null : DateTime.parse(first),
+        firstDay: first == null ? null : _parseDay(first),
         reached: marks(j['reached']),
         done: marks(j['done']),
         accountDigest: j['account'] as String?,
@@ -124,6 +124,11 @@ class UsageState {
     } catch (_) {
       return const UsageState(closed: true);
     }
+  }
+
+  static DateTime _parseDay(String s) {
+    final d = DateTime.parse(s);
+    return DateTime.utc(d.year, d.month, d.day);
   }
 
   static String _day(DateTime d) =>

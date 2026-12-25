@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:lifeos/core/privacy/consent_providers.dart';
 import 'package:lifeos/core/privacy/consent_service.dart';
+import 'package:lifeos/core/privacy/usage_counting_switch.dart';
 import 'package:lifeos/domain/consent/ai_task_consent.dart';
 import 'package:lifeos/domain/consent/consent.dart';
 import 'package:lifeos/features/privacy/consent/consent_copy.dart';
@@ -21,7 +22,11 @@ class ConsentCenter extends ConsumerStatefulWidget {
     this.source = 'consent.center',
     this.onNotNow,
     this.highlight = const {},
+    this.counting = kUsageCounting,
   });
+
+  /// L2-220a: whether the row R5 is offered ([consentCenterShowsPurpose]).
+  final bool counting;
 
   final ConsentCopy copy;
 
@@ -133,6 +138,7 @@ class _ConsentCenterState extends ConsumerState<ConsentCenter> {
           if (consentCenterShowsPurpose(
             p,
             snapshot.status(p, accountId: account),
+            counting: widget.counting,
           ))
             _purposeCard(context, p, snapshot, account),
         const SizedBox(height: 16),
