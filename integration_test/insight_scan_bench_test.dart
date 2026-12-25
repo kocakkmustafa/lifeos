@@ -40,17 +40,20 @@ String get flutterMode => kReleaseMode
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  test('connection scan on this device', () async {
+  // testWidgets, not test: only a widgets test reports a failed check to the
+  // driver. The numbers are handed over only after the counts matched, so a
+  // run of another program or engine leaves no file and the driver fails.
+  testWidgets('connection scan on this device', (tester) async {
     final results = <BenchResult>[];
     for (final size in deviceSizes) {
       results.add(await measure(size, runs: deviceRuns));
     }
+    expect([for (final r in results) r.cards], expectedCards);
+    expect([for (final r in results) r.tests], expectedTests);
     final report = benchReport(results, flutterMode, deviceRuns);
-    binding.reportData = {'insight_scan_bench': report};
     for (final line in [report['title'], ...report['table']! as List]) {
       debugPrint('$line');
     }
-    expect([for (final r in results) r.cards], expectedCards);
-    expect([for (final r in results) r.tests], expectedTests);
+    binding.reportData = {'insight_scan_bench': report};
   }, timeout: const Timeout(Duration(minutes: 20)));
 }

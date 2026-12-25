@@ -11,6 +11,8 @@ Future<void> main() async {
       Platform.environment['LIFEOS_BENCH_OUT_DIR'] ??
       'build/insight-scan-bench';
   await integrationDriver(
+    // Longer than the device test's own 20 minutes (debug runs are slow).
+    timeout: const Duration(minutes: 30),
     responseDataCallback: (data) async {
       final written = await writeBenchFiles(data, Directory(root));
       for (final f in written) {

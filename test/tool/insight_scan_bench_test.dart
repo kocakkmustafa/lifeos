@@ -62,7 +62,7 @@ void main() {
     ];
     expect([for (final r in got) r.cards], device.expectedCards);
     expect([for (final r in got) r.tests], device.expectedTests);
-  });
+  }, timeout: const Timeout(Duration(minutes: 3)));
 
   test('the report keeps every run and the table of the program', () {
     final r = BenchResult(
@@ -83,14 +83,22 @@ void main() {
       (size['metrics'], size['days'], size['cards'], size['tests']),
       (6, 90, 2, 225),
     );
+    // The program's own header, word for word as before the runner.
     expect(report['table'], [
-      ...benchTableHead,
+      '| metrics | days | tests | cards | scan ms median | scan ms min '
+          '| family ms median | family share (separate run, approx.) |',
+      '|---|---|---|---|---|---|---|---|',
       '| 6 | 90 | 225 | 2 | 2.0 | 1.0 | 0.6 | 30 % |',
     ]);
     expect(benchLine(r, 'AOT', csv: true), 'AOT,6,90,225,2,2.0,1.0,0.6');
     expect(
       '${report['title']}',
-      startsWith('# connection scan · profile (AOT)'),
+      matches(
+        RegExp(
+          r'^# connection scan · profile \(AOT\) · Dart \S+ · \S+ .+ · '
+          r'\d+ cores · runs 3 \(median, min\)$',
+        ),
+      ),
     );
   });
 
