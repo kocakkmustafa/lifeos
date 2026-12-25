@@ -115,7 +115,9 @@ void main() {
 
   test('the real start binds the reader of the old entries', () {
     expect(
-      (OldRecordSearch.of(h.db)! as OldSourcesTogether).parts.map((p) => p.runtimeType),
+      (OldRecordSearch.of(h.db)! as OldSourcesTogether).parts.map(
+        (p) => p.runtimeType,
+      ),
       [OldEntriesSearchSource, OldTablesSearchSource],
     );
   });

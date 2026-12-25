@@ -147,11 +147,9 @@ class OldEntriesSearchSource implements SearchRecordSource {
     final health = _healthStamp(owner);
     final erasing = _erasing(owner).toList()..sort();
     final logs = _dayLogCondition(owner);
-    final money = await _tableStamp(
-      'finance_transactions',
-      'owner_ref = ?',
-      [Variable.withString(owner)],
-    );
+    final money = await _tableStamp('finance_transactions', 'owner_ref = ?', [
+      Variable.withString(owner),
+    ]);
     final days = logs == null
         ? '-'
         : await _tableStamp('health_daily_logs', logs, const []);
@@ -172,8 +170,9 @@ class OldEntriesSearchSource implements SearchRecordSource {
           variables: vars,
         )
         .getSingle();
-    return [for (final c in const ['n', 'c', 'u', 's', 'd']) r.data[c]]
-        .join(',');
+    return [
+      for (final c in const ['n', 'c', 'u', 's', 'd']) r.data[c],
+    ].join(',');
   }
 
   String _healthStamp(String owner) {
