@@ -7153,6 +7153,7 @@
   "searchTabRecords": "历史（{count}）",
   "searchRecordGone": "此记录已无法显示。",
   "searchRecordRelated": "相关记录",
+  "searchRecordOpenPlace": "在保存位置打开",
   "searchAnswerTotal": "这些记录的合计：{amount}",
   "storyHistoryOpen": "从你的话中保存的记录",
   "storyHistoryTitle": "从你的话中保存的记录",

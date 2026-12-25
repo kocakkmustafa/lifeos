@@ -9088,6 +9088,7 @@
   },
   "searchRecordGone": "This record can no longer be shown.",
   "searchRecordRelated": "Related records",
+  "searchRecordOpenPlace": "Open where it is saved",
   "searchAnswerTotal": "Total of these records: {amount}",
   "@searchAnswerTotal": {
     "description": "Sum of the found records, computed again from them; amount is a formatted money value.",

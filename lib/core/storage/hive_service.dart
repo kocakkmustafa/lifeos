@@ -845,31 +845,6 @@ class HiveService {
     return _scopedValues(_healthInventoryBox, _scope());
   }
 
-  /// L2-093 r7 — the medicine stock of [scope], read only (the record
-  /// search); the bare items of an earlier version (no owner in the key)
-  /// only when [bare] (the caller decides by the unclaimed-values rule).
-  /// Empty while the box is not open.
-  static List<Map<String, dynamic>> readSupplementInventoryInScope(
-    String scope, {
-    bool bare = false,
-  }) {
-    if (!Hive.isBoxOpen(_healthInventoryBoxName)) return const [];
-    final box = _healthInventoryBox;
-    return [
-      ..._scopedValues(box, scope),
-      if (bare)
-        for (final k in box.keys)
-          if (!k.toString().contains('::'))
-            if (box.get(k) case final Map v) Map<String, dynamic>.from(v),
-    ];
-  }
-
-  /// L2-093 r7 — the main box for a read-only reader (the record search
-  /// reads the people cards through `PeopleCardKeys.read`); null while it is
-  /// not open.
-  static Box<dynamic>? get mainBoxIfOpen =>
-      Hive.isBoxOpen(_mainBoxName) ? Hive.box<dynamic>(_mainBoxName) : null;
-
   static Future<void> updateSupplementStock(String name, int change) async {
     final scope = _scope();
     final key = _scopedKey(scope, name);

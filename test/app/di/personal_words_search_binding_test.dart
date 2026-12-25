@@ -62,7 +62,7 @@ void main() {
     enabledMask: mask,
   );
 
-  Box<dynamic> main() => HiveService.mainBoxIfOpen!;
+  Box<dynamic> main() => mainBoxIfOpen()!;
   Box<Map> stockBox() => Hive.box<Map>('health_inventory');
 
   /// The device's bare values belong to user-a (its claim).

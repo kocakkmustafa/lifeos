@@ -16930,6 +16930,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get searchRecordRelated => '関連する記録';
 
   @override
+  String get searchRecordOpenPlace => '保存されている場所で開く';
+
+  @override
   String searchAnswerTotal(String amount) {
     return 'これらの記録の合計：$amount';
   }

@@ -7153,6 +7153,7 @@
   "searchTabRecords": "السجل ({count})",
   "searchRecordGone": "لم يعد بالإمكان عرض هذا السجل.",
   "searchRecordRelated": "سجلات ذات صلة",
+  "searchRecordOpenPlace": "افتح حيث حُفظ",
   "searchAnswerTotal": "مجموع هذه السجلات: {amount}",
   "storyHistoryOpen": "محفوظ من كلماتك",
   "storyHistoryTitle": "محفوظ من كلماتك",

@@ -17650,6 +17650,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get searchRecordRelated => 'Verwandte Einträge';
 
   @override
+  String get searchRecordOpenPlace => 'Dort öffnen, wo es gespeichert ist';
+
+  @override
   String searchAnswerTotal(String amount) {
     return 'Summe dieser Einträge: $amount';
   }

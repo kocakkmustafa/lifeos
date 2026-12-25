@@ -7153,6 +7153,7 @@
   "searchTabRecords": "履歴（{count}）",
   "searchRecordGone": "この記録はもう表示できません。",
   "searchRecordRelated": "関連する記録",
+  "searchRecordOpenPlace": "保存されている場所で開く",
   "searchAnswerTotal": "これらの記録の合計：{amount}",
   "storyHistoryOpen": "あなたの言葉から保存したもの",
   "storyHistoryTitle": "あなたの言葉から保存したもの",

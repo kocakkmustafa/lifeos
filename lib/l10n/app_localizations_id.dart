@@ -17559,6 +17559,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get searchRecordRelated => 'Catatan terkait';
 
   @override
+  String get searchRecordOpenPlace => 'Buka di tempat tersimpan';
+
+  @override
   String searchAnswerTotal(String amount) {
     return 'Total catatan ini: $amount';
   }

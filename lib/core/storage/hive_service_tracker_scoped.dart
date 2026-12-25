@@ -151,3 +151,29 @@ Future<void> putStreakCurrentInScope(String scope, String status) async {
   ).put(HiveService._scopedKey(scope, 'current'), {'status': status});
   HiveService._notifyDataChanged();
 }
+
+/// L2-093 r7 — the medicine stock of [scope], read only (the record
+/// search); the bare items of an earlier version (no owner in the key) only
+/// when [bare] (the caller decides by the unclaimed-values rule). Empty while
+/// the box is not open.
+List<Map<String, dynamic>> readSupplementInventoryInScope(
+  String scope, {
+  bool bare = false,
+}) {
+  if (!Hive.isBoxOpen(HiveService._healthInventoryBoxName)) return const [];
+  final box = HiveService._healthInventoryBox;
+  return [
+    ...HiveService._scopedValues(box, scope),
+    if (bare)
+      for (final k in box.keys)
+        if (!k.toString().contains('::'))
+          if (box.get(k) case final Map v) Map<String, dynamic>.from(v),
+  ];
+}
+
+/// L2-093 r7 — the main box for a read-only reader (the record search reads
+/// the people cards through `PeopleCardKeys.read`); null while it is not
+/// open.
+Box<dynamic>? mainBoxIfOpen() => Hive.isBoxOpen(HiveService._mainBoxName)
+    ? Hive.box<dynamic>(HiveService._mainBoxName)
+    : null;

@@ -65,7 +65,7 @@ class PersonalWordsSearchSource implements SearchRecordSource {
        _personalMeta = personalMeta ?? _readPersonalMeta,
        _keyStore = keyStore ?? _readKeyStore,
        _oldPreferences = oldPreferences ?? _readOldPreferences,
-       _stock = stock ?? HiveService.readSupplementInventoryInScope,
+       _stock = stock ?? readSupplementInventoryInScope,
        _people = people ?? _readPeople,
        _now = now ?? DateTime.now;
 
@@ -99,7 +99,7 @@ class PersonalWordsSearchSource implements SearchRecordSource {
   }
 
   static List<Map<String, Object?>> _readPeople(String scope) {
-    final box = HiveService.mainBoxIfOpen;
+    final box = mainBoxIfOpen();
     return box == null ? const [] : PeopleCardKeys.read(box, scope);
   }
 

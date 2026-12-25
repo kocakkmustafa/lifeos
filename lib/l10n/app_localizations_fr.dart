@@ -17720,6 +17720,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get searchRecordRelated => 'Enregistrements liés';
 
   @override
+  String get searchRecordOpenPlace => 'Ouvrir là où il est enregistré';
+
+  @override
   String searchAnswerTotal(String amount) {
     return 'Total de ces entrées : $amount';
   }
