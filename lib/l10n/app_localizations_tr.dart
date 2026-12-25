@@ -19592,7 +19592,13 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String startHiddenAreas(int count) {
-    return '$count alan daha, kullandığında burada görünür';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count alan daha, kullandığında burada görünür',
+      one: '$count alan daha, kullandığında burada görünür',
+    );
+    return '$_temp0';
   }
 
   @override

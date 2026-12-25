@@ -19738,6 +19738,7 @@ class AppLocalizationsId extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count area lagi akan muncul di sini saat kamu memakainya',
+      one: '1 area lagi akan muncul di sini saat kamu memakainya',
     );
     return '$_temp0';
   }

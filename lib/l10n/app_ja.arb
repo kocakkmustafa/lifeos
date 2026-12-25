@@ -7715,7 +7715,7 @@
   "chatEntryExampleLife": "例：朝ランニングした、金曜に母に電話",
   "chatEntryExampleVehicle": "例：今日45,000kmで車を点検",
   "startSimpleIntro": "まずはチャットで今日のことを話してみましょう。アプリを使うほど、ここに表示される内容が増えます。",
-  "startHiddenAreas": "{count, plural, other{あと{count}つの領域は、使い始めるとここに表示されます}}",
+  "startHiddenAreas": "{count, plural, one{あと1つの領域は、使い始めるとここに表示されます} other{あと{count}つの領域は、使い始めるとここに表示されます}}",
   "startShowFormer": "すべてを表示するスタート画面にする",
   "startShowSimple": "シンプルなスタート画面にする"
 }

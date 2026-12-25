@@ -19049,6 +19049,7 @@ class AppLocalizationsJa extends AppLocalizations {
       count,
       locale: localeName,
       other: 'あと$countつの領域は、使い始めるとここに表示されます',
+      one: 'あと1つの領域は、使い始めるとここに表示されます',
     );
     return '$_temp0';
   }

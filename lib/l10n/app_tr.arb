@@ -7583,7 +7583,7 @@
   "chatEntryExampleLife": "Örneğin: sabah koşusu yaptım, cuma annemi ara",
   "chatEntryExampleVehicle": "Örneğin: araba bugün 45.000 km'de bakıma girdi",
   "startSimpleIntro": "Gününü sohbette anlatarak başla. Uygulamayı kullandıkça burada daha fazlası görünür.",
-  "startHiddenAreas": "{count} alan daha, kullandığında burada görünür",
+  "startHiddenAreas": "{count, plural, one{{count} alan daha, kullandığında burada görünür} other{{count} alan daha, kullandığında burada görünür}}",
   "startShowFormer": "Tam başlangıç ekranını göster",
   "startShowSimple": "Daha sade başlangıç ekranını kullan"
 }

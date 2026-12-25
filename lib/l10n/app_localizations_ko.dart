@@ -19120,6 +19120,7 @@ class AppLocalizationsKo extends AppLocalizations {
       count,
       locale: localeName,
       other: '영역 $count개가 더 있으며, 사용하면 여기에 나타납니다',
+      one: '영역 1개가 더 있으며, 사용하면 여기에 나타납니다',
     );
     return '$_temp0';
   }

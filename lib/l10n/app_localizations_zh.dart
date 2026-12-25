@@ -18840,6 +18840,7 @@ class AppLocalizationsZh extends AppLocalizations {
       count,
       locale: localeName,
       other: '还有 $count 个领域，使用后会显示在这里',
+      one: '还有 1 个领域，使用后会显示在这里',
     );
     return '$_temp0';
   }
@@ -37687,6 +37688,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
       count,
       locale: localeName,
       other: '还有 $count 个领域，使用后会显示在这里',
+      one: '还有 1 个领域，使用后会显示在这里',
     );
     return '$_temp0';
   }

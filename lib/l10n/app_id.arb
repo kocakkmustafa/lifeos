@@ -7715,7 +7715,7 @@
   "chatEntryExampleLife": "Misalnya: lari pagi, telepon ibu hari Jumat",
   "chatEntryExampleVehicle": "Misalnya: servis mobil hari ini di 45.000 km",
   "startSimpleIntro": "Mulailah dengan menceritakan harimu di chat. Lebih banyak akan muncul di sini seiring kamu memakai aplikasi.",
-  "startHiddenAreas": "{count, plural, other{{count} area lagi akan muncul di sini saat kamu memakainya}}",
+  "startHiddenAreas": "{count, plural, one{1 area lagi akan muncul di sini saat kamu memakainya} other{{count} area lagi akan muncul di sini saat kamu memakainya}}",
   "startShowFormer": "Tampilkan layar awal lengkap",
   "startShowSimple": "Gunakan layar awal yang lebih sederhana"
 }
