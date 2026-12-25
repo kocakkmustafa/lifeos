@@ -16119,6 +16119,22 @@ class AppLocalizationsIt extends AppLocalizations {
       'Conferma di nuovo l\'autorizzazione all\'accesso esterno';
 
   @override
+  String get consentUsageTitle => 'Conteggio del primo mese';
+
+  @override
+  String get consentUsageBody =>
+      'Ci aiuta a capire se LifeOS è utile nel primo mese. Al nostro server arrivano solo quattro segni: la tua prima voce salvata e se riapri l\'app al giorno 1, 7 e 30, ciascuno con la settimana in cui hai iniziato. Nessun contenuto, nessun importo, nessun dato sanitario. Disattivarlo elimina ciò che è stato inviato; l\'app funziona allo stesso modo in entrambi i casi.';
+
+  @override
+  String get consentUsageGrant => 'Consenti il conteggio';
+
+  @override
+  String get consentUsageWithdraw => 'Interrompi il conteggio';
+
+  @override
+  String get consentUsageReconsent => 'Conferma di nuovo il conteggio';
+
+  @override
   String get consentNotNow => 'Non ora';
 
   @override

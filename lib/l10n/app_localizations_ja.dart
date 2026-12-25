@@ -15500,6 +15500,22 @@ class AppLocalizationsJa extends AppLocalizations {
   String get consentExternalReconsent => '外部アクセスの許可をもう一度確認';
 
   @override
+  String get consentUsageTitle => '最初の1か月のカウント';
+
+  @override
+  String get consentUsageBody =>
+      'LifeOSが最初の1か月で役に立っているかを知るために使います。サーバーに送られるのは4つの印だけです：最初に保存した記録と、1日目・7日目・30日目にアプリを再び開いたかどうか（それぞれ始めた週つき）。内容、金額、健康データは送りません。オフにすると送られたものは削除されます。どちらでもアプリは同じように動きます。';
+
+  @override
+  String get consentUsageGrant => 'カウントを許可';
+
+  @override
+  String get consentUsageWithdraw => 'カウントを停止';
+
+  @override
+  String get consentUsageReconsent => 'カウントを再確認';
+
+  @override
   String get consentNotNow => '今はしない';
 
   @override

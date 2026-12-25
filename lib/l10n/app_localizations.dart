@@ -27981,6 +27981,36 @@ abstract class AppLocalizations {
   /// **'Confirm external access permission again'**
   String get consentExternalReconsent;
 
+  /// No description provided for @consentUsageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Counting the first month'**
+  String get consentUsageTitle;
+
+  /// No description provided for @consentUsageBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Helps us see whether LifeOS is useful in the first month. Only four marks go to our server: your first saved entry, and whether you open the app again on day 1, 7 and 30, each with the week you began. No content, no amounts, no health data. Turning it off removes what was sent; the app works the same either way.'**
+  String get consentUsageBody;
+
+  /// No description provided for @consentUsageGrant.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow counting'**
+  String get consentUsageGrant;
+
+  /// No description provided for @consentUsageWithdraw.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop counting'**
+  String get consentUsageWithdraw;
+
+  /// No description provided for @consentUsageReconsent.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm counting again'**
+  String get consentUsageReconsent;
+
   /// No description provided for @consentNotNow.
   ///
   /// In en, this message translates to:

@@ -15988,6 +15988,22 @@ class AppLocalizationsAr extends AppLocalizations {
   String get consentExternalReconsent => 'تأكيد إذن الوصول الخارجي مجددًا';
 
   @override
+  String get consentUsageTitle => 'عدّ الشهر الأول';
+
+  @override
+  String get consentUsageBody =>
+      'يساعدنا على معرفة ما إذا كان LifeOS مفيدًا في الشهر الأول. تصل إلى خادمنا أربع علامات فقط: أول إدخال تحفظه، وهل تفتح التطبيق مجددًا في اليوم 1 و7 و30، كل منها مع الأسبوع الذي بدأت فيه. لا محتوى ولا مبالغ ولا بيانات صحية. إيقافه يحذف ما أُرسل؛ ويعمل التطبيق بالطريقة نفسها في الحالتين.';
+
+  @override
+  String get consentUsageGrant => 'السماح بالعدّ';
+
+  @override
+  String get consentUsageWithdraw => 'إيقاف العدّ';
+
+  @override
+  String get consentUsageReconsent => 'تأكيد العدّ مرة أخرى';
+
+  @override
   String get consentNotNow => 'ليس الآن';
 
   @override

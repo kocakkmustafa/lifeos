@@ -15898,6 +15898,22 @@ class AppLocalizationsTr extends AppLocalizations {
   String get consentExternalReconsent => 'Dış erişim iznini yeniden onayla';
 
   @override
+  String get consentUsageTitle => 'İlk ayın sayımı';
+
+  @override
+  String get consentUsageBody =>
+      'LifeOS\'un ilk ayda işe yarayıp yaramadığını görmemize yardım eder. Sunucumuza yalnız dört işaret gider: ilk kaydettiğin giriş ve uygulamayı 1., 7. ve 30. günde yeniden açıp açmadığın, her biri başladığın haftayla. İçerik, tutar ya da sağlık verisi gitmez. Kapatınca gönderilenler silinir; uygulama iki durumda da aynı çalışır.';
+
+  @override
+  String get consentUsageGrant => 'Sayıma izin ver';
+
+  @override
+  String get consentUsageWithdraw => 'Sayımı durdur';
+
+  @override
+  String get consentUsageReconsent => 'Sayımı yeniden onayla';
+
+  @override
   String get consentNotNow => 'Şimdi değil';
 
   @override

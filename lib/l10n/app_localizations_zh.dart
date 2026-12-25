@@ -15327,6 +15327,22 @@ class AppLocalizationsZh extends AppLocalizations {
   String get consentExternalReconsent => '重新确认外部访问权限';
 
   @override
+  String get consentUsageTitle => '首月统计';
+
+  @override
+  String get consentUsageBody =>
+      '帮助我们了解 LifeOS 在第一个月是否有用。只有四个标记会发送到我们的服务器：你第一次保存的记录，以及你是否在第 1、7 和 30 天再次打开应用，每个都带有你开始的那一周。不含内容、金额或健康数据。关闭后会删除已发送的内容；无论开关，应用都照常工作。';
+
+  @override
+  String get consentUsageGrant => '允许统计';
+
+  @override
+  String get consentUsageWithdraw => '停止统计';
+
+  @override
+  String get consentUsageReconsent => '再次确认统计';
+
+  @override
   String get consentNotNow => '暂不';
 
   @override
@@ -32788,6 +32804,22 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get consentExternalReconsent => '重新确认外部访问权限';
+
+  @override
+  String get consentUsageTitle => '首月统计';
+
+  @override
+  String get consentUsageBody =>
+      '帮助我们了解 LifeOS 在第一个月是否有用。只有四个标记会发送到我们的服务器：你第一次保存的记录，以及你是否在第 1、7 和 30 天再次打开应用，每个都带有你开始的那一周。不含内容、金额或健康数据。关闭后会删除已发送的内容；无论开关，应用都照常工作。';
+
+  @override
+  String get consentUsageGrant => '允许统计';
+
+  @override
+  String get consentUsageWithdraw => '停止统计';
+
+  @override
+  String get consentUsageReconsent => '再次确认统计';
 
   @override
   String get consentNotNow => '暂不';

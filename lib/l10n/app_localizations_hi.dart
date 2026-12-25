@@ -15995,6 +15995,22 @@ class AppLocalizationsHi extends AppLocalizations {
       'बाहरी पहुँच की अनुमति दोबारा पक्की करो';
 
   @override
+  String get consentUsageTitle => 'पहले महीने की गिनती';
+
+  @override
+  String get consentUsageBody =>
+      'इससे हमें पता चलता है कि पहले महीने में LifeOS काम का है या नहीं। हमारे सर्वर पर सिर्फ़ चार निशान जाते हैं: आपकी पहली सहेजी गई एंट्री, और क्या आप दिन 1, 7 और 30 को ऐप फिर खोलते हैं, हर एक के साथ वह हफ़्ता जब आपने शुरू किया। कोई सामग्री नहीं, कोई रकम नहीं, कोई स्वास्थ्य डेटा नहीं। बंद करने पर भेजा गया हटा दिया जाता है; ऐप दोनों हालत में एक जैसा चलता है।';
+
+  @override
+  String get consentUsageGrant => 'गिनती की अनुमति दें';
+
+  @override
+  String get consentUsageWithdraw => 'गिनती रोकें';
+
+  @override
+  String get consentUsageReconsent => 'गिनती फिर से पुष्टि करें';
+
+  @override
   String get consentNotNow => 'अभी नहीं';
 
   @override

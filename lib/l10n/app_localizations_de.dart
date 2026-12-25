@@ -16097,6 +16097,22 @@ class AppLocalizationsDe extends AppLocalizations {
       'Erlaubnis für externen Zugriff erneut bestätigen';
 
   @override
+  String get consentUsageTitle => 'Zählung des ersten Monats';
+
+  @override
+  String get consentUsageBody =>
+      'Hilft uns zu sehen, ob LifeOS im ersten Monat nützlich ist. Nur vier Markierungen gehen an unseren Server: dein erster gespeicherter Eintrag und ob du die App an Tag 1, 7 und 30 wieder öffnest, jeweils mit der Woche deines Beginns. Keine Inhalte, keine Beträge, keine Gesundheitsdaten. Ausschalten löscht, was gesendet wurde; die App funktioniert in beiden Fällen gleich.';
+
+  @override
+  String get consentUsageGrant => 'Zählung erlauben';
+
+  @override
+  String get consentUsageWithdraw => 'Zählung beenden';
+
+  @override
+  String get consentUsageReconsent => 'Zählung erneut bestätigen';
+
+  @override
   String get consentNotNow => 'Jetzt nicht';
 
   @override

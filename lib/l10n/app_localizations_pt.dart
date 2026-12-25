@@ -16073,6 +16073,22 @@ class AppLocalizationsPt extends AppLocalizations {
       'Confirmar a permissão de acesso externo novamente';
 
   @override
+  String get consentUsageTitle => 'Contagem do primeiro mês';
+
+  @override
+  String get consentUsageBody =>
+      'Ajuda-nos a ver se o LifeOS é útil no primeiro mês. Só quatro marcas chegam ao nosso servidor: a tua primeira entrada guardada e se voltas a abrir a app nos dias 1, 7 e 30, cada uma com a semana em que começaste. Sem conteúdo, sem valores, sem dados de saúde. Desativar apaga o que foi enviado; a app funciona da mesma forma nos dois casos.';
+
+  @override
+  String get consentUsageGrant => 'Permitir a contagem';
+
+  @override
+  String get consentUsageWithdraw => 'Parar a contagem';
+
+  @override
+  String get consentUsageReconsent => 'Confirmar a contagem de novo';
+
+  @override
   String get consentNotNow => 'Agora não';
 
   @override
@@ -34410,6 +34426,22 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get consentExternalReconsent =>
       'Confirmar a permissão de acesso externo novamente';
+
+  @override
+  String get consentUsageTitle => 'Contagem do primeiro mês';
+
+  @override
+  String get consentUsageBody =>
+      'Ajuda a gente a ver se o LifeOS é útil no primeiro mês. Só quatro marcas chegam ao nosso servidor: sua primeira entrada salva e se você abre o app de novo nos dias 1, 7 e 30, cada uma com a semana em que você começou. Sem conteúdo, sem valores, sem dados de saúde. Desativar apaga o que foi enviado; o app funciona do mesmo jeito nos dois casos.';
+
+  @override
+  String get consentUsageGrant => 'Permitir a contagem';
+
+  @override
+  String get consentUsageWithdraw => 'Parar a contagem';
+
+  @override
+  String get consentUsageReconsent => 'Confirmar a contagem de novo';
 
   @override
   String get consentNotNow => 'Agora não';

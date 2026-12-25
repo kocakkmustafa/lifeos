@@ -16019,6 +16019,22 @@ class AppLocalizationsId extends AppLocalizations {
       'Konfirmasi ulang izin akses eksternal';
 
   @override
+  String get consentUsageTitle => 'Penghitungan bulan pertama';
+
+  @override
+  String get consentUsageBody =>
+      'Membantu kami melihat apakah LifeOS berguna di bulan pertama. Hanya empat tanda yang dikirim ke server kami: entri pertama yang kamu simpan, dan apakah kamu membuka aplikasi lagi pada hari ke-1, 7, dan 30, masing-masing dengan minggu kamu mulai. Tanpa isi, tanpa jumlah uang, tanpa data kesehatan. Mematikannya menghapus yang sudah dikirim; aplikasi tetap bekerja sama.';
+
+  @override
+  String get consentUsageGrant => 'Izinkan penghitungan';
+
+  @override
+  String get consentUsageWithdraw => 'Hentikan penghitungan';
+
+  @override
+  String get consentUsageReconsent => 'Konfirmasi penghitungan lagi';
+
+  @override
   String get consentNotNow => 'Nanti saja';
 
   @override
