@@ -14042,6 +14042,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get mcpRevoked => 'Revogada';
 
   @override
+  String get mcpRevokeWaiting =>
+      'Encerrado neste celular. O servidor será avisado assim que for possível alcançá-lo.';
+
+  @override
   String get mcpRevoke => 'Revogar';
 
   @override
@@ -17181,6 +17185,18 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get stripKindMeasure => 'Medição';
+
+  @override
+  String get stripKindPerson => 'Pessoa';
+
+  @override
+  String get stripFieldPersonName => 'Nome';
+
+  @override
+  String get stripFieldPersonCard => 'Qual pessoa?';
+
+  @override
+  String get stripPersonNew => 'Uma nova pessoa';
 
   @override
   String get stripFieldAmount => 'Valor';
@@ -34259,6 +34275,10 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get mcpRevoked => 'Revogada';
 
   @override
+  String get mcpRevokeWaiting =>
+      'Encerrado neste celular. O servidor será avisado assim que for possível alcançá-lo.';
+
+  @override
   String get mcpRevoke => 'Revogar';
 
   @override
@@ -37398,6 +37418,18 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get stripKindMeasure => 'Medição';
+
+  @override
+  String get stripKindPerson => 'Pessoa';
+
+  @override
+  String get stripFieldPersonName => 'Nome';
+
+  @override
+  String get stripFieldPersonCard => 'Qual pessoa?';
+
+  @override
+  String get stripPersonNew => 'Uma nova pessoa';
 
   @override
   String get stripFieldAmount => 'Valor';

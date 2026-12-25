@@ -44,6 +44,16 @@ export function supabasePorts(
       });
       return (r ?? null) as Resolved | null;
     },
+    async recheck(tokenId) {
+      const r = await rpc("mcp_recheck", {
+        p_token_id: tokenId,
+        p_resource: resource,
+      });
+      // Anything but a list of names is no open access.
+      return Array.isArray(r) && r.every((c) => typeof c === "string")
+        ? r as string[]
+        : null;
+    },
     async redeem(codeSha256, clientId, redirectUri, codeChallenge) {
       const r = await rpc("mcp_redeem", {
         p_code_sha256: codeSha256,

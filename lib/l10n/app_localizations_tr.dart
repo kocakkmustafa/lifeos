@@ -13887,6 +13887,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get mcpRevoked => 'İptal edildi';
 
   @override
+  String get mcpRevokeWaiting =>
+      'Bu telefonda bitti. Sunucuya ulaşılır ulaşılmaz ona da bildirilecek.';
+
+  @override
   String get mcpRevoke => 'İptal et';
 
   @override
@@ -17002,6 +17006,18 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get stripKindMeasure => 'Ölçüm';
+
+  @override
+  String get stripKindPerson => 'Kişi';
+
+  @override
+  String get stripFieldPersonName => 'Ad';
+
+  @override
+  String get stripFieldPersonCard => 'Hangi kişi?';
+
+  @override
+  String get stripPersonNew => 'Yeni bir kişi';
 
   @override
   String get stripFieldAmount => 'Tutar';

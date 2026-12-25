@@ -13519,6 +13519,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get mcpRevoked => '取り消し済み';
 
   @override
+  String get mcpRevokeWaiting => 'このスマートフォンでは終了しました。サーバーに接続でき次第、サーバーにも伝えます。';
+
+  @override
   String get mcpRevoke => '取り消す';
 
   @override
@@ -16525,6 +16528,18 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get stripKindMeasure => '測定';
+
+  @override
+  String get stripKindPerson => '人物';
+
+  @override
+  String get stripFieldPersonName => '名前';
+
+  @override
+  String get stripFieldPersonCard => 'どの人ですか？';
+
+  @override
+  String get stripPersonNew => '新しい人';
 
   @override
   String get stripFieldAmount => '金額';

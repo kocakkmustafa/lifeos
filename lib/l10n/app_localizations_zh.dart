@@ -13375,6 +13375,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get mcpRevoked => '已撤销';
 
   @override
+  String get mcpRevokeWaiting => '已在此手机上结束。一旦能连接到服务器，就会通知服务器。';
+
+  @override
   String get mcpRevoke => '撤销';
 
   @override
@@ -16336,6 +16339,18 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get stripKindMeasure => '测量';
+
+  @override
+  String get stripKindPerson => '人物';
+
+  @override
+  String get stripFieldPersonName => '名字';
+
+  @override
+  String get stripFieldPersonCard => '是哪一位？';
+
+  @override
+  String get stripPersonNew => '一位新的人';
 
   @override
   String get stripFieldAmount => '金额';
@@ -32604,6 +32619,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get mcpRevoked => '已撤销';
 
   @override
+  String get mcpRevokeWaiting => '已在此手机上结束。一旦能连接到服务器，就会通知服务器。';
+
+  @override
   String get mcpRevoke => '撤销';
 
   @override
@@ -35565,6 +35583,18 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get stripKindMeasure => '测量';
+
+  @override
+  String get stripKindPerson => '人物';
+
+  @override
+  String get stripFieldPersonName => '名字';
+
+  @override
+  String get stripFieldPersonCard => '是哪一位？';
+
+  @override
+  String get stripPersonNew => '一位新的人';
 
   @override
   String get stripFieldAmount => '金额';

@@ -14046,6 +14046,10 @@ class AppLocalizationsPl extends AppLocalizations {
   String get mcpRevoked => 'Odwołane';
 
   @override
+  String get mcpRevokeWaiting =>
+      'Zakończono na tym telefonie. Serwer dowie się o tym, gdy tylko będzie można się z nim połączyć.';
+
+  @override
   String get mcpRevoke => 'Odwołaj';
 
   @override
@@ -17212,6 +17216,18 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get stripKindMeasure => 'Pomiar';
+
+  @override
+  String get stripKindPerson => 'Osoba';
+
+  @override
+  String get stripFieldPersonName => 'Imię';
+
+  @override
+  String get stripFieldPersonCard => 'Która osoba?';
+
+  @override
+  String get stripPersonNew => 'Nowa osoba';
 
   @override
   String get stripFieldAmount => 'Kwota';

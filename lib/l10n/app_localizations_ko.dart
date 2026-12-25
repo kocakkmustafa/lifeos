@@ -13566,6 +13566,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get mcpRevoked => '취소됨';
 
   @override
+  String get mcpRevokeWaiting => '이 휴대폰에서는 종료되었습니다. 서버에 연결되는 대로 서버에도 알립니다.';
+
+  @override
   String get mcpRevoke => '취소';
 
   @override
@@ -16587,6 +16590,18 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get stripKindMeasure => '측정';
+
+  @override
+  String get stripKindPerson => '사람';
+
+  @override
+  String get stripFieldPersonName => '이름';
+
+  @override
+  String get stripFieldPersonCard => '어느 사람인가요?';
+
+  @override
+  String get stripPersonNew => '새로운 사람';
 
   @override
   String get stripFieldAmount => '금액';

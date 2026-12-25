@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -28,3 +31,32 @@ Future<void> dropEndedMcpKeysAtStart(ProviderContainer container) => container
     .read(mcpConnectServiceProvider)
     .dropEndedKeys()
     .then<void>((_) {}, onError: (Object _) {});
+
+/// L2-169: revocations that could not reach the server are sent again for the
+/// account that made them: when an account is signed in (at start too) and
+/// each time the app comes back. Another account's wait for it
+/// ([McpConnectService.sendPendingRevokes]).
+void bindPendingMcpRevokes(ProviderContainer container) {
+  void send() => unawaited(
+    container
+        .read(mcpConnectServiceProvider)
+        .sendPendingRevokes()
+        .then<void>(
+          (_) => container.invalidate(mcpTokensProvider),
+          onError: (Object _) {},
+        ),
+  );
+  container.listen<String?>(consentAccountIdProvider, (_, id) {
+    if (id != null) send();
+  }, fireImmediately: true);
+  unbindPendingMcpRevokes();
+  _pendingRevokesOnResume = AppLifecycleListener(onResume: send);
+}
+
+/// Ends the resume half of [bindPendingMcpRevokes]; for tests.
+void unbindPendingMcpRevokes() {
+  _pendingRevokesOnResume?.dispose();
+  _pendingRevokesOnResume = null;
+}
+
+AppLifecycleListener? _pendingRevokesOnResume;
