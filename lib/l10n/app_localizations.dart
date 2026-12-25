@@ -30597,6 +30597,12 @@ abstract class AppLocalizations {
   /// **'Or write the correction'**
   String get storyHistoryWords;
 
+  /// History card: stands for a saved value that has no words on this screen yet (never the raw value).
+  ///
+  /// In en, this message translates to:
+  /// **'One more detail is saved'**
+  String get storyHistoryValueOther;
+
   /// Today screen: heading of tasks told in the chat that are still open.
   ///
   /// In en, this message translates to:

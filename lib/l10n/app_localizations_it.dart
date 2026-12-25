@@ -17697,6 +17697,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get storyHistoryWords => 'Oppure scrivi la correzione';
 
   @override
+  String get storyHistoryValueOther => 'È salvato un altro dettaglio';
+
+  @override
   String get storyTasksOpen => 'Da fare';
 
   @override

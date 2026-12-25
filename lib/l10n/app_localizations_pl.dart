@@ -17671,6 +17671,9 @@ class AppLocalizationsPl extends AppLocalizations {
   String get storyHistoryWords => 'Albo napisz poprawkę';
 
   @override
+  String get storyHistoryValueOther => 'Zapisano jeszcze jeden szczegół';
+
+  @override
   String get storyTasksOpen => 'Do zrobienia';
 
   @override

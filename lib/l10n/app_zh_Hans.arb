@@ -7163,6 +7163,7 @@
   "storyHistoryAmount": "金额",
   "storyHistoryNote": "备注",
   "storyHistoryWords": "或写下更正",
+  "storyHistoryValueOther": "还保存了一项其他内容",
   "storyTasksOpen": "待办",
   "storyTasksDone": "今天完成",
   "assistantSaveSettingTitle": "允许 Siri 保存",

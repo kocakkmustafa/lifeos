@@ -17643,6 +17643,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get storyHistoryWords => 'Ou escreva a correção';
 
   @override
+  String get storyHistoryValueOther => 'Há mais um detalhe salvo';
+
+  @override
   String get storyTasksOpen => 'A fazer';
 
   @override
@@ -35984,6 +35987,9 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get storyHistoryWords => 'Ou escreva a correção';
+
+  @override
+  String get storyHistoryValueOther => 'Há mais um detalhe salvo';
 
   @override
   String get storyTasksOpen => 'A fazer';

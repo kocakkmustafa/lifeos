@@ -16981,6 +16981,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get storyHistoryWords => 'または修正内容を書く';
 
   @override
+  String get storyHistoryValueOther => 'ほかにも保存された項目があります';
+
+  @override
   String get storyTasksOpen => 'やること';
 
   @override

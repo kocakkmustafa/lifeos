@@ -17560,6 +17560,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get storyHistoryWords => 'या सुधार लिखें';
 
   @override
+  String get storyHistoryValueOther => 'एक और विवरण सहेजा गया है';
+
+  @override
   String get storyTasksOpen => 'करना है';
 
   @override
