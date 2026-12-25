@@ -14,6 +14,7 @@ import 'package:lifeos/domain/migration/legacy_kind_map.dart';
 import 'package:lifeos/domain/migration/legacy_record_convert.dart';
 
 const String _tables = 'old_tables_search_source.dart';
+const String _words = 'personal_words_search_source.dart';
 
 /// Read by the search, and where. Keys are `<store>/<name>`.
 const Map<String, String> kSearched = {
@@ -40,6 +41,10 @@ const Map<String, String> kSearched = {
   'box/lifeos_categories': '$_tables (the tracker\'s name, with each entry)',
   'box/lifeos_category_plans': '$_tables (tracker plans: title and text)',
   'box/ai_memory_facts': 'memory_search_source.dart (kept memory facts)',
+  'box/health_inventory': '$_words (medicine stock: name, servings)',
+  'box/lifeos#people_cards_v1': '$_words (people cards: name, mentions)',
+  'setting/reminders': '$_words (reminder texts)',
+  'setting/gratitude_<day>_l<n>': '$_words (gratitude lines of a day)',
   'brain/measurement':
       'brain_search_source.dart (the day\'s mood with its note and '
       'gratitude line); its other cells are numbers (energy, anxiety, '
@@ -114,17 +119,9 @@ const String _healthBox =
     'health detail lists of the per-owner health box (workouts, meals, '
     'labs, medicines, moods with notes, readings); fields differ per list, '
     'no field list yet: named follow-up';
-const String _medicine =
-    'the medicine stock of the person; stock or plan cannot be told apart, '
-    'no field list yet: named follow-up';
-const String _people =
-    'cards about other people (relationships); the old bare key is '
-    'device-wide and held unclaimed, so no account can be bound to it, and '
-    'the per-owner cards have no reader yet: named follow-up';
-const String _typedSetting =
-    'words the person typed, kept as one list inside a settings store, not '
-    'as records (reminder texts, habit marks, gratitude lines); no reader '
-    'yet: named follow-up';
+const String _habitMarks =
+    'marks of a day (a habit id, the day and the time it was marked), no '
+    'words of their own; the habit\'s name stands in life_habits';
 const String _origins =
     'the person\'s own sentence behind a saved record; the record it made '
     'is searched where it lives';
@@ -271,8 +268,6 @@ const Map<String, String> kNotSearched = {
   'box/life_habits': _freeMap,
   'box/lifeos_lifestyle': _freeMap,
   'box/vehicles_data': _freeMap,
-  'box/health_inventory': _medicine,
-  'box/lifeos#people_cards_v1': _people,
   'box/lifeos#other': _doubt,
   'box/health_v2_cache#workouts_list': _healthBox,
   'box/health_v2_cache#cardio_list': _healthBox,
@@ -300,8 +295,7 @@ const Map<String, String> kNotSearched = {
   'box/box_cipher_registry': _exempt,
   'box/hive_encryption_migration': _exempt,
   // ---- keys of the personal meta (app_meta_personal)
-  'setting/reminders': _typedSetting,
-  'setting/habitLogs': _typedSetting,
+  'setting/habitLogs': _habitMarks,
   'setting/permaScores': _questionnaire,
   'setting/swlsAssessments': _questionnaire,
   'setting/okrCycles': _plan,
@@ -337,7 +331,6 @@ const Map<String, String> kNotSearched = {
   'setting/consent.records.v1': _proof,
   'setting/consent.records.v1.unreadable': _proof,
   'setting/on_device_llm_opt_in': _proof,
-  'setting/gratitude_<day>_l<n>': _typedSetting,
   'setting/mcp.tokens.v1': _proof,
   'setting/memory.learning': _setting,
   'setting/memory.sensitive.<category>': _setting,
