@@ -113,6 +113,7 @@ function public.mcp_access_log(text) owner-rights authenticated
 function public.mcp_authorize(text,text,text,text[],text,text,text,text,text,text,text,text) owner-rights authenticated
 function public.mcp_client_lookup(text,text) owner-rights authenticated
 function public.mcp_log(text,text,text,integer,text) owner-rights service_role
+function public.mcp_recheck(text,text) owner-rights service_role
 function public.mcp_redeem(text,text,text,text,text) owner-rights service_role
 function public.mcp_refresh(text,text[],text,text) owner-rights authenticated
 function public.mcp_resolve(text,text) owner-rights service_role

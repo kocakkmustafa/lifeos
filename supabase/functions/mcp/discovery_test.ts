@@ -64,6 +64,7 @@ Deno.test("a refused token points at the discovery data, the same for every refu
   const handler = createMcpHandler({
     resource,
     resolve: () => Promise.resolve(null),
+    recheck: () => Promise.resolve(null),
     log: () => Promise.resolve(),
   });
   const ask = (auth?: string) =>

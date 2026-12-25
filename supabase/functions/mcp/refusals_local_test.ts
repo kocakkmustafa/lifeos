@@ -58,6 +58,8 @@ const consent = (user: string, granted: boolean) =>
 
 // ── the function, as the platform starts it ─────────────────────────────────
 const logged: string[] = [];
+/** L2-169: run once, right after the next resolve has answered. */
+let meanwhile: (() => Promise<unknown>) | null = null;
 /** The report of refused calls (L2-148) goes on after the answer. */
 let counting: Promise<unknown> | null = null;
 let serve: (req: Request) => Response | Promise<Response>;
@@ -81,6 +83,12 @@ async function start() {
     );
     if (name === "ops_call_refused") counting = asked;
     const answer = await asked;
+    // L2-169: something the account does while the call is on its way.
+    if (name === "mcp_resolve" && meanwhile) {
+      const step = meanwhile;
+      meanwhile = null;
+      await step();
+    }
     // The stop switch (L2-223) is asked in the real database too; psql says
     // t or f where PostgREST says true or false.
     if (name === "service_open") {
@@ -439,6 +447,51 @@ Deno.test({
       refusesCode(await exchange(e.form), "code of a withdrawn consent");
       await consent(ANA, true);
     });
+
+    await t.step(
+      "taken back while a call is on its way: the answer is refused (L2-169)",
+      async () => {
+        await clean();
+        const health = { category: "health" };
+        // Revoked between the start of the call and its answer.
+        const a = await connect(ANA, ["life", "health"]);
+        meanwhile = () => as(ANA, `public.mcp_revoke('${a.id}')`);
+        const revoked = await use(a.token, "get_daily_metrics", health);
+        assert(meanwhile === null, "the revocation ran in between");
+        refusesToken(revoked, "revoked while on its way");
+        // Narrowed in between: the closed area is refused, the other one read.
+        const b = await connect(ANA, ["life", "health"]);
+        meanwhile = () =>
+          as(ANA, `public.mcp_refresh('${b.id}', '{life}', ${b.copy})`);
+        const narrowed = await use(b.token, "get_daily_metrics", health);
+        assert(narrowed.status === 403, narrowed.text);
+        meanwhile = () =>
+          as(ANA, `public.mcp_refresh('${b.id}', '{life}', ${b.copy})`);
+        const listed = await use(b.token, "list_categories");
+        assert(
+          listed.status === 200 && !/health|uyku|sleep/.test(listed.text),
+          listed.text,
+        );
+        // Consent withdrawn in between.
+        const c = await connect(ANA, ["life"]);
+        meanwhile = () => consent(ANA, false);
+        refusesToken(await use(c.token), "consent withdrawn on its way");
+        await consent(ANA, true);
+        // Another account's revocation in between changes nothing.
+        const d = await connect(ANA, ["life"]);
+        meanwhile = () => as(BORA, `public.mcp_revoke('${d.id}')`);
+        const kept = await use(d.token, "get_daily_metrics", {
+          category: "life",
+        });
+        assert(kept.status === 200 && kept.text.includes("hal"), kept.text);
+        // What the access log says: the refused calls as refused.
+        const outcomes = await psql(
+          `select string_agg(outcome, ',' order by at) from mcp_private.access_log
+            where token_id in ('${a.id}', '${c.id}')`,
+        );
+        assert(outcomes === "denied,denied", outcomes);
+      },
+    );
 
     await t.step("wrong client", async () => {
       await clean();

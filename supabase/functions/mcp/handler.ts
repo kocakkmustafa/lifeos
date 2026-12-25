@@ -16,6 +16,10 @@ export type Dependencies = {
    * client finds the discovery data (RFC 9728). */
   resource?: string;
   resolve(tokenId: string): Promise<Resolved | null>;
+  /** L2-169: asked again right before an answer leaves; the areas the access
+   * has at that moment, null once it is closed (revoked, time over, consent
+   * withdrawn, client disabled). A failure refuses the answer. */
+  recheck(tokenId: string): Promise<string[] | null>;
   log(
     tokenId: string,
     tool: string,
@@ -391,7 +395,23 @@ export function createMcpHandler(
           await safeLog(token.tokenId, loggedTool(name), null, 0, "error");
           return rpcError(id, -32603, "snapshot unavailable");
         }
-        const out = runTool(name, args, snap, resolved.categories);
+        // L2-169: the access may have been taken back or narrowed while this
+        // call was on its way. Asked once more here, the answer is built only
+        // from the areas it still has; a closed access gets the same refusal
+        // as an unknown token, and nothing of the copy leaves.
+        let still: string[] | null;
+        try {
+          still = await deps.recheck(token.tokenId);
+        } catch {
+          await safeLog(token.tokenId, loggedTool(name), null, 0, "error");
+          return json({ error: "unavailable" }, 503);
+        }
+        if (still === null) {
+          await safeLog(token.tokenId, loggedTool(name), null, 0, "denied");
+          return unauthorized();
+        }
+        const scope = resolved.categories.filter((c) => still.includes(c));
+        const out = runTool(name, args, snap, scope);
         if (!out) {
           await safeLog(token.tokenId, loggedTool(name), null, 0, "denied");
           return json(
