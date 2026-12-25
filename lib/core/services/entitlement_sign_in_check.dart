@@ -17,7 +17,8 @@ enum EntitlementCheckPhase {
   checking,
 
   /// The server could not be asked or did not answer. A right this phone
-  /// already knows for the account stays; nothing unknown is claimed.
+  /// already knows for the account stays; nothing unknown is claimed, no
+  /// price and no purchase are offered, and the person can ask again.
   failed,
 }
 
@@ -29,27 +30,26 @@ enum EntitlementCheckPhase {
 /// naming the ways in. A change to the same account (a token refresh) asks
 /// nothing. An answer is applied only to the account that asked for it: a
 /// later sign-in or a sign-out drops it. Signing out forgets every open state.
+///
+/// No timer is held: the read waits for the app to move its storage to the
+/// account and for the start to open the network, each as long as it takes;
+/// the read itself has its own limit (PremiumService). A newer account change
+/// ends the wait of the older one.
 class EntitlementSignInCheck extends ChangeNotifier {
   EntitlementSignInCheck({
     this._premium = const PremiumService(),
     Future<void> Function()? networkReady,
-    this.scopeWait = const Duration(seconds: 5),
-    this.networkWait = const Duration(seconds: 20),
   }) : _networkReady = networkReady ?? (() => StartNetworkGate.opened);
 
   final PremiumService _premium;
   final Future<void> Function() _networkReady;
 
-  /// How long the app may take to move its storage to the new account.
-  final Duration scopeWait;
-
-  /// How long the start may keep the network closed before the check gives up.
-  final Duration networkWait;
-
   StreamSubscription<AuthUser?>? _sub;
   bool _listening = false;
+  bool _disposed = false;
   String? _seen;
   int _turn = 0;
+  Completer<bool>? _scopeWaiter;
   final Map<String, EntitlementCheckPhase> _phases = {};
 
   /// The state for [userId]; a guest has nothing to check.
@@ -57,14 +57,20 @@ class EntitlementSignInCheck extends ChangeNotifier {
       ? EntitlementCheckPhase.settled
       : _phases[userId] ?? EntitlementCheckPhase.settled;
 
-  /// The state for the account signed in now.
-  EntitlementCheckPhase get current => phaseFor(ScopeService.currentUserId());
+  /// The state for the person using the app now. Between an account change
+  /// and the moment the app has moved its storage to it, the storage still
+  /// holds the account before: neither its right nor an offer is shown then.
+  EntitlementCheckPhase get current {
+    final storage = ScopeService.currentUserId();
+    if (_listening && _seen != storage) return EntitlementCheckPhase.checking;
+    return phaseFor(storage);
+  }
 
   /// Starts listening. [initialUserId] is the account the app started with:
   /// its session was restored, nobody signed in, and its entitlement is the
   /// one this phone already holds (the resume read keeps it current).
   void listen(Stream<AuthUser?> authEvents, {String? initialUserId}) {
-    if (_listening) return;
+    if (_listening || _disposed) return;
     _listening = true;
     _seen = initialUserId;
     _sub = authEvents.listen(
@@ -78,14 +84,22 @@ class EntitlementSignInCheck extends ChangeNotifier {
   /// Asks again for the account signed in now (the person tapped retry).
   Future<void> retry() async {
     final userId = ScopeService.currentUserId();
-    if (userId == null || _seen != userId) return;
-    await _check(userId, ++_turn);
+    if (_disposed || userId == null || _seen != userId) return;
+    if (_phases[userId] == EntitlementCheckPhase.checking) return;
+    await _check(userId, _nextTurn());
+  }
+
+  int _nextTurn() {
+    final waiter = _scopeWaiter;
+    if (waiter != null && !waiter.isCompleted) waiter.complete(false);
+    _scopeWaiter = null;
+    return ++_turn;
   }
 
   void _onAccount(String? userId) {
-    if (userId == _seen) return;
+    if (_disposed || userId == _seen) return;
     _seen = userId;
-    final turn = ++_turn;
+    final turn = _nextTurn();
     if (userId == null) {
       // Nothing of the account that left stays for the next person.
       _phases.clear();
@@ -102,8 +116,8 @@ class EntitlementSignInCheck extends ChangeNotifier {
     notifyListeners();
     var answered = false;
     try {
-      if (await _scopeIs(userId) && turn == _turn) {
-        await _networkReady().timeout(networkWait);
+      if (await _scopeIs(userId, turn) && turn == _turn) {
+        await _networkReady();
         if (turn == _turn) {
           answered = await _premium.readAfterSignIn();
         }
@@ -112,7 +126,7 @@ class EntitlementSignInCheck extends ChangeNotifier {
       answered = false;
     }
     // A later sign-in, a sign-out or a retry owns the state now.
-    if (turn != _turn || _seen != userId) return;
+    if (_disposed || turn != _turn || _seen != userId) return;
     if (answered && ScopeService.currentUserId() == userId) {
       _phases.remove(userId);
     } else {
@@ -121,11 +135,13 @@ class EntitlementSignInCheck extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// The app moves its storage to the account a moment after the event; the
-  /// answer must land there, never on the account before.
-  Future<bool> _scopeIs(String userId) async {
+  /// The app moves its storage to the account a moment after the event (an
+  /// erasure under way may hold the move); the answer must land there, never
+  /// on the account before.
+  Future<bool> _scopeIs(String userId, int turn) async {
     if (ScopeService.currentUserId() == userId) return true;
     final moved = Completer<bool>();
+    _scopeWaiter = moved;
     void check() {
       if (ScopeService.currentUserId() == userId && !moved.isCompleted) {
         moved.complete(true);
@@ -134,14 +150,17 @@ class EntitlementSignInCheck extends ChangeNotifier {
 
     ScopeService.changes.addListener(check);
     try {
-      return await moved.future.timeout(scopeWait, onTimeout: () => false);
+      return await moved.future;
     } finally {
       ScopeService.changes.removeListener(check);
+      if (identical(_scopeWaiter, moved)) _scopeWaiter = null;
     }
   }
 
   @override
   void dispose() {
+    _disposed = true;
+    _nextTurn();
     unawaited(_sub?.cancel());
     _sub = null;
     super.dispose();

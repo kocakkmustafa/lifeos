@@ -448,6 +448,55 @@ void main() {
       expect(find.text(l.onb2TryPro), findsOneWidget);
     });
 
+    testWidgets('a read that failed is said, with a retry, and offers '
+        'nothing', (tester) async {
+      final events = StreamController<AuthUser?>();
+      final check = EntitlementSignInCheck(
+        premium: _Held(Future<bool>.value(false)),
+        networkReady: () async {},
+      )..listen(events.stream);
+      addTearDown(() async {
+        check.dispose();
+        await events.close();
+        ScopeService.setCurrentUserId(null);
+      });
+      ScopeService.setCurrentUserId('user-a');
+      events.add(const AuthUser(id: 'user-a', email: 'a@example.test'));
+      await tester.pump();
+      await tester.pump();
+      expect(check.current, EntitlementCheckPhase.failed);
+      final l = await lastStep(tester, PremiumTier.free, check: check);
+      expect(find.byKey(const ValueKey('onb2-check-failed')), findsOne);
+      expect(find.text(l.pw2CheckFailed), findsOne);
+      expect(find.byKey(const ValueKey('onb2-check-retry')), findsOne);
+      expect(find.text(l.onb2TryPro), findsNothing);
+      expect(find.textContaining(_monthly.price), findsNothing);
+      expect(find.text(l.onb2Start).hitTestable(), findsOneWidget);
+    });
+
+    testWidgets('while the account is checked, not even a right of the '
+        'storage is shown', (tester) async {
+      final events = StreamController<AuthUser?>();
+      final read = Completer<bool>();
+      final check = EntitlementSignInCheck(
+        premium: _Held(read.future),
+        networkReady: () async {},
+      )..listen(events.stream, initialUserId: 'user-a');
+      addTearDown(() async {
+        if (!read.isCompleted) read.complete(true);
+        check.dispose();
+        await events.close();
+        ScopeService.setCurrentUserId(null);
+      });
+      ScopeService.setCurrentUserId('user-a');
+      events.add(const AuthUser(id: 'user-b', email: 'b@example.test'));
+      await tester.pump();
+      final l = await lastStep(tester, PremiumTier.pro, check: check);
+      expect(find.byKey(const ValueKey('onb2-checking-account')), findsOne);
+      expect(find.byKey(const ValueKey('onb2-has-right')), findsNothing);
+      expect(find.text(l.onb2TryPro), findsNothing);
+    });
+
     for (final tier in [PremiumTier.free, PremiumTier.expired]) {
       testWidgets('${tier.name} still sees both plans', (tester) async {
         final l = await lastStep(tester, tier);

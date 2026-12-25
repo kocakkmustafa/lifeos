@@ -1,4 +1,4 @@
-// L2-181 (return of 2026-12-25): a holder who has just signed in was offered
+// L2-181: a holder who has just signed in was offered
 // the purchase until the app went to the background and came back. After
 // every sign-in the server is now asked once for that account before a price
 // is shown. Real sign-in (Supabase SDK + SupabaseAuthService, HTTP the only
@@ -15,6 +15,7 @@ import 'package:http/http.dart' as http;
 
 import 'package:lifeos/app/di/ai_gateway_providers.dart';
 import 'package:lifeos/core/auth/auth_link.dart';
+import 'package:lifeos/core/services/auth_service.dart';
 import 'package:lifeos/core/services/entitlement_sign_in_check.dart';
 import 'package:lifeos/core/services/premium_service.dart';
 import 'package:lifeos/core/services/scope_service.dart';
@@ -87,6 +88,15 @@ class _Server {
       headers: {'content-type': 'application/json'},
     );
   }
+}
+
+/// A server read that answers when the test says so.
+class _Held extends PremiumService {
+  const _Held(this.answer);
+  final Future<bool> answer;
+
+  @override
+  Future<bool> readAfterSignIn() => answer;
 }
 
 void main() {
@@ -299,7 +309,8 @@ void main() {
       expectNoOffer(tester);
       expect(const PremiumService().isPremium, isTrue);
 
-      // Account B: nothing known here. Not claimed, and said.
+      // Account B: nothing known here. Not claimed, said, and nothing is
+      // offered to someone who may hold a right already.
       await tester.runAsync(() => fixture.authAs('user-b'));
       await untilAnswered(tester);
       expect(check.current, EntitlementCheckPhase.failed);
@@ -307,6 +318,7 @@ void main() {
       expect(find.byKey(const ValueKey('paywall-subscribed')), findsNothing);
       expect(find.byKey(const ValueKey('paywall-check-failed')), findsOne);
       expect(find.text(l10n(tester).pw2CheckFailed), findsOne);
+      expectNoOffer(tester);
 
       // Back online, the person asks again: B has a yearly plan.
       server.offline = false;
@@ -357,6 +369,102 @@ void main() {
         reason: 'the answer for A came while B was signed in',
       );
     } finally {
+      await finish(tester);
+    }
+  });
+
+  testWidgets('A, then B, then A again: each answer lands on its own account '
+      'and only the last one decides', (tester) async {
+    await start(tester);
+    try {
+      server.rows['user-a'] = [_plans['lifetime']!];
+      server.rows['user-b'] = [_plans['old Pro']!];
+      server.held['user-a'] = Completer<void>();
+      server.held['user-b'] = Completer<void>();
+      await openPlans(tester);
+      await tester.runAsync(() => fixture.authAs('user-a'));
+      await settle(tester);
+      await tester.runAsync(() => fixture.authAs('user-b'));
+      await settle(tester);
+      // The first read of A is still open when A comes back.
+      final firstA = server.held['user-a']!;
+      server.held['user-a'] = Completer<void>()..complete();
+      await tester.runAsync(() => fixture.authAs('user-a'));
+      await settle(tester);
+      await settle(tester);
+      expect(server.asked, ['user-a', 'user-b', 'user-a']);
+      expect(check.current, EntitlementCheckPhase.settled);
+      expect(find.byKey(const ValueKey('paywall-subscribed')), findsOne);
+
+      // The late answers of the first A and of B change nothing.
+      firstA.complete();
+      server.held['user-b']!.complete();
+      await settle(tester);
+      await settle(tester);
+      expect(ScopeService.currentUserId(), 'user-a');
+      expect(check.current, EntitlementCheckPhase.settled);
+      expect(HiveService.readEntitlementForScope('user-b'), isNull);
+      expect(find.byKey(const ValueKey('paywall-subscribed')), findsOne);
+      expectNoOffer(tester);
+    } finally {
+      await finish(tester);
+    }
+  });
+
+  testWidgets('until the app has moved its storage to the new account, '
+      'neither the right of the account before nor an offer is shown', (
+    tester,
+  ) async {
+    await start(tester);
+    final events = StreamController<AuthUser?>();
+    final read = Completer<bool>();
+    EntitlementSignInCheck? original;
+    final late = EntitlementSignInCheck(
+      premium: _Held(read.future),
+      networkReady: () async {},
+    )..listen(events.stream, initialUserId: 'user-a');
+    try {
+      // A holds a lifetime right on this phone and is signed in.
+      await tester.runAsync(() async {
+        // start() signed the fixture out; its stream has settled.
+        await pumpEventQueue();
+        ScopeService.setCurrentUserId('user-a');
+        await HiveService.writeEntitlement({
+          'isPremium': true,
+          'subscriptionTier': 'pro',
+          'subscriptionProductId': 'com.mustafakaankocak.lifeos.pro.lifetime',
+          'premiumTransactionId': 'transaction-user-a',
+          'premiumExpiresAt': '2125-01-01T00:00:00.000',
+          'premiumVerified': true,
+        });
+      });
+      original = check;
+      check = late;
+      await openPlans(tester);
+      expect(find.byKey(const ValueKey('paywall-subscribed')), findsOne);
+
+      // B signs in; an erasure under way holds the move of the storage.
+      events.add(const AuthUser(id: 'user-b', email: 'b@example.test'));
+      await settle(tester);
+      expect(ScopeService.currentUserId(), 'user-a');
+      expect(late.current, EntitlementCheckPhase.checking);
+      expect(find.byKey(const ValueKey('paywall-checking-account')), findsOne);
+      expect(find.byKey(const ValueKey('paywall-subscribed')), findsNothing);
+      expectNoOffer(tester);
+
+      // The storage moves; B's answer comes: B holds nothing.
+      ScopeService.setCurrentUserId('user-b');
+      await settle(tester);
+      expect(find.byKey(const ValueKey('paywall-checking-account')), findsOne);
+      read.complete(true);
+      await settle(tester);
+      expect(late.current, EntitlementCheckPhase.settled);
+      expect(find.byKey(const ValueKey('paywall-subscribed')), findsNothing);
+      expectOffer(tester);
+    } finally {
+      if (!read.isCompleted) read.complete(false);
+      original?.dispose();
+      await tester.runAsync(events.close);
       await finish(tester);
     }
   });

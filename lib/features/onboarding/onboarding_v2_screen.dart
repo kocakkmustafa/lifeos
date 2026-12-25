@@ -954,6 +954,34 @@ class _OnboardingV2State extends ConsumerState<OnboardingV2Screen> {
   );
 
   Widget _paywallStepBody(AppLocalizations l10n) {
+    // L2-181: while the server's answer for an account just signed in is
+    // open, neither a right nor an offer is shown (the storage may still be
+    // the account before).
+    final check = ref.read(entitlementSignInCheckProvider);
+    final phase = check.current;
+    Widget startFooter() => Align(
+      alignment: AlignmentDirectional.centerEnd,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: kLifeTouchTarget),
+        child: _primaryButton(l10n.onb2Start, () => _complete()),
+      ),
+    );
+    if (phase == EntitlementCheckPhase.checking) {
+      return _frame(
+        stepLabel: '7 / 7',
+        children: [
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              l10n.pw2CheckingAccount,
+              key: const ValueKey('onb2-checking-account'),
+              style: LifeType.h1(context),
+            ),
+          ),
+        ],
+        footer: startFooter(),
+      );
+    }
     // L2-181: whoever already has a right sees no offer, decided by the local
     // entitlement as on the purchase screen (L2-180), never by the store.
     ref.watch(appRefreshProvider);
@@ -979,25 +1007,31 @@ class _OnboardingV2State extends ConsumerState<OnboardingV2Screen> {
         ),
       );
     }
-    if (ref.read(entitlementSignInCheckProvider).current ==
-        EntitlementCheckPhase.checking) {
-      // No price and no purchase while this account's purchases are read.
+    if (phase == EntitlementCheckPhase.failed) {
+      // Nothing offered to someone who may already hold a right; said, with
+      // a way to ask again.
       return _frame(
         stepLabel: '7 / 7',
         children: [
-          Text(
-            l10n.pw2CheckingAccount,
-            key: const ValueKey('onb2-checking-account'),
-            style: LifeType.h1(context),
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              l10n.pw2CheckFailed,
+              key: const ValueKey('onb2-check-failed'),
+              style: LifeType.body(context),
+            ),
+          ),
+          const SizedBox(height: 8),
+          TextButton(
+            key: const ValueKey('onb2-check-retry'),
+            onPressed: check.retry,
+            style: TextButton.styleFrom(
+              minimumSize: const Size(kLifeTouchTarget, kLifeTouchTarget),
+            ),
+            child: Text(l10n.retry),
           ),
         ],
-        footer: Align(
-          alignment: AlignmentDirectional.centerEnd,
-          child: SizedBox(
-            height: kLifeTouchTarget,
-            child: _primaryButton(l10n.onb2Start, () => _complete()),
-          ),
-        ),
+        footer: startFooter(),
       );
     }
     final products = ref.watch(subscriptionProductsProvider);
