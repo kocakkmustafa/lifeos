@@ -22,7 +22,7 @@ extension _ChatRoute on _ChatPageState {
     // parçaları onay şeridine gider; dönen metin, hiçbir türün almadığı
     // kayıt parçalarıdır (boş: hepsi alındı). Soru, olumsuz, değişiklik ve
     // plan parçaları HER ZAMAN özgün mesajdan aşağıda yanıtlanır.
-    final story = StorySurface.routedHook(sliceOn: kStorySlice);
+    final story = StorySurface.routedHook(sliceOn: StoryStripSources.sliceOn);
     String? storyRest;
     if (story != null) {
       try {

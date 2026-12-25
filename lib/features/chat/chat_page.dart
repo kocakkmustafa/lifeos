@@ -32,7 +32,6 @@ import 'package:lifeos/domain/compute/quick_capture_parser.dart'
         splitCaptureSegments;
 import 'package:lifeos/domain/compute/receipt_parser.dart';
 import 'package:lifeos/domain/routing/message_router.dart';
-import 'package:lifeos/domain/story/story_switch.dart';
 import 'package:lifeos/features/nehir/nehir_b_strings.dart';
 import 'package:lifeos/features/brain/domain/crisis_signal.dart';
 import 'package:lifeos/features/brain/integrations/capture_services.dart';
@@ -100,6 +99,8 @@ import 'package:lifeos/features/today/presentation/widgets/ai_confirmation_sheet
 import 'package:lifeos/features/z_raporu/domain/services/voice_recording_service.dart';
 import 'package:lifeos/features/story/confirm_strip.dart';
 import 'package:lifeos/features/story/confirm_strip_hook.dart';
+import 'package:lifeos/features/story/story_strip_assembly.dart'
+    show StoryStripSources;
 import 'package:lifeos/features/story/story_surface.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/aurora_glass.dart';
@@ -139,7 +140,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
   final _ctrl = TextEditingController();
 
   /// L2-054: the one confirm strip of this surface, only with the story slice.
-  late final ConfirmStrip? _strip = kStorySlice
+  late final ConfirmStrip? _strip = StoryStripSources.sliceOn
       ? _ChatPending._newStrip()
       : null;
 
