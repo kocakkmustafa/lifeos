@@ -67,6 +67,7 @@ import 'package:lifeos/features/chat/chat_entry.dart';
 import 'package:lifeos/features/chat/chat_entry_bar.dart';
 import 'package:lifeos/features/chat/chat_page.dart';
 import 'package:lifeos/features/ritual/ritual_providers.dart' show ritualOn;
+import 'package:lifeos/features/ritual/ritual_today_card.dart';
 import 'package:lifeos/shared/design/motion.dart';
 
 final router = buildAppRouter();
@@ -242,7 +243,14 @@ GoRouter buildAppRouter({
       routes: [
         // ── Main tabs ──────────────────────────────────────────
         GoRoute(path: '/home', builder: (_, _) => const HomeScreen()),
-        GoRoute(path: '/today', builder: (_, _) => const TodayScreen()),
+        GoRoute(
+          path: '/today',
+          builder: (_, _) => TodayScreen(
+            ritualCard: (ritualEnabled ?? ritualOn)
+                ? const RitualTodayCard()
+                : null,
+          ),
+        ),
         GoRoute(path: '/journal', redirect: (_, _) => '/today'),
 
         // ── Imported route groups ──────────────────────────────

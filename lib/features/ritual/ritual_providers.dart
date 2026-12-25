@@ -16,7 +16,6 @@ import 'package:lifeos/domain/story/story_switch.dart';
 import 'package:lifeos/features/ritual/ritual_areas.dart';
 import 'package:lifeos/features/today/domain/quick_capture_providers.dart'
     show currentCaptureOwnerRef;
-import 'package:lifeos/shared/design/tokens.dart' show LifeDomain;
 
 export 'package:lifeos/data/ritual/ritual_ledger_store.dart';
 export 'package:lifeos/domain/ritual/ritual_plan.dart';
@@ -45,7 +44,7 @@ final ritualLedgerProvider = Provider<RitualLedger>(
 );
 
 /// The areas the owner uses now (a record in 30 days or something set up).
-final ritualAreasProvider = FutureProvider.autoDispose<Set<LifeDomain>>(
+final ritualAreasProvider = FutureProvider.autoDispose<Set<RitualArea>>(
   (ref) => ritualAreasInUse(ref, ref.read(ritualClockProvider)()),
 );
 
@@ -70,7 +69,7 @@ Future<List<RitualQuestion>> ritualQuestionsFor(
   required String owner,
   required RitualSlot slot,
   required DateTime now,
-  required Set<LifeDomain> inUse,
+  required Set<RitualArea> inUse,
   required bool healthAllowed,
 }) async => ritualPlan(
   slot,

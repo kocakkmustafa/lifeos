@@ -29,7 +29,6 @@ import 'package:lifeos/features/ritual/ritual_screen.dart';
 import 'package:lifeos/features/story/confirm_strip_hook.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/app_theme.dart';
-import 'package:lifeos/shared/design/tokens.dart' show LifeDomain;
 
 import '../../app/di/story_binding_harness.dart';
 
@@ -101,7 +100,8 @@ void main() {
           expect(closed, isTrue, reason: 'the boxes closed');
         }
       }
-    });
+      // A hang ends as a failure, not as a stalled run.
+    }, timeout: const Timeout(Duration(minutes: 3)));
   }
 
   /// A read of the database or the box outside the fake clock of the test.
@@ -113,7 +113,7 @@ void main() {
 
   Future<_App> pump(
     WidgetTester t, {
-    Set<LifeDomain> inUse = const {LifeDomain.finance, LifeDomain.life},
+    Set<RitualArea> inUse = const {RitualArea.finance, RitualArea.life},
     bool healthAllowed = false,
   }) async {
     t.view.physicalSize = const Size(900, 3200);
@@ -468,7 +468,7 @@ void main() {
     now = DateTime(2026, 12, 24, 8);
     final app = await pump(
       t,
-      inUse: const {LifeDomain.health},
+      inUse: const {RitualArea.health},
       healthAllowed: true,
     );
     await openFromCard(t, app);

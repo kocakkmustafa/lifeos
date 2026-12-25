@@ -100,7 +100,7 @@ class _RitualScreenState extends ConsumerState<RitualScreen> {
       }
       // Listened while read: the provider is dropped when nobody holds it.
       final areas = ref.listenManual(ritualAreasProvider.future, (_, _) {});
-      final Set<LifeDomain> inUse;
+      final Set<RitualArea> inUse;
       try {
         inUse = await areas.read();
       } finally {

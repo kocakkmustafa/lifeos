@@ -2,7 +2,6 @@
 // time is passed in.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/domain/ritual/ritual_plan.dart';
-import 'package:lifeos/shared/design/tokens.dart' show LifeDomain;
 
 void main() {
   group('windows', () {
@@ -17,7 +16,9 @@ void main() {
         DateTime(2026, 12, 24, 23, 59, 59): RitualSlot.evening,
         DateTime(2026, 12, 25): null,
       };
-      cases.forEach((at, slot) => expect(ritualSlotAt(at), slot, reason: '$at'));
+      cases.forEach(
+        (at, slot) => expect(ritualSlotAt(at), slot, reason: '$at'),
+      );
     });
 
     test('next edge: 04:00, 12:00, 17:00 and midnight', () {
@@ -37,10 +38,7 @@ void main() {
         nextRitualBoundary(DateTime(2026, 12, 24, 23, 59)),
         DateTime(2026, 12, 25),
       );
-      expect(
-        nextRitualBoundary(DateTime(2026, 12, 31, 18)),
-        DateTime(2027),
-      );
+      expect(nextRitualBoundary(DateTime(2026, 12, 31, 18)), DateTime(2027));
     });
 
     test('names and date keys', () {
@@ -56,7 +54,7 @@ void main() {
   });
 
   group('plan', () {
-    const all = {...LifeDomain.values};
+    const all = {...RitualArea.values};
 
     test('one question per area in use, in the order of the areas', () {
       expect(
@@ -95,7 +93,7 @@ void main() {
       expect(
         ritualPlan(
           RitualSlot.morning,
-          inUse: {LifeDomain.finance, LifeDomain.life},
+          inUse: {RitualArea.finance, RitualArea.life},
           healthAllowed: true,
           answeredToday: const {},
         ),
@@ -107,7 +105,7 @@ void main() {
       expect(
         ritualPlan(
           RitualSlot.morning,
-          inUse: {LifeDomain.health, LifeDomain.life},
+          inUse: {RitualArea.health, RitualArea.life},
           healthAllowed: false,
           answeredToday: const {},
         ),
@@ -116,7 +114,7 @@ void main() {
       expect(
         ritualPlan(
           RitualSlot.evening,
-          inUse: {LifeDomain.health},
+          inUse: {RitualArea.health},
           healthAllowed: false,
           answeredToday: const {},
         ),
@@ -202,7 +200,7 @@ void main() {
 
     test('the question of each area in each slot', () {
       for (final slot in RitualSlot.values) {
-        for (final a in LifeDomain.values) {
+        for (final a in RitualArea.values) {
           expect(ritualQuestionOf(a, slot), isNot(RitualQuestion.open));
         }
       }

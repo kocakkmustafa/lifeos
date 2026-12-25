@@ -3,7 +3,9 @@
 /// store; the caller passes the local time it read.
 library;
 
-import 'package:lifeos/shared/design/tokens.dart' show LifeDomain;
+/// The app's five areas, in its own order; the feature maps them from its
+/// design tokens (the domain imports no screen code).
+enum RitualArea { health, finance, education, life, vehicle }
 
 /// Stored and linked as 'morning' / 'evening'.
 enum RitualSlot { morning, evening }
@@ -67,17 +69,17 @@ RitualQuestion? ritualQuestionNamed(String? name) {
 /// The question of [area] in [slot]. Finance, education and vehicle ask the
 /// same in both slots, so one answered (or skipped) in the morning is not
 /// asked again in the evening; health and life ask a question of their own.
-RitualQuestion ritualQuestionOf(LifeDomain area, RitualSlot slot) =>
+RitualQuestion ritualQuestionOf(RitualArea area, RitualSlot slot) =>
     switch (area) {
-      LifeDomain.health =>
+      RitualArea.health =>
         slot == RitualSlot.morning ? RitualQuestion.sleep : RitualQuestion.mood,
-      LifeDomain.finance => RitualQuestion.spend,
-      LifeDomain.education => RitualQuestion.learn,
-      LifeDomain.life =>
+      RitualArea.finance => RitualQuestion.spend,
+      RitualArea.education => RitualQuestion.learn,
+      RitualArea.life =>
         slot == RitualSlot.morning
             ? RitualQuestion.intention
             : RitualQuestion.done,
-      LifeDomain.vehicle => RitualQuestion.vehicle,
+      RitualArea.vehicle => RitualQuestion.vehicle,
     };
 
 /// The questions of one ritual, in the order of the app's areas: one per
@@ -86,13 +88,13 @@ RitualQuestion ritualQuestionOf(LifeDomain area, RitualSlot slot) =>
 /// unless that was already asked. Empty = nothing left to ask.
 List<RitualQuestion> ritualPlan(
   RitualSlot slot, {
-  required Set<LifeDomain> inUse,
+  required Set<RitualArea> inUse,
   required bool healthAllowed,
   required Set<RitualQuestion> answeredToday,
 }) {
   final areas = [
-    for (final a in LifeDomain.values)
-      if (inUse.contains(a) && (a != LifeDomain.health || healthAllowed)) a,
+    for (final a in RitualArea.values)
+      if (inUse.contains(a) && (a != RitualArea.health || healthAllowed)) a,
   ];
   if (areas.isEmpty) {
     return answeredToday.contains(RitualQuestion.open)

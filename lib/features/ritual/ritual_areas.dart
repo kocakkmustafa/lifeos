@@ -11,13 +11,12 @@ import 'package:lifeos/features/assets/providers/assets_providers.dart';
 import 'package:lifeos/features/finance/domain/providers/finance_today_providers.dart';
 import 'package:lifeos/features/routines/routines_list_screen.dart'
     show activeRoutinesProvider;
-import 'package:lifeos/shared/design/tokens.dart' show LifeDomain;
 
 /// Days a record keeps an area in use.
 const int kRitualAreaDays = 30;
 
 /// The areas in use at [now] (local).
-Future<Set<LifeDomain>> ritualAreasInUse(Ref ref, DateTime now) async {
+Future<Set<RitualArea>> ritualAreasInUse(Ref ref, DateTime now) async {
   bool safe(bool Function() read) {
     try {
       return read();
@@ -57,10 +56,10 @@ Future<Set<LifeDomain>> ritualAreasInUse(Ref ref, DateTime now) async {
   final life = await routines || journal;
   final vehicle = await assets;
   return {
-    if (health) LifeDomain.health,
-    if (finance) LifeDomain.finance,
-    if (education) LifeDomain.education,
-    if (life) LifeDomain.life,
-    if (vehicle) LifeDomain.vehicle,
+    if (health) RitualArea.health,
+    if (finance) RitualArea.finance,
+    if (education) RitualArea.education,
+    if (life) RitualArea.life,
+    if (vehicle) RitualArea.vehicle,
   };
 }
