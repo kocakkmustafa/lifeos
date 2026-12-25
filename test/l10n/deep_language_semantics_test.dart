@@ -21,7 +21,7 @@ void main() {
     );
     expect(
       l10n.lifeDashboardGoalsStreak(0, 2),
-      "0 habitude active · série de 2 jours",
+      "0 habitude active · série de 2 jours avec des entrées",
     );
     expect(
       l10n.educationPomodoroUnsavedBlocks(0),
@@ -39,7 +39,7 @@ void main() {
     );
     expect(
       l10n.lifeDashboardGoalsStreak(1, 2),
-      "1 habitude active · série de 2 jours",
+      "1 habitude active · série de 2 jours avec des entrées",
     );
     expect(
       l10n.educationPomodoroUnsavedBlocks(1),
@@ -57,7 +57,7 @@ void main() {
     );
     expect(
       l10n.lifeDashboardGoalsStreak(2, 2),
-      "2 habitudes actives · série de 2 jours",
+      "2 habitudes actives · série de 2 jours avec des entrées",
     );
     expect(
       l10n.educationPomodoroUnsavedBlocks(2),
@@ -75,7 +75,7 @@ void main() {
     );
     expect(
       l10n.lifeDashboardGoalsStreak(0, 2),
-      "0 hábitos ativos · sequência de 2 dias",
+      "0 hábitos ativos · sequência de 2 dias com registros",
     );
     expect(
       l10n.educationPomodoroUnsavedBlocks(0),
@@ -93,7 +93,7 @@ void main() {
     );
     expect(
       l10n.lifeDashboardGoalsStreak(1, 2),
-      "1 hábito ativo · sequência de 2 dias",
+      "1 hábito ativo · sequência de 2 dias com registros",
     );
     expect(
       l10n.educationPomodoroUnsavedBlocks(1),
@@ -111,7 +111,7 @@ void main() {
     );
     expect(
       l10n.lifeDashboardGoalsStreak(2, 2),
-      "2 hábitos ativos · sequência de 2 dias",
+      "2 hábitos ativos · sequência de 2 dias com registros",
     );
     expect(
       l10n.educationPomodoroUnsavedBlocks(2),

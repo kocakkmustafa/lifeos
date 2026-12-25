@@ -6983,8 +6983,8 @@ class AppLocalizationsKo extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       habitCount,
       locale: localeName,
-      other: '습관 $habitCount개 진행 중 · $streak일 연속',
-      one: '습관 1개 진행 중 · $streak일 연속',
+      other: '습관 $habitCount개 진행 중 · 기록 $streak일 연속',
+      one: '습관 1개 진행 중 · 기록 $streak일 연속',
     );
     return '$_temp0';
   }
@@ -16226,11 +16226,10 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get rk1Seen =>
-      '다른 사람이 코드를 봤을 수 있다면 바로 새 코드를 만들고 계정 비밀번호를 변경하세요. 이전 코드는 적어도 일주일 동안 계속 작동할 수 있지만, 계정에도 접근할 수 있을 때만 그래요. 누군가 이미 데이터를 복사했다면 그 사본은 되돌릴 수 없어요.';
+      '누군가 이전 코드를 봤을 수 있습니다. 이 새 코드가 이전 코드를 대신합니다. 앞으로 동기화하는 데이터는 이전 코드로 열 수 없습니다. 적어도 일주일 동안은 이전 코드와 계정 로그인이 함께 있으면 오늘 이전에 동기화된 데이터를 여전히 열 수 있으니, 로그인 정보를 안전하게 지키세요. 다른 휴대폰은 로그아웃되며, 다시 승인할 때까지 동기화를 멈춥니다. 누군가 이미 복사한 데이터는 되돌릴 수 없습니다.';
 
   @override
-  String get rk1Confirm =>
-      '올바르게 적었는지 확인할 수 있도록 코드를 한 번 더 입력하세요. 동기화는 그다음에야 시작돼요.';
+  String get rk1Confirm => '올바르게 적었는지 확인할 수 있도록 코드를 한 번 더 입력하세요.';
 
   @override
   String get rk1Invalid => '복구 코드가 아닌 것 같아요. 확인하고 다시 시도해 주세요.';
@@ -19089,4 +19088,340 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get countryNameTR => '튀르키예';
+
+  @override
+  String get healthReadTypes => '읽을 항목';
+
+  @override
+  String get healthTypeSleep => '수면';
+
+  @override
+  String get healthTypeWorkout => '운동';
+
+  @override
+  String get healthTypeSteps => '걸음 수';
+
+  @override
+  String healthReadPeriod(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '최근 $count일',
+      one: '최근 $count일',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthReadSummary(String what, String period) {
+    return '읽을 내용: $what, $period.';
+  }
+
+  @override
+  String get healthReadNothing => '종류를 하나 이상 선택하세요.';
+
+  @override
+  String get healthPausedNote => '일시 중지됨: 지금 읽기를 선택할 때까지 아무것도 읽지 않아요.';
+
+  @override
+  String get healthReadCancelled => '읽기가 취소되었어요. 아무것도 남기지 않았어요.';
+
+  @override
+  String get healthForgetTitle => '이 소스를 잊을까요?';
+
+  @override
+  String get healthForgetStays => '남는 것: 이미 저장한 기록.';
+
+  @override
+  String get healthForgetGoes =>
+      '사라지는 것: 연결, 그 표시, 종류와 기간 선택, 이 화면에서 읽었지만 저장하지 않은 것.';
+
+  @override
+  String get healthForgetSystem => '시스템에서 준 권한은 시스템 설정에서만 철회할 수 있어요.';
+
+  @override
+  String chatEntryFrom(String area) {
+    return '$area에서';
+  }
+
+  @override
+  String get chatEntryHide => '숨기기';
+
+  @override
+  String get chatEntryExampleHealth => '예: 7시간 잤고 물 2리터 마셨어';
+
+  @override
+  String get chatEntryExampleFinance => '예: 점심에 40 썼어';
+
+  @override
+  String get chatEntryExampleEducation => '예: 영어 30분 공부했어';
+
+  @override
+  String get chatEntryExampleLife => '예: 아침에 달리기했어, 금요일에 엄마한테 전화';
+
+  @override
+  String get chatEntryExampleVehicle => '예: 오늘 45,000km에서 차 정비했어';
+
+  @override
+  String get rk1WroteDown => '적어 두었습니다';
+
+  @override
+  String get rk1Field => '복구 코드';
+
+  @override
+  String get rk1Check => '코드 확인';
+
+  @override
+  String get rk1ShowAgain => '코드 다시 보기';
+
+  @override
+  String get rk1Hidden => 'LifeOS가 백그라운드에 있는 동안 코드는 숨겨집니다.';
+
+  @override
+  String get rk1NotWritten =>
+      '새 코드가 저장되지 않았습니다. 다시 시도하세요. 저장될 때까지는 이전에 가지고 있던 코드를 보관해 두세요.';
+
+  @override
+  String get syncKeysRowTitle => '암호화 동기화 키';
+
+  @override
+  String get syncKeysRowSub => '복구 코드, 내 휴대폰, 되돌아가는 방법';
+
+  @override
+  String get syncKeysTitle => '암호화 동기화';
+
+  @override
+  String get syncKeysSignedOut => '이 휴대폰에서는 이 계정의 암호화 동기화가 켜져 있지 않습니다.';
+
+  @override
+  String get syncKeysSignInAgain => '보안을 위해 계정에 다시 로그인한 다음 한 번 더 시도하세요.';
+
+  @override
+  String get syncKeysFailed => '잘 되지 않았습니다. 연결을 확인하고 다시 시도하세요.';
+
+  @override
+  String get syncKeysTryAgain => '다시 시도';
+
+  @override
+  String get syncKeysCancel => '취소';
+
+  @override
+  String get syncKeysCodeNoMatch =>
+      '이 코드로는 이 계정의 동기화된 데이터를 열 수 없습니다. 확인하고 다시 시도하세요.';
+
+  @override
+  String get syncKeysSignInNeeded =>
+      '새 휴대폰에서는 먼저 이 계정에 로그인한 다음 코드를 입력합니다. 코드만으로는 충분하지 않습니다.';
+
+  @override
+  String get syncKeysSignInApple =>
+      '이 계정에는 비밀번호가 없으며 Apple로 로그인합니다. 새 휴대폰에서는 먼저 같은 Apple 계정으로 로그인한 다음 코드를 입력합니다.';
+
+  @override
+  String get syncKeysSignInGoogle =>
+      '이 계정에는 비밀번호가 없으며 Google로 로그인합니다. 새 휴대폰에서는 먼저 같은 Google 계정으로 로그인한 다음 코드를 입력합니다.';
+
+  @override
+  String syncKeysStartedOver(String date) {
+    return '암호화 동기화가 $date에 새로 시작되었습니다. 그 전에 동기화된 데이터는 그 이후에 설정한 휴대폰에서 열리지 않습니다.';
+  }
+
+  @override
+  String get syncKeysOwed => '키가 바뀌었습니다. 언제든 데이터로 돌아갈 수 있도록 지금 새 복구 코드를 만드세요.';
+
+  @override
+  String get syncKeysNoCode => '아직 복구 코드가 없습니다. 새 휴대폰에서 데이터를 열 수 있도록 지금 만드세요.';
+
+  @override
+  String get syncKeysReady =>
+      '이 휴대폰은 암호화하여 동기화합니다. 내 휴대폰, 또는 복구 코드와 계정을 함께 사용해야만 데이터를 열 수 있습니다.';
+
+  @override
+  String get syncKeysNewCode => '새 복구 코드 만들기';
+
+  @override
+  String get syncKeysAddPhone => '휴대폰 추가';
+
+  @override
+  String get syncKeysCodeSeen => '누군가 내 코드를 봤을 수 있음';
+
+  @override
+  String get syncKeysRemoveOthers => '다른 휴대폰 모두 제거';
+
+  @override
+  String get syncKeysRemoveOthersBody =>
+      '다른 휴대폰은 모두 동기화를 멈추고, 앞으로 추가하는 데이터를 읽을 수 없습니다. 그 휴대폰에 이미 있는 데이터는 그대로 남습니다. 다시 로그인하라는 요청을 받을 수 있으며, 그다음 새 복구 코드를 만듭니다.';
+
+  @override
+  String get syncKeysRemoveOthersYes => '제거';
+
+  @override
+  String get syncKeysOlderStays =>
+      '이 단계 이전에 동기화된 데이터는 그 데이터를 가지고 있던 휴대폰과 새 복구 코드로 계속 열 수 있습니다.';
+
+  @override
+  String get syncKeysPairThis => '다른 휴대폰에서 이 휴대폰 승인';
+
+  @override
+  String get syncKeysEnterCode => '복구 코드 입력';
+
+  @override
+  String get syncKeysEnterCodeBody =>
+      '적어 둔 복구 코드를 입력하세요. 이 휴대폰에 무엇이든 저장하기 전에 확인합니다.';
+
+  @override
+  String get syncKeysOpen => '내 데이터 열기';
+
+  @override
+  String get syncKeysOpened => '동기화된 데이터가 이 휴대폰에서 다시 열립니다.';
+
+  @override
+  String get syncKeysOpenedOlder =>
+      '코드로 데이터의 일부를 열었습니다. 이 코드를 만든 뒤 키가 바뀌었고, 열린 것은 그 변경 전에 동기화된 데이터입니다. 나머지는 다른 휴대폰에서 이 휴대폰을 승인하세요. 그런 휴대폰이 없다면 뒤로 돌아가 다른 방법을 확인하세요.';
+
+  @override
+  String get syncKeysTakeBack => '내 계정 되찾기';
+
+  @override
+  String get syncKeysTakeBackBody =>
+      '이 휴대폰에는 새로 시작하기 전의 키가 있습니다. 되찾으면 이 키가 다시 계정의 키가 됩니다. 다른 휴대폰은 모두 다시 승인할 때까지 동기화를 멈추며, 새로 시작한 뒤에 설정한 휴대폰이 그때부터 동기화한 데이터는 여기서 열리지 않습니다. 다시 로그인하라는 요청을 받을 수 있으며, 그다음 새 복구 코드를 만듭니다.';
+
+  @override
+  String get syncKeysTakeBackNo =>
+      '이 휴대폰으로는 계정을 되찾을 수 없습니다. 이전에 동기화했던 다른 휴대폰이나 복구 코드를 사용하세요.';
+
+  @override
+  String get syncKeysStartOver => '새로 시작';
+
+  @override
+  String get syncKeysStartOverFirst =>
+      '복구 코드나 데이터가 있는 다른 휴대폰이 아직 있나요? 먼저 그것을 시도하세요. 새로 시작하지 않고도 데이터를 열 수 있을지 모릅니다.';
+
+  @override
+  String get syncKeysStartOverBody =>
+      '새로 시작하면 지금까지 동기화된 모든 데이터는 잠긴 채로 남습니다. 이 휴대폰에서 열 수 없고, 누구도 대신 열어 줄 수 없습니다. 저희도 마찬가지입니다. 이 휴대폰의 데이터는 그대로 남습니다. 다른 휴대폰은 다시 승인할 때까지 동기화를 멈춥니다.';
+
+  @override
+  String get syncKeysStartOverAgree => '이전에 동기화된 내 데이터를 여기서 열 수 없다는 것을 이해합니다.';
+
+  @override
+  String get syncKeysStartedOverDone => '동기화를 새로 시작했습니다. 지금 새 복구 코드를 만드세요.';
+
+  @override
+  String get syncKeysSetAside => '내 계정의 키 사용';
+
+  @override
+  String get syncKeysSetAsideBody =>
+      '이 휴대폰의 키는 삭제되지 않고 따로 보관됩니다. 그다음 다른 휴대폰에서 이 휴대폰을 승인하거나 복구 코드를 입력하세요.';
+
+  @override
+  String get syncKeysPairWaiting =>
+      '이미 동기화 중인 휴대폰에서 설정, 암호화 동기화 키, 휴대폰 추가를 여세요. 이 화면은 열어 두세요.';
+
+  @override
+  String get syncKeysPairCompare =>
+      '다른 휴대폰에 지금 코드가 표시됩니다. 이 코드와 같을 때만 그 휴대폰에서 허용하세요:';
+
+  @override
+  String get syncKeysPaired => '이제 이 휴대폰에서 동기화된 데이터를 열 수 있습니다.';
+
+  @override
+  String get syncKeysAddWaiting => '새 휴대폰을 기다리는 중입니다. 이 화면은 열어 두세요.';
+
+  @override
+  String get syncKeysAddNone =>
+      '지금 요청 중인 휴대폰이 없습니다. 새 휴대폰에서 로그인한 다음 ‘다른 휴대폰에서 이 휴대폰 승인’을 선택하세요.';
+
+  @override
+  String get syncKeysAddWho =>
+      '다음 휴대폰이 동기화된 데이터를 열려고 합니다. 방금 직접 손에 들고 있는 휴대폰에서 요청한 경우에만 선택하세요:';
+
+  @override
+  String get syncKeysLookAgain => '다시 확인';
+
+  @override
+  String get syncKeysSameCode => '같은 코드, 이 휴대폰 추가';
+
+  @override
+  String get syncKeysNotSame => '코드가 다름';
+
+  @override
+  String get syncKeysAdded => '새 휴대폰이 추가되었습니다. 지금부터 동기화합니다.';
+
+  @override
+  String syncKeysCompareBody(String code, String device) {
+    return '‘$device’에서 동기화된 데이터를 열려고 합니다. 방금 직접 손에 들고 있는 휴대폰에서 요청했고, 그 휴대폰에 같은 코드가 표시될 때만 허용하세요: $code';
+  }
+
+  @override
+  String get syncKeysNotYouPassword =>
+      '본인이 아니라면 비밀번호를 변경하고, 모르는 휴대폰은 승인하지 마세요.';
+
+  @override
+  String get syncKeysNotYouApple =>
+      '본인이 아니라면 Apple 계정을 보호하고(예: 그곳에서 새 비밀번호 설정), 모르는 휴대폰은 승인하지 마세요.';
+
+  @override
+  String get syncKeysNotYouGoogle =>
+      '본인이 아니라면 Google 계정을 보호하고(예: 그곳에서 새 비밀번호 설정), 모르는 휴대폰은 승인하지 마세요.';
+
+  @override
+  String get syncKeysNotYouOther => '본인이 아니라면 로그인 방법을 보호하고, 모르는 휴대폰은 승인하지 마세요.';
+
+  @override
+  String get syncKeysStartOverNotNeeded =>
+      '이 휴대폰은 이미 동기화된 데이터를 열 수 있습니다. 새로 시작할 필요가 없습니다.';
+
+  @override
+  String get syncKeysStartOverNothing => '아직 새로 시작할 암호화 동기화가 없습니다.';
+
+  @override
+  String get syncKeysStartOverRaced =>
+      '다른 휴대폰이 같은 순간에 키를 변경했습니다. 여기서는 아무것도 변경되지 않았습니다. 뒤로 돌아가 다시 확인하세요.';
+
+  @override
+  String get syncKeysStartOverOlderBody =>
+      '이 휴대폰은 사용 중일 때 동기화된 데이터를 계속 열 수 있습니다. 새로 시작하면 이 휴대폰이 동기화를 멈춘 뒤 다른 휴대폰이 동기화한 데이터는 잠긴 채로 남습니다. 이 휴대폰에서 열 수 없고, 누구도 대신 열어 줄 수 없습니다. 저희도 마찬가지입니다. 다른 휴대폰은 다시 승인할 때까지 동기화를 멈춥니다.';
+
+  @override
+  String get syncKeysStartOverOlderAgree =>
+      '다른 휴대폰이 나중에 동기화한 데이터를 여기서 열 수 없다는 것을 이해합니다.';
+
+  @override
+  String get syncKeysPairDiffer =>
+      '코드가 같지 않으면 다른 휴대폰에서 아무것도 승인하지 말고 여기서 다시 시작하세요.';
+
+  @override
+  String get syncKeysStartAgain => '다시 시작';
+
+  @override
+  String get syncKeysNotSameNext =>
+      '새 휴대폰에서 ‘다시 시작’을 누른 다음, 여기서 그 휴대폰을 한 번 더 선택하세요.';
+
+  @override
+  String get syncKeysChanged => '그동안 계정이나 이 휴대폰이 바뀌었습니다. 다시 시도하기 전에 다시 확인하세요.';
+
+  @override
+  String get healthReadNoneHere => '이 휴대폰은 이 건강 유형 중 어느 것도 제공할 수 없어요.';
+
+  @override
+  String get startSimpleIntro =>
+      '채팅에서 오늘 하루를 이야기하며 시작하세요. 앱을 쓸수록 여기에 더 많은 것이 나타납니다.';
+
+  @override
+  String startHiddenAreas(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '영역 $count개가 더 있으며, 사용하면 여기에 나타납니다',
+      one: '영역 1개가 더 있으며, 사용하면 여기에 나타납니다',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get startShowFormer => '전체 시작 화면 보기';
+
+  @override
+  String get startShowSimple => '더 간단한 시작 화면 사용';
 }

@@ -18,7 +18,6 @@ library;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import 'package:lifeos/app/di/account_scope_provider.dart';
 import 'package:lifeos/core/services/memory_category_preferences.dart';
@@ -30,6 +29,7 @@ import 'package:lifeos/features/brain/presentation/brain_insights_screen.dart'
     show brainCrossMetricInsightsProvider, brainMetricLabel;
 import 'package:lifeos/features/brain/presentation/insight_text.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/shared/chat_entry/chat_entry_request.dart';
 import 'package:lifeos/shared/design/life_kit.dart';
 
 /// Sorunun "şimdi"si; testler sabit saat verir.
@@ -177,7 +177,13 @@ class _SmartQuestionCardState extends ConsumerState<SmartQuestionCard> {
                         ?.call(l.smartQuestionDraft(metric));
                   }
                   _markAsked(scope, q);
-                  (widget.onAnswer ?? () => context.push('/chat'))();
+                  (widget.onAnswer ??
+                      () => ChatEntryPort.open(
+                        context,
+                        const ChatEntryRequest(
+                          origin: ChatEntryOrigin.question,
+                        ),
+                      ))();
                 },
               ),
               LifeChip(

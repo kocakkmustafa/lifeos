@@ -7130,7 +7130,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String lifeDashboardGoalsStreak(num habitCount, Object streak) {
-    return '$habitCount aktif alışkanlık · $streak günlük seri';
+    return '$habitCount aktif alışkanlık · $streak günlük kayıt serisi';
   }
 
   @override
@@ -14578,10 +14578,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get nehirSaySomething => 'Şunu söyleyebilirsin:';
 
   @override
-  String get nehirExample1 => 'I have a doctor appointment tomorrow';
+  String get nehirExample1 => 'Yarın doktor randevum var';
 
   @override
-  String get nehirExample2 => 'My bills in the next 14 days?';
+  String get nehirExample2 => 'Önümüzdeki 14 günde faturalarım?';
 
   @override
   String get nehirExample3 => 'Garantisi yaklaşan cihazım var mı?';
@@ -15359,10 +15359,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get chatKindRecord => 'kayıt';
 
   @override
-  String get chatExampleWater => 'drank 500 ml water';
+  String get chatExampleWater => '500 ml su içtim';
 
   @override
-  String get chatExampleSleep => 'slept 7 hours';
+  String get chatExampleSleep => '7 saat uyudum';
 
   @override
   String get chatExampleExpense => '120 TL market';
@@ -15371,7 +15371,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get chatExampleIncome => '3000 TL maaş';
 
   @override
-  String get chatExampleMood => 'mood 4';
+  String get chatExampleMood => 'ruh halim 4';
 
   @override
   String chatAskAmount(String names, String example) {
@@ -16619,11 +16619,11 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get rk1Seen =>
-      'Kodu başka birinin görmüş olabileceğini düşünüyorsanız hemen yeni bir kod oluşturun ve hesabınızın şifresini değiştirin. Eski kod en az bir hafta daha çalışabilir, ama yalnızca hesabınıza da erişilebiliyorsa. Biri verilerinizi daha önce kopyaladıysa o kopya geri alınamaz.';
+      'Eski kodunuzu biri görmüş olabilir. Bu yeni kod onun yerini alır: bundan sonra eşitlediklerinizi eski kod açamaz. En az bir hafta boyunca eski kod, hesap girişinizle birlikte bugünden önce eşitlenenleri hâlâ açar; bu yüzden hesap girişinizi güvende tutun. Diğer telefonlarınızın oturumu kapatılır ve siz onları yeniden onaylayana kadar eşitleme yapmazlar. Birinin zaten kopyaladığı veriler geri alınamaz.';
 
   @override
   String get rk1Confirm =>
-      'Doğru yazdığınızı kontrol edebilmemiz için kodu bir kez daha girin. Eşitleme ancak bundan sonra başlar.';
+      'Doğru yazdığınızı kontrol edebilmemiz için kodu bir kez daha girin.';
 
   @override
   String get rk1Invalid =>
@@ -17916,8 +17916,8 @@ class AppLocalizationsTr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       total,
       locale: localeName,
-      other: '$total kuraldan $active tanesi açık',
-      one: '1 kuraldan $active tanesi açık',
+      other: '$total kuralın $active tanesi etkin',
+      one: '1 kuralın $active tanesi etkin',
     );
     return '$_temp0';
   }
@@ -19561,4 +19561,362 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get countryNameTR => 'Türkiye';
+
+  @override
+  String get healthReadTypes => 'Ne okunsun';
+
+  @override
+  String get healthTypeSleep => 'Uyku';
+
+  @override
+  String get healthTypeWorkout => 'Antrenmanlar';
+
+  @override
+  String get healthTypeSteps => 'Adımlar';
+
+  @override
+  String healthReadPeriod(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'son $count gün',
+      one: 'son $count gün',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthReadSummary(String what, String period) {
+    return 'Okunacak: $what, $period.';
+  }
+
+  @override
+  String get healthReadNothing => 'En az bir tür seç.';
+
+  @override
+  String get healthPausedNote =>
+      'Duraklatıldı: Şimdi oku\'yu seçene kadar hiçbir şey okunmaz.';
+
+  @override
+  String get healthReadCancelled =>
+      'Okuma iptal edildi. Okunanlardan hiçbir şey kaydedilmedi.';
+
+  @override
+  String get healthForgetTitle => 'Bu kaynak unutulsun mu?';
+
+  @override
+  String get healthForgetStays => 'Kalır: zaten kaydettiğin kayıtlar.';
+
+  @override
+  String get healthForgetGoes =>
+      'Gider: bağlantı, kaynağa ait işaretler, tür ve dönem seçimin, bu ekranda okunup kaydedilmeyenler.';
+
+  @override
+  String get healthForgetSystem =>
+      'Sistemde verdiğin izin yalnız sistem ayarlarından geri alınabilir.';
+
+  @override
+  String chatEntryFrom(String area) {
+    return '$area ekranından';
+  }
+
+  @override
+  String get chatEntryHide => 'Gizle';
+
+  @override
+  String get chatEntryExampleHealth =>
+      'Örneğin: 7 saat uyudum, 2 litre su içtim';
+
+  @override
+  String get chatEntryExampleFinance => 'Örneğin: öğle yemeğine 40 harcadım';
+
+  @override
+  String get chatEntryExampleEducation =>
+      'Örneğin: 30 dakika İngilizce çalıştım';
+
+  @override
+  String get chatEntryExampleLife =>
+      'Örneğin: sabah koşusu yaptım, cuma annemi ara';
+
+  @override
+  String get chatEntryExampleVehicle =>
+      'Örneğin: araba bugün 45.000 km\'de bakıma girdi';
+
+  @override
+  String get rk1WroteDown => 'Kodu yazdım';
+
+  @override
+  String get rk1Field => 'Kurtarma kodu';
+
+  @override
+  String get rk1Check => 'Kodu kontrol et';
+
+  @override
+  String get rk1ShowAgain => 'Kodu yeniden göster';
+
+  @override
+  String get rk1Hidden => 'LifeOS arka plandayken kod gizlenir.';
+
+  @override
+  String get rk1NotWritten =>
+      'Yeni kod kaydedilmedi. Yeniden deneyin; kaydedilene kadar varsa önceki kodunuzu saklayın.';
+
+  @override
+  String get syncKeysRowTitle => 'Şifreli eşitleme anahtarları';
+
+  @override
+  String get syncKeysRowSub => 'Kurtarma kodu, telefonlarınız, geri dönüş yolu';
+
+  @override
+  String get syncKeysTitle => 'Şifreli eşitleme';
+
+  @override
+  String get syncKeysSignedOut =>
+      'Bu telefonda bu hesap için şifreli eşitleme açık değil.';
+
+  @override
+  String get syncKeysSignInAgain =>
+      'Güvenliğiniz için hesabınıza yeniden giriş yapın, sonra bir kez daha deneyin.';
+
+  @override
+  String get syncKeysFailed =>
+      'Bu olmadı. Bağlantınızı kontrol edip yeniden deneyin.';
+
+  @override
+  String get syncKeysTryAgain => 'Yeniden dene';
+
+  @override
+  String get syncKeysCancel => 'Vazgeç';
+
+  @override
+  String get syncKeysCodeNoMatch =>
+      'Bu kod, bu hesabın eşitlenen verilerini açmıyor. Kontrol edip yeniden deneyin.';
+
+  @override
+  String get syncKeysSignInNeeded =>
+      'Yeni bir telefonda önce bu hesaba giriş yaparsınız, sonra kodu girersiniz. Tek başına kod yetmez.';
+
+  @override
+  String get syncKeysSignInApple =>
+      'Bu hesabın parolası yok: Apple ile giriş yapıyor. Yeni bir telefonda önce aynı Apple hesabıyla giriş yaparsınız, sonra kodu girersiniz.';
+
+  @override
+  String get syncKeysSignInGoogle =>
+      'Bu hesabın parolası yok: Google ile giriş yapıyor. Yeni bir telefonda önce aynı Google hesabıyla giriş yaparsınız, sonra kodu girersiniz.';
+
+  @override
+  String syncKeysStartedOver(String date) {
+    return 'Şifreli eşitlemeniz $date tarihinde baştan başlatıldı. Bundan önce eşitlenenler, o tarihten sonra kurulan telefonlarda açılmaz.';
+  }
+
+  @override
+  String get syncKeysOwed =>
+      'Anahtarlarınız değişti. Verilerinize her zaman geri dönebilmek için şimdi yeni bir kurtarma kodu oluşturun.';
+
+  @override
+  String get syncKeysNoCode =>
+      'Henüz bir kurtarma kodunuz yok. Verilerinizi yeni bir telefonda açabilmek için şimdi bir tane oluşturun.';
+
+  @override
+  String get syncKeysReady =>
+      'Bu telefon şifreli eşitleme yapıyor. Verilerinizi yalnızca telefonlarınız ya da hesabınızla birlikte kurtarma kodunuz açabilir.';
+
+  @override
+  String get syncKeysNewCode => 'Yeni kurtarma kodu oluştur';
+
+  @override
+  String get syncKeysAddPhone => 'Telefon ekle';
+
+  @override
+  String get syncKeysCodeSeen => 'Kodumu biri görmüş olabilir';
+
+  @override
+  String get syncKeysRemoveOthers => 'Diğer tüm telefonları kaldır';
+
+  @override
+  String get syncKeysRemoveOthersBody =>
+      'Diğer tüm telefonlarınız eşitlemeyi bırakır ve bundan sonra eklediklerinizi okuyamaz. Onlarda zaten olanlar onlarda kalır. Yeniden giriş yapmanız istenebilir; ardından yeni bir kurtarma kodu oluşturursunuz.';
+
+  @override
+  String get syncKeysRemoveOthersYes => 'Kaldır';
+
+  @override
+  String get syncKeysOlderStays =>
+      'Bu adımdan önce eşitlenenler, onlara sahip olan telefonlarınızda ve yeni kurtarma kodunuzla hâlâ açılır.';
+
+  @override
+  String get syncKeysPairThis => 'Bu telefonu diğer telefonumdan onayla';
+
+  @override
+  String get syncKeysEnterCode => 'Kurtarma kodunu gir';
+
+  @override
+  String get syncKeysEnterCodeBody =>
+      'Yazdığınız kurtarma kodunu girin. Bu telefona herhangi bir şey kaydedilmeden önce kontrol edilir.';
+
+  @override
+  String get syncKeysOpen => 'Verilerimi aç';
+
+  @override
+  String get syncKeysOpened =>
+      'Eşitlenen verileriniz bu telefonda yeniden açılıyor.';
+
+  @override
+  String get syncKeysOpenedOlder =>
+      'Kodunuz verilerinizin bir kısmını açtı: anahtarlarınız bu kod oluşturulduktan sonra değişti ve açılan kısım, o değişiklikten önce eşitlenenler. Geri kalanı için bu telefonu diğer telefonlarınızdan birinde onaylayın. Öyle bir telefonunuz yoksa diğer yollar için geri dönün.';
+
+  @override
+  String get syncKeysTakeBack => 'Hesabımı geri al';
+
+  @override
+  String get syncKeysTakeBackBody =>
+      'Bu telefonda, baştan başlatmadan önceki anahtarlarınız var. Geri almak, onları yeniden hesabınızın anahtarları yapar. Diğer tüm telefonlarınız, siz onları yeniden onaylayana kadar eşitlemeyi bırakır; baştan başlatmadan sonra kurulan telefonların o zamandan beri eşitledikleri burada açılmaz. Yeniden giriş yapmanız istenebilir; ardından yeni bir kurtarma kodu oluşturursunuz.';
+
+  @override
+  String get syncKeysTakeBackNo =>
+      'Bu telefon hesabınızı geri alamaz. Daha önce eşitleme yapmış diğer telefonlarınızdan birini ya da kurtarma kodunuzu kullanın.';
+
+  @override
+  String get syncKeysStartOver => 'Baştan başlat';
+
+  @override
+  String get syncKeysStartOverFirst =>
+      'Kurtarma kodunuz ya da verilerinizin olduğu başka bir telefonunuz hâlâ var mı? Önce onu deneyin; baştan başlatmadan verilerinizi açabilir.';
+
+  @override
+  String get syncKeysStartOverBody =>
+      'Baştan başlatırsanız şimdiye kadar eşitlenen her şey kilitli kalır: bu telefonda açılamaz ve sizin için kimse açamaz, biz bile. Bu telefondaki veriler kalır. Diğer telefonlarınız, siz onları yeniden onaylayana kadar eşitlemeyi bırakır.';
+
+  @override
+  String get syncKeysStartOverAgree =>
+      'Daha önce eşitlenen verilerimin burada açılamayacağını anlıyorum.';
+
+  @override
+  String get syncKeysStartedOverDone =>
+      'Eşitleme baştan başlatıldı. Şimdi yeni bir kurtarma kodu oluşturun.';
+
+  @override
+  String get syncKeysSetAside => 'Hesabımın anahtarını kullan';
+
+  @override
+  String get syncKeysSetAsideBody =>
+      'Bu telefonun anahtarı silinmez, kenara konur. Sonra bu telefonu diğer telefonlarınızdan birinde onaylayın ya da kurtarma kodunuzu girin.';
+
+  @override
+  String get syncKeysPairWaiting =>
+      'Zaten eşitleme yapan bir telefonda Ayarlar, Şifreli eşitleme anahtarları, Telefon ekle\'yi açın. Bu ekranı açık tutun.';
+
+  @override
+  String get syncKeysPairCompare =>
+      'Diğer telefonunuz şimdi bir kod gösteriyor. Orada yalnızca kod buradakiyle aynıysa evet deyin:';
+
+  @override
+  String get syncKeysPaired =>
+      'Bu telefon artık eşitlenen verilerinizi açıyor.';
+
+  @override
+  String get syncKeysAddWaiting =>
+      'Yeni telefon bekleniyor. Bu ekranı açık tutun.';
+
+  @override
+  String get syncKeysAddNone =>
+      'Şu anda istekte bulunan bir telefon yok. Yeni telefonda giriş yapın ve “Bu telefonu diğer telefonumdan onayla”yı seçin.';
+
+  @override
+  String get syncKeysAddWho =>
+      'Bu telefonlar eşitlenen verilerinizi açmak istiyor. Birini yalnızca bunu az önce, elinizdeki bir telefonda kendiniz istediyseniz seçin:';
+
+  @override
+  String get syncKeysLookAgain => 'Yeniden bak';
+
+  @override
+  String get syncKeysSameCode => 'Kod aynı, bu telefonu ekle';
+
+  @override
+  String get syncKeysNotSame => 'Kodlar farklı';
+
+  @override
+  String get syncKeysAdded =>
+      'Yeni telefon eklendi. Bundan sonra eşitleme yapar.';
+
+  @override
+  String syncKeysCompareBody(String code, String device) {
+    return '“$device” eşitlenen verilerinizi açmak istiyor. Yalnızca bunu az önce, elinizdeki bir telefonda kendiniz istediyseniz ve o telefon aynı kodu gösteriyorsa evet deyin: $code';
+  }
+
+  @override
+  String get syncKeysNotYouPassword =>
+      'Bu siz değilseniz parolanızı değiştirin ve tanımadığınız hiçbir telefonu onaylamayın.';
+
+  @override
+  String get syncKeysNotYouApple =>
+      'Bu siz değilseniz Apple hesabınızı güvene alın, örneğin orada yeni bir parola belirleyerek, ve tanımadığınız hiçbir telefonu onaylamayın.';
+
+  @override
+  String get syncKeysNotYouGoogle =>
+      'Bu siz değilseniz Google hesabınızı güvene alın, örneğin orada yeni bir parola belirleyerek, ve tanımadığınız hiçbir telefonu onaylamayın.';
+
+  @override
+  String get syncKeysNotYouOther =>
+      'Bu siz değilseniz giriş yönteminizi güvene alın ve tanımadığınız hiçbir telefonu onaylamayın.';
+
+  @override
+  String get syncKeysStartOverNotNeeded =>
+      'Bu telefon eşitlenen verilerinizi zaten açıyor. Hiçbir şeyi baştan başlatmak gerekmiyor.';
+
+  @override
+  String get syncKeysStartOverNothing =>
+      'Henüz baştan başlatılacak bir şifreli eşitleme yok.';
+
+  @override
+  String get syncKeysStartOverRaced =>
+      'Başka bir telefon aynı anda anahtarlarınızı değiştirdi. Burada hiçbir şey değişmedi. Geri dönüp yeniden bakın.';
+
+  @override
+  String get syncKeysStartOverOlderBody =>
+      'Bu telefon, kullanımdayken eşitlenenleri hâlâ açıyor. Baştan başlatırsanız, bu telefon eşitlemeyi bıraktıktan sonra diğer telefonlarınızın eşitledikleri kilitli kalır: bu telefonda açılamaz ve sizin için kimse açamaz, biz bile. Diğer telefonlarınız, siz onları yeniden onaylayana kadar eşitlemeyi bırakır.';
+
+  @override
+  String get syncKeysStartOverOlderAgree =>
+      'Diğer telefonlarımın daha sonra eşitlediği verilerin burada açılamayacağını anlıyorum.';
+
+  @override
+  String get syncKeysPairDiffer =>
+      'Kodlar aynı değilse diğer telefonda hiçbir şeyi onaylamayın ve burada yeniden başlayın.';
+
+  @override
+  String get syncKeysStartAgain => 'Yeniden başla';
+
+  @override
+  String get syncKeysNotSameNext =>
+      'Yeni telefonda “Yeniden başla”ya dokunun, sonra onu burada bir kez daha seçin.';
+
+  @override
+  String get syncKeysChanged =>
+      'Bu arada hesabınız ya da bu telefon değişti. Bir kez daha denemeden önce yeniden bakın.';
+
+  @override
+  String get healthReadNoneHere =>
+      'Bu telefon bu sağlık türlerinin hiçbirini veremiyor.';
+
+  @override
+  String get startSimpleIntro =>
+      'Gününü sohbette anlatarak başla. Uygulamayı kullandıkça burada daha fazlası görünür.';
+
+  @override
+  String startHiddenAreas(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count alan daha, kullandığında burada görünür',
+      one: '$count alan daha, kullandığında burada görünür',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get startShowFormer => 'Tam başlangıç ekranını göster';
+
+  @override
+  String get startShowSimple => 'Daha sade başlangıç ekranını kullan';
 }

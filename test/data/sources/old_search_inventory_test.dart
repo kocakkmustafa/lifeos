@@ -339,6 +339,7 @@ const Map<String, String> kNotSearched = {
   'setting/reviewLastPromptAt': _exempt,
   'setting/reviewPromptCount': _exempt,
   'setting/debugPremiumOverride': _exempt,
+  'setting/start.screen': _exempt,
   // ---- keys of the secure settings, secure storage and preferences
   'setting/chat_pending_notes_v1': _draft,
   'setting/consent.records.v1': _proof,

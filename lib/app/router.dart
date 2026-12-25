@@ -62,6 +62,8 @@ import 'package:lifeos/features/brain/presentation/brain_insights_screen.dart';
 import 'package:lifeos/features/brain/presentation/brain_settings_screen.dart';
 import 'package:lifeos/features/brain/presentation/brain_setup_screen.dart';
 import 'package:lifeos/features/brain/presentation/z_report_screen.dart';
+import 'package:lifeos/features/chat/chat_entry.dart';
+import 'package:lifeos/features/chat/chat_entry_bar.dart';
 import 'package:lifeos/features/chat/chat_page.dart';
 import 'package:lifeos/shared/design/motion.dart';
 
@@ -83,6 +85,10 @@ GoRouter buildAppRouter({
       // Yalnız yol: sorgu ve parça bir oturum jetonu taşıyabilir.
       _RouteNotFoundScreen(location: state.uri.path),
   redirect: (context, state) {
+    // L2-086: every way into the chat goes through one action. Bound here
+    // because every navigation, the first one included, passes this point
+    // before any link can be tapped; binding again is harmless.
+    ChatEntryPort.bind(openChatEntryFrom);
     final path = state.uri.path;
 
     // LIFE-239: işletim sisteminden gelen https bağlantısı TAM adresiyle buraya
@@ -201,7 +207,7 @@ GoRouter buildAppRouter({
         final still = LifeMotion.reduced(context);
         return CustomTransitionPage<void>(
           key: state.pageKey,
-          child: const ChatPage(),
+          child: const ChatEntryFrame(child: ChatPage()),
           transitionDuration: still ? LifeMotion.tab : LifeMotion.sheet,
           reverseTransitionDuration: still ? LifeMotion.tab : LifeMotion.sheet,
           transitionsBuilder: (context, animation, _, child) {

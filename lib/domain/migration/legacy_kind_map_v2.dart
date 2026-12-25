@@ -326,4 +326,7 @@ const List<LegacyKindEntry> _kDecisionMetaEntries = [
         'decision of the person',
     _scope,
   ),
+  // L2-088: which start screen `/home` shows first (a device setting of the
+  // screen, no record; nothing stored means the former start screen).
+  LegacyKindEntry.exempt(_s, 'start.screen', 'screen preference'),
 ];

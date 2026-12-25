@@ -544,6 +544,20 @@ void main() {
       },
     );
 
+    test('a keep given after a forget does not make the row again', () async {
+      adapter.records = [_rec('a')];
+      typed();
+      final b = await read('acct:a');
+      await strip.choose('acct:a', 'healthkit', SourceChoice.forget);
+      final k = await strip.keepExisting(
+        b,
+        ownerRefNow: 'acct:a',
+        itemIds: {b.items.single.itemId},
+      );
+      expect(k, same(b));
+      expect(await store.get('acct:a', 'healthkit'), isNull);
+    });
+
     test('another value from the source is asked again', () async {
       adapter.records = [_rec('a')];
       typed();
@@ -661,6 +675,14 @@ void main() {
       expect(b.status.lastReadAt!.isAtSameMomentAs(_readAt), isTrue);
     },
   );
+
+  test('a cancelled first read leaves no row: the source is not connected '
+      'by it', () async {
+    adapter.cancelDuringRead = true;
+    final b = await read('acct:a');
+    expect(b.status.state, SourceState.cancelled);
+    expect(await store.get('acct:a', 'healthkit'), isNull);
+  });
 
   test('refused type gives no record, others still come (partial)', () async {
     adapter.grants = const {
