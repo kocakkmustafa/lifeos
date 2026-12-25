@@ -33,7 +33,7 @@ class MeaningConsentStore {
   /// [PersonalMetaBox.write]; tests give their own.
   final Future<void> Function(Map<String, dynamic> data, {String? scope}) write;
 
-  /// Whether the box is open; closed = off.
+  /// Whether the box is open; closed reads as off.
   final bool Function() isOpen;
 
   final DateTime Function() clock;
@@ -63,7 +63,8 @@ class MeaningConsentStore {
     if (scope == ScopeService.guestScope) {
       throw StateError('The guest has no meaning consent.');
     }
-    if (!isOpen()) throw StateError('Personal meta box is not open.');
+    // [PersonalMetaBox.write] opens the box itself, and throws without the
+    // data key (nothing written).
     await write({
       meaningConsentKey: {
         'v': meaningConsentVersion,

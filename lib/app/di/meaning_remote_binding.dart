@@ -38,10 +38,8 @@ final remoteMeaningEmbedderProvider = Provider<MeaningEmbedder?>((ref) {
           : RecordErasureHook.ownerRefOfScope(scope);
     },
     generation: () => ScopeService.generation,
-    allowed: (account) {
-      final scope = ScopeService.currentScope();
-      return RecordErasureHook.ownerRefOfScope(scope) == account &&
-          consent.granted(scope: scope);
-    },
+    // The embedder asks only for the account signed in now (it compares
+    // before and after the call), so the consent read is that owner's.
+    allowed: (_) => consent.granted(scope: ScopeService.currentScope()),
   );
 });
