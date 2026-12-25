@@ -8,6 +8,7 @@ import 'package:logging/logging.dart';
 
 import 'package:lifeos/app/di/onboarding_providers.dart';
 import 'package:lifeos/core/services/app_refresh.dart';
+import 'package:lifeos/core/services/entitlement_sign_in_check.dart';
 import 'package:lifeos/core/services/premium_service.dart';
 import 'package:lifeos/core/services/routine_notification_service.dart';
 import 'package:lifeos/core/services/routine_repository.dart';
@@ -946,7 +947,13 @@ class _OnboardingV2State extends ConsumerState<OnboardingV2Screen> {
   }
 
   // ── 7/7 Soft paywall ──
-  Widget _paywallStep(AppLocalizations l10n) {
+  Widget _paywallStep(AppLocalizations l10n) => ListenableBuilder(
+    // L2-181: right after a sign-in the server's answer is open.
+    listenable: ref.read(entitlementSignInCheckProvider),
+    builder: (context, _) => _paywallStepBody(l10n),
+  );
+
+  Widget _paywallStepBody(AppLocalizations l10n) {
     // L2-181: whoever already has a right sees no offer, decided by the local
     // entitlement as on the purchase screen (L2-180), never by the store.
     ref.watch(appRefreshProvider);
@@ -960,6 +967,27 @@ class _OnboardingV2State extends ConsumerState<OnboardingV2Screen> {
                 ? l10n.onb2PlusActive
                 : l10n.pw2AlreadyPremium,
             key: const ValueKey('onb2-has-right'),
+            style: LifeType.h1(context),
+          ),
+        ],
+        footer: Align(
+          alignment: AlignmentDirectional.centerEnd,
+          child: SizedBox(
+            height: kLifeTouchTarget,
+            child: _primaryButton(l10n.onb2Start, () => _complete()),
+          ),
+        ),
+      );
+    }
+    if (ref.read(entitlementSignInCheckProvider).current ==
+        EntitlementCheckPhase.checking) {
+      // No price and no purchase while this account's purchases are read.
+      return _frame(
+        stepLabel: '7 / 7',
+        children: [
+          Text(
+            l10n.pw2CheckingAccount,
+            key: const ValueKey('onb2-checking-account'),
             style: LifeType.h1(context),
           ),
         ],

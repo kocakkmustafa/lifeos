@@ -9,6 +9,7 @@ import 'package:lifeos/core/config/legal_urls.dart';
 import 'package:lifeos/core/error/app_failure_from.dart';
 import 'package:lifeos/core/error/app_failure_message.dart';
 import 'package:lifeos/core/services/app_refresh.dart';
+import 'package:lifeos/core/services/entitlement_sign_in_check.dart';
 import 'package:lifeos/core/services/premium_service.dart';
 import 'package:lifeos/core/services/purchase_verification.dart';
 import 'package:lifeos/core/services/subscription_service.dart';
@@ -66,6 +67,10 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
   bool _restoreAsked = false;
   RestoreRefusal? _refusal;
 
+  // L2-181: right after a sign-in the server's answer is open; no price and
+  // no purchase until it is in.
+  late final EntitlementSignInCheck _signInCheck;
+
   // Apple 3.1.2: the paywall must carry FUNCTIONAL Terms of Use (EULA)
   // and Privacy Policy links — underlined-but-dead text gets rejected.
   //
@@ -86,6 +91,8 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
   @override
   void initState() {
     super.initState();
+    _signInCheck = ref.read(entitlementSignInCheckProvider)
+      ..addListener(_onSignInCheck);
     _refusals = ref.read(restoreRefusalsProvider).stream.listen((refusal) {
       if (!mounted || !_restoreAsked) return;
       if (_refusal != null && _refusal!.index >= refusal.index) return;
@@ -95,10 +102,15 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
 
   @override
   void dispose() {
+    _signInCheck.removeListener(_onSignInCheck);
     unawaited(_refusals?.cancel());
     _termsTap.dispose();
     _privacyTap.dispose();
     super.dispose();
+  }
+
+  void _onSignInCheck() {
+    if (mounted) setState(() {});
   }
 
   @override
@@ -317,6 +329,10 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
     // whatever the store answers or whether it answers at all: the decision
     // reads the local entitlement only, never the product list.
     if (_isSubscribed()) return _subscribedContent(l10n);
+    final check = _signInCheck.current;
+    if (check == EntitlementCheckPhase.checking) {
+      return _checkingContent(l10n);
+    }
 
     final products = productsAsync.value;
     final loading = productsAsync.isLoading;
@@ -331,6 +347,10 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
     final storeReady = selected != null;
 
     return [
+      if (check == EntitlementCheckPhase.failed) ...[
+        _CheckFailedNote(l10n: l10n, onRetry: _signInCheck.retry),
+        const SizedBox(height: 16),
+      ],
       Text(l10n.pw2TableTitle, style: LifeType.sectionLabel(context)),
       const SizedBox(height: 10),
       _ComparisonTable(
@@ -536,6 +556,46 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
           l10n.paywallManageSubscription,
           textAlign: TextAlign.center,
         ),
+      ),
+    ),
+  ];
+
+  /// L2-181: the account was just signed in; its purchases are being read.
+  List<Widget> _checkingContent(AppLocalizations l10n) => [
+    Container(
+      key: const ValueKey('paywall-checking-account'),
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        border: Border.all(color: LifePalette.of(context).line),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        children: [
+          const SizedBox(
+            width: 20,
+            height: 20,
+            child: CircularProgressIndicator(strokeWidth: 2),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(l10n.pw2CheckingAccount, style: LifeType.body(context)),
+          ),
+        ],
+      ),
+    ),
+    const SizedBox(height: 12),
+    SizedBox(
+      width: double.infinity,
+      height: 48,
+      child: OutlinedButton(
+        onPressed: () => Navigator.of(context).maybePop(),
+        style: OutlinedButton.styleFrom(
+          foregroundColor: LifePalette.of(context).inkPrimary,
+          side: BorderSide(color: LifePalette.of(context).line),
+          shape: const StadiumBorder(),
+        ),
+        child: Text(l10n.close),
       ),
     ),
   ];
@@ -904,6 +964,41 @@ class _PurchaseTerms extends StatelessWidget {
 }
 
 /// Mağazaya ulaşılamadı bloğu: "—" + Retry (PriceBlock).
+/// L2-181: the server could not be asked about this account's purchases.
+/// Nothing is claimed; the person reads it and can ask again.
+class _CheckFailedNote extends StatelessWidget {
+  const _CheckFailedNote({required this.l10n, required this.onRetry});
+
+  final AppLocalizations l10n;
+  final Future<void> Function() onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      key: const ValueKey('paywall-check-failed'),
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        border: Border.all(color: LifePalette.of(context).line),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(l10n.pw2CheckFailed, style: LifeType.body(context)),
+          const SizedBox(height: 8),
+          TextButton(
+            key: const ValueKey('paywall-check-retry'),
+            onPressed: () => unawaited(onRetry()),
+            style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+            child: Text(l10n.retry),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _StoreFailBlock extends StatelessWidget {
   const _StoreFailBlock({required this.l10n, required this.onRetry});
 
