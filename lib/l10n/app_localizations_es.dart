@@ -14090,6 +14090,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get mcpRevoked => 'Revocada';
 
   @override
+  String get mcpRevokeWaiting =>
+      'Finalizado en este teléfono. Se avisará al servidor en cuanto se pueda conectar con él.';
+
+  @override
   String get mcpRevoke => 'Revocar';
 
   @override
@@ -17237,6 +17241,18 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get stripKindMeasure => 'Medición';
+
+  @override
+  String get stripKindPerson => 'Persona';
+
+  @override
+  String get stripFieldPersonName => 'Nombre';
+
+  @override
+  String get stripFieldPersonCard => '¿Qué persona?';
+
+  @override
+  String get stripPersonNew => 'Una persona nueva';
 
   @override
   String get stripFieldAmount => 'Importe';
@@ -34374,6 +34390,10 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   String get mcpRevoked => 'Revocada';
 
   @override
+  String get mcpRevokeWaiting =>
+      'Finalizado en este teléfono. Se avisará al servidor en cuanto se pueda conectar con él.';
+
+  @override
   String get mcpRevoke => 'Revocar';
 
   @override
@@ -37521,6 +37541,18 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get stripKindMeasure => 'Medición';
+
+  @override
+  String get stripKindPerson => 'Persona';
+
+  @override
+  String get stripFieldPersonName => 'Nombre';
+
+  @override
+  String get stripFieldPersonCard => '¿Qué persona?';
+
+  @override
+  String get stripPersonNew => 'Una persona nueva';
 
   @override
   String get stripFieldAmount => 'Importe';

@@ -110,9 +110,13 @@ class _McpConnectScreenState extends ConsumerState<McpConnectScreen> {
                         t.categories
                             .map((c) => _categoryName(l10n, c))
                             .join(', '),
-                        t.isActive(now)
-                            ? l10n.mcpExpires(date.format(t.expiresAt))
-                            : l10n.mcpRevoked,
+                        // L2-169: ended here, not yet heard by the server.
+                        if (t.revokePending)
+                          l10n.mcpRevokeWaiting
+                        else if (t.isActive(now))
+                          l10n.mcpExpires(date.format(t.expiresAt))
+                        else
+                          l10n.mcpRevoked,
                       ].join(' · '),
                       divider: i < tokens.length - 1,
                       onTap: () => _showLog(t),
@@ -126,10 +130,20 @@ class _McpConnectScreenState extends ConsumerState<McpConnectScreen> {
                                 foregroundColor: p.danger,
                               ),
                               onPressed: () async {
-                                await ref
+                                final messenger = ScaffoldMessenger.of(context);
+                                final sent = await ref
                                     .read(mcpConnectServiceProvider)
                                     .revoke(t.tokenId);
                                 ref.invalidate(mcpTokensProvider);
+                                // Said as it is: ended here, the server
+                                // hears it once the phone is online.
+                                if (!sent) {
+                                  messenger.showSnackBar(
+                                    SnackBar(
+                                      content: Text(l10n.mcpRevokeWaiting),
+                                    ),
+                                  );
+                                }
                               },
                               child: Text(
                                 l10n.mcpRevoke,

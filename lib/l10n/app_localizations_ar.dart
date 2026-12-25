@@ -13970,6 +13970,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get mcpRevoked => 'أُلغي';
 
   @override
+  String get mcpRevokeWaiting =>
+      'انتهى على هذا الهاتف. سيُبلَّغ الخادم فور إمكانية الوصول إليه.';
+
+  @override
   String get mcpRevoke => 'إلغاء';
 
   @override
@@ -17115,6 +17119,18 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get stripKindMeasure => 'قياس';
+
+  @override
+  String get stripKindPerson => 'شخص';
+
+  @override
+  String get stripFieldPersonName => 'الاسم';
+
+  @override
+  String get stripFieldPersonCard => 'أي شخص؟';
+
+  @override
+  String get stripPersonNew => 'شخص جديد';
 
   @override
   String get stripFieldAmount => 'المبلغ';

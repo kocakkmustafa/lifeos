@@ -14143,6 +14143,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get mcpRevoked => 'Révoquée';
 
   @override
+  String get mcpRevokeWaiting =>
+      'Arrêté sur ce téléphone. Le serveur sera prévenu dès qu\'il sera joignable.';
+
+  @override
   String get mcpRevoke => 'Révoquer';
 
   @override
@@ -17307,6 +17311,18 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get stripKindMeasure => 'Mesure';
+
+  @override
+  String get stripKindPerson => 'Personne';
+
+  @override
+  String get stripFieldPersonName => 'Nom';
+
+  @override
+  String get stripFieldPersonCard => 'Quelle personne ?';
+
+  @override
+  String get stripPersonNew => 'Une nouvelle personne';
 
   @override
   String get stripFieldAmount => 'Montant';

@@ -24736,6 +24736,12 @@ abstract class AppLocalizations {
   /// **'Revoked'**
   String get mcpRevoked;
 
+  /// Under a connection to an outside AI app that was ended on the phone while offline; the server has not heard it yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Ended on this phone. The server will be told as soon as it can be reached.'**
+  String get mcpRevokeWaiting;
+
   /// No description provided for @mcpRevoke.
   ///
   /// In en, this message translates to:
@@ -29895,6 +29901,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Measurement'**
   String get stripKindMeasure;
+
+  /// Confirm strip: name of a person item (someone the story names).
+  ///
+  /// In en, this message translates to:
+  /// **'Person'**
+  String get stripKindPerson;
+
+  /// Field name: the person's name or role as written.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get stripFieldPersonName;
+
+  /// Field name: which saved person card this is, or a new person.
+  ///
+  /// In en, this message translates to:
+  /// **'Which person?'**
+  String get stripFieldPersonCard;
+
+  /// Option: store this as a new person (never joined with another of the same name).
+  ///
+  /// In en, this message translates to:
+  /// **'A new person'**
+  String get stripPersonNew;
 
   /// Field name: amount of money.
   ///

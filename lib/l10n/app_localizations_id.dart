@@ -14017,6 +14017,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get mcpRevoked => 'Dicabut';
 
   @override
+  String get mcpRevokeWaiting =>
+      'Dihentikan di ponsel ini. Server akan diberi tahu begitu bisa dihubungi.';
+
+  @override
   String get mcpRevoke => 'Cabut';
 
   @override
@@ -17149,6 +17153,18 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get stripKindMeasure => 'Pengukuran';
+
+  @override
+  String get stripKindPerson => 'Orang';
+
+  @override
+  String get stripFieldPersonName => 'Nama';
+
+  @override
+  String get stripFieldPersonCard => 'Orang yang mana?';
+
+  @override
+  String get stripPersonNew => 'Orang baru';
 
   @override
   String get stripFieldAmount => 'Jumlah';
