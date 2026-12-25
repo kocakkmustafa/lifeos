@@ -980,6 +980,11 @@
   "brainMetricGratitude": "Gratitude",
   "brainMetricEnergy": "Energy",
   "brainMetricCyclePhase": "Cycle phase",
+  "brainMetricCalories": "Calories",
+  "brainMetricAnxiety": "Anxiety",
+  "brainMetricHeight": "Height",
+  "brainMetricSpending": "Spending",
+  "mcpApproveUnnamed": "Some records have no name in your language, so they are not shared.",
   "educationPillPomodoro": "Pomodoro",
   "educationPillPlan": "Plan",
   "educationPillReview": "Review",
@@ -4082,6 +4087,10 @@
   "pw2OfferConfirmationNote": "Before you confirm, the store shows the price, billing terms and any offer available to you.",
   "pw2GoPro": "Go Premium",
   "pw2AlreadyPremium": "You're already Premium",
+  "pw2CheckingAccount": "Checking the purchases of this account…",
+  "@pw2CheckingAccount": {"description": "Purchase screen right after a sign-in, while the server is asked about the purchases of the account. No price is shown meanwhile."},
+  "pw2CheckFailed": "The purchases of this account could not be checked, so a right you hold may not show here yet. Check your connection and try again.",
+  "@pw2CheckFailed": {"description": "Purchase screen when the server could not be asked about the purchases of the account just signed in. Shown above the offer, with a retry button."},
   "restoreRefusedOtherAccount": "This purchase belongs to another LifeOS account. Sign in to that account to use it.",
   "restoreRefusedSignIn": "Sign in to your LifeOS account, then restore again.",
   "restoreRefusedNotConfirmed": "The store did not confirm an active purchase for this account.",
@@ -10373,5 +10382,143 @@
   "meaningConsentFailed": "Could not save. Your choice is as it was.",
   "@meaningConsentFailed": {"description": "Consent center, meaning consent: storing the choice failed."},
   "meaningConsentForgetPending": "Withdrawn. {recipient} has not confirmed the deletion yet; LifeOS asks again each time you open this page.",
-  "@meaningConsentForgetPending": {"description": "Consent center, meaning consent: withdrawn, the service did not confirm the deletion yet.", "placeholders": {"recipient": {"type": "String"}}}
+  "@meaningConsentForgetPending": {"description": "Consent center, meaning consent: withdrawn, the service did not confirm the deletion yet.", "placeholders": {"recipient": {"type": "String"}}},
+  "correctionLearnAsk": "Give {value} to other records with the words “{words}” too?",
+  "@correctionLearnAsk": {
+    "description": "Question after a correction in the history: also give the corrected value to other records whose words hold the same words.",
+    "placeholders": {
+      "words": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "correctionLearnOnce": "Only this once",
+  "@correctionLearnOnce": {
+    "description": "Answer: the correction is for this record only; nothing is learned."
+  },
+  "correctionLearnAlways": "Always",
+  "@correctionLearnAlways": {
+    "description": "Answer: keep a rule for these words; a preview comes first."
+  },
+  "correctionLearnPreviewTitle": "Before anything changes",
+  "@correctionLearnPreviewTitle": {
+    "description": "Title of the preview of the records a rule would change."
+  },
+  "correctionLearnPreviewSub": "These saved records have the same words. Untick the ones to leave as they are. Each change can be undone on its own in the history.",
+  "@correctionLearnPreviewSub": {
+    "description": "Preview: each record is kept or dropped by the person; every change undoes alone."
+  },
+  "correctionLearnPreviewNone": "No other saved record would change. The rule holds for what you tell from now on.",
+  "@correctionLearnPreviewNone": {
+    "description": "Preview: no other saved record would change."
+  },
+  "correctionLearnNowNew": "Now: {from} · new: {to}",
+  "@correctionLearnNowNew": {
+    "description": "Preview row: value now and the new value.",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "correctionLearnConflict": "A rule for the same words already gives {value}. Take it back first.",
+  "@correctionLearnConflict": {
+    "description": "Preview: an active rule for the same words gives another value; it is taken back first.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "correctionLearnTakeBackOld": "Take that rule back",
+  "@correctionLearnTakeBackOld": {
+    "description": "Button that takes back the conflicting rule."
+  },
+  "correctionLearnApply": "Keep the rule",
+  "@correctionLearnApply": {
+    "description": "Button that keeps the rule and changes the ticked records."
+  },
+  "correctionLearnKept": "Rule kept. Changed: {changed} · left as they were: {left}",
+  "@correctionLearnKept": {
+    "description": "Note after keeping a rule: how many records changed and how many were left.",
+    "placeholders": {
+      "changed": {
+        "type": "int"
+      },
+      "left": {
+        "type": "int"
+      }
+    }
+  },
+  "correctionLearnNotKept": "The rule was not kept. Nothing was changed.",
+  "@correctionLearnNotKept": {
+    "description": "Note when a rule could not be kept (permission off, not offered)."
+  },
+  "correctionRulesTitle": "Learned from your corrections",
+  "@correctionRulesTitle": {
+    "description": "Settings > memory: the list of rules learned from corrections, and its way in."
+  },
+  "correctionRulesEmpty": "No rule yet. After a correction you can choose “Always”.",
+  "@correctionRulesEmpty": {
+    "description": "Empty state of the rules list."
+  },
+  "correctionRulesRule": "“{words}”: {value}",
+  "@correctionRulesRule": {
+    "description": "One rule: its words and the value it gives.",
+    "placeholders": {
+      "words": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "correctionRulesWithdrawn": "Taken back",
+  "@correctionRulesWithdrawn": {
+    "description": "State of a rule that was taken back."
+  },
+  "correctionRulesWithdraw": "Take back",
+  "@correctionRulesWithdraw": {
+    "description": "Button: take a rule back."
+  },
+  "correctionRulesWithdrawAsk": "Take this rule back? It will change nothing from now on.",
+  "@correctionRulesWithdrawAsk": {
+    "description": "Question before a rule is taken back."
+  },
+  "correctionRulesWithdrawUndo": "Take back and undo its changes",
+  "@correctionRulesWithdrawUndo": {
+    "description": "Answer: take the rule back and undo the changes it made where they still stand."
+  },
+  "correctionRulesWithdrawKeep": "Take back, keep its changes",
+  "@correctionRulesWithdrawKeep": {
+    "description": "Answer: take the rule back and keep what it changed."
+  },
+  "correctionRulesErase": "Erase",
+  "@correctionRulesErase": {
+    "description": "Button: erase a rule from the phone."
+  },
+  "correctionRulesEraseAsk": "Erase this rule from the phone? What it changed stays as it is.",
+  "@correctionRulesEraseAsk": {
+    "description": "Question before a rule is erased."
+  },
+  "correctionRulesLeft": "Changed again since, left as they are: {count}",
+  "@correctionRulesLeft": {
+    "description": "Note after a withdrawal: records changed again since were not taken back.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "correctionLearnWords": "The rule holds for records with all of these words (tap one to leave it out):",
+  "@correctionLearnWords": {
+    "description": "Preview: the words a rule holds; each is a chip the person can leave out."
+  }
 }

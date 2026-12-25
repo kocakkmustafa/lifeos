@@ -1914,6 +1914,21 @@ class AppLocalizationsKo extends AppLocalizations {
   String get brainMetricCyclePhase => '주기 단계';
 
   @override
+  String get brainMetricCalories => '칼로리';
+
+  @override
+  String get brainMetricAnxiety => '불안';
+
+  @override
+  String get brainMetricHeight => '키';
+
+  @override
+  String get brainMetricSpending => '지출';
+
+  @override
+  String get mcpApproveUnnamed => '일부 기록은 사용자의 언어로 된 이름이 없어 공유되지 않습니다.';
+
+  @override
   String get educationPillPomodoro => '포모도로';
 
   @override
@@ -8659,6 +8674,13 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get pw2AlreadyPremium => '이미 Premium입니다';
+
+  @override
+  String get pw2CheckingAccount => '이 계정의 구매 내역을 확인하는 중…';
+
+  @override
+  String get pw2CheckFailed =>
+      '이 계정의 구매 내역을 확인하지 못했습니다. 보유한 권리가 아직 여기에 표시되지 않을 수 있습니다. 연결을 확인하고 다시 시도하세요.';
 
   @override
   String get restoreRefusedOtherAccount =>
@@ -18741,4 +18763,91 @@ class AppLocalizationsKo extends AppLocalizations {
   String meaningConsentForgetPending(String recipient) {
     return '동의를 철회했습니다. $recipient가 아직 삭제를 확인하지 않았습니다. 이 페이지를 열 때마다 LifeOS가 다시 요청합니다.';
   }
+
+  @override
+  String correctionLearnAsk(String words, String value) {
+    return '“$words” 단어가 있는 다른 기록에도 $value 값을 넣을까요?';
+  }
+
+  @override
+  String get correctionLearnOnce => '이번만';
+
+  @override
+  String get correctionLearnAlways => '항상';
+
+  @override
+  String get correctionLearnPreviewTitle => '무언가 바뀌기 전에';
+
+  @override
+  String get correctionLearnPreviewSub =>
+      '이 저장된 기록들에 같은 단어가 있어요. 그대로 둘 기록은 체크를 해제하세요. 각 변경은 기록 내역에서 하나씩 되돌릴 수 있어요.';
+
+  @override
+  String get correctionLearnPreviewNone =>
+      '다른 저장된 기록은 바뀌지 않아요. 이 규칙은 앞으로 말하는 내용에 적용돼요.';
+
+  @override
+  String correctionLearnNowNew(String from, String to) {
+    return '현재: $from · 새 값: $to';
+  }
+
+  @override
+  String correctionLearnConflict(String value) {
+    return '같은 단어에 대한 규칙이 이미 $value 값을 넣고 있어요. 먼저 그 규칙을 철회하세요.';
+  }
+
+  @override
+  String get correctionLearnTakeBackOld => '그 규칙 철회';
+
+  @override
+  String get correctionLearnApply => '규칙 저장';
+
+  @override
+  String correctionLearnKept(int changed, int left) {
+    return '규칙을 저장했어요. 변경: $changed · 그대로 둠: $left';
+  }
+
+  @override
+  String get correctionLearnNotKept => '규칙을 저장하지 않았어요. 바뀐 것은 없어요.';
+
+  @override
+  String get correctionRulesTitle => '수정에서 배운 것';
+
+  @override
+  String get correctionRulesEmpty => '아직 규칙이 없어요. 수정한 뒤 “항상”을 고를 수 있어요.';
+
+  @override
+  String correctionRulesRule(String words, String value) {
+    return '“$words”: $value';
+  }
+
+  @override
+  String get correctionRulesWithdrawn => '철회됨';
+
+  @override
+  String get correctionRulesWithdraw => '철회';
+
+  @override
+  String get correctionRulesWithdrawAsk => '이 규칙을 철회할까요? 앞으로는 아무것도 바꾸지 않아요.';
+
+  @override
+  String get correctionRulesWithdrawUndo => '철회하고 변경도 되돌리기';
+
+  @override
+  String get correctionRulesWithdrawKeep => '철회하고 변경은 유지';
+
+  @override
+  String get correctionRulesErase => '삭제';
+
+  @override
+  String get correctionRulesEraseAsk => '이 규칙을 휴대폰에서 삭제할까요? 바꾼 내용은 그대로 남아요.';
+
+  @override
+  String correctionRulesLeft(int count) {
+    return '그 뒤 다시 바뀌어 그대로 둔 기록: $count';
+  }
+
+  @override
+  String get correctionLearnWords =>
+      '이 규칙은 이 단어가 모두 있는 기록에 적용돼요(빼려면 단어를 누르세요):';
 }

@@ -1992,6 +1992,22 @@ class AppLocalizationsIt extends AppLocalizations {
   String get brainMetricCyclePhase => 'Fase del ciclo';
 
   @override
+  String get brainMetricCalories => 'Calorie';
+
+  @override
+  String get brainMetricAnxiety => 'Ansia';
+
+  @override
+  String get brainMetricHeight => 'Altezza';
+
+  @override
+  String get brainMetricSpending => 'Spese';
+
+  @override
+  String get mcpApproveUnnamed =>
+      'Alcuni dati non hanno un nome nella tua lingua, quindi non vengono condivisi.';
+
+  @override
   String get educationPillPomodoro => 'Pomodoro';
 
   @override
@@ -8982,6 +8998,13 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get pw2AlreadyPremium => 'Sei già Premium';
+
+  @override
+  String get pw2CheckingAccount => 'Verifica degli acquisti di questo account…';
+
+  @override
+  String get pw2CheckFailed =>
+      'Non è stato possibile verificare gli acquisti di questo account, quindi un diritto che possiedi potrebbe non apparire ancora qui. Controlla la connessione e riprova.';
 
   @override
   String get restoreRefusedOtherAccount =>
@@ -19456,4 +19479,95 @@ class AppLocalizationsIt extends AppLocalizations {
   String meaningConsentForgetPending(String recipient) {
     return 'Consenso ritirato. $recipient non ha ancora confermato la cancellazione; LifeOS lo chiede di nuovo ogni volta che apri questa pagina.';
   }
+
+  @override
+  String correctionLearnAsk(String words, String value) {
+    return 'Dare $value anche alle altre registrazioni con le parole «$words»?';
+  }
+
+  @override
+  String get correctionLearnOnce => 'Solo questa volta';
+
+  @override
+  String get correctionLearnAlways => 'Sempre';
+
+  @override
+  String get correctionLearnPreviewTitle => 'Prima che cambi qualcosa';
+
+  @override
+  String get correctionLearnPreviewSub =>
+      'Queste registrazioni salvate hanno le stesse parole. Togli la spunta a quelle da lasciare come sono. Ogni modifica si può annullare da sola nella cronologia.';
+
+  @override
+  String get correctionLearnPreviewNone =>
+      'Nessun\'altra registrazione salvata cambierebbe. La regola vale per ciò che racconti da ora in poi.';
+
+  @override
+  String correctionLearnNowNew(String from, String to) {
+    return 'Ora: $from · nuovo: $to';
+  }
+
+  @override
+  String correctionLearnConflict(String value) {
+    return 'Una regola per le stesse parole dà già $value. Ritirala prima.';
+  }
+
+  @override
+  String get correctionLearnTakeBackOld => 'Ritira quella regola';
+
+  @override
+  String get correctionLearnApply => 'Tieni la regola';
+
+  @override
+  String correctionLearnKept(int changed, int left) {
+    return 'Regola tenuta. Modificate: $changed · lasciate com\'erano: $left';
+  }
+
+  @override
+  String get correctionLearnNotKept =>
+      'La regola non è stata tenuta. Non è cambiato nulla.';
+
+  @override
+  String get correctionRulesTitle => 'Imparato dalle tue correzioni';
+
+  @override
+  String get correctionRulesEmpty =>
+      'Nessuna regola per ora. Dopo una correzione puoi scegliere «Sempre».';
+
+  @override
+  String correctionRulesRule(String words, String value) {
+    return '«$words»: $value';
+  }
+
+  @override
+  String get correctionRulesWithdrawn => 'Ritirata';
+
+  @override
+  String get correctionRulesWithdraw => 'Ritira';
+
+  @override
+  String get correctionRulesWithdrawAsk =>
+      'Ritirare questa regola? Da ora in poi non cambierà più nulla.';
+
+  @override
+  String get correctionRulesWithdrawUndo => 'Ritira e annulla le sue modifiche';
+
+  @override
+  String get correctionRulesWithdrawKeep => 'Ritira, tieni le sue modifiche';
+
+  @override
+  String get correctionRulesErase => 'Cancella';
+
+  @override
+  String get correctionRulesEraseAsk =>
+      'Cancellare questa regola dal telefono? Ciò che ha cambiato resta com\'è.';
+
+  @override
+  String correctionRulesLeft(int count) {
+    return 'Modificate di nuovo da allora, lasciate come sono: $count';
+  }
+
+  @override
+  String get correctionLearnWords =>
+      'La regola vale per le registrazioni con tutte queste parole (toccane una per escluderla):';
 }

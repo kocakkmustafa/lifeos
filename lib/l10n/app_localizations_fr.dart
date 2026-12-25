@@ -1990,6 +1990,22 @@ class AppLocalizationsFr extends AppLocalizations {
   String get brainMetricCyclePhase => 'Phase du cycle';
 
   @override
+  String get brainMetricCalories => 'Calories';
+
+  @override
+  String get brainMetricAnxiety => 'Anxiété';
+
+  @override
+  String get brainMetricHeight => 'Taille';
+
+  @override
+  String get brainMetricSpending => 'Dépenses';
+
+  @override
+  String get mcpApproveUnnamed =>
+      'Certaines données n\'ont pas de nom dans ta langue, elles ne sont donc pas partagées.';
+
+  @override
   String get educationPillPomodoro => 'Pomodoro';
 
   @override
@@ -9003,6 +9019,13 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get pw2AlreadyPremium => 'Vous êtes déjà Premium';
+
+  @override
+  String get pw2CheckingAccount => 'Vérification des achats de ce compte…';
+
+  @override
+  String get pw2CheckFailed =>
+      'Les achats de ce compte n’ont pas pu être vérifiés : un droit que vous détenez peut ne pas encore apparaître ici. Vérifiez votre connexion et réessayez.';
 
   @override
   String get restoreRefusedOtherAccount =>
@@ -19505,4 +19528,96 @@ class AppLocalizationsFr extends AppLocalizations {
   String meaningConsentForgetPending(String recipient) {
     return 'Accord retiré. $recipient n\'a pas encore confirmé la suppression ; LifeOS redemande à chaque ouverture de cette page.';
   }
+
+  @override
+  String correctionLearnAsk(String words, String value) {
+    return 'Donner $value aussi aux autres entrées avec les mots « $words » ?';
+  }
+
+  @override
+  String get correctionLearnOnce => 'Seulement cette fois';
+
+  @override
+  String get correctionLearnAlways => 'Toujours';
+
+  @override
+  String get correctionLearnPreviewTitle => 'Avant tout changement';
+
+  @override
+  String get correctionLearnPreviewSub =>
+      'Ces entrées enregistrées contiennent les mêmes mots. Décoche celles qui doivent rester telles quelles. Chaque changement peut être annulé seul dans l\'historique.';
+
+  @override
+  String get correctionLearnPreviewNone =>
+      'Aucune autre entrée enregistrée ne changerait. La règle vaut pour ce que tu racontes à partir de maintenant.';
+
+  @override
+  String correctionLearnNowNew(String from, String to) {
+    return 'Maintenant : $from · nouveau : $to';
+  }
+
+  @override
+  String correctionLearnConflict(String value) {
+    return 'Une règle pour les mêmes mots donne déjà $value. Retire-la d\'abord.';
+  }
+
+  @override
+  String get correctionLearnTakeBackOld => 'Retirer cette règle';
+
+  @override
+  String get correctionLearnApply => 'Garder la règle';
+
+  @override
+  String correctionLearnKept(int changed, int left) {
+    return 'Règle gardée. Modifiées : $changed · laissées telles quelles : $left';
+  }
+
+  @override
+  String get correctionLearnNotKept =>
+      'La règle n\'a pas été gardée. Rien n\'a été modifié.';
+
+  @override
+  String get correctionRulesTitle => 'Appris de tes corrections';
+
+  @override
+  String get correctionRulesEmpty =>
+      'Aucune règle pour l\'instant. Après une correction, tu peux choisir « Toujours ».';
+
+  @override
+  String correctionRulesRule(String words, String value) {
+    return '« $words » : $value';
+  }
+
+  @override
+  String get correctionRulesWithdrawn => 'Retirée';
+
+  @override
+  String get correctionRulesWithdraw => 'Retirer';
+
+  @override
+  String get correctionRulesWithdrawAsk =>
+      'Retirer cette règle ? Elle ne changera plus rien à partir de maintenant.';
+
+  @override
+  String get correctionRulesWithdrawUndo =>
+      'Retirer et annuler ses changements';
+
+  @override
+  String get correctionRulesWithdrawKeep => 'Retirer, garder ses changements';
+
+  @override
+  String get correctionRulesErase => 'Effacer';
+
+  @override
+  String get correctionRulesEraseAsk =>
+      'Effacer cette règle du téléphone ? Ce qu\'elle a changé reste tel quel.';
+
+  @override
+  String correctionRulesLeft(int count) {
+    return 'Modifiées à nouveau depuis, laissées telles quelles : $count';
+  }
+
+  @override
+  String get correctionLearnWords =>
+      'La règle vaut pour les entrées contenant tous ces mots (touche-en un pour l\'exclure) :';
 }

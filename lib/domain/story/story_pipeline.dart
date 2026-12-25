@@ -158,7 +158,11 @@ CaptureDayReader storyDayReader(
 
 /// The context every kind reads for [input] (routes once).
 StoryContext storyContextOf(StoryInput input, DateTime now) {
-  final routed = routeMessage(input.text, appLanguage: input.appLanguage);
+  final routed = routeMessage(
+    input.text,
+    appLanguage: input.appLanguage,
+    now: now,
+  );
   final parts = storyPartsOf(input.text, routed);
   final dayOf = storyDayReader(input, now, languageCode: routed.language);
   final days = resolveCaptureDays([
@@ -293,7 +297,11 @@ SourceVerdict checkProposal(
   final row = kind.toModelRow(p);
   final lang =
       languageCode ??
-      routeMessage(input.text, appLanguage: input.appLanguage).language;
+      routeMessage(
+        input.text,
+        appLanguage: input.appLanguage,
+        now: now,
+      ).language;
   SourceVerdict run(Set<(int, SourceField, String)> confirmed) =>
       checkModelRows(
         input.text,

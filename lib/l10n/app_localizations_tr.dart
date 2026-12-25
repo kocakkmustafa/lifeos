@@ -1965,6 +1965,22 @@ class AppLocalizationsTr extends AppLocalizations {
   String get brainMetricCyclePhase => 'Döngü fazı';
 
   @override
+  String get brainMetricCalories => 'Kalori';
+
+  @override
+  String get brainMetricAnxiety => 'Kaygı';
+
+  @override
+  String get brainMetricHeight => 'Boy';
+
+  @override
+  String get brainMetricSpending => 'Harcama';
+
+  @override
+  String get mcpApproveUnnamed =>
+      'Bazı kayıtların senin dilinde bir adı yok, bu yüzden paylaşılmaz.';
+
+  @override
   String get educationPillPomodoro => 'Pomodoro';
 
   @override
@@ -8848,6 +8864,13 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get pw2AlreadyPremium => 'Zaten Premium\'sun';
+
+  @override
+  String get pw2CheckingAccount => 'Bu hesabın satın alımları denetleniyor…';
+
+  @override
+  String get pw2CheckFailed =>
+      'Bu hesabın satın alımları denetlenemedi; sahip olduğun bir hak burada henüz görünmeyebilir. Bağlantını kontrol edip yeniden dene.';
 
   @override
   String get restoreRefusedOtherAccount =>
@@ -19199,4 +19222,96 @@ class AppLocalizationsTr extends AppLocalizations {
   String meaningConsentForgetPending(String recipient) {
     return 'İzin geri çekildi. $recipient silmeyi henüz doğrulamadı; LifeOS bu sayfayı her açtığınızda yeniden sorar.';
   }
+
+  @override
+  String correctionLearnAsk(String words, String value) {
+    return '“$words” sözcükleri geçen diğer kayıtlara da $value verilsin mi?';
+  }
+
+  @override
+  String get correctionLearnOnce => 'Yalnız bu kez';
+
+  @override
+  String get correctionLearnAlways => 'Her zaman';
+
+  @override
+  String get correctionLearnPreviewTitle => 'Bir şey değişmeden önce';
+
+  @override
+  String get correctionLearnPreviewSub =>
+      'Bu kayıtlarda aynı sözcükler geçiyor. Olduğu gibi kalacakların işaretini kaldır. Her değişiklik geçmişte tek başına geri alınabilir.';
+
+  @override
+  String get correctionLearnPreviewNone =>
+      'Başka kayıtlı kayıt değişmez. Kural bundan sonra anlattıkların için geçerli.';
+
+  @override
+  String correctionLearnNowNew(String from, String to) {
+    return 'Şimdi: $from · yeni: $to';
+  }
+
+  @override
+  String correctionLearnConflict(String value) {
+    return 'Aynı sözcükler için bir kural zaten $value veriyor. Önce onu geri çek.';
+  }
+
+  @override
+  String get correctionLearnTakeBackOld => 'O kuralı geri çek';
+
+  @override
+  String get correctionLearnApply => 'Kuralı sakla';
+
+  @override
+  String correctionLearnKept(int changed, int left) {
+    return 'Kural saklandı. Değişen: $changed · olduğu gibi kalan: $left';
+  }
+
+  @override
+  String get correctionLearnNotKept =>
+      'Kural saklanmadı. Hiçbir şey değişmedi.';
+
+  @override
+  String get correctionRulesTitle => 'Düzeltmelerinden öğrenilenler';
+
+  @override
+  String get correctionRulesEmpty =>
+      'Henüz kural yok. Bir düzeltmeden sonra “Her zaman”ı seçebilirsin.';
+
+  @override
+  String correctionRulesRule(String words, String value) {
+    return '“$words”: $value';
+  }
+
+  @override
+  String get correctionRulesWithdrawn => 'Geri çekildi';
+
+  @override
+  String get correctionRulesWithdraw => 'Geri çek';
+
+  @override
+  String get correctionRulesWithdrawAsk =>
+      'Bu kural geri çekilsin mi? Bundan sonra hiçbir şeyi değiştirmez.';
+
+  @override
+  String get correctionRulesWithdrawUndo =>
+      'Geri çek ve değişikliklerini geri al';
+
+  @override
+  String get correctionRulesWithdrawKeep => 'Geri çek, değişiklikleri kalsın';
+
+  @override
+  String get correctionRulesErase => 'Sil';
+
+  @override
+  String get correctionRulesEraseAsk =>
+      'Bu kural telefondan silinsin mi? Değiştirdikleri olduğu gibi kalır.';
+
+  @override
+  String correctionRulesLeft(int count) {
+    return 'O zamandan beri yeniden değişen, olduğu gibi bırakılan: $count';
+  }
+
+  @override
+  String get correctionLearnWords =>
+      'Kural bu sözcüklerin hepsi geçen kayıtlar için geçerli (dışarıda bırakmak için birine dokun):';
 }

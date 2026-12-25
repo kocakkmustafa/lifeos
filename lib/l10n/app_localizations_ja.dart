@@ -1911,6 +1911,21 @@ class AppLocalizationsJa extends AppLocalizations {
   String get brainMetricCyclePhase => '周期の段階';
 
   @override
+  String get brainMetricCalories => 'カロリー';
+
+  @override
+  String get brainMetricAnxiety => '不安';
+
+  @override
+  String get brainMetricHeight => '身長';
+
+  @override
+  String get brainMetricSpending => '支出';
+
+  @override
+  String get mcpApproveUnnamed => 'あなたの言語で名前のない記録があるため、それらは共有されません。';
+
+  @override
   String get educationPillPomodoro => 'ポモドーロ';
 
   @override
@@ -8644,6 +8659,13 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get pw2AlreadyPremium => 'すでにPremiumです';
+
+  @override
+  String get pw2CheckingAccount => 'このアカウントの購入を確認しています…';
+
+  @override
+  String get pw2CheckFailed =>
+      'このアカウントの購入を確認できませんでした。お持ちの権利がまだここに表示されない場合があります。接続を確認して、もう一度お試しください。';
 
   @override
   String get restoreRefusedOtherAccount =>
@@ -18671,4 +18693,90 @@ class AppLocalizationsJa extends AppLocalizations {
   String meaningConsentForgetPending(String recipient) {
     return '同意を取り消しました。$recipient はまだ削除を確認していません。このページを開くたびに LifeOS が再度依頼します。';
   }
+
+  @override
+  String correctionLearnAsk(String words, String value) {
+    return '「$words」という言葉を含むほかの記録にも $value を入れますか？';
+  }
+
+  @override
+  String get correctionLearnOnce => '今回だけ';
+
+  @override
+  String get correctionLearnAlways => 'いつも';
+
+  @override
+  String get correctionLearnPreviewTitle => '何かが変わる前に';
+
+  @override
+  String get correctionLearnPreviewSub =>
+      'これらの保存済みの記録には同じ言葉があります。そのままにする記録はチェックを外してください。変更はそれぞれ履歴から個別に取り消せます。';
+
+  @override
+  String get correctionLearnPreviewNone =>
+      'ほかに変わる保存済みの記録はありません。このルールはこれから話す内容に使われます。';
+
+  @override
+  String correctionLearnNowNew(String from, String to) {
+    return '現在: $from · 新しい値: $to';
+  }
+
+  @override
+  String correctionLearnConflict(String value) {
+    return '同じ言葉のルールがすでに $value を入れています。先にそのルールを取り下げてください。';
+  }
+
+  @override
+  String get correctionLearnTakeBackOld => 'そのルールを取り下げる';
+
+  @override
+  String get correctionLearnApply => 'ルールを保存';
+
+  @override
+  String correctionLearnKept(int changed, int left) {
+    return 'ルールを保存しました。変更: $changed · そのまま: $left';
+  }
+
+  @override
+  String get correctionLearnNotKept => 'ルールは保存されませんでした。何も変更されていません。';
+
+  @override
+  String get correctionRulesTitle => '修正から学んだこと';
+
+  @override
+  String get correctionRulesEmpty => 'まだルールはありません。修正のあとに「いつも」を選べます。';
+
+  @override
+  String correctionRulesRule(String words, String value) {
+    return '「$words」: $value';
+  }
+
+  @override
+  String get correctionRulesWithdrawn => '取り下げ済み';
+
+  @override
+  String get correctionRulesWithdraw => '取り下げる';
+
+  @override
+  String get correctionRulesWithdrawAsk => 'このルールを取り下げますか？今後は何も変更しません。';
+
+  @override
+  String get correctionRulesWithdrawUndo => '取り下げて変更も元に戻す';
+
+  @override
+  String get correctionRulesWithdrawKeep => '取り下げて変更は残す';
+
+  @override
+  String get correctionRulesErase => '削除';
+
+  @override
+  String get correctionRulesEraseAsk => 'このルールを電話から削除しますか？変更した内容はそのまま残ります。';
+
+  @override
+  String correctionRulesLeft(int count) {
+    return 'その後また変更されたためそのままにした記録: $count';
+  }
+
+  @override
+  String get correctionLearnWords => 'このルールは、これらの言葉をすべて含む記録に使われます（外す言葉はタップ）:';
 }

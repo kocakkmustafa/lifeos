@@ -64,17 +64,23 @@ List<ResolvedDay> resolveCaptureDays(
 
 /// Miktar yorumu güvenli mi. `parseCaptureCandidates` günü bilinmeyen satırın
 /// güvenini de düşürür; günü kendisi okuyan yüzey onu saymaz.
+/// [now]: metnin yazıldığı gün (varsayılan duvar saati).
 /// [languageCode]: metni ilk okuyan dil; "1.500 EUR" ancak onunla tek okunur.
-bool captureAmountSure(CaptureCandidate c, {String? languageCode}) {
+bool captureAmountSure(
+  CaptureCandidate c, {
+  String? languageCode,
+  DateTime? now,
+}) {
   if (c.provenance.confidence >= CaptureCandidate.reviewThreshold) return true;
   if (c.provenance.confidence <= CaptureCandidate.contextDoubt) return false;
-  var parts = parseQuickCapture(c.raw, languageCode: languageCode);
+  var parts = parseQuickCapture(c.raw, languageCode: languageCode, now: now);
   // "balık aldım, 420 lira tuttu" tek adaydır: virgül onu yeniden bölmez.
   if (parts.length > 1 &&
       parts.where((e) => RegExp(r'\d').hasMatch(e.raw)).length <= 1) {
     parts = parseQuickCapture(
       c.raw.replaceAll(RegExp(r',(?!\d)'), ' '),
       languageCode: languageCode,
+      now: now,
     );
   }
   return parts.length == 1 && parts.single.confident;

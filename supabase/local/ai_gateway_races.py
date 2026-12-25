@@ -37,12 +37,12 @@ def ask(n, request="gen_random_uuid()"):
 
 def together(db, calls):
     """Every connection is open and waits for the same moment, then all call at once."""
-    moment = db.sql("select clock_timestamp() + interval '4 seconds'")
+    gate = db.gate()
     running = [subprocess.Popen(
         [str(db.tools / "psql"), "-X", "-q", "-At", "-h", str(db.dir), "-U", "postgres", "-d", "postgres",
-         "-v", "ON_ERROR_STOP=1", "-c", "set role service_role",
-         "-c", f"do $$ begin perform pg_sleep_until('{moment}'); end $$", "-c", call],
+         "-v", "ON_ERROR_STOP=1", *db.at_gate(gate), "-c", "set role service_role", "-c", call],
         env=db.env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True) for call in calls]
+    db.open_gate(gate, running)
     return [p.communicate()[0].strip() for p in running]
 
 

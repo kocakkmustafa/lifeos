@@ -1979,6 +1979,22 @@ class AppLocalizationsId extends AppLocalizations {
   String get brainMetricCyclePhase => 'Fase siklus';
 
   @override
+  String get brainMetricCalories => 'Kalori';
+
+  @override
+  String get brainMetricAnxiety => 'Kecemasan';
+
+  @override
+  String get brainMetricHeight => 'Tinggi badan';
+
+  @override
+  String get brainMetricSpending => 'Pengeluaran';
+
+  @override
+  String get mcpApproveUnnamed =>
+      'Beberapa catatan tidak punya nama dalam bahasamu, jadi tidak dibagikan.';
+
+  @override
   String get educationPillPomodoro => 'Pomodoro';
 
   @override
@@ -8920,6 +8936,13 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get pw2AlreadyPremium => 'Kamu sudah Premium';
+
+  @override
+  String get pw2CheckingAccount => 'Memeriksa pembelian akun ini…';
+
+  @override
+  String get pw2CheckFailed =>
+      'Pembelian akun ini tidak dapat diperiksa, jadi hak yang kamu miliki mungkin belum tampil di sini. Periksa koneksimu dan coba lagi.';
 
   @override
   String get restoreRefusedOtherAccount =>
@@ -19339,4 +19362,95 @@ class AppLocalizationsId extends AppLocalizations {
   String meaningConsentForgetPending(String recipient) {
     return 'Izin ditarik. $recipient belum mengonfirmasi penghapusan; LifeOS meminta lagi setiap kali kamu membuka halaman ini.';
   }
+
+  @override
+  String correctionLearnAsk(String words, String value) {
+    return 'Beri $value juga ke catatan lain dengan kata “$words”?';
+  }
+
+  @override
+  String get correctionLearnOnce => 'Hanya kali ini';
+
+  @override
+  String get correctionLearnAlways => 'Selalu';
+
+  @override
+  String get correctionLearnPreviewTitle => 'Sebelum ada yang berubah';
+
+  @override
+  String get correctionLearnPreviewSub =>
+      'Catatan tersimpan ini memiliki kata yang sama. Hapus centang pada yang ingin dibiarkan apa adanya. Setiap perubahan bisa dibatalkan sendiri di riwayat.';
+
+  @override
+  String get correctionLearnPreviewNone =>
+      'Tidak ada catatan tersimpan lain yang akan berubah. Aturan ini berlaku untuk yang kamu ceritakan mulai sekarang.';
+
+  @override
+  String correctionLearnNowNew(String from, String to) {
+    return 'Sekarang: $from · baru: $to';
+  }
+
+  @override
+  String correctionLearnConflict(String value) {
+    return 'Aturan untuk kata yang sama sudah memberi $value. Tarik dulu aturan itu.';
+  }
+
+  @override
+  String get correctionLearnTakeBackOld => 'Tarik aturan itu';
+
+  @override
+  String get correctionLearnApply => 'Simpan aturan';
+
+  @override
+  String correctionLearnKept(int changed, int left) {
+    return 'Aturan disimpan. Diubah: $changed · dibiarkan apa adanya: $left';
+  }
+
+  @override
+  String get correctionLearnNotKept =>
+      'Aturan tidak disimpan. Tidak ada yang diubah.';
+
+  @override
+  String get correctionRulesTitle => 'Dipelajari dari koreksimu';
+
+  @override
+  String get correctionRulesEmpty =>
+      'Belum ada aturan. Setelah koreksi kamu bisa memilih “Selalu”.';
+
+  @override
+  String correctionRulesRule(String words, String value) {
+    return '“$words”: $value';
+  }
+
+  @override
+  String get correctionRulesWithdrawn => 'Ditarik';
+
+  @override
+  String get correctionRulesWithdraw => 'Tarik';
+
+  @override
+  String get correctionRulesWithdrawAsk =>
+      'Tarik aturan ini? Mulai sekarang aturan ini tidak mengubah apa pun.';
+
+  @override
+  String get correctionRulesWithdrawUndo => 'Tarik dan batalkan perubahannya';
+
+  @override
+  String get correctionRulesWithdrawKeep => 'Tarik, biarkan perubahannya';
+
+  @override
+  String get correctionRulesErase => 'Hapus';
+
+  @override
+  String get correctionRulesEraseAsk =>
+      'Hapus aturan ini dari ponsel? Yang sudah diubahnya tetap apa adanya.';
+
+  @override
+  String correctionRulesLeft(int count) {
+    return 'Diubah lagi sejak itu, dibiarkan apa adanya: $count';
+  }
+
+  @override
+  String get correctionLearnWords =>
+      'Aturan berlaku untuk catatan dengan semua kata ini (ketuk satu untuk mengecualikannya):';
 }

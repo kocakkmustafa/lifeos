@@ -1984,6 +1984,22 @@ class AppLocalizationsPl extends AppLocalizations {
   String get brainMetricCyclePhase => 'Faza cyklu';
 
   @override
+  String get brainMetricCalories => 'Kalorie';
+
+  @override
+  String get brainMetricAnxiety => 'Lęk';
+
+  @override
+  String get brainMetricHeight => 'Wzrost';
+
+  @override
+  String get brainMetricSpending => 'Wydatki';
+
+  @override
+  String get mcpApproveUnnamed =>
+      'Niektóre wpisy nie mają nazwy w Twoim języku, więc nie są udostępniane.';
+
+  @override
   String get educationPillPomodoro => 'Pomodoro';
 
   @override
@@ -8933,6 +8949,13 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get pw2AlreadyPremium => 'Masz już Premium';
+
+  @override
+  String get pw2CheckingAccount => 'Sprawdzamy zakupy tego konta…';
+
+  @override
+  String get pw2CheckFailed =>
+      'Nie udało się sprawdzić zakupów tego konta, więc posiadane uprawnienie może się tu jeszcze nie pojawiać. Sprawdź połączenie i spróbuj ponownie.';
 
   @override
   String get restoreRefusedOtherAccount =>
@@ -19479,4 +19502,95 @@ class AppLocalizationsPl extends AppLocalizations {
   String meaningConsentForgetPending(String recipient) {
     return 'Zgoda wycofana. $recipient nie potwierdził jeszcze usunięcia; LifeOS pyta ponownie za każdym razem, gdy otwierasz tę stronę.';
   }
+
+  @override
+  String correctionLearnAsk(String words, String value) {
+    return 'Nadać $value także innym wpisom ze słowami „$words”?';
+  }
+
+  @override
+  String get correctionLearnOnce => 'Tylko ten raz';
+
+  @override
+  String get correctionLearnAlways => 'Zawsze';
+
+  @override
+  String get correctionLearnPreviewTitle => 'Zanim coś się zmieni';
+
+  @override
+  String get correctionLearnPreviewSub =>
+      'Te zapisane wpisy mają te same słowa. Odznacz te, które mają zostać bez zmian. Każdą zmianę można cofnąć osobno w historii.';
+
+  @override
+  String get correctionLearnPreviewNone =>
+      'Żaden inny zapisany wpis by się nie zmienił. Reguła obowiązuje dla tego, co opowiesz od teraz.';
+
+  @override
+  String correctionLearnNowNew(String from, String to) {
+    return 'Teraz: $from · nowe: $to';
+  }
+
+  @override
+  String correctionLearnConflict(String value) {
+    return 'Reguła dla tych samych słów daje już $value. Najpierw ją wycofaj.';
+  }
+
+  @override
+  String get correctionLearnTakeBackOld => 'Wycofaj tamtą regułę';
+
+  @override
+  String get correctionLearnApply => 'Zachowaj regułę';
+
+  @override
+  String correctionLearnKept(int changed, int left) {
+    return 'Reguła zachowana. Zmienione: $changed · pozostawione bez zmian: $left';
+  }
+
+  @override
+  String get correctionLearnNotKept =>
+      'Reguła nie została zachowana. Nic nie zmieniono.';
+
+  @override
+  String get correctionRulesTitle => 'Wyuczone z twoich poprawek';
+
+  @override
+  String get correctionRulesEmpty =>
+      'Na razie brak reguł. Po poprawce możesz wybrać „Zawsze”.';
+
+  @override
+  String correctionRulesRule(String words, String value) {
+    return '„$words”: $value';
+  }
+
+  @override
+  String get correctionRulesWithdrawn => 'Wycofana';
+
+  @override
+  String get correctionRulesWithdraw => 'Wycofaj';
+
+  @override
+  String get correctionRulesWithdrawAsk =>
+      'Wycofać tę regułę? Od teraz niczego już nie zmieni.';
+
+  @override
+  String get correctionRulesWithdrawUndo => 'Wycofaj i cofnij jej zmiany';
+
+  @override
+  String get correctionRulesWithdrawKeep => 'Wycofaj, zachowaj jej zmiany';
+
+  @override
+  String get correctionRulesErase => 'Usuń';
+
+  @override
+  String get correctionRulesEraseAsk =>
+      'Usunąć tę regułę z telefonu? To, co zmieniła, zostaje bez zmian.';
+
+  @override
+  String correctionRulesLeft(int count) {
+    return 'Zmienione ponownie od tamtej pory, pozostawione bez zmian: $count';
+  }
+
+  @override
+  String get correctionLearnWords =>
+      'Reguła obowiązuje dla wpisów ze wszystkimi tymi słowami (dotknij słowa, aby je pominąć):';
 }

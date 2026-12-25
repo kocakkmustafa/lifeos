@@ -1986,6 +1986,22 @@ class AppLocalizationsDe extends AppLocalizations {
   String get brainMetricCyclePhase => 'Zyklusphase';
 
   @override
+  String get brainMetricCalories => 'Kalorien';
+
+  @override
+  String get brainMetricAnxiety => 'Angst';
+
+  @override
+  String get brainMetricHeight => 'Größe';
+
+  @override
+  String get brainMetricSpending => 'Ausgaben';
+
+  @override
+  String get mcpApproveUnnamed =>
+      'Manche Einträge haben keinen Namen in deiner Sprache und werden daher nicht geteilt.';
+
+  @override
   String get educationPillPomodoro => 'Pomodoro';
 
   @override
@@ -8963,6 +8979,13 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get pw2AlreadyPremium => 'Du hast bereits Premium';
+
+  @override
+  String get pw2CheckingAccount => 'Die Käufe dieses Kontos werden geprüft …';
+
+  @override
+  String get pw2CheckFailed =>
+      'Die Käufe dieses Kontos konnten nicht geprüft werden, daher wird ein Abo, das du hast, hier vielleicht noch nicht angezeigt. Prüfe deine Verbindung und versuche es erneut.';
 
   @override
   String get restoreRefusedOtherAccount =>
@@ -19431,4 +19454,96 @@ class AppLocalizationsDe extends AppLocalizations {
   String meaningConsentForgetPending(String recipient) {
     return 'Widerrufen. $recipient hat die Löschung noch nicht bestätigt; LifeOS fragt jedes Mal erneut, wenn du diese Seite öffnest.';
   }
+
+  @override
+  String correctionLearnAsk(String words, String value) {
+    return '$value auch anderen Einträgen mit den Wörtern „$words“ geben?';
+  }
+
+  @override
+  String get correctionLearnOnce => 'Nur dieses Mal';
+
+  @override
+  String get correctionLearnAlways => 'Immer';
+
+  @override
+  String get correctionLearnPreviewTitle => 'Bevor sich etwas ändert';
+
+  @override
+  String get correctionLearnPreviewSub =>
+      'Diese gespeicherten Einträge haben dieselben Wörter. Entferne das Häkchen bei denen, die bleiben sollen. Jede Änderung lässt sich im Verlauf einzeln rückgängig machen.';
+
+  @override
+  String get correctionLearnPreviewNone =>
+      'Kein anderer gespeicherter Eintrag würde sich ändern. Die Regel gilt für das, was du ab jetzt erzählst.';
+
+  @override
+  String correctionLearnNowNew(String from, String to) {
+    return 'Jetzt: $from · neu: $to';
+  }
+
+  @override
+  String correctionLearnConflict(String value) {
+    return 'Eine Regel für dieselben Wörter gibt schon $value. Nimm sie zuerst zurück.';
+  }
+
+  @override
+  String get correctionLearnTakeBackOld => 'Diese Regel zurücknehmen';
+
+  @override
+  String get correctionLearnApply => 'Regel behalten';
+
+  @override
+  String correctionLearnKept(int changed, int left) {
+    return 'Regel behalten. Geändert: $changed · unverändert gelassen: $left';
+  }
+
+  @override
+  String get correctionLearnNotKept =>
+      'Die Regel wurde nicht behalten. Nichts wurde geändert.';
+
+  @override
+  String get correctionRulesTitle => 'Aus deinen Korrekturen gelernt';
+
+  @override
+  String get correctionRulesEmpty =>
+      'Noch keine Regel. Nach einer Korrektur kannst du „Immer“ wählen.';
+
+  @override
+  String correctionRulesRule(String words, String value) {
+    return '„$words“: $value';
+  }
+
+  @override
+  String get correctionRulesWithdrawn => 'Zurückgenommen';
+
+  @override
+  String get correctionRulesWithdraw => 'Zurücknehmen';
+
+  @override
+  String get correctionRulesWithdrawAsk =>
+      'Diese Regel zurücknehmen? Sie ändert ab jetzt nichts mehr.';
+
+  @override
+  String get correctionRulesWithdrawUndo =>
+      'Zurücknehmen und ihre Änderungen rückgängig machen';
+
+  @override
+  String get correctionRulesWithdrawKeep => 'Zurücknehmen, Änderungen behalten';
+
+  @override
+  String get correctionRulesErase => 'Löschen';
+
+  @override
+  String get correctionRulesEraseAsk =>
+      'Diese Regel vom Telefon löschen? Was sie geändert hat, bleibt, wie es ist.';
+
+  @override
+  String correctionRulesLeft(int count) {
+    return 'Seitdem erneut geändert, unverändert gelassen: $count';
+  }
+
+  @override
+  String get correctionLearnWords =>
+      'Die Regel gilt für Einträge mit all diesen Wörtern (tippe eins an, um es wegzulassen):';
 }

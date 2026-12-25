@@ -3457,6 +3457,36 @@ abstract class AppLocalizations {
   /// **'Cycle phase'**
   String get brainMetricCyclePhase;
 
+  /// No description provided for @brainMetricCalories.
+  ///
+  /// In en, this message translates to:
+  /// **'Calories'**
+  String get brainMetricCalories;
+
+  /// No description provided for @brainMetricAnxiety.
+  ///
+  /// In en, this message translates to:
+  /// **'Anxiety'**
+  String get brainMetricAnxiety;
+
+  /// No description provided for @brainMetricHeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Height'**
+  String get brainMetricHeight;
+
+  /// No description provided for @brainMetricSpending.
+  ///
+  /// In en, this message translates to:
+  /// **'Spending'**
+  String get brainMetricSpending;
+
+  /// No description provided for @mcpApproveUnnamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Some records have no name in your language, so they are not shared.'**
+  String get mcpApproveUnnamed;
+
   /// No description provided for @educationPillPomodoro.
   ///
   /// In en, this message translates to:
@@ -15990,6 +16020,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You\'re already Premium'**
   String get pw2AlreadyPremium;
+
+  /// Purchase screen right after a sign-in, while the server is asked about the purchases of the account. No price is shown meanwhile.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking the purchases of this account…'**
+  String get pw2CheckingAccount;
+
+  /// Purchase screen when the server could not be asked about the purchases of the account just signed in. Shown above the offer, with a retry button.
+  ///
+  /// In en, this message translates to:
+  /// **'The purchases of this account could not be checked, so a right you hold may not show here yet. Check your connection and try again.'**
+  String get pw2CheckFailed;
 
   /// No description provided for @restoreRefusedOtherAccount.
   ///
@@ -33182,6 +33224,150 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Withdrawn. {recipient} has not confirmed the deletion yet; LifeOS asks again each time you open this page.'**
   String meaningConsentForgetPending(String recipient);
+
+  /// Question after a correction in the history: also give the corrected value to other records whose words hold the same words.
+  ///
+  /// In en, this message translates to:
+  /// **'Give {value} to other records with the words “{words}” too?'**
+  String correctionLearnAsk(String words, String value);
+
+  /// Answer: the correction is for this record only; nothing is learned.
+  ///
+  /// In en, this message translates to:
+  /// **'Only this once'**
+  String get correctionLearnOnce;
+
+  /// Answer: keep a rule for these words; a preview comes first.
+  ///
+  /// In en, this message translates to:
+  /// **'Always'**
+  String get correctionLearnAlways;
+
+  /// Title of the preview of the records a rule would change.
+  ///
+  /// In en, this message translates to:
+  /// **'Before anything changes'**
+  String get correctionLearnPreviewTitle;
+
+  /// Preview: each record is kept or dropped by the person; every change undoes alone.
+  ///
+  /// In en, this message translates to:
+  /// **'These saved records have the same words. Untick the ones to leave as they are. Each change can be undone on its own in the history.'**
+  String get correctionLearnPreviewSub;
+
+  /// Preview: no other saved record would change.
+  ///
+  /// In en, this message translates to:
+  /// **'No other saved record would change. The rule holds for what you tell from now on.'**
+  String get correctionLearnPreviewNone;
+
+  /// Preview row: value now and the new value.
+  ///
+  /// In en, this message translates to:
+  /// **'Now: {from} · new: {to}'**
+  String correctionLearnNowNew(String from, String to);
+
+  /// Preview: an active rule for the same words gives another value; it is taken back first.
+  ///
+  /// In en, this message translates to:
+  /// **'A rule for the same words already gives {value}. Take it back first.'**
+  String correctionLearnConflict(String value);
+
+  /// Button that takes back the conflicting rule.
+  ///
+  /// In en, this message translates to:
+  /// **'Take that rule back'**
+  String get correctionLearnTakeBackOld;
+
+  /// Button that keeps the rule and changes the ticked records.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the rule'**
+  String get correctionLearnApply;
+
+  /// Note after keeping a rule: how many records changed and how many were left.
+  ///
+  /// In en, this message translates to:
+  /// **'Rule kept. Changed: {changed} · left as they were: {left}'**
+  String correctionLearnKept(int changed, int left);
+
+  /// Note when a rule could not be kept (permission off, not offered).
+  ///
+  /// In en, this message translates to:
+  /// **'The rule was not kept. Nothing was changed.'**
+  String get correctionLearnNotKept;
+
+  /// Settings > memory: the list of rules learned from corrections, and its way in.
+  ///
+  /// In en, this message translates to:
+  /// **'Learned from your corrections'**
+  String get correctionRulesTitle;
+
+  /// Empty state of the rules list.
+  ///
+  /// In en, this message translates to:
+  /// **'No rule yet. After a correction you can choose “Always”.'**
+  String get correctionRulesEmpty;
+
+  /// One rule: its words and the value it gives.
+  ///
+  /// In en, this message translates to:
+  /// **'“{words}”: {value}'**
+  String correctionRulesRule(String words, String value);
+
+  /// State of a rule that was taken back.
+  ///
+  /// In en, this message translates to:
+  /// **'Taken back'**
+  String get correctionRulesWithdrawn;
+
+  /// Button: take a rule back.
+  ///
+  /// In en, this message translates to:
+  /// **'Take back'**
+  String get correctionRulesWithdraw;
+
+  /// Question before a rule is taken back.
+  ///
+  /// In en, this message translates to:
+  /// **'Take this rule back? It will change nothing from now on.'**
+  String get correctionRulesWithdrawAsk;
+
+  /// Answer: take the rule back and undo the changes it made where they still stand.
+  ///
+  /// In en, this message translates to:
+  /// **'Take back and undo its changes'**
+  String get correctionRulesWithdrawUndo;
+
+  /// Answer: take the rule back and keep what it changed.
+  ///
+  /// In en, this message translates to:
+  /// **'Take back, keep its changes'**
+  String get correctionRulesWithdrawKeep;
+
+  /// Button: erase a rule from the phone.
+  ///
+  /// In en, this message translates to:
+  /// **'Erase'**
+  String get correctionRulesErase;
+
+  /// Question before a rule is erased.
+  ///
+  /// In en, this message translates to:
+  /// **'Erase this rule from the phone? What it changed stays as it is.'**
+  String get correctionRulesEraseAsk;
+
+  /// Note after a withdrawal: records changed again since were not taken back.
+  ///
+  /// In en, this message translates to:
+  /// **'Changed again since, left as they are: {count}'**
+  String correctionRulesLeft(int count);
+
+  /// Preview: the words a rule holds; each is a chip the person can leave out.
+  ///
+  /// In en, this message translates to:
+  /// **'The rule holds for records with all of these words (tap one to leave it out):'**
+  String get correctionLearnWords;
 }
 
 class _AppLocalizationsDelegate

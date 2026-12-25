@@ -146,7 +146,7 @@ class Run:
     # Clients --------------------------------------------------------------------------------
     def client(self, name, delay, *calls):
         env = dict(self.db.env, PGAPPNAME=name)
-        steps = ["-c", f"do $$ begin perform pg_sleep_until('{self.moment}'::timestamptz + interval '{delay} seconds'); end $$"]
+        steps = self.db.at_gate(self.gate, delay)
         for call in calls:
             steps += ["-c", call]
         return subprocess.Popen(
@@ -163,12 +163,18 @@ class Run:
                            f"call load_probe.sync('{shape}',{worker},'{account(n)}','{record(n)}',{count},{pause})")
 
     def go(self, shape, seconds):
-        """Every client waits for the same moment; the sampler runs beside them."""
+        """Every client waits at the same gate; the sampler runs beside them."""
         self.shape = shape
-        self.moment = self.db.sql("select clock_timestamp() + interval '3 seconds'")
+        self.gate, self.moment = self.db.gate(), None
         self.watcher = self.client(f"load-{shape}-watch", 0, f"call load_probe.watch('{shape}',{seconds})")
 
+    def start(self, clients):
+        """The start: only when all of them are connected."""
+        self.moment = self.db.open_gate(self.gate, clients + [self.watcher])
+
     def finish(self, clients, may_fail=False):
+        if self.moment is None:
+            self.start(clients)
         answers = [(p.communicate()[0].strip(), p.returncode) for p in clients + [self.watcher]]
         if not may_fail:
             broken = [text for text, code in answers if code]
@@ -342,7 +348,10 @@ class Run:
         self.policy()
         self.go("cut", 6)
         clients = [self.ai("cut", w, 60 + w, 1, 0, 30) for w in range(1, 7)]
-        self.db.sql(f"select pg_sleep_until('{self.moment}'::timestamptz + interval '1.5 seconds')")
+        self.start(clients)
+        # Cut when all six are open, however long the machine needs for it (the provider works for 30 seconds).
+        self.db.sql("do $$ begin for i in 1..1000 loop exit when (select count(*) from ai_gateway_private.requests"
+                    " where state = 'pending') = 6; perform pg_sleep(0.02); end loop; end $$")
         cut = int(self.db.sql("select count(pg_terminate_backend(pid)) from pg_stat_activity"
                               " where application_name like 'load-cut-ai-%'"))
         self.finish(clients, may_fail=True)
@@ -361,10 +370,12 @@ class Run:
         self.go("crash", 20)
         clients = [self.ai("crash", w, 70 + w, 20, 0.05, 0.3) for w in range(1, 9)]
         clients += [self.sync("crash", 80 + w, 120 + w // 2, 200, 0.02) for w in range(4)]
-        # The process dies while a call runs: not before one is open, so the end state has something to show.
+        self.start(clients)
+        # The process dies while a call runs: not before one is open and a write is stored, so the end state has something to show.
         seen_open = self.db.sql(f"select pg_sleep_until('{self.moment}'::timestamptz + interval '2.5 seconds');"
-                                "do $$ begin for i in 1..200 loop exit when exists (select 1 from ai_gateway_private.requests"
-                                " where state = 'pending'); perform pg_sleep(0.02); end loop; end $$;"
+                                "do $$ begin for i in 1..1000 loop exit when exists (select 1 from ai_gateway_private.requests"
+                                " where state = 'pending') and exists (select 1 from load_probe.log where shape = 'crash'"
+                                " and outcome = 'stored'); perform pg_sleep(0.02); end loop; end $$;"
                                 "select count(*) from ai_gateway_private.requests where state = 'pending'")
         subprocess.run([self.db.tools / "pg_ctl", "-D", self.db.dir / "pg", "-m", "immediate", "stop"],
                        env=self.db.env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True)

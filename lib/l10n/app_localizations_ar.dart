@@ -1974,6 +1974,22 @@ class AppLocalizationsAr extends AppLocalizations {
   String get brainMetricCyclePhase => 'مرحلة الدورة';
 
   @override
+  String get brainMetricCalories => 'السعرات الحرارية';
+
+  @override
+  String get brainMetricAnxiety => 'القلق';
+
+  @override
+  String get brainMetricHeight => 'الطول';
+
+  @override
+  String get brainMetricSpending => 'الإنفاق';
+
+  @override
+  String get mcpApproveUnnamed =>
+      'بعض السجلات ليس لها اسم بلغتك، لذلك لا تتم مشاركتها.';
+
+  @override
   String get educationPillPomodoro => 'بومودورو';
 
   @override
@@ -8869,6 +8885,13 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get pw2AlreadyPremium => 'أنت بالفعل على Premium';
+
+  @override
+  String get pw2CheckingAccount => 'جارٍ التحقق من مشتريات هذا الحساب…';
+
+  @override
+  String get pw2CheckFailed =>
+      'تعذّر التحقق من مشتريات هذا الحساب، لذا قد لا يظهر هنا بعدُ حقٌّ تملكه. تحقّق من اتصالك وحاول مرة أخرى.';
 
   @override
   String get restoreRefusedOtherAccount =>
@@ -19371,4 +19394,95 @@ class AppLocalizationsAr extends AppLocalizations {
   String meaningConsentForgetPending(String recipient) {
     return 'سُحبت الموافقة. لم تؤكد $recipient الحذف بعد؛ يطلب LifeOS ذلك مرة أخرى كلما فتحت هذه الصفحة.';
   }
+
+  @override
+  String correctionLearnAsk(String words, String value) {
+    return 'هل تُعطى القيمة $value أيضًا للسجلات الأخرى التي فيها الكلمات «$words»؟';
+  }
+
+  @override
+  String get correctionLearnOnce => 'هذه المرة فقط';
+
+  @override
+  String get correctionLearnAlways => 'دائمًا';
+
+  @override
+  String get correctionLearnPreviewTitle => 'قبل أن يتغير أي شيء';
+
+  @override
+  String get correctionLearnPreviewSub =>
+      'هذه السجلات المحفوظة فيها الكلمات نفسها. أزل العلامة عن السجلات التي تبقى كما هي. يمكن التراجع عن كل تغيير وحده في السجل.';
+
+  @override
+  String get correctionLearnPreviewNone =>
+      'لن يتغير أي سجل محفوظ آخر. القاعدة تسري على ما ترويه من الآن.';
+
+  @override
+  String correctionLearnNowNew(String from, String to) {
+    return 'الآن: $from · الجديد: $to';
+  }
+
+  @override
+  String correctionLearnConflict(String value) {
+    return 'توجد قاعدة للكلمات نفسها تعطي $value. اسحبها أولًا.';
+  }
+
+  @override
+  String get correctionLearnTakeBackOld => 'اسحب تلك القاعدة';
+
+  @override
+  String get correctionLearnApply => 'احتفظ بالقاعدة';
+
+  @override
+  String correctionLearnKept(int changed, int left) {
+    return 'تم الاحتفاظ بالقاعدة. تغيّر: $changed · بقي كما كان: $left';
+  }
+
+  @override
+  String get correctionLearnNotKept =>
+      'لم يتم الاحتفاظ بالقاعدة. لم يتغير شيء.';
+
+  @override
+  String get correctionRulesTitle => 'ما تعلّمناه من تصحيحاتك';
+
+  @override
+  String get correctionRulesEmpty =>
+      'لا توجد قواعد بعد. بعد أي تصحيح يمكنك اختيار «دائمًا».';
+
+  @override
+  String correctionRulesRule(String words, String value) {
+    return '«$words»: $value';
+  }
+
+  @override
+  String get correctionRulesWithdrawn => 'مسحوبة';
+
+  @override
+  String get correctionRulesWithdraw => 'اسحب';
+
+  @override
+  String get correctionRulesWithdrawAsk =>
+      'هل تسحب هذه القاعدة؟ لن تغيّر شيئًا من الآن.';
+
+  @override
+  String get correctionRulesWithdrawUndo => 'اسحبها وتراجع عن تغييراتها';
+
+  @override
+  String get correctionRulesWithdrawKeep => 'اسحبها وأبقِ تغييراتها';
+
+  @override
+  String get correctionRulesErase => 'احذف';
+
+  @override
+  String get correctionRulesEraseAsk =>
+      'هل تحذف هذه القاعدة من الهاتف؟ ما غيّرته يبقى كما هو.';
+
+  @override
+  String correctionRulesLeft(int count) {
+    return 'تغيّر مرة أخرى منذ ذلك الحين وبقي كما هو: $count';
+  }
+
+  @override
+  String get correctionLearnWords =>
+      'تسري القاعدة على السجلات التي فيها كل هذه الكلمات (اضغط على كلمة لاستبعادها):';
 }

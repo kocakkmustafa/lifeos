@@ -7,6 +7,9 @@ import 'package:lifeos/core/services/memory_category_preferences.dart';
 import 'package:lifeos/core/services/memory_facts_service.dart';
 import 'package:lifeos/core/services/mentor_notice_preferences.dart';
 import 'package:lifeos/core/services/routine_notification_service.dart';
+import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/domain/write_gate/write_types.dart'
+    show ownerRefForScope;
 import 'package:lifeos/features/brain/domain/mentor_notice.dart';
 import 'package:lifeos/features/brain/presentation/brain_insights_screen.dart'
     show insightFactSentence;
@@ -19,6 +22,7 @@ import 'package:lifeos/shared/design/life_kit.dart';
 import 'package:lifeos/shared/design/life_strings.dart';
 import 'package:lifeos/shared/design/life_strings_ben_a.dart';
 import 'package:lifeos/shared/design/tokens.dart';
+import 'package:lifeos/shared/widgets/correction_learning_ui.dart';
 
 /// `/settings/ai-memory` — Gümüş Erik (tuval Ben3).
 ///
@@ -669,6 +673,10 @@ class _MemoryControls extends ConsumerWidget {
               ],
             ),
           ),
+        ),
+        // L2-085: rules learned from corrections (nothing while off).
+        CorrectionRulesEntry(
+          activeOwner: () => ownerRefForScope(ScopeService.currentScope()),
         ),
         const SizedBox(height: 16),
         label(l10n.settingsMentorNoticeTitle),

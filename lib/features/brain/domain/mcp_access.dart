@@ -225,6 +225,7 @@ class McpTokenRecord {
 /// Seçili kategorilerin özeti: son [kMcpSnapshotDays] gün, metrik başına
 /// günlük değerler ve yalnız kapsam içindeki metrikleri bağlayan içgörüler
 /// (n, r, gecikme). Kapsam dışı metrik, mentör hafızası ve metin girmez.
+/// A kind goes only with its word in [labels] (see `mcpKindWord`).
 Map<String, Object?> buildMcpSnapshot({
   required Set<McpCategory> categories,
   required Map<String, Map<String, double>> byKindDay,
@@ -267,6 +268,11 @@ Map<String, Object?> buildMcpSnapshot({
     if (excludedKinds.contains(kind) || kMcpPlatformOnlyKinds.contains(kind)) {
       continue;
     }
+    // L2-167: [labels] holds the word for a kind in the person's language;
+    // a kind without one (a raw id, a name stored in another language) does
+    // not go.
+    final label = labels[kind]?.trim();
+    if (label == null || label.isEmpty) continue;
     final days = <String, double>{
       for (final e in byKindDay[kind]!.entries)
         if (e.key.compareTo(from) >= 0 && e.key.compareTo(to) <= 0)
@@ -276,7 +282,7 @@ Map<String, Object?> buildMcpSnapshot({
     inScope.add(kind);
     metrics[kind] = {
       'category': category.name,
-      'label': labels[kind] ?? kind,
+      'label': label,
       'days': Map.fromEntries(
         days.entries.toList()..sort((a, b) => a.key.compareTo(b.key)),
       ),

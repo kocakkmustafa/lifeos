@@ -1981,6 +1981,22 @@ class AppLocalizationsPt extends AppLocalizations {
   String get brainMetricCyclePhase => 'Fase do ciclo';
 
   @override
+  String get brainMetricCalories => 'Calorias';
+
+  @override
+  String get brainMetricAnxiety => 'Ansiedade';
+
+  @override
+  String get brainMetricHeight => 'Altura';
+
+  @override
+  String get brainMetricSpending => 'Gastos';
+
+  @override
+  String get mcpApproveUnnamed =>
+      'Alguns registros não têm nome no seu idioma, por isso não são compartilhados.';
+
+  @override
   String get educationPillPomodoro => 'Pomodoro';
 
   @override
@@ -8944,6 +8960,13 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get pw2AlreadyPremium => 'Você já é Premium';
+
+  @override
+  String get pw2CheckingAccount => 'Verificando as compras desta conta…';
+
+  @override
+  String get pw2CheckFailed =>
+      'Não foi possível verificar as compras desta conta, por isso um direito que você tem pode ainda não aparecer aqui. Verifique sua conexão e tente novamente.';
 
   @override
   String get restoreRefusedOtherAccount =>
@@ -19386,6 +19409,97 @@ class AppLocalizationsPt extends AppLocalizations {
   String meaningConsentForgetPending(String recipient) {
     return 'Permissão retirada. $recipient ainda não confirmou a exclusão; o LifeOS pede de novo toda vez que você abre esta página.';
   }
+
+  @override
+  String correctionLearnAsk(String words, String value) {
+    return 'Dar $value também a outros registros com as palavras “$words”?';
+  }
+
+  @override
+  String get correctionLearnOnce => 'Só desta vez';
+
+  @override
+  String get correctionLearnAlways => 'Sempre';
+
+  @override
+  String get correctionLearnPreviewTitle => 'Antes de qualquer mudança';
+
+  @override
+  String get correctionLearnPreviewSub =>
+      'Estes registros salvos têm as mesmas palavras. Desmarque os que devem ficar como estão. Cada mudança pode ser desfeita sozinha no histórico.';
+
+  @override
+  String get correctionLearnPreviewNone =>
+      'Nenhum outro registro salvo mudaria. A regra vale para o que você contar a partir de agora.';
+
+  @override
+  String correctionLearnNowNew(String from, String to) {
+    return 'Agora: $from · novo: $to';
+  }
+
+  @override
+  String correctionLearnConflict(String value) {
+    return 'Uma regra para as mesmas palavras já dá $value. Retire-a primeiro.';
+  }
+
+  @override
+  String get correctionLearnTakeBackOld => 'Retirar essa regra';
+
+  @override
+  String get correctionLearnApply => 'Manter a regra';
+
+  @override
+  String correctionLearnKept(int changed, int left) {
+    return 'Regra mantida. Alterados: $changed · deixados como estavam: $left';
+  }
+
+  @override
+  String get correctionLearnNotKept =>
+      'A regra não foi mantida. Nada foi alterado.';
+
+  @override
+  String get correctionRulesTitle => 'Aprendido com suas correções';
+
+  @override
+  String get correctionRulesEmpty =>
+      'Ainda não há regras. Depois de uma correção você pode escolher “Sempre”.';
+
+  @override
+  String correctionRulesRule(String words, String value) {
+    return '“$words”: $value';
+  }
+
+  @override
+  String get correctionRulesWithdrawn => 'Retirada';
+
+  @override
+  String get correctionRulesWithdraw => 'Retirar';
+
+  @override
+  String get correctionRulesWithdrawAsk =>
+      'Retirar esta regra? A partir de agora ela não altera mais nada.';
+
+  @override
+  String get correctionRulesWithdrawUndo => 'Retirar e desfazer suas mudanças';
+
+  @override
+  String get correctionRulesWithdrawKeep => 'Retirar, manter suas mudanças';
+
+  @override
+  String get correctionRulesErase => 'Apagar';
+
+  @override
+  String get correctionRulesEraseAsk =>
+      'Apagar esta regra do telefone? O que ela alterou fica como está.';
+
+  @override
+  String correctionRulesLeft(int count) {
+    return 'Alterados de novo desde então, deixados como estão: $count';
+  }
+
+  @override
+  String get correctionLearnWords =>
+      'A regra vale para registros com todas estas palavras (toque em uma para deixá-la de fora):';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -21365,6 +21479,22 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get brainMetricCyclePhase => 'Fase do ciclo';
 
   @override
+  String get brainMetricCalories => 'Calorias';
+
+  @override
+  String get brainMetricAnxiety => 'Ansiedade';
+
+  @override
+  String get brainMetricHeight => 'Altura';
+
+  @override
+  String get brainMetricSpending => 'Gastos';
+
+  @override
+  String get mcpApproveUnnamed =>
+      'Alguns registros não têm nome no seu idioma, por isso não são compartilhados.';
+
+  @override
   String get educationPillPomodoro => 'Pomodoro';
 
   @override
@@ -28328,6 +28458,13 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get pw2AlreadyPremium => 'Você já é Premium';
+
+  @override
+  String get pw2CheckingAccount => 'Verificando as compras desta conta…';
+
+  @override
+  String get pw2CheckFailed =>
+      'Não foi possível verificar as compras desta conta, por isso um direito que você tem pode ainda não aparecer aqui. Verifique sua conexão e tente novamente.';
 
   @override
   String get restoreRefusedOtherAccount =>
@@ -38770,4 +38907,95 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String meaningConsentForgetPending(String recipient) {
     return 'Permissão retirada. $recipient ainda não confirmou a exclusão; o LifeOS pede de novo toda vez que você abre esta página.';
   }
+
+  @override
+  String correctionLearnAsk(String words, String value) {
+    return 'Dar $value também a outros registros com as palavras “$words”?';
+  }
+
+  @override
+  String get correctionLearnOnce => 'Só desta vez';
+
+  @override
+  String get correctionLearnAlways => 'Sempre';
+
+  @override
+  String get correctionLearnPreviewTitle => 'Antes de qualquer mudança';
+
+  @override
+  String get correctionLearnPreviewSub =>
+      'Estes registros salvos têm as mesmas palavras. Desmarque os que devem ficar como estão. Cada mudança pode ser desfeita sozinha no histórico.';
+
+  @override
+  String get correctionLearnPreviewNone =>
+      'Nenhum outro registro salvo mudaria. A regra vale para o que você contar a partir de agora.';
+
+  @override
+  String correctionLearnNowNew(String from, String to) {
+    return 'Agora: $from · novo: $to';
+  }
+
+  @override
+  String correctionLearnConflict(String value) {
+    return 'Uma regra para as mesmas palavras já dá $value. Retire-a primeiro.';
+  }
+
+  @override
+  String get correctionLearnTakeBackOld => 'Retirar essa regra';
+
+  @override
+  String get correctionLearnApply => 'Manter a regra';
+
+  @override
+  String correctionLearnKept(int changed, int left) {
+    return 'Regra mantida. Alterados: $changed · deixados como estavam: $left';
+  }
+
+  @override
+  String get correctionLearnNotKept =>
+      'A regra não foi mantida. Nada foi alterado.';
+
+  @override
+  String get correctionRulesTitle => 'Aprendido com suas correções';
+
+  @override
+  String get correctionRulesEmpty =>
+      'Ainda não há regras. Depois de uma correção você pode escolher “Sempre”.';
+
+  @override
+  String correctionRulesRule(String words, String value) {
+    return '“$words”: $value';
+  }
+
+  @override
+  String get correctionRulesWithdrawn => 'Retirada';
+
+  @override
+  String get correctionRulesWithdraw => 'Retirar';
+
+  @override
+  String get correctionRulesWithdrawAsk =>
+      'Retirar esta regra? A partir de agora ela não altera mais nada.';
+
+  @override
+  String get correctionRulesWithdrawUndo => 'Retirar e desfazer suas mudanças';
+
+  @override
+  String get correctionRulesWithdrawKeep => 'Retirar, manter suas mudanças';
+
+  @override
+  String get correctionRulesErase => 'Apagar';
+
+  @override
+  String get correctionRulesEraseAsk =>
+      'Apagar esta regra do telefone? O que ela alterou fica como está.';
+
+  @override
+  String correctionRulesLeft(int count) {
+    return 'Alterados de novo desde então, deixados como estão: $count';
+  }
+
+  @override
+  String get correctionLearnWords =>
+      'A regra vale para registros com todas estas palavras (toque em uma para deixá-la de fora):';
 }
