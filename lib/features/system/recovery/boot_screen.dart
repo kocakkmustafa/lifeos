@@ -212,7 +212,13 @@ class _BootScreenState extends ConsumerState<BootScreen>
       // LIFE-099c2b1: Hive + Drift açık; kapı saklama + Recovery'si ARKA
       // PLANDA koşar (açılışı beklemez/düşürmez; hata içeride yakalanır).
       unawaited(startWriteGateRuntime(db));
-      startHealthReadPort(ref.read); // L2-154: behind the strip's switch
+      // L2-154: behind the strip's switch. The app's container reads the
+      // consent at every later call; this screen's ref ends with the screen.
+      if (mounted) {
+        startHealthReadPort(
+          ProviderScope.containerOf(context, listen: false).read,
+        );
+      }
       // L2-045: eski kutuların korunan alana kopyası; anahtar kapalıyken boş.
       // Olay kuyruğuna bırakılır: ilk ekranı beklemez, hatası açılışı düşürmez.
       final brain = ref.read(brainPersistenceOwnerProvider);

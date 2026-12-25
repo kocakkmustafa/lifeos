@@ -80,7 +80,7 @@ void main() {
     final gate = src.indexOf('unawaited(startWriteGateRuntime(db));');
     final call =
         RegExp(
-          r'^\s*startHealthReadPort\(ref\.read\);',
+          r'^\s*startHealthReadPort\(\s*ProviderScope\.containerOf\(context, listen: false\)\.read,?\s*\);',
           multiLine: true,
         ).firstMatch(src)?.start ??
         -1;
