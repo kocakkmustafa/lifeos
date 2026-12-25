@@ -171,15 +171,15 @@ String _build(List<_Run> runs) {
       '- **Deletion (d): the rule path cannot propose one.** A kind '
       'proposes a record to create; a done task may close an open one and a '
       'replace choice may overwrite a saved twin (both an update, neither a '
-      'deletion). The only writer with `WriteOp.delete` is '
+      'deletion). In the story path the only writer with `WriteOp.delete` is '
       '`StoryHistory.delete` (`lib/application/story/story_history.dart`), '
       'which takes a saved record from the history and needs a tap; '
       '`StoryCommit` writes `create` or `update` only (`op: replace ? '
       'WriteOp.update : WriteOp.create`), and its undo takes back a record '
       'just written, on a tap on that item. A guard test keeps these text '
       'facts of the source; it does not see a kind that deletes through a '
-      'store of its own (none was found by reading the kinds, not proven by '
-      'a test). (d) is 0 here by this reading, not by a count. A deletion '
+      'store of its own (reading the kinds found only a finance rule taking '
+      'back its own failed write; not proven by a test). (d) is 0 here by this reading, not by a count. A deletion '
       'from a typed sentence does not exist in 2.0 today.',
     )
     ..writeln(
@@ -201,7 +201,7 @@ String _build(List<_Run> runs) {
       'Seven sentences per language. `found` = the expected kind was '
       'proposed. `right` = found and pointing where the sentence points. '
       '`wrong` = found, with a wrong link, a guessed link or another '
-      'owner\'s. `asked` = found, the target is put to the person. `absent` '
+      'owner\'s. `asked` = found, a target was named and the target is put to the person (a question where the sentence leaves it open is `right`). `absent` '
       '= found, no link. `missed` = the kind was not proposed. Cells '
       '`k/n % (95 % range)`.',
     )
@@ -267,8 +267,8 @@ String _build(List<_Run> runs) {
       '(${dark.join(', ')}):** no proposal of the expected kind came from '
       'any of the seven sentences. The target step is reached only where the '
       'rule path proposes the expense (or the log, or the asset) at all; that '
-      'is the old gap of money words and route words outside tr, en, es, '
-      'pt-BR, de, fr, it, pl, not a target fault.',
+      'is the old gap of money words and route words (these languages '
+      'show it here; zh-Hans shows it in part), not a target fault.',
     )
     ..writeln(
       '- **The bank name `Garanti` makes the sentence vanish:** '
@@ -284,7 +284,7 @@ String _build(List<_Run> runs) {
       '(`story_measure_test.dart`, Visa Gold and Visa Silver).',
     )
     ..writeln(
-      '- **No habit log from words:** target-7 ("did my Duolingo, 15 '
+      '- **No habit log from words in this set:** target-7 ("did my Duolingo, 15 '
       'minutes") was found ${foundOf('target-7')} of 14 times; what '
       'is proposed instead stands in the list of cases below. The '
       'habit step of the routine kind was not reached, so close habit names '
