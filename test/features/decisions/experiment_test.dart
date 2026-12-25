@@ -48,6 +48,7 @@ Future<void> put(
   String metric,
   num value, {
   String owner = 'acct:a',
+  String? unit,
   required String day,
 }) => db
     .into(db.records)
@@ -65,7 +66,7 @@ Future<void> put(
         source: 'test',
         payload: jsonEncode({
           'metric': metric,
-          'unit': metric == 'sleep' ? 'hours' : 'minutes',
+          'unit': unit ?? (metric == 'sleep' ? 'hours' : 'minutes'),
           'value': value,
         }),
       ),
@@ -285,6 +286,57 @@ void main() {
     await tester.runAsync(() => pump(tester));
     await settle(tester);
     expect(find.textContaining('on average'), findsNothing);
-    expect(find.text('No records to show for these days.'), findsNWidgets(2));
+    expect(find.byKey(const ValueKey('experiment-not-whole')), findsOneWidget);
+    expect(find.text('No records to show for these days.'), findsNothing);
+  });
+
+  Future<void> shows(WidgetTester tester, ExperimentPlan plan) async {
+    await tester.runAsync(
+      () => const ExperimentStore().start(plan, scope: 'a'),
+    );
+    await tester.runAsync(() => pump(tester));
+    await settle(tester);
+  }
+
+  testWidgets('the condition in two units: no day is put on a side', (
+    tester,
+  ) async {
+    // Dec 9 holds a workout in another unit: counted in neither group, it
+    // would stand on the side without.
+    await put('w3', 'workout', 1, unit: 'sessions', day: '2026-12-09');
+    await shows(tester, _plan);
+    expect(find.byKey(const ValueKey('experiment-not-whole')), findsOneWidget);
+    expect(find.textContaining('on average'), findsNothing);
+  });
+
+  testWidgets('one outcome in another unit: no average of a part', (
+    tester,
+  ) async {
+    await put('s6', 'sleep', 420, unit: 'minutes', day: '2026-12-11');
+    await shows(tester, _plan);
+    expect(find.byKey(const ValueKey('experiment-not-whole')), findsOneWidget);
+    expect(find.textContaining('on average'), findsNothing);
+  });
+
+  testWidgets('an old start: only the last $kExperimentMaxDays full days', (
+    tester,
+  ) async {
+    // Yesterday is Dec 23, so the first day looked at is Oct 29: Oct 28
+    // stays out, Dec 5 is in. With: Dec 5, 8, 10 (2, 6, 8); without: Dec 9,
+    // 15 (5, 7). Were Oct 28 in, the side with would hold four records.
+    await put('w9', 'workout', 30, day: '2026-10-28');
+    await put('s9', 'sleep', 2, day: '2026-10-28');
+    await shows(
+      tester,
+      const ExperimentPlan(
+        condition: 'workout',
+        outcome: 'sleep',
+        startDay: 20261001,
+      ),
+    );
+    expect(find.text('Sources: 3 records'), findsOneWidget);
+    expect(find.text('Sources: 2 records'), findsOneWidget);
+    expect(find.text('Sources: 4 records'), findsNothing);
+    expect(find.text('Sleep: 6 on average'), findsOneWidget);
   });
 }

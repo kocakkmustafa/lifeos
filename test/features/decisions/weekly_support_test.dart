@@ -261,6 +261,70 @@ void main() {
     await tester.runAsync(() => pump(tester));
     await settle(tester);
     expect(find.textContaining('on average'), findsNothing);
-    expect(find.text('No records to show in this week.'), findsNWidgets(2));
+    expect(
+      find.text(
+        'Not shown here: these records are switched off or cannot be read whole.',
+      ),
+      findsNWidgets(2),
+    );
+    expect(find.text('No records to show in this week.'), findsNothing);
+  });
+
+  testWidgets('every chosen goal is said, however many metrics the week has', (
+    tester,
+  ) async {
+    // Seven other metrics fill a menu of 24 for a model; the screen computes
+    // itself and keeps every figure.
+    for (final (i, m) in [
+      'water',
+      'steps',
+      'mood',
+      'weight',
+      'energy',
+      'reading',
+      'meditation',
+    ].indexed) {
+      await put('x$i', {
+        'metric': m,
+        'unit': 'n',
+        'value': 1,
+      }, day: '2026-12-15');
+    }
+    await put('c1', {
+      'metric': 'caffeine',
+      'unit': 'cups',
+      'value': 3,
+    }, day: '2026-12-14');
+    await tester.runAsync(
+      () => const WeeklyGoalStore().choose(['caffeine'], scope: 'a'),
+    );
+    await tester.runAsync(() => pump(tester));
+    await settle(tester);
+    expect(find.text('Caffeine: 3 on average'), findsOneWidget);
+  });
+
+  testWidgets('a week with a record left out of its figure says nothing', (
+    tester,
+  ) async {
+    // One night in minutes beside nights in hours: no average of a part.
+    await put('s6', {
+      'metric': 'sleep',
+      'unit': 'minutes',
+      'value': 420,
+    }, day: '2026-12-09');
+    await tester.runAsync(
+      () => const WeeklyGoalStore().choose(['sleep'], scope: 'a'),
+    );
+    await tester.runAsync(() => pump(tester));
+    await settle(tester);
+    expect(
+      find.text(
+        'Not shown here: these records are switched off or cannot be read whole.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Sleep: 7 on average'), findsNothing);
+    // The other week is whole and still said.
+    expect(find.text('Sleep: 5 on average'), findsOneWidget);
   });
 }

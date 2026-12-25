@@ -1,4 +1,5 @@
 import 'package:lifeos/core/decisions/afford_check.dart' show AffordFigure;
+import 'package:lifeos/core/decisions/decision_period.dart';
 import 'package:lifeos/core/search/period_answer.dart';
 import 'package:lifeos/core/search/search_index.dart';
 import 'package:lifeos/core/search/sourced_answer.dart';
@@ -49,7 +50,13 @@ class WeeklyGoalWeek {
     required this.fromDay,
     required this.toDay,
     required this.figures,
+    this.whole = true,
   });
+
+  /// False when the records of this goal in this week cannot be read whole
+  /// (a list that may be cut, a record that cannot be opened, the area off,
+  /// a record left out of its figure): nothing is said.
+  final bool whole;
 
   /// `YYYYMMDD` of its Monday and its Sunday.
   final int fromDay;
@@ -103,17 +110,23 @@ Future<List<WeeklyGoalView>> buildWeeklySupport(
   if (chosen.isEmpty) return const [];
   final needHealth = chosen.any((g) => g != kMoneyOutGoal && g != kMoneyInGoal);
   final needMoney = chosen.any((g) => g == kMoneyOutGoal || g == kMoneyInGoal);
-  final perWeek = <(int, int), Map<String, List<WeeklyFigure>>>{};
+  final perWeek = <(int, int), Map<String, List<WeeklyFigure>?>>{};
   for (final (monday, sunday) in weeklyWindows(now)) {
     final from = periodDayKey(monday);
     final to = periodDayKey(sunday);
-    final found = <String, List<WeeklyFigure>>{};
+    // Per goal its figures; null when its records cannot be read whole.
+    final found = <String, List<WeeklyFigure>?>{};
     for (final (area, need) in [
       ('health', needHealth),
       ('finance', needMoney),
     ]) {
       if (!need) continue;
-      final menu = await buildPeriodMenu(
+      final goals = [
+        for (final g in chosen)
+          if ((g == kMoneyOutGoal || g == kMoneyInGoal) == (area == 'finance'))
+            g,
+      ];
+      final period = await readDecisionPeriod(
         index,
         areaKey: area,
         fromDay: from,
@@ -122,24 +135,46 @@ Future<List<WeeklyGoalView>> buildWeeklySupport(
         enabledMask: enabledMask,
         now: now,
       );
+      if (!period.whole) {
+        for (final g in goals) {
+          found[g] = null;
+        }
+        continue;
+      }
+      final menu = period.menu;
       if (menu == null) continue;
-      final opened = await index.openAll(
-        menu.refs,
-        owner: owner,
-        enabledMask: enabledMask,
-      );
-      if (opened == null) continue;
-      final hitOf = {for (final o in opened) o.hit.ref: o.hit};
-      for (final entry in menu.entries) {
-        final goal = _goalOf(entry);
-        if (goal == null || !chosen.contains(goal)) continue;
-        final sources = [for (final ref in entry.proved.refs) ?hitOf[ref]];
-        if (sources.length != entry.proved.refs.length) continue;
-        (found[goal] ??= []).add(
-          WeeklyFigure(
-            figure: AffordFigure(proved: entry.proved, sources: sources),
-          ),
+      final hitOf = period.hitOf;
+      for (final goal in goals) {
+        final entries = [
+          for (final e in menu.entries)
+            if (_goalOf(e) == goal) e,
+        ];
+        // Every record of the goal is in a figure, or nothing is said.
+        final refs = [for (final e in entries) ...e.proved.refs];
+        final direction = switch (goal) {
+          kMoneyOutGoal => 'out',
+          kMoneyInGoal => 'in',
+          _ => null,
+        };
+        final whole = period.covers(
+          (o) => direction == null
+              ? isMetricRecord(o, goal)
+              : isMoneyRecord(o, direction: direction),
+          refs,
         );
+        if (!whole) {
+          found[goal] = null;
+          continue;
+        }
+        found[goal] = [
+          for (final e in entries)
+            WeeklyFigure(
+              figure: AffordFigure(
+                proved: e.proved,
+                sources: [for (final ref in e.proved.refs) hitOf[ref]!],
+              ),
+            ),
+        ];
       }
     }
     perWeek[(from, to)] = found;
@@ -154,6 +189,7 @@ Future<List<WeeklyGoalView>> buildWeeklySupport(
               fromDay: from,
               toDay: to,
               figures: value[goal] ?? const [],
+              whole: !value.containsKey(goal) || value[goal] != null,
             ),
         ],
       ),

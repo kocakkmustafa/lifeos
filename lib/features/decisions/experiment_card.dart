@@ -63,6 +63,7 @@ class ExperimentCard extends ConsumerWidget {
   /// Runs [change] for the owner that was current when the person tapped;
   /// another owner, an erasure or a restore in between keeps nothing.
   Future<void> _keep(
+    BuildContext context,
     WidgetRef ref,
     String scope,
     Object owner,
@@ -77,7 +78,7 @@ class ExperimentCard extends ConsumerWidget {
     } catch (_) {
       // A closed box: nothing is kept, the old state stays.
     }
-    ref.invalidate(experimentPlanProvider);
+    if (context.mounted) ref.invalidate(experimentPlanProvider);
   }
 
   Future<void> _start(BuildContext context, WidgetRef ref) async {
@@ -95,6 +96,7 @@ class ExperimentCard extends ConsumerWidget {
       startDay: periodDayKey(today),
     );
     await _keep(
+      context,
       ref,
       scope,
       owner,
@@ -102,7 +104,8 @@ class ExperimentCard extends ConsumerWidget {
     );
   }
 
-  Future<void> _stop(WidgetRef ref) => _keep(
+  Future<void> _stop(BuildContext context, WidgetRef ref) => _keep(
+    context,
     ref,
     ScopeService.currentScope(),
     ref.read(searchOwnerProvider),
@@ -155,7 +158,7 @@ class ExperimentCard extends ConsumerWidget {
             ),
             TextButton(
               key: const ValueKey('experiment-stop'),
-              onPressed: () => _stop(ref),
+              onPressed: () => _stop(context, ref),
               child: Text(l.experimentStop),
             ),
           ],
@@ -176,6 +179,13 @@ class _Sides extends StatelessWidget {
     final l = AppLocalizations.of(context)!;
     final condition = decisionGoalLabel(l, plan.condition);
     final outcome = decisionGoalLabel(l, plan.outcome);
+    if (!view.whole) {
+      return Text(
+        l.decisionNotWhole,
+        key: const ValueKey('experiment-not-whole'),
+        style: LifeType.body(context),
+      );
+    }
     if (!view.started) {
       return Text(
         l.experimentTooEarly,

@@ -216,6 +216,29 @@ void main() {
     expect(find.textContaining('₺'), findsNothing);
   });
 
+  testWidgets('a record left out of its sum: nothing of that month is said', (
+    tester,
+  ) async {
+    // An expense whose type does not match its direction is in no sum: the
+    // October sum would be a part, so October says nothing of TRY.
+    await put('t1', {...money(1000), 'txType': 'income'}, day: '2026-10-20');
+    await tester.runAsync(() => pump(tester));
+    await settle(tester);
+    expect(
+      find.byKey(const ValueKey('afford-not-whole-2026-10')),
+      findsOneWidget,
+    );
+    expect(
+      find.text(
+        'Not shown here: these records are switched off or cannot be read whole.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Money out: ₺120.00'), findsNothing);
+    // November is whole and still said.
+    expect(find.text('Money out: ₺500.50'), findsOneWidget);
+  });
+
   testWidgets('two currencies: one at a time, never added together', (
     tester,
   ) async {

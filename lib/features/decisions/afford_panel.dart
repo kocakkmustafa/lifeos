@@ -57,6 +57,12 @@ class _AffordPanelState extends ConsumerState<AffordPanel> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
     final view = ref.watch(affordViewProvider);
+    // Another owner, an erasure or a restore: the price typed before is not
+    // shown to the next one.
+    ref.listen(searchOwnerProvider, (_, _) {
+      _price.clear();
+      _currency = null;
+    });
     return LifeCard(
       key: const ValueKey('afford-panel'),
       child: Column(
@@ -146,6 +152,23 @@ class _AffordPanelState extends ConsumerState<AffordPanel> {
   Widget _month(AppLocalizations l, AffordMonth m, String currency) {
     final locale = l.localeName;
     final title = DateFormat.yMMMM(locale).format(DateTime(m.year, m.month));
+    if (!m.whole) {
+      return Padding(
+        key: ValueKey('afford-month-${m.year}-${m.month}'),
+        padding: const EdgeInsets.only(bottom: LifeTokens.space3),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(title, style: LifeType.caption(context)),
+            Text(
+              l.decisionNotWhole,
+              key: ValueKey('afford-not-whole-${m.year}-${m.month}'),
+              style: LifeType.body(context),
+            ),
+          ],
+        ),
+      );
+    }
     Widget line(String label, AffordFigure? f, String key) {
       if (f == null) {
         return Text(

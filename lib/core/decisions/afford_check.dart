@@ -1,3 +1,4 @@
+import 'package:lifeos/core/decisions/decision_period.dart';
 import 'package:lifeos/core/search/period_answer.dart';
 import 'package:lifeos/core/search/search_index.dart';
 import 'package:lifeos/core/search/sourced_answer.dart';
@@ -27,14 +28,20 @@ class AffordFigure {
 }
 
 /// One month of one currency: money in and money out, each null when the
-/// month holds none (or none that could be proved).
+/// month surely holds none.
 class AffordMonth {
   const AffordMonth({
     required this.year,
     required this.month,
     this.moneyIn,
     this.moneyOut,
+    this.whole = true,
   });
+
+  /// False when the money records of this month cannot be read whole (a
+  /// list that may be cut, a record that cannot be opened, a record left out
+  /// of its sum): nothing of the month is said.
+  final bool whole;
 
   final int year;
   final int month;
@@ -75,9 +82,10 @@ Future<AffordView> buildAffordView(
 }) async {
   final months = affordMonthsBefore(now);
   final perMonth = <(int, int), Map<String, AffordMonth>>{};
+  final unreadMonths = <(int, int)>{};
   final currencies = <String>{};
   for (final (year, month) in months) {
-    final menu = await buildPeriodMenu(
+    final period = await readDecisionPeriod(
       index,
       areaKey: 'finance',
       fromDay: periodDayKey(DateTime(year, month)),
@@ -86,48 +94,64 @@ Future<AffordView> buildAffordView(
       enabledMask: enabledMask,
       now: now,
     );
-    final byCurrency = <String, ({AffordFigure? moneyIn, AffordFigure? out})>{};
-    if (menu != null) {
-      final opened = await index.openAll(
-        menu.refs,
-        owner: owner,
-        enabledMask: enabledMask,
-      );
-      final hitOf = {
-        for (final o in opened ?? const <OpenedRecord>[]) o.hit.ref: o.hit,
-      };
-      for (final entry in menu.entries) {
-        if (entry.figure.op != AnswerOp.sum ||
-            entry.figure.field != kMoneyField) {
-          continue;
-        }
-        final currency = entry.proved.currency;
-        final direction = entry.names['direction'];
-        if (currency == null || currencyMinorUnitExponent(currency) == null) {
-          continue;
-        }
-        final sources = [for (final ref in entry.proved.refs) ?hitOf[ref]];
-        // A source that cannot be shown: the figure is not said.
-        if (sources.length != entry.proved.refs.length) continue;
-        final figure = AffordFigure(proved: entry.proved, sources: sources);
-        final was = byCurrency[currency] ?? (moneyIn: null, out: null);
-        byCurrency[currency] = switch (direction) {
-          'in' => (moneyIn: figure, out: was.out),
-          'out' => (moneyIn: was.moneyIn, out: figure),
-          _ => was,
-        };
-        currencies.add(currency);
-      }
+    if (!period.whole) {
+      unreadMonths.add((year, month));
+      perMonth[(year, month)] = const {};
+      continue;
     }
-    perMonth[(year, month)] = {
-      for (final MapEntry(:key, :value) in byCurrency.entries)
-        key: AffordMonth(
-          year: year,
-          month: month,
-          moneyIn: value.moneyIn,
-          moneyOut: value.out,
-        ),
+    final byCurrency = <String, ({AffordFigure? moneyIn, AffordFigure? out})>{};
+    final menu = period.menu;
+    final hitOf = period.hitOf;
+    for (final entry in menu?.entries ?? const <PeriodMenuEntry>[]) {
+      if (entry.figure.op != AnswerOp.sum ||
+          entry.figure.field != kMoneyField) {
+        continue;
+      }
+      final currency = entry.proved.currency;
+      final direction = entry.names['direction'];
+      if (currency == null || currencyMinorUnitExponent(currency) == null) {
+        continue;
+      }
+      final figure = AffordFigure(
+        proved: entry.proved,
+        sources: [for (final ref in entry.proved.refs) hitOf[ref]!],
+      );
+      final was = byCurrency[currency] ?? (moneyIn: null, out: null);
+      byCurrency[currency] = switch (direction) {
+        'in' => (moneyIn: figure, out: was.out),
+        'out' => (moneyIn: was.moneyIn, out: figure),
+        _ => was,
+      };
+    }
+    // Every money record of a currency is in one of its two sums, or the
+    // month says nothing of that currency.
+    final seen = {
+      ...byCurrency.keys,
+      for (final o in period.opened)
+        if (o.hit.kind == 'movement')
+          if (o.payload?['currency'] case final String c
+              when currencyMinorUnitExponent(c) != null)
+            c,
     };
+    final shown = <String, AffordMonth>{};
+    for (final currency in seen) {
+      final sums = byCurrency[currency];
+      final refs = [...?sums?.moneyIn?.proved.refs, ...?sums?.out?.proved.refs];
+      final whole = period.covers(
+        (o) => isMoneyRecord(o, currency: currency),
+        refs,
+      );
+      shown[currency] = whole
+          ? AffordMonth(
+              year: year,
+              month: month,
+              moneyIn: sums?.moneyIn,
+              moneyOut: sums?.out,
+            )
+          : AffordMonth(year: year, month: month, whole: false);
+      currencies.add(currency);
+    }
+    perMonth[(year, month)] = shown;
   }
   final sorted = currencies.toList()..sort();
   return AffordView(
@@ -136,7 +160,11 @@ Future<AffordView> buildAffordView(
         currency: [
           for (final (year, month) in months)
             perMonth[(year, month)]![currency] ??
-                AffordMonth(year: year, month: month),
+                AffordMonth(
+                  year: year,
+                  month: month,
+                  whole: !unreadMonths.contains((year, month)),
+                ),
         ],
     },
   );

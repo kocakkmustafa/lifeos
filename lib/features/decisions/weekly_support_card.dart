@@ -80,7 +80,7 @@ class WeeklySupportCard extends ConsumerWidget {
     } catch (_) {
       // A closed box: nothing is kept, the old choice stays.
     }
-    ref.invalidate(weeklyGoalsProvider);
+    if (context.mounted) ref.invalidate(weeklyGoalsProvider);
   }
 
   @override
@@ -157,7 +157,9 @@ class _Goal extends StatelessWidget {
               l.weeklyRangeLabel(day(week.fromDay), day(week.toDay)),
               style: LifeType.caption(context),
             ),
-            if (week.figures.isEmpty)
+            if (!week.whole)
+              Text(l.decisionNotWhole, style: LifeType.body(context))
+            else if (week.figures.isEmpty)
               Text(l.weeklySupportNothing, style: LifeType.body(context))
             else
               for (final f in week.figures)

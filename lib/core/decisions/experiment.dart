@@ -1,4 +1,5 @@
 import 'package:lifeos/core/decisions/afford_check.dart' show AffordFigure;
+import 'package:lifeos/core/decisions/decision_period.dart';
 import 'package:lifeos/core/decisions/weekly_support.dart';
 import 'package:lifeos/core/search/period_answer.dart';
 import 'package:lifeos/core/search/search_index.dart';
@@ -81,7 +82,13 @@ class ExperimentView {
     required this.toDay,
     this.withCondition,
     this.withoutCondition,
+    this.whole = true,
   });
+
+  /// False when the records of these days cannot be read whole (a list that
+  /// may be cut, a record that cannot be opened, the area off, the condition
+  /// or the outcome in two units): nothing is said.
+  final bool whole;
 
   /// `YYYYMMDD` of the first and the last full day looked at; [fromDay] is
   /// after [toDay] when no full day has passed since the start.
@@ -100,8 +107,9 @@ class ExperimentView {
 
 /// The view of [plan] for [owner] and the areas on in [enabledMask]: the
 /// full days from the start (at most [kExperimentMaxDays] back) to the day
-/// before [now]. Silent (no figure) when the records cannot be read whole,
-/// the health area is off, or the condition or the outcome is in two units.
+/// before [now]. Not [ExperimentView.whole] (no figure) when the records
+/// cannot be read whole, the health area is off, or a record of the
+/// condition or the outcome is left out of its proved figure.
 Future<ExperimentView> buildExperiment(
   SearchIndex index, {
   required ExperimentPlan plan,
@@ -121,8 +129,9 @@ Future<ExperimentView> buildExperiment(
       ? plan.startDay
       : periodDayKey(earliest);
   final empty = ExperimentView(fromDay: from, toDay: to);
+  final notWhole = ExperimentView(fromDay: from, toDay: to, whole: false);
   if (from > to) return empty;
-  final menu = await buildPeriodMenu(
+  final period = await readDecisionPeriod(
     index,
     areaKey: 'health',
     fromDay: from,
@@ -131,13 +140,10 @@ Future<ExperimentView> buildExperiment(
     enabledMask: enabledMask,
     now: now,
   );
+  if (!period.whole) return notWhole;
+  final menu = period.menu;
   if (menu == null) return empty;
-  final opened = await index.openAll(
-    menu.refs,
-    owner: owner,
-    enabledMask: enabledMask,
-  );
-  if (opened == null || opened.length != menu.refs.length) return empty;
+  final opened = period.opened;
 
   PeriodMenuEntry? entryOf(String metric, AnswerOp op) {
     for (final e in menu.entries) {
@@ -150,16 +156,19 @@ Future<ExperimentView> buildExperiment(
     return null;
   }
 
-  bool recorded(String metric) => opened.any(
-    (o) => o.hit.kind == 'measurement' && o.payload?['metric'] == metric,
-  );
-
-  // The days of the condition come from the records its proved count names.
-  // A condition recorded but not countable (two units) leaves every day
-  // unknown: nothing is said.
+  // The days of the condition come from the records its proved count names;
+  // when that count leaves out one of its records (another unit, no plain
+  // number) a day could stand on the wrong side: nothing is said.
   final condition = entryOf(plan.condition, AnswerOp.count);
-  if (condition == null && recorded(plan.condition)) return empty;
+  final conditionRefs = condition?.proved.refs ?? const <String>[];
+  if (!period.covers((o) => isMetricRecord(o, plan.condition), conditionRefs)) {
+    return notWhole;
+  }
   final outcome = entryOf(plan.outcome, AnswerOp.average);
+  final outcomeRefs = outcome?.proved.refs ?? const <String>[];
+  if (!period.covers((o) => isMetricRecord(o, plan.outcome), outcomeRefs)) {
+    return notWhole;
+  }
   if (outcome == null) return empty;
 
   final dayOf = {for (final o in opened) o.hit.ref: o.hit.day};
