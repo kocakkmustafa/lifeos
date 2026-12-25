@@ -17606,4 +17606,103 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get imageTextUse => 'Bu metni kullan';
+
+  @override
+  String get affordTitle => 'Bunu karşılayabilir miyim?';
+
+  @override
+  String get affordIntro =>
+      'Son üç tam ayın kendi para kayıtların, yazdığın fiyatın yanında. Bu bir finansal tavsiye değildir; kararı sen verirsin.';
+
+  @override
+  String get affordPriceLabel => 'Fiyat';
+
+  @override
+  String affordPriceLine(String price) {
+    return 'Yazdığın fiyat: $price';
+  }
+
+  @override
+  String get affordPriceInvalid => '120 ya da 120,50 gibi bir tutar yaz.';
+
+  @override
+  String get affordMoneyIn => 'Gelen para';
+
+  @override
+  String get affordMoneyOut => 'Giden para';
+
+  @override
+  String get affordNoRecords => 'kayıt yok';
+
+  @override
+  String get affordNothing =>
+      'Kayıtlarında son üç tam aya ait gösterilebilecek para kaydı yok ya da finans alanı kapalı.';
+
+  @override
+  String get weeklySupportTitle => 'Hafta hafta izlediklerin';
+
+  @override
+  String get weeklySupportIntro =>
+      'Seçtiğin her şey için son iki tam haftanın kendi kayıtların yan yana. Hedef yok, tavsiye yok; ne yapacağına sen karar verirsin.';
+
+  @override
+  String get weeklySupportNoneChosen =>
+      'Her hafta neyi izlemek istediğini seç.';
+
+  @override
+  String get weeklySupportNothing => 'Bu haftada gösterilecek kayıt yok.';
+
+  @override
+  String get weeklySupportChoose => 'Neyi izleyeceğini seç';
+
+  @override
+  String get experimentTitle => 'Kendi deneyin';
+
+  @override
+  String get experimentIntro =>
+      'Kaydettiğin bir şeyi ve ölçtüğün bir şeyi seç. Uygulama ilkinin olduğu günleri diğer günlerin yanına koyar; yalnız kendi kayıtlarından, bu telefonda.';
+
+  @override
+  String get experimentStart => 'Deney başlat';
+
+  @override
+  String get experimentConditionLabel => 'Olan günler';
+
+  @override
+  String get experimentOutcomeLabel => 'Bakılacak';
+
+  @override
+  String get experimentConsent =>
+      'Bugünden itibaren uygulama bu telefondaki sağlık kayıtlarını okur ve bu ikisini yan yana koyar. Hiçbir şey telefondan çıkmaz. Bu bir neden göstermez ve tıbbi tavsiye değildir. İstediğin an durdurabilirsin; o zaman deneyden hiçbir şey saklanmaz.';
+
+  @override
+  String get experimentAgree => 'Kabul ediyorum';
+
+  @override
+  String experimentDaysWith(String thing) {
+    return '$thing olan günler';
+  }
+
+  @override
+  String experimentDaysWithout(String thing) {
+    return '$thing olmayan günler';
+  }
+
+  @override
+  String get experimentNoCause =>
+      'Bu bir neden göstermez: yalnız kendi kayıtların yan yana.';
+
+  @override
+  String get experimentStop => 'Deneyi durdur';
+
+  @override
+  String get experimentTooEarly =>
+      'Başlangıçtan bu yana henüz tam bir gün geçmedi.';
+
+  @override
+  String get experimentNothing => 'Bu günler için gösterilecek kayıt yok.';
+
+  @override
+  String get decisionNotWhole =>
+      'Burada gösterilmiyor: bu kayıtlar kapalı ya da tamamı okunamıyor.';
 }

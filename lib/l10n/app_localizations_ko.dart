@@ -17192,4 +17192,98 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get imageTextUse => '이 텍스트 사용';
+
+  @override
+  String get affordTitle => '이걸 살 여유가 있을까?';
+
+  @override
+  String get affordIntro =>
+      '지난 3개월 동안의 내 돈 기록을 입력한 가격 옆에 보여 줍니다. 재무 조언이 아니며, 결정은 내가 합니다.';
+
+  @override
+  String get affordPriceLabel => '가격';
+
+  @override
+  String affordPriceLine(String price) {
+    return '입력한 가격: $price';
+  }
+
+  @override
+  String get affordPriceInvalid => '120 또는 120.50처럼 금액을 입력하세요.';
+
+  @override
+  String get affordMoneyIn => '들어온 돈';
+
+  @override
+  String get affordMoneyOut => '나간 돈';
+
+  @override
+  String get affordNoRecords => '기록 없음';
+
+  @override
+  String get affordNothing => '지난 3개월 동안 보여 줄 수 있는 돈 기록이 없거나 재정 영역이 꺼져 있습니다.';
+
+  @override
+  String get weeklySupportTitle => '주마다 살펴보는 것';
+
+  @override
+  String get weeklySupportIntro =>
+      '고른 항목마다 지난 2주 동안의 내 기록을 나란히 보여 줍니다. 목표도 조언도 없으며, 무엇을 할지는 내가 정합니다.';
+
+  @override
+  String get weeklySupportNoneChosen => '매주 살펴볼 항목을 고르세요.';
+
+  @override
+  String get weeklySupportNothing => '이번 주에 보여 줄 기록이 없습니다.';
+
+  @override
+  String get weeklySupportChoose => '살펴볼 항목 고르기';
+
+  @override
+  String get experimentTitle => '나만의 실험';
+
+  @override
+  String get experimentIntro =>
+      '기록하는 것 하나와 측정하는 것 하나를 고르세요. 앱이 첫 번째가 있는 날과 나머지 날을 내 기록만으로, 이 휴대폰 안에서 나란히 보여 줍니다.';
+
+  @override
+  String get experimentStart => '실험 시작';
+
+  @override
+  String get experimentConditionLabel => '기록이 있는 날';
+
+  @override
+  String get experimentOutcomeLabel => '살펴볼 항목';
+
+  @override
+  String get experimentConsent =>
+      '오늘부터 앱이 이 휴대폰에서 내 건강 기록을 읽어 이 두 가지를 나란히 보여 줍니다. 휴대폰 밖으로 나가는 것은 없습니다. 원인을 보여 주지 않으며 의학적 조언도 아닙니다. 언제든 멈출 수 있고, 그러면 실험의 어떤 것도 남지 않습니다.';
+
+  @override
+  String get experimentAgree => '동의합니다';
+
+  @override
+  String experimentDaysWith(String thing) {
+    return '$thing 기록이 있는 날';
+  }
+
+  @override
+  String experimentDaysWithout(String thing) {
+    return '$thing 기록이 없는 날';
+  }
+
+  @override
+  String get experimentNoCause => '이것은 원인을 보여 주지 않습니다. 내 기록을 나란히 놓은 것일 뿐입니다.';
+
+  @override
+  String get experimentStop => '실험 멈추기';
+
+  @override
+  String get experimentTooEarly => '시작한 뒤 아직 온전한 하루가 지나지 않았습니다.';
+
+  @override
+  String get experimentNothing => '이 날들에 보여 줄 기록이 없습니다.';
+
+  @override
+  String get decisionNotWhole => '여기에는 표시하지 않습니다. 이 기록이 꺼져 있거나 전부 읽을 수 없습니다.';
 }

@@ -243,11 +243,14 @@ class EachProtectionCounts(unittest.TestCase):
             with self.subTest(name), tempfile.TemporaryDirectory(prefix="lifeos-l2-123-") as folder:
                 self.assertEqual(text.count(old), 1, old)
                 pathlib.Path(folder, MIGRATION.name).write_text(text.replace(old, new), encoding="utf-8")
-                case = type("Mutated", (RootAndPairing,), {"migrations": pathlib.Path(folder)})(name)
+                # The tools are given here: run() alone does not call setUpClass.
+                case = type("Mutated", (RootAndPairing,), {"migrations": pathlib.Path(folder),
+                                                    "tools": replay.server_tools()})(name)
                 result = unittest.TestResult()
                 case.run(result)
-                self.assertEqual(len(result.failures) + len(result.errors), 1,
-                                 f"{name} did not notice: {old!r}")
+                # A failed assertion, not a broken set-up: the test saw the protection missing.
+                self.assertEqual(result.errors, [], f"{name} broke instead of failing: {old!r}")
+                self.assertGreaterEqual(len(result.failures), 1, f"{name} did not notice: {old!r}")
 
 
 if __name__ == "__main__":
