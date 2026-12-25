@@ -430,6 +430,16 @@ final class SyncRootGate {
     }
   }
 
+  /// L2-124: removes every sync key of [userId] on this device (account
+  /// deletion) in the turn of the root gate: a root decision or a pairing
+  /// step of that account that runs meanwhile finishes first, so that it
+  /// cannot write a key after the erase.
+  static Future<void> deleteAllKeys(String userId) => inTurn(
+    const SecureSyncRootKeyStore(),
+    userId,
+    () => SyncKeyService.deleteAllKeys(userId),
+  );
+
   static const int keyVersion = SyncKeyService.currentKeyVersion;
 
   /// The root key for [userId]; throws [SyncRootNeedsPairing],
