@@ -13926,6 +13926,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mcpRevoked => 'Revoked';
 
   @override
+  String get mcpRevokeWaiting =>
+      'Ended on this phone. The server will be told as soon as it can be reached.';
+
+  @override
   String get mcpRevoke => 'Revoke';
 
   @override
@@ -17046,6 +17050,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get stripKindMeasure => 'Measurement';
 
   @override
+  String get stripKindPerson => 'Person';
+
+  @override
+  String get stripFieldPersonName => 'Name';
+
+  @override
+  String get stripFieldPersonCard => 'Which person?';
+
+  @override
+  String get stripPersonNew => 'A new person';
+
+  @override
   String get stripFieldAmount => 'Amount';
 
   @override
@@ -19954,4 +19970,117 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get startShowSimple => 'Use the simpler start screen';
+
+  @override
+  String get correctionValueGone => 'a record that is no longer there';
+
+  @override
+  String get ritualTitleMorning => 'Your morning';
+
+  @override
+  String get ritualTitleEvening => 'Your evening';
+
+  @override
+  String get ritualCardStart => 'A few short questions, one per area you use.';
+
+  @override
+  String get ritualCardContinue => 'Continue where you left off.';
+
+  @override
+  String get ritualQuestionSleep => 'How did you sleep?';
+
+  @override
+  String get ritualQuestionIntention => 'What matters most to you today?';
+
+  @override
+  String get ritualQuestionMood => 'How are you feeling this evening?';
+
+  @override
+  String get ritualQuestionSpend => 'Anything spent or paid?';
+
+  @override
+  String get ritualQuestionLearn => 'Anything you learned or want to learn?';
+
+  @override
+  String get ritualQuestionDone => 'What did you get done today?';
+
+  @override
+  String get ritualQuestionVehicle =>
+      'Anything about your vehicle, like fuel or a service?';
+
+  @override
+  String get ritualQuestionOpen => 'Anything to note?';
+
+  @override
+  String ritualStep(int current, int total) {
+    return 'Question $current of $total';
+  }
+
+  @override
+  String get ritualAnswerHint => 'Your answer';
+
+  @override
+  String get ritualSend => 'Send';
+
+  @override
+  String get ritualSkip => 'Skip';
+
+  @override
+  String get ritualNotToday => 'Not today';
+
+  @override
+  String get ritualDoneMorning => 'That\'s it for this morning.';
+
+  @override
+  String get ritualDoneEvening => 'That\'s it for this evening.';
+
+  @override
+  String get ritualNothingTaken =>
+      'Nothing here to save. You can tell it in the chat any time.';
+
+  @override
+  String get ritualSettled => 'Nothing more to ask for now.';
+
+  @override
+  String get ritualSkipped => 'All right. See you next time.';
+
+  @override
+  String get ritualIsOff => 'Morning and evening questions are switched off.';
+
+  @override
+  String get ritualEnded =>
+      'This ritual was opened a while ago, so it takes no more answers.';
+
+  @override
+  String get ritualOtherAccount =>
+      'Another account is signed in now, so nothing is saved here.';
+
+  @override
+  String ritualDayNote(String day) {
+    return 'These answers go to $day.';
+  }
+
+  @override
+  String get ritualTurnOff => 'Turn off';
+
+  @override
+  String get ritualTurnOn => 'Turn on';
+
+  @override
+  String get ritualOffSaid =>
+      'Morning and evening questions are off. You can turn them on in Settings.';
+
+  @override
+  String get ritualChoiceNotKept =>
+      'That choice could not be saved. Please try again.';
+
+  @override
+  String get ritualBackToToday => 'Back to Today';
+
+  @override
+  String get ritualSettingsTitle => 'Morning and evening questions';
+
+  @override
+  String get ritualSettingsSub =>
+      'A few short questions on Today in the morning and the evening. Skipping is always fine.';
 }

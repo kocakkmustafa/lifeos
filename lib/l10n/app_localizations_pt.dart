@@ -14042,6 +14042,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get mcpRevoked => 'Revogada';
 
   @override
+  String get mcpRevokeWaiting =>
+      'Encerrado neste celular. O servidor será avisado assim que for possível alcançá-lo.';
+
+  @override
   String get mcpRevoke => 'Revogar';
 
   @override
@@ -17183,6 +17187,18 @@ class AppLocalizationsPt extends AppLocalizations {
   String get stripKindMeasure => 'Medição';
 
   @override
+  String get stripKindPerson => 'Pessoa';
+
+  @override
+  String get stripFieldPersonName => 'Nome';
+
+  @override
+  String get stripFieldPersonCard => 'Qual pessoa?';
+
+  @override
+  String get stripPersonNew => 'Uma nova pessoa';
+
+  @override
   String get stripFieldAmount => 'Valor';
 
   @override
@@ -20103,6 +20119,122 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get startShowSimple => 'Usar a tela inicial mais simples';
+
+  @override
+  String get correctionValueGone => 'um registro que não existe mais';
+
+  @override
+  String get ritualTitleMorning => 'Sua manhã';
+
+  @override
+  String get ritualTitleEvening => 'Sua noite';
+
+  @override
+  String get ritualCardStart =>
+      'Algumas perguntas curtas, uma para cada área que você usa.';
+
+  @override
+  String get ritualCardContinue => 'Continue de onde parou.';
+
+  @override
+  String get ritualQuestionSleep => 'Como você dormiu?';
+
+  @override
+  String get ritualQuestionIntention =>
+      'O que é mais importante para você hoje?';
+
+  @override
+  String get ritualQuestionMood => 'Como você está se sentindo esta noite?';
+
+  @override
+  String get ritualQuestionSpend => 'Algum gasto ou pagamento?';
+
+  @override
+  String get ritualQuestionLearn => 'Algo que você aprendeu ou quer aprender?';
+
+  @override
+  String get ritualQuestionDone => 'O que você concluiu hoje?';
+
+  @override
+  String get ritualQuestionVehicle =>
+      'Algo sobre seu veículo, como combustível ou manutenção?';
+
+  @override
+  String get ritualQuestionOpen => 'Algo para anotar?';
+
+  @override
+  String ritualStep(int current, int total) {
+    return 'Pergunta $current de $total';
+  }
+
+  @override
+  String get ritualAnswerHint => 'Sua resposta';
+
+  @override
+  String get ritualSend => 'Enviar';
+
+  @override
+  String get ritualSkip => 'Pular';
+
+  @override
+  String get ritualNotToday => 'Hoje não';
+
+  @override
+  String get ritualDoneMorning => 'Por esta manhã é só.';
+
+  @override
+  String get ritualDoneEvening => 'Por esta noite é só.';
+
+  @override
+  String get ritualNothingTaken =>
+      'Não há nada para salvar aqui. Você pode contar no chat quando quiser.';
+
+  @override
+  String get ritualSettled => 'Por enquanto não há mais nada a perguntar.';
+
+  @override
+  String get ritualSkipped => 'Tudo bem. Até a próxima.';
+
+  @override
+  String get ritualIsOff =>
+      'As perguntas da manhã e da noite estão desativadas.';
+
+  @override
+  String get ritualEnded =>
+      'Este ritual foi aberto há um tempo e não recebe mais respostas.';
+
+  @override
+  String get ritualOtherAccount =>
+      'Outra conta está conectada agora, então nada é salvo aqui.';
+
+  @override
+  String ritualDayNote(String day) {
+    return 'Estas respostas vão para o dia $day.';
+  }
+
+  @override
+  String get ritualTurnOff => 'Desativar';
+
+  @override
+  String get ritualTurnOn => 'Ativar';
+
+  @override
+  String get ritualOffSaid =>
+      'As perguntas da manhã e da noite estão desativadas. Você pode ativá-las em Ajustes.';
+
+  @override
+  String get ritualChoiceNotKept =>
+      'Não foi possível salvar essa escolha. Tente novamente.';
+
+  @override
+  String get ritualBackToToday => 'Voltar para Hoje';
+
+  @override
+  String get ritualSettingsTitle => 'Perguntas da manhã e da noite';
+
+  @override
+  String get ritualSettingsSub =>
+      'Algumas perguntas curtas em Hoje, de manhã e à noite. Pular é sempre possível.';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -34143,6 +34275,10 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get mcpRevoked => 'Revogada';
 
   @override
+  String get mcpRevokeWaiting =>
+      'Encerrado neste celular. O servidor será avisado assim que for possível alcançá-lo.';
+
+  @override
   String get mcpRevoke => 'Revogar';
 
   @override
@@ -37284,6 +37420,18 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get stripKindMeasure => 'Medição';
 
   @override
+  String get stripKindPerson => 'Pessoa';
+
+  @override
+  String get stripFieldPersonName => 'Nome';
+
+  @override
+  String get stripFieldPersonCard => 'Qual pessoa?';
+
+  @override
+  String get stripPersonNew => 'Uma nova pessoa';
+
+  @override
   String get stripFieldAmount => 'Valor';
 
   @override
@@ -40204,4 +40352,120 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get startShowSimple => 'Usar a tela inicial mais simples';
+
+  @override
+  String get correctionValueGone => 'um registro que não existe mais';
+
+  @override
+  String get ritualTitleMorning => 'Sua manhã';
+
+  @override
+  String get ritualTitleEvening => 'Sua noite';
+
+  @override
+  String get ritualCardStart =>
+      'Algumas perguntas curtas, uma para cada área que você usa.';
+
+  @override
+  String get ritualCardContinue => 'Continue de onde parou.';
+
+  @override
+  String get ritualQuestionSleep => 'Como você dormiu?';
+
+  @override
+  String get ritualQuestionIntention =>
+      'O que é mais importante para você hoje?';
+
+  @override
+  String get ritualQuestionMood => 'Como você está se sentindo esta noite?';
+
+  @override
+  String get ritualQuestionSpend => 'Algum gasto ou pagamento?';
+
+  @override
+  String get ritualQuestionLearn => 'Algo que você aprendeu ou quer aprender?';
+
+  @override
+  String get ritualQuestionDone => 'O que você concluiu hoje?';
+
+  @override
+  String get ritualQuestionVehicle =>
+      'Algo sobre seu veículo, como combustível ou manutenção?';
+
+  @override
+  String get ritualQuestionOpen => 'Algo para anotar?';
+
+  @override
+  String ritualStep(int current, int total) {
+    return 'Pergunta $current de $total';
+  }
+
+  @override
+  String get ritualAnswerHint => 'Sua resposta';
+
+  @override
+  String get ritualSend => 'Enviar';
+
+  @override
+  String get ritualSkip => 'Pular';
+
+  @override
+  String get ritualNotToday => 'Hoje não';
+
+  @override
+  String get ritualDoneMorning => 'Por esta manhã é só.';
+
+  @override
+  String get ritualDoneEvening => 'Por esta noite é só.';
+
+  @override
+  String get ritualNothingTaken =>
+      'Não há nada para salvar aqui. Você pode contar no chat quando quiser.';
+
+  @override
+  String get ritualSettled => 'Por enquanto não há mais nada a perguntar.';
+
+  @override
+  String get ritualSkipped => 'Tudo bem. Até a próxima.';
+
+  @override
+  String get ritualIsOff =>
+      'As perguntas da manhã e da noite estão desativadas.';
+
+  @override
+  String get ritualEnded =>
+      'Este ritual foi aberto há um tempo e não recebe mais respostas.';
+
+  @override
+  String get ritualOtherAccount =>
+      'Outra conta está conectada agora, então nada é salvo aqui.';
+
+  @override
+  String ritualDayNote(String day) {
+    return 'Estas respostas vão para o dia $day.';
+  }
+
+  @override
+  String get ritualTurnOff => 'Desativar';
+
+  @override
+  String get ritualTurnOn => 'Ativar';
+
+  @override
+  String get ritualOffSaid =>
+      'As perguntas da manhã e da noite estão desativadas. Você pode ativá-las em Ajustes.';
+
+  @override
+  String get ritualChoiceNotKept =>
+      'Não foi possível salvar essa escolha. Tente novamente.';
+
+  @override
+  String get ritualBackToToday => 'Voltar para Hoje';
+
+  @override
+  String get ritualSettingsTitle => 'Perguntas da manhã e da noite';
+
+  @override
+  String get ritualSettingsSub =>
+      'Algumas perguntas curtas em Hoje, de manhã e à noite. Pular é sempre possível.';
 }

@@ -13,12 +13,40 @@ import 'package:lifeos/domain/story/story_types.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/life_format.dart';
 
+/// The words of option [option] of field [field] of [kindId]; null = none.
+typedef StoryOptionWords =
+    String? Function(
+      AppLocalizations l,
+      String locale,
+      String kindId,
+      String field,
+      FieldSpec? spec,
+      String option,
+    );
+
+/// [q] with its number for the language and its unit in words.
+typedef StoryQuantityWords =
+    String Function(AppLocalizations l, String locale, Quantity q);
+
+/// The strip's own words of options and units, bound at start
+/// (`correction_learning_binding.dart`), so this shared layer reads them
+/// without depending on the strip. Unbound = the history card's plain
+/// sentence, and no rule is offered.
+abstract final class StoryValueWordPorts {
+  static StoryOptionWords? option;
+  static StoryQuantityWords? quantity;
+}
+
 /// The shown words of [f]; null when it is not shown on the card's line
 /// (asked, a free text shown as the person's own words, "none of them").
+///
+/// [kindId] (the record's kind) lets an option of the kind read by its own
+/// label; without it only a name the person gave reads.
 String? historyValueText(
   SourcedField f, {
   required AppLocalizations s,
   required String locale,
+  String? kindId,
 }) {
   final v = f.value;
   if (v == null || v == '') return null;
@@ -64,8 +92,19 @@ String? historyValueText(
       // An option is a key of the kind: only a name the person gave the
       // thing it stands for is shown, never the key itself.
       final name = v is String ? names[v] : null;
-      return name != null && name.trim().isNotEmpty
-          ? name
+      if (name != null && name.trim().isNotEmpty) return name;
+      final label = v is String && kindId != null
+          ? StoryValueWordPorts.option?.call(
+              s,
+              locale,
+              kindId,
+              f.key,
+              f.spec,
+              v,
+            )
+          : null;
+      return label != null && label.trim().isNotEmpty
+          ? label
           : s.storyHistoryValueOther;
   }
 }

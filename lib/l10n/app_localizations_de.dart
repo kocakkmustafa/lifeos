@@ -14066,6 +14066,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get mcpRevoked => 'Widerrufen';
 
   @override
+  String get mcpRevokeWaiting =>
+      'Auf diesem Telefon beendet. Der Server erfährt es, sobald er erreichbar ist.';
+
+  @override
   String get mcpRevoke => 'Widerrufen';
 
   @override
@@ -17220,6 +17224,18 @@ class AppLocalizationsDe extends AppLocalizations {
   String get stripKindMeasure => 'Messwert';
 
   @override
+  String get stripKindPerson => 'Personenkarte';
+
+  @override
+  String get stripFieldPersonName => 'Genannt als';
+
+  @override
+  String get stripFieldPersonCard => 'Welche Person?';
+
+  @override
+  String get stripPersonNew => 'Eine neue Person';
+
+  @override
   String get stripFieldAmount => 'Betrag';
 
   @override
@@ -20160,4 +20176,119 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get startShowSimple => 'Einfacheren Startbildschirm nutzen';
+
+  @override
+  String get correctionValueGone => 'ein Eintrag, den es nicht mehr gibt';
+
+  @override
+  String get ritualTitleMorning => 'Dein Morgen';
+
+  @override
+  String get ritualTitleEvening => 'Dein Abend';
+
+  @override
+  String get ritualCardStart =>
+      'Ein paar kurze Fragen, eine pro Bereich, den du nutzt.';
+
+  @override
+  String get ritualCardContinue => 'Mach dort weiter, wo du aufgehört hast.';
+
+  @override
+  String get ritualQuestionSleep => 'Wie hast du geschlafen?';
+
+  @override
+  String get ritualQuestionIntention => 'Was ist dir heute am wichtigsten?';
+
+  @override
+  String get ritualQuestionMood => 'Wie fühlst du dich heute Abend?';
+
+  @override
+  String get ritualQuestionSpend => 'Etwas ausgegeben oder bezahlt?';
+
+  @override
+  String get ritualQuestionLearn =>
+      'Etwas gelernt oder möchtest du etwas lernen?';
+
+  @override
+  String get ritualQuestionDone => 'Was hast du heute erledigt?';
+
+  @override
+  String get ritualQuestionVehicle =>
+      'Etwas zu deinem Fahrzeug, etwa Tanken oder Wartung?';
+
+  @override
+  String get ritualQuestionOpen => 'Möchtest du etwas notieren?';
+
+  @override
+  String ritualStep(int current, int total) {
+    return 'Frage $current von $total';
+  }
+
+  @override
+  String get ritualAnswerHint => 'Deine Antwort';
+
+  @override
+  String get ritualSend => 'Senden';
+
+  @override
+  String get ritualSkip => 'Überspringen';
+
+  @override
+  String get ritualNotToday => 'Heute nicht';
+
+  @override
+  String get ritualDoneMorning => 'Das war es für heute Morgen.';
+
+  @override
+  String get ritualDoneEvening => 'Das war es für heute Abend.';
+
+  @override
+  String get ritualNothingTaken =>
+      'Hier gibt es nichts zu speichern. Du kannst es jederzeit im Chat erzählen.';
+
+  @override
+  String get ritualSettled => 'Im Moment gibt es nichts weiter zu fragen.';
+
+  @override
+  String get ritualSkipped => 'In Ordnung. Bis zum nächsten Mal.';
+
+  @override
+  String get ritualIsOff => 'Die Morgen- und Abendfragen sind ausgeschaltet.';
+
+  @override
+  String get ritualEnded =>
+      'Dieses Ritual wurde vor einer Weile geöffnet und nimmt keine Antworten mehr an.';
+
+  @override
+  String get ritualOtherAccount =>
+      'Jetzt ist ein anderes Konto angemeldet, daher wird hier nichts gespeichert.';
+
+  @override
+  String ritualDayNote(String day) {
+    return 'Diese Antworten gehören zum $day.';
+  }
+
+  @override
+  String get ritualTurnOff => 'Ausschalten';
+
+  @override
+  String get ritualTurnOn => 'Einschalten';
+
+  @override
+  String get ritualOffSaid =>
+      'Die Morgen- und Abendfragen sind aus. Du kannst sie in den Einstellungen wieder einschalten.';
+
+  @override
+  String get ritualChoiceNotKept =>
+      'Diese Wahl konnte nicht gespeichert werden. Bitte versuch es noch einmal.';
+
+  @override
+  String get ritualBackToToday => 'Zurück zu Heute';
+
+  @override
+  String get ritualSettingsTitle => 'Morgen- und Abendfragen';
+
+  @override
+  String get ritualSettingsSub =>
+      'Morgens und abends ein paar kurze Fragen unter Heute. Überspringen ist immer in Ordnung.';
 }

@@ -47,6 +47,10 @@ class PersonalMetaOriginStore implements StoryOriginStore {
 
   static Future<void> _queue = Future<void>.value();
 
+  /// Tests: a new queue. A widget test's queue belongs to its fake clock and
+  /// would never answer the next test.
+  static void debugReset() => _queue = Future<void>.value();
+
   (Map<String, String>, Map<String, Map<String, Object?>>) _stored(
     String scope,
   ) {

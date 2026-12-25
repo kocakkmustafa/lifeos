@@ -13971,6 +13971,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String get mcpRevoked => 'रद्द किया गया';
 
   @override
+  String get mcpRevokeWaiting =>
+      'इस फ़ोन पर बंद कर दिया गया। सर्वर से संपर्क होते ही उसे बताया जाएगा।';
+
+  @override
   String get mcpRevoke => 'रद्द करें';
 
   @override
@@ -17099,6 +17103,18 @@ class AppLocalizationsHi extends AppLocalizations {
   String get stripKindMeasure => 'माप';
 
   @override
+  String get stripKindPerson => 'व्यक्ति';
+
+  @override
+  String get stripFieldPersonName => 'नाम';
+
+  @override
+  String get stripFieldPersonCard => 'कौन-सा व्यक्ति?';
+
+  @override
+  String get stripPersonNew => 'एक नया व्यक्ति';
+
+  @override
   String get stripFieldAmount => 'राशि';
 
   @override
@@ -20014,4 +20030,118 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get startShowSimple => 'सरल शुरुआती स्क्रीन इस्तेमाल करें';
+
+  @override
+  String get correctionValueGone => 'एक रिकॉर्ड जो अब मौजूद नहीं है';
+
+  @override
+  String get ritualTitleMorning => 'आपकी सुबह';
+
+  @override
+  String get ritualTitleEvening => 'आपकी शाम';
+
+  @override
+  String get ritualCardStart =>
+      'कुछ छोटे सवाल, हर उस क्षेत्र के लिए एक जिसे आप इस्तेमाल करते हैं।';
+
+  @override
+  String get ritualCardContinue => 'जहाँ छोड़ा था वहीं से जारी रखें।';
+
+  @override
+  String get ritualQuestionSleep => 'नींद कैसी रही?';
+
+  @override
+  String get ritualQuestionIntention => 'आज आपके लिए सबसे ज़रूरी क्या है?';
+
+  @override
+  String get ritualQuestionMood => 'आज शाम आप कैसा महसूस कर रहे हैं?';
+
+  @override
+  String get ritualQuestionSpend => 'कोई खर्च या भुगतान?';
+
+  @override
+  String get ritualQuestionLearn => 'कुछ सीखा या कुछ सीखना चाहते हैं?';
+
+  @override
+  String get ritualQuestionDone => 'आज क्या पूरा हुआ?';
+
+  @override
+  String get ritualQuestionVehicle =>
+      'वाहन के बारे में कुछ, जैसे ईंधन या सर्विस?';
+
+  @override
+  String get ritualQuestionOpen => 'कुछ नोट करना है?';
+
+  @override
+  String ritualStep(int current, int total) {
+    return 'सवाल $current / $total';
+  }
+
+  @override
+  String get ritualAnswerHint => 'आपका जवाब';
+
+  @override
+  String get ritualSend => 'भेजें';
+
+  @override
+  String get ritualSkip => 'छोड़ें';
+
+  @override
+  String get ritualNotToday => 'आज नहीं';
+
+  @override
+  String get ritualDoneMorning => 'आज सुबह के लिए इतना ही।';
+
+  @override
+  String get ritualDoneEvening => 'आज शाम के लिए इतना ही।';
+
+  @override
+  String get ritualNothingTaken =>
+      'यहाँ सहेजने लायक कुछ नहीं है। आप कभी भी चैट में बता सकते हैं।';
+
+  @override
+  String get ritualSettled => 'अभी पूछने के लिए और कुछ नहीं है।';
+
+  @override
+  String get ritualSkipped => 'ठीक है। अगली बार मिलते हैं।';
+
+  @override
+  String get ritualIsOff => 'सुबह और शाम के सवाल बंद हैं।';
+
+  @override
+  String get ritualEnded =>
+      'यह रस्म कुछ समय पहले खोली गई थी, इसलिए अब यह जवाब नहीं लेती।';
+
+  @override
+  String get ritualOtherAccount =>
+      'अभी दूसरा खाता खुला है, इसलिए यहाँ कुछ सहेजा नहीं जाता।';
+
+  @override
+  String ritualDayNote(String day) {
+    return 'ये जवाब $day में जाते हैं।';
+  }
+
+  @override
+  String get ritualTurnOff => 'बंद करें';
+
+  @override
+  String get ritualTurnOn => 'चालू करें';
+
+  @override
+  String get ritualOffSaid =>
+      'सुबह और शाम के सवाल बंद हैं। आप इन्हें सेटिंग्स में फिर चालू कर सकते हैं।';
+
+  @override
+  String get ritualChoiceNotKept =>
+      'यह विकल्प सहेजा नहीं जा सका। कृपया फिर कोशिश करें।';
+
+  @override
+  String get ritualBackToToday => 'आज पर वापस जाएँ';
+
+  @override
+  String get ritualSettingsTitle => 'सुबह और शाम के सवाल';
+
+  @override
+  String get ritualSettingsSub =>
+      'सुबह और शाम आज में कुछ छोटे सवाल। छोड़ना हमेशा ठीक है।';
 }

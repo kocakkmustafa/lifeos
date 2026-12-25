@@ -14122,6 +14122,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get mcpRevoked => 'Révoquée';
 
   @override
+  String get mcpRevokeWaiting =>
+      'Arrêté sur ce téléphone. Le serveur sera prévenu dès qu\'il sera joignable.';
+
+  @override
   String get mcpRevoke => 'Révoquer';
 
   @override
@@ -17288,6 +17292,18 @@ class AppLocalizationsFr extends AppLocalizations {
   String get stripKindMeasure => 'Mesure';
 
   @override
+  String get stripKindPerson => 'Personne';
+
+  @override
+  String get stripFieldPersonName => 'Nom';
+
+  @override
+  String get stripFieldPersonCard => 'Quelle personne ?';
+
+  @override
+  String get stripPersonNew => 'Une nouvelle personne';
+
+  @override
   String get stripFieldAmount => 'Montant';
 
   @override
@@ -20229,4 +20245,120 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get startShowSimple => 'Utiliser l’écran d’accueil simplifié';
+
+  @override
+  String get correctionValueGone => 'un élément qui n’existe plus';
+
+  @override
+  String get ritualTitleMorning => 'Votre matinée';
+
+  @override
+  String get ritualTitleEvening => 'Votre soirée';
+
+  @override
+  String get ritualCardStart =>
+      'Quelques questions courtes, une par domaine que vous utilisez.';
+
+  @override
+  String get ritualCardContinue => 'Reprenez là où vous vous êtes arrêté.';
+
+  @override
+  String get ritualQuestionSleep => 'Comment avez-vous dormi ?';
+
+  @override
+  String get ritualQuestionIntention =>
+      'Qu’est-ce qui compte le plus pour vous aujourd’hui ?';
+
+  @override
+  String get ritualQuestionMood => 'Comment vous sentez-vous ce soir ?';
+
+  @override
+  String get ritualQuestionSpend => 'Une dépense ou un paiement ?';
+
+  @override
+  String get ritualQuestionLearn => 'Quelque chose appris ou à apprendre ?';
+
+  @override
+  String get ritualQuestionDone => 'Qu’avez-vous terminé aujourd’hui ?';
+
+  @override
+  String get ritualQuestionVehicle =>
+      'Quelque chose concernant votre véhicule, comme le carburant ou un entretien ?';
+
+  @override
+  String get ritualQuestionOpen => 'Quelque chose à noter ?';
+
+  @override
+  String ritualStep(int current, int total) {
+    return 'Question $current sur $total';
+  }
+
+  @override
+  String get ritualAnswerHint => 'Votre réponse';
+
+  @override
+  String get ritualSend => 'Envoyer';
+
+  @override
+  String get ritualSkip => 'Passer';
+
+  @override
+  String get ritualNotToday => 'Pas aujourd’hui';
+
+  @override
+  String get ritualDoneMorning => 'C’est tout pour ce matin.';
+
+  @override
+  String get ritualDoneEvening => 'C’est tout pour ce soir.';
+
+  @override
+  String get ritualNothingTaken =>
+      'Rien à enregistrer ici. Vous pouvez le dire dans le chat à tout moment.';
+
+  @override
+  String get ritualSettled => 'Plus rien à demander pour l’instant.';
+
+  @override
+  String get ritualSkipped => 'D’accord. À la prochaine.';
+
+  @override
+  String get ritualIsOff =>
+      'Les questions du matin et du soir sont désactivées.';
+
+  @override
+  String get ritualEnded =>
+      'Ce rituel a été ouvert il y a un moment, il n’accepte plus de réponses.';
+
+  @override
+  String get ritualOtherAccount =>
+      'Un autre compte est connecté, rien n’est donc enregistré ici.';
+
+  @override
+  String ritualDayNote(String day) {
+    return 'Ces réponses vont au $day.';
+  }
+
+  @override
+  String get ritualTurnOff => 'Désactiver';
+
+  @override
+  String get ritualTurnOn => 'Activer';
+
+  @override
+  String get ritualOffSaid =>
+      'Les questions du matin et du soir sont désactivées. Vous pouvez les réactiver dans les Réglages.';
+
+  @override
+  String get ritualChoiceNotKept =>
+      'Ce choix n’a pas pu être enregistré. Veuillez réessayer.';
+
+  @override
+  String get ritualBackToToday => 'Retour à Aujourd’hui';
+
+  @override
+  String get ritualSettingsTitle => 'Questions du matin et du soir';
+
+  @override
+  String get ritualSettingsSub =>
+      'Quelques questions courtes dans Aujourd’hui, le matin et le soir. Passer est toujours possible.';
 }
