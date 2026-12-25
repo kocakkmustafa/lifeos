@@ -464,7 +464,16 @@ void main() {
       final way = switchOn(who: () => who);
       await way.connect('healthkit', types: {'sleep'});
       final stored = rowOf(await way.status('healthkit'));
+      // One more record: a read that wrote would change the counts.
       port
+        ..samplesOf[HealthReadType.sleep]!.add(
+          HealthSample(
+            id: 'night-2',
+            type: HealthReadType.sleep,
+            from: DateTime(2026, 12, 21, 23),
+            to: DateTime(2026, 12, 22, 6),
+          ),
+        )
         ..readTypes.clear()
         ..hold = Completer<void>();
       final running = way.connect('healthkit');
