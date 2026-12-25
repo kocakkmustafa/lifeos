@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'package:lifeos/core/crypto/sync_envelope.dart';
 import 'package:lifeos/core/sync/conflict_resolver.dart';
+import 'package:lifeos/core/sync/sync_record_format.dart';
 
 const String kEncryptedSyncTable = 'encrypted_sync_records';
 
@@ -13,9 +14,16 @@ const String kEncryptedSyncTable = 'encrypted_sync_records';
 /// tampered data, corrupted ciphertext). Callers pulling many rows should
 /// catch this PER ROW and skip, not let one bad row abort the whole pull.
 class EncryptedSyncRowException implements Exception {
-  const EncryptedSyncRowException(this.message);
+  const EncryptedSyncRowException(
+    this.message, {
+    this.refusal = SyncRefusal.tryAgain,
+  });
 
   final String message;
+
+  /// L2-127: which answer the refusal asks for. Never a reason to delete or
+  /// overwrite a local record.
+  final SyncRefusal refusal;
 
   @override
   String toString() => 'EncryptedSyncRowException: $message';
@@ -143,6 +151,18 @@ class EncryptedSyncRowCodec {
         'malformed row: missing/wrong-typed column ($e)',
       );
     }
+    // A newer kind or format is refused before any key is asked for: this app
+    // could not apply it, and must never send an older version over it.
+    final refusal = SyncRecordFormat.classify(
+      recordType: recordType,
+      schemaVersion: schemaVersion,
+    );
+    if (refusal != null) {
+      throw EncryptedSyncRowException(
+        'row $id has format $recordType/$schemaVersion',
+        refusal: refusal,
+      );
+    }
 
     final SecretKey key;
     try {
@@ -174,6 +194,9 @@ class EncryptedSyncRowCodec {
       throw EncryptedSyncRowException(
         'row $id failed to decrypt: ${e.message}',
       );
+    }
+    if (payload['id'] != id) {
+      throw EncryptedSyncRowException('row $id carries another record');
     }
 
     return DecryptedSyncRecord(
@@ -274,10 +297,30 @@ int compareEncryptedSyncVersions(
 
 /// A row plus the already-authenticated version used to order it.
 class EncryptedSyncCandidate {
-  const EncryptedSyncCandidate({required this.row, required this.version});
+  const EncryptedSyncCandidate({
+    required this.row,
+    required this.version,
+    this.newerFormat = false,
+  });
 
   final Map<String, dynamic> row;
   final EncryptedSyncVersion version;
+
+  /// L2-127: the row was written in a kind or format this app refuses as
+  /// [SyncRefusal.updateApp]; [version] is then not read and never compared.
+  final bool newerFormat;
+}
+
+/// Whether [current] on the server is of a newer format than [candidate]:
+/// an older app must never replace it, whatever the times say.
+bool encryptedSyncNewerOnServer(
+  EncryptedSyncCandidate candidate,
+  EncryptedSyncCandidate current,
+) {
+  if (current.newerFormat) return true;
+  final mine = candidate.row['schema_version'];
+  final theirs = current.row['schema_version'];
+  return mine is int && theirs is int && theirs > mine;
 }
 
 /// Produces the exact PostgREST UPDATE payload for a CAS replacement.
@@ -340,6 +383,9 @@ class EncryptedSyncConvergentWriter {
         continue;
       }
 
+      if (encryptedSyncNewerOnServer(candidate, current)) {
+        return EncryptedSyncWriteOutcome.skipped;
+      }
       final comparison = compareEncryptedSyncVersions(
         candidate.version,
         current.version,
@@ -584,10 +630,21 @@ class _SupabaseEncryptedSyncCasPort implements EncryptedSyncCasPort {
     if (raw == null) return null;
 
     final row = Map<String, dynamic>.from(raw);
-    final decrypted = await EncryptedSyncRowCodec.fromRow(
-      row: row,
-      keyResolver: _keyResolver,
-    );
+    final DecryptedSyncRecord decrypted;
+    try {
+      decrypted = await EncryptedSyncRowCodec.fromRow(
+        row: row,
+        keyResolver: _keyResolver,
+      );
+    } on EncryptedSyncRowException catch (e) {
+      if (e.refusal != SyncRefusal.updateApp) rethrow;
+      _checkCurrent?.call();
+      return EncryptedSyncCandidate(
+        row: row,
+        version: candidate.version,
+        newerFormat: true,
+      );
+    }
     _checkCurrent?.call();
     return EncryptedSyncCandidate(
       row: row,
