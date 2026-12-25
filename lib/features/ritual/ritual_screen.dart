@@ -226,10 +226,10 @@ class _RitualScreenState extends ConsumerState<RitualScreen> {
           profileCurrency: currency,
         ),
       );
-      rest = await hook(
+      rest = (await hook(
         routeMessage(text, appLanguage: language, now: moment),
         text,
-      );
+      ))?.rest;
     } on Object {
       rest = null;
     }

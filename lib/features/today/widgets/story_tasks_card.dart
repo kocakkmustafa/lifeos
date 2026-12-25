@@ -12,7 +12,7 @@ import 'package:lifeos/application/story/kinds/task_kind.dart';
 import 'package:lifeos/application/story/story_kinds.dart';
 import 'package:lifeos/core/services/owner_refs.dart';
 import 'package:lifeos/core/services/scope_service.dart';
-import 'package:lifeos/features/story/story_area_refresh.dart';
+import 'package:lifeos/core/services/story_writes.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/life_kit.dart';
 import 'package:lifeos/shared/design/tokens.dart';

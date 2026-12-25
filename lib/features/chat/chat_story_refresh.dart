@@ -4,9 +4,9 @@
 /// stay alive and would show the old rows until a restart.
 library;
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderOrFamily;
 import 'package:lifeos/core/services/app_refresh.dart';
+import 'package:lifeos/core/services/story_writes.dart';
 import 'package:lifeos/features/assets/providers/assets_providers.dart';
 import 'package:lifeos/features/education/education_invalidate.dart';
 import 'package:lifeos/features/finance/finance_invalidate.dart';
@@ -16,10 +16,6 @@ import 'package:lifeos/features/finance/providers/finance_planning_providers.dar
 import 'package:lifeos/features/health/providers/health_detail_providers.dart';
 import 'package:lifeos/features/health/providers/health_providers_v2.dart';
 import 'package:lifeos/features/routines/routines_list_screen.dart';
-
-/// Counts strip writes and undos. A widget that reads a store directly (not
-/// through a provider) listens to it and reads again.
-final storyWrites = ValueNotifier<int>(0);
 
 /// The lists of every area a story kind writes to, besides the finance and
 /// education lists of their own helpers. A list that already follows its

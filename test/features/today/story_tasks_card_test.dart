@@ -7,7 +7,7 @@ import 'package:lifeos/application/story/kinds/task_kind.dart';
 import 'package:lifeos/application/story/story_kinds.dart';
 import 'package:lifeos/domain/story/story_kind.dart';
 import 'package:lifeos/domain/write_gate/write_types.dart';
-import 'package:lifeos/features/story/story_area_refresh.dart';
+import 'package:lifeos/core/services/story_writes.dart';
 import 'package:lifeos/features/today/widgets/story_tasks_card.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 
