@@ -17541,6 +17541,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get storyHistoryWords => 'أو اكتب التصحيح';
 
   @override
+  String get storyHistoryValueOther => 'تم حفظ تفصيل آخر';
+
+  @override
   String get storyTasksOpen => 'للإنجاز';
 
   @override
