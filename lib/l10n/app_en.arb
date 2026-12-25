@@ -10649,7 +10649,7 @@
   "healthReadCancelled": "Read cancelled. Nothing of it was kept.",
   "healthForgetTitle": "Forget this source?",
   "healthForgetStays": "Stays: the records you already saved.",
-  "healthForgetGoes": "Goes: the connection, its marks, your choice of types and period, and what was read but not saved.",
+  "healthForgetGoes": "Goes: the connection, its marks, your choice of types and period, and what this screen read but did not save.",
   "healthForgetSystem": "The access you gave in the system can only be taken back in the system settings.",
   "chatEntryFrom": "From {area}",
   "@chatEntryFrom": {

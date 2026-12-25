@@ -19059,7 +19059,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get healthForgetStays => '残るもの：すでに保存した記録。';
 
   @override
-  String get healthForgetGoes => '消えるもの：接続、その印、種類と期間の選択、読み込んだが保存していないもの。';
+  String get healthForgetGoes => '消えるもの：接続、その印、種類と期間の選択、この画面で読み込んだが保存していないもの。';
 
   @override
   String get healthForgetSystem => 'システムで許可したアクセスは、システム設定でのみ取り消せます。';

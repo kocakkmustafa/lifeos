@@ -19913,7 +19913,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get healthForgetGoes =>
-      'Part : la connexion, ses marques, ton choix de types et de période, et ce qui a été lu sans être enregistré.';
+      'Part : la connexion, ses marques, ton choix de types et de période, et ce que cet écran a lu sans l\'enregistrer.';
 
   @override
   String get healthForgetSystem =>

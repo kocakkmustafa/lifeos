@@ -19887,7 +19887,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get healthForgetGoes =>
-      'Znika: połączenie, jego znaczniki, twój wybór rodzajów i okresu oraz to, co odczytano, ale nie zapisano.';
+      'Znika: połączenie, jego znaczniki, twój wybór rodzajów i okresu oraz to, co ten ekran odczytał, ale nie zapisał.';
 
   @override
   String get healthForgetSystem =>

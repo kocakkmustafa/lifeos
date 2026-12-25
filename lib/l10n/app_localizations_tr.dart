@@ -19605,7 +19605,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get healthForgetGoes =>
-      'Gider: bağlantı, kaynağa ait işaretler, tür ve dönem seçimin, okunup kaydedilmeyenler.';
+      'Gider: bağlantı, kaynağa ait işaretler, tür ve dönem seçimin, bu ekranda okunup kaydedilmeyenler.';
 
   @override
   String get healthForgetSystem =>

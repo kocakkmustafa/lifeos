@@ -19645,7 +19645,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get healthForgetGoes =>
-      'Goes: the connection, its marks, your choice of types and period, and what was read but not saved.';
+      'Goes: the connection, its marks, your choice of types and period, and what this screen read but did not save.';
 
   @override
   String get healthForgetSystem =>

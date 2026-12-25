@@ -18851,7 +18851,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get healthForgetStays => '保留：你已保存的记录。';
 
   @override
-  String get healthForgetGoes => '移除：连接、其标记、你对类型和时段的选择，以及已读取但未保存的内容。';
+  String get healthForgetGoes => '移除：连接、其标记、你对类型和时段的选择，以及此页面已读取但未保存的内容。';
 
   @override
   String get healthForgetSystem => '你在系统中授予的权限只能在系统设置中撤回。';
@@ -37973,7 +37973,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get healthForgetStays => '保留：你已保存的记录。';
 
   @override
-  String get healthForgetGoes => '移除：连接、其标记、你对类型和时段的选择，以及已读取但未保存的内容。';
+  String get healthForgetGoes => '移除：连接、其标记、你对类型和时段的选择，以及此页面已读取但未保存的内容。';
 
   @override
   String get healthForgetSystem => '你在系统中授予的权限只能在系统设置中撤回。';

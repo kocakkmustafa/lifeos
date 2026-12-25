@@ -7718,7 +7718,7 @@
   "healthReadCancelled": "Pembacaan dibatalkan. Tidak ada yang disimpan darinya.",
   "healthForgetTitle": "Lupakan sumber ini?",
   "healthForgetStays": "Tetap: catatan yang sudah kamu simpan.",
-  "healthForgetGoes": "Hilang: koneksi, tandanya, pilihan jenis dan periode, serta yang terbaca tetapi belum disimpan.",
+  "healthForgetGoes": "Hilang: koneksi, tandanya, pilihan jenis dan periode, serta yang dibaca layar ini tetapi belum disimpan.",
   "healthForgetSystem": "Akses yang kamu berikan di sistem hanya bisa dicabut di pengaturan sistem.",
   "chatEntryFrom": "Dari {area}",
   "chatEntryHide": "Sembunyikan",

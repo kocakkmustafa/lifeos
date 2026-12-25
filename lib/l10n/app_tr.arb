@@ -7586,7 +7586,7 @@
   "healthReadCancelled": "Okuma iptal edildi. Okunanlardan hiçbir şey kaydedilmedi.",
   "healthForgetTitle": "Bu kaynak unutulsun mu?",
   "healthForgetStays": "Kalır: zaten kaydettiğin kayıtlar.",
-  "healthForgetGoes": "Gider: bağlantı, kaynağa ait işaretler, tür ve dönem seçimin, okunup kaydedilmeyenler.",
+  "healthForgetGoes": "Gider: bağlantı, kaynağa ait işaretler, tür ve dönem seçimin, bu ekranda okunup kaydedilmeyenler.",
   "healthForgetSystem": "Sistemde verdiğin izin yalnız sistem ayarlarından geri alınabilir.",
   "chatEntryFrom": "{area} ekranından",
   "chatEntryHide": "Gizle",

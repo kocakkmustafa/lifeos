@@ -19772,7 +19772,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get healthForgetGoes =>
-      'يذهب: الاتصال وعلاماته واختيارك للأنواع والمدة وما قُرئ ولم يُحفظ.';
+      'يذهب: الاتصال وعلاماته واختيارك للأنواع والمدة وما قرأته هذه الشاشة ولم يُحفظ.';
 
   @override
   String get healthForgetSystem =>

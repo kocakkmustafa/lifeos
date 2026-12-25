@@ -19129,7 +19129,8 @@ class AppLocalizationsKo extends AppLocalizations {
   String get healthForgetStays => '남는 것: 이미 저장한 기록.';
 
   @override
-  String get healthForgetGoes => '사라지는 것: 연결, 그 표시, 종류와 기간 선택, 읽었지만 저장하지 않은 것.';
+  String get healthForgetGoes =>
+      '사라지는 것: 연결, 그 표시, 종류와 기간 선택, 이 화면에서 읽었지만 저장하지 않은 것.';
 
   @override
   String get healthForgetSystem => '시스템에서 준 권한은 시스템 설정에서만 철회할 수 있어요.';

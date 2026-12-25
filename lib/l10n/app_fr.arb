@@ -7718,7 +7718,7 @@
   "healthReadCancelled": "Lecture annulée. Rien n'en a été gardé.",
   "healthForgetTitle": "Oublier cette source ?",
   "healthForgetStays": "Reste : les données que tu as déjà enregistrées.",
-  "healthForgetGoes": "Part : la connexion, ses marques, ton choix de types et de période, et ce qui a été lu sans être enregistré.",
+  "healthForgetGoes": "Part : la connexion, ses marques, ton choix de types et de période, et ce que cet écran a lu sans l'enregistrer.",
   "healthForgetSystem": "L'accès donné dans le système ne peut être retiré que dans les réglages du système.",
   "chatEntryFrom": "Depuis {area}",
   "chatEntryHide": "Masquer",

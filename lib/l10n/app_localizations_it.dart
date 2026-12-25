@@ -19864,7 +19864,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get healthForgetGoes =>
-      'Va via: il collegamento, i suoi segni, la tua scelta di tipi e periodo e ciò che è stato letto ma non salvato.';
+      'Va via: il collegamento, i suoi segni, la tua scelta di tipi e periodo e ciò che questa schermata ha letto ma non salvato.';
 
   @override
   String get healthForgetSystem =>

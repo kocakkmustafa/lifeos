@@ -7718,7 +7718,7 @@
   "healthReadCancelled": "Leitura cancelada. Nada dela foi mantido.",
   "healthForgetTitle": "Esquecer esta fonte?",
   "healthForgetStays": "Fica: os registros que você já salvou.",
-  "healthForgetGoes": "Sai: a conexão, suas marcas, sua escolha de tipos e período e o que foi lido mas não salvo.",
+  "healthForgetGoes": "Sai: a conexão, suas marcas, sua escolha de tipos e período e o que esta tela leu mas não salvou.",
   "healthForgetSystem": "O acesso dado no sistema só pode ser retirado nos ajustes do sistema.",
   "chatEntryFrom": "De {area}",
   "chatEntryHide": "Ocultar",

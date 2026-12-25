@@ -19844,7 +19844,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get healthForgetGoes =>
-      'Geht: die Verbindung, ihre Markierungen, deine Wahl von Arten und Zeitraum und was gelesen, aber nicht gespeichert wurde.';
+      'Geht: die Verbindung, ihre Markierungen, deine Wahl von Arten und Zeitraum und was dieser Bildschirm gelesen, aber nicht gespeichert hat.';
 
   @override
   String get healthForgetSystem =>

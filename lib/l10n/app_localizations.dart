@@ -33864,7 +33864,7 @@ abstract class AppLocalizations {
   /// No description provided for @healthForgetGoes.
   ///
   /// In en, this message translates to:
-  /// **'Goes: the connection, its marks, your choice of types and period, and what was read but not saved.'**
+  /// **'Goes: the connection, its marks, your choice of types and period, and what this screen read but did not save.'**
   String get healthForgetGoes;
 
   /// No description provided for @healthForgetSystem.

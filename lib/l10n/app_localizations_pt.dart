@@ -19790,7 +19790,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get healthForgetGoes =>
-      'Sai: a conexão, suas marcas, sua escolha de tipos e período e o que foi lido mas não salvo.';
+      'Sai: a conexão, suas marcas, sua escolha de tipos e período e o que esta tela leu mas não salvou.';
 
   @override
   String get healthForgetSystem =>
@@ -39890,7 +39890,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get healthForgetGoes =>
-      'Sai: a conexão, suas marcas, sua escolha de tipos e período e o que foi lido mas não salvo.';
+      'Sai: a conexão, suas marcas, sua escolha de tipos e período e o que esta tela leu mas não salvou.';
 
   @override
   String get healthForgetSystem =>

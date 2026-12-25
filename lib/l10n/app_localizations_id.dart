@@ -19747,7 +19747,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get healthForgetGoes =>
-      'Hilang: koneksi, tandanya, pilihan jenis dan periode, serta yang terbaca tetapi belum disimpan.';
+      'Hilang: koneksi, tandanya, pilihan jenis dan periode, serta yang dibaca layar ini tetapi belum disimpan.';
 
   @override
   String get healthForgetSystem =>

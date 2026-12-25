@@ -7718,7 +7718,7 @@
   "healthReadCancelled": "Lettura annullata. Non ne è stato tenuto nulla.",
   "healthForgetTitle": "Dimenticare questa fonte?",
   "healthForgetStays": "Resta: i dati che hai già salvato.",
-  "healthForgetGoes": "Va via: il collegamento, i suoi segni, la tua scelta di tipi e periodo e ciò che è stato letto ma non salvato.",
+  "healthForgetGoes": "Va via: il collegamento, i suoi segni, la tua scelta di tipi e periodo e ciò che questa schermata ha letto ma non salvato.",
   "healthForgetSystem": "L'accesso dato nel sistema si può revocare solo nelle impostazioni di sistema.",
   "chatEntryFrom": "Da {area}",
   "chatEntryHide": "Nascondi",

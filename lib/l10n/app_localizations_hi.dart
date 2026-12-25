@@ -19707,7 +19707,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get healthForgetGoes =>
-      'जाता है: कनेक्शन, उसके निशान, प्रकार और अवधि का आपका चुनाव, और जो पढ़ा गया पर सहेजा नहीं गया।';
+      'जाता है: कनेक्शन, उसके निशान, प्रकार और अवधि का आपका चुनाव, और जो इस स्क्रीन ने पढ़ा पर सहेजा नहीं।';
 
   @override
   String get healthForgetSystem =>

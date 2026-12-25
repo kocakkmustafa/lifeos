@@ -7718,7 +7718,7 @@
   "healthReadCancelled": "読み込みを取り消しました。何も保持していません。",
   "healthForgetTitle": "このソースを削除しますか？",
   "healthForgetStays": "残るもの：すでに保存した記録。",
-  "healthForgetGoes": "消えるもの：接続、その印、種類と期間の選択、読み込んだが保存していないもの。",
+  "healthForgetGoes": "消えるもの：接続、その印、種類と期間の選択、この画面で読み込んだが保存していないもの。",
   "healthForgetSystem": "システムで許可したアクセスは、システム設定でのみ取り消せます。",
   "chatEntryFrom": "{area}から",
   "chatEntryHide": "隠す",

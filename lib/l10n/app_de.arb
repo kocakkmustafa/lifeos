@@ -7718,7 +7718,7 @@
   "healthReadCancelled": "Lesen abgebrochen. Nichts davon wurde behalten.",
   "healthForgetTitle": "Diese Quelle vergessen?",
   "healthForgetStays": "Bleibt: die Einträge, die du schon gespeichert hast.",
-  "healthForgetGoes": "Geht: die Verbindung, ihre Markierungen, deine Wahl von Arten und Zeitraum und was gelesen, aber nicht gespeichert wurde.",
+  "healthForgetGoes": "Geht: die Verbindung, ihre Markierungen, deine Wahl von Arten und Zeitraum und was dieser Bildschirm gelesen, aber nicht gespeichert hat.",
   "healthForgetSystem": "Den Zugriff, den du im System erlaubt hast, kannst du nur in den Systemeinstellungen zurücknehmen.",
   "chatEntryFrom": "Aus dem Bereich {area}",
   "chatEntryHide": "Ausblenden",

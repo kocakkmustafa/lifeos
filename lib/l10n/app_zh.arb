@@ -7718,7 +7718,7 @@
   "healthReadCancelled": "已取消读取。未保留任何内容。",
   "healthForgetTitle": "忘记此来源？",
   "healthForgetStays": "保留：你已保存的记录。",
-  "healthForgetGoes": "移除：连接、其标记、你对类型和时段的选择，以及已读取但未保存的内容。",
+  "healthForgetGoes": "移除：连接、其标记、你对类型和时段的选择，以及此页面已读取但未保存的内容。",
   "healthForgetSystem": "你在系统中授予的权限只能在系统设置中撤回。",
   "chatEntryFrom": "来自{area}",
   "chatEntryHide": "隐藏",
