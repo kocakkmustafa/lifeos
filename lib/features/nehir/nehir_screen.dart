@@ -23,7 +23,11 @@ import 'package:lifeos/shared/design/aurora_glass.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
 class NehirScreen extends ConsumerWidget {
-  const NehirScreen({super.key});
+  const NehirScreen({super.key, this.embedded = false});
+
+  /// L2-224 c: shown as the start screen inside the app shell, whose bar
+  /// is the one bar: no bar of its own.
+  final bool embedded;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -114,24 +118,28 @@ class NehirScreen extends ConsumerWidget {
           ],
         ),
       ),
-      bottomNavigationBar: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(
-            LifeTokens.space4,
-            LifeTokens.space2,
-            LifeTokens.space4,
-            LifeTokens.space2,
-          ),
-          child: LifeGlass(
-            level: GlassLevel.navigation,
-            padding: const EdgeInsets.symmetric(vertical: LifeTokens.space1),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [_AltCubuk(strings: s)],
+      bottomNavigationBar: embedded
+          ? null
+          : SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  LifeTokens.space4,
+                  LifeTokens.space2,
+                  LifeTokens.space4,
+                  LifeTokens.space2,
+                ),
+                child: LifeGlass(
+                  level: GlassLevel.navigation,
+                  padding: const EdgeInsets.symmetric(
+                    vertical: LifeTokens.space1,
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [_AltCubuk(strings: s)],
+                  ),
+                ),
+              ),
             ),
-          ),
-        ),
-      ),
     );
   }
 }

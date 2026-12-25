@@ -38,7 +38,8 @@ class HomeScreen extends ConsumerWidget {
     this.riverBuilder = _dayRiver,
   });
 
-  static Widget _dayRiver(BuildContext context) => const NehirScreen();
+  static Widget _dayRiver(BuildContext context) =>
+      const NehirScreen(embedded: true);
 
   /// L2-152: the strip's switch (off in release). While on and the phone's
   /// health source is offered, the health card stays also for a person the
@@ -77,7 +78,14 @@ class HomeScreen extends ConsumerWidget {
         child: Scaffold(
           body: Column(
             children: [
-              Expanded(child: riverBuilder(context)),
+              // The shell's bar below holds the safe area once.
+              Expanded(
+                child: MediaQuery.removePadding(
+                  context: context,
+                  removeBottom: true,
+                  child: riverBuilder(context),
+                ),
+              ),
               SafeArea(
                 top: false,
                 child: Padding(
