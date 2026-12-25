@@ -61,9 +61,9 @@ void main() {
         .whereType<File>()
         .where((f) => f.path.endsWith('.dart'))
         .where(
-          (f) => f.readAsStringSync().contains('SyncKeyService.deleteAllKeys('),
+          (f) => f.readAsStringSync().contains('SyncKeyService.deleteAllKeys'),
         )
-        .map((f) => f.path.replaceAll(r'\\', '/'))
+        .map((f) => f.path.replaceAll('\\', '/'))
         .toList();
     expect(around, ['lib/core/sync/sync_root_gate.dart']);
   });
