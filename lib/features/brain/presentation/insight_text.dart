@@ -30,9 +30,37 @@ String? canonicalInsightLabel(AppLocalizations l10n, String kind) {
       return l10n.brainMetricEnergy;
     case 'cycle_phase':
       return l10n.brainMetricCyclePhase;
+    case 'anxiety':
+      return l10n.brainMetricAnxiety;
+    case 'height':
+      return l10n.brainMetricHeight;
+    case 'spending':
+      return l10n.brainMetricSpending;
+    case 'calories':
+      return l10n.brainMetricCalories;
     default:
       return null;
   }
+}
+
+/// L2-167: the word for [kind] where the person decides what leaves the
+/// phone. The app's own word first; a name the person gave ([personNamed],
+/// e.g. the name of their routine) stays as given; anything else (a raw id or
+/// a name the app stored in one language) gives null, and such a kind does
+/// not go.
+String? mcpKindWord(
+  AppLocalizations l10n,
+  String kind, {
+  String? storedLabel,
+  bool personNamed = false,
+}) {
+  final word = canonicalInsightLabel(l10n, kind);
+  if (word != null) return word;
+  final name = storedLabel?.trim();
+  if (!personNamed || name == null || name.isEmpty || name == kind) {
+    return null;
+  }
+  return name;
 }
 
 /// Kanonik etiket; yoksa kullanıcının verdiği tür adı (çevrilmez).

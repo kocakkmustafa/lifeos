@@ -1892,6 +1892,21 @@ class AppLocalizationsZh extends AppLocalizations {
   String get brainMetricCyclePhase => '周期阶段';
 
   @override
+  String get brainMetricCalories => '卡路里';
+
+  @override
+  String get brainMetricAnxiety => '焦虑';
+
+  @override
+  String get brainMetricHeight => '身高';
+
+  @override
+  String get brainMetricSpending => '支出';
+
+  @override
+  String get mcpApproveUnnamed => '部分记录在你的语言中没有名称，因此不会被共享。';
+
+  @override
   String get educationPillPomodoro => '番茄钟';
 
   @override
@@ -19486,6 +19501,21 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get brainMetricCyclePhase => '周期阶段';
+
+  @override
+  String get brainMetricCalories => '卡路里';
+
+  @override
+  String get brainMetricAnxiety => '焦虑';
+
+  @override
+  String get brainMetricHeight => '身高';
+
+  @override
+  String get brainMetricSpending => '支出';
+
+  @override
+  String get mcpApproveUnnamed => '部分记录在你的语言中没有名称，因此不会被共享。';
 
   @override
   String get educationPillPomodoro => '番茄钟';

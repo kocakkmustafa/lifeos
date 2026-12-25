@@ -1983,6 +1983,22 @@ class AppLocalizationsEs extends AppLocalizations {
   String get brainMetricCyclePhase => 'Fase del ciclo';
 
   @override
+  String get brainMetricCalories => 'Calorías';
+
+  @override
+  String get brainMetricAnxiety => 'Ansiedad';
+
+  @override
+  String get brainMetricHeight => 'Estatura';
+
+  @override
+  String get brainMetricSpending => 'Gastos';
+
+  @override
+  String get mcpApproveUnnamed =>
+      'Algunos registros no tienen nombre en tu idioma, así que no se comparten.';
+
+  @override
   String get educationPillPomodoro => 'Pomodoro';
 
   @override
@@ -20492,6 +20508,22 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get brainMetricCyclePhase => 'Fase del ciclo';
+
+  @override
+  String get brainMetricCalories => 'Calorías';
+
+  @override
+  String get brainMetricAnxiety => 'Ansiedad';
+
+  @override
+  String get brainMetricHeight => 'Estatura';
+
+  @override
+  String get brainMetricSpending => 'Gastos';
+
+  @override
+  String get mcpApproveUnnamed =>
+      'Algunos registros no tienen nombre en tu idioma, así que no se comparten.';
 
   @override
   String get educationPillPomodoro => 'Pomodoro';

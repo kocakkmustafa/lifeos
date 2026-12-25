@@ -1965,6 +1965,22 @@ class AppLocalizationsTr extends AppLocalizations {
   String get brainMetricCyclePhase => 'Döngü fazı';
 
   @override
+  String get brainMetricCalories => 'Kalori';
+
+  @override
+  String get brainMetricAnxiety => 'Kaygı';
+
+  @override
+  String get brainMetricHeight => 'Boy';
+
+  @override
+  String get brainMetricSpending => 'Harcama';
+
+  @override
+  String get mcpApproveUnnamed =>
+      'Bazı kayıtların senin dilinde bir adı yok, bu yüzden paylaşılmaz.';
+
+  @override
   String get educationPillPomodoro => 'Pomodoro';
 
   @override

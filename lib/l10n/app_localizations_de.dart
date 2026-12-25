@@ -1984,6 +1984,22 @@ class AppLocalizationsDe extends AppLocalizations {
   String get brainMetricCyclePhase => 'Zyklusphase';
 
   @override
+  String get brainMetricCalories => 'Kalorien';
+
+  @override
+  String get brainMetricAnxiety => 'Angst';
+
+  @override
+  String get brainMetricHeight => 'Größe';
+
+  @override
+  String get brainMetricSpending => 'Ausgaben';
+
+  @override
+  String get mcpApproveUnnamed =>
+      'Manche Einträge haben keinen Namen in deiner Sprache und werden daher nicht geteilt.';
+
+  @override
   String get educationPillPomodoro => 'Pomodoro';
 
   @override

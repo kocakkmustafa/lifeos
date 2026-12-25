@@ -26,6 +26,16 @@ Cell _cell(String id, String kind, Map<String, Object?> data) => Cell(
   data: data,
 );
 
+/// The word of every kind these tests use (a kind without one does not go).
+const _words = {
+  'sleep': 'Sleep',
+  'workout': 'Workout',
+  'steps': 'Steps',
+  'heart_rate': 'Heart rate',
+  'mood': 'Mood',
+  'spend': 'Spend',
+};
+
 Map<String, Object?> _snap({
   Set<String> excluded = const {},
   int period = 90,
@@ -45,7 +55,7 @@ Map<String, Object?> _snap({
     'heart_rate': LifeDomain.health,
     'mood': LifeDomain.life,
   },
-  labels: const {},
+  labels: _words,
   insights: const [],
   now: _now,
   periodDays: period,
@@ -152,7 +162,7 @@ void main() {
         'sleep': {LifeDomain.health, LifeDomain.life},
         'mood': {LifeDomain.life},
       },
-      labels: const {},
+      labels: _words,
       insights: const [],
       now: _now,
     );
@@ -196,6 +206,7 @@ void main() {
         now: _now,
         periodDays: 7,
         excludedKinds: const {},
+        words: _words,
         insightsOf: (series) async {
           seen.add(series);
           return const [
@@ -235,6 +246,7 @@ void main() {
       now: _now,
       periodDays: 7,
       excludedKinds: const {},
+      words: _words,
       insightsOf: (_) async {
         asked = true;
         return const [];
