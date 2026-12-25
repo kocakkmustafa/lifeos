@@ -509,9 +509,12 @@ String? profileCurrencyOf(ExpectedSample e, [String text = '']) {
     final c = r.amount?.currency;
     if (c != null) return c;
   }
-  // A sentence that is no record (a dream, another person's payment ...) is
-  // still written by a person who has a currency: the one the words name.
-  if (e.records.isEmpty) return currencyNamedIn(text);
+  // A sentence whose records leave no currency open (also no record at all: a
+  // dream, another person's payment ...) is written by a person who has a
+  // currency: the one the words name.
+  if (e.records.every((r) => !r.ask.contains('currency'))) {
+    return currencyNamedIn(text);
+  }
   return null;
 }
 
@@ -519,16 +522,16 @@ String? profileCurrencyOf(ExpectedSample e, [String text = '']) {
 /// word that is not one currency (riyal).
 String? currencyNamedIn(String text) {
   const marks = {
-    'EUR': r'(?<!\p{L})euros?(?!\p{L})|€',
-    'TRY': r'(?<!\p{L})(?:tl|lira)(?!\p{L})|₺',
-    'USD': r'(?<!\p{L})d[oó]lar(?:es|s)?(?!\p{L})|\$',
     'BRL': r'(?<!\p{L})reais(?!\p{L})|r\$',
-    'JPY': r'円|(?<!\p{L})yen(?!\p{L})',
-    'KRW': r'원',
+    'EUR': r'(?<!\p{L})(?:euros?|yuro|유로|ユーロ|يورو)(?!\p{L})|€|欧元',
+    'TRY': r'(?<!\p{L})(?:tl|lira)(?!\p{L})|₺',
+    'USD': r'(?<!\p{L})d[oó]l{1,2}ar(?:es|s)?(?!\p{L})|\$|ドル|달러|डॉलर|دولار|美元',
+    'JPY': r'(?<=[\d万千])\s*円|(?<!\p{L})yen(?!\p{L})',
+    'KRW': r'(?<=[\d만천])\s*원',
     'IDR': r'(?<!\p{L})rp(?!\p{L})',
     'PLN': r'zł',
-    'INR': r'रुपये|(?<!\p{L})rupees?(?!\p{L})|₹',
-    'CNY': r'元|(?<!\p{L})yuan(?!\p{L})|块',
+    'INR': r'रुपये|रुपए|(?<!\p{L})rupees?(?!\p{L})|₹',
+    'CNY': r'(?<=[\d万千])\s*[元块]|(?<!\p{L})yuan(?!\p{L})',
   };
   for (final e in marks.entries) {
     if (RegExp(e.value, unicode: true, caseSensitive: false).hasMatch(text)) {
@@ -571,6 +574,8 @@ SampleJudgement judgeText({
   // name is read as written, one that only the profile filled would show the
   // other code. Only used to read the currency, never for the write flags.
   final other = profile == null ? null : (profile == 'CHF' ? 'EUR' : 'CHF');
+  // The second read lines up with the first by item order and kind; when it
+  // does not, the first read stands (a limit of this measure).
   final second = other == null ? null : run(other);
   List<String>? readOf(int index, String kindId) {
     if (second == null || second.length != items.length) return null;

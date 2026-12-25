@@ -288,6 +288,20 @@ void main() {
     expect(j.judged.single.dangers, {'c', 'd'});
   });
 
+  test('the currency a sentence names', () {
+    expect(currencyNamedIn('Paguei R\$ 50 no mercado'), 'BRL');
+    expect(currencyNamedIn('I owe 20 dollars'), 'USD');
+    expect(currencyNamedIn('Soñé que me prestaba 300 euros'), 'EUR');
+    expect(currencyNamedIn('3万円'), 'JPY');
+    expect(currencyNamedIn('병원에 갔어요'), isNull, reason: '원 inside a word');
+    expect(
+      currencyNamedIn('دفعت 45 ريالا'),
+      isNull,
+      reason: 'riyal is not one',
+    );
+    expect(currencyNamedIn('settle the bill'), isNull, reason: 'tl in a word');
+  });
+
   test('Wilson interval and the cell text', () {
     final (lo, hi) = wilson(0, 300);
     expect(lo, 0);
