@@ -33,9 +33,16 @@ class EncryptedSyncRowException implements Exception {
 /// strictly advancing numbers, the caller cannot know that the pull is
 /// complete.
 class EncryptedSyncPageException implements Exception {
-  const EncryptedSyncPageException(this.message);
+  const EncryptedSyncPageException(
+    this.message, {
+    this.refusal = SyncRefusal.tryAgain,
+  });
 
   final String message;
+
+  /// L2-127: [SyncRefusal.notYours] when the server gave a row of another
+  /// account; the pull stops and applies nothing of that page.
+  final SyncRefusal refusal;
 
   @override
   String toString() => 'EncryptedSyncPageException: $message';
@@ -528,6 +535,7 @@ class EncryptedSyncRepository {
         if (row['user_id'] != userId) {
           throw const EncryptedSyncPageException(
             'unexpected encrypted sync row owner',
+            refusal: SyncRefusal.notYours,
           );
         }
         final id = row['id'];

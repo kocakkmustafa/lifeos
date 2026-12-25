@@ -1,0 +1,241 @@
+{
+  "about": "Encrypted sync rows as the app writes them (L2-127). Key bytes: (3 * i + 1) % 256 for i in 0..31, a counter, not a secret. Read by Dart and Rust.",
+  "examples": [
+    {
+      "name": "tracker",
+      "row": {
+        "id": "tracker-fixture-1",
+        "user_id": "user-fixture-a",
+        "record_type": "tracker",
+        "schema_version": 1,
+        "key_version": 1,
+        "nonce_b64": "sayGkscka2AfDtna",
+        "ciphertext_b64": "kpLDI2nXfl53eB9mulJt3dx4HXE+tO3TJAfGIR9t1wnnzC8ThgmKTDDJ1r1Cj5RfPp4u8E2dn3Dq54qjyxNga3joIff3ldDvk+DalB9rSXxEBUwlkKiPbfemHSYRJysthxefpbCDRPt7aRiupqP9lLztbWEL0SyyiWILT0IgglMWflYrjTbiySPjBV3S+ekMDOafGTGZHQ4ZpzHrG/yFRQ3MsgVEsHMOIBU7LFiQVH7qYP22pko/qwBf1XbqVPjgUiv8FJCv29DUiOZBglPFEiAUuSWi9ET9ZrwaKr08rau5JRnOL744rL4HPEZa9IdTS07RUkTIh65qCDYutv9LJKoDmw7kqPZFmdbYL7f5BAanvf05L4lqGgLk3hRmcRM/mICw",
+        "content_hash": "71c19074404607701205742504c9947bdc0b807200e15050e6ebc3936339ed53",
+        "device_id": "device-fixture-a",
+        "updated_at": "2026-09-13T08:30:00.000Z"
+      },
+      "aad": "user-fixture-a|tracker|tracker-fixture-1|1|1|2026-09-13T08:30:00.000Z",
+      "payload": {
+        "id": "tracker-fixture-1",
+        "title": "Migraine",
+        "icon": "58223",
+        "colorHex": "#AA3355",
+        "sortOrder": 2,
+        "isArchived": false,
+        "valueType": "scale",
+        "unit": "pain",
+        "scaleMin": 0.0,
+        "scaleMax": 10.0,
+        "deviceId": "device-fixture-a",
+        "createdAtEpochMs": 1789281000000,
+        "updatedAtEpochMs": 1789288200000
+      },
+      "refusal": null,
+      "unknown": {}
+    },
+    {
+      "name": "entry",
+      "row": {
+        "id": "entry-fixture-1",
+        "user_id": "user-fixture-a",
+        "record_type": "entry",
+        "schema_version": 1,
+        "key_version": 1,
+        "nonce_b64": "63/gE4B6xIEe8OOR",
+        "ciphertext_b64": "pncKOU8gQiFj3zZzRUs1HDzBMvhdVKqZ+jVlCstsklkYyTJMCnKUoHMdlLUXwY4zrFpXE+OcSHAF3VkTx3/OMRCyqXExPBK9Zn/Hh19XlSViLRb8bzmVblG4xnHKh8d+v1T/RFKDLYitgJ1OvSk+UP5TA0wz/GYLayVqSH8WjowLB1s+qyqzHzxpxDEcRbbEKkRS/fpr37Y5ir62aYnBBLcY4oMibCvt076M1394XGfaY1tx3OpM8fPe/SqkOI75DJllOV2KhlvtgjQ+b55YpQPdNBneiJZPEBcg45m62otwQcJ/qh7XMUiIgrUJ7AbkWBPOQd57xdFud7tOanrAev2whg1kNxMOuXT8xjsQIXX/6M+e4v0IULMRMOLXlDP3V5dulHCsMjwsKAWmDXa1oEIJbU4lWccyhcqnVaq9SuSy7O58qdl1JY03GfXx2e0YSC7UieyhTxtz1lAxABvJe2d+6sRJiWkNRfE/1TgRAYy2VSiPigy8Dwp0YPMsrCJbgpG5dIhJbQGrw4IoXXrBWU3usj8/Owc=",
+        "content_hash": "a6f29fabc001c76da5f6d16fbbc406ac2438c6ec10b43c38871d0670e5c0b537",
+        "device_id": "device-fixture-a",
+        "updated_at": "2026-09-13T08:30:00.000Z"
+      },
+      "aad": "user-fixture-a|entry|entry-fixture-1|1|1|2026-09-13T08:30:00.000Z",
+      "payload": {
+        "id": "entry-fixture-1",
+        "trackerId": "tracker-fixture-1",
+        "occurredAtEpochMs": 1789284600000,
+        "entryDateEpochMs": 1789284600000,
+        "valueNum": 4.5,
+        "valueBool": true,
+        "valueText": "Grün, ılık",
+        "note": "Migraine after lunch | \"quoted\"",
+        "meta": {
+          "source": "manual",
+          "tags": [
+            "head",
+            "lunch"
+          ]
+        },
+        "createdAtEpochMs": 1789284600000,
+        "updatedAtEpochMs": 1789288200000,
+        "deviceId": "device-fixture-a",
+        "isDeleted": false
+      },
+      "refusal": null,
+      "unknown": {}
+    },
+    {
+      "name": "entry with a field this app does not know",
+      "row": {
+        "id": "entry-fixture-2",
+        "user_id": "user-fixture-a",
+        "record_type": "entry",
+        "schema_version": 1,
+        "key_version": 1,
+        "nonce_b64": "JKb8rQPX5lLA4sIw",
+        "ciphertext_b64": "vZcrU+jexHewYVotcRrsPHwTPw4Wwsy2rVot0UOe+4srzZ9DjAyA4PhQPyMpxds0kf65ehewe4p+FEYh6Bsf24u+IYr6yzTC8KirjGmi5INStMMDY2gGtojgLGLhaqJnzk3I6rR8N+SynjWtbdQJ+RVGRk7iWV6+Ku0NInXmvbvLXXGmtS46NMoDzQiS6mKW6uzL0ZYft1TeOzsMD/QPrR9GlllL/07K4QKIRuT79KGvpGvEk1pjvqeT9tivZ6mtPEOTuLTFsSjysCdRw/1NajpGdU58W2mGomeD2GRQ8ZKDnmVon5NW5gmU9aJpuTMwn+s9BDBJezPjDa7lAC4o7iWoQKw5Nhyh1yt4BEV7Cg6FjLjwSAi9MyeizpXN3tHrHbc6YquEEeQ5ewyhQ+q6IQ36sWhlHRjb+zKaDC6RPxZN6wishEMywS4g6PnRMBwjTddM2l4ARpzyhhe1O4Q8zYxX1o+XW+952J3XAumcexkJ7eqY5TbIJtlPosbOWTzgk8aUeqqr4BFBNCordhW4SEIrEiU4qSHIGNUVDErzAbmkO7wUFfxQvig2/PqLMb2q3wTtQzCHno9tGQ+d8DPgdHKzD4CgZmFK",
+        "content_hash": "5e333c36230a6d81ff070b7b862fab0a87446ce391d653e64c067611245f2089",
+        "device_id": "device-fixture-a",
+        "updated_at": "2026-09-13T08:30:00.000Z"
+      },
+      "aad": "user-fixture-a|entry|entry-fixture-2|1|1|2026-09-13T08:30:00.000Z",
+      "payload": {
+        "id": "entry-fixture-2",
+        "trackerId": "tracker-fixture-1",
+        "occurredAtEpochMs": 1789284600000,
+        "entryDateEpochMs": 1789284600000,
+        "valueNum": 4.5,
+        "valueBool": true,
+        "valueText": "Grün, ılık",
+        "note": "Migraine after lunch | \"quoted\"",
+        "meta": {
+          "source": "manual",
+          "tags": [
+            "head",
+            "lunch"
+          ]
+        },
+        "createdAtEpochMs": 1789284600000,
+        "updatedAtEpochMs": 1789288200000,
+        "deviceId": "device-fixture-a",
+        "isDeleted": false,
+        "mood": {
+          "word": "calm",
+          "scale": 2
+        },
+        "zz_later": null
+      },
+      "refusal": null,
+      "unknown": {
+        "mood": {
+          "word": "calm",
+          "scale": 2
+        },
+        "zz_later": null
+      }
+    },
+    {
+      "name": "plan",
+      "row": {
+        "id": "plan-fixture-1",
+        "user_id": "user-fixture-a",
+        "record_type": "plan",
+        "schema_version": 1,
+        "key_version": 1,
+        "nonce_b64": "UiJjJPBIjRFtZgSc",
+        "ciphertext_b64": "Zl0Ruqb5HaIqduQjombs3QGygrADEZ7UM0xJt2BIlK8gJiUZVzwWFI7vKzCm+AgrjqBeTbVfLvxfYB4ThsSadmGIDPwPhooThlYaao2hWh69dItj+edPTo/WcnsIzHoW8U1X0J118PRF81pFQqG6kg6aV6tpwGRW4nrpjXhuF1ouWXcmgkoMBcrcv1IWTV8xj/iWhYnnqwxJG63XW3Ly3rGTOCwZCp+nY7J7SaqyUyKIM+T1YeToWgS8g+FO0rF32jmNZPUk/Zdy7oLgYiaC1zQzXc4qgDRQwyqEOjDGLyC6NOR+",
+        "content_hash": "fd51b7f0d5aa0b01579485c38ff9dfcf326843f054a2c0f629ff5716855ae3eb",
+        "device_id": "device-fixture-a",
+        "updated_at": "2026-09-13T08:30:00.000Z"
+      },
+      "aad": "user-fixture-a|plan|plan-fixture-1|1|1|2026-09-13T08:30:00.000Z",
+      "payload": {
+        "id": "plan-fixture-1",
+        "trackerId": "tracker-fixture-1",
+        "cadence": "weekly",
+        "title": "Walk",
+        "body": "Twice, 20 minutes",
+        "deviceId": "device-fixture-a",
+        "createdAtEpochMs": 1789281000000,
+        "updatedAtEpochMs": 1789288200000
+      },
+      "refusal": null,
+      "unknown": {}
+    },
+    {
+      "name": "tombstone",
+      "row": {
+        "id": "entry-fixture-9",
+        "user_id": "user-fixture-a",
+        "record_type": "tombstone",
+        "schema_version": 1,
+        "key_version": 1,
+        "nonce_b64": "PL/VrD7CHYeiLoDR",
+        "ciphertext_b64": "YqmKhTy8ezVfTx3+ZIWVKolQ+aHHuRPh1idy08jXFMDqKygVNcK4iyWSELa8TrGO4whdzppY8R2pt+2RV2cPQpRQbKAfnoQjoMjG8HenC8BC0+w+c7vnOZzO4TWHoW9qAk5Hns2m6dpjr0UpLQBznU5Xw1g4ogdGuRNwpA==",
+        "content_hash": "3f4d5a5237965e560d5e169f487f83ea3943f089fbf7b8e48dfc772ab39e255a",
+        "device_id": "device-fixture-a",
+        "updated_at": "2026-09-13T08:30:00.000Z",
+        "deleted_at": "2026-09-13T08:30:00.000Z"
+      },
+      "aad": "user-fixture-a|tombstone|entry-fixture-9|1|1|2026-09-13T08:30:00.000Z",
+      "payload": {
+        "id": "entry-fixture-9",
+        "entityType": "entry",
+        "deletedAtEpochMs": 1789288200000,
+        "deviceId": "device-fixture-a"
+      },
+      "refusal": null,
+      "unknown": {}
+    },
+    {
+      "name": "entry of a newer format",
+      "row": {
+        "id": "entry-fixture-3",
+        "user_id": "user-fixture-a",
+        "record_type": "entry",
+        "schema_version": 2,
+        "key_version": 1,
+        "nonce_b64": "KShsO7QCVKOKGQLg",
+        "ciphertext_b64": "vxi5vPuP1JVAhszjVSnOxf3N6KCNp3ipbXHZMaj2EFoEZ4oVX/Y2FHN24es4pBd+N3+CG1mH5VlwbvjUFbVNteAI82sJsyopW2ITEeFgEUpwjyfGpWI2JM+bknTMgX3qlkwmLw960l+jY8VC9bb956PuDIhNgBa3LfcXwsF3Y8DXcK4LGFUyCxa2cYboA7gVTinA1jXbbBbTMZmF6yb8zBHZhApj1VdOIIRWmkm2gkjJjP1uSi7j3Qekt7mbrLUGAUa21snQ0E/NscqyYQBhKqtciVRwzZuQEAlljakXNyw0yJRjJt46ZxpLJm4/19jpdaePLL/4NXRPNDJWp49cngzSMGz0CduvdezDmx6aSFA9y8aQO8VvKVtCPzL0BiZuf+KGrxi3c32cJwZIw6ZP73QmpLo04fdYtxf+zVOcXAoqXcIlMDJK/UGHk3SIzJcI6sNI03TqiSbuYBmTIt0Y71Sbf1pD0BF8AOEUC63EVdmIJmhFoPlU0xYCmz2/kHijwfJlDOCDbTfEc/Sqyk0xzynVFr++Lh8=",
+        "content_hash": "da40ec8ec8462cb5fc3cb4dc0ce12a2423e8e193bdfc288da3d56198d3224867",
+        "device_id": "device-fixture-a",
+        "updated_at": "2026-09-13T08:30:00.000Z"
+      },
+      "aad": "user-fixture-a|entry|entry-fixture-3|2|1|2026-09-13T08:30:00.000Z",
+      "payload": {
+        "id": "entry-fixture-3",
+        "trackerId": "tracker-fixture-1",
+        "occurredAtEpochMs": 1789284600000,
+        "entryDateEpochMs": 1789284600000,
+        "valueNum": 4.5,
+        "valueBool": true,
+        "valueText": "Grün, ılık",
+        "note": "Migraine after lunch | \"quoted\"",
+        "meta": {
+          "source": "manual",
+          "tags": [
+            "head",
+            "lunch"
+          ]
+        },
+        "createdAtEpochMs": 1789284600000,
+        "updatedAtEpochMs": 1789288200000,
+        "deviceId": "device-fixture-a",
+        "isDeleted": false
+      },
+      "refusal": "updateApp",
+      "unknown": null
+    },
+    {
+      "name": "kind this app does not know",
+      "row": {
+        "id": "journal-fixture-1",
+        "user_id": "user-fixture-a",
+        "record_type": "journal",
+        "schema_version": 1,
+        "key_version": 1,
+        "nonce_b64": "PJhKLny8BLkWt+1v",
+        "ciphertext_b64": "ENVyExziefE4GwupFBDxx3CnWkBi2VBDoQx0S6GewvNJ+cXvj3FlgxnnnXnOvidDkaLXL2Xx5Enci/8912g=",
+        "content_hash": "61d97a643b95495d01281dae4a86bb8e23c8fccb12c13c93f4d37f3871115549",
+        "device_id": "device-fixture-a",
+        "updated_at": "2026-09-13T08:30:00.000Z"
+      },
+      "aad": "user-fixture-a|journal|journal-fixture-1|1|1|2026-09-13T08:30:00.000Z",
+      "payload": {
+        "id": "journal-fixture-1",
+        "text": "Later kind"
+      },
+      "refusal": "updateApp",
+      "unknown": null
+    }
+  ]
+}

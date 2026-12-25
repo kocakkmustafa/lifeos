@@ -32,7 +32,12 @@ void main() {
     );
   }
 
-  const payload = <String, dynamic>{'valueNum': 42.5, 'note': 'kahve'};
+  // A payload names its own record (L2-127: another id is refused).
+  const payload = <String, dynamic>{
+    'id': 'entry-1',
+    'valueNum': 42.5,
+    'note': 'kahve',
+  };
 
   group('EncryptedSyncRepository paged pulls', () {
     late SupabaseClient client;
@@ -50,7 +55,7 @@ void main() {
       DateTime? updatedAt,
       int keyVersion = 1,
     }) => EncryptedSyncRowCodec.toRow(
-      payload: <String, dynamic>{'valueNum': index},
+      payload: <String, dynamic>{'id': idAt(index), 'valueNum': index},
       key: key,
       context: ctx(
         id: idAt(index),
