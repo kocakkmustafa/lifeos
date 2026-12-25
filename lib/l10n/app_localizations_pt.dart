@@ -17183,6 +17183,18 @@ class AppLocalizationsPt extends AppLocalizations {
   String get stripKindMeasure => 'Medição';
 
   @override
+  String get stripKindPerson => 'Pessoa';
+
+  @override
+  String get stripFieldPersonName => 'Nome';
+
+  @override
+  String get stripFieldPersonCard => 'Qual pessoa?';
+
+  @override
+  String get stripPersonNew => 'Uma nova pessoa';
+
+  @override
   String get stripFieldAmount => 'Valor';
 
   @override
@@ -37398,6 +37410,18 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get stripKindMeasure => 'Medição';
+
+  @override
+  String get stripKindPerson => 'Pessoa';
+
+  @override
+  String get stripFieldPersonName => 'Nome';
+
+  @override
+  String get stripFieldPersonCard => 'Qual pessoa?';
+
+  @override
+  String get stripPersonNew => 'Uma nova pessoa';
 
   @override
   String get stripFieldAmount => 'Valor';

@@ -17130,6 +17130,18 @@ class AppLocalizationsId extends AppLocalizations {
   String get stripKindMeasure => 'Pengukuran';
 
   @override
+  String get stripKindPerson => 'Orang';
+
+  @override
+  String get stripFieldPersonName => 'Nama';
+
+  @override
+  String get stripFieldPersonCard => 'Orang yang mana?';
+
+  @override
+  String get stripPersonNew => 'Orang baru';
+
+  @override
   String get stripFieldAmount => 'Jumlah';
 
   @override

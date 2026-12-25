@@ -17243,6 +17243,18 @@ class AppLocalizationsIt extends AppLocalizations {
   String get stripKindMeasure => 'Misurazione';
 
   @override
+  String get stripKindPerson => 'Persona';
+
+  @override
+  String get stripFieldPersonName => 'Nome';
+
+  @override
+  String get stripFieldPersonCard => 'Quale persona?';
+
+  @override
+  String get stripPersonNew => 'Una nuova persona';
+
+  @override
   String get stripFieldAmount => 'Importo';
 
   @override

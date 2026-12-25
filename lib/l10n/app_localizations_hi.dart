@@ -17099,6 +17099,18 @@ class AppLocalizationsHi extends AppLocalizations {
   String get stripKindMeasure => 'माप';
 
   @override
+  String get stripKindPerson => 'व्यक्ति';
+
+  @override
+  String get stripFieldPersonName => 'नाम';
+
+  @override
+  String get stripFieldPersonCard => 'कौन-सा व्यक्ति?';
+
+  @override
+  String get stripPersonNew => 'एक नया व्यक्ति';
+
+  @override
   String get stripFieldAmount => 'राशि';
 
   @override
