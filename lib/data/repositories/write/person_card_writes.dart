@@ -63,12 +63,12 @@ typedef PersonCardsWrite =
     Future<void> Function(String scope, List<Map<String, Object?>> cards);
 
 Box<dynamic> _mainBox() {
-  if (!Hive.isBoxOpen(PeopleCardKeys.boxName)) {
-    throw PersonCardRefused(
+  if (!Hive.isBoxOpen('lifeos')) {
+    throw const PersonCardRefused(
       'People cards: storage is not open, nothing written.',
     );
   }
-  return Hive.box<dynamic>(PeopleCardKeys.boxName);
+  return Hive.box<dynamic>('lifeos');
 }
 
 Map<String, Object?> _plain(Map raw) => {
@@ -85,9 +85,9 @@ Object? _plainValue(Object? v) => switch (v) {
 /// An entry that is no card refuses the read: a write built on it would
 /// drop that entry.
 List<Map<String, Object?>> _storeRead(String scope) {
-  if (!Hive.isBoxOpen(PeopleCardKeys.boxName)) return [];
+  if (!Hive.isBoxOpen('lifeos')) return [];
   if (PeopleCardKeys.unreadable(_mainBox(), scope)) {
-    throw PersonCardRefused(
+    throw const PersonCardRefused(
       'People cards unreadable; nothing read or written.',
     );
   }
@@ -175,7 +175,7 @@ class PersonCardHiveExecutor implements StoreExecutor {
       final i = all.indexWhere((c) => c['id'] == id);
       if (expected != null &&
           (i < 0 || jsonEncode(all[i]) != jsonEncode(expected))) {
-        throw PersonCardRefused(
+        throw const PersonCardRefused(
           'People card changed or removed; nothing written.',
         );
       }
