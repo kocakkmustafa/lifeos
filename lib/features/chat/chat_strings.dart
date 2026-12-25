@@ -278,11 +278,13 @@ class ChatStrings {
     return '${kindName(w.kind)}: ${w.label}$d$t';
   }
 
-  /// Number in the format of the app language (thousands and decimal mark).
-  String _n(double v) => lifeDecimal(v, locale: l.localeName);
+  /// A number the person told (a goal target): every digit, in the signs of
+  /// the app language, never rounded.
+  String _n(double v) => lifeExact(v, locale: l.localeName);
 
-  /// The same, for the money rows of the chat.
-  String number(double v) => _n(v);
+  /// Money rows of the chat: the money form (two decimals at most) in the
+  /// number format of the app language.
+  String number(double v) => lifeDecimal(v, locale: l.localeName);
   String editChoose(List<ChatWrite> list, EditOp op) {
     final items = [
       for (var i = 0; i < list.length; i++) '${i + 1}) ${editWrite(list[i])}',

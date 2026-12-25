@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/intl.dart';
 import 'package:lifeos/features/chat/chat_strings.dart';
+import 'package:lifeos/features/chat/local_life_intent.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/life_format.dart';
 import 'package:lifeos/shared/design/life_units.dart';
@@ -35,6 +36,17 @@ void main() {
     expect(lifePercent(0), '0%');
     expect(lifeGrouped(2500), '2,500');
     expect(lifeGrouped(-2500), '−2,500');
+  });
+
+  test('chat: a told goal target keeps every digit, money keeps its form', () {
+    GoalCandidate g(double v) =>
+        GoalCandidate(title: 'x', target: v, unit: 'ml', raw: '');
+    expect(ChatStrings(en).goalRow(g(0.005)), contains('0.005 ml'));
+    expect(ChatStrings(tr).goalRow(g(0.005)), contains('0,005 ml'));
+    expect(ChatStrings(tr).goalRow(g(12500)), contains('12.500 ml'));
+    expect(ChatStrings(en).goalRow(g(1234.5)), contains('1,234.5 ml'));
+    expect(ChatStrings(en).number(12430.456), '12,430.46');
+    expect(ChatStrings(tr).number(12430), '12.430');
   });
 
   test('percent sign and thousands mark follow the language', () {
