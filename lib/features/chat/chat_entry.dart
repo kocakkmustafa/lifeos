@@ -79,7 +79,8 @@ List<ChatEntryRequest>? debugChatEntries;
 /// 1. the context: the request's area while [contextOn], else none;
 /// 2. a voice request asks the chat's microphone (taken once, only while the
 ///    chat is visible and the app unlocked);
-/// 3. an open chat keeps its route, draft and microphone; else in-app
+/// 3. an open chat keeps its draft and microphone: an outside way changes no
+///    route, a link on a screen above it goes back to it; else in-app
 ///    `push('/chat')`, from outside `go('/today')` then `push('/chat')`.
 void openChatEntry(
   ProviderContainer container,
@@ -100,9 +101,24 @@ void openChatEntry(
   if (request.voice) {
     container.read(voiceCaptureRequestProvider.notifier).request();
   }
-  if (chatPageOpenCount.value > 0) return;
+  if (chatPageOpenCount.value > 0) {
+    // An outside way keeps the open chat as it is, also under another screen
+    // (LIFE-UI-09c). A link on a screen above the open chat goes back to it
+    // instead of opening a second one.
+    if (!launch) _backToChat(router);
+    return;
+  }
   if (launch) router.go('/today');
   unawaited(router.push<void>('/chat'));
+}
+
+void _backToChat(GoRouter router) {
+  for (var i = 0; i < 20; i++) {
+    final matches = router.routerDelegate.currentConfiguration.matches;
+    if (matches.isEmpty || matches.last.matchedLocation == '/chat') return;
+    if (!router.canPop()) return;
+    router.pop();
+  }
 }
 
 /// The opener the router binds into [ChatEntryPort]: the one action with the

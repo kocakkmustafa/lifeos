@@ -377,10 +377,16 @@ void _listenSharedCapture(ProviderContainer container) {
 /// (`lifeos://capture?voice=1`): sohbet açılır, mikrofon başlar; kendiliğinden
 /// kayıt yok.
 void _listenQuickCapture(ProviderContainer container) {
+  // L2-086: the one way into the chat asks the microphone itself.
   void handle(Uri? uri) => handleQuickCaptureLink(
     container,
     uri,
-    openChat: () => _openChat(container, ChatEntryOrigin.tell),
+    openEntry: (request) => openChatForLaunch(
+      router,
+      container: container,
+      origin: request.origin,
+      voice: request.voice,
+    ),
   );
 
   try {

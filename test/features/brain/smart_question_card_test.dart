@@ -23,6 +23,7 @@ import 'package:lifeos/features/brain/presentation/brain_insights_screen.dart';
 import 'package:lifeos/features/brain/presentation/smart_question_card.dart';
 import 'package:lifeos/features/brain/presentation/insight_text.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/shared/chat_entry/chat_entry_request.dart';
 import 'package:lifeos/shared/design/app_theme.dart';
 
 import '../../support/stable_text_contrast_guideline.dart';
@@ -465,6 +466,46 @@ void main() {
     await t.tap(find.byKey(const ValueKey('smart-question-answer')));
     await _settle(t);
     expect(find.text('chat-page'), findsOneWidget);
+  });
+
+  testWidgets('L2-086: the answer goes through the one way into the chat', (
+    t,
+  ) async {
+    final seen = <ChatEntryRequest>[];
+    ChatEntryPort.bind((_, request) => seen.add(request));
+    addTearDown(ChatEntryPort.unbind);
+    final ledger = _Ledger();
+    final router = GoRouter(
+      routes: [
+        GoRoute(
+          path: '/',
+          builder: (_, _) => const Scaffold(body: SmartQuestionCard()),
+        ),
+      ],
+    );
+    SharedPreferences.setMockInitialValues({});
+    await t.pumpWidget(
+      ProviderScope(
+        overrides: [
+          brainCrossMetricInsightsProvider.overrideWith(
+            (_) async => shiftWater,
+          ),
+          smartQuestionNowProvider.overrideWithValue(() => _now),
+          smartQuestionAskedLoaderProvider.overrideWithValue(ledger.load),
+          smartQuestionAskedRecorderProvider.overrideWithValue(ledger.record),
+        ],
+        child: MaterialApp.router(
+          routerConfig: router,
+          locale: const Locale('tr'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+        ),
+      ),
+    );
+    await _settle(t);
+    await t.tap(find.byKey(const ValueKey('smart-question-answer')));
+    await _settle(t);
+    expect(seen, [const ChatEntryRequest(origin: ChatEntryOrigin.question)]);
   });
 
   testWidgets('iki ölçümde de soru olsa tek balon', (t) async {

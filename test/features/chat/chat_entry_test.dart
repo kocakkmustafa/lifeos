@@ -19,6 +19,13 @@ import 'package:lifeos/features/finance/providers/finance_planning_providers.dar
 import 'package:lifeos/features/health/integrations/health_platform_service.dart';
 import 'package:lifeos/features/health/integrations/health_sync_provider.dart';
 import 'package:lifeos/features/today/domain/quick_capture_launch.dart';
+import 'package:lifeos/features/assets/screens/asset_form_screen.dart';
+import 'package:lifeos/features/education/screens/courses_screen.dart';
+import 'package:lifeos/features/finance/screens/finance_quick_entry_screen.dart';
+import 'package:lifeos/features/log_edit/log_edit_screen.dart';
+import 'package:lifeos/features/routines/routine_detail_screen.dart';
+import 'package:lifeos/features/today/domain/shared_capture_inbox.dart';
+import 'package:lifeos/features/today/today_screen.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/app_theme.dart';
 import 'package:lifeos/shared/design/tokens.dart' show LifeDomain;
@@ -243,11 +250,16 @@ void main() {
         expect(find.text(name), findsOneWidget);
         // Only shown: nothing went into the input.
         expect(t.widget<TextField>(_input).controller!.text, isEmpty);
-        // Hide closes the line; the chat stays.
+        // Hide closes the line; the chat stays with what was typed.
+        await t.enterText(_input, 'half');
+        final page = t.state(find.byType(ChatPage));
         await t.tap(find.byKey(const ValueKey('chat-entry-bar-close')));
         await _settle(t);
         expect(_bar, findsNothing);
         expect(_input, findsOneWidget);
+        expect(t.widget<TextField>(_input).controller!.text, 'half');
+        // The same chat page, not a new one (microphone and scroll kept).
+        expect(t.state(find.byType(ChatPage)), same(page));
         // Back returns to the area.
         app.router.pop();
         await _settle(t);
@@ -319,19 +331,25 @@ void main() {
         expect(app.context?.area, LifeDomain.finance);
         app.router.pop();
         await _settle(t);
+        final before = app.container.read(voiceCaptureRequestProvider);
+        // As main.dart binds it: the link hands the one action a voice request.
         final handled = handleQuickCaptureLink(
           app.container,
           Uri.parse(kQuickCaptureUri),
-          openChat: () => openChatForLaunch(
+          openEntry: (request) => openChatForLaunch(
             app.router,
             container: app.container,
-            origin: ChatEntryOrigin.tell,
+            origin: request.origin,
+            voice: request.voice,
           ),
         );
         expect(handled, isTrue);
         await _settle(t);
         expect(app.top, '/chat');
         expect(entries.last.origin, ChatEntryOrigin.tell);
+        expect(entries.last.voice, isTrue);
+        // The one action asked the chat's microphone once.
+        expect(app.container.read(voiceCaptureRequestProvider), before + 1);
         expect(app.context, isNull);
         app.router.pop();
         await _settle(t);
@@ -373,15 +391,111 @@ void main() {
       },
     );
 
-    for (final path in const [
-      '/journal',
-      '/log/edit?date=2026-12-20',
-      '/finance/quick-entry',
+    for (final origin in const [
+      ChatEntryOrigin.share,
+      ChatEntryOrigin.watch,
+      ChatEntryOrigin.assistant,
+    ]) {
+      _appTest(
+        'outside way ${origin.name} with the chat closed: Today under the '
+            'chat, no context',
+        '/finance',
+        (t, app) async {
+          await _tapLink(t);
+          expect(app.context?.area, LifeDomain.finance);
+          app.router.pop();
+          await _settle(t);
+          if (origin == ChatEntryOrigin.share) {
+            app.container
+                .read(sharedCaptureInboxProvider.notifier)
+                .receive('shared words');
+          }
+          openChatForLaunch(
+            app.router,
+            container: app.container,
+            origin: origin,
+          );
+          await _settle(t);
+          expect(app.top, '/chat');
+          expect(entries.last, ChatEntryRequest(origin: origin));
+          expect(app.context, isNull);
+          expect(_bar, findsNothing);
+          expect(app.container.read(voiceCaptureRequestProvider), 0);
+          if (origin == ChatEntryOrigin.share) {
+            // As before: the shared text waits in the input as a draft.
+            expect(
+              t.widget<TextField>(_input).controller!.text,
+              'shared words',
+            );
+          }
+          app.router.pop();
+          await _settle(t);
+          expect(app.top, '/today');
+        },
+      );
+    }
+
+    _appTest(
+      'a screen with no area opens the chat with no line',
+      '/categories',
+      (t, app) async {
+        await _tapLink(t);
+        expect(app.top, '/chat');
+        expect(
+          entries.single,
+          const ChatEntryRequest(
+            origin: ChatEntryOrigin.area,
+            screen: '/categories',
+          ),
+        );
+        expect(app.context, isNull);
+        expect(_bar, findsNothing);
+      },
+    );
+
+    _appTest(
+      'a link on a screen above the open chat goes back to it, no second chat',
+      '/today',
+      (t, app) async {
+        await _tapLink(t);
+        await t.enterText(_input, 'half');
+        // Something opened a screen over the chat (as the assistant's
+        // settings way does).
+        app.router.push('/finance');
+        await _settle(t);
+        expect(app.top, '/finance');
+        await _tapLink(t);
+        expect(app.top, '/chat');
+        expect(find.byType(ChatPage), findsOneWidget);
+        expect(t.widget<TextField>(_input).controller!.text, 'half');
+        expect(app.context?.area, LifeDomain.finance);
+        expect(_bar, findsOneWidget);
+        // Back once: Today, not a second chat.
+        app.router.pop();
+        await _settle(t);
+        expect(app.top, '/today');
+      },
+    );
+
+    _appTest('/chat by go opens the chat', '/chat', (t, app) async {
+      await _settle(t);
+      expect(app.top, '/chat');
+      expect(find.byType(ChatPage), findsOneWidget);
+    });
+
+    for (final (path, top, screen) in const [
+      ('/journal', '/today', TodayScreen),
+      ('/log/edit?date=2026-12-20', '/log/edit', LogEditScreen),
+      ('/finance/quick-entry', '/finance/quick-entry', FinanceQuickEntryScreen),
+      ('/assets/a1/edit', '/assets/a1/edit', AssetFormScreen),
+      ('/education/courses/c1/edit', '/education/courses', CoursesScreen),
+      ('/routines/r1/edit', '/routines/r1', RoutineDetailScreen),
     ]) {
       _appTest('old way $path still opens its screen', path, (t, app) async {
         final match = app.router.routerDelegate.currentConfiguration;
         expect(match.isError, isFalse);
-        expect(app.top, path == '/journal' ? '/today' : path.split('?').first);
+        expect(app.top, top);
+        expect(find.byType(screen), findsOneWidget);
         expect(find.byType(ChatPage), findsNothing);
       });
     }

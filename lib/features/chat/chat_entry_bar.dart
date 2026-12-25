@@ -18,14 +18,16 @@ class ChatEntryFrame extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final entry = ref.watch(chatEntryContextProvider);
-    if (entry == null || !chatEntryContextOn) return child;
+    final shown = entry != null && chatEntryContextOn;
+    // The same widget types in both states, so the chat page keeps its state
+    // (draft, microphone, scroll) when the line comes or goes.
     return Column(
       children: [
-        SafeArea(bottom: false, child: ChatEntryBar(entry: entry)),
+        if (shown) ChatEntryBar(entry: entry) else const SizedBox.shrink(),
         Expanded(
           child: MediaQuery.removePadding(
             context: context,
-            removeTop: true,
+            removeTop: shown,
             child: child,
           ),
         ),
@@ -65,45 +67,52 @@ class ChatEntryBar extends ConsumerWidget {
     return Material(
       key: const ValueKey('chat-entry-bar'),
       color: p.bgElevated,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 6, 4, 6),
-        child: Row(
-          children: [
-            Expanded(
-              child: Semantics(
-                container: true,
-                label: '${l.chatEntryFrom(name)}. $hint',
-                excludeSemantics: true,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      l.chatEntryFrom(name),
-                      style: LifeType.label(
-                        context,
-                      ).copyWith(color: p.accentText),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      hint,
-                      style: LifeType.caption(
-                        context,
-                      ).copyWith(color: p.inkSecondary),
-                    ),
-                  ],
+      child: SafeArea(
+        bottom: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 6, 4, 6),
+          child: Row(
+            children: [
+              Expanded(
+                child: Semantics(
+                  container: true,
+                  label: '${l.chatEntryFrom(name)}. $hint',
+                  excludeSemantics: true,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        l.chatEntryFrom(name),
+                        style: LifeType.label(
+                          context,
+                        ).copyWith(color: p.accentText),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        hint,
+                        style: LifeType.caption(
+                          context,
+                        ).copyWith(color: p.inkSecondary),
+                      ),
+                    ],
+                  ),
                 ),
               ),
-            ),
-            IconButton(
-              key: const ValueKey('chat-entry-bar-close'),
-              tooltip: l.chatEntryHide,
-              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-              icon: Icon(Icons.close_rounded, size: 20, color: p.inkSecondary),
-              onPressed: () =>
-                  ref.read(chatEntryContextProvider.notifier).set(null),
-            ),
-          ],
+              IconButton(
+                key: const ValueKey('chat-entry-bar-close'),
+                tooltip: l.chatEntryHide,
+                constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+                icon: Icon(
+                  Icons.close_rounded,
+                  size: 20,
+                  color: p.inkSecondary,
+                ),
+                onPressed: () =>
+                    ref.read(chatEntryContextProvider.notifier).set(null),
+              ),
+            ],
+          ),
         ),
       ),
     );
