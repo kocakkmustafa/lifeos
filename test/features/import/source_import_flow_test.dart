@@ -83,8 +83,18 @@ SourceBatch _batch(List<StripItem> items, List<SourceReject> rejects) =>
 
 /// A stand-in way in: what the screen asked, and canned answers.
 class _Importer implements SourceFileImport {
-  _Importer({this.habits = const []});
+  _Importer({
+    this.habits = const [],
+    this.saveThrows = false,
+    this.saved,
+    this.undone = const RunUndoReport(runId: 'run:x', undone: 2),
+    this.previewError,
+  });
   final List<String> habits;
+  final bool saveThrows;
+  final FileSaved? saved;
+  final RunUndoReport? undone;
+  final String? previewError;
   final calls = <String>[];
   SourceFile? previewed;
 
@@ -103,6 +113,20 @@ class _Importer implements SourceFileImport {
   Future<FilePreview> preview(SourceId id, SourceFile file) async {
     calls.add('preview $id');
     previewed = file;
+    if (previewError != null) {
+      return FilePreview(
+        sourceId: id,
+        file: file,
+        batch: SourceBatch(
+          ownerRef: 'acct:a',
+          status: SourceStatus(
+            sourceId: id,
+            state: SourceState.error,
+            errorCode: previewError,
+          ),
+        ),
+      );
+    }
     return FilePreview(
       sourceId: id,
       file: file,
@@ -116,6 +140,8 @@ class _Importer implements SourceFileImport {
   @override
   Future<FileSaved> save(FilePreview p) async {
     calls.add('save');
+    if (saveThrows) throw StateError('disk');
+    if (saved != null) return saved!;
     return FileSaved(
       batch: _batch([
         _item('2026-12-06', state: StripItemState.saved),
@@ -128,7 +154,7 @@ class _Importer implements SourceFileImport {
   @override
   Future<RunUndoReport?> undo(FileSaved s) async {
     calls.add('undo');
-    return const RunUndoReport(runId: 'run:x', undone: 2);
+    return undone;
   }
 
   @override
@@ -320,5 +346,131 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(_en.srcImportTooLarge), findsOneWidget);
     expect(imp.calls, isEmpty);
+  });
+
+  Widget flow(_Importer imp) => _app(
+    SourceImportFlow(
+      importer: imp,
+      fileName: 'daylio_export.csv',
+      bytes: Uint8List.fromList(utf8.encode(_daylio)),
+      guess: const RecognisedFile(FileGuess.source, kDaylioSourceId),
+      routines: () async => const [],
+    ),
+  );
+
+  Future<void> saveIt(WidgetTester t) async {
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const ValueKey('src-save')));
+    await t.pumpAndSettle();
+  }
+
+  testWidgets('a save that throws leaves the busy state and says the save '
+      'stopped', (t) async {
+    final imp = _Importer(saveThrows: true);
+    await t.pumpWidget(flow(imp));
+    await saveIt(t);
+    expect(find.text(_en.srcImportSaveStopped), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+  });
+
+  testWidgets('a partial save: the records written are told with their undo, '
+      'the rest counted as not saved', (t) async {
+    final imp = _Importer(
+      saved: FileSaved(
+        batch: _batch([
+          _item('2026-12-06', state: StripItemState.saved),
+          _item('2026-12-05').copyWith(note: StripNote.foreignOwner),
+        ], const []),
+        saved: 1,
+      ),
+    );
+    await t.pumpWidget(flow(imp));
+    await saveIt(t);
+    expect(find.text(_en.srcImportOtherOwner), findsNothing);
+    expect(find.text(_en.srcImportSaved(1)), findsOneWidget);
+    expect(find.text(_en.srcImportNotSaved(1)), findsOneWidget);
+    expect(find.byKey(const ValueKey('src-undo')), findsOneWidget);
+  });
+
+  testWidgets('the account changed before the save: nothing written, no undo', (
+    t,
+  ) async {
+    final imp = _Importer(
+      saved: FileSaved(
+        batch: _batch([
+          _item('2026-12-06').copyWith(note: StripNote.foreignOwner),
+        ], const []),
+        saved: 0,
+      ),
+    );
+    await t.pumpWidget(flow(imp));
+    await saveIt(t);
+    expect(find.text(_en.srcImportOtherOwner), findsOneWidget);
+    expect(find.byKey(const ValueKey('src-undo')), findsNothing);
+  });
+
+  testWidgets('an undo of another account, or with nothing left, says so', (
+    t,
+  ) async {
+    final other = _Importer(
+      undone: const RunUndoReport(runId: 'run:x', notOwner: true),
+    );
+    await t.pumpWidget(flow(other));
+    await saveIt(t);
+    await t.tap(find.byKey(const ValueKey('src-undo')));
+    await t.pumpAndSettle();
+    expect(find.text(_en.srcImportUndoOtherOwner), findsOneWidget);
+
+    await t.pumpWidget(const SizedBox());
+    final none = _Importer(undone: null);
+    await t.pumpWidget(flow(none));
+    await saveIt(t);
+    await t.tap(find.byKey(const ValueKey('src-undo')));
+    await t.pumpAndSettle();
+    expect(find.text(_en.srcImportNothingUndone), findsOneWidget);
+  });
+
+  testWidgets('a file the person named that does not read as that app: close '
+      'hands it back to the screen\'s own path; a stopped save never does', (
+    tester,
+  ) async {
+    final imp = _Importer(previewError: FileReadError.wrongFormat);
+    SourceFileImports.current = imp;
+    await pick(
+      tester,
+      XFile.fromData(
+        Uint8List.fromList(utf8.encode('when,what\n2026-12-01,tea\n')),
+        name: 'notes.csv',
+      ),
+    );
+    await tester.tap(find.byKey(ValueKey('src-ask-$kDaylioSourceId')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('src-failed')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('src-close')));
+    await tester.pumpAndSettle();
+    tester.takeException();
+    expect(find.byType(SourceImportFlow), findsNothing);
+    // The screen's own path went on with the file: the pick step is gone.
+    expect(find.text(_en.importPickFile), findsNothing);
+
+    // A stopped save closes the import: the pick step stays.
+    SourceFileImports.current = _Importer(saveThrows: true);
+    await tester.pumpWidget(const SizedBox());
+    await pick(
+      tester,
+      XFile.fromData(
+        Uint8List.fromList(utf8.encode('when,what\n2026-12-01,tea\n')),
+        name: 'notes.csv',
+      ),
+    );
+    await tester.tap(find.byKey(ValueKey('src-ask-$kDaylioSourceId')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('src-save')));
+    await tester.pumpAndSettle();
+    expect(find.text(_en.srcImportSaveStopped), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('src-close')));
+    await tester.pumpAndSettle();
+    expect(find.byType(SourceImportFlow), findsNothing);
+    expect(find.text(_en.importPickFile), findsOneWidget);
   });
 }

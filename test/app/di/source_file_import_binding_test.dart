@@ -247,8 +247,12 @@ void main() {
     expect(await mood.cellById('mood:2026-12-06'), isNotNull);
     expect(await mood.cellById('mood:2026-12-05'), isNotNull);
 
-    // A retry of the same yes writes nothing a second time.
-    await imp.save(p);
+    // A retry of the same yes writes nothing a second time, and says so:
+    // nothing saved now, nothing counted as not saved.
+    final retry = await imp.save(p);
+    expect(retry.saved, 0);
+    expect(retry.notSaved, 0);
+    expect(retry.otherOwner, isFalse);
     expect(await journalRows(), rows);
     // The same file again: all known, nothing to add.
     final again = await imp.preview(kDaylioSourceId, file);
@@ -304,7 +308,9 @@ void main() {
       ]),
     );
     final rows = await journalRows();
-    await imp.save(p);
+    final retry = await imp.save(p);
+    expect(retry.saved, 0);
+    expect(retry.notSaved, 0);
     expect(await journalRows(), rows);
     expect((await logs()).length, 2);
 
