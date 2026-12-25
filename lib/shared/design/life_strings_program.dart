@@ -1,104 +1,76 @@
 // LIFE-UI-06 — Programlar ve Program ayrıntısı metinleri (tuval E7).
 //
-// ARB'ye YAZILMAZ; TR varsayılan, EN yedek.
+// Metinler ARB'dedir (`lifeStrings*` anahtarları, 14 dil).
 //
 // DÜRÜSTLÜK: sohbet bugün program katılma/değiştirme/ilerleme yazmaz. Bu
 // yüzden Program ekranları yalnız "Sohbette sor" (chatAsk) bağlantısı
 // kullanır; ekle/değiştir vaadi yoktur. Başlat/duraklat/devam/bırak/bugünü
 // tamamla düğmeleri yerel yürütme eylemleridir (veri girişi değil).
+import 'package:lifeos/shared/design/life_format.dart';
 import 'package:lifeos/shared/design/life_strings.dart';
 
 extension LifeStringsProgram on LifeStrings {
-  String _pg(String t, String e) => tr ? t : e;
+  String get programsTitle => l10n.miscProgramsTopBarLabel;
+  String get programTitle => l10n.miscProgramDetailTopBarLabel;
+  String get programActiveSection => l10n.lifeTextProgramActiveSection;
+  String get programLibrarySection => l10n.todayTabAreas;
+  String get programDaysSection => l10n.lifeTextProgramDaysSection;
+  String get programLoadFailed => l10n.lifeTextProgramLoadFailed;
+  String get programNoneTitle => l10n.lifeTextProgramNoneTitle;
+  String get programNoneNote => l10n.lifeTextProgramNoneNote;
+  String get programChatNote => l10n.lifeTextProgramChatNote;
 
-  String get programsTitle => _pg('Programlar', 'Programs');
-  String get programTitle => _pg('Program', 'Program');
-  String get programActiveSection => _pg('Sürdürdüklerin', 'In progress');
-  String get programLibrarySection => _pg('Keşfet', 'Discover');
-  String get programDaysSection => _pg('Günler', 'Days');
-  String get programLoadFailed =>
-      _pg('Program yüklenemedi.', 'Could not load the program.');
-  String get programNoneTitle => _pg('Henüz program yok', 'No programs yet');
-  String get programNoneNote =>
-      _pg('Kullanılabilir program bulunamadı.', 'No programs are available.');
-  String get programChatNote => _pg(
-    'Programlar hakkında sohbette soru sorabilirsin.',
-    'You can ask questions about programs in the chat.',
-  );
-  String get programUnknown => _pg('Bilinmeyen program', 'Unknown program');
-
-  String programDuration(int days) =>
-      _pg('${_n(days)} gün', '${_n(days)} days');
+  String programDuration(int days) => l10n.lifeTextProgramDuration(_c(days));
   String programDayOf(int day, int total) =>
-      _pg('Gün ${_n(day)} / ${_n(total)}', 'Day ${_n(day)} / ${_n(total)}');
-  String programDoneOf(int done, int total) => _pg(
-    '${_n(done)}/${_n(total)} gün tamamlandı',
-    '${_n(done)}/${_n(total)} days done',
-  );
-  String programDayLabel(int day) => _pg('Gün ${_n(day)}', 'Day ${_n(day)}');
-  String programWeekLetter(int week) =>
-      _pg('Hafta $week · Mektubun', 'Week $week · Your letter');
+      l10n.lifeTextProgramDayOf(_c(day), _c(total));
+  String programDoneOf(int done, int total) =>
+      l10n.lifeTextProgramDoneOf(_c(done), _c(total));
+  String programDayLabel(int day) => l10n.lifeTextProgramDayLabel(_c(day));
+  String programWeekLetter(int week) => l10n.lifeTextProgramWeekLetter(week);
 
-  String get programStart => _pg('Programa başla', 'Start program');
-  String get programStartedTag => _pg('Başladı', 'Started');
-  String get programPause => _pg('Programı duraklat', 'Pause program');
-  String get programResume => _pg('Devam et', 'Resume');
-  String get programRestart => _pg('Programı tekrar başlat', 'Restart program');
-  String get programAbandon => _pg('Programı bırak', 'Leave program');
-  String get programCompleteToday => _pg('Bugünü tamamla', 'Complete today');
-  String get programTodayDone => _pg('Bugün tamamlandı', 'Today is done');
-  String get programTodayLabel => _pg('Bugün', 'Today');
-  String get programPausedTag => _pg('Duraklatıldı', 'Paused');
-  String get programFinishedTag => _pg('Tamamlandı', 'Finished');
-  String get programStatusDone => _pg('tamam', 'done');
-  String get programStatusPending => _pg('bekliyor', 'pending');
-  String get programStatusToday => _pg('bugün', 'today');
+  String get programStart => l10n.lifeTextProgramStart;
+  String get programStartedTag => l10n.lifeTextProgramStartedTag;
+  String get programPause => l10n.miscProgramPauseButton;
+  String get programResume => l10n.lifeBreathingResume;
+  String get programRestart => l10n.miscProgramRestartButton;
+  String get programAbandon => l10n.lifeTextProgramAbandon;
+  String get programCompleteToday => l10n.miscProgramCompleteToday;
+  String get programTodayDone => l10n.lifeTextProgramTodayDone;
+  String get programTodayLabel => l10n.today;
+  String get programPausedTag => l10n.srcStatePaused;
+  String get programFinishedTag => l10n.lifeTextProgramFinishedTag;
+  String get programStatusDone => l10n.educationPomodoroStatusDone;
+  String get programStatusPending => l10n.lifeTextProgramStatusPending;
+  String get programStatusToday => l10n.educationAnalyticsLegendToday;
 
   String programStartedSnack(String name) =>
-      _pg('“$name” başladı.', '“$name” started.');
+      l10n.lifeTextProgramStartedSnack(name);
   String programResumedSnack(String name) =>
-      _pg('“$name” devam ediyor.', '“$name” resumed.');
-  String programPausedSnack(String name) => _pg(
-    '“$name” duraklatıldı. İstediğin zaman devam edebilirsin.',
-    '“$name” paused. You can resume any time.',
-  );
+      l10n.lifeTextProgramResumedSnack(name);
+  String programPausedSnack(String name) =>
+      l10n.lifeTextProgramPausedSnack(name);
   String programRestartedSnack(String name) =>
-      _pg('“$name” yeniden başladı.', '“$name” restarted.');
+      l10n.lifeTextProgramRestartedSnack(name);
   String programStoppedSnack(String name) =>
-      _pg('“$name” durduruldu.', '“$name” stopped.');
+      l10n.lifeTextProgramStoppedSnack(name);
   String programDayDoneSnack(int day) =>
-      _pg('Gün ${_n(day)} tamamlandı.', 'Day ${_n(day)} done.');
-  String programDayDoneRoutinesSnack(int day, int count) => _pg(
-    'Gün ${_n(day)} tamamlandı · $count rutin eklendi.',
-    'Day ${_n(day)} done · $count routines added.',
-  );
+      l10n.lifeTextProgramDayDoneSnack(_c(day));
+  String programDayDoneRoutinesSnack(int day, int count) =>
+      l10n.lifeTextProgramDayDoneRoutinesSnack(_c(day), count);
 
-  String get programAbandonTitle => _pg('Programı bırak?', 'Leave program?');
-  String programAbandonBody(String name) => _pg(
-    '“$name” durdurulacak. İlerlemen kayıtlı kalır, yeniden başlayabilirsin.',
-    '“$name” will stop. Your progress is kept and you can start again.',
-  );
-  String get programCancel => _pg('Vazgeç', 'Cancel');
-  String get programAbandonConfirm => _pg('Bırak', 'Leave');
-  String programPausedNote(String name) => _pg(
-    '“$name” duraklatıldı. Devam ettiğinde kaldığın günden sürer.',
-    '“$name” is paused. When you resume, it continues from where you were.',
-  );
+  String get programAbandonTitle => l10n.lifeTextProgramAbandonTitle;
+  String programAbandonBody(String name) =>
+      l10n.lifeTextProgramAbandonBody(name);
+  String get programCancel => l10n.captureSheetCancel;
+  String get programAbandonConfirm => l10n.lifeTextProgramAbandonConfirm;
+  String programPausedNote(String name) =>
+      l10n.lifeTextProgramPausedNote(name);
   String programFinishedSummary(int done, int total, int pct, int missed) =>
-      _pg(
-        '${_n(done)}/${_n(total)} gün tamamladın (%$pct)'
-            '${missed > 0 ? ' · $missed gün atladın' : ''}.',
-        '${_n(done)}/${_n(total)} days done ($pct%)'
-            '${missed > 0 ? ' · $missed days skipped' : ''}.',
-      );
-  String get programRoutineAsk => _pg(
-    'Program bitti. Sorularını sohbette sorabilirsin.',
-    'Program finished. You can ask questions in the chat.',
-  );
-
-  String get programLetterPreparing =>
-      _pg('Mektup hazırlanıyor', 'Preparing the letter');
+      '${programDoneOf(done, total)} (${lifePercent(pct, locale: l10n.localeName)})'
+      '${missed > 0 ? ' · ${l10n.lifeTextProgramSkippedDays(missed)}' : ''}.';
+  String get programRoutineAsk => l10n.lifeTextProgramRoutineAsk;
 
   /// Sonlu, negatif olmayan tam sayı (NaN/∞ güvenli).
-  static String _n(num v) => (v.isFinite && v > 0) ? '${v.round()}' : '0';
+  /// Negatif ya da geçersiz sayı 0 sayılır.
+  static int _c(num v) => (v.isFinite && v > 0) ? v.round() : 0;
 }

@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
+import 'package:lifeos/shared/chat_entry/chat_entry_request.dart';
 
 /// FK7 — hızlı kayıt yüzeyleri (ana ekran widget'ı, iOS Kısayollar, Android
 /// hızlı ayar kutucuğu) tek bir bağlantıyla "anlat" kapısını mikrofonla
@@ -21,14 +22,25 @@ bool isVoiceCaptureUri(Uri? uri) =>
 /// request is dropped when the owner changes before the chat takes it, so a
 /// late one never opens the next account's microphone. True when [uri] was a
 /// voice link.
+///
+/// L2-086: the app passes [openEntry], the one way into the chat, which asks
+/// the microphone itself (a Tell request with voice). Without it (tests of
+/// the link alone) the request is asked here and [openChat] is called.
 bool handleQuickCaptureLink(
   ProviderContainer container,
   Uri? uri, {
-  required void Function() openChat,
+  void Function()? openChat,
+  void Function(ChatEntryRequest request)? openEntry,
 }) {
   if (!isVoiceCaptureUri(uri)) return false;
+  if (openEntry != null) {
+    openEntry(
+      const ChatEntryRequest(origin: ChatEntryOrigin.tell, voice: true),
+    );
+    return true;
+  }
   container.read(voiceCaptureRequestProvider.notifier).request();
-  openChat();
+  openChat?.call();
   return true;
 }
 
