@@ -7345,5 +7345,16 @@
   "searchWordPaused": "En pausa",
   "searchWordStopped": "Abandonado",
   "searchWordCompleted": "Completado",
-  "searchWordStudy": "Estudio"
+  "searchWordStudy": "Estudio",
+  "meaningConsentTitle": "Búsqueda por significado con un servicio externo",
+  "meaningConsentBody": "Para encontrar tus registros por lo que significan y no solo por sus palabras, LifeOS envía a {recipient}, en {country}: el texto de los registros y de los recuerdos guardados que la búsqueda puede leer (solo las áreas que activaste), las palabras que buscas y un código de tu cuenta (no tu nombre ni tu correo). El servicio convierte los textos en números y los devuelve. No se envía nada antes de que aceptes aquí.",
+  "meaningConsentHealth": "Estos textos pueden contener datos de salud. Al aceptar, das tu consentimiento explícito para esta transferencia. Es independiente de todos los demás permisos, y decir que no no cambia nada más.",
+  "meaningConsentRetention": "{recipient} usa los textos solo para crear estos números, para nada más. No los guarda más tiempo del necesario para responder y borra todo lo que tiene de tu cuenta a más tardar 30 días después de que retires el permiso. En este teléfono, los números solo se guardan mientras la app está abierta.",
+  "meaningConsentWithdrawNote": "Puedes retirar el permiso cuando quieras. La búsqueda vuelve a usar solo palabras, los números de este teléfono se borran y se pide a {recipient} que borre lo que tiene de tu cuenta.",
+  "meaningConsentOn": "Permitido",
+  "meaningConsentOff": "No permitido",
+  "meaningConsentGrant": "Acepto",
+  "meaningConsentWithdraw": "Retirar",
+  "meaningConsentFailed": "No se pudo guardar. Tu elección sigue como estaba.",
+  "meaningConsentForgetPending": "Permiso retirado. {recipient} aún no confirmó el borrado; LifeOS vuelve a pedirlo cada vez que abres esta página."
 }

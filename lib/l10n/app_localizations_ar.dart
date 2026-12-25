@@ -18258,4 +18258,46 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get searchWordStudy => 'دراسة';
+
+  @override
+  String get meaningConsentTitle => 'البحث بالمعنى عبر خدمة خارجية';
+
+  @override
+  String meaningConsentBody(String recipient, String country) {
+    return 'للعثور على سجلاتك بحسب معناها وليس بكلماتها فقط، يرسل LifeOS إلى $recipient في $country: نص السجلات والذكريات المحفوظة التي يُسمح للبحث بقراءتها (فقط المجالات التي فعّلتها)، والكلمات التي تبحث عنها، ورمزًا لحسابك (لا اسمك ولا بريدك). تحوّل الخدمة النصوص إلى أرقام وتعيدها. لا يُرسل أي شيء قبل موافقتك هنا.';
+  }
+
+  @override
+  String get meaningConsentHealth =>
+      'قد تحتوي هذه النصوص على معلومات صحية. بموافقتك تمنح موافقتك الصريحة على هذا النقل. هذه الموافقة منفصلة عن كل الأذونات الأخرى، والرفض لا يغيّر أي شيء آخر.';
+
+  @override
+  String meaningConsentRetention(String recipient) {
+    return 'تستخدم $recipient النصوص فقط لصنع هذه الأرقام ولا لشيء آخر. لا تحتفظ بها أطول مما يلزم للرد، وتحذف كل ما تحتفظ به لحسابك خلال 30 يومًا على الأكثر من سحب موافقتك. على هذا الهاتف تُحفظ الأرقام فقط أثناء عمل التطبيق.';
+  }
+
+  @override
+  String meaningConsentWithdrawNote(String recipient) {
+    return 'يمكنك سحب موافقتك في أي وقت. عندها يستخدم البحث الكلمات فقط، وتُحذف الأرقام من هذا الهاتف، ويُطلب من $recipient حذف ما تحتفظ به لحسابك.';
+  }
+
+  @override
+  String get meaningConsentOn => 'مسموح';
+
+  @override
+  String get meaningConsentOff => 'غير مسموح';
+
+  @override
+  String get meaningConsentGrant => 'أوافق';
+
+  @override
+  String get meaningConsentWithdraw => 'سحب الموافقة';
+
+  @override
+  String get meaningConsentFailed => 'تعذّر الحفظ. اختيارك كما كان.';
+
+  @override
+  String meaningConsentForgetPending(String recipient) {
+    return 'سُحبت الموافقة. لم تؤكد $recipient الحذف بعد؛ يطلب LifeOS ذلك مرة أخرى كلما فتحت هذه الصفحة.';
+  }
 }
