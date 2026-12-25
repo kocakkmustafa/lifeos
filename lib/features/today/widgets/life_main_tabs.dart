@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/shared/chat_entry/chat_entry_request.dart';
 import 'package:lifeos/shared/design/life_kit.dart';
 
 /// Gümüş Erik dok (LIFE-UI-01): Bugün · Keşfet · [LifeOS logosu] · İçgörü · Ben.
@@ -44,7 +45,10 @@ class LifeMainTabs extends StatelessWidget {
             final route = _routes[id];
             if (route != null) context.go(route);
           },
-          onLogoTap: () => context.push('/chat'),
+          onLogoTap: () => ChatEntryPort.open(
+            context,
+            const ChatEntryRequest(origin: ChatEntryOrigin.dock),
+          ),
           logoLabel: 'LifeOS',
           logo: const ClipOval(
             child: Image(

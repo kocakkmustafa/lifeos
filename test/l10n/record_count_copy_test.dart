@@ -24,10 +24,10 @@ void main() {
       test('habit count describes habits for $count $locale', () async {
         final l10n = await AppLocalizations.delegate.load(Locale(locale));
         final expected = locale == 'tr'
-            ? '$count aktif alışkanlık · 7 günlük seri'
+            ? '$count aktif alışkanlık · 7 günlük kayıt serisi'
             : (count == 1
-                  ? '1 habit active · 7-day streak'
-                  : '$count habits active · 7-day streak');
+                  ? '1 habit active · 7-day logging streak'
+                  : '$count habits active · 7-day logging streak');
         expect(l10n.lifeDashboardGoalsStreak(count, 7), expected);
       });
     }

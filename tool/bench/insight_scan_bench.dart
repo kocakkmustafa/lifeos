@@ -144,6 +144,56 @@ String ms(int us) => (us / 1000).toStringAsFixed(1);
 String get mode =>
     const bool.fromEnvironment('dart.vm.product') ? 'AOT' : 'JIT';
 
+/// First line of every report: mode, Dart, system, cores and runs.
+String benchTitle(String mode, int runs) =>
+    '# connection scan · $mode · Dart ${Platform.version.split(' ').first} · '
+    '${Platform.operatingSystem} ${Platform.operatingSystemVersion} · '
+    '${Platform.numberOfProcessors} cores · runs $runs (median, min)';
+
+const benchTableHead = [
+  '| metrics | days | tests | cards | scan ms median | scan ms min '
+      '| family ms median | family share (separate run, approx.) |',
+  '|---|---|---|---|---|---|---|---|',
+];
+
+/// One size as a table line, or as one CSV line beginning with [mode].
+String benchLine(BenchResult r, String mode, {bool csv = false}) {
+  final scan = median(r.scanUs);
+  final fam = median(r.familyUs);
+  final min = r.scanUs.reduce((a, b) => a < b ? a : b);
+  final share = scan == 0 ? 0 : (100 * fam / scan).round().clamp(0, 100);
+  final size = r.size;
+  return csv
+      ? '$mode,${size.kinds},${size.days},${r.tests},${r.cards},'
+            '${ms(scan)},${ms(min)},${ms(fam)}'
+      : '| ${size.kinds} | ${size.days} | ${r.tests} | ${r.cards} '
+            '| ${ms(scan)} | ${ms(min)} | ${ms(fam)} | $share % |';
+}
+
+/// Every number of a run, for a file: no judgement, only what was measured.
+Map<String, Object> benchReport(
+  List<BenchResult> results,
+  String mode,
+  int runs,
+) => {
+  'title': benchTitle(mode, runs),
+  'mode': mode,
+  'runs': runs,
+  'sizes': [
+    for (final r in results)
+      {
+        'metrics': r.size.kinds,
+        'days': r.size.days,
+        'tests': r.tests,
+        'cards': r.cards,
+        'scan_us': r.scanUs,
+        'family_us': r.familyUs,
+        'scan_ms_median': ms(median(r.scanUs)),
+      },
+  ],
+  'table': [...benchTableHead, for (final r in results) benchLine(r, mode)],
+};
+
 Future<void> main(List<String> args) async {
   var runs = 7;
   var sizes = '6:90,12:90,12:365,24:365,12:1095,24:1095'
@@ -170,35 +220,13 @@ Future<void> main(List<String> args) async {
         return;
     }
   }
-  stdout.writeln(
-    '# connection scan · $mode · Dart ${Platform.version.split(' ').first} · '
-    '${Platform.operatingSystem} ${Platform.operatingSystemVersion} · '
-    '${Platform.numberOfProcessors} cores · runs $runs (median, min)',
-  );
+  stdout.writeln(benchTitle(mode, runs));
   if (!csv) {
-    stdout.writeln(
-      '| metrics | days | tests | cards | scan ms median | scan ms min '
-      '| family ms median | family share (separate run, approx.) |',
-    );
-    stdout.writeln('|---|---|---|---|---|---|---|---|');
+    for (final l in benchTableHead) {
+      stdout.writeln(l);
+    }
   }
   for (final size in sizes) {
-    final r = await measure(size, runs: runs);
-    final scan = median(r.scanUs);
-    final fam = median(r.familyUs);
-    final share = scan == 0 ? 0 : (100 * fam / scan).round().clamp(0, 100);
-    if (csv) {
-      stdout.writeln(
-        '$mode,${size.kinds},${size.days},${r.tests},${r.cards},'
-        '${ms(scan)},${ms(r.scanUs.reduce((a, b) => a < b ? a : b))},'
-        '${ms(fam)}',
-      );
-    } else {
-      stdout.writeln(
-        '| ${size.kinds} | ${size.days} | ${r.tests} | ${r.cards} '
-        '| ${ms(scan)} | ${ms(r.scanUs.reduce((a, b) => a < b ? a : b))} '
-        '| ${ms(fam)} | $share % |',
-      );
-    }
+    stdout.writeln(benchLine(await measure(size, runs: runs), mode, csv: csv));
   }
 }
