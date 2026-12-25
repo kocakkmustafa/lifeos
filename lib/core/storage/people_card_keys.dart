@@ -52,6 +52,24 @@ abstract final class PeopleCardKeys {
         if (m is Map && m['id'] is String) Map<String, Object?>.from(m),
   ];
 
+  /// L2-083: true when a key [scope] sees holds an entry that is no card
+  /// (not a map with an id) or is no list at all. A rewrite of such a list
+  /// would drop that entry: every writer refuses instead.
+  static bool unreadable(
+    Box<dynamic> box,
+    String scope, {
+    String? Function(String scope) owner = legacyOwner,
+  }) {
+    bool bad(Object? raw) =>
+        raw != null &&
+        (raw is! List ||
+            raw.any((m) => m is! Map || m['id'] is! String || m['id'] == ''));
+    if (bad(box.get(keyOf(scope)))) return true;
+    return box.containsKey(legacyKey) &&
+        owner(scope) == scope &&
+        bad(box.get(legacyKey));
+  }
+
   /// The cards [scope] sees: its own key, then the bare cards when [scope]
   /// owns the bare key and its own key has no card of that id (a take-over
   /// cut in the middle never shows a card twice).

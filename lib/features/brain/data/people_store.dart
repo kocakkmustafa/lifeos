@@ -43,6 +43,29 @@ class PeopleStore {
   static Box<dynamic>? _box() =>
       Hive.isBoxOpen('lifeos') ? Hive.box<dynamic>('lifeos') : null;
 
+  /// L2-083: [scope] sees an entry that is no card: every write refuses.
+  bool unreadable({String? scope}) {
+    final box = _box();
+    return box != null &&
+        PeopleCardKeys.unreadable(box, scope ?? _now(), owner: _owner);
+  }
+
+  /// The cards of [scope] that can be read; an entry that cannot is
+  /// skipped here (it stays stored, and no write rewrites it away).
+  List<PersonCard> readable({String? scope}) {
+    final box = _box();
+    if (box == null) return const [];
+    final out = <PersonCard>[];
+    for (final m in PeopleCardKeys.read(box, scope ?? _now(), owner: _owner)) {
+      try {
+        out.add(PersonCard.fromJson(m));
+      } on Object {
+        // Unreadable card: not offered.
+      }
+    }
+    return out;
+  }
+
   /// The cards of [scope]; the active owner's when null.
   List<PersonCard> list({String? scope}) {
     final box = _box();
@@ -68,6 +91,10 @@ class PeopleStore {
     final box = _box();
     if (box == null) {
       throw StateError('People cards: storage is not open, nothing written.');
+    }
+    // A rewrite would drop an entry that is no card: refused, nothing lost.
+    if (PeopleCardKeys.unreadable(box, scope, owner: _owner)) {
+      throw StateError('People cards unreadable; nothing written.');
     }
     await PeopleCardKeys.adoptLegacy(box, scope, owner: _owner);
     final next = change(list(scope: scope));

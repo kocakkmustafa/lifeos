@@ -68,7 +68,7 @@ class GatePersonStoryPort implements PersonStoryPort {
         snippet != null &&
         c.mentions.any((m) => m.date == day && m.snippet == snippet);
     return [
-      for (final c in _store.list(scope: scope))
+      for (final c in _store.readable(scope: scope))
         if (c.id.isNotEmpty && _fold(c.name) == key && !holds(c))
           EntityRef(kind: EntityKind.person, id: c.id, label: _label(c)),
     ];
@@ -106,6 +106,10 @@ class GatePersonStoryPort implements PersonStoryPort {
     final date = DateTime.tryParse(day);
     if (date == null) {
       return const WriteResult(status: WriteStatus.rejected, error: 'day');
+    }
+    // An entry that is no card would be lost by a rewrite: refused.
+    if (_store.unreadable(scope: _scopeOf(c.ownerRef))) {
+      return const WriteResult(status: WriteStatus.rejected, error: 'unread');
     }
     // One change of a card at a time: two quick picks of one card both keep
     // their mention (the second reads what the first wrote).

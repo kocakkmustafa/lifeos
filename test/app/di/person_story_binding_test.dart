@@ -329,6 +329,45 @@ void main() {
       });
     }
 
+    group('an unreadable entry among the cards', () {
+      Box<dynamic> box() => Hive.box<dynamic>('lifeos');
+      Future<List<Object?>> withJunk() async {
+        await putCard('c1', 'Ayşe', 'okuldan Ayşe');
+        final raw = [
+          ...(box().get(PeopleStore.keyOf('user-a')) as List),
+          'not a card',
+          {'name': 'no id'},
+          {'id': 'c9', 'name': 'Ayşe', 'createdAt': 'broken'},
+        ];
+        await box().put(PeopleStore.keyOf('user-a'), raw);
+        return raw;
+      }
+
+      test('a gate write is refused and nothing stored is lost', () async {
+        final raw = await withJunk();
+        final it = await item("Mehmet'le kahve içtim");
+        final r = await h.commit(kinds).choose(it, ownerRefNow: a, now: h.now);
+        expect(r.state, isNot(StripItemState.saved), reason: '${r.note}');
+        expect(box().get(PeopleStore.keyOf('user-a')), raw);
+      });
+
+      test('the people screen cannot remove and lose it', () async {
+        final raw = await withJunk();
+        await expectLater(people.remove('c1'), throwsStateError);
+        expect(box().get(PeopleStore.keyOf('user-a')), raw);
+      });
+
+      test(
+        'the offer skips it and still asks among the readable cards',
+        () async {
+          await withJunk();
+          final it = await item("Ayşe'yle yürüdük");
+          final spec = (it.proposal as PersonProposal).card!.spec as EntitySpec;
+          expect(spec.candidates.map((e) => e.id), ['c1']);
+        },
+      );
+    });
+
     test('two quick picks of one card both keep their mention', () async {
       await putCard('c1', 'Ayşe', 'okuldan Ayşe');
       final port = PersonStoryPorts.current!;

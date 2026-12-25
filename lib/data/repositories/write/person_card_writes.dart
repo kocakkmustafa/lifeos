@@ -70,8 +70,13 @@ Object? _plainValue(Object? v) => switch (v) {
 };
 
 /// What the people screen shows [scope] (`PeopleStore.list` reads the same).
+/// An entry that is no card refuses the read: a write built on it would
+/// drop that entry.
 List<Map<String, Object?>> _storeRead(String scope) {
   if (!Hive.isBoxOpen(PeopleCardKeys.boxName)) return [];
+  if (PeopleCardKeys.unreadable(_mainBox(), scope)) {
+    throw StateError('People cards unreadable; nothing read or written.');
+  }
   return [for (final m in PeopleCardKeys.read(_mainBox(), scope)) _plain(m)];
 }
 
