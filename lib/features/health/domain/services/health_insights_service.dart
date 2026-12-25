@@ -527,5 +527,13 @@ String _cardioFactorText(AppLocalizations l10n, CardioRiskFactor f) {
       l10n.healthCardioFactorTotalCholesterol,
     CardioRiskFactorKind.hdl => 'HDL',
   };
-  return f.range.isEmpty ? label : l10n.healthCardioFactorValue(label, f.range);
+  final from = f.percentFrom;
+  final to = f.percentTo;
+  final range = from == null
+      ? f.range
+      : to == null
+      ? '≥${lifePercent(from, fractionDigits: 1)}'
+      : '${lifePercent(from, fractionDigits: 1)}–'
+            '${lifePercent(to, fractionDigits: 1)}';
+  return range.isEmpty ? label : l10n.healthCardioFactorValue(label, range);
 }

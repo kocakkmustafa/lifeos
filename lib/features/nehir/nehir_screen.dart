@@ -41,9 +41,9 @@ class NehirScreen extends ConsumerWidget {
         child: LayoutBuilder(
           builder: (context, c) {
             // At large text (200 %) on a small screen the header and the strip
-            // above the day list fill the whole screen: they scroll together
-            // with the list, which keeps a height it can be read in. The ask
-            // bar below stays pinned.
+            // above the day list fill the whole screen: they scroll away with
+            // the list (one scroll, NestedScrollView: dragging the list back
+            // to its top brings the header back). The ask bar stays pinned.
             final big = MediaQuery.textScalerOf(context).scale(10) > 13;
             final header = Padding(
               padding: const EdgeInsets.fromLTRB(
@@ -99,19 +99,12 @@ class NehirScreen extends ConsumerWidget {
               children: [
                 Expanded(
                   child: big
-                      ? SingleChildScrollView(
-                          child: Column(
-                            children: [
-                              header,
-                              const NehirUstKatman(),
-                              SizedBox(
-                                height: c.maxHeight < 560
-                                    ? 420
-                                    : c.maxHeight * .75,
-                                child: govde,
-                              ),
-                            ],
-                          ),
+                      ? NestedScrollView(
+                          headerSliverBuilder: (context, _) => [
+                            SliverToBoxAdapter(child: header),
+                            const SliverToBoxAdapter(child: NehirUstKatman()),
+                          ],
+                          body: govde,
                         )
                       : Column(
                           children: [

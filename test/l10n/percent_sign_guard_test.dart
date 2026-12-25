@@ -15,8 +15,10 @@ import 'package:flutter_test/flutter_test.dart';
 const _helper =
     'the one helper: the Turkish form is its fallback for an unknown language code';
 const _unit =
-    'unit id, parser word or catalogue unit; never written next to a number on a screen';
+    'unit id, parser pattern or catalogue unit; a catalogue unit shown next to a number goes through a helper (bloodValue)';
 const _sql = 'SQL LIKE pattern, not text';
+const _unitId =
+    'the percent unit id of the blood catalogue, compared only; a value in percent goes through lifePercent';
 const _template =
     'template catalogue sign (the catalogue stays with L2-197, row of the templates)';
 const _unseen =
@@ -33,6 +35,7 @@ const _allowed = <String, (int, String)>{
   'lib/data/repositories/write/finance_story_expense_store.dart': (2, _sql),
   'lib/data/repositories/write/finance_write_repository_impl.dart': (2, _sql),
   'lib/data/write_families/families_043.dart': (3, _sql),
+  'lib/domain/ai/amount_like_text.dart': (1, _unit),
   'lib/domain/model_check/model_answer_sources.dart': (1, _unit),
   'lib/features/chat/local_edit_intent.dart': (1, _unit),
   'lib/features/chat/local_life_intent.dart': (1, _unit),
@@ -46,7 +49,7 @@ const _allowed = <String, (int, String)>{
     _unseen,
   ),
   'lib/features/health/domain/services/cardiometabolic_risk_service.dart': (
-    4,
+    2,
     _unseen,
   ),
   'lib/features/health/domain/services/cardiometabolic_score_service.dart': (
@@ -88,6 +91,7 @@ const _allowed = <String, (int, String)>{
     _unseen,
   ),
   'lib/features/health/screens/bloodwork/bloodwork_catalog.dart': (2, _unit),
+  'lib/features/health/screens/bloodwork/bloodwork_screen.dart': (1, _unitId),
   'lib/features/life/domain/services/habit_science_service.dart': (5, _unseen),
   'lib/features/search/records/search_part_words.dart': (2, _unit),
   'lib/features/story/strip_words.dart': (1, _unit),
@@ -100,8 +104,18 @@ const _allowed = <String, (int, String)>{
   'lib/shared/design/life_format.dart': (1, _helper),
 };
 
-final _form1 = RegExp(r"""['"]%[\$\{]|\+\s*['"]%|['"]%['"]\s*\+|['"]%['"]""");
+final _form1 = RegExp(
+  r"""['"]%[\$\{]|\+\s*['"]%|['"]%['"]\s*\+|['"]%['"]|%\$""",
+);
 final _form2 = RegExp(r"""[\}\)\w]%(?=['" .,;:)\]!?]|$)""");
+// After the number with a space, a no-break space (written or escaped) or
+// the Arabic sign: `'$n %'`, `'${x}\u00A0%'`, `'$n٪'`.
+final _form3 = RegExp(
+  r"""(\$\{[^}]*\}|\$[a-zA-Z_]\w*)[ \u00A0\u202F]%|\\u00[aA]0%|\\u202[fF]%|٪""",
+);
+
+bool _handWritten(String code) =>
+    _form1.hasMatch(code) || _form2.hasMatch(code) || _form3.hasMatch(code);
 
 List<String> _lib() => [
   for (final f in Directory('lib').listSync(recursive: true))
@@ -121,7 +135,7 @@ void main() {
       var n = 0;
       for (final line in File(p).readAsLinesSync()) {
         final c = _code(line);
-        if (_form1.hasMatch(c) || _form2.hasMatch(c)) n++;
+        if (_handWritten(c)) n++;
       }
       if (n > 0) found[p] = n;
     }
@@ -139,6 +153,34 @@ void main() {
         if ((found[e.key] ?? 0) != e.value.$1) e.key: found[e.key] ?? 0,
     };
     expect(changed, isEmpty, reason: 'count differs from the list: $changed');
+  });
+
+  test('the guard sees every hand-written form', () {
+    for (final line in [
+      r"Text('%$pct')",
+      r"'%${(v * 100).round()}'",
+      r"'Güven %$pct'",
+      r"'(%${x})'",
+      r"'${x}%'",
+      r"'$n%'",
+      r"'$n %'",
+      r"'${x} %'",
+      "'\${x}\u00A0%'",
+      r"'${x}\u00A0%'",
+      r"'${x}\u202F%'",
+      r"'$n٪'",
+      r"'%' + n",
+    ]) {
+      expect(_handWritten(line), isTrue, reason: line);
+    }
+    for (final line in [
+      'final ratio = a % b;',
+      r'if (s.$1 % 1000 == 0)',
+      "lifePercent(value)",
+      "'100 / 100'",
+    ]) {
+      expect(_handWritten(line), isFalse, reason: line);
+    }
   });
 
   test('the five places of the second reader use the helper', () {
@@ -176,11 +218,14 @@ void main() {
             as Map<String, dynamic>;
     final keys = [
       for (final e in en.entries)
-        if (e.value is String &&
-            RegExp(r'%\s*\{|\}\s*%').hasMatch(e.value as String))
+        if (!e.key.startsWith('@') &&
+            e.value is String &&
+            adjacent.hasMatch(e.value as String))
           e.key,
     ];
-    expect(keys.length, greaterThanOrEqualTo(24));
+    // 24 texts with a placeholder beside the sign, 7 with a number written
+    // in digits (`95%`, `10-15%`), one of them with both.
+    expect(keys.length, greaterThanOrEqualTo(30));
     final wrong = <String>[];
     for (final f in Directory('lib/l10n').listSync()) {
       if (!f.path.endsWith('.arb')) continue;
