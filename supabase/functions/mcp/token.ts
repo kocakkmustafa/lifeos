@@ -65,10 +65,55 @@ async function openKey(
   );
 }
 
-export function createTokenHandler(deps: TokenDependencies) {
+// L2-167: a limit for calls at /token, per instance and before the body is
+// read: each caller address, and all callers together. Not per client id: one
+// client id is shared by every person who uses that client. A code is 43
+// random characters, so the limit is not what keeps it from being guessed; it
+// keeps a flood away from the database. An address a caller sends itself can
+// only spread its calls over more windows; the overall limit still holds.
+export const TOKEN_CALLS_PER_ADDRESS_PER_MINUTE = 60;
+export const TOKEN_CALLS_PER_MINUTE = 600;
+const WINDOW_MS = 60_000;
+
+export function createTokenHandler(
+  deps: TokenDependencies,
+  now: () => number = Date.now,
+) {
   const refuse = (error: string, status = 400) => json({ error }, status);
+  const windows = new Map<string, number[]>();
+  // Reserved synchronously, so parallel calls cannot all pass one check.
+  const take = (key: string, limit: number): boolean => {
+    const t = now();
+    const live = (windows.get(key) ?? []).filter((x) => t - x < WINDOW_MS);
+    if (live.length >= limit) {
+      windows.set(key, live);
+      return false;
+    }
+    live.push(t);
+    windows.set(key, live);
+    if (windows.size > 1000) {
+      for (const [k, v] of windows) {
+        if (v.every((x) => t - x >= WINDOW_MS)) windows.delete(k);
+      }
+    }
+    return true;
+  };
+  const slowDown = () =>
+    json({ error: "temporarily_unavailable" }, 429, { "Retry-After": "60" });
   return async (req: Request): Promise<Response> => {
     if (req.method !== "POST") return new Response(null, { status: 405 });
+    const address =
+      (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim()
+        .slice(0, 64) || "?";
+    // The address first: a call over its own limit takes nothing from the
+    // limit of all callers.
+    if (
+      !take(`a:${address}`, TOKEN_CALLS_PER_ADDRESS_PER_MINUTE) ||
+      !take("*", TOKEN_CALLS_PER_MINUTE)
+    ) {
+      await req.body?.cancel();
+      return slowDown();
+    }
     const type = req.headers.get("content-type") ?? "";
     if (!/^application\/x-www-form-urlencoded\s*(;|$)/i.test(type)) {
       await req.body?.cancel();

@@ -4,6 +4,8 @@ import 'package:lifeos/features/today/domain/providers/ai_sleep_provider.dart';
 import 'package:lifeos/features/finance/finance_invalidate.dart';
 import 'package:lifeos/features/finance/providers/finance_planning_providers.dart';
 import 'package:lifeos/app/di/ai_gateway_providers.dart';
+import 'package:lifeos/app/di/image_text_reader_binding.dart';
+import 'package:lifeos/features/image_text/presentation/image_text_screen.dart';
 import 'package:lifeos/core/error/app_failure_from.dart';
 import 'package:lifeos/core/error/app_failure_message.dart';
 import 'package:lifeos/core/services/ai_gateway.dart';
@@ -233,9 +235,19 @@ class _AiJournalEntryScreenState extends ConsumerState<AiJournalEntryScreen> {
     }
   }
 
+  /// L2-065: the corrected text of a photo goes into the field, after what
+  /// is there; nothing is saved until the person sends it.
+  Future<void> _readPhoto() async {
+    final text = await openImageTextScreen(context);
+    if (!mounted || text == null || text.isEmpty) return;
+    final now = _controller.text.trimRight();
+    _controller.text = now.isEmpty ? text : '$now\n$text';
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final photoEntry = ref.watch(imageTextEntryProvider);
     return Scaffold(
       backgroundColor: LifePalette.of(context).bgPrimary,
       appBar: AppBar(
@@ -249,6 +261,15 @@ class _AiJournalEntryScreenState extends ConsumerState<AiJournalEntryScreen> {
         backgroundColor: Colors.transparent,
         elevation: 0,
         iconTheme: IconThemeData(color: LifePalette.of(context).inkPrimary),
+        actions: [
+          if (photoEntry)
+            IconButton(
+              key: const Key('aiJournal.readPhoto'),
+              tooltip: l10n.imageTextEntry,
+              icon: const Icon(Icons.document_scanner_outlined),
+              onPressed: _isProcessing ? null : _readPhoto,
+            ),
+        ],
       ),
       body: SafeArea(
         child: Padding(

@@ -1,8 +1,10 @@
 package com.mustafakaankocak.lifeos
 
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.telephony.TelephonyManager
 import es.antonborri.home_widget.HomeWidgetLaunchIntent
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.text.TextRecognition
@@ -11,12 +13,14 @@ import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 import java.io.File
+import java.util.TimeZone
 
 class MainActivity : FlutterFragmentActivity() {
     // LIFE-P1-04a: paylaşılan düz metin. Soğuk başlangıçta Dart `takeInitial`
     // ile tek sefer alır; çalışırken (onNewIntent) `onShared` ile itilir.
     private var pendingSharedText: String? = null
     private var shareChannel: MethodChannel? = null
+    private val recentsPreview = RecentsPreviewGuard(this)
 
     private fun sharedTextFrom(intent: Intent?): String? {
         if (intent?.action != Intent.ACTION_SEND || intent.type != "text/plain") return null
@@ -61,11 +65,39 @@ class MainActivity : FlutterFragmentActivity() {
         dropReplayedLink(savedInstanceState) // Flutter adresi super içinde okur.
         super.onCreate(savedInstanceState)
         pendingSharedText = sharedTextFrom(intent)
-        // YENİ-57 (karar): ekran görüntüsü engellenmez; FLAG_SECURE yazılmaz.
+        // YENİ-57 (karar): ekran görüntüsü engellenmez; güvenli pencere bayrağı yazılmaz.
+        // L2-027: son uygulamalar önizlemesi kilit kapalıyken de içerik göstermez.
+        recentsPreview.onCreate()
+    }
+
+    override fun onUserLeaveHint() {
+        recentsPreview.onLeaving()
+        super.onUserLeaveHint()
+    }
+
+    // L2-027: Activity.startActivity and the activity result launchers for
+    // intents end here (not intent senders). A screen LifeOS opens itself is
+    // no leaving of the person.
+    @Deprecated("Deprecated in Java")
+    override fun startActivityForResult(intent: Intent, requestCode: Int, options: Bundle?) {
+        recentsPreview.onOwnStart()
+        try {
+            super.startActivityForResult(intent, requestCode, options)
+        } catch (e: Throwable) {
+            recentsPreview.onOwnStartFailed() // nothing opened: no hint follows
+            throw e
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        recentsPreview.onBack()
     }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        // L2-165: quick intents from a Wear OS watch (start only after Dart's `owner`).
+        wearBridge = WearIntentBridge(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
         shareChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "lifeos.share").also { channel ->
             channel.setMethodCallHandler { call, result ->
                 if (call.method == "takeInitial") {
@@ -77,6 +109,28 @@ class MainActivity : FlutterFragmentActivity() {
                 }
             }
         }
+        // L2-103: where the phone is, for the help lines of the crisis card:
+        // the country of the mobile network (needs no permission) and the
+        // time zone id. Read on each call; nothing is kept, logged or sent.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "lifeos.device.country")
+            .setMethodCallHandler { call, result ->
+                if (call.method != "where") {
+                    result.notImplemented()
+                    return@setMethodCallHandler
+                }
+                val network = try {
+                    (getSystemService(Context.TELEPHONY_SERVICE) as? TelephonyManager)
+                        ?.networkCountryIso?.takeIf { it.isNotBlank() }
+                } catch (e: Exception) {
+                    null
+                }
+                val zone = try {
+                    TimeZone.getDefault().id
+                } catch (e: Exception) {
+                    null
+                }
+                result.success(mapOf("network" to network, "zone" to zone))
+            }
         // FK6: fiş metni cihazda okunur (paketli ML Kit). Köprü dosyayı
         // yalnız okur; silme Dart tarafında, tarama bitince yapılır.
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "lifeos.receipt.ocr")
@@ -110,6 +164,14 @@ class MainActivity : FlutterFragmentActivity() {
                     result.error("ocr_unavailable", null, null)
                 }
             }
+    }
+
+    private var wearBridge: WearIntentBridge? = null
+
+    override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
+        wearBridge?.detach()
+        wearBridge = null
+        super.cleanUpFlutterEngine(flutterEngine)
     }
 
     // ML Kit sütunları ayrı blok verebilir ("TOPLAM" solda, "*245,90" sağda).

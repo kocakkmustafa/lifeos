@@ -654,7 +654,7 @@ String subscriptionSummary(SubscriptionRecord s) {
 
 // ── Kind ─────────────────────────────────────────────────────────────────
 
-class SubscriptionKind implements StoryKind, KindDuplicates {
+class SubscriptionKind implements StoryKind, KindDuplicates, KindDaylessTwins {
   SubscriptionKind({
     FinanceSubscriptionPort? port,
     String Function() activeOwner = activeFinanceOwner,
@@ -892,6 +892,7 @@ class SubscriptionKind implements StoryKind, KindDuplicates {
           recordId: s.id,
           kindId: subscriptionKind,
           summary: subscriptionSummary(s),
+          currency: s.amount.currency,
         ),
     ];
   }

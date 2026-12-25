@@ -58,6 +58,10 @@ const _ownerAware = {
   // screens read the rows.
   'lib/data/sources/saved_movements.dart':
       "OwnedRows.condition('finance_transactions', scope)",
+  // L2-093: only reads, for the search; the query names the owner and leaves
+  // deleted rows out.
+  'lib/data/sources/old_entries_search_source.dart':
+      'FROM finance_transactions WHERE owner_ref = ? ',
   // L2-070 to L2-079: the ports of the story. The owner is taken once from
   // the active scope, another one is refused; every query names it.
   'lib/data/story/finance_rule_store.dart': 'raw[financeRuleOwnerKey] == owner',

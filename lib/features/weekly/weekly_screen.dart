@@ -5,6 +5,8 @@ import 'package:intl/intl.dart';
 import 'package:lifeos/core/config/ai_config.dart';
 import 'package:lifeos/domain/summary/entities/weekly_summary.dart';
 import 'package:lifeos/domain/summary/services/weekly_summary_calculator.dart';
+import 'package:lifeos/features/decisions/decision_switches.dart';
+import 'package:lifeos/features/decisions/weekly_support_card.dart';
 import 'package:lifeos/features/weekly/weekly_providers.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
@@ -32,7 +34,10 @@ import 'package:lifeos/shared/design/tokens.dart';
 ///    (`themeCloud` araması: 0 sonuç) — L12.2'de Pro'ya paralı boş iki sağlık
 ///    kartının sökülmesiyle aynı gerekçe.
 class WeeklyScreen extends ConsumerWidget {
-  const WeeklyScreen({super.key});
+  const WeeklyScreen({super.key, this.weeklySupport = kWeeklySupport});
+
+  /// L2-224d: weekly support for the goals the person chose.
+  final bool weeklySupport;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -65,6 +70,10 @@ class WeeklyScreen extends ConsumerWidget {
                 ? null
                 : () => ref.read(weekCursorProvider.notifier).next(),
           ),
+          if (weeklySupport) ...[
+            const SizedBox(height: LifeTokens.space5),
+            const WeeklySupportCard(),
+          ],
           const SizedBox(height: LifeTokens.space5),
           Text(
             l10n.miscWeeklySectionEssence,

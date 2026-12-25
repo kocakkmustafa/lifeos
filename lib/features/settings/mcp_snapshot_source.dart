@@ -1,0 +1,112 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'package:lifeos/core/services/routine_repository.dart';
+import 'package:lifeos/features/brain/brain_providers.dart';
+import 'package:lifeos/features/brain/domain/cell.dart';
+import 'package:lifeos/features/brain/domain/insight_service.dart';
+import 'package:lifeos/features/brain/domain/insight_series_source.dart';
+import 'package:lifeos/features/brain/domain/mcp_access.dart';
+import 'package:lifeos/features/brain/presentation/brain_insights_screen.dart';
+import 'package:lifeos/features/health/integrations/routine_health_sync.dart';
+import 'package:lifeos/features/settings/domain/mcp_connect_service.dart';
+
+/// L2-167: the selected summary of the person's own records, made on the
+/// device. Every kind whose source chain holds a health platform gives no
+/// output ([mcpPlatformHealthKinds]); the rest as [buildMcpSnapshot] says.
+final mcpSnapshotSourceProvider = Provider<McpSnapshotSource>((ref) {
+  return (scope, periodDays) async {
+    // Read again each time: a record removed since the last read is not in
+    // the summary.
+    ref.invalidate(brainCrossMetricInsightsProvider);
+    final view = await ref.read(brainCrossMetricInsightsProvider.future);
+    final cells = await ref
+        .read(brainRepositoryProvider)
+        .queryCells(family: CellFamily.measurement);
+    final excluded = await mcpPlatformHealthKinds(cells, (id) async {
+      final r = await ref.read(routineRepositoryProvider).byId(id);
+      return r == null
+          ? null
+          : healthHintForMetadata(r.id, r.metadataJson) != null;
+    });
+    final now = DateTime.now();
+    return buildMcpSummary(
+      categories: scope,
+      view: view,
+      now: now,
+      periodDays: periodDays,
+      excludedKinds: excluded,
+      insightsOf: (series) async => (await BrainInsightService(
+        ref.read(brainRepositoryProvider),
+        series: FixedInsightSeriesSource(series),
+      ).scanV2(series.keys.toList(), domains: view.domains)).insights,
+    );
+  };
+});
+
+/// The summary of [scope] for [periodDays]: the kinds as [buildMcpSnapshot]
+/// keeps them (also every area of a kind chosen), and the patterns between
+/// them found again by [insightsOf] from the days inside the period only, so
+/// no number of the summary comes from a day outside it.
+Future<Map<String, Object?>> buildMcpSummary({
+  required Set<McpCategory> categories,
+  required BrainInsightsView view,
+  required DateTime now,
+  required int periodDays,
+  required Set<String> excludedKinds,
+  required Future<List<CrossMetricInsight>> Function(
+    Map<String, Map<String, double>> series,
+  )
+  insightsOf,
+}) async {
+  Map<String, Object?> build(List<CrossMetricInsight> insights) =>
+      buildMcpSnapshot(
+        categories: categories,
+        byKindDay: view.byKindDay,
+        domains: view.domains,
+        labels: view.labels,
+        insights: insights,
+        now: now,
+        periodDays: periodDays,
+        excludedKinds: excludedKinds,
+        kindAreas: view.kindAreas,
+      );
+  final metrics = (build(const [])['metrics']! as Map).cast<String, Map>();
+  if (metrics.length < 2) return build(const []);
+  final series = <String, Map<String, double>>{
+    for (final e in metrics.entries)
+      e.key: (e.value['days']! as Map).cast<String, double>(),
+  };
+  return build(await insightsOf(series));
+}
+
+/// Every kind a summary holds, by its label in order, and whether patterns
+/// between them go too: what the screen names before the approval.
+({List<String> labels, bool patterns}) mcpSharedKinds(
+  Map<String, Object?> snapshot,
+) {
+  final metrics = (snapshot['metrics'] as Map?) ?? const {};
+  final labels = [
+    for (final m in metrics.values.cast<Map>()) m['label'] as String,
+  ]..sort();
+  final insights = (snapshot['insights'] as List?) ?? const [];
+  return (labels: labels, patterns: insights.isNotEmpty);
+}
+
+/// The first rows of a summary, newest day first: what the screen shows as a
+/// sample of the output.
+List<({String label, String date, num value})> mcpSampleRows(
+  Map<String, Object?> snapshot, {
+  int max = 5,
+}) {
+  final rows = <({String label, String date, num value})>[];
+  final metrics = (snapshot['metrics'] as Map?) ?? const {};
+  for (final m in metrics.values.cast<Map>()) {
+    final label = m['label'] as String;
+    final days = (m['days'] as Map).cast<String, num>();
+    for (final e in days.entries) {
+      rows.add((label: label, date: e.key, value: e.value));
+    }
+  }
+  rows.sort((a, b) => b.date.compareTo(a.date));
+  return rows.take(max).toList();
+}

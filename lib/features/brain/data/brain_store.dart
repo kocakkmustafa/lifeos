@@ -627,8 +627,8 @@ final class _SessionRepository
       // LIFE-099c2b5: guard is OUTSIDE the session lease (a lock holder that
       // resets the brain drains leases: waiting inside would deadlock). A
       // caller that ALREADY holds the erase lock for this id (the capture
-      // eraser's mood branch) must use [removeCellLocked]: the lock is not
-      // re-entrant, so re-asking for the same key here would wait forever.
+      // eraser's mood branch) may use [removeCellLocked]; the lock is
+      // re-entrant for its own call chain, so this one would not wait either.
       RecordErasureHook.guard<void>([id], () => _removeUnguarded(id));
 
   @override

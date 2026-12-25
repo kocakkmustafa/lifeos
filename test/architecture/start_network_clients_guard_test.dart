@@ -86,7 +86,15 @@ String _code(File file) => file
     .join('\n');
 
 /// Android'e doğrudan eklenen yerel kitaplıklar (metin tanıma cihazda koşar).
-const _nativeDependencies = {'com.google.mlkit:text-recognition'};
+///
+/// L2-165: play-services-wearable talks to a paired watch through Google Play
+/// services. `WearIntentBridge` asks for a client only after Dart's `owner`
+/// call (kQuickIntents), and `WearLaterService` is woken by a message of the
+/// watch, never by the start of the app.
+const _nativeDependencies = {
+  'com.google.mlkit:text-recognition',
+  'com.google.android.gms:play-services-wearable',
+};
 
 void main() {
   final found = {

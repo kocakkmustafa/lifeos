@@ -12,6 +12,7 @@ class ExistingRecord {
     required this.kindId,
     required this.summary,
     this.sourceRef,
+    this.currency,
   });
   final String recordId;
   final String kindId;
@@ -21,6 +22,10 @@ class ExistingRecord {
 
   /// The source record it was written from, when it came from a source.
   final SourceRecordRef? sourceRef;
+
+  /// The currency a saved money record is kept in, when its kind keeps one
+  /// (the strip names it when a change in another currency is refused).
+  final String? currency;
 }
 
 abstract interface class KindDuplicates {
@@ -35,6 +40,29 @@ abstract interface class KindDuplicates {
   /// Two open proposals of two inputs are the same thing (photo and text of
   /// one meal): one item with both as alternatives.
   bool sameProposal(Proposal a, Proposal b);
+}
+
+/// A [KindDuplicates] kind whose saved twin does not depend on a day (one
+/// budget per category, one goal, subscription or holding per name, one
+/// thing per name, one reminder per thing and kind): its [existingOn] is
+/// read without one.
+abstract interface class KindDaylessTwins {}
+
+/// The saved record of [ownerRef] that [p] is the same as, by [dup]'s own
+/// rule; null when there is none or when [p] has no day and its kind needs
+/// one.
+Future<ExistingRecord?> savedTwin(
+  KindDuplicates dup,
+  Proposal p,
+  String ownerRef,
+) async {
+  final day = p.field('day')?.value;
+  final on = day is String ? day : (dup is KindDaylessTwins ? '' : null);
+  if (on == null) return null;
+  for (final e in await dup.existingOn(ownerRef, on)) {
+    if (dup.same(p, e)) return e;
+  }
+  return null;
 }
 
 /// What the person chose for an item that meets a saved record.

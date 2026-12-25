@@ -4,6 +4,7 @@ import 'dart:async';
 import 'package:http/http.dart' as http;
 import 'package:lifeos/domain/ai/mentor_chat.dart';
 import 'package:lifeos/domain/consent/consent.dart' show AiDataClass;
+import 'package:lifeos/core/safety/crisis_signal.dart' show anyLooksLikeCrisis;
 import 'package:uuid/uuid.dart';
 
 export 'package:lifeos/domain/ai/mentor_chat.dart'
@@ -279,6 +280,14 @@ class AiGatewayClient {
     List<AiChatExchange> conversation = const [],
     bool temporary = false,
   }) async {
+    // L2-103: a text, or a chat window, with a crisis signal never leaves
+    // the device, whichever screen asks; the caller shows the crisis card.
+    if (anyLooksLikeCrisis([
+      text,
+      for (final e in conversation) ...[e.question, e.answer],
+    ])) {
+      throw const AiGatewayException('crisis');
+    }
     if (conversation.isNotEmpty && task != AiTextTask.ask) {
       throw const AiGatewayException('input_limit');
     }

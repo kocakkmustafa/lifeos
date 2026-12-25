@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- L2-165 watch texts; fixed words only, never a record. -->
+<resources>
+    <string name="wear_no_owner">먼저 휴대폰에서 LifeOS를 여세요.</string>
+    <string name="wear_prompt">LifeOS가 무엇을 기록할까요?</string>
+    <string name="wear_tell">LifeOS에 말하기</string>
+    <string name="wear_waiting">휴대폰 대기 중: %d</string>
+    <string name="wear_sent">휴대폰으로 보냈습니다.</string>
+    <string name="wear_not_taken">휴대폰이 받지 않았습니다.</string>
+</resources>

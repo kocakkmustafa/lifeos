@@ -83,6 +83,9 @@ class _Auth extends Fake implements AuthService {
       const AuthUser(id: 'user-a', email: 'fake@example.com');
   @override
   Future<void> deleteAccount({String? idempotencyKey}) async => deleted++;
+  int signedOut = 0;
+  @override
+  Future<void> signOut() async => signedOut++;
 }
 
 const _sentinel = 'ornek-profil-adi-123';
@@ -577,8 +580,30 @@ void main() {
     expect(db.existsSync() && box.existsSync(), isTrue);
 
     await nextStart();
+    // The cold start step never acts on an account deletion's own marker;
+    // the app's start call finishes it, without asking the server again.
+    expect(await FailureJournal.getWipeState(), 'account_gone:user-a');
+    expect(db.existsSync(), isTrue);
+    AccountDeletionService.resetPendingForTesting();
+    final next = ProviderContainer(
+      overrides: [
+        authServiceProvider.overrideWithValue(auth),
+        accountDeletionServiceProvider.overrideWith(
+          (ref) => AccountDeletionService(
+            ref,
+            cancelNotifications: () async {},
+            clearWidget: () async {},
+            // The stand-in files are no real database: nobody else is here.
+            othersHaveData: () async => false,
+          ),
+        ),
+      ],
+    );
+    addTearDown(next.dispose);
+    await next.read(accountDeletionServiceProvider).resolvePendingDeletion();
 
     expect(await FailureJournal.getWipeState(), 'completed');
+    expect(auth.signedOut, 1);
     expect(db.existsSync() || readable(support).isNotEmpty, isFalse);
     expect(shared.existsSync(), isFalse);
     expect(secure.containsKey('lifeos_db_key_v1'), isFalse);

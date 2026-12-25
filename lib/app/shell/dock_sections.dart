@@ -47,6 +47,7 @@ const Map<String, String> kDockSectionByPath = {
   '/settings/ai-memory': 'me',
   '/settings/people': 'me',
   '/settings/mcp': 'me',
+  '/settings/mcp/authorize': 'me',
   '/settings/finance-rules': 'me',
   '/settings/health-logs': 'me',
   '/settings/backup': 'me',

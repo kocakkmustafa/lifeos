@@ -16,6 +16,17 @@ void main() {
     expect(formatFinanceMoney(-640, symbol: '₺'), '−640 ₺');
   });
 
+  test('a told or measured number keeps all its digits in every language', () {
+    expect(lifeExact(0.005, locale: 'tr'), '0,005');
+    expect(lifeExact(0.005, locale: 'en'), '0.005');
+    expect(lifeExact(1234.5678, locale: 'de'), '1.234,5678');
+    expect(lifeExact(-0.125, locale: 'en'), '−0.125');
+    expect(lifeExact(5.4, locale: 'tr'), '5,4');
+    expect(lifeExact(2500, locale: 'en'), '2,500');
+    expect(lifeExact(1.005, locale: 'ar').length, 5);
+    expect(lifeExact(double.nan, locale: 'en'), '—');
+  });
+
   test('EN: \$1,234 biçimi', () {
     expect(lifeMoney(1234, symbol: r'$', locale: 'en'), r'$1,234');
     expect(lifeMoney(-1234, symbol: r'$', locale: 'en_US'), r'−$1,234');

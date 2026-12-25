@@ -326,7 +326,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(e.source.captures, 1);
       expect(find.textContaining('MİGROS'), findsWidgets);
-      expect(find.textContaining('245.9'), findsWidgets);
+      expect(find.textContaining('245,9'), findsWidgets);
       expect(find.textContaining('Fiş tarihi:'), findsOneWidget);
       expect(find.textContaining('saklanmadı'), findsOneWidget);
       expect(e.sinks.calls, isEmpty, reason: 'onaysız yazma YOK');

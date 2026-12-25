@@ -73,6 +73,27 @@ String lifeDecimal(num value, {String? locale, bool twoDigits = false}) {
   return negative ? '−$out' : out;
 }
 
+/// A number a person told or measured, in the language's own signs and with
+/// ALL its digits: a lab value of 0.005 is never shown as 0.01.
+String lifeExact(num value, {String? locale}) {
+  if (!value.isFinite) return '—';
+  if ((value * 100).round() / 100 == value) {
+    return lifeDecimal(value, locale: locale);
+  }
+  final text = value.abs().toString();
+  final dot = text.indexOf('.');
+  if (dot < 0 || text.contains('e')) return value.toString();
+  final whole = lifeGrouped(int.parse(text.substring(0, dot)), locale: locale);
+  // The language's own decimal sign and digits, taken from its 0.5.
+  final half = lifeDecimal(0.5, locale: locale);
+  final sign = half.substring(1, half.length - 1);
+  final zero = half.codeUnitAt(0);
+  final fraction = String.fromCharCodes([
+    for (final d in text.substring(dot + 1).codeUnits) zero + d - 0x30,
+  ]);
+  return '${value < 0 ? '−' : ''}$whole$sign$fraction';
+}
+
 /// Dil kodu: [locale] ya da `Intl.defaultLocale` (uygulama kurar); ikisi de
 /// yoksa Türkçe biçim (eski davranış).
 String _moneyLang(String? locale) {

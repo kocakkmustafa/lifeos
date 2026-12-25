@@ -3,11 +3,22 @@
 /// `commitPlan` hedef kayıt ve günlük kimliği için kilit alır; böylece
 /// `getJournal` → prior okuma → intent → adımlar → applied bölümü aynı kayıt
 /// ya da aynı idempotencyKey için serileşir. Kilitler SIRALI (sözlük sırası)
-/// alınır: iki commit ters sırada kilit beklemez, kilitlenme olmaz.
+/// alınır: iki commit ters sırada kilit beklemez, kilitlenme olmaz. The order
+/// holds per call; a call inside a holder's chain takes its extra keys after
+/// the holder's.
 library;
 
 import 'dart:async';
 
+/// Re-entrant per async call chain: a body that already holds a key (its
+/// zone, set by [KeyedFifoLock.synchronized]) takes it again without waiting.
+/// A write that the holder of a record's lock makes itself (the mood screen
+/// writes the day's cell under `erase:mood:<day>`, and the gate's commit asks
+/// for that key again) runs instead of waiting for itself. A holder keeps its
+/// keys until such inner calls have ended, even when its body returned first;
+/// work that asks for a key only after its holder ended waits like any other.
+/// An inner call started without being awaited must not itself wait for its
+/// holder's result: the holder waits for it, so both would wait forever.
 class KeyedFifoLock {
   KeyedFifoLock();
 
@@ -35,18 +46,58 @@ class KeyedFifoLock {
     Iterable<String> keys,
     Future<T> Function() body,
   ) async {
-    final ordered = keys.toSet().toList()..sort();
+    final outer = Zone.current[this];
+    final held = outer is _Held ? outer : null;
+    final all = keys.toSet();
+    final owners = {for (final k in all) ?held?.holderOf(k)};
+    final ordered = all.where((k) => held?.holderOf(k) == null).toList()
+      ..sort();
     final releases = <void Function()>[];
+    final mine = _Held(ordered.toSet(), held);
+    final run = Completer<void>();
+    // A holder whose keys this call reuses does not let them go before this
+    // call has ended, even when its own body returned first.
+    for (final o in owners) {
+      o.inner.add(run.future);
+    }
     try {
       for (final k in ordered) {
         releases.add(await _acquire(k));
       }
-      return await body();
+      return await runZoned(body, zoneValues: {this: mine});
     } finally {
+      run.complete();
+      while (mine.inner.isNotEmpty) {
+        final waiting = List.of(mine.inner);
+        mine.inner.clear();
+        await Future.wait(waiting);
+      }
+      mine.live = false;
       for (final r in releases.reversed) {
         r();
       }
     }
+  }
+}
+
+/// The keys one [KeyedFifoLock.synchronized] call holds, and the call it runs
+/// inside. [live] ends with the call: a future its body left behind then
+/// holds nothing.
+final class _Held {
+  _Held(this.keys, this.parent);
+  final Set<String> keys;
+  final _Held? parent;
+  bool live = true;
+
+  /// Ends of the calls that reuse these keys from inside this call's chain.
+  final List<Future<void>> inner = [];
+
+  /// The live call of this chain that holds [key], or null.
+  _Held? holderOf(String key) {
+    for (_Held? h = this; h != null; h = h.parent) {
+      if (h.live && h.keys.contains(key)) return h;
+    }
+    return null;
   }
 }
 

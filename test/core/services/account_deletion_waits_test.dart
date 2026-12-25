@@ -70,6 +70,8 @@ void main() {
     clearWidget: clearWidget,
     clearLimit: clearLimit,
     supportDir: fixture.directory,
+    // One account on this phone: the deletion wipes the whole device.
+    othersHaveData: () async => false,
   );
 
   test(

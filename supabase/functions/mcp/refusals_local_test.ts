@@ -317,8 +317,25 @@ Deno.test({
     assert(
       unknownToken.status === 401 &&
         unknownToken.text === '{"error":"unauthorized"}' &&
-        unknownToken.challenge === "Bearer",
+        unknownToken.challenge ===
+          `Bearer resource_metadata="${RESOURCE}/.well-known/oauth-protected-resource"`,
       unknownToken.text,
+    );
+
+    await t.step(
+      "the discovery data comes from the real entry point (L2-167)",
+      async () => {
+        const meta = await answer(
+          new Request(`${RESOURCE}/.well-known/oauth-authorization-server`),
+        );
+        assert(meta.status === 200, meta.text);
+        assert(meta.body.token_endpoint === `${RESOURCE}/token`, meta.text);
+        assert(meta.body.issuer === RESOURCE, meta.text);
+        const res = await answer(
+          new Request(`${RESOURCE}/.well-known/oauth-protected-resource`),
+        );
+        assert(res.status === 200 && res.body.resource === RESOURCE, res.text);
+      },
     );
 
     await t.step(

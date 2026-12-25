@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -15,6 +14,7 @@ import 'package:lifeos/core/services/purchase_verification.dart';
 import 'package:lifeos/core/services/subscription_service.dart';
 import 'package:lifeos/features/paywall/restore_refusal_text.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/shared/store_subscriptions.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 import 'package:lifeos/app/di/ai_gateway_providers.dart';
 
@@ -473,16 +473,7 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
 
   /// The store's own page: the only place where a subscription ends.
   Future<void> _openStoreSubscriptions() async {
-    final url = defaultTargetPlatform == TargetPlatform.android
-        ? 'https://play.google.com/store/account/subscriptions'
-        : 'https://apps.apple.com/account/subscriptions';
-    var opened = false;
-    try {
-      opened = await launchUrl(
-        Uri.parse(url),
-        mode: LaunchMode.externalApplication,
-      );
-    } catch (_) {}
+    final opened = await openStoreSubscriptions();
     if (!opened && mounted) {
       setState(
         () => _errorMessage = AppLocalizations.of(context)!.genericError,

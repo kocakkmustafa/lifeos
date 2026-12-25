@@ -1,0 +1,7 @@
+/* L2-165 watch texts; fixed words only, never a record. */
+"watch.noOwner" = "まずiPhoneでLifeOSを開いてください。";
+"watch.prompt" = "LifeOSに何をメモしますか？";
+"watch.tell" = "LifeOSに話す";
+"watch.waiting %lld" = "スマートフォンを待っています：%lld";
+"watch.sent" = "スマートフォンに送信しました。";
+"watch.notTaken" = "スマートフォンが受け取りませんでした。";

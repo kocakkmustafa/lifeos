@@ -182,13 +182,14 @@ void main() {
 
     test('the newest claim is the highest version of the account', () async {
       answer = [
-        {'key_version': 3, 'key_check_b64': 'C' * 43},
+        {'key_version': 3, 'key_check_b64': 'C' * 43, 'after_restart': true},
       ];
       final claim = await SupabaseSyncRootServer(
         recording(),
       ).readCurrentClaim(_user);
       expect(claim?.version, 3);
       expect(claim?.check, 'C' * 43);
+      expect(claim?.afterRestart, isTrue);
       final query = sent.single.url.queryParameters;
       expect(query['user_id'], 'eq.$_user');
       expect(query['order'], startsWith('key_version.desc'));
@@ -206,6 +207,7 @@ void main() {
         {'key_version': 0, 'key_check_b64': 'C' * 43},
         {'key_version': 2, 'key_check_b64': ''},
         {'key_version': 2},
+        {'key_version': 2, 'key_check_b64': 'C' * 43, 'after_restart': 'f'},
       ]) {
         answer = [row];
         await expectLater(
@@ -214,6 +216,99 @@ void main() {
           reason: '$row',
         );
       }
+    });
+
+    test('a link names the root it carries; half a link is unclear', () async {
+      answer = [
+        {'prev_root_sealed_b64': 'S' * 80, 'prev_key_version': 2},
+      ];
+      final link = await SupabaseSyncRootServer(
+        recording(),
+      ).readPreviousLink(_user, 5);
+      expect(link?.sealed, 'S' * 80);
+      expect(link?.version, 2);
+      expect(sent.single.url.queryParameters['key_version'], 'eq.5');
+      answer = [
+        {'prev_root_sealed_b64': null, 'prev_key_version': null},
+      ];
+      expect(
+        await SupabaseSyncRootServer(recording()).readPreviousLink(_user, 5),
+        isNull,
+      );
+      answer = [
+        {'prev_root_sealed_b64': 'S' * 80},
+      ];
+      expect(
+        (await SupabaseSyncRootServer(
+          recording(),
+        ).readPreviousLink(_user, 5))?.version,
+        4,
+      );
+      for (final row in [
+        {'prev_root_sealed_b64': 'S' * 80, 'prev_key_version': '2'},
+        {'prev_root_sealed_b64': 'S' * 80, 'prev_key_version': 5},
+        {'prev_root_sealed_b64': 'S' * 80, 'prev_key_version': 0},
+        {'prev_root_sealed_b64': '', 'prev_key_version': 2},
+      ]) {
+        answer = [row];
+        await expectLater(
+          SupabaseSyncRootServer(recording()).readPreviousLink(_user, 5),
+          throwsA(isA<SyncRootAnswerUnclear>()),
+          reason: '$row',
+        );
+      }
+    });
+
+    test('the newest start over above a version, and when', () async {
+      answer = [
+        {'origin': 'restart', 'created_at': '2026-12-24T22:02:00+00:00'},
+      ];
+      expect(
+        await SupabaseSyncRootServer(recording()).readStartedOver(_user, 1),
+        DateTime.utc(2026, 12, 24, 22, 2),
+      );
+      final query = sent.single.url.queryParameters;
+      expect(query['origin'], 'in.("restart","back")');
+      expect(query['key_version'], 'gt.1');
+      expect(query['order'], startsWith('key_version.desc'));
+      answer = [];
+      expect(
+        await SupabaseSyncRootServer(recording()).readStartedOver(_user, 1),
+        isNull,
+      );
+      // A take-back after it: nothing to show.
+      answer = [
+        {'origin': 'back', 'created_at': '2026-12-24T22:04:00+00:00'},
+      ];
+      expect(
+        await SupabaseSyncRootServer(recording()).readStartedOver(_user, 1),
+        isNull,
+      );
+      for (final row in [
+        {'origin': 'restart', 'created_at': 'yesterday'},
+        {'origin': 'next', 'created_at': '2026-12-24T22:04:00+00:00'},
+      ]) {
+        answer = [row];
+        await expectLater(
+          SupabaseSyncRootServer(recording()).readStartedOver(_user, 1),
+          throwsA(isA<SyncRootAnswerUnclear>()),
+          reason: '$row',
+        );
+      }
+    });
+
+    test('a take-back says back', () async {
+      await SupabaseSyncRootServer(recording()).insertClaim(
+        userId: _user,
+        keyVersion: 4,
+        keyCheck: 'D' * 43,
+        newRoot: true,
+        nextVerifier: 'V' * 43,
+        previousProof: 'P' * 43,
+        previousSealed: 'S' * 80,
+        takeBack: true,
+      );
+      expect(jsonDecode(sent.single.body)['origin'], 'back');
     });
 
     test('a claim after the first one says next and carries its proof; the '

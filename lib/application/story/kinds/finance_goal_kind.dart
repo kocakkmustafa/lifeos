@@ -471,7 +471,7 @@ String financeGoalSummary(FinanceGoalRecord g) {
 
 // ── Kind ─────────────────────────────────────────────────────────────────
 
-class FinanceGoalKind implements StoryKind, KindDuplicates {
+class FinanceGoalKind implements StoryKind, KindDuplicates, KindDaylessTwins {
   FinanceGoalKind({
     FinanceGoalPort? port,
     String Function() activeOwner = activeFinanceOwner,
@@ -632,6 +632,7 @@ class FinanceGoalKind implements StoryKind, KindDuplicates {
           recordId: g.id,
           kindId: financeGoalKind,
           summary: financeGoalSummary(g),
+          currency: g.target.currency,
         ),
     ];
   }

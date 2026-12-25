@@ -68,15 +68,30 @@ class RoutineBrainSync {
           if (note != null && note.isNotEmpty) 'note': note,
           'routineId': r.id,
           'source': 'routine',
+          // L2-167: a routine a health platform completes keeps that on the
+          // cell, so the source chain is known without the routine.
+          if (_healthSource(meta) case final String source)
+            'healthSource': source,
         },
       );
 
       await brain.repo.upsertCell(cell);
-      await brain.indexAndLink(cell); // model yoksa no-op (deterministik akış sürer)
+      await brain.indexAndLink(
+        cell,
+      ); // model yoksa no-op (deterministik akış sürer)
       return cell;
     } catch (_) {
       return null; // köprü ASLA rutin tamamlama akışını bozmaz
     }
+  }
+
+  static String? _healthSource(Map<String, Object?> meta) {
+    final own = meta['healthSource'];
+    if (own is String) return own;
+    final template = meta['templateSource'];
+    return template is Map && template['healthSource'] is String
+        ? template['healthSource'] as String
+        : null;
   }
 
   Map<String, Object?> _decodeMeta(String json) {

@@ -161,4 +161,7 @@ dependencies {
     // FK6: fiş tarama. Paketli (bundled) ML Kit Latin metin tanıma: model
     // uygulamayla gelir, Play Hizmetleri'nden indirme ve ağ çağrısı yok.
     implementation("com.google.mlkit:text-recognition:16.0.1")
+    // L2-165: Google's data layer to the LifeOS Wear OS app, pinned. Used only
+    // after Dart sent the owner tag (release switch kQuickIntents).
+    implementation("com.google.android.gms:play-services-wearable:20.0.1")
 }

@@ -689,7 +689,7 @@ String portfolioSummary(PortfolioRecord h, String? currency) {
 
 // ── Kind ─────────────────────────────────────────────────────────────────
 
-class PortfolioKind implements StoryKind, KindDuplicates {
+class PortfolioKind implements StoryKind, KindDuplicates, KindDaylessTwins {
   PortfolioKind({
     FinancePortfolioPort? port,
     String Function() activeOwner = activeFinanceOwner,

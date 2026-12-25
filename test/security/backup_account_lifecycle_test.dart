@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
+import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/core/integrity/secure_wipe_service.dart';
 import 'package:lifeos/core/security/encrypted_box_opener.dart';
 import 'package:lifeos/core/services/account_deletion_service.dart';
@@ -50,6 +51,9 @@ class _BackupPaths extends PathProviderPlatform {
     }
     return documents;
   }
+
+  @override
+  Future<String?> getTemporaryPath() async => '$documents/../cache';
 }
 
 // This fixture probe observes the real resource-close point after drain.
@@ -361,6 +365,8 @@ void main() {
             deleteSyncKeys: (_) async {},
             supportDir: Directory('${fixture.path}/hive'),
             tempDir: cache,
+            // Nobody else on this phone: the whole device is wiped.
+            othersHaveData: () async => false,
           ),
         ),
       ],
@@ -399,6 +405,78 @@ void main() {
       ).listSync().whereType<File>().where((f) => f.path.endsWith('.hive')),
       isEmpty,
       reason: 'every Hive box file removed',
+    );
+  });
+
+  // The same blocked file with the real question "does anybody else own data
+  // here?": a database that cannot be opened counts as yes, so nothing of the
+  // device is wiped, no success is reported and a retry is offered.
+  test('remote account deleted, database cannot be opened: the device is not '
+      'wiped, the failure shows, the next start finishes', () async {
+    final auth = _SignedInAuth('user-a');
+    final squatter = Directory('${documents.path}/lifeos_encrypted.sqlite');
+    await squatter.create();
+    await File('${squatter.path}/x').writeAsString('1');
+    ProviderContainer appRun() => ProviderContainer(
+      overrides: [
+        authServiceProvider.overrideWithValue(auth),
+        accountDeletionServiceProvider.overrideWith(
+          (ref) => AccountDeletionService(
+            ref,
+            deleteProviderCredentials: () async => _credentialReceipts(),
+            deleteSyncKeys: (_) async {},
+            clearWidget: () async {},
+            cancelNotifications: () async {},
+            supportDir: Directory('${fixture.path}/hive'),
+            tempDir: cache,
+          ),
+        ),
+      ],
+    );
+    final failing = appRun();
+    addTearDown(failing.dispose);
+
+    await expectLater(
+      failing
+          .read(accountDeletionServiceProvider)
+          .deleteAccountAndWipe(documentsDir: documents),
+      throwsA(anything),
+    );
+
+    expect(auth.deleteCalls, 1);
+    expect(auth.signOutCalls, 0, reason: 'no sign-out after a failed erasure');
+    expect(HiveService.isInitialized, isTrue, reason: 'device not wiped');
+    expect(File('${squatter.path}/x').existsSync(), isTrue);
+    final ui = AccountErasureUi.state.value;
+    expect(ui.failed, isTrue);
+    expect(ui.retry, isNotNull);
+
+    // A failed opening is remembered for the rest of this run (drift's
+    // LazyDatabase): the retry says so again and never claims success.
+    await squatter.delete(recursive: true);
+    await expectLater(ui.retry!(), throwsA(anything));
+    expect(AccountErasureUi.state.value.failed, isTrue);
+    expect(auth.signOutCalls, 0);
+
+    // The next start finishes it from the marker, without the server.
+    await failing.read(appDatabaseProvider).close();
+    failing.dispose();
+    await pumpEventQueue();
+    AccountDeletionService.resetPendingForTesting();
+    final next = appRun();
+    addTearDown(next.dispose);
+    await next
+        .read(accountDeletionServiceProvider)
+        .resolvePendingDeletion(documentsDir: documents);
+    expect(auth.deleteCalls, 1, reason: 'remote deletion is never repeated');
+    expect(AccountErasureUi.state.value.failed, isFalse);
+    expect(auth.signOutCalls, 1);
+    expect(
+      Directory(
+        '${fixture.path}/hive',
+      ).listSync().whereType<File>().where((f) => f.path.endsWith('.hive')),
+      isEmpty,
+      reason: 'nobody else owns data here: everything is gone',
     );
   });
 

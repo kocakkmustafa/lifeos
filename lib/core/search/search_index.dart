@@ -1,11 +1,15 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:drift/drift.dart';
 import 'package:meta/meta.dart';
 import 'package:sqlite3/sqlite3.dart' as sql;
 
+import 'package:lifeos/core/search/meaning/meaning_index.dart';
+import 'package:lifeos/core/search/meaning/meaning_vectors.dart';
 import 'package:lifeos/core/search/search_document.dart';
+import 'package:lifeos/core/search/search_fold.dart';
 import 'package:lifeos/core/search/search_plan.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/private_data_lifetime.dart';
@@ -25,6 +29,7 @@ class SearchQuery {
     this.areas = 0,
     this.entity,
     this.ref,
+    this.meaning = false,
   });
 
   final String text;
@@ -47,6 +52,10 @@ class SearchQuery {
   /// not used, and the record is given only as the areas allow it now.
   final String? ref;
 
+  /// Records close in meaning are mixed in with the hits of the words, when
+  /// the index was given a [MeaningEmbedder]; without one this is ignored.
+  final bool meaning;
+
   /// Filters the shared planner does not know; applied on its rows.
   bool get _filtersAfter => areas != 0 || entity != null;
 }
@@ -61,6 +70,8 @@ class SearchHit {
     required this.areas,
     required this.body,
     this.entities = const [],
+    this.byMeaning = false,
+    this.parts = const [],
   });
 
   /// Id of the record; a hit opens this record.
@@ -77,6 +88,13 @@ class SearchHit {
   /// What the record points to (`person:`, `asset:`, `course:`, `goal:`,
   /// `routine:`); set only on a record that was opened.
   final List<String> entities;
+
+  /// Found only because it is close in meaning, not by the words; an answer
+  /// built on numbers is never made over such a hit.
+  final bool byMeaning;
+
+  /// What [body] is made of, for a screen ([SearchDocument.parts]).
+  final List<SearchPart> parts;
 }
 
 /// A record opened for an answer: what may be shown of it and its payload
@@ -133,6 +151,20 @@ class DatabaseSearchRecordSource implements SearchRecordSource {
   Future<List<RecordRow>> recordsOf(String owner) => (_db.select(
     _db.records,
   )..where((r) => r.ownerRef.equals(owner) & r.deleted.equals(false))).get();
+
+  /// Source refs of every record of [owner], deleted ones too: an old entry
+  /// filled into the record table is found as its record, never twice.
+  Future<Set<String>> sourceRefsOf(String owner) async => {
+    for (final row
+        in await _db
+            .customSelect(
+              'SELECT source_ref FROM records WHERE owner_ref = ?',
+              variables: [Variable.withString(owner)],
+              readsFrom: {_db.records},
+            )
+            .get())
+      row.read<String>('source_ref'),
+  };
 
   @override
   Future<String> stampOf(String owner) async {
@@ -192,6 +224,25 @@ const String _entitySchema =
     'CREATE TABLE search_entities (ref TEXT NOT NULL, entity TEXT NOT NULL, '
     'PRIMARY KEY (ref, entity)) WITHOUT ROWID';
 
+/// What each document is made of, for a screen ([SearchDocument.parts]);
+/// Dart only, like the entities, and goes with the index.
+const String _partsSchema =
+    'CREATE TABLE search_parts (ref TEXT PRIMARY KEY NOT NULL, '
+    'parts TEXT NOT NULL) WITHOUT ROWID';
+
+String _partsJson(List<SearchPart> parts) => jsonEncode([
+  for (final p in parts) [p.field, p.value],
+]);
+
+List<SearchPart> _partsOf(sql.Database db, String ref) {
+  final row = db.select('SELECT parts FROM search_parts WHERE ref = ?', [ref]);
+  if (row.isEmpty) return const [];
+  return [
+    for (final p in jsonDecode(row.single['parts'] as String) as List)
+      (field: (p as List)[0] as String, value: p[1] as String),
+  ];
+}
+
 class SearchIndex implements PrivateDataResource {
   /// [activeOwner] and [storedAreas], when given, are read inside every
   /// search: a search for another owner than the active one returns nothing,
@@ -200,12 +251,12 @@ class SearchIndex implements PrivateDataResource {
   SearchIndex(
     this._source, {
     sql.Database Function()? open,
-    String Function()? activeOwner,
-    Future<int> Function()? storedAreas,
+    this._activeOwner,
+    this._storedAreas,
     this._memory,
+    MeaningEmbedder? meaning,
   }) : _open = open ?? sql.sqlite3.openInMemory,
-       _activeOwner = activeOwner,
-       _storedAreas = storedAreas {
+       _meaning = meaning == null ? null : MeaningIndex(meaning) {
     // An account switch or a wipe drops the index at once, not only at the
     // next search.
     BackupLifecycle.changes.addListener(drop);
@@ -216,7 +267,16 @@ class SearchIndex implements PrivateDataResource {
   final String Function()? _activeOwner;
   final Future<int> Function()? _storedAreas;
   final SearchMemorySource? _memory;
+  final MeaningIndex? _meaning;
   var _disposed = false;
+
+  /// A meaning part was bound (L2-149); without it a meaning query is a
+  /// search of the words only.
+  bool get hasMeaning => _meaning != null;
+
+  /// The meaning part, for tests; never shown.
+  @visibleForTesting
+  MeaningIndex? get debugMeaning => _meaning;
 
   sql.Database? _db;
   String? _key;
@@ -323,9 +383,24 @@ class SearchIndex implements PrivateDataResource {
           _db = _build(records, now, owner, mask);
           _key = [owner, mask, stamp, lifetime, nowStamp].join('\u0000');
         }
-        // No await from here on: nothing can drop the index in between.
         final ref = query.ref;
-        return ref == null ? _hits(_db!, plan, query) : _opened(_db!, ref);
+        if (ref != null) return _opened(_db!, ref);
+        // No await from here on: nothing can drop the index in between.
+        final words = _hits(_db!, plan, query);
+        final meaning = _meaning;
+        if (!query.meaning ||
+            meaning == null ||
+            searchTokens(query.text).isEmpty) {
+          return words;
+        }
+        return await _withMeaning(
+          meaning,
+          words,
+          query,
+          owner: owner,
+          mask: mask,
+          stale: stale,
+        );
       } on SearchPlanException {
         rethrow;
       } catch (_) {
@@ -336,6 +411,48 @@ class SearchIndex implements PrivateDataResource {
         throw const SearchIndexFailure();
       }
     });
+  }
+
+  /// [words] with the records close in meaning after them. Every wait may
+  /// see a drop, a wipe or another account ([stale]): then nothing of before
+  /// comes out. The meaning part thrown away in between ([deleteMeaning]),
+  /// or failing, leaves the hits of the words.
+  Future<List<SearchHit>> _withMeaning(
+    MeaningIndex meaning,
+    List<SearchHit> words,
+    SearchQuery query, {
+    required String owner,
+    required int mask,
+    required bool Function() stale,
+  }) async {
+    final built = _key!;
+    try {
+      if (!meaning.isCurrent(built)) {
+        final epoch = meaning.epoch;
+        final version = meaning.wantedVersion;
+        final vectors = await meaning.embedContent({
+          for (final r in _db!.select(
+            'SELECT ref, body FROM search_docs WHERE owner = ? '
+            'AND sensitive & ? = 0',
+            [owner, SearchSensitive.all & ~mask],
+          ))
+            r['ref'] as String: r['body'] as String,
+        });
+        if (stale() || _key != built) return const <SearchHit>[];
+        // Thrown away, or another model, while they were made.
+        if (meaning.epoch != epoch || meaning.wantedVersion != version) {
+          return words;
+        }
+        meaning.install(built, vectors);
+      }
+      final said = await meaning.queryVector(query.text);
+      if (stale() || _key != built) return const <SearchHit>[];
+      if (said == null || !meaning.isCurrent(built)) return words;
+      return _mixed(_db!, words, meaning, said, query, owner, mask);
+    } on Object {
+      if (stale()) return const <SearchHit>[];
+      return words;
+    }
   }
 
   static SearchIntent _intent(SearchQuery query, String owner, int mask) =>
@@ -366,6 +483,7 @@ class SearchIndex implements PrivateDataResource {
         day: row['day'] as int,
         areas: row['sensitive'] as int,
         body: row['body'] as String,
+        parts: _partsOf(db, ref),
         entities: [
           for (final e in db.select(
             "SELECT entity FROM search_entities WHERE ref = ? AND "
@@ -487,12 +605,98 @@ class SearchIndex implements PrivateDataResource {
             day: doc['day'] as int,
             areas: areas,
             body: doc['body'] as String,
+            parts: _partsOf(db, ref),
           ),
         );
       }
       return out;
     } finally {
       docs.close();
+      named.close();
+    }
+  }
+
+  /// The hits of the words, in their order, then the records close in
+  /// meaning that the words did not find, closest first, marked
+  /// [SearchHit.byMeaning]; the filters of [query] kept. A hit of the words
+  /// never gives way to one of meaning.
+  static List<SearchHit> _mixed(
+    sql.Database db,
+    List<SearchHit> words,
+    MeaningIndex meaning,
+    Float32List asked,
+    SearchQuery query,
+    String owner,
+    int mask,
+  ) {
+    final limit = query.limit <= 0
+        ? kSearchDefaultLimit
+        : (query.limit > kSearchMaxLimit ? kSearchMaxLimit : query.limit);
+    if (words.length >= limit) return words.take(limit).toList();
+    final found = {for (final hit in words) hit.ref};
+    final close = meaning.nearest(
+      asked,
+      allowed: _allowed(db, query, owner, mask)..removeAll(found),
+      minCloseness: kMeaningMinCloseness,
+      limit: limit - words.length,
+    );
+    final docs = db.prepare(
+      'SELECT kind, day, sensitive, body FROM search_docs WHERE ref = ?',
+    );
+    try {
+      return [
+        ...words,
+        for (final match in close)
+          () {
+            final doc = docs.select([match.ref]).first;
+            return SearchHit(
+              ref: match.ref,
+              kind: doc['kind'] as String,
+              day: doc['day'] as int,
+              areas: doc['sensitive'] as int,
+              body: doc['body'] as String,
+              byMeaning: true,
+              parts: _partsOf(db, match.ref),
+            );
+          }(),
+      ];
+    } finally {
+      docs.close();
+    }
+  }
+
+  /// Refs of the documents held now that pass the kinds, days, areas and
+  /// entity of [query]: what a record close in meaning must also pass.
+  static Set<String> _allowed(
+    sql.Database db,
+    SearchQuery query,
+    String owner,
+    int mask,
+  ) {
+    final wanted = [
+      for (final MapEntry(:key, :value) in SearchAreas.bits.entries)
+        if (query.areas & value != 0) 'area:$key',
+      ?query.entity,
+    ];
+    final named = db.prepare(
+      'SELECT 1 FROM search_entities WHERE ref = ? AND entity = ?',
+    );
+    try {
+      return {
+        for (final r in db.select(
+          'SELECT ref, kind, day FROM search_docs WHERE owner = ? '
+          'AND sensitive & ? = 0',
+          [owner, SearchSensitive.all & ~mask],
+        ))
+          if ((query.kinds.isEmpty || query.kinds.contains(r['kind'])) &&
+              (query.fromDay == null || (r['day'] as int) >= query.fromDay!) &&
+              (query.toDay == null || (r['day'] as int) <= query.toDay!) &&
+              wanted.every(
+                (e) => named.select([r['ref'] as String, e]).isNotEmpty,
+              ))
+            r['ref'] as String,
+      };
+    } finally {
       named.close();
     }
   }
@@ -547,10 +751,13 @@ class SearchIndex implements PrivateDataResource {
       // Sorting and temporary tables stay in memory, never in a file.
       db.execute(
         'PRAGMA temp_store=MEMORY; ${kSearchSchemaStatements.join('; ')}; '
-        '$_entitySchema',
+        '$_entitySchema; $_partsSchema',
       );
       final name = db.prepare(
         'INSERT INTO search_entities (ref, entity) VALUES (?, ?)',
+      );
+      final shown = db.prepare(
+        'INSERT INTO search_parts (ref, parts) VALUES (?, ?)',
       );
       final insert = db.prepare(
         'INSERT INTO search_docs (ref, kind, sensitive, owner, day, body, '
@@ -575,6 +782,9 @@ class SearchIndex implements PrivateDataResource {
               doc.folded,
             ]),
           );
+          shown.executeWith(
+            sql.StatementParameters([doc.ref, _partsJson(doc.parts)]),
+          );
           for (final entity in doc.entities) {
             name.executeWith(sql.StatementParameters([doc.ref, entity]));
           }
@@ -583,6 +793,7 @@ class SearchIndex implements PrivateDataResource {
       } finally {
         insert.close();
         name.close();
+        shown.close();
       }
       return db;
     } catch (_) {
@@ -596,10 +807,16 @@ class SearchIndex implements PrivateDataResource {
   void drop() {
     _generation++;
     _key = null;
+    _meaning?.deleteContent();
     final db = _db;
     _db = null;
     db?.close();
   }
+
+  /// Throws the vectors and the query vectors away; the text index stays and
+  /// a meaning query becomes a search of the words until they are made
+  /// again.
+  void deleteMeaning() => _meaning?.deleteContent();
 
   /// Drops the index and stops listening; the provider calls it.
   void dispose() {

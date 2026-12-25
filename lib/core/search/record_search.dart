@@ -26,7 +26,9 @@ class RecordSearchFilters {
 /// One query over the five areas and the memory: the words (Turkish folded,
 /// dates in words taken out), the filters, the owner and the areas that are
 /// on. Answers hits only; an empty or impossible query answers none, never an
-/// error, and never says how many were left out.
+/// error, and never says how many were left out. [meaning] mixes in records
+/// close in meaning when the index has a meaning part (L2-149); answers built
+/// on numbers leave it off.
 Future<List<SearchHit>> searchRecords(
   SearchIndex index, {
   required String raw,
@@ -35,6 +37,7 @@ Future<List<SearchHit>> searchRecords(
   required int enabledMask,
   RecordSearchFilters filters = const RecordSearchFilters(),
   int limit = 0,
+  bool meaning = false,
 }) async {
   if (owner.isEmpty) return const [];
   final words = readSearchWords(raw, now: now);
@@ -60,6 +63,7 @@ Future<List<SearchHit>> searchRecords(
         areas: filters.areas,
         entity: filters.entity,
         limit: limit,
+        meaning: meaning,
       ),
       owner: owner,
       enabledMask: enabledMask,

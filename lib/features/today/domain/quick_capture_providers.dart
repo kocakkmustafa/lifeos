@@ -327,7 +327,7 @@ class _RiverpodEraseStores implements CaptureEraseStores {
     if (repo case final BrainLockedRemoval locked) {
       await locked.removeCellLocked(id);
     } else {
-      // Kayıt kilidi tutuluyor: korumalı removeCell kendini kilitlerdi.
+      // Kayıt kilidi tutuluyor: only the locked removal is used here.
       throw StateError('Brain repository lacks locked removal ($id)');
     }
     try {

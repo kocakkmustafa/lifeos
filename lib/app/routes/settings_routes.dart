@@ -3,6 +3,7 @@ import 'package:lifeos/app/routes/consent_route_path.dart';
 import 'package:lifeos/features/privacy/consent/consent_center_screen.dart';
 import 'package:lifeos/features/brain/presentation/people_screen.dart';
 import 'package:lifeos/features/settings/domain/mcp_connect_service.dart';
+import 'package:lifeos/features/settings/mcp_authorize_screen.dart';
 import 'package:lifeos/features/settings/mcp_connect_screen.dart';
 import 'package:lifeos/features/settings/settings_screen.dart';
 import 'package:lifeos/features/settings/today_focus_screen.dart';
@@ -63,6 +64,12 @@ List<RouteBase> buildSettingsRoutes({bool mcpEnabled = McpConfig.enabled}) => [
   GoRoute(path: '/settings/people', builder: (_, _) => const PeopleScreen()),
   if (mcpEnabled)
     GoRoute(path: '/settings/mcp', builder: (_, _) => const McpConnectScreen()),
+  // L2-167: the approval of a client's request, reached through the link.
+  if (mcpEnabled)
+    GoRoute(
+      path: kMcpAuthorizePath,
+      builder: (_, _) => const McpAuthorizeScreen(),
+    ),
   GoRoute(
     path: '/settings/finance-rules',
     builder: (_, _) => const FinanceRulesScreen(),

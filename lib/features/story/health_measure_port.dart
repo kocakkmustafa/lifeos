@@ -51,8 +51,10 @@ class HealthMeasurePort implements MeasureEntryPort {
         _ => null,
       };
 
-  /// A replacing update is not offered by this kind yet: refused, nothing
-  /// written.
+  /// A create writes a new day entry. L2-080: a correction ([WriteOp.update])
+  /// or a deletion ([WriteOp.delete]) from the history changes exactly the
+  /// water or sleep entry it names ([KindWriteContext.replaces] equal to the
+  /// record id), in place; anything else is refused, nothing written.
   @override
   Future<WriteResult> writeEntry(
     KindWriteContext c, {
@@ -69,7 +71,16 @@ class HealthMeasurePort implements MeasureEntryPort {
         ? (type: kSourceWorkoutEntryType, unit: type.unit, factor: 1.0)
         : rowOf(type);
     final d = parseStoryDay(day);
-    if (row == null || c.op != WriteOp.create || d == null) {
+    if (c.op != WriteOp.create) {
+      return _change(
+        c,
+        type: type,
+        row: fromSource ? null : row,
+        day: d,
+        value: value,
+      );
+    }
+    if (row == null || d == null) {
       return const WriteResult(
         status: WriteStatus.rejected,
         error: 'not offered',
@@ -101,6 +112,53 @@ class HealthMeasurePort implements MeasureEntryPort {
           source: 'story',
           createdAt: _clock(),
         ).toJson(),
+      ),
+    );
+  }
+
+  /// L2-080: one journaled update or deletion of a story water or sleep
+  /// entry. The store keeps its source, creation time and meta on update.
+  Future<WriteResult> _change(
+    KindWriteContext c, {
+    required MeasureType type,
+    required ({String type, String unit, double factor})? row,
+    required DateTime? day,
+    required Quantity value,
+  }) async {
+    final op = c.op;
+    if (row == null ||
+        day == null ||
+        (op != WriteOp.update && op != WriteOp.delete) ||
+        c.replaces != c.recordId ||
+        value.unit != type.unit) {
+      return const WriteResult(
+        status: WriteStatus.rejected,
+        error: 'not offered',
+      );
+    }
+    final v = value.value * row.factor;
+    if (op == WriteOp.update && !(v.isFinite && v > 0)) {
+      return const WriteResult(status: WriteStatus.rejected, error: 'value');
+    }
+    return _writes.write(
+      HealthEntryWrite(
+        ownerRef: c.ownerRef,
+        idempotencyKey: c.key,
+        op: op,
+        recordId: c.recordId,
+        source: c.source,
+        occurredAt: c.occurredAt,
+        entry: op == WriteOp.delete
+            ? null
+            : DailyEntry(
+                id: c.recordId,
+                date: day,
+                trackerType: row.type,
+                value: v,
+                unit: row.unit,
+                source: 'story',
+                createdAt: _clock(),
+              ).toJson(),
       ),
     );
   }

@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:cryptography/cryptography.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -460,6 +461,145 @@ void main() {
       storage.data['lifeos_sync_key_v1_user-2'] = 'other';
       await SyncKeyService.deleteAllKeys('user-1');
       expect(storage.data, {'lifeos_sync_key_v1_user-2': 'other'});
+    });
+  });
+
+  group('SyncKeyService.setAsideKey (L2-124)', () {
+    test('the key is kept aside before it leaves use, with its marker and '
+        'confirmed mark; another key aside is never overwritten', () async {
+      final key = SecretKey(List<int>.filled(32, 3));
+      await SyncKeyService.activate('user-1', 1, key);
+      await SyncKeyService.writeConfirmedCheck('user-1', 1, 'c' * 43);
+
+      await SyncKeyService.setAsideKey('user-1', 1);
+
+      expect(
+        await (await SyncKeyService.readAsideKey('user-1', 1))!.extractBytes(),
+        List<int>.filled(32, 3),
+      );
+      expect(await SyncKeyService.readHeldKey('user-1', 1), isNull);
+      expect(await SyncKeyService.hasActiveKey('user-1'), isFalse);
+      expect(await SyncKeyService.readConfirmedCheck('user-1', 1), isNull);
+      // Again with nothing left to set aside: nothing changes.
+      await SyncKeyService.setAsideKey('user-1', 1);
+      expect(await SyncKeyService.readAsideKey('user-1', 1), isNotNull);
+
+      await SyncKeyService.activate(
+        'user-1',
+        1,
+        SecretKey(List<int>.filled(32, 4)),
+      );
+      await expectLater(
+        SyncKeyService.setAsideKey('user-1', 1),
+        throwsA(isA<SyncKeyUnavailableException>()),
+      );
+      expect(
+        await (await SyncKeyService.readHeldKey('user-1', 1))!.extractBytes(),
+        List<int>.filled(32, 4),
+      );
+      expect(
+        await (await SyncKeyService.readAsideKey('user-1', 1))!.extractBytes(),
+        List<int>.filled(32, 3),
+      );
+    });
+
+    test('the erase reaches keys above a marker that went with a set aside, '
+        'and a pending key past them', () async {
+      await SyncKeyService.activate(
+        'user-1',
+        1,
+        SecretKey(List<int>.filled(32, 1)),
+      );
+      await SyncKeyService.promote(
+        'user-1',
+        1,
+        3,
+        SecretKey(List<int>.filled(32, 3)),
+      );
+      await SyncKeyService.setAsideKey('user-1', 3);
+      expect(await SyncKeyService.hasActiveKey('user-1'), isFalse);
+      await SyncKeyService.pendingKey('user-1', 6);
+
+      await SyncKeyService.deleteAllKeys('user-1');
+
+      expect(
+        storage.data.keys.where((k) => k.endsWith('user-1')),
+        isEmpty,
+        reason: storage.data.keys.join(', '),
+      );
+    });
+
+    test('a record of a set-aside key still opens: the read lookup falls back '
+        'to it, the held key wins, and no write ever takes it', () async {
+      await SyncKeyService.activate(
+        'user-1',
+        2,
+        SecretKey(List<int>.filled(32, 2)),
+      );
+      await SyncKeyService.setAsideKey('user-1', 2);
+
+      expect(
+        await (await SyncKeyService.getReadKeyForVersion(
+          'user-1',
+          2,
+        )).extractBytes(),
+        List<int>.filled(32, 2),
+      );
+      // The write paths never name it.
+      await expectLater(
+        SyncKeyService.getKeyForVersion('user-1', 2),
+        throwsA(isA<SyncKeyUnavailableException>()),
+      );
+      expect(
+        await SyncKeyService.getOrCreateActiveKey(
+          'user-1',
+          createIfAbsent: false,
+        ).then((_) => 'key', onError: (_) => 'none'),
+        'none',
+      );
+      await expectLater(
+        SyncKeyService.getReadKeyForVersion('user-1', 3),
+        throwsA(isA<SyncKeyUnavailableException>()),
+      );
+      // The account's key of that version, held again, is the one read with.
+      await SyncKeyService.activate(
+        'user-1',
+        2,
+        SecretKey(List<int>.filled(32, 5)),
+      );
+      expect(
+        await (await SyncKeyService.getReadKeyForVersion(
+          'user-1',
+          2,
+        )).extractBytes(),
+        List<int>.filled(32, 5),
+      );
+    });
+
+    test('the pull and the erase read records with the read lookup', () {
+      for (final path in [
+        'lib/core/services/sync_service.dart',
+        'lib/core/services/tracker_erasure_service.dart',
+      ]) {
+        final source = File(path).readAsStringSync();
+        expect(source, contains('SyncKeyService.getReadKeyForVersion('));
+        expect(source, isNot(contains('SyncKeyService.getKeyForVersion(')));
+      }
+    });
+
+    test('an aside item of another form is never guessed at', () async {
+      await SyncKeyService.activate(
+        'user-1',
+        1,
+        SecretKey(List<int>.filled(32, 3)),
+      );
+      storage.data['lifeos_sync_key_aside_user-1'] = 'not json';
+      await expectLater(
+        SyncKeyService.setAsideKey('user-1', 1),
+        throwsA(isA<SyncKeyUnavailableException>()),
+      );
+      expect(await SyncKeyService.readHeldKey('user-1', 1), isNotNull);
+      expect(storage.data['lifeos_sync_key_aside_user-1'], 'not json');
     });
   });
 }

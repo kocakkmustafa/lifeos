@@ -109,6 +109,7 @@ class HealthEntryHiveExecutor implements StoreExecutor {
       HealthEntryStore.key(r.$1, r.$2),
       Map<String, dynamic>.from(payload),
     );
+    HealthEntryStore.changed();
   }
 
   @override
@@ -117,6 +118,7 @@ class HealthEntryHiveExecutor implements StoreExecutor {
     if (r == null) return _others.delete(store, target);
     if (!await _boxExists(box)) return;
     await (await _openBox()).delete(HealthEntryStore.key(r.$1, r.$2));
+    HealthEntryStore.changed();
   }
 
   /// Hive gives nested maps as `Map<dynamic, dynamic>`; the gate compares

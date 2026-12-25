@@ -42,6 +42,7 @@ class SearchDocument {
     required this.sensitive,
     required this.body,
     this.entities = const [],
+    this.parts = const [],
   });
 
   /// The record's id; a hit opens this record.
@@ -63,8 +64,18 @@ class SearchDocument {
   /// document one of relationships.
   final List<String> entities;
 
+  /// What [body] is made of, field by field, for a screen: a screen shows
+  /// these in the person's language ([SearchPart]), never [body] itself,
+  /// whose closed-set values are stored ids.
+  final List<SearchPart> parts;
+
   String get folded => searchFold(body);
 }
+
+/// One piece of a document for a screen: the payload [field] it comes from
+/// (one of [kSearchFreeLabelFields], [kSearchLabelFields],
+/// [kSearchNumberFields] or [kSearchProseFields]) and its [value] as stored.
+typedef SearchPart = ({String field, String value});
 
 /// Words the person wrote freely. They may touch any area, so they enter a
 /// document only while every sensitive area is on, and then the document
@@ -231,16 +242,17 @@ SearchDocument? buildSearchDocument(RecordRow record, int enabledMask) {
     for (final f in kSearchFreeLabelFields)
       if (payload[f] case final String s when s.trim().isNotEmpty) f: s.trim(),
   };
-  final names = named.values.toList();
-  final words = <String>[
-    ...names,
+  final parts = <SearchPart>[
+    for (final MapEntry(:key, :value) in named.entries)
+      (field: key, value: value),
     for (final f in kSearchLabelFields)
-      if (payload[f] case final String s when s.trim().isNotEmpty) s.trim(),
+      if (payload[f] case final String s when s.trim().isNotEmpty)
+        (field: f, value: s.trim()),
     for (final f in kSearchNumberFields)
-      if (payload[f] case final num n) _number(n),
+      if (payload[f] case final num n) (field: f, value: _number(n)),
   ];
   var mask = (structural ?? 0) | relations;
-  if (structural == null && words.isNotEmpty) mask = SearchSensitive.all;
+  if (structural == null && parts.isNotEmpty) mask = SearchSensitive.all;
   // Only the title of an education record is its course; any other typed
   // name may touch any area.
   final freeNames = structural == 0
@@ -252,12 +264,12 @@ SearchDocument? buildSearchDocument(RecordRow record, int enabledMask) {
   if (allOn) {
     for (final f in kSearchProseFields) {
       if (payload[f] case final String s when s.trim().isNotEmpty) {
-        words.add(s.trim());
+        parts.add((field: f, value: s.trim()));
         mask = SearchSensitive.all;
       }
     }
   }
-  if (words.isEmpty) return null;
+  if (parts.isEmpty) return null;
   if (mask & ~enabledMask != 0) return null;
   final entities = <String>{
     if (related is List)
@@ -276,8 +288,9 @@ SearchDocument? buildSearchDocument(RecordRow record, int enabledMask) {
     owner: record.ownerRef,
     day: day,
     sensitive: mask,
-    body: words.join(' '),
+    body: [for (final part in parts) part.value].join(' '),
     entities: entities.toList(),
+    parts: parts,
   );
 }
 
@@ -321,5 +334,6 @@ SearchDocument? buildMemoryDocument(
     sensitive: SearchSensitive.all,
     body: text,
     entities: [if (category != null) 'area:$category'],
+    parts: [(field: 'text', value: text)],
   );
 }

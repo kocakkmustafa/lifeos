@@ -153,17 +153,17 @@ Future<AppLocalizations> _openAndConfirm(
     l10n.settingsDeleteConfirmWord,
   );
   await tester.pump();
-  await tester.tap(
-    find
-        .descendant(
-          of: dialog,
-          matching: find.widgetWithText(
-            ElevatedButton,
-            l10n.settingsDeleteAccountButton,
-          ),
-        )
-        .hitTestable(),
+  final deleteButton = find.descendant(
+    of: dialog,
+    matching: find.widgetWithText(
+      ElevatedButton,
+      l10n.settingsDeleteAccountButton,
+    ),
   );
+  // The confirmation scrolls on a small screen, as a person would.
+  await tester.ensureVisible(deleteButton);
+  await tester.pump();
+  await tester.tap(deleteButton.hitTestable());
   await _frames(tester, 10);
   return l10n;
 }

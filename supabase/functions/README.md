@@ -333,17 +333,30 @@ test switch.
    SHA-256 of the code and the key sealed with the code: AES-256-GCM under
    `SHA-256("lifeos-mcp-code|v1|" + code)`, additional data
    `"lifeos-mcp-code|v1|" + tokenId`, stored as base64 of nonce, ciphertext, tag.
-   Example with fixed values: `mcp/testdata/code_grant.json`. The screen that
-   receives such a request does not exist yet.
+   Example with fixed values: `mcp/testdata/code_grant.json` (the app's test
+   makes the same bytes). The authorization endpoint is the app's verified
+   link `https://links.yulalab.com/lifeos/auth/mcp/authorize`; its approval
+   screen (L2-167) first asks `mcp_client_lookup` for the client's name with
+   this return address (null for every refusal, and then no redirect at all),
+   then shows client, return host, areas, period of data, the end of use and a
+   sample. Content whose source chain holds a health platform is never in the
+   summary.
 3. `POST <function url>/token`, form encoded: `grant_type=authorization_code`,
    `code`, `code_verifier`, `client_id`, `redirect_uri`, `resource`. The code lives
    five minutes and works once; the token lives 15. A second use of a code ends
    the token too. An approval deletes the account's copies that ran out. The target is `<SUPABASE_URL>/functions/v1/mcp`.
 4. A scope is `read:<category>`. There is no writing tool.
+5. Discovery (L2-167): `GET <function url>/.well-known/oauth-protected-resource`
+   and `/.well-known/oauth-authorization-server` answer fixed metadata
+   (RFC 9728, RFC 8414); every 401 names the first in `WWW-Authenticate`
+   (`resource_metadata`).
+6. `/token` takes at most 60 calls a minute from one caller address and 600
+   from all together, per instance, before the body or the database is read;
+   then 429 `temporarily_unavailable` with `Retry-After: 60`.
 
 | Refused | Answer |
 |---|---|
-| any token that is not good now, whatever the reason | 401 `unauthorized` |
+| any token that is not good now, whatever the reason | 401 `unauthorized` (`WWW-Authenticate: Bearer resource_metadata=...`) |
 | a tool or category outside the scope | 403, `insufficient_scope` in `WWW-Authenticate` |
 | code, client, return address or PKCE value wrong, used or expired | 400 `invalid_grant` |
 | a field missing or sent twice; another target; another grant type | 400 `invalid_request`; `invalid_target`; `unsupported_grant_type` |
@@ -352,7 +365,8 @@ The log holds the tool (only a name of ours), category, count and outcome.
 `supabase/local/mcp_refusals.py` tries every case on the real function and a
 throwaway database; `tool/edge_functions_check.sh` runs it. Order: migration
 `20261223130000` first, then the function; with only one of them no
-token is accepted.
+token is accepted. `20261224705000` (the client's name) before an app build
+with the approval screen; without it that screen refuses every request.
 
 ### Stop switch (L2-223)
 

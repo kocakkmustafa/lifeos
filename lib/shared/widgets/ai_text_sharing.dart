@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:lifeos/features/brain/domain/crisis_signal.dart';
+import 'package:lifeos/core/safety/crisis_signal.dart';
 import 'package:lifeos/shared/widgets/ai_safety.dart';
 import 'package:lifeos/app/di/ai_gateway_providers.dart';
 import 'package:lifeos/core/config/legal_urls.dart';
@@ -143,6 +143,15 @@ Future<AiTextGrant?> requestAiTextSharing(
           },
         );
   } on AiGatewayException catch (e) {
+    // L2-103: an earlier turn of the chat window carries the signal: the
+    // window is not sent, the crisis card comes instead.
+    if (e.code == 'crisis') {
+      if (context.mounted) {
+        beforeDialog?.call();
+        await showCrisisSupport(context);
+      }
+      return null;
+    }
     // A server 403 that names missing classes goes on to the consent card.
     if (e.code == 'consent_required' && e.missing.isEmpty) return null;
     rethrow;

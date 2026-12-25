@@ -47,7 +47,13 @@ class HabitCheckProposal extends Proposal {
 
   @override
   List<SourcedField> get fields => [
-    SourcedField(key: 'routine', spec: const TextSpec(), value: routineId),
+    // The person's own name of the habit they matched to the routine: the
+    // routine's id is never shown (the write takes [routineId]).
+    SourcedField(
+      key: 'routine',
+      spec: const TextSpec(),
+      value: habit.trim().isEmpty ? null : habit.trim(),
+    ),
     SourcedField(key: 'day', spec: const DaySpec(), value: day),
   ];
 

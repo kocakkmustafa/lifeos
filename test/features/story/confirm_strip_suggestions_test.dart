@@ -52,15 +52,15 @@ void main() {
             ],
           );
 
-  testWidgets('a builder set shows its bubbles; fill and example fill the '
-      'composer', (t) async {
+  testWidgets('a builder set shows its bubbles; fill fills the composer, an '
+      'example never does (it is shown in the strip, L2-066)', (t) async {
     fake();
     final filled = <String>[];
     await t.pumpWidget(host(onFill: filled.add));
     expect(find.text('bubble guest'), findsOneWidget);
     await t.tap(find.byKey(const ValueKey('fake-fill')));
     await t.tap(find.byKey(const ValueKey('fake-example')));
-    expect(filled, ['hello', 'example words']);
+    expect(filled, ['hello']);
   });
 
   testWidgets('no builder: no bubbles', (t) async {

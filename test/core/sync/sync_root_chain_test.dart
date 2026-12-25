@@ -232,7 +232,7 @@ void main() {
       ]) {
         final paired = await holderOnlyOf(old, 3);
         server.before = (step) async {
-          if (step == 'readPreviousSealed') throw error;
+          if (step == 'readPreviousLink') throw error;
         };
         expect((await gate(paired).root(_user)).version, 3, reason: '$error');
         expect(paired.keys.keys, [3]);

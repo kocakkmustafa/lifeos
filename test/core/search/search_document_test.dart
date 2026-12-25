@@ -323,5 +323,27 @@ void main() {
       )!;
       expect(whole.body, 'su ml 500');
     });
+
+    test(
+      'the parts name the field of every word, in the order of the body',
+      () {
+        final doc = buildSearchDocument(
+          record('measurement', {
+            'metric': 'kilo',
+            'unit': 'kg',
+            'value': 72.5,
+            'note': 'after the run',
+          }),
+          _all,
+        )!;
+        expect(doc.parts, [
+          (field: 'metric', value: 'kilo'),
+          (field: 'unit', value: 'kg'),
+          (field: 'value', value: '72.5'),
+          (field: 'note', value: 'after the run'),
+        ]);
+        expect(doc.body, [for (final p in doc.parts) p.value].join(' '));
+      },
+    );
   });
 }

@@ -23,6 +23,7 @@ import 'package:lifeos/app/di/health_integration_providers.dart';
 import 'package:lifeos/features/health/integrations/consent_gated_health_service.dart';
 import 'package:lifeos/features/health/integrations/health_platform_service.dart';
 import 'package:lifeos/features/health/integrations/health_sync_provider.dart';
+import 'package:lifeos/features/settings/domain/mcp_authorize_request.dart';
 import 'package:lifeos/features/settings/domain/mcp_connect_service.dart';
 
 import '../helpers/consent_fixtures.dart';
@@ -59,9 +60,17 @@ class _McpRemote implements McpRemote {
   @override
   bool get available => true;
   @override
-  Future<void> register({
+  Future<String?> clientName({
+    required String clientId,
+    required String redirectUri,
+  }) async => 'Known';
+  @override
+  Future<void> authorize({
+    required McpAuthorizeRequest request,
     required McpTokenRecord record,
+    required String codeSha256,
     required String keySha256,
+    required String wrappedKey,
     required McpEnvelope envelope,
   }) async {}
   @override
@@ -75,6 +84,16 @@ class _McpRemote implements McpRemote {
   @override
   Future<List<McpAccessEntry>> accessLog(String tokenId) async => const [];
 }
+
+McpAuthorizeRequest _request() => parseMcpAuthorizeRequest(
+  Uri.parse(
+    '/lifeos/auth/mcp/authorize?response_type=code&client_id=known-client'
+    '&redirect_uri=https%3A%2F%2Fclient.example%2Fcb'
+    '&code_challenge=${'A' * 43}&code_challenge_method=S256'
+    '&resource=https%3A%2F%2Ffixture.invalid%2Ffunctions%2Fv1%2Fmcp',
+  ),
+  resource: 'https://fixture.invalid/functions/v1/mcp',
+).$1!;
 
 class _Vault implements McpKeyVault {
   final keys = <String, List<int>>{};
@@ -203,7 +222,8 @@ void main() {
           label: 'test',
           categories: {McpCategory.education},
           createdAt: now,
-          expiresAt: now.add(const Duration(days: 7)),
+          expiresAt: now.add(const Duration(minutes: 20)),
+          ownerId: 'user-a',
         );
         await const McpTokenStore().saveAll([record]);
         vault.keys['tok-1'] = [1, 2, 3];
@@ -225,6 +245,7 @@ void main() {
                 remote: remote,
                 vault: vault,
                 consentGranted: () => true,
+                accountId: () => 'user-a',
               ),
             ),
           ],
@@ -350,7 +371,7 @@ void main() {
   group('mcpConnectServiceProvider: R4 kapısı gerçek sağlayıcıdan', () {
     setUp(() => SharedPreferences.setMockInitialValues({}));
 
-    test('R4 yokken kur MCP rıza istisnası atar; istisna ekranın yakaladığı '
+    test('R4 yokken onay MCP rıza istisnası atar; istisna ekranın yakaladığı '
         'McpUnavailable ailesindendir', () async {
       final container = ProviderContainer(
         overrides: [
@@ -362,18 +383,19 @@ void main() {
       await expectLater(
         container
             .read(mcpConnectServiceProvider)
-            .connect(
-              label: 'x',
+            .approve(
+              request: _request(),
+              clientName: 'Known',
               categories: {McpCategory.education},
-              days: 30,
+              periodDays: 30,
               enabledSensitive: const {},
-              snapshot: (_) async => fail('özet kurulmamalı'),
+              snapshot: (_, _) async => fail('özet kurulmamalı'),
             ),
         throwsA(allOf(isA<McpConsentRequired>(), isA<McpUnavailable>())),
       );
     });
 
-    test('R4 başka hesaba aitken de kur reddedilir', () async {
+    test('R4 başka hesaba aitken de onay reddedilir', () async {
       final container = ProviderContainer(
         overrides: [
           // Kayıt user-a'nın; oturumdaki hesap user-b.
@@ -393,12 +415,13 @@ void main() {
       await expectLater(
         container
             .read(mcpConnectServiceProvider)
-            .connect(
-              label: 'x',
+            .approve(
+              request: _request(),
+              clientName: 'Known',
               categories: {McpCategory.education},
-              days: 30,
+              periodDays: 30,
               enabledSensitive: const {},
-              snapshot: (_) async => fail('özet kurulmamalı'),
+              snapshot: (_, _) async => fail('özet kurulmamalı'),
             ),
         throwsA(isA<McpConsentRequired>()),
       );

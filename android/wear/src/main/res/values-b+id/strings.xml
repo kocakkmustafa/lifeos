@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- L2-165 watch texts; fixed words only, never a record. -->
+<resources>
+    <string name="wear_no_owner">Buka LifeOS di ponsel kamu dulu.</string>
+    <string name="wear_prompt">Apa yang perlu dicatat LifeOS?</string>
+    <string name="wear_tell">Ceritakan ke LifeOS</string>
+    <string name="wear_waiting">Menunggu ponsel: %d</string>
+    <string name="wear_sent">Terkirim ke ponselmu.</string>
+    <string name="wear_not_taken">Ponselmu tidak menerimanya.</string>
+</resources>

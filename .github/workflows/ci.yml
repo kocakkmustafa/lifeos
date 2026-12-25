@@ -274,6 +274,11 @@ jobs:
         run: flutter build apk --debug
       - name: Android library permission record (release graph)
         run: bash tool/android_components.sh
+      # L2-165: the Wear OS app (own module, included only with -Plifeos.wear=1)
+      # and the plain unit tests of its outbox. Unsigned debug build.
+      - name: Wear OS app build and unit tests
+        working-directory: android
+        run: ./gradlew --console=plain -Plifeos.wear=1 :wear:assembleDebug :wear:testDebugUnitTest
       - name: Save Gradle dependency cache (main only)
         if: github.ref == 'refs/heads/main' && steps.gradle_cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
@@ -283,20 +288,39 @@ jobs:
             ~/.gradle/wrapper/dists
           key: ${{ steps.gradle_cache.outputs.cache-primary-key }}
 
+  # L2-165: the watchOS app is its own Xcode project, not embedded in the
+  # iPhone app until its signing step is done (release steps). Built here
+  # without signing; the outbox logic runs as a plain test on the Mac.
+  watch_ios:
+    name: watchOS app build (no signing)
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Outbox unit tests (plain Swift)
+        run: |
+          swiftc -o "$RUNNER_TEMP/outbox-tests" ios/LifeOSWatch/LifeOSWatch/QuickIntentOutbox.swift \
+            ios/LifeOSWatch/Tests/OutboxTests/main.swift
+          "$RUNNER_TEMP/outbox-tests"
+      - name: Build the watch app (watchOS, no signing)
+        run: |
+          xcodebuild -project ios/LifeOSWatch/LifeOSWatch.xcodeproj -target LifeOSWatch \
+            -configuration Release -sdk watchos CODE_SIGNING_ALLOWED=NO build
+
   # KAPI: eski zorunlu kontrol adı. Hepsi success değilse fail.
   analyze_test:
     name: Analyze + Test
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    needs: [analyze, test, apk_smoke, coverage, goldens]
+    needs: [analyze, test, apk_smoke, coverage, goldens, watch_ios]
     if: always()
     steps:
       - name: Gate
         run: |
-          echo "analyze=${{ needs.analyze.result }} test=${{ needs.test.result }} apk_smoke=${{ needs.apk_smoke.result }} coverage=${{ needs.coverage.result }} goldens=${{ needs.goldens.result }}"
+          echo "analyze=${{ needs.analyze.result }} test=${{ needs.test.result }} apk_smoke=${{ needs.apk_smoke.result }} coverage=${{ needs.coverage.result }} goldens=${{ needs.goldens.result }} watch_ios=${{ needs.watch_ios.result }}"
           [ "${{ needs.analyze.result }}" = success ] && [ "${{ needs.test.result }}" = success ] \
             && [ "${{ needs.apk_smoke.result }}" = success ] && [ "${{ needs.coverage.result }}" = success ] \
-            && [ "${{ needs.goldens.result }}" = success ]
+            && [ "${{ needs.goldens.result }}" = success ] && [ "${{ needs.watch_ios.result }}" = success ]
 
   android_release_smoke:
     name: Android release smoke (no signing)

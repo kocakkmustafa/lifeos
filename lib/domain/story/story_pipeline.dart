@@ -50,6 +50,7 @@ class StripItem {
     this.existing,
     this.conflict = ConflictChoice.keepExisting,
     this.note = StripNote.none,
+    this.refusal,
   }) : assert(alternatives.length > 0);
 
   /// '<inputId>:<partIndex>:<span.start>' of the group's first proposal;
@@ -87,6 +88,11 @@ class StripItem {
   /// The last answer of a write or undo, shown in words.
   final StripNote note;
 
+  /// Why the kind's writer refused the last write ('exists', 'currency',
+  /// 'type', ...), with [StripNote.rejected]; the strip says it in its own
+  /// sentence. Goes with the note: a new note without one clears it.
+  final String? refusal;
+
   StripAlternative get current => alternatives[shown];
   Proposal get proposal => current.proposal;
   StoryInput get input => current.input;
@@ -114,6 +120,8 @@ class StripItem {
     ExistingRecord? existing,
     ConflictChoice? conflict,
     StripNote? note,
+    String? refusal,
+    bool clearExisting = false,
   }) => StripItem(
     itemId: itemId ?? this.itemId,
     alternatives: alternatives ?? this.alternatives,
@@ -126,9 +134,10 @@ class StripItem {
     origin: origin,
     source: source,
     duplicate: duplicate ?? this.duplicate,
-    existing: existing ?? this.existing,
+    existing: clearExisting ? null : (existing ?? this.existing),
     conflict: conflict ?? this.conflict,
     note: note ?? this.note,
+    refusal: note != null ? refusal : (refusal ?? this.refusal),
   );
 }
 

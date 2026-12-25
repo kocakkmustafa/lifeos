@@ -241,11 +241,58 @@ Future<(List<String>, List<OpenedRecord>)?> _openPeriod(
   return (refs, opened);
 }
 
+/// L2-224: whether the days [fromDay]..[toDay] surely hold no record of
+/// [areaKey] for [owner]: the area is on and an uncut search found none.
+/// False whenever that is not known (the area off, a list that may be cut).
+Future<bool> periodSurelyEmpty(
+  SearchIndex index, {
+  required String areaKey,
+  required int fromDay,
+  required int toDay,
+  required String owner,
+  required int enabledMask,
+  required DateTime now,
+}) async {
+  final bit = SearchAreas.bits[areaKey];
+  if (bit == null || enabledMask & bit == 0 || owner.isEmpty) return false;
+  if (fromDay > toDay) return false;
+  final every = await searchRecords(
+    index,
+    raw: '',
+    now: now,
+    owner: owner,
+    enabledMask: enabledMask,
+    filters: RecordSearchFilters(fromDay: fromDay, toDay: toDay),
+    limit: kSearchMaxLimit,
+  );
+  if (every.length >= kSearchMaxLimit) return false;
+  final hits = await searchRecords(
+    index,
+    raw: '',
+    now: now,
+    owner: owner,
+    enabledMask: enabledMask,
+    filters: RecordSearchFilters(areas: bit, fromDay: fromDay, toDay: toDay),
+    limit: kSearchMaxLimit,
+  );
+  return hits.length < kSearchMaxLimit &&
+      !hits.any(
+        (hit) =>
+            !hit.ref.startsWith(kMemoryRefPrefix) &&
+            hit.day >= fromDay &&
+            hit.day <= toDay,
+      );
+}
+
 /// The menu of [areaKey] for the days [fromDay]..[toDay] (both included):
 /// per kind and per group of records that share their unit, currency and
 /// direction, the count and, for a number every record of it carries, the
 /// sum of money or the average, minimum and maximum of anything else. Each
 /// entry is proved before it is offered; null when there is nothing to say.
+/// At most [maxEntries] entries: the model's menu keeps
+/// [kPeriodMenuMaxEntries]; a screen that computes all itself passes more.
+/// With [keepEmpty], records read whole that make no figure give an empty
+/// menu instead of null.
 Future<PeriodMenu?> buildPeriodMenu(
   SearchIndex index, {
   required String areaKey,
@@ -256,6 +303,8 @@ Future<PeriodMenu?> buildPeriodMenu(
   required DateTime now,
   @visibleForTesting int maxRecords = kPeriodAnswerMaxRecords,
   @visibleForTesting int plannerRows = kSearchMaxLimit,
+  int maxEntries = kPeriodMenuMaxEntries,
+  bool keepEmpty = false,
 }) async {
   final found = await _openPeriod(
     index,
@@ -291,7 +340,7 @@ Future<PeriodMenu?> buildPeriodMenu(
 
   final entries = <PeriodMenuEntry>[];
   void offer(String key, AnswerFigure figure) {
-    if (entries.length >= kPeriodMenuMaxEntries) return;
+    if (entries.length >= maxEntries) return;
     final proved = proveAnswer(
       AnswerDraft(refs: figure.refs, figures: [figure]),
       opened,
@@ -331,7 +380,7 @@ Future<PeriodMenu?> buildPeriodMenu(
       offer(key, AnswerFigure(op: op, field: field, refs: groupRefs));
     }
   }
-  if (entries.isEmpty) return null;
+  if (entries.isEmpty && !keepEmpty) return null;
   return PeriodMenu(
     areaKey: areaKey,
     owner: owner,

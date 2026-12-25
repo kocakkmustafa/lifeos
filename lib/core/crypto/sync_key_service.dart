@@ -160,6 +160,23 @@ class SyncKeyService {
     return SecretKey(bytes);
   }
 
+  /// L2-124: the key to READ records of [version] with: the key held for it,
+  /// else the key of it that [setAsideKey] kept, so that a record written
+  /// under a set-aside key still opens. Never a key to write with: writes take
+  /// [getOrCreateActiveKey] or the root of the gate, which never name a key
+  /// set aside. Throws [SyncKeyUnavailableException] when there is neither.
+  static Future<SecretKey> getReadKeyForVersion(
+    String userId,
+    int version,
+  ) async {
+    if (await _storage.read(key: _keyStorageKey(userId, version)) != null) {
+      return getKeyForVersion(userId, version);
+    }
+    final aside = await readAsideKey(userId, version);
+    if (aside == null) throw const SyncKeyUnavailableException();
+    return aside;
+  }
+
   static String _pendingStorageKey(String userId, int version) =>
       'lifeos_sync_key_pending_v${version}_$userId';
 
@@ -365,6 +382,72 @@ class SyncKeyService {
   static String _recoveryMarkKey(String name, String userId) =>
       'lifeos_recovery_${name}_$userId';
 
+  static String _asideStorageKey(String userId) =>
+      'lifeos_sync_key_aside_$userId';
+
+  /// L2-124: the keys of [userId] set aside by [setAsideKey], by version.
+  static Future<Map<int, String>> _readAside(String userId) async {
+    final raw = await _storage.read(key: _asideStorageKey(userId));
+    if (raw == null) return {};
+    try {
+      final map = jsonDecode(raw) as Map<String, dynamic>;
+      return {for (final e in map.entries) int.parse(e.key): e.value as String};
+    } catch (_) {
+      // Never guessed at, never overwritten.
+      throw const SyncKeyUnavailableException();
+    }
+  }
+
+  /// L2-124: the versions of the keys [setAsideKey] kept.
+  static Future<List<int>> asideVersions(String userId) async =>
+      (await _readAside(userId)).keys.toList()..sort();
+
+  /// L2-124: the key of [version] that [setAsideKey] kept, or null.
+  static Future<SecretKey?> readAsideKey(String userId, int version) async {
+    final stored = (await _readAside(userId))[version];
+    if (stored == null) return null;
+    try {
+      final bytes = base64Decode(stored);
+      if (bytes.length != 32) throw const FormatException();
+      return SecretKey(bytes);
+    } on FormatException {
+      throw const SyncKeyUnavailableException();
+    }
+  }
+
+  /// L2-124: takes the key of [version] out of use, after the person agreed
+  /// that it is not the account's key (root_conflict). It is copied aside and
+  /// read back first, so nothing is lost; then its confirmed mark goes, the
+  /// marker when it names [version], and the key item last. A cut anywhere
+  /// leaves the key in use or aside, and a retry finishes. A different key
+  /// already aside under [version] is never overwritten.
+  static Future<void> setAsideKey(String userId, int version) async {
+    final name = _keyStorageKey(userId, version);
+    final stored = await _storage.read(key: name);
+    if (stored == null) return;
+    final aside = await _readAside(userId);
+    final before = aside[version];
+    if (before != null && before != stored) {
+      throw const SyncKeyUnavailableException();
+    }
+    if (before == null) {
+      aside[version] = stored;
+      final encoded = jsonEncode({
+        for (final e in aside.entries) '${e.key}': e.value,
+      });
+      await _storage.write(key: _asideStorageKey(userId), value: encoded);
+      if ((await _readAside(userId))[version] != stored) {
+        throw const SyncKeyUnavailableException();
+      }
+    }
+    await _storage.delete(key: _confirmedStorageKey(userId, version));
+    if (await _storage.read(key: _activeVersionKey(userId)) ==
+        version.toString()) {
+      await _storage.delete(key: _activeVersionKey(userId));
+    }
+    await _storage.delete(key: name);
+  }
+
   static Future<bool> hasActiveKey(String userId) async {
     return await _storage.read(key: _activeVersionKey(userId)) != null;
   }
@@ -384,11 +467,24 @@ class SyncKeyService {
     } catch (_) {
       marker = null;
     }
-    final last = marker != null && marker > upToVersion ? marker : upToVersion;
+    var last = marker != null && marker > upToVersion ? marker : upToVersion;
+    // L2-124: a key set aside took the marker with it; the versions aside
+    // tell how far the keys went.
+    try {
+      for (final version in (await _readAside(userId)).keys) {
+        if (version > last) last = version;
+      }
+    } catch (_) {
+      // An aside item of another form is removed below all the same.
+    }
     // The marker goes last: a delete cut in the middle keeps it, so that a
     // retry still knows how far the versions go.
-    for (var version = 1; version <= last + 1; version++) {
+    // Past that, versions are looked at until three in a row hold nothing (a
+    // pending key of a new root or a start over cut before its claim).
+    var empty = 0;
+    for (var version = 1; version <= last + 1 || empty < 3; version++) {
       if (version > upToVersion) {
+        var found = false;
         // Only where they exist, so the delete flow of a device that never
         // had a later root is unchanged.
         for (final name in [
@@ -402,8 +498,12 @@ class SyncKeyService {
           } catch (_) {
             present = true;
           }
-          if (present) await _storage.delete(key: name);
+          if (present) {
+            found = true;
+            await _storage.delete(key: name);
+          }
         }
+        empty = found || version <= last + 1 ? 0 : empty + 1;
         continue;
       }
       await _storage.delete(key: _keyStorageKey(userId, version));
@@ -422,6 +522,21 @@ class SyncKeyService {
         }
         if (present) await _storage.delete(key: name);
       }
+    }
+    // L2-124: the keys set aside and the marks of the recovery code go with
+    // the keys, only where they exist.
+    for (final name in [
+      _asideStorageKey(userId),
+      _recoveryMarkKey('written', userId),
+      _recoveryMarkKey('owed', userId),
+    ]) {
+      bool present;
+      try {
+        present = await _storage.read(key: name) != null;
+      } catch (_) {
+        present = true;
+      }
+      if (present) await _storage.delete(key: name);
     }
     await _storage.delete(key: _activeVersionKey(userId));
   }

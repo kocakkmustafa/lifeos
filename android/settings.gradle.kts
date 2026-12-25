@@ -24,3 +24,9 @@ plugins {
 }
 
 include(":app")
+
+// L2-165: the Wear OS app, only when asked (`./gradlew -Plifeos.wear=1 :wear:...`),
+// so the phone app's Flutter build stays as it is.
+if (providers.gradleProperty("lifeos.wear").orNull == "1") {
+    include(":wear")
+}

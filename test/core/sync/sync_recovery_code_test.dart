@@ -54,6 +54,10 @@ class _WrapperServer implements SyncRecoveryWrapperServer {
   }
 
   @override
+  Future<List<SyncRecoveryWrapperRow>> readAll(String userId) async =>
+      [...rows]..sort((a, b) => b.generation - a.generation);
+
+  @override
   Future<void> insert(SyncRecoveryWrapperRow row) async {
     steps.add('wrapper ${row.generation} of root ${row.keyVersion}');
     final refusal = refuseNext;
@@ -515,5 +519,316 @@ void main() {
     expect(await codes.writeAfterSeen(_user, again), 3);
     expect(roots.claims.keys, [1, 2, 3]);
     expect(server.rows.last.keyVersion, 3);
+  });
+  group('L2-124 step D', () {
+    test('removing the other devices makes a new root, ends the other '
+        'sign-ins and owes a code for it; the old code still opens the root '
+        'before', () async {
+      final old = codes.make()..confirmSeen();
+      await codes.write(_user, old);
+
+      final root = await codes.removeOtherDevices(_user);
+
+      expect(root.version, 2);
+      expect(roots.endedOthers, 1);
+      expect(marks.owed, 2);
+      expect(await codes.owedRoot(_user), 2);
+      final opened = await _openWithCode(old.text, server.rows.single);
+      expect(sameBytes(await opened.extractBytes(), _bytes(1)), isTrue);
+      // A new code for the new root pays what is owed.
+      await codes.write(_user, codes.make()..confirmSeen());
+      expect(await codes.owedRoot(_user), isNull);
+    });
+
+    test('a refused removal leaves the old root and nothing owed', () async {
+      roots.before = (step) async {
+        if (step == 'insertClaim') {
+          roots.before = null;
+          throw SyncServerRefused('LS401');
+        }
+      };
+      await expectLater(
+        codes.removeOtherDevices(_user),
+        throwsA(isA<SyncServerRefused>()),
+      );
+      expect(roots.claims.keys, [1]);
+      expect(marks.owed, isNull);
+    });
+
+    test(
+      'a removal whose answer was lost made the root: it stays owed',
+      () async {
+        roots.after = (step) async {
+          if (step == 'insertClaim') {
+            roots.after = null;
+            throw SyncServerRefused('timeout');
+          }
+        };
+        await expectLater(
+          codes.removeOtherDevices(_user),
+          throwsA(isA<SyncServerRefused>()),
+        );
+        expect(roots.claims.keys, [1, 2]);
+        expect(await codes.owedRoot(_user), 2);
+      },
+    );
+
+    test('a root that still owes its code keeps its mark through a refused '
+        'or a cut removal', () async {
+      await codes.removeOtherDevices(_user);
+      expect(marks.owed, 2);
+      roots.before = (step) async {
+        if (step == 'insertClaim') {
+          roots.before = null;
+          throw SyncServerRefused('LS401');
+        }
+      };
+      await expectLater(
+        codes.removeOtherDevices(_user),
+        throwsA(isA<SyncServerRefused>()),
+      );
+      expect(marks.owed, 2);
+      expect(await codes.owedRoot(_user), 2);
+
+      // A successful one: a code for the newest root pays both.
+      await codes.removeOtherDevices(_user);
+      expect(roots.claims.keys, [1, 2, 3]);
+      expect(marks.owed, 2);
+      await codes.write(_user, codes.make()..confirmSeen());
+      expect(await codes.owedRoot(_user), isNull);
+    });
+
+    group('take-back after a start over elsewhere', () {
+      setUp(() async {
+        final elsewhere = SyncRootGate(
+          server: roots,
+          store: VersionedKeyStore(),
+        );
+        await elsewhere.startOver(_user);
+        await elsewhere.newRoot(_user);
+        expect(roots.claims.keys, [1, 2, 3]);
+      });
+
+      test('the new root owes a code; a code for it pays', () async {
+        final root = await codes.takeBack(_user);
+
+        expect(root.version, 4);
+        expect(roots.takeBacks, 1);
+        expect(marks.owed, 4);
+        expect(await codes.owedRoot(_user), 4);
+        await codes.write(_user, codes.make()..confirmSeen());
+        expect(server.rows.last.keyVersion, 4);
+        expect(await codes.owedRoot(_user), isNull);
+      });
+
+      test('a root that is not the newest before the start over: pairing, '
+          'nothing owed', () async {
+        store
+          ..keys.clear()
+          ..confirmed.clear()
+          ..marker = null;
+        await expectLater(
+          codes.takeBack(_user),
+          throwsA(isA<SyncRootNeedsPairing>()),
+        );
+        expect(roots.claims.keys, [1, 2, 3]);
+        expect(roots.takeBacks, 0);
+        expect(marks.owed, isNull);
+      });
+
+      test('a refused take-back leaves nothing owed', () async {
+        roots.before = (step) async {
+          if (step == 'insertClaim') {
+            roots.before = null;
+            throw SyncServerRefused('LS401');
+          }
+        };
+        await expectLater(
+          codes.takeBack(_user),
+          throwsA(isA<SyncServerRefused>()),
+        );
+        expect(roots.claims.keys, [1, 2, 3]);
+        expect(marks.owed, isNull);
+        expect(store.marker, 1);
+      });
+
+      test('a take-back whose answer was lost made the root: it stays owed, '
+          'and the retry makes no second one', () async {
+        roots.after = (step) async {
+          if (step == 'insertClaim') {
+            roots.after = null;
+            throw SyncServerRefused('timeout');
+          }
+        };
+        await expectLater(
+          codes.takeBack(_user),
+          throwsA(isA<SyncServerRefused>()),
+        );
+        expect(roots.claims.keys, [1, 2, 3, 4]);
+        expect(await codes.owedRoot(_user), 4);
+        expect((await codes.takeBack(_user)).version, 4);
+        expect(roots.takeBacks, 1);
+        expect(roots.claims.keys, [1, 2, 3, 4]);
+        expect(marks.owed, 4);
+      });
+    });
+
+    test('a code that names a wrapper that does not open is refused, '
+        'nothing kept', () async {
+      final code = codes.make()..confirmSeen();
+      await codes.write(_user, code);
+      final row = server.rows.single;
+      server.rows[0] = SyncRecoveryWrapperRow(
+        userId: row.userId,
+        generation: row.generation,
+        keyVersion: row.keyVersion,
+        locator: row.locator,
+        wrapper: 'broken',
+        rotationVerifier: row.rotationVerifier,
+      );
+      final phone = VersionedKeyStore();
+      await expectLater(
+        SyncRecoveryCodes(
+          gate: SyncRootGate(server: roots, store: phone),
+          server: server,
+          deviceId: 'new-phone',
+          marks: _Marks(),
+        ).open(_user, code.text),
+        throwsA(isA<SyncRecoveryRejected>()),
+      );
+      expect(phone.pendings, isEmpty);
+    });
+
+    test('a start over owes a code for its root', () async {
+      store
+        ..keys.clear()
+        ..confirmed.clear()
+        ..marker = null;
+
+      final root = await codes.startOver(_user);
+
+      expect(root.version, 2);
+      expect(roots.startOvers, 1);
+      expect(marks.owed, 2);
+      expect(await codes.owedRoot(_user), 2);
+    });
+
+    test('a refused start over owes nothing', () async {
+      store
+        ..keys.clear()
+        ..confirmed.clear()
+        ..marker = null;
+      roots.before = (step) async {
+        if (step == 'insertClaim') {
+          roots.before = null;
+          throw SyncServerRefused('LS401');
+        }
+      };
+      await expectLater(
+        codes.startOver(_user),
+        throwsA(isA<SyncServerRefused>()),
+      );
+      expect(marks.owed, isNull);
+    });
+
+    test('a new phone with only the code opens the root; a wrong code, or '
+        'a code of another account, opens nothing and keeps nothing', () async {
+      final code = codes.make()..confirmSeen();
+      await codes.write(_user, code);
+      final phone = VersionedKeyStore();
+      final opener = SyncRecoveryCodes(
+        gate: SyncRootGate(server: roots, store: phone),
+        server: server,
+        deviceId: 'new-phone',
+        marks: _Marks(),
+        now: () => DateTime.utc(2026, 12, 24),
+      );
+
+      for (final wrong in [codes.make().text, 'not a code', '']) {
+        await expectLater(
+          opener.open(_user, wrong),
+          throwsA(
+            isA<SyncRecoveryRejected>().having(
+              (e) => e.toString().contains(code.text),
+              'names the code',
+              isFalse,
+            ),
+          ),
+        );
+      }
+      await expectLater(
+        opener.open('a1240000-0000-4000-8000-0000000000ff', code.text),
+        throwsA(isA<SyncRecoveryRejected>()),
+      );
+      expect(phone.snapshot()['keys'], isEmpty);
+      expect(phone.pendings, isEmpty);
+
+      expect(await opener.open(_user, code.text), 1);
+
+      final root = await SyncRootGate(server: roots, store: phone).root(_user);
+      expect(sameBytes(await root.key.extractBytes(), _bytes(1)), isTrue);
+      expect(roots.claims.keys, [1], reason: 'no claim was sent');
+    });
+
+    test('an older code that still has its wrapper opens its root; a root '
+        'made after it still needs pairing or a start over', () async {
+      final old = codes.make()..confirmSeen();
+      await codes.write(_user, old);
+      await codes.writeAfterSeen(_user, codes.make()..confirmSeen());
+      expect(roots.claims.keys, [1, 2]);
+      final phone = VersionedKeyStore();
+      final opener = SyncRecoveryCodes(
+        gate: SyncRootGate(server: roots, store: phone),
+        server: server,
+        deviceId: 'new-phone',
+        marks: _Marks(),
+        now: () => DateTime.utc(2026, 12, 24),
+      );
+
+      expect(await opener.open(_user, old.text), 1);
+
+      expect(sameBytes(phone.keys[1]!, _bytes(1)), isTrue);
+      await expectLater(
+        SyncRootGate(server: roots, store: phone).root(_user),
+        throwsA(isA<SyncRootNeedsPairing>()),
+      );
+    });
+
+    test('a wrapper whose root the claim does not name is refused', () async {
+      final code = codes.make()..confirmSeen();
+      await codes.write(_user, code);
+      roots.claims[1] = 'c' * 43;
+      final phone = VersionedKeyStore();
+      final opener = SyncRecoveryCodes(
+        gate: SyncRootGate(server: roots, store: phone),
+        server: server,
+        deviceId: 'new-phone',
+        marks: _Marks(),
+      );
+      await expectLater(
+        opener.open(_user, code.text),
+        throwsA(isA<SyncRecoveryRejected>()),
+      );
+      expect(phone.snapshot()['keys'], isEmpty);
+      expect(phone.pendings, isEmpty);
+    });
+
+    test('the erase of the keys of an account takes the marks of the code '
+        'and the keys set aside with them', () async {
+      FlutterSecureStorage.setMockInitialValues({});
+      SyncKeyService.setStorage(const FlutterSecureStorage());
+      const kept = SecureSyncRecoveryCodeMarks();
+      await kept.writeWritten(_user, SyncRecoveryWrapperHead(3, 'l' * 43, 2));
+      await kept.writeOwed(_user, 4);
+      await SyncKeyService.activate(_user, 1, SecretKey(_bytes(5)));
+      await SyncKeyService.setAsideKey(_user, 1);
+      expect(await SyncKeyService.readAsideKey(_user, 1), isNotNull);
+
+      await SyncKeyService.deleteAllKeys(_user);
+
+      expect(await kept.readWritten(_user), isNull);
+      expect(await kept.readOwed(_user), isNull);
+      expect(await SyncKeyService.readAsideKey(_user, 1), isNull);
+    });
   });
 }

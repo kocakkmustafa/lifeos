@@ -192,6 +192,11 @@ String _bareOwner() {
 
 String _effective(String ref) => ref.isEmpty ? _bareOwner() : ref;
 
+/// [_ownerMark] and [_effective] for the gate families of other rows (the
+/// same rule, kept in one place).
+const kTxOwnerNowField = _ownerMark;
+String txOwnerNow(String ref) => _effective(ref);
+
 Future<String?> _ownerNow(
   AppDatabase db,
   String table,

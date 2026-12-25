@@ -10,7 +10,8 @@ Future<void> _appendHealthLogJson(String json) async {
   await HiveService.appendLog(Map<String, dynamic>.from(decoded));
 }
 
-final appHealthLogPersistFnProvider =
-    Provider<Future<void> Function(String)>((ref) {
+final appHealthLogPersistFnProvider = Provider<Future<void> Function(String)>((
+  ref,
+) {
   return _appendHealthLogJson;
 });

@@ -39,8 +39,8 @@ abstract class BrainRepository {
 }
 
 /// LIFE-099c2b5: kayıt-silme kilidini ZATEN tutan çağıran için silme yolu.
-/// `removeCell` kayıt kilidini (guard) ister; KeyedFifoLock yeniden girişli
-/// değildir, kilit gövdesinden `removeCell` çağırmak kendini kilitler.
+/// `removeCell` kayıt kilidini (guard) ister; the lock is re-entrant for its
+/// own call chain, this form only spares the second hold.
 abstract interface class BrainLockedRemoval {
   /// `removeCell` ile aynı silme, indeks temizliği ve `erased` çağrısı; yalnız
   /// guard (kayıt kilidi) yoktur. Çağıran aynı kimliğin kilidini tutmalıdır.

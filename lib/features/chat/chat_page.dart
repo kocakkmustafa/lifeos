@@ -36,6 +36,7 @@ import 'package:lifeos/domain/story/story_switch.dart';
 import 'package:lifeos/features/nehir/nehir_b_strings.dart';
 import 'package:lifeos/features/brain/domain/crisis_signal.dart';
 import 'package:lifeos/features/brain/integrations/capture_services.dart';
+import 'package:lifeos/shared/design/life_format.dart';
 import 'package:lifeos/shared/capture_day_order.dart';
 import 'package:lifeos/shared/widgets/ai_safety.dart';
 import 'package:lifeos/features/chat/chat_pending_store.dart';
@@ -1454,6 +1455,5 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     );
   }
 
-  static String _num(double v) =>
-      v == v.roundToDouble() ? v.toInt().toString() : v.toString();
+  static String _num(double v) => lifeExact(v);
 }

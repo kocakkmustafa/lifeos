@@ -340,7 +340,7 @@ abstract final class TrackerErasureService {
         final record = await EncryptedSyncRowCodec.fromRow(
           row: row,
           keyResolver: (owner, version) => guard.local(
-            (_) => SyncKeyService.getKeyForVersion(owner, version),
+            (_) => SyncKeyService.getReadKeyForVersion(owner, version),
           ),
         );
         guard.checkCurrent();
