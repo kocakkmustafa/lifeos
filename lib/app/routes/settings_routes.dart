@@ -20,6 +20,7 @@ import 'package:lifeos/features/import/presentation/import_screen.dart';
 import 'package:lifeos/features/archive_center/archive_center_screen.dart';
 import 'package:lifeos/features/privacy/privacy_data_screen.dart';
 import 'package:lifeos/features/settings/sync_backups_screen.dart';
+import 'package:lifeos/features/settings/sync_keys/sync_keys_screen.dart';
 import 'package:lifeos/features/settings/your_data_screen.dart';
 import 'package:lifeos/features/diagnostics/diagnostics_screen.dart';
 import 'package:lifeos/features/paywall/paywall_screen.dart';
@@ -61,6 +62,9 @@ List<RouteBase> buildSettingsRoutes({bool mcpEnabled = McpConfig.enabled}) => [
     path: '/settings/sync-backups',
     builder: (_, _) => const SyncBackupsScreen(),
   ),
+  // L2-125: its row in Settings shows only while the encrypted sync is on;
+  // the screen itself says so and offers nothing while it is off.
+  GoRoute(path: kSyncKeysPath, builder: (_, _) => const SyncKeysScreen()),
   GoRoute(path: '/settings/people', builder: (_, _) => const PeopleScreen()),
   if (mcpEnabled)
     GoRoute(path: '/settings/mcp', builder: (_, _) => const McpConnectScreen()),
