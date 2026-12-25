@@ -239,6 +239,7 @@ class _RitualScreenState extends ConsumerState<RitualScreen> {
     await _settle(q);
     if (!mounted) return;
     setState(() => _busy = false);
+    if (_phase != _Phase.asking) return;
     await _next();
   }
 
@@ -251,6 +252,7 @@ class _RitualScreenState extends ConsumerState<RitualScreen> {
     await _settle(_questions[_index]);
     if (!mounted) return;
     setState(() => _busy = false);
+    if (_phase != _Phase.asking) return;
     await _next();
   }
 
@@ -267,6 +269,9 @@ class _RitualScreenState extends ConsumerState<RitualScreen> {
   Future<void> _setOff(bool off) async {
     // Only the owner who opened it switches their ritual off or on.
     if (_ownerNow() != _owner) return _set(_Phase.otherOwner);
+    if (!off && ritualAnswerMoment(_openedAt, _clock()) == null) {
+      return _set(_Phase.ended);
+    }
     try {
       await _ledger.setOff(_owner, off);
     } on Object {
@@ -318,11 +323,15 @@ class _RitualScreenState extends ConsumerState<RitualScreen> {
     return LifeScreenScaffold(
       title: morning ? l10n.ritualTitleMorning : l10n.ritualTitleEvening,
       showBack: true,
-      trailing: _phase == _Phase.loading || _phase == _Phase.otherOwner
+      // No switch once the ritual is over or another owner is in.
+      trailing:
+          _phase == _Phase.loading ||
+              _phase == _Phase.otherOwner ||
+              _phase == _Phase.ended
           ? null
           : TextButton(
               key: const ValueKey('ritual-switch'),
-              onPressed: () => _setOff(_phase != _Phase.off),
+              onPressed: _busy ? null : () => _setOff(_phase != _Phase.off),
               child: Text(
                 _phase == _Phase.off ? l10n.ritualTurnOn : l10n.ritualTurnOff,
               ),

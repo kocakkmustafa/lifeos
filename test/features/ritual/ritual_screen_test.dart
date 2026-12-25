@@ -398,6 +398,8 @@ void main() {
     now = DateTime(2030, 1, 1, 10, 31);
     await answer(t, 'bugün kitap okumak');
     expect(find.byKey(const ValueKey('ritual-ended')), findsOneWidget);
+    // Over is over: no switch brings the old day's questions back.
+    expect(find.byKey(const ValueKey('ritual-switch')), findsNothing);
     expect(await real(t, journalRows), 1);
     expect(await real(t, () => ledger.answered(_a, DateTime(2030, 1, 1))), {
       RitualQuestion.spend,
