@@ -146,6 +146,10 @@ abstract interface class SyncPairingServer {
 
   /// The new device uses the request once; the sealed key is erased.
   Future<bool> consume(String id);
+
+  /// L2-125: the requests of [userId] nobody answered yet that have not
+  /// ended, newest first, so that the old device can show who asks.
+  Future<List<PairingSessionRow>> openRequests(String userId);
 }
 
 /// Pairing message, version 2: one byte 0x02, the 12-byte nonce, the 32
@@ -614,6 +618,25 @@ final class SyncPairing {
 
   // ---- the old device ----
 
+  /// L2-125: the requests of this account that wait for an answer, newest
+  /// first; ended, answered, used and foreign rows and rows of version 1 are
+  /// left out. Only a label of the asking device is shown; the code compare
+  /// is what decides.
+  Future<List<PairingSessionRow>> openRequests(String userId) async {
+    final now = _clock();
+    final rows = await _server.openRequests(userId);
+    return [
+      for (final row in rows)
+        if (row.userId == userId &&
+            row.pairingVersion == _pairingVersion &&
+            row.approverPublicKeyB64 == null &&
+            row.answeredAt == null &&
+            row.consumedAt == null &&
+            now.isBefore(row.expiresAt))
+          row,
+    ]..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+  }
+
   /// Answers a request with a key made for this answer. Refused when it is
   /// not of this account, answered, used, ended, not well formed, or when
   /// this device does not hold the confirmed root (it could never say yes).
@@ -839,6 +862,22 @@ final class SupabaseSyncPairingServer implements SyncPairingServer {
     );
     if (rows.length != 1) throw const PairingRefused(PairingRefusal.unclear);
     return PairingSessionRow.fromRow(rows.single);
+  }
+
+  @override
+  Future<List<PairingSessionRow>> openRequests(String userId) async {
+    final rows = await syncServerCall(
+      () => _client
+          .from(kSyncPairingTable)
+          .select()
+          .eq('user_id', userId)
+          .isFilter('answered_at', null)
+          .isFilter('consumed_at', null)
+          .order('created_at', ascending: false)
+          .limit(10)
+          .timeout(_timeout),
+    );
+    return [for (final row in rows) PairingSessionRow.fromRow(row)];
   }
 
   @override
