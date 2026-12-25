@@ -46,7 +46,8 @@ final class SyncRunRootSteps {
   /// the records under them are read at this pull instead of being skipped.
   /// It only reads the server; an error here stops nothing: the pull goes on
   /// and the push decides the root ([SyncRootGate.root]). A run whose
-  /// account is gone stops here all the same.
+  /// account is gone stops here all the same. An [Error] (a fault of the
+  /// code, not of the server or the store) is not swallowed: it stops the run.
   Future<void> fillOlderBeforePull(String userId) async {
     try {
       await gate.fillOlderBeforePull(userId);

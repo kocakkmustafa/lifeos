@@ -60,6 +60,12 @@ class ClaimOwner(unittest.TestCase):
         # The person's own claim and a job of the server go through.
         self.assertEqual(self.act(db, self.claim_of(A), NEW, A), "claimed")
         self.assertEqual(db.sql(self.claim_of(B)), "claimed")
+        # The check comes before the guard: a claim for another account learns nothing of that account's
+        # state (here the guard would answer that B has no start over to take back) and ends no sign-in.
+        back = nextroot.claim(B, 2, nextroot.root_key(2), origin="back")
+        with self.assertRaisesRegex(replay.Failed, "names the account that sends it"):
+            self.act(db, back, NEW, A)
+        self.assertEqual(db.sql(f"select count(*) from {CLAIMS} where user_id = '{B}'"), "1")
 
     def test_the_way_back_and_forward_again(self):
         db = self.database()
@@ -73,21 +79,33 @@ class ClaimOwner(unittest.TestCase):
             self.act(db, self.claim_of(B), NEW, A)
 
 
+# The check taken out, and the check moved behind the guard: each must make the test fail.
+MUTATIONS = [
+    ("     and new.user_id is distinct from auth.uid() then", "     and false then"),
+    ("create trigger trg_sync_root_claims_a_owner", "create trigger trg_sync_root_claims_z_owner"),
+]
+NAME = "test_a_claim_names_the_account_that_sends_it"
+
+
 class EachProtectionCounts(unittest.TestCase):
-    def test_the_check_taken_out_makes_its_test_fail(self):
+    def test_each_protection_taken_out_makes_its_test_fail(self):
         if replay.server_tools() is None:
             self.skipTest("no Postgres server tools")
         text = MIGRATION.read_text(encoding="utf-8")
-        old = "     and new.user_id is distinct from auth.uid() then"
-        self.assertEqual(text.count(old), 1)
-        with tempfile.TemporaryDirectory(prefix="lifeos-l2-124-") as folder:
-            pathlib.Path(folder, MIGRATION.name).write_text(text.replace(old, "     and false then"),
-                                                            encoding="utf-8")
-            case = type("Mutated", (ClaimOwner,), {"migrations": pathlib.Path(folder)})(
-                "test_a_claim_names_the_account_that_sends_it")
-            result = unittest.TestResult()
-            case.run(result)
-            self.assertEqual(len(result.failures) + len(result.errors), 1, "the check was not noticed")
+        for old, new in MUTATIONS:
+            with self.subTest(old=old[:60]), tempfile.TemporaryDirectory(prefix="lifeos-l2-124-") as folder:
+                self.assertEqual(text.count(old), 1, old)
+                pathlib.Path(folder, MIGRATION.name).write_text(text.replace(old, new), encoding="utf-8")
+                mutated = type("Mutated", (ClaimOwner,), {"migrations": pathlib.Path(folder),
+                                                          "tools": replay.server_tools()})
+                result = unittest.TestResult()
+                mutated(NAME).run(result)
+                # A failed assertion, not a broken set-up: the test saw the protection missing.
+                self.assertEqual(result.errors, [], f"broke instead of failing: {old!r}")
+                self.assertGreaterEqual(len(result.failures), 1, f"did not notice: {old!r}")
+        result = unittest.TestResult()
+        type("Unchanged", (ClaimOwner,), {"tools": replay.server_tools()})(NAME).run(result)
+        self.assertTrue(result.wasSuccessful(), result.errors + result.failures)
 
 
 if __name__ == "__main__":

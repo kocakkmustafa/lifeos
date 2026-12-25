@@ -3,6 +3,7 @@
 // device, so that such a step cannot write a key after the erase.
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:cryptography/cryptography.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -48,6 +49,24 @@ void main() {
       expect(await SyncKeyService.hasActiveKey(_user), isFalse);
     },
   );
+
+  test('account deletion erases the keys through the turn, and nothing in '
+      'lib erases them around it', () {
+    final deletion = File(
+      'lib/core/services/account_deletion_service.dart',
+    ).readAsStringSync();
+    expect(deletion, contains('SyncRootGate.deleteAllKeys(userId)'));
+    final around = Directory('lib')
+        .listSync(recursive: true)
+        .whereType<File>()
+        .where((f) => f.path.endsWith('.dart'))
+        .where(
+          (f) => f.readAsStringSync().contains('SyncKeyService.deleteAllKeys('),
+        )
+        .map((f) => f.path.replaceAll(r'\\', '/'))
+        .toList();
+    expect(around, ['lib/core/sync/sync_root_gate.dart']);
+  });
 
   test('an erase with no step running removes every key at once', () async {
     await SyncRootGate.deleteAllKeys(_user);
