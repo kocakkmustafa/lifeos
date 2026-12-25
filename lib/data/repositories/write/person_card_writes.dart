@@ -44,6 +44,16 @@ const kPersonCardGone = 'gone';
 /// Error of a change built on a card that was changed since.
 const kPersonCardChanged = 'changed';
 
+/// A step of a card that cannot be carried out safely (storage closed, an
+/// entry that is no card, a card changed since it was read): an
+/// [Exception], so the gate takes the write back instead of letting it out.
+class PersonCardRefused implements Exception {
+  const PersonCardRefused(this.message);
+  final String message;
+  @override
+  String toString() => 'PersonCardRefused: $message';
+}
+
 /// The cards [scope] sees, as stored (plain JSON).
 typedef PersonCardsRead = List<Map<String, Object?>> Function(String scope);
 
@@ -54,7 +64,7 @@ typedef PersonCardsWrite =
 
 Box<dynamic> _mainBox() {
   if (!Hive.isBoxOpen(PeopleCardKeys.boxName)) {
-    throw StateError('People cards: storage is not open, nothing written.');
+    throw PersonCardRefused('People cards: storage is not open, nothing written.');
   }
   return Hive.box<dynamic>(PeopleCardKeys.boxName);
 }
@@ -75,7 +85,7 @@ Object? _plainValue(Object? v) => switch (v) {
 List<Map<String, Object?>> _storeRead(String scope) {
   if (!Hive.isBoxOpen(PeopleCardKeys.boxName)) return [];
   if (PeopleCardKeys.unreadable(_mainBox(), scope)) {
-    throw StateError('People cards unreadable; nothing read or written.');
+    throw PersonCardRefused('People cards unreadable; nothing read or written.');
   }
   return [for (final m in PeopleCardKeys.read(_mainBox(), scope)) _plain(m)];
 }
@@ -161,7 +171,7 @@ class PersonCardHiveExecutor implements StoreExecutor {
       final i = all.indexWhere((c) => c['id'] == id);
       if (expected != null &&
           (i < 0 || jsonEncode(all[i]) != jsonEncode(expected))) {
-        throw StateError('People card changed or removed; nothing written.');
+        throw PersonCardRefused('People card changed or removed; nothing written.');
       }
       if (i >= 0) {
         all[i] = card;

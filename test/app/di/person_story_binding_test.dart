@@ -19,7 +19,9 @@ import 'package:lifeos/domain/story/story_pipeline.dart';
 import 'package:lifeos/domain/story/story_types.dart';
 import 'package:lifeos/data/repositories/tracker_entry_gate_writer.dart';
 import 'package:lifeos/domain/story/story_kind.dart';
+import 'package:lifeos/domain/write_gate/journal_entry.dart';
 import 'package:lifeos/domain/write_gate/journaled_write.dart';
+import 'package:lifeos/domain/write_gate/store_executor.dart';
 import 'package:lifeos/domain/write_gate/write_types.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/features/brain/data/people_store.dart';
@@ -511,9 +513,49 @@ void main() {
       await people.remove('c1');
       await expectLater(
         ex.write(StoreKind.hive, target, {...now, 'name': 'X'}),
-        throwsStateError,
+        throwsA(isA<PersonCardRefused>()),
       );
       expect(names(), isEmpty);
+    });
+
+    test('a card removed between the check and the step: the gate answers '
+        '(no throw), closes its row, nothing comes back', () async {
+      await putCard('c1', 'Ayşe', 'okuldan Ayşe');
+      final real = TrackerEntryGateWriter.executor!;
+      final writes = PersonCardWrites(
+        executor: () => _RemoveBeforeStep(real, () async {
+          await Hive.box<dynamic>(
+            'lifeos',
+          ).put(PeopleStore.keyOf('user-a'), const <Object?>[]);
+        }),
+      );
+      final read = (await writes.read(a, 'c1'))!;
+      final r = await writes.write(
+        PersonCardWrite(
+          ownerRef: a,
+          idempotencyKey: 'k-removed',
+          op: WriteOp.update,
+          cardId: 'c1',
+          source: WriteSource.chat,
+          occurredAt: h.now,
+          card: {...read, 'name': 'X'},
+          prior: read,
+        ),
+      );
+      // Answered, not thrown: the card was taken away under the write, so
+      // the gate leaves it as found (no undo over the removal) and closes
+      // the row; the strip lets the item go.
+      expect(
+        r.status,
+        anyOf(WriteStatus.rolledBack, WriteStatus.failed),
+        reason: '${r.error}',
+      );
+      expect(names(), isEmpty);
+      final row = await real.getJournal(r.journalId!);
+      expect(
+        row!.status,
+        anyOf(JournalStatus.rolledBack, JournalStatus.failed),
+      );
     });
   });
 
@@ -529,4 +571,43 @@ void main() {
     });
     expect(h.items(kinds, "Ayşe'yle kahve içtim"), isEmpty);
   });
+}
+
+/// The real executor; [before] runs right before the step of a card is
+/// written (the card changes between the check and the step).
+class _RemoveBeforeStep implements StoreExecutor {
+  _RemoveBeforeStep(this._real, this._before);
+  final StoreExecutor _real;
+  final Future<void> Function() _before;
+
+  @override
+  Future<Map<String, Object?>?> read(StoreKind store, String target) =>
+      _real.read(store, target);
+  @override
+  Future<void> write(
+    StoreKind store,
+    String target,
+    Map<String, Object?> payload,
+  ) async {
+    if (PersonCardHiveExecutor.route(store, target) != null) await _before();
+    return _real.write(store, target, payload);
+  }
+
+  @override
+  Future<void> delete(StoreKind store, String target) =>
+      _real.delete(store, target);
+  @override
+  Future<void> putJournal(JournalEntry entry) => _real.putJournal(entry);
+  @override
+  Future<JournalEntry?> getJournal(String journalId) =>
+      _real.getJournal(journalId);
+  @override
+  Future<List<JournalEntry>> journalByStatus(JournalStatus status) =>
+      _real.journalByStatus(status);
+  @override
+  Future<bool> isStepDone(String idempotencyKey, int stepNo) =>
+      _real.isStepDone(idempotencyKey, stepNo);
+  @override
+  Future<void> markStepDone(String idempotencyKey, int stepNo) =>
+      _real.markStepDone(idempotencyKey, stepNo);
 }
