@@ -346,7 +346,10 @@ class CorrectionLearning {
     final kept = stands.single.copyWith(changed: journal);
     await store.put(kept);
     return CorrectionLearnResult(
-      CorrectionLearnStatus.learned,
+      // Withdrawn meanwhile: said so, its changes stay in its journal.
+      kept.active
+          ? CorrectionLearnStatus.learned
+          : CorrectionLearnStatus.withdrawn,
       rule: kept,
       changed: changed,
       left: left,

@@ -491,6 +491,7 @@ void main() {
         expect(r.status, CorrectionLearnStatus.withdrawn);
         expect(kept, isEmpty, reason: 'an erased rule came back');
       } else {
+        expect(r.status, CorrectionLearnStatus.withdrawn);
         expect(kept.single.active, isFalse);
         expect(kept.single.changed, hasLength(1));
       }

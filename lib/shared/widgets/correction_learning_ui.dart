@@ -524,9 +524,17 @@ class _CorrectionRulesScreenState extends State<CorrectionRulesScreen> {
       if (r.status != CorrectionLearnStatus.withdrawn) {
         return s.storyHistoryNotDone;
       }
-      return r.left.isEmpty
-          ? s.storyHistoryDone
-          : s.correctionRulesLeft(r.left.length);
+      if (r.left.isEmpty) return s.storyHistoryDone;
+      // The records left are named by their words.
+      final words = <String>[];
+      for (final rec in await widget.learning.history.list(
+        widget.activeOwner(),
+      )) {
+        if (r.left.contains(rec.recordId)) {
+          words.add('"${CorrectionLearning.wordsOf(rec).trim()}"');
+        }
+      }
+      return [s.correctionRulesLeft(r.left.length), ...words].join('\n');
     });
   }
 

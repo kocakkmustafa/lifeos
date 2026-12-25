@@ -357,19 +357,57 @@ void main() {
     t,
   ) async {
     final (r, rule) = await withRule(t);
+    // Another rule's record changed since is left, and named by its words.
+    final third = (await t.runAsync(() async {
+      final p = (await learning().preview(
+        (await history().list(
+          a,
+        )).firstWhere((x) => x.recordId == r[0].recordId),
+        'value',
+        ml1500,
+        words: {'litre', 'su'},
+      ))!;
+      final k = await learning().always(
+        p,
+        ownerRefNow: a,
+        keep: {r[2].recordId},
+        now: h.now,
+      );
+      final rec = (await history().list(
+        a,
+      )).firstWhere((x) => x.recordId == r[2].recordId);
+      final c = await history().correct(
+        rec,
+        {'value': const Quantity(3000, 'ml')},
+        ownerRefNow: a,
+        actionId: 'act-3',
+        now: h.now,
+      );
+      expect(c.status, HistoryStatus.applied, reason: '$c');
+      return k.rule!;
+    }))!;
     await openRules(t);
+    await tap(t, find.byKey(Key('correction_rule_withdraw_${third.id}')));
+    await tap(t, find.byKey(const Key('correction_rules_withdraw_undo')));
+    expect(find.textContaining('"sabah 2 litre su içtim"'), findsOneWidget);
+    await t.runAsync(() async {
+      expect(await now(r[2].recordId), const Quantity(3000, 'ml'));
+    });
     expect(find.text('“su”: 1.500 ml su'), findsOneWidget);
     await tap(t, find.byKey(Key('correction_rule_withdraw_${rule.id}')));
     await tap(t, find.byKey(const Key('correction_rules_withdraw_undo')));
-    expect(find.text('Geri çekildi'), findsOneWidget);
+    expect(find.text('Geri çekildi'), findsNWidgets(2));
     await t.runAsync(() async {
       expect(await now(r[1].recordId), ml2000);
-      expect((await stored()).single.active, isFalse);
+      final rules = await stored();
+      expect(rules.firstWhere((x) => x.id == rule.id).active, isFalse);
     });
     await tap(t, find.byKey(Key('correction_rule_erase_${rule.id}')));
     await tap(t, find.byKey(const Key('correction_rules_erase_yes')));
-    expect(find.byKey(const Key('correction_rules_empty')), findsOneWidget);
-    await t.runAsync(() async => expect(await stored(), isEmpty));
+    expect(find.byKey(Key('correction_rule_${rule.id}')), findsNothing);
+    await t.runAsync(
+      () async => expect((await stored()).map((x) => x.id), [third.id]),
+    );
   });
 
   testWidgets('rules list: withdraw keeping its changes', (t) async {
@@ -431,23 +469,28 @@ void main() {
     Quantity? q(StripItem i) => (i.proposal as MeasureProposal).quantity;
 
     test('a new story gets the learned value by its own part only', () async {
-      final first = await save('dün 2 litre su içtim', 'in-1');
+      final first = await save('sabah 2 litre su içtim', 'in-1');
       final p = (await learning().preview(
         first,
         'value',
         ml1500,
-        words: {'su'},
+        words: {'sabah', 'su'},
       ))!;
       await learning().always(p, ownerRefNow: a, keep: const {}, now: h.now);
       final s = strip();
-      final items = await send(s, '2 litre su içtim, 7 saat uyudum');
-      expect(items, hasLength(2));
-      final water = items.firstWhere((i) => q(i)?.unit == 'ml');
-      final sleep = items.firstWhere((i) => q(i)?.unit == 'h');
-      expect(q(water), ml1500);
-      expect(q(sleep), const Quantity(7, 'h'));
+      // Two water parts: only the one whose own words hold 'sabah' changes
+      // (the whole story holds 'sabah' for both).
+      final items = await send(
+        s,
+        'sabah 2 litre su içtim, akşam 3 litre su içtim',
+      );
+      expect(items, hasLength(2), reason: '$items');
+      final water = items.firstWhere((i) => q(i) == ml1500);
+      final other = items.firstWhere((i) => q(i) != ml1500);
+      expect(q(other), const Quantity(3000, 'ml'));
       // Nothing was written by the strip.
       expect(water.state, StripItemState.open);
+      expect(other.state, StripItemState.open);
       s.dispose();
     });
 
