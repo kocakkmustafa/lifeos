@@ -424,7 +424,11 @@ class ConsentService {
     // Kapıyı kapatan DELETE'i bekletmemek için ondan sonra.
     if (account != null) {
       final recorded = await _sendDecisions(account);
-      if (purpose == ConsentPurpose.externalAccess) serverOk = recorded;
+      // R5 too: what was counted goes only with the record on the server.
+      if (purpose == ConsentPurpose.externalAccess ||
+          purpose == ConsentPurpose.usageCount) {
+        serverOk = recorded;
+      }
     }
     final outcome = !local.saved
         ? ConsentOutcome.withdrawnUnsaved
@@ -460,6 +464,8 @@ class ConsentService {
         case ConsentPurpose.externalAccess:
           if (slow && !enabled) await effects.externalWithdrawn();
         case ConsentPurpose.aiTransfer:
+        // R5: the server removes the marks with the withdrawal record.
+        case ConsentPurpose.usageCount:
           break;
       }
     } catch (_) {

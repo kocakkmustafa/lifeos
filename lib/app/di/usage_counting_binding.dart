@@ -1,0 +1,49 @@
+import 'dart:async';
+
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'package:lifeos/core/privacy/consent_providers.dart';
+import 'package:lifeos/core/privacy/supabase_usage_marks.dart';
+import 'package:lifeos/core/privacy/usage_counting.dart';
+import 'package:lifeos/core/privacy/usage_counting_switch.dart';
+import 'package:lifeos/core/services/supabase_service.dart';
+import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/domain/write_gate/confirmed_entry_hook.dart';
+
+/// L2-220a — binds the counting of the first month while [kUsageCounting]
+/// is on: a confirmed new record, the app coming to the front, and every
+/// change of consent or account. Off: nothing is bound, read or written.
+/// Watched once by the app root.
+final usageCountingProvider = Provider<UsageCountingRunner?>((ref) {
+  if (!kUsageCounting) return null;
+  final runner = UsageCountingRunner(
+    port: SupabaseUsageMarks(() => SupabaseService.clientOrNull),
+    consent: () => ref.read(consentSnapshotProvider),
+    account: () => ref.read(consentAccountIdProvider),
+    wasInUse: HiveService.readOnboardingCompleted,
+  );
+  return bindUsageCounting(ref, runner);
+});
+
+/// The wiring of [usageCountingProvider], apart so that a test can bind a
+/// runner of its own.
+UsageCountingRunner bindUsageCounting(Ref ref, UsageCountingRunner runner) {
+  void onEntry() => unawaited(runner.confirmedEntry());
+  ConfirmedEntryHook.onCreated = onEntry;
+  final life = AppLifecycleListener(onResume: () => unawaited(runner.opened()));
+  ref.listen(consentSnapshotProvider, (_, _) {
+    unawaited(runner.consentChanged());
+  });
+  ref.listen(consentAccountIdProvider, (_, _) {
+    unawaited(runner.consentChanged());
+  });
+  ref.onDispose(() {
+    life.dispose();
+    if (identical(ConfirmedEntryHook.onCreated, onEntry)) {
+      ConfirmedEntryHook.onCreated = null;
+    }
+  });
+  unawaited(runner.opened());
+  return runner;
+}

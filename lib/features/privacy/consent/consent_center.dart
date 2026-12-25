@@ -7,7 +7,7 @@ import 'package:lifeos/domain/consent/ai_task_consent.dart';
 import 'package:lifeos/domain/consent/consent.dart';
 import 'package:lifeos/features/privacy/consent/consent_copy.dart';
 
-/// Rıza merkezi: dört AYRI izin satırı + yapay zekâ görevlerinin durumu
+/// Rıza merkezi: AYRI izin satırları (R5 yalnız sayım açıkken) + yapay zekâ görevlerinin durumu
 /// (LIFE-155). Toplu "hepsini kabul et" YOKTUR; "Şimdi değil" hiçbir kayıt
 /// yazmaz ve hiçbir ağ çağrısı yapmaz (izin kapalı kalır, ceza yok).
 ///
@@ -130,7 +130,11 @@ class _ConsentCenterState extends ConsumerState<ConsentCenter> {
       children: [
         Text(copy.title, style: Theme.of(context).textTheme.titleLarge),
         for (final p in ConsentPurpose.values)
-          _purposeCard(context, p, snapshot, account),
+          if (consentCenterShowsPurpose(
+            p,
+            snapshot.status(p, accountId: account),
+          ))
+            _purposeCard(context, p, snapshot, account),
         const SizedBox(height: 16),
         Text(copy.aiTasksTitle, style: Theme.of(context).textTheme.titleMedium),
         for (final task in consentCenterAiTasks)

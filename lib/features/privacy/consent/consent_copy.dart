@@ -1,4 +1,5 @@
 import 'package:lifeos/core/privacy/consent_service.dart';
+import 'package:lifeos/core/privacy/usage_counting_switch.dart';
 import 'package:lifeos/domain/consent/ai_task_consent.dart';
 import 'package:lifeos/domain/consent/consent.dart';
 import 'package:lifeos/domain/consent/data_destinations.dart';
@@ -151,6 +152,18 @@ class ConsentCopy {
           DataFlow.ofConsent(ConsentPurpose.externalAccess),
         ),
       ),
+      ConsentPurpose.usageCount: ConsentPurposeCopy(
+        title: l.consentUsageTitle,
+        body: l.consentUsageBody,
+        grant: l.consentUsageGrant,
+        withdraw: l.consentUsageWithdraw,
+        reconsent: l.consentUsageReconsent,
+        notNow: l.consentNotNow,
+        destination: dataFlowLine(
+          l,
+          DataFlow.ofConsent(ConsentPurpose.usageCount),
+        ),
+      ),
     },
     statusNotAsked: l.consentStatusNotAsked,
     statusGranted: l.consentStatusGranted,
@@ -220,6 +233,15 @@ class ConsentCopy {
         reconsent: 'Dış erişim iznini yeniden onayla',
         notNow: 'Şimdi değil',
       ),
+      ConsentPurpose.usageCount: ConsentPurposeCopy(
+        title: 'İlk ayın sayımı',
+        body:
+            'İlk kaydın ve 1., 7. ve 30. günde geri dönüp dönmediğin, içeriksiz olarak sayılır.',
+        grant: 'Sayıma izin ver',
+        withdraw: 'Sayımı durdur',
+        reconsent: 'Sayımı yeniden onayla',
+        notNow: 'Şimdi değil',
+      ),
     },
     statusNotAsked: 'Kapalı',
     statusGranted: 'Açık',
@@ -264,3 +286,15 @@ const consentCenterAiTasks = <String>[
 
 /// [aiTaskFloor]'da olmayan görev gösterilmez (bilinmeyen görev kapalıdır).
 bool consentCenterShowsTask(String task) => aiTaskFloor.containsKey(task);
+
+/// R5 (L2-220a) is shown only while counting is switched on, or while a
+/// consent of it stands that the person must be able to take back.
+bool consentCenterShowsPurpose(
+  ConsentPurpose p,
+  ConsentStatus status, {
+  bool counting = kUsageCounting,
+}) =>
+    p != ConsentPurpose.usageCount ||
+    counting ||
+    status == ConsentStatus.granted ||
+    status == ConsentStatus.needsReconsent;
