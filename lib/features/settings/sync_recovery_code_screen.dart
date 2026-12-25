@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'package:lifeos/core/crypto/human_code.dart';
+import 'package:lifeos/core/services/secure_window.dart';
 import 'package:lifeos/core/sync/sync_recovery_code.dart';
 import 'package:lifeos/core/sync/sync_root_gate.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
@@ -263,18 +264,20 @@ class _SyncRecoveryCodeScreenState extends State<SyncRecoveryCodeScreen> {
         ),
       ]);
     }
-    return PopScope(
-      // While the code is being written the screen stays: leaving then would
-      // hide whether it was written.
-      canPop: !_busy,
-      child: Scaffold(
-        appBar: AppBar(title: Text(l.rk1Title)),
-        body: SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: children,
+    return SecureWindowScope(
+      child: PopScope(
+        // While the code is being written the screen stays: leaving then would
+        // hide whether it was written.
+        canPop: !_busy,
+        child: Scaffold(
+          appBar: AppBar(title: Text(l.rk1Title)),
+          body: SafeArea(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: children,
+              ),
             ),
           ),
         ),

@@ -354,6 +354,7 @@ final class SyncPairing {
     DateTime Function()? clock,
     Future<SimpleKeyPair> Function()? newKeyPair,
     required this.checkCurrent,
+    this.runWrite,
   }) : _clock = clock ?? DateTime.now,
        _newKeyPair = newKeyPair ?? X25519().newKeyPair;
 
@@ -364,6 +365,11 @@ final class SyncPairing {
   /// Runs before every write to the key store (see [SyncRootGate]); throws
   /// when the account this pairing works for is no longer signed in.
   final void Function() checkCurrent;
+
+  /// Runs each step that writes to the key store (production: the sync
+  /// lifetime's local step, see [SyncRootGate.runWrite]), so that a wipe of
+  /// the device waits for a write that already started.
+  final Future<T> Function<T>(Future<T> Function() write)? runWrite;
   final DateTime Function() _clock;
 
   /// A key pair for one request or one answer, never kept.
@@ -521,47 +527,56 @@ final class SyncPairing {
     // claim). A request that cannot be used leaves no key behind.
     // It runs in the turn of the root gate, so that no root decision of this
     // device reads or removes the pending key meanwhile.
-    return SyncRootGate.inTurn(_store, userId, () async {
-      // Another poll of the same request may have finished meanwhile.
-      if (request._finished || await _store.readHeld(userId, version) != null) {
-        throw const PairingRefused(PairingRefusal.repeated);
-      }
-      // A poll before this one sent the use: its pending key is the one to
-      // install, never to replace or remove.
-      if (request._useSent) {
-        if (await _installPendingNow(request, version)) {
-          return PairingProgress.paired;
+    return _write(
+      () => SyncRootGate.inTurn(_store, userId, () async {
+        // Another poll of the same request may have finished meanwhile.
+        if (request._finished ||
+            await _store.readHeld(userId, version) != null) {
+          throw const PairingRefused(PairingRefusal.repeated);
         }
-        throw PairingRefused(await _whyNotOpen(request.sessionId));
-      }
-      checkCurrent();
-      await _store.keepPending(userId, version, root);
-      request._useSent = true;
-      if (!await _server.consume(request.sessionId)) {
+        // A poll before this one sent the use: its pending key is the one to
+        // install, never to replace or remove.
+        if (request._useSent) {
+          if (await _installPendingNow(request, version)) {
+            return PairingProgress.paired;
+          }
+          throw PairingRefused(await _whyNotOpen(request.sessionId));
+        }
+        checkCurrent();
+        await _store.keepPending(userId, version, root);
+        request._useSent = true;
+        if (!await _server.consume(request.sessionId)) {
+          checkCurrent();
+          await _store.deletePending(userId, version);
+          throw PairingRefused(await _whyNotOpen(request.sessionId));
+        }
+        request._finished = true;
+        checkCurrent();
+        await SyncRootGate.place(_store, userId, version, root);
+        checkCurrent();
+        await _store.writeConfirmed(userId, version, check);
         checkCurrent();
         await _store.deletePending(userId, version);
-        throw PairingRefused(await _whyNotOpen(request.sessionId));
-      }
-      request._finished = true;
-      checkCurrent();
-      await SyncRootGate.place(_store, userId, version, root);
-      checkCurrent();
-      await _store.writeConfirmed(userId, version, check);
-      checkCurrent();
-      await _store.deletePending(userId, version);
-      return PairingProgress.paired;
-    });
+        return PairingProgress.paired;
+      }),
+    );
+  }
+
+  Future<T> _write<T>(Future<T> Function() write) {
+    final run = runWrite;
+    return run == null ? write() : run<T>(write);
   }
 
   /// After a use whose answer was lost: the pending key is installed when it
   /// is the account's root (it was sealed to the key this device held in
   /// memory only). False when there is none or it does not fit the claim.
-  Future<bool> _installPending(PairingRequest request, int version) =>
-      SyncRootGate.inTurn(
-        _store,
-        request._userId,
-        () => _installPendingNow(request, version),
-      );
+  Future<bool> _installPending(PairingRequest request, int version) => _write(
+    () => SyncRootGate.inTurn(
+      _store,
+      request._userId,
+      () => _installPendingNow(request, version),
+    ),
+  );
 
   /// [_installPending] inside the turn that is already held.
   Future<bool> _installPendingNow(PairingRequest request, int version) async {
@@ -743,6 +758,7 @@ final class SyncPairing {
     server: _rootServer,
     store: _store,
     checkCurrent: checkCurrent,
+    runWrite: runWrite,
   ).root(userId);
 
   /// The version of the account's newest root; 1 while it has none.

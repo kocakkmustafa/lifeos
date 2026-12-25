@@ -5,6 +5,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.telephony.TelephonyManager
+import android.view.WindowManager
 import es.antonborri.home_widget.HomeWidgetLaunchIntent
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.text.TextRecognition
@@ -162,6 +163,22 @@ class MainActivity : FlutterFragmentActivity() {
                 }
             }
         }
+        // L2-125: secure window only while a screen shows a recovery or
+        // pairing code (no picture in the recent apps, no screenshot); taken
+        // away when that screen closes. The rest of the app keeps screenshots.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "lifeos.secure_window")
+            .setMethodCallHandler { call, result ->
+                if (call.method != "set") {
+                    result.notImplemented()
+                    return@setMethodCallHandler
+                }
+                if (call.argument<Boolean>("on") == true) {
+                    window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                } else {
+                    window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                }
+                result.success(null)
+            }
         // L2-103: where the phone is, for the help lines of the crisis card:
         // the country of the mobile network (needs no permission) and the
         // time zone id. Read on each call; nothing is kept, logged or sent.

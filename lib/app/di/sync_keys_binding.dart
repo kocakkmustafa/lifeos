@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -34,7 +36,7 @@ Future<SyncKeysActions?> syncKeysActionsFor(SupabaseClient client) async {
   final revision = BackupLifecycle.revision;
   void checkCurrent() {
     if (client.auth.currentUser?.id != user.id ||
-        !identical(client.auth.currentSession, session) ||
+        !sameSyncSession(session, client.auth.currentSession) ||
         ScopeService.currentUserId() != user.id ||
         BackupLifecycle.revision != revision ||
         BackupLifecycle.isWiping) {
@@ -66,13 +68,85 @@ Future<SyncKeysActions?> syncKeysActionsFor(SupabaseClient client) async {
     userId: user.id,
     deviceLabel: SyncKeysActions.labelOf(deviceId, defaultTargetPlatform),
     gate: gate,
-    codes: SyncRecoveryCodes(gate: gate, server: wrappers, deviceId: deviceId),
+    codes: SyncRecoveryCodes(
+      gate: gate,
+      server: wrappers,
+      deviceId: deviceId,
+      marks: CheckedSyncRecoveryCodeMarks(
+        const SecureSyncRecoveryCodeMarks(),
+        checkCurrent: checkCurrent,
+        runWrite: runWrite,
+      ),
+    ),
     pairing: SyncPairing(
       server: SupabaseSyncPairingServer(client),
       rootServer: rootServer,
       checkCurrent: checkCurrent,
+      runWrite: runWrite,
     ),
     wrappers: wrappers,
     signIn: SyncKeysActions.signInOf(user.appMetadata),
   );
+}
+
+/// Whether [now] is still the sign-in of [start]: a refreshed token keeps
+/// its session id, a new sign-in gets another one.
+@visibleForTesting
+bool sameSyncSession(Session start, Session? now) {
+  if (now == null) return false;
+  if (identical(now, start)) return true;
+  final id = sessionIdOf(start.accessToken);
+  return id != null && sessionIdOf(now.accessToken) == id;
+}
+
+/// The session id inside an access token, or null when it carries none.
+/// It stays the same when the token is refreshed.
+@visibleForTesting
+String? sessionIdOf(String token) {
+  try {
+    final segments = token.split('.');
+    if (segments.length != 3) return null;
+    final payload = jsonDecode(
+      utf8.decode(base64Url.decode(base64Url.normalize(segments[1]))),
+    );
+    final id = payload is Map ? payload['session_id'] : null;
+    return id is String && id.isNotEmpty ? id : null;
+  } catch (_) {
+    return null;
+  }
+}
+
+/// [SyncRecoveryCodeMarks] whose writes stop, like every other step, when
+/// the account is no longer the one signed in or the device is being erased.
+@visibleForTesting
+final class CheckedSyncRecoveryCodeMarks implements SyncRecoveryCodeMarks {
+  CheckedSyncRecoveryCodeMarks(
+    this._inner, {
+    required this.checkCurrent,
+    required this.runWrite,
+  });
+
+  final SyncRecoveryCodeMarks _inner;
+  final void Function() checkCurrent;
+  final Future<T> Function<T>(Future<T> Function() write) runWrite;
+
+  @override
+  Future<SyncRecoveryWrapperHead?> readWritten(String userId) async {
+    checkCurrent();
+    return _inner.readWritten(userId);
+  }
+
+  @override
+  Future<void> writeWritten(String userId, SyncRecoveryWrapperHead head) =>
+      runWrite(() => _inner.writeWritten(userId, head));
+
+  @override
+  Future<int?> readOwed(String userId) async {
+    checkCurrent();
+    return _inner.readOwed(userId);
+  }
+
+  @override
+  Future<void> writeOwed(String userId, int? version) =>
+      runWrite(() => _inner.writeOwed(userId, version));
 }

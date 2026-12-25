@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import 'package:lifeos/app/di/sync_keys_binding.dart';
 import 'package:lifeos/core/crypto/human_code.dart';
 import 'package:lifeos/core/crypto/sync_recovery_protocol.dart';
+import 'package:lifeos/core/services/secure_window.dart';
 import 'package:lifeos/core/sync/sync_pairing.dart';
 import 'package:lifeos/core/sync/sync_recovery_code.dart';
 import 'package:lifeos/core/sync/sync_root_gate.dart';
@@ -31,6 +32,28 @@ String syncKeysProblem(AppLocalizations l, Object error) => switch (error) {
   SyncRecoveryRejected() => l.syncKeysCodeNoMatch,
   _ => l.syncKeysFailed,
 };
+
+/// The sentence for a start over that did not go through.
+String syncKeysStartOverProblem(
+  AppLocalizations l,
+  Object error,
+) => switch (error) {
+  SyncRootStartOverNotAllowed(holdsRoot: true) => l.syncKeysStartOverNotNeeded,
+  SyncRootStartOverNotAllowed(holdsRoot: false) => l.syncKeysStartOverNothing,
+  SyncRootConflict() => l.syncRootConflict,
+  SyncRootNeedsPairing() => l.syncKeysStartOverRaced,
+  _ => syncKeysProblem(l, error),
+};
+
+/// What to do when a start over was not the person's own step, named after
+/// how the account signs in.
+String syncKeysNotYouWords(AppLocalizations l, SyncKeysSignIn signIn) =>
+    switch (signIn) {
+      SyncKeysSignIn.password => l.syncKeysNotYouPassword,
+      SyncKeysSignIn.apple => l.syncKeysNotYouApple,
+      SyncKeysSignIn.google => l.syncKeysNotYouGoogle,
+      SyncKeysSignIn.other => l.syncKeysNotYouOther,
+    };
 
 /// The sentence that names how this account signs in on a new phone.
 String syncKeysSignInWords(AppLocalizations l, SyncKeysSignIn signIn) =>
@@ -139,8 +162,10 @@ class _SyncKeysScreenState extends ConsumerState<SyncKeysScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
+        // Title, words and buttons scroll together, also with very large text.
+        scrollable: true,
         title: Text(title),
-        content: SingleChildScrollView(child: Text(body)),
+        content: Text(body),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
@@ -156,6 +181,21 @@ class _SyncKeysScreenState extends ConsumerState<SyncKeysScreen> {
     return ok == true;
   }
 
+  Future<void> _takeBack(SyncKeysActions actions) async {
+    final l = AppLocalizations.of(context)!;
+    if (!await _agree(
+      l.syncKeysTakeBack,
+      '${l.syncKeysTakeBackBody}\n\n${l.syncKeysOlderStays}',
+      l.syncKeysTakeBack,
+    )) {
+      return;
+    }
+    if (await _run(actions.takeBack, needsPairing: l.syncKeysTakeBackNo) &&
+        mounted) {
+      await _newCode(actions);
+    }
+  }
+
   Future<void> _push(Widget screen) => Navigator.of(
     context,
   ).push<void>(MaterialPageRoute(builder: (_) => screen)).then((_) => _again());
@@ -168,7 +208,9 @@ class _SyncKeysScreenState extends ConsumerState<SyncKeysScreen> {
       appBar: AppBar(title: Text(l.syncKeysTitle)),
       body: SafeArea(
         child: actions.when(
-          loading: () => const Center(child: CircularProgressIndicator()),
+          loading: () => Center(
+            child: CircularProgressIndicator(semanticsLabel: l.loading),
+          ),
           error: (_, _) => _Plain(l.syncKeysFailed),
           data: (actions) => actions == null
               ? _Plain(l.syncKeysSignedOut)
@@ -183,7 +225,11 @@ class _SyncKeysScreenState extends ConsumerState<SyncKeysScreen> {
                     }
                     final view = snap.data;
                     if (view == null) {
-                      return const Center(child: CircularProgressIndicator());
+                      return Center(
+                        child: CircularProgressIndicator(
+                          semanticsLabel: l.loading,
+                        ),
+                      );
                     }
                     return _body(context, l, actions, view);
                   },
@@ -232,7 +278,8 @@ class _SyncKeysScreenState extends ConsumerState<SyncKeysScreen> {
             child: Padding(
               padding: const EdgeInsets.all(16),
               child: Text(
-                l.syncKeysStartedOver(day),
+                '${l.syncKeysStartedOver(day)} '
+                '${syncKeysNotYouWords(l, view.signIn)}',
                 style: TextStyle(color: theme.colorScheme.onErrorContainer),
               ),
             ),
@@ -290,27 +337,19 @@ class _SyncKeysScreenState extends ConsumerState<SyncKeysScreen> {
           l.syncKeysEnterCode,
           () => _push(SyncKeysOpenScreen(actions: actions)),
         );
-        if (startedOver != null) {
-          button(l.syncKeysTakeBack, () async {
-            if (!await _agree(
-              l.syncKeysTakeBack,
-              '${l.syncKeysTakeBackBody}\n\n${l.syncKeysOlderStays}',
-              l.syncKeysTakeBack,
-            )) {
-              return;
-            }
-            if (await _run(
-                  actions.takeBack,
-                  needsPairing: l.syncKeysTakeBackNo,
-                ) &&
-                mounted) {
-              await _newCode(actions);
-            }
-          });
+        final mayTakeBack = startedOver != null || view.holdsOlderRoot;
+        if (mayTakeBack) {
+          button(l.syncKeysTakeBack, () => _takeBack(actions));
         }
         button(
           l.syncKeysStartOver,
-          () => _push(SyncKeysStartOverScreen(actions: actions)),
+          () => _push(
+            SyncKeysStartOverScreen(
+              actions: actions,
+              holdsOlderRoot: view.holdsOlderRoot,
+              onTakeBack: mayTakeBack ? () => _takeBack(actions) : null,
+            ),
+          ),
         );
       case SyncKeysSituation.conflict:
         children.add(
@@ -556,16 +595,18 @@ class _SyncKeysOpenScreenState extends State<SyncKeysOpenScreen> {
         ),
       ],
     ];
-    return PopScope(
-      canPop: !_busy,
-      child: Scaffold(
-        appBar: AppBar(title: Text(l.syncKeysEnterCode)),
-        body: SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: children,
+    return SecureWindowScope(
+      child: PopScope(
+        canPop: !_busy,
+        child: Scaffold(
+          appBar: AppBar(title: Text(l.syncKeysEnterCode)),
+          body: SafeArea(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: children,
+              ),
             ),
           ),
         ),
@@ -578,9 +619,22 @@ class _SyncKeysOpenScreenState extends State<SyncKeysOpenScreen> {
 /// recovery code is offered first; the loss is said in plain words and has
 /// to be agreed to before the button works.
 class SyncKeysStartOverScreen extends StatefulWidget {
-  const SyncKeysStartOverScreen({super.key, required this.actions});
+  const SyncKeysStartOverScreen({
+    super.key,
+    required this.actions,
+    this.holdsOlderRoot = false,
+    this.onTakeBack,
+  });
 
   final SyncKeysActions actions;
+
+  /// This phone still opens what was synced under an older root: the loss is
+  /// told for what came later only.
+  final bool holdsOlderRoot;
+
+  /// Offered before a start over when this phone may take the account back;
+  /// the screen closes first.
+  final VoidCallback? onTakeBack;
 
   @override
   State<SyncKeysStartOverScreen> createState() =>
@@ -602,7 +656,9 @@ class _SyncKeysStartOverScreenState extends State<SyncKeysStartOverScreen> {
       await widget.actions.startOver();
       if (mounted) setState(() => _done = true);
     } catch (error) {
-      if (mounted) setState(() => _problem = syncKeysProblem(l, error));
+      if (mounted) {
+        setState(() => _problem = syncKeysStartOverProblem(l, error));
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -612,6 +668,7 @@ class _SyncKeysStartOverScreenState extends State<SyncKeysStartOverScreen> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
+    final takeBack = widget.onTakeBack;
     final children = _done
         ? <Widget>[
             Semantics(
@@ -636,9 +693,24 @@ class _SyncKeysStartOverScreenState extends State<SyncKeysStartOverScreen> {
                     ),
               child: Text(l.syncKeysEnterCode),
             ),
+            if (takeBack != null) ...[
+              const SizedBox(height: 12),
+              OutlinedButton(
+                key: const ValueKey('sync-keys-start-over-take-back'),
+                onPressed: _busy
+                    ? null
+                    : () {
+                        Navigator.of(context).pop();
+                        takeBack();
+                      },
+                child: Text(l.syncKeysTakeBack),
+              ),
+            ],
             const SizedBox(height: 20),
             Text(
-              l.syncKeysStartOverBody,
+              widget.holdsOlderRoot
+                  ? l.syncKeysStartOverOlderBody
+                  : l.syncKeysStartOverBody,
               key: const ValueKey('sync-keys-loss'),
               style: theme.textTheme.bodyLarge,
             ),
@@ -649,7 +721,11 @@ class _SyncKeysStartOverScreenState extends State<SyncKeysStartOverScreen> {
               onChanged: _busy
                   ? null
                   : (v) => setState(() => _agreed = v ?? false),
-              title: Text(l.syncKeysStartOverAgree),
+              title: Text(
+                widget.holdsOlderRoot
+                    ? l.syncKeysStartOverOlderAgree
+                    : l.syncKeysStartOverAgree,
+              ),
               controlAffinity: ListTileControlAffinity.leading,
               contentPadding: EdgeInsets.zero,
             ),

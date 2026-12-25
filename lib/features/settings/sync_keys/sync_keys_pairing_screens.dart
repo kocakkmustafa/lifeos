@@ -2,7 +2,9 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import 'package:lifeos/core/services/secure_window.dart';
 import 'package:lifeos/core/sync/sync_pairing.dart';
+import 'package:lifeos/core/sync/sync_root_gate.dart';
 import 'package:lifeos/features/settings/sync_keys/sync_keys_actions.dart';
 import 'package:lifeos/features/settings/sync_keys/sync_keys_screen.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
@@ -10,12 +12,22 @@ import 'package:lifeos/l10n/app_localizations.dart';
 /// How often a pairing screen asks the server for the next step.
 const Duration kSyncKeysPairingPoll = Duration(seconds: 3);
 
+/// How many failed polls in a row are retried quietly before the person is
+/// told: a short loss of the network does not end a pairing.
+const int kSyncKeysPairingQuietRetries = 3;
+
+/// A poll that failed for a reason worth another try: not a refusal of the
+/// pairing and not a refusal of the server.
+bool _mayRetry(Object error) =>
+    error is! PairingRefused && error is! SyncServerRefused;
+
 /// The eight digits of a pairing code read out one by one.
 String _spoken(String code) => code.replaceAll(' ', '').split('').join(' ');
 
 Widget _codeBox(BuildContext context, String code) {
   final theme = Theme.of(context);
   return Semantics(
+    liveRegion: true,
     label: _spoken(code),
     excludeSemantics: true,
     child: Container(
@@ -42,16 +54,18 @@ Widget _page(
   String title,
   List<Widget> children, {
   bool canPop = true,
-}) => PopScope(
-  canPop: canPop,
-  child: Scaffold(
-    appBar: AppBar(title: Text(title)),
-    body: SafeArea(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: children,
+}) => SecureWindowScope(
+  child: PopScope(
+    canPop: canPop,
+    child: Scaffold(
+      appBar: AppBar(title: Text(title)),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: children,
+          ),
         ),
       ),
     ),
@@ -90,6 +104,7 @@ class _SyncKeysPairThisScreenState extends State<SyncKeysPairThisScreen> {
   Object? _error;
   Timer? _timer;
   bool _stepping = false;
+  int _failedPolls = 0;
 
   @override
   void initState() {
@@ -109,6 +124,7 @@ class _SyncKeysPairThisScreenState extends State<SyncKeysPairThisScreen> {
       _error = null;
       _request = null;
       _progress = PairingProgress.waiting;
+      _failedPolls = 0;
     });
     try {
       final request = await widget.actions.request();
@@ -126,10 +142,14 @@ class _SyncKeysPairThisScreenState extends State<SyncKeysPairThisScreen> {
     _stepping = true;
     try {
       final progress = await widget.actions.complete(request);
+      _failedPolls = 0;
       if (!mounted) return;
       if (progress == PairingProgress.paired) _timer?.cancel();
       setState(() => _progress = progress);
     } catch (error) {
+      if (_mayRetry(error) && ++_failedPolls <= kSyncKeysPairingQuietRetries) {
+        return;
+      }
       _timer?.cancel();
       if (mounted) setState(() => _error = error);
     } finally {
@@ -159,12 +179,24 @@ class _SyncKeysPairThisScreenState extends State<SyncKeysPairThisScreen> {
       children
         ..add(Text(l.syncKeysPairCompare, style: theme.textTheme.bodyLarge))
         ..add(const SizedBox(height: 16))
-        ..add(_codeBox(context, code));
+        ..add(_codeBox(context, code))
+        ..add(const SizedBox(height: 24))
+        ..add(Text(l.syncKeysPairDiffer, style: theme.textTheme.bodyMedium))
+        ..add(const SizedBox(height: 8))
+        ..add(
+          OutlinedButton(
+            key: const ValueKey('pairing-start-again'),
+            onPressed: _start,
+            child: Text(l.syncKeysStartAgain),
+          ),
+        );
     } else {
       children
         ..add(Text(l.syncKeysPairWaiting, style: theme.textTheme.bodyLarge))
         ..add(const SizedBox(height: 16))
-        ..add(const Center(child: CircularProgressIndicator()));
+        ..add(
+          Center(child: CircularProgressIndicator(semanticsLabel: l.loading)),
+        );
     }
     return _page(context, l.syncKeysPairThis, children);
   }
@@ -196,6 +228,7 @@ class _SyncKeysAddPhoneScreenState extends State<SyncKeysAddPhoneScreen> {
   bool _declined = false;
   Object? _error;
   Timer? _timer;
+  int _failedPolls = 0;
 
   @override
   void initState() {
@@ -217,6 +250,7 @@ class _SyncKeysAddPhoneScreenState extends State<SyncKeysAddPhoneScreen> {
       _codeShown = false;
       _declined = false;
       _asking = null;
+      _failedPolls = 0;
     });
     try {
       final rows = await widget.actions.openRequests();
@@ -248,11 +282,16 @@ class _SyncKeysAddPhoneScreenState extends State<SyncKeysAddPhoneScreen> {
     final offer = _offer;
     if (offer == null || _codeShown || !mounted) return;
     try {
-      if (await widget.actions.lookAt(offer)) {
+      final shown = await widget.actions.lookAt(offer);
+      _failedPolls = 0;
+      if (shown) {
         _timer?.cancel();
         if (mounted) setState(() => _codeShown = true);
       }
     } catch (error) {
+      if (_mayRetry(error) && ++_failedPolls <= kSyncKeysPairingQuietRetries) {
+        return;
+      }
       _timer?.cancel();
       if (mounted) setState(() => _error = error);
     }
@@ -293,15 +332,24 @@ class _SyncKeysAddPhoneScreenState extends State<SyncKeysAddPhoneScreen> {
         ),
       );
     } else if (_declined) {
-      children.add(
-        Semantics(
-          liveRegion: true,
-          child: Text(
-            l.pairingRefusedNotConfirmed,
-            style: theme.textTheme.bodyLarge,
+      children
+        ..add(
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              '${l.pairingRefusedNotConfirmed} ${l.syncKeysNotSameNext}',
+              style: theme.textTheme.bodyLarge,
+            ),
           ),
-        ),
-      );
+        )
+        ..add(const SizedBox(height: 16))
+        ..add(
+          OutlinedButton(
+            key: const ValueKey('pairing-look-again'),
+            onPressed: _list,
+            child: Text(l.syncKeysLookAgain),
+          ),
+        );
     } else if (offer != null && _codeShown) {
       children
         ..add(
@@ -317,13 +365,13 @@ class _SyncKeysAddPhoneScreenState extends State<SyncKeysAddPhoneScreen> {
         ..add(
           // Read out with the code digit by digit, not as one number.
           Semantics(
-            label: l.pairingCompareBody(
+            label: l.syncKeysCompareBody(
               offer.requesterDeviceId,
               _spoken(offer.comparisonCode!),
             ),
             excludeSemantics: true,
             child: Text(
-              l.pairingCompareBody(
+              l.syncKeysCompareBody(
                 offer.requesterDeviceId,
                 offer.comparisonCode!,
               ),
@@ -351,9 +399,13 @@ class _SyncKeysAddPhoneScreenState extends State<SyncKeysAddPhoneScreen> {
       children
         ..add(Text(l.syncKeysAddWaiting, style: theme.textTheme.bodyLarge))
         ..add(const SizedBox(height: 16))
-        ..add(const Center(child: CircularProgressIndicator()));
+        ..add(
+          Center(child: CircularProgressIndicator(semanticsLabel: l.loading)),
+        );
     } else if (asking == null) {
-      children.add(const Center(child: CircularProgressIndicator()));
+      children.add(
+        Center(child: CircularProgressIndicator(semanticsLabel: l.loading)),
+      );
     } else if (asking.isEmpty) {
       children
         ..add(Text(l.syncKeysAddNone, style: theme.textTheme.bodyLarge))

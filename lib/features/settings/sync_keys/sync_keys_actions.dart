@@ -32,6 +32,7 @@ final class SyncKeysView {
     required this.owedRoot,
     required this.hasCode,
     required this.signIn,
+    this.holdsOlderRoot = false,
   });
 
   final SyncKeysSituation situation;
@@ -46,6 +47,11 @@ final class SyncKeysView {
   /// Whether the account has a recovery code at all.
   final bool hasCode;
   final SyncKeysSignIn signIn;
+
+  /// This device needs pairing but still holds an older root of the account:
+  /// what was synced under it still opens here, and it may take the account
+  /// back ([SyncKeysActions.takeBack]).
+  final bool holdsOlderRoot;
 
   /// A new code is asked for first, before anything else.
   bool get needsCode =>
@@ -135,6 +141,9 @@ final class SyncKeysActions {
         ? null
         : await gate.startedOverSince(userId);
     final holds = situation == SyncKeysSituation.holdsRoot;
+    final olderHeld =
+        situation == SyncKeysSituation.needsPairing &&
+        await gate.heldVersion(userId) != null;
     return SyncKeysView(
       situation: situation,
       startedOverOn: startedOver,
@@ -144,6 +153,7 @@ final class SyncKeysActions {
       // code was never written asks for one here too.
       hasCode: await _hasCodeFor(newest, held),
       signIn: signIn,
+      holdsOlderRoot: olderHeld,
     );
   }
 
@@ -206,8 +216,15 @@ final class SyncKeysActions {
 
   // ---- pairing, the old device ----
 
-  Future<List<PairingSessionRow>> openRequests() =>
-      pairing.openRequests(userId);
+  /// The open requests of other phones, newest first: a request under this
+  /// device's own name is left out, and of one name only the newest stays.
+  Future<List<PairingSessionRow>> openRequests() async {
+    final seen = <String>{deviceLabel};
+    return [
+      for (final row in await pairing.openRequests(userId))
+        if (seen.add(row.requesterDeviceId)) row,
+    ];
+  }
 
   Future<PairingOffer> answer(String sessionId) => pairing.answer(
     userId: userId,

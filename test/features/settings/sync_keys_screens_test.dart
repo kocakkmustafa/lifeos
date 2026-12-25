@@ -3,6 +3,7 @@
 // the servers are in memory. A start over is told before any pairing, the loss
 // of a start over is said in plain words, no key is taken before a code or a
 // pairing was checked, and the screens hold with very large text.
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -12,6 +13,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:lifeos/app/di/sync_keys_binding.dart';
 import 'package:lifeos/app/routes/settings_routes.dart';
+import 'package:lifeos/core/services/secure_window.dart';
 import 'package:lifeos/core/sync/sync_pairing.dart';
 import 'package:lifeos/core/sync/sync_recovery_code.dart';
 import 'package:lifeos/core/sync/sync_root_gate.dart';
@@ -21,6 +23,7 @@ import 'package:lifeos/features/settings/sync_keys/sync_keys_screen.dart';
 import 'package:lifeos/features/settings/sync_recovery_code_screen.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:go_router/go_router.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show Session, User;
 
 import '../../support/sync_pairing_fakes.dart';
 import '../../support/sync_root_versions_fakes.dart';
@@ -131,6 +134,8 @@ Widget _app(Widget home, {SyncKeysActions? actions, double scale = 1}) =>
         home: home,
       ),
     );
+
+final _android = TargetPlatformVariant.only(TargetPlatform.android);
 
 AppLocalizations _l(WidgetTester tester) =>
     AppLocalizations.of(tester.element(find.byType(Scaffold).first))!;
@@ -312,7 +317,7 @@ void main() {
     await _until(tester, find.text(l.syncKeysSameCode));
     expect(
       find.text(
-        l.pairingCompareBody(
+        l.syncKeysCompareBody(
           second.actions.deviceLabel,
           request.comparisonCode!,
         ),
@@ -321,7 +326,10 @@ void main() {
       reason: 'both phones show the same code',
     );
     await _tap(tester, l.syncKeysNotSame);
-    expect(find.text(l.pairingRefusedNotConfirmed), findsOneWidget);
+    expect(
+      find.text('${l.pairingRefusedNotConfirmed} ${l.syncKeysNotSameNext}'),
+      findsOneWidget,
+    );
     await tester.runAsync(() async {
       expect(await second.actions.complete(request), PairingProgress.compare);
     });
@@ -578,6 +586,70 @@ void main() {
     });
   }
 
+  for (final screen in [
+    'hub holding the root',
+    'remove dialog',
+    'open with code',
+    'approve this phone',
+    'add a phone',
+    'start over, older root',
+  ]) {
+    testWidgets('very large text on a small phone ($screen): no overflow, '
+        'the last button can be reached', (tester) async {
+      tester.view.physicalSize = const Size(320, 568);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.runAsync(() async {
+        await first.actions.writeCode(first.actions.makeCode()..confirmSeen());
+        if (screen == 'start over, older root') {
+          await second.actions.startOver();
+        }
+      });
+      final phone = screen == 'approve this phone' ? second : first;
+      final Widget home = switch (screen) {
+        'open with code' => SyncKeysOpenScreen(actions: second.actions),
+        'approve this phone' => SyncKeysPairThisScreen(
+          actions: second.actions,
+          poll: const Duration(hours: 1),
+        ),
+        'add a phone' => SyncKeysAddPhoneScreen(
+          actions: first.actions,
+          poll: const Duration(hours: 1),
+        ),
+        'start over, older root' => SyncKeysStartOverScreen(
+          actions: first.actions,
+          holdsOlderRoot: true,
+          onTakeBack: () {},
+        ),
+        _ => const SyncKeysScreen(),
+      };
+      await tester.pumpWidget(_app(home, actions: phone.actions, scale: 2));
+      final l = _l(tester);
+      final last = switch (screen) {
+        'hub holding the root' || 'remove dialog' => l.syncKeysRemoveOthers,
+        'open with code' => l.syncKeysOpen,
+        'approve this phone' => l.syncKeysPairWaiting,
+        'add a phone' => l.syncKeysLookAgain,
+        _ => l.syncKeysStartOver,
+      };
+      await _until(tester, find.text(last));
+      if (screen == 'remove dialog') {
+        await _tap(tester, l.syncKeysRemoveOthers);
+        await _until(tester, find.byType(AlertDialog));
+        await tester.pumpAndSettle();
+      }
+      expect(tester.takeException(), isNull);
+      final target = screen == 'remove dialog'
+          ? find.text(l.syncKeysRemoveOthersYes)
+          : find.text(last).last;
+      await tester.ensureVisible(target);
+      await tester.pump();
+      expect(target.hitTestable(), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    });
+  }
+
   test('the Settings row and the route: the row only while the encrypted '
       'sync is on, and the route leads to the screen', () {
     final settings = File(
@@ -699,5 +771,580 @@ void main() {
     });
     expect(store.keys, isEmpty);
     expect(store.marker, isNull);
+  });
+
+  // ---- round 1 points of the screens ----
+
+  test('the binding keeps a session through a token refresh, not through a '
+      'new sign-in', () {
+    String token(String? sessionId) {
+      String part(Object value) =>
+          base64Url.encode(utf8.encode(jsonEncode(value))).replaceAll('=', '');
+      return '${part({'alg': 'none'})}.'
+          '${part({'sub': _user, 'session_id': ?sessionId})}.sig';
+    }
+
+    const user = User(
+      id: _user,
+      appMetadata: const {},
+      userMetadata: const {},
+      aud: 'authenticated',
+      createdAt: '2026-12-25T00:00:00Z',
+    );
+    Session session(String token) =>
+        Session(accessToken: token, tokenType: 'bearer', user: user);
+    final start = session(token('s-1'));
+    expect(sessionIdOf(token('s-1')), 's-1');
+    expect(sessionIdOf('not-a-token'), isNull);
+    expect(sameSyncSession(start, start), isTrue);
+    expect(
+      sameSyncSession(start, session(token('s-1'))),
+      isTrue,
+      reason: 'a refreshed token is the same sign-in',
+    );
+    expect(sameSyncSession(start, session(token('s-2'))), isFalse);
+    expect(sameSyncSession(start, null), isFalse);
+    expect(
+      sameSyncSession(session(token(null)), session(token(null))),
+      isFalse,
+      reason: 'without a session id only the same session counts',
+    );
+  });
+
+  test('the marks of the codes are written only while the account is the '
+      'one signed in, inside the step that a wipe waits for', () async {
+    final inner = _Marks();
+    var current = true;
+    var runs = 0;
+    final marks = CheckedSyncRecoveryCodeMarks(
+      inner,
+      checkCurrent: () {
+        if (!current) throw StateError('gone');
+      },
+      runWrite: <T>(Future<T> Function() write) async {
+        runs++;
+        if (!current) throw StateError('gone');
+        return write();
+      },
+    );
+    await marks.writeOwed(_user, 3);
+    await marks.writeWritten(_user, const SyncRecoveryWrapperHead(1, 'l', 3));
+    expect(runs, 2);
+    expect(inner.owed, 3);
+    expect(await marks.readOwed(_user), 3);
+    current = false;
+    await expectLater(marks.writeOwed(_user, null), throwsStateError);
+    await expectLater(
+      marks.writeWritten(_user, const SyncRecoveryWrapperHead(2, 'm', 4)),
+      throwsStateError,
+    );
+    await expectLater(marks.readOwed(_user), throwsStateError);
+    expect(inner.owed, 3);
+    expect(inner.written!.generation, 1);
+    final binding = File(
+      'lib/app/di/sync_keys_binding.dart',
+    ).readAsStringSync();
+    expect(binding, contains('marks: CheckedSyncRecoveryCodeMarks('));
+    expect(
+      RegExp(
+        r'SyncPairing\([^;]*runWrite: runWrite',
+        dotAll: true,
+      ).hasMatch(binding),
+      isTrue,
+    );
+  });
+
+  testWidgets('the key a pairing brings is written inside the step a wipe '
+      'waits for', (tester) async {
+    await tester.runAsync(() async {
+      await first.actions.writeCode(first.actions.makeCode()..confirmSeen());
+    });
+    var inStep = 0;
+    var writesInStep = 0;
+    var writesOutside = 0;
+    final store = VersionedKeyStore();
+    final pairing = SyncPairing(
+      server: account.pairingServer,
+      rootServer: account.roots,
+      store: store,
+      checkCurrent: () => inStep > 0 ? writesInStep++ : writesOutside++,
+      runWrite: <T>(Future<T> Function() write) async {
+        inStep++;
+        try {
+          return await write();
+        } finally {
+          inStep--;
+        }
+      },
+    );
+    await tester.runAsync(() async {
+      final request = await pairing.request(userId: _user, deviceId: 'p-5');
+      final offer = await first.actions.answer(request.sessionId);
+      expect(await pairing.complete(request), PairingProgress.compare);
+      expect(await first.actions.lookAt(offer), isTrue);
+      await first.actions.approve(offer, offer.comparisonCode!);
+      expect(await pairing.complete(request), PairingProgress.paired);
+    });
+    expect(store.keys.keys, [1]);
+    expect(writesInStep, greaterThanOrEqualTo(3));
+    expect(writesOutside, 0, reason: 'no key write outside the step');
+  });
+
+  testWidgets('a start over that cannot go through says why in its own '
+      'sentence', (tester) async {
+    await tester.pumpWidget(_app(const SizedBox()));
+    final l = AppLocalizations.of(tester.element(find.byType(SizedBox)))!;
+    expect(
+      syncKeysStartOverProblem(
+        l,
+        const SyncRootStartOverNotAllowed(holdsRoot: true),
+      ),
+      l.syncKeysStartOverNotNeeded,
+    );
+    expect(
+      syncKeysStartOverProblem(
+        l,
+        const SyncRootStartOverNotAllowed(holdsRoot: false),
+      ),
+      l.syncKeysStartOverNothing,
+    );
+    expect(
+      syncKeysStartOverProblem(l, const SyncRootConflict()),
+      l.syncRootConflict,
+    );
+    expect(
+      syncKeysStartOverProblem(l, const SyncRootNeedsPairing()),
+      l.syncKeysStartOverRaced,
+    );
+    expect(
+      syncKeysStartOverProblem(l, SyncServerRefused('LS401')),
+      l.syncKeysSignInAgain,
+    );
+    expect({
+      l.syncKeysStartOverNotNeeded,
+      l.syncKeysStartOverNothing,
+      l.syncKeysStartOverRaced,
+    }, isNot(contains(l.syncKeysFailed)));
+    // On the screen: the phone that already holds the root is told so.
+    await _firstCode(tester, first);
+    await tester.pumpWidget(
+      _app(SyncKeysStartOverScreen(actions: first.actions)),
+    );
+    await tester.pumpAndSettle();
+    final agree = find.byKey(const ValueKey('sync-keys-agree'));
+    await tester.ensureVisible(agree);
+    await tester.tap(agree);
+    await tester.pump();
+    final go = find.widgetWithText(FilledButton, l.syncKeysStartOver);
+    await tester.ensureVisible(go);
+    await tester.tap(go);
+    await _until(tester, find.text(l.syncKeysStartOverNotNeeded));
+    expect(account.roots.startOvers, 0);
+  });
+
+  testWidgets('a phone with an older root: the start over says what stays '
+      'open here and offers the take-back first', (tester) async {
+    await _firstCode(tester, first);
+    await tester.runAsync(second.actions.startOver);
+    await tester.pumpWidget(
+      _app(const SyncKeysScreen(), actions: first.actions),
+    );
+    final l = _l(tester);
+    await _until(tester, find.text(l.syncKeysStartOver));
+    await _tap(tester, l.syncKeysStartOver);
+    await _until(tester, find.byType(SyncKeysStartOverScreen));
+    await tester.pumpAndSettle();
+    expect(find.text(l.syncKeysStartOverOlderBody), findsOneWidget);
+    expect(find.text(l.syncKeysStartOverBody), findsNothing);
+    expect(find.text(l.syncKeysStartOverOlderAgree), findsOneWidget);
+    final takeBack = find.byKey(
+      const ValueKey('sync-keys-start-over-take-back'),
+    );
+    final lossY = tester
+        .getTopLeft(find.byKey(const ValueKey('sync-keys-loss')))
+        .dy;
+    expect(tester.getTopLeft(takeBack).dy, lessThan(lossY));
+    await tester.ensureVisible(takeBack);
+    await tester.pumpAndSettle();
+    await tester.tap(takeBack);
+    await tester.pump();
+    await _until(tester, find.byType(AlertDialog));
+    await tester.tap(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.widgetWithText(FilledButton, l.syncKeysTakeBack),
+      ),
+    );
+    await tester.pump();
+    await _until(tester, find.byType(SyncRecoveryCodeScreen));
+    expect(account.roots.takeBacks, 1);
+    expect(account.roots.startOvers, 1, reason: 'only the one of the other');
+  });
+
+  testWidgets('a phone without any root keeps the plain loss words', (
+    tester,
+  ) async {
+    await _firstCode(tester, first);
+    await tester.pumpWidget(
+      _app(const SyncKeysScreen(), actions: second.actions),
+    );
+    final l = _l(tester);
+    await _until(tester, find.text(l.syncKeysStartOver));
+    expect(find.text(l.syncKeysTakeBack), findsNothing);
+    await _tap(tester, l.syncKeysStartOver);
+    await _until(tester, find.byType(SyncKeysStartOverScreen));
+    await tester.pumpAndSettle();
+    expect(find.text(l.syncKeysStartOverBody), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('sync-keys-start-over-take-back')),
+      findsNothing,
+    );
+  });
+
+  testWidgets('codes differ: the old phone can look again and tells what to '
+      'do on the new one, and the new one can start again', (tester) async {
+    await _firstCode(tester, first);
+    late PairingRequest request;
+    await tester.runAsync(() async {
+      request = await second.actions.request();
+    });
+    await tester.pumpWidget(
+      _app(
+        SyncKeysAddPhoneScreen(
+          actions: first.actions,
+          poll: const Duration(milliseconds: 20),
+        ),
+      ),
+    );
+    final l = _l(tester);
+    await _until(tester, find.text(second.actions.deviceLabel));
+    await _tap(tester, second.actions.deviceLabel);
+    await tester.runAsync(() => second.actions.complete(request));
+    await _until(tester, find.text(l.syncKeysNotSame));
+    expect(
+      find.text(
+        l.syncKeysCompareBody(
+          second.actions.deviceLabel,
+          request.comparisonCode!,
+        ),
+      ),
+      findsOneWidget,
+    );
+    await _tap(tester, l.syncKeysNotSame);
+    expect(
+      find.text('${l.pairingRefusedNotConfirmed} ${l.syncKeysNotSameNext}'),
+      findsOneWidget,
+    );
+    expect(second.store.keys, isEmpty);
+    // The new phone starts again: a new request, listed on the old phone.
+    late PairingRequest again;
+    await tester.runAsync(() async {
+      again = await second.actions.request();
+    });
+    await _tap(tester, l.syncKeysLookAgain);
+    await _until(tester, find.text(second.actions.deviceLabel));
+    expect(find.text(second.actions.deviceLabel), findsOneWidget);
+    await _tap(tester, second.actions.deviceLabel);
+    await tester.runAsync(() => second.actions.complete(again));
+    await _until(tester, find.text(l.syncKeysSameCode));
+    await _tap(tester, l.syncKeysSameCode);
+    await _until(tester, find.text(l.syncKeysAdded));
+    await tester.runAsync(() async {
+      expect(await second.actions.complete(again), PairingProgress.paired);
+    });
+    expect(second.store.keys.keys, [1]);
+
+    // The new phone offers to start again while it shows its code.
+    final third = _Phone(account, 'phone-three-03');
+    await tester.pumpWidget(
+      _app(
+        SyncKeysPairThisScreen(
+          actions: third.actions,
+          poll: const Duration(milliseconds: 20),
+        ),
+      ),
+    );
+    await _until(tester, find.text(l.syncKeysPairWaiting));
+    late List<PairingSessionRow> asking;
+    await tester.runAsync(() async {
+      asking = await first.actions.openRequests();
+    });
+    final answered = asking.single.id;
+    await tester.runAsync(() => first.actions.answer(answered));
+    await _until(tester, find.byKey(const ValueKey('pairing-start-again')));
+    expect(find.text(l.syncKeysPairDiffer), findsOneWidget);
+    await _tap(tester, l.syncKeysStartAgain);
+    await _until(tester, find.text(l.syncKeysPairWaiting));
+    await tester.runAsync(() async {
+      asking = await first.actions.openRequests();
+    });
+    expect(asking, hasLength(1), reason: 'the new request, once');
+    expect(
+      asking.single.id,
+      isNot(answered),
+      reason: 'a new request, not the answered one',
+    );
+  });
+
+  for (final failures in [3, 4]) {
+    testWidgets('pairing: $failures failed polls in a row '
+        '${failures == 3 ? 'are retried quietly' : 'are told'}', (
+      tester,
+    ) async {
+      await _firstCode(tester, first);
+      await tester.pumpWidget(
+        _app(
+          SyncKeysPairThisScreen(
+            actions: second.actions,
+            poll: const Duration(milliseconds: 20),
+          ),
+        ),
+      );
+      final l = _l(tester);
+      await _until(tester, find.text(l.syncKeysPairWaiting));
+      var left = failures;
+      account.pairingServer.onRead = (row) {
+        if (left > 0) {
+          left--;
+          throw const SocketException('offline');
+        }
+        return row;
+      };
+      if (failures == 3) {
+        for (var i = 0; i < 40 && left > 0; i++) {
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 25)),
+          );
+          await tester.pump(const Duration(milliseconds: 25));
+        }
+        expect(left, 0);
+        expect(find.byKey(const ValueKey('pairing-problem')), findsNothing);
+        late List<PairingSessionRow> asking;
+        await tester.runAsync(() async {
+          asking = await first.actions.openRequests();
+        });
+        await tester.runAsync(() => first.actions.answer(asking.single.id));
+        await _until(tester, find.byKey(const ValueKey('pairing-code')));
+      } else {
+        await _until(tester, find.byKey(const ValueKey('pairing-problem')));
+        expect(find.text(l.syncKeysFailed), findsOneWidget);
+      }
+    });
+  }
+
+  testWidgets('a refused pairing is told at once, without retries', (
+    tester,
+  ) async {
+    await _firstCode(tester, first);
+    await tester.pumpWidget(
+      _app(
+        SyncKeysPairThisScreen(
+          actions: second.actions,
+          poll: const Duration(milliseconds: 20),
+        ),
+      ),
+    );
+    final l = _l(tester);
+    await _until(tester, find.text(l.syncKeysPairWaiting));
+    var reads = 0;
+    account.pairingServer.onRead = (row) {
+      reads++;
+      return {...row, 'consumed_at': DateTime.now().toUtc().toIso8601String()};
+    };
+    await _until(tester, find.byKey(const ValueKey('pairing-problem')));
+    expect(reads, 1);
+  });
+
+  test('the old phone lists no request under its own name, and of one name '
+      'only the newest', () async {
+    await first.actions.writeCode(first.actions.makeCode()..confirmSeen());
+    // A request under the name of the old phone itself (a phone that was
+    // set up again keeps its id).
+    final own = await SyncPairing(
+      server: account.pairingServer,
+      rootServer: account.roots,
+      store: VersionedKeyStore(),
+      checkCurrent: () {},
+    ).request(userId: _user, deviceId: first.actions.deviceLabel);
+    await second.actions.request();
+    await Future<void>.delayed(const Duration(milliseconds: 5));
+    final newer = await second.actions.request();
+    final rows = await first.actions.openRequests();
+    expect(rows.map((r) => r.requesterDeviceId), [second.actions.deviceLabel]);
+    expect(rows.single.id, newer.sessionId);
+    expect(rows.map((r) => r.id), isNot(contains(own.sessionId)));
+  });
+
+  testWidgets('the words name the sign-in of the account: no password for an '
+      'Apple account, and the code seen sentence asks for no password', (
+    tester,
+  ) async {
+    final apple = _Phone(
+      account,
+      'phone-four-04',
+      signIn: SyncKeysSignIn.apple,
+    );
+    await tester.runAsync(() async {
+      await apple.actions.writeCode(apple.actions.makeCode()..confirmSeen());
+      await second.actions.startOver();
+    });
+    await tester.pumpWidget(
+      _app(const SyncKeysScreen(), actions: apple.actions),
+    );
+    final l = _l(tester);
+    final notice = find.byKey(const ValueKey('sync-keys-started-over'));
+    await _until(tester, notice);
+    final text = tester
+        .widget<Text>(find.descendant(of: notice, matching: find.byType(Text)))
+        .data!;
+    expect(text, contains(l.syncKeysNotYouApple));
+    expect(text, isNot(contains(l.syncKeysNotYouPassword)));
+    for (final words in [l.rk1Seen, l.syncKeysStartedOver('1 May')]) {
+      expect(words.toLowerCase(), isNot(contains('password')));
+    }
+    expect(l.rk1Seen, isNot(contains('week')));
+    expect(
+      {for (final s in SyncKeysSignIn.values) syncKeysNotYouWords(l, s)}.length,
+      SyncKeysSignIn.values.length,
+    );
+  });
+
+  testWidgets('waiting is named for a screen reader and the pairing code is '
+      'read out when it comes', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await _firstCode(tester, first);
+    await tester.pumpWidget(
+      _app(
+        SyncKeysPairThisScreen(
+          actions: second.actions,
+          poll: const Duration(milliseconds: 20),
+        ),
+      ),
+    );
+    final l = _l(tester);
+    await _until(tester, find.text(l.syncKeysPairWaiting));
+    expect(
+      tester
+          .widget<CircularProgressIndicator>(
+            find.byType(CircularProgressIndicator),
+          )
+          .semanticsLabel,
+      l.loading,
+    );
+    late List<PairingSessionRow> asking;
+    await tester.runAsync(() async {
+      asking = await first.actions.openRequests();
+    });
+    await tester.runAsync(() => first.actions.answer(asking.single.id));
+    await _until(tester, find.byKey(const ValueKey('pairing-code')));
+    final box = tester.widget<Semantics>(
+      find
+          .ancestor(
+            of: find.byKey(const ValueKey('pairing-code')),
+            matching: find.byType(Semantics),
+          )
+          .first,
+    );
+    expect(box.properties.liveRegion, isTrue);
+    semantics.dispose();
+  });
+
+  group('secure window', () {
+    late List<bool> sent;
+
+    setUp(() {
+      SecureWindow.debugReset();
+      sent = [];
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(SecureWindow.channel, (call) async {
+            expect(call.method, 'set');
+            sent.add((call.arguments as Map)['on'] as bool);
+            return null;
+          });
+    });
+
+    tearDown(() {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(SecureWindow.channel, null);
+      SecureWindow.debugReset();
+    });
+
+    Future<void> settle(WidgetTester tester) async {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
+      await tester.pump();
+    }
+
+    final screens = <String, Widget Function(_Phone phone)>{
+      'recovery code': (phone) => SyncRecoveryCodeScreen(
+        code: SyncRecoveryCodes.makeForTest(),
+        write: (_) async {},
+        onDone: () {},
+      ),
+      'open with code': (phone) => SyncKeysOpenScreen(actions: phone.actions),
+      'approve this phone': (phone) => SyncKeysPairThisScreen(
+        actions: phone.actions,
+        poll: const Duration(hours: 1),
+      ),
+      'add a phone': (phone) => SyncKeysAddPhoneScreen(
+        actions: phone.actions,
+        poll: const Duration(hours: 1),
+      ),
+    };
+    for (final entry in screens.entries) {
+      testWidgets(
+        '${entry.key}: asks for it while open and gives it back '
+        'when it closes',
+        variant: _android,
+        (tester) async {
+          await tester.pumpWidget(_app(entry.value(second)));
+          await settle(tester);
+          expect(sent, [true]);
+          expect(SecureWindow.holds, 1);
+          await tester.pumpWidget(_app(const SizedBox()));
+          await settle(tester);
+          expect(sent, [true, false]);
+          expect(SecureWindow.holds, 0);
+        },
+      );
+    }
+
+    testWidgets(
+      'the hub itself does not ask for it; two code screens on top '
+      'of each other give it back only when the last closes',
+      variant: _android,
+      (tester) async {
+        await tester.pumpWidget(
+          _app(const SyncKeysScreen(), actions: second.actions),
+        );
+        await settle(tester);
+        expect(sent, isEmpty);
+        SecureWindow.hold();
+        SecureWindow.hold();
+        SecureWindow.release();
+        await settle(tester);
+        expect(sent, [true]);
+        SecureWindow.release();
+        SecureWindow.release();
+        await settle(tester);
+        expect(sent, [true, false]);
+      },
+    );
+
+    testWidgets(
+      'nothing is sent off Android',
+      variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+      (tester) async {
+        await tester.pumpWidget(
+          _app(SyncKeysOpenScreen(actions: second.actions)),
+        );
+        await settle(tester);
+        await tester.pumpWidget(_app(const SizedBox()));
+        await settle(tester);
+        expect(sent, isEmpty);
+        expect(SecureWindow.holds, 0);
+      },
+    );
   });
 }
