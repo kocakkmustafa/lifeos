@@ -17825,4 +17825,105 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get imageTextUse => 'Diesen Text verwenden';
+
+  @override
+  String get affordTitle => 'Kann ich mir das leisten?';
+
+  @override
+  String get affordIntro =>
+      'Deine eigenen Geldeinträge der letzten drei vollen Monate neben dem Preis, den du eingibst. Das ist keine Finanzberatung; du entscheidest.';
+
+  @override
+  String get affordPriceLabel => 'Preis';
+
+  @override
+  String affordPriceLine(String price) {
+    return 'Dein eingegebener Preis: $price';
+  }
+
+  @override
+  String get affordPriceInvalid =>
+      'Gib einen Betrag ein, etwa 120 oder 120,50.';
+
+  @override
+  String get affordMoneyIn => 'Eingänge';
+
+  @override
+  String get affordMoneyOut => 'Ausgaben';
+
+  @override
+  String get affordNoRecords => 'keine Einträge';
+
+  @override
+  String get affordNothing =>
+      'Deine Einträge enthalten keine zeigbaren Geldeinträge der letzten drei vollen Monate, oder der Bereich Finanzen ist aus.';
+
+  @override
+  String get weeklySupportTitle => 'Was du Woche für Woche beobachtest';
+
+  @override
+  String get weeklySupportIntro =>
+      'Für alles, was du gewählt hast, deine eigenen Einträge der letzten zwei vollen Wochen nebeneinander. Keine Vorgaben, keine Ratschläge; du entscheidest, was du tust.';
+
+  @override
+  String get weeklySupportNoneChosen =>
+      'Wähle, was du jede Woche beobachten möchtest.';
+
+  @override
+  String get weeklySupportNothing =>
+      'In dieser Woche keine zeigbaren Einträge.';
+
+  @override
+  String get weeklySupportChoose => 'Auswahl ändern';
+
+  @override
+  String get experimentTitle => 'Dein persönliches Experiment';
+
+  @override
+  String get experimentIntro =>
+      'Wähle etwas, das du einträgst, und etwas, das du misst. Die App stellt die Tage mit dem Ersten neben die anderen Tage, nur aus deinen Einträgen und nur auf diesem Telefon.';
+
+  @override
+  String get experimentStart => 'Experiment starten';
+
+  @override
+  String get experimentConditionLabel => 'Tage mit';
+
+  @override
+  String get experimentOutcomeLabel => 'Ansehen';
+
+  @override
+  String get experimentConsent =>
+      'Ab heute liest die App deine Gesundheitseinträge auf diesem Telefon, um diese beiden nebeneinanderzustellen. Nichts verlässt das Telefon. Das zeigt keine Ursache und ist kein medizinischer Rat. Du kannst jederzeit aufhören; dann bleibt vom Experiment nichts gespeichert.';
+
+  @override
+  String get experimentAgree => 'Ich stimme zu';
+
+  @override
+  String experimentDaysWith(String thing) {
+    return 'Tage mit $thing';
+  }
+
+  @override
+  String experimentDaysWithout(String thing) {
+    return 'Tage ohne $thing';
+  }
+
+  @override
+  String get experimentNoCause =>
+      'Das zeigt keine Ursache: nur deine Einträge nebeneinander.';
+
+  @override
+  String get experimentStop => 'Experiment beenden';
+
+  @override
+  String get experimentTooEarly =>
+      'Seit dem Start ist noch kein voller Tag vergangen.';
+
+  @override
+  String get experimentNothing => 'Für diese Tage keine zeigbaren Einträge.';
+
+  @override
+  String get decisionNotWhole =>
+      'Hier nicht gezeigt: Diese Einträge sind ausgeschaltet oder nicht vollständig lesbar.';
 }

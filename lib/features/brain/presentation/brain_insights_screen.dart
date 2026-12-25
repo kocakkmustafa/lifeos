@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:lifeos/app/di/account_scope_provider.dart';
 import 'package:lifeos/app/di/owned_records_provider.dart';
+import 'package:lifeos/features/decisions/decision_switches.dart';
+import 'package:lifeos/features/decisions/experiment_card.dart';
 import 'package:lifeos/features/brain/presentation/on_this_day_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -350,11 +352,15 @@ class BrainInsightsScreen extends StatelessWidget {
   /// Yalnız test: Değişimler aralık hesabı için sabit saat.
   @visibleForTesting
   final DateTime? degisimSimdi;
+
+  /// L2-224a: a personal experiment, with consent.
+  final bool experiment;
   const BrainInsightsScreen({
     super.key,
     this.asTab = false,
     this.degisimler = kNehirPrototype,
     this.degisimSimdi,
+    this.experiment = kExperiment,
   });
 
   @override
@@ -363,6 +369,7 @@ class BrainInsightsScreen extends StatelessWidget {
       asTab: asTab,
       degisimler: degisimler,
       degisimSimdi: degisimSimdi,
+      experiment: experiment,
     ),
   );
 }
@@ -371,11 +378,13 @@ class _BrainInsightsBody extends ConsumerStatefulWidget {
   const _BrainInsightsBody({
     required this.asTab,
     required this.degisimler,
+    required this.experiment,
     this.degisimSimdi,
   });
   final DateTime? degisimSimdi;
   final bool asTab;
   final bool degisimler;
+  final bool experiment;
 
   @override
   ConsumerState<_BrainInsightsBody> createState() =>
@@ -523,6 +532,10 @@ class _BrainInsightsScreenState extends ConsumerState<_BrainInsightsBody>
           // LIFE-120d: alan + dönem özeti (hesaplanmış sayılar; AI yok).
           const SizedBox(height: LifeTokens.space4),
           const PeriodSummaryCard(),
+          if (widget.experiment) ...[
+            const SizedBox(height: LifeTokens.space4),
+            const ExperimentCard(),
+          ],
           if (widget.asTab) ...[
             const SizedBox(height: LifeTokens.space4),
             LifeCard(

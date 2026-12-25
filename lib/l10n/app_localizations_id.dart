@@ -17735,4 +17735,104 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get imageTextUse => 'Gunakan teks ini';
+
+  @override
+  String get affordTitle => 'Apakah saya mampu membelinya?';
+
+  @override
+  String get affordIntro =>
+      'Catatan uangmu sendiri dari tiga bulan penuh terakhir, di samping harga yang kamu ketik. Ini bukan nasihat keuangan; kamu yang memutuskan.';
+
+  @override
+  String get affordPriceLabel => 'Harga';
+
+  @override
+  String affordPriceLine(String price) {
+    return 'Harga yang kamu ketik: $price';
+  }
+
+  @override
+  String get affordPriceInvalid => 'Ketik jumlah, misalnya 120 atau 120,50.';
+
+  @override
+  String get affordMoneyIn => 'Uang masuk';
+
+  @override
+  String get affordMoneyOut => 'Uang keluar';
+
+  @override
+  String get affordNoRecords => 'tidak ada catatan';
+
+  @override
+  String get affordNothing =>
+      'Catatanmu tidak memiliki entri uang dari tiga bulan penuh terakhir yang bisa ditampilkan, atau area keuangan dimatikan.';
+
+  @override
+  String get weeklySupportTitle => 'Yang kamu pantau, minggu demi minggu';
+
+  @override
+  String get weeklySupportIntro =>
+      'Untuk setiap hal yang kamu pilih, catatanmu sendiri dari dua minggu penuh terakhir berdampingan. Tanpa target, tanpa saran; kamu yang memutuskan.';
+
+  @override
+  String get weeklySupportNoneChosen =>
+      'Pilih apa yang ingin kamu pantau setiap minggu.';
+
+  @override
+  String get weeklySupportNothing =>
+      'Tidak ada catatan untuk ditampilkan minggu ini.';
+
+  @override
+  String get weeklySupportChoose => 'Pilih yang dipantau';
+
+  @override
+  String get experimentTitle => 'Eksperimen pribadimu';
+
+  @override
+  String get experimentIntro =>
+      'Pilih sesuatu yang kamu catat dan sesuatu yang kamu ukur. Aplikasi menaruh hari-hari dengan yang pertama di samping hari lainnya, hanya dari catatanmu, di ponsel ini.';
+
+  @override
+  String get experimentStart => 'Mulai eksperimen';
+
+  @override
+  String get experimentConditionLabel => 'Hari dengan';
+
+  @override
+  String get experimentOutcomeLabel => 'Lihat';
+
+  @override
+  String get experimentConsent =>
+      'Mulai hari ini aplikasi membaca catatan kesehatanmu di ponsel ini untuk menaruh keduanya berdampingan. Tidak ada yang keluar dari ponsel. Ini tidak menunjukkan sebab dan bukan nasihat medis. Kamu bisa berhenti kapan saja; setelah itu tidak ada bagian eksperimen yang disimpan.';
+
+  @override
+  String get experimentAgree => 'Saya setuju';
+
+  @override
+  String experimentDaysWith(String thing) {
+    return 'Hari dengan $thing';
+  }
+
+  @override
+  String experimentDaysWithout(String thing) {
+    return 'Hari tanpa $thing';
+  }
+
+  @override
+  String get experimentNoCause =>
+      'Ini tidak menunjukkan sebab: hanya catatanmu yang berdampingan.';
+
+  @override
+  String get experimentStop => 'Hentikan eksperimen';
+
+  @override
+  String get experimentTooEarly => 'Belum ada satu hari penuh sejak dimulai.';
+
+  @override
+  String get experimentNothing =>
+      'Tidak ada catatan untuk ditampilkan pada hari-hari ini.';
+
+  @override
+  String get decisionNotWhole =>
+      'Tidak ditampilkan di sini: catatan ini dimatikan atau tidak bisa dibaca utuh.';
 }

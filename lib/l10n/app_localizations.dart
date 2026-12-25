@@ -30812,6 +30812,174 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Use this text'**
   String get imageTextUse;
+
+  /// L2-224b: title of the 'can I afford this' card on the freedom screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Can I afford this?'**
+  String get affordTitle;
+
+  /// L2-224b: what the card shows; no advice, the person decides.
+  ///
+  /// In en, this message translates to:
+  /// **'Your own money records of the last three full months, beside the price you type. This is not financial advice; you decide.'**
+  String get affordIntro;
+
+  /// L2-224b: label of the price field.
+  ///
+  /// In en, this message translates to:
+  /// **'Price'**
+  String get affordPriceLabel;
+
+  /// L2-224b: the price the person typed, shown back.
+  ///
+  /// In en, this message translates to:
+  /// **'The price you typed: {price}'**
+  String affordPriceLine(String price);
+
+  /// L2-224b: the typed price is not an amount.
+  ///
+  /// In en, this message translates to:
+  /// **'Type an amount, like 120 or 120.50.'**
+  String get affordPriceInvalid;
+
+  /// L2-224b: money that came in during a month.
+  ///
+  /// In en, this message translates to:
+  /// **'Money in'**
+  String get affordMoneyIn;
+
+  /// L2-224b: money that went out during a month.
+  ///
+  /// In en, this message translates to:
+  /// **'Money out'**
+  String get affordMoneyOut;
+
+  /// L2-224b: a month holds no records of this kind.
+  ///
+  /// In en, this message translates to:
+  /// **'no records'**
+  String get affordNoRecords;
+
+  /// L2-224b: nothing of the last months can be shown (no money records, or the finance area is off).
+  ///
+  /// In en, this message translates to:
+  /// **'Your records hold no money entries of the last three full months that can be shown, or the finance area is off.'**
+  String get affordNothing;
+
+  /// L2-224d: title of the weekly support card for the goals the person chose.
+  ///
+  /// In en, this message translates to:
+  /// **'What you watch, week by week'**
+  String get weeklySupportTitle;
+
+  /// L2-224d: what the weekly support card shows; no target, no advice.
+  ///
+  /// In en, this message translates to:
+  /// **'For each thing you chose, your own records of the last two full weeks side by side. No targets, no advice; you decide what to do.'**
+  String get weeklySupportIntro;
+
+  /// L2-224d: nothing chosen yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose what you want to watch each week.'**
+  String get weeklySupportNoneChosen;
+
+  /// L2-224d: a week holds no records of this goal that can be shown.
+  ///
+  /// In en, this message translates to:
+  /// **'No records to show in this week.'**
+  String get weeklySupportNothing;
+
+  /// L2-224d: button and dialog title to choose what to watch.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose what to watch'**
+  String get weeklySupportChoose;
+
+  /// L2-224a: title of the personal experiment card on the insights screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Your own experiment'**
+  String get experimentTitle;
+
+  /// L2-224a: what an experiment does, before it is started.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick something you record and something you measure. The app puts the days with the first beside the other days, from your own records only, on this phone.'**
+  String get experimentIntro;
+
+  /// L2-224a: button and dialog title to start an experiment.
+  ///
+  /// In en, this message translates to:
+  /// **'Start an experiment'**
+  String get experimentStart;
+
+  /// L2-224a: the thing the person records; days with it are compared with days without.
+  ///
+  /// In en, this message translates to:
+  /// **'Days with'**
+  String get experimentConditionLabel;
+
+  /// L2-224a: the thing the person measures and looks at on both kinds of days.
+  ///
+  /// In en, this message translates to:
+  /// **'Look at'**
+  String get experimentOutcomeLabel;
+
+  /// L2-224a: what the person agrees to before the experiment starts.
+  ///
+  /// In en, this message translates to:
+  /// **'From today the app reads your health records on this phone to put these two side by side. Nothing leaves the phone. This does not show a cause and is not medical advice. You can stop at any time; nothing of the experiment is kept then.'**
+  String get experimentConsent;
+
+  /// L2-224a: the person's consent box in the start dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'I agree'**
+  String get experimentAgree;
+
+  /// L2-224a: heading of the days that hold a record of the thing.
+  ///
+  /// In en, this message translates to:
+  /// **'Days with {thing}'**
+  String experimentDaysWith(String thing);
+
+  /// L2-224a: heading of the days that hold no record of the thing.
+  ///
+  /// In en, this message translates to:
+  /// **'Days without {thing}'**
+  String experimentDaysWithout(String thing);
+
+  /// L2-224a: shown under every experiment result.
+  ///
+  /// In en, this message translates to:
+  /// **'This does not show a cause: it is only your records side by side.'**
+  String get experimentNoCause;
+
+  /// L2-224a: button that stops the experiment and keeps nothing of it.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop the experiment'**
+  String get experimentStop;
+
+  /// L2-224a: no full day has passed since the start of the experiment.
+  ///
+  /// In en, this message translates to:
+  /// **'No full day has passed since the start yet.'**
+  String get experimentTooEarly;
+
+  /// L2-224a: one side of the experiment holds no records of the outcome that can be shown.
+  ///
+  /// In en, this message translates to:
+  /// **'No records to show for these days.'**
+  String get experimentNothing;
+
+  /// L2-224: the records of these days are off or cannot be read whole, so no figure is shown (never said as 'no records').
+  ///
+  /// In en, this message translates to:
+  /// **'Not shown here: these records are switched off or cannot be read whole.'**
+  String get decisionNotWhole;
 }
 
 class _AppLocalizationsDelegate
