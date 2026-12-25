@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'package:lifeos/core/crypto/sync_envelope.dart';
 import 'package:lifeos/core/sync/conflict_resolver.dart';
+import 'package:lifeos/core/sync/sync_record_format.dart';
 
 const String kEncryptedSyncTable = 'encrypted_sync_records';
 
@@ -13,9 +14,16 @@ const String kEncryptedSyncTable = 'encrypted_sync_records';
 /// tampered data, corrupted ciphertext). Callers pulling many rows should
 /// catch this PER ROW and skip, not let one bad row abort the whole pull.
 class EncryptedSyncRowException implements Exception {
-  const EncryptedSyncRowException(this.message);
+  const EncryptedSyncRowException(
+    this.message, {
+    this.refusal = SyncRefusal.tryAgain,
+  });
 
   final String message;
+
+  /// L2-127: which answer the refusal asks for. Never a reason to delete or
+  /// overwrite a local record.
+  final SyncRefusal refusal;
 
   @override
   String toString() => 'EncryptedSyncRowException: $message';
@@ -25,9 +33,16 @@ class EncryptedSyncRowException implements Exception {
 /// strictly advancing numbers, the caller cannot know that the pull is
 /// complete.
 class EncryptedSyncPageException implements Exception {
-  const EncryptedSyncPageException(this.message);
+  const EncryptedSyncPageException(
+    this.message, {
+    this.refusal = SyncRefusal.tryAgain,
+  });
 
   final String message;
+
+  /// L2-127: [SyncRefusal.notYours] when the server gave a row of another
+  /// account; the pull stops and applies nothing of that page.
+  final SyncRefusal refusal;
 
   @override
   String toString() => 'EncryptedSyncPageException: $message';
@@ -58,10 +73,17 @@ class EncryptedSyncRecordMeta {
 
 /// A successfully decrypted `encrypted_sync_records` row.
 class DecryptedSyncRecord {
-  const DecryptedSyncRecord({required this.meta, required this.payload});
+  const DecryptedSyncRecord({
+    required this.meta,
+    required this.payload,
+    this.refusal,
+  });
 
   final EncryptedSyncRecordMeta meta;
   final Map<String, dynamic> payload;
+
+  /// L2-127: set when the record opened but this app must not apply it.
+  final SyncRefusal? refusal;
 }
 
 /// Resolves the [SecretKey] for a given user + key version — normally
@@ -143,7 +165,6 @@ class EncryptedSyncRowCodec {
         'malformed row: missing/wrong-typed column ($e)',
       );
     }
-
     final SecretKey key;
     try {
       key = await keyResolver(userId, keyVersion);
@@ -175,6 +196,14 @@ class EncryptedSyncRowCodec {
         'row $id failed to decrypt: ${e.message}',
       );
     }
+    // Opened: the key is the right one. Whether this app may apply it is a
+    // second question (L2-127), answered by [read].
+    final refusal =
+        SyncRecordFormat.classify(
+          recordType: recordType,
+          schemaVersion: schemaVersion,
+        ) ??
+        (payload['id'] == id ? null : SyncRefusal.tryAgain);
 
     return DecryptedSyncRecord(
       meta: EncryptedSyncRecordMeta(
@@ -188,6 +217,24 @@ class EncryptedSyncRowCodec {
         deletedAt: deletedAt,
       ),
       payload: payload,
+      refusal: refusal,
+    );
+  }
+
+  /// [fromRow] for a reader that applies or compares the record: a record
+  /// this app must not apply (newer kind or format, payload of another record)
+  /// is thrown as [EncryptedSyncRowException] with its [SyncRefusal].
+  static Future<DecryptedSyncRecord> read({
+    required Map<String, dynamic> row,
+    required SyncKeyResolver keyResolver,
+  }) async {
+    final record = await fromRow(row: row, keyResolver: keyResolver);
+    final refusal = record.refusal;
+    if (refusal == null) return record;
+    throw EncryptedSyncRowException(
+      'row ${record.meta.id} is not applied here '
+      '(${record.meta.recordType}/${record.meta.schemaVersion})',
+      refusal: refusal,
     );
   }
 }
@@ -274,10 +321,30 @@ int compareEncryptedSyncVersions(
 
 /// A row plus the already-authenticated version used to order it.
 class EncryptedSyncCandidate {
-  const EncryptedSyncCandidate({required this.row, required this.version});
+  const EncryptedSyncCandidate({
+    required this.row,
+    required this.version,
+    this.newerFormat = false,
+  });
 
   final Map<String, dynamic> row;
   final EncryptedSyncVersion version;
+
+  /// L2-127: the row was written in a kind or format this app refuses as
+  /// [SyncRefusal.updateApp]; [version] is then not read and never compared.
+  final bool newerFormat;
+}
+
+/// Whether [current] on the server is of a newer format than [candidate]:
+/// an older app must never replace it, whatever the times say.
+bool encryptedSyncNewerOnServer(
+  EncryptedSyncCandidate candidate,
+  EncryptedSyncCandidate current,
+) {
+  if (current.newerFormat) return true;
+  final mine = candidate.row['schema_version'];
+  final theirs = current.row['schema_version'];
+  return mine is int && theirs is int && theirs > mine;
 }
 
 /// Produces the exact PostgREST UPDATE payload for a CAS replacement.
@@ -340,6 +407,9 @@ class EncryptedSyncConvergentWriter {
         continue;
       }
 
+      if (encryptedSyncNewerOnServer(candidate, current)) {
+        return EncryptedSyncWriteOutcome.skipped;
+      }
       final comparison = compareEncryptedSyncVersions(
         candidate.version,
         current.version,
@@ -482,6 +552,7 @@ class EncryptedSyncRepository {
         if (row['user_id'] != userId) {
           throw const EncryptedSyncPageException(
             'unexpected encrypted sync row owner',
+            refusal: SyncRefusal.notYours,
           );
         }
         final id = row['id'];
@@ -497,7 +568,7 @@ class EncryptedSyncRepository {
         // Even an undecryptable row must advance the pagination cursor.
         lastChange = change;
         try {
-          final record = await EncryptedSyncRowCodec.fromRow(
+          final record = await EncryptedSyncRowCodec.read(
             row: row,
             keyResolver: keyResolver,
           );
@@ -584,10 +655,21 @@ class _SupabaseEncryptedSyncCasPort implements EncryptedSyncCasPort {
     if (raw == null) return null;
 
     final row = Map<String, dynamic>.from(raw);
-    final decrypted = await EncryptedSyncRowCodec.fromRow(
-      row: row,
-      keyResolver: _keyResolver,
-    );
+    final DecryptedSyncRecord decrypted;
+    try {
+      decrypted = await EncryptedSyncRowCodec.read(
+        row: row,
+        keyResolver: _keyResolver,
+      );
+    } on EncryptedSyncRowException catch (e) {
+      if (e.refusal != SyncRefusal.updateApp) rethrow;
+      _checkCurrent?.call();
+      return EncryptedSyncCandidate(
+        row: row,
+        version: candidate.version,
+        newerFormat: true,
+      );
+    }
     _checkCurrent?.call();
     return EncryptedSyncCandidate(
       row: row,
