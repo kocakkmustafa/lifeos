@@ -17,6 +17,7 @@ import 'package:lifeos/domain/story/story_types.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/life_kit.dart';
 import 'package:lifeos/shared/design/tokens.dart';
+import 'package:lifeos/shared/widgets/correction_learning_ui.dart';
 import 'package:lifeos/shared/widgets/story_history_values.dart';
 import 'package:lifeos/shared/widgets/story_origin_line.dart';
 
@@ -227,6 +228,15 @@ class _StoryHistoryScreenState extends State<StoryHistoryScreen> {
               actionId: id,
               now: now,
             ),
+    );
+    // L2-085: 'only once' or 'always' after a written correction.
+    if (!mounted) return;
+    await askCorrectionLearning(
+      context,
+      history: widget.history,
+      before: rec,
+      activeOwner: widget.activeOwner,
+      clock: widget.clock,
     );
   }
 

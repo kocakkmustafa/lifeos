@@ -11,6 +11,7 @@ import 'package:lifeos/domain/story/story_pipeline.dart';
 import 'package:lifeos/domain/story/story_types.dart';
 import 'package:lifeos/features/story/confirm_strip.dart';
 import 'package:lifeos/features/story/confirm_strip_view.dart';
+import 'package:lifeos/features/story/correction_learning_strip.dart';
 import 'package:lifeos/features/story/story_strip_assembly.dart'
     show StoryStripSources;
 import 'package:lifeos/features/story/story_surface.dart';
@@ -35,10 +36,15 @@ StoryRoutedHook confirmStripHook({
 }) => (RoutedMessage routed, String text) async {
   if (strip.kinds.all.isEmpty) return null;
   final owner = ownerRefNow();
-  final items = proposeStory(
-    inputOf(text, owner),
-    strip.kinds.all,
-    now: (clock ?? DateTime.now)(),
+  final now = (clock ?? DateTime.now)();
+  // L2-085: the owner's learned values, each item by its own words.
+  final items = await learnedStripItems(
+    proposeStory(inputOf(text, owner), strip.kinds.all, now: now),
+    ownerRef: owner,
+    activeOwner: ownerRefNow,
+    commit: strip.commit,
+    now: now,
+    kinds: strip.kinds,
   );
   if (items.isEmpty) return null;
   // Read by the rule path from the words alone (no model rows).

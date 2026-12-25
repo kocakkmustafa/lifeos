@@ -14,6 +14,7 @@ import 'package:lifeos/core/storage/app_temp_files.dart';
 import 'package:lifeos/features/auth/auth_failure_message.dart';
 import 'package:lifeos/core/services/app_refresh.dart';
 import 'package:lifeos/core/services/home_widget_service.dart';
+import 'package:lifeos/core/services/entitlement_sign_in_check.dart';
 import 'package:lifeos/core/services/premium_service.dart';
 import 'package:lifeos/core/services/provider_credential_service.dart';
 import 'package:lifeos/core/services/subscription_service.dart';
@@ -124,6 +125,14 @@ class _LifeOSAppState extends ConsumerState<LifeOSApp>
     );
     // L2-162: a summary of the account signed in before goes at start.
     unawaited(widgetSync.settleAtStart());
+    // L2-181: after every sign-in the server's answer about the account's
+    // purchases is read once before any price is offered.
+    ref
+        .read(entitlementSignInCheckProvider)
+        .listen(
+          authService.onAuthStateChange,
+          initialUserId: authService.currentUser?.id,
+        );
     _authSub = authService.onAuthStateChange.listen((user) {
       if (!mounted || BackupLifecycle.isWiping) return;
       if (user != null) {

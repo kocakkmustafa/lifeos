@@ -453,4 +453,92 @@ void main() {
       'kahve',
     });
   });
+
+  test('an erase while "always" runs is not written back; a withdrawal '
+      'meanwhile stays', () async {
+    final first = await corrected(await save('dün 2 litre su içtim', 'in-1'));
+    final records = {
+      true: await save('bugün 2 litre su içtim', 'in-2'),
+      // The erased rule's change stays: the second round needs its own.
+      false: await save('sabah 2 litre su içtim', 'in-3'),
+    };
+    for (final erase in [true, false]) {
+      final keep = records[erase]!;
+      n = erase ? 10 : 20;
+      late CorrectionLearning l;
+      final h2 = _MidRun(
+        kinds: kinds,
+        owner: owner,
+        during: (ruleId) async => erase
+            ? await l.erase(ruleId, ownerRefNow: a)
+            : (await l.withdraw(ruleId, ownerRefNow: a)).status,
+      );
+      l = CorrectionLearning(
+        history: h2,
+        activeOwner: owner,
+        newId: () => 'rule-${n++}',
+        clock: () => 1000 + n,
+      );
+      final p = (await l.preview(first, 'value', liters, words: {'su'}))!;
+      final r = await l.always(
+        p,
+        ownerRefNow: a,
+        keep: {keep.recordId},
+        now: h.now,
+      );
+      final kept = (await learning().rules(a)).where((x) => x.id == p.rule.id);
+      if (erase) {
+        expect(r.status, CorrectionLearnStatus.withdrawn);
+        expect(kept, isEmpty, reason: 'an erased rule came back');
+      } else {
+        expect(r.status, CorrectionLearnStatus.withdrawn);
+        expect(kept.single.active, isFalse);
+        expect(kept.single.changed, hasLength(1));
+      }
+      expect(r.changed, [keep.recordId]);
+      if (!erase) {
+        // Withdrawn, but its own change is still found and taken back.
+        final back = await l.withdraw(
+          p.rule.id,
+          ownerRefNow: a,
+          undoChanges: true,
+        );
+        expect(back.changed, [keep.recordId]);
+      }
+    }
+  });
+}
+
+/// A history whose correction first lets the person act on the rule (an
+/// erase or a withdrawal from the rules list while "always" runs).
+class _MidRun extends StoryHistory {
+  _MidRun({
+    required super.kinds,
+    required String Function() owner,
+    required this.during,
+  }) : super(
+         index: StoryHistoryIndexes.current!,
+         journal: StoryJournalLookups.current!,
+         activeOwner: owner,
+       );
+
+  final Future<Object?> Function(String ruleId) during;
+
+  @override
+  Future<HistoryResult> correct(
+    HistoryRecord record,
+    Map<String, Object?> fields, {
+    required String ownerRefNow,
+    required String actionId,
+    required DateTime now,
+  }) async {
+    await during(actionId.substring('rule:'.length));
+    return super.correct(
+      record,
+      fields,
+      ownerRefNow: ownerRefNow,
+      actionId: actionId,
+      now: now,
+    );
+  }
 }

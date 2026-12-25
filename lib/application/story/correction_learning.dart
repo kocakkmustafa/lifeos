@@ -330,10 +330,26 @@ class CorrectionLearning {
         left.add(id);
       }
     }
-    final kept = rule.copyWith(changed: journal);
+    // Read again before the journal is kept: a rule erased meanwhile is not
+    // written back, and one withdrawn meanwhile stays withdrawn.
+    final stands = [
+      for (final r in await store.rules(rule.ownerRef))
+        if (r.id == rule.id) r,
+    ];
+    if (stands.isEmpty) {
+      return CorrectionLearnResult(
+        CorrectionLearnStatus.withdrawn,
+        changed: changed,
+        left: left,
+      );
+    }
+    final kept = stands.single.copyWith(changed: journal);
     await store.put(kept);
     return CorrectionLearnResult(
-      CorrectionLearnStatus.learned,
+      // Withdrawn meanwhile: said so, its changes stay in its journal.
+      kept.active
+          ? CorrectionLearnStatus.learned
+          : CorrectionLearnStatus.withdrawn,
       rule: kept,
       changed: changed,
       left: left,
