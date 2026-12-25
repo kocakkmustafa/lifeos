@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:lifeos/application/sources/health_source_connect.dart';
 import 'package:lifeos/domain/compute/asset_reminders.dart';
 import 'package:lifeos/domain/discover/discover_lens.dart';
+import 'package:lifeos/domain/sources/source_switch.dart';
 import 'package:lifeos/features/assets/providers/assets_providers.dart';
 import 'package:lifeos/features/education/domain/providers/education_today_providers.dart';
 import 'package:lifeos/features/finance/providers/finance_dashboard_provider.dart';
@@ -25,7 +27,12 @@ import 'package:lifeos/shared/design/tokens.dart';
 /// the chat ("Sohbette ekle"). Row keys `area-row:<route>` are part of the
 /// navigation contract (integration helpers, tests).
 class HomeScreen extends ConsumerWidget {
-  const HomeScreen({super.key});
+  const HomeScreen({super.key, this.sourceStrip = kSourceStrip});
+
+  /// L2-152: the strip's switch (off in release). While on and the phone's
+  /// health source is offered, the health card stays also for a person the
+  /// old sync connected: its button opens the strip's connect screen.
+  final bool sourceStrip;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -59,9 +66,12 @@ class HomeScreen extends ConsumerWidget {
               ),
               const SizedBox(height: 12),
               // Apple Health / Health Connect primary-feature surface (Apple
-              // 2.5.1): visible until the user connects, then hides.
-              if (!connected) ...[
-                const HealthConnectCard(compact: true),
+              // 2.5.1): visible until the user connects, then hides; with the
+              // strip on it stays while the strip offers the phone's source.
+              if (!connected ||
+                  (sourceStrip &&
+                      HealthSourceConnects.current?.offered != null)) ...[
+                HealthConnectCard(compact: true, sourceStrip: sourceStrip),
                 const SizedBox(height: 14),
               ],
               LifeEnter(
