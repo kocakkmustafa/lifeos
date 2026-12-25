@@ -68,8 +68,9 @@ class HealthSumCard extends ConsumerWidget {
               Padding(
                 key: ValueKey('record-answer-health-source-${avg.refs[i]}'),
                 padding: const EdgeInsets.only(top: 6),
+                // The record in the app's words carries its own value.
                 child: Text(
-                  '${n(avg.values[i])} · ${words[avg.refs[i]] ?? ''}',
+                  words[avg.refs[i]] ?? n(avg.values[i]),
                   style: caption,
                 ),
               ),

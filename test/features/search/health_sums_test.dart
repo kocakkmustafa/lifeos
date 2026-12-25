@@ -177,9 +177,15 @@ void main() {
       expect(find.byKey(_card), findsOneWidget);
       expect(textContaining('Ortalama: 7,8 sa · kayıt: 2'), findsOneWidget);
       // Row and source line: "Uyku · 7 sa", in the language's form.
-      expect(find.text('Uyku · 7 sa'), findsOneWidget);
-      expect(find.text('Uyku · 8,5 sa'), findsOneWidget);
-      expect(textContaining('7 sa · Uyku · 7 sa'), findsOneWidget);
+      expect(find.text('Uyku · 7 sa'), findsNWidgets(2));
+      expect(find.text('Uyku · 8,5 sa'), findsNWidgets(2));
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('record-answer-health-source-s2')),
+          matching: find.text('Uyku · 8,5 sa'),
+        ),
+        findsOneWidget,
+      );
       expect(textContaining('sleep'), findsNothing);
       expect(textContaining('_'), findsNothing);
       await tester.pumpWidget(const SizedBox());
@@ -292,6 +298,17 @@ void main() {
         ]),
         isNull,
       );
+      // L2-103: a score or a count has no unit the app can say.
+      for (final unit in ['score5', 'count', 'points']) {
+        expect(
+          proveHealthSums([
+            opened('a', reading('mood_score', 3, unit)),
+            opened('b', reading('mood_score', 4, unit)),
+          ]),
+          isNull,
+          reason: unit,
+        );
+      }
     });
 
     test('water adds up: total with its unit', () {

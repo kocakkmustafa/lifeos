@@ -134,6 +134,31 @@ void main() {
     );
   });
 
+  test('a category the app wrote itself is the plain word; a record with '
+      'nothing to say in words says the plain word', () async {
+    final l = await AppLocalizations.delegate.load(const Locale('tr'));
+    for (final c in ['general', 'other', 'diğer', 'Diğer']) {
+      expect(
+        searchPartsText(l, 'tr', [
+          (field: 'category', value: c),
+          (field: 'txType', value: 'expense'),
+        ]),
+        '${l.searchWordOther} · ${l.captureTypeExpense}',
+        reason: c,
+      );
+    }
+    expect(
+      searchPartsText(l, 'tr', const [(field: 'category', value: 'Market')]),
+      'Market',
+    );
+    expect(
+      searchPartsText(l, 'tr', const [
+        (field: 'assetClass', value: 'snapshot'),
+      ]),
+      l.searchWordOther,
+    );
+  });
+
   test('a number carries its unit in the app\'s words or none', () async {
     final l = await AppLocalizations.delegate.load(const Locale('en'));
     String one(String field, String value, [String? unit]) =>

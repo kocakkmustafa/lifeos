@@ -32,6 +32,11 @@ String searchPartsText(
   final out = <String>[];
   for (final p in parts) {
     final text = switch (p.field) {
+      // The app's own word for "no category", written when the person gave
+      // none; any other category is the person's.
+      'category'
+          when kSearchDefaultCategories.contains(p.value.toLowerCase()) =>
+        l.searchWordOther,
       _ when kSearchFreeLabelFields.contains(p.field) => p.value,
       _ when kSearchProseFields.contains(p.field) => p.value,
       _ when kSearchNumberFields.contains(p.field) => _number(
@@ -44,8 +49,18 @@ String searchPartsText(
     };
     if (text != null && text.trim().isNotEmpty) out.add(text);
   }
-  return out.join(' · ');
+  // A record with nothing to show in words (a portfolio snapshot holds only
+  // its class) still says something plain.
+  return out.isEmpty && parts.isNotEmpty ? l.searchWordOther : out.join(' · ');
 }
+
+/// Categories the app writes itself when the person gave none.
+const Set<String> kSearchDefaultCategories = {
+  'general',
+  'other',
+  'diğer',
+  'diger',
+};
 
 /// What a found record says, in the person's language; never the stored
 /// text of the search document.
