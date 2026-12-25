@@ -570,6 +570,9 @@ class _StripFieldDialogState extends State<StripFieldDialog> {
     }
   }
 
+  bool get _currencyAsked =>
+      widget.field.spec is MoneySpec && _currency.text.trim().isEmpty;
+
   @override
   void dispose() {
     _text.dispose();
@@ -622,7 +625,8 @@ class _StripFieldDialogState extends State<StripFieldDialog> {
               TextField(
                 key: const ValueKey('strip-field-text'),
                 controller: _text,
-                autofocus: true,
+                // An amount whose currency is asked: the cursor goes there.
+                autofocus: !_currencyAsked,
                 keyboardType: spec is TextSpec
                     ? TextInputType.text
                     : const TextInputType.numberWithOptions(decimal: true),
@@ -634,6 +638,7 @@ class _StripFieldDialogState extends State<StripFieldDialog> {
               TextField(
                 key: const ValueKey('strip-field-currency'),
                 controller: _currency,
+                autofocus: _currencyAsked,
                 textCapitalization: TextCapitalization.characters,
                 maxLength: 3,
                 decoration: InputDecoration(labelText: l.stripCurrency),

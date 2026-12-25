@@ -51,6 +51,10 @@ void main() {
     expect(await t.runAsync(movements), 0);
     await t.tap(ChatDesk.fix());
     await ChatDesk.settle(t, rounds: 3);
+    // The cursor goes to the asked currency, not to the amount.
+    TextField field(String k) => t.widget<TextField>(find.byKey(ValueKey(k)));
+    expect(field('strip-field-currency').autofocus, isTrue);
+    expect(field('strip-field-text').autofocus, isFalse);
     // The amount field: the number and a visible currency.
     await t.enterText(find.byKey(const ValueKey('strip-field-text')), '12');
     await t.enterText(
