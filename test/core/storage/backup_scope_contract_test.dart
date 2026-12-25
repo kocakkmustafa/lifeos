@@ -433,6 +433,13 @@ const Map<String, ({int count, String reason})> _dynamicBoxExceptions = {
         'derleme zamanı sabiti = health_daily_entries, _boxes\'ta kullanıcı '
         'sınıfı, yedeğe girer (taşıma paketi); yeni kutu yaratmaz',
   ),
+  'lib/data/sources/old_entries_search_source.dart::HealthEntryStore.boxName': (
+    count: 1,
+    reason:
+        'L2-093 search over the saved day entries: only reads the box, and '
+        'only when it is already open; the name is the constant '
+        'health_daily_entries (in _boxes, in the backup); opens none',
+  ),
   'lib/core/storage/legacy_plain_migration.dart::name': (
     count: 3,
     reason:
