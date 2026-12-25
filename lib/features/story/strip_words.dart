@@ -30,6 +30,7 @@ import 'package:lifeos/application/story/kinds/task_kind.dart';
 import 'package:lifeos/application/story/kinds/tracker_kind.dart';
 import 'package:lifeos/application/story/kinds/vitals_kind.dart';
 import 'package:lifeos/application/story/kinds/workout_kind.dart';
+import 'package:lifeos/domain/sources/source_types.dart' show SourceRecordRef;
 import 'package:lifeos/domain/story/story_duplicates.dart';
 import 'package:lifeos/domain/story/story_types.dart';
 import 'package:lifeos/features/story/confirm_strip.dart'
@@ -538,7 +539,12 @@ class StripWords {
       final String v when v.trim().isNotEmpty => v.trim(),
       _ => '',
     };
+    final kept = _keptCurrency(p, e);
     return switch (p.kindId) {
+      financeGoalKind when kept != null => l.storyFinanceGoalCurrencyKept(kept),
+      subscriptionKind when kept != null => l.storySubscriptionCurrencyKept(
+        kept,
+      ),
       budgetKind => l.storyBudgetExists(name('category')),
       financeGoalKind => l.storyFinanceGoalExists(name('name')),
       subscriptionKind => l.storySubscriptionExists(name('name')),
@@ -562,14 +568,43 @@ class StripWords {
     };
   }
 
+  /// Where a source item came from, in words: the place the reader named,
+  /// the app it was exported from (its own name), or what kind of file it
+  /// was; never the source's id.
+  String sourceName(SourceRecordRef r) {
+    final origin = r.origin?.trim();
+    if (origin != null && origin.isNotEmpty) return origin;
+    return switch (r.sourceId) {
+      'file:loop' => l.importFormatLoopHabits,
+      'file:daylio' => l.importFormatDaylio,
+      'file:fuelio' => l.importFormatFuelio,
+      'file:dayone' => 'Day One',
+      'file:mindsera' => 'Mindsera',
+      'file:monarch' => 'Monarch',
+      'file:streaks' => 'Streaks',
+      'file:bank_csv' || 'file:bank_pdf' => l.stripSourceBank,
+      _ => l.stripSourceFile,
+    };
+  }
+
   /// False when the kind's writer refuses a second record beside a saved one.
   bool offersKeepBoth(String kindId) => !_oneRecordKinds.contains(kindId);
 
   /// False when a replace would write only part of what the card shows: a
   /// thing of the same name takes only a warranty date, so it is not offered
   /// (kept or left, never half replaced).
-  bool offersReplace(Proposal p) =>
-      !(p is AssetProposal && p.act == AssetAct.thing);
+  bool offersReplace(Proposal p, [ExistingRecord? e]) =>
+      !(p is AssetProposal && p.act == AssetAct.thing) &&
+      (e == null || _keptCurrency(p, e) == null);
+
+  /// The currency [e] is kept in when [p] says another one: its writer
+  /// refuses that replace, so it is said before, not offered.
+  String? _keptCurrency(Proposal p, ExistingRecord e) {
+    final kept = e.currency;
+    final told = p.field('amount')?.value;
+    if (kept == null || told is! Money || told.currency == kept) return null;
+    return kept;
+  }
 
   /// The sentence of a writer's refusal [code] of [p]; null = the strip's
   /// general refusal line. [existing] is the saved record a replace met.
@@ -586,7 +621,10 @@ class StripWords {
     final kept = existing?.currency;
     return switch ((p.kindId, code)) {
       (_, 'exists') when _oneRecordKinds.contains(p.kindId) =>
-        existing != null ? this.existing(p, existing) : _exists(p),
+        // The saved one could not be found again: no choice to offer.
+        existing != null
+            ? this.existing(p, existing)
+            : l.stripAlreadySavedThatDay,
       (financeRuleKind, 'exists') => l.storyFinanceRuleExists,
       (financeGoalKind, 'currency') when kept != null =>
         l.storyFinanceGoalCurrencyKept(kept),
@@ -600,7 +638,4 @@ class StripWords {
       _ => null,
     };
   }
-
-  String _exists(Proposal p) =>
-      existing(p, ExistingRecord(recordId: '', kindId: p.kindId, summary: ''));
 }

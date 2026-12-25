@@ -167,9 +167,7 @@ class StripItemCard extends StatelessWidget {
                 ),
               if (item.source != null)
                 Text(
-                  l.stripFromSource(
-                    item.source!.origin ?? item.source!.sourceId,
-                  ),
+                  l.stripFromSource(words.sourceName(item.source!)),
                   style: theme.textTheme.bodySmall,
                 ),
               const SizedBox(height: 4),
@@ -289,7 +287,7 @@ class StripItemCard extends StatelessWidget {
           (ConflictChoice.keepExisting, l.stripKeepExisting),
           if (words.offersKeepBoth(item.proposal.kindId))
             (ConflictChoice.keepBoth, l.stripKeepBoth),
-          if (words.offersReplace(item.proposal))
+          if (words.offersReplace(item.proposal, item.existing))
             (ConflictChoice.replace, l.stripReplace),
         ])
           ChoiceChip(

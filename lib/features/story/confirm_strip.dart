@@ -288,6 +288,7 @@ class ConfirmStrip extends ChangeNotifier {
           final items = proposeStory(input, kinds.all, now: input.writtenAt);
           final b = e['b'];
           final k = e['k'];
+          final had = {for (final i in _items) i.itemId: i};
           // The merge decided as it did then: the same items left out,
           // only the inputs it joined, or kept apart.
           await _addOpen(
@@ -308,6 +309,13 @@ class ConfirmStrip extends ChangeNotifier {
               apart: e['ap'] == true,
             ),
           );
+          // Prepared before the person's fixes of it are replayed: a fix
+          // chooses among what prepare offered (their things, the names of
+          // a clash), as it did then.
+          await _prepare([
+            for (final i in _items)
+              if (!identical(had[i.itemId], i)) i.itemId,
+          ]);
         case 'saved':
           final it = id is String ? item(id) : null;
           final j = e['j'];

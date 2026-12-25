@@ -50,7 +50,10 @@ Future<List<StripItem>> mergeIncoming(
       );
       continue;
     }
-    final twin = item.input.ownerRef == ownerRef
+    final twin =
+        item.input.ownerRef == ownerRef &&
+            item.origin != StoryOrigin.example &&
+            item.input.origin != StoryOrigin.example
         ? await savedTwin(dup, item.proposal, ownerRef)
         : null;
     out.add(

@@ -36,6 +36,28 @@ void main() {
     }
   });
 
+  test('where a source item came from reads words, never the source id', () {
+    for (final locale in AppLocalizations.supportedLocales) {
+      final w = StripWords(lookupAppLocalizations(locale), locale.toString());
+      for (final id in [
+        'file:loop', 'file:daylio', 'file:fuelio', 'file:dayone', //
+        'file:mindsera', 'file:monarch', 'file:streaks', 'file:bank_csv',
+        'file:bank_pdf', 'file:table', 'file:something_new',
+      ]) {
+        final name = w.sourceName(
+          SourceRecordRef(
+            sourceId: id,
+            externalId: 'x',
+            readAt: DateTime(2026),
+          ),
+        );
+        expect(name, isNot(contains('file:')), reason: '$locale $id');
+        expect(name, isNot(contains('_')), reason: '$locale $id');
+        expect(name.trim(), isNotEmpty, reason: '$locale $id');
+      }
+    }
+  });
+
   test('a habit without a name is not said, never its routine id', () {
     final w = StripWords(lookupAppLocalizations(const Locale('en')), 'en');
     final p = check('  ');

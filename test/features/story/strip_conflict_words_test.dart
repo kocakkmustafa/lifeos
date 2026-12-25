@@ -396,7 +396,7 @@ void main() {
     },
   );
 
-  testWidgets('L2-072: Replace in another currency reads why, in words', (
+  testWidgets('L2-072: another currency is said before, never offered', (
     t,
   ) async {
     final goals = _Goals(const [
@@ -404,15 +404,29 @@ void main() {
     ]);
     final l = await show(t, [FinanceGoalKind(port: goals, activeOwner: _own)]);
     await say(t, 'araba için 20000 TL biriktirmek istiyorum', 'tr');
-    await t.tap(chip(ConflictChoice.replace));
-    await t.pumpAndSettle();
+    meets(t, l.storyFinanceGoalCurrencyKept('EUR'), replace: false);
+    expect(texts(t), isNot(contains(l.storyFinanceGoalExists('araba'))));
+  });
+
+  testWidgets('L2-072: a refusal is let go when the words change', (t) async {
+    final goals = _Goals(const [
+      FinanceGoalRecord(id: 'g1', name: 'araba', target: Money(100000, 'EUR')),
+    ]);
+    final l = await show(t, [FinanceGoalKind(port: goals, activeOwner: _own)]);
+    await say(t, 'araba için 20000 TL biriktirmek istiyorum', 'tr');
+    // A replace chosen before (a restored choice): the writer refuses it.
+    strip.setConflict(strip.items.single.itemId, ConflictChoice.replace);
     await choose(t);
     expect(goals.puts, 0);
     expect(texts(t), contains(l.storyFinanceGoalCurrencyKept('EUR')));
+    expect(strip.items.single.refusal, 'currency');
+    strip.fix(strip.items.single.itemId, 'amount', const Money(500000, 'EUR'));
+    await t.pumpAndSettle();
+    expect(strip.items.single.refusal, isNull);
     expect(texts(t), isNot(contains(l.stripNoteRejected)));
   });
 
-  testWidgets('L2-073: Replace in another currency reads why, in words', (
+  testWidgets('L2-073: another currency is said before, never offered', (
     t,
   ) async {
     final subs = _Subscriptions(const [
@@ -427,12 +441,8 @@ void main() {
       SubscriptionKind(port: subs, activeOwner: _own),
     ], lang: 'de');
     await say(t, 'Netflix aboneliğim aylık 229 TL', 'tr');
-    await t.tap(chip(ConflictChoice.replace));
-    await t.pumpAndSettle();
-    await choose(t);
+    meets(t, l.storySubscriptionCurrencyKept('USD'), replace: false);
     expect(subs.puts, 0);
-    expect(texts(t), contains(l.storySubscriptionCurrencyKept('USD')));
-    expect(texts(t), isNot(contains(l.stripNoteRejected)));
   });
 
   testWidgets('L2-079: Replace with another type reads why, in words', (
@@ -453,25 +463,30 @@ void main() {
     expect(texts(t), isNot(contains(l.stripNoteRejected)));
   });
 
-  testWidgets('a refusal reads words in every language', (t) async {
+  testWidgets('a kept currency reads words in every language', (t) async {
     for (final lang in [
       'tr', 'en', 'es', 'pt', 'de', 'fr', 'ja', 'ar', 'it', 'ko', 'id', //
-      'pl', 'hi', 'zh',
+      'pl', 'hi', 'zh', 'es_419', 'pt_BR', 'zh_Hans',
     ]) {
       final goals = _Goals(const [
         FinanceGoalRecord(id: 'g1', name: 'araba', target: Money(1, 'EUR')),
       ]);
-      final l = await show(t, [
+      final parts = lang.split('_');
+      final locale = parts.length == 1
+          ? Locale(lang)
+          : parts[1].length == 4
+          ? Locale.fromSubtags(languageCode: parts[0], scriptCode: parts[1])
+          : Locale(parts[0], parts[1]);
+      await show(t, [
         FinanceGoalKind(port: goals, activeOwner: _own),
-      ], lang: lang);
+      ], lang: parts.first);
       await say(t, 'araba için 20000 TL biriktirmek istiyorum', 'tr');
-      expect(texts(t), contains(l.storyFinanceGoalExists('araba')));
-      await t.tap(chip(ConflictChoice.replace));
-      await t.pumpAndSettle();
-      await choose(t);
+      final l = lookupAppLocalizations(locale);
       final line = l.storyFinanceGoalCurrencyKept('EUR');
-      expect(texts(t), contains(line), reason: lang);
       expect(line, isNot(contains('{')), reason: lang);
+      if (parts.length == 1) {
+        expect(texts(t), contains(line), reason: lang);
+      }
     }
   });
 }

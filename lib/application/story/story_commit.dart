@@ -219,7 +219,9 @@ class StoryCommit {
         if (r.error == 'exists' && !replace) {
           // Saved since the strip looked: the person chooses keep / replace.
           final found = await _twin(item);
-          if (_newTwin(item, found)) return found;
+          if (_newTwin(item, found)) {
+            return found.copyWith(note: StripNote.none);
+          }
         }
         return item.copyWith(note: StripNote.rejected, refusal: r.error);
       case StoryWriteStatus.failed:
@@ -494,7 +496,10 @@ class StoryCommit {
   Future<StripItem> _twin(StripItem item) async {
     final kind = kinds.byId(item.proposal.kindId);
     if (kind is! KindDuplicates || item.source != null) return item;
-    if (item.origin == StoryOrigin.example) return item;
+    if (item.origin == StoryOrigin.example ||
+        item.input.origin == StoryOrigin.example) {
+      return item;
+    }
     final owner = item.input.ownerRef;
     if (_activeOwner() != owner) return item;
     final dup = kind as KindDuplicates;
@@ -531,7 +536,10 @@ class StoryCommit {
     final p = item.proposal.withField(key, value);
     final alts = [...item.alternatives];
     alts[item.shown] = StripAlternative(p, item.input);
-    return _recheck(item.copyWith(alternatives: alts), now);
+    return _recheck(
+      item.copyWith(alternatives: alts, note: _afterChange(item)),
+      now,
+    );
   }
 
   /// Shows another alternative of the item (the item id stays).
@@ -541,8 +549,12 @@ class StoryCommit {
         shown >= item.alternatives.length) {
       return item;
     }
-    return _recheck(item.copyWith(shown: shown), now);
+    return _recheck(item.copyWith(shown: shown, note: _afterChange(item)), now);
   }
+
+  /// A refusal belongs to the words that were refused: a change lets it go.
+  static StripNote? _afterChange(StripItem item) =>
+      item.note == StripNote.rejected ? StripNote.none : null;
 
   /// Takes alternative [index] of a merged item out as an item of its own,
   /// both checked again (see [splitAlternative]); null when it cannot be
