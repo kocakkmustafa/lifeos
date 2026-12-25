@@ -117,6 +117,27 @@ final _units = {
   'unit',
 };
 
+/// The unit literals of the story kinds' source: `Quantity(x, 'km')` and
+/// `...unit = 'kcal'` (a pattern of words, not a regular expression).
+Set<String> _sourceUnits() {
+  final out = <String>{};
+  final quantity = RegExp(r"Quantity\([^;]*?,\s*'([A-Za-z%]+)'\s*\)");
+  final constant = RegExp(r"[uU]nit\s*=\s*'([A-Za-z%]+)'");
+  for (final dir in ['lib/application/story', 'lib/domain/story']) {
+    for (final f in Directory(dir).listSync(recursive: true)) {
+      if (f is! File || !f.path.endsWith('.dart')) continue;
+      final src = f.readAsStringSync();
+      for (final m in quantity.allMatches(src)) {
+        out.add(m.group(1)!);
+      }
+      for (final m in constant.allMatches(src)) {
+        out.add(m.group(1)!);
+      }
+    }
+  }
+  return out;
+}
+
 class _Scan {
   final fields = <String>{};
   final problems = <(String?, String)>{};
@@ -273,9 +294,13 @@ void main() {
   }
 
   test('every unit of every kind is a symbol or has its own words', () {
+    // Also every unit written as a literal in the kinds' source, so a unit a
+    // new kind brings is walked without anyone adding it to the list.
+    final scanned = _sourceUnits();
+    expect(scanned, containsAll(['km', 'min', 'percent', 'kcal', 'g']));
     for (final (tag, l) in _all) {
       final w = StripWords(l, tag);
-      for (final u in _units) {
+      for (final u in {..._units, ...scanned}) {
         expect(
           stripSymbolUnits.contains(u) || w.hasUnitWords(u),
           isTrue,
@@ -355,9 +380,27 @@ void main() {
         final text = w.existing(p, e);
         // A kind that keeps the summary shows the person's own record; the
         // others never show it (its words are not the language's).
-        if (!{'expense', 'body', 'task', 'routine'}.contains(k.id)) {
+        if (!{'task', 'routine'}.contains(k.id)) {
           expect(text, isNot(contains('tire_seasonal')), reason: k.id);
           expectWords(text, ids, '${k.id} existing ($tag)');
+        }
+      }
+    }
+  });
+
+  test('a saved body measure and a refusal read in words', () {
+    final e = BodyRecord(
+      const BodyEntry(metric: 'weight', value: 72.5, unit: 'kg', day: 'd'),
+    );
+    for (final (tag, l) in _all) {
+      final w = StripWords(l, tag);
+      final text = w.existing(_Bare('body'), e);
+      expect(text, contains(w.quantity(const Quantity(72.5, 'kg'))));
+      expectWords(text, ids, 'body existing ($tag)');
+      for (final k in listed) {
+        for (final code in ['exists', 'currency', 'type', 'thing', 'x']) {
+          final r = w.refusal(_Bare(k.id), code);
+          if (r != null) expectWords(r, ids, '${k.id} refusal $code ($tag)');
         }
       }
     }

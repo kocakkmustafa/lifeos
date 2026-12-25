@@ -45,6 +45,7 @@ String? _raw(String shown) {
   if (RegExp(r'\b(?:story|strip)[A-Z]\w*').hasMatch(t)) return 'text key';
   if (RegExp(r'\b(?:asset|entity):').hasMatch(t)) return 'option key';
   if (RegExp(r'\b[a-z]+_[a-z0-9_]+\b').hasMatch(t)) return 'snake id';
+  if (RegExp(r'\b[a-z]+[A-Z][A-Za-z]*\b').hasMatch(t)) return 'camel id';
   if (t.contains('EntityRef(') || t.contains('Instance of')) return 'object';
   return null;
 }
@@ -115,7 +116,12 @@ void main() {
       kinds: all,
       clock: () => _now,
     );
-    final locale = Locale(lang);
+    final parts = lang.split('_');
+    final locale = parts.length == 1
+        ? Locale(lang)
+        : parts[1].length == 4
+        ? Locale.fromSubtags(languageCode: parts[0], scriptCode: parts[1])
+        : Locale(parts[0], parts[1]);
     await t.pumpWidget(
       MaterialApp(
         locale: locale,
@@ -135,7 +141,7 @@ void main() {
                   inputOf: (x, o) => typedStoryInput(
                     x,
                     o,
-                    appLanguage: lang,
+                    appLanguage: parts.first,
                     profileCurrency: 'TRY',
                     now: _now,
                   ),
@@ -318,17 +324,19 @@ void main() {
   testWidgets('every returned row reads words in all 14 languages', (t) async {
     for (final lang in [
       'tr', 'en', 'es', 'pt', 'de', 'fr', 'ja', 'ar', 'it', 'ko', 'id', //
-      'pl', 'hi', 'zh',
+      'pl', 'hi', 'zh', 'es_419', 'pt_BR', 'zh_Hans',
     ]) {
       await show(t, [
         AssetKind(port: _Things(const [])),
         BudgetKind(),
+        FinanceGoalKind(),
         SubscriptionKind(),
         PortfolioKind(),
         FinanceRuleKind(store: _RuleStore(), boundRows: _Rows()),
       ], lang: lang);
       await say(t, 'arabamı dün aldım', 'tr');
       await say(t, 'market bütçem aylık 5000 TL olsun', 'tr');
+      await say(t, 'araba için 20000 TL biriktirmek istiyorum', 'tr');
       await say(t, 'Netflix aboneliğim aylık 229 TL', 'tr');
       await say(t, '50 gram altınım var 150.000 TL değerinde', 'tr');
       await say(t, 'always put Tesco under groceries', 'en');
