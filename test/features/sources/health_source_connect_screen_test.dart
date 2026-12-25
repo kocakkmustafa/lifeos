@@ -47,8 +47,13 @@ StripItem _item(String day, {StripItemState state = StripItemState.open}) {
   );
 }
 
-SourceBatch _batch(List<StripItem> items, SourceState state) => SourceBatch(
+SourceBatch _batch(
+  List<StripItem> items,
+  SourceState state, {
+  List<SourceReject> rejects = const [],
+}) => SourceBatch(
   ownerRef: 'acct:a',
+  rejects: rejects,
   status: SourceStatus(
     sourceId: 'healthkit',
     state: state,
@@ -58,8 +63,9 @@ SourceBatch _batch(List<StripItem> items, SourceState state) => SourceBatch(
 );
 
 class _Way implements HealthSourceConnect {
-  _Way({this.state = SourceState.ok, this.fail = false});
+  _Way({this.state = SourceState.ok, this.fail = false, this.rejects = 0});
   final SourceState state;
+  final int rejects;
   bool fail;
   final calls = <String>[];
 
@@ -77,6 +83,10 @@ class _Way implements HealthSourceConnect {
             ? [_item('2026-12-05'), _item('2026-12-06')]
             : const [],
         state,
+        rejects: [
+          for (var i = 0; i < rejects; i++)
+            SourceReject(i + 1, kHealthRejectNoTarget),
+        ],
       ),
     );
   }
@@ -141,6 +151,25 @@ void main() {
     await t.pumpAndSettle();
     expect(way.calls.last, 'undo');
     expect(find.text(_en.srcImportUndone(2)), findsOneWidget);
+  });
+
+  testWidgets('records no kind takes are counted as not taken, with their '
+      'reason; none shows no line', (t) async {
+    final way = _Way(rejects: 3);
+    await t.pumpWidget(_app(way));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const ValueKey('health-connect-go')));
+    await t.pumpAndSettle();
+    expect(find.text(_en.srcImportRefused(3)), findsOneWidget);
+    expect(find.text('3 · ${_en.srcImportReasonNoTarget}'), findsOneWidget);
+    expect(find.text(_en.srcImportToAdd(2)), findsOneWidget);
+
+    await t.pumpWidget(const SizedBox());
+    await t.pumpWidget(_app(_Way()));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const ValueKey('health-connect-go')));
+    await t.pumpAndSettle();
+    expect(find.byKey(const ValueKey('health-count-refused')), findsNothing);
   });
 
   testWidgets('a refused source says so and offers no save', (t) async {

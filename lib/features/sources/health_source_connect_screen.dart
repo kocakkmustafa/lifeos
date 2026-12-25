@@ -198,6 +198,19 @@ class _HealthSourceConnectScreenState extends State<HealthSourceConnectScreen> {
           l10n.srcImportKnown(r.alreadyThere),
           key: const ValueKey('health-count-known'),
         ),
+        if (r.refusedCount > 0) ...[
+          _text(
+            context,
+            l10n.srcImportRefused(r.refusedCount),
+            key: const ValueKey('health-count-refused'),
+          ),
+          for (final e in r.refusedByReason.entries)
+            _text(
+              context,
+              '${e.value} · ${e.key == kHealthRejectNoTarget ? l10n.srcImportReasonNoTarget : l10n.srcImportReasonOther}',
+              key: ValueKey('health-reason-${e.key}'),
+            ),
+        ],
         if (r.toAdd == 0)
           _text(context, l10n.srcImportNothingNew)
         else

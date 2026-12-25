@@ -19,6 +19,9 @@ import 'package:lifeos/domain/sources/source_adapter.dart';
 import 'package:lifeos/domain/sources/source_types.dart';
 import 'package:lifeos/domain/story/story_pipeline.dart';
 
+/// The health adapters' reason for a record no kind takes yet.
+const kHealthRejectNoTarget = 'no_target_yet';
+
 /// Finished days the first read covers.
 const kHealthConnectDays = 7;
 
@@ -51,6 +54,17 @@ class HealthConnectRead {
 
   /// Records the person holds already.
   int get alreadyThere => batch.known;
+
+  /// Records not taken, by their reason (a type no kind takes yet).
+  Map<String, int> get refusedByReason {
+    final out = <String, int>{};
+    for (final r in batch.rejects) {
+      out[r.reason] = (out[r.reason] ?? 0) + 1;
+    }
+    return out;
+  }
+
+  int get refusedCount => batch.rejects.length;
 }
 
 /// What a save did.
