@@ -15,6 +15,8 @@ Reads all ARB files in lib/l10n and the Dart sources in lib/. It never edits.
 Kinds in the report
   arb-missing        key in English, not in the language file
   arb-same-as-en     value equals the English value (fallback in disguise);
+                     proper names a language spells as English does stand one by
+                     one in tool/l10n_same_names.json and count as neutral;
                      "neutral" when nothing readable is left after removing
                      placeholders, digits and symbols
   arb-plural         English has a plural form here, the language has none (or
@@ -34,6 +36,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 L10N = os.path.join(ROOT, "lib", "l10n")
 LIB = os.path.join(ROOT, "lib")
 BASELINE = os.path.join(ROOT, "tool", "l10n_audit_baseline.json")
+SAME_NAMES = os.path.join(ROOT, "tool", "l10n_same_names.json")
 
 # CLDR cardinal categories each language needs (besides `other`).
 PLURAL_NEEDS = {
@@ -87,6 +90,8 @@ def arb_report():
     langs = {f[4:-4]: load_arb(os.path.join(L10N, f)) for f in files}
     en = langs["en"]
     keys = [k for k in en if not k.startswith("@")]
+    with open(SAME_NAMES, encoding="utf-8") as f:
+        names = json.load(f)
     out = {}
     for lang, d in sorted(langs.items()):
         if lang == "en":
@@ -100,7 +105,7 @@ def arb_report():
             if not isinstance(ev, str) or not isinstance(lv, str):
                 continue
             if lv == ev:
-                (same if readable(ev) else neutral).append(k)
+                (same if readable(ev) and k not in names.get(lang, ()) else neutral).append(k)
             ep, lp = plural_forms(ev), plural_forms(lv)
             if ep is not None:
                 if lp is None:

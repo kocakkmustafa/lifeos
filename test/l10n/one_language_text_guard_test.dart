@@ -19,6 +19,12 @@ Map<String, dynamic> _baseline() =>
     jsonDecode(File('tool/l10n_audit_baseline.json').readAsStringSync())
         as Map<String, dynamic>;
 
+/// Proper names a language spells as English does (Malta, Portugal), one by
+/// one per language: they are no missing translation.
+Map<String, dynamic> _sameNames() =>
+    jsonDecode(File('tool/l10n_same_names.json').readAsStringSync())
+        as Map<String, dynamic>;
+
 void main() {
   final tags = [
     for (final f in Directory('lib/l10n').listSync())
@@ -80,17 +86,31 @@ void main() {
 
   test('values that are still English never go up', () {
     final base = _baseline()['arb'] as Map;
+    final names = _sameNames();
     final letters = RegExp(r'[A-Za-z]');
     for (final tag in tags) {
       if (tag == 'en') continue;
       final arb = _arb(tag);
+      final listed = (names[tag] as List? ?? const []).cast<String>();
       var same = 0;
       for (final k in keys) {
+        if (listed.contains(k)) continue;
         final v = (en[k] as String).replaceAll(RegExp(r'\{[^{}]*\}'), '');
         if (arb[k] == en[k] && letters.hasMatch(v)) same++;
       }
       final allowed = (base[tag] as Map)['arb-same-as-en'] as int;
       expect(same <= allowed, isTrue, reason: '$tag: $same > $allowed');
     }
+  });
+
+  test('the list of same names holds only country names that are the same', () {
+    _sameNames().forEach((tag, listed) {
+      final arb = _arb(tag);
+      for (final k in (listed as List).cast<String>()) {
+        expect(k, matches(RegExp(r'^countryName[A-Z]{2}$')), reason: tag);
+        expect(arb[k], isA<String>(), reason: '$tag/$k');
+        expect(arb[k], en[k], reason: '$tag/$k is translated: take it out');
+      }
+    });
   });
 }
