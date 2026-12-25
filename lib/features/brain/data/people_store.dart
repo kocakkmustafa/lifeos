@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:hive_ce/hive.dart';
@@ -8,6 +9,7 @@ import 'package:lifeos/application/story/story_origin_store.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/storage/people_card_keys.dart';
+import 'package:lifeos/core/storage/record_erasure_hook.dart';
 import 'package:lifeos/domain/story/story_types.dart';
 import 'package:lifeos/features/brain/domain/people_suggest.dart';
 import 'package:lifeos/features/brain/domain/person_card.dart';
@@ -41,6 +43,29 @@ class PeopleStore {
   static Box<dynamic>? _box() =>
       Hive.isBoxOpen('lifeos') ? Hive.box<dynamic>('lifeos') : null;
 
+  /// L2-083: [scope] sees an entry that is no card: every write refuses.
+  bool unreadable({String? scope}) {
+    final box = _box();
+    return box != null &&
+        PeopleCardKeys.unreadable(box, scope ?? _now(), owner: _owner);
+  }
+
+  /// The cards of [scope] that can be read; an entry that cannot is
+  /// skipped here (it stays stored, and no write rewrites it away).
+  List<PersonCard> readable({String? scope}) {
+    final box = _box();
+    if (box == null) return const [];
+    final out = <PersonCard>[];
+    for (final m in PeopleCardKeys.read(box, scope ?? _now(), owner: _owner)) {
+      try {
+        out.add(PersonCard.fromJson(m));
+      } on Object {
+        // Unreadable card: not offered.
+      }
+    }
+    return out;
+  }
+
   /// The cards of [scope]; the active owner's when null.
   List<PersonCard> list({String? scope}) {
     final box = _box();
@@ -67,6 +92,10 @@ class PeopleStore {
     if (box == null) {
       throw StateError('People cards: storage is not open, nothing written.');
     }
+    // A rewrite would drop an entry that is no card: refused, nothing lost.
+    if (PeopleCardKeys.unreadable(box, scope, owner: _owner)) {
+      throw StateError('People cards unreadable; nothing written.');
+    }
     await PeopleCardKeys.adoptLegacy(box, scope, owner: _owner);
     final next = change(list(scope: scope));
     await PeopleCardKeys.write(
@@ -78,10 +107,14 @@ class PeopleStore {
     );
   }
 
+  /// Test seam (L2-083): the product stores a person only through the write
+  /// gate (the person kind of the story, `PersonCardWrites`), never here.
+  ///
   /// Adds the mention to the person's chosen cards. A suggestion with a name
   /// of an existing card joins that card only when the person picked it
   /// ([into]: suggestion name -> card id); otherwise it gets its own card,
   /// so two people with the same name never become one.
+  @visibleForTesting
   Future<void> link(
     Set<PersonSuggestion> chosen, {
     required DateTime date,
@@ -105,12 +138,28 @@ class PeopleStore {
     );
   }
 
-  Future<void> remove(String id) => _change(
-    (cards) => [
-      for (final c in cards)
-        if (c.id != id) c,
-    ],
-  );
+  /// Removes the card [id] of the owner of the moment of the call, and
+  /// empties its undo data in the journal (L2-083): an undo of an earlier
+  /// change of this card never brings the removed person back. Held under
+  /// the erasure lock of the card, so a gate write of it waits.
+  Future<void> remove(String id) {
+    // The owner is taken once, at the call: an account change while the
+    // erasure lock is awaited removes nothing of the next owner.
+    final scope = _now();
+    final owner = RecordErasureHook.ownerRefOfScope(scope);
+    return RecordErasureHook.guard<void>([id], () async {
+      await PeopleCardKeys.serial(
+        () => _changeNow(
+          scope,
+          (cards) => [
+            for (final c in cards)
+              if (c.id != id) c,
+          ],
+        ),
+      );
+      await RecordErasureHook.erased(id, ownerRef: owner);
+    });
+  }
 
   /// Erases the cards of [scope] and the bare cards it owns; other owners'
   /// cards stay. Returns how many keys were removed.
@@ -156,9 +205,15 @@ final personCardsProvider = Provider<List<PersonCard>>((ref) {
   ref.watch(peopleRevisionProvider);
   // L2-083: the cards belong to one owner; an account change reads again,
   // so the previous owner's cards never stay on screen.
+  // A change through the write gate (a person told in a story, its undo)
+  // reads again too.
   void onScopeChange() => ref.invalidateSelf();
   ScopeService.changes.addListener(onScopeChange);
-  ref.onDispose(() => ScopeService.changes.removeListener(onScopeChange));
+  PeopleCardKeys.changes.addListener(onScopeChange);
+  ref.onDispose(() {
+    ScopeService.changes.removeListener(onScopeChange);
+    PeopleCardKeys.changes.removeListener(onScopeChange);
+  });
   return ref.watch(peopleStoreProvider).list();
 });
 

@@ -16338,6 +16338,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get stripKindMeasure => '测量';
 
   @override
+  String get stripKindPerson => '人物';
+
+  @override
+  String get stripFieldPersonName => '名字';
+
+  @override
+  String get stripFieldPersonCard => '是哪一位？';
+
+  @override
+  String get stripPersonNew => '一位新的人';
+
+  @override
   String get stripFieldAmount => '金额';
 
   @override
@@ -35462,6 +35474,18 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get stripKindMeasure => '测量';
+
+  @override
+  String get stripKindPerson => '人物';
+
+  @override
+  String get stripFieldPersonName => '名字';
+
+  @override
+  String get stripFieldPersonCard => '是哪一位？';
+
+  @override
+  String get stripPersonNew => '一位新的人';
 
   @override
   String get stripFieldAmount => '金额';

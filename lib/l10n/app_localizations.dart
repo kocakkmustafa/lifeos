@@ -29871,6 +29871,30 @@ abstract class AppLocalizations {
   /// **'Measurement'**
   String get stripKindMeasure;
 
+  /// Confirm strip: name of a person item (someone the story names).
+  ///
+  /// In en, this message translates to:
+  /// **'Person'**
+  String get stripKindPerson;
+
+  /// Field name: the person's name or role as written.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get stripFieldPersonName;
+
+  /// Field name: which saved person card this is, or a new person.
+  ///
+  /// In en, this message translates to:
+  /// **'Which person?'**
+  String get stripFieldPersonCard;
+
+  /// Option: store this as a new person (never joined with another of the same name).
+  ///
+  /// In en, this message translates to:
+  /// **'A new person'**
+  String get stripPersonNew;
+
   /// Field name: amount of money.
   ///
   /// In en, this message translates to:

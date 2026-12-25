@@ -17004,6 +17004,18 @@ class AppLocalizationsTr extends AppLocalizations {
   String get stripKindMeasure => 'Ölçüm';
 
   @override
+  String get stripKindPerson => 'Kişi';
+
+  @override
+  String get stripFieldPersonName => 'Ad';
+
+  @override
+  String get stripFieldPersonCard => 'Hangi kişi?';
+
+  @override
+  String get stripPersonNew => 'Yeni bir kişi';
+
+  @override
   String get stripFieldAmount => 'Tutar';
 
   @override
