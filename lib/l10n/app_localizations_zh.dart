@@ -17507,6 +17507,91 @@ class AppLocalizationsZh extends AppLocalizations {
   String meaningConsentForgetPending(String recipient) {
     return '已撤回同意。$recipient尚未确认删除;每次打开此页面时,LifeOS 都会再次请求。';
   }
+
+  @override
+  String correctionLearnAsk(String words, String value) {
+    return '也给其他含有“$words”这些词的记录填入 $value 吗？';
+  }
+
+  @override
+  String get correctionLearnOnce => '仅此一次';
+
+  @override
+  String get correctionLearnAlways => '始终';
+
+  @override
+  String get correctionLearnPreviewTitle => '在任何更改之前';
+
+  @override
+  String get correctionLearnPreviewSub =>
+      '这些已保存的记录含有相同的词。取消勾选要保持原样的记录。每项更改都可以在历史中单独撤销。';
+
+  @override
+  String get correctionLearnPreviewNone => '没有其他已保存的记录会改变。此规则适用于你今后讲述的内容。';
+
+  @override
+  String correctionLearnNowNew(String from, String to) {
+    return '当前：$from · 新值：$to';
+  }
+
+  @override
+  String correctionLearnConflict(String value) {
+    return '相同词语的规则已经填入 $value。请先撤回它。';
+  }
+
+  @override
+  String get correctionLearnTakeBackOld => '撤回那条规则';
+
+  @override
+  String get correctionLearnApply => '保留规则';
+
+  @override
+  String correctionLearnKept(int changed, int left) {
+    return '规则已保留。已更改：$changed · 保持原样：$left';
+  }
+
+  @override
+  String get correctionLearnNotKept => '规则未保留。没有任何更改。';
+
+  @override
+  String get correctionRulesTitle => '从你的更正中学到的';
+
+  @override
+  String get correctionRulesEmpty => '还没有规则。更正之后你可以选择“始终”。';
+
+  @override
+  String correctionRulesRule(String words, String value) {
+    return '“$words”：$value';
+  }
+
+  @override
+  String get correctionRulesWithdrawn => '已撤回';
+
+  @override
+  String get correctionRulesWithdraw => '撤回';
+
+  @override
+  String get correctionRulesWithdrawAsk => '撤回这条规则？今后它不会再更改任何内容。';
+
+  @override
+  String get correctionRulesWithdrawUndo => '撤回并撤销其更改';
+
+  @override
+  String get correctionRulesWithdrawKeep => '撤回，保留其更改';
+
+  @override
+  String get correctionRulesErase => '删除';
+
+  @override
+  String get correctionRulesEraseAsk => '从手机中删除这条规则？它更改过的内容保持原样。';
+
+  @override
+  String correctionRulesLeft(int count) {
+    return '此后再次更改、保持原样的记录：$count';
+  }
+
+  @override
+  String get correctionLearnWords => '此规则适用于含有以下全部词语的记录（点按某个词可将其排除）：';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -35012,4 +35097,89 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String meaningConsentForgetPending(String recipient) {
     return '已撤回同意。$recipient尚未确认删除;每次打开此页面时,LifeOS 都会再次请求。';
   }
+
+  @override
+  String correctionLearnAsk(String words, String value) {
+    return '也给其他含有“$words”这些词的记录填入 $value 吗？';
+  }
+
+  @override
+  String get correctionLearnOnce => '仅此一次';
+
+  @override
+  String get correctionLearnAlways => '始终';
+
+  @override
+  String get correctionLearnPreviewTitle => '在任何更改之前';
+
+  @override
+  String get correctionLearnPreviewSub =>
+      '这些已保存的记录含有相同的词。取消勾选要保持原样的记录。每项更改都可以在历史中单独撤销。';
+
+  @override
+  String get correctionLearnPreviewNone => '没有其他已保存的记录会改变。此规则适用于你今后讲述的内容。';
+
+  @override
+  String correctionLearnNowNew(String from, String to) {
+    return '当前：$from · 新值：$to';
+  }
+
+  @override
+  String correctionLearnConflict(String value) {
+    return '相同词语的规则已经填入 $value。请先撤回它。';
+  }
+
+  @override
+  String get correctionLearnTakeBackOld => '撤回那条规则';
+
+  @override
+  String get correctionLearnApply => '保留规则';
+
+  @override
+  String correctionLearnKept(int changed, int left) {
+    return '规则已保留。已更改：$changed · 保持原样：$left';
+  }
+
+  @override
+  String get correctionLearnNotKept => '规则未保留。没有任何更改。';
+
+  @override
+  String get correctionRulesTitle => '从你的更正中学到的';
+
+  @override
+  String get correctionRulesEmpty => '还没有规则。更正之后你可以选择“始终”。';
+
+  @override
+  String correctionRulesRule(String words, String value) {
+    return '“$words”：$value';
+  }
+
+  @override
+  String get correctionRulesWithdrawn => '已撤回';
+
+  @override
+  String get correctionRulesWithdraw => '撤回';
+
+  @override
+  String get correctionRulesWithdrawAsk => '撤回这条规则？今后它不会再更改任何内容。';
+
+  @override
+  String get correctionRulesWithdrawUndo => '撤回并撤销其更改';
+
+  @override
+  String get correctionRulesWithdrawKeep => '撤回，保留其更改';
+
+  @override
+  String get correctionRulesErase => '删除';
+
+  @override
+  String get correctionRulesEraseAsk => '从手机中删除这条规则？它更改过的内容保持原样。';
+
+  @override
+  String correctionRulesLeft(int count) {
+    return '此后再次更改、保持原样的记录：$count';
+  }
+
+  @override
+  String get correctionLearnWords => '此规则适用于含有以下全部词语的记录（点按某个词可将其排除）：';
 }

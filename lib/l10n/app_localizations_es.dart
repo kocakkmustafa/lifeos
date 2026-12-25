@@ -18415,6 +18415,97 @@ class AppLocalizationsEs extends AppLocalizations {
   String meaningConsentForgetPending(String recipient) {
     return 'Permiso retirado. $recipient aún no confirmó el borrado; LifeOS vuelve a pedirlo cada vez que abres esta página.';
   }
+
+  @override
+  String correctionLearnAsk(String words, String value) {
+    return '¿Dar $value también a otros registros con las palabras «$words»?';
+  }
+
+  @override
+  String get correctionLearnOnce => 'Solo esta vez';
+
+  @override
+  String get correctionLearnAlways => 'Siempre';
+
+  @override
+  String get correctionLearnPreviewTitle => 'Antes de que cambie algo';
+
+  @override
+  String get correctionLearnPreviewSub =>
+      'Estos registros guardados tienen las mismas palabras. Desmarca los que deben quedar como están. Cada cambio se puede deshacer por separado en el historial.';
+
+  @override
+  String get correctionLearnPreviewNone =>
+      'Ningún otro registro guardado cambiaría. La regla vale para lo que cuentes a partir de ahora.';
+
+  @override
+  String correctionLearnNowNew(String from, String to) {
+    return 'Ahora: $from · nuevo: $to';
+  }
+
+  @override
+  String correctionLearnConflict(String value) {
+    return 'Una regla para las mismas palabras ya da $value. Retírala primero.';
+  }
+
+  @override
+  String get correctionLearnTakeBackOld => 'Retirar esa regla';
+
+  @override
+  String get correctionLearnApply => 'Guardar la regla';
+
+  @override
+  String correctionLearnKept(int changed, int left) {
+    return 'Regla guardada. Cambiados: $changed · dejados como estaban: $left';
+  }
+
+  @override
+  String get correctionLearnNotKept =>
+      'La regla no se guardó. No se cambió nada.';
+
+  @override
+  String get correctionRulesTitle => 'Aprendido de tus correcciones';
+
+  @override
+  String get correctionRulesEmpty =>
+      'Aún no hay reglas. Después de una corrección puedes elegir «Siempre».';
+
+  @override
+  String correctionRulesRule(String words, String value) {
+    return '«$words»: $value';
+  }
+
+  @override
+  String get correctionRulesWithdrawn => 'Retirada';
+
+  @override
+  String get correctionRulesWithdraw => 'Retirar';
+
+  @override
+  String get correctionRulesWithdrawAsk =>
+      '¿Retirar esta regla? A partir de ahora no cambiará nada.';
+
+  @override
+  String get correctionRulesWithdrawUndo => 'Retirar y deshacer sus cambios';
+
+  @override
+  String get correctionRulesWithdrawKeep => 'Retirar y conservar sus cambios';
+
+  @override
+  String get correctionRulesErase => 'Borrar';
+
+  @override
+  String get correctionRulesEraseAsk =>
+      '¿Borrar esta regla del teléfono? Lo que cambió queda como está.';
+
+  @override
+  String correctionRulesLeft(int count) {
+    return 'Cambiados de nuevo desde entonces, dejados como están: $count';
+  }
+
+  @override
+  String get correctionLearnWords =>
+      'La regla vale para registros con todas estas palabras (toca una para dejarla fuera):';
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
@@ -36828,4 +36919,95 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   String meaningConsentForgetPending(String recipient) {
     return 'Permiso retirado. $recipient aún no confirmó el borrado; LifeOS vuelve a pedirlo cada vez que abres esta página.';
   }
+
+  @override
+  String correctionLearnAsk(String words, String value) {
+    return '¿Dar $value también a otros registros con las palabras «$words»?';
+  }
+
+  @override
+  String get correctionLearnOnce => 'Solo esta vez';
+
+  @override
+  String get correctionLearnAlways => 'Siempre';
+
+  @override
+  String get correctionLearnPreviewTitle => 'Antes de que cambie algo';
+
+  @override
+  String get correctionLearnPreviewSub =>
+      'Estos registros guardados tienen las mismas palabras. Desmarca los que deben quedar como están. Cada cambio se puede deshacer por separado en el historial.';
+
+  @override
+  String get correctionLearnPreviewNone =>
+      'Ningún otro registro guardado cambiaría. La regla vale para lo que cuentes a partir de ahora.';
+
+  @override
+  String correctionLearnNowNew(String from, String to) {
+    return 'Ahora: $from · nuevo: $to';
+  }
+
+  @override
+  String correctionLearnConflict(String value) {
+    return 'Una regla para las mismas palabras ya da $value. Retírala primero.';
+  }
+
+  @override
+  String get correctionLearnTakeBackOld => 'Retirar esa regla';
+
+  @override
+  String get correctionLearnApply => 'Guardar la regla';
+
+  @override
+  String correctionLearnKept(int changed, int left) {
+    return 'Regla guardada. Cambiados: $changed · dejados como estaban: $left';
+  }
+
+  @override
+  String get correctionLearnNotKept =>
+      'La regla no se guardó. No se cambió nada.';
+
+  @override
+  String get correctionRulesTitle => 'Aprendido de tus correcciones';
+
+  @override
+  String get correctionRulesEmpty =>
+      'Aún no hay reglas. Después de una corrección puedes elegir «Siempre».';
+
+  @override
+  String correctionRulesRule(String words, String value) {
+    return '«$words»: $value';
+  }
+
+  @override
+  String get correctionRulesWithdrawn => 'Retirada';
+
+  @override
+  String get correctionRulesWithdraw => 'Retirar';
+
+  @override
+  String get correctionRulesWithdrawAsk =>
+      '¿Retirar esta regla? A partir de ahora no cambiará nada.';
+
+  @override
+  String get correctionRulesWithdrawUndo => 'Retirar y deshacer sus cambios';
+
+  @override
+  String get correctionRulesWithdrawKeep => 'Retirar y conservar sus cambios';
+
+  @override
+  String get correctionRulesErase => 'Borrar';
+
+  @override
+  String get correctionRulesEraseAsk =>
+      '¿Borrar esta regla del teléfono? Lo que cambió queda como está.';
+
+  @override
+  String correctionRulesLeft(int count) {
+    return 'Cambiados de nuevo desde entonces, dejados como están: $count';
+  }
+
+  @override
+  String get correctionLearnWords =>
+      'La regla vale para registros con todas estas palabras (toca una para dejarla fuera):';
 }

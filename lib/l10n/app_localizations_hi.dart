@@ -18300,4 +18300,95 @@ class AppLocalizationsHi extends AppLocalizations {
   String meaningConsentForgetPending(String recipient) {
     return 'सहमति वापस ली गई। $recipient ने अभी मिटाने की पुष्टि नहीं की है; जब भी आप यह पेज खोलते हैं, LifeOS फिर से पूछता है।';
   }
+
+  @override
+  String correctionLearnAsk(String words, String value) {
+    return 'क्या “$words” शब्दों वाले दूसरे रिकॉर्ड को भी $value दिया जाए?';
+  }
+
+  @override
+  String get correctionLearnOnce => 'सिर्फ़ इस बार';
+
+  @override
+  String get correctionLearnAlways => 'हमेशा';
+
+  @override
+  String get correctionLearnPreviewTitle => 'कुछ भी बदलने से पहले';
+
+  @override
+  String get correctionLearnPreviewSub =>
+      'इन सहेजे गए रिकॉर्ड में वही शब्द हैं। जिन्हें जैसा है वैसा रहने देना है, उनका निशान हटाएँ। हर बदलाव को इतिहास में अलग से पूर्ववत किया जा सकता है।';
+
+  @override
+  String get correctionLearnPreviewNone =>
+      'कोई दूसरा सहेजा गया रिकॉर्ड नहीं बदलेगा। नियम अब से आप जो बताएँगे उस पर लागू होगा।';
+
+  @override
+  String correctionLearnNowNew(String from, String to) {
+    return 'अभी: $from · नया: $to';
+  }
+
+  @override
+  String correctionLearnConflict(String value) {
+    return 'इन्हीं शब्दों के लिए एक नियम पहले से $value देता है। पहले उसे वापस लें।';
+  }
+
+  @override
+  String get correctionLearnTakeBackOld => 'वह नियम वापस लें';
+
+  @override
+  String get correctionLearnApply => 'नियम रखें';
+
+  @override
+  String correctionLearnKept(int changed, int left) {
+    return 'नियम रखा गया। बदले: $changed · जैसे थे वैसे छोड़े: $left';
+  }
+
+  @override
+  String get correctionLearnNotKept => 'नियम नहीं रखा गया। कुछ नहीं बदला।';
+
+  @override
+  String get correctionRulesTitle => 'आपके सुधारों से सीखा गया';
+
+  @override
+  String get correctionRulesEmpty =>
+      'अभी कोई नियम नहीं। किसी सुधार के बाद आप “हमेशा” चुन सकते हैं।';
+
+  @override
+  String correctionRulesRule(String words, String value) {
+    return '“$words”: $value';
+  }
+
+  @override
+  String get correctionRulesWithdrawn => 'वापस लिया गया';
+
+  @override
+  String get correctionRulesWithdraw => 'वापस लें';
+
+  @override
+  String get correctionRulesWithdrawAsk =>
+      'यह नियम वापस लें? अब से यह कुछ नहीं बदलेगा।';
+
+  @override
+  String get correctionRulesWithdrawUndo =>
+      'वापस लें और इसके बदलाव पूर्ववत करें';
+
+  @override
+  String get correctionRulesWithdrawKeep => 'वापस लें, इसके बदलाव रहने दें';
+
+  @override
+  String get correctionRulesErase => 'मिटाएँ';
+
+  @override
+  String get correctionRulesEraseAsk =>
+      'यह नियम फ़ोन से मिटाएँ? इसने जो बदला वह वैसा ही रहेगा।';
+
+  @override
+  String correctionRulesLeft(int count) {
+    return 'तब से फिर बदले, जैसे हैं वैसे छोड़े: $count';
+  }
+
+  @override
+  String get correctionLearnWords =>
+      'नियम उन रिकॉर्ड पर लागू है जिनमें ये सभी शब्द हों (किसी को छोड़ने के लिए उस पर टैप करें):';
 }
