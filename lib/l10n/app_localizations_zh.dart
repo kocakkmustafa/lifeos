@@ -16780,6 +16780,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get storyHistoryWords => '或写下更正';
 
   @override
+  String get storyHistoryValueOther => '还保存了一项其他内容';
+
+  @override
   String get storyTasksOpen => '待办';
 
   @override
@@ -34238,6 +34241,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get storyHistoryWords => '或写下更正';
+
+  @override
+  String get storyHistoryValueOther => '还保存了一项其他内容';
 
   @override
   String get storyTasksOpen => '待办';

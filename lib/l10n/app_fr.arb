@@ -7161,6 +7161,7 @@
   "storyHistoryAmount": "Montant",
   "storyHistoryNote": "Note",
   "storyHistoryWords": "Ou écrivez la correction",
+  "storyHistoryValueOther": "Un autre détail est enregistré",
   "storyTasksOpen": "À faire",
   "storyTasksDone": "Fait aujourd’hui",
   "assistantSaveSettingTitle": "Siri peut enregistrer",
