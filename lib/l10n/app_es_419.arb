@@ -7706,5 +7706,18 @@
   "countryNameBR": "Brasil",
   "countryNameJP": "Japón",
   "countryNameKR": "Corea del Sur",
-  "countryNameTR": "Turquía"
+  "countryNameTR": "Turquía",
+  "healthReadTypes": "Qué leer",
+  "healthTypeSleep": "Sueño",
+  "healthTypeWorkout": "Entrenamientos",
+  "healthTypeSteps": "Pasos",
+  "healthReadPeriod": "{count, plural, other{últimos {count} días}}",
+  "healthReadSummary": "Se leerá: {what}, {period}.",
+  "healthReadNothing": "Elige al menos un tipo.",
+  "healthPausedNote": "En pausa: no se lee nada hasta que elijas Leer ahora.",
+  "healthReadCancelled": "Lectura cancelada. No se guardó nada de ella.",
+  "healthForgetTitle": "¿Olvidar esta fuente?",
+  "healthForgetStays": "Se queda: los registros que ya guardaste.",
+  "healthForgetGoes": "Se va: la conexión, sus marcas, tu elección de tipos y período, y lo leído pero no guardado.",
+  "healthForgetSystem": "El acceso que diste en el sistema solo se puede retirar en los ajustes del sistema."
 }

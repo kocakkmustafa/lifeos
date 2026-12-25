@@ -33794,6 +33794,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Türkiye'**
   String get countryNameTR;
+
+  /// No description provided for @healthReadTypes.
+  ///
+  /// In en, this message translates to:
+  /// **'What to read'**
+  String get healthReadTypes;
+
+  /// No description provided for @healthTypeSleep.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep'**
+  String get healthTypeSleep;
+
+  /// No description provided for @healthTypeWorkout.
+  ///
+  /// In en, this message translates to:
+  /// **'Workouts'**
+  String get healthTypeWorkout;
+
+  /// No description provided for @healthTypeSteps.
+  ///
+  /// In en, this message translates to:
+  /// **'Steps'**
+  String get healthTypeSteps;
+
+  /// No description provided for @healthReadPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, other{last {count} days}}'**
+  String healthReadPeriod(int count);
+
+  /// No description provided for @healthReadSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Will read: {what}, {period}.'**
+  String healthReadSummary(String what, String period);
+
+  /// No description provided for @healthReadNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose at least one type.'**
+  String get healthReadNothing;
+
+  /// No description provided for @healthPausedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused: nothing is read until you choose Read now.'**
+  String get healthPausedNote;
+
+  /// No description provided for @healthReadCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Read cancelled. Nothing of it was kept.'**
+  String get healthReadCancelled;
+
+  /// No description provided for @healthForgetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Forget this source?'**
+  String get healthForgetTitle;
+
+  /// No description provided for @healthForgetStays.
+  ///
+  /// In en, this message translates to:
+  /// **'Stays: the records you already saved.'**
+  String get healthForgetStays;
+
+  /// No description provided for @healthForgetGoes.
+  ///
+  /// In en, this message translates to:
+  /// **'Goes: the connection, its marks, your choice of types and period, and what was read but not saved.'**
+  String get healthForgetGoes;
+
+  /// No description provided for @healthForgetSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'The access you gave in the system can only be taken back in the system settings.'**
+  String get healthForgetSystem;
 }
 
 class _AppLocalizationsDelegate

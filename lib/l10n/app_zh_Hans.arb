@@ -7706,5 +7706,18 @@
   "countryNameBR": "巴西",
   "countryNameJP": "日本",
   "countryNameKR": "韩国",
-  "countryNameTR": "土耳其"
+  "countryNameTR": "土耳其",
+  "healthReadTypes": "读取内容",
+  "healthTypeSleep": "睡眠",
+  "healthTypeWorkout": "锻炼",
+  "healthTypeSteps": "步数",
+  "healthReadPeriod": "{count, plural, other{最近 {count} 天}}",
+  "healthReadSummary": "将读取：{what}，{period}。",
+  "healthReadNothing": "请至少选择一种类型。",
+  "healthPausedNote": "已暂停：在你选择立即读取之前不会读取任何内容。",
+  "healthReadCancelled": "已取消读取。未保留任何内容。",
+  "healthForgetTitle": "忘记此来源？",
+  "healthForgetStays": "保留：你已保存的记录。",
+  "healthForgetGoes": "移除：连接、其标记、你对类型和时段的选择，以及已读取但未保存的内容。",
+  "healthForgetSystem": "你在系统中授予的权限只能在系统设置中撤回。"
 }

@@ -19657,4 +19657,57 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get countryNameTR => 'तुर्किये';
+
+  @override
+  String get healthReadTypes => 'क्या पढ़ा जाए';
+
+  @override
+  String get healthTypeSleep => 'नींद';
+
+  @override
+  String get healthTypeWorkout => 'वर्कआउट';
+
+  @override
+  String get healthTypeSteps => 'कदम';
+
+  @override
+  String healthReadPeriod(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'पिछले $count दिन',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthReadSummary(String what, String period) {
+    return 'पढ़ा जाएगा: $what, $period.';
+  }
+
+  @override
+  String get healthReadNothing => 'कम से कम एक प्रकार चुनें।';
+
+  @override
+  String get healthPausedNote =>
+      'रुका हुआ: जब तक आप अभी पढ़ें नहीं चुनते, कुछ नहीं पढ़ा जाता।';
+
+  @override
+  String get healthReadCancelled =>
+      'पढ़ना रद्द हुआ। उसमें से कुछ भी नहीं रखा गया।';
+
+  @override
+  String get healthForgetTitle => 'यह स्रोत भूल जाएँ?';
+
+  @override
+  String get healthForgetStays =>
+      'रहता है: वे रिकॉर्ड जो आपने पहले ही सहेजे हैं।';
+
+  @override
+  String get healthForgetGoes =>
+      'जाता है: कनेक्शन, उसके निशान, प्रकार और अवधि का आपका चुनाव, और जो पढ़ा गया पर सहेजा नहीं गया।';
+
+  @override
+  String get healthForgetSystem =>
+      'सिस्टम में दी गई अनुमति केवल सिस्टम सेटिंग्स में वापस ली जा सकती है।';
 }

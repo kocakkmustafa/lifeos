@@ -19816,4 +19816,56 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get countryNameTR => 'Turchia';
+
+  @override
+  String get healthReadTypes => 'Cosa leggere';
+
+  @override
+  String get healthTypeSleep => 'Sonno';
+
+  @override
+  String get healthTypeWorkout => 'Allenamenti';
+
+  @override
+  String get healthTypeSteps => 'Passi';
+
+  @override
+  String healthReadPeriod(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ultimi $count giorni',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthReadSummary(String what, String period) {
+    return 'Verrà letto: $what, $period.';
+  }
+
+  @override
+  String get healthReadNothing => 'Scegli almeno un tipo.';
+
+  @override
+  String get healthPausedNote =>
+      'In pausa: non si legge nulla finché non scegli Leggi ora.';
+
+  @override
+  String get healthReadCancelled =>
+      'Lettura annullata. Non ne è stato tenuto nulla.';
+
+  @override
+  String get healthForgetTitle => 'Dimenticare questa fonte?';
+
+  @override
+  String get healthForgetStays => 'Resta: i dati che hai già salvato.';
+
+  @override
+  String get healthForgetGoes =>
+      'Va via: il collegamento, i suoi segni, la tua scelta di tipi e periodo e ciò che è stato letto ma non salvato.';
+
+  @override
+  String get healthForgetSystem =>
+      'L\'accesso dato nel sistema si può revocare solo nelle impostazioni di sistema.';
 }

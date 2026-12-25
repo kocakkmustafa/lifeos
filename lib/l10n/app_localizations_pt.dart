@@ -19743,6 +19743,57 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get countryNameTR => 'Turquia';
+
+  @override
+  String get healthReadTypes => 'O que ler';
+
+  @override
+  String get healthTypeSleep => 'Sono';
+
+  @override
+  String get healthTypeWorkout => 'Treinos';
+
+  @override
+  String get healthTypeSteps => 'Passos';
+
+  @override
+  String healthReadPeriod(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'últimos $count dias',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthReadSummary(String what, String period) {
+    return 'Será lido: $what, $period.';
+  }
+
+  @override
+  String get healthReadNothing => 'Escolha pelo menos um tipo.';
+
+  @override
+  String get healthPausedNote =>
+      'Pausado: nada é lido até você escolher Ler agora.';
+
+  @override
+  String get healthReadCancelled => 'Leitura cancelada. Nada dela foi mantido.';
+
+  @override
+  String get healthForgetTitle => 'Esquecer esta fonte?';
+
+  @override
+  String get healthForgetStays => 'Fica: os registros que você já salvou.';
+
+  @override
+  String get healthForgetGoes =>
+      'Sai: a conexão, suas marcas, sua escolha de tipos e período e o que foi lido mas não salvo.';
+
+  @override
+  String get healthForgetSystem =>
+      'O acesso dado no sistema só pode ser retirado nos ajustes do sistema.';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -39484,4 +39535,55 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get countryNameTR => 'Turquia';
+
+  @override
+  String get healthReadTypes => 'O que ler';
+
+  @override
+  String get healthTypeSleep => 'Sono';
+
+  @override
+  String get healthTypeWorkout => 'Treinos';
+
+  @override
+  String get healthTypeSteps => 'Passos';
+
+  @override
+  String healthReadPeriod(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'últimos $count dias',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthReadSummary(String what, String period) {
+    return 'Será lido: $what, $period.';
+  }
+
+  @override
+  String get healthReadNothing => 'Escolha pelo menos um tipo.';
+
+  @override
+  String get healthPausedNote =>
+      'Pausado: nada é lido até você escolher Ler agora.';
+
+  @override
+  String get healthReadCancelled => 'Leitura cancelada. Nada dela foi mantido.';
+
+  @override
+  String get healthForgetTitle => 'Esquecer esta fonte?';
+
+  @override
+  String get healthForgetStays => 'Fica: os registros que você já salvou.';
+
+  @override
+  String get healthForgetGoes =>
+      'Sai: a conexão, suas marcas, sua escolha de tipos e período e o que foi lido mas não salvo.';
+
+  @override
+  String get healthForgetSystem =>
+      'O acesso dado no sistema só pode ser retirado nos ajustes do sistema.';
 }

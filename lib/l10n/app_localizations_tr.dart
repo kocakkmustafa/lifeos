@@ -19558,4 +19558,56 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get countryNameTR => 'Türkiye';
+
+  @override
+  String get healthReadTypes => 'Ne okunsun';
+
+  @override
+  String get healthTypeSleep => 'Uyku';
+
+  @override
+  String get healthTypeWorkout => 'Antrenmanlar';
+
+  @override
+  String get healthTypeSteps => 'Adımlar';
+
+  @override
+  String healthReadPeriod(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'son $count gün',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthReadSummary(String what, String period) {
+    return 'Okunacak: $what, $period.';
+  }
+
+  @override
+  String get healthReadNothing => 'En az bir tür seç.';
+
+  @override
+  String get healthPausedNote =>
+      'Duraklatıldı: Şimdi oku\'yu seçene kadar hiçbir şey okunmaz.';
+
+  @override
+  String get healthReadCancelled =>
+      'Okuma iptal edildi. Ondan hiçbir şey tutulmadı.';
+
+  @override
+  String get healthForgetTitle => 'Bu kaynak unutulsun mu?';
+
+  @override
+  String get healthForgetStays => 'Kalır: zaten kaydettiğin kayıtlar.';
+
+  @override
+  String get healthForgetGoes =>
+      'Gider: bağlantı, işaretleri, tür ve dönem seçimin, okunup kaydedilmeyenler.';
+
+  @override
+  String get healthForgetSystem =>
+      'Sistemde verdiğin izin yalnız sistem ayarlarından geri alınabilir.';
 }

@@ -7706,5 +7706,18 @@
   "countryNameBR": "ブラジル",
   "countryNameJP": "日本",
   "countryNameKR": "韓国",
-  "countryNameTR": "トルコ"
+  "countryNameTR": "トルコ",
+  "healthReadTypes": "読み込む内容",
+  "healthTypeSleep": "睡眠",
+  "healthTypeWorkout": "ワークアウト",
+  "healthTypeSteps": "歩数",
+  "healthReadPeriod": "{count, plural, other{過去{count}日間}}",
+  "healthReadSummary": "読み込む内容：{what}、{period}。",
+  "healthReadNothing": "種類を1つ以上選んでください。",
+  "healthPausedNote": "一時停止中：「今すぐ読み込む」を選ぶまで何も読み込みません。",
+  "healthReadCancelled": "読み込みを取り消しました。何も保持していません。",
+  "healthForgetTitle": "このソースを削除しますか？",
+  "healthForgetStays": "残るもの：すでに保存した記録。",
+  "healthForgetGoes": "消えるもの：接続、その印、種類と期間の選択、読み込んだが保存していないもの。",
+  "healthForgetSystem": "システムで許可したアクセスは、システム設定でのみ取り消せます。"
 }

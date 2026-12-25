@@ -19782,6 +19782,58 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get countryNameTR => 'Turquía';
+
+  @override
+  String get healthReadTypes => 'Qué leer';
+
+  @override
+  String get healthTypeSleep => 'Sueño';
+
+  @override
+  String get healthTypeWorkout => 'Entrenamientos';
+
+  @override
+  String get healthTypeSteps => 'Pasos';
+
+  @override
+  String healthReadPeriod(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'últimos $count días',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthReadSummary(String what, String period) {
+    return 'Se leerá: $what, $period.';
+  }
+
+  @override
+  String get healthReadNothing => 'Elige al menos un tipo.';
+
+  @override
+  String get healthPausedNote =>
+      'En pausa: no se lee nada hasta que elijas Leer ahora.';
+
+  @override
+  String get healthReadCancelled =>
+      'Lectura cancelada. No se guardó nada de ella.';
+
+  @override
+  String get healthForgetTitle => '¿Olvidar esta fuente?';
+
+  @override
+  String get healthForgetStays => 'Se queda: los registros que ya guardaste.';
+
+  @override
+  String get healthForgetGoes =>
+      'Se va: la conexión, sus marcas, tu elección de tipos y período, y lo leído pero no guardado.';
+
+  @override
+  String get healthForgetSystem =>
+      'El acceso que diste en el sistema solo se puede retirar en los ajustes del sistema.';
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
@@ -39562,4 +39614,56 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get countryNameTR => 'Turquía';
+
+  @override
+  String get healthReadTypes => 'Qué leer';
+
+  @override
+  String get healthTypeSleep => 'Sueño';
+
+  @override
+  String get healthTypeWorkout => 'Entrenamientos';
+
+  @override
+  String get healthTypeSteps => 'Pasos';
+
+  @override
+  String healthReadPeriod(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'últimos $count días',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthReadSummary(String what, String period) {
+    return 'Se leerá: $what, $period.';
+  }
+
+  @override
+  String get healthReadNothing => 'Elige al menos un tipo.';
+
+  @override
+  String get healthPausedNote =>
+      'En pausa: no se lee nada hasta que elijas Leer ahora.';
+
+  @override
+  String get healthReadCancelled =>
+      'Lectura cancelada. No se guardó nada de ella.';
+
+  @override
+  String get healthForgetTitle => '¿Olvidar esta fuente?';
+
+  @override
+  String get healthForgetStays => 'Se queda: los registros que ya guardaste.';
+
+  @override
+  String get healthForgetGoes =>
+      'Se va: la conexión, sus marcas, tu elección de tipos y período, y lo leído pero no guardado.';
+
+  @override
+  String get healthForgetSystem =>
+      'El acceso que diste en el sistema solo se puede retirar en los ajustes del sistema.';
 }

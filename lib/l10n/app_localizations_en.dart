@@ -19599,4 +19599,55 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get countryNameTR => 'Türkiye';
+
+  @override
+  String get healthReadTypes => 'What to read';
+
+  @override
+  String get healthTypeSleep => 'Sleep';
+
+  @override
+  String get healthTypeWorkout => 'Workouts';
+
+  @override
+  String get healthTypeSteps => 'Steps';
+
+  @override
+  String healthReadPeriod(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'last $count days',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthReadSummary(String what, String period) {
+    return 'Will read: $what, $period.';
+  }
+
+  @override
+  String get healthReadNothing => 'Choose at least one type.';
+
+  @override
+  String get healthPausedNote =>
+      'Paused: nothing is read until you choose Read now.';
+
+  @override
+  String get healthReadCancelled => 'Read cancelled. Nothing of it was kept.';
+
+  @override
+  String get healthForgetTitle => 'Forget this source?';
+
+  @override
+  String get healthForgetStays => 'Stays: the records you already saved.';
+
+  @override
+  String get healthForgetGoes =>
+      'Goes: the connection, its marks, your choice of types and period, and what was read but not saved.';
+
+  @override
+  String get healthForgetSystem =>
+      'The access you gave in the system can only be taken back in the system settings.';
 }

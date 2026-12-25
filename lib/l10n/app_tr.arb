@@ -7574,5 +7574,18 @@
   "countryNameBR": "Brezilya",
   "countryNameJP": "Japonya",
   "countryNameKR": "Güney Kore",
-  "countryNameTR": "Türkiye"
+  "countryNameTR": "Türkiye",
+  "healthReadTypes": "Ne okunsun",
+  "healthTypeSleep": "Uyku",
+  "healthTypeWorkout": "Antrenmanlar",
+  "healthTypeSteps": "Adımlar",
+  "healthReadPeriod": "{count, plural, other{son {count} gün}}",
+  "healthReadSummary": "Okunacak: {what}, {period}.",
+  "healthReadNothing": "En az bir tür seç.",
+  "healthPausedNote": "Duraklatıldı: Şimdi oku'yu seçene kadar hiçbir şey okunmaz.",
+  "healthReadCancelled": "Okuma iptal edildi. Ondan hiçbir şey tutulmadı.",
+  "healthForgetTitle": "Bu kaynak unutulsun mu?",
+  "healthForgetStays": "Kalır: zaten kaydettiğin kayıtlar.",
+  "healthForgetGoes": "Gider: bağlantı, işaretleri, tür ve dönem seçimin, okunup kaydedilmeyenler.",
+  "healthForgetSystem": "Sistemde verdiğin izin yalnız sistem ayarlarından geri alınabilir."
 }

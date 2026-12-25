@@ -19724,4 +19724,55 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get countryNameTR => 'تركيا';
+
+  @override
+  String get healthReadTypes => 'ما يُقرأ';
+
+  @override
+  String get healthTypeSleep => 'النوم';
+
+  @override
+  String get healthTypeWorkout => 'التمارين';
+
+  @override
+  String get healthTypeSteps => 'الخطوات';
+
+  @override
+  String healthReadPeriod(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'آخر $count يومًا',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthReadSummary(String what, String period) {
+    return 'سيُقرأ: $what، $period.';
+  }
+
+  @override
+  String get healthReadNothing => 'اختر نوعًا واحدًا على الأقل.';
+
+  @override
+  String get healthPausedNote =>
+      'متوقف مؤقتًا: لا يُقرأ شيء حتى تختار اقرأ الآن.';
+
+  @override
+  String get healthReadCancelled => 'أُلغيت القراءة. لم يُحفظ منها شيء.';
+
+  @override
+  String get healthForgetTitle => 'هل تنسى هذا المصدر؟';
+
+  @override
+  String get healthForgetStays => 'يبقى: السجلات التي حفظتها من قبل.';
+
+  @override
+  String get healthForgetGoes =>
+      'يذهب: الاتصال وعلاماته واختيارك للأنواع والمدة وما قُرئ ولم يُحفظ.';
+
+  @override
+  String get healthForgetSystem =>
+      'الإذن الذي منحته في النظام لا يُسحب إلا من إعدادات النظام.';
 }

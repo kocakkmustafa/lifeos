@@ -19699,4 +19699,56 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get countryNameTR => 'Turki';
+
+  @override
+  String get healthReadTypes => 'Yang dibaca';
+
+  @override
+  String get healthTypeSleep => 'Tidur';
+
+  @override
+  String get healthTypeWorkout => 'Latihan';
+
+  @override
+  String get healthTypeSteps => 'Langkah';
+
+  @override
+  String healthReadPeriod(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hari terakhir',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthReadSummary(String what, String period) {
+    return 'Akan dibaca: $what, $period.';
+  }
+
+  @override
+  String get healthReadNothing => 'Pilih setidaknya satu jenis.';
+
+  @override
+  String get healthPausedNote =>
+      'Dijeda: tidak ada yang dibaca sampai kamu memilih Baca sekarang.';
+
+  @override
+  String get healthReadCancelled =>
+      'Pembacaan dibatalkan. Tidak ada yang disimpan darinya.';
+
+  @override
+  String get healthForgetTitle => 'Lupakan sumber ini?';
+
+  @override
+  String get healthForgetStays => 'Tetap: catatan yang sudah kamu simpan.';
+
+  @override
+  String get healthForgetGoes =>
+      'Hilang: koneksi, tandanya, pilihan jenis dan periode, serta yang terbaca tetapi belum disimpan.';
+
+  @override
+  String get healthForgetSystem =>
+      'Akses yang kamu berikan di sistem hanya bisa dicabut di pengaturan sistem.';
 }

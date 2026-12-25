@@ -7706,5 +7706,18 @@
   "countryNameBR": "البرازيل",
   "countryNameJP": "اليابان",
   "countryNameKR": "كوريا الجنوبية",
-  "countryNameTR": "تركيا"
+  "countryNameTR": "تركيا",
+  "healthReadTypes": "ما يُقرأ",
+  "healthTypeSleep": "النوم",
+  "healthTypeWorkout": "التمارين",
+  "healthTypeSteps": "الخطوات",
+  "healthReadPeriod": "{count, plural, other{آخر {count} يومًا}}",
+  "healthReadSummary": "سيُقرأ: {what}، {period}.",
+  "healthReadNothing": "اختر نوعًا واحدًا على الأقل.",
+  "healthPausedNote": "متوقف مؤقتًا: لا يُقرأ شيء حتى تختار اقرأ الآن.",
+  "healthReadCancelled": "أُلغيت القراءة. لم يُحفظ منها شيء.",
+  "healthForgetTitle": "هل تنسى هذا المصدر؟",
+  "healthForgetStays": "يبقى: السجلات التي حفظتها من قبل.",
+  "healthForgetGoes": "يذهب: الاتصال وعلاماته واختيارك للأنواع والمدة وما قُرئ ولم يُحفظ.",
+  "healthForgetSystem": "الإذن الذي منحته في النظام لا يُسحب إلا من إعدادات النظام."
 }

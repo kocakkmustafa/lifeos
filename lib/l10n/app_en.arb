@@ -10635,5 +10635,20 @@
   "countryNameKR": "South Korea",
   "@countryNameKR": {"description": "Name of the country with ISO code KR, plain (nominative) form; shown in parentheses or after a colon, never inside a sentence that would change its case."},
   "countryNameTR": "Türkiye",
-  "@countryNameTR": {"description": "Name of the country with ISO code TR, plain (nominative) form; shown in parentheses or after a colon, never inside a sentence that would change its case."}
+  "@countryNameTR": {"description": "Name of the country with ISO code TR, plain (nominative) form; shown in parentheses or after a colon, never inside a sentence that would change its case."},
+  "healthReadTypes": "What to read",
+  "healthTypeSleep": "Sleep",
+  "healthTypeWorkout": "Workouts",
+  "healthTypeSteps": "Steps",
+  "healthReadPeriod": "{count, plural, other{last {count} days}}",
+  "@healthReadPeriod": {"placeholders": {"count": {"type": "int"}}},
+  "healthReadSummary": "Will read: {what}, {period}.",
+  "@healthReadSummary": {"placeholders": {"what": {"type": "String"}, "period": {"type": "String"}}},
+  "healthReadNothing": "Choose at least one type.",
+  "healthPausedNote": "Paused: nothing is read until you choose Read now.",
+  "healthReadCancelled": "Read cancelled. Nothing of it was kept.",
+  "healthForgetTitle": "Forget this source?",
+  "healthForgetStays": "Stays: the records you already saved.",
+  "healthForgetGoes": "Goes: the connection, its marks, your choice of types and period, and what was read but not saved.",
+  "healthForgetSystem": "The access you gave in the system can only be taken back in the system settings."
 }

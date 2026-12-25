@@ -7706,5 +7706,18 @@
   "countryNameBR": "Brazylia",
   "countryNameJP": "Japonia",
   "countryNameKR": "Korea Południowa",
-  "countryNameTR": "Turcja"
+  "countryNameTR": "Turcja",
+  "healthReadTypes": "Co odczytać",
+  "healthTypeSleep": "Sen",
+  "healthTypeWorkout": "Treningi",
+  "healthTypeSteps": "Kroki",
+  "healthReadPeriod": "{count, plural, other{ostatnie {count} dni}}",
+  "healthReadSummary": "Zostanie odczytane: {what}, {period}.",
+  "healthReadNothing": "Wybierz co najmniej jeden rodzaj.",
+  "healthPausedNote": "Wstrzymane: nic nie jest odczytywane, dopóki nie wybierzesz Odczytaj teraz.",
+  "healthReadCancelled": "Odczyt anulowany. Nic z niego nie zostało zachowane.",
+  "healthForgetTitle": "Zapomnieć to źródło?",
+  "healthForgetStays": "Zostaje: wpisy, które już zapisałeś.",
+  "healthForgetGoes": "Znika: połączenie, jego znaczniki, twój wybór rodzajów i okresu oraz to, co odczytano, ale nie zapisano.",
+  "healthForgetSystem": "Dostęp przyznany w systemie można cofnąć tylko w ustawieniach systemu."
 }

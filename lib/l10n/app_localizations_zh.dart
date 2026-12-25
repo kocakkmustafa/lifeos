@@ -18807,6 +18807,54 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get countryNameTR => '土耳其';
+
+  @override
+  String get healthReadTypes => '读取内容';
+
+  @override
+  String get healthTypeSleep => '睡眠';
+
+  @override
+  String get healthTypeWorkout => '锻炼';
+
+  @override
+  String get healthTypeSteps => '步数';
+
+  @override
+  String healthReadPeriod(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '最近 $count 天',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthReadSummary(String what, String period) {
+    return '将读取：$what，$period。';
+  }
+
+  @override
+  String get healthReadNothing => '请至少选择一种类型。';
+
+  @override
+  String get healthPausedNote => '已暂停：在你选择立即读取之前不会读取任何内容。';
+
+  @override
+  String get healthReadCancelled => '已取消读取。未保留任何内容。';
+
+  @override
+  String get healthForgetTitle => '忘记此来源？';
+
+  @override
+  String get healthForgetStays => '保留：你已保存的记录。';
+
+  @override
+  String get healthForgetGoes => '移除：连接、其标记、你对类型和时段的选择，以及已读取但未保存的内容。';
+
+  @override
+  String get healthForgetSystem => '你在系统中授予的权限只能在系统设置中撤回。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -37612,4 +37660,52 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get countryNameTR => '土耳其';
+
+  @override
+  String get healthReadTypes => '读取内容';
+
+  @override
+  String get healthTypeSleep => '睡眠';
+
+  @override
+  String get healthTypeWorkout => '锻炼';
+
+  @override
+  String get healthTypeSteps => '步数';
+
+  @override
+  String healthReadPeriod(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '最近 $count 天',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthReadSummary(String what, String period) {
+    return '将读取：$what，$period。';
+  }
+
+  @override
+  String get healthReadNothing => '请至少选择一种类型。';
+
+  @override
+  String get healthPausedNote => '已暂停：在你选择立即读取之前不会读取任何内容。';
+
+  @override
+  String get healthReadCancelled => '已取消读取。未保留任何内容。';
+
+  @override
+  String get healthForgetTitle => '忘记此来源？';
+
+  @override
+  String get healthForgetStays => '保留：你已保存的记录。';
+
+  @override
+  String get healthForgetGoes => '移除：连接、其标记、你对类型和时段的选择，以及已读取但未保存的内容。';
+
+  @override
+  String get healthForgetSystem => '你在系统中授予的权限只能在系统设置中撤回。';
 }

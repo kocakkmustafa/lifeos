@@ -7706,5 +7706,18 @@
   "countryNameBR": "Brasil",
   "countryNameJP": "Jepang",
   "countryNameKR": "Korea Selatan",
-  "countryNameTR": "Turki"
+  "countryNameTR": "Turki",
+  "healthReadTypes": "Yang dibaca",
+  "healthTypeSleep": "Tidur",
+  "healthTypeWorkout": "Latihan",
+  "healthTypeSteps": "Langkah",
+  "healthReadPeriod": "{count, plural, other{{count} hari terakhir}}",
+  "healthReadSummary": "Akan dibaca: {what}, {period}.",
+  "healthReadNothing": "Pilih setidaknya satu jenis.",
+  "healthPausedNote": "Dijeda: tidak ada yang dibaca sampai kamu memilih Baca sekarang.",
+  "healthReadCancelled": "Pembacaan dibatalkan. Tidak ada yang disimpan darinya.",
+  "healthForgetTitle": "Lupakan sumber ini?",
+  "healthForgetStays": "Tetap: catatan yang sudah kamu simpan.",
+  "healthForgetGoes": "Hilang: koneksi, tandanya, pilihan jenis dan periode, serta yang terbaca tetapi belum disimpan.",
+  "healthForgetSystem": "Akses yang kamu berikan di sistem hanya bisa dicabut di pengaturan sistem."
 }
