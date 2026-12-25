@@ -28,7 +28,8 @@ class SyncRecoveryCodeScreen extends StatefulWidget {
   /// [SyncRecoveryCodes.writeAfterSeen]).
   final Future<void> Function(PendingRecoveryCode code) write;
 
-  /// Called once the code is written.
+  /// Called once the code is written. A screen left without it means that
+  /// the code was not written: the code before it stays the one that works.
   final VoidCallback onDone;
 
   @override
@@ -97,7 +98,7 @@ class _SyncRecoveryCodeScreenState extends State<SyncRecoveryCodeScreen> {
       if (mounted) {
         setState(() {
           _busy = false;
-          _problem = l.genericError;
+          _problem = l.rk1NotWritten;
         });
       }
       return;
@@ -168,6 +169,16 @@ class _SyncRecoveryCodeScreenState extends State<SyncRecoveryCodeScreen> {
           keyboardType: TextInputType.visiblePassword,
           textCapitalization: TextCapitalization.characters,
           decoration: InputDecoration(labelText: l.rk1Field),
+          autofocus: true,
+          // Paste only (from a password manager): no copy, cut, share or
+          // look-up of what was typed.
+          contextMenuBuilder: (context, state) =>
+              AdaptiveTextSelectionToolbar.buttonItems(
+                anchors: state.contextMenuAnchors,
+                buttonItems: state.contextMenuButtonItems
+                    .where((item) => item.type == ContextMenuButtonType.paste)
+                    .toList(),
+              ),
           onSubmitted: (_) => _check(l),
         ),
         if (_problem != null) ...[
@@ -197,14 +208,19 @@ class _SyncRecoveryCodeScreenState extends State<SyncRecoveryCodeScreen> {
         ),
       ]);
     }
-    return Scaffold(
-      appBar: AppBar(title: Text(l.rk1Title)),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: children,
+    return PopScope(
+      // While the code is being written the screen stays: leaving then would
+      // hide whether it was written.
+      canPop: !_busy,
+      child: Scaffold(
+        appBar: AppBar(title: Text(l.rk1Title)),
+        body: SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: children,
+            ),
           ),
         ),
       ),

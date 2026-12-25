@@ -1,6 +1,7 @@
 // L2-125: the recovery code screen shows a new code once, hides it in the
 // background, never copies it, and has it written only after the person typed
 // it back correctly; also with very large text and a screen reader.
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -38,6 +39,7 @@ void main() {
     WidgetTester tester, {
     double textScale = 1,
     Size size = const Size(400, 800),
+    Future<void> Function(PendingRecoveryCode code)? write,
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
@@ -56,10 +58,12 @@ void main() {
         ),
         home: SyncRecoveryCodeScreen(
           code: code,
-          write: (code) async {
-            if (fail != null) throw fail!;
-            written.add(code);
-          },
+          write:
+              write ??
+              (code) async {
+                if (fail != null) throw fail!;
+                written.add(code);
+              },
           onDone: () => done++,
         ),
       ),
@@ -144,7 +148,7 @@ void main() {
     final l = l10n(tester);
     fail = Exception('server said no-such-table at db.internal');
     await typeBack(tester, code.text);
-    expect(find.text(l.genericError), findsOneWidget);
+    expect(find.text(l.rk1NotWritten), findsOneWidget);
     expect(find.textContaining('no-such-table'), findsNothing);
     expect(done, 0);
     fail = null;
@@ -225,6 +229,67 @@ void main() {
     await typeBack(tester, code.text);
     expect(tester.takeException(), isNull);
     expect(done, 1);
+  });
+
+  testWidgets('while the code is written the screen cannot be left', (
+    tester,
+  ) async {
+    final going = Completer<void>();
+    final code = await open(tester, write: (code) => going.future);
+    final l = l10n(tester);
+    await tester.ensureVisible(find.text(l.rk1WroteDown));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l.rk1WroteDown));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const ValueKey('recovery-code-typed')),
+      code.text,
+    );
+    await tester.ensureVisible(find.text(l.rk1Check));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l.rk1Check));
+    await tester.pump();
+    final popScope = tester.widget<PopScope>(
+      find.byWidgetPredicate((w) => w is PopScope),
+    );
+    expect(popScope.canPop, isFalse);
+    going.complete();
+    await tester.pumpAndSettle();
+    expect(done, 1);
+  });
+
+  testWidgets('what was typed offers paste only: no copy, cut, share or '
+      'look-up', (tester) async {
+    final code = await open(tester);
+    final l = l10n(tester);
+    await tester.ensureVisible(find.text(l.rk1WroteDown));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l.rk1WroteDown));
+    await tester.pumpAndSettle();
+    final field = find.byKey(const ValueKey('recovery-code-typed'));
+    await tester.enterText(field, code.text);
+    final state = tester.state<EditableTextState>(find.byType(EditableText));
+    state.selectAll(SelectionChangedCause.toolbar);
+    await tester.pumpAndSettle();
+    final types = state.contextMenuButtonItems.map((i) => i.type).toSet();
+    expect(
+      types,
+      contains(ContextMenuButtonType.copy),
+      reason: 'the field itself would offer it',
+    );
+    state.showToolbar();
+    await tester.pumpAndSettle();
+    for (final word in [
+      'Copy',
+      'Cut',
+      'Share',
+      'Look Up',
+      'Search Web',
+      'Select all',
+    ]) {
+      expect(find.text(word), findsNothing, reason: word);
+    }
+    expect(clipboard.where((c) => c.method == 'Clipboard.setData'), isEmpty);
   });
 
   test('the screen writes nothing of the code to a log or an error', () {
