@@ -26,6 +26,8 @@ import 'package:lifeos/data/write_families/families_044.dart';
 import 'package:lifeos/data/write_families/families_077.dart';
 import 'package:lifeos/data/write_families/registry.dart';
 import 'package:lifeos/app/di/daily_health_binding.dart';
+import 'package:lifeos/app/di/health_source_connect_binding.dart';
+import 'package:lifeos/app/di/source_file_import_binding.dart';
 import 'package:lifeos/app/di/asset_story_binding.dart';
 import 'package:lifeos/app/di/expense_port_binding.dart';
 import 'package:lifeos/app/di/finance_budget_binding.dart';
@@ -121,6 +123,8 @@ class WriteGateRuntime {
     unbindCorrectionLearning();
     unbindFinanceSubscription();
     unbindFinancePortfolio();
+    unbindSourceFileImport();
+    unbindHealthSourceConnect();
   }
 
   /// Üretim bileşimi: Hive veri yürütücüsü (şifreli kutu açıcı) + Drift günlüğü
@@ -201,6 +205,8 @@ Future<WriteGateStartupResult?> startWriteGateRuntime(
   unbindCorrectionLearning();
   unbindFinanceSubscription();
   unbindFinancePortfolio();
+  unbindSourceFileImport();
+  unbindHealthSourceConnect();
   // YENİ-66b: kapı commit'i hesap değişimi bariyerini tutar. DB'ye bağlı
   // değildir (süreç içi sayaç); kurulum düşse de bağlı kalır.
   WriteGateBarrier.hold = AccountSwitchBarrier.hold;
@@ -267,6 +273,8 @@ Future<WriteGateStartupResult?> startWriteGateRuntime(
     bindStoryStrip();
     // L2-154: the daily health suggestion of the strip (no read while off).
     bindDailyHealth(db);
+    bindSourceFileImport(db); // L2-156: a picked file of another app
+    bindHealthSourceConnect(db); // L2-152: connect the phone's health source
     // L2-066: the suggestion bubbles of the story surfaces.
     bindStorySuggestions();
     final r = await runWriteGateStartup(

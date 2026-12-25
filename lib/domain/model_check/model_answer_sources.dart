@@ -260,7 +260,8 @@ _check(String text, List<ModelRow> rows, _Ctx ctx) {
   final conv = <(int, String), SourceConversion>{};
   final segments = splitCaptureSegments(text, englishAnd: true);
   final entries = [
-    for (final s in segments) parseCaptureSegment(s, languageCode: ctx.lang),
+    for (final s in segments)
+      parseCaptureSegment(s, languageCode: ctx.lang, now: ctx.reference),
   ];
   final tokens = [for (final (i, s) in segments.indexed) ..._numbers(s, i)];
   final days = textDays(
@@ -426,7 +427,7 @@ _check(String text, List<ModelRow> rows, _Ctx ctx) {
     // "dün gece uyudum" is yesterday or the waking day; "dün gece 50 lira
     // kahve" (no sleep) is only yesterday.
     final sleepPart =
-        parseCaptureSegment(part, languageCode: languageCode).type ==
+        parseCaptureSegment(part, languageCode: languageCode, now: now).type ==
         CaptureType.sleep;
     for (final sleep in [false, if (sleepPart) true]) {
       final d = captureDayOf(

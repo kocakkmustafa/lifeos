@@ -3457,6 +3457,36 @@ abstract class AppLocalizations {
   /// **'Cycle phase'**
   String get brainMetricCyclePhase;
 
+  /// No description provided for @brainMetricCalories.
+  ///
+  /// In en, this message translates to:
+  /// **'Calories'**
+  String get brainMetricCalories;
+
+  /// No description provided for @brainMetricAnxiety.
+  ///
+  /// In en, this message translates to:
+  /// **'Anxiety'**
+  String get brainMetricAnxiety;
+
+  /// No description provided for @brainMetricHeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Height'**
+  String get brainMetricHeight;
+
+  /// No description provided for @brainMetricSpending.
+  ///
+  /// In en, this message translates to:
+  /// **'Spending'**
+  String get brainMetricSpending;
+
+  /// No description provided for @mcpApproveUnnamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Some records have no name in your language, so they are not shared.'**
+  String get mcpApproveUnnamed;
+
   /// No description provided for @educationPillPomodoro.
   ///
   /// In en, this message translates to:
@@ -30693,6 +30723,1428 @@ abstract class AppLocalizations {
   /// **'Sources: {count, plural, =1{1 record} other{{count} records}}'**
   String periodAiSources(int count);
 
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Transactions'**
+  String get lifeTextFinTransactions;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming payments'**
+  String get lifeTextFinUpcomingTitle;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Transaction'**
+  String get lifeTextFinTxDetailTitle;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load.'**
+  String get lifeTextFinLoadError;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Sections'**
+  String get lifeTextFinSectionsLabel;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Category rules'**
+  String get lifeTextFinRulesRow;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash flow'**
+  String get lifeTextFinCashflowRow;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Remaining'**
+  String get lifeTextFinRemaining;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Over'**
+  String get lifeTextFinOver;
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'{month} · remaining'**
+  String lifeTextFinMonthRemaining(String month);
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Last month, same day'**
+  String get lifeTextFinLastMonthSameDay;
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'↓ {amount} less than last month so far'**
+  String lifeTextFinLessThanLast(String amount);
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'↑ {amount} more than last month so far'**
+  String lifeTextFinMoreThanLast(String amount);
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'No activity this month yet.'**
+  String get lifeTextFinNoMonthActivity;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Due now'**
+  String get lifeTextFinDueTitle;
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'{title} was logged.'**
+  String lifeTextFinDueLogged(String title);
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Savings and investment goals'**
+  String get lifeTextFinGoalsSection;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'No goals yet.'**
+  String get lifeTextFinNoGoals;
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Last month · {month} · {total}'**
+  String lifeTextFinLastMonthHeader(String month, String total);
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekend reflection'**
+  String get lifeTextFinReflectTag;
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'You spent {total} this week; the largest share was {top}.'**
+  String lifeTextFinReflectText(String total, String top);
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get lifeTextFinYesterday;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'No transactions today yet.'**
+  String get lifeTextFinNoTxToday;
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming payments · {total}'**
+  String lifeTextFinUpcomingHeader(String total);
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'No upcoming payments this month.'**
+  String get lifeTextFinNoUpcoming;
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'{month} · payments left'**
+  String lifeTextFinRemainingPayments(String month);
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 payment} other{{n} payments}}'**
+  String lifeTextFinPaymentsCount(int n);
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Due'**
+  String get lifeTextFinDueGroup;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'No payments yet.'**
+  String get lifeTextFinNoPayments;
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'{month} · {from}–{to}'**
+  String lifeTextFinMonthRange(String month, int from, int to);
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Income {income} · left {rest}'**
+  String lifeTextFinNetLine(String income, String rest);
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'No transactions this month yet.'**
+  String get lifeTextFinNoTxMonth;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Budget impact'**
+  String get lifeTextFinBudgetImpact;
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} left this month'**
+  String lifeTextFinBudgetLeft(String amount);
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Over by {amount}'**
+  String lifeTextFinBudgetOverBy(String amount);
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'{month} budget'**
+  String lifeTextFinBudgetMonth(String month);
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'of {limit}'**
+  String lifeTextFinBudgetOfLimit(String limit);
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'{pct}% spent · day {day} of the month ({dayPct}%)'**
+  String lifeTextFinBudgetSpentPct(int pct, int day, int dayPct);
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'{cat} is {amount} over budget.'**
+  String lifeTextFinBudgetOverText(String cat, String amount);
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'No budgets yet.'**
+  String get lifeTextFinNoBudgets;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Flat limits'**
+  String get lifeTextFinMethodFlat;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'50/30/20'**
+  String get lifeTextFinMethod503020;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Budget method'**
+  String get lifeTextFinMethodLabel;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'No income recorded this month; no target can be computed.'**
+  String get lifeTextFinNoIncomeNote;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'All income is assigned.'**
+  String get lifeTextFinAllAssigned;
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Unassigned: {amount}'**
+  String lifeTextFinUnassigned(String amount);
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Over-assigned by {amount}'**
+  String lifeTextFinOverAssigned(String amount);
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'↑ {pct}% · {amount} over'**
+  String lifeTextFinOverPctLine(int pct, String amount);
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'{pct}%'**
+  String lifeTextFinPctLine(int pct);
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'w{n}'**
+  String lifeTextFinWeekShort(int n);
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Most'**
+  String get lifeTextFinTopMerchants;
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 purchase} other{{n} purchases}}'**
+  String lifeTextFinPurchases(int n);
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'{cat} weekly spending chart'**
+  String lifeTextFinWeeklyChart(String cat);
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'No transactions in this category this month.'**
+  String get lifeTextFinNoCategoryTx;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Total goal progress'**
+  String get lifeTextFinTotalGoalProgress;
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{Average of 1 goal} other{Average of {n} goals}}'**
+  String lifeTextFinGoalsAvg(int n);
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal reached.'**
+  String get lifeTextFinEtaDone;
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'At this pace, done around {when}'**
+  String lifeTextFinEtaAt(String when);
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'No monthly contribution; no estimate.'**
+  String get lifeTextFinEtaNone;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated finish'**
+  String get lifeTextFinEstimatedEnd;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Target date'**
+  String get lifeTextFinTargetDate;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Needed per month to hit the date'**
+  String get lifeTextFinNeededPerMonth;
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 asset} other{{n} assets}}'**
+  String lifeTextFinAssetsCount(int n);
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Allocation'**
+  String get lifeTextFinAllocation;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Holdings'**
+  String get lifeTextFinHoldings;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'No assets yet.'**
+  String get lifeTextFinNoAssets;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Share of portfolio'**
+  String get lifeTextFinShare;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity'**
+  String get lifeTextFinQuantity;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Average cost'**
+  String get lifeTextFinAvgCost;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Total cost'**
+  String get lifeTextFinTotalCost;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Versus cost'**
+  String get lifeTextFinVsCost;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Prices may be delayed.'**
+  String get lifeTextFinPricesDelayed;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Values are based on what you entered.'**
+  String get lifeTextFinValuesUserEntered;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly total (approx.)'**
+  String get lifeTextFinMonthlyTotal;
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 subscription · ≈ {yearly} a year} other{{n} subscriptions · ≈ {yearly} a year}}'**
+  String lifeTextFinSubsSummary(int n, String yearly);
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'No subscriptions yet.'**
+  String get lifeTextFinNoSubs;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Due'**
+  String get lifeTextFinDueBadge;
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'next: {date}'**
+  String lifeTextFinNextCharge(String date);
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'/mo'**
+  String get lifeTextFinPerMonth;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'/yr'**
+  String get lifeTextFinPerYear;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Finance entry'**
+  String get lifeTextFinanceRecordTitle;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'How to add'**
+  String get lifeTextFinanceRecordTag;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Write your expense or income in the chat, for example “Spent 640 on groceries”. You can add a photo of the receipt with the + button in the chat.'**
+  String get lifeTextFinanceRecordHow;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Unfinished entries'**
+  String get lifeTextFinanceRecordPendingTitle;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'An earlier entry may be unfinished. Continue to complete it.'**
+  String get lifeTextFinanceRecordPendingNote;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete entry'**
+  String get lifeTextFinanceRecordResume;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Category rules'**
+  String get lifeTextFinanceRulesScreenTitle;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'When a transaction matches a rule it is put into that category automatically. Rules are checked in order; the first match wins.'**
+  String get lifeTextFinanceRulesIntro;
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'{total, plural, =1{{active} of 1 rule is on} other{{active} of {total} rules are on}}'**
+  String lifeTextFinanceRulesActiveCount(int active, int total);
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'No rules yet.'**
+  String get lifeTextFinanceRulesEmpty;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'contains'**
+  String get lifeTextFinanceRulesOpContains;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'equals'**
+  String get lifeTextFinanceRulesOpEquals;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'starts with'**
+  String get lifeTextFinanceRulesOpStartsWith;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'clears the category'**
+  String get lifeTextFinanceRulesClearsCategory;
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'priority {p}'**
+  String lifeTextFinanceRulesPriority(int p);
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash flow'**
+  String get lifeTextCashflowScreenTitle;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Trial'**
+  String get lifeTextCashflowBeta;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly outflow'**
+  String get lifeTextCashflowWeeklyOutTitle;
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'wk {n}'**
+  String lifeTextCashflowWeekLabel(int n);
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly projected outflow column chart. {summary}'**
+  String lifeTextCashflowChartSemantics(String summary);
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Projected outflow is highest in week {week}: {amount}.'**
+  String lifeTextCashflowInsightPeak(int week, String amount);
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Your assets'**
+  String get lifeTextAssetsHeroLabel;
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 upcoming task} other{{n} upcoming tasks}}'**
+  String lifeTextAssetsUpcomingJobs(int n);
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'No upcoming tasks'**
+  String get lifeTextAssetsNoUpcoming;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'No assets yet.'**
+  String get lifeTextAssetsEmptyNeutral;
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 task} other{{n} tasks}}'**
+  String lifeTextAssetsDueCount(int n);
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchased'**
+  String get lifeTextAssetsKvPurchaseDate;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase cost'**
+  String get lifeTextAssetsKvPurchaseCost;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Warranty ends'**
+  String get lifeTextAssetsKvWarranty;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Serial no.'**
+  String get lifeTextAssetsKvSerial;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Mileage'**
+  String get lifeTextAssetsKvMileage;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Posted to Finance'**
+  String get lifeTextAssetsInFinance;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Asset not found.'**
+  String get lifeTextAssetsNotFound;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Adding and editing assets'**
+  String get lifeTextAssetsGateTitle;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Assets are not added or edited on this screen. You see them here; you can ask in chat if you have a question.'**
+  String get lifeTextAssetsGateBody;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily alignment · today'**
+  String get lifeTextLifeCenterHeroLabel;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s entries'**
+  String get lifeTextLifeCenterEntriesTitle;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'No entries for today.'**
+  String get lifeTextLifeCenterEntriesEmpty;
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 entry} other{{n} entries}}'**
+  String lifeTextLifeCenterEntryCount(int n);
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 result} other{{n} results}}'**
+  String lifeTextSearchResultCount(int n);
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'How your records are kept.'**
+  String get lifeTextCatIntro;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'No categories yet.'**
+  String get lifeTextCatEmpty;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching category.'**
+  String get lifeTextCatNoMatch;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load categories.'**
+  String get lifeTextCatLoadFailed;
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 category} other{{n} categories}}'**
+  String lifeTextCatArchivedCount(int n);
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Category not found.'**
+  String get lifeTextCatNotFound;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete category'**
+  String get lifeTextCatDelete;
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'{d} d'**
+  String lifeTextCatRangeDays(int d);
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived categories are hidden; their past records stay.'**
+  String get lifeTextArchivedIntro;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'No archived categories.'**
+  String get lifeTextArchivedEmpty;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'What you track and your targets.'**
+  String get lifeTextTrkIntro;
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Pinned · {n} / {max}'**
+  String lifeTextTrkPinned(int n, int max);
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Options'**
+  String get lifeTextTrkMenu;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted records'**
+  String get lifeTextTrkDeletedTitle;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'No deleted records.'**
+  String get lifeTextTrkDeletedEmpty;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Target'**
+  String get lifeTextTrkTarget;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load records.'**
+  String get lifeTextTrkLoadFailed;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'This week · study'**
+  String get lifeTextEduWeekLabel;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 7 days · study minutes per day'**
+  String get lifeTextEduWeekChartLabel;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Your weekly total and daily split build up here as study is logged.'**
+  String get lifeTextEduWeekHint;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s study'**
+  String get lifeTextEduTodayTitle;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'No study logged today.'**
+  String get lifeTextEduTodayEmpty;
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Today total {duration}'**
+  String lifeTextEduTodayTotal(String duration);
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Education tools'**
+  String get lifeTextEduMoreTitle;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly plan'**
+  String get lifeTextEduNavPlan;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Analytics'**
+  String get lifeTextEduNavAnalytics;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the data.'**
+  String get lifeTextEduLoadError;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'No courses yet.'**
+  String get lifeTextEduCoursesEmpty;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'No books yet.'**
+  String get lifeTextEduBooksEmpty;
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{In progress · 1 course} other{In progress · {n} courses}}'**
+  String lifeTextEduCoursesSummary(int n);
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{Reading · 1 book} other{Reading · {n} books}}'**
+  String lifeTextEduBooksSummary(int n);
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Online course'**
+  String get lifeTextEduTypeOnline;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Self study'**
+  String get lifeTextEduTypeSelfStudy;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no subject to log focus time to yet. Add a study log with a subject name in chat and you can pick it here.'**
+  String get lifeTextEduFocusNoCourses;
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} rounds completed'**
+  String lifeTextEduFocusSessionDots(int done, int total);
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 day} other{{n} days}}'**
+  String lifeTextEduDays(int n);
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly plan'**
+  String get lifeTextEduPlanTitle;
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{Planned study in 1 course} other{Planned study in {n} courses}}'**
+  String lifeTextEduPlanCourseCount(int n);
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no saved weekly plan.'**
+  String get lifeTextEduPlanEmpty;
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} studied of {planned} planned'**
+  String lifeTextEduReviewVsPlan(String done, String planned);
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} studied · no plan for the week'**
+  String lifeTextEduReviewNoPlan(String done);
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Studied'**
+  String get lifeTextEduReviewStudied;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'By subject'**
+  String get lifeTextEduReviewSubjects;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'No study logged this week.'**
+  String get lifeTextEduReviewEmpty;
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} / {planned}'**
+  String lifeTextEduSubjectOf(String done, String planned);
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'↑ Goal reached'**
+  String get lifeTextEduSubjectReached;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'↓ Under half of the goal'**
+  String get lifeTextEduSubjectLow;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'→ On track'**
+  String get lifeTextEduSubjectOnTrack;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Study analytics'**
+  String get lifeTextEduAnalyticsTitle;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Premium'**
+  String get lifeTextEduPremiumTag;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 30 days · study'**
+  String get lifeTextEduAnalyticsHeroLabel;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Average by weekday (minutes)'**
+  String get lifeTextEduAnalyticsByWeekday;
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Average study minutes by weekday. {detail}'**
+  String lifeTextEduAnalyticsChartSummary(String detail);
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'You study most on {day}, about {minutes} min a day.'**
+  String lifeTextEduAnalyticsBestDay(String day, int minutes);
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Subject split'**
+  String get lifeTextEduAnalyticsSubjects;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'No study logged in the last 30 days.'**
+  String get lifeTextEduAnalyticsEmpty;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Consistency map'**
+  String get lifeTextEduHistoryHeatmap;
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Studied on {days} of the last 90 days; busiest day {top}.'**
+  String lifeTextEduHistoryHeatSummary(int days, String top);
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent weeks'**
+  String get lifeTextEduHistoryRecentWeeks;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent study days'**
+  String get lifeTextEduHistoryRecentDays;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get lifeTextEduHistoryYesterday;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'No study logged yet.'**
+  String get lifeTextEduHistoryEmpty;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly routine'**
+  String get lifeTextEduRoutineTitle;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'No weekly routine saved.'**
+  String get lifeTextEduRoutineNone;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'No blocks for this day.'**
+  String get lifeTextEduRoutineDayEmpty;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a study log in chat'**
+  String get lifeTextStudyChatAdd;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Days'**
+  String get lifeTextProgramDaysSection;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the program.'**
+  String get lifeTextProgramLoadFailed;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'No programs yet'**
+  String get lifeTextProgramNoneTitle;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'No programs are available.'**
+  String get lifeTextProgramNoneNote;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'You can ask questions about programs in the chat.'**
+  String get lifeTextProgramChatNote;
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =1{1 day} other{{days} days}}'**
+  String lifeTextProgramDuration(int days);
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Day {day} / {total}'**
+  String lifeTextProgramDayOf(int day, int total);
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'{total, plural, =1{{done}/1 day done} other{{done}/{total} days done}}'**
+  String lifeTextProgramDoneOf(int done, int total);
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Day {day}'**
+  String lifeTextProgramDayLabel(int day);
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Week {week} · Your letter'**
+  String lifeTextProgramWeekLetter(int week);
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Start program'**
+  String get lifeTextProgramStart;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Started'**
+  String get lifeTextProgramStartedTag;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave program'**
+  String get lifeTextProgramAbandon;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Today is done'**
+  String get lifeTextProgramTodayDone;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Finished'**
+  String get lifeTextProgramFinishedTag;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'pending'**
+  String get lifeTextProgramStatusPending;
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” started.'**
+  String lifeTextProgramStartedSnack(String name);
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” resumed.'**
+  String lifeTextProgramResumedSnack(String name);
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” paused. You can resume any time.'**
+  String lifeTextProgramPausedSnack(String name);
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” restarted.'**
+  String lifeTextProgramRestartedSnack(String name);
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” stopped.'**
+  String lifeTextProgramStoppedSnack(String name);
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Day {day} done.'**
+  String lifeTextProgramDayDoneSnack(int day);
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Day {day} done · 1 routine added.} other{Day {day} done · {count} routines added.}}'**
+  String lifeTextProgramDayDoneRoutinesSnack(int day, int count);
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave program?'**
+  String get lifeTextProgramAbandonTitle;
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” will stop. Your progress is kept and you can start again.'**
+  String lifeTextProgramAbandonBody(String name);
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave'**
+  String get lifeTextProgramAbandonConfirm;
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” is paused. When you resume, it continues from where you were.'**
+  String lifeTextProgramPausedNote(String name);
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Program finished. You can ask questions in the chat.'**
+  String get lifeTextProgramRoutineAsk;
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'{missed, plural, =1{1 day skipped} other{{missed} days skipped}}'**
+  String lifeTextProgramSkippedDays(int missed);
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 goal} other{{n} goals}}'**
+  String lifeTextFinGoalsCount(int n);
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'{monthly} a month'**
+  String lifeTextFinGoalsMonthly(String monthly);
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'nearest is today'**
+  String get lifeTextAssetsNearestToday;
+
+  /// LifeStrings sentence moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =1{nearest in 1 day} other{nearest in {days} days}}'**
+  String lifeTextAssetsNearestInDays(int days);
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'See all'**
+  String get lifeTextFinSeeAll;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer'**
+  String get lifeTextFinTypeTransfer;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Zero-based'**
+  String get lifeTextFinMethodZero;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get lifeTextFinanceRecordRetry;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'On'**
+  String get lifeTextFinanceRulesOn;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get lifeTextAssetsDetailInfo;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived'**
+  String get lifeTextCatStateArchived;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Records'**
+  String get lifeTextCatEntryCount;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived'**
+  String get lifeTextTrkArchived;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'No archived measurements.'**
+  String get lifeTextTrkEmptyArchived;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'No target'**
+  String get lifeTextTrkNoTarget;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get lifeTextEduRetry;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'In progress'**
+  String get lifeTextEduOngoing;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get lifeTextEduFinished;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Courses'**
+  String get lifeTextEduPlanCoursesLabel;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Planned'**
+  String get lifeTextEduReviewPlanned;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'Streak'**
+  String get lifeTextEduAnalyticsStreak;
+
+  /// LifeStrings text moved from the Turkish and English only code.
+  ///
+  /// In en, this message translates to:
+  /// **'In progress'**
+  String get lifeTextProgramActiveSection;
+
   /// Crisis card body when the checked help lines of the device's country are shown. Cautious, no diagnosis.
   ///
   /// In en, this message translates to:
@@ -30747,7 +32199,7 @@ abstract class AppLocalizations {
   /// **'Only your own records, added up. This is not a medical assessment.'**
   String get searchHealthNote;
 
-  /// Crisis card, above the help lines: the numbers follow the country where the phone seems to be (mobile network, else time zone), never its language; the person may be elsewhere; country is an ISO code.
+  /// Crisis card, above the help lines: the numbers follow the country where the phone seems to be (mobile network, else time zone), never its language; the person may be elsewhere; country is the country's name (countryName<ISO>).
   ///
   /// In en, this message translates to:
   /// **'These numbers are for the country where this phone seems to be ({country}), by its mobile network or time zone. If you are somewhere else, call the local emergency number there.'**
@@ -30830,6 +32282,234 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Use this text'**
   String get imageTextUse;
+
+  /// No description provided for @srcImportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Import from another app'**
+  String get srcImportTitle;
+
+  /// No description provided for @srcImportAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Which app is this file from?'**
+  String get srcImportAsk;
+
+  /// No description provided for @srcImportAskOther.
+  ///
+  /// In en, this message translates to:
+  /// **'None of these'**
+  String get srcImportAskOther;
+
+  /// No description provided for @srcImportHabits.
+  ///
+  /// In en, this message translates to:
+  /// **'Which of your routines is each habit? A habit without a routine is not imported.'**
+  String get srcImportHabits;
+
+  /// No description provided for @srcImportMoods.
+  ///
+  /// In en, this message translates to:
+  /// **'Which mood is each of these labels? A label without a mood is not imported.'**
+  String get srcImportMoods;
+
+  /// No description provided for @srcImportSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Do not import'**
+  String get srcImportSkip;
+
+  /// No description provided for @srcImportShowPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the preview'**
+  String get srcImportShowPreview;
+
+  /// No description provided for @srcImportPreviewNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is saved until you say yes.'**
+  String get srcImportPreviewNote;
+
+  /// No description provided for @srcImportToAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'To add: {count}'**
+  String srcImportToAdd(int count);
+
+  /// No description provided for @srcImportKnown.
+  ///
+  /// In en, this message translates to:
+  /// **'Already there: {count}'**
+  String srcImportKnown(int count);
+
+  /// No description provided for @srcImportMaybe.
+  ///
+  /// In en, this message translates to:
+  /// **'Maybe already there, kept as they are: {count}'**
+  String srcImportMaybe(int count);
+
+  /// No description provided for @srcImportAttachments.
+  ///
+  /// In en, this message translates to:
+  /// **'Attachments counted, not imported: {count}'**
+  String srcImportAttachments(int count);
+
+  /// No description provided for @srcImportRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'Not taken: {count}'**
+  String srcImportRefused(int count);
+
+  /// No description provided for @srcImportSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, save ({count})'**
+  String srcImportSave(int count);
+
+  /// No description provided for @srcImportNothingNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing new to add.'**
+  String get srcImportNothingNew;
+
+  /// No description provided for @srcImportSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved: {count}'**
+  String srcImportSaved(int count);
+
+  /// No description provided for @srcImportUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo this whole import'**
+  String get srcImportUndo;
+
+  /// No description provided for @srcImportUndone.
+  ///
+  /// In en, this message translates to:
+  /// **'Taken back: {count}'**
+  String srcImportUndone(int count);
+
+  /// No description provided for @srcImportKeptChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Changed since the import, so kept: {count}'**
+  String srcImportKeptChanged(int count);
+
+  /// No description provided for @srcImportOtherOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'The account changed. Nothing was saved.'**
+  String get srcImportOtherOwner;
+
+  /// No description provided for @srcImportFileError.
+  ///
+  /// In en, this message translates to:
+  /// **'This file could not be read. Nothing was saved.'**
+  String get srcImportFileError;
+
+  /// No description provided for @srcImportTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is too large to import. Nothing was saved.'**
+  String get srcImportTooLarge;
+
+  /// No description provided for @srcImportReasonDate.
+  ///
+  /// In en, this message translates to:
+  /// **'date not readable'**
+  String get srcImportReasonDate;
+
+  /// No description provided for @srcImportReasonMood.
+  ///
+  /// In en, this message translates to:
+  /// **'mood not known'**
+  String get srcImportReasonMood;
+
+  /// No description provided for @srcImportReasonValue.
+  ///
+  /// In en, this message translates to:
+  /// **'value not known'**
+  String get srcImportReasonValue;
+
+  /// No description provided for @srcImportReasonPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'date outside the range that can be imported'**
+  String get srcImportReasonPeriod;
+
+  /// No description provided for @srcImportReasonNoTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'nowhere to save it (no routine chosen, or no words)'**
+  String get srcImportReasonNoTarget;
+
+  /// No description provided for @srcImportReasonEarlierMood.
+  ///
+  /// In en, this message translates to:
+  /// **'an earlier mood of the same day'**
+  String get srcImportReasonEarlierMood;
+
+  /// No description provided for @srcImportReasonNotMarked.
+  ///
+  /// In en, this message translates to:
+  /// **'filled in by the app, not by you'**
+  String get srcImportReasonNotMarked;
+
+  /// No description provided for @srcImportReasonMissed.
+  ///
+  /// In en, this message translates to:
+  /// **'marked as missed'**
+  String get srcImportReasonMissed;
+
+  /// No description provided for @srcImportReasonOther.
+  ///
+  /// In en, this message translates to:
+  /// **'not in a readable form'**
+  String get srcImportReasonOther;
+
+  /// No description provided for @srcImportReasonSameDay.
+  ///
+  /// In en, this message translates to:
+  /// **'another mark of the same day'**
+  String get srcImportReasonSameDay;
+
+  /// No description provided for @srcImportNotSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Not saved: {count}'**
+  String srcImportNotSaved(int count);
+
+  /// No description provided for @srcImportSaveStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving stopped with an error. What was saved stays; open the file again to see it.'**
+  String get srcImportSaveStopped;
+
+  /// No description provided for @srcImportUndoStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo stopped with an error. Try again.'**
+  String get srcImportUndoStopped;
+
+  /// No description provided for @srcImportUndoOtherOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'The account changed. Nothing was taken back.'**
+  String get srcImportUndoOtherOwner;
+
+  /// No description provided for @srcImportNothingUndone.
+  ///
+  /// In en, this message translates to:
+  /// **'There was nothing to take back.'**
+  String get srcImportNothingUndone;
+
+  /// No description provided for @srcImportUndoOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Not taken back yet: {count}. Try undo again.'**
+  String srcImportUndoOpen(int count);
 
   /// L2-224b: title of the 'can I afford this' card on the freedom screen.
   ///
@@ -31916,6 +33596,204 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The rule holds for records with all of these words (tap one to leave it out):'**
   String get correctionLearnWords;
+
+  /// Name of the country with ISO code AT, plain (nominative) form; shown in parentheses or after a colon, never inside a sentence that would change its case.
+  ///
+  /// In en, this message translates to:
+  /// **'Austria'**
+  String get countryNameAT;
+
+  /// Name of the country with ISO code BE, plain (nominative) form; shown in parentheses or after a colon, never inside a sentence that would change its case.
+  ///
+  /// In en, this message translates to:
+  /// **'Belgium'**
+  String get countryNameBE;
+
+  /// Name of the country with ISO code BG, plain (nominative) form; shown in parentheses or after a colon, never inside a sentence that would change its case.
+  ///
+  /// In en, this message translates to:
+  /// **'Bulgaria'**
+  String get countryNameBG;
+
+  /// Name of the country with ISO code HR, plain (nominative) form; shown in parentheses or after a colon, never inside a sentence that would change its case.
+  ///
+  /// In en, this message translates to:
+  /// **'Croatia'**
+  String get countryNameHR;
+
+  /// Name of the country with ISO code CY, plain (nominative) form; shown in parentheses or after a colon, never inside a sentence that would change its case.
+  ///
+  /// In en, this message translates to:
+  /// **'Cyprus'**
+  String get countryNameCY;
+
+  /// Name of the country with ISO code CZ, plain (nominative) form; shown in parentheses or after a colon, never inside a sentence that would change its case.
+  ///
+  /// In en, this message translates to:
+  /// **'Czechia'**
+  String get countryNameCZ;
+
+  /// Name of the country with ISO code DK, plain (nominative) form; shown in parentheses or after a colon, never inside a sentence that would change its case.
+  ///
+  /// In en, this message translates to:
+  /// **'Denmark'**
+  String get countryNameDK;
+
+  /// Name of the country with ISO code EE, plain (nominative) form; shown in parentheses or after a colon, never inside a sentence that would change its case.
+  ///
+  /// In en, this message translates to:
+  /// **'Estonia'**
+  String get countryNameEE;
+
+  /// Name of the country with ISO code FI, plain (nominative) form; shown in parentheses or after a colon, never inside a sentence that would change its case.
+  ///
+  /// In en, this message translates to:
+  /// **'Finland'**
+  String get countryNameFI;
+
+  /// Name of the country with ISO code FR, plain (nominative) form; shown in parentheses or after a colon, never inside a sentence that would change its case.
+  ///
+  /// In en, this message translates to:
+  /// **'France'**
+  String get countryNameFR;
+
+  /// Name of the country with ISO code DE, plain (nominative) form; shown in parentheses or after a colon, never inside a sentence that would change its case.
+  ///
+  /// In en, this message translates to:
+  /// **'Germany'**
+  String get countryNameDE;
+
+  /// Name of the country with ISO code GR, plain (nominative) form; shown in parentheses or after a colon, never inside a sentence that would change its case.
+  ///
+  /// In en, this message translates to:
+  /// **'Greece'**
+  String get countryNameGR;
+
+  /// Name of the country with ISO code HU, plain (nominative) form; shown in parentheses or after a colon, never inside a sentence that would change its case.
+  ///
+  /// In en, this message translates to:
+  /// **'Hungary'**
+  String get countryNameHU;
+
+  /// Name of the country with ISO code IE, plain (nominative) form; shown in parentheses or after a colon, never inside a sentence that would change its case.
+  ///
+  /// In en, this message translates to:
+  /// **'Ireland'**
+  String get countryNameIE;
+
+  /// Name of the country with ISO code IT, plain (nominative) form; shown in parentheses or after a colon, never inside a sentence that would change its case.
+  ///
+  /// In en, this message translates to:
+  /// **'Italy'**
+  String get countryNameIT;
+
+  /// Name of the country with ISO code LV, plain (nominative) form; shown in parentheses or after a colon, never inside a sentence that would change its case.
+  ///
+  /// In en, this message translates to:
+  /// **'Latvia'**
+  String get countryNameLV;
+
+  /// Name of the country with ISO code LT, plain (nominative) form; shown in parentheses or after a colon, never inside a sentence that would change its case.
+  ///
+  /// In en, this message translates to:
+  /// **'Lithuania'**
+  String get countryNameLT;
+
+  /// Name of the country with ISO code LU, plain (nominative) form; shown in parentheses or after a colon, never inside a sentence that would change its case.
+  ///
+  /// In en, this message translates to:
+  /// **'Luxembourg'**
+  String get countryNameLU;
+
+  /// Name of the country with ISO code MT, plain (nominative) form; shown in parentheses or after a colon, never inside a sentence that would change its case.
+  ///
+  /// In en, this message translates to:
+  /// **'Malta'**
+  String get countryNameMT;
+
+  /// Name of the country with ISO code NL, plain (nominative) form; shown in parentheses or after a colon, never inside a sentence that would change its case.
+  ///
+  /// In en, this message translates to:
+  /// **'Netherlands'**
+  String get countryNameNL;
+
+  /// Name of the country with ISO code PL, plain (nominative) form; shown in parentheses or after a colon, never inside a sentence that would change its case.
+  ///
+  /// In en, this message translates to:
+  /// **'Poland'**
+  String get countryNamePL;
+
+  /// Name of the country with ISO code PT, plain (nominative) form; shown in parentheses or after a colon, never inside a sentence that would change its case.
+  ///
+  /// In en, this message translates to:
+  /// **'Portugal'**
+  String get countryNamePT;
+
+  /// Name of the country with ISO code RO, plain (nominative) form; shown in parentheses or after a colon, never inside a sentence that would change its case.
+  ///
+  /// In en, this message translates to:
+  /// **'Romania'**
+  String get countryNameRO;
+
+  /// Name of the country with ISO code SK, plain (nominative) form; shown in parentheses or after a colon, never inside a sentence that would change its case.
+  ///
+  /// In en, this message translates to:
+  /// **'Slovakia'**
+  String get countryNameSK;
+
+  /// Name of the country with ISO code SI, plain (nominative) form; shown in parentheses or after a colon, never inside a sentence that would change its case.
+  ///
+  /// In en, this message translates to:
+  /// **'Slovenia'**
+  String get countryNameSI;
+
+  /// Name of the country with ISO code ES, plain (nominative) form; shown in parentheses or after a colon, never inside a sentence that would change its case.
+  ///
+  /// In en, this message translates to:
+  /// **'Spain'**
+  String get countryNameES;
+
+  /// Name of the country with ISO code SE, plain (nominative) form; shown in parentheses or after a colon, never inside a sentence that would change its case.
+  ///
+  /// In en, this message translates to:
+  /// **'Sweden'**
+  String get countryNameSE;
+
+  /// Name of the country with ISO code US, plain (nominative) form; shown in parentheses or after a colon, never inside a sentence that would change its case.
+  ///
+  /// In en, this message translates to:
+  /// **'United States'**
+  String get countryNameUS;
+
+  /// Name of the country with ISO code GB, plain (nominative) form; shown in parentheses or after a colon, never inside a sentence that would change its case.
+  ///
+  /// In en, this message translates to:
+  /// **'United Kingdom'**
+  String get countryNameGB;
+
+  /// Name of the country with ISO code BR, plain (nominative) form; shown in parentheses or after a colon, never inside a sentence that would change its case.
+  ///
+  /// In en, this message translates to:
+  /// **'Brazil'**
+  String get countryNameBR;
+
+  /// Name of the country with ISO code JP, plain (nominative) form; shown in parentheses or after a colon, never inside a sentence that would change its case.
+  ///
+  /// In en, this message translates to:
+  /// **'Japan'**
+  String get countryNameJP;
+
+  /// Name of the country with ISO code KR, plain (nominative) form; shown in parentheses or after a colon, never inside a sentence that would change its case.
+  ///
+  /// In en, this message translates to:
+  /// **'South Korea'**
+  String get countryNameKR;
+
+  /// Name of the country with ISO code TR, plain (nominative) form; shown in parentheses or after a colon, never inside a sentence that would change its case.
+  ///
+  /// In en, this message translates to:
+  /// **'Türkiye'**
+  String get countryNameTR;
 
   /// Line above the chat when it was opened from an area screen; {area} is the area's name.
   ///

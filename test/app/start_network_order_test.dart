@@ -28,6 +28,8 @@ import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/features/system/recovery/recovery_screen.dart';
 import 'package:lifeos/main.dart' as app;
 
+import '../helpers/delete_when_quiet.dart';
+
 const _hiveKeyName = 'lifeos_hive_encryption_key';
 
 class _Paths extends PathProviderPlatform {
@@ -232,7 +234,8 @@ void main() {
     HiveEncryptionService.forgetCachedCipherAfterErasure();
     HiveService.debugResetInitializedForTesting();
     StartNetworkGate.debugReset();
-    root.deleteSync(recursive: true);
+    // Gerçek açılışın yazıcıları kapanırken bir dosya daha bırakabilir.
+    await deleteWhenQuiet(root);
   });
 
   startTest('sağlam depo: önce izin okunur, sonra oturum yenilenir ve mağaza '

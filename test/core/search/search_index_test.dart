@@ -148,8 +148,11 @@ void main() {
       expectNoWord('ilaç');
       expectNoWord('ışıkgöl');
       expect(await find('tansiyon', areas: _f), isEmpty);
-      expect(index.debugDocumentCount, 1);
+      // The money record is in its own area, without its typed words.
+      expect(index.debugDocumentCount, 2);
       expectNoWord('tansiyon');
+      expectNoWord('eczane');
+      expectNoWord('ilaç');
       expectNoWord('ışıkgöl');
       expect(await find('fizik', areas: _f), ['physics']);
     });
@@ -165,9 +168,12 @@ void main() {
 
     test('free text and unclear records need every area', () async {
       expect(await find('ilaç', areas: _f), isEmpty);
-      // The category is a name the person typed: free text too.
+      // The category is a name the person typed: free text too. The money
+      // record itself is found in its own area by what was chosen, without
+      // the name.
       expect(await find('eczane', areas: _f), isEmpty);
-      expect(await find('try', areas: _f), isEmpty);
+      expect(await find('try', areas: _f), ['pharmacy']);
+      expectNoWord('ışıkgöl');
       // A movement with only chosen values and numbers is finance alone.
       await put('salary', 'movement', {
         'amount': 1200,

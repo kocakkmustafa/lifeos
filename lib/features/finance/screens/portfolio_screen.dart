@@ -143,13 +143,16 @@ class PortfolioAssetDetailScreen extends ConsumerWidget {
             label: asset.assetType,
             value: formatFinanceMoney(asset.value, symbol: symbol),
             caption: showGain
-                ? '$arrow ${formatFinanceMoney(gain, symbol: symbol, signed: true)} · ${s.finVsCost.toLowerCase()} ${gain >= 0 ? '+' : '−'}${formatFinancePercent1(gainPct.abs())}'
+                ? '$arrow ${formatFinanceMoney(gain, symbol: symbol, signed: true)} · ${s.finVsCost.toLowerCase()} ${gain >= 0 ? '+' : '−'}${formatFinancePercent1(gainPct.abs(), locale: s.l10n.localeName)}'
                 : null,
           ),
           const SizedBox(height: LifeTokens.space4),
           FinRows(
             rows: [
-              FinKv(s.finShare, lifePercent(share * 100)),
+              FinKv(
+                s.finShare,
+                lifePercent(share * 100, locale: s.l10n.localeName),
+              ),
               if (detail != null && detail.quantity > 0)
                 FinKv(s.finQuantity, detail.quantity.toString()),
               if (detail != null && detail.avgPrice > 0)
@@ -162,7 +165,7 @@ class PortfolioAssetDetailScreen extends ConsumerWidget {
               if (showGain)
                 FinKv(
                   s.finVsCost,
-                  '$arrow ${gain >= 0 ? '+' : '−'}${formatFinancePercent1(gainPct.abs())}',
+                  '$arrow ${gain >= 0 ? '+' : '−'}${formatFinancePercent1(gainPct.abs(), locale: s.l10n.localeName)}',
                 ),
             ],
           ),

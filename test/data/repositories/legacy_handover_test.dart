@@ -1,6 +1,7 @@
 // L2-047: double read and handover mark (roadmap 5.1 stages 4 and 5).
 // Invented data only.
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:drift/drift.dart' hide isNull;
 import 'package:drift/native.dart';
@@ -174,6 +175,55 @@ void main() {
     // The build's switch is off by default.
     expect(kLegacyHandoverEnabled, isFalse);
     expect(legacyHandover(db).enabled, isFalse);
+  });
+
+  test(
+    'L2-093: the start\'s caller is switched off by default: nothing read '
+    'or written; switched on it hands the signed-in owner over once',
+    () async {
+      expect(
+        await startLegacyHandoverRuntime(
+          db,
+          owner: () => _a,
+          sources: sources(),
+        ),
+        isNull,
+      );
+      expect(await count('records'), 0);
+      expect(await count('legacy_copy_runs'), 0);
+      expect(await count('legacy_holds'), 0);
+      final rows = await count('finance_transactions');
+      final o = await startLegacyHandoverRuntime(
+        db,
+        enabled: true,
+        owner: () => _a,
+        sources: sources(),
+      );
+      expect(o!.step, LegacyHandoverStep.switched, reason: o.reason);
+      expect(await legacyHandover(db, enabled: true).isOn(_a), isTrue);
+      expect(await legacyHandover(db, enabled: true).isOn(_b), isFalse);
+      // Already handed over: not again. No old row was deleted or moved.
+      expect(
+        await startLegacyHandoverRuntime(
+          db,
+          enabled: true,
+          owner: () => _a,
+          sources: sources(),
+        ),
+        isNull,
+      );
+      expect(await count('finance_transactions'), rows);
+    },
+  );
+
+  test('L2-093: the start calls the handover after the copy', () {
+    final boot = File(
+      'lib/features/system/recovery/boot_screen.dart',
+    ).readAsStringSync();
+    final copy = boot.indexOf('await startLegacyCopyRuntime(db');
+    final hand = boot.indexOf('await startLegacyHandoverRuntime(db');
+    expect(copy, greaterThan(0));
+    expect(hand, greaterThan(copy));
   });
 
   test('an equal owner is handed over: records of that owner only, every '

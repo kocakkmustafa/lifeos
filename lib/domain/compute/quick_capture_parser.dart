@@ -75,8 +75,13 @@ bool isValidMoodCaptureAmount(double amount) =>
 ///
 /// [languageCode] yalnız iki türlü okunabilen ayraçlı sayılar içindir
 /// ("1.500 EUR"); bilinmiyorsa böyle bir miktar boş kalır ve sorulur.
-List<CapturedEntry> parseQuickCapture(String input, {String? languageCode}) => [
-  for (final s in splitCaptureSegments(input)) _parseSegment(s, languageCode),
+List<CapturedEntry> parseQuickCapture(
+  String input, {
+  String? languageCode,
+  DateTime? now,
+}) => [
+  for (final s in splitCaptureSegments(input))
+    _parseSegment(s, languageCode, now),
 ];
 
 // "Nov 3, 2026" tarihindeki virgül ayırıcı değildir (yıl tutar sayılmasın).
@@ -135,12 +140,19 @@ List<String> splitCaptureSegments(String input, {bool englishAnd = false}) {
 ///
 /// Metin bugünden başka bir gün söylüyorsa sonuç DÜŞÜK güvenlidir: günü
 /// ([captureDayOf]) okumayan yüzey onu sessizce bugüne yazmasın, göstersin.
-CapturedEntry parseCaptureSegment(String segment, {String? languageCode}) {
-  final e = _parseSegment(segment, languageCode);
+///
+/// [now] is the day the text was written; the default is the wall clock.
+CapturedEntry parseCaptureSegment(
+  String segment, {
+  String? languageCode,
+  DateTime? now,
+}) {
+  final at = now ?? DateTime.now();
+  final e = _parseSegment(segment, languageCode, at);
   if (!e.confident || e.type == CaptureType.unknown) return e;
   final day = captureDayOf(
     segment,
-    now: DateTime.now(),
+    now: at,
     sleep: e.type == CaptureType.sleep,
   );
   if (!day.elsewhere) return e;
@@ -1121,12 +1133,16 @@ double? _sleepRangeHours(String raw) {
 
 /// Gün ifadesi ("dün", "3 Kasım'da") sayı/sözcük kurallarından ÖNCE çıkarılır:
 /// gün sayısı hiçbir zaman tutar/miktar olmaz. Ham metin aynen saklanır.
-CapturedEntry _parseSegment(String source, [String? languageCode]) {
+CapturedEntry _parseSegment(
+  String source, [
+  String? languageCode,
+  DateTime? now,
+]) {
   final spelled = readSpelledNumbers(_plainMood(captureDashAsSpace(source)));
   final plain = spelled.text;
   final scan = _DayScan(
     plain,
-    captureDaysBefore(DateTime.now(), 0),
+    captureDaysBefore(now ?? DateTime.now(), 0),
     true,
     null,
     const [],

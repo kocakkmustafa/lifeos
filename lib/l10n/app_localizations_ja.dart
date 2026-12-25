@@ -130,193 +130,191 @@ class AppLocalizationsJa extends AppLocalizations {
   String get routinesSuggestFocusRationale => '一日の予定に合う集中時間を確保しましょう。';
 
   @override
-  String get rutinStringsRoutinesTitle => 'My routines';
+  String get rutinStringsRoutinesTitle => 'マイルーティン';
 
   @override
-  String get rutinStringsRoutineScreenTitle => 'Routine';
+  String get rutinStringsRoutineScreenTitle => 'ルーティン';
 
   @override
-  String get rutinStringsRoutinesTodayLabel => 'Today';
+  String get rutinStringsRoutinesTodayLabel => '今日';
 
   @override
-  String get rutinStringsRoutinesTodayCaption => 'routines completed';
+  String get rutinStringsRoutinesTodayCaption => '件のルーティンを完了';
 
   @override
-  String get rutinStringsRoutinesTodayNoRoutine => 'No routines for today';
+  String get rutinStringsRoutinesTodayNoRoutine => '今日のルーティンはありません';
 
   @override
-  String get rutinStringsRoutineDoneToday => 'Done today';
+  String get rutinStringsRoutineDoneToday => '今日は完了';
 
   @override
-  String get rutinStringsRoutineWaitingToday => 'Waiting today';
+  String get rutinStringsRoutineWaitingToday => '今日は未完了';
 
   @override
   String rutinStringsRoutineLast7(String pct) {
-    return 'last 7 days $pct';
+    return '直近7日 $pct';
   }
 
   @override
-  String get rutinStringsRoutineMarkDone => 'Complete today';
+  String get rutinStringsRoutineMarkDone => '今日を完了にする';
 
   @override
   String rutinStringsRoutineMarkDoneFor(String name) {
-    return 'Complete $name today';
+    return '$nameを今日完了にする';
   }
 
   @override
-  String get rutinStringsRoutineMarkedDone => 'Completed';
+  String get rutinStringsRoutineMarkedDone => '完了しました';
 
   @override
-  String get rutinStringsRoutinesInsightsLink => 'Routine insights';
+  String get rutinStringsRoutinesInsightsLink => 'ルーティンのインサイト';
 
   @override
-  String get rutinStringsRoutinesEmptyTitle => 'No routines yet';
+  String get rutinStringsRoutinesEmptyTitle => 'ルーティンはまだありません';
 
   @override
   String get rutinStringsRoutinesEmptyBody =>
-      'You have no saved routines. They will be listed here once they exist.';
+      '保存されたルーティンはありません。ルーティンができると、ここに表示されます。';
 
   @override
-  String get rutinStringsRoutinesCountSuffix => 'routines';
+  String get rutinStringsRoutinesCountSuffix => '件のルーティン';
 
   @override
-  String get rutinStringsInsightsTitle => 'Routine insights';
+  String get rutinStringsInsightsTitle => 'ルーティンのインサイト';
 
   @override
-  String get rutinStringsInsightsConsistency => 'Consistency';
+  String get rutinStringsInsightsConsistency => '継続度';
 
   @override
-  String get rutinStringsInsightsConsistencyCaption =>
-      'last 30 days, average per routine';
+  String get rutinStringsInsightsConsistencyCaption => '直近30日、ルーティンごとの平均';
 
   @override
-  String get rutinStringsInsightsStatActive => 'Active routines';
+  String get rutinStringsInsightsStatActive => '有効なルーティン';
 
   @override
-  String get rutinStringsInsightsStatLast30 => 'Last 30 days';
+  String get rutinStringsInsightsStatLast30 => '直近30日';
 
   @override
-  String get rutinStringsInsightsStatTotal => 'Total';
+  String get rutinStringsInsightsStatTotal => '合計';
 
   @override
   String rutinStringsInsightTop(String name, int n) {
-    return 'Your most completed routine in the last 30 days: $name ($n days).';
+    return '直近30日でいちばん多く完了したルーティン：$name（$n日）。';
   }
 
   @override
   String rutinStringsInsightWeekday(String day) {
-    return 'Your strongest weekday: $day.';
+    return 'いちばん多く完了した曜日：$day。';
   }
 
   @override
-  String get rutinStringsInsightsModulesTitle => 'By area';
+  String get rutinStringsInsightsModulesTitle => '分野別';
 
   @override
   String rutinStringsInsightsModuleValue(int count, String pct) {
-    return '$count completions · $pct';
+    return '完了 $count件 · $pct';
   }
 
   @override
-  String get rutinStringsInsightsHealthTitle => 'Health data';
+  String get rutinStringsInsightsHealthTitle => '健康データ';
 
   @override
-  String get rutinStringsRoutineStreakCaption => 'day streak';
+  String get rutinStringsRoutineStreakCaption => '日連続';
 
   @override
-  String get rutinStringsRoutineLongest => 'Longest';
+  String get rutinStringsRoutineLongest => '最長';
 
   @override
-  String get rutinStringsRoutineStrength => 'Habit strength';
+  String get rutinStringsRoutineStrength => '習慣の強さ';
 
   @override
-  String get rutinStringsRoutineLast30 => 'Last 30 days';
+  String get rutinStringsRoutineLast30 => '直近30日';
 
   @override
   String rutinStringsRoutineDaysShort(int n) {
-    return '$n d';
+    return '$n日';
   }
 
   @override
-  String get rutinStringsRoutineFreezeNote =>
-      'A grace day was used; the streak continues.';
+  String get rutinStringsRoutineFreezeNote => '猶予日を使ったので、連続記録は続いています。';
 
   @override
-  String get rutinStringsRoutineTodayTitle => 'Today';
+  String get rutinStringsRoutineTodayTitle => '今日';
 
   @override
-  String get rutinStringsRoutineDetailsTitle => 'Details';
+  String get rutinStringsRoutineDetailsTitle => '詳細';
 
   @override
-  String get rutinStringsRoutineKvArea => 'Area';
+  String get rutinStringsRoutineKvArea => '分野';
 
   @override
-  String get rutinStringsRoutineKvFrequency => 'Frequency';
+  String get rutinStringsRoutineKvFrequency => '頻度';
 
   @override
-  String get rutinStringsRoutineKvStreakType => 'Streak type';
+  String get rutinStringsRoutineKvStreakType => '連続記録の種類';
 
   @override
-  String get rutinStringsRoutineKvCritical => 'Important';
+  String get rutinStringsRoutineKvCritical => '重要';
 
   @override
-  String get rutinStringsRoutineKvReminder => 'Reminder';
+  String get rutinStringsRoutineKvReminder => 'リマインダー';
 
   @override
-  String get rutinStringsRoutineKvTracking => 'Tracking';
+  String get rutinStringsRoutineKvTracking => '記録方法';
 
   @override
-  String get rutinStringsRoutineKvIdentity => 'Identity statement';
+  String get rutinStringsRoutineKvIdentity => 'アイデンティティ宣言';
 
   @override
-  String get rutinStringsRoutineKvTemplate => 'Template source';
+  String get rutinStringsRoutineKvTemplate => 'テンプレートの出どころ';
 
   @override
-  String get rutinStringsRoutineYes => 'Yes';
+  String get rutinStringsRoutineYes => 'はい';
 
   @override
-  String get rutinStringsHeatmapTitle => 'Last 12 weeks';
+  String get rutinStringsHeatmapTitle => '直近12週間';
 
   @override
-  String get rutinStringsHeatmapLegendDone => 'Done';
+  String get rutinStringsHeatmapLegendDone => '完了';
 
   @override
-  String get rutinStringsHeatmapLegendSkipped => 'Skipped';
+  String get rutinStringsHeatmapLegendSkipped => 'スキップ';
 
   @override
-  String get rutinStringsHeatmapLegendNone => 'No record';
+  String get rutinStringsHeatmapLegendNone => '記録なし';
 
   @override
   String rutinStringsHeatmapSummary(int done, int skipped) {
-    return 'In the last 12 weeks: $done days done, $skipped skipped.';
+    return '直近12週間：$done日完了、$skipped日スキップ。';
   }
 
   @override
-  String get rutinStringsHeatmapStateDone => 'done';
+  String get rutinStringsHeatmapStateDone => '完了';
 
   @override
-  String get rutinStringsHeatmapStateSkipped => 'skipped';
+  String get rutinStringsHeatmapStateSkipped => 'スキップ';
 
   @override
-  String get rutinStringsHeatmapStateNone => 'no record';
+  String get rutinStringsHeatmapStateNone => '記録なし';
 
   @override
-  String get rutinStringsWeeklyTitle => 'Weekly completion';
+  String get rutinStringsWeeklyTitle => '週ごとの完了数';
 
   @override
   String rutinStringsWeeklyChartLabel(String list) {
-    return 'Days done per week: $list';
+    return '週ごとの完了日数：$list';
   }
 
   @override
   String rutinStringsWeeklySummary(int total, int best) {
-    return '$total days done in 12 weeks. Best week: $best days.';
+    return '12週間で合計$total日完了。最も多かった週：$best日。';
   }
 
   @override
-  String get rutinStringsWeeklyEmpty => 'No completed days in this period.';
+  String get rutinStringsWeeklyEmpty => 'この期間に完了した日はありません。';
 
   @override
-  String get rutinStringsRoutineNotesTitle => 'Notes';
+  String get rutinStringsRoutineNotesTitle => 'メモ';
 
   @override
   String get routinesSuggestFinanceWeeklyHeadline => '日曜20:00 — 一週間の振り返り';
@@ -621,37 +619,33 @@ class AppLocalizationsJa extends AppLocalizations {
   String get brainInsightConfUncertain => '不確実';
 
   @override
-  String get periodSummaryTitle => 'Period summary';
+  String get periodSummaryTitle => '期間のまとめ';
 
   @override
-  String get periodSummaryComputedNote =>
-      'Calculated on this device from your records.';
+  String get periodSummaryComputedNote => 'あなたの記録からこの端末で計算しました。';
 
   @override
-  String get periodSummaryWeek => 'This week';
+  String get periodSummaryWeek => '今週';
 
   @override
-  String get periodSummaryMonth => 'This month';
+  String get periodSummaryMonth => '今月';
 
   @override
-  String get periodSummaryWeekSoFar =>
-      'This week so far, compared with the same part of last week.';
+  String get periodSummaryWeekSoFar => '今週のここまでを、先週の同じ期間と比べています。';
 
   @override
-  String get periodSummaryMonthSoFar =>
-      'This month so far, compared with the same part of last month.';
+  String get periodSummaryMonthSoFar => '今月のここまでを、先月の同じ期間と比べています。';
 
   @override
-  String get periodSummaryEmpty =>
-      'No records in this area for this period yet.';
+  String get periodSummaryEmpty => 'この期間のこの分野には、まだ記録がありません。';
 
   @override
   String periodSummaryRecords(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count records',
-      one: '1 record',
+      other: '$count件の記録',
+      one: '1件の記録',
     );
     return '$_temp0';
   }
@@ -661,20 +655,20 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'on $count days',
-      one: 'on 1 day',
+      other: '$count日間',
+      one: '1日間',
     );
     return '$_temp0';
   }
 
   @override
   String periodSummaryMean(String mean, String min, String max) {
-    return 'Average $mean (lowest $min, highest $max)';
+    return '平均 $mean（最低 $min、最高 $max）';
   }
 
   @override
   String periodSummarySingleValue(String value) {
-    return 'One value: $value';
+    return '値は1つ：$value';
   }
 
   @override
@@ -682,49 +676,46 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count entries marked as did not happen, counted as 0',
-      one: '1 entry marked as did not happen, counted as 0',
+      other: '「なかった」と記録された$count件を0として集計',
+      one: '「なかった」と記録された1件を0として集計',
     );
     return '$_temp0';
   }
 
   @override
-  String get periodSummaryNoneThisPeriod => 'No records this period';
+  String get periodSummaryNoneThisPeriod => 'この期間の記録はありません';
 
   @override
   String periodSummaryPrevious(String records) {
-    return 'Previous period: $records';
+    return '前の期間：$records';
   }
 
   @override
-  String get periodSummaryNoPrevious =>
-      'No records in the previous period, so no comparison.';
+  String get periodSummaryNoPrevious => '前の期間に記録がないため、比較はしていません。';
 
   @override
   String periodSummaryMeanChange(String delta) {
-    return 'Average change: $delta';
+    return '平均の差：$delta';
   }
 
   @override
-  String get periodSummaryMeanSame => 'Average unchanged';
+  String get periodSummaryMeanSame => '平均は変わりません';
 
   @override
-  String get periodSummaryMeanTooLittle =>
-      'Too few values to compare averages.';
+  String get periodSummaryMeanTooLittle => '平均を比べるには値が足りません。';
 
   @override
-  String get periodSummaryMeanNotComparable =>
-      'Averages could not be compared.';
+  String get periodSummaryMeanNotComparable => '平均を比べられませんでした。';
 
   @override
   String periodSummarySources(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count records',
-      one: '1 record',
+      other: '$count件の記録',
+      one: '1件の記録',
     );
-    return 'Sources: $_temp0';
+    return '出典：$_temp0';
   }
 
   @override
@@ -732,21 +723,20 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count more records not listed',
-      one: '1 more record not listed',
+      other: 'ほか$count件の記録は表示していません',
+      one: 'ほか1件の記録は表示していません',
     );
     return '$_temp0';
   }
 
   @override
-  String get periodSummarySourceAbsent => 'did not happen';
+  String get periodSummarySourceAbsent => 'なかった';
 
   @override
-  String get periodSummaryHiddenNote =>
-      'Areas whose category is turned off in memory settings are not shown here.';
+  String get periodSummaryHiddenNote => 'メモリ設定でカテゴリがオフになっている分野は、ここには表示されません。';
 
   @override
-  String get periodSummaryNearZero => 'almost 0';
+  String get periodSummaryNearZero => 'ほぼ0';
 
   @override
   String brainInsightConfDays(Object n) {
@@ -1480,7 +1470,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get brainZReportAbsentValue => 'なかった';
 
   @override
-  String get brainZReportTopBar => 'Z-Report';
+  String get brainZReportTopBar => 'Zレポート';
 
   @override
   String get brainZReportTitle => '一日の内容をBrainに取り込む';
@@ -1609,11 +1599,11 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String saglikDetayStringsBloodLastTest(String date) {
-    return 'Latest test · $date';
+    return '最新の検査 · $date';
   }
 
   @override
-  String get saglikDetayStringsBloodValuesWord => 'values';
+  String get saglikDetayStringsBloodValuesWord => '項目';
 
   @override
   String saglikDetayStringsBloodReference(
@@ -1621,72 +1611,72 @@ class AppLocalizationsJa extends AppLocalizations {
     String high,
     String unit,
   ) {
-    return 'reference $low–$high $unit';
+    return '基準値 $low～$high $unit';
   }
 
   @override
-  String get saglikDetayStringsThisValue => 'This value';
+  String get saglikDetayStringsThisValue => 'この値';
 
   @override
-  String get saglikDetayStringsConsultTag => 'Talk to a doctor';
+  String get saglikDetayStringsConsultTag => '医師に相談';
 
   @override
-  String get saglikDetayStringsRecoveryToday => 'Recovery · today';
+  String get saglikDetayStringsRecoveryToday => '回復 · 今日';
 
   @override
-  String get saglikDetayStringsFactors => 'Factors';
+  String get saglikDetayStringsFactors => '要因';
 
   @override
   String get saglikDetayStringsRecoveryEmptyBody =>
-      'Recovery appears here once sleep, HRV or heart-rate data is available.';
+      '睡眠、HRV、心拍数のデータが入ると、回復がここに表示されます。';
 
   @override
-  String get saglikDetayStringsStressDailyEmpty => 'No stress entries yet.';
+  String get saglikDetayStringsStressDailyEmpty => 'ストレスの記録はまだありません。';
 
   @override
-  String get saglikDetayStringsAnalysisHeroLabel => 'Analysis · latest';
+  String get saglikDetayStringsAnalysisHeroLabel => '分析 · 最新';
 
   @override
   String saglikDetayStringsAnalysisHeroCaption(int perf, int def) {
-    return '$perf performance · $def nutrition and metabolic';
+    return 'パフォーマンス $perf件 · 栄養と代謝 $def件';
   }
 
   @override
-  String get saglikDetayStringsAnalysisCountWord => 'insights';
+  String get saglikDetayStringsAnalysisCountWord => '件のインサイト';
 
   @override
-  String get saglikDetayStringsSeverityAlert => 'Alert';
+  String get saglikDetayStringsSeverityAlert => '警告';
 
   @override
-  String get saglikDetayStringsSeverityWarning => 'Attention';
+  String get saglikDetayStringsSeverityWarning => '注意';
 
   @override
-  String get saglikDetayStringsSeverityNudge => 'Suggestion';
+  String get saglikDetayStringsSeverityNudge => '提案';
 
   @override
-  String get saglikDetayStringsSeverityInfo => 'Info';
+  String get saglikDetayStringsSeverityInfo => '情報';
 
   @override
-  String get saglikDetayStringsProgramTrainingTab => 'Training';
+  String get saglikDetayStringsProgramTrainingTab => 'トレーニング';
 
   @override
-  String get saglikDetayStringsProgramNutritionTab => 'Nutrition';
+  String get saglikDetayStringsProgramNutritionTab => '栄養';
 
   @override
-  String get saglikDetayStringsProgramMedsTab => 'Meds';
+  String get saglikDetayStringsProgramMedsTab => '薬';
 
   @override
-  String get saglikDetayStringsProgramRoutineTab => 'Routine';
+  String get saglikDetayStringsProgramRoutineTab => 'ルーティン';
 
   @override
   String get saglikDetayStringsProgramReadOnlyNote =>
-      'This screen shows your saved program. Changing it by chat is coming soon.';
+      'この画面には保存したプログラムが表示されます。チャットでの変更は近日対応予定です。';
 
   @override
-  String get saglikDetayStringsProgramActive => 'Active';
+  String get saglikDetayStringsProgramActive => '有効';
 
   @override
-  String get saglikDetayStringsProgramPaused => 'Paused';
+  String get saglikDetayStringsProgramPaused => '一時停止中';
 
   @override
   String get brainCycleEdit => '編集';
@@ -1921,6 +1911,21 @@ class AppLocalizationsJa extends AppLocalizations {
   String get brainMetricCyclePhase => '周期の段階';
 
   @override
+  String get brainMetricCalories => 'カロリー';
+
+  @override
+  String get brainMetricAnxiety => '不安';
+
+  @override
+  String get brainMetricHeight => '身長';
+
+  @override
+  String get brainMetricSpending => '支出';
+
+  @override
+  String get mcpApproveUnnamed => 'あなたの言語で名前のない記録があるため、それらは共有されません。';
+
+  @override
   String get educationPillPomodoro => 'ポモドーロ';
 
   @override
@@ -2143,124 +2148,122 @@ class AppLocalizationsJa extends AppLocalizations {
   String get educationTaskDetailTodayActivity => '今日の取り組み';
 
   @override
-  String get saglikStringsSleepDetail => 'Sleep details';
+  String get saglikStringsSleepDetail => '睡眠の詳細';
 
   @override
-  String get saglikStringsWeek => 'Week';
+  String get saglikStringsWeek => '週';
 
   @override
-  String get saglikStringsMonth => 'Month';
+  String get saglikStringsMonth => '月';
 
   @override
   String saglikStringsSleepAvgLabel(int days) {
-    return 'Last $days nights · average';
+    return '直近$days夜 · 平均';
   }
 
   @override
-  String get saglikStringsSleepBest => 'Best';
+  String get saglikStringsSleepBest => '最高';
 
   @override
-  String get saglikStringsSleepShortest => 'Shortest';
+  String get saglikStringsSleepShortest => '最短';
 
   @override
   String saglikStringsSleepChartTitle(int days) {
-    return 'Last $days nights';
+    return '直近$days夜';
   }
 
   @override
-  String get saglikStringsSleepTarget7 => 'target 7 h';
+  String get saglikStringsSleepTarget7 => '目標 7時間';
 
   @override
-  String get saglikStringsLastNight => 'Last night';
+  String get saglikStringsLastNight => '昨夜';
 
   @override
-  String get saglikStringsSleepTotal => 'Time asleep';
+  String get saglikStringsSleepTotal => '睡眠時間';
 
   @override
-  String get saglikStringsSleepInBed => 'In bed';
+  String get saglikStringsSleepInBed => '就床時間';
 
   @override
-  String get saglikStringsSleepAwake => 'Awake';
+  String get saglikStringsSleepAwake => '覚醒';
 
   @override
   String saglikStringsLastRecordOf(int day, int month) {
-    return 'Last record · $month/$day';
+    return '最後の記録 · $month月$day日';
   }
 
   @override
-  String get saglikStringsSleepEfficiency => 'Efficiency';
+  String get saglikStringsSleepEfficiency => '睡眠効率';
 
   @override
-  String get saglikStringsSleepEmpty =>
-      'No sleep records yet. You can tell the chat.';
+  String get saglikStringsSleepEmpty => '睡眠の記録はまだありません。チャットで伝えることもできます。';
 
   @override
   String saglikStringsSleepInsightBelow(int pct) {
-    return 'Your average sleep this period is $pct% below your target.';
+    return 'この期間の平均睡眠時間は、目標より$pct%少なくなっています。';
   }
 
   @override
   String saglikStringsSleepInsightMeets(int nights) {
-    return 'The average of $nights recorded nights is at or above your target.';
+    return '記録された$nights夜の平均は、目標と同じかそれ以上です。';
   }
 
   @override
-  String get saglikStringsHourUnit => 'h';
+  String get saglikStringsHourUnit => '時間';
 
   @override
-  String get saglikStringsMinUnit => 'min';
+  String get saglikStringsMinUnit => '分';
 
   @override
-  String get saglikStringsNoData => 'No data yet.';
+  String get saglikStringsNoData => 'データはまだありません。';
 
   @override
-  String get saglikStringsStressFactors => 'Factors';
+  String get saglikStringsStressFactors => '要因';
 
   @override
   String get saglikStringsStressNoInputsNote =>
-      'The score uses data from your device and records only; missing factors count with a default value.';
+      'スコアは、端末と記録のデータだけで計算されます。足りない要因は既定値で数えられます。';
 
   @override
-  String get saglikStringsMedsTaken => 'Taken';
+  String get saglikStringsMedsTaken => '服用済み';
 
   @override
-  String get saglikStringsMedsPending => 'Pending';
+  String get saglikStringsMedsPending => '未服用';
 
   @override
-  String get saglikStringsMedsEmpty =>
-      'No medication or supplement plan for today.';
+  String get saglikStringsMedsEmpty => '今日の薬やサプリメントの予定はありません。';
 
   @override
-  String get saglikStringsMealsEmpty => 'No meal plan for today.';
+  String get saglikStringsMealsEmpty => '今日の食事の予定はありません。';
 
   @override
-  String get saglikStringsWaterToday => 'Water · today';
+  String get saglikStringsWaterToday => '水分 · 今日';
 
   @override
-  String get saglikStringsWaterEmpty => 'No water records for today yet.';
+  String get saglikStringsWaterEmpty => '今日の水分の記録はまだありません。';
 
   @override
-  String get saglikStringsWaterLogs => 'Today\'s records';
+  String get saglikStringsWaterLogs => '今日の記録';
 
   @override
   String saglikStringsWaterGoal(int ml) {
-    return 'Goal $ml ml';
+    return '目標 $ml ml';
   }
 
   @override
-  String get saglikStringsWorkoutRest => 'Today is a rest day.';
+  String get saglikStringsWorkoutRest => '今日は休息日です。';
 
   @override
-  String get saglikStringsProgramToday => 'Today\'s program';
+  String get saglikStringsProgramToday => '今日のプログラム';
 
   @override
-  String get saglikStringsCardioEmpty => 'No cardio plan for today.';
+  String get saglikStringsCardioEmpty => '今日の有酸素運動の予定はありません。';
 
   @override
-  String get saglikStringsStretchEmpty => 'No stretch plan for today.';
+  String get saglikStringsStretchEmpty => '今日のストレッチの予定はありません。';
 
   @override
-  String get saglikStringsDone => 'Done';
+  String get saglikStringsDone => '完了';
 
   @override
   String educationTaskDetailHistoryProgress(Object percent, Object minutes) {
@@ -3055,119 +3058,115 @@ class AppLocalizationsJa extends AppLocalizations {
   String get healthReadinessLabel => 'コンディション';
 
   @override
-  String get healthStringsHealthTitle => 'Health';
+  String get healthStringsHealthTitle => '健康';
 
   @override
-  String get healthStringsHealthReadiness => 'Readiness · today';
+  String get healthStringsHealthReadiness => 'コンディション · 今日';
 
   @override
   String get healthStringsHealthOutOf100 => '/ 100';
 
   @override
   String healthStringsHealthConfidence(int pct) {
-    return 'Confidence $pct%';
+    return '信頼度 $pct%';
   }
 
   @override
-  String get healthStringsHealthNoScore =>
-      'No score yet. It is calculated as data builds up.';
+  String get healthStringsHealthNoScore => 'スコアはまだありません。データがたまると計算されます。';
 
   @override
-  String get healthStringsAreaTraining => 'Training';
+  String get healthStringsAreaTraining => 'トレーニング';
 
   @override
-  String get healthStringsAreaTrainingSub => 'Sessions and body composition';
+  String get healthStringsAreaTrainingSub => 'セッションと体組成';
 
   @override
-  String get healthStringsAreaNutrition => 'Nutrition';
+  String get healthStringsAreaNutrition => '栄養';
 
   @override
-  String get healthStringsAreaNutritionSub => 'Meals and macros';
+  String get healthStringsAreaNutritionSub => '食事とマクロ栄養素';
 
   @override
-  String get healthStringsAreaHydration => 'Hydration';
+  String get healthStringsAreaHydration => '水分';
 
   @override
-  String get healthStringsAreaHydrationSub => 'Today\'s water and target';
+  String get healthStringsAreaHydrationSub => '今日の水分と目標';
 
   @override
-  String get healthStringsAreaSleep => 'Sleep';
+  String get healthStringsAreaSleep => '睡眠';
 
   @override
-  String get healthStringsAreaSleepSub => 'Duration and regularity';
+  String get healthStringsAreaSleepSub => '時間と規則性';
 
   @override
-  String get healthStringsAreaMeds => 'Medications';
+  String get healthStringsAreaMeds => '薬';
 
   @override
-  String get healthStringsAreaMedsSub => 'Today\'s schedule';
+  String get healthStringsAreaMedsSub => '今日の予定';
 
   @override
-  String get healthStringsAreaBiology => 'Biology and vitals';
+  String get healthStringsAreaBiology => '生体データとバイタル';
 
   @override
-  String get healthStringsAreaBiologySub =>
-      'Heart rate, blood pressure, oxygen';
+  String get healthStringsAreaBiologySub => '心拍数、血圧、酸素';
 
   @override
-  String get healthStringsAreaBloodwork => 'Bloodwork';
+  String get healthStringsAreaBloodwork => '血液検査';
 
   @override
-  String get healthStringsAreaBloodworkSub => 'Markers and panels';
+  String get healthStringsAreaBloodworkSub => 'マーカーとパネル';
 
   @override
-  String get healthStringsAreaBody => 'Body measurements';
+  String get healthStringsAreaBody => '体の測定値';
 
   @override
-  String get healthStringsAreaBodySub => 'Weight, fat, circumferences';
+  String get healthStringsAreaBodySub => '体重、体脂肪、周囲径';
 
   @override
-  String get healthStringsAreaStress => 'Stress and mind';
+  String get healthStringsAreaStress => 'ストレスとこころ';
 
   @override
-  String get healthStringsAreaStressSub => 'Stress level and breathing';
+  String get healthStringsAreaStressSub => 'ストレスレベルと呼吸';
 
   @override
-  String get healthStringsAreaChronic => 'Chronic care';
+  String get healthStringsAreaChronic => '慢性疾患のケア';
 
   @override
-  String get healthStringsAreaChronicSub =>
-      'Meds, measurements and labs in one place';
+  String get healthStringsAreaChronicSub => '薬・測定・検査をひとまとめに';
 
   @override
-  String get healthStringsAreaTimeline => 'Timeline';
+  String get healthStringsAreaTimeline => 'タイムライン';
 
   @override
-  String get healthStringsAreaTimelineSub => 'Flow of health events';
+  String get healthStringsAreaTimelineSub => '健康に関する出来事の流れ';
 
   @override
-  String get healthStringsAreaHealthAnalytics => 'Health analytics';
+  String get healthStringsAreaHealthAnalytics => '健康分析';
 
   @override
-  String get healthStringsAreaHealthAnalyticsSub =>
-      'Trends and detailed analysis';
+  String get healthStringsAreaHealthAnalyticsSub => '傾向と詳しい分析';
 
   @override
   String healthStringsSessionsValue(int n) {
-    return '$n sessions';
+    return '$nセッション';
   }
 
   @override
   String healthStringsActiveMedsValue(int n) {
-    return '$n active';
+    return '有効 $n件';
   }
 
   @override
-  String get healthStringsLoading => 'Loading';
+  String get healthStringsLoading => '読み込み中';
 
   @override
-  String get healthStringsLoadError => 'Could not load data.';
+  String get healthStringsLoadError => 'データを読み込めませんでした。';
 
   @override
-  String get healthStringsSeeAll => 'All measurements';
+  String get healthStringsSeeAll => 'すべての測定値';
 
   @override
-  String get healthStringsBloodworkLink => 'Bloodwork';
+  String get healthStringsBloodworkLink => '血液検査';
 
   @override
   String get healthMetricMovement => '活動';
@@ -3566,100 +3565,98 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get healthStringsTrainingSessions => 'Recent sessions';
+  String get healthStringsTrainingSessions => '最近のセッション';
 
   @override
-  String get healthStringsTrainingEmpty => 'No training yet.';
+  String get healthStringsTrainingEmpty => 'トレーニングはまだありません。';
 
   @override
-  String get healthStringsBodyComposition => 'Body composition';
+  String get healthStringsBodyComposition => '体組成';
 
   @override
-  String get healthStringsBodyEmpty => 'No body data yet.';
+  String get healthStringsBodyEmpty => '体のデータはまだありません。';
 
   @override
-  String get healthStringsNutritionToday => 'Today\'s balance';
+  String get healthStringsNutritionToday => '今日のバランス';
 
   @override
-  String get healthStringsNutritionEmpty => 'No meals today.';
+  String get healthStringsNutritionEmpty => '今日の食事はありません。';
 
   @override
-  String get healthStringsMeals => 'Meals';
+  String get healthStringsMeals => '食事';
 
   @override
-  String get healthStringsCalories => 'Calories';
+  String get healthStringsCalories => 'カロリー';
 
   @override
-  String get healthStringsProtein => 'Protein';
+  String get healthStringsProtein => 'たんぱく質';
 
   @override
-  String get healthStringsCarbs => 'Carbs';
+  String get healthStringsCarbs => '炭水化物';
 
   @override
-  String get healthStringsFat => 'Fat';
+  String get healthStringsFat => '脂質';
 
   @override
   String healthStringsCaloriesOfTarget(int target) {
-    return 'Target $target kcal';
+    return '目標 $target kcal';
   }
 
   @override
-  String get healthStringsVitals => 'Vitals';
+  String get healthStringsVitals => 'バイタル';
 
   @override
-  String get healthStringsVitalsEmpty => 'No vitals yet.';
+  String get healthStringsVitalsEmpty => 'バイタルの記録はまだありません。';
 
   @override
-  String get healthStringsMedsToday => 'Today\'s schedule';
+  String get healthStringsMedsToday => '今日の予定';
 
   @override
-  String get healthStringsMedsEmpty => 'No medications today.';
+  String get healthStringsMedsEmpty => '今日の薬はありません。';
 
   @override
-  String get healthStringsTaken => 'Taken';
+  String get healthStringsTaken => '服用済み';
 
   @override
-  String get healthStringsPending => 'Pending';
+  String get healthStringsPending => '未服用';
 
   @override
-  String get healthStringsSupplementStack => 'Supplement stack';
+  String get healthStringsSupplementStack => 'サプリメント一覧';
 
   @override
-  String get healthStringsChronicTitle => 'Chronic care';
+  String get healthStringsChronicTitle => '慢性疾患のケア';
 
   @override
-  String get healthStringsChronicIntro =>
-      'Your regular medication, measurement and lab tracking in one screen.';
+  String get healthStringsChronicIntro => '定期的な薬、測定、検査の記録を1つの画面で確認できます。';
 
   @override
-  String get healthStringsBodyTitle => 'Body measurements';
+  String get healthStringsBodyTitle => '体の測定値';
 
   @override
-  String get healthStringsBodyRecords => 'Records';
+  String get healthStringsBodyRecords => '記録';
 
   @override
-  String get healthStringsBodyNone => 'No measurements yet.';
+  String get healthStringsBodyNone => '測定値はまだありません。';
 
   @override
-  String get healthStringsScoreTitle => 'Health score';
+  String get healthStringsScoreTitle => '健康スコア';
 
   @override
-  String get healthStringsComponents => 'Components';
+  String get healthStringsComponents => '構成要素';
 
   @override
-  String get healthStringsHowTitle => 'How the score is calculated';
+  String get healthStringsHowTitle => 'スコアの計算方法';
 
   @override
-  String get healthStringsLowConfidence =>
-      'Confidence is low; the score rests on partial data.';
+  String get healthStringsLowConfidence => '信頼度が低く、スコアは一部のデータに基づいています。';
 
   @override
   String get healthStringsPssBody =>
-      'You answer PSS-10 in chat: I ask the 10 questions one by one and show the total for your approval at the end. To start, write \"let\'s do PSS-10\" in chat. This is not a diagnosis or medical interpretation.';
+      'PSS-10にはチャットで答えます。10個の質問を私が1つずつたずね、最後に合計をお見せして、あなたの承認を確認します。始めるには、チャットで「PSS-10をやろう」と書いてください。これは診断や医学的な解釈ではありません。';
 
   @override
   String get healthStringsPssSafety =>
-      'If you feel overwhelmed or unsafe, write in chat and we will show support options. In an emergency call your local emergency number.';
+      '気持ちがいっぱいいっぱいだったり、安全でないと感じたりする場合は、チャットで書いてください。サポートの選択肢をお見せします。緊急の場合は、お住まいの地域の緊急通報番号に電話してください。';
 
   @override
   String homeMetricMinutesToday(Object minutes) {
@@ -4814,7 +4811,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get miscWeeklyTopBarLabel => '暮らし · 振り返り';
 
   @override
-  String get miscWeeklyTitle => 'Z-Report';
+  String get miscWeeklyTitle => 'Zレポート';
 
   @override
   String get miscWeeklySectionEssence => '今週の大切なこと';
@@ -10833,7 +10830,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get templatesBreathingExtendedTagline => '副交感神経の活性化';
 
   @override
-  String get templatesBreathingWimHofTitle => 'Wim Hof';
+  String get templatesBreathingWimHofTitle => 'ウィム・ホフ';
 
   @override
   String get templatesBreathingWimHofTagline => '活力としなやかさ';
@@ -11954,7 +11951,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get paywallLabelCrossDomain => '分野横断の分析';
 
   @override
-  String get paywallLabelZReport => 'Z-Report';
+  String get paywallLabelZReport => 'Zレポート';
 
   @override
   String unitMinutesShort(String value) {
@@ -14520,241 +14517,240 @@ class AppLocalizationsJa extends AppLocalizations {
   String get lifeStringsSuggestionTag => '提案';
 
   @override
-  String get yasamStringsSections => 'Sections';
+  String get yasamStringsSections => 'セクション';
 
   @override
-  String get yasamStringsAlignmentBarLabel => 'Today\'s alignment';
+  String get yasamStringsAlignmentBarLabel => '今日の調和度';
 
   @override
-  String get yasamStringsGoalIntroTitle => 'Goal setting has left the screen';
+  String get yasamStringsGoalIntroTitle => '目標の設定はこの画面ではできなくなりました';
 
   @override
   String get yasamStringsGoalIntroBody =>
-      'Setting goals by chat is coming soon. For now this screen shows your saved goals.';
+      'チャットでの目標設定は近日対応予定です。今のところ、この画面には保存した目標が表示されます。';
 
   @override
   String get yasamStringsGoalSafetyNote =>
-      'Setting a goal is not a medical or psychological assessment. If you are thinking of harming yourself, chat points you to a helpline; in an emergency call your local emergency number.';
+      '目標を設定することは、医学的・心理的な評価ではありません。自分を傷つけることを考えている場合は、チャットで相談窓口を案内します。緊急の場合は、お住まいの地域の緊急通報番号に電話してください。';
 
   @override
-  String get yasamStringsGoalsSaved => 'Saved goals';
+  String get yasamStringsGoalsSaved => '保存した目標';
 
   @override
-  String get yasamStringsGoalsNoneSaved => 'No saved goals yet.';
+  String get yasamStringsGoalsNoneSaved => '保存した目標はまだありません。';
 
   @override
-  String get yasamStringsHabitsTitle => 'Your habits';
+  String get yasamStringsHabitsTitle => 'あなたの習慣';
 
   @override
-  String get yasamStringsHabitsEmpty => 'No habits yet.';
+  String get yasamStringsHabitsEmpty => '習慣はまだありません。';
 
   @override
   String yasamStringsStreakDays(int n) {
-    return '$n d';
+    return '$n日';
   }
 
   @override
-  String get yasamStringsHabitDoneToday => 'Done today';
+  String get yasamStringsHabitDoneToday => '今日は完了';
 
   @override
-  String get yasamStringsHabitNotYet => 'Not yet today';
+  String get yasamStringsHabitNotYet => '今日はまだ';
 
   @override
   String yasamStringsWeekOf(int w) {
-    return 'Week $w / 12';
+    return '第$w週 / 12';
   }
 
   @override
-  String get yasamStringsQpGoals => 'Goals';
+  String get yasamStringsQpGoals => '目標';
 
   @override
-  String get yasamStringsQpEmptyBody => 'There is no plan for this quarter.';
+  String get yasamStringsQpEmptyBody => 'この四半期の計画はありません。';
 
   @override
-  String get yasamStringsQpTimeline => 'Milestones';
+  String get yasamStringsQpTimeline => 'マイルストーン';
 
   @override
-  String get yasamStringsQpNoMilestones => 'No milestones yet.';
+  String get yasamStringsQpNoMilestones => 'マイルストーンはまだありません。';
 
   @override
-  String get benStringsSettingsTitle => 'Me';
+  String get benStringsSettingsTitle => '自分';
 
   @override
-  String get benStringsForget => 'Forget';
+  String get benStringsForget => '忘れる';
 
   @override
-  String get benStringsAddFact => 'Add';
+  String get benStringsAddFact => '追加';
 
   @override
-  String get benStringsSelected => 'Selected';
+  String get benStringsSelected => '選択中';
 
   @override
-  String get benStringsProfileSummaryLabel => 'Profile summary';
+  String get benStringsProfileSummaryLabel => 'プロフィールの概要';
 
   @override
-  String get benStringsSaving => 'Saving';
+  String get benStringsSaving => '保存中';
 
   @override
-  String get benStringsPlanSelected => 'selected';
+  String get benStringsPlanSelected => '選択中';
 
   @override
-  String get benStringsPlanNotSelected => 'not selected';
+  String get benStringsPlanNotSelected => '未選択';
 
   @override
-  String get benStringsLastBackup => 'Last backup';
+  String get benStringsLastBackup => '最後のバックアップ';
 
   @override
-  String get benStringsNoBackupYet => 'No backup yet';
+  String get benStringsNoBackupYet => 'バックアップはまだありません';
 
   @override
-  String get benStringsOnThisDevice => 'On this device';
+  String get benStringsOnThisDevice => 'この端末内';
 
   @override
-  String get benStringsDays7 => '7 days';
+  String get benStringsDays7 => '7日間';
 
   @override
-  String get benStringsDays30 => '30 days';
+  String get benStringsDays30 => '30日間';
 
   @override
-  String get benStringsArchivedSection => 'Archived';
+  String get benStringsArchivedSection => 'アーカイブ済み';
 
   @override
-  String get benStringsSupportSection => 'Support';
+  String get benStringsSupportSection => 'サポート';
 
   @override
-  String get benStringsExportSection => 'Export';
+  String get benStringsExportSection => '書き出し';
 
   @override
-  String get benStringsLogsLevelSection => 'Level';
+  String get benStringsLogsLevelSection => 'レベル';
 
   @override
-  String get benStringsLogsActionsSection => 'Actions';
+  String get benStringsLogsActionsSection => '操作';
 
   @override
-  String get benStringsLogsEntriesSection => 'Entries';
+  String get benStringsLogsEntriesSection => 'ログ';
 
   @override
-  String get yasamStringsGratitudeScreenTitle => 'Gratitude journal';
+  String get yasamStringsGratitudeScreenTitle => '感謝日記';
 
   @override
-  String get yasamStringsGratitudeWeekLabel => 'Last 7 days';
+  String get yasamStringsGratitudeWeekLabel => '直近7日間';
 
   @override
   String yasamStringsGratitudeNoteCount(int n) {
-    return '$n notes';
+    return '$n件のメモ';
   }
 
   @override
-  String get yasamStringsGratitudeYesterday => 'Yesterday';
+  String get yasamStringsGratitudeYesterday => '昨日';
 
   @override
-  String get yasamStringsGratitudeEmpty => 'No gratitude notes yet.';
+  String get yasamStringsGratitudeEmpty => '感謝のメモはまだありません。';
 
   @override
-  String get yasamStringsMeditationScreenTitle => 'Meditation';
+  String get yasamStringsMeditationScreenTitle => '瞑想';
 
   @override
-  String get yasamStringsBreathingScreenTitle => 'Breathing';
+  String get yasamStringsBreathingScreenTitle => '呼吸';
 
   @override
-  String get yasamStringsLifestyleActivitiesTitle => 'Lifestyle activities';
+  String get yasamStringsLifestyleActivitiesTitle => 'ライフスタイル';
 
   @override
-  String get yasamStringsStatusTodo => 'To do';
+  String get yasamStringsStatusTodo => 'やること';
 
   @override
-  String get yasamStringsStatusInProgress => 'In progress';
+  String get yasamStringsStatusInProgress => '進行中';
 
   @override
-  String get yasamStringsStatusCompleted => 'Done';
+  String get yasamStringsStatusCompleted => '完了';
 
   @override
-  String get yasamStringsStatusDropped => 'Dropped';
+  String get yasamStringsStatusDropped => '中止';
 
   @override
-  String get yasamStringsJournalNoEntry => 'No entry for today.';
+  String get yasamStringsJournalNoEntry => '今日の記録はありません。';
 
   @override
-  String get yasamStringsJournalRecent => 'Recent entries';
+  String get yasamStringsJournalRecent => '最近の記録';
 
   @override
-  String get yasamStringsJournalCaffeine => 'Caffeine (cups)';
+  String get yasamStringsJournalCaffeine => 'カフェイン（杯）';
 
   @override
-  String get yasamStringsJournalAlcohol => 'Alcohol (units)';
+  String get yasamStringsJournalAlcohol => 'アルコール（単位）';
 
   @override
-  String get yasamStringsJournalScreen => 'Screen time';
+  String get yasamStringsJournalScreen => '画面を見た時間';
 
   @override
-  String get yasamStringsJournalOutdoor => 'Time outdoors';
+  String get yasamStringsJournalOutdoor => '屋外で過ごした時間';
 
   @override
-  String get yasamStringsJournalSocial => 'Social contacts';
+  String get yasamStringsJournalSocial => '人との交流';
 
   @override
-  String get yasamStringsJournalStress => 'Stress level';
+  String get yasamStringsJournalStress => 'ストレスレベル';
 
   @override
-  String get yasamStringsJournalNotes => 'Note';
+  String get yasamStringsJournalNotes => 'メモ';
 
   @override
   String yasamStringsMinutesShort(int m) {
-    return '$m min';
+    return '$m分';
   }
 
   @override
   String yasamStringsHoursMinutesShort(int h, int r) {
-    return '${h}h $r min';
+    return '$h時間$r分';
   }
 
   @override
   String yasamStringsHoursShort(int h) {
-    return '${h}h';
+    return '$h時間';
   }
 
   @override
-  String get yasamStringsCharacterScreenTitle => 'Character';
+  String get yasamStringsCharacterScreenTitle => '人柄';
 
   @override
-  String get yasamStringsVisionScreenTitle => 'Vision';
+  String get yasamStringsVisionScreenTitle => 'ビジョン';
 
   @override
-  String get yasamStringsVisionEmpty => 'No vision written yet.';
+  String get yasamStringsVisionEmpty => 'ビジョンはまだ書かれていません。';
 
   @override
-  String get yasamStringsAreaHealth => 'Health';
+  String get yasamStringsAreaHealth => '健康';
 
   @override
-  String get yasamStringsAreaWealth => 'Money';
+  String get yasamStringsAreaWealth => 'お金';
 
   @override
-  String get yasamStringsAreaRelationships => 'Relationships';
+  String get yasamStringsAreaRelationships => '人間関係';
 
   @override
-  String get yasamStringsAreaGrowth => 'Growth';
+  String get yasamStringsAreaGrowth => '成長';
 
   @override
-  String get yasamStringsAreaContribution => 'Contribution';
+  String get yasamStringsAreaContribution => '貢献';
 
   @override
-  String get yasamStringsAreaLifestyle => 'Lifestyle';
+  String get yasamStringsAreaLifestyle => 'ライフスタイル';
 
   @override
-  String get yasamStringsProjectScreenTitle => 'Project';
+  String get yasamStringsProjectScreenTitle => 'プロジェクト';
 
   @override
-  String get yasamStringsProjectNoSteps => 'No steps yet.';
+  String get yasamStringsProjectNoSteps => 'ステップはまだありません。';
 
   @override
-  String get yasamStringsProjectSteps => 'Steps';
+  String get yasamStringsProjectSteps => 'ステップ';
 
   @override
-  String get yasamStringsFreedomScreenTitle => 'Freedom calculator';
+  String get yasamStringsFreedomScreenTitle => '自由度の計算';
 
   @override
-  String get yasamStringsTemplatesChatHint =>
-      'Applying a template by chat is coming soon.';
+  String get yasamStringsTemplatesChatHint => 'チャットでのテンプレート適用は近日対応予定です。';
 
   @override
   String get financeForecastTitle => '今後30/90日';
@@ -17049,6 +17045,990 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get lifeTextFinTransactions => '取引';
+
+  @override
+  String get lifeTextFinUpcomingTitle => '今後の支払い';
+
+  @override
+  String get lifeTextFinTxDetailTitle => '取引';
+
+  @override
+  String get lifeTextFinLoadError => '読み込めませんでした。';
+
+  @override
+  String get lifeTextFinSectionsLabel => 'セクション';
+
+  @override
+  String get lifeTextFinRulesRow => 'カテゴリルール';
+
+  @override
+  String get lifeTextFinCashflowRow => 'キャッシュフロー';
+
+  @override
+  String get lifeTextFinRemaining => '残り';
+
+  @override
+  String get lifeTextFinOver => '超過';
+
+  @override
+  String lifeTextFinMonthRemaining(String month) {
+    return '$month · 残り';
+  }
+
+  @override
+  String get lifeTextFinLastMonthSameDay => '先月の同じ日';
+
+  @override
+  String lifeTextFinLessThanLast(String amount) {
+    return '↓ ここまでで先月より $amount 少ない';
+  }
+
+  @override
+  String lifeTextFinMoreThanLast(String amount) {
+    return '↑ ここまでで先月より $amount 多い';
+  }
+
+  @override
+  String get lifeTextFinNoMonthActivity => '今月はまだ動きがありません。';
+
+  @override
+  String get lifeTextFinDueTitle => '支払期日';
+
+  @override
+  String lifeTextFinDueLogged(String title) {
+    return '$title を記録しました。';
+  }
+
+  @override
+  String get lifeTextFinGoalsSection => '貯蓄と投資の目標';
+
+  @override
+  String get lifeTextFinNoGoals => 'まだ目標がありません。';
+
+  @override
+  String lifeTextFinLastMonthHeader(String month, String total) {
+    return '先月 · $month · $total';
+  }
+
+  @override
+  String get lifeTextFinReflectTag => '週末のふり返り';
+
+  @override
+  String lifeTextFinReflectText(String total, String top) {
+    return '今週は $total を使い、最も多かったのは $top です。';
+  }
+
+  @override
+  String get lifeTextFinYesterday => '昨日';
+
+  @override
+  String get lifeTextFinNoTxToday => '今日はまだ取引がありません。';
+
+  @override
+  String lifeTextFinUpcomingHeader(String total) {
+    return '今後の支払い · $total';
+  }
+
+  @override
+  String get lifeTextFinNoUpcoming => '今月は今後の支払いがありません。';
+
+  @override
+  String lifeTextFinRemainingPayments(String month) {
+    return '$month · 残りの支払い';
+  }
+
+  @override
+  String lifeTextFinPaymentsCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n 件の支払い',
+      one: '1 件の支払い',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTextFinDueGroup => '期日';
+
+  @override
+  String get lifeTextFinNoPayments => 'まだ支払いがありません。';
+
+  @override
+  String lifeTextFinMonthRange(String month, int from, int to) {
+    return '$month · $from～$to';
+  }
+
+  @override
+  String lifeTextFinNetLine(String income, String rest) {
+    return '収入 $income · 残り $rest';
+  }
+
+  @override
+  String get lifeTextFinNoTxMonth => '今月はまだ取引がありません。';
+
+  @override
+  String get lifeTextFinBudgetImpact => '予算への影響';
+
+  @override
+  String lifeTextFinBudgetLeft(String amount) {
+    return '今月はあと $amount';
+  }
+
+  @override
+  String lifeTextFinBudgetOverBy(String amount) {
+    return '$amount 超過';
+  }
+
+  @override
+  String lifeTextFinBudgetMonth(String month) {
+    return '$monthの予算';
+  }
+
+  @override
+  String lifeTextFinBudgetOfLimit(String limit) {
+    return '上限 $limit';
+  }
+
+  @override
+  String lifeTextFinBudgetSpentPct(int pct, int day, int dayPct) {
+    return '$pct% 使用 · 月の$day日目（$dayPct%）';
+  }
+
+  @override
+  String lifeTextFinBudgetOverText(String cat, String amount) {
+    return '$catは予算を $amount 超えています。';
+  }
+
+  @override
+  String get lifeTextFinNoBudgets => 'まだ予算がありません。';
+
+  @override
+  String get lifeTextFinMethodFlat => '固定の上限';
+
+  @override
+  String get lifeTextFinMethod503020 => '50/30/20';
+
+  @override
+  String get lifeTextFinMethodLabel => '予算の方式';
+
+  @override
+  String get lifeTextFinNoIncomeNote => '今月は収入の記録がないため、目標を計算できません。';
+
+  @override
+  String get lifeTextFinAllAssigned => 'すべての収入を割り当て済みです。';
+
+  @override
+  String lifeTextFinUnassigned(String amount) {
+    return '未割り当て: $amount';
+  }
+
+  @override
+  String lifeTextFinOverAssigned(String amount) {
+    return '$amount 割り当て超過';
+  }
+
+  @override
+  String lifeTextFinOverPctLine(int pct, String amount) {
+    return '↑ $pct% · $amount 超過';
+  }
+
+  @override
+  String lifeTextFinPctLine(int pct) {
+    return '$pct%';
+  }
+
+  @override
+  String lifeTextFinWeekShort(int n) {
+    return '第$n週';
+  }
+
+  @override
+  String get lifeTextFinTopMerchants => '多い順';
+
+  @override
+  String lifeTextFinPurchases(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n 件の購入',
+      one: '1 件の購入',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lifeTextFinWeeklyChart(String cat) {
+    return '$catの週ごとの支出グラフ';
+  }
+
+  @override
+  String get lifeTextFinNoCategoryTx => '今月、このカテゴリの取引はありません。';
+
+  @override
+  String get lifeTextFinTotalGoalProgress => '目標の合計進捗';
+
+  @override
+  String lifeTextFinGoalsAvg(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n件の目標の平均',
+      one: '1件の目標の平均',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTextFinEtaDone => '目標を達成しました。';
+
+  @override
+  String lifeTextFinEtaAt(String when) {
+    return 'このペースなら $when ごろ完了します';
+  }
+
+  @override
+  String get lifeTextFinEtaNone => '毎月の積立がないため、見積もりはありません。';
+
+  @override
+  String get lifeTextFinEstimatedEnd => '完了予定';
+
+  @override
+  String get lifeTextFinTargetDate => '目標日';
+
+  @override
+  String get lifeTextFinNeededPerMonth => '期日に間に合わせるための月額';
+
+  @override
+  String lifeTextFinAssetsCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n件の資産',
+      one: '1件の資産',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTextFinAllocation => '配分';
+
+  @override
+  String get lifeTextFinHoldings => '保有銘柄';
+
+  @override
+  String get lifeTextFinNoAssets => 'まだ資産がありません。';
+
+  @override
+  String get lifeTextFinShare => 'ポートフォリオに占める割合';
+
+  @override
+  String get lifeTextFinQuantity => '数量';
+
+  @override
+  String get lifeTextFinAvgCost => '平均取得単価';
+
+  @override
+  String get lifeTextFinTotalCost => '取得総額';
+
+  @override
+  String get lifeTextFinVsCost => '取得額との比較';
+
+  @override
+  String get lifeTextFinPricesDelayed => '価格は遅れて表示されることがあります。';
+
+  @override
+  String get lifeTextFinValuesUserEntered => '値はあなたが入力した内容に基づいています。';
+
+  @override
+  String get lifeTextFinMonthlyTotal => '月額合計（概算）';
+
+  @override
+  String lifeTextFinSubsSummary(int n, String yearly) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n件の定期購読 · 年間 ≈ $yearly',
+      one: '1件の定期購読 · 年間 ≈ $yearly',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTextFinNoSubs => 'まだ定期購読がありません。';
+
+  @override
+  String get lifeTextFinDueBadge => '期日';
+
+  @override
+  String lifeTextFinNextCharge(String date) {
+    return '次回: $date';
+  }
+
+  @override
+  String get lifeTextFinPerMonth => '/月';
+
+  @override
+  String get lifeTextFinPerYear => '/年';
+
+  @override
+  String get lifeTextFinanceRecordTitle => '家計の記録';
+
+  @override
+  String get lifeTextFinanceRecordTag => '追加のしかた';
+
+  @override
+  String get lifeTextFinanceRecordHow =>
+      'チャットに支出や収入を書いてください。例:「食料品に640使った」。チャットの + ボタンでレシートの写真も追加できます。';
+
+  @override
+  String get lifeTextFinanceRecordPendingTitle => '未完了の記録';
+
+  @override
+  String get lifeTextFinanceRecordPendingNote =>
+      '前の記録が未完了の可能性があります。続けて完了させてください。';
+
+  @override
+  String get lifeTextFinanceRecordResume => '記録を完了する';
+
+  @override
+  String get lifeTextFinanceRulesScreenTitle => 'カテゴリルール';
+
+  @override
+  String get lifeTextFinanceRulesIntro =>
+      '取引がルールに一致すると、自動的にそのカテゴリに入ります。ルールは順番に確認され、最初に一致したものが適用されます。';
+
+  @override
+  String lifeTextFinanceRulesActiveCount(int active, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total件中$active件のルールがオン',
+      one: '1件中$active件のルールがオン',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTextFinanceRulesEmpty => 'まだルールがありません。';
+
+  @override
+  String get lifeTextFinanceRulesOpContains => 'を含む';
+
+  @override
+  String get lifeTextFinanceRulesOpEquals => 'と一致';
+
+  @override
+  String get lifeTextFinanceRulesOpStartsWith => 'で始まる';
+
+  @override
+  String get lifeTextFinanceRulesClearsCategory => 'カテゴリを外す';
+
+  @override
+  String lifeTextFinanceRulesPriority(int p) {
+    return '優先度 $p';
+  }
+
+  @override
+  String get lifeTextCashflowScreenTitle => 'キャッシュフロー';
+
+  @override
+  String get lifeTextCashflowBeta => 'テスト版';
+
+  @override
+  String get lifeTextCashflowWeeklyOutTitle => '週ごとの支出';
+
+  @override
+  String lifeTextCashflowWeekLabel(int n) {
+    return '第$n週';
+  }
+
+  @override
+  String lifeTextCashflowChartSemantics(String summary) {
+    return '週ごとの支出見込みの棒グラフ。$summary';
+  }
+
+  @override
+  String lifeTextCashflowInsightPeak(int week, String amount) {
+    return '支出見込みが最も多いのは第$week週で、$amountです。';
+  }
+
+  @override
+  String get lifeTextAssetsHeroLabel => 'あなたの資産';
+
+  @override
+  String lifeTextAssetsUpcomingJobs(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '今後のタスク $n件',
+      one: '今後のタスク 1件',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTextAssetsNoUpcoming => '今後のタスクはありません';
+
+  @override
+  String get lifeTextAssetsEmptyNeutral => 'まだ資産がありません。';
+
+  @override
+  String lifeTextAssetsDueCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n件のタスク',
+      one: '1件のタスク',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTextAssetsKvPurchaseDate => '購入日';
+
+  @override
+  String get lifeTextAssetsKvPurchaseCost => '購入費用';
+
+  @override
+  String get lifeTextAssetsKvWarranty => '保証期限';
+
+  @override
+  String get lifeTextAssetsKvSerial => 'シリアル番号';
+
+  @override
+  String get lifeTextAssetsKvMileage => '走行距離';
+
+  @override
+  String get lifeTextAssetsInFinance => '家計に計上済み';
+
+  @override
+  String get lifeTextAssetsNotFound => '資産が見つかりません。';
+
+  @override
+  String get lifeTextAssetsGateTitle => '資産の追加と編集';
+
+  @override
+  String get lifeTextAssetsGateBody =>
+      'この画面では資産の追加や編集はできません。ここでは確認のみで、質問はチャットでできます。';
+
+  @override
+  String get lifeTextLifeCenterHeroLabel => '今日の整合度';
+
+  @override
+  String get lifeTextLifeCenterEntriesTitle => '今日の記録';
+
+  @override
+  String get lifeTextLifeCenterEntriesEmpty => '今日の記録はありません。';
+
+  @override
+  String lifeTextLifeCenterEntryCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n件の記録',
+      one: '1件の記録',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lifeTextSearchResultCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n件の結果',
+      one: '1件の結果',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTextCatIntro => '記録の整理のしかたです。';
+
+  @override
+  String get lifeTextCatEmpty => 'まだカテゴリがありません。';
+
+  @override
+  String get lifeTextCatNoMatch => '一致するカテゴリがありません。';
+
+  @override
+  String get lifeTextCatLoadFailed => 'カテゴリを読み込めませんでした。';
+
+  @override
+  String lifeTextCatArchivedCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n件のカテゴリ',
+      one: '1件のカテゴリ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTextCatNotFound => 'カテゴリが見つかりません。';
+
+  @override
+  String get lifeTextCatDelete => 'カテゴリを削除';
+
+  @override
+  String lifeTextCatRangeDays(int d) {
+    return '$d日';
+  }
+
+  @override
+  String get lifeTextArchivedIntro => 'アーカイブしたカテゴリは非表示になりますが、過去の記録は残ります。';
+
+  @override
+  String get lifeTextArchivedEmpty => 'アーカイブしたカテゴリはありません。';
+
+  @override
+  String get lifeTextTrkIntro => '記録している項目と目標です。';
+
+  @override
+  String lifeTextTrkPinned(int n, int max) {
+    return 'ピン留め · $n / $max';
+  }
+
+  @override
+  String get lifeTextTrkMenu => 'オプション';
+
+  @override
+  String get lifeTextTrkDeletedTitle => '削除した記録';
+
+  @override
+  String get lifeTextTrkDeletedEmpty => '削除した記録はありません。';
+
+  @override
+  String get lifeTextTrkTarget => '目標';
+
+  @override
+  String get lifeTextTrkLoadFailed => '記録を読み込めませんでした。';
+
+  @override
+  String get lifeTextEduWeekLabel => '今週 · 勉強';
+
+  @override
+  String get lifeTextEduWeekChartLabel => '直近7日間 · 1日あたりの学習時間（分）';
+
+  @override
+  String get lifeTextEduWeekHint => '学習を記録すると、週の合計と日ごとの内訳がここに表示されます。';
+
+  @override
+  String get lifeTextEduTodayTitle => '今日の学習';
+
+  @override
+  String get lifeTextEduTodayEmpty => '今日はまだ学習の記録がありません。';
+
+  @override
+  String lifeTextEduTodayTotal(String duration) {
+    return '今日の合計 $duration';
+  }
+
+  @override
+  String get lifeTextEduMoreTitle => '学習ツール';
+
+  @override
+  String get lifeTextEduNavPlan => '週間プラン';
+
+  @override
+  String get lifeTextEduNavAnalytics => '分析';
+
+  @override
+  String get lifeTextEduLoadError => 'データを読み込めませんでした。';
+
+  @override
+  String get lifeTextEduCoursesEmpty => 'まだコースがありません。';
+
+  @override
+  String get lifeTextEduBooksEmpty => 'まだ本がありません。';
+
+  @override
+  String lifeTextEduCoursesSummary(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '進行中 · $nコース',
+      one: '進行中 · 1コース',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lifeTextEduBooksSummary(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '読書中 · $n冊',
+      one: '読書中 · 1冊',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTextEduTypeOnline => 'オンラインコース';
+
+  @override
+  String get lifeTextEduTypeSelfStudy => '独学';
+
+  @override
+  String get lifeTextEduFocusNoCourses =>
+      '集中時間を記録する科目がまだありません。チャットで科目名つきの学習記録を追加すると、ここで選べます。';
+
+  @override
+  String lifeTextEduFocusSessionDots(int done, int total) {
+    return '$totalセット中$doneセット完了';
+  }
+
+  @override
+  String lifeTextEduDays(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n日',
+      one: '1日',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTextEduPlanTitle => '週間プラン';
+
+  @override
+  String lifeTextEduPlanCourseCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$nコースで学習を計画',
+      one: '1コースで学習を計画',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTextEduPlanEmpty => '保存された週間プランはありません。';
+
+  @override
+  String lifeTextEduReviewVsPlan(String done, String planned) {
+    return '計画 $planned のうち $done を学習';
+  }
+
+  @override
+  String lifeTextEduReviewNoPlan(String done) {
+    return '$done を学習 · 今週のプランなし';
+  }
+
+  @override
+  String get lifeTextEduReviewStudied => '学習済み';
+
+  @override
+  String get lifeTextEduReviewSubjects => '科目別';
+
+  @override
+  String get lifeTextEduReviewEmpty => '今週はまだ学習の記録がありません。';
+
+  @override
+  String lifeTextEduSubjectOf(String done, String planned) {
+    return '$done / $planned';
+  }
+
+  @override
+  String get lifeTextEduSubjectReached => '↑ 目標達成';
+
+  @override
+  String get lifeTextEduSubjectLow => '↓ 目標の半分未満';
+
+  @override
+  String get lifeTextEduSubjectOnTrack => '→ 順調';
+
+  @override
+  String get lifeTextEduAnalyticsTitle => '学習分析';
+
+  @override
+  String get lifeTextEduPremiumTag => 'Premium';
+
+  @override
+  String get lifeTextEduAnalyticsHeroLabel => '直近30日間 · 学習';
+
+  @override
+  String get lifeTextEduAnalyticsByWeekday => '曜日ごとの平均（分）';
+
+  @override
+  String lifeTextEduAnalyticsChartSummary(String detail) {
+    return '曜日ごとの平均学習時間（分）。$detail';
+  }
+
+  @override
+  String lifeTextEduAnalyticsBestDay(String day, int minutes) {
+    return '最も学習するのは$dayで、1日あたり約 $minutes 分です。';
+  }
+
+  @override
+  String get lifeTextEduAnalyticsSubjects => '科目の内訳';
+
+  @override
+  String get lifeTextEduAnalyticsEmpty => '直近30日間の学習記録はありません。';
+
+  @override
+  String get lifeTextEduHistoryHeatmap => '継続マップ';
+
+  @override
+  String lifeTextEduHistoryHeatSummary(int days, String top) {
+    return '直近90日のうち $days 日学習しました。最も多かったのは$topです。';
+  }
+
+  @override
+  String get lifeTextEduHistoryRecentWeeks => '最近の週';
+
+  @override
+  String get lifeTextEduHistoryRecentDays => '最近の学習日';
+
+  @override
+  String get lifeTextEduHistoryYesterday => '昨日';
+
+  @override
+  String get lifeTextEduHistoryEmpty => 'まだ学習の記録がありません。';
+
+  @override
+  String get lifeTextEduRoutineTitle => '週間ルーティン';
+
+  @override
+  String get lifeTextEduRoutineNone => '保存された週間ルーティンはありません。';
+
+  @override
+  String get lifeTextEduRoutineDayEmpty => 'この日のブロックはありません。';
+
+  @override
+  String get lifeTextStudyChatAdd => 'チャットで学習記録を追加';
+
+  @override
+  String get lifeTextProgramDaysSection => '日程';
+
+  @override
+  String get lifeTextProgramLoadFailed => 'プログラムを読み込めませんでした。';
+
+  @override
+  String get lifeTextProgramNoneTitle => 'まだプログラムがありません';
+
+  @override
+  String get lifeTextProgramNoneNote => '利用できるプログラムはありません。';
+
+  @override
+  String get lifeTextProgramChatNote => 'プログラムについての質問はチャットでできます。';
+
+  @override
+  String lifeTextProgramDuration(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days日間',
+      one: '1日間',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lifeTextProgramDayOf(int day, int total) {
+    return '$day日目 / $total';
+  }
+
+  @override
+  String lifeTextProgramDoneOf(int done, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total日中$done日完了',
+      one: '1日中$done日完了',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lifeTextProgramDayLabel(int day) {
+    return '$day日目';
+  }
+
+  @override
+  String lifeTextProgramWeekLetter(int week) {
+    return '第$week週 · あなたへの手紙';
+  }
+
+  @override
+  String get lifeTextProgramStart => 'プログラムを始める';
+
+  @override
+  String get lifeTextProgramStartedTag => '開始済み';
+
+  @override
+  String get lifeTextProgramAbandon => 'プログラムをやめる';
+
+  @override
+  String get lifeTextProgramTodayDone => '今日は完了です';
+
+  @override
+  String get lifeTextProgramFinishedTag => '完了';
+
+  @override
+  String get lifeTextProgramStatusPending => '未着手';
+
+  @override
+  String lifeTextProgramStartedSnack(String name) {
+    return '「$name」を開始しました。';
+  }
+
+  @override
+  String lifeTextProgramResumedSnack(String name) {
+    return '「$name」を再開しました。';
+  }
+
+  @override
+  String lifeTextProgramPausedSnack(String name) {
+    return '「$name」を一時停止しました。いつでも再開できます。';
+  }
+
+  @override
+  String lifeTextProgramRestartedSnack(String name) {
+    return '「$name」をやり直しました。';
+  }
+
+  @override
+  String lifeTextProgramStoppedSnack(String name) {
+    return '「$name」を終了しました。';
+  }
+
+  @override
+  String lifeTextProgramDayDoneSnack(int day) {
+    return '$day日目が完了しました。';
+  }
+
+  @override
+  String lifeTextProgramDayDoneRoutinesSnack(int day, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$day日目が完了 · ルーティンを$count件追加しました。',
+      one: '$day日目が完了 · ルーティンを1件追加しました。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTextProgramAbandonTitle => 'プログラムをやめますか？';
+
+  @override
+  String lifeTextProgramAbandonBody(String name) {
+    return '「$name」を終了します。進捗は保存され、もう一度始められます。';
+  }
+
+  @override
+  String get lifeTextProgramAbandonConfirm => 'やめる';
+
+  @override
+  String lifeTextProgramPausedNote(String name) {
+    return '「$name」は一時停止中です。再開すると、止めたところから続きます。';
+  }
+
+  @override
+  String get lifeTextProgramRoutineAsk => 'プログラムが終了しました。質問はチャットでできます。';
+
+  @override
+  String lifeTextProgramSkippedDays(int missed) {
+    String _temp0 = intl.Intl.pluralLogic(
+      missed,
+      locale: localeName,
+      other: '$missed日スキップ',
+      one: '1日スキップ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lifeTextFinGoalsCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n件の目標',
+      one: '1件の目標',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String lifeTextFinGoalsMonthly(String monthly) {
+    return '月 $monthly';
+  }
+
+  @override
+  String get lifeTextAssetsNearestToday => '最も近いのは今日です';
+
+  @override
+  String lifeTextAssetsNearestInDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '最も近いのは$days日後です',
+      one: '最も近いのは1日後です',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lifeTextFinSeeAll => 'すべて表示';
+
+  @override
+  String get lifeTextFinTypeTransfer => '振替';
+
+  @override
+  String get lifeTextFinMethodZero => 'ゼロベース';
+
+  @override
+  String get lifeTextFinanceRecordRetry => 'もう一度試す';
+
+  @override
+  String get lifeTextFinanceRulesOn => 'オン';
+
+  @override
+  String get lifeTextAssetsDetailInfo => '詳細';
+
+  @override
+  String get lifeTextCatStateArchived => 'アーカイブ済み';
+
+  @override
+  String get lifeTextCatEntryCount => '記録数';
+
+  @override
+  String get lifeTextTrkArchived => 'アーカイブ済み';
+
+  @override
+  String get lifeTextTrkEmptyArchived => 'アーカイブした測定はありません。';
+
+  @override
+  String get lifeTextTrkNoTarget => '目標なし';
+
+  @override
+  String get lifeTextEduRetry => 'もう一度試す';
+
+  @override
+  String get lifeTextEduOngoing => '進行中';
+
+  @override
+  String get lifeTextEduFinished => '完了';
+
+  @override
+  String get lifeTextEduPlanCoursesLabel => 'コース';
+
+  @override
+  String get lifeTextEduReviewPlanned => '計画';
+
+  @override
+  String get lifeTextEduAnalyticsStreak => '連続日数';
+
+  @override
+  String get lifeTextProgramActiveSection => '進行中';
+
+  @override
   String get crisisBodyOfficial =>
       '書いてくれてありがとう。LifeOSは緊急時に助けることはできません。このテキストはAIに送信されていません。今すぐ危険な状態なら、地域の緊急番号に電話してください。';
 
@@ -17134,6 +18114,143 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get imageTextUse => 'このテキストを使う';
+
+  @override
+  String get srcImportTitle => 'ほかのアプリから取り込む';
+
+  @override
+  String get srcImportAsk => 'このファイルはどのアプリのものですか？';
+
+  @override
+  String get srcImportAskOther => 'どれでもない';
+
+  @override
+  String get srcImportHabits => 'それぞれの習慣はどのルーティンですか？ルーティンを選ばなかった習慣は取り込みません。';
+
+  @override
+  String get srcImportMoods => 'それぞれのラベルはどの気分ですか？気分を選ばなかったラベルは取り込みません。';
+
+  @override
+  String get srcImportSkip => '取り込まない';
+
+  @override
+  String get srcImportShowPreview => 'プレビューを表示';
+
+  @override
+  String get srcImportPreviewNote => 'あなたが「はい」と言うまで何も保存しません。';
+
+  @override
+  String srcImportToAdd(int count) {
+    return '追加: $count';
+  }
+
+  @override
+  String srcImportKnown(int count) {
+    return 'すでにある: $count';
+  }
+
+  @override
+  String srcImportMaybe(int count) {
+    return 'すでにあるかもしれないのでそのまま: $count';
+  }
+
+  @override
+  String srcImportAttachments(int count) {
+    return '添付は数えただけで取り込みません: $count';
+  }
+
+  @override
+  String srcImportRefused(int count) {
+    return '取り込まない行: $count';
+  }
+
+  @override
+  String srcImportSave(int count) {
+    return 'はい、保存する（$count）';
+  }
+
+  @override
+  String get srcImportNothingNew => '新しく追加するものはありません。';
+
+  @override
+  String srcImportSaved(int count) {
+    return '保存しました: $count';
+  }
+
+  @override
+  String get srcImportUndo => 'この取り込みをすべて元に戻す';
+
+  @override
+  String srcImportUndone(int count) {
+    return '元に戻しました: $count';
+  }
+
+  @override
+  String srcImportKeptChanged(int count) {
+    return '取り込み後に変更されたので残しました: $count';
+  }
+
+  @override
+  String get srcImportOtherOwner => 'アカウントが変わりました。何も保存していません。';
+
+  @override
+  String get srcImportFileError => 'このファイルを読めませんでした。何も保存していません。';
+
+  @override
+  String get srcImportTooLarge => 'このファイルは大きすぎて取り込めません。何も保存していません。';
+
+  @override
+  String get srcImportReasonDate => '日付が読めない';
+
+  @override
+  String get srcImportReasonMood => '不明な気分';
+
+  @override
+  String get srcImportReasonValue => '不明な値';
+
+  @override
+  String get srcImportReasonPeriod => '取り込める範囲外の日付';
+
+  @override
+  String get srcImportReasonNoTarget => '保存先がない（ルーティン未選択、または文章なし）';
+
+  @override
+  String get srcImportReasonEarlierMood => '同じ日の前の気分';
+
+  @override
+  String get srcImportReasonNotMarked => 'あなたではなくアプリが記入';
+
+  @override
+  String get srcImportReasonMissed => '未達成として記録';
+
+  @override
+  String get srcImportReasonOther => '読める形式ではない';
+
+  @override
+  String get srcImportReasonSameDay => '同じ日のもう一つの記録';
+
+  @override
+  String srcImportNotSaved(int count) {
+    return '保存されなかった件数: $count';
+  }
+
+  @override
+  String get srcImportSaveStopped =>
+      'エラーで保存が止まりました。保存済みのものは残ります。ファイルをもう一度開くと確認できます。';
+
+  @override
+  String get srcImportUndoStopped => 'エラーで取り消しが止まりました。もう一度お試しください。';
+
+  @override
+  String get srcImportUndoOtherOwner => 'アカウントが変わりました。何も取り消されていません。';
+
+  @override
+  String get srcImportNothingUndone => '取り消すものはありませんでした。';
+
+  @override
+  String srcImportUndoOpen(int count) {
+    return 'まだ取り消されていない件数: $count。もう一度取り消してください。';
+  }
 
   @override
   String get affordTitle => 'これを買う余裕はある？';
@@ -17799,6 +18916,105 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get correctionLearnWords => 'このルールは、これらの言葉をすべて含む記録に使われます（外す言葉はタップ）:';
+
+  @override
+  String get countryNameAT => 'オーストリア';
+
+  @override
+  String get countryNameBE => 'ベルギー';
+
+  @override
+  String get countryNameBG => 'ブルガリア';
+
+  @override
+  String get countryNameHR => 'クロアチア';
+
+  @override
+  String get countryNameCY => 'キプロス';
+
+  @override
+  String get countryNameCZ => 'チェコ';
+
+  @override
+  String get countryNameDK => 'デンマーク';
+
+  @override
+  String get countryNameEE => 'エストニア';
+
+  @override
+  String get countryNameFI => 'フィンランド';
+
+  @override
+  String get countryNameFR => 'フランス';
+
+  @override
+  String get countryNameDE => 'ドイツ';
+
+  @override
+  String get countryNameGR => 'ギリシャ';
+
+  @override
+  String get countryNameHU => 'ハンガリー';
+
+  @override
+  String get countryNameIE => 'アイルランド';
+
+  @override
+  String get countryNameIT => 'イタリア';
+
+  @override
+  String get countryNameLV => 'ラトビア';
+
+  @override
+  String get countryNameLT => 'リトアニア';
+
+  @override
+  String get countryNameLU => 'ルクセンブルク';
+
+  @override
+  String get countryNameMT => 'マルタ';
+
+  @override
+  String get countryNameNL => 'オランダ';
+
+  @override
+  String get countryNamePL => 'ポーランド';
+
+  @override
+  String get countryNamePT => 'ポルトガル';
+
+  @override
+  String get countryNameRO => 'ルーマニア';
+
+  @override
+  String get countryNameSK => 'スロバキア';
+
+  @override
+  String get countryNameSI => 'スロベニア';
+
+  @override
+  String get countryNameES => 'スペイン';
+
+  @override
+  String get countryNameSE => 'スウェーデン';
+
+  @override
+  String get countryNameUS => 'アメリカ合衆国';
+
+  @override
+  String get countryNameGB => 'イギリス';
+
+  @override
+  String get countryNameBR => 'ブラジル';
+
+  @override
+  String get countryNameJP => '日本';
+
+  @override
+  String get countryNameKR => '韓国';
+
+  @override
+  String get countryNameTR => 'トルコ';
 
   @override
   String chatEntryFrom(String area) {
