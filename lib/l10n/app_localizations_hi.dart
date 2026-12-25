@@ -1975,6 +1975,22 @@ class AppLocalizationsHi extends AppLocalizations {
   String get brainMetricCyclePhase => 'चक्र का चरण';
 
   @override
+  String get brainMetricCalories => 'कैलोरी';
+
+  @override
+  String get brainMetricAnxiety => 'चिंता';
+
+  @override
+  String get brainMetricHeight => 'लंबाई';
+
+  @override
+  String get brainMetricSpending => 'खर्च';
+
+  @override
+  String get mcpApproveUnnamed =>
+      'कुछ रिकॉर्ड का आपकी भाषा में कोई नाम नहीं है, इसलिए उन्हें साझा नहीं किया जाता।';
+
+  @override
   String get educationPillPomodoro => 'Pomodoro';
 
   @override

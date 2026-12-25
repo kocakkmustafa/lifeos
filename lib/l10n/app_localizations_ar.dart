@@ -1957,6 +1957,22 @@ class AppLocalizationsAr extends AppLocalizations {
   String get brainMetricCyclePhase => 'مرحلة الدورة';
 
   @override
+  String get brainMetricCalories => 'السعرات الحرارية';
+
+  @override
+  String get brainMetricAnxiety => 'القلق';
+
+  @override
+  String get brainMetricHeight => 'الطول';
+
+  @override
+  String get brainMetricSpending => 'الإنفاق';
+
+  @override
+  String get mcpApproveUnnamed =>
+      'بعض السجلات ليس لها اسم بلغتك، لذلك لا تتم مشاركتها.';
+
+  @override
   String get educationPillPomodoro => 'بومودورو';
 
   @override

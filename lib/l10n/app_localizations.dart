@@ -3457,6 +3457,36 @@ abstract class AppLocalizations {
   /// **'Cycle phase'**
   String get brainMetricCyclePhase;
 
+  /// No description provided for @brainMetricCalories.
+  ///
+  /// In en, this message translates to:
+  /// **'Calories'**
+  String get brainMetricCalories;
+
+  /// No description provided for @brainMetricAnxiety.
+  ///
+  /// In en, this message translates to:
+  /// **'Anxiety'**
+  String get brainMetricAnxiety;
+
+  /// No description provided for @brainMetricHeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Height'**
+  String get brainMetricHeight;
+
+  /// No description provided for @brainMetricSpending.
+  ///
+  /// In en, this message translates to:
+  /// **'Spending'**
+  String get brainMetricSpending;
+
+  /// No description provided for @mcpApproveUnnamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Some records have no name in your language, so they are not shared.'**
+  String get mcpApproveUnnamed;
+
   /// No description provided for @educationPillPomodoro.
   ///
   /// In en, this message translates to:

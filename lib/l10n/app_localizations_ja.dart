@@ -1921,6 +1921,21 @@ class AppLocalizationsJa extends AppLocalizations {
   String get brainMetricCyclePhase => '周期の段階';
 
   @override
+  String get brainMetricCalories => 'カロリー';
+
+  @override
+  String get brainMetricAnxiety => '不安';
+
+  @override
+  String get brainMetricHeight => '身長';
+
+  @override
+  String get brainMetricSpending => '支出';
+
+  @override
+  String get mcpApproveUnnamed => 'あなたの言語で名前のない記録があるため、それらは共有されません。';
+
+  @override
   String get educationPillPomodoro => 'ポモドーロ';
 
   @override
