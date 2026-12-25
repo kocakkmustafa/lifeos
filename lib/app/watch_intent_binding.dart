@@ -1,7 +1,8 @@
 /// L2-165 — binds quick intents from a paired watch at start (`main.dart`).
 ///
-/// The phone's native side (`WatchIntentBridge` in `AppDelegate.swift`)
-/// starts its watch session only after Dart sent it the owner tag, which
+/// The phone's native side (`WatchIntentBridge` in `AppDelegate.swift` for
+/// the watchOS app, `WearIntentBridge.kt` for the Wear OS app, both on this
+/// channel) starts its watch link only after Dart sent it the owner tag, which
 /// happens only while [kQuickIntents] is on. A watch message
 /// `{'id', 'text', 'owner'}` comes in as `intent`; the answer is the name of
 /// a [QuickIntentResult], the same for every retry of one id. Accepted words

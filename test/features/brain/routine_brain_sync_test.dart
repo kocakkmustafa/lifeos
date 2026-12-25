@@ -99,6 +99,24 @@ void main() {
       expect(stored.first.id, 'rt:r1:2026-05-31');
     });
 
+    test('L2-167: a routine a health platform completes marks its cell, '
+        'own or from its template; another routine does not', () async {
+      Future<Cell?> ingest(String id, String meta) => RoutineBrainSync(
+        brain: brain,
+        lookupRoutine: (_) async =>
+            _routine(id: id, name: 'Walk $id', metadataJson: meta),
+      ).ingestCompletion(routineId: id, date: DateTime(2026, 5, 31));
+      final own = await ingest('h1', '{"healthSource":"healthkit"}');
+      expect(own!.data['healthSource'], 'healthkit');
+      final template = await ingest(
+        'h2',
+        '{"templateSource":{"healthSource":"health_connect"}}',
+      );
+      expect(template!.data['healthSource'], 'health_connect');
+      final plain = await ingest('h3', '{}');
+      expect(plain!.data.containsKey('healthSource'), isFalse);
+    });
+
     test('value yoksa 1.0 (checkbox tamamlama beyne de yansır)', () async {
       final sync = RoutineBrainSync(
         brain: brain,

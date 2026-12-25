@@ -110,9 +110,15 @@ void main() {
     'story_ask_first': id.length.isEven,
     'assistant_save_allowed': id.length.isOdd,
     'assistant_memory_allowed': id.length.isEven,
+    'weekly_goals': ['sleep', id],
+    'experiments': {'condition': 'workout', 'outcome': id, 'start': 20261201},
     'import_undo': {
       'run:$id': {'run': 'run:$id', 'owner': 'o', 'source': 's', 'entries': []},
     },
+    'correction_rules': {
+      'rule-$id': {'id': 'rule-$id', 'owner': 'o', 'kind': 'expense'},
+    },
+    'meaning_consent': {'v': 'meaning-v1', 'granted': true, 'at': id},
   };
 
   List<String> ids() => [for (final r in NotificationService.reminders) r.id];

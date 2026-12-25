@@ -229,8 +229,8 @@ abstract interface class CaptureEraseStores {
   Future<void> putBrainCell(Cell cell);
   Future<void> removeBrainCell(String id);
 
-  /// Aynı kimliğin kayıt kilidini ZATEN tutan çağıran için silme (kilit
-  /// yeniden girişli değil: [removeBrainCell] kilitlenirdi).
+  /// Aynı kimliğin kayıt kilidini ZATEN tutan çağıran için silme (no second
+  /// hold of the lock; it is re-entrant for the holder's call chain).
   Future<void> removeBrainCellLocked(String id);
 
   Future<void> removeCandidate(String id, String ownerRef);
@@ -383,7 +383,8 @@ class CaptureRecordEraser {
   /// Paylaşılan beyin gün hücresinin oku-değiştir-yaz adımını (okuma → hesap →
   /// put/remove) hücre anahtarıyla serileştirir. Anahtar `cell:<kimlik>`: hücre
   /// kimliğinin kendisi DEĞİL, çünkü beyin deposunun removeCell'i hücre
-  /// kimliğiyle guard alır (aynı anahtar iç içe = kilitlenme). Kilit sırası
+  /// kimliğiyle guard alır (the same key would only be reused, not
+  /// serialised against the record lock). Kilit sırası
   /// sabit: kayıt kilidi → hücre kilidi; hücre kilidi içindeyken kayıt kilidi
   /// ALINMAZ (ters sıra alan yol yok) ve hücre kilidi iç içe alınmaz.
   Future<void> _cellLocked(String cellId, Future<void> Function() body) =>
@@ -728,8 +729,8 @@ class CaptureRecordEraser {
     if (undo.state == MoodUndo.done) await _putOrRemoveMood(c.id, undo.cell);
   }
 
-  /// Kayıt kilidi (erase:mood:<gün>) çağıranda tutuluyor: guard'lı
-  /// removeBrainCell aynı anahtarı yeniden isteyip kilitlenirdi.
+  /// Kayıt kilidi (erase:mood:<gün>) çağıranda tutuluyor; the put goes
+  /// through the gate, which reuses that key in this call chain.
   Future<void> _putOrRemoveMood(String id, Cell? restored) => restored == null
       ? _s.removeBrainCellLocked(id)
       : _s.putBrainCell(restored);
@@ -974,7 +975,7 @@ class CaptureRecordEraser {
 
   /// Toplanan gün hücresinden [amount] düşer; kalan 0 ise hücre silinir.
   /// YALNIZ hücre kilidi içinden çağrılır ([_removeSpending]); kendisi kilit
-  /// almaz (kilit yeniden girişli değil).
+  /// almaz (the cell lock is already held by its caller).
   /// Düşümün işareti ([_settledKey]) aynı yazımda konur: yarıda kesilen silme
   /// tamamlanırken ikinci kez düşülmez.
   Future<void> _subtractAdditive(

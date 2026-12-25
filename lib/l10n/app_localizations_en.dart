@@ -6175,7 +6175,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsRowDeleteAccountSub =>
-      'Requests online deletion and erases all data on this device.';
+      'Requests online deletion and erases this account\'s data on this device.';
 
   @override
   String get settingsAppFooter =>
@@ -6193,7 +6193,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsDeleteDialogBulletData =>
-      '• The app requests deletion of your online account and synced records on our server. Only after the server confirms the deletion does it erase all data on this device, including the guest area and other accounts, and restart from setup. If the deletion fails or cannot be confirmed, no record on this device is erased (keys you entered yourself for outside data services are removed first); you will see what is still there and can try again.';
+      '• The app requests deletion of your online account and synced records on our server. Only after the server confirms the deletion does it erase this account\'s data on this device; the guest area and other accounts on this phone stay. If nobody else has data on the phone, everything on it is erased and the app restarts from setup. If the app cannot check this, it erases only this account\'s data. Files from older app versions that belong to no account stay as long as someone else uses the phone. If the deletion fails or cannot be confirmed, no record on this device is erased (keys you entered yourself for outside data services are removed first); you will see what is still there and can try again.';
 
   @override
   String get settingsDeleteDialogBulletSubscription =>
@@ -13920,6 +13920,75 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mcpUnavailable => 'The connection server is not ready yet.';
 
   @override
+  String get mcpApproveTitle => 'Access request';
+
+  @override
+  String mcpApproveWho(String client, String host) {
+    return '$client asks to read a summary of your records. The answer goes to $host.';
+  }
+
+  @override
+  String get mcpPeriodLabel => 'Data from the last';
+
+  @override
+  String get mcpApproveSample => 'Sample of what it gets';
+
+  @override
+  String get mcpApproveSampleEmpty => 'Nothing in these areas for this period.';
+
+  @override
+  String mcpApproveKinds(String kinds) {
+    return 'What goes, day by day: $kinds.';
+  }
+
+  @override
+  String get mcpApprovePatterns =>
+      'Also the patterns found between them in this period.';
+
+  @override
+  String get mcpApproveSampleFailed =>
+      'The summary could not be made, so nothing can be shared now.';
+
+  @override
+  String mcpApproveEnds(String client) {
+    return 'The access ends 15 minutes after $client picks it up, and at once when you revoke it.';
+  }
+
+  @override
+  String get mcpApproveHealthNote =>
+      'Data from Apple Health or Health Connect is never shared.';
+
+  @override
+  String get mcpApproveIrreversible =>
+      'What the app has already read cannot be taken back.';
+
+  @override
+  String get mcpApproveAllow => 'Allow';
+
+  @override
+  String get mcpApproveDeny => 'Deny';
+
+  @override
+  String mcpApproveDone(String client) {
+    return 'Access given. You can go back to $client.';
+  }
+
+  @override
+  String get mcpApproveRefused =>
+      'This request cannot be answered: the app that sent it is not known, or the link is incomplete.';
+
+  @override
+  String get mcpApproveConsent =>
+      'First allow access for outside apps in your privacy settings.';
+
+  @override
+  String get mcpServerAddress => 'Address for your AI app';
+
+  @override
+  String get mcpServerAddressHint =>
+      'Add this address in your AI app. It then asks here for your approval each time.';
+
+  @override
   String get aiReportEmailAction => 'Send to support by email';
 
   @override
@@ -16453,6 +16522,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get smartQuestionDismiss => 'Not now';
 
   @override
+  String smartQuestionDraft(String metric) {
+    return '$metric today';
+  }
+
+  @override
   String get guestMemoryTitle => 'Move the guest memory to your account?';
 
   @override
@@ -17098,7 +17172,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsDeleteUnconfirmedSnack =>
-      'The deletion could not be confirmed. Your data on this phone is still here for now, but it may be erased when the app next starts. Try again. Keys you entered yourself for outside data services may already be removed.';
+      'The deletion could not be confirmed. Your data on this phone stays: nothing is erased until our server confirms the deletion, and the app asks it again the next time it starts, as long as you are still signed in to this account. Try again. Keys you entered yourself for outside data services may already be removed.';
 
   @override
   String get ageGateEraseGuestData => 'Erase my data on this phone';
@@ -17426,6 +17500,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get storyHistoryWords => 'Or write the correction';
+
+  @override
+  String get storyHistoryValueOther => 'One more detail is saved';
 
   @override
   String get storyTasksOpen => 'To do';
@@ -18484,4 +18561,685 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get lifeTextProgramActiveSection => 'In progress';
+
+  @override
+  String get crisisBodyOfficial =>
+      'Thank you for writing this. LifeOS can\'t help in an emergency, and this text was not sent to the AI. If you are in immediate danger, call your local emergency number.';
+
+  @override
+  String get crisisNoCheckedLine =>
+      'We have no checked helpline for your country here. Your local emergency number helps at any time.';
+
+  @override
+  String crisisCallLine(String name, String number) {
+    return 'Call $name: $number';
+  }
+
+  @override
+  String crisisLineSource(String host, String date) {
+    return 'Source: $host, read on $date';
+  }
+
+  @override
+  String crisisEmergencyNumber(String number) {
+    return 'Emergency number: $number';
+  }
+
+  @override
+  String searchHealthAverage(String value, int count) {
+    return 'Average: $value · records: $count';
+  }
+
+  @override
+  String searchHealthRange(String low, String high) {
+    return 'Lowest: $low · highest: $high';
+  }
+
+  @override
+  String searchHealthTotal(String value) {
+    return 'Total: $value';
+  }
+
+  @override
+  String get searchHealthNote =>
+      'Only your own records, added up. This is not a medical assessment.';
+
+  @override
+  String crisisLinesCountry(String country) {
+    return 'These numbers are for the country where this phone seems to be ($country), by its mobile network or time zone. If you are somewhere else, call the local emergency number there.';
+  }
+
+  @override
+  String get imageTextEntry => 'Read text from a photo';
+
+  @override
+  String get imageTextTitle => 'Text from a photo';
+
+  @override
+  String get imageTextIntro =>
+      'The photo is read on this phone. It is not sent anywhere and is deleted when you leave this screen. Nothing is saved until you send the text yourself.';
+
+  @override
+  String get imageTextUnavailable =>
+      'This phone cannot read text from a photo yet. You can type the text instead.';
+
+  @override
+  String get imageTextFromGallery => 'Choose a photo';
+
+  @override
+  String get imageTextFromCamera => 'Take a photo';
+
+  @override
+  String get imageTextCropHint => 'Drag over the photo to read only one part.';
+
+  @override
+  String get imageTextReadPart => 'Read this part';
+
+  @override
+  String get imageTextWholePhoto => 'Whole photo';
+
+  @override
+  String get imageTextNothingFound =>
+      'No text was found here. Try another part or another photo.';
+
+  @override
+  String get imageTextFailed =>
+      'This photo could not be read. Try another one.';
+
+  @override
+  String get imageTextCheckFigures =>
+      'Check the marked lines: reading mistakes are most often in numbers. You can correct every line.';
+
+  @override
+  String get imageTextUse => 'Use this text';
+
+  @override
+  String get affordTitle => 'Can I afford this?';
+
+  @override
+  String get affordIntro =>
+      'Your own money records of the last three full months, beside the price you type. This is not financial advice; you decide.';
+
+  @override
+  String get affordPriceLabel => 'Price';
+
+  @override
+  String affordPriceLine(String price) {
+    return 'The price you typed: $price';
+  }
+
+  @override
+  String get affordPriceInvalid => 'Type an amount, like 120 or 120.50.';
+
+  @override
+  String get affordMoneyIn => 'Money in';
+
+  @override
+  String get affordMoneyOut => 'Money out';
+
+  @override
+  String get affordNoRecords => 'no records';
+
+  @override
+  String get affordNothing =>
+      'Your records hold no money entries of the last three full months that can be shown, or the finance area is off.';
+
+  @override
+  String get weeklySupportTitle => 'What you watch, week by week';
+
+  @override
+  String get weeklySupportIntro =>
+      'For each thing you chose, your own records of the last two full weeks side by side. No targets, no advice; you decide what to do.';
+
+  @override
+  String get weeklySupportNoneChosen =>
+      'Choose what you want to watch each week.';
+
+  @override
+  String get weeklySupportNothing => 'No records to show in this week.';
+
+  @override
+  String get weeklySupportChoose => 'Choose what to watch';
+
+  @override
+  String get experimentTitle => 'Your own experiment';
+
+  @override
+  String get experimentIntro =>
+      'Pick something you record and something you measure. The app puts the days with the first beside the other days, from your own records only, on this phone.';
+
+  @override
+  String get experimentStart => 'Start an experiment';
+
+  @override
+  String get experimentConditionLabel => 'Days with';
+
+  @override
+  String get experimentOutcomeLabel => 'Look at';
+
+  @override
+  String get experimentConsent =>
+      'From today the app reads your health records on this phone to put these two side by side. Nothing leaves the phone. This does not show a cause and is not medical advice. You can stop at any time; nothing of the experiment is kept then.';
+
+  @override
+  String get experimentAgree => 'I agree';
+
+  @override
+  String experimentDaysWith(String thing) {
+    return 'Days with $thing';
+  }
+
+  @override
+  String experimentDaysWithout(String thing) {
+    return 'Days without $thing';
+  }
+
+  @override
+  String get experimentNoCause =>
+      'This does not show a cause: it is only your records side by side.';
+
+  @override
+  String get experimentStop => 'Stop the experiment';
+
+  @override
+  String get experimentTooEarly =>
+      'No full day has passed since the start yet.';
+
+  @override
+  String get experimentNothing => 'No records to show for these days.';
+
+  @override
+  String get decisionNotWhole =>
+      'Not shown here: these records are switched off or cannot be read whole.';
+
+  @override
+  String get stripKindAsset => 'Your things';
+
+  @override
+  String get stripKindTracker => 'New measurement';
+
+  @override
+  String get stripKindCategory => 'New category';
+
+  @override
+  String get stripKindPlan => 'Plan';
+
+  @override
+  String get stripKindFinanceRule => 'Category rule';
+
+  @override
+  String get stripKindBudget => 'Budget';
+
+  @override
+  String get stripKindFinanceGoal => 'Savings goal';
+
+  @override
+  String get stripKindSubscription => 'Subscription';
+
+  @override
+  String get stripKindPortfolio => 'Holding';
+
+  @override
+  String get stripKindStudy => 'Study';
+
+  @override
+  String get stripKindWorkout => 'Workout';
+
+  @override
+  String get stripKindMeal => 'Meal';
+
+  @override
+  String get stripKindBody => 'Body measurement';
+
+  @override
+  String get stripKindVitals => 'Pulse and blood pressure';
+
+  @override
+  String get stripKindTask => 'Task';
+
+  @override
+  String get stripKindRoutine => 'Routine';
+
+  @override
+  String get stripKindLifePlan => 'Life plan';
+
+  @override
+  String get stripKindLifePlanProgress => 'Plan progress';
+
+  @override
+  String get stripKindHabitCheck => 'Habit';
+
+  @override
+  String get stripKindJournal => 'Journal';
+
+  @override
+  String get stripKindOther => 'Entry';
+
+  @override
+  String get stripFieldEntity => 'Linked to';
+
+  @override
+  String get stripFieldName => 'Name';
+
+  @override
+  String get stripFieldTitle => 'Title';
+
+  @override
+  String get stripFieldCategory => 'Category';
+
+  @override
+  String get stripFieldPeriod => 'Period';
+
+  @override
+  String get stripFieldNextCharge => 'Next charge';
+
+  @override
+  String get stripFieldPattern => 'Words in the note';
+
+  @override
+  String get stripFieldType => 'Type';
+
+  @override
+  String get stripFieldQuantity => 'Quantity';
+
+  @override
+  String get stripFieldAmountTold => 'Amount you told';
+
+  @override
+  String get stripFieldRole => 'The amount is';
+
+  @override
+  String get stripFieldThing => 'Thing';
+
+  @override
+  String get stripFieldThingKind => 'Kind of thing';
+
+  @override
+  String get stripFieldBoughtOn => 'Bought on';
+
+  @override
+  String get stripFieldWarranty => 'Warranty until';
+
+  @override
+  String get stripFieldReminder => 'Reminder';
+
+  @override
+  String get stripFieldDue => 'Due';
+
+  @override
+  String get stripFieldKm => 'At kilometres';
+
+  @override
+  String get stripFieldCadence => 'How often';
+
+  @override
+  String get stripFieldTarget => 'Target';
+
+  @override
+  String get stripFieldUnit => 'Unit';
+
+  @override
+  String get stripFieldMinutes => 'Minutes';
+
+  @override
+  String get stripFieldFoods => 'Foods';
+
+  @override
+  String get stripFieldCalories => 'Calories';
+
+  @override
+  String get stripFieldGrams => 'Grams';
+
+  @override
+  String get stripFieldMeal => 'Meal';
+
+  @override
+  String get stripFieldMetric => 'Measurement';
+
+  @override
+  String get stripFieldLower => 'Lower value';
+
+  @override
+  String get stripFieldUpper => 'Upper value';
+
+  @override
+  String get stripFieldActivity => 'Activity';
+
+  @override
+  String get stripFieldState => 'State';
+
+  @override
+  String get stripFieldCloses => 'Finishes task';
+
+  @override
+  String get stripFieldRoutine => 'Routine';
+
+  @override
+  String get stripFieldDays => 'Days';
+
+  @override
+  String get stripFieldHorizon => 'Horizon';
+
+  @override
+  String get stripFieldPlan => 'Plan';
+
+  @override
+  String get stripFieldPercent => 'Progress';
+
+  @override
+  String get stripFieldText => 'Text';
+
+  @override
+  String get stripFieldPreview => 'Preview';
+
+  @override
+  String get stripFieldCourse => 'Course or book';
+
+  @override
+  String get stripFieldOther => 'Detail';
+
+  @override
+  String get stripEntityNone => 'None of these';
+
+  @override
+  String get stripEntityChoose =>
+      'Several of your entries have this name. Choose one, or none of them.';
+
+  @override
+  String get stripValueUnreadable => 'not clear';
+
+  @override
+  String get stripPeriodQuarterly => 'Every three months';
+
+  @override
+  String get stripPortfolioTypeStock => 'Stock';
+
+  @override
+  String get stripPortfolioTypeCrypto => 'Crypto';
+
+  @override
+  String get stripPortfolioTypeGold => 'Gold';
+
+  @override
+  String get stripPortfolioRoleUnit => 'Price of one';
+
+  @override
+  String get stripPortfolioRoleTotal => 'Total paid';
+
+  @override
+  String get stripPortfolioRoleValue => 'Worth now, as you said';
+
+  @override
+  String stripProblemAsked(String field) {
+    return '$field was not said yet. Tap it to give it.';
+  }
+
+  @override
+  String stripProblemNotADay(String field) {
+    return '$field is not a day. Choose a day.';
+  }
+
+  @override
+  String stripProblemFuture(String field) {
+    return '$field is after today. Choose today or an earlier day.';
+  }
+
+  @override
+  String stripProblemPast(String field) {
+    return '$field must be after today.';
+  }
+
+  @override
+  String stripProblemTooLong(String field) {
+    return '$field is too long. Make it shorter.';
+  }
+
+  @override
+  String stripProblemNotPositive(String field) {
+    return '$field must be more than zero.';
+  }
+
+  @override
+  String stripProblemRange(String field) {
+    return '$field is outside the values that can be saved. Check it.';
+  }
+
+  @override
+  String get stripProblemMoodRange => 'Mood is a whole number from 1 to 5.';
+
+  @override
+  String stripProblemUnit(String field) {
+    return 'The unit of $field does not fit. Check it.';
+  }
+
+  @override
+  String stripProblemChoose(String field) {
+    return 'Choose $field.';
+  }
+
+  @override
+  String stripProblemNoSource(String field) {
+    return '$field was not found in your words. Check it.';
+  }
+
+  @override
+  String get stripProblemPressureOrder =>
+      'The lower value must be below the upper one.';
+
+  @override
+  String get stripAlreadySavedThatDay =>
+      'You already saved one like this that day.';
+
+  @override
+  String get storyFinanceRuleExists =>
+      'You already have this rule. Nothing new is added.';
+
+  @override
+  String storyAssetThingExists(String name) {
+    return '$name is already among your things. It stays as it is; a second one is not made.';
+  }
+
+  @override
+  String stripHorizonYears(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count years',
+      one: '1 year',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String stripUnitMinutes(String value) {
+    return '$value min';
+  }
+
+  @override
+  String stripUnitHours(String value) {
+    return '$value h';
+  }
+
+  @override
+  String stripUnitSteps(num count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString steps',
+      one: '1 step',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String stripUnitCups(num count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString cups',
+      one: '1 cup',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String stripUnitMood(String value) {
+    return '$value of 5';
+  }
+
+  @override
+  String stripUnitBpm(String value) {
+    return '$value bpm';
+  }
+
+  @override
+  String stripUnitPercent(String value) {
+    return '$value%';
+  }
+
+  @override
+  String stripUnitShares(num count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString units',
+      one: '1 unit',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stripEntityKindPerson => 'Person';
+
+  @override
+  String get stripEntityKindAccount => 'Account';
+
+  @override
+  String get stripEntityKindPlace => 'Place';
+
+  @override
+  String get stripEntityKindThing => 'Thing';
+
+  @override
+  String storySubscriptionCurrencyKept(String currency) {
+    return 'This subscription is kept in $currency. A change in another currency is not made, and nothing is converted.';
+  }
+
+  @override
+  String storyPortfolioTypeKept(String name) {
+    return '$name is saved as another type of holding. A change of type is not made; nothing was saved.';
+  }
+
+  @override
+  String get stripCurrencyKept =>
+      'This is kept in another currency. A change in another currency is not made, and nothing is converted.';
+
+  @override
+  String get storyFinanceRuleNoMovements =>
+      'Your movements cannot be read here, so this rule has no preview. Nothing is saved.';
+
+  @override
+  String get stripSourceBank => 'your bank statement';
+
+  @override
+  String get stripSourceFile => 'a file you imported';
+
+  @override
+  String get searchWordOther => 'Other';
+
+  @override
+  String get searchWordAssetStock => 'Stocks';
+
+  @override
+  String get searchWordAssetCrypto => 'Crypto';
+
+  @override
+  String get searchWordAssetGold => 'Gold';
+
+  @override
+  String get searchWordAssetCash => 'Cash';
+
+  @override
+  String get searchWordBiweekly => 'Every two weeks';
+
+  @override
+  String get searchWordQuarterly => 'Every three months';
+
+  @override
+  String searchWordYears(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count years',
+      one: '1 year',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get searchWordPaused => 'Paused';
+
+  @override
+  String get searchWordStopped => 'Stopped';
+
+  @override
+  String get searchWordCompleted => 'Completed';
+
+  @override
+  String get searchWordStudy => 'Study';
+
+  @override
+  String get meaningConsentTitle => 'Search by meaning with an outside service';
+
+  @override
+  String meaningConsentBody(String recipient, String country) {
+    return 'To find records by what they mean, not only by their words, LifeOS sends to $recipient in $country: the text of the records and kept memory facts the search may read (only the areas you turned on), the words you search for, and a code for your account (not your name or email). The service turns the texts into numbers and sends them back. Nothing is sent before you agree here.';
+  }
+
+  @override
+  String get meaningConsentHealth =>
+      'These texts may contain health details. By agreeing you give your explicit consent to this transfer. It is separate from every other permission, and saying no changes nothing else.';
+
+  @override
+  String meaningConsentRetention(String recipient) {
+    return '$recipient uses the texts only to make these numbers, for nothing else. It keeps them no longer than it needs to answer and deletes everything it holds for your account within 30 days of your withdrawal. On this phone the numbers are kept only while the app is running.';
+  }
+
+  @override
+  String meaningConsentWithdrawNote(String recipient) {
+    return 'You can withdraw at any time. Search then uses words only, the numbers on this phone are deleted and $recipient is asked to delete what it holds for your account.';
+  }
+
+  @override
+  String get meaningConsentOn => 'Allowed';
+
+  @override
+  String get meaningConsentOff => 'Not allowed';
+
+  @override
+  String get meaningConsentGrant => 'I agree';
+
+  @override
+  String get meaningConsentWithdraw => 'Withdraw';
+
+  @override
+  String get meaningConsentFailed =>
+      'Could not save. Your choice is as it was.';
+
+  @override
+  String meaningConsentForgetPending(String recipient) {
+    return 'Withdrawn. $recipient has not confirmed the deletion yet; LifeOS asks again each time you open this page.';
+  }
 }

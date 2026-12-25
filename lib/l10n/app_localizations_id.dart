@@ -6204,7 +6204,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get settingsRowDeleteAccountSub =>
-      'Meminta penghapusan daring dan menghapus semua data di perangkat ini.';
+      'Meminta penghapusan daring dan menghapus data akun ini di perangkat ini.';
 
   @override
   String get settingsAppFooter =>
@@ -6222,7 +6222,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get settingsDeleteDialogBulletData =>
-      '• Aplikasi meminta server kami menghapus akun online dan catatan yang disinkronkan. Hanya setelah server mengonfirmasi penghapusan, aplikasi menghapus semua data di perangkat ini, termasuk area tamu dan akun lain, lalu mulai lagi dari penyiapan. Jika penghapusan gagal atau tidak dapat dikonfirmasi, tidak ada catatan di perangkat ini yang dihapus (kunci yang kamu masukkan sendiri untuk layanan data luar dihapus lebih dulu); kamu akan melihat apa yang masih ada dan dapat mencoba lagi.';
+      '• Aplikasi meminta server kami menghapus akun online dan catatan yang disinkronkan. Hanya setelah server mengonfirmasi penghapusan, aplikasi menghapus data akun ini di perangkat ini; area tamu dan akun lain di ponsel ini tetap ada. Jika tidak ada orang lain yang punya data di ponsel, semua isinya dihapus dan aplikasi mulai lagi dari penyiapan. Jika aplikasi tidak dapat memeriksanya, aplikasi hanya menghapus data akun ini. File dari versi aplikasi lama yang bukan milik akun mana pun tetap ada selama orang lain masih memakai ponsel. Jika penghapusan gagal atau tidak dapat dikonfirmasi, tidak ada catatan di perangkat ini yang dihapus (kunci yang kamu masukkan sendiri untuk layanan data luar dihapus lebih dulu); kamu akan melihat apa yang masih ada dan dapat mencoba lagi.';
 
   @override
   String get settingsDeleteDialogBulletSubscription =>
@@ -13983,6 +13983,76 @@ class AppLocalizationsId extends AppLocalizations {
   String get mcpUnavailable => 'Server koneksi belum siap.';
 
   @override
+  String get mcpApproveTitle => 'Permintaan akses';
+
+  @override
+  String mcpApproveWho(String client, String host) {
+    return '$client meminta membaca ringkasan catatanmu. Jawabannya dikirim ke $host.';
+  }
+
+  @override
+  String get mcpPeriodLabel => 'Data dari';
+
+  @override
+  String get mcpApproveSample => 'Contoh yang akan diterimanya';
+
+  @override
+  String get mcpApproveSampleEmpty =>
+      'Tidak ada apa pun di area ini untuk periode ini.';
+
+  @override
+  String mcpApproveKinds(String kinds) {
+    return 'Yang dibagikan, hari demi hari: $kinds.';
+  }
+
+  @override
+  String get mcpApprovePatterns =>
+      'Juga pola yang ditemukan di antaranya pada periode ini.';
+
+  @override
+  String get mcpApproveSampleFailed =>
+      'Ringkasan tidak dapat dibuat, jadi saat ini tidak ada yang bisa dibagikan.';
+
+  @override
+  String mcpApproveEnds(String client) {
+    return 'Akses berakhir 15 menit setelah $client mengambilnya, dan langsung jika kamu mencabutnya.';
+  }
+
+  @override
+  String get mcpApproveHealthNote =>
+      'Data dari Apple Health atau Health Connect tidak pernah dibagikan.';
+
+  @override
+  String get mcpApproveIrreversible =>
+      'Apa yang sudah dibaca aplikasi tidak bisa ditarik kembali.';
+
+  @override
+  String get mcpApproveAllow => 'Izinkan';
+
+  @override
+  String get mcpApproveDeny => 'Tolak';
+
+  @override
+  String mcpApproveDone(String client) {
+    return 'Akses diberikan. Kamu bisa kembali ke $client.';
+  }
+
+  @override
+  String get mcpApproveRefused =>
+      'Permintaan ini tidak bisa dijawab: aplikasi pengirimnya tidak dikenal atau tautannya tidak lengkap.';
+
+  @override
+  String get mcpApproveConsent =>
+      'Izinkan dulu akses untuk aplikasi luar di pengaturan privasimu.';
+
+  @override
+  String get mcpServerAddress => 'Alamat untuk aplikasi AI-mu';
+
+  @override
+  String get mcpServerAddressHint =>
+      'Tambahkan alamat ini di aplikasi AI-mu. Aplikasi itu lalu meminta persetujuanmu di sini setiap kali.';
+
+  @override
   String get aiReportEmailAction => 'Kirim ke dukungan lewat email';
 
   @override
@@ -16526,6 +16596,11 @@ class AppLocalizationsId extends AppLocalizations {
   String get smartQuestionDismiss => 'Nanti saja';
 
   @override
+  String smartQuestionDraft(String metric) {
+    return '$metric hari ini';
+  }
+
+  @override
   String get guestMemoryTitle => 'Pindahkan memori area tamu ke akun Anda?';
 
   @override
@@ -17174,7 +17249,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get settingsDeleteUnconfirmedSnack =>
-      'Penghapusan tidak dapat dipastikan. Data kamu di ponsel ini masih ada untuk saat ini, tetapi bisa terhapus saat aplikasi dibuka berikutnya. Coba lagi. Kunci yang kamu masukkan sendiri untuk layanan data luar mungkin sudah dihapus.';
+      'Penghapusan tidak dapat dipastikan. Datamu di ponsel ini tetap ada: tidak ada yang dihapus sampai server kami mengonfirmasi penghapusan, dan aplikasi menanyakannya lagi saat dibuka berikutnya, selama kamu masih masuk ke akun ini. Coba lagi. Kunci yang kamu masukkan sendiri untuk layanan data luar mungkin sudah dihapus.';
 
   @override
   String get ageGateEraseGuestData => 'Hapus data saya di ponsel ini';
@@ -17502,6 +17577,9 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get storyHistoryWords => 'Atau tulis koreksinya';
+
+  @override
+  String get storyHistoryValueOther => 'Ada satu detail lain yang tersimpan';
 
   @override
   String get storyTasksOpen => 'Akan dikerjakan';
@@ -18570,4 +18648,688 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get lifeTextProgramActiveSection => 'Berjalan';
+
+  @override
+  String get crisisBodyOfficial =>
+      'Terima kasih sudah menulis ini. LifeOS tidak dapat membantu dalam keadaan darurat, dan teks ini tidak dikirim ke AI. Jika kamu dalam bahaya langsung, hubungi nomor darurat setempat.';
+
+  @override
+  String get crisisNoCheckedLine =>
+      'Di sini kami belum punya layanan bantuan yang sudah diperiksa untuk negaramu. Nomor darurat setempat dapat membantu kapan saja.';
+
+  @override
+  String crisisCallLine(String name, String number) {
+    return 'Hubungi $name: $number';
+  }
+
+  @override
+  String crisisLineSource(String host, String date) {
+    return 'Sumber: $host, dibaca pada $date';
+  }
+
+  @override
+  String crisisEmergencyNumber(String number) {
+    return 'Nomor darurat: $number';
+  }
+
+  @override
+  String searchHealthAverage(String value, int count) {
+    return 'Rata-rata: $value · catatan: $count';
+  }
+
+  @override
+  String searchHealthRange(String low, String high) {
+    return 'Terendah: $low · tertinggi: $high';
+  }
+
+  @override
+  String searchHealthTotal(String value) {
+    return 'Total: $value';
+  }
+
+  @override
+  String get searchHealthNote =>
+      'Hanya catatanmu sendiri, dijumlahkan. Ini bukan penilaian medis.';
+
+  @override
+  String crisisLinesCountry(String country) {
+    return 'Nomor-nomor ini untuk negara tempat ponsel ini tampaknya berada ($country), menurut jaringan seluler atau zona waktunya. Jika kamu berada di tempat lain, hubungi nomor darurat setempat.';
+  }
+
+  @override
+  String get imageTextEntry => 'Baca teks dari foto';
+
+  @override
+  String get imageTextTitle => 'Teks dari foto';
+
+  @override
+  String get imageTextIntro =>
+      'Foto dibaca di ponsel ini. Foto tidak dikirim ke mana pun dan dihapus saat kamu meninggalkan layar ini. Tidak ada yang disimpan sampai kamu sendiri mengirim teksnya.';
+
+  @override
+  String get imageTextUnavailable =>
+      'Ponsel ini belum bisa membaca teks dari foto. Kamu bisa mengetik teksnya.';
+
+  @override
+  String get imageTextFromGallery => 'Pilih foto';
+
+  @override
+  String get imageTextFromCamera => 'Ambil foto';
+
+  @override
+  String get imageTextCropHint =>
+      'Seret di atas foto untuk membaca satu bagian saja.';
+
+  @override
+  String get imageTextReadPart => 'Baca bagian ini';
+
+  @override
+  String get imageTextWholePhoto => 'Seluruh foto';
+
+  @override
+  String get imageTextNothingFound =>
+      'Tidak ada teks yang ditemukan di sini. Coba bagian lain atau foto lain.';
+
+  @override
+  String get imageTextFailed => 'Foto ini tidak bisa dibaca. Coba foto lain.';
+
+  @override
+  String get imageTextCheckFigures =>
+      'Periksa baris yang ditandai: kesalahan baca paling sering ada pada angka. Kamu bisa memperbaiki setiap baris.';
+
+  @override
+  String get imageTextUse => 'Gunakan teks ini';
+
+  @override
+  String get affordTitle => 'Apakah saya mampu membelinya?';
+
+  @override
+  String get affordIntro =>
+      'Catatan uangmu sendiri dari tiga bulan penuh terakhir, di samping harga yang kamu ketik. Ini bukan nasihat keuangan; kamu yang memutuskan.';
+
+  @override
+  String get affordPriceLabel => 'Harga';
+
+  @override
+  String affordPriceLine(String price) {
+    return 'Harga yang kamu ketik: $price';
+  }
+
+  @override
+  String get affordPriceInvalid => 'Ketik jumlah, misalnya 120 atau 120,50.';
+
+  @override
+  String get affordMoneyIn => 'Uang masuk';
+
+  @override
+  String get affordMoneyOut => 'Uang keluar';
+
+  @override
+  String get affordNoRecords => 'tidak ada catatan';
+
+  @override
+  String get affordNothing =>
+      'Catatanmu tidak memiliki entri uang dari tiga bulan penuh terakhir yang bisa ditampilkan, atau area keuangan dimatikan.';
+
+  @override
+  String get weeklySupportTitle => 'Yang kamu pantau, minggu demi minggu';
+
+  @override
+  String get weeklySupportIntro =>
+      'Untuk setiap hal yang kamu pilih, catatanmu sendiri dari dua minggu penuh terakhir berdampingan. Tanpa target, tanpa saran; kamu yang memutuskan.';
+
+  @override
+  String get weeklySupportNoneChosen =>
+      'Pilih apa yang ingin kamu pantau setiap minggu.';
+
+  @override
+  String get weeklySupportNothing =>
+      'Tidak ada catatan untuk ditampilkan minggu ini.';
+
+  @override
+  String get weeklySupportChoose => 'Pilih yang dipantau';
+
+  @override
+  String get experimentTitle => 'Eksperimen pribadimu';
+
+  @override
+  String get experimentIntro =>
+      'Pilih sesuatu yang kamu catat dan sesuatu yang kamu ukur. Aplikasi menaruh hari-hari dengan yang pertama di samping hari lainnya, hanya dari catatanmu, di ponsel ini.';
+
+  @override
+  String get experimentStart => 'Mulai eksperimen';
+
+  @override
+  String get experimentConditionLabel => 'Hari dengan';
+
+  @override
+  String get experimentOutcomeLabel => 'Lihat';
+
+  @override
+  String get experimentConsent =>
+      'Mulai hari ini aplikasi membaca catatan kesehatanmu di ponsel ini untuk menaruh keduanya berdampingan. Tidak ada yang keluar dari ponsel. Ini tidak menunjukkan sebab dan bukan nasihat medis. Kamu bisa berhenti kapan saja; setelah itu tidak ada bagian eksperimen yang disimpan.';
+
+  @override
+  String get experimentAgree => 'Saya setuju';
+
+  @override
+  String experimentDaysWith(String thing) {
+    return 'Hari dengan $thing';
+  }
+
+  @override
+  String experimentDaysWithout(String thing) {
+    return 'Hari tanpa $thing';
+  }
+
+  @override
+  String get experimentNoCause =>
+      'Ini tidak menunjukkan sebab: hanya catatanmu yang berdampingan.';
+
+  @override
+  String get experimentStop => 'Hentikan eksperimen';
+
+  @override
+  String get experimentTooEarly => 'Belum ada satu hari penuh sejak dimulai.';
+
+  @override
+  String get experimentNothing =>
+      'Tidak ada catatan untuk ditampilkan pada hari-hari ini.';
+
+  @override
+  String get decisionNotWhole =>
+      'Tidak ditampilkan di sini: catatan ini dimatikan atau tidak bisa dibaca utuh.';
+
+  @override
+  String get stripKindAsset => 'Barangmu';
+
+  @override
+  String get stripKindTracker => 'Pengukuran baru';
+
+  @override
+  String get stripKindCategory => 'Kategori baru';
+
+  @override
+  String get stripKindPlan => 'Rencana';
+
+  @override
+  String get stripKindFinanceRule => 'Aturan kategori';
+
+  @override
+  String get stripKindBudget => 'Anggaran';
+
+  @override
+  String get stripKindFinanceGoal => 'Target tabungan';
+
+  @override
+  String get stripKindSubscription => 'Langganan';
+
+  @override
+  String get stripKindPortfolio => 'Aset';
+
+  @override
+  String get stripKindStudy => 'Belajar';
+
+  @override
+  String get stripKindWorkout => 'Olahraga';
+
+  @override
+  String get stripKindMeal => 'Makan';
+
+  @override
+  String get stripKindBody => 'Ukuran tubuh';
+
+  @override
+  String get stripKindVitals => 'Denyut nadi dan tekanan darah';
+
+  @override
+  String get stripKindTask => 'Tugas';
+
+  @override
+  String get stripKindRoutine => 'Rutinitas';
+
+  @override
+  String get stripKindLifePlan => 'Rencana hidup';
+
+  @override
+  String get stripKindLifePlanProgress => 'Kemajuan rencana';
+
+  @override
+  String get stripKindHabitCheck => 'Kebiasaan';
+
+  @override
+  String get stripKindJournal => 'Jurnal';
+
+  @override
+  String get stripKindOther => 'Catatan';
+
+  @override
+  String get stripFieldEntity => 'Terkait dengan';
+
+  @override
+  String get stripFieldName => 'Nama';
+
+  @override
+  String get stripFieldTitle => 'Judul';
+
+  @override
+  String get stripFieldCategory => 'Kategori';
+
+  @override
+  String get stripFieldPeriod => 'Periode';
+
+  @override
+  String get stripFieldNextCharge => 'Tagihan berikutnya';
+
+  @override
+  String get stripFieldPattern => 'Kata di catatan';
+
+  @override
+  String get stripFieldType => 'Jenis';
+
+  @override
+  String get stripFieldQuantity => 'Jumlah';
+
+  @override
+  String get stripFieldAmountTold => 'Jumlah yang kamu sebut';
+
+  @override
+  String get stripFieldRole => 'Jumlahnya adalah';
+
+  @override
+  String get stripFieldThing => 'Barang';
+
+  @override
+  String get stripFieldThingKind => 'Jenis barang';
+
+  @override
+  String get stripFieldBoughtOn => 'Dibeli pada';
+
+  @override
+  String get stripFieldWarranty => 'Garansi sampai';
+
+  @override
+  String get stripFieldReminder => 'Pengingat';
+
+  @override
+  String get stripFieldDue => 'Jatuh tempo';
+
+  @override
+  String get stripFieldKm => 'Pada kilometer';
+
+  @override
+  String get stripFieldCadence => 'Seberapa sering';
+
+  @override
+  String get stripFieldTarget => 'Target';
+
+  @override
+  String get stripFieldUnit => 'Satuan';
+
+  @override
+  String get stripFieldMinutes => 'Menit';
+
+  @override
+  String get stripFieldFoods => 'Makanan';
+
+  @override
+  String get stripFieldCalories => 'Kalori';
+
+  @override
+  String get stripFieldGrams => 'Gram';
+
+  @override
+  String get stripFieldMeal => 'Waktu makan';
+
+  @override
+  String get stripFieldMetric => 'Pengukuran';
+
+  @override
+  String get stripFieldLower => 'Nilai bawah';
+
+  @override
+  String get stripFieldUpper => 'Nilai atas';
+
+  @override
+  String get stripFieldActivity => 'Aktivitas';
+
+  @override
+  String get stripFieldState => 'Status';
+
+  @override
+  String get stripFieldCloses => 'Menyelesaikan tugas';
+
+  @override
+  String get stripFieldRoutine => 'Rutinitas';
+
+  @override
+  String get stripFieldDays => 'Hari';
+
+  @override
+  String get stripFieldHorizon => 'Jangka waktu';
+
+  @override
+  String get stripFieldPlan => 'Rencana';
+
+  @override
+  String get stripFieldPercent => 'Kemajuan';
+
+  @override
+  String get stripFieldText => 'Teks';
+
+  @override
+  String get stripFieldPreview => 'Pratinjau';
+
+  @override
+  String get stripFieldCourse => 'Kursus atau buku';
+
+  @override
+  String get stripFieldOther => 'Detail';
+
+  @override
+  String get stripEntityNone => 'Bukan salah satunya';
+
+  @override
+  String get stripEntityChoose =>
+      'Beberapa catatanmu punya nama ini. Pilih satu, atau tidak satu pun.';
+
+  @override
+  String get stripValueUnreadable => 'tidak jelas';
+
+  @override
+  String get stripPeriodQuarterly => 'Setiap tiga bulan';
+
+  @override
+  String get stripPortfolioTypeStock => 'Saham';
+
+  @override
+  String get stripPortfolioTypeCrypto => 'Kripto';
+
+  @override
+  String get stripPortfolioTypeGold => 'Emas';
+
+  @override
+  String get stripPortfolioRoleUnit => 'Harga satuan';
+
+  @override
+  String get stripPortfolioRoleTotal => 'Total dibayar';
+
+  @override
+  String get stripPortfolioRoleValue => 'Nilai saat ini menurutmu';
+
+  @override
+  String stripProblemAsked(String field) {
+    return '$field belum disebut. Ketuk untuk mengisinya.';
+  }
+
+  @override
+  String stripProblemNotADay(String field) {
+    return '$field bukan tanggal. Pilih tanggal.';
+  }
+
+  @override
+  String stripProblemFuture(String field) {
+    return '$field setelah hari ini. Pilih hari ini atau hari sebelumnya.';
+  }
+
+  @override
+  String stripProblemPast(String field) {
+    return '$field harus setelah hari ini.';
+  }
+
+  @override
+  String stripProblemTooLong(String field) {
+    return '$field terlalu panjang. Persingkat.';
+  }
+
+  @override
+  String stripProblemNotPositive(String field) {
+    return '$field harus lebih dari nol.';
+  }
+
+  @override
+  String stripProblemRange(String field) {
+    return '$field di luar nilai yang bisa disimpan. Periksa.';
+  }
+
+  @override
+  String get stripProblemMoodRange =>
+      'Suasana hati adalah bilangan bulat 1 sampai 5.';
+
+  @override
+  String stripProblemUnit(String field) {
+    return 'Satuan $field tidak cocok. Periksa.';
+  }
+
+  @override
+  String stripProblemChoose(String field) {
+    return 'Pilih $field.';
+  }
+
+  @override
+  String stripProblemNoSource(String field) {
+    return '$field tidak ada dalam kata-katamu. Periksa.';
+  }
+
+  @override
+  String get stripProblemPressureOrder =>
+      'Nilai bawah harus lebih kecil dari nilai atas.';
+
+  @override
+  String get stripAlreadySavedThatDay =>
+      'Kamu sudah menyimpan yang seperti ini hari itu.';
+
+  @override
+  String get storyFinanceRuleExists =>
+      'Kamu sudah punya aturan ini. Tidak ada yang baru ditambahkan.';
+
+  @override
+  String storyAssetThingExists(String name) {
+    return '$name sudah ada di barangmu. Tetap seperti adanya; yang kedua tidak dibuat.';
+  }
+
+  @override
+  String stripHorizonYears(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tahun',
+      one: '1 tahun',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String stripUnitMinutes(String value) {
+    return '$value menit';
+  }
+
+  @override
+  String stripUnitHours(String value) {
+    return '$value jam';
+  }
+
+  @override
+  String stripUnitSteps(num count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString langkah',
+      one: '1 langkah',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String stripUnitCups(num count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString cangkir',
+      one: '1 cangkir',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String stripUnitMood(String value) {
+    return '$value dari 5';
+  }
+
+  @override
+  String stripUnitBpm(String value) {
+    return '$value bpm';
+  }
+
+  @override
+  String stripUnitPercent(String value) {
+    return '$value%';
+  }
+
+  @override
+  String stripUnitShares(num count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString unit',
+      one: '1 unit',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stripEntityKindPerson => 'Orang';
+
+  @override
+  String get stripEntityKindAccount => 'Rekening';
+
+  @override
+  String get stripEntityKindPlace => 'Tempat';
+
+  @override
+  String get stripEntityKindThing => 'Barang';
+
+  @override
+  String storySubscriptionCurrencyKept(String currency) {
+    return 'Langganan ini disimpan dalam $currency. Perubahan dalam mata uang lain tidak dibuat dan tidak ada yang dikonversi.';
+  }
+
+  @override
+  String storyPortfolioTypeKept(String name) {
+    return '$name tersimpan sebagai jenis aset lain. Jenisnya tidak diubah; tidak ada yang disimpan.';
+  }
+
+  @override
+  String get stripCurrencyKept =>
+      'Ini disimpan dalam mata uang lain. Perubahan dalam mata uang lain tidak dibuat dan tidak ada yang dikonversi.';
+
+  @override
+  String get storyFinanceRuleNoMovements =>
+      'Transaksimu tidak dapat dibaca di sini, jadi aturan ini tidak punya pratinjau. Tidak ada yang disimpan.';
+
+  @override
+  String get stripSourceBank => 'rekening koranmu';
+
+  @override
+  String get stripSourceFile => 'file yang kamu impor';
+
+  @override
+  String get searchWordOther => 'Lainnya';
+
+  @override
+  String get searchWordAssetStock => 'Saham';
+
+  @override
+  String get searchWordAssetCrypto => 'Kripto';
+
+  @override
+  String get searchWordAssetGold => 'Emas';
+
+  @override
+  String get searchWordAssetCash => 'Tunai';
+
+  @override
+  String get searchWordBiweekly => 'Setiap dua minggu';
+
+  @override
+  String get searchWordQuarterly => 'Setiap tiga bulan';
+
+  @override
+  String searchWordYears(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tahun',
+      one: '1 tahun',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get searchWordPaused => 'Dijeda';
+
+  @override
+  String get searchWordStopped => 'Dihentikan';
+
+  @override
+  String get searchWordCompleted => 'Selesai';
+
+  @override
+  String get searchWordStudy => 'Belajar';
+
+  @override
+  String get meaningConsentTitle =>
+      'Pencarian berdasarkan makna dengan layanan luar';
+
+  @override
+  String meaningConsentBody(String recipient, String country) {
+    return 'Agar catatan bisa ditemukan berdasarkan maknanya, bukan hanya kata-katanya, LifeOS mengirim ke $recipient di $country: teks catatan dan ingatan tersimpan yang boleh dibaca pencarian (hanya area yang kamu aktifkan), kata yang kamu cari, dan sebuah kode untuk akunmu (bukan nama atau emailmu). Layanan itu mengubah teks menjadi angka lalu mengirimnya kembali. Tidak ada yang dikirim sebelum kamu setuju di sini.';
+  }
+
+  @override
+  String get meaningConsentHealth =>
+      'Teks ini bisa berisi informasi kesehatan. Dengan setuju, kamu memberi persetujuan tegas untuk pengiriman ini. Izin ini terpisah dari semua izin lain, dan menolak tidak mengubah apa pun selain ini.';
+
+  @override
+  String meaningConsentRetention(String recipient) {
+    return '$recipient memakai teks hanya untuk membuat angka-angka ini, tidak untuk hal lain. Layanan itu tidak menyimpannya lebih lama dari yang dibutuhkan untuk menjawab dan menghapus semua yang disimpannya untuk akunmu paling lambat 30 hari setelah kamu menarik izin. Di ponsel ini angka hanya disimpan selama aplikasi berjalan.';
+  }
+
+  @override
+  String meaningConsentWithdrawNote(String recipient) {
+    return 'Kamu bisa menarik izin kapan saja. Pencarian lalu hanya memakai kata, angka di ponsel ini dihapus, dan $recipient diminta menghapus apa yang disimpannya untuk akunmu.';
+  }
+
+  @override
+  String get meaningConsentOn => 'Diizinkan';
+
+  @override
+  String get meaningConsentOff => 'Tidak diizinkan';
+
+  @override
+  String get meaningConsentGrant => 'Saya setuju';
+
+  @override
+  String get meaningConsentWithdraw => 'Tarik izin';
+
+  @override
+  String get meaningConsentFailed =>
+      'Tidak bisa menyimpan. Pilihanmu tetap seperti sebelumnya.';
+
+  @override
+  String meaningConsentForgetPending(String recipient) {
+    return 'Izin ditarik. $recipient belum mengonfirmasi penghapusan; LifeOS meminta lagi setiap kali kamu membuka halaman ini.';
+  }
 }

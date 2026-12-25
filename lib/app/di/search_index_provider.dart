@@ -1,14 +1,28 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:lifeos/app/di/meaning_remote_binding.dart';
 import 'package:lifeos/core/database/database_provider.dart';
+import 'package:lifeos/core/search/meaning/meaning_switch.dart';
+import 'package:lifeos/core/search/meaning/meaning_vectors.dart';
 import 'package:lifeos/core/search/memory_search_source.dart';
+import 'package:lifeos/core/search/old_record_search.dart';
 import 'package:lifeos/core/search/search_document.dart';
 import 'package:lifeos/core/search/search_index.dart';
 import 'package:lifeos/core/services/memory_category_preferences.dart';
 import 'package:lifeos/core/services/memory_facts_service.dart';
 import 'package:lifeos/core/storage/private_data_lifetime.dart';
 import 'package:lifeos/core/storage/record_erasure_hook.dart';
+
+/// The meaning part of the search index: vectors made on the phone while
+/// [kMeaningSearch] is on, none while it is off (the words only). With
+/// [kMeaningRemote] on too, they come from the outside service behind the
+/// account's own consent (L2-190); refused, the search finds the words.
+final meaningEmbedderProvider = Provider<MeaningEmbedder?>(
+  (ref) =>
+      ref.watch(remoteMeaningEmbedderProvider) ??
+      (kMeaningSearch ? const LocalGramEmbedder() : null),
+);
 
 /// The one search index of the app. It is a private data resource: an
 /// erasure, a restore or an invalidation throws it away first. A change of
@@ -17,15 +31,19 @@ import 'package:lifeos/core/storage/record_erasure_hook.dart';
 /// search is for the active owner only, and for the areas stored now.
 ///
 /// It holds the records and the kept memory facts, read from the memory's
-/// own store (read only, no copy written anywhere).
+/// own store (read only, no copy written anywhere), and the money and health
+/// entries saved in the stores the screens read ([OldRecordSearch]).
 final searchIndexProvider = Provider<SearchIndex>((ref) {
-  final source = DatabaseSearchRecordSource(ref.watch(appDatabaseProvider));
+  final db = ref.watch(appDatabaseProvider);
+  final source = DatabaseSearchRecordSource(db);
   final index = SearchIndex(
-    source,
+    // L2-093: and the money and health entries saved in the screens' stores.
+    WithOldRecords(source, old: () => OldRecordSearch.of(db)),
     activeOwner: RecordErasureHook.currentOwnerRef,
     storedAreas: () async =>
         SearchAreas.enabledMask(await SharedPreferences.getInstance()),
     memory: MemoryFactsSearchSource(MemoryFactsService.new),
+    meaning: ref.watch(meaningEmbedderProvider),
   );
   PrivateDataResources.register(index);
   ref.listen(memoryCategoryPreferencesProvider, (_, _) => index.drop());

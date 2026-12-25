@@ -1,4 +1,5 @@
 import 'package:lifeos/domain/ai/memory_fact.dart';
+import 'package:lifeos/features/brain/domain/crisis_signal.dart';
 
 /// FK1 / K5 — proaktif mentör bildirimi. Karar: varsayılan GÜNLÜK;
 /// kullanıcı haftalığa çevirebilir ya da kapatabilir.
@@ -13,11 +14,14 @@ const mentorNoticeMinute = 30;
 
 /// Sonraki ateşleme anı; [MentorNoticeFrequency.off] için null. Haftalık
 /// Cumartesi akşamıdır (Pazar 20:00 finans yansımasıyla çakışmasın).
+/// L2-103: kriz kartı bu çalışmada gösterildiyse ([CrisisPause]) de null:
+/// otomatik mentör notu kurulmaz, bekleyen iptal edilir.
 DateTime? mentorNoticeFireTime({
   required DateTime now,
   required MentorNoticeFrequency frequency,
 }) {
   if (frequency == MentorNoticeFrequency.off) return null;
+  if (CrisisPause.active) return null;
   final daysAhead = frequency == MentorNoticeFrequency.weekly
       ? (DateTime.saturday - now.weekday) % 7
       : 0;

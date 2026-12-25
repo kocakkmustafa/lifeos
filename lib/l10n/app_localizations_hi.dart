@@ -6197,7 +6197,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get settingsRowDeleteAccountSub =>
-      'ऑनलाइन मिटाने का अनुरोध भेजता है और इस डिवाइस का सारा डेटा मिटा देता है।';
+      'ऑनलाइन मिटाने का अनुरोध भेजता है और इस डिवाइस पर इस खाते का डेटा मिटा देता है।';
 
   @override
   String get settingsAppFooter =>
@@ -6214,7 +6214,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get settingsDeleteDialogBulletData =>
-      '• ऐप हमारे सर्वर से आपका ऑनलाइन खाता और सिंक किए गए रिकॉर्ड हटाने को कहता है। सर्वर के हटाने की पुष्टि करने के बाद ही वह इस डिवाइस का सारा डेटा, अतिथि क्षेत्र और अन्य खातों सहित, मिटाता है और सेटअप से फिर शुरू होता है। अगर हटाना विफल हो या उसकी पुष्टि न हो सके, तो इस डिवाइस का कोई रिकॉर्ड नहीं मिटता (बाहरी डेटा सेवाओं के लिए आपकी खुद डाली गई कुंजियाँ पहले हटा दी जाती हैं); आप देखेंगे कि क्या बचा है और फिर से कोशिश कर सकेंगे।';
+      '• ऐप हमारे सर्वर से आपका ऑनलाइन खाता और सिंक किए गए रिकॉर्ड हटाने को कहता है। सर्वर के हटाने की पुष्टि करने के बाद ही वह इस डिवाइस पर इस खाते का डेटा मिटाता है; इस फ़ोन का अतिथि क्षेत्र और अन्य खाते बने रहते हैं। अगर फ़ोन पर किसी और का डेटा नहीं है, तो उस पर सब कुछ मिटा दिया जाता है और ऐप सेटअप से फिर शुरू होता है। अगर ऐप इसकी जाँच नहीं कर पाता, तो वह केवल इस खाते का डेटा मिटाता है। ऐप के पुराने संस्करणों की वे फ़ाइलें, जो किसी खाते की नहीं हैं, तब तक बनी रहती हैं जब तक कोई और फ़ोन का उपयोग करता है। अगर हटाना विफल हो या उसकी पुष्टि न हो सके, तो इस डिवाइस का कोई रिकॉर्ड नहीं मिटता (बाहरी डेटा सेवाओं के लिए आपकी खुद डाली गई कुंजियाँ पहले हटा दी जाती हैं); आप देखेंगे कि क्या बचा है और फिर से कोशिश कर सकेंगे।';
 
   @override
   String get settingsDeleteDialogBulletSubscription =>
@@ -13963,6 +13963,75 @@ class AppLocalizationsHi extends AppLocalizations {
   String get mcpUnavailable => 'कनेक्शन सर्वर अभी तैयार नहीं है।';
 
   @override
+  String get mcpApproveTitle => 'पहुँच का अनुरोध';
+
+  @override
+  String mcpApproveWho(String client, String host) {
+    return '$client आपके रिकॉर्ड का सारांश पढ़ना चाहता है। जवाब $host पर जाता है।';
+  }
+
+  @override
+  String get mcpPeriodLabel => 'पिछले इतने दिनों का डेटा';
+
+  @override
+  String get mcpApproveSample => 'उसे क्या मिलेगा, इसका नमूना';
+
+  @override
+  String get mcpApproveSampleEmpty =>
+      'इस अवधि में इन क्षेत्रों में कुछ नहीं है।';
+
+  @override
+  String mcpApproveKinds(String kinds) {
+    return 'दिन-ब-दिन जो साझा होगा: $kinds.';
+  }
+
+  @override
+  String get mcpApprovePatterns => 'इस अवधि में इनके बीच मिले पैटर्न भी।';
+
+  @override
+  String get mcpApproveSampleFailed =>
+      'सारांश नहीं बन सका, इसलिए अभी कुछ भी साझा नहीं किया जा सकता।';
+
+  @override
+  String mcpApproveEnds(String client) {
+    return '$client के इसे लेने के 15 मिनट बाद पहुँच खत्म हो जाती है, और आप रद्द करें तो तुरंत।';
+  }
+
+  @override
+  String get mcpApproveHealthNote =>
+      'Apple Health या Health Connect का डेटा कभी साझा नहीं होता।';
+
+  @override
+  String get mcpApproveIrreversible =>
+      'ऐप जो पहले पढ़ चुका है, उसे वापस नहीं लिया जा सकता।';
+
+  @override
+  String get mcpApproveAllow => 'अनुमति दें';
+
+  @override
+  String get mcpApproveDeny => 'मना करें';
+
+  @override
+  String mcpApproveDone(String client) {
+    return 'पहुँच दे दी गई। आप $client पर लौट सकते हैं।';
+  }
+
+  @override
+  String get mcpApproveRefused =>
+      'इस अनुरोध का जवाब नहीं दिया जा सकता: भेजने वाला ऐप ज्ञात नहीं है या लिंक अधूरा है।';
+
+  @override
+  String get mcpApproveConsent =>
+      'पहले अपनी गोपनीयता सेटिंग में बाहरी ऐप्स को पहुँच की अनुमति दें।';
+
+  @override
+  String get mcpServerAddress => 'आपके AI ऐप के लिए पता';
+
+  @override
+  String get mcpServerAddressHint =>
+      'यह पता अपने AI ऐप में जोड़ें। फिर वह हर बार यहाँ आपकी मंज़ूरी माँगेगा।';
+
+  @override
   String get aiReportEmailAction => 'ईमेल से सपोर्ट को भेजें';
 
   @override
@@ -16502,6 +16571,11 @@ class AppLocalizationsHi extends AppLocalizations {
   String get smartQuestionDismiss => 'अभी नहीं';
 
   @override
+  String smartQuestionDraft(String metric) {
+    return 'आज $metric';
+  }
+
+  @override
   String get guestMemoryTitle =>
       'अतिथि क्षेत्र की याददाश्त अपने खाते में ले जाएँ?';
 
@@ -17148,7 +17222,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get settingsDeleteUnconfirmedSnack =>
-      'हटाने की पुष्टि नहीं हो सकी। इस फ़ोन पर आपका डेटा अभी मौजूद है, लेकिन ऐप के अगली बार शुरू होने पर मिटाया जा सकता है। फिर से कोशिश करें। बाहरी डेटा सेवाओं के लिए आपकी खुद डाली गई कुंजियाँ शायद पहले ही हटा दी गई हैं।';
+      'हटाने की पुष्टि नहीं हो सकी। इस फ़ोन पर आपका डेटा बना रहता है: जब तक हमारा सर्वर हटाने की पुष्टि नहीं करता, कुछ नहीं मिटता, और ऐप अगली बार शुरू होने पर फिर से पूछता है, जब तक आप इसी खाते में साइन इन हैं। फिर से कोशिश करें। बाहरी डेटा सेवाओं के लिए आपकी खुद डाली गई कुंजियाँ शायद पहले ही हटा दी गई हैं।';
 
   @override
   String get ageGateEraseGuestData => 'इस फ़ोन पर मेरा डेटा मिटाएँ';
@@ -17477,6 +17551,9 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get storyHistoryWords => 'या सुधार लिखें';
+
+  @override
+  String get storyHistoryValueOther => 'एक और विवरण सहेजा गया है';
 
   @override
   String get storyTasksOpen => 'करना है';
@@ -18539,4 +18616,685 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get lifeTextProgramActiveSection => 'जारी';
+
+  @override
+  String get crisisBodyOfficial =>
+      'यह लिखने के लिए धन्यवाद। LifeOS आपात स्थिति में मदद नहीं कर सकता, और यह टेक्स्ट AI को नहीं भेजा गया। अगर आप तुरंत खतरे में हैं, तो अपने स्थानीय आपातकालीन नंबर पर कॉल करें।';
+
+  @override
+  String get crisisNoCheckedLine =>
+      'यहाँ आपके देश के लिए कोई जाँची हुई हेल्पलाइन नहीं है। आपका स्थानीय आपातकालीन नंबर किसी भी समय मदद करता है।';
+
+  @override
+  String crisisCallLine(String name, String number) {
+    return '$name को कॉल करें: $number';
+  }
+
+  @override
+  String crisisLineSource(String host, String date) {
+    return 'स्रोत: $host, $date को पढ़ा गया';
+  }
+
+  @override
+  String crisisEmergencyNumber(String number) {
+    return 'आपातकालीन नंबर: $number';
+  }
+
+  @override
+  String searchHealthAverage(String value, int count) {
+    return 'औसत: $value · रिकॉर्ड: $count';
+  }
+
+  @override
+  String searchHealthRange(String low, String high) {
+    return 'सबसे कम: $low · सबसे अधिक: $high';
+  }
+
+  @override
+  String searchHealthTotal(String value) {
+    return 'कुल: $value';
+  }
+
+  @override
+  String get searchHealthNote =>
+      'सिर्फ़ आपके अपने रिकॉर्ड, जोड़े गए। यह कोई चिकित्सीय आकलन नहीं है।';
+
+  @override
+  String crisisLinesCountry(String country) {
+    return 'ये नंबर उस देश ($country) के लिए हैं जहाँ यह फ़ोन लगता है, मोबाइल नेटवर्क या समय क्षेत्र के अनुसार। अगर आप कहीं और हैं, तो वहाँ के स्थानीय आपातकालीन नंबर पर कॉल करें।';
+  }
+
+  @override
+  String get imageTextEntry => 'फ़ोटो से टेक्स्ट पढ़ें';
+
+  @override
+  String get imageTextTitle => 'फ़ोटो का टेक्स्ट';
+
+  @override
+  String get imageTextIntro =>
+      'फ़ोटो इसी फ़ोन पर पढ़ी जाती है। यह कहीं नहीं भेजी जाती और इस स्क्रीन से निकलते ही मिटा दी जाती है। जब तक आप ख़ुद टेक्स्ट नहीं भेजते, कुछ भी सेव नहीं होता।';
+
+  @override
+  String get imageTextUnavailable =>
+      'यह फ़ोन अभी फ़ोटो से टेक्स्ट नहीं पढ़ सकता। आप टेक्स्ट टाइप कर सकते हैं।';
+
+  @override
+  String get imageTextFromGallery => 'फ़ोटो चुनें';
+
+  @override
+  String get imageTextFromCamera => 'फ़ोटो लें';
+
+  @override
+  String get imageTextCropHint =>
+      'सिर्फ़ एक हिस्सा पढ़ने के लिए फ़ोटो पर खींचें।';
+
+  @override
+  String get imageTextReadPart => 'यह हिस्सा पढ़ें';
+
+  @override
+  String get imageTextWholePhoto => 'पूरी फ़ोटो';
+
+  @override
+  String get imageTextNothingFound =>
+      'यहाँ कोई टेक्स्ट नहीं मिला। कोई दूसरा हिस्सा या दूसरी फ़ोटो आज़माएँ।';
+
+  @override
+  String get imageTextFailed => 'यह फ़ोटो पढ़ी नहीं जा सकी। कोई दूसरी आज़माएँ।';
+
+  @override
+  String get imageTextCheckFigures =>
+      'चिह्नित पंक्तियाँ जाँचें: पढ़ने की ग़लतियाँ ज़्यादातर अंकों में होती हैं। आप हर पंक्ति ठीक कर सकते हैं।';
+
+  @override
+  String get imageTextUse => 'यह टेक्स्ट इस्तेमाल करें';
+
+  @override
+  String get affordTitle => 'क्या मैं इसे खरीद सकता हूँ?';
+
+  @override
+  String get affordIntro =>
+      'पिछले तीन पूरे महीनों के आपके अपने पैसों के रिकॉर्ड, आपकी लिखी कीमत के साथ। यह वित्तीय सलाह नहीं है; फ़ैसला आपका है।';
+
+  @override
+  String get affordPriceLabel => 'कीमत';
+
+  @override
+  String affordPriceLine(String price) {
+    return 'आपकी लिखी कीमत: $price';
+  }
+
+  @override
+  String get affordPriceInvalid => 'कोई राशि लिखें, जैसे 120 या 120.50।';
+
+  @override
+  String get affordMoneyIn => 'आमदनी';
+
+  @override
+  String get affordMoneyOut => 'ख़र्च';
+
+  @override
+  String get affordNoRecords => 'कोई रिकॉर्ड नहीं';
+
+  @override
+  String get affordNothing =>
+      'पिछले तीन पूरे महीनों का कोई दिखाने लायक पैसों का रिकॉर्ड नहीं है, या वित्त क्षेत्र बंद है।';
+
+  @override
+  String get weeklySupportTitle => 'आप जो हर हफ़्ते देखते हैं';
+
+  @override
+  String get weeklySupportIntro =>
+      'आपकी चुनी हर चीज़ के लिए, पिछले दो पूरे हफ़्तों के आपके अपने रिकॉर्ड साथ-साथ। कोई लक्ष्य नहीं, कोई सलाह नहीं; क्या करना है, आप तय करते हैं।';
+
+  @override
+  String get weeklySupportNoneChosen =>
+      'चुनें कि आप हर हफ़्ते क्या देखना चाहते हैं।';
+
+  @override
+  String get weeklySupportNothing =>
+      'इस हफ़्ते दिखाने के लिए कोई रिकॉर्ड नहीं।';
+
+  @override
+  String get weeklySupportChoose => 'चुनें क्या देखना है';
+
+  @override
+  String get experimentTitle => 'आपका अपना प्रयोग';
+
+  @override
+  String get experimentIntro =>
+      'कोई चीज़ चुनें जिसे आप दर्ज करते हैं और कोई चीज़ जिसे आप मापते हैं। ऐप पहली वाली के दिनों को बाकी दिनों के साथ रखता है, सिर्फ़ आपके रिकॉर्ड से, इसी फ़ोन पर।';
+
+  @override
+  String get experimentStart => 'प्रयोग शुरू करें';
+
+  @override
+  String get experimentConditionLabel => 'वे दिन जिनमें';
+
+  @override
+  String get experimentOutcomeLabel => 'देखें';
+
+  @override
+  String get experimentConsent =>
+      'आज से ऐप इस फ़ोन पर आपके स्वास्थ्य रिकॉर्ड पढ़ता है ताकि इन दोनों को साथ-साथ रख सके। फ़ोन से कुछ बाहर नहीं जाता। यह कोई कारण नहीं दिखाता और यह चिकित्सा सलाह नहीं है। आप कभी भी रोक सकते हैं; तब प्रयोग का कुछ भी नहीं रखा जाता।';
+
+  @override
+  String get experimentAgree => 'मैं सहमत हूँ';
+
+  @override
+  String experimentDaysWith(String thing) {
+    return '$thing वाले दिन';
+  }
+
+  @override
+  String experimentDaysWithout(String thing) {
+    return '$thing के बिना दिन';
+  }
+
+  @override
+  String get experimentNoCause =>
+      'यह कोई कारण नहीं दिखाता: यह सिर्फ़ आपके रिकॉर्ड साथ-साथ हैं।';
+
+  @override
+  String get experimentStop => 'प्रयोग रोकें';
+
+  @override
+  String get experimentTooEarly =>
+      'शुरुआत से अभी तक एक भी पूरा दिन नहीं बीता है।';
+
+  @override
+  String get experimentNothing => 'इन दिनों के लिए दिखाने को कोई रिकॉर्ड नहीं।';
+
+  @override
+  String get decisionNotWhole =>
+      'यहाँ नहीं दिखाया गया: ये रिकॉर्ड बंद हैं या पूरे नहीं पढ़े जा सकते।';
+
+  @override
+  String get stripKindAsset => 'आपकी चीज़ें';
+
+  @override
+  String get stripKindTracker => 'नया माप';
+
+  @override
+  String get stripKindCategory => 'नई श्रेणी';
+
+  @override
+  String get stripKindPlan => 'योजना';
+
+  @override
+  String get stripKindFinanceRule => 'श्रेणी नियम';
+
+  @override
+  String get stripKindBudget => 'बजट';
+
+  @override
+  String get stripKindFinanceGoal => 'बचत लक्ष्य';
+
+  @override
+  String get stripKindSubscription => 'सदस्यता';
+
+  @override
+  String get stripKindPortfolio => 'निवेश';
+
+  @override
+  String get stripKindStudy => 'पढ़ाई';
+
+  @override
+  String get stripKindWorkout => 'व्यायाम';
+
+  @override
+  String get stripKindMeal => 'भोजन';
+
+  @override
+  String get stripKindBody => 'शरीर का माप';
+
+  @override
+  String get stripKindVitals => 'नब्ज़ और रक्तचाप';
+
+  @override
+  String get stripKindTask => 'कार्य';
+
+  @override
+  String get stripKindRoutine => 'दिनचर्या';
+
+  @override
+  String get stripKindLifePlan => 'जीवन योजना';
+
+  @override
+  String get stripKindLifePlanProgress => 'योजना की प्रगति';
+
+  @override
+  String get stripKindHabitCheck => 'आदत';
+
+  @override
+  String get stripKindJournal => 'डायरी';
+
+  @override
+  String get stripKindOther => 'प्रविष्टि';
+
+  @override
+  String get stripFieldEntity => 'से जुड़ा';
+
+  @override
+  String get stripFieldName => 'नाम';
+
+  @override
+  String get stripFieldTitle => 'शीर्षक';
+
+  @override
+  String get stripFieldCategory => 'श्रेणी';
+
+  @override
+  String get stripFieldPeriod => 'अवधि';
+
+  @override
+  String get stripFieldNextCharge => 'अगला भुगतान';
+
+  @override
+  String get stripFieldPattern => 'नोट के शब्द';
+
+  @override
+  String get stripFieldType => 'प्रकार';
+
+  @override
+  String get stripFieldQuantity => 'मात्रा';
+
+  @override
+  String get stripFieldAmountTold => 'आपकी बताई राशि';
+
+  @override
+  String get stripFieldRole => 'राशि है';
+
+  @override
+  String get stripFieldThing => 'चीज़';
+
+  @override
+  String get stripFieldThingKind => 'चीज़ का प्रकार';
+
+  @override
+  String get stripFieldBoughtOn => 'खरीदने का दिन';
+
+  @override
+  String get stripFieldWarranty => 'वारंटी तक';
+
+  @override
+  String get stripFieldReminder => 'अनुस्मारक';
+
+  @override
+  String get stripFieldDue => 'नियत तारीख';
+
+  @override
+  String get stripFieldKm => 'किलोमीटर पर';
+
+  @override
+  String get stripFieldCadence => 'कितनी बार';
+
+  @override
+  String get stripFieldTarget => 'लक्ष्य';
+
+  @override
+  String get stripFieldUnit => 'इकाई';
+
+  @override
+  String get stripFieldMinutes => 'मिनट';
+
+  @override
+  String get stripFieldFoods => 'खाद्य पदार्थ';
+
+  @override
+  String get stripFieldCalories => 'कैलोरी';
+
+  @override
+  String get stripFieldGrams => 'ग्राम';
+
+  @override
+  String get stripFieldMeal => 'भोजन';
+
+  @override
+  String get stripFieldMetric => 'माप';
+
+  @override
+  String get stripFieldLower => 'निचला मान';
+
+  @override
+  String get stripFieldUpper => 'ऊपरी मान';
+
+  @override
+  String get stripFieldActivity => 'गतिविधि';
+
+  @override
+  String get stripFieldState => 'स्थिति';
+
+  @override
+  String get stripFieldCloses => 'पूरा करता कार्य';
+
+  @override
+  String get stripFieldRoutine => 'दिनचर्या';
+
+  @override
+  String get stripFieldDays => 'दिन';
+
+  @override
+  String get stripFieldHorizon => 'अवधि';
+
+  @override
+  String get stripFieldPlan => 'योजना';
+
+  @override
+  String get stripFieldPercent => 'प्रगति';
+
+  @override
+  String get stripFieldText => 'पाठ';
+
+  @override
+  String get stripFieldPreview => 'पूर्वावलोकन';
+
+  @override
+  String get stripFieldCourse => 'कोर्स या किताब';
+
+  @override
+  String get stripFieldOther => 'विवरण';
+
+  @override
+  String get stripEntityNone => 'इनमें से कोई नहीं';
+
+  @override
+  String get stripEntityChoose =>
+      'आपकी कई प्रविष्टियों का यही नाम है। एक चुनें, या कोई नहीं।';
+
+  @override
+  String get stripValueUnreadable => 'स्पष्ट नहीं';
+
+  @override
+  String get stripPeriodQuarterly => 'हर तीन महीने';
+
+  @override
+  String get stripPortfolioTypeStock => 'शेयर';
+
+  @override
+  String get stripPortfolioTypeCrypto => 'क्रिप्टो';
+
+  @override
+  String get stripPortfolioTypeGold => 'सोना';
+
+  @override
+  String get stripPortfolioRoleUnit => 'एक की कीमत';
+
+  @override
+  String get stripPortfolioRoleTotal => 'कुल भुगतान';
+
+  @override
+  String get stripPortfolioRoleValue => 'आपके अनुसार अभी का मूल्य';
+
+  @override
+  String stripProblemAsked(String field) {
+    return '$field अभी नहीं बताया गया। देने के लिए टैप करें।';
+  }
+
+  @override
+  String stripProblemNotADay(String field) {
+    return '$field कोई दिन नहीं है। एक दिन चुनें।';
+  }
+
+  @override
+  String stripProblemFuture(String field) {
+    return '$field आज के बाद है। आज या पहले का कोई दिन चुनें।';
+  }
+
+  @override
+  String stripProblemPast(String field) {
+    return '$field आज के बाद होना चाहिए।';
+  }
+
+  @override
+  String stripProblemTooLong(String field) {
+    return '$field बहुत लंबा है। छोटा करें।';
+  }
+
+  @override
+  String stripProblemNotPositive(String field) {
+    return '$field शून्य से अधिक होना चाहिए।';
+  }
+
+  @override
+  String stripProblemRange(String field) {
+    return '$field सहेजे जा सकने वाले मानों से बाहर है। जाँचें।';
+  }
+
+  @override
+  String get stripProblemMoodRange => 'मूड 1 से 5 तक की पूर्ण संख्या है।';
+
+  @override
+  String stripProblemUnit(String field) {
+    return '$field की इकाई मेल नहीं खाती। जाँचें।';
+  }
+
+  @override
+  String stripProblemChoose(String field) {
+    return '$field चुनें।';
+  }
+
+  @override
+  String stripProblemNoSource(String field) {
+    return '$field आपके शब्दों में नहीं मिला। जाँचें।';
+  }
+
+  @override
+  String get stripProblemPressureOrder =>
+      'निचला मान ऊपरी मान से कम होना चाहिए।';
+
+  @override
+  String get stripAlreadySavedThatDay => 'उस दिन आपने ऐसा एक पहले ही सहेजा है।';
+
+  @override
+  String get storyFinanceRuleExists =>
+      'यह नियम पहले से है। कुछ नया नहीं जोड़ा जाता।';
+
+  @override
+  String storyAssetThingExists(String name) {
+    return '$name पहले से आपकी चीज़ों में है। यह जैसा है वैसा ही रहता है; दूसरा नहीं बनाया जाता।';
+  }
+
+  @override
+  String stripHorizonYears(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count साल',
+      one: '1 साल',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String stripUnitMinutes(String value) {
+    return '$value मिनट';
+  }
+
+  @override
+  String stripUnitHours(String value) {
+    return '$value घंटे';
+  }
+
+  @override
+  String stripUnitSteps(num count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString क़दम',
+      one: '1 क़दम',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String stripUnitCups(num count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString कप',
+      one: '1 कप',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String stripUnitMood(String value) {
+    return '5 में से $value';
+  }
+
+  @override
+  String stripUnitBpm(String value) {
+    return '$value धड़कन/मिनट';
+  }
+
+  @override
+  String stripUnitPercent(String value) {
+    return '$value%';
+  }
+
+  @override
+  String stripUnitShares(num count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString यूनिट',
+      one: '1 यूनिट',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stripEntityKindPerson => 'व्यक्ति';
+
+  @override
+  String get stripEntityKindAccount => 'खाता';
+
+  @override
+  String get stripEntityKindPlace => 'जगह';
+
+  @override
+  String get stripEntityKindThing => 'चीज़';
+
+  @override
+  String storySubscriptionCurrencyKept(String currency) {
+    return 'यह सदस्यता $currency में रखी जाती है। किसी दूसरी मुद्रा में बदलाव नहीं किया जाता और कुछ भी बदला नहीं जाता।';
+  }
+
+  @override
+  String storyPortfolioTypeKept(String name) {
+    return '$name किसी दूसरे प्रकार की संपत्ति के रूप में सहेजा गया है। प्रकार नहीं बदला जाता; कुछ भी सहेजा नहीं गया।';
+  }
+
+  @override
+  String get stripCurrencyKept =>
+      'यह किसी दूसरी मुद्रा में रखा जाता है। किसी दूसरी मुद्रा में बदलाव नहीं किया जाता और कुछ भी बदला नहीं जाता।';
+
+  @override
+  String get storyFinanceRuleNoMovements =>
+      'आपके लेन-देन यहाँ पढ़े नहीं जा सकते, इसलिए इस नियम का कोई पूर्वावलोकन नहीं है। कुछ भी सहेजा नहीं जाता।';
+
+  @override
+  String get stripSourceBank => 'आपके बैंक स्टेटमेंट';
+
+  @override
+  String get stripSourceFile => 'आपकी आयात की हुई फ़ाइल';
+
+  @override
+  String get searchWordOther => 'अन्य';
+
+  @override
+  String get searchWordAssetStock => 'शेयर';
+
+  @override
+  String get searchWordAssetCrypto => 'क्रिप्टो';
+
+  @override
+  String get searchWordAssetGold => 'सोना';
+
+  @override
+  String get searchWordAssetCash => 'नकद';
+
+  @override
+  String get searchWordBiweekly => 'हर दो हफ़्ते';
+
+  @override
+  String get searchWordQuarterly => 'हर तीन महीने';
+
+  @override
+  String searchWordYears(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count साल',
+      one: '1 साल',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get searchWordPaused => 'रुका हुआ';
+
+  @override
+  String get searchWordStopped => 'छोड़ा गया';
+
+  @override
+  String get searchWordCompleted => 'पूरा हुआ';
+
+  @override
+  String get searchWordStudy => 'पढ़ाई';
+
+  @override
+  String get meaningConsentTitle => 'बाहरी सेवा के साथ अर्थ से खोज';
+
+  @override
+  String meaningConsentBody(String recipient, String country) {
+    return 'रिकॉर्ड को केवल उनके शब्दों से नहीं, उनके अर्थ से भी ढूँढने के लिए LifeOS $country में $recipient को ये भेजता है: उन रिकॉर्ड और सहेजी गई यादों का टेक्स्ट जिन्हें खोज पढ़ सकती है (केवल वे क्षेत्र जिन्हें आपने चालू किया है), वे शब्द जो आप खोजते हैं, और आपके खाते का एक कोड (आपका नाम या ईमेल नहीं)। यह सेवा टेक्स्ट को संख्याओं में बदलकर वापस भेजती है। यहाँ आपकी सहमति से पहले कुछ भी नहीं भेजा जाता।';
+  }
+
+  @override
+  String get meaningConsentHealth =>
+      'इन टेक्स्ट में स्वास्थ्य की जानकारी हो सकती है। सहमति देकर आप इस भेजने के लिए अपनी स्पष्ट सहमति देते हैं। यह बाकी सभी अनुमतियों से अलग है, और मना करने से और कुछ नहीं बदलता।';
+
+  @override
+  String meaningConsentRetention(String recipient) {
+    return '$recipient टेक्स्ट का उपयोग केवल ये संख्याएँ बनाने के लिए करती है, किसी और काम के लिए नहीं। यह उन्हें जवाब देने के लिए ज़रूरी समय से ज़्यादा नहीं रखती और आपकी सहमति वापस लेने के 30 दिनों के भीतर आपके खाते के लिए रखी हर चीज़ मिटा देती है। इस फ़ोन पर संख्याएँ केवल ऐप चलने तक रखी जाती हैं।';
+  }
+
+  @override
+  String meaningConsentWithdrawNote(String recipient) {
+    return 'आप कभी भी सहमति वापस ले सकते हैं। तब खोज केवल शब्दों से होगी, इस फ़ोन की संख्याएँ मिटा दी जाएँगी और $recipient से आपके खाते के लिए रखी चीज़ें मिटाने को कहा जाएगा।';
+  }
+
+  @override
+  String get meaningConsentOn => 'अनुमति है';
+
+  @override
+  String get meaningConsentOff => 'अनुमति नहीं है';
+
+  @override
+  String get meaningConsentGrant => 'मैं सहमत हूँ';
+
+  @override
+  String get meaningConsentWithdraw => 'सहमति वापस लें';
+
+  @override
+  String get meaningConsentFailed =>
+      'सहेजा नहीं जा सका। आपका चुनाव पहले जैसा है।';
+
+  @override
+  String meaningConsentForgetPending(String recipient) {
+    return 'सहमति वापस ली गई। $recipient ने अभी मिटाने की पुष्टि नहीं की है; जब भी आप यह पेज खोलते हैं, LifeOS फिर से पूछता है।';
+  }
 }

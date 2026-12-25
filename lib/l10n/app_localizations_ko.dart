@@ -6048,7 +6048,8 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsRowDeleteAccountTitle => '내 계정 영구 삭제';
 
   @override
-  String get settingsRowDeleteAccountSub => '온라인 삭제를 요청하고 이 기기의 모든 데이터를 지웁니다.';
+  String get settingsRowDeleteAccountSub =>
+      '온라인 삭제를 요청하고 이 기기에 있는 이 계정의 데이터를 지웁니다.';
 
   @override
   String get settingsAppFooter => 'LifeOS · 오프라인 우선 개인 생활 운영체제.';
@@ -6064,7 +6065,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get settingsDeleteDialogBulletData =>
-      '• 앱은 먼저 서버에 온라인 계정과 동기화된 기록의 삭제를 요청합니다. 서버가 삭제를 확인한 후에만 게스트 영역과 다른 계정을 포함해 이 기기의 모든 데이터를 지우고 설정부터 다시 시작합니다. 삭제에 실패하거나 확인할 수 없으면 이 기기의 기록은 아무것도 지워지지 않습니다(외부 데이터 서비스용으로 직접 입력한 키는 먼저 삭제됩니다). 무엇이 남아 있는지 보고 다시 시도할 수 있습니다.';
+      '• 앱은 먼저 서버에 온라인 계정과 동기화된 기록의 삭제를 요청합니다. 서버가 삭제를 확인한 뒤에만 이 기기에 있는 이 계정의 데이터를 지웁니다. 이 휴대폰의 게스트 영역과 다른 계정은 남습니다. 휴대폰에 다른 사람의 데이터가 없으면 모든 것이 지워지고 앱이 설정부터 다시 시작합니다. 앱이 이를 확인할 수 없으면 이 계정의 데이터만 지웁니다. 어떤 계정에도 속하지 않는 이전 버전 앱의 파일은 다른 사람이 휴대폰을 사용하는 동안 남습니다. 삭제에 실패하거나 확인할 수 없으면 이 기기의 기록은 아무것도 지워지지 않습니다(외부 데이터 서비스용으로 직접 입력한 키는 먼저 삭제됩니다). 무엇이 남아 있는지 보고 다시 시도할 수 있습니다.';
 
   @override
   String get settingsDeleteDialogBulletSubscription =>
@@ -13578,6 +13579,70 @@ class AppLocalizationsKo extends AppLocalizations {
   String get mcpUnavailable => '연결 서버가 아직 준비되지 않았어요.';
 
   @override
+  String get mcpApproveTitle => '접근 요청';
+
+  @override
+  String mcpApproveWho(String client, String host) {
+    return '$client이(가) 기록 요약을 읽으려고 합니다. 응답은 $host(으)로 갑니다.';
+  }
+
+  @override
+  String get mcpPeriodLabel => '데이터 기간: 최근';
+
+  @override
+  String get mcpApproveSample => '받게 될 내용 예시';
+
+  @override
+  String get mcpApproveSampleEmpty => '이 기간에 이 영역에는 아무것도 없습니다.';
+
+  @override
+  String mcpApproveKinds(String kinds) {
+    return '날짜별로 공유되는 항목: $kinds.';
+  }
+
+  @override
+  String get mcpApprovePatterns => '이 기간에 이들 사이에서 찾은 패턴도 함께 공유됩니다.';
+
+  @override
+  String get mcpApproveSampleFailed => '요약을 만들 수 없어서 지금은 아무것도 공유할 수 없습니다.';
+
+  @override
+  String mcpApproveEnds(String client) {
+    return '접근은 $client이(가) 가져간 뒤 15분 후에 끝나며, 취소하면 즉시 끝납니다.';
+  }
+
+  @override
+  String get mcpApproveHealthNote =>
+      'Apple 건강 또는 Health Connect의 데이터는 절대 공유되지 않습니다.';
+
+  @override
+  String get mcpApproveIrreversible => '앱이 이미 읽은 내용은 되돌릴 수 없습니다.';
+
+  @override
+  String get mcpApproveAllow => '허용';
+
+  @override
+  String get mcpApproveDeny => '거부';
+
+  @override
+  String mcpApproveDone(String client) {
+    return '접근을 허용했습니다. $client(으)로 돌아갈 수 있습니다.';
+  }
+
+  @override
+  String get mcpApproveRefused => '이 요청에 응답할 수 없습니다. 보낸 앱을 알 수 없거나 링크가 불완전합니다.';
+
+  @override
+  String get mcpApproveConsent => '먼저 개인정보 설정에서 외부 앱의 접근을 허용하세요.';
+
+  @override
+  String get mcpServerAddress => 'AI 앱용 주소';
+
+  @override
+  String get mcpServerAddressHint =>
+      '이 주소를 AI 앱에 추가하세요. 그러면 매번 여기에서 승인을 요청합니다.';
+
+  @override
   String get aiReportEmailAction => '지원팀에 이메일로 보내기';
 
   @override
@@ -16046,6 +16111,11 @@ class AppLocalizationsKo extends AppLocalizations {
   String get smartQuestionDismiss => '나중에';
 
   @override
+  String smartQuestionDraft(String metric) {
+    return '오늘 $metric';
+  }
+
+  @override
   String get guestMemoryTitle => '게스트 영역의 기억을 내 계정으로 옮길까요?';
 
   @override
@@ -16659,7 +16729,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get settingsDeleteUnconfirmedSnack =>
-      '삭제를 확인할 수 없습니다. 이 휴대폰의 데이터는 아직 남아 있지만, 다음에 앱을 시작할 때 지워질 수 있습니다. 다시 시도하세요. 외부 데이터 서비스를 위해 직접 입력한 키는 이미 삭제되었을 수 있습니다.';
+      '삭제를 확인할 수 없습니다. 이 휴대폰의 데이터는 그대로 남습니다. 서버가 삭제를 확인하기 전에는 아무것도 지워지지 않으며, 이 계정에 로그인한 상태라면 앱이 다음에 시작할 때 다시 확인합니다. 다시 시도하세요. 외부 데이터 서비스를 위해 직접 입력한 키는 이미 삭제되었을 수 있습니다.';
 
   @override
   String get ageGateEraseGuestData => '이 휴대폰의 내 데이터 지우기';
@@ -16968,6 +17038,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get storyHistoryWords => '또는 수정 내용을 쓰세요';
+
+  @override
+  String get storyHistoryValueOther => '저장된 항목이 하나 더 있습니다';
 
   @override
   String get storyTasksOpen => '할 일';
@@ -18017,4 +18090,674 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get lifeTextProgramActiveSection => '진행 중';
+
+  @override
+  String get crisisBodyOfficial =>
+      '이 글을 써 주셔서 고마워요. LifeOS는 응급 상황에서 도울 수 없으며, 이 글은 AI로 전송되지 않았어요. 지금 위험하다면 지역 응급 번호로 전화하세요.';
+
+  @override
+  String get crisisNoCheckedLine =>
+      '여기에는 당신의 국가에 대해 확인된 상담 전화가 없어요. 지역 응급 번호는 언제든지 도움이 돼요.';
+
+  @override
+  String crisisCallLine(String name, String number) {
+    return '$name에 전화: $number';
+  }
+
+  @override
+  String crisisLineSource(String host, String date) {
+    return '출처: $host, $date에 확인';
+  }
+
+  @override
+  String crisisEmergencyNumber(String number) {
+    return '응급 번호: $number';
+  }
+
+  @override
+  String searchHealthAverage(String value, int count) {
+    return '평균: $value · 기록: $count';
+  }
+
+  @override
+  String searchHealthRange(String low, String high) {
+    return '최저: $low · 최고: $high';
+  }
+
+  @override
+  String searchHealthTotal(String value) {
+    return '합계: $value';
+  }
+
+  @override
+  String get searchHealthNote => '당신의 기록만 더한 값이에요. 의학적 평가가 아니에요.';
+
+  @override
+  String crisisLinesCountry(String country) {
+    return '이 번호는 이 휴대전화가 있는 것으로 보이는 국가($country)의 번호예요(모바일 네트워크 또는 시간대 기준). 다른 곳에 있다면 그곳의 응급 번호로 전화하세요.';
+  }
+
+  @override
+  String get imageTextEntry => '사진에서 텍스트 읽기';
+
+  @override
+  String get imageTextTitle => '사진 속 텍스트';
+
+  @override
+  String get imageTextIntro =>
+      '사진은 이 휴대폰에서 읽습니다. 어디에도 보내지 않으며 이 화면을 나가면 삭제됩니다. 직접 텍스트를 보내기 전까지는 아무것도 저장되지 않습니다.';
+
+  @override
+  String get imageTextUnavailable =>
+      '이 휴대폰은 아직 사진에서 텍스트를 읽을 수 없습니다. 대신 텍스트를 입력할 수 있습니다.';
+
+  @override
+  String get imageTextFromGallery => '사진 선택';
+
+  @override
+  String get imageTextFromCamera => '사진 찍기';
+
+  @override
+  String get imageTextCropHint => '일부만 읽으려면 사진 위를 드래그하세요.';
+
+  @override
+  String get imageTextReadPart => '이 부분 읽기';
+
+  @override
+  String get imageTextWholePhoto => '사진 전체';
+
+  @override
+  String get imageTextNothingFound =>
+      '여기에서 텍스트를 찾지 못했습니다. 다른 부분이나 다른 사진을 시도해 보세요.';
+
+  @override
+  String get imageTextFailed => '이 사진을 읽을 수 없습니다. 다른 사진을 시도해 보세요.';
+
+  @override
+  String get imageTextCheckFigures =>
+      '표시된 줄을 확인하세요. 읽기 오류는 주로 숫자에서 생깁니다. 모든 줄을 고칠 수 있습니다.';
+
+  @override
+  String get imageTextUse => '이 텍스트 사용';
+
+  @override
+  String get affordTitle => '이걸 살 여유가 있을까?';
+
+  @override
+  String get affordIntro =>
+      '지난 3개월 동안의 내 돈 기록을 입력한 가격 옆에 보여 줍니다. 재무 조언이 아니며, 결정은 내가 합니다.';
+
+  @override
+  String get affordPriceLabel => '가격';
+
+  @override
+  String affordPriceLine(String price) {
+    return '입력한 가격: $price';
+  }
+
+  @override
+  String get affordPriceInvalid => '120 또는 120.50처럼 금액을 입력하세요.';
+
+  @override
+  String get affordMoneyIn => '들어온 돈';
+
+  @override
+  String get affordMoneyOut => '나간 돈';
+
+  @override
+  String get affordNoRecords => '기록 없음';
+
+  @override
+  String get affordNothing => '지난 3개월 동안 보여 줄 수 있는 돈 기록이 없거나 재정 영역이 꺼져 있습니다.';
+
+  @override
+  String get weeklySupportTitle => '주마다 살펴보는 것';
+
+  @override
+  String get weeklySupportIntro =>
+      '고른 항목마다 지난 2주 동안의 내 기록을 나란히 보여 줍니다. 목표도 조언도 없으며, 무엇을 할지는 내가 정합니다.';
+
+  @override
+  String get weeklySupportNoneChosen => '매주 살펴볼 항목을 고르세요.';
+
+  @override
+  String get weeklySupportNothing => '이번 주에 보여 줄 기록이 없습니다.';
+
+  @override
+  String get weeklySupportChoose => '살펴볼 항목 고르기';
+
+  @override
+  String get experimentTitle => '나만의 실험';
+
+  @override
+  String get experimentIntro =>
+      '기록하는 것 하나와 측정하는 것 하나를 고르세요. 앱이 첫 번째가 있는 날과 나머지 날을 내 기록만으로, 이 휴대폰 안에서 나란히 보여 줍니다.';
+
+  @override
+  String get experimentStart => '실험 시작';
+
+  @override
+  String get experimentConditionLabel => '기록이 있는 날';
+
+  @override
+  String get experimentOutcomeLabel => '살펴볼 항목';
+
+  @override
+  String get experimentConsent =>
+      '오늘부터 앱이 이 휴대폰에서 내 건강 기록을 읽어 이 두 가지를 나란히 보여 줍니다. 휴대폰 밖으로 나가는 것은 없습니다. 원인을 보여 주지 않으며 의학적 조언도 아닙니다. 언제든 멈출 수 있고, 그러면 실험의 어떤 것도 남지 않습니다.';
+
+  @override
+  String get experimentAgree => '동의합니다';
+
+  @override
+  String experimentDaysWith(String thing) {
+    return '$thing 기록이 있는 날';
+  }
+
+  @override
+  String experimentDaysWithout(String thing) {
+    return '$thing 기록이 없는 날';
+  }
+
+  @override
+  String get experimentNoCause => '이것은 원인을 보여 주지 않습니다. 내 기록을 나란히 놓은 것일 뿐입니다.';
+
+  @override
+  String get experimentStop => '실험 멈추기';
+
+  @override
+  String get experimentTooEarly => '시작한 뒤 아직 온전한 하루가 지나지 않았습니다.';
+
+  @override
+  String get experimentNothing => '이 날들에 보여 줄 기록이 없습니다.';
+
+  @override
+  String get decisionNotWhole => '여기에는 표시하지 않습니다. 이 기록이 꺼져 있거나 전부 읽을 수 없습니다.';
+
+  @override
+  String get stripKindAsset => '내 물건';
+
+  @override
+  String get stripKindTracker => '새 측정';
+
+  @override
+  String get stripKindCategory => '새 카테고리';
+
+  @override
+  String get stripKindPlan => '계획';
+
+  @override
+  String get stripKindFinanceRule => '분류 규칙';
+
+  @override
+  String get stripKindBudget => '예산';
+
+  @override
+  String get stripKindFinanceGoal => '저축 목표';
+
+  @override
+  String get stripKindSubscription => '구독';
+
+  @override
+  String get stripKindPortfolio => '보유 자산';
+
+  @override
+  String get stripKindStudy => '공부';
+
+  @override
+  String get stripKindWorkout => '운동';
+
+  @override
+  String get stripKindMeal => '식사';
+
+  @override
+  String get stripKindBody => '신체 측정';
+
+  @override
+  String get stripKindVitals => '맥박과 혈압';
+
+  @override
+  String get stripKindTask => '할 일';
+
+  @override
+  String get stripKindRoutine => '루틴';
+
+  @override
+  String get stripKindLifePlan => '인생 계획';
+
+  @override
+  String get stripKindLifePlanProgress => '계획 진행';
+
+  @override
+  String get stripKindHabitCheck => '습관';
+
+  @override
+  String get stripKindJournal => '일기';
+
+  @override
+  String get stripKindOther => '기록';
+
+  @override
+  String get stripFieldEntity => '연결 대상';
+
+  @override
+  String get stripFieldName => '이름';
+
+  @override
+  String get stripFieldTitle => '제목';
+
+  @override
+  String get stripFieldCategory => '카테고리';
+
+  @override
+  String get stripFieldPeriod => '주기';
+
+  @override
+  String get stripFieldNextCharge => '다음 결제';
+
+  @override
+  String get stripFieldPattern => '메모의 단어';
+
+  @override
+  String get stripFieldType => '유형';
+
+  @override
+  String get stripFieldQuantity => '수량';
+
+  @override
+  String get stripFieldAmountTold => '말한 금액';
+
+  @override
+  String get stripFieldRole => '금액 기준';
+
+  @override
+  String get stripFieldThing => '물건';
+
+  @override
+  String get stripFieldThingKind => '물건 종류';
+
+  @override
+  String get stripFieldBoughtOn => '구입일';
+
+  @override
+  String get stripFieldWarranty => '보증 만료일';
+
+  @override
+  String get stripFieldReminder => '알림';
+
+  @override
+  String get stripFieldDue => '기한';
+
+  @override
+  String get stripFieldKm => '주행 거리';
+
+  @override
+  String get stripFieldCadence => '얼마나 자주';
+
+  @override
+  String get stripFieldTarget => '목표';
+
+  @override
+  String get stripFieldUnit => '단위';
+
+  @override
+  String get stripFieldMinutes => '분';
+
+  @override
+  String get stripFieldFoods => '음식';
+
+  @override
+  String get stripFieldCalories => '칼로리';
+
+  @override
+  String get stripFieldGrams => '그램';
+
+  @override
+  String get stripFieldMeal => '식사';
+
+  @override
+  String get stripFieldMetric => '측정 항목';
+
+  @override
+  String get stripFieldLower => '낮은 값';
+
+  @override
+  String get stripFieldUpper => '높은 값';
+
+  @override
+  String get stripFieldActivity => '활동';
+
+  @override
+  String get stripFieldState => '상태';
+
+  @override
+  String get stripFieldCloses => '완료할 할 일';
+
+  @override
+  String get stripFieldRoutine => '루틴';
+
+  @override
+  String get stripFieldDays => '요일';
+
+  @override
+  String get stripFieldHorizon => '기간';
+
+  @override
+  String get stripFieldPlan => '계획';
+
+  @override
+  String get stripFieldPercent => '진행률';
+
+  @override
+  String get stripFieldText => '내용';
+
+  @override
+  String get stripFieldPreview => '미리 보기';
+
+  @override
+  String get stripFieldCourse => '강의 또는 책';
+
+  @override
+  String get stripFieldOther => '항목';
+
+  @override
+  String get stripEntityNone => '해당 없음';
+
+  @override
+  String get stripEntityChoose =>
+      '이 이름을 가진 기록이 여러 개 있습니다. 하나를 고르거나 해당 없음을 고르세요.';
+
+  @override
+  String get stripValueUnreadable => '불분명';
+
+  @override
+  String get stripPeriodQuarterly => '3개월마다';
+
+  @override
+  String get stripPortfolioTypeStock => '주식';
+
+  @override
+  String get stripPortfolioTypeCrypto => '암호화폐';
+
+  @override
+  String get stripPortfolioTypeGold => '금';
+
+  @override
+  String get stripPortfolioRoleUnit => '1개당 가격';
+
+  @override
+  String get stripPortfolioRoleTotal => '총 지불액';
+
+  @override
+  String get stripPortfolioRoleValue => '말한 현재 가치';
+
+  @override
+  String stripProblemAsked(String field) {
+    return '$field이(가) 아직 없습니다. 눌러서 입력하세요.';
+  }
+
+  @override
+  String stripProblemNotADay(String field) {
+    return '$field이(가) 날짜가 아닙니다. 날짜를 고르세요.';
+  }
+
+  @override
+  String stripProblemFuture(String field) {
+    return '$field이(가) 오늘 이후입니다. 오늘이나 이전 날짜를 고르세요.';
+  }
+
+  @override
+  String stripProblemPast(String field) {
+    return '$field은(는) 오늘 이후여야 합니다.';
+  }
+
+  @override
+  String stripProblemTooLong(String field) {
+    return '$field이(가) 너무 깁니다. 줄여 주세요.';
+  }
+
+  @override
+  String stripProblemNotPositive(String field) {
+    return '$field은(는) 0보다 커야 합니다.';
+  }
+
+  @override
+  String stripProblemRange(String field) {
+    return '$field이(가) 저장할 수 있는 범위를 벗어났습니다. 확인하세요.';
+  }
+
+  @override
+  String get stripProblemMoodRange => '기분은 1에서 5 사이의 정수입니다.';
+
+  @override
+  String stripProblemUnit(String field) {
+    return '$field의 단위가 맞지 않습니다. 확인하세요.';
+  }
+
+  @override
+  String stripProblemChoose(String field) {
+    return '$field을(를) 고르세요.';
+  }
+
+  @override
+  String stripProblemNoSource(String field) {
+    return '$field이(가) 입력한 말에 없습니다. 확인하세요.';
+  }
+
+  @override
+  String get stripProblemPressureOrder => '낮은 값은 높은 값보다 작아야 합니다.';
+
+  @override
+  String get stripAlreadySavedThatDay => '그날 비슷한 기록이 이미 있습니다.';
+
+  @override
+  String get storyFinanceRuleExists => '이 규칙이 이미 있습니다. 새로 추가되는 것은 없습니다.';
+
+  @override
+  String storyAssetThingExists(String name) {
+    return '$name은(는) 이미 내 물건에 있습니다. 그대로 유지되며 두 번째는 만들어지지 않습니다.';
+  }
+
+  @override
+  String stripHorizonYears(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count년',
+      one: '1년',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String stripUnitMinutes(String value) {
+    return '$value분';
+  }
+
+  @override
+  String stripUnitHours(String value) {
+    return '$value시간';
+  }
+
+  @override
+  String stripUnitSteps(num count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString걸음',
+      one: '1걸음',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String stripUnitCups(num count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString잔',
+      one: '1잔',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String stripUnitMood(String value) {
+    return '5점 중 $value';
+  }
+
+  @override
+  String stripUnitBpm(String value) {
+    return '$value회/분';
+  }
+
+  @override
+  String stripUnitPercent(String value) {
+    return '$value%';
+  }
+
+  @override
+  String stripUnitShares(num count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString개',
+      one: '1개',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stripEntityKindPerson => '사람';
+
+  @override
+  String get stripEntityKindAccount => '계좌';
+
+  @override
+  String get stripEntityKindPlace => '장소';
+
+  @override
+  String get stripEntityKindThing => '물건';
+
+  @override
+  String storySubscriptionCurrencyKept(String currency) {
+    return '이 구독은 $currency(으)로 관리됩니다. 다른 통화로는 바꾸지 않으며 아무것도 환산하지 않습니다.';
+  }
+
+  @override
+  String storyPortfolioTypeKept(String name) {
+    return '$name은(는) 다른 종류의 자산으로 저장되어 있습니다. 종류는 바꾸지 않으며 아무것도 저장되지 않았습니다.';
+  }
+
+  @override
+  String get stripCurrencyKept =>
+      '이 기록은 다른 통화로 관리됩니다. 다른 통화로는 바꾸지 않으며 아무것도 환산하지 않습니다.';
+
+  @override
+  String get storyFinanceRuleNoMovements =>
+      '여기서는 거래 내역을 읽을 수 없어 이 규칙의 미리보기가 없습니다. 아무것도 저장되지 않습니다.';
+
+  @override
+  String get stripSourceBank => '은행 거래내역';
+
+  @override
+  String get stripSourceFile => '가져온 파일';
+
+  @override
+  String get searchWordOther => '기타';
+
+  @override
+  String get searchWordAssetStock => '주식';
+
+  @override
+  String get searchWordAssetCrypto => '암호화폐';
+
+  @override
+  String get searchWordAssetGold => '금';
+
+  @override
+  String get searchWordAssetCash => '현금';
+
+  @override
+  String get searchWordBiweekly => '2주마다';
+
+  @override
+  String get searchWordQuarterly => '3개월마다';
+
+  @override
+  String searchWordYears(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count년',
+      one: '1년',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get searchWordPaused => '일시 중지됨';
+
+  @override
+  String get searchWordStopped => '중단됨';
+
+  @override
+  String get searchWordCompleted => '완료됨';
+
+  @override
+  String get searchWordStudy => '공부';
+
+  @override
+  String get meaningConsentTitle => '외부 서비스를 이용한 의미 검색';
+
+  @override
+  String meaningConsentBody(String recipient, String country) {
+    return '기록을 단어뿐 아니라 의미로도 찾을 수 있도록 LifeOS는 $country에 있는 $recipient에 다음을 보냅니다: 검색이 읽을 수 있는 기록과 저장된 기억의 텍스트(켜 둔 영역만), 검색하는 단어, 계정을 나타내는 코드(이름이나 이메일이 아님). 서비스는 텍스트를 숫자로 바꿔 돌려보냅니다. 여기서 동의하기 전에는 아무것도 보내지 않습니다.';
+  }
+
+  @override
+  String get meaningConsentHealth =>
+      '이 텍스트에는 건강 정보가 들어 있을 수 있습니다. 동의하면 이 전송에 명시적으로 동의하는 것입니다. 이 동의는 다른 모든 권한과 별개이며, 거부해도 다른 것은 바뀌지 않습니다.';
+
+  @override
+  String meaningConsentRetention(String recipient) {
+    return '$recipient는 텍스트를 이 숫자를 만드는 데만 사용하고 다른 용도로는 쓰지 않습니다. 응답에 필요한 기간보다 오래 보관하지 않으며, 동의를 철회하면 30일 이내에 계정에 대해 보관한 모든 것을 삭제합니다. 이 휴대폰에서는 앱이 실행되는 동안에만 숫자를 보관합니다.';
+  }
+
+  @override
+  String meaningConsentWithdrawNote(String recipient) {
+    return '언제든지 동의를 철회할 수 있습니다. 그러면 검색은 단어만 사용하고, 이 휴대폰의 숫자는 삭제되며, $recipient에 계정에 대해 보관한 것을 삭제하도록 요청합니다.';
+  }
+
+  @override
+  String get meaningConsentOn => '허용됨';
+
+  @override
+  String get meaningConsentOff => '허용 안 됨';
+
+  @override
+  String get meaningConsentGrant => '동의합니다';
+
+  @override
+  String get meaningConsentWithdraw => '동의 철회';
+
+  @override
+  String get meaningConsentFailed => '저장하지 못했습니다. 선택은 이전 그대로입니다.';
+
+  @override
+  String meaningConsentForgetPending(String recipient) {
+    return '동의를 철회했습니다. $recipient가 아직 삭제를 확인하지 않았습니다. 이 페이지를 열 때마다 LifeOS가 다시 요청합니다.';
+  }
 }

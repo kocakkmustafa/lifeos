@@ -121,6 +121,35 @@ bool isObfuscatedExistingAccount(AuthResponse response) {
       (user.identities?.isEmpty ?? false);
 }
 
+/// What the server says about an account, asked once and never guessed.
+enum RemoteAccountState {
+  /// The server answered with this very account.
+  exists,
+
+  /// The server answered that the account of the token no longer exists.
+  gone,
+
+  /// No clear answer (no session, another account, no network, a slow or
+  /// any other answer). Never read as [gone].
+  unknown,
+}
+
+/// Optional capability (L2-141): after a deletion request whose answer was
+/// not clear, the app asks whether the account is still there before it
+/// erases anything on the device or gives the request up.
+abstract interface class RemoteAccountStateAuthService {
+  Future<RemoteAccountState> remoteAccountState(String userId);
+}
+
+/// Only the server's own "the user of this token does not exist" is [gone]:
+/// HTTP 403 with code `user_not_found`. Everything else is [unknown].
+RemoteAccountState remoteAccountStateOfError(Object error) =>
+    error is AuthException &&
+        error.statusCode == '403' &&
+        error.code == 'user_not_found'
+    ? RemoteAccountState.gone
+    : RemoteAccountState.unknown;
+
 abstract class AuthService {
   AuthUser? get currentUser;
   Stream<AuthUser?> get onAuthStateChange;
@@ -364,7 +393,8 @@ class SupabaseAuthService
         PasswordRecoveryAuthService,
         SignOutReceiptAuthService,
         RecentSignInAuthService,
-        EmailLinkAuthService {
+        EmailLinkAuthService,
+        RemoteAccountStateAuthService {
   SupabaseAuthService({
     SupabaseClient? client,
     Future<bool> Function() sessionReady = SupabaseService.sessionReady,
@@ -808,6 +838,25 @@ class SupabaseAuthService
       rethrow;
     }
     checkOwner();
+  }
+
+  /// One read of the account behind the current token, without a refresh:
+  /// a refresh that fails says nothing about the account.
+  @override
+  Future<RemoteAccountState> remoteAccountState(String userId) async {
+    final client = _client;
+    final token = client.auth.currentSession?.accessToken;
+    if (token == null || client.auth.currentUser?.id != userId) {
+      return RemoteAccountState.unknown;
+    }
+    try {
+      final response = await client.auth.getUser(token).timeout(_callTimeout);
+      return response.user?.id == userId
+          ? RemoteAccountState.exists
+          : RemoteAccountState.unknown;
+    } catch (error) {
+      return remoteAccountStateOfError(error);
+    }
   }
 
   @override

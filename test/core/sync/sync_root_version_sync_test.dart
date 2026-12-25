@@ -136,7 +136,9 @@ void main() {
           keyVersion: 1,
         ),
         'origin': 'new',
+        'after_restart': false,
         'prev_root_sealed_b64': null,
+        'prev_key_version': null,
       },
       {
         'user_id': _user,
@@ -147,6 +149,8 @@ void main() {
           keyVersion: 2,
         ),
         'origin': 'next',
+        'after_restart': false,
+        'prev_key_version': 1,
         'prev_root_sealed_b64': await syncRootSealPrevious(
           second,
           first,

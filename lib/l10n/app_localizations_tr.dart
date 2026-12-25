@@ -6167,7 +6167,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get settingsRowDeleteAccountSub =>
-      'Çevrimiçi silme istenir; bu cihazdaki tüm veriler silinir.';
+      'Çevrimiçi silme istenir; bu hesabın bu cihazdaki verileri silinir.';
 
   @override
   String get settingsAppFooter =>
@@ -6184,7 +6184,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get settingsDeleteDialogBulletData =>
-      '• Sunucumuzda çevrimiçi hesabının ve eşitlenen kayıtlarının silinmesi istenir. Uygulama bu cihazdaki tüm verileri (misafir alanı ve diğer hesaplar dahil) ancak sunucu silmeyi doğruladıktan sonra siler ve kurulumdan yeniden başlar. Silme başarısız olur ya da doğrulanamazsa bu cihazdaki kayıtların silinmez (dış veri servisleri için kendin girdiğin anahtarlar önce kaldırılır); neyin durduğunu görür ve yeniden deneyebilirsin.';
+      '• Sunucumuzda çevrimiçi hesabının ve eşitlenen kayıtlarının silinmesi istenir. Uygulama bu hesabın bu cihazdaki verilerini ancak sunucu silmeyi doğruladıktan sonra siler; bu telefondaki misafir alanı ve diğer hesaplar kalır. Telefonda başka kimsenin verisi yoksa telefondaki her şey silinir ve uygulama kurulumdan yeniden başlar. Uygulama bunu denetleyemezse yalnız bu hesabın verilerini siler. Eski uygulama sürümlerinden kalan ve hiçbir hesaba ait olmayan dosyalar, telefonu başka biri kullandıkça kalır. Silme başarısız olur ya da doğrulanamazsa bu cihazdaki kayıtların silinmez (dış veri servisleri için kendin girdiğin anahtarlar önce kaldırılır); neyin durduğunu görür ve yeniden deneyebilirsin.';
 
   @override
   String get settingsDeleteDialogBulletSubscription =>
@@ -13873,6 +13873,76 @@ class AppLocalizationsTr extends AppLocalizations {
   String get mcpUnavailable => 'Bağlantı sunucusu henüz hazır değil.';
 
   @override
+  String get mcpApproveTitle => 'Erişim isteği';
+
+  @override
+  String mcpApproveWho(String client, String host) {
+    return '$client kayıtlarının bir özetini okumak istiyor. Yanıt $host adresine gider.';
+  }
+
+  @override
+  String get mcpPeriodLabel => 'Son';
+
+  @override
+  String get mcpApproveSample => 'Alacağı verinin örneği';
+
+  @override
+  String get mcpApproveSampleEmpty =>
+      'Bu dönemde bu alanlarda paylaşılacak bir şey yok.';
+
+  @override
+  String mcpApproveKinds(String kinds) {
+    return 'Gün gün gidecek olanlar: $kinds.';
+  }
+
+  @override
+  String get mcpApprovePatterns =>
+      'Bu dönemde aralarında bulunan örüntüler de gider.';
+
+  @override
+  String get mcpApproveSampleFailed =>
+      'Özet hazırlanamadı, bu yüzden şu an hiçbir şey paylaşılamaz.';
+
+  @override
+  String mcpApproveEnds(String client) {
+    return 'Erişim, $client onu aldıktan 15 dakika sonra, sen iptal edersen hemen biter.';
+  }
+
+  @override
+  String get mcpApproveHealthNote =>
+      'Apple Sağlık ya da Health Connect\'ten gelen veri hiçbir zaman paylaşılmaz.';
+
+  @override
+  String get mcpApproveIrreversible =>
+      'Uygulamanın daha önce okuduğu geri alınamaz.';
+
+  @override
+  String get mcpApproveAllow => 'İzin ver';
+
+  @override
+  String get mcpApproveDeny => 'Reddet';
+
+  @override
+  String mcpApproveDone(String client) {
+    return 'Erişim verildi. $client uygulamasına dönebilirsin.';
+  }
+
+  @override
+  String get mcpApproveRefused =>
+      'Bu istek yanıtlanamaz: gönderen uygulama tanınmıyor ya da bağlantı eksik.';
+
+  @override
+  String get mcpApproveConsent =>
+      'Önce gizlilik ayarlarında dış uygulamalara erişime izin ver.';
+
+  @override
+  String get mcpServerAddress => 'Yapay zekâ uygulaman için adres';
+
+  @override
+  String get mcpServerAddressHint =>
+      'Bu adresi yapay zekâ uygulamana ekle. Uygulama her seferinde onayını burada ister.';
+
+  @override
   String get aiReportEmailAction => 'E-postayla destek ekibine gönder';
 
   @override
@@ -16401,6 +16471,11 @@ class AppLocalizationsTr extends AppLocalizations {
   String get smartQuestionDismiss => 'Şimdi değil';
 
   @override
+  String smartQuestionDraft(String metric) {
+    return '$metric bugün';
+  }
+
+  @override
   String get guestMemoryTitle => 'Misafir hafızası hesabına taşınsın mı?';
 
   @override
@@ -17046,7 +17121,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get settingsDeleteUnconfirmedSnack =>
-      'Silme işlemi doğrulanamadı. Bu telefondaki verilerin şimdilik duruyor, ancak uygulama bir sonraki açılışında silinebilir. Yeniden dene. Dış veri servisleri için kendi girdiğin anahtarlar silinmiş olabilir.';
+      'Silme işlemi doğrulanamadı. Bu telefondaki verilerin duruyor: sunucumuz silmeyi doğrulamadan hiçbir şey silinmez ve bu hesapta oturumun açık kaldığı sürece uygulama bir sonraki açılışında bunu yeniden sorar. Yeniden dene. Dış veri servisleri için kendi girdiğin anahtarlar silinmiş olabilir.';
 
   @override
   String get ageGateEraseGuestData => 'Bu telefondaki verilerimi sil';
@@ -17373,6 +17448,9 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get storyHistoryWords => 'Ya da düzeltmeyi yaz';
+
+  @override
+  String get storyHistoryValueOther => 'Bir ayrıntı daha kayıtlı';
 
   @override
   String get storyTasksOpen => 'Yapılacak';
@@ -18432,4 +18510,685 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get lifeTextProgramActiveSection => 'Sürdürdüklerin';
+
+  @override
+  String get crisisBodyOfficial =>
+      'Bunu yazdığın için teşekkürler. LifeOS acil bir durumda yardım edemez ve bu metin yapay zekâya gönderilmedi. Hemen tehlikedeysen bulunduğun yerin acil numarasını ara.';
+
+  @override
+  String get crisisNoCheckedLine =>
+      'Ülken için burada denetlenmiş bir yardım hattı yok. Bulunduğun yerin acil numarası her zaman yardım eder.';
+
+  @override
+  String crisisCallLine(String name, String number) {
+    return '$name hattını ara: $number';
+  }
+
+  @override
+  String crisisLineSource(String host, String date) {
+    return 'Kaynak: $host, okunduğu gün $date';
+  }
+
+  @override
+  String crisisEmergencyNumber(String number) {
+    return 'Acil numara: $number';
+  }
+
+  @override
+  String searchHealthAverage(String value, int count) {
+    return 'Ortalama: $value · kayıt: $count';
+  }
+
+  @override
+  String searchHealthRange(String low, String high) {
+    return 'En düşük: $low · en yüksek: $high';
+  }
+
+  @override
+  String searchHealthTotal(String value) {
+    return 'Toplam: $value';
+  }
+
+  @override
+  String get searchHealthNote =>
+      'Yalnız kendi kayıtların, toplanmış hâli. Bu tıbbi bir değerlendirme değildir.';
+
+  @override
+  String crisisLinesCountry(String country) {
+    return 'Bu numaralar, telefonun bulunduğu görünen ülke ($country) içindir (mobil ağa ya da saat dilimine göre). Başka bir yerdeysen oradaki acil numarayı ara.';
+  }
+
+  @override
+  String get imageTextEntry => 'Fotoğraftan metin oku';
+
+  @override
+  String get imageTextTitle => 'Fotoğraftaki metin';
+
+  @override
+  String get imageTextIntro =>
+      'Fotoğraf bu telefonda okunur. Hiçbir yere gönderilmez ve bu ekrandan çıkınca silinir. Metni kendin gönderene kadar hiçbir şey kaydedilmez.';
+
+  @override
+  String get imageTextUnavailable =>
+      'Bu telefon fotoğraftaki metni henüz okuyamıyor. Metni yazarak girebilirsin.';
+
+  @override
+  String get imageTextFromGallery => 'Fotoğraf seç';
+
+  @override
+  String get imageTextFromCamera => 'Fotoğraf çek';
+
+  @override
+  String get imageTextCropHint =>
+      'Yalnız bir bölümü okumak için fotoğrafın üzerinde sürükle.';
+
+  @override
+  String get imageTextReadPart => 'Bu bölümü oku';
+
+  @override
+  String get imageTextWholePhoto => 'Tüm fotoğraf';
+
+  @override
+  String get imageTextNothingFound =>
+      'Burada metin bulunamadı. Başka bir bölümü ya da başka bir fotoğrafı dene.';
+
+  @override
+  String get imageTextFailed => 'Bu fotoğraf okunamadı. Başka bir tane dene.';
+
+  @override
+  String get imageTextCheckFigures =>
+      'İşaretli satırlara bak: okuma hataları en çok sayılarda olur. Her satırı düzeltebilirsin.';
+
+  @override
+  String get imageTextUse => 'Bu metni kullan';
+
+  @override
+  String get affordTitle => 'Bunu karşılayabilir miyim?';
+
+  @override
+  String get affordIntro =>
+      'Son üç tam ayın kendi para kayıtların, yazdığın fiyatın yanında. Bu bir finansal tavsiye değildir; kararı sen verirsin.';
+
+  @override
+  String get affordPriceLabel => 'Fiyat';
+
+  @override
+  String affordPriceLine(String price) {
+    return 'Yazdığın fiyat: $price';
+  }
+
+  @override
+  String get affordPriceInvalid => '120 ya da 120,50 gibi bir tutar yaz.';
+
+  @override
+  String get affordMoneyIn => 'Gelen para';
+
+  @override
+  String get affordMoneyOut => 'Giden para';
+
+  @override
+  String get affordNoRecords => 'kayıt yok';
+
+  @override
+  String get affordNothing =>
+      'Kayıtlarında son üç tam aya ait gösterilebilecek para kaydı yok ya da finans alanı kapalı.';
+
+  @override
+  String get weeklySupportTitle => 'Hafta hafta izlediklerin';
+
+  @override
+  String get weeklySupportIntro =>
+      'Seçtiğin her şey için son iki tam haftanın kendi kayıtların yan yana. Hedef yok, tavsiye yok; ne yapacağına sen karar verirsin.';
+
+  @override
+  String get weeklySupportNoneChosen =>
+      'Her hafta neyi izlemek istediğini seç.';
+
+  @override
+  String get weeklySupportNothing => 'Bu haftada gösterilecek kayıt yok.';
+
+  @override
+  String get weeklySupportChoose => 'Neyi izleyeceğini seç';
+
+  @override
+  String get experimentTitle => 'Kendi deneyin';
+
+  @override
+  String get experimentIntro =>
+      'Kaydettiğin bir şeyi ve ölçtüğün bir şeyi seç. Uygulama ilkinin olduğu günleri diğer günlerin yanına koyar; yalnız kendi kayıtlarından, bu telefonda.';
+
+  @override
+  String get experimentStart => 'Deney başlat';
+
+  @override
+  String get experimentConditionLabel => 'Olan günler';
+
+  @override
+  String get experimentOutcomeLabel => 'Bakılacak';
+
+  @override
+  String get experimentConsent =>
+      'Bugünden itibaren uygulama bu telefondaki sağlık kayıtlarını okur ve bu ikisini yan yana koyar. Hiçbir şey telefondan çıkmaz. Bu bir neden göstermez ve tıbbi tavsiye değildir. İstediğin an durdurabilirsin; o zaman deneyden hiçbir şey saklanmaz.';
+
+  @override
+  String get experimentAgree => 'Kabul ediyorum';
+
+  @override
+  String experimentDaysWith(String thing) {
+    return '$thing olan günler';
+  }
+
+  @override
+  String experimentDaysWithout(String thing) {
+    return '$thing olmayan günler';
+  }
+
+  @override
+  String get experimentNoCause =>
+      'Bu bir neden göstermez: yalnız kendi kayıtların yan yana.';
+
+  @override
+  String get experimentStop => 'Deneyi durdur';
+
+  @override
+  String get experimentTooEarly =>
+      'Başlangıçtan bu yana henüz tam bir gün geçmedi.';
+
+  @override
+  String get experimentNothing => 'Bu günler için gösterilecek kayıt yok.';
+
+  @override
+  String get decisionNotWhole =>
+      'Burada gösterilmiyor: bu kayıtlar kapalı ya da tamamı okunamıyor.';
+
+  @override
+  String get stripKindAsset => 'Eşyaların';
+
+  @override
+  String get stripKindTracker => 'Yeni ölçüm';
+
+  @override
+  String get stripKindCategory => 'Yeni kategori';
+
+  @override
+  String get stripKindPlan => 'Plan';
+
+  @override
+  String get stripKindFinanceRule => 'Kategori kuralı';
+
+  @override
+  String get stripKindBudget => 'Bütçe';
+
+  @override
+  String get stripKindFinanceGoal => 'Birikim hedefi';
+
+  @override
+  String get stripKindSubscription => 'Abonelik';
+
+  @override
+  String get stripKindPortfolio => 'Varlık';
+
+  @override
+  String get stripKindStudy => 'Çalışma';
+
+  @override
+  String get stripKindWorkout => 'Antrenman';
+
+  @override
+  String get stripKindMeal => 'Öğün';
+
+  @override
+  String get stripKindBody => 'Vücut ölçüsü';
+
+  @override
+  String get stripKindVitals => 'Nabız ve tansiyon';
+
+  @override
+  String get stripKindTask => 'Görev';
+
+  @override
+  String get stripKindRoutine => 'Rutin';
+
+  @override
+  String get stripKindLifePlan => 'Yaşam planı';
+
+  @override
+  String get stripKindLifePlanProgress => 'Plan ilerlemesi';
+
+  @override
+  String get stripKindHabitCheck => 'Alışkanlık';
+
+  @override
+  String get stripKindJournal => 'Günlük';
+
+  @override
+  String get stripKindOther => 'Kayıt';
+
+  @override
+  String get stripFieldEntity => 'Bağlantı';
+
+  @override
+  String get stripFieldName => 'Ad';
+
+  @override
+  String get stripFieldTitle => 'Başlık';
+
+  @override
+  String get stripFieldCategory => 'Kategori';
+
+  @override
+  String get stripFieldPeriod => 'Dönem';
+
+  @override
+  String get stripFieldNextCharge => 'Sonraki ödeme';
+
+  @override
+  String get stripFieldPattern => 'Nottaki sözcükler';
+
+  @override
+  String get stripFieldType => 'Tür';
+
+  @override
+  String get stripFieldQuantity => 'Miktar';
+
+  @override
+  String get stripFieldAmountTold => 'Söylediğin tutar';
+
+  @override
+  String get stripFieldRole => 'Tutar şu';
+
+  @override
+  String get stripFieldThing => 'Eşya';
+
+  @override
+  String get stripFieldThingKind => 'Eşya türü';
+
+  @override
+  String get stripFieldBoughtOn => 'Alış günü';
+
+  @override
+  String get stripFieldWarranty => 'Garanti bitişi';
+
+  @override
+  String get stripFieldReminder => 'Hatırlatma';
+
+  @override
+  String get stripFieldDue => 'Zamanı';
+
+  @override
+  String get stripFieldKm => 'Kilometrede';
+
+  @override
+  String get stripFieldCadence => 'Ne sıklıkla';
+
+  @override
+  String get stripFieldTarget => 'Hedef';
+
+  @override
+  String get stripFieldUnit => 'Birim';
+
+  @override
+  String get stripFieldMinutes => 'Dakika';
+
+  @override
+  String get stripFieldFoods => 'Yiyecekler';
+
+  @override
+  String get stripFieldCalories => 'Kalori';
+
+  @override
+  String get stripFieldGrams => 'Gram';
+
+  @override
+  String get stripFieldMeal => 'Öğün';
+
+  @override
+  String get stripFieldMetric => 'Ölçüm';
+
+  @override
+  String get stripFieldLower => 'Küçük değer';
+
+  @override
+  String get stripFieldUpper => 'Büyük değer';
+
+  @override
+  String get stripFieldActivity => 'Etkinlik';
+
+  @override
+  String get stripFieldState => 'Durum';
+
+  @override
+  String get stripFieldCloses => 'Kapattığı görev';
+
+  @override
+  String get stripFieldRoutine => 'Rutin';
+
+  @override
+  String get stripFieldDays => 'Günler';
+
+  @override
+  String get stripFieldHorizon => 'Ufuk';
+
+  @override
+  String get stripFieldPlan => 'Plan';
+
+  @override
+  String get stripFieldPercent => 'İlerleme';
+
+  @override
+  String get stripFieldText => 'Metin';
+
+  @override
+  String get stripFieldPreview => 'Önizleme';
+
+  @override
+  String get stripFieldCourse => 'Ders ya da kitap';
+
+  @override
+  String get stripFieldOther => 'Ayrıntı';
+
+  @override
+  String get stripEntityNone => 'Hiçbiri';
+
+  @override
+  String get stripEntityChoose =>
+      'Bu ad birden fazla kaydında var. Birini seç ya da hiçbirini.';
+
+  @override
+  String get stripValueUnreadable => 'belirsiz';
+
+  @override
+  String get stripPeriodQuarterly => 'Üç ayda bir';
+
+  @override
+  String get stripPortfolioTypeStock => 'Hisse senedi';
+
+  @override
+  String get stripPortfolioTypeCrypto => 'Kripto';
+
+  @override
+  String get stripPortfolioTypeGold => 'Altın';
+
+  @override
+  String get stripPortfolioRoleUnit => 'Birinin fiyatı';
+
+  @override
+  String get stripPortfolioRoleTotal => 'Toplam ödenen';
+
+  @override
+  String get stripPortfolioRoleValue => 'Söylediğin güncel değer';
+
+  @override
+  String stripProblemAsked(String field) {
+    return '$field henüz söylenmedi. Vermek için dokun.';
+  }
+
+  @override
+  String stripProblemNotADay(String field) {
+    return '$field bir gün değil. Bir gün seç.';
+  }
+
+  @override
+  String stripProblemFuture(String field) {
+    return '$field bugünden sonra. Bugünü ya da daha önceki bir günü seç.';
+  }
+
+  @override
+  String stripProblemPast(String field) {
+    return '$field bugünden sonra olmalı.';
+  }
+
+  @override
+  String stripProblemTooLong(String field) {
+    return '$field çok uzun. Kısalt.';
+  }
+
+  @override
+  String stripProblemNotPositive(String field) {
+    return '$field sıfırdan büyük olmalı.';
+  }
+
+  @override
+  String stripProblemRange(String field) {
+    return '$field kaydedilebilecek değerlerin dışında. Kontrol et.';
+  }
+
+  @override
+  String get stripProblemMoodRange => 'Ruh hali 1 ile 5 arasında tam sayıdır.';
+
+  @override
+  String stripProblemUnit(String field) {
+    return '$field birimi uymuyor. Kontrol et.';
+  }
+
+  @override
+  String stripProblemChoose(String field) {
+    return '$field seç.';
+  }
+
+  @override
+  String stripProblemNoSource(String field) {
+    return '$field sözlerinde bulunamadı. Kontrol et.';
+  }
+
+  @override
+  String get stripProblemPressureOrder =>
+      'Küçük değer büyük değerden düşük olmalı.';
+
+  @override
+  String get stripAlreadySavedThatDay =>
+      'O gün buna benzer bir kaydın zaten var.';
+
+  @override
+  String get storyFinanceRuleExists =>
+      'Bu kural zaten var. Yeni bir şey eklenmez.';
+
+  @override
+  String storyAssetThingExists(String name) {
+    return '$name zaten eşyaların arasında. Olduğu gibi kalır; ikincisi oluşturulmaz.';
+  }
+
+  @override
+  String stripHorizonYears(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count yıl',
+      one: '1 yıl',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String stripUnitMinutes(String value) {
+    return '$value dk';
+  }
+
+  @override
+  String stripUnitHours(String value) {
+    return '$value sa';
+  }
+
+  @override
+  String stripUnitSteps(num count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString adım',
+      one: '1 adım',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String stripUnitCups(num count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString fincan',
+      one: '1 fincan',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String stripUnitMood(String value) {
+    return '5 üzerinden $value';
+  }
+
+  @override
+  String stripUnitBpm(String value) {
+    return '$value atım/dk';
+  }
+
+  @override
+  String stripUnitPercent(String value) {
+    return '%$value';
+  }
+
+  @override
+  String stripUnitShares(num count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString adet',
+      one: '1 adet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stripEntityKindPerson => 'Kişi';
+
+  @override
+  String get stripEntityKindAccount => 'Hesap';
+
+  @override
+  String get stripEntityKindPlace => 'Yer';
+
+  @override
+  String get stripEntityKindThing => 'Eşya';
+
+  @override
+  String storySubscriptionCurrencyKept(String currency) {
+    return 'Bu abonelik $currency olarak tutuluyor. Başka para birimiyle değişiklik yapılmaz, hiçbir şey çevrilmez.';
+  }
+
+  @override
+  String storyPortfolioTypeKept(String name) {
+    return '$name başka türde bir varlık olarak kayıtlı. Tür değişikliği yapılmaz; hiçbir şey kaydedilmedi.';
+  }
+
+  @override
+  String get stripCurrencyKept =>
+      'Bu kayıt başka bir para biriminde tutuluyor. Başka para birimiyle değişiklik yapılmaz, hiçbir şey çevrilmez.';
+
+  @override
+  String get storyFinanceRuleNoMovements =>
+      'Hareketlerin burada okunamıyor, bu yüzden bu kuralın önizlemesi yok. Hiçbir şey kaydedilmez.';
+
+  @override
+  String get stripSourceBank => 'banka ekstren';
+
+  @override
+  String get stripSourceFile => 'içe aktardığın bir dosya';
+
+  @override
+  String get searchWordOther => 'Diğer';
+
+  @override
+  String get searchWordAssetStock => 'Hisse';
+
+  @override
+  String get searchWordAssetCrypto => 'Kripto';
+
+  @override
+  String get searchWordAssetGold => 'Altın';
+
+  @override
+  String get searchWordAssetCash => 'Nakit';
+
+  @override
+  String get searchWordBiweekly => 'İki haftada bir';
+
+  @override
+  String get searchWordQuarterly => 'Üç ayda bir';
+
+  @override
+  String searchWordYears(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count yıl',
+      one: '1 yıl',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get searchWordPaused => 'Duraklatıldı';
+
+  @override
+  String get searchWordStopped => 'Bırakıldı';
+
+  @override
+  String get searchWordCompleted => 'Tamamlandı';
+
+  @override
+  String get searchWordStudy => 'Ders çalışma';
+
+  @override
+  String get meaningConsentTitle => 'Dış hizmetle anlamdan arama';
+
+  @override
+  String meaningConsentBody(String recipient, String country) {
+    return 'Kayıtları yalnız kelimeleriyle değil anlamıyla da bulmak için LifeOS, $country ülkesindeki $recipient hizmetine şunları gönderir: aramanın okuyabildiği kayıtların ve saklanan hafıza bilgilerinin metni (yalnız açtığınız alanlar), aradığınız kelimeler ve hesabınızı belirten bir kod (adınız ya da e-postanız değil). Hizmet metinleri sayılara çevirip geri yollar. Burada onay vermeden hiçbir şey gönderilmez.';
+  }
+
+  @override
+  String get meaningConsentHealth =>
+      'Bu metinlerde sağlık bilgisi olabilir. Onay vererek bu aktarıma açık rızanızı vermiş olursunuz. Bu izin diğer bütün izinlerden ayrıdır; hayır demek başka hiçbir şeyi değiştirmez.';
+
+  @override
+  String meaningConsentRetention(String recipient) {
+    return '$recipient metinleri yalnız bu sayıları yapmak için kullanır, başka hiçbir iş için kullanmaz. Metinleri yanıt vermek için gerekenden uzun tutmaz ve izninizi geri çektiğinizde hesabınız için tuttuğu her şeyi en geç 30 gün içinde siler. Bu telefonda sayılar yalnız uygulama açıkken tutulur.';
+  }
+
+  @override
+  String meaningConsentWithdrawNote(String recipient) {
+    return 'İzni istediğiniz an geri çekebilirsiniz. Arama o zaman yalnız kelimelerle yapılır, bu telefondaki sayılar silinir ve $recipient hizmetinden hesabınız için tuttuklarını silmesi istenir.';
+  }
+
+  @override
+  String get meaningConsentOn => 'İzin verildi';
+
+  @override
+  String get meaningConsentOff => 'İzin verilmedi';
+
+  @override
+  String get meaningConsentGrant => 'Onaylıyorum';
+
+  @override
+  String get meaningConsentWithdraw => 'İzni geri çek';
+
+  @override
+  String get meaningConsentFailed =>
+      'Kaydedilemedi. Seçiminiz eskisi gibi duruyor.';
+
+  @override
+  String meaningConsentForgetPending(String recipient) {
+    return 'İzin geri çekildi. $recipient silmeyi henüz doğrulamadı; LifeOS bu sayfayı her açtığınızda yeniden sorar.';
+  }
 }

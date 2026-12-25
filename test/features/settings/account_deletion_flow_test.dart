@@ -257,6 +257,11 @@ void main() {
       await run(const AccountWipeMarkerStuck()),
       AccountDeletionFlowOutcome.unconfirmed,
     );
+    // An unclear answer is never shown as deleted nor as not deleted.
+    expect(
+      await run(const AccountRemoteDeletionUnclear()),
+      AccountDeletionFlowOutcome.unconfirmed,
+    );
     expect(
       await run(
         const AccountDeletionReceipt(

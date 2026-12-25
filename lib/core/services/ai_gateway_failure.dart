@@ -46,6 +46,8 @@ extension AiGatewayExceptionFailure on AiGatewayException {
       'model_output_invalid' ||
       // L2-223: stopped on the server; its own quiet copy, the text is kept.
       'service_paused' ||
+      // L2-103: a crisis signal; the caller shows the crisis card instead.
+      'crisis' ||
       // AI switched off on this device, or a non-transport 5xx: the text is
       // kept; the old "AI unavailable, your text was kept" copy is the right
       // one (not "unexpected problem, restart the app").

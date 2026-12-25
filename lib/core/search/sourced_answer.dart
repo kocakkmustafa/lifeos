@@ -205,10 +205,13 @@ ProvedFigure? _prove(
 /// The answer the search can give itself for its hits, with no model: how
 /// many records were found and, when they are all money of one kind, one
 /// currency and one direction, their sum. Memory facts are sources only when
-/// nothing else is counted. Null when the list may be cut ([limit] reached)
-/// or holds no record.
+/// nothing else is counted. Null when the list may be cut ([limit] reached),
+/// holds no record, or holds a hit found only by meaning
+/// ([SearchHit.byMeaning]).
 AnswerDraft? draftFromHits(List<SearchHit> hits, {required int limit}) {
   if (hits.isEmpty || hits.length >= limit) return null;
+  // A record found only by closeness of meaning is not what was asked for.
+  if (hits.any((h) => h.byMeaning)) return null;
   final records = [
     for (final hit in hits)
       if (!hit.ref.startsWith('memory:')) hit.ref,

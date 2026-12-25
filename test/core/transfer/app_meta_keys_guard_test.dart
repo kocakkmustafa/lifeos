@@ -179,8 +179,16 @@ void main() {
       // L2-164: the two assistant permissions.
       'assistant_save_allowed',
       'assistant_memory_allowed',
+      // L2-224d: the goals watched week by week.
+      'weekly_goals',
+      // L2-224a: the personal experiment.
+      'experiments',
       // L2-161: undo plans of import runs.
       'import_undo',
+      // L2-085: rules learned from a correction.
+      'correction_rules',
+      // L2-190: the meaning consent.
+      'meaning_consent',
     };
     expect(written.intersection(personal), isEmpty);
     // Şifreli kutunun anahtar kümesi bu listeyle birebir aynı.

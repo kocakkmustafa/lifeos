@@ -23,6 +23,7 @@ import 'package:lifeos/features/health/screens/bloodwork/bloodwork_screen.dart';
 import 'package:lifeos/features/health/screens/bloodwork/marker_detail_screen.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/app_theme.dart';
+import 'package:lifeos/shared/widgets/story_history_screen.dart';
 
 class _MedsRepo extends MedsManagementRepository {
   @override
@@ -138,6 +139,13 @@ void main() {
   ) async {
     await _pump(t, const HealthTimelineScreen());
     _expectCommon(t);
+  });
+
+  testWidgets('zaman çizelgesi: hikâye geçmişine giriş (L2-080; kapalıyken '
+      'görünmez)', (t) async {
+    await _pump(t, const HealthTimelineScreen());
+    expect(find.byType(StoryHistoryEntry, skipOffstage: false), findsOneWidget);
+    expect(find.byKey(const Key('story_history_open')), findsNothing);
   });
 
   testWidgets('zaman çizelgesi: gerçek kayıtlardan geçmiş bölümü', (t) async {

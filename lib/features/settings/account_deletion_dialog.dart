@@ -6,6 +6,7 @@ import 'package:lifeos/core/services/account_deletion_service.dart';
 import 'package:lifeos/core/services/auth_service.dart';
 import 'package:lifeos/features/settings/account_deletion_flow.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/shared/store_subscriptions.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
 /// Account deletion as the person sees it: the confirmation dialog, the
@@ -18,6 +19,7 @@ Future<void> showAccountDeletion(
   BuildContext context,
   WidgetRef ref, {
   Future<bool> Function(BuildContext context)? openSignIn,
+  @visibleForTesting Future<bool> Function()? openSubscriptions,
 }) async {
   final l10n = AppLocalizations.of(context)!;
   // The account the person sees while typing the confirmation word.
@@ -30,6 +32,9 @@ Future<void> showAccountDeletion(
       l10n.settingsDeleteDialogBulletData,
       l10n.settingsDeleteDialogBulletSubscription,
     ],
+    // Deleting the account does not end a store subscription: its page is
+    // one tap away, before anything is deleted.
+    manageSubscription: openSubscriptions ?? openStoreSubscriptions,
     warning: l10n.settingsDeleteDialogBulletIrreversible,
     button: l10n.settingsDeleteAccountButton,
   );
@@ -42,9 +47,10 @@ Future<void> showAccountDeletion(
     );
   }
 
-  // LIFE-DEL-02: remote deletion first, then ALL local data of this device
-  // (guest area and other accounts included; single-user device). The app
-  // restarts from onboarding. A remote deletion that fails or cannot be
+  // LIFE-DEL-02, L2-141: remote deletion first, then this account's data on
+  // this device; the guest area and other accounts stay, and the whole device
+  // is wiped (restart from onboarding) only when nobody else has data here.
+  // A remote deletion that fails or cannot be
   // confirmed erases nothing on the device: the failure screen says what is
   // still there and offers a new attempt (the confirmation is not asked again).
   // LIFE-181: a stale sign-in asks for ONE fresh sign-in, then retries once.
@@ -226,10 +232,12 @@ Future<bool> _confirmErasure(
   required List<String> bullets,
   required String warning,
   required String button,
+  Future<bool> Function()? manageSubscription,
 }) async {
   final l10n = AppLocalizations.of(context)!;
   final confirmWord = l10n.settingsDeleteConfirmWord;
   final confirmCtrl = TextEditingController();
+  var subscriptionsUnavailable = false;
   final confirmed = await showDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
@@ -251,73 +259,107 @@ Future<bool> _confirmErasure(
           final canDelete =
               confirmCtrl.text.trim().toUpperCase() ==
               confirmWord.toUpperCase();
-          return Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(intro, style: LifeType.body(ctx).copyWith(fontSize: 14)),
-              const SizedBox(height: 8),
-              for (final line in bullets)
-                Text(line, style: LifeType.caption(ctx).copyWith(fontSize: 12)),
-              Text(
-                warning,
-                style: LifeType.caption(
-                  ctx,
-                ).copyWith(fontSize: 12, color: LifePalette.of(context).danger),
-              ),
-              const SizedBox(height: 14),
-              Text(
-                l10n.settingsDeleteConfirmPrompt,
-                style: LifeType.caption(ctx).copyWith(fontSize: 12),
-              ),
-              const SizedBox(height: 8),
-              TextField(
-                controller: confirmCtrl,
-                textCapitalization: TextCapitalization.characters,
-                decoration: InputDecoration(
-                  hintText: confirmWord,
-                  filled: true,
-                  fillColor: LifePalette.of(context).bgInset,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(8),
-                    borderSide: BorderSide.none,
+          // Long texts in some languages, large text or a small screen: the
+          // whole content scrolls instead of being cut off.
+          return SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(intro, style: LifeType.body(ctx).copyWith(fontSize: 14)),
+                const SizedBox(height: 8),
+                for (final line in bullets)
+                  Text(
+                    line,
+                    style: LifeType.caption(ctx).copyWith(fontSize: 12),
                   ),
-                ),
-                onChanged: (_) => setState(() {}),
-              ),
-              const SizedBox(height: 12),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  TextButton(
-                    onPressed: () => Navigator.pop(ctx, false),
+                if (manageSubscription != null)
+                  TextButton.icon(
+                    key: const Key('accountDeletionManageSubscription'),
+                    icon: const Icon(Icons.open_in_new, size: 16),
+                    label: Text(l10n.paywallManageSubscription),
+                    onPressed: () async {
+                      final opened = await manageSubscription();
+                      // Shown inside the dialog: a message below it would
+                      // stay hidden behind the dialog.
+                      if (ctx.mounted) {
+                        setState(() => subscriptionsUnavailable = !opened);
+                      }
+                    },
+                  ),
+                if (subscriptionsUnavailable)
+                  Semantics(
+                    liveRegion: true,
                     child: Text(
-                      l10n.settingsCancelButton,
-                      style: LifeType.body(
-                        ctx,
-                      ).copyWith(color: LifePalette.of(context).inkTertiary),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: canDelete
-                          ? LifePalette.of(context).danger
-                          : LifePalette.of(context).line,
-                      foregroundColor: LifePalette.of(context).bgPrimary,
-                      elevation: 0,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
+                      l10n.genericError,
+                      key: const Key('accountDeletionSubscriptionsUnavailable'),
+                      style: LifeType.caption(ctx).copyWith(
+                        fontSize: 12,
+                        color: LifePalette.of(context).danger,
                       ),
                     ),
-                    onPressed: canDelete
-                        ? () => Navigator.pop(ctx, true)
-                        : null,
-                    child: Text(button),
                   ),
-                ],
-              ),
-            ],
+                Text(
+                  warning,
+                  style: LifeType.caption(ctx).copyWith(
+                    fontSize: 12,
+                    color: LifePalette.of(context).danger,
+                  ),
+                ),
+                const SizedBox(height: 14),
+                Text(
+                  l10n.settingsDeleteConfirmPrompt,
+                  style: LifeType.caption(ctx).copyWith(fontSize: 12),
+                ),
+                const SizedBox(height: 8),
+                TextField(
+                  controller: confirmCtrl,
+                  textCapitalization: TextCapitalization.characters,
+                  decoration: InputDecoration(
+                    hintText: confirmWord,
+                    filled: true,
+                    fillColor: LifePalette.of(context).bgInset,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(8),
+                      borderSide: BorderSide.none,
+                    ),
+                  ),
+                  onChanged: (_) => setState(() {}),
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    TextButton(
+                      onPressed: () => Navigator.pop(ctx, false),
+                      child: Text(
+                        l10n.settingsCancelButton,
+                        style: LifeType.body(
+                          ctx,
+                        ).copyWith(color: LifePalette.of(context).inkTertiary),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: canDelete
+                            ? LifePalette.of(context).danger
+                            : LifePalette.of(context).line,
+                        foregroundColor: LifePalette.of(context).bgPrimary,
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                      ),
+                      onPressed: canDelete
+                          ? () => Navigator.pop(ctx, true)
+                          : null,
+                      child: Text(button),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           );
         },
       ),

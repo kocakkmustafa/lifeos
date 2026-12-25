@@ -238,8 +238,16 @@ class HiveBoxTransferValidator implements TransferHiveValidator {
     // L2-164: kişinin iki asistan izni (kayıt, hafıza sorusu).
     'assistant_save_allowed',
     'assistant_memory_allowed',
+    // L2-224d: kişinin haftalık izlemek için seçtikleri.
+    'weekly_goals',
+    // L2-224a: kişinin onayıyla başlattığı kişisel deney.
+    'experiments',
     // L2-161: içe aktarma geri alma planları (kişinin kararı).
     'import_undo',
+    // L2-085: düzeltmeden öğrenilen kurallar (kişinin kararı).
+    'correction_rules',
+    // L2-190: kişinin dış anlam hizmetine ayrı izni.
+    'meaning_consent',
     'e2eAuthUser',
     // Eski sürümlerin `schemaVersion` takma adı: bugün hiçbir kod yazmaz, yalnız
     // silme yolu (`_appMetaKeysSurvivingWipe`) varsa kopyalar. Bekçi taraması

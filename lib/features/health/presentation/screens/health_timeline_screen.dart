@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:lifeos/app/di/owned_records_provider.dart';
+import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/domain/write_gate/write_types.dart'
+    show ownerRefForScope;
 import 'package:lifeos/features/health/domain/services/preventive_screening_service.dart';
 import 'package:lifeos/features/health/presentation/widgets/health_detail_parts.dart';
 import 'package:lifeos/features/health/providers/health_providers_v2.dart';
@@ -9,6 +12,7 @@ import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/life_kit.dart';
 import 'package:lifeos/shared/design/life_strings.dart';
 import 'package:lifeos/shared/design/tokens.dart';
+import 'package:lifeos/shared/widgets/story_history_screen.dart';
 
 /// Sağlık zaman çizelgesi (LIFE-UI-04, Gümüş Erik): önleyici tarama
 /// hatırlatmaları ve kilometre taşları. Yalnız okur.
@@ -47,6 +51,11 @@ class HealthTimelineScreen extends ConsumerWidget {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
         children: [
+          // L2-080: water and sleep said in the chat are corrected, deleted
+          // and undone in the story history (shown while it is offered).
+          StoryHistoryEntry(
+            activeOwner: () => ownerRefForScope(ScopeService.currentScope()),
+          ),
           if (overdue.isNotEmpty) ...[
             HealthSectionLabel(l10n.healthTimelineDueOverdue),
             LifeCard(
