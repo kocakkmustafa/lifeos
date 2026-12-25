@@ -5,6 +5,7 @@ import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/core/search/meaning/meaning_switch.dart';
 import 'package:lifeos/core/search/meaning/meaning_vectors.dart';
 import 'package:lifeos/core/search/memory_search_source.dart';
+import 'package:lifeos/core/search/old_record_search.dart';
 import 'package:lifeos/core/search/search_document.dart';
 import 'package:lifeos/core/search/search_index.dart';
 import 'package:lifeos/core/services/memory_category_preferences.dart';
@@ -25,11 +26,13 @@ final meaningEmbedderProvider = Provider<MeaningEmbedder?>(
 /// search is for the active owner only, and for the areas stored now.
 ///
 /// It holds the records and the kept memory facts, read from the memory's
-/// own store (read only, no copy written anywhere).
+/// own store (read only, no copy written anywhere), and the money and health
+/// entries saved in the stores the screens read ([OldRecordSearch]).
 final searchIndexProvider = Provider<SearchIndex>((ref) {
   final source = DatabaseSearchRecordSource(ref.watch(appDatabaseProvider));
   final index = SearchIndex(
-    source,
+    // L2-093: and the money and health entries saved in the screens' stores.
+    WithOldRecords(source),
     activeOwner: RecordErasureHook.currentOwnerRef,
     storedAreas: () async =>
         SearchAreas.enabledMask(await SharedPreferences.getInstance()),

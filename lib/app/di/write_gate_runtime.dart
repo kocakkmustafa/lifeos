@@ -34,6 +34,7 @@ import 'package:lifeos/app/di/finance_portfolio_binding.dart';
 import 'package:lifeos/app/di/finance_rule_binding.dart';
 import 'package:lifeos/app/di/finance_subscription_binding.dart';
 import 'package:lifeos/app/di/measure_port_binding.dart';
+import 'package:lifeos/app/di/old_records_search_binding.dart';
 import 'package:lifeos/app/di/routine_story_port_binding.dart';
 import 'package:lifeos/app/di/story_history_binding.dart';
 import 'package:lifeos/app/di/task_story_binding.dart';
@@ -101,6 +102,7 @@ class WriteGateRuntime {
     StorySurface.suggestions = null;
     StoryHistoryIndexes.current = null;
     unbindStoryHistory();
+    unbindOldRecordSearch();
     TaskStoryPorts.current = null;
     MoodEntryPorts.current = null;
     HabitCheckPorts.current = null;
@@ -198,6 +200,7 @@ Future<WriteGateStartupResult?> startWriteGateRuntime(
   WriteGateBarrier.hold = AccountSwitchBarrier.hold;
   bindMemoryChatCommands(); // L2-096: memory commands of the chat
   bindStoryHistory(db); // L2-080: history readers over this database
+  bindOldRecordSearch(db); // L2-093: search finds saved money and health
   bindMoodEntryPort(); // L2-156: a source's mood is the day's mood
   bindHabitCheckPort(db); // L2-156: a source's habit check, a routine log
   bindJournalEntryPort(); // L2-156: a source's journal entry
