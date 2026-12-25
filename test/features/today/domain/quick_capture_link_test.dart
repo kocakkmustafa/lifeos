@@ -73,12 +73,20 @@ void main() {
     final start = main.indexOf('void _listenQuickCapture(');
     expect(start, greaterThan(0));
     final body = main.substring(start, main.indexOf('\n}\n', start));
+    // L2-086: through the one way into the chat, which asks the microphone.
+    final flat = body.replaceAll(RegExp(r'\s'), '');
     expect(
-      body,
-      contains('handleQuickCaptureLink(container, uri, openChat: _openChat)'),
+      flat,
+      contains(
+        'handleQuickCaptureLink(container,uri,'
+        'openEntry:(request)=>openChatForLaunch(',
+      ),
     );
+    expect(flat, contains('origin:request.origin,voice:request.voice,'));
     expect(body, contains('HomeWidget.widgetClicked.listen(handle'));
-    expect(body, contains("if (call.method == 'open') handle("));
+    // L2-163: the native bridge's channel on both phones.
+    expect(body, contains('defaultTargetPlatform == TargetPlatform.android'));
+    expect(body, contains('bindQuickCaptureChannel(handle)'));
   });
 
   test('the iOS widget shows a summary only with the owner tag', () {

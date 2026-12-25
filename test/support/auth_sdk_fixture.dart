@@ -44,6 +44,9 @@ class AuthSdkFixture {
   bool verifyExpired = false;
   Future<void> Function()? onRefresh;
 
+  /// Answers database reads (`/rest/v1/...`); none are expected without it.
+  Future<http.Response> Function(http.Request request)? onRest;
+
   /// The server ended the session: it no longer knows the refresh token.
   bool sessionEnded = false;
   bool autoRefresh = false;
@@ -222,6 +225,16 @@ class AuthSdkFixture {
     if (request.method == 'POST' && path == '/auth/v1/logout') {
       if (logoutFailure != null) throw logoutFailure!;
       return _reply(request, <String, Object?>{});
+    }
+    if (path.startsWith('/rest/v1/') && onRest != null) {
+      final reply = await onRest!(request);
+      // PostgREST reads the originating request while decoding a response.
+      return http.Response.bytes(
+        reply.bodyBytes,
+        reply.statusCode,
+        headers: reply.headers,
+        request: request,
+      );
     }
     throw StateError('Unexpected fixture request: ${request.method} $path');
   }

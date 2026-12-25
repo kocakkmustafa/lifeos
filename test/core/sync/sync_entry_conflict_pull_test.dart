@@ -18,6 +18,9 @@ import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/services/sync_service.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/sync/encrypted_sync_repository.dart';
+import 'package:lifeos/core/sync/sync_record_format.dart';
+import 'package:lifeos/data/repositories/tracker_entry_gate_writer.dart';
+import 'package:lifeos/domain/write_gate/write_types.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../support/encrypted_sync_server.dart';
@@ -105,7 +108,10 @@ void main() {
             {'id': atPush!['id']},
           ];
         } else if (id != null && id.startsWith('eq.')) {
-          body = atPush == null ? null : numbered([atPush!]).single;
+          // Only the row of the asked id (L2-127: two records in one push).
+          body = atPush == null || id != 'eq.${atPush!['id']}'
+              ? null
+              : numbered([atPush!]).single;
         } else if (request.method == 'GET' &&
             id == null &&
             request.url.pathSegments.last == kEncryptedSyncTable) {
@@ -197,23 +203,27 @@ void main() {
     'lastSyncAtEpochMs': now + at,
   });
 
-  Future<Row> sealed(Row row, {String? by, String type = 'entry'}) =>
-      EncryptedSyncRowCodec.toRow(
-        payload: row,
-        key: SecretKey(keyBytes),
-        context: SyncRecordContext(
-          userId: 'user-a',
-          recordType: type,
-          id: row['id'] as String,
-          schemaVersion: 1,
-          keyVersion: 1,
-          updatedAt: DateTime.fromMillisecondsSinceEpoch(
-            row['updatedAtEpochMs'] as int,
-            isUtc: true,
-          ),
-        ),
-        deviceId: by ?? row['deviceId'] as String,
-      );
+  Future<Row> sealed(
+    Row row, {
+    String? by,
+    String type = 'entry',
+    int format = 1,
+  }) => EncryptedSyncRowCodec.toRow(
+    payload: row,
+    key: SecretKey(keyBytes),
+    context: SyncRecordContext(
+      userId: 'user-a',
+      recordType: type,
+      id: row['id'] as String,
+      schemaVersion: format,
+      keyVersion: 1,
+      updatedAt: DateTime.fromMillisecondsSinceEpoch(
+        row['updatedAtEpochMs'] as int,
+        isUtc: true,
+      ),
+    ),
+    deviceId: by ?? row['deviceId'] as String,
+  );
 
   /// [by]: satırı gönderen cihaz; kaydın kendisinde yazılı olmayabilir.
   Future<void> pull(Row row, {String? by}) async {
@@ -510,4 +520,119 @@ void main() {
       // 42 gerçek çekiş: yüklü makinede olağan süreyi aşar.
     }, timeout: const Timeout.factor(4));
   }
+
+  // L2-127: fields of a newer app and records of a newer format.
+  group('unknown is kept', () {
+    const mood = {'word': 'calm', 'scale': 2};
+
+    Future<Row> opened(Row upload) async =>
+        (await EncryptedSyncRowCodec.fromRow(
+          row: {...upload, 'deleted_at': upload['deleted_at']},
+          keyResolver: (_, _) async => SecretKey(keyBytes),
+        )).payload;
+
+    test('pull, local save, edit and send keep a field this app does not '
+        'know', () async {
+      await cursor(-50000);
+      final theirs = {...version(-3000), 'mood': mood};
+      await pull(theirs);
+      expect(HiveService.readEntry('e1')![SyncRecordFormat.unknownKey], {
+        'mood': mood,
+      });
+      expect(stored(), content(theirs));
+
+      // The person edits the entry here: the model's map, no kept part.
+      final edit = {...version(-1000, device: _here, note: 'Edited here')};
+      await TrackerEntryGateWriter.write(
+        'e1',
+        edit,
+        op: WriteOp.update,
+        pendingSync: true,
+      );
+      expect(HiveService.readEntry('e1')!['note'], 'Edited here');
+      expect(HiveService.readEntry('e1')![SyncRecordFormat.unknownKey], {
+        'mood': mood,
+      });
+
+      served = [];
+      uploads.clear();
+      atPush = await sealed(theirs);
+      await cursor(-2000);
+      await SyncService.syncNow();
+      final sent = uploads.where((row) => row['id'] == 'e1').toList();
+      expect(sent, hasLength(1));
+      final payload = await opened(sent.single);
+      expect(payload['mood'], mood);
+      expect(payload['note'], 'Edited here');
+      expect(payload.containsKey(SyncRecordFormat.unknownKey), isFalse);
+    });
+
+    test('an older copy at equal time and author never removes the field on '
+        'the server, and takes it back', () async {
+      await cursor(-50000);
+      final full = {...version(-3000), 'mood': mood};
+      // What an app that dropped the field holds: same time, same author.
+      await have(version(-3000), unsent: true);
+      served = [await sealed(full)];
+      atPush = served.single;
+      await SyncService.syncNow();
+      expect(uploads.where((row) => row['id'] == 'e1'), isEmpty);
+      expect(HiveService.readEntry('e1')![SyncRecordFormat.unknownKey], {
+        'mood': mood,
+      });
+    });
+
+    test('the same at equal time and author, the field kept here: it stays '
+        'and goes to the server', () async {
+      await cursor(-50000);
+      await have({
+        ...version(-3000),
+        SyncRecordFormat.unknownKey: {'mood': mood},
+      }, unsent: true);
+      served = [await sealed(version(-3000))];
+      atPush = served.single;
+      await SyncService.syncNow();
+      expect(HiveService.readEntry('e1')![SyncRecordFormat.unknownKey], {
+        'mood': mood,
+      });
+      final sent = uploads.where((row) => row['id'] == 'e1').toList();
+      expect(sent, isNotEmpty);
+      expect((await opened(sent.last))['mood'], mood);
+    });
+
+    test('a newer format is neither applied nor written over', () async {
+      await cursor(-50000);
+      final mine = version(-1000, device: _here, note: 'Mine, unsent');
+      await have(mine, unsent: true);
+      // Sent after it: the refusal stops this record only.
+      await have(version(-900, id: 'e2', device: _here), unsent: true);
+      final newer = await sealed(version(-500, note: 'Newer app'), format: 2);
+      served = [newer];
+      atPush = newer;
+      await SyncService.syncNow();
+      expect(stored(), content(mine));
+      expect(uploads.where((row) => row['id'] == 'e1'), isEmpty);
+      expect(uploads.where((row) => row['id'] == 'e2'), isNotEmpty);
+      expect(HiveService.readScopedMeta()['syncStatus'], isNot('success'));
+    });
+
+    test('a kind this app does not know is not applied and stops nothing '
+        'else', () async {
+      await cursor(-50000);
+      final beside = version(-1000, id: 'beside');
+      served = [
+        await sealed({
+          'id': 'j1',
+          'text': 'Later kind',
+          'updatedAtEpochMs': now - 1000,
+          'deviceId': 'device-z',
+        }, type: 'journal'),
+        await sealed(beside),
+      ];
+      await SyncService.syncNow();
+      expect(stored('beside'), content(beside));
+      expect(HiveService.readEntry('j1'), isNull);
+      expect(uploads.where((row) => row['id'] == 'j1'), isEmpty);
+    });
+  });
 }

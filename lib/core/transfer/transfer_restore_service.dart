@@ -246,6 +246,8 @@ class HiveBoxTransferValidator implements TransferHiveValidator {
     'import_undo',
     // L2-085: düzeltmeden öğrenilen kurallar (kişinin kararı).
     'correction_rules',
+    // L2-190: kişinin dış anlam hizmetine ayrı izni.
+    'meaning_consent',
     'e2eAuthUser',
     // Eski sürümlerin `schemaVersion` takma adı: bugün hiçbir kod yazmaz, yalnız
     // silme yolu (`_appMetaKeysSurvivingWipe`) varsa kopyalar. Bekçi taraması

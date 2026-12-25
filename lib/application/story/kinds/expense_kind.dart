@@ -407,7 +407,8 @@ class ExpenseKind implements StoryKind, KindDuplicates, KindPrepare {
     final currency = explicit ?? (needsMark ? null : input.profileCurrency);
     // An amount the reader is not sure of (a separator read two ways, a
     // condition, another person) is asked, never kept.
-    final value = captureAmountSure(c, languageCode: part.language)
+    final value =
+        captureAmountSure(c, languageCode: part.language, now: ctx.now)
         ? c.amount
         : null;
     final minor = value == null || currency == null

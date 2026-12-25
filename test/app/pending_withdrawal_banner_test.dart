@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -213,4 +214,56 @@ void main() {
       );
     }
   });
+
+  // L2-026 dönüşü: kabuğun üst şeritleri çentikli telefonda tam genişlikte,
+  // çentik payını kendi renginde boyar ve durum çubuğu simgeleri okunur.
+  for (final offline in [false, true]) {
+    testWidgets('çentikli iPhone, büyük yazı, çevrimdışı=$offline: şeritler '
+        'tam genişlik, ilk şerit en üstte', (t) async {
+      t.view
+        ..physicalSize = const Size(430, 932) * 3
+        ..devicePixelRatio = 3
+        ..padding = const FakeViewPadding(top: 59 * 3, bottom: 34 * 3);
+      t.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(t.view.reset);
+      addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+      await t.pumpWidget(
+        _app(PendingWithdrawalNotice.permissionsClosed, offline: offline),
+      );
+      await t.pumpAndSettle();
+      expect(t.takeException(), isNull);
+      final strips = [if (offline) const ValueKey('offline-strip'), _banner];
+      var top = 0.0;
+      for (final key in strips) {
+        final rect = t.getRect(find.byKey(key));
+        expect(rect.left, 0, reason: '$key');
+        expect(rect.width, 430, reason: '$key');
+        expect(rect.top, top, reason: '$key');
+        top = rect.bottom;
+        final region = t.widget<AnnotatedRegion<SystemUiOverlayStyle>>(
+          find
+              .ancestor(
+                of: find.byKey(key),
+                matching: find.byType(AnnotatedRegion<SystemUiOverlayStyle>),
+              )
+              .first,
+        );
+        final color = t.widget<Material>(find.byKey(key)).color!;
+        final dark =
+            ThemeData.estimateBrightnessForColor(color) == Brightness.dark;
+        expect(
+          region.value.statusBarIconBrightness,
+          dark ? Brightness.light : Brightness.dark,
+          reason: '$key',
+        );
+      }
+      // Yazı çentiğin altında başlar.
+      final first = find.descendant(
+        of: find.byKey(strips.first),
+        matching: find.byType(Text),
+      );
+      expect(t.getRect(first.first).top, greaterThanOrEqualTo(59));
+      expect(t.getRect(find.text('BUGUN')).top, greaterThanOrEqualTo(top));
+    });
+  }
 }

@@ -505,6 +505,10 @@ final class SyncRootGate {
   /// L2-124: when the account was started over above the root this device
   /// uses (any start over when it uses none), or null. The screens show it
   /// before any pairing (L2-125); it only reads the server.
+  /// The newest root version this device holds, or null when it holds none.
+  /// Reads only this device.
+  Future<int?> heldVersion(String userId) => _store.readActiveVersion(userId);
+
   Future<DateTime?> startedOverSince(String userId) async => _server
       .readStartedOver(userId, await _store.readActiveVersion(userId) ?? 0);
 

@@ -14,6 +14,7 @@ import 'package:lifeos/domain/migration/legacy_copy_plan.dart';
 import 'package:lifeos/domain/migration/legacy_kind_map.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/storage/record_erasure_hook.dart';
 import 'package:lifeos/features/brain/brain_persistence.dart';
 import 'package:lifeos/features/brain/data/brain_legacy_claim.dart';
 import 'package:lifeos/features/brain/data/brain_database.dart';
@@ -36,6 +37,39 @@ LegacyHandover legacyHandover(
   AppDatabase db, {
   bool enabled = kLegacyHandoverEnabled,
 }) => LegacyHandover(db, enabled: enabled, moneyOf: legacyCopyMoney);
+
+/// The caller of the handover at start (after the copy): when [enabled]
+/// (`LIFEOS_LEGACY_HANDOVER`, off in every build that leaves this machine),
+/// the signed-in owner ([owner]) is handed over to the new store once: a
+/// fresh full copy run of every source, the brain included, then the double
+/// read and the mark ([LegacyHandover.switchOwner]). Any difference refuses
+/// it and nothing changes. Nothing of the old store is deleted, moved or
+/// hidden: it stays the copy the old screens read. Null when switched off,
+/// already handed over or failed (continued at the next start); never
+/// throws. Switching it on waits for the step that makes the screens read
+/// the new store and stops the old writers (release-steps.md, L2-093).
+Future<LegacyHandoverOutcome?> startLegacyHandoverRuntime(
+  AppDatabase db, {
+  bool enabled = kLegacyHandoverEnabled,
+  String Function()? owner,
+  BrainPersistenceOwner? Function()? brain,
+  List<LegacyCopySource>? sources,
+}) async {
+  if (!enabled) return null;
+  try {
+    final handover = legacyHandover(db, enabled: enabled);
+    final who = (owner ?? RecordErasureHook.currentOwnerRef)();
+    if (await handover.isOn(who)) return null;
+    legacyAdapterFor = _registeredAdapter;
+    return await handover.switchOwner(
+      who,
+      sources ?? await legacyCopySources(db, brain: brain),
+    );
+  } catch (e) {
+    if (kDebugMode) debugPrint('[LegacyHandover] not now: ${e.runtimeType}');
+    return null;
+  }
+}
 
 /// Runs the copy once when [enabled]; null when switched off or when an
 /// equal run ended less than a day ago. Never throws: a failed run leaves its

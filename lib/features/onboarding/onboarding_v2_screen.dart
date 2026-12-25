@@ -8,12 +8,14 @@ import 'package:logging/logging.dart';
 
 import 'package:lifeos/app/di/onboarding_providers.dart';
 import 'package:lifeos/core/services/app_refresh.dart';
+import 'package:lifeos/core/services/entitlement_sign_in_check.dart';
 import 'package:lifeos/core/services/premium_service.dart';
 import 'package:lifeos/core/services/routine_notification_service.dart';
 import 'package:lifeos/core/services/routine_repository.dart';
 import 'package:lifeos/core/services/subscription_service.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/storage/private_data_lifetime.dart';
+import 'package:lifeos/features/home/start_screen_choice.dart';
 import 'package:lifeos/features/onboarding/domain/onboarding_v2_seeder.dart';
 import 'package:lifeos/features/brain/presentation/twin.dart';
 import 'package:lifeos/features/paywall/paywall_screen.dart';
@@ -73,6 +75,24 @@ class _OnboardingV2State extends ConsumerState<OnboardingV2Screen> {
   static const _steps = 7;
   static final _log = Logger('OnboardingV2');
   bool get _savingChoice => _savingReminder || _savingWater;
+
+  /// L2-088: a new person starts with the simple start screen, marked at
+  /// the end of the first setup. Someone who finished the setup before, or
+  /// left it for later in an older version, keeps the start screen they
+  /// know; so does a phone that already holds records (a restore, a
+  /// transfer, a sign-in). [setupFinished] is read before this setup writes
+  /// its own end. Best effort: a failure leaves the former start screen.
+  Future<void> _markStart({required bool setupFinished}) async {
+    try {
+      await ref.read(startNewPersonMarkProvider)(
+        setupFinished: setupFinished,
+        setupLoggedWater: _waterLogged,
+      );
+      ref.invalidate(startScreenChoiceProvider);
+    } catch (e) {
+      _log.fine('start screen choice not stored: $e');
+    }
+  }
 
   @override
   void dispose() {
@@ -246,7 +266,19 @@ class _OnboardingV2State extends ConsumerState<OnboardingV2Screen> {
     }
   }
 
+  /// Read before this setup writes its own end; in doubt "finished", so
+  /// the former start screen stays.
+  static bool _setupFinishedBefore() {
+    try {
+      return HiveService.readOnboardingCompleted() ||
+          HiveService.readOnboardingExitMode() == 'finish_later';
+    } catch (_) {
+      return true;
+    }
+  }
+
   Future<void> _complete({bool openPaywall = false}) async {
+    final setupFinished = _setupFinishedBefore();
     // Onboarding'in BİTTİ kaydı Drift'e (OnboardingStates) yazılmak ZORUNDA:
     // Drift doğruluk kaynağı, Hive yalnız router'ın açılışta okuduğu hızlı
     // önbellek. Açılışta `OnboardingRepository.normalize()` (boot manager'dan)
@@ -265,6 +297,8 @@ class _OnboardingV2State extends ConsumerState<OnboardingV2Screen> {
         await HiveService.writeOnboardingCompleted(true);
       } catch (_) {}
     }
+    if (!mounted) return;
+    await _markStart(setupFinished: setupFinished);
     if (!mounted) return;
     if (openPaywall) {
       await showPaywall(context);
@@ -946,12 +980,49 @@ class _OnboardingV2State extends ConsumerState<OnboardingV2Screen> {
   }
 
   // ── 7/7 Soft paywall ──
-  Widget _paywallStep(AppLocalizations l10n) {
-    // L2-181: whoever already has a right sees no offer, decided by the local
-    // entitlement as on the purchase screen (L2-180), never by the store.
+  Widget _paywallStep(AppLocalizations l10n) => ListenableBuilder(
+    // L2-181: right after a sign-in the server's answer is open.
+    listenable: ref.read(entitlementSignInCheckProvider),
+    builder: (context, _) => _paywallStepBody(l10n),
+  );
+
+  Widget _paywallStepBody(AppLocalizations l10n) {
+    // L2-181: while the server's answer for an account just signed in is
+    // open, neither a right nor an offer is shown (the storage may still be
+    // the account before).
+    final check = ref.read(entitlementSignInCheckProvider);
+    final phase = check.current;
+    Widget startFooter() => Align(
+      alignment: AlignmentDirectional.centerEnd,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: kLifeTouchTarget),
+        child: _primaryButton(l10n.onb2Start, () => _complete()),
+      ),
+    );
+    // The storage may still hold the account before: nothing of it is shown.
     ref.watch(appRefreshProvider);
     final tier = ref.watch(premiumServiceProvider).currentTier;
-    if (tier == PremiumTier.plus || tier == PremiumTier.pro) {
+    final hasRight = tier == PremiumTier.plus || tier == PremiumTier.pro;
+    if (check.storageMoving ||
+        (!hasRight && phase == EntitlementCheckPhase.checking)) {
+      return _frame(
+        stepLabel: '7 / 7',
+        children: [
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              l10n.pw2CheckingAccount,
+              key: const ValueKey('onb2-checking-account'),
+              style: LifeType.h1(context),
+            ),
+          ),
+        ],
+        footer: startFooter(),
+      );
+    }
+    // L2-181: whoever already has a right sees no offer, decided by the local
+    // entitlement as on the purchase screen (L2-180), never by the store.
+    if (hasRight) {
       return _frame(
         stepLabel: '7 / 7',
         children: [
@@ -970,6 +1041,33 @@ class _OnboardingV2State extends ConsumerState<OnboardingV2Screen> {
             child: _primaryButton(l10n.onb2Start, () => _complete()),
           ),
         ),
+      );
+    }
+    if (phase == EntitlementCheckPhase.failed) {
+      // Nothing offered to someone who may already hold a right; said, with
+      // a way to ask again.
+      return _frame(
+        stepLabel: '7 / 7',
+        children: [
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              l10n.pw2CheckFailed,
+              key: const ValueKey('onb2-check-failed'),
+              style: LifeType.body(context),
+            ),
+          ),
+          const SizedBox(height: 8),
+          TextButton(
+            key: const ValueKey('onb2-check-retry'),
+            onPressed: check.retry,
+            style: TextButton.styleFrom(
+              minimumSize: const Size(kLifeTouchTarget, kLifeTouchTarget),
+            ),
+            child: Text(l10n.retry),
+          ),
+        ],
+        footer: startFooter(),
       );
     }
     final products = ref.watch(subscriptionProductsProvider);

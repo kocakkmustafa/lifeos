@@ -78,6 +78,8 @@ class PersonalMetaBox {
     'import_undo',
     // L2-085: rules the owner chose to learn from a correction.
     'correction_rules',
+    // L2-190: the owner's own consent to the outside meaning service.
+    'meaning_consent',
   };
 
   /// Keys that belong to an account or the guest; the rest is of the device.
@@ -110,6 +112,8 @@ class PersonalMetaBox {
     'experiments',
     'import_undo',
     'correction_rules',
+    // L2-190: the owner's own consent to the outside meaning service.
+    'meaning_consent',
   };
 
   static final store = OwnedBox<dynamic>(

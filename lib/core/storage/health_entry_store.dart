@@ -28,6 +28,14 @@ class HealthEntryStore {
 
   static String key(String scope, String id) => '$scope::$id';
 
+  /// L2-080: counts the changes of day entries made through the write gate
+  /// (a save in the chat, a correction or deletion in the history, an undo,
+  /// a recovery); Today reads its entries again on each one.
+  static final ValueNotifier<int> changes = ValueNotifier<int>(0);
+
+  /// Called by the gate's executor after it put or deleted an entry.
+  static void changed() => changes.value++;
+
   /// The box of the day records, encrypted; the open one when there is one.
   static Future<Box<Map>> open() async => Hive.isBoxOpen(boxName)
       ? Hive.box<Map>(boxName)

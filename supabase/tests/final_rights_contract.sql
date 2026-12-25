@@ -65,6 +65,7 @@ function ai_gateway_private.trial_keys(uuid) owner-rights
 function ai_gateway_private.trial_owner(uuid) owner-rights
 function ai_gateway_private.trial_used_before(uuid,timestamp with time zone) owner-rights service_role
 function mcp_private.copy_is_valid(text[],text,text) caller-rights
+function mcp_private.end_ended_copies() caller-rights
 function mcp_private.limit_new_tokens() caller-rights
 function ops_private.accept_rights() owner-rights
 function ops_private.accept_send_job() owner-rights
@@ -564,6 +565,7 @@ BEGIN
     INSERT INTO _expected VALUES
       ('job ops-alarm-check as postgres at */5 * * * *: select ops_private.check_alarms();'),
       ('job ai-gateway-close-open-requests as postgres at */5 * * * *: select ai_gateway_private.close_open_requests();'),
+      ('job mcp-end-ended-copies as postgres at * * * * *: select mcp_private.end_ended_copies();'),
       ('job purge-expired-server-records as postgres at 41 * * * *: select public.purge_expired_server_records();'),
       ('job purge-sync-pairing-sessions as postgres at 17 * * * *: select public.purge_sync_pairing_sessions();'),
       ('job redrive-failed-subscription-writes as postgres at */5 * * * *: select public.redrive_failed_subscription_writes();');

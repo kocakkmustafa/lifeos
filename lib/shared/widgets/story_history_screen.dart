@@ -9,17 +9,16 @@
 library;
 
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:lifeos/application/story/kinds/expense_kind.dart'
-    show currencyDigits, fromMinor, toMinor;
+    show fromMinor, toMinor;
 import 'package:lifeos/application/story/story_history.dart';
-import 'package:lifeos/application/story/story_kind_support.dart'
-    show parseStoryDay;
 import 'package:lifeos/application/story/story_kinds.dart';
 import 'package:lifeos/domain/story/story_types.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/life_kit.dart';
 import 'package:lifeos/shared/design/tokens.dart';
+import 'package:lifeos/shared/widgets/correction_learning_ui.dart';
+import 'package:lifeos/shared/widgets/story_history_values.dart';
 import 'package:lifeos/shared/widgets/story_origin_line.dart';
 
 /// The history over the bound sources; null when the story offers nothing
@@ -230,6 +229,15 @@ class _StoryHistoryScreenState extends State<StoryHistoryScreen> {
               now: now,
             ),
     );
+    // L2-085: 'only once' or 'always' after a written correction.
+    if (!mounted) return;
+    await askCorrectionLearning(
+      context,
+      history: widget.history,
+      before: rec,
+      activeOwner: widget.activeOwner,
+      clock: widget.clock,
+    );
   }
 
   @override
@@ -280,25 +288,6 @@ String? _currencyOf(HistoryRecord r) {
   return null;
 }
 
-String _money(BuildContext context, Money m) => NumberFormat.simpleCurrency(
-  locale: Localizations.localeOf(context).toString(),
-  name: m.currency,
-  decimalDigits: currencyDigits(m.currency),
-).format(fromMinor(m.minor, m.currency));
-
-String _valueText(BuildContext context, Object v) {
-  if (v is Money) return _money(context, v);
-  if (v is String) {
-    final d = parseStoryDay(v);
-    if (d != null && v.length == 10) {
-      return DateFormat.yMMMd(
-        Localizations.localeOf(context).toString(),
-      ).format(d);
-    }
-  }
-  return '$v';
-}
-
 class _RecordCard extends StatelessWidget {
   const _RecordCard({
     required this.record,
@@ -322,10 +311,10 @@ class _RecordCard extends StatelessWidget {
       HistoryState.changed => s.storyHistoryChanged,
       HistoryState.deleted => s.storyHistoryDeleted,
     };
+    final locale = Localizations.localeOf(context).toString();
     final values = [
       for (final f in record.proposal?.fields ?? const <SourcedField>[])
-        if (f.value != null && '${f.value}'.isNotEmpty && f.spec is! TextSpec)
-          _valueText(context, f.value!),
+        ?historyValueText(f, s: s, locale: locale),
     ];
     return LifeCard(
       key: Key('story_history_${record.recordId}'),

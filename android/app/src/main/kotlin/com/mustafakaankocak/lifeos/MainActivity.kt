@@ -5,6 +5,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.telephony.TelephonyManager
+import android.view.WindowManager
 import es.antonborri.home_widget.HomeWidgetLaunchIntent
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.text.TextRecognition
@@ -30,8 +31,48 @@ class MainActivity : FlutterFragmentActivity() {
         return text?.takeIf { it.isNotBlank() }
     }
 
+    // L2-163: a Tell launch (quick settings tile, Tell widget, app icon
+    // shortcut) carries lifeos://capture?voice=1. Flutter's own link handling
+    // would give that address to the router as a page right after the chat
+    // opened, and the person stayed where they were. So the link is taken out
+    // of the intent before Flutter sees it and handed to Dart on
+    // `lifeos.quick_capture`, like the iPhone's bridge does (AppDelegate).
+    private var pendingQuickLink: String? = null
+    private var quickChannel: MethodChannel? = null
+
+    private fun takeQuickLink(intent: Intent?): String? {
+        if (intent?.action != HomeWidgetLaunchIntent.HOME_WIDGET_LAUNCH_ACTION) return null
+        val data = intent.data ?: return null
+        if (data.scheme != "lifeos" || data.host != "capture") return null
+        intent.data = null
+        return data.toString()
+    }
+
+    /** A running app: pushed to Dart; kept for `takeLaunchUrl` if Dart cannot take it now. */
+    private fun deliverQuickLink(link: String) {
+        val channel = quickChannel
+        if (channel == null) {
+            pendingQuickLink = link
+            return
+        }
+        channel.invokeMethod("open", link, object : MethodChannel.Result {
+            override fun success(result: Any?) {}
+            override fun error(code: String, message: String?, details: Any?) {
+                pendingQuickLink = link
+            }
+            override fun notImplemented() {
+                pendingQuickLink = link
+            }
+        })
+    }
+
     override fun onNewIntent(intent: Intent) {
+        val quickLink = takeQuickLink(intent) // before Flutter reads the intent
         super.onNewIntent(intent)
+        if (quickLink != null) {
+            deliverQuickLink(quickLink)
+            return
+        }
         val text = sharedTextFrom(intent) ?: return
         val channel = shareChannel
         if (channel != null) {
@@ -63,9 +104,11 @@ class MainActivity : FlutterFragmentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         dropReplayedLink(savedInstanceState) // Flutter adresi super içinde okur.
+        pendingQuickLink = takeQuickLink(intent) // L2-163: not a router page
         super.onCreate(savedInstanceState)
         pendingSharedText = sharedTextFrom(intent)
-        // YENİ-57 (karar): ekran görüntüsü engellenmez; güvenli pencere bayrağı yazılmaz.
+        // YENİ-57 (karar): ekran görüntüsü engellenmez; güvenli pencere bayrağı
+        // yalnız kod gösteren ekranlar açıkken konur (L2-125, lifeos.secure_window).
         // L2-027: son uygulamalar önizlemesi kilit kapalıyken de içerik göstermez.
         recentsPreview.onCreate()
     }
@@ -98,6 +141,18 @@ class MainActivity : FlutterFragmentActivity() {
         super.configureFlutterEngine(flutterEngine)
         // L2-165: quick intents from a Wear OS watch (start only after Dart's `owner`).
         wearBridge = WearIntentBridge(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
+        // L2-163: the Tell link that started the app or waited for Dart; once.
+        quickChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "lifeos.quick_capture").also { channel ->
+            channel.setMethodCallHandler { call, result ->
+                if (call.method == "takeLaunchUrl") {
+                    val link = pendingQuickLink
+                    pendingQuickLink = null
+                    result.success(link)
+                } else {
+                    result.notImplemented()
+                }
+            }
+        }
         shareChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "lifeos.share").also { channel ->
             channel.setMethodCallHandler { call, result ->
                 if (call.method == "takeInitial") {
@@ -109,6 +164,22 @@ class MainActivity : FlutterFragmentActivity() {
                 }
             }
         }
+        // L2-125: secure window only while a screen shows a recovery or
+        // pairing code (no picture in the recent apps, no screenshot); taken
+        // away when that screen closes. The rest of the app keeps screenshots.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "lifeos.secure_window")
+            .setMethodCallHandler { call, result ->
+                if (call.method != "set") {
+                    result.notImplemented()
+                    return@setMethodCallHandler
+                }
+                if (call.argument<Boolean>("on") == true) {
+                    window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                } else {
+                    window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                }
+                result.success(null)
+            }
         // L2-103: where the phone is, for the help lines of the crisis card:
         // the country of the mobile network (needs no permission) and the
         // time zone id. Read on each call; nothing is kept, logged or sent.
@@ -169,6 +240,8 @@ class MainActivity : FlutterFragmentActivity() {
     private var wearBridge: WearIntentBridge? = null
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
+        quickChannel?.setMethodCallHandler(null)
+        quickChannel = null
         wearBridge?.detach()
         wearBridge = null
         super.cleanUpFlutterEngine(flutterEngine)

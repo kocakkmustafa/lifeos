@@ -1,11 +1,11 @@
 import 'package:lifeos/core/localization/locale_preferences.dart';
 import 'package:lifeos/features/settings/appearance_preferences.dart';
+import 'package:lifeos/app/di/mcp_providers.dart';
 
 import 'dart:async';
 import 'dart:io' show Platform;
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
@@ -16,6 +16,7 @@ import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:lifeos/app/after_database_opens.dart';
 import 'package:lifeos/app/app.dart';
 import 'package:lifeos/app/router.dart' show router;
+import 'package:lifeos/features/chat/chat_entry.dart' show ChatEntryOrigin;
 import 'package:lifeos/features/chat/chat_launch.dart';
 import 'package:lifeos/app/private_data_boundary.dart';
 import 'package:lifeos/core/config/runtime_flags.dart';
@@ -37,6 +38,7 @@ import 'package:lifeos/app/di/health_integration_providers.dart';
 import 'package:lifeos/app/di/home_widget_providers.dart';
 import 'package:lifeos/app/di/smart_question_draft_wiring.dart';
 import 'package:lifeos/features/today/domain/quick_capture_launch.dart';
+import 'package:lifeos/app/quick_capture_binding.dart';
 import 'package:lifeos/app/watch_intent_binding.dart';
 import 'package:lifeos/app/assistant_intent_binding.dart';
 import 'package:lifeos/features/today/domain/shared_capture_inbox.dart';
@@ -238,6 +240,8 @@ Future<void> main() async {
     );
     StartupTracker.mark('T2: Composition root ready');
     container.read(privateDataErasureProvider);
+    // L2-168: keys of external connections that ended leave the device.
+    unawaited(dropEndedMcpKeysAtStart(container));
     // LIFE-155: sunucudaki rıza kaydı yerel karardan geride kaldıysa (geri
     // çekme gidemedi), o hesap oturum açınca eşitlenir. Bekleyen yoksa ağ
     // çağrısı yok.
@@ -263,10 +267,13 @@ Future<void> main() async {
       const GratitudeJournalStore().migrateAllDays().catchError((Object _) {}),
     );
     _listenQuickCapture(container);
-    bindWatchIntents(container, openChat: _openChat);
+    bindWatchIntents(
+      container,
+      openChat: () => _openChat(container, ChatEntryOrigin.watch),
+    );
     bindAssistantIntents(
       container,
-      openChat: _openChat,
+      openChat: () => _openChat(container, ChatEntryOrigin.assistant),
       openSearch: () => unawaited(router.push<void>('/search')),
       openSettings: () => unawaited(router.push<void>('/settings')),
     );
@@ -348,8 +355,9 @@ Future<void> _keepDataOutOfDeviceBackup() async {
 
 /// LIFE-UI-09c: paylaşım / "anlat" girişleri sohbeti açar (zaten açıksa
 /// yeniden itmez; sohbet sayfası sağlayıcıları kendisi tüketir).
-void _openChat() {
-  openChatForLaunch(router);
+/// L2-086: her dış yol kendi kökeniyle tek eyleme gider.
+void _openChat(ProviderContainer container, ChatEntryOrigin origin) {
+  openChatForLaunch(router, container: container, origin: origin);
 }
 
 /// LIFE-P1-04a — Android paylaşım menüsünden gelen metin/URL sohbet giriş
@@ -360,7 +368,7 @@ void _listenSharedCapture(ProviderContainer container) {
       attachSharedCapture(
         MethodChannelSharedCaptureBridge(),
         container.read(sharedCaptureInboxProvider.notifier),
-        onReceived: _openChat,
+        onReceived: () => _openChat(container, ChatEntryOrigin.share),
       ),
     );
   } catch (_) {
@@ -372,8 +380,17 @@ void _listenSharedCapture(ProviderContainer container) {
 /// (`lifeos://capture?voice=1`): sohbet açılır, mikrofon başlar; kendiliğinden
 /// kayıt yok.
 void _listenQuickCapture(ProviderContainer container) {
-  void handle(Uri? uri) =>
-      handleQuickCaptureLink(container, uri, openChat: _openChat);
+  // L2-086: the one way into the chat asks the microphone itself.
+  void handle(Uri? uri) => handleQuickCaptureLink(
+    container,
+    uri,
+    openEntry: (request) => openChatForLaunch(
+      router,
+      container: container,
+      origin: request.origin,
+      voice: request.voice,
+    ),
+  );
 
   try {
     unawaited(
@@ -387,18 +404,12 @@ void _listenQuickCapture(ProviderContainer container) {
     // Eklenti yoksa (masaüstü, test) hızlı kayıt bağlantısı yok sayılır.
   }
 
-  // iOS sahne yaşam döngüsü: bağlantıyı AppDelegate'teki köprü iletir
-  // (home_widget yalnız eski yolu dinliyor). Diğer platformlarda kanal yok.
-  if (!kIsWeb && defaultTargetPlatform == TargetPlatform.iOS) {
-    const channel = MethodChannel('lifeos.quick_capture');
-    Uri? parse(Object? raw) => raw is String ? Uri.tryParse(raw) : null;
-    channel.setMethodCallHandler((call) async {
-      if (call.method == 'open') handle(parse(call.arguments));
-    });
-    unawaited(
-      channel
-          .invokeMethod<String>('takeLaunchUrl')
-          .then((raw) => handle(parse(raw)), onError: (_) {}),
-    );
+  // L2-163: iPhone (AppDelegate bridge) and Android (MainActivity) take the
+  // Tell link out before Flutter's own link handling, which would give it to
+  // the router as a page and undo the chat; they hand it over on one channel.
+  if (!kIsWeb &&
+      (defaultTargetPlatform == TargetPlatform.iOS ||
+          defaultTargetPlatform == TargetPlatform.android)) {
+    bindQuickCaptureChannel(handle);
   }
 }

@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:lifeos/core/crypto/sync_envelope.dart';
 import 'package:lifeos/core/sync/encrypted_sync_repository.dart';
+import 'package:lifeos/core/sync/sync_record_format.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../support/encrypted_sync_server.dart';
@@ -32,7 +33,12 @@ void main() {
     );
   }
 
-  const payload = <String, dynamic>{'valueNum': 42.5, 'note': 'kahve'};
+  // A payload names its own record (L2-127: another id is refused).
+  const payload = <String, dynamic>{
+    'id': 'entry-1',
+    'valueNum': 42.5,
+    'note': 'kahve',
+  };
 
   group('EncryptedSyncRepository paged pulls', () {
     late SupabaseClient client;
@@ -50,7 +56,7 @@ void main() {
       DateTime? updatedAt,
       int keyVersion = 1,
     }) => EncryptedSyncRowCodec.toRow(
-      payload: <String, dynamic>{'valueNum': index},
+      payload: <String, dynamic>{'id': idAt(index), 'valueNum': index},
       key: key,
       context: ctx(
         id: idAt(index),
@@ -330,7 +336,13 @@ void main() {
                 return key;
               },
             ),
-            throwsA(isA<EncryptedSyncPageException>()),
+            throwsA(
+              isA<EncryptedSyncPageException>().having(
+                (e) => e.refusal,
+                'refusal (L2-127)',
+                SyncRefusal.notYours,
+              ),
+            ),
           );
           expect(keyLookups, 0);
           expect(requests, hasLength(1));

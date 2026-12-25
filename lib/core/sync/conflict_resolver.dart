@@ -42,6 +42,12 @@ String syncContentKey(TrackerEntry e) => syncContentKeyFromMap(e.toMap());
 /// The later version counts as a whole, so nothing after this key would catch
 /// such a collision.
 ///
+/// L2-127: the key starts with the number of fields that carry a value
+/// (zero-padded, so the text order is the number order). Of two versions with
+/// the same time and author the one with MORE such fields wins; only at an
+/// equal number does the JSON decide. A version that lost a field it could not
+/// read (an older app) therefore never wins over the version that has it.
+///
 /// The excluded fields are bookkeeping about the sync attempt, not the record:
 /// `updatedAtEpochMs` is the value being tied on, `deviceId` was already
 /// compared, and `createdAtEpochMs` is not user-visible — so two rows differing
@@ -52,7 +58,9 @@ String syncContentKeyFromMap(Map<String, dynamic> map) {
     for (final e in map.entries)
       if (!_bookkeeping.contains(e.key)) e.key: e.value,
   };
-  return jsonEncode(_canonical(filtered));
+  final filled = filtered.values.where((v) => v != null).length;
+  return '${filled.toString().padLeft(4, '0')}:'
+      '${jsonEncode(_canonical(filtered))}';
 }
 
 const _bookkeeping = {'updatedAtEpochMs', 'createdAtEpochMs', 'deviceId'};

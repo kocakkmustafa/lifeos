@@ -20,12 +20,14 @@ import 'package:lifeos/core/crypto/sync_envelope.dart';
 import 'package:lifeos/core/crypto/sync_key_service.dart';
 import 'package:lifeos/core/sync/encrypted_pull_place.dart';
 import 'package:lifeos/core/sync/encrypted_sync_flags.dart';
+import 'package:lifeos/core/sync/encrypted_sync_payloads.dart';
 import 'package:lifeos/core/sync/encrypted_sync_repository.dart';
 import 'package:lifeos/core/sync/plain_sync_pages.dart';
 import 'package:lifeos/core/sync/sync_offline_guard.dart';
 import 'package:lifeos/core/sync/sync_error_code.dart';
 import 'package:lifeos/core/sync/service_pause.dart';
 import 'package:lifeos/core/sync/sync_quota.dart';
+import 'package:lifeos/core/sync/sync_record_format.dart';
 import 'package:lifeos/core/sync/sync_resync.dart';
 import 'package:lifeos/core/sync/sync_run_root_steps.dart';
 import 'package:lifeos/data/repositories/tracker_sync_gate_writer.dart';
@@ -854,7 +856,7 @@ class SyncService {
           await lifetime.local(
             () => _applyRemoteEncryptedTracker(
               models.Tracker.fromMap(_withAuthor(record)),
-              record.meta.deviceId,
+              record,
               lifetime.checkCurrent,
             ),
           );
@@ -871,6 +873,7 @@ class SyncService {
               stats,
               lifetime.checkCurrent,
               pulledBefore: again || observed.pullGoesOn,
+              payload: record.payload,
             ),
           );
         case 'plan':
@@ -898,13 +901,13 @@ class SyncService {
 
   static Future<void> _applyRemoteEncryptedTracker(
     models.Tracker remote,
-    String remoteDeviceId,
+    DecryptedSyncRecord record,
     void Function() checkCurrent,
   ) => _pullTracker(
     remote.id,
-    remote.toMap(),
+    SyncRecordFormat.stored('tracker', remote.toMap(), record.payload),
     remote.updatedAtEpochMs,
-    remoteDeviceId,
+    record.meta.deviceId,
     checkCurrent,
   );
 
@@ -929,8 +932,8 @@ class SyncService {
           local['updatedAtEpochMs'] as int? ?? 0,
           remoteDeviceId,
           local['deviceId'] as String? ?? '',
-          localContent: local,
-          remoteContent: remote,
+          localContent: SyncRecordFormat.wireOf('tracker', local),
+          remoteContent: SyncRecordFormat.wireOf('tracker', remote),
         )) {
           return null;
         }
@@ -958,9 +961,11 @@ class SyncService {
     SyncConflictStats stats,
     void Function() checkCurrent, {
     bool pulledBefore = false,
+    Map<String, dynamic> payload = const {},
   }) async {
     if (remote.id.isEmpty) return;
     final now = DateTime.now().millisecondsSinceEpoch;
+    final pulled = SyncRecordFormat.stored('entry', remote.toMap(), payload);
     ResolutionResult? resolution;
     await TrackerSyncGateWriter.apply(
       TrackerSyncGateWriter.entries,
@@ -968,15 +973,15 @@ class SyncService {
       verify: checkCurrent,
       decide: (raw) {
         resolution = null;
-        if (raw == null) return remote.toMap();
+        if (raw == null) return pulled;
         final local = models.TrackerEntry.fromMap(raw);
         final remoteNewer = _isRemoteNewer(
           remoteUpdated,
           local.updatedAtEpochMs,
           remoteDeviceId,
           local.deviceId ?? '',
-          localContent: local.toMap(),
-          remoteContent: remote.toMap(),
+          localContent: SyncRecordFormat.wireOf('entry', raw),
+          remoteContent: SyncRecordFormat.wireOf('entry', pulled),
         );
         final synced =
             pulledBefore &&
@@ -985,7 +990,7 @@ class SyncService {
             ? local.updatedAtEpochMs
             : lastSync;
         if (!_shouldResolve(local, remote, synced)) {
-          return remoteNewer ? remote.toMap() : null;
+          return remoteNewer ? pulled : null;
         }
         final result = resolution = ConflictResolver().resolveEntry(
           local: local,
@@ -994,7 +999,8 @@ class SyncService {
           localDeviceId: localDeviceId,
           remoteDeleted: false,
         );
-        return result.merged.toMap()..['lastSyncedAtEpochMs'] = now;
+        return _withUnknownOfWinner(result.merged, local, remote, raw, payload)
+          ..['lastSyncedAtEpochMs'] = now;
       },
       then: () async {
         final result = resolution;
@@ -1003,6 +1009,25 @@ class SyncService {
         }
       },
     );
+  }
+
+  /// The whole winner with the unknown fields of the side it came from; when
+  /// both sides have its known content, those of the side with more fields.
+  static Map<String, dynamic> _withUnknownOfWinner(
+    models.TrackerEntry merged,
+    models.TrackerEntry local,
+    models.TrackerEntry remote,
+    Map<String, dynamic> raw,
+    Map<String, dynamic> payload,
+  ) {
+    final mine = SyncRecordFormat.carryUnknown(raw, merged.toMap());
+    final theirs = SyncRecordFormat.stored('entry', merged.toMap(), payload);
+    final key = syncContentKey(merged);
+    if (key != syncContentKey(local)) return theirs;
+    if (key != syncContentKey(remote)) return mine;
+    String wire(Map<String, dynamic> m) =>
+        syncContentKeyFromMap(SyncRecordFormat.wireOf('entry', m));
+    return wire(mine).compareTo(wire(theirs)) >= 0 ? mine : theirs;
   }
 
   @foundation.visibleForTesting
@@ -1035,7 +1060,11 @@ class SyncService {
       return;
     }
 
-    final remoteMap = remote.toMap();
+    final remoteMap = SyncRecordFormat.stored(
+      'plan',
+      remote.toMap(),
+      record.payload,
+    );
     if (HiveService.isPermanentlyErased(
       remote.id,
       trackerId: remote.trackerId,
@@ -1045,7 +1074,7 @@ class SyncService {
     final remoteVersion = EncryptedSyncVersion(
       updatedAt: record.meta.updatedAt,
       deviceId: record.meta.deviceId,
-      payload: remoteMap,
+      payload: SyncRecordFormat.wireOf('plan', remoteMap),
     );
     int against(Map<String, dynamic>? local, String timestampKey) =>
         _orderAgainst(remoteVersion, local, timestampKey);
@@ -1056,7 +1085,10 @@ class SyncService {
       verify: checkCurrent,
       // Aynı sürüm yeniden yazılmaz ama kalmış eski iz yine kalkar.
       decide: (local) {
-        final order = against(local, 'updatedAtEpochMs');
+        final order = against(
+          local == null ? null : SyncRecordFormat.wireOf('plan', local),
+          'updatedAtEpochMs',
+        );
         final mark = HiveService.readTombstone(id);
         if (order < 0 || against(mark, 'deletedAtEpochMs') <= 0) return null;
         return order == 0 ? local : remoteMap;
@@ -1082,7 +1114,7 @@ class SyncService {
     DecryptedSyncRecord record,
     void Function() checkCurrent,
   ) async {
-    final tombstone = _validatedRemoteTombstone(record);
+    final tombstone = encryptedTombstoneOf(record);
     if (tombstone == null) return;
     if (HiveService.isPermanentlyErased(record.meta.id)) return;
 
@@ -1095,7 +1127,7 @@ class SyncService {
         _orderAgainst(remoteVersion, local, timestampKey) > 0;
     final id = record.meta.id;
     await TrackerSyncGateWriter.delete(
-      _tombstonedBox(tombstone['entityType'] as String),
+      tombstonedBoxOf(tombstone['entityType'] as String),
       id,
       verify: checkCurrent,
       decide: (local) =>
@@ -1126,76 +1158,14 @@ class SyncService {
     return compareEncryptedSyncVersions(remote, current);
   }
 
-  static Map<String, dynamic>? _validatedRemoteTombstone(
-    DecryptedSyncRecord record,
-  ) {
-    if (record.meta.recordType != 'tombstone' || record.meta.id.isEmpty) {
-      return null;
-    }
-    final id = record.payload['id'];
-    final entityType = record.payload['entityType'];
-    final deletedAt = record.payload['deletedAtEpochMs'];
-    final deviceId = record.payload['deviceId'];
-    final metaDeletedAt = record.meta.deletedAt?.millisecondsSinceEpoch;
-    final metaUpdatedAt = record.meta.updatedAt.millisecondsSinceEpoch;
-    if (id != record.meta.id ||
-        entityType is! String ||
-        !_supportedTombstoneEntityTypes.contains(entityType) ||
-        deletedAt is! int ||
-        deletedAt != metaUpdatedAt ||
-        deletedAt != metaDeletedAt ||
-        deviceId != record.meta.deviceId) {
-      return null;
-    }
-    return <String, dynamic>{
-      'id': id,
-      'entityType': entityType,
-      'deletedAtEpochMs': deletedAt,
-      'deviceId': deviceId,
-    };
-  }
-
-  static const Set<String> _supportedTombstoneEntityTypes = <String>{
-    'tracker',
-    'category',
-    'entry',
-    'tracker_entry',
-    'category_entry',
-    'plan',
-    'tracker_plan',
-    'category_plan',
-  };
-
-  /// [entityType] = [_supportedTombstoneEntityTypes] üyesi.
-  static String _tombstonedBox(String entityType) => switch (entityType) {
-    'tracker' || 'category' => TrackerSyncGateWriter.trackers,
-    'plan' || 'tracker_plan' || 'category_plan' => TrackerSyncGateWriter.plans,
-    _ => TrackerSyncGateWriter.entries,
-  };
-
   /// LIFEOS-P0-02 encrypted push. Each record is read, compared and replaced
   /// only from the version that was read (L2-129): of two devices writing the
   /// same id one is stored, the other reads again. A losing version is not
   /// merged here; the next pull does that.
-  ///
-  /// Fixed 2026-08-19 (independent R2 review of ac98fb3, self-found gap):
-  /// `Tracker.toMap()` alone would leak `pinnedRank`/`targetValue`/
-  /// `targetDirection`/`aggregation` into the synced payload — the
-  /// plaintext path (`TrackerDto.toRow`) deliberately excludes exactly
-  /// these four, because `_applyRemoteTracker`/`_applyRemoteEncryptedTracker`
-  /// both treat them as LOCAL-ONLY (preserved from the existing local row
-  /// on every remote apply, never overwritten by what's pulled). Pushing
-  /// them here would let device A's pin/target silently override device
-  /// B's on B's next pull. Strips the same four fields TrackerDto.toRow
-  /// omits, keeping the encrypted and plaintext sync contracts aligned.
-  static Map<String, dynamic> _encryptedTrackerPayload(models.Tracker t) {
-    final map = t.toMap();
-    map.remove('pinnedRank');
-    map.remove('targetValue');
-    map.remove('targetDirection');
-    map.remove('aggregation');
-    return map;
-  }
+  /// The payload is [SyncRecordFormat.wireOf]: the four local tracker fields
+  /// stay on the device and the unknown fields of the stored record go along.
+  static Map<String, dynamic> _wire(String kind, Map<String, dynamic> raw) =>
+      SyncRecordFormat.wireOf(kind, raw);
 
   /// Diriltme korumasının kalıcı "tutulan kayıt" listesi (kimlik → tutulduğu
   /// andaki updatedAt). Hesap kapsamlı meta; bozuksa boş sayılır.
@@ -1274,15 +1244,14 @@ class SyncService {
     lifetime.checkCurrent();
     var cursor = EncryptedPushCursorState(maxAcceptedAtEpochMs: lastSync);
 
-    final trackers = HiveService.readTrackers()
-        .map(models.Tracker.fromMap)
-        .toList();
-    for (final t in trackers) {
+    final trackers = HiveService.readTrackers();
+    for (final raw in trackers) {
+      final t = models.Tracker.fromMap(raw);
       lifetime.checkCurrent();
       if (HiveService.isPermanentlyErased(t.id)) continue;
       if (hold(t.id, t.updatedAtEpochMs)) continue;
       final outcome = await repo.upsertRecord(
-        payload: _encryptedTrackerPayload(t),
+        payload: _wire('tracker', raw),
         key: key,
         context: SyncRecordContext(
           userId: userId,
@@ -1305,10 +1274,9 @@ class SyncService {
     }
 
     lifetime.checkCurrent();
-    final entries = HiveService.readTrackerEntries()
-        .map(models.TrackerEntry.fromMap)
-        .toList();
-    for (final e in entries) {
+    final entries = HiveService.readTrackerEntries();
+    for (final raw in entries) {
+      final e = models.TrackerEntry.fromMap(raw);
       lifetime.checkCurrent();
       if (HiveService.isPermanentlyErased(e.id, trackerId: e.trackerId)) {
         continue;
@@ -1322,7 +1290,7 @@ class SyncService {
         continue;
       }
       final outcome = await repo.upsertRecord(
-        payload: e.toMap(),
+        payload: _wire('entry', raw),
         key: key,
         context: SyncRecordContext(
           userId: userId,
@@ -1352,10 +1320,9 @@ class SyncService {
     }
 
     lifetime.checkCurrent();
-    final plans = HiveService.readTrackerPlans()
-        .map(models.TrackerPlan.fromMap)
-        .toList();
-    for (final plan in plans) {
+    final plans = HiveService.readTrackerPlans();
+    for (final raw in plans) {
+      final plan = models.TrackerPlan.fromMap(raw);
       lifetime.checkCurrent();
       if (HiveService.isPermanentlyErased(plan.id, trackerId: plan.trackerId)) {
         continue;
@@ -1364,7 +1331,7 @@ class SyncService {
         continue;
       }
       final outcome = await repo.upsertRecord(
-        payload: plan.toMap(),
+        payload: _wire('plan', raw),
         key: key,
         context: SyncRecordContext(
           userId: userId,
@@ -1398,7 +1365,7 @@ class SyncService {
       if (id is! String ||
           id.isEmpty ||
           entityType is! String ||
-          !_supportedTombstoneEntityTypes.contains(entityType) ||
+          !kSupportedTombstoneEntityTypes.contains(entityType) ||
           deletedAt is! int ||
           authorDeviceId is! String ||
           authorDeviceId.isEmpty) {

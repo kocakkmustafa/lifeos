@@ -59,6 +59,7 @@ Tabloda olmayan her test dosyası uzakta 1, yerelde 1 kez koşmalıdır.
 |---|---|
 | `test/goldens/degisimler_golden_test.dart` | macOS dışında (uzakta `goldens` işi koşar). |
 | `test/goldens/confirm_strip_golden_test.dart` | macOS dışında (uzakta `goldens` işi koşar). |
+| `test/goldens/legacy_backup_banner_golden_test.dart` | macOS dışında (uzakta `goldens` işi koşar). |
 | `test/core/database/encryption_test.dart` | Bir vaka macOS'ta: yalnız uzakta koşar, yerelde hiç. |
 | `supabase/functions/ai-gateway/secret_key_local_test.ts` | Yerel stack anahtarları verilmeden: kapıda uzakta da yerelde de atlanır. |
 | `supabase/functions/delete-account/supabase_secret_key_local_test.ts` | Aynı. |

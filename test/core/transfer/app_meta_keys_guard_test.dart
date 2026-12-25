@@ -187,6 +187,8 @@ void main() {
       'import_undo',
       // L2-085: rules learned from a correction.
       'correction_rules',
+      // L2-190: the meaning consent.
+      'meaning_consent',
     };
     expect(written.intersection(personal), isEmpty);
     // Şifreli kutunun anahtar kümesi bu listeyle birebir aynı.

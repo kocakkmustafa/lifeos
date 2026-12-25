@@ -350,7 +350,7 @@ extension _ChatPageView on _ChatPageState {
                     x.kind == CandidateKind.income
                 // Metindeki açık para birimi gösterilir (profil sembolü
                 // uydurulmaz); açık işaret yoksa profil sembolü.
-                ? '${_moneySymbol(x, symbol, profile)}${_ChatPageState._num(x.amount!)}'
+                ? '${_moneySymbol(x, symbol, profile)}${s.number(x.amount!)}'
                 : s.amount(x.amount!, x.unit),
           // Fiş kartının günü zaten notta yazar.
           if (x.date == null && c.askDay)
