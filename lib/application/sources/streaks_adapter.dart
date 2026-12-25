@@ -5,9 +5,12 @@
 /// ([parseStreaks]); a row the app filled in itself is counted `not_marked`,
 /// a day without a row gives nothing. Every mark is a record with its keyed
 /// id ([fileRowIds], owner key of the secure store), so a file read again is
-/// known and two equal marks of one day stay two. No kind writes a habit
-/// mark yet: every record is counted `no_target_yet`, never written. Read
-/// only; a broken, wrong or empty file changes nothing and says why.
+/// known and two equal marks of one day stay two. A done or skipped mark of
+/// a task the person matched to one of their routines ([loopHabitOption],
+/// the same key as a Loop habit) is that routine's day log (L2-159); a
+/// missed mark is counted `missed`, a task without a match `no_target_yet`,
+/// never guessed. Read only; a broken, wrong or empty file changes nothing
+/// and says why.
 library;
 
 import 'dart:convert';
@@ -16,7 +19,8 @@ import 'dart:typed_data';
 import 'package:lifeos/application/sources/bank_statement_adapter.dart'
     show BankStatementPorts;
 import 'package:lifeos/application/sources/file_adapters.dart'
-    show FileReadError, FileRowReject, kFileHabitCheck;
+    show FileReadError, FileRowReject, kFileHabitCheck, loopHabitOption;
+import 'package:lifeos/application/story/kinds/habit_check_kind.dart';
 import 'package:lifeos/domain/compute/import_parsers/streaks_parser.dart';
 import 'package:lifeos/domain/sources/source_adapter.dart';
 import 'package:lifeos/domain/sources/source_types.dart';
@@ -24,6 +28,9 @@ import 'package:lifeos/domain/story/story_kind.dart';
 import 'package:lifeos/domain/story/story_types.dart';
 
 const kStreaksSourceId = 'file:streaks';
+
+/// A missed mark: the person said the day was not done; no log is written.
+const kStreaksMissed = 'missed';
 
 class StreaksAdapter implements SourceAdapter {
   const StreaksAdapter({this.release = KindRelease.off, this.keys});
@@ -126,6 +133,7 @@ class StreaksAdapter implements SourceAdapter {
             if (e.taskId.isNotEmpty) 'task_id': e.taskId,
             if (e.quantity != null) 'quantity': e.quantity,
             if (e.timestamp.isNotEmpty) 'entry_timestamp': e.timestamp,
+            'routine': file.options[loopHabitOption(e.task)] ?? '',
           },
         ),
       );
@@ -142,12 +150,31 @@ class StreaksAdapter implements SourceAdapter {
     );
   }
 
-  /// No kind writes a habit mark yet (the routine or tracker kind).
+  /// A done or skipped mark of a task matched to a routine is that
+  /// routine's day log; a missed mark or an unmatched task gives none.
   @override
-  Proposal? toProposal(SourceRecord rec, List<StoryKind> kinds) => null;
+  Proposal? toProposal(SourceRecord rec, List<StoryKind> kinds) {
+    final routine = rec.fields['routine'];
+    final v = rec.value;
+    if (rec.type != kFileHabitCheck ||
+        routine is! String ||
+        routine.isEmpty ||
+        (v != StreaksMark.done && v != StreaksMark.skipped) ||
+        !kinds.any((k) => k.id == HabitCheckKind.kindId)) {
+      return null;
+    }
+    return HabitCheckProposal(
+      ref: rec.ref,
+      routineId: routine,
+      habit: '${rec.fields['habit'] ?? ''}',
+      day: rec.day,
+      skipped: v == StreaksMark.skipped,
+    );
+  }
 
   @override
-  String rejectReason(SourceRecord rec) => FileRowReject.noTarget;
+  String rejectReason(SourceRecord rec) =>
+      rec.value == StreaksMark.missed ? kStreaksMissed : FileRowReject.noTarget;
 }
 
 /// The text of a file that must be text; null for bytes that are not.

@@ -288,8 +288,9 @@ void main() {
       await db.close();
     });
 
-    test('no kind writes a habit mark yet: every mark counted no_target_yet, '
-        'none shown, nothing written', () async {
+    test('without a habit kind and a matched routine no mark is written: '
+        'done and skipped counted no_target_yet, a missed one missed, none '
+        'shown', () async {
       final b = await strip.read(
         kStreaksSourceId,
         SourceReadRequest(
@@ -304,8 +305,10 @@ void main() {
       expect(b.items, isEmpty);
       expect(
         b.rejects.where((r) => r.reason == FileRowReject.noTarget),
-        hasLength(3),
+        hasLength(2),
       );
+      // A missed mark is never a success: counted as missed (L2-159).
+      expect(b.rejects.where((r) => r.reason == kStreaksMissed), hasLength(1));
       expect(
         b.rejects.where((r) => r.reason == StreaksReject.notMarked),
         hasLength(2),

@@ -19,6 +19,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:lifeos/application/sources/source_file_import.dart';
 import 'package:lifeos/core/error/app_failure.dart';
 import 'package:lifeos/core/error/app_failure_from.dart';
 import 'package:lifeos/core/services/routine_repository.dart';
@@ -37,6 +38,7 @@ import 'package:lifeos/features/import/domain/import_file_guard.dart';
 import 'package:lifeos/features/import/domain/import_providers.dart';
 import 'package:lifeos/features/import/domain/pdf_statement_candidates.dart';
 import 'package:lifeos/features/import/domain/pdf_text_extraction.dart';
+import 'package:lifeos/features/import/presentation/source_import_flow.dart';
 import 'package:lifeos/features/today/widgets/day_summary_card.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
@@ -246,6 +248,14 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
 
     try {
       setState(() => _loading = true);
+      // L2-156: with the file sources of the strip on, a file of another
+      // app goes the one way in (preview, yes, one undo); the rest stays.
+      final importer = SourceFileImports.current;
+      if (importer != null && importer.available) {
+        final rest = await _offerSourceFlow(importer, file);
+        if (rest == null) return;
+        file = rest;
+      }
       if (file.name.toLowerCase().endsWith('.zip')) {
         // Size is checked from the file's LENGTH, before a single byte is
         // read. Doing it inside readArchiveTextEntries was too late: the file
@@ -284,9 +294,46 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
       if (mounted) setState(() => _failure = appFailureFrom(e, st));
     } finally {
       // İçerik bellekte; seçicinin kopyası artık gerekmez.
-      await AppTempFiles.deleteAfterUse(file.path);
+      await AppTempFiles.deleteAfterUse(file?.path);
       if (mounted) setState(() => _loading = false);
     }
+  }
+
+  /// L2-156 — hands a file of Daylio, Loop, Day One or Streaks to
+  /// [SourceImportFlow]. The bytes are read once and the picker's copy is
+  /// removed at once. Null when the flow took the file; else the file (from
+  /// memory) for this screen's own path (Fuelio, Drivvo, a PDF, a table, or
+  /// "none of these").
+  Future<XFile?> _offerSourceFlow(
+    SourceFileImport importer,
+    XFile picked,
+  ) async {
+    ImportFileGuard.checkFileSize(await picked.length());
+    final bytes = await picked.readAsBytes();
+    await AppTempFiles.deleteAfterUse(picked.path);
+    final rest = XFile.fromData(bytes, name: picked.name);
+    final guess = recogniseSourceFile(picked.name, bytes);
+    if (guess.guess == FileGuess.legacy) return rest;
+    if (!mounted) return null;
+    setState(() => _loading = false);
+    final handled = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (_) => SourceImportFlow(
+          importer: importer,
+          fileName: picked.name,
+          bytes: bytes,
+          guess: guess,
+          routines: () async => [
+            for (final r
+                in await ref.read(routineRepositoryProvider).listActive())
+              (id: r.id, name: r.name),
+          ],
+        ),
+      ),
+    );
+    if (handled ?? true) return null;
+    if (mounted) setState(() => _loading = true);
+    return rest;
   }
 
   /// LIFE-P1-01e — PDF: metin cihaz içinde çıkarılır (OCR yok), "tarih ...
