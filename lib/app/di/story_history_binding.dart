@@ -1,15 +1,18 @@
 /// L2-080 — gives the history of the story slice its real sources over the
 /// database passed to the write gate start: the journal lookup and the
-/// record readers by kind (the expense kind reads its finance movement).
+/// record readers by kind (the expense kind reads its finance movement, the
+/// measure kind its water or sleep day entry).
 /// Bound whatever the release switch says; the switch only decides whether
 /// the history is offered.
 library;
 
 import 'package:lifeos/application/story/kinds/expense_kind.dart';
+import 'package:lifeos/application/story/kinds/measure_kind.dart';
 import 'package:lifeos/application/story/story_history.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/repositories/write/finance_story_expense_store.dart';
 import 'package:lifeos/data/story/expense_record_reader.dart';
+import 'package:lifeos/data/story/measure_record_reader.dart';
 import 'package:lifeos/data/story/story_journal_lookup.dart';
 import 'package:lifeos/features/finance/providers/finance_planning_providers.dart';
 
@@ -22,6 +25,7 @@ void bindStoryHistory(AppDatabase db) {
       // The finance screens' default without a profile is USD (as the port).
       currency: () async => await planning.profileCurrency() ?? 'USD',
     ),
+    MeasureKind.kindId: MeasureRecordReader(),
   };
 }
 
