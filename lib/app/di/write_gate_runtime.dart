@@ -30,6 +30,7 @@ import 'package:lifeos/app/di/asset_story_binding.dart';
 import 'package:lifeos/app/di/expense_port_binding.dart';
 import 'package:lifeos/app/di/finance_budget_binding.dart';
 import 'package:lifeos/app/di/finance_goal_binding.dart';
+import 'package:lifeos/app/di/life_plan_binding.dart';
 import 'package:lifeos/app/di/finance_portfolio_binding.dart';
 import 'package:lifeos/app/di/finance_rule_binding.dart';
 import 'package:lifeos/app/di/finance_subscription_binding.dart';
@@ -113,6 +114,7 @@ class WriteGateRuntime {
     unbindFinanceRules();
     unbindFinanceBudget();
     unbindFinanceGoal();
+    unbindLifePlan();
     unbindFinanceSubscription();
     unbindFinancePortfolio();
   }
@@ -191,6 +193,7 @@ Future<WriteGateStartupResult?> startWriteGateRuntime(
   unbindFinanceRules();
   unbindFinanceBudget();
   unbindFinanceGoal();
+  unbindLifePlan();
   unbindFinanceSubscription();
   unbindFinancePortfolio();
   // YENİ-66b: kapı commit'i hesap değişimi bariyerini tutar. DB'ye bağlı
@@ -214,7 +217,10 @@ Future<WriteGateStartupResult?> startWriteGateRuntime(
     // their journal row. A kind registered twice throws here: no gate.
     JournaledWriters.current = DriftJournaledWriter(
       db,
-      families: writeFamilies(db, extra: financeRuleFamilies()),
+      families: writeFamilies(
+        db,
+        extra: [...financeRuleFamilies(), ...lifePlanFamilies(db)],
+      ),
       cipher: inverseCipherOf(rt.executor),
       planned: rt.executor,
       clock: clock,
@@ -235,6 +241,7 @@ Future<WriteGateStartupResult?> startWriteGateRuntime(
     bindFinanceRules(db); // L2-070: rules told in chat, with their preview
     bindFinanceBudget(db); // L2-071: budgets told in chat
     bindFinanceGoal(db); // L2-072: finance goals told in chat
+    bindLifePlan(db); // L2-084: plans told in chat, with their progress
     bindFinanceSubscription(db); // L2-073: subscriptions told in chat
     bindFinancePortfolio(db); // L2-079: holdings told in chat
     RecordErasureHook.pendingFilter = rt.journal.recordIdsInJournal;

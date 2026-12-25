@@ -8,7 +8,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/application/story/kinds/finance_goal_kind.dart';
 import 'package:lifeos/application/story/kinds/life_plan_kind.dart';
-import 'package:lifeos/application/story/kinds/life_plan_story_port.dart';
+import 'package:lifeos/data/story/life_plan_story_port.dart';
 import 'package:lifeos/application/story/kinds/plan_kind.dart';
 import 'package:lifeos/application/story/story_commit.dart';
 import 'package:lifeos/application/story/story_kinds.dart';

@@ -77,7 +77,7 @@ abstract interface class LifePlanStoryPort {
   Future<Map<String, num>> progressCount(String ownerRef);
 }
 
-/// The port the app binds when the kinds are turned on (release step).
+/// The port the app binds at start (`life_plan_binding.dart`).
 abstract final class LifePlanStoryPorts {
   static LifePlanStoryPort? current;
 }

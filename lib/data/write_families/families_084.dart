@@ -1,7 +1,6 @@
 /// L2-084 — the gate families of a life plan told in a story: the plan (one
 /// long-term goal row with its progress rows) and one progress row under a
-/// plan. Join the gate's families with the release step; until then only the
-/// strip's own gate in tests holds them.
+/// plan. The gate of the start holds them (`life_plan_binding.dart`).
 library;
 
 import 'package:drift/drift.dart';
