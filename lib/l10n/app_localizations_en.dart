@@ -17046,6 +17046,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get stripKindMeasure => 'Measurement';
 
   @override
+  String get stripKindPerson => 'Person';
+
+  @override
+  String get stripFieldPersonName => 'Name';
+
+  @override
+  String get stripFieldPersonCard => 'Which person?';
+
+  @override
+  String get stripPersonNew => 'A new person';
+
+  @override
   String get stripFieldAmount => 'Amount';
 
   @override

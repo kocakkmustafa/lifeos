@@ -16589,6 +16589,18 @@ class AppLocalizationsKo extends AppLocalizations {
   String get stripKindMeasure => '측정';
 
   @override
+  String get stripKindPerson => '사람';
+
+  @override
+  String get stripFieldPersonName => '이름';
+
+  @override
+  String get stripFieldPersonCard => '어느 사람인가요?';
+
+  @override
+  String get stripPersonNew => '새로운 사람';
+
+  @override
   String get stripFieldAmount => '금액';
 
   @override

@@ -17220,6 +17220,18 @@ class AppLocalizationsDe extends AppLocalizations {
   String get stripKindMeasure => 'Messwert';
 
   @override
+  String get stripKindPerson => 'Personenkarte';
+
+  @override
+  String get stripFieldPersonName => 'Genannt als';
+
+  @override
+  String get stripFieldPersonCard => 'Welche Person?';
+
+  @override
+  String get stripPersonNew => 'Eine neue Person';
+
+  @override
   String get stripFieldAmount => 'Betrag';
 
   @override

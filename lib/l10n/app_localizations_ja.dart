@@ -16527,6 +16527,18 @@ class AppLocalizationsJa extends AppLocalizations {
   String get stripKindMeasure => '測定';
 
   @override
+  String get stripKindPerson => '人物';
+
+  @override
+  String get stripFieldPersonName => '名前';
+
+  @override
+  String get stripFieldPersonCard => 'どの人ですか？';
+
+  @override
+  String get stripPersonNew => '新しい人';
+
+  @override
   String get stripFieldAmount => '金額';
 
   @override
