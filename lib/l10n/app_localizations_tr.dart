@@ -17560,7 +17560,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String crisisLinesCountry(String country) {
-    return 'Bu numaralar telefonda ayarlı ülke içindir ($country). Başka bir yerdeysen oradaki acil numarayı ara.';
+    return 'Bu numaralar, telefonun bulunduğu görünen ülke ($country) içindir (mobil ağa ya da saat dilimine göre). Başka bir yerdeysen oradaki acil numarayı ara.';
   }
 
   @override
@@ -18109,4 +18109,48 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get stripSourceFile => 'içe aktardığın bir dosya';
+
+  @override
+  String get searchWordOther => 'Diğer';
+
+  @override
+  String get searchWordAssetStock => 'Hisse';
+
+  @override
+  String get searchWordAssetCrypto => 'Kripto';
+
+  @override
+  String get searchWordAssetGold => 'Altın';
+
+  @override
+  String get searchWordAssetCash => 'Nakit';
+
+  @override
+  String get searchWordBiweekly => 'İki haftada bir';
+
+  @override
+  String get searchWordQuarterly => 'Üç ayda bir';
+
+  @override
+  String searchWordYears(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count yıl',
+      one: '1 yıl',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get searchWordPaused => 'Duraklatıldı';
+
+  @override
+  String get searchWordStopped => 'Bırakıldı';
+
+  @override
+  String get searchWordCompleted => 'Tamamlandı';
+
+  @override
+  String get searchWordStudy => 'Ders çalışma';
 }

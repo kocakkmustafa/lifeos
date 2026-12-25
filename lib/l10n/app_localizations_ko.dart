@@ -17147,7 +17147,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String crisisLinesCountry(String country) {
-    return '이 번호는 이 휴대전화에 설정된 국가($country)의 번호예요. 다른 곳에 있다면 그곳의 응급 번호로 전화하세요.';
+    return '이 번호는 이 휴대전화가 있는 것으로 보이는 국가($country)의 번호예요(모바일 네트워크 또는 시간대 기준). 다른 곳에 있다면 그곳의 응급 번호로 전화하세요.';
   }
 
   @override
@@ -17687,4 +17687,48 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get stripSourceFile => '가져온 파일';
+
+  @override
+  String get searchWordOther => '기타';
+
+  @override
+  String get searchWordAssetStock => '주식';
+
+  @override
+  String get searchWordAssetCrypto => '암호화폐';
+
+  @override
+  String get searchWordAssetGold => '금';
+
+  @override
+  String get searchWordAssetCash => '현금';
+
+  @override
+  String get searchWordBiweekly => '2주마다';
+
+  @override
+  String get searchWordQuarterly => '3개월마다';
+
+  @override
+  String searchWordYears(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count년',
+      one: '1년',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get searchWordPaused => '일시 중지됨';
+
+  @override
+  String get searchWordStopped => '중단됨';
+
+  @override
+  String get searchWordCompleted => '완료됨';
+
+  @override
+  String get searchWordStudy => '공부';
 }

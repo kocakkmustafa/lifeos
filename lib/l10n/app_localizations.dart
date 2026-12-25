@@ -30729,10 +30729,10 @@ abstract class AppLocalizations {
   /// **'Only your own records, added up. This is not a medical assessment.'**
   String get searchHealthNote;
 
-  /// Crisis card, above the help lines: the numbers follow the country set on the phone, which may not be where the person is; country is an ISO code.
+  /// Crisis card, above the help lines: the numbers follow the country where the phone seems to be (mobile network, else time zone), never its language; the person may be elsewhere; country is an ISO code.
   ///
   /// In en, this message translates to:
-  /// **'These numbers are for the country set on this phone ({country}). If you are somewhere else, call the local emergency number there.'**
+  /// **'These numbers are for the country where this phone seems to be ({country}), by its mobile network or time zone. If you are somewhere else, call the local emergency number there.'**
   String crisisLinesCountry(String country);
 
   /// Journal entry screen: button that opens reading the text of a photo.
@@ -31616,6 +31616,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'a file you imported'**
   String get stripSourceFile;
+
+  /// Search: a found record's value the app has no word for; shown instead of the stored id.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get searchWordOther;
+
+  /// Search: asset type stocks, in a found record.
+  ///
+  /// In en, this message translates to:
+  /// **'Stocks'**
+  String get searchWordAssetStock;
+
+  /// Search: asset type crypto, in a found record.
+  ///
+  /// In en, this message translates to:
+  /// **'Crypto'**
+  String get searchWordAssetCrypto;
+
+  /// Search: asset type gold, in a found record.
+  ///
+  /// In en, this message translates to:
+  /// **'Gold'**
+  String get searchWordAssetGold;
+
+  /// Search: asset type cash, in a found record.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash'**
+  String get searchWordAssetCash;
+
+  /// Search: a payment period of every two weeks, in a found record.
+  ///
+  /// In en, this message translates to:
+  /// **'Every two weeks'**
+  String get searchWordBiweekly;
+
+  /// Search: a payment period of every three months, in a found record.
+  ///
+  /// In en, this message translates to:
+  /// **'Every three months'**
+  String get searchWordQuarterly;
+
+  /// Search: horizon of a life plan in years, in a found record.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 year} other{{count} years}}'**
+  String searchWordYears(int count);
+
+  /// Search: status of a program, paused.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get searchWordPaused;
+
+  /// Search: status of a program the person stopped.
+  ///
+  /// In en, this message translates to:
+  /// **'Stopped'**
+  String get searchWordStopped;
+
+  /// Search: status of a program, completed.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get searchWordCompleted;
+
+  /// Search: the study minutes measure of a found record.
+  ///
+  /// In en, this message translates to:
+  /// **'Study'**
+  String get searchWordStudy;
 }
 
 class _AppLocalizationsDelegate

@@ -244,6 +244,8 @@ class HiveBoxTransferValidator implements TransferHiveValidator {
     'experiments',
     // L2-161: içe aktarma geri alma planları (kişinin kararı).
     'import_undo',
+    // L2-085: düzeltmeden öğrenilen kurallar (kişinin kararı).
+    'correction_rules',
     'e2eAuthUser',
     // Eski sürümlerin `schemaVersion` takma adı: bugün hiçbir kod yazmaz, yalnız
     // silme yolu (`_appMetaKeysSurvivingWipe`) varsa kopyalar. Bekçi taraması

@@ -76,6 +76,8 @@ class PersonalMetaBox {
     // L2-161: undo plans of import runs (journal ids, kinds, days; never a
     // value of a record).
     'import_undo',
+    // L2-085: rules the owner chose to learn from a correction.
+    'correction_rules',
   };
 
   /// Keys that belong to an account or the guest; the rest is of the device.
@@ -107,6 +109,7 @@ class PersonalMetaBox {
     // L2-224a: the personal experiment the owner started and agreed to.
     'experiments',
     'import_undo',
+    'correction_rules',
   };
 
   static final store = OwnedBox<dynamic>(

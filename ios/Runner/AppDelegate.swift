@@ -37,6 +37,9 @@ import WatchConnectivity
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "BackupExclusionBridge") {
       BackupExclusionBridge.register(with: registrar)
     }
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "DeviceCountryBridge") {
+      DeviceCountryBridge.register(with: registrar)
+    }
     PrivacyCover.installOnce()
     DeviceBackupExclusion.installOnce()
   }
@@ -764,5 +767,24 @@ private final class BackupExclusionBridge: NSObject, FlutterPlugin {
       (try? FileManager.default.destinationOfSymbolicLink(atPath: url.path)) == nil
     else { return nil }
     return url
+  }
+}
+
+/// L2-103 — where the phone is, for the help lines of the crisis card: the
+/// time zone id of the phone (iOS gives no network country). Read on each
+/// call; nothing is kept, logged or sent; no permission.
+private final class DeviceCountryBridge: NSObject, FlutterPlugin {
+  static func register(with registrar: FlutterPluginRegistrar) {
+    let channel = FlutterMethodChannel(
+      name: "lifeos.device.country", binaryMessenger: registrar.messenger())
+    registrar.addMethodCallDelegate(DeviceCountryBridge(), channel: channel)
+  }
+
+  func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
+    guard call.method == "where" else {
+      result(FlutterMethodNotImplemented)
+      return
+    }
+    result(["zone": TimeZone.autoupdatingCurrent.identifier])
   }
 }
