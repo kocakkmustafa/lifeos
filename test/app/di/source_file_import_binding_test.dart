@@ -146,7 +146,7 @@ void main() {
 
   /// The way in over the four file sources with their release on (the
   /// release switches stay off in the app), bound by the real binding.
-  SourceFileImport bindOn() {
+  SourceFileImport bindOn({StoryKinds? kinds}) {
     bindSourceFileImport(
       h.db,
       sources: Sources.forTest(const [
@@ -155,11 +155,13 @@ void main() {
         DayOneAdapter(release: KindRelease.on),
         StreaksAdapter(release: KindRelease.on),
       ]),
-      kinds: StoryKinds.forTest([
-        MeasureKind(),
-        HabitCheckKind(),
-        JournalEntryKind(),
-      ]),
+      kinds:
+          kinds ??
+          StoryKinds.forTest([
+            MeasureKind(),
+            HabitCheckKind(),
+            JournalEntryKind(),
+          ]),
       keys: _Keys(),
       zones: _Zones(),
       undoStore: MemoryRunUndoStore(),
@@ -188,6 +190,32 @@ void main() {
     // so the import screen keeps its own path.
     expect(bound!.available, isFalse);
     expect(bound.offered, isEmpty);
+  });
+
+  test('a source is offered only while the kind its records go to is bound '
+      '(both live lists: sources and kinds)', () {
+    expect(bindOn(kinds: StoryKinds.forTest(const [])).offered, isEmpty);
+    expect(bindOn(kinds: StoryKinds.forTest([HabitCheckKind()])).offered, [
+      kLoopSourceId,
+      kStreaksSourceId,
+    ]);
+    expect(
+      bindOn(
+        kinds: StoryKinds.forTest([MeasureKind(), JournalEntryKind()]),
+      ).offered,
+      [kDaylioSourceId, kDayOneSourceId],
+    );
+    // A measure kind that cannot check the day's mood takes no Daylio file.
+    final moods = MoodEntryPorts.current;
+    expect(moods, isNotNull);
+    MoodEntryPorts.current = null;
+    addTearDown(() => MoodEntryPorts.current = moods);
+    expect(
+      bindOn(
+        kinds: StoryKinds.forTest([MeasureKind(), JournalEntryKind()]),
+      ).offered,
+      [kDayOneSourceId],
+    );
   });
 
   test('Daylio: preview counts, save after yes, retry adds nothing, one undo '

@@ -130,21 +130,45 @@ void main() {
   });
 
   group('ids', () {
-    test('two equal marks of one day stay two; the same file read again has '
-        'the same ids; another owner has other ids', () async {
+    test('two marks of one task on one day are one record, the other '
+        'counted; the same file read again has the same ids; another owner '
+        'has other ids', () async {
       const twice =
           '${_head}20261205,2026-12-05T08:00:00.000Z,Water,completed_manually,1\n'
-          '20261205,2026-12-05T08:00:00.000Z,Water,completed_manually,1\n';
+          '20261205,2026-12-05T09:00:00.000Z,Water,completed_manually,1\n';
       final a = await readAs(twice);
       final ids = [for (final x in a.records) x.ref.externalId];
-      expect(ids, hasLength(2));
-      expect(ids.toSet(), hasLength(2));
+      expect(ids, hasLength(1));
+      expect([for (final x in a.rejects) x.reason], [kStreaksSameDay]);
       final again = await readAs(twice);
       expect([for (final x in again.records) x.ref.externalId], ids);
       final b = await readAs(twice, owner: 'owner-b');
       expect(
         {for (final x in b.records) x.ref.externalId}.intersection(ids.toSet()),
         isEmpty,
+      );
+    });
+
+    test('a skipped before a done of the same day: done is the record, the '
+        'skipped counted; missed never wins over skipped', () async {
+      const day =
+          '${_head}20261205,2026-12-05T08:00:00.000Z,Water,skipped_manually,0\n'
+          '20261205,2026-12-05T20:00:00.000Z,Water,completed_manually,1\n'
+          '20261206,2026-12-06T08:00:00.000Z,Water,missed_manually,0\n'
+          '20261206,2026-12-06T09:00:00.000Z,Water,skipped_manually,0\n'
+          '20261206,2026-12-06T09:00:00.000Z,Tea,missed_manually,0\n';
+      final r = await readAs(day);
+      expect(
+        [for (final x in r.records) (x.day, x.text, x.value)],
+        [
+          ('2026-12-05', 'Water', StreaksMark.done),
+          ('2026-12-06', 'Water', StreaksMark.skipped),
+          ('2026-12-06', 'Tea', StreaksMark.missed),
+        ],
+      );
+      expect(
+        [for (final x in r.rejects) (x.line, x.reason)],
+        [(2, kStreaksSameDay), (4, kStreaksSameDay)],
       );
     });
 

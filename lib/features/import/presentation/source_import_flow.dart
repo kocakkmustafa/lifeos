@@ -52,10 +52,14 @@ String sourceRejectText(AppLocalizations l10n, String reason) =>
       FileRowReject.earlierMoodOfDay => l10n.srcImportReasonEarlierMood,
       StreaksReject.notMarked => l10n.srcImportReasonNotMarked,
       kStreaksMissed => l10n.srcImportReasonMissed,
+      kStreaksSameDay => l10n.srcImportReasonSameDay,
       _ => l10n.srcImportReasonOther,
     };
 
 enum _Stage { ask, busy, questions, preview, saved, undone, failed }
+
+/// The failed stage after a save that stopped with an error.
+const kSaveStopped = 'save_stopped';
 
 class SourceImportFlow extends StatefulWidget {
   const SourceImportFlow({
@@ -91,6 +95,7 @@ class _SourceImportFlowState extends State<SourceImportFlow> {
   RunUndoReport? _undone;
   String? _error;
   bool _working = false;
+  bool _undoStopped = false;
 
   @override
   void initState() {
@@ -122,12 +127,17 @@ class _SourceImportFlowState extends State<SourceImportFlow> {
     });
     final bad = SourceFileImport.checkFile(_file());
     if (bad != null) return _fail(bad);
-    final q = await widget.importer.questions(id, _file());
-    if (!mounted) return;
-    if (q.habits.isNotEmpty) {
-      final r = await widget.routines();
+    final FileQuestions q;
+    try {
+      q = await widget.importer.questions(id, _file());
       if (!mounted) return;
-      _routines = r;
+      if (q.habits.isNotEmpty) {
+        final r = await widget.routines();
+        if (!mounted) return;
+        _routines = r;
+      }
+    } on Object {
+      return _fail(FileReadError.unreadable);
     }
     if (q.isEmpty) return _showPreview();
     setState(() {
@@ -146,7 +156,12 @@ class _SourceImportFlowState extends State<SourceImportFlow> {
 
   Future<void> _showPreview() async {
     setState(() => _stage = _Stage.busy);
-    final p = await widget.importer.preview(_source!, _file());
+    final FilePreview p;
+    try {
+      p = await widget.importer.preview(_source!, _file());
+    } on Object {
+      return _fail(FileReadError.unreadable);
+    }
     if (!mounted) return;
     if (p.error != null) return _fail(p.error!);
     setState(() {
@@ -159,26 +174,42 @@ class _SourceImportFlowState extends State<SourceImportFlow> {
     final p = _preview;
     if (p == null || _working) return;
     setState(() => _working = true);
-    final s = await widget.importer.save(p);
-    if (!mounted) return;
-    setState(() {
-      _working = false;
-      _saved = s;
-      _stage = _Stage.saved;
-    });
+    try {
+      final s = await widget.importer.save(p);
+      if (!mounted) return;
+      setState(() {
+        _saved = s;
+        _stage = _Stage.saved;
+      });
+    } on Object {
+      // Records saved before the error stay; opening the file again shows
+      // them as already there.
+      _fail(kSaveStopped);
+    } finally {
+      if (mounted) setState(() => _working = false);
+    }
   }
 
   Future<void> _undo() async {
     final s = _saved;
     if (s == null || _working) return;
-    setState(() => _working = true);
-    final r = await widget.importer.undo(s);
-    if (!mounted) return;
     setState(() {
-      _working = false;
-      _undone = r;
-      _stage = _Stage.undone;
+      _working = true;
+      _undoStopped = false;
     });
+    try {
+      final r = await widget.importer.undo(s);
+      if (!mounted) return;
+      setState(() {
+        _undone = r;
+        _stage = _Stage.undone;
+      });
+    } on Object {
+      // The plan of the run is kept: undo again carries it on.
+      if (mounted) setState(() => _undoStopped = true);
+    } finally {
+      if (mounted) setState(() => _working = false);
+    }
   }
 
   @override
@@ -364,7 +395,19 @@ class _SourceImportFlowState extends State<SourceImportFlow> {
           l10n.srcImportSaved(s.saved),
           key: const ValueKey('src-saved'),
         ),
-      if (!s.otherOwner)
+      if (s.notSaved > 0)
+        _text(
+          context,
+          l10n.srcImportNotSaved(s.notSaved),
+          key: const ValueKey('src-not-saved'),
+        ),
+      if (_undoStopped)
+        _text(
+          context,
+          l10n.srcImportUndoStopped,
+          key: const ValueKey('src-undo-stopped'),
+        ),
+      if (!s.otherOwner && s.saved > 0)
         LifeButton.ghost(
           key: const ValueKey('src-undo'),
           label: l10n.srcImportUndo,
@@ -382,13 +425,38 @@ class _SourceImportFlowState extends State<SourceImportFlow> {
   List<Widget> _undoneView(BuildContext context, AppLocalizations l10n) {
     final r = _undone;
     return [
-      _text(
-        context,
-        l10n.srcImportUndone(r?.undone ?? 0),
-        key: const ValueKey('src-undone'),
-      ),
+      if (r == null)
+        _text(
+          context,
+          l10n.srcImportNothingUndone,
+          key: const ValueKey('src-undone'),
+        )
+      else if (r.notOwner)
+        _text(
+          context,
+          l10n.srcImportUndoOtherOwner,
+          key: const ValueKey('src-undone'),
+        )
+      else
+        _text(
+          context,
+          l10n.srcImportUndone(r.undone),
+          key: const ValueKey('src-undone'),
+        ),
       if ((r?.keptChanged ?? 0) > 0)
         _text(context, l10n.srcImportKeptChanged(r!.keptChanged)),
+      if ((r?.open ?? 0) > 0) ...[
+        _text(
+          context,
+          l10n.srcImportUndoOpen(r!.open),
+          key: const ValueKey('src-undo-open'),
+        ),
+        LifeButton.ghost(
+          key: const ValueKey('src-undo-again'),
+          label: l10n.srcImportUndo,
+          onPressed: _working ? null : _undo,
+        ),
+      ],
       LifeButton.accent(
         key: const ValueKey('src-close'),
         label: l10n.close,
@@ -398,16 +466,20 @@ class _SourceImportFlowState extends State<SourceImportFlow> {
   }
 
   List<Widget> _failedView(BuildContext context, AppLocalizations l10n) => [
-    _text(
-      context,
-      _error == FileReadError.tooLarge
-          ? l10n.srcImportTooLarge
-          : l10n.srcImportFileError,
-      key: const ValueKey('src-failed'),
-    ),
+    _text(context, switch (_error) {
+      FileReadError.tooLarge => l10n.srcImportTooLarge,
+      kSaveStopped => l10n.srcImportSaveStopped,
+      _ => l10n.srcImportFileError,
+    }, key: const ValueKey('src-failed')),
     LifeButton.accent(
+      key: const ValueKey('src-close'),
       label: l10n.close,
-      onPressed: () => Navigator.of(context).pop(true),
+      // A file whose app the person named but that did not read as one goes
+      // on the import screen's own path; a stopped save never does (it
+      // would write twice).
+      onPressed: () => Navigator.of(
+        context,
+      ).pop(!(widget.guess.guess == FileGuess.ask && _error != kSaveStopped)),
     ),
   ];
 }

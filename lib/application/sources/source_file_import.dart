@@ -24,6 +24,11 @@ import 'package:lifeos/application/sources/import_run_undo.dart';
 import 'package:lifeos/application/sources/source_strip.dart';
 import 'package:lifeos/application/sources/sources.dart';
 import 'package:lifeos/application/sources/streaks_adapter.dart';
+import 'package:lifeos/application/story/kinds/habit_check_kind.dart';
+import 'package:lifeos/application/story/kinds/journal_entry_kind.dart';
+import 'package:lifeos/application/story/kinds/measure_kind.dart';
+import 'package:lifeos/domain/compute/import_parsers/import_parsers.dart'
+    show detectFormat;
 import 'package:lifeos/domain/compute/import_parsers/dayone_parser.dart'
     show DayOneReject;
 import 'package:lifeos/domain/sources/source_adapter.dart';
@@ -90,6 +95,15 @@ String? checkArchiveNames(Uint8List bytes) {
   // A broken archive may read as one without entries.
   if (archive.isEmpty) return FileReadError.unreadable;
   if (archive.length > kMaxArchiveNames) return FileReadError.tooLarge;
+  // The sizes the archive declares for its entries: above the guard's total
+  // the file is refused before an entry is unpacked.
+  var declared = 0;
+  for (final f in archive) {
+    declared += f.size;
+    if (declared > ImportFileGuard.maxTotalUncompressedBytes) {
+      return FileReadError.tooLarge;
+    }
+  }
   for (final f in archive) {
     final name = f.name.replaceAll('\\', '/');
     if (name.startsWith('/') || RegExp(r'^[A-Za-z]:').hasMatch(name)) {
@@ -132,20 +146,27 @@ RecognisedFile recogniseSourceFile(String name, Uint8List bytes) {
     }
     return ask;
   }
+  // A fuel log (Fuelio, Drivvo) goes on the import screen's own path, also
+  // when it is not UTF-8 (an older export in Latin-1).
+  bool legacyLog(String t) {
+    final f = detectFormat(t);
+    return f == 'fuelio' || f == 'drivvo';
+  }
+
   final String text;
   try {
     text = utf8.decode(bytes);
   } on FormatException {
-    return ask;
+    return legacyLog(latin1.decode(bytes))
+        ? const RecognisedFile(FileGuess.legacy)
+        : ask;
   }
-  final body = text.startsWith('﻿') ? text.substring(1) : text;
+  final body = text.startsWith('\uFEFF') ? text.substring(1) : text;
   final trimmed = body.trimLeft();
   if (trimmed.startsWith('{') && trimmed.contains('"entries"')) {
     return const RecognisedFile(FileGuess.source, kDayOneSourceId);
   }
-  if (body.contains('## Vehicle') || body.contains('## Log')) {
-    return const RecognisedFile(FileGuess.legacy);
-  }
+  if (legacyLog(body)) return const RecognisedFile(FileGuess.legacy);
   final first = body.split(RegExp(r'\r\n|\r|\n')).first.toLowerCase();
   final head = [for (final c in first.split(',')) c.trim().replaceAll('"', '')];
   if (head.contains('full_date') && head.contains('mood')) {
@@ -227,9 +248,24 @@ class FileSaved {
   /// Records written now (a retry writes none a second time).
   final int saved;
 
-  /// The account changed between the preview and the save: nothing written.
+  /// The account changed between the preview and the save and nothing was
+  /// written; when some were written before the change, [saved] tells them
+  /// and their undo stays.
   bool get otherOwner =>
-      batch.items.any((i) => i.note == StripNote.foreignOwner);
+      saved == 0 && batch.items.any((i) => i.note == StripNote.foreignOwner);
+
+  /// Items the save did not write (refused, failed, another account), each
+  /// with its note; duplicates of a retry are not among them.
+  int get notSaved => batch.items
+      .where(
+        (i) =>
+            i.state == StripItemState.failed ||
+            i.state == StripItemState.refused ||
+            (i.state == StripItemState.open &&
+                i.note != StripNote.none &&
+                i.note != StripNote.duplicate),
+      )
+      .length;
 }
 
 /// The way in, bound by `bindSourceFileImport` at the gate's start.
@@ -251,11 +287,28 @@ class SourceFileImport {
   /// The first day a file may name; the last is today ([_clock]).
   static final DateTime _from = DateTime(1970);
 
-  /// The sources this way in can read now (none while the switch is off).
+  /// The sources this way in can read now: none while the switch is off,
+  /// and only one whose records have a bound kind to go to (a Daylio mood
+  /// needs the measure kind with its mood check, a Loop or Streaks mark the
+  /// habit check, a Day One entry the journal entry).
   List<SourceId> get offered => [
     for (final id in kFileImportSources)
-      if (sources.byId(id) != null) id,
+      if (sources.byId(id) != null && _targetBound(id)) id,
   ];
+
+  bool _targetBound(SourceId id) {
+    final k = strip.kinds;
+    switch (id) {
+      case kDaylioSourceId:
+        final m = k.byId(MeasureKind.kindId);
+        return m is MeasureKind && m.checksDoubles(MeasureType.mood);
+      case kLoopSourceId || kStreaksSourceId:
+        return k.byId(HabitCheckKind.kindId) != null;
+      case kDayOneSourceId:
+        return k.byId(JournalEntryKind.kindId) != null;
+    }
+    return false;
+  }
 
   bool get available => offered.isNotEmpty;
 
@@ -342,18 +395,23 @@ class SourceFileImport {
   /// Saves every new record of [p] after the person's yes. A retry of the
   /// same preview writes nothing twice; another account writes nothing.
   Future<FileSaved> save(FilePreview p) async {
-    final before = p.batch.items
-        .where((i) => i.state == StripItemState.saved)
-        .length;
     final out = await strip.chooseAll(
       p.batch,
       ownerRefNow: _activeOwner(),
       now: _clock(),
     );
-    final after = out.items
-        .where((i) => i.state == StripItemState.saved)
-        .length;
-    return FileSaved(batch: out, saved: after - before);
+    // Only records written now: a duplicate the gate answered for a retry
+    // was written before.
+    var saved = 0;
+    for (var i = 0; i < out.items.length; i++) {
+      final now = out.items[i];
+      if (p.batch.items[i].state != StripItemState.saved &&
+          now.state == StripItemState.saved &&
+          now.note != StripNote.duplicate) {
+        saved++;
+      }
+    }
+    return FileSaved(batch: out, saved: saved);
   }
 
   /// One undo of everything [s] saved, as one run.

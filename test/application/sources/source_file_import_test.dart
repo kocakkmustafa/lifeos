@@ -136,4 +136,43 @@ void main() {
     final many = {for (var i = 0; i <= kMaxArchiveNames; i++) 'p/$i.jpeg': ''};
     expect(checkArchiveNames(_zip(many)), FileReadError.tooLarge);
   });
+
+  test('an archive whose entries declare more than the guard\'s total is '
+      'too large, before anything is unpacked', () {
+    final bytes = _zip({'Journal.json': '{}', 'a/b.json': '{}'});
+    expect(checkArchiveNames(bytes), isNull);
+    // Each central directory entry (PK 1 2) declares its unpacked size at
+    // offset 24: say 40 MB for both, 80 MB in all.
+    final d = ByteData.sublistView(bytes);
+    var patched = 0;
+    for (var i = 0; i + 28 < bytes.length; i++) {
+      if (d.getUint32(i, Endian.little) == 0x02014b50) {
+        d.setUint32(i + 24, 40 * 1024 * 1024, Endian.little);
+        patched++;
+      }
+    }
+    expect(patched, 2);
+    expect(checkArchiveNames(bytes), FileReadError.tooLarge);
+  });
+
+  test('a fuel log goes on the import screen\'s path, also as Drivvo and in '
+      'Latin-1; a file that is no UTF-8 and no log is asked', () {
+    expect(
+      r('drivvo.csv', _text('#Refuelling\nDate,Odometer\n')).guess,
+      FileGuess.legacy,
+    );
+    expect(
+      r(
+        'fuelio.csv',
+        Uint8List.fromList(
+          latin1.encode('"## Vehicle"\nCaf\u00e9,x\n## Log\n'),
+        ),
+      ).guess,
+      FileGuess.legacy,
+    );
+    expect(
+      r('x.csv', Uint8List.fromList(latin1.encode('Caf\u00e9,x\n'))).guess,
+      FileGuess.ask,
+    );
+  });
 }

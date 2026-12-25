@@ -5,7 +5,8 @@
 /// ([parseStreaks]); a row the app filled in itself is counted `not_marked`,
 /// a day without a row gives nothing. Every mark is a record with its keyed
 /// id ([fileRowIds], owner key of the secure store), so a file read again is
-/// known and two equal marks of one day stay two. A done or skipped mark of
+/// known. The marks of one task on one day are one record (done before
+/// skipped before missed), the others counted `same_day_mark`. A done or skipped mark of
 /// a task the person matched to one of their routines ([loopHabitOption],
 /// the same key as a Loop habit) is that routine's day log (L2-159); a
 /// missed mark is counted `missed`, a task without a match `no_target_yet`,
@@ -31,6 +32,17 @@ const kStreaksSourceId = 'file:streaks';
 
 /// A missed mark: the person said the day was not done; no log is written.
 const kStreaksMissed = 'missed';
+
+/// Another mark of the same task on the same day: a day has one log, so
+/// the marks of a day are one record (done before skipped before missed)
+/// and the others are counted with this reason.
+const kStreaksSameDay = 'same_day_mark';
+
+int _rank(String mark) => switch (mark) {
+  StreaksMark.done => 3,
+  StreaksMark.skipped => 2,
+  _ => 1,
+};
 
 class StreaksAdapter implements SourceAdapter {
   const StreaksAdapter({this.release = KindRelease.off, this.keys});
@@ -109,10 +121,28 @@ class StreaksAdapter implements SourceAdapter {
             ? SourceReject(x.line, FileRowReject.outsidePeriod)
             : SourceReject(x.line, x.reason, detail: x.detail),
     ];
+    // One mark per task and day: the strongest stays, the others are
+    // counted (a day has one log; done wins over skipped over missed).
+    final winner = <String, int>{};
+    for (var i = 0; i < parse.entries.length; i++) {
+      final e = parse.entries[i];
+      if (outside(e.day)) continue;
+      final k =
+          '${e.taskId.isEmpty ? 't:${e.task}' : 'i:${e.taskId}'}|${e.day}';
+      final w = winner[k];
+      if (w == null || _rank(e.mark) > _rank(parse.entries[w].mark)) {
+        winner[k] = i;
+      }
+    }
+    final kept = winner.values.toSet();
     for (var i = 0; i < parse.entries.length; i++) {
       final e = parse.entries[i];
       if (outside(e.day)) {
         rejects.add(SourceReject(e.line, FileRowReject.outsidePeriod));
+        continue;
+      }
+      if (!kept.contains(i)) {
+        rejects.add(SourceReject(e.line, kStreaksSameDay));
         continue;
       }
       records.add(
