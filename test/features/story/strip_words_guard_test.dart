@@ -11,7 +11,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/application/story/kinds/asset_kind.dart';
 import 'package:lifeos/application/story/kinds/body_kind.dart';
 import 'package:lifeos/application/story/kinds/budget_kind.dart';
-import 'package:lifeos/application/story/kinds/finance_rule_kind.dart';
 import 'package:lifeos/application/story/kinds/life_plan_kind.dart';
 import 'package:lifeos/application/story/kinds/meal_kind.dart';
 import 'package:lifeos/application/story/kinds/measure_kind.dart';
@@ -21,8 +20,6 @@ import 'package:lifeos/application/story/kinds/subscription_kind.dart';
 import 'package:lifeos/application/story/kinds/vitals_kind.dart';
 import 'package:lifeos/application/story/kinds/workout_kind.dart';
 import 'package:lifeos/application/story/story_kinds.dart';
-import 'package:lifeos/data/repositories/write/life_plan_story_writes.dart'
-    show lifePlanTypes;
 import 'package:lifeos/domain/story/story_duplicates.dart';
 import 'package:lifeos/domain/story/story_types.dart';
 import 'package:lifeos/features/story/strip_words.dart';
@@ -110,7 +107,6 @@ final _units = {
   MealKind.kcalUnit,
   MealKind.gramUnit,
   WorkoutKind.unit,
-  'min',
   'km',
   'percent',
   'gram',
