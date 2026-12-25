@@ -3,9 +3,7 @@
 // target writes nothing; the writer refuses another owner and an unbound
 // gate. Invented names only.
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/data/repositories/write/person_card_writes.dart';
-import 'package:lifeos/domain/write_gate/store_executor.dart';
 import 'package:lifeos/domain/write_gate/write_types.dart';
 
 import '../../../domain/write_gate/write_gate_test_support.dart';
