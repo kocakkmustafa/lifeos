@@ -7235,7 +7235,7 @@
   "searchWordBiweekly": "A cada duas semanas",
   "searchWordQuarterly": "A cada três meses",
   "searchWordYears": "{count, plural, =1{1 ano} other{{count} anos}}",
-  "searchWordPaused": "Em pausa",
+  "searchWordPaused": "Pausado",
   "searchWordStopped": "Abandonado",
   "searchWordCompleted": "Concluído",
   "searchWordStudy": "Estudo"

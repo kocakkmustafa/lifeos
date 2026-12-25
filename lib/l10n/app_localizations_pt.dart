@@ -17925,7 +17925,7 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get searchWordPaused => 'Em pausa';
+  String get searchWordPaused => 'Pausado';
 
   @override
   String get searchWordStopped => 'Abandonado';
