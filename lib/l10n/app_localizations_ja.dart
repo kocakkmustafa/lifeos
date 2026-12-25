@@ -19017,6 +19017,55 @@ class AppLocalizationsJa extends AppLocalizations {
   String get countryNameTR => 'トルコ';
 
   @override
+  String get healthReadTypes => '読み込む内容';
+
+  @override
+  String get healthTypeSleep => '睡眠';
+
+  @override
+  String get healthTypeWorkout => 'ワークアウト';
+
+  @override
+  String get healthTypeSteps => '歩数';
+
+  @override
+  String healthReadPeriod(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '過去$count日間',
+      one: '過去$count日間',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthReadSummary(String what, String period) {
+    return '読み込む内容：$what、$period。';
+  }
+
+  @override
+  String get healthReadNothing => '種類を1つ以上選んでください。';
+
+  @override
+  String get healthPausedNote => '一時停止中：「今すぐ読み込む」を選ぶまで何も読み込みません。';
+
+  @override
+  String get healthReadCancelled => '読み込みを取り消しました。何も保持していません。';
+
+  @override
+  String get healthForgetTitle => 'このソースを削除しますか？';
+
+  @override
+  String get healthForgetStays => '残るもの：すでに保存した記録。';
+
+  @override
+  String get healthForgetGoes => '消えるもの：接続、その印、種類と期間の選択、この画面で読み込んだが保存していないもの。';
+
+  @override
+  String get healthForgetSystem => 'システムで許可したアクセスは、システム設定でのみ取り消せます。';
+
+  @override
   String chatEntryFrom(String area) {
     return '$areaから';
   }
@@ -19280,4 +19329,134 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get syncKeysChanged =>
       'その間にアカウントまたはこのスマートフォンが変わりました。もう一度試す前に、確認し直してください。';
+
+  @override
+  String get healthReadNoneHere => 'このスマートフォンでは、これらの健康データの種類をどれも取得できません。';
+
+  @override
+  String get startSimpleIntro =>
+      'まずはチャットで今日のことを話してみましょう。アプリを使うほど、ここに表示される内容が増えます。';
+
+  @override
+  String startHiddenAreas(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'あと$countつの領域は、使い始めるとここに表示されます',
+      one: 'あと1つの領域は、使い始めるとここに表示されます',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get startShowFormer => 'すべてを表示するスタート画面にする';
+
+  @override
+  String get startShowSimple => 'シンプルなスタート画面にする';
+
+  @override
+  String get correctionValueGone => 'もう存在しない記録';
+
+  @override
+  String get ritualTitleMorning => 'あなたの朝';
+
+  @override
+  String get ritualTitleEvening => 'あなたの夜';
+
+  @override
+  String get ritualCardStart => '使っている分野ごとに一つ、短い質問をします。';
+
+  @override
+  String get ritualCardContinue => '前回の続きから始めましょう。';
+
+  @override
+  String get ritualQuestionSleep => 'よく眠れましたか？';
+
+  @override
+  String get ritualQuestionIntention => '今日いちばん大切なことは何ですか？';
+
+  @override
+  String get ritualQuestionMood => '今夜の気分はどうですか？';
+
+  @override
+  String get ritualQuestionSpend => '支出や支払いはありましたか？';
+
+  @override
+  String get ritualQuestionLearn => '学んだこと、学びたいことはありますか？';
+
+  @override
+  String get ritualQuestionDone => '今日は何を終えましたか？';
+
+  @override
+  String get ritualQuestionVehicle => '給油や点検など、乗り物のことで何かありますか？';
+
+  @override
+  String get ritualQuestionOpen => 'メモしておきたいことはありますか？';
+
+  @override
+  String ritualStep(int current, int total) {
+    return '質問 $current / $total';
+  }
+
+  @override
+  String get ritualAnswerHint => 'あなたの答え';
+
+  @override
+  String get ritualSend => '送信';
+
+  @override
+  String get ritualSkip => 'スキップ';
+
+  @override
+  String get ritualNotToday => '今日はやめておく';
+
+  @override
+  String get ritualDoneMorning => '今朝はここまでです。';
+
+  @override
+  String get ritualDoneEvening => '今夜はここまでです。';
+
+  @override
+  String get ritualNothingTaken => 'ここで保存するものはありません。いつでもチャットで話せます。';
+
+  @override
+  String get ritualSettled => '今は他に聞くことはありません。';
+
+  @override
+  String get ritualSkipped => 'わかりました。また次回に。';
+
+  @override
+  String get ritualIsOff => '朝と夜の質問はオフになっています。';
+
+  @override
+  String get ritualEnded => 'このひとときは少し前に開かれたため、もう答えを受け付けていません。';
+
+  @override
+  String get ritualOtherAccount => '今は別のアカウントでサインインしているため、ここでは何も保存されません。';
+
+  @override
+  String ritualDayNote(String day) {
+    return 'これらの答えは $day に記録されます。';
+  }
+
+  @override
+  String get ritualTurnOff => 'オフにする';
+
+  @override
+  String get ritualTurnOn => 'オンにする';
+
+  @override
+  String get ritualOffSaid => '朝と夜の質問をオフにしました。設定からオンに戻せます。';
+
+  @override
+  String get ritualChoiceNotKept => 'その選択を保存できませんでした。もう一度お試しください。';
+
+  @override
+  String get ritualBackToToday => '今日に戻る';
+
+  @override
+  String get ritualSettingsTitle => '朝と夜の質問';
+
+  @override
+  String get ritualSettingsSub => '朝と夜に今日の画面でいくつか短い質問をします。スキップはいつでも大丈夫です。';
 }

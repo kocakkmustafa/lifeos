@@ -22,7 +22,7 @@ import 'package:lifeos/shared/design/life_kit.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 import 'package:lifeos/shared/widgets/story_history_screen.dart'
     show storyHistoryNow;
-import 'package:lifeos/shared/widgets/story_history_values.dart';
+import 'package:lifeos/shared/widgets/correction_value_words.dart';
 
 /// Learning from a correction on screen: the question, the preview, the rules
 /// list and the strip's use of the rules. Off until it is proved on a device.
@@ -39,17 +39,25 @@ bool get correctionLearningOn =>
 bool _same(Object? a, Object? b) =>
     a is num && b is num ? a.toDouble() == b.toDouble() : a == b;
 
-/// A value as the history card shows it ([field]'s spec decides the form).
-String _shown(BuildContext context, SourcedField? field, Object? value) {
-  final s = AppLocalizations.of(context)!;
-  if (field == null || value == null) return s.storyHistoryValueOther;
-  return historyValueText(
-        SourcedField(key: field.key, spec: field.spec, value: value),
-        s: s,
-        locale: Localizations.localeOf(context).toString(),
-      ) ??
-      s.storyHistoryValueOther;
-}
+/// The words of [value] for [field] of [kindId] of [owner] (null = none:
+/// no rule is offered for it).
+Future<String?> _valueWords(
+  AppLocalizations s,
+  String locale,
+  String owner,
+  String kindId,
+  String field,
+  Object? value, {
+  FieldSpec? spec,
+}) => ruleValueWords(
+  s: s,
+  locale: locale,
+  ownerRef: owner,
+  kindId: kindId,
+  field: field,
+  value: value,
+  spec: spec,
+);
 
 /// Asked by the history card right after its correction of [before]: when
 /// the correction was written (the record has a newer journal entry) and a
@@ -64,6 +72,8 @@ Future<void> askCorrectionLearning(
   CorrectionLearning? learning,
 }) async {
   if (!correctionLearningOn || !context.mounted) return;
+  final s = AppLocalizations.of(context)!;
+  final locale = Localizations.localeOf(context).toString();
   final owner = activeOwner();
   if (owner != before.ownerRef) return;
   final l =
@@ -79,12 +89,34 @@ Future<void> askCorrectionLearning(
     if (value == null) continue;
     if (_same(before.proposal?.field(f.key)?.value, value)) continue;
     if (await l.offer(after, f.key) != CorrectionLearnStatus.learned) continue;
+    // Both values in words, or no question: the person must see what changes.
+    final old = before.proposal?.field(f.key);
+    final from = await _valueWords(
+      s,
+      locale,
+      owner,
+      after.kindId,
+      f.key,
+      old?.value,
+      spec: old?.spec,
+    );
+    final to = await _valueWords(
+      s,
+      locale,
+      owner,
+      after.kindId,
+      f.key,
+      value,
+      spec: f.spec,
+    );
+    if (from == null || to == null) continue;
     if (!context.mounted) return;
     final choice = await showModalBottomSheet<CorrectionChoice>(
       context: context,
       builder: (ctx) => _Question(
         words: CorrectionLearning.wordsOf(after).trim(),
-        value: _shown(ctx, f, value),
+        from: from,
+        value: to,
       ),
     );
     if (choice != CorrectionChoice.always || !context.mounted) continue;
@@ -104,8 +136,13 @@ Future<void> askCorrectionLearning(
 }
 
 class _Question extends StatelessWidget {
-  const _Question({required this.words, required this.value});
+  const _Question({
+    required this.words,
+    required this.from,
+    required this.value,
+  });
   final String words;
+  final String from;
   final String value;
 
   @override
@@ -122,6 +159,12 @@ class _Question extends StatelessWidget {
               s.correctionLearnAsk(words, value),
               key: const Key('correction_learn_ask'),
               style: LifeType.body(context),
+            ),
+            const SizedBox(height: LifeTokens.space2),
+            Text(
+              s.correctionLearnNowNew(from, value),
+              key: const Key('correction_learn_values'),
+              style: LifeType.caption(context),
             ),
             const SizedBox(height: LifeTokens.space3),
             TextButton(
@@ -168,7 +211,10 @@ class CorrectionPreviewScreen extends StatefulWidget {
 }
 
 class _CorrectionPreviewScreenState extends State<CorrectionPreviewScreen> {
-  late Future<CorrectionPreview?> _preview;
+  late Future<_Shown> _preview;
+  late AppLocalizations _s;
+  late String _locale;
+  bool _started = false;
   final Set<String> _dropped = {};
   bool _busy = false;
 
@@ -204,17 +250,54 @@ class _CorrectionPreviewScreenState extends State<CorrectionPreviewScreen> {
   }
 
   @override
-  void initState() {
-    super.initState();
-    _preview = _read();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _s = AppLocalizations.of(context)!;
+    _locale = Localizations.localeOf(context).toString();
+    if (!_started) {
+      _started = true;
+      _preview = _read();
+    }
   }
 
-  Future<CorrectionPreview?> _read() => widget.learning.preview(
-    widget.record,
-    widget.field,
-    widget.value,
-    words: {..._words},
-  );
+  /// The preview and the words of every value in it: each record's old
+  /// value by its own field, the new one by the corrected record's field.
+  Future<_Shown> _read() async {
+    final p = await widget.learning.preview(
+      widget.record,
+      widget.field,
+      widget.value,
+      words: {..._words},
+    );
+    if (p == null) return const _Shown(null);
+    final owner = widget.record.ownerRef;
+    final kind = widget.record.kindId;
+    final spec = widget.record.proposal?.field(widget.field)?.spec;
+    Future<String> w(Object? v, FieldSpec? sp) async =>
+        await _valueWords(
+          _s,
+          _locale,
+          owner,
+          kind,
+          widget.field,
+          v,
+          spec: sp,
+        ) ??
+        _s.stripValueUnreadable;
+    final rows = <String, (String, String)>{};
+    for (final row in p.rows) {
+      rows[row.record.recordId] = (
+        await w(row.from, row.record.proposal?.field(widget.field)?.spec),
+        await w(row.to, spec),
+      );
+    }
+    final c = p.conflict;
+    return _Shown(
+      p,
+      rows: rows,
+      conflict: c == null ? null : await w(c.value, spec),
+    );
+  }
 
   void _tell(String text) {
     ScaffoldMessenger.of(context)
@@ -281,14 +364,15 @@ class _CorrectionPreviewScreenState extends State<CorrectionPreviewScreen> {
     return LifeScreenScaffold(
       title: s.correctionLearnPreviewTitle,
       showBack: true,
-      child: FutureBuilder<CorrectionPreview?>(
+      child: FutureBuilder<_Shown>(
         future: _preview,
         builder: (context, snap) {
           if (snap.connectionState != ConnectionState.done) {
             return const Center(child: CircularProgressIndicator());
           }
-          final p = snap.data;
-          if (p == null) {
+          final shown = snap.data;
+          final p = shown?.preview;
+          if (shown == null || p == null) {
             return Padding(
               padding: const EdgeInsets.all(LifeTokens.space4),
               child: Text(
@@ -298,7 +382,6 @@ class _CorrectionPreviewScreenState extends State<CorrectionPreviewScreen> {
               ),
             );
           }
-          final spec = widget.record.proposal?.field(widget.field);
           final conflict = p.conflict;
           return ListView(
             padding: const EdgeInsets.all(LifeTokens.space4),
@@ -311,7 +394,7 @@ class _CorrectionPreviewScreenState extends State<CorrectionPreviewScreen> {
                     children: [
                       Text(
                         s.correctionLearnConflict(
-                          _shown(context, spec, conflict.value),
+                          shown.conflict ?? s.stripValueUnreadable,
                         ),
                         style: LifeType.body(context),
                       ),
@@ -367,8 +450,10 @@ class _CorrectionPreviewScreenState extends State<CorrectionPreviewScreen> {
                     ),
                     subtitle: Text(
                       s.correctionLearnNowNew(
-                        _shown(context, spec, row.from),
-                        _shown(context, spec, row.to),
+                        shown.rows[row.record.recordId]?.$1 ??
+                            s.stripValueUnreadable,
+                        shown.rows[row.record.recordId]?.$2 ??
+                            s.stripValueUnreadable,
                       ),
                       style: LifeType.caption(context),
                     ),
@@ -387,6 +472,16 @@ class _CorrectionPreviewScreenState extends State<CorrectionPreviewScreen> {
       ),
     );
   }
+}
+
+/// A preview with the words of its values (null preview = none offered).
+class _Shown {
+  const _Shown(this.preview, {this.rows = const {}, this.conflict});
+  final CorrectionPreview? preview;
+
+  /// Record id -> (value now, new value) in words.
+  final Map<String, (String, String)> rows;
+  final String? conflict;
 }
 
 /// The way in from Settings > memory; nothing while the switch is off or the
@@ -452,17 +547,39 @@ class CorrectionRulesScreen extends StatefulWidget {
 }
 
 class _CorrectionRulesScreenState extends State<CorrectionRulesScreen> {
-  late Future<List<CorrectionRule>> _rules;
+  late Future<List<(CorrectionRule, String)>> _rules;
+  late AppLocalizations _s;
+  late String _locale;
+  bool _started = false;
   bool _busy = false;
 
   @override
-  void initState() {
-    super.initState();
-    _rules = widget.learning.rules(widget.activeOwner());
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _s = AppLocalizations.of(context)!;
+    _locale = Localizations.localeOf(context).toString();
+    if (!_started) {
+      _started = true;
+      _rules = _read();
+    }
+  }
+
+  /// The owner's rules, each with its value in words: a choice by its
+  /// label, a link by the name its record has now (gone: a plain sentence).
+  Future<List<(CorrectionRule, String)>> _read() async {
+    final owner = widget.activeOwner();
+    return [
+      for (final r in await widget.learning.rules(owner))
+        (
+          r,
+          await _valueWords(_s, _locale, owner, r.kindId, r.field, r.value) ??
+              _s.stripValueUnreadable,
+        ),
+    ];
   }
 
   void _reload() {
-    final next = widget.learning.rules(widget.activeOwner());
+    final next = _read();
     setState(() {
       _rules = next;
     });
@@ -569,39 +686,19 @@ class _CorrectionRulesScreenState extends State<CorrectionRulesScreen> {
     });
   }
 
-  /// The rule's value in the form its kind's field takes.
-  String _value(BuildContext context, CorrectionRule r) {
-    final s = AppLocalizations.of(context)!;
-    final locale = Localizations.localeOf(context).toString();
-    final v = r.value;
-    final FieldSpec spec = switch (v) {
-      Money() => const MoneySpec(),
-      Quantity(:final unit) => QuantitySpec([unit]),
-      _ => const TextSpec(),
-    };
-    final text = spec is TextSpec
-        ? null
-        : historyValueText(
-            SourcedField(key: r.field, spec: spec, value: v),
-            s: s,
-            locale: locale,
-          );
-    return text ?? (v is String || v is num ? '$v' : s.storyHistoryValueOther);
-  }
-
   @override
   Widget build(BuildContext context) {
     final s = AppLocalizations.of(context)!;
     return LifeScreenScaffold(
       title: s.correctionRulesTitle,
       showBack: true,
-      child: FutureBuilder<List<CorrectionRule>>(
+      child: FutureBuilder<List<(CorrectionRule, String)>>(
         future: _rules,
         builder: (context, snap) {
           if (snap.connectionState != ConnectionState.done) {
             return const Center(child: CircularProgressIndicator());
           }
-          final list = snap.data ?? const <CorrectionRule>[];
+          final list = snap.data ?? const <(CorrectionRule, String)>[];
           if (list.isEmpty) {
             return Padding(
               padding: const EdgeInsets.all(LifeTokens.space4),
@@ -615,7 +712,7 @@ class _CorrectionRulesScreenState extends State<CorrectionRulesScreen> {
           return ListView(
             padding: const EdgeInsets.all(LifeTokens.space4),
             children: [
-              for (final r in list)
+              for (final (r, value) in list)
                 Padding(
                   padding: const EdgeInsets.only(bottom: LifeTokens.space3),
                   child: LifeCard(
@@ -626,7 +723,7 @@ class _CorrectionRulesScreenState extends State<CorrectionRulesScreen> {
                         Text(
                           s.correctionRulesRule(
                             (r.words.toList()..sort()).join(' '),
-                            _value(context, r),
+                            value,
                           ),
                           style: LifeType.body(context),
                         ),

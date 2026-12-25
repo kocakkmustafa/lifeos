@@ -294,6 +294,7 @@ const List<String> _kDecisionMetaNames = [
   'experiments',
   'correction_rules',
   'meaning_consent',
+  'ritual_days',
 ];
 const List<LegacyKindEntry> _kDecisionMetaEntries = [
   LegacyKindEntry.protect(
@@ -326,4 +327,16 @@ const List<LegacyKindEntry> _kDecisionMetaEntries = [
         'decision of the person',
     _scope,
   ),
+  LegacyKindEntry.protect(
+    _s,
+    'ritual_days',
+    'which ritual slots (morning, evening) the person started, finished or '
+        'skipped and which questions were asked on each of the last 14 dates, '
+        'and the person\'s choice to switch the ritual off; never a word of an '
+        'answer',
+    _scope,
+  ),
+  // L2-088: which start screen `/home` shows first (a device setting of the
+  // screen, no record; nothing stored means the former start screen).
+  LegacyKindEntry.exempt(_s, 'start.screen', 'screen preference'),
 ];
