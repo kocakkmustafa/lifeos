@@ -6,6 +6,7 @@
 // joined by itself; another owner is refused and reads nothing; with
 // relationships not answered or learning off nothing is offered. Invented
 // names and words only.
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:lifeos/app/di/write_gate_runtime.dart';
@@ -25,6 +26,7 @@ import 'package:lifeos/domain/write_gate/store_executor.dart';
 import 'package:lifeos/domain/write_gate/write_types.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/features/brain/data/people_store.dart';
+import 'package:lifeos/features/brain/domain/person_card.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'story_binding_harness.dart';
@@ -115,6 +117,33 @@ void main() {
       final undone = await c.undo(saved, ownerRefNow: a);
       expect(undone.state, StripItemState.undone);
       expect(names(), isEmpty);
+    });
+
+    test('the people screen is told: a card made through the gate shows, '
+        'its undo takes it away', () async {
+      final box = ProviderContainer();
+      addTearDown(box.dispose);
+      final seen = <List<String>>[];
+      box.listen<List<PersonCard>>(
+        personCardsProvider,
+        (_, next) => seen.add([for (final c in next) c.name]),
+        fireImmediately: true,
+      );
+      expect(seen.last, isEmpty);
+      final c = h.commit(kinds);
+      final saved = await c.choose(
+        await item("Ayşe'yle kahve içtim"),
+        ownerRefNow: a,
+        now: h.now,
+      );
+      expect(saved.state, StripItemState.saved, reason: '${saved.note}');
+      await Future<void>.delayed(Duration.zero);
+      box.read(personCardsProvider);
+      expect(seen.last, ['Ayşe']);
+      await c.undo(saved, ownerRefNow: a);
+      await Future<void>.delayed(Duration.zero);
+      box.read(personCardsProvider);
+      expect(seen.last, isEmpty);
     });
 
     test('the same words told again in another input: the card of the first '

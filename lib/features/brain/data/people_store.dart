@@ -205,9 +205,15 @@ final personCardsProvider = Provider<List<PersonCard>>((ref) {
   ref.watch(peopleRevisionProvider);
   // L2-083: the cards belong to one owner; an account change reads again,
   // so the previous owner's cards never stay on screen.
+  // A change through the write gate (a person told in a story, its undo)
+  // reads again too.
   void onScopeChange() => ref.invalidateSelf();
   ScopeService.changes.addListener(onScopeChange);
-  ref.onDispose(() => ScopeService.changes.removeListener(onScopeChange));
+  PeopleCardKeys.changes.addListener(onScopeChange);
+  ref.onDispose(() {
+    ScopeService.changes.removeListener(onScopeChange);
+    PeopleCardKeys.changes.removeListener(onScopeChange);
+  });
   return ref.watch(peopleStoreProvider).list();
 });
 

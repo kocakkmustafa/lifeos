@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:hive_ce/hive.dart';
 
 import 'package:lifeos/core/services/scope_service.dart';
@@ -285,9 +286,18 @@ abstract final class PeopleCardKeys {
   /// move): no write is built on a list another one is replacing.
   static Future<T> serial<T>(Future<T> Function() change) {
     final result = _tail.then((_) => change());
-    _tail = result.then<void>((_) {}, onError: (Object _) {});
+    _tail = result
+        .then<void>((_) {}, onError: (Object _) {})
+        .whenComplete(() => _changes.value++);
     return result;
   }
+
+  static final _changes = ValueNotifier<int>(0);
+
+  /// Told after every change in the queue ([serial]): a gate write, its
+  /// undo, a change on the people screen, the guest move. The list on
+  /// screen reads again.
+  static Listenable get changes => _changes;
 
   /// Erases the cards of [scope] and the bare cards when [scope] owns them;
   /// other owners' cards stay.
