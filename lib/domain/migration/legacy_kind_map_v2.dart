@@ -294,6 +294,7 @@ const List<String> _kDecisionMetaNames = [
   'experiments',
   'correction_rules',
   'meaning_consent',
+  'ritual_days',
 ];
 const List<LegacyKindEntry> _kDecisionMetaEntries = [
   LegacyKindEntry.protect(
@@ -324,6 +325,15 @@ const List<LegacyKindEntry> _kDecisionMetaEntries = [
     'whether the person consented to send the texts the search may read to '
         'an outside meaning service (text version, yes or no, time); a '
         'decision of the person',
+    _scope,
+  ),
+  LegacyKindEntry.protect(
+    _s,
+    'ritual_days',
+    'which ritual slots (morning, evening) the person started, finished or '
+        'skipped and which questions were asked on each of the last 14 dates, '
+        'and the person\'s choice to switch the ritual off; never a word of an '
+        'answer',
     _scope,
   ),
 ];

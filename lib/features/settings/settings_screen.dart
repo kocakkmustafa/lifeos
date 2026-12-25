@@ -40,6 +40,8 @@ import 'package:lifeos/features/settings/appearance_preferences.dart';
 import 'package:lifeos/app/di/ai_gateway_providers.dart';
 import 'package:lifeos/app/di/app_lock_providers.dart';
 import 'package:lifeos/core/security/app_lock.dart';
+import 'package:lifeos/features/ritual/ritual_providers.dart' show ritualOn;
+import 'package:lifeos/features/ritual/ritual_today_card.dart';
 
 /// `/settings` — Ben hub'ı, Gümüş Erik (tuval Ben / Ben1).
 ///
@@ -398,6 +400,8 @@ class SettingsScreen extends ConsumerWidget {
               () => context.push('/settings/today-focus'),
             ),
             (d) => StreakControls(divider: d),
+            // L2-102: the morning and evening ritual on or off.
+            if (ritualOn) (d) => RitualSettingsRow(divider: d),
           ]),
 
           // ── 5 · Abonelik ─────────────────────────────────

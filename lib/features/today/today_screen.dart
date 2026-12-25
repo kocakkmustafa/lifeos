@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:lifeos/features/education/domain/providers/education_today_providers.dart';
+import 'package:lifeos/features/ritual/ritual_today_card.dart';
 import 'package:lifeos/features/routines/domain/routine_frequency_label.dart';
 import 'package:lifeos/features/routines/routines_list_screen.dart';
 import 'package:lifeos/features/today/domain/providers/health_entry_providers.dart';
@@ -52,6 +53,8 @@ class TodayScreen extends ConsumerWidget {
             style: LifeType.label(context),
           ),
           const SizedBox(height: 12),
+          // L2-102: the morning or evening ritual, only while one is due.
+          const RitualTodayCard(),
           LifeEnter(child: _GoalsHero(date: date)),
           const SizedBox(height: 14),
           const LifeEnter(index: 1, child: _RoutinesCard()),
