@@ -184,10 +184,26 @@ class PairingV2(unittest.TestCase):
         session = self.request(db)
         self.assertEqual(self.act(db, f"select count(*) from {SESSIONS}", owner=B), "0")
         self.assertEqual(self.act(db, answer(session, "foreign"), owner=B), "")
+        # One request before each later step: the key, the yes, the use.
+        answered = self.request(db, n=3)
+        self.act(db, answer(answered, "old-phone"))
+        opened = self.request(db, n=4)
+        self.act(db, answer(opened, "old-phone"))
+        self.act(db, reveal(opened, key(4)))
+        approved = self.request(db, n=5)
+        self.act(db, answer(approved, "old-phone"))
+        self.act(db, reveal(approved, key(5)))
+        self.act(db, approve(approved))
+        before = self.act(db, f"select string_agg(t::text, '|' order by id) from {SESSIONS} t")
         db.sql(f"set session_replication_role = replica; update {SESSIONS} set created_at = now() - interval"
                " '20 minutes', expires_at = now() - interval '10 minutes'")
-        with self.assertRaisesRegex(replay.Failed, "expired"):
-            self.act(db, answer(session, "old-phone"))
+        ended = self.act(db, f"select string_agg(t::text, '|' order by id) from {SESSIONS} t")
+        self.assertNotEqual(before, ended)
+        for step in (answer(session, "old-phone"), reveal(answered, key(3)), approve(opened), consume(approved)):
+            with self.subTest(step.split(" set ")[1][:30]), self.assertRaisesRegex(replay.Failed, "expired"):
+                self.act(db, step)
+        self.assertEqual(self.act(db, f"select string_agg(t::text, '|' order by id) from {SESSIONS} t"), ended,
+                         "an ended request keeps every value as it was")
 
     def test_the_way_back_and_forward_again(self):
         db = self.database()
@@ -226,6 +242,8 @@ MUTATIONS = [
      " from authenticated;", "", "test_version_one_is_refused"),
     ("  if old.requester_public_key_b64 is null then\n    -- (b) reveal", "  if true then\n    -- (b) reveal",
      "test_many_reveals_side_by_side_one_wins"),
+    ("  if old.expires_at <= pg_catalog.now() then\n    raise", "  if false then\n    raise",
+     "test_an_ended_or_foreign_request_takes_no_step"),
 ]
 
 
