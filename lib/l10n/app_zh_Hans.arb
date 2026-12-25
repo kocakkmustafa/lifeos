@@ -1695,9 +1695,6 @@
     "placeholders": {
       "score": {
         "type": "int"
-      },
-      "detail": {
-        "type": "String"
       }
     }
   },
@@ -1705,13 +1702,6 @@
     "placeholders": {
       "score": {
         "type": "int"
-      }
-    }
-  },
-  "@healthInsightCardioReason": {
-    "placeholders": {
-      "detail": {
-        "type": "String"
       }
     }
   },
@@ -1753,9 +1743,6 @@
     "placeholders": {
       "score": {
         "type": "int"
-      },
-      "detail": {
-        "type": "String"
       }
     }
   },
@@ -5492,7 +5479,7 @@
   "healthInsightLoadSpikeStep2": "留意异常疲劳或关节不适",
   "healthInsightLoadSpikeStep3": "每周逐步增加 10–15% 的训练负荷",
   "healthInsightStressHighTitle": "检测到压力升高",
-  "healthInsightStressHighReason": "你的压力评分为 {score}/100。{detail}",
+  "healthInsightStressHighReason": "你的压力评分为 {score}/100。",
   "healthInsightStressHighStep1": "尝试 5 分钟呼吸练习",
   "healthInsightStressHighStep2": "如有可能，到户外短暂散步",
   "healthInsightStressHighStep3": "可考虑记录压力来源，帮助提高觉察。",
@@ -5502,7 +5489,40 @@
   "healthInsightNutritionStep2": "提前规划接下来 2–3 天的餐食",
   "healthInsightNutritionStep3": "如果记录困难，先关注蛋白质摄入",
   "healthInsightCardioTitle": "心血管代谢指标",
-  "healthInsightCardioReason": "部分心血管代谢指标超出正常范围。{detail}",
+  "healthInsightCardioReason": "部分心血管代谢指标超出正常范围。",
+  "healthInsightCardioReasonBloodPressure": "你的平均血压（{systolic}/{diastolic} mmHg）超出正常范围。",
+  "@healthInsightCardioReasonBloodPressure": {
+    "placeholders": {
+      "systolic": {
+        "type": "String"
+      },
+      "diastolic": {
+        "type": "String"
+      }
+    }
+  },
+  "healthInsightCardioReasonHba1c": "你的 HbA1c（{value}）超出正常范围。",
+  "@healthInsightCardioReasonHba1c": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "healthInsightCardioReasonBoth": "你的平均血压（{systolic}/{diastolic} mmHg）和 HbA1c（{hba1c}）超出正常范围。",
+  "@healthInsightCardioReasonBoth": {
+    "placeholders": {
+      "systolic": {
+        "type": "String"
+      },
+      "diastolic": {
+        "type": "String"
+      },
+      "hba1c": {
+        "type": "String"
+      }
+    }
+  },
   "healthInsightCardioStep1": "与医疗服务提供者讨论这些趋势",
   "healthInsightCardioStep2": "继续定期监测",
   "healthInsightCardioDisclaimer": "这不是医学诊断。临床解读请咨询医疗专业人员。",
@@ -5531,7 +5551,7 @@
   "healthInsightScreeningOverdueStep1": "在健康时间线中检查筛查安排",
   "healthInsightScreeningOverdueStep2": "与医疗服务提供者预约逾期检查",
   "healthInsightScreeningOverdueDisclaimer": "一般健康提醒。实际筛查安排由医疗服务提供者确定。",
-  "healthInsightDimensionScoreReason": "评分：{score}/100。{detail}",
+  "healthInsightDimensionScoreReason": "评分：{score}/100。",
   "healthInsightFitnessLowTitle": "体能需要关注",
   "healthInsightFitnessModerateTitle": "体能有待改善",
   "healthInsightStrengthLowTitle": "力量需要关注",

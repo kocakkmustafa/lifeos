@@ -5203,14 +5203,11 @@
   "healthInsightLoadSpikeStep2": "راقب التعب غير المعتاد أو انزعاج المفاصل",
   "healthInsightLoadSpikeStep3": "زِد الحِمل التدريبي تدريجيًا بنسبة 10–15% أسبوعيًا",
   "healthInsightStressHighTitle": "رُصد توتر مرتفع",
-  "healthInsightStressHighReason": "درجة توترك {score}/100. {detail}",
+  "healthInsightStressHighReason": "درجة توترك {score}/100.",
   "@healthInsightStressHighReason": {
     "placeholders": {
       "score": {
         "type": "int"
-      },
-      "detail": {
-        "type": "String"
       }
     }
   },
@@ -5230,10 +5227,36 @@
   "healthInsightNutritionStep2": "خطّط وجبات اليومين أو الثلاثة المقبلة مسبقًا",
   "healthInsightNutritionStep3": "ركّز أولًا على البروتين إذا كان التتبّع صعبًا",
   "healthInsightCardioTitle": "مقاييس القلب والأيض",
-  "healthInsightCardioReason": "بعض مؤشرات القلب والأيض خارج النطاق الطبيعي. {detail}",
-  "@healthInsightCardioReason": {
+  "healthInsightCardioReason": "بعض مؤشرات القلب والأيض خارج النطاق الطبيعي.",
+  "healthInsightCardioReasonBloodPressure": "متوسط ضغط دمك {systolic}/{diastolic} mmHg خارج النطاق الطبيعي.",
+  "@healthInsightCardioReasonBloodPressure": {
     "placeholders": {
-      "detail": {
+      "systolic": {
+        "type": "String"
+      },
+      "diastolic": {
+        "type": "String"
+      }
+    }
+  },
+  "healthInsightCardioReasonHba1c": "قيمة HbA1c لديك {value} خارج النطاق الطبيعي.",
+  "@healthInsightCardioReasonHba1c": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "healthInsightCardioReasonBoth": "متوسط ضغط دمك {systolic}/{diastolic} mmHg وقيمة HbA1c لديك {hba1c} خارج النطاق الطبيعي.",
+  "@healthInsightCardioReasonBoth": {
+    "placeholders": {
+      "systolic": {
+        "type": "String"
+      },
+      "diastolic": {
+        "type": "String"
+      },
+      "hba1c": {
         "type": "String"
       }
     }
@@ -5300,14 +5323,11 @@
   "healthInsightScreeningOverdueStep1": "راجع جدول فحوصك في الخط الزمني للصحة",
   "healthInsightScreeningOverdueStep2": "حدّد مواعيد الفحوص المتأخرة مع مقدم الرعاية",
   "healthInsightScreeningOverdueDisclaimer": "تذكيرات عامة للتوعية. يحدّد مقدم الرعاية جدول الفحوص الفعلي.",
-  "healthInsightDimensionScoreReason": "الدرجة: {score}/100. {detail}",
+  "healthInsightDimensionScoreReason": "الدرجة: {score}/100.",
   "@healthInsightDimensionScoreReason": {
     "placeholders": {
       "score": {
         "type": "int"
-      },
-      "detail": {
-        "type": "String"
       }
     }
   },

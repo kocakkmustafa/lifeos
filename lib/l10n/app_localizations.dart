@@ -21394,8 +21394,8 @@ abstract class AppLocalizations {
   /// No description provided for @healthInsightStressHighReason.
   ///
   /// In en, this message translates to:
-  /// **'Your stress score is {score}/100. {detail}'**
-  String healthInsightStressHighReason(int score, String detail);
+  /// **'Your stress score is {score}/100.'**
+  String healthInsightStressHighReason(int score);
 
   /// No description provided for @healthInsightStressHighStep1.
   ///
@@ -21454,8 +21454,33 @@ abstract class AppLocalizations {
   /// No description provided for @healthInsightCardioReason.
   ///
   /// In en, this message translates to:
-  /// **'Some cardiometabolic indicators are outside the normal range. {detail}'**
-  String healthInsightCardioReason(String detail);
+  /// **'Some cardiometabolic indicators are outside the normal range.'**
+  String get healthInsightCardioReason;
+
+  /// No description provided for @healthInsightCardioReasonBloodPressure.
+  ///
+  /// In en, this message translates to:
+  /// **'Your average blood pressure of {systolic}/{diastolic} mmHg is outside the normal range.'**
+  String healthInsightCardioReasonBloodPressure(
+    String systolic,
+    String diastolic,
+  );
+
+  /// No description provided for @healthInsightCardioReasonHba1c.
+  ///
+  /// In en, this message translates to:
+  /// **'Your HbA1c of {value} is outside the normal range.'**
+  String healthInsightCardioReasonHba1c(String value);
+
+  /// No description provided for @healthInsightCardioReasonBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'Your average blood pressure of {systolic}/{diastolic} mmHg and your HbA1c of {hba1c} are outside the normal range.'**
+  String healthInsightCardioReasonBoth(
+    String systolic,
+    String diastolic,
+    String hba1c,
+  );
 
   /// No description provided for @healthInsightCardioStep1.
   ///
@@ -21628,8 +21653,8 @@ abstract class AppLocalizations {
   /// No description provided for @healthInsightDimensionScoreReason.
   ///
   /// In en, this message translates to:
-  /// **'Score: {score}/100. {detail}'**
-  String healthInsightDimensionScoreReason(int score, String detail);
+  /// **'Score: {score}/100.'**
+  String healthInsightDimensionScoreReason(int score);
 
   /// No description provided for @healthInsightFitnessLowTitle.
   ///

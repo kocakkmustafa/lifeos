@@ -11511,8 +11511,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get healthInsightStressHighTitle => '检测到压力升高';
 
   @override
-  String healthInsightStressHighReason(int score, String detail) {
-    return '你的压力评分为 $score/100。$detail';
+  String healthInsightStressHighReason(int score) {
+    return '你的压力评分为 $score/100。';
   }
 
   @override
@@ -11545,8 +11545,28 @@ class AppLocalizationsZh extends AppLocalizations {
   String get healthInsightCardioTitle => '心血管代谢指标';
 
   @override
-  String healthInsightCardioReason(String detail) {
-    return '部分心血管代谢指标超出正常范围。$detail';
+  String get healthInsightCardioReason => '部分心血管代谢指标超出正常范围。';
+
+  @override
+  String healthInsightCardioReasonBloodPressure(
+    String systolic,
+    String diastolic,
+  ) {
+    return '你的平均血压（$systolic/$diastolic mmHg）超出正常范围。';
+  }
+
+  @override
+  String healthInsightCardioReasonHba1c(String value) {
+    return '你的 HbA1c（$value）超出正常范围。';
+  }
+
+  @override
+  String healthInsightCardioReasonBoth(
+    String systolic,
+    String diastolic,
+    String hba1c,
+  ) {
+    return '你的平均血压（$systolic/$diastolic mmHg）和 HbA1c（$hba1c）超出正常范围。';
   }
 
   @override
@@ -11655,8 +11675,8 @@ class AppLocalizationsZh extends AppLocalizations {
       '一般健康提醒。实际筛查安排由医疗服务提供者确定。';
 
   @override
-  String healthInsightDimensionScoreReason(int score, String detail) {
-    return '评分：$score/100。$detail';
+  String healthInsightDimensionScoreReason(int score) {
+    return '评分：$score/100。';
   }
 
   @override
@@ -30568,8 +30588,8 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get healthInsightStressHighTitle => '检测到压力升高';
 
   @override
-  String healthInsightStressHighReason(int score, String detail) {
-    return '你的压力评分为 $score/100。$detail';
+  String healthInsightStressHighReason(int score) {
+    return '你的压力评分为 $score/100。';
   }
 
   @override
@@ -30602,8 +30622,28 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get healthInsightCardioTitle => '心血管代谢指标';
 
   @override
-  String healthInsightCardioReason(String detail) {
-    return '部分心血管代谢指标超出正常范围。$detail';
+  String get healthInsightCardioReason => '部分心血管代谢指标超出正常范围。';
+
+  @override
+  String healthInsightCardioReasonBloodPressure(
+    String systolic,
+    String diastolic,
+  ) {
+    return '你的平均血压（$systolic/$diastolic mmHg）超出正常范围。';
+  }
+
+  @override
+  String healthInsightCardioReasonHba1c(String value) {
+    return '你的 HbA1c（$value）超出正常范围。';
+  }
+
+  @override
+  String healthInsightCardioReasonBoth(
+    String systolic,
+    String diastolic,
+    String hba1c,
+  ) {
+    return '你的平均血压（$systolic/$diastolic mmHg）和 HbA1c（$hba1c）超出正常范围。';
   }
 
   @override
@@ -30712,8 +30752,8 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
       '一般健康提醒。实际筛查安排由医疗服务提供者确定。';
 
   @override
-  String healthInsightDimensionScoreReason(int score, String detail) {
-    return '评分：$score/100。$detail';
+  String healthInsightDimensionScoreReason(int score) {
+    return '评分：$score/100。';
   }
 
   @override

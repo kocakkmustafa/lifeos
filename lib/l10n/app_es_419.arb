@@ -5203,14 +5203,11 @@
   "healthInsightLoadSpikeStep2": "Observa si hay fatiga inusual o molestias articulares",
   "healthInsightLoadSpikeStep3": "Aumenta gradualmente la carga de entrenamiento un 10-15% por semana",
   "healthInsightStressHighTitle": "Se detectó estrés elevado",
-  "healthInsightStressHighReason": "Tu puntuación de estrés es {score}/100. {detail}",
+  "healthInsightStressHighReason": "Tu puntuación de estrés es {score}/100.",
   "@healthInsightStressHighReason": {
     "placeholders": {
       "score": {
         "type": "int"
-      },
-      "detail": {
-        "type": "String"
       }
     }
   },
@@ -5230,10 +5227,36 @@
   "healthInsightNutritionStep2": "Planifica las comidas de los próximos 2-3 días",
   "healthInsightNutritionStep3": "Prioriza el consumo de proteínas si te cuesta registrar todo",
   "healthInsightCardioTitle": "Métricas cardiometabólicas",
-  "healthInsightCardioReason": "Algunos indicadores cardiometabólicos están fuera del rango normal. {detail}",
-  "@healthInsightCardioReason": {
+  "healthInsightCardioReason": "Algunos indicadores cardiometabólicos están fuera del rango normal.",
+  "healthInsightCardioReasonBloodPressure": "Tu presión arterial promedio de {systolic}/{diastolic} mmHg está fuera del rango normal.",
+  "@healthInsightCardioReasonBloodPressure": {
     "placeholders": {
-      "detail": {
+      "systolic": {
+        "type": "String"
+      },
+      "diastolic": {
+        "type": "String"
+      }
+    }
+  },
+  "healthInsightCardioReasonHba1c": "Tu HbA1c de {value} está fuera del rango normal.",
+  "@healthInsightCardioReasonHba1c": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "healthInsightCardioReasonBoth": "Tu presión arterial promedio de {systolic}/{diastolic} mmHg y tu HbA1c de {hba1c} están fuera del rango normal.",
+  "@healthInsightCardioReasonBoth": {
+    "placeholders": {
+      "systolic": {
+        "type": "String"
+      },
+      "diastolic": {
+        "type": "String"
+      },
+      "hba1c": {
         "type": "String"
       }
     }
@@ -5300,14 +5323,11 @@
   "healthInsightScreeningOverdueStep1": "Revisa tu calendario de pruebas en la cronología de salud",
   "healthInsightScreeningOverdueStep2": "Programa las revisiones vencidas con tu profesional de la salud",
   "healthInsightScreeningOverdueDisclaimer": "Recordatorios generales de cuidado. Tu profesional determina el calendario real de pruebas.",
-  "healthInsightDimensionScoreReason": "Puntuación: {score}/100. {detail}",
+  "healthInsightDimensionScoreReason": "Puntuación: {score}/100.",
   "@healthInsightDimensionScoreReason": {
     "placeholders": {
       "score": {
         "type": "int"
-      },
-      "detail": {
-        "type": "String"
       }
     }
   },

@@ -11948,8 +11948,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get healthInsightStressHighTitle => 'رُصد توتر مرتفع';
 
   @override
-  String healthInsightStressHighReason(int score, String detail) {
-    return 'درجة توترك $score/100. $detail';
+  String healthInsightStressHighReason(int score) {
+    return 'درجة توترك $score/100.';
   }
 
   @override
@@ -11987,8 +11987,29 @@ class AppLocalizationsAr extends AppLocalizations {
   String get healthInsightCardioTitle => 'مقاييس القلب والأيض';
 
   @override
-  String healthInsightCardioReason(String detail) {
-    return 'بعض مؤشرات القلب والأيض خارج النطاق الطبيعي. $detail';
+  String get healthInsightCardioReason =>
+      'بعض مؤشرات القلب والأيض خارج النطاق الطبيعي.';
+
+  @override
+  String healthInsightCardioReasonBloodPressure(
+    String systolic,
+    String diastolic,
+  ) {
+    return 'متوسط ضغط دمك $systolic/$diastolic mmHg خارج النطاق الطبيعي.';
+  }
+
+  @override
+  String healthInsightCardioReasonHba1c(String value) {
+    return 'قيمة HbA1c لديك $value خارج النطاق الطبيعي.';
+  }
+
+  @override
+  String healthInsightCardioReasonBoth(
+    String systolic,
+    String diastolic,
+    String hba1c,
+  ) {
+    return 'متوسط ضغط دمك $systolic/$diastolic mmHg وقيمة HbA1c لديك $hba1c خارج النطاق الطبيعي.';
   }
 
   @override
@@ -12116,8 +12137,8 @@ class AppLocalizationsAr extends AppLocalizations {
       'تذكيرات عامة للتوعية. يحدّد مقدم الرعاية جدول الفحوص الفعلي.';
 
   @override
-  String healthInsightDimensionScoreReason(int score, String detail) {
-    return 'الدرجة: $score/100. $detail';
+  String healthInsightDimensionScoreReason(int score) {
+    return 'الدرجة: $score/100.';
   }
 
   @override

@@ -11916,8 +11916,8 @@ class AppLocalizationsTr extends AppLocalizations {
   String get healthInsightStressHighTitle => 'Yüksek Stres Tespit Edildi';
 
   @override
-  String healthInsightStressHighReason(int score, String detail) {
-    return 'Stres puanınız $score/100. $detail';
+  String healthInsightStressHighReason(int score) {
+    return 'Stres puanınız $score/100.';
   }
 
   @override
@@ -11956,8 +11956,29 @@ class AppLocalizationsTr extends AppLocalizations {
   String get healthInsightCardioTitle => 'Kardiyometabolik Metrikler';
 
   @override
-  String healthInsightCardioReason(String detail) {
-    return 'Bazı kardiyometabolik göstergeler normal aralığın dışında. $detail';
+  String get healthInsightCardioReason =>
+      'Bazı kardiyometabolik göstergeler normal aralığın dışında.';
+
+  @override
+  String healthInsightCardioReasonBloodPressure(
+    String systolic,
+    String diastolic,
+  ) {
+    return 'Ortalama tansiyonunuz $systolic/$diastolic mmHg; normal aralığın dışında.';
+  }
+
+  @override
+  String healthInsightCardioReasonHba1c(String value) {
+    return 'HbA1c değeriniz $value; normal aralığın dışında.';
+  }
+
+  @override
+  String healthInsightCardioReasonBoth(
+    String systolic,
+    String diastolic,
+    String hba1c,
+  ) {
+    return 'Ortalama tansiyonunuz $systolic/$diastolic mmHg ve HbA1c değeriniz $hba1c; ikisi de normal aralığın dışında.';
   }
 
   @override
@@ -12078,8 +12099,8 @@ class AppLocalizationsTr extends AppLocalizations {
       'Genel farkındalık hatırlatıcıları. Gerçek tarama programınızı sağlık uzmanınız belirler.';
 
   @override
-  String healthInsightDimensionScoreReason(int score, String detail) {
-    return 'Puan: $score/100. $detail';
+  String healthInsightDimensionScoreReason(int score) {
+    return 'Puan: $score/100.';
   }
 
   @override

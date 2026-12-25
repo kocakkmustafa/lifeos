@@ -12051,8 +12051,8 @@ class AppLocalizationsPt extends AppLocalizations {
   String get healthInsightStressHighTitle => 'Estresse elevado detectado';
 
   @override
-  String healthInsightStressHighReason(int score, String detail) {
-    return 'Sua pontuação de estresse é $score/100. $detail';
+  String healthInsightStressHighReason(int score) {
+    return 'Sua pontuação de estresse é $score/100.';
   }
 
   @override
@@ -12091,8 +12091,29 @@ class AppLocalizationsPt extends AppLocalizations {
   String get healthInsightCardioTitle => 'Métricas cardiometabólicas';
 
   @override
-  String healthInsightCardioReason(String detail) {
-    return 'Alguns indicadores cardiometabólicos estão fora da faixa normal. $detail';
+  String get healthInsightCardioReason =>
+      'Alguns indicadores cardiometabólicos estão fora da faixa normal.';
+
+  @override
+  String healthInsightCardioReasonBloodPressure(
+    String systolic,
+    String diastolic,
+  ) {
+    return 'Sua pressão arterial média de $systolic/$diastolic mmHg está fora da faixa normal.';
+  }
+
+  @override
+  String healthInsightCardioReasonHba1c(String value) {
+    return 'Sua HbA1c de $value está fora da faixa normal.';
+  }
+
+  @override
+  String healthInsightCardioReasonBoth(
+    String systolic,
+    String diastolic,
+    String hba1c,
+  ) {
+    return 'Sua pressão arterial média de $systolic/$diastolic mmHg e sua HbA1c de $hba1c estão fora da faixa normal.';
   }
 
   @override
@@ -12221,8 +12242,8 @@ class AppLocalizationsPt extends AppLocalizations {
       'Lembretes gerais de conscientização. Seu profissional de saúde define a agenda real de exames.';
 
   @override
-  String healthInsightDimensionScoreReason(int score, String detail) {
-    return 'Pontuação: $score/100. $detail';
+  String healthInsightDimensionScoreReason(int score) {
+    return 'Pontuação: $score/100.';
   }
 
   @override
@@ -32081,8 +32102,8 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get healthInsightStressHighTitle => 'Estresse elevado detectado';
 
   @override
-  String healthInsightStressHighReason(int score, String detail) {
-    return 'Sua pontuação de estresse é $score/100. $detail';
+  String healthInsightStressHighReason(int score) {
+    return 'Sua pontuação de estresse é $score/100.';
   }
 
   @override
@@ -32121,8 +32142,29 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get healthInsightCardioTitle => 'Métricas cardiometabólicas';
 
   @override
-  String healthInsightCardioReason(String detail) {
-    return 'Alguns indicadores cardiometabólicos estão fora da faixa normal. $detail';
+  String get healthInsightCardioReason =>
+      'Alguns indicadores cardiometabólicos estão fora da faixa normal.';
+
+  @override
+  String healthInsightCardioReasonBloodPressure(
+    String systolic,
+    String diastolic,
+  ) {
+    return 'Sua pressão arterial média de $systolic/$diastolic mmHg está fora da faixa normal.';
+  }
+
+  @override
+  String healthInsightCardioReasonHba1c(String value) {
+    return 'Sua HbA1c de $value está fora da faixa normal.';
+  }
+
+  @override
+  String healthInsightCardioReasonBoth(
+    String systolic,
+    String diastolic,
+    String hba1c,
+  ) {
+    return 'Sua pressão arterial média de $systolic/$diastolic mmHg e sua HbA1c de $hba1c estão fora da faixa normal.';
   }
 
   @override
@@ -32251,8 +32293,8 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
       'Lembretes gerais de conscientização. Seu profissional de saúde define a agenda real de exames.';
 
   @override
-  String healthInsightDimensionScoreReason(int score, String detail) {
-    return 'Pontuação: $score/100. $detail';
+  String healthInsightDimensionScoreReason(int score) {
+    return 'Pontuação: $score/100.';
   }
 
   @override

@@ -5203,14 +5203,11 @@
   "healthInsightLoadSpikeStep2": "Achte auf ungewöhnliche Müdigkeit oder Gelenkbeschwerden",
   "healthInsightLoadSpikeStep3": "Steigere die Trainingsbelastung schrittweise um 10–15% pro Woche",
   "healthInsightStressHighTitle": "Erhöhter Stress erkannt",
-  "healthInsightStressHighReason": "Dein Stresswert beträgt {score}/100. {detail}",
+  "healthInsightStressHighReason": "Dein Stresswert beträgt {score}/100.",
   "@healthInsightStressHighReason": {
     "placeholders": {
       "score": {
         "type": "int"
-      },
-      "detail": {
-        "type": "String"
       }
     }
   },
@@ -5230,10 +5227,36 @@
   "healthInsightNutritionStep2": "Plane die Mahlzeiten für die nächsten 2–3 Tage voraus",
   "healthInsightNutritionStep3": "Konzentriere dich zuerst auf die Eiweißaufnahme, wenn das Erfassen schwerfällt",
   "healthInsightCardioTitle": "Kardiometabolische Werte",
-  "healthInsightCardioReason": "Einige kardiometabolische Indikatoren liegen außerhalb des Normalbereichs. {detail}",
-  "@healthInsightCardioReason": {
+  "healthInsightCardioReason": "Einige kardiometabolische Indikatoren liegen außerhalb des Normalbereichs.",
+  "healthInsightCardioReasonBloodPressure": "Dein durchschnittlicher Blutdruck von {systolic}/{diastolic} mmHg liegt außerhalb des Normalbereichs.",
+  "@healthInsightCardioReasonBloodPressure": {
     "placeholders": {
-      "detail": {
+      "systolic": {
+        "type": "String"
+      },
+      "diastolic": {
+        "type": "String"
+      }
+    }
+  },
+  "healthInsightCardioReasonHba1c": "Dein HbA1c-Wert von {value} liegt außerhalb des Normalbereichs.",
+  "@healthInsightCardioReasonHba1c": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "healthInsightCardioReasonBoth": "Dein durchschnittlicher Blutdruck von {systolic}/{diastolic} mmHg und dein HbA1c-Wert von {hba1c} liegen außerhalb des Normalbereichs.",
+  "@healthInsightCardioReasonBoth": {
+    "placeholders": {
+      "systolic": {
+        "type": "String"
+      },
+      "diastolic": {
+        "type": "String"
+      },
+      "hba1c": {
         "type": "String"
       }
     }
@@ -5300,14 +5323,11 @@
   "healthInsightScreeningOverdueStep1": "Prüfe deinen Vorsorgeplan im Gesundheitsverlauf",
   "healthInsightScreeningOverdueStep2": "Vereinbare überfällige Untersuchungen mit deiner Praxis",
   "healthInsightScreeningOverdueDisclaimer": "Allgemeine Hinweise zur Aufmerksamkeit. Deine medizinische Fachperson legt den tatsächlichen Vorsorgeplan fest.",
-  "healthInsightDimensionScoreReason": "Wert: {score}/100. {detail}",
+  "healthInsightDimensionScoreReason": "Wert: {score}/100.",
   "@healthInsightDimensionScoreReason": {
     "placeholders": {
       "score": {
         "type": "int"
-      },
-      "detail": {
-        "type": "String"
       }
     }
   },

@@ -12123,8 +12123,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get healthInsightStressHighTitle => 'Stress élevé détecté';
 
   @override
-  String healthInsightStressHighReason(int score, String detail) {
-    return 'Votre score de stress est de $score/100. $detail';
+  String healthInsightStressHighReason(int score) {
+    return 'Votre score de stress est de $score/100.';
   }
 
   @override
@@ -12163,8 +12163,29 @@ class AppLocalizationsFr extends AppLocalizations {
   String get healthInsightCardioTitle => 'Indicateurs cardiométaboliques';
 
   @override
-  String healthInsightCardioReason(String detail) {
-    return 'Certains indicateurs cardiométaboliques sont hors de l’intervalle normal. $detail';
+  String get healthInsightCardioReason =>
+      'Certains indicateurs cardiométaboliques sont hors de l’intervalle normal.';
+
+  @override
+  String healthInsightCardioReasonBloodPressure(
+    String systolic,
+    String diastolic,
+  ) {
+    return 'Votre tension artérielle moyenne de $systolic/$diastolic mmHg est hors de l’intervalle normal.';
+  }
+
+  @override
+  String healthInsightCardioReasonHba1c(String value) {
+    return 'Votre HbA1c de $value est hors de l’intervalle normal.';
+  }
+
+  @override
+  String healthInsightCardioReasonBoth(
+    String systolic,
+    String diastolic,
+    String hba1c,
+  ) {
+    return 'Votre tension artérielle moyenne de $systolic/$diastolic mmHg et votre HbA1c de $hba1c sont hors de l’intervalle normal.';
   }
 
   @override
@@ -12293,8 +12314,8 @@ class AppLocalizationsFr extends AppLocalizations {
       'Rappels généraux de prévention. Votre professionnel de santé détermine le calendrier réel des dépistages.';
 
   @override
-  String healthInsightDimensionScoreReason(int score, String detail) {
-    return 'Score : $score/100. $detail';
+  String healthInsightDimensionScoreReason(int score) {
+    return 'Score : $score/100.';
   }
 
   @override

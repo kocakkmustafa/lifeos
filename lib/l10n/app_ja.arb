@@ -5203,14 +5203,11 @@
   "healthInsightLoadSpikeStep2": "普段と違う疲労や関節の違和感に注意しましょう",
   "healthInsightLoadSpikeStep3": "トレーニング負荷は週10〜15%ずつ、徐々に増やしましょう",
   "healthInsightStressHighTitle": "ストレスの高まりを検出",
-  "healthInsightStressHighReason": "ストレススコアは{score}/100です。{detail}",
+  "healthInsightStressHighReason": "ストレススコアは{score}/100です。",
   "@healthInsightStressHighReason": {
     "placeholders": {
       "score": {
         "type": "int"
-      },
-      "detail": {
-        "type": "String"
       }
     }
   },
@@ -5230,10 +5227,36 @@
   "healthInsightNutritionStep2": "次の2〜3日分の食事を先に計画しましょう",
   "healthInsightNutritionStep3": "記録が難しい場合は、まずたんぱく質の摂取に注目しましょう",
   "healthInsightCardioTitle": "心血管・代謝の指標",
-  "healthInsightCardioReason": "一部の心血管・代謝の指標が正常範囲外です。{detail}",
-  "@healthInsightCardioReason": {
+  "healthInsightCardioReason": "一部の心血管・代謝の指標が正常範囲外です。",
+  "healthInsightCardioReasonBloodPressure": "平均血圧（{systolic}/{diastolic} mmHg）が正常範囲外です。",
+  "@healthInsightCardioReasonBloodPressure": {
     "placeholders": {
-      "detail": {
+      "systolic": {
+        "type": "String"
+      },
+      "diastolic": {
+        "type": "String"
+      }
+    }
+  },
+  "healthInsightCardioReasonHba1c": "HbA1c（{value}）が正常範囲外です。",
+  "@healthInsightCardioReasonHba1c": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "healthInsightCardioReasonBoth": "平均血圧（{systolic}/{diastolic} mmHg）とHbA1c（{hba1c}）が正常範囲外です。",
+  "@healthInsightCardioReasonBoth": {
+    "placeholders": {
+      "systolic": {
+        "type": "String"
+      },
+      "diastolic": {
+        "type": "String"
+      },
+      "hba1c": {
         "type": "String"
       }
     }
@@ -5300,14 +5323,11 @@
   "healthInsightScreeningOverdueStep1": "健康のタイムラインで検診の予定を確認しましょう",
   "healthInsightScreeningOverdueStep2": "時期を過ぎた検診は医療機関で予約しましょう",
   "healthInsightScreeningOverdueDisclaimer": "一般的な健康意識向上のためのリマインダーです。実際の検診日程は医療従事者が判断します。",
-  "healthInsightDimensionScoreReason": "スコア：{score}/100。{detail}",
+  "healthInsightDimensionScoreReason": "スコア：{score}/100。",
   "@healthInsightDimensionScoreReason": {
     "placeholders": {
       "score": {
         "type": "int"
-      },
-      "detail": {
-        "type": "String"
       }
     }
   },

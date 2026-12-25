@@ -5111,14 +5111,11 @@
   "healthInsightLoadSpikeStep2": "Olağandışı yorgunluk veya eklem rahatsızlığı için kendinizi izleyin",
   "healthInsightLoadSpikeStep3": "Antrenman yükünü haftada %10-15 oranında kademeli artırın",
   "healthInsightStressHighTitle": "Yüksek Stres Tespit Edildi",
-  "healthInsightStressHighReason": "Stres puanınız {score}/100. {detail}",
+  "healthInsightStressHighReason": "Stres puanınız {score}/100.",
   "@healthInsightStressHighReason": {
     "placeholders": {
       "score": {
         "type": "int"
-      },
-      "detail": {
-        "type": "String"
       }
     }
   },
@@ -5138,10 +5135,36 @@
   "healthInsightNutritionStep2": "Önümüzdeki 2-3 gün için öğünlerinizi önceden planlayın",
   "healthInsightNutritionStep3": "Takip zorsa önce protein alımına odaklanın",
   "healthInsightCardioTitle": "Kardiyometabolik Metrikler",
-  "healthInsightCardioReason": "Bazı kardiyometabolik göstergeler normal aralığın dışında. {detail}",
-  "@healthInsightCardioReason": {
+  "healthInsightCardioReason": "Bazı kardiyometabolik göstergeler normal aralığın dışında.",
+  "healthInsightCardioReasonBloodPressure": "Ortalama tansiyonunuz {systolic}/{diastolic} mmHg; normal aralığın dışında.",
+  "@healthInsightCardioReasonBloodPressure": {
     "placeholders": {
-      "detail": {
+      "systolic": {
+        "type": "String"
+      },
+      "diastolic": {
+        "type": "String"
+      }
+    }
+  },
+  "healthInsightCardioReasonHba1c": "HbA1c değeriniz {value}; normal aralığın dışında.",
+  "@healthInsightCardioReasonHba1c": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "healthInsightCardioReasonBoth": "Ortalama tansiyonunuz {systolic}/{diastolic} mmHg ve HbA1c değeriniz {hba1c}; ikisi de normal aralığın dışında.",
+  "@healthInsightCardioReasonBoth": {
+    "placeholders": {
+      "systolic": {
+        "type": "String"
+      },
+      "diastolic": {
+        "type": "String"
+      },
+      "hba1c": {
         "type": "String"
       }
     }
@@ -5208,14 +5231,11 @@
   "healthInsightScreeningOverdueStep1": "Sağlık Zaman Tüneli'nde tarama programınızı gözden geçirin",
   "healthInsightScreeningOverdueStep2": "Zamanı geçmiş kontrolleri sağlık uzmanınızla planlayın",
   "healthInsightScreeningOverdueDisclaimer": "Genel farkındalık hatırlatıcıları. Gerçek tarama programınızı sağlık uzmanınız belirler.",
-  "healthInsightDimensionScoreReason": "Puan: {score}/100. {detail}",
+  "healthInsightDimensionScoreReason": "Puan: {score}/100.",
   "@healthInsightDimensionScoreReason": {
     "placeholders": {
       "score": {
         "type": "int"
-      },
-      "detail": {
-        "type": "String"
       }
     }
   },

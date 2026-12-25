@@ -5203,14 +5203,11 @@
   "healthInsightLoadSpikeStep2": "Surveillez toute fatigue inhabituelle ou gêne articulaire",
   "healthInsightLoadSpikeStep3": "Augmentez progressivement la charge d’entraînement de 10 à 15% par semaine",
   "healthInsightStressHighTitle": "Stress élevé détecté",
-  "healthInsightStressHighReason": "Votre score de stress est de {score}/100. {detail}",
+  "healthInsightStressHighReason": "Votre score de stress est de {score}/100.",
   "@healthInsightStressHighReason": {
     "placeholders": {
       "score": {
         "type": "int"
-      },
-      "detail": {
-        "type": "String"
       }
     }
   },
@@ -5230,10 +5227,36 @@
   "healthInsightNutritionStep2": "Planifiez vos repas pour les 2 à 3 prochains jours",
   "healthInsightNutritionStep3": "Si le suivi est difficile, concentrez-vous d’abord sur les protéines",
   "healthInsightCardioTitle": "Indicateurs cardiométaboliques",
-  "healthInsightCardioReason": "Certains indicateurs cardiométaboliques sont hors de l’intervalle normal. {detail}",
-  "@healthInsightCardioReason": {
+  "healthInsightCardioReason": "Certains indicateurs cardiométaboliques sont hors de l’intervalle normal.",
+  "healthInsightCardioReasonBloodPressure": "Votre tension artérielle moyenne de {systolic}/{diastolic} mmHg est hors de l’intervalle normal.",
+  "@healthInsightCardioReasonBloodPressure": {
     "placeholders": {
-      "detail": {
+      "systolic": {
+        "type": "String"
+      },
+      "diastolic": {
+        "type": "String"
+      }
+    }
+  },
+  "healthInsightCardioReasonHba1c": "Votre HbA1c de {value} est hors de l’intervalle normal.",
+  "@healthInsightCardioReasonHba1c": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "healthInsightCardioReasonBoth": "Votre tension artérielle moyenne de {systolic}/{diastolic} mmHg et votre HbA1c de {hba1c} sont hors de l’intervalle normal.",
+  "@healthInsightCardioReasonBoth": {
+    "placeholders": {
+      "systolic": {
+        "type": "String"
+      },
+      "diastolic": {
+        "type": "String"
+      },
+      "hba1c": {
         "type": "String"
       }
     }
@@ -5300,14 +5323,11 @@
   "healthInsightScreeningOverdueStep1": "Consultez votre calendrier de dépistage dans la chronologie de santé",
   "healthInsightScreeningOverdueStep2": "Prenez rendez-vous pour les contrôles en retard avec votre professionnel de santé",
   "healthInsightScreeningOverdueDisclaimer": "Rappels généraux de prévention. Votre professionnel de santé détermine le calendrier réel des dépistages.",
-  "healthInsightDimensionScoreReason": "Score : {score}/100. {detail}",
+  "healthInsightDimensionScoreReason": "Score : {score}/100.",
   "@healthInsightDimensionScoreReason": {
     "placeholders": {
       "score": {
         "type": "int"
-      },
-      "detail": {
-        "type": "String"
       }
     }
   },

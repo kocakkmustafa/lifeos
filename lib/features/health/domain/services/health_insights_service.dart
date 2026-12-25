@@ -4,6 +4,8 @@ import 'package:lifeos/features/health/domain/value_objects/computed_score.dart'
 import 'package:lifeos/features/health/domain/services/system_strain_service.dart';
 import 'package:lifeos/features/health/domain/services/autonomic_balance_service.dart';
 import 'package:lifeos/features/health/domain/services/cardiometabolic_risk_service.dart';
+import 'package:lifeos/features/health/domain/services/cardiometabolic_score_service.dart';
+import 'package:lifeos/shared/design/life_format.dart';
 import 'package:lifeos/features/health/domain/services/inflammation_watch_service.dart';
 import 'package:lifeos/features/health/domain/services/preventive_screening_service.dart';
 
@@ -60,9 +62,10 @@ class HealthInsight {
 /// NEVER makes medical diagnoses or clinical recommendations.
 /// `SubScore.explain` lines are written in the code in Turkish or English
 /// (mixed, with the percent sign put by hand), so they are NOT put on the
-/// screen: the insight reason is the sentence of the ARB file with the score.
-/// (`health_score_detail_screen.dart` leaves them out for the same reason.)
-const _noCodeText = '';
+/// screen: the insight reason is the sentence of the ARB file with the score,
+/// and the cardiometabolic warning names the measured value that is out of
+/// range from `SubScore.measured`, in the format of the app language.
+/// (`health_score_detail_screen.dart` leaves the explain lines out too.)
 
 class HealthInsightsService {
   HealthInsightsService._();
@@ -147,10 +150,7 @@ class HealthInsightsService {
         HealthInsight(
           id: 'stress_high',
           title: l10n.healthInsightStressHighTitle,
-          reason: l10n.healthInsightStressHighReason(
-            stress.value.round(),
-            _noCodeText,
-          ),
+          reason: l10n.healthInsightStressHighReason(stress.value.round()),
           dataUsed: ['pss10', 'daily_stress'],
           confidence: stress.confidence,
           actionableSteps: [
@@ -194,7 +194,7 @@ class HealthInsightsService {
         HealthInsight(
           id: 'cardiometabolic_attention',
           title: l10n.healthInsightCardioTitle,
-          reason: l10n.healthInsightCardioReason(_noCodeText),
+          reason: _cardioReason(l10n, cardio),
           dataUsed: ['blood_pressure', 'hba1c'],
           confidence: cardio.confidence,
           actionableSteps: [
@@ -357,6 +357,52 @@ class HealthInsightsService {
     return insights;
   }
 
+  /// The cardiometabolic reason names what is out of range, with the number
+  /// and unit as measured (blood pressure in mmHg, HbA1c in %); the general
+  /// sentence only when no measured value is known (an old saved score).
+  static String _cardioReason(AppLocalizations l10n, SubScore cardio) {
+    final m = cardio.measured;
+    final sbp = m[CardiometabolicScoreService.systolicKey];
+    final dbp = m[CardiometabolicScoreService.diastolicKey];
+    final a1c = m[CardiometabolicScoreService.hba1cKey];
+    final bpOut =
+        sbp != null &&
+        dbp != null &&
+        CardiometabolicScoreService.bloodPressureOutOfRange(sbp, dbp);
+    final a1cOut =
+        a1c != null && CardiometabolicScoreService.hba1cOutOfRange(a1c);
+    final hba1cText = a1c == null
+        ? ''
+        : lifePercent(a1c, fractionDigits: _decimals(a1c));
+    if (bpOut && a1cOut) {
+      return l10n.healthInsightCardioReasonBoth(
+        lifeGrouped(sbp.round()),
+        lifeGrouped(dbp.round()),
+        hba1cText,
+      );
+    }
+    if (bpOut) {
+      return l10n.healthInsightCardioReasonBloodPressure(
+        lifeGrouped(sbp.round()),
+        lifeGrouped(dbp.round()),
+      );
+    }
+    if (a1cOut) return l10n.healthInsightCardioReasonHba1c(hba1cText);
+    return l10n.healthInsightCardioReason;
+  }
+
+  /// Decimal places of a measured value (at most 3), so that 6.25 % is not
+  /// shown as 6.3 %.
+  static int _decimals(double value) {
+    for (var d = 0; d < 3; d++) {
+      final scaled = value * _pow10[d];
+      if ((scaled - scaled.roundToDouble()).abs() < 1e-9) return d;
+    }
+    return 3;
+  }
+
+  static const _pow10 = [1, 10, 100];
+
   static HealthInsight _lowScoreInsight(
     AppLocalizations l10n,
     HealthDimension dim,
@@ -366,10 +412,7 @@ class HealthInsightsService {
     return HealthInsight(
       id: '${dim.name}_low',
       title: _lowScoreTitle(l10n, dim),
-      reason: l10n.healthInsightDimensionScoreReason(
-        sub.value.round(),
-        _noCodeText,
-      ),
+      reason: l10n.healthInsightDimensionScoreReason(sub.value.round()),
       dataUsed: sub.sourcesUsed,
       confidence: sub.confidence,
       actionableSteps: _actionsForDimension(l10n, dim),
@@ -387,10 +430,7 @@ class HealthInsightsService {
     return HealthInsight(
       id: '${dim.name}_moderate',
       title: _moderateScoreTitle(l10n, dim),
-      reason: l10n.healthInsightDimensionScoreReason(
-        sub.value.round(),
-        _noCodeText,
-      ),
+      reason: l10n.healthInsightDimensionScoreReason(sub.value.round()),
       dataUsed: sub.sourcesUsed,
       confidence: sub.confidence,
       actionableSteps: _actionsForDimension(l10n, dim),

@@ -12068,8 +12068,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get healthInsightStressHighTitle => 'Erhöhter Stress erkannt';
 
   @override
-  String healthInsightStressHighReason(int score, String detail) {
-    return 'Dein Stresswert beträgt $score/100. $detail';
+  String healthInsightStressHighReason(int score) {
+    return 'Dein Stresswert beträgt $score/100.';
   }
 
   @override
@@ -12108,8 +12108,29 @@ class AppLocalizationsDe extends AppLocalizations {
   String get healthInsightCardioTitle => 'Kardiometabolische Werte';
 
   @override
-  String healthInsightCardioReason(String detail) {
-    return 'Einige kardiometabolische Indikatoren liegen außerhalb des Normalbereichs. $detail';
+  String get healthInsightCardioReason =>
+      'Einige kardiometabolische Indikatoren liegen außerhalb des Normalbereichs.';
+
+  @override
+  String healthInsightCardioReasonBloodPressure(
+    String systolic,
+    String diastolic,
+  ) {
+    return 'Dein durchschnittlicher Blutdruck von $systolic/$diastolic mmHg liegt außerhalb des Normalbereichs.';
+  }
+
+  @override
+  String healthInsightCardioReasonHba1c(String value) {
+    return 'Dein HbA1c-Wert von $value liegt außerhalb des Normalbereichs.';
+  }
+
+  @override
+  String healthInsightCardioReasonBoth(
+    String systolic,
+    String diastolic,
+    String hba1c,
+  ) {
+    return 'Dein durchschnittlicher Blutdruck von $systolic/$diastolic mmHg und dein HbA1c-Wert von $hba1c liegen außerhalb des Normalbereichs.';
   }
 
   @override
@@ -12240,8 +12261,8 @@ class AppLocalizationsDe extends AppLocalizations {
       'Allgemeine Hinweise zur Aufmerksamkeit. Deine medizinische Fachperson legt den tatsächlichen Vorsorgeplan fest.';
 
   @override
-  String healthInsightDimensionScoreReason(int score, String detail) {
-    return 'Wert: $score/100. $detail';
+  String healthInsightDimensionScoreReason(int score) {
+    return 'Wert: $score/100.';
   }
 
   @override
