@@ -261,6 +261,15 @@ export async function readLimitedBody(
 
 const WINDOW_MS = 60_000;
 
+/** L2-169: lets the platform finish [work] after the answer has gone out;
+ * elsewhere it runs on by itself. [work] never fails (safeLog). */
+function afterAnswer(work: Promise<void>): void {
+  const runtime = (globalThis as {
+    EdgeRuntime?: { waitUntil?: (p: Promise<unknown>) => void };
+  }).EdgeRuntime;
+  runtime?.waitUntil?.(work);
+}
+
 export function createMcpHandler(
   deps: Dependencies,
   now: () => number = Date.now,
@@ -427,7 +436,11 @@ export function createMcpHandler(
             { "WWW-Authenticate": 'Bearer error="insufficient_scope"' },
           );
         }
-        await safeLog(token.tokenId, name, out.category, out.count, "ok");
+        // Nothing waits between the last check and the answer: the log line
+        // is finished after it has gone out.
+        afterAnswer(
+          safeLog(token.tokenId, name, out.category, out.count, "ok"),
+        );
         return json({
           jsonrpc: "2.0",
           id,

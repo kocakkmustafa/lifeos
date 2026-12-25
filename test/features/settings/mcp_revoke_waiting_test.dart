@@ -101,6 +101,7 @@ McpConnectService _service(
   _Vault vault, {
   required String? Function() account,
   bool Function()? consent,
+  McpTokenStore store = const McpTokenStore(),
 }) => McpConnectService(
   remote: remote,
   vault: vault,
@@ -108,7 +109,25 @@ McpConnectService _service(
   accountId: account,
   clock: () => _clock,
   random: Random(11),
+  store: store,
 );
+
+/// The real list, with a write that can be held halfway, and one that fails.
+class _HeldStore extends McpTokenStore {
+  Completer<void>? hold;
+  bool broken = false;
+
+  @override
+  Future<void> saveAll(List<McpTokenRecord> records) async {
+    if (broken) throw StateError('MCP token list was not saved');
+    final h = hold;
+    if (h != null) {
+      hold = null;
+      await h.future;
+    }
+    await super.saveAll(records);
+  }
+}
 
 Future<String> _connect(McpConnectService s, String state) async {
   final a = await s.approve(
@@ -207,6 +226,76 @@ void main() {
     expect(await sending, 1);
     expect(remote.revoked.map((r) => r.$2), everyElement(isNot('owner-b')));
     expect((await _stored(second)).revokePending, isTrue);
+  });
+
+  test('a revocation while an approval is being written is not lost', () async {
+    String? account = 'owner-a';
+    final remote = _Remote(() => account);
+    final store = _HeldStore();
+    final s = _service(remote, _Vault(), account: () => account, store: store);
+    final first = await _connect(s, 'a');
+    // The second approval's write is held after it read the list.
+    final held = Completer<void>();
+    store.hold = held;
+    final second = _connect(s, 'b');
+    await pumpEventQueue();
+    remote.online = false;
+    final revoking = s.revoke(first);
+    await pumpEventQueue();
+    held.complete();
+    final secondId = await second;
+    expect(await revoking, isFalse);
+    expect((await _stored(first)).revokePending, isTrue);
+    expect((await _stored(first)).isActive(_clock), isFalse);
+    expect((await _stored(secondId)).isActive(_clock), isTrue);
+  });
+
+  test('the list cannot be written: the key goes and the server is asked '
+      'all the same', () async {
+    String? account = 'owner-a';
+    final remote = _Remote(() => account);
+    final vault = _Vault();
+    final store = _HeldStore();
+    final s = _service(remote, vault, account: () => account, store: store);
+    final id = await _connect(s, 'a');
+    store.broken = true;
+    expect(await s.revoke(id), isTrue);
+    expect(vault.keys, isEmpty);
+    expect(remote.revoked, [(id, 'owner-a')]);
+    // Neither kept nor sent: said, not hidden.
+    remote.online = false;
+    final other = await (() async {
+      store.broken = false;
+      final o = await _connect(s, 'b');
+      store.broken = true;
+      return o;
+    })();
+    await expectLater(s.revoke(other), throwsA(isA<StateError>()));
+    expect(vault.keys, isEmpty, reason: 'the key left before the failure');
+  });
+
+  test('two accounts send their own at the same time', () async {
+    String? account = 'owner-a';
+    final remote = _Remote(() => account);
+    final s = _service(remote, _Vault(), account: () => account);
+    final a = await _connect(s, 'a');
+    account = 'owner-b';
+    final b = await _connect(s, 'b');
+    remote.online = false;
+    await s.revoke(b);
+    account = 'owner-a';
+    await s.revoke(a);
+    remote.online = true;
+    remote.gate = Completer<void>();
+    final sendingA = s.sendPendingRevokes();
+    // A's request is on its way when B signs in and sends its own.
+    await pumpEventQueue();
+    account = 'owner-b';
+    final sendingB = s.sendPendingRevokes();
+    remote.gate!.complete();
+    remote.gate = null;
+    await Future.wait([sendingA, sendingB]);
+    expect(remote.revoked, unorderedEquals([(a, 'owner-a'), (b, 'owner-b')]));
   });
 
   test('two sends at the same time ask the server once', () async {
@@ -393,7 +482,8 @@ void main() {
     );
     await tester.pumpAndSettle();
     const waiting =
-        'Ended on this phone. The server will be told once you are online.';
+        'Ended on this phone. The server will be told as soon as it can be '
+        'reached.';
     await tester.tap(find.text('Revoke'));
     await tester.pumpAndSettle();
     expect(find.text('Revoke'), findsNothing);

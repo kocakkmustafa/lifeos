@@ -356,17 +356,26 @@ class McpConnectService {
   /// Ends [tokenId] here at once and asks the server only while [owner] is
   /// the signed-in account; otherwise it waits for [owner].
   Future<bool> _endHere(String tokenId, String owner) async {
-    final now = _clock();
-    await _edit(
-      tokenId,
-      (r) => r.revokedAt == null ? r.revoked(now, pending: true) : r,
-    );
+    // The key first: whatever fails below, it opens nothing any more.
     try {
       await vault.delete(tokenId);
     } catch (_) {
       // An ended key opens nothing; dropEndedKeys tries again.
     }
-    return accountId() == owner && await _send(tokenId);
+    final now = _clock();
+    Object? unsaved;
+    try {
+      await _edit(
+        tokenId,
+        (r) => r.revokedAt == null ? r.revoked(now, pending: true) : r,
+      );
+    } catch (e) {
+      // Not kept as waiting: the server is asked all the same, now.
+      unsaved = e;
+    }
+    final sent = accountId() == owner && await _send(tokenId);
+    if (unsaved != null && !sent) throw unsaved;
+    return sent;
   }
 
   /// The person said no: the client hears `access_denied`, nothing is asked
@@ -465,13 +474,18 @@ class McpConnectService {
   /// signed-in account only; another account's wait until it signs in here.
   /// One that is long past its end is no longer sent: the server closed it by
   /// itself ([kMcpRevokeWaitEnd]). Returns how many still wait.
-  Future<int> sendPendingRevokes() =>
-      _sending ??= _sendPending().whenComplete(() => _sending = null);
-  Future<int>? _sending;
-
-  Future<int> _sendPending() async {
+  Future<int> sendPendingRevokes() {
     final owner = accountId();
-    if (owner == null) return 0;
+    if (owner == null) return Future.value(0);
+    // One send at a time per account; another account's own goes on.
+    return _sending[owner] ??= _sendPending(owner).whenComplete(() {
+      _sending.remove(owner);
+    });
+  }
+
+  final Map<String, Future<int>> _sending = {};
+
+  Future<int> _sendPending(String owner) async {
     var waiting = 0;
     for (final r in await store.list()) {
       if (!r.revokePending || r.ownerId != owner) continue;
@@ -492,7 +506,11 @@ class McpConnectService {
     } catch (_) {
       return false;
     }
-    await _edit(tokenId, _settled);
+    try {
+      await _edit(tokenId, _settled);
+    } catch (_) {
+      // The server took it; a mark left behind only sends it once more.
+    }
     return true;
   }
 
