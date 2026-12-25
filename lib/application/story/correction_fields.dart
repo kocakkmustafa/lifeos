@@ -15,6 +15,7 @@ import 'package:lifeos/application/story/kinds/finance_goal_kind.dart';
 import 'package:lifeos/application/story/kinds/finance_rule_kind.dart';
 import 'package:lifeos/application/story/kinds/life_plan_kind.dart';
 import 'package:lifeos/application/story/kinds/meal_kind.dart';
+import 'package:lifeos/application/story/kinds/person_kind.dart';
 import 'package:lifeos/application/story/kinds/plan_kind.dart';
 import 'package:lifeos/application/story/kinds/portfolio_kind.dart';
 import 'package:lifeos/application/story/kinds/subscription_kind.dart';
@@ -175,6 +176,14 @@ final Map<String, Map<String, RuleField>> correctionFields = {
   LifePlanProgressKind.kindId: {'day': _never, 'percent': _qty, 'plan': _never},
   'habit_check': {'day': _never, 'routine': _never},
   'journal_entry': {'day': _never, 'text': _never},
+  // L2-083: the name is the person's own words (never learned); the card is
+  // a link to one of the owner's own people cards, set only when that card
+  // is among the cards of this owner offered for the name (another
+  // account's card is never one of them).
+  PersonKind.kindId: {
+    'name': _never,
+    'card': const RuleLink(EntityKind.person),
+  },
 };
 
 /// How [field] of [kindId] reads; [RuleNever] for anything not decided.
