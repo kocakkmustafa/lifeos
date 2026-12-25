@@ -473,4 +473,27 @@ void main() {
     expect(find.byType(SourceImportFlow), findsNothing);
     expect(find.text(_en.importPickFile), findsOneWidget);
   });
+
+  testWidgets(
+    'with the way in bound, a Fuelio log goes straight on the '
+    'screen\'s own path (vehicle records): nothing asked, nothing read here',
+    (tester) async {
+      final imp = _Importer();
+      SourceFileImports.current = imp;
+      await pick(
+        tester,
+        XFile.fromData(
+          Uint8List.fromList(
+            utf8.encode('"## Vehicle"\nName\n"Car"\n## Log\n'),
+          ),
+          name: 'fuelio.csv',
+        ),
+      );
+      tester.takeException();
+      expect(find.byType(SourceImportFlow), findsNothing);
+      expect(find.text(_en.srcImportAsk), findsNothing);
+      expect(imp.calls, isEmpty);
+      expect(find.text(_en.importPickFile), findsNothing);
+    },
+  );
 }
