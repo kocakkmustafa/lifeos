@@ -107,7 +107,46 @@ class GatePersonStoryPort implements PersonStoryPort {
     if (date == null) {
       return const WriteResult(status: WriteStatus.rejected, error: 'day');
     }
+    // One change of a card at a time: two quick picks of one card both keep
+    // their mention (the second reads what the first wrote).
+    return _serial(
+      cardId,
+      () => _write(
+        c,
+        name: name,
+        isRole: isRole,
+        cardId: cardId,
+        isNew: isNew,
+        date: date,
+        snippet: snippet,
+      ),
+    );
+  }
+
+  static final Map<String, Future<void>> _tails = {};
+
+  static Future<T> _serial<T>(String key, Future<T> Function() run) {
+    final before = _tails[key] ?? Future<void>.value();
+    final result = before.then((_) => run());
+    final tail = result.then<void>((_) {}, onError: (Object _) {});
+    _tails[key] = tail;
+    tail.whenComplete(() {
+      if (identical(_tails[key], tail)) _tails.remove(key);
+    });
+    return result;
+  }
+
+  Future<WriteResult> _write(
+    KindWriteContext c, {
+    required String name,
+    required bool isRole,
+    required String cardId,
+    required bool isNew,
+    required DateTime date,
+    required String snippet,
+  }) async {
     final List<PersonCard> before;
+    Map<String, Object?>? prior;
     final PersonSuggestion said;
     if (isNew) {
       before = const [];
@@ -120,6 +159,7 @@ class GatePersonStoryPort implements PersonStoryPort {
           error: kPersonCardGone,
         );
       }
+      prior = saved;
       final card = PersonCard.fromJson(saved);
       before = [card];
       // The mention joins the card the person picked, under its own name.
@@ -143,6 +183,7 @@ class GatePersonStoryPort implements PersonStoryPort {
         source: c.source,
         occurredAt: c.occurredAt,
         card: card.toJson(),
+        prior: prior,
       ),
     );
   }

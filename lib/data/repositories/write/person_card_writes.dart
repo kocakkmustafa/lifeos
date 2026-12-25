@@ -15,6 +15,8 @@ library;
 // Private fields, named constructor parameters.
 // ignore_for_file: prefer_initializing_formals
 
+import 'dart:convert';
+
 import 'package:hive_ce/hive.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
@@ -38,6 +40,9 @@ const kPersonCardNoGate = 'no_gate';
 
 /// Error of a change of a card the owner no longer has.
 const kPersonCardGone = 'gone';
+
+/// Error of a change built on a card that was changed since.
+const kPersonCardChanged = 'changed';
 
 /// The cards [scope] sees, as stored (plain JSON).
 typedef PersonCardsRead = List<Map<String, Object?>> Function(String scope);
@@ -94,6 +99,19 @@ class PersonCardHiveExecutor implements StoreExecutor {
 
   static const box = 'people_cards';
 
+  /// Card targets whose change was built on a card read before: target ->
+  /// that card as read. Checked inside the card lock: a card removed or
+  /// changed since (on the people screen) is not written again or
+  /// overwritten; the step fails and nothing of it stays.
+  static final Map<String, Map<String, Object?>> _expected = {};
+
+  /// Expects [target] to hold [card] when its change is written.
+  static void expect(String target, Map<String, Object?> card) =>
+      _expected[target] = card;
+
+  /// Forgets what [target] was expected to hold.
+  static void release(String target) => _expected.remove(target);
+
   static String target(String scope, String cardId) => '$box/$scope/$cardId';
 
   /// (scope, cardId) of a card target; null for any other target. A card
@@ -132,9 +150,14 @@ class PersonCardHiveExecutor implements StoreExecutor {
     final card = <String, Object?>{...payload, 'id': id};
     // One change of the people cards at a time; every other card stays
     // exactly as stored.
+    final expected = _expected[target];
     await PeopleCardKeys.serial(() async {
       final all = _read(scope);
       final i = all.indexWhere((c) => c['id'] == id);
+      if (expected != null &&
+          (i < 0 || jsonEncode(all[i]) != jsonEncode(expected))) {
+        throw StateError('People card changed or removed; nothing written.');
+      }
       if (i >= 0) {
         all[i] = card;
       } else {
@@ -185,6 +208,7 @@ class PersonCardWrite {
     required this.source,
     required this.occurredAt,
     this.card,
+    this.prior,
   });
 
   /// `'guest'` or `'acct:<scope>'`; the active scope must be its.
@@ -199,6 +223,10 @@ class PersonCardWrite {
 
   /// The whole card as it is to be stored (`PersonCard.toJson`).
   final Map<String, Object?>? card;
+
+  /// For an update: the card as read when [card] was built from it. The
+  /// write is refused when the stored card is no longer exactly this one.
+  final Map<String, Object?>? prior;
 }
 
 class PersonCardWrites {
@@ -251,10 +279,31 @@ class PersonCardWrites {
       return const WriteResult(status: _rejected, error: 'card');
     }
     final target = PersonCardHiveExecutor.target(scope, w.cardId);
-    if (w.op == WriteOp.update &&
-        await ex.read(StoreKind.hive, target) == null) {
-      return const WriteResult(status: _rejected, error: kPersonCardGone);
+    final prior = w.prior;
+    if (w.op == WriteOp.update) {
+      final now = await ex.read(StoreKind.hive, target);
+      if (now == null) {
+        return const WriteResult(status: _rejected, error: kPersonCardGone);
+      }
+      // Built on a card that changed since: refused, nothing written.
+      if (prior != null && jsonEncode(now) != jsonEncode(prior)) {
+        return const WriteResult(status: _rejected, error: kPersonCardChanged);
+      }
     }
+    if (prior != null) PersonCardHiveExecutor.expect(target, prior);
+    try {
+      return await _commit(w, ex, target, card);
+    } finally {
+      if (prior != null) PersonCardHiveExecutor.release(target);
+    }
+  }
+
+  Future<WriteResult> _commit(
+    PersonCardWrite w,
+    StoreExecutor ex,
+    String target,
+    Map<String, Object?> card,
+  ) {
     return GateWrites.steps(
       StepsWriteRequest(
         kind: kPersonCardKind,

@@ -17,7 +17,10 @@ import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/data/repositories/write/person_card_writes.dart';
 import 'package:lifeos/domain/story/story_pipeline.dart';
 import 'package:lifeos/domain/story/story_types.dart';
+import 'package:lifeos/data/repositories/tracker_entry_gate_writer.dart';
+import 'package:lifeos/domain/story/story_kind.dart';
 import 'package:lifeos/domain/write_gate/journaled_write.dart';
+import 'package:lifeos/domain/write_gate/write_types.dart';
 import 'package:lifeos/features/brain/data/people_store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -272,6 +275,84 @@ void main() {
       );
       ScopeService.setCurrentUserId('user-a');
       expect(names(), ['Ayşe', 'Anna']);
+    });
+
+    KindWriteContext ctx(String key) => KindWriteContext(
+      ownerRef: a,
+      key: key,
+      recordId: 'person:$key',
+      source: WriteSource.chat,
+      occurredAt: h.now,
+      gate: JournaledWriters.current!,
+    );
+
+    test('two quick picks of one card both keep their mention', () async {
+      await putCard('c1', 'Ayşe', 'okuldan Ayşe');
+      final port = PersonStoryPorts.current!;
+      Future<WriteResult> pick(String key, String said) => port.write(
+        ctx(key),
+        name: 'Ayşe',
+        isRole: false,
+        cardId: 'c1',
+        isNew: false,
+        day: '2026-12-24',
+        snippet: said,
+      );
+      final r = await Future.wait([
+        pick('k1', 'Ayşe ile yürüdük'),
+        pick('k2', 'Ayşe ile koştuk'),
+      ]);
+      expect(r.map((x) => x.status), everyElement(WriteStatus.applied));
+      expect(
+        people.list(scope: 'user-a').single.mentions.map((m) => m.snippet),
+        containsAll(['okuldan Ayşe', 'Ayşe ile yürüdük', 'Ayşe ile koştuk']),
+      );
+    });
+
+    test('a card changed or removed after it was read is not written again '
+        'or overwritten', () async {
+      await putCard('c1', 'Ayşe', 'okuldan Ayşe');
+      final writes = PersonCardWrites();
+      final read = (await writes.read(a, 'c1'))!;
+      final card = {
+        ...read,
+        'mentions': [
+          ...(read['mentions']! as List),
+          {'date': '2026-12-24', 'snippet': 'yeni'},
+        ],
+      };
+      // Changed on the people screen after the read: refused.
+      await Hive.box<dynamic>('lifeos').put(PeopleStore.keyOf('user-a'), [
+        {...read, 'name': 'Ayşe K.'},
+      ]);
+      final changed = await writes.write(
+        PersonCardWrite(
+          ownerRef: a,
+          idempotencyKey: 'k-changed',
+          op: WriteOp.update,
+          cardId: 'c1',
+          source: WriteSource.chat,
+          occurredAt: h.now,
+          card: card,
+          prior: read,
+        ),
+      );
+      expect(changed.error, kPersonCardChanged);
+      expect(names(), ['Ayşe K.']);
+
+      // Removed between the check and the step (inside the card lock): the
+      // step fails, the card does not come back.
+      final ex = TrackerEntryGateWriter.executor!;
+      final target = PersonCardHiveExecutor.target('user-a', 'c1');
+      final now = (await ex.read(StoreKind.hive, target))!;
+      PersonCardHiveExecutor.expect(target, now);
+      addTearDown(() => PersonCardHiveExecutor.release(target));
+      await people.remove('c1');
+      await expectLater(
+        ex.write(StoreKind.hive, target, {...now, 'name': 'X'}),
+        throwsStateError,
+      );
+      expect(names(), isEmpty);
     });
   });
 
