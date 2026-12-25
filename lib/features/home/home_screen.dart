@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:lifeos/application/sources/health_source_connect.dart';
+import 'package:lifeos/core/config/runtime_flags.dart' show kNehirPrototype;
 import 'package:lifeos/domain/compute/asset_reminders.dart';
 import 'package:lifeos/domain/discover/discover_lens.dart';
 import 'package:lifeos/domain/sources/source_switch.dart';
@@ -14,6 +15,7 @@ import 'package:lifeos/features/health/widgets/health_connect_card.dart';
 import 'package:lifeos/features/home/start_screen_choice.dart';
 import 'package:lifeos/features/home/widgets/discover_lenses_section.dart';
 import 'package:lifeos/features/life/providers/habit_provider.dart';
+import 'package:lifeos/features/nehir/nehir_screen.dart';
 import 'package:lifeos/features/today/domain/providers/health_entry_providers.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/life_kit.dart';
@@ -32,7 +34,11 @@ class HomeScreen extends ConsumerWidget {
     super.key,
     this.sourceStrip = kSourceStrip,
     this.progressive = kProgressiveStart,
+    this.river = kNehirPrototype,
+    this.riverBuilder = _dayRiver,
   });
+
+  static Widget _dayRiver(BuildContext context) => const NehirScreen();
 
   /// L2-152: the strip's switch (off in release). While on and the phone's
   /// health source is offered, the health card stays also for a person the
@@ -44,6 +50,13 @@ class HomeScreen extends ConsumerWidget {
   /// chat first and only the areas in use, all of them after
   /// [kStartAllAfterRecordDays] record days; one row switches either way.
   final bool progressive;
+
+  /// L2-224 c: whether the Day River is built in ([kNehirPrototype], off in
+  /// release). Only then is it offered as a third start screen.
+  final bool river;
+
+  /// What `/home` shows when the person chose the Day River.
+  final WidgetBuilder riverBuilder;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -58,6 +71,25 @@ class HomeScreen extends ConsumerWidget {
     // While the stored choice loads, nothing of the areas is shown: no flash
     // of the former start screen before the simple one.
     final loading = progressive && choice == null;
+    if (river && choice == StartScreenChoice.river) {
+      // The Day River in place of the areas; the same row leads back.
+      return _ReadAgainOnReturn(
+        child: Scaffold(
+          body: Column(
+            children: [
+              Expanded(child: riverBuilder(context)),
+              SafeArea(
+                top: false,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: _StartChoiceRow(current: choice!, river: river),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
     final simple = choice == StartScreenChoice.simple;
     final usage = simple
         ? StartUsage.of(
@@ -142,7 +174,7 @@ class HomeScreen extends ConsumerWidget {
               ],
               if (choice != null) ...[
                 const SizedBox(height: 8),
-                _StartChoiceRow(current: choice),
+                _StartChoiceRow(current: choice, river: river),
               ],
               const SizedBox(height: 12),
               Text(
@@ -252,38 +284,59 @@ class _ReadAgainOnReturnState extends ConsumerState<_ReadAgainOnReturn> {
 /// The one place that switches the start screen, both ways, at any time.
 /// It changes only what `/home` shows first; no record is touched.
 class _StartChoiceRow extends ConsumerWidget {
-  const _StartChoiceRow({required this.current});
+  const _StartChoiceRow({required this.current, required this.river});
   final StartScreenChoice current;
+
+  /// The Day River is offered as a third choice (L2-224 c).
+  final bool river;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
-    final toFormer = current == StartScreenChoice.simple;
+    Widget button(Key key, StartScreenChoice target, String label) =>
+        TextButton(
+          key: key,
+          style: TextButton.styleFrom(
+            minimumSize: const Size(kLifeTouchTarget, kLifeTouchTarget),
+          ),
+          onPressed: () async {
+            try {
+              await ref.read(startScreenChoiceProvider.notifier).choose(target);
+            } catch (_) {
+              // Not saved: the start screen stays as it is; the person is
+              // told.
+              if (!context.mounted) return;
+              ScaffoldMessenger.maybeOf(
+                context,
+              )?.showSnackBar(SnackBar(content: Text(l10n.genericError)));
+            }
+          },
+          child: Text(label),
+        );
+    final former = current == StartScreenChoice.former;
     return Align(
       alignment: AlignmentDirectional.centerStart,
-      child: TextButton(
-        key: const ValueKey('start-choice'),
-        style: TextButton.styleFrom(
-          minimumSize: const Size(kLifeTouchTarget, kLifeTouchTarget),
-        ),
-        onPressed: () async {
-          try {
-            await ref
-                .read(startScreenChoiceProvider.notifier)
-                .choose(
-                  toFormer
-                      ? StartScreenChoice.former
-                      : StartScreenChoice.simple,
-                );
-          } catch (_) {
-            // Not saved: the start screen stays as it is; the person is told.
-            if (!context.mounted) return;
-            ScaffoldMessenger.maybeOf(
-              context,
-            )?.showSnackBar(SnackBar(content: Text(l10n.genericError)));
-          }
-        },
-        child: Text(toFormer ? l10n.startShowFormer : l10n.startShowSimple),
+      child: Wrap(
+        children: [
+          if (former)
+            button(
+              const ValueKey('start-choice'),
+              StartScreenChoice.simple,
+              l10n.startShowSimple,
+            )
+          else
+            button(
+              const ValueKey('start-choice'),
+              StartScreenChoice.former,
+              l10n.startShowFormer,
+            ),
+          if (former && river)
+            button(
+              const ValueKey('start-choice-river'),
+              StartScreenChoice.river,
+              l10n.startShowRiver,
+            ),
+        ],
       ),
     );
   }

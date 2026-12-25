@@ -49,6 +49,7 @@ Map<String, Set<String>> _days({
 Future<void> _pump(
   WidgetTester t, {
   required bool progressive,
+  bool river = false,
   Map<String, Set<String>>? days,
   Map<String, Set<String>> Function()? readDays,
   List<Override> extra = const [],
@@ -65,7 +66,14 @@ Future<void> _pump(
         routes: [
           GoRoute(
             path: '/home',
-            builder: (_, _) => HomeScreen(progressive: progressive),
+            builder: (_, _) => HomeScreen(
+              progressive: progressive,
+              river: river,
+              riverBuilder: (_) => const ColoredBox(
+                key: ValueKey('day-river'),
+                color: Color(0xFF000000),
+              ),
+            ),
           ),
           for (final lens in discoverLenses)
             GoRoute(
@@ -520,6 +528,99 @@ void main() {
     );
     expect(row.dy, lessThan(legal.dy));
   });
+
+  group('L2-224 c: the Day River as a third start screen', () {
+    test('a stored river is read only where the river is built in', () async {
+      SharedPreferences.setMockInitialValues({StartScreenStore.key: 'river'});
+      final p = await SharedPreferences.getInstance();
+      expect(StartScreenStore.read(p, river: true), StartScreenChoice.river);
+      expect(StartScreenStore.read(p, river: false), StartScreenChoice.former);
+      expect(StartScreenStore.read(p), StartScreenChoice.former);
+      expect(
+        StartScreenStore.read(p, on: false, river: true),
+        StartScreenChoice.former,
+      );
+    });
+
+    testWidgets('without the river no river choice is offered', (t) async {
+      await _pump(
+        t,
+        progressive: true,
+        extra: [_choice(StartScreenChoice.former)],
+      );
+      expect(find.byKey(const ValueKey('start-choice-river')), findsNothing);
+      expect(find.text(_en.startShowRiver), findsNothing);
+    });
+
+    testWidgets('a stored river without the river built in is the former '
+        'start screen', (t) async {
+      await _pump(
+        t,
+        progressive: true,
+        extra: [_choice(StartScreenChoice.river)],
+      );
+      expect(find.byKey(const ValueKey('day-river')), findsNothing);
+      for (final lens in discoverLenses) {
+        expect(_row(lens.route), findsOneWidget);
+      }
+    });
+
+    testWidgets('to the river and back through the real store, no record '
+        'touched', (t) async {
+      SharedPreferences.setMockInitialValues({
+        StartScreenStore.key: 'former',
+        'streak.enabled': true,
+      });
+      await _pump(t, progressive: true, river: true, extra: [_riverStore()]);
+      expect(find.text(_en.startShowSimple), findsOneWidget);
+      await t.tap(find.byKey(const ValueKey('start-choice-river')));
+      await t.pumpAndSettle();
+      expect(find.byKey(const ValueKey('day-river')), findsOneWidget);
+      for (final lens in discoverLenses) {
+        expect(_row(lens.route), findsNothing);
+      }
+      final p = await SharedPreferences.getInstance();
+      expect(p.getString(StartScreenStore.key), 'river');
+      // The way back: one row, one tap.
+      expect(find.byKey(const ValueKey('start-choice-river')), findsNothing);
+      await t.tap(find.text(_en.startShowFormer));
+      await t.pumpAndSettle();
+      expect(find.byKey(const ValueKey('day-river')), findsNothing);
+      for (final lens in discoverLenses) {
+        expect(_row(lens.route), findsOneWidget);
+      }
+      expect(p.getString(StartScreenStore.key), 'former');
+      expect(p.getKeys(), {StartScreenStore.key, 'streak.enabled'});
+    });
+
+    testWidgets('the simple start leads back to the former one only', (
+      t,
+    ) async {
+      await _pump(
+        t,
+        progressive: true,
+        river: true,
+        extra: [_choice(StartScreenChoice.simple)],
+      );
+      expect(find.byKey(const ValueKey('start-choice-river')), findsNothing);
+      expect(find.text(_en.startShowFormer), findsOneWidget);
+    });
+
+    testWidgets('a river choice that is not saved leaves the river', (t) async {
+      await _pump(
+        t,
+        progressive: true,
+        river: true,
+        extra: [startScreenChoiceProvider.overrideWith(_FailingRiver.new)],
+      );
+      expect(find.byKey(const ValueKey('day-river')), findsOneWidget);
+      await t.tap(find.text(_en.startShowFormer));
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 100));
+      expect(find.text(_en.genericError), findsOneWidget);
+      expect(find.byKey(const ValueKey('day-river')), findsOneWidget);
+    });
+  });
 }
 
 /// The real notifier's save path, read from the store as with the switch on.
@@ -584,4 +685,21 @@ class _Assets implements AssetsRepository {
 class _Broken extends StartScreenChoiceNotifier {
   @override
   Future<StartScreenChoice> build() async => throw StateError('prefs closed');
+}
+
+class _RiverStore extends StartScreenChoiceNotifier {
+  @override
+  Future<StartScreenChoice> build() async =>
+      StartScreenStore.read(await SharedPreferences.getInstance(), river: true);
+}
+
+Override _riverStore() =>
+    startScreenChoiceProvider.overrideWith(_RiverStore.new);
+
+class _FailingRiver extends StartScreenChoiceNotifier {
+  @override
+  Future<StartScreenChoice> build() async => StartScreenChoice.river;
+  @override
+  Future<void> choose(StartScreenChoice choice) async =>
+      throw StateError('Start screen choice was not saved');
 }
