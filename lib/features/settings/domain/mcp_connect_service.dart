@@ -326,7 +326,7 @@ class McpConnectService {
     );
     try {
       await vault.write(secret.tokenId, secret.key);
-      await store.saveAll([...await store.list(), record]);
+      await _append(record);
     } catch (_) {
       // Not kept here means not listed and not revocable here: the server
       // ends it at once, and the client never gets the code.
@@ -342,7 +342,31 @@ class McpConnectService {
       }
       rethrow;
     }
+    // L2-169: the consent was withdrawn, or the account changed, while the
+    // server took the approval. Withdrawing ended every listed connection,
+    // but this one was not listed yet: it ends here, and the client never
+    // gets the code.
+    if (!consentGranted() || accountId() != owner) {
+      await _endHere(record.tokenId, owner);
+      throw const McpConsentRequired();
+    }
     return McpApproval(request.answer({'code': code}), record: record);
+  }
+
+  /// Ends [tokenId] here at once and asks the server only while [owner] is
+  /// the signed-in account; otherwise it waits for [owner].
+  Future<bool> _endHere(String tokenId, String owner) async {
+    final now = _clock();
+    await _edit(
+      tokenId,
+      (r) => r.revokedAt == null ? r.revoked(now, pending: true) : r,
+    );
+    try {
+      await vault.delete(tokenId);
+    } catch (_) {
+      // An ended key opens nothing; dropEndedKeys tries again.
+    }
+    return accountId() == owner && await _send(tokenId);
   }
 
   /// The person said no: the client hears `access_denied`, nothing is asked
@@ -357,6 +381,12 @@ class McpConnectService {
       await dropEndedKeys();
     } catch (_) {
       // The list is shown all the same; the next start or list tries again.
+    }
+    try {
+      // L2-169: what waits to reach the server is sent first.
+      await sendPendingRevokes();
+    } catch (_) {
+      // Still waiting; shown as such.
     }
     final owner = accountId();
     if (owner == null) return const [];
@@ -414,29 +444,97 @@ class McpConnectService {
   /// Tek dokunuşla iptal: anahtar cihazdan hemen silinir, kayıt iptal
   /// olarak kalır (günlük görülebilsin), sunucuya iptal gider. Başka bir
   /// hesabın bağlantısı buradan bitirilmez ([McpNotOwner]).
-  Future<void> revoke(String tokenId) async {
+  ///
+  /// L2-169: the connection is ended here at once, before the server is
+  /// asked. When the server cannot be reached the record says so
+  /// ([McpTokenRecord.revokePending]), survives a restart and is sent again
+  /// by [sendPendingRevokes] for this account only. True when the server took
+  /// it now, false while it waits.
+  Future<bool> revoke(String tokenId) async {
     final owner = accountId();
-    final all = await store.list();
-    final mine = all.where((r) => r.tokenId == tokenId && r.ownerId == owner);
+    final mine = (await store.list()).where(
+      (r) => r.tokenId == tokenId && r.ownerId == owner,
+    );
     if (owner == null || mine.isEmpty) throw const McpNotOwner();
-    final now = _clock();
-    await vault.delete(tokenId);
-    await store.saveAll([
-      for (final r in all)
-        r.tokenId == tokenId && r.revokedAt == null ? r.revoked(now) : r,
-    ]);
-    await remote.revoke(tokenId);
+    // Kept as waiting first: a stop between here and the answer leaves it to
+    // be sent again, never forgotten.
+    return _endHere(tokenId, owner);
   }
+
+  /// L2-169: revocations that could not reach the server, sent again for the
+  /// signed-in account only; another account's wait until it signs in here.
+  /// One that is long past its end is no longer sent: the server closed it by
+  /// itself ([kMcpRevokeWaitEnd]). Returns how many still wait.
+  Future<int> sendPendingRevokes() =>
+      _sending ??= _sendPending().whenComplete(() => _sending = null);
+  Future<int>? _sending;
+
+  Future<int> _sendPending() async {
+    final owner = accountId();
+    if (owner == null) return 0;
+    var waiting = 0;
+    for (final r in await store.list()) {
+      if (!r.revokePending || r.ownerId != owner) continue;
+      if (_clock().isAfter(r.expiresAt.add(kMcpRevokeWaitEnd))) {
+        await _edit(r.tokenId, _settled);
+        continue;
+      }
+      // Asked with the session of the account that made it, and no other.
+      if (accountId() != owner || !await _send(r.tokenId)) waiting++;
+    }
+    return waiting;
+  }
+
+  /// Asks the server once; the waiting mark goes only when it answered.
+  Future<bool> _send(String tokenId) async {
+    try {
+      await remote.revoke(tokenId);
+    } catch (_) {
+      return false;
+    }
+    await _edit(tokenId, _settled);
+    return true;
+  }
+
+  static McpTokenRecord _settled(McpTokenRecord r) =>
+      r.revokePending ? r.revoked(r.revokedAt!) : r;
+
+  /// One change of one record, read fresh and written in turn with the
+  /// others of this service.
+  Future<void> _edit(
+    String tokenId,
+    McpTokenRecord Function(McpTokenRecord) change,
+  ) {
+    final next = _writes.then((_) async {
+      await store.saveAll([
+        for (final r in await store.list())
+          r.tokenId == tokenId ? change(r) : r,
+      ]);
+    });
+    _writes = next.then<void>((_) {}, onError: (Object _) {});
+    return next;
+  }
+
+  Future<void> _append(McpTokenRecord record) {
+    final next = _writes.then(
+      (_) async => store.saveAll([...await store.list(), record]),
+    );
+    _writes = next.then<void>((_) {}, onError: (Object _) {});
+    return next;
+  }
+
+  Future<void> _writes = Future.value();
 
   /// R4 geri çekilince: hesabın açık tüm belirteçleri iptal edilir (anahtar
   /// cihazdan silinir, kayıt iptal olarak kalır, sunucuya iptal gider). Biri
-  /// sunucuya iletilemese de diğerleri sürer; iletilemeyenlerin sayısı döner.
+  /// sunucuya iletilemese de diğerleri sürer; iletilemeyenlerin sayısı döner
+  /// (L2-169: they wait and are sent again).
   Future<int> revokeAll() async {
     var failed = 0;
     for (final r in await list()) {
       if (r.revokedAt != null) continue;
       try {
-        await revoke(r.tokenId);
+        if (!await revoke(r.tokenId)) failed++;
       } catch (_) {
         failed++;
       }
@@ -444,6 +542,12 @@ class McpConnectService {
     return failed;
   }
 }
+
+/// L2-169: how long after its end a revocation that could not be sent is
+/// still sent. The server ends every access within 20 minutes of its own
+/// start (`tokens_open_is_short`); the rest is room for a phone clock that is
+/// off.
+const Duration kMcpRevokeWaitEnd = Duration(hours: 1);
 
 final mcpRemoteProvider = Provider<McpRemote>(
   (ref) => const DisabledMcpRemote(),
