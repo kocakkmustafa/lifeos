@@ -20177,4 +20177,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get startShowSimple => 'Usa la schermata iniziale più semplice';
+
+  @override
+  String get correctionValueGone => 'una voce che non c’è più';
 }

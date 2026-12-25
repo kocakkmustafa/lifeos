@@ -34358,6 +34358,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Use the simpler start screen'**
   String get startShowSimple;
+
+  /// Learning from a correction: the value of a rule links to one of the person's own records (a person, an account, a thing) that is no longer there.
+  ///
+  /// In en, this message translates to:
+  /// **'a record that is no longer there'**
+  String get correctionValueGone;
 }
 
 class _AppLocalizationsDelegate

@@ -19353,4 +19353,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get startShowSimple => 'シンプルなスタート画面にする';
+
+  @override
+  String get correctionValueGone => 'もう存在しない記録';
 }

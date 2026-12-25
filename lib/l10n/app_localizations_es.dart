@@ -20142,6 +20142,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get startShowSimple => 'Usar la pantalla de inicio más sencilla';
+
+  @override
+  String get correctionValueGone => 'un registro que ya no existe';
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
@@ -40282,4 +40285,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get startShowSimple => 'Usar la pantalla de inicio más sencilla';
+
+  @override
+  String get correctionValueGone => 'un registro que ya no existe';
 }

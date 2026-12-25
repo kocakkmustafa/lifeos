@@ -20014,4 +20014,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get startShowSimple => 'सरल शुरुआती स्क्रीन इस्तेमाल करें';
+
+  @override
+  String get correctionValueGone => 'एक रिकॉर्ड जो अब मौजूद नहीं है';
 }

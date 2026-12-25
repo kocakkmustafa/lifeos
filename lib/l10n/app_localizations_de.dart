@@ -20160,4 +20160,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get startShowSimple => 'Einfacheren Startbildschirm nutzen';
+
+  @override
+  String get correctionValueGone => 'ein Eintrag, den es nicht mehr gibt';
 }

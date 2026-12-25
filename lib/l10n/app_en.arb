@@ -10831,5 +10831,7 @@
   "startShowFormer": "Show the full start screen",
   "@startShowFormer": {"description": "L2-088: button on the simple start screen that switches back to the full (former) start screen."},
   "startShowSimple": "Use the simpler start screen",
-  "@startShowSimple": {"description": "L2-088: button on the full start screen that switches to the simple start screen."}
+  "@startShowSimple": {"description": "L2-088: button on the full start screen that switches to the simple start screen."},
+  "correctionValueGone": "a record that is no longer there",
+  "@correctionValueGone": {"description": "Learning from a correction: the value of a rule links to one of the person's own records (a person, an account, a thing) that is no longer there."}
 }

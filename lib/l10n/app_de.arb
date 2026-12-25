@@ -7800,5 +7800,6 @@
   "startSimpleIntro": "Erzähl im Chat von deinem Tag. Je mehr du die App nutzt, desto mehr erscheint hier.",
   "startHiddenAreas": "{count, plural, one{1 weiterer Bereich erscheint hier, wenn du ihn nutzt} other{{count} weitere Bereiche erscheinen hier, wenn du sie nutzt}}",
   "startShowFormer": "Vollständigen Startbildschirm zeigen",
-  "startShowSimple": "Einfacheren Startbildschirm nutzen"
+  "startShowSimple": "Einfacheren Startbildschirm nutzen",
+  "correctionValueGone": "ein Eintrag, den es nicht mehr gibt"
 }

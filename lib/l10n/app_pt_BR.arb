@@ -7800,5 +7800,6 @@
   "startSimpleIntro": "Comece contando seu dia no chat. Mais coisas aparecem aqui conforme você usa o app.",
   "startHiddenAreas": "{count, plural, one{Mais 1 área aparecerá aqui quando você usá-la} other{Mais {count} áreas aparecerão aqui quando você usá-las}}",
   "startShowFormer": "Mostrar a tela inicial completa",
-  "startShowSimple": "Usar a tela inicial mais simples"
+  "startShowSimple": "Usar a tela inicial mais simples",
+  "correctionValueGone": "um registro que não existe mais"
 }

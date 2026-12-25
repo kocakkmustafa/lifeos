@@ -19125,6 +19125,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get startShowSimple => '使用更简单的开始界面';
+
+  @override
+  String get correctionValueGone => '已不存在的记录';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -38248,4 +38251,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get startShowSimple => '使用更简单的开始界面';
+
+  @override
+  String get correctionValueGone => '已不存在的记录';
 }

@@ -7800,5 +7800,6 @@
   "startSimpleIntro": "まずはチャットで今日のことを話してみましょう。アプリを使うほど、ここに表示される内容が増えます。",
   "startHiddenAreas": "{count, plural, one{あと1つの領域は、使い始めるとここに表示されます} other{あと{count}つの領域は、使い始めるとここに表示されます}}",
   "startShowFormer": "すべてを表示するスタート画面にする",
-  "startShowSimple": "シンプルなスタート画面にする"
+  "startShowSimple": "シンプルなスタート画面にする",
+  "correctionValueGone": "もう存在しない記録"
 }

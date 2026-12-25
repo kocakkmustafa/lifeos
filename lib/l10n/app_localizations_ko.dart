@@ -19421,4 +19421,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get startShowSimple => '더 간단한 시작 화면 사용';
+
+  @override
+  String get correctionValueGone => '더 이상 없는 기록';
 }

@@ -20229,4 +20229,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get startShowSimple => 'Utiliser l’écran d’accueil simplifié';
+
+  @override
+  String get correctionValueGone => 'un élément qui n’existe plus';
 }

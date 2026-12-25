@@ -7800,5 +7800,6 @@
   "startSimpleIntro": "Commencez par raconter votre journée dans le chat. D’autres éléments apparaîtront ici au fil de votre utilisation.",
   "startHiddenAreas": "{count, plural, one{1 autre domaine apparaîtra ici quand vous l’utiliserez} other{{count} autres domaines apparaîtront ici quand vous les utiliserez}}",
   "startShowFormer": "Afficher l’écran d’accueil complet",
-  "startShowSimple": "Utiliser l’écran d’accueil simplifié"
+  "startShowSimple": "Utiliser l’écran d’accueil simplifié",
+  "correctionValueGone": "un élément qui n’existe plus"
 }

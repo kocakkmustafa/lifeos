@@ -7668,5 +7668,6 @@
   "startSimpleIntro": "Gününü sohbette anlatarak başla. Uygulamayı kullandıkça burada daha fazlası görünür.",
   "startHiddenAreas": "{count, plural, one{{count} alan daha, kullandığında burada görünür} other{{count} alan daha, kullandığında burada görünür}}",
   "startShowFormer": "Tam başlangıç ekranını göster",
-  "startShowSimple": "Daha sade başlangıç ekranını kullan"
+  "startShowSimple": "Daha sade başlangıç ekranını kullan",
+  "correctionValueGone": "artık olmayan bir kayıt"
 }

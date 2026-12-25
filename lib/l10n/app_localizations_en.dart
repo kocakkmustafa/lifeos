@@ -19954,4 +19954,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get startShowSimple => 'Use the simpler start screen';
+
+  @override
+  String get correctionValueGone => 'a record that is no longer there';
 }

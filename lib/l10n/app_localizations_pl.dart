@@ -20206,4 +20206,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get startShowSimple => 'Użyj prostszego ekranu startowego';
+
+  @override
+  String get correctionValueGone => 'wpis, którego już nie ma';
 }
