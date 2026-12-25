@@ -17431,9 +17431,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get searchRecordRelated => 'İlgili kayıtlar';
 
   @override
-  String get searchRecordOpenPlace => 'Kaydedildiği yerde aç';
-
-  @override
   String searchAnswerTotal(String amount) {
     return 'Bu kayıtların toplamı: $amount';
   }

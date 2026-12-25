@@ -17612,9 +17612,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get searchRecordRelated => 'Registros relacionados';
 
   @override
-  String get searchRecordOpenPlace => 'Abrir onde está guardado';
-
-  @override
   String searchAnswerTotal(String amount) {
     return 'Total destes registros: $amount';
   }
@@ -37354,9 +37351,6 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get searchRecordRelated => 'Registros relacionados';
-
-  @override
-  String get searchRecordOpenPlace => 'Abrir onde está salvo';
 
   @override
   String searchAnswerTotal(String amount) {

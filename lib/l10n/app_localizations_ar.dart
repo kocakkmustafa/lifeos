@@ -17530,9 +17530,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get searchRecordRelated => 'سجلات ذات صلة';
 
   @override
-  String get searchRecordOpenPlace => 'افتح حيث حُفظ';
-
-  @override
   String searchAnswerTotal(String amount) {
     return 'مجموع هذه السجلات: $amount';
   }

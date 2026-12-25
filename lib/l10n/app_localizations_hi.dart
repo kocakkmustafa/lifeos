@@ -17526,9 +17526,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get searchRecordRelated => 'संबंधित रिकॉर्ड';
 
   @override
-  String get searchRecordOpenPlace => 'जहाँ सहेजा है वहाँ खोलें';
-
-  @override
   String searchAnswerTotal(String amount) {
     return 'इन रिकॉर्ड का कुल: $amount';
   }
