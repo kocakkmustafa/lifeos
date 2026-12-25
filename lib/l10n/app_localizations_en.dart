@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -17544,4 +17545,48 @@ class AppLocalizationsEn extends AppLocalizations {
   String crisisLinesCountry(String country) {
     return 'These numbers are for the country set on this phone ($country). If you are somewhere else, call the local emergency number there.';
   }
+
+  @override
+  String get imageTextEntry => 'Read text from a photo';
+
+  @override
+  String get imageTextTitle => 'Text from a photo';
+
+  @override
+  String get imageTextIntro =>
+      'The photo is read on this phone. It is not sent anywhere and is deleted when you leave this screen. Nothing is saved until you send the text yourself.';
+
+  @override
+  String get imageTextUnavailable =>
+      'This phone cannot read text from a photo yet. You can type the text instead.';
+
+  @override
+  String get imageTextFromGallery => 'Choose a photo';
+
+  @override
+  String get imageTextFromCamera => 'Take a photo';
+
+  @override
+  String get imageTextCropHint => 'Drag over the photo to read only one part.';
+
+  @override
+  String get imageTextReadPart => 'Read this part';
+
+  @override
+  String get imageTextWholePhoto => 'Whole photo';
+
+  @override
+  String get imageTextNothingFound =>
+      'No text was found here. Try another part or another photo.';
+
+  @override
+  String get imageTextFailed =>
+      'This photo could not be read. Try another one.';
+
+  @override
+  String get imageTextCheckFigures =>
+      'Check the marked lines: reading mistakes are most often in numbers. You can correct every line.';
+
+  @override
+  String get imageTextUse => 'Use this text';
 }

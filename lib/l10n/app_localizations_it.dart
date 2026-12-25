@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -17733,4 +17734,49 @@ class AppLocalizationsIt extends AppLocalizations {
   String crisisLinesCountry(String country) {
     return 'Questi numeri valgono per il paese impostato su questo telefono ($country). Se ti trovi altrove, chiama il numero di emergenza del posto.';
   }
+
+  @override
+  String get imageTextEntry => 'Leggi il testo da una foto';
+
+  @override
+  String get imageTextTitle => 'Testo da una foto';
+
+  @override
+  String get imageTextIntro =>
+      'La foto viene letta su questo telefono. Non viene inviata da nessuna parte e viene eliminata quando esci da questa schermata. Nulla viene salvato finché non invii tu il testo.';
+
+  @override
+  String get imageTextUnavailable =>
+      'Questo telefono non può ancora leggere il testo di una foto. Puoi digitare il testo.';
+
+  @override
+  String get imageTextFromGallery => 'Scegli una foto';
+
+  @override
+  String get imageTextFromCamera => 'Scatta una foto';
+
+  @override
+  String get imageTextCropHint =>
+      'Trascina sulla foto per leggerne solo una parte.';
+
+  @override
+  String get imageTextReadPart => 'Leggi questa parte';
+
+  @override
+  String get imageTextWholePhoto => 'Foto intera';
+
+  @override
+  String get imageTextNothingFound =>
+      'Nessun testo trovato qui. Prova un\'altra parte o un\'altra foto.';
+
+  @override
+  String get imageTextFailed =>
+      'Non è stato possibile leggere questa foto. Provane un\'altra.';
+
+  @override
+  String get imageTextCheckFigures =>
+      'Controlla le righe segnate: gli errori di lettura sono quasi sempre nei numeri. Puoi correggere ogni riga.';
+
+  @override
+  String get imageTextUse => 'Usa questo testo';
 }
