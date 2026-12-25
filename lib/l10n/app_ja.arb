@@ -3585,6 +3585,8 @@
   "pw2OfferConfirmationNote": "確定する前に、ストアで価格、請求条件、利用可能な特典が表示されます。",
   "pw2GoPro": "Premiumにする",
   "pw2AlreadyPremium": "すでにPremiumです",
+  "pw2CheckingAccount": "このアカウントの購入を確認しています…",
+  "pw2CheckFailed": "このアカウントの購入を確認できませんでした。お持ちの権利がまだここに表示されない場合があります。接続を確認して、もう一度お試しください。",
   "restoreRefusedOtherAccount": "この購入は別のLifeOSアカウントのものです。利用するには、そのアカウントでサインインしてください。",
   "restoreRefusedSignIn": "LifeOSアカウントにサインインしてから、もう一度復元してください。",
   "restoreRefusedNotConfirmed": "ストアでこのアカウントの有効な購入を確認できませんでした。",

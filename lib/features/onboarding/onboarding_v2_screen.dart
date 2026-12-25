@@ -8,6 +8,7 @@ import 'package:logging/logging.dart';
 
 import 'package:lifeos/app/di/onboarding_providers.dart';
 import 'package:lifeos/core/services/app_refresh.dart';
+import 'package:lifeos/core/services/entitlement_sign_in_check.dart';
 import 'package:lifeos/core/services/premium_service.dart';
 import 'package:lifeos/core/services/routine_notification_service.dart';
 import 'package:lifeos/core/services/routine_repository.dart';
@@ -946,12 +947,49 @@ class _OnboardingV2State extends ConsumerState<OnboardingV2Screen> {
   }
 
   // ── 7/7 Soft paywall ──
-  Widget _paywallStep(AppLocalizations l10n) {
-    // L2-181: whoever already has a right sees no offer, decided by the local
-    // entitlement as on the purchase screen (L2-180), never by the store.
+  Widget _paywallStep(AppLocalizations l10n) => ListenableBuilder(
+    // L2-181: right after a sign-in the server's answer is open.
+    listenable: ref.read(entitlementSignInCheckProvider),
+    builder: (context, _) => _paywallStepBody(l10n),
+  );
+
+  Widget _paywallStepBody(AppLocalizations l10n) {
+    // L2-181: while the server's answer for an account just signed in is
+    // open, neither a right nor an offer is shown (the storage may still be
+    // the account before).
+    final check = ref.read(entitlementSignInCheckProvider);
+    final phase = check.current;
+    Widget startFooter() => Align(
+      alignment: AlignmentDirectional.centerEnd,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: kLifeTouchTarget),
+        child: _primaryButton(l10n.onb2Start, () => _complete()),
+      ),
+    );
+    // The storage may still hold the account before: nothing of it is shown.
     ref.watch(appRefreshProvider);
     final tier = ref.watch(premiumServiceProvider).currentTier;
-    if (tier == PremiumTier.plus || tier == PremiumTier.pro) {
+    final hasRight = tier == PremiumTier.plus || tier == PremiumTier.pro;
+    if (check.storageMoving ||
+        (!hasRight && phase == EntitlementCheckPhase.checking)) {
+      return _frame(
+        stepLabel: '7 / 7',
+        children: [
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              l10n.pw2CheckingAccount,
+              key: const ValueKey('onb2-checking-account'),
+              style: LifeType.h1(context),
+            ),
+          ),
+        ],
+        footer: startFooter(),
+      );
+    }
+    // L2-181: whoever already has a right sees no offer, decided by the local
+    // entitlement as on the purchase screen (L2-180), never by the store.
+    if (hasRight) {
       return _frame(
         stepLabel: '7 / 7',
         children: [
@@ -970,6 +1008,33 @@ class _OnboardingV2State extends ConsumerState<OnboardingV2Screen> {
             child: _primaryButton(l10n.onb2Start, () => _complete()),
           ),
         ),
+      );
+    }
+    if (phase == EntitlementCheckPhase.failed) {
+      // Nothing offered to someone who may already hold a right; said, with
+      // a way to ask again.
+      return _frame(
+        stepLabel: '7 / 7',
+        children: [
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              l10n.pw2CheckFailed,
+              key: const ValueKey('onb2-check-failed'),
+              style: LifeType.body(context),
+            ),
+          ),
+          const SizedBox(height: 8),
+          TextButton(
+            key: const ValueKey('onb2-check-retry'),
+            onPressed: check.retry,
+            style: TextButton.styleFrom(
+              minimumSize: const Size(kLifeTouchTarget, kLifeTouchTarget),
+            ),
+            child: Text(l10n.retry),
+          ),
+        ],
+        footer: startFooter(),
       );
     }
     final products = ref.watch(subscriptionProductsProvider);

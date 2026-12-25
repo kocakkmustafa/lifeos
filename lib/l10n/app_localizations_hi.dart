@@ -8905,6 +8905,13 @@ class AppLocalizationsHi extends AppLocalizations {
   String get pw2AlreadyPremium => 'आप पहले से Premium हैं';
 
   @override
+  String get pw2CheckingAccount => 'इस खाते की खरीदारी जाँची जा रही है…';
+
+  @override
+  String get pw2CheckFailed =>
+      'इस खाते की खरीदारी जाँची नहीं जा सकी, इसलिए आपका कोई अधिकार शायद अभी यहाँ न दिखे। अपना कनेक्शन जाँचें और फिर से कोशिश करें।';
+
+  @override
   String get restoreRefusedOtherAccount =>
       'यह खरीदारी किसी दूसरे LifeOS खाते की है। इसे इस्तेमाल करने के लिए उस खाते में साइन इन करें।';
 

@@ -8960,6 +8960,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get pw2AlreadyPremium => 'Ya tienes Premium';
 
   @override
+  String get pw2CheckingAccount => 'Comprobando las compras de esta cuenta…';
+
+  @override
+  String get pw2CheckFailed =>
+      'No se pudieron comprobar las compras de esta cuenta, así que un derecho que tengas puede no aparecer aquí todavía. Revisa tu conexión e inténtalo de nuevo.';
+
+  @override
   String get restoreRefusedOtherAccount =>
       'Esta compra pertenece a otra cuenta de LifeOS. Inicia sesión en esa cuenta para usarla.';
 
@@ -27462,6 +27469,13 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get pw2AlreadyPremium => 'Ya tienes Premium';
+
+  @override
+  String get pw2CheckingAccount => 'Comprobando las compras de esta cuenta…';
+
+  @override
+  String get pw2CheckFailed =>
+      'No se pudieron comprobar las compras de esta cuenta, así que un derecho que tengas puede no aparecer aquí todavía. Revisa tu conexión e inténtalo de nuevo.';
 
   @override
   String get restoreRefusedOtherAccount =>

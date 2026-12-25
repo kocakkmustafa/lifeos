@@ -3585,6 +3585,8 @@
   "pw2OfferConfirmationNote": "Avant votre confirmation, la boutique indique le prix, les conditions de facturation et toute offre à laquelle vous avez droit.",
   "pw2GoPro": "Passer à Premium",
   "pw2AlreadyPremium": "Vous êtes déjà Premium",
+  "pw2CheckingAccount": "Vérification des achats de ce compte…",
+  "pw2CheckFailed": "Les achats de ce compte n’ont pas pu être vérifiés : un droit que vous détenez peut ne pas encore apparaître ici. Vérifiez votre connexion et réessayez.",
   "restoreRefusedOtherAccount": "Cet achat est lié à un autre compte LifeOS. Connectez-vous à ce compte pour l'utiliser.",
   "restoreRefusedSignIn": "Connectez-vous à votre compte LifeOS, puis relancez la restauration.",
   "restoreRefusedNotConfirmed": "La boutique n'a confirmé aucun achat actif pour ce compte.",

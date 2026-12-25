@@ -1,11 +1,16 @@
 // L2-181: a refused restore says why, a Plus holder is not told "Premium" and
 // has a way on, and the first start offers nothing to someone with a right.
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:lifeos/app/di/ai_gateway_providers.dart';
+import 'package:lifeos/core/services/auth_service.dart';
+import 'package:lifeos/core/services/entitlement_sign_in_check.dart';
 import 'package:lifeos/core/services/premium_service.dart';
+import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/services/purchase_verification.dart';
 import 'package:lifeos/core/services/subscription_service.dart';
 import 'package:lifeos/features/onboarding/onboarding_v2_screen.dart';
@@ -44,6 +49,15 @@ class _Tier extends PremiumService {
   Future<void> reconcileFromServer() async {}
 }
 
+/// A server read that answers when the test says so.
+class _Held extends PremiumService {
+  const _Held(this.answer);
+  final Future<bool> answer;
+
+  @override
+  Future<bool> readAfterSignIn() => answer;
+}
+
 class _Repairable extends _Tier {
   _Repairable() : super(PremiumTier.pro);
   bool open = true;
@@ -79,8 +93,11 @@ void main() {
     bool fails = false,
     Locale locale = const Locale('en'),
     double textScale = 1,
+    EntitlementSignInCheck? check,
   }) => ProviderScope(
     overrides: [
+      if (check != null)
+        entitlementSignInCheckProvider.overrideWithValue(check),
       aiAvailableProvider.overrideWith((ref) async => false),
       subscriptionProductsProvider.overrideWith((ref) async => [_monthly]),
       premiumServiceProvider.overrideWithValue(premium),
@@ -359,11 +376,12 @@ void main() {
   group('first start, step 7', () {
     Future<AppLocalizations> lastStep(
       WidgetTester tester,
-      PremiumTier tier,
-    ) async {
+      PremiumTier tier, {
+      EntitlementSignInCheck? check,
+    }) async {
       view(tester, const Size(900, 1900));
       await tester.pumpWidget(
-        app(const OnboardingV2Screen(), premium: _Tier(tier)),
+        app(const OnboardingV2Screen(), premium: _Tier(tier), check: check),
       );
       await tester.pump(const Duration(milliseconds: 100));
       final pages = tester.widget<PageView>(find.byType(PageView));
@@ -394,6 +412,114 @@ void main() {
         expect(find.text(l.onb2Start).hitTestable(), findsOneWidget);
       });
     }
+
+    // L2-181 r3: just signed in, the server's answer is still open.
+    testWidgets('no price and no purchase while the account is checked', (
+      tester,
+    ) async {
+      final events = StreamController<AuthUser?>();
+      final read = Completer<bool>();
+      final check = EntitlementSignInCheck(
+        premium: _Held(read.future),
+        networkReady: () async {},
+      )..listen(events.stream);
+      addTearDown(() async {
+        if (!read.isCompleted) read.complete(true);
+        check.dispose();
+        await events.close();
+        ScopeService.setCurrentUserId(null);
+      });
+      ScopeService.setCurrentUserId('user-a');
+      events.add(const AuthUser(id: 'user-a', email: 'a@example.test'));
+      await tester.pump();
+      expect(check.current, EntitlementCheckPhase.checking);
+      final l = await lastStep(tester, PremiumTier.free, check: check);
+      expect(find.byKey(const ValueKey('onb2-checking-account')), findsOne);
+      expect(find.text(l.pw2CheckingAccount), findsOne);
+      expect(find.text(l.onb2TryPro), findsNothing);
+      expect(find.textContaining(_monthly.price), findsNothing);
+      expect(find.text(l.onb2Start).hitTestable(), findsOneWidget);
+
+      read.complete(true);
+      await tester.pump();
+      await tester.pump();
+      expect(check.current, EntitlementCheckPhase.settled);
+      expect(find.byKey(const ValueKey('onb2-checking-account')), findsNothing);
+      expect(find.text(l.onb2TryPro), findsOneWidget);
+    });
+
+    testWidgets('a read that failed is said, with a retry, and offers '
+        'nothing', (tester) async {
+      final events = StreamController<AuthUser?>();
+      final check = EntitlementSignInCheck(
+        premium: _Held(Future<bool>.value(false)),
+        networkReady: () async {},
+      )..listen(events.stream);
+      addTearDown(() async {
+        check.dispose();
+        await events.close();
+        ScopeService.setCurrentUserId(null);
+      });
+      ScopeService.setCurrentUserId('user-a');
+      events.add(const AuthUser(id: 'user-a', email: 'a@example.test'));
+      await tester.pump();
+      await tester.pump();
+      expect(check.current, EntitlementCheckPhase.failed);
+      final l = await lastStep(tester, PremiumTier.free, check: check);
+      expect(find.byKey(const ValueKey('onb2-check-failed')), findsOne);
+      expect(find.text(l.pw2CheckFailed), findsOne);
+      expect(find.byKey(const ValueKey('onb2-check-retry')), findsOne);
+      expect(find.text(l.onb2TryPro), findsNothing);
+      expect(find.textContaining(_monthly.price), findsNothing);
+      expect(find.text(l.onb2Start).hitTestable(), findsOneWidget);
+    });
+
+    testWidgets('a right this phone knows for the account just signed in '
+        'is shown while its answer is open', (tester) async {
+      final events = StreamController<AuthUser?>();
+      final read = Completer<bool>();
+      final check = EntitlementSignInCheck(
+        premium: _Held(read.future),
+        networkReady: () async {},
+      )..listen(events.stream);
+      addTearDown(() async {
+        if (!read.isCompleted) read.complete(true);
+        check.dispose();
+        await events.close();
+        ScopeService.setCurrentUserId(null);
+      });
+      ScopeService.setCurrentUserId('user-b');
+      events.add(const AuthUser(id: 'user-b', email: 'b@example.test'));
+      await tester.pump();
+      expect(check.current, EntitlementCheckPhase.checking);
+      final l = await lastStep(tester, PremiumTier.pro, check: check);
+      expect(find.byKey(const ValueKey('onb2-has-right')), findsOne);
+      expect(find.byKey(const ValueKey('onb2-checking-account')), findsNothing);
+      expect(find.text(l.onb2TryPro), findsNothing);
+    });
+
+    testWidgets('while the account is checked, not even a right of the '
+        'storage is shown', (tester) async {
+      final events = StreamController<AuthUser?>();
+      final read = Completer<bool>();
+      final check = EntitlementSignInCheck(
+        premium: _Held(read.future),
+        networkReady: () async {},
+      )..listen(events.stream, initialUserId: 'user-a');
+      addTearDown(() async {
+        if (!read.isCompleted) read.complete(true);
+        check.dispose();
+        await events.close();
+        ScopeService.setCurrentUserId(null);
+      });
+      ScopeService.setCurrentUserId('user-a');
+      events.add(const AuthUser(id: 'user-b', email: 'b@example.test'));
+      await tester.pump();
+      final l = await lastStep(tester, PremiumTier.pro, check: check);
+      expect(find.byKey(const ValueKey('onb2-checking-account')), findsOne);
+      expect(find.byKey(const ValueKey('onb2-has-right')), findsNothing);
+      expect(find.text(l.onb2TryPro), findsNothing);
+    });
 
     for (final tier in [PremiumTier.free, PremiumTier.expired]) {
       testWidgets('${tier.name} still sees both plans', (tester) async {

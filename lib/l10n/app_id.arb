@@ -3585,6 +3585,8 @@
   "pw2OfferConfirmationNote": "Sebelum Anda mengonfirmasi, toko aplikasi menampilkan harga, ketentuan penagihan, dan penawaran yang tersedia bagi Anda.",
   "pw2GoPro": "Beralih ke Premium",
   "pw2AlreadyPremium": "Kamu sudah Premium",
+  "pw2CheckingAccount": "Memeriksa pembelian akun ini…",
+  "pw2CheckFailed": "Pembelian akun ini tidak dapat diperiksa, jadi hak yang kamu miliki mungkin belum tampil di sini. Periksa koneksimu dan coba lagi.",
   "restoreRefusedOtherAccount": "Pembelian ini milik akun LifeOS lain. Masuk ke akun itu untuk memakainya.",
   "restoreRefusedSignIn": "Masuk ke akun LifeOS kamu, lalu pulihkan lagi.",
   "restoreRefusedNotConfirmed": "Toko tidak mengonfirmasi pembelian aktif untuk akun ini.",

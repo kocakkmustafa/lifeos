@@ -8850,6 +8850,13 @@ class AppLocalizationsTr extends AppLocalizations {
   String get pw2AlreadyPremium => 'Zaten Premium\'sun';
 
   @override
+  String get pw2CheckingAccount => 'Bu hesabın satın alımları denetleniyor…';
+
+  @override
+  String get pw2CheckFailed =>
+      'Bu hesabın satın alımları denetlenemedi; sahip olduğun bir hak burada henüz görünmeyebilir. Bağlantını kontrol edip yeniden dene.';
+
+  @override
   String get restoreRefusedOtherAccount =>
       'Bu satın alma başka bir LifeOS hesabına ait. Kullanmak için o hesapla giriş yap.';
 

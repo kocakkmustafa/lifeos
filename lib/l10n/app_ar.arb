@@ -3585,6 +3585,8 @@
   "pw2OfferConfirmationNote": "قبل التأكيد، يعرض المتجر السعر وشروط الفوترة وأي عرض متاح لك.",
   "pw2GoPro": "الترقية إلى Premium",
   "pw2AlreadyPremium": "أنت بالفعل على Premium",
+  "pw2CheckingAccount": "جارٍ التحقق من مشتريات هذا الحساب…",
+  "pw2CheckFailed": "تعذّر التحقق من مشتريات هذا الحساب، لذا قد لا يظهر هنا بعدُ حقٌّ تملكه. تحقّق من اتصالك وحاول مرة أخرى.",
   "restoreRefusedOtherAccount": "عملية الشراء هذه تخص حساب LifeOS آخر. سجّل الدخول إلى ذلك الحساب لاستخدامها.",
   "restoreRefusedSignIn": "سجّل الدخول إلى حسابك في LifeOS، ثم أعد الاستعادة.",
   "restoreRefusedNotConfirmed": "لم يؤكد المتجر وجود عملية شراء نشطة لهذا الحساب.",

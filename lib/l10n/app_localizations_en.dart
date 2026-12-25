@@ -8879,6 +8879,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pw2AlreadyPremium => 'You\'re already Premium';
 
   @override
+  String get pw2CheckingAccount => 'Checking the purchases of this account…';
+
+  @override
+  String get pw2CheckFailed =>
+      'The purchases of this account could not be checked, so a right you hold may not show here yet. Check your connection and try again.';
+
+  @override
   String get restoreRefusedOtherAccount =>
       'This purchase belongs to another LifeOS account. Sign in to that account to use it.';
 
