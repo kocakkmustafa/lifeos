@@ -39,11 +39,26 @@ const Map<String, String> kSearched = {
   'box/lifeos_category_entries': '$_tables (tracker entries)',
   'box/lifeos_categories': '$_tables (the tracker\'s name, with each entry)',
   'box/ai_memory_facts': 'memory_search_source.dart (kept memory facts)',
+  'brain/measurement':
+      'brain_search_source.dart (the day\'s mood with its note and '
+      'gratitude line); its other cells are numbers (energy, anxiety, '
+      'height, weight) or repeat records searched where they live',
+  'brain/entity':
+      'brain_search_source.dart (illnesses, allergies, medicines and '
+      'supplements typed at setup); its other cells are seeded by the app '
+      '(the cycle profile)',
+  'brain/concept':
+      'brain_search_source.dart (who the person is and wants to be); its '
+      'other cells are seeded by the app or chosen from a list (values, '
+      'age, sex, targets, activity level)',
+  'brain/goal':
+      'brain_search_source.dart (goals the person stated or set); a '
+      'fitness goal is chosen from a list',
 };
 
-// ---- Reasons. A reason that ends in "named follow-up" is words a person
-// typed that the search does not read yet; the list of them goes with the
-// row's receipt.
+// ---- Reasons. Each says why a person would not look for the words there:
+// nothing they typed, or a copy of something searched. 'No reader yet' is
+// no reason (the last test).
 
 const String _split =
     'a store split into parts: each part is an entry of the map and is '
@@ -112,18 +127,6 @@ const String _typedSetting =
 const String _origins =
     'the person\'s own sentence behind a saved record; the record it made '
     'is searched where it lives';
-const String _brainDay =
-    'day values of the brain (the day\'s mood with its note and gratitude, '
-    'routine marks, capture totals); routine marks and capture totals '
-    'repeat records searched where they live; the mood note lives only '
-    'here, in the brain\'s own database with per-owner ids: named '
-    'follow-up';
-const String _brainTyped =
-    'what the person typed at setup, kept as brain cells (illnesses, '
-    'allergies, medicines and supplements; who they are and want to be; '
-    'their stated goals), next to cells the app seeds (identity, values, '
-    'cycle); the brain\'s own database with per-owner ids, no reader yet: '
-    'named follow-up';
 const String _trackerPlans =
     'plans of the person\'s trackers, each with a typed title and text; no '
     'reader yet: named follow-up';
@@ -174,10 +177,6 @@ const Map<String, String> kNotSearched = {
   'hive/GrowthProfileModel': _class,
   // ---- brain cell families
   'brain/event': _brainEvent,
-  'brain/measurement': _brainDay,
-  'brain/entity': _brainTyped,
-  'brain/concept': _brainTyped,
-  'brain/goal': _brainTyped,
   'brain/inference': _derived,
   'drift/Edges': _relation,
   // ---- Drift tables
@@ -515,6 +514,22 @@ void main() {
       ),
       ['placed twice: drift/Routines'],
     );
+  });
+
+  test('no reason is a promise: what a person typed is searched, or the '
+      'reason says why a person would not look for it there', () {
+    final banned = RegExp(
+      r'follow-up|no reader|not read yet|until the row|named later',
+      caseSensitive: false,
+    );
+    expect(
+      [
+        for (final MapEntry(:key, :value) in kNotSearched.entries)
+          if (banned.hasMatch(value)) key,
+      ],
+      isEmpty,
+    );
+    expect(banned.hasMatch('no reader yet: named follow-up'), isTrue);
   });
 
   test('the searched tables are the ones the readers read', () {
