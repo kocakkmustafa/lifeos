@@ -359,7 +359,7 @@ List<RoutedPart> _refine(String part, String lang) {
 
 /// Routes every part of [text]. [appLanguage] is the phone's language; it
 /// judges only parts that do not show their own language.
-RoutedMessage routeMessage(String text, {String? appLanguage}) {
+RoutedMessage routeMessage(String text, {String? appLanguage, DateTime? now}) {
   final t = text.trim();
   final msgLang = routeLanguageOf(t, appLanguage: appLanguage);
   final parts = <RoutedPart>[];
@@ -447,7 +447,7 @@ RoutedMessage routeMessage(String text, {String? appLanguage}) {
     final docs =
         parseCaptureCandidates(
           p.text,
-          now: DateTime.now(),
+          now: now ?? DateTime.now(),
           languageCode: p.language,
         ).any(
           (c) => p.route == MessageRoute.plan
