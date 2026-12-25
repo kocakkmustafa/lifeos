@@ -46,10 +46,7 @@ void main() {
     expect(await h.db.select(h.db.writeJournals).get(), hasLength(1));
     final port = MeasureEntryPorts.current!;
     expect(await port.total(a, '2026-12-23', MeasureType.water), {'ml': 2000});
-    expect(
-      await port.total('acct:user-b', '2026-12-23', MeasureType.water),
-      {},
-    );
+    expect(await port.total('acct:user-b', '2026-12-23', MeasureType.water), {});
 
     final again = await c.choose(item, ownerRefNow: a, now: h.now);
     expect(again.note, StripNote.duplicate);
@@ -63,9 +60,11 @@ void main() {
 
   test('a write for another owner than the signed-in one is refused', () async {
     final item = h.items(kinds, 'dün 2 litre su içtim').single;
-    final r = await h
-        .commit(kinds)
-        .choose(item, ownerRefNow: 'acct:user-b', now: h.now);
+    final r = await h.commit(kinds).choose(
+      item,
+      ownerRefNow: 'acct:user-b',
+      now: h.now,
+    );
     expect(r.state, isNot(StripItemState.saved));
     expect(await entryCount(), 0);
   });

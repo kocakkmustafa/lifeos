@@ -34,40 +34,34 @@ void main() {
     expect(ExpenseMovementPorts.current, isNull);
   });
 
-  test(
-    'create writes one movement, a retry no second, undo removes it',
-    () async {
-      final item = h.items(kinds, text, profileCurrency: 'USD').single;
-      final c = h.commit(kinds);
-      final saved = await c.choose(item, ownerRefNow: a, now: h.now);
-      expect(saved.state, StripItemState.saved, reason: '${saved.note}');
-      expect(await movements(), 1);
-      final port = ExpenseMovementPorts.current!;
-      expect(await port.spend(a, '2026-12-23', TotalPeriod.day), {
-        'USD': 25000,
-      });
+  test('create writes one movement, a retry no second, undo removes it', () async {
+    final item = h.items(kinds, text, profileCurrency: 'USD').single;
+    final c = h.commit(kinds);
+    final saved = await c.choose(item, ownerRefNow: a, now: h.now);
+    expect(saved.state, StripItemState.saved, reason: '${saved.note}');
+    expect(await movements(), 1);
+    final port = ExpenseMovementPorts.current!;
+    expect(await port.spend(a, '2026-12-23', TotalPeriod.day), {'USD': 25000});
 
-      final again = await c.choose(item, ownerRefNow: a, now: h.now);
-      expect(again.note, StripNote.duplicate);
-      expect(await movements(), 1);
-      expect(await h.db.select(h.db.writeJournals).get(), hasLength(1));
+    final again = await c.choose(item, ownerRefNow: a, now: h.now);
+    expect(again.note, StripNote.duplicate);
+    expect(await movements(), 1);
+    expect(await h.db.select(h.db.writeJournals).get(), hasLength(1));
 
-      await c.undo(saved, ownerRefNow: a);
-      expect(
-        (await h.db.select(h.db.financeTransactions).get()).where(
-          (t) => t.deletedAt == null,
-        ),
-        isEmpty,
-      );
-      expect(await port.spend(a, '2026-12-23', TotalPeriod.day), {});
-    },
-  );
+    await c.undo(saved, ownerRefNow: a);
+    expect((await h.db.select(h.db.financeTransactions).get()).where(
+      (t) => t.deletedAt == null,
+    ), isEmpty);
+    expect(await port.spend(a, '2026-12-23', TotalPeriod.day), {});
+  });
 
   test('another owner than the signed-in one is refused', () async {
     final item = h.items(kinds, text, profileCurrency: 'USD').single;
-    final r = await h
-        .commit(kinds)
-        .choose(item, ownerRefNow: 'acct:user-b', now: h.now);
+    final r = await h.commit(kinds).choose(
+      item,
+      ownerRefNow: 'acct:user-b',
+      now: h.now,
+    );
     expect(r.state, isNot(StripItemState.saved));
     expect(await movements(), 0);
   });
