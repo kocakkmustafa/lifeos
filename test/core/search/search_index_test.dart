@@ -112,6 +112,26 @@ void main() {
       expect(await find('kahve'), ['visit']);
     });
 
+    test('a hit carries its parts, found and opened', () async {
+      final found = await index.find(
+        const SearchQuery(text: 'tansiyon'),
+        owner: _a,
+        enabledMask: _all,
+      );
+      const parts = [
+        (field: 'metric', value: 'tansiyon'),
+        (field: 'unit', value: 'mmHg'),
+        (field: 'value', value: '120'),
+      ];
+      expect(found.single.parts, parts);
+      final opened = await index.open(
+        'pressure',
+        owner: _a,
+        enabledMask: _all,
+      );
+      expect(opened!.parts, parts);
+    });
+
     test('Işıkgöl is found with ışıkgöl, ISIKGOL and isikgol', () async {
       for (final q in ['ışıkgöl', 'IŞIKGÖL', 'isikgol', 'ISIKGOL', 'Işıkgöl']) {
         expect((await find(q))..sort(), ['pharmacy', 'visit'], reason: q);
