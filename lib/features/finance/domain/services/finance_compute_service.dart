@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'package:lifeos/features/finance/domain/entities/asset.dart';
-import 'package:lifeos/features/finance/data/models/finance_models.dart' hide AssetType;
+import 'package:lifeos/features/finance/data/models/finance_models.dart'
+    hide AssetType;
 import 'package:lifeos/features/finance/domain/providers/finance_today_providers.dart';
 
 /// Risk metrics for portfolio analysis
@@ -85,8 +86,9 @@ class FinanceComputeService {
 
     final yesterdayValue = yesterdaySnap?.totalValue ?? totalPortfolio;
     final dailyGain = totalPortfolio - yesterdayValue;
-    final dailyChangePct =
-        yesterdayValue > 0 ? (dailyGain / yesterdayValue) * 100 : 0.0;
+    final dailyChangePct = yesterdayValue > 0
+        ? (dailyGain / yesterdayValue) * 100
+        : 0.0;
 
     return FinanceSummary(
       totalPortfolio: totalPortfolio,
@@ -199,8 +201,14 @@ class FinanceComputeService {
     );
 
     // VaR at 95% and 99%
-    double varAt95 = calculateValueAtRisk(returns: returns, confidenceLevel: 0.95);
-    double varAt99 = calculateValueAtRisk(returns: returns, confidenceLevel: 0.99);
+    double varAt95 = calculateValueAtRisk(
+      returns: returns,
+      confidenceLevel: 0.95,
+    );
+    double varAt99 = calculateValueAtRisk(
+      returns: returns,
+      confidenceLevel: 0.99,
+    );
 
     // Composite Risk Score (0-100, lower is less risky)
     double compositeScore = _calculateCompositeRiskScore(
@@ -247,7 +255,8 @@ class FinanceComputeService {
     double varScore = math.max(0, math.min(100, (varAt95.abs() * 200)));
 
     // Weighted composite
-    double composite = (sortinoScore * sortinoWeight +
+    double composite =
+        (sortinoScore * sortinoWeight +
         calmarScore * calmarWeight +
         maxDDScore * maxDDWeight +
         varScore * varWeight);

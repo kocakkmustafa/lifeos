@@ -47,21 +47,23 @@ class SavingsGoalService {
 
       if (nextIdx < milestonePercents.length &&
           (accumulated / targetAmount) >= milestonePercents[nextIdx]) {
-        milestones.add(GoalMilestone(
-          percent: milestonePercents[nextIdx],
-          monthsFromNow: months,
-          projectedDate:
-              DateTime.now().add(Duration(days: months * 30)),
-          projectedAmount: accumulated,
-        ));
+        milestones.add(
+          GoalMilestone(
+            percent: milestonePercents[nextIdx],
+            monthsFromNow: months,
+            projectedDate: DateTime.now().add(Duration(days: months * 30)),
+            projectedAmount: accumulated,
+          ),
+        );
         nextIdx++;
       }
     }
 
     return GoalProjection(
       monthsToGoal: months,
-      projectedDate:
-          months < 600 ? DateTime.now().add(Duration(days: months * 30)) : null,
+      projectedDate: months < 600
+          ? DateTime.now().add(Duration(days: months * 30))
+          : null,
       onTrack: months < 600,
       milestones: milestones,
     );

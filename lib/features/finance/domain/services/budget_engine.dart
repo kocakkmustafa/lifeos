@@ -6,8 +6,10 @@ class BudgetEngine {
     required double totalIncome,
     required List<EnvelopeState> envelopes,
   }) {
-    final totalAllocated =
-        envelopes.fold(0.0, (sum, e) => sum + e.allocatedAmount);
+    final totalAllocated = envelopes.fold(
+      0.0,
+      (sum, e) => sum + e.allocatedAmount,
+    );
     return totalIncome - totalAllocated;
   }
 
@@ -47,8 +49,9 @@ class BudgetEngine {
       double remaining = expense.amount;
       while (remaining > 0 && incomeIdx < incomeQueue.length) {
         final slot = incomeQueue[incomeIdx];
-        final consumed =
-            remaining < slot.remaining ? remaining : slot.remaining;
+        final consumed = remaining < slot.remaining
+            ? remaining
+            : slot.remaining;
         final ageDays = expense.date.difference(slot.date).inDays.toDouble();
         ages.add(ageDays * consumed);
         slot.remaining -= consumed;
@@ -58,9 +61,7 @@ class BudgetEngine {
     }
 
     final totalSpent = expenses.fold(0.0, (s, e) => s + e.amount);
-    return totalSpent > 0
-        ? ages.fold(0.0, (s, a) => s + a) / totalSpent
-        : 0;
+    return totalSpent > 0 ? ages.fold(0.0, (s, a) => s + a) / totalSpent : 0;
   }
 
   List<EnvelopeState> rolloverPeriod(List<EnvelopeState> envelopes) {
@@ -68,8 +69,7 @@ class BudgetEngine {
       if (!e.allowRollover) {
         return e.copyWith(rolloverAmount: 0, spentAmount: 0);
       }
-      final leftover =
-          e.allocatedAmount + e.rolloverAmount - e.spentAmount;
+      final leftover = e.allocatedAmount + e.rolloverAmount - e.spentAmount;
       return e.copyWith(
         rolloverAmount: leftover > 0 ? leftover : 0,
         spentAmount: 0,
@@ -90,8 +90,7 @@ class BudgetEngine {
     for (final e in envelopes) {
       final remaining = envelopeRemaining(e);
       if (remaining < 0) {
-        final overPercent =
-            remaining.abs() / (e.allocatedAmount.abs() + 0.01);
+        final overPercent = remaining.abs() / (e.allocatedAmount.abs() + 0.01);
         score -= (overPercent * 20).clamp(0, 15);
       }
     }
@@ -139,15 +138,14 @@ class EnvelopeState {
     double? spentAmount,
     double? rolloverAmount,
     bool? allowRollover,
-  }) =>
-      EnvelopeState(
-        id: id,
-        name: name,
-        allocatedAmount: allocatedAmount ?? this.allocatedAmount,
-        spentAmount: spentAmount ?? this.spentAmount,
-        rolloverAmount: rolloverAmount ?? this.rolloverAmount,
-        allowRollover: allowRollover ?? this.allowRollover,
-      );
+  }) => EnvelopeState(
+    id: id,
+    name: name,
+    allocatedAmount: allocatedAmount ?? this.allocatedAmount,
+    spentAmount: spentAmount ?? this.spentAmount,
+    rolloverAmount: rolloverAmount ?? this.rolloverAmount,
+    allowRollover: allowRollover ?? this.allowRollover,
+  );
 }
 
 class DatedAmount {

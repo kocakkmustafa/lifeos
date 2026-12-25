@@ -19,13 +19,19 @@ class FinanceComputeService {
   }
 
   double calculateSharpe(
-      double returnRate, double riskFree, double volatility) {
+    double returnRate,
+    double riskFree,
+    double volatility,
+  ) {
     if (volatility <= 0) return 0.0;
     return (returnRate - riskFree) / volatility;
   }
 
   double calculateSortino(
-      double returnRate, double riskFree, double downsideDeviation) {
+    double returnRate,
+    double riskFree,
+    double downsideDeviation,
+  ) {
     if (downsideDeviation <= 0) return 0.0;
     return (returnRate - riskFree) / downsideDeviation;
   }

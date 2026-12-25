@@ -12,18 +12,22 @@ import 'package:lifeos/features/finance/providers/finance_planning_providers.dar
 /// yalnız vade ileri sarılır (kayıt yazılmaz). Vade ilerletme
 /// [RecurrenceEngine]'in tek-doğruluk takvim kurallarıyla yapılır
 /// (ay-sonu clamp dahil).
-typedef RecordEntry = Future<void> Function({
-  required String type,
-  required double amount,
-  String? category,
-  String? note,
-  DateTime? date,
-});
+typedef RecordEntry =
+    Future<void> Function({
+      required String type,
+      required double amount,
+      String? category,
+      String? note,
+      DateTime? date,
+    });
 typedef AdvanceDue = Future<void> Function(String id, String nextChargeDate);
 
 class RecurringService {
-  const RecurringService(this._record, this._advance,
-      [this._engine = const RecurrenceEngine()]);
+  const RecurringService(
+    this._record,
+    this._advance, [
+    this._engine = const RecurrenceEngine(),
+  ]);
 
   final RecordEntry _record;
   final AdvanceDue _advance;
@@ -81,7 +85,12 @@ final recurringServiceProvider = Provider<RecurringService>((ref) {
   final repo = ref.watch(financePlanningRepoProvider);
   return RecurringService(
     ({required type, required amount, category, note, date}) => entries.record(
-        type: type, amount: amount, category: category, note: note, date: date),
+      type: type,
+      amount: amount,
+      category: category,
+      note: note,
+      date: date,
+    ),
     repo.advanceSubscription,
   );
 });

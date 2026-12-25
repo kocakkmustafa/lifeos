@@ -4,17 +4,17 @@ import 'package:lifeos/core/config/app_constants.dart';
 
 /// FIRE (Financial Independence, Retire Early) variants
 enum FireVariant {
-  regularFire,      // Full FIRE - stop all work
-  coastFire,        // Coast to retirement, minimal expenses
-  baristaFire,      // Part-time work to cover expenses
-  fatFire,          // Retire with higher lifestyle
+  regularFire, // Full FIRE - stop all work
+  coastFire, // Coast to retirement, minimal expenses
+  baristaFire, // Part-time work to cover expenses
+  fatFire, // Retire with higher lifestyle
 }
 
 /// Withdrawal strategies for portfolio
 enum WithdrawalStrategy {
-  constantDollar,   // Fixed dollar amount annually, adjusted for inflation
+  constantDollar, // Fixed dollar amount annually, adjusted for inflation
   percentagePortfolio, // Percentage of current portfolio
-  guardrails,       // Dynamic based on portfolio performance
+  guardrails, // Dynamic based on portfolio performance
 }
 
 /// Immutable parameters for the Monte Carlo isolate
@@ -114,7 +114,10 @@ class MonteCarloService {
 
   /// The pure computation function executed inside the isolate.
   static MonteCarloResult _simulate(MonteCarloParams params) {
-    final inflationRate = _getInflationRate(params.countryCode, params.inflationRate);
+    final inflationRate = _getInflationRate(
+      params.countryCode,
+      params.inflationRate,
+    );
 
     int successes = 0;
     int earlyRuins = 0;
@@ -190,7 +193,8 @@ class MonteCarloService {
       p75Outcome = endingBalances[(params.simulations * 0.75).floor()];
       p90Outcome = endingBalances[(params.simulations * 0.90).floor()];
       worstCaseOutcome = endingBalances[0];
-      averageOutcome = endingBalances.fold(0.0, (a, b) => a + b) / params.simulations;
+      averageOutcome =
+          endingBalances.fold(0.0, (a, b) => a + b) / params.simulations;
     }
 
     // Sequence of Returns Risk Analysis
@@ -228,7 +232,8 @@ class MonteCarloService {
         // Dynamic guardrails strategy
         // If portfolio is 20% above baseline, increase withdrawal
         // If portfolio is 20% below baseline, decrease withdrawal
-        final baselineBalance = baseWithdrawal / 0.04; // Back-calculate original
+        final baselineBalance =
+            baseWithdrawal / 0.04; // Back-calculate original
         if (currentBalance > baselineBalance * 1.20) {
           return baseWithdrawal * 1.10;
         } else if (currentBalance < baselineBalance * 0.80) {
@@ -239,7 +244,9 @@ class MonteCarloService {
   }
 
   /// Analyze sequence of returns risk - when ruin occurs
-  static Map<String, dynamic> _analyzeSequenceOfReturnsRisk(List<int> ruinYears) {
+  static Map<String, dynamic> _analyzeSequenceOfReturnsRisk(
+    List<int> ruinYears,
+  ) {
     if (ruinYears.isEmpty) {
       return {
         'hasSequenceRisk': false,

@@ -18,8 +18,11 @@ class RecurrenceEngine {
       case 'monthly':
         return _nextMonthlyDate(fromDate, dayOfMonth ?? fromDate.day);
       case 'quarterly':
-        return _nextMonthlyDate(fromDate, dayOfMonth ?? fromDate.day,
-            monthsAhead: 3);
+        return _nextMonthlyDate(
+          fromDate,
+          dayOfMonth ?? fromDate.day,
+          monthsAhead: 3,
+        );
       case 'yearly':
         return DateTime(fromDate.year + 1, fromDate.month, fromDate.day);
       case 'custom':
@@ -29,8 +32,11 @@ class RecurrenceEngine {
     }
   }
 
-  DateTime _nextMonthlyDate(DateTime from, int targetDay,
-      {int monthsAhead = 1}) {
+  DateTime _nextMonthlyDate(
+    DateTime from,
+    int targetDay, {
+    int monthsAhead = 1,
+  }) {
     int nextMonth = from.month + monthsAhead;
     int nextYear = from.year;
     while (nextMonth > 12) {
@@ -38,8 +44,7 @@ class RecurrenceEngine {
       nextYear++;
     }
     final maxDay = DateTime(nextYear, nextMonth + 1, 0).day;
-    final clampedDay =
-        targetDay == -1 ? maxDay : targetDay.clamp(1, maxDay);
+    final clampedDay = targetDay == -1 ? maxDay : targetDay.clamp(1, maxDay);
     return DateTime(nextYear, nextMonth, clampedDay);
   }
 
