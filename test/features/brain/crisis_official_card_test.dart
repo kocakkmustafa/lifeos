@@ -280,11 +280,16 @@ void main() {
         expect(e.value, matches(RegExp(r'^[A-Z]{2}$')));
         expect(kCountryHelp.containsKey(e.value), isTrue, reason: e.key);
       }
-      for (final c in kCountryHelp.keys) {
+      // Cyprus has no zone of its own that is clear for the country alone;
+      // it is known by its mobile network.
+      for (final c in kCountryHelp.keys.where((c) => c != 'CY')) {
         expect(kZoneCountry.containsValue(c), isTrue, reason: c);
       }
+      expect(kZoneCountry.containsValue('CY'), isFalse);
       for (final z in const [
         'Asia/Famagusta',
+        'Asia/Nicosia',
+        'Europe/Busingen',
         'Etc/UTC',
         'UTC',
         'GMT',

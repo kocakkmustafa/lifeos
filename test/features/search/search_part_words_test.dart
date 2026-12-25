@@ -5,6 +5,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/core/search/search_document.dart';
+import 'package:lifeos/features/routines/domain/routine_frequency_label.dart';
 import 'package:lifeos/features/search/records/search_part_words.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 
@@ -60,6 +61,21 @@ Future<List<AppLocalizations>> allLanguages() => Future.wait([
 ]);
 
 void main() {
+  test('a frequency reads as the routines read it', () async {
+    for (final l in await allLanguages()) {
+      for (final v in [
+        'daily', 'Her gün', 'every day', 'everyday', 'specific_days', //
+        'Haftada belirli günler', 'belirli günler', 'specific days',
+      ]) {
+        expect(
+          searchLabelWord(l, 'frequency', v),
+          RoutineFrequency.label(l, v),
+          reason: '${l.localeName} $v',
+        );
+      }
+    }
+  });
+
   test('every closed-set field of the document is in the guard', () {
     expect(kKnownValues.keys.toSet(), kSearchLabelFields.toSet());
   });

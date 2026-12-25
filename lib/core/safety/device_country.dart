@@ -61,8 +61,11 @@ String? countryOfZone(Object? zone) {
 /// crisis card has something checked for (`crisis_lines.dart`). Each zone
 /// stands with the country the IANA table `zone.tab` gives it; old link names
 /// phones may still report stand with their target's country. A zone that
-/// is shared by several countries, or that lies in a disputed area, is left
-/// out on purpose (for example `Asia/Famagusta`, `Etc/UTC`, `GB-Eire`). Other
+/// is shared by several countries, that lies in a disputed area or whose
+/// phones may be on another country's network, or that names no country, is
+/// left out on purpose: `Asia/Nicosia` and `Asia/Famagusta` (the island is
+/// divided; Cyprus is known by its network on Android), `Europe/Busingen`
+/// (a German town on the Swiss network), `Etc/UTC`, `GB-Eire`. Other
 /// countries are left out because nothing is checked for them; their zones
 /// answer unknown, which shows the same card as a country with no line.
 const Map<String, String> kZoneCountry = {
@@ -93,14 +96,10 @@ const Map<String, String> kZoneCountry = {
   'Brazil/West': 'BR',
   'Brazil/Acre': 'BR',
   'Brazil/DeNoronha': 'BR',
-  // Cyprus (not Asia/Famagusta)
-  'Asia/Nicosia': 'CY',
-  'Europe/Nicosia': 'CY',
   // Czechia
   'Europe/Prague': 'CZ',
   // Germany
   'Europe/Berlin': 'DE',
-  'Europe/Busingen': 'DE',
   // Denmark
   'Europe/Copenhagen': 'DK',
   // Estonia

@@ -3,7 +3,6 @@ import 'package:intl/intl.dart';
 
 import 'package:lifeos/core/search/search_document.dart';
 import 'package:lifeos/core/search/search_index.dart' show SearchHit;
-import 'package:lifeos/features/routines/domain/routine_frequency_label.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 
 /// L2-103 — what a found record says on a screen, in the person's language.
@@ -219,9 +218,28 @@ String? searchLabelWord(AppLocalizations l, String field, String value) {
 
 final RegExp _storedId = RegExp(r'^[a-z0-9_]+$');
 
+/// The stored forms of a routine's frequency, new and old, as the routines
+/// read them (`routine_frequency_label.dart`); kept here so that the search
+/// does not depend on the routines feature.
+const Set<String> _daily = {
+  'daily',
+  'her gün',
+  'her gun',
+  'every day',
+  'everyday',
+};
+const Set<String> _specificDays = {
+  'specific_days',
+  'specific days',
+  'haftada belirli günler',
+  'haftada belirli gunler',
+  'belirli günler',
+};
+
 String? _frequency(AppLocalizations l, String v) {
-  final word = RoutineFrequency.label(l, v);
-  if (word != v) return word;
+  final key = v.toLowerCase();
+  if (_daily.contains(key)) return l.routinesFreqDailySegment;
+  if (_specificDays.contains(key)) return l.routinesFreqSpecificDaysSegment;
   // Old routines kept what the person typed here ("ayda bir cumartesi"):
   // shown as written. A stored id (lower case, no space) is not.
   return _storedId.hasMatch(v) ? null : v;
