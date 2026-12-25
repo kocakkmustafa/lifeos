@@ -467,16 +467,13 @@ const List<String> _personalMetaParts = [
   'story_ask_first',
   'assistant_save_allowed',
   'assistant_memory_allowed',
-  'weekly_goals',
-  'experiments',
+  ..._kDecisionMetaNames,
   'import_undo',
   'app_meta_personal#other',
 ];
 
-/// The entries of the plain data [_kLegacyDriftV2]: mapped, kind version 2,
-/// with the owner of their `parent` row when they name one.
-/// A row naming any other field is refused (a mistyped field is never
-/// silently left out).
+/// The entries of [_kLegacyDriftV2]: mapped, kind version 2, owned by their
+/// `parent` row if named; any other field is refused (never left out).
 List<LegacyKindEntry> _legacyDriftV2(List<Map<String, Object?>> rows) => [
   for (final r in rows)
     if (!r.keys.every(_kindsV2RowFields.contains))
@@ -1323,20 +1320,7 @@ const List<LegacyKindEntry> _kLegacyMapTail = [
         'choice of the person',
     _scope,
   ),
-  LegacyKindEntry.protect(
-    _s,
-    'weekly_goals',
-    'which of the app\'s closed goals the person watches week by week; a '
-        'choice of the person',
-    _scope,
-  ),
-  LegacyKindEntry.protect(
-    _s,
-    'experiments',
-    'the personal experiment the person started and agreed to (two of the '
-        'app\'s closed metric names and a start day); a choice of the person',
-    _scope,
-  ),
+  ..._kDecisionMetaEntries,
   LegacyKindEntry.protect(
     _s,
     'import_undo',
