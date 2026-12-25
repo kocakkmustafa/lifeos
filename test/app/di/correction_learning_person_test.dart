@@ -195,10 +195,11 @@ void main() {
       await putCard('user-a', 'c1', 'Ayşe');
       await putCard('user-a', 'c2', 'Ayşe');
       await putCard('user-a', 'z1', 'Zeynep');
+      await putCard('user-a', 'l1', 'Ali');
       await rule('c2');
       var picked = false;
       final it = await next(
-        "Ayşe'yle kahve içtim. Zeynep'le yürüdük.",
+        "Ayşe'yle kahve içtim. Zeynep'le yürüdük. Ali'yle konuştum.",
         onChange: (s) {
           final first = s.itemsOf(a).first;
           final card = (first.proposal as PersonProposal).card;
@@ -216,7 +217,7 @@ void main() {
           );
         },
       );
-      expect(last.itemsOf(a), hasLength(2));
+      expect(last.itemsOf(a), hasLength(3));
       expect(picked, isTrue);
       expect((cardOf(it)! as EntityRef).id, 'c1');
     });
