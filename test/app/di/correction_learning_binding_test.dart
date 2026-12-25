@@ -1,0 +1,361 @@
+// L2-085 — learning from a correction over the REAL start of the write gate
+// and its REAL bindings (history index, journal lookup, measure reader, the
+// rule store in the personal meta): "only once" learns nothing; "always"
+// shows a preview of the other records first and changes only those the
+// person kept, each as one journaled correction; a rule gives the value to a
+// new story; it can be taken back with its changes; nothing is learned while
+// the learning switch or the area's memory permission is off or unanswered;
+// another owner never sees or changes a rule. Invented values only.
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lifeos/app/di/write_gate_runtime.dart';
+import 'package:lifeos/application/story/correction_learning.dart';
+import 'package:lifeos/application/story/kinds/measure_kind.dart';
+import 'package:lifeos/application/story/story_history.dart';
+import 'package:lifeos/application/story/story_kinds.dart';
+import 'package:lifeos/core/services/memory_category_preferences.dart';
+import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/core/storage/personal_meta_box.dart';
+import 'package:lifeos/data/story/correction_rule_memory.dart';
+import 'package:lifeos/domain/story/correction_rule.dart';
+import 'package:lifeos/domain/story/story_pipeline.dart';
+import 'package:lifeos/domain/story/story_types.dart';
+import 'package:lifeos/domain/write_gate/write_types.dart';
+import 'package:lifeos/shared/widgets/story_origin_line.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'story_binding_harness.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  final h = StoryBindingHarness();
+  late StoryKinds kinds;
+  const a = storyBindingOwnerA;
+  const b = 'acct:user-b';
+  const liters = Quantity(1500, 'ml');
+
+  setUp(() async {
+    // Learning on, health answered yes (measure is of the health area).
+    SharedPreferences.setMockInitialValues({
+      'memory.learning': true,
+      MemoryCategoryPreferences.key('health'): true,
+    });
+    await h.setUp();
+    kinds = StoryKinds.forTest([MeasureKind()]);
+  });
+  tearDown(h.tearDown);
+
+  String owner() => ownerRefForScope(ScopeService.currentScope());
+
+  StoryHistory history() => StoryHistory(
+    kinds: kinds,
+    index: StoryHistoryIndexes.current!,
+    journal: StoryJournalLookups.current!,
+    activeOwner: owner,
+  );
+
+  var n = 0;
+  CorrectionLearning learning() => CorrectionLearning(
+    history: history(),
+    activeOwner: owner,
+    newId: () => 'rule-${n++}',
+    clock: () => 1000 + n,
+  );
+
+  Future<HistoryRecord> save(String text, String id) async {
+    final item = h.items(kinds, text, id: id).single;
+    final saved = await h
+        .commit(kinds)
+        .choose(item, ownerRefNow: a, now: h.now);
+    expect(saved.state, StripItemState.saved, reason: '${saved.note}');
+    return (await history().list(a)).firstWhere((r) => r.origin.inputId == id);
+  }
+
+  Quantity? valueOf(HistoryRecord r) =>
+      (r.proposal! as MeasureProposal).quantity;
+
+  Future<HistoryRecord> current(String recordId) async =>
+      (await history().list(a)).firstWhere((r) => r.recordId == recordId);
+
+  /// The first record corrected by the person, as the history does it.
+  Future<HistoryRecord> corrected(HistoryRecord r) async {
+    final c = await history().correct(
+      r,
+      {'value': liters},
+      ownerRefNow: a,
+      actionId: 'act-1',
+      now: h.now,
+    );
+    expect(c.status, HistoryStatus.applied, reason: '$c');
+    return current(r.recordId);
+  }
+
+  test('start binds the store and the permission reader; reset clears', () {
+    expect(
+      CorrectionLearningPorts.store,
+      isA<PersonalMetaCorrectionRuleStore>(),
+    );
+    expect(CorrectionLearningPorts.allowed, isNotNull);
+    WriteGateRuntime.resetForTest();
+    expect(CorrectionLearningPorts.store, isNull);
+    expect(CorrectionLearningPorts.allowed, isNull);
+  });
+
+  test('"only once" learns nothing: no rule, the other records stay', () async {
+    final first = await save('dün 2 litre su içtim', 'in-1');
+    final other = await save('bugün 2 litre su içtim', 'in-2');
+    await corrected(first);
+    // "Only once" is the correction alone: no rule is kept.
+    expect(await learning().rules(a), isEmpty);
+    expect(PersonalMetaBox.read(scope: 'user-a')[correctionRulesKey], isNull);
+    expect(valueOf(await current(other.recordId)), const Quantity(2000, 'ml'));
+  });
+
+  test('"always": the preview lists the other records first and nothing is '
+      'changed before the person keeps them; then only the kept ones change, '
+      'each one journaled write that undoes alone', () async {
+    final first = await corrected(await save('dün 2 litre su içtim', 'in-1'));
+    final keep = await save('bugün 2 litre su içtim', 'in-2');
+    final skip = await save('sabah 2 litre su içtim', 'in-3');
+    final sleep = await save('dün gece 7 saat uyudum', 'in-4');
+    final l = learning();
+
+    expect(await l.offer(first, 'value'), CorrectionLearnStatus.learned);
+    final p = (await l.preview(first, 'value', liters, words: {'su'}))!;
+    expect(p.conflict, isNull);
+    expect(p.rows.map((r) => r.record.recordId).toSet(), {
+      keep.recordId,
+      skip.recordId,
+    });
+    expect(p.rows.first.from, const Quantity(2000, 'ml'));
+    expect(p.rows.first.to, liters);
+    // The preview kept and changed nothing.
+    expect(await l.rules(a), isEmpty);
+    expect(valueOf(await current(keep.recordId)), const Quantity(2000, 'ml'));
+
+    final journals = (await h.db.select(h.db.writeJournals).get()).length;
+    final r = await l.always(
+      p,
+      ownerRefNow: a,
+      keep: {keep.recordId},
+      now: h.now,
+    );
+    expect(r.status, CorrectionLearnStatus.learned);
+    expect(r.changed, [keep.recordId]);
+    expect(valueOf(await current(keep.recordId)), liters);
+    expect(valueOf(await current(skip.recordId)), const Quantity(2000, 'ml'));
+    expect(valueOf(await current(sleep.recordId)), const Quantity(7, 'h'));
+    expect((await h.db.select(h.db.writeJournals).get()).length, journals + 1);
+    // Kept in the owner's personal meta, read back after a restart.
+    WriteGateRuntime.resetForTest();
+    await startWriteGateRuntime(h.db, diag: (_) {});
+    final kept = (await learning().rules(a)).single;
+    expect(kept.value, liters);
+    expect(kept.words, {'su'});
+    expect(kept.changed, hasLength(1));
+
+    // The same tap again changes nothing twice.
+    final again = await l.always(
+      p,
+      ownerRefNow: a,
+      keep: {keep.recordId},
+      now: h.now,
+    );
+    expect(again.changed, isEmpty);
+    expect((await h.db.select(h.db.writeJournals).get()).length, journals + 1);
+  });
+
+  test('a record changed after the preview is left as it is', () async {
+    final first = await corrected(await save('dün 2 litre su içtim', 'in-1'));
+    final other = await save('bugün 2 litre su içtim', 'in-2');
+    final p = (await learning().preview(first, 'value', liters))!;
+    expect(p.rows, isEmpty, reason: 'the words differ: dün and bugün');
+    final q = (await learning().preview(
+      first,
+      'value',
+      liters,
+      words: {'litre', 'su'},
+    ))!;
+    expect(q.rows.single.record.recordId, other.recordId);
+    // The person changes it in between.
+    await history().correct(
+      await current(other.recordId),
+      {'value': const Quantity(1000, 'ml')},
+      ownerRefNow: a,
+      actionId: 'act-2',
+      now: h.now,
+    );
+    final r = await learning().always(
+      q,
+      ownerRefNow: a,
+      keep: {other.recordId},
+      now: h.now,
+    );
+    expect(r.left, [other.recordId]);
+    expect(valueOf(await current(other.recordId)), const Quantity(1000, 'ml'));
+  });
+
+  test('a rule gives its value to a new story of the same words; taken '
+      'back, it gives none and its change is undone', () async {
+    final first = await corrected(await save('dün 2 litre su içtim', 'in-1'));
+    final other = await save('bugün 2 litre su içtim', 'in-2');
+    final l = learning();
+    final p = (await l.preview(first, 'value', liters, words: {'su'}))!;
+    final made = await l.always(
+      p,
+      ownerRefNow: a,
+      keep: {other.recordId},
+      now: h.now,
+    );
+    const text = 'akşam 2 litre su içtim';
+    final fresh = h.items(kinds, text, id: 'in-9').single.proposal;
+    final adjusted = await l.adjust(a, fresh, text);
+    expect((adjusted as MeasureProposal).quantity, liters);
+    // Another kind's words are not met.
+    final sleep = h.items(kinds, 'dün gece 7 saat uyudum', id: 'in-8').single;
+    expect(
+      (await l.adjust(a, sleep.proposal, 'dün gece 7 saat uyudum')
+              as MeasureProposal)
+          .quantity,
+      const Quantity(7, 'h'),
+    );
+
+    final w = await l.withdraw(
+      made.rule!.id,
+      ownerRefNow: a,
+      undoChanges: true,
+      now: h.now,
+    );
+    expect(w.status, CorrectionLearnStatus.withdrawn);
+    expect(w.changed, [other.recordId]);
+    expect(valueOf(await current(other.recordId)), const Quantity(2000, 'ml'));
+    // The person's own correction of the first record stays.
+    expect(valueOf(await current(first.recordId)), liters);
+    final after = await l.adjust(a, fresh, text);
+    expect((after as MeasureProposal).quantity, const Quantity(2000, 'ml'));
+    expect((await l.rules(a)).single.active, isFalse);
+  });
+
+  for (final (name, prefs) in [
+    (
+      'the learning switch is off',
+      {'memory.learning': false, MemoryCategoryPreferences.key('health'): true},
+    ),
+    (
+      'the health permission is off',
+      {'memory.learning': true, MemoryCategoryPreferences.key('health'): false},
+    ),
+    ('the health permission is not answered', {'memory.learning': true}),
+  ]) {
+    test('nothing is learned or applied while $name', () async {
+      final first = await corrected(await save('dün 2 litre su içtim', 'in-1'));
+      final other = await save('bugün 2 litre su içtim', 'in-2');
+      final l = learning();
+      final p = (await l.preview(first, 'value', liters, words: {'su'}))!;
+      await l.always(p, ownerRefNow: a, keep: const {}, now: h.now);
+      SharedPreferences.setMockInitialValues(prefs);
+      expect(await l.offer(first, 'value'), CorrectionLearnStatus.notAllowed);
+      expect(await l.preview(first, 'value', liters), isNull);
+      final p2 = CorrectionPreview(rule: p.rule, rows: p.rows);
+      final r = await l.always(
+        p2,
+        ownerRefNow: a,
+        keep: {other.recordId},
+        now: h.now,
+      );
+      // The rule was kept before; asked again now it changes nothing.
+      expect(r.changed, isEmpty);
+      expect(
+        valueOf(await current(other.recordId)),
+        const Quantity(2000, 'ml'),
+      );
+      const text = 'akşam 2 litre su içtim';
+      final fresh = h.items(kinds, text, id: 'in-9').single.proposal;
+      expect(
+        ((await l.adjust(a, fresh, text)) as MeasureProposal).quantity,
+        const Quantity(2000, 'ml'),
+      );
+    });
+  }
+
+  test(
+    'nothing is learned in an area outside the five or of a text field',
+    () async {
+      final first = await save('dün 2 litre su içtim', 'in-1');
+      expect(correctionAreaOf('measure'), CorrectionArea.health);
+      expect(correctionAreaOf('finance_rule'), CorrectionArea.money);
+      expect(correctionAreaOf('unknown_kind'), isNull);
+      expect(sensitiveCategoryOf(CorrectionArea.day), isNull);
+      expect(sensitiveCategoryOf(CorrectionArea.people), 'relationships');
+      expect(
+        await learning().offer(first, 'missing'),
+        CorrectionLearnStatus.notOffered,
+      );
+      // Words that are not in the record are refused.
+      expect(
+        await learning().preview(first, 'value', liters, words: {'çay'}),
+        isNull,
+      );
+    },
+  );
+
+  test('another owner neither sees, changes nor takes back a rule', () async {
+    final first = await corrected(await save('dün 2 litre su içtim', 'in-1'));
+    final p = (await learning().preview(first, 'value', liters))!;
+    expect(
+      (await learning().always(
+        p,
+        ownerRefNow: b,
+        keep: const {},
+        now: h.now,
+      )).status,
+      CorrectionLearnStatus.foreignOwner,
+    );
+    final made = await learning().always(
+      p,
+      ownerRefNow: a,
+      keep: const {},
+      now: h.now,
+    );
+    ScopeService.setCurrentUserId('user-b');
+    expect(await learning().rules(b), isEmpty);
+    expect(await learning().rules(a), isEmpty);
+    expect(
+      (await learning().withdraw(made.rule!.id, ownerRefNow: b)).status,
+      CorrectionLearnStatus.unknownRule,
+    );
+    expect(
+      (await learning().withdraw(made.rule!.id, ownerRefNow: a)).status,
+      CorrectionLearnStatus.foreignOwner,
+    );
+    ScopeService.setCurrentUserId('user-a');
+    expect((await learning().rules(a)).single.active, isTrue);
+  });
+
+  test('a stored rule reads back whole; a broken row is never guessed', () {
+    const r = CorrectionRule(
+      id: 'r',
+      ownerRef: a,
+      kindId: 'expense',
+      field: 'amount',
+      value: Money(450, 'USD'),
+      words: {'kahve'},
+      createdAt: 1,
+    );
+    final back = CorrectionRule.fromJson(r.toJson())!;
+    expect(back.value, const Money(450, 'USD'));
+    expect(back.words, {'kahve'});
+    expect(
+      CorrectionRule.fromJson({
+        ...r.toJson(),
+        'value': {'x': 1},
+      }),
+      isNull,
+    );
+    expect(CorrectionRule.fromJson('x'), isNull);
+    expect(correctionWordsOf('İstanbul 45 TL kahve!'), {
+      'istanbul',
+      'tl',
+      'kahve',
+    });
+  });
+}
