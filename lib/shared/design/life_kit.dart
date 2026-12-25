@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lifeos/shared/chat_entry/chat_entry_request.dart';
 import 'package:lifeos/shared/design/aurora_glass.dart';
+import 'package:lifeos/shared/design/life_format.dart';
 import 'package:lifeos/shared/design/motion.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
@@ -222,7 +223,7 @@ class LifeBar extends StatelessWidget {
     final duration = LifeMotion.of(context, LifeMotion.bar);
     return Semantics(
       label: semanticLabel,
-      value: '${(v * 100).round()}%',
+      value: lifePercent(v * 100),
       child: ExcludeSemantics(
         child: DecoratedBox(
           decoration: BoxDecoration(

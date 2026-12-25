@@ -58,6 +58,12 @@ class HealthInsight {
 ///
 /// Generates behavioral recommendations based on evidence-based subscores.
 /// NEVER makes medical diagnoses or clinical recommendations.
+/// `SubScore.explain` lines are written in the code in Turkish or English
+/// (mixed, with the percent sign put by hand), so they are NOT put on the
+/// screen: the insight reason is the sentence of the ARB file with the score.
+/// (`health_score_detail_screen.dart` leaves them out for the same reason.)
+const _noCodeText = '';
+
 class HealthInsightsService {
   HealthInsightsService._();
 
@@ -143,7 +149,7 @@ class HealthInsightsService {
           title: l10n.healthInsightStressHighTitle,
           reason: l10n.healthInsightStressHighReason(
             stress.value.round(),
-            stress.explain.isNotEmpty ? stress.explain.first : '',
+            _noCodeText,
           ),
           dataUsed: ['pss10', 'daily_stress'],
           confidence: stress.confidence,
@@ -188,9 +194,7 @@ class HealthInsightsService {
         HealthInsight(
           id: 'cardiometabolic_attention',
           title: l10n.healthInsightCardioTitle,
-          reason: l10n.healthInsightCardioReason(
-            cardio.explain.isNotEmpty ? cardio.explain.first : '',
-          ),
+          reason: l10n.healthInsightCardioReason(_noCodeText),
           dataUsed: ['blood_pressure', 'hba1c'],
           confidence: cardio.confidence,
           actionableSteps: [
@@ -364,7 +368,7 @@ class HealthInsightsService {
       title: _lowScoreTitle(l10n, dim),
       reason: l10n.healthInsightDimensionScoreReason(
         sub.value.round(),
-        sub.explain.isNotEmpty ? sub.explain.first : '',
+        _noCodeText,
       ),
       dataUsed: sub.sourcesUsed,
       confidence: sub.confidence,
@@ -385,7 +389,7 @@ class HealthInsightsService {
       title: _moderateScoreTitle(l10n, dim),
       reason: l10n.healthInsightDimensionScoreReason(
         sub.value.round(),
-        sub.explain.isNotEmpty ? sub.explain.first : '',
+        _noCodeText,
       ),
       dataUsed: sub.sourcesUsed,
       confidence: sub.confidence,
