@@ -543,7 +543,7 @@ class _SyncKeysOpenScreenState extends State<SyncKeysOpenScreen> {
     super.dispose();
   }
 
-  Future<void> _open(AppLocalizations l) async {
+  Future<void> _openWithCode(AppLocalizations l) async {
     if (_busy) return;
     final input = _typed.text;
     if (HumanCode.parse(HumanCodeKind.recovery, input) == null) {
@@ -593,7 +593,7 @@ class _SyncKeysOpenScreenState extends State<SyncKeysOpenScreen> {
         SyncKeysCodeField(
           controller: _typed,
           enabled: !_busy,
-          onSubmitted: (_) => _open(l),
+          onSubmitted: (_) => _openWithCode(l),
         ),
         if (_problem != null) ...[
           const SizedBox(height: 8),
@@ -607,7 +607,7 @@ class _SyncKeysOpenScreenState extends State<SyncKeysOpenScreen> {
         ],
         const SizedBox(height: 24),
         FilledButton(
-          onPressed: _busy ? null : () => _open(l),
+          onPressed: _busy ? null : () => _openWithCode(l),
           child: Text(l.syncKeysOpen),
         ),
       ],

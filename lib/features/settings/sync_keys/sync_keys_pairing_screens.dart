@@ -46,7 +46,7 @@ Widget _codeBox(BuildContext context, String code, {bool read = true}) {
         code,
         textAlign: TextAlign.center,
         style: theme.textTheme.headlineSmall?.copyWith(
-          fontFamily: 'monospace',
+          fontFeatures: const [FontFeature.tabularFigures()],
           letterSpacing: 2,
         ),
       ),
