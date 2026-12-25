@@ -21,6 +21,7 @@ import 'package:lifeos/data/repositories/tracker_entry_gate_writer.dart';
 import 'package:lifeos/domain/story/story_kind.dart';
 import 'package:lifeos/domain/write_gate/journaled_write.dart';
 import 'package:lifeos/domain/write_gate/write_types.dart';
+import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/features/brain/data/people_store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -381,6 +382,51 @@ void main() {
         expect(said.substring(p.span.start, p.span.end).toLowerCase(), 'annem');
       });
     }
+
+    test('a card of 1.6.1 under the bare key: offered to its owner, a pick '
+        'takes it over once, undo keeps it, nothing doubled or lost', () async {
+      // A device of one account: the old memory is that account's.
+      await HiveService.writeAppMeta(<String, dynamic>{});
+      // The form 1.6.1 wrote: one bare key of the device, a plain list.
+      await Hive.box<dynamic>('lifeos').put(PeopleStore.legacyKey, [
+        {
+          'id': 'b1',
+          'name': 'Ayşe',
+          'isRole': false,
+          'createdAt': '2025-05-01T00:00:00.000Z',
+          'mentions': [
+            {'date': '2025-05-01', 'snippet': 'eski Ayşe'},
+          ],
+        },
+      ]);
+      expect(names(), ['Ayşe'], reason: 'the old owner sees its card');
+      final it = await item("Ayşe'yle yürüdük");
+      final spec = (it.proposal as PersonProposal).card!.spec as EntitySpec;
+      expect(spec.candidates.map((e) => e.id), ['b1']);
+      final c = h.commit(kinds);
+      final saved = await c.choose(
+        c.fix(it, 'card', entityOptionOf(spec.candidates.single), h.now),
+        ownerRefNow: a,
+        now: h.now,
+      );
+      expect(saved.state, StripItemState.saved, reason: '${saved.note}');
+      final card = people.list(scope: 'user-a').single;
+      expect(card.id, 'b1');
+      expect(card.mentions.map((m) => m.snippet), [
+        'eski Ayşe',
+        "Ayşe'yle yürüdük",
+      ]);
+      // Taken over into the owner's key, once.
+      final own = Hive.box<dynamic>('lifeos').get(PeopleStore.keyOf('user-a'));
+      expect([for (final m in own as List) (m as Map)['id']], ['b1']);
+
+      await c.undo(saved, ownerRefNow: a);
+      final back = people.list(scope: 'user-a');
+      expect(back.map((c) => c.id), ['b1']);
+      expect(back.single.mentions.map((m) => m.snippet), ['eski Ayşe']);
+      // Another account never sees it.
+      expect(names('user-b'), isEmpty);
+    });
 
     test('two quick picks of one card both keep their mention', () async {
       await putCard('c1', 'Ayşe', 'okuldan Ayşe');
