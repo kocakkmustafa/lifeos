@@ -19577,6 +19577,7 @@ class AppLocalizationsTr extends AppLocalizations {
       count,
       locale: localeName,
       other: 'son $count gün',
+      one: 'son $count gün',
     );
     return '$_temp0';
   }

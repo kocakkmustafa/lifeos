@@ -7711,7 +7711,7 @@
   "healthTypeSleep": "नींद",
   "healthTypeWorkout": "वर्कआउट",
   "healthTypeSteps": "कदम",
-  "healthReadPeriod": "{count, plural, other{पिछले {count} दिन}}",
+  "healthReadPeriod": "{count, plural, one{पिछले {count} दिन} other{पिछले {count} दिन}}",
   "healthReadSummary": "पढ़ा जाएगा: {what}, {period}.",
   "healthReadNothing": "कम से कम एक प्रकार चुनें।",
   "healthPausedNote": "रुका हुआ: जब तक आप अभी पढ़ें नहीं चुनते, कुछ नहीं पढ़ा जाता।",

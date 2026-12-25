@@ -19034,6 +19034,7 @@ class AppLocalizationsJa extends AppLocalizations {
       count,
       locale: localeName,
       other: '過去$count日間',
+      one: '過去$count日間',
     );
     return '$_temp0';
   }

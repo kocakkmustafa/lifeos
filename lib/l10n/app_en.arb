@@ -10640,7 +10640,7 @@
   "healthTypeSleep": "Sleep",
   "healthTypeWorkout": "Workouts",
   "healthTypeSteps": "Steps",
-  "healthReadPeriod": "{count, plural, other{last {count} days}}",
+  "healthReadPeriod": "{count, plural, one{last {count} day} other{last {count} days}}",
   "@healthReadPeriod": {"placeholders": {"count": {"type": "int"}}},
   "healthReadSummary": "Will read: {what}, {period}.",
   "@healthReadSummary": {"placeholders": {"what": {"type": "String"}, "period": {"type": "String"}}},

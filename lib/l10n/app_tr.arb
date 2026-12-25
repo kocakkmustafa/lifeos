@@ -7579,7 +7579,7 @@
   "healthTypeSleep": "Uyku",
   "healthTypeWorkout": "Antrenmanlar",
   "healthTypeSteps": "Adımlar",
-  "healthReadPeriod": "{count, plural, other{son {count} gün}}",
+  "healthReadPeriod": "{count, plural, one{son {count} gün} other{son {count} gün}}",
   "healthReadSummary": "Okunacak: {what}, {period}.",
   "healthReadNothing": "En az bir tür seç.",
   "healthPausedNote": "Duraklatıldı: Şimdi oku'yu seçene kadar hiçbir şey okunmaz.",

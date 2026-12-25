@@ -19858,7 +19858,10 @@ class AppLocalizationsPl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'ostatnie $count dni',
+      other: 'ostatnie $count dnia',
+      many: 'ostatnie $count dni',
+      few: 'ostatnie $count dni',
+      one: 'ostatni $count dzień',
     );
     return '$_temp0';
   }

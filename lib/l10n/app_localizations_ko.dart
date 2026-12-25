@@ -19104,6 +19104,7 @@ class AppLocalizationsKo extends AppLocalizations {
       count,
       locale: localeName,
       other: '최근 $count일',
+      one: '최근 $count일',
     );
     return '$_temp0';
   }

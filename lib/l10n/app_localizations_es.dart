@@ -19802,6 +19802,7 @@ class AppLocalizationsEs extends AppLocalizations {
       count,
       locale: localeName,
       other: 'últimos $count días',
+      one: 'último $count día',
     );
     return '$_temp0';
   }
@@ -39941,6 +39942,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
       count,
       locale: localeName,
       other: 'últimos $count días',
+      one: 'último $count día',
     );
     return '$_temp0';
   }

@@ -19815,6 +19815,7 @@ class AppLocalizationsDe extends AppLocalizations {
       count,
       locale: localeName,
       other: 'letzte $count Tage',
+      one: 'letzter $count Tag',
     );
     return '$_temp0';
   }

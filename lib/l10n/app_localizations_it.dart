@@ -19836,6 +19836,7 @@ class AppLocalizationsIt extends AppLocalizations {
       count,
       locale: localeName,
       other: 'ultimi $count giorni',
+      one: 'ultimo $count giorno',
     );
     return '$_temp0';
   }

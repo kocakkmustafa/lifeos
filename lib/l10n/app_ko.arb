@@ -7711,7 +7711,7 @@
   "healthTypeSleep": "수면",
   "healthTypeWorkout": "운동",
   "healthTypeSteps": "걸음 수",
-  "healthReadPeriod": "{count, plural, other{최근 {count}일}}",
+  "healthReadPeriod": "{count, plural, one{최근 {count}일} other{최근 {count}일}}",
   "healthReadSummary": "읽을 내용: {what}, {period}.",
   "healthReadNothing": "종류를 하나 이상 선택하세요.",
   "healthPausedNote": "일시 중지됨: 지금 읽기를 선택할 때까지 아무것도 읽지 않아요.",

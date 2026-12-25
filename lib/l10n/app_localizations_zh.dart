@@ -18826,6 +18826,7 @@ class AppLocalizationsZh extends AppLocalizations {
       count,
       locale: localeName,
       other: '最近 $count 天',
+      one: '最近 $count 天',
     );
     return '$_temp0';
   }
@@ -37948,6 +37949,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
       count,
       locale: localeName,
       other: '最近 $count 天',
+      one: '最近 $count 天',
     );
     return '$_temp0';
   }

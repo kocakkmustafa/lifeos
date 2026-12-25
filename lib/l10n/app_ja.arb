@@ -7711,7 +7711,7 @@
   "healthTypeSleep": "睡眠",
   "healthTypeWorkout": "ワークアウト",
   "healthTypeSteps": "歩数",
-  "healthReadPeriod": "{count, plural, other{過去{count}日間}}",
+  "healthReadPeriod": "{count, plural, one{過去{count}日間} other{過去{count}日間}}",
   "healthReadSummary": "読み込む内容：{what}、{period}。",
   "healthReadNothing": "種類を1つ以上選んでください。",
   "healthPausedNote": "一時停止中：「今すぐ読み込む」を選ぶまで何も読み込みません。",

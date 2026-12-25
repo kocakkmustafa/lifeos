@@ -33822,7 +33822,7 @@ abstract class AppLocalizations {
   /// No description provided for @healthReadPeriod.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, other{last {count} days}}'**
+  /// **'{count, plural, one{last {count} day} other{last {count} days}}'**
   String healthReadPeriod(int count);
 
   /// No description provided for @healthReadSummary.

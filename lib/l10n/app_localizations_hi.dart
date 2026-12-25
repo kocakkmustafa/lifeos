@@ -19678,6 +19678,7 @@ class AppLocalizationsHi extends AppLocalizations {
       count,
       locale: localeName,
       other: 'पिछले $count दिन',
+      one: 'पिछले $count दिन',
     );
     return '$_temp0';
   }

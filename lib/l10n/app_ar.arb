@@ -7711,7 +7711,7 @@
   "healthTypeSleep": "النوم",
   "healthTypeWorkout": "التمارين",
   "healthTypeSteps": "الخطوات",
-  "healthReadPeriod": "{count, plural, few{آخر {count} أيام} many{آخر {count} يومًا} other{آخر {count} يومًا}}",
+  "healthReadPeriod": "{count, plural, zero{آخر {count} يوم} one{آخر يوم} two{آخر يومين} few{آخر {count} أيام} many{آخر {count} يومًا} other{آخر {count} يوم}}",
   "healthReadSummary": "سيُقرأ: {what}، {period}.",
   "healthReadNothing": "اختر نوعًا واحدًا على الأقل.",
   "healthPausedNote": "متوقف مؤقتًا: لا يُقرأ شيء حتى تختار اقرأ الآن.",

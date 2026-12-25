@@ -19719,6 +19719,7 @@ class AppLocalizationsId extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count hari terakhir',
+      one: '$count hari terakhir',
     );
     return '$_temp0';
   }

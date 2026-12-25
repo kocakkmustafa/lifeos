@@ -7711,7 +7711,7 @@
   "healthTypeSleep": "Tidur",
   "healthTypeWorkout": "Latihan",
   "healthTypeSteps": "Langkah",
-  "healthReadPeriod": "{count, plural, other{{count} hari terakhir}}",
+  "healthReadPeriod": "{count, plural, one{{count} hari terakhir} other{{count} hari terakhir}}",
   "healthReadSummary": "Akan dibaca: {what}, {period}.",
   "healthReadNothing": "Pilih setidaknya satu jenis.",
   "healthPausedNote": "Dijeda: tidak ada yang dibaca sampai kamu memilih Baca sekarang.",

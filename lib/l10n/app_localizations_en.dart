@@ -19618,6 +19618,7 @@ class AppLocalizationsEn extends AppLocalizations {
       count,
       locale: localeName,
       other: 'last $count days',
+      one: 'last $count day',
     );
     return '$_temp0';
   }

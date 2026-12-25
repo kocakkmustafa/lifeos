@@ -7711,7 +7711,7 @@
   "healthTypeSleep": "Sen",
   "healthTypeWorkout": "Treningi",
   "healthTypeSteps": "Kroki",
-  "healthReadPeriod": "{count, plural, other{ostatnie {count} dni}}",
+  "healthReadPeriod": "{count, plural, one{ostatni {count} dzień} few{ostatnie {count} dni} many{ostatnie {count} dni} other{ostatnie {count} dnia}}",
   "healthReadSummary": "Zostanie odczytane: {what}, {period}.",
   "healthReadNothing": "Wybierz co najmniej jeden rodzaj.",
   "healthPausedNote": "Wstrzymane: nic nie jest odczytywane, dopóki nie wybierzesz Odczytaj teraz.",
