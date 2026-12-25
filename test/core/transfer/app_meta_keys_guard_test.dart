@@ -189,6 +189,8 @@ void main() {
       'correction_rules',
       // L2-190: the meaning consent.
       'meaning_consent',
+      // L2-102: the ritual's days (started, finished, asked) and its off switch.
+      'ritual_days',
     };
     expect(written.intersection(personal), isEmpty);
     // Şifreli kutunun anahtar kümesi bu listeyle birebir aynı.

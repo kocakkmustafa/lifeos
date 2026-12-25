@@ -71,6 +71,10 @@ const String _questionnaire =
     'answers to the app\'s own questionnaires (numbers on fixed questions), '
     'shown on their own screen; no words the person typed';
 const String _relation = 'links between brain cells; no words of their own';
+const String _ritualDays =
+    'which ritual was started, finished or skipped and which fixed questions '
+    'were asked on the last 14 dates, and its off switch; never a word of an '
+    'answer (each answer is a record of its own area and is searched there)';
 const String _derived =
     'computed by the app from other records (scores, summaries, insights, '
     'progress); a value nobody typed';
@@ -337,6 +341,7 @@ const Map<String, String> kNotSearched = {
   'setting/reviewPromptCount': _exempt,
   'setting/debugPremiumOverride': _exempt,
   'setting/start.screen': _exempt,
+  'setting/ritual_days': _ritualDays,
   // ---- keys of the secure settings, secure storage and preferences
   'setting/chat_pending_notes_v1': _draft,
   'setting/consent.records.v1': _proof,
