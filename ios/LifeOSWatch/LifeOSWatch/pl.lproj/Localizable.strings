@@ -1,0 +1,7 @@
+/* L2-165 watch texts; fixed words only, never a record. */
+"watch.noOwner" = "Najpierw otwórz LifeOS na iPhonie.";
+"watch.prompt" = "Co LifeOS ma zanotować?";
+"watch.tell" = "Powiedz LifeOS";
+"watch.waiting %lld" = "Czekam na telefon: %lld";
+"watch.sent" = "Wysłano na telefon.";
+"watch.notTaken" = "Telefon tego nie przyjął.";

@@ -185,6 +185,12 @@ void main() {
     );
     expect(textContaining('45,00'), findsOneWidget);
     expect(textContaining('12,50'), findsOneWidget);
+    // L2-103: the rows and the sources say the app's words and the name as
+    // written; never the stored direction or currency code.
+    expect(find.text('Eczane · Gider'), findsNWidgets(2));
+    expect(textContaining('45,00 · Eczane · Gider'), findsOneWidget);
+    expect(textContaining('out'), findsNothing);
+    expect(textContaining('TRY'), findsNothing);
     await tester.pumpWidget(const SizedBox());
   });
 

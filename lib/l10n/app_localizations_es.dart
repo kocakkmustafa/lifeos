@@ -14052,6 +14052,76 @@ class AppLocalizationsEs extends AppLocalizations {
   String get mcpUnavailable => 'El servidor de conexión aún no está listo.';
 
   @override
+  String get mcpApproveTitle => 'Solicitud de acceso';
+
+  @override
+  String mcpApproveWho(String client, String host) {
+    return '$client pide leer un resumen de tus registros. La respuesta va a $host.';
+  }
+
+  @override
+  String get mcpPeriodLabel => 'Datos de los últimos';
+
+  @override
+  String get mcpApproveSample => 'Muestra de lo que recibe';
+
+  @override
+  String get mcpApproveSampleEmpty =>
+      'No hay nada en estas áreas para este período.';
+
+  @override
+  String mcpApproveKinds(String kinds) {
+    return 'Lo que se comparte, día a día: $kinds.';
+  }
+
+  @override
+  String get mcpApprovePatterns =>
+      'También los patrones encontrados entre ellos en este período.';
+
+  @override
+  String get mcpApproveSampleFailed =>
+      'No se pudo preparar el resumen, así que ahora no se puede compartir nada.';
+
+  @override
+  String mcpApproveEnds(String client) {
+    return 'El acceso termina 15 minutos después de que $client lo recoja, y de inmediato si lo revocas.';
+  }
+
+  @override
+  String get mcpApproveHealthNote =>
+      'Los datos de Apple Health o Health Connect nunca se comparten.';
+
+  @override
+  String get mcpApproveIrreversible =>
+      'Lo que la app ya leyó no se puede deshacer.';
+
+  @override
+  String get mcpApproveAllow => 'Permitir';
+
+  @override
+  String get mcpApproveDeny => 'Rechazar';
+
+  @override
+  String mcpApproveDone(String client) {
+    return 'Acceso concedido. Puedes volver a $client.';
+  }
+
+  @override
+  String get mcpApproveRefused =>
+      'No se puede responder a esta solicitud: la app que la envió no es conocida o el enlace está incompleto.';
+
+  @override
+  String get mcpApproveConsent =>
+      'Primero permite el acceso de apps externas en tu configuración de privacidad.';
+
+  @override
+  String get mcpServerAddress => 'Dirección para tu app de IA';
+
+  @override
+  String get mcpServerAddressHint =>
+      'Agrega esta dirección en tu app de IA. Luego pedirá aquí tu aprobación cada vez.';
+
+  @override
   String get aiReportEmailAction => 'Enviar al soporte por correo';
 
   @override
@@ -17357,7 +17427,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String storyAssetOneReminder(String name) {
-    return '$name ya tiene este recordatorio. Cambia su fecha o consérvala; no se crea un segundo.';
+    return '$name ya tiene este recordatorio. Cambia su fecha o consérvalo; no se crea un segundo.';
   }
 
   @override
@@ -17703,7 +17773,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String crisisLinesCountry(String country) {
-    return 'Estos números son para el país configurado en este teléfono ($country). Si estás en otro lugar, llama al número de emergencias de allí.';
+    return 'Estos números son para el país donde parece estar este teléfono ($country), según su red móvil o su zona horaria. Si estás en otro lugar, llama al número de emergencias de allí.';
   }
 
   @override
@@ -17895,6 +17965,555 @@ class AppLocalizationsEs extends AppLocalizations {
   String srcImportUndoOpen(int count) {
     return 'Aún sin quitar: $count. Intenta deshacer de nuevo.';
   }
+
+  @override
+  String get affordTitle => '¿Me lo puedo permitir?';
+
+  @override
+  String get affordIntro =>
+      'Tus propios registros de dinero de los últimos tres meses completos, junto al precio que escribas. No es asesoría financiera; tú decides.';
+
+  @override
+  String get affordPriceLabel => 'Precio';
+
+  @override
+  String affordPriceLine(String price) {
+    return 'El precio que escribiste: $price';
+  }
+
+  @override
+  String get affordPriceInvalid => 'Escribe un monto, como 120 o 120.50.';
+
+  @override
+  String get affordMoneyIn => 'Ingresos';
+
+  @override
+  String get affordMoneyOut => 'Gastos';
+
+  @override
+  String get affordNoRecords => 'sin registros';
+
+  @override
+  String get affordNothing =>
+      'Tus registros no tienen movimientos de dinero de los últimos tres meses completos que se puedan mostrar, o el área de finanzas está desactivada.';
+
+  @override
+  String get weeklySupportTitle => 'Lo que sigues, semana a semana';
+
+  @override
+  String get weeklySupportIntro =>
+      'Para cada cosa que elegiste, tus propios registros de las últimas dos semanas completas, uno al lado del otro. Sin metas ni consejos; tú decides qué hacer.';
+
+  @override
+  String get weeklySupportNoneChosen =>
+      'Elige lo que quieres seguir cada semana.';
+
+  @override
+  String get weeklySupportNothing =>
+      'No hay registros para mostrar en esta semana.';
+
+  @override
+  String get weeklySupportChoose => 'Elegir qué seguir';
+
+  @override
+  String get experimentTitle => 'Tu experimento personal';
+
+  @override
+  String get experimentIntro =>
+      'Elige algo que registras y algo que mides. La app pone los días con lo primero junto a los demás días, solo con tus registros y en este teléfono.';
+
+  @override
+  String get experimentStart => 'Empezar un experimento';
+
+  @override
+  String get experimentConditionLabel => 'Días con';
+
+  @override
+  String get experimentOutcomeLabel => 'Mirar';
+
+  @override
+  String get experimentConsent =>
+      'Desde hoy la app lee tus registros de salud en este teléfono para poner estos dos lado a lado. Nada sale del teléfono. Esto no muestra una causa y no es consejo médico. Puedes detenerlo cuando quieras; entonces no se guarda nada del experimento.';
+
+  @override
+  String get experimentAgree => 'Estoy de acuerdo';
+
+  @override
+  String experimentDaysWith(String thing) {
+    return 'Días con $thing';
+  }
+
+  @override
+  String experimentDaysWithout(String thing) {
+    return 'Días sin $thing';
+  }
+
+  @override
+  String get experimentNoCause =>
+      'Esto no muestra una causa: son solo tus registros lado a lado.';
+
+  @override
+  String get experimentStop => 'Detener el experimento';
+
+  @override
+  String get experimentTooEarly =>
+      'Todavía no pasó un día completo desde el inicio.';
+
+  @override
+  String get experimentNothing =>
+      'No hay registros para mostrar en estos días.';
+
+  @override
+  String get decisionNotWhole =>
+      'No se muestra aquí: estos registros están desactivados o no se pueden leer completos.';
+
+  @override
+  String get stripKindAsset => 'Tus cosas';
+
+  @override
+  String get stripKindTracker => 'Nueva medición';
+
+  @override
+  String get stripKindCategory => 'Nueva categoría';
+
+  @override
+  String get stripKindPlan => 'Plan';
+
+  @override
+  String get stripKindFinanceRule => 'Regla de categoría';
+
+  @override
+  String get stripKindBudget => 'Presupuesto';
+
+  @override
+  String get stripKindFinanceGoal => 'Meta de ahorro';
+
+  @override
+  String get stripKindSubscription => 'Suscripción';
+
+  @override
+  String get stripKindPortfolio => 'Inversión';
+
+  @override
+  String get stripKindStudy => 'Estudio';
+
+  @override
+  String get stripKindWorkout => 'Entrenamiento';
+
+  @override
+  String get stripKindMeal => 'Comida';
+
+  @override
+  String get stripKindBody => 'Medida corporal';
+
+  @override
+  String get stripKindVitals => 'Pulso y presión arterial';
+
+  @override
+  String get stripKindTask => 'Tarea';
+
+  @override
+  String get stripKindRoutine => 'Rutina';
+
+  @override
+  String get stripKindLifePlan => 'Plan de vida';
+
+  @override
+  String get stripKindLifePlanProgress => 'Avance del plan';
+
+  @override
+  String get stripKindHabitCheck => 'Hábito';
+
+  @override
+  String get stripKindJournal => 'Diario';
+
+  @override
+  String get stripKindOther => 'Registro';
+
+  @override
+  String get stripFieldEntity => 'Vinculado a';
+
+  @override
+  String get stripFieldName => 'Nombre';
+
+  @override
+  String get stripFieldTitle => 'Título';
+
+  @override
+  String get stripFieldCategory => 'Categoría';
+
+  @override
+  String get stripFieldPeriod => 'Periodo';
+
+  @override
+  String get stripFieldNextCharge => 'Próximo cobro';
+
+  @override
+  String get stripFieldPattern => 'Palabras de la nota';
+
+  @override
+  String get stripFieldType => 'Tipo';
+
+  @override
+  String get stripFieldQuantity => 'Cantidad';
+
+  @override
+  String get stripFieldAmountTold => 'Monto que dijiste';
+
+  @override
+  String get stripFieldRole => 'El monto es';
+
+  @override
+  String get stripFieldThing => 'Cosa';
+
+  @override
+  String get stripFieldThingKind => 'Tipo de cosa';
+
+  @override
+  String get stripFieldBoughtOn => 'Comprado el';
+
+  @override
+  String get stripFieldWarranty => 'Garantía hasta';
+
+  @override
+  String get stripFieldReminder => 'Recordatorio';
+
+  @override
+  String get stripFieldDue => 'Vence';
+
+  @override
+  String get stripFieldKm => 'A los kilómetros';
+
+  @override
+  String get stripFieldCadence => 'Con qué frecuencia';
+
+  @override
+  String get stripFieldTarget => 'Meta';
+
+  @override
+  String get stripFieldUnit => 'Unidad';
+
+  @override
+  String get stripFieldMinutes => 'Minutos';
+
+  @override
+  String get stripFieldFoods => 'Alimentos';
+
+  @override
+  String get stripFieldCalories => 'Calorías';
+
+  @override
+  String get stripFieldGrams => 'Gramos';
+
+  @override
+  String get stripFieldMeal => 'Comida';
+
+  @override
+  String get stripFieldMetric => 'Medición';
+
+  @override
+  String get stripFieldLower => 'Valor inferior';
+
+  @override
+  String get stripFieldUpper => 'Valor superior';
+
+  @override
+  String get stripFieldActivity => 'Actividad';
+
+  @override
+  String get stripFieldState => 'Estado';
+
+  @override
+  String get stripFieldCloses => 'Termina la tarea';
+
+  @override
+  String get stripFieldRoutine => 'Rutina';
+
+  @override
+  String get stripFieldDays => 'Días';
+
+  @override
+  String get stripFieldHorizon => 'Horizonte';
+
+  @override
+  String get stripFieldPlan => 'Plan';
+
+  @override
+  String get stripFieldPercent => 'Avance';
+
+  @override
+  String get stripFieldText => 'Texto';
+
+  @override
+  String get stripFieldPreview => 'Vista previa';
+
+  @override
+  String get stripFieldCourse => 'Curso o libro';
+
+  @override
+  String get stripFieldOther => 'Dato';
+
+  @override
+  String get stripEntityNone => 'Ninguno de estos';
+
+  @override
+  String get stripEntityChoose =>
+      'Varios de tus registros tienen este nombre. Elige uno, o ninguno.';
+
+  @override
+  String get stripValueUnreadable => 'no está claro';
+
+  @override
+  String get stripPeriodQuarterly => 'Cada tres meses';
+
+  @override
+  String get stripPortfolioTypeStock => 'Acción';
+
+  @override
+  String get stripPortfolioTypeCrypto => 'Cripto';
+
+  @override
+  String get stripPortfolioTypeGold => 'Oro';
+
+  @override
+  String get stripPortfolioRoleUnit => 'Precio de uno';
+
+  @override
+  String get stripPortfolioRoleTotal => 'Total pagado';
+
+  @override
+  String get stripPortfolioRoleValue => 'Valor actual que dijiste';
+
+  @override
+  String stripProblemAsked(String field) {
+    return 'Aún no dijiste $field. Tócalo para darlo.';
+  }
+
+  @override
+  String stripProblemNotADay(String field) {
+    return '$field no es un día. Elige un día.';
+  }
+
+  @override
+  String stripProblemFuture(String field) {
+    return '$field es posterior a hoy. Elige hoy o un día anterior.';
+  }
+
+  @override
+  String stripProblemPast(String field) {
+    return '$field debe ser posterior a hoy.';
+  }
+
+  @override
+  String stripProblemTooLong(String field) {
+    return '$field es demasiado largo. Acórtalo.';
+  }
+
+  @override
+  String stripProblemNotPositive(String field) {
+    return '$field debe ser mayor que cero.';
+  }
+
+  @override
+  String stripProblemRange(String field) {
+    return '$field está fuera de los valores que se pueden guardar. Revísalo.';
+  }
+
+  @override
+  String get stripProblemMoodRange =>
+      'El ánimo es un número entero del 1 al 5.';
+
+  @override
+  String stripProblemUnit(String field) {
+    return 'La unidad de $field no corresponde. Revísala.';
+  }
+
+  @override
+  String stripProblemChoose(String field) {
+    return 'Elige $field.';
+  }
+
+  @override
+  String stripProblemNoSource(String field) {
+    return '$field no aparece en tus palabras. Revísalo.';
+  }
+
+  @override
+  String get stripProblemPressureOrder =>
+      'El valor inferior debe ser menor que el superior.';
+
+  @override
+  String get stripAlreadySavedThatDay => 'Ya guardaste uno así ese día.';
+
+  @override
+  String get storyFinanceRuleExists =>
+      'Ya tienes esta regla. No se agrega nada nuevo.';
+
+  @override
+  String storyAssetThingExists(String name) {
+    return '$name ya está entre tus cosas. Se queda como está; no se crea otro.';
+  }
+
+  @override
+  String stripHorizonYears(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count años',
+      one: '1 año',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String stripUnitMinutes(String value) {
+    return '$value min';
+  }
+
+  @override
+  String stripUnitHours(String value) {
+    return '$value h';
+  }
+
+  @override
+  String stripUnitSteps(num count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString pasos',
+      one: '1 paso',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String stripUnitCups(num count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString tazas',
+      one: '1 taza',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String stripUnitMood(String value) {
+    return '$value de 5';
+  }
+
+  @override
+  String stripUnitBpm(String value) {
+    return '$value lpm';
+  }
+
+  @override
+  String stripUnitPercent(String value) {
+    return '$value %';
+  }
+
+  @override
+  String stripUnitShares(num count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString unidades',
+      one: '1 unidad',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stripEntityKindPerson => 'Persona';
+
+  @override
+  String get stripEntityKindAccount => 'Cuenta';
+
+  @override
+  String get stripEntityKindPlace => 'Lugar';
+
+  @override
+  String get stripEntityKindThing => 'Cosa';
+
+  @override
+  String storySubscriptionCurrencyKept(String currency) {
+    return 'Esta suscripción se lleva en $currency. Un cambio en otra moneda no se hace y no se convierte nada.';
+  }
+
+  @override
+  String storyPortfolioTypeKept(String name) {
+    return '$name está guardado como otro tipo de inversión. No se cambia el tipo; no se guardó nada.';
+  }
+
+  @override
+  String get stripCurrencyKept =>
+      'Esto se lleva en otra moneda. Un cambio en otra moneda no se hace y no se convierte nada.';
+
+  @override
+  String get storyFinanceRuleNoMovements =>
+      'Tus movimientos no se pueden leer aquí, así que esta regla no tiene vista previa. No se guarda nada.';
+
+  @override
+  String get stripSourceBank => 'tu estado de cuenta';
+
+  @override
+  String get stripSourceFile => 'un archivo que importaste';
+
+  @override
+  String get searchWordOther => 'Otro';
+
+  @override
+  String get searchWordAssetStock => 'Acciones';
+
+  @override
+  String get searchWordAssetCrypto => 'Cripto';
+
+  @override
+  String get searchWordAssetGold => 'Oro';
+
+  @override
+  String get searchWordAssetCash => 'Efectivo';
+
+  @override
+  String get searchWordBiweekly => 'Cada dos semanas';
+
+  @override
+  String get searchWordQuarterly => 'Cada tres meses';
+
+  @override
+  String searchWordYears(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count años',
+      one: '1 año',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get searchWordPaused => 'En pausa';
+
+  @override
+  String get searchWordStopped => 'Abandonado';
+
+  @override
+  String get searchWordCompleted => 'Completado';
+
+  @override
+  String get searchWordStudy => 'Estudio';
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
@@ -31945,6 +32564,76 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   String get mcpUnavailable => 'El servidor de conexión aún no está listo.';
 
   @override
+  String get mcpApproveTitle => 'Solicitud de acceso';
+
+  @override
+  String mcpApproveWho(String client, String host) {
+    return '$client pide leer un resumen de tus registros. La respuesta va a $host.';
+  }
+
+  @override
+  String get mcpPeriodLabel => 'Datos de los últimos';
+
+  @override
+  String get mcpApproveSample => 'Muestra de lo que recibe';
+
+  @override
+  String get mcpApproveSampleEmpty =>
+      'No hay nada en estas áreas para este período.';
+
+  @override
+  String mcpApproveKinds(String kinds) {
+    return 'Lo que se comparte, día a día: $kinds.';
+  }
+
+  @override
+  String get mcpApprovePatterns =>
+      'También los patrones encontrados entre ellos en este período.';
+
+  @override
+  String get mcpApproveSampleFailed =>
+      'No se pudo preparar el resumen, así que ahora no se puede compartir nada.';
+
+  @override
+  String mcpApproveEnds(String client) {
+    return 'El acceso termina 15 minutos después de que $client lo recoja, y de inmediato si lo revocas.';
+  }
+
+  @override
+  String get mcpApproveHealthNote =>
+      'Los datos de Apple Health o Health Connect nunca se comparten.';
+
+  @override
+  String get mcpApproveIrreversible =>
+      'Lo que la app ya leyó no se puede deshacer.';
+
+  @override
+  String get mcpApproveAllow => 'Permitir';
+
+  @override
+  String get mcpApproveDeny => 'Rechazar';
+
+  @override
+  String mcpApproveDone(String client) {
+    return 'Acceso concedido. Puedes volver a $client.';
+  }
+
+  @override
+  String get mcpApproveRefused =>
+      'No se puede responder a esta solicitud: la app que la envió no es conocida o el enlace está incompleto.';
+
+  @override
+  String get mcpApproveConsent =>
+      'Primero permite el acceso de apps externas en tu configuración de privacidad.';
+
+  @override
+  String get mcpServerAddress => 'Dirección para tu app de IA';
+
+  @override
+  String get mcpServerAddressHint =>
+      'Agrega esta dirección en tu app de IA. Luego pedirá aquí tu aprobación cada vez.';
+
+  @override
   String get aiReportEmailAction => 'Enviar al soporte por correo';
 
   @override
@@ -35250,7 +35939,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String storyAssetOneReminder(String name) {
-    return '$name ya tiene este recordatorio. Cambia su fecha o consérvala; no se crea un segundo.';
+    return '$name ya tiene este recordatorio. Cambia su fecha o consérvalo; no se crea un segundo.';
   }
 
   @override
@@ -35596,7 +36285,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String crisisLinesCountry(String country) {
-    return 'Estos números son para el país configurado en este teléfono ($country). Si estás en otro lugar, llama al número de emergencias de allí.';
+    return 'Estos números son para el país donde parece estar este teléfono ($country), según su red móvil o su zona horaria. Si estás en otro lugar, llama al número de emergencias de allí.';
   }
 
   @override
@@ -35788,4 +36477,553 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   String srcImportUndoOpen(int count) {
     return 'Aún sin quitar: $count. Intenta deshacer de nuevo.';
   }
+
+  @override
+  String get affordTitle => '¿Me lo puedo permitir?';
+
+  @override
+  String get affordIntro =>
+      'Tus propios registros de dinero de los últimos tres meses completos, junto al precio que escribas. No es asesoría financiera; tú decides.';
+
+  @override
+  String get affordPriceLabel => 'Precio';
+
+  @override
+  String affordPriceLine(String price) {
+    return 'El precio que escribiste: $price';
+  }
+
+  @override
+  String get affordPriceInvalid => 'Escribe un monto, como 120 o 120.50.';
+
+  @override
+  String get affordMoneyIn => 'Ingresos';
+
+  @override
+  String get affordMoneyOut => 'Gastos';
+
+  @override
+  String get affordNoRecords => 'sin registros';
+
+  @override
+  String get affordNothing =>
+      'Tus registros no tienen movimientos de dinero de los últimos tres meses completos que se puedan mostrar, o el área de finanzas está desactivada.';
+
+  @override
+  String get weeklySupportTitle => 'Lo que sigues, semana a semana';
+
+  @override
+  String get weeklySupportIntro =>
+      'Para cada cosa que elegiste, tus propios registros de las últimas dos semanas completas, uno al lado del otro. Sin metas ni consejos; tú decides qué hacer.';
+
+  @override
+  String get weeklySupportNoneChosen =>
+      'Elige lo que quieres seguir cada semana.';
+
+  @override
+  String get weeklySupportNothing =>
+      'No hay registros para mostrar en esta semana.';
+
+  @override
+  String get weeklySupportChoose => 'Elegir qué seguir';
+
+  @override
+  String get experimentTitle => 'Tu experimento personal';
+
+  @override
+  String get experimentIntro =>
+      'Elige algo que registras y algo que mides. La app pone los días con lo primero junto a los demás días, solo con tus registros y en este teléfono.';
+
+  @override
+  String get experimentStart => 'Empezar un experimento';
+
+  @override
+  String get experimentConditionLabel => 'Días con';
+
+  @override
+  String get experimentOutcomeLabel => 'Mirar';
+
+  @override
+  String get experimentConsent =>
+      'Desde hoy la app lee tus registros de salud en este teléfono para poner estos dos lado a lado. Nada sale del teléfono. Esto no muestra una causa y no es consejo médico. Puedes detenerlo cuando quieras; entonces no se guarda nada del experimento.';
+
+  @override
+  String get experimentAgree => 'Estoy de acuerdo';
+
+  @override
+  String experimentDaysWith(String thing) {
+    return 'Días con $thing';
+  }
+
+  @override
+  String experimentDaysWithout(String thing) {
+    return 'Días sin $thing';
+  }
+
+  @override
+  String get experimentNoCause =>
+      'Esto no muestra una causa: son solo tus registros lado a lado.';
+
+  @override
+  String get experimentStop => 'Detener el experimento';
+
+  @override
+  String get experimentTooEarly =>
+      'Todavía no pasó un día completo desde el inicio.';
+
+  @override
+  String get experimentNothing =>
+      'No hay registros para mostrar en estos días.';
+
+  @override
+  String get decisionNotWhole =>
+      'No se muestra aquí: estos registros están desactivados o no se pueden leer completos.';
+
+  @override
+  String get stripKindAsset => 'Tus cosas';
+
+  @override
+  String get stripKindTracker => 'Nueva medición';
+
+  @override
+  String get stripKindCategory => 'Nueva categoría';
+
+  @override
+  String get stripKindPlan => 'Plan';
+
+  @override
+  String get stripKindFinanceRule => 'Regla de categoría';
+
+  @override
+  String get stripKindBudget => 'Presupuesto';
+
+  @override
+  String get stripKindFinanceGoal => 'Meta de ahorro';
+
+  @override
+  String get stripKindSubscription => 'Suscripción';
+
+  @override
+  String get stripKindPortfolio => 'Inversión';
+
+  @override
+  String get stripKindStudy => 'Estudio';
+
+  @override
+  String get stripKindWorkout => 'Entrenamiento';
+
+  @override
+  String get stripKindMeal => 'Comida';
+
+  @override
+  String get stripKindBody => 'Medida corporal';
+
+  @override
+  String get stripKindVitals => 'Pulso y presión arterial';
+
+  @override
+  String get stripKindTask => 'Tarea';
+
+  @override
+  String get stripKindRoutine => 'Rutina';
+
+  @override
+  String get stripKindLifePlan => 'Plan de vida';
+
+  @override
+  String get stripKindLifePlanProgress => 'Avance del plan';
+
+  @override
+  String get stripKindHabitCheck => 'Hábito';
+
+  @override
+  String get stripKindJournal => 'Diario';
+
+  @override
+  String get stripKindOther => 'Registro';
+
+  @override
+  String get stripFieldEntity => 'Vinculado a';
+
+  @override
+  String get stripFieldName => 'Nombre';
+
+  @override
+  String get stripFieldTitle => 'Título';
+
+  @override
+  String get stripFieldCategory => 'Categoría';
+
+  @override
+  String get stripFieldPeriod => 'Periodo';
+
+  @override
+  String get stripFieldNextCharge => 'Próximo cobro';
+
+  @override
+  String get stripFieldPattern => 'Palabras de la nota';
+
+  @override
+  String get stripFieldType => 'Tipo';
+
+  @override
+  String get stripFieldQuantity => 'Cantidad';
+
+  @override
+  String get stripFieldAmountTold => 'Monto que dijiste';
+
+  @override
+  String get stripFieldRole => 'El monto es';
+
+  @override
+  String get stripFieldThing => 'Cosa';
+
+  @override
+  String get stripFieldThingKind => 'Tipo de cosa';
+
+  @override
+  String get stripFieldBoughtOn => 'Comprado el';
+
+  @override
+  String get stripFieldWarranty => 'Garantía hasta';
+
+  @override
+  String get stripFieldReminder => 'Recordatorio';
+
+  @override
+  String get stripFieldDue => 'Vence';
+
+  @override
+  String get stripFieldKm => 'A los kilómetros';
+
+  @override
+  String get stripFieldCadence => 'Con qué frecuencia';
+
+  @override
+  String get stripFieldTarget => 'Meta';
+
+  @override
+  String get stripFieldUnit => 'Unidad';
+
+  @override
+  String get stripFieldMinutes => 'Minutos';
+
+  @override
+  String get stripFieldFoods => 'Alimentos';
+
+  @override
+  String get stripFieldCalories => 'Calorías';
+
+  @override
+  String get stripFieldGrams => 'Gramos';
+
+  @override
+  String get stripFieldMeal => 'Comida';
+
+  @override
+  String get stripFieldMetric => 'Medición';
+
+  @override
+  String get stripFieldLower => 'Valor inferior';
+
+  @override
+  String get stripFieldUpper => 'Valor superior';
+
+  @override
+  String get stripFieldActivity => 'Actividad';
+
+  @override
+  String get stripFieldState => 'Estado';
+
+  @override
+  String get stripFieldCloses => 'Termina la tarea';
+
+  @override
+  String get stripFieldRoutine => 'Rutina';
+
+  @override
+  String get stripFieldDays => 'Días';
+
+  @override
+  String get stripFieldHorizon => 'Horizonte';
+
+  @override
+  String get stripFieldPlan => 'Plan';
+
+  @override
+  String get stripFieldPercent => 'Avance';
+
+  @override
+  String get stripFieldText => 'Texto';
+
+  @override
+  String get stripFieldPreview => 'Vista previa';
+
+  @override
+  String get stripFieldCourse => 'Curso o libro';
+
+  @override
+  String get stripFieldOther => 'Dato';
+
+  @override
+  String get stripEntityNone => 'Ninguno de estos';
+
+  @override
+  String get stripEntityChoose =>
+      'Varios de tus registros tienen este nombre. Elige uno, o ninguno.';
+
+  @override
+  String get stripValueUnreadable => 'no está claro';
+
+  @override
+  String get stripPeriodQuarterly => 'Cada tres meses';
+
+  @override
+  String get stripPortfolioTypeStock => 'Acción';
+
+  @override
+  String get stripPortfolioTypeCrypto => 'Cripto';
+
+  @override
+  String get stripPortfolioTypeGold => 'Oro';
+
+  @override
+  String get stripPortfolioRoleUnit => 'Precio de uno';
+
+  @override
+  String get stripPortfolioRoleTotal => 'Total pagado';
+
+  @override
+  String get stripPortfolioRoleValue => 'Valor actual que dijiste';
+
+  @override
+  String stripProblemAsked(String field) {
+    return 'Aún no dijiste $field. Tócalo para darlo.';
+  }
+
+  @override
+  String stripProblemNotADay(String field) {
+    return '$field no es un día. Elige un día.';
+  }
+
+  @override
+  String stripProblemFuture(String field) {
+    return '$field es posterior a hoy. Elige hoy o un día anterior.';
+  }
+
+  @override
+  String stripProblemPast(String field) {
+    return '$field debe ser posterior a hoy.';
+  }
+
+  @override
+  String stripProblemTooLong(String field) {
+    return '$field es demasiado largo. Acórtalo.';
+  }
+
+  @override
+  String stripProblemNotPositive(String field) {
+    return '$field debe ser mayor que cero.';
+  }
+
+  @override
+  String stripProblemRange(String field) {
+    return '$field está fuera de los valores que se pueden guardar. Revísalo.';
+  }
+
+  @override
+  String get stripProblemMoodRange =>
+      'El ánimo es un número entero del 1 al 5.';
+
+  @override
+  String stripProblemUnit(String field) {
+    return 'La unidad de $field no corresponde. Revísala.';
+  }
+
+  @override
+  String stripProblemChoose(String field) {
+    return 'Elige $field.';
+  }
+
+  @override
+  String stripProblemNoSource(String field) {
+    return '$field no aparece en tus palabras. Revísalo.';
+  }
+
+  @override
+  String get stripProblemPressureOrder =>
+      'El valor inferior debe ser menor que el superior.';
+
+  @override
+  String get stripAlreadySavedThatDay => 'Ya guardaste uno así ese día.';
+
+  @override
+  String get storyFinanceRuleExists =>
+      'Ya tienes esta regla. No se agrega nada nuevo.';
+
+  @override
+  String storyAssetThingExists(String name) {
+    return '$name ya está entre tus cosas. Se queda como está; no se crea otro.';
+  }
+
+  @override
+  String stripHorizonYears(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count años',
+      one: '1 año',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String stripUnitMinutes(String value) {
+    return '$value min';
+  }
+
+  @override
+  String stripUnitHours(String value) {
+    return '$value h';
+  }
+
+  @override
+  String stripUnitSteps(num count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString pasos',
+      one: '1 paso',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String stripUnitCups(num count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString tazas',
+      one: '1 taza',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String stripUnitMood(String value) {
+    return '$value de 5';
+  }
+
+  @override
+  String stripUnitBpm(String value) {
+    return '$value lpm';
+  }
+
+  @override
+  String stripUnitPercent(String value) {
+    return '$value %';
+  }
+
+  @override
+  String stripUnitShares(num count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString unidades',
+      one: '1 unidad',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stripEntityKindPerson => 'Persona';
+
+  @override
+  String get stripEntityKindAccount => 'Cuenta';
+
+  @override
+  String get stripEntityKindPlace => 'Lugar';
+
+  @override
+  String get stripEntityKindThing => 'Cosa';
+
+  @override
+  String storySubscriptionCurrencyKept(String currency) {
+    return 'Esta suscripción se lleva en $currency. Un cambio en otra moneda no se hace y no se convierte nada.';
+  }
+
+  @override
+  String storyPortfolioTypeKept(String name) {
+    return '$name está guardado como otro tipo de inversión. No se cambia el tipo; no se guardó nada.';
+  }
+
+  @override
+  String get stripCurrencyKept =>
+      'Esto se lleva en otra moneda. Un cambio en otra moneda no se hace y no se convierte nada.';
+
+  @override
+  String get storyFinanceRuleNoMovements =>
+      'Tus movimientos no se pueden leer aquí, así que esta regla no tiene vista previa. No se guarda nada.';
+
+  @override
+  String get stripSourceBank => 'tu estado de cuenta';
+
+  @override
+  String get stripSourceFile => 'un archivo que importaste';
+
+  @override
+  String get searchWordOther => 'Otro';
+
+  @override
+  String get searchWordAssetStock => 'Acciones';
+
+  @override
+  String get searchWordAssetCrypto => 'Cripto';
+
+  @override
+  String get searchWordAssetGold => 'Oro';
+
+  @override
+  String get searchWordAssetCash => 'Efectivo';
+
+  @override
+  String get searchWordBiweekly => 'Cada dos semanas';
+
+  @override
+  String get searchWordQuarterly => 'Cada tres meses';
+
+  @override
+  String searchWordYears(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count años',
+      one: '1 año',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get searchWordPaused => 'En pausa';
+
+  @override
+  String get searchWordStopped => 'Abandonado';
+
+  @override
+  String get searchWordCompleted => 'Completado';
+
+  @override
+  String get searchWordStudy => 'Estudio';
 }

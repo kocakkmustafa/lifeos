@@ -84,7 +84,7 @@
       "why": "Cash flow forecast."
     },
     "ENABLE_MCP": {
-      "type": "switch", "read_as": "McpConfig.enabled", "file": "lib/features/settings/domain/mcp_connect_service.dart", "routes": ["/settings/mcp"],
+      "type": "switch", "read_as": "McpConfig.enabled", "file": "lib/features/settings/domain/mcp_connect_service.dart", "routes": ["/settings/mcp", "/settings/mcp/authorize"],
       "debug": "any", "smoke": "off-or-missing", "closed_test": "off", "store": "off",
       "why": "Access for an outside assistant."
     },
@@ -106,7 +106,10 @@
     "kMemoryChatCommands": {"file": "lib/domain/memory/memory_chat_switch.dart", "value": false, "why": "Show, forget and correct what memory learned, and stop learning, by a sentence in the chat; off until it is proved on a device."},
     "kQuickIntents": {"file": "lib/domain/quick_intent/quick_intent_switch.dart", "value": false, "why": "Words from a paired watch or the system assistant reach the chat's text box, one result per tap; off until it is proved on a device."},
     "kPeriodAiSummary": {"file": "lib/features/brain/domain/period_ai_switch.dart", "value": false, "why": "The AI part of the week and month summary: the model picks proved figures, the app computes and words them; off until it is proved on a device."},
-    "kMentorLimits": {"file": "lib/core/safety/mentor_limits_switch.dart", "value": false, "why": "The crisis card with the help lines of the device's country, each read from its official page, and the proved health sums of the record search; off until it is seen on a device."}
+    "kAffordCheck": {"file": "lib/features/decisions/decision_switches.dart", "value": false, "why": "Can I afford this: the person's own money records of the last full months beside a price they type, every sum proved from its records, no advice; off until it is proved on a device."},
+    "kWeeklySupport": {"file": "lib/features/decisions/decision_switches.dart", "value": false, "why": "Weekly support for the goals the person chose: the last two full weeks side by side from their own records, every number proved, no target and no advice; off until it is proved on a device."},
+    "kExperiment": {"file": "lib/features/decisions/decision_switches.dart", "value": false, "why": "A personal experiment with consent: the outcome of the days with a recorded thing beside the days without, from the person's own records, every number proved, no cause claimed; off until it is proved on a device."},
+    "kMentorLimits": {"file": "lib/core/safety/mentor_limits_switch.dart", "value": false, "why": "The crisis card with the help lines of the country where the phone is (mobile network, else time zone), each read from its official page, and the proved health sums of the record search; off until it is seen on a device."}
   },
   "facts": {
     "about": "Fixed true or false values that switch no feature; cloudAiEnabled is the closed old path that nothing reads.",

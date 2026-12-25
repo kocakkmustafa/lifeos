@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/misc.dart';
 
 import 'package:lifeos/app/di/ai_gateway_providers.dart';
+import 'package:lifeos/app/di/mcp_providers.dart';
 import 'package:lifeos/core/privacy/ai_gateway_consent_remote.dart';
 import 'package:lifeos/core/privacy/consent_providers.dart';
 import 'package:lifeos/core/privacy/consent_service.dart';
@@ -17,6 +18,8 @@ final consentOverrides = <Override>[
   consentRemoteOverride,
   consentDecisionsOverride,
   consentEffectsOverride,
+  // L2-167: the server side of external access (off with the release switch).
+  mcpRemoteOverride(),
 ];
 
 /// Sunucu rıza kaydı: `ai-gateway` PUT / DELETE.

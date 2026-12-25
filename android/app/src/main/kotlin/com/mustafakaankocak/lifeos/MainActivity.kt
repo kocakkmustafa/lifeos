@@ -1,8 +1,10 @@
 package com.mustafakaankocak.lifeos
 
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.telephony.TelephonyManager
 import es.antonborri.home_widget.HomeWidgetLaunchIntent
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.text.TextRecognition
@@ -11,6 +13,7 @@ import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 import java.io.File
+import java.util.TimeZone
 
 class MainActivity : FlutterFragmentActivity() {
     // LIFE-P1-04a: paylaşılan düz metin. Soğuk başlangıçta Dart `takeInitial`
@@ -93,6 +96,8 @@ class MainActivity : FlutterFragmentActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        // L2-165: quick intents from a Wear OS watch (start only after Dart's `owner`).
+        wearBridge = WearIntentBridge(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
         shareChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "lifeos.share").also { channel ->
             channel.setMethodCallHandler { call, result ->
                 if (call.method == "takeInitial") {
@@ -104,6 +109,28 @@ class MainActivity : FlutterFragmentActivity() {
                 }
             }
         }
+        // L2-103: where the phone is, for the help lines of the crisis card:
+        // the country of the mobile network (needs no permission) and the
+        // time zone id. Read on each call; nothing is kept, logged or sent.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "lifeos.device.country")
+            .setMethodCallHandler { call, result ->
+                if (call.method != "where") {
+                    result.notImplemented()
+                    return@setMethodCallHandler
+                }
+                val network = try {
+                    (getSystemService(Context.TELEPHONY_SERVICE) as? TelephonyManager)
+                        ?.networkCountryIso?.takeIf { it.isNotBlank() }
+                } catch (e: Exception) {
+                    null
+                }
+                val zone = try {
+                    TimeZone.getDefault().id
+                } catch (e: Exception) {
+                    null
+                }
+                result.success(mapOf("network" to network, "zone" to zone))
+            }
         // FK6: fiş metni cihazda okunur (paketli ML Kit). Köprü dosyayı
         // yalnız okur; silme Dart tarafında, tarama bitince yapılır.
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "lifeos.receipt.ocr")
@@ -137,6 +164,14 @@ class MainActivity : FlutterFragmentActivity() {
                     result.error("ocr_unavailable", null, null)
                 }
             }
+    }
+
+    private var wearBridge: WearIntentBridge? = null
+
+    override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
+        wearBridge?.detach()
+        wearBridge = null
+        super.cleanUpFlutterEngine(flutterEngine)
     }
 
     // ML Kit sütunları ayrı blok verebilir ("TOPLAM" solda, "*245,90" sağda).

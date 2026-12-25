@@ -13391,6 +13391,68 @@ class AppLocalizationsZh extends AppLocalizations {
   String get mcpUnavailable => '连接服务器尚未就绪。';
 
   @override
+  String get mcpApproveTitle => '访问请求';
+
+  @override
+  String mcpApproveWho(String client, String host) {
+    return '$client 请求读取你的记录摘要。回复将发送到 $host。';
+  }
+
+  @override
+  String get mcpPeriodLabel => '数据范围：最近';
+
+  @override
+  String get mcpApproveSample => '它将收到的内容示例';
+
+  @override
+  String get mcpApproveSampleEmpty => '这段时间内这些领域没有内容。';
+
+  @override
+  String mcpApproveKinds(String kinds) {
+    return '按天分享的内容：$kinds。';
+  }
+
+  @override
+  String get mcpApprovePatterns => '以及这段时间内它们之间发现的规律。';
+
+  @override
+  String get mcpApproveSampleFailed => '无法生成摘要，因此现在无法分享任何内容。';
+
+  @override
+  String mcpApproveEnds(String client) {
+    return '$client 取走访问权 15 分钟后访问结束；你撤销时立即结束。';
+  }
+
+  @override
+  String get mcpApproveHealthNote => '来自 Apple 健康或 Health Connect 的数据绝不会被共享。';
+
+  @override
+  String get mcpApproveIrreversible => '应用已经读取的内容无法收回。';
+
+  @override
+  String get mcpApproveAllow => '允许';
+
+  @override
+  String get mcpApproveDeny => '拒绝';
+
+  @override
+  String mcpApproveDone(String client) {
+    return '已授予访问。你可以返回 $client。';
+  }
+
+  @override
+  String get mcpApproveRefused => '无法回应此请求：发送请求的应用未知，或链接不完整。';
+
+  @override
+  String get mcpApproveConsent => '请先在隐私设置中允许外部应用访问。';
+
+  @override
+  String get mcpServerAddress => 'AI 应用的地址';
+
+  @override
+  String get mcpServerAddressHint => '在你的 AI 应用中添加此地址。之后它每次都会在这里请求你的批准。';
+
+  @override
   String get aiReportEmailAction => '通过邮件发送给支持团队';
 
   @override
@@ -16479,7 +16541,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String storyAssetThingTitle(String name) {
-    return '新物品:$name';
+    return '新物品：$name';
   }
 
   @override
@@ -16489,18 +16551,18 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String storyAssetReminderTitle(String name, String due) {
-    return '$name 的提醒:$due';
+    return '$name 的提醒：$due';
   }
 
   @override
-  String get storyAssetChooseThing => '是你的哪件物品?在你选择之前不会保存任何内容。';
+  String get storyAssetChooseThing => '是你的哪件物品？在你选择之前不会保存任何内容。';
 
   @override
-  String get storyAssetNoThing => '没有匹配的物品。请先添加该物品;未保存任何内容。';
+  String get storyAssetNoThing => '没有匹配的物品。请先添加该物品；未保存任何内容。';
 
   @override
   String storyAssetOneReminder(String name) {
-    return '$name 已有此提醒。替换其日期或保留;不会创建第二个。';
+    return '$name 已有此提醒。替换其日期或保留；不会创建第二个。';
   }
 
   @override
@@ -16823,7 +16885,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String crisisLinesCountry(String country) {
-    return '这些号码适用于此手机设置的国家或地区（$country）。如果你在其他地方，请拨打当地的紧急电话。';
+    return '这些号码适用于此手机似乎所在的国家或地区（$country，根据移动网络或时区判断）。如果你在其他地方，请拨打当地的紧急电话。';
   }
 
   @override
@@ -17001,6 +17063,541 @@ class AppLocalizationsZh extends AppLocalizations {
   String srcImportUndoOpen(int count) {
     return '尚未撤回：$count。请再次撤销。';
   }
+
+  @override
+  String get affordTitle => '我负担得起吗？';
+
+  @override
+  String get affordIntro => '你自己最近三个完整月份的资金记录，与你输入的价格并列显示。这不是理财建议，由你自己决定。';
+
+  @override
+  String get affordPriceLabel => '价格';
+
+  @override
+  String affordPriceLine(String price) {
+    return '你输入的价格：$price';
+  }
+
+  @override
+  String get affordPriceInvalid => '请输入金额，例如 120 或 120.50。';
+
+  @override
+  String get affordMoneyIn => '收入';
+
+  @override
+  String get affordMoneyOut => '支出';
+
+  @override
+  String get affordNoRecords => '无记录';
+
+  @override
+  String get affordNothing => '你的记录中没有最近三个完整月份可显示的资金记录，或者财务领域已关闭。';
+
+  @override
+  String get weeklySupportTitle => '你每周关注的内容';
+
+  @override
+  String get weeklySupportIntro =>
+      '你选择的每一项，都会并列显示你自己最近两个完整周的记录。没有目标，没有建议；怎么做由你决定。';
+
+  @override
+  String get weeklySupportNoneChosen => '选择你每周想关注的内容。';
+
+  @override
+  String get weeklySupportNothing => '这一周没有可显示的记录。';
+
+  @override
+  String get weeklySupportChoose => '选择关注内容';
+
+  @override
+  String get experimentTitle => '你自己的实验';
+
+  @override
+  String get experimentIntro =>
+      '选一项你记录的内容和一项你测量的内容。应用会把有前者的日子与其他日子并列显示，只用你自己的记录，只在这部手机上。';
+
+  @override
+  String get experimentStart => '开始实验';
+
+  @override
+  String get experimentConditionLabel => '有记录的日子';
+
+  @override
+  String get experimentOutcomeLabel => '查看';
+
+  @override
+  String get experimentConsent =>
+      '从今天起，应用会在这部手机上读取你的健康记录，把这两项并列显示。任何内容都不会离开手机。这并不说明原因，也不是医疗建议。你可以随时停止，停止后不会保留实验的任何内容。';
+
+  @override
+  String get experimentAgree => '我同意';
+
+  @override
+  String experimentDaysWith(String thing) {
+    return '有$thing的日子';
+  }
+
+  @override
+  String experimentDaysWithout(String thing) {
+    return '没有$thing的日子';
+  }
+
+  @override
+  String get experimentNoCause => '这并不说明原因：只是把你的记录并列在一起。';
+
+  @override
+  String get experimentStop => '停止实验';
+
+  @override
+  String get experimentTooEarly => '自开始以来还没有过完整的一天。';
+
+  @override
+  String get experimentNothing => '这些日子没有可显示的记录。';
+
+  @override
+  String get decisionNotWhole => '此处不显示：这些记录已关闭，或无法完整读取。';
+
+  @override
+  String get stripKindAsset => '你的物品';
+
+  @override
+  String get stripKindTracker => '新的测量';
+
+  @override
+  String get stripKindCategory => '新的类别';
+
+  @override
+  String get stripKindPlan => '计划';
+
+  @override
+  String get stripKindFinanceRule => '分类规则';
+
+  @override
+  String get stripKindBudget => '预算';
+
+  @override
+  String get stripKindFinanceGoal => '储蓄目标';
+
+  @override
+  String get stripKindSubscription => '订阅';
+
+  @override
+  String get stripKindPortfolio => '持仓';
+
+  @override
+  String get stripKindStudy => '学习';
+
+  @override
+  String get stripKindWorkout => '锻炼';
+
+  @override
+  String get stripKindMeal => '餐食';
+
+  @override
+  String get stripKindBody => '身体测量';
+
+  @override
+  String get stripKindVitals => '脉搏和血压';
+
+  @override
+  String get stripKindTask => '任务';
+
+  @override
+  String get stripKindRoutine => '日常习惯';
+
+  @override
+  String get stripKindLifePlan => '人生规划';
+
+  @override
+  String get stripKindLifePlanProgress => '计划进度';
+
+  @override
+  String get stripKindHabitCheck => '习惯';
+
+  @override
+  String get stripKindJournal => '日记';
+
+  @override
+  String get stripKindOther => '记录';
+
+  @override
+  String get stripFieldEntity => '关联到';
+
+  @override
+  String get stripFieldName => '名称';
+
+  @override
+  String get stripFieldTitle => '标题';
+
+  @override
+  String get stripFieldCategory => '类别';
+
+  @override
+  String get stripFieldPeriod => '周期';
+
+  @override
+  String get stripFieldNextCharge => '下次扣费';
+
+  @override
+  String get stripFieldPattern => '备注中的词';
+
+  @override
+  String get stripFieldType => '类型';
+
+  @override
+  String get stripFieldQuantity => '数量';
+
+  @override
+  String get stripFieldAmountTold => '你说的金额';
+
+  @override
+  String get stripFieldRole => '金额是';
+
+  @override
+  String get stripFieldThing => '物品';
+
+  @override
+  String get stripFieldThingKind => '物品类型';
+
+  @override
+  String get stripFieldBoughtOn => '购买日期';
+
+  @override
+  String get stripFieldWarranty => '保修至';
+
+  @override
+  String get stripFieldReminder => '提醒';
+
+  @override
+  String get stripFieldDue => '到期';
+
+  @override
+  String get stripFieldKm => '里程';
+
+  @override
+  String get stripFieldCadence => '频率';
+
+  @override
+  String get stripFieldTarget => '目标';
+
+  @override
+  String get stripFieldUnit => '单位';
+
+  @override
+  String get stripFieldMinutes => '分钟';
+
+  @override
+  String get stripFieldFoods => '食物';
+
+  @override
+  String get stripFieldCalories => '热量';
+
+  @override
+  String get stripFieldGrams => '克数';
+
+  @override
+  String get stripFieldMeal => '餐次';
+
+  @override
+  String get stripFieldMetric => '测量项';
+
+  @override
+  String get stripFieldLower => '低压值';
+
+  @override
+  String get stripFieldUpper => '高压值';
+
+  @override
+  String get stripFieldActivity => '活动';
+
+  @override
+  String get stripFieldState => '状态';
+
+  @override
+  String get stripFieldCloses => '完成的任务';
+
+  @override
+  String get stripFieldRoutine => '日常习惯';
+
+  @override
+  String get stripFieldDays => '日子';
+
+  @override
+  String get stripFieldHorizon => '期限';
+
+  @override
+  String get stripFieldPlan => '计划';
+
+  @override
+  String get stripFieldPercent => '进度';
+
+  @override
+  String get stripFieldText => '正文';
+
+  @override
+  String get stripFieldPreview => '预览';
+
+  @override
+  String get stripFieldCourse => '课程或书';
+
+  @override
+  String get stripFieldOther => '细节';
+
+  @override
+  String get stripEntityNone => '都不是';
+
+  @override
+  String get stripEntityChoose => '你有多条记录叫这个名字。选择一条，或都不选。';
+
+  @override
+  String get stripValueUnreadable => '不清楚';
+
+  @override
+  String get stripPeriodQuarterly => '每三个月';
+
+  @override
+  String get stripPortfolioTypeStock => '股票';
+
+  @override
+  String get stripPortfolioTypeCrypto => '加密货币';
+
+  @override
+  String get stripPortfolioTypeGold => '黄金';
+
+  @override
+  String get stripPortfolioRoleUnit => '单价';
+
+  @override
+  String get stripPortfolioRoleTotal => '总共支付';
+
+  @override
+  String get stripPortfolioRoleValue => '你说的当前价值';
+
+  @override
+  String stripProblemAsked(String field) {
+    return '还没有说$field。点按即可填写。';
+  }
+
+  @override
+  String stripProblemNotADay(String field) {
+    return '$field不是日期。请选择日期。';
+  }
+
+  @override
+  String stripProblemFuture(String field) {
+    return '$field晚于今天。请选择今天或更早的日期。';
+  }
+
+  @override
+  String stripProblemPast(String field) {
+    return '$field必须晚于今天。';
+  }
+
+  @override
+  String stripProblemTooLong(String field) {
+    return '$field太长了，请缩短。';
+  }
+
+  @override
+  String stripProblemNotPositive(String field) {
+    return '$field必须大于零。';
+  }
+
+  @override
+  String stripProblemRange(String field) {
+    return '$field超出可保存的范围，请检查。';
+  }
+
+  @override
+  String get stripProblemMoodRange => '心情是 1 到 5 的整数。';
+
+  @override
+  String stripProblemUnit(String field) {
+    return '$field的单位不匹配，请检查。';
+  }
+
+  @override
+  String stripProblemChoose(String field) {
+    return '请选择$field。';
+  }
+
+  @override
+  String stripProblemNoSource(String field) {
+    return '在你的话中没有找到$field，请检查。';
+  }
+
+  @override
+  String get stripProblemPressureOrder => '低压值必须低于高压值。';
+
+  @override
+  String get stripAlreadySavedThatDay => '那天你已经保存过类似的记录。';
+
+  @override
+  String get storyFinanceRuleExists => '你已经有这条规则。不会新增内容。';
+
+  @override
+  String storyAssetThingExists(String name) {
+    return '$name已经在你的物品中。保持不变；不会再建第二个。';
+  }
+
+  @override
+  String stripHorizonYears(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 年',
+      one: '1 年',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String stripUnitMinutes(String value) {
+    return '$value 分钟';
+  }
+
+  @override
+  String stripUnitHours(String value) {
+    return '$value 小时';
+  }
+
+  @override
+  String stripUnitSteps(num count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString 步',
+      one: '1 步',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String stripUnitCups(num count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString 杯',
+      one: '1 杯',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String stripUnitMood(String value) {
+    return '$value/5';
+  }
+
+  @override
+  String stripUnitBpm(String value) {
+    return '$value 次/分';
+  }
+
+  @override
+  String stripUnitPercent(String value) {
+    return '$value%';
+  }
+
+  @override
+  String stripUnitShares(num count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString 份',
+      one: '1 份',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stripEntityKindPerson => '人物';
+
+  @override
+  String get stripEntityKindAccount => '账户';
+
+  @override
+  String get stripEntityKindPlace => '地点';
+
+  @override
+  String get stripEntityKindThing => '物品';
+
+  @override
+  String storySubscriptionCurrencyKept(String currency) {
+    return '此订阅以 $currency 记录。不会用其他货币修改，也不会换算。';
+  }
+
+  @override
+  String storyPortfolioTypeKept(String name) {
+    return '$name 已保存为另一种资产类型。不会更改类型；没有保存任何内容。';
+  }
+
+  @override
+  String get stripCurrencyKept => '这条记录以另一种货币记录。不会用其他货币修改，也不会换算。';
+
+  @override
+  String get storyFinanceRuleNoMovements => '这里无法读取你的收支记录，所以这条规则没有预览。不会保存任何内容。';
+
+  @override
+  String get stripSourceBank => '你的银行对账单';
+
+  @override
+  String get stripSourceFile => '你导入的文件';
+
+  @override
+  String get searchWordOther => '其他';
+
+  @override
+  String get searchWordAssetStock => '股票';
+
+  @override
+  String get searchWordAssetCrypto => '加密货币';
+
+  @override
+  String get searchWordAssetGold => '黄金';
+
+  @override
+  String get searchWordAssetCash => '现金';
+
+  @override
+  String get searchWordBiweekly => '每两周';
+
+  @override
+  String get searchWordQuarterly => '每三个月';
+
+  @override
+  String searchWordYears(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count年',
+      one: '1年',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get searchWordPaused => '已暂停';
+
+  @override
+  String get searchWordStopped => '已放弃';
+
+  @override
+  String get searchWordCompleted => '已完成';
+
+  @override
+  String get searchWordStudy => '学习';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -30390,6 +30987,68 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get mcpUnavailable => '连接服务器尚未就绪。';
 
   @override
+  String get mcpApproveTitle => '访问请求';
+
+  @override
+  String mcpApproveWho(String client, String host) {
+    return '$client 请求读取你的记录摘要。回复将发送到 $host。';
+  }
+
+  @override
+  String get mcpPeriodLabel => '数据范围：最近';
+
+  @override
+  String get mcpApproveSample => '它将收到的内容示例';
+
+  @override
+  String get mcpApproveSampleEmpty => '这段时间内这些领域没有内容。';
+
+  @override
+  String mcpApproveKinds(String kinds) {
+    return '按天分享的内容：$kinds。';
+  }
+
+  @override
+  String get mcpApprovePatterns => '以及这段时间内它们之间发现的规律。';
+
+  @override
+  String get mcpApproveSampleFailed => '无法生成摘要，因此现在无法分享任何内容。';
+
+  @override
+  String mcpApproveEnds(String client) {
+    return '$client 取走访问权 15 分钟后访问结束；你撤销时立即结束。';
+  }
+
+  @override
+  String get mcpApproveHealthNote => '来自 Apple 健康或 Health Connect 的数据绝不会被共享。';
+
+  @override
+  String get mcpApproveIrreversible => '应用已经读取的内容无法收回。';
+
+  @override
+  String get mcpApproveAllow => '允许';
+
+  @override
+  String get mcpApproveDeny => '拒绝';
+
+  @override
+  String mcpApproveDone(String client) {
+    return '已授予访问。你可以返回 $client。';
+  }
+
+  @override
+  String get mcpApproveRefused => '无法回应此请求：发送请求的应用未知，或链接不完整。';
+
+  @override
+  String get mcpApproveConsent => '请先在隐私设置中允许外部应用访问。';
+
+  @override
+  String get mcpServerAddress => 'AI 应用的地址';
+
+  @override
+  String get mcpServerAddressHint => '在你的 AI 应用中添加此地址。之后它每次都会在这里请求你的批准。';
+
+  @override
   String get aiReportEmailAction => '通过邮件发送给支持团队';
 
   @override
@@ -33478,7 +34137,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String storyAssetThingTitle(String name) {
-    return '新物品:$name';
+    return '新物品：$name';
   }
 
   @override
@@ -33488,18 +34147,18 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String storyAssetReminderTitle(String name, String due) {
-    return '$name 的提醒:$due';
+    return '$name 的提醒：$due';
   }
 
   @override
-  String get storyAssetChooseThing => '是你的哪件物品?在你选择之前不会保存任何内容。';
+  String get storyAssetChooseThing => '是你的哪件物品？在你选择之前不会保存任何内容。';
 
   @override
-  String get storyAssetNoThing => '没有匹配的物品。请先添加该物品;未保存任何内容。';
+  String get storyAssetNoThing => '没有匹配的物品。请先添加该物品；未保存任何内容。';
 
   @override
   String storyAssetOneReminder(String name) {
-    return '$name 已有此提醒。替换其日期或保留;不会创建第二个。';
+    return '$name 已有此提醒。替换其日期或保留；不会创建第二个。';
   }
 
   @override
@@ -33822,7 +34481,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String crisisLinesCountry(String country) {
-    return '这些号码适用于此手机设置的国家或地区（$country）。如果你在其他地方，请拨打当地的紧急电话。';
+    return '这些号码适用于此手机似乎所在的国家或地区（$country，根据移动网络或时区判断）。如果你在其他地方，请拨打当地的紧急电话。';
   }
 
   @override
@@ -34000,4 +34659,539 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String srcImportUndoOpen(int count) {
     return '尚未撤回：$count。请再次撤销。';
   }
+
+  @override
+  String get affordTitle => '我负担得起吗？';
+
+  @override
+  String get affordIntro => '你自己最近三个完整月份的资金记录，与你输入的价格并列显示。这不是理财建议，由你自己决定。';
+
+  @override
+  String get affordPriceLabel => '价格';
+
+  @override
+  String affordPriceLine(String price) {
+    return '你输入的价格：$price';
+  }
+
+  @override
+  String get affordPriceInvalid => '请输入金额，例如 120 或 120.50。';
+
+  @override
+  String get affordMoneyIn => '收入';
+
+  @override
+  String get affordMoneyOut => '支出';
+
+  @override
+  String get affordNoRecords => '无记录';
+
+  @override
+  String get affordNothing => '你的记录中没有最近三个完整月份可显示的资金记录，或者财务领域已关闭。';
+
+  @override
+  String get weeklySupportTitle => '你每周关注的内容';
+
+  @override
+  String get weeklySupportIntro =>
+      '你选择的每一项，都会并列显示你自己最近两个完整周的记录。没有目标，没有建议；怎么做由你决定。';
+
+  @override
+  String get weeklySupportNoneChosen => '选择你每周想关注的内容。';
+
+  @override
+  String get weeklySupportNothing => '这一周没有可显示的记录。';
+
+  @override
+  String get weeklySupportChoose => '选择关注内容';
+
+  @override
+  String get experimentTitle => '你自己的实验';
+
+  @override
+  String get experimentIntro =>
+      '选一项你记录的内容和一项你测量的内容。应用会把有前者的日子与其他日子并列显示，只用你自己的记录，只在这部手机上。';
+
+  @override
+  String get experimentStart => '开始实验';
+
+  @override
+  String get experimentConditionLabel => '有记录的日子';
+
+  @override
+  String get experimentOutcomeLabel => '查看';
+
+  @override
+  String get experimentConsent =>
+      '从今天起，应用会在这部手机上读取你的健康记录，把这两项并列显示。任何内容都不会离开手机。这并不说明原因，也不是医疗建议。你可以随时停止，停止后不会保留实验的任何内容。';
+
+  @override
+  String get experimentAgree => '我同意';
+
+  @override
+  String experimentDaysWith(String thing) {
+    return '有$thing的日子';
+  }
+
+  @override
+  String experimentDaysWithout(String thing) {
+    return '没有$thing的日子';
+  }
+
+  @override
+  String get experimentNoCause => '这并不说明原因：只是把你的记录并列在一起。';
+
+  @override
+  String get experimentStop => '停止实验';
+
+  @override
+  String get experimentTooEarly => '自开始以来还没有过完整的一天。';
+
+  @override
+  String get experimentNothing => '这些日子没有可显示的记录。';
+
+  @override
+  String get decisionNotWhole => '此处不显示：这些记录已关闭，或无法完整读取。';
+
+  @override
+  String get stripKindAsset => '你的物品';
+
+  @override
+  String get stripKindTracker => '新的测量';
+
+  @override
+  String get stripKindCategory => '新的类别';
+
+  @override
+  String get stripKindPlan => '计划';
+
+  @override
+  String get stripKindFinanceRule => '分类规则';
+
+  @override
+  String get stripKindBudget => '预算';
+
+  @override
+  String get stripKindFinanceGoal => '储蓄目标';
+
+  @override
+  String get stripKindSubscription => '订阅';
+
+  @override
+  String get stripKindPortfolio => '持仓';
+
+  @override
+  String get stripKindStudy => '学习';
+
+  @override
+  String get stripKindWorkout => '锻炼';
+
+  @override
+  String get stripKindMeal => '餐食';
+
+  @override
+  String get stripKindBody => '身体测量';
+
+  @override
+  String get stripKindVitals => '脉搏和血压';
+
+  @override
+  String get stripKindTask => '任务';
+
+  @override
+  String get stripKindRoutine => '日常习惯';
+
+  @override
+  String get stripKindLifePlan => '人生规划';
+
+  @override
+  String get stripKindLifePlanProgress => '计划进度';
+
+  @override
+  String get stripKindHabitCheck => '习惯';
+
+  @override
+  String get stripKindJournal => '日记';
+
+  @override
+  String get stripKindOther => '记录';
+
+  @override
+  String get stripFieldEntity => '关联到';
+
+  @override
+  String get stripFieldName => '名称';
+
+  @override
+  String get stripFieldTitle => '标题';
+
+  @override
+  String get stripFieldCategory => '类别';
+
+  @override
+  String get stripFieldPeriod => '周期';
+
+  @override
+  String get stripFieldNextCharge => '下次扣费';
+
+  @override
+  String get stripFieldPattern => '备注中的词';
+
+  @override
+  String get stripFieldType => '类型';
+
+  @override
+  String get stripFieldQuantity => '数量';
+
+  @override
+  String get stripFieldAmountTold => '你说的金额';
+
+  @override
+  String get stripFieldRole => '金额是';
+
+  @override
+  String get stripFieldThing => '物品';
+
+  @override
+  String get stripFieldThingKind => '物品类型';
+
+  @override
+  String get stripFieldBoughtOn => '购买日期';
+
+  @override
+  String get stripFieldWarranty => '保修至';
+
+  @override
+  String get stripFieldReminder => '提醒';
+
+  @override
+  String get stripFieldDue => '到期';
+
+  @override
+  String get stripFieldKm => '里程';
+
+  @override
+  String get stripFieldCadence => '频率';
+
+  @override
+  String get stripFieldTarget => '目标';
+
+  @override
+  String get stripFieldUnit => '单位';
+
+  @override
+  String get stripFieldMinutes => '分钟';
+
+  @override
+  String get stripFieldFoods => '食物';
+
+  @override
+  String get stripFieldCalories => '热量';
+
+  @override
+  String get stripFieldGrams => '克数';
+
+  @override
+  String get stripFieldMeal => '餐次';
+
+  @override
+  String get stripFieldMetric => '测量项';
+
+  @override
+  String get stripFieldLower => '低压值';
+
+  @override
+  String get stripFieldUpper => '高压值';
+
+  @override
+  String get stripFieldActivity => '活动';
+
+  @override
+  String get stripFieldState => '状态';
+
+  @override
+  String get stripFieldCloses => '完成的任务';
+
+  @override
+  String get stripFieldRoutine => '日常习惯';
+
+  @override
+  String get stripFieldDays => '日子';
+
+  @override
+  String get stripFieldHorizon => '期限';
+
+  @override
+  String get stripFieldPlan => '计划';
+
+  @override
+  String get stripFieldPercent => '进度';
+
+  @override
+  String get stripFieldText => '正文';
+
+  @override
+  String get stripFieldPreview => '预览';
+
+  @override
+  String get stripFieldCourse => '课程或书';
+
+  @override
+  String get stripFieldOther => '细节';
+
+  @override
+  String get stripEntityNone => '都不是';
+
+  @override
+  String get stripEntityChoose => '你有多条记录叫这个名字。选择一条，或都不选。';
+
+  @override
+  String get stripValueUnreadable => '不清楚';
+
+  @override
+  String get stripPeriodQuarterly => '每三个月';
+
+  @override
+  String get stripPortfolioTypeStock => '股票';
+
+  @override
+  String get stripPortfolioTypeCrypto => '加密货币';
+
+  @override
+  String get stripPortfolioTypeGold => '黄金';
+
+  @override
+  String get stripPortfolioRoleUnit => '单价';
+
+  @override
+  String get stripPortfolioRoleTotal => '总共支付';
+
+  @override
+  String get stripPortfolioRoleValue => '你说的当前价值';
+
+  @override
+  String stripProblemAsked(String field) {
+    return '还没有说$field。点按即可填写。';
+  }
+
+  @override
+  String stripProblemNotADay(String field) {
+    return '$field不是日期。请选择日期。';
+  }
+
+  @override
+  String stripProblemFuture(String field) {
+    return '$field晚于今天。请选择今天或更早的日期。';
+  }
+
+  @override
+  String stripProblemPast(String field) {
+    return '$field必须晚于今天。';
+  }
+
+  @override
+  String stripProblemTooLong(String field) {
+    return '$field太长了，请缩短。';
+  }
+
+  @override
+  String stripProblemNotPositive(String field) {
+    return '$field必须大于零。';
+  }
+
+  @override
+  String stripProblemRange(String field) {
+    return '$field超出可保存的范围，请检查。';
+  }
+
+  @override
+  String get stripProblemMoodRange => '心情是 1 到 5 的整数。';
+
+  @override
+  String stripProblemUnit(String field) {
+    return '$field的单位不匹配，请检查。';
+  }
+
+  @override
+  String stripProblemChoose(String field) {
+    return '请选择$field。';
+  }
+
+  @override
+  String stripProblemNoSource(String field) {
+    return '在你的话中没有找到$field，请检查。';
+  }
+
+  @override
+  String get stripProblemPressureOrder => '低压值必须低于高压值。';
+
+  @override
+  String get stripAlreadySavedThatDay => '那天你已经保存过类似的记录。';
+
+  @override
+  String get storyFinanceRuleExists => '你已经有这条规则。不会新增内容。';
+
+  @override
+  String storyAssetThingExists(String name) {
+    return '$name已经在你的物品中。保持不变；不会再建第二个。';
+  }
+
+  @override
+  String stripHorizonYears(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 年',
+      one: '1 年',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String stripUnitMinutes(String value) {
+    return '$value 分钟';
+  }
+
+  @override
+  String stripUnitHours(String value) {
+    return '$value 小时';
+  }
+
+  @override
+  String stripUnitSteps(num count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString 步',
+      one: '1 步',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String stripUnitCups(num count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString 杯',
+      one: '1 杯',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String stripUnitMood(String value) {
+    return '$value/5';
+  }
+
+  @override
+  String stripUnitBpm(String value) {
+    return '$value 次/分';
+  }
+
+  @override
+  String stripUnitPercent(String value) {
+    return '$value%';
+  }
+
+  @override
+  String stripUnitShares(num count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString 份',
+      one: '1 份',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stripEntityKindPerson => '人物';
+
+  @override
+  String get stripEntityKindAccount => '账户';
+
+  @override
+  String get stripEntityKindPlace => '地点';
+
+  @override
+  String get stripEntityKindThing => '物品';
+
+  @override
+  String storySubscriptionCurrencyKept(String currency) {
+    return '此订阅以 $currency 记录。不会用其他货币修改，也不会换算。';
+  }
+
+  @override
+  String storyPortfolioTypeKept(String name) {
+    return '$name 已保存为另一种资产类型。不会更改类型；没有保存任何内容。';
+  }
+
+  @override
+  String get stripCurrencyKept => '这条记录以另一种货币记录。不会用其他货币修改，也不会换算。';
+
+  @override
+  String get storyFinanceRuleNoMovements => '这里无法读取你的收支记录，所以这条规则没有预览。不会保存任何内容。';
+
+  @override
+  String get stripSourceBank => '你的银行对账单';
+
+  @override
+  String get stripSourceFile => '你导入的文件';
+
+  @override
+  String get searchWordOther => '其他';
+
+  @override
+  String get searchWordAssetStock => '股票';
+
+  @override
+  String get searchWordAssetCrypto => '加密货币';
+
+  @override
+  String get searchWordAssetGold => '黄金';
+
+  @override
+  String get searchWordAssetCash => '现金';
+
+  @override
+  String get searchWordBiweekly => '每两周';
+
+  @override
+  String get searchWordQuarterly => '每三个月';
+
+  @override
+  String searchWordYears(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count年',
+      one: '1年',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get searchWordPaused => '已暂停';
+
+  @override
+  String get searchWordStopped => '已放弃';
+
+  @override
+  String get searchWordCompleted => '已完成';
+
+  @override
+  String get searchWordStudy => '学习';
 }

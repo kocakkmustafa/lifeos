@@ -1,0 +1,7 @@
+/* L2-165 watch texts; fixed words only, never a record. */
+"watch.noOwner" = "먼저 iPhone에서 LifeOS를 여세요.";
+"watch.prompt" = "LifeOS가 무엇을 기록할까요?";
+"watch.tell" = "LifeOS에 말하기";
+"watch.waiting %lld" = "휴대폰 대기 중: %lld";
+"watch.sent" = "휴대폰으로 보냈습니다.";
+"watch.notTaken" = "휴대폰이 받지 않았습니다.";

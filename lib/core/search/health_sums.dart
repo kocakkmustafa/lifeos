@@ -21,6 +21,22 @@ const Map<String, String> kHealthFieldUnits = {
   'caloriesConsumed': 'kcal',
 };
 
+/// Units a reading in `value` is summed and said with: units of a measure
+/// that the app writes the same in every language, or has a word for. A
+/// score ('score5'), a count without a word ('count'), a scale or a unit the
+/// app does not know is never summed.
+const Set<String> kHealthSaidUnits = {
+  'kg',
+  'cm',
+  'km',
+  'ml',
+  'kcal',
+  'h',
+  'min',
+  'bpm',
+  'mmHg',
+};
+
 /// Fields where a total is a meaningful sum of the day's records.
 const Set<String> kHealthAdditiveFields = {
   'waterMl',
@@ -60,8 +76,8 @@ AnswerDraft? healthDraftFrom(List<OpenedRecord> opened) {
 /// The one number field every record carries, or null. A record that
 /// carries several (an old day log with water, sleep and calories in one,
 /// zeros where nothing was entered) is ambiguous: nothing is said. A zero is
-/// a placeholder, not a reading. A unit with `/` or `%` is a scale or a
-/// score: never summed.
+/// a placeholder, not a reading. A unit outside [kHealthSaidUnits] (a scale,
+/// a score, a count) is never summed.
 String? _fieldOf(List<OpenedRecord> opened) {
   bool real(Object? v) => v is num && v != 0;
   final candidates = <String>{
@@ -75,10 +91,7 @@ String? _fieldOf(List<OpenedRecord> opened) {
   if (field == 'value') {
     final unitOk = opened.every((o) {
       final u = o.payload!['unit'];
-      return u is String &&
-          u.trim().isNotEmpty &&
-          !u.contains('/') &&
-          !u.contains('%');
+      return u is String && kHealthSaidUnits.contains(u.trim());
     });
     if (!unitOk) return null;
   }
