@@ -107,7 +107,8 @@ class MainActivity : FlutterFragmentActivity() {
         pendingQuickLink = takeQuickLink(intent) // L2-163: not a router page
         super.onCreate(savedInstanceState)
         pendingSharedText = sharedTextFrom(intent)
-        // YENİ-57 (karar): ekran görüntüsü engellenmez; güvenli pencere bayrağı yazılmaz.
+        // YENİ-57 (karar): ekran görüntüsü engellenmez; güvenli pencere bayrağı
+        // yalnız kod gösteren ekranlar açıkken konur (L2-125, lifeos.secure_window).
         // L2-027: son uygulamalar önizlemesi kilit kapalıyken de içerik göstermez.
         recentsPreview.onCreate()
     }

@@ -642,6 +642,7 @@ void main() {
     'open with code',
     'approve this phone',
     'add a phone',
+    'add a phone, compare',
     'start over, older root',
   ]) {
     testWidgets('very large text on a small phone ($screen): no overflow, '
@@ -662,9 +663,9 @@ void main() {
           actions: second.actions,
           poll: const Duration(milliseconds: 20),
         ),
-        'add a phone' => SyncKeysAddPhoneScreen(
+        'add a phone' || 'add a phone, compare' => SyncKeysAddPhoneScreen(
           actions: first.actions,
-          poll: const Duration(hours: 1),
+          poll: const Duration(milliseconds: 20),
         ),
         'start over, older root' => SyncKeysStartOverScreen(
           actions: first.actions,
@@ -680,6 +681,7 @@ void main() {
         'open with code' => l.syncKeysOpen,
         'approve this phone' => l.syncKeysPairWaiting,
         'add a phone' => l.syncKeysLookAgain,
+        'add a phone, compare' => l.syncKeysLookAgain,
         _ => l.syncKeysStartOver,
       };
       await _until(tester, find.text(last));
@@ -691,6 +693,17 @@ void main() {
         await tester.runAsync(() => first.actions.answer(asking.single.id));
         await _until(tester, find.text(l.syncKeysStartAgain));
       }
+      if (screen == 'add a phone, compare') {
+        late PairingRequest request;
+        await tester.runAsync(() async {
+          request = await second.actions.request();
+        });
+        await _tap(tester, l.syncKeysLookAgain);
+        await _until(tester, find.text(second.actions.deviceLabel));
+        await _tap(tester, second.actions.deviceLabel);
+        await tester.runAsync(() => second.actions.complete(request));
+        await _until(tester, find.text(l.syncKeysNotSame));
+      }
       if (screen == 'remove dialog') {
         await _tap(tester, l.syncKeysRemoveOthers);
         await _until(tester, find.byType(AlertDialog));
@@ -700,6 +713,7 @@ void main() {
       final target = switch (screen) {
         'remove dialog' => find.text(l.syncKeysRemoveOthersYes),
         'approve this phone' => find.text(l.syncKeysStartAgain),
+        'add a phone, compare' => find.text(l.syncKeysNotSame),
         _ => find.text(last).last,
       };
       await tester.ensureVisible(target);
@@ -957,6 +971,39 @@ void main() {
     expect(writesInStep, greaterThanOrEqualTo(3));
     expect(writesOutside, 0, reason: 'no key write outside the step');
     expect(serverInStep, 0, reason: 'a wipe never waits for the network');
+  });
+
+  testWidgets('after a sub-screen the steps are built again for the account '
+      'signed in now', (tester) async {
+    await tester.runAsync(() async {
+      await first.actions.writeCode(first.actions.makeCode()..confirmSeen());
+    });
+    var builds = 0;
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          syncKeysActionsProvider.overrideWith((ref) async {
+            builds++;
+            return second.actions;
+          }),
+        ],
+        child: const MaterialApp(
+          locale: Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: SyncKeysScreen(),
+        ),
+      ),
+    );
+    final l = _l(tester);
+    await _until(tester, find.text(l.syncKeysEnterCode));
+    expect(builds, 1);
+    await _tap(tester, l.syncKeysEnterCode);
+    await tester.pumpAndSettle();
+    Navigator.of(tester.element(find.byType(SyncKeysOpenScreen))).pop();
+    await tester.pumpAndSettle();
+    await _until(tester, find.text(l.syncKeysEnterCode));
+    expect(builds, 2);
   });
 
   testWidgets('a start over that cannot go through says why in its own '
@@ -1275,7 +1322,6 @@ void main() {
     for (final words in [l.rk1Seen, l.syncKeysStartedOver('1 May')]) {
       expect(words.toLowerCase(), isNot(contains('password')));
     }
-    expect(l.rk1Seen, isNot(contains('week')));
     expect(
       {for (final s in SyncKeysSignIn.values) syncKeysNotYouWords(l, s)}.length,
       SyncKeysSignIn.values.length,

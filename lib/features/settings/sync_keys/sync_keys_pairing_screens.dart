@@ -157,7 +157,19 @@ class _SyncKeysPairThisScreenState extends State<SyncKeysPairThisScreen> {
     _stepping = true;
     try {
       final progress = await widget.actions.complete(request);
-      if (!mounted || generation != _generation) return;
+      if (!mounted) return;
+      if (generation != _generation) {
+        // An earlier request was paired after all: that is the result.
+        if (progress == PairingProgress.paired) {
+          ++_generation;
+          _timer?.cancel();
+          setState(() {
+            _error = null;
+            _progress = PairingProgress.paired;
+          });
+        }
+        return;
+      }
       _failedPolls = 0;
       if (progress == PairingProgress.paired) _timer?.cancel();
       setState(() => _progress = progress);
@@ -257,6 +269,11 @@ class _SyncKeysAddPhoneScreenState extends State<SyncKeysAddPhoneScreen> {
   Object? _error;
   Timer? _timer;
   int _failedPolls = 0;
+  bool _looking = false;
+
+  /// Counts the lists of this screen: a look at an earlier answer, still on
+  /// its way when the person looked again, is dropped.
+  int _generation = 0;
 
   @override
   void initState() {
@@ -271,7 +288,9 @@ class _SyncKeysAddPhoneScreenState extends State<SyncKeysAddPhoneScreen> {
   }
 
   Future<void> _list() async {
+    final generation = ++_generation;
     _timer?.cancel();
+    _timer = null;
     setState(() {
       _error = null;
       _offer = null;
@@ -282,9 +301,13 @@ class _SyncKeysAddPhoneScreenState extends State<SyncKeysAddPhoneScreen> {
     });
     try {
       final rows = await widget.actions.openRequests();
-      if (mounted) setState(() => _asking = rows);
+      if (mounted && generation == _generation) {
+        setState(() => _asking = rows);
+      }
     } catch (error) {
-      if (mounted) setState(() => _error = error);
+      if (mounted && generation == _generation) {
+        setState(() => _error = error);
+      }
     }
   }
 
@@ -294,9 +317,11 @@ class _SyncKeysAddPhoneScreenState extends State<SyncKeysAddPhoneScreen> {
       _error = null;
     });
     try {
+      final generation = _generation;
       final offer = await widget.actions.answer(row.id);
-      if (!mounted) return;
+      if (!mounted || generation != _generation) return;
       setState(() => _offer = offer);
+      _timer?.cancel();
       _timer = Timer.periodic(widget.poll, (_) => _look());
       await _look();
     } catch (error) {
@@ -308,20 +333,25 @@ class _SyncKeysAddPhoneScreenState extends State<SyncKeysAddPhoneScreen> {
 
   Future<void> _look() async {
     final offer = _offer;
-    if (offer == null || _codeShown || !mounted) return;
+    if (offer == null || _codeShown || _looking || !mounted) return;
+    _looking = true;
     try {
       final shown = await widget.actions.lookAt(offer);
+      if (!mounted || !identical(offer, _offer)) return;
       _failedPolls = 0;
       if (shown) {
         _timer?.cancel();
-        if (mounted) setState(() => _codeShown = true);
+        setState(() => _codeShown = true);
       }
     } catch (error) {
+      if (!mounted || !identical(offer, _offer)) return;
       if (_mayRetry(error) && ++_failedPolls <= kSyncKeysPairingQuietRetries) {
         return;
       }
       _timer?.cancel();
-      if (mounted) setState(() => _error = error);
+      setState(() => _error = error);
+    } finally {
+      _looking = false;
     }
   }
 

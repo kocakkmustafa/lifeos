@@ -90,8 +90,12 @@ class _SyncKeysScreenState extends ConsumerState<SyncKeysScreen> {
     return _view!;
   }
 
-  void _again() {
+  /// Reads the state again. With [rebuild] the steps are built again too,
+  /// for the account signed in now (after a sub-screen, or after the
+  /// account or this phone changed meanwhile).
+  void _again({bool rebuild = false}) {
     if (!mounted) return;
+    if (rebuild) ref.invalidate(syncKeysActionsProvider);
     setState(() {
       _view = null;
       _problem = null;
@@ -203,9 +207,9 @@ class _SyncKeysScreenState extends ConsumerState<SyncKeysScreen> {
     }
   }
 
-  Future<void> _push(Widget screen) => Navigator.of(
-    context,
-  ).push<void>(MaterialPageRoute(builder: (_) => screen)).then((_) => _again());
+  Future<void> _push(Widget screen) => Navigator.of(context)
+      .push<void>(MaterialPageRoute(builder: (_) => screen))
+      .then((_) => _again(rebuild: true));
 
   @override
   Widget build(BuildContext context) {
@@ -227,7 +231,9 @@ class _SyncKeysScreenState extends ConsumerState<SyncKeysScreen> {
                     if (snap.hasError) {
                       return _Plain(
                         syncKeysProblem(l, snap.error!),
-                        retry: _again,
+                        retry: () => _again(
+                          rebuild: snap.error is BackupOperationCancelled,
+                        ),
                       );
                     }
                     final view = snap.data;
