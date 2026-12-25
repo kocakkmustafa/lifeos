@@ -19107,6 +19107,56 @@ class AppLocalizationsKo extends AppLocalizations {
   String get countryNameTR => '튀르키예';
 
   @override
+  String get healthReadTypes => '읽을 항목';
+
+  @override
+  String get healthTypeSleep => '수면';
+
+  @override
+  String get healthTypeWorkout => '운동';
+
+  @override
+  String get healthTypeSteps => '걸음 수';
+
+  @override
+  String healthReadPeriod(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '최근 $count일',
+      one: '최근 $count일',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthReadSummary(String what, String period) {
+    return '읽을 내용: $what, $period.';
+  }
+
+  @override
+  String get healthReadNothing => '종류를 하나 이상 선택하세요.';
+
+  @override
+  String get healthPausedNote => '일시 중지됨: 지금 읽기를 선택할 때까지 아무것도 읽지 않아요.';
+
+  @override
+  String get healthReadCancelled => '읽기가 취소되었어요. 아무것도 남기지 않았어요.';
+
+  @override
+  String get healthForgetTitle => '이 소스를 잊을까요?';
+
+  @override
+  String get healthForgetStays => '남는 것: 이미 저장한 기록.';
+
+  @override
+  String get healthForgetGoes =>
+      '사라지는 것: 연결, 그 표시, 종류와 기간 선택, 이 화면에서 읽었지만 저장하지 않은 것.';
+
+  @override
+  String get healthForgetSystem => '시스템에서 준 권한은 시스템 설정에서만 철회할 수 있어요.';
+
+  @override
   String chatEntryFrom(String area) {
     return '$area에서';
   }
@@ -19373,4 +19423,134 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get zReportPhotoRemove => '사진 삭제';
+
+  @override
+  String get healthReadNoneHere => '이 휴대폰은 이 건강 유형 중 어느 것도 제공할 수 없어요.';
+
+  @override
+  String get startSimpleIntro =>
+      '채팅에서 오늘 하루를 이야기하며 시작하세요. 앱을 쓸수록 여기에 더 많은 것이 나타납니다.';
+
+  @override
+  String startHiddenAreas(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '영역 $count개가 더 있으며, 사용하면 여기에 나타납니다',
+      one: '영역 1개가 더 있으며, 사용하면 여기에 나타납니다',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get startShowFormer => '전체 시작 화면 보기';
+
+  @override
+  String get startShowSimple => '더 간단한 시작 화면 사용';
+
+  @override
+  String get correctionValueGone => '더 이상 없는 기록';
+
+  @override
+  String get ritualTitleMorning => '나의 아침';
+
+  @override
+  String get ritualTitleEvening => '나의 저녁';
+
+  @override
+  String get ritualCardStart => '사용하는 영역마다 하나씩, 짧은 질문 몇 가지예요.';
+
+  @override
+  String get ritualCardContinue => '멈춘 곳에서 이어서 하세요.';
+
+  @override
+  String get ritualQuestionSleep => '잘 주무셨나요?';
+
+  @override
+  String get ritualQuestionIntention => '오늘 가장 중요한 것은 무엇인가요?';
+
+  @override
+  String get ritualQuestionMood => '오늘 저녁 기분은 어떠세요?';
+
+  @override
+  String get ritualQuestionSpend => '지출이나 결제가 있었나요?';
+
+  @override
+  String get ritualQuestionLearn => '배운 것이나 배우고 싶은 것이 있나요?';
+
+  @override
+  String get ritualQuestionDone => '오늘 무엇을 끝냈나요?';
+
+  @override
+  String get ritualQuestionVehicle => '주유나 정비처럼 차량에 관한 일이 있나요?';
+
+  @override
+  String get ritualQuestionOpen => '기록해 둘 것이 있나요?';
+
+  @override
+  String ritualStep(int current, int total) {
+    return '질문 $current / $total';
+  }
+
+  @override
+  String get ritualAnswerHint => '내 답변';
+
+  @override
+  String get ritualSend => '보내기';
+
+  @override
+  String get ritualSkip => '건너뛰기';
+
+  @override
+  String get ritualNotToday => '오늘은 안 할래요';
+
+  @override
+  String get ritualDoneMorning => '오늘 아침은 여기까지예요.';
+
+  @override
+  String get ritualDoneEvening => '오늘 저녁은 여기까지예요.';
+
+  @override
+  String get ritualNothingTaken => '여기에는 저장할 것이 없어요. 언제든 채팅에서 말해 주세요.';
+
+  @override
+  String get ritualSettled => '지금은 더 물어볼 것이 없어요.';
+
+  @override
+  String get ritualSkipped => '알겠어요. 다음에 봐요.';
+
+  @override
+  String get ritualIsOff => '아침과 저녁 질문이 꺼져 있어요.';
+
+  @override
+  String get ritualEnded => '이 시간은 얼마 전에 열려서 더 이상 답변을 받지 않아요.';
+
+  @override
+  String get ritualOtherAccount => '지금은 다른 계정으로 로그인되어 있어서 여기에는 아무것도 저장되지 않아요.';
+
+  @override
+  String ritualDayNote(String day) {
+    return '이 답변은 $day에 기록돼요.';
+  }
+
+  @override
+  String get ritualTurnOff => '끄기';
+
+  @override
+  String get ritualTurnOn => '켜기';
+
+  @override
+  String get ritualOffSaid => '아침과 저녁 질문을 껐어요. 설정에서 다시 켤 수 있어요.';
+
+  @override
+  String get ritualChoiceNotKept => '그 선택을 저장하지 못했어요. 다시 시도해 주세요.';
+
+  @override
+  String get ritualBackToToday => '오늘로 돌아가기';
+
+  @override
+  String get ritualSettingsTitle => '아침과 저녁 질문';
+
+  @override
+  String get ritualSettingsSub => '아침과 저녁에 오늘 화면에서 짧은 질문 몇 가지. 건너뛰어도 언제나 괜찮아요.';
 }

@@ -9,6 +9,8 @@ import 'package:lifeos/application/story/correction_learning.dart';
 import 'package:lifeos/core/services/memory_category_preferences.dart';
 import 'package:lifeos/data/story/correction_rule_memory.dart';
 import 'package:lifeos/domain/story/correction_rule.dart';
+import 'package:lifeos/features/story/strip_words.dart';
+import 'package:lifeos/shared/widgets/story_history_values.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Learning switch on, and the area's memory permission answered yes.
@@ -23,9 +25,16 @@ Future<bool> correctionLearningAllowed(CorrectionArea area) async {
 void bindCorrectionLearning() {
   CorrectionLearningPorts.store = const PersonalMetaCorrectionRuleStore();
   CorrectionLearningPorts.allowed = correctionLearningAllowed;
+  // The words of options and units are the strip's own (one place).
+  StoryValueWordPorts.option = (l, locale, kind, field, spec, option) =>
+      StripWords(l, locale).option(kind, field, spec, option);
+  StoryValueWordPorts.quantity = (l, locale, q) =>
+      StripWords(l, locale).quantity(q);
 }
 
 void unbindCorrectionLearning() {
   CorrectionLearningPorts.store = null;
   CorrectionLearningPorts.allowed = null;
+  StoryValueWordPorts.option = null;
+  StoryValueWordPorts.quantity = null;
 }

@@ -18829,6 +18829,55 @@ class AppLocalizationsZh extends AppLocalizations {
   String get countryNameTR => '土耳其';
 
   @override
+  String get healthReadTypes => '读取内容';
+
+  @override
+  String get healthTypeSleep => '睡眠';
+
+  @override
+  String get healthTypeWorkout => '锻炼';
+
+  @override
+  String get healthTypeSteps => '步数';
+
+  @override
+  String healthReadPeriod(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '最近 $count 天',
+      one: '最近 $count 天',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthReadSummary(String what, String period) {
+    return '将读取：$what，$period。';
+  }
+
+  @override
+  String get healthReadNothing => '请至少选择一种类型。';
+
+  @override
+  String get healthPausedNote => '已暂停：在你选择立即读取之前不会读取任何内容。';
+
+  @override
+  String get healthReadCancelled => '已取消读取。未保留任何内容。';
+
+  @override
+  String get healthForgetTitle => '忘记此来源？';
+
+  @override
+  String get healthForgetStays => '保留：你已保存的记录。';
+
+  @override
+  String get healthForgetGoes => '移除：连接、其标记、你对类型和时段的选择，以及此页面已读取但未保存的内容。';
+
+  @override
+  String get healthForgetSystem => '你在系统中授予的权限只能在系统设置中撤回。';
+
+  @override
   String chatEntryFrom(String area) {
     return '来自$area';
   }
@@ -19079,6 +19128,135 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get zReportPhotoRemove => '移除照片';
+
+  @override
+  String get healthReadNoneHere => '这部手机无法提供这些健康类型中的任何一种。';
+
+  @override
+  String get startSimpleIntro => '先在聊天中讲讲你的一天。你使用得越多，这里显示的内容就越多。';
+
+  @override
+  String startHiddenAreas(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '还有 $count 个领域，使用后会显示在这里',
+      one: '还有 1 个领域，使用后会显示在这里',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get startShowFormer => '显示完整的开始界面';
+
+  @override
+  String get startShowSimple => '使用更简单的开始界面';
+
+  @override
+  String get correctionValueGone => '已不存在的记录';
+
+  @override
+  String get ritualTitleMorning => '你的早晨';
+
+  @override
+  String get ritualTitleEvening => '你的晚上';
+
+  @override
+  String get ritualCardStart => '几个简短的问题，你使用的每个领域一个。';
+
+  @override
+  String get ritualCardContinue => '从上次停下的地方继续。';
+
+  @override
+  String get ritualQuestionSleep => '睡得怎么样？';
+
+  @override
+  String get ritualQuestionIntention => '今天对你来说最重要的是什么？';
+
+  @override
+  String get ritualQuestionMood => '今晚感觉怎么样？';
+
+  @override
+  String get ritualQuestionSpend => '有花钱或付款吗？';
+
+  @override
+  String get ritualQuestionLearn => '有学到或想学的东西吗？';
+
+  @override
+  String get ritualQuestionDone => '今天完成了什么？';
+
+  @override
+  String get ritualQuestionVehicle => '关于你的车辆有什么吗，比如加油或保养？';
+
+  @override
+  String get ritualQuestionOpen => '有什么想记下来的吗？';
+
+  @override
+  String ritualStep(int current, int total) {
+    return '第 $current 题，共 $total 题';
+  }
+
+  @override
+  String get ritualAnswerHint => '你的回答';
+
+  @override
+  String get ritualSend => '发送';
+
+  @override
+  String get ritualSkip => '跳过';
+
+  @override
+  String get ritualNotToday => '今天不了';
+
+  @override
+  String get ritualDoneMorning => '今天早上就到这里。';
+
+  @override
+  String get ritualDoneEvening => '今天晚上就到这里。';
+
+  @override
+  String get ritualNothingTaken => '这里没有要保存的内容。你随时可以在聊天中说。';
+
+  @override
+  String get ritualSettled => '现在没有别的要问了。';
+
+  @override
+  String get ritualSkipped => '好的，下次见。';
+
+  @override
+  String get ritualIsOff => '早晚问题已关闭。';
+
+  @override
+  String get ritualEnded => '这次问答已开启一段时间，不再接收回答。';
+
+  @override
+  String get ritualOtherAccount => '现在登录的是另一个账户，因此这里不会保存任何内容。';
+
+  @override
+  String ritualDayNote(String day) {
+    return '这些回答会记到 $day。';
+  }
+
+  @override
+  String get ritualTurnOff => '关闭';
+
+  @override
+  String get ritualTurnOn => '开启';
+
+  @override
+  String get ritualOffSaid => '早晚问题已关闭。你可以在设置中重新开启。';
+
+  @override
+  String get ritualChoiceNotKept => '无法保存这个选择。请重试。';
+
+  @override
+  String get ritualBackToToday => '返回今天';
+
+  @override
+  String get ritualSettingsTitle => '早晚问题';
+
+  @override
+  String get ritualSettingsSub => '早上和晚上在今天页面上的几个简短问题。随时都可以跳过。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -37906,6 +38084,55 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get countryNameTR => '土耳其';
 
   @override
+  String get healthReadTypes => '读取内容';
+
+  @override
+  String get healthTypeSleep => '睡眠';
+
+  @override
+  String get healthTypeWorkout => '锻炼';
+
+  @override
+  String get healthTypeSteps => '步数';
+
+  @override
+  String healthReadPeriod(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '最近 $count 天',
+      one: '最近 $count 天',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthReadSummary(String what, String period) {
+    return '将读取：$what，$period。';
+  }
+
+  @override
+  String get healthReadNothing => '请至少选择一种类型。';
+
+  @override
+  String get healthPausedNote => '已暂停：在你选择立即读取之前不会读取任何内容。';
+
+  @override
+  String get healthReadCancelled => '已取消读取。未保留任何内容。';
+
+  @override
+  String get healthForgetTitle => '忘记此来源？';
+
+  @override
+  String get healthForgetStays => '保留：你已保存的记录。';
+
+  @override
+  String get healthForgetGoes => '移除：连接、其标记、你对类型和时段的选择，以及此页面已读取但未保存的内容。';
+
+  @override
+  String get healthForgetSystem => '你在系统中授予的权限只能在系统设置中撤回。';
+
+  @override
   String chatEntryFrom(String area) {
     return '来自$area';
   }
@@ -38156,4 +38383,133 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get zReportPhotoRemove => '移除照片';
+
+  @override
+  String get healthReadNoneHere => '这部手机无法提供这些健康类型中的任何一种。';
+
+  @override
+  String get startSimpleIntro => '先在聊天中讲讲你的一天。你使用得越多，这里显示的内容就越多。';
+
+  @override
+  String startHiddenAreas(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '还有 $count 个领域，使用后会显示在这里',
+      one: '还有 1 个领域，使用后会显示在这里',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get startShowFormer => '显示完整的开始界面';
+
+  @override
+  String get startShowSimple => '使用更简单的开始界面';
+
+  @override
+  String get correctionValueGone => '已不存在的记录';
+
+  @override
+  String get ritualTitleMorning => '你的早晨';
+
+  @override
+  String get ritualTitleEvening => '你的晚上';
+
+  @override
+  String get ritualCardStart => '几个简短的问题，你使用的每个领域一个。';
+
+  @override
+  String get ritualCardContinue => '从上次停下的地方继续。';
+
+  @override
+  String get ritualQuestionSleep => '睡得怎么样？';
+
+  @override
+  String get ritualQuestionIntention => '今天对你来说最重要的是什么？';
+
+  @override
+  String get ritualQuestionMood => '今晚感觉怎么样？';
+
+  @override
+  String get ritualQuestionSpend => '有花钱或付款吗？';
+
+  @override
+  String get ritualQuestionLearn => '有学到或想学的东西吗？';
+
+  @override
+  String get ritualQuestionDone => '今天完成了什么？';
+
+  @override
+  String get ritualQuestionVehicle => '关于你的车辆有什么吗，比如加油或保养？';
+
+  @override
+  String get ritualQuestionOpen => '有什么想记下来的吗？';
+
+  @override
+  String ritualStep(int current, int total) {
+    return '第 $current 题，共 $total 题';
+  }
+
+  @override
+  String get ritualAnswerHint => '你的回答';
+
+  @override
+  String get ritualSend => '发送';
+
+  @override
+  String get ritualSkip => '跳过';
+
+  @override
+  String get ritualNotToday => '今天不了';
+
+  @override
+  String get ritualDoneMorning => '今天早上就到这里。';
+
+  @override
+  String get ritualDoneEvening => '今天晚上就到这里。';
+
+  @override
+  String get ritualNothingTaken => '这里没有要保存的内容。你随时可以在聊天中说。';
+
+  @override
+  String get ritualSettled => '现在没有别的要问了。';
+
+  @override
+  String get ritualSkipped => '好的，下次见。';
+
+  @override
+  String get ritualIsOff => '早晚问题已关闭。';
+
+  @override
+  String get ritualEnded => '这次问答已开启一段时间，不再接收回答。';
+
+  @override
+  String get ritualOtherAccount => '现在登录的是另一个账户，因此这里不会保存任何内容。';
+
+  @override
+  String ritualDayNote(String day) {
+    return '这些回答会记到 $day。';
+  }
+
+  @override
+  String get ritualTurnOff => '关闭';
+
+  @override
+  String get ritualTurnOn => '开启';
+
+  @override
+  String get ritualOffSaid => '早晚问题已关闭。你可以在设置中重新开启。';
+
+  @override
+  String get ritualChoiceNotKept => '无法保存这个选择。请重试。';
+
+  @override
+  String get ritualBackToToday => '返回今天';
+
+  @override
+  String get ritualSettingsTitle => '早晚问题';
+
+  @override
+  String get ritualSettingsSub => '早上和晚上在今天页面上的几个简短问题。随时都可以跳过。';
 }

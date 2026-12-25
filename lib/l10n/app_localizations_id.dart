@@ -19723,6 +19723,59 @@ class AppLocalizationsId extends AppLocalizations {
   String get countryNameTR => 'Turki';
 
   @override
+  String get healthReadTypes => 'Yang dibaca';
+
+  @override
+  String get healthTypeSleep => 'Tidur';
+
+  @override
+  String get healthTypeWorkout => 'Latihan';
+
+  @override
+  String get healthTypeSteps => 'Langkah';
+
+  @override
+  String healthReadPeriod(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hari terakhir',
+      one: '$count hari terakhir',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthReadSummary(String what, String period) {
+    return 'Akan dibaca: $what, $period.';
+  }
+
+  @override
+  String get healthReadNothing => 'Pilih setidaknya satu jenis.';
+
+  @override
+  String get healthPausedNote =>
+      'Dijeda: tidak ada yang dibaca sampai kamu memilih Baca sekarang.';
+
+  @override
+  String get healthReadCancelled =>
+      'Pembacaan dibatalkan. Tidak ada yang disimpan darinya.';
+
+  @override
+  String get healthForgetTitle => 'Lupakan sumber ini?';
+
+  @override
+  String get healthForgetStays => 'Tetap: catatan yang sudah kamu simpan.';
+
+  @override
+  String get healthForgetGoes =>
+      'Hilang: koneksi, tandanya, pilihan jenis dan periode, serta yang dibaca layar ini tetapi belum disimpan.';
+
+  @override
+  String get healthForgetSystem =>
+      'Akses yang kamu berikan di sistem hanya bisa dicabut di pengaturan sistem.';
+
+  @override
   String chatEntryFrom(String area) {
     return 'Dari $area';
   }
@@ -20008,4 +20061,145 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get zReportPhotoRemove => 'Hapus foto';
+
+  @override
+  String get healthReadNoneHere =>
+      'Ponsel ini tidak dapat memberikan satu pun jenis kesehatan ini.';
+
+  @override
+  String get startSimpleIntro =>
+      'Mulailah dengan menceritakan harimu di chat. Lebih banyak akan muncul di sini seiring kamu memakai aplikasi.';
+
+  @override
+  String startHiddenAreas(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count area lagi akan muncul di sini saat kamu memakainya',
+      one: '1 area lagi akan muncul di sini saat kamu memakainya',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get startShowFormer => 'Tampilkan layar awal lengkap';
+
+  @override
+  String get startShowSimple => 'Gunakan layar awal yang lebih sederhana';
+
+  @override
+  String get correctionValueGone => 'catatan yang sudah tidak ada';
+
+  @override
+  String get ritualTitleMorning => 'Pagimu';
+
+  @override
+  String get ritualTitleEvening => 'Malammu';
+
+  @override
+  String get ritualCardStart =>
+      'Beberapa pertanyaan singkat, satu untuk tiap area yang kamu pakai.';
+
+  @override
+  String get ritualCardContinue => 'Lanjutkan dari tempat terakhir.';
+
+  @override
+  String get ritualQuestionSleep => 'Bagaimana tidurmu?';
+
+  @override
+  String get ritualQuestionIntention =>
+      'Apa yang paling penting bagimu hari ini?';
+
+  @override
+  String get ritualQuestionMood => 'Bagaimana perasaanmu malam ini?';
+
+  @override
+  String get ritualQuestionSpend => 'Ada pengeluaran atau pembayaran?';
+
+  @override
+  String get ritualQuestionLearn =>
+      'Ada yang kamu pelajari atau ingin kamu pelajari?';
+
+  @override
+  String get ritualQuestionDone => 'Apa yang kamu selesaikan hari ini?';
+
+  @override
+  String get ritualQuestionVehicle =>
+      'Ada sesuatu tentang kendaraanmu, seperti bahan bakar atau servis?';
+
+  @override
+  String get ritualQuestionOpen => 'Ada yang ingin dicatat?';
+
+  @override
+  String ritualStep(int current, int total) {
+    return 'Pertanyaan $current dari $total';
+  }
+
+  @override
+  String get ritualAnswerHint => 'Jawabanmu';
+
+  @override
+  String get ritualSend => 'Kirim';
+
+  @override
+  String get ritualSkip => 'Lewati';
+
+  @override
+  String get ritualNotToday => 'Tidak hari ini';
+
+  @override
+  String get ritualDoneMorning => 'Itu saja untuk pagi ini.';
+
+  @override
+  String get ritualDoneEvening => 'Itu saja untuk malam ini.';
+
+  @override
+  String get ritualNothingTaken =>
+      'Tidak ada yang perlu disimpan di sini. Kamu bisa menceritakannya di chat kapan saja.';
+
+  @override
+  String get ritualSettled => 'Untuk sekarang tidak ada lagi yang ditanyakan.';
+
+  @override
+  String get ritualSkipped => 'Baik. Sampai lain kali.';
+
+  @override
+  String get ritualIsOff => 'Pertanyaan pagi dan malam dimatikan.';
+
+  @override
+  String get ritualEnded =>
+      'Ritual ini dibuka beberapa waktu lalu, jadi tidak menerima jawaban lagi.';
+
+  @override
+  String get ritualOtherAccount =>
+      'Sekarang akun lain yang masuk, jadi tidak ada yang disimpan di sini.';
+
+  @override
+  String ritualDayNote(String day) {
+    return 'Jawaban ini masuk ke $day.';
+  }
+
+  @override
+  String get ritualTurnOff => 'Matikan';
+
+  @override
+  String get ritualTurnOn => 'Nyalakan';
+
+  @override
+  String get ritualOffSaid =>
+      'Pertanyaan pagi dan malam dimatikan. Kamu bisa menyalakannya di Pengaturan.';
+
+  @override
+  String get ritualChoiceNotKept =>
+      'Pilihan itu tidak dapat disimpan. Silakan coba lagi.';
+
+  @override
+  String get ritualBackToToday => 'Kembali ke Hari ini';
+
+  @override
+  String get ritualSettingsTitle => 'Pertanyaan pagi dan malam';
+
+  @override
+  String get ritualSettingsSub =>
+      'Beberapa pertanyaan singkat di Hari ini, pagi dan malam. Melewatinya selalu boleh.';
 }

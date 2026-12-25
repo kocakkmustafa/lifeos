@@ -19581,6 +19581,59 @@ class AppLocalizationsTr extends AppLocalizations {
   String get countryNameTR => 'Türkiye';
 
   @override
+  String get healthReadTypes => 'Ne okunsun';
+
+  @override
+  String get healthTypeSleep => 'Uyku';
+
+  @override
+  String get healthTypeWorkout => 'Antrenmanlar';
+
+  @override
+  String get healthTypeSteps => 'Adımlar';
+
+  @override
+  String healthReadPeriod(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'son $count gün',
+      one: 'son $count gün',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthReadSummary(String what, String period) {
+    return 'Okunacak: $what, $period.';
+  }
+
+  @override
+  String get healthReadNothing => 'En az bir tür seç.';
+
+  @override
+  String get healthPausedNote =>
+      'Duraklatıldı: Şimdi oku\'yu seçene kadar hiçbir şey okunmaz.';
+
+  @override
+  String get healthReadCancelled =>
+      'Okuma iptal edildi. Okunanlardan hiçbir şey kaydedilmedi.';
+
+  @override
+  String get healthForgetTitle => 'Bu kaynak unutulsun mu?';
+
+  @override
+  String get healthForgetStays => 'Kalır: zaten kaydettiğin kayıtlar.';
+
+  @override
+  String get healthForgetGoes =>
+      'Gider: bağlantı, kaynağa ait işaretler, tür ve dönem seçimin, bu ekranda okunup kaydedilmeyenler.';
+
+  @override
+  String get healthForgetSystem =>
+      'Sistemde verdiğin izin yalnız sistem ayarlarından geri alınabilir.';
+
+  @override
   String chatEntryFrom(String area) {
     return '$area ekranından';
   }
@@ -19865,4 +19918,143 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get zReportPhotoRemove => 'Fotoğrafı kaldır';
+
+  @override
+  String get healthReadNoneHere =>
+      'Bu telefon bu sağlık türlerinin hiçbirini veremiyor.';
+
+  @override
+  String get startSimpleIntro =>
+      'Gününü sohbette anlatarak başla. Uygulamayı kullandıkça burada daha fazlası görünür.';
+
+  @override
+  String startHiddenAreas(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count alan daha, kullandığında burada görünür',
+      one: '$count alan daha, kullandığında burada görünür',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get startShowFormer => 'Tam başlangıç ekranını göster';
+
+  @override
+  String get startShowSimple => 'Daha sade başlangıç ekranını kullan';
+
+  @override
+  String get correctionValueGone => 'artık olmayan bir kayıt';
+
+  @override
+  String get ritualTitleMorning => 'Sabahın';
+
+  @override
+  String get ritualTitleEvening => 'Akşamın';
+
+  @override
+  String get ritualCardStart => 'Kullandığın her alan için kısa bir soru.';
+
+  @override
+  String get ritualCardContinue => 'Kaldığın yerden devam et.';
+
+  @override
+  String get ritualQuestionSleep => 'Nasıl uyudun?';
+
+  @override
+  String get ritualQuestionIntention => 'Bugün senin için en önemli şey ne?';
+
+  @override
+  String get ritualQuestionMood => 'Bu akşam kendini nasıl hissediyorsun?';
+
+  @override
+  String get ritualQuestionSpend => 'Bir harcama ya da ödeme oldu mu?';
+
+  @override
+  String get ritualQuestionLearn =>
+      'Öğrendiğin ya da öğrenmek istediğin bir şey var mı?';
+
+  @override
+  String get ritualQuestionDone => 'Bugün neleri bitirdin?';
+
+  @override
+  String get ritualQuestionVehicle =>
+      'Aracınla ilgili bir şey var mı, yakıt ya da bakım gibi?';
+
+  @override
+  String get ritualQuestionOpen => 'Not etmek istediğin bir şey var mı?';
+
+  @override
+  String ritualStep(int current, int total) {
+    return 'Soru $current / $total';
+  }
+
+  @override
+  String get ritualAnswerHint => 'Cevabın';
+
+  @override
+  String get ritualSend => 'Gönder';
+
+  @override
+  String get ritualSkip => 'Geç';
+
+  @override
+  String get ritualNotToday => 'Bugün değil';
+
+  @override
+  String get ritualDoneMorning => 'Bu sabahlık bu kadar.';
+
+  @override
+  String get ritualDoneEvening => 'Bu akşamlık bu kadar.';
+
+  @override
+  String get ritualNothingTaken =>
+      'Burada kaydedilecek bir şey yok. İstediğin zaman sohbette anlatabilirsin.';
+
+  @override
+  String get ritualSettled => 'Şimdilik sorulacak başka bir şey yok.';
+
+  @override
+  String get ritualSkipped => 'Tamam. Bir dahaki sefere görüşürüz.';
+
+  @override
+  String get ritualIsOff => 'Sabah ve akşam soruları kapalı.';
+
+  @override
+  String get ritualEnded =>
+      'Bu ritüel bir süre önce açıldı, artık cevap almıyor.';
+
+  @override
+  String get ritualOtherAccount =>
+      'Şu an başka bir hesap açık, burada hiçbir şey kaydedilmez.';
+
+  @override
+  String ritualDayNote(String day) {
+    return 'Bu cevaplar $day gününe yazılır.';
+  }
+
+  @override
+  String get ritualTurnOff => 'Kapat';
+
+  @override
+  String get ritualTurnOn => 'Aç';
+
+  @override
+  String get ritualOffSaid =>
+      'Sabah ve akşam soruları kapandı. Ayarlar\'dan yeniden açabilirsin.';
+
+  @override
+  String get ritualChoiceNotKept =>
+      'Bu seçim kaydedilemedi. Lütfen yeniden dene.';
+
+  @override
+  String get ritualBackToToday => 'Bugün\'e dön';
+
+  @override
+  String get ritualSettingsTitle => 'Sabah ve akşam soruları';
+
+  @override
+  String get ritualSettingsSub =>
+      'Sabah ve akşam Bugün\'de birkaç kısa soru. Geçmek her zaman serbest.';
 }

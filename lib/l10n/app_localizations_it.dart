@@ -19840,6 +19840,59 @@ class AppLocalizationsIt extends AppLocalizations {
   String get countryNameTR => 'Turchia';
 
   @override
+  String get healthReadTypes => 'Cosa leggere';
+
+  @override
+  String get healthTypeSleep => 'Sonno';
+
+  @override
+  String get healthTypeWorkout => 'Allenamenti';
+
+  @override
+  String get healthTypeSteps => 'Passi';
+
+  @override
+  String healthReadPeriod(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ultimi $count giorni',
+      one: 'ultimo $count giorno',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthReadSummary(String what, String period) {
+    return 'Verrà letto: $what, $period.';
+  }
+
+  @override
+  String get healthReadNothing => 'Scegli almeno un tipo.';
+
+  @override
+  String get healthPausedNote =>
+      'In pausa: non si legge nulla finché non scegli Leggi ora.';
+
+  @override
+  String get healthReadCancelled =>
+      'Lettura annullata. Non ne è stato tenuto nulla.';
+
+  @override
+  String get healthForgetTitle => 'Dimenticare questa fonte?';
+
+  @override
+  String get healthForgetStays => 'Resta: i dati che hai già salvato.';
+
+  @override
+  String get healthForgetGoes =>
+      'Va via: il collegamento, i suoi segni, la tua scelta di tipi e periodo e ciò che questa schermata ha letto ma non salvato.';
+
+  @override
+  String get healthForgetSystem =>
+      'L\'accesso dato nel sistema si può revocare solo nelle impostazioni di sistema.';
+
+  @override
   String chatEntryFrom(String area) {
     return 'Da $area';
   }
@@ -20126,4 +20179,145 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get zReportPhotoRemove => 'Rimuovi foto';
+
+  @override
+  String get healthReadNoneHere =>
+      'Questo telefono non può fornire nessuno di questi tipi di salute.';
+
+  @override
+  String get startSimpleIntro =>
+      'Inizia raccontando la tua giornata nella chat. Qui apparirà altro man mano che usi l’app.';
+
+  @override
+  String startHiddenAreas(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Altre $count aree appariranno qui quando le userai',
+      one: '1 altra area apparirà qui quando la userai',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get startShowFormer => 'Mostra la schermata iniziale completa';
+
+  @override
+  String get startShowSimple => 'Usa la schermata iniziale più semplice';
+
+  @override
+  String get correctionValueGone => 'una voce che non c’è più';
+
+  @override
+  String get ritualTitleMorning => 'La tua mattina';
+
+  @override
+  String get ritualTitleEvening => 'La tua sera';
+
+  @override
+  String get ritualCardStart =>
+      'Alcune domande brevi, una per ogni area che usi.';
+
+  @override
+  String get ritualCardContinue => 'Riprendi da dove avevi lasciato.';
+
+  @override
+  String get ritualQuestionSleep => 'Come hai dormito?';
+
+  @override
+  String get ritualQuestionIntention => 'Che cosa conta di più per te oggi?';
+
+  @override
+  String get ritualQuestionMood => 'Come ti senti stasera?';
+
+  @override
+  String get ritualQuestionSpend => 'Qualche spesa o pagamento?';
+
+  @override
+  String get ritualQuestionLearn =>
+      'Qualcosa che hai imparato o vuoi imparare?';
+
+  @override
+  String get ritualQuestionDone => 'Che cosa hai portato a termine oggi?';
+
+  @override
+  String get ritualQuestionVehicle =>
+      'Qualcosa sul tuo veicolo, come carburante o manutenzione?';
+
+  @override
+  String get ritualQuestionOpen => 'Qualcosa da annotare?';
+
+  @override
+  String ritualStep(int current, int total) {
+    return 'Domanda $current di $total';
+  }
+
+  @override
+  String get ritualAnswerHint => 'La tua risposta';
+
+  @override
+  String get ritualSend => 'Invia';
+
+  @override
+  String get ritualSkip => 'Salta';
+
+  @override
+  String get ritualNotToday => 'Non oggi';
+
+  @override
+  String get ritualDoneMorning => 'Per stamattina è tutto.';
+
+  @override
+  String get ritualDoneEvening => 'Per stasera è tutto.';
+
+  @override
+  String get ritualNothingTaken =>
+      'Qui non c’è niente da salvare. Puoi raccontarlo nella chat quando vuoi.';
+
+  @override
+  String get ritualSettled => 'Per ora non c’è altro da chiedere.';
+
+  @override
+  String get ritualSkipped => 'Va bene. Alla prossima.';
+
+  @override
+  String get ritualIsOff =>
+      'Le domande del mattino e della sera sono disattivate.';
+
+  @override
+  String get ritualEnded =>
+      'Questo rituale è stato aperto un po’ di tempo fa, quindi non accetta più risposte.';
+
+  @override
+  String get ritualOtherAccount =>
+      'Ora è connesso un altro account, quindi qui non viene salvato nulla.';
+
+  @override
+  String ritualDayNote(String day) {
+    return 'Queste risposte vanno al giorno $day.';
+  }
+
+  @override
+  String get ritualTurnOff => 'Disattiva';
+
+  @override
+  String get ritualTurnOn => 'Attiva';
+
+  @override
+  String get ritualOffSaid =>
+      'Le domande del mattino e della sera sono disattivate. Puoi riattivarle nelle Impostazioni.';
+
+  @override
+  String get ritualChoiceNotKept =>
+      'Non è stato possibile salvare questa scelta. Riprova.';
+
+  @override
+  String get ritualBackToToday => 'Torna a Oggi';
+
+  @override
+  String get ritualSettingsTitle => 'Domande del mattino e della sera';
+
+  @override
+  String get ritualSettingsSub =>
+      'Alcune domande brevi in Oggi, al mattino e alla sera. Saltarle va sempre bene.';
 }

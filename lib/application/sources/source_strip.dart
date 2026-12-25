@@ -100,9 +100,10 @@ class SourceStrip {
     bool offerUndone = false,
   }) async {
     final owner = r.ownerRef;
-    final before = await status.get(owner, id);
+    final start = _ReadStart(await status.get(owner, id), cancel);
+    final before = start.before;
     try {
-      return await _read(id, r, cancel, before, offerUndone);
+      return await _read(id, r, cancel, start, offerUndone);
     } on Object {
       // A failing platform or store shows what went wrong; old items stay.
       final failed = SourceRead(
@@ -111,7 +112,7 @@ class SourceStrip {
         records: const [],
         error: kErrorReadFailed,
       );
-      return _finish(owner, statusAfter(failed, before: before));
+      return _finish(owner, statusAfter(failed, before: before), start);
     }
   }
 
@@ -119,10 +120,11 @@ class SourceStrip {
     SourceId id,
     SourceReadRequest r,
     SourceCancel cancel,
-    SourceStatus? before,
+    _ReadStart start,
     bool offerUndone,
   ) async {
     final owner = r.ownerRef;
+    final before = start.before;
     final adapter = sources.byId(id);
     if (adapter == null) {
       final failed = SourceRead(
@@ -131,7 +133,7 @@ class SourceStrip {
         records: const [],
         error: kRejectNoAdapter,
       );
-      return _finish(owner, statusAfter(failed, before: before));
+      return _finish(owner, statusAfter(failed, before: before), start);
     }
     final raw = withRevoked(await adapter.read(r, cancel), before);
     final read = cancel.cancelled && !raw.cancelled
@@ -145,7 +147,7 @@ class SourceStrip {
           )
         : raw;
     if (read.cancelled || read.error != null) {
-      return _finish(owner, statusAfter(read, before: before));
+      return _finish(owner, statusAfter(read, before: before), start);
     }
 
     // Only chosen types; each record a proposal of an existing kind, else a
@@ -376,7 +378,7 @@ class SourceStrip {
           .where((rec) => sorted.traces[rec.ref]?.undone ?? false)
           .length,
     );
-    final saved = await _put(owner, st);
+    final saved = await _put(owner, st, start);
     return SourceBatch(
       ownerRef: owner,
       status: saved,
@@ -387,23 +389,47 @@ class SourceStrip {
     );
   }
 
-  Future<SourceBatch> _finish(String owner, SourceStatus st) async =>
-      SourceBatch(ownerRef: owner, status: await _put(owner, st));
+  Future<SourceBatch> _finish(
+    String owner,
+    SourceStatus st,
+    _ReadStart start,
+  ) async => SourceBatch(ownerRef: owner, status: await _put(owner, st, start));
 
   /// Writes the status of a read; the choice and the answers are taken from
   /// the row as it is now, so a pause, a keep or a forget given while the
-  /// read ran stays.
-  Future<SourceStatus> _put(String owner, SourceStatus st) => status.update(
-    owner,
-    st.sourceId,
-    (now) => _copy(
-      st,
-      choice: now?.choice,
-      clearChoice: now?.choice == null,
-      kept: now?.kept ?? const {},
-      runs: now?.runs ?? const {},
-    ),
-  );
+  /// read ran stays. A forget given while it ran is not undone: a row that
+  /// was there at the start and is gone now is not made again. A cancelled
+  /// read writes nothing at all, also when the cancel came after the
+  /// platform answered: its late answer never changes the stored row, never
+  /// covers a later read, and a cancelled first read leaves no row behind.
+  Future<SourceStatus> _put(
+    String owner,
+    SourceStatus st,
+    _ReadStart start,
+  ) async {
+    final before = start.before;
+    // What this read ends with, with the answers as they are now; shown to
+    // the caller also when it is not written.
+    var shown = st;
+    await status.updateIf(owner, st.sourceId, (now) {
+      shown = _copy(
+        st,
+        choice: now?.choice,
+        clearChoice: now?.choice == null,
+        kept: now?.kept ?? const {},
+        runs: now?.runs ?? const {},
+        readTypes: now?.readTypes,
+        readDays: now?.readDays,
+        clearRead: now?.readTypes == null,
+      );
+      if (now == null && before != null) return null;
+      if (st.state == SourceState.cancelled || start.cancel.cancelled) {
+        return null;
+      }
+      return shown;
+    });
+    return shown;
+  }
 
   /// One write per choosable item (each its own transaction). Another owner
   /// now writes nothing; a second run after a cut writes only the rest (the
@@ -472,8 +498,11 @@ class SourceStrip {
           ),
     };
     final n = b.items.where(answers).length;
-    final st = await status.update(b.ownerRef, id, (now) {
-      final s = now ?? b.status;
+    // A source forgotten since the read keeps no answer: its row is not
+    // made again (the forget stays).
+    final st = await status.updateIf(b.ownerRef, id, (now) {
+      if (now == null) return null;
+      final s = now;
       final moved = n > s.conflictCount ? s.conflictCount : n;
       return SourceStatus(
         sourceId: s.sourceId,
@@ -489,8 +518,11 @@ class SourceStrip {
         choice: s.choice,
         kept: {...s.kept, ...answered},
         runs: s.runs,
+        readTypes: s.readTypes,
+        readDays: s.readDays,
       );
     });
+    if (st == null) return b;
     return SourceBatch(
       ownerRef: b.ownerRef,
       status: st,
@@ -544,6 +576,9 @@ SourceStatus _copy(
   bool clearChoice = false,
   Map<String, String>? kept,
   Map<String, List<String>>? runs,
+  Set<String>? readTypes,
+  int? readDays,
+  bool clearRead = false,
 }) => SourceStatus(
   sourceId: s.sourceId,
   state: s.state,
@@ -558,6 +593,8 @@ SourceStatus _copy(
   choice: clearChoice ? null : (choice ?? s.choice),
   kept: kept ?? s.kept,
   runs: runs ?? s.runs,
+  readTypes: clearRead ? null : (readTypes ?? s.readTypes),
+  readDays: clearRead ? null : (readDays ?? s.readDays),
 );
 
 /// The journal's traces plus records a saved record already names by its
@@ -580,4 +617,12 @@ class _WithSaved implements SourceMemory {
           r: SourceTrace(lastAttempt: t[r]?.lastAttempt ?? 0),
     };
   }
+}
+
+/// One read: the row it began with and its cancel.
+class _ReadStart {
+  const _ReadStart(this.before, this.cancel);
+
+  final SourceStatus? before;
+  final SourceCancel cancel;
 }
