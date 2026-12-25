@@ -25,6 +25,16 @@ final todayDateProvider = StateProvider<DateTime>((ref) {
   return DateTime(now.year, now.month, now.day);
 });
 
+/// L2-080: changes of day entries made through the write gate (a save in the
+/// chat, a correction or deletion in the history, an undo). A provider that
+/// reads the repository by itself watches this to be told.
+final healthEntryChangesProvider = Provider<int>((ref) {
+  void onChange() => ref.invalidateSelf();
+  HealthEntryStore.changes.addListener(onChange);
+  ref.onDispose(() => HealthEntryStore.changes.removeListener(onChange));
+  return HealthEntryStore.changes.value;
+});
+
 // ─── Health Entries Notifier (drives live updates) ────────────────
 class HealthEntriesNotifier extends StateNotifier<List<DailyEntry>> {
   final DailyEntryRepository _repo;

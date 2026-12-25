@@ -82,7 +82,7 @@ void main() {
     (lang: 'en', text: 'dün 2 litre su içtim', want: '2,000 ml water'),
     (lang: 'tr', text: 'dün gece 7 saat uyudum', want: '7 sa'),
     (lang: 'en', text: 'dün gece 7 saat uyudum', want: '7 h'),
-    (lang: 'ar', text: 'dün gece 7 saat uyudum', want: '7 س'),
+    (lang: 'ar', text: 'dün gece 7 saat uyudum', want: '7 ساعة'),
   ]) {
     testWidgets('${c.lang}: "${c.text}" shows ${c.want}', (t) async {
       await t.runAsync(() => save(c.text));
@@ -92,6 +92,25 @@ void main() {
       expect(all, contains(c.want));
     });
   }
+
+  testWidgets('sleep kept in minutes reads as hours and minutes', (t) async {
+    await t.runAsync(() async {
+      final r = await save('dün gece 7 saat uyudum');
+      final fix = await history().correct(
+        r,
+        {'value': const Quantity(400 / 60, 'h')},
+        ownerRefNow: a,
+        actionId: 'act-1',
+        now: h.now,
+      );
+      expect(fix.status, HistoryStatus.applied, reason: '$fix');
+    });
+    await open(t, 'tr');
+    final all = shown(t);
+    noObjectText(all);
+    expect(all, contains('6 sa 40 dk'));
+    expect(all.contains('6,66'), isFalse, reason: all);
+  });
 
   testWidgets('a told value keeps all its digits (no rounding)', (t) async {
     await t.runAsync(() async {

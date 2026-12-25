@@ -30,6 +30,9 @@ void main() {
     'quantity-h': const Quantity(7.25, 'h'),
     'quantity-other': const Quantity(30, 'furlong'),
     'quantity-nan': const Quantity(double.nan, 'ml'),
+    'quantity-tiny': const Quantity(1e-7, 'h'),
+    'quantity-negative': const Quantity(-1, 'h'),
+    'quantity-minutes': const Quantity(400 / 60, 'h'),
     'day': '2026-12-23',
     'bad-day': '2026-13-45x',
     'time': '07:30',
@@ -72,6 +75,8 @@ void main() {
             'storyTaskState',
             'furlong',
             'NaN',
+            'e-7',
+            '666',
             '[a]',
             'true',
             '2026-13',
@@ -129,6 +134,19 @@ void main() {
     expect(e(q, const Quantity(1500, 'ml')), '1,500 ml water');
     expect(t(q, const Quantity(7.125, 'h')), '7,125 sa');
     expect(e(q, const Quantity(0.005, 'h')), '0.005 h');
+    expect(t(q, const Quantity(7.25, 'h')), '7 sa 15 dk');
+    expect(e(q, const Quantity(400 / 60, 'h')), '6 h 40 min');
+    expect(e(q, const Quantity(0.5, 'h')), '30 min');
+    expect(e(q, const Quantity(8, 'h')), '8 h');
+    expect(e(q, const Quantity(1e-7, 'h')), en.storyHistoryValueOther);
+    expect(e(q, const Quantity(-1, 'h')), en.storyHistoryValueOther);
+    expect(e(entity, 'entity:person:p2'), 'Deniz');
+    expect(e(entity, noEntityOption), isNull);
+    expect(e(entity, 'entity:person:zz'), en.storyHistoryValueOther);
+    expect(
+      e(const ChoiceSpec(['acc:1'], names: {'acc:1': 'Kumbara'}), 'acc:1'),
+      'Kumbara',
+    );
     expect(e(const DaySpec(), '2026-12-23'), 'Dec 23, 2026');
     expect(e(const TimeSpec(), '07:30'), '07:30');
     expect(

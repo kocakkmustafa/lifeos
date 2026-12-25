@@ -30,6 +30,12 @@ String? historyValueText(
       return switch (v) {
         EntityRef(:final label) when label.trim().isNotEmpty => label,
         NoEntity() => null,
+        // The option form of a candidate ('entity:<kind>:<id>').
+        String() => switch ((f.spec as EntitySpec).valueOf(v)) {
+          EntityRef(:final label) when label.trim().isNotEmpty => label,
+          NoEntity() => null,
+          _ => s.storyHistoryValueOther,
+        },
         _ => s.storyHistoryValueOther,
       };
     case MoneySpec():
@@ -54,10 +60,13 @@ String? historyValueText(
         DateTime(2000, 1, 1, hh, mm),
         v as String,
       );
-    case ChoiceSpec():
-      // An option is a key of the kind; its words come with the strip's
-      // words. Never the key itself.
-      return s.storyHistoryValueOther;
+    case ChoiceSpec(:final names):
+      // An option is a key of the kind: only a name the person gave the
+      // thing it stands for is shown, never the key itself.
+      final name = v is String ? names[v] : null;
+      return name != null && name.trim().isNotEmpty
+          ? name
+          : s.storyHistoryValueOther;
   }
 }
 
@@ -89,14 +98,32 @@ String _money(Money m, String locale) {
   }
 }
 
-/// The units a story record keeps: water in millilitres, sleep in hours.
-/// Another unit has no words here yet: a plain sentence.
+/// The units a story record keeps: water in millilitres, sleep in hours
+/// (kept as minutes: whole minutes read as hours and minutes, so 400 minutes
+/// is "6 h 40 min", never an endless decimal). Another unit has no words
+/// here yet: a plain sentence.
 String _quantity(Quantity q, AppLocalizations s, String locale) {
-  if (!q.value.isFinite) return s.storyHistoryValueOther;
-  final n = lifeExact(q.value, locale: locale);
-  return switch (q.unit) {
-    'ml' => s.aiSummaryWater(n),
-    'h' => s.weeklyValueHours(n),
-    _ => s.storyHistoryValueOther,
-  };
+  final v = q.value;
+  if (!v.isFinite || v < 0) return s.storyHistoryValueOther;
+  // lifeExact gives every digit; a number it can only write in exponent
+  // form is not shown as such.
+  final n = lifeExact(v, locale: locale);
+  if (n.contains('e')) return s.storyHistoryValueOther;
+  switch (q.unit) {
+    case 'ml':
+      return s.aiSummaryWater(n);
+    case 'h':
+      final minutes = v * 60;
+      final whole = minutes.roundToDouble();
+      // Only the noise of the minutes-to-hours division is taken away.
+      if ((minutes - whole).abs() > 1e-9) return s.stripUnitHours(n);
+      final hh = whole ~/ 60, mm = (whole % 60).toInt();
+      final h = lifeExact(hh, locale: locale);
+      final m = lifeExact(mm, locale: locale);
+      if (mm == 0) return s.stripUnitHours(h);
+      if (hh == 0) return s.stripUnitMinutes(m);
+      return '${s.stripUnitHours(h)} ${s.stripUnitMinutes(m)}';
+    default:
+      return s.storyHistoryValueOther;
+  }
 }

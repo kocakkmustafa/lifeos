@@ -2,8 +2,13 @@
 // chat, a correction or deletion in the history and an undo, the day entries
 // Today shows are read again, over the REAL start of the write gate (measure
 // port, history readers) and the REAL Today providers. Invented values only.
+import 'package:flutter/material.dart' show DateUtils;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lifeos/application/providers/clock_provider.dart';
+import 'package:lifeos/domain/core/clock.dart';
+import 'package:lifeos/features/health/providers/health_detail_providers.dart';
+import 'package:lifeos/features/today/domain/providers/today_viewmodels_provider.dart';
 import 'package:lifeos/application/story/kinds/measure_kind.dart';
 import 'package:lifeos/application/story/story_history.dart';
 import 'package:lifeos/application/story/story_kinds.dart';
@@ -27,7 +32,10 @@ void main() {
   setUp(() async {
     await h.setUp();
     kinds = StoryKinds.forTest([MeasureKind()]);
-    c = ProviderContainer();
+    // The day of the records, passed in: never the real clock.
+    c = ProviderContainer(
+      overrides: [clockProvider.overrideWithValue(FixedClock(h.now))],
+    );
   });
   tearDown(() async {
     c.dispose();
@@ -76,9 +84,25 @@ void main() {
       // What the Today tile shows (the day's total of its kind).
       final tileSub = c.listen(healthAggregatesProvider(t.day), (_, _) {});
       addTearDown(tileSub.close);
+      // The water row of Today and the sleep figure of the health hub read
+      // their own providers: both are checked as well.
+      final rowSub = c.listen(hydrationFrontVMProvider(t.day), (_, _) {});
+      addTearDown(rowSub.close);
+      final pillSub = c.listen(sleepEntriesProvider, (_, _) {});
+      addTearDown(pillSub.close);
       double tile() {
         final g = c.read(healthAggregatesProvider(t.day));
-        return t.name == 'water' ? g.hydrationMl.toDouble() : g.sleepTstMinutes;
+        if (t.name == 'water') {
+          final row = c.read(hydrationFrontVMProvider(t.day));
+          expect(row.totalMl.toDouble(), g.hydrationMl.toDouble());
+          return g.hydrationMl.toDouble();
+        }
+        final pill = [
+          for (final e in c.read(sleepEntriesProvider))
+            if (DateUtils.isSameDay(e.date, t.day)) e.value,
+        ].fold<double>(0, (a, b) => a + b);
+        expect(pill, g.sleepTstMinutes);
+        return g.sleepTstMinutes;
       }
 
       final item = h.items(kinds, t.text).single;
