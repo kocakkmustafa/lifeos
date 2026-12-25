@@ -966,7 +966,12 @@ class _OnboardingV2State extends ConsumerState<OnboardingV2Screen> {
         child: _primaryButton(l10n.onb2Start, () => _complete()),
       ),
     );
-    if (phase == EntitlementCheckPhase.checking) {
+    // The storage may still hold the account before: nothing of it is shown.
+    ref.watch(appRefreshProvider);
+    final tier = ref.watch(premiumServiceProvider).currentTier;
+    final hasRight = tier == PremiumTier.plus || tier == PremiumTier.pro;
+    if (check.storageMoving ||
+        (!hasRight && phase == EntitlementCheckPhase.checking)) {
       return _frame(
         stepLabel: '7 / 7',
         children: [
@@ -984,9 +989,7 @@ class _OnboardingV2State extends ConsumerState<OnboardingV2Screen> {
     }
     // L2-181: whoever already has a right sees no offer, decided by the local
     // entitlement as on the purchase screen (L2-180), never by the store.
-    ref.watch(appRefreshProvider);
-    final tier = ref.watch(premiumServiceProvider).currentTier;
-    if (tier == PremiumTier.plus || tier == PremiumTier.pro) {
+    if (hasRight) {
       return _frame(
         stepLabel: '7 / 7',
         children: [

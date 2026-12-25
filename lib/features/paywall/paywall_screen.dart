@@ -340,11 +340,13 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
     // L2-181: while the server's answer for an account just signed in is
     // open, neither a right nor an offer is shown (the storage may still be
     // the account before).
+    if (_signInCheck.storageMoving) return _checkingContent(l10n);
+    // A right this phone knows for this account is shown at once.
+    if (_isSubscribed()) return _subscribedContent(l10n);
     final check = _signInCheck.current;
     if (check == EntitlementCheckPhase.checking) {
       return _checkingContent(l10n);
     }
-    if (_isSubscribed()) return _subscribedContent(l10n);
     // The answer could not be read: a right this phone knows stayed above;
     // nothing is offered to someone who may hold one already.
     if (check == EntitlementCheckPhase.failed) {
@@ -617,9 +619,8 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
     _closeButton(l10n),
   ];
 
-  Widget _closeButton(AppLocalizations l10n) => SizedBox(
-    width: double.infinity,
-    height: 48,
+  Widget _closeButton(AppLocalizations l10n) => ConstrainedBox(
+    constraints: const BoxConstraints(minWidth: double.infinity, minHeight: 48),
     child: OutlinedButton(
       onPressed: () => Navigator.of(context).maybePop(),
       style: OutlinedButton.styleFrom(

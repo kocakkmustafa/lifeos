@@ -99,6 +99,18 @@ class _Held extends PremiumService {
   Future<bool> readAfterSignIn() => answer;
 }
 
+/// A server read that answers at once and counts.
+class _Counted extends PremiumService {
+  const _Counted(this.onRead);
+  final int Function() onRead;
+
+  @override
+  Future<bool> readAfterSignIn() async {
+    onRead();
+    return true;
+  }
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   late Directory storage;
@@ -151,6 +163,17 @@ void main() {
 
   Future<void> settle(WidgetTester tester) async {
     await tester.runAsync(() => pumpEventQueue());
+    await tester.pump();
+  }
+
+  /// The SDK works on the real event loop; under load it takes more turns.
+  Future<void> until(WidgetTester tester, bool Function() done) async {
+    await tester.runAsync(() async {
+      final end = DateTime.now().add(const Duration(seconds: 30));
+      while (!done() && DateTime.now().isBefore(end)) {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+      }
+    });
     await tester.pump();
   }
 
@@ -226,7 +249,7 @@ void main() {
           expectOffer(tester);
 
           await tester.runAsync(() => fixture.authAs('user-b'));
-          await settle(tester);
+          await until(tester, () => server.asked.isNotEmpty);
           expect(server.asked, ['user-b']);
           expect(
             find.byKey(const ValueKey('paywall-checking-account')),
@@ -237,7 +260,10 @@ void main() {
           expect(tester.takeException(), isNull);
 
           server.held['user-b']!.complete();
-          await settle(tester);
+          await until(
+            tester,
+            () => check.current == EntitlementCheckPhase.settled,
+          );
           expectNoOffer(tester);
           expect(
             find.byKey(const ValueKey('paywall-checking-account')),
@@ -534,6 +560,34 @@ void main() {
     } finally {
       await finish(tester);
     }
+  });
+
+  test('a network the start keeps closed fails the check, which runs again '
+      'by itself when the network opens', () async {
+    final events = StreamController<AuthUser?>();
+    final gate = Completer<void>();
+    var reads = 0;
+    final late = EntitlementSignInCheck(
+      premium: _Counted(() => ++reads),
+      networkReady: () => gate.future,
+      networkWait: const Duration(milliseconds: 50),
+    )..listen(events.stream);
+    addTearDown(() async {
+      late.dispose();
+      await events.close();
+      ScopeService.setCurrentUserId(null);
+    });
+    ScopeService.setCurrentUserId('user-a');
+    events.add(const AuthUser(id: 'user-a', email: 'a@example.test'));
+    await pumpEventQueue();
+    expect(late.current, EntitlementCheckPhase.checking);
+    await Future<void>.delayed(const Duration(milliseconds: 120));
+    expect(late.current, EntitlementCheckPhase.failed);
+    expect(reads, 0);
+    gate.complete();
+    await pumpEventQueue();
+    expect(reads, 1);
+    expect(late.current, EntitlementCheckPhase.settled);
   });
 
   test('the app starts the check with its own auth stream', () {

@@ -474,6 +474,30 @@ void main() {
       expect(find.text(l.onb2Start).hitTestable(), findsOneWidget);
     });
 
+    testWidgets('a right this phone knows for the account just signed in '
+        'is shown while its answer is open', (tester) async {
+      final events = StreamController<AuthUser?>();
+      final read = Completer<bool>();
+      final check = EntitlementSignInCheck(
+        premium: _Held(read.future),
+        networkReady: () async {},
+      )..listen(events.stream);
+      addTearDown(() async {
+        if (!read.isCompleted) read.complete(true);
+        check.dispose();
+        await events.close();
+        ScopeService.setCurrentUserId(null);
+      });
+      ScopeService.setCurrentUserId('user-b');
+      events.add(const AuthUser(id: 'user-b', email: 'b@example.test'));
+      await tester.pump();
+      expect(check.current, EntitlementCheckPhase.checking);
+      final l = await lastStep(tester, PremiumTier.pro, check: check);
+      expect(find.byKey(const ValueKey('onb2-has-right')), findsOne);
+      expect(find.byKey(const ValueKey('onb2-checking-account')), findsNothing);
+      expect(find.text(l.onb2TryPro), findsNothing);
+    });
+
     testWidgets('while the account is checked, not even a right of the '
         'storage is shown', (tester) async {
       final events = StreamController<AuthUser?>();

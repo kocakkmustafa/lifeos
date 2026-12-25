@@ -31,18 +31,24 @@ enum EntitlementCheckPhase {
 /// nothing. An answer is applied only to the account that asked for it: a
 /// later sign-in or a sign-out drops it. Signing out forgets every open state.
 ///
-/// No timer is held: the read waits for the app to move its storage to the
-/// account and for the start to open the network, each as long as it takes;
-/// the read itself has its own limit (PremiumService). A newer account change
-/// ends the wait of the older one.
+/// The read waits for the app to move its storage to the account (the move
+/// has its own limit) and for the start to open the network, at most
+/// [networkWait]; then the check fails and runs again by itself once the
+/// network opens. The read itself has its own limit (PremiumService). A newer
+/// account change ends the waits of the older one; dispose ends every wait.
 class EntitlementSignInCheck extends ChangeNotifier {
   EntitlementSignInCheck({
     this._premium = const PremiumService(),
     Future<void> Function()? networkReady,
+    this.networkWait = const Duration(seconds: 20),
   }) : _networkReady = networkReady ?? (() => StartNetworkGate.opened);
 
   final PremiumService _premium;
   final Future<void> Function() _networkReady;
+
+  /// How long the start may keep the network closed before the check fails.
+  final Duration networkWait;
+  Timer? _networkTimer;
 
   StreamSubscription<AuthUser?>? _sub;
   bool _listening = false;
@@ -60,11 +66,15 @@ class EntitlementSignInCheck extends ChangeNotifier {
   /// The state for the person using the app now. Between an account change
   /// and the moment the app has moved its storage to it, the storage still
   /// holds the account before: neither its right nor an offer is shown then.
-  EntitlementCheckPhase get current {
-    final storage = ScopeService.currentUserId();
-    if (_listening && _seen != storage) return EntitlementCheckPhase.checking;
-    return phaseFor(storage);
-  }
+  EntitlementCheckPhase get current =>
+      storageMoving ? EntitlementCheckPhase.checking : phaseFor(_storage);
+
+  /// The app has not yet moved its storage to the account last signed in
+  /// (or to the guest after a sign-out). What the storage holds belongs to
+  /// the account before: not even its right is shown.
+  bool get storageMoving => _listening && _seen != _storage;
+
+  static String? get _storage => ScopeService.currentUserId();
 
   /// Starts listening. [initialUserId] is the account the app started with:
   /// its session was restored, nobody signed in, and its entitlement is the
@@ -73,12 +83,17 @@ class EntitlementSignInCheck extends ChangeNotifier {
     if (_listening || _disposed) return;
     _listening = true;
     _seen = initialUserId;
+    ScopeService.changes.addListener(_onStorage);
     _sub = authEvents.listen(
       (user) => _onAccount(user?.id),
       // An auth error (an ended session) is told by the app; the account
       // change itself arrives as its own event.
       onError: (Object _) {},
     );
+  }
+
+  void _onStorage() {
+    if (!_disposed) notifyListeners();
   }
 
   /// Asks again for the account signed in now (the person tapped retry).
@@ -93,6 +108,8 @@ class EntitlementSignInCheck extends ChangeNotifier {
     final waiter = _scopeWaiter;
     if (waiter != null && !waiter.isCompleted) waiter.complete(false);
     _scopeWaiter = null;
+    _networkTimer?.cancel();
+    _networkTimer = null;
     return ++_turn;
   }
 
@@ -116,11 +133,11 @@ class EntitlementSignInCheck extends ChangeNotifier {
     notifyListeners();
     var answered = false;
     try {
-      if (await _scopeIs(userId, turn) && turn == _turn) {
-        await _networkReady();
-        if (turn == _turn) {
-          answered = await _premium.readAfterSignIn();
-        }
+      if (await _scopeIs(userId, turn) &&
+          turn == _turn &&
+          await _networkOpen(userId, turn) &&
+          turn == _turn) {
+        answered = await _premium.readAfterSignIn();
       }
     } catch (_) {
       answered = false;
@@ -133,6 +150,33 @@ class EntitlementSignInCheck extends ChangeNotifier {
       _phases[userId] = EntitlementCheckPhase.failed;
     }
     notifyListeners();
+  }
+
+  /// True once the start has opened the network. After [networkWait] it is
+  /// false, and the check runs again by itself when the network opens.
+  Future<bool> _networkOpen(String userId, int turn) {
+    final open = Completer<bool>();
+    final timer = Timer(networkWait, () {
+      if (!open.isCompleted) open.complete(false);
+    });
+    _networkTimer = timer;
+    unawaited(
+      _networkReady().then(
+        (_) {
+          if (!open.isCompleted) {
+            _networkTimer?.cancel();
+            open.complete(true);
+          } else if (!_disposed && turn == _turn && _seen == userId) {
+            // It opened after the check had given up: ask now.
+            unawaited(_check(userId, _nextTurn()));
+          }
+        },
+        onError: (Object _) {
+          if (!open.isCompleted) open.complete(false);
+        },
+      ),
+    );
+    return open.future;
   }
 
   /// The app moves its storage to the account a moment after the event (an
@@ -161,6 +205,7 @@ class EntitlementSignInCheck extends ChangeNotifier {
   void dispose() {
     _disposed = true;
     _nextTurn();
+    if (_listening) ScopeService.changes.removeListener(_onStorage);
     unawaited(_sub?.cancel());
     _sub = null;
     super.dispose();
