@@ -147,6 +147,9 @@ class _ChatPageState extends ConsumerState<ChatPage> {
       ? (_ChatPending._newStrip()..addListener(_onStripChange))
       : null;
 
+  /// Running limits of the stored-currency waits (cancelled on dispose).
+  final _currencyWaits = <Timer>{};
+
   /// Desk 19 C: the strip items seen saved or undone (`id:state`).
   final _stripWrote = <String>{};
 
@@ -265,6 +268,9 @@ class _ChatPageState extends ConsumerState<ChatPage> {
 
   @override
   void dispose() {
+    for (final t in _currencyWaits) {
+      t.cancel();
+    }
     chatPageOpenCount.value--;
     BackupLifecycle.changes.removeListener(_ownerChanged);
     final v = _voice;

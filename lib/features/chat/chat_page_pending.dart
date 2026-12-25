@@ -57,10 +57,33 @@ extension _ChatPending on _ChatPageState {
   /// (device desk 19). Unreadable storage: unknown, so money asks.
   Future<({String? code, bool chosen})> _storyCurrency() async {
     try {
-      final chosen = await ref
+      // Own timer, cancelled with the page: a store that never answers
+      // leaves no timer behind a closed chat.
+      final answer = Completer<String?>();
+      late final Timer limit;
+      limit = Timer(_currencyLimit, () {
+        _currencyWaits.remove(limit);
+        if (!answer.isCompleted) {
+          answer.completeError(TimeoutException('stored currency'));
+        }
+      });
+      _currencyWaits.add(limit);
+      ref
           .read(financePlanningRepoProvider)
           .profileCurrency()
-          .timeout(_currencyLimit);
+          .then(
+            (v) {
+              limit.cancel();
+              _currencyWaits.remove(limit);
+              if (!answer.isCompleted) answer.complete(v);
+            },
+            onError: (Object e) {
+              limit.cancel();
+              _currencyWaits.remove(limit);
+              if (!answer.isCompleted) answer.completeError(e);
+            },
+          );
+      final chosen = await answer.future;
       // The default of [currencyCodeProvider] and of the write port.
       return (code: chosen ?? 'USD', chosen: chosen != null);
     } on Object {
