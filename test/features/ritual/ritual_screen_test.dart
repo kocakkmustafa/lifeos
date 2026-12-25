@@ -3,7 +3,10 @@
 // gate (StoryBindingHarness), the real confirm strip and the real ledger in
 // the encrypted personal meta box. The clock is passed in: no test compares
 // a fixed day with the real clock. Invented values only.
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:hive_ce/hive.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -13,6 +16,7 @@ import 'package:lifeos/application/story/kinds/expense_kind.dart';
 import 'package:lifeos/application/story/story_kinds.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/data/story/story_origin_memory.dart';
 import 'package:lifeos/domain/story/story_totals.dart';
 import 'package:lifeos/features/assets/providers/assets_providers.dart';
 import 'package:lifeos/features/chat/chat_entry.dart';
@@ -53,6 +57,7 @@ void main() {
     await HiveService.writeMedicalDisclaimerAccepted(true);
     await HiveService.writeOnboardingCompleted(true);
     PersonalMetaRitualLedger.debugReset();
+    PersonalMetaOriginStore.debugReset();
     debugRitualOn = true;
     debugChatEntries = [];
   });
@@ -66,15 +71,42 @@ void main() {
 
   /// A test on the real app: the tree and the providers end inside the
   /// test, so the due slot's timer does not outlive it.
+  _App? current;
   void ritualTest(String name, Future<_App> Function(WidgetTester t) body) {
     testWidgets(name, (t) async {
-      final app = await body(t);
-      await t.pumpWidget(const SizedBox());
-      app.container.dispose();
-      app.router.dispose();
-      await settle(t);
+      current = null;
+      try {
+        await body(t);
+      } finally {
+        // Also after a failed expectation: a timer or listener left alive
+        // would hold the database open past the harness's tear-down.
+        final app = current;
+        current = null;
+        if (app != null) {
+          await t.pumpWidget(const SizedBox());
+          app.container.dispose();
+          app.router.dispose();
+          await settle(t);
+          // A box write begun on the test's fake clock ends only while it
+          // is pumped: the boxes are closed here, so the harness's own
+          // close finds nothing left to wait for.
+          var closed = false;
+          unawaited(Hive.close().then((_) => closed = true));
+          for (var i = 0; i < 1000 && !closed; i++) {
+            await t.runAsync(
+              () => Future<void>.delayed(const Duration(milliseconds: 10)),
+            );
+            await t.pump(const Duration(milliseconds: 50));
+          }
+          expect(closed, isTrue, reason: 'the boxes closed');
+        }
+      }
     });
   }
+
+  /// A read of the database or the box outside the fake clock of the test.
+  Future<T> real<T>(WidgetTester t, Future<T> Function() read) async =>
+      (await t.runAsync(read)) as T;
 
   Future<int> journalRows() async =>
       (await h.db.select(h.db.writeJournals).get()).length;
@@ -93,12 +125,13 @@ void main() {
         ritualAreasProvider.overrideWith((ref) async => inUse),
         ritualHealthAllowedProvider.overrideWithValue((_) => healthAllowed),
         ritualStripProvider.overrideWithValue(
-          (owner) => buildStoryStrip(
+          (owner, clock) => buildStoryStrip(
             activeOwner: owner,
             kinds: StoryKinds.forTest([ExpenseKind()]),
             isUndone: (j) async => (await h.db.select(h.db.writeJournals).get())
                 .any((r) => r.undoOf == j && r.status == 'applied'),
             askFirst: (_) async => true,
+            clock: clock,
           ),
         ),
         currencyCodeProvider.overrideWith((ref) async => 'USD'),
@@ -129,9 +162,10 @@ void main() {
         ),
       ),
     );
+    final app = current = _App(container, router);
     router.go('/today');
     await settle(t);
-    return _App(container, router);
+    return app;
   }
 
   final card = find.byKey(const ValueKey('ritual-today-card'));
@@ -154,9 +188,19 @@ void main() {
         (w.key! as ValueKey<String>).value.startsWith('strip-save-'),
   );
 
+  /// Settles until the ritual screen has read its ledger (no spinner).
+  Future<void> loaded(WidgetTester t) async {
+    final spinner = find.byType(CircularProgressIndicator);
+    for (var i = 0; i < 40 && spinner.evaluate().isNotEmpty; i++) {
+      await settle(t);
+    }
+    expect(spinner, findsNothing, reason: 'the ritual screen loaded');
+  }
+
   /// Opens the ritual from the Today card, through the one action.
   Future<void> openFromCard(WidgetTester t, _App app) async {
     await tap(t, card);
+    await loaded(t);
     expect(debugChatEntries!.last.origin, ChatEntryOrigin.ritual);
     expect(app.top, startsWith('/ritual/'));
   }
@@ -186,7 +230,10 @@ void main() {
     await openFromCard(t, app);
     expect(app.top, '/ritual/morning');
     expect(
-      await ledger.status(_a, DateTime(2026, 12, 24), RitualSlot.morning),
+      await real(
+        t,
+        () => ledger.status(_a, DateTime(2026, 12, 24), RitualSlot.morning),
+      ),
       RitualDayStatus.started,
     );
 
@@ -198,20 +245,29 @@ void main() {
       findsOneWidget,
     );
     expect(saveButton(), findsOneWidget);
-    expect(await journalRows(), 0, reason: 'nothing written before a choose');
+    expect(
+      await real(t, journalRows),
+      0,
+      reason: 'nothing written before a choose',
+    );
     await tap(t, saveButton());
-    expect(await journalRows(), 1);
+    expect(await real(t, journalRows), 1);
     final port = ExpenseMovementPorts.current!;
-    expect(await port.spend(_a, '2026-12-24', TotalPeriod.day), {'USD': 25000});
+    expect(await real(t, () => port.spend(_a, '2026-12-24', TotalPeriod.day)), {
+      'USD': 25000,
+    });
 
     await tap(t, find.byKey(const ValueKey('ritual-skip')));
     expect(find.byKey(const ValueKey('ritual-done')), findsOneWidget);
-    expect(await journalRows(), 1, reason: 'a skip writes nothing');
+    expect(await real(t, journalRows), 1, reason: 'a skip writes nothing');
     expect(
-      await ledger.status(_a, DateTime(2026, 12, 24), RitualSlot.morning),
+      await real(
+        t,
+        () => ledger.status(_a, DateTime(2026, 12, 24), RitualSlot.morning),
+      ),
       RitualDayStatus.finished,
     );
-    expect(await ledger.answered(_a, DateTime(2026, 12, 24)), {
+    expect(await real(t, () => ledger.answered(_a, DateTime(2026, 12, 24))), {
       RitualQuestion.spend,
       RitualQuestion.intention,
     });
@@ -250,13 +306,16 @@ void main() {
     await tap(t, find.byKey(const ValueKey('ritual-skip')));
     await tap(t, find.byKey(const ValueKey('ritual-not-today')));
     expect(find.byKey(const ValueKey('ritual-skipped')), findsOneWidget);
-    expect(await journalRows(), 0);
+    expect(await real(t, journalRows), 0);
     expect(
-      await ledger.status(_a, DateTime(2026, 12, 24), RitualSlot.evening),
+      await real(
+        t,
+        () => ledger.status(_a, DateTime(2026, 12, 24), RitualSlot.evening),
+      ),
       RitualDayStatus.skipped,
     );
     // Only the skipped question counts as asked; nothing counts the skip.
-    expect(await ledger.answered(_a, DateTime(2026, 12, 24)), {
+    expect(await real(t, () => ledger.answered(_a, DateTime(2026, 12, 24))), {
       RitualQuestion.spend,
     });
 
@@ -273,6 +332,7 @@ void main() {
     // Even the route itself asks nothing more this date.
     app.router.go('/ritual/evening');
     await settle(t);
+    await loaded(t);
     expect(find.byKey(const ValueKey('ritual-settled')), findsOneWidget);
     expect(input, findsNothing);
     // The next morning is a new date.
@@ -296,12 +356,20 @@ void main() {
     expect(find.byKey(const ValueKey('ritual-day-note')), findsOneWidget);
     await tap(t, saveButton());
     final port = ExpenseMovementPorts.current!;
-    expect(await port.spend(_a, '2026-12-24', TotalPeriod.day), {'USD': 25000});
-    expect(await port.spend(_a, '2026-12-25', TotalPeriod.day), isEmpty);
-    expect(await ledger.answered(_a, DateTime(2026, 12, 24)), {
+    expect(await real(t, () => port.spend(_a, '2026-12-24', TotalPeriod.day)), {
+      'USD': 25000,
+    });
+    expect(
+      await real(t, () => port.spend(_a, '2026-12-25', TotalPeriod.day)),
+      isEmpty,
+    );
+    expect(await real(t, () => ledger.answered(_a, DateTime(2026, 12, 24))), {
       RitualQuestion.spend,
     });
-    expect(await ledger.answered(_a, DateTime(2026, 12, 25)), isEmpty);
+    expect(
+      await real(t, () => ledger.answered(_a, DateTime(2026, 12, 25))),
+      isEmpty,
+    );
     return app;
   });
 
@@ -317,14 +385,19 @@ void main() {
     await answer(t, _spent);
     await tap(t, saveButton());
     final port = ExpenseMovementPorts.current!;
-    expect(await port.spend(_a, '2026-12-25', TotalPeriod.day), {'USD': 25000});
-    expect(await port.spend(_a, '2026-12-24', TotalPeriod.day), isEmpty);
+    expect(await real(t, () => port.spend(_a, '2026-12-25', TotalPeriod.day)), {
+      'USD': 25000,
+    });
+    expect(
+      await real(t, () => port.spend(_a, '2026-12-24', TotalPeriod.day)),
+      isEmpty,
+    );
 
     now = DateTime(2026, 12, 25, 10, 31);
     await answer(t, 'bugün kitap okumak');
     expect(find.byKey(const ValueKey('ritual-ended')), findsOneWidget);
-    expect(await journalRows(), 1);
-    expect(await ledger.answered(_a, DateTime(2026, 12, 25)), {
+    expect(await real(t, journalRows), 1);
+    expect(await real(t, () => ledger.answered(_a, DateTime(2026, 12, 25))), {
       RitualQuestion.spend,
     });
     return app;
@@ -349,9 +422,12 @@ void main() {
     await answer(t, _spent);
     expect(find.byKey(const ValueKey('ritual-other-owner')), findsOneWidget);
     expect(saveButton(), findsNothing);
-    expect(await journalRows(), 0);
+    expect(await real(t, journalRows), 0);
     expect(
-      await ledger.answered('acct:user-b', DateTime(2026, 12, 24)),
+      await real(
+        t,
+        () => ledger.answered('acct:user-b', DateTime(2026, 12, 24)),
+      ),
       isEmpty,
     );
     return app;
@@ -363,13 +439,14 @@ void main() {
     final app = await pump(t);
     await tap(t, find.byKey(const ValueKey('ritual-card-off')));
     expect(card, findsNothing);
-    expect(await ledger.isOff(_a), isTrue);
+    expect(await real(t, () => ledger.isOff(_a)), isTrue);
     app.router.go('/ritual/morning');
     await settle(t);
+    await loaded(t);
     expect(find.byKey(const ValueKey('ritual-off')), findsOneWidget);
     expect(input, findsNothing);
     await tap(t, find.byKey(const ValueKey('ritual-switch')));
-    expect(await ledger.isOff(_a), isFalse);
+    expect(await real(t, () => ledger.isOff(_a)), isFalse);
     expect(input, findsOneWidget);
     app.router.go('/today');
     await reread(t, app);

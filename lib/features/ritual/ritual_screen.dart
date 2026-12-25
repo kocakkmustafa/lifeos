@@ -24,12 +24,15 @@ import 'package:lifeos/shared/design/life_kit.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 import 'package:lifeos/shared/widgets/ai_safety.dart';
 
-/// Makes the confirm strip of one ritual; tests pass a strip with the kinds
-/// and the commit of the real gate.
+/// Makes the confirm strip of one ritual on the ritual's own clock (an
+/// answer after midnight is read and written on the ritual's day); tests
+/// pass a strip with the kinds and the commit of the real gate.
 final ritualStripProvider =
-    Provider<ConfirmStrip Function(String Function() owner)>(
+    Provider<
+      ConfirmStrip Function(String Function() owner, DateTime Function() clock)
+    >(
       (_) =>
-          (owner) => buildStoryStrip(activeOwner: owner),
+          (owner, clock) => buildStoryStrip(activeOwner: owner, clock: clock),
     );
 
 enum _Phase { loading, asking, done, settled, skipped, off, ended, otherOwner }
@@ -59,6 +62,14 @@ class _RitualScreenState extends ConsumerState<RitualScreen> {
 
   DateTime get _day => ritualDay(_openedAt);
 
+  /// The strip's moment: now on the ritual's date, else the opening (the
+  /// same as an answer's), so a proposal of the ritual day is not taken for
+  /// one processed on another day.
+  DateTime _stripNow() {
+    final now = _clock();
+    return ritualAnswerMoment(_openedAt, now) ?? now;
+  }
+
   @override
   void initState() {
     super.initState();
@@ -67,7 +78,7 @@ class _RitualScreenState extends ConsumerState<RitualScreen> {
     _ledger = ref.read(ritualLedgerProvider);
     _owner = _ownerNow();
     _openedAt = _clock();
-    _strip = ref.read(ritualStripProvider)(_ownerNow);
+    _strip = ref.read(ritualStripProvider)(_ownerNow, _stripNow);
     unawaited(_load());
   }
 
@@ -145,6 +156,20 @@ class _RitualScreenState extends ConsumerState<RitualScreen> {
     }
   }
 
+  /// The profile currency, awaited: nobody else on this screen holds the
+  /// provider, so a plain read would be loading (null) and every amount
+  /// would count as another currency, never savable. Null when unreadable.
+  Future<String?> _profileCurrency() async {
+    final sub = ref.listenManual(currencyCodeProvider.future, (_, _) {});
+    try {
+      return await sub.read();
+    } on Object {
+      return null;
+    } finally {
+      sub.close();
+    }
+  }
+
   /// False when the ritual may take nothing now: another owner signed in,
   /// or open too long. Says which.
   DateTime? _answerMoment() {
@@ -180,10 +205,11 @@ class _RitualScreenState extends ConsumerState<RitualScreen> {
     }
     final q = _questions[_index];
     final language = Localizations.localeOf(context).languageCode;
-    final currency = ref.read(currencyCodeProvider).asData?.value;
     setState(() => _busy = true);
     String? rest;
     try {
+      final currency = await _profileCurrency();
+      if (!mounted) return;
       final hook = confirmStripHook(
         strip: _strip,
         ownerRefNow: _ownerNow,

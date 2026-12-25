@@ -77,13 +77,16 @@ class RitualTodayCard extends ConsumerWidget {
   Future<void> _turnOff(BuildContext context, WidgetRef ref) async {
     final l10n = AppLocalizations.of(context)!;
     final messenger = ScaffoldMessenger.maybeOf(context);
+    // Said on the next frame: the write makes Today build again, and its
+    // scaffold is back with the messenger only then.
+    void say(String text) => WidgetsBinding.instance.addPostFrameCallback(
+      (_) => messenger?.showSnackBar(SnackBar(content: Text(text))),
+    );
     try {
       await setRitualOff(ref, true);
-      messenger?.showSnackBar(SnackBar(content: Text(l10n.ritualOffSaid)));
+      say(l10n.ritualOffSaid);
     } on Object {
-      messenger?.showSnackBar(
-        SnackBar(content: Text(l10n.ritualChoiceNotKept)),
-      );
+      say(l10n.ritualChoiceNotKept);
     }
   }
 }
