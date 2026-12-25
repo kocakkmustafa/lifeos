@@ -295,8 +295,12 @@ class PersonKind implements StoryKind, KindPrepare {
     var t = part.text.trim().replaceAll(RegExp(r'\s+'), ' ');
     if (t.length > 140) t = '${t.substring(0, 140).trimRight()}…';
     for (final s in found) {
+      // A role takes its suffixes ("annemi", "annemle"), as suggestPeople
+      // reads it; a name stays a whole word.
       final m = RegExp(
-        '(?<![\\p{L}])${RegExp.escape(s.name)}(?![\\p{L}])',
+        s.isRole
+            ? '(?<![\\p{L}])${RegExp.escape(s.name)}'
+            : '(?<![\\p{L}])${RegExp.escape(s.name)}(?![\\p{L}])',
         caseSensitive: s.isRole ? false : true,
         unicode: true,
       ).firstMatch(part.text);

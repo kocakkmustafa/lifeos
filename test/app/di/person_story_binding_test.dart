@@ -368,6 +368,20 @@ void main() {
       );
     });
 
+    for (final said in [
+      'annemi aradım',
+      'annemle kahve içtim',
+      'Annemin doğum günü',
+    ]) {
+      test('a role with a suffix is offered: "$said"', () async {
+        final it = await item(said);
+        final p = it.proposal as PersonProposal;
+        expect(p.nameValue!.toLowerCase(), 'annem');
+        expect(p.isRole, isTrue);
+        expect(said.substring(p.span.start, p.span.end).toLowerCase(), 'annem');
+      });
+    }
+
     test('two quick picks of one card both keep their mention', () async {
       await putCard('c1', 'Ayşe', 'okuldan Ayşe');
       final port = PersonStoryPorts.current!;
