@@ -3,117 +3,117 @@
   "ar": {
    "arb-missing": 0,
    "arb-placeholder": 0,
-   "arb-plural": 6,
-   "arb-same-as-en": 303,
+   "arb-plural": 0,
+   "arb-same-as-en": 23,
    "arb-same-neutral": 14
   },
   "de": {
    "arb-missing": 0,
    "arb-placeholder": 0,
    "arb-plural": 0,
-   "arb-same-as-en": 414,
+   "arb-same-as-en": 159,
    "arb-same-neutral": 14
   },
   "es": {
    "arb-missing": 0,
    "arb-placeholder": 0,
    "arb-plural": 0,
-   "arb-same-as-en": 374,
+   "arb-same-as-en": 105,
    "arb-same-neutral": 14
   },
   "es_419": {
    "arb-missing": 0,
    "arb-placeholder": 0,
    "arb-plural": 0,
-   "arb-same-as-en": 374,
+   "arb-same-as-en": 105,
    "arb-same-neutral": 14
   },
   "fr": {
    "arb-missing": 0,
    "arb-placeholder": 0,
    "arb-plural": 0,
-   "arb-same-as-en": 444,
+   "arb-same-as-en": 201,
    "arb-same-neutral": 12
   },
   "hi": {
    "arb-missing": 0,
    "arb-placeholder": 0,
    "arb-plural": 0,
-   "arb-same-as-en": 322,
-   "arb-same-neutral": 14
+   "arb-same-as-en": 41,
+   "arb-same-neutral": 15
   },
   "id": {
    "arb-missing": 0,
    "arb-placeholder": 0,
    "arb-plural": 0,
-   "arb-same-as-en": 406,
-   "arb-same-neutral": 15
+   "arb-same-as-en": 135,
+   "arb-same-neutral": 16
   },
   "it": {
    "arb-missing": 0,
    "arb-placeholder": 0,
    "arb-plural": 0,
-   "arb-same-as-en": 392,
-   "arb-same-neutral": 15
+   "arb-same-as-en": 126,
+   "arb-same-neutral": 16
   },
   "ja": {
    "arb-missing": 0,
    "arb-placeholder": 0,
    "arb-plural": 0,
-   "arb-same-as-en": 313,
-   "arb-same-neutral": 12
+   "arb-same-as-en": 32,
+   "arb-same-neutral": 13
   },
   "ko": {
    "arb-missing": 0,
    "arb-placeholder": 0,
    "arb-plural": 0,
-   "arb-same-as-en": 315,
-   "arb-same-neutral": 13
+   "arb-same-as-en": 34,
+   "arb-same-neutral": 14
   },
   "pl": {
    "arb-missing": 0,
    "arb-placeholder": 0,
-   "arb-plural": 6,
-   "arb-same-as-en": 358,
-   "arb-same-neutral": 15
+   "arb-plural": 0,
+   "arb-same-as-en": 83,
+   "arb-same-neutral": 16
   },
   "pt": {
    "arb-missing": 0,
    "arb-placeholder": 0,
    "arb-plural": 0,
-   "arb-same-as-en": 372,
-   "arb-same-neutral": 14
+   "arb-same-as-en": 103,
+   "arb-same-neutral": 15
   },
   "pt_BR": {
    "arb-missing": 0,
    "arb-placeholder": 0,
    "arb-plural": 0,
-   "arb-same-as-en": 372,
-   "arb-same-neutral": 14
+   "arb-same-as-en": 103,
+   "arb-same-neutral": 15
   },
   "tr": {
    "arb-missing": 0,
    "arb-placeholder": 0,
    "arb-plural": 6,
-   "arb-same-as-en": 86,
+   "arb-same-as-en": 93,
    "arb-same-neutral": 11
   },
   "zh": {
    "arb-missing": 0,
    "arb-placeholder": 0,
    "arb-plural": 0,
-   "arb-same-as-en": 315,
-   "arb-same-neutral": 12
+   "arb-same-as-en": 35,
+   "arb-same-neutral": 13
   },
   "zh_Hans": {
    "arb-missing": 0,
    "arb-placeholder": 0,
    "arb-plural": 0,
-   "arb-same-as-en": 315,
-   "arb-same-neutral": 12
+   "arb-same-as-en": 35,
+   "arb-same-neutral": 13
   }
  },
- "arb_keys": 5298,
+ "arb_keys": 5498,
  "code-bilingual": {},
  "code-english-only-table": {
   "lib/features/templates/data/template_l10n.dart": 342
@@ -155,8 +155,8 @@
  "totals": {
   "arb-missing": 0,
   "arb-placeholder": 0,
-  "arb-plural": 18,
-  "arb-same-as-en": 5475,
+  "arb-plural": 6,
+  "arb-same-as-en": 1413,
   "code-bilingual": 0,
   "code-lang-branch": 8,
   "code-lang-table": 4,
