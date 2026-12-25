@@ -1,0 +1,208 @@
+-- L2-220a usage counts contract: a mark of the first month is kept only with the
+-- account's own current consent, goes at once when it is taken back, with the
+-- account and after 90 days; the report shows no number under 10. Synthetic rows
+-- on a disposable LOCAL database only; everything ends in ROLLBACK.
+\set ON_ERROR_STOP on
+begin;
+-- The helpers below live in pg_temp and are called under client roles. New
+-- functions are closed by default (20261223210000): open them for this
+-- transaction only.
+alter default privileges for role postgres grant execute on functions to public;
+
+insert into auth.users(id, email, created_at, is_anonymous) values
+  ('a2200000-0000-4000-8000-000000000001', 'count-a@example.test', now(), false),
+  ('a2200000-0000-4000-8000-000000000002', 'count-b@example.test', now(), false),
+  ('a2200000-0000-4000-8000-000000000003', null, now(), true);
+
+create function pg_temp.as_user(uid uuid) returns void language sql as $$
+  select set_config('request.jwt.claims', json_build_object('sub', uid, 'role', 'authenticated')::text, true);
+$$;
+create function pg_temp.decide(granted boolean, version text, ago interval) returns void language sql as $$
+  select public.consent_record(auth.uid(), jsonb_build_array(jsonb_build_object(
+    'purpose', 'usage_count', 'granted', granted, 'textVersion', version, 'scopeVersion', 1,
+    'scope', '[]'::jsonb, 'decidedAt', now() - ago)));
+$$;
+create function pg_temp.mark(event text, week date) returns text language sql as $$
+  select public.usage_mark(auth.uid(), event, week);
+$$;
+-- The error a call raises, or 'ok'.
+create function pg_temp.refused(account uuid, event text, week date) returns text language plpgsql as $$
+begin
+  perform public.usage_mark(account, event, week);
+  return 'ok';
+exception when others then return sqlerrm;
+end $$;
+-- Monday of this week, by the server's day (UTC).
+create function pg_temp.monday(weeks_back integer default 0) returns date language sql as $$
+  select (date_trunc('week', (now() at time zone 'UTC')::date) - weeks_back * interval '7 days')::date;
+$$;
+create function pg_temp.marks(uid uuid) returns bigint language sql as $$
+  select count(*) from ai_gateway_private.usage_marks where user_id = uid;
+$$;
+
+-- (a) Rights: only a signed-in account may send a mark; nobody reads the table or the report.
+do $$
+declare r text;
+begin
+  assert has_function_privilege('authenticated', 'public.usage_mark(uuid,text,date)', 'EXECUTE'), '(a) account';
+  foreach r in array array['anon', 'service_role'] loop
+    assert not has_function_privilege(r, 'public.usage_mark(uuid,text,date)', 'EXECUTE'), '(a) mark: ' || r;
+  end loop;
+  foreach r in array array['anon', 'authenticated', 'service_role'] loop
+    assert not has_table_privilege(r, 'ai_gateway_private.usage_marks', 'select,insert,update,delete'), '(a) table: ' || r;
+    assert not has_function_privilege(r, 'ai_gateway_private.usage_first_month(date)', 'EXECUTE'), '(a) report: ' || r;
+    assert not has_function_privilege(r, 'ai_gateway_private.usage_marks_follow_consent()', 'EXECUTE'), '(a) trigger: ' || r;
+  end loop;
+  -- Only the four marks, nothing besides the account, the week and the arrival.
+  assert (select array_agg(attname::text order by attnum) from pg_attribute
+           where attrelid = 'ai_gateway_private.usage_marks'::regclass and attnum > 0 and not attisdropped)
+         = array['user_id', 'event', 'cohort_week', 'recorded_at'], '(a) columns';
+end $$;
+
+-- (b) No consent, another purpose, an old text: nothing is kept.
+select pg_temp.as_user('a2200000-0000-4000-8000-000000000001');
+set local role authenticated;
+do $$ begin
+  assert pg_temp.mark('first_entry', pg_temp.monday()) = 'consent_required', '(b) without consent';
+  perform public.consent_record(auth.uid(), jsonb_build_array(jsonb_build_object(
+    'purpose', 'crash_report', 'granted', true, 'textVersion', 'crash-v1', 'scopeVersion', 1,
+    'scope', '[]'::jsonb, 'decidedAt', now() - interval '3 days')));
+  assert pg_temp.mark('first_entry', pg_temp.monday()) = 'consent_required', '(b) another purpose opened it';
+  perform pg_temp.decide(true, 'usage-v0', '2 days');
+  assert pg_temp.mark('first_entry', pg_temp.monday()) = 'consent_required', '(b) an older text opened it';
+end $$;
+reset role;
+do $$ begin
+  assert pg_temp.marks('a2200000-0000-4000-8000-000000000001') = 0, '(b) a refused mark left a row';
+end $$;
+
+-- (c) With consent: each mark once, in order, never before its day; only for the own account.
+select pg_temp.as_user('a2200000-0000-4000-8000-000000000001');
+set local role authenticated;
+do $$ begin
+  perform pg_temp.decide(true, 'usage-v1', '1 day');
+  assert pg_temp.mark('day_1', pg_temp.monday(1)) = 'no_first_entry', '(c) a return without a first entry';
+  assert pg_temp.mark('first_entry', pg_temp.monday(1)) = 'counted', '(c) first entry';
+  assert pg_temp.mark('first_entry', pg_temp.monday(1)) = 'counted', '(c) sent again';
+  assert pg_temp.mark('day_1', pg_temp.monday(1)) = 'counted', '(c) day 1';
+  assert pg_temp.mark('day_7', pg_temp.monday(2)) = 'no_first_entry', '(c) another week';
+  assert pg_temp.mark('day_30', pg_temp.monday(1)) = 'too_early', '(c) day 30 a week after';
+  assert pg_temp.refused('a2200000-0000-4000-8000-000000000002', 'day_7', pg_temp.monday(1)) = 'wrong_account',
+    '(c) another account';
+  assert pg_temp.refused(auth.uid(), 'day_2', pg_temp.monday(1)) = 'invalid_mark', '(c) unknown mark';
+  assert pg_temp.refused(auth.uid(), 'day_7', pg_temp.monday(1) + 1) = 'invalid_mark', '(c) not a Monday';
+  assert pg_temp.refused(auth.uid(), 'day_7', pg_temp.monday(11)) = 'invalid_mark', '(c) too old';
+  assert pg_temp.refused(auth.uid(), 'day_7', pg_temp.monday(-1)) = 'invalid_mark', '(c) a week ahead';
+  assert pg_temp.refused(auth.uid(), 'day_7', null) = 'invalid_mark', '(c) no week';
+end $$;
+-- A sign-in without an address (a guest) sends nothing.
+select pg_temp.as_user('a2200000-0000-4000-8000-000000000003');
+do $$ begin
+  assert pg_temp.refused('a2200000-0000-4000-8000-000000000003', 'first_entry', pg_temp.monday())
+    = 'not_authenticated', '(c) guest';
+end $$;
+reset role;
+do $$ begin
+  assert pg_temp.marks('a2200000-0000-4000-8000-000000000001') = 2, '(c) two marks';
+  assert (select count(*) from ai_gateway_private.usage_marks
+           where user_id = 'a2200000-0000-4000-8000-000000000001' and cohort_week = pg_temp.monday(1)) = 2,
+    '(c) the week of the first entry';
+end $$;
+
+-- (d) Taken back: the marks go in the same call, and nothing is kept afterwards. A grant of
+--     another account changes nothing for this one.
+select pg_temp.as_user('a2200000-0000-4000-8000-000000000002');
+set local role authenticated;
+do $$ begin
+  perform pg_temp.decide(true, 'usage-v1', '1 day');
+  assert pg_temp.mark('first_entry', pg_temp.monday()) = 'counted', '(d) b counted';
+end $$;
+select pg_temp.as_user('a2200000-0000-4000-8000-000000000001');
+do $$ begin
+  perform pg_temp.decide(false, 'usage-v1', '1 hour');
+end $$;
+reset role;
+do $$ begin
+  assert pg_temp.marks('a2200000-0000-4000-8000-000000000001') = 0, '(d) withdrawal kept marks';
+  assert pg_temp.marks('a2200000-0000-4000-8000-000000000002') = 1, '(d) another account lost its mark';
+end $$;
+select pg_temp.as_user('a2200000-0000-4000-8000-000000000001');
+set local role authenticated;
+do $$ begin
+  assert pg_temp.mark('first_entry', pg_temp.monday()) = 'consent_required', '(d) after the withdrawal';
+  -- A grant an old phone sends late does not undo the newer withdrawal.
+  perform pg_temp.decide(true, 'usage-v1', '2 hours');
+  assert pg_temp.mark('first_entry', pg_temp.monday()) = 'consent_required', '(d) late grant';
+end $$;
+reset role;
+
+-- (e) The account removed: its marks go with it.
+delete from auth.users where id = 'a2200000-0000-4000-8000-000000000002';
+do $$ begin
+  assert pg_temp.marks('a2200000-0000-4000-8000-000000000002') = 0, '(e) removal kept marks';
+end $$;
+
+-- (f) 90 days from arrival, removed by the hourly job, not a day before.
+insert into auth.users(id, email, created_at, is_anonymous) values
+  ('a2200000-0000-4000-8000-000000000004', 'count-d@example.test', now(), false);
+insert into ai_gateway_private.usage_marks(user_id, event, cohort_week, recorded_at) values
+  ('a2200000-0000-4000-8000-000000000004', 'first_entry', pg_temp.monday(14), now() - interval '90 days' + interval '1 day'),
+  ('a2200000-0000-4000-8000-000000000004', 'day_1', pg_temp.monday(14), now() - interval '90 days' - interval '1 minute');
+do $$
+declare got jsonb;
+begin
+  assert (select o.overdue from public.server_records_overdue(interval '0') o where o.kind = 'usage_marks') = 1,
+    '(f) overdue';
+  got := public.purge_expired_server_records();
+  assert (got ->> 'usage_marks')::int = 1, '(f) the job: ' || got::text;
+  assert (select array_agg(event) from ai_gateway_private.usage_marks
+           where user_id = 'a2200000-0000-4000-8000-000000000004') = array['first_entry'], '(f) the younger one stays';
+  assert (select o.overdue from public.server_records_overdue(interval '0') o where o.kind = 'usage_marks') = 0,
+    '(f) overdue after the job';
+end $$;
+delete from ai_gateway_private.usage_marks;
+
+-- (g) The report on invented data: three weeks.
+--   eight weeks back: 12 people, day 1 11, day 7 9 (under 10), day 30 10
+--   nine weeks back:  3 people (under 10: nothing of it is shown)
+--   this week:        12 people, still open
+--   agreed: 27 accounts with consent on, 1 that took it back
+insert into auth.users(id, email, created_at, is_anonymous)
+select ('a2200000-0000-4000-8001-' || lpad(n::text, 12, '0'))::uuid, null, now(), false
+  from generate_series(1, 28) n;
+insert into ai_gateway_private.consent_decisions(user_id, purpose, granted, text_version, scope_version, decided_at)
+select ('a2200000-0000-4000-8001-' || lpad(n::text, 12, '0'))::uuid, 'usage_count', true, 'usage-v1', 1,
+       now() - interval '70 days'
+  from generate_series(1, 28) n;
+insert into ai_gateway_private.consent_decisions(user_id, purpose, granted, text_version, scope_version, decided_at)
+values ('a2200000-0000-4000-8001-000000000028', 'usage_count', false, 'usage-v1', 1, now() - interval '1 day');
+insert into ai_gateway_private.usage_marks(user_id, event, cohort_week)
+select ('a2200000-0000-4000-8001-' || lpad(n::text, 12, '0'))::uuid, e.event, pg_temp.monday(8)
+  from generate_series(1, 12) n
+  cross join (values ('first_entry', 12), ('day_1', 11), ('day_7', 9), ('day_30', 10)) e(event, upto)
+ where n <= e.upto;
+insert into ai_gateway_private.usage_marks(user_id, event, cohort_week)
+select ('a2200000-0000-4000-8001-' || lpad(n::text, 12, '0'))::uuid, 'first_entry', pg_temp.monday(9)
+  from generate_series(13, 15) n;
+insert into ai_gateway_private.usage_marks(user_id, event, cohort_week)
+select ('a2200000-0000-4000-8001-' || lpad(n::text, 12, '0'))::uuid, 'first_entry', pg_temp.monday()
+  from generate_series(16, 27) n;
+do $$
+declare got text;
+begin
+  select string_agg(concat_ws('|', r.line, (r.cohort_week - pg_temp.monday()) / 7, r.people, r.day_1, r.day_7,
+                              r.day_30, r.note), E'\n' order by r.line, r.cohort_week)
+    into got from ai_gateway_private.usage_first_month() r;
+  assert got = concat_ws(E'\n',
+    'agreed|27|asked is not counted',
+    'cohort|-9|under 10',
+    'cohort|-8|12|11|10|day 7 under 10',
+    'cohort|0|week still open'), E'(g) report:\n' || got;
+  -- Read on the day the week of eight weeks back could just show its day 7, not yet its day 30.
+  select string_agg(concat_ws('|', r.people, r.day_1, r.day_7, r.day_30, r.note), E'\n')
+    into got from ai_gateway_private.usage_first_month(pg_temp.monday(8) + 6 + 13 + 7) r
+   where r.cohort_week = pg_temp.monday(8);
+  assert got = '12|11|day 7 under 10; day 30 not yet', '(g) on its day: ' || got;
+end $$;
+
+rollback;
