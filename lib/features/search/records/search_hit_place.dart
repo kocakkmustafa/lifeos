@@ -2,8 +2,8 @@
 /// it, from the ref of its hit. A hit opens the record first
 /// (`RecordSearchView`); from there this place is one tap away. Null when no
 /// screen of this version shows that kind of value (a record of the new
-/// store, a reminder text, the medicine stock): the opened record is then
-/// the place it is shown.
+/// store, a reminder text, the medicine stock, a medicine of the health
+/// list): the opened record is then the place it is shown.
 library;
 
 /// The route of the screen that shows the record of [ref] on [day]
@@ -38,6 +38,25 @@ String? searchHitPlace(String ref, int day) {
     case 'brain':
       if (rest.startsWith('mood:')) return '/today/mood';
       return '/brain/setup';
+    case 'box':
+      final sep = rest.indexOf(':');
+      if (sep <= 0) return null;
+      final part = rest.substring(0, sep);
+      if (part == 'lifestyle' && rest.startsWith('lifestyle:lf_')) {
+        return '/life/lifestyle-journal';
+      }
+      return switch (part) {
+        'workouts' || 'cardio' => '/health/workout',
+        'nutrition' => '/health/nutrition',
+        'bloodTests' || 'medDocs' => '/health/timeline',
+        'mood' => '/health/stress-analytics',
+        'bloodwork' => '/health/bloodwork',
+        'habit' || 'habitLog' => '/life/habits',
+        'lifestyle' => '/life/lifestyle',
+        'lifecenter' => '/today/lifecenter',
+        'eduTask' || 'eduTracker' || 'eduAssignment' => '/education',
+        _ => null,
+      };
     case 'table':
       final sep = rest.indexOf(':');
       if (sep <= 0) return null;

@@ -8,6 +8,7 @@
 // so does a name here that the map no longer has, and a part of a split
 // that is not an entry of its own.
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lifeos/data/sources/old_boxes_search_source.dart';
 import 'package:lifeos/data/sources/old_entries_search_source.dart';
 import 'package:lifeos/data/sources/old_tables_search_source.dart';
 import 'package:lifeos/domain/migration/legacy_kind_map.dart';
@@ -15,12 +16,32 @@ import 'package:lifeos/domain/migration/legacy_record_convert.dart';
 
 const String _tables = 'old_tables_search_source.dart';
 const String _words = 'personal_words_search_source.dart';
+const String _boxes = 'old_boxes_search_source.dart';
 
 /// Read by the search, and where. Keys are `<store>/<name>`.
 const Map<String, String> kSearched = {
   'drift/FinanceTransactions': 'old_entries_search_source.dart (money)',
   'drift/HealthDailyLogs': 'old_entries_search_source.dart (day logs)',
   'box/health_daily_entries': 'old_entries_search_source.dart (day entries)',
+  'box/finance_daily_entries':
+      'old_entries_search_source.dart (money rows of the owner without their '
+      'movement; a row with the id of a movement is its copy, found once)',
+  'box/health_v2_cache#workouts_list':
+      '$_boxes (program, session, exercises, notes)',
+  'box/health_v2_cache#cardio_list': '$_boxes (activity)',
+  'box/health_v2_cache#nutrition_list': '$_boxes (meal name)',
+  'box/health_v2_cache#bloodTests_list': '$_boxes (lab, markers, notes)',
+  'box/health_v2_cache#medDocs_list': '$_boxes (title, description)',
+  'box/health_v2_cache#medications_list': '$_boxes (name, dose, notes)',
+  'box/health_v2_cache#mood_list': '$_boxes (notes)',
+  'box/bloodwork_entries': '$_boxes (marker, note)',
+  'box/life_habits': '$_boxes (the habit\'s name)',
+  'box/life_habit_logs': '$_boxes (the notes of a habit\'s day)',
+  'box/lifeos_lifestyle': '$_boxes (activity title and notes, factor notes)',
+  'box/lifecenter_entries': '$_boxes (the note and its category)',
+  'box/education_tasks': '$_boxes (title, description)',
+  'box/education_trackers': '$_boxes (title)',
+  'box/education_task_entities': '$_boxes (title)',
   'drift/StudyDailyLogs': _tables,
   'drift/Assets': _tables,
   'drift/PortfolioSnapshots': _tables,
@@ -101,25 +122,32 @@ const String _numbers =
 const String _sync =
     'a copy kept for sync, conflict or undo of records that are searched '
     'where they live';
-const String _earlier =
-    'records of earlier versions of the app (JSON rows of an older store, '
-    'not a copy of a store read here); no reader knows their fields: '
-    'named follow-up';
+const String _gone =
+    'kept from versions before 1.6.1: no version since then writes it and '
+    'no screen shows it, so a hit could lead nowhere; it is kept as found, '
+    'goes with the export and is erased with the account';
+const String _portfolioBox =
+    'the portfolio of an earlier store: no version since before 1.6.1 '
+    'writes it, and the money summary only adds its values up; the '
+    'person\'s portfolio is the asset table, searched';
+const String _summaryBox =
+    'day containers of versions before 1.6.1 (no writer since); the only '
+    'screen that reads them shows minutes studied and a count of tasks, no '
+    'words of theirs';
+const String _dayFlags =
+    'per day only whether each area has an entry (yes or no), or the '
+    'app\'s scores of a day; nothing typed';
+const String _medsDay =
+    'a day\'s marks of the medicine schedule: taken or not; the screen '
+    'only flips a mark, no version writes a name into it';
+const String _measures =
+    'numbers only (body measurements in cm, readings of a metric with its '
+    'unit chosen from a list); no typed words';
 const String _legacyKeys =
     'old values of the personal meta keys still in app_meta: read through '
     'the personal meta, which falls back to them for the owner of the '
     'device\'s bare values only (the reminder texts are searched that way); '
     'every key is placed on its own setting line';
-const String _dayBox =
-    'a day container of mixed values (manual next to computed); no field '
-    'list until the row that splits it (requests/L2-045 6.2): read then';
-const String _freeMap =
-    'free-form map rows whose fields the old store map does not know; a '
-    'reader needs the field list of its writer first: named follow-up';
-const String _healthBox =
-    'health detail lists of the per-owner health box (workouts, meals, '
-    'labs, medicines, moods with notes, readings); fields differ per list, '
-    'no field list yet: named follow-up';
 const String _habitMarks =
     'marks of a day (a habit id, the day and the time it was marked), no '
     'words of their own; the habit\'s name stands in life_habits';
@@ -193,8 +221,8 @@ const Map<String, String> kNotSearched = {
   'drift/DailyAlignmentLogs': _derived,
   'drift/LegacyWeeklySummaries': _derived,
   'drift/LegacyMonthlySummaries': _derived,
-  'drift/DailyEntries': _dayBox,
-  'drift/DailyStatus': _dayBox,
+  'drift/DailyEntries': _dayFlags,
+  'drift/DailyStatus': _dayFlags,
   'drift/CaptureCandidates': _draft,
   'drift/PendingCaptureDrafts': _draft,
   'drift/AppSettings': _exempt,
@@ -251,38 +279,22 @@ const Map<String, String> kNotSearched = {
   'box/conflict_audits': _sync,
   'box/resync_backups': _sync,
   'box/finance_bridge_journal': _sync,
-  'box/lifeos_events': _earlier,
-  'box/lifeos_snapshots': _earlier,
-  'box/daily_summaries': _dayBox,
-  'box/lifeos_daily': _dayBox,
-  'box/lifecenter_entries': _dayBox,
-  'box/bloodwork_entries': _freeMap,
-  'box/daily_log_entries': _freeMap,
-  'box/education_task_entities': _freeMap,
-  'box/education_tasks': _freeMap,
-  'box/education_trackers': _freeMap,
-  'box/finance_daily_entries': _freeMap,
-  'box/finance_portfolio_assets': _freeMap,
-  'box/finance_portfolio_snapshots': _freeMap,
-  'box/nutrition_meal_entries': _freeMap,
-  'box/life_habit_logs': _freeMap,
-  'box/life_habits': _freeMap,
-  'box/lifeos_lifestyle': _freeMap,
-  'box/vehicles_data': _freeMap,
+  'box/lifeos_events': _gone,
+  'box/lifeos_snapshots': _gone,
+  'box/daily_summaries': _summaryBox,
+  'box/lifeos_daily': _gone,
+  'box/daily_log_entries': _gone,
+  'box/finance_portfolio_assets': _portfolioBox,
+  'box/finance_portfolio_snapshots': _derived,
+  'box/nutrition_meal_entries': _gone,
+  'box/vehicles_data': _gone,
   'box/lifeos#other': _doubt,
-  'box/health_v2_cache#workouts_list': _healthBox,
-  'box/health_v2_cache#cardio_list': _healthBox,
-  'box/health_v2_cache#nutrition_list': _healthBox,
-  'box/health_v2_cache#bloodTests_list': _healthBox,
-  'box/health_v2_cache#medDocs_list': _healthBox,
-  'box/health_v2_cache#medications_list': _healthBox,
-  'box/health_v2_cache#bodyMeasure_list': _healthBox,
-  'box/health_v2_cache#mood_list': _healthBox,
-  'box/health_v2_cache#bio_list_<metric>': _healthBox,
-  'box/health_v2_cache#routine_<y>_<m>_<d>': _healthBox,
-  'box/health_v2_cache#meds_<y>_<m>_<d>': _healthBox,
-  'box/health_v2_cache#fitness_<y>_<m>_<d>': _healthBox,
-  'box/health_v2_cache#pss10_list': _healthBox,
+  'box/health_v2_cache#bodyMeasure_list': _measures,
+  'box/health_v2_cache#bio_list_<metric>': _measures,
+  'box/health_v2_cache#routine_<y>_<m>_<d>': _gone,
+  'box/health_v2_cache#meds_<y>_<m>_<d>': _medsDay,
+  'box/health_v2_cache#fitness_<y>_<m>_<d>': _gone,
+  'box/health_v2_cache#pss10_list': _questionnaire,
   'box/health_v2_cache#other': _doubt,
   'box/ai_feedback': _feedback,
   'box/brain_hidden_insights': _feedback,
@@ -382,6 +394,25 @@ const Map<String, String> kNotSearched = {
   'setting/lifeos_sync_key_confirmed_v<n>_<account>': _exempt,
   'setting/lifeos_recovery_<mark>_<account>': _exempt,
   'setting/lifeos_sync_key_aside_<account>': _exempt,
+};
+
+/// The part of the box reader that reads each box placed as searched by it.
+const Map<String, String> _boxParts = {
+  'box/health_v2_cache#workouts_list': 'workouts',
+  'box/health_v2_cache#cardio_list': 'cardio',
+  'box/health_v2_cache#nutrition_list': 'nutrition',
+  'box/health_v2_cache#bloodTests_list': 'bloodTests',
+  'box/health_v2_cache#medDocs_list': 'medDocs',
+  'box/health_v2_cache#medications_list': 'medications',
+  'box/health_v2_cache#mood_list': 'mood',
+  'box/bloodwork_entries': 'bloodwork',
+  'box/life_habits': 'habit',
+  'box/life_habit_logs': 'habitLog',
+  'box/lifeos_lifestyle': 'lifestyle',
+  'box/lifecenter_entries': 'lifecenter',
+  'box/education_tasks': 'eduTask',
+  'box/education_trackers': 'eduTracker',
+  'box/education_task_entities': 'eduAssignment',
 };
 
 String _key(LegacyStore store, String name) => '${store.name}/$name';
@@ -532,5 +563,13 @@ void main() {
       for (final t in oldSearchTables) t.name,
       ...kOldTablesReadElsewhere,
     }, kOldSearchedTables);
+  });
+
+  test('the boxes placed as read by the box reader are the parts it reads', () {
+    expect({
+      for (final MapEntry(:key, :value) in kSearched.entries)
+        if (value.startsWith(_boxes)) key,
+    }, _boxParts.keys.toSet());
+    expect(_boxParts.values.toSet(), kOldBoxParts);
   });
 }

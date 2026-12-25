@@ -21,6 +21,7 @@ import 'package:lifeos/core/search/search_index.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/capture_erase_intents.dart';
 import 'package:lifeos/core/storage/health_entry_store.dart';
+import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/storage/record_erasure_hook.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/database/owned_rows.dart';
@@ -127,12 +128,18 @@ class OldEntriesSearchSource implements SearchRecordSource {
     this._db, {
     String Function()? scope,
     Box<Map>? Function()? healthBox,
+    List<Map<String, dynamic>> Function(String owner)? financeDays,
   }) : _scope = scope ?? ScopeService.currentScope,
-       _healthBox = healthBox ?? _openHealthBox;
+       _healthBox = healthBox ?? _openHealthBox,
+       _financeDays = financeDays ?? readFinanceDayRowsOf;
 
   final AppDatabase _db;
   final String Function() _scope;
   final Box<Map>? Function() _healthBox;
+
+  /// The rows of the finance day box under [owner]'s envelope (r7): the
+  /// money screen lists them next to the movements.
+  final List<Map<String, dynamic>> Function(String owner) _financeDays;
 
   static Box<Map>? _openHealthBox() => Hive.isBoxOpen(HealthEntryStore.boxName)
       ? Hive.box<Map>(HealthEntryStore.boxName)
@@ -144,8 +151,9 @@ class OldEntriesSearchSource implements SearchRecordSource {
     // The health box shows the signed-in scope only: read before the money
     // await, so an account switch cannot fall between check and read.
     final health = _healthOf(owner);
+    final financeDays = _financeDays(owner);
     final logs = _dayLogCondition(owner);
-    final money = await _moneyOf(owner);
+    final money = await _moneyOf(owner, financeDays);
     final days = logs == null
         ? const <RecordRow>[]
         : await _dayLogsOf(owner, logs);
@@ -162,6 +170,7 @@ class OldEntriesSearchSource implements SearchRecordSource {
   Future<String> stampOf(String owner) async {
     if (owner.isEmpty) return 'old|-';
     final health = _healthStamp(owner);
+    final financeDays = _financeDayStamp(owner);
     final erasing = _erasing(owner).toList()..sort();
     final logs = _dayLogCondition(owner);
     final money = await _tableStamp('finance_transactions', 'owner_ref = ?', [
@@ -171,7 +180,27 @@ class OldEntriesSearchSource implements SearchRecordSource {
         ? '-'
         : await _tableStamp('health_daily_logs', logs, const []);
     final changes = oldTableChanges(_db, kOldSearchedTables);
-    return 'old|$changes|$money|$days|$health|${erasing.join(',')}';
+    return 'old|$changes|$money|$financeDays|$days|$health|'
+        '${erasing.join(',')}';
+  }
+
+  /// The finance day rows of [owner], hashed over the fields their document
+  /// is built from (and the state of a manual write).
+  String _financeDayStamp(String owner) {
+    var hash = 0xcbf29ce484222325;
+    final rows = _financeDays(owner);
+    for (final r in rows) {
+      for (final f in const ['id', 'date', 'type', 'amount', 'category']) {
+        for (final unit in '${r[f]}'.codeUnits) {
+          hash = (hash ^ unit) * 0x100000001b3;
+        }
+        hash = (hash ^ 0x1f) * 0x100000001b3;
+      }
+      for (final unit in '${r['note']}\u0000${r[_manualKey]}'.codeUnits) {
+        hash = (hash ^ unit) * 0x100000001b3;
+      }
+    }
+    return '${rows.length},$hash';
   }
 
   Future<String> _tableStamp(
@@ -221,7 +250,10 @@ class OldEntriesSearchSource implements SearchRecordSource {
     return '$n,$hash';
   }
 
-  Future<List<RecordRow>> _moneyOf(String owner) async {
+  Future<List<RecordRow>> _moneyOf(
+    String owner,
+    List<Map<String, dynamic>> financeDays,
+  ) async {
     final erasing = _erasing(owner);
     final rows = await _db
         .customSelect(
@@ -256,6 +288,55 @@ class OldEntriesSearchSource implements SearchRecordSource {
             'txType': r.read<String>('type'),
             'category': r.read<String>('category'),
             'note': r.read<String>('note'),
+          },
+        ),
+      );
+    }
+    if (financeDays.isEmpty) return out;
+    // A day row with the id of a movement is that movement's copy (an
+    // earlier version wrote both): the movement decides, also when it was
+    // deleted. Only a row without its movement is read.
+    final known = {
+      for (final r
+          in await _db
+              .customSelect(
+                'SELECT id FROM finance_transactions WHERE owner_ref = ?',
+                variables: [Variable.withString(owner)],
+                readsFrom: {_db.financeTransactions},
+              )
+              .get())
+        r.read<String>('id'),
+    };
+    for (final e in financeDays) {
+      final id = e['id'];
+      if (id is! String || id.isEmpty) continue;
+      if (known.contains(id) || erasing.contains(id)) continue;
+      // A manual write not confirmed yet, or cancelled: not a record.
+      final manual = e[_manualKey];
+      if (manual is Map &&
+          (manual['state'] == 'pending' || manual['state'] == 'cancelled')) {
+        continue;
+      }
+      final date = e['date'];
+      if (date is! String || date.length < 10) continue;
+      final day = date.substring(0, 10);
+      if (!_day.hasMatch(day)) continue;
+      final amount = e['amount'];
+      if (amount is! num || !amount.isFinite) continue;
+      final created = DateTime.tryParse('${e['createdAt']}');
+      out.add(
+        _row(
+          id: '$kOldMoneyRefPrefix$id',
+          owner: owner,
+          sourceRef: 'finance_daily_entries/$id',
+          kind: kKindMovement,
+          day: day,
+          at: created?.millisecondsSinceEpoch ?? 0,
+          payload: {
+            'amount': amount,
+            if (e['type'] case final String t) 'txType': t,
+            if (e['category'] case final String c) 'category': c,
+            if (e['note'] case final String n) 'note': n,
           },
         ),
       );
@@ -369,6 +450,9 @@ class OldEntriesSearchSource implements SearchRecordSource {
   }
 
   /// Ids whose erasure began and did not end, for the signed-in owner.
+  /// Where a manual money write keeps its state in a finance day row.
+  static const String _manualKey = '_manualFinanceV1';
+
   Set<String> _erasing(String owner) {
     final scope = _scope();
     if (RecordErasureHook.ownerRefOfScope(scope) != owner) return const {};

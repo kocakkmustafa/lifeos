@@ -1,7 +1,9 @@
 // L2-093 r6: the real search screen finds a subscription and a routine saved
 // in the app's own tables, with the start's own binding line, and opens
 // them; without that line they are not found. r7: a mood note typed into
-// the brain likewise, and the opened record leads to where it stands.
+// the brain likewise, and the opened record leads to where it stands; so does
+// an activity of the lifestyle journal (the per-owner boxes) on the real
+// screen.
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -12,7 +14,9 @@ import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/core/services/memory_category_preferences.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
+import 'package:lifeos/core/search/old_record_search.dart';
 import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/data/sources/old_boxes_search_source.dart';
 import 'package:lifeos/features/brain/data/brain_database.dart';
 import 'package:lifeos/features/brain/data/brain_store.dart';
 import 'package:lifeos/features/brain/data/drift_brain_repository.dart';
@@ -45,6 +49,7 @@ Future<void> pumpApp(WidgetTester tester) async {
         '/routines/:id',
         '/finance/subscriptions',
         '/today/mood',
+        '/life/lifestyle',
       ])
         GoRoute(path: place, builder: (_, s) => Text('place ${s.uri.path}')),
     ],
@@ -192,6 +197,49 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('record-open-place')));
     await settle(tester);
     expect(find.text('place /today/mood'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('r7: an activity of the lifestyle journal is found, opened, and '
+      'leads to the lifestyle screen', (tester) async {
+    // The box reader of the start, fed by a lifestyle box of scope 'a'
+    // (its real binding and box reads: old_boxes_search_binding_test).
+    OldRecordSearch.reader = (db) => OldSourcesTogether([
+      OldBoxesSearchSource(
+        records: (_, _) => const {},
+        erasing: (_) => const {},
+        lifestyle: (scope) => [
+          if (scope == 'a')
+            {
+              'id': 'act-1',
+              'category': 'hobby',
+              'title': 'Seramik atölyesi',
+              'notes': 'ilk çanak',
+              'createdAtEpochMs': DateTime(
+                2026,
+                12,
+                7,
+                15,
+              ).millisecondsSinceEpoch,
+            },
+        ],
+      ),
+    ]);
+    await pumpApp(tester);
+    await type(tester, 'seramik');
+    const hit = ValueKey('record-hit-box:lifestyle:act-1');
+    expect(find.byKey(hit), findsOneWidget);
+    await tester.tap(find.byKey(hit));
+    await settle(tester);
+    expect(
+      find.byWidgetPredicate(
+        (w) => w is SelectableText && (w.data ?? '').contains('Seramik'),
+      ),
+      findsOneWidget,
+    );
+    await tester.tap(find.byKey(const ValueKey('record-open-place')));
+    await settle(tester);
+    expect(find.text('place /life/lifestyle'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
 }

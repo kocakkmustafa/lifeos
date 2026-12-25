@@ -95,12 +95,15 @@ Map<String, dynamic>? readRecordByStorageKey(String box, String storageKey) {
   return v == null ? null : Map<String, dynamic>.from(v);
 }
 
-/// L2-093 — the trackers (`trackers`), tracker entries (`tracker_entries`)
-/// or tracker plans (`tracker_plans`) of [scope], read only (the record
-/// search). The scope is given, never the session's; a key of another scope
-/// is never read.
+/// L2-093 — the trackers (`trackers`), tracker entries (`tracker_entries`),
+/// tracker plans (`tracker_plans`) or the lifestyle journal (`lifestyle`,
+/// r7) of [scope], read only (the record search). The scope is given, never
+/// the session's; a key of another scope is never read.
 List<Map<String, dynamic>> readTrackerListInScope(String box, String scope) {
-  if (box != 'trackers' && box != 'tracker_entries' && box != 'tracker_plans') {
+  if (box != 'trackers' &&
+      box != 'tracker_entries' &&
+      box != 'tracker_plans' &&
+      box != 'lifestyle') {
     throw ArgumentError.value(box, 'box', 'not a tracker list');
   }
   return HiveService._scopedValues(_TrackerScoped._box(box), scope);
@@ -177,3 +180,20 @@ List<Map<String, dynamic>> readSupplementInventoryInScope(
 Box<dynamic>? mainBoxIfOpen() => Hive.isBoxOpen(HiveService._mainBoxName)
     ? Hive.box<dynamic>(HiveService._mainBoxName)
     : null;
+
+/// L2-093 r7 — the rows of the finance day box that carry [ownerRef]'s
+/// owner envelope, read only (the record search). A row without an owner
+/// (the unclaimed archive of earlier versions) or of another owner is never
+/// returned. Empty while the box is not open.
+List<Map<String, dynamic>> readFinanceDayRowsOf(String ownerRef) {
+  if (ownerRef.isEmpty ||
+      !Hive.isBoxOpen(HiveService._financeDailyEntriesBoxName)) {
+    return const [];
+  }
+  return [
+    for (final v in Hive.box<Map>(
+      HiveService._financeDailyEntriesBoxName,
+    ).values)
+      if (FinanceOwnerEnvelope.owns(v, ownerRef)) Map<String, dynamic>.from(v),
+  ];
+}
