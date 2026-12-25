@@ -11,6 +11,7 @@ import 'package:lifeos/features/education/domain/providers/education_today_provi
 import 'package:lifeos/features/finance/providers/finance_dashboard_provider.dart';
 import 'package:lifeos/features/health/integrations/health_sync_provider.dart';
 import 'package:lifeos/features/health/widgets/health_connect_card.dart';
+import 'package:lifeos/features/home/start_screen_choice.dart';
 import 'package:lifeos/features/home/widgets/discover_lenses_section.dart';
 import 'package:lifeos/features/life/providers/habit_provider.dart';
 import 'package:lifeos/features/today/domain/providers/health_entry_providers.dart';
@@ -27,18 +28,41 @@ import 'package:lifeos/shared/design/tokens.dart';
 /// the chat ("Sohbette ekle"). Row keys `area-row:<route>` are part of the
 /// navigation contract (integration helpers, tests).
 class HomeScreen extends ConsumerWidget {
-  const HomeScreen({super.key, this.sourceStrip = kSourceStrip});
+  const HomeScreen({
+    super.key,
+    this.sourceStrip = kSourceStrip,
+    this.progressive = kProgressiveStart,
+  });
 
   /// L2-152: the strip's switch (off in release). While on and the phone's
   /// health source is offered, the health card stays also for a person the
   /// old sync connected: its button opens the strip's connect screen.
   final bool sourceStrip;
 
+  /// L2-088: the progressive start (off in release). Off: exactly the former
+  /// start screen. On: the stored choice decides; the simple start shows the
+  /// chat first and only the areas in use, all of them after
+  /// [kStartAllAfterRecordDays] record days; one row switches either way.
+  final bool progressive;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final p = LifePalette.of(context);
     final connected = ref.watch(healthSyncProvider).connected;
+    final choice = progressive
+        ? ref.watch(startScreenChoiceProvider).value
+        : null;
+    final simple = choice == StartScreenChoice.simple;
+    final usage = simple
+        ? StartUsage.of(
+            dayKeysByModule: ref.watch(startRecordDaysProvider),
+            habits: ref.watch(habitProvider).habits.length,
+            assets: ref.watch(assetsListProvider).value?.length ?? 0,
+          )
+        : null;
+    final lenses = usage?.visibleLenses ?? discoverLenses;
+    final hidden = discoverLenses.length - lenses.length;
     return LifeScreenScaffold(
       title: l10n.todayTabAreas,
       trailing: IconButton(
@@ -57,14 +81,21 @@ class HomeScreen extends ConsumerWidget {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
             children: [
-              Text(
-                LifeType.upperOf(
-                  context,
-                  l10n.discoverAreaCount(discoverLenses.length),
+              if (simple) ...[
+                Text(l10n.startSimpleIntro, style: LifeType.body(context)),
+                const SizedBox(height: 12),
+                LifeChatLink(label: l10n.discoverAskInChat),
+                const SizedBox(height: 14),
+              ] else ...[
+                Text(
+                  LifeType.upperOf(
+                    context,
+                    l10n.discoverAreaCount(discoverLenses.length),
+                  ),
+                  style: LifeType.label(context),
                 ),
-                style: LifeType.label(context),
-              ),
-              const SizedBox(height: 12),
+                const SizedBox(height: 12),
+              ],
               // Apple Health / Health Connect primary-feature surface (Apple
               // 2.5.1): visible until the user connects, then hides; with the
               // strip on it stays while the strip offers the phone's source.
@@ -74,28 +105,43 @@ class HomeScreen extends ConsumerWidget {
                 HealthConnectCard(compact: true, sourceStrip: sourceStrip),
                 const SizedBox(height: 14),
               ],
-              LifeEnter(
-                child: LifeCard(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: Column(
-                    children: [
-                      for (var i = 0; i < discoverLenses.length; i++)
-                        _AreaRow(
-                          lens: discoverLenses[i],
-                          value: _value(context, ref, discoverLenses[i].id),
-                          divider: i < discoverLenses.length - 1,
-                        ),
-                    ],
+              if (lenses.isNotEmpty)
+                LifeEnter(
+                  child: LifeCard(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: Column(
+                      children: [
+                        for (var i = 0; i < lenses.length; i++)
+                          _AreaRow(
+                            lens: lenses[i],
+                            value: _value(context, ref, lenses[i].id),
+                            divider: i < lenses.length - 1,
+                          ),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(height: 14),
-              LifeChatLink(label: l10n.discoverAskInChat),
+              if (hidden > 0) ...[
+                const SizedBox(height: 8),
+                Text(
+                  l10n.startHiddenAreas(hidden),
+                  key: const ValueKey('start-hidden-areas'),
+                  style: LifeType.caption(context),
+                ),
+              ],
+              if (!simple) ...[
+                const SizedBox(height: 14),
+                LifeChatLink(label: l10n.discoverAskInChat),
+              ],
               const SizedBox(height: 12),
               Text(
                 '${l10n.discoverNotMedical} ${l10n.discoverNotInvestment}',
                 style: LifeType.caption(context),
               ),
+              if (choice != null) ...[
+                const SizedBox(height: 8),
+                _StartChoiceRow(current: choice),
+              ],
             ],
           ),
         ),
@@ -143,6 +189,34 @@ class HomeScreen extends ConsumerWidget {
         final habits = ref.watch(habitProvider).habits.length;
         return habits > 0 ? l10n.homeMetricHabits(habits) : null;
     }
+  }
+}
+
+/// The one place that switches the start screen, both ways, at any time.
+/// It changes only what `/home` shows first; no record is touched.
+class _StartChoiceRow extends ConsumerWidget {
+  const _StartChoiceRow({required this.current});
+  final StartScreenChoice current;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    final toFormer = current == StartScreenChoice.simple;
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: TextButton(
+        key: const ValueKey('start-choice'),
+        style: TextButton.styleFrom(
+          minimumSize: const Size(kLifeTouchTarget, kLifeTouchTarget),
+        ),
+        onPressed: () => ref
+            .read(startScreenChoiceProvider.notifier)
+            .choose(
+              toFormer ? StartScreenChoice.former : StartScreenChoice.simple,
+            ),
+        child: Text(toFormer ? l10n.startShowFormer : l10n.startShowSimple),
+      ),
+    );
   }
 }
 

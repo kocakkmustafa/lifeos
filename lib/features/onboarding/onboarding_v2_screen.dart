@@ -15,6 +15,7 @@ import 'package:lifeos/core/services/routine_repository.dart';
 import 'package:lifeos/core/services/subscription_service.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/storage/private_data_lifetime.dart';
+import 'package:lifeos/features/home/start_screen_choice.dart';
 import 'package:lifeos/features/onboarding/domain/onboarding_v2_seeder.dart';
 import 'package:lifeos/features/brain/presentation/twin.dart';
 import 'package:lifeos/features/paywall/paywall_screen.dart';
@@ -74,6 +75,28 @@ class _OnboardingV2State extends ConsumerState<OnboardingV2Screen> {
   static const _steps = 7;
   static final _log = Logger('OnboardingV2');
   bool get _savingChoice => _savingReminder || _savingWater;
+
+  @override
+  void initState() {
+    super.initState();
+    _markStart();
+  }
+
+  /// L2-088: a new install starts with the simple start screen. Someone who
+  /// finished the setup before, or left it for later in an older version,
+  /// keeps the start screen they know. Best effort: a failure leaves the
+  /// former start screen, never a lost choice.
+  Future<void> _markStart() async {
+    try {
+      await StartScreenStore.markNewPerson(
+        setupFinished:
+            HiveService.readOnboardingCompleted() ||
+            HiveService.readOnboardingExitMode() == 'finish_later',
+      );
+    } catch (e) {
+      _log.fine('start screen choice not stored: $e');
+    }
+  }
 
   @override
   void dispose() {
