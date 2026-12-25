@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:lifeos/core/search/health_sums.dart';
 import 'package:lifeos/core/search/sourced_answer.dart';
 import 'package:lifeos/features/search/records/record_search_providers.dart';
+import 'package:lifeos/features/search/records/search_part_words.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/life_kit.dart';
 import 'package:lifeos/shared/design/tokens.dart';
@@ -36,9 +37,10 @@ class HealthSumCard extends ConsumerWidget {
       Localizations.localeOf(context).toLanguageTag(),
     )..maximumFractionDigits = 1;
     final unit = healthUnitOf(avg);
-    String n(num v) =>
-        unit.isEmpty ? format.format(v) : '${format.format(v)} $unit';
-    final words = {for (final hit in answer.sources) hit.ref: hit.body};
+    String n(num v) => searchNumberWithUnit(l10n, format.format(v), unit);
+    final words = {
+      for (final hit in answer.sources) hit.ref: hitText(context, hit),
+    };
     final p = LifePalette.of(context);
     final caption = LifeType.caption(context).copyWith(color: p.inkSecondary);
     return Padding(
@@ -66,8 +68,9 @@ class HealthSumCard extends ConsumerWidget {
               Padding(
                 key: ValueKey('record-answer-health-source-${avg.refs[i]}'),
                 padding: const EdgeInsets.only(top: 6),
+                // The record in the app's words carries its own value.
                 child: Text(
-                  '${n(avg.values[i])} · ${words[avg.refs[i]] ?? ''}',
+                  words[avg.refs[i]] ?? n(avg.values[i]),
                   style: caption,
                 ),
               ),

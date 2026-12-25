@@ -7185,7 +7185,7 @@
   "searchHealthRange": "Terendah: {low} · tertinggi: {high}",
   "searchHealthTotal": "Total: {value}",
   "searchHealthNote": "Hanya catatanmu sendiri, dijumlahkan. Ini bukan penilaian medis.",
-  "crisisLinesCountry": "Nomor-nomor ini untuk negara yang diatur di ponsel ini ({country}). Jika kamu berada di tempat lain, hubungi nomor darurat setempat.",
+  "crisisLinesCountry": "Nomor-nomor ini untuk negara tempat ponsel ini tampaknya berada ({country}), menurut jaringan seluler atau zona waktunya. Jika kamu berada di tempat lain, hubungi nomor darurat setempat.",
   "imageTextEntry": "Baca teks dari foto",
   "imageTextTitle": "Teks dari foto",
   "imageTextIntro": "Foto dibaca di ponsel ini. Foto tidak dikirim ke mana pun dan dihapus saat kamu meninggalkan layar ini. Tidak ada yang disimpan sampai kamu sendiri mengirim teksnya.",
@@ -7332,5 +7332,17 @@
   "stripCurrencyKept": "Ini disimpan dalam mata uang lain. Perubahan dalam mata uang lain tidak dibuat dan tidak ada yang dikonversi.",
   "storyFinanceRuleNoMovements": "Transaksimu tidak dapat dibaca di sini, jadi aturan ini tidak punya pratinjau. Tidak ada yang disimpan.",
   "stripSourceBank": "rekening koranmu",
-  "stripSourceFile": "file yang kamu impor"
+  "stripSourceFile": "file yang kamu impor",
+  "searchWordOther": "Lainnya",
+  "searchWordAssetStock": "Saham",
+  "searchWordAssetCrypto": "Kripto",
+  "searchWordAssetGold": "Emas",
+  "searchWordAssetCash": "Tunai",
+  "searchWordBiweekly": "Setiap dua minggu",
+  "searchWordQuarterly": "Setiap tiga bulan",
+  "searchWordYears": "{count, plural, =1{1 tahun} other{{count} tahun}}",
+  "searchWordPaused": "Dijeda",
+  "searchWordStopped": "Dihentikan",
+  "searchWordCompleted": "Selesai",
+  "searchWordStudy": "Belajar"
 }

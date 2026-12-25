@@ -71,6 +71,7 @@ class SearchHit {
     required this.body,
     this.entities = const [],
     this.byMeaning = false,
+    this.parts = const [],
   });
 
   /// Id of the record; a hit opens this record.
@@ -91,6 +92,9 @@ class SearchHit {
   /// Found only because it is close in meaning, not by the words; an answer
   /// built on numbers is never made over such a hit.
   final bool byMeaning;
+
+  /// What [body] is made of, for a screen ([SearchDocument.parts]).
+  final List<SearchPart> parts;
 }
 
 /// A record opened for an answer: what may be shown of it and its payload
@@ -219,6 +223,25 @@ class DatabaseSearchRecordSource implements SearchRecordSource {
 const String _entitySchema =
     'CREATE TABLE search_entities (ref TEXT NOT NULL, entity TEXT NOT NULL, '
     'PRIMARY KEY (ref, entity)) WITHOUT ROWID';
+
+/// What each document is made of, for a screen ([SearchDocument.parts]);
+/// Dart only, like the entities, and goes with the index.
+const String _partsSchema =
+    'CREATE TABLE search_parts (ref TEXT PRIMARY KEY NOT NULL, '
+    'parts TEXT NOT NULL) WITHOUT ROWID';
+
+String _partsJson(List<SearchPart> parts) => jsonEncode([
+  for (final p in parts) [p.field, p.value],
+]);
+
+List<SearchPart> _partsOf(sql.Database db, String ref) {
+  final row = db.select('SELECT parts FROM search_parts WHERE ref = ?', [ref]);
+  if (row.isEmpty) return const [];
+  return [
+    for (final p in jsonDecode(row.single['parts'] as String) as List)
+      (field: (p as List)[0] as String, value: p[1] as String),
+  ];
+}
 
 class SearchIndex implements PrivateDataResource {
   /// [activeOwner] and [storedAreas], when given, are read inside every
@@ -460,6 +483,7 @@ class SearchIndex implements PrivateDataResource {
         day: row['day'] as int,
         areas: row['sensitive'] as int,
         body: row['body'] as String,
+        parts: _partsOf(db, ref),
         entities: [
           for (final e in db.select(
             "SELECT entity FROM search_entities WHERE ref = ? AND "
@@ -581,6 +605,7 @@ class SearchIndex implements PrivateDataResource {
             day: doc['day'] as int,
             areas: areas,
             body: doc['body'] as String,
+            parts: _partsOf(db, ref),
           ),
         );
       }
@@ -631,6 +656,7 @@ class SearchIndex implements PrivateDataResource {
               areas: doc['sensitive'] as int,
               body: doc['body'] as String,
               byMeaning: true,
+              parts: _partsOf(db, match.ref),
             );
           }(),
       ];
@@ -725,10 +751,13 @@ class SearchIndex implements PrivateDataResource {
       // Sorting and temporary tables stay in memory, never in a file.
       db.execute(
         'PRAGMA temp_store=MEMORY; ${kSearchSchemaStatements.join('; ')}; '
-        '$_entitySchema',
+        '$_entitySchema; $_partsSchema',
       );
       final name = db.prepare(
         'INSERT INTO search_entities (ref, entity) VALUES (?, ?)',
+      );
+      final shown = db.prepare(
+        'INSERT INTO search_parts (ref, parts) VALUES (?, ?)',
       );
       final insert = db.prepare(
         'INSERT INTO search_docs (ref, kind, sensitive, owner, day, body, '
@@ -753,6 +782,9 @@ class SearchIndex implements PrivateDataResource {
               doc.folded,
             ]),
           );
+          shown.executeWith(
+            sql.StatementParameters([doc.ref, _partsJson(doc.parts)]),
+          );
           for (final entity in doc.entities) {
             name.executeWith(sql.StatementParameters([doc.ref, entity]));
           }
@@ -761,6 +793,7 @@ class SearchIndex implements PrivateDataResource {
       } finally {
         insert.close();
         name.close();
+        shown.close();
       }
       return db;
     } catch (_) {

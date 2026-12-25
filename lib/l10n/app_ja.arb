@@ -7185,7 +7185,7 @@
   "searchHealthRange": "最低: {low} · 最高: {high}",
   "searchHealthTotal": "合計: {value}",
   "searchHealthNote": "あなた自身の記録を足し合わせただけです。医学的な評価ではありません。",
-  "crisisLinesCountry": "これらの番号は、この電話で設定されている国（{country}）のものです。別の場所にいる場合は、その地域の緊急番号に電話してください。",
+  "crisisLinesCountry": "これらの番号は、この電話がいると思われる国（{country}）のものです（モバイルネットワークまたはタイムゾーンによる）。別の場所にいる場合は、その地域の緊急番号に電話してください。",
   "imageTextEntry": "写真から文字を読み取る",
   "imageTextTitle": "写真の文字",
   "imageTextIntro": "写真はこの端末上で読み取られます。どこにも送信されず、この画面を離れると削除されます。自分でテキストを送るまで、何も保存されません。",
@@ -7332,5 +7332,17 @@
   "stripCurrencyKept": "これは別の通貨で管理されています。別の通貨での変更は行われず、換算もされません。",
   "storyFinanceRuleNoMovements": "ここでは取引を読み込めないため、このルールのプレビューはありません。何も保存されません。",
   "stripSourceBank": "銀行明細",
-  "stripSourceFile": "インポートしたファイル"
+  "stripSourceFile": "インポートしたファイル",
+  "searchWordOther": "その他",
+  "searchWordAssetStock": "株式",
+  "searchWordAssetCrypto": "暗号資産",
+  "searchWordAssetGold": "金",
+  "searchWordAssetCash": "現金",
+  "searchWordBiweekly": "2週間ごと",
+  "searchWordQuarterly": "3か月ごと",
+  "searchWordYears": "{count, plural, =1{1年} other{{count}年}}",
+  "searchWordPaused": "一時停止中",
+  "searchWordStopped": "中止",
+  "searchWordCompleted": "完了",
+  "searchWordStudy": "学習"
 }

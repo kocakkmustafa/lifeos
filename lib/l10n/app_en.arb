@@ -9224,9 +9224,9 @@
   "@searchHealthNote": {
     "description": "Record search: says the health sums are arithmetic over the person's own records, not a medical assessment."
   },
-  "crisisLinesCountry": "These numbers are for the country set on this phone ({country}). If you are somewhere else, call the local emergency number there.",
+  "crisisLinesCountry": "These numbers are for the country where this phone seems to be ({country}), by its mobile network or time zone. If you are somewhere else, call the local emergency number there.",
   "@crisisLinesCountry": {
-    "description": "Crisis card, above the help lines: the numbers follow the country set on the phone, which may not be where the person is; country is an ISO code.",
+    "description": "Crisis card, above the help lines: the numbers follow the country where the phone seems to be (mobile network, else time zone), never its language; the person may be elsewhere; country is an ISO code.",
     "placeholders": {
       "country": {
         "type": "String"
@@ -9851,5 +9851,29 @@
   "stripSourceFile": "a file you imported",
   "@stripSourceFile": {
     "description": "Confirm strip: the item came from a file the person imported; used as {source} in 'From {source}'."
-  }
+  },
+  "searchWordOther": "Other",
+  "@searchWordOther": {"description": "Search: a found record's value the app has no word for; shown instead of the stored id."},
+  "searchWordAssetStock": "Stocks",
+  "@searchWordAssetStock": {"description": "Search: asset type stocks, in a found record."},
+  "searchWordAssetCrypto": "Crypto",
+  "@searchWordAssetCrypto": {"description": "Search: asset type crypto, in a found record."},
+  "searchWordAssetGold": "Gold",
+  "@searchWordAssetGold": {"description": "Search: asset type gold, in a found record."},
+  "searchWordAssetCash": "Cash",
+  "@searchWordAssetCash": {"description": "Search: asset type cash, in a found record."},
+  "searchWordBiweekly": "Every two weeks",
+  "@searchWordBiweekly": {"description": "Search: a payment period of every two weeks, in a found record."},
+  "searchWordQuarterly": "Every three months",
+  "@searchWordQuarterly": {"description": "Search: a payment period of every three months, in a found record."},
+  "searchWordYears": "{count, plural, =1{1 year} other{{count} years}}",
+  "@searchWordYears": {"description": "Search: horizon of a life plan in years, in a found record.", "placeholders": {"count": {"type": "int"}}},
+  "searchWordPaused": "Paused",
+  "@searchWordPaused": {"description": "Search: status of a program, paused."},
+  "searchWordStopped": "Stopped",
+  "@searchWordStopped": {"description": "Search: status of a program the person stopped."},
+  "searchWordCompleted": "Completed",
+  "@searchWordCompleted": {"description": "Search: status of a program, completed."},
+  "searchWordStudy": "Study",
+  "@searchWordStudy": {"description": "Search: the study minutes measure of a found record."}
 }

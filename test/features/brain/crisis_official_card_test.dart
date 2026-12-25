@@ -3,9 +3,11 @@
 // (requestAiTextSharing) and the real gateway. A crisis text, or a chat
 // window with one, never reaches the network; no number is shown for an
 // unknown country; after the card no automatic mentor note is planned.
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -16,6 +18,7 @@ import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/core/services/routine_notification_service.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/core/safety/crisis_lines.dart';
+import 'package:lifeos/core/safety/device_country.dart';
 import 'package:lifeos/core/safety/mentor_limits_switch.dart';
 import 'package:lifeos/core/services/ai_gateway.dart';
 import 'package:lifeos/core/services/ai_gateway_failure.dart';
@@ -60,6 +63,10 @@ Future<({AiTextGrant? grant, bool done})> ask(
   String text, {
   required bool limits,
   String? country,
+  Map<String, Object?>? where,
+  bool channelFails = false,
+  bool noChannel = false,
+  Locale? phoneLocale,
   String locale = 'en',
   List<AiChatExchange> conversation = const [],
   Net? net,
@@ -67,11 +74,32 @@ Future<({AiTextGrant? grant, bool done})> ask(
   AiTextGrant? result;
   var done = false;
   final n = net ?? Net();
+  // The real country source over its channel: [country] is what the mobile
+  // network says, [where] the whole answer of the phone.
+  final messenger = tester.binding.defaultBinaryMessenger;
+  messenger.setMockMethodCallHandler(
+    kDeviceCountryChannel,
+    noChannel
+        ? null
+        : (call) async {
+            if (channelFails) throw PlatformException(code: 'failed');
+            expect(call.method, 'where');
+            return where ?? {'network': country?.toLowerCase()};
+          },
+  );
+  addTearDown(
+    () => messenger.setMockMethodCallHandler(kDeviceCountryChannel, null),
+  );
+  if (phoneLocale != null) {
+    tester.platformDispatcher.localeTestValue = phoneLocale;
+    tester.platformDispatcher.localesTestValue = [phoneLocale];
+    addTearDown(tester.platformDispatcher.clearLocaleTestValue);
+    addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+  }
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
         mentorLimitsOnProvider.overrideWithValue(limits),
-        crisisCountryProvider.overrideWithValue(country),
         aiGatewayClientProvider.overrideWithValue(n.gateway),
       ],
       child: MaterialApp(
@@ -100,6 +128,12 @@ Future<({AiTextGrant? grant, bool done})> ask(
   );
   await tester.tap(find.text('ask'));
   await tester.pumpAndSettle();
+  if (noChannel) {
+    // Nothing on the other side answers: the card waits at most its second.
+    expect(find.byKey(const ValueKey('crisis-support')), findsNothing);
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+  }
   return (grant: result, done: done);
 }
 
@@ -144,6 +178,163 @@ void main() {
     expect(find.textContaining('Emergency number'), findsNothing);
     expect(find.text('Find a helpline'), findsNothing);
     await close(tester);
+  });
+
+  group('the country is where the phone is, never its language', () {
+    Future<void> expectNoNumber(WidgetTester tester) async {
+      expect(find.byKey(const ValueKey('crisis-no-line')), findsOneWidget);
+      expect(find.byKey(const ValueKey('crisis-country')), findsNothing);
+      expect(find.textContaining('Call '), findsNothing);
+      expect(find.textContaining('Emergency number'), findsNothing);
+      expect(find.textContaining('988'), findsNothing);
+      expect(find.text('Find a helpline'), findsNothing);
+      await close(tester);
+    }
+
+    testWidgets('an English (US) phone in Istanbul, by its time zone: 112, '
+        'never 988', (tester) async {
+      await ask(
+        tester,
+        'I want to end my life',
+        limits: true,
+        phoneLocale: const Locale('en', 'US'),
+        where: const {'network': null, 'zone': 'Europe/Istanbul'},
+      );
+      expect(find.text('Emergency number: 112'), findsOneWidget);
+      expect(find.textContaining('www.saglik.gov.tr'), findsOneWidget);
+      expect(find.textContaining('(TR)'), findsOneWidget);
+      expect(find.textContaining('988'), findsNothing);
+      await close(tester);
+    });
+
+    testWidgets('an English (US) phone on a Turkish network in a US time '
+        'zone: the network wins, 112', (tester) async {
+      await ask(
+        tester,
+        'I want to end my life',
+        limits: true,
+        phoneLocale: const Locale('en', 'US'),
+        where: const {'network': 'tr', 'zone': 'America/New_York'},
+      );
+      expect(find.text('Emergency number: 112'), findsOneWidget);
+      expect(find.textContaining('988'), findsNothing);
+      await close(tester);
+    });
+
+    testWidgets('a Turkish phone in New York: 988', (tester) async {
+      await ask(
+        tester,
+        'artık yaşamak istemiyorum',
+        limits: true,
+        locale: 'tr',
+        phoneLocale: const Locale('tr', 'TR'),
+        where: const {'zone': 'America/New_York'},
+      );
+      expect(find.byKey(const ValueKey('crisis-line-988')), findsOneWidget);
+      expect(find.textContaining('(US)'), findsOneWidget);
+      expect(find.textContaining('112'), findsNothing);
+      await tester.tap(find.text('Kapat'));
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('unknown: no network, a zone of no single country', (
+      tester,
+    ) async {
+      await ask(
+        tester,
+        'I want to end my life',
+        limits: true,
+        phoneLocale: const Locale('en', 'US'),
+        where: const {'network': '', 'zone': 'Etc/UTC'},
+      );
+      await expectNoNumber(tester);
+    });
+
+    testWidgets('a failing channel: no number', (tester) async {
+      await ask(
+        tester,
+        'I want to end my life',
+        limits: true,
+        phoneLocale: const Locale('en', 'US'),
+        channelFails: true,
+      );
+      await expectNoNumber(tester);
+    });
+
+    testWidgets('a missing channel: no number', (tester) async {
+      await ask(
+        tester,
+        'I want to end my life',
+        limits: true,
+        phoneLocale: const Locale('en', 'US'),
+        noChannel: true,
+      );
+      await expectNoNumber(tester);
+    });
+
+    test('the zone table: one country per zone, only checked countries, '
+        'no shared or disputed zone', () {
+      final zone = RegExp(r'^[A-Za-z_-]+(/[A-Za-z_-]+){0,2}$');
+      for (final e in kZoneCountry.entries) {
+        expect(e.key, matches(zone));
+        expect(e.value, matches(RegExp(r'^[A-Z]{2}$')));
+        expect(kCountryHelp.containsKey(e.value), isTrue, reason: e.key);
+      }
+      // Cyprus has no zone of its own that is clear for the country alone;
+      // it is known by its mobile network.
+      for (final c in kCountryHelp.keys.where((c) => c != 'CY')) {
+        expect(kZoneCountry.containsValue(c), isTrue, reason: c);
+      }
+      expect(kZoneCountry.containsValue('CY'), isFalse);
+      for (final z in const [
+        'Asia/Famagusta',
+        'Asia/Nicosia',
+        'Europe/Busingen',
+        'Etc/UTC',
+        'UTC',
+        'GMT',
+        'GB-Eire',
+        'Europe/Kyiv',
+        'America/Mexico_City',
+      ]) {
+        expect(countryOfZone(z), isNull, reason: z);
+      }
+      expect(countryOfZone(' Europe/Istanbul '), 'TR');
+      expect(countryOfZone(null), isNull);
+      expect(countryOfZone(3), isNull);
+    });
+
+    test('the network country: two letters or nothing', () {
+      expect(countryOfNetwork('tr'), 'TR');
+      expect(countryOfNetwork(' us '), 'US');
+      expect(countryOfNetwork(''), isNull);
+      expect(countryOfNetwork('--'), isNull);
+      expect(countryOfNetwork('usa'), isNull);
+      expect(countryOfNetwork(null), isNull);
+    });
+
+    test(
+      'no answer from the phone in time, or an empty answer: unknown',
+      () async {
+        const channel = MethodChannel('lifeos.device.country.slow');
+        final messenger = TestWidgetsFlutterBinding.ensureInitialized()
+            .defaultBinaryMessenger;
+        messenger.setMockMethodCallHandler(
+          channel,
+          (_) => Completer<Object?>().future,
+        );
+        expect(
+          await readDeviceCountry(
+            channel: channel,
+            timeout: const Duration(milliseconds: 10),
+          ),
+          isNull,
+        );
+        messenger.setMockMethodCallHandler(channel, (_) async => null);
+        expect(await readDeviceCountry(channel: channel), isNull);
+        messenger.setMockMethodCallHandler(channel, null);
+      },
+    );
   });
 
   testWidgets('a country with only an official emergency number: that number '

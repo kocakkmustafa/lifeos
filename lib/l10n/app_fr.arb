@@ -7185,7 +7185,7 @@
   "searchHealthRange": "Minimum : {low} · maximum : {high}",
   "searchHealthTotal": "Total : {value}",
   "searchHealthNote": "Uniquement tes propres entrées, additionnées. Ce n'est pas une évaluation médicale.",
-  "crisisLinesCountry": "Ces numéros concernent le pays réglé sur ce téléphone ({country}). Si tu es ailleurs, appelle le numéro d'urgence local.",
+  "crisisLinesCountry": "Ces numéros concernent le pays où ce téléphone semble se trouver ({country}), d'après son réseau mobile ou son fuseau horaire. Si tu es ailleurs, appelle le numéro d'urgence local.",
   "imageTextEntry": "Lire le texte d'une photo",
   "imageTextTitle": "Texte d'une photo",
   "imageTextIntro": "La photo est lue sur ce téléphone. Elle n'est envoyée nulle part et elle est supprimée quand tu quittes cet écran. Rien n'est enregistré tant que tu n'envoies pas le texte toi-même.",
@@ -7332,5 +7332,17 @@
   "stripCurrencyKept": "Ceci est tenu dans une autre devise. Une modification dans une autre devise n'est pas faite, rien n'est converti.",
   "storyFinanceRuleNoMovements": "Tes mouvements ne peuvent pas être lus ici, donc cette règle n'a pas d'aperçu. Rien n'est enregistré.",
   "stripSourceBank": "ton relevé bancaire",
-  "stripSourceFile": "un fichier importé"
+  "stripSourceFile": "un fichier importé",
+  "searchWordOther": "Autre",
+  "searchWordAssetStock": "Actions",
+  "searchWordAssetCrypto": "Crypto",
+  "searchWordAssetGold": "Or",
+  "searchWordAssetCash": "Espèces",
+  "searchWordBiweekly": "Toutes les deux semaines",
+  "searchWordQuarterly": "Tous les trois mois",
+  "searchWordYears": "{count, plural, =1{1 an} other{{count} ans}}",
+  "searchWordPaused": "En pause",
+  "searchWordStopped": "Abandonné",
+  "searchWordCompleted": "Terminé",
+  "searchWordStudy": "Études"
 }

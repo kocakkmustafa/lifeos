@@ -7185,7 +7185,7 @@
   "searchHealthRange": "Najniższa: {low} · najwyższa: {high}",
   "searchHealthTotal": "Suma: {value}",
   "searchHealthNote": "Tylko twoje własne wpisy, zsumowane. To nie jest ocena medyczna.",
-  "crisisLinesCountry": "Te numery dotyczą kraju ustawionego w tym telefonie ({country}). Jeśli jesteś gdzie indziej, zadzwoń pod tamtejszy numer alarmowy.",
+  "crisisLinesCountry": "Te numery dotyczą kraju, w którym wydaje się być ten telefon ({country}), według sieci komórkowej lub strefy czasowej. Jeśli jesteś gdzie indziej, zadzwoń pod tamtejszy numer alarmowy.",
   "imageTextEntry": "Odczytaj tekst ze zdjęcia",
   "imageTextTitle": "Tekst ze zdjęcia",
   "imageTextIntro": "Zdjęcie jest odczytywane na tym telefonie. Nie jest nigdzie wysyłane i zostaje usunięte, gdy opuścisz ten ekran. Nic nie jest zapisywane, dopóki sam nie wyślesz tekstu.",
@@ -7332,5 +7332,17 @@
   "stripCurrencyKept": "To jest prowadzone w innej walucie. Zmiana w innej walucie nie jest wprowadzana, nic nie jest przeliczane.",
   "storyFinanceRuleNoMovements": "Twoich operacji nie można tu odczytać, więc ta reguła nie ma podglądu. Nic nie zostanie zapisane.",
   "stripSourceBank": "twój wyciąg bankowy",
-  "stripSourceFile": "zaimportowany plik"
+  "stripSourceFile": "zaimportowany plik",
+  "searchWordOther": "Inne",
+  "searchWordAssetStock": "Akcje",
+  "searchWordAssetCrypto": "Kryptowaluty",
+  "searchWordAssetGold": "Złoto",
+  "searchWordAssetCash": "Gotówka",
+  "searchWordBiweekly": "Co dwa tygodnie",
+  "searchWordQuarterly": "Co trzy miesiące",
+  "searchWordYears": "{count, plural, =1{1 rok} few{{count} lata} many{{count} lat} other{{count} roku}}",
+  "searchWordPaused": "Wstrzymane",
+  "searchWordStopped": "Porzucone",
+  "searchWordCompleted": "Ukończone",
+  "searchWordStudy": "Nauka"
 }
