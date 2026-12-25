@@ -12,6 +12,7 @@ import 'package:lifeos/domain/story/story_types.dart';
 import 'package:lifeos/domain/write_gate/write_types.dart';
 import 'package:lifeos/features/story/confirm_strip.dart';
 import 'package:lifeos/features/story/confirm_strip_view.dart';
+import 'package:lifeos/features/story/strip_words.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 
 import 'confirm_strip_test.dart' show Gate, now, story;
@@ -32,27 +33,35 @@ void main() {
   );
   final spec = EntitySpec(const [c1, c2]);
 
+  final w = StripWords(l, 'en');
+
   test('options of a person card: own labels and a new person', () {
-    final words = entityOptionWords(l, 'person', spec, null)!;
-    expect(spec.options.map(words), [c1.label, c2.label, 'A new person']);
+    expect(spec.options.map((o) => w.option('person', 'card', spec, o)), [
+      c1.label,
+      c2.label,
+      'A new person',
+    ]);
   });
 
   test('another kind keeps its own words for "none"', () {
-    final words = entityOptionWords(l, 'expense', spec, (o) => 'x$o')!;
-    expect(words(noEntityOption), 'x$noEntityOption');
-    expect(words(entityOptionOf(c2)), c2.label);
+    expect(
+      w.option('expense', 'entity', spec, noEntityOption),
+      l.stripEntityNone,
+    );
+    expect(w.option('expense', 'entity', spec, entityOptionOf(c2)), c2.label);
   });
 
-  test('a spec that is no entity keeps the fallback', () {
-    String f(String o) => o;
-    expect(entityOptionWords(l, 'person', const ChoiceSpec(['a']), f), f);
+  test('the value "none" of a person item is a new person', () {
+    final f = SourcedField(key: 'card', spec: spec, value: const NoEntity());
+    expect(w.value('person', f), 'A new person');
+    expect(w.value('expense', f), l.stripEntityNone);
   });
 
   test('kind and field names of the person item', () {
-    expect(kindName(l, 'person', null), 'Person');
-    expect(fieldName(l, 'person', 'name', null), 'Name');
-    expect(fieldName(l, 'person', 'card', null), 'Which person?');
-    expect(fieldName(l, 'expense', 'note', null), l.stripFieldNote);
+    expect(w.kind('person'), 'Person');
+    expect(w.field('person', 'name'), 'Name');
+    expect(w.field('person', 'card'), 'Which person?');
+    expect(w.field('expense', 'note'), l.stripFieldNote);
   });
 }
 
