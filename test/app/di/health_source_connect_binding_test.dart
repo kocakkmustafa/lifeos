@@ -432,16 +432,22 @@ void main() {
   test('cancel: a late answer of the port changes nothing, nothing of it can '
       'be saved, the next read starts clean', () async {
     final way = switchOn();
+    await way.connect('healthkit');
+    final stored = rowOf(await way.status('healthkit'));
     final base = await journalRows();
-    port.hold = Completer<void>();
+    port
+      ..readTypes.clear()
+      ..hold = Completer<void>();
     final flag = SourceCancelFlag();
     final running = way.connect('healthkit', cancel: flag);
-    await Future<void>.delayed(Duration.zero);
+    await reading();
     flag.cancelled = true;
     port.hold!.complete();
     final r = await running;
     expect(r.cancelled, isTrue);
     expect(r.toAdd, 0);
+    // The stored row is the one before the cancelled read.
+    expect(rowOf(await way.status('healthkit')), stored);
     await way.save(r);
     expect(await journalRows(), base);
 
@@ -456,14 +462,21 @@ void main() {
     () async {
       var who = owner;
       final way = switchOn(who: () => who);
-      port.hold = Completer<void>();
+      await way.connect('healthkit', types: {'sleep'});
+      final stored = rowOf(await way.status('healthkit'));
+      port
+        ..readTypes.clear()
+        ..hold = Completer<void>();
       final running = way.connect('healthkit');
-      await Future<void>.delayed(Duration.zero);
+      await reading();
       who = 'acct:other';
       port.hold!.complete();
       final r = await running;
       expect(r.cancelled, isTrue);
       expect(r.toAdd, 0);
+      // The first account's row is not touched by the read.
+      who = owner;
+      expect(rowOf(await way.status('healthkit')), stored);
     },
   );
 

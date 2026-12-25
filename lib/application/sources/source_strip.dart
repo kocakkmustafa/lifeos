@@ -3,8 +3,6 @@
 /// choose is one write per record through `StoryCommit.chooseSource`.
 library;
 
-import 'dart:convert';
-
 import 'package:lifeos/application/sources/source_status_store.dart';
 import 'package:lifeos/application/sources/sources.dart';
 import 'package:lifeos/application/story/kinds/measure_kind.dart';
@@ -102,7 +100,7 @@ class SourceStrip {
     bool offerUndone = false,
   }) async {
     final owner = r.ownerRef;
-    final start = _ReadStart(owner, id, await status.get(owner, id));
+    final start = _ReadStart(await status.get(owner, id), cancel);
     final before = start.before;
     try {
       return await _read(id, r, cancel, start, offerUndone);
@@ -401,10 +399,9 @@ class SourceStrip {
   /// the row as it is now, so a pause, a keep or a forget given while the
   /// read ran stays. A forget given while it ran is not undone: a row that
   /// was there at the start and is gone now is not made again. A cancelled
-  /// read writes only over the very row it began with and only while no
-  /// later read of the source began, so its late answer never covers a
-  /// later read, a pause or a forget, and a cancelled first read leaves no
-  /// row behind.
+  /// read writes nothing at all, also when the cancel came after the
+  /// platform answered: its late answer never changes the stored row, never
+  /// covers a later read, and a cancelled first read leaves no row behind.
   Future<SourceStatus> _put(
     String owner,
     SourceStatus st,
@@ -426,8 +423,7 @@ class SourceStrip {
         clearRead: now?.readTypes == null,
       );
       if (now == null && before != null) return null;
-      if (st.state == SourceState.cancelled &&
-          (!start.isLatest || !_sameRow(now, before))) {
+      if (st.state == SourceState.cancelled || start.cancel.cancelled) {
         return null;
       }
       return shown;
@@ -502,8 +498,11 @@ class SourceStrip {
           ),
     };
     final n = b.items.where(answers).length;
-    final st = await status.update(b.ownerRef, id, (now) {
-      final s = now ?? b.status;
+    // A source forgotten since the read keeps no answer: its row is not
+    // made again (the forget stays).
+    final st = await status.updateIf(b.ownerRef, id, (now) {
+      if (now == null) return null;
+      final s = now;
       final moved = n > s.conflictCount ? s.conflictCount : n;
       return SourceStatus(
         sourceId: s.sourceId,
@@ -523,6 +522,7 @@ class SourceStrip {
         readDays: s.readDays,
       );
     });
+    if (st == null) return b;
     return SourceBatch(
       ownerRef: b.ownerRef,
       status: st,
@@ -619,26 +619,10 @@ class _WithSaved implements SourceMemory {
   }
 }
 
-/// The same stored row: nothing was written between the two reads of it.
-bool _sameRow(SourceStatus? a, SourceStatus? b) =>
-    a != null &&
-    b != null &&
-    jsonEncode(sourceStatusToJson(a)) == jsonEncode(sourceStatusToJson(b));
-
-/// One read of one source for one owner: the row it began with, and its
-/// place among the reads of that source (kept for the life of the app; a
-/// late answer only ever comes within it).
+/// One read: the row it began with and its cancel.
 class _ReadStart {
-  _ReadStart(this.owner, this.id, this.before)
-    : seq = _last[(owner, id)] = (_last[(owner, id)] ?? 0) + 1;
+  const _ReadStart(this.before, this.cancel);
 
-  static final _last = <(String, SourceId), int>{};
-
-  final String owner;
-  final SourceId id;
   final SourceStatus? before;
-  final int seq;
-
-  /// No later read of the same source and owner began.
-  bool get isLatest => _last[(owner, id)] == seq;
+  final SourceCancel cancel;
 }

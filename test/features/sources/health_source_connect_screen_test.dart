@@ -99,9 +99,13 @@ class _Way implements HealthSourceConnect {
   Future<HealthReadChoice> choice(SourceId id) async =>
       HealthReadChoice(offered: storeGives, types: storeGives.toSet(), days: 7);
 
+  /// The choice cannot be written.
+  bool failChoose = false;
+
   @override
   Future<void> choose(SourceId id, SourceChoice choice) async {
     calls.add('choose ${choice.name}');
+    if (failChoose) throw StateError('store');
     row = choice == SourceChoice.forget
         ? null
         : SourceStatus(
@@ -415,5 +419,37 @@ void main() {
     await t.pumpAndSettle();
     expect(find.byKey(const ValueKey('health-load-failed')), findsNothing);
     expect(find.byKey(const ValueKey('health-type-sleep')), findsOneWidget);
+  });
+
+  testWidgets('read now with no type to read starts no read; a choice that '
+      'cannot be written says so', (t) async {
+    final way = _Way()
+      ..storeGives = const []
+      ..row = SourceStatus(
+        sourceId: 'healthkit',
+        state: SourceState.ok,
+        lastReadAt: DateTime(2026, 12, 7, 9),
+        choice: SourceChoice.pause,
+      );
+    await t.pumpWidget(_app(way));
+    await t.pumpAndSettle();
+    await t.tap(find.text(_en.srcReadNow));
+    await t.pumpAndSettle();
+    expect(way.calls, ['choose readNow']);
+    expect(find.byKey(const ValueKey('health-failed')), findsNothing);
+
+    final broken = _Way()
+      ..failChoose = true
+      ..row = SourceStatus(
+        sourceId: 'healthkit',
+        state: SourceState.ok,
+        lastReadAt: DateTime(2026, 12, 7, 9),
+      );
+    await t.pumpWidget(const SizedBox());
+    await t.pumpWidget(_app(broken));
+    await t.pumpAndSettle();
+    await t.tap(find.text(_en.srcPause));
+    await t.pumpAndSettle();
+    expect(find.byKey(const ValueKey('health-failed')), findsOneWidget);
   });
 }

@@ -290,7 +290,8 @@ class HealthSourceConnect {
         from: DateTime(now.year, now.month, now.day - back),
         to: now,
       ),
-      flag,
+      // Another account now counts as a cancel: the strip writes nothing.
+      _CancelOrOwner(flag, () => _activeOwner() != owner),
     );
     // A late answer after a cancel, or another account now: nothing of the
     // read is offered (the strip counts it as cancelled).
@@ -347,4 +348,15 @@ class HealthSourceConnect {
 /// The bound way; null until the gate starts (and in tests).
 abstract final class HealthSourceConnects {
   static HealthSourceConnect? current;
+}
+
+/// The screen's cancel, or another account than the read's owner.
+class _CancelOrOwner implements SourceCancel {
+  _CancelOrOwner(this.flag, this.otherOwner);
+
+  final SourceCancel flag;
+  final bool Function() otherOwner;
+
+  @override
+  bool get cancelled => flag.cancelled || otherOwner();
 }

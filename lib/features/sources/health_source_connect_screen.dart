@@ -155,16 +155,30 @@ class _HealthSourceConnectScreenState extends State<HealthSourceConnectScreen> {
   Future<void> _onChoice(SourceId id, SourceChoice choice) async {
     if (_working) return;
     if (choice == SourceChoice.forget && !await _confirmForget()) return;
-    setState(() => _working = true);
+    if (!mounted) return;
+    setState(() {
+      _working = true;
+      _cancelledNow = false;
+    });
     try {
       await widget.connector.choose(id, choice);
-    } finally {
-      if (mounted) setState(() => _working = false);
+    } on Object {
+      if (mounted) {
+        setState(() {
+          _working = false;
+          _stage = _Stage.failed;
+        });
+      }
+      return;
     }
     if (!mounted) return;
-    // What was read but not saved goes with every choice; read now goes on.
+    setState(() => _working = false);
+    // What was read but not saved goes with every choice; read now goes on,
+    // only with at least one type chosen.
     await _load();
-    if (choice == SourceChoice.readNow && mounted) await _connect();
+    if (choice == SourceChoice.readNow && mounted && _types.isNotEmpty) {
+      await _connect();
+    }
   }
 
   Future<bool> _confirmForget() async {
