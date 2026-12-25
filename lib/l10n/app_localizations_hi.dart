@@ -17661,7 +17661,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String crisisLinesCountry(String country) {
-    return 'ये नंबर इस फ़ोन पर सेट देश ($country) के लिए हैं। अगर आप कहीं और हैं, तो वहाँ के स्थानीय आपातकालीन नंबर पर कॉल करें।';
+    return 'ये नंबर उस देश ($country) के लिए हैं जहाँ यह फ़ोन लगता है, मोबाइल नेटवर्क या समय क्षेत्र के अनुसार। अगर आप कहीं और हैं, तो वहाँ के स्थानीय आपातकालीन नंबर पर कॉल करें।';
   }
 
   @override
@@ -17807,4 +17807,451 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get decisionNotWhole =>
       'यहाँ नहीं दिखाया गया: ये रिकॉर्ड बंद हैं या पूरे नहीं पढ़े जा सकते।';
+
+  @override
+  String get stripKindAsset => 'आपकी चीज़ें';
+
+  @override
+  String get stripKindTracker => 'नया माप';
+
+  @override
+  String get stripKindCategory => 'नई श्रेणी';
+
+  @override
+  String get stripKindPlan => 'योजना';
+
+  @override
+  String get stripKindFinanceRule => 'श्रेणी नियम';
+
+  @override
+  String get stripKindBudget => 'बजट';
+
+  @override
+  String get stripKindFinanceGoal => 'बचत लक्ष्य';
+
+  @override
+  String get stripKindSubscription => 'सदस्यता';
+
+  @override
+  String get stripKindPortfolio => 'निवेश';
+
+  @override
+  String get stripKindStudy => 'पढ़ाई';
+
+  @override
+  String get stripKindWorkout => 'व्यायाम';
+
+  @override
+  String get stripKindMeal => 'भोजन';
+
+  @override
+  String get stripKindBody => 'शरीर का माप';
+
+  @override
+  String get stripKindVitals => 'नब्ज़ और रक्तचाप';
+
+  @override
+  String get stripKindTask => 'कार्य';
+
+  @override
+  String get stripKindRoutine => 'दिनचर्या';
+
+  @override
+  String get stripKindLifePlan => 'जीवन योजना';
+
+  @override
+  String get stripKindLifePlanProgress => 'योजना की प्रगति';
+
+  @override
+  String get stripKindHabitCheck => 'आदत';
+
+  @override
+  String get stripKindJournal => 'डायरी';
+
+  @override
+  String get stripKindOther => 'प्रविष्टि';
+
+  @override
+  String get stripFieldEntity => 'से जुड़ा';
+
+  @override
+  String get stripFieldName => 'नाम';
+
+  @override
+  String get stripFieldTitle => 'शीर्षक';
+
+  @override
+  String get stripFieldCategory => 'श्रेणी';
+
+  @override
+  String get stripFieldPeriod => 'अवधि';
+
+  @override
+  String get stripFieldNextCharge => 'अगला भुगतान';
+
+  @override
+  String get stripFieldPattern => 'नोट के शब्द';
+
+  @override
+  String get stripFieldType => 'प्रकार';
+
+  @override
+  String get stripFieldQuantity => 'मात्रा';
+
+  @override
+  String get stripFieldAmountTold => 'आपकी बताई राशि';
+
+  @override
+  String get stripFieldRole => 'राशि है';
+
+  @override
+  String get stripFieldThing => 'चीज़';
+
+  @override
+  String get stripFieldThingKind => 'चीज़ का प्रकार';
+
+  @override
+  String get stripFieldBoughtOn => 'खरीदने का दिन';
+
+  @override
+  String get stripFieldWarranty => 'वारंटी तक';
+
+  @override
+  String get stripFieldReminder => 'अनुस्मारक';
+
+  @override
+  String get stripFieldDue => 'नियत तारीख';
+
+  @override
+  String get stripFieldKm => 'किलोमीटर पर';
+
+  @override
+  String get stripFieldCadence => 'कितनी बार';
+
+  @override
+  String get stripFieldTarget => 'लक्ष्य';
+
+  @override
+  String get stripFieldUnit => 'इकाई';
+
+  @override
+  String get stripFieldMinutes => 'मिनट';
+
+  @override
+  String get stripFieldFoods => 'खाद्य पदार्थ';
+
+  @override
+  String get stripFieldCalories => 'कैलोरी';
+
+  @override
+  String get stripFieldGrams => 'ग्राम';
+
+  @override
+  String get stripFieldMeal => 'भोजन';
+
+  @override
+  String get stripFieldMetric => 'माप';
+
+  @override
+  String get stripFieldLower => 'निचला मान';
+
+  @override
+  String get stripFieldUpper => 'ऊपरी मान';
+
+  @override
+  String get stripFieldActivity => 'गतिविधि';
+
+  @override
+  String get stripFieldState => 'स्थिति';
+
+  @override
+  String get stripFieldCloses => 'पूरा करता कार्य';
+
+  @override
+  String get stripFieldRoutine => 'दिनचर्या';
+
+  @override
+  String get stripFieldDays => 'दिन';
+
+  @override
+  String get stripFieldHorizon => 'अवधि';
+
+  @override
+  String get stripFieldPlan => 'योजना';
+
+  @override
+  String get stripFieldPercent => 'प्रगति';
+
+  @override
+  String get stripFieldText => 'पाठ';
+
+  @override
+  String get stripFieldPreview => 'पूर्वावलोकन';
+
+  @override
+  String get stripFieldCourse => 'कोर्स या किताब';
+
+  @override
+  String get stripFieldOther => 'विवरण';
+
+  @override
+  String get stripEntityNone => 'इनमें से कोई नहीं';
+
+  @override
+  String get stripEntityChoose =>
+      'आपकी कई प्रविष्टियों का यही नाम है। एक चुनें, या कोई नहीं।';
+
+  @override
+  String get stripValueUnreadable => 'स्पष्ट नहीं';
+
+  @override
+  String get stripPeriodQuarterly => 'हर तीन महीने';
+
+  @override
+  String get stripPortfolioTypeStock => 'शेयर';
+
+  @override
+  String get stripPortfolioTypeCrypto => 'क्रिप्टो';
+
+  @override
+  String get stripPortfolioTypeGold => 'सोना';
+
+  @override
+  String get stripPortfolioRoleUnit => 'एक की कीमत';
+
+  @override
+  String get stripPortfolioRoleTotal => 'कुल भुगतान';
+
+  @override
+  String get stripPortfolioRoleValue => 'आपके अनुसार अभी का मूल्य';
+
+  @override
+  String stripProblemAsked(String field) {
+    return '$field अभी नहीं बताया गया। देने के लिए टैप करें।';
+  }
+
+  @override
+  String stripProblemNotADay(String field) {
+    return '$field कोई दिन नहीं है। एक दिन चुनें।';
+  }
+
+  @override
+  String stripProblemFuture(String field) {
+    return '$field आज के बाद है। आज या पहले का कोई दिन चुनें।';
+  }
+
+  @override
+  String stripProblemPast(String field) {
+    return '$field आज के बाद होना चाहिए।';
+  }
+
+  @override
+  String stripProblemTooLong(String field) {
+    return '$field बहुत लंबा है। छोटा करें।';
+  }
+
+  @override
+  String stripProblemNotPositive(String field) {
+    return '$field शून्य से अधिक होना चाहिए।';
+  }
+
+  @override
+  String stripProblemRange(String field) {
+    return '$field सहेजे जा सकने वाले मानों से बाहर है। जाँचें।';
+  }
+
+  @override
+  String get stripProblemMoodRange => 'मूड 1 से 5 तक की पूर्ण संख्या है।';
+
+  @override
+  String stripProblemUnit(String field) {
+    return '$field की इकाई मेल नहीं खाती। जाँचें।';
+  }
+
+  @override
+  String stripProblemChoose(String field) {
+    return '$field चुनें।';
+  }
+
+  @override
+  String stripProblemNoSource(String field) {
+    return '$field आपके शब्दों में नहीं मिला। जाँचें।';
+  }
+
+  @override
+  String get stripProblemPressureOrder =>
+      'निचला मान ऊपरी मान से कम होना चाहिए।';
+
+  @override
+  String get stripAlreadySavedThatDay => 'उस दिन आपने ऐसा एक पहले ही सहेजा है।';
+
+  @override
+  String get storyFinanceRuleExists =>
+      'यह नियम पहले से है। कुछ नया नहीं जोड़ा जाता।';
+
+  @override
+  String storyAssetThingExists(String name) {
+    return '$name पहले से आपकी चीज़ों में है। यह जैसा है वैसा ही रहता है; दूसरा नहीं बनाया जाता।';
+  }
+
+  @override
+  String stripHorizonYears(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count साल',
+      one: '1 साल',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String stripUnitMinutes(String value) {
+    return '$value मिनट';
+  }
+
+  @override
+  String stripUnitHours(String value) {
+    return '$value घंटे';
+  }
+
+  @override
+  String stripUnitSteps(num count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString क़दम',
+      one: '1 क़दम',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String stripUnitCups(num count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString कप',
+      one: '1 कप',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String stripUnitMood(String value) {
+    return '5 में से $value';
+  }
+
+  @override
+  String stripUnitBpm(String value) {
+    return '$value धड़कन/मिनट';
+  }
+
+  @override
+  String stripUnitPercent(String value) {
+    return '$value%';
+  }
+
+  @override
+  String stripUnitShares(num count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString यूनिट',
+      one: '1 यूनिट',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stripEntityKindPerson => 'व्यक्ति';
+
+  @override
+  String get stripEntityKindAccount => 'खाता';
+
+  @override
+  String get stripEntityKindPlace => 'जगह';
+
+  @override
+  String get stripEntityKindThing => 'चीज़';
+
+  @override
+  String storySubscriptionCurrencyKept(String currency) {
+    return 'यह सदस्यता $currency में रखी जाती है। किसी दूसरी मुद्रा में बदलाव नहीं किया जाता और कुछ भी बदला नहीं जाता।';
+  }
+
+  @override
+  String storyPortfolioTypeKept(String name) {
+    return '$name किसी दूसरे प्रकार की संपत्ति के रूप में सहेजा गया है। प्रकार नहीं बदला जाता; कुछ भी सहेजा नहीं गया।';
+  }
+
+  @override
+  String get stripCurrencyKept =>
+      'यह किसी दूसरी मुद्रा में रखा जाता है। किसी दूसरी मुद्रा में बदलाव नहीं किया जाता और कुछ भी बदला नहीं जाता।';
+
+  @override
+  String get storyFinanceRuleNoMovements =>
+      'आपके लेन-देन यहाँ पढ़े नहीं जा सकते, इसलिए इस नियम का कोई पूर्वावलोकन नहीं है। कुछ भी सहेजा नहीं जाता।';
+
+  @override
+  String get stripSourceBank => 'आपके बैंक स्टेटमेंट';
+
+  @override
+  String get stripSourceFile => 'आपकी आयात की हुई फ़ाइल';
+
+  @override
+  String get searchWordOther => 'अन्य';
+
+  @override
+  String get searchWordAssetStock => 'शेयर';
+
+  @override
+  String get searchWordAssetCrypto => 'क्रिप्टो';
+
+  @override
+  String get searchWordAssetGold => 'सोना';
+
+  @override
+  String get searchWordAssetCash => 'नकद';
+
+  @override
+  String get searchWordBiweekly => 'हर दो हफ़्ते';
+
+  @override
+  String get searchWordQuarterly => 'हर तीन महीने';
+
+  @override
+  String searchWordYears(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count साल',
+      one: '1 साल',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get searchWordPaused => 'रुका हुआ';
+
+  @override
+  String get searchWordStopped => 'छोड़ा गया';
+
+  @override
+  String get searchWordCompleted => 'पूरा हुआ';
+
+  @override
+  String get searchWordStudy => 'पढ़ाई';
 }

@@ -433,7 +433,7 @@ String budgetSummary(BudgetRecord b) {
   return '${b.category} · $whole ${b.limit.currency} / $budgetMonth';
 }
 
-class BudgetKind implements StoryKind, KindDuplicates {
+class BudgetKind implements StoryKind, KindDuplicates, KindDaylessTwins {
   BudgetKind({
     FinanceBudgetPort? port,
     String Function() activeOwner = activeFinanceOwner,

@@ -29,12 +29,14 @@ import 'package:lifeos/app/di/daily_health_binding.dart';
 import 'package:lifeos/app/di/asset_story_binding.dart';
 import 'package:lifeos/app/di/expense_port_binding.dart';
 import 'package:lifeos/app/di/finance_budget_binding.dart';
+import 'package:lifeos/app/di/correction_learning_binding.dart';
 import 'package:lifeos/app/di/finance_goal_binding.dart';
 import 'package:lifeos/app/di/life_plan_binding.dart';
 import 'package:lifeos/app/di/finance_portfolio_binding.dart';
 import 'package:lifeos/app/di/finance_rule_binding.dart';
 import 'package:lifeos/app/di/finance_subscription_binding.dart';
 import 'package:lifeos/app/di/measure_port_binding.dart';
+import 'package:lifeos/app/di/old_records_search_binding.dart';
 import 'package:lifeos/app/di/routine_story_port_binding.dart';
 import 'package:lifeos/app/di/story_history_binding.dart';
 import 'package:lifeos/app/di/task_story_binding.dart';
@@ -102,6 +104,7 @@ class WriteGateRuntime {
     StorySurface.suggestions = null;
     StoryHistoryIndexes.current = null;
     unbindStoryHistory();
+    unbindOldRecordSearch();
     TaskStoryPorts.current = null;
     MoodEntryPorts.current = null;
     HabitCheckPorts.current = null;
@@ -115,6 +118,7 @@ class WriteGateRuntime {
     unbindFinanceBudget();
     unbindFinanceGoal();
     unbindLifePlan();
+    unbindCorrectionLearning();
     unbindFinanceSubscription();
     unbindFinancePortfolio();
   }
@@ -194,13 +198,16 @@ Future<WriteGateStartupResult?> startWriteGateRuntime(
   unbindFinanceBudget();
   unbindFinanceGoal();
   unbindLifePlan();
+  unbindCorrectionLearning();
   unbindFinanceSubscription();
   unbindFinancePortfolio();
   // YENİ-66b: kapı commit'i hesap değişimi bariyerini tutar. DB'ye bağlı
   // değildir (süreç içi sayaç); kurulum düşse de bağlı kalır.
   WriteGateBarrier.hold = AccountSwitchBarrier.hold;
   bindMemoryChatCommands(); // L2-096: memory commands of the chat
+  bindCorrectionLearning(); // L2-085: rules learned from corrections
   bindStoryHistory(db); // L2-080: history readers over this database
+  bindOldRecordSearch(); // L2-093: search finds saved money and health
   bindMoodEntryPort(); // L2-156: a source's mood is the day's mood
   bindHabitCheckPort(db); // L2-156: a source's habit check, a routine log
   bindJournalEntryPort(); // L2-156: a source's journal entry

@@ -17801,7 +17801,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String crisisLinesCountry(String country) {
-    return 'Questi numeri valgono per il paese impostato su questo telefono ($country). Se ti trovi altrove, chiama il numero di emergenza del posto.';
+    return 'Questi numeri valgono per il paese in cui sembra trovarsi questo telefono ($country), in base alla rete mobile o al fuso orario. Se ti trovi altrove, chiama il numero di emergenza del posto.';
   }
 
   @override
@@ -17948,4 +17948,452 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get decisionNotWhole =>
       'Non mostrato qui: questi dati sono disattivati o non si possono leggere per intero.';
+
+  @override
+  String get stripKindAsset => 'Le tue cose';
+
+  @override
+  String get stripKindTracker => 'Nuova misurazione';
+
+  @override
+  String get stripKindCategory => 'Nuova categoria';
+
+  @override
+  String get stripKindPlan => 'Piano';
+
+  @override
+  String get stripKindFinanceRule => 'Regola di categoria';
+
+  @override
+  String get stripKindBudget => 'Budget';
+
+  @override
+  String get stripKindFinanceGoal => 'Obiettivo di risparmio';
+
+  @override
+  String get stripKindSubscription => 'Abbonamento';
+
+  @override
+  String get stripKindPortfolio => 'Investimento';
+
+  @override
+  String get stripKindStudy => 'Studio';
+
+  @override
+  String get stripKindWorkout => 'Allenamento';
+
+  @override
+  String get stripKindMeal => 'Pasto';
+
+  @override
+  String get stripKindBody => 'Misura corporea';
+
+  @override
+  String get stripKindVitals => 'Battito e pressione';
+
+  @override
+  String get stripKindTask => 'Attività';
+
+  @override
+  String get stripKindRoutine => 'Routine';
+
+  @override
+  String get stripKindLifePlan => 'Piano di vita';
+
+  @override
+  String get stripKindLifePlanProgress => 'Avanzamento del piano';
+
+  @override
+  String get stripKindHabitCheck => 'Abitudine';
+
+  @override
+  String get stripKindJournal => 'Diario';
+
+  @override
+  String get stripKindOther => 'Voce';
+
+  @override
+  String get stripFieldEntity => 'Collegato a';
+
+  @override
+  String get stripFieldName => 'Nome';
+
+  @override
+  String get stripFieldTitle => 'Titolo';
+
+  @override
+  String get stripFieldCategory => 'Categoria';
+
+  @override
+  String get stripFieldPeriod => 'Periodo';
+
+  @override
+  String get stripFieldNextCharge => 'Prossimo addebito';
+
+  @override
+  String get stripFieldPattern => 'Parole nella nota';
+
+  @override
+  String get stripFieldType => 'Tipo';
+
+  @override
+  String get stripFieldQuantity => 'Quantità';
+
+  @override
+  String get stripFieldAmountTold => 'Importo indicato';
+
+  @override
+  String get stripFieldRole => 'L\'importo è';
+
+  @override
+  String get stripFieldThing => 'Oggetto';
+
+  @override
+  String get stripFieldThingKind => 'Tipo di oggetto';
+
+  @override
+  String get stripFieldBoughtOn => 'Acquistato il';
+
+  @override
+  String get stripFieldWarranty => 'Garanzia fino al';
+
+  @override
+  String get stripFieldReminder => 'Promemoria';
+
+  @override
+  String get stripFieldDue => 'Scadenza';
+
+  @override
+  String get stripFieldKm => 'Ai chilometri';
+
+  @override
+  String get stripFieldCadence => 'Con che frequenza';
+
+  @override
+  String get stripFieldTarget => 'Obiettivo';
+
+  @override
+  String get stripFieldUnit => 'Unità';
+
+  @override
+  String get stripFieldMinutes => 'Minuti';
+
+  @override
+  String get stripFieldFoods => 'Alimenti';
+
+  @override
+  String get stripFieldCalories => 'Calorie';
+
+  @override
+  String get stripFieldGrams => 'Grammi';
+
+  @override
+  String get stripFieldMeal => 'Pasto';
+
+  @override
+  String get stripFieldMetric => 'Misurazione';
+
+  @override
+  String get stripFieldLower => 'Valore inferiore';
+
+  @override
+  String get stripFieldUpper => 'Valore superiore';
+
+  @override
+  String get stripFieldActivity => 'Attività';
+
+  @override
+  String get stripFieldState => 'Stato';
+
+  @override
+  String get stripFieldCloses => 'Chiude l\'attività';
+
+  @override
+  String get stripFieldRoutine => 'Routine';
+
+  @override
+  String get stripFieldDays => 'Giorni';
+
+  @override
+  String get stripFieldHorizon => 'Orizzonte';
+
+  @override
+  String get stripFieldPlan => 'Piano';
+
+  @override
+  String get stripFieldPercent => 'Avanzamento';
+
+  @override
+  String get stripFieldText => 'Testo';
+
+  @override
+  String get stripFieldPreview => 'Anteprima';
+
+  @override
+  String get stripFieldCourse => 'Corso o libro';
+
+  @override
+  String get stripFieldOther => 'Dettaglio';
+
+  @override
+  String get stripEntityNone => 'Nessuno di questi';
+
+  @override
+  String get stripEntityChoose =>
+      'Diverse tue voci hanno questo nome. Scegline una, o nessuna.';
+
+  @override
+  String get stripValueUnreadable => 'non chiaro';
+
+  @override
+  String get stripPeriodQuarterly => 'Ogni tre mesi';
+
+  @override
+  String get stripPortfolioTypeStock => 'Azione';
+
+  @override
+  String get stripPortfolioTypeCrypto => 'Cripto';
+
+  @override
+  String get stripPortfolioTypeGold => 'Oro';
+
+  @override
+  String get stripPortfolioRoleUnit => 'Prezzo di uno';
+
+  @override
+  String get stripPortfolioRoleTotal => 'Totale pagato';
+
+  @override
+  String get stripPortfolioRoleValue => 'Valore attuale indicato';
+
+  @override
+  String stripProblemAsked(String field) {
+    return '$field non è ancora stato detto. Toccalo per indicarlo.';
+  }
+
+  @override
+  String stripProblemNotADay(String field) {
+    return '$field non è un giorno. Scegli un giorno.';
+  }
+
+  @override
+  String stripProblemFuture(String field) {
+    return '$field è dopo oggi. Scegli oggi o un giorno precedente.';
+  }
+
+  @override
+  String stripProblemPast(String field) {
+    return '$field deve essere dopo oggi.';
+  }
+
+  @override
+  String stripProblemTooLong(String field) {
+    return '$field è troppo lungo. Accorcialo.';
+  }
+
+  @override
+  String stripProblemNotPositive(String field) {
+    return '$field deve essere maggiore di zero.';
+  }
+
+  @override
+  String stripProblemRange(String field) {
+    return '$field è fuori dai valori salvabili. Controllalo.';
+  }
+
+  @override
+  String get stripProblemMoodRange => 'L\'umore è un numero intero da 1 a 5.';
+
+  @override
+  String stripProblemUnit(String field) {
+    return 'L\'unità di $field non è adatta. Controllala.';
+  }
+
+  @override
+  String stripProblemChoose(String field) {
+    return 'Scegli $field.';
+  }
+
+  @override
+  String stripProblemNoSource(String field) {
+    return '$field non compare nelle tue parole. Controllalo.';
+  }
+
+  @override
+  String get stripProblemPressureOrder =>
+      'Il valore inferiore deve essere minore di quello superiore.';
+
+  @override
+  String get stripAlreadySavedThatDay =>
+      'Quel giorno hai già salvato una voce simile.';
+
+  @override
+  String get storyFinanceRuleExists =>
+      'Hai già questa regola. Non viene aggiunto nulla di nuovo.';
+
+  @override
+  String storyAssetThingExists(String name) {
+    return '$name è già tra le tue cose. Resta com\'è; non ne viene creato un secondo.';
+  }
+
+  @override
+  String stripHorizonYears(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count anni',
+      one: '1 anno',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String stripUnitMinutes(String value) {
+    return '$value min';
+  }
+
+  @override
+  String stripUnitHours(String value) {
+    return '$value h';
+  }
+
+  @override
+  String stripUnitSteps(num count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString passi',
+      one: '1 passo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String stripUnitCups(num count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString tazze',
+      one: '1 tazza',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String stripUnitMood(String value) {
+    return '$value su 5';
+  }
+
+  @override
+  String stripUnitBpm(String value) {
+    return '$value bpm';
+  }
+
+  @override
+  String stripUnitPercent(String value) {
+    return '$value%';
+  }
+
+  @override
+  String stripUnitShares(num count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString unità',
+      one: '1 unità',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stripEntityKindPerson => 'Persona';
+
+  @override
+  String get stripEntityKindAccount => 'Conto';
+
+  @override
+  String get stripEntityKindPlace => 'Luogo';
+
+  @override
+  String get stripEntityKindThing => 'Oggetto';
+
+  @override
+  String storySubscriptionCurrencyKept(String currency) {
+    return 'Questo abbonamento è tenuto in $currency. Una modifica in un\'altra valuta non viene fatta e nulla viene convertito.';
+  }
+
+  @override
+  String storyPortfolioTypeKept(String name) {
+    return '$name è salvato come un altro tipo di investimento. Il tipo non viene cambiato; non è stato salvato nulla.';
+  }
+
+  @override
+  String get stripCurrencyKept =>
+      'Questo è tenuto in un\'altra valuta. Una modifica in un\'altra valuta non viene fatta e nulla viene convertito.';
+
+  @override
+  String get storyFinanceRuleNoMovements =>
+      'I tuoi movimenti non si possono leggere qui, quindi questa regola non ha un\'anteprima. Non viene salvato nulla.';
+
+  @override
+  String get stripSourceBank => 'il tuo estratto conto';
+
+  @override
+  String get stripSourceFile => 'un file che hai importato';
+
+  @override
+  String get searchWordOther => 'Altro';
+
+  @override
+  String get searchWordAssetStock => 'Azioni';
+
+  @override
+  String get searchWordAssetCrypto => 'Cripto';
+
+  @override
+  String get searchWordAssetGold => 'Oro';
+
+  @override
+  String get searchWordAssetCash => 'Contanti';
+
+  @override
+  String get searchWordBiweekly => 'Ogni due settimane';
+
+  @override
+  String get searchWordQuarterly => 'Ogni tre mesi';
+
+  @override
+  String searchWordYears(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count anni',
+      one: '1 anno',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get searchWordPaused => 'In pausa';
+
+  @override
+  String get searchWordStopped => 'Interrotto';
+
+  @override
+  String get searchWordCompleted => 'Completato';
+
+  @override
+  String get searchWordStudy => 'Studio';
 }
