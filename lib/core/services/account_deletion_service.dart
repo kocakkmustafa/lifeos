@@ -9,7 +9,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:uuid/uuid.dart';
 
 import 'package:lifeos/data/database/owned_rows.dart';
-import 'package:lifeos/core/crypto/sync_key_service.dart';
+import 'package:lifeos/core/sync/sync_root_gate.dart';
 import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/core/database/finance_rollback_point.dart';
 import 'package:lifeos/core/integrity/failure_journal.dart';
@@ -497,7 +497,7 @@ class AccountDeletionService {
 
   Future<void> _deleteSyncKeys(String userId) =>
       _deleteSyncKeysOverride?.call(userId) ??
-      SyncKeyService.deleteAllKeys(userId);
+      SyncRootGate.deleteAllKeys(userId);
 
   Future<List<ProviderDeletionReceipt>>
   _requireProviderCredentialsRemoved() async {
