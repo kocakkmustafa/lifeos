@@ -35,3 +35,19 @@ class StatusBarStripRegion extends StatelessWidget {
     child: child,
   );
 }
+
+/// The app's base status bar style, set once above the navigator
+/// (`MaterialApp.builder`): any screen without a region of its own, inside
+/// the shell or not (chat, onboarding), gets the style of the page background,
+/// so a strip's style never stays behind when the strip closes.
+class StatusBarBase extends StatelessWidget {
+  const StatusBarBase({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => StatusBarStripRegion(
+    background: Theme.of(context).scaffoldBackgroundColor,
+    child: child,
+  );
+}

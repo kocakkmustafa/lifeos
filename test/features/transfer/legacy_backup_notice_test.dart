@@ -22,6 +22,7 @@ import 'package:lifeos/features/transfer/presentation/legacy_backup_card.dart';
 import 'package:lifeos/features/transfer/presentation/legacy_backup_notice.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/app_theme.dart';
+import 'package:lifeos/shared/design/status_bar_style.dart';
 
 /// Gerçek tarama ve silme, sahte belge klasöründe.
 class _Folder implements LegacyBackupGateway {
@@ -235,6 +236,11 @@ void main() {
         routerConfig: GoRouter(
           initialLocation: at,
           routes: [
+            // Like the app's chat: a full screen route outside the shell.
+            GoRoute(
+              path: '/chat',
+              builder: (_, _) => const Scaffold(body: Text('SOHBET')),
+            ),
             ShellRoute(
               builder: (_, state, child) =>
                   AppShell(location: state.uri.path, child: child),
@@ -252,6 +258,7 @@ void main() {
           ],
         ),
         theme: buildAppTheme(brightness: brightness),
+        builder: (_, child) => StatusBarBase(child: child!),
         locale: Locale(language),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
@@ -515,9 +522,11 @@ void main() {
             for (final key in ['legacy-banner-review', 'legacy-banner-keep']) {
               expect(find.byKey(ValueKey(key)).hitTestable(), findsOneWidget);
             }
+            // The start padding (16) is on the side where the text begins.
             if (language == 'ar') {
-              // Sağdan sola: yazı sağ kenara yaslanır.
-              expect(t.getRect(label.first).right, greaterThan(size.width / 2));
+              expect(t.getRect(label.first).right, size.width - 16);
+            } else {
+              expect(t.getRect(label.first).left, 16);
             }
 
             final region = t.widget<AnnotatedRegion<SystemUiOverlayStyle>>(
@@ -579,6 +588,34 @@ void main() {
         await t.tap(find.byKey(const ValueKey('legacy-banner-review')));
         await t.pumpAndSettle();
         expect(find.byKey(banner), findsNothing);
+        await t.pump();
+        expect(
+          SystemChrome.latestStyle?.statusBarIconBrightness,
+          iconsOn(page),
+        );
+      });
+
+      testWidgets('a full screen route over the banner gets the page style '
+          '($brightness)', (t) async {
+        await t.pumpWidget(app(gateway: _Fake(), brightness: brightness));
+        await t.pumpAndSettle();
+        Brightness iconsOn(Color c) =>
+            ThemeData.estimateBrightnessForColor(c) == Brightness.dark
+            ? Brightness.light
+            : Brightness.dark;
+        final bannerColor = t.widget<Material>(find.byKey(banner)).color!;
+        final page = Theme.of(
+          t.element(find.text('BUGUN')),
+        ).scaffoldBackgroundColor;
+        expect(iconsOn(bannerColor), isNot(iconsOn(page)));
+        await t.pump();
+        expect(
+          SystemChrome.latestStyle?.statusBarIconBrightness,
+          iconsOn(bannerColor),
+        );
+        GoRouter.of(t.element(find.text('BUGUN'))).push('/chat');
+        await t.pumpAndSettle();
+        expect(find.text('SOHBET'), findsOneWidget);
         await t.pump();
         expect(
           SystemChrome.latestStyle?.statusBarIconBrightness,

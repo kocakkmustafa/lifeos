@@ -95,93 +95,89 @@ class _AppShellState extends ConsumerState<AppShell> {
 
     // Üst şeritler (çevrimdışı, YENİ-56 afişi) içeriği iter: üst üste binmez,
     // çentik payını yalnız ilk görünen şerit kullanır, içerik payı bırakır.
-    // L2-026 dönüşü: kabuğun zemini de çubuk biçimini verir; bir şerit
-    // kapanınca (Şimdilik kalsın, bağlantı geldi, Göz at) şeridin biçimi
-    // durum çubuğunda kalmaz. Şerit ve kendi biçimi olan sayfa önceliklidir.
-    return StatusBarStripRegion(
-      background: LifePalette.of(context).bgPrimary,
-      child: Stack(
-        children: [
-          Column(
-            children: [
-              // L2-026 dönüşü: şerit çentik payını da kendi rengiyle boyar
-              // (pay dışarıda kalınca durum çubuğu siyah kalıyordu).
-              if (offline)
-                StatusBarStripRegion(
-                  background: offlineColor,
-                  child: Material(
-                    key: const ValueKey('offline-strip'),
-                    color: offlineColor,
-                    child: SafeArea(
-                      bottom: false,
-                      child: SizedBox(
-                        width: double.infinity,
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 16,
-                            vertical: 6,
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(
-                                Icons.cloud_off,
-                                size: 14,
-                                color: LifePalette.of(context).onAccent,
-                              ),
-                              const SizedBox(width: 6),
-                              // Büyük yazıda satıra sığmazsa alt satıra iner.
-                              Flexible(
-                                child: Text(
-                                  AppLocalizations.of(
-                                    context,
-                                  )!.appShellOfflineBanner,
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(
-                                    color: LifePalette.of(context).onAccent,
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w500,
-                                  ),
+    // L2-026: the base status bar style lies above the navigator
+    // (StatusBarBase in app.dart); a strip's own region wins while it shows.
+    return Stack(
+      children: [
+        Column(
+          children: [
+            // L2-026 dönüşü: şerit çentik payını da kendi rengiyle boyar
+            // (pay dışarıda kalınca durum çubuğu siyah kalıyordu).
+            if (offline)
+              StatusBarStripRegion(
+                background: offlineColor,
+                child: Material(
+                  key: const ValueKey('offline-strip'),
+                  color: offlineColor,
+                  child: SafeArea(
+                    bottom: false,
+                    child: SizedBox(
+                      width: double.infinity,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 6,
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(
+                              Icons.cloud_off,
+                              size: 14,
+                              color: LifePalette.of(context).onAccent,
+                            ),
+                            const SizedBox(width: 6),
+                            // Büyük yazıda satıra sığmazsa alt satıra iner.
+                            Flexible(
+                              child: Text(
+                                AppLocalizations.of(
+                                  context,
+                                )!.appShellOfflineBanner,
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  color: LifePalette.of(context).onAccent,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w500,
                                 ),
                               ),
-                            ],
-                          ),
+                            ),
+                          ],
                         ),
                       ),
                     ),
                   ),
                 ),
-              // YENİ-56: izinler açılışta kapatıldıysa tek seferlik bilgi afişi.
-              PendingWithdrawalBanner(avoidTopInset: !offline),
-              if (legacyShown)
-                LegacyBackupBanner(summary: legacy, avoidTopInset: !offline),
-              Expanded(
-                child: MediaQuery(
-                  data: showDock
-                      ? media.copyWith(
-                          padding: media.padding.copyWith(
-                            top: topBars ? 0 : null,
-                            bottom: dockExtent,
-                          ),
-                        )
-                      : topBars
-                      ? media.copyWith(padding: media.padding.copyWith(top: 0))
-                      : media,
-                  child: widget.child,
-                ),
               ),
-            ],
-          ),
-          if (showDock)
-            Positioned(
-              left: 0,
-              right: 0,
-              bottom: 0,
-              child: LifeGlassGroup(child: LifeMainTabs(activeId: section)),
+            // YENİ-56: izinler açılışta kapatıldıysa tek seferlik bilgi afişi.
+            PendingWithdrawalBanner(avoidTopInset: !offline),
+            if (legacyShown)
+              LegacyBackupBanner(summary: legacy, avoidTopInset: !offline),
+            Expanded(
+              child: MediaQuery(
+                data: showDock
+                    ? media.copyWith(
+                        padding: media.padding.copyWith(
+                          top: topBars ? 0 : null,
+                          bottom: dockExtent,
+                        ),
+                      )
+                    : topBars
+                    ? media.copyWith(padding: media.padding.copyWith(top: 0))
+                    : media,
+                child: widget.child,
+              ),
             ),
-          const GuestMemoryQuestion(),
-        ],
-      ),
+          ],
+        ),
+        if (showDock)
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: LifeGlassGroup(child: LifeMainTabs(activeId: section)),
+          ),
+        const GuestMemoryQuestion(),
+      ],
     );
   }
 }
