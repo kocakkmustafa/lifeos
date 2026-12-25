@@ -18521,4 +18521,32 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get correctionLearnWords =>
       'Die Regel gilt für Einträge mit all diesen Wörtern (tippe eins an, um es wegzulassen):';
+
+  @override
+  String chatEntryFrom(String area) {
+    return 'Aus $area';
+  }
+
+  @override
+  String get chatEntryHide => 'Ausblenden';
+
+  @override
+  String get chatEntryExampleHealth =>
+      'Zum Beispiel: 7 Stunden geschlafen, 2 Liter Wasser getrunken';
+
+  @override
+  String get chatEntryExampleFinance =>
+      'Zum Beispiel: 40 fürs Mittagessen ausgegeben';
+
+  @override
+  String get chatEntryExampleEducation =>
+      'Zum Beispiel: 30 Minuten Englisch gelernt';
+
+  @override
+  String get chatEntryExampleLife =>
+      'Zum Beispiel: morgens laufen gewesen, Freitag Mama anrufen';
+
+  @override
+  String get chatEntryExampleVehicle =>
+      'Zum Beispiel: Auto heute bei 45.000 km gewartet';
 }

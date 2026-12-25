@@ -7382,5 +7382,12 @@
   "correctionRulesErase": "मिटाएँ",
   "correctionRulesEraseAsk": "यह नियम फ़ोन से मिटाएँ? इसने जो बदला वह वैसा ही रहेगा।",
   "correctionRulesLeft": "तब से फिर बदले, जैसे हैं वैसे छोड़े: {count}",
-  "correctionLearnWords": "नियम उन रिकॉर्ड पर लागू है जिनमें ये सभी शब्द हों (किसी को छोड़ने के लिए उस पर टैप करें):"
+  "correctionLearnWords": "नियम उन रिकॉर्ड पर लागू है जिनमें ये सभी शब्द हों (किसी को छोड़ने के लिए उस पर टैप करें):",
+  "chatEntryFrom": "{area} से",
+  "chatEntryHide": "छिपाएँ",
+  "chatEntryExampleHealth": "उदाहरण: 7 घंटे सोया, 2 लीटर पानी पिया",
+  "chatEntryExampleFinance": "उदाहरण: दोपहर के खाने पर 40 खर्च किए",
+  "chatEntryExampleEducation": "उदाहरण: 30 मिनट अंग्रेज़ी पढ़ी",
+  "chatEntryExampleLife": "उदाहरण: सुबह दौड़ लगाई, शुक्रवार को माँ को फ़ोन करना",
+  "chatEntryExampleVehicle": "उदाहरण: आज 45,000 किमी पर गाड़ी की सर्विस हुई"
 }

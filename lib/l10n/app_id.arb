@@ -7382,5 +7382,12 @@
   "correctionRulesErase": "Hapus",
   "correctionRulesEraseAsk": "Hapus aturan ini dari ponsel? Yang sudah diubahnya tetap apa adanya.",
   "correctionRulesLeft": "Diubah lagi sejak itu, dibiarkan apa adanya: {count}",
-  "correctionLearnWords": "Aturan berlaku untuk catatan dengan semua kata ini (ketuk satu untuk mengecualikannya):"
+  "correctionLearnWords": "Aturan berlaku untuk catatan dengan semua kata ini (ketuk satu untuk mengecualikannya):",
+  "chatEntryFrom": "Dari {area}",
+  "chatEntryHide": "Sembunyikan",
+  "chatEntryExampleHealth": "Misalnya: tidur 7 jam, minum 2 liter air",
+  "chatEntryExampleFinance": "Misalnya: habis 40 untuk makan siang",
+  "chatEntryExampleEducation": "Misalnya: belajar bahasa Inggris 30 menit",
+  "chatEntryExampleLife": "Misalnya: lari pagi, telepon ibu hari Jumat",
+  "chatEntryExampleVehicle": "Misalnya: servis mobil hari ini di 45.000 km"
 }

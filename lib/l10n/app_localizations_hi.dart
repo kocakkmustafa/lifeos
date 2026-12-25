@@ -18398,4 +18398,29 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get correctionLearnWords =>
       'नियम उन रिकॉर्ड पर लागू है जिनमें ये सभी शब्द हों (किसी को छोड़ने के लिए उस पर टैप करें):';
+
+  @override
+  String chatEntryFrom(String area) {
+    return '$area से';
+  }
+
+  @override
+  String get chatEntryHide => 'छिपाएँ';
+
+  @override
+  String get chatEntryExampleHealth => 'उदाहरण: 7 घंटे सोया, 2 लीटर पानी पिया';
+
+  @override
+  String get chatEntryExampleFinance => 'उदाहरण: दोपहर के खाने पर 40 खर्च किए';
+
+  @override
+  String get chatEntryExampleEducation => 'उदाहरण: 30 मिनट अंग्रेज़ी पढ़ी';
+
+  @override
+  String get chatEntryExampleLife =>
+      'उदाहरण: सुबह दौड़ लगाई, शुक्रवार को माँ को फ़ोन करना';
+
+  @override
+  String get chatEntryExampleVehicle =>
+      'उदाहरण: आज 45,000 किमी पर गाड़ी की सर्विस हुई';
 }

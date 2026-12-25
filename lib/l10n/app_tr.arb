@@ -7250,5 +7250,12 @@
   "correctionRulesErase": "Sil",
   "correctionRulesEraseAsk": "Bu kural telefondan silinsin mi? Değiştirdikleri olduğu gibi kalır.",
   "correctionRulesLeft": "O zamandan beri yeniden değişen, olduğu gibi bırakılan: {count}",
-  "correctionLearnWords": "Kural bu sözcüklerin hepsi geçen kayıtlar için geçerli (dışarıda bırakmak için birine dokun):"
+  "correctionLearnWords": "Kural bu sözcüklerin hepsi geçen kayıtlar için geçerli (dışarıda bırakmak için birine dokun):",
+  "chatEntryFrom": "{area} ekranından",
+  "chatEntryHide": "Gizle",
+  "chatEntryExampleHealth": "Örneğin: 7 saat uyudum, 2 litre su içtim",
+  "chatEntryExampleFinance": "Örneğin: öğle yemeğine 40 harcadım",
+  "chatEntryExampleEducation": "Örneğin: 30 dakika İngilizce çalıştım",
+  "chatEntryExampleLife": "Örneğin: sabah koşusu yaptım, cuma annemi ara",
+  "chatEntryExampleVehicle": "Örneğin: araba bugün 45.000 km'de bakıma girdi"
 }

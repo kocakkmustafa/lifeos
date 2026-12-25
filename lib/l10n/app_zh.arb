@@ -7382,5 +7382,12 @@
   "correctionRulesErase": "删除",
   "correctionRulesEraseAsk": "从手机中删除这条规则？它更改过的内容保持原样。",
   "correctionRulesLeft": "此后再次更改、保持原样的记录：{count}",
-  "correctionLearnWords": "此规则适用于含有以下全部词语的记录（点按某个词可将其排除）："
+  "correctionLearnWords": "此规则适用于含有以下全部词语的记录（点按某个词可将其排除）：",
+  "chatEntryFrom": "来自{area}",
+  "chatEntryHide": "隐藏",
+  "chatEntryExampleHealth": "例如：睡了7小时，喝了2升水",
+  "chatEntryExampleFinance": "例如：午饭花了40",
+  "chatEntryExampleEducation": "例如：学了30分钟英语",
+  "chatEntryExampleLife": "例如：早上跑步了，周五给妈妈打电话",
+  "chatEntryExampleVehicle": "例如：今天在45,000公里时保养了车"
 }

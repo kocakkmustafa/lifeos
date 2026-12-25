@@ -18429,4 +18429,31 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get correctionLearnWords =>
       'Aturan berlaku untuk catatan dengan semua kata ini (ketuk satu untuk mengecualikannya):';
+
+  @override
+  String chatEntryFrom(String area) {
+    return 'Dari $area';
+  }
+
+  @override
+  String get chatEntryHide => 'Sembunyikan';
+
+  @override
+  String get chatEntryExampleHealth =>
+      'Misalnya: tidur 7 jam, minum 2 liter air';
+
+  @override
+  String get chatEntryExampleFinance => 'Misalnya: habis 40 untuk makan siang';
+
+  @override
+  String get chatEntryExampleEducation =>
+      'Misalnya: belajar bahasa Inggris 30 menit';
+
+  @override
+  String get chatEntryExampleLife =>
+      'Misalnya: lari pagi, telepon ibu hari Jumat';
+
+  @override
+  String get chatEntryExampleVehicle =>
+      'Misalnya: servis mobil hari ini di 45.000 km';
 }

@@ -17799,4 +17799,27 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get correctionLearnWords => 'このルールは、これらの言葉をすべて含む記録に使われます（外す言葉はタップ）:';
+
+  @override
+  String chatEntryFrom(String area) {
+    return '$areaから';
+  }
+
+  @override
+  String get chatEntryHide => '隠す';
+
+  @override
+  String get chatEntryExampleHealth => '例：7時間寝た、水を2リットル飲んだ';
+
+  @override
+  String get chatEntryExampleFinance => '例：昼食に40使った';
+
+  @override
+  String get chatEntryExampleEducation => '例：英語を30分勉強した';
+
+  @override
+  String get chatEntryExampleLife => '例：朝ランニングした、金曜に母に電話';
+
+  @override
+  String get chatEntryExampleVehicle => '例：今日45,000kmで車を点検';
 }

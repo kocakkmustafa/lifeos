@@ -17598,6 +17598,29 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get correctionLearnWords => '此规则适用于含有以下全部词语的记录（点按某个词可将其排除）：';
+
+  @override
+  String chatEntryFrom(String area) {
+    return '来自$area';
+  }
+
+  @override
+  String get chatEntryHide => '隐藏';
+
+  @override
+  String get chatEntryExampleHealth => '例如：睡了7小时，喝了2升水';
+
+  @override
+  String get chatEntryExampleFinance => '例如：午饭花了40';
+
+  @override
+  String get chatEntryExampleEducation => '例如：学了30分钟英语';
+
+  @override
+  String get chatEntryExampleLife => '例如：早上跑步了，周五给妈妈打电话';
+
+  @override
+  String get chatEntryExampleVehicle => '例如：今天在45,000公里时保养了车';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -35194,4 +35217,27 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get correctionLearnWords => '此规则适用于含有以下全部词语的记录（点按某个词可将其排除）：';
+
+  @override
+  String chatEntryFrom(String area) {
+    return '来自$area';
+  }
+
+  @override
+  String get chatEntryHide => '隐藏';
+
+  @override
+  String get chatEntryExampleHealth => '例如：睡了7小时，喝了2升水';
+
+  @override
+  String get chatEntryExampleFinance => '例如：午饭花了40';
+
+  @override
+  String get chatEntryExampleEducation => '例如：学了30分钟英语';
+
+  @override
+  String get chatEntryExampleLife => '例如：早上跑步了，周五给妈妈打电话';
+
+  @override
+  String get chatEntryExampleVehicle => '例如：今天在45,000公里时保养了车';
 }

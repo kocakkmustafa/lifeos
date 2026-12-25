@@ -7382,5 +7382,12 @@
   "correctionRulesErase": "Effacer",
   "correctionRulesEraseAsk": "Effacer cette règle du téléphone ? Ce qu'elle a changé reste tel quel.",
   "correctionRulesLeft": "Modifiées à nouveau depuis, laissées telles quelles : {count}",
-  "correctionLearnWords": "La règle vaut pour les entrées contenant tous ces mots (touche-en un pour l'exclure) :"
+  "correctionLearnWords": "La règle vaut pour les entrées contenant tous ces mots (touche-en un pour l'exclure) :",
+  "chatEntryFrom": "Depuis {area}",
+  "chatEntryHide": "Masquer",
+  "chatEntryExampleHealth": "Par exemple : dormi 7 heures, bu 2 litres d'eau",
+  "chatEntryExampleFinance": "Par exemple : dépensé 40 pour le déjeuner",
+  "chatEntryExampleEducation": "Par exemple : étudié l'anglais 30 minutes",
+  "chatEntryExampleLife": "Par exemple : course à pied ce matin, appeler maman vendredi",
+  "chatEntryExampleVehicle": "Par exemple : entretien de la voiture aujourd'hui à 45 000 km"
 }

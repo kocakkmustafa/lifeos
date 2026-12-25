@@ -31916,6 +31916,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The rule holds for records with all of these words (tap one to leave it out):'**
   String get correctionLearnWords;
+
+  /// Line above the chat when it was opened from an area screen; {area} is the area's name.
+  ///
+  /// In en, this message translates to:
+  /// **'From {area}'**
+  String chatEntryFrom(String area);
+
+  /// Button that hides the line naming the area the chat was opened from.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide'**
+  String get chatEntryHide;
+
+  /// One example sentence of what can be told in the chat about health.
+  ///
+  /// In en, this message translates to:
+  /// **'For example: slept 7 hours, drank 2 litres of water'**
+  String get chatEntryExampleHealth;
+
+  /// One example sentence of what can be told in the chat about money.
+  ///
+  /// In en, this message translates to:
+  /// **'For example: spent 40 on lunch'**
+  String get chatEntryExampleFinance;
+
+  /// One example sentence of what can be told in the chat about learning.
+  ///
+  /// In en, this message translates to:
+  /// **'For example: studied English for 30 minutes'**
+  String get chatEntryExampleEducation;
+
+  /// One example sentence of what can be told in the chat about plans and routines.
+  ///
+  /// In en, this message translates to:
+  /// **'For example: went for a morning run, call mum on Friday'**
+  String get chatEntryExampleLife;
+
+  /// One example sentence of what can be told in the chat about a vehicle or other asset.
+  ///
+  /// In en, this message translates to:
+  /// **'For example: car serviced today at 45,000 km'**
+  String get chatEntryExampleVehicle;
 }
 
 class _AppLocalizationsDelegate

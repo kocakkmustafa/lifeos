@@ -18398,4 +18398,29 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get correctionLearnWords =>
       'تسري القاعدة على السجلات التي فيها كل هذه الكلمات (اضغط على كلمة لاستبعادها):';
+
+  @override
+  String chatEntryFrom(String area) {
+    return 'من $area';
+  }
+
+  @override
+  String get chatEntryHide => 'إخفاء';
+
+  @override
+  String get chatEntryExampleHealth =>
+      'مثلًا: نمت 7 ساعات، شربت لترين من الماء';
+
+  @override
+  String get chatEntryExampleFinance => 'مثلًا: صرفت 40 على الغداء';
+
+  @override
+  String get chatEntryExampleEducation => 'مثلًا: درست الإنجليزية 30 دقيقة';
+
+  @override
+  String get chatEntryExampleLife => 'مثلًا: ركضت صباحًا، أتصل بأمي يوم الجمعة';
+
+  @override
+  String get chatEntryExampleVehicle =>
+      'مثلًا: صيانة السيارة اليوم عند 45,000 كم';
 }

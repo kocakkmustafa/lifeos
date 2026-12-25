@@ -7382,5 +7382,12 @@
   "correctionRulesErase": "삭제",
   "correctionRulesEraseAsk": "이 규칙을 휴대폰에서 삭제할까요? 바꾼 내용은 그대로 남아요.",
   "correctionRulesLeft": "그 뒤 다시 바뀌어 그대로 둔 기록: {count}",
-  "correctionLearnWords": "이 규칙은 이 단어가 모두 있는 기록에 적용돼요(빼려면 단어를 누르세요):"
+  "correctionLearnWords": "이 규칙은 이 단어가 모두 있는 기록에 적용돼요(빼려면 단어를 누르세요):",
+  "chatEntryFrom": "{area}에서",
+  "chatEntryHide": "숨기기",
+  "chatEntryExampleHealth": "예: 7시간 잤고 물 2리터 마셨어",
+  "chatEntryExampleFinance": "예: 점심에 40 썼어",
+  "chatEntryExampleEducation": "예: 영어 30분 공부했어",
+  "chatEntryExampleLife": "예: 아침에 달리기했어, 금요일에 엄마한테 전화",
+  "chatEntryExampleVehicle": "예: 오늘 45,000km에서 차 정비했어"
 }

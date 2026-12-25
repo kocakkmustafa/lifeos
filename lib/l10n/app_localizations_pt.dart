@@ -18483,6 +18483,33 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get correctionLearnWords =>
       'A regra vale para registros com todas estas palavras (toque em uma para deixá-la de fora):';
+
+  @override
+  String chatEntryFrom(String area) {
+    return 'De $area';
+  }
+
+  @override
+  String get chatEntryHide => 'Ocultar';
+
+  @override
+  String get chatEntryExampleHealth =>
+      'Por exemplo: dormi 7 horas, bebi 2 litros de água';
+
+  @override
+  String get chatEntryExampleFinance => 'Por exemplo: gastei 40 no almoço';
+
+  @override
+  String get chatEntryExampleEducation =>
+      'Por exemplo: estudei inglês por 30 minutos';
+
+  @override
+  String get chatEntryExampleLife =>
+      'Por exemplo: corri de manhã, ligar para a mãe na sexta';
+
+  @override
+  String get chatEntryExampleVehicle =>
+      'Por exemplo: revisão do carro hoje com 45.000 km';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -36964,4 +36991,31 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get correctionLearnWords =>
       'A regra vale para registros com todas estas palavras (toque em uma para deixá-la de fora):';
+
+  @override
+  String chatEntryFrom(String area) {
+    return 'De $area';
+  }
+
+  @override
+  String get chatEntryHide => 'Ocultar';
+
+  @override
+  String get chatEntryExampleHealth =>
+      'Por exemplo: dormi 7 horas, bebi 2 litros de água';
+
+  @override
+  String get chatEntryExampleFinance => 'Por exemplo: gastei 40 no almoço';
+
+  @override
+  String get chatEntryExampleEducation =>
+      'Por exemplo: estudei inglês por 30 minutos';
+
+  @override
+  String get chatEntryExampleLife =>
+      'Por exemplo: corri de manhã, ligar para a mãe na sexta';
+
+  @override
+  String get chatEntryExampleVehicle =>
+      'Por exemplo: revisão do carro hoje com 45.000 km';
 }

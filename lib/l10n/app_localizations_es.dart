@@ -18513,6 +18513,33 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get correctionLearnWords =>
       'La regla vale para registros con todas estas palabras (toca una para dejarla fuera):';
+
+  @override
+  String chatEntryFrom(String area) {
+    return 'Desde $area';
+  }
+
+  @override
+  String get chatEntryHide => 'Ocultar';
+
+  @override
+  String get chatEntryExampleHealth =>
+      'Por ejemplo: dormí 7 horas, tomé 2 litros de agua';
+
+  @override
+  String get chatEntryExampleFinance => 'Por ejemplo: gasté 40 en el almuerzo';
+
+  @override
+  String get chatEntryExampleEducation =>
+      'Por ejemplo: estudié inglés 30 minutos';
+
+  @override
+  String get chatEntryExampleLife =>
+      'Por ejemplo: salí a correr temprano, llamar a mamá el viernes';
+
+  @override
+  String get chatEntryExampleVehicle =>
+      'Por ejemplo: servicio del auto hoy a los 45.000 km';
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
@@ -37024,4 +37051,31 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   @override
   String get correctionLearnWords =>
       'La regla vale para registros con todas estas palabras (toca una para dejarla fuera):';
+
+  @override
+  String chatEntryFrom(String area) {
+    return 'Desde $area';
+  }
+
+  @override
+  String get chatEntryHide => 'Ocultar';
+
+  @override
+  String get chatEntryExampleHealth =>
+      'Por ejemplo: dormí 7 horas, tomé 2 litros de agua';
+
+  @override
+  String get chatEntryExampleFinance => 'Por ejemplo: gasté 40 en el almuerzo';
+
+  @override
+  String get chatEntryExampleEducation =>
+      'Por ejemplo: estudié inglés 30 minutos';
+
+  @override
+  String get chatEntryExampleLife =>
+      'Por ejemplo: salí a correr temprano, llamar a mamá el viernes';
+
+  @override
+  String get chatEntryExampleVehicle =>
+      'Por ejemplo: servicio del auto hoy a los 45.000 km';
 }

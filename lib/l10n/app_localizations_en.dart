@@ -18348,4 +18348,31 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get correctionLearnWords =>
       'The rule holds for records with all of these words (tap one to leave it out):';
+
+  @override
+  String chatEntryFrom(String area) {
+    return 'From $area';
+  }
+
+  @override
+  String get chatEntryHide => 'Hide';
+
+  @override
+  String get chatEntryExampleHealth =>
+      'For example: slept 7 hours, drank 2 litres of water';
+
+  @override
+  String get chatEntryExampleFinance => 'For example: spent 40 on lunch';
+
+  @override
+  String get chatEntryExampleEducation =>
+      'For example: studied English for 30 minutes';
+
+  @override
+  String get chatEntryExampleLife =>
+      'For example: went for a morning run, call mum on Friday';
+
+  @override
+  String get chatEntryExampleVehicle =>
+      'For example: car serviced today at 45,000 km';
 }

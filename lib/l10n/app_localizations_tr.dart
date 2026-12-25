@@ -18298,4 +18298,31 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get correctionLearnWords =>
       'Kural bu sözcüklerin hepsi geçen kayıtlar için geçerli (dışarıda bırakmak için birine dokun):';
+
+  @override
+  String chatEntryFrom(String area) {
+    return '$area ekranından';
+  }
+
+  @override
+  String get chatEntryHide => 'Gizle';
+
+  @override
+  String get chatEntryExampleHealth =>
+      'Örneğin: 7 saat uyudum, 2 litre su içtim';
+
+  @override
+  String get chatEntryExampleFinance => 'Örneğin: öğle yemeğine 40 harcadım';
+
+  @override
+  String get chatEntryExampleEducation =>
+      'Örneğin: 30 dakika İngilizce çalıştım';
+
+  @override
+  String get chatEntryExampleLife =>
+      'Örneğin: sabah koşusu yaptım, cuma annemi ara';
+
+  @override
+  String get chatEntryExampleVehicle =>
+      'Örneğin: araba bugün 45.000 km\'de bakıma girdi';
 }

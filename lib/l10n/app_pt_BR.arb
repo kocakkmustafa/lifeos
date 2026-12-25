@@ -7382,5 +7382,12 @@
   "correctionRulesErase": "Apagar",
   "correctionRulesEraseAsk": "Apagar esta regra do telefone? O que ela alterou fica como está.",
   "correctionRulesLeft": "Alterados de novo desde então, deixados como estão: {count}",
-  "correctionLearnWords": "A regra vale para registros com todas estas palavras (toque em uma para deixá-la de fora):"
+  "correctionLearnWords": "A regra vale para registros com todas estas palavras (toque em uma para deixá-la de fora):",
+  "chatEntryFrom": "De {area}",
+  "chatEntryHide": "Ocultar",
+  "chatEntryExampleHealth": "Por exemplo: dormi 7 horas, bebi 2 litros de água",
+  "chatEntryExampleFinance": "Por exemplo: gastei 40 no almoço",
+  "chatEntryExampleEducation": "Por exemplo: estudei inglês por 30 minutos",
+  "chatEntryExampleLife": "Por exemplo: corri de manhã, ligar para a mãe na sexta",
+  "chatEntryExampleVehicle": "Por exemplo: revisão do carro hoje com 45.000 km"
 }

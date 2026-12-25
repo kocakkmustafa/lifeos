@@ -10041,5 +10041,39 @@
   "correctionLearnWords": "The rule holds for records with all of these words (tap one to leave it out):",
   "@correctionLearnWords": {
     "description": "Preview: the words a rule holds; each is a chip the person can leave out."
+  },
+  "chatEntryFrom": "From {area}",
+  "@chatEntryFrom": {
+    "description": "Line above the chat when it was opened from an area screen; {area} is the area's name.",
+    "placeholders": {
+      "area": {
+        "type": "String",
+        "example": "Finance"
+      }
+    }
+  },
+  "chatEntryHide": "Hide",
+  "@chatEntryHide": {
+    "description": "Button that hides the line naming the area the chat was opened from."
+  },
+  "chatEntryExampleHealth": "For example: slept 7 hours, drank 2 litres of water",
+  "@chatEntryExampleHealth": {
+    "description": "One example sentence of what can be told in the chat about health."
+  },
+  "chatEntryExampleFinance": "For example: spent 40 on lunch",
+  "@chatEntryExampleFinance": {
+    "description": "One example sentence of what can be told in the chat about money."
+  },
+  "chatEntryExampleEducation": "For example: studied English for 30 minutes",
+  "@chatEntryExampleEducation": {
+    "description": "One example sentence of what can be told in the chat about learning."
+  },
+  "chatEntryExampleLife": "For example: went for a morning run, call mum on Friday",
+  "@chatEntryExampleLife": {
+    "description": "One example sentence of what can be told in the chat about plans and routines."
+  },
+  "chatEntryExampleVehicle": "For example: car serviced today at 45,000 km",
+  "@chatEntryExampleVehicle": {
+    "description": "One example sentence of what can be told in the chat about a vehicle or other asset."
   }
 }

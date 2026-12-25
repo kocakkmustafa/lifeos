@@ -17870,4 +17870,27 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get correctionLearnWords =>
       '이 규칙은 이 단어가 모두 있는 기록에 적용돼요(빼려면 단어를 누르세요):';
+
+  @override
+  String chatEntryFrom(String area) {
+    return '$area에서';
+  }
+
+  @override
+  String get chatEntryHide => '숨기기';
+
+  @override
+  String get chatEntryExampleHealth => '예: 7시간 잤고 물 2리터 마셨어';
+
+  @override
+  String get chatEntryExampleFinance => '예: 점심에 40 썼어';
+
+  @override
+  String get chatEntryExampleEducation => '예: 영어 30분 공부했어';
+
+  @override
+  String get chatEntryExampleLife => '예: 아침에 달리기했어, 금요일에 엄마한테 전화';
+
+  @override
+  String get chatEntryExampleVehicle => '예: 오늘 45,000km에서 차 정비했어';
 }

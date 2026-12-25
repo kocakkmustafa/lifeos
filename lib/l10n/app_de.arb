@@ -7382,5 +7382,12 @@
   "correctionRulesErase": "Löschen",
   "correctionRulesEraseAsk": "Diese Regel vom Telefon löschen? Was sie geändert hat, bleibt, wie es ist.",
   "correctionRulesLeft": "Seitdem erneut geändert, unverändert gelassen: {count}",
-  "correctionLearnWords": "Die Regel gilt für Einträge mit all diesen Wörtern (tippe eins an, um es wegzulassen):"
+  "correctionLearnWords": "Die Regel gilt für Einträge mit all diesen Wörtern (tippe eins an, um es wegzulassen):",
+  "chatEntryFrom": "Aus {area}",
+  "chatEntryHide": "Ausblenden",
+  "chatEntryExampleHealth": "Zum Beispiel: 7 Stunden geschlafen, 2 Liter Wasser getrunken",
+  "chatEntryExampleFinance": "Zum Beispiel: 40 fürs Mittagessen ausgegeben",
+  "chatEntryExampleEducation": "Zum Beispiel: 30 Minuten Englisch gelernt",
+  "chatEntryExampleLife": "Zum Beispiel: morgens laufen gewesen, Freitag Mama anrufen",
+  "chatEntryExampleVehicle": "Zum Beispiel: Auto heute bei 45.000 km gewartet"
 }

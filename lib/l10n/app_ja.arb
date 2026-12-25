@@ -7382,5 +7382,12 @@
   "correctionRulesErase": "削除",
   "correctionRulesEraseAsk": "このルールを電話から削除しますか？変更した内容はそのまま残ります。",
   "correctionRulesLeft": "その後また変更されたためそのままにした記録: {count}",
-  "correctionLearnWords": "このルールは、これらの言葉をすべて含む記録に使われます（外す言葉はタップ）:"
+  "correctionLearnWords": "このルールは、これらの言葉をすべて含む記録に使われます（外す言葉はタップ）:",
+  "chatEntryFrom": "{area}から",
+  "chatEntryHide": "隠す",
+  "chatEntryExampleHealth": "例：7時間寝た、水を2リットル飲んだ",
+  "chatEntryExampleFinance": "例：昼食に40使った",
+  "chatEntryExampleEducation": "例：英語を30分勉強した",
+  "chatEntryExampleLife": "例：朝ランニングした、金曜に母に電話",
+  "chatEntryExampleVehicle": "例：今日45,000kmで車を点検"
 }

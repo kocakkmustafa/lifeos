@@ -7382,5 +7382,12 @@
   "correctionRulesErase": "Cancella",
   "correctionRulesEraseAsk": "Cancellare questa regola dal telefono? Ciò che ha cambiato resta com'è.",
   "correctionRulesLeft": "Modificate di nuovo da allora, lasciate come sono: {count}",
-  "correctionLearnWords": "La regola vale per le registrazioni con tutte queste parole (toccane una per escluderla):"
+  "correctionLearnWords": "La regola vale per le registrazioni con tutte queste parole (toccane una per escluderla):",
+  "chatEntryFrom": "Da {area}",
+  "chatEntryHide": "Nascondi",
+  "chatEntryExampleHealth": "Per esempio: dormito 7 ore, bevuto 2 litri d'acqua",
+  "chatEntryExampleFinance": "Per esempio: speso 40 per il pranzo",
+  "chatEntryExampleEducation": "Per esempio: studiato inglese per 30 minuti",
+  "chatEntryExampleLife": "Per esempio: corsa stamattina, chiamare la mamma venerdì",
+  "chatEntryExampleVehicle": "Per esempio: tagliando dell'auto oggi a 45.000 km"
 }
