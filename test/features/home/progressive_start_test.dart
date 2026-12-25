@@ -3,6 +3,8 @@
 // former start screen at any time and changes no record; a person who
 // updates keeps the former start screen until they choose; with the switch
 // off `/home` is the former start screen.
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -10,7 +12,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:lifeos/data/database/app_database.dart' show PhysicalAssetData;
 import 'package:lifeos/domain/discover/discover_lens.dart';
+import 'package:lifeos/features/assets/providers/assets_providers.dart';
+import 'package:lifeos/features/life/data/repositories/habit_repository.dart';
+import 'package:lifeos/features/life/domain/models/habit_models.dart';
+import 'package:lifeos/features/life/providers/habit_provider.dart';
 import 'package:lifeos/features/health/integrations/health_platform_service.dart';
 import 'package:lifeos/features/health/integrations/health_sync_provider.dart';
 import 'package:lifeos/features/home/home_screen.dart';
@@ -43,6 +50,7 @@ Future<void> _pump(
   WidgetTester t, {
   required bool progressive,
   Map<String, Set<String>>? days,
+  Map<String, Set<String>> Function()? readDays,
   List<Override> extra = const [],
 }) async {
   t.view.physicalSize = const Size(900, 3200);
@@ -73,7 +81,9 @@ Future<void> _pump(
         healthPlatformServiceProvider.overrideWithValue(
           HealthPlatformServiceStub(),
         ),
-        startRecordDaysProvider.overrideWithValue(days ?? _days()),
+        startRecordDaysProvider.overrideWith(
+          (ref) => readDays?.call() ?? days ?? _days(),
+        ),
         ...extra,
       ],
       child: MaterialApp.router(
@@ -111,20 +121,104 @@ void main() {
       });
     });
 
-    test('a new install starts simple; finished setup or switch off does '
+    test('a new person starts simple; finished setup or switch off does '
         'not; an earlier choice is never overwritten', () async {
       SharedPreferences.setMockInitialValues({});
       final p = await SharedPreferences.getInstance();
-      await StartScreenStore.markNewPerson(setupFinished: true, on: true);
+      var asked = 0;
+      Future<bool> none() async {
+        asked++;
+        return false;
+      }
+
+      await StartScreenStore.markNewPerson(
+        setupFinished: true,
+        hasOwnData: none,
+        on: true,
+      );
       expect(p.containsKey(StartScreenStore.key), isFalse);
-      await StartScreenStore.markNewPerson(setupFinished: false, on: false);
+      await StartScreenStore.markNewPerson(
+        setupFinished: false,
+        hasOwnData: none,
+        on: false,
+      );
       expect(p.containsKey(StartScreenStore.key), isFalse);
-      await StartScreenStore.markNewPerson(setupFinished: false, on: true);
+      expect(asked, 0);
+      await StartScreenStore.markNewPerson(
+        setupFinished: false,
+        hasOwnData: none,
+        on: true,
+      );
       expect(StartScreenStore.read(p), StartScreenChoice.simple);
+      expect(asked, 1);
       await p.setString(StartScreenStore.key, 'former');
-      await StartScreenStore.markNewPerson(setupFinished: false, on: true);
+      await StartScreenStore.markNewPerson(
+        setupFinished: false,
+        hasOwnData: none,
+        on: true,
+      );
       expect(StartScreenStore.read(p), StartScreenChoice.former);
     });
+
+    test('records on the phone (restore, transfer, sign-in) or a failed '
+        'check keep the former start screen', () async {
+      SharedPreferences.setMockInitialValues({});
+      final p = await SharedPreferences.getInstance();
+      await StartScreenStore.markNewPerson(
+        setupFinished: false,
+        hasOwnData: () async => true,
+        on: true,
+      );
+      expect(p.containsKey(StartScreenStore.key), isFalse);
+      await StartScreenStore.markNewPerson(
+        setupFinished: false,
+        hasOwnData: () async => throw StateError('box closed'),
+        on: true,
+      );
+      expect(p.containsKey(StartScreenStore.key), isFalse);
+      expect(StartScreenStore.read(p), StartScreenChoice.former);
+    });
+
+    test(
+      'the own-data check: habits and assets count, nothing is none',
+      () async {
+        Future<bool> check({int habits = 0}) async {
+          final c = ProviderContainer(
+            overrides: [
+              habitRepositoryProvider.overrideWithValue(_Habits(habits)),
+              assetsRepositoryProvider.overrideWithValue(_NoAssets()),
+            ],
+          );
+          addTearDown(c.dispose);
+          return c.read(startOwnDataCheckProvider)(setupLoggedWater: true);
+        }
+
+        expect(await check(), isFalse);
+        expect(await check(habits: 1), isTrue);
+      },
+    );
+
+    test(
+      'the default mark asks nothing while the release switch is off',
+      () async {
+        SharedPreferences.setMockInitialValues({});
+        final c = ProviderContainer(
+          overrides: [
+            startOwnDataCheckProvider.overrideWithValue(
+              ({required bool setupLoggedWater}) async =>
+                  throw StateError('must not be asked'),
+            ),
+          ],
+        );
+        addTearDown(c.dispose);
+        await c.read(startNewPersonMarkProvider)(
+          setupFinished: false,
+          setupLoggedWater: false,
+        );
+        final p = await SharedPreferences.getInstance();
+        expect(p.containsKey(StartScreenStore.key), isFalse);
+      },
+    );
 
     test(
       'switch off reads the former start screen whatever is stored',
@@ -296,6 +390,77 @@ void main() {
     expect(find.text(_en.startSimpleIntro), findsOneWidget);
     expect(p.getString(StartScreenStore.key), 'simple');
   });
+
+  testWidgets('a record added meanwhile shows its area on coming back', (
+    t,
+  ) async {
+    var current = _days();
+    await _pump(
+      t,
+      progressive: true,
+      readDays: () => current,
+      extra: [_choice(StartScreenChoice.simple)],
+    );
+    expect(_row('/finance'), findsNothing);
+    await t.tap(find.byKey(const ValueKey('life-chat-link')));
+    await t.pumpAndSettle();
+    expect(find.byKey(const ValueKey('chat')), findsOneWidget);
+    current = _days(finance: 1);
+    GoRouter.of(t.element(find.byKey(const ValueKey('chat')))).pop();
+    await t.pumpAndSettle();
+    expect(_row('/finance'), findsOneWidget);
+    expect(find.text(_en.startHiddenAreas(4)), findsOneWidget);
+  });
+
+  testWidgets('a choice that is not saved: the screen stays, the person is '
+      'told', (t) async {
+    await _pump(t, progressive: true, extra: [_failingChoice()]);
+    expect(find.text(_en.startSimpleIntro), findsOneWidget);
+    await t.tap(find.text(_en.startShowFormer));
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 100));
+    expect(find.text(_en.genericError), findsOneWidget);
+    expect(find.text(_en.startSimpleIntro), findsOneWidget);
+    expect(find.text(_en.startShowFormer), findsOneWidget);
+    for (final lens in discoverLenses) {
+      expect(_row(lens.route), findsNothing);
+    }
+  });
+
+  testWidgets('while the choice loads nothing of the areas shows', (t) async {
+    final gate = Completer<StartScreenChoice>();
+    await _pump(
+      t,
+      progressive: true,
+      extra: [startScreenChoiceProvider.overrideWith(() => _Pending(gate))],
+    );
+    for (final lens in discoverLenses) {
+      expect(_row(lens.route), findsNothing);
+    }
+    expect(find.byKey(const ValueKey('life-chat-link')), findsNothing);
+    expect(find.byKey(const ValueKey('start-choice')), findsNothing);
+    expect(find.byKey(const ValueKey('start-hidden-areas')), findsNothing);
+    expect(find.text(_en.discoverAreaCount(5).toUpperCase()), findsNothing);
+    gate.complete(StartScreenChoice.former);
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 300));
+    for (final lens in discoverLenses) {
+      expect(_row(lens.route), findsOneWidget);
+    }
+  });
+
+  testWidgets('the choice row stands above the legal line', (t) async {
+    await _pump(
+      t,
+      progressive: true,
+      extra: [_choice(StartScreenChoice.former)],
+    );
+    final row = t.getTopLeft(find.byKey(const ValueKey('start-choice')));
+    final legal = t.getTopLeft(
+      find.text('${_en.discoverNotMedical} ${_en.discoverNotInvestment}'),
+    );
+    expect(row.dy, lessThan(legal.dy));
+  });
 }
 
 /// The real notifier's save path, read from the store as with the switch on.
@@ -307,3 +472,39 @@ class _StoreChoice extends StartScreenChoiceNotifier {
 
 Override _storeChoice() =>
     startScreenChoiceProvider.overrideWith(_StoreChoice.new);
+
+class _FailingChoice extends StartScreenChoiceNotifier {
+  @override
+  Future<StartScreenChoice> build() async => StartScreenChoice.simple;
+  @override
+  Future<void> choose(StartScreenChoice choice) async =>
+      throw StateError('Start screen choice was not saved');
+}
+
+Override _failingChoice() =>
+    startScreenChoiceProvider.overrideWith(_FailingChoice.new);
+
+class _Pending extends StartScreenChoiceNotifier {
+  _Pending(this.gate);
+  final Completer<StartScreenChoice> gate;
+  @override
+  Future<StartScreenChoice> build() => gate.future;
+}
+
+class _Habits implements HabitRepository {
+  _Habits(this.count);
+  final int count;
+  @override
+  Future<List<Habit>> getHabits() async => [
+    for (var i = 0; i < count; i++) Habit(name: 'sample-$i'),
+  ];
+  @override
+  dynamic noSuchMethod(Invocation i) => super.noSuchMethod(i);
+}
+
+class _NoAssets implements AssetsRepository {
+  @override
+  Future<List<PhysicalAssetData>> getAssets() async => const [];
+  @override
+  dynamic noSuchMethod(Invocation i) => super.noSuchMethod(i);
+}

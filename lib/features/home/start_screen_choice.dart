@@ -2,7 +2,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:lifeos/core/services/streak_service.dart';
+import 'package:lifeos/core/utils/date_keys.dart';
 import 'package:lifeos/domain/discover/discover_lens.dart';
+import 'package:lifeos/features/assets/providers/assets_providers.dart';
+import 'package:lifeos/features/life/providers/habit_provider.dart';
 
 /// L2-088: the progressive start screen. Off: `/home` is exactly the former
 /// start screen (Discover with all five areas) and nothing is stored.
@@ -36,20 +39,72 @@ abstract final class StartScreenStore {
         : StartScreenChoice.former;
   }
 
-  /// Called when the first setup is shown. Only a person who has never
-  /// finished it (a new install) starts simple, and only when nothing is
-  /// stored yet; an earlier choice is never overwritten.
+  /// Called at the end of the first setup. Only a person who has never
+  /// finished it before starts simple, only when nothing is stored yet (an
+  /// earlier choice is never overwritten) and only when the phone holds no
+  /// record, habit or asset of the person (data brought over by a restore,
+  /// a transfer or a sign-in keeps the former start screen). In doubt, and
+  /// on any failure of [hasOwnData], the former start screen stays.
   static Future<void> markNewPerson({
     required bool setupFinished,
+    required Future<bool> Function() hasOwnData,
     bool on = kProgressiveStart,
     Future<SharedPreferences> Function() prefs = SharedPreferences.getInstance,
   }) async {
     if (!on || setupFinished) return;
     final p = await prefs();
     if (p.containsKey(key)) return;
+    final bool owns;
+    try {
+      owns = await hasOwnData();
+    } catch (_) {
+      return;
+    }
+    if (owns) return;
     await p.setString(key, StartScreenChoice.simple.name);
   }
 }
+
+/// Whether the phone already holds records of the person, as the end of the
+/// first setup asks it. [setupLoggedWater]: the setup itself logged today's
+/// water, so a health record of today alone does not count.
+typedef StartOwnDataCheck =
+    Future<bool> Function({required bool setupLoggedWater});
+
+final startOwnDataCheckProvider = Provider<StartOwnDataCheck>(
+  (ref) => ({required bool setupLoggedWater}) async {
+    final days = StreakService.recordDayKeysByModule();
+    final today = dateKeyFromDate(DateTime.now());
+    for (final entry in days.entries) {
+      final own = setupLoggedWater && entry.key == 'health'
+          ? entry.value.difference({today})
+          : entry.value;
+      if (own.isNotEmpty) return true;
+    }
+    if ((await ref.read(habitRepositoryProvider).getHabits()).isNotEmpty) {
+      return true;
+    }
+    return (await ref.read(assetsRepositoryProvider).getAssets()).isNotEmpty;
+  },
+);
+
+/// What the end of the first setup calls (OnboardingV2Screen._complete).
+typedef StartNewPersonMark =
+    Future<void> Function({
+      required bool setupFinished,
+      required bool setupLoggedWater,
+    });
+
+final startNewPersonMarkProvider = Provider<StartNewPersonMark>(
+  (ref) =>
+      ({required bool setupFinished, required bool setupLoggedWater}) =>
+          StartScreenStore.markNewPerson(
+            setupFinished: setupFinished,
+            hasOwnData: () => ref.read(startOwnDataCheckProvider)(
+              setupLoggedWater: setupLoggedWater,
+            ),
+          ),
+);
 
 class StartScreenChoiceNotifier extends AsyncNotifier<StartScreenChoice> {
   @override
@@ -111,8 +166,9 @@ class StartUsage {
   }
 }
 
-/// Read when `/home` is built; the record days come from the same readers
-/// as the general streak.
+/// Read when `/home` is built and again each time the person comes back to
+/// it (HomeScreen invalidates it); the record days come from the same
+/// readers as the general streak.
 final startRecordDaysProvider = Provider.autoDispose<Map<String, Set<String>>>(
   (ref) => StreakService.recordDayKeysByModule(),
 );

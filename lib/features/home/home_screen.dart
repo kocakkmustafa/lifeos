@@ -53,6 +53,9 @@ class HomeScreen extends ConsumerWidget {
     final choice = progressive
         ? ref.watch(startScreenChoiceProvider).value
         : null;
+    // While the stored choice loads, nothing of the areas is shown: no flash
+    // of the former start screen before the simple one.
+    final loading = progressive && choice == null;
     final simple = choice == StartScreenChoice.simple;
     final usage = simple
         ? StartUsage.of(
@@ -61,9 +64,11 @@ class HomeScreen extends ConsumerWidget {
             assets: ref.watch(assetsListProvider).value?.length ?? 0,
           )
         : null;
-    final lenses = usage?.visibleLenses ?? discoverLenses;
-    final hidden = discoverLenses.length - lenses.length;
-    return LifeScreenScaffold(
+    final lenses = loading
+        ? const <DiscoverLens>[]
+        : usage?.visibleLenses ?? discoverLenses;
+    final hidden = loading ? 0 : discoverLenses.length - lenses.length;
+    final body = LifeScreenScaffold(
       title: l10n.todayTabAreas,
       trailing: IconButton(
         tooltip: l10n.searchTitle,
@@ -86,7 +91,7 @@ class HomeScreen extends ConsumerWidget {
                 const SizedBox(height: 12),
                 LifeChatLink(label: l10n.discoverAskInChat),
                 const SizedBox(height: 14),
-              ] else ...[
+              ] else if (!loading) ...[
                 Text(
                   LifeType.upperOf(
                     context,
@@ -129,24 +134,25 @@ class HomeScreen extends ConsumerWidget {
                   style: LifeType.caption(context),
                 ),
               ],
-              if (!simple) ...[
+              if (!simple && !loading) ...[
                 const SizedBox(height: 14),
                 LifeChatLink(label: l10n.discoverAskInChat),
+              ],
+              if (choice != null) ...[
+                const SizedBox(height: 8),
+                _StartChoiceRow(current: choice),
               ],
               const SizedBox(height: 12),
               Text(
                 '${l10n.discoverNotMedical} ${l10n.discoverNotInvestment}',
                 style: LifeType.caption(context),
               ),
-              if (choice != null) ...[
-                const SizedBox(height: 8),
-                _StartChoiceRow(current: choice),
-              ],
             ],
           ),
         ),
       ),
     );
+    return progressive ? _ReadAgainOnReturn(child: body) : body;
   }
 
   /// One real metric per area, or null (no invented number).
@@ -192,6 +198,55 @@ class HomeScreen extends ConsumerWidget {
   }
 }
 
+/// `/home` stays in the tree under the chat and the area screens. Each time
+/// the person comes back to it, what they used is read again, so a record
+/// added meanwhile shows its area at once.
+class _ReadAgainOnReturn extends ConsumerStatefulWidget {
+  const _ReadAgainOnReturn({required this.child});
+  final Widget child;
+
+  @override
+  ConsumerState<_ReadAgainOnReturn> createState() => _ReadAgainOnReturnState();
+}
+
+class _ReadAgainOnReturnState extends ConsumerState<_ReadAgainOnReturn> {
+  GoRouterDelegate? _delegate;
+  String? _path;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final delegate = GoRouter.maybeOf(context)?.routerDelegate;
+    if (identical(delegate, _delegate)) return;
+    _delegate?.removeListener(_changed);
+    _delegate = delegate?..addListener(_changed);
+    _path = _currentPath();
+  }
+
+  /// The location of the top route: a pushed chat or area screen above
+  /// `/home` is the last match, while the list's uri may stay `/home`.
+  String? _currentPath() =>
+      _delegate?.currentConfiguration.lastOrNull?.matchedLocation;
+
+  void _changed() {
+    final before = _path;
+    _path = _currentPath();
+    if (_path == '/home' && before != '/home' && mounted) {
+      ref.invalidate(startRecordDaysProvider);
+      ref.invalidate(assetsListProvider);
+    }
+  }
+
+  @override
+  void dispose() {
+    _delegate?.removeListener(_changed);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
+}
+
 /// The one place that switches the start screen, both ways, at any time.
 /// It changes only what `/home` shows first; no record is touched.
 class _StartChoiceRow extends ConsumerWidget {
@@ -209,11 +264,23 @@ class _StartChoiceRow extends ConsumerWidget {
         style: TextButton.styleFrom(
           minimumSize: const Size(kLifeTouchTarget, kLifeTouchTarget),
         ),
-        onPressed: () => ref
-            .read(startScreenChoiceProvider.notifier)
-            .choose(
-              toFormer ? StartScreenChoice.former : StartScreenChoice.simple,
-            ),
+        onPressed: () async {
+          try {
+            await ref
+                .read(startScreenChoiceProvider.notifier)
+                .choose(
+                  toFormer
+                      ? StartScreenChoice.former
+                      : StartScreenChoice.simple,
+                );
+          } catch (_) {
+            // Not saved: the start screen stays as it is; the person is told.
+            if (!context.mounted) return;
+            ScaffoldMessenger.maybeOf(
+              context,
+            )?.showSnackBar(SnackBar(content: Text(l10n.genericError)));
+          }
+        },
         child: Text(toFormer ? l10n.startShowFormer : l10n.startShowSimple),
       ),
     );
