@@ -7796,5 +7796,9 @@
   "syncKeysStartAgain": "Von vorn beginnen",
   "syncKeysNotSameNext": "Tippe auf dem neuen Telefon auf „Von vorn beginnen“ und wähle es dann hier noch einmal.",
   "syncKeysChanged": "Dein Konto oder dieses Telefon hat sich inzwischen geändert. Sieh erneut nach, bevor du es noch einmal versuchst.",
-  "healthReadNoneHere": "Dieses Telefon kann keine dieser Gesundheitsarten liefern."
+  "healthReadNoneHere": "Dieses Telefon kann keine dieser Gesundheitsarten liefern.",
+  "startSimpleIntro": "Erzähl im Chat von deinem Tag. Je mehr du die App nutzt, desto mehr erscheint hier.",
+  "startHiddenAreas": "{count, plural, one{1 weiterer Bereich erscheint hier, wenn du ihn nutzt} other{{count} weitere Bereiche erscheinen hier, wenn du sie nutzt}}",
+  "startShowFormer": "Vollständigen Startbildschirm zeigen",
+  "startShowSimple": "Einfacheren Startbildschirm nutzen"
 }

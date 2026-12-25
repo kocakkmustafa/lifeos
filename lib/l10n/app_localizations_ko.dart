@@ -19398,4 +19398,25 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get healthReadNoneHere => '이 휴대폰은 이 건강 유형 중 어느 것도 제공할 수 없어요.';
+
+  @override
+  String get startSimpleIntro =>
+      '채팅에서 오늘 하루를 이야기하며 시작하세요. 앱을 쓸수록 여기에 더 많은 것이 나타납니다.';
+
+  @override
+  String startHiddenAreas(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '영역 $count개가 더 있으며, 사용하면 여기에 나타납니다',
+      one: '영역 1개가 더 있으며, 사용하면 여기에 나타납니다',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get startShowFormer => '전체 시작 화면 보기';
+
+  @override
+  String get startShowSimple => '더 간단한 시작 화면 사용';
 }

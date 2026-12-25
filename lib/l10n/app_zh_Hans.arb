@@ -7796,5 +7796,9 @@
   "syncKeysStartAgain": "从头再来",
   "syncKeysNotSameNext": "请在新手机上点按“从头再来”，然后在这里再次选择它。",
   "syncKeysChanged": "在此期间，你的账户或这台手机发生了变化。请先重新查看，再试一次。",
-  "healthReadNoneHere": "这部手机无法提供这些健康类型中的任何一种。"
+  "healthReadNoneHere": "这部手机无法提供这些健康类型中的任何一种。",
+  "startSimpleIntro": "先在聊天中讲讲你的一天。你使用得越多，这里显示的内容就越多。",
+  "startHiddenAreas": "{count, plural, one{还有 1 个领域，使用后会显示在这里} other{还有 {count} 个领域，使用后会显示在这里}}",
+  "startShowFormer": "显示完整的开始界面",
+  "startShowSimple": "使用更简单的开始界面"
 }

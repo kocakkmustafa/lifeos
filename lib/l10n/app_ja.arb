@@ -7796,5 +7796,9 @@
   "syncKeysStartAgain": "もう一度始める",
   "syncKeysNotSameNext": "新しいスマートフォンで「もう一度始める」をタップし、ここでもう一度そのスマートフォンを選んでください。",
   "syncKeysChanged": "その間にアカウントまたはこのスマートフォンが変わりました。もう一度試す前に、確認し直してください。",
-  "healthReadNoneHere": "このスマートフォンでは、これらの健康データの種類をどれも取得できません。"
+  "healthReadNoneHere": "このスマートフォンでは、これらの健康データの種類をどれも取得できません。",
+  "startSimpleIntro": "まずはチャットで今日のことを話してみましょう。アプリを使うほど、ここに表示される内容が増えます。",
+  "startHiddenAreas": "{count, plural, one{あと1つの領域は、使い始めるとここに表示されます} other{あと{count}つの領域は、使い始めるとここに表示されます}}",
+  "startShowFormer": "すべてを表示するスタート画面にする",
+  "startShowSimple": "シンプルなスタート画面にする"
 }

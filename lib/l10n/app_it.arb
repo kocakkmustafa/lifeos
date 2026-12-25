@@ -7796,5 +7796,9 @@
   "syncKeysStartAgain": "Ricomincia",
   "syncKeysNotSameNext": "Sul nuovo telefono, tocca “Ricomincia”, poi sceglilo di nuovo qui.",
   "syncKeysChanged": "Il tuo account o questo telefono è cambiato nel frattempo. Controlla di nuovo prima di riprovare.",
-  "healthReadNoneHere": "Questo telefono non può fornire nessuno di questi tipi di salute."
+  "healthReadNoneHere": "Questo telefono non può fornire nessuno di questi tipi di salute.",
+  "startSimpleIntro": "Inizia raccontando la tua giornata nella chat. Qui apparirà altro man mano che usi l’app.",
+  "startHiddenAreas": "{count, plural, one{1 altra area apparirà qui quando la userai} other{Altre {count} aree appariranno qui quando le userai}}",
+  "startShowFormer": "Mostra la schermata iniziale completa",
+  "startShowSimple": "Usa la schermata iniziale più semplice"
 }

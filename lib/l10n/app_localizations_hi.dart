@@ -19992,4 +19992,25 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get healthReadNoneHere =>
       'यह फ़ोन इनमें से कोई भी स्वास्थ्य प्रकार नहीं दे सकता।';
+
+  @override
+  String get startSimpleIntro =>
+      'चैट में अपने दिन के बारे में बताकर शुरू करें। ऐप जितना इस्तेमाल करेंगे, यहाँ उतना ज़्यादा दिखेगा।';
+
+  @override
+  String startHiddenAreas(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count और क्षेत्र इस्तेमाल करने पर यहाँ दिखेंगे',
+      one: '$count और क्षेत्र इस्तेमाल करने पर यहाँ दिखेगा',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get startShowFormer => 'पूरी शुरुआती स्क्रीन दिखाएँ';
+
+  @override
+  String get startShowSimple => 'सरल शुरुआती स्क्रीन इस्तेमाल करें';
 }

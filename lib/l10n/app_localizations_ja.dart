@@ -19331,4 +19331,25 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get healthReadNoneHere => 'このスマートフォンでは、これらの健康データの種類をどれも取得できません。';
+
+  @override
+  String get startSimpleIntro =>
+      'まずはチャットで今日のことを話してみましょう。アプリを使うほど、ここに表示される内容が増えます。';
+
+  @override
+  String startHiddenAreas(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'あと$countつの領域は、使い始めるとここに表示されます',
+      one: 'あと1つの領域は、使い始めるとここに表示されます',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get startShowFormer => 'すべてを表示するスタート画面にする';
+
+  @override
+  String get startShowSimple => 'シンプルなスタート画面にする';
 }

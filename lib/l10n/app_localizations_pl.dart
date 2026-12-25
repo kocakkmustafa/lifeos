@@ -20177,4 +20177,30 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get healthReadNoneHere =>
       'Ten telefon nie może podać żadnego z tych typów danych zdrowotnych.';
+
+  @override
+  String get startSimpleIntro =>
+      'Zacznij od opowiedzenia o swoim dniu na czacie. Im dłużej korzystasz z aplikacji, tym więcej pojawi się tutaj.';
+
+  @override
+  String startHiddenAreas(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count kolejnego obszaru pojawi się tutaj, gdy zaczniesz z niego korzystać',
+      many:
+          '$count kolejnych obszarów pojawi się tutaj, gdy zaczniesz z nich korzystać',
+      few:
+          '$count kolejne obszary pojawią się tutaj, gdy zaczniesz z nich korzystać',
+      one: '1 kolejny obszar pojawi się tutaj, gdy zaczniesz z niego korzystać',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get startShowFormer => 'Pokaż pełny ekran startowy';
+
+  @override
+  String get startShowSimple => 'Użyj prostszego ekranu startowego';
 }

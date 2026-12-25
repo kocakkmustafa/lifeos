@@ -20155,4 +20155,25 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get healthReadNoneHere =>
       'Questo telefono non può fornire nessuno di questi tipi di salute.';
+
+  @override
+  String get startSimpleIntro =>
+      'Inizia raccontando la tua giornata nella chat. Qui apparirà altro man mano che usi l’app.';
+
+  @override
+  String startHiddenAreas(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Altre $count aree appariranno qui quando le userai',
+      one: '1 altra area apparirà qui quando la userai',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get startShowFormer => 'Mostra la schermata iniziale completa';
+
+  @override
+  String get startShowSimple => 'Usa la schermata iniziale più semplice';
 }

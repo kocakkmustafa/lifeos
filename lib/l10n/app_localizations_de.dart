@@ -20138,4 +20138,25 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get healthReadNoneHere =>
       'Dieses Telefon kann keine dieser Gesundheitsarten liefern.';
+
+  @override
+  String get startSimpleIntro =>
+      'Erzähl im Chat von deinem Tag. Je mehr du die App nutzt, desto mehr erscheint hier.';
+
+  @override
+  String startHiddenAreas(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count weitere Bereiche erscheinen hier, wenn du sie nutzt',
+      one: '1 weiterer Bereich erscheint hier, wenn du ihn nutzt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get startShowFormer => 'Vollständigen Startbildschirm zeigen';
+
+  @override
+  String get startShowSimple => 'Einfacheren Startbildschirm nutzen';
 }

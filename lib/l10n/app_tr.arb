@@ -7664,5 +7664,9 @@
   "syncKeysStartAgain": "Yeniden başla",
   "syncKeysNotSameNext": "Yeni telefonda “Yeniden başla”ya dokunun, sonra onu burada bir kez daha seçin.",
   "syncKeysChanged": "Bu arada hesabınız ya da bu telefon değişti. Bir kez daha denemeden önce yeniden bakın.",
-  "healthReadNoneHere": "Bu telefon bu sağlık türlerinin hiçbirini veremiyor."
+  "healthReadNoneHere": "Bu telefon bu sağlık türlerinin hiçbirini veremiyor.",
+  "startSimpleIntro": "Gününü sohbette anlatarak başla. Uygulamayı kullandıkça burada daha fazlası görünür.",
+  "startHiddenAreas": "{count, plural, one{{count} alan daha, kullandığında burada görünür} other{{count} alan daha, kullandığında burada görünür}}",
+  "startShowFormer": "Tam başlangıç ekranını göster",
+  "startShowSimple": "Daha sade başlangıç ekranını kullan"
 }

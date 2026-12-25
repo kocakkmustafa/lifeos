@@ -7796,5 +7796,9 @@
   "syncKeysStartAgain": "Recommencer",
   "syncKeysNotSameNext": "Sur le nouveau téléphone, touchez « Recommencer », puis choisissez-le ici encore une fois.",
   "syncKeysChanged": "Votre compte ou ce téléphone a changé entre-temps. Vérifiez à nouveau avant de réessayer.",
-  "healthReadNoneHere": "Ce téléphone ne peut fournir aucun de ces types de santé."
+  "healthReadNoneHere": "Ce téléphone ne peut fournir aucun de ces types de santé.",
+  "startSimpleIntro": "Commencez par raconter votre journée dans le chat. D’autres éléments apparaîtront ici au fil de votre utilisation.",
+  "startHiddenAreas": "{count, plural, one{1 autre domaine apparaîtra ici quand vous l’utiliserez} other{{count} autres domaines apparaîtront ici quand vous les utiliserez}}",
+  "startShowFormer": "Afficher l’écran d’accueil complet",
+  "startShowSimple": "Utiliser l’écran d’accueil simplifié"
 }

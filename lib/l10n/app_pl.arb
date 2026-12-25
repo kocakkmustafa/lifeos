@@ -7796,5 +7796,9 @@
   "syncKeysStartAgain": "Zacznij jeszcze raz",
   "syncKeysNotSameNext": "Na nowym telefonie dotknij „Zacznij jeszcze raz”, a potem wybierz go tutaj ponownie.",
   "syncKeysChanged": "W międzyczasie zmieniło się Twoje konto albo ten telefon. Sprawdź ponownie, zanim spróbujesz jeszcze raz.",
-  "healthReadNoneHere": "Ten telefon nie może podać żadnego z tych typów danych zdrowotnych."
+  "healthReadNoneHere": "Ten telefon nie może podać żadnego z tych typów danych zdrowotnych.",
+  "startSimpleIntro": "Zacznij od opowiedzenia o swoim dniu na czacie. Im dłużej korzystasz z aplikacji, tym więcej pojawi się tutaj.",
+  "startHiddenAreas": "{count, plural, one{1 kolejny obszar pojawi się tutaj, gdy zaczniesz z niego korzystać} few{{count} kolejne obszary pojawią się tutaj, gdy zaczniesz z nich korzystać} many{{count} kolejnych obszarów pojawi się tutaj, gdy zaczniesz z nich korzystać} other{{count} kolejnego obszaru pojawi się tutaj, gdy zaczniesz z niego korzystać}}",
+  "startShowFormer": "Pokaż pełny ekran startowy",
+  "startShowSimple": "Użyj prostszego ekranu startowego"
 }

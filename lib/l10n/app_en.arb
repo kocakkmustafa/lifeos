@@ -10823,5 +10823,13 @@
   "@syncKeysNotSameNext": {"description": "L2-125: encrypted sync keys screens."},
   "syncKeysChanged": "Your account or this phone changed in the meantime. Look again before you try once more.",
   "@syncKeysChanged": {"description": "L2-125: encrypted sync keys screens."},
-  "healthReadNoneHere": "This phone cannot give any of these health types."
+  "healthReadNoneHere": "This phone cannot give any of these health types.",
+  "startSimpleIntro": "Start by telling about your day in the chat. More appears here as you use the app.",
+  "@startSimpleIntro": {"description": "L2-088: first line of the simple start screen; the chat link follows."},
+  "startHiddenAreas": "{count, plural, one{1 more area appears here when you use it} other{{count} more areas appear here when you use them}}",
+  "@startHiddenAreas": {"description": "L2-088: how many life areas the simple start screen does not show yet; they appear once the person uses them.", "placeholders": {"count": {"type": "int"}}},
+  "startShowFormer": "Show the full start screen",
+  "@startShowFormer": {"description": "L2-088: button on the simple start screen that switches back to the full (former) start screen."},
+  "startShowSimple": "Use the simpler start screen",
+  "@startShowSimple": {"description": "L2-088: button on the full start screen that switches to the simple start screen."}
 }

@@ -34334,6 +34334,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This phone cannot give any of these health types.'**
   String get healthReadNoneHere;
+
+  /// L2-088: first line of the simple start screen; the chat link follows.
+  ///
+  /// In en, this message translates to:
+  /// **'Start by telling about your day in the chat. More appears here as you use the app.'**
+  String get startSimpleIntro;
+
+  /// L2-088: how many life areas the simple start screen does not show yet; they appear once the person uses them.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 more area appears here when you use it} other{{count} more areas appear here when you use them}}'**
+  String startHiddenAreas(int count);
+
+  /// L2-088: button on the simple start screen that switches back to the full (former) start screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the full start screen'**
+  String get startShowFormer;
+
+  /// L2-088: button on the full start screen that switches to the simple start screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the simpler start screen'**
+  String get startShowSimple;
 }
 
 class _AppLocalizationsDelegate

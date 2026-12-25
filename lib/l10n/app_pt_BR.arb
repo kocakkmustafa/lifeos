@@ -7796,5 +7796,9 @@
   "syncKeysStartAgain": "Começar de novo",
   "syncKeysNotSameNext": "No novo celular, toque em “Começar de novo” e depois escolha-o aqui mais uma vez.",
   "syncKeysChanged": "Sua conta ou este celular mudou nesse meio-tempo. Verifique de novo antes de tentar mais uma vez.",
-  "healthReadNoneHere": "Este celular não consegue fornecer nenhum destes tipos de saúde."
+  "healthReadNoneHere": "Este celular não consegue fornecer nenhum destes tipos de saúde.",
+  "startSimpleIntro": "Comece contando seu dia no chat. Mais coisas aparecem aqui conforme você usa o app.",
+  "startHiddenAreas": "{count, plural, one{Mais 1 área aparecerá aqui quando você usá-la} other{Mais {count} áreas aparecerão aqui quando você usá-las}}",
+  "startShowFormer": "Mostrar a tela inicial completa",
+  "startShowSimple": "Usar a tela inicial mais simples"
 }
