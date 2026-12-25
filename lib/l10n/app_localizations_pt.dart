@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -17723,6 +17722,122 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get imageTextUse => 'Usar este texto';
+
+  @override
+  String get srcImportTitle => 'Importar de outro app';
+
+  @override
+  String get srcImportAsk => 'De qual app é este arquivo?';
+
+  @override
+  String get srcImportAskOther => 'Nenhum destes';
+
+  @override
+  String get srcImportHabits =>
+      'A qual das suas rotinas corresponde cada hábito? Um hábito sem rotina não é importado.';
+
+  @override
+  String get srcImportMoods =>
+      'Qual humor é cada um destes rótulos? Um rótulo sem humor não é importado.';
+
+  @override
+  String get srcImportSkip => 'Não importar';
+
+  @override
+  String get srcImportShowPreview => 'Mostrar a prévia';
+
+  @override
+  String get srcImportPreviewNote => 'Nada é salvo até você dizer sim.';
+
+  @override
+  String srcImportToAdd(int count) {
+    return 'Para adicionar: $count';
+  }
+
+  @override
+  String srcImportKnown(int count) {
+    return 'Já existem: $count';
+  }
+
+  @override
+  String srcImportMaybe(int count) {
+    return 'Talvez já existam, mantidos como estão: $count';
+  }
+
+  @override
+  String srcImportAttachments(int count) {
+    return 'Anexos contados, não importados: $count';
+  }
+
+  @override
+  String srcImportRefused(int count) {
+    return 'Não aproveitados: $count';
+  }
+
+  @override
+  String srcImportSave(int count) {
+    return 'Sim, salvar ($count)';
+  }
+
+  @override
+  String get srcImportNothingNew => 'Nada novo para adicionar.';
+
+  @override
+  String srcImportSaved(int count) {
+    return 'Salvos: $count';
+  }
+
+  @override
+  String get srcImportUndo => 'Desfazer toda esta importação';
+
+  @override
+  String srcImportUndone(int count) {
+    return 'Desfeitos: $count';
+  }
+
+  @override
+  String srcImportKeptChanged(int count) {
+    return 'Alterados depois da importação, por isso mantidos: $count';
+  }
+
+  @override
+  String get srcImportOtherOwner => 'A conta mudou. Nada foi salvo.';
+
+  @override
+  String get srcImportFileError =>
+      'Não foi possível ler este arquivo. Nada foi salvo.';
+
+  @override
+  String get srcImportTooLarge =>
+      'Este arquivo é grande demais para importar. Nada foi salvo.';
+
+  @override
+  String get srcImportReasonDate => 'data ilegível';
+
+  @override
+  String get srcImportReasonMood => 'humor desconhecido';
+
+  @override
+  String get srcImportReasonValue => 'valor desconhecido';
+
+  @override
+  String get srcImportReasonPeriod => 'data depois de hoje';
+
+  @override
+  String get srcImportReasonNoTarget =>
+      'sem lugar para salvar (nenhuma rotina escolhida ou sem texto)';
+
+  @override
+  String get srcImportReasonEarlierMood => 'um humor anterior do mesmo dia';
+
+  @override
+  String get srcImportReasonNotMarked => 'preenchido pelo app, não por você';
+
+  @override
+  String get srcImportReasonMissed => 'marcado como não feito';
+
+  @override
+  String get srcImportReasonOther => 'não está em formato legível';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -35443,4 +35558,120 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get imageTextUse => 'Usar este texto';
+
+  @override
+  String get srcImportTitle => 'Importar de outro app';
+
+  @override
+  String get srcImportAsk => 'De qual app é este arquivo?';
+
+  @override
+  String get srcImportAskOther => 'Nenhum destes';
+
+  @override
+  String get srcImportHabits =>
+      'A qual das suas rotinas corresponde cada hábito? Um hábito sem rotina não é importado.';
+
+  @override
+  String get srcImportMoods =>
+      'Qual humor é cada um destes rótulos? Um rótulo sem humor não é importado.';
+
+  @override
+  String get srcImportSkip => 'Não importar';
+
+  @override
+  String get srcImportShowPreview => 'Mostrar a prévia';
+
+  @override
+  String get srcImportPreviewNote => 'Nada é salvo até você dizer sim.';
+
+  @override
+  String srcImportToAdd(int count) {
+    return 'Para adicionar: $count';
+  }
+
+  @override
+  String srcImportKnown(int count) {
+    return 'Já existem: $count';
+  }
+
+  @override
+  String srcImportMaybe(int count) {
+    return 'Talvez já existam, mantidos como estão: $count';
+  }
+
+  @override
+  String srcImportAttachments(int count) {
+    return 'Anexos contados, não importados: $count';
+  }
+
+  @override
+  String srcImportRefused(int count) {
+    return 'Não aproveitados: $count';
+  }
+
+  @override
+  String srcImportSave(int count) {
+    return 'Sim, salvar ($count)';
+  }
+
+  @override
+  String get srcImportNothingNew => 'Nada novo para adicionar.';
+
+  @override
+  String srcImportSaved(int count) {
+    return 'Salvos: $count';
+  }
+
+  @override
+  String get srcImportUndo => 'Desfazer toda esta importação';
+
+  @override
+  String srcImportUndone(int count) {
+    return 'Desfeitos: $count';
+  }
+
+  @override
+  String srcImportKeptChanged(int count) {
+    return 'Alterados depois da importação, por isso mantidos: $count';
+  }
+
+  @override
+  String get srcImportOtherOwner => 'A conta mudou. Nada foi salvo.';
+
+  @override
+  String get srcImportFileError =>
+      'Não foi possível ler este arquivo. Nada foi salvo.';
+
+  @override
+  String get srcImportTooLarge =>
+      'Este arquivo é grande demais para importar. Nada foi salvo.';
+
+  @override
+  String get srcImportReasonDate => 'data ilegível';
+
+  @override
+  String get srcImportReasonMood => 'humor desconhecido';
+
+  @override
+  String get srcImportReasonValue => 'valor desconhecido';
+
+  @override
+  String get srcImportReasonPeriod => 'data depois de hoje';
+
+  @override
+  String get srcImportReasonNoTarget =>
+      'sem lugar para salvar (nenhuma rotina escolhida ou sem texto)';
+
+  @override
+  String get srcImportReasonEarlierMood => 'um humor anterior do mesmo dia';
+
+  @override
+  String get srcImportReasonNotMarked => 'preenchido pelo app, não por você';
+
+  @override
+  String get srcImportReasonMissed => 'marcado como não feito';
+
+  @override
+  String get srcImportReasonOther => 'não está em formato legível';
 }

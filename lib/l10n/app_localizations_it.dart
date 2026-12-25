@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -17779,4 +17778,123 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get imageTextUse => 'Usa questo testo';
+
+  @override
+  String get srcImportTitle => 'Importa da un\'altra app';
+
+  @override
+  String get srcImportAsk => 'Da quale app viene questo file?';
+
+  @override
+  String get srcImportAskOther => 'Nessuna di queste';
+
+  @override
+  String get srcImportHabits =>
+      'A quale delle tue routine corrisponde ogni abitudine? Un\'abitudine senza routine non viene importata.';
+
+  @override
+  String get srcImportMoods =>
+      'Quale umore è ciascuna di queste etichette? Un\'etichetta senza umore non viene importata.';
+
+  @override
+  String get srcImportSkip => 'Non importare';
+
+  @override
+  String get srcImportShowPreview => 'Mostra l\'anteprima';
+
+  @override
+  String get srcImportPreviewNote =>
+      'Non viene salvato nulla finché non dici sì.';
+
+  @override
+  String srcImportToAdd(int count) {
+    return 'Da aggiungere: $count';
+  }
+
+  @override
+  String srcImportKnown(int count) {
+    return 'Già presenti: $count';
+  }
+
+  @override
+  String srcImportMaybe(int count) {
+    return 'Forse già presenti, lasciati come sono: $count';
+  }
+
+  @override
+  String srcImportAttachments(int count) {
+    return 'Allegati contati, non importati: $count';
+  }
+
+  @override
+  String srcImportRefused(int count) {
+    return 'Non presi: $count';
+  }
+
+  @override
+  String srcImportSave(int count) {
+    return 'Sì, salva ($count)';
+  }
+
+  @override
+  String get srcImportNothingNew => 'Niente di nuovo da aggiungere.';
+
+  @override
+  String srcImportSaved(int count) {
+    return 'Salvati: $count';
+  }
+
+  @override
+  String get srcImportUndo => 'Annulla tutta questa importazione';
+
+  @override
+  String srcImportUndone(int count) {
+    return 'Ritirati: $count';
+  }
+
+  @override
+  String srcImportKeptChanged(int count) {
+    return 'Modificati dopo l\'importazione, quindi tenuti: $count';
+  }
+
+  @override
+  String get srcImportOtherOwner =>
+      'L\'account è cambiato. Non è stato salvato nulla.';
+
+  @override
+  String get srcImportFileError =>
+      'Impossibile leggere questo file. Non è stato salvato nulla.';
+
+  @override
+  String get srcImportTooLarge =>
+      'Questo file è troppo grande da importare. Non è stato salvato nulla.';
+
+  @override
+  String get srcImportReasonDate => 'data illeggibile';
+
+  @override
+  String get srcImportReasonMood => 'umore sconosciuto';
+
+  @override
+  String get srcImportReasonValue => 'valore sconosciuto';
+
+  @override
+  String get srcImportReasonPeriod => 'data successiva a oggi';
+
+  @override
+  String get srcImportReasonNoTarget =>
+      'nessun posto dove salvarlo (nessuna routine scelta o nessun testo)';
+
+  @override
+  String get srcImportReasonEarlierMood =>
+      'un umore precedente dello stesso giorno';
+
+  @override
+  String get srcImportReasonNotMarked => 'compilato dall\'app, non da te';
+
+  @override
+  String get srcImportReasonMissed => 'segnato come mancato';
+
+  @override
+  String get srcImportReasonOther => 'non in una forma leggibile';
 }

@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -12191,7 +12190,8 @@ class AppLocalizationsDe extends AppLocalizations {
       locale: localeName,
       other:
           'Bei dir könnten $count Vorsorgeuntersuchungen zur Terminvereinbarung anstehen.',
-      one: 'Bei dir könnte 1 Vorsorgeuntersuchung zur Terminvereinbarung anstehen.',
+      one:
+          'Bei dir könnte 1 Vorsorgeuntersuchung zur Terminvereinbarung anstehen.',
     );
     return '$_temp0';
   }
@@ -17755,4 +17755,124 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get imageTextUse => 'Diesen Text verwenden';
+
+  @override
+  String get srcImportTitle => 'Aus einer anderen App importieren';
+
+  @override
+  String get srcImportAsk => 'Aus welcher App stammt diese Datei?';
+
+  @override
+  String get srcImportAskOther => 'Keine davon';
+
+  @override
+  String get srcImportHabits =>
+      'Zu welcher deiner Routinen gehört jede Gewohnheit? Eine Gewohnheit ohne Routine wird nicht importiert.';
+
+  @override
+  String get srcImportMoods =>
+      'Welche Stimmung ist jede dieser Bezeichnungen? Eine Bezeichnung ohne Stimmung wird nicht importiert.';
+
+  @override
+  String get srcImportSkip => 'Nicht importieren';
+
+  @override
+  String get srcImportShowPreview => 'Vorschau zeigen';
+
+  @override
+  String get srcImportPreviewNote =>
+      'Nichts wird gespeichert, bevor du Ja sagst.';
+
+  @override
+  String srcImportToAdd(int count) {
+    return 'Hinzuzufügen: $count';
+  }
+
+  @override
+  String srcImportKnown(int count) {
+    return 'Schon vorhanden: $count';
+  }
+
+  @override
+  String srcImportMaybe(int count) {
+    return 'Vielleicht schon vorhanden, unverändert gelassen: $count';
+  }
+
+  @override
+  String srcImportAttachments(int count) {
+    return 'Anhänge gezählt, nicht importiert: $count';
+  }
+
+  @override
+  String srcImportRefused(int count) {
+    return 'Nicht übernommen: $count';
+  }
+
+  @override
+  String srcImportSave(int count) {
+    return 'Ja, speichern ($count)';
+  }
+
+  @override
+  String get srcImportNothingNew => 'Nichts Neues hinzuzufügen.';
+
+  @override
+  String srcImportSaved(int count) {
+    return 'Gespeichert: $count';
+  }
+
+  @override
+  String get srcImportUndo => 'Diesen ganzen Import rückgängig machen';
+
+  @override
+  String srcImportUndone(int count) {
+    return 'Zurückgenommen: $count';
+  }
+
+  @override
+  String srcImportKeptChanged(int count) {
+    return 'Seit dem Import geändert, daher behalten: $count';
+  }
+
+  @override
+  String get srcImportOtherOwner =>
+      'Das Konto hat gewechselt. Nichts wurde gespeichert.';
+
+  @override
+  String get srcImportFileError =>
+      'Diese Datei konnte nicht gelesen werden. Nichts wurde gespeichert.';
+
+  @override
+  String get srcImportTooLarge =>
+      'Diese Datei ist zu groß für den Import. Nichts wurde gespeichert.';
+
+  @override
+  String get srcImportReasonDate => 'Datum nicht lesbar';
+
+  @override
+  String get srcImportReasonMood => 'Stimmung unbekannt';
+
+  @override
+  String get srcImportReasonValue => 'Wert unbekannt';
+
+  @override
+  String get srcImportReasonPeriod => 'Datum nach heute';
+
+  @override
+  String get srcImportReasonNoTarget =>
+      'kein Ort zum Speichern (keine Routine gewählt oder kein Text)';
+
+  @override
+  String get srcImportReasonEarlierMood =>
+      'eine frühere Stimmung desselben Tages';
+
+  @override
+  String get srcImportReasonNotMarked =>
+      'von der App ausgefüllt, nicht von dir';
+
+  @override
+  String get srcImportReasonMissed => 'als verpasst markiert';
+
+  @override
+  String get srcImportReasonOther => 'nicht in lesbarer Form';
 }

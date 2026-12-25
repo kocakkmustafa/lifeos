@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -17537,4 +17536,121 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get imageTextUse => 'Bu metni kullan';
+
+  @override
+  String get srcImportTitle => 'Başka bir uygulamadan getir';
+
+  @override
+  String get srcImportAsk => 'Bu dosya hangi uygulamadan?';
+
+  @override
+  String get srcImportAskOther => 'Hiçbiri';
+
+  @override
+  String get srcImportHabits =>
+      'Her alışkanlık hangi rutinin? Rutini seçilmeyen alışkanlık getirilmez.';
+
+  @override
+  String get srcImportMoods =>
+      'Bu etiketlerin her biri hangi ruh hâli? Ruh hâli seçilmeyen etiket getirilmez.';
+
+  @override
+  String get srcImportSkip => 'Getirme';
+
+  @override
+  String get srcImportShowPreview => 'Önizlemeyi göster';
+
+  @override
+  String get srcImportPreviewNote =>
+      'Sen evet diyene kadar hiçbir şey kaydedilmez.';
+
+  @override
+  String srcImportToAdd(int count) {
+    return 'Eklenecek: $count';
+  }
+
+  @override
+  String srcImportKnown(int count) {
+    return 'Zaten var: $count';
+  }
+
+  @override
+  String srcImportMaybe(int count) {
+    return 'Zaten olabilir, olduğu gibi bırakıldı: $count';
+  }
+
+  @override
+  String srcImportAttachments(int count) {
+    return 'Ekler sayıldı, getirilmedi: $count';
+  }
+
+  @override
+  String srcImportRefused(int count) {
+    return 'Alınmadı: $count';
+  }
+
+  @override
+  String srcImportSave(int count) {
+    return 'Evet, kaydet ($count)';
+  }
+
+  @override
+  String get srcImportNothingNew => 'Eklenecek yeni bir şey yok.';
+
+  @override
+  String srcImportSaved(int count) {
+    return 'Kaydedildi: $count';
+  }
+
+  @override
+  String get srcImportUndo => 'Bu getirmenin tamamını geri al';
+
+  @override
+  String srcImportUndone(int count) {
+    return 'Geri alındı: $count';
+  }
+
+  @override
+  String srcImportKeptChanged(int count) {
+    return 'Getirmeden sonra değiştiği için korundu: $count';
+  }
+
+  @override
+  String get srcImportOtherOwner => 'Hesap değişti. Hiçbir şey kaydedilmedi.';
+
+  @override
+  String get srcImportFileError =>
+      'Bu dosya okunamadı. Hiçbir şey kaydedilmedi.';
+
+  @override
+  String get srcImportTooLarge =>
+      'Bu dosya getirmek için çok büyük. Hiçbir şey kaydedilmedi.';
+
+  @override
+  String get srcImportReasonDate => 'tarih okunamadı';
+
+  @override
+  String get srcImportReasonMood => 'ruh hâli bilinmiyor';
+
+  @override
+  String get srcImportReasonValue => 'değer bilinmiyor';
+
+  @override
+  String get srcImportReasonPeriod => 'tarih bugünden sonra';
+
+  @override
+  String get srcImportReasonNoTarget =>
+      'kaydedilecek yer yok (rutin seçilmedi ya da yazı yok)';
+
+  @override
+  String get srcImportReasonEarlierMood => 'aynı günün daha önceki ruh hâli';
+
+  @override
+  String get srcImportReasonNotMarked => 'uygulama doldurmuş, sen değil';
+
+  @override
+  String get srcImportReasonMissed => 'yapılmadı diye işaretli';
+
+  @override
+  String get srcImportReasonOther => 'okunabilir biçimde değil';
 }

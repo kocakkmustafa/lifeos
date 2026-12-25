@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -17129,4 +17128,115 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get imageTextUse => '이 텍스트 사용';
+
+  @override
+  String get srcImportTitle => '다른 앱에서 가져오기';
+
+  @override
+  String get srcImportAsk => '이 파일은 어느 앱의 파일인가요?';
+
+  @override
+  String get srcImportAskOther => '해당 없음';
+
+  @override
+  String get srcImportHabits => '각 습관은 어떤 루틴인가요? 루틴을 고르지 않은 습관은 가져오지 않아요.';
+
+  @override
+  String get srcImportMoods => '각 라벨은 어떤 기분인가요? 기분을 고르지 않은 라벨은 가져오지 않아요.';
+
+  @override
+  String get srcImportSkip => '가져오지 않기';
+
+  @override
+  String get srcImportShowPreview => '미리보기 보기';
+
+  @override
+  String get srcImportPreviewNote => '\'예\'라고 할 때까지 아무것도 저장하지 않아요.';
+
+  @override
+  String srcImportToAdd(int count) {
+    return '추가할 항목: $count';
+  }
+
+  @override
+  String srcImportKnown(int count) {
+    return '이미 있음: $count';
+  }
+
+  @override
+  String srcImportMaybe(int count) {
+    return '이미 있을 수 있어 그대로 둠: $count';
+  }
+
+  @override
+  String srcImportAttachments(int count) {
+    return '첨부는 세기만 하고 가져오지 않음: $count';
+  }
+
+  @override
+  String srcImportRefused(int count) {
+    return '가져오지 않음: $count';
+  }
+
+  @override
+  String srcImportSave(int count) {
+    return '예, 저장 ($count)';
+  }
+
+  @override
+  String get srcImportNothingNew => '새로 추가할 것이 없어요.';
+
+  @override
+  String srcImportSaved(int count) {
+    return '저장됨: $count';
+  }
+
+  @override
+  String get srcImportUndo => '이번 가져오기 전체 취소';
+
+  @override
+  String srcImportUndone(int count) {
+    return '되돌림: $count';
+  }
+
+  @override
+  String srcImportKeptChanged(int count) {
+    return '가져온 뒤 바뀌어서 유지함: $count';
+  }
+
+  @override
+  String get srcImportOtherOwner => '계정이 바뀌었어요. 아무것도 저장하지 않았어요.';
+
+  @override
+  String get srcImportFileError => '이 파일을 읽을 수 없어요. 아무것도 저장하지 않았어요.';
+
+  @override
+  String get srcImportTooLarge => '이 파일은 가져오기에 너무 커요. 아무것도 저장하지 않았어요.';
+
+  @override
+  String get srcImportReasonDate => '날짜를 읽을 수 없음';
+
+  @override
+  String get srcImportReasonMood => '알 수 없는 기분';
+
+  @override
+  String get srcImportReasonValue => '알 수 없는 값';
+
+  @override
+  String get srcImportReasonPeriod => '오늘 이후 날짜';
+
+  @override
+  String get srcImportReasonNoTarget => '저장할 곳 없음(루틴을 고르지 않았거나 글이 없음)';
+
+  @override
+  String get srcImportReasonEarlierMood => '같은 날의 이전 기분';
+
+  @override
+  String get srcImportReasonNotMarked => '내가 아니라 앱이 채움';
+
+  @override
+  String get srcImportReasonMissed => '못 함으로 표시됨';
+
+  @override
+  String get srcImportReasonOther => '읽을 수 있는 형식이 아님';
 }

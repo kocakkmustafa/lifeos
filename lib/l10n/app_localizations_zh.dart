@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -16866,6 +16865,117 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get imageTextUse => '使用这段文字';
+
+  @override
+  String get srcImportTitle => '从其他应用导入';
+
+  @override
+  String get srcImportAsk => '这个文件来自哪个应用？';
+
+  @override
+  String get srcImportAskOther => '都不是';
+
+  @override
+  String get srcImportHabits => '每个习惯对应你的哪个例程？未选择例程的习惯不会导入。';
+
+  @override
+  String get srcImportMoods => '这些标签各是什么心情？未选择心情的标签不会导入。';
+
+  @override
+  String get srcImportSkip => '不导入';
+
+  @override
+  String get srcImportShowPreview => '显示预览';
+
+  @override
+  String get srcImportPreviewNote => '在你确认之前，不会保存任何内容。';
+
+  @override
+  String srcImportToAdd(int count) {
+    return '待添加：$count';
+  }
+
+  @override
+  String srcImportKnown(int count) {
+    return '已存在：$count';
+  }
+
+  @override
+  String srcImportMaybe(int count) {
+    return '可能已存在，保持原样：$count';
+  }
+
+  @override
+  String srcImportAttachments(int count) {
+    return '附件已计数，未导入：$count';
+  }
+
+  @override
+  String srcImportRefused(int count) {
+    return '未采用：$count';
+  }
+
+  @override
+  String srcImportSave(int count) {
+    return '确认保存（$count）';
+  }
+
+  @override
+  String get srcImportNothingNew => '没有新的内容需要添加。';
+
+  @override
+  String srcImportSaved(int count) {
+    return '已保存：$count';
+  }
+
+  @override
+  String get srcImportUndo => '撤销这次全部导入';
+
+  @override
+  String srcImportUndone(int count) {
+    return '已撤回：$count';
+  }
+
+  @override
+  String srcImportKeptChanged(int count) {
+    return '导入后已被修改，因此保留：$count';
+  }
+
+  @override
+  String get srcImportOtherOwner => '账号已切换。没有保存任何内容。';
+
+  @override
+  String get srcImportFileError => '无法读取此文件。没有保存任何内容。';
+
+  @override
+  String get srcImportTooLarge => '此文件太大，无法导入。没有保存任何内容。';
+
+  @override
+  String get srcImportReasonDate => '日期无法读取';
+
+  @override
+  String get srcImportReasonMood => '未知心情';
+
+  @override
+  String get srcImportReasonValue => '未知数值';
+
+  @override
+  String get srcImportReasonPeriod => '日期晚于今天';
+
+  @override
+  String get srcImportReasonNoTarget => '没有可保存的位置（未选择例程或没有文字）';
+
+  @override
+  String get srcImportReasonEarlierMood => '同一天较早的心情';
+
+  @override
+  String get srcImportReasonNotMarked => '由应用填写，而不是你';
+
+  @override
+  String get srcImportReasonMissed => '标记为未完成';
+
+  @override
+  String get srcImportReasonOther => '不是可读的格式';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -33729,4 +33839,115 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get imageTextUse => '使用这段文字';
+
+  @override
+  String get srcImportTitle => '从其他应用导入';
+
+  @override
+  String get srcImportAsk => '这个文件来自哪个应用？';
+
+  @override
+  String get srcImportAskOther => '都不是';
+
+  @override
+  String get srcImportHabits => '每个习惯对应你的哪个例程？未选择例程的习惯不会导入。';
+
+  @override
+  String get srcImportMoods => '这些标签各是什么心情？未选择心情的标签不会导入。';
+
+  @override
+  String get srcImportSkip => '不导入';
+
+  @override
+  String get srcImportShowPreview => '显示预览';
+
+  @override
+  String get srcImportPreviewNote => '在你确认之前，不会保存任何内容。';
+
+  @override
+  String srcImportToAdd(int count) {
+    return '待添加：$count';
+  }
+
+  @override
+  String srcImportKnown(int count) {
+    return '已存在：$count';
+  }
+
+  @override
+  String srcImportMaybe(int count) {
+    return '可能已存在，保持原样：$count';
+  }
+
+  @override
+  String srcImportAttachments(int count) {
+    return '附件已计数，未导入：$count';
+  }
+
+  @override
+  String srcImportRefused(int count) {
+    return '未采用：$count';
+  }
+
+  @override
+  String srcImportSave(int count) {
+    return '确认保存（$count）';
+  }
+
+  @override
+  String get srcImportNothingNew => '没有新的内容需要添加。';
+
+  @override
+  String srcImportSaved(int count) {
+    return '已保存：$count';
+  }
+
+  @override
+  String get srcImportUndo => '撤销这次全部导入';
+
+  @override
+  String srcImportUndone(int count) {
+    return '已撤回：$count';
+  }
+
+  @override
+  String srcImportKeptChanged(int count) {
+    return '导入后已被修改，因此保留：$count';
+  }
+
+  @override
+  String get srcImportOtherOwner => '账号已切换。没有保存任何内容。';
+
+  @override
+  String get srcImportFileError => '无法读取此文件。没有保存任何内容。';
+
+  @override
+  String get srcImportTooLarge => '此文件太大，无法导入。没有保存任何内容。';
+
+  @override
+  String get srcImportReasonDate => '日期无法读取';
+
+  @override
+  String get srcImportReasonMood => '未知心情';
+
+  @override
+  String get srcImportReasonValue => '未知数值';
+
+  @override
+  String get srcImportReasonPeriod => '日期晚于今天';
+
+  @override
+  String get srcImportReasonNoTarget => '没有可保存的位置（未选择例程或没有文字）';
+
+  @override
+  String get srcImportReasonEarlierMood => '同一天较早的心情';
+
+  @override
+  String get srcImportReasonNotMarked => '由应用填写，而不是你';
+
+  @override
+  String get srcImportReasonMissed => '标记为未完成';
+
+  @override
+  String get srcImportReasonOther => '不是可读的格式';
 }

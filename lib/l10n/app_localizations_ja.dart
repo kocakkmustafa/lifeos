@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -17062,4 +17061,115 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get imageTextUse => 'このテキストを使う';
+
+  @override
+  String get srcImportTitle => 'ほかのアプリから取り込む';
+
+  @override
+  String get srcImportAsk => 'このファイルはどのアプリのものですか？';
+
+  @override
+  String get srcImportAskOther => 'どれでもない';
+
+  @override
+  String get srcImportHabits => 'それぞれの習慣はどのルーティンですか？ルーティンを選ばなかった習慣は取り込みません。';
+
+  @override
+  String get srcImportMoods => 'それぞれのラベルはどの気分ですか？気分を選ばなかったラベルは取り込みません。';
+
+  @override
+  String get srcImportSkip => '取り込まない';
+
+  @override
+  String get srcImportShowPreview => 'プレビューを表示';
+
+  @override
+  String get srcImportPreviewNote => 'あなたが「はい」と言うまで何も保存しません。';
+
+  @override
+  String srcImportToAdd(int count) {
+    return '追加: $count';
+  }
+
+  @override
+  String srcImportKnown(int count) {
+    return 'すでにある: $count';
+  }
+
+  @override
+  String srcImportMaybe(int count) {
+    return 'すでにあるかもしれないのでそのまま: $count';
+  }
+
+  @override
+  String srcImportAttachments(int count) {
+    return '添付は数えただけで取り込みません: $count';
+  }
+
+  @override
+  String srcImportRefused(int count) {
+    return '取り込まない行: $count';
+  }
+
+  @override
+  String srcImportSave(int count) {
+    return 'はい、保存する（$count）';
+  }
+
+  @override
+  String get srcImportNothingNew => '新しく追加するものはありません。';
+
+  @override
+  String srcImportSaved(int count) {
+    return '保存しました: $count';
+  }
+
+  @override
+  String get srcImportUndo => 'この取り込みをすべて元に戻す';
+
+  @override
+  String srcImportUndone(int count) {
+    return '元に戻しました: $count';
+  }
+
+  @override
+  String srcImportKeptChanged(int count) {
+    return '取り込み後に変更されたので残しました: $count';
+  }
+
+  @override
+  String get srcImportOtherOwner => 'アカウントが変わりました。何も保存していません。';
+
+  @override
+  String get srcImportFileError => 'このファイルを読めませんでした。何も保存していません。';
+
+  @override
+  String get srcImportTooLarge => 'このファイルは大きすぎて取り込めません。何も保存していません。';
+
+  @override
+  String get srcImportReasonDate => '日付が読めない';
+
+  @override
+  String get srcImportReasonMood => '不明な気分';
+
+  @override
+  String get srcImportReasonValue => '不明な値';
+
+  @override
+  String get srcImportReasonPeriod => '今日より後の日付';
+
+  @override
+  String get srcImportReasonNoTarget => '保存先がない（ルーティン未選択、または文章なし）';
+
+  @override
+  String get srcImportReasonEarlierMood => '同じ日の前の気分';
+
+  @override
+  String get srcImportReasonNotMarked => 'あなたではなくアプリが記入';
+
+  @override
+  String get srcImportReasonMissed => '未達成として記録';
+
+  @override
+  String get srcImportReasonOther => '読める形式ではない';
 }
