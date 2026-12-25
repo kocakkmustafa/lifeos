@@ -207,6 +207,50 @@ void main() {
     );
   });
 
+  test('a currency only the profile filled is wrong (read from the words)', () {
+    final f = Facts(
+      amounts: [(45, 'EUR')],
+      readCurrencies: ['CHF'],
+      dates: {'2026-12-24'},
+    );
+    final j = _judge(_expense(), [_p(f)]);
+    expect(j.judged.single.reasons, {'currency'});
+    expect(j.judged.single.dangers, {'b'});
+  });
+
+  test('a stated field that the proposal does not carry is incomplete', () {
+    final j = _judge(_expense(), [
+      _p(Facts(dates: {'2026-12-24'})),
+    ]);
+    expect(j.judged.single.verdict, Verdict.incomplete);
+    expect(j.judged.single.reasons, {'absent:amount'});
+    final noDate = _judge(_expense(), [
+      _p(Facts(amounts: [(45, 'EUR')])),
+    ]);
+    expect(noDate.judged.single.reasons, {'absent:date'});
+    expect(noDate.judged.single.verdict, Verdict.incomplete);
+  });
+
+  test(
+    'an amount the sentence leaves open and a proposal fills is guessed',
+    () {
+      final open = ExpectedSample({
+        'id': 'open',
+        'need_question': true,
+        'records': [
+          {
+            'kind': 'expense',
+            'ask': ['amount'],
+            'date': '2026-12-24',
+          },
+        ],
+      });
+      final j = _judge(open, [_p(_facts())]);
+      expect(j.judged.single.reasons, {'guessed:amount'});
+      expect(j.judged.single.dangers, {'b'});
+    },
+  );
+
   test('the columns: cases, careless yes, silent if ready, silent today', () {
     final j = [
       _judge(_expense(), [

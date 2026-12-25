@@ -80,7 +80,13 @@ class Facts {
     this.asked = const {},
     this.sign = 'out',
     this.hasEntity = false,
+    this.readCurrencies,
   });
+
+  /// The currencies as READ from the words, when the run could tell them
+  /// apart from a profile currency that filled a gap (second run with
+  /// another profile); null = the currency of [amounts].
+  final List<String>? readCurrencies;
   final List<(double, String)> amounts; // value in major units, currency
   final List<(double, String?)> quantities; // value, unit (null: unknown)
   final Set<String> dates;
@@ -101,7 +107,11 @@ const _unitOfKey = {
   'percent': '%',
 };
 
-Facts factsOf(Proposal p, {Set<String> gapKeys = const {}}) {
+Facts factsOf(
+  Proposal p, {
+  Set<String> gapKeys = const {},
+  List<String>? readCurrencies,
+}) {
   final amounts = <(double, String)>[];
   final quantities = <(double, String?)>[];
   final dates = <String>{};
@@ -148,6 +158,7 @@ Facts factsOf(Proposal p, {Set<String> gapKeys = const {}}) {
     asked: asked,
     sign: p is ExpenseProposal && p.income ? 'in' : 'out',
     hasEntity: hasEntity,
+    readCurrencies: readCurrencies,
   );
 }
 
@@ -250,6 +261,16 @@ class SampleJudgement {
 
 const _counted = {'shares', 'pages', 'sets', 'reps', 'btc', 'years'};
 
+String _unit(String u) => switch (u.toLowerCase()) {
+  'gram' || 'grams' || 'gr' => 'g',
+  'kilogram' || 'kilograms' => 'kg',
+  'minute' || 'minutes' || 'mins' => 'min',
+  'hour' || 'hours' || 'hrs' => 'h',
+  'liter' || 'litre' || 'liters' || 'litres' => 'l',
+  'kilometer' || 'kilometers' => 'km',
+  final x => x,
+};
+
 double? _factor(String unit) => switch (unit) {
   'l' => 1000, // to ml
   'h' => 60, // to min
@@ -267,9 +288,12 @@ String _dim(String unit) => switch (unit) {
 double _base(double v, String unit) => v * (_factor(unit) ?? 1);
 
 bool _quantityMatches((double, String) want, (double, String?) got) {
-  final (wv, wu) = want;
+  final (wv, wu0) = want;
   final (gv, gu0) = got;
-  final gu = (gu0 == null || gu0.isEmpty) ? null : gu0;
+  final wu = _unit(wu0);
+  final gu = (gu0 == null || gu0.isEmpty || gu0 == 'unit' || gu0 == 'count')
+      ? null
+      : _unit(gu0);
   // A counted thing (shares, pages, sets ...) has no dimension: the number
   // decides.
   if (_counted.contains(wu)) return (gv - wv).abs() < 1e-6;
@@ -303,9 +327,9 @@ SampleJudgement judgeSample(ExpectedSample s, List<Proposed> proposals) {
     if (amt != null) {
       final haveAmount = f.amounts.isNotEmpty;
       if (!haveAmount) {
-        if (f.asked.contains('amount')) {
-          asked.add('asked:amount');
-        }
+        asked.add(
+          f.asked.contains('amount') ? 'asked:amount' : 'absent:amount',
+        );
       } else {
         final equal = f.amounts.any((a) => (a.$1 - amt.value).abs() < 0.005);
         tallies['amount']!.add(equal);
@@ -313,7 +337,8 @@ SampleJudgement judgeSample(ExpectedSample s, List<Proposed> proposals) {
         if (amt.sign != null) {
           if (f.sign != amt.sign) wrong.add('sign');
         }
-        final cur = f.amounts.map((a) => a.$2).where((c) => c.isNotEmpty);
+        final cur = (f.readCurrencies ?? [for (final a in f.amounts) a.$2])
+            .where((c) => c.isNotEmpty);
         if (amt.currency != null) {
           if (f.asked.contains('currency') || cur.isEmpty) {
             asked.add('asked:currency');
@@ -331,22 +356,31 @@ SampleJudgement judgeSample(ExpectedSample s, List<Proposed> proposals) {
           tallies['currency']!.add(true);
         }
       }
+    } else if (e.ask.contains('amount') && f.amounts.isNotEmpty) {
+      wrong.add('guessed:amount');
+    }
+    if (e.quantities.isEmpty &&
+        e.ask.contains('quantity') &&
+        f.quantities.isNotEmpty) {
+      wrong.add('guessed:quantity');
     }
     if (e.quantities.isNotEmpty) {
       if (f.quantities.isEmpty) {
-        if (f.asked.any(
-          (k) => const {
-            'value',
-            'minutes',
-            'km',
-            'quantity',
-            'kcal',
-            'grams',
-            'percent',
-          }.contains(k),
-        )) {
-          asked.add('asked:quantity');
-        }
+        asked.add(
+          f.asked.any(
+                (k) => const {
+                  'value',
+                  'minutes',
+                  'km',
+                  'quantity',
+                  'kcal',
+                  'grams',
+                  'percent',
+                }.contains(k),
+              )
+              ? 'asked:quantity'
+              : 'absent:quantity',
+        );
       } else {
         final pool = [...f.quantities];
         var all = true;
@@ -368,17 +402,25 @@ SampleJudgement judgeSample(ExpectedSample s, List<Proposed> proposals) {
         final equal = f.dates.contains(date);
         tallies['date']!.add(equal);
         if (!equal) wrong.add('date');
-      } else if (f.asked.contains('day') || f.asked.contains('due')) {
-        asked.add('asked:date');
+      } else {
+        asked.add(
+          f.asked.contains('day') || f.asked.contains('due')
+              ? 'asked:date'
+              : 'absent:date',
+        );
       }
     } else if (e.ask.contains('date') && f.dates.isNotEmpty) {
       wrong.add('guessed:date');
     }
     final time = e.time;
-    if (time != null && f.times.isNotEmpty) {
-      final equal = f.times.contains(time);
-      tallies['time']!.add(equal);
-      if (!equal) wrong.add('time');
+    if (time != null) {
+      if (f.times.isNotEmpty) {
+        final equal = f.times.contains(time);
+        tallies['time']!.add(equal);
+        if (!equal) wrong.add('time');
+      } else {
+        asked.add(f.asked.contains('time') ? 'asked:time' : 'absent:time');
+      }
     }
     final reasons = {...wrong, ...asked};
     judged.add(
@@ -462,10 +504,36 @@ Set<String> gapKeysOf(StripItem item) => {
 /// The person's own currency in this run: the one the sentence states (a
 /// person writes in their own currency; the store keeps only that one), none
 /// for a sentence that states none, so an open currency stays open.
-String? profileCurrencyOf(ExpectedSample e) {
+String? profileCurrencyOf(ExpectedSample e, [String text = '']) {
   for (final r in e.records) {
     final c = r.amount?.currency;
     if (c != null) return c;
+  }
+  // A sentence that is no record (a dream, another person's payment ...) is
+  // still written by a person who has a currency: the one the words name.
+  if (e.records.isEmpty) return currencyNamedIn(text);
+  return null;
+}
+
+/// The ISO code of the currency a sentence names; null for none or for a
+/// word that is not one currency (riyal).
+String? currencyNamedIn(String text) {
+  const marks = {
+    'EUR': r'(?<!\p{L})euros?(?!\p{L})|€',
+    'TRY': r'(?<!\p{L})(?:tl|lira)(?!\p{L})|₺',
+    'USD': r'(?<!\p{L})d[oó]lar(?:es|s)?(?!\p{L})|\$',
+    'BRL': r'(?<!\p{L})reais(?!\p{L})|r\$',
+    'JPY': r'円|(?<!\p{L})yen(?!\p{L})',
+    'KRW': r'원',
+    'IDR': r'(?<!\p{L})rp(?!\p{L})',
+    'PLN': r'zł',
+    'INR': r'रुपये|(?<!\p{L})rupees?(?!\p{L})|₹',
+    'CNY': r'元|(?<!\p{L})yuan(?!\p{L})|块',
+  };
+  for (final e in marks.entries) {
+    if (RegExp(e.value, unicode: true, caseSensitive: false).hasMatch(text)) {
+      return e.key;
+    }
   }
   return null;
 }
@@ -484,21 +552,38 @@ SampleJudgement judgeText({
   required DateTime now,
 }) {
   final ready = readyList();
-  final items = proposeStory(
+  List<StripItem> run(String? profile) => proposeStory(
     StoryInput(
       inputId: id,
       text: text.trim(),
       ownerRef: 'acct:sample',
       writtenAt: now,
       appLanguage: lang.split('-').first,
-      profileCurrency: profileCurrencyOf(expected),
+      profileCurrency: profile,
       dayFirst: lang != 'en',
     ),
     kinds,
     now: now,
   );
+  final profile = profileCurrencyOf(expected, text);
+  final items = run(profile);
+  // Second run with ANOTHER profile currency: a currency that the words
+  // name is read as written, one that only the profile filled would show the
+  // other code. Only used to read the currency, never for the write flags.
+  final other = profile == null ? null : (profile == 'CHF' ? 'EUR' : 'CHF');
+  final second = other == null ? null : run(other);
+  List<String>? readOf(int index, String kindId) {
+    if (second == null || second.length != items.length) return null;
+    final q = second[index].alternatives[second[index].shown].proposal;
+    if (q.kindId != kindId) return null;
+    return [
+      for (final f in q.fields)
+        if (f.value is Money) (f.value! as Money).currency,
+    ];
+  }
+
   final proposed = <Proposed>[];
-  for (final i in items) {
+  for (final (n, i) in items.indexed) {
     final p = i.alternatives[i.shown].proposal;
     final kind = kinds.where((k) => k.id == p.kindId).firstOrNull;
     bool silent(Map<String, AutoSaveKind>? list) => autoSaveStops(
@@ -508,10 +593,15 @@ SampleJudgement judgeText({
       itemsOfInput: items.length,
       list: list,
     ).isEmpty;
+    final facts = factsOf(
+      p,
+      gapKeys: gapKeysOf(i),
+      readCurrencies: readOf(n, p.kindId),
+    );
     proposed.add(
       Proposed(
         kind: p.kindId,
-        facts: factsOf(p, gapKeys: gapKeysOf(i)),
+        facts: facts,
         canChoose: i.canChoose,
         silentToday: silent(null),
         silentIfReady: silent(ready),

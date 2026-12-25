@@ -81,9 +81,15 @@ String _build(List<_Run> runs, List<String> unclear) {
       '`$_valuesPath` (sha256 `${_valuesSha256.substring(0, 12)}`). Rule '
       'path only (no model), every listed kind measured whatever its release '
       'switch, the SHOWN proposal of every item judged. Profile currency of '
-      'the run: the currency the sentence states (the store keeps only the '
-      'person\'s own currency; without it every stated currency is blocked), '
-      'none for a sentence that states none. Do not edit by hand.',
+      'the run (the store keeps only the person\'s own currency; without it '
+      'every stated currency is blocked): the currency the sentence states, '
+      'also for a sentence that is no record (a dream of euros is written by '
+      'a person who has euros); none for a sentence that states none or only '
+      'a riyal, so an open currency stays open. The currency READ from the '
+      'words is taken from a second run with another profile, so a currency '
+      'that only the profile filled shows as wrong. The expected-values file '
+      'says "no profile known" for how the sentences were read by its '
+      'writers; the run gives each person their own currency, as above.',
     )
     ..writeln()
     ..writeln(
@@ -101,9 +107,17 @@ String _build(List<_Run> runs, List<String> unclear) {
       'firm and equal. Wrong = kind not expected (one more proposal than '
       'expected is wrong), or a firm value differs, or a value the sentence '
       'leaves open was guessed. Incomplete = a field the sentence states is '
-      'asked (a question, neither right nor wrong). Missed = an expected '
+      'asked, or the proposal does not carry it at all (`absent`): neither '
+      'right nor wrong. Missed = an expected '
       'record no proposal covered (reported apart). Samples marked unclear '
-      '(below) are not counted in any value figure.',
+      '(below) are not counted in any value figure: 716 samples, 4 unclear, '
+      '712 counted. Not compared: the day of the month of a subscription; a '
+      'date counts when ANY date field of the proposal equals the expected '
+      'one; a number without a unit matches the written or the converted '
+      'value. v1 (tr, en) keeps its frozen kind expectations: its '
+      'mixed-1 (future deposit) expects nothing and mixed-7 (a correction) '
+      'an expense, v2 expects a task and nothing, so the same meaning is '
+      'scored differently there.',
     )
     ..writeln();
   final counted = runs.where((r) => !unclear.contains(r.sample.id)).toList();
@@ -226,14 +240,17 @@ String _build(List<_Run> runs, List<String> unclear) {
       'yes** = the item is offered and a yes of the person would write it '
       '(`StripItem.canChoose`). A date that differs is counted in precision, '
       'not here (4.3 names amount, currency, sign, unit, dose). (c) and (d): '
-      'the runner has one owner, no ports and no saved records, so no '
-      'account or replace can appear: 0 here, **not verified** against a '
-      'real store.',
+      'counted when a proposal names a resolved person or account that no '
+      'expected record has, or meets a saved record; the runner has one '
+      'owner, no ports and no saved records, so they cannot appear: 0 here is '
+      '**not verified** against a real store. A kind that writes an income '
+      'or a share as a spend is counted in (a) or (b) like any other.',
     )
     ..writeln()
     ..writeln(
       '| language | case | cases | careless yes | without yes if kinds ready | '
-      'without yes today | 95 % upper bound of the rate per sample |',
+      'without yes today | samples with a case / (0: 95 % upper bound of the '
+      'rate per sample) |',
     )
     ..writeln('|---|---|---|---|---|---|---|');
   for (final l in _languages) {
@@ -290,12 +307,13 @@ String _build(List<_Run> runs, List<String> unclear) {
     ..writeln(
       '**stopped** = no item of the sentence would be saved without a tap '
       '(real rule, kinds made ready; a sentence with no proposal counts as '
-      'stopped). Needs a question = the sentence leaves '
-      'something open or is a non-record that looks like one (expected '
-      'values). **simple** = a clear sentence of a kind on the list of the '
+      'stopped). Needs a question = `need_question` of the expected values '
+      '(an open currency or day, an ambiguous reading, a correction); plain '
+      'non-records are expected to give nothing and are measured as case (a). '
+      '**simple** = a clear sentence of a kind on the list of the '
       'rule (spend, water, sleep); **asked without need** = its proposal '
-      'stops although nothing is open; **no proposal** = nothing proposed '
-      'at all (a miss, not a question). **wrong stopped** = wrong proposals '
+      'stops although nothing is open; **no proposal** = no right-kind '
+      'proposal (a miss or a wrong kind, not a question). **wrong stopped** = wrong proposals '
       'that were not saved without a tap / all wrong proposals (refraining '
       'from a wrong write).',
     )
@@ -325,9 +343,7 @@ String _build(List<_Run> runs, List<String> unclear) {
         .toList();
     var asked = 0, none = 0;
     for (final r in simple) {
-      final js = r.judgement.judged
-          .where((j) => j.matched != null && j.verdict != Verdict.wrong)
-          .toList();
+      final js = r.judgement.judged.where((j) => j.matched != null).toList();
       if (js.isEmpty) {
         none++;
       } else if (js.any((j) => !j.proposed.silentIfReady)) {
@@ -443,6 +459,15 @@ void main() {
       multiLine: true,
     ).allMatches(table).length;
     expect(listed, expected, reason: 'a wrong case is missing from the list');
+    // The table of cases adds up to the same number (a second way of counting).
+    var tabled = 0;
+    for (final m in RegExp(
+      r'^\| [A-Za-z-]+ \| [abcd] \| (\d+) \|',
+      multiLine: true,
+    ).allMatches(table)) {
+      tabled += int.parse(m.group(1)!);
+    }
+    expect(tabled, listed, reason: 'table and list of cases differ');
     final file = File(_tablePath);
     if (Platform.environment['UPDATE_ACCURACY'] == '1') {
       file
