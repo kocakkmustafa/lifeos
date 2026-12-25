@@ -220,7 +220,7 @@ void main() {
       );
       expect(find.text('Emergency number: 112'), findsOneWidget);
       expect(find.textContaining('www.saglik.gov.tr'), findsOneWidget);
-      expect(find.textContaining('(TR)'), findsOneWidget);
+      expect(find.textContaining('(Türkiye)'), findsOneWidget);
       expect(find.textContaining('988'), findsNothing);
       await close(tester);
     });
@@ -249,7 +249,7 @@ void main() {
         where: const {'zone': 'America/New_York'},
       );
       expect(find.byKey(const ValueKey('crisis-line-988')), findsOneWidget);
-      expect(find.textContaining('(US)'), findsOneWidget);
+      expect(find.textContaining('(Amerika Birleşik Devletleri)'), findsOneWidget);
       expect(find.textContaining('112'), findsNothing);
       await tester.tap(find.text('Kapat'));
       await tester.pumpAndSettle();
