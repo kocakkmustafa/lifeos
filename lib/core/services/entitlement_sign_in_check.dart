@@ -49,6 +49,7 @@ class EntitlementSignInCheck extends ChangeNotifier {
   /// How long the start may keep the network closed before the check fails.
   final Duration networkWait;
   Timer? _networkTimer;
+  Completer<bool>? _networkWaiter;
 
   StreamSubscription<AuthUser?>? _sub;
   bool _listening = false;
@@ -110,6 +111,9 @@ class EntitlementSignInCheck extends ChangeNotifier {
     _scopeWaiter = null;
     _networkTimer?.cancel();
     _networkTimer = null;
+    final network = _networkWaiter;
+    if (network != null && !network.isCompleted) network.complete(false);
+    _networkWaiter = null;
     return ++_turn;
   }
 
@@ -160,11 +164,12 @@ class EntitlementSignInCheck extends ChangeNotifier {
       if (!open.isCompleted) open.complete(false);
     });
     _networkTimer = timer;
+    _networkWaiter = open;
     unawaited(
       _networkReady().then(
         (_) {
           if (!open.isCompleted) {
-            _networkTimer?.cancel();
+            timer.cancel();
             open.complete(true);
           } else if (!_disposed && turn == _turn && _seen == userId) {
             // It opened after the check had given up: ask now.
