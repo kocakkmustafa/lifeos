@@ -11,6 +11,7 @@ import 'package:lifeos/domain/migration/legacy_value_converters.dart'
 import 'package:lifeos/domain/registry/kind_registry.dart';
 import 'package:lifeos/features/search/records/health_sum_card.dart';
 import 'package:lifeos/features/search/records/record_search_providers.dart';
+import 'package:lifeos/features/search/records/search_hit_place.dart';
 import 'package:lifeos/features/search/records/search_part_words.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/life_kit.dart';
@@ -196,6 +197,18 @@ class RecordSearchView extends ConsumerWidget {
                       ],
                     ),
                   ),
+                  // r7: where it stands in the app, one tap away.
+                  if (searchHitPlace(hit.ref, hit.day) case final String place)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 12),
+                      child: LifeChip(
+                        key: const ValueKey('record-open-place'),
+                        label: l10n.searchRecordOpenPlace,
+                        icon: Icons.open_in_new,
+                        selected: false,
+                        onTap: () => context.push(place),
+                      ),
+                    ),
                   for (final entity in hit.entities)
                     Padding(
                       padding: const EdgeInsets.only(top: 12),
