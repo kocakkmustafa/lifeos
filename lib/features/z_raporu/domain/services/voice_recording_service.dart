@@ -51,6 +51,16 @@ class VoiceRecordingService {
     if (_disposed) return false;
     try {
       if (!await _requestMicrophonePermission() || _disposed) return false;
+      // Without the speech permission (first use on iOS) initialize shows
+      // the system's question: the person's time has no limit. A failed
+      // check counts as given (the limit applies).
+      var permitted = true;
+      try {
+        permitted = await _speechToText.hasPermission.timeout(systemLimit);
+      } on TimeoutException {
+        return false;
+      } catch (_) {}
+      if (_disposed) return false;
       final epoch = _epoch;
       final asked = _speechToText.initialize(
         onError: _onError,
@@ -59,17 +69,13 @@ class VoiceRecordingService {
       );
       final bool available;
       try {
-        available = await asked.timeout(systemLimit);
+        available = permitted ? await asked.timeout(systemLimit) : await asked;
       } on TimeoutException {
         // The service never answered: no voice now. A late yes closes again.
         unawaited(_closeIfLate(asked, ++_epoch));
         return false;
       }
       if (_disposed || epoch != _epoch) {
-        if (available) await _speechToText.cancel();
-        return false;
-      }
-      if (_disposed) {
         if (available) await _speechToText.cancel();
         return false;
       }

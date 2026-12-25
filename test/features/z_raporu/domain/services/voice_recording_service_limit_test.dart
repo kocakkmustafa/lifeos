@@ -21,6 +21,10 @@ class _Speech extends Fake implements SpeechToText {
   bool listening = false;
   int cancels = 0;
   int initCalls = 0;
+  bool permitted = true;
+
+  @override
+  Future<bool> get hasPermission async => permitted;
 
   @override
   bool get isAvailable => initialized;
@@ -125,6 +129,17 @@ void main() {
       expect(await started, isTrue);
     },
   );
+
+  test('the speech question of the system (first use on iOS, asked inside '
+      'initialize) has no limit either: a slow yes still starts', () async {
+    speech.permitted = false;
+    speech.initReply = Completer<bool>();
+    final started = service.initialize();
+    await Future<void>.delayed(_limit * 3);
+    speech.initReply!.complete(true);
+    expect(await started, isTrue);
+    expect(speech.cancels, 0);
+  });
 
   test('its languages never come: the start is over, nothing listens; the '
       'next tap tries again', () async {
