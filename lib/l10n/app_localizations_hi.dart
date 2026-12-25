@@ -19661,6 +19661,60 @@ class AppLocalizationsHi extends AppLocalizations {
   String get countryNameTR => 'तुर्किये';
 
   @override
+  String get healthReadTypes => 'क्या पढ़ा जाए';
+
+  @override
+  String get healthTypeSleep => 'नींद';
+
+  @override
+  String get healthTypeWorkout => 'वर्कआउट';
+
+  @override
+  String get healthTypeSteps => 'कदम';
+
+  @override
+  String healthReadPeriod(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'पिछले $count दिन',
+      one: 'पिछले $count दिन',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthReadSummary(String what, String period) {
+    return 'पढ़ा जाएगा: $what, $period.';
+  }
+
+  @override
+  String get healthReadNothing => 'कम से कम एक प्रकार चुनें।';
+
+  @override
+  String get healthPausedNote =>
+      'रुका हुआ: जब तक आप अभी पढ़ें नहीं चुनते, कुछ नहीं पढ़ा जाता।';
+
+  @override
+  String get healthReadCancelled =>
+      'पढ़ना रद्द हुआ। उसमें से कुछ भी नहीं रखा गया।';
+
+  @override
+  String get healthForgetTitle => 'यह स्रोत भूल जाएँ?';
+
+  @override
+  String get healthForgetStays =>
+      'रहता है: वे रिकॉर्ड जो आपने पहले ही सहेजे हैं।';
+
+  @override
+  String get healthForgetGoes =>
+      'जाता है: कनेक्शन, उसके निशान, प्रकार और अवधि का आपका चुनाव, और जो इस स्क्रीन ने पढ़ा पर सहेजा नहीं।';
+
+  @override
+  String get healthForgetSystem =>
+      'सिस्टम में दी गई अनुमति केवल सिस्टम सेटिंग्स में वापस ली जा सकती है।';
+
+  @override
   String chatEntryFrom(String area) {
     return '$area से';
   }
@@ -19935,4 +19989,29 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get syncKeysChanged =>
       'इस बीच आपका खाता या यह फ़ोन बदल गया। एक बार और कोशिश करने से पहले फिर से देखें।';
+
+  @override
+  String get healthReadNoneHere =>
+      'यह फ़ोन इनमें से कोई भी स्वास्थ्य प्रकार नहीं दे सकता।';
+
+  @override
+  String get startSimpleIntro =>
+      'चैट में अपने दिन के बारे में बताकर शुरू करें। ऐप जितना इस्तेमाल करेंगे, यहाँ उतना ज़्यादा दिखेगा।';
+
+  @override
+  String startHiddenAreas(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count और क्षेत्र इस्तेमाल करने पर यहाँ दिखेंगे',
+      one: '$count और क्षेत्र इस्तेमाल करने पर यहाँ दिखेगा',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get startShowFormer => 'पूरी शुरुआती स्क्रीन दिखाएँ';
+
+  @override
+  String get startShowSimple => 'सरल शुरुआती स्क्रीन इस्तेमाल करें';
 }

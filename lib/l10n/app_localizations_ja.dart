@@ -19017,6 +19017,55 @@ class AppLocalizationsJa extends AppLocalizations {
   String get countryNameTR => 'トルコ';
 
   @override
+  String get healthReadTypes => '読み込む内容';
+
+  @override
+  String get healthTypeSleep => '睡眠';
+
+  @override
+  String get healthTypeWorkout => 'ワークアウト';
+
+  @override
+  String get healthTypeSteps => '歩数';
+
+  @override
+  String healthReadPeriod(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '過去$count日間',
+      one: '過去$count日間',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthReadSummary(String what, String period) {
+    return '読み込む内容：$what、$period。';
+  }
+
+  @override
+  String get healthReadNothing => '種類を1つ以上選んでください。';
+
+  @override
+  String get healthPausedNote => '一時停止中：「今すぐ読み込む」を選ぶまで何も読み込みません。';
+
+  @override
+  String get healthReadCancelled => '読み込みを取り消しました。何も保持していません。';
+
+  @override
+  String get healthForgetTitle => 'このソースを削除しますか？';
+
+  @override
+  String get healthForgetStays => '残るもの：すでに保存した記録。';
+
+  @override
+  String get healthForgetGoes => '消えるもの：接続、その印、種類と期間の選択、この画面で読み込んだが保存していないもの。';
+
+  @override
+  String get healthForgetSystem => 'システムで許可したアクセスは、システム設定でのみ取り消せます。';
+
+  @override
   String chatEntryFrom(String area) {
     return '$areaから';
   }
@@ -19280,4 +19329,28 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get syncKeysChanged =>
       'その間にアカウントまたはこのスマートフォンが変わりました。もう一度試す前に、確認し直してください。';
+
+  @override
+  String get healthReadNoneHere => 'このスマートフォンでは、これらの健康データの種類をどれも取得できません。';
+
+  @override
+  String get startSimpleIntro =>
+      'まずはチャットで今日のことを話してみましょう。アプリを使うほど、ここに表示される内容が増えます。';
+
+  @override
+  String startHiddenAreas(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'あと$countつの領域は、使い始めるとここに表示されます',
+      one: 'あと1つの領域は、使い始めるとここに表示されます',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get startShowFormer => 'すべてを表示するスタート画面にする';
+
+  @override
+  String get startShowSimple => 'シンプルなスタート画面にする';
 }

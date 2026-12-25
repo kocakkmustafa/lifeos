@@ -19560,6 +19560,59 @@ class AppLocalizationsTr extends AppLocalizations {
   String get countryNameTR => 'Türkiye';
 
   @override
+  String get healthReadTypes => 'Ne okunsun';
+
+  @override
+  String get healthTypeSleep => 'Uyku';
+
+  @override
+  String get healthTypeWorkout => 'Antrenmanlar';
+
+  @override
+  String get healthTypeSteps => 'Adımlar';
+
+  @override
+  String healthReadPeriod(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'son $count gün',
+      one: 'son $count gün',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthReadSummary(String what, String period) {
+    return 'Okunacak: $what, $period.';
+  }
+
+  @override
+  String get healthReadNothing => 'En az bir tür seç.';
+
+  @override
+  String get healthPausedNote =>
+      'Duraklatıldı: Şimdi oku\'yu seçene kadar hiçbir şey okunmaz.';
+
+  @override
+  String get healthReadCancelled =>
+      'Okuma iptal edildi. Okunanlardan hiçbir şey kaydedilmedi.';
+
+  @override
+  String get healthForgetTitle => 'Bu kaynak unutulsun mu?';
+
+  @override
+  String get healthForgetStays => 'Kalır: zaten kaydettiğin kayıtlar.';
+
+  @override
+  String get healthForgetGoes =>
+      'Gider: bağlantı, kaynağa ait işaretler, tür ve dönem seçimin, bu ekranda okunup kaydedilmeyenler.';
+
+  @override
+  String get healthForgetSystem =>
+      'Sistemde verdiğin izin yalnız sistem ayarlarından geri alınabilir.';
+
+  @override
   String chatEntryFrom(String area) {
     return '$area ekranından';
   }
@@ -19838,4 +19891,29 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get syncKeysChanged =>
       'Bu arada hesabınız ya da bu telefon değişti. Bir kez daha denemeden önce yeniden bakın.';
+
+  @override
+  String get healthReadNoneHere =>
+      'Bu telefon bu sağlık türlerinin hiçbirini veremiyor.';
+
+  @override
+  String get startSimpleIntro =>
+      'Gününü sohbette anlatarak başla. Uygulamayı kullandıkça burada daha fazlası görünür.';
+
+  @override
+  String startHiddenAreas(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count alan daha, kullandığında burada görünür',
+      one: '$count alan daha, kullandığında burada görünür',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get startShowFormer => 'Tam başlangıç ekranını göster';
+
+  @override
+  String get startShowSimple => 'Daha sade başlangıç ekranını kullan';
 }

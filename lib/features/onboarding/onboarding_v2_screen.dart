@@ -15,6 +15,7 @@ import 'package:lifeos/core/services/routine_repository.dart';
 import 'package:lifeos/core/services/subscription_service.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/storage/private_data_lifetime.dart';
+import 'package:lifeos/features/home/start_screen_choice.dart';
 import 'package:lifeos/features/onboarding/domain/onboarding_v2_seeder.dart';
 import 'package:lifeos/features/brain/presentation/twin.dart';
 import 'package:lifeos/features/paywall/paywall_screen.dart';
@@ -74,6 +75,24 @@ class _OnboardingV2State extends ConsumerState<OnboardingV2Screen> {
   static const _steps = 7;
   static final _log = Logger('OnboardingV2');
   bool get _savingChoice => _savingReminder || _savingWater;
+
+  /// L2-088: a new person starts with the simple start screen, marked at
+  /// the end of the first setup. Someone who finished the setup before, or
+  /// left it for later in an older version, keeps the start screen they
+  /// know; so does a phone that already holds records (a restore, a
+  /// transfer, a sign-in). [setupFinished] is read before this setup writes
+  /// its own end. Best effort: a failure leaves the former start screen.
+  Future<void> _markStart({required bool setupFinished}) async {
+    try {
+      await ref.read(startNewPersonMarkProvider)(
+        setupFinished: setupFinished,
+        setupLoggedWater: _waterLogged,
+      );
+      ref.invalidate(startScreenChoiceProvider);
+    } catch (e) {
+      _log.fine('start screen choice not stored: $e');
+    }
+  }
 
   @override
   void dispose() {
@@ -247,7 +266,19 @@ class _OnboardingV2State extends ConsumerState<OnboardingV2Screen> {
     }
   }
 
+  /// Read before this setup writes its own end; in doubt "finished", so
+  /// the former start screen stays.
+  static bool _setupFinishedBefore() {
+    try {
+      return HiveService.readOnboardingCompleted() ||
+          HiveService.readOnboardingExitMode() == 'finish_later';
+    } catch (_) {
+      return true;
+    }
+  }
+
   Future<void> _complete({bool openPaywall = false}) async {
+    final setupFinished = _setupFinishedBefore();
     // Onboarding'in BİTTİ kaydı Drift'e (OnboardingStates) yazılmak ZORUNDA:
     // Drift doğruluk kaynağı, Hive yalnız router'ın açılışta okuduğu hızlı
     // önbellek. Açılışta `OnboardingRepository.normalize()` (boot manager'dan)
@@ -266,6 +297,8 @@ class _OnboardingV2State extends ConsumerState<OnboardingV2Screen> {
         await HiveService.writeOnboardingCompleted(true);
       } catch (_) {}
     }
+    if (!mounted) return;
+    await _markStart(setupFinished: setupFinished);
     if (!mounted) return;
     if (openPaywall) {
       await showPaywall(context);

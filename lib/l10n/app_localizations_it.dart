@@ -19819,6 +19819,59 @@ class AppLocalizationsIt extends AppLocalizations {
   String get countryNameTR => 'Turchia';
 
   @override
+  String get healthReadTypes => 'Cosa leggere';
+
+  @override
+  String get healthTypeSleep => 'Sonno';
+
+  @override
+  String get healthTypeWorkout => 'Allenamenti';
+
+  @override
+  String get healthTypeSteps => 'Passi';
+
+  @override
+  String healthReadPeriod(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ultimi $count giorni',
+      one: 'ultimo $count giorno',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthReadSummary(String what, String period) {
+    return 'Verrà letto: $what, $period.';
+  }
+
+  @override
+  String get healthReadNothing => 'Scegli almeno un tipo.';
+
+  @override
+  String get healthPausedNote =>
+      'In pausa: non si legge nulla finché non scegli Leggi ora.';
+
+  @override
+  String get healthReadCancelled =>
+      'Lettura annullata. Non ne è stato tenuto nulla.';
+
+  @override
+  String get healthForgetTitle => 'Dimenticare questa fonte?';
+
+  @override
+  String get healthForgetStays => 'Resta: i dati che hai già salvato.';
+
+  @override
+  String get healthForgetGoes =>
+      'Va via: il collegamento, i suoi segni, la tua scelta di tipi e periodo e ciò che questa schermata ha letto ma non salvato.';
+
+  @override
+  String get healthForgetSystem =>
+      'L\'accesso dato nel sistema si può revocare solo nelle impostazioni di sistema.';
+
+  @override
   String chatEntryFrom(String area) {
     return 'Da $area';
   }
@@ -20099,4 +20152,29 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get syncKeysChanged =>
       'Il tuo account o questo telefono è cambiato nel frattempo. Controlla di nuovo prima di riprovare.';
+
+  @override
+  String get healthReadNoneHere =>
+      'Questo telefono non può fornire nessuno di questi tipi di salute.';
+
+  @override
+  String get startSimpleIntro =>
+      'Inizia raccontando la tua giornata nella chat. Qui apparirà altro man mano che usi l’app.';
+
+  @override
+  String startHiddenAreas(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Altre $count aree appariranno qui quando le userai',
+      one: '1 altra area apparirà qui quando la userai',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get startShowFormer => 'Mostra la schermata iniziale completa';
+
+  @override
+  String get startShowSimple => 'Usa la schermata iniziale più semplice';
 }

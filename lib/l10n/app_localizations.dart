@@ -33795,6 +33795,84 @@ abstract class AppLocalizations {
   /// **'Türkiye'**
   String get countryNameTR;
 
+  /// No description provided for @healthReadTypes.
+  ///
+  /// In en, this message translates to:
+  /// **'What to read'**
+  String get healthReadTypes;
+
+  /// No description provided for @healthTypeSleep.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep'**
+  String get healthTypeSleep;
+
+  /// No description provided for @healthTypeWorkout.
+  ///
+  /// In en, this message translates to:
+  /// **'Workouts'**
+  String get healthTypeWorkout;
+
+  /// No description provided for @healthTypeSteps.
+  ///
+  /// In en, this message translates to:
+  /// **'Steps'**
+  String get healthTypeSteps;
+
+  /// No description provided for @healthReadPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{last {count} day} other{last {count} days}}'**
+  String healthReadPeriod(int count);
+
+  /// No description provided for @healthReadSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Will read: {what}, {period}.'**
+  String healthReadSummary(String what, String period);
+
+  /// No description provided for @healthReadNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose at least one type.'**
+  String get healthReadNothing;
+
+  /// No description provided for @healthPausedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused: nothing is read until you choose Read now.'**
+  String get healthPausedNote;
+
+  /// No description provided for @healthReadCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Read cancelled. Nothing of it was kept.'**
+  String get healthReadCancelled;
+
+  /// No description provided for @healthForgetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Forget this source?'**
+  String get healthForgetTitle;
+
+  /// No description provided for @healthForgetStays.
+  ///
+  /// In en, this message translates to:
+  /// **'Stays: the records you already saved.'**
+  String get healthForgetStays;
+
+  /// No description provided for @healthForgetGoes.
+  ///
+  /// In en, this message translates to:
+  /// **'Goes: the connection, its marks, your choice of types and period, and what this screen read but did not save.'**
+  String get healthForgetGoes;
+
+  /// No description provided for @healthForgetSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'The access you gave in the system can only be taken back in the system settings.'**
+  String get healthForgetSystem;
+
   /// Line above the chat when it was opened from an area screen; {area} is the area's name.
   ///
   /// In en, this message translates to:
@@ -34250,6 +34328,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your account or this phone changed in the meantime. Look again before you try once more.'**
   String get syncKeysChanged;
+
+  /// No description provided for @healthReadNoneHere.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone cannot give any of these health types.'**
+  String get healthReadNoneHere;
+
+  /// L2-088: first line of the simple start screen; the chat link follows.
+  ///
+  /// In en, this message translates to:
+  /// **'Start by telling about your day in the chat. More appears here as you use the app.'**
+  String get startSimpleIntro;
+
+  /// L2-088: how many life areas the simple start screen does not show yet; they appear once the person uses them.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 more area appears here when you use it} other{{count} more areas appear here when you use them}}'**
+  String startHiddenAreas(int count);
+
+  /// L2-088: button on the simple start screen that switches back to the full (former) start screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the full start screen'**
+  String get startShowFormer;
+
+  /// L2-088: button on the full start screen that switches to the simple start screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the simpler start screen'**
+  String get startShowSimple;
 }
 
 class _AppLocalizationsDelegate
