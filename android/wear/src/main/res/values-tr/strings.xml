@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- L2-165 watch texts; fixed words only, never a record. -->
+<resources>
+    <string name="wear_no_owner">Önce telefonunda LifeOS\'u aç.</string>
+    <string name="wear_prompt">LifeOS neyi not etsin?</string>
+    <string name="wear_tell">LifeOS\'a anlat</string>
+    <string name="wear_waiting">Telefon bekleniyor: %d</string>
+    <string name="wear_sent">Telefonuna gönderildi.</string>
+    <string name="wear_not_taken">Telefonun bunu almadı.</string>
+</resources>

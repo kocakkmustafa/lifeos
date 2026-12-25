@@ -11258,7 +11258,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsRowDeleteAccountSub.
   ///
   /// In en, this message translates to:
-  /// **'Requests online deletion and erases all data on this device.'**
+  /// **'Requests online deletion and erases this account\'s data on this device.'**
   String get settingsRowDeleteAccountSub;
 
   /// No description provided for @settingsAppFooter.
@@ -11288,7 +11288,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsDeleteDialogBulletData.
   ///
   /// In en, this message translates to:
-  /// **'• The app requests deletion of your online account and synced records on our server. Only after the server confirms the deletion does it erase all data on this device, including the guest area and other accounts, and restart from setup. If the deletion fails or cannot be confirmed, no record on this device is erased (keys you entered yourself for outside data services are removed first); you will see what is still there and can try again.'**
+  /// **'• The app requests deletion of your online account and synced records on our server. Only after the server confirms the deletion does it erase this account\'s data on this device; the guest area and other accounts on this phone stay. If nobody else has data on the phone, everything on it is erased and the app restarts from setup. If the app cannot check this, it erases only this account\'s data. Files from older app versions that belong to no account stay as long as someone else uses the phone. If the deletion fails or cannot be confirmed, no record on this device is erased (keys you entered yourself for outside data services are removed first); you will see what is still there and can try again.'**
   String get settingsDeleteDialogBulletData;
 
   /// No description provided for @settingsDeleteDialogBulletSubscription.
@@ -24699,6 +24699,114 @@ abstract class AppLocalizations {
   /// **'The connection server is not ready yet.'**
   String get mcpUnavailable;
 
+  /// No description provided for @mcpApproveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Access request'**
+  String get mcpApproveTitle;
+
+  /// No description provided for @mcpApproveWho.
+  ///
+  /// In en, this message translates to:
+  /// **'{client} asks to read a summary of your records. The answer goes to {host}.'**
+  String mcpApproveWho(String client, String host);
+
+  /// No description provided for @mcpPeriodLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Data from the last'**
+  String get mcpPeriodLabel;
+
+  /// No description provided for @mcpApproveSample.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample of what it gets'**
+  String get mcpApproveSample;
+
+  /// No description provided for @mcpApproveSampleEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing in these areas for this period.'**
+  String get mcpApproveSampleEmpty;
+
+  /// No description provided for @mcpApproveKinds.
+  ///
+  /// In en, this message translates to:
+  /// **'What goes, day by day: {kinds}.'**
+  String mcpApproveKinds(String kinds);
+
+  /// No description provided for @mcpApprovePatterns.
+  ///
+  /// In en, this message translates to:
+  /// **'Also the patterns found between them in this period.'**
+  String get mcpApprovePatterns;
+
+  /// No description provided for @mcpApproveSampleFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The summary could not be made, so nothing can be shared now.'**
+  String get mcpApproveSampleFailed;
+
+  /// No description provided for @mcpApproveEnds.
+  ///
+  /// In en, this message translates to:
+  /// **'The access ends 15 minutes after {client} picks it up, and at once when you revoke it.'**
+  String mcpApproveEnds(String client);
+
+  /// No description provided for @mcpApproveHealthNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Data from Apple Health or Health Connect is never shared.'**
+  String get mcpApproveHealthNote;
+
+  /// No description provided for @mcpApproveIrreversible.
+  ///
+  /// In en, this message translates to:
+  /// **'What the app has already read cannot be taken back.'**
+  String get mcpApproveIrreversible;
+
+  /// No description provided for @mcpApproveAllow.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow'**
+  String get mcpApproveAllow;
+
+  /// No description provided for @mcpApproveDeny.
+  ///
+  /// In en, this message translates to:
+  /// **'Deny'**
+  String get mcpApproveDeny;
+
+  /// No description provided for @mcpApproveDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Access given. You can go back to {client}.'**
+  String mcpApproveDone(String client);
+
+  /// No description provided for @mcpApproveRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'This request cannot be answered: the app that sent it is not known, or the link is incomplete.'**
+  String get mcpApproveRefused;
+
+  /// No description provided for @mcpApproveConsent.
+  ///
+  /// In en, this message translates to:
+  /// **'First allow access for outside apps in your privacy settings.'**
+  String get mcpApproveConsent;
+
+  /// No description provided for @mcpServerAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Address for your AI app'**
+  String get mcpServerAddress;
+
+  /// No description provided for @mcpServerAddressHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add this address in your AI app. It then asks here for your approval each time.'**
+  String get mcpServerAddressHint;
+
   /// No description provided for @aiReportEmailAction.
   ///
   /// In en, this message translates to:
@@ -28881,6 +28989,12 @@ abstract class AppLocalizations {
   /// **'Not now'**
   String get smartQuestionDismiss;
 
+  /// Smart question: the line the answer leaves in the chat input, followed by the value the person types. Short, no colon. {metric} is the metric's name.
+  ///
+  /// In en, this message translates to:
+  /// **'{metric} today'**
+  String smartQuestionDraft(String metric);
+
   /// Title of the question after sign-in when the guest area has a memory.
   ///
   /// In en, this message translates to:
@@ -29934,7 +30048,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsDeleteUnconfirmedSnack.
   ///
   /// In en, this message translates to:
-  /// **'The deletion could not be confirmed. Your data on this phone is still here for now, but it may be erased when the app next starts. Try again. Keys you entered yourself for outside data services may already be removed.'**
+  /// **'The deletion could not be confirmed. Your data on this phone stays: nothing is erased until our server confirms the deletion, and the app asks it again the next time it starts, as long as you are still signed in to this account. Try again. Keys you entered yourself for outside data services may already be removed.'**
   String get settingsDeleteUnconfirmedSnack;
 
   /// No description provided for @ageGateEraseGuestData.
@@ -30560,6 +30674,144 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sources: {count, plural, =1{1 record} other{{count} records}}'**
   String periodAiSources(int count);
+
+  /// Crisis card body when the checked help lines of the device's country are shown. Cautious, no diagnosis.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you for writing this. LifeOS can\'t help in an emergency, and this text was not sent to the AI. If you are in immediate danger, call your local emergency number.'**
+  String get crisisBodyOfficial;
+
+  /// Crisis card: no help line was checked for the device's country (or the country is unknown); no number is shown.
+  ///
+  /// In en, this message translates to:
+  /// **'We have no checked helpline for your country here. Your local emergency number helps at any time.'**
+  String get crisisNoCheckedLine;
+
+  /// Button that dials a help line; name and number as the official page writes them.
+  ///
+  /// In en, this message translates to:
+  /// **'Call {name}: {number}'**
+  String crisisCallLine(String name, String number);
+
+  /// Under a help line: the host of the official page it was read from and the day it was read.
+  ///
+  /// In en, this message translates to:
+  /// **'Source: {host}, read on {date}'**
+  String crisisLineSource(String host, String date);
+
+  /// Button that dials the general emergency number shown by an official page.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency number: {number}'**
+  String crisisEmergencyNumber(String number);
+
+  /// Record search: average of the found health records with unit, and how many records (always 2 or more).
+  ///
+  /// In en, this message translates to:
+  /// **'Average: {value} · records: {count}'**
+  String searchHealthAverage(String value, int count);
+
+  /// Record search: lowest and highest value of the found health records, each with unit.
+  ///
+  /// In en, this message translates to:
+  /// **'Lowest: {low} · highest: {high}'**
+  String searchHealthRange(String low, String high);
+
+  /// Record search: total of the found health records (water, steps, minutes, calories), with unit.
+  ///
+  /// In en, this message translates to:
+  /// **'Total: {value}'**
+  String searchHealthTotal(String value);
+
+  /// Record search: says the health sums are arithmetic over the person's own records, not a medical assessment.
+  ///
+  /// In en, this message translates to:
+  /// **'Only your own records, added up. This is not a medical assessment.'**
+  String get searchHealthNote;
+
+  /// Crisis card, above the help lines: the numbers follow the country set on the phone, which may not be where the person is; country is an ISO code.
+  ///
+  /// In en, this message translates to:
+  /// **'These numbers are for the country set on this phone ({country}). If you are somewhere else, call the local emergency number there.'**
+  String crisisLinesCountry(String country);
+
+  /// Journal entry screen: button that opens reading the text of a photo.
+  ///
+  /// In en, this message translates to:
+  /// **'Read text from a photo'**
+  String get imageTextEntry;
+
+  /// Title of the screen that reads the text of a photo.
+  ///
+  /// In en, this message translates to:
+  /// **'Text from a photo'**
+  String get imageTextTitle;
+
+  /// Text-from-photo screen: how the photo is treated.
+  ///
+  /// In en, this message translates to:
+  /// **'The photo is read on this phone. It is not sent anywhere and is deleted when you leave this screen. Nothing is saved until you send the text yourself.'**
+  String get imageTextIntro;
+
+  /// Text-from-photo screen: this phone cannot read text on the device.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone cannot read text from a photo yet. You can type the text instead.'**
+  String get imageTextUnavailable;
+
+  /// Text-from-photo screen: choose a photo from the library.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a photo'**
+  String get imageTextFromGallery;
+
+  /// Text-from-photo screen: take a photo with the camera.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a photo'**
+  String get imageTextFromCamera;
+
+  /// Text-from-photo screen: how to read only a part of the photo.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag over the photo to read only one part.'**
+  String get imageTextCropHint;
+
+  /// Text-from-photo screen: read only the marked part.
+  ///
+  /// In en, this message translates to:
+  /// **'Read this part'**
+  String get imageTextReadPart;
+
+  /// Text-from-photo screen: read the whole photo again.
+  ///
+  /// In en, this message translates to:
+  /// **'Whole photo'**
+  String get imageTextWholePhoto;
+
+  /// Text-from-photo screen: no text was found.
+  ///
+  /// In en, this message translates to:
+  /// **'No text was found here. Try another part or another photo.'**
+  String get imageTextNothingFound;
+
+  /// Text-from-photo screen: the photo could not be read.
+  ///
+  /// In en, this message translates to:
+  /// **'This photo could not be read. Try another one.'**
+  String get imageTextFailed;
+
+  /// Text-from-photo screen: numbers are marked for checking.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the marked lines: reading mistakes are most often in numbers. You can correct every line.'**
+  String get imageTextCheckFigures;
+
+  /// Text-from-photo screen: put the corrected text into the entry field.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this text'**
+  String get imageTextUse;
 }
 
 class _AppLocalizationsDelegate

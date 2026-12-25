@@ -5984,7 +5984,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsRowDeleteAccountTitle => '永久删除我的账户';
 
   @override
-  String get settingsRowDeleteAccountSub => '请求在线删除，并清除此设备上的所有数据。';
+  String get settingsRowDeleteAccountSub => '请求在线删除，并清除此设备上该账户的数据。';
 
   @override
   String get settingsAppFooter => 'LifeOS · 离线优先的个人生活操作系统。';
@@ -6000,7 +6000,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsDeleteDialogBulletData =>
-      '• 应用会先请求我们的服务器删除你的在线账户和已同步的记录。只有在服务器确认删除后，才会清除此设备上的所有数据（包括访客区域和其他账户），并从设置重新开始。如果删除失败或无法确认，此设备上不会清除任何记录（你自己为外部数据服务输入的密钥会先被移除）；你会看到仍保留的内容，并可以重试。';
+      '• 应用会先请求我们的服务器删除你的在线账户和已同步的记录。只有在服务器确认删除后，应用才会清除此设备上该账户的数据；这部手机上的访客区域和其他账户会保留。如果手机上没有其他人的数据，手机上的所有内容都会被清除，应用将从设置重新开始。如果应用无法确认这一点，则只清除该账户的数据。旧版应用留下的、不属于任何账户的文件，在其他人仍使用这部手机时会保留。如果删除失败或无法确认，此设备上不会清除任何记录（你自己为外部数据服务输入的密钥会先被移除）；你会看到仍保留的内容，并可以重试。';
 
   @override
   String get settingsDeleteDialogBulletSubscription =>
@@ -13391,6 +13391,68 @@ class AppLocalizationsZh extends AppLocalizations {
   String get mcpUnavailable => '连接服务器尚未就绪。';
 
   @override
+  String get mcpApproveTitle => '访问请求';
+
+  @override
+  String mcpApproveWho(String client, String host) {
+    return '$client 请求读取你的记录摘要。回复将发送到 $host。';
+  }
+
+  @override
+  String get mcpPeriodLabel => '数据范围：最近';
+
+  @override
+  String get mcpApproveSample => '它将收到的内容示例';
+
+  @override
+  String get mcpApproveSampleEmpty => '这段时间内这些领域没有内容。';
+
+  @override
+  String mcpApproveKinds(String kinds) {
+    return '按天分享的内容：$kinds。';
+  }
+
+  @override
+  String get mcpApprovePatterns => '以及这段时间内它们之间发现的规律。';
+
+  @override
+  String get mcpApproveSampleFailed => '无法生成摘要，因此现在无法分享任何内容。';
+
+  @override
+  String mcpApproveEnds(String client) {
+    return '$client 取走访问权 15 分钟后访问结束；你撤销时立即结束。';
+  }
+
+  @override
+  String get mcpApproveHealthNote => '来自 Apple 健康或 Health Connect 的数据绝不会被共享。';
+
+  @override
+  String get mcpApproveIrreversible => '应用已经读取的内容无法收回。';
+
+  @override
+  String get mcpApproveAllow => '允许';
+
+  @override
+  String get mcpApproveDeny => '拒绝';
+
+  @override
+  String mcpApproveDone(String client) {
+    return '已授予访问。你可以返回 $client。';
+  }
+
+  @override
+  String get mcpApproveRefused => '无法回应此请求：发送请求的应用未知，或链接不完整。';
+
+  @override
+  String get mcpApproveConsent => '请先在隐私设置中允许外部应用访问。';
+
+  @override
+  String get mcpServerAddress => 'AI 应用的地址';
+
+  @override
+  String get mcpServerAddressHint => '在你的 AI 应用中添加此地址。之后它每次都会在这里请求你的批准。';
+
+  @override
   String get aiReportEmailAction => '通过邮件发送给支持团队';
 
   @override
@@ -15812,6 +15874,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get smartQuestionDismiss => '暂时不用';
 
   @override
+  String smartQuestionDraft(String metric) {
+    return '今天的$metric';
+  }
+
+  @override
   String get guestMemoryTitle => '要把访客区域的记忆移到你的账户吗？';
 
   @override
@@ -16408,7 +16475,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsDeleteUnconfirmedSnack =>
-      '无法确认删除。你在这部手机上的数据目前仍在，但可能会在下次启动应用时被清除。请重试。你为外部数据服务自行输入的密钥可能已被移除。';
+      '无法确认删除。你在这部手机上的数据会保留：在我们的服务器确认删除之前不会清除任何内容，只要你仍登录此账户，应用会在下次启动时再次确认。请重试。你为外部数据服务自行输入的密钥可能已被移除。';
 
   @override
   String get ageGateEraseGuestData => '清除此手机上的我的数据';
@@ -16775,6 +16842,91 @@ class AppLocalizationsZh extends AppLocalizations {
     );
     return '来源：$_temp0';
   }
+
+  @override
+  String get crisisBodyOfficial =>
+      '谢谢你写下这些。LifeOS 无法在紧急情况下提供帮助，这段文字没有发送给 AI。如果你正处于紧急危险中，请拨打当地的紧急电话。';
+
+  @override
+  String get crisisNoCheckedLine => '这里没有经过核实的你所在国家的求助热线。当地的紧急电话随时可以提供帮助。';
+
+  @override
+  String crisisCallLine(String name, String number) {
+    return '拨打$name：$number';
+  }
+
+  @override
+  String crisisLineSource(String host, String date) {
+    return '来源：$host，于$date查阅';
+  }
+
+  @override
+  String crisisEmergencyNumber(String number) {
+    return '紧急电话：$number';
+  }
+
+  @override
+  String searchHealthAverage(String value, int count) {
+    return '平均：$value · 记录：$count';
+  }
+
+  @override
+  String searchHealthRange(String low, String high) {
+    return '最低：$low · 最高：$high';
+  }
+
+  @override
+  String searchHealthTotal(String value) {
+    return '合计：$value';
+  }
+
+  @override
+  String get searchHealthNote => '仅为你自己的记录相加。这不是医学评估。';
+
+  @override
+  String crisisLinesCountry(String country) {
+    return '这些号码适用于此手机设置的国家或地区（$country）。如果你在其他地方，请拨打当地的紧急电话。';
+  }
+
+  @override
+  String get imageTextEntry => '从照片读取文字';
+
+  @override
+  String get imageTextTitle => '照片中的文字';
+
+  @override
+  String get imageTextIntro =>
+      '照片在这台手机上读取，不会发送到任何地方，离开此页面时即被删除。在你亲自发送文字之前，不会保存任何内容。';
+
+  @override
+  String get imageTextUnavailable => '这台手机暂时无法读取照片中的文字。你可以直接输入文字。';
+
+  @override
+  String get imageTextFromGallery => '选择照片';
+
+  @override
+  String get imageTextFromCamera => '拍照';
+
+  @override
+  String get imageTextCropHint => '在照片上拖动，只读取其中一部分。';
+
+  @override
+  String get imageTextReadPart => '读取这部分';
+
+  @override
+  String get imageTextWholePhoto => '整张照片';
+
+  @override
+  String get imageTextNothingFound => '这里没有找到文字。试试其他部分或其他照片。';
+
+  @override
+  String get imageTextFailed => '无法读取这张照片。请换一张试试。';
+
+  @override
+  String get imageTextCheckFigures => '请检查标记的行：读取错误大多出现在数字上。每一行都可以修改。';
+
+  @override
+  String get imageTextUse => '使用这段文字';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -22757,7 +22909,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get settingsRowDeleteAccountTitle => '永久删除我的账户';
 
   @override
-  String get settingsRowDeleteAccountSub => '请求在线删除，并清除此设备上的所有数据。';
+  String get settingsRowDeleteAccountSub => '请求在线删除，并清除此设备上该账户的数据。';
 
   @override
   String get settingsAppFooter => 'LifeOS · 离线优先的个人生活操作系统。';
@@ -22773,7 +22925,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get settingsDeleteDialogBulletData =>
-      '• 应用会先请求我们的服务器删除你的在线账户和已同步的记录。只有在服务器确认删除后，才会清除此设备上的所有数据（包括访客区域和其他账户），并从设置重新开始。如果删除失败或无法确认，此设备上不会清除任何记录（你自己为外部数据服务输入的密钥会先被移除）；你会看到仍保留的内容，并可以重试。';
+      '• 应用会先请求我们的服务器删除你的在线账户和已同步的记录。只有在服务器确认删除后，应用才会清除此设备上该账户的数据；这部手机上的访客区域和其他账户会保留。如果手机上没有其他人的数据，手机上的所有内容都会被清除，应用将从设置重新开始。如果应用无法确认这一点，则只清除该账户的数据。旧版应用留下的、不属于任何账户的文件，在其他人仍使用这部手机时会保留。如果删除失败或无法确认，此设备上不会清除任何记录（你自己为外部数据服务输入的密钥会先被移除）；你会看到仍保留的内容，并可以重试。';
 
   @override
   String get settingsDeleteDialogBulletSubscription =>
@@ -30164,6 +30316,68 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get mcpUnavailable => '连接服务器尚未就绪。';
 
   @override
+  String get mcpApproveTitle => '访问请求';
+
+  @override
+  String mcpApproveWho(String client, String host) {
+    return '$client 请求读取你的记录摘要。回复将发送到 $host。';
+  }
+
+  @override
+  String get mcpPeriodLabel => '数据范围：最近';
+
+  @override
+  String get mcpApproveSample => '它将收到的内容示例';
+
+  @override
+  String get mcpApproveSampleEmpty => '这段时间内这些领域没有内容。';
+
+  @override
+  String mcpApproveKinds(String kinds) {
+    return '按天分享的内容：$kinds。';
+  }
+
+  @override
+  String get mcpApprovePatterns => '以及这段时间内它们之间发现的规律。';
+
+  @override
+  String get mcpApproveSampleFailed => '无法生成摘要，因此现在无法分享任何内容。';
+
+  @override
+  String mcpApproveEnds(String client) {
+    return '$client 取走访问权 15 分钟后访问结束；你撤销时立即结束。';
+  }
+
+  @override
+  String get mcpApproveHealthNote => '来自 Apple 健康或 Health Connect 的数据绝不会被共享。';
+
+  @override
+  String get mcpApproveIrreversible => '应用已经读取的内容无法收回。';
+
+  @override
+  String get mcpApproveAllow => '允许';
+
+  @override
+  String get mcpApproveDeny => '拒绝';
+
+  @override
+  String mcpApproveDone(String client) {
+    return '已授予访问。你可以返回 $client。';
+  }
+
+  @override
+  String get mcpApproveRefused => '无法回应此请求：发送请求的应用未知，或链接不完整。';
+
+  @override
+  String get mcpApproveConsent => '请先在隐私设置中允许外部应用访问。';
+
+  @override
+  String get mcpServerAddress => 'AI 应用的地址';
+
+  @override
+  String get mcpServerAddressHint => '在你的 AI 应用中添加此地址。之后它每次都会在这里请求你的批准。';
+
+  @override
   String get aiReportEmailAction => '通过邮件发送给支持团队';
 
   @override
@@ -32585,6 +32799,11 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get smartQuestionDismiss => '暂时不用';
 
   @override
+  String smartQuestionDraft(String metric) {
+    return '今天的$metric';
+  }
+
+  @override
   String get guestMemoryTitle => '要把访客区域的记忆移到你的账户吗？';
 
   @override
@@ -33181,7 +33400,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get settingsDeleteUnconfirmedSnack =>
-      '无法确认删除。你在这部手机上的数据目前仍在，但可能会在下次启动应用时被清除。请重试。你为外部数据服务自行输入的密钥可能已被移除。';
+      '无法确认删除。你在这部手机上的数据会保留：在我们的服务器确认删除之前不会清除任何内容，只要你仍登录此账户，应用会在下次启动时再次确认。请重试。你为外部数据服务自行输入的密钥可能已被移除。';
 
   @override
   String get ageGateEraseGuestData => '清除此手机上的我的数据';
@@ -33548,4 +33767,89 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
     );
     return '来源：$_temp0';
   }
+
+  @override
+  String get crisisBodyOfficial =>
+      '谢谢你写下这些。LifeOS 无法在紧急情况下提供帮助，这段文字没有发送给 AI。如果你正处于紧急危险中，请拨打当地的紧急电话。';
+
+  @override
+  String get crisisNoCheckedLine => '这里没有经过核实的你所在国家的求助热线。当地的紧急电话随时可以提供帮助。';
+
+  @override
+  String crisisCallLine(String name, String number) {
+    return '拨打$name：$number';
+  }
+
+  @override
+  String crisisLineSource(String host, String date) {
+    return '来源：$host，于$date查阅';
+  }
+
+  @override
+  String crisisEmergencyNumber(String number) {
+    return '紧急电话：$number';
+  }
+
+  @override
+  String searchHealthAverage(String value, int count) {
+    return '平均：$value · 记录：$count';
+  }
+
+  @override
+  String searchHealthRange(String low, String high) {
+    return '最低：$low · 最高：$high';
+  }
+
+  @override
+  String searchHealthTotal(String value) {
+    return '合计：$value';
+  }
+
+  @override
+  String get searchHealthNote => '仅为你自己的记录相加。这不是医学评估。';
+
+  @override
+  String crisisLinesCountry(String country) {
+    return '这些号码适用于此手机设置的国家或地区（$country）。如果你在其他地方，请拨打当地的紧急电话。';
+  }
+
+  @override
+  String get imageTextEntry => '从照片读取文字';
+
+  @override
+  String get imageTextTitle => '照片中的文字';
+
+  @override
+  String get imageTextIntro =>
+      '照片在这台手机上读取，不会发送到任何地方，离开此页面时即被删除。在你亲自发送文字之前，不会保存任何内容。';
+
+  @override
+  String get imageTextUnavailable => '这台手机暂时无法读取照片中的文字。你可以直接输入文字。';
+
+  @override
+  String get imageTextFromGallery => '选择照片';
+
+  @override
+  String get imageTextFromCamera => '拍照';
+
+  @override
+  String get imageTextCropHint => '在照片上拖动，只读取其中一部分。';
+
+  @override
+  String get imageTextReadPart => '读取这部分';
+
+  @override
+  String get imageTextWholePhoto => '整张照片';
+
+  @override
+  String get imageTextNothingFound => '这里没有找到文字。试试其他部分或其他照片。';
+
+  @override
+  String get imageTextFailed => '无法读取这张照片。请换一张试试。';
+
+  @override
+  String get imageTextCheckFigures => '请检查标记的行：读取错误大多出现在数字上。每一行都可以修改。';
+
+  @override
+  String get imageTextUse => '使用这段文字';
 }

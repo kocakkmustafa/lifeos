@@ -6204,7 +6204,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get settingsRowDeleteAccountSub =>
-      'Meminta penghapusan daring dan menghapus semua data di perangkat ini.';
+      'Meminta penghapusan daring dan menghapus data akun ini di perangkat ini.';
 
   @override
   String get settingsAppFooter =>
@@ -6222,7 +6222,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get settingsDeleteDialogBulletData =>
-      '• Aplikasi meminta server kami menghapus akun online dan catatan yang disinkronkan. Hanya setelah server mengonfirmasi penghapusan, aplikasi menghapus semua data di perangkat ini, termasuk area tamu dan akun lain, lalu mulai lagi dari penyiapan. Jika penghapusan gagal atau tidak dapat dikonfirmasi, tidak ada catatan di perangkat ini yang dihapus (kunci yang kamu masukkan sendiri untuk layanan data luar dihapus lebih dulu); kamu akan melihat apa yang masih ada dan dapat mencoba lagi.';
+      '• Aplikasi meminta server kami menghapus akun online dan catatan yang disinkronkan. Hanya setelah server mengonfirmasi penghapusan, aplikasi menghapus data akun ini di perangkat ini; area tamu dan akun lain di ponsel ini tetap ada. Jika tidak ada orang lain yang punya data di ponsel, semua isinya dihapus dan aplikasi mulai lagi dari penyiapan. Jika aplikasi tidak dapat memeriksanya, aplikasi hanya menghapus data akun ini. File dari versi aplikasi lama yang bukan milik akun mana pun tetap ada selama orang lain masih memakai ponsel. Jika penghapusan gagal atau tidak dapat dikonfirmasi, tidak ada catatan di perangkat ini yang dihapus (kunci yang kamu masukkan sendiri untuk layanan data luar dihapus lebih dulu); kamu akan melihat apa yang masih ada dan dapat mencoba lagi.';
 
   @override
   String get settingsDeleteDialogBulletSubscription =>
@@ -13983,6 +13983,76 @@ class AppLocalizationsId extends AppLocalizations {
   String get mcpUnavailable => 'Server koneksi belum siap.';
 
   @override
+  String get mcpApproveTitle => 'Permintaan akses';
+
+  @override
+  String mcpApproveWho(String client, String host) {
+    return '$client meminta membaca ringkasan catatanmu. Jawabannya dikirim ke $host.';
+  }
+
+  @override
+  String get mcpPeriodLabel => 'Data dari';
+
+  @override
+  String get mcpApproveSample => 'Contoh yang akan diterimanya';
+
+  @override
+  String get mcpApproveSampleEmpty =>
+      'Tidak ada apa pun di area ini untuk periode ini.';
+
+  @override
+  String mcpApproveKinds(String kinds) {
+    return 'Yang dibagikan, hari demi hari: $kinds.';
+  }
+
+  @override
+  String get mcpApprovePatterns =>
+      'Juga pola yang ditemukan di antaranya pada periode ini.';
+
+  @override
+  String get mcpApproveSampleFailed =>
+      'Ringkasan tidak dapat dibuat, jadi saat ini tidak ada yang bisa dibagikan.';
+
+  @override
+  String mcpApproveEnds(String client) {
+    return 'Akses berakhir 15 menit setelah $client mengambilnya, dan langsung jika kamu mencabutnya.';
+  }
+
+  @override
+  String get mcpApproveHealthNote =>
+      'Data dari Apple Health atau Health Connect tidak pernah dibagikan.';
+
+  @override
+  String get mcpApproveIrreversible =>
+      'Apa yang sudah dibaca aplikasi tidak bisa ditarik kembali.';
+
+  @override
+  String get mcpApproveAllow => 'Izinkan';
+
+  @override
+  String get mcpApproveDeny => 'Tolak';
+
+  @override
+  String mcpApproveDone(String client) {
+    return 'Akses diberikan. Kamu bisa kembali ke $client.';
+  }
+
+  @override
+  String get mcpApproveRefused =>
+      'Permintaan ini tidak bisa dijawab: aplikasi pengirimnya tidak dikenal atau tautannya tidak lengkap.';
+
+  @override
+  String get mcpApproveConsent =>
+      'Izinkan dulu akses untuk aplikasi luar di pengaturan privasimu.';
+
+  @override
+  String get mcpServerAddress => 'Alamat untuk aplikasi AI-mu';
+
+  @override
+  String get mcpServerAddressHint =>
+      'Tambahkan alamat ini di aplikasi AI-mu. Aplikasi itu lalu meminta persetujuanmu di sini setiap kali.';
+
+  @override
   String get aiReportEmailAction => 'Kirim ke dukungan lewat email';
 
   @override
@@ -16526,6 +16596,11 @@ class AppLocalizationsId extends AppLocalizations {
   String get smartQuestionDismiss => 'Nanti saja';
 
   @override
+  String smartQuestionDraft(String metric) {
+    return '$metric hari ini';
+  }
+
+  @override
   String get guestMemoryTitle => 'Pindahkan memori area tamu ke akun Anda?';
 
   @override
@@ -17174,7 +17249,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get settingsDeleteUnconfirmedSnack =>
-      'Penghapusan tidak dapat dipastikan. Data kamu di ponsel ini masih ada untuk saat ini, tetapi bisa terhapus saat aplikasi dibuka berikutnya. Coba lagi. Kunci yang kamu masukkan sendiri untuk layanan data luar mungkin sudah dihapus.';
+      'Penghapusan tidak dapat dipastikan. Datamu di ponsel ini tetap ada: tidak ada yang dihapus sampai server kami mengonfirmasi penghapusan, dan aplikasi menanyakannya lagi saat dibuka berikutnya, selama kamu masih masuk ke akun ini. Coba lagi. Kunci yang kamu masukkan sendiri untuk layanan data luar mungkin sudah dihapus.';
 
   @override
   String get ageGateEraseGuestData => 'Hapus data saya di ponsel ini';
@@ -17569,4 +17644,95 @@ class AppLocalizationsId extends AppLocalizations {
     );
     return 'Sumber: $_temp0';
   }
+
+  @override
+  String get crisisBodyOfficial =>
+      'Terima kasih sudah menulis ini. LifeOS tidak dapat membantu dalam keadaan darurat, dan teks ini tidak dikirim ke AI. Jika kamu dalam bahaya langsung, hubungi nomor darurat setempat.';
+
+  @override
+  String get crisisNoCheckedLine =>
+      'Di sini kami belum punya layanan bantuan yang sudah diperiksa untuk negaramu. Nomor darurat setempat dapat membantu kapan saja.';
+
+  @override
+  String crisisCallLine(String name, String number) {
+    return 'Hubungi $name: $number';
+  }
+
+  @override
+  String crisisLineSource(String host, String date) {
+    return 'Sumber: $host, dibaca pada $date';
+  }
+
+  @override
+  String crisisEmergencyNumber(String number) {
+    return 'Nomor darurat: $number';
+  }
+
+  @override
+  String searchHealthAverage(String value, int count) {
+    return 'Rata-rata: $value · catatan: $count';
+  }
+
+  @override
+  String searchHealthRange(String low, String high) {
+    return 'Terendah: $low · tertinggi: $high';
+  }
+
+  @override
+  String searchHealthTotal(String value) {
+    return 'Total: $value';
+  }
+
+  @override
+  String get searchHealthNote =>
+      'Hanya catatanmu sendiri, dijumlahkan. Ini bukan penilaian medis.';
+
+  @override
+  String crisisLinesCountry(String country) {
+    return 'Nomor-nomor ini untuk negara yang diatur di ponsel ini ($country). Jika kamu berada di tempat lain, hubungi nomor darurat setempat.';
+  }
+
+  @override
+  String get imageTextEntry => 'Baca teks dari foto';
+
+  @override
+  String get imageTextTitle => 'Teks dari foto';
+
+  @override
+  String get imageTextIntro =>
+      'Foto dibaca di ponsel ini. Foto tidak dikirim ke mana pun dan dihapus saat kamu meninggalkan layar ini. Tidak ada yang disimpan sampai kamu sendiri mengirim teksnya.';
+
+  @override
+  String get imageTextUnavailable =>
+      'Ponsel ini belum bisa membaca teks dari foto. Kamu bisa mengetik teksnya.';
+
+  @override
+  String get imageTextFromGallery => 'Pilih foto';
+
+  @override
+  String get imageTextFromCamera => 'Ambil foto';
+
+  @override
+  String get imageTextCropHint =>
+      'Seret di atas foto untuk membaca satu bagian saja.';
+
+  @override
+  String get imageTextReadPart => 'Baca bagian ini';
+
+  @override
+  String get imageTextWholePhoto => 'Seluruh foto';
+
+  @override
+  String get imageTextNothingFound =>
+      'Tidak ada teks yang ditemukan di sini. Coba bagian lain atau foto lain.';
+
+  @override
+  String get imageTextFailed => 'Foto ini tidak bisa dibaca. Coba foto lain.';
+
+  @override
+  String get imageTextCheckFigures =>
+      'Periksa baris yang ditandai: kesalahan baca paling sering ada pada angka. Kamu bisa memperbaiki setiap baris.';
+
+  @override
+  String get imageTextUse => 'Gunakan teks ini';
 }

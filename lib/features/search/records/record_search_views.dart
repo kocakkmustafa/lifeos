@@ -9,6 +9,7 @@ import 'package:lifeos/core/search/sourced_answer.dart';
 import 'package:lifeos/domain/migration/legacy_value_converters.dart'
     show currencyMinorUnitExponent;
 import 'package:lifeos/domain/registry/kind_registry.dart';
+import 'package:lifeos/features/search/records/health_sum_card.dart';
 import 'package:lifeos/features/search/records/record_search_providers.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/life_kit.dart';
@@ -120,6 +121,7 @@ class RecordSearchTab extends ConsumerWidget {
                 ),
               ),
               const _AnswerTotal(),
+              const HealthSumCard(),
               LifeCard(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: Column(

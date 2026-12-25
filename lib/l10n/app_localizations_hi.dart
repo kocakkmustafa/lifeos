@@ -6197,7 +6197,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get settingsRowDeleteAccountSub =>
-      'ऑनलाइन मिटाने का अनुरोध भेजता है और इस डिवाइस का सारा डेटा मिटा देता है।';
+      'ऑनलाइन मिटाने का अनुरोध भेजता है और इस डिवाइस पर इस खाते का डेटा मिटा देता है।';
 
   @override
   String get settingsAppFooter =>
@@ -6214,7 +6214,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get settingsDeleteDialogBulletData =>
-      '• ऐप हमारे सर्वर से आपका ऑनलाइन खाता और सिंक किए गए रिकॉर्ड हटाने को कहता है। सर्वर के हटाने की पुष्टि करने के बाद ही वह इस डिवाइस का सारा डेटा, अतिथि क्षेत्र और अन्य खातों सहित, मिटाता है और सेटअप से फिर शुरू होता है। अगर हटाना विफल हो या उसकी पुष्टि न हो सके, तो इस डिवाइस का कोई रिकॉर्ड नहीं मिटता (बाहरी डेटा सेवाओं के लिए आपकी खुद डाली गई कुंजियाँ पहले हटा दी जाती हैं); आप देखेंगे कि क्या बचा है और फिर से कोशिश कर सकेंगे।';
+      '• ऐप हमारे सर्वर से आपका ऑनलाइन खाता और सिंक किए गए रिकॉर्ड हटाने को कहता है। सर्वर के हटाने की पुष्टि करने के बाद ही वह इस डिवाइस पर इस खाते का डेटा मिटाता है; इस फ़ोन का अतिथि क्षेत्र और अन्य खाते बने रहते हैं। अगर फ़ोन पर किसी और का डेटा नहीं है, तो उस पर सब कुछ मिटा दिया जाता है और ऐप सेटअप से फिर शुरू होता है। अगर ऐप इसकी जाँच नहीं कर पाता, तो वह केवल इस खाते का डेटा मिटाता है। ऐप के पुराने संस्करणों की वे फ़ाइलें, जो किसी खाते की नहीं हैं, तब तक बनी रहती हैं जब तक कोई और फ़ोन का उपयोग करता है। अगर हटाना विफल हो या उसकी पुष्टि न हो सके, तो इस डिवाइस का कोई रिकॉर्ड नहीं मिटता (बाहरी डेटा सेवाओं के लिए आपकी खुद डाली गई कुंजियाँ पहले हटा दी जाती हैं); आप देखेंगे कि क्या बचा है और फिर से कोशिश कर सकेंगे।';
 
   @override
   String get settingsDeleteDialogBulletSubscription =>
@@ -13963,6 +13963,75 @@ class AppLocalizationsHi extends AppLocalizations {
   String get mcpUnavailable => 'कनेक्शन सर्वर अभी तैयार नहीं है।';
 
   @override
+  String get mcpApproveTitle => 'पहुँच का अनुरोध';
+
+  @override
+  String mcpApproveWho(String client, String host) {
+    return '$client आपके रिकॉर्ड का सारांश पढ़ना चाहता है। जवाब $host पर जाता है।';
+  }
+
+  @override
+  String get mcpPeriodLabel => 'पिछले इतने दिनों का डेटा';
+
+  @override
+  String get mcpApproveSample => 'उसे क्या मिलेगा, इसका नमूना';
+
+  @override
+  String get mcpApproveSampleEmpty =>
+      'इस अवधि में इन क्षेत्रों में कुछ नहीं है।';
+
+  @override
+  String mcpApproveKinds(String kinds) {
+    return 'दिन-ब-दिन जो साझा होगा: $kinds.';
+  }
+
+  @override
+  String get mcpApprovePatterns => 'इस अवधि में इनके बीच मिले पैटर्न भी।';
+
+  @override
+  String get mcpApproveSampleFailed =>
+      'सारांश नहीं बन सका, इसलिए अभी कुछ भी साझा नहीं किया जा सकता।';
+
+  @override
+  String mcpApproveEnds(String client) {
+    return '$client के इसे लेने के 15 मिनट बाद पहुँच खत्म हो जाती है, और आप रद्द करें तो तुरंत।';
+  }
+
+  @override
+  String get mcpApproveHealthNote =>
+      'Apple Health या Health Connect का डेटा कभी साझा नहीं होता।';
+
+  @override
+  String get mcpApproveIrreversible =>
+      'ऐप जो पहले पढ़ चुका है, उसे वापस नहीं लिया जा सकता।';
+
+  @override
+  String get mcpApproveAllow => 'अनुमति दें';
+
+  @override
+  String get mcpApproveDeny => 'मना करें';
+
+  @override
+  String mcpApproveDone(String client) {
+    return 'पहुँच दे दी गई। आप $client पर लौट सकते हैं।';
+  }
+
+  @override
+  String get mcpApproveRefused =>
+      'इस अनुरोध का जवाब नहीं दिया जा सकता: भेजने वाला ऐप ज्ञात नहीं है या लिंक अधूरा है।';
+
+  @override
+  String get mcpApproveConsent =>
+      'पहले अपनी गोपनीयता सेटिंग में बाहरी ऐप्स को पहुँच की अनुमति दें।';
+
+  @override
+  String get mcpServerAddress => 'आपके AI ऐप के लिए पता';
+
+  @override
+  String get mcpServerAddressHint =>
+      'यह पता अपने AI ऐप में जोड़ें। फिर वह हर बार यहाँ आपकी मंज़ूरी माँगेगा।';
+
+  @override
   String get aiReportEmailAction => 'ईमेल से सपोर्ट को भेजें';
 
   @override
@@ -16502,6 +16571,11 @@ class AppLocalizationsHi extends AppLocalizations {
   String get smartQuestionDismiss => 'अभी नहीं';
 
   @override
+  String smartQuestionDraft(String metric) {
+    return 'आज $metric';
+  }
+
+  @override
   String get guestMemoryTitle =>
       'अतिथि क्षेत्र की याददाश्त अपने खाते में ले जाएँ?';
 
@@ -17148,7 +17222,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get settingsDeleteUnconfirmedSnack =>
-      'हटाने की पुष्टि नहीं हो सकी। इस फ़ोन पर आपका डेटा अभी मौजूद है, लेकिन ऐप के अगली बार शुरू होने पर मिटाया जा सकता है। फिर से कोशिश करें। बाहरी डेटा सेवाओं के लिए आपकी खुद डाली गई कुंजियाँ शायद पहले ही हटा दी गई हैं।';
+      'हटाने की पुष्टि नहीं हो सकी। इस फ़ोन पर आपका डेटा बना रहता है: जब तक हमारा सर्वर हटाने की पुष्टि नहीं करता, कुछ नहीं मिटता, और ऐप अगली बार शुरू होने पर फिर से पूछता है, जब तक आप इसी खाते में साइन इन हैं। फिर से कोशिश करें। बाहरी डेटा सेवाओं के लिए आपकी खुद डाली गई कुंजियाँ शायद पहले ही हटा दी गई हैं।';
 
   @override
   String get ageGateEraseGuestData => 'इस फ़ोन पर मेरा डेटा मिटाएँ';
@@ -17542,4 +17616,95 @@ class AppLocalizationsHi extends AppLocalizations {
     );
     return 'स्रोत: $_temp0';
   }
+
+  @override
+  String get crisisBodyOfficial =>
+      'यह लिखने के लिए धन्यवाद। LifeOS आपात स्थिति में मदद नहीं कर सकता, और यह टेक्स्ट AI को नहीं भेजा गया। अगर आप तुरंत खतरे में हैं, तो अपने स्थानीय आपातकालीन नंबर पर कॉल करें।';
+
+  @override
+  String get crisisNoCheckedLine =>
+      'यहाँ आपके देश के लिए कोई जाँची हुई हेल्पलाइन नहीं है। आपका स्थानीय आपातकालीन नंबर किसी भी समय मदद करता है।';
+
+  @override
+  String crisisCallLine(String name, String number) {
+    return '$name को कॉल करें: $number';
+  }
+
+  @override
+  String crisisLineSource(String host, String date) {
+    return 'स्रोत: $host, $date को पढ़ा गया';
+  }
+
+  @override
+  String crisisEmergencyNumber(String number) {
+    return 'आपातकालीन नंबर: $number';
+  }
+
+  @override
+  String searchHealthAverage(String value, int count) {
+    return 'औसत: $value · रिकॉर्ड: $count';
+  }
+
+  @override
+  String searchHealthRange(String low, String high) {
+    return 'सबसे कम: $low · सबसे अधिक: $high';
+  }
+
+  @override
+  String searchHealthTotal(String value) {
+    return 'कुल: $value';
+  }
+
+  @override
+  String get searchHealthNote =>
+      'सिर्फ़ आपके अपने रिकॉर्ड, जोड़े गए। यह कोई चिकित्सीय आकलन नहीं है।';
+
+  @override
+  String crisisLinesCountry(String country) {
+    return 'ये नंबर इस फ़ोन पर सेट देश ($country) के लिए हैं। अगर आप कहीं और हैं, तो वहाँ के स्थानीय आपातकालीन नंबर पर कॉल करें।';
+  }
+
+  @override
+  String get imageTextEntry => 'फ़ोटो से टेक्स्ट पढ़ें';
+
+  @override
+  String get imageTextTitle => 'फ़ोटो का टेक्स्ट';
+
+  @override
+  String get imageTextIntro =>
+      'फ़ोटो इसी फ़ोन पर पढ़ी जाती है। यह कहीं नहीं भेजी जाती और इस स्क्रीन से निकलते ही मिटा दी जाती है। जब तक आप ख़ुद टेक्स्ट नहीं भेजते, कुछ भी सेव नहीं होता।';
+
+  @override
+  String get imageTextUnavailable =>
+      'यह फ़ोन अभी फ़ोटो से टेक्स्ट नहीं पढ़ सकता। आप टेक्स्ट टाइप कर सकते हैं।';
+
+  @override
+  String get imageTextFromGallery => 'फ़ोटो चुनें';
+
+  @override
+  String get imageTextFromCamera => 'फ़ोटो लें';
+
+  @override
+  String get imageTextCropHint =>
+      'सिर्फ़ एक हिस्सा पढ़ने के लिए फ़ोटो पर खींचें।';
+
+  @override
+  String get imageTextReadPart => 'यह हिस्सा पढ़ें';
+
+  @override
+  String get imageTextWholePhoto => 'पूरी फ़ोटो';
+
+  @override
+  String get imageTextNothingFound =>
+      'यहाँ कोई टेक्स्ट नहीं मिला। कोई दूसरा हिस्सा या दूसरी फ़ोटो आज़माएँ।';
+
+  @override
+  String get imageTextFailed => 'यह फ़ोटो पढ़ी नहीं जा सकी। कोई दूसरी आज़माएँ।';
+
+  @override
+  String get imageTextCheckFigures =>
+      'चिह्नित पंक्तियाँ जाँचें: पढ़ने की ग़लतियाँ ज़्यादातर अंकों में होती हैं। आप हर पंक्ति ठीक कर सकते हैं।';
+
+  @override
+  String get imageTextUse => 'यह टेक्स्ट इस्तेमाल करें';
 }

@@ -53,8 +53,9 @@ class MoodBrainController {
 
   /// Günün ruh hâlini oku-değiştir-yaz. Silme de aynı kilidi tutar: araya
   /// giren kayıt silmeyle ezilmez, silinen ruh hâli yeni kayda taşınmaz.
-  /// Kilit yeniden girişli değildir; [body] bu sınıfın kilitli yazımını
-  /// çağırmaz.
+  /// The cell write inside [body] goes through the gate, which asks for the
+  /// same key again; the lock is re-entrant for this call chain, so it does
+  /// not wait for itself (test/features/brain/mood_gate_lock_test.dart).
   Future<void> _moodLocked(String day, Future<void> Function() body) =>
       RecordErasureHook.guard<void>(['mood:$day'], body);
 
