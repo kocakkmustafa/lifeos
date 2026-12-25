@@ -18156,4 +18156,47 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get searchWordStudy => 'Ders çalışma';
+
+  @override
+  String get meaningConsentTitle => 'Dış hizmetle anlamdan arama';
+
+  @override
+  String meaningConsentBody(String recipient, String country) {
+    return 'Kayıtları yalnız kelimeleriyle değil anlamıyla da bulmak için LifeOS, $country ülkesindeki $recipient hizmetine şunları gönderir: aramanın okuyabildiği kayıtların ve saklanan hafıza bilgilerinin metni (yalnız açtığınız alanlar), aradığınız kelimeler ve hesabınızı belirten bir kod (adınız ya da e-postanız değil). Hizmet metinleri sayılara çevirip geri yollar. Burada onay vermeden hiçbir şey gönderilmez.';
+  }
+
+  @override
+  String get meaningConsentHealth =>
+      'Bu metinlerde sağlık bilgisi olabilir. Onay vererek bu aktarıma açık rızanızı vermiş olursunuz. Bu izin diğer bütün izinlerden ayrıdır; hayır demek başka hiçbir şeyi değiştirmez.';
+
+  @override
+  String meaningConsentRetention(String recipient) {
+    return '$recipient metinleri yalnız bu sayıları yapmak için kullanır, başka hiçbir iş için kullanmaz. Metinleri yanıt vermek için gerekenden uzun tutmaz ve izninizi geri çektiğinizde hesabınız için tuttuğu her şeyi en geç 30 gün içinde siler. Bu telefonda sayılar yalnız uygulama açıkken tutulur.';
+  }
+
+  @override
+  String meaningConsentWithdrawNote(String recipient) {
+    return 'İzni istediğiniz an geri çekebilirsiniz. Arama o zaman yalnız kelimelerle yapılır, bu telefondaki sayılar silinir ve $recipient hizmetinden hesabınız için tuttuklarını silmesi istenir.';
+  }
+
+  @override
+  String get meaningConsentOn => 'İzin verildi';
+
+  @override
+  String get meaningConsentOff => 'İzin verilmedi';
+
+  @override
+  String get meaningConsentGrant => 'Onaylıyorum';
+
+  @override
+  String get meaningConsentWithdraw => 'İzni geri çek';
+
+  @override
+  String get meaningConsentFailed =>
+      'Kaydedilemedi. Seçiminiz eskisi gibi duruyor.';
+
+  @override
+  String meaningConsentForgetPending(String recipient) {
+    return 'İzin geri çekildi. $recipient silmeyi henüz doğrulamadı; LifeOS bu sayfayı her açtığınızda yeniden sorar.';
+  }
 }
