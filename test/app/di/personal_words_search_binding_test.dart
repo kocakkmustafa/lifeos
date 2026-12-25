@@ -207,4 +207,35 @@ void main() {
     );
     expect(opened?.entities, contains('person:pc-1'));
   });
+
+  test(
+    'a reminder still kept in app_meta by an earlier version is found by '
+    'the owner of the bare values only (read through the personal meta)',
+    () async {
+      const old = {
+        'reminders': [
+          {
+            'id': 'rm-old',
+            'title': 'Eski sürüm hatırlatması',
+            'hour': 8,
+            'minute': 0,
+          },
+        ],
+      };
+      // The meta is written whole: the claim goes with the old key.
+      Future<void> meta([String? owner]) => HiveService.writeAppMeta({
+        ...old,
+        HealthEntryStore.adoptedByKey: ?owner,
+      });
+      await meta();
+      index().drop();
+      expect(await search('hatırlatması'), isEmpty);
+      await meta('user-a');
+      index().drop();
+      expect(await search('hatırlatması'), ['reminder:rm-old']);
+      await meta('user-b');
+      index().drop();
+      expect(await search('hatırlatması'), isEmpty);
+    },
+  );
 }

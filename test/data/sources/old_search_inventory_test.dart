@@ -106,9 +106,10 @@ const String _earlier =
     'not a copy of a store read here); no reader knows their fields: '
     'named follow-up';
 const String _legacyKeys =
-    'personal keys not yet moved out of app_meta (old values of the '
-    'personal meta, device-wide, held unclaimed); no account to bind them '
-    'to before the handover gives them one: named follow-up';
+    'old values of the personal meta keys still in app_meta: read through '
+    'the personal meta, which falls back to them for the owner of the '
+    'device\'s bare values only (the reminder texts are searched that way); '
+    'every key is placed on its own setting line';
 const String _dayBox =
     'a day container of mixed values (manual next to computed); no field '
     'list until the row that splits it (requests/L2-045 6.2): read then';
