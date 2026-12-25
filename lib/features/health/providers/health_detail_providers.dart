@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lifeos/application/providers/clock_provider.dart';
 import 'package:lifeos/core/services/app_refresh.dart';
 
 import 'package:lifeos/features/health/data/models/health_timeseries_models.dart';
@@ -206,8 +207,10 @@ final latestVitalsProvider =
 final sleepEntriesProvider = Provider<List<DailyEntry>>((ref) {
   // LIFE-246: kayıtlar hesaba bağlı; hesap değişiminde yeniden okunur.
   ref.watch(appRefreshProvider);
+  // L2-080: a sleep saved in the chat or changed in the history is read again.
+  ref.watch(healthEntryChangesProvider);
   final repo = ref.watch(dailyEntryRepositoryProvider);
-  final now = DateTime.now();
+  final now = ref.watch(clockProvider).now();
   final from = DateTime(now.year, now.month, now.day - 13);
   final entries = repo.listEntriesByDateRange(
       from, now, TrackerTypes.sleepTstMin);

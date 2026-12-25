@@ -17040,6 +17040,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get storyHistoryWords => '또는 수정 내용을 쓰세요';
 
   @override
+  String get storyHistoryValueOther => '저장된 항목이 하나 더 있습니다';
+
+  @override
   String get storyTasksOpen => '할 일';
 
   @override

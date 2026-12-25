@@ -17664,6 +17664,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get storyHistoryWords => 'O escribe la corrección';
 
   @override
+  String get storyHistoryValueOther => 'Hay un dato más guardado';
+
+  @override
   String get storyTasksOpen => 'Por hacer';
 
   @override
@@ -36028,6 +36031,9 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get storyHistoryWords => 'O escribe la corrección';
+
+  @override
+  String get storyHistoryValueOther => 'Hay un dato más guardado';
 
   @override
   String get storyTasksOpen => 'Por hacer';

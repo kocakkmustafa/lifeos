@@ -9116,6 +9116,8 @@
   "@storyHistoryNote": {"description": "Label of the note field in the correction form."},
   "storyHistoryWords": "Or write the correction",
   "@storyHistoryWords": {"description": "Label of the field where the correction can be written in words."},
+  "storyHistoryValueOther": "One more detail is saved",
+  "@storyHistoryValueOther": {"description": "History card: stands for a saved value that has no words on this screen yet (never the raw value)."},
   "storyTasksOpen": "To do",
   "@storyTasksOpen": {"description": "Today screen: heading of tasks told in the chat that are still open."},
   "storyTasksDone": "Done today",

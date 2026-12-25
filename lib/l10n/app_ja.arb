@@ -7161,6 +7161,7 @@
   "storyHistoryAmount": "金額",
   "storyHistoryNote": "メモ",
   "storyHistoryWords": "または修正内容を書く",
+  "storyHistoryValueOther": "ほかにも保存された項目があります",
   "storyTasksOpen": "やること",
   "storyTasksDone": "今日やったこと",
   "assistantSaveSettingTitle": "Siriで保存",
