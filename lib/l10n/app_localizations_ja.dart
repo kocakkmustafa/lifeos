@@ -8664,6 +8664,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get pw2AlreadyPremium => 'すでにPremiumです';
 
   @override
+  String get pw2CheckingAccount => 'このアカウントの購入を確認しています…';
+
+  @override
+  String get pw2CheckFailed =>
+      'このアカウントの購入を確認できませんでした。お持ちの権利がまだここに表示されない場合があります。接続を確認して、もう一度お試しください。';
+
+  @override
   String get restoreRefusedOtherAccount =>
       'この購入は別のLifeOSアカウントのものです。利用するには、そのアカウントでサインインしてください。';
 

@@ -3584,6 +3584,8 @@
   "pw2OfferConfirmationNote": "Onaylamadan önce mağaza fiyatı, faturalandırma koşullarını ve size sunulan teklifleri gösterir.",
   "pw2GoPro": "Premium'a geç",
   "pw2AlreadyPremium": "Zaten Premium'sun",
+  "pw2CheckingAccount": "Bu hesabın satın alımları denetleniyor…",
+  "pw2CheckFailed": "Bu hesabın satın alımları denetlenemedi; sahip olduğun bir hak burada henüz görünmeyebilir. Bağlantını kontrol edip yeniden dene.",
   "restoreRefusedOtherAccount": "Bu satın alma başka bir LifeOS hesabına ait. Kullanmak için o hesapla giriş yap.",
   "restoreRefusedSignIn": "LifeOS hesabına giriş yap, sonra yeniden geri yükle.",
   "restoreRefusedNotConfirmed": "Mağaza bu hesap için etkin bir satın alma doğrulamadı.",

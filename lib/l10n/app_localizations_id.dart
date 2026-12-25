@@ -8916,6 +8916,13 @@ class AppLocalizationsId extends AppLocalizations {
   String get pw2AlreadyPremium => 'Kamu sudah Premium';
 
   @override
+  String get pw2CheckingAccount => 'Memeriksa pembelian akun ini…';
+
+  @override
+  String get pw2CheckFailed =>
+      'Pembelian akun ini tidak dapat diperiksa, jadi hak yang kamu miliki mungkin belum tampil di sini. Periksa koneksimu dan coba lagi.';
+
+  @override
   String get restoreRefusedOtherAccount =>
       'Pembelian ini milik akun LifeOS lain. Masuk ke akun itu untuk memakainya.';
 

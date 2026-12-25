@@ -8587,6 +8587,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pw2AlreadyPremium => '你已是 Premium 用户';
 
   @override
+  String get pw2CheckingAccount => '正在核对此账户的购买记录…';
+
+  @override
+  String get pw2CheckFailed => '无法核对此账户的购买记录，因此你拥有的权益可能暂时不会显示在这里。请检查网络连接后重试。';
+
+  @override
   String get restoreRefusedOtherAccount => '此购买属于另一个 LifeOS 账户。请登录该账户后使用。';
 
   @override
@@ -26045,6 +26051,12 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get pw2AlreadyPremium => '你已是 Premium 用户';
+
+  @override
+  String get pw2CheckingAccount => '正在核对此账户的购买记录…';
+
+  @override
+  String get pw2CheckFailed => '无法核对此账户的购买记录，因此你拥有的权益可能暂时不会显示在这里。请检查网络连接后重试。';
 
   @override
   String get restoreRefusedOtherAccount => '此购买属于另一个 LifeOS 账户。请登录该账户后使用。';

@@ -8679,6 +8679,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get pw2AlreadyPremium => '이미 Premium입니다';
 
   @override
+  String get pw2CheckingAccount => '이 계정의 구매 내역을 확인하는 중…';
+
+  @override
+  String get pw2CheckFailed =>
+      '이 계정의 구매 내역을 확인하지 못했습니다. 보유한 권리가 아직 여기에 표시되지 않을 수 있습니다. 연결을 확인하고 다시 시도하세요.';
+
+  @override
   String get restoreRefusedOtherAccount =>
       '이 구매는 다른 LifeOS 계정에 속해 있습니다. 사용하려면 해당 계정으로 로그인하세요.';
 

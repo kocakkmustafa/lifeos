@@ -15991,6 +15991,18 @@ abstract class AppLocalizations {
   /// **'You\'re already Premium'**
   String get pw2AlreadyPremium;
 
+  /// Purchase screen right after a sign-in, while the server is asked about the purchases of the account. No price is shown meanwhile.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking the purchases of this account…'**
+  String get pw2CheckingAccount;
+
+  /// Purchase screen when the server could not be asked about the purchases of the account just signed in. Shown above the offer, with a retry button.
+  ///
+  /// In en, this message translates to:
+  /// **'The purchases of this account could not be checked, so a right you hold may not show here yet. Check your connection and try again.'**
+  String get pw2CheckFailed;
+
   /// No description provided for @restoreRefusedOtherAccount.
   ///
   /// In en, this message translates to:

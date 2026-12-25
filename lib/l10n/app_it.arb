@@ -3585,6 +3585,8 @@
   "pw2OfferConfirmationNote": "Prima della conferma, lo store mostra prezzo, condizioni di addebito ed eventuali offerte disponibili per te.",
   "pw2GoPro": "Passa a Premium",
   "pw2AlreadyPremium": "Sei già Premium",
+  "pw2CheckingAccount": "Verifica degli acquisti di questo account…",
+  "pw2CheckFailed": "Non è stato possibile verificare gli acquisti di questo account, quindi un diritto che possiedi potrebbe non apparire ancora qui. Controlla la connessione e riprova.",
   "restoreRefusedOtherAccount": "Questo acquisto appartiene a un altro account LifeOS. Accedi a quell'account per usarlo.",
   "restoreRefusedSignIn": "Accedi al tuo account LifeOS, poi ripristina di nuovo.",
   "restoreRefusedNotConfirmed": "Lo store non ha confermato alcun acquisto attivo per questo account.",
