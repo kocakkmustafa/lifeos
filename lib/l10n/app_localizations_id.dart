@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -12128,7 +12127,8 @@ class AppLocalizationsId extends AppLocalizations {
       locale: localeName,
       other:
           'Anda memiliki $count skrining pencegahan yang mungkin sudah perlu dijadwalkan.',
-      one: 'Anda memiliki 1 skrining pencegahan yang mungkin sudah perlu dijadwalkan.',
+      one:
+          'Anda memiliki 1 skrining pencegahan yang mungkin sudah perlu dijadwalkan.',
     );
     return '$_temp0';
   }
@@ -13981,6 +13981,76 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get mcpUnavailable => 'Server koneksi belum siap.';
+
+  @override
+  String get mcpApproveTitle => 'Permintaan akses';
+
+  @override
+  String mcpApproveWho(String client, String host) {
+    return '$client meminta membaca ringkasan catatanmu. Jawabannya dikirim ke $host.';
+  }
+
+  @override
+  String get mcpPeriodLabel => 'Data dari';
+
+  @override
+  String get mcpApproveSample => 'Contoh yang akan diterimanya';
+
+  @override
+  String get mcpApproveSampleEmpty =>
+      'Tidak ada apa pun di area ini untuk periode ini.';
+
+  @override
+  String mcpApproveKinds(String kinds) {
+    return 'Yang dibagikan, hari demi hari: $kinds.';
+  }
+
+  @override
+  String get mcpApprovePatterns =>
+      'Juga pola yang ditemukan di antaranya pada periode ini.';
+
+  @override
+  String get mcpApproveSampleFailed =>
+      'Ringkasan tidak dapat dibuat, jadi saat ini tidak ada yang bisa dibagikan.';
+
+  @override
+  String mcpApproveEnds(String client) {
+    return 'Akses berakhir 15 menit setelah $client mengambilnya, dan langsung jika kamu mencabutnya.';
+  }
+
+  @override
+  String get mcpApproveHealthNote =>
+      'Data dari Apple Health atau Health Connect tidak pernah dibagikan.';
+
+  @override
+  String get mcpApproveIrreversible =>
+      'Apa yang sudah dibaca aplikasi tidak bisa ditarik kembali.';
+
+  @override
+  String get mcpApproveAllow => 'Izinkan';
+
+  @override
+  String get mcpApproveDeny => 'Tolak';
+
+  @override
+  String mcpApproveDone(String client) {
+    return 'Akses diberikan. Kamu bisa kembali ke $client.';
+  }
+
+  @override
+  String get mcpApproveRefused =>
+      'Permintaan ini tidak bisa dijawab: aplikasi pengirimnya tidak dikenal atau tautannya tidak lengkap.';
+
+  @override
+  String get mcpApproveConsent =>
+      'Izinkan dulu akses untuk aplikasi luar di pengaturan privasimu.';
+
+  @override
+  String get mcpServerAddress => 'Alamat untuk aplikasi AI-mu';
+
+  @override
+  String get mcpServerAddressHint =>
+      'Tambahkan alamat ini di aplikasi AI-mu. Aplikasi itu lalu meminta persetujuanmu di sini setiap kali.';
 
   @override
   String get aiReportEmailAction => 'Kirim ke dukungan lewat email';

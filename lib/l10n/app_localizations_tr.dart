@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -13872,6 +13871,76 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get mcpUnavailable => 'Bağlantı sunucusu henüz hazır değil.';
+
+  @override
+  String get mcpApproveTitle => 'Erişim isteği';
+
+  @override
+  String mcpApproveWho(String client, String host) {
+    return '$client kayıtlarının bir özetini okumak istiyor. Yanıt $host adresine gider.';
+  }
+
+  @override
+  String get mcpPeriodLabel => 'Son';
+
+  @override
+  String get mcpApproveSample => 'Alacağı verinin örneği';
+
+  @override
+  String get mcpApproveSampleEmpty =>
+      'Bu dönemde bu alanlarda paylaşılacak bir şey yok.';
+
+  @override
+  String mcpApproveKinds(String kinds) {
+    return 'Gün gün gidecek olanlar: $kinds.';
+  }
+
+  @override
+  String get mcpApprovePatterns =>
+      'Bu dönemde aralarında bulunan örüntüler de gider.';
+
+  @override
+  String get mcpApproveSampleFailed =>
+      'Özet hazırlanamadı, bu yüzden şu an hiçbir şey paylaşılamaz.';
+
+  @override
+  String mcpApproveEnds(String client) {
+    return 'Erişim, $client onu aldıktan 15 dakika sonra, sen iptal edersen hemen biter.';
+  }
+
+  @override
+  String get mcpApproveHealthNote =>
+      'Apple Sağlık ya da Health Connect\'ten gelen veri hiçbir zaman paylaşılmaz.';
+
+  @override
+  String get mcpApproveIrreversible =>
+      'Uygulamanın daha önce okuduğu geri alınamaz.';
+
+  @override
+  String get mcpApproveAllow => 'İzin ver';
+
+  @override
+  String get mcpApproveDeny => 'Reddet';
+
+  @override
+  String mcpApproveDone(String client) {
+    return 'Erişim verildi. $client uygulamasına dönebilirsin.';
+  }
+
+  @override
+  String get mcpApproveRefused =>
+      'Bu istek yanıtlanamaz: gönderen uygulama tanınmıyor ya da bağlantı eksik.';
+
+  @override
+  String get mcpApproveConsent =>
+      'Önce gizlilik ayarlarında dış uygulamalara erişime izin ver.';
+
+  @override
+  String get mcpServerAddress => 'Yapay zekâ uygulaman için adres';
+
+  @override
+  String get mcpServerAddressHint =>
+      'Bu adresi yapay zekâ uygulamana ekle. Uygulama her seferinde onayını burada ister.';
 
   @override
   String get aiReportEmailAction => 'E-postayla destek ekibine gönder';

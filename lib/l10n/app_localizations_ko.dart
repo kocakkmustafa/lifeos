@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -13578,6 +13577,70 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get mcpUnavailable => '연결 서버가 아직 준비되지 않았어요.';
+
+  @override
+  String get mcpApproveTitle => '접근 요청';
+
+  @override
+  String mcpApproveWho(String client, String host) {
+    return '$client이(가) 기록 요약을 읽으려고 합니다. 응답은 $host(으)로 갑니다.';
+  }
+
+  @override
+  String get mcpPeriodLabel => '데이터 기간: 최근';
+
+  @override
+  String get mcpApproveSample => '받게 될 내용 예시';
+
+  @override
+  String get mcpApproveSampleEmpty => '이 기간에 이 영역에는 아무것도 없습니다.';
+
+  @override
+  String mcpApproveKinds(String kinds) {
+    return '날짜별로 공유되는 항목: $kinds.';
+  }
+
+  @override
+  String get mcpApprovePatterns => '이 기간에 이들 사이에서 찾은 패턴도 함께 공유됩니다.';
+
+  @override
+  String get mcpApproveSampleFailed => '요약을 만들 수 없어서 지금은 아무것도 공유할 수 없습니다.';
+
+  @override
+  String mcpApproveEnds(String client) {
+    return '접근은 $client이(가) 가져간 뒤 15분 후에 끝나며, 취소하면 즉시 끝납니다.';
+  }
+
+  @override
+  String get mcpApproveHealthNote =>
+      'Apple 건강 또는 Health Connect의 데이터는 절대 공유되지 않습니다.';
+
+  @override
+  String get mcpApproveIrreversible => '앱이 이미 읽은 내용은 되돌릴 수 없습니다.';
+
+  @override
+  String get mcpApproveAllow => '허용';
+
+  @override
+  String get mcpApproveDeny => '거부';
+
+  @override
+  String mcpApproveDone(String client) {
+    return '접근을 허용했습니다. $client(으)로 돌아갈 수 있습니다.';
+  }
+
+  @override
+  String get mcpApproveRefused => '이 요청에 응답할 수 없습니다. 보낸 앱을 알 수 없거나 링크가 불완전합니다.';
+
+  @override
+  String get mcpApproveConsent => '먼저 개인정보 설정에서 외부 앱의 접근을 허용하세요.';
+
+  @override
+  String get mcpServerAddress => 'AI 앱용 주소';
+
+  @override
+  String get mcpServerAddressHint =>
+      '이 주소를 AI 앱에 추가하세요. 그러면 매번 여기에서 승인을 요청합니다.';
 
   @override
   String get aiReportEmailAction => '지원팀에 이메일로 보내기';

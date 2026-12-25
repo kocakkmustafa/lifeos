@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -13928,6 +13927,76 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get mcpUnavailable => 'خادم الاتصال ليس جاهزاً بعد.';
+
+  @override
+  String get mcpApproveTitle => 'طلب وصول';
+
+  @override
+  String mcpApproveWho(String client, String host) {
+    return 'يطلب $client قراءة ملخص لسجلاتك. يذهب الرد إلى $host.';
+  }
+
+  @override
+  String get mcpPeriodLabel => 'بيانات آخر';
+
+  @override
+  String get mcpApproveSample => 'مثال لما سيحصل عليه';
+
+  @override
+  String get mcpApproveSampleEmpty =>
+      'لا يوجد شيء في هذه المجالات لهذه الفترة.';
+
+  @override
+  String mcpApproveKinds(String kinds) {
+    return 'ما يُشارَك يومًا بيوم: $kinds.';
+  }
+
+  @override
+  String get mcpApprovePatterns =>
+      'وكذلك الأنماط التي وُجدت بينها في هذه الفترة.';
+
+  @override
+  String get mcpApproveSampleFailed =>
+      'تعذّر إعداد الملخص، لذا لا يمكن مشاركة أي شيء الآن.';
+
+  @override
+  String mcpApproveEnds(String client) {
+    return 'ينتهي الوصول بعد 15 دقيقة من استلام $client له، وفورًا إذا ألغيته.';
+  }
+
+  @override
+  String get mcpApproveHealthNote =>
+      'لا تتم مشاركة بيانات Apple Health أو Health Connect أبدًا.';
+
+  @override
+  String get mcpApproveIrreversible =>
+      'لا يمكن استرجاع ما قرأه التطبيق بالفعل.';
+
+  @override
+  String get mcpApproveAllow => 'سماح';
+
+  @override
+  String get mcpApproveDeny => 'رفض';
+
+  @override
+  String mcpApproveDone(String client) {
+    return 'تم منح الوصول. يمكنك العودة إلى $client.';
+  }
+
+  @override
+  String get mcpApproveRefused =>
+      'لا يمكن الرد على هذا الطلب: التطبيق المرسل غير معروف أو الرابط غير مكتمل.';
+
+  @override
+  String get mcpApproveConsent =>
+      'اسمح أولًا بوصول التطبيقات الخارجية في إعدادات الخصوصية.';
+
+  @override
+  String get mcpServerAddress => 'عنوان لتطبيق الذكاء الاصطناعي';
+
+  @override
+  String get mcpServerAddressHint =>
+      'أضف هذا العنوان في تطبيق الذكاء الاصطناعي. سيطلب موافقتك هنا في كل مرة.';
 
   @override
   String get aiReportEmailAction => 'أرسل إلى الدعم بالبريد';
