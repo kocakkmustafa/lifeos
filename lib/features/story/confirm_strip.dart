@@ -997,6 +997,13 @@ String timeKeyOf(int hour, int minute) =>
 /// [m] in the words of [locale] ('₺250,00', '$40.00'); exact minor units.
 String formatMoney(Money m, String locale) {
   final digits = currencyDigits(m.currency);
+  if (m.currency == currencyAsked) {
+    // The amount as told; its currency is asked (no symbol is made up).
+    return NumberFormat.decimalPatternDigits(
+      locale: locale,
+      decimalDigits: digits,
+    ).format(m.minor / _pow10(digits));
+  }
   final f = NumberFormat.currency(
     locale: locale,
     name: m.currency,

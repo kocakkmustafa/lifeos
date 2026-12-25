@@ -556,6 +556,7 @@ class FinanceGoalKind implements StoryKind, KindDuplicates, KindDaylessTwins {
       // calls English still reads "200.000" the Turkish way.
       language: lang,
       profileCurrency: ctx.input.profileCurrency,
+      currencyChosen: ctx.input.currencyChosen,
       frame: _goalFrame,
     );
     MoneyWords? one;

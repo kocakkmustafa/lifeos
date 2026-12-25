@@ -13,6 +13,7 @@ Map<String, Object?> encodeStoryInput(StoryInput i) => {
   'o': i.origin.name,
   if (i.appLanguage != null) 'l': i.appLanguage,
   if (i.profileCurrency != null) 'c': i.profileCurrency,
+  if (!i.currencyChosen) 'cc': false,
   'df': i.dayFirst,
   if (i.monthNames.isNotEmpty) 'm': i.monthNames,
 };
@@ -42,6 +43,7 @@ StoryInput? decodeStoryInput(Object? raw) {
     origin: origin,
     appLanguage: raw['l'] is String ? raw['l'] as String : null,
     profileCurrency: raw['c'] is String ? raw['c'] as String : null,
+    currencyChosen: raw['cc'] != false,
     dayFirst: df is bool ? df : null,
     monthNames: m is List ? [for (final x in m) '$x'] : const [],
   );

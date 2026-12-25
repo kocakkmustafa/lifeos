@@ -34,7 +34,7 @@ void main() {
       expect(find.text(en.stripCurrencyUnclear), findsNothing);
       expect(ChatDesk.saveEnabled(t), isTrue);
       await t.tap(ChatDesk.save());
-      await ChatDesk.settle(t);
+      await ChatDesk.settleUntil(t, find.text(en.stripSaved));
       expect(find.text(en.stripSaved), findsWidgets);
       expect(await t.runAsync(movements), 1);
       expect(d.network, isFalse);
@@ -62,7 +62,10 @@ void main() {
     expect(find.text(en.stripCurrencyUnclear), findsNothing);
     expect(ChatDesk.saveEnabled(t), isTrue);
     await t.tap(ChatDesk.save());
-    await ChatDesk.settle(t);
+    await ChatDesk.settleUntil(t, find.text(en.stripSaved));
+    expect(find.text(en.stripSaved), findsWidgets);
+    // Written in the chosen currency (the store refuses any other one).
+    expect(find.text('\$12.00'), findsOneWidget);
     expect(await t.runAsync(movements), 1);
     await d.closeChat(t);
   });
