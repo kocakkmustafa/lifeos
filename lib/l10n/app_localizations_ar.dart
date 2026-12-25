@@ -13949,6 +13949,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get mcpRevoked => 'أُلغي';
 
   @override
+  String get mcpRevokeWaiting =>
+      'انتهى على هذا الهاتف. سيُبلَّغ الخادم فور إمكانية الوصول إليه.';
+
+  @override
   String get mcpRevoke => 'إلغاء';
 
   @override

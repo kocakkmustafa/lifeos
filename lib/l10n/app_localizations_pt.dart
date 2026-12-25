@@ -14042,6 +14042,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get mcpRevoked => 'Revogada';
 
   @override
+  String get mcpRevokeWaiting =>
+      'Encerrado neste celular. O servidor será avisado assim que for possível alcançá-lo.';
+
+  @override
   String get mcpRevoke => 'Revogar';
 
   @override
@@ -34269,6 +34273,10 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get mcpRevoked => 'Revogada';
+
+  @override
+  String get mcpRevokeWaiting =>
+      'Encerrado neste celular. O servidor será avisado assim que for possível alcançá-lo.';
 
   @override
   String get mcpRevoke => 'Revogar';

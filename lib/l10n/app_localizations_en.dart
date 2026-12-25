@@ -13926,6 +13926,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mcpRevoked => 'Revoked';
 
   @override
+  String get mcpRevokeWaiting =>
+      'Ended on this phone. The server will be told as soon as it can be reached.';
+
+  @override
   String get mcpRevoke => 'Revoke';
 
   @override

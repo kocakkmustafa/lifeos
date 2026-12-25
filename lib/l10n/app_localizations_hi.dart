@@ -13971,6 +13971,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String get mcpRevoked => 'रद्द किया गया';
 
   @override
+  String get mcpRevokeWaiting =>
+      'इस फ़ोन पर बंद कर दिया गया। सर्वर से संपर्क होते ही उसे बताया जाएगा।';
+
+  @override
   String get mcpRevoke => 'रद्द करें';
 
   @override

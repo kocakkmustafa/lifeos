@@ -6047,6 +6047,7 @@
   "mcpConnections": "आपके कनेक्शन",
   "mcpExpires": "{date} को समाप्त",
   "mcpRevoked": "रद्द किया गया",
+  "mcpRevokeWaiting": "इस फ़ोन पर बंद कर दिया गया। सर्वर से संपर्क होते ही उसे बताया जाएगा।",
   "mcpRevoke": "रद्द करें",
   "mcpAccessLog": "एक्सेस लॉग",
   "mcpAccessLogEmpty": "अभी कोई एक्सेस नहीं।",

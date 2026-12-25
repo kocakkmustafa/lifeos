@@ -14069,6 +14069,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get mcpRevoked => 'Revocada';
 
   @override
+  String get mcpRevokeWaiting =>
+      'Finalizado en este teléfono. Se avisará al servidor en cuanto se pueda conectar con él.';
+
+  @override
   String get mcpRevoke => 'Revocar';
 
   @override
@@ -34336,6 +34340,10 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get mcpRevoked => 'Revocada';
+
+  @override
+  String get mcpRevokeWaiting =>
+      'Finalizado en este teléfono. Se avisará al servidor en cuanto se pueda conectar con él.';
 
   @override
   String get mcpRevoke => 'Revocar';

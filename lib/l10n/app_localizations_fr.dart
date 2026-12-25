@@ -14122,6 +14122,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get mcpRevoked => 'Révoquée';
 
   @override
+  String get mcpRevokeWaiting =>
+      'Arrêté sur ce téléphone. Le serveur sera prévenu dès qu\'il sera joignable.';
+
+  @override
   String get mcpRevoke => 'Révoquer';
 
   @override

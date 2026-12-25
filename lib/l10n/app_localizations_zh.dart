@@ -13375,6 +13375,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get mcpRevoked => '已撤销';
 
   @override
+  String get mcpRevokeWaiting => '已在此手机上结束。一旦能连接到服务器，就会通知服务器。';
+
+  @override
   String get mcpRevoke => '撤销';
 
   @override
@@ -32614,6 +32617,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get mcpRevoked => '已撤销';
+
+  @override
+  String get mcpRevokeWaiting => '已在此手机上结束。一旦能连接到服务器，就会通知服务器。';
 
   @override
   String get mcpRevoke => '撤销';

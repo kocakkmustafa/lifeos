@@ -6047,6 +6047,7 @@
   "mcpConnections": "あなたの接続",
   "mcpExpires": "{date}に終了",
   "mcpRevoked": "取り消し済み",
+  "mcpRevokeWaiting": "このスマートフォンでは終了しました。サーバーに接続でき次第、サーバーにも伝えます。",
   "mcpRevoke": "取り消す",
   "mcpAccessLog": "アクセスログ",
   "mcpAccessLogEmpty": "まだアクセスはありません。",

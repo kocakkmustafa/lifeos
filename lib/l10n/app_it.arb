@@ -6047,6 +6047,7 @@
   "mcpConnections": "Le tue connessioni",
   "mcpExpires": "Scade il {date}",
   "mcpRevoked": "Revocata",
+  "mcpRevokeWaiting": "Interrotto su questo telefono. Il server verrà avvisato appena sarà raggiungibile.",
   "mcpRevoke": "Revoca",
   "mcpAccessLog": "Registro accessi",
   "mcpAccessLogEmpty": "Nessun accesso ancora.",

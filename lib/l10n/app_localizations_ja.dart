@@ -13519,6 +13519,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get mcpRevoked => '取り消し済み';
 
   @override
+  String get mcpRevokeWaiting => 'このスマートフォンでは終了しました。サーバーに接続でき次第、サーバーにも伝えます。';
+
+  @override
   String get mcpRevoke => '取り消す';
 
   @override

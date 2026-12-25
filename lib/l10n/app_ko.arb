@@ -6047,6 +6047,7 @@
   "mcpConnections": "내 연결",
   "mcpExpires": "{date} 종료",
   "mcpRevoked": "취소됨",
+  "mcpRevokeWaiting": "이 휴대폰에서는 종료되었습니다. 서버에 연결되는 대로 서버에도 알립니다.",
   "mcpRevoke": "취소",
   "mcpAccessLog": "접근 기록",
   "mcpAccessLogEmpty": "아직 접근이 없어요.",

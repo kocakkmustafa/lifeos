@@ -13887,6 +13887,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get mcpRevoked => 'İptal edildi';
 
   @override
+  String get mcpRevokeWaiting =>
+      'Bu telefonda bitti. Sunucuya ulaşılır ulaşılmaz ona da bildirilecek.';
+
+  @override
   String get mcpRevoke => 'İptal et';
 
   @override

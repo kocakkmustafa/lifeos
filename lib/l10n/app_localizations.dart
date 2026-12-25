@@ -24711,6 +24711,12 @@ abstract class AppLocalizations {
   /// **'Revoked'**
   String get mcpRevoked;
 
+  /// Under a connection to an outside AI app that was ended on the phone while offline; the server has not heard it yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Ended on this phone. The server will be told as soon as it can be reached.'**
+  String get mcpRevokeWaiting;
+
   /// No description provided for @mcpRevoke.
   ///
   /// In en, this message translates to:

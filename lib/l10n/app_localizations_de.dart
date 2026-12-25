@@ -14066,6 +14066,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get mcpRevoked => 'Widerrufen';
 
   @override
+  String get mcpRevokeWaiting =>
+      'Auf diesem Telefon beendet. Der Server erfährt es, sobald er erreichbar ist.';
+
+  @override
   String get mcpRevoke => 'Widerrufen';
 
   @override

@@ -6047,6 +6047,7 @@
   "mcpConnections": "你的连接",
   "mcpExpires": "{date} 到期",
   "mcpRevoked": "已撤销",
+  "mcpRevokeWaiting": "已在此手机上结束。一旦能连接到服务器，就会通知服务器。",
   "mcpRevoke": "撤销",
   "mcpAccessLog": "访问日志",
   "mcpAccessLogEmpty": "暂无访问。",

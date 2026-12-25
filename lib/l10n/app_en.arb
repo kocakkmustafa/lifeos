@@ -6831,6 +6831,8 @@
     }
   },
   "mcpRevoked": "Revoked",
+  "mcpRevokeWaiting": "Ended on this phone. The server will be told as soon as it can be reached.",
+  "@mcpRevokeWaiting": {"description": "Under a connection to an outside AI app that was ended on the phone while offline; the server has not heard it yet."},
   "mcpRevoke": "Revoke",
   "mcpAccessLog": "Access log",
   "mcpAccessLogEmpty": "No access yet.",

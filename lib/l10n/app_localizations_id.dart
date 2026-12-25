@@ -13996,6 +13996,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get mcpRevoked => 'Dicabut';
 
   @override
+  String get mcpRevokeWaiting =>
+      'Dihentikan di ponsel ini. Server akan diberi tahu begitu bisa dihubungi.';
+
+  @override
   String get mcpRevoke => 'Cabut';
 
   @override
