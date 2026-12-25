@@ -17776,4 +17776,103 @@ class AppLocalizationsKo extends AppLocalizations {
   String meaningConsentForgetPending(String recipient) {
     return '동의를 철회했습니다. $recipient가 아직 삭제를 확인하지 않았습니다. 이 페이지를 열 때마다 LifeOS가 다시 요청합니다.';
   }
+
+  @override
+  String get countryNameAT => '오스트리아';
+
+  @override
+  String get countryNameBE => '벨기에';
+
+  @override
+  String get countryNameBG => '불가리아';
+
+  @override
+  String get countryNameHR => '크로아티아';
+
+  @override
+  String get countryNameCY => '키프로스';
+
+  @override
+  String get countryNameCZ => '체코';
+
+  @override
+  String get countryNameDK => '덴마크';
+
+  @override
+  String get countryNameEE => '에스토니아';
+
+  @override
+  String get countryNameFI => '핀란드';
+
+  @override
+  String get countryNameFR => '프랑스';
+
+  @override
+  String get countryNameDE => '독일';
+
+  @override
+  String get countryNameGR => '그리스';
+
+  @override
+  String get countryNameHU => '헝가리';
+
+  @override
+  String get countryNameIE => '아일랜드';
+
+  @override
+  String get countryNameIT => '이탈리아';
+
+  @override
+  String get countryNameLV => '라트비아';
+
+  @override
+  String get countryNameLT => '리투아니아';
+
+  @override
+  String get countryNameLU => '룩셈부르크';
+
+  @override
+  String get countryNameMT => '몰타';
+
+  @override
+  String get countryNameNL => '네덜란드';
+
+  @override
+  String get countryNamePL => '폴란드';
+
+  @override
+  String get countryNamePT => '포르투갈';
+
+  @override
+  String get countryNameRO => '루마니아';
+
+  @override
+  String get countryNameSK => '슬로바키아';
+
+  @override
+  String get countryNameSI => '슬로베니아';
+
+  @override
+  String get countryNameES => '스페인';
+
+  @override
+  String get countryNameSE => '스웨덴';
+
+  @override
+  String get countryNameUS => '미국';
+
+  @override
+  String get countryNameGB => '영국';
+
+  @override
+  String get countryNameBR => '브라질';
+
+  @override
+  String get countryNameJP => '일본';
+
+  @override
+  String get countryNameKR => '대한민국';
+
+  @override
+  String get countryNameTR => '튀르키예';
 }

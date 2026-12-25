@@ -17507,6 +17507,105 @@ class AppLocalizationsZh extends AppLocalizations {
   String meaningConsentForgetPending(String recipient) {
     return '已撤回同意。$recipient尚未确认删除;每次打开此页面时,LifeOS 都会再次请求。';
   }
+
+  @override
+  String get countryNameAT => '奥地利';
+
+  @override
+  String get countryNameBE => '比利时';
+
+  @override
+  String get countryNameBG => '保加利亚';
+
+  @override
+  String get countryNameHR => '克罗地亚';
+
+  @override
+  String get countryNameCY => '塞浦路斯';
+
+  @override
+  String get countryNameCZ => '捷克';
+
+  @override
+  String get countryNameDK => '丹麦';
+
+  @override
+  String get countryNameEE => '爱沙尼亚';
+
+  @override
+  String get countryNameFI => '芬兰';
+
+  @override
+  String get countryNameFR => '法国';
+
+  @override
+  String get countryNameDE => '德国';
+
+  @override
+  String get countryNameGR => '希腊';
+
+  @override
+  String get countryNameHU => '匈牙利';
+
+  @override
+  String get countryNameIE => '爱尔兰';
+
+  @override
+  String get countryNameIT => '意大利';
+
+  @override
+  String get countryNameLV => '拉脱维亚';
+
+  @override
+  String get countryNameLT => '立陶宛';
+
+  @override
+  String get countryNameLU => '卢森堡';
+
+  @override
+  String get countryNameMT => '马耳他';
+
+  @override
+  String get countryNameNL => '荷兰';
+
+  @override
+  String get countryNamePL => '波兰';
+
+  @override
+  String get countryNamePT => '葡萄牙';
+
+  @override
+  String get countryNameRO => '罗马尼亚';
+
+  @override
+  String get countryNameSK => '斯洛伐克';
+
+  @override
+  String get countryNameSI => '斯洛文尼亚';
+
+  @override
+  String get countryNameES => '西班牙';
+
+  @override
+  String get countryNameSE => '瑞典';
+
+  @override
+  String get countryNameUS => '美国';
+
+  @override
+  String get countryNameGB => '英国';
+
+  @override
+  String get countryNameBR => '巴西';
+
+  @override
+  String get countryNameJP => '日本';
+
+  @override
+  String get countryNameKR => '韩国';
+
+  @override
+  String get countryNameTR => '土耳其';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -35012,4 +35111,103 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String meaningConsentForgetPending(String recipient) {
     return '已撤回同意。$recipient尚未确认删除;每次打开此页面时,LifeOS 都会再次请求。';
   }
+
+  @override
+  String get countryNameAT => '奥地利';
+
+  @override
+  String get countryNameBE => '比利时';
+
+  @override
+  String get countryNameBG => '保加利亚';
+
+  @override
+  String get countryNameHR => '克罗地亚';
+
+  @override
+  String get countryNameCY => '塞浦路斯';
+
+  @override
+  String get countryNameCZ => '捷克';
+
+  @override
+  String get countryNameDK => '丹麦';
+
+  @override
+  String get countryNameEE => '爱沙尼亚';
+
+  @override
+  String get countryNameFI => '芬兰';
+
+  @override
+  String get countryNameFR => '法国';
+
+  @override
+  String get countryNameDE => '德国';
+
+  @override
+  String get countryNameGR => '希腊';
+
+  @override
+  String get countryNameHU => '匈牙利';
+
+  @override
+  String get countryNameIE => '爱尔兰';
+
+  @override
+  String get countryNameIT => '意大利';
+
+  @override
+  String get countryNameLV => '拉脱维亚';
+
+  @override
+  String get countryNameLT => '立陶宛';
+
+  @override
+  String get countryNameLU => '卢森堡';
+
+  @override
+  String get countryNameMT => '马耳他';
+
+  @override
+  String get countryNameNL => '荷兰';
+
+  @override
+  String get countryNamePL => '波兰';
+
+  @override
+  String get countryNamePT => '葡萄牙';
+
+  @override
+  String get countryNameRO => '罗马尼亚';
+
+  @override
+  String get countryNameSK => '斯洛伐克';
+
+  @override
+  String get countryNameSI => '斯洛文尼亚';
+
+  @override
+  String get countryNameES => '西班牙';
+
+  @override
+  String get countryNameSE => '瑞典';
+
+  @override
+  String get countryNameUS => '美国';
+
+  @override
+  String get countryNameGB => '英国';
+
+  @override
+  String get countryNameBR => '巴西';
+
+  @override
+  String get countryNameJP => '日本';
+
+  @override
+  String get countryNameKR => '韩国';
+
+  @override
+  String get countryNameTR => '土耳其';
 }
