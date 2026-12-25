@@ -66,6 +66,10 @@ class _HealthSourceConnectScreenState extends State<HealthSourceConnectScreen> {
   /// account): said at once, not only when the row is read again.
   bool _cancelledNow = false;
 
+  /// A pause, read now or forget could not be written: said on the intro,
+  /// where the row can be tapped again (no read starts by itself).
+  bool _choiceFailed = false;
+
   @override
   void initState() {
     super.initState();
@@ -159,6 +163,7 @@ class _HealthSourceConnectScreenState extends State<HealthSourceConnectScreen> {
     setState(() {
       _working = true;
       _cancelledNow = false;
+      _choiceFailed = false;
     });
     try {
       await widget.connector.choose(id, choice);
@@ -166,7 +171,7 @@ class _HealthSourceConnectScreenState extends State<HealthSourceConnectScreen> {
       if (mounted) {
         setState(() {
           _working = false;
-          _stage = _Stage.failed;
+          _choiceFailed = true;
         });
       }
       return;
@@ -317,6 +322,12 @@ class _HealthSourceConnectScreenState extends State<HealthSourceConnectScreen> {
     _text(context, l10n.healthConnectTitle),
     _text(context, l10n.healthConnectBody(name)),
     if (_status != null) _statusRow(name),
+    if (_choiceFailed)
+      _text(
+        context,
+        l10n.srcStateError,
+        key: const ValueKey('health-choice-failed'),
+      ),
     if (_status?.choice == SourceChoice.pause)
       _text(
         context,

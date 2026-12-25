@@ -450,6 +450,9 @@ void main() {
     await t.pumpAndSettle();
     await t.tap(find.text(_en.srcPause));
     await t.pumpAndSettle();
-    expect(find.byKey(const ValueKey('health-failed')), findsOneWidget);
+    expect(find.byKey(const ValueKey('health-choice-failed')), findsOneWidget);
+    // No retry that would start a read instead of the choice.
+    expect(find.byKey(const ValueKey('health-retry')), findsNothing);
+    expect(broken.calls, ['choose pause']);
   });
 }
