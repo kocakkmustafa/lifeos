@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:lifeos/app/di/meaning_remote_binding.dart';
 import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/core/search/meaning/meaning_switch.dart';
 import 'package:lifeos/core/search/meaning/meaning_vectors.dart';
@@ -14,9 +15,13 @@ import 'package:lifeos/core/storage/private_data_lifetime.dart';
 import 'package:lifeos/core/storage/record_erasure_hook.dart';
 
 /// The meaning part of the search index: vectors made on the phone while
-/// [kMeaningSearch] is on, none while it is off (the words only).
+/// [kMeaningSearch] is on, none while it is off (the words only). With
+/// [kMeaningRemote] on too, they come from the outside service behind the
+/// account's own consent (L2-190); refused, the search finds the words.
 final meaningEmbedderProvider = Provider<MeaningEmbedder?>(
-  (ref) => kMeaningSearch ? const LocalGramEmbedder() : null,
+  (ref) =>
+      ref.watch(remoteMeaningEmbedderProvider) ??
+      (kMeaningSearch ? const LocalGramEmbedder() : null),
 );
 
 /// The one search index of the app. It is a private data resource: an

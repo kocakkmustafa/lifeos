@@ -18385,4 +18385,48 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get searchWordStudy => 'Lernen';
+
+  @override
+  String get meaningConsentTitle =>
+      'Suche nach Bedeutung über einen externen Dienst';
+
+  @override
+  String meaningConsentBody(String recipient, String country) {
+    return 'Damit Einträge nach ihrer Bedeutung und nicht nur nach ihren Wörtern gefunden werden, sendet LifeOS an $recipient in $country: den Text der Einträge und gespeicherten Erinnerungen, die die Suche lesen darf (nur die Bereiche, die du eingeschaltet hast), die Wörter, nach denen du suchst, und einen Code für dein Konto (nicht deinen Namen oder deine E-Mail). Der Dienst wandelt die Texte in Zahlen um und sendet sie zurück. Bevor du hier zustimmst, wird nichts gesendet.';
+  }
+
+  @override
+  String get meaningConsentHealth =>
+      'Diese Texte können Gesundheitsangaben enthalten. Mit deiner Zustimmung willigst du ausdrücklich in diese Übermittlung ein. Sie ist von allen anderen Berechtigungen getrennt, und ein Nein ändert sonst nichts.';
+
+  @override
+  String meaningConsentRetention(String recipient) {
+    return '$recipient nutzt die Texte nur, um diese Zahlen zu erstellen, und für nichts anderes. Der Dienst behält sie nicht länger als für die Antwort nötig und löscht alles, was er für dein Konto hält, spätestens 30 Tage nach deinem Widerruf. Auf diesem Telefon werden die Zahlen nur gehalten, solange die App läuft.';
+  }
+
+  @override
+  String meaningConsentWithdrawNote(String recipient) {
+    return 'Du kannst jederzeit widerrufen. Die Suche nutzt dann nur noch Wörter, die Zahlen auf diesem Telefon werden gelöscht und $recipient wird gebeten, alles zu löschen, was für dein Konto gespeichert ist.';
+  }
+
+  @override
+  String get meaningConsentOn => 'Erlaubt';
+
+  @override
+  String get meaningConsentOff => 'Nicht erlaubt';
+
+  @override
+  String get meaningConsentGrant => 'Ich stimme zu';
+
+  @override
+  String get meaningConsentWithdraw => 'Widerrufen';
+
+  @override
+  String get meaningConsentFailed =>
+      'Speichern nicht möglich. Deine Wahl ist unverändert.';
+
+  @override
+  String meaningConsentForgetPending(String recipient) {
+    return 'Widerrufen. $recipient hat die Löschung noch nicht bestätigt; LifeOS fragt jedes Mal erneut, wenn du diese Seite öffnest.';
+  }
 }

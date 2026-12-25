@@ -18389,4 +18389,48 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get searchWordStudy => 'Nauka';
+
+  @override
+  String get meaningConsentTitle =>
+      'Wyszukiwanie według znaczenia przez usługę zewnętrzną';
+
+  @override
+  String meaningConsentBody(String recipient, String country) {
+    return 'Aby znajdować wpisy według ich znaczenia, a nie tylko słów, LifeOS wysyła do $recipient w kraju: $country: tekst wpisów i zapisanych wspomnień, które wyszukiwanie może czytać (tylko włączone przez Ciebie obszary), słowa, których szukasz, oraz kod Twojego konta (nie imię ani e-mail). Usługa zamienia teksty na liczby i odsyła je. Nic nie jest wysyłane, zanim wyrazisz tu zgodę.';
+  }
+
+  @override
+  String get meaningConsentHealth =>
+      'Te teksty mogą zawierać informacje o zdrowiu. Wyrażając zgodę, wyraźnie zgadzasz się na to przekazanie. Ta zgoda jest oddzielna od wszystkich innych uprawnień, a odmowa niczego innego nie zmienia.';
+
+  @override
+  String meaningConsentRetention(String recipient) {
+    return '$recipient używa tekstów tylko do tworzenia tych liczb i do niczego innego. Nie przechowuje ich dłużej, niż potrzeba do odpowiedzi, i usuwa wszystko, co przechowuje dla Twojego konta, najpóźniej 30 dni po wycofaniu zgody. Na tym telefonie liczby są przechowywane tylko wtedy, gdy aplikacja działa.';
+  }
+
+  @override
+  String meaningConsentWithdrawNote(String recipient) {
+    return 'Zgodę możesz wycofać w każdej chwili. Wyszukiwanie używa wtedy tylko słów, liczby na tym telefonie są usuwane, a $recipient zostaje poproszony o usunięcie tego, co przechowuje dla Twojego konta.';
+  }
+
+  @override
+  String get meaningConsentOn => 'Zezwolono';
+
+  @override
+  String get meaningConsentOff => 'Nie zezwolono';
+
+  @override
+  String get meaningConsentGrant => 'Zgadzam się';
+
+  @override
+  String get meaningConsentWithdraw => 'Wycofaj';
+
+  @override
+  String get meaningConsentFailed =>
+      'Nie udało się zapisać. Twój wybór pozostał bez zmian.';
+
+  @override
+  String meaningConsentForgetPending(String recipient) {
+    return 'Zgoda wycofana. $recipient nie potwierdził jeszcze usunięcia; LifeOS pyta ponownie za każdym razem, gdy otwierasz tę stronę.';
+  }
 }

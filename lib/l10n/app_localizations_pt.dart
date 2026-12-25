@@ -18348,6 +18348,50 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get searchWordStudy => 'Estudo';
+
+  @override
+  String get meaningConsentTitle =>
+      'Busca por significado com um serviço externo';
+
+  @override
+  String meaningConsentBody(String recipient, String country) {
+    return 'Para encontrar seus registros pelo que significam, e não só pelas palavras, o LifeOS envia para $recipient, em $country: o texto dos registros e das memórias guardadas que a busca pode ler (só as áreas que você ativou), as palavras que você busca e um código da sua conta (não seu nome nem seu e-mail). O serviço transforma os textos em números e os devolve. Nada é enviado antes de você concordar aqui.';
+  }
+
+  @override
+  String get meaningConsentHealth =>
+      'Esses textos podem conter dados de saúde. Ao concordar, você dá seu consentimento explícito para esta transferência. Ele é separado de todas as outras permissões, e dizer não não muda mais nada.';
+
+  @override
+  String meaningConsentRetention(String recipient) {
+    return '$recipient usa os textos só para criar esses números, para nada mais. Não os guarda por mais tempo do que precisa para responder e apaga tudo o que tem da sua conta em até 30 dias depois que você retirar a permissão. Neste celular, os números ficam guardados só enquanto o app está aberto.';
+  }
+
+  @override
+  String meaningConsentWithdrawNote(String recipient) {
+    return 'Você pode retirar a permissão a qualquer momento. A busca volta a usar só palavras, os números deste celular são apagados e $recipient é solicitado a apagar o que tem da sua conta.';
+  }
+
+  @override
+  String get meaningConsentOn => 'Permitido';
+
+  @override
+  String get meaningConsentOff => 'Não permitido';
+
+  @override
+  String get meaningConsentGrant => 'Eu concordo';
+
+  @override
+  String get meaningConsentWithdraw => 'Retirar';
+
+  @override
+  String get meaningConsentFailed =>
+      'Não foi possível salvar. Sua escolha continua como estava.';
+
+  @override
+  String meaningConsentForgetPending(String recipient) {
+    return 'Permissão retirada. $recipient ainda não confirmou a exclusão; o LifeOS pede de novo toda vez que você abre esta página.';
+  }
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -36694,4 +36738,48 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get searchWordStudy => 'Estudo';
+
+  @override
+  String get meaningConsentTitle =>
+      'Busca por significado com um serviço externo';
+
+  @override
+  String meaningConsentBody(String recipient, String country) {
+    return 'Para encontrar seus registros pelo que significam, e não só pelas palavras, o LifeOS envia para $recipient, em $country: o texto dos registros e das memórias guardadas que a busca pode ler (só as áreas que você ativou), as palavras que você busca e um código da sua conta (não seu nome nem seu e-mail). O serviço transforma os textos em números e os devolve. Nada é enviado antes de você concordar aqui.';
+  }
+
+  @override
+  String get meaningConsentHealth =>
+      'Esses textos podem conter dados de saúde. Ao concordar, você dá seu consentimento explícito para esta transferência. Ele é separado de todas as outras permissões, e dizer não não muda mais nada.';
+
+  @override
+  String meaningConsentRetention(String recipient) {
+    return '$recipient usa os textos só para criar esses números, para nada mais. Não os guarda por mais tempo do que precisa para responder e apaga tudo o que tem da sua conta em até 30 dias depois que você retirar a permissão. Neste celular, os números ficam guardados só enquanto o app está aberto.';
+  }
+
+  @override
+  String meaningConsentWithdrawNote(String recipient) {
+    return 'Você pode retirar a permissão a qualquer momento. A busca volta a usar só palavras, os números deste celular são apagados e $recipient é solicitado a apagar o que tem da sua conta.';
+  }
+
+  @override
+  String get meaningConsentOn => 'Permitido';
+
+  @override
+  String get meaningConsentOff => 'Não permitido';
+
+  @override
+  String get meaningConsentGrant => 'Eu concordo';
+
+  @override
+  String get meaningConsentWithdraw => 'Retirar';
+
+  @override
+  String get meaningConsentFailed =>
+      'Não foi possível salvar. Sua escolha continua como estava.';
+
+  @override
+  String meaningConsentForgetPending(String recipient) {
+    return 'Permissão retirada. $recipient ainda não confirmou a exclusão; o LifeOS pede de novo toda vez que você abre esta página.';
+  }
 }

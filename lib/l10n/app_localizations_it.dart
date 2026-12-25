@@ -18406,4 +18406,48 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get searchWordStudy => 'Studio';
+
+  @override
+  String get meaningConsentTitle =>
+      'Ricerca per significato con un servizio esterno';
+
+  @override
+  String meaningConsentBody(String recipient, String country) {
+    return 'Per trovare le tue voci in base al significato e non solo alle parole, LifeOS invia a $recipient, in $country: il testo delle voci e dei ricordi conservati che la ricerca può leggere (solo le aree che hai attivato), le parole che cerchi e un codice del tuo account (non il tuo nome né la tua email). Il servizio trasforma i testi in numeri e li rimanda indietro. Nulla viene inviato prima che tu accetti qui.';
+  }
+
+  @override
+  String get meaningConsentHealth =>
+      'Questi testi possono contenere dati sulla salute. Accettando dai il tuo consenso esplicito a questo trasferimento. È separato da tutti gli altri permessi e dire di no non cambia nient\'altro.';
+
+  @override
+  String meaningConsentRetention(String recipient) {
+    return '$recipient usa i testi solo per creare questi numeri, per nient\'altro. Non li conserva più del necessario per rispondere e cancella tutto ciò che conserva per il tuo account entro 30 giorni dal ritiro del consenso. Su questo telefono i numeri restano solo mentre l\'app è in funzione.';
+  }
+
+  @override
+  String meaningConsentWithdrawNote(String recipient) {
+    return 'Puoi ritirare il consenso in qualsiasi momento. La ricerca usa allora solo le parole, i numeri su questo telefono vengono cancellati e a $recipient viene chiesto di cancellare ciò che conserva per il tuo account.';
+  }
+
+  @override
+  String get meaningConsentOn => 'Consentito';
+
+  @override
+  String get meaningConsentOff => 'Non consentito';
+
+  @override
+  String get meaningConsentGrant => 'Accetto';
+
+  @override
+  String get meaningConsentWithdraw => 'Ritira';
+
+  @override
+  String get meaningConsentFailed =>
+      'Impossibile salvare. La tua scelta è rimasta com\'era.';
+
+  @override
+  String meaningConsentForgetPending(String recipient) {
+    return 'Consenso ritirato. $recipient non ha ancora confermato la cancellazione; LifeOS lo chiede di nuovo ogni volta che apri questa pagina.';
+  }
 }
