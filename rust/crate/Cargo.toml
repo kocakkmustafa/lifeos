@@ -18,7 +18,7 @@ serde_json = { version = "1", features = ["float_roundtrip"] }
 proptest = { version = "1", default-features = false, features = ["std"] }
 # Yalnız ölçüm/test (FTS5 planlayıcı, LIFE-133b YENİ-21); gönderilen ikiliye girmez.
 # 0.32.1 RUSTSEC-2026-0459 (gömülü SQLite < 3.54) ile deny'da düşer; 0.41+ yamalı SQLite taşır.
-rusqlite = { version = "=0.41.0", features = ["bundled"] }
+rusqlite = { version = "=0.44.0", features = ["bundled"] }
 
 [lints.rust]
 # Yalnız üretilmiş köprü (`frb_generated`) kullanır; izni lib.rs'te.
