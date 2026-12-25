@@ -37,6 +37,7 @@ import 'package:lifeos/app/di/health_integration_providers.dart';
 import 'package:lifeos/app/di/home_widget_providers.dart';
 import 'package:lifeos/app/di/smart_question_draft_wiring.dart';
 import 'package:lifeos/features/today/domain/quick_capture_launch.dart';
+import 'package:lifeos/app/quick_capture_binding.dart';
 import 'package:lifeos/app/watch_intent_binding.dart';
 import 'package:lifeos/app/assistant_intent_binding.dart';
 import 'package:lifeos/features/today/domain/shared_capture_inbox.dart';
@@ -387,18 +388,12 @@ void _listenQuickCapture(ProviderContainer container) {
     // Eklenti yoksa (masaüstü, test) hızlı kayıt bağlantısı yok sayılır.
   }
 
-  // iOS sahne yaşam döngüsü: bağlantıyı AppDelegate'teki köprü iletir
-  // (home_widget yalnız eski yolu dinliyor). Diğer platformlarda kanal yok.
-  if (!kIsWeb && defaultTargetPlatform == TargetPlatform.iOS) {
-    const channel = MethodChannel('lifeos.quick_capture');
-    Uri? parse(Object? raw) => raw is String ? Uri.tryParse(raw) : null;
-    channel.setMethodCallHandler((call) async {
-      if (call.method == 'open') handle(parse(call.arguments));
-    });
-    unawaited(
-      channel
-          .invokeMethod<String>('takeLaunchUrl')
-          .then((raw) => handle(parse(raw)), onError: (_) {}),
-    );
+  // L2-163: iPhone (AppDelegate bridge) and Android (MainActivity) take the
+  // Tell link out before Flutter's own link handling, which would give it to
+  // the router as a page and undo the chat; they hand it over on one channel.
+  if (!kIsWeb &&
+      (defaultTargetPlatform == TargetPlatform.iOS ||
+          defaultTargetPlatform == TargetPlatform.android)) {
+    bindQuickCaptureChannel(handle);
   }
 }
