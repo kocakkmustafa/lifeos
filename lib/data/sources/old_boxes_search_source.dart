@@ -5,6 +5,10 @@
 ///   exercises, notes), cardio (activity), meals (meal name), lab results
 ///   (lab, markers, notes), medical documents (title, description),
 ///   medicines (name, dose, notes) and moods (notes);
+/// * the medicines the person keeps (`health_meds_management`: name, dose,
+///   goal, notes) and a day's medicine schedule (`meds_<y>_<m>_<d>`: name,
+///   dose);
+/// * quarterly plans (`quarterly_plans`: title, vision, goals);
 /// * lab rows (`bloodwork_entries`): marker and note;
 /// * habits (`life_habits`: name) and the notes of a habit's day
 ///   (`life_habit_logs`);
@@ -51,7 +55,10 @@ const Set<String> kOldBoxParts = {
   'medDocs',
   'medications',
   'mood',
+  'medsPlan',
+  'medsDay',
   'bloodwork',
+  'quarterlyPlan',
   'habit',
   'habitLog',
   'lifestyle',
@@ -184,6 +191,55 @@ class OldBoxesSearchSource implements SearchRecordSource {
       b.add('mood', m['id'], kKindMeasurement, _dayOf(m['date']), {
         'note': _text(m['notes']),
       });
+    }
+    // The medicines the person keeps (the chat writes them there too).
+    if (health['health_meds_management']?['list'] case final List l) {
+      for (final m in l) {
+        if (m is! Map) continue;
+        b.add(
+          'medsPlan',
+          m['id'],
+          kKindMeasurement,
+          _dayOf(m['createdAt']) ?? _dayOf(m['startDate']),
+          {
+            'name': _text(m['name']),
+            'note': _joined([m['dose'], m['goal'], m['notes']], '\n'),
+          },
+        );
+      }
+    }
+    // A day's medicine schedule: names and doses, shown with their marks.
+    for (final MapEntry(key: key, value: v) in health.entries) {
+      final m = _medsDayKey.firstMatch(key);
+      if (m == null || v['list'] is! List) continue;
+      final day = _ymd(m.group(1)!, m.group(2)!, m.group(3)!);
+      for (final e in v['list'] as List) {
+        if (e is! Map || e['id'] is! String) continue;
+        b.add('medsDay', '$key:${e['id']}', kKindMeasurement, day, {
+          'name': _text(e['name']),
+          'note': _text(e['dosage']),
+        });
+      }
+    }
+    for (final MapEntry(key: id, value: q) in _records(
+      OwnedRecordStores.quarterlyPlans,
+      scope,
+    ).entries) {
+      b.add(
+        'quarterlyPlan',
+        q['id'] ?? id,
+        kKindIntent,
+        _dayOf(q['startDate']),
+        {
+          'name': _text(q['title']),
+          'text': _joined([
+            q['vision'],
+            if (q['goals'] case final List goals)
+              for (final g in goals)
+                if (g is Map) ...[g['title'], g['description']],
+          ], '\n'),
+        },
+      );
     }
     for (final MapEntry(key: id, value: r) in _records(
       BloodworkEntryStore.store,
@@ -331,6 +387,11 @@ final class _Rows {
     );
   }
 }
+
+final RegExp _medsDayKey = RegExp(r'^meds_(\d{4})_(\d{1,2})_(\d{1,2})$');
+
+String _ymd(String y, String m, String d) =>
+    '${y.padLeft(4, '0')}-${m.padLeft(2, '0')}-${d.padLeft(2, '0')}';
 
 String? _text(Object? v) =>
     v is String && v.trim().isNotEmpty ? v.trim() : null;

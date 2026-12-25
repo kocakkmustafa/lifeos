@@ -35,6 +35,10 @@ const Map<String, String> kSearched = {
   'box/health_v2_cache#medications_list': '$_boxes (name, dose, notes)',
   'box/health_v2_cache#mood_list': '$_boxes (notes)',
   'box/bloodwork_entries': '$_boxes (marker, note)',
+  'box/health_v2_cache#health_meds_management':
+      '$_boxes (the medicines the person keeps: name, dose, goal, notes)',
+  'box/health_v2_cache#meds_<y>_<m>_<d>': '$_boxes (name and dose)',
+  'box/quarterly_plans': '$_boxes (title, vision, goals)',
   'box/life_habits': '$_boxes (the habit\'s name)',
   'box/life_habit_logs': '$_boxes (the notes of a habit\'s day)',
   'box/lifeos_lifestyle': '$_boxes (activity title and notes, factor notes)',
@@ -137,9 +141,6 @@ const String _summaryBox =
 const String _dayFlags =
     'per day only whether each area has an entry (yes or no), or the '
     'app\'s scores of a day; nothing typed';
-const String _medsDay =
-    'a day\'s marks of the medicine schedule: taken or not; the screen '
-    'only flips a mark, no version writes a name into it';
 const String _measures =
     'numbers only (body measurements in cm, readings of a metric with its '
     'unit chosen from a list); no typed words';
@@ -264,8 +265,6 @@ const Map<String, String> kNotSearched = {
   'box/education_routine_templates': _plan,
   'box/education_plans': _plan,
   'box/nutrition_daily_goals': _plan,
-  'box/quarterly_plans': _plan,
-  'box/health_v2_cache#health_meds_management': _plan,
   'box/health_v2_cache#health_nutrition_plans': _plan,
   'box/health_v2_cache#health_routines': _plan,
   'box/health_v2_cache#health_training_programs': _plan,
@@ -292,7 +291,6 @@ const Map<String, String> kNotSearched = {
   'box/health_v2_cache#bodyMeasure_list': _measures,
   'box/health_v2_cache#bio_list_<metric>': _measures,
   'box/health_v2_cache#routine_<y>_<m>_<d>': _gone,
-  'box/health_v2_cache#meds_<y>_<m>_<d>': _medsDay,
   'box/health_v2_cache#fitness_<y>_<m>_<d>': _gone,
   'box/health_v2_cache#pss10_list': _questionnaire,
   'box/health_v2_cache#other': _doubt,
@@ -407,6 +405,9 @@ const Map<String, String> _boxParts = {
   'box/health_v2_cache#medications_list': 'medications',
   'box/health_v2_cache#mood_list': 'mood',
   'box/bloodwork_entries': 'bloodwork',
+  'box/health_v2_cache#health_meds_management': 'medsPlan',
+  'box/health_v2_cache#meds_<y>_<m>_<d>': 'medsDay',
+  'box/quarterly_plans': 'quarterlyPlan',
   'box/life_habits': 'habit',
   'box/life_habit_logs': 'habitLog',
   'box/lifeos_lifestyle': 'lifestyle',

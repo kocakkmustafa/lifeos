@@ -61,6 +61,7 @@ void main() {
       OwnedRecordStores.educationTasks,
       OwnedRecordStores.educationTrackers,
       OwnedRecordStores.educationAssignments,
+      OwnedRecordStores.quarterlyPlans,
     ]) {
       await store.open();
     }
@@ -471,5 +472,86 @@ void main() {
     await days.put('fd-1', row('fd-1', 'kırtasiye kalem'));
     expect(await search('kalem'), ['moneyday:fd-1']);
     expect(await h.db.select(h.db.records).get(), isEmpty);
+  });
+
+  test('the medicines the person keeps, a day\'s medicine schedule and '
+      'quarterly plans are found and lead to their screens', () async {
+    await health().put('user-a::health_meds_management', {
+      'list': [
+        {
+          'id': 'mm-1',
+          'name': 'Lustral',
+          'dose': '50 mg',
+          'goal': 'kaygı',
+          'notes': 'akşam',
+          'createdAt': '2026-11-02T10:00:00.000',
+        },
+      ],
+    });
+    await health().put('user-a::meds_2026_12_9', {
+      'list': [
+        {
+          'id': 'md-1',
+          'name': 'Coraspin',
+          'dosage': '100 mg',
+          'scheduledTime': '2026-12-09T08:00:00.000',
+          'isTaken': true,
+        },
+      ],
+    });
+    await health().put('user-b::health_meds_management', {
+      'list': [
+        {
+          'id': 'mm-9',
+          'name': 'Başkasının ilacı',
+          'createdAt': '2026-11-02T10:00:00.000',
+        },
+      ],
+    });
+    await Hive.box<Map>(
+      OwnedRecordStores.quarterlyPlansBox,
+    ).put('user-a::q-1', {
+      'id': 'q-1',
+      'title': 'Kış çeyreği',
+      'startDate': '2026-12-01T00:00:00.000',
+      'endDate': '2027-02-28T00:00:00.000',
+      'vision': 'daha sakin bir tempo',
+      'goals': [
+        {'id': 'g-1', 'title': 'Almanca B1', 'description': 'haftada üç ders'},
+      ],
+    });
+
+    expect(await search('lustral'), ['box:medsPlan:mm-1']);
+    expect(await search('kaygı'), ['box:medsPlan:mm-1']);
+    expect(await search('coraspin'), ['box:medsDay:meds_2026_12_9:md-1']);
+    expect(await search('başkasının'), isEmpty);
+    expect(await search('almanca'), ['box:quarterlyPlan:q-1']);
+    expect(await search('sakin'), ['box:quarterlyPlan:q-1']);
+    expect(
+      await search('lustral', mask: _all & ~SearchSensitive.health),
+      isEmpty,
+    );
+    expect(
+      await search('almanca', mask: _all & ~SearchSensitive.health),
+      isEmpty,
+    );
+    final opened = await index().open(
+      'box:medsDay:meds_2026_12_9:md-1',
+      owner: _a,
+      enabledMask: _all,
+    );
+    expect(opened?.day, 20261209);
+    expect(
+      searchHitPlace('box:medsPlan:mm-1', 20261102),
+      '/health/meds/manage',
+    );
+    expect(
+      searchHitPlace('box:medsDay:meds_2026_12_9:md-1', 20261209),
+      '/health/medications',
+    );
+    expect(
+      searchHitPlace('box:quarterlyPlan:q-1', 20261201),
+      '/life/quarterly-plan',
+    );
   });
 }
