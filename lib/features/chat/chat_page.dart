@@ -99,6 +99,9 @@ import 'package:lifeos/features/today/presentation/widgets/ai_confirmation_sheet
 import 'package:lifeos/features/z_raporu/domain/services/voice_recording_service.dart';
 import 'package:lifeos/features/story/confirm_strip.dart';
 import 'package:lifeos/features/story/confirm_strip_hook.dart';
+import 'package:lifeos/core/services/app_refresh.dart';
+import 'package:lifeos/domain/story/story_pipeline.dart' show StripItemState;
+import 'package:lifeos/features/story/story_area_refresh.dart';
 import 'package:lifeos/features/story/story_strip_assembly.dart'
     show StoryStripSources;
 import 'package:lifeos/features/story/story_surface.dart';
@@ -141,8 +144,11 @@ class _ChatPageState extends ConsumerState<ChatPage> {
 
   /// L2-054: the one confirm strip of this surface, only with the story slice.
   late final ConfirmStrip? _strip = StoryStripSources.sliceOn
-      ? _ChatPending._newStrip()
+      ? (_ChatPending._newStrip()..addListener(_onStripChange))
       : null;
+
+  /// Desk 19 C: the strip items seen saved or undone (`id:state`).
+  final _stripWrote = <String>{};
 
   final _scroll = ScrollController();
   final _msgs = <_Msg>[];
@@ -411,12 +417,15 @@ class _ChatPageState extends ConsumerState<ChatPage> {
         return;
       }
       final day = ref.read(clockProvider).now();
+      // Waited for: a provider read once while loading gave null (desk 19).
+      final profile = (await _storyCurrency()).code;
+      if (!mounted) return;
       // L2-061: her model satırı kişinin metnine karşı denetlenir; metinde
       // kaynağı olmayan alan (gün dahil) kartta sorulur.
       final source = aiAnswerSourceFor(
         context,
         input,
-        profileCurrency: ref.read(currencyCodeProvider).asData?.value,
+        profileCurrency: profile,
         // The card, its live check and the write check read one clock.
         now: day,
         // The day order of the place, as the chat reads its own days.
@@ -635,7 +644,8 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     } on CaptureCurrencyChanged {
       if (stale()) return _revoke(c);
       await _freeMarks(c, note);
-      final profile = ref.read(currencyCodeProvider).asData?.value;
+      final profile = (await _storyCurrency()).code;
+      if (!mounted) return;
       setState(() {
         c.state = _CardState.idle;
         c.result =
@@ -1427,26 +1437,19 @@ class _ChatPageState extends ConsumerState<ChatPage> {
               children: [
                 _header(context, s, aiOff && !_temporary ? pending.length : 0),
                 if (_temporary) _temporaryBanner(context, s, aiOn),
+                // Desk 19 D: the strip shares the room between the header
+                // and the composer (what the keyboard leaves), never more.
                 Expanded(
-                  child: _msgs.isEmpty
-                      ? _guide(context, s)
-                      : ListView.builder(
-                          controller: _scroll,
-                          padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-                          itemCount: _msgs.length + (_busy ? 1 : 0),
-                          itemBuilder: (ctx, i) => i == _msgs.length
-                              ? _bubble(
-                                  ctx,
-                                  _Who.assistant,
-                                  Text(
-                                    s.thinking,
-                                    style: LifeType.caption(ctx),
-                                  ),
-                                )
-                              : _msgView(ctx, _msgs[i], s),
-                        ),
+                  child: LayoutBuilder(
+                    builder: (context, room) => Column(
+                      children: [
+                        Expanded(child: _messages(context, s)),
+                        if (_strip case final strip?)
+                          _stripHost(strip, room.maxHeight),
+                      ],
+                    ),
+                  ),
                 ),
-                if (_strip case final strip?) _stripHost(strip),
                 _composer(context, s, aiOff),
               ],
             ),

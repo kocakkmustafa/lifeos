@@ -126,20 +126,30 @@ class StripItemCard extends StatelessWidget {
           _valueText(words, f) ?? l.stripAsked,
         ),
     ];
+    // A sign the person's currency does not resolve: the amount stays as
+    // told and only its currency is asked (not 'not clear, not saved').
+    final askCurrency = {
+      for (final f in p.fields)
+        if (f.value case Money(currency: currencyAsked)) f.key,
+    };
     // A field whose source is missing says only that, not also 'missing'.
     final noSource = {
       for (final pr in item.problems)
         if (pr.code == 'no_source') pr.key,
     };
+    // Desk 19 D: a settled item asks nothing more; a saved record is never
+    // its own double ('You already have this rule' beside 'Saved').
     final problems = [
-      for (final pr in item.problems)
-        if (!(pr.code == 'missing' && noSource.contains(pr.key)))
-          words.problem(
-            p.kindId,
-            pr,
-            proposal: p,
-            profileCurrency: item.input.profileCurrency,
-          ),
+      if (open)
+        for (final pr in item.problems)
+          if (!(pr.code == 'missing' && noSource.contains(pr.key)) &&
+              !(pr.code == 'currency' && askCurrency.contains(pr.key)))
+            words.problem(
+              p.kindId,
+              pr,
+              proposal: p,
+              profileCurrency: item.input.profileCurrency,
+            ),
     ];
     // A screen reader reads the card as one sentence first; the fields stay
     // their own buttons (fix) after it.
@@ -180,7 +190,11 @@ class StripItemCard extends StatelessWidget {
                   onTap: open && !busy ? () => _fixField(context, f) : null,
                 ),
               for (final n in notes) _Line(n),
-              if (currencyBlocked(item))
+              if (!open)
+                const SizedBox.shrink()
+              else if (askCurrency.isNotEmpty)
+                _Line('${l.stripCurrency}: ${l.stripAsked}', error: true)
+              else if (currencyBlocked(item))
                 _Line(l.stripCurrencyUnclear, error: true),
               for (final text in problems) _Line(text, error: true),
               if (hasConflict(item) && open) ..._conflict(context, l, words),
