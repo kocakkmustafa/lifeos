@@ -375,9 +375,14 @@ class McpConnectService {
     var dropped = 0;
     for (final r in await store.list()) {
       if (r.isActive(now)) continue;
-      if (await vault.read(r.tokenId) == null) continue;
-      await vault.delete(r.tokenId);
-      dropped++;
+      // One key the store cannot read or delete does not keep the others.
+      try {
+        if (await vault.read(r.tokenId) == null) continue;
+        await vault.delete(r.tokenId);
+        dropped++;
+      } catch (_) {
+        continue;
+      }
     }
     return dropped;
   }

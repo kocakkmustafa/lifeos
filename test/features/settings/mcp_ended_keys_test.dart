@@ -4,9 +4,11 @@
 import 'dart:io';
 import 'dart:math';
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:lifeos/app/di/mcp_providers.dart';
 import 'package:lifeos/core/crypto/mcp_envelope.dart';
 import 'package:lifeos/features/brain/domain/mcp_access.dart';
 import 'package:lifeos/features/settings/domain/mcp_authorize_request.dart';
@@ -130,6 +132,14 @@ void main() {
     expect(listed.map((r) => r.tokenId), isNot(contains(other)));
     // A second pass finds nothing more.
     expect(await s.dropEndedKeys(), 0);
+
+    // Revoked here while the server could not be told, the key put back by a
+    // restore: it goes too, though its time is not over.
+    final open = await approve(s, 'open');
+    await s.revoke(open);
+    vault.keys[open] = [1, 2, 3];
+    expect(await s.dropEndedKeys(), 1);
+    expect(vault.keys.keys, [fresh]);
   });
 
   test('a locked key store does not hide the list', () async {
@@ -143,14 +153,35 @@ void main() {
     expect(listed.single.tokenId, id);
   });
 
-  test('the app drops ended keys at start', () {
-    // The composition root calls it once, before anything is shown.
-    final main = File('lib/main.dart').readAsStringSync();
+  test('the start drops ended keys through the app binding', () async {
+    now = DateTime(2026, 11, 2, 9);
+    owner = 'owner-a';
+    final vault = _Vault();
+    final id = await approve(service(_Remote(), vault), 'start');
+    now = now.add(kMcpGrantLifetime);
+    final c = ProviderContainer(
+      overrides: [
+        mcpConnectServiceProvider.overrideWithValue(service(_Remote(), vault)),
+      ],
+    );
+    addTearDown(c.dispose);
+    expect(vault.keys.keys, [id]);
+    await dropEndedMcpKeysAtStart(c);
+    expect(vault.keys, isEmpty);
+    // A locked key store does not break the start.
+    final locked = ProviderContainer(
+      overrides: [
+        mcpConnectServiceProvider.overrideWithValue(
+          service(_Remote(), _LockedVault()),
+        ),
+      ],
+    );
+    addTearDown(locked.dispose);
+    await dropEndedMcpKeysAtStart(locked);
+    // And the composition root calls it (the start itself is not run here).
     expect(
-      RegExp(
-        r'container\s*\.read\(mcpConnectServiceProvider\)\s*\.dropEndedKeys\(\)',
-      ).hasMatch(main),
-      isTrue,
+      File('lib/main.dart').readAsStringSync(),
+      contains('unawaited(dropEndedMcpKeysAtStart(container));'),
     );
   });
 }

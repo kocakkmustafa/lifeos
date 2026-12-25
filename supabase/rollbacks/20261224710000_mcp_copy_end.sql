@@ -1,6 +1,7 @@
 -- Way back of 20261224710000_mcp_copy_end.sql. Nothing it removed comes back;
--- without it an ended copy goes with the hourly purge again, and the key of an
--- unredeemed code with the next approval of its account or the 90-day purge.
+-- without it an ended copy goes with the hourly purge again (one minute after
+-- the end, at its next run), and the key of an unredeemed code with the next
+-- approval of its account or the 90-day purge.
 do $$
 begin
   -- Nested: the inner statement names cron.job, planned only where it exists.

@@ -40,27 +40,31 @@ $$;
 --  3: revoked while open (a copy written back after the revocation stands in)
 --  4: code not redeemed yet, still in time (another account)
 --  5: redeemed, still open
+--  6: code not redeemed, revoked while in time (consent withdrawn, or revoked)
 select pg_temp.token('1', '41111111-1111-1111-1111-111111111111', interval '-6 minutes', interval '-1 minute', false, false);
 select pg_temp.token('2', '41111111-1111-1111-1111-111111111111', interval '-16 minutes', interval '-10 seconds', true, false);
 select pg_temp.token('3', '41111111-1111-1111-1111-111111111111', interval '-5 minutes', interval '10 minutes', true, true);
 select pg_temp.token('4', '42222222-2222-2222-2222-222222222222', interval '-1 minute', interval '4 minutes', false, false);
 select pg_temp.token('5', '42222222-2222-2222-2222-222222222222', interval '-2 minutes', interval '13 minutes', true, false);
+select pg_temp.token('6', '41111111-1111-1111-1111-111111111111', interval '-1 minute', interval '4 minutes', false, true);
 
 do $$
 declare r record;
 begin
   select * into r from mcp_private.end_ended_copies();
-  assert r.keys = 1, format('keys taken: %s', r.keys);
-  assert r.copies = 3, format('copies taken: %s', r.copies);
+  assert r.keys = 2, format('keys taken: %s', r.keys);
+  assert r.copies = 4, format('copies taken: %s', r.copies);
 
   -- 1: the key is gone and the code is closed; 1 to 3: no copy left.
   assert (select wrapped_key is null and revoked_at is not null
             from mcp_private.tokens where token_id = repeat('1', 32)), 'key of an ended code kept';
+  assert (select wrapped_key is null from mcp_private.tokens where token_id = repeat('6', 32)),
+    'key of a revoked code kept';
   assert not exists (select 1 from mcp_private.snapshots
-                      where token_id in (repeat('1', 32), repeat('2', 32), repeat('3', 32))),
+                      where token_id in (repeat('1', 32), repeat('2', 32), repeat('3', 32), repeat('6', 32))),
     'a copy of an ended access kept';
   -- The token rows stay for their log.
-  assert (select count(*) from mcp_private.tokens) = 5, 'a token row was removed';
+  assert (select count(*) from mcp_private.tokens) = 6, 'a token row was removed';
   -- 4 and 5 are open: key, copy and times as they were.
   assert (select wrapped_key is not null and revoked_at is null
             from mcp_private.tokens where token_id = repeat('4', 32)), 'key of an open code taken';
@@ -77,6 +81,19 @@ end $$;
 -- The server refuses the ended accesses too (as before this change).
 do $$ begin
   assert public.mcp_resolve(repeat('2', 32), 'https://fixture.invalid/mcp') is null, 'ended access resolved';
+end $$;
+
+-- Every minute where pg_cron is (CI); watched for late and stuck runs.
+do $$ begin
+  assert (select count(*) from ops_private.rules where subject = 'mcp-end-ended-copies' and active
+           and kind in ('job_late', 'job_stuck')) = 2, 'job not watched';
+end $$;
+do $$ begin
+  if pg_catalog.to_regclass('cron.job') is not null then
+    execute $q$select 1 from cron.job where jobname = 'mcp-end-ended-copies' and schedule = '* * * * *'
+                and btrim(command) = 'select mcp_private.end_ended_copies();'$q$;
+    if not found then raise exception 'job mcp-end-ended-copies not scheduled every minute'; end if;
+  end if;
 end $$;
 
 \echo 'PASS mcp_copy_end: ended copies and unredeemed keys go at once, open ones stay, owner only'

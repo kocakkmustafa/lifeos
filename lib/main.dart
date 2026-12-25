@@ -1,6 +1,6 @@
 import 'package:lifeos/core/localization/locale_preferences.dart';
 import 'package:lifeos/features/settings/appearance_preferences.dart';
-import 'package:lifeos/features/settings/domain/mcp_connect_service.dart';
+import 'package:lifeos/app/di/mcp_providers.dart';
 
 import 'dart:async';
 import 'dart:io' show Platform;
@@ -240,12 +240,7 @@ Future<void> main() async {
     StartupTracker.mark('T2: Composition root ready');
     container.read(privateDataErasureProvider);
     // L2-168: keys of external connections that ended leave the device.
-    unawaited(
-      container
-          .read(mcpConnectServiceProvider)
-          .dropEndedKeys()
-          .then<void>((_) {}, onError: (Object _) {}),
-    );
+    unawaited(dropEndedMcpKeysAtStart(container));
     // LIFE-155: sunucudaki rıza kaydı yerel karardan geride kaldıysa (geri
     // çekme gidemedi), o hesap oturum açınca eşitlenir. Bekleyen yoksa ağ
     // çağrısı yok.

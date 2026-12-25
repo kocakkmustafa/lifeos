@@ -20,8 +20,14 @@ create function mcp_private.end_ended_copies(out keys integer, out copies intege
 language plpgsql set search_path = '' as $$
 begin
   -- The same rows mcp_authorize closes for one account, now for all.
-  update mcp_private.tokens set revoked_at = coalesce(revoked_at, now()), wrapped_key = null
-   where wrapped_key is not null and (revoked_at is not null or expires_at <= now());
+  -- A row another statement holds (a code exchange, an approval, a deletion)
+  -- is passed over and taken at the next run: no lock order to cross.
+  with due as (
+    select token_id from mcp_private.tokens
+     where wrapped_key is not null and (revoked_at is not null or expires_at <= now())
+     for update skip locked)
+  update mcp_private.tokens t set revoked_at = coalesce(t.revoked_at, now()), wrapped_key = null
+    from due where t.token_id = due.token_id;
   get diagnostics keys = row_count;
   delete from mcp_private.snapshots s using mcp_private.tokens t
    where s.token_id = t.token_id and (t.revoked_at is not null or t.expires_at <= now());
@@ -31,7 +37,8 @@ revoke all on function mcp_private.end_ended_copies()
   from public, anon, authenticated, service_role;
 
 -- The same schedule pattern as 20261223120000: without pg_cron a notice only;
--- the copy is then still refused by mcp_resolve and taken by the hourly purge.
+-- the copy is then still refused by mcp_resolve, and goes with a revocation or
+-- the next approval of the account (the hourly purge needs pg_cron too).
 do $$
 begin
   if not exists (select 1 from pg_available_extensions where name = 'pg_cron') then
