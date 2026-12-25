@@ -315,12 +315,20 @@ class _SyncKeysAddPhoneScreenState extends State<SyncKeysAddPhoneScreen> {
         )
         ..add(const SizedBox(height: 12))
         ..add(
-          Text(
-            l.pairingCompareBody(
+          // Read out with the code digit by digit, not as one number.
+          Semantics(
+            label: l.pairingCompareBody(
               offer.requesterDeviceId,
-              offer.comparisonCode!,
+              _spoken(offer.comparisonCode!),
             ),
-            style: theme.textTheme.bodyLarge,
+            excludeSemantics: true,
+            child: Text(
+              l.pairingCompareBody(
+                offer.requesterDeviceId,
+                offer.comparisonCode!,
+              ),
+              style: theme.textTheme.bodyLarge,
+            ),
           ),
         )
         ..add(const SizedBox(height: 16))

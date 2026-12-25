@@ -424,10 +424,9 @@ void main() {
       ),
     );
     await tester.pump();
-    await _until(tester, find.text(l.syncKeysOwed));
+    await _until(tester, find.byType(SyncRecoveryCodeScreen));
     expect(account.roots.takeBacks, 1);
     expect(first.store.marker, 3);
-    expect(find.byKey(const ValueKey('sync-keys-started-over')), findsNothing);
   });
 
   testWidgets('a phone that cannot take the account back is told so', (
@@ -466,7 +465,7 @@ void main() {
     );
     await tester.tap(find.text(l.syncKeysRemoveOthersYes));
     await tester.pump();
-    await _until(tester, find.text(l.syncKeysOwed));
+    await _until(tester, find.byType(SyncRecoveryCodeScreen));
     expect(account.roots.claims.keys, containsAll([1, 2]));
     expect(first.marks.owed, 2);
   });
@@ -491,6 +490,21 @@ void main() {
     await _until(tester, find.text(l.syncKeysReady));
     expect(account.roots.claims.keys, containsAll([1, 2]));
     expect(account.wrappers.rows.last.keyVersion, 2);
+  });
+
+  testWidgets('a newer root without its code is asked for also on a phone '
+      'that lost its own mark (a reinstall)', (tester) async {
+    await tester.runAsync(() async {
+      await first.actions.writeCode(first.actions.makeCode()..confirmSeen());
+      await first.actions.removeOtherDevices();
+    });
+    first.marks.owed = null;
+    await tester.pumpWidget(
+      _app(const SyncKeysScreen(), actions: first.actions),
+    );
+    final l = _l(tester);
+    await _until(tester, find.byKey(const ValueKey('sync-keys-needs-code')));
+    expect(find.text(l.syncKeysReady), findsNothing);
   });
 
   testWidgets('an account without a password: its Apple sign-in is named', (

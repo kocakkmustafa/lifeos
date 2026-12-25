@@ -120,9 +120,10 @@ final class SyncKeysActions {
   Future<SyncKeysView> look() async {
     final newest = await gate.newestVersion(userId);
     var situation = SyncKeysSituation.noRootYet;
+    int? held;
     if (newest != null) {
       try {
-        await gate.root(userId);
+        held = (await gate.root(userId)).version;
         situation = SyncKeysSituation.holdsRoot;
       } on SyncRootNeedsPairing {
         situation = SyncKeysSituation.needsPairing;
@@ -138,9 +139,19 @@ final class SyncKeysActions {
       situation: situation,
       startedOverOn: startedOver,
       owedRoot: holds ? await codes.owedRoot(userId) : null,
-      hasCode: newest != null && await wrappers.readNewest(userId) != null,
+      // A code counts only when it opens the root this device writes under:
+      // a newer root made on another phone, or before a reinstall, whose
+      // code was never written asks for one here too.
+      hasCode: await _hasCodeFor(newest, held),
       signIn: signIn,
     );
+  }
+
+  Future<bool> _hasCodeFor(int? newest, int? held) async {
+    if (newest == null) return false;
+    final head = await wrappers.readNewest(userId);
+    if (head == null) return false;
+    return held == null || head.keyVersion >= held;
   }
 
   /// A new code; nothing is written yet.

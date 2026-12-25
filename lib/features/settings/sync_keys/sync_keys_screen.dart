@@ -65,13 +65,20 @@ class _SyncKeysScreenState extends ConsumerState<SyncKeysScreen> {
     return _view!;
   }
 
-  void _again() => setState(() => _view = null);
+  void _again() {
+    if (!mounted) return;
+    setState(() {
+      _view = null;
+      _problem = null;
+    });
+  }
 
-  Future<void> _run(
+  /// Runs [step]; true when it went through.
+  Future<bool> _run(
     Future<void> Function() step, {
     String? needsPairing,
   }) async {
-    if (_busy) return;
+    if (_busy) return false;
     final l = AppLocalizations.of(context)!;
     setState(() {
       _busy = true;
@@ -79,6 +86,7 @@ class _SyncKeysScreenState extends ConsumerState<SyncKeysScreen> {
     });
     try {
       await step();
+      return true;
     } catch (error) {
       if (mounted) {
         setState(
@@ -87,6 +95,7 @@ class _SyncKeysScreenState extends ConsumerState<SyncKeysScreen> {
               : syncKeysProblem(l, error),
         );
       }
+      return false;
     } finally {
       if (mounted) {
         setState(() {
@@ -97,24 +106,32 @@ class _SyncKeysScreenState extends ConsumerState<SyncKeysScreen> {
     }
   }
 
-  Future<void> _newCode(SyncKeysActions actions, {bool afterSeen = false}) {
+  bool _codeOpen = false;
+
+  Future<void> _newCode(
+    SyncKeysActions actions, {
+    bool afterSeen = false,
+  }) async {
+    // One code screen at a time: a second tap makes no second code.
+    if (_codeOpen) return;
+    _codeOpen = true;
     final code = actions.makeCode();
-    return Navigator.of(context)
-        .push<void>(
-          MaterialPageRoute(
-            builder: (context) => SyncRecoveryCodeScreen(
-              code: code,
-              afterSeen: afterSeen,
-              signInNote: syncKeysSignInWords(
-                AppLocalizations.of(context)!,
-                actions.signIn,
-              ),
-              write: afterSeen ? actions.writeCodeAfterSeen : actions.writeCode,
-              onDone: () => Navigator.of(context).pop(),
-            ),
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (context) => SyncRecoveryCodeScreen(
+          code: code,
+          afterSeen: afterSeen,
+          signInNote: syncKeysSignInWords(
+            AppLocalizations.of(context)!,
+            actions.signIn,
           ),
-        )
-        .then((_) => _again());
+          write: afterSeen ? actions.writeCodeAfterSeen : actions.writeCode,
+          onDone: () => Navigator.of(context).pop(),
+        ),
+      ),
+    );
+    _codeOpen = false;
+    _again();
   }
 
   Future<bool> _agree(String title, String body, String yes) async {
@@ -255,7 +272,9 @@ class _SyncKeysScreenState extends ConsumerState<SyncKeysScreen> {
             )) {
               return;
             }
-            await _run(actions.removeOtherDevices);
+            if (await _run(actions.removeOtherDevices) && mounted) {
+              await _newCode(actions);
+            }
           });
         }
       case SyncKeysSituation.needsPairing:
@@ -280,7 +299,13 @@ class _SyncKeysScreenState extends ConsumerState<SyncKeysScreen> {
             )) {
               return;
             }
-            await _run(actions.takeBack, needsPairing: l.syncKeysTakeBackNo);
+            if (await _run(
+                  actions.takeBack,
+                  needsPairing: l.syncKeysTakeBackNo,
+                ) &&
+                mounted) {
+              await _newCode(actions);
+            }
           });
         }
         button(
