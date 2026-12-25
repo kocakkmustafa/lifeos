@@ -22,6 +22,23 @@ const _productNonEn = [
   'it', 'ko', 'id', 'pl', 'hi',
 ];
 
+/// L2-194: `lifeText*` anahtarlarından hiçbir dilde çevrilmeyen tek grup:
+/// sayı kalıpları ve "Premium" planı adı (plan_name_copy_test.dart İngilizce
+/// kalmasını ister). Başka hiçbir `lifeText*` metni EN ile aynı kalamaz.
+const _sameInEveryLanguage = {
+  'lifeTextFinMonthRange',
+  'lifeTextFinMethod503020',
+  'lifeTextEduSubjectOf',
+  'lifeTextEduPremiumTag',
+  'lifeTextCatRangeDays', // "{d} d": es, pt ve id kısaltması EN ile aynı
+  'lifeTextFinPctLine', // "{pct}%"
+  // Aynı sözcük: de "Details", fr "Options", id "Target" ve "Transfer".
+  'lifeTextAssetsDetailInfo',
+  'lifeTextTrkMenu',
+  'lifeTextTrkTarget',
+  'lifeTextFinTypeTransfer',
+};
+
 /// Dokununca ham girdi olarak gönderilen Nehir örnekleri (tüm dillerde EN).
 const _parserInputExamples = {
   'nehirExample1',
@@ -211,6 +228,7 @@ void main() {
         // Girdi örnekleri: ayrıştırıcı yalnız tr/en tanır (bkz.
         // nehir_examples_parser_test.dart); diğer dillerde EN kalmalı.
         ..._parserInputExamples,
+        ..._sameInEveryLanguage,
       };
       for (final k in keys) {
         if (arbs[tag]![k] == en[k] && !allowed.contains(k)) {
