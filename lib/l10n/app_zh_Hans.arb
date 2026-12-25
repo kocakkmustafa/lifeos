@@ -7215,10 +7215,19 @@
   "srcImportReasonDate": "日期无法读取",
   "srcImportReasonMood": "未知心情",
   "srcImportReasonValue": "未知数值",
-  "srcImportReasonPeriod": "日期晚于今天",
+  "srcImportReasonPeriod": "日期超出可导入的范围",
   "srcImportReasonNoTarget": "没有可保存的位置（未选择例程或没有文字）",
   "srcImportReasonEarlierMood": "同一天较早的心情",
   "srcImportReasonNotMarked": "由应用填写，而不是你",
   "srcImportReasonMissed": "标记为未完成",
-  "srcImportReasonOther": "不是可读的格式"
+  "srcImportReasonOther": "不是可读的格式",
+  "srcImportReasonSameDay": "同一天的另一个标记",
+  "srcImportNotSaved": "未保存：{count}",
+  "@srcImportNotSaved": {"placeholders": {"count": {"type": "int"}}},
+  "srcImportSaveStopped": "保存因错误而停止。已保存的会保留；再次打开文件即可查看。",
+  "srcImportUndoStopped": "撤销因错误而停止。请重试。",
+  "srcImportUndoOtherOwner": "账户已更换。没有撤回任何内容。",
+  "srcImportNothingUndone": "没有可撤回的内容。",
+  "srcImportUndoOpen": "尚未撤回：{count}。请再次撤销。",
+  "@srcImportUndoOpen": {"placeholders": {"count": {"type": "int"}}}
 }

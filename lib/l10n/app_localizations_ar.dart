@@ -17722,7 +17722,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get srcImportReasonValue => 'القيمة غير معروفة';
 
   @override
-  String get srcImportReasonPeriod => 'التاريخ بعد اليوم';
+  String get srcImportReasonPeriod => 'تاريخ خارج النطاق الذي يمكن استيراده';
 
   @override
   String get srcImportReasonNoTarget =>
@@ -17739,4 +17739,30 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get srcImportReasonOther => 'ليس بصيغة مقروءة';
+
+  @override
+  String get srcImportReasonSameDay => 'علامة أخرى لليوم نفسه';
+
+  @override
+  String srcImportNotSaved(int count) {
+    return 'لم يُحفظ: $count';
+  }
+
+  @override
+  String get srcImportSaveStopped =>
+      'توقف الحفظ بسبب خطأ. ما حُفظ يبقى؛ افتح الملف مرة أخرى لتراه.';
+
+  @override
+  String get srcImportUndoStopped => 'توقف التراجع بسبب خطأ. حاول مرة أخرى.';
+
+  @override
+  String get srcImportUndoOtherOwner => 'تغيّر الحساب. لم يُسترجع شيء.';
+
+  @override
+  String get srcImportNothingUndone => 'لم يكن هناك ما يُسترجع.';
+
+  @override
+  String srcImportUndoOpen(int count) {
+    return 'لم يُسترجع بعد: $count. حاول التراجع مرة أخرى.';
+  }
 }

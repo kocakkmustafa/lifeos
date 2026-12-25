@@ -17223,7 +17223,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get srcImportReasonValue => '알 수 없는 값';
 
   @override
-  String get srcImportReasonPeriod => '오늘 이후 날짜';
+  String get srcImportReasonPeriod => '가져올 수 있는 범위 밖의 날짜';
 
   @override
   String get srcImportReasonNoTarget => '저장할 곳 없음(루틴을 고르지 않았거나 글이 없음)';
@@ -17239,4 +17239,30 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get srcImportReasonOther => '읽을 수 있는 형식이 아님';
+
+  @override
+  String get srcImportReasonSameDay => '같은 날의 다른 표시';
+
+  @override
+  String srcImportNotSaved(int count) {
+    return '저장되지 않음: $count';
+  }
+
+  @override
+  String get srcImportSaveStopped =>
+      '오류로 저장이 멈췄어요. 저장된 것은 남아 있어요. 파일을 다시 열면 볼 수 있어요.';
+
+  @override
+  String get srcImportUndoStopped => '오류로 실행 취소가 멈췄어요. 다시 시도해 주세요.';
+
+  @override
+  String get srcImportUndoOtherOwner => '계정이 바뀌었어요. 되돌린 것이 없어요.';
+
+  @override
+  String get srcImportNothingUndone => '되돌릴 것이 없었어요.';
+
+  @override
+  String srcImportUndoOpen(int count) {
+    return '아직 되돌리지 못함: $count. 다시 실행 취소해 주세요.';
+  }
 }

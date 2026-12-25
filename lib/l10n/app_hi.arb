@@ -7215,10 +7215,19 @@
   "srcImportReasonDate": "तारीख़ पढ़ी नहीं जा सकी",
   "srcImportReasonMood": "मूड पता नहीं",
   "srcImportReasonValue": "मान पता नहीं",
-  "srcImportReasonPeriod": "तारीख़ आज के बाद की",
+  "srcImportReasonPeriod": "तारीख़ आयात की जा सकने वाली सीमा से बाहर",
   "srcImportReasonNoTarget": "सहेजने की जगह नहीं (कोई दिनचर्या नहीं चुनी या कोई शब्द नहीं)",
   "srcImportReasonEarlierMood": "उसी दिन का पहले का मूड",
   "srcImportReasonNotMarked": "ऐप ने भरा, आपने नहीं",
   "srcImportReasonMissed": "छूटा हुआ चिह्नित",
-  "srcImportReasonOther": "पढ़ने योग्य रूप में नहीं"
+  "srcImportReasonOther": "पढ़ने योग्य रूप में नहीं",
+  "srcImportReasonSameDay": "उसी दिन का एक और निशान",
+  "srcImportNotSaved": "सहेजा नहीं गया: {count}",
+  "@srcImportNotSaved": {"placeholders": {"count": {"type": "int"}}},
+  "srcImportSaveStopped": "सहेजना एक त्रुटि से रुक गया। जो सहेजा गया वह रहेगा; देखने के लिए फ़ाइल फिर से खोलें।",
+  "srcImportUndoStopped": "पूर्ववत करना एक त्रुटि से रुक गया। फिर से कोशिश करें।",
+  "srcImportUndoOtherOwner": "खाता बदल गया। कुछ भी वापस नहीं लिया गया।",
+  "srcImportNothingUndone": "वापस लेने के लिए कुछ नहीं था।",
+  "srcImportUndoOpen": "अभी वापस नहीं लिया गया: {count}। फिर से पूर्ववत करें।",
+  "@srcImportUndoOpen": {"placeholders": {"count": {"type": "int"}}}
 }

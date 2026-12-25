@@ -17853,7 +17853,8 @@ class AppLocalizationsPl extends AppLocalizations {
   String get srcImportReasonValue => 'nieznana wartość';
 
   @override
-  String get srcImportReasonPeriod => 'data po dzisiejszym dniu';
+  String get srcImportReasonPeriod =>
+      'data poza zakresem, który można zaimportować';
 
   @override
   String get srcImportReasonNoTarget =>
@@ -17872,4 +17873,31 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get srcImportReasonOther => 'nie w czytelnej formie';
+
+  @override
+  String get srcImportReasonSameDay => 'inne oznaczenie tego samego dnia';
+
+  @override
+  String srcImportNotSaved(int count) {
+    return 'Nie zapisano: $count';
+  }
+
+  @override
+  String get srcImportSaveStopped =>
+      'Zapisywanie przerwał błąd. Zapisane zostaje; otwórz plik ponownie, aby to zobaczyć.';
+
+  @override
+  String get srcImportUndoStopped => 'Cofanie przerwał błąd. Spróbuj ponownie.';
+
+  @override
+  String get srcImportUndoOtherOwner =>
+      'Konto się zmieniło. Nic nie zostało cofnięte.';
+
+  @override
+  String get srcImportNothingUndone => 'Nie było nic do cofnięcia.';
+
+  @override
+  String srcImportUndoOpen(int count) {
+    return 'Jeszcze nie cofnięto: $count. Spróbuj cofnąć ponownie.';
+  }
 }

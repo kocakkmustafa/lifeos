@@ -17687,7 +17687,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get srcImportReasonValue => 'value not known';
 
   @override
-  String get srcImportReasonPeriod => 'date after today';
+  String get srcImportReasonPeriod =>
+      'date outside the range that can be imported';
 
   @override
   String get srcImportReasonNoTarget =>
@@ -17704,4 +17705,31 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get srcImportReasonOther => 'not in a readable form';
+
+  @override
+  String get srcImportReasonSameDay => 'another mark of the same day';
+
+  @override
+  String srcImportNotSaved(int count) {
+    return 'Not saved: $count';
+  }
+
+  @override
+  String get srcImportSaveStopped =>
+      'Saving stopped with an error. What was saved stays; open the file again to see it.';
+
+  @override
+  String get srcImportUndoStopped => 'Undo stopped with an error. Try again.';
+
+  @override
+  String get srcImportUndoOtherOwner =>
+      'The account changed. Nothing was taken back.';
+
+  @override
+  String get srcImportNothingUndone => 'There was nothing to take back.';
+
+  @override
+  String srcImportUndoOpen(int count) {
+    return 'Not taken back yet: $count. Try undo again.';
+  }
 }

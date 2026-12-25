@@ -17917,7 +17917,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get srcImportReasonValue => 'valeur inconnue';
 
   @override
-  String get srcImportReasonPeriod => 'date postérieure à aujourd\'hui';
+  String get srcImportReasonPeriod => 'date hors de la période importable';
 
   @override
   String get srcImportReasonNoTarget =>
@@ -17934,4 +17934,32 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get srcImportReasonOther => 'pas sous une forme lisible';
+
+  @override
+  String get srcImportReasonSameDay => 'une autre marque du même jour';
+
+  @override
+  String srcImportNotSaved(int count) {
+    return 'Non enregistrés : $count';
+  }
+
+  @override
+  String get srcImportSaveStopped =>
+      'L\'enregistrement s\'est arrêté sur une erreur. Ce qui est enregistré reste ; rouvre le fichier pour le voir.';
+
+  @override
+  String get srcImportUndoStopped =>
+      'L\'annulation s\'est arrêtée sur une erreur. Réessaie.';
+
+  @override
+  String get srcImportUndoOtherOwner =>
+      'Le compte a changé. Rien n\'a été retiré.';
+
+  @override
+  String get srcImportNothingUndone => 'Il n\'y avait rien à retirer.';
+
+  @override
+  String srcImportUndoOpen(int count) {
+    return 'Pas encore retirés : $count. Réessaie d\'annuler.';
+  }
 }

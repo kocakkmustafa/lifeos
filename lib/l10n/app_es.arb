@@ -7215,10 +7215,19 @@
   "srcImportReasonDate": "fecha ilegible",
   "srcImportReasonMood": "estado de ánimo desconocido",
   "srcImportReasonValue": "valor desconocido",
-  "srcImportReasonPeriod": "fecha posterior a hoy",
+  "srcImportReasonPeriod": "fecha fuera del rango que se puede importar",
   "srcImportReasonNoTarget": "no hay dónde guardarlo (sin rutina elegida o sin texto)",
   "srcImportReasonEarlierMood": "un estado de ánimo anterior del mismo día",
   "srcImportReasonNotMarked": "lo completó la app, no tú",
   "srcImportReasonMissed": "marcado como no cumplido",
-  "srcImportReasonOther": "no está en una forma legible"
+  "srcImportReasonOther": "no está en una forma legible",
+  "srcImportReasonSameDay": "otra marca del mismo día",
+  "srcImportNotSaved": "Sin guardar: {count}",
+  "@srcImportNotSaved": {"placeholders": {"count": {"type": "int"}}},
+  "srcImportSaveStopped": "El guardado se detuvo por un error. Lo guardado se queda; abre el archivo otra vez para verlo.",
+  "srcImportUndoStopped": "Deshacer se detuvo por un error. Inténtalo de nuevo.",
+  "srcImportUndoOtherOwner": "La cuenta cambió. No se quitó nada.",
+  "srcImportNothingUndone": "No había nada que quitar.",
+  "srcImportUndoOpen": "Aún sin quitar: {count}. Intenta deshacer de nuevo.",
+  "@srcImportUndoOpen": {"placeholders": {"count": {"type": "int"}}}
 }

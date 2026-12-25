@@ -17738,7 +17738,8 @@ class AppLocalizationsHi extends AppLocalizations {
   String get srcImportReasonValue => 'मान पता नहीं';
 
   @override
-  String get srcImportReasonPeriod => 'तारीख़ आज के बाद की';
+  String get srcImportReasonPeriod =>
+      'तारीख़ आयात की जा सकने वाली सीमा से बाहर';
 
   @override
   String get srcImportReasonNoTarget =>
@@ -17755,4 +17756,32 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get srcImportReasonOther => 'पढ़ने योग्य रूप में नहीं';
+
+  @override
+  String get srcImportReasonSameDay => 'उसी दिन का एक और निशान';
+
+  @override
+  String srcImportNotSaved(int count) {
+    return 'सहेजा नहीं गया: $count';
+  }
+
+  @override
+  String get srcImportSaveStopped =>
+      'सहेजना एक त्रुटि से रुक गया। जो सहेजा गया वह रहेगा; देखने के लिए फ़ाइल फिर से खोलें।';
+
+  @override
+  String get srcImportUndoStopped =>
+      'पूर्ववत करना एक त्रुटि से रुक गया। फिर से कोशिश करें।';
+
+  @override
+  String get srcImportUndoOtherOwner =>
+      'खाता बदल गया। कुछ भी वापस नहीं लिया गया।';
+
+  @override
+  String get srcImportNothingUndone => 'वापस लेने के लिए कुछ नहीं था।';
+
+  @override
+  String srcImportUndoOpen(int count) {
+    return 'अभी वापस नहीं लिया गया: $count। फिर से पूर्ववत करें।';
+  }
 }

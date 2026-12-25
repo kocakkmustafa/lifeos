@@ -17849,7 +17849,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get srcImportReasonValue => 'valor desconocido';
 
   @override
-  String get srcImportReasonPeriod => 'fecha posterior a hoy';
+  String get srcImportReasonPeriod =>
+      'fecha fuera del rango que se puede importar';
 
   @override
   String get srcImportReasonNoTarget =>
@@ -17867,6 +17868,33 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get srcImportReasonOther => 'no está en una forma legible';
+
+  @override
+  String get srcImportReasonSameDay => 'otra marca del mismo día';
+
+  @override
+  String srcImportNotSaved(int count) {
+    return 'Sin guardar: $count';
+  }
+
+  @override
+  String get srcImportSaveStopped =>
+      'El guardado se detuvo por un error. Lo guardado se queda; abre el archivo otra vez para verlo.';
+
+  @override
+  String get srcImportUndoStopped =>
+      'Deshacer se detuvo por un error. Inténtalo de nuevo.';
+
+  @override
+  String get srcImportUndoOtherOwner => 'La cuenta cambió. No se quitó nada.';
+
+  @override
+  String get srcImportNothingUndone => 'No había nada que quitar.';
+
+  @override
+  String srcImportUndoOpen(int count) {
+    return 'Aún sin quitar: $count. Intenta deshacer de nuevo.';
+  }
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
@@ -35714,7 +35742,8 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   String get srcImportReasonValue => 'valor desconocido';
 
   @override
-  String get srcImportReasonPeriod => 'fecha posterior a hoy';
+  String get srcImportReasonPeriod =>
+      'fecha fuera del rango que se puede importar';
 
   @override
   String get srcImportReasonNoTarget =>
@@ -35732,4 +35761,31 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get srcImportReasonOther => 'no está en una forma legible';
+
+  @override
+  String get srcImportReasonSameDay => 'otra marca del mismo día';
+
+  @override
+  String srcImportNotSaved(int count) {
+    return 'Sin guardar: $count';
+  }
+
+  @override
+  String get srcImportSaveStopped =>
+      'El guardado se detuvo por un error. Lo guardado se queda; abre el archivo otra vez para verlo.';
+
+  @override
+  String get srcImportUndoStopped =>
+      'Deshacer se detuvo por un error. Inténtalo de nuevo.';
+
+  @override
+  String get srcImportUndoOtherOwner => 'La cuenta cambió. No se quitó nada.';
+
+  @override
+  String get srcImportNothingUndone => 'No había nada que quitar.';
+
+  @override
+  String srcImportUndoOpen(int count) {
+    return 'Aún sin quitar: $count. Intenta deshacer de nuevo.';
+  }
 }

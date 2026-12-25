@@ -7215,10 +7215,19 @@
   "srcImportReasonDate": "date illisible",
   "srcImportReasonMood": "humeur inconnue",
   "srcImportReasonValue": "valeur inconnue",
-  "srcImportReasonPeriod": "date postérieure à aujourd'hui",
+  "srcImportReasonPeriod": "date hors de la période importable",
   "srcImportReasonNoTarget": "aucun endroit où l'enregistrer (pas de routine choisie, ou pas de texte)",
   "srcImportReasonEarlierMood": "une humeur antérieure du même jour",
   "srcImportReasonNotMarked": "rempli par l'app, pas par toi",
   "srcImportReasonMissed": "marqué comme manqué",
-  "srcImportReasonOther": "pas sous une forme lisible"
+  "srcImportReasonOther": "pas sous une forme lisible",
+  "srcImportReasonSameDay": "une autre marque du même jour",
+  "srcImportNotSaved": "Non enregistrés : {count}",
+  "@srcImportNotSaved": {"placeholders": {"count": {"type": "int"}}},
+  "srcImportSaveStopped": "L'enregistrement s'est arrêté sur une erreur. Ce qui est enregistré reste ; rouvre le fichier pour le voir.",
+  "srcImportUndoStopped": "L'annulation s'est arrêtée sur une erreur. Réessaie.",
+  "srcImportUndoOtherOwner": "Le compte a changé. Rien n'a été retiré.",
+  "srcImportNothingUndone": "Il n'y avait rien à retirer.",
+  "srcImportUndoOpen": "Pas encore retirés : {count}. Réessaie d'annuler.",
+  "@srcImportUndoOpen": {"placeholders": {"count": {"type": "int"}}}
 }

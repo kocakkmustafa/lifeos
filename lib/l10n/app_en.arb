@@ -9244,10 +9244,19 @@
   "srcImportReasonDate": "date not readable",
   "srcImportReasonMood": "mood not known",
   "srcImportReasonValue": "value not known",
-  "srcImportReasonPeriod": "date after today",
+  "srcImportReasonPeriod": "date outside the range that can be imported",
   "srcImportReasonNoTarget": "nowhere to save it (no routine chosen, or no words)",
   "srcImportReasonEarlierMood": "an earlier mood of the same day",
   "srcImportReasonNotMarked": "filled in by the app, not by you",
   "srcImportReasonMissed": "marked as missed",
-  "srcImportReasonOther": "not in a readable form"
+  "srcImportReasonOther": "not in a readable form",
+  "srcImportReasonSameDay": "another mark of the same day",
+  "srcImportNotSaved": "Not saved: {count}",
+  "@srcImportNotSaved": {"placeholders": {"count": {"type": "int"}}},
+  "srcImportSaveStopped": "Saving stopped with an error. What was saved stays; open the file again to see it.",
+  "srcImportUndoStopped": "Undo stopped with an error. Try again.",
+  "srcImportUndoOtherOwner": "The account changed. Nothing was taken back.",
+  "srcImportNothingUndone": "There was nothing to take back.",
+  "srcImportUndoOpen": "Not taken back yet: {count}. Try undo again.",
+  "@srcImportUndoOpen": {"placeholders": {"count": {"type": "int"}}}
 }

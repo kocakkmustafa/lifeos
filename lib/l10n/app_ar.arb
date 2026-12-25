@@ -7215,10 +7215,19 @@
   "srcImportReasonDate": "التاريخ غير مقروء",
   "srcImportReasonMood": "المزاج غير معروف",
   "srcImportReasonValue": "القيمة غير معروفة",
-  "srcImportReasonPeriod": "التاريخ بعد اليوم",
+  "srcImportReasonPeriod": "تاريخ خارج النطاق الذي يمكن استيراده",
   "srcImportReasonNoTarget": "لا مكان لحفظه (لم يُختر روتين أو لا نص)",
   "srcImportReasonEarlierMood": "مزاج سابق في اليوم نفسه",
   "srcImportReasonNotMarked": "ملأه التطبيق وليس أنت",
   "srcImportReasonMissed": "مُعلَّم كفائت",
-  "srcImportReasonOther": "ليس بصيغة مقروءة"
+  "srcImportReasonOther": "ليس بصيغة مقروءة",
+  "srcImportReasonSameDay": "علامة أخرى لليوم نفسه",
+  "srcImportNotSaved": "لم يُحفظ: {count}",
+  "@srcImportNotSaved": {"placeholders": {"count": {"type": "int"}}},
+  "srcImportSaveStopped": "توقف الحفظ بسبب خطأ. ما حُفظ يبقى؛ افتح الملف مرة أخرى لتراه.",
+  "srcImportUndoStopped": "توقف التراجع بسبب خطأ. حاول مرة أخرى.",
+  "srcImportUndoOtherOwner": "تغيّر الحساب. لم يُسترجع شيء.",
+  "srcImportNothingUndone": "لم يكن هناك ما يُسترجع.",
+  "srcImportUndoOpen": "لم يُسترجع بعد: {count}. حاول التراجع مرة أخرى.",
+  "@srcImportUndoOpen": {"placeholders": {"count": {"type": "int"}}}
 }

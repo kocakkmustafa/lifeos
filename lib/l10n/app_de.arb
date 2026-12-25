@@ -7215,10 +7215,19 @@
   "srcImportReasonDate": "Datum nicht lesbar",
   "srcImportReasonMood": "Stimmung unbekannt",
   "srcImportReasonValue": "Wert unbekannt",
-  "srcImportReasonPeriod": "Datum nach heute",
+  "srcImportReasonPeriod": "Datum außerhalb des importierbaren Bereichs",
   "srcImportReasonNoTarget": "kein Ort zum Speichern (keine Routine gewählt oder kein Text)",
   "srcImportReasonEarlierMood": "eine frühere Stimmung desselben Tages",
   "srcImportReasonNotMarked": "von der App ausgefüllt, nicht von dir",
   "srcImportReasonMissed": "als verpasst markiert",
-  "srcImportReasonOther": "nicht in lesbarer Form"
+  "srcImportReasonOther": "nicht in lesbarer Form",
+  "srcImportReasonSameDay": "eine weitere Markierung desselben Tages",
+  "srcImportNotSaved": "Nicht gespeichert: {count}",
+  "@srcImportNotSaved": {"placeholders": {"count": {"type": "int"}}},
+  "srcImportSaveStopped": "Das Speichern wurde durch einen Fehler beendet. Gespeichertes bleibt; öffne die Datei erneut, um es zu sehen.",
+  "srcImportUndoStopped": "Das Rückgängigmachen wurde durch einen Fehler beendet. Versuche es erneut.",
+  "srcImportUndoOtherOwner": "Das Konto hat gewechselt. Nichts wurde zurückgenommen.",
+  "srcImportNothingUndone": "Es gab nichts zurückzunehmen.",
+  "srcImportUndoOpen": "Noch nicht zurückgenommen: {count}. Versuche es erneut.",
+  "@srcImportUndoOpen": {"placeholders": {"count": {"type": "int"}}}
 }

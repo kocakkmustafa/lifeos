@@ -17156,7 +17156,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get srcImportReasonValue => '不明な値';
 
   @override
-  String get srcImportReasonPeriod => '今日より後の日付';
+  String get srcImportReasonPeriod => '取り込める範囲外の日付';
 
   @override
   String get srcImportReasonNoTarget => '保存先がない（ルーティン未選択、または文章なし）';
@@ -17172,4 +17172,30 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get srcImportReasonOther => '読める形式ではない';
+
+  @override
+  String get srcImportReasonSameDay => '同じ日のもう一つの記録';
+
+  @override
+  String srcImportNotSaved(int count) {
+    return '保存されなかった件数: $count';
+  }
+
+  @override
+  String get srcImportSaveStopped =>
+      'エラーで保存が止まりました。保存済みのものは残ります。ファイルをもう一度開くと確認できます。';
+
+  @override
+  String get srcImportUndoStopped => 'エラーで取り消しが止まりました。もう一度お試しください。';
+
+  @override
+  String get srcImportUndoOtherOwner => 'アカウントが変わりました。何も取り消されていません。';
+
+  @override
+  String get srcImportNothingUndone => '取り消すものはありませんでした。';
+
+  @override
+  String srcImportUndoOpen(int count) {
+    return 'まだ取り消されていない件数: $count。もう一度取り消してください。';
+  }
 }

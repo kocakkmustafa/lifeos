@@ -30858,7 +30858,7 @@ abstract class AppLocalizations {
   /// No description provided for @srcImportReasonPeriod.
   ///
   /// In en, this message translates to:
-  /// **'date after today'**
+  /// **'date outside the range that can be imported'**
   String get srcImportReasonPeriod;
 
   /// No description provided for @srcImportReasonNoTarget.
@@ -30890,6 +30890,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'not in a readable form'**
   String get srcImportReasonOther;
+
+  /// No description provided for @srcImportReasonSameDay.
+  ///
+  /// In en, this message translates to:
+  /// **'another mark of the same day'**
+  String get srcImportReasonSameDay;
+
+  /// No description provided for @srcImportNotSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Not saved: {count}'**
+  String srcImportNotSaved(int count);
+
+  /// No description provided for @srcImportSaveStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving stopped with an error. What was saved stays; open the file again to see it.'**
+  String get srcImportSaveStopped;
+
+  /// No description provided for @srcImportUndoStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo stopped with an error. Try again.'**
+  String get srcImportUndoStopped;
+
+  /// No description provided for @srcImportUndoOtherOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'The account changed. Nothing was taken back.'**
+  String get srcImportUndoOtherOwner;
+
+  /// No description provided for @srcImportNothingUndone.
+  ///
+  /// In en, this message translates to:
+  /// **'There was nothing to take back.'**
+  String get srcImportNothingUndone;
+
+  /// No description provided for @srcImportUndoOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Not taken back yet: {count}. Try undo again.'**
+  String srcImportUndoOpen(int count);
 }
 
 class _AppLocalizationsDelegate

@@ -7083,10 +7083,19 @@
   "srcImportReasonDate": "tarih okunamadı",
   "srcImportReasonMood": "ruh hâli bilinmiyor",
   "srcImportReasonValue": "değer bilinmiyor",
-  "srcImportReasonPeriod": "tarih bugünden sonra",
+  "srcImportReasonPeriod": "tarih getirilebilecek aralığın dışında",
   "srcImportReasonNoTarget": "kaydedilecek yer yok (rutin seçilmedi ya da yazı yok)",
   "srcImportReasonEarlierMood": "aynı günün daha önceki ruh hâli",
   "srcImportReasonNotMarked": "uygulama doldurmuş, sen değil",
   "srcImportReasonMissed": "yapılmadı diye işaretli",
-  "srcImportReasonOther": "okunabilir biçimde değil"
+  "srcImportReasonOther": "okunabilir biçimde değil",
+  "srcImportReasonSameDay": "aynı günün başka bir işareti",
+  "srcImportNotSaved": "Kaydedilmedi: {count}",
+  "@srcImportNotSaved": {"placeholders": {"count": {"type": "int"}}},
+  "srcImportSaveStopped": "Kaydetme bir hatayla durdu. Kaydedilenler kalır; görmek için dosyayı yeniden aç.",
+  "srcImportUndoStopped": "Geri alma bir hatayla durdu. Yeniden dene.",
+  "srcImportUndoOtherOwner": "Hesap değişti. Hiçbir şey geri alınmadı.",
+  "srcImportNothingUndone": "Geri alınacak bir şey yoktu.",
+  "srcImportUndoOpen": "Henüz geri alınmadı: {count}. Geri almayı yeniden dene.",
+  "@srcImportUndoOpen": {"placeholders": {"count": {"type": "int"}}}
 }

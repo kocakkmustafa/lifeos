@@ -17636,7 +17636,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get srcImportReasonValue => 'değer bilinmiyor';
 
   @override
-  String get srcImportReasonPeriod => 'tarih bugünden sonra';
+  String get srcImportReasonPeriod => 'tarih getirilebilecek aralığın dışında';
 
   @override
   String get srcImportReasonNoTarget =>
@@ -17653,4 +17653,32 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get srcImportReasonOther => 'okunabilir biçimde değil';
+
+  @override
+  String get srcImportReasonSameDay => 'aynı günün başka bir işareti';
+
+  @override
+  String srcImportNotSaved(int count) {
+    return 'Kaydedilmedi: $count';
+  }
+
+  @override
+  String get srcImportSaveStopped =>
+      'Kaydetme bir hatayla durdu. Kaydedilenler kalır; görmek için dosyayı yeniden aç.';
+
+  @override
+  String get srcImportUndoStopped =>
+      'Geri alma bir hatayla durdu. Yeniden dene.';
+
+  @override
+  String get srcImportUndoOtherOwner =>
+      'Hesap değişti. Hiçbir şey geri alınmadı.';
+
+  @override
+  String get srcImportNothingUndone => 'Geri alınacak bir şey yoktu.';
+
+  @override
+  String srcImportUndoOpen(int count) {
+    return 'Henüz geri alınmadı: $count. Geri almayı yeniden dene.';
+  }
 }

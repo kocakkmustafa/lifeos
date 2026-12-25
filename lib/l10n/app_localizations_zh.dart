@@ -16960,7 +16960,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get srcImportReasonValue => '未知数值';
 
   @override
-  String get srcImportReasonPeriod => '日期晚于今天';
+  String get srcImportReasonPeriod => '日期超出可导入的范围';
 
   @override
   String get srcImportReasonNoTarget => '没有可保存的位置（未选择例程或没有文字）';
@@ -16976,6 +16976,31 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get srcImportReasonOther => '不是可读的格式';
+
+  @override
+  String get srcImportReasonSameDay => '同一天的另一个标记';
+
+  @override
+  String srcImportNotSaved(int count) {
+    return '未保存：$count';
+  }
+
+  @override
+  String get srcImportSaveStopped => '保存因错误而停止。已保存的会保留；再次打开文件即可查看。';
+
+  @override
+  String get srcImportUndoStopped => '撤销因错误而停止。请重试。';
+
+  @override
+  String get srcImportUndoOtherOwner => '账户已更换。没有撤回任何内容。';
+
+  @override
+  String get srcImportNothingUndone => '没有可撤回的内容。';
+
+  @override
+  String srcImportUndoOpen(int count) {
+    return '尚未撤回：$count。请再次撤销。';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -33934,7 +33959,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get srcImportReasonValue => '未知数值';
 
   @override
-  String get srcImportReasonPeriod => '日期晚于今天';
+  String get srcImportReasonPeriod => '日期超出可导入的范围';
 
   @override
   String get srcImportReasonNoTarget => '没有可保存的位置（未选择例程或没有文字）';
@@ -33950,4 +33975,29 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get srcImportReasonOther => '不是可读的格式';
+
+  @override
+  String get srcImportReasonSameDay => '同一天的另一个标记';
+
+  @override
+  String srcImportNotSaved(int count) {
+    return '未保存：$count';
+  }
+
+  @override
+  String get srcImportSaveStopped => '保存因错误而停止。已保存的会保留；再次打开文件即可查看。';
+
+  @override
+  String get srcImportUndoStopped => '撤销因错误而停止。请重试。';
+
+  @override
+  String get srcImportUndoOtherOwner => '账户已更换。没有撤回任何内容。';
+
+  @override
+  String get srcImportNothingUndone => '没有可撤回的内容。';
+
+  @override
+  String srcImportUndoOpen(int count) {
+    return '尚未撤回：$count。请再次撤销。';
+  }
 }

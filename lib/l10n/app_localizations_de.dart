@@ -17856,7 +17856,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get srcImportReasonValue => 'Wert unbekannt';
 
   @override
-  String get srcImportReasonPeriod => 'Datum nach heute';
+  String get srcImportReasonPeriod =>
+      'Datum außerhalb des importierbaren Bereichs';
 
   @override
   String get srcImportReasonNoTarget =>
@@ -17875,4 +17876,33 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get srcImportReasonOther => 'nicht in lesbarer Form';
+
+  @override
+  String get srcImportReasonSameDay =>
+      'eine weitere Markierung desselben Tages';
+
+  @override
+  String srcImportNotSaved(int count) {
+    return 'Nicht gespeichert: $count';
+  }
+
+  @override
+  String get srcImportSaveStopped =>
+      'Das Speichern wurde durch einen Fehler beendet. Gespeichertes bleibt; öffne die Datei erneut, um es zu sehen.';
+
+  @override
+  String get srcImportUndoStopped =>
+      'Das Rückgängigmachen wurde durch einen Fehler beendet. Versuche es erneut.';
+
+  @override
+  String get srcImportUndoOtherOwner =>
+      'Das Konto hat gewechselt. Nichts wurde zurückgenommen.';
+
+  @override
+  String get srcImportNothingUndone => 'Es gab nichts zurückzunehmen.';
+
+  @override
+  String srcImportUndoOpen(int count) {
+    return 'Noch nicht zurückgenommen: $count. Versuche es erneut.';
+  }
 }

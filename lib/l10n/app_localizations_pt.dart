@@ -17821,7 +17821,8 @@ class AppLocalizationsPt extends AppLocalizations {
   String get srcImportReasonValue => 'valor desconhecido';
 
   @override
-  String get srcImportReasonPeriod => 'data depois de hoje';
+  String get srcImportReasonPeriod =>
+      'data fora do intervalo que pode ser importado';
 
   @override
   String get srcImportReasonNoTarget =>
@@ -17838,6 +17839,33 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get srcImportReasonOther => 'não está em formato legível';
+
+  @override
+  String get srcImportReasonSameDay => 'outra marcação do mesmo dia';
+
+  @override
+  String srcImportNotSaved(int count) {
+    return 'Não salvos: $count';
+  }
+
+  @override
+  String get srcImportSaveStopped =>
+      'O salvamento parou com um erro. O que foi salvo fica; abra o arquivo de novo para ver.';
+
+  @override
+  String get srcImportUndoStopped =>
+      'Desfazer parou com um erro. Tente de novo.';
+
+  @override
+  String get srcImportUndoOtherOwner => 'A conta mudou. Nada foi retirado.';
+
+  @override
+  String get srcImportNothingUndone => 'Não havia nada para retirar.';
+
+  @override
+  String srcImportUndoOpen(int count) {
+    return 'Ainda não retirados: $count. Tente desfazer de novo.';
+  }
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -35657,7 +35685,8 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get srcImportReasonValue => 'valor desconhecido';
 
   @override
-  String get srcImportReasonPeriod => 'data depois de hoje';
+  String get srcImportReasonPeriod =>
+      'data fora do intervalo que pode ser importado';
 
   @override
   String get srcImportReasonNoTarget =>
@@ -35674,4 +35703,31 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get srcImportReasonOther => 'não está em formato legível';
+
+  @override
+  String get srcImportReasonSameDay => 'outra marcação do mesmo dia';
+
+  @override
+  String srcImportNotSaved(int count) {
+    return 'Não salvos: $count';
+  }
+
+  @override
+  String get srcImportSaveStopped =>
+      'O salvamento parou com um erro. O que foi salvo fica; abra o arquivo de novo para ver.';
+
+  @override
+  String get srcImportUndoStopped =>
+      'Desfazer parou com um erro. Tente de novo.';
+
+  @override
+  String get srcImportUndoOtherOwner => 'A conta mudou. Nada foi retirado.';
+
+  @override
+  String get srcImportNothingUndone => 'Não havia nada para retirar.';
+
+  @override
+  String srcImportUndoOpen(int count) {
+    return 'Ainda não retirados: $count. Tente desfazer de novo.';
+  }
 }

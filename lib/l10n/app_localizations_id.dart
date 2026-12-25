@@ -17765,7 +17765,8 @@ class AppLocalizationsId extends AppLocalizations {
   String get srcImportReasonValue => 'nilai tidak dikenal';
 
   @override
-  String get srcImportReasonPeriod => 'tanggal setelah hari ini';
+  String get srcImportReasonPeriod =>
+      'tanggal di luar rentang yang bisa diimpor';
 
   @override
   String get srcImportReasonNoTarget =>
@@ -17783,4 +17784,32 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get srcImportReasonOther => 'tidak dalam bentuk yang terbaca';
+
+  @override
+  String get srcImportReasonSameDay => 'tanda lain di hari yang sama';
+
+  @override
+  String srcImportNotSaved(int count) {
+    return 'Tidak disimpan: $count';
+  }
+
+  @override
+  String get srcImportSaveStopped =>
+      'Penyimpanan berhenti karena kesalahan. Yang sudah tersimpan tetap ada; buka file lagi untuk melihatnya.';
+
+  @override
+  String get srcImportUndoStopped =>
+      'Pembatalan berhenti karena kesalahan. Coba lagi.';
+
+  @override
+  String get srcImportUndoOtherOwner =>
+      'Akun berganti. Tidak ada yang ditarik kembali.';
+
+  @override
+  String get srcImportNothingUndone => 'Tidak ada yang perlu ditarik kembali.';
+
+  @override
+  String srcImportUndoOpen(int count) {
+    return 'Belum ditarik kembali: $count. Coba batalkan lagi.';
+  }
 }

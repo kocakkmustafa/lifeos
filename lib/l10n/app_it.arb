@@ -7215,10 +7215,19 @@
   "srcImportReasonDate": "data illeggibile",
   "srcImportReasonMood": "umore sconosciuto",
   "srcImportReasonValue": "valore sconosciuto",
-  "srcImportReasonPeriod": "data successiva a oggi",
+  "srcImportReasonPeriod": "data fuori dall'intervallo importabile",
   "srcImportReasonNoTarget": "nessun posto dove salvarlo (nessuna routine scelta o nessun testo)",
   "srcImportReasonEarlierMood": "un umore precedente dello stesso giorno",
   "srcImportReasonNotMarked": "compilato dall'app, non da te",
   "srcImportReasonMissed": "segnato come mancato",
-  "srcImportReasonOther": "non in una forma leggibile"
+  "srcImportReasonOther": "non in una forma leggibile",
+  "srcImportReasonSameDay": "un altro segno dello stesso giorno",
+  "srcImportNotSaved": "Non salvati: {count}",
+  "@srcImportNotSaved": {"placeholders": {"count": {"type": "int"}}},
+  "srcImportSaveStopped": "Il salvataggio si è fermato per un errore. Ciò che è salvato resta; riapri il file per vederlo.",
+  "srcImportUndoStopped": "L'annullamento si è fermato per un errore. Riprova.",
+  "srcImportUndoOtherOwner": "L'account è cambiato. Non è stato ritirato nulla.",
+  "srcImportNothingUndone": "Non c'era nulla da ritirare.",
+  "srcImportUndoOpen": "Non ancora ritirati: {count}. Riprova ad annullare.",
+  "@srcImportUndoOpen": {"placeholders": {"count": {"type": "int"}}}
 }

@@ -7215,10 +7215,19 @@
   "srcImportReasonDate": "tanggal tidak terbaca",
   "srcImportReasonMood": "suasana hati tidak dikenal",
   "srcImportReasonValue": "nilai tidak dikenal",
-  "srcImportReasonPeriod": "tanggal setelah hari ini",
+  "srcImportReasonPeriod": "tanggal di luar rentang yang bisa diimpor",
   "srcImportReasonNoTarget": "tidak ada tempat menyimpannya (rutinitas tidak dipilih, atau tanpa teks)",
   "srcImportReasonEarlierMood": "suasana hati sebelumnya di hari yang sama",
   "srcImportReasonNotMarked": "diisi oleh aplikasi, bukan olehmu",
   "srcImportReasonMissed": "ditandai terlewat",
-  "srcImportReasonOther": "tidak dalam bentuk yang terbaca"
+  "srcImportReasonOther": "tidak dalam bentuk yang terbaca",
+  "srcImportReasonSameDay": "tanda lain di hari yang sama",
+  "srcImportNotSaved": "Tidak disimpan: {count}",
+  "@srcImportNotSaved": {"placeholders": {"count": {"type": "int"}}},
+  "srcImportSaveStopped": "Penyimpanan berhenti karena kesalahan. Yang sudah tersimpan tetap ada; buka file lagi untuk melihatnya.",
+  "srcImportUndoStopped": "Pembatalan berhenti karena kesalahan. Coba lagi.",
+  "srcImportUndoOtherOwner": "Akun berganti. Tidak ada yang ditarik kembali.",
+  "srcImportNothingUndone": "Tidak ada yang perlu ditarik kembali.",
+  "srcImportUndoOpen": "Belum ditarik kembali: {count}. Coba batalkan lagi.",
+  "@srcImportUndoOpen": {"placeholders": {"count": {"type": "int"}}}
 }

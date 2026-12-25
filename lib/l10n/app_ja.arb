@@ -7215,10 +7215,19 @@
   "srcImportReasonDate": "日付が読めない",
   "srcImportReasonMood": "不明な気分",
   "srcImportReasonValue": "不明な値",
-  "srcImportReasonPeriod": "今日より後の日付",
+  "srcImportReasonPeriod": "取り込める範囲外の日付",
   "srcImportReasonNoTarget": "保存先がない（ルーティン未選択、または文章なし）",
   "srcImportReasonEarlierMood": "同じ日の前の気分",
   "srcImportReasonNotMarked": "あなたではなくアプリが記入",
   "srcImportReasonMissed": "未達成として記録",
-  "srcImportReasonOther": "読める形式ではない"
+  "srcImportReasonOther": "読める形式ではない",
+  "srcImportReasonSameDay": "同じ日のもう一つの記録",
+  "srcImportNotSaved": "保存されなかった件数: {count}",
+  "@srcImportNotSaved": {"placeholders": {"count": {"type": "int"}}},
+  "srcImportSaveStopped": "エラーで保存が止まりました。保存済みのものは残ります。ファイルをもう一度開くと確認できます。",
+  "srcImportUndoStopped": "エラーで取り消しが止まりました。もう一度お試しください。",
+  "srcImportUndoOtherOwner": "アカウントが変わりました。何も取り消されていません。",
+  "srcImportNothingUndone": "取り消すものはありませんでした。",
+  "srcImportUndoOpen": "まだ取り消されていない件数: {count}。もう一度取り消してください。",
+  "@srcImportUndoOpen": {"placeholders": {"count": {"type": "int"}}}
 }

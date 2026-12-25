@@ -17879,7 +17879,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get srcImportReasonValue => 'valore sconosciuto';
 
   @override
-  String get srcImportReasonPeriod => 'data successiva a oggi';
+  String get srcImportReasonPeriod => 'data fuori dall\'intervallo importabile';
 
   @override
   String get srcImportReasonNoTarget =>
@@ -17897,4 +17897,32 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get srcImportReasonOther => 'non in una forma leggibile';
+
+  @override
+  String get srcImportReasonSameDay => 'un altro segno dello stesso giorno';
+
+  @override
+  String srcImportNotSaved(int count) {
+    return 'Non salvati: $count';
+  }
+
+  @override
+  String get srcImportSaveStopped =>
+      'Il salvataggio si è fermato per un errore. Ciò che è salvato resta; riapri il file per vederlo.';
+
+  @override
+  String get srcImportUndoStopped =>
+      'L\'annullamento si è fermato per un errore. Riprova.';
+
+  @override
+  String get srcImportUndoOtherOwner =>
+      'L\'account è cambiato. Non è stato ritirato nulla.';
+
+  @override
+  String get srcImportNothingUndone => 'Non c\'era nulla da ritirare.';
+
+  @override
+  String srcImportUndoOpen(int count) {
+    return 'Non ancora ritirati: $count. Riprova ad annullare.';
+  }
 }
