@@ -1,0 +1,7 @@
+/* L2-165 watch texts; fixed words only, never a record. */
+"watch.noOwner" = "Buka LifeOS di iPhone kamu dulu.";
+"watch.prompt" = "Apa yang perlu dicatat LifeOS?";
+"watch.tell" = "Ceritakan ke LifeOS";
+"watch.waiting %lld" = "Menunggu ponsel: %lld";
+"watch.sent" = "Terkirim ke ponselmu.";
+"watch.notTaken" = "Ponselmu tidak menerimanya.";

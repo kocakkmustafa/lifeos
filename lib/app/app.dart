@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'dart:async';
 
+import 'package:lifeos/core/services/account_deletion_service.dart';
 import 'package:lifeos/core/services/auth_service.dart';
 import 'package:lifeos/core/services/auth_failure.dart';
 import 'package:lifeos/core/storage/app_temp_files.dart';
@@ -169,6 +170,13 @@ class _LifeOSAppState extends ConsumerState<LifeOSApp>
         // IAP başlatılamazsa boot devam eder — paywall açılınca tekrar dener.
       }
     }());
+    // L2-141: an account deletion left by an earlier run is settled with the
+    // server's answer (never guessed), after the network may be used.
+    unawaited(() async {
+      await StartNetworkGate.opened;
+      if (!mounted) return;
+      await ref.read(accountDeletionServiceProvider).resolvePendingDeletion();
+    }());
   }
 
   @override
@@ -195,6 +203,9 @@ class _LifeOSAppState extends ConsumerState<LifeOSApp>
       // Kapı kapalıyken atlanır; bekleyen istekler birikmesin.
       if (StartNetworkGate.isOpen) {
         unawaited(const PremiumService().reconcileFromServer());
+        unawaited(
+          ref.read(accountDeletionServiceProvider).resolvePendingDeletion(),
+        );
       }
     }
   }

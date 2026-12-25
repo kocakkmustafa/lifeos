@@ -74,6 +74,7 @@ void main() {
       app(
         StoryTasksCard(
           date: day,
+          clock: () => day,
           owner: () => 'acct:a',
           port: port,
           kinds: live,
@@ -93,6 +94,7 @@ void main() {
       app(
         StoryTasksCard(
           date: day,
+          clock: () => day,
           owner: () => 'acct:b',
           port: _Port(),
           kinds: live,
@@ -109,6 +111,7 @@ void main() {
       app(
         StoryTasksCard(
           date: day,
+          clock: () => day,
           owner: () => 'acct:a',
           port: port,
           kinds: StoryKinds.forTest(const []),

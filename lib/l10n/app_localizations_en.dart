@@ -6175,7 +6175,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsRowDeleteAccountSub =>
-      'Requests online deletion and erases all data on this device.';
+      'Requests online deletion and erases this account\'s data on this device.';
 
   @override
   String get settingsAppFooter =>
@@ -6193,7 +6193,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsDeleteDialogBulletData =>
-      '• The app requests deletion of your online account and synced records on our server. Only after the server confirms the deletion does it erase all data on this device, including the guest area and other accounts, and restart from setup. If the deletion fails or cannot be confirmed, no record on this device is erased (keys you entered yourself for outside data services are removed first); you will see what is still there and can try again.';
+      '• The app requests deletion of your online account and synced records on our server. Only after the server confirms the deletion does it erase this account\'s data on this device; the guest area and other accounts on this phone stay. If nobody else has data on the phone, everything on it is erased and the app restarts from setup. If the app cannot check this, it erases only this account\'s data. Files from older app versions that belong to no account stay as long as someone else uses the phone. If the deletion fails or cannot be confirmed, no record on this device is erased (keys you entered yourself for outside data services are removed first); you will see what is still there and can try again.';
 
   @override
   String get settingsDeleteDialogBulletSubscription =>
@@ -13920,6 +13920,75 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mcpUnavailable => 'The connection server is not ready yet.';
 
   @override
+  String get mcpApproveTitle => 'Access request';
+
+  @override
+  String mcpApproveWho(String client, String host) {
+    return '$client asks to read a summary of your records. The answer goes to $host.';
+  }
+
+  @override
+  String get mcpPeriodLabel => 'Data from the last';
+
+  @override
+  String get mcpApproveSample => 'Sample of what it gets';
+
+  @override
+  String get mcpApproveSampleEmpty => 'Nothing in these areas for this period.';
+
+  @override
+  String mcpApproveKinds(String kinds) {
+    return 'What goes, day by day: $kinds.';
+  }
+
+  @override
+  String get mcpApprovePatterns =>
+      'Also the patterns found between them in this period.';
+
+  @override
+  String get mcpApproveSampleFailed =>
+      'The summary could not be made, so nothing can be shared now.';
+
+  @override
+  String mcpApproveEnds(String client) {
+    return 'The access ends 15 minutes after $client picks it up, and at once when you revoke it.';
+  }
+
+  @override
+  String get mcpApproveHealthNote =>
+      'Data from Apple Health or Health Connect is never shared.';
+
+  @override
+  String get mcpApproveIrreversible =>
+      'What the app has already read cannot be taken back.';
+
+  @override
+  String get mcpApproveAllow => 'Allow';
+
+  @override
+  String get mcpApproveDeny => 'Deny';
+
+  @override
+  String mcpApproveDone(String client) {
+    return 'Access given. You can go back to $client.';
+  }
+
+  @override
+  String get mcpApproveRefused =>
+      'This request cannot be answered: the app that sent it is not known, or the link is incomplete.';
+
+  @override
+  String get mcpApproveConsent =>
+      'First allow access for outside apps in your privacy settings.';
+
+  @override
+  String get mcpServerAddress => 'Address for your AI app';
+
+  @override
+  String get mcpServerAddressHint =>
+      'Add this address in your AI app. It then asks here for your approval each time.';
+
+  @override
   String get aiReportEmailAction => 'Send to support by email';
 
   @override
@@ -16453,6 +16522,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get smartQuestionDismiss => 'Not now';
 
   @override
+  String smartQuestionDraft(String metric) {
+    return '$metric today';
+  }
+
+  @override
   String get guestMemoryTitle => 'Move the guest memory to your account?';
 
   @override
@@ -17098,7 +17172,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsDeleteUnconfirmedSnack =>
-      'The deletion could not be confirmed. Your data on this phone is still here for now, but it may be erased when the app next starts. Try again. Keys you entered yourself for outside data services may already be removed.';
+      'The deletion could not be confirmed. Your data on this phone stays: nothing is erased until our server confirms the deletion, and the app asks it again the next time it starts, as long as you are still signed in to this account. Try again. Keys you entered yourself for outside data services may already be removed.';
 
   @override
   String get ageGateEraseGuestData => 'Erase my data on this phone';
@@ -17492,4 +17566,95 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return 'Sources: $_temp0';
   }
+
+  @override
+  String get crisisBodyOfficial =>
+      'Thank you for writing this. LifeOS can\'t help in an emergency, and this text was not sent to the AI. If you are in immediate danger, call your local emergency number.';
+
+  @override
+  String get crisisNoCheckedLine =>
+      'We have no checked helpline for your country here. Your local emergency number helps at any time.';
+
+  @override
+  String crisisCallLine(String name, String number) {
+    return 'Call $name: $number';
+  }
+
+  @override
+  String crisisLineSource(String host, String date) {
+    return 'Source: $host, read on $date';
+  }
+
+  @override
+  String crisisEmergencyNumber(String number) {
+    return 'Emergency number: $number';
+  }
+
+  @override
+  String searchHealthAverage(String value, int count) {
+    return 'Average: $value · records: $count';
+  }
+
+  @override
+  String searchHealthRange(String low, String high) {
+    return 'Lowest: $low · highest: $high';
+  }
+
+  @override
+  String searchHealthTotal(String value) {
+    return 'Total: $value';
+  }
+
+  @override
+  String get searchHealthNote =>
+      'Only your own records, added up. This is not a medical assessment.';
+
+  @override
+  String crisisLinesCountry(String country) {
+    return 'These numbers are for the country set on this phone ($country). If you are somewhere else, call the local emergency number there.';
+  }
+
+  @override
+  String get imageTextEntry => 'Read text from a photo';
+
+  @override
+  String get imageTextTitle => 'Text from a photo';
+
+  @override
+  String get imageTextIntro =>
+      'The photo is read on this phone. It is not sent anywhere and is deleted when you leave this screen. Nothing is saved until you send the text yourself.';
+
+  @override
+  String get imageTextUnavailable =>
+      'This phone cannot read text from a photo yet. You can type the text instead.';
+
+  @override
+  String get imageTextFromGallery => 'Choose a photo';
+
+  @override
+  String get imageTextFromCamera => 'Take a photo';
+
+  @override
+  String get imageTextCropHint => 'Drag over the photo to read only one part.';
+
+  @override
+  String get imageTextReadPart => 'Read this part';
+
+  @override
+  String get imageTextWholePhoto => 'Whole photo';
+
+  @override
+  String get imageTextNothingFound =>
+      'No text was found here. Try another part or another photo.';
+
+  @override
+  String get imageTextFailed =>
+      'This photo could not be read. Try another one.';
+
+  @override
+  String get imageTextCheckFigures =>
+      'Check the marked lines: reading mistakes are most often in numbers. You can correct every line.';
+
+  @override
+  String get imageTextUse => 'Use this text';
 }

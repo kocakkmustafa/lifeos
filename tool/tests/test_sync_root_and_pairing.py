@@ -206,7 +206,8 @@ class RootAndPairing(unittest.TestCase):
         self.assertEqual(db.sql(f"select count(*) from {CLAIMS}"), "0")
 
     def test_the_way_back_and_forward_again(self):
-        db = self.database()
+        # Up to this migration only: later ones depend on its table (their own way back comes first).
+        db = self.database(until=KEY)
         self.act(db, claim(A, 1))
         db.file(BACK)
         self.assertEqual(db.sql("select to_regclass('public.sync_root_claims') is null"), "t")

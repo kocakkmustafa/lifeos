@@ -6251,7 +6251,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settingsRowDeleteAccountSub =>
-      'Demande la suppression en ligne et efface toutes les données de cet appareil.';
+      'Demande la suppression en ligne et efface les données de ce compte sur cet appareil.';
 
   @override
   String get settingsAppFooter =>
@@ -6269,7 +6269,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settingsDeleteDialogBulletData =>
-      '• L’app demande à notre serveur de supprimer votre compte en ligne et vos données synchronisées. Ce n’est qu’après la confirmation de la suppression par le serveur qu’elle efface toutes les données de cet appareil, y compris l’espace invité et les autres comptes, puis redémarre à la configuration. Si la suppression échoue ou ne peut pas être confirmée, aucune donnée n’est effacée sur cet appareil (les clés que vous avez saisies vous-même pour des services de données externes sont retirées d’abord) ; vous verrez ce qui reste et pourrez réessayer.';
+      '• L’app demande à notre serveur de supprimer votre compte en ligne et vos données synchronisées. Ce n\'est qu\'après la confirmation de la suppression par le serveur qu\'elle efface les données de ce compte sur cet appareil ; l\'espace invité et les autres comptes de ce téléphone restent. Si personne d\'autre n\'a de données sur le téléphone, tout ce qu\'il contient est effacé et l\'application redémarre à la configuration. Si l\'application ne peut pas le vérifier, elle n\'efface que les données de ce compte. Les fichiers d\'anciennes versions de l\'application qui n\'appartiennent à aucun compte restent tant que quelqu\'un d\'autre utilise le téléphone. Si la suppression échoue ou ne peut pas être confirmée, aucune donnée n’est effacée sur cet appareil (les clés que vous avez saisies vous-même pour des services de données externes sont retirées d’abord) ; vous verrez ce qui reste et pourrez réessayer.';
 
   @override
   String get settingsDeleteDialogBulletSubscription =>
@@ -14102,6 +14102,76 @@ class AppLocalizationsFr extends AppLocalizations {
       'Le serveur de connexion n\'est pas encore prêt.';
 
   @override
+  String get mcpApproveTitle => 'Demande d\'accès';
+
+  @override
+  String mcpApproveWho(String client, String host) {
+    return '$client demande à lire un résumé de tes données. La réponse va à $host.';
+  }
+
+  @override
+  String get mcpPeriodLabel => 'Données des derniers';
+
+  @override
+  String get mcpApproveSample => 'Exemple de ce qu\'elle reçoit';
+
+  @override
+  String get mcpApproveSampleEmpty =>
+      'Rien dans ces domaines pour cette période.';
+
+  @override
+  String mcpApproveKinds(String kinds) {
+    return 'Ce qui est partagé, jour par jour : $kinds.';
+  }
+
+  @override
+  String get mcpApprovePatterns =>
+      'Ainsi que les liens trouvés entre eux sur cette période.';
+
+  @override
+  String get mcpApproveSampleFailed =>
+      'Le résumé n\'a pas pu être préparé, rien ne peut donc être partagé pour l\'instant.';
+
+  @override
+  String mcpApproveEnds(String client) {
+    return 'L\'accès prend fin 15 minutes après que $client l\'a récupéré, et immédiatement si tu le révoques.';
+  }
+
+  @override
+  String get mcpApproveHealthNote =>
+      'Les données d\'Apple Santé ou de Health Connect ne sont jamais partagées.';
+
+  @override
+  String get mcpApproveIrreversible =>
+      'Ce que l\'app a déjà lu ne peut pas être repris.';
+
+  @override
+  String get mcpApproveAllow => 'Autoriser';
+
+  @override
+  String get mcpApproveDeny => 'Refuser';
+
+  @override
+  String mcpApproveDone(String client) {
+    return 'Accès accordé. Tu peux revenir à $client.';
+  }
+
+  @override
+  String get mcpApproveRefused =>
+      'Impossible de répondre à cette demande : l\'app qui l\'a envoyée est inconnue ou le lien est incomplet.';
+
+  @override
+  String get mcpApproveConsent =>
+      'Autorise d\'abord l\'accès des apps externes dans tes réglages de confidentialité.';
+
+  @override
+  String get mcpServerAddress => 'Adresse pour ton app d\'IA';
+
+  @override
+  String get mcpServerAddressHint =>
+      'Ajoute cette adresse dans ton app d\'IA. Elle demandera ensuite ici ton accord à chaque fois.';
+
+  @override
   String get aiReportEmailAction => 'Envoyer au support par e-mail';
 
   @override
@@ -16668,6 +16738,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get smartQuestionDismiss => 'Pas maintenant';
 
   @override
+  String smartQuestionDraft(String metric) {
+    return '$metric aujourd’hui';
+  }
+
+  @override
   String get guestMemoryTitle =>
       'Déplacer la mémoire de l’espace invité vers votre compte ?';
 
@@ -17321,7 +17396,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settingsDeleteUnconfirmedSnack =>
-      'La suppression n\'a pas pu être confirmée. Tes données sur ce téléphone sont encore là pour le moment, mais elles peuvent être effacées au prochain démarrage de l\'app. Réessaie. Les clés que tu as saisies toi-même pour des services de données externes ont peut-être déjà été supprimées.';
+      'La suppression n\'a pas pu être confirmée. Vos données sur ce téléphone restent : rien n\'est effacé tant que notre serveur n\'a pas confirmé la suppression, et l\'application le lui redemande au prochain démarrage, tant que la session de ce compte reste ouverte. Réessayez. Les clés que vous avez saisies vous-même pour des services de données externes ont peut-être déjà été supprimées.';
 
   @override
   String get ageGateEraseGuestData => 'Effacer mes données sur ce téléphone';
@@ -17719,4 +17794,96 @@ class AppLocalizationsFr extends AppLocalizations {
     );
     return 'Sources : $_temp0';
   }
+
+  @override
+  String get crisisBodyOfficial =>
+      'Merci d\'avoir écrit ceci. LifeOS ne peut pas aider en cas d\'urgence, et ce texte n\'a pas été envoyé à l\'IA. Si tu es en danger immédiat, appelle le numéro d\'urgence local.';
+
+  @override
+  String get crisisNoCheckedLine =>
+      'Nous n\'avons ici aucune ligne d\'écoute vérifiée pour ton pays. Le numéro d\'urgence local aide à tout moment.';
+
+  @override
+  String crisisCallLine(String name, String number) {
+    return 'Appeler $name : $number';
+  }
+
+  @override
+  String crisisLineSource(String host, String date) {
+    return 'Source : $host, lue le $date';
+  }
+
+  @override
+  String crisisEmergencyNumber(String number) {
+    return 'Numéro d\'urgence : $number';
+  }
+
+  @override
+  String searchHealthAverage(String value, int count) {
+    return 'Moyenne : $value · entrées : $count';
+  }
+
+  @override
+  String searchHealthRange(String low, String high) {
+    return 'Minimum : $low · maximum : $high';
+  }
+
+  @override
+  String searchHealthTotal(String value) {
+    return 'Total : $value';
+  }
+
+  @override
+  String get searchHealthNote =>
+      'Uniquement tes propres entrées, additionnées. Ce n\'est pas une évaluation médicale.';
+
+  @override
+  String crisisLinesCountry(String country) {
+    return 'Ces numéros concernent le pays réglé sur ce téléphone ($country). Si tu es ailleurs, appelle le numéro d\'urgence local.';
+  }
+
+  @override
+  String get imageTextEntry => 'Lire le texte d\'une photo';
+
+  @override
+  String get imageTextTitle => 'Texte d\'une photo';
+
+  @override
+  String get imageTextIntro =>
+      'La photo est lue sur ce téléphone. Elle n\'est envoyée nulle part et elle est supprimée quand tu quittes cet écran. Rien n\'est enregistré tant que tu n\'envoies pas le texte toi-même.';
+
+  @override
+  String get imageTextUnavailable =>
+      'Ce téléphone ne peut pas encore lire le texte d\'une photo. Tu peux saisir le texte à la place.';
+
+  @override
+  String get imageTextFromGallery => 'Choisir une photo';
+
+  @override
+  String get imageTextFromCamera => 'Prendre une photo';
+
+  @override
+  String get imageTextCropHint =>
+      'Fais glisser sur la photo pour n\'en lire qu\'une partie.';
+
+  @override
+  String get imageTextReadPart => 'Lire cette partie';
+
+  @override
+  String get imageTextWholePhoto => 'Photo entière';
+
+  @override
+  String get imageTextNothingFound =>
+      'Aucun texte trouvé ici. Essaie une autre partie ou une autre photo.';
+
+  @override
+  String get imageTextFailed =>
+      'Cette photo n\'a pas pu être lue. Essaie-en une autre.';
+
+  @override
+  String get imageTextCheckFigures =>
+      'Vérifie les lignes marquées : les erreurs de lecture touchent surtout les chiffres. Tu peux corriger chaque ligne.';
+
+  @override
+  String get imageTextUse => 'Utiliser ce texte';
 }

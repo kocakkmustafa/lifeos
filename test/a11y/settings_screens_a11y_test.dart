@@ -17,6 +17,7 @@ import 'package:lifeos/core/services/memory_facts_service.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/domain/ai/memory_fact.dart';
+import 'package:lifeos/features/settings/mcp_authorize_screen.dart';
 import 'package:lifeos/features/settings/mcp_connect_screen.dart';
 import 'package:lifeos/features/settings/memory_facts_screen.dart';
 import 'package:lifeos/features/settings/mentor_persona_screen.dart';
@@ -165,8 +166,15 @@ final _ekranlar = <String, _Pompa>{
   ),
   'MCP bağlantısı': _ekran(
     () => const McpConnectScreen(),
-    () => [],
-    () => expect(find.byKey(const ValueKey('mcp-connect')), findsOneWidget),
+    () => [
+      mcpResourceProvider.overrideWithValue(
+        'https://fixture.invalid/functions/v1/mcp',
+      ),
+    ],
+    () => expect(
+      find.byKey(const ValueKey('mcp-server-address')),
+      findsOneWidget,
+    ),
   ),
 };
 

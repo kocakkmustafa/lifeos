@@ -1498,13 +1498,13 @@ const List<LegacyKindEntry> _kLegacyMapTail = [
     'lifeos_sync_key_confirmed_v<n>_<account>',
     _secret,
   ),
-  // L2-124: marks of the recovery code of this device (the wrapper it wrote
-  // last, a root still owed a code); no secret, the code is never kept.
+  // L2-124: recovery code marks (last wrapper, root owed a code); no secret.
   LegacyKindEntry.exempt(
     _s,
     'lifeos_recovery_<mark>_<account>',
     'marks of the recovery code on this device; no secret, never exported',
   ),
+  LegacyKindEntry.exempt(_s, 'lifeos_sync_key_aside_<account>', _secret),
 ];
 
 /// Entry for (store, name); null when there is none.

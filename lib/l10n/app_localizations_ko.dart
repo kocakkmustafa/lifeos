@@ -6048,7 +6048,8 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsRowDeleteAccountTitle => '내 계정 영구 삭제';
 
   @override
-  String get settingsRowDeleteAccountSub => '온라인 삭제를 요청하고 이 기기의 모든 데이터를 지웁니다.';
+  String get settingsRowDeleteAccountSub =>
+      '온라인 삭제를 요청하고 이 기기에 있는 이 계정의 데이터를 지웁니다.';
 
   @override
   String get settingsAppFooter => 'LifeOS · 오프라인 우선 개인 생활 운영체제.';
@@ -6064,7 +6065,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get settingsDeleteDialogBulletData =>
-      '• 앱은 먼저 서버에 온라인 계정과 동기화된 기록의 삭제를 요청합니다. 서버가 삭제를 확인한 후에만 게스트 영역과 다른 계정을 포함해 이 기기의 모든 데이터를 지우고 설정부터 다시 시작합니다. 삭제에 실패하거나 확인할 수 없으면 이 기기의 기록은 아무것도 지워지지 않습니다(외부 데이터 서비스용으로 직접 입력한 키는 먼저 삭제됩니다). 무엇이 남아 있는지 보고 다시 시도할 수 있습니다.';
+      '• 앱은 먼저 서버에 온라인 계정과 동기화된 기록의 삭제를 요청합니다. 서버가 삭제를 확인한 뒤에만 이 기기에 있는 이 계정의 데이터를 지웁니다. 이 휴대폰의 게스트 영역과 다른 계정은 남습니다. 휴대폰에 다른 사람의 데이터가 없으면 모든 것이 지워지고 앱이 설정부터 다시 시작합니다. 앱이 이를 확인할 수 없으면 이 계정의 데이터만 지웁니다. 어떤 계정에도 속하지 않는 이전 버전 앱의 파일은 다른 사람이 휴대폰을 사용하는 동안 남습니다. 삭제에 실패하거나 확인할 수 없으면 이 기기의 기록은 아무것도 지워지지 않습니다(외부 데이터 서비스용으로 직접 입력한 키는 먼저 삭제됩니다). 무엇이 남아 있는지 보고 다시 시도할 수 있습니다.';
 
   @override
   String get settingsDeleteDialogBulletSubscription =>
@@ -13578,6 +13579,70 @@ class AppLocalizationsKo extends AppLocalizations {
   String get mcpUnavailable => '연결 서버가 아직 준비되지 않았어요.';
 
   @override
+  String get mcpApproveTitle => '접근 요청';
+
+  @override
+  String mcpApproveWho(String client, String host) {
+    return '$client이(가) 기록 요약을 읽으려고 합니다. 응답은 $host(으)로 갑니다.';
+  }
+
+  @override
+  String get mcpPeriodLabel => '데이터 기간: 최근';
+
+  @override
+  String get mcpApproveSample => '받게 될 내용 예시';
+
+  @override
+  String get mcpApproveSampleEmpty => '이 기간에 이 영역에는 아무것도 없습니다.';
+
+  @override
+  String mcpApproveKinds(String kinds) {
+    return '날짜별로 공유되는 항목: $kinds.';
+  }
+
+  @override
+  String get mcpApprovePatterns => '이 기간에 이들 사이에서 찾은 패턴도 함께 공유됩니다.';
+
+  @override
+  String get mcpApproveSampleFailed => '요약을 만들 수 없어서 지금은 아무것도 공유할 수 없습니다.';
+
+  @override
+  String mcpApproveEnds(String client) {
+    return '접근은 $client이(가) 가져간 뒤 15분 후에 끝나며, 취소하면 즉시 끝납니다.';
+  }
+
+  @override
+  String get mcpApproveHealthNote =>
+      'Apple 건강 또는 Health Connect의 데이터는 절대 공유되지 않습니다.';
+
+  @override
+  String get mcpApproveIrreversible => '앱이 이미 읽은 내용은 되돌릴 수 없습니다.';
+
+  @override
+  String get mcpApproveAllow => '허용';
+
+  @override
+  String get mcpApproveDeny => '거부';
+
+  @override
+  String mcpApproveDone(String client) {
+    return '접근을 허용했습니다. $client(으)로 돌아갈 수 있습니다.';
+  }
+
+  @override
+  String get mcpApproveRefused => '이 요청에 응답할 수 없습니다. 보낸 앱을 알 수 없거나 링크가 불완전합니다.';
+
+  @override
+  String get mcpApproveConsent => '먼저 개인정보 설정에서 외부 앱의 접근을 허용하세요.';
+
+  @override
+  String get mcpServerAddress => 'AI 앱용 주소';
+
+  @override
+  String get mcpServerAddressHint =>
+      '이 주소를 AI 앱에 추가하세요. 그러면 매번 여기에서 승인을 요청합니다.';
+
+  @override
   String get aiReportEmailAction => '지원팀에 이메일로 보내기';
 
   @override
@@ -16046,6 +16111,11 @@ class AppLocalizationsKo extends AppLocalizations {
   String get smartQuestionDismiss => '나중에';
 
   @override
+  String smartQuestionDraft(String metric) {
+    return '오늘 $metric';
+  }
+
+  @override
   String get guestMemoryTitle => '게스트 영역의 기억을 내 계정으로 옮길까요?';
 
   @override
@@ -16659,7 +16729,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get settingsDeleteUnconfirmedSnack =>
-      '삭제를 확인할 수 없습니다. 이 휴대폰의 데이터는 아직 남아 있지만, 다음에 앱을 시작할 때 지워질 수 있습니다. 다시 시도하세요. 외부 데이터 서비스를 위해 직접 입력한 키는 이미 삭제되었을 수 있습니다.';
+      '삭제를 확인할 수 없습니다. 이 휴대폰의 데이터는 그대로 남습니다. 서버가 삭제를 확인하기 전에는 아무것도 지워지지 않으며, 이 계정에 로그인한 상태라면 앱이 다음에 시작할 때 다시 확인합니다. 다시 시도하세요. 외부 데이터 서비스를 위해 직접 입력한 키는 이미 삭제되었을 수 있습니다.';
 
   @override
   String get ageGateEraseGuestData => '이 휴대폰의 내 데이터 지우기';
@@ -17033,4 +17103,93 @@ class AppLocalizationsKo extends AppLocalizations {
     );
     return '출처: $_temp0';
   }
+
+  @override
+  String get crisisBodyOfficial =>
+      '이 글을 써 주셔서 고마워요. LifeOS는 응급 상황에서 도울 수 없으며, 이 글은 AI로 전송되지 않았어요. 지금 위험하다면 지역 응급 번호로 전화하세요.';
+
+  @override
+  String get crisisNoCheckedLine =>
+      '여기에는 당신의 국가에 대해 확인된 상담 전화가 없어요. 지역 응급 번호는 언제든지 도움이 돼요.';
+
+  @override
+  String crisisCallLine(String name, String number) {
+    return '$name에 전화: $number';
+  }
+
+  @override
+  String crisisLineSource(String host, String date) {
+    return '출처: $host, $date에 확인';
+  }
+
+  @override
+  String crisisEmergencyNumber(String number) {
+    return '응급 번호: $number';
+  }
+
+  @override
+  String searchHealthAverage(String value, int count) {
+    return '평균: $value · 기록: $count';
+  }
+
+  @override
+  String searchHealthRange(String low, String high) {
+    return '최저: $low · 최고: $high';
+  }
+
+  @override
+  String searchHealthTotal(String value) {
+    return '합계: $value';
+  }
+
+  @override
+  String get searchHealthNote => '당신의 기록만 더한 값이에요. 의학적 평가가 아니에요.';
+
+  @override
+  String crisisLinesCountry(String country) {
+    return '이 번호는 이 휴대전화에 설정된 국가($country)의 번호예요. 다른 곳에 있다면 그곳의 응급 번호로 전화하세요.';
+  }
+
+  @override
+  String get imageTextEntry => '사진에서 텍스트 읽기';
+
+  @override
+  String get imageTextTitle => '사진 속 텍스트';
+
+  @override
+  String get imageTextIntro =>
+      '사진은 이 휴대폰에서 읽습니다. 어디에도 보내지 않으며 이 화면을 나가면 삭제됩니다. 직접 텍스트를 보내기 전까지는 아무것도 저장되지 않습니다.';
+
+  @override
+  String get imageTextUnavailable =>
+      '이 휴대폰은 아직 사진에서 텍스트를 읽을 수 없습니다. 대신 텍스트를 입력할 수 있습니다.';
+
+  @override
+  String get imageTextFromGallery => '사진 선택';
+
+  @override
+  String get imageTextFromCamera => '사진 찍기';
+
+  @override
+  String get imageTextCropHint => '일부만 읽으려면 사진 위를 드래그하세요.';
+
+  @override
+  String get imageTextReadPart => '이 부분 읽기';
+
+  @override
+  String get imageTextWholePhoto => '사진 전체';
+
+  @override
+  String get imageTextNothingFound =>
+      '여기에서 텍스트를 찾지 못했습니다. 다른 부분이나 다른 사진을 시도해 보세요.';
+
+  @override
+  String get imageTextFailed => '이 사진을 읽을 수 없습니다. 다른 사진을 시도해 보세요.';
+
+  @override
+  String get imageTextCheckFigures =>
+      '표시된 줄을 확인하세요. 읽기 오류는 주로 숫자에서 생깁니다. 모든 줄을 고칠 수 있습니다.';
+
+  @override
+  String get imageTextUse => '이 텍스트 사용';
 }

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- L2-165 watch texts; fixed words only, never a record. -->
+<resources>
+    <string name="wear_no_owner">まずスマートフォンでLifeOSを開いてください。</string>
+    <string name="wear_prompt">LifeOSに何をメモしますか？</string>
+    <string name="wear_tell">LifeOSに話す</string>
+    <string name="wear_waiting">スマートフォンを待っています：%d</string>
+    <string name="wear_sent">スマートフォンに送信しました。</string>
+    <string name="wear_not_taken">スマートフォンが受け取りませんでした。</string>
+</resources>

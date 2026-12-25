@@ -6167,7 +6167,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get settingsRowDeleteAccountSub =>
-      'Çevrimiçi silme istenir; bu cihazdaki tüm veriler silinir.';
+      'Çevrimiçi silme istenir; bu hesabın bu cihazdaki verileri silinir.';
 
   @override
   String get settingsAppFooter =>
@@ -6184,7 +6184,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get settingsDeleteDialogBulletData =>
-      '• Sunucumuzda çevrimiçi hesabının ve eşitlenen kayıtlarının silinmesi istenir. Uygulama bu cihazdaki tüm verileri (misafir alanı ve diğer hesaplar dahil) ancak sunucu silmeyi doğruladıktan sonra siler ve kurulumdan yeniden başlar. Silme başarısız olur ya da doğrulanamazsa bu cihazdaki kayıtların silinmez (dış veri servisleri için kendin girdiğin anahtarlar önce kaldırılır); neyin durduğunu görür ve yeniden deneyebilirsin.';
+      '• Sunucumuzda çevrimiçi hesabının ve eşitlenen kayıtlarının silinmesi istenir. Uygulama bu hesabın bu cihazdaki verilerini ancak sunucu silmeyi doğruladıktan sonra siler; bu telefondaki misafir alanı ve diğer hesaplar kalır. Telefonda başka kimsenin verisi yoksa telefondaki her şey silinir ve uygulama kurulumdan yeniden başlar. Uygulama bunu denetleyemezse yalnız bu hesabın verilerini siler. Eski uygulama sürümlerinden kalan ve hiçbir hesaba ait olmayan dosyalar, telefonu başka biri kullandıkça kalır. Silme başarısız olur ya da doğrulanamazsa bu cihazdaki kayıtların silinmez (dış veri servisleri için kendin girdiğin anahtarlar önce kaldırılır); neyin durduğunu görür ve yeniden deneyebilirsin.';
 
   @override
   String get settingsDeleteDialogBulletSubscription =>
@@ -13873,6 +13873,76 @@ class AppLocalizationsTr extends AppLocalizations {
   String get mcpUnavailable => 'Bağlantı sunucusu henüz hazır değil.';
 
   @override
+  String get mcpApproveTitle => 'Erişim isteği';
+
+  @override
+  String mcpApproveWho(String client, String host) {
+    return '$client kayıtlarının bir özetini okumak istiyor. Yanıt $host adresine gider.';
+  }
+
+  @override
+  String get mcpPeriodLabel => 'Son';
+
+  @override
+  String get mcpApproveSample => 'Alacağı verinin örneği';
+
+  @override
+  String get mcpApproveSampleEmpty =>
+      'Bu dönemde bu alanlarda paylaşılacak bir şey yok.';
+
+  @override
+  String mcpApproveKinds(String kinds) {
+    return 'Gün gün gidecek olanlar: $kinds.';
+  }
+
+  @override
+  String get mcpApprovePatterns =>
+      'Bu dönemde aralarında bulunan örüntüler de gider.';
+
+  @override
+  String get mcpApproveSampleFailed =>
+      'Özet hazırlanamadı, bu yüzden şu an hiçbir şey paylaşılamaz.';
+
+  @override
+  String mcpApproveEnds(String client) {
+    return 'Erişim, $client onu aldıktan 15 dakika sonra, sen iptal edersen hemen biter.';
+  }
+
+  @override
+  String get mcpApproveHealthNote =>
+      'Apple Sağlık ya da Health Connect\'ten gelen veri hiçbir zaman paylaşılmaz.';
+
+  @override
+  String get mcpApproveIrreversible =>
+      'Uygulamanın daha önce okuduğu geri alınamaz.';
+
+  @override
+  String get mcpApproveAllow => 'İzin ver';
+
+  @override
+  String get mcpApproveDeny => 'Reddet';
+
+  @override
+  String mcpApproveDone(String client) {
+    return 'Erişim verildi. $client uygulamasına dönebilirsin.';
+  }
+
+  @override
+  String get mcpApproveRefused =>
+      'Bu istek yanıtlanamaz: gönderen uygulama tanınmıyor ya da bağlantı eksik.';
+
+  @override
+  String get mcpApproveConsent =>
+      'Önce gizlilik ayarlarında dış uygulamalara erişime izin ver.';
+
+  @override
+  String get mcpServerAddress => 'Yapay zekâ uygulaman için adres';
+
+  @override
+  String get mcpServerAddressHint =>
+      'Bu adresi yapay zekâ uygulamana ekle. Uygulama her seferinde onayını burada ister.';
+
+  @override
   String get aiReportEmailAction => 'E-postayla destek ekibine gönder';
 
   @override
@@ -16401,6 +16471,11 @@ class AppLocalizationsTr extends AppLocalizations {
   String get smartQuestionDismiss => 'Şimdi değil';
 
   @override
+  String smartQuestionDraft(String metric) {
+    return '$metric bugün';
+  }
+
+  @override
   String get guestMemoryTitle => 'Misafir hafızası hesabına taşınsın mı?';
 
   @override
@@ -17046,7 +17121,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get settingsDeleteUnconfirmedSnack =>
-      'Silme işlemi doğrulanamadı. Bu telefondaki verilerin şimdilik duruyor, ancak uygulama bir sonraki açılışında silinebilir. Yeniden dene. Dış veri servisleri için kendi girdiğin anahtarlar silinmiş olabilir.';
+      'Silme işlemi doğrulanamadı. Bu telefondaki verilerin duruyor: sunucumuz silmeyi doğrulamadan hiçbir şey silinmez ve bu hesapta oturumun açık kaldığı sürece uygulama bir sonraki açılışında bunu yeniden sorar. Yeniden dene. Dış veri servisleri için kendi girdiğin anahtarlar silinmiş olabilir.';
 
   @override
   String get ageGateEraseGuestData => 'Bu telefondaki verilerimi sil';
@@ -17440,4 +17515,95 @@ class AppLocalizationsTr extends AppLocalizations {
     );
     return 'Kaynaklar: $_temp0';
   }
+
+  @override
+  String get crisisBodyOfficial =>
+      'Bunu yazdığın için teşekkürler. LifeOS acil bir durumda yardım edemez ve bu metin yapay zekâya gönderilmedi. Hemen tehlikedeysen bulunduğun yerin acil numarasını ara.';
+
+  @override
+  String get crisisNoCheckedLine =>
+      'Ülken için burada denetlenmiş bir yardım hattı yok. Bulunduğun yerin acil numarası her zaman yardım eder.';
+
+  @override
+  String crisisCallLine(String name, String number) {
+    return '$name hattını ara: $number';
+  }
+
+  @override
+  String crisisLineSource(String host, String date) {
+    return 'Kaynak: $host, okunduğu gün $date';
+  }
+
+  @override
+  String crisisEmergencyNumber(String number) {
+    return 'Acil numara: $number';
+  }
+
+  @override
+  String searchHealthAverage(String value, int count) {
+    return 'Ortalama: $value · kayıt: $count';
+  }
+
+  @override
+  String searchHealthRange(String low, String high) {
+    return 'En düşük: $low · en yüksek: $high';
+  }
+
+  @override
+  String searchHealthTotal(String value) {
+    return 'Toplam: $value';
+  }
+
+  @override
+  String get searchHealthNote =>
+      'Yalnız kendi kayıtların, toplanmış hâli. Bu tıbbi bir değerlendirme değildir.';
+
+  @override
+  String crisisLinesCountry(String country) {
+    return 'Bu numaralar telefonda ayarlı ülke içindir ($country). Başka bir yerdeysen oradaki acil numarayı ara.';
+  }
+
+  @override
+  String get imageTextEntry => 'Fotoğraftan metin oku';
+
+  @override
+  String get imageTextTitle => 'Fotoğraftaki metin';
+
+  @override
+  String get imageTextIntro =>
+      'Fotoğraf bu telefonda okunur. Hiçbir yere gönderilmez ve bu ekrandan çıkınca silinir. Metni kendin gönderene kadar hiçbir şey kaydedilmez.';
+
+  @override
+  String get imageTextUnavailable =>
+      'Bu telefon fotoğraftaki metni henüz okuyamıyor. Metni yazarak girebilirsin.';
+
+  @override
+  String get imageTextFromGallery => 'Fotoğraf seç';
+
+  @override
+  String get imageTextFromCamera => 'Fotoğraf çek';
+
+  @override
+  String get imageTextCropHint =>
+      'Yalnız bir bölümü okumak için fotoğrafın üzerinde sürükle.';
+
+  @override
+  String get imageTextReadPart => 'Bu bölümü oku';
+
+  @override
+  String get imageTextWholePhoto => 'Tüm fotoğraf';
+
+  @override
+  String get imageTextNothingFound =>
+      'Burada metin bulunamadı. Başka bir bölümü ya da başka bir fotoğrafı dene.';
+
+  @override
+  String get imageTextFailed => 'Bu fotoğraf okunamadı. Başka bir tane dene.';
+
+  @override
+  String get imageTextCheckFigures =>
+      'İşaretli satırlara bak: okuma hataları en çok sayılarda olur. Her satırı düzeltebilirsin.';
+
+  @override
+  String get imageTextUse => 'Bu metni kullan';
 }
