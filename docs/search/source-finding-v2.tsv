@@ -326,7 +326,7 @@ hi	forms	found	बिल्ली को टीका कब लगा	cat_vet	[
 hi	forms	found	नल की मरम्मत किसने की	tap_repair	[tap_repair]
 hi	forms	found	मेरा वज़न कितना है	weight	[weight]
 hi	date	found	कल कौन सी फ़िल्म देखी थी	cinema_dec	[cinema_dec]
-hi	date	silent	पिछले महीने बाल कटवाए	haircut_nov	[]
+hi	date	found	पिछले महीने बाल कटवाए	haircut_nov	[haircut_nov]
 hi	old	found	जूते	boots_old	[boots_old]
 hi	old	found	नींद	sleep_old	[sleep_old]
 hi	none	found	डांस क्लास	-	[]

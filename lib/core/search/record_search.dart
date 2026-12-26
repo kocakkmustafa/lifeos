@@ -86,11 +86,21 @@ Future<List<SearchHit>> searchRecords(
     final terms = questionTerms(words.text, speaks);
     if (terms.isNotEmpty) {
       final near = await ask(words, terms: terms);
-      if (near.isNotEmpty || !meaning) return near;
-      return await ask(words, close: true);
+      if (!meaning || !index.hasMeaning) return near;
+      // The forms of the words first, then what is close in meaning.
+      final refs = {for (final hit in near) hit.ref};
+      final all = [
+        ...near,
+        for (final hit in await ask(words, close: true))
+          if (!refs.contains(hit.ref)) hit,
+      ];
+      return limit > 0 ? all.take(limit).toList() : all;
     }
     // Only a time was asked for ("what did I buy yesterday"): its records.
-    if (words.fromDay == null && words.toDay == null) return const [];
+    if (words.fromDay == null && words.toDay == null) {
+      // Nothing but quiet words: as they are, by meaning when that is on.
+      return meaning ? await ask(words, close: true) : const [];
+    }
     final days = await ask(
       SearchWords(text: '', fromDay: words.fromDay, toDay: words.toDay),
     );

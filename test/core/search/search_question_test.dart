@@ -49,6 +49,20 @@ void main() {
       20261231,
     ));
     expect(_days('어제 달리기', 'ko', now: january).$2, 20261231);
+    // Particles written onto the day.
+    expect(_days('지난달에 약국', 'ko'), ('약국', 20261101, 20261130));
+    expect(_days('어제는 달리기', 'ko').$2, 20261225);
+    expect(_days('पिछले महीने दवा', 'hi').$2, 20261101);
+    expect(_days('इस हफ्ते दवा', 'hi').$2, 20261221);
+    expect(_days('परसों दवा', 'hi').$2, 20261224);
+    // "kemarin" alone is yesterday, after week or month the last one.
+    expect(_days('belanja kemarin', 'id').$2, 20261225);
+    expect(_days('belanja minggu kemarin', 'id'), (
+      'belanja',
+      20261214,
+      20261220,
+    ));
+    expect(_days('belanja bulan kemarin', 'id').$2, 20261101);
     // A word that only holds one is no day.
     expect(_days('heutzutage', 'de').$2, isNull);
   });
@@ -88,6 +102,12 @@ void main() {
     expect(questionTerms('歯医者に行ったのはいつ', _of('ja')), ['歯医者']);
     expect(questionTerms('我在药店买了什么', _of('zh')), ['药店']);
     expect(questionTerms('what did I buy', _of('en')), isEmpty);
+    expect(questionTerms('when did I buy a watch', _of('en')), ['watch']);
+    // A quiet character inside a word belongs to it.
+    expect(questionTerms('銀行の手数料', _of('ja')), ['銀行', '手数料']);
+    expect(questionTerms('ねこのワクチン', _of('ja')), hasLength(2));
+    expect(questionTerms('信用卡', _of('zh')), ['信用卡']);
+    expect(questionTerms('花园', _of('zh')), ['花园']);
     expect(SearchLanguage.of('xx'), isNull);
     expect(SearchLanguage.of('zh-Hans'), same(SearchLanguage.of('zh')));
   });

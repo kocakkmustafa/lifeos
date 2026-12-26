@@ -23,6 +23,14 @@ const int kQuestionMaxTerms = 8;
 /// The most words of the index taken for one word of a question.
 const int _maxRelated = 64;
 
+/// The most characters of one word that are taken apart: a pasted address or
+/// key is no question, and every part costs a query.
+const int _maxTakenApart = 24;
+
+/// Han characters that are quiet alone and a part of many words (銀行, 花园,
+/// 信用卡): cut only where no single character is left beside them.
+const String _inWords = '行日時月回見観今何買払使連取花用地得对为过和有带来到做交';
+
 /// The words of the index, for finding forms of a word.
 const String kQuestionVocabularySchema =
     "CREATE VIRTUAL TABLE search_vocab USING fts5vocab('search_fts', 'row')";
@@ -38,9 +46,9 @@ SearchWords takeDays(
 }) {
   final today = DateTime(now.year, now.month, now.day);
   final monday = _back(today, today.weekday - 1);
+  // Weeks and months first: "minggu kemarin" is last week, "kemarin" alone
+  // yesterday.
   final rules = [
-    (language.beforeYesterday, _back(today, 2), _back(today, 2)),
-    (language.yesterday, _back(today, 1), _back(today, 1)),
     (language.lastWeek, _back(monday, 7), _back(monday, 1)),
     (language.thisWeek, monday, today),
     (
@@ -49,6 +57,8 @@ SearchWords takeDays(
       DateTime(today.year, today.month, 0),
     ),
     (language.thisMonth, DateTime(today.year, today.month), today),
+    (language.beforeYesterday, _back(today, 2), _back(today, 2)),
+    (language.yesterday, _back(today, 1), _back(today, 1)),
     (language.today, today, today),
   ];
   var out = SearchWords(
@@ -119,7 +129,9 @@ SearchWords? takeMonth(
 RegExp _alone(String pattern, SearchLanguage language) => language.unspaced
     ? RegExp('(?:$pattern)(?:的|の|に)?')
     : RegExp(
-        '(?<![\\p{L}\\p{N}])(?:$pattern)(?![\\p{L}\\p{N}])',
+        '(?<![\\p{L}\\p{N}])(?:$pattern)'
+        '${language.dayEnding.isEmpty ? '' : '(?:${language.dayEnding})?'}'
+        '(?![\\p{L}\\p{N}])',
         unicode: true,
       );
 
@@ -164,12 +176,21 @@ Iterable<String> _unspacedTerms(String run, SearchLanguage language) sync* {
     yield run;
     return;
   }
-  final cut = RegExp(quiet.map(RegExp.escape).join('|'));
+  final cut = RegExp(
+    quiet.where((q) => !_inWords.contains(q)).map(RegExp.escape).join('|'),
+  );
+  Iterable<String> han(String text) => text
+      .split(cut)
+      .expand((t) => _withoutQuietHan(t, language.quiet))
+      .where((t) => t.isNotEmpty);
   final kana = run.runes.any((r) => isHiragana(r) || isKatakana(r));
   if (!kana) {
-    yield* run.split(cut).where((t) => t.isNotEmpty);
+    yield* han(run);
     return;
   }
+  final long = RegExp(
+    quiet.where((q) => q.runes.length > 1).map(RegExp.escape).join('|'),
+  );
   final part = StringBuffer();
   final parts = <String>[];
   int kindOf(int r) => isHan(r) ? 0 : (isHiragana(r) ? 1 : 2);
@@ -187,13 +208,37 @@ Iterable<String> _unspacedTerms(String run, SearchLanguage language) sync* {
   for (final (i, p) in parts.indexed) {
     switch (kindOf(p.runes.first)) {
       case 0:
-        yield* p.split(cut).where((t) => t.isNotEmpty);
+        yield* han(p);
       case 1 when i == 0 || kindOf(parts[i - 1].runes.first) == 2:
-        yield* p.split(cut).where((t) => t.runes.length > 1);
+        for (final piece in p.split(long)) {
+          // Particles stand after a word; within one they are its letters.
+          final t = piece.runes.map(String.fromCharCode).toList();
+          while (t.isNotEmpty && language.quiet.contains(t.last)) {
+            t.removeLast();
+          }
+          if (i > 0 && t.isNotEmpty && language.quiet.contains(t.first)) {
+            t.removeAt(0);
+          }
+          if (t.length > 1) yield t.join();
+        }
       case 2:
         yield p;
     }
   }
+}
+
+/// [text] cut at the quiet characters of [_inWords], unless that leaves a
+/// single character on a side: then they are a part of the word.
+Iterable<String> _withoutQuietHan(String text, Set<String> quiet) sync* {
+  final t = text.runes.map(String.fromCharCode).toList();
+  var from = 0;
+  for (var i = 0; i < t.length; i++) {
+    if (!_inWords.contains(t[i]) || !quiet.contains(t[i])) continue;
+    if (i - from == 1 || t.length - i - 1 == 1) continue;
+    yield t.sublist(from, i).join();
+    from = i + 1;
+  }
+  yield t.sublist(from).join();
 }
 
 /// Short endings of the languages in Latin letters, after a word of three.
@@ -282,7 +327,9 @@ Map<int, double> _shares(sql.Database db, String term) {
   Set<int> holdingAny(Set<String> words) =>
       words.isEmpty ? {} : _holding(db, words.map(_quoted).join(' OR '));
   if (isUnspaced(term.runes.first)) {
-    final pieces = unspacedPieces(term);
+    final pieces = unspacedPieces(
+      String.fromCharCodes(term.runes.take(_maxTakenApart)),
+    );
     if (term.runes.length == 1) {
       return {
         for (final id in _holding(db, '${_quoted(pieces.single)}*')) id: 1,
@@ -304,7 +351,7 @@ Map<int, double> _shares(sql.Database db, String term) {
   // Two words typed as one ("jobinterview", "수학시험").
   final runes = term.runes.toList();
   final least = isHangul(runes.first) ? 2 : 3;
-  if (!RegExp(r'\d').hasMatch(term)) {
+  if (runes.length <= _maxTakenApart && !RegExp(r'\d').hasMatch(term)) {
     for (var cut = least; cut <= runes.length - least; cut++) {
       final first = holdingAny(
         _relatedInIndex(db, String.fromCharCodes(runes.take(cut))),

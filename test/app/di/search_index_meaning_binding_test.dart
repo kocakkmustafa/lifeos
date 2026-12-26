@@ -135,7 +135,8 @@ void main() {
       c.read(searchQueryProvider.notifier).setQuery('koştuğum');
       final hits = await c.read(recordHitsProvider.future);
       expect([for (final h in hits) h.ref], ['run']);
-      expect(hits.single.byMeaning, isTrue);
+      // Not by the words as written: by a form of them or by meaning.
+      expect(hits.single.byMeaning || hits.single.near, isTrue);
       expect(await c.read(recordAnswerProvider.future), isNull);
       // The words find it too: then the answer counts it.
       c.read(searchQueryProvider.notifier).setQuery('koşusu');

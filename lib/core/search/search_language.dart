@@ -3,8 +3,8 @@
 ///
 /// Quiet are the closed classes (question words, pronouns, articles,
 /// prepositions, particles, auxiliaries) and the few verbs that only say
-/// that something was recorded: go, do, have, get, take, buy, pay. A verb
-/// that names what was done (visit, run, measure) is never quiet.
+/// that something was recorded: go, do, have, get, take, buy, pay, see. A
+/// verb that names what was done (visit, run, measure) is never quiet.
 library;
 
 import 'package:lifeos/core/search/search_letters.dart';
@@ -14,13 +14,14 @@ class SearchLanguage {
     required String quiet,
     String months = '',
     String monthMark = '',
-    this.yesterday = '',
-    this.today = '',
-    this.beforeYesterday = '',
-    this.lastWeek = '',
-    this.thisWeek = '',
-    this.lastMonth = '',
-    this.thisMonth = '',
+    String yesterday = '',
+    String today = '',
+    String beforeYesterday = '',
+    String lastWeek = '',
+    String thisWeek = '',
+    String lastMonth = '',
+    String thisMonth = '',
+    this.dayEnding = '',
     this.unspaced = false,
   }) : quiet = {
          for (final w in quiet.split(RegExp(r'\s+')))
@@ -31,7 +32,14 @@ class SearchLanguage {
            if (m.isNotEmpty)
              [for (final form in m.split('/')) plainLetters(form)],
        ],
-       monthMark = plainLetters(monthMark);
+       monthMark = plainLetters(monthMark),
+       yesterday = plainLetters(yesterday),
+       today = plainLetters(today),
+       beforeYesterday = plainLetters(beforeYesterday),
+       lastWeek = plainLetters(lastWeek),
+       thisWeek = plainLetters(thisWeek),
+       lastMonth = plainLetters(lastMonth),
+       thisMonth = plainLetters(thisMonth);
 
   /// Folded with [plainLetters]. In an unspaced language: pieces to cut out.
   final Set<String> quiet;
@@ -43,7 +51,7 @@ class SearchLanguage {
   /// Words that may stand before a month and go with it, as a pattern.
   final String monthMark;
 
-  /// Patterns, on text folded with [plainLetters] by the reader.
+  /// Patterns, folded with [plainLetters] as the text they are read on.
   final String yesterday;
   final String today;
   final String beforeYesterday;
@@ -51,6 +59,10 @@ class SearchLanguage {
   final String thisWeek;
   final String lastMonth;
   final String thisMonth;
+
+  /// What may be written onto a word for a day (Korean particles), as a
+  /// pattern.
+  final String dayEnding;
 
   /// Written without spaces (Chinese, Japanese).
   final bool unspaced;
@@ -81,7 +93,7 @@ class SearchLanguage {
     ),
     'en': SearchLanguage._(
       quiet:
-          'now current currently far high low big saw see seen watch watched '
+          'now current currently far high low big saw see seen watched '
           'what when where which who whom whose why how much many long often '
           'did do does done doing i me my mine we us our you your it its the '
           'a an of for to in on at by from with about into and or that this '
@@ -105,7 +117,7 @@ class SearchLanguage {
           'auf aus von vom zu zum zur für nach über um bis seit so dass habe '
           'hab hast hat haben hatte hatten bin bist ist sind war waren gewesen '
           'wird wurde wurden werden schon noch zuletzt letzte letzten letztes '
-          'letzter letztens mal malen tag datum insgesamt gesamt ging gehe '
+          'letzter letztens mal tag datum insgesamt gesamt ging gehe '
           'gegangen gehen gemacht machen machte gekauft kaufen kaufte bezahlt '
           'bezahlen bezahlte gezahlt zahlen zahlte ausgegeben gekostet kostete '
           'gebracht genommen bekommen',
@@ -326,6 +338,7 @@ class SearchLanguage {
       thisWeek: '이번 ?주',
       lastMonth: '지난 ?달',
       thisMonth: '이번 ?달',
+      dayEnding: '에는|에도|에|엔|은|는|의|도|부터|까지|이',
     ),
     'ja': SearchLanguage._(
       unspaced: true,
