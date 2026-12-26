@@ -805,6 +805,16 @@ class SubscriptionWriter implements KindWriter {
   Future<KindWriteResult> write(Proposal p, KindWriteContext c) async {
     final port = this.port;
     if (port == null) return const KindWriteResult(StoryWriteStatus.noGate);
+    if (c.op == WriteOp.delete) {
+      return storyRowChange<SubscriptionRecord>(
+        c,
+        kind: subscriptionKind,
+        editor: port is StoryRowEditor<SubscriptionRecord>
+            ? port as StoryRowEditor<SubscriptionRecord>
+            : null,
+        activeOwner: _activeOwner,
+      );
+    }
     if (p is! SubscriptionProposal || subscriptionProblems(p).isNotEmpty) {
       return KindWriteResult(StoryWriteStatus.rejected, recordId: c.recordId);
     }
@@ -815,6 +825,30 @@ class SubscriptionWriter implements KindWriter {
       );
     }
     final name = _fold(p.name!);
+    if (c.correction) {
+      return storyRowChange<SubscriptionRecord>(
+        c,
+        kind: subscriptionKind,
+        editor: port is StoryRowEditor<SubscriptionRecord>
+            ? port as StoryRowEditor<SubscriptionRecord>
+            : null,
+        activeOwner: _activeOwner,
+        row: SubscriptionRecord(
+          id: c.recordId,
+          name: p.name!,
+          amount: p.amount!,
+          period: p.period!,
+          nextDate: p.nextDate,
+        ),
+        taken: () async => nameTakenBy(
+          await port.subscriptions(c.ownerRef),
+          c.recordId,
+          idOf: (r) => r.id,
+          keyOf: (r) => _fold(r.name),
+          key: name,
+        ),
+      );
+    }
     final List<SubscriptionRecord> saved;
     try {
       saved = await port.subscriptions(c.ownerRef);

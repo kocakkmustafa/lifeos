@@ -8,6 +8,7 @@ import 'package:lifeos/domain/write_gate/journaled_write.dart';
 import 'package:lifeos/domain/write_gate/recovery.dart';
 import 'package:lifeos/domain/write_gate/write_commit.dart';
 import 'package:lifeos/domain/write_gate/write_gate.dart';
+import 'package:lifeos/domain/write_gate/write_lock.dart';
 import 'package:lifeos/domain/write_gate/write_types.dart';
 
 import 'write_gate_test_support.dart';
@@ -33,6 +34,30 @@ WritePlan _plan(
   ),
   kCtx,
 ).plan!;
+
+/// One write of the records [ids] together.
+WritePlan _planOf(List<String> ids, String key, String status) =>
+    WriteGate.planSteps(
+      StepsWriteRequest(
+        kind: 'person_card',
+        op: WriteOp.update,
+        recordId: journalRecordIdOf(ids),
+        ownerRef: 'acct:a',
+        source: WriteSource.ui,
+        occurredAt: kNow - 10,
+        idempotencyKey: key,
+        steps: [
+          WriteStep(
+            stepNo: 0,
+            store: StoreKind.hive,
+            op: WriteOp.update,
+            target: _t,
+            payload: {'status': status},
+          ),
+        ],
+      ),
+      kCtx,
+    ).plan!;
 
 /// A write of `done` over `none`, cut after its step: the row stays `intent`.
 Future<FakeExecutor> _cutWrite() async {
@@ -88,6 +113,47 @@ void main() {
     // Still open for Recovery (compensate marks it before it reads).
     expect(ex.journals['j-w1']!.status, JournalStatus.compensating);
     expect(ex.journals.containsKey('j-w2'), isFalse);
+  });
+
+  test('an open row that also names a record this write does not lock is '
+      'left to Recovery and refuses the write', () async {
+    final ex = FakeExecutor()..data[_k] = {'status': 'none'};
+    ex.crashAtMutation = 2;
+    await expectLater(
+      WriteGate.commit(_planOf(const ['d1', 'd2'], 'w1', 'done'), ex),
+      throwsA(isA<SimulatedCrash>()),
+    );
+    ex.crashAtMutation = null;
+    expect(ex.journals['j-w1']!.status, JournalStatus.intent);
+    final before = ex.snapshot();
+    for (final id in const ['d1', 'd2']) {
+      final r = await WriteGate.commit(_planOf([id], 'w-$id', 'stale'), ex);
+      expect(r.status, WriteStatus.rejected, reason: id);
+      expect(r.error, kOpenStepOfRecord, reason: id);
+      expect(ex.snapshot(), before, reason: id);
+    }
+    await _recover(ex);
+    expect(ex.journals['j-w1']!.status, JournalStatus.rolledBack);
+    expect(ex.data[_k], {'status': 'none'});
+    final again = await WriteGate.commit(_plan('w3', {'status': 'done'}), ex);
+    expect(again.status, WriteStatus.applied);
+  });
+
+  test('a write that names every record of the open row resolves it', () async {
+    final ex = FakeExecutor()..data[_k] = {'status': 'none'};
+    ex.crashAtMutation = 2;
+    await expectLater(
+      WriteGate.commit(_planOf(const ['d1', 'd2'], 'w1', 'done'), ex),
+      throwsA(isA<SimulatedCrash>()),
+    );
+    ex.crashAtMutation = null;
+    final r = await WriteGate.commit(
+      _planOf(const ['d1', 'd2'], 'w2', 'done'),
+      ex,
+    );
+    expect(r.status, WriteStatus.applied);
+    expect(ex.journals['j-w1']!.status, JournalStatus.rolledBack);
+    expect(ex.data[_k], {'status': 'done'});
   });
 
   test('an open row of another owner with the same id is left to Recovery '

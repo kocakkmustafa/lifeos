@@ -233,6 +233,192 @@ class StudyStoryWrites {
     );
   }
 
+  /// The owner's standing session [id] with its standing course, or null.
+  Future<(StudyDailyLogData, CourseData)?> standingSession(
+    OwnerAtWrite owner,
+    String id,
+  ) async {
+    final log = await (selectOf(
+      _db,
+      owner,
+      _db.studyDailyLogs,
+    )..where((t) => t.id.equals(id) & t.deletedAt.isNull())).getSingleOrNull();
+    final course = log == null
+        ? null
+        : await _standingCourse(owner, log.courseId);
+    return log == null || course == null ? null : (log, course);
+  }
+
+  Future<CourseData?> _standingCourse(OwnerAtWrite owner, String id) =>
+      (selectOf(_db, owner, _db.courses)
+            ..where((t) => t.id.equals(id) & t.deletedAt.isNull()))
+          .getSingleOrNull();
+
+  /// The owner's standing course [id] with the session a story made it with:
+  /// the two were written at one moment. Null when either is gone.
+  Future<(StudyDailyLogData, CourseData)?> standingStart(
+    OwnerAtWrite owner,
+    String id,
+  ) async {
+    final course = await _standingCourse(owner, id);
+    if (course == null) return null;
+    final first = [
+      for (final l in await _sessionsOf(owner, id))
+        if (l.deletedAt == null &&
+            l.createdAt.isAtSameMomentAs(course.createdAt))
+          l,
+    ];
+    return first.length == 1 ? (first.single, course) : null;
+  }
+
+  Future<List<StudyDailyLogData>> _sessionsOf(OwnerAtWrite owner, String id) =>
+      (selectOf(
+        _db,
+        owner,
+        _db.studyDailyLogs,
+      )..where((t) => t.courseId.equals(id))).get();
+
+  /// The course [w.replaces] a story made and its first session with these
+  /// values. Another active course of the new name is refused.
+  Future<WriteResult> amendStart(
+    StudyStoryWrite w, {
+    required String course,
+    required String Function(String) keyOf,
+    required bool book,
+    required int minutes,
+    required String day,
+    required DateTime now,
+  }) {
+    final id = w.replaces!;
+    return _run(
+      w,
+      kind: kStudyCourseStartKind,
+      recordId: id,
+      body: () async {
+        final saved = await standingStart(w.owner, id);
+        if (saved == null) throw const _Refused('gone');
+        final (log, was) = saved;
+        if (keyOf(course) != keyOf(was.name)) {
+          for (final c in await activeCourses(w.owner)) {
+            if (c.id != id && keyOf(c.name) == keyOf(course)) {
+              throw const _Refused('exists');
+            }
+          }
+        }
+        await _writeCourse(
+          w,
+          id,
+          CoursesCompanion(
+            name: Value(course),
+            // A form the screens gave it (school, online) stays while it is
+            // a course.
+            type: book == (was.type == 'book')
+                ? const Value.absent()
+                : Value(book ? 'book' : 'self_study'),
+            startDate: was.startDate == log.date
+                ? Value(day)
+                : const Value.absent(),
+            updatedAt: Value(now),
+          ),
+        );
+        await _writeSession(
+          w,
+          log.id,
+          StudyDailyLogsCompanion(
+            date: Value(day),
+            minutesStudied: Value(minutes),
+            updatedAt: Value(now),
+          ),
+        );
+      },
+    );
+  }
+
+  /// Marks the session [w.replaces] deleted.
+  Future<WriteResult> removeSession(
+    StudyStoryWrite w, {
+    required DateTime now,
+  }) => _run(
+    w,
+    kind: Kinds042.studyLog,
+    recordId: w.replaces!,
+    body: () => _writeSession(
+      w,
+      w.replaces!,
+      StudyDailyLogsCompanion(deletedAt: Value(now), updatedAt: Value(now)),
+    ),
+  );
+
+  /// Marks the first session of the course [w.replaces] deleted, and the
+  /// course too when the person kept nothing else on it: no other session,
+  /// no plan row, nothing filled in on its screen.
+  Future<WriteResult> removeStart(StudyStoryWrite w, {required DateTime now}) {
+    final id = w.replaces!;
+    return _run(
+      w,
+      kind: kStudyCourseStartKind,
+      recordId: id,
+      body: () async {
+        final saved = await standingStart(w.owner, id);
+        if (saved == null) throw const _Refused('gone');
+        final (log, course) = saved;
+        final others = (await _sessionsOf(
+          w.owner,
+          id,
+        )).any((l) => l.id != log.id && l.deletedAt == null);
+        final plans =
+            await (selectOf(_db, w.owner, _db.studyPrograms)
+                  ..where((t) => t.courseId.equals(id))
+                  ..limit(1))
+                .get();
+        await _writeSession(
+          w,
+          log.id,
+          StudyDailyLogsCompanion(deletedAt: Value(now), updatedAt: Value(now)),
+        );
+        if (others ||
+            plans.isNotEmpty ||
+            course.progressPct != 0 ||
+            course.endDate != null ||
+            course.platform != null ||
+            course.certificateUrl != null) {
+          return;
+        }
+        await _writeCourse(
+          w,
+          id,
+          CoursesCompanion(deletedAt: Value(now), updatedAt: Value(now)),
+        );
+      },
+    );
+  }
+
+  Future<void> _writeCourse(
+    StudyStoryWrite w,
+    String id,
+    CoursesCompanion to,
+  ) async {
+    final n = await (updateOf(
+      _db,
+      w.owner,
+      _db.courses,
+    )..where((t) => t.id.equals(id) & t.deletedAt.isNull())).write(to);
+    if (n != 1) throw const _Refused('gone');
+  }
+
+  Future<void> _writeSession(
+    StudyStoryWrite w,
+    String id,
+    StudyDailyLogsCompanion to,
+  ) async {
+    final n = await (updateOf(
+      _db,
+      w.owner,
+      _db.studyDailyLogs,
+    )..where((t) => t.id.equals(id) & t.deletedAt.isNull())).write(to);
+    if (n != 1) throw const _Refused('gone');
+  }
+
   static StudyDailyLogsCompanion _log(
     String id,
     String courseId,

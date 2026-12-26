@@ -17,6 +17,8 @@ library;
 import 'dart:convert';
 
 import 'package:crypto/crypto.dart';
+import 'package:lifeos/application/story/kinds/saved_row_change.dart';
+import 'package:lifeos/application/story/story_history.dart' show savedField;
 import 'package:lifeos/application/story/story_kind_support.dart'
     show storyResultOf;
 import 'package:lifeos/domain/model_check/model_answer_sources.dart';
@@ -63,6 +65,33 @@ abstract interface class PersonStoryPort {
   });
 }
 
+/// What a store of people cards offers the history beside its port. A port
+/// without it takes no correction and no deletion. The record is what ONE
+/// story said of the person (the mention that names it), on a card it made
+/// or on a card kept before.
+abstract interface class PersonStoryEditor {
+  /// The card that holds the words of [recordId]; null when no card of
+  /// [ownerRef] does.
+  Future<PersonProposal?> saved(String ownerRef, String recordId);
+
+  /// The card the story made under another name, while nothing else is on
+  /// it. Rejected 'exists' when another card of the owner has the name,
+  /// 'kept' when the card is not the story's alone.
+  Future<WriteResult> renameCard(
+    KindWriteContext c, {
+    required String name,
+    required bool isRole,
+  });
+
+  /// Moves the story's own words to the owner's card [cardId] of the same
+  /// name. No card is made, renamed or deleted, other words stay.
+  Future<WriteResult> move(KindWriteContext c, {required String cardId});
+
+  /// Takes the story's own words off their card; the card goes with them
+  /// only when the story made it and nothing else is on it.
+  Future<WriteResult> remove(KindWriteContext c);
+}
+
 /// The id of the card a story item creates: from its record id, never
 /// random, so a retry finds the same card (32 hex, the cards' id form).
 String personCardIdOf(String storyRecordId) =>
@@ -82,7 +111,49 @@ class PersonProposal extends Proposal {
     required this.day,
     required this.snippet,
     this.cardFor,
+    this.saved = false,
   });
+
+  /// What a story said of a person, as the history corrects it. A card of
+  /// the story alone shows its name; on any other card [cards] are the
+  /// owner's cards of that name ([on] is the one it is on), by their ids.
+  factory PersonProposal.saved({
+    required String name,
+    required bool isRole,
+    required String day,
+    String? on,
+    List<EntityRef> cards = const [],
+  }) => PersonProposal(
+    partIndex: 0,
+    span: const SourceSpan(0, 0),
+    name: savedField('name', PersonKind._nameSpec, name),
+    card: on == null
+        ? null
+        : savedField(
+            'card',
+            ChoiceSpec(
+              [for (final c in cards) c.id],
+              names: {for (final c in cards) c.id: c.label},
+            ),
+            on,
+          ),
+    isRole: isRole,
+    day: day,
+    snippet: '',
+    cardFor: name,
+    saved: true,
+  );
+
+  /// Read back by the history ([PersonProposal.saved]).
+  final bool saved;
+
+  /// The fields a correction may change: the name of a card of the story
+  /// alone, else the card when the owner has another one of the name.
+  Set<String> get changeable => switch (card?.spec) {
+    null => const {'name'},
+    final ChoiceSpec s when s.options.length > 1 => const {'card'},
+    _ => const {},
+  };
 
   @override
   String get kindId => PersonKind.kindId;
@@ -141,10 +212,13 @@ class PersonProposal extends Proposal {
         final spec = f.spec;
         // An option of the strip, or a card's own id (a learned rule keeps
         // the id): only a card among THIS owner's cards for the name.
-        final v = spec is EntitySpec
-            ? spec.valueOf(value) ??
-                  spec.candidates.where((c) => c.id == value).firstOrNull
-            : null;
+        final v = switch (spec) {
+          EntitySpec() =>
+            spec.valueOf(value) ??
+                spec.candidates.where((c) => c.id == value).firstOrNull,
+          final ChoiceSpec s => s.options.contains(value) ? value : null,
+          _ => null,
+        };
         return _copy(
           card: SourcedField(
             key: 'card',
@@ -177,6 +251,7 @@ class PersonProposal extends Proposal {
     day: day,
     snippet: snippet,
     cardFor: clearCard ? null : (cardFor ?? this.cardFor),
+    saved: saved,
   );
 
   @override
@@ -189,6 +264,7 @@ class PersonProposal extends Proposal {
     'card': switch (cardValue) {
       final EntityRef e => e.id,
       NoEntity() => 'new',
+      final String id => id,
       _ => null,
     },
     'day': day,
@@ -206,12 +282,35 @@ class PersonWriter implements KindWriter {
     if (p is! PersonProposal) {
       return const KindWriteResult(StoryWriteStatus.rejected, error: 'kind');
     }
+    final Object asked = port;
+    if (c.op == WriteOp.delete || c.correction) {
+      if (asked is! PersonStoryEditor || !namesStandingRow(c)) {
+        return const KindWriteResult(StoryWriteStatus.rejected, error: 'op');
+      }
+      // Taking words away needs no answer of memory.
+      if (c.op == WriteOp.delete) return _answer(await asked.remove(c), c);
+    }
     // The answer of memory is read again at the write: relationships or all
     // learning turned off after the offer stores nobody.
     if (!port.enabledSensitive().contains('relationships')) {
       return const KindWriteResult(StoryWriteStatus.rejected, error: 'off');
     }
     final name = p.nameValue?.trim();
+    if (c.correction && asked is PersonStoryEditor) {
+      if (p.card != null) {
+        final to = p.cardValue;
+        return to is String
+            ? _answer(await asked.move(c, cardId: to), c)
+            : const KindWriteResult(StoryWriteStatus.rejected, error: 'asked');
+      }
+      if (name == null || name.isEmpty || name.length > kPersonNameMax) {
+        return const KindWriteResult(StoryWriteStatus.rejected, error: 'asked');
+      }
+      return _answer(
+        await asked.renameCard(c, name: name, isRole: p.isRole),
+        c,
+      );
+    }
     final card = p.cardValue;
     // A card not answered, or answered for another name, is never guessed.
     if (name == null ||
@@ -236,6 +335,9 @@ class PersonWriter implements KindWriter {
     }
     return storyResultOf(r, cardId);
   }
+
+  static KindWriteResult _answer(WriteResult r, KindWriteContext c) =>
+      savedRowResult(r, c, foreignOwner: kPersonForeignOwner);
 
   /// A card has no derived rows.
   @override
@@ -400,7 +502,8 @@ class PersonKind implements StoryKind, KindPrepareOwn {
         const FieldProblem('name', 'tooLong'),
       // Not read yet: the choose reads the cards first (and asks then).
       if (x.card != null &&
-          ((c is! EntityRef && c is! NoEntity) || x.cardFor != x.nameValue))
+          ((x.saved ? c is! String : c is! EntityRef && c is! NoEntity) ||
+              x.cardFor != x.nameValue))
         const FieldProblem('card', 'asked'),
     ];
   }

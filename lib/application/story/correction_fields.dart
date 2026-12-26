@@ -174,7 +174,14 @@ final Map<String, Map<String, RuleField>> correctionFields = {
     'type': const RuleChoice(lifePlanTypes),
   },
   LifePlanProgressKind.kindId: {'day': _never, 'percent': _qty, 'plan': _never},
-  'habit_check': {'day': _never, 'routine': _never},
+  'habit_check': {
+    'day': _never,
+    'routine': _never,
+    'state': const RuleChoice([
+      'storyRoutineStateDone',
+      'storyRoutineStateSkipped',
+    ]),
+  },
   'journal_entry': {'day': _never, 'text': _never},
   // L2-083: the name is the person's own words (never learned); the card is
   // a link to one of the owner's own people cards, set only when that card

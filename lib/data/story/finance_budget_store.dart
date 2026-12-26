@@ -10,12 +10,15 @@ import 'package:drift/drift.dart';
 import 'package:lifeos/application/story/kinds/budget_kind.dart';
 import 'package:lifeos/application/story/kinds/expense_kind.dart'
     show fromMinor;
+import 'package:lifeos/application/story/kinds/finance_story_words.dart'
+    show StoryRowEditor;
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/repositories/write/owned_gate_write.dart';
 import 'package:lifeos/data/story/finance_story_rows.dart';
 
-class DriftFinanceBudgetPort implements FinanceBudgetPort {
+class DriftFinanceBudgetPort
+    implements FinanceBudgetPort, StoryRowEditor<BudgetRecord> {
   DriftFinanceBudgetPort(
     this._db, {
     String Function()? scope,
@@ -83,6 +86,55 @@ class DriftFinanceBudgetPort implements FinanceBudgetPort {
             .write(
               FinanceBudgetsCompanion(
                 monthlyLimit: Value(limit),
+                updatedAt: Value(now),
+              ),
+            );
+    if (n != 1) throw const FinanceStoryRowGone();
+  }
+
+  /// L2-080 — a correction asked in the history: every told value of the
+  /// row, by its id. An amount that did not change stays exactly as saved.
+  @override
+  Future<void> amend(String ownerRef, String recordId, BudgetRecord row) async {
+    final o = financeStoryOwner(_scope(), ownerRef);
+    final old = (await budgets(
+      ownerRef,
+    )).where((r) => r.id == recordId).firstOrNull;
+    if (old == null) throw const FinanceStoryRowGone();
+    final n =
+        await (updateOf(_db, o, _db.financeBudgets)..where(
+              (t) =>
+                  t.id.equals(recordId) &
+                  t.currency.equals(row.limit.currency) &
+                  t.deletedAt.isNull() &
+                  t.ownerRef.equals(o.ownerRef),
+            ))
+            .write(
+              FinanceBudgetsCompanion(
+                category: Value(row.category),
+                monthlyLimit: row.limit == old.limit
+                    ? const Value.absent()
+                    : Value(fromMinor(row.limit.minor, row.limit.currency)),
+                updatedAt: Value(_clock().toUtc()),
+              ),
+            );
+    if (n != 1) throw const FinanceStoryRowGone();
+  }
+
+  @override
+  Future<void> remove(String ownerRef, String recordId) async {
+    final o = financeStoryOwner(_scope(), ownerRef);
+    final now = _clock().toUtc();
+    final n =
+        await (updateOf(_db, o, _db.financeBudgets)..where(
+              (t) =>
+                  t.id.equals(recordId) &
+                  t.deletedAt.isNull() &
+                  t.ownerRef.equals(o.ownerRef),
+            ))
+            .write(
+              FinanceBudgetsCompanion(
+                deletedAt: Value(now),
                 updatedAt: Value(now),
               ),
             );

@@ -30,6 +30,8 @@ void bindCorrectionLearning() {
       StripWords(l, locale).option(kind, field, spec, option);
   StoryValueWordPorts.quantity = (l, locale, q) =>
       StripWords(l, locale).quantity(q);
+  StoryValueWordPorts.field = (l, locale, kind, field) =>
+      StripWords(l, locale).fieldOrOther(kind, field);
 }
 
 void unbindCorrectionLearning() {
@@ -37,4 +39,5 @@ void unbindCorrectionLearning() {
   CorrectionLearningPorts.allowed = null;
   StoryValueWordPorts.option = null;
   StoryValueWordPorts.quantity = null;
+  StoryValueWordPorts.field = null;
 }

@@ -6,7 +6,7 @@
 ///   `people_cards/<scope>/<cardId>`: ONE card, found by its `id`. A write
 ///   replaces that card whole (or adds it), a delete removes it; every other
 ///   card stays exactly as stored. Other targets go to the next executor.
-/// - [PersonCardWrites.write]: ONE journaled step per card (kind
+/// - [PersonCardWrites.write]: ONE journaled write, a step per card (kind
 ///   [kPersonCardKind]), owner from the scope, taken once; its undo puts the
 ///   card back exactly as it was (or removes a created one). Without a bound
 ///   gate it writes nothing and answers `no_gate`.
@@ -27,6 +27,7 @@ import 'package:lifeos/data/repositories/tracker_entry_gate_writer.dart';
 import 'package:lifeos/domain/write_gate/journal_entry.dart';
 import 'package:lifeos/domain/write_gate/journaled_write.dart';
 import 'package:lifeos/domain/write_gate/store_executor.dart';
+import 'package:lifeos/domain/write_gate/write_lock.dart';
 import 'package:lifeos/domain/write_gate/write_types.dart';
 
 /// Journal kind of one person card (Hive; never a `TxFamily` kind).
@@ -185,6 +186,9 @@ class PersonCardHiveExecutor implements StoreExecutor {
         all.add(card);
       }
       await _write(scope, all);
+      // It holds the new card now: taking this step back is no change of a
+      // card read before.
+      _expected.remove(target);
     });
   }
 
@@ -193,8 +197,17 @@ class PersonCardHiveExecutor implements StoreExecutor {
     final r = route(store, target);
     if (r == null) return _others.delete(store, target);
     final (scope, id) = r;
+    final expected = _expected[target];
     await PeopleCardKeys.serial(() async {
       final all = _read(scope);
+      // A deletion built on a card read before takes away only that card.
+      final now = all.where((c) => c['id'] == id).firstOrNull;
+      if (expected != null &&
+          (now == null || jsonEncode(now) != jsonEncode(expected))) {
+        throw const PersonCardRefused(
+          'People card changed or removed; nothing written.',
+        );
+      }
       final kept = [
         for (final c in all)
           if (c['id'] != id) c,
@@ -230,13 +243,15 @@ class PersonCardWrite {
     required this.occurredAt,
     this.card,
     this.prior,
+    this.second,
   });
 
   /// `'guest'` or `'acct:<scope>'`; the active scope must be its.
   final String ownerRef;
   final String idempotencyKey;
 
-  /// create (a new card [cardId]) or update (the saved card [cardId]).
+  /// create (a new card [cardId]), update (the saved card [cardId]) or
+  /// delete (that card, [prior] as read, no [card]).
   final WriteOp op;
   final String cardId;
   final WriteSource source;
@@ -245,9 +260,14 @@ class PersonCardWrite {
   /// The whole card as it is to be stored (`PersonCard.toJson`).
   final Map<String, Object?>? card;
 
-  /// For an update: the card as read when [card] was built from it. The
+  /// For an update or a delete: the card as read when it was decided. The
   /// write is refused when the stored card is no longer exactly this one.
   final Map<String, Object?>? prior;
+
+  /// Another saved card changed by the same write (an update only), as it is
+  /// to be stored and as it was read. Both change or none, and one undo puts
+  /// both back.
+  final ({Map<String, Object?> card, Map<String, Object?> prior})? second;
 }
 
 class PersonCardWrites {
@@ -293,15 +313,29 @@ class PersonCardWrites {
       );
     }
     final card = w.card;
-    if (w.op == WriteOp.delete ||
-        card == null ||
-        card['id'] != w.cardId ||
-        w.cardId.isEmpty) {
+    final prior = w.prior;
+    // A deletion names the card as it was read: only that one goes.
+    final fits = w.op == WriteOp.delete
+        ? card == null && prior != null
+        : card != null && card['id'] == w.cardId;
+    final second = w.second;
+    final secondId = second?.card['id'];
+    final pair =
+        second == null ||
+        (w.op == WriteOp.update &&
+            prior != null &&
+            secondId is String &&
+            secondId.isNotEmpty &&
+            secondId != w.cardId &&
+            second.prior['id'] == secondId);
+    if (!fits || !pair || w.cardId.isEmpty) {
       return const WriteResult(status: _rejected, error: 'card');
     }
     final target = PersonCardHiveExecutor.target(scope, w.cardId);
-    final prior = w.prior;
-    if (w.op == WriteOp.update) {
+    final other = second == null
+        ? null
+        : PersonCardHiveExecutor.target(scope, '$secondId');
+    if (w.op != WriteOp.create) {
       final now = await ex.read(StoreKind.hive, target);
       if (now == null) {
         return const WriteResult(status: _rejected, error: kPersonCardGone);
@@ -311,37 +345,56 @@ class PersonCardWrites {
         return const WriteResult(status: _rejected, error: kPersonCardChanged);
       }
     }
+    if (second != null && other != null) {
+      final now = await ex.read(StoreKind.hive, other);
+      if (now == null) {
+        return const WriteResult(status: _rejected, error: kPersonCardGone);
+      }
+      if (jsonEncode(now) != jsonEncode(second.prior)) {
+        return const WriteResult(status: _rejected, error: kPersonCardChanged);
+      }
+      PersonCardHiveExecutor.expect(other, second.prior);
+    }
     if (prior != null) PersonCardHiveExecutor.expect(target, prior);
     try {
-      return await _commit(w, ex, target, card);
+      return await _commit(w, ex, [
+        (target, card ?? const {}),
+        if (second != null && other != null) (other, second.card),
+      ]);
     } finally {
       if (prior != null) PersonCardHiveExecutor.release(target);
+      if (other != null) PersonCardHiveExecutor.release(other);
     }
   }
 
   Future<WriteResult> _commit(
     PersonCardWrite w,
     StoreExecutor ex,
-    String target,
-    Map<String, Object?> card,
+    List<(String, Map<String, Object?>)> cards,
   ) {
     return GateWrites.steps(
       StepsWriteRequest(
         kind: kPersonCardKind,
         op: w.op,
-        recordId: w.cardId,
+        // Both cards: the undo data holds them, so the erasure of either
+        // empties the row and waits for it.
+        recordId: journalRecordIdOf([
+          w.cardId,
+          ?w.second?.card['id'] as String?,
+        ]),
         ownerRef: w.ownerRef,
         source: w.source,
         occurredAt: w.occurredAt.millisecondsSinceEpoch,
         idempotencyKey: w.idempotencyKey,
         steps: [
-          WriteStep(
-            stepNo: 0,
-            store: StoreKind.hive,
-            op: w.op,
-            target: target,
-            payload: card,
-          ),
+          for (final (i, (target, card)) in cards.indexed)
+            WriteStep(
+              stepNo: i,
+              store: StoreKind.hive,
+              op: w.op,
+              target: target,
+              payload: card,
+            ),
         ],
       ),
       ex,

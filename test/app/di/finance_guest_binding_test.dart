@@ -18,6 +18,7 @@ import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/repositories/write/owned_gate_write.dart';
 import 'package:lifeos/domain/finance/finance_rule.dart';
+import 'package:lifeos/domain/story/story_duplicates.dart';
 import 'package:lifeos/domain/story/story_kind.dart';
 import 'package:lifeos/domain/story/story_pipeline.dart';
 import 'package:lifeos/features/finance/providers/finance_planning_providers.dart';
@@ -116,6 +117,101 @@ void main() {
     expect((await screens.getAssets()).single.quantity, 10);
     await c.undo(saved, ownerRefNow: 'guest');
     expect(await screens.getAssets(), isEmpty);
+  });
+
+  /// Told over the guest's own hand-entered record: "replace" is chosen.
+  Future<(StoryCommit, StripItem)> replaceSaved(
+    StoryKind kind,
+    String text,
+  ) async {
+    final kinds = StoryKinds.forTest([kind]);
+    final c = h.commit(kinds);
+    final item = await c.prepare(
+      h.items(kinds, text, profileCurrency: 'USD', ownerRef: 'guest').single,
+      h.now,
+      twins: true,
+    );
+    expect(item.existing, isNotNull, reason: 'the saved record is shown');
+    final saved = await c.choose(
+      item.copyWith(conflict: ConflictChoice.replace),
+      ownerRefNow: 'guest',
+      now: h.now,
+    );
+    expect(saved.state, StripItemState.saved, reason: '$text: ${saved.note}');
+    return (c, saved);
+  }
+
+  group('a record the guest entered by hand:', () {
+    test('a budget takes the told limit, undo brings the old back', () async {
+      final id = await screens.upsertBudget(
+        category: 'grocery',
+        monthlyLimit: 250,
+      );
+      final before = (await screens.getBudgets()).single;
+      final (c, saved) = await replaceSaved(
+        BudgetKind(),
+        'set a monthly grocery budget of 400 USD',
+      );
+      final now = (await screens.getBudgets()).single;
+      expect((now.id, now.monthlyLimit), (id, 400));
+      await c.undo(saved, ownerRefNow: 'guest');
+      expect((await screens.getBudgets()).single, before);
+    });
+
+    test('a goal takes the told target, undo brings the old back', () async {
+      final id = await screens.upsertGoal(
+        name: 'car',
+        targetAmount: 3000,
+        currentAmount: 120,
+      );
+      final before = (await screens.getGoals()).single;
+      final (c, saved) = await replaceSaved(
+        FinanceGoalKind(),
+        'save up 5000 USD for a car',
+      );
+      final now = (await screens.getGoals()).single;
+      expect((now.id, now.targetAmount, now.currentAmount), (id, 5000, 120));
+      await c.undo(saved, ownerRefNow: 'guest');
+      expect((await screens.getGoals()).single, before);
+    });
+
+    test('a subscription takes the told amount, undo brings the old '
+        'back', () async {
+      final id = await screens.upsertSubscription(title: 'Netflix', amount: 7);
+      final before = (await screens.getSubscriptions()).single;
+      final (c, saved) = await replaceSaved(
+        SubscriptionKind(),
+        'my Netflix subscription is 10 USD a month',
+      );
+      final now = (await screens.getSubscriptions()).single;
+      expect((now.id, now.amount), (id, 10));
+      await c.undo(saved, ownerRefNow: 'guest');
+      expect((await screens.getSubscriptions()).single, before);
+    });
+
+    test(
+      'a holding takes the told numbers, undo brings the old back',
+      () async {
+        final id = await screens.upsertAsset(
+          assetName: 'ACME',
+          assetType: 'stock',
+          quantity: 4,
+          avgPrice: 20,
+        );
+        final before = (await screens.getAssets()).single;
+        final (c, saved) = await replaceSaved(
+          PortfolioKind(),
+          'I have 10 shares of ACME worth 500 USD',
+        );
+        final now = (await screens.getAssets()).single;
+        expect(
+          (now.id, now.quantity, now.avgPrice, now.currentValueOverride),
+          (id, 10, 20, 500),
+        );
+        await c.undo(saved, ownerRefNow: 'guest');
+        expect((await screens.getAssets()).single, before);
+      },
+    );
   });
 
   test('an old row without a name stays as it is: the story makes the '

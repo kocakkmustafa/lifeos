@@ -366,6 +366,16 @@ class FinanceGoalWriter implements KindWriter {
   Future<KindWriteResult> write(Proposal p, KindWriteContext c) async {
     final port = this.port;
     if (port == null) return const KindWriteResult(StoryWriteStatus.noGate);
+    if (c.op == WriteOp.delete) {
+      return storyRowChange<FinanceGoalRecord>(
+        c,
+        kind: financeGoalKind,
+        editor: port is StoryRowEditor<FinanceGoalRecord>
+            ? port as StoryRowEditor<FinanceGoalRecord>
+            : null,
+        activeOwner: _activeOwner,
+      );
+    }
     if (p is! FinanceGoalProposal || financeGoalProblems(p).isNotEmpty) {
       return KindWriteResult(StoryWriteStatus.rejected, recordId: c.recordId);
     }
@@ -376,6 +386,28 @@ class FinanceGoalWriter implements KindWriter {
       );
     }
     final name = _fold(p.name!);
+    if (c.correction) {
+      return storyRowChange<FinanceGoalRecord>(
+        c,
+        kind: financeGoalKind,
+        editor: port is StoryRowEditor<FinanceGoalRecord>
+            ? port as StoryRowEditor<FinanceGoalRecord>
+            : null,
+        activeOwner: _activeOwner,
+        row: FinanceGoalRecord(
+          id: c.recordId,
+          name: p.name!,
+          target: p.target!,
+        ),
+        taken: () async => nameTakenBy(
+          await port.goals(c.ownerRef),
+          c.recordId,
+          idOf: (r) => r.id,
+          keyOf: (r) => _fold(r.name),
+          key: name,
+        ),
+      );
+    }
     final List<FinanceGoalRecord> saved;
     try {
       saved = await port.goals(c.ownerRef);

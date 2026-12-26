@@ -157,6 +157,7 @@ class KindWriteContext {
     this.op = WriteOp.create,
     this.replaces,
     this.origin = WriteOrigin.confirmed,
+    this.correction = false,
   });
 
   final String ownerRef;
@@ -182,6 +183,11 @@ class KindWriteContext {
   /// [WriteOrigin.unconfirmed] for an item saved without asking (L2-055):
   /// the journal row says so, the history shows it.
   final WriteOrigin origin;
+
+  /// L2-080: a change asked in the history. The update rewrites the record
+  /// [replaces] with every value of the proposal (its name too), found by its
+  /// id and never by its words; false for the strip's "replace" of a twin.
+  final bool correction;
 }
 
 enum StoryWriteStatus {
