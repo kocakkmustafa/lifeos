@@ -848,7 +848,7 @@ class SyncService {
       checkCurrent: lifetime.checkCurrent,
     );
     final after = resume ? EncryptedPullPlace.read() : 0;
-    observed.pullGoesOn = after > 0;
+    observed.pullGoesOn = stats.resumed = after > 0;
     final failedRowIds = <String>[];
     final refused = EncryptedPullPlace.refusedBefore(after);
     var lastChange = after;

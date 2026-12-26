@@ -84,8 +84,10 @@ final class SyncConflicts {
     };
   }
 
-  /// The ids this run has read from the server.
+  /// The ids this run has read from the server. [resumed]: it goes on after an
+  /// interruption, so an earlier run has read some that are not named here.
   final arrived = <String>{};
+  bool resumed = false;
 
   int total = 0;
   int autoMerged = 0;
@@ -121,7 +123,9 @@ final class SyncConflicts {
     final sent = sentVersions;
     // Before the first complete run only [arrived] is known to be there: a file
     // can have been restored before the person signed in.
-    if (sent == null && lastRunAt <= 0 && !arrived.contains(id)) return true;
+    if (sent == null && lastRunAt <= 0 && !resumed && !arrived.contains(id)) {
+      return true;
+    }
     // Entries carry the mark, except those of a restored backup file.
     if (kind == 'entry')
       return at is! int || (sent?.containsKey(restoredMark) ?? false);
