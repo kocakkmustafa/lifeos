@@ -11,7 +11,7 @@
 /// The cursor of the older app lies ahead where it held such a time, so a copy
 /// before it can still be an edit nobody has sent. The log tells: its times are
 /// those of this phone. An edit after the last good run keeps its time; one near
-/// it, or without a log, gets the earlier time but counts as unsent, so it is
+/// it, without a log or without a plain row gets the earlier time but counts as unsent, so it is
 /// shown when it loses. A deletion never came from a plain row: its time is true.
 library;
 
@@ -33,14 +33,14 @@ const _zones = Duration(hours: 26);
 const _aRun = Duration(minutes: 5);
 
 /// The end of the last good run by the clock of this phone; null: not known.
-int? lastGoodRunAt(List<Map<String, dynamic>> logs) {
-  int? last;
+/// The newest is the first. A time after [now] is of a clock that was wrong.
+int? lastGoodRunAt(List<Map<String, dynamic>> logs, int now) {
   for (final log in logs) {
+    if (log['status'] != 'ok') continue;
     final at = log['at'];
-    if (log['status'] != 'ok' || at is! int) continue;
-    if (last == null || at > last) last = at;
+    return at is int && at <= now ? at : null;
   }
-  return last;
+  return null;
 }
 
 /// The time a copy of [at] gets. [plainAt]: [plainVersionTime] of its plain
@@ -97,9 +97,9 @@ Future<void> timeOldCopies(
         }
       }
     }
-    final lastRun = lastGoodRunAt(HiveService.readSyncLogs());
-    final queue = SyncSendQueue.read();
     final now = DateTime.now().millisecondsSinceEpoch;
+    final lastRun = lastGoodRunAt(HiveService.readSyncLogs(), now);
+    final queue = SyncSendQueue.read();
     final times = <(String, String, int, int)>[];
     for (final (kind, row) in copies) {
       final id = '${row['id']}';
@@ -109,7 +109,8 @@ Future<void> timeOldCopies(
       final plainAt = plain[id];
       var time = oldCopyTime(at, plainAt);
       if (time != plainAt) {
-        if (lastRun != null && at > lastRun) time = at;
+        // Without a plain row another phone may have deleted it since.
+        if (plainAt != null && lastRun != null && at > lastRun) time = at;
         if (lastRun == null || at > lastRun - _aRun.inMilliseconds) {
           queue.wait(
             id,
