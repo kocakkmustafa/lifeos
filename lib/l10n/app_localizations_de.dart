@@ -6151,11 +6151,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsSyncQuotaSnack =>
-      'Der Cloud-Speicher ist voll, deshalb ist die Synchronisierung pausiert. Deine Daten sind auf diesem Gerät sicher. Versuche es später erneut.';
+      'Der Cloud-Speicher ist voll. Neue Einträge bleiben nur auf diesem Gerät. Lösche, was du nicht mehr brauchst, um Platz zu schaffen. Änderungen von deinen anderen Geräten kommen weiterhin an.';
 
   @override
   String get settingsSyncQuotaRowSub =>
-      'Cloud-Speicher voll – Synchronisierung pausiert';
+      'Cloud-Speicher voll: neue Einträge bleiben auf diesem Gerät';
 
   @override
   String get settingsSyncPausedSub =>
@@ -6164,6 +6164,66 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get settingsSyncPausedSnack =>
       'Die Synchronisierung ist bei uns für eine Weile pausiert. Deine Daten sind auf diesem Gerät sicher, nichts ist verloren. Sie läuft später von selbst weiter.';
+
+  @override
+  String get syncReviewTitle => 'Auf zwei Geräten geändert';
+
+  @override
+  String syncReviewRowSub(int count) {
+    return 'Anzusehen: $count';
+  }
+
+  @override
+  String get syncReviewIntro =>
+      'Zwei deiner Geräte haben denselben Eintrag geändert. Die spätere Änderung gilt. Die andere Version bleibt hier, nur auf diesem Gerät.';
+
+  @override
+  String get syncReviewClock =>
+      'Die Uhren der Geräte entscheiden, was später ist. Geht eine falsch, kann die falsche Version gelten.';
+
+  @override
+  String get syncReviewEmpty => 'Nichts anzusehen.';
+
+  @override
+  String get syncReviewCounts => 'Diese Version gilt';
+
+  @override
+  String get syncReviewOther => 'Diese Version gilt nicht';
+
+  @override
+  String get syncReviewThisDevice => 'Dieses Gerät';
+
+  @override
+  String get syncReviewOtherDevice => 'Anderes Gerät';
+
+  @override
+  String get syncReviewDeleted => 'Gelöscht';
+
+  @override
+  String get syncReviewSeen => 'Gesehen';
+
+  @override
+  String syncReviewDropped(int count) {
+    return 'Ältere Versionen, die fehlen, weil die Liste voll war: $count';
+  }
+
+  @override
+  String syncRefusedUpdateApp(int count) {
+    return 'Mit einer neueren LifeOS-Version gespeichert: $count. Aktualisiere die App, um sie zu sehen.';
+  }
+
+  @override
+  String syncRefusedTryAgain(int count) {
+    return 'Nicht lesbar: $count. Sie bleiben auf dem Server; wir versuchen es erneut.';
+  }
+
+  @override
+  String get syncRefusedNotYours =>
+      'Einträge eines anderen Kontos wurden nicht angezeigt.';
+
+  @override
+  String get syncUpdateAppSnack =>
+      'Synchronisierung abgeschlossen. Einige Einträge brauchen eine neuere LifeOS-Version: Aktualisiere die App.';
 
   @override
   String get settingsRowExportTitle => 'Exportieren';
@@ -17684,6 +17744,18 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get searchReadyTitle => 'Fertige Ansichten';
+
+  @override
+  String get searchReadyWeek => 'Letzte 7 Tage';
+
+  @override
+  String get searchReadyMoney => 'Finanzen, letzte 30 Tage';
+
+  @override
+  String get searchReadyHealth => 'Gesundheit, letzte 7 Tage';
+
+  @override
   String get searchRecordGone =>
       'Dieser Eintrag kann nicht mehr angezeigt werden.';
 
@@ -18873,6 +18945,14 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get imageTextUnavailable =>
       'Dieses Telefon kann noch keinen Text aus einem Foto lesen. Du kannst den Text stattdessen eintippen.';
+
+  @override
+  String get imageTextLatinOnly =>
+      'Auf diesem Telefon werden nur lateinische Buchstaben (A, B, C) gelesen. Andere Schriften können als falsche Buchstaben erscheinen.';
+
+  @override
+  String get imageTextOtherLetters =>
+      'Auf diesem Telefon lassen sich aus einem Foto nur lateinische Buchstaben (A, B, C) lesen, nicht die Schrift deiner Sprache. Du kannst den Text stattdessen eintippen.';
 
   @override
   String get imageTextFromGallery => 'Foto auswählen';

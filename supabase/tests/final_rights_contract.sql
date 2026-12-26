@@ -76,6 +76,9 @@ function ops_private.budget_spent(date) owner-rights
 function ops_private.call_sender() owner-rights
 function ops_private.check_alarms() owner-rights
 function ops_private.daily_due(timestamp with time zone,timestamp with time zone) caller-rights
+function ops_private.encrypted_sync_count_usage() owner-rights
+function ops_private.encrypted_sync_recount() caller-rights
+function ops_private.encrypted_sync_usage_add(uuid,bigint,bigint,bigint,bigint,bigint,bigint) caller-rights
 function ops_private.measure(ops_private.rules) owner-rights
 function ops_private.rights_changed() owner-rights
 function ops_private.rights_now() owner-rights
@@ -106,6 +109,7 @@ function public.consume_household_invitation(text) owner-rights service_role
 function public.delete_account_cleanup_step(uuid,text) owner-rights service_role
 function public.encrypted_sync_records_current_root() caller-rights
 function public.encrypted_sync_records_forbid_user_id_change() caller-rights anon authenticated service_role
+function public.encrypted_sync_records_keep_format() caller-rights
 function public.encrypted_sync_records_number_change() caller-rights
 function public.erase_tracker_records(uuid[],uuid[],uuid[]) caller-rights authenticated
 function public.lifeos_guard_erased_tracker_record() caller-rights authenticated service_role
@@ -275,6 +279,8 @@ table ops_private.accepted_rights
 table ops_private.alarms
 table ops_private.backup_state
 table ops_private.budget_days
+table ops_private.encrypted_sync_quota
+table ops_private.encrypted_sync_usage
 table ops_private.notices
 table ops_private.refused_calls
 table ops_private.rules
@@ -315,7 +321,11 @@ trigger spend_counted AFTER INSERT OR UPDATE OF reserved_nano_usd, cost_nano_usd
 trigger subscriptions_reject_stale_notification BEFORE UPDATE ON public.subscriptions FOR EACH ROW EXECUTE FUNCTION public.subscriptions_reject_stale_notification()
 trigger trg_encrypted_sync_records_current_root BEFORE INSERT OR UPDATE ON public.encrypted_sync_records FOR EACH ROW EXECUTE FUNCTION public.encrypted_sync_records_current_root()
 trigger trg_encrypted_sync_records_forbid_user_id_change BEFORE UPDATE ON public.encrypted_sync_records FOR EACH ROW EXECUTE FUNCTION public.encrypted_sync_records_forbid_user_id_change()
+trigger trg_encrypted_sync_records_keep_format BEFORE UPDATE ON public.encrypted_sync_records FOR EACH ROW WHEN ((new.schema_version < old.schema_version)) EXECUTE FUNCTION public.encrypted_sync_records_keep_format()
 trigger trg_encrypted_sync_records_number_change BEFORE INSERT OR UPDATE ON public.encrypted_sync_records FOR EACH ROW EXECUTE FUNCTION public.encrypted_sync_records_number_change()
+trigger trg_encrypted_sync_records_usage_delete AFTER DELETE ON public.encrypted_sync_records REFERENCING OLD TABLE AS old_rows FOR EACH STATEMENT EXECUTE FUNCTION ops_private.encrypted_sync_count_usage()
+trigger trg_encrypted_sync_records_usage_insert AFTER INSERT ON public.encrypted_sync_records REFERENCING NEW TABLE AS new_rows FOR EACH STATEMENT EXECUTE FUNCTION ops_private.encrypted_sync_count_usage()
+trigger trg_encrypted_sync_records_usage_update AFTER UPDATE ON public.encrypted_sync_records REFERENCING OLD TABLE AS old_rows NEW TABLE AS new_rows FOR EACH STATEMENT EXECUTE FUNCTION ops_private.encrypted_sync_count_usage()
 trigger trg_mcp_tokens_limit_new BEFORE INSERT ON mcp_private.tokens FOR EACH ROW EXECUTE FUNCTION mcp_private.limit_new_tokens()
 trigger trg_sync_pairing_sessions_guard BEFORE INSERT OR UPDATE ON public.sync_pairing_sessions FOR EACH ROW EXECUTE FUNCTION public.sync_pairing_sessions_guard()
 trigger trg_sync_recovery_wrappers_current_root BEFORE INSERT ON public.sync_recovery_wrappers FOR EACH ROW EXECUTE FUNCTION public.sync_recovery_wrappers_current_root()

@@ -25,6 +25,7 @@ class TellTileService : TileService() {
         }
     }
 
+    // The old Intent form runs only below Android 14, where the new one is missing.
     @SuppressLint("StartActivityAndCollapseDeprecated")
     private fun open() {
         val uri = Uri.parse("lifeos://capture?voice=1")
@@ -33,6 +34,7 @@ class TellTileService : TileService() {
                 HomeWidgetLaunchIntent.getActivity(this, MainActivity::class.java, uri),
             )
         } else {
+            // Below Android 14 only the Intent form exists.
             @Suppress("DEPRECATION")
             startActivityAndCollapse(
                 Intent(this, MainActivity::class.java).apply {

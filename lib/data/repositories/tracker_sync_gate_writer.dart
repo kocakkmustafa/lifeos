@@ -39,13 +39,18 @@ abstract final class TrackerSyncGateWriter {
   /// kalacaksa null döner. Eşzamanlı ve yan etkisiz olmalıdır. Satır zaten
   /// aynıysa yazılmaz ve günlüğe girmez, [then] yine çalışır. Dönüş: karar
   /// uygulandı mı.
+  ///
+  /// [keep] (L2-132) runs after the decision and before anything is written:
+  /// it keeps the version that loses. When it throws, nothing is written. When
+  /// the local row changed while it ran, the decision and [keep] come again.
   static Future<bool> apply(
     String box,
     String id, {
     required void Function() verify,
     required Map<String, dynamic>? Function(Map<String, dynamic>? local) decide,
+    Future<void> Function()? keep,
     Future<void> Function()? then,
-  }) => _run(box, id, WriteOp.update, verify, decide, then);
+  }) => _run(box, id, WriteOp.update, verify, decide, keep, then);
 
   /// [decide] yerel satır (yoksa null) silinmeli mi der. Satır yoksa yalnız
   /// [then] çalışır (mezar taşı yazımı). Dönüş: silme geçerli sayıldı mı.
@@ -54,6 +59,7 @@ abstract final class TrackerSyncGateWriter {
     String id, {
     required void Function() verify,
     required bool Function(Map<String, dynamic>? local) decide,
+    Future<void> Function()? keep,
     Future<void> Function()? then,
   }) => _run(
     box,
@@ -61,8 +67,50 @@ abstract final class TrackerSyncGateWriter {
     WriteOp.delete,
     verify,
     (local) => decide(local) ? const {} : null,
+    keep,
     then,
   );
+
+  /// L2-131: the server has the version of entry [id] that was sent; its marks
+  /// of an unsent change go. Under the lock of the record, without a journal
+  /// row: the content stays as it is and there is nothing to undo.
+  ///
+  /// [isSentVersion] is asked with the row stored now, and the row is put
+  /// without an await in between: an edit made while the request was running
+  /// keeps its mark, also when its time is the same. [createdRemotely]: the
+  /// server now has a row for the id, whatever was edited since.
+  static Future<void> acknowledgeEntry(
+    String id, {
+    required void Function() verify,
+    required bool createdRemotely,
+    required bool Function(Map<String, dynamic> stored) isSentVersion,
+  }) {
+    final scope = HiveService.currentScope();
+    return RecordWriteLock.run<void>([id], () async {
+      verify();
+      if (HiveService.currentScope() != scope) {
+        throw const BackupOperationCancelled();
+      }
+      final raw = HiveService.readTrackerRecordInScope(entries, scope, id);
+      if (raw == null) return;
+      final pending = raw['localSyncPending'] == true;
+      if (!pending && raw['localSyncCreated'] != true) return;
+      final sent = isSentVersion(raw);
+      if (!sent && !createdRemotely) return;
+      await HiveService.putTrackerRecordInScope(
+        entries,
+        scope,
+        id,
+        TrackerEntryGateWriter.storedFor(
+          scope,
+          id,
+          raw,
+          pendingSync: !sent && pending,
+          locallyCreated: false,
+        ),
+      );
+    });
+  }
 
   static Future<bool> _run(
     String box,
@@ -70,6 +118,7 @@ abstract final class TrackerSyncGateWriter {
     WriteOp op,
     void Function() verify,
     Map<String, dynamic>? Function(Map<String, dynamic>? local) decide,
+    Future<void> Function()? keep,
     Future<void> Function()? then,
   ) {
     final scope = HiveService.currentScope();
@@ -109,14 +158,30 @@ abstract final class TrackerSyncGateWriter {
     }
 
     return AccountSwitchBarrier.hold<bool>(() async {
-      final stored = decideNow();
-      if (stored == null) return false;
-      final current = local();
-      final needed = op == WriteOp.delete
-          ? current != null
-          : !_same(current, stored);
-      if (needed) {
-        if (!await _write(box, scope, id, op, stored, decideNow)) return false;
+      for (var attempt = 0; ; attempt++) {
+        final current = local();
+        final stored = decideNow();
+        bool moved() => keep != null && !_unchanged(current, local());
+        if (keep != null) {
+          await keep();
+          check();
+        }
+        var again = moved();
+        if (!again) {
+          if (stored == null) return false;
+          final needed = op == WriteOp.delete
+              ? current != null
+              : !_same(current, stored);
+          if (!needed) break;
+          // Only over the version that [keep] has seen.
+          final written = await _write(box, scope, id, op, stored, () {
+            check();
+            return (again = moved()) ? null : decideNow();
+          });
+          if (written) break;
+          if (!again) return false;
+        }
+        if (attempt == 4) throw StateError('Local record keeps changing');
       }
       if (then != null) {
         check();
@@ -125,6 +190,9 @@ abstract final class TrackerSyncGateWriter {
       return true;
     });
   }
+
+  static bool _unchanged(Map<String, dynamic>? a, Map<String, dynamic>? b) =>
+      a == null || b == null ? identical(a, b) : ScopeKeyMove.deepEq(a, b);
 
   /// `lastSyncedAtEpochMs` her çekişte değişir ve hiçbir karar onu okumaz.
   static bool _same(Map<String, dynamic>? a, Map<String, dynamic> b) {

@@ -322,7 +322,11 @@ void main() {
     final oldPrint = debugPrint;
     debugPrint = (String? m, {int? wrapWidth}) => printed.add(m ?? '');
     try {
-      await HiveService.appendConflictAudit({'id': 'kapali'});
+      // L2-132: the caller has to know that nothing was kept.
+      expect(
+        () => HiveService.appendConflictAudit({'id': 'kapali'}),
+        throwsA(isA<HiveError>()),
+      );
       HiveService.readConflictAudits();
     } finally {
       debugPrint = oldPrint;

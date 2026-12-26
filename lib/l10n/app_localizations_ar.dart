@@ -6095,11 +6095,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settingsSyncQuotaSnack =>
-      'مساحة التخزين السحابي ممتلئة، لذلك تم إيقاف المزامنة مؤقتًا. بياناتك آمنة على هذا الجهاز. حاول مرة أخرى لاحقًا.';
+      'مساحة التخزين السحابي ممتلئة. تبقى السجلات الجديدة على هذا الجهاز فقط. احذف ما لم تعد بحاجة إليه لتوفير مساحة. وتستمر التغييرات من أجهزتك الأخرى في الوصول.';
 
   @override
   String get settingsSyncQuotaRowSub =>
-      'التخزين السحابي ممتلئ — المزامنة متوقفة';
+      'التخزين السحابي ممتلئ: السجلات الجديدة تبقى على هذا الجهاز';
 
   @override
   String get settingsSyncPausedSub =>
@@ -6108,6 +6108,65 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get settingsSyncPausedSnack =>
       'المزامنة متوقفة مؤقتًا من جهتنا لبعض الوقت. بياناتك آمنة على هذا الجهاز ولم يُفقد شيء. ستستأنف تلقائيًا لاحقًا.';
+
+  @override
+  String get syncReviewTitle => 'تغيّر على جهازين';
+
+  @override
+  String syncReviewRowSub(int count) {
+    return 'للاطلاع: $count';
+  }
+
+  @override
+  String get syncReviewIntro =>
+      'غيّر جهازان من أجهزتك السجل نفسه. يُعتمد التغيير الأحدث، وتبقى النسخة الأخرى هنا على هذا الجهاز فقط.';
+
+  @override
+  String get syncReviewClock =>
+      'ساعات الأجهزة هي التي تحدد الأحدث. إذا كانت إحداها خاطئة فقد تُعتمد النسخة الخطأ.';
+
+  @override
+  String get syncReviewEmpty => 'لا يوجد ما تطّلع عليه.';
+
+  @override
+  String get syncReviewCounts => 'هذه النسخة معتمدة';
+
+  @override
+  String get syncReviewOther => 'هذه النسخة غير معتمدة';
+
+  @override
+  String get syncReviewThisDevice => 'هذا الجهاز';
+
+  @override
+  String get syncReviewOtherDevice => 'جهاز آخر';
+
+  @override
+  String get syncReviewDeleted => 'محذوف';
+
+  @override
+  String get syncReviewSeen => 'اطّلعت عليه';
+
+  @override
+  String syncReviewDropped(int count) {
+    return 'نسخ أقدم لم تعد موجودة لأن القائمة امتلأت: $count';
+  }
+
+  @override
+  String syncRefusedUpdateApp(int count) {
+    return 'محفوظة بإصدار أحدث من LifeOS: $count. حدّث التطبيق لرؤيتها.';
+  }
+
+  @override
+  String syncRefusedTryAgain(int count) {
+    return 'تعذّرت قراءتها: $count. تبقى على الخادم وسنحاول مجددًا.';
+  }
+
+  @override
+  String get syncRefusedNotYours => 'لم تُعرض سجلات تخص حسابًا آخر.';
+
+  @override
+  String get syncUpdateAppSnack =>
+      'اكتملت المزامنة. تحتاج بعض السجلات إلى إصدار أحدث من LifeOS: حدّث التطبيق.';
 
   @override
   String get settingsRowExportTitle => 'تصدير';
@@ -17564,6 +17623,18 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get searchReadyTitle => 'عروض جاهزة';
+
+  @override
+  String get searchReadyWeek => 'آخر 7 أيام';
+
+  @override
+  String get searchReadyMoney => 'المال، آخر 30 يومًا';
+
+  @override
+  String get searchReadyHealth => 'الصحة، آخر 7 أيام';
+
+  @override
   String get searchRecordGone => 'لم يعد بالإمكان عرض هذا السجل.';
 
   @override
@@ -18806,6 +18877,14 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get imageTextUnavailable =>
       'لا يستطيع هذا الهاتف قراءة النص من صورة بعد. يمكنك كتابة النص بدلًا من ذلك.';
+
+  @override
+  String get imageTextLatinOnly =>
+      'يقرأ هذا الهاتف الحروف اللاتينية فقط (A, B, C). وقد تظهر الكتابات الأخرى بحروف خاطئة.';
+
+  @override
+  String get imageTextOtherLetters =>
+      'لا يستطيع هذا الهاتف أن يقرأ من الصورة سوى الحروف اللاتينية (A, B, C)، وليس حروف لغتك. يمكنك كتابة النص بدلًا من ذلك.';
 
   @override
   String get imageTextFromGallery => 'اختيار صورة';

@@ -11102,13 +11102,13 @@ abstract class AppLocalizations {
   /// No description provided for @settingsSyncQuotaSnack.
   ///
   /// In en, this message translates to:
-  /// **'Cloud storage is full, so sync is paused. Your data is safe on this device. Try again later.'**
+  /// **'Cloud storage is full. New records stay only on this device. Delete what you no longer need to make room. Changes from your other devices still arrive.'**
   String get settingsSyncQuotaSnack;
 
   /// No description provided for @settingsSyncQuotaRowSub.
   ///
   /// In en, this message translates to:
-  /// **'Cloud storage full — sync paused'**
+  /// **'Cloud storage full: new records stay on this device'**
   String get settingsSyncQuotaRowSub;
 
   /// No description provided for @settingsSyncPausedSub.
@@ -11122,6 +11122,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sync is paused on our side for a while. Your data is safe on this device and nothing was lost. It will continue by itself later.'**
   String get settingsSyncPausedSnack;
+
+  /// L2-132: Settings: title of the row and page with records two devices changed.
+  ///
+  /// In en, this message translates to:
+  /// **'Changed on two devices'**
+  String get syncReviewTitle;
+
+  /// L2-132: Settings row under that title; count of records not looked at yet.
+  ///
+  /// In en, this message translates to:
+  /// **'To look at: {count}'**
+  String syncReviewRowSub(int count);
+
+  /// L2-132: Page: what the list shows.
+  ///
+  /// In en, this message translates to:
+  /// **'Two of your devices changed the same record. The later change counts. The other version stays here, only on this device.'**
+  String get syncReviewIntro;
+
+  /// L2-132: Page: why the wrong version may count.
+  ///
+  /// In en, this message translates to:
+  /// **'The clocks of the devices decide what is later. If one of them is wrong, the wrong version may count.'**
+  String get syncReviewClock;
+
+  /// L2-132: Page: the list is empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to look at.'**
+  String get syncReviewEmpty;
+
+  /// L2-132: Above the version that counts.
+  ///
+  /// In en, this message translates to:
+  /// **'This version counts'**
+  String get syncReviewCounts;
+
+  /// L2-132: Above the version that does not count.
+  ///
+  /// In en, this message translates to:
+  /// **'This version does not count'**
+  String get syncReviewOther;
+
+  /// L2-132: Name of the device in the hand.
+  ///
+  /// In en, this message translates to:
+  /// **'This device'**
+  String get syncReviewThisDevice;
+
+  /// L2-132: Name of any other device of the person.
+  ///
+  /// In en, this message translates to:
+  /// **'Other device'**
+  String get syncReviewOtherDevice;
+
+  /// L2-132: Shown in place of a version that is a deletion.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted'**
+  String get syncReviewDeleted;
+
+  /// L2-132: Button: this record was looked at.
+  ///
+  /// In en, this message translates to:
+  /// **'I have seen it'**
+  String get syncReviewSeen;
+
+  /// L2-132: Page: open records that were dropped because the list was full.
+  ///
+  /// In en, this message translates to:
+  /// **'Older versions that are gone because the list was full: {count}'**
+  String syncReviewDropped(int count);
+
+  /// L2-132: Settings: records on the server that this app version cannot read yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved by a newer version of LifeOS: {count}. Update the app to see them.'**
+  String syncRefusedUpdateApp(int count);
+
+  /// L2-132: Settings: records on the server that could not be read this time.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not be read: {count}. They stay on the server; we try again.'**
+  String syncRefusedTryAgain(int count);
+
+  /// L2-132: Settings: the server sent a record of another account, it was refused.
+  ///
+  /// In en, this message translates to:
+  /// **'Records of another account were not shown.'**
+  String get syncRefusedNotYours;
+
+  /// L2-132: After a sync: complete, but some records need a newer app.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync complete. Some records need a newer version of LifeOS: update the app.'**
+  String get syncUpdateAppSnack;
 
   /// No description provided for @settingsRowExportTitle.
   ///
@@ -30586,6 +30682,30 @@ abstract class AppLocalizations {
   /// **'History ({count})'**
   String searchTabRecords(int count);
 
+  /// Search screen, records tab: title above the views that are ready before a word is typed.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready views'**
+  String get searchReadyTitle;
+
+  /// Ready view: every record of the last 7 days.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 7 days'**
+  String get searchReadyWeek;
+
+  /// Ready view: money records of the last 30 days.
+  ///
+  /// In en, this message translates to:
+  /// **'Finance, last 30 days'**
+  String get searchReadyMoney;
+
+  /// Ready view: health records of the last 7 days.
+  ///
+  /// In en, this message translates to:
+  /// **'Health, last 7 days'**
+  String get searchReadyHealth;
+
   /// No description provided for @searchRecordGone.
   ///
   /// In en, this message translates to:
@@ -32295,6 +32415,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This phone cannot read text from a photo yet. You can type the text instead.'**
   String get imageTextUnavailable;
+
+  /// Text-from-photo screen on Android: which letters are read, shown above the photo buttons.
+  ///
+  /// In en, this message translates to:
+  /// **'Only Latin letters (A, B, C) are read on this phone. Other writing can come out as wrong letters.'**
+  String get imageTextLatinOnly;
+
+  /// Text-from-photo screen on Android in an app language not written in Latin letters: nothing can be read, no photo is asked for.
+  ///
+  /// In en, this message translates to:
+  /// **'On this phone only Latin letters (A, B, C) can be read from a photo, not the letters of your language. You can type the text instead.'**
+  String get imageTextOtherLetters;
 
   /// Text-from-photo screen: choose a photo from the library.
   ///

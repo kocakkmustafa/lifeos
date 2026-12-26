@@ -8,6 +8,11 @@ final _generated = RegExp(
   r'\.(g|freezed|mocks)\.dart$|^lib/l10n/|frb_generated',
 );
 
+final _kotlin = (
+  RegExp(r'^\s*@(?:file:)?Suppress(?:Lint|Warnings)?\((.*)$'),
+  RegExp(r'^[^)]*\)?'),
+);
+
 /// Per file ending: the ignore itself, and what may follow it as rule names.
 final _kinds = {
   '.dart': (
@@ -21,6 +26,8 @@ final _kinds = {
     RegExp(r'^\s*[a-z]+(-[a-z]+)+(\s+[a-z]+(-[a-z]+)+)*(?=\s|$)'),
   ),
   '.rs': (RegExp(r'^\s*#!?\[allow\((.*)$'), RegExp(r'^[\w:,\s]*\)?\]?')),
+  '.kt': _kotlin,
+  '.kts': _kotlin,
 };
 
 /// The lines (from 1) of [text] that silence a rule without a reason.
@@ -51,6 +58,7 @@ void main() {
       'tool',
       'supabase/functions',
       'rust/crate',
+      'android',
     ]) {
       if (!Directory(dir).existsSync()) continue;
       for (final f in Directory(dir).listSync(recursive: true)) {
@@ -59,6 +67,8 @@ void main() {
         if (f is! File ||
             ending == null ||
             path.contains('/target/') ||
+            path.contains('/build/') ||
+            path.contains('/.gradle/') ||
             path.contains('/node_modules/') ||
             path.endsWith('ignore_reason_guard_test.dart') ||
             _generated.hasMatch(path)) {
@@ -92,6 +102,11 @@ void main() {
       ('.rs', '#![allow(', [1]),
       ('.rs', '// Test kodu.\n#![allow(', <int>[]),
       ('.rs', '//! Doc.\n#[allow(dead_code)]', [2]),
+      ('.kt', '    @Suppress("DEPRECATION")\n    old()', [1]),
+      ('.kt', '@SuppressLint("NewApi")', [1]),
+      ('.kt', '// Only below 14.\n@Suppress("DEPRECATION")', <int>[]),
+      ('.kt', '@Suppress("DEPRECATION") // only below 14', <int>[]),
+      ('.kts', '@file:Suppress("DEPRECATION")', [1]),
     ]) {
       expect(silentIgnores(text, ending), found, reason: text);
     }

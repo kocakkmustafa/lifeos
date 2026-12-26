@@ -6113,11 +6113,11 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get settingsSyncQuotaSnack =>
-      'क्लाउड स्टोरेज भर गया है, इसलिए सिंक रोक दिया गया है। आपका डेटा इस डिवाइस पर सुरक्षित है। कृपया बाद में फिर कोशिश करें।';
+      'क्लाउड स्टोरेज भर गया है। नए रिकॉर्ड केवल इस डिवाइस पर रहते हैं। जगह बनाने के लिए वह हटाएँ जिसकी अब ज़रूरत नहीं है। आपके दूसरे डिवाइस के बदलाव आते रहेंगे।';
 
   @override
   String get settingsSyncQuotaRowSub =>
-      'क्लाउड स्टोरेज भरा है — सिंक रुका हुआ है';
+      'क्लाउड स्टोरेज भरा है: नए रिकॉर्ड इस डिवाइस पर रहते हैं';
 
   @override
   String get settingsSyncPausedSub =>
@@ -6126,6 +6126,65 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get settingsSyncPausedSnack =>
       'सिंक हमारी ओर से कुछ समय के लिए रुका हुआ है। आपका डेटा इस डिवाइस पर सुरक्षित है और कुछ भी नहीं खोया। बाद में यह अपने आप फिर चलेगा।';
+
+  @override
+  String get syncReviewTitle => 'दो डिवाइस पर बदला गया';
+
+  @override
+  String syncReviewRowSub(int count) {
+    return 'देखने के लिए: $count';
+  }
+
+  @override
+  String get syncReviewIntro =>
+      'आपके दो डिवाइस ने एक ही रिकॉर्ड बदला। बाद वाला बदलाव मान्य है। दूसरा संस्करण यहीं रहता है, सिर्फ़ इस डिवाइस पर।';
+
+  @override
+  String get syncReviewClock =>
+      'कौन-सा बदलाव बाद का है, यह डिवाइस की घड़ियाँ तय करती हैं। अगर कोई घड़ी ग़लत है, तो ग़लत संस्करण मान्य हो सकता है।';
+
+  @override
+  String get syncReviewEmpty => 'देखने के लिए कुछ नहीं है।';
+
+  @override
+  String get syncReviewCounts => 'यह संस्करण मान्य है';
+
+  @override
+  String get syncReviewOther => 'यह संस्करण मान्य नहीं है';
+
+  @override
+  String get syncReviewThisDevice => 'यह डिवाइस';
+
+  @override
+  String get syncReviewOtherDevice => 'दूसरा डिवाइस';
+
+  @override
+  String get syncReviewDeleted => 'हटाया गया';
+
+  @override
+  String get syncReviewSeen => 'मैंने देख लिया';
+
+  @override
+  String syncReviewDropped(int count) {
+    return 'सूची भर जाने से हटे पुराने संस्करण: $count';
+  }
+
+  @override
+  String syncRefusedUpdateApp(int count) {
+    return 'LifeOS के नए संस्करण से सहेजे गए: $count। इन्हें देखने के लिए ऐप अपडेट करें।';
+  }
+
+  @override
+  String syncRefusedTryAgain(int count) {
+    return 'पढ़े नहीं जा सके: $count। वे सर्वर पर रहते हैं; हम फिर कोशिश करेंगे।';
+  }
+
+  @override
+  String get syncRefusedNotYours => 'दूसरे खाते के रिकॉर्ड नहीं दिखाए गए।';
+
+  @override
+  String get syncUpdateAppSnack =>
+      'सिंक पूरा हुआ। कुछ रिकॉर्ड के लिए LifeOS का नया संस्करण चाहिए: ऐप अपडेट करें।';
 
   @override
   String get settingsRowExportTitle => 'एक्सपोर्ट करें';
@@ -17562,6 +17621,18 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
+  String get searchReadyTitle => 'तैयार दृश्य';
+
+  @override
+  String get searchReadyWeek => 'पिछले 7 दिन';
+
+  @override
+  String get searchReadyMoney => 'वित्त, पिछले 30 दिन';
+
+  @override
+  String get searchReadyHealth => 'स्वास्थ्य, पिछले 7 दिन';
+
+  @override
   String get searchRecordGone => 'यह रिकॉर्ड अब दिखाया नहीं जा सकता।';
 
   @override
@@ -18746,6 +18817,14 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get imageTextUnavailable =>
       'यह फ़ोन अभी फ़ोटो से टेक्स्ट नहीं पढ़ सकता। आप टेक्स्ट टाइप कर सकते हैं।';
+
+  @override
+  String get imageTextLatinOnly =>
+      'इस फ़ोन पर केवल लैटिन अक्षर (A, B, C) पढ़े जाते हैं। दूसरी लिपियाँ ग़लत अक्षरों में आ सकती हैं।';
+
+  @override
+  String get imageTextOtherLetters =>
+      'इस फ़ोन पर फ़ोटो से केवल लैटिन अक्षर (A, B, C) पढ़े जा सकते हैं, आपकी भाषा के अक्षर नहीं। आप टेक्स्ट टाइप कर सकते हैं।';
 
   @override
   String get imageTextFromGallery => 'फ़ोटो चुनें';

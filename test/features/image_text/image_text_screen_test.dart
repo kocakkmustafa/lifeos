@@ -2,8 +2,10 @@
 // entry shows the entry only with the reader bound; a picked photo is read
 // on the device, figures are marked, a wrong figure is fixed, a part is read
 // again, and only the corrected text lands in the entry field (nothing is
-// saved). Android says that it cannot read, before any photo is asked for.
+// saved). Android reads Latin letters only and says so; in a language with
+// other letters, or on a 32-bit phone, no photo is asked for.
 
+import 'dart:ffi' show Abi;
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -14,6 +16,7 @@ import 'package:path_provider_platform_interface/path_provider_platform_interfac
 
 import 'package:lifeos/app/di/image_text_reader_binding.dart';
 import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/features/brain/integrations/capture_services.dart';
 import 'package:lifeos/features/today/presentation/screens/ai_journal_entry_screen.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
@@ -86,6 +89,8 @@ void main() {
     WidgetTester tester, {
     PhotoCaptureService? photos,
     TargetPlatform? platform,
+    Abi? abi,
+    Locale locale = const Locale('en'),
   }) async {
     await tester.pumpWidget(
       ProviderScope(
@@ -94,14 +99,19 @@ void main() {
             photoCaptureServiceProvider.overrideWithValue(photos),
           if (platform != null)
             imageTextReaderProvider.overrideWithValue(
-              imageTextReaderFor(on: true, platform: platform),
+              imageTextReaderFor(
+                on: true,
+                android: platform == TargetPlatform.android,
+                platform: platform,
+                abi: abi,
+              ),
             ),
         ],
-        child: const MaterialApp(
+        child: MaterialApp(
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          locale: Locale('en'),
-          home: AiJournalEntryScreen(),
+          locale: locale,
+          home: const AiJournalEntryScreen(),
         ),
       ),
     );
@@ -258,11 +268,132 @@ void main() {
     expect(field.controller!.text, isEmpty);
   });
 
-  testWidgets('Android: says it cannot read, asks for no photo', (
+  testWidgets('another account or a wipe while the text is open, before or '
+      'after "use": it is gone at once', (tester) async {
+    addTearDown(() => ScopeService.setCurrentUserId(null));
+    for (final (used, wiped) in [
+      (false, false),
+      (true, false),
+      (false, true),
+      (true, true),
+    ]) {
+      if (!photo.existsSync()) photo.writeAsBytesSync(_png);
+      ScopeService.setCurrentUserId('a');
+      await pump(
+        tester,
+        photos: _Photos(photo.path),
+        platform: TargetPlatform.iOS,
+      );
+      await tester.tap(find.byKey(const Key('aiJournal.readPhoto')));
+      await tester.pumpAndSettle();
+      await tester.runAsync(() async {
+        await tester.tap(find.byKey(const Key('imageText.gallery')));
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+      });
+      await tester.pumpAndSettle();
+      expect(find.text('Milk 12,58'), findsOneWidget);
+      if (used) {
+        await tester.ensureVisible(find.byKey(const Key('imageText.use')));
+        await tester.tap(find.byKey(const Key('imageText.use')));
+        await tester.pumpAndSettle();
+        expect(find.textContaining('Milk 12,58'), findsOneWidget);
+      }
+      if (wiped) {
+        await tester.runAsync(() => BackupLifecycle.wipe(() async {}));
+      } else {
+        ScopeService.setCurrentUserId('b');
+      }
+      await tester.pumpAndSettle();
+      expect(
+        find.textContaining('Milk'),
+        findsNothing,
+        reason: 'used: $used, wiped: $wiped',
+      );
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
+  testWidgets('Android: says which letters it reads, then reads', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      photos: _Photos(photo.path),
+      platform: TargetPlatform.android,
+      abi: Abi.androidArm64,
+    );
+    await tester.tap(find.byKey(const Key('aiJournal.readPhoto')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('imageText.latinOnly')), findsOneWidget);
+    await tester.runAsync(() async {
+      await tester.tap(find.byKey(const Key('imageText.gallery')));
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+    });
+    await tester.pumpAndSettle();
+    expect(find.text('Milk 12,58'), findsOneWidget);
+    await tester.ensureVisible(find.byKey(const Key('imageText.use')));
+    await tester.tap(find.byKey(const Key('imageText.use')));
+    await tester.pumpAndSettle();
+    final field = tester.widget<TextField>(find.byType(TextField));
+    expect(field.controller!.text, 'Milk 12,58\nThank you');
+  });
+
+  testWidgets('Android in a language with other letters: a plain answer, no '
+      'photo asked, nothing read; the iPhone still reads there', (
+    tester,
+  ) async {
+    for (final locale in const [
+      Locale('ja'),
+      Locale('ar'),
+      Locale('hi'),
+      Locale('ko'),
+      Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hans'),
+    ]) {
+      final photos = _Photos(photo.path);
+      await pump(
+        tester,
+        photos: photos,
+        platform: TargetPlatform.android,
+        abi: Abi.androidArm64,
+        locale: locale,
+      );
+      await tester.tap(find.byKey(const Key('aiJournal.readPhoto')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('imageText.otherLetters')), findsOneWidget);
+      expect(find.byKey(const Key('imageText.gallery')), findsNothing);
+      expect(find.byKey(const Key('imageText.camera')), findsNothing);
+      expect(
+        find.text(lookupAppLocalizations(locale).imageTextIntro),
+        findsNothing,
+        reason: 'no photo is read here, so nothing is said about one',
+      );
+      expect(photos.asked, 0);
+      expect(calls, isEmpty);
+      await tester.pumpWidget(const SizedBox());
+    }
+    await pump(
+      tester,
+      photos: _Photos(photo.path),
+      platform: TargetPlatform.iOS,
+      locale: const Locale('ja'),
+    );
+    await tester.tap(find.byKey(const Key('aiJournal.readPhoto')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('imageText.otherLetters')), findsNothing);
+    expect(find.byKey(const Key('imageText.latinOnly')), findsNothing);
+    expect(find.byKey(const Key('imageText.gallery')), findsOneWidget);
+  });
+
+  testWidgets('32-bit Android: says it cannot read, asks for no photo', (
     tester,
   ) async {
     final photos = _Photos(photo.path);
-    await pump(tester, photos: photos, platform: TargetPlatform.android);
+    await pump(
+      tester,
+      photos: photos,
+      platform: TargetPlatform.android,
+      abi: Abi.androidArm,
+    );
     await tester.tap(find.byKey(const Key('aiJournal.readPhoto')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('imageText.unavailable')), findsOneWidget);

@@ -179,6 +179,15 @@
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
+        <!-- L2-065: reads the text of a picked photo in a process of its own.
+             isolatedProcess: that process has no permission of the app, so no
+             network, and none of its files.
+             Guard: test/platform/android_image_text_test.dart. -->
+        <service
+            android:name=".ImageTextService"
+            android:exported="false"
+            android:isolatedProcess="true"
+            android:process=":image_text" />
             <!-- L2-165: answers `later` to a watch intent while LifeOS is not
              running, so the watch keeps the words (nothing is read or kept). -->
         <service

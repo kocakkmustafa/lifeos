@@ -110,8 +110,8 @@ void main() {
         } else if (id != null && id.startsWith('eq.')) {
           // Only the row of the asked id (L2-127: two records in one push).
           body = atPush == null || id != 'eq.${atPush!['id']}'
-              ? null
-              : numbered([atPush!]).single;
+              ? const <Object>[]
+              : numbered([atPush!]);
         } else if (request.method == 'GET' &&
             id == null &&
             request.url.pathSegments.last == kEncryptedSyncTable) {
@@ -267,7 +267,7 @@ void main() {
       await have(version(-60000));
       await pull(edit(-1000, 'device-z'));
       expect(stored(), content(edit(-1000, 'device-z')));
-      expect(await lastUpload(), edit(-1000, 'device-z'));
+      expect(uploads, isEmpty, reason: 'the pulled version is not sent back');
     });
   }
 
@@ -484,7 +484,7 @@ void main() {
     expect(
       HiveService.getRecentLogs(
         200,
-      ).where((log) => log['message'] == 'Entry conflict detected'),
+      ).where((log) => log['message'] == 'Conflict detected'),
       hasLength(2),
     );
   });

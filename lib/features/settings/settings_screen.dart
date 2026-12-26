@@ -27,6 +27,9 @@ import 'package:lifeos/core/sync/resync_backup_restore.dart';
 import 'package:lifeos/core/sync/encrypted_sync_flags.dart';
 import 'package:lifeos/core/sync/service_pause.dart';
 import 'package:lifeos/features/settings/sync_keys/sync_keys_screen.dart';
+import 'package:lifeos/features/settings/sync_review_screen.dart';
+import 'package:lifeos/core/sync/sync_send_queue.dart'
+    show kSyncStatusUpdateApp;
 import 'package:lifeos/core/sync/sync_quota.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/features/paywall/entitlement_repair_banner.dart';
@@ -65,6 +68,7 @@ class SettingsScreen extends ConsumerWidget {
     // Hive değişim sinyali: ilk yedek yazılınca yedek satırı yeniden değerlendirilir.
     ref.watch(appRefreshProvider);
     final l10n = AppLocalizations.of(context)!;
+    final toReview = SyncService.isEnabled ? syncReviewCount() : 0;
     final s = LifeStrings.of(context);
     final aiOn = watchAiAvailable(ref);
     // Oturum durumuna duyarlı hesap satırı: girişliyse "Oturumu kapat",
@@ -183,8 +187,7 @@ class SettingsScreen extends ConsumerWidget {
               _r(
                 l10n.settingsRowSyncNowTitle,
                 // Diriltme korumasında tutulan kayıt varsa satır nedenini söyler;
-                // yoksa bulut alanı doluysa (otomatik senkron duraklatılmıştır,
-                // yerel veri güvende).
+                // yoksa bulut alanı dolu olduğundan bekleyen kayıt varsa onu.
                 SyncService.heldResurrectionCount > 0
                     ? l10n.settingsSyncHeldSub
                     : SyncService.isQuotaBlocked
@@ -218,8 +221,11 @@ class SettingsScreen extends ConsumerWidget {
                       meta['syncStatus'] == kSyncStatusQuotaExceeded;
                   final paused = meta['syncStatus'] == kSyncStatusServicePaused;
                   final failed = meta['syncStatus'] == 'error';
+                  final updateApp = meta['syncStatus'] == kSyncStatusUpdateApp;
                   final err = (meta['lastSyncError'] as String?) ?? '';
                   if (context.mounted) {
+                    // The row about conflicts follows the run at once.
+                    ref.read(appRefreshProvider.notifier).bump();
                     messenger.showSnackBar(
                       paused
                           ? SnackBar(
@@ -235,9 +241,11 @@ class SettingsScreen extends ConsumerWidget {
                               content: Text(
                                 quotaFull
                                     ? l10n.settingsSyncQuotaSnack
+                                    : updateApp
+                                    ? l10n.syncUpdateAppSnack
                                     : l10n.settingsSyncDoneSnack,
                               ),
-                              duration: const Duration(seconds: 4),
+                              duration: Duration(seconds: quotaFull ? 10 : 4),
                             ),
                     );
                   }
@@ -249,6 +257,18 @@ class SettingsScreen extends ConsumerWidget {
                 l10n.syncKeysRowTitle,
                 l10n.syncKeysRowSub,
                 () => context.push(kSyncKeysPath),
+              ),
+            // L2-132: two devices changed the same record, or rows of the
+            // account could not be shown here.
+            if (toReview > 0)
+              _r(
+                l10n.syncReviewTitle,
+                l10n.syncReviewRowSub(toReview),
+                () async {
+                  await context.push(kSyncReviewPath);
+                  if (!context.mounted) return;
+                  ref.read(appRefreshProvider.notifier).bump();
+                },
               ),
             // LIFE-P1-05k-D: yeniden eşitleme yedeklerine kullanıcı erişimi.
             if (SyncService.isEnabled && hasResyncBackups())

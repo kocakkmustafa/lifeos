@@ -284,6 +284,11 @@ class HiveBoxTransferValidator implements TransferHiveValidator {
     'syncServicePausedAtEpochMs',
     'todayFocusAreas',
     'syncResurrectionHeld',
+    // L2-131: ids of the records whose send waits (no content).
+    'syncSendQueue',
+    'syncRunAtEpochMs',
+    'syncSeenChange',
+    'syncPullRefusals',
     'syncResyncBackup',
     // L2-026: "eski açık yedekler şimdilik kalsın" kararı ve zamanı. Kişinin
     // seçimidir, kurulumu anlatmaz: hesabın diliminde durur, başka hesabın
