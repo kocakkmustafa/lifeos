@@ -548,6 +548,53 @@ void main() {
     expect(meta()['lastSyncError'], isNull);
   });
 
+  for (final (reason, status) in [
+    ('newerFormat', kSyncStatusUpdateApp),
+    ('unreadable', 'error'),
+  ]) {
+    test(
+      'a record the server had in a form this app cannot read ($reason) '
+      'does not come back when its deletion has been cleared there',
+      () async {
+        final there = await row(
+          entry(31),
+          format: reason == 'newerFormat' ? 2 : 1,
+        );
+        if (reason == 'unreadable') there['nonce_b64'] = 'AAAAAAAAAAAAAAAA';
+        await writeTracker(_id(31), ago: Duration.zero);
+        var arrived = false;
+        server.answer = (r, store) async {
+          if (!arrived && _Server.idOf(r) == _id(31)) {
+            arrived = true;
+            server.put(kEncryptedSyncTable, there);
+          }
+          return null;
+        };
+        await SyncService.syncNow();
+        expect(waiting(_id(31))!['reason'], reason);
+        expect(meta()['syncStatus'], status);
+
+        server.answer = null;
+        server.rows.remove(_id(31));
+        for (var n = 0; n < 3; n++) {
+          await SyncService.syncNow(manual: true);
+          expect(server.rows, isNot(contains(_id(31))), reason: 'run $n');
+        }
+        expect(HiveService.readTracker(_id(31)), isNotNull);
+        expect(SyncService.heldResurrectionCount, 1);
+        expect(
+          meta()['syncStatus'],
+          'success',
+          reason: 'nothing waits any more',
+        );
+        // The person changes it: that is new and is sent.
+        await writeTracker(_id(31), ago: const Duration(seconds: -5));
+        await SyncService.syncNow(manual: true);
+        expect(server.rows, contains(_id(31)));
+      },
+    );
+  }
+
   test('a tracker made while a run was sending is remembered as unsent and '
       'goes with the next run', () async {
     var made = false;
