@@ -24,6 +24,9 @@
 -- is final, and leaves out every number that describes fewer than 10 people. Nobody but the
 -- owner of the database may run it.
 
+-- 0. Behind a long transaction this gives up instead of holding up consents and sign-ins.
+select pg_catalog.set_config('lock_timeout', '10s', true);
+
 -- 1. The fifth purpose.
 alter table ai_gateway_private.consent_decisions
   drop constraint consent_decisions_purpose_check;
@@ -101,7 +104,10 @@ begin
   end if;
   -- A withdrawal of the same account waits for this, or this sees it.
   perform ai_gateway_private.consent_lock(uid);
-  if not ai_gateway_private.consent_active(uid, 'usage_count') then
+  -- Taken back once, on any phone: never counted again, also after a new consent.
+  if not ai_gateway_private.consent_active(uid, 'usage_count')
+    or exists (select 1 from ai_gateway_private.consent_decisions d
+                where d.user_id = uid and d.purpose = 'usage_count' and not d.granted) then
     return 'consent_required';
   end if;
   if p_event <> 'first_entry' then
@@ -138,7 +144,8 @@ grant execute on function public.usage_mark(uuid, text, date) to authenticated;
 create function ai_gateway_private.usage_marks_follow_consent() returns trigger
 language plpgsql security definer set search_path = '' as $$
 begin
-  if not ai_gateway_private.consent_active(new.user_id, 'usage_count') then
+  -- A withdrawal and a new consent can arrive in one call: the withdrawal counts.
+  if not new.granted or not ai_gateway_private.consent_active(new.user_id, 'usage_count') then
     delete from ai_gateway_private.usage_marks where user_id = new.user_id;
   end if;
   return null;
@@ -154,7 +161,8 @@ create trigger usage_marks_follow_consent
 -- 5. The report, for the owner of the database only. p_today is the day it is read for.
 --    Lines:
 --      'agreed'  people: accounts whose consent is on today. Among them are phones that never
---                count (in use before, or closed), so it is no denominator of a week.
+--                count (in use before, or closed), so it is no denominator of a week. Left
+--                out while fewer than 10 of them are outside the weeks shown.
 --      'cohort'  one line per week of first entries: people (first_entry: the denominator),
 --                day_1, day_7, day_30
 --    A week is final 58 days after its Monday: its last first entry (6), the last day a phone
@@ -194,11 +202,12 @@ language sql stable set search_path = '' as $$
            w.d7 >= 10 and w.people - w.d7 >= 10 as show_7,
            w.d30 >= 10 and w.people - w.d30 >= 10 as show_30
       from weeks w)
-  select 'agreed'::text, null::date, case when a.n < 10 then null else a.n end,
+  select 'agreed'::text, null::date, case when a.n - s.shown >= 10 then a.n end,
          null::bigint, null::bigint, null::bigint,
-         case when a.n < 10 then 'small group; ' else '' end
+         case when a.n - s.shown >= 10 then '' else 'small group; ' end
            || 'asked is not counted; includes phones that never count'
     from agreed a
+    cross join (select coalesce(sum(j.people) filter (where j.closed is null), 0) as shown from judged j) s
   union all
   select 'cohort', j.cohort_week,
          case when j.closed is null then j.people end,

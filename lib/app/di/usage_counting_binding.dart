@@ -38,8 +38,10 @@ UsageCountingRunner bindUsageCounting(Ref ref, UsageCountingRunner runner) {
   ref.listen(consentSnapshotProvider, (_, _) {
     unawaited(runner.consentChanged());
   });
+  // The session can be read after the first opening: the app is open with this
+  // account from here on.
   ref.listen(consentAccountIdProvider, (_, _) {
-    unawaited(runner.consentChanged());
+    unawaited(runner.opened());
   });
   ref.onDispose(() {
     life.dispose();

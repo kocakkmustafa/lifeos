@@ -75,6 +75,55 @@ void main() {
     expect(ConfirmedEntryHook.onCreated, isNull);
   });
 
+  test('the session read after the start: the app is open with that '
+      'account', () async {
+    final port = _Port();
+    var now = DateTime(2027, 1, 13);
+    String? session = 'acct-a';
+    final bound = Provider<UsageCountingRunner>(
+      (ref) => bindUsageCounting(
+        ref,
+        UsageCountingRunner(
+          port: port,
+          consent: () => ref.read(consentSnapshotProvider),
+          account: () => ref.read(consentAccountIdProvider),
+          wasInUse: () => false,
+          recorded: () async => true,
+          ready: () => true,
+          clock: () => now,
+        ),
+      ),
+    );
+    final c = ProviderContainer(
+      overrides: [
+        consentStoreProvider.overrideWithValue(
+          InMemoryConsentStore(
+            initial: consentFixture(
+              granted: {ConsentPurpose.usageCount},
+              accountId: 'acct-a',
+            ),
+          ),
+        ),
+        consentAccountIdProvider.overrideWith((ref) => session),
+      ],
+    );
+    addTearDown(c.dispose);
+    final runner = c.read(bound);
+    await runner.confirmedEntry();
+    expect(port.sent, ['first_entry']);
+    now = DateTime(2027, 1, 14);
+    session = null;
+    c.invalidate(consentAccountIdProvider);
+    await c.pump();
+    await runner.opened();
+    expect(port.sent, ['first_entry']);
+    session = 'acct-a';
+    c.invalidate(consentAccountIdProvider);
+    await c.pump();
+    await runner.consentChanged();
+    expect(port.sent, ['first_entry', 'day_1']);
+  });
+
   test('the server port refuses without an own signed-in session', () async {
     final client = SupabaseClient(
       'https://project.example',

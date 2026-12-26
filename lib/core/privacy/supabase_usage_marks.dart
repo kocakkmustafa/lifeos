@@ -24,7 +24,7 @@ class SupabaseUsageMarks implements UsageMarkPort {
         user.id != account ||
         BackupLifecycle.isWiping ||
         !StartNetworkGate.isOpen) {
-      throw StateError('no_session');
+      throw UsageNotSent('no_session');
     }
     final Object? answer;
     try {

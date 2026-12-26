@@ -26,8 +26,12 @@ A = "a2200000-0000-4000-8000-0000000000aa"
 
 MUTATIONS = [
     # no mark without the account's consent
-    ("  if not ai_gateway_private.consent_active(uid, 'usage_count') then\n    return 'consent_required';",
-     "  if false then\n    return 'consent_required';"),
+    ("  if not ai_gateway_private.consent_active(uid, 'usage_count')\n    or exists",
+     "  if exists"),
+    # taken back once: not counted again, also after a new consent
+    ("d.purpose = 'usage_count' and not d.granted) then", "false) then"),
+    # a withdrawal and a new consent in one call
+    ("  if not new.granted or not ai_gateway_private", "  if not ai_gateway_private"),
     # a withdrawal removes the marks
     ("    delete from ai_gateway_private.usage_marks where user_id = new.user_id;", "    null;"),
     # only the own account
@@ -63,8 +67,14 @@ MUTATIONS = [
      "  delete from ai_gateway_private.usage_marks d using due\n   where false and d.user_id = due.user_id;"),
     # no number about fewer than 10 people: a week, those who came back, those who did not
     ("                when w.people < 10 then 'small group' end as closed,", "                end as closed,"),
+    ("           w.d1 >= 10 and w.people - w.d1 >= 10 as show_1,", "           w.people - w.d1 >= 10 as show_1,"),
+    ("           w.d1 >= 10 and w.people - w.d1 >= 10 as show_1,", "           w.d1 >= 10 as show_1,"),
     ("           w.d7 >= 10 and w.people - w.d7 >= 10 as show_7,", "           w.people - w.d7 >= 10 as show_7,"),
+    ("           w.d7 >= 10 and w.people - w.d7 >= 10 as show_7,", "           w.d7 >= 10 as show_7,"),
+    ("           w.d30 >= 10 and w.people - w.d30 >= 10 as show_30", "           w.people - w.d30 >= 10 as show_30"),
     ("           w.d30 >= 10 and w.people - w.d30 >= 10 as show_30", "           w.d30 >= 10 as show_30"),
+    # nor through the difference between those who agreed and the weeks shown
+    ("case when a.n - s.shown >= 10 then a.n end", "case when a.n >= 10 then a.n end"),
     # only a final week, and none whose first marks are gone
     ("p_today < w.cohort_week + 58 then", "p_today < w.cohort_week + 57 then"),
     ("p_today >= w.cohort_week + 89 then", "p_today >= w.cohort_week + 90 then"),

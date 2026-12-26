@@ -94,7 +94,7 @@ do $$ begin
   assert pg_temp.refused(auth.uid(), 'day_2', pg_temp.monday(1)) = 'invalid_mark', '(c) unknown mark';
   assert pg_temp.refused(auth.uid(), 'day_7', pg_temp.monday(1) + 1) = 'invalid_mark', '(c) not a Monday';
   assert pg_temp.refused(auth.uid(), 'day_7', pg_temp.monday(11)) = 'invalid_mark', '(c) too old';
-  assert pg_temp.refused(auth.uid(), 'day_7', pg_temp.monday(-1)) = 'invalid_mark', '(c) a week ahead';
+  assert pg_temp.refused(auth.uid(), 'day_7', pg_temp.monday(-2)) = 'invalid_mark', '(c) two weeks ahead';
   assert pg_temp.refused(auth.uid(), 'day_7', null) = 'invalid_mark', '(c) no week';
 end $$;
 -- A sign-in without an address (a guest) sends nothing.
@@ -173,8 +173,32 @@ do $$ begin
   -- A grant an old phone sends late does not undo the newer withdrawal.
   perform pg_temp.decide(true, 'usage-v1', '2 hours');
   assert pg_temp.mark('first_entry', pg_temp.monday()) = 'consent_required', '(d) late grant';
+  -- Nor does a new consent afterwards: this account is not counted again.
+  perform pg_temp.decide(true, 'usage-v1', '1 minute');
+  assert pg_temp.mark('first_entry', pg_temp.monday()) = 'consent_required', '(d) a new consent after it';
 end $$;
 reset role;
+
+-- A withdrawal and a new consent that reach us in one call: the marks go all the same.
+insert into auth.users(id, email, created_at, is_anonymous) values
+  ('a2200000-0000-4000-8000-000000000007', 'count-g@example.test', now(), false);
+select pg_temp.as_user('a2200000-0000-4000-8000-000000000007');
+set local role authenticated;
+do $$ begin
+  perform pg_temp.decide(true, 'usage-v1', '3 hours');
+  assert pg_temp.mark('first_entry', pg_temp.monday()) = 'counted', '(d) g counted';
+  perform public.consent_record(auth.uid(), jsonb_build_array(
+    jsonb_build_object('purpose', 'usage_count', 'granted', false, 'textVersion', 'usage-v1',
+      'scopeVersion', 1, 'scope', '[]'::jsonb, 'decidedAt', now() - interval '2 hours'),
+    jsonb_build_object('purpose', 'usage_count', 'granted', true, 'textVersion', 'usage-v1',
+      'scopeVersion', 1, 'scope', '[]'::jsonb, 'decidedAt', now() - interval '1 hour')));
+end $$;
+reset role;
+do $$ begin
+  assert pg_temp.marks('a2200000-0000-4000-8000-000000000007') = 0, '(d) off and on in one call kept marks';
+end $$;
+delete from auth.users where id in
+  ('a2200000-0000-4000-8000-000000000001', 'a2200000-0000-4000-8000-000000000007');
 
 -- (e) The account removed: its marks go with it.
 delete from auth.users where id = 'a2200000-0000-4000-8000-000000000002';
@@ -251,6 +275,40 @@ begin
   assert (pg_temp.monday(9) - 1) + public.server_record_period('usage_marks') > pg_temp.monday(9) + 88,
     '(g) a shown week has lost marks';
   assert (pg_temp.monday(9) - 1) + public.server_record_period('usage_marks') = pg_temp.monday(9) + 89, '(g) over too late';
+end $$;
+-- The other limits of a return, on the same 30 people: 9 on day 1, 21 on day 7, 9 on day 30; then 21 on day 1.
+delete from ai_gateway_private.usage_marks where event <> 'first_entry';
+insert into ai_gateway_private.usage_marks(user_id, event, cohort_week)
+select ('a2200000-0000-4000-8001-' || lpad(n::text, 12, '0'))::uuid, e.event, pg_temp.monday(9)
+  from generate_series(1, 30) n
+  cross join (values ('day_1', 9), ('day_7', 21), ('day_30', 9)) e(event, upto)
+ where n <= e.upto;
+create function pg_temp.week_line() returns text language sql as $$
+  select concat_ws('|', r.people, r.day_1, r.day_7, r.day_30, r.note)
+    from ai_gateway_private.usage_first_month() r where r.cohort_week = pg_temp.monday(9);
+$$;
+create function pg_temp.agreed_line() returns text language sql as $$
+  select concat_ws('|', r.people, r.note) from ai_gateway_private.usage_first_month() r where r.line = 'agreed';
+$$;
+do $$
+declare
+  none constant text := '30|day 1 small group; day 7 small group; day 30 small group';
+begin
+  assert pg_temp.week_line() = none, '(g) limits: ' || pg_temp.week_line();
+  insert into ai_gateway_private.usage_marks(user_id, event, cohort_week)
+  select ('a2200000-0000-4000-8001-' || lpad(n::text, 12, '0'))::uuid, 'day_1', pg_temp.monday(9)
+    from generate_series(10, 21) n;
+  assert pg_temp.week_line() = none, '(g) too few did not come back: ' || pg_temp.week_line();
+  -- Agreed less the week shown (30) would tell of 9 people: left out; of 10: said.
+  insert into ai_gateway_private.consent_decisions(user_id, purpose, granted, text_version, scope_version, decided_at)
+  select ('a2200000-0000-4000-8001-' || lpad(n::text, 12, '0'))::uuid, 'usage_count', false, 'usage-v1', 1,
+         now() - interval '1 day' from generate_series(41, 51) n;
+  assert pg_temp.agreed_line() = '40|asked is not counted; includes phones that never count',
+    '(g) agreed 40: ' || pg_temp.agreed_line();
+  insert into ai_gateway_private.consent_decisions(user_id, purpose, granted, text_version, scope_version, decided_at)
+  values ('a2200000-0000-4000-8001-000000000040', 'usage_count', false, 'usage-v1', 1, now() - interval '1 day');
+  assert pg_temp.agreed_line() = 'small group; asked is not counted; includes phones that never count',
+    '(g) agreed 39: ' || pg_temp.agreed_line();
 end $$;
 
 rollback;
