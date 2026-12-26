@@ -724,15 +724,8 @@ class HiveService {
       debugPrint('Failed to open conflict audits box: $error');
       debugPrint(stackTrace.toString());
       _conflictAuditsBox = null;
-      return;
     }
-    try {
-      await conflictAudits?.removeExpired(
-        now: DateTime.now().millisecondsSinceEpoch,
-      );
-    } catch (error) {
-      debugPrint('Conflict records not cleared: ${error.runtimeType}');
-    }
+    await conflictAudits?.removeExpiredAtStart();
   }
 
   static Future<void> _openV2Boxes() async {
@@ -1747,8 +1740,7 @@ class HiveService {
   /// already kept. Throws when it could not be kept: the caller must then leave
   /// both versions as they are (L2-132).
   static Future<bool> appendConflictAudit(Map<String, dynamic> audit) {
-    final log = conflictAudits;
-    if (log == null) throw HiveError('Conflict records are not open');
+    final log = conflictAudits ?? (throw HiveError('Conflict box is closed'));
     return log.add({
       ...audit,
       'scope': _scope(),
@@ -2463,16 +2455,8 @@ class HiveService {
       );
     }
     await progress.attempt(() async {
-      final log = conflictAudits;
-      // Closed with a file on the disk: its versions could not be removed.
-      if (log == null &&
-          ['hive', 'hivec'].any(
-            (end) =>
-                File('$_hiveDirPath/$_conflictAuditsBoxName.$end').existsSync(),
-          )) {
-        throw const HiveWipeIncomplete(1);
-      }
-      deleted += await log?.forgetAccount(scope) ?? 0;
+      final (log, dir) = (conflictAudits, _hiveDirPath);
+      deleted += await ConflictAuditLog.forget(log, scope, dir);
     });
     await progress.attempt(
       () async => deleted += await LegacyScopeClaim.wipeMemoryFacts(scope),

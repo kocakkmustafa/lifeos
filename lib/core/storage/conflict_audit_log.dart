@@ -8,7 +8,9 @@
 library;
 
 import 'dart:convert';
+import 'dart:io';
 
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:hive_ce/hive.dart';
 
 import 'package:lifeos/domain/write_gate/write_rules.dart' show kUndoLimitMs;
@@ -103,6 +105,36 @@ final class ConflictAuditLog {
   Future<void> removeExpired({required int now}) => removeWhere(
     (a) => (!isOpen(a) || a['scope'] == null) && now - _since(a) > kUndoLimitMs,
   );
+
+  /// The same when the box opens; a fault here does not hold up the start.
+  Future<void> removeExpiredAtStart() async {
+    try {
+      await removeExpired(now: DateTime.now().millisecondsSinceEpoch);
+    } catch (error) {
+      debugPrint('Conflict records not cleared: ${error.runtimeType}');
+    }
+  }
+
+  /// For the end of an account while the box is closed: throws when a file of
+  /// it is on the disk (`.hivec`: left by a compaction that broke off), because
+  /// its versions could not be removed then.
+  static void _checkNoFile(String? directory) {
+    for (final end in ['hive', 'hivec']) {
+      if (File('$directory/conflict_audits.$end').existsSync()) {
+        throw StateError('Conflict records could not be reached');
+      }
+    }
+  }
+
+  /// Removes the records of [scope]; [log] is null while the box is closed.
+  static Future<int> forget(
+    ConflictAuditLog? log,
+    String scope,
+    String? directory,
+  ) async {
+    if (log == null) _checkNoFile(directory);
+    return await log?.forgetAccount(scope) ?? 0;
+  }
 
   /// All records, newest first.
   List<Map<String, dynamic>> read() => [for (final (_, a) in _entries()) a];
