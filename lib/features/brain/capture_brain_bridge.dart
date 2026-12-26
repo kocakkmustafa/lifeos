@@ -1,7 +1,9 @@
+import 'package:lifeos/core/storage/record_erasure_hook.dart';
 import 'package:lifeos/domain/compute/quick_capture_parser.dart';
 import 'package:lifeos/features/brain/brain_service.dart';
 import 'package:lifeos/features/brain/domain/brain_repository.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
+import 'package:lifeos/features/brain/story_day_cells.dart';
 import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
 
 /// v2 L3 — hızlı-kayıt → beyin köprüsü.
@@ -55,13 +57,33 @@ class CaptureBrainBridge {
     double amount,
     DateTime date, {
     String? mutationId,
+  }) {
+    Future<void> run() => _ingest(type, amount, date, mutationId: mutationId);
+    // L2-100: water and sleep days are also settled from the story entries;
+    // one reader-and-writer of the cell at a time (a caller that holds the
+    // lock already goes on).
+    return switch (type) {
+      CaptureType.water || CaptureType.sleep => RecordErasureHook.guard<void>([
+        'cell:${kindFor(type)}:${_dayKey(date)}',
+      ], run),
+      _ => run(),
+    };
+  }
+
+  static String _dayKey(DateTime d) =>
+      '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+
+  Future<void> _ingest(
+    CaptureType type,
+    double amount,
+    DateTime date, {
+    String? mutationId,
   }) async {
     final kind = kindFor(type);
     if (kind == null) return;
 
     final day = DateTime(date.year, date.month, date.day);
-    final dayKey =
-        '${day.year}-${day.month.toString().padLeft(2, '0')}-${day.day.toString().padLeft(2, '0')}';
+    final dayKey = _dayKey(day);
     // A/1: the spending series is finance-store data. Its day cell is
     // owner-qualified, so two owners' same-day totals never share an ID; the
     // brain session stamps and filters the owner on every read and write.
@@ -74,6 +96,12 @@ class CaptureBrainBridge {
     if (_additive.contains(type)) {
       final existing = await _repo.cellById(id);
       final previous = (existing?.data['value'] as num?)?.toDouble() ?? 0;
+      // L2-100: the share of the story entries stays in the value and is
+      // named beside it, never folded into the base.
+      final share = storyShareOf(existing);
+      if (existing?.data[kStoryShare] case final story?) {
+        extra[kStoryShare] = story;
+      }
       if (mutationId == null) {
         value += previous;
       } else {
@@ -87,9 +115,12 @@ class CaptureBrainBridge {
         // A pre-existing total without a ledger is kept as its base.
         final base = raw is Map
             ? (existing?.data['base'] as num?)?.toDouble() ?? 0
-            : previous;
+            : previous - share;
         contributions[mutationId] = amount;
-        value = base + contributions.values.fold<double>(0, (s, v) => s + v);
+        value =
+            base +
+            share +
+            contributions.values.fold<double>(0, (s, v) => s + v);
         extra['base'] = base;
         extra['contributions'] = contributions;
       }
@@ -129,8 +160,7 @@ class CaptureBrainBridge {
     final kind = kindFor(type);
     if (kind == null || !_additive.contains(type)) return;
     final day = DateTime(date.year, date.month, date.day);
-    final dayKey =
-        '${day.year}-${day.month.toString().padLeft(2, '0')}-${day.day.toString().padLeft(2, '0')}';
+    final dayKey = _dayKey(day);
     final finance = type == CaptureType.expense;
     final FinanceOwner? owner = finance ? FinanceOwner.capture() : null;
     final id = finance ? '$kind:${owner!.ref}:$dayKey' : '$kind:$dayKey';
@@ -147,7 +177,10 @@ class CaptureBrainBridge {
     final cell = existing.copyWith(
       data: <String, Object?>{
         ...existing.data,
-        'value': base + contributions.values.fold<double>(0, (s, v) => s + v),
+        'value':
+            base +
+            storyShareOf(existing) +
+            contributions.values.fold<double>(0, (s, v) => s + v),
         'base': base,
         'contributions': contributions,
       },

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:lifeos/features/brain/story_day_cells.dart';
 import 'package:lifeos/features/brain/brain_persistence.dart';
 import 'package:lifeos/features/brain/brain_providers.dart';
 import 'package:lifeos/features/brain/data/in_memory_brain_repository.dart';
@@ -10,6 +11,7 @@ import 'package:lifeos/features/brain/domain/cell.dart';
 import 'package:lifeos/features/brain/presentation/brain_settings_screen.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// Test yüzeyini uzun tutar → uzun ayar listesi tek ekrana sığar, ListView
 /// içindeki "Beyni sıfırla" butonu ekran-dışı kalmaz (tap güvenli).
@@ -61,6 +63,8 @@ Widget _harness({required InMemoryBrainRepository repo}) {
 }
 
 void main() {
+  setUp(() => SharedPreferences.setMockInitialValues({}));
+
   testWidgets(
     'ekran render olur: gizlilik kartı + bölümler + hücre sayısı görünür',
     (tester) async {
@@ -164,6 +168,11 @@ void main() {
 
       // Beyin sıfırlandı.
       expect(await repo.cellCount(), 0);
+      // L2-100: what stories said before the reset is not learned again.
+      expect(
+        StoryShareReset.of(await SharedPreferences.getInstance()),
+        isNotNull,
+      );
 
       // Geri bildirim snackbar'ı.
       expect(find.text('Beynin sıfırlandı.'), findsOneWidget);

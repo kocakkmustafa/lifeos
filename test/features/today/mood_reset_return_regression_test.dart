@@ -20,6 +20,7 @@ import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/app_theme.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/features/brain/presentation/brain_settings_screen.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 // Yük altında (tam test koşusu) gerçek-zaman korumaları ve test zaman aşımı
 // gevşektir; sahte saat davranışı değişmez. LIFE-QA-10.
@@ -206,6 +207,8 @@ Future<void> _waitSaved(WidgetTester tester) async {
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  // The reset screen also saves the time of the reset (L2-100).
+  setUp(() => SharedPreferences.setMockInitialValues({}));
 
   for (final mode in [
     'direct-reset',

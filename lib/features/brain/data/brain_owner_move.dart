@@ -5,6 +5,7 @@ import 'package:crypto/crypto.dart';
 import 'package:lifeos/features/brain/data/brain_id_scope.dart';
 import 'package:lifeos/features/brain/data/brain_store.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
+import 'package:lifeos/features/brain/story_day_cells.dart';
 
 /// What moving one owner's cells to another owner changes in the stored graph.
 /// Every id here is a physical (stored) one.
@@ -14,6 +15,7 @@ final class BrainOwnerMovePlan {
     this.erasedCells = const {},
     this.edges = const {},
     this.keptCells = 0,
+    this.versions = const {},
   });
 
   /// Stored id -> the same cell under its new id and new owner.
@@ -29,6 +31,10 @@ final class BrainOwnerMovePlan {
 
   /// Cells that stay because the new owner already has one with the same id.
   final int keptCells;
+
+  /// Stored id of each moving cell -> [brainCellVersion] of what the old owner
+  /// had, before anything of the new owner was joined to it.
+  final Map<String, String> versions;
 }
 
 /// What an unfinished erase of the old owner makes of a cell (logical id):
@@ -101,6 +107,7 @@ BrainOwnerMovePlan planBrainOwnerMove({
   }
 
   final moved = <String, Cell>{};
+  final versions = <String, String>{};
   final erased = <String, String>{};
   final kept = <String, String>{};
   for (final cell in cells) {
@@ -125,10 +132,24 @@ BrainOwnerMovePlan planBrainOwnerMove({
       continue;
     }
     final taken = existing(logicalId);
+    // L2-100: the account's water day holds only what stories said, and the
+    // guest's entries came along: one day, both amounts, no story twice.
+    final joined = logicalId.startsWith('water:')
+        ? joinStoryWater(settled, rows[taken])
+        : null;
+    if (joined != null) {
+      versions[cell.id] = brainCellVersion(settled);
+      erased[taken!] = logicalId;
+      moved[cell.id] = joined
+          .withId(BrainIdScope.scoped(to, logicalId))
+          .copyWith(data: {...joined.data, BrainCellOwnership.ownerKey: to});
+      continue;
+    }
     if (taken != null) {
       kept[cell.id] = taken;
       continue;
     }
+    versions[cell.id] = brainCellVersion(settled);
     moved[cell.id] = settled
         .withId(BrainIdScope.scoped(to, logicalId))
         .copyWith(data: {...settled.data, BrainCellOwnership.ownerKey: to});
@@ -139,6 +160,7 @@ BrainOwnerMovePlan planBrainOwnerMove({
     erasedCells: erased,
     edges: _planEdges(edges, rows, moved, erased, kept, from, to, seenBy),
     keptCells: kept.length,
+    versions: versions,
   );
 }
 
