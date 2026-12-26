@@ -14,6 +14,19 @@ const Duration kSyncOfflineGuardThreshold = Duration(days: 30);
 /// sunucuda belirince listeden düşer.
 const String kResurrectionHeldMetaKey = 'syncResurrectionHeld';
 
+/// Account meta key: the clock of this device when its last sync was complete.
+const String kSyncRunAtMetaKey = 'syncRunAtEpochMs';
+
+/// The cursor as the guard may use it. Another device whose clock runs ahead
+/// pushes the cursor into the future; a tracker made here after the last sync
+/// would then count as "synced before, so deleted elsewhere" (L2-131).
+int guardCursorEpochMs(Map<String, dynamic> meta, int cursorEpochMs) {
+  final ranAt = meta[kSyncRunAtMetaKey];
+  return ranAt is int && ranAt > 0 && ranAt < cursorEpochMs
+      ? ranAt
+      : cursorEpochMs;
+}
+
 /// Son başarılı senkron imleci eşikten eskiyse cihaz "uzun çevrimdışı"dır.
 /// İmleç 0 = hiç senkronlanmamış cihaz (silinmiş kaydı olamaz): koruma kapalı.
 bool isOfflineBeyondTombstoneRetention({

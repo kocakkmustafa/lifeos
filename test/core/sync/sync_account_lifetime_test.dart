@@ -415,7 +415,10 @@ void main() {
               request.url.queryParameters.containsKey('id')) {
             requested.complete();
             await release.future;
-            return reply(request, observed ? numbered([oldRow]).single : null);
+            return reply(
+              request,
+              observed ? numbered([oldRow]) : const <Object>[],
+            );
           }
           return reply(
             request,
@@ -505,7 +508,7 @@ void main() {
             // An `id=eq.` lookup (upload readback) finds nothing; a page
             // after the single row is empty (LO-K02).
             final query = request.url.queryParameters;
-            if (query['id'] != null) return reply(request, null);
+            if (query['id'] != null) return reply(request, []);
             if (query['change_seq'] != 'gt.0') return reply(request, []);
             requested.complete();
             await release.future;

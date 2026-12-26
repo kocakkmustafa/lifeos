@@ -31,6 +31,10 @@ abstract final class SyncRecordFormat {
   static const String unknownKey = 'syncUnknown';
 
   /// The format version this app writes and reads, per record kind.
+  ///
+  /// The server refuses an update that lowers the version of a row, and a
+  /// deletion is such an update: `tombstone` is never below another kind
+  /// (L2-131). Whoever raises a kind raises it with that kind.
   static const Map<String, int> knownVersions = {
     'tracker': 1,
     'entry': 1,

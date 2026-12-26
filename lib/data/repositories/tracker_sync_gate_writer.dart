@@ -64,6 +64,47 @@ abstract final class TrackerSyncGateWriter {
     then,
   );
 
+  /// L2-131: the server has the version of entry [id] that was sent; its marks
+  /// of an unsent change go. Under the lock of the record, without a journal
+  /// row: the content stays as it is and there is nothing to undo.
+  ///
+  /// [isSentVersion] is asked with the row stored now, and the row is put
+  /// without an await in between: an edit made while the request was running
+  /// keeps its mark, also when its time is the same. [createdRemotely]: the
+  /// server now has a row for the id, whatever was edited since.
+  static Future<void> acknowledgeEntry(
+    String id, {
+    required void Function() verify,
+    required bool createdRemotely,
+    required bool Function(Map<String, dynamic> stored) isSentVersion,
+  }) {
+    final scope = HiveService.currentScope();
+    return RecordWriteLock.run<void>([id], () async {
+      verify();
+      if (HiveService.currentScope() != scope) {
+        throw const BackupOperationCancelled();
+      }
+      final raw = HiveService.readTrackerRecordInScope(entries, scope, id);
+      if (raw == null) return;
+      final pending = raw['localSyncPending'] == true;
+      if (!pending && raw['localSyncCreated'] != true) return;
+      final sent = isSentVersion(raw);
+      if (!sent && !createdRemotely) return;
+      await HiveService.putTrackerRecordInScope(
+        entries,
+        scope,
+        id,
+        TrackerEntryGateWriter.storedFor(
+          scope,
+          id,
+          raw,
+          pendingSync: !sent && pending,
+          locallyCreated: false,
+        ),
+      );
+    });
+  }
+
   static Future<bool> _run(
     String box,
     String id,
