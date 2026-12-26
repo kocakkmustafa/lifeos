@@ -102,6 +102,12 @@ ile sunucunun tuttuğu uyuşur, defterler sıfırda kapanır). Sayılar ve son d
 kuyruk tepesi `--report <dosya>` ile ayrıca, **SENTETİK** diye yazılır (bu makine, uydurma hesaplar, sağlayıcı yok): barındırılan
 hizmetin ölçümü değildir. Ağır iştir: elle koşarken `agir-is-kilidi calistir --` ile. `ci_local_extra.sh sql` içinde koşar.
 
+`supabase/local/sync_capacity.py` (L2-147) şifreli eşitlemeyi kendi geçici kümesinde 1.000, ardından 1.500 uydurma cihazla yürür
+(iki cihaz bir hesap; barındırılan API'deki gibi küçük bir bağlantı havuzundan, her istek kendi hesabının haklarıyla). Yargı son
+durumdandır: saklandı denen kayıt yerinde, hiçbir sürüm görülmeden ezilmemiş, değişim numarasını izleyen her cihaz sonunda her
+kaydı almış, başka hesabın satırı hiç dönmemiş, sunucunun saydığı miktar gerçek miktar. Süreler **SENTETİK** yazılır; ağ, API
+katmanı ve sunucu boyu burada olmadığından barındırılan hizmetin kapasite kanıtı değildir.
+
 ## Ayarlar
 
 - **Portlar (LifeOS 3100–3199):** API 3110 · DB 3111 · shadow 3114 · pooler 3115 (kapalı) · işlev denemesi 3120–3121. Yerel DB: `postgresql://postgres:postgres@127.0.0.1:3111/postgres` (yalnız yerel, atılabilir parola; sır değildir).
