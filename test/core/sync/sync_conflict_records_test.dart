@@ -3,9 +3,12 @@
 // does not hang on the clocks of the devices; a row of a newer app is no fault.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/core/services/sync_service.dart';
+import 'package:lifeos/core/storage/backup_models.dart';
 import 'package:lifeos/core/storage/erased_record_copies.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/storage/resync_backup_store.dart';
 import 'package:lifeos/core/sync/encrypted_pull_place.dart';
+import 'package:lifeos/core/sync/resync_backup_restore.dart';
 import 'package:lifeos/core/sync/sync_conflicts.dart';
 import 'package:lifeos/core/sync/sync_error_code.dart';
 import 'package:lifeos/core/sync/sync_offline_guard.dart';
@@ -758,6 +761,89 @@ void main() {
       expect((audit(_p)['remoteSnapshot'] as Map)['title'], 'Theirs');
     });
   });
+
+  test('an entry not yet sent whose tracker another device deleted is shown '
+      'after "sync again", and its tracker is in the backup', () async {
+    await write('tracker', record('tracker', at(minute * 9), 'phone-a', 'T'));
+    await SyncService.syncNow();
+    await write('entry', record('entry', now, 'phone-a', 'Mine'));
+    await theirDeletion('tracker', now + 60000);
+    expect(await SyncService.resync(), isNotNull);
+    expect(stored('entry', _e), isNull);
+    expect((audit(_e)['localSnapshot'] as Map)['note'], 'Mine');
+    expect(audit(_e)['needsReview'], isTrue);
+    final back = await restoreResyncBackup(
+      readResyncBackups().single,
+      syncAfter: false,
+    );
+    expect(back.restored, 2);
+    expect(stored('entry', _e)!['note'], 'Mine');
+  });
+
+  test('a new backup is never the oldest one, also when the clock was ahead '
+      'before', () async {
+    final ahead = now + const Duration(days: 400).inMilliseconds;
+    String id(int at) => '$at'.padLeft(16, '0');
+    await ResyncBackupStore.write({
+      for (var i = 0; i < 3; i++)
+        id(ahead + i): {'at': ahead + i, 'records': <String, dynamic>{}},
+    });
+    await write('tracker', record('tracker', at(minute), 'phone-a', 'Mine'));
+    expect(await SyncService.resync(), isNotNull);
+    final runs = ResyncBackupStore.read()! as Map;
+    expect(runs, hasLength(3));
+    expect((runs[id(ahead + 3)] as Map)['records'], contains(_t));
+  });
+
+  test('a tracker deleted elsewhere is shown when entries hang under '
+      'it', () async {
+    await write('tracker', record('tracker', at(minute * 9), 'phone-a', 'T'));
+    await write('entry', record('entry', at(minute * 9), 'phone-a', 'Mine'));
+    await SyncService.syncNow();
+    await theirDeletion('tracker', now + 60000);
+    await SyncService.syncNow();
+    expect((audit(_t)['localSnapshot'] as Map)['title'], 'T');
+    expect(audit(_t)['needsReview'], isTrue);
+  });
+
+  for (final kind in ['tracker', 'plan', 'entry']) {
+    test('$kind: an edit that came with a backup file of an older phone is '
+        'shown when it loses', () async {
+      await write(kind, record(kind, at(minute), 'old-phone', 'Mine'));
+      final file = await HiveService.exportBackupJson();
+      await HiveService.restoreBackupFromJson(file, mode: RestoreMode.replace);
+      await theirs(kind, now + 60000, 'Theirs');
+      await SyncService.syncNow();
+      expect(stored(kind, idOf(kind))![titleOf(kind)], 'Theirs');
+      expect(audit(idOf(kind))['needsReview'], isTrue);
+      expect(HiveService.readScopedMeta()['syncSentVersions'], isNotNull);
+    });
+  }
+
+  for (final kind in ['tracker', 'plan', 'entry']) {
+    for (final author in ['phone-a', 'phone-b']) {
+      test('$kind: an edit not yet sent that loses against an older version of '
+          '$author, whose clock was ahead, is shown', () async {
+        final ahead = now + const Duration(days: 1).inMilliseconds;
+        if (author == 'phone-a') {
+          await write(kind, record(kind, ahead, author, 'Ahead'));
+        } else {
+          await theirs(kind, ahead, 'Ahead');
+        }
+        await SyncService.syncNow();
+        await SyncService.syncNow();
+        expect(f.status, 'success');
+        expect(audits(), isEmpty);
+        // The clock is right again; the server has nothing new.
+        await write(kind, record(kind, justNow(), 'phone-a', 'Mine'));
+        await SyncService.syncNow();
+        expect(stored(kind, idOf(kind))![titleOf(kind)], 'Ahead');
+        final kept = audit(idOf(kind));
+        expect((kept['localSnapshot'] as Map)[titleOf(kind)], 'Mine');
+        expect(kept['needsReview'], isTrue);
+      });
+    }
+  }
 
   for (final kind in ['tracker', 'plan']) {
     group('$kind: an edit made while the clock of this device was behind, '

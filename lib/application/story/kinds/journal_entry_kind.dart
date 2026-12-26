@@ -4,6 +4,8 @@
 /// with the same words is met as a conflict, never written twice.
 library;
 
+import 'package:lifeos/application/story/kinds/saved_row_change.dart';
+import 'package:lifeos/application/story/story_history.dart' show savedField;
 import 'package:lifeos/application/story/story_kind_support.dart';
 import 'package:lifeos/domain/model_check/model_answer_sources.dart';
 import 'package:lifeos/domain/routing/message_router.dart';
@@ -20,8 +22,23 @@ class JournalEntryProposal extends Proposal {
     required this.text,
     this.time,
     this.tags = const [],
-  });
+  }) : saved = false;
 
+  /// A saved entry as the history corrects it: its words and its day.
+  JournalEntryProposal.saved({
+    required String recordId,
+    required this.day,
+    required this.text,
+    this.time,
+  }) : saved = true,
+       tags = const [],
+       ref = SourceRecordRef(
+         sourceId: '',
+         externalId: recordId,
+         readAt: DateTime.fromMillisecondsSinceEpoch(0, isUtc: true),
+       );
+
+  final bool saved;
   final SourceRecordRef ref;
   final String day;
   final String text;
@@ -37,21 +54,35 @@ class JournalEntryProposal extends Proposal {
   @override
   SourceSpan get span => const SourceSpan(0, 0);
   @override
-  SourceRecordRef? get source => ref;
+  SourceRecordRef? get source => saved ? null : ref;
+
+  static const _textSpec = TextSpec(maxLength: 1 << 20);
 
   @override
-  List<SourcedField> get fields => [
-    SourcedField(
-      key: 'text',
-      spec: const TextSpec(maxLength: 1 << 20),
-      value: text,
-    ),
+  List<SourcedField> get fields => saved
+      ? [
+          savedField('text', _textSpec, text),
+          savedField('day', const DaySpec(), day),
+        ]
+      : _read;
+
+  List<SourcedField> get _read => [
+    SourcedField(key: 'text', spec: _textSpec, value: text),
     SourcedField(key: 'day', spec: const DaySpec(), value: day),
   ];
 
-  /// A source record is taken as it is: no field is changed here.
+  /// A source record is taken as it is; the words and the day of a saved
+  /// one are corrected in the history.
   @override
-  Proposal withField(String key, Object? value) => this;
+  Proposal withField(String key, Object? value) =>
+      !saved || value is! String || (key != 'text' && key != 'day')
+      ? this
+      : JournalEntryProposal.saved(
+          recordId: ref.externalId,
+          day: key == 'day' ? value : day,
+          text: key == 'text' ? value : text,
+          time: time,
+        );
 
   /// No words of the entry: only what it is.
   @override
@@ -105,6 +136,24 @@ abstract interface class JournalEntryPort {
   Future<List<SavedJournalEntry>> entriesOn(String ownerRef, String day);
 }
 
+/// What a journal store offers the history beside its port. A port without
+/// it takes no correction and no deletion.
+abstract interface class JournalEntryEditor {
+  /// The entry [entryId] of [ownerRef]'s journal, or null.
+  Future<JournalEntryProposal?> saved(String ownerRef, String entryId);
+
+  /// The entry [c.recordId] with [text] on [day]; its time of day, title,
+  /// mood and tags stay, and so does every other entry.
+  Future<WriteResult> amend(
+    KindWriteContext c, {
+    required String day,
+    required String text,
+  });
+
+  /// Takes the entry [c.recordId] out of the journal.
+  Future<WriteResult> remove(KindWriteContext c);
+}
+
 const kJournalForeignOwner = 'owner';
 const kJournalNoGate = 'no_gate';
 
@@ -122,6 +171,9 @@ class JournalEntryWriter implements KindWriter {
     if (port == null) return const KindWriteResult(StoryWriteStatus.noGate);
     if (p is! JournalEntryProposal) {
       return const KindWriteResult(StoryWriteStatus.rejected, error: 'kind');
+    }
+    if (c.op == WriteOp.delete || c.correction) {
+      return _change(port, p, c);
     }
     // A replace adds nothing new: the person keeps both or none.
     if (c.op != WriteOp.create) {
@@ -143,6 +195,27 @@ class JournalEntryWriter implements KindWriter {
       }
     }
     return storyResultOf(r, c.recordId);
+  }
+
+  /// A correction or a deletion of the entry [c] names.
+  Future<KindWriteResult> _change(
+    Object port,
+    JournalEntryProposal p,
+    KindWriteContext c,
+  ) async {
+    if (port is! JournalEntryEditor || !namesStandingRow(c)) {
+      return const KindWriteResult(StoryWriteStatus.rejected, error: 'op');
+    }
+    if (c.op != WriteOp.delete &&
+        (p.text.trim().isEmpty || parseStoryDay(p.day) == null)) {
+      return const KindWriteResult(StoryWriteStatus.rejected, error: 'asked');
+    }
+    final r = c.op == WriteOp.delete
+        ? await port.remove(c)
+        : await port.amend(c, day: p.day, text: p.text);
+    return r.status == WriteStatus.rejected && r.error == kJournalNoGate
+        ? const KindWriteResult(StoryWriteStatus.noGate)
+        : savedRowResult(r, c, foreignOwner: kJournalForeignOwner);
   }
 
   @override

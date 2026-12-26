@@ -2320,8 +2320,7 @@ class HiveService {
       await _logHealth('error', 'backup_restore_rolled_back');
       Error.throwWithStackTrace(error, stack);
     }
-    await intentBox.delete(scope);
-    await intentBox.flush();
+    await _endRestore(intentBox, scope);
 
     lease.checkCurrent();
     await selfCheckAndLog();

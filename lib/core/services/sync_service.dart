@@ -22,6 +22,7 @@ import 'package:lifeos/core/sync/encrypted_sync_flags.dart';
 import 'package:lifeos/core/sync/encrypted_sync_payloads.dart';
 import 'package:lifeos/core/sync/encrypted_sync_repository.dart';
 import 'package:lifeos/core/sync/encrypted_sync_sender.dart';
+import 'package:lifeos/core/sync/old_copy_versions.dart';
 import 'package:lifeos/core/sync/plain_sync_pages.dart';
 import 'package:lifeos/core/sync/sync_offline_guard.dart';
 import 'package:lifeos/core/sync/models/conflict_audit.dart';
@@ -342,6 +343,7 @@ class SyncService {
       final cursor = _getLastSyncForUser(userId);
       final guardCursor = _guardCursor(cursor);
       final heldMap = _readResurrectionHeld();
+      await _timeOldCopies(lifetime, userId, cursor);
 
       // 1) Yedek (çekim yerel kaydı ezebilir; önce al).
       final before = _resyncLocals();
@@ -353,23 +355,21 @@ class SyncService {
       final byId = {for (final r in before) r.id: r};
       final beforeUpdated = {for (final r in before) r.id: r.updatedAtEpochMs};
       final backup = <String, Map<String, dynamic>>{
-        for (final id in selection.backupIds)
+        for (final id in withTheirTrackers(selection.backupIds, byId))
           if (_rawFor(byId[id]!) != null) id: _rawFor(byId[id]!)!,
       };
-      final runId = DateTime.now().millisecondsSinceEpoch.toString().padLeft(
-        16,
-        '0',
-      );
+      final runId = ResyncBackupStore.nextRunId();
       await _persistResyncBackup(lifetime, runId, backup, byId);
 
       // 2) Tam çekim; sunucu otorite.
       await _steps(lifetime).fillOlderBeforePull(userId);
       final observed = _PlainSyncSnapshot();
+      final conflicts = SyncConflicts.read(deviceId, cursor);
       await _pullRemoteEncrypted(
         lifetime,
         userId,
         cursor,
-        SyncConflicts.read(deviceId, cursor),
+        conflicts,
         observed,
         resume: false,
       );
@@ -449,6 +449,11 @@ class SyncService {
       }
       await _persistResyncBackup(lifetime, runId, backup, byId);
       for (final r in toDelete.values.toList()) {
+        await conflicts.keepBeforeDeletion(
+          r,
+          _rawFor(r),
+          lifetime.checkCurrent,
+        );
         final deleted = await lifetime.local(
           () => _deleteLocal(r, lifetime.checkCurrent),
         );
@@ -538,6 +543,7 @@ class SyncService {
     final userId = lifetime.userId;
     final lastSync = _getLastSyncForUser(userId);
 
+    await _timeOldCopies(lifetime, userId, lastSync);
     await _steps(lifetime).fillOlderBeforePull(userId);
     final stats = SyncConflicts.read(deviceId, lastSync);
     final observed = _PlainSyncSnapshot();
@@ -721,8 +727,9 @@ class SyncService {
     return (meta['lastSyncAtEpochMs'] as int?) ?? 0;
   }
 
-  /// 0 (no guard) before the first complete encrypted run: an older app never
-  /// sent plans and left entries behind, so nothing missing was deleted (L2-133).
+  /// 0 (no guard) before the first complete encrypted run: an older app left
+  /// plans and entries unsent, so a missing record says nothing. An entry
+  /// deleted elsewhere is sent and goes when that deletion arrives (L2-133).
   static int _guardCursor(int cursor) =>
       HiveService.readScopedMeta()[kSyncRunAtMetaKey] is int
       ? guardCursorEpochMs(HiveService.readScopedMeta(), cursor)
@@ -741,6 +748,9 @@ class SyncService {
     });
   }
 
+  static Future<void> _timeOldCopies(_SyncLifetime l, String user, int at) =>
+      timeOldCopies(l.client, user, at, l.checkCurrent, l.local);
+
   static SyncRunRootSteps _steps(_SyncLifetime l) =>
       SyncRunRootSteps(l.client, l.checkCurrent, l.local);
 
@@ -757,6 +767,19 @@ class SyncService {
     // Reconcile the complete owner scope on each run. The plain tables have no
     // change number of the server; stable ID keysets survive server row caps.
     int maxSeen = lastSync;
+    // LIFEOS-P0-02: dual-read. The encrypted records come first: a plain row
+    // is weighed against what is known of its record (L2-133).
+    lifetime.checkCurrent();
+    if (EncryptedSyncFlags.isEnabled) {
+      final encryptedMax = await _pullRemoteEncrypted(
+        lifetime,
+        userId,
+        lastSync,
+        stats,
+        observed,
+      );
+      if (encryptedMax > maxSeen) maxSeen = encryptedMax;
+    }
     await for (final row in plainSyncPages(
       lifetime.client,
       'trackers',
@@ -765,7 +788,9 @@ class SyncService {
     )) {
       final dto = TrackerDto.fromRow(row);
       observed.plainIds.add(dto.id);
-      maxSeen = _max(maxSeen, dto.toLocal().updatedAtEpochMs);
+      final at = dto.toLocal().updatedAtEpochMs;
+      maxSeen = _max(maxSeen, at);
+      if (SyncConflicts.hasVersion('tracker', dto.id, at)) continue;
       await lifetime.local(
         () => _applyRemoteTracker(dto, stats, lifetime.checkCurrent),
       );
@@ -778,24 +803,21 @@ class SyncService {
     )) {
       final dto = TrackerEntryDto.fromRow(row);
       observed.plainIds.add(dto.id);
-      maxSeen = _max(maxSeen, dto.toLocal().updatedAtEpochMs);
+      final at = dto.toLocal().updatedAtEpochMs;
+      maxSeen = _max(maxSeen, at);
+      if (SyncConflicts.hasVersion('entry', dto.id, at)) continue;
+      final again = observed.pulledEntries.contains(dto.id);
       await lifetime.local(
-        () => _applyRemoteEntry(dto, lastSync, stats, lifetime.checkCurrent),
+        () => _pullEntry(
+          dto.toLocal(),
+          at,
+          dto.deviceId ?? '',
+          lastSync,
+          stats,
+          lifetime.checkCurrent,
+          pulledBefore: again || observed.pullGoesOn,
+        ),
       );
-    }
-
-    // LIFEOS-P0-02: dual-read — pull encrypted_sync_records too, on top of the
-    // plaintext pull above, gated by the same flag as the push side.
-    lifetime.checkCurrent();
-    if (EncryptedSyncFlags.isEnabled) {
-      final encryptedMax = await _pullRemoteEncrypted(
-        lifetime,
-        userId,
-        lastSync,
-        stats,
-        observed,
-      );
-      if (encryptedMax > maxSeen) maxSeen = encryptedMax;
     }
     return maxSeen;
   }
@@ -1077,6 +1099,7 @@ class SyncService {
           remoteChanged: record?.meta.change == null
               ? null
               : conflicts.changedThere(record!),
+          localUnsent: conflicts.unsentHere('entry', local.id, raw),
           localStored: SyncRecordFormat.carryUnknown(raw, local.toMap()),
           remoteStored: pulled,
         );
@@ -1322,20 +1345,6 @@ class SyncService {
     dto.toLocal().updatedAtEpochMs,
     dto.deviceId ?? '',
     conflicts,
-    checkCurrent,
-  );
-
-  static Future<void> _applyRemoteEntry(
-    TrackerEntryDto dto,
-    int lastSync,
-    SyncConflicts stats,
-    void Function() checkCurrent,
-  ) => _pullEntry(
-    dto.toLocal(),
-    dto.toLocal().updatedAtEpochMs,
-    dto.deviceId ?? '',
-    lastSync,
-    stats,
     checkCurrent,
   );
 

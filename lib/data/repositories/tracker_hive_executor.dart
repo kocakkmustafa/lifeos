@@ -52,6 +52,7 @@ class TrackerHiveExecutor implements StoreExecutor {
     'lifestyle', // LIFE-099c2d: yaşam tarzı kutusu (LifestyleGateWriter)
     'streak_days', // L2-041: seri gün durumu (StreakGateWriter)
     journalBox, // L2-041: günlük listesi (JournalGateWriter)
+    'tombstones', // L2-080: deletion mark of a plan, one write with it
   };
 
   /// L2-041 — günlük listesinin mantıksal kutusu ve tek kimliği.

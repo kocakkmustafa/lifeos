@@ -17,7 +17,7 @@ import 'package:lifeos/domain/story/story_kind.dart';
 import 'package:lifeos/domain/write_gate/item_list_undo.dart';
 import 'package:lifeos/domain/write_gate/write_types.dart';
 
-class GateJournalEntryPort implements JournalEntryPort {
+class GateJournalEntryPort implements JournalEntryPort, JournalEntryEditor {
   GateJournalEntryPort({String Function()? scope, DateTime Function()? clock})
     : _scope = scope ?? ScopeService.currentScope,
       _clock = clock ?? DateTime.now;
@@ -102,6 +102,86 @@ class GateJournalEntryPort implements JournalEntryPort {
       );
     }
     return r;
+  }
+
+  @override
+  Future<JournalEntryProposal?> saved(String ownerRef, String entryId) async {
+    final scope = _scope();
+    if (ownerRefForScope(scope) != ownerRef) return null;
+    for (final e in readJournalListInScope(scope) ?? const []) {
+      final at = DateTime.tryParse('${e['date']}');
+      if (e['id'] != entryId || at == null) continue;
+      String two(int n) => n.toString().padLeft(2, '0');
+      return JournalEntryProposal.saved(
+        recordId: entryId,
+        day: _dayOf(e['date']),
+        text: '${e['content'] ?? ''}',
+        time: '${two(at.hour)}:${two(at.minute)}',
+      );
+    }
+    return null;
+  }
+
+  @override
+  Future<WriteResult> amend(
+    KindWriteContext c, {
+    required String day,
+    required String text,
+  }) {
+    // One time for every building of the list: the undo knows the entry by
+    // what was written.
+    final d = DateTime.parse(day), changed = _clock().toIso8601String();
+    return _change(c, (e) {
+      // The time of day stays as the entry has it.
+      final t = DateTime.parse('${e['date']}');
+      final at = (t.isUtc ? DateTime.utc : DateTime.new)(
+        d.year,
+        d.month,
+        d.day,
+        t.hour,
+        t.minute,
+        t.second,
+        t.millisecond,
+        t.microsecond,
+      );
+      return {
+        ...e,
+        'date': at.toIso8601String(),
+        'content': text,
+        'updatedAt': changed,
+      };
+    });
+  }
+
+  @override
+  Future<WriteResult> remove(KindWriteContext c) => _change(c, null);
+
+  Future<WriteResult> _change(
+    KindWriteContext c,
+    Map<String, dynamic> Function(Map<String, dynamic> entry)? edit,
+  ) async {
+    final scope = _scope();
+    if (ownerRefForScope(scope) != c.ownerRef) {
+      return const WriteResult(
+        status: WriteStatus.rejected,
+        error: kJournalForeignOwner,
+      );
+    }
+    try {
+      return await JournalGateWriter.changeKeyed(
+        scope,
+        c.recordId,
+        idempotencyKey: c.key,
+        edit: edit,
+        source: c.source,
+        occurredAt: c.occurredAt.millisecondsSinceEpoch,
+      );
+    } on Exception catch (e) {
+      return WriteResult(
+        status: WriteStatus.failed,
+        error: e.runtimeType.toString(),
+      );
+    }
   }
 
   @override

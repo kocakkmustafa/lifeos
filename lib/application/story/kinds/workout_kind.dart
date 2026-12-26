@@ -421,7 +421,9 @@ class WorkoutWriter implements KindWriter {
         // one of a source is no longer marked as from it (L2-154).
         meta: {
           'category': cat.name,
-          'activity': ?p.activityValue,
+          // A correction may also take the words away.
+          if (c.correction || p.activityValue != null)
+            'activity': p.activityValue,
           kHealthEntryFromSource: false,
         },
       ),

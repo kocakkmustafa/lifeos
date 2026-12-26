@@ -51,6 +51,21 @@ abstract interface class PlanStoryPort {
   });
 }
 
+/// L2-080 — what the store offers the history beside its port: the change and
+/// the deletion of ONE saved plan, found by its own id
+/// ([KindWriteContext.recordId]). A port without it takes neither.
+abstract interface class PlanRowStory {
+  /// How often and the words; its category and every other value stay.
+  Future<WriteResult> amendPlan(
+    KindWriteContext c, {
+    required String cadence,
+    required String title,
+  });
+
+  /// Removes the plan with its deletion mark, as the plans screen does.
+  Future<WriteResult> removePlan(KindWriteContext c);
+}
+
 abstract final class PlanStoryPorts {
   static PlanStoryPort? current;
 }
@@ -156,7 +171,12 @@ class PlanProposal extends Proposal {
     required this.category,
     required this.cadence,
     required this.title,
+    this.savedId,
   });
+
+  /// The saved plan the values were read from (the history); null for a new
+  /// one.
+  final String? savedId;
 
   @override
   String get kindId => PlanKind.kindId;
@@ -205,6 +225,7 @@ class PlanProposal extends Proposal {
     category: category ?? this.category,
     cadence: cadence ?? this.cadence,
     title: title ?? this.title,
+    savedId: savedId,
   );
 
   @override
@@ -265,6 +286,7 @@ class PlanWriter implements KindWriter {
     final name = p.categoryValue?.trim();
     final cadence = p.cadenceValue;
     final title = p.titleValue?.trim();
+    if (changesStoryRow(c)) return _change(port, cadence, title, c);
     if (name == null ||
         name.isEmpty ||
         cadence == null ||
@@ -311,6 +333,30 @@ class PlanWriter implements KindWriter {
       );
     }
     return storyResultOf(r, own);
+  }
+
+  /// A correction or a deletion of the saved plan.
+  Future<KindWriteResult> _change(
+    PlanStoryPort port,
+    String? cadence,
+    String? title,
+    KindWriteContext c,
+  ) async {
+    final rows = port is PlanRowStory ? port as PlanRowStory : null;
+    final why = rows == null ? 'op' : storyRowRefusal(c);
+    if (why != null) {
+      return KindWriteResult(StoryWriteStatus.rejected, error: why);
+    }
+    if (c.op == WriteOp.delete) {
+      return storyRowResultOf(await rows!.removePlan(c), c.recordId);
+    }
+    if (!planCadences.contains(cadence) || title == null || title.isEmpty) {
+      return const KindWriteResult(StoryWriteStatus.rejected, error: 'asked');
+    }
+    return storyRowResultOf(
+      await rows!.amendPlan(c, cadence: cadence!, title: title),
+      c.recordId,
+    );
   }
 
   /// A plan has no derived rows.
@@ -461,11 +507,19 @@ class PlanKind implements StoryKind {
     final cat = name == null || known == null
         ? null
         : categoryNamed(known, name);
+    // A saved plan keeps its category, whatever became of it, and is no
+    // other plan than itself; a twin is refused by the writer.
+    final saved = q.savedId != null;
     return [
-      if (name == null || name.isEmpty) const FieldProblem('category', 'asked'),
+      if (!saved && (name == null || name.isEmpty))
+        const FieldProblem('category', 'asked'),
       if (known == null || plans == null)
         const FieldProblem('category', 'unchecked'),
-      if (name != null && name.isNotEmpty && known != null && cat == null)
+      if (!saved &&
+          name != null &&
+          name.isNotEmpty &&
+          known != null &&
+          cat == null)
         const FieldProblem('category', 'notFound'),
       if (cadence == null) const FieldProblem('cadence', 'asked'),
       if (cadence != null && !planCadences.contains(cadence))
@@ -473,7 +527,8 @@ class PlanKind implements StoryKind {
       if (title == null || title.isEmpty) const FieldProblem('title', 'asked'),
       if (title != null && title.length > 120)
         const FieldProblem('title', 'tooLong'),
-      if (cat != null &&
+      if (!saved &&
+          cat != null &&
           cadence != null &&
           title != null &&
           plans != null &&
