@@ -1,3 +1,4 @@
+// `android { }` below is the old form: the build keeps `android.newDsl=false`.
 @file:Suppress("DEPRECATION")
 
 import java.util.Properties

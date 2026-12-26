@@ -90,6 +90,7 @@ class TellActivity : Activity(), MessageClient.OnMessageReceivedListener, DataCl
             .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
             .putExtra(RecognizerIntent.EXTRA_PROMPT, getString(R.string.wear_prompt))
         try {
+            // A plain Activity has no result launcher; that needs androidx.activity.
             @Suppress("DEPRECATION")
             startActivityForResult(ask, ASK_WORDS)
         } catch (_: ActivityNotFoundException) {
@@ -99,6 +100,7 @@ class TellActivity : Activity(), MessageClient.OnMessageReceivedListener, DataCl
 
     @Deprecated("Deprecated in Java")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        // The answer of startActivityForResult above comes only through here.
         @Suppress("DEPRECATION")
         super.onActivityResult(requestCode, resultCode, data)
         if (requestCode != ASK_WORDS || resultCode != RESULT_OK) return
