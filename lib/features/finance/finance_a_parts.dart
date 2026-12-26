@@ -4,7 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import 'package:lifeos/domain/finance/finance_category.dart';
 import 'package:lifeos/features/finance/providers/finance_planning_providers.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/life_kit.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
@@ -22,6 +24,12 @@ String finDayMonth(BuildContext context, DateTime d) =>
 
 String finMonthYear(BuildContext context, DateTime d) =>
     DateFormat.yMMMM(Localizations.localeOf(context).toString()).format(d);
+
+/// The stored category [c] in words of the app's language: what the app wrote
+/// itself reads "Other", what the person named stays as named.
+String finCategory(BuildContext context, String c) => isUntoldFinanceCategory(c)
+    ? AppLocalizations.of(context)!.financeCategoryOther
+    : c;
 
 DateTime? finParseDate(String? iso) =>
     iso == null ? null : DateTime.tryParse(iso);

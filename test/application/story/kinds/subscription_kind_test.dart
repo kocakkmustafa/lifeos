@@ -359,6 +359,199 @@ void main() {
       });
     }
 
+    // A whole date, or the next charge named as such, also behind the comma.
+    for (final (t, words, day, cur) in [
+      (
+        'my Netflix subscription is 10 USD a month from December 26 2026',
+        'December 26 2026',
+        '2026-12-26',
+        'USD',
+      ),
+      (
+        'my Netflix subscription is 10 USD a month, next payment today',
+        'today',
+        '2026-12-23',
+        'USD',
+      ),
+      (
+        'my Netflix subscription is 10 USD a month. Next payment tomorrow',
+        'tomorrow',
+        '2026-12-24',
+        'USD',
+      ),
+      (
+        'my Netflix subscription is 10 USD a month, starting January 5, 2027',
+        'January 5, 2027',
+        '2027-01-05',
+        'USD',
+      ),
+      (
+        'my Netflix subscription is 10 USD a month, next payment on the 5th',
+        'on the 5th',
+        '2027-01-05',
+        'USD',
+      ),
+      (
+        "Netflix aboneliğim 26 Aralık 2026'dan itibaren aylık 229 TL",
+        '26 Aralık 2026',
+        '2026-12-26',
+        'TRY',
+      ),
+      (
+        'Netflix aboneliğim aylık 229 TL, sonraki ödeme bugün',
+        'bugün',
+        '2026-12-23',
+        'TRY',
+      ),
+      (
+        'mi suscripción de Netflix cuesta 13 euros al mes desde el 26 de diciembre de 2026',
+        '26 de diciembre de 2026',
+        '2026-12-26',
+        'EUR',
+      ),
+      (
+        'mein Netflix-Abo kostet 13 Euro im Monat ab dem 26. Dezember 2026',
+        '26. Dezember 2026',
+        '2026-12-26',
+        'EUR',
+      ),
+    ]) {
+      test('told beside the subscription: $t', () {
+        final p = one(t, profile: cur);
+        expectSourced(p, t, {'next': words});
+        expect(p.nextDate, day);
+        expect(p.period, 'monthly');
+      });
+    }
+
+    for (final t in [
+      'my Netflix subscription is 10 USD a month from December 26',
+      'my Netflix subscription is 10 USD a month from December 1 2020',
+      'my Netflix subscription is 10 USD a month and my course starts '
+          'January 5 2027',
+      'my Netflix subscription is 10 USD a month, my course starts '
+          'January 5 2027',
+      'my Netflix subscription is 10 USD a month, today I went for a run',
+      'my Netflix subscription is 10 USD a month from December 26 2026 to '
+          'March 1 2027',
+      'my Netflix subscription is 10 USD a month from December 32 2026',
+      'my Netflix subscription is 10 USD a month, next payment for my car '
+          'loan today',
+      'my Netflix subscription is 10 USD a month, next payment 5 USD today',
+      'my Netflix subscription is 10 USD a month, starting my course on the '
+          '5th',
+      'my Netflix subscription is 10 USD a month and from January 5 2027 I '
+          'work in Berlin',
+      'my Netflix subscription is 10 USD a month from January 5 2027 I work '
+          'in Berlin',
+      "Netflix aboneliğim aylık 229 TL ve 5 Ocak 2027'den itibaren izindeyim",
+      'my Netflix subscription renews monthly for 10 USD until March 1 2027',
+      'my Netflix subscription is 10 USD a month on the 5th from January 10 '
+          '2027',
+      'my Netflix subscription is 10 USD a month, first payment made today',
+      'Netflix aboneliğim aylık 229 TL, ilk ödeme bugün yapıldı',
+      "Netflix aboneliğim aylık 229 TL, ayın 5'inden itibaren izindeyim",
+      'my Netflix subscription is 10 USD a month, starting on the 5th I work '
+          'in Berlin',
+      'mi suscripción de Netflix cuesta 10 euros al mes, desde el 5 trabajo '
+          'en Berlín',
+      'my Netflix subscription is 10 USD a month, next payment today for my '
+          'car loan',
+      'my Netflix subscription renews monthly for 10 USD, from tomorrow I am '
+          'on a diet',
+      'my Netflix subscription renews monthly and I start my course on '
+          'January 5 2027',
+      'my Netflix subscription renews monthly for 10 USD because I start my '
+          'job on January 5 2027',
+      'my Netflix subscription is 10 USD a month because I work in Berlin '
+          'from January 5 2027',
+      'mi suscripción de Netflix cuesta 10 euros al mes y trabajo en Berlín '
+          'desde el 5 de enero de 2027',
+      'el alquiler vence el 5 de enero de 2027 y mi suscripción de Netflix '
+          'cuesta 10 euros al mes',
+      'mi suscripción de Netflix cuesta 10 euros al mes y el alquiler vence '
+          'el 5 de enero de 2027',
+      "Netflix aboneliğim aylık 229 TL ve kiram 5 Ocak 2027'de yenilenecek",
+      'my Netflix subscription is 10 USD a month and my next payment today is '
+          'for the car loan',
+      'my Netflix subscription is monthly, from January 5 2027 I work 3 days '
+          'a week',
+      'desde el 5 de enero de 2027 trabajo en Berlín y mi suscripción de '
+          'Netflix cuesta 10 euros al mes',
+      'mein Netflix-Abo kostet 10 Euro im Monat und verlängert sich am 5. '
+          'März',
+    ]) {
+      test('not the day of its charge, or not sure: $t', () {
+        final p = one(t, profile: 'USD');
+        expect(p.nextDate, isNull);
+        expect(p.moreParts, isEmpty, reason: 'the words are not lost');
+      });
+    }
+
+    for (final (t, day) in [
+      ('my Netflix subscription renews on December 26 2026', '2026-12-26'),
+      (
+        'my Netflix subscription renews for 10 USD a month on January 5 2027',
+        '2027-01-05',
+      ),
+      ("Netflix aboneliğim 26 Aralık 2026'da yenilenecek", '2026-12-26'),
+      (
+        'my subscription to Netflix is 10 USD a month from January 5 2027',
+        '2027-01-05',
+      ),
+      (
+        'my Netflix subscription is monthly and renews on January 5 2027',
+        '2027-01-05',
+      ),
+      (
+        r'my Netflix subscription renews tomorrow for $15. March is a busy '
+            'month',
+        '2026-12-24',
+      ),
+      (
+        r'my Netflix subscription renews for $10.99 a month on January 5 2027',
+        '2027-01-05',
+      ),
+      (
+        'mein Netflix-Abo kostet 10 Euro im Monat und verlängert sich am 5. '
+            'März 2027',
+        '2027-03-05',
+      ),
+      (
+        'the Netflix subscription I made last month renews tomorrow for 15 '
+            'USD a month',
+        '2026-12-24',
+      ),
+      (
+        'my Netflix subscription from 2024-03-05 renews tomorrow for 10 USD a '
+            'month',
+        '2026-12-24',
+      ),
+      (
+        'from January 5 2027 my Netflix subscription is 10 USD a month',
+        '2027-01-05',
+      ),
+      (
+        'my Netflix subscription is 10 USD from January 5 2027 every month',
+        '2027-01-05',
+      ),
+    ]) {
+      test('the renewal or the start itself: $t', () {
+        expect(one(t, profile: 'USD').nextDate, day);
+      });
+    }
+
+    test('the clause of the charge day is answered with it, words after the '
+        'day are not', () {
+      const told = 'my Netflix subscription is 10 USD a month, next payment ';
+      final whole = one('${told}today', profile: 'USD');
+      expect(whole.moreParts, {1});
+      expect(whole.withField('name', 'N').moreParts, {1});
+      final more = one('${told}today call Ayla', profile: 'USD');
+      expect(more.nextDate, isNull, reason: 'not surely the charge');
+      expect(more.moreParts, isEmpty);
+    });
+
     test('a day of the month is no amount', () {
       final p = one('Netflix aboneliğim ayın 5\'inde aylık 229 TL');
       expect(p.amount, const Money(22900, 'TRY'));

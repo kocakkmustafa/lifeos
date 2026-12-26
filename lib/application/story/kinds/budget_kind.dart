@@ -15,6 +15,7 @@
 library;
 
 import 'package:lifeos/application/story/kinds/finance_story_words.dart';
+import 'package:lifeos/domain/finance/finance_category.dart';
 import 'package:lifeos/domain/model_check/model_answer_sources.dart';
 import 'package:lifeos/domain/routing/message_router.dart';
 import 'package:lifeos/domain/story/story_duplicates.dart';
@@ -193,6 +194,10 @@ bool _cleanBefore(String before) {
   return w == null || _notCategoryFolded.contains(_fold(w.group(1)!));
 }
 
+/// What tells two budget categories apart: the app's own words for "Other"
+/// are one category, so no second budget counts the same spending.
+String _same(String category) => _fold(financeCategoryKey(category));
+
 /// Case and dotted/dotless i aside ("İÇKİ" = "içki", "ISPARTA" = "ısparta").
 String _fold(String s) =>
     s.trim().toLowerCase().replaceAll('ı', 'i').replaceAll('i̇', 'i');
@@ -338,7 +343,7 @@ class BudgetWriter implements KindWriter {
         recordId: c.recordId,
       );
     }
-    final cat = _fold(p.category!);
+    final cat = _same(p.category!);
     if (c.correction) {
       return storyRowChange<BudgetRecord>(
         c,
@@ -356,7 +361,7 @@ class BudgetWriter implements KindWriter {
           await port.budgets(c.ownerRef),
           c.recordId,
           idOf: (r) => r.id,
-          keyOf: (r) => _fold(r.category),
+          keyOf: (r) => _same(r.category),
           key: cat,
         ),
       );
@@ -373,7 +378,7 @@ class BudgetWriter implements KindWriter {
     }
     final same = [
       for (final b in saved)
-        if (_fold(b.category) == cat) b,
+        if (_same(b.category) == cat) b,
     ];
     final update = c.op == WriteOp.update;
     // One budget per period and category: a create meets none of the
@@ -406,7 +411,7 @@ class BudgetWriter implements KindWriter {
         // the first read (two quick choices) stops this write whole.
         final now = await port.budgets(c.ownerRef);
         if (!update &&
-            now.any((b) => _fold(b.category) == cat && b.id != c.recordId)) {
+            now.any((b) => _same(b.category) == cat && b.id != c.recordId)) {
           throw const BudgetExists();
         }
         await port.put(
@@ -648,7 +653,7 @@ class BudgetKind implements StoryKind, KindDuplicates, KindDaylessTwins {
     final cat = p.category;
     if (cat == null) return false;
     final i = e.summary.indexOf(' · ');
-    return i > 0 && _fold(e.summary.substring(0, i)) == _fold(cat);
+    return i > 0 && _same(e.summary.substring(0, i)) == _same(cat);
   }
 
   @override
@@ -657,7 +662,7 @@ class BudgetKind implements StoryKind, KindDuplicates, KindDaylessTwins {
       b is BudgetProposal &&
       a.category != null &&
       b.category != null &&
-      _fold(a.category!) == _fold(b.category!);
+      _same(a.category!) == _same(b.category!);
 }
 
 /// The words after [end] of the part: in the whole story when the part is

@@ -1,3 +1,5 @@
+import 'package:lifeos/shared/design/currency_sign.dart';
+
 /// Multi-currency conversion with offline fallback rates.
 class CurrencyService {
   final Map<String, double> _ratesToUSD;
@@ -40,15 +42,7 @@ class CurrencyService {
     );
   }
 
-  static String symbol(String currencyCode) {
-    const symbols = {
-      'USD': '\$', 'EUR': '\u20AC', 'GBP': '\u00A3', 'TRY': '\u20BA',
-      'JPY': '\u00A5', 'CHF': 'CHF', 'CAD': 'C\$', 'AUD': 'A\$',
-      'INR': '\u20B9', 'CNY': '\u00A5', 'KRW': '\u20A9', 'BRL': 'R\$',
-      'SEK': 'kr', 'NOK': 'kr', 'PLN': 'zl', 'AED': 'AED', 'SAR': 'SAR',
-    };
-    return symbols[currencyCode] ?? currencyCode;
-  }
+  static String symbol(String currencyCode) => currencySign(currencyCode);
 
   static const List<String> supportedCurrencies = [
     'TRY', 'USD', 'EUR', 'GBP', 'JPY', 'CHF', 'CAD', 'AUD',

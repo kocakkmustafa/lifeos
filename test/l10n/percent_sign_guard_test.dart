@@ -34,6 +34,7 @@ const _allowed = <String, (int, String)>{
   'lib/data/repositories/write/finance_import_run_store.dart': (1, _sql),
   'lib/data/repositories/write/finance_story_expense_store.dart': (2, _sql),
   'lib/data/repositories/write/finance_write_repository_impl.dart': (2, _sql),
+  'lib/data/sources/thing_costs_source.dart': (1, _sql),
   'lib/data/write_families/families_043.dart': (3, _sql),
   'lib/domain/ai/amount_like_text.dart': (1, _unit),
   'lib/domain/model_check/model_answer_sources.dart': (1, _unit),
