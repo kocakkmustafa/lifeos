@@ -58,18 +58,24 @@ final class SyncConflicts {
   final SyncSendQueue _queue;
 
   /// What [kSyncSentVersionsMetaKey] is after a complete run: everything that
-  /// does not wait in [queue].
-  static Map<String, int> sentNow(SyncSendQueue queue) => {
-    for (final row in [
-      ...HiveService.readTrackers(),
-      ...HiveService.readTrackerPlans(),
-    ])
-      if ((row['id'], row['updatedAtEpochMs']) case (
-        final String id,
-        final int at,
-      ) when !queue.contains(id))
-        id: at,
-  };
+  /// does not wait in [queue]; a waiting record keeps the version it had there.
+  static Map<String, int> sentNow(SyncSendQueue queue) {
+    final before = HiveService.readScopedMeta()[kSyncSentVersionsMetaKey];
+    return {
+      for (final row in [
+        ...HiveService.readTrackers(),
+        ...HiveService.readTrackerPlans(),
+      ])
+        if ((row['id'], row['updatedAtEpochMs']) case (
+          final String id,
+          final int at,
+        ))
+          if (!queue.contains(id))
+            id: at
+          else if (before is Map && before[id] is int)
+            id: before[id] as int,
+    };
+  }
 
   int total = 0;
   int autoMerged = 0;

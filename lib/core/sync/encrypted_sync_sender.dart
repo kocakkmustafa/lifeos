@@ -196,6 +196,7 @@ final class ResurrectionHold {
     required this.remoteIds,
     required this.guardActive,
     required this.cutoffEpochMs,
+    this.sentVersions,
   });
 
   final Map<String, int> held;
@@ -203,13 +204,17 @@ final class ResurrectionHold {
   final bool guardActive;
   final int cutoffEpochMs;
 
+  /// [SyncConflicts.sentVersions].
+  final Map<String, Object?>? sentVersions;
+
   /// Sunucuda yok ve (a) önceden tutulmuş + değişmemiş, (b) ebeveyni tutulmuş
   /// ya da (c) koruma açıkken silinmiş-sanılan kayıt geri yazılmaz. Sunucuda
   /// beliren ya da kullanıcının düzenlediği (updatedAt değişen) kayıt serbest
   /// kalır: düzenleme bilinçli yeni veridir, kilitlenme olmaz. [wait]: the
   /// record is known not to be sent yet, so its absence says nothing, unless
   /// the server had it in a form this app could not read
-  /// ([SyncSendReason.wasOnServer]).
+  /// ([SyncSendReason.wasOnServer]) and nothing was changed here since it was
+  /// last there: a change that was never sent is never held for that.
   bool holds(SyncSendRecord record, {required SyncSendWait? wait}) {
     final id = record.id;
     if (remoteIds.contains(id)) {
@@ -229,7 +234,11 @@ final class ResurrectionHold {
       held.remove(id);
       return false;
     }
-    if (wait != null && wait.reason.wasOnServer && wait.at == record.at) {
+    if (wait != null &&
+        wait.reason.wasOnServer &&
+        wait.at == record.at &&
+        !record.pending &&
+        (record.kind == 'entry' || sentVersions?[id] == record.at)) {
       held[id] = record.at;
       return true;
     }
@@ -365,11 +374,21 @@ final class EncryptedSyncSender {
         0;
   }
 
+  /// What is held back goes into the same write: a record that left the queue
+  /// because it is held must not be taken for an ordinary one afterwards.
   Future<void> storeQueue() async {
     final next = queue.toMeta();
-    final stored = HiveService.readScopedMeta()[kSyncSendQueueMetaKey];
-    if (next.isEmpty && (stored is! Map || stored.isEmpty)) return;
-    await HiveService.updateScopedMeta({kSyncSendQueueMetaKey: next});
+    final meta = HiveService.readScopedMeta();
+    bool nothing(Map<String, Object?> now, Object? stored) =>
+        now.isEmpty && (stored is! Map || stored.isEmpty);
+    if (nothing(next, meta[kSyncSendQueueMetaKey]) &&
+        nothing(hold.held, meta[kResurrectionHeldMetaKey])) {
+      return;
+    }
+    await HiveService.updateScopedMeta({
+      kSyncSendQueueMetaKey: next,
+      kResurrectionHeldMetaKey: {...hold.held},
+    });
   }
 
   /// Trackers and plans carry no mark of an unsent change. What was written
