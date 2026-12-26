@@ -22,6 +22,7 @@ import 'package:lifeos/features/search/records/record_search_providers.dart';
 import 'package:lifeos/features/search/records/record_search_views.dart';
 import 'package:lifeos/features/search/search_screen.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/shared/design/life_kit.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 late AppDatabase db;
@@ -89,6 +90,7 @@ Future<void> settle(WidgetTester tester) async {
 Future<void> pumpApp(
   WidgetTester tester, {
   Locale locale = const Locale('tr'),
+  ValueNotifier<bool>? open,
 }) async {
   await tester.pumpWidget(
     ProviderScope(
@@ -107,7 +109,14 @@ Future<void> pumpApp(
           routes: [
             GoRoute(
               path: '/search',
-              builder: (_, _) => const SearchScreen(recordSearch: true),
+              builder: (_, _) => open == null
+                  ? const SearchScreen(recordSearch: true)
+                  : ValueListenableBuilder(
+                      valueListenable: open,
+                      builder: (_, on, _) => on
+                          ? const SearchScreen(recordSearch: true)
+                          : const SizedBox(),
+                    ),
             ),
           ],
         ),
@@ -124,6 +133,12 @@ final chips = find.byKey(const ValueKey('ready-views'));
 Future<void> tap(WidgetTester tester, Finder f) async {
   await tester.ensureVisible(f);
   await tester.tap(f);
+  await settle(tester);
+}
+
+/// Back to the search field and the days above the list.
+Future<void> toTop(WidgetTester tester) async {
+  await tester.drag(find.byType(NestedScrollView), const Offset(0, 900));
   await settle(tester);
 }
 
@@ -149,6 +164,7 @@ void main() {
       'back', (tester) async {
     areas();
     await pumpApp(tester);
+    final l10n = await AppLocalizations.delegate.load(const Locale('tr'));
     expect(chips, findsOneWidget);
     for (final (v, shown) in [
       (ReadyView.week, {'pulse'}),
@@ -172,12 +188,19 @@ void main() {
           reason: '${v.name}: $id',
         );
       }
-      final c = ProviderScope.containerOf(
-        tester.element(find.byType(SearchScreen)),
+      // The way back is the chips the person sees selected: tapped off.
+      if (v.days != SearchDatePreset.all) {
+        await toTop(tester);
+        await tap(tester, find.text(l10n.searchFilterAll).first);
+      }
+      final chosen = find.descendant(
+        of: find.byType(RecordSearchTab),
+        matching: find.byWidgetPredicate((w) => w is LifeChip && w.selected),
       );
-      c.read(recordFiltersProvider.notifier).choose(const RecordFilters());
-      c.read(searchFiltersProvider.notifier).setPreset(SearchDatePreset.all);
-      await settle(tester);
+      if (v.area != 0 || v.memoryOnly) {
+        expect(chosen, findsOneWidget);
+        await tap(tester, chosen);
+      }
       expect(chips, findsOneWidget, reason: 'nothing asked any more');
     }
     await tester.pumpWidget(const SizedBox());
@@ -213,11 +236,72 @@ void main() {
   testWidgets('an area that is off has no view, and the week does not show '
       'its records', (tester) async {
     areas(health: false);
+    await put('today', 'movement', _spent);
     await pumpApp(tester);
     expect(view(ReadyView.health), findsNothing);
     expect(view(ReadyView.money), findsOneWidget);
     await tap(tester, view(ReadyView.week));
     expect(hit('pulse'), findsNothing);
+    expect(hit('today'), findsOneWidget, reason: 'the week was asked');
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('deleted while its hits are open: gone from the list, taken '
+      'back: there again', (tester) async {
+    areas();
+    await pumpApp(tester);
+    await tap(tester, view(ReadyView.money));
+    expect(hit('spent'), findsOneWidget);
+    await tester.runAsync(
+      () =>
+          put('spent', 'movement', _spent, ago: 20, revision: 2, deleted: true),
+    );
+    await settle(tester);
+    expect(hit('spent'), findsNothing);
+    await tester.runAsync(
+      () => put('spent', 'movement', _spent, ago: 20, revision: 3),
+    );
+    await settle(tester);
+    expect(hit('spent'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('opened again: nothing of the last visit is asked, the views '
+      'are there', (tester) async {
+    areas();
+    final open = ValueNotifier(true);
+    addTearDown(open.dispose);
+    await pumpApp(tester, open: open);
+    await tester.enterText(find.byType(TextField).first, 'sahil');
+    await settle(tester);
+    expect(hit('note'), findsOneWidget);
+    await tester.enterText(find.byType(TextField).first, '');
+    await settle(tester);
+    await tap(tester, view(ReadyView.money));
+    await toTop(tester);
+    await tester.enterText(find.byType(TextField).first, 'eczane');
+    await settle(tester);
+    open.value = false;
+    await settle(tester);
+    open.value = true;
+    await settle(tester);
+    expect(chips, findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('more than the list holds: it says so, not a number of '
+      'results', (tester) async {
+    areas();
+    for (var i = 0; i < kSearchDefaultLimit + 5; i++) {
+      await put('m$i', 'movement', _spent, ago: 1);
+    }
+    await pumpApp(tester);
+    final l10n = await AppLocalizations.delegate.load(const Locale('tr'));
+    await tap(tester, view(ReadyView.money));
+    expect(
+      find.text(l10n.searchShowingLatest(kSearchDefaultLimit)),
+      findsOneWidget,
+    );
     await tester.pumpWidget(const SizedBox());
   });
 
@@ -234,9 +318,9 @@ void main() {
       tester.element(find.byType(SearchScreen)),
     );
     expect(c.read(recordFiltersProvider).areas, 0);
+    expect(c.read(searchFiltersProvider).preset, SearchDatePreset.all);
     expect(hit('spent'), findsNothing);
-    c.read(searchFiltersProvider.notifier).setPreset(SearchDatePreset.all);
-    await settle(tester);
+    expect(chips, findsOneWidget);
     await tap(tester, view(ReadyView.money));
     expect(hit('theirs'), findsOneWidget);
     expect(hit('spent'), findsNothing);
@@ -244,11 +328,10 @@ void main() {
   });
 
   test('which views the areas give', () {
-    expect(ReadyView.forAreas(0), [ReadyView.week, ReadyView.memory]);
+    expect(ReadyView.forAreas(0), [ReadyView.week]);
     expect(ReadyView.forAreas(SearchSensitive.finance), [
       ReadyView.week,
       ReadyView.money,
-      ReadyView.memory,
     ]);
     expect(ReadyView.forAreas(SearchSensitive.all), ReadyView.values);
   });

@@ -10,30 +10,46 @@ import 'package:lifeos/shared/design/life_kit.dart';
 /// L2-094: views that are ready before a word is typed. Each one only sets
 /// the filters the person could set by hand (area, memory, days), so it finds
 /// what the search finds: the active owner's records of the areas that are
-/// on now, read from the records themselves. No view keeps a list of its own;
-/// a deleted record is gone from all of them at once.
+/// on now, read from the records themselves. No view keeps a list of its own,
+/// so a deleted record is in none of them.
 enum ReadyView {
   week(days: SearchDatePreset.last7),
-  money(area: SearchSensitive.finance, days: SearchDatePreset.last30),
-  health(area: SearchSensitive.health, days: SearchDatePreset.last7),
-  memory(memoryOnly: true);
+  money(
+    needs: SearchSensitive.finance,
+    area: SearchSensitive.finance,
+    days: SearchDatePreset.last30,
+  ),
+  health(
+    needs: SearchSensitive.health,
+    area: SearchSensitive.health,
+    days: SearchDatePreset.last7,
+  ),
+
+  /// The memory's free words may be of any area: they are found only while
+  /// every area is on.
+  memory(needs: SearchSensitive.all, memoryOnly: true);
 
   const ReadyView({
+    this.needs = 0,
     this.area = 0,
     this.memoryOnly = false,
     this.days = SearchDatePreset.all,
   });
 
-  /// The [SearchSensitive] bit the view needs; 0 = none.
+  /// The [SearchSensitive] bits that must be on for the view to find
+  /// anything; 0 = none.
+  final int needs;
+
+  /// The area the view filters by; 0 = none.
   final int area;
   final bool memoryOnly;
   final SearchDatePreset days;
 
-  /// The views of the areas in [on]. A view of an area that is off is not
-  /// offered at all.
+  /// The views of the areas in [on]. A view that could only be empty,
+  /// because an area is off, is not offered at all.
   static List<ReadyView> forAreas(int on) => [
     for (final v in values)
-      if (on & v.area == v.area) v,
+      if (on & v.needs == v.needs) v,
   ];
 }
 
@@ -53,7 +69,9 @@ class ReadyViewChips extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
-    final on = ref.watch(searchAreasOnProvider).asData?.value ?? 0;
+    // Not before the areas are known: the views would move under the finger.
+    final on = ref.watch(searchAreasOnProvider).asData?.value;
+    if (on == null) return const SizedBox.shrink();
     return LifeCard(
       key: const ValueKey('ready-views'),
       title: l10n.searchReadyTitle,

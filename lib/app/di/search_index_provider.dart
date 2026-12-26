@@ -1,3 +1,4 @@
+import 'package:drift/drift.dart' show TableUpdateQuery;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -14,7 +15,7 @@ import 'package:lifeos/core/services/memory_facts_service.dart';
 import 'package:lifeos/core/storage/private_data_lifetime.dart';
 import 'package:lifeos/core/storage/record_erasure_hook.dart';
 import 'package:lifeos/data/sources/old_entries_search_source.dart'
-    show closeOldTableChanges;
+    show closeOldTableChanges, kOldSearchedTables;
 
 /// The meaning part of the search index: vectors made on the phone while
 /// [kMeaningSearch] is on, none while it is off (the words only). With
@@ -57,4 +58,19 @@ final searchIndexProvider = Provider<SearchIndex>((ref) {
     closeOldTableChanges(db);
   });
   return index;
+});
+
+/// L2-094: a new number after every write to a table the search reads, so
+/// an open list of hits is asked again and shows no deleted record.
+final searchedTablesChangedProvider = StreamProvider.autoDispose<int>((ref) {
+  var count = 0;
+  return ref
+      .watch(appDatabaseProvider)
+      .tableUpdates(
+        TableUpdateQuery.allOf([
+          for (final table in {'records', ...kOldSearchedTables})
+            TableUpdateQuery.onTableName(table),
+        ]),
+      )
+      .map((_) => ++count);
 });

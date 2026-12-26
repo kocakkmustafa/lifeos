@@ -111,6 +111,8 @@ final recordHitsProvider = FutureProvider.autoDispose<List<SearchHit>>((
   ref,
 ) async {
   ref.watch(appRefreshProvider);
+  // A record deleted, changed or taken back while its hits are on screen.
+  ref.watch(searchedTablesChangedProvider);
   final raw = ref.watch(searchQueryProvider);
   final dates = ref.watch(searchFiltersProvider);
   final chosen = ref.watch(recordFiltersProvider);

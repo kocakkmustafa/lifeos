@@ -1,8 +1,10 @@
 // L2-094 — the text of a photo and the search. Reading a photo stores
-// nothing, so nothing of it is found; the text the person used is a record
-// like any other: found by its words, gone with the record, back when the
-// deletion is taken back, right after a restore from a backup, never found
-// for a second owner on the same phone or while its area is off.
+// nothing, so nothing of it is found; what the person saves from it is a
+// record like any other: found by its words, gone from the index with the
+// next search after the deletion, back when the deletion is taken back, as
+// the restored database holds it, never found for a second owner on the same
+// phone or while its area is off. The phone's reader and the saving are stood
+// in for here (a channel answer, a record row).
 import 'dart:convert';
 import 'dart:io';
 
@@ -141,8 +143,8 @@ void main() {
     expectNoWord('ışıkgöl');
   });
 
-  test('restore from a backup file: the index says what the backup holds, '
-      'both ways', () async {
+  test('another database file restored: the index says what that file '
+      'holds, both ways', () async {
     final text = await readPhoto();
     // One backup before the text, one with it.
     await db.customStatement("VACUUM INTO '${root.path}/before.db'");
@@ -190,7 +192,7 @@ void main() {
     },
   );
 
-  test('the reading of a photo reaches no store: whoever wants to keep the '
+  test('the reading of a photo imports no store: whoever wants to keep the '
       'photo or its text there answers for its deletion in the search', () {
     final stores = RegExp(
       r'''^import '(?:package:(?:hive|drift|sqlite3|shared_preferences|path_provider|supabase)|package:lifeos/(?:data/|core/database|core/search|core/sync|core/storage/(?!app_temp_files|backup_lifecycle)))|writeAs|\.copy\(|\.rename\(''',

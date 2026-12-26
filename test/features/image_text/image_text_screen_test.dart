@@ -267,6 +267,38 @@ void main() {
     expect(field.controller!.text, isEmpty);
   });
 
+  testWidgets('another account while the text is open, before or after "use": '
+      'it is gone at once', (tester) async {
+    addTearDown(() => ScopeService.setCurrentUserId(null));
+    for (final used in [false, true]) {
+      if (!photo.existsSync()) photo.writeAsBytesSync(_png);
+      ScopeService.setCurrentUserId('a');
+      await pump(
+        tester,
+        photos: _Photos(photo.path),
+        platform: TargetPlatform.iOS,
+      );
+      await tester.tap(find.byKey(const Key('aiJournal.readPhoto')));
+      await tester.pumpAndSettle();
+      await tester.runAsync(() async {
+        await tester.tap(find.byKey(const Key('imageText.gallery')));
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+      });
+      await tester.pumpAndSettle();
+      expect(find.text('Milk 12,58'), findsOneWidget);
+      if (used) {
+        await tester.ensureVisible(find.byKey(const Key('imageText.use')));
+        await tester.tap(find.byKey(const Key('imageText.use')));
+        await tester.pumpAndSettle();
+        expect(find.textContaining('Milk 12,58'), findsOneWidget);
+      }
+      ScopeService.setCurrentUserId('b');
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Milk'), findsNothing, reason: 'used: $used');
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
   testWidgets('Android: says which letters it reads, then reads', (
     tester,
   ) async {

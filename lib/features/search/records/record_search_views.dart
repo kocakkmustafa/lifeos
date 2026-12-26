@@ -121,7 +121,9 @@ class RecordSearchTab extends ConsumerWidget {
                 Padding(
                   padding: const EdgeInsets.only(bottom: 8),
                   child: Text(
-                    s.searchResultCount(items.length),
+                    items.length < kSearchDefaultLimit
+                        ? s.searchResultCount(items.length)
+                        : l10n.searchShowingLatest(items.length),
                     style: LifeType.caption(
                       context,
                     ).copyWith(color: p.inkSecondary),

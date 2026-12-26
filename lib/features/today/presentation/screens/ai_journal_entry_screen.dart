@@ -9,6 +9,7 @@ import 'package:lifeos/features/image_text/presentation/image_text_screen.dart';
 import 'package:lifeos/core/error/app_failure_from.dart';
 import 'package:lifeos/core/error/app_failure_message.dart';
 import 'package:lifeos/core/services/ai_gateway.dart';
+import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/shared/widgets/ai_text_sharing.dart';
 import 'package:lifeos/shared/widgets/consent_required_card.dart';
 import 'package:flutter/material.dart';
@@ -17,6 +18,8 @@ import 'package:uuid/uuid.dart';
 import 'package:lifeos/features/today/domain/models/ai_entry_models.dart';
 import 'package:lifeos/features/today/domain/ai_parse_service.dart';
 import 'package:lifeos/features/today/domain/ai_providers.dart';
+import 'package:lifeos/features/today/domain/quick_capture_providers.dart'
+    show currentCaptureOwnerRef;
 import 'package:lifeos/app/di/today_providers.dart';
 import 'package:lifeos/features/education/education_invalidate.dart';
 import 'package:lifeos/features/paywall/paywall_screen.dart';
@@ -43,8 +46,26 @@ class _AiJournalEntryScreenState extends ConsumerState<AiJournalEntryScreen> {
   bool _submitting = false;
   String? _statusMessage;
 
+  /// Whose photo text stands in the field; null when none does.
+  String? _photoTextOwner;
+
+  @override
+  void initState() {
+    super.initState();
+    ScopeService.changes.addListener(_ownerMayHaveChanged);
+  }
+
+  /// L2-094: the text of one account's photo is not shown to the next one.
+  void _ownerMayHaveChanged() {
+    final owner = _photoTextOwner;
+    if (owner == null || owner == currentCaptureOwnerRef()) return;
+    _photoTextOwner = null;
+    _controller.clear();
+  }
+
   @override
   void dispose() {
+    ScopeService.changes.removeListener(_ownerMayHaveChanged);
     _controller.dispose();
     super.dispose();
   }
@@ -241,6 +262,7 @@ class _AiJournalEntryScreenState extends ConsumerState<AiJournalEntryScreen> {
   Future<void> _readPhoto() async {
     final text = await openImageTextScreen(context);
     if (!mounted || text == null || text.isEmpty) return;
+    _photoTextOwner = currentCaptureOwnerRef();
     final now = _controller.text.trimRight();
     _controller.text = now.isEmpty ? text : '$now\n$text';
   }

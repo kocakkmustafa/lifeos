@@ -41,6 +41,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     // the field and is searched; any other open is as before.
     Future.microtask(() {
       if (!mounted) return;
+      // L2-094: the field is empty on every open, so no word and no days
+      // of the last visit are searched behind it.
+      if (widget.recordSearch) _askNothing();
       final question = ref.read(assistantQuestionProvider.notifier).take();
       if (question == null) return;
       setState(() => _controller.text = question);
@@ -54,6 +57,13 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
         'timestamp': DateTime.now().toIso8601String(),
       });
     });
+  }
+
+  void _askNothing() {
+    _debounce?.cancel();
+    _controller.clear();
+    ref.read(searchQueryProvider.notifier).setQuery('');
+    ref.read(searchFiltersProvider.notifier).setPreset(SearchDatePreset.all);
   }
 
   @override
@@ -75,6 +85,22 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
 
     final p = LifePalette.of(context);
     final records = widget.recordSearch;
+    if (records) {
+      // What one account asked is not asked again for the next one.
+      ref.listen(searchOwnerProvider, (before, now) {
+        if (before != now) _askNothing();
+      });
+      // The record filters are empty again when the areas change; the days
+      // of a ready view go with them.
+      ref.listen(searchAreasOnProvider, (before, now) {
+        final old = before?.asData?.value, on = now.asData?.value;
+        if (old != null && on != null && old != on) {
+          ref
+              .read(searchFiltersProvider.notifier)
+              .setPreset(SearchDatePreset.all);
+        }
+      });
+    }
     final recordCount = records
         ? ref.watch(recordHitsProvider).asData?.value.length ?? 0
         : 0;
@@ -216,6 +242,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                 tooltip: l10n.searchClearTooltip,
                 icon: const Icon(Icons.close),
                 onPressed: () {
+                  _debounce?.cancel();
                   _controller.clear();
                   ref.read(searchQueryProvider.notifier).setQuery('');
                   setState(() {});
