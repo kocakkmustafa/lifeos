@@ -27,6 +27,7 @@ import 'package:lifeos/data/repositories/tracker_entry_gate_writer.dart';
 import 'package:lifeos/domain/write_gate/journal_entry.dart';
 import 'package:lifeos/domain/write_gate/journaled_write.dart';
 import 'package:lifeos/domain/write_gate/store_executor.dart';
+import 'package:lifeos/domain/write_gate/write_lock.dart';
 import 'package:lifeos/domain/write_gate/write_types.dart';
 
 /// Journal kind of one person card (Hive; never a `TxFamily` kind).
@@ -375,7 +376,12 @@ class PersonCardWrites {
       StepsWriteRequest(
         kind: kPersonCardKind,
         op: w.op,
-        recordId: w.cardId,
+        // Both cards: the undo data holds them, so the erasure of either
+        // empties the row and waits for it.
+        recordId: journalRecordIdOf([
+          w.cardId,
+          ?w.second?.card['id'] as String?,
+        ]),
         ownerRef: w.ownerRef,
         source: w.source,
         occurredAt: w.occurredAt.millisecondsSinceEpoch,

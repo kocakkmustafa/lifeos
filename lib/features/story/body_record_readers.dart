@@ -4,9 +4,6 @@
 /// owner's record reads as null.
 library;
 
-// Private fields, named constructor parameters.
-// ignore_for_file: prefer_initializing_formals
-
 import 'package:lifeos/application/story/kinds/body_kind.dart';
 import 'package:lifeos/application/story/kinds/meal_kind.dart';
 import 'package:lifeos/application/story/kinds/vitals_kind.dart';

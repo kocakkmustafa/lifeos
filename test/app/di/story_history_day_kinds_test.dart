@@ -3,12 +3,14 @@
 // check, study, journal entry and person, and what is special to each: a row
 // the story did not make, a name or a day another record has, values a screen
 // set, the reminder of a routine. Invented values only.
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/storage/record_erasure_hook.dart';
 import 'package:lifeos/app/di/routine_reminder_follow.dart';
 import 'package:lifeos/application/sources/source_strip.dart'
     show kSourceVerdict;
@@ -32,6 +34,7 @@ import 'package:lifeos/data/repositories/write/task_story_writes.dart';
 import 'package:lifeos/domain/models/cross_module/routine.dart';
 import 'package:lifeos/domain/story/story_pipeline.dart';
 import 'package:lifeos/domain/story/story_types.dart';
+import 'package:lifeos/domain/write_gate/journaled_write.dart';
 import 'package:lifeos/features/brain/data/people_store.dart';
 import 'package:lifeos/shared/widgets/story_origin_line.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -782,5 +785,79 @@ void main() {
       expect(undo.status, HistoryStatus.interfered);
       expect(await _people(h, a), before);
     });
+
+    for (final gone in const ['c1', 'c2']) {
+      for (final undone in const [false, true]) {
+        test('$gone removed on the people screen after a move'
+            '${undone ? ' and its undo' : ''}: no journal row keeps the two '
+            'cards, an undo writes nothing', () async {
+          await _twoCards(h, a);
+          final k = StoryKinds.forTest([PersonKind()]);
+          await _saveOn(h, k, a);
+          final r = await only(k);
+          final moved = await fix(k, r, const {'card': 'c2'});
+          expect(moved.status, HistoryStatus.applied);
+          if (undone) {
+            await history(
+              k,
+            ).undo(await only(k), moved.journalId!, ownerRefNow: a);
+          }
+          await const PeopleStore().remove(gone);
+          final before = await _people(h, a);
+          expect(_saidOn().keys, [gone == 'c1' ? 'c2' : 'c1']);
+
+          final rows = await h.db.select(h.db.writeJournals).get();
+          final of = [
+            for (final j in rows)
+              if (j.journalId == moved.journalId || j.undoOf == moved.journalId)
+                j,
+          ];
+          expect(of, hasLength(undone ? 2 : 1));
+          for (final j in of) {
+            expect(j.inverseEnc, isEmpty);
+            expect(j.recordId, isEmpty);
+          }
+          final undo = await JournaledWriters.current!.undo(
+            moved.journalId!,
+            ownerRef: a,
+          );
+          expect(undo.status, isNot(UndoStatus.undone));
+          expect(await _people(h, a), before);
+        });
+      }
+
+      test('a move and its undo wait while $gone is being erased', () async {
+        await _twoCards(h, a);
+        final k = StoryKinds.forTest([PersonKind()]);
+        await _saveOn(h, k, a);
+        final r = await only(k);
+
+        Future<T> held<T>(Future<T> Function() act) async {
+          final inside = Completer<void>(), free = Completer<void>();
+          final erasing = RecordErasureHook.guard<void>([gone], () async {
+            inside.complete();
+            await free.future;
+          });
+          await inside.future;
+          final before = await _people(h, a);
+          final acting = act();
+          await Future<void>.delayed(const Duration(milliseconds: 50));
+          final during = await _people(h, a);
+          free.complete();
+          await erasing;
+          final result = await acting;
+          expect(during, before);
+          expect(await _people(h, a), isNot(before));
+          return result;
+        }
+
+        final moved = await held(() => fix(k, r, const {'card': 'c2'}));
+        expect(moved.status, HistoryStatus.applied);
+        final undo = await held(
+          () => JournaledWriters.current!.undo(moved.journalId!, ownerRef: a),
+        );
+        expect(undo.status, UndoStatus.undone);
+      });
+    }
   });
 }

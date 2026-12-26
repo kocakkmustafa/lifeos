@@ -475,8 +475,8 @@ class FinanceRuleWriter implements KindWriter {
       targetCategory: p.category,
       createdAt: c.occurredAt.toUtc().toIso8601String(),
     );
-    return _keep(c, (writing) {
-      writing();
+    return _keep(c, (writing) async {
+      writing(await store.get(c.recordId));
       return store.put(c.recordId, {
         ...rule.toMap(),
         financeRuleOwnerKey: c.ownerRef,
@@ -502,14 +502,14 @@ class FinanceRuleWriter implements KindWriter {
             (c.op != WriteOp.update || financeRuleProblems(p).isNotEmpty))) {
       return refused('invalid');
     }
-    Future<void> apply(void Function() writing) async {
+    Future<void> apply(_Writing writing) async {
       final row = await store.get(c.recordId);
       if (row == null || row[financeRuleOwnerKey] != c.ownerRef) {
         throw const FinanceRuleGone();
       }
       // From here on the box changes: a write not kept is taken back to this
       // row. A rule deleted before is never put back.
-      writing();
+      writing(row);
       if (delete) return store.remove(c.recordId);
       final old = FinanceRule.fromMap(row);
       final told = '${old.value} → ${old.targetCategory}';
@@ -527,37 +527,33 @@ class FinanceRuleWriter implements KindWriter {
   /// ONE gated write of the box row [c] names.
   Future<KindWriteResult> _keep(
     KindWriteContext c,
-    Future<void> Function(void Function() writing) change,
+    Future<void> Function(_Writing writing) change,
   ) async {
     // The box is no part of the database transaction: a write that is not
     // applied (the journal row failed after the put) takes its row back, so
-    // no rule stands without the person's saved choice and its undo.
-    final Map<String, Object?>? prior;
-    try {
-      prior = await store.get(c.recordId);
-    } on Object catch (e) {
-      return KindWriteResult(
-        StoryWriteStatus.failed,
-        recordId: c.recordId,
-        error: e.runtimeType.toString(),
-      );
-    }
+    // no rule stands without the person's saved choice and its undo. The row
+    // put back is the one read right before the box changed.
+    Map<String, Object?>? prior;
     var put = false;
     final r = await gatedStoryWrite(
       c,
       kind: financeRuleKind,
       activeOwner: activeOwner,
       apply: () async {
-        await change(() => put = true);
+        await change((row) {
+          prior = row;
+          put = true;
+        });
       },
     );
     if (put &&
         r.status != StoryWriteStatus.applied &&
         r.status != StoryWriteStatus.duplicate) {
       try {
-        prior == null
+        final was = prior;
+        was == null
             ? await store.remove(c.recordId)
-            : await store.put(c.recordId, prior);
+            : await store.put(c.recordId, was);
       } on Object {
         // Left as it is; the next start's recovery cannot see a box row.
       }
@@ -568,6 +564,9 @@ class FinanceRuleWriter implements KindWriter {
   @override
   Future<void> settle(String ownerRef, String day) async {}
 }
+
+/// Said right before the box changes, with the row as it stands.
+typedef _Writing = void Function(Map<String, Object?>? row);
 
 /// Enabled rules of an owner, as the rules screen counts them.
 class FinanceRuleCountTotal implements KindTotal {

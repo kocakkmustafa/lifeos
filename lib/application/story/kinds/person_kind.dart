@@ -77,7 +77,7 @@ abstract interface class PersonStoryEditor {
   /// The card the story made under another name, while nothing else is on
   /// it. Rejected 'exists' when another card of the owner has the name,
   /// 'kept' when the card is not the story's alone.
-  Future<WriteResult> rename(
+  Future<WriteResult> renameCard(
     KindWriteContext c, {
     required String name,
     required bool isRole,
@@ -306,7 +306,10 @@ class PersonWriter implements KindWriter {
       if (name == null || name.isEmpty || name.length > kPersonNameMax) {
         return const KindWriteResult(StoryWriteStatus.rejected, error: 'asked');
       }
-      return _answer(await asked.rename(c, name: name, isRole: p.isRole), c);
+      return _answer(
+        await asked.renameCard(c, name: name, isRole: p.isRole),
+        c,
+      );
     }
     final card = p.cardValue;
     // A card not answered, or answered for another name, is never guessed.

@@ -232,7 +232,7 @@ class GatePersonStoryPort implements PersonStoryPort, PersonStoryEditor {
   };
 
   @override
-  Future<WriteResult> rename(
+  Future<WriteResult> renameCard(
     KindWriteContext c, {
     required String name,
     required bool isRole,

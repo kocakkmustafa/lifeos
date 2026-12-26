@@ -496,7 +496,7 @@ Future<WriteResult> runSteps(
 /// inside a guard body of the same record (its own call chain) does not wait
 /// for that body: the lock is re-entrant there.
 Set<String> _lockKeys(WritePlan plan) => {
-  recordEraseLockKey(plan.journal.recordId),
+  ...journalEraseLockKeys(plan.journal.recordId),
   'journal:${plan.journal.journalId}',
   for (final s in plan.steps) 'rec:${s.store.name}/${s.target}',
 };
@@ -604,6 +604,7 @@ Future<WriteResult?> _resolveOpenRowsOf(
   String ownerRef,
 ) async {
   if (recordId.isEmpty) return null;
+  final ids = recordIdsOfJournal(recordId);
   final List<JournalEntry> open;
   try {
     open = [
@@ -612,7 +613,7 @@ Future<WriteResult?> _resolveOpenRowsOf(
           // Only the writer's own rows and rows without an owner: a row of
           // another owner (an id every account uses, `lf_<date>`) is left to
           // Recovery and never blocks this write.
-          if (j.recordId == recordId &&
+          if (recordIdsOfJournal(j.recordId).any(ids.contains) &&
               j.journalId != selfId &&
               (j.ownerRef == ownerRef || j.ownerRef.isEmpty))
             j,
@@ -958,7 +959,7 @@ Future<UndoResult> undoPlanned(
   }
 
   Future<UndoResult> locked() => writeGateLock.synchronized({
-    recordEraseLockKey(first.recordId),
+    ...journalEraseLockKeys(first.recordId),
     'journal:$journalId',
     'journal:$undoId',
     ...targets,
