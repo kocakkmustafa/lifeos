@@ -269,4 +269,26 @@ void main() {
       reason: 'ayrıştırılamayan kayıt yazma sırasında KAYBOLMAMALI',
     );
   });
+
+  test('L2-093: deleting a blood test, a document or a medication keeps a row '
+      'this version cannot read', () async {
+    final box = Hive.box<Map>('health_v2_cache');
+    final repo = makeContainer().read(healthRepoV2Provider);
+    for (final (key, delete) in <(String, Future<void> Function(String))>[
+      ('bloodTests_list', repo.deleteBloodTest),
+      ('medDocs_list', repo.deleteMedicalDocument),
+      ('medications_list', repo.deleteMedication),
+    ]) {
+      await box.put('guest::$key', {
+        'list': [
+          {'id': 'x', 'date': 7},
+          {'id': 'broken', 'date': 7},
+        ],
+      });
+      await delete('x');
+      expect(box.get('guest::$key')?['list'], [
+        {'id': 'broken', 'date': 7},
+      ], reason: key);
+    }
+  });
 }

@@ -309,6 +309,26 @@ void main() {
     GoRouter.of(tester.element(find.text('place /settings/ai-memory'))).pop();
     await settle(tester);
 
+    // Deleted at its place: back here the view says so by itself.
+    await tester.tap(place);
+    await settle(tester);
+    facts.there = false;
+    GoRouter.of(tester.element(find.text('place /settings/ai-memory'))).pop();
+    await settle(tester);
+    expect(find.text('Bu kayıt artık gösterilemiyor.'), findsOneWidget);
+    expect(place, findsNothing);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('a memory fact deleted while its view is open: no screen '
+      'opens', (tester) async {
+    final facts = _Facts();
+    OldRecordSearch.reader = (db) => facts;
+    await pumpApp(tester);
+    await type(tester, 'seramik');
+    final place = find.byKey(const ValueKey('record-open-place'));
+    await tester.tap(find.byKey(const ValueKey('record-hit-memory:f-1')));
+    await settle(tester);
     facts.there = false;
     await tester.tap(place);
     await settle(tester);

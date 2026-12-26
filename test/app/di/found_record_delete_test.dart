@@ -9,6 +9,23 @@ import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
+import 'package:lifeos/app/di/expense_port_binding.dart';
+import 'package:lifeos/application/story/kinds/expense_kind.dart';
+import 'package:lifeos/application/story/story_kinds.dart';
+import 'package:lifeos/core/services/notification_service.dart';
+import 'package:lifeos/data/repositories/write/life_plan_story_writes.dart';
+import 'package:lifeos/data/repositories/write/owned_gate_write.dart';
+import 'package:lifeos/domain/story/story_pipeline.dart';
+import 'package:lifeos/domain/write_gate/journaled_write.dart';
+import 'package:lifeos/domain/write_gate/write_types.dart';
+import 'package:lifeos/features/brain/capture_brain_bridge.dart';
+import 'package:lifeos/features/brain/routine_brain_sync.dart';
+import 'package:lifeos/features/education/domain/services/study_log_service.dart';
+import 'package:lifeos/features/finance/domain/finance_story_expense.dart';
+import 'package:lifeos/features/health/data/models/health_timeseries_models.dart';
+import 'package:lifeos/features/health/providers/health_providers_v2.dart';
+import 'package:lifeos/features/finance/domain/providers/finance_today_providers.dart';
+import 'package:lifeos/features/today/domain/capture_record_eraser.dart';
 import 'package:lifeos/app/di/found_record_delete.dart';
 import 'package:lifeos/app/di/search_index_provider.dart';
 import 'package:lifeos/core/database/database_provider.dart';
@@ -60,6 +77,20 @@ void main() {
   final day = DateTime(2026, 11, 8);
   const dayKey = '2026-11-08';
 
+  /// The app's providers over the fixture; [eraser] in place of the real one.
+  Future<void> start({CaptureRecordEraser? eraser}) async {
+    container = ProviderContainer(
+      overrides: [
+        appDatabaseProvider.overrideWithValue(h.db),
+        brainStoreProvider.overrideWithValue(BrainStore.bound!),
+        if (eraser != null)
+          captureRecordEraserProvider.overrideWithValue(eraser),
+      ],
+    );
+    container.read(searchIndexProvider);
+    await container.read(memoryCategoryPreferencesProvider.future);
+  }
+
   setUp(() async {
     await h.setUp();
     SharedPreferences.setMockInitialValues({
@@ -88,14 +119,7 @@ void main() {
     ]) {
       await store.open();
     }
-    container = ProviderContainer(
-      overrides: [
-        appDatabaseProvider.overrideWithValue(h.db),
-        brainStoreProvider.overrideWithValue(BrainStore.bound!),
-      ],
-    );
-    container.read(searchIndexProvider);
-    await container.read(memoryCategoryPreferencesProvider.future);
+    await start();
   });
 
   tearDown(() async {
@@ -555,8 +579,289 @@ void main() {
         await findAndDelete('bele', 'box:habitLog:');
         await findAndDelete('akşam', 'box:habit:');
       });
+
+      test('a plan with its step, a study session and a day of a '
+          'routine', () async {
+        final writes = LifePlanStoryWrites(h.db);
+        LifePlanStoryWrite w(String id) => LifePlanStoryWrite(
+          gate: JournaledWriters.current!,
+          owner: OwnerAtWrite.now(),
+          key: 'k-$id',
+          storyRecordId: id,
+          source: WriteSource.ui,
+          occurredAt: day,
+        );
+        String keyOf(String x) => x.toLowerCase();
+        final plan = await writes.writePlan(
+          w('p-1'),
+          type: lifePlanTypes.first,
+          title: 'Kapadokya gezisi',
+          keyOf: keyOf,
+          horizon: 'year',
+          targetDate: '2027-05-01',
+          now: day,
+        );
+        expect(plan.ok, isTrue, reason: '${plan.error}');
+        final step = await writes.writeProgress(
+          w('s-1'),
+          goalId: lifePlanIdOf('p-1'),
+          percent: 40,
+          day: dayKey,
+          now: day,
+        );
+        expect(step.ok, isTrue, reason: '${step.error}');
+
+        await container
+            .read(coursesRepositoryProvider)
+            .upsertCourse(name: 'Hat', type: 'course', startDate: dayKey);
+        expect(
+          await container
+              .read(studyLogServiceProvider)
+              .logStudy(minutes: 25, courseName: 'Hat', date: day),
+          isTrue,
+        );
+        final routines = container.read(routineRepositoryProvider);
+        final routine = await routines.createCustom(
+          name: 'Esneme',
+          moduleType: 'health',
+          frequency: 'daily',
+        );
+        await routines.markCompleted(routine, day, note: 'bele iyi geldi');
+        await container
+            .read(routineBrainSyncProvider)
+            .ingestCompletion(
+              routineId: routine,
+              date: day,
+              note: 'bele iyi geldi',
+            );
+        final repo = container.read(brainServiceProvider).repo;
+        expect(await repo.cellById('rt:$routine:$dayKey'), isNotNull);
+
+        final session = (await h.db.select(h.db.studyDailyLogs).get()).single;
+        final log = (await h.db.select(h.db.routineLogs).get()).single;
+        for (final ref in [
+          'table:goal_progress_logs:${lifePlanProgressIdOf('s-1')}',
+          'table:long_term_goals:${lifePlanIdOf('p-1')}',
+          'table:study_daily_logs:${session.id}',
+          'table:routine_logs:${log.id}',
+        ]) {
+          final hit = await open(ref);
+          expect(await deletes().offered(hit), isTrue, reason: ref);
+          expect(
+            await deletes().delete(hit, owner: owner()),
+            FoundDeleteResult.deleted,
+            reason: ref,
+          );
+          expect(
+            await deletes().delete(hit, owner: owner()),
+            FoundDeleteResult.gone,
+            reason: ref,
+          );
+        }
+        expect(await repo.cellById('rt:$routine:$dayKey'), isNull);
+        expect(await search('geldi'), isEmpty);
+        // The course and the routine themselves stay.
+        expect(await routines.byId(routine), isNotNull);
+        expect(await search('hat'), hasLength(1));
+      });
+
+      test('a reminder', () async {
+        NotificationService.addReminder(
+          const ScheduledReminder(
+            id: 'rm-1',
+            title: 'Balık yağı iç',
+            category: 'custom',
+            hour: 9,
+            minute: 0,
+          ),
+        );
+        await NotificationService.settled;
+        await findAndDelete('balık', 'reminder:');
+        expect(NotificationService.reminders, isEmpty);
+      });
+
+      test('a study plan of the day; a spending line of the day without a '
+          'movement', () async {
+        await OwnedRecordStores.educationPlans.put(scope(), dayKey, {
+          'id': 'ep-1',
+          'date': dayKey,
+          'items': [
+            {'id': 'i-1', 'title': 'Osmanlıca okuma', 'status': 'planned'},
+          ],
+        });
+        await findAndDelete('osmanlıca', 'box:eduPlan:');
+        final days = Hive.box<Map>('finance_daily_entries');
+        await days.put('fd-1', {
+          'id': 'fd-1',
+          'date': '2026-11-08T00:00:00.000',
+          'type': 'expense',
+          'amount': 80.0,
+          'category': 'Kitap',
+          'note': 'kırtasiye defter',
+          'createdAt': '2026-11-08T09:00:00.000',
+          '_financeOwnerV1': owner(),
+        });
+        await findAndDelete('kırtasiye', 'moneyday:');
+        expect(days.containsKey('fd-1'), isFalse);
+      });
+
+      test('a habit\'s day this version cannot read keeps the habit', () async {
+        await OwnedRecordStores.habits.put(scope(), 'h-2', {
+          'id': 'h-2',
+          'name': 'Su içme',
+          'createdAt': '2026-11-01T10:00:00.000',
+        });
+        await OwnedRecordStores.habitLogs.put(scope(), 'h-2_$dayKey', {
+          'habitId': 'h-2',
+          'date': 7,
+        });
+        expect(await deletes().offered(await open('box:habit:h-2')), isFalse);
+      });
     });
   }
+
+  test('an expense of the story, found and deleted while the day is on a '
+      'screen: its share of the day\'s spending goes', () async {
+    final bridge = CaptureBrainBridge.fromService(
+      container.read(brainServiceProvider),
+    );
+    bindExpensePort(
+      h.db,
+      brain: BridgeSpendingBrainCell(bridge.ingest, bridge.withdraw),
+    );
+    final kinds = StoryKinds.forTest([ExpenseKind()]);
+    final item = h
+        .items(kinds, 'dün markette 250 dolar harcadım', profileCurrency: 'USD')
+        .single;
+    final saved = await h
+        .commit(kinds)
+        .choose(item, ownerRefNow: owner(), now: h.now);
+    expect(saved.state, StripItemState.saved, reason: '${saved.note}');
+    final spent = DateTime(2026, 12, 23);
+    final alive = container.listen(financeEntriesProvider(spent), (_, _) {});
+    addTearDown(alive.close);
+    final cell = container
+        .read(captureEraseStoresProvider)
+        .spendingCellId(spent);
+    final repo = container.read(brainServiceProvider).repo;
+    expect((await repo.cellById(cell))?.data['value'], 250);
+    final tx = (await h.db.select(h.db.financeTransactions).get()).single;
+    final hit = await open('money:${tx.id}');
+    expect(
+      await deletes().delete(hit, owner: owner()),
+      FoundDeleteResult.deleted,
+    );
+    expect(await repo.cellById(cell), isNull);
+  });
+
+  test('a list on a screen is read again after the delete', () async {
+    await container
+        .read(healthRepoV2Provider)
+        .saveWorkout(
+          WorkoutRecord(
+            id: 'x',
+            date: DateTime.now(),
+            type: WorkoutType.strength,
+            sessionName: 'Güç programı',
+            durationMinutes: 30,
+          ),
+        );
+    final list = container.listen(workoutsProvider, (_, _) {});
+    addTearDown(list.close);
+    expect(await container.read(workoutsProvider.future), hasLength(1));
+    await findAndDelete('güç', 'box:workouts:x');
+    expect(await container.read(workoutsProvider.future), isEmpty);
+  });
+
+  group('what the eraser answers', () {
+    for (final (name, run, result)
+        in <
+          (
+            String,
+            Future<CaptureEraseOutcome> Function(void Function()),
+            FoundDeleteResult,
+          )
+        >[
+          (
+            'interrupted',
+            (_) async => CaptureEraseOutcome.interrupted,
+            FoundDeleteResult.unfinished,
+          ),
+          (
+            'blocked',
+            (_) async => CaptureEraseOutcome.blocked,
+            FoundDeleteResult.notDone,
+          ),
+          (
+            'not found while it stands',
+            (_) async => CaptureEraseOutcome.notFound,
+            FoundDeleteResult.notDone,
+          ),
+          (
+            'thrown before it began',
+            (_) async => throw StateError('x'),
+            FoundDeleteResult.notDone,
+          ),
+          (
+            'thrown after it began',
+            (begun) async {
+              begun();
+              throw StateError('x');
+            },
+            FoundDeleteResult.unfinished,
+          ),
+        ]) {
+      test(name, () async {
+        await tell('250 ml su içtim');
+        final entry = container.read(healthEntriesProvider(day)).single;
+        container.dispose();
+        await start(eraser: _Eraser(run));
+        expect(
+          await deletes().delete(
+            await open('health:${entry.id}'),
+            owner: owner(),
+          ),
+          result,
+        );
+      });
+    }
+  });
+
+  test('a half-done erasure of an earlier mood of the day is finished and the '
+      'found mood still goes', () async {
+    await tell('ruh halim 4');
+    final repo = container.read(brainServiceProvider).repo;
+    final first = (await repo.cellById('mood:$dayKey'))!;
+    // Written with a time of its own.
+    await Future<void>.delayed(const Duration(milliseconds: 5));
+    await tell('ruh halim 2');
+    await const CaptureEraseIntents().begin(
+      scope(),
+      CaptureEraseIntent(
+        kind: 'mood',
+        day: dayKey,
+        cellRev: first.recordedAt.millisecondsSinceEpoch,
+      ),
+    );
+    // Captures of an earlier version: no row names them.
+    await h.db.delete(h.db.captureCandidates).go();
+    final hit = await open('brain:mood:$dayKey');
+    expect(
+      await deletes().delete(hit, owner: owner()),
+      FoundDeleteResult.deleted,
+    );
+    expect(await repo.cellById('mood:$dayKey'), isNull);
+  });
+
+  test('gratitude lines of an older form do not come back', () async {
+    await HiveService.writeAppMeta({HealthEntryStore.adoptedByKey: 'user-a'});
+    await const GratitudeJournalStore().writeDay(dayKey, ['güneş', '', '']);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('gratitude_${dayKey}_l2', 'eski satır');
+    index().drop();
+    await findAndDelete('güneş', 'gratitude:$dayKey');
+    expect(await const GratitudeJournalStore().readDay(dayKey), ['', '', '']);
+  });
 
   test('a day\'s gratitude lines', () async {
     // The lines have no owner: read for the scope the device's bare values
@@ -615,15 +920,13 @@ void main() {
   test('a kind without a delete of its own offers none', () async {
     for (final ref in const [
       'health:log:l-1:water_ml',
-      'reminder:rm-1',
       'stock:Magnezyum',
       'archive:day:2025-03-05',
       'brainevent:ev-1',
       'brain:onb:disease:0',
       'table:long_term_goals:g-1',
       'table:goal_progress_logs:g-1',
-      'table:study_daily_logs:s-1',
-      'table:routine_logs:r-1',
+      'table:routine_logs:r-1', // no such row
       'table:program_enrollments:p-1',
       'table:portfolio_snapshots:p-1',
       '8d1f6a3e-uuid-of-a-record',
@@ -639,4 +942,18 @@ void main() {
       );
     }
   });
+}
+
+class _Eraser implements CaptureRecordEraser {
+  _Eraser(this.run);
+  final Future<CaptureEraseOutcome> Function(void Function() begun) run;
+
+  @override
+  Future<CaptureEraseOutcome> erase(
+    CaptureRecordSpec spec, {
+    void Function()? onUnfinished,
+  }) => run(() => onUnfinished?.call());
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

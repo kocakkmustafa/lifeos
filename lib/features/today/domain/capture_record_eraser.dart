@@ -375,16 +375,31 @@ class CaptureRecordEraser {
         : (entry: null, ambiguous: true);
   }
 
-  /// The entry [id] itself. An expense only while its journal row stands (it
-  /// counts in the day's spending cell; the row goes with the entry, so a
-  /// second erasure subtracts nothing). A movement without a day entry (an
+  /// Whether the expense [id] counts in the spending of [day]: a told one has
+  /// a journal row, one of the story only its share in the day's cell. One
+  /// entered by hand has neither.
+  static Future<bool> countsAsSpending(
+    CaptureEraseStores s,
+    String id,
+    DateTime day,
+  ) async {
+    if (await s.journalHas(id)) return true;
+    final shares = (await s.brainCell(
+      s.spendingCellId(_d(day)),
+    ))?.data['contributions'];
+    return shares is Map && shares.containsKey(id);
+  }
+
+  /// The entry [id] itself. An expense only while it counts in the day's
+  /// spending ([countsAsSpending]; what makes it count goes with the entry,
+  /// so a second erasure subtracts nothing). A movement without a day entry (an
   /// earlier version, another device) is known by its amount.
   Future<DailyFinanceEntry?> _financeById(
     String id,
     DateTime day,
     String type,
   ) async {
-    if (type == 'expense' && !await _s.journalHas(id)) return null;
+    if (type == 'expense' && !await countsAsSpending(_s, id, day)) return null;
     for (final e in await _s.financeEntries(day)) {
       if (e.id == id) return e;
     }
@@ -811,6 +826,8 @@ class CaptureRecordEraser {
     final a = spec.amount ?? 0;
     var found = true;
     final cand = spec.ownerRef.isEmpty ? null : spec.candidateId;
+    // An entry named by its id and not found says nothing about its capture.
+    final orphan = cand != null && spec.entryId == null;
     // YENİ-66c: niyet, seçimden sonra ve İLK yazmadan önce kalıcı olur.
     // Yazılamazsa fırlatır: henüz hiçbir şey silinmemiştir.
     Future<void> begin({
@@ -907,7 +924,7 @@ class CaptureRecordEraser {
         if (r == _Sel.blocked) return CaptureEraseOutcome.blocked;
         if (g.wrote && g.changed) throw const _Interrupted();
         // Kayıt yoksa da iki yazma olabilir (türev + yetim aday).
-        if (r == _Sel.none && cand != null) await begin();
+        if (r == _Sel.none && orphan) await begin();
         await _recomputeWater(day);
         await t.step(2);
         found = r == _Sel.deleted;
@@ -915,7 +932,7 @@ class CaptureRecordEraser {
         final r = await eraseHealth(TrackerTypes.sleepTstMin, a * 60);
         if (r == _Sel.blocked) return CaptureEraseOutcome.blocked;
         if (g.wrote && g.changed) throw const _Interrupted();
-        if (r == _Sel.none && cand != null) await begin();
+        if (r == _Sel.none && orphan) await begin();
         await _recomputeSleep(day);
         await t.step(2);
         found = r == _Sel.deleted;
@@ -1042,7 +1059,7 @@ class CaptureRecordEraser {
         if (r == _Sel.blocked) return CaptureEraseOutcome.blocked;
         found = r == _Sel.deleted;
     }
-    await _dropCandidate(spec);
+    if (found || spec.entryId == null) await _dropCandidate(spec);
     return found ? CaptureEraseOutcome.erased : CaptureEraseOutcome.notFound;
   }
 
