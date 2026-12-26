@@ -30,12 +30,24 @@ abstract interface class SpendingBrainCell {
 /// a story journal row newer than the owner's last finished mark (start of
 /// the app; no day limit) and moves the mark only after success.
 final class FinanceStoryExpense {
-  FinanceStoryExpense(this._store, this._repo, this._brain, this._journal);
+  FinanceStoryExpense(
+    this._store,
+    this._repo,
+    this._brain,
+    this._journal, {
+    String? Function(String note, double amount)? categoryOf,
+    // The parameter is public, the field is private.
+    // ignore: prefer_initializing_formals
+  }) : _categoryOf = categoryOf;
 
   final FinanceStoryExpenseStore _store;
   final FinanceRepository _repo;
   final SpendingBrainCell _brain;
   final FinanceBridgeJournal _journal;
+
+  /// The person's own category rules, asked when no category is given, as
+  /// for an expense typed in the finance screens.
+  final String? Function(String note, double amount)? _categoryOf;
 
   static String dayKey(DateTime d) =>
       '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
@@ -62,6 +74,9 @@ final class FinanceStoryExpense {
     final owner = _ownerOf(ownerRef);
     final d = DateTime(day.year, day.month, day.day);
     final now = DateTime.now();
+    final named = (category == null || category.trim().isEmpty)
+        ? _categoryOf?.call(note ?? '', amount)
+        : category;
     final result = await _store.write(
       gate,
       ownerRef: owner.ref,
@@ -74,9 +89,7 @@ final class FinanceStoryExpense {
         date: dayKey(d),
         type: FinanceEntryType.expense,
         amount: amount,
-        category: (category == null || category.trim().isEmpty)
-            ? 'general'
-            : category,
+        category: (named == null || named.trim().isEmpty) ? 'general' : named,
         note: note ?? '',
         createdAt: now,
         updatedAt: now,

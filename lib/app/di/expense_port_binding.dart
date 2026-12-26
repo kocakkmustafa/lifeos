@@ -7,9 +7,11 @@ library;
 import 'package:lifeos/application/story/kinds/expense_kind.dart';
 import 'package:lifeos/application/story/kinds/finance_story_words.dart'
     show activeFinanceOwner;
+import 'package:lifeos/core/services/finance_rules_service.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/sources/saved_movements.dart';
 import 'package:lifeos/data/repositories/write/finance_story_expense_store.dart';
+import 'package:lifeos/domain/finance/finance_rule.dart' as rules;
 import 'package:lifeos/domain/story/story_kind.dart';
 import 'package:lifeos/domain/story/story_totals.dart';
 import 'package:lifeos/domain/story/story_types.dart';
@@ -86,6 +88,18 @@ class _NoBrainCell implements SpendingBrainCell {
   Future<void> remove(DateTime day, String mutationId) async {}
 }
 
+/// The category the signed-in owner's rules give an expense with [note], or
+/// null. A new service each time: one kept from before a reset reads nothing.
+String? financeRuleCategory(String note, double amount) => FinanceRulesService()
+    .apply(
+      rules.FinanceTransaction(
+        merchant: note,
+        description: note,
+        amount: amount,
+      ),
+    )
+    .category;
+
 /// Binds the finance expense port over [db]. [brain] is the derived brain
 /// cell of the day's spending (default: none).
 void bindExpensePort(AppDatabase db, {SpendingBrainCell? brain}) {
@@ -96,6 +110,7 @@ void bindExpensePort(AppDatabase db, {SpendingBrainCell? brain}) {
       FinanceRepository(),
       brain ?? const _NoBrainCell(),
       FinanceBridgeJournal(),
+      categoryOf: financeRuleCategory,
     ),
     planning,
     _Currency(),

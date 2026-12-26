@@ -69,10 +69,12 @@ const _ownerAware = {
   // L2-070 to L2-079: the ports of the story. The owner is taken once from
   // the active scope, another one is refused; every query names it.
   'lib/data/story/finance_rule_store.dart': 'raw[financeRuleOwnerKey] == owner',
-  'lib/data/story/finance_budget_store.dart': 'o.owns(_db.financeBudgets)',
-  'lib/data/story/finance_goal_store.dart': 'o.owns(_db.financeGoals)',
-  'lib/data/story/finance_portfolio_store.dart': 'o.owns(_db.assets)',
-  'lib/data/story/finance_subscription_store.dart': 'o.owns(_db.subscriptions)',
+  'lib/data/story/finance_budget_store.dart': 't.ownerRef.equals(o.ownerRef)',
+  'lib/data/story/finance_goal_store.dart': 't.ownerRef.equals(o.ownerRef)',
+  'lib/data/story/finance_portfolio_store.dart':
+      't.ownerRef.equals(o.ownerRef)',
+  'lib/data/story/finance_subscription_store.dart':
+      't.ownerRef.equals(o.ownerRef)',
   // L2-049: opens no store; only names the group of each kind for the PDF,
   // which reads the full export (one owner's rows, see above).
   'lib/core/export/records_pdf_kinds.dart':

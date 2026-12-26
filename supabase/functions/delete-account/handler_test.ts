@@ -76,7 +76,7 @@ Deno.test("oversize chunked body without Content-Length → 413, nothing deleted
       method: "POST",
       headers: { authorization: "Bearer good" },
       body: stream,
-      // deno-lint-ignore no-explicit-any
+      // deno-lint-ignore no-explicit-any -- `duplex` is missing in the RequestInit type
       duplex: "half",
     } as any),
   );
@@ -174,7 +174,7 @@ Deno.test("a body stream that errors while being read → 400, nothing deleted",
       method: "POST",
       headers: { authorization: "Bearer good" },
       body: stream,
-      // deno-lint-ignore no-explicit-any
+      // deno-lint-ignore no-explicit-any -- `duplex` is missing in the RequestInit type
       duplex: "half",
     } as any),
   );

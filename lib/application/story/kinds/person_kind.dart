@@ -244,7 +244,9 @@ class PersonWriter implements KindWriter {
 
 class PersonKind implements StoryKind, KindPrepareOwn {
   PersonKind({PersonStoryPort? port, this.release = KindRelease.off})
-    : _port = port; // ignore: prefer_initializing_formals
+    // The parameter is public, the field is private.
+    // ignore: prefer_initializing_formals
+    : _port = port;
 
   static const kindId = 'person';
   final PersonStoryPort? _port;
