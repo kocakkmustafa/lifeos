@@ -18786,7 +18786,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get imageTextLatinOnly =>
-      'Di ponsel ini hanya huruf Latin (A, B, C) yang dibaca. Tulisan lain tidak dikenali.';
+      'Di ponsel ini hanya huruf Latin (A, B, C) yang dibaca. Tulisan lain bisa muncul sebagai huruf yang salah.';
 
   @override
   String get imageTextOtherLetters =>

@@ -18196,7 +18196,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get imageTextLatinOnly =>
-      '이 휴대폰에서는 라틴 문자(A, B, C)만 읽습니다. 다른 문자는 인식하지 않습니다.';
+      '이 휴대폰에서는 라틴 문자(A, B, C)만 읽습니다. 다른 문자는 잘못된 글자로 나올 수 있습니다.';
 
   @override
   String get imageTextOtherLetters =>

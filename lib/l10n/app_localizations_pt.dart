@@ -18836,7 +18836,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get imageTextLatinOnly =>
-      'Neste celular, só letras latinas (A, B, C) são lidas. Outras escritas não são reconhecidas.';
+      'Neste celular, só letras latinas (A, B, C) são lidas. Outras escritas podem sair com letras erradas.';
 
   @override
   String get imageTextOtherLetters =>
@@ -39110,7 +39110,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get imageTextLatinOnly =>
-      'Neste celular, só letras latinas (A, B, C) são lidas. Outras escritas não são reconhecidas.';
+      'Neste celular, só letras latinas (A, B, C) são lidas. Outras escritas podem sair com letras erradas.';
 
   @override
   String get imageTextOtherLetters =>

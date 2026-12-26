@@ -7462,7 +7462,7 @@
   "imageTextTitle": "写真の文字",
   "imageTextIntro": "写真はこの端末上で読み取られます。どこにも送信されず、この画面を離れると削除されます。自分でテキストを送るまで、何も保存されません。",
   "imageTextUnavailable": "この端末はまだ写真から文字を読み取れません。代わりにテキストを入力できます。",
-  "imageTextLatinOnly": "この端末で読み取れるのはラテン文字（A、B、C）だけです。ほかの文字は認識されません。",
+  "imageTextLatinOnly": "この端末で読み取れるのはラテン文字（A、B、C）だけです。ほかの文字は誤った文字になることがあります。",
   "imageTextOtherLetters": "この端末で写真から読み取れるのはラテン文字（A、B、C）だけで、日本語の文字は読み取れません。代わりにテキストを入力できます。",
   "imageTextFromGallery": "写真を選ぶ",
   "imageTextFromCamera": "写真を撮る",

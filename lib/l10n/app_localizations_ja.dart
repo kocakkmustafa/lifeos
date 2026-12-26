@@ -18130,7 +18130,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get imageTextLatinOnly =>
-      'この端末で読み取れるのはラテン文字（A、B、C）だけです。ほかの文字は認識されません。';
+      'この端末で読み取れるのはラテン文字（A、B、C）だけです。ほかの文字は誤った文字になることがあります。';
 
   @override
   String get imageTextOtherLetters =>

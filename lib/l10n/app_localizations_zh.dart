@@ -17926,7 +17926,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get imageTextUnavailable => '这台手机暂时无法读取照片中的文字。你可以直接输入文字。';
 
   @override
-  String get imageTextLatinOnly => '这台手机只能读取拉丁字母（A、B、C），无法识别其他文字。';
+  String get imageTextLatinOnly => '这台手机只能读取拉丁字母（A、B、C），其他文字可能会变成错误的字母。';
 
   @override
   String get imageTextOtherLetters =>
@@ -37209,7 +37209,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get imageTextUnavailable => '这台手机暂时无法读取照片中的文字。你可以直接输入文字。';
 
   @override
-  String get imageTextLatinOnly => '这台手机只能读取拉丁字母（A、B、C），无法识别其他文字。';
+  String get imageTextLatinOnly => '这台手机只能读取拉丁字母（A、B、C），其他文字可能会变成错误的字母。';
 
   @override
   String get imageTextOtherLetters =>

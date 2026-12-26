@@ -18950,7 +18950,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get imageTextLatinOnly =>
-      'Sur ce téléphone, seules les lettres latines (A, B, C) sont lues. Les autres écritures ne sont pas reconnues.';
+      'Sur ce téléphone, seules les lettres latines (A, B, C) sont lues. Les autres écritures peuvent donner de fausses lettres.';
 
   @override
   String get imageTextOtherLetters =>

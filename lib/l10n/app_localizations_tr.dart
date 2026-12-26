@@ -18648,7 +18648,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get imageTextLatinOnly =>
-      'Bu telefonda yalnız Latin harfleri (A, B, C) okunur. Başka yazılar tanınmaz.';
+      'Bu telefonda yalnız Latin harfleri (A, B, C) okunur. Başka yazılar yanlış harflerle çıkabilir.';
 
   @override
   String get imageTextOtherLetters =>

@@ -18809,7 +18809,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get imageTextLatinOnly =>
-      'يقرأ هذا الهاتف الحروف اللاتينية فقط (A, B, C). ولا يتعرّف على الكتابات الأخرى.';
+      'يقرأ هذا الهاتف الحروف اللاتينية فقط (A, B, C). وقد تظهر الكتابات الأخرى بحروف خاطئة.';
 
   @override
   String get imageTextOtherLetters =>

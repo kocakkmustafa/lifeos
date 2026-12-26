@@ -18749,7 +18749,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get imageTextLatinOnly =>
-      'इस फ़ोन पर केवल लैटिन अक्षर (A, B, C) पढ़े जाते हैं। दूसरी लिपियाँ पहचानी नहीं जातीं।';
+      'इस फ़ोन पर केवल लैटिन अक्षर (A, B, C) पढ़े जाते हैं। दूसरी लिपियाँ ग़लत अक्षरों में आ सकती हैं।';
 
   @override
   String get imageTextOtherLetters =>

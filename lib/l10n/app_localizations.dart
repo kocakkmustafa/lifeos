@@ -32299,7 +32299,7 @@ abstract class AppLocalizations {
   /// Text-from-photo screen on Android: which letters are read, shown above the photo buttons.
   ///
   /// In en, this message translates to:
-  /// **'Only Latin letters (A, B, C) are read on this phone. Other writing is not recognized.'**
+  /// **'Only Latin letters (A, B, C) are read on this phone. Other writing can come out as wrong letters.'**
   String get imageTextLatinOnly;
 
   /// Text-from-photo screen on Android in an app language not written in Latin letters: nothing can be read, no photo is asked for.

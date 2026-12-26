@@ -7462,7 +7462,7 @@
   "imageTextTitle": "사진 속 텍스트",
   "imageTextIntro": "사진은 이 휴대폰에서 읽습니다. 어디에도 보내지 않으며 이 화면을 나가면 삭제됩니다. 직접 텍스트를 보내기 전까지는 아무것도 저장되지 않습니다.",
   "imageTextUnavailable": "이 휴대폰은 아직 사진에서 텍스트를 읽을 수 없습니다. 대신 텍스트를 입력할 수 있습니다.",
-  "imageTextLatinOnly": "이 휴대폰에서는 라틴 문자(A, B, C)만 읽습니다. 다른 문자는 인식하지 않습니다.",
+  "imageTextLatinOnly": "이 휴대폰에서는 라틴 문자(A, B, C)만 읽습니다. 다른 문자는 잘못된 글자로 나올 수 있습니다.",
   "imageTextOtherLetters": "이 휴대폰에서는 사진에서 라틴 문자(A, B, C)만 읽을 수 있고 한글은 읽을 수 없습니다. 대신 텍스트를 입력할 수 있습니다.",
   "imageTextFromGallery": "사진 선택",
   "imageTextFromCamera": "사진 찍기",

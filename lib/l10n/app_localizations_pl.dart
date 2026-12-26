@@ -18916,7 +18916,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get imageTextLatinOnly =>
-      'Na tym telefonie odczytywane są tylko litery łacińskie (A, B, C). Inne pisma nie są rozpoznawane.';
+      'Na tym telefonie odczytywane są tylko litery łacińskie (A, B, C). Inne pisma mogą dać błędne litery.';
 
   @override
   String get imageTextOtherLetters =>
