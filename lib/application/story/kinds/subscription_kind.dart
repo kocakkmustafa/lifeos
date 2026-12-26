@@ -311,7 +311,13 @@ final _wasDay = _re(
   r'geçti|ocurrió|yapıldı|yaptım|ödendi|erfolgt)(?!\p{L})|'
   // "first payment (today) made".
   r'(?<!\p{L})(?:payment|charge|pago|cobro|zahlung|abbuchung)'
-  r'(?:\s+\p{L}+){0,2}?\s+(?:made|done|hecho|gemacht)(?!\p{L})',
+  r'(?:\s+\p{L}+){0,2}?\s+'
+  r'(?:made|done|hecho|gemacht|geleistet|getätigt)(?!\p{L})|'
+  // "I made the first payment (today)": the person did it already.
+  r'(?<!\p{L})(?:made|did|hice|hicimos|hizo|hecho|realicé|realizamos|'
+  r'realizado|efectué)\s+(?:\p{L}+\s+){0,2}?'
+  r'(?:payment|charge|pago|cobro)(?!\p{L})|'
+  r'(?<!\p{L})(?:yaptık|gerçekleşti)(?!\p{L})',
 );
 
 /// A day of the month: "ayın 5'inde", "on the 5th", "el día 5", "am 5.".
