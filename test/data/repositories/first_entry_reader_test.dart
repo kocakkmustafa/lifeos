@@ -1,10 +1,12 @@
 // L2-220a: the first record of the person is read from the write journal; what
 // a person did not confirm, an undo and a write that failed are none.
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sqlite3/sqlite3.dart' as raw;
 
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/repositories/first_entry_reader.dart';
@@ -49,28 +51,15 @@ void main() {
         ),
       );
 
-  Future<void> routine(DateTime created) => db
-      .into(db.routines)
-      .insert(
-        RoutinesCompanion.insert(
-          id: 'r1',
-          name: 'Walk',
-          moduleType: 'health',
-          frequency: 'daily',
-          createdAt: created,
-          updatedAt: created,
-        ),
-      );
-
   final read = DriftFirstEntryReader.new;
 
   test('no journal row: none', () async {
     expect(await read(db)(), isNull);
   });
 
-  test('the earliest one, with its account', () async {
-    await row(day.add(const Duration(days: 3)));
+  test('the first one, with its account', () async {
     await row(day, owner: 'acct:two');
+    await row(day.add(const Duration(days: 3)));
     final e = (await read(db)())!;
     expect(e.at, day);
     expect(e.account, 'two');
@@ -102,15 +91,36 @@ void main() {
     expect((await read(db)())!.at, later);
   });
 
-  test('a record older than the journal: the phone was in use', () async {
-    await row(day);
-    await routine(day.subtract(const Duration(days: 40)));
-    expect((await read(db)())!.usedBefore, isTrue);
+  test('the first written one, whatever the clock said', () async {
+    final ahead = day.add(const Duration(days: 5));
+    await row(ahead);
+    await row(day.add(const Duration(days: 1)));
+    expect((await read(db)())!.at, ahead);
   });
 
-  test('a record of the same day is not older', () async {
+  // The public 1.6.1 has schema 22; the journal came with 25.
+  for (final v in [21, 22, 23, 24]) {
+    test('a file of schema $v, upgraded: used before', () async {
+      final dir = Directory.systemTemp.createTempSync('acc_first_entry_');
+      addTearDown(() => dir.deleteSync(recursive: true));
+      final file = File('${dir.path}/app.sqlite');
+      raw.sqlite3.open(file.path)
+        ..execute(File('test/fixtures/app_schema_v$v.sql').readAsStringSync())
+        ..execute('PRAGMA user_version = $v')
+        ..close();
+      await db.close();
+      db = AppDatabase.forTesting(NativeDatabase(file));
+      await row(day);
+      expect((await read(db)())!.usedBefore, isTrue);
+      // Compacting keeps the order.
+      await db.customStatement('VACUUM');
+      expect((await read(db)())!.usedBefore, isTrue);
+    });
+  }
+
+  test('a new file: not used before, also after compacting', () async {
     await row(day);
-    await routine(day.subtract(const Duration(minutes: 5)));
+    await db.customStatement('VACUUM');
     expect((await read(db)())!.usedBefore, isFalse);
   });
 }

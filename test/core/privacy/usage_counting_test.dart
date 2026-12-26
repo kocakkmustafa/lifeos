@@ -52,7 +52,7 @@ class _Port implements UsageMarkPort {
 
 /// [account] allowed it on the day of its first entry.
 UsageState _begun(DateTime at, String account) =>
-    UsageCounting.begin(FirstEntry(at: at, account: account), at, account)!;
+    UsageCounting.begin(FirstEntry(at: at, account: account), at, account);
 
 void main() {
   // Wednesday 2027-01-13; its week begins Monday 2027-01-11.
@@ -60,23 +60,22 @@ void main() {
 
   group('rules', () {
     test('the state begins on the day of the first entry only', () {
-      UsageState? on(int d, {String? by = _a, bool before = false}) =>
+      UsageState on(int d, {String? by = _a, bool before = false}) =>
           UsageCounting.begin(
             FirstEntry(at: first, account: by, usedBefore: before),
             first.add(Duration(days: d)),
             _a,
           );
-      for (final s in [on(0)!, on(0, by: null)!]) {
+      for (final s in [on(0), on(0, by: null)]) {
         expect(s.firstDay, DateTime.utc(2027, 1, 13));
         expect(s.reached, {UsageMark.firstEntry});
         expect(s.accountDigest, UsageCounting.accountDigest(_a));
       }
-      // Later, another account's, or a phone in use before: never.
-      for (final s in [on(1)!, on(0, by: _b)!, on(0, before: true)!]) {
+      // Later, a day still to come (a wrong clock), another account's, or a
+      // phone in use before: never.
+      for (final s in [on(1), on(-1), on(0, by: _b), on(0, before: true)]) {
         expect(s.toJson().keys, {'v', 'closed'});
       }
-      // A clock set back: nothing is decided.
-      expect(on(-1), isNull);
     });
 
     test('returns count only inside their window', () {
@@ -394,6 +393,26 @@ void main() {
       await r.confirmedEntry();
       expect(await UsageStateStore.read(), isNull);
       expect(port.sent, isEmpty);
+    });
+
+    test('records that cannot be read: nothing is written, and the decision '
+        'still goes', () async {
+      consent = yes;
+      final r = UsageCountingRunner(
+        port: port,
+        consent: () => consent,
+        account: () => account,
+        firstEntry: () async => throw StateError('locked'),
+        recorded: () async {
+          asked++;
+          return true;
+        },
+        ready: () => true,
+        clock: () => now,
+      );
+      await r.opened();
+      expect(await UsageStateStore.read(), isNull);
+      expect(asked, 1);
     });
 
     test('before the stores are read nothing is decided or kept', () async {

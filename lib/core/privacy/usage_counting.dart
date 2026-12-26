@@ -17,9 +17,9 @@
 /// sends it later, has come back already: counting them would make the return
 /// look better than it is. So a day later, without both, the state shrinks to
 /// "closed" and the day is gone. A withdrawal closes for good, and the server
-/// removes what it holds and takes nothing more of that account. A phone with
-/// records from before the write journal never counts. After day 50 the state
-/// closes. An erasure of the private data removes the preference too.
+/// removes what it holds and takes nothing more of that account. A phone on
+/// which a former version was used never counts. After day 50 the state closes.
+/// An erasure of the private data removes the preference too.
 library;
 
 import 'dart:async';
@@ -62,7 +62,7 @@ class FirstEntry {
   /// The account it was made in; null for one made signed out.
   final String? account;
 
-  /// The phone holds older records: a former version, or a restored backup.
+  /// A former version of the app was used here, or its copy brought back.
   final bool usedBefore;
 }
 
@@ -184,11 +184,10 @@ abstract final class UsageCounting {
           .every((e) => e.granted);
 
   /// The state of [account], which allows the counting [now], with [first] on
-  /// the phone. Null: nothing to keep yet (a clock set back).
-  static UsageState? begin(FirstEntry first, DateTime now, String account) {
-    final d = daysAfter(first.at, now);
-    if (d < 0) return null;
-    if (d > 0 ||
+  /// the phone. Any other day than today closes, also a later one: a clock was
+  /// wrong, and the true day is not known.
+  static UsageState begin(FirstEntry first, DateTime now, String account) {
+    if (daysAfter(first.at, now) != 0 ||
         first.usedBefore ||
         (first.account != null && first.account != account)) {
       return const UsageState(closed: true);
@@ -393,7 +392,7 @@ class UsageCountingRunner {
     // Changed while the phone was read: the next call decides.
     if (account() != who || !UsageCounting.allowed(consent(), who)) return null;
     final s = UsageCounting.begin(first, _clock(), who);
-    if (s != null) await UsageStateStore.write(s);
+    await UsageStateStore.write(s);
     return s;
   }
 
@@ -416,7 +415,11 @@ class UsageCountingRunner {
   /// The app started or came to the front. A decision about counting that has
   /// not reached the server yet (a withdrawal above all) goes again.
   Future<void> opened() => _step(() async {
-    await _run((s) => UsageCounting.opened(s, _clock(), account()));
+    try {
+      await _run((s) => UsageCounting.opened(s, _clock(), account()));
+    } catch (_) {
+      // A record store that cannot be read holds back no decision.
+    }
     final who = account();
     if (who != null &&
         consent()

@@ -1318,7 +1318,7 @@ void main() {
           FirstEntry(at: DateTime(2027, 1, 13), account: counted),
           DateTime(2027, 1, 13),
           counted,
-        )!,
+        ),
       );
       final run = await runAccountOperation(
         operation: (service) =>
