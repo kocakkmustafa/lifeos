@@ -9,6 +9,8 @@
 /// written as a number, two times in one sentence and an open day are asked.
 library;
 
+import 'package:lifeos/application/story/kinds/saved_row_change.dart';
+import 'package:lifeos/application/story/story_history.dart' show savedField;
 import 'package:lifeos/application/story/story_kind_support.dart';
 import 'package:lifeos/domain/capture/capture_candidate.dart'
     show CandidateKind;
@@ -79,7 +81,35 @@ class StudyProposal extends Proposal {
     this.raw = '',
     this.dayPhrase,
     this.storyText = '',
+    this.ownCourse = false,
   });
+
+  /// A saved session as the history corrects it.
+  factory StudyProposal.saved(SavedStudy s, DateTime now) => StudyProposal(
+    partIndex: 0,
+    span: const SourceSpan(0, 0),
+    course: savedField(
+      'course',
+      const TextSpec(maxLength: kStudyNameMax),
+      s.course,
+    ),
+    type: savedField(
+      'type',
+      const ChoiceSpec(['storyStudyTypeCourse', 'storyStudyTypeBook']),
+      s.type.option,
+    ),
+    minutes: savedField(
+      'minutes',
+      const QuantitySpec(['min']),
+      Quantity(s.minutes.toDouble(), 'min'),
+    ),
+    day: savedField('day', const DaySpec(), s.day),
+    writtenAt: now,
+    ownCourse: s.ownCourse,
+  );
+
+  /// A saved session whose course the story made too ([SavedStudy]).
+  final bool ownCourse;
 
   @override
   String get kindId => StudyKind.kindId;
@@ -170,6 +200,7 @@ class StudyProposal extends Proposal {
     raw: raw,
     dayPhrase: dayPhrase,
     storyText: storyText,
+    ownCourse: ownCourse,
   );
 
   @override
@@ -221,6 +252,40 @@ abstract interface class StudyStoryPort {
   Future<List<StudySession>> sessionsOn(String ownerRef, String day);
 }
 
+/// A saved session as the history reads it. [ownCourse]: the record is the
+/// course the story made with its first session, so its name and type are the
+/// story's own too; else the session alone, on a course kept elsewhere.
+typedef SavedStudy = ({
+  String course,
+  StudyType type,
+  int minutes,
+  String day,
+  bool ownCourse,
+});
+
+/// What an education store offers the history beside its port. A port
+/// without it takes no correction and no deletion.
+abstract interface class StudyStoryEditor {
+  /// The standing session, or the course a story made, [recordId] of
+  /// [ownerRef]; null when there is none.
+  Future<SavedStudy?> saved(String ownerRef, String recordId);
+
+  /// The record [c.recordId] with these values; the name and the type change
+  /// only a course the story made. Rejected 'exists' when another active
+  /// course has the name.
+  Future<WriteResult> amend(
+    KindWriteContext c, {
+    required String course,
+    required StudyType type,
+    required int minutes,
+    required String day,
+  });
+
+  /// Marks the session deleted; the course a story made goes with it only
+  /// when nothing else was kept on it.
+  Future<WriteResult> remove(KindWriteContext c);
+}
+
 /// The port the app binds when the kind is turned on (release step).
 abstract final class StudyStoryPorts {
   static StudyStoryPort? current;
@@ -237,6 +302,14 @@ class StudyWriter implements KindWriter {
     if (p is! StudyProposal) {
       return const KindWriteResult(StoryWriteStatus.rejected, error: 'kind');
     }
+    final Object asked = port;
+    final editor = asked is StudyStoryEditor ? asked : null;
+    if (c.op == WriteOp.delete || c.correction) {
+      if (editor == null || !namesStandingRow(c)) {
+        return const KindWriteResult(StoryWriteStatus.rejected, error: 'op');
+      }
+      if (c.op == WriteOp.delete) return _answer(await editor.remove(c), c);
+    }
     final name = p.courseName?.trim(), type = p.studyType;
     final mins = p.wholeMinutes, day = p.dayValue;
     if (name == null ||
@@ -249,6 +322,18 @@ class StudyWriter implements KindWriter {
         day == null ||
         parseStoryDay(day) == null) {
       return const KindWriteResult(StoryWriteStatus.rejected, error: 'asked');
+    }
+    if (c.correction) {
+      return _answer(
+        await editor!.amend(
+          c,
+          course: name,
+          type: type,
+          minutes: mins,
+          day: day,
+        ),
+        c,
+      );
     }
     final r = await port.writeSession(
       c,
@@ -264,6 +349,9 @@ class StudyWriter implements KindWriter {
     // journal row: the same key may be tried again.
     return storyResultOf(r, c.recordId, failedLeavesNoRow: true);
   }
+
+  static KindWriteResult _answer(WriteResult r, KindWriteContext c) =>
+      savedRowResult(r, c, foreignOwner: kStudyForeignOwner);
 
   /// A session has no derived rows.
   @override

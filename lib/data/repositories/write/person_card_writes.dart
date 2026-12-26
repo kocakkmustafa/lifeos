@@ -193,8 +193,17 @@ class PersonCardHiveExecutor implements StoreExecutor {
     final r = route(store, target);
     if (r == null) return _others.delete(store, target);
     final (scope, id) = r;
+    final expected = _expected[target];
     await PeopleCardKeys.serial(() async {
       final all = _read(scope);
+      // A deletion built on a card read before takes away only that card.
+      final now = all.where((c) => c['id'] == id).firstOrNull;
+      if (expected != null &&
+          (now == null || jsonEncode(now) != jsonEncode(expected))) {
+        throw const PersonCardRefused(
+          'People card changed or removed; nothing written.',
+        );
+      }
       final kept = [
         for (final c in all)
           if (c['id'] != id) c,
@@ -236,7 +245,8 @@ class PersonCardWrite {
   final String ownerRef;
   final String idempotencyKey;
 
-  /// create (a new card [cardId]) or update (the saved card [cardId]).
+  /// create (a new card [cardId]), update (the saved card [cardId]) or
+  /// delete (that card, [prior] as read, no [card]).
   final WriteOp op;
   final String cardId;
   final WriteSource source;
@@ -245,7 +255,7 @@ class PersonCardWrite {
   /// The whole card as it is to be stored (`PersonCard.toJson`).
   final Map<String, Object?>? card;
 
-  /// For an update: the card as read when [card] was built from it. The
+  /// For an update or a delete: the card as read when it was decided. The
   /// write is refused when the stored card is no longer exactly this one.
   final Map<String, Object?>? prior;
 }
@@ -293,15 +303,16 @@ class PersonCardWrites {
       );
     }
     final card = w.card;
-    if (w.op == WriteOp.delete ||
-        card == null ||
-        card['id'] != w.cardId ||
-        w.cardId.isEmpty) {
+    final prior = w.prior;
+    // A deletion names the card as it was read: only that one goes.
+    final fits = w.op == WriteOp.delete
+        ? card == null && prior != null
+        : card != null && card['id'] == w.cardId;
+    if (!fits || w.cardId.isEmpty) {
       return const WriteResult(status: _rejected, error: 'card');
     }
     final target = PersonCardHiveExecutor.target(scope, w.cardId);
-    final prior = w.prior;
-    if (w.op == WriteOp.update) {
+    if (w.op != WriteOp.create) {
       final now = await ex.read(StoreKind.hive, target);
       if (now == null) {
         return const WriteResult(status: _rejected, error: kPersonCardGone);
@@ -313,7 +324,7 @@ class PersonCardWrites {
     }
     if (prior != null) PersonCardHiveExecutor.expect(target, prior);
     try {
-      return await _commit(w, ex, target, card);
+      return await _commit(w, ex, target, card ?? const {});
     } finally {
       if (prior != null) PersonCardHiveExecutor.release(target);
     }

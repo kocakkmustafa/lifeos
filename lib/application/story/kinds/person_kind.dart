@@ -17,6 +17,8 @@ library;
 import 'dart:convert';
 
 import 'package:crypto/crypto.dart';
+import 'package:lifeos/application/story/kinds/saved_row_change.dart';
+import 'package:lifeos/application/story/story_history.dart' show savedField;
 import 'package:lifeos/application/story/story_kind_support.dart'
     show storyResultOf;
 import 'package:lifeos/domain/model_check/model_answer_sources.dart';
@@ -63,6 +65,25 @@ abstract interface class PersonStoryPort {
   });
 }
 
+/// What a store of people cards offers the history beside its port. A port
+/// without it takes no correction and no deletion.
+abstract interface class PersonStoryEditor {
+  /// The card [cardId] of [ownerRef] when a story made it and it holds
+  /// nothing but that story's own mention; null for every other card.
+  Future<PersonProposal?> saved(String ownerRef, String cardId);
+
+  /// That card under another name. Rejected 'exists' when another card of
+  /// the owner has the name, 'kept' when the card holds more by now.
+  Future<WriteResult> rename(
+    KindWriteContext c, {
+    required String name,
+    required bool isRole,
+  });
+
+  /// Takes that card away; rejected 'kept' when it holds more by now.
+  Future<WriteResult> remove(KindWriteContext c);
+}
+
 /// The id of the card a story item creates: from its record id, never
 /// random, so a retry finds the same card (32 hex, the cards' id form).
 String personCardIdOf(String storyRecordId) =>
@@ -83,6 +104,20 @@ class PersonProposal extends Proposal {
     required this.snippet,
     this.cardFor,
   });
+
+  /// The card a story made, as the history corrects it: its name.
+  factory PersonProposal.saved({
+    required String name,
+    required bool isRole,
+    required String day,
+  }) => PersonProposal(
+    partIndex: 0,
+    span: const SourceSpan(0, 0),
+    name: savedField('name', PersonKind._nameSpec, name),
+    isRole: isRole,
+    day: day,
+    snippet: '',
+  );
 
   @override
   String get kindId => PersonKind.kindId;
@@ -206,12 +241,26 @@ class PersonWriter implements KindWriter {
     if (p is! PersonProposal) {
       return const KindWriteResult(StoryWriteStatus.rejected, error: 'kind');
     }
+    final Object asked = port;
+    if (c.op == WriteOp.delete || c.correction) {
+      if (asked is! PersonStoryEditor || !namesStandingRow(c)) {
+        return const KindWriteResult(StoryWriteStatus.rejected, error: 'op');
+      }
+      // Taking a card away needs no answer of memory.
+      if (c.op == WriteOp.delete) return _answer(await asked.remove(c), c);
+    }
     // The answer of memory is read again at the write: relationships or all
     // learning turned off after the offer stores nobody.
     if (!port.enabledSensitive().contains('relationships')) {
       return const KindWriteResult(StoryWriteStatus.rejected, error: 'off');
     }
     final name = p.nameValue?.trim();
+    if (c.correction && asked is PersonStoryEditor) {
+      if (name == null || name.isEmpty || name.length > kPersonNameMax) {
+        return const KindWriteResult(StoryWriteStatus.rejected, error: 'asked');
+      }
+      return _answer(await asked.rename(c, name: name, isRole: p.isRole), c);
+    }
     final card = p.cardValue;
     // A card not answered, or answered for another name, is never guessed.
     if (name == null ||
@@ -236,6 +285,9 @@ class PersonWriter implements KindWriter {
     }
     return storyResultOf(r, cardId);
   }
+
+  static KindWriteResult _answer(WriteResult r, KindWriteContext c) =>
+      savedRowResult(r, c, foreignOwner: kPersonForeignOwner);
 
   /// A card has no derived rows.
   @override

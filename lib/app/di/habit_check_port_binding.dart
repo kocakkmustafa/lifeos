@@ -9,19 +9,89 @@ library;
 // ignore_for_file: prefer_initializing_formals
 
 import 'package:lifeos/application/story/kinds/habit_check_kind.dart';
+import 'package:lifeos/application/story/kinds/saved_row_change.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/repositories/write/owned_gate_write.dart';
 import 'package:lifeos/data/repositories/write/routine_check_writes.dart';
+import 'package:lifeos/data/repositories/write/routine_story_writes.dart';
 import 'package:lifeos/domain/story/story_kind.dart';
 import 'package:lifeos/domain/write_gate/write_types.dart';
 
-class GateHabitCheckPort implements HabitCheckPort {
+class GateHabitCheckPort implements HabitCheckPort, HabitCheckEditor {
   GateHabitCheckPort(AppDatabase db, {OwnerAtWrite Function()? owner})
     : _writes = RoutineCheckWrites(db),
+      _logs = RoutineStoryWrites(db),
       _owner = owner ?? OwnerAtWrite.now;
 
   final RoutineCheckWrites _writes;
   final OwnerAtWrite Function() _owner;
+
+  /// The same day logs, changed and deleted by their id.
+  final RoutineStoryWrites _logs;
+
+  @override
+  Future<HabitCheckProposal?> saved(String ownerRef, String logId) async {
+    final owner = _owner();
+    if (owner.ownerRef != ownerRef) return null;
+    final s = await _logs.standingLog(owner, logId);
+    if (s == null) return null;
+    final (log, routine) = s;
+    return HabitCheckProposal.saved(
+      recordId: logId,
+      routineId: routine.id,
+      habit: routine.name,
+      day: log.date,
+      skipped: !log.completed,
+      open: !log.completed && !log.skipped,
+    );
+  }
+
+  @override
+  Future<WriteResult> amend(
+    KindWriteContext c, {
+    required String day,
+    required bool skipped,
+  }) => _change(
+    c,
+    (w) => _logs.amendLog(
+      w,
+      logId: c.recordId,
+      day: day,
+      skipped: skipped,
+      now: DateTime.now().toUtc(),
+    ),
+  );
+
+  @override
+  Future<WriteResult> remove(KindWriteContext c) => _change(
+    c,
+    (w) => _logs.removeLog(w, logId: c.recordId, now: DateTime.now().toUtc()),
+  );
+
+  Future<WriteResult> _change(
+    KindWriteContext c,
+    Future<WriteResult> Function(RoutineStoryWrite w) run,
+  ) async {
+    final owner = _owner();
+    if (owner.ownerRef != c.ownerRef) {
+      return const WriteResult(
+        status: WriteStatus.rejected,
+        error: kHabitForeignOwner,
+      );
+    }
+    return savedRowRefusal(
+      await run(
+        RoutineStoryWrite(
+          gate: c.gate,
+          owner: owner,
+          key: c.key,
+          storyRecordId: c.recordId,
+          source: c.source,
+          occurredAt: c.occurredAt,
+        ),
+      ),
+    );
+  }
 
   @override
   Future<WriteResult> writeCheck(
