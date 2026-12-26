@@ -313,7 +313,8 @@ final class EncryptedSyncSender {
           // The record came back with a later version; the old deletion would
           // be refused in every run.
           await runLocal(() => HiveService.deleteTombstone(id));
-          queue.done(id);
+          // The record itself may wait under the same id.
+          if (queue[id]?.kind == 'tombstone') queue.done(id);
           continue;
         }
         final record = raw == null ? null : SyncSendRecord.tombstone(raw);
@@ -468,7 +469,7 @@ final class EncryptedSyncSender {
     }
     if (!queue.isDue(record.id, record.at, now: now, manual: manual)) return;
     final deletes = record.kind == 'tombstone';
-    final size = jsonEncode(record.payload).length;
+    final size = utf8.encode(jsonEncode(record.payload)).length;
     if (size >= _noRoomFor && !deletes && !hold.remoteIds.contains(record.id)) {
       _wait(record, SyncSendReason.quota, now);
       return;

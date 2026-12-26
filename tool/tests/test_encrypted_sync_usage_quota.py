@@ -177,6 +177,8 @@ class UsageQuota(unittest.TestCase):
         self.act(db, replace(A, 1, "x" * 400, 2))
         self.limit(db, records=2, size=400)
         self.refused(db, replace(A, 2, "x" * 200, 2))
+        # nor with another id in the same write
+        self.refused(db, replace(A, 2, "x" * 200, 2).replace("set ", "set id = gen_random_uuid(), ", 1))
         self.act(db, replace(A, 2, "y", 2))
         # Brought back, a deletion is a record again.
         self.refused(db, replace(A, 4, "x" * 200, 1).replace("set ", "set deleted_at = null, ", 1))

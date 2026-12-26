@@ -12,6 +12,7 @@ import 'package:lifeos/core/storage/record_erasure_hook.dart';
 import 'package:lifeos/core/storage/tracker_mutations.dart';
 import 'package:lifeos/core/sync/encrypted_sync_repository.dart';
 import 'package:lifeos/core/sync/service_pause.dart';
+import 'package:lifeos/core/sync/sync_send_queue.dart';
 import 'package:lifeos/data/repositories/tracker_erasure_gate_writer.dart';
 
 class TrackerErasureResult {
@@ -175,6 +176,7 @@ abstract final class TrackerErasureService {
       return false;
     }
     final guard = _ErasureLifetime(client);
+    final wasPending = isPending;
     try {
       await _pullMarkers(guard);
       if (_known().isEmpty) {
@@ -208,6 +210,9 @@ abstract final class TrackerErasureService {
             verifying.entries.every((e) => acknowledged[e.key] == e.value);
         await HiveService.updateScopedMeta({
           'trackerErasurePending': !complete,
+          // What was erased made room in a full account (L2-130).
+          if (complete && wasPending)
+            kSyncSendQueueMetaKey: (SyncSendQueue.read()..roomFreed()).toMeta(),
         });
         return complete;
       });

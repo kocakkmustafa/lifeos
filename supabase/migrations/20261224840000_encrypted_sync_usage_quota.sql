@@ -108,14 +108,13 @@ begin
         c.user_id, sum(c.live), sum(c.gone), sum(c.added),
         coalesce(sum(c.added) filter (where not c.small), 0),
         coalesce(max(c.bytes) filter (where not c.small and c.added > 0), 0),
-        count(*) filter (where c.small and c.was_gone and c.added > 0))
+        count(*) filter (where c.small and c.live = 0 and c.added > 0))
       from (select user_id,
                    (n.id is not null and n.deleted_at is null)::int - (o.id is not null and o.deleted_at is null)::int as live,
                    (n.deleted_at is not null)::int - (o.deleted_at is not null)::int as gone,
                    coalesce(n.bytes, 0) as bytes,
                    coalesce(n.bytes, 0) - coalesce(o.bytes, 0) as added,
-                   n.deleted_at is not null and n.bytes <= 2048 as small,
-                   o.deleted_at is not null as was_gone
+                   n.deleted_at is not null and n.bytes <= 2048 as small
               from (select user_id, id, deleted_at,
                            octet_length(ciphertext_b64) + octet_length(nonce_b64) + octet_length(content_hash) + octet_length(device_id) + octet_length(record_type) as bytes
                       from new_rows) n

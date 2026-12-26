@@ -154,8 +154,8 @@ void main() {
     expect(f.status, kSyncStatusQuotaExceeded);
   });
 
-  test('a deleted entry stays a record and makes no room; deleting its '
-      'category for good does', () async {
+  test('a deleted entry stays a record and makes no room; a deletion that '
+      'leaves only a small mark does', () async {
     await tracker(1);
     await HiveService.writeTrackerEntry(
       _id(11),
@@ -180,6 +180,37 @@ void main() {
     await SyncService.syncNow();
     expect(f.server.rows, contains(_id(2)));
   });
+
+  test('a record that came back after its deletion keeps waiting when the old '
+      'deletion is cleared away', () async {
+    await tracker(1);
+    await SyncService.syncNow();
+    await delete(1);
+    await SyncService.syncNow();
+    expect(f.server.rows[_id(1)]!['record_type'], 'tombstone');
+    f.server.maxTotal = stored();
+    // Restored from a backup: the record again, and its older deletion too.
+    await tracker(1, title: 'back again, with a long title', ago: -60000);
+    await mark(1, 'tracker');
+    await SyncService.syncNow();
+    expect(HiveService.readTombstone(_id(1)), isNull);
+    expect(waiting(), [_id(1)]);
+    expect(f.status, kSyncStatusQuotaExceeded);
+  });
+
+  test(
+    'a record that does not fit is measured in bytes, not in letters',
+    () async {
+      await tracker(1);
+      await SyncService.syncNow();
+      await tracker(2, title: '\u8a18' * 700); // 2100 bytes
+      await tracker(3, title: 'x' * 1200);
+      f.server.maxTotal = stored() + 2400;
+      await SyncService.syncNow();
+      expect(f.server.rows, contains(_id(3)));
+      expect(waiting(), [_id(2)]);
+    },
+  );
 
   test('room that another device made is found after half an hour', () {
     final queue = SyncSendQueue.read();
