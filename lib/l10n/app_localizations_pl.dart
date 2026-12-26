@@ -6147,6 +6147,66 @@ class AppLocalizationsPl extends AppLocalizations {
       'Synchronizacja jest u nas na jakiś czas wstrzymana. Twoje dane są bezpieczne na tym urządzeniu i nic nie zginęło. Później wznowi się sama.';
 
   @override
+  String get syncReviewTitle => 'Zmienione na dwóch urządzeniach';
+
+  @override
+  String syncReviewRowSub(int count) {
+    return 'Do obejrzenia: $count';
+  }
+
+  @override
+  String get syncReviewIntro =>
+      'Dwa Twoje urządzenia zmieniły ten sam wpis. Liczy się późniejsza zmiana. Druga wersja zostaje tutaj, tylko na tym urządzeniu.';
+
+  @override
+  String get syncReviewClock =>
+      'O tym, co jest późniejsze, decydują zegary urządzeń. Jeśli jeden się myli, może liczyć się niewłaściwa wersja.';
+
+  @override
+  String get syncReviewEmpty => 'Nie ma nic do obejrzenia.';
+
+  @override
+  String get syncReviewCounts => 'Ta wersja się liczy';
+
+  @override
+  String get syncReviewOther => 'Ta wersja się nie liczy';
+
+  @override
+  String get syncReviewThisDevice => 'To urządzenie';
+
+  @override
+  String get syncReviewOtherDevice => 'Drugie urządzenie';
+
+  @override
+  String get syncReviewDeleted => 'Usunięto';
+
+  @override
+  String get syncReviewSeen => 'Widzę, zamknij';
+
+  @override
+  String syncReviewDropped(int count) {
+    return 'Starsze wersje, których już nie ma, bo lista była pełna: $count';
+  }
+
+  @override
+  String syncRefusedUpdateApp(int count) {
+    return 'Zapisane w nowszej wersji LifeOS: $count. Zaktualizuj aplikację, aby je zobaczyć.';
+  }
+
+  @override
+  String syncRefusedTryAgain(int count) {
+    return 'Nie udało się odczytać: $count. Pozostają na serwerze; spróbujemy ponownie.';
+  }
+
+  @override
+  String get syncRefusedNotYours =>
+      'Wpisy z innego konta nie zostały pokazane.';
+
+  @override
+  String get syncUpdateAppSnack =>
+      'Synchronizacja zakończona. Niektóre wpisy wymagają nowszej wersji LifeOS: zaktualizuj aplikację.';
+
+  @override
   String get settingsRowExportTitle => 'Eksport';
 
   @override
@@ -17683,6 +17743,18 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
+  String get searchReadyTitle => 'Gotowe widoki';
+
+  @override
+  String get searchReadyWeek => 'Ostatnie 7 dni';
+
+  @override
+  String get searchReadyMoney => 'Finanse, ostatnie 30 dni';
+
+  @override
+  String get searchReadyHealth => 'Zdrowie, ostatnie 7 dni';
+
+  @override
   String get searchRecordGone => 'Tego wpisu nie można już wyświetlić.';
 
   @override
@@ -18913,6 +18985,14 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get imageTextUnavailable =>
       'Ten telefon nie potrafi jeszcze odczytać tekstu ze zdjęcia. Możesz wpisać tekst ręcznie.';
+
+  @override
+  String get imageTextLatinOnly =>
+      'Na tym telefonie odczytywane są tylko litery łacińskie (A, B, C). Inne pisma mogą dać błędne litery.';
+
+  @override
+  String get imageTextOtherLetters =>
+      'Na tym telefonie można odczytać ze zdjęcia tylko litery łacińskie (A, B, C), a nie litery twojego języka. Możesz wpisać tekst ręcznie.';
 
   @override
   String get imageTextFromGallery => 'Wybierz zdjęcie';

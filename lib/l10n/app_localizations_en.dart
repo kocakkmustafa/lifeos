@@ -6106,6 +6106,66 @@ class AppLocalizationsEn extends AppLocalizations {
       'Sync is paused on our side for a while. Your data is safe on this device and nothing was lost. It will continue by itself later.';
 
   @override
+  String get syncReviewTitle => 'Changed on two devices';
+
+  @override
+  String syncReviewRowSub(int count) {
+    return 'To look at: $count';
+  }
+
+  @override
+  String get syncReviewIntro =>
+      'Two of your devices changed the same record. The later change counts. The other version stays here, only on this device.';
+
+  @override
+  String get syncReviewClock =>
+      'The clocks of the devices decide what is later. If one of them is wrong, the wrong version may count.';
+
+  @override
+  String get syncReviewEmpty => 'Nothing to look at.';
+
+  @override
+  String get syncReviewCounts => 'This version counts';
+
+  @override
+  String get syncReviewOther => 'This version does not count';
+
+  @override
+  String get syncReviewThisDevice => 'This device';
+
+  @override
+  String get syncReviewOtherDevice => 'Other device';
+
+  @override
+  String get syncReviewDeleted => 'Deleted';
+
+  @override
+  String get syncReviewSeen => 'I have seen it';
+
+  @override
+  String syncReviewDropped(int count) {
+    return 'Older versions that are gone because the list was full: $count';
+  }
+
+  @override
+  String syncRefusedUpdateApp(int count) {
+    return 'Saved by a newer version of LifeOS: $count. Update the app to see them.';
+  }
+
+  @override
+  String syncRefusedTryAgain(int count) {
+    return 'Could not be read: $count. They stay on the server; we try again.';
+  }
+
+  @override
+  String get syncRefusedNotYours =>
+      'Records of another account were not shown.';
+
+  @override
+  String get syncUpdateAppSnack =>
+      'Sync complete. Some records need a newer version of LifeOS: update the app.';
+
+  @override
   String get settingsRowExportTitle => 'Export';
 
   @override
@@ -17509,6 +17569,18 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get searchReadyTitle => 'Ready views';
+
+  @override
+  String get searchReadyWeek => 'Last 7 days';
+
+  @override
+  String get searchReadyMoney => 'Finance, last 30 days';
+
+  @override
+  String get searchReadyHealth => 'Health, last 7 days';
+
+  @override
   String get searchRecordGone => 'This record can no longer be shown.';
 
   @override
@@ -18688,6 +18760,14 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get imageTextUnavailable =>
       'This phone cannot read text from a photo yet. You can type the text instead.';
+
+  @override
+  String get imageTextLatinOnly =>
+      'Only Latin letters (A, B, C) are read on this phone. Other writing can come out as wrong letters.';
+
+  @override
+  String get imageTextOtherLetters =>
+      'On this phone only Latin letters (A, B, C) can be read from a photo, not the letters of your language. You can type the text instead.';
 
   @override
   String get imageTextFromGallery => 'Choose a photo';

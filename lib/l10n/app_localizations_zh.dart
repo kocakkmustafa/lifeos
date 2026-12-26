@@ -5898,6 +5898,62 @@ class AppLocalizationsZh extends AppLocalizations {
       '同步已在我们这边暂停一段时间。你的数据在此设备上是安全的，没有丢失任何内容。稍后会自动继续。';
 
   @override
+  String get syncReviewTitle => '在两台设备上更改';
+
+  @override
+  String syncReviewRowSub(int count) {
+    return '待查看：$count';
+  }
+
+  @override
+  String get syncReviewIntro => '你的两台设备更改了同一条记录。以较晚的更改为准。另一个版本保留在这里，仅在此设备上。';
+
+  @override
+  String get syncReviewClock => '哪个更晚由设备的时钟决定。如果其中一个时钟不准，可能会采用错误的版本。';
+
+  @override
+  String get syncReviewEmpty => '没有需要查看的内容。';
+
+  @override
+  String get syncReviewCounts => '采用此版本';
+
+  @override
+  String get syncReviewOther => '未采用此版本';
+
+  @override
+  String get syncReviewThisDevice => '此设备';
+
+  @override
+  String get syncReviewOtherDevice => '其他设备';
+
+  @override
+  String get syncReviewDeleted => '已删除';
+
+  @override
+  String get syncReviewSeen => '我已查看';
+
+  @override
+  String syncReviewDropped(int count) {
+    return '因列表已满而不再保留的旧版本：$count';
+  }
+
+  @override
+  String syncRefusedUpdateApp(int count) {
+    return '由更新版本的 LifeOS 保存：$count。更新应用即可查看。';
+  }
+
+  @override
+  String syncRefusedTryAgain(int count) {
+    return '无法读取：$count。它们仍在服务器上，我们会重试。';
+  }
+
+  @override
+  String get syncRefusedNotYours => '未显示属于其他账户的记录。';
+
+  @override
+  String get syncUpdateAppSnack => '同步完成。部分记录需要更新版本的 LifeOS：请更新应用。';
+
+  @override
   String get settingsRowExportTitle => '导出';
 
   @override
@@ -16764,6 +16820,18 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get searchReadyTitle => '现成视图';
+
+  @override
+  String get searchReadyWeek => '最近7天';
+
+  @override
+  String get searchReadyMoney => '财务，最近30天';
+
+  @override
+  String get searchReadyHealth => '健康，最近7天';
+
+  @override
   String get searchRecordGone => '此记录已无法显示。';
 
   @override
@@ -17924,6 +17992,13 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get imageTextUnavailable => '这台手机暂时无法读取照片中的文字。你可以直接输入文字。';
+
+  @override
+  String get imageTextLatinOnly => '这台手机只能读取拉丁字母（A、B、C），其他文字可能会变成错误的字母。';
+
+  @override
+  String get imageTextOtherLetters =>
+      '这台手机只能从照片中读取拉丁字母（A、B、C），无法读取中文。你可以直接输入文字。';
 
   @override
   String get imageTextFromGallery => '选择照片';
@@ -25174,6 +25249,62 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
       '同步已在我们这边暂停一段时间。你的数据在此设备上是安全的，没有丢失任何内容。稍后会自动继续。';
 
   @override
+  String get syncReviewTitle => '在两台设备上更改';
+
+  @override
+  String syncReviewRowSub(int count) {
+    return '待查看：$count';
+  }
+
+  @override
+  String get syncReviewIntro => '你的两台设备更改了同一条记录。以较晚的更改为准。另一个版本保留在这里，仅在此设备上。';
+
+  @override
+  String get syncReviewClock => '哪个更晚由设备的时钟决定。如果其中一个时钟不准，可能会采用错误的版本。';
+
+  @override
+  String get syncReviewEmpty => '没有需要查看的内容。';
+
+  @override
+  String get syncReviewCounts => '采用此版本';
+
+  @override
+  String get syncReviewOther => '未采用此版本';
+
+  @override
+  String get syncReviewThisDevice => '此设备';
+
+  @override
+  String get syncReviewOtherDevice => '其他设备';
+
+  @override
+  String get syncReviewDeleted => '已删除';
+
+  @override
+  String get syncReviewSeen => '我已查看';
+
+  @override
+  String syncReviewDropped(int count) {
+    return '因列表已满而不再保留的旧版本：$count';
+  }
+
+  @override
+  String syncRefusedUpdateApp(int count) {
+    return '由更新版本的 LifeOS 保存：$count。更新应用即可查看。';
+  }
+
+  @override
+  String syncRefusedTryAgain(int count) {
+    return '无法读取：$count。它们仍在服务器上，我们会重试。';
+  }
+
+  @override
+  String get syncRefusedNotYours => '未显示属于其他账户的记录。';
+
+  @override
+  String get syncUpdateAppSnack => '同步完成。部分记录需要更新版本的 LifeOS：请更新应用。';
+
+  @override
   String get settingsRowExportTitle => '导出';
 
   @override
@@ -36040,6 +36171,18 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   }
 
   @override
+  String get searchReadyTitle => '现成视图';
+
+  @override
+  String get searchReadyWeek => '最近7天';
+
+  @override
+  String get searchReadyMoney => '财务，最近30天';
+
+  @override
+  String get searchReadyHealth => '健康，最近7天';
+
+  @override
   String get searchRecordGone => '此记录已无法显示。';
 
   @override
@@ -37200,6 +37343,13 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get imageTextUnavailable => '这台手机暂时无法读取照片中的文字。你可以直接输入文字。';
+
+  @override
+  String get imageTextLatinOnly => '这台手机只能读取拉丁字母（A、B、C），其他文字可能会变成错误的字母。';
+
+  @override
+  String get imageTextOtherLetters =>
+      '这台手机只能从照片中读取拉丁字母（A、B、C），无法读取中文。你可以直接输入文字。';
 
   @override
   String get imageTextFromGallery => '选择照片';

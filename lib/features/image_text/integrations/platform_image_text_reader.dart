@@ -3,9 +3,13 @@
 /// iPhone: the system's text reading on the device (`ImageTextBridge` in
 /// `ios/Runner/AppDelegate.swift`, channel `lifeos.image.text`). Nothing is
 /// downloaded, nothing is sent.
-/// Android: not available until its on-device reading is decided. The
-/// channel is not even called there, and no other reading stands in.
+/// Android: the model that comes with the app (`ImageTextService.kt`, same
+/// channel), in a process without network. The package leaves its 32-bit ARM
+/// library out (`android/app/build.gradle.kts`), so such a phone says "not
+/// available" before a photo is asked for.
 library;
+
+import 'dart:ffi' show Abi;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -13,15 +17,29 @@ import 'package:flutter/services.dart';
 import 'package:lifeos/features/image_text/domain/image_text_reader.dart';
 
 class PlatformImageTextReader implements ImageTextReader {
-  PlatformImageTextReader({TargetPlatform? platform, MethodChannel? channel})
-    : _platform = platform ?? defaultTargetPlatform,
-      _channel = channel ?? const MethodChannel('lifeos.image.text');
+  PlatformImageTextReader({
+    required this.android,
+    TargetPlatform? platform,
+    Abi? abi,
+    MethodChannel? channel,
+  }) : _platform = platform ?? defaultTargetPlatform,
+       _abi = abi ?? Abi.current(),
+       _channel = channel ?? const MethodChannel('lifeos.image.text');
 
+  final bool android;
   final TargetPlatform _platform;
+  final Abi _abi;
   final MethodChannel _channel;
 
   @override
-  bool get available => _platform == TargetPlatform.iOS;
+  bool get available => switch (_platform) {
+    TargetPlatform.iOS => true,
+    TargetPlatform.android => android && _abi != Abi.androidArm,
+    _ => false,
+  };
+
+  @override
+  bool get latinOnly => _platform == TargetPlatform.android;
 
   @override
   Future<ImageTextResult> read(
@@ -42,6 +60,20 @@ class PlatformImageTextReader implements ImageTextReader {
       return e.code == 'unavailable'
           ? const ImageTextUnavailable()
           : const ImageTextFailed();
+    }
+  }
+
+  /// Android ends the process that reads. The iPhone reads inside the app
+  /// and has nothing to end; its late answer is dropped by the session.
+  @override
+  Future<void> cancel() async {
+    if (_platform != TargetPlatform.android || !available) return;
+    try {
+      await _channel.invokeMethod<void>('cancel');
+    } on MissingPluginException {
+      // No bridge, so no reading either.
+    } on PlatformException {
+      // The reading ends by itself at its time limit.
     }
   }
 }

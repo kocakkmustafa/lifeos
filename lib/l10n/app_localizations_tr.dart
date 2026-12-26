@@ -6098,6 +6098,66 @@ class AppLocalizationsTr extends AppLocalizations {
       'Senkron bizim tarafta bir süreliğine duraklatıldı. Verilerin bu cihazda güvende, hiçbir şey kaybolmadı. Daha sonra kendiliğinden sürecek.';
 
   @override
+  String get syncReviewTitle => 'İki cihazda değişenler';
+
+  @override
+  String syncReviewRowSub(int count) {
+    return 'Bakılacak: $count';
+  }
+
+  @override
+  String get syncReviewIntro =>
+      'İki cihazın aynı kaydı değiştirdi. Sonraki değişiklik geçerli. Öbür sürüm burada, yalnız bu cihazda durur.';
+
+  @override
+  String get syncReviewClock =>
+      'Hangisinin sonra olduğunu cihazların saati belirler. Saatlerden biri yanlışsa yanlış sürüm geçerli olabilir.';
+
+  @override
+  String get syncReviewEmpty => 'Bakılacak bir şey yok.';
+
+  @override
+  String get syncReviewCounts => 'Bu sürüm geçerli';
+
+  @override
+  String get syncReviewOther => 'Bu sürüm geçerli değil';
+
+  @override
+  String get syncReviewThisDevice => 'Bu cihaz';
+
+  @override
+  String get syncReviewOtherDevice => 'Öbür cihaz';
+
+  @override
+  String get syncReviewDeleted => 'Silindi';
+
+  @override
+  String get syncReviewSeen => 'Gördüm';
+
+  @override
+  String syncReviewDropped(int count) {
+    return 'Liste dolduğu için kalmayan eski sürümler: $count';
+  }
+
+  @override
+  String syncRefusedUpdateApp(int count) {
+    return 'LifeOS\'un daha yeni bir sürümüyle kaydedilen: $count. Görmek için uygulamayı güncelle.';
+  }
+
+  @override
+  String syncRefusedTryAgain(int count) {
+    return 'Okunamayan: $count. Sunucuda duruyorlar; yeniden deneyeceğiz.';
+  }
+
+  @override
+  String get syncRefusedNotYours =>
+      'Başka bir hesaba ait kayıtlar gösterilmedi.';
+
+  @override
+  String get syncUpdateAppSnack =>
+      'Eşitleme tamam. Bazı kayıtlar için LifeOS\'un daha yeni sürümü gerekiyor: uygulamayı güncelle.';
+
+  @override
   String get settingsRowExportTitle => 'Dışa aktar';
 
   @override
@@ -17465,6 +17525,18 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
+  String get searchReadyTitle => 'Hazır görünümler';
+
+  @override
+  String get searchReadyWeek => 'Son 7 gün';
+
+  @override
+  String get searchReadyMoney => 'Finans, son 30 gün';
+
+  @override
+  String get searchReadyHealth => 'Sağlık, son 7 gün';
+
+  @override
   String get searchRecordGone => 'Bu kayıt artık gösterilemiyor.';
 
   @override
@@ -18645,6 +18717,14 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get imageTextUnavailable =>
       'Bu telefon fotoğraftaki metni henüz okuyamıyor. Metni yazarak girebilirsin.';
+
+  @override
+  String get imageTextLatinOnly =>
+      'Bu telefonda yalnız Latin harfleri (A, B, C) okunur. Başka yazılar yanlış harflerle çıkabilir.';
+
+  @override
+  String get imageTextOtherLetters =>
+      'Bu telefonda fotoğraftan yalnız Latin harfleri (A, B, C) okunabiliyor, dilinin harfleri okunamıyor. Metni yazarak girebilirsin.';
 
   @override
   String get imageTextFromGallery => 'Fotoğraf seç';

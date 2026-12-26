@@ -6140,6 +6140,65 @@ class AppLocalizationsId extends AppLocalizations {
       'Sinkronisasi sedang dijeda dari pihak kami untuk sementara. Datamu aman di perangkat ini dan tidak ada yang hilang. Nanti akan berlanjut dengan sendirinya.';
 
   @override
+  String get syncReviewTitle => 'Diubah di dua perangkat';
+
+  @override
+  String syncReviewRowSub(int count) {
+    return 'Perlu dilihat: $count';
+  }
+
+  @override
+  String get syncReviewIntro =>
+      'Dua perangkatmu mengubah catatan yang sama. Perubahan yang lebih baru berlaku. Versi lainnya tetap di sini, hanya di perangkat ini.';
+
+  @override
+  String get syncReviewClock =>
+      'Jam perangkat menentukan mana yang lebih baru. Jika salah satunya keliru, versi yang salah bisa berlaku.';
+
+  @override
+  String get syncReviewEmpty => 'Tidak ada yang perlu dilihat.';
+
+  @override
+  String get syncReviewCounts => 'Versi ini berlaku';
+
+  @override
+  String get syncReviewOther => 'Versi ini tidak berlaku';
+
+  @override
+  String get syncReviewThisDevice => 'Perangkat ini';
+
+  @override
+  String get syncReviewOtherDevice => 'Perangkat lain';
+
+  @override
+  String get syncReviewDeleted => 'Dihapus';
+
+  @override
+  String get syncReviewSeen => 'Sudah saya lihat';
+
+  @override
+  String syncReviewDropped(int count) {
+    return 'Versi lama yang hilang karena daftar penuh: $count';
+  }
+
+  @override
+  String syncRefusedUpdateApp(int count) {
+    return 'Disimpan oleh versi LifeOS yang lebih baru: $count. Perbarui aplikasi untuk melihatnya.';
+  }
+
+  @override
+  String syncRefusedTryAgain(int count) {
+    return 'Tidak dapat dibaca: $count. Tetap ada di server; kami akan mencoba lagi.';
+  }
+
+  @override
+  String get syncRefusedNotYours => 'Catatan dari akun lain tidak ditampilkan.';
+
+  @override
+  String get syncUpdateAppSnack =>
+      'Sinkronisasi selesai. Beberapa catatan memerlukan versi LifeOS yang lebih baru: perbarui aplikasi.';
+
+  @override
   String get settingsRowExportTitle => 'Ekspor';
 
   @override
@@ -17594,6 +17653,18 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String get searchReadyTitle => 'Tampilan siap pakai';
+
+  @override
+  String get searchReadyWeek => '7 hari terakhir';
+
+  @override
+  String get searchReadyMoney => 'Keuangan, 30 hari terakhir';
+
+  @override
+  String get searchReadyHealth => 'Kesehatan, 7 hari terakhir';
+
+  @override
   String get searchRecordGone => 'Catatan ini tidak dapat ditampilkan lagi.';
 
   @override
@@ -18783,6 +18854,14 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get imageTextUnavailable =>
       'Ponsel ini belum bisa membaca teks dari foto. Kamu bisa mengetik teksnya.';
+
+  @override
+  String get imageTextLatinOnly =>
+      'Di ponsel ini hanya huruf Latin (A, B, C) yang dibaca. Tulisan lain bisa muncul sebagai huruf yang salah.';
+
+  @override
+  String get imageTextOtherLetters =>
+      'Di ponsel ini hanya huruf Latin (A, B, C) yang bisa dibaca dari foto, bukan huruf bahasamu. Kamu bisa mengetik teksnya.';
 
   @override
   String get imageTextFromGallery => 'Pilih foto';
