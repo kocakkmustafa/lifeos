@@ -221,7 +221,9 @@ void main() {
         if (table == kEncryptedSyncTable) {
           final q = request.url.queryParameters;
           final id = q['id'];
-          if (id != null && id.startsWith('eq.')) return reply(request, null);
+          if (id != null && id.startsWith('eq.')) {
+            return reply(request, const <Object>[]); // a list, as the server
+          }
           pageReads++;
           // Hata kalıcıdır (yeniden deneme de aynı sayfada düşer).
           if (failOnPage != null && pageReads >= failOnPage!) {
