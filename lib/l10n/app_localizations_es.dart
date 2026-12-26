@@ -16227,7 +16227,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get consentUsageBody =>
-      'Nos ayuda a ver si LifeOS resulta útil el primer mes. Solo cuatro marcas llegan a nuestro servidor: tu primera entrada guardada y si vuelves a abrir la app los días 1, 7 y 30, cada una con la semana en que empezaste. Sin contenido, sin importes, sin datos de salud. Al desactivarlo se borra lo enviado; la app funciona igual en ambos casos.';
+      'Nos ayuda a ver si LifeOS es útil el primer mes. Solo cuatro marcas llegan a nuestro servidor: tu primera entrada guardada y si vuelves a abrir la app al día siguiente, entre los días 7 y 13 y entre los días 30 y 36, cada una con la semana en que empezaste y el día en que nos llega. Están vinculadas a tu cuenta y se guardan 90 días como máximo. Solo se te cuenta si lo permites a más tardar el día de tu primera entrada; hasta entonces, este teléfono anota ese día solo para sí. Sin contenido, sin montos, sin datos de salud. Si lo desactivas, lo enviado se borra la próxima vez que la app llegue a nuestro servidor con tu sesión iniciada, y esta cuenta no se vuelve a contar. La app funciona igual en ambos casos.';
 
   @override
   String get consentUsageGrant => 'Permitir el recuento';
@@ -36647,7 +36647,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get consentUsageBody =>
-      'Nos ayuda a ver si LifeOS es útil el primer mes. Solo cuatro marcas llegan a nuestro servidor: tu primera entrada guardada y si vuelves a abrir la app los días 1, 7 y 30, cada una con la semana en que empezaste. Sin contenido, sin montos, sin datos de salud. Al desactivarlo se borra lo enviado; la app funciona igual en ambos casos.';
+      'Nos ayuda a ver si LifeOS es útil el primer mes. Solo cuatro marcas llegan a nuestro servidor: tu primera entrada guardada y si vuelves a abrir la app al día siguiente, entre los días 7 y 13 y entre los días 30 y 36, cada una con la semana en que empezaste y el día en que nos llega. Están vinculadas a tu cuenta y se guardan 90 días como máximo. Solo se te cuenta si lo permites a más tardar el día de tu primera entrada; hasta entonces, este teléfono anota ese día solo para sí. Sin contenido, sin montos, sin datos de salud. Si lo desactivas, lo enviado se borra la próxima vez que la app llegue a nuestro servidor con tu sesión iniciada, y esta cuenta no se vuelve a contar. La app funciona igual en ambos casos.';
 
   @override
   String get consentUsageGrant => 'Permitir el conteo';

@@ -16229,7 +16229,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get consentUsageBody =>
-      'Hilft uns zu sehen, ob LifeOS im ersten Monat nützlich ist. Nur vier Markierungen gehen an unseren Server: dein erster gespeicherter Eintrag und ob du die App an Tag 1, 7 und 30 wieder öffnest, jeweils mit der Woche deines Beginns. Keine Inhalte, keine Beträge, keine Gesundheitsdaten. Ausschalten löscht, was gesendet wurde; die App funktioniert in beiden Fällen gleich.';
+      'Hilft uns zu sehen, ob LifeOS im ersten Monat nützlich ist. Nur vier Markierungen gehen an unseren Server: dein erster gespeicherter Eintrag und ob du die App am nächsten Tag, an den Tagen 7 bis 13 und an den Tagen 30 bis 36 wieder öffnest, jeweils mit der Woche deines Beginns und dem Tag, an dem sie bei uns ankommt. Sie sind mit deinem Konto verknüpft und bleiben höchstens 90 Tage. Gezählt wirst du nur, wenn du es spätestens am Tag deines ersten Eintrags erlaubst; bis dahin merkt sich dieses Telefon diesen Tag nur bei sich. Keine Inhalte, keine Beträge, keine Gesundheitsdaten. Schaltest du es aus, wird das Gesendete gelöscht, sobald die App unseren Server das nächste Mal erreicht, während du angemeldet bist, und dieses Konto wird nicht wieder gezählt. Die App funktioniert in beiden Fällen gleich.';
 
   @override
   String get consentUsageGrant => 'Zählung erlauben';
