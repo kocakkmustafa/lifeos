@@ -6084,10 +6084,11 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get settingsSyncQuotaSnack =>
-      'Bulut alanı doldu, bu yüzden senkron durduruldu. Verilerin bu cihazda güvende. Daha sonra tekrar dene.';
+      'Bulut alanı doldu. Yeni kayıtlar ve uzayan değişiklikler yalnızca bu cihazda kalıyor. Yer açmak için Arşiv Merkezi içinde kategorileri kalıcı olarak sil. Diğer cihazlarındaki değişiklikler gelmeye devam ediyor.';
 
   @override
-  String get settingsSyncQuotaRowSub => 'Bulut alanı dolu — senkron durduruldu';
+  String get settingsSyncQuotaRowSub =>
+      'Bulut alanı dolu: yeni kayıtlar bu cihazda kalıyor';
 
   @override
   String get settingsSyncPausedSub =>

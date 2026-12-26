@@ -5949,10 +5949,10 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get settingsSyncQuotaSnack =>
-      '클라우드 저장 공간이 가득 차 동기화를 일시 중지했습니다. 데이터는 이 기기에 안전하게 있습니다. 나중에 다시 시도해 주세요.';
+      '클라우드 저장 공간이 가득 찼습니다. 새 기록과 더 길어진 변경 사항은 이 기기에만 남습니다. 공간을 만들려면 보관 센터에서 카테고리를 영구적으로 삭제하세요. 다른 기기의 변경 사항은 계속 들어옵니다.';
 
   @override
-  String get settingsSyncQuotaRowSub => '클라우드 저장 공간 가득 참 — 동기화 일시 중지';
+  String get settingsSyncQuotaRowSub => '클라우드 저장 공간 가득 참: 새 기록은 이 기기에 남습니다';
 
   @override
   String get settingsSyncPausedSub =>

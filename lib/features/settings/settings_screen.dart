@@ -190,8 +190,7 @@ class SettingsScreen extends ConsumerWidget {
               _r(
                 l10n.settingsRowSyncNowTitle,
                 // Diriltme korumasında tutulan kayıt varsa satır nedenini söyler;
-                // yoksa bulut alanı doluysa (otomatik senkron duraklatılmıştır,
-                // yerel veri güvende).
+                // yoksa bulut alanı dolu olduğundan bekleyen kayıt varsa onu.
                 SyncService.heldResurrectionCount > 0
                     ? l10n.settingsSyncHeldSub
                     : SyncService.isQuotaBlocked
@@ -249,7 +248,7 @@ class SettingsScreen extends ConsumerWidget {
                                     ? l10n.syncUpdateAppSnack
                                     : l10n.settingsSyncDoneSnack,
                               ),
-                              duration: const Duration(seconds: 4),
+                              duration: Duration(seconds: quotaFull ? 10 : 4),
                             ),
                     );
                   }
