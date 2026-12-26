@@ -548,34 +548,42 @@ void main() {
     expect(meta()['lastSyncError'], isNull);
   });
 
-  for (final (reason, status) in [
-    ('newerFormat', kSyncStatusUpdateApp),
-    ('unreadable', 'error'),
-  ]) {
-    test(
-      'a record the server had in a form this app cannot read ($reason) '
-      'does not come back when its deletion has been cleared there',
-      () async {
-        final there = await row(
-          entry(31),
-          format: reason == 'newerFormat' ? 2 : 1,
-        );
-        if (reason == 'unreadable') there['nonce_b64'] = 'AAAAAAAAAAAAAAAA';
+  group('a record the server had in a form this app cannot read, gone there '
+      'since', () {
+    /// The server holds [_id] 31 in a form the app cannot read; it waits.
+    Future<void> waits(String reason) async {
+      final there = await row(
+        entry(31),
+        format: reason == 'newerFormat' ? 2 : 1,
+      );
+      if (reason == 'unreadable') there['nonce_b64'] = 'AAAAAAAAAAAAAAAA';
+      var arrived = false;
+      server.answer = (r, store) async {
+        if (!arrived && _Server.idOf(r) == _id(31)) {
+          arrived = true;
+          server.rows.remove(_id(31));
+          server.put(kEncryptedSyncTable, there);
+        }
+        return null;
+      };
+      server.rows.remove(_id(31));
+      await SyncService.syncNow(manual: true);
+      server.answer = null;
+      expect(waiting(_id(31))!['reason'], reason);
+      server.rows.remove(_id(31));
+    }
+
+    for (final (reason, status) in [
+      ('newerFormat', kSyncStatusUpdateApp),
+      ('unreadable', 'error'),
+    ]) {
+      test('$reason: unchanged here, it does not come back', () async {
         await writeTracker(_id(31), ago: Duration.zero);
-        var arrived = false;
-        server.answer = (r, store) async {
-          if (!arrived && _Server.idOf(r) == _id(31)) {
-            arrived = true;
-            server.put(kEncryptedSyncTable, there);
-          }
-          return null;
-        };
         await SyncService.syncNow();
-        expect(waiting(_id(31))!['reason'], reason);
+        expect(server.rows, contains(_id(31)));
+        await waits(reason);
         expect(meta()['syncStatus'], status);
 
-        server.answer = null;
-        server.rows.remove(_id(31));
         for (var n = 0; n < 3; n++) {
           await SyncService.syncNow(manual: true);
           expect(server.rows, isNot(contains(_id(31))), reason: 'run $n');
@@ -591,9 +599,44 @@ void main() {
         await writeTracker(_id(31), ago: const Duration(seconds: -5));
         await SyncService.syncNow(manual: true);
         expect(server.rows, contains(_id(31)));
-      },
-    );
-  }
+      });
+
+      test('$reason: a version that was never sent goes', () async {
+        await writeTracker(_id(31), ago: Duration.zero);
+        await waits(reason);
+        await SyncService.syncNow(manual: true);
+        expect(server.rows, contains(_id(31)));
+        expect(SyncService.heldResurrectionCount, 0);
+        expect(meta()['syncStatus'], 'success');
+      });
+    }
+
+    test('an edited entry that was never sent goes', () async {
+      await writeEntry(31, ago: Duration.zero);
+      await waits('unreadable');
+      await SyncService.syncNow(manual: true);
+      expect(server.rows, contains(_id(31)));
+      expect(SyncService.heldResurrectionCount, 0);
+    });
+
+    test('it stays held when the run breaks off behind it', () async {
+      await writeTracker(_id(31), ago: Duration.zero);
+      await SyncService.syncNow();
+      await waits('unreadable');
+      await writeTracker(_id(32), ago: Duration.zero);
+      server.answer = (r, store) async => _Server.idOf(r) == _id(32)
+          ? throw http.ClientException('synthetic network fault')
+          : null;
+      await SyncService.syncNow(manual: true);
+      expect(meta()['syncStatus'], 'error');
+      expect(SyncService.heldResurrectionCount, 1);
+
+      server.answer = null;
+      await SyncService.syncNow(manual: true);
+      expect(server.rows, contains(_id(32)));
+      expect(server.rows, isNot(contains(_id(31))));
+    });
+  });
 
   test('a tracker made while a run was sending is remembered as unsent and '
       'goes with the next run', () async {

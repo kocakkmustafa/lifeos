@@ -573,6 +573,7 @@ class SyncService {
           cursorEpochMs: guardCursor,
           nowEpochMs: DateTime.now().millisecondsSinceEpoch,
         ),
+        sentVersions: stats.sentVersions,
       ),
       manual: manual,
     );
