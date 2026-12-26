@@ -354,6 +354,25 @@ void main() {
     });
   });
 
+  test('two plans of the bills at once run one after the other', () async {
+    await bills(['2027-01-05']);
+    AwesomeRoutineNotificationService.clock = () => wednesday;
+    var busy = 0, most = 0;
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(_channel, (call) async {
+          if (call.method == 'createNewNotification') {
+            most = ++busy > most ? busy : most;
+            await Future<void>.delayed(const Duration(milliseconds: 20));
+            busy--;
+          }
+          return true;
+        });
+    final notices = container.read(routineNotificationServiceProvider);
+    await Future.wait([notices.rearmFinanceDue(), notices.rearmFinanceDue()]);
+    expect(most, 1);
+    expect((await plan())[bill], DateTime(2027, 1, 7, 9));
+  });
+
   test('a bill nobody was told of for two weeks is left alone', () async {
     await bills(['2026-12-20']);
     await replanAt(wednesday);

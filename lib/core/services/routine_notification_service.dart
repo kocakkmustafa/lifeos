@@ -466,8 +466,10 @@ class AwesomeRoutineNotificationService implements RoutineNotificationService {
 
   /// One plan after the other: start, return and account change may meet.
   @override
-  Future<void> rehydrateAll() {
-    final run = _planning.then((_) => _rehydrate());
+  Future<void> rehydrateAll() => _inTurn(_rehydrate);
+
+  Future<void> _inTurn(Future<void> Function() plan) {
+    final run = _planning.then((_) => plan());
     _planning = run.then((_) {}, onError: (Object _) {});
     return run;
   }
@@ -518,7 +520,7 @@ class AwesomeRoutineNotificationService implements RoutineNotificationService {
     _log.info('rehydrateAll — $scheduled reminders re-armed');
 
     // Dates the person set come first: invitations keep off their days.
-    await rearmFinanceDue();
+    await _rearmFinanceDue();
     await _rearmAssetDue();
 
     // v2 L4.5: haftalık kakeibo-yansıma — Pazar 20:00'a tek davet; her boot
@@ -728,7 +730,9 @@ class AwesomeRoutineNotificationService implements RoutineNotificationService {
   );
 
   @override
-  Future<void> rearmFinanceDue() async {
+  Future<void> rearmFinanceDue() => _inTurn(_rearmFinanceDue);
+
+  Future<void> _rearmFinanceDue() async {
     final owner = FinanceOwner.tryCapture();
     try {
       if (owner == null) {
@@ -773,6 +777,8 @@ class AwesomeRoutineNotificationService implements RoutineNotificationService {
         if (earliest == null || at.isBefore(earliest)) earliest = at;
       }
       _financeDays = days;
+      // Before the bills are marked: what fails here marks none.
+      final l10n = _l10n();
       await NoticeStore.tellAt(
         prefs,
         [
@@ -786,7 +792,6 @@ class AwesomeRoutineNotificationService implements RoutineNotificationService {
         await _dropOneOff(_financeDueNotifId);
         return;
       }
-      final l10n = _l10n();
       final armed = await _armOneOff(
         id: _financeDueNotifId,
         title: l10n.financeDueNotifTitle,
