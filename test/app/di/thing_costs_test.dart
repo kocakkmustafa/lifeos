@@ -85,7 +85,23 @@ void main() {
       expect(await costs.of(fridge), isEmpty);
       ScopeService.setCurrentUserId(user);
 
+      // The detail as the screen reads it, with the real source.
+      final box = ProviderContainer(
+        overrides: [appDatabaseProvider.overrideWithValue(h.db)],
+      );
+      addTearDown(box.dispose);
+      final sub = box.listen(assetDetailProvider(fridge).future, (_, _) {});
+      expect((await sub.read())!.costs.map((e) => e.amount), [40.0]);
+
       await c.undo(saved, ownerRefNow: owner);
+      expect(await costs.of(fridge), isEmpty);
+
+      // One that was deleted stays kept as a marked row, and is not listed.
+      await tell('I paid 12 USD to service the fridge', owner, 'in-5');
+      final id = (await costs.of(fridge)).single.id;
+      await (h.db.update(h.db.financeTransactions)
+            ..where((t) => t.id.equals(id)))
+          .write(FinanceTransactionsCompanion(deletedAt: Value(h.now)));
       expect(await costs.of(fridge), isEmpty);
     });
   }
@@ -117,7 +133,19 @@ void main() {
   AssetDetailView viewOf(PhysicalAssetData asset, List<ThingCost> costs) =>
       AssetDetailView(
         asset: asset,
-        records: const [],
+        records: [
+          if (costs.isNotEmpty)
+            AssetMaintenanceRecordData(
+              id: 'r',
+              assetId: asset.id,
+              type: 'service',
+              date: '2024-01-05',
+              amount: 7,
+              note: '',
+              createdAt: h.now,
+              updatedAt: h.now,
+            ),
+        ],
         reminders: const [],
         costs: costs,
         currency: 'EUR',
@@ -168,7 +196,13 @@ void main() {
     ]);
     expect(find.text('No records yet.'), findsNothing);
     expect(find.text('I paid 40 USD to service the fridge'), findsOneWidget);
-    expect(find.textContaining('€'), findsOneWidget);
+    // Beside a maintenance record: the same currency, newest first.
+    expect(find.textContaining('€'), findsNWidgets(2));
+    expect(find.textContaining('₺'), findsNothing);
+    expect(
+      t.getTopLeft(find.text('I paid 40 USD to service the fridge')).dy,
+      lessThan(t.getTopLeft(find.textContaining('7').last).dy),
+    );
     expect(find.textContaining(RegExp('40[.,]50')), findsOneWidget);
   });
 

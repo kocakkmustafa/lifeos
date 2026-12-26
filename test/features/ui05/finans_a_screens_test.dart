@@ -1,8 +1,10 @@
 // LIFE-UI-05 Finans A: veri formu yok, dürüst sohbet satırı, para biçimi,
 // güven metinleri, 12 pt alt sınır, 2x yazıda taşma yok.
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:lifeos/data/database/app_database.dart' show FinanceBudgetData;
 import 'package:lifeos/features/finance/finance_screen.dart';
 import 'package:lifeos/features/finance/finance_transactions_screen.dart';
 import 'package:lifeos/features/finance/providers/finance_a_providers.dart';
@@ -226,7 +228,7 @@ void main() {
       overrides: finansAOverrides(
         goals: const [
           GoalView(
-            id: 'g',
+            id: 'finance_goal:g',
             name: 'trip',
             targetAmount: 2000,
             currentAmount: 0,
@@ -240,4 +242,91 @@ void main() {
     );
     expect(find.textContaining('€'), findsOneWidget);
   });
+
+  testWidgets('a goal of the old form keeps the sign of the profile', (
+    t,
+  ) async {
+    await pumpFinansA(
+      t,
+      const FinanceScreen(),
+      overrides: finansAOverrides(
+        txs: [],
+        goals: const [
+          GoalView(
+            id: '0b1f',
+            name: 'fund',
+            targetAmount: 2000,
+            currentAmount: 0,
+            monthlyContribution: 0,
+            currency: 'USD',
+          ),
+        ],
+      ),
+    );
+    expect(find.text('0 ₺ / 2.000 ₺'), findsOneWidget);
+  });
+
+  testWidgets('a budget under "Other" counts what is shown as "Other"', (
+    t,
+  ) async {
+    const budget = BudgetRow(
+      id: 'b',
+      category: 'diğer',
+      limit: 500,
+      actual: 0,
+      currency: 'TRY',
+    );
+    final n = DateTime.now();
+    final day =
+        '${n.year}-${'${n.month}'.padLeft(2, '0')}-${'${n.day}'.padLeft(2, '0')}';
+    final told = finTx(
+      'a',
+      'expense',
+      10,
+      category: 'general',
+      note: 'Told one',
+      date: day,
+    );
+    await pumpFinansA(
+      t,
+      const BudgetCategoryDetailScreen(row: budget),
+      overrides: finansAOverrides(txs: [told]),
+      language: 'en',
+    );
+    expect(find.textContaining('Told one'), findsOneWidget);
+
+    final c = ProviderContainer(
+      overrides: [financePlanningRepoProvider.overrideWithValue(_Sums())],
+    );
+    addTearDown(c.dispose);
+    final sub = c.listen(budgetsProvider.future, (_, _) {});
+    final rows = await t.runAsync(() => sub.read());
+    expect(rows!.map((b) => (b.category, b.actual)), [
+      ('diğer', 700.0),
+      ('Rent', 5.0),
+    ]);
+  });
+}
+
+class _Sums implements FinancePlanningRepository {
+  @override
+  Future<List<FinanceBudgetData>> getBudgets() async => [
+    for (final c in ['diğer', 'Rent'])
+      FinanceBudgetData(
+        id: c,
+        ownerRef: 'guest',
+        category: c,
+        monthlyLimit: 500,
+        currency: 'TRY',
+        createdAt: DateTime(2026),
+        updatedAt: DateTime(2026),
+      ),
+  ];
+
+  @override
+  Future<Map<String, double>> monthlyCategoryActuals(String yearMonth) async =>
+      {'general': 400, 'other': 300, 'Rent': 5, 'rent': 1};
+
+  @override
+  Object? noSuchMethod(Invocation i) => super.noSuchMethod(i);
 }

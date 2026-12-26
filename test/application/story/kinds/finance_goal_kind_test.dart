@@ -12,6 +12,7 @@ import 'package:lifeos/application/story/kinds/finance_story_words.dart';
 import 'package:lifeos/application/story/kinds/kinds_072.dart';
 import 'package:lifeos/application/story/story_kinds.dart';
 import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/application/story/kinds/measure_kind.dart';
 import 'package:lifeos/data/repositories/journaled_transaction.dart';
 import 'package:lifeos/domain/model_check/model_answer_sources.dart';
 import 'package:lifeos/domain/routing/message_router.dart';
@@ -749,6 +750,41 @@ void main() {
         check(as('EUR', own: false)).isBlocked(0),
         isTrue,
         reason: 'a store of one currency refuses it as before',
+      );
+    });
+
+    test('its amount can be changed, the currency stays its own', () {
+      final p = one(
+        'save up 2000 EUR for a trip',
+        profile: 'USD',
+      ).withField('amount', const Money(250000, 'EUR'));
+      SourceVerdict check(ModelRow row) => checkModelRows(
+        'save up 2000 EUR for a trip',
+        [row],
+        reference: writtenAt,
+        now: writtenAt,
+        profileCurrency: 'USD',
+        languageCode: 'en',
+      );
+      final row = kind.toModelRow(p);
+      expect(row.values.single.value, 2500);
+      expect(check(row).isBlocked(0), isFalse);
+      final other = kind.toModelRow(
+        p.withField('amount', const Money(250000, 'GBP')),
+      );
+      expect(check(other).isBlocked(0), isTrue);
+    });
+
+    test('no caffeine and no payment of another sentence before it', () {
+      String first(String t) => proposeStory(
+        inputOf(t, profileCurrency: 'USD'),
+        [MeasureKind(), ExpenseKind(), kind],
+        now: writtenAt,
+      ).first.proposal.kindId;
+      expect(first('save up for a coffee machine'), financeGoalKind);
+      expect(
+        first('Save up 2000 EUR for a trip. I bought milk.'),
+        financeGoalKind,
       );
     });
 

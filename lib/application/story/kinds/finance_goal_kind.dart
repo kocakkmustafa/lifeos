@@ -506,11 +506,25 @@ class FinanceGoalKind
   @override
   Set<String> get replaces => const {};
 
-  /// "save up 2000 EUR for a trip" names money no one paid; a sentence of a
-  /// payment stays an expense first.
+  /// "save up 2000 EUR for a trip" names money no one paid, "save up for a
+  /// coffee machine" no caffeine; a sentence of a payment stays an expense
+  /// first.
   @override
-  bool leads(Proposal own, Proposal other, StoryInput input) =>
-      other.kindId == 'expense' && !_paid.hasMatch(input.text);
+  bool leads(Proposal own, Proposal other, StoryInput input) {
+    if (!const {'expense', 'measure'}.contains(other.kindId)) return false;
+    final text = input.text, end = RegExp(r'[.!?](?=\s|$)|\n');
+    final from = own.span.start.clamp(0, text.length);
+    final before = end.allMatches(text.substring(0, from));
+    final after = end.firstMatch(text.substring(from));
+    final sentence = text.substring(
+      before.isEmpty ? 0 : before.last.end,
+      after == null ? text.length : from + after.start,
+    );
+    // Capitals of Turkish: "ALDIM" is "aldım".
+    return !_paid.hasMatch(sentence) &&
+        !_paid.hasMatch(sentence.replaceAll('I', 'ı').replaceAll('İ', 'i'));
+  }
+
   @override
   final KindWriter writer;
   @override

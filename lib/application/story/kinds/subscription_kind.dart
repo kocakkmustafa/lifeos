@@ -308,7 +308,8 @@ final _today = _re(r'(?<!\p{L})(?:bugün|today|hoy|heute)(?!\p{L})');
 /// A charge day told in the past ("the renewal was today"): no next day.
 final _wasDay = _re(
   r'(?<!\p{L})(?:was|were|fue|era|war|waren|idi|oldu|happened|passed|'
-  r'geçti|ocurrió)(?!\p{L})',
+  r'geçti|ocurrió|made|done|paid|yapıldı|yaptım|ödendi|ödedim|hecho|pagado|'
+  r'gemacht|erfolgt|bezahlt)(?!\p{L})',
 );
 
 /// A day of the month: "ayın 5'inde", "on the 5th", "el día 5", "am 5.".
@@ -334,16 +335,34 @@ final _startBefore = _re(
   r'ab|seit)\s+(?:(?:on|the|el|día|dem|den)\s+){0,2}$',
 );
 
+/// A joining word right before: what follows may be about something else.
+final _joinBefore = _re(r'(?<!\p{L})(?:and|but|ve|ama|y|pero|und|aber)\s+$');
+
 /// The same said right after it ("26 Aralık 2026'dan itibaren").
 final _startAfter = _re(
   r"^(?:['’]\p{L}+)?\s*(?:tarihin\p{L}*\s+)?itibar\p{L}*(?!\p{L})",
 );
 
-/// "Next payment (for Netflix is on) ...": the named charge, a few words
-/// before the day, in one clause.
-final _chargeBefore = _re(
-  '${_nextCharge.pattern}'
-  r'(?::?\s+[^\s.,;:!?]+){0,4}:?\s+$',
+/// The only words that may stand between a named charge and its day; any
+/// other word ("next payment for my car loan today") is about something else.
+const _toDay =
+    r'(?::?\s+(?:is|will|be|due|on|the|date|day|tarihi|günü|es|será|el|día|'
+    r'ist|wird|am|den|dem|fällig)(?!\p{L})){0,4}:?\s+';
+
+/// "Next payment (is on) ...": the named charge right before the day.
+final _chargeBefore = _re('${_nextCharge.pattern}$_toDay\$');
+
+/// A renewal right before the day ("renews on ...", "renewal date: ..."), or
+/// anywhere before it when "on" stands at the day ("renews for 10 USD on").
+final _renewalBefore = _re(
+  '(?:${_renewal.pattern})(?:$_toDay|'
+  r'[^.,;!?]*(?<!\p{L})(?:on|am|(?<!hasta\s)el)\s+)$',
+);
+
+/// The renewal right after it ("26 Aralık 2026'da yenilenecek").
+final _renewalAfter = _re(
+  r"^(?:['’]\p{L}+)?\s*(?:tarihin\p{L}*\s+)?"
+  '(?:${_renewal.pattern})',
 );
 
 const _monthsByNumber = <String, int>{
@@ -409,10 +428,15 @@ DateTime? _dayOfWhole(RegExpMatch m) {
   if (whole.isNotEmpty) {
     if (whole.length > 1 || _wasDay.hasMatch(text)) return null;
     final m = whole.single;
-    if (!renewal &&
-        !named(m) &&
-        !_startBefore.hasMatch(text.substring(0, m.start)) &&
-        !_startAfter.hasMatch(text.substring(m.end))) {
+    // Another day beside it: two days are told, none is taken.
+    bool beside(RegExp r) =>
+        r.allMatches(text).any((d) => d.end <= m.start || d.start >= m.end);
+    if (beside(_monthDay) || beside(_today) || beside(_tomorrow)) return null;
+    final before = text.substring(0, m.start), rest = text.substring(m.end);
+    if (!named(m) &&
+        !_renewalBefore.hasMatch(before) &&
+        !_renewalAfter.hasMatch(rest) &&
+        !_startsHere(before, rest)) {
       return null;
     }
     final day = _dayOfWhole(m);
@@ -485,17 +509,47 @@ String _chargeClause(String all, int from, int at) {
   return cut || _chargeStart.hasMatch(clause) ? clause : '';
 }
 
+/// The subscription starts on the day between [before] and [rest]: a start is
+/// said right beside it, no joining word opens another matter there, and after
+/// it stand only its period or, when none was told before, its amount.
+bool _startsHere(String before, String rest) {
+  final start = _startBefore.firstMatch(before);
+  if (start == null && !_startAfter.hasMatch(rest)) return false;
+  if (_joinBefore.hasMatch(before.substring(0, start?.start))) return false;
+  var after = rest.replaceFirst(_startAfter, '');
+  final digit = RegExp(r'\d');
+  if (!digit.hasMatch(before) && digit.hasMatch(after)) return true;
+  for (final p in _periods.values) {
+    after = after.replaceAll(p, '');
+  }
+  return _dayEnds(after);
+}
+
 /// Nothing is said after the day but the end of its own phrase.
 bool _dayEnds(String rest) => !RegExp(
   r'[\p{L}\d]',
   unicode: true,
 ).hasMatch(rest.replaceFirst(_startAfter, ''));
 
+/// A day in any of the forms read here.
+final _anyDay = [
+  _wholeDate,
+  _monthDay,
+  _today,
+  _tomorrow,
+].map((r) => r.pattern.replaceAll(RegExp(r'\(\?<[a-z]\d?>'), '(?:')).join('|');
+
+/// The clause opens with the charge or the start and its day at once: every
+/// word up to the day is understood.
 final _chargeStart = _re(
   r'^\s*[,;.]?\s*(?:(?:and|with|the|my|ve|y|con|el|mi|und|mit|die|der)\s+){0,2}'
-  '(?:${_nextCharge.pattern}|'
-  r'(?:from|starting|as\s+of|desde|a\s+partir\s+de\p{L}*|ab)(?!\p{L})|'
-  '${_wholeDate.pattern}'
+  '(?:${_nextCharge.pattern}$_toDay(?:$_anyDay)|'
+  // Also right at the day: "next payment on the 5th".
+  '${_nextCharge.pattern}:?\\s+(?:$_anyDay)|'
+  r'(?:from|starting|as\s+of|desde|a\s+partir\s+de\p{L}*|ab)\s+'
+  r'(?:(?:on|the|el|día|dem|den)\s+){0,2}'
+  '(?:$_anyDay)|'
+  '(?:$_anyDay)'
   r"(?:['’]\p{L}+)?\s+(?:tarihin\p{L}*\s+)?itibar)",
 );
 

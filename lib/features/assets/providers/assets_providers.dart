@@ -360,7 +360,9 @@ final assetDetailProvider = FutureProvider.autoDispose
       try {
         final source = ref.watch(thingCostsProvider);
         told = await source.of(assetId);
-        if (told.isNotEmpty || records.any((r) => r.amount != null)) {
+        if (told.isNotEmpty ||
+            asset.purchaseCost != null ||
+            records.any((r) => r.amount != null)) {
           currency = await source.currency();
         }
       } on Object {

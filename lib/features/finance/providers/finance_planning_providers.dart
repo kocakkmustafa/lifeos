@@ -508,14 +508,14 @@ final budgetsProvider = FutureProvider.autoDispose<List<BudgetRow>>((
   final now = DateTime.now();
   final ym =
       '${now.year.toString().padLeft(4, '0')}-${now.month.toString().padLeft(2, '0')}';
-  final actuals = await repo.monthlyCategoryActuals(ym);
+  final actuals = foldUntoldCategories(await repo.monthlyCategoryActuals(ym));
   return budgets
       .map(
         (b) => BudgetRow(
           id: b.id,
           category: b.category,
           limit: b.monthlyLimit,
-          actual: actuals[b.category] ?? 0,
+          actual: actuals[financeCategoryKey(b.category)] ?? 0,
           currency: b.currency,
         ),
       )
@@ -554,6 +554,10 @@ class GoalView {
     this.targetDate,
   });
   final String id;
+
+  /// Told in a story, with its currency; the form of older versions stored
+  /// dollars for every goal without asking.
+  bool get currencyTold => id.startsWith('finance_goal:');
   final String name;
   final double targetAmount;
   final double currentAmount;

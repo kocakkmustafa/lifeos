@@ -271,10 +271,13 @@ class _GoalsCard extends ConsumerWidget {
     required bool last,
   }) {
     final ratio = g.targetAmount <= 0 ? 0.0 : g.currentAmount / g.targetAmount;
-    return Builder(
-      builder: (context) {
+    return Consumer(
+      builder: (context, ref, _) {
+        final profile = ref.watch(currencySymbolProvider).value ?? r'$';
         // A goal keeps the currency it was told in.
-        final symbol = CurrencyService.symbol(g.currency);
+        final symbol = g.currencyTold
+            ? CurrencyService.symbol(g.currency)
+            : profile;
         final eta = finGoalEta(g, now);
         final text = g.targetAmount - g.currentAmount <= 0
             ? s.finEtaDone

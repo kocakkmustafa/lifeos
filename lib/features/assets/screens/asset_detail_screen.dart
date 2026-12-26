@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show mergeSort;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -86,7 +87,7 @@ class AssetDetailScreen extends ConsumerWidget {
           title: s.assetsDetailRecords,
           child: Column(children: _records(context, l10n, s, detail)),
         ),
-        ..._info(context, l10n, s, asset),
+        ..._info(context, l10n, s, asset, currencySign(detail.currency)),
         const SizedBox(height: LifeTokens.space4),
         LifeChatLink(label: s.chatAsk),
       ],
@@ -245,35 +246,46 @@ class AssetDetailScreen extends ConsumerWidget {
         ),
       ];
     }
+    // Cents are shown, not rounded away.
+    String money(double amount) => lifeMoney(
+      -amount.abs(),
+      symbol: symbol,
+      fractionDigits: (amount * 100).round() % 100 == 0 ? 0 : 2,
+    );
+    final rows =
+        <({String date, String title, String subtitle, String? value})>[
+          for (final r in records)
+            (
+              date: r.date,
+              title: _recordTypeLabel(l10n, r.type),
+              subtitle: [
+                _date(context, r.date),
+                if (r.financeTxId != null) s.assetsInFinance,
+                if (r.odometerKm != null)
+                  '${lifeGrouped(r.odometerKm!.round())} km',
+              ].join(' · '),
+              value: r.amount == null ? null : money(r.amount!),
+            ),
+          for (final c in costs)
+            (
+              date: c.date,
+              title: c.note.isEmpty ? s.assetsInFinance : c.note,
+              subtitle: [
+                _date(context, c.date),
+                if (c.note.isNotEmpty) s.assetsInFinance,
+              ].join(' · '),
+              value: money(c.amount),
+            ),
+        ];
+    // Both come newest first: one list by day, the order of a day kept.
+    mergeSort(rows, compare: (a, b) => b.date.compareTo(a.date));
     return [
-      for (var i = 0; i < records.length; i++)
+      for (final (i, r) in rows.indexed)
         _DetailRow(
-          title: _recordTypeLabel(l10n, records[i].type),
-          subtitle: [
-            _date(context, records[i].date),
-            if (records[i].financeTxId != null) s.assetsInFinance,
-            if (records[i].odometerKm != null)
-              '${lifeGrouped(records[i].odometerKm!.round())} km',
-          ].join(' · '),
-          value: records[i].amount != null
-              ? lifeMoney(-records[i].amount!.abs(), symbol: symbol)
-              : null,
-          divider: i < records.length - 1 || costs.isNotEmpty,
-        ),
-      for (var i = 0; i < costs.length; i++)
-        _DetailRow(
-          title: costs[i].note.isEmpty ? s.assetsInFinance : costs[i].note,
-          subtitle: [
-            _date(context, costs[i].date),
-            if (costs[i].note.isNotEmpty) s.assetsInFinance,
-          ].join(' · '),
-          value: lifeMoney(
-            -costs[i].amount,
-            symbol: symbol,
-            // Cents are shown, not rounded away.
-            fractionDigits: (costs[i].amount * 100).round() % 100 == 0 ? 0 : 2,
-          ),
-          divider: i < costs.length - 1,
+          title: r.title,
+          subtitle: r.subtitle,
+          value: r.value,
+          divider: i < rows.length - 1,
         ),
     ];
   }
@@ -285,12 +297,16 @@ class AssetDetailScreen extends ConsumerWidget {
     AppLocalizations l10n,
     LifeStrings s,
     PhysicalAssetData asset,
+    String symbol,
   ) {
     final rows = <MapEntry<String, String>>[
       if (asset.purchaseDate != null)
         MapEntry(s.assetsKvPurchaseDate, _date(context, asset.purchaseDate!)),
       if (asset.purchaseCost != null)
-        MapEntry(s.assetsKvPurchaseCost, lifeMoney(asset.purchaseCost!)),
+        MapEntry(
+          s.assetsKvPurchaseCost,
+          lifeMoney(asset.purchaseCost!, symbol: symbol),
+        ),
       if (asset.warrantyUntil != null)
         MapEntry(s.assetsKvWarranty, _date(context, asset.warrantyUntil!)),
       if (asset.insuranceRenewal != null)

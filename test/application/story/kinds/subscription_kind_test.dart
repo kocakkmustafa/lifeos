@@ -435,9 +435,47 @@ void main() {
       'my Netflix subscription is 10 USD a month from December 26 2026 to '
           'March 1 2027',
       'my Netflix subscription is 10 USD a month from December 32 2026',
+      'my Netflix subscription is 10 USD a month, next payment for my car '
+          'loan today',
+      'my Netflix subscription is 10 USD a month, next payment 5 USD today',
+      'my Netflix subscription is 10 USD a month, starting my course on the '
+          '5th',
+      'my Netflix subscription is 10 USD a month and from January 5 2027 I '
+          'work in Berlin',
+      'my Netflix subscription is 10 USD a month from January 5 2027 I work '
+          'in Berlin',
+      "Netflix aboneliğim aylık 229 TL ve 5 Ocak 2027'den itibaren izindeyim",
+      'my Netflix subscription renews monthly for 10 USD until March 1 2027',
+      'my Netflix subscription is 10 USD a month on the 5th from January 10 '
+          '2027',
+      'my Netflix subscription is 10 USD a month, first payment made today',
+      'Netflix aboneliğim aylık 229 TL, ilk ödeme bugün yapıldı',
     ]) {
       test('not the day of its charge, or not sure: $t', () {
-        expect(one(t, profile: 'USD').nextDate, isNull);
+        final p = one(t, profile: 'USD');
+        expect(p.nextDate, isNull);
+        expect(p.moreParts, isEmpty, reason: 'the words are not lost');
+      });
+    }
+
+    for (final (t, day) in [
+      ('my Netflix subscription renews on December 26 2026', '2026-12-26'),
+      (
+        'my Netflix subscription renews for 10 USD a month on January 5 2027',
+        '2027-01-05',
+      ),
+      ("Netflix aboneliğim 26 Aralık 2026'da yenilenecek", '2026-12-26'),
+      (
+        'from January 5 2027 my Netflix subscription is 10 USD a month',
+        '2027-01-05',
+      ),
+      (
+        'my Netflix subscription is 10 USD from January 5 2027 every month',
+        '2027-01-05',
+      ),
+    ]) {
+      test('the renewal or the start itself: $t', () {
+        expect(one(t, profile: 'USD').nextDate, day);
       });
     }
 

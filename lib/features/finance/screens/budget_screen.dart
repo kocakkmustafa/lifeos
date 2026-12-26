@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:lifeos/domain/finance/finance_category.dart';
 import 'package:lifeos/features/finance/data/finance_prefs_store.dart';
 import 'package:lifeos/features/finance/domain/services/budget_engine.dart';
 import 'package:lifeos/features/finance/domain/services/currency_service.dart';
@@ -243,9 +244,11 @@ class BudgetCategoryDetailScreen extends ConsumerWidget {
     final month = financeMonthStart(now);
     final sum = ref.watch(financeMonthSummaryProvider(month)).value;
     final txs = ref.watch(financeMonthTransactionsProvider(month)).value;
+    final category = financeCategoryKey(row.category);
     final mine = [
       for (final t in txs ?? const [])
-        if (t.type == 'expense' && t.category == row.category) t,
+        if (t.type == 'expense' && financeCategoryKey(t.category) == category)
+          t,
     ];
     final weeks = ((now.day - 1) ~/ 7) + 1;
     final byWeek = List<double>.filled(weeks, 0);
@@ -264,7 +267,9 @@ class BudgetCategoryDetailScreen extends ConsumerWidget {
     }
     final top = merchants.entries.toList()
       ..sort((a, b) => b.value.$2.compareTo(a.value.$2));
-    final prevSame = sum?.prevSameDayByCategory[row.category];
+    final prevSame = sum == null
+        ? null
+        : foldUntoldCategories(sum.prevSameDayByCategory)[category];
     final over = row.actual > row.limit;
     return LifeScreenScaffold(
       title: finCategory(context, row.category),

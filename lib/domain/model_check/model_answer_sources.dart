@@ -359,12 +359,13 @@ _check(String text, List<ModelRow> rows, _Ctx ctx) {
         // currency than the profile's, named by the model or marked anywhere
         // in the text, cannot be saved as the profile's.
         final cur = row.currency?.toUpperCase();
+        // A record with its own currency keeps it when its amount is changed.
+        final kept = row.ownCurrency ? cur ?? ctx.profile : ctx.profile;
         final marks = {
           for (final i in segments.indexed)
-            _currencyMark(segments, i.$1, profile: ctx.profile),
+            _currencyMark(segments, i.$1, profile: kept),
         }..remove(null);
-        if ((cur != null && cur != ctx.profile) ||
-            marks.any((x) => x != ctx.profile)) {
+        if ((cur != null && cur != kept) || marks.any((x) => x != kept)) {
           gap(SourceField.currency, 'currency', blocked: true);
         }
       } else if (row.money) {
