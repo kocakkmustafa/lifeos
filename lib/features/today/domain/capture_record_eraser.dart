@@ -28,7 +28,18 @@ import 'package:lifeos/features/today/data/models/daily_entry.dart';
 import 'package:lifeos/features/today/domain/capture_finance_once.dart'
     show captureWaterSources;
 
-enum EraseKind { water, sleep, expense, income, mood, lab }
+enum EraseKind {
+  water,
+  sleep,
+  expense,
+  income,
+  mood,
+  lab,
+
+  /// Another entry of the day (steps, stress, …), only by its id: it has no
+  /// day cell and no money.
+  entry,
+}
 
 /// Silinecek kaydın yazılırken bilinen değerleri.
 class CaptureRecordSpec {
@@ -40,6 +51,7 @@ class CaptureRecordSpec {
     this.candidateId,
     this.ownerRef = '',
     this.labId,
+    this.entryId,
   });
 
   final EraseKind kind;
@@ -59,6 +71,11 @@ class CaptureRecordSpec {
 
   /// Tahlil kutusu satır kimliği.
   final String? labId;
+
+  /// L2-093: the id of the entry itself, when the caller knows it (a found
+  /// record). Then exactly this entry is erased, whatever its source, and
+  /// never another one of the same value.
+  final String? entryId;
 }
 
 enum CaptureEraseOutcome {
@@ -303,7 +320,12 @@ class CaptureRecordEraser {
     String tracker,
     double value,
   ) async {
+    final id = spec.entryId;
     for (final e in await _s.healthEntries(_d(spec.day))) {
+      if (id != null) {
+        if (e.id == id) return e;
+        continue;
+      }
       if (e.trackerType == tracker &&
           e.source == 'quick_capture' &&
           _eq(e.value, value)) {
@@ -323,6 +345,12 @@ class CaptureRecordEraser {
     String type, [
     Set<String> held = const {},
   ]) async {
+    if (spec.entryId case final String id) {
+      return (
+        entry: await _financeById(id, _d(spec.day), type),
+        ambiguous: false,
+      );
+    }
     final a = spec.amount;
     if (a == null) return (entry: null, ambiguous: false);
     final hits = <DailyFinanceEntry>[];
@@ -345,6 +373,25 @@ class CaptureRecordEraser {
     return hits.length == 1
         ? (entry: hits.single, ambiguous: false)
         : (entry: null, ambiguous: true);
+  }
+
+  /// The entry [id] itself. An expense only while its journal row stands (it
+  /// counts in the day's spending cell; the row goes with the entry, so a
+  /// second erasure subtracts nothing). A movement without a day entry (an
+  /// earlier version, another device) is known by its amount.
+  Future<DailyFinanceEntry?> _financeById(
+    String id,
+    DateTime day,
+    String type,
+  ) async {
+    if (type == 'expense' && !await _s.journalHas(id)) return null;
+    for (final e in await _s.financeEntries(day)) {
+      if (e.id == id) return e;
+    }
+    final amount = await _s.financeAmount(id);
+    return amount == null
+        ? null
+        : DailyFinanceEntry(id: id, date: day, type: type, amount: amount);
   }
 
   static const _qc = 'quick_capture';
@@ -455,6 +502,8 @@ class CaptureRecordEraser {
             (await _quickEntries(day, TrackerTypes.sleepTstMin)).isEmpty) {
           out.add('brain');
         }
+      case EraseKind.entry:
+        if (await _health(spec, '', a) != null) out.add('hive');
       case EraseKind.expense:
       case EraseKind.income:
         final f = (await _finance(
@@ -538,6 +587,7 @@ class CaptureRecordEraser {
           x.kind != spec.kind.name ||
           x.day != day ||
           x.candidateId != cand ||
+          (spec.entryId != null && x.entryId != spec.entryId) ||
           (spec.kind == EraseKind.lab && x.entryId != spec.labId)) {
         continue;
       }
@@ -617,6 +667,7 @@ class CaptureRecordEraser {
     if (id == null &&
         (kind == EraseKind.expense ||
             kind == EraseKind.income ||
+            kind == EraseKind.entry ||
             kind == EraseKind.lab)) {
       throw const _CannotComplete();
     }
@@ -654,6 +705,7 @@ class CaptureRecordEraser {
         switch (kind) {
           case EraseKind.water:
           case EraseKind.sleep:
+          case EraseKind.entry:
             await primary((id) => _s.deleteHealthEntry(id, day));
           case EraseKind.expense:
             await primary((id) => _s.deleteFinanceEntry(id, day));
@@ -866,6 +918,12 @@ class CaptureRecordEraser {
         if (r == _Sel.none && cand != null) await begin();
         await _recomputeSleep(day);
         await t.step(2);
+        found = r == _Sel.deleted;
+      case EraseKind.entry:
+        // Without an id nothing is chosen by value here.
+        if (spec.entryId == null) return CaptureEraseOutcome.notFound;
+        final r = await eraseHealth('', a);
+        if (r == _Sel.blocked) return CaptureEraseOutcome.blocked;
         found = r == _Sel.deleted;
       case EraseKind.expense:
         // Kayıt yoksa katkıya dokunulmaz (tutar eşleşmesiyle katkı silinmez;
