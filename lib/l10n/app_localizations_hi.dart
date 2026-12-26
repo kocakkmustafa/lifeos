@@ -18748,6 +18748,14 @@ class AppLocalizationsHi extends AppLocalizations {
       'यह फ़ोन अभी फ़ोटो से टेक्स्ट नहीं पढ़ सकता। आप टेक्स्ट टाइप कर सकते हैं।';
 
   @override
+  String get imageTextLatinOnly =>
+      'इस फ़ोन पर केवल लैटिन अक्षर (A, B, C) पढ़े जाते हैं। दूसरी लिपियाँ पहचानी नहीं जातीं।';
+
+  @override
+  String get imageTextOtherLetters =>
+      'इस फ़ोन पर फ़ोटो से केवल लैटिन अक्षर (A, B, C) पढ़े जा सकते हैं, आपकी भाषा के अक्षर नहीं। आप टेक्स्ट टाइप कर सकते हैं।';
+
+  @override
   String get imageTextFromGallery => 'फ़ोटो चुनें';
 
   @override

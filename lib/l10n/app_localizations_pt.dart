@@ -18835,6 +18835,14 @@ class AppLocalizationsPt extends AppLocalizations {
       'Este celular ainda não consegue ler o texto de uma foto. Você pode digitar o texto.';
 
   @override
+  String get imageTextLatinOnly =>
+      'Neste celular, só letras latinas (A, B, C) são lidas. Outras escritas não são reconhecidas.';
+
+  @override
+  String get imageTextOtherLetters =>
+      'Neste celular, só é possível ler letras latinas (A, B, C) de uma foto, não as letras do seu idioma. Você pode digitar o texto.';
+
+  @override
   String get imageTextFromGallery => 'Escolher uma foto';
 
   @override
@@ -39099,6 +39107,14 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get imageTextUnavailable =>
       'Este celular ainda não consegue ler o texto de uma foto. Você pode digitar o texto.';
+
+  @override
+  String get imageTextLatinOnly =>
+      'Neste celular, só letras latinas (A, B, C) são lidas. Outras escritas não são reconhecidas.';
+
+  @override
+  String get imageTextOtherLetters =>
+      'Neste celular, só é possível ler letras latinas (A, B, C) de uma foto, não as letras do seu idioma. Você pode digitar o texto.';
 
   @override
   String get imageTextFromGallery => 'Escolher uma foto';

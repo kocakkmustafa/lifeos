@@ -7462,6 +7462,8 @@
   "imageTextTitle": "Texto de uma foto",
   "imageTextIntro": "A foto é lida neste celular. Ela não é enviada para lugar nenhum e é apagada quando você sai desta tela. Nada é salvo até você mesmo enviar o texto.",
   "imageTextUnavailable": "Este celular ainda não consegue ler o texto de uma foto. Você pode digitar o texto.",
+  "imageTextLatinOnly": "Neste celular, só letras latinas (A, B, C) são lidas. Outras escritas não são reconhecidas.",
+  "imageTextOtherLetters": "Neste celular, só é possível ler letras latinas (A, B, C) de uma foto, não as letras do seu idioma. Você pode digitar o texto.",
   "imageTextFromGallery": "Escolher uma foto",
   "imageTextFromCamera": "Tirar uma foto",
   "imageTextCropHint": "Arraste sobre a foto para ler só uma parte.",

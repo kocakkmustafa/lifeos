@@ -7330,6 +7330,8 @@
   "imageTextTitle": "Fotoğraftaki metin",
   "imageTextIntro": "Fotoğraf bu telefonda okunur. Hiçbir yere gönderilmez ve bu ekrandan çıkınca silinir. Metni kendin gönderene kadar hiçbir şey kaydedilmez.",
   "imageTextUnavailable": "Bu telefon fotoğraftaki metni henüz okuyamıyor. Metni yazarak girebilirsin.",
+  "imageTextLatinOnly": "Bu telefonda yalnız Latin harfleri (A, B, C) okunur. Başka yazılar tanınmaz.",
+  "imageTextOtherLetters": "Bu telefonda fotoğraftan yalnız Latin harfleri (A, B, C) okunabiliyor, dilinin harfleri okunamıyor. Metni yazarak girebilirsin.",
   "imageTextFromGallery": "Fotoğraf seç",
   "imageTextFromCamera": "Fotoğraf çek",
   "imageTextCropHint": "Yalnız bir bölümü okumak için fotoğrafın üzerinde sürükle.",

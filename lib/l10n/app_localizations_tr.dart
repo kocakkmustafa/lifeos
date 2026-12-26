@@ -18647,6 +18647,14 @@ class AppLocalizationsTr extends AppLocalizations {
       'Bu telefon fotoğraftaki metni henüz okuyamıyor. Metni yazarak girebilirsin.';
 
   @override
+  String get imageTextLatinOnly =>
+      'Bu telefonda yalnız Latin harfleri (A, B, C) okunur. Başka yazılar tanınmaz.';
+
+  @override
+  String get imageTextOtherLetters =>
+      'Bu telefonda fotoğraftan yalnız Latin harfleri (A, B, C) okunabiliyor, dilinin harfleri okunamıyor. Metni yazarak girebilirsin.';
+
+  @override
   String get imageTextFromGallery => 'Fotoğraf seç';
 
   @override

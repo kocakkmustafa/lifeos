@@ -18869,6 +18869,14 @@ class AppLocalizationsEs extends AppLocalizations {
       'Este teléfono todavía no puede leer el texto de una foto. Puedes escribir el texto.';
 
   @override
+  String get imageTextLatinOnly =>
+      'En este teléfono solo se leen letras latinas (A, B, C). Otras escrituras no se reconocen.';
+
+  @override
+  String get imageTextOtherLetters =>
+      'En este teléfono solo se pueden leer letras latinas (A, B, C) de una foto, no las letras de tu idioma. Puedes escribir el texto.';
+
+  @override
   String get imageTextFromGallery => 'Elegir una foto';
 
   @override
@@ -39173,6 +39181,14 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   @override
   String get imageTextUnavailable =>
       'Este teléfono todavía no puede leer el texto de una foto. Puedes escribir el texto.';
+
+  @override
+  String get imageTextLatinOnly =>
+      'En este teléfono solo se leen letras latinas (A, B, C). Otras escrituras no se reconocen.';
+
+  @override
+  String get imageTextOtherLetters =>
+      'En este teléfono solo se pueden leer letras latinas (A, B, C) de una foto, no las letras de tu idioma. Puedes escribir el texto.';
 
   @override
   String get imageTextFromGallery => 'Elegir una foto';
