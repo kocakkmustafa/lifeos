@@ -964,7 +964,7 @@ class SyncService {
       decide: (local) {
         lost = null;
         if (local == null) {
-          return _deletedHere(id, remoteUpdated, remoteDeviceId, remote)
+          return isDeletedHere(id, remoteUpdated, remoteDeviceId, remote)
               ? null
               : remote;
         }
@@ -1026,7 +1026,7 @@ class SyncService {
       decide: (raw) {
         lost = null;
         if (raw == null) {
-          return _deletedHere(remote.id, remoteUpdated, remoteDeviceId, pulled)
+          return isDeletedHere(remote.id, remoteUpdated, remoteDeviceId, pulled)
               ? null
               : pulled;
         }
@@ -1152,7 +1152,7 @@ class SyncService {
       payload: SyncRecordFormat.wireOf('plan', remoteMap),
     );
     int against(Map<String, dynamic>? local, String timestampKey) =>
-        _orderAgainst(remoteVersion, local, timestampKey);
+        orderAgainst(remoteVersion, local, timestampKey);
     final id = record.meta.id;
     ConflictAudit? lost;
     await TrackerSyncGateWriter.apply(
@@ -1219,7 +1219,7 @@ class SyncService {
       payload: tombstone,
     );
     bool wins(Map<String, dynamic>? local, String timestampKey) =>
-        _orderAgainst(remoteVersion, local, timestampKey) > 0;
+        orderAgainst(remoteVersion, local, timestampKey) > 0;
     final id = record.meta.id;
     final box = tombstonedBoxOf(tombstone['entityType'] as String);
     ConflictAudit? lost;
@@ -1231,7 +1231,7 @@ class SyncService {
         final deletes =
             wins(local, 'updatedAtEpochMs') &&
             // The same deletion again still removes a row it is later than.
-            _orderAgainst(
+            orderAgainst(
                   remoteVersion,
                   HiveService.readTombstone(id),
                   'deletedAtEpochMs',
@@ -1250,49 +1250,6 @@ class SyncService {
         }
       },
     );
-  }
-
-  /// This device holds a deletion of [id] that is not older than the version
-  /// of the server: the record does not come back before the deletion is sent.
-  static bool _deletedHere(
-    String id,
-    int remoteUpdated,
-    String remoteDeviceId,
-    Map<String, dynamic> remote,
-  ) {
-    final mark = HiveService.readTombstone(id);
-    if (mark == null) return false;
-    return _orderAgainst(
-          EncryptedSyncVersion(
-            updatedAt: DateTime.fromMillisecondsSinceEpoch(
-              remoteUpdated,
-              isUtc: true,
-            ),
-            deviceId: remoteDeviceId,
-            payload: remote,
-          ),
-          mark,
-          'deletedAtEpochMs',
-        ) <=
-        0;
-  }
-
-  /// Artı: [remote] yerel satırı yener (satır yoksa da); 0: aynı sürüm.
-  static int _orderAgainst(
-    EncryptedSyncVersion remote,
-    Map<String, dynamic>? local,
-    String timestampKey,
-  ) {
-    if (local == null) return 1;
-    // A damaged row has no time of its own: any version of the server wins.
-    final stamp = local[timestampKey];
-    final at = stamp is int ? stamp : 0;
-    final current = EncryptedSyncVersion(
-      updatedAt: DateTime.fromMillisecondsSinceEpoch(at, isUtc: true),
-      deviceId: local['deviceId'] as String? ?? '',
-      payload: local,
-    );
-    return compareEncryptedSyncVersions(remote, current);
   }
 
   /// Diriltme korumasının kalıcı "tutulan kayıt" listesi (kimlik → tutulduğu
