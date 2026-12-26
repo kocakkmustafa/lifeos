@@ -953,7 +953,11 @@ Future<UndoResult> undoPlanned(
       );
     }
     try {
-      steps = await UndoVersions.restamp?.call(steps, nowMs) ?? steps;
+      if (UndoVersions.restamp case final restamp?) {
+        final stamped = await restamp(steps, nowMs);
+        if (stamped == null) return const UndoResult(UndoStatus.interfered);
+        steps = stamped;
+      }
     } on Object {
       return const UndoResult(UndoStatus.failed);
     }

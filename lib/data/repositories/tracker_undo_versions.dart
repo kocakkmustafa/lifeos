@@ -4,6 +4,7 @@
 library;
 
 import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/sync/sync_conflicts.dart';
 import 'package:lifeos/data/repositories/tracker_hive_executor.dart';
 import 'package:lifeos/domain/write_gate/undo_versions.dart';
 import 'package:lifeos/domain/write_gate/write_types.dart';
@@ -41,7 +42,9 @@ abstract final class TrackerUndoVersions {
         : (parts[0], parts[1], parts.skip(2).join('/'));
   }
 
-  static Future<List<WriteStep>> restamp(
+  /// Null: the undo would take a tracker away from under entries or plans that
+  /// were written since.
+  static Future<List<WriteStep>?> restamp(
     List<WriteStep> steps,
     int nowMs,
   ) async {
@@ -90,6 +93,11 @@ abstract final class TrackerUndoVersions {
         if (before is int && before >= at) at = before + 1;
       }
       if (s.op == WriteOp.delete) {
+        if (box == 'trackers' &&
+            (HiveService.currentScope() != scope ||
+                SyncConflicts.hasRecordsUnder(id))) {
+          return null;
+        }
         // Without a mark the version that was sent would come back.
         if (ownMark) {
           add(mark == null ? WriteOp.create : WriteOp.update, markTarget, {

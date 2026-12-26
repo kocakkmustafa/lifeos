@@ -55,13 +55,17 @@ void _bindTrackers(StoryBindingHarness h) {
 /// The trackers the screens list.
 Future<String?> _trackers(StoryBindingHarness h, String o) async => _text([
   for (final t in HiveService.readTrackers())
-    if (t['isArchived'] != true) '$t',
+    if (t['isArchived'] != true) '${_content(t)}',
 ]);
+
+/// Without what says which version it is: an undo is a new version (L2-132).
+Map<String, dynamic> _content(Map<String, dynamic> row) =>
+    {...row}..removeWhere((k, _) => k == 'updatedAtEpochMs' || k == 'deviceId');
 
 /// The plans the screens list, and any deletion mark left on one.
 Future<String?> _plans(StoryBindingHarness h, String o) async => _text([
   for (final p in HiveService.readTrackerPlans())
-    '$p ${HiveService.readTombstoneInScope(HiveService.currentScope(), '${p['id']}')}',
+    '${_content(p)} ${HiveService.readTombstoneInScope(HiveService.currentScope(), '${p['id']}')}',
 ]);
 
 Future<String?> _goals(StoryBindingHarness h, String o) async => _text([
@@ -365,13 +369,7 @@ void main() {
         greaterThan(mark['deletedAtEpochMs'] as int),
       );
       expect(back['deviceId'], 'fixture-device');
-      expect(
-        {
-          ...back,
-          for (final k in ['updatedAtEpochMs', 'deviceId']) k: stored[k],
-        },
-        {...stored, 'deviceId': stored['deviceId']},
-      );
+      expect(_content(back), _content(stored));
     });
 
     test('a plan like another one is refused', () async {

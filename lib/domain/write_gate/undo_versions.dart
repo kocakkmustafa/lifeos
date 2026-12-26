@@ -11,8 +11,9 @@ import 'package:lifeos/domain/write_gate/write_types.dart';
 
 abstract final class UndoVersions {
   /// The steps of an undo with a new version instead of the old one, and with
-  /// the deletion mark that has to come or go with them.
-  static Future<List<WriteStep>> Function(List<WriteStep> steps, int nowMs)?
+  /// the deletion mark that has to come or go with them. Null: something was
+  /// written since that hangs on the record, so nothing is undone.
+  static Future<List<WriteStep>?> Function(List<WriteStep> steps, int nowMs)?
   restamp;
 
   /// The fields of a target that say which version it is and what was sent of

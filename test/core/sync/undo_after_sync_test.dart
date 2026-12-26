@@ -186,6 +186,25 @@ void main() {
         await everywhere(null);
       });
 
+      if (kind == 'tracker') {
+        test('created, then something was written under it: the undo is '
+            'refused', () async {
+          await HiveService.writeTrackerEntry(
+            _e,
+            syncEntry(_e, at: now, device: 'phone-a', tracker: _t, note: 'x'),
+          );
+          final r = await undoPlanned(
+            ex,
+            'j-new',
+            ownerRef: _owner(),
+            nowMs: now,
+          );
+          expect(r.status, UndoStatus.interfered);
+          expect(stored()![title], 'First');
+          expect(HiveService.readTombstone(id), isNull);
+        });
+      }
+
       test(
         'two edits are undone one after the other, sent in between',
         () async {

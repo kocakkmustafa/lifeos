@@ -54,21 +54,21 @@ final class ConflictAuditLog {
     final scope = audit['scope'];
     final added = _versions(audit);
     final kept = _entries();
+    var at = now;
+    for (final (_, a) in kept) {
+      if (a[keptAt] case final int before when before >= at) at = before + 1;
+    }
     for (final (key, a) in kept) {
       if (a['entityId'] == audit['entityId'] &&
           a['scope'] == scope &&
           _versions(a).containsAll(added)) {
         // Now somebody should look at them after all.
         if (audit['needsReview'] == true && a['needsReview'] != true) {
-          await _box.put(key, {...a, 'needsReview': true, keptAt: now});
+          await _box.put(key, {...a, 'needsReview': true, keptAt: at});
           await _box.flush();
         }
         return false;
       }
-    }
-    var at = now;
-    for (final (_, a) in kept) {
-      if (a[keptAt] case final int before when before >= at) at = before + 1;
     }
     final row = {...audit, keptAt: at};
     // First the new one, then the room: a stop in between loses nothing.

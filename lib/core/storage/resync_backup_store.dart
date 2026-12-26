@@ -40,6 +40,20 @@ class ResyncBackupStore {
     return HiveService.readScopedMeta()[legacyMetaKey];
   }
 
+  /// The id of a new run: the clock, but always after the runs that are kept.
+  /// The oldest ids are dropped, and a clock that was ahead must not make the
+  /// newest backup the oldest one (L2-132).
+  static String nextRunId() {
+    var id = DateTime.now().millisecondsSinceEpoch;
+    if (read() case final Map<dynamic, dynamic> runs) {
+      for (final key in runs.keys) {
+        final kept = int.tryParse('$key');
+        if (kept != null && kept >= id) id = kept + 1;
+      }
+    }
+    return '$id'.padLeft(16, '0');
+  }
+
   /// [update] ile geçerli kapsamın bütün yedeğini değiştirir.
   static Future<void> write(Map<String, dynamic> runs) => update((_) => runs);
 

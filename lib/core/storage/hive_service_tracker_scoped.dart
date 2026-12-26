@@ -206,3 +206,14 @@ List<Map<String, dynamic>> readFinanceDayRowsOf(String ownerRef) {
       if (FinanceOwnerEnvelope.owns(v, ownerRef)) Map<String, dynamic>.from(v),
   ];
 }
+
+/// L2-132: which of the restored rows the server had is not known; until a sync
+/// is complete, one that loses counts as an edit that was not sent
+/// (`SyncConflicts.restoredMark`). Then the restore is over.
+Future<void> _endRestore(Box<Map> intents, String scope) async {
+  await HiveService.updateScopedMeta({
+    'syncSentVersions': <String, int>{'': 0},
+  });
+  await intents.delete(scope);
+  await intents.flush();
+}
