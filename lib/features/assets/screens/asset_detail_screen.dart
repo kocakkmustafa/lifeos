@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show mergeSort;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -6,6 +7,7 @@ import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/domain/compute/asset_reminders.dart';
 import 'package:lifeos/features/assets/providers/assets_providers.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/shared/design/currency_sign.dart';
 import 'package:lifeos/shared/design/life_format.dart';
 import 'package:lifeos/shared/design/life_kit.dart';
 import 'package:lifeos/shared/design/life_strings.dart';
@@ -85,7 +87,7 @@ class AssetDetailScreen extends ConsumerWidget {
           title: s.assetsDetailRecords,
           child: Column(children: _records(context, l10n, s, detail)),
         ),
-        ..._info(context, l10n, s, asset),
+        ..._info(context, l10n, s, asset, _savedSign(detail.currency)),
         const SizedBox(height: LifeTokens.space4),
         LifeChatLink(label: s.chatAsk),
       ],
@@ -229,8 +231,11 @@ class AssetDetailScreen extends ConsumerWidget {
     LifeStrings s,
     AssetDetailView detail,
   ) {
-    final records = detail.records;
-    if (records.isEmpty) {
+    final records = detail.records, costs = detail.costs;
+    final symbol = _savedSign(detail.currency);
+    // A told cost is kept in dollars when no currency was chosen.
+    final told = currencySign(detail.currency ?? 'USD');
+    if (records.isEmpty && costs.isEmpty) {
       return [
         Align(
           alignment: AlignmentDirectional.centerStart,
@@ -243,20 +248,40 @@ class AssetDetailScreen extends ConsumerWidget {
         ),
       ];
     }
+    final rows =
+        <({String date, String title, String subtitle, String? value})>[
+          for (final r in records)
+            (
+              date: r.date,
+              title: _recordTypeLabel(l10n, r.type),
+              subtitle: [
+                _date(context, r.date),
+                if (r.financeTxId != null) s.assetsInFinance,
+                if (r.odometerKm != null)
+                  '${lifeGrouped(r.odometerKm!.round())} km',
+              ].join(' · '),
+              value: r.amount == null ? null : _money(-r.amount!.abs(), symbol),
+            ),
+          for (final c in costs)
+            (
+              date: c.date,
+              title: c.note.isEmpty ? s.assetsInFinance : c.note,
+              subtitle: [
+                _date(context, c.date),
+                if (c.note.isNotEmpty) s.assetsInFinance,
+              ].join(' · '),
+              value: _money(-c.amount, told),
+            ),
+        ];
+    // Both come newest first: one list by day, the order of a day kept.
+    mergeSort(rows, compare: (a, b) => b.date.compareTo(a.date));
     return [
-      for (var i = 0; i < records.length; i++)
+      for (final (i, r) in rows.indexed)
         _DetailRow(
-          title: _recordTypeLabel(l10n, records[i].type),
-          subtitle: [
-            _date(context, records[i].date),
-            if (records[i].financeTxId != null) s.assetsInFinance,
-            if (records[i].odometerKm != null)
-              '${lifeGrouped(records[i].odometerKm!.round())} km',
-          ].join(' · '),
-          value: records[i].amount != null
-              ? lifeMoney(-records[i].amount!.abs())
-              : null,
-          divider: i < records.length - 1,
+          title: r.title,
+          subtitle: r.subtitle,
+          value: r.value,
+          divider: i < rows.length - 1,
         ),
     ];
   }
@@ -268,12 +293,13 @@ class AssetDetailScreen extends ConsumerWidget {
     AppLocalizations l10n,
     LifeStrings s,
     PhysicalAssetData asset,
+    String symbol,
   ) {
     final rows = <MapEntry<String, String>>[
       if (asset.purchaseDate != null)
         MapEntry(s.assetsKvPurchaseDate, _date(context, asset.purchaseDate!)),
       if (asset.purchaseCost != null)
-        MapEntry(s.assetsKvPurchaseCost, lifeMoney(asset.purchaseCost!)),
+        MapEntry(s.assetsKvPurchaseCost, _money(asset.purchaseCost!, symbol)),
       if (asset.warrantyUntil != null)
         MapEntry(s.assetsKvWarranty, _date(context, asset.warrantyUntil!)),
       if (asset.insuranceRenewal != null)
@@ -395,3 +421,14 @@ class _DetailRow extends StatelessWidget {
     );
   }
 }
+
+/// The sign of amounts saved without a currency: the one chosen since, else
+/// the one they were always shown with.
+String _savedSign(String? chosen) => currencySign(chosen ?? 'TRY');
+
+/// Cents are shown, not rounded away.
+String _money(double amount, String symbol) => lifeMoney(
+  amount,
+  symbol: symbol,
+  fractionDigits: (amount * 100).round() % 100 == 0 ? 0 : 2,
+);

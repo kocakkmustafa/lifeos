@@ -9,6 +9,7 @@ import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/features/finance/domain/finance_entry_service.dart';
 import 'package:lifeos/features/finance/domain/manual_finance_intent.dart';
+import 'package:lifeos/features/finance/finance_a_parts.dart' show finCategory;
 import 'package:lifeos/features/finance/finance_display.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/features/today/presentation/widgets/health_front_page.dart'
@@ -143,7 +144,7 @@ class _FinanceQuickEntryScreenState
                     subtitle: [
                       _typeLabel(items[i].entry.type, s),
                       if (items[i].entry.category != null)
-                        items[i].entry.category!,
+                        finCategory(context, items[i].entry.category!),
                     ].join(' · '),
                     divider: i < items.length - 1,
                     trailing: TextButton(

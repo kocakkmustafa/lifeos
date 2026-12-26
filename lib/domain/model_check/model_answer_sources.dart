@@ -75,6 +75,7 @@ class ModelRow {
     this.typeKey = 'type',
     this.money = false,
     this.currency,
+    this.ownCurrency = false,
     this.people = const {},
     this.names = const {},
     this.times = const {},
@@ -97,6 +98,10 @@ class ModelRow {
 
   /// Currency the model gave (ISO code), null = the profile currency.
   final String? currency;
+
+  /// The record keeps its own currency (a savings goal), as the words name
+  /// it. False: the store keeps the profile currency only.
+  final bool ownCurrency;
 
   /// data key -> person named by the model.
   final Map<String, String> people;
@@ -353,16 +358,28 @@ _check(String text, List<ModelRow> rows, _Ctx ctx) {
         // currency than the profile's, named by the model or marked anywhere
         // in the text, cannot be saved as the profile's.
         final cur = row.currency?.toUpperCase();
+        // A record with its own currency keeps it when its amount is changed.
+        final kept = row.ownCurrency ? cur ?? ctx.profile : ctx.profile;
+        final places = row.ownCurrency
+            ? [..._sentences(text), ...text.split(',')]
+            : segments;
         final marks = {
-          for (final i in segments.indexed)
-            _currencyMark(segments, i.$1, profile: ctx.profile),
+          for (final i in places.indexed)
+            _currencyMark(places, i.$1, profile: kept),
         }..remove(null);
-        if ((cur != null && cur != ctx.profile) ||
-            marks.any((x) => x != ctx.profile)) {
+        // Another sentence may name another currency beside its own.
+        if (row.ownCurrency && marks.contains(kept)) marks.clear();
+        if ((cur != null && cur != kept) || marks.any((x) => x != kept)) {
           gap(SourceField.currency, 'currency', blocked: true);
         }
       } else if (row.money) {
-        final c = _currencyGap(segments, m.segment, row.currency, ctx.profile);
+        final c = _currencyGap(
+          segments,
+          m.segment,
+          row.currency,
+          ctx.profile,
+          own: row.ownCurrency ? v.value : null,
+        );
         if (c) {
           gap(SourceField.currency, 'currency', blocked: true);
         } else if (row.currency == null &&
@@ -1321,12 +1338,31 @@ final _ownMarks = RegExp(
   unicode: true,
 );
 
+List<String> _sentences(String s) => s.split(RegExp(r'[.!?;](?=\s|$)|\n'));
+
+/// [own]: the amount of a record that keeps its own currency.
 bool _currencyGap(
   List<String> segments,
   int? segment,
   String? modelCurrency,
-  String? profile,
-) {
+  String? profile, {
+  double? own,
+}) {
+  if (own != null && modelCurrency != null) {
+    // Its own currency: "\$" fits every dollar the person chose.
+    final mark = _currencyMark(segments, segment, profile: modelCurrency);
+    final code = modelCurrency.toUpperCase();
+    if (mark == '?') {
+      // Two sentences with two currencies: the one the amount [own] stands in.
+      final at = _sentences(segments[segment!]);
+      final told = at.indexed.where(
+        (s) => _numbers(s.$2, 0).any((n) => n.readings.contains(own)),
+      );
+      return told.isEmpty ||
+          told.any((s) => _currencyMark(at, s.$1, profile: code) != code);
+    }
+    if (mark != null) return mark != code;
+  }
   final mark = _currencyMark(segments, segment, profile: profile);
   final saved = (modelCurrency ?? profile)?.toUpperCase();
   if (mark == null) {
