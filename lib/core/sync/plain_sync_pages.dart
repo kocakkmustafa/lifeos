@@ -37,3 +37,14 @@ Stream<Map<String, dynamic>> plainSyncPages(
   }
   throw StateError('Sync page budget exhausted before completion');
 }
+
+/// The ids of all rows of [userId] in the plain tables of records.
+Future<Set<String>> plainSyncIds(
+  SupabaseClient client,
+  String userId,
+  void Function() checkCurrent,
+) async => {
+  for (final table in const ['trackers', 'tracker_entries'])
+    await for (final row in plainSyncPages(client, table, userId, checkCurrent))
+      row['id'] as String,
+};

@@ -77,9 +77,7 @@ class SyncEnvelope {
   static const int _macLengthBytes = 16;
 
   /// SHA-256 of the canonical (key-sorted) JSON encoding of [payload].
-  /// Deterministic regardless of the map's construction order — the P0-02
-  /// client backfill uses this to verify an encrypt→decrypt round-trip
-  /// without ever persisting plaintext anywhere.
+  /// Deterministic regardless of the map's construction order.
   static String hashPayload(Map<String, dynamic> payload) {
     return pkg_crypto.sha256.convert(_canonicalBytes(payload)).toString();
   }

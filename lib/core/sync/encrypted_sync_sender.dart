@@ -196,12 +196,17 @@ final class ResurrectionHold {
   ResurrectionHold({
     required this.held,
     required this.remoteIds,
+    required this.plainIds,
     required this.guardActive,
     required this.cutoffEpochMs,
   });
 
   final Map<String, int> held;
   final Set<String> remoteIds;
+
+  /// Records the server still has in a plain table: not converted yet, so
+  /// their absence among the encrypted ones is no deletion (L2-133).
+  final Set<String> plainIds;
   final bool guardActive;
   final int cutoffEpochMs;
 
@@ -212,7 +217,7 @@ final class ResurrectionHold {
   /// record is known not to be sent yet, so its absence says nothing.
   bool holds(SyncSendRecord record, {required bool waiting}) {
     final id = record.id;
-    if (remoteIds.contains(id)) {
+    if (remoteIds.contains(id) || plainIds.contains(id)) {
       held.remove(id);
       return false;
     }

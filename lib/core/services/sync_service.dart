@@ -377,15 +377,19 @@ class SyncService {
 
       // 3) Plan: sunucuda olmayan tutulanlar kalkar; tombstone'lu güncellemeler
       // atılır; kalanlar normal gönderim kuyruğunda kalır.
+      final onServer = {
+        ...observed.remoteEncryptedIds,
+        ...await plainSyncIds(lifetime.client, userId, lifetime.checkCurrent),
+      };
       final after = _resyncLocals();
       final afterById = {for (final r in after) r.id: r};
       final plan = planResyncAfterPull(
         selection: selection,
-        remoteIds: observed.remoteEncryptedIds,
+        remoteIds: onServer,
         remoteTombstoneIds: observed.remoteTombstoneIds,
         absentUnchanged: absentUnchangedAfterPull(
           local: after,
-          remoteIds: observed.remoteEncryptedIds,
+          remoteIds: onServer,
           cursorEpochMs: guardCursor,
           nowEpochMs: DateTime.now().millisecondsSinceEpoch,
         ),
@@ -568,6 +572,7 @@ class SyncService {
       hold: ResurrectionHold(
         held: heldMap,
         remoteIds: observed.remoteEncryptedIds,
+        plainIds: observed.plainIds,
         guardActive: offlineTooLong,
         cutoffEpochMs: resurrectionCutoffEpochMs(
           cursorEpochMs: guardCursor,
@@ -751,6 +756,7 @@ class SyncService {
       lifetime.checkCurrent,
     )) {
       final dto = TrackerDto.fromRow(row);
+      observed.plainIds.add(dto.id);
       maxSeen = _maxIso(maxSeen, dto.updatedAtIso);
       await lifetime.local(
         () => _applyRemoteTracker(dto, stats, lifetime.checkCurrent),
@@ -763,6 +769,7 @@ class SyncService {
       lifetime.checkCurrent,
     )) {
       final dto = TrackerEntryDto.fromRow(row);
+      observed.plainIds.add(dto.id);
       maxSeen = _maxIso(maxSeen, dto.updatedAtIso);
       await lifetime.local(
         () => _applyRemoteEntry(dto, lastSync, stats, lifetime.checkCurrent),
@@ -1474,6 +1481,9 @@ final class _PlainSyncSnapshot {
 
   /// Şifreli tablodaki tüm kimlikler (diriltme koruması için).
   final remoteEncryptedIds = <String>{};
+
+  /// The ids of the plain rows an older app version stored (L2-133).
+  final plainIds = <String>{};
 
   /// Bu çekimin okuduğu sürümler: aynısı yeniden sorulmaz (L2-131).
   final pulledVersions = PulledVersions();

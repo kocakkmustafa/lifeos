@@ -1,0 +1,257 @@
+// L2-133: records an older app version stored in the plain tables. A normal run
+// takes them in and stores them encrypted; the plain rows are only read. No
+// record gets lost on the way, comes back after a deletion or overrides a later
+// version.
+import 'dart:convert';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:lifeos/core/services/sync_service.dart';
+import 'package:lifeos/core/storage/hive_service.dart';
+
+import '../../support/sync_devices_fixture.dart';
+
+String _id(int n) => '10000000-0000-4000-8000-${'$n'.padLeft(12, '0')}';
+const _day = Duration(days: 1);
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  late SyncDevicesFixture f;
+  late int now;
+  setUp(() async {
+    now = DateTime.now().millisecondsSinceEpoch;
+    f = SyncDevicesFixture();
+    await f.start('phone-a');
+  });
+  tearDown(() => f.stop());
+
+  int ago(Duration d) => now - d.inMilliseconds;
+  // Written by the database: microseconds and an offset, not the form of Dart.
+  String time(int ms) => DateTime.fromMillisecondsSinceEpoch(
+    ms,
+    isUtc: true,
+  ).toIso8601String().replaceFirst('Z', '789+00:00');
+
+  void plainTracker(int n, {String title = 'T', bool archived = false}) =>
+      f.server.put({
+        'id': _id(n),
+        'user_id': SyncDevicesFixture.account,
+        'title': title,
+        'icon': 'category',
+        'color': '#5B8DEF',
+        'sort_order': n,
+        'is_archived': archived,
+        'value_type': 'number',
+        'unit': 'km',
+        'scale_min': null,
+        'scale_max': null,
+        'device_id': 'old-phone',
+        'created_at': time(ago(_day * 91)),
+        'updated_at': time(ago(_day * 90)),
+      }, table: 'trackers');
+  void plainEntry(int n, {required int tracker, int? at, String? note}) =>
+      f.server.put({
+        'id': _id(n),
+        'user_id': SyncDevicesFixture.account,
+        'tracker_id': _id(tracker),
+        'occurred_at': time(ago(_day * 90)),
+        'entry_date': '2026-01-02',
+        'value_num': 4.5,
+        'value_bool': null,
+        'value_text': null,
+        'note': note,
+        'meta': {'kept': 'yes'},
+        'device_id': 'old-phone',
+        'created_at': time(ago(_day * 91)),
+        'updated_at': time(at ?? ago(_day * 90)),
+      }, table: 'tracker_entries');
+
+  List<http.Request> writes() => [
+    for (final r in f.server.requests)
+      if (r.method != 'GET' && !r.url.path.contains('/rpc/')) r,
+  ];
+  String plain() => jsonEncode([
+    f.server.tables['trackers'],
+    f.server.tables['tracker_entries'],
+  ]);
+  Future<void> delete(int n, String kind) async {
+    kind == 'tracker'
+        ? await HiveService.deleteTracker(_id(n))
+        : await HiveService.deleteTrackerEntry(_id(n));
+    await HiveService.writeTombstoneRaw({
+      'id': _id(n),
+      'entityType': kind,
+      'deletedAtEpochMs': DateTime.now().millisecondsSinceEpoch,
+      'deviceId': f.device,
+    });
+  }
+
+  test('a phone without data takes every plain record in and stores it '
+      'encrypted, the plain rows stay as they are', () async {
+    plainTracker(1, title: 'Run');
+    plainTracker(2, title: 'Old one', archived: true);
+    plainEntry(11, tracker: 1, note: 'first');
+    plainEntry(12, tracker: 2);
+    plainEntry(13, tracker: 99); // its tracker is missing
+    final before = plain();
+    await SyncService.syncNow();
+    expect(f.status, 'success', reason: '${f.meta['lastSyncError']}');
+    expect(
+      f.server.rows.keys,
+      unorderedEquals([_id(1), _id(2), _id(11), _id(12), _id(13)]),
+    );
+    expect((await f.payloadOf(_id(1)))['title'], 'Run');
+    expect((await f.payloadOf(_id(1)))['unit'], 'km');
+    expect((await f.payloadOf(_id(2)))['isArchived'], isTrue);
+    final entry = await f.payloadOf(_id(11));
+    expect(entry['note'], 'first');
+    expect(entry['valueNum'], 4.5);
+    expect(entry['meta'], {'kept': 'yes'});
+    expect(entry['updatedAtEpochMs'], ago(_day * 90));
+    expect(plain(), before);
+    expect(
+      writes().map((r) => r.url.pathSegments.last),
+      isNot(anyOf(contains('trackers'), contains('tracker_entries'))),
+    );
+
+    final done = writes().length;
+    await SyncService.syncNow();
+    expect(writes(), hasLength(done), reason: 'nothing is left to send');
+    expect(HiveService.readConflictAudits(), isEmpty);
+  });
+
+  test('a phone whose last plain sync is long ago converts what it and the '
+      'server hold', () async {
+    plainTracker(1);
+    plainEntry(11, tracker: 1);
+    // The state such a phone is in: the records, and an old cursor.
+    await SyncService.syncNow();
+    f.server.rows.clear();
+    await HiveService.updateScopedMeta({
+      'lastSyncAtEpochMs': ago(_day * 60),
+      'syncRunAtEpochMs': ago(_day * 60),
+      'syncSeenChange': null,
+      'syncSentVersions': null,
+    });
+    await SyncService.syncNow();
+    expect(SyncService.heldResurrectionCount, 0);
+    expect(f.server.rows.keys, unorderedEquals([_id(1), _id(11)]));
+  });
+
+  test('a record deleted on this phone does not come back from its plain '
+      'row', () async {
+    plainTracker(1);
+    plainTracker(2);
+    plainEntry(11, tracker: 2);
+    await SyncService.syncNow();
+    await delete(1, 'tracker');
+    await delete(11, 'entry');
+    for (var n = 0; n < 3; n++) {
+      await SyncService.syncNow();
+      expect(HiveService.readTracker(_id(1)), isNull, reason: 'run $n');
+      expect(HiveService.readEntry(_id(11)), isNull, reason: 'run $n');
+    }
+    expect(f.server.rows[_id(1)]!['record_type'], 'tombstone');
+    expect(f.server.rows[_id(11)]!['record_type'], 'tombstone');
+    expect(f.status, 'success');
+  });
+
+  test('a record deleted on one phone stays away on the other one and on a '
+      'new one, though the plain row is still there', () async {
+    plainTracker(1);
+    plainTracker(2);
+    plainEntry(11, tracker: 2);
+    await SyncService.syncNow();
+    await f.use('phone-b');
+    await SyncService.syncNow();
+    await delete(1, 'tracker');
+    await delete(11, 'entry');
+    await SyncService.syncNow();
+    for (final phone in ['phone-a', 'phone-c', 'phone-a', 'phone-b']) {
+      await f.use(phone);
+      for (var n = 0; n < 3; n++) {
+        await SyncService.syncNow();
+        expect(HiveService.readTracker(_id(1)), isNull, reason: '$phone $n');
+        expect(HiveService.readEntry(_id(11)), isNull, reason: '$phone $n');
+        expect(f.server.rows[_id(1)]!['record_type'], 'tombstone');
+        expect(f.server.rows[_id(11)]!['record_type'], 'tombstone');
+      }
+      expect(HiveService.readTracker(_id(2)), isNotNull);
+      expect(HiveService.readConflictAudits(), isEmpty, reason: phone);
+    }
+  });
+
+  test('two phones convert the same rows and agree; the plain row does not '
+      'override a later edit', () async {
+    plainTracker(1);
+    plainEntry(11, tracker: 1, note: 'old');
+    await SyncService.syncNow();
+    await f.use('phone-b');
+    await SyncService.syncNow();
+    final row = {...HiveService.readEntry(_id(11))!};
+    await HiveService.writeTrackerEntry(_id(11), {
+      ...row,
+      'note': 'edited',
+      'updatedAtEpochMs': DateTime.now().millisecondsSinceEpoch,
+      'deviceId': f.device,
+      'localSyncPending': true,
+    });
+    await SyncService.syncNow();
+    for (final phone in ['phone-a', 'phone-b', 'phone-c']) {
+      await f.use(phone);
+      await SyncService.syncNow();
+      final done = writes().length;
+      await SyncService.syncNow();
+      expect(writes(), hasLength(done), reason: phone);
+      expect(HiveService.readEntry(_id(11))!['note'], 'edited', reason: phone);
+      expect((await f.payloadOf(_id(11)))['note'], 'edited');
+      expect(
+        HiveService.readConflictAudits().where((a) => a['needsReview'] == true),
+        isEmpty,
+        reason: phone,
+      );
+    }
+  });
+
+  test('"sync again" keeps a record that only the plain table has', () async {
+    plainTracker(1);
+    plainEntry(11, tracker: 1);
+    await SyncService.syncNow();
+    f.server.rows.clear();
+    await SyncService.resync();
+    expect(HiveService.readTracker(_id(1)), isNotNull);
+    expect(HiveService.readEntry(_id(11)), isNotNull);
+    await SyncService.syncNow();
+    expect(f.server.rows.keys, unorderedEquals([_id(1), _id(11)]));
+  });
+
+  test('a plain version an older app writes later is taken in and stored '
+      'encrypted', () async {
+    plainTracker(1);
+    plainEntry(11, tracker: 1, note: 'old');
+    await SyncService.syncNow();
+    plainEntry(11, tracker: 1, note: 'from the older app', at: now - 1000);
+    await SyncService.syncNow();
+    await SyncService.syncNow();
+    expect((await f.payloadOf(_id(11)))['note'], 'from the older app');
+  });
+
+  test('a conversion that breaks off goes on with the next run', () async {
+    for (var n = 1; n <= 8; n++) {
+      plainTracker(n);
+    }
+    var left = 3;
+    f.server.answer = (r) async {
+      if (r.method != 'POST' || left-- > 0) return null;
+      throw http.ClientException('gone');
+    };
+    await SyncService.syncNow();
+    expect(f.server.rows.length, lessThan(8));
+    expect(HiveService.readTrackers(), hasLength(8));
+    f.server.answer = null;
+    await SyncService.syncNow(manual: true);
+    expect(f.server.rows, hasLength(8));
+    expect(f.status, 'success');
+  });
+}
