@@ -242,7 +242,9 @@ class SyncService {
             id: e.id,
             kind: ResyncKind.entry,
             updatedAtEpochMs: e.updatedAtEpochMs,
-            pendingLocalChange: raw['localSyncPending'] == true,
+            // A restored entry waits without the mark (L2-130).
+            pendingLocalChange:
+                raw['localSyncPending'] == true || waiting.contains(e.id),
             parentId: e.trackerId,
           );
         }(),

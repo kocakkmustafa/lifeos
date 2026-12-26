@@ -2,7 +2,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// Sunucu kotası sözleşmesi (docs/CLOUD_SYNC_QUOTA_POLICY.md §3): büyüten bir
 /// yazım HTTP 413, SQLSTATE `PT413` ve `sync_quota_exceeded` iletisiyle
-/// reddedilir; DETAIL `records=5/4 bytes=250/1000` ya da `record_bytes=…
+/// reddedilir; DETAIL `records=5/4 deletions=0 bytes=250/1000` ya da `record_bytes=…
 /// limit=…` taşır. İlk taslağın kodu `53400` idi; o da tanınır.
 const String kSyncQuotaSqlState = '53400';
 const String kSyncQuotaMessage = 'sync_quota_exceeded';

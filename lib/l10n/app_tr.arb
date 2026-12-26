@@ -2338,7 +2338,7 @@
   "syncBackupsConfirmBody": "Geri yükleme bu kayıtların şu anki sürümünü bu cihazda ve senkrondan sonra diğer cihazlarında ezer. Devam edilsin mi?",
   "settingsSyncBackupsRowTitle": "Senkron yedekleri",
   "settingsSyncBackupsRowSub": "Yeniden eşitlemeden önce saklanan kayıtlar",
-  "settingsSyncQuotaSnack": "Bulut alanı doldu. Yeni kayıtlar yalnızca bu cihazda kalıyor. Yer açmak için artık gerekmeyenleri sil. Diğer cihazlarındaki değişiklikler gelmeye devam ediyor.",
+  "settingsSyncQuotaSnack": "Bulut alanı doldu. Yeni kayıtlar ve uzayan değişiklikler yalnızca bu cihazda kalıyor. Yer açmak için Arşiv Merkezi içinde kategorileri kalıcı olarak sil. Diğer cihazlarındaki değişiklikler gelmeye devam ediyor.",
   "settingsSyncQuotaRowSub": "Bulut alanı dolu: yeni kayıtlar bu cihazda kalıyor",
   "settingsSyncPausedSub": "Senkron bizim tarafta duraklatıldı. Verilerin bu cihazda güvende",
   "settingsSyncPausedSnack": "Senkron bizim tarafta bir süreliğine duraklatıldı. Verilerin bu cihazda güvende, hiçbir şey kaybolmadı. Daha sonra kendiliğinden sürecek.",

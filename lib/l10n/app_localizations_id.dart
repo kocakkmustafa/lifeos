@@ -6125,7 +6125,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get settingsSyncQuotaSnack =>
-      'Penyimpanan cloud penuh. Catatan baru hanya tersimpan di perangkat ini. Hapus yang tidak kamu perlukan lagi untuk memberi ruang. Perubahan dari perangkatmu yang lain tetap masuk.';
+      'Penyimpanan cloud penuh. Catatan baru dan perubahan yang lebih panjang hanya tersimpan di perangkat ini. Untuk memberi ruang, hapus kategori secara permanen di Pusat Arsip. Perubahan dari perangkatmu yang lain tetap masuk.';
 
   @override
   String get settingsSyncQuotaRowSub =>

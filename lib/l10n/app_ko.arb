@@ -2343,7 +2343,7 @@
   "syncBackupsConfirmBody": "복원하면 이 기록의 현재 버전이 이 기기에서, 동기화 후에는 다른 기기에서도 덮어쓰기됩니다. 계속할까요?",
   "settingsSyncBackupsRowTitle": "동기화 백업",
   "settingsSyncBackupsRowSub": "다시 동기화 전에 저장된 기록",
-  "settingsSyncQuotaSnack": "클라우드 저장 공간이 가득 찼습니다. 새 기록은 이 기기에만 남습니다. 더 이상 필요 없는 것을 삭제하면 공간이 생깁니다. 다른 기기의 변경 사항은 계속 들어옵니다.",
+  "settingsSyncQuotaSnack": "클라우드 저장 공간이 가득 찼습니다. 새 기록과 더 길어진 변경 사항은 이 기기에만 남습니다. 공간을 만들려면 보관 센터에서 카테고리를 영구적으로 삭제하세요. 다른 기기의 변경 사항은 계속 들어옵니다.",
   "settingsSyncQuotaRowSub": "클라우드 저장 공간 가득 참: 새 기록은 이 기기에 남습니다",
   "settingsSyncPausedSub": "동기화가 저희 쪽에서 일시 중지되었습니다. 데이터는 이 기기에 안전하게 있습니다",
   "settingsSyncPausedSnack": "동기화가 저희 쪽에서 잠시 일시 중지되었습니다. 데이터는 이 기기에 안전하게 있으며 아무것도 잃지 않았습니다. 나중에 자동으로 계속됩니다.",

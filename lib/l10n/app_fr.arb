@@ -2343,7 +2343,7 @@
   "syncBackupsConfirmBody": "La restauration écrase la version actuelle de ces enregistrements sur cet appareil et, après synchronisation, sur tes autres appareils. Continuer ?",
   "settingsSyncBackupsRowTitle": "Sauvegardes de synchronisation",
   "settingsSyncBackupsRowSub": "Enregistrements sauvegardés avant la resynchronisation",
-  "settingsSyncQuotaSnack": "Le stockage cloud est plein. Les nouveaux enregistrements restent uniquement sur cet appareil. Supprime ce dont tu n'as plus besoin pour libérer de la place. Les modifications de tes autres appareils continuent d'arriver.",
+  "settingsSyncQuotaSnack": "Le stockage cloud est plein. Les nouveaux enregistrements et les modifications plus longues restent uniquement sur cet appareil. Pour libérer de la place, supprime définitivement des catégories dans le Centre d’archives. Les modifications de tes autres appareils continuent d'arriver.",
   "settingsSyncQuotaRowSub": "Stockage cloud plein : les nouveaux enregistrements restent sur cet appareil",
   "settingsSyncPausedSub": "La synchronisation est en pause de notre côté. Vos données sont en sécurité sur cet appareil",
   "settingsSyncPausedSnack": "La synchronisation est en pause de notre côté pour un moment. Vos données sont en sécurité sur cet appareil et rien n'a été perdu. Elle reprendra d'elle-même plus tard.",

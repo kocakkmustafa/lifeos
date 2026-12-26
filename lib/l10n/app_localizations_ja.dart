@@ -5941,7 +5941,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingsSyncQuotaSnack =>
-      'クラウドの容量がいっぱいです。新しい記録はこの端末にだけ残ります。不要なものを削除すると空きができます。ほかの端末での変更は引き続き届きます。';
+      'クラウドの容量がいっぱいです。新しい記録と長くなった変更はこの端末にだけ残ります。空きを作るには、アーカイブセンターでカテゴリを完全に削除してください。ほかの端末での変更は引き続き届きます。';
 
   @override
   String get settingsSyncQuotaRowSub => 'クラウド容量がいっぱい：新しい記録はこの端末に残ります';

@@ -170,8 +170,29 @@ class UsageQuota(unittest.TestCase):
         self.refused(db, deletion(4, "x" * 1100))  # large: counts as a record
         self.act(db, deletion(4, "x"))
         self.refused(db, deletion(5, "x"))  # twice the number of records
+        # Neither is a deletion written again larger, however small it stays.
+        for n in (1, 2, 3):
+            self.act(db, replace(A, n, "x", 1))
+        self.limit(db, records=2, size=600)
+        self.act(db, replace(A, 1, "x" * 400, 2))
+        self.limit(db, records=2, size=400)
+        self.refused(db, replace(A, 2, "x" * 200, 2))
+        self.act(db, replace(A, 2, "y", 2))
         # Brought back, a deletion is a record again.
         self.refused(db, replace(A, 4, "x" * 200, 1).replace("set ", "set deleted_at = null, ", 1))
+
+    def test_adding_and_deleting_in_turn_ends_at_three_times_the_limit(self):
+        db = self.database(KEY)
+        self.limit(db, records=2)
+        for n in range(1, 6):
+            self.act(db, insert(A, n, "x"))
+            self.act(db, erase(A, n, 1))
+        self.act(db, insert(A, 6, "x"))
+        self.assertEqual(self.used(db).split("|")[:2], ["1", "5"])
+        self.refused(db, insert(A, 7, "x"))
+        self.act(db, replace(A, 6, "xy", 1))
+        self.act(db, erase(A, 6, 2))  # a real deletion still goes through
+        self.right(db)
 
     def test_one_record_has_its_own_limit(self):
         db = self.database(KEY)

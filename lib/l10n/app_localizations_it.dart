@@ -6171,7 +6171,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get settingsSyncQuotaSnack =>
-      'Lo spazio cloud è pieno. I nuovi dati restano solo su questo dispositivo. Elimina ciò che non ti serve più per fare spazio. Le modifiche degli altri tuoi dispositivi continuano ad arrivare.';
+      'Lo spazio cloud è pieno. I nuovi dati e le modifiche più lunghe restano solo su questo dispositivo. Per fare spazio, elimina definitivamente delle categorie nel Centro archivi. Le modifiche degli altri tuoi dispositivi continuano ad arrivare.';
 
   @override
   String get settingsSyncQuotaRowSub =>

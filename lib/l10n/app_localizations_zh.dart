@@ -5886,7 +5886,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsSyncQuotaSnack =>
-      '云存储已满。新记录只保存在此设备上。删除不再需要的内容即可腾出空间。其他设备上的更改仍会同步过来。';
+      '云存储已满。新记录和变长的更改只保存在此设备上。要腾出空间，请在归档中心中永久删除分类。其他设备上的更改仍会同步过来。';
 
   @override
   String get settingsSyncQuotaRowSub => '云存储已满：新记录保存在此设备上';
@@ -25245,7 +25245,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get settingsSyncQuotaSnack =>
-      '云存储已满。新记录只保存在此设备上。删除不再需要的内容即可腾出空间。其他设备上的更改仍会同步过来。';
+      '云存储已满。新记录和变长的更改只保存在此设备上。要腾出空间，请在归档中心中永久删除分类。其他设备上的更改仍会同步过来。';
 
   @override
   String get settingsSyncQuotaRowSub => '云存储已满：新记录保存在此设备上';

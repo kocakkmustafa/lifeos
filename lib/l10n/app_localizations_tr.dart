@@ -6084,7 +6084,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get settingsSyncQuotaSnack =>
-      'Bulut alanı doldu. Yeni kayıtlar yalnızca bu cihazda kalıyor. Yer açmak için artık gerekmeyenleri sil. Diğer cihazlarındaki değişiklikler gelmeye devam ediyor.';
+      'Bulut alanı doldu. Yeni kayıtlar ve uzayan değişiklikler yalnızca bu cihazda kalıyor. Yer açmak için Arşiv Merkezi içinde kategorileri kalıcı olarak sil. Diğer cihazlarındaki değişiklikler gelmeye devam ediyor.';
 
   @override
   String get settingsSyncQuotaRowSub =>

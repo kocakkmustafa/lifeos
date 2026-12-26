@@ -6151,7 +6151,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsSyncQuotaSnack =>
-      'Der Cloud-Speicher ist voll. Neue Einträge bleiben nur auf diesem Gerät. Lösche, was du nicht mehr brauchst, um Platz zu schaffen. Änderungen von deinen anderen Geräten kommen weiterhin an.';
+      'Der Cloud-Speicher ist voll. Neue Einträge und längere Änderungen bleiben nur auf diesem Gerät. Um Platz zu schaffen, lösche Kategorien im Archivzentrum dauerhaft. Änderungen von deinen anderen Geräten kommen weiterhin an.';
 
   @override
   String get settingsSyncQuotaRowSub =>

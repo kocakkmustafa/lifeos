@@ -6139,7 +6139,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get settingsSyncQuotaSnack =>
-      'O armazenamento na nuvem está cheio. Os novos registros ficam só neste dispositivo. Exclua o que não precisa mais para liberar espaço. As alterações dos seus outros dispositivos continuam chegando.';
+      'O armazenamento na nuvem está cheio. Os novos registros e as alterações mais longas ficam só neste dispositivo. Para liberar espaço, exclua categorias permanentemente na Central de arquivo. As alterações dos seus outros dispositivos continuam chegando.';
 
   @override
   String get settingsSyncQuotaRowSub =>
@@ -26493,7 +26493,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get settingsSyncQuotaSnack =>
-      'O armazenamento na nuvem está cheio. Os novos registros ficam só neste dispositivo. Exclua o que não precisa mais para liberar espaço. As alterações dos seus outros dispositivos continuam chegando.';
+      'O armazenamento na nuvem está cheio. Os novos registros e as alterações mais longas ficam só neste dispositivo. Para liberar espaço, exclua categorias permanentemente na Central de arquivo. As alterações dos seus outros dispositivos continuam chegando.';
 
   @override
   String get settingsSyncQuotaRowSub =>

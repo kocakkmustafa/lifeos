@@ -5949,7 +5949,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get settingsSyncQuotaSnack =>
-      '클라우드 저장 공간이 가득 찼습니다. 새 기록은 이 기기에만 남습니다. 더 이상 필요 없는 것을 삭제하면 공간이 생깁니다. 다른 기기의 변경 사항은 계속 들어옵니다.';
+      '클라우드 저장 공간이 가득 찼습니다. 새 기록과 더 길어진 변경 사항은 이 기기에만 남습니다. 공간을 만들려면 보관 센터에서 카테고리를 영구적으로 삭제하세요. 다른 기기의 변경 사항은 계속 들어옵니다.';
 
   @override
   String get settingsSyncQuotaRowSub => '클라우드 저장 공간 가득 참: 새 기록은 이 기기에 남습니다';

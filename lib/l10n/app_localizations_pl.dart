@@ -6132,7 +6132,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get settingsSyncQuotaSnack =>
-      'Pamięć w chmurze jest pełna. Nowe wpisy zostają tylko na tym urządzeniu. Usuń to, czego już nie potrzebujesz, aby zwolnić miejsce. Zmiany z innych urządzeń nadal docierają.';
+      'Pamięć w chmurze jest pełna. Nowe wpisy i dłuższe zmiany zostają tylko na tym urządzeniu. Aby zwolnić miejsce, trwale usuń kategorie w sekcji Centrum archiwum. Zmiany z innych urządzeń nadal docierają.';
 
   @override
   String get settingsSyncQuotaRowSub =>

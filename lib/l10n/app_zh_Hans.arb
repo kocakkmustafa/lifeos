@@ -3784,7 +3784,7 @@
   "syncBackupsConfirmBody": "恢复会覆盖这些记录在此设备上的当前版本，同步后也会覆盖你其他设备上的版本。要继续吗？",
   "settingsSyncBackupsRowTitle": "同步备份",
   "settingsSyncBackupsRowSub": "重新同步前保存的记录",
-  "settingsSyncQuotaSnack": "云存储已满。新记录只保存在此设备上。删除不再需要的内容即可腾出空间。其他设备上的更改仍会同步过来。",
+  "settingsSyncQuotaSnack": "云存储已满。新记录和变长的更改只保存在此设备上。要腾出空间，请在归档中心中永久删除分类。其他设备上的更改仍会同步过来。",
   "settingsSyncQuotaRowSub": "云存储已满：新记录保存在此设备上",
   "settingsSyncPausedSub": "同步已在我们这边暂停。你的数据在此设备上是安全的",
   "settingsSyncPausedSnack": "同步已在我们这边暂停一段时间。你的数据在此设备上是安全的，没有丢失任何内容。稍后会自动继续。",

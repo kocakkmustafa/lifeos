@@ -11102,7 +11102,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsSyncQuotaSnack.
   ///
   /// In en, this message translates to:
-  /// **'Cloud storage is full. New records stay only on this device. Delete what you no longer need to make room. Changes from your other devices still arrive.'**
+  /// **'Cloud storage is full. New records and longer changes stay only on this device. To make room, permanently delete categories in the Archive Center. Changes from your other devices still arrive.'**
   String get settingsSyncQuotaSnack;
 
   /// No description provided for @settingsSyncQuotaRowSub.

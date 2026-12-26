@@ -12,6 +12,8 @@
 /// run goes on with the next one. Anything else ends the run.
 library;
 
+import 'dart:convert';
+
 import 'package:cryptography/cryptography.dart' show SecretKey;
 import 'package:flutter/foundation.dart' show immutable;
 
@@ -280,9 +282,9 @@ final class EncryptedSyncSender {
   final settled = <String, int>{};
   var _cursor = const EncryptedPushCursorState(maxAcceptedAtEpochMs: 0);
 
-  /// The server refused a record of this run because the account is full: what
-  /// it does not hold yet would be refused too and is not asked one by one.
-  var _full = false;
+  /// The smallest record this run was refused because the account is full. A
+  /// new one of that size or larger is not asked; a smaller one may still fit.
+  int _noRoomFor = 1 << 62;
 
   /// Sends what the server does not hold yet. The queue is stored at the end
   /// and also when the run breaks off: a kill in between only loses the
@@ -461,7 +463,8 @@ final class EncryptedSyncSender {
     }
     if (!queue.isDue(record.id, record.at, now: now, manual: manual)) return;
     final deletes = record.kind == 'tombstone';
-    if (_full && !deletes && !hold.remoteIds.contains(record.id)) {
+    final size = jsonEncode(record.payload).length;
+    if (size >= _noRoomFor && !deletes && !hold.remoteIds.contains(record.id)) {
       _wait(record, SyncSendReason.quota, now);
       return;
     }
@@ -493,7 +496,9 @@ final class EncryptedSyncSender {
       checkCurrent();
       final reason = sendReasonOf(error);
       if (reason == null) rethrow;
-      if (reason == SyncSendReason.quota) _full = true;
+      if (reason == SyncSendReason.quota && size < _noRoomFor) {
+        _noRoomFor = size;
+      }
       _wait(record, reason, now);
       return;
     }

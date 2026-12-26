@@ -40,9 +40,11 @@ class SyncMemoryServer {
 
   Map<String, Json> get rows => tables[kEncryptedSyncTable]!;
 
-  /// Room of the account, in records that are not deleted; a record may be
-  /// [maxLength] characters long. The rule of migration 20261224840000.
+  /// Room of the account, in records that are not deleted and in characters of
+  /// all; a record may be [maxLength] characters long. The rule of migration
+  /// 20261224840000.
   int? maxRecords;
+  int? maxTotal;
   int? maxLength;
 
   int get liveRecords =>
@@ -50,14 +52,19 @@ class SyncMemoryServer {
 
   http.Response? _noRoom(http.Request r, Json? before, Json next) {
     int length(Json row) => '${row['ciphertext_b64']}'.length;
-    final longest = maxLength, most = maxRecords;
+    final longest = maxLength, most = maxRecords, room = maxTotal;
+    final total =
+        rows.values.fold(0, (sum, row) => sum + length(row)) +
+        length(next) -
+        (before == null ? 0 : length(before));
     final grows = before == null || length(next) > length(before);
     if (next['deleted_at'] != null || !grows) return null;
     String? details;
     if (longest != null && length(next) > longest) {
       details = 'record_bytes=${length(next)} limit=$longest';
-    } else if (most != null && liveRecords + (before == null ? 1 : 0) > most) {
-      details = 'records=$liveRecords/$most bytes=0/0';
+    } else if ((most != null && before == null && liveRecords + 1 > most) ||
+        (room != null && total > room)) {
+      details = 'records=$liveRecords/$most deletions=0 bytes=$total/$room';
     }
     if (details == null) return null;
     return reply(r, {

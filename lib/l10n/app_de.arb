@@ -2343,7 +2343,7 @@
   "syncBackupsConfirmBody": "Beim Wiederherstellen wird die aktuelle Version dieser Einträge auf diesem Gerät und nach dem Abgleich auch auf deinen anderen Geräten überschrieben. Fortfahren?",
   "settingsSyncBackupsRowTitle": "Sync-Sicherungen",
   "settingsSyncBackupsRowSub": "Vor dem erneuten Abgleich gesicherte Einträge",
-  "settingsSyncQuotaSnack": "Der Cloud-Speicher ist voll. Neue Einträge bleiben nur auf diesem Gerät. Lösche, was du nicht mehr brauchst, um Platz zu schaffen. Änderungen von deinen anderen Geräten kommen weiterhin an.",
+  "settingsSyncQuotaSnack": "Der Cloud-Speicher ist voll. Neue Einträge und längere Änderungen bleiben nur auf diesem Gerät. Um Platz zu schaffen, lösche Kategorien im Archivzentrum dauerhaft. Änderungen von deinen anderen Geräten kommen weiterhin an.",
   "settingsSyncQuotaRowSub": "Cloud-Speicher voll: neue Einträge bleiben auf diesem Gerät",
   "settingsSyncPausedSub": "Die Synchronisierung ist bei uns pausiert. Deine Daten sind auf diesem Gerät sicher",
   "settingsSyncPausedSnack": "Die Synchronisierung ist bei uns für eine Weile pausiert. Deine Daten sind auf diesem Gerät sicher, nichts ist verloren. Sie läuft später von selbst weiter.",

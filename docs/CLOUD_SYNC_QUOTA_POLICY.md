@@ -1,6 +1,6 @@
 # Encrypted sync: stored amount, limit, and old deletions
 
-`encrypted_sync_records` holds envelopes the server cannot read, so an account can only be limited by number and size. Parts 1 to 4 are built (L2-130) and start **switched off**: the server counts, nothing is refused. Part 5, the removal of old deletions, is still a draft.
+`encrypted_sync_records` holds envelopes the server cannot read, so an account can only be limited by number and size. Parts 1 to 4 are built (L2-130). Whether the limit is enforced is one setting on the server (part 2); the count runs either way. Part 5, the removal of old deletions, is a draft.
 
 ## 1. What is counted
 `ops_private.encrypted_sync_usage`, one row per account (migration `20261224840000_encrypted_sync_usage_quota.sql`):
@@ -16,19 +16,22 @@ The count changes in the transaction of the write itself, so a write that fails 
 No client and no job role reads or writes the count or the setting.
 
 ## 2. The one setting
-`ops_private.encrypted_sync_quota` has one row: `enforce` (false), `max_records`, `max_bytes`, `max_record_bytes`. A change holds for the next write, without a new app. No row means switched off: a fault here must not stop the sync. The numbers in the migration (200,000 records, 256 MiB, 256 KiB for one record) are starting values, not a decision.
+`ops_private.encrypted_sync_quota` has one row: `enforce`, `max_records`, `max_bytes`, `max_record_bytes`. A change holds for the next write, without a new app. No row means switched off: a fault here must not stop the sync. The migration creates the row with `enforce` false and starting values for the numbers.
 
 ## 3. What is refused when it is on
 Only a write that makes the account larger, when the account is then above a limit, or when that one record grows above the limit of a record.
 
 - What is smaller or as large as before goes through, also far above a limit that was lowered.
 - A deletion that replaces a record goes through always. A deletion of a record the server never had goes through until deletions alone fill twice the limit.
-- Only live records count towards `max_records`, so a deletion makes room at once.
+- A deletion that is written again and larger is held to twice the limit in the same way.
+- Only live records count towards `max_records`, so a deletion makes room at once. A new record is also refused when live records and deletions together pass three times `max_records`: writing and deleting in turn does not go on without end.
 
-The answer is HTTP 413, SQLSTATE `PT413`, message `sync_quota_exceeded`, with `records=5/4 bytes=250/1000` or `record_bytes=300 limit=200` as detail. Not 503: that would say "try again".
+The answer is HTTP 413, SQLSTATE `PT413`, message `sync_quota_exceeded`, with `records=5/4 deletions=0 bytes=250/1000` or `record_bytes=300 limit=200` as detail. Not 503: that would say "try again".
 
 ## 4. What the app does
-Nothing on the device is lost or stopped. The refused record waits in the send queue; after the first refusal new records are not asked one by one. Deletions, smaller versions and the changes of other devices go on. A deletion that made room lets the waiting records try again in the next run. The state of the run is `quota_exceeded`, and the settings say what can be done. One record that is too large waits alone and says nothing about the account.
+Nothing on the device is lost or stopped. The refused record waits in the send queue; after a refusal new records of that size or larger are not asked in the same run, smaller ones are. Deletions, smaller versions and the changes of other devices go on. A deletion that made room lets the waiting records try again in the next run. Room made in another way (another device, a raised limit) is noticed after half an hour at the latest, or at once with "Sync now". The state of the run is `quota_exceeded`, and the settings say what can be done. One record that is too large waits alone and says nothing about the account.
+
+What makes room is a deletion that leaves only a deletion marker: a category removed for good in the Archive Center (with its entries and plans), or a deleted plan. Archiving makes none, and neither does deleting a single entry: it stays as a record that says it is deleted.
 
 ## 5. Removal of old deletions (draft, not applied)
 `supabase/migrations/DRAFT_encrypted_sync_tombstone_purge.sql.pending`; the migration scan does not take `.pending` files. Contract: `supabase/drafts/encrypted_sync_tombstone_purge_contract.sql`, run by `tool/tests/test_encrypted_sync_owner_key.py`. It would remove stored rows for good, so it is decided separately.
@@ -39,4 +42,4 @@ Nothing on the device is lost or stopped. The refused record waits in the send q
 - Only the owner of the database can call it. The daily job is a separate step and starts switched off.
 
 ## 6. Checked and not checked
-Checked on a local, throwaway PostgreSQL with invented rows (`tool/tests/test_encrypted_sync_usage_quota.py`) and in the app (`test/core/sync/sync_quota_run_test.dart`): counting after changes, deletions and broken writes; two devices at the edge; a limit lowered below the use; the way back (`supabase/rollbacks/20261224840000_encrypted_sync_usage_quota.sql`). Not checked: a real project, real load.
+Checked on a local, throwaway PostgreSQL with invented rows (`tool/tests/test_encrypted_sync_usage_quota.py`) and in the app (`test/core/sync/sync_quota_run_test.dart`): counting after changes, deletions and broken writes; two devices at the edge; a limit lowered below the use; the way back (`supabase/rollbacks/20261224840000_encrypted_sync_usage_quota.sql`). These checks use invented rows; they say nothing about load.
