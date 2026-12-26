@@ -22,6 +22,7 @@ import 'package:lifeos/data/repositories/hive_data_executor.dart';
 import 'package:lifeos/data/repositories/journaled_transaction.dart';
 import 'package:lifeos/data/repositories/tracker_entry_gate_writer.dart';
 import 'package:lifeos/data/repositories/tracker_hive_executor.dart';
+import 'package:lifeos/data/repositories/tracker_undo_versions.dart';
 import 'package:lifeos/data/repositories/write_gate_startup.dart';
 import 'package:lifeos/data/write_families/families_044.dart';
 import 'package:lifeos/data/write_families/families_077.dart';

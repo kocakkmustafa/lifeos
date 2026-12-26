@@ -357,7 +357,21 @@ void main() {
       ).undo(await only(kinds), gone.journalId!, ownerRefNow: a);
       expect(undo.status, HistoryStatus.applied);
       expect(HiveService.readTombstoneInScope(scope, r.recordId), isNull);
-      expect(HiveService.readTrackerPlan(r.recordId), stored);
+      // The same plan, as a new version: later than the mark another device
+      // may have got meanwhile.
+      final back = HiveService.readTrackerPlan(r.recordId)!;
+      expect(
+        back['updatedAtEpochMs'] as int,
+        greaterThan(mark['deletedAtEpochMs'] as int),
+      );
+      expect(back['deviceId'], 'fixture-device');
+      expect(
+        {
+          ...back,
+          for (final k in ['updatedAtEpochMs', 'deviceId']) k: stored[k],
+        },
+        {...stored, 'deviceId': stored['deviceId']},
+      );
     });
 
     test('a plan like another one is refused', () async {

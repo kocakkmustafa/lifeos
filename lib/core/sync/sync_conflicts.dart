@@ -216,7 +216,9 @@ final class SyncConflicts {
   ) {
     if (local == null) return null;
     final id = '${tombstone['id']}';
-    if (!changedHere(kind, id, local)) return null;
+    if (!changedHere(kind, id, local) && !unsentHere(kind, id, local)) {
+      return null;
+    }
     return conflictAuditOf(
       kind: kind,
       id: id,
