@@ -16,6 +16,9 @@ enum SupportSyncStatus {
   enabledIdle('enabled_idle'),
   syncing('syncing'),
   success('success'),
+
+  /// Done, except for records that need a newer version of the app (L2-132).
+  updateApp('update_app'),
   error('error'),
   unknown('unknown');
 
@@ -151,6 +154,8 @@ SupportSyncStatus _syncStatus(Object? enabled, Object? status) {
       return SupportSyncStatus.syncing;
     case 'success':
       return SupportSyncStatus.success;
+    case 'update_app':
+      return SupportSyncStatus.updateApp;
     case 'error':
     case 'quota_exceeded':
       return SupportSyncStatus.error;

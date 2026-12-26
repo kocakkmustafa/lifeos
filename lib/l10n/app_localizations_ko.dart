@@ -5949,10 +5949,10 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get settingsSyncQuotaSnack =>
-      '클라우드 저장 공간이 가득 차 동기화를 일시 중지했습니다. 데이터는 이 기기에 안전하게 있습니다. 나중에 다시 시도해 주세요.';
+      '클라우드 저장 공간이 가득 찼습니다. 새 기록과 더 길어진 변경 사항은 이 기기에만 남습니다. 공간을 만들려면 보관 센터에서 카테고리를 영구적으로 삭제하세요. 다른 기기의 변경 사항은 계속 들어옵니다.';
 
   @override
-  String get settingsSyncQuotaRowSub => '클라우드 저장 공간 가득 참 — 동기화 일시 중지';
+  String get settingsSyncQuotaRowSub => '클라우드 저장 공간 가득 참: 새 기록은 이 기기에 남습니다';
 
   @override
   String get settingsSyncPausedSub =>
@@ -5961,6 +5961,71 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get settingsSyncPausedSnack =>
       '동기화가 저희 쪽에서 잠시 일시 중지되었습니다. 데이터는 이 기기에 안전하게 있으며 아무것도 잃지 않았습니다. 나중에 자동으로 계속됩니다.';
+
+  @override
+  String get syncReviewTitle => '두 기기에서 변경됨';
+
+  @override
+  String syncReviewRowSub(int count) {
+    return '확인할 항목: $count';
+  }
+
+  @override
+  String get syncReviewIntro =>
+      '두 기기에서 같은 기록을 변경했거나 이 기기가 자신의 버전을 읽지 못했어요. 적용되는 버전이 먼저 나와요. 다른 버전은 여기에 남아 있다가 확인한 지 30일 후에 삭제돼요.';
+
+  @override
+  String get syncReviewClock =>
+      '어느 쪽이 나중인지는 기기의 시계가 정해요. 시계가 틀리면 잘못된 버전이 적용될 수 있어요.';
+
+  @override
+  String get syncReviewSeenBefore => '이미 확인함';
+
+  @override
+  String get syncReviewMore => '두 버전은 아이콘, 색상, 빈도처럼 여기에 표시되지 않는 부분도 달라요.';
+
+  @override
+  String get syncReviewEmpty => '확인할 항목이 없어요.';
+
+  @override
+  String get syncReviewCounts => '이 버전이 적용됨';
+
+  @override
+  String get syncReviewOther => '이 버전은 적용되지 않음';
+
+  @override
+  String get syncReviewThisDevice => '이 기기';
+
+  @override
+  String get syncReviewOtherDevice => '다른 기기';
+
+  @override
+  String get syncReviewDeleted => '삭제됨';
+
+  @override
+  String get syncReviewSeen => '확인했어요';
+
+  @override
+  String syncReviewDropped(int count) {
+    return '목록이 가득 차서 남아 있지 않은 이전 버전: $count';
+  }
+
+  @override
+  String syncRefusedUpdateApp(int count) {
+    return '더 새로운 LifeOS 버전에서 저장됨: $count. 보려면 앱을 업데이트하세요.';
+  }
+
+  @override
+  String syncRefusedTryAgain(int count) {
+    return '읽을 수 없음: $count. 서버에 남아 있으며 다시 시도할게요.';
+  }
+
+  @override
+  String get syncRefusedNotYours => '다른 계정의 기록은 표시하지 않았어요.';
+
+  @override
+  String get syncUpdateAppSnack =>
+      '동기화가 끝났어요. 일부 기록은 더 새로운 LifeOS 버전이 필요해요. 앱을 업데이트하세요.';
 
   @override
   String get settingsRowExportTitle => '내보내기';
@@ -19610,4 +19675,15 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get ritualSettingsSub => '아침과 저녁에 오늘 화면에서 짧은 질문 몇 가지. 건너뛰어도 언제나 괜찮아요.';
+
+  @override
+  String get settingsNoticesTitle => '알림';
+
+  @override
+  String get settingsNoticesSub =>
+      '직접 설정한 알림은 정해진 시간에 옵니다. LifeOS가 먼저 보내는 알림은 일주일에 최대 세 번이며 밤에는 오지 않습니다. 끄면 아무것도 오지 않습니다.';
+
+  @override
+  String get settingsNoticesBlocked =>
+      '휴대전화에서 LifeOS 알림이 허용되지 않았습니다. 휴대전화 설정에서 바꿀 수 있습니다.';
 }

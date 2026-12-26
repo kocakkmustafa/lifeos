@@ -5885,10 +5885,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsSyncBackupsRowSub => '重新同步前保存的记录';
 
   @override
-  String get settingsSyncQuotaSnack => '云存储已满，同步已暂停。你的数据仍安全保存在此设备上。请稍后再试。';
+  String get settingsSyncQuotaSnack =>
+      '云存储已满。新记录和变长的更改只保存在此设备上。要腾出空间，请在归档中心中永久删除分类。其他设备上的更改仍会同步过来。';
 
   @override
-  String get settingsSyncQuotaRowSub => '云存储已满 — 同步已暂停';
+  String get settingsSyncQuotaRowSub => '云存储已满：新记录保存在此设备上';
 
   @override
   String get settingsSyncPausedSub => '同步已在我们这边暂停。你的数据在此设备上是安全的';
@@ -5896,6 +5897,69 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get settingsSyncPausedSnack =>
       '同步已在我们这边暂停一段时间。你的数据在此设备上是安全的，没有丢失任何内容。稍后会自动继续。';
+
+  @override
+  String get syncReviewTitle => '在两台设备上更改';
+
+  @override
+  String syncReviewRowSub(int count) {
+    return '待查看：$count';
+  }
+
+  @override
+  String get syncReviewIntro =>
+      '你的两台设备更改了同一条记录，或者此设备无法读取自己的版本。采用的版本排在前面。另一个版本保留在这里，在你看过 30 天后移除。';
+
+  @override
+  String get syncReviewClock => '哪个更晚由设备的时钟决定。如果其中一个时钟不准，可能会采用错误的版本。';
+
+  @override
+  String get syncReviewSeenBefore => '已看过';
+
+  @override
+  String get syncReviewMore => '两个版本还有此处未显示的差异，例如图标、颜色或频率。';
+
+  @override
+  String get syncReviewEmpty => '没有需要查看的内容。';
+
+  @override
+  String get syncReviewCounts => '采用此版本';
+
+  @override
+  String get syncReviewOther => '未采用此版本';
+
+  @override
+  String get syncReviewThisDevice => '此设备';
+
+  @override
+  String get syncReviewOtherDevice => '其他设备';
+
+  @override
+  String get syncReviewDeleted => '已删除';
+
+  @override
+  String get syncReviewSeen => '我已查看';
+
+  @override
+  String syncReviewDropped(int count) {
+    return '因列表已满而不再保留的旧版本：$count';
+  }
+
+  @override
+  String syncRefusedUpdateApp(int count) {
+    return '由更新版本的 LifeOS 保存：$count。更新应用即可查看。';
+  }
+
+  @override
+  String syncRefusedTryAgain(int count) {
+    return '无法读取：$count。它们仍在服务器上，我们会重试。';
+  }
+
+  @override
+  String get syncRefusedNotYours => '未显示属于其他账户的记录。';
+
+  @override
+  String get syncUpdateAppSnack => '同步完成。部分记录需要更新版本的 LifeOS：请更新应用。';
 
   @override
   String get settingsRowExportTitle => '导出';
@@ -19313,6 +19377,16 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get ritualSettingsSub => '早上和晚上在今天页面上的几个简短问题。随时都可以跳过。';
+
+  @override
+  String get settingsNoticesTitle => '通知';
+
+  @override
+  String get settingsNoticesSub =>
+      '你设置的提醒会准时送达。LifeOS 主动发送的通知每周最多三次，夜间不会发送。关闭后不会收到任何通知。';
+
+  @override
+  String get settingsNoticesBlocked => '你的手机不允许 LifeOS 发送通知。你可以在手机设置中更改。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -25196,10 +25270,11 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get settingsSyncBackupsRowSub => '重新同步前保存的记录';
 
   @override
-  String get settingsSyncQuotaSnack => '云存储已满，同步已暂停。你的数据仍安全保存在此设备上。请稍后再试。';
+  String get settingsSyncQuotaSnack =>
+      '云存储已满。新记录和变长的更改只保存在此设备上。要腾出空间，请在归档中心中永久删除分类。其他设备上的更改仍会同步过来。';
 
   @override
-  String get settingsSyncQuotaRowSub => '云存储已满 — 同步已暂停';
+  String get settingsSyncQuotaRowSub => '云存储已满：新记录保存在此设备上';
 
   @override
   String get settingsSyncPausedSub => '同步已在我们这边暂停。你的数据在此设备上是安全的';
@@ -25207,6 +25282,69 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   @override
   String get settingsSyncPausedSnack =>
       '同步已在我们这边暂停一段时间。你的数据在此设备上是安全的，没有丢失任何内容。稍后会自动继续。';
+
+  @override
+  String get syncReviewTitle => '在两台设备上更改';
+
+  @override
+  String syncReviewRowSub(int count) {
+    return '待查看：$count';
+  }
+
+  @override
+  String get syncReviewIntro =>
+      '你的两台设备更改了同一条记录，或者此设备无法读取自己的版本。采用的版本排在前面。另一个版本保留在这里，在你看过 30 天后移除。';
+
+  @override
+  String get syncReviewClock => '哪个更晚由设备的时钟决定。如果其中一个时钟不准，可能会采用错误的版本。';
+
+  @override
+  String get syncReviewSeenBefore => '已看过';
+
+  @override
+  String get syncReviewMore => '两个版本还有此处未显示的差异，例如图标、颜色或频率。';
+
+  @override
+  String get syncReviewEmpty => '没有需要查看的内容。';
+
+  @override
+  String get syncReviewCounts => '采用此版本';
+
+  @override
+  String get syncReviewOther => '未采用此版本';
+
+  @override
+  String get syncReviewThisDevice => '此设备';
+
+  @override
+  String get syncReviewOtherDevice => '其他设备';
+
+  @override
+  String get syncReviewDeleted => '已删除';
+
+  @override
+  String get syncReviewSeen => '我已查看';
+
+  @override
+  String syncReviewDropped(int count) {
+    return '因列表已满而不再保留的旧版本：$count';
+  }
+
+  @override
+  String syncRefusedUpdateApp(int count) {
+    return '由更新版本的 LifeOS 保存：$count。更新应用即可查看。';
+  }
+
+  @override
+  String syncRefusedTryAgain(int count) {
+    return '无法读取：$count。它们仍在服务器上，我们会重试。';
+  }
+
+  @override
+  String get syncRefusedNotYours => '未显示属于其他账户的记录。';
+
+  @override
+  String get syncUpdateAppSnack => '同步完成。部分记录需要更新版本的 LifeOS：请更新应用。';
 
   @override
   String get settingsRowExportTitle => '导出';
@@ -38624,4 +38762,14 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get ritualSettingsSub => '早上和晚上在今天页面上的几个简短问题。随时都可以跳过。';
+
+  @override
+  String get settingsNoticesTitle => '通知';
+
+  @override
+  String get settingsNoticesSub =>
+      '你设置的提醒会准时送达。LifeOS 主动发送的通知每周最多三次，夜间不会发送。关闭后不会收到任何通知。';
+
+  @override
+  String get settingsNoticesBlocked => '你的手机不允许 LifeOS 发送通知。你可以在手机设置中更改。';
 }

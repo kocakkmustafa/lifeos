@@ -1,5 +1,5 @@
 /// Uzun çevrimdışı kalan cihazın silinmiş kaydı diriltmesine karşı koruma
-/// (docs/CLOUD_SYNC_QUOTA_POLICY.md §3 "Açık risk").
+/// (docs/CLOUD_SYNC_QUOTA_POLICY.md §5).
 ///
 /// Sunucu temizliği, bekleme süresini aşmış silinmiş satırları kalıcı siler;
 /// o süreden uzun çevrimdışı kalan bir cihaz silmeyi hiç göremez. Yerelinde duran

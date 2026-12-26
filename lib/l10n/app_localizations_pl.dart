@@ -6132,11 +6132,11 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get settingsSyncQuotaSnack =>
-      'Pamięć w chmurze jest pełna, dlatego synchronizacja jest wstrzymana. Twoje dane są bezpieczne na tym urządzeniu. Spróbuj ponownie później.';
+      'Pamięć w chmurze jest pełna. Nowe wpisy i dłuższe zmiany zostają tylko na tym urządzeniu. Aby zwolnić miejsce, trwale usuń kategorie w sekcji Centrum archiwum. Zmiany z innych urządzeń nadal docierają.';
 
   @override
   String get settingsSyncQuotaRowSub =>
-      'Chmura pełna — synchronizacja wstrzymana';
+      'Chmura pełna: nowe wpisy zostają na tym urządzeniu';
 
   @override
   String get settingsSyncPausedSub =>
@@ -6145,6 +6145,73 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get settingsSyncPausedSnack =>
       'Synchronizacja jest u nas na jakiś czas wstrzymana. Twoje dane są bezpieczne na tym urządzeniu i nic nie zginęło. Później wznowi się sama.';
+
+  @override
+  String get syncReviewTitle => 'Zmienione na dwóch urządzeniach';
+
+  @override
+  String syncReviewRowSub(int count) {
+    return 'Do obejrzenia: $count';
+  }
+
+  @override
+  String get syncReviewIntro =>
+      'Dwa Twoje urządzenia zmieniły ten sam wpis albo to urządzenie nie mogło odczytać własnej wersji. Wersja, która się liczy, jest pierwsza. Druga zostaje tutaj i znika 30 dni po tym, jak ją zobaczysz.';
+
+  @override
+  String get syncReviewClock =>
+      'O tym, co jest późniejsze, decydują zegary urządzeń. Jeśli jeden się myli, może liczyć się niewłaściwa wersja.';
+
+  @override
+  String get syncReviewSeenBefore => 'Już obejrzane';
+
+  @override
+  String get syncReviewMore =>
+      'Obie wersje różnią się też czymś, czego tu nie widać, na przykład ikoną, kolorem lub częstotliwością.';
+
+  @override
+  String get syncReviewEmpty => 'Nie ma nic do obejrzenia.';
+
+  @override
+  String get syncReviewCounts => 'Ta wersja się liczy';
+
+  @override
+  String get syncReviewOther => 'Ta wersja się nie liczy';
+
+  @override
+  String get syncReviewThisDevice => 'To urządzenie';
+
+  @override
+  String get syncReviewOtherDevice => 'Drugie urządzenie';
+
+  @override
+  String get syncReviewDeleted => 'Usunięto';
+
+  @override
+  String get syncReviewSeen => 'Widzę, zamknij';
+
+  @override
+  String syncReviewDropped(int count) {
+    return 'Starsze wersje, których już nie ma, bo lista była pełna: $count';
+  }
+
+  @override
+  String syncRefusedUpdateApp(int count) {
+    return 'Zapisane w nowszej wersji LifeOS: $count. Zaktualizuj aplikację, aby je zobaczyć.';
+  }
+
+  @override
+  String syncRefusedTryAgain(int count) {
+    return 'Nie udało się odczytać: $count. Pozostają na serwerze; spróbujemy ponownie.';
+  }
+
+  @override
+  String get syncRefusedNotYours =>
+      'Wpisy z innego konta nie zostały pokazane.';
+
+  @override
+  String get syncUpdateAppSnack =>
+      'Synchronizacja zakończona. Niektóre wpisy wymagają nowszej wersji LifeOS: zaktualizuj aplikację.';
 
   @override
   String get settingsRowExportTitle => 'Eksport';
@@ -20407,4 +20474,15 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get ritualSettingsSub =>
       'Kilka krótkich pytań w Dziś, rano i wieczorem. Pominięcie jest zawsze w porządku.';
+
+  @override
+  String get settingsNoticesTitle => 'Powiadomienia';
+
+  @override
+  String get settingsNoticesSub =>
+      'Ustawione przypomnienia przychodzą o swojej porze. Sam z siebie LifeOS pisze najwyżej trzy razy w tygodniu i nie w nocy. Wyłączone: nic nie przychodzi.';
+
+  @override
+  String get settingsNoticesBlocked =>
+      'Telefon nie pozwala na powiadomienia z LifeOS. Możesz to zmienić w ustawieniach telefonu.';
 }

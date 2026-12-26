@@ -49,6 +49,7 @@ When a person restores a purchase whose ownerless row was removed, `/verify` wri
 | AI consent, current state | `ai_gateway_private.consents` | as long as the account | the gateway reads it before every request | removed with the account |
 | Consent decisions (history: given, withdrawn, text version) | `ai_gateway_private.consent_decisions` | as long as the account | they prove what the person agreed to while the account processes data on that basis | removed with the account |
 | Synced records, profile, subscription state | `public.encrypted_sync_records`, `public.user_profiles`, `public.subscriptions` and the other tables of the person | as long as the account. A synced record the person deletes leaves a deletion marker (encrypted like every synced record, readable only by the person's devices; id, type, key version, hash, device and times in the clear) until the account is deleted; erasure markers (`tracker_erasure_markers`, ids only) likewise; a household is only marked deleted | they are the service; the marker tells the other devices that the record is gone | removed with the account |
+| Count of synced records | `ops_private.encrypted_sync_usage` | as long as the account | one row per account: number of records and deletions, bytes, time of the last change, no content; the storage limit reads it at every write | removed with the account |
 | AI budget per day, money totals, budget notes | `ai_gateway_private.spend_days`, `totals`, `budget_alerts` | no limit | no person in them: sums and times only | not concerned |
 
 ## Kept by a third party

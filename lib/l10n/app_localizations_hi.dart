@@ -6113,11 +6113,11 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get settingsSyncQuotaSnack =>
-      'क्लाउड स्टोरेज भर गया है, इसलिए सिंक रोक दिया गया है। आपका डेटा इस डिवाइस पर सुरक्षित है। कृपया बाद में फिर कोशिश करें।';
+      'क्लाउड स्टोरेज भर गया है। नए रिकॉर्ड और लंबे हुए बदलाव केवल इस डिवाइस पर रहते हैं। जगह बनाने के लिए संग्रह केंद्र में श्रेणियाँ हमेशा के लिए हटाएँ। आपके दूसरे डिवाइस के बदलाव आते रहेंगे।';
 
   @override
   String get settingsSyncQuotaRowSub =>
-      'क्लाउड स्टोरेज भरा है — सिंक रुका हुआ है';
+      'क्लाउड स्टोरेज भरा है: नए रिकॉर्ड इस डिवाइस पर रहते हैं';
 
   @override
   String get settingsSyncPausedSub =>
@@ -6126,6 +6126,72 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get settingsSyncPausedSnack =>
       'सिंक हमारी ओर से कुछ समय के लिए रुका हुआ है। आपका डेटा इस डिवाइस पर सुरक्षित है और कुछ भी नहीं खोया। बाद में यह अपने आप फिर चलेगा।';
+
+  @override
+  String get syncReviewTitle => 'दो डिवाइस पर बदला गया';
+
+  @override
+  String syncReviewRowSub(int count) {
+    return 'देखने के लिए: $count';
+  }
+
+  @override
+  String get syncReviewIntro =>
+      'आपके दो डिवाइस ने एक ही रिकॉर्ड बदला, या यह डिवाइस अपना संस्करण नहीं पढ़ सका। मान्य संस्करण सबसे पहले है। दूसरा यहीं रहता है और आपके देखने के 30 दिन बाद हट जाता है।';
+
+  @override
+  String get syncReviewClock =>
+      'कौन-सा बदलाव बाद का है, यह डिवाइस की घड़ियाँ तय करती हैं। अगर कोई घड़ी ग़लत है, तो ग़लत संस्करण मान्य हो सकता है।';
+
+  @override
+  String get syncReviewSeenBefore => 'पहले देखे गए';
+
+  @override
+  String get syncReviewMore =>
+      'दोनों संस्करण किसी ऐसी चीज़ में भी अलग हैं जो यहाँ नहीं दिखती, जैसे आइकन, रंग या आवृत्ति।';
+
+  @override
+  String get syncReviewEmpty => 'देखने के लिए कुछ नहीं है।';
+
+  @override
+  String get syncReviewCounts => 'यह संस्करण मान्य है';
+
+  @override
+  String get syncReviewOther => 'यह संस्करण मान्य नहीं है';
+
+  @override
+  String get syncReviewThisDevice => 'यह डिवाइस';
+
+  @override
+  String get syncReviewOtherDevice => 'दूसरा डिवाइस';
+
+  @override
+  String get syncReviewDeleted => 'हटाया गया';
+
+  @override
+  String get syncReviewSeen => 'मैंने देख लिया';
+
+  @override
+  String syncReviewDropped(int count) {
+    return 'सूची भर जाने से हटे पुराने संस्करण: $count';
+  }
+
+  @override
+  String syncRefusedUpdateApp(int count) {
+    return 'LifeOS के नए संस्करण से सहेजे गए: $count। इन्हें देखने के लिए ऐप अपडेट करें।';
+  }
+
+  @override
+  String syncRefusedTryAgain(int count) {
+    return 'पढ़े नहीं जा सके: $count। वे सर्वर पर रहते हैं; हम फिर कोशिश करेंगे।';
+  }
+
+  @override
+  String get syncRefusedNotYours => 'दूसरे खाते के रिकॉर्ड नहीं दिखाए गए।';
+
+  @override
+  String get syncUpdateAppSnack =>
+      'सिंक पूरा हुआ। कुछ रिकॉर्ड के लिए LifeOS का नया संस्करण चाहिए: ऐप अपडेट करें।';
 
   @override
   String get settingsRowExportTitle => 'एक्सपोर्ट करें';
@@ -20213,4 +20279,15 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get ritualSettingsSub =>
       'सुबह और शाम आज में कुछ छोटे सवाल। छोड़ना हमेशा ठीक है।';
+
+  @override
+  String get settingsNoticesTitle => 'सूचनाएँ';
+
+  @override
+  String get settingsNoticesSub =>
+      'आपके लगाए रिमाइंडर अपने समय पर आते हैं। LifeOS अपनी ओर से हफ्ते में ज़्यादा से ज़्यादा तीन बार लिखता है और रात में नहीं। बंद होने पर कुछ नहीं आता।';
+
+  @override
+  String get settingsNoticesBlocked =>
+      'आपका फ़ोन LifeOS की सूचनाओं की अनुमति नहीं देता। इसे फ़ोन की सेटिंग में बदला जा सकता है।';
 }

@@ -14,6 +14,7 @@ library;
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/sync/encrypted_sync_repository.dart';
 import 'package:lifeos/core/sync/sync_error_code.dart';
+import 'package:lifeos/core/sync/sync_quota.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
 
 /// Account-scoped meta key of the queue.
@@ -41,7 +42,15 @@ enum SyncSendReason {
   damaged,
 
   /// Other devices kept writing the record during all attempts.
-  contention;
+  contention,
+
+  /// The account has no room for it (L2-130). Deletions and what gets smaller
+  /// go through meanwhile, and everything from other devices arrives.
+  quota;
+
+  /// The server had this record, in a form this app could not read. When it is
+  /// no longer there, it was deleted since; it is not "never sent".
+  bool get wasOnServer => this == newerFormat || this == unreadable;
 
   /// The fixed code shown and logged for the reason; null: no fault.
   String? get errorCode => switch (this) {
@@ -50,17 +59,23 @@ enum SyncSendReason {
     unreadable => kSyncErrCrypto,
     damaged => kSyncErrStorage,
     contention => kSyncErrContention,
+    quota => kSyncQuotaMessage,
   };
 }
 
 /// The reason when [error] concerns only the record that was being sent; null
-/// when it concerns the whole run (network, sign-in, root key, quota, a stopped
-/// server, or an answer this app does not know): then the run ends.
+/// when it concerns the whole run (network, sign-in, root key, a stopped server,
+/// or an answer this app does not know): then the run ends.
 SyncSendReason? sendReasonOf(Object error) {
   if (error is EncryptedSyncContentionException) {
     return SyncSendReason.contention;
   }
   if (error is EncryptedSyncRowException) return SyncSendReason.unreadable;
+  if (isSyncQuotaExceeded(error)) {
+    return isSyncRecordTooLarge(error)
+        ? SyncSendReason.refused
+        : SyncSendReason.quota;
+  }
   if (error is PostgrestException) {
     final code = error.code ?? '';
     // SQLSTATE class 22: a value the server cannot store (an id that is no
@@ -142,14 +157,20 @@ final class SyncSendQueue {
   /// A refusal is asked again after 2, 4, 8 … minutes, at the latest after this.
   static const Duration longestWait = Duration(hours: 6);
 
+  /// For want of room the wait is shorter: room is also made by an erasure, by
+  /// another device or by a higher limit, and nothing tells this device.
+  static const Duration longestWaitForRoom = Duration(minutes: 30);
+
   Set<String> get ids => _waiting.keys.toSet();
   bool contains(String id) => _waiting.containsKey(id);
   SyncSendWait? operator [](String id) => _waiting[id];
   bool has(SyncSendReason reason) =>
       _waiting.values.any((w) => w.reason == reason);
 
-  /// The fixed code of the first record that waits because of a fault.
+  /// The fixed code of the first record that waits because of a fault; a full
+  /// account before all others, because the person can change that.
   String? get errorCode {
+    if (has(SyncSendReason.quota)) return kSyncQuotaMessage;
     for (final w in _waiting.values) {
       final code = w.reason.errorCode;
       if (code != null) return code;
@@ -181,18 +202,29 @@ final class SyncSendQueue {
     final waits = reason.errorCode != null;
     final minutes = tries < 9 ? 1 << tries : longestWait.inMinutes;
     final wait = Duration(minutes: minutes);
+    final longest = reason == SyncSendReason.quota
+        ? longestWaitForRoom
+        : longestWait;
     _waiting[id] = SyncSendWait(
       kind: kind,
       at: at,
       reason: reason,
       tries: tries,
       nextTryAt: waits
-          ? now + (wait < longestWait ? wait : longestWait).inMilliseconds
+          ? now + (wait < longest ? wait : longest).inMilliseconds
           : 0,
     );
   }
 
   void done(String id) => _waiting.remove(id);
+
+  /// There is room again: what waited for it is asked in the next run.
+  void roomFreed() {
+    for (final MapEntry(:key, value: w) in _waiting.entries.toList()) {
+      if (w.reason != SyncSendReason.quota) continue;
+      _waiting[key] = SyncSendWait(kind: w.kind, at: w.at, reason: w.reason);
+    }
+  }
 
   /// Records that are no longer on this device have nothing to send.
   void keepOnly(Set<String> localIds) =>

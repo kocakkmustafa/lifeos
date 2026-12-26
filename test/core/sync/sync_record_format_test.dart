@@ -309,8 +309,14 @@ void main() {
           at: _timeOf(payload),
         );
         final kept = Row.from(example['row'] as Map);
+        // content_hash is keyed since L2-131; the examples keep the older value,
+        // and a row that carries it opens as before (the test above).
         for (final column in fresh.keys.where(
-          (c) => c != 'nonce_b64' && c != 'ciphertext_b64',
+          (c) => !const {
+            'nonce_b64',
+            'ciphertext_b64',
+            'content_hash',
+          }.contains(c),
         )) {
           expect(kept[column], fresh[column], reason: '$name $column');
         }

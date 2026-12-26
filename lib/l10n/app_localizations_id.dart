@@ -6125,11 +6125,11 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get settingsSyncQuotaSnack =>
-      'Penyimpanan cloud penuh, jadi sinkronisasi dijeda. Datamu aman di perangkat ini. Coba lagi nanti.';
+      'Penyimpanan cloud penuh. Catatan baru dan perubahan yang lebih panjang hanya tersimpan di perangkat ini. Untuk memberi ruang, hapus kategori secara permanen di Pusat Arsip. Perubahan dari perangkatmu yang lain tetap masuk.';
 
   @override
   String get settingsSyncQuotaRowSub =>
-      'Penyimpanan cloud penuh — sinkronisasi dijeda';
+      'Penyimpanan cloud penuh: catatan baru tetap di perangkat ini';
 
   @override
   String get settingsSyncPausedSub =>
@@ -6138,6 +6138,72 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get settingsSyncPausedSnack =>
       'Sinkronisasi sedang dijeda dari pihak kami untuk sementara. Datamu aman di perangkat ini dan tidak ada yang hilang. Nanti akan berlanjut dengan sendirinya.';
+
+  @override
+  String get syncReviewTitle => 'Diubah di dua perangkat';
+
+  @override
+  String syncReviewRowSub(int count) {
+    return 'Perlu dilihat: $count';
+  }
+
+  @override
+  String get syncReviewIntro =>
+      'Dua perangkatmu mengubah catatan yang sama, atau perangkat ini tidak dapat membaca versinya sendiri. Versi yang berlaku ada di urutan pertama. Versi lainnya tetap di sini dan dihapus 30 hari setelah kamu melihatnya.';
+
+  @override
+  String get syncReviewClock =>
+      'Jam perangkat menentukan mana yang lebih baru. Jika salah satunya keliru, versi yang salah bisa berlaku.';
+
+  @override
+  String get syncReviewSeenBefore => 'Sudah dilihat';
+
+  @override
+  String get syncReviewMore =>
+      'Kedua versi juga berbeda dalam hal yang tidak ditampilkan di sini, misalnya ikon, warna, atau frekuensi.';
+
+  @override
+  String get syncReviewEmpty => 'Tidak ada yang perlu dilihat.';
+
+  @override
+  String get syncReviewCounts => 'Versi ini berlaku';
+
+  @override
+  String get syncReviewOther => 'Versi ini tidak berlaku';
+
+  @override
+  String get syncReviewThisDevice => 'Perangkat ini';
+
+  @override
+  String get syncReviewOtherDevice => 'Perangkat lain';
+
+  @override
+  String get syncReviewDeleted => 'Dihapus';
+
+  @override
+  String get syncReviewSeen => 'Sudah saya lihat';
+
+  @override
+  String syncReviewDropped(int count) {
+    return 'Versi lama yang hilang karena daftar penuh: $count';
+  }
+
+  @override
+  String syncRefusedUpdateApp(int count) {
+    return 'Disimpan oleh versi LifeOS yang lebih baru: $count. Perbarui aplikasi untuk melihatnya.';
+  }
+
+  @override
+  String syncRefusedTryAgain(int count) {
+    return 'Tidak dapat dibaca: $count. Tetap ada di server; kami akan mencoba lagi.';
+  }
+
+  @override
+  String get syncRefusedNotYours => 'Catatan dari akun lain tidak ditampilkan.';
+
+  @override
+  String get syncUpdateAppSnack =>
+      'Sinkronisasi selesai. Beberapa catatan memerlukan versi LifeOS yang lebih baru: perbarui aplikasi.';
 
   @override
   String get settingsRowExportTitle => 'Ekspor';
@@ -20260,4 +20326,15 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get ritualSettingsSub =>
       'Beberapa pertanyaan singkat di Hari ini, pagi dan malam. Melewatinya selalu boleh.';
+
+  @override
+  String get settingsNoticesTitle => 'Notifikasi';
+
+  @override
+  String get settingsNoticesSub =>
+      'Pengingat yang kamu atur datang pada waktunya. Atas inisiatif sendiri, LifeOS menulis paling banyak tiga kali seminggu dan tidak pada malam hari. Nonaktif: tidak ada yang datang.';
+
+  @override
+  String get settingsNoticesBlocked =>
+      'Ponselmu tidak mengizinkan notifikasi dari LifeOS. Kamu bisa mengubahnya di pengaturan ponsel.';
 }
