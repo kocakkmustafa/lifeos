@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:lifeos/app/di/account_rows_follow.dart';
+import 'package:lifeos/app/notices_follow.dart';
 import 'package:lifeos/core/database/database_boot_manager.dart';
 import 'package:lifeos/core/error/error_handler.dart';
 import 'package:lifeos/core/services/home_widget_service.dart';
@@ -47,7 +48,10 @@ Future<void> runAfterDatabaseOpens(ProviderContainer container) async {
     await DatabaseBootManager.opened;
     // Read only now: a retry opens a new database.
     final notifSvc = container.read(routineNotificationServiceProvider);
+    final situation = await AwesomeRoutineNotificationService.situation();
     await container.read(accountRowsFollowProvider).start();
+    // L2-104: later changes and presses on "Done" need no new start.
+    unawaited(container.read(noticesFollowProvider).start(situation));
     // A/1: the finance-due reminder follows the current finance owner.
     // Deferred one turn so the account lifetime has already moved on.
     ScopeService.changes.addListener(

@@ -4,7 +4,7 @@ import 'package:lifeos/core/localization/app_locale.dart';
 import 'package:lifeos/core/localization/stored_locale.dart';
 import 'dart:async';
 import 'dart:convert';
-import 'dart:ui' show Color, PlatformDispatcher;
+import 'dart:ui' show Color, DartPluginRegistrant, PlatformDispatcher;
 
 import 'package:awesome_notifications/awesome_notifications.dart';
 import 'package:drift/drift.dart' show OrderingTerm;
@@ -15,6 +15,7 @@ import 'package:lifeos/core/services/memory_category_preferences.dart';
 import 'package:lifeos/core/services/memory_facts_service.dart';
 import 'package:lifeos/core/services/mentor_notice_preferences.dart';
 import 'package:lifeos/core/services/mentor_persona_service.dart';
+import 'package:lifeos/core/services/notice_store.dart';
 import 'package:lifeos/features/brain/domain/mentor_notice.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
@@ -25,14 +26,27 @@ import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/mappers/cross_module/cross_module_mappers.dart';
 import 'package:lifeos/domain/compute/asset_reminders.dart';
 import 'package:lifeos/domain/compute/finance_reflection.dart';
+import 'package:lifeos/domain/compute/notice_budget.dart';
 import 'package:lifeos/domain/compute/reengagement.dart';
 import 'package:lifeos/domain/models/cross_module/routine.dart';
 
-/// Taps and buttons need no work of their own: a tap opens the app. The plugin
-/// asks for a top-level function; with one set it empties its lists of created,
-/// shown and dismissed notices at every start and return to the app.
+/// A tap opens the app and needs no work of its own. "Done" is kept as a press
+/// ([NoticeStore.addDone]): it may come while the app and its encrypted
+/// database are closed, so the app writes the log at its next start or return
+/// (`reminder_done.dart`). The plugin asks for a top-level function; with one
+/// set it empties its lists of created, shown and dismissed notices at every
+/// start and return to the app.
 @pragma('vm:entry-point')
-Future<void> onReminderAction(ReceivedAction action) async {}
+Future<void> onReminderAction(ReceivedAction action) async {
+  final id = action.id;
+  if (id == null || action.buttonKeyPressed != kReminderDoneKey) return;
+  DartPluginRegistrant.ensureInitialized();
+  final prefs = await SharedPreferences.getInstance();
+  await NoticeStore.addDone(prefs, id, DateTime.now());
+}
+
+/// The key of the button "Done".
+const String kReminderDoneKey = 'ROUTINE_COMPLETE';
 
 /// Boundary around the platform notification scheduler.
 ///
@@ -57,7 +71,8 @@ abstract class RoutineNotificationService {
   Future<bool> init({bool requestPermission = true});
 
   /// Schedule (or reschedule) the daily reminder for [routine]. If the
-  /// routine has no `metadata.reminderTime`, any old schedule is cancelled.
+  /// routine has no `metadata.reminderTime`, or the person switched notices
+  /// off, any old schedule is cancelled.
   /// Returns plugin acknowledgement, not proof of delivery on a device.
   Future<bool> schedule(Routine routine);
 
@@ -225,8 +240,11 @@ class AwesomeRoutineNotificationService implements RoutineNotificationService {
   /// Faz 1.8: hatırlatma gövdesi mentor personasının sesinden gelir —
   /// bildirim "sistemden" değil karakterden gelince ton suçlamasız
   /// kalır (Finch pattern'i).
+  /// L2-104: after the crisis card was shown, no voice pushes.
   static String _personaBody(AppLocalizations l10n) =>
-      switch (MentorPersonaService.currentSync()) {
+      switch (CrisisPause.active
+      ? MentorPersona.calm
+      : MentorPersonaService.currentSync()) {
         MentorPersona.calm => l10n.routineReminderBodyCalm,
         MentorPersona.tough => l10n.routineReminderBodyTough,
         MentorPersona.stoic => l10n.routineReminderBodyStoic,
@@ -263,6 +281,7 @@ class AwesomeRoutineNotificationService implements RoutineNotificationService {
       );
 
       await _refreshPlanned();
+      await _readZone();
 
       // Permissions are opt-in — only prompt if the caller wants an
       // interactive ask AND the user hasn't decided. Boot rehydrate passes
@@ -300,14 +319,40 @@ class AwesomeRoutineNotificationService implements RoutineNotificationService {
     }
   }
 
+  /// The plugin keeps the zone of the app's start; after a journey notices
+  /// are planned by the clock the person now lives by.
+  static Future<void> _readZone() async {
+    try {
+      AwesomeNotifications.localTimeZoneIdentifier =
+          await AwesomeNotifications().getLocalTimeZoneIdentifier();
+    } catch (e) {
+      _log.fine('time zone not read: ${e.runtimeType}');
+    }
+  }
+
+  /// What the plan was made for: permission, zone and local day. When it is
+  /// another one than at the last plan, everything is planned again.
+  static Future<String> situation() async {
+    final now = DateTime.now();
+    Object? allowed, zone;
+    try {
+      allowed = await AwesomeNotifications().isNotificationAllowed();
+      zone = await AwesomeNotifications().getLocalTimeZoneIdentifier();
+    } catch (e) {
+      _log.fine('situation not read: ${e.runtimeType}');
+    }
+    return '$allowed|$zone|${now.timeZoneOffset.inMinutes}|'
+        '${now.year}-${now.month}-${now.day}';
+  }
+
   @override
   Future<bool> schedule(Routine routine) => _scheduleRoutine(routine);
 
   /// [mentorNote]: taşıyıcı hatırlatmada mentör notu ([rearmMentorNotice]);
   /// "günde en fazla 1 bildirim" vaadi için ayrı bildirim yerine buraya eklenir.
   Future<bool> _scheduleRoutine(Routine routine, {String? mentorNote}) async {
-    final reminder = _extractReminderTime(routine.metadataJson);
-    if (reminder == null) {
+    final reminder = reminderTimeOf(routine.metadataJson);
+    if (reminder == null || await _off()) {
       // Make sure any stale schedule is cancelled when the reminder
       // is cleared via edit.
       return cancel(routine.id);
@@ -318,7 +363,7 @@ class AwesomeRoutineNotificationService implements RoutineNotificationService {
     final minute = int.tryParse(parts[1]);
     if (hour == null || minute == null) return false;
 
-    final id = _idFromRoutineId(routine.id);
+    final id = noticeIdOf(routine.id);
     try {
       final l10n = _l10n();
       await AwesomeNotifications().cancel(id);
@@ -342,7 +387,7 @@ class AwesomeRoutineNotificationService implements RoutineNotificationService {
         ),
         actionButtons: [
           NotificationActionButton(
-            key: 'ROUTINE_COMPLETE',
+            key: kReminderDoneKey,
             label: l10n.routineReminderActionDone,
             actionType: ActionType.SilentBackgroundAction,
           ),
@@ -371,7 +416,7 @@ class AwesomeRoutineNotificationService implements RoutineNotificationService {
 
   @override
   Future<bool> cancel(String routineId) async {
-    final id = _idFromRoutineId(routineId);
+    final id = noticeIdOf(routineId);
     try {
       await AwesomeNotifications().cancel(id);
       return true;
@@ -381,8 +426,16 @@ class AwesomeRoutineNotificationService implements RoutineNotificationService {
     }
   }
 
+  static Future<bool> _off() async =>
+      NoticeStore.isOff(await SharedPreferences.getInstance());
+
   @override
   Future<void> rehydrateAll() async {
+    if (await _off()) {
+      // Also what another part planned meanwhile.
+      await _cancelPlanned();
+      return;
+    }
     // Faz 1.7: skip the DB scan + reschedule loop entirely when the user
     // hasn't granted notification permission — rehydration would be pure
     // overhead (every schedule() call below would fail at the OS level
@@ -399,18 +452,30 @@ class AwesomeRoutineNotificationService implements RoutineNotificationService {
       return;
     }
 
-    final rows = await (_db.selectOwn(
-      _db.routines,
-    )..where((r) => r.deletedAt.isNull())).get();
+    await _readZone();
+    // Every invitation chooses anew below, in the order of this method.
+    await NoticeStore.forgetPlanned(
+      await SharedPreferences.getInstance(),
+      now: DateTime.now(),
+    );
+
+    final rows = await _db.selectOwn(_db.routines).get();
     int scheduled = 0;
     for (final row in rows) {
       final r = RoutineMapper.fromData(row);
-      if (_extractReminderTime(r.metadataJson) != null) {
+      if (row.deletedAt == null && reminderTimeOf(r.metadataJson) != null) {
         await schedule(r);
         scheduled++;
+      } else {
+        // Deleted, or its time taken away, while nobody told the system.
+        await cancel(r.id);
       }
     }
     _log.info('rehydrateAll — $scheduled reminders re-armed');
+
+    // Dates the person set come first: invitations keep off their days.
+    await rearmFinanceDue();
+    await _rearmAssetDue();
 
     // v2 L2.4: yeniden-aktivasyon davetini son GERÇEK log tarihine göre
     // ileri kur (aktivite sürdükçe hiç ateşlenmez; pasiflikte 7. günde
@@ -441,7 +506,7 @@ class AwesomeRoutineNotificationService implements RoutineNotificationService {
       );
       if (touchAt != null) {
         final l10n = _l10n();
-        await _armOneOff(
+        await _invite(
           id: _earlyWindowNotifId,
           title: l10n.earlyWindowTitle,
           body: l10n.earlyWindowBody,
@@ -453,17 +518,13 @@ class AwesomeRoutineNotificationService implements RoutineNotificationService {
       _log.fine('early-window scheduling skipped: $e');
     }
 
-    // v2 L4: finans vade hatırlatması — en yakın GELECEK vade sabahı.
-    // Hub'daki "vadesi gelenler" kartı asıl yüzeydir; bu nazik bir yedek.
-    // Onay yine kullanıcıda (bildirim hiçbir şey kaydetmez).
-    await rearmFinanceDue();
-
     // v2 L4.5: haftalık kakeibo-yansıma — Pazar 20:00'a tek davet; her boot
     // ileri kurulur (idempotent re-arm), geçmişe asla kurulmaz.
     try {
       final l10n = _l10n();
-      await _armOneOff(
+      await _invite(
         id: _reflectionNotifId,
+        everyDays: 7,
         title: l10n.financeReflectNotifTitle,
         body: l10n.financeReflectNotifBody,
         at: weeklyReflectionFireTime(now: DateTime.now()),
@@ -473,6 +534,10 @@ class AwesomeRoutineNotificationService implements RoutineNotificationService {
       _log.fine('reflection scheduling skipped: $e');
     }
 
+    await rearmMentorNotice();
+  }
+
+  Future<void> _rearmAssetDue() async {
     // v2 L5: varlık vade hatırlatması — aktif hatırlatmaların dueDate'i +
     // tüm varlıkların garanti/sigorta tarihleri arasından en yakın GELECEK
     // tarih. Detay ekranındaki hatırlatma bölümü asıl yüzeydir; bu nazik bir
@@ -514,13 +579,11 @@ class AwesomeRoutineNotificationService implements RoutineNotificationService {
           label: 'asset-due',
         );
       } else {
-        await AwesomeNotifications().cancel(_assetDueNotifId);
+        await _dropOneOff(_assetDueNotifId);
       }
     } catch (e) {
       _log.fine('asset-due scheduling skipped: $e');
     }
-
-    await rearmMentorNotice();
   }
 
   @override
@@ -554,7 +617,7 @@ class AwesomeRoutineNotificationService implements RoutineNotificationService {
       )..where((r) => r.deletedAt.isNull())).get();
       for (final row in rows) {
         final r = RoutineMapper.fromData(row);
-        final parts = _extractReminderTime(r.metadataJson)?.split(':');
+        final parts = reminderTimeOf(r.metadataJson)?.split(':');
         final h = parts?.length == 2 ? int.tryParse(parts![0]) : null;
         final m = parts?.length == 2 ? int.tryParse(parts![1]) : null;
         if (h == null || m == null) continue;
@@ -562,6 +625,12 @@ class AwesomeRoutineNotificationService implements RoutineNotificationService {
         minutes[r.id] = h * 60 + m;
       }
       final carrier = mentorNoticeCarrier(minutes);
+      if (CrisisPause.active &&
+          MentorPersonaService.currentSync() != MentorPersona.calm) {
+        for (final r in reminders.values) {
+          if (r.id != carrier) await _scheduleRoutine(r);
+        }
+      }
       if (carrier != null) {
         final merge =
             body != null &&
@@ -571,7 +640,7 @@ class AwesomeRoutineNotificationService implements RoutineNotificationService {
           mentorNote: merge ? body : null,
         );
         if (merge) {
-          await AwesomeNotifications().cancel(_mentorNoticeNotifId);
+          await _dropOneOff(_mentorNoticeNotifId);
           _log.fine('mentor notice merged into routine reminder');
           return;
         }
@@ -579,12 +648,16 @@ class AwesomeRoutineNotificationService implements RoutineNotificationService {
       }
 
       if (fireAt == null || body == null) {
-        await AwesomeNotifications().cancel(_mentorNoticeNotifId);
+        await _dropOneOff(_mentorNoticeNotifId);
         _log.fine('mentor notice cancelled (off or nothing grounded)');
         return;
       }
-      await _armOneOff(
+      await _invite(
         id: _mentorNoticeNotifId,
+        everyDays:
+            MentorNoticePreferences.read(prefs) == MentorNoticeFrequency.weekly
+            ? 7
+            : 1,
         title: l10n.mentorNoticeTitle,
         body: body,
         at: fireAt,
@@ -596,7 +669,7 @@ class AwesomeRoutineNotificationService implements RoutineNotificationService {
   }
 
   @override
-  Future<void> scheduleReengagement(DateTime at) => _armOneOff(
+  Future<void> scheduleReengagement(DateTime at) => _invite(
     id: _reengageNotifId,
     title: _l10n().reengageTitle,
     body: _l10n().reengageBody,
@@ -609,7 +682,7 @@ class AwesomeRoutineNotificationService implements RoutineNotificationService {
     final owner = FinanceOwner.tryCapture();
     try {
       if (owner == null) {
-        await AwesomeNotifications().cancel(_financeDueNotifId);
+        await _dropOneOff(_financeDueNotifId);
         return;
       }
       final subs =
@@ -627,7 +700,7 @@ class AwesomeRoutineNotificationService implements RoutineNotificationService {
         if (earliest == null || d.isBefore(earliest)) earliest = d;
       }
       if (earliest == null) {
-        await AwesomeNotifications().cancel(_financeDueNotifId);
+        await _dropOneOff(_financeDueNotifId);
         return;
       }
       final l10n = _l10n();
@@ -641,7 +714,7 @@ class AwesomeRoutineNotificationService implements RoutineNotificationService {
       if (!owner.isCurrent) {
         // The owner changed while the native arm was in flight: revoke the
         // stale timing, then arm again for whoever is current now.
-        await AwesomeNotifications().cancel(_financeDueNotifId);
+        await _dropOneOff(_financeDueNotifId);
         unawaited(rearmFinanceDue());
       }
     } catch (e) {
@@ -661,6 +734,69 @@ class AwesomeRoutineNotificationService implements RoutineNotificationService {
     } catch (e) {
       _log.warning('cancelAll failed: $e');
     }
+    try {
+      await NoticeStore.clear(await SharedPreferences.getInstance());
+    } catch (e) {
+      _log.warning('notice store not cleared: ${e.runtimeType}');
+    }
+  }
+
+  /// Switched off: nothing planned is left, the switch and the count stay.
+  static Future<void> _cancelPlanned() async {
+    try {
+      await AwesomeNotifications().cancelAll();
+      await NoticeStore.forgetPlanned(
+        await SharedPreferences.getInstance(),
+        now: DateTime.now(),
+      );
+    } catch (e) {
+      _log.warning('planned notices not cancelled: ${e.runtimeType}');
+    }
+  }
+
+  /// Plans an invitation where the week and the day have room
+  /// ([invitationTime]); without room it is cancelled.
+  Future<void> _invite({
+    required int id,
+    required String title,
+    required String body,
+    required DateTime at,
+    required String label,
+    int everyDays = 1,
+  }) async {
+    final now = DateTime.now();
+    final others = [
+      for (final t in NoticeStore.times(await SharedPreferences.getInstance()))
+        // An own time that has come counts, the own plan is replaced.
+        if (t.$1 != id || !t.$2.isAfter(now)) t,
+    ];
+    bool due((int, DateTime) t) =>
+        t.$1 == _financeDueNotifId || t.$1 == _assetDueNotifId;
+    final free = invitationTime(
+      at,
+      now: now,
+      everyDays: everyDays,
+      invited: [
+        for (final t in others)
+          if (!due(t)) t.$2,
+      ],
+      due: [
+        for (final t in others)
+          if (due(t)) t.$2,
+      ],
+    );
+    if (free == null) return _dropOneOff(id);
+    await _armOneOff(id: id, title: title, body: body, at: free, label: label);
+  }
+
+  static Future<void> _dropOneOff(int id) async {
+    await AwesomeNotifications().cancel(id);
+    await NoticeStore.plan(
+      await SharedPreferences.getInstance(),
+      id,
+      null,
+      now: DateTime.now(),
+    );
   }
 
   /// Nazik kanalda tek-seferlik bildirim kurar; aynı [id] ile tekrar çağrı
@@ -673,6 +809,7 @@ class AwesomeRoutineNotificationService implements RoutineNotificationService {
     required String label,
   }) async {
     try {
+      if (await _off()) return await _dropOneOff(id);
       await AwesomeNotifications().createNotification(
         content: NotificationContent(
           id: id,
@@ -687,6 +824,12 @@ class AwesomeRoutineNotificationService implements RoutineNotificationService {
           allowWhileIdle: false,
         ),
       );
+      await NoticeStore.plan(
+        await SharedPreferences.getInstance(),
+        id,
+        at,
+        now: DateTime.now(),
+      );
       _log.info('$label invite armed for $at');
     } catch (e) {
       _log.warning('$label scheduling failed: $e');
@@ -696,7 +839,7 @@ class AwesomeRoutineNotificationService implements RoutineNotificationService {
   /// Awesome Notifications requires a non-negative 32-bit int id; we
   /// hash the UUID string deterministically so the same routine always
   /// maps to the same notification id (idempotent reschedule + cancel).
-  static int _idFromRoutineId(String routineId) {
+  static int noticeIdOf(String routineId) {
     int hash = 0;
     for (final code in routineId.codeUnits) {
       hash = (hash * 31 + code) & 0x7FFFFFFF;
@@ -704,16 +847,9 @@ class AwesomeRoutineNotificationService implements RoutineNotificationService {
     return hash;
   }
 
-  static String? _extractReminderTime(String metadataJson) {
-    try {
-      final decoded = jsonDecode(metadataJson);
-      if (decoded is Map<String, dynamic>) {
-        final t = decoded['reminderTime'];
-        if (t is String && t.isNotEmpty) return t;
-      }
-    } catch (_) {}
-    return null;
-  }
+  /// `HH:mm` of the routine's reminder, or null.
+  static String? reminderTimeOf(String metadataJson) =>
+      NoOpRoutineNotificationService._extractReminderTime(metadataJson);
 }
 
 /// Production override target. Returns the awesome_notifications impl;
