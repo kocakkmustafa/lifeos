@@ -1,8 +1,6 @@
 // L2-224 c: the Day River as the start screen inside the app shell, with the
 // real screen, a small phone, large text and an open keyboard. Made-up data
 // only; no network.
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -43,16 +41,16 @@ class _River extends StartScreenChoiceNotifier {
 class _CountedEntries extends FakeAdayDeposu {
   _CountedEntries() : super(const []);
   int reads = 0;
-
-  /// While set, an answer waits for it.
-  Completer<void>? hold;
   @override
   Future<List<CaptureCandidate>> confirmedFor(String ownerRef) async {
     reads++;
-    await hold?.future;
     return super.confirmedFor(ownerRef);
   }
 }
+
+/// Where the input row keeps its answer.
+ProviderContainer _answers(WidgetTester t) =>
+    ProviderScope.containerOf(t.element(_ask));
 
 Future<GoRouter> _pump(
   WidgetTester t, {
@@ -217,11 +215,8 @@ void main() {
     t,
   ) async {
     await _pump(t);
-    final container = ProviderScope.containerOf(
-      t.element(find.byType(NehirScreen)),
-    );
     await t.enterText(_ask, 'private words');
-    container
+    _answers(t)
         .read(nehirYanitProvider.notifier)
         .koy(const NehirMesajYaniti('private question', 'private answer'));
     await t.pumpAndSettle();
@@ -231,33 +226,23 @@ void main() {
     await settleAsync(t);
     expect(find.byType(NehirScreen), findsOneWidget);
     expect(find.textContaining('private'), findsNothing);
-    expect(container.read(nehirYanitProvider), isNull);
+    expect(_answers(t).read(nehirYanitProvider), isNull);
   });
 
-  testWidgets('an answer under way when the account changes is not shown to '
-      'the next one', (t) async {
-    final entries = _CountedEntries();
-    await _pump(t, entries: entries);
-    final container = ProviderScope.containerOf(
-      t.element(find.byType(NehirScreen)),
-    );
-    final hold = entries.hold = Completer<void>();
-    final before = entries.reads;
-    await t.enterText(_ask, 'how much did I spend on coffee this week?');
-    await t.tap(find.byKey(const ValueKey('nehir-gonder')));
-    await t.pump();
-    expect(entries.reads, before + 1, reason: 'the question is under way');
-    entries.hold = null;
+  testWidgets('an answer that comes after the account changed reaches nobody', (
+    t,
+  ) async {
+    await _pump(t);
+    // The input row holds this from the question on, until its answer comes.
+    final before = _answers(t).read(nehirYanitProvider.notifier);
     addTearDown(() => ScopeService.setCurrentUserId(null));
     ScopeService.setCurrentUserId('another-account');
-    await t.pump();
-    hold.complete();
     await settleAsync(t);
-    // The late answer meets a closed input row, which throws; known, and
-    // repaired in the row itself.
-    t.takeException();
-    expect(container.read(nehirYanitProvider), isNull);
-    expect(find.textContaining('coffee'), findsNothing);
+    before.koy(const NehirMesajYaniti('private question', 'private answer'));
+    await settleAsync(t);
+    expect(_answers(t).read(nehirYanitProvider), isNull);
+    expect(find.textContaining('private'), findsNothing);
+    expect(t.takeException(), isNull);
   });
 
   testWidgets('the areas sheet offers no second river', (t) async {

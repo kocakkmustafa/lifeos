@@ -7,6 +7,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:lifeos/core/services/routine_repository.dart';
+import 'package:lifeos/features/finance/domain/providers/finance_owner_providers.dart'
+    show financeOwnerEpochProvider;
 import 'package:lifeos/features/nehir/nehir_alanlar.dart';
 import 'package:lifeos/features/nehir/nehir_anlat_sor.dart';
 import 'package:lifeos/features/nehir/nehir_ayrinti.dart';
@@ -19,6 +21,8 @@ import 'package:lifeos/features/nehir/nehir_model.dart';
 import 'package:lifeos/features/nehir/nehir_providers.dart';
 import 'package:lifeos/features/nehir/nehir_satir_karti.dart';
 import 'package:lifeos/features/nehir/nehir_strings.dart';
+import 'package:lifeos/features/nehir/nehir_taslak.dart'
+    show NehirYanitDurumu, nehirYanitProvider;
 import 'package:lifeos/features/nehir/nehir_zaman.dart';
 import 'package:lifeos/shared/design/aurora_glass.dart';
 import 'package:lifeos/shared/design/tokens.dart';
@@ -28,6 +32,20 @@ class NehirScreen extends ConsumerWidget {
 
   /// L2-224 c: shown as the start screen inside the app shell, whose bar
   /// is the one bar: no bar of its own.
+  final bool embedded;
+
+  /// Another account: a fresh input row and an answer of its own. An answer
+  /// still under way for the account before then has no place to arrive.
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => ProviderScope(
+    key: ValueKey(ref.watch(financeOwnerEpochProvider)),
+    overrides: [nehirYanitProvider.overrideWith(NehirYanitDurumu.new)],
+    child: _Nehir(embedded: embedded),
+  );
+}
+
+class _Nehir extends ConsumerWidget {
+  const _Nehir({required this.embedded});
   final bool embedded;
 
   @override

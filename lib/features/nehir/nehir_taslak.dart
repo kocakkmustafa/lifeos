@@ -411,12 +411,19 @@ class NehirYanitDurumu extends Notifier<NehirYanit?> {
     return null;
   }
 
-  void koy(NehirYanit y) => state = y;
-  void temizle() => state = null;
+  /// A late answer whose river is gone is dropped.
+  void koy(NehirYanit y) => _yaz(y);
+  void temizle() => _yaz(null);
+
+  void _yaz(NehirYanit? y) {
+    if (ref.mounted) state = y;
+  }
 }
 
 final nehirYanitProvider = NotifierProvider<NehirYanitDurumu, NehirYanit?>(
   NehirYanitDurumu.new,
+  // `NehirScreen` gives each account its own.
+  dependencies: const [],
 );
 
 /// Onay şeridinin açık/kapalı durumu (LIFE-UX-05c; varsayılan AÇIK: bekleyen
