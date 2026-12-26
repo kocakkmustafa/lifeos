@@ -64,6 +64,7 @@ class EncryptedSyncRecordMeta {
     required this.deviceId,
     required this.updatedAt,
     required this.deletedAt,
+    this.change,
   });
 
   final String id;
@@ -74,6 +75,9 @@ class EncryptedSyncRecordMeta {
   final String deviceId;
   final DateTime updatedAt;
   final DateTime? deletedAt;
+
+  /// The server's number of this change (`change_seq`), where it was read.
+  final int? change;
 }
 
 /// A successfully decrypted `encrypted_sync_records` row.
@@ -220,6 +224,7 @@ class EncryptedSyncRowCodec {
         deviceId: deviceId,
         updatedAt: updatedAt,
         deletedAt: deletedAt,
+        change: row['change_seq'] is int ? row['change_seq'] as int : null,
       ),
       payload: payload,
       refusal: refusal,
@@ -251,11 +256,18 @@ class EncryptedSyncPage {
     required this.records,
     required this.failedRowIds,
     required this.lastChange,
+    this.newerFormat = const {},
   });
 
   final List<DecryptedSyncRecord> records;
+
+  /// Rows that could not be read now; the next pull reads them again.
   final List<String> failedRowIds;
   final int lastChange;
+
+  /// L2-132: rows of a newer app, id to kind. No fault: they stay on the
+  /// server until this app is updated.
+  final Map<String, String> newerFormat;
 
   /// The newest time an author wrote on this page, at least [floor] (ms).
   int newestAuthoredAt(int floor) => records.fold(floor, (newest, r) {
@@ -523,7 +535,7 @@ class EncryptedSyncRepository {
   /// A row that fails to decrypt (wrong/missing key, tampered or corrupted
   /// envelope, malformed columns) is skipped and its id recorded in
   /// [EncryptedSyncPage.failedRowIds] — it does NOT abort the pull of the other
-  /// rows. Missing or non-increasing numbers instead throw
+  /// rows; one of a newer app is named in [EncryptedSyncPage.newerFormat]. Missing or non-increasing numbers instead throw
   /// [EncryptedSyncPageException], because completeness cannot be established
   /// by skipping them.
   Stream<EncryptedSyncPage> pages({
@@ -555,6 +567,7 @@ class EncryptedSyncRepository {
       if (rows.isEmpty) return;
       final records = <DecryptedSyncRecord>[];
       final failedRowIds = <String>[];
+      final newerFormat = <String, String>{};
 
       for (final raw in rows) {
         checkCurrent?.call();
@@ -588,7 +601,11 @@ class EncryptedSyncRepository {
           // A key resolver may wrap cancellation as a row error. Do not turn an
           // expired operation into a partial-success pull or continue its rows.
           checkCurrent?.call();
-          failedRowIds.add(id);
+          if (e.refusal == SyncRefusal.updateApp) {
+            newerFormat[id] = '${row['record_type']}';
+          } else {
+            failedRowIds.add(id);
+          }
           if (kDebugMode) {
             debugPrint('[EncryptedSync] skipped undecryptable row: $e');
           }
@@ -598,6 +615,7 @@ class EncryptedSyncRepository {
         records: records,
         failedRowIds: failedRowIds,
         lastChange: lastChange,
+        newerFormat: newerFormat,
       );
     }
   }

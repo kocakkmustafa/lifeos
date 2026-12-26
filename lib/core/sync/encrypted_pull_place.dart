@@ -1,4 +1,6 @@
 import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/sync/sync_conflicts.dart';
+import 'package:lifeos/core/sync/sync_pull_refusals.dart';
 
 /// Hesap kapsamlı meta anahtarı: yarıda kalan çekimin uyguladığı son
 /// `change_seq`. Çekim bitince boşalır; sonraki çekim yine baştan başlar.
@@ -20,7 +22,19 @@ abstract final class EncryptedPullPlace {
     'data': {'count': ids.length, 'ids': ids},
   });
 
-  /// null: the pull is complete.
-  static Future<void> keep(int? change) =>
+  static Future<void> keep(int change) =>
       HiveService.updateScopedMeta({kEncryptedPullAfterMetaKey: change});
+
+  /// The pull is complete up to [lastChange]. [whole] false: it went on after
+  /// an interruption and saw only the rest of the refused rows.
+  static Future<void> finish(
+    int lastChange,
+    SyncPullRefusals refused, {
+    required bool whole,
+  }) => HiveService.updateScopedMeta({
+    kEncryptedPullAfterMetaKey: null,
+    kSyncSeenChangeMetaKey: lastChange,
+    kSyncPullRefusalsMetaKey:
+        (whole ? refused : refused.atLeast(SyncPullRefusals.read())).toMeta(),
+  });
 }

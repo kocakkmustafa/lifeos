@@ -95,8 +95,6 @@ class HiveService {
   static const String _appHealthLogsKey = 'logs';
   static const int _appHealthLogsMax = 200;
   static const String _conflictAuditsBoxName = 'conflict_audits';
-  static const String _conflictAuditsKey = 'audits';
-  static const int _conflictAuditsMax = 500;
   static const String _lifestyleBoxName = 'lifeos_lifestyle';
   static const String _aiContextBoxName = 'ai_summary_cache';
   static const String _weeklyInsightsBoxName = 'weekly_insights';
@@ -1727,41 +1725,42 @@ class HiveService {
     await clearLogs();
   }
 
-  /// False when the same two versions were already recorded.
-  static Future<bool> appendConflictAudit(Map<String, dynamic> audit) async {
+  /// The kept versions that lost against another device; null while the box
+  /// is closed.
+  static ConflictAuditLog? get conflictAudits {
     final box = _conflictAuditsBox;
-    if (box == null) return true;
-    try {
-      final existing = box.get(_conflictAuditsKey);
-      final logs = <Map<String, dynamic>>[];
-      if (existing is List) {
-        for (final item in existing) {
-          if (item is Map) logs.add(Map<String, dynamic>.from(item));
-        }
-      }
-      final all = addConflictAudit(logs, audit, max: _conflictAuditsMax);
-      if (identical(all, logs)) return false;
-      await box.put(_conflictAuditsKey, all);
-    } catch (error, stackTrace) {
-      debugPrint('Failed to append conflict audit: $error');
-      debugPrint(stackTrace.toString());
-    }
-    return true;
+    return box == null ? null : ConflictAuditLog(box);
   }
 
-  static List<Map<String, dynamic>> readConflictAudits({int limit = 200}) {
+  @visibleForTesting
+  static void debugCloseConflictAudits() => _conflictAuditsBox = null;
+
+  /// Keeps [audit] for the open account. False when the same two versions were
+  /// already kept. Throws when it could not be kept: the caller must then leave
+  /// both versions as they are (L2-132).
+  static Future<bool> appendConflictAudit(Map<String, dynamic> audit) {
+    final log = conflictAudits;
+    if (log == null) throw HiveError('Conflict records are not open');
+    return log.add({
+      ...audit,
+      'scope': _scope(),
+    }, now: DateTime.now().millisecondsSinceEpoch);
+  }
+
+  /// Newest first, of the open account; [older] adds those of app versions
+  /// that did not write down the account.
+  static List<Map<String, dynamic>> readConflictAudits({
+    int limit = 200,
+    bool older = true,
+  }) {
     if (limit <= 0) return const [];
-    final box = _conflictAuditsBox;
-    if (box == null) return const [];
     try {
-      final existing = box.get(_conflictAuditsKey);
-      if (existing is! List) return const [];
-      final out = <Map<String, dynamic>>[];
-      for (final item in existing) {
-        if (item is Map) out.add(Map<String, dynamic>.from(item));
-      }
-      if (out.length <= limit) return out;
-      return out.take(limit).toList();
+      final scope = _scope();
+      return [
+        for (final a
+            in conflictAudits?.read() ?? const <Map<String, dynamic>>[])
+          if (a['scope'] == scope || (older && a['scope'] == null)) a,
+      ].take(limit).toList();
     } catch (error, stackTrace) {
       debugPrint('Failed to read conflict audits: $error');
       debugPrint(stackTrace.toString());

@@ -51,3 +51,10 @@ String tombstonedBoxOf(String entityType) => switch (entityType) {
   'plan' || 'tracker_plan' || 'category_plan' => TrackerSyncGateWriter.plans,
   _ => TrackerSyncGateWriter.entries,
 };
+
+/// The record kind of a box of [TrackerSyncGateWriter].
+String kindOfTrackerBox(String box) => switch (box) {
+  TrackerSyncGateWriter.trackers => 'tracker',
+  TrackerSyncGateWriter.plans => 'plan',
+  _ => 'entry',
+};

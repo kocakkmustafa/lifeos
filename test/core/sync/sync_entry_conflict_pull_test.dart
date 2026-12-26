@@ -484,7 +484,7 @@ void main() {
     expect(
       HiveService.getRecentLogs(
         200,
-      ).where((log) => log['message'] == 'Entry conflict detected'),
+      ).where((log) => log['message'] == 'Conflict detected'),
       hasLength(2),
     );
   });

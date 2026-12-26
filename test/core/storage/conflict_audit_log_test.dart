@@ -1,59 +1,171 @@
-import 'package:flutter_test/flutter_test.dart';
-import 'package:lifeos/core/storage/conflict_audit_log.dart';
+import 'dart:io';
 
-Map<String, dynamic> audit(String mine, String theirs, {bool review = false}) =>
-    {
-      'entityId': 'e1',
-      'localSnapshot': {'updatedAtEpochMs': 1, 'note': mine},
-      'remoteSnapshot': {'updatedAtEpochMs': 2, 'note': theirs},
-      'needsReview': review,
-    };
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hive_ce/hive.dart';
+import 'package:lifeos/core/storage/conflict_audit_log.dart';
+import 'package:lifeos/domain/write_gate/write_rules.dart';
+
+var _n = 0;
+
+Map<String, dynamic> audit(
+  String mine,
+  String theirs, {
+  bool review = false,
+  String scope = 'u1',
+}) => {
+  'id': 'a${_n++}',
+  'scope': scope,
+  'entityId': 'e1',
+  'localSnapshot': {'updatedAtEpochMs': 1, 'note': mine},
+  'remoteSnapshot': {'updatedAtEpochMs': 2, 'note': theirs},
+  'needsReview': review,
+};
 
 void main() {
-  test('the same two versions are kept once, whichever side they are on', () {
-    final first = addConflictAudit([], audit('a', 'b', review: true), max: 5);
-    final swapped = {
-      ...audit('a', 'b'),
-      'localSnapshot': audit('a', 'b')['remoteSnapshot'],
-      'remoteSnapshot': audit('a', 'b')['localSnapshot'],
-    };
-    expect(addConflictAudit(first, audit('a', 'b'), max: 5), first);
-    expect(addConflictAudit(first, swapped, max: 5), first);
+  late Directory directory;
+  late Box<dynamic> box;
+  late ConflictAuditLog log;
+
+  setUp(() async {
+    directory = await Directory.systemTemp.createTemp('conflict_audits_');
+    Hive.init(directory.path);
+    box = await Hive.openBox<dynamic>('conflict_audits');
+    log = ConflictAuditLog(box, toReview: 3, others: 3);
+  });
+  tearDown(() async {
+    await Hive.close();
+    await directory.delete(recursive: true);
   });
 
-  test('a value that JSON does not know does not lose the audit', () {
+  List<Object?> notes() => [
+    for (final a in log.read()) (a['localSnapshot'] as Map)['note'],
+  ];
+
+  test(
+    'the same two versions are kept once, whichever side they are on',
+    () async {
+      final first = audit('a', 'b', review: true);
+      expect(await log.add(first, now: 1), isTrue);
+      final swapped = {
+        ...audit('a', 'b'),
+        'localSnapshot': first['remoteSnapshot'],
+        'remoteSnapshot': first['localSnapshot'],
+      };
+      expect(await log.add(audit('a', 'b'), now: 2), isFalse);
+      expect(await log.add(swapped, now: 3), isFalse);
+      expect(log.read(), hasLength(1));
+    },
+  );
+
+  test('a value that JSON does not know does not lose the audit', () async {
     final odd = {
       ...audit('a', 'b'),
       'localSnapshot': {'meta': DateTime.utc(2026)},
     };
-    expect(addConflictAudit([], odd, max: 5), [odd]);
-    expect(addConflictAudit([odd], odd, max: 5), [odd]);
+    expect(await log.add(odd, now: 1), isTrue);
+    expect(await log.add({...odd, 'id': 'again'}, now: 1), isFalse);
   });
 
-  test('another version, time or entry is a new one, first in the list', () {
-    final first = [audit('a', 'b')];
+  test('another version, time, entry or account is a new one, first in the '
+      'list', () async {
+    await log.add(audit('a', 'b'), now: 1);
+    var now = 2;
     for (final next in [
-      audit('a', 'c'),
-      {...audit('a', 'b'), 'entityId': 'e2'},
-      {
-        ...audit('a', 'b'),
-        'localSnapshot': {'updatedAtEpochMs': 9, 'note': 'a'},
-      },
+      audit('c', 'b'),
+      {...audit('d', 'b'), 'entityId': 'e2'},
+      audit('a', 'b', scope: 'u2'),
     ]) {
-      expect(addConflictAudit(first, next, max: 5), [next, ...first]);
+      expect(await log.add(next, now: now++), isTrue);
+      expect(log.read().first['id'], next['id']);
     }
   });
 
-  test('when full, the oldest one nobody has to look at goes first', () {
-    final flagged = audit('typed', 'x', review: true);
-    var kept = [audit('new', 'x'), audit('old', 'x'), flagged];
-    kept = addConflictAudit(kept, audit('newer', 'x'), max: 3);
-    expect(kept, [audit('newer', 'x'), audit('new', 'x'), flagged]);
-    final all = [for (final n in 'abc'.split('')) audit(n, 'x', review: true)];
-    expect(addConflictAudit(all, audit('d', 'x', review: true), max: 3), [
-      audit('d', 'x', review: true),
-      ...all.take(2),
+  test('a full room of records to look at does not push out a new one, nor '
+      'the other way round', () async {
+    for (final (i, n) in ['a', 'b', 'c'].indexed) {
+      await log.add(audit(n, 'x', review: true), now: i);
+    }
+    await log.add(audit('d', 'x'), now: 10);
+    expect(notes(), ['d', 'c', 'b', 'a']);
+    for (final (i, n) in ['e', 'f', 'g'].indexed) {
+      await log.add(audit(n, 'x'), now: 11 + i);
+    }
+    expect(notes(), ['g', 'f', 'e', 'c', 'b', 'a']);
+    expect(log.droppedOpen('u1'), 0);
+  });
+
+  test('when the room to look at is full, the oldest goes and is '
+      'counted', () async {
+    for (final (i, n) in ['a', 'b', 'c', 'd', 'e'].indexed) {
+      await log.add(audit(n, 'x', review: true), now: i);
+    }
+    expect(notes(), ['e', 'd', 'c']);
+    expect(log.droppedOpen('u1'), 2);
+    expect(log.droppedOpen('u2'), 0);
+  });
+
+  test('the room of one account is not used up by another', () async {
+    for (final (i, n) in ['a', 'b', 'c'].indexed) {
+      await log.add(audit(n, 'x', review: true, scope: 'u2'), now: i);
+    }
+    await log.add(audit('d', 'x', review: true), now: 9);
+    expect(log.read(), hasLength(4));
+  });
+
+  test('after 30 days a record goes that nobody has to look at or that was '
+      'seen; an open one stays', () async {
+    await log.add(audit('other', 'x'), now: 0);
+    final seen = audit('seen', 'x', review: true);
+    await log.add(seen, now: 0);
+    await log.add(audit('open', 'x', review: true), now: 0);
+    await log.markSeen({'${seen['id']}'}, now: 1000);
+    await log.add(audit('n1', 'x'), now: kUndoLimitMs);
+    expect(notes(), containsAll(['other', 'seen', 'open']));
+    await log.add(audit('n2', 'x'), now: kUndoLimitMs + 1);
+    expect(notes(), isNot(contains('other')));
+    expect(notes(), contains('seen'));
+    await log.add(audit('n3', 'x'), now: kUndoLimitMs + 1001);
+    expect(notes(), isNot(contains('seen')));
+    expect(notes(), contains('open'));
+  });
+
+  test('the list of older app versions is read, split once and loses '
+      'nothing', () async {
+    final noId = audit('old2', 'x')..remove('id');
+    await box.put('audits', [
+      {
+        ...audit('old1', 'x', review: true),
+        'detectedAt': DateTime.now().toIso8601String(),
+      },
+      noId,
     ]);
-    expect(addConflictAudit(all, audit('d', 'x'), max: 3), all);
+    expect(notes(), ['old1', 'old2']);
+    await log.add(
+      audit('new', 'x'),
+      now: DateTime.now().millisecondsSinceEpoch,
+    );
+    expect(box.containsKey('audits'), isFalse);
+    expect(notes().toSet(), {'new', 'old1'}, reason: 'old2 is out of date');
+  });
+
+  test('a stop between the two writes of the split leaves no second '
+      'copy', () async {
+    final old = [
+      audit('old1', 'x', review: true),
+      audit('old2', 'x', review: true)..remove('id'),
+    ];
+    await box.put('audits', old);
+    await log.markSeen({}, now: 1);
+    await box.put('audits', old);
+    await log.markSeen({}, now: 1);
+    expect(notes()..sort(), ['old1', 'old2']);
+  });
+
+  test('records can be removed, also from the old list', () async {
+    await box.put('audits', [audit('old', 'x', review: true)]);
+    await log.removeWhere((a) => a['entityId'] == 'e2');
+    expect(box.containsKey('audits'), isTrue, reason: 'nothing to write');
+    await log.removeWhere((a) => a['entityId'] == 'e1');
+    expect(log.read(), isEmpty);
   });
 }

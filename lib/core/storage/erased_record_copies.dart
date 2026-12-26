@@ -3,15 +3,11 @@
 library;
 
 import 'package:flutter/foundation.dart';
-import 'package:hive_ce/hive.dart';
 
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/storage/resync_backup_store.dart';
 
 abstract final class ErasedRecordCopies {
-  static const String _auditsBox = 'conflict_audits';
-  static const String _auditsKey = 'audits';
-
   /// Geçerli hesapta kalıcı silinmiş (ya da izcisi kalıcı silinmiş) kayıtların
   /// kopyalarını kaldırır. Eşleşme yoksa hiçbir şey yazmaz; yinelenebilir.
   /// Asla fırlatmaz: kaydın kendi silinmesi bunu beklemez, sonraki temizlik
@@ -72,24 +68,13 @@ abstract final class ErasedRecordCopies {
     return changed ? next : runs;
   }
 
-  /// Çakışma kaydı üç kopya taşır (yerel, uzak, birleşik).
-  static Future<void> _purgeAudits() async {
-    if (!Hive.isBoxOpen(_auditsBox)) return;
-    final box = Hive.box<dynamic>(_auditsBox);
-    final audits = box.get(_auditsKey);
-    if (audits is! List) return;
-    final kept = [
-      for (final a in audits)
-        if (a is! Map ||
-            !const [
-              'localSnapshot',
-              'remoteSnapshot',
-              'mergedSnapshot',
-            ].any((s) => _erased(a['entityId'], a[s])))
-          a,
-    ];
-    if (kept.length == audits.length) return;
-    await box.put(_auditsKey, kept);
-    await box.flush();
-  }
+  /// Çakışma kaydı kopyalar taşır (yerel, uzak; eski kayıtta birleşik).
+  static Future<void> _purgeAudits() async =>
+      HiveService.conflictAudits?.removeWhere(
+        (a) => const [
+          'localSnapshot',
+          'remoteSnapshot',
+          'mergedSnapshot',
+        ].any((s) => _erased(a['entityId'], a[s])),
+      );
 }

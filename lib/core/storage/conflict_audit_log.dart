@@ -1,29 +1,163 @@
+/// L2-126, L2-132: the versions that lost against another device, kept
+/// readable on this device. Encrypted box, never sent and never exported.
+///
+/// One key per record, so that keeping one more writes only that one: after a
+/// long time without a network a single pull can bring hundreds. Older app
+/// versions kept one list under [_oldListKey]; it is split on the first write.
+library;
+
 import 'dart:convert';
 
-/// [kept], newest first, with [audit] added.
-///
-/// The same two versions of an entry are kept once: a copy that is pulled
-/// again would otherwise push out versions that exist nowhere else. When the
-/// list is full, audits that nobody has to look at go first.
-List<Map<String, dynamic>> addConflictAudit(
-  List<Map<String, dynamic>> kept,
-  Map<String, dynamic> audit, {
-  required int max,
-}) {
-  Set<String> versions(Map<String, dynamic> a) => {
+import 'package:hive_ce/hive.dart';
+
+import 'package:lifeos/domain/write_gate/write_rules.dart' show kUndoLimitMs;
+
+final class ConflictAuditLog {
+  const ConflictAuditLog(this._box, {this.toReview = 1000, this.others = 500});
+
+  final Box<dynamic> _box;
+
+  /// The room per account: records with a version somebody should look at, and
+  /// all others. A full room of the one kind never pushes out the other.
+  final int toReview;
+  final int others;
+
+  static const String _oldListKey = 'audits';
+  static const String _prefix = 'a:';
+  static const String _droppedPrefix = 'dropped:';
+
+  /// Set by [add]: when the record was kept (ms).
+  static const String keptAt = 'keptAtEpochMs';
+
+  /// Set by [markSeen]: when the person looked at it (ms).
+  static const String seenAt = 'seenAtEpochMs';
+
+  /// Whether somebody still has to look at [audit].
+  static bool isOpen(Map<String, dynamic> audit) =>
+      audit['needsReview'] == true && audit[seenAt] is! int;
+
+  /// Keeps [audit] and gives true; false when the same two versions of the
+  /// record are already kept: a copy that is pulled again would otherwise push
+  /// out versions that exist nowhere else.
+  ///
+  /// The record is on the disk when this returns; it throws when it could not
+  /// be kept. Records nobody has to look at (any more) go [kUndoLimitMs] after
+  /// they were kept or seen. An open one goes only when its room is full, the
+  /// oldest first, and is counted in [droppedOpen].
+  Future<bool> add(Map<String, dynamic> audit, {required int now}) async {
+    await _splitOldList();
+    final scope = audit['scope'];
+    final added = _versions(audit);
+    final kept = _entries();
+    for (final (_, a) in kept) {
+      if (a['entityId'] == audit['entityId'] &&
+          a['scope'] == scope &&
+          _versions(a).containsAll(added)) {
+        return false;
+      }
+    }
+    final row = {...audit, keptAt: now};
+    // First the new one, then the room: a stop in between loses nothing.
+    await _box.put('$_prefix${audit['id']}', row);
+    final drop = <Object>[
+      for (final (key, a) in kept)
+        if (!isOpen(a) && now - _since(a) > kUndoLimitMs) key,
+    ];
+    final open = isOpen(row);
+    final same = [
+      for (final (key, a) in kept)
+        if (a['scope'] == scope && isOpen(a) == open && !drop.contains(key))
+          key,
+    ];
+    final room = open ? toReview : others;
+    if (same.length >= room) {
+      final over = same.sublist(room - 1);
+      drop.addAll(over);
+      if (open) {
+        final counter = '$_droppedPrefix$scope';
+        await _box.put(counter, droppedOpen(scope) + over.length);
+      }
+    }
+    if (drop.isNotEmpty) await _box.deleteAll(drop);
+    await _box.flush();
+    return true;
+  }
+
+  /// All records, newest first.
+  List<Map<String, dynamic>> read() => [for (final (_, a) in _entries()) a];
+
+  /// How many open records of [scope] went because the room was full.
+  int droppedOpen(Object? scope) {
+    final count = _box.get('$_droppedPrefix$scope');
+    return count is int ? count : 0;
+  }
+
+  /// The person looked at the records [ids].
+  Future<void> markSeen(Set<String> ids, {required int now}) async {
+    await _splitOldList();
+    await _box.putAll({
+      for (final (key, a) in _entries())
+        if (ids.contains(a['id']) && isOpen(a)) key: {...a, seenAt: now},
+    });
+  }
+
+  /// Removes every record that [test] names, also from the old list.
+  Future<void> removeWhere(bool Function(Map<String, dynamic>) test) async {
+    if (!_entries().any((e) => test(e.$2))) return;
+    await _splitOldList();
+    await _box.deleteAll([
+      for (final (key, a) in _entries())
+        if (test(a)) key,
+    ]);
+    await _box.flush();
+  }
+
+  /// Newest first; the records of the old list are the oldest.
+  List<(Object, Map<String, dynamic>)> _entries() {
+    final own = [
+      for (final key in _box.keys)
+        if (key is String && key.startsWith(_prefix))
+          if (_box.get(key) case final Map<dynamic, dynamic> a)
+            (key as Object, Map<String, dynamic>.from(a)),
+    ];
+    own.sort((a, b) {
+      final byTime = _since(b.$2).compareTo(_since(a.$2));
+      return byTime != 0 ? byTime : '${a.$1}'.compareTo('${b.$1}');
+    });
+    return [
+      ...own,
+      for (final (i, a) in _oldList().indexed) ('$_oldListKey$i', a),
+    ];
+  }
+
+  List<Map<String, dynamic>> _oldList() => [
+    if (_box.get(_oldListKey) case final List<dynamic> list)
+      for (final a in list)
+        if (a is Map) Map<String, dynamic>.from(a),
+  ];
+
+  Future<void> _splitOldList() async {
+    if (!_box.containsKey(_oldListKey)) return;
+    final old = _oldList();
+    // The place in the list names a record without an id, so that a stop
+    // between the two writes leaves no second copy.
+    await _box.putAll({
+      for (final (i, a) in old.indexed)
+        '$_prefix${a['id'] ?? 'old$i'}': {...a, keptAt: _since(a)},
+    });
+    await _box.delete(_oldListKey);
+  }
+
+  static int _since(Map<String, dynamic> a) {
+    final at = a[seenAt] ?? a[keptAt];
+    if (at is int) return at;
+    final text = a['detectedAt'];
+    final parsed = text is String ? DateTime.tryParse(text) : null;
+    return parsed?.millisecondsSinceEpoch ?? 0;
+  }
+
+  static Set<String> _versions(Map<String, dynamic> a) => {
     jsonEncode(a['localSnapshot'], toEncodable: (value) => '$value'),
     jsonEncode(a['remoteSnapshot'], toEncodable: (value) => '$value'),
   };
-  final added = versions(audit);
-  for (final a in kept) {
-    if (a['entityId'] == audit['entityId'] && versions(a).containsAll(added)) {
-      return kept;
-    }
-  }
-  final all = [audit, ...kept];
-  while (all.length > max) {
-    final spare = all.lastIndexWhere((a) => a['needsReview'] != true);
-    all.removeAt(spare >= 0 ? spare : all.length - 1);
-  }
-  return all;
 }

@@ -1,0 +1,420 @@
+// L2-132: the version that loses is kept before the other one is written over
+// it, for entries, trackers and plans; which records a person should look at
+// does not hang on the clocks of the devices; a row of a newer app is no fault.
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lifeos/core/services/sync_service.dart';
+import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/sync/sync_conflicts.dart';
+import 'package:lifeos/core/sync/sync_error_code.dart';
+import 'package:lifeos/core/sync/sync_offline_guard.dart';
+import 'package:lifeos/core/sync/sync_pull_refusals.dart';
+import 'package:lifeos/core/sync/sync_record_format.dart';
+import 'package:lifeos/core/sync/sync_send_queue.dart';
+import 'package:lifeos/data/repositories/tracker_sync_gate_writer.dart';
+
+import '../../support/sync_devices_fixture.dart';
+
+const _t = '10000000-0000-4000-8000-000000000001';
+const _p = '10000000-0000-4000-8000-000000000002';
+const _e = '10000000-0000-4000-8000-000000000003';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  late SyncDevicesFixture f;
+  late int now;
+
+  setUp(() async {
+    now = DateTime.now().millisecondsSinceEpoch;
+    f = SyncDevicesFixture();
+    await f.start('phone-a');
+  });
+  tearDown(() => f.stop());
+
+  int at(Duration ago) => now - ago.inMilliseconds;
+  const minute = Duration(minutes: 1);
+  List<Json> audits() => HiveService.readConflictAudits();
+  Json audit(String id) => audits().singleWhere((a) => a['entityId'] == id);
+
+  Json? stored(String kind, String id) => switch (kind) {
+    'tracker' => HiveService.readTracker(id),
+    'plan' => HiveService.readTrackerPlan(id),
+    _ => HiveService.readEntry(id),
+  };
+  Json record(String kind, int at, String device, String title) =>
+      switch (kind) {
+        'tracker' => syncTracker(_t, at: at, device: device, title: title),
+        'plan' => syncPlan(
+          _p,
+          at: at,
+          device: device,
+          tracker: _t,
+          title: title,
+        ),
+        _ => syncEntry(_e, at: at, device: device, tracker: _t, note: title),
+      };
+  String idOf(String kind) => {'tracker': _t, 'plan': _p, 'entry': _e}[kind]!;
+  String titleOf(String kind) => kind == 'entry' ? 'note' : 'title';
+
+  Future<void> write(String kind, Json row, {bool pending = true}) =>
+      switch (kind) {
+        'tracker' => HiveService.writeTracker(row['id'] as String, row),
+        'plan' => HiveService.writeTrackerPlan(row['id'] as String, row),
+        _ => HiveService.writeTrackerEntry(
+          row['id'] as String,
+          row,
+          pendingSync: pending,
+          locallyCreated: false,
+        ),
+      };
+
+  for (final kind in ['tracker', 'plan', 'entry']) {
+    group(kind, () {
+      final id = idOf(kind);
+      final title = titleOf(kind);
+
+      test('both devices changed it: the later one counts here and there, the '
+          'other one stays readable whole', () async {
+        await write(kind, record(kind, at(minute * 9), 'phone-a', 'First'));
+        await SyncService.syncNow();
+        expect(f.status, 'success');
+
+        final mine = {
+          ...record(
+            kind,
+            DateTime.now().millisecondsSinceEpoch,
+            'phone-a',
+            'Mine',
+          ),
+          SyncRecordFormat.unknownKey: {'mood': 'calm'},
+        };
+        await write(kind, mine);
+        final theirs = record(kind, now + 60000, 'phone-b', 'Theirs');
+        f.server.put(
+          await SyncDevicesFixture.seal(kind, theirs, author: 'phone-b'),
+        );
+        await SyncService.syncNow();
+
+        expect(stored(kind, id)![title], 'Theirs');
+        final kept = audit(id);
+        expect(kept['entityType'], kind);
+        expect(kept['needsReview'], isTrue);
+        expect(kept['chosenSide'], 'remote');
+        final lost = kept['localSnapshot'] as Map;
+        expect(lost[title], 'Mine');
+        expect(lost[SyncRecordFormat.unknownKey], {'mood': 'calm'});
+        expect((kept['remoteSnapshot'] as Map)[title], 'Theirs');
+
+        // Read again: the same two versions are kept once.
+        await SyncService.syncNow();
+        expect(audits().where((a) => a['entityId'] == id), hasLength(1));
+      });
+
+      test('the version of the other device loses: it is kept before the '
+          'one of this device goes over it', () async {
+        await write(kind, record(kind, at(minute * 9), 'phone-a', 'First'));
+        await SyncService.syncNow();
+        await write(kind, record(kind, now + 60000, 'phone-a', 'Mine'));
+        f.server.put(
+          await SyncDevicesFixture.seal(
+            kind,
+            record(kind, now + 30000, 'phone-b', 'Theirs'),
+            author: 'phone-b',
+          ),
+        );
+        await SyncService.syncNow();
+        expect(stored(kind, id)![title], 'Mine');
+        expect((await f.payloadOf(id))[title], 'Mine');
+        final kept = audits().firstWhere(
+          (a) => (a['remoteSnapshot'] as Map)[title] == 'Theirs',
+        );
+        expect(kept['chosenSide'], 'local');
+        expect(kept['needsReview'], isTrue);
+      });
+
+      test('the lost version cannot be kept: nothing is written over it and '
+          'nothing is sent over the other one', () async {
+        final mine = record(kind, at(minute), 'phone-a', 'Mine');
+        await write(kind, mine);
+        final theirs = record(kind, now, 'phone-b', 'Theirs');
+        f.server.put(
+          await SyncDevicesFixture.seal(kind, theirs, author: 'phone-b'),
+        );
+        HiveService.debugCloseConflictAudits();
+        await SyncService.syncNow();
+        expect(stored(kind, id)![title], 'Mine');
+        expect((await f.payloadOf(id))[title], 'Theirs');
+        expect(f.status, 'error');
+        expect(f.meta['lastSyncError'], kSyncErrStorage);
+
+        await f.use('phone-a'); // a new start opens the records again
+        await SyncService.syncNow(manual: true);
+        expect(stored(kind, id)![title], 'Theirs');
+        expect((audit(id)['localSnapshot'] as Map)[title], 'Mine');
+      });
+
+      test('an edit of this device that another one deletes is kept', () async {
+        await write(kind, record(kind, at(minute * 9), 'phone-a', 'First'));
+        await SyncService.syncNow();
+        await write(kind, record(kind, now + 1000, 'phone-a', 'Mine'));
+        final gone = DateTime.fromMillisecondsSinceEpoch(now + 60000);
+        f.server.put(
+          await SyncDevicesFixture.seal(
+            'tombstone',
+            {
+              'id': id,
+              'entityType': kind,
+              'deletedAtEpochMs': gone.millisecondsSinceEpoch,
+            },
+            author: 'phone-b',
+            deletedAt: gone,
+          ),
+        );
+        await SyncService.syncNow();
+        expect(stored(kind, id), isNull);
+        final kept = audit(id);
+        expect((kept['localSnapshot'] as Map)[title], 'Mine');
+        expect(kept['strategyUsed'], 'delete-wins');
+        expect(kept['needsReview'], isTrue);
+      });
+
+      test('the deletion of a version the server had leaves no copy', () async {
+        await write(kind, record(kind, at(minute * 9), 'phone-a', 'First'));
+        await SyncService.syncNow();
+        final gone = DateTime.fromMillisecondsSinceEpoch(now + 60000);
+        f.server.put(
+          await SyncDevicesFixture.seal(
+            'tombstone',
+            {
+              'id': id,
+              'entityType': kind,
+              'deletedAtEpochMs': gone.millisecondsSinceEpoch,
+            },
+            author: 'phone-b',
+            deletedAt: gone,
+          ),
+        );
+        await SyncService.syncNow();
+        expect(stored(kind, id), isNull);
+        expect(audits(), isEmpty);
+      });
+
+      test('a damaged row here: the version of the server counts, the row '
+          'stays in the records', () async {
+        await write(kind, {
+          ...record(kind, at(minute), 'phone-a', 'Mine'),
+          'updatedAtEpochMs': 'damaged',
+        });
+        f.server.put(
+          await SyncDevicesFixture.seal(
+            kind,
+            record(kind, now, 'phone-b', 'Theirs'),
+            author: 'phone-b',
+          ),
+        );
+        await SyncService.syncNow();
+        expect(stored(kind, id)![title], 'Theirs');
+        expect((audit(id)['localSnapshot'] as Map)[title], 'Mine');
+        expect(f.status, 'success');
+      });
+    });
+  }
+
+  test('a change made while the losing version is kept is not written over: '
+      'it is weighed and kept too', () async {
+    await write('tracker', record('tracker', at(minute * 5), 'phone-a', 'One'));
+    final remote = record('tracker', at(minute), 'phone-b', 'Theirs');
+    final kept = <Object?>[];
+    Json? seen;
+    var edits = 0;
+    final written = await TrackerSyncGateWriter.apply(
+      TrackerSyncGateWriter.trackers,
+      _t,
+      verify: () {},
+      decide: (local) {
+        seen = local;
+        return remote;
+      },
+      keep: () async {
+        kept.add(seen?['title']);
+        if (edits++ == 0) {
+          await write(
+            'tracker',
+            record('tracker', at(minute * 3), 'phone-a', 'Two'),
+          );
+        }
+      },
+    );
+    expect(written, isTrue);
+    expect(kept, ['One', 'Two']);
+    expect(stored('tracker', _t)!['title'], 'Theirs');
+  });
+
+  group('two devices with wrong clocks', () {
+    test('the other clock is a day behind: its change loses, but the person '
+        'is asked to look', () async {
+      await write('tracker', record('tracker', at(minute * 9), 'phone-a', '1'));
+      await SyncService.syncNow();
+      f.server.put(
+        await SyncDevicesFixture.seal(
+          'tracker',
+          record('tracker', at(const Duration(days: 1)), 'phone-b', 'Theirs'),
+          author: 'phone-b',
+        ),
+      );
+      await write('tracker', record('tracker', now + 1000, 'phone-a', 'Mine'));
+      await SyncService.syncNow();
+      expect(stored('tracker', _t)!['title'], 'Mine');
+      final kept = audits().firstWhere(
+        (a) => (a['remoteSnapshot'] as Map)['title'] == 'Theirs',
+      );
+      expect(kept['needsReview'], isTrue);
+    });
+
+    test('the other clock is a day ahead: its change wins, the edit of this '
+        'device is shown', () async {
+      await write('tracker', record('tracker', at(minute * 9), 'phone-a', '1'));
+      f.server.put(
+        await SyncDevicesFixture.seal(
+          'entry',
+          syncEntry(
+            _e,
+            at: now + const Duration(days: 1).inMilliseconds,
+            device: 'phone-b',
+            tracker: _t,
+          ),
+          author: 'phone-b',
+        ),
+      );
+      await SyncService.syncNow();
+      expect(
+        f.meta['lastSyncAtEpochMs'],
+        greaterThan(f.meta[kSyncRunAtMetaKey] as int),
+      );
+      await write('tracker', record('tracker', now + 60000, 'phone-a', 'Mine'));
+      f.server.put(
+        await SyncDevicesFixture.seal(
+          'tracker',
+          record(
+            'tracker',
+            now + const Duration(days: 1).inMilliseconds,
+            'phone-b',
+            'Theirs',
+          ),
+          author: 'phone-b',
+        ),
+      );
+      await SyncService.syncNow();
+      expect(audit(_t)['needsReview'], isTrue);
+      expect((audit(_t)['localSnapshot'] as Map)['title'], 'Mine');
+    });
+
+    test(
+      'an ordinary edit of what both had is no conflict to look at',
+      () async {
+        await write(
+          'tracker',
+          record('tracker', at(minute * 9), 'phone-a', '1'),
+        );
+        await SyncService.syncNow();
+        await f.use('phone-b');
+        await SyncService.syncNow();
+        expect(stored('tracker', _t)!['title'], '1');
+        await write('tracker', record('tracker', now + 1000, 'phone-b', '2'));
+        await SyncService.syncNow();
+        expect(f.status, 'success');
+        await f.use('phone-a');
+        await SyncService.syncNow();
+        expect(stored('tracker', _t)!['title'], '2');
+        expect(audits().where((a) => a['needsReview'] == true), isEmpty);
+      },
+    );
+  });
+
+  group('a row of a newer app', () {
+    Future<void> newer(String kind, {int format = 2}) async => f.server.put(
+      await SyncDevicesFixture.seal(
+        kind,
+        {...record('entry', now, 'phone-b', 'Later'), 'id': _p},
+        author: 'phone-b',
+        format: format,
+      ),
+    );
+
+    test('is no fault: the run ends, says "update the app", counts the row and '
+        'moves the cursor', () async {
+      await write('entry', record('entry', at(minute), 'phone-a', 'Mine'));
+      await newer('entry');
+      await SyncService.syncNow();
+      expect(f.status, kSyncStatusUpdateApp);
+      expect(f.meta['lastSyncError'], isNull);
+      expect(f.meta['lastSyncAtEpochMs'], greaterThan(0));
+      expect(f.server.rows, contains(_e));
+      expect(HiveService.readEntry(_p), isNull);
+      final refused = SyncPullRefusals.read();
+      expect(refused.newerFormat, {'entry': 1});
+      expect(refused.unreadable, 0);
+      expect(audits(), isEmpty);
+    });
+
+    test('a kind this app does not know is counted without its name', () async {
+      await newer('dream', format: 1);
+      await SyncService.syncNow();
+      expect(f.status, kSyncStatusUpdateApp);
+      expect(SyncPullRefusals.read().newerFormat, {'other': 1});
+    });
+
+    test('its record is not taken for one deleted elsewhere', () async {
+      final old = at(const Duration(days: 60));
+      await write('entry', {
+        ...record('entry', old, 'phone-a', 'Mine'),
+        'id': _p,
+      }, pending: false);
+      await newer('entry');
+      await HiveService.updateScopedMeta({
+        'lastSyncAtEpochMs': at(const Duration(days: 45)),
+      });
+      await SyncService.syncNow();
+      expect(SyncService.heldResurrectionCount, 0);
+      expect(HiveService.readEntry(_p)!['note'], 'Mine');
+    });
+
+    test('an unreadable row stays a fault and is counted apart', () async {
+      final row = await SyncDevicesFixture.seal(
+        'entry',
+        record('entry', now, 'phone-b', 'Theirs'),
+        author: 'phone-b',
+      );
+      f.server.put({...row, 'ciphertext_b64': 'AAAA'});
+      await SyncService.syncNow();
+      expect(f.status, 'error');
+      expect(SyncPullRefusals.read().unreadable, 1);
+      expect(SyncPullRefusals.read().newerFormat, isEmpty);
+    });
+
+    test('the state goes with the row', () async {
+      await newer('entry');
+      await SyncService.syncNow();
+      f.server.rows.remove(_p);
+      await SyncService.syncNow();
+      expect(f.status, 'success');
+      expect(SyncPullRefusals.read().newerFormatCount, 0);
+    });
+  });
+
+  test(
+    'the place in the changes of the server is kept with the pull',
+    () async {
+      await write('tracker', record('tracker', at(minute), 'phone-a', 'Mine'));
+      f.server.put(
+        await SyncDevicesFixture.seal(
+          'entry',
+          record('entry', now, 'phone-b', 'Theirs'),
+          author: 'phone-b',
+        ),
+      );
+      await SyncService.syncNow();
+      expect(f.meta[kSyncSeenChangeMetaKey], 1);
+    },
+  );
+}
