@@ -30,6 +30,7 @@ import 'package:lifeos/features/brain/domain/brain_repository.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
 import 'package:lifeos/features/finance/data/models/finance_models.dart';
 import 'package:lifeos/features/today/domain/capture_record_eraser.dart';
+import 'package:lifeos/features/today/domain/saved_day_entry_change.dart';
 
 /// v2 L3 — apply-service'in PROD kablolaması: sink'ler, kullanıcının zaten
 /// gördüğü yüzeylerin gerçek notifier'larına bağlanır (Today-Hive finans +
@@ -371,6 +372,11 @@ final captureRecordEraserProvider = Provider<CaptureRecordEraser>(
     ref.watch(captureEraseStoresProvider),
     intents: const CaptureEraseIntents(),
   ),
+);
+
+/// L2-080: corrects or deletes one saved day entry from its own list.
+final savedDayEntryChangeProvider = Provider<SavedDayEntryChange>(
+  (ref) => SavedDayEntryChange(ref.watch(captureRecordEraserProvider)),
 );
 
 /// YENİ-66c: yarım kalmış kayıt silmelerini tamamlayan açılış adımı.

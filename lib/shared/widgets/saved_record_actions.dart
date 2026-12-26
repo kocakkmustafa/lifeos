@@ -1,0 +1,223 @@
+/// L2-080 — a saved record opened from its own list: correct its number or
+/// delete it after a yes, with an undo right after. The list gives the
+/// record's own [SavedRecordActions]; this file only asks, says what really
+/// happened and never writes by itself. No release switch: a person must be
+/// able to correct what the released chat saved.
+library;
+
+import 'package:flutter/material.dart';
+import 'package:lifeos/domain/capture/saved_record_change.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/shared/widgets/story_history_values.dart';
+
+/// One record as its list shows it, and what can be done with it.
+class SavedRecordActions {
+  const SavedRecordActions({
+    required this.title,
+    required this.delete,
+    this.value,
+    this.unit = '',
+    this.correct,
+  });
+
+  /// The record in the words of its row ("300 ml").
+  final String title;
+
+  /// The number that can be corrected, in [unit].
+  final double? value;
+  final String unit;
+
+  /// Null: this kind has no number to correct.
+  final Future<RecordChangeAnswer> Function(double value)? correct;
+  final Future<RecordChangeAnswer> Function() delete;
+}
+
+enum _Choice { correct, delete }
+
+/// Opens [record]: correct or delete.
+Future<void> openSavedRecord(
+  BuildContext context,
+  SavedRecordActions record,
+) async {
+  final s = AppLocalizations.of(context)!;
+  final messenger = ScaffoldMessenger.of(context);
+  final choice = await showModalBottomSheet<_Choice>(
+    context: context,
+    showDragHandle: true,
+    isScrollControlled: true,
+    builder: (sheet) => SafeArea(
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(title: Text(record.title)),
+            if (record.correct != null)
+              ListTile(
+                key: const Key('saved_record_correct'),
+                leading: const Icon(Icons.edit_outlined),
+                title: Text(s.storyHistoryCorrect),
+                onTap: () => Navigator.of(sheet).pop(_Choice.correct),
+              ),
+            ListTile(
+              key: const Key('saved_record_delete'),
+              leading: const Icon(Icons.delete_outline),
+              title: Text(s.delete),
+              onTap: () => Navigator.of(sheet).pop(_Choice.delete),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+  if (choice == null || !context.mounted) return;
+  final Future<RecordChangeAnswer> Function() run;
+  switch (choice) {
+    case _Choice.correct:
+      final n = await showDialog<double>(
+        context: context,
+        builder: (_) => _NumberDialog(record: record),
+      );
+      if (n == null || n == record.value) return;
+      run = () => record.correct!(n);
+    case _Choice.delete:
+      final yes = await showDialog<bool>(
+        context: context,
+        builder: (dialog) => AlertDialog(
+          title: Text(record.title),
+          content: Text(s.storyHistoryDeleteAsk),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialog).pop(false),
+              child: Text(s.cancel),
+            ),
+            TextButton(
+              key: const Key('saved_record_delete_yes'),
+              onPressed: () => Navigator.of(dialog).pop(true),
+              child: Text(s.delete),
+            ),
+          ],
+        ),
+      );
+      if (yes != true) return;
+      run = record.delete;
+  }
+  RecordChangeAnswer answer;
+  try {
+    answer = await run();
+  } on Object {
+    answer = const RecordChangeAnswer.notDone();
+  }
+  final undo = answer.undo;
+  _tell(
+    messenger,
+    _words(answer.change, s, done: s.storyHistoryDone),
+    action: undo == null
+        ? null
+        : SnackBarAction(
+            label: s.stripUndo,
+            onPressed: () async {
+              RecordChange back;
+              try {
+                back = await undo();
+              } on Object {
+                back = RecordChange.notDone;
+              }
+              _tell(messenger, _words(back, s, done: s.stripUndone));
+            },
+          ),
+  );
+}
+
+String _words(RecordChange c, AppLocalizations s, {required String done}) =>
+    switch (c) {
+      RecordChange.done => done,
+      RecordChange.changedSince => s.storyHistoryUndoLate,
+      RecordChange.notDone => s.storyHistoryNotDone,
+    };
+
+void _tell(
+  ScaffoldMessengerState messenger,
+  String text, {
+  SnackBarAction? action,
+}) {
+  if (!messenger.mounted) return;
+  messenger
+    ..hideCurrentSnackBar()
+    ..showSnackBar(SnackBar(content: Text(text), action: action));
+}
+
+class _NumberDialog extends StatefulWidget {
+  const _NumberDialog({required this.record});
+  final SavedRecordActions record;
+
+  @override
+  State<_NumberDialog> createState() => _NumberDialogState();
+}
+
+class _NumberDialogState extends State<_NumberDialog> {
+  TextEditingController? _c;
+  String _locale = '', _initial = '';
+  bool _bad = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_c != null) return;
+    _locale = Localizations.localeOf(context).toString();
+    final v = widget.record.value;
+    // Two decimals are enough to type over; untouched text changes nothing.
+    _initial = v == null
+        ? ''
+        : formNumber((v * 100).roundToDouble() / 100, _locale);
+    _c = TextEditingController(text: _initial);
+  }
+
+  @override
+  void dispose() {
+    _c?.dispose();
+    super.dispose();
+  }
+
+  void _save() {
+    if (_c!.text == _initial) return Navigator.of(context).pop();
+    final n = readFormNumber(_c!.text, _locale);
+    if (n == null || !n.isFinite || n <= 0) {
+      setState(() => _bad = true);
+      return;
+    }
+    Navigator.of(context).pop(n);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppLocalizations.of(context)!;
+    return AlertDialog(
+      title: Text(s.storyHistoryCorrect),
+      content: SingleChildScrollView(
+        child: TextField(
+          key: const Key('saved_record_value'),
+          controller: _c,
+          autofocus: true,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          decoration: InputDecoration(
+            labelText: widget.record.title,
+            suffixText: widget.record.unit,
+            errorText: _bad ? s.storyHistoryNotDone : null,
+          ),
+          onSubmitted: (_) => _save(),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(s.cancel),
+        ),
+        TextButton(
+          key: const Key('saved_record_save'),
+          onPressed: _save,
+          child: Text(s.save),
+        ),
+      ],
+    );
+  }
+}

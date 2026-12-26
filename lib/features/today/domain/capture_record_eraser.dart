@@ -349,6 +349,28 @@ class CaptureRecordEraser {
 
   static const _qc = 'quick_capture';
 
+  static String _cellIdOf(EraseKind kind, DateTime day) =>
+      '${kind.name}:${_key(_d(day))}';
+
+  /// L2-080: the brain's cell of [day] for a water or sleep entry.
+  Future<Cell?> dayCell(EraseKind kind, DateTime day) =>
+      _s.brainCell(_cellIdOf(kind, day));
+
+  /// L2-080: the day cell follows the entries that stand now, after one of
+  /// them was corrected, deleted or brought back. [gone]: the cell as it was
+  /// before the deletion, put back first when the deletion took it away.
+  Future<void> settleDay(EraseKind kind, DateTime day, {Cell? gone}) async {
+    assert(kind == EraseKind.water || kind == EraseKind.sleep);
+    if (gone != null) {
+      await _cellLocked(gone.id, () async {
+        if (await _s.brainCell(gone.id) == null) await _s.putBrainCell(gone);
+      });
+    }
+    await (kind == EraseKind.water
+        ? _recomputeWater(_d(day))
+        : _recomputeSleep(_d(day)));
+  }
+
   /// Kalan hızlı-kayıt girişleri (en yeni sonda).
   Future<List<DailyEntry>> _quickEntries(
     DateTime day,

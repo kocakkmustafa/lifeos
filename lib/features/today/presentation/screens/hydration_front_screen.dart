@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lifeos/features/today/domain/providers/health_entry_providers.dart';
 import 'package:lifeos/features/today/domain/providers/today_viewmodels_provider.dart';
+import 'package:lifeos/features/today/domain/quick_capture_providers.dart';
 import 'package:lifeos/features/today/presentation/widgets/health_front_page.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/life_format.dart';
@@ -9,9 +10,11 @@ import 'package:lifeos/shared/design/life_kit.dart';
 import 'package:lifeos/shared/design/life_strings.dart';
 import 'package:lifeos/shared/design/life_strings_saglik.dart';
 import 'package:lifeos/shared/design/tokens.dart';
+import 'package:lifeos/shared/widgets/saved_record_actions.dart';
 
 /// Bugün > Sağlık > Su (LIFE-UI-04). Ekran yalnız gösterir: bugünkü toplam,
-/// hedef ve kayıtlar. +250/+500/+750, özel ml, hedef seçimi ve silme sohbette.
+/// hedef ve kayıtlar. +250/+500/+750, özel ml ve hedef seçimi sohbette.
+/// L2-080: a tap on an entry opens it, to correct or delete it (undo after).
 class HydrationFrontScreen extends ConsumerWidget {
   const HydrationFrontScreen({super.key});
 
@@ -52,6 +55,19 @@ class HydrationFrontScreen extends ConsumerWidget {
                         title: '${e.value.toInt()} ml',
                         value: time(e.createdAt),
                         divider: e != vm.entries.last,
+                        onTap: () => openSavedRecord(
+                          context,
+                          SavedRecordActions(
+                            title: '${e.value.toInt()} ml',
+                            value: e.value,
+                            unit: 'ml',
+                            correct: (v) => ref
+                                .read(savedDayEntryChangeProvider)
+                                .correct(e, v),
+                            delete: () =>
+                                ref.read(savedDayEntryChangeProvider).delete(e),
+                          ),
+                        ),
                       ),
                   ],
                 ),
