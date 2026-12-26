@@ -372,14 +372,14 @@ void main() {
     });
 
     for (final kind in const ['caffeine', 'steps', 'mood', 'water', 'sleep']) {
-      testWidgets('$kind: asked without AI only when the chat can store it, '
-          'with AI always, slice off as before', (t) async {
+      testWidgets('$kind: asked only when the chat can store it, with AI as '
+          'without, slice off as before', (t) async {
         final view = _view({kind: _gap()}, {kind: LifeDomain.health});
         final card = find.byKey(const ValueKey('smart-question-card'));
         final stored = kind == 'water' || kind == 'sleep';
         for (final (draftOn, aiOn, shown) in [
           (true, false, stored),
-          (true, true, true),
+          (true, true, stored),
           (false, false, true),
         ]) {
           await t.pumpWidget(
@@ -426,7 +426,7 @@ void main() {
 
     test('the root binds the draft only with the story slice on', () {
       expect(smartQuestionDraftOverrides(on: false), isEmpty);
-      expect(smartQuestionDraftOverrides(), hasLength(kStorySlice ? 1 : 0));
+      expect(smartQuestionDraftOverrides(), hasLength(kStorySlice ? 2 : 0));
       final c = ProviderContainer(
         overrides: smartQuestionDraftOverrides(on: true),
       );
