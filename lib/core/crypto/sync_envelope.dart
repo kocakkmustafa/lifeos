@@ -77,9 +77,9 @@ class SyncEnvelope {
   static const int _macLengthBytes = 16;
 
   /// SHA-256 of the canonical (key-sorted) JSON encoding of [payload].
-  /// Deterministic regardless of the map's construction order — the P0-02
-  /// phone compares versions it has read with it. It never leaves the phone: a
-  /// short value could be guessed from it. What is sent is [contentTag].
+  /// Deterministic regardless of the map's construction order. The phone
+  /// compares versions it has read with it. It never leaves the phone: a short
+  /// value could be guessed from it. What is sent is [contentTag].
   static String hashPayload(Map<String, dynamic> payload) {
     return pkg_crypto.sha256.convert(_canonicalBytes(payload)).toString();
   }
