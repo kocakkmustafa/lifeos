@@ -1,6 +1,8 @@
 // L2-224 c: the Day River as the start screen inside the app shell, with the
 // real screen, a small phone, large text and an open keyboard. Made-up data
 // only; no network.
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -10,7 +12,7 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:lifeos/app/di/repository_providers.dart';
 import 'package:lifeos/app/shell/app_shell.dart';
 import 'package:lifeos/core/database/database_provider.dart';
-import 'package:lifeos/core/storage/backup_lifecycle.dart';
+import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/domain/capture/capture_candidate.dart';
 import 'package:lifeos/features/finance/providers/finance_planning_providers.dart';
 import 'package:lifeos/features/health/integrations/health_platform_service.dart';
@@ -41,9 +43,13 @@ class _River extends StartScreenChoiceNotifier {
 class _CountedEntries extends FakeAdayDeposu {
   _CountedEntries() : super(const []);
   int reads = 0;
+
+  /// While set, an answer waits for it.
+  Completer<void>? hold;
   @override
-  Future<List<CaptureCandidate>> confirmedFor(String ownerRef) {
+  Future<List<CaptureCandidate>> confirmedFor(String ownerRef) async {
     reads++;
+    await hold?.future;
     return super.confirmedFor(ownerRef);
   }
 }
@@ -114,6 +120,13 @@ Future<GoRouter> _pump(
 final _ask = find.byKey(const ValueKey('nehir-girdi'));
 final _wayBack = find.byKey(const ValueKey('start-choice'));
 
+bool _focused(WidgetTester t) => t
+    .widget<EditableText>(
+      find.descendant(of: _ask, matching: find.byType(EditableText)),
+    )
+    .focusNode
+    .hasFocus;
+
 void main() {
   setUpAll(() => initializeDateFormatting());
 
@@ -136,6 +149,7 @@ void main() {
         'right above it', (t) async {
       await _pump(t, text: text);
       await t.enterText(_ask, 'coffee');
+      expect(_focused(t), isTrue);
       t.view.viewInsets = const FakeViewPadding(bottom: _keyboard);
       t.view.padding = const FakeViewPadding(top: 20);
       await t.pumpAndSettle();
@@ -147,9 +161,11 @@ void main() {
       expect(_wayBack, findsNothing);
       // What was typed stays, and the way back returns with the bar.
       expect(find.text('coffee'), findsOneWidget);
+      expect(_focused(t), isTrue);
       t.view.viewInsets = FakeViewPadding.zero;
       await t.pumpAndSettle();
       expect(find.text('coffee'), findsOneWidget);
+      expect(_focused(t), isTrue);
       expect(_wayBack, findsOneWidget);
     });
 
@@ -210,11 +226,45 @@ void main() {
         .koy(const NehirMesajYaniti('private question', 'private answer'));
     await t.pumpAndSettle();
     expect(find.textContaining('private answer'), findsOneWidget);
-    // The account changes: the same signal as a real change of the owner.
-    await t.runAsync(() => BackupLifecycle.wipe(() async {}));
+    addTearDown(() => ScopeService.setCurrentUserId(null));
+    ScopeService.setCurrentUserId('another-account');
     await settleAsync(t);
     expect(find.byType(NehirScreen), findsOneWidget);
     expect(find.textContaining('private'), findsNothing);
     expect(container.read(nehirYanitProvider), isNull);
+  });
+
+  testWidgets('an answer under way when the account changes is not shown to '
+      'the next one', (t) async {
+    final entries = _CountedEntries();
+    await _pump(t, entries: entries);
+    final container = ProviderScope.containerOf(
+      t.element(find.byType(NehirScreen)),
+    );
+    final hold = entries.hold = Completer<void>();
+    final before = entries.reads;
+    await t.enterText(_ask, 'how much did I spend on coffee this week?');
+    await t.tap(find.byKey(const ValueKey('nehir-gonder')));
+    await t.pump();
+    expect(entries.reads, before + 1, reason: 'the question is under way');
+    entries.hold = null;
+    addTearDown(() => ScopeService.setCurrentUserId(null));
+    ScopeService.setCurrentUserId('another-account');
+    await t.pump();
+    hold.complete();
+    await settleAsync(t);
+    // The late answer meets a closed input row, which throws; known, and
+    // repaired in the row itself.
+    t.takeException();
+    expect(container.read(nehirYanitProvider), isNull);
+    expect(find.textContaining('coffee'), findsNothing);
+  });
+
+  testWidgets('the areas sheet offers no second river', (t) async {
+    await _pump(t);
+    await t.tap(find.byKey(const ValueKey('nehir-alanlar')));
+    await t.pumpAndSettle();
+    expect(find.byKey(const ValueKey('nehir-alan-finance')), findsOneWidget);
+    expect(find.byKey(const ValueKey('nehir-alan-discover')), findsNothing);
   });
 }

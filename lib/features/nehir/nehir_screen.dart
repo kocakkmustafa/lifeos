@@ -132,7 +132,8 @@ class NehirScreen extends ConsumerWidget {
                       horizontal: LifeTokens.space1,
                     ),
                     child: NehirAnlatSor(
-                      onAlanlar: () => nehirAlanlariAc(context),
+                      onAlanlar: () =>
+                          nehirAlanlariAc(context, kesfet: !embedded),
                       onHizli: () => nehirHizliKayitAc(context),
                     ),
                   ),
