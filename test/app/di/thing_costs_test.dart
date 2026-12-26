@@ -108,7 +108,7 @@ void main() {
 
   test('the currency is the one the store of this owner keeps', () async {
     ScopeService.setCurrentUserId(null);
-    expect(await costs.currency(), 'USD');
+    expect(await costs.currency(), isNull);
     // The row of the user profile does not matter here.
     await h.db.customStatement('PRAGMA foreign_keys = OFF');
     await h.db
@@ -127,7 +127,7 @@ void main() {
         );
     expect(await costs.currency(), 'EUR');
     ScopeService.setCurrentUserId('user-a');
-    expect(await costs.currency(), 'USD');
+    expect(await costs.currency(), isNull);
   });
 
   AssetDetailView viewOf(PhysicalAssetData asset, List<ThingCost> costs) =>
@@ -246,7 +246,7 @@ class _Told extends ThingCostsSource {
   final List<ThingCost>? told;
 
   @override
-  Future<String> currency() async => 'GBP';
+  Future<String?> currency() async => 'GBP';
 
   @override
   Future<List<ThingCost>> of(String thingId) async =>

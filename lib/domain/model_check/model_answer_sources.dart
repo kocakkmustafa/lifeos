@@ -99,9 +99,8 @@ class ModelRow {
   /// Currency the model gave (ISO code), null = the profile currency.
   final String? currency;
 
-  /// The record keeps its own currency (a savings goal): a currency named in
-  /// the words is kept as named, also when it is not the profile's. False:
-  /// the store keeps the profile currency only.
+  /// The record keeps its own currency (a savings goal), as the words name
+  /// it. False: the store keeps the profile currency only.
   final bool ownCurrency;
 
   /// data key -> person named by the model.
@@ -369,9 +368,8 @@ _check(String text, List<ModelRow> rows, _Ctx ctx) {
             _currencyMark(places, i.$1, profile: kept),
         }..remove(null);
         // Another sentence may name another currency beside its own.
-        final named = row.ownCurrency && marks.contains(kept);
-        if ((cur != null && cur != kept) ||
-            !named && marks.any((x) => x != kept)) {
+        if (row.ownCurrency && marks.contains(kept)) marks.clear();
+        if ((cur != null && cur != kept) || marks.any((x) => x != kept)) {
           gap(SourceField.currency, 'currency', blocked: true);
         }
       } else if (row.money) {
@@ -1351,19 +1349,17 @@ bool _currencyGap(
   double? own,
 }) {
   if (own != null && modelCurrency != null) {
-    // Read with its own currency: "\$" fits every dollar the person chose,
-    // a mark that names another currency (or none that can be read) does not.
+    // Its own currency: "\$" fits every dollar the person chose.
     final mark = _currencyMark(segments, segment, profile: modelCurrency);
     final code = modelCurrency.toUpperCase();
     if (mark == '?') {
       // Two sentences with two currencies: the one the amount [own] stands in.
       final at = _sentences(segments[segment!]);
-      final marks = {
-        for (final s in at.indexed)
-          if (_numbers(s.$2, 0).any((n) => n.readings.contains(own)))
-            _currencyMark(at, s.$1, profile: modelCurrency),
-      };
-      return marks.length != 1 || marks.single != code;
+      final told = at.indexed.where(
+        (s) => _numbers(s.$2, 0).any((n) => n.readings.contains(own)),
+      );
+      return told.isEmpty ||
+          told.any((s) => _currencyMark(at, s.$1, profile: code) != code);
     }
     if (mark != null) return mark != code;
   }

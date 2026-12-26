@@ -114,6 +114,10 @@ class AssetsRepository {
     );
   }
 
+  /// L2-067: the costs told of a thing, from the store the things are in.
+  ThingCostsSource get storyCosts =>
+      ThingCostsSource(_db, () => StoryHistoryIndexes.current);
+
   // ── Maintenance records ──────────────────────────────────
   Future<List<AssetMaintenanceRecordData>> getRecords(String assetId) {
     return (_db.selectOwn(_db.assetMaintenanceRecords)
@@ -334,7 +338,7 @@ class AssetDetailView {
     required this.records,
     required this.reminders,
     this.costs = const [],
-    this.currency = 'USD',
+    this.currency,
   });
 
   final PhysicalAssetData asset;
@@ -344,8 +348,8 @@ class AssetDetailView {
   /// L2-067: the movements told of this thing in a story.
   final List<ThingCost> costs;
 
-  /// The currency the amounts of [records] and [costs] are kept in.
-  final String currency;
+  /// The currency the person chose; null when none was.
+  final String? currency;
 }
 
 final assetDetailProvider = FutureProvider.autoDispose
@@ -356,7 +360,7 @@ final assetDetailProvider = FutureProvider.autoDispose
       final records = await repo.getRecords(assetId);
       final reminders = await repo.getReminders(assetId);
       var told = const <ThingCost>[];
-      var currency = asset.currency;
+      String? currency;
       try {
         final source = ref.watch(thingCostsProvider);
         told = await source.of(assetId);
@@ -383,10 +387,7 @@ final assetDetailProvider = FutureProvider.autoDispose
 
 /// The costs a story linked to a thing.
 final thingCostsProvider = Provider<ThingCostsSource>(
-  (ref) => ThingCostsSource(
-    ref.watch(appDatabaseProvider),
-    () => StoryHistoryIndexes.current,
-  ),
+  (ref) => ref.watch(assetsRepositoryProvider).storyCosts,
 );
 
 /// v2 L5 — tüm varlıklar için hesaplanmış hatırlatma/vade listesi. Ham

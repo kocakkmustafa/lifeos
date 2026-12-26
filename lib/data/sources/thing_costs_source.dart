@@ -40,18 +40,18 @@ class ThingCostsSource {
   final AppDatabase _db;
   final StoryHistoryIndex? Function() _index;
 
-  /// The currency the finance store of the active owner keeps its movements
-  /// in; dollars when none was chosen, as everywhere in the app.
-  Future<String> currency() async {
+  /// The currency the active owner chose for the finance store; null when none
+  /// was chosen (told costs are kept in dollars then).
+  Future<String?> currency() async {
     final owner = FinanceOwnerRefs.forScope(ScopeService.currentScope());
-    if (owner.isEmpty) return 'USD';
+    if (owner.isEmpty) return null;
     final rows =
         await (_db.select(_db.financeProfiles)
               ..where((t) => t.ownerRef.equals(owner))
               ..where((t) => t.deletedAt.isNull())
               ..limit(1))
             .get();
-    return rows.isEmpty ? 'USD' : rows.single.currency;
+    return rows.isEmpty ? null : rows.single.currency;
   }
 
   /// The standing costs of thing [thingId] of the active owner, newest first;

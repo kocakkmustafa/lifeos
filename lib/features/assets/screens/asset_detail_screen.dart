@@ -87,7 +87,7 @@ class AssetDetailScreen extends ConsumerWidget {
           title: s.assetsDetailRecords,
           child: Column(children: _records(context, l10n, s, detail)),
         ),
-        ..._info(context, l10n, s, asset, currencySign(detail.currency)),
+        ..._info(context, l10n, s, asset, _savedSign(detail.currency)),
         const SizedBox(height: LifeTokens.space4),
         LifeChatLink(label: s.chatAsk),
       ],
@@ -232,7 +232,9 @@ class AssetDetailScreen extends ConsumerWidget {
     AssetDetailView detail,
   ) {
     final records = detail.records, costs = detail.costs;
-    final symbol = currencySign(detail.currency);
+    final symbol = _savedSign(detail.currency);
+    // A told cost is kept in dollars when no currency was chosen.
+    final told = currencySign(detail.currency ?? 'USD');
     if (records.isEmpty && costs.isEmpty) {
       return [
         Align(
@@ -268,7 +270,7 @@ class AssetDetailScreen extends ConsumerWidget {
                 _date(context, c.date),
                 if (c.note.isNotEmpty) s.assetsInFinance,
               ].join(' · '),
-              value: _money(-c.amount, symbol),
+              value: _money(-c.amount, told),
             ),
         ];
     // Both come newest first: one list by day, the order of a day kept.
@@ -419,6 +421,10 @@ class _DetailRow extends StatelessWidget {
     );
   }
 }
+
+/// The sign of amounts saved without a currency: the one chosen since, else
+/// the one they were always shown with.
+String _savedSign(String? chosen) => currencySign(chosen ?? 'TRY');
 
 /// Cents are shown, not rounded away.
 String _money(double amount, String symbol) => lifeMoney(
