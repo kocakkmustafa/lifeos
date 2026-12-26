@@ -21,6 +21,7 @@ import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/sync/encrypted_sync_repository.dart';
 import 'package:lifeos/core/sync/sync_error_code.dart';
+import 'package:lifeos/core/sync/sync_offline_guard.dart';
 import 'package:lifeos/core/sync/sync_send_queue.dart';
 import 'package:lifeos/data/repositories/tracker_sync_gate_writer.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -615,6 +616,67 @@ void main() {
       ],
       [_id(70)],
     );
+  });
+
+  test('a damaged record on this device does not stop the others', () async {
+    await HiveService.writeTracker(_id(90), {
+      ...HiveService.readTracker(_tracker)!,
+      'id': _id(90),
+      'updatedAtEpochMs': 'damaged',
+    });
+    await writeEntry(91);
+    await SyncService.syncNow();
+    expect(server.rows.keys, containsAll([_tracker, _id(91)]));
+    expect(waiting(_id(90))!['reason'], 'damaged');
+    expect(meta()['lastSyncError'], kSyncErrStorage);
+    expect(HiveService.readTracker(_id(90)), isNotNull);
+  });
+
+  test('another device with its clock days ahead: a tracker made here later '
+      'is sent, also after a long time without a network', () async {
+    await SyncService.syncNow();
+    expect(meta()[kSyncRunAtMetaKey], isA<int>());
+    // The last sync was 40 days ago; its cursor stood five days ahead.
+    await HiveService.updateScopedMeta({
+      kSyncRunAtMetaKey: ms(const Duration(days: 40)),
+      'lastSyncAtEpochMs': ms(const Duration(days: 35)),
+    });
+    await writeTracker(_id(92), ago: const Duration(days: 39));
+    await writeTracker(_id(93), ago: const Duration(days: 41));
+    await SyncService.syncNow();
+    expect(server.rows, contains(_id(92)));
+    expect(server.rows, isNot(contains(_id(93))));
+  });
+
+  test('a held tracker that is edited takes its entries along; an entry held '
+      'for itself stays held', () async {
+    await writeTracker(_tracker, ago: const Duration(days: 41));
+    await HiveService.writeTrackerEntry(
+      _id(94),
+      entry(94, ago: const Duration(days: 41)),
+      pendingSync: false,
+      locallyCreated: false,
+    );
+    await HiveService.updateScopedMeta({
+      'lastSyncAtEpochMs': ms(const Duration(days: 40)),
+    });
+    await SyncService.syncNow();
+    expect(server.rows, isEmpty);
+    expect(SyncService.heldResurrectionCount, 2);
+
+    await writeTracker(_tracker, ago: Duration.zero);
+    await SyncService.syncNow();
+    expect(server.rows.keys, containsAll([_tracker, _id(94)]));
+    expect(SyncService.heldResurrectionCount, 0);
+
+    await writeEntry(95);
+    await HiveService.updateScopedMeta({
+      kResurrectionHeldMetaKey: {
+        _id(95): HiveService.readEntry(_id(95))!['updatedAtEpochMs'],
+      },
+    });
+    await SyncService.syncNow();
+    expect(server.rows, isNot(contains(_id(95))));
   });
 
   group('acknowledgeEntry', () {

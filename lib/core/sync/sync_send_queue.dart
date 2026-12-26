@@ -37,6 +37,9 @@ enum SyncSendReason {
   /// What the server holds under this id could not be read.
   unreadable,
 
+  /// The record on this device is damaged and cannot be put into its form.
+  damaged,
+
   /// Other devices kept writing the record during all attempts.
   contention;
 
@@ -45,6 +48,7 @@ enum SyncSendReason {
     later || newerFormat => null,
     refused => kSyncErrConflict,
     unreadable => kSyncErrCrypto,
+    damaged => kSyncErrStorage,
     contention => kSyncErrContention,
   };
 }

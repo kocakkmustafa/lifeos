@@ -346,6 +346,7 @@ class SyncService {
         DeviceIdService.getOrCreateDeviceId,
       );
       final cursor = _getLastSyncForUser(userId);
+      final guardCursor = _guardCursor(cursor);
       final heldMap = _readResurrectionHeld();
 
       // 1) Yedek (çekim yerel kaydı ezebilir; önce al).
@@ -353,7 +354,7 @@ class SyncService {
       final selection = selectResyncBackup(
         local: before,
         heldIds: heldMap.keys.toSet(),
-        cursorEpochMs: cursor,
+        cursorEpochMs: guardCursor,
       );
       final byId = {for (final r in before) r.id: r};
       final beforeUpdated = {for (final r in before) r.id: r.updatedAtEpochMs};
@@ -392,7 +393,7 @@ class SyncService {
         absentUnchanged: absentUnchangedAfterPull(
           local: after,
           remoteIds: observed.remoteEncryptedIds,
-          cursorEpochMs: cursor,
+          cursorEpochMs: guardCursor,
           nowEpochMs: DateTime.now().millisecondsSinceEpoch,
         ),
       );
@@ -558,8 +559,9 @@ class SyncService {
     // silmeyi görmemiş olabilir; sunucuda olmayan, değişmemiş kayıt geri
     // yazılmaz (bkz. sync_offline_guard.dart). Tutulan kayıtlar kalıcı listede
     // durur: sonraki senkron imleci ilerletse de diriltilmezler.
+    final guardCursor = _guardCursor(lastSync);
     final offlineTooLong = isOfflineBeyondTombstoneRetention(
-      lastSyncEpochMs: lastSync,
+      lastSyncEpochMs: guardCursor,
       nowEpochMs: DateTime.now().millisecondsSinceEpoch,
     );
     final heldMap = _readResurrectionHeld();
@@ -575,7 +577,7 @@ class SyncService {
         remoteIds: observed.remoteEncryptedIds,
         guardActive: offlineTooLong,
         cutoffEpochMs: resurrectionCutoffEpochMs(
-          cursorEpochMs: lastSync,
+          cursorEpochMs: guardCursor,
           nowEpochMs: DateTime.now().millisecondsSinceEpoch,
         ),
       ),
@@ -658,6 +660,7 @@ class SyncService {
       result.sender.queueChangedSince(now);
       return HiveService.updateScopedMeta({
         'lastSyncAtEpochMs': nextSyncAt,
+        kSyncRunAtMetaKey: now,
         kSyncSendQueueMetaKey: queue.toMeta(),
       });
     });
@@ -707,6 +710,9 @@ class SyncService {
     final meta = HiveService.readScopedMeta();
     return (meta['lastSyncAtEpochMs'] as int?) ?? 0;
   }
+
+  static int _guardCursor(int cursor) =>
+      guardCursorEpochMs(HiveService.readScopedMeta(), cursor);
 
   static Future<void> _setLastSyncForUser(String userId, int value) async {
     await HiveService.updateScopedMeta({'lastSyncAtEpochMs': value});

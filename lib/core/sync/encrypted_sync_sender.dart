@@ -177,7 +177,8 @@ final class SyncSendRecord {
 /// The records of the open account that the offline guard does not write back:
 /// they are not on the server and were not changed here since the last sync, so
 /// another device deleted them (see sync_offline_guard.dart). [held] is the
-/// stored list (id → the version that was held) and changes here.
+/// stored list (id → the version that was held) and changes here. A record held
+/// only because its tracker is held is stored with a negative version.
 final class ResurrectionHold {
   ResurrectionHold({
     required this.held,
@@ -204,12 +205,14 @@ final class ResurrectionHold {
     }
     final parentId = record.parentId;
     if (parentId != null && held.containsKey(parentId)) {
-      held[id] = record.at;
+      held[id] = -record.at;
       return true;
     }
     final prior = held[id];
     if (prior != null) {
       if (prior == record.at) return true;
+      // Edited since, or its tracker was edited and is sent again: the record
+      // goes with it, otherwise other devices would see the tracker empty.
       held.remove(id);
       return false;
     }
@@ -276,13 +279,13 @@ final class EncryptedSyncSender {
     queue.keepOnly({...trackers, ...entries, ...plans, ..._ids(marks)});
     try {
       for (final id in trackers) {
-        await _next(() => HiveService.readTracker(id), SyncSendRecord.tracker);
+        await _next(id, 'tracker', HiveService.readTracker, _tracker);
       }
       for (final id in entries) {
-        await _next(() => HiveService.readEntry(id), SyncSendRecord.ofEntry);
+        await _next(id, 'entry', HiveService.readEntry, _entry);
       }
       for (final id in plans) {
-        await _next(() => HiveService.readTrackerPlan(id), SyncSendRecord.plan);
+        await _next(id, 'plan', HiveService.readTrackerPlan, _plan);
       }
       for (final id in _ids(marks)) {
         checkCurrent();
@@ -329,7 +332,8 @@ final class EncryptedSyncSender {
       SyncSendRecord Function(Map<String, dynamic>, String) of,
     ) {
       for (final raw in rows) {
-        final record = of(raw, deviceId);
+        final record = _formed(raw, of);
+        if (record == null) continue;
         if (settled[record.id] == record.at ||
             hold.held.containsKey(record.id) ||
             HiveService.isPermanentlyErased(
@@ -348,8 +352,24 @@ final class EncryptedSyncSender {
       }
     }
 
-    look(HiveService.readTrackers(), SyncSendRecord.tracker);
-    look(HiveService.readTrackerPlans(), SyncSendRecord.plan);
+    look(HiveService.readTrackers(), _tracker);
+    look(HiveService.readTrackerPlans(), _plan);
+  }
+
+  static const _tracker = SyncSendRecord.tracker;
+  static const _entry = SyncSendRecord.ofEntry;
+  static const _plan = SyncSendRecord.plan;
+
+  /// The stored row in the form it is sent in; null when the row is damaged.
+  SyncSendRecord? _formed(
+    Map<String, dynamic> raw,
+    SyncSendRecord Function(Map<String, dynamic>, String) of,
+  ) {
+    try {
+      return of(raw, deviceId);
+    } catch (_) {
+      return null;
+    }
   }
 
   static List<String> _ids(List<Map<String, dynamic>> rows) => [
@@ -358,13 +378,27 @@ final class EncryptedSyncSender {
   ];
 
   Future<void> _next(
-    Map<String, dynamic>? Function() read,
+    String id,
+    String kind,
+    Map<String, dynamic>? Function(String id) read,
     SyncSendRecord Function(Map<String, dynamic>, String) of,
   ) async {
     checkCurrent();
-    final raw = read();
+    final raw = read(id);
     if (raw == null) return;
-    final record = of(raw, deviceId);
+    final record = _formed(raw, of);
+    if (record == null) {
+      // It stays on the device and is shown as a fault; the records behind it
+      // are sent.
+      queue.wait(
+        id,
+        kind: kind,
+        at: 0,
+        reason: SyncSendReason.damaged,
+        now: DateTime.now().millisecondsSinceEpoch,
+      );
+      return;
+    }
     if (HiveService.isPermanentlyErased(
       record.id,
       trackerId: record.parentId,
