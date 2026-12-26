@@ -6,6 +6,9 @@ import 'package:lifeos/core/sync/sync_pull_refusals.dart';
 /// `change_seq`. Çekim bitince boşalır; sonraki çekim yine baştan başlar.
 const String kEncryptedPullAfterMetaKey = 'encryptedPullAfter';
 
+/// What the pages before that place refused; empty with it.
+const String kEncryptedPullRefusedMetaKey = 'encryptedPullRefused';
+
 /// Where an interrupted encrypted pull goes on, in the open account.
 abstract final class EncryptedPullPlace {
   static int read() {
@@ -22,19 +25,24 @@ abstract final class EncryptedPullPlace {
     'data': {'count': ids.length, 'ids': ids},
   });
 
-  static Future<void> keep(int change) =>
-      HiveService.updateScopedMeta({kEncryptedPullAfterMetaKey: change});
+  static Future<void> keep(int change, SyncPullRefusals refused) =>
+      HiveService.updateScopedMeta({
+        kEncryptedPullAfterMetaKey: change,
+        kEncryptedPullRefusedMetaKey: refused.toMeta(),
+      });
 
-  /// The pull is complete up to [lastChange]. [whole] false: it went on after
-  /// an interruption and saw only the rest of the refused rows.
-  static Future<void> finish(
-    int lastChange,
-    SyncPullRefusals refused, {
-    required bool whole,
-  }) {
-    final all = whole ? refused : refused.atLeast(SyncPullRefusals.read());
+  /// The refusals a pull that goes on at [after] starts with.
+  static SyncPullRefusals refusedBefore(int after) => after == 0
+      ? SyncPullRefusals()
+      : SyncPullRefusals.fromMeta(
+          HiveService.readScopedMeta()[kEncryptedPullRefusedMetaKey],
+        );
+
+  /// The pull is complete up to [lastChange]; [all]: what it refused.
+  static Future<void> finish(int lastChange, SyncPullRefusals all) {
     return HiveService.updateScopedMeta({
       kEncryptedPullAfterMetaKey: null,
+      kEncryptedPullRefusedMetaKey: null,
       // An unreadable row was not seen: once it can be read, its version is
       // still one that another device wrote since.
       if (all.unreadable == 0) kSyncSeenChangeMetaKey: lastChange,

@@ -5941,7 +5941,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingsSyncQuotaSnack =>
-      'クラウドの容量がいっぱいです。新しい記録はこの端末にだけ残ります。不要なものを削除すると空きができます。ほかの端末での変更は引き続き届きます。';
+      'クラウドの容量がいっぱいです。新しい記録と長くなった変更はこの端末にだけ残ります。空きを作るには、アーカイブセンターでカテゴリを完全に削除してください。ほかの端末での変更は引き続き届きます。';
 
   @override
   String get settingsSyncQuotaRowSub => 'クラウド容量がいっぱい：新しい記録はこの端末に残ります';
@@ -5963,11 +5963,17 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get syncReviewIntro =>
-      '2台のデバイスが同じ記録を変更しました。後の変更が有効です。もう一方の版は、このデバイスにだけ残ります。';
+      '2台のデバイスが同じ記録を変更したか、このデバイスが自分の版を読み取れませんでした。有効な版が先に表示されます。もう一方の版はここに残り、確認してから30日後に削除されます。';
 
   @override
   String get syncReviewClock =>
       'どちらが後かはデバイスの時計で決まります。時計がずれていると、誤った版が有効になることがあります。';
+
+  @override
+  String get syncReviewSeenBefore => '確認済み';
+
+  @override
+  String get syncReviewMore => '2つの版は、アイコン、色、頻度など、ここに表示されない部分も異なります。';
 
   @override
   String get syncReviewEmpty => '確認するものはありません。';

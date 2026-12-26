@@ -268,6 +268,7 @@ class HiveBoxTransferValidator implements TransferHiveValidator {
     'syncLogs',
     'lastSyncAtEpochMs',
     'encryptedPullAfter',
+    'encryptedPullRefused',
     'lastSyncError',
     'lastBackupPath',
     'lastBackupAtEpochMs',
@@ -288,6 +289,7 @@ class HiveBoxTransferValidator implements TransferHiveValidator {
     'syncSendQueue',
     'syncRunAtEpochMs',
     'syncSeenChange',
+    'syncSentVersions',
     'syncPullRefusals',
     'syncResyncBackup',
     // L2-026: "eski açık yedekler şimdilik kalsın" kararı ve zamanı. Kişinin

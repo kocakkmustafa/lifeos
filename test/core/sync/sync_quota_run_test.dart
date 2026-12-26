@@ -2,6 +2,7 @@
 // waits; deletions, smaller versions and changes from elsewhere go through,
 // nothing on the device is lost and nothing is asked without end.
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lifeos/core/services/category_providers.dart';
 import 'package:lifeos/core/services/sync_service.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/sync/encrypted_sync_repository.dart';
@@ -31,14 +32,15 @@ void main() {
         _id(n),
         syncTracker(_id(n), at: now - ago, device: f.device, title: title),
       );
+  Future<void> mark(int n, String kind) => HiveService.writeTombstoneRaw({
+    'id': _id(n),
+    'entityType': kind,
+    'deletedAtEpochMs': now + 1000,
+    'deviceId': f.device,
+  });
   Future<void> delete(int n) async {
     await HiveService.deleteTracker(_id(n));
-    await HiveService.writeTombstoneRaw({
-      'id': _id(n),
-      'entityType': 'tracker',
-      'deletedAtEpochMs': now + 1000,
-      'deviceId': f.device,
-    });
+    await mark(n, 'tracker');
   }
 
   int writes() => f.server.requests
@@ -105,7 +107,7 @@ void main() {
     await SyncService.syncNow();
     expect(f.server.rows, contains(_id(3)));
     expect(waiting(), isEmpty);
-    expect(f.status, 'success', reason: '${f.meta['lastSyncError']} ${SyncSendQueue.read().toMeta()}');
+    expect(f.status, 'success', reason: '${f.meta['lastSyncError']}');
     expect(SyncService.isQuotaBlocked, isFalse);
   });
 
@@ -115,7 +117,7 @@ void main() {
       await tracker(n);
     }
     await SyncService.syncNow();
-    f.server.maxRecords = 1; // lowered below what is there
+    f.server.maxTotal = 1; // lowered below what is there
     await tracker(1, title: 'a much longer title than before', ago: 0);
     await SyncService.syncNow();
     expect((await f.payloadOf(_id(1)))['title'], 'T');
@@ -124,13 +126,112 @@ void main() {
       'a much longer title than before',
     );
     expect(waiting(), [_id(1)]);
-    f.server.maxRecords = null;
+    f.server.maxTotal = null;
     await SyncService.syncNow(manual: true);
     expect(
       (await f.payloadOf(_id(1)))['title'],
       'a much longer title than before',
     );
     expect(f.status, 'success');
+  });
+
+  int stored() => f.server.rows.values.fold(
+    0,
+    (sum, r) => sum + '${r['ciphertext_b64']}'.length,
+  );
+
+  test('a large record that does not fit does not hold back the small ones '
+      'behind it', () async {
+    await tracker(1);
+    await SyncService.syncNow();
+    f.server.maxTotal = stored() * 4;
+    await tracker(2, title: 'x' * 9000);
+    await tracker(3);
+    await tracker(4);
+    await SyncService.syncNow();
+    expect(f.server.rows.keys, unorderedEquals([_id(1), _id(3), _id(4)]));
+    expect(waiting(), [_id(2)]);
+    expect(f.status, kSyncStatusQuotaExceeded);
+  });
+
+  test('a deleted entry stays a record and makes no room; a deletion that '
+      'leaves only a small mark does', () async {
+    await tracker(1);
+    await HiveService.writeTrackerEntry(
+      _id(11),
+      syncEntry(_id(11), tracker: _id(1), at: now - 60000, device: f.device),
+    );
+    await SyncService.syncNow();
+    f.server.maxTotal = stored();
+    await tracker(2);
+    await SyncService.syncNow();
+    expect(waiting(), [_id(2)]);
+
+    await TrackerEntryWriter.deleteEntry(_id(11));
+    await SyncService.syncNow(manual: true);
+    await SyncService.syncNow(manual: true);
+    expect(f.server.rows[_id(11)]!['record_type'], isNot('tombstone'));
+    expect(waiting(), contains(_id(2)));
+
+    await HiveService.deleteTrackerEntry(_id(11));
+    await mark(11, 'entry');
+    await delete(1);
+    await SyncService.syncNow();
+    await SyncService.syncNow();
+    expect(f.server.rows, contains(_id(2)));
+  });
+
+  test('a record that came back after its deletion keeps waiting when the old '
+      'deletion is cleared away', () async {
+    await tracker(1);
+    await SyncService.syncNow();
+    await delete(1);
+    await SyncService.syncNow();
+    expect(f.server.rows[_id(1)]!['record_type'], 'tombstone');
+    f.server.maxTotal = stored();
+    // Restored from a backup: the record again, and its older deletion too.
+    await tracker(1, title: 'back again, with a long title', ago: -60000);
+    await mark(1, 'tracker');
+    await SyncService.syncNow();
+    expect(HiveService.readTombstone(_id(1)), isNull);
+    expect(waiting(), [_id(1)]);
+    expect(f.status, kSyncStatusQuotaExceeded);
+  });
+
+  test(
+    'a record that does not fit is measured in bytes, not in letters',
+    () async {
+      await tracker(1);
+      await SyncService.syncNow();
+      await tracker(2, title: '\u8a18' * 700); // 2100 bytes
+      await tracker(3, title: 'x' * 1200);
+      f.server.maxTotal = stored() + 2400;
+      await SyncService.syncNow();
+      expect(f.server.rows, contains(_id(3)));
+      expect(waiting(), [_id(2)]);
+    },
+  );
+
+  test('room that another device made is found after half an hour', () {
+    final queue = SyncSendQueue.read();
+    for (var n = 0; n < 20; n++) {
+      queue.wait(
+        _id(1),
+        kind: 'tracker',
+        at: 1,
+        reason: SyncSendReason.quota,
+        now: now,
+      );
+    }
+    const half = Duration(minutes: 30);
+    expect(
+      queue.isDue(_id(1), 1, now: now + half.inMilliseconds - 1, manual: false),
+      isFalse,
+    );
+    expect(
+      queue.isDue(_id(1), 1, now: now + half.inMilliseconds, manual: false),
+      isTrue,
+    );
   });
 
   test('two devices at the edge: one record is stored, the other one stays '
@@ -175,6 +276,29 @@ void main() {
     expect(SyncService.heldResurrectionCount, 0);
     expect(f.server.rows, contains(_id(1)));
   });
+
+  test(
+    'an old entry that waits for room is not removed by "sync again"',
+    () async {
+      await tracker(1);
+      await SyncService.syncNow();
+      f.server.maxRecords = 1;
+      // Restored from a backup: old times and no mark of an unsent change.
+      await HiveService.writeTrackerEntry(
+        _id(11),
+        syncEntry(
+          _id(11),
+          tracker: _id(1),
+          at: now - const Duration(days: 60).inMilliseconds,
+          device: f.device,
+        ),
+      );
+      await SyncService.syncNow();
+      expect(waiting(), [_id(11)]);
+      await SyncService.resync();
+      expect(HiveService.readEntry(_id(11)), isNotNull);
+    },
+  );
 
   test('which refusals are about room', () {
     SyncSendReason? of(String details, {String code = 'PT413'}) => sendReasonOf(

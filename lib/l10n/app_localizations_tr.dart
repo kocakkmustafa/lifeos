@@ -6084,7 +6084,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get settingsSyncQuotaSnack =>
-      'Bulut alanı doldu. Yeni kayıtlar yalnızca bu cihazda kalıyor. Yer açmak için artık gerekmeyenleri sil. Diğer cihazlarındaki değişiklikler gelmeye devam ediyor.';
+      'Bulut alanı doldu. Yeni kayıtlar ve uzayan değişiklikler yalnızca bu cihazda kalıyor. Yer açmak için Arşiv Merkezi içinde kategorileri kalıcı olarak sil. Diğer cihazlarındaki değişiklikler gelmeye devam ediyor.';
 
   @override
   String get settingsSyncQuotaRowSub =>
@@ -6108,11 +6108,18 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get syncReviewIntro =>
-      'İki cihazın aynı kaydı değiştirdi. Sonraki değişiklik geçerli. Öbür sürüm burada, yalnız bu cihazda durur.';
+      'İki cihazın aynı kaydı değiştirdi ya da bu cihaz kendi sürümünü okuyamadı. Geçerli sürüm üsttedir. Öbürü burada durur ve gördükten 30 gün sonra silinir.';
 
   @override
   String get syncReviewClock =>
       'Hangisinin sonra olduğunu cihazların saati belirler. Saatlerden biri yanlışsa yanlış sürüm geçerli olabilir.';
+
+  @override
+  String get syncReviewSeenBefore => 'Görülenler';
+
+  @override
+  String get syncReviewMore =>
+      'İki sürüm burada gösterilmeyen bir şeyde de ayrılıyor; örneğin simge, renk ya da sıklık.';
 
   @override
   String get syncReviewEmpty => 'Bakılacak bir şey yok.';

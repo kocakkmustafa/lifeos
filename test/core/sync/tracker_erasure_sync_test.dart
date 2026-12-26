@@ -17,6 +17,7 @@ import 'package:lifeos/core/services/tracker_erasure_service.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/sync/encrypted_sync_repository.dart';
+import 'package:lifeos/core/sync/sync_send_queue.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../support/encrypted_sync_server.dart';
@@ -447,11 +448,25 @@ void main() {
       await localContent();
       await encryptedChild(encryptedEntry, root);
       await encryptedChild('11000000-0000-0000-0000-000000000004', retained);
-      await HiveService.updateScopedMeta({'syncEnabled': false});
+      // L2-130: a record that waits for room is asked again at once.
+      final queue = SyncSendQueue.read()
+        ..wait(
+          retained,
+          kind: 'tracker',
+          at: 1,
+          reason: SyncSendReason.quota,
+          now: DateTime.now().millisecondsSinceEpoch,
+        );
+      expect(queue[retained]!.nextTryAt, isPositive);
+      await HiveService.updateScopedMeta({
+        'syncEnabled': false,
+        kSyncSendQueueMetaKey: queue.toMeta(),
+      });
       final result = await TrackerErasureService.deleteArchived([root]);
       expect(result.deletedCount, 1);
       expect(result.remotePending, false);
       expect(TrackerErasureService.isPending, false);
+      expect(SyncSendQueue.read()[retained]!.nextTryAt, 0);
       expect(tables['trackers']!.map((r) => r['id']), [retained]);
       expect(tables['tracker_entries'], isEmpty);
       expect(tables[kEncryptedSyncTable]!.map((r) => r['id']), [

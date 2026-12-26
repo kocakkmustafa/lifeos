@@ -11102,7 +11102,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsSyncQuotaSnack.
   ///
   /// In en, this message translates to:
-  /// **'Cloud storage is full. New records stay only on this device. Delete what you no longer need to make room. Changes from your other devices still arrive.'**
+  /// **'Cloud storage is full. New records and longer changes stay only on this device. To make room, permanently delete categories in the Archive Center. Changes from your other devices still arrive.'**
   String get settingsSyncQuotaSnack;
 
   /// No description provided for @settingsSyncQuotaRowSub.
@@ -11138,7 +11138,7 @@ abstract class AppLocalizations {
   /// L2-132: Page: what the list shows.
   ///
   /// In en, this message translates to:
-  /// **'Two of your devices changed the same record. The later change counts. The other version stays here, only on this device.'**
+  /// **'Two of your devices changed the same record, or this device could not read its own version. The version that counts stands first. The other one stays here and goes 30 days after you have seen it.'**
   String get syncReviewIntro;
 
   /// L2-132: Page: why the wrong version may count.
@@ -11146,6 +11146,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The clocks of the devices decide what is later. If one of them is wrong, the wrong version may count.'**
   String get syncReviewClock;
+
+  /// L2-132: Page: heading above the versions the person has already seen.
+  ///
+  /// In en, this message translates to:
+  /// **'Already seen'**
+  String get syncReviewSeenBefore;
+
+  /// L2-132: Card: the versions also differ in a field that is not listed.
+  ///
+  /// In en, this message translates to:
+  /// **'The two versions also differ in something not shown here, such as the icon, the colour or the rhythm.'**
+  String get syncReviewMore;
 
   /// L2-132: Page: the list is empty.
   ///

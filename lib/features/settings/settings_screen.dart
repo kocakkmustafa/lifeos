@@ -69,7 +69,10 @@ class SettingsScreen extends ConsumerWidget {
     // Hive değişim sinyali: ilk yedek yazılınca yedek satırı yeniden değerlendirilir.
     ref.watch(appRefreshProvider);
     final l10n = AppLocalizations.of(context)!;
-    final toReview = SyncService.isEnabled ? syncReviewCount() : 0;
+    final toReview = openSyncConflicts().length;
+    final refusals = SyncService.isEnabled
+        ? syncRefusalLines(l10n)
+        : const <String>[];
     final s = LifeStrings.of(context);
     final aiOn = watchAiAvailable(ref);
     // Oturum durumuna duyarlı hesap satırı: girişliyse "Oturumu kapat",
@@ -261,10 +264,13 @@ class SettingsScreen extends ConsumerWidget {
               ),
             // L2-132: two devices changed the same record, or rows of the
             // account could not be shown here.
-            if (toReview > 0)
+            // Versions already seen stay within reach until they go.
+            if (refusals.isNotEmpty || keptSyncConflicts().isNotEmpty)
               _r(
-                l10n.syncReviewTitle,
-                l10n.syncReviewRowSub(toReview),
+                syncReviewTitleOf(l10n),
+                toReview > 0 || refusals.isEmpty
+                    ? l10n.syncReviewRowSub(toReview)
+                    : refusals.first,
                 () async {
                   await context.push(kSyncReviewPath);
                   if (!context.mounted) return;

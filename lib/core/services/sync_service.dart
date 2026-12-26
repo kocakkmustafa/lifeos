@@ -242,7 +242,9 @@ class SyncService {
             id: e.id,
             kind: ResyncKind.entry,
             updatedAtEpochMs: e.updatedAtEpochMs,
-            pendingLocalChange: raw['localSyncPending'] == true,
+            // A restored entry waits without the mark (L2-130).
+            pendingLocalChange:
+                raw['localSyncPending'] == true || waiting.contains(e.id),
             parentId: e.trackerId,
           );
         }(),
@@ -654,6 +656,7 @@ class SyncService {
         'lastSyncAtEpochMs': nextSyncAt,
         kSyncRunAtMetaKey: now,
         kSyncSendQueueMetaKey: queue.toMeta(),
+        kSyncSentVersionsMetaKey: SyncConflicts.sentNow(queue),
       });
     });
     // Everything else is done, but a refused record is still only here: that
@@ -808,7 +811,7 @@ class SyncService {
     final after = resume ? EncryptedPullPlace.read() : 0;
     observed.pullGoesOn = after > 0;
     final failedRowIds = <String>[];
-    final refused = SyncPullRefusals();
+    final refused = EncryptedPullPlace.refusedBefore(after);
     var lastChange = after;
     var maxSeen = lastSync;
     await for (final page in repo.pages(
@@ -827,15 +830,15 @@ class SyncService {
       await _applyEncryptedPage(lifetime, page, lastSync, stats, observed);
       // Okunamayan satırın önünde kalınır: devam eden çekim onu yeniden görür.
       if (resume && !observed.hadUnreadableEncryptedRows) {
-        await lifetime.local(() => EncryptedPullPlace.keep(page.lastChange));
+        await lifetime.local(
+          () => EncryptedPullPlace.keep(page.lastChange, refused),
+        );
       }
     }
     if (after > 0) {
       observed.remoteEncryptedIds.addAll(await repo.readIds(userId));
     }
-    await lifetime.local(
-      () => EncryptedPullPlace.finish(lastChange, refused, whole: after == 0),
-    );
+    await lifetime.local(() => EncryptedPullPlace.finish(lastChange, refused));
     observed.waitsForUpdate = SyncPullRefusals.read().newerFormatCount > 0;
     if (failedRowIds.isNotEmpty) {
       await lifetime.local(() => EncryptedPullPlace.logSkipped(failedRowIds));
@@ -930,7 +933,7 @@ class SyncService {
     record.meta.deviceId,
     conflicts,
     checkCurrent,
-    meta: record.meta,
+    record: record,
   );
 
   /// Ortak izci çekişi. Karar [TrackerSyncGateWriter] içinde yazım anındaki
@@ -942,7 +945,7 @@ class SyncService {
     String remoteDeviceId,
     SyncConflicts conflicts,
     void Function() checkCurrent, {
-    EncryptedSyncRecordMeta? meta,
+    DecryptedSyncRecord? record,
   }) async {
     if (id.isEmpty) return;
     ConflictAudit? lost;
@@ -952,10 +955,10 @@ class SyncService {
       verify: checkCurrent,
       decide: (local) {
         lost = null;
-        if (local == null) {
-          return isDeletedHere(id, remoteUpdated, remoteDeviceId, remote)
-              ? null
-              : remote;
+        final next = conflicts.unlessDeletedHere(remote, record);
+        if (local == null || next.row == null) {
+          lost = next.heldBack;
+          return next.row;
         }
         final readable = SyncConflicts.isReadable('tracker', local);
         final takesRemote =
@@ -970,7 +973,7 @@ class SyncService {
             );
         lost = conflicts.auditOf(
           'tracker',
-          meta: meta,
+          record: record,
           local: local,
           remote: remote,
           takesRemote: takesRemote,
@@ -1014,15 +1017,15 @@ class SyncService {
       verify: checkCurrent,
       decide: (raw) {
         lost = null;
-        if (raw == null) {
-          return isDeletedHere(remote.id, remoteUpdated, remoteDeviceId, pulled)
-              ? null
-              : pulled;
+        final next = conflicts.unlessDeletedHere(pulled, record);
+        if (raw == null || next.row == null) {
+          lost = next.heldBack;
+          return next.row;
         }
         if (!SyncConflicts.isReadable('entry', raw)) {
           lost = conflicts.auditOf(
             'entry',
-            meta: record?.meta,
+            record: record,
             local: raw,
             remote: pulled,
             takesRemote: true,
@@ -1055,10 +1058,10 @@ class SyncService {
           remoteDeleted: false,
           localChanged:
               raw['localSyncPending'] == true ||
-              (!pulledBefore && at > conflicts.lastRunAt),
+              (!pulledBefore && conflicts.changedHere('entry', local.id, raw)),
           remoteChanged: record?.meta.change == null
               ? null
-              : conflicts.changedThere(record!.meta),
+              : conflicts.changedThere(record!),
           localStored: SyncRecordFormat.carryUnknown(raw, local.toMap()),
           remoteStored: pulled,
         );
@@ -1159,10 +1162,13 @@ class SyncService {
         );
         final mark = HiveService.readTombstone(id);
         final takesRemote = order >= 0 && against(mark, 'deletedAtEpochMs') > 0;
-        if (local != null && order != 0) {
+        if (mark != null && against(mark, 'deletedAtEpochMs') <= 0) {
+          // Also while the deleted row is still here: a kill came in between.
+          lost = conflicts.auditOfHeldBack(record);
+        } else if (local != null && order != 0) {
           lost = conflicts.auditOf(
             'plan',
-            meta: record.meta,
+            record: record,
             local: local,
             remote: remoteMap,
             takesRemote: takesRemote,

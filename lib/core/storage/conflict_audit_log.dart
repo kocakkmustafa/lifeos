@@ -1,5 +1,6 @@
 /// L2-126, L2-132: the versions that lost against another device, kept
-/// readable on this device. Encrypted box, never sent and never exported.
+/// readable on this device. Encrypted box, never sent; it is only copied to a
+/// new phone together with everything else.
 ///
 /// One key per record, so that keeping one more writes only that one: after a
 /// long time without a network a single pull can bring hundreds. Older app
@@ -7,7 +8,9 @@
 library;
 
 import 'dart:convert';
+import 'dart:io';
 
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:hive_ce/hive.dart';
 
 import 'package:lifeos/domain/write_gate/write_rules.dart' show kUndoLimitMs;
@@ -17,8 +20,9 @@ final class ConflictAuditLog {
 
   final Box<dynamic> _box;
 
-  /// The room per account: records with a version somebody should look at, and
-  /// all others. A full room of the one kind never pushes out the other.
+  /// The room per account: records with a version somebody should look at (or
+  /// has looked at), and all others. A full room of the one kind never pushes
+  /// out the other; of the first kind those already seen go first.
   final int toReview;
   final int others;
 
@@ -71,24 +75,65 @@ final class ConflictAuditLog {
             now - _since(a) > kUndoLimitMs)
           key,
     ];
-    final open = isOpen(row);
+    final review = row['needsReview'] == true;
     final same = [
-      for (final (key, a) in kept)
-        if (a['scope'] == scope && isOpen(a) == open && !drop.contains(key))
-          key,
+      for (final e in kept)
+        if (e.$2['scope'] == scope &&
+            (e.$2['needsReview'] == true) == review &&
+            !drop.contains(e.$1))
+          e,
     ];
-    final room = open ? toReview : others;
+    final room = review ? toReview : others;
     if (same.length >= room) {
-      final over = same.sublist(room - 1);
-      drop.addAll(over);
-      if (open) {
+      final over = [
+        ...same.where((e) => isOpen(e.$2)),
+        ...same.where((e) => !isOpen(e.$2)),
+      ].sublist(room - 1);
+      drop.addAll(over.map((e) => e.$1));
+      final unseen = over.where((e) => isOpen(e.$2)).length;
+      if (unseen > 0) {
         final counter = '$_droppedPrefix$scope';
-        await _box.put(counter, droppedOpen(scope) + over.length);
+        await _box.put(counter, droppedOpen(scope) + unseen);
       }
     }
     if (drop.isNotEmpty) await _box.deleteAll(drop);
     await _box.flush();
     return true;
+  }
+
+  /// Records nobody has to look at (any more) also go without a new one coming.
+  Future<void> removeExpired({required int now}) => removeWhere(
+    (a) => (!isOpen(a) || a['scope'] == null) && now - _since(a) > kUndoLimitMs,
+  );
+
+  /// The same when the box opens; a fault here does not hold up the start.
+  Future<void> removeExpiredAtStart() async {
+    try {
+      await removeExpired(now: DateTime.now().millisecondsSinceEpoch);
+    } catch (error) {
+      debugPrint('Conflict records not cleared: ${error.runtimeType}');
+    }
+  }
+
+  /// For the end of an account while the box is closed: throws when a file of
+  /// it is on the disk (`.hivec`: left by a compaction that broke off), because
+  /// its versions could not be removed then.
+  static void _checkNoFile(String? directory) {
+    for (final end in ['hive', 'hivec']) {
+      if (File('$directory/conflict_audits.$end').existsSync()) {
+        throw StateError('Conflict records could not be reached');
+      }
+    }
+  }
+
+  /// Removes the records of [scope]; [log] is null while the box is closed.
+  static Future<int> forget(
+    ConflictAuditLog? log,
+    String scope,
+    String? directory,
+  ) async {
+    if (log == null) _checkNoFile(directory);
+    return await log?.forgetAccount(scope) ?? 0;
   }
 
   /// All records, newest first.
@@ -100,12 +145,17 @@ final class ConflictAuditLog {
     return count is int ? count : 0;
   }
 
-  /// The person looked at the records [ids].
-  Future<void> markSeen(Set<String> ids, {required int now}) async {
+  /// The person of [scope] looked at the records [ids].
+  Future<void> markSeen(
+    Set<String> ids, {
+    required String scope,
+    required int now,
+  }) async {
     await _splitOldList();
     await _box.putAll({
       for (final (key, a) in _entries())
-        if (ids.contains(a['id']) && isOpen(a)) key: {...a, seenAt: now},
+        if (a['scope'] == scope && ids.contains(a['id']) && isOpen(a))
+          key: {...a, seenAt: now},
     });
   }
 
@@ -117,11 +167,12 @@ final class ConflictAuditLog {
     final count = _entries().where((e) => own(e.$2)).length;
     await removeWhere(own);
     await _box.delete('$_droppedPrefix$scope');
-    await _box.compact();
+    await _box.flush();
     return count;
   }
 
-  /// Removes every record that [test] names, also from the old list.
+  /// Removes every record that [test] names, also from the old list, and its
+  /// bytes from the file: deleted rows stay in it until it is written anew.
   Future<void> removeWhere(bool Function(Map<String, dynamic>) test) async {
     if (!_entries().any((e) => test(e.$2))) return;
     await _splitOldList();
@@ -129,7 +180,7 @@ final class ConflictAuditLog {
       for (final (key, a) in _entries())
         if (test(a)) key,
     ]);
-    await _box.flush();
+    await _box.compact();
   }
 
   /// Newest first; the records of the old list are the oldest.

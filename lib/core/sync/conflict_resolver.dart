@@ -160,17 +160,20 @@ ConflictAudit conflictAuditOf({
   final here = SyncRecordFormat.lifted(local);
   final there = SyncRecordFormat.lifted(remote);
   final deleted = remote.containsKey('deletedAtEpochMs');
+  final deletion = deleted || local.containsKey('deletedAtEpochMs');
   return ConflictAudit(
     entityType: kind,
     entityId: id,
     detectedAtIso: DateTime.now().toIso8601String(),
-    localUpdatedAtIso: _toIso(local['updatedAtEpochMs']),
+    localUpdatedAtIso: _toIso(
+      local['deletedAtEpochMs'] ?? local['updatedAtEpochMs'],
+    ),
     remoteUpdatedAtIso: _toIso(
       remote[deleted ? 'deletedAtEpochMs' : 'updatedAtEpochMs'],
     ),
     strategyUsed: strategy,
     fieldDiffs: [
-      if (!deleted)
+      if (!deletion)
         for (final field in {...here.keys, ...there.keys})
           if (!_bookkeeping.contains(field) &&
               field != SyncRecordFormat.unknownKey &&

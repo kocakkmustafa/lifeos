@@ -153,6 +153,10 @@ final class SyncSendQueue {
   /// A refusal is asked again after 2, 4, 8 … minutes, at the latest after this.
   static const Duration longestWait = Duration(hours: 6);
 
+  /// For want of room the wait is shorter: room is also made by an erasure, by
+  /// another device or by a higher limit, and nothing tells this device.
+  static const Duration longestWaitForRoom = Duration(minutes: 30);
+
   Set<String> get ids => _waiting.keys.toSet();
   bool contains(String id) => _waiting.containsKey(id);
   SyncSendWait? operator [](String id) => _waiting[id];
@@ -194,13 +198,16 @@ final class SyncSendQueue {
     final waits = reason.errorCode != null;
     final minutes = tries < 9 ? 1 << tries : longestWait.inMinutes;
     final wait = Duration(minutes: minutes);
+    final longest = reason == SyncSendReason.quota
+        ? longestWaitForRoom
+        : longestWait;
     _waiting[id] = SyncSendWait(
       kind: kind,
       at: at,
       reason: reason,
       tries: tries,
       nextTryAt: waits
-          ? now + (wait < longestWait ? wait : longestWait).inMilliseconds
+          ? now + (wait < longest ? wait : longest).inMilliseconds
           : 0,
     );
   }

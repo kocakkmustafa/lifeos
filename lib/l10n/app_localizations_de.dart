@@ -6151,7 +6151,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsSyncQuotaSnack =>
-      'Der Cloud-Speicher ist voll. Neue Einträge bleiben nur auf diesem Gerät. Lösche, was du nicht mehr brauchst, um Platz zu schaffen. Änderungen von deinen anderen Geräten kommen weiterhin an.';
+      'Der Cloud-Speicher ist voll. Neue Einträge und längere Änderungen bleiben nur auf diesem Gerät. Um Platz zu schaffen, lösche Kategorien im Archivzentrum dauerhaft. Änderungen von deinen anderen Geräten kommen weiterhin an.';
 
   @override
   String get settingsSyncQuotaRowSub =>
@@ -6175,11 +6175,18 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get syncReviewIntro =>
-      'Zwei deiner Geräte haben denselben Eintrag geändert. Die spätere Änderung gilt. Die andere Version bleibt hier, nur auf diesem Gerät.';
+      'Zwei deiner Geräte haben denselben Eintrag geändert, oder dieses Gerät konnte seine eigene Version nicht lesen. Die gültige Version steht oben. Die andere bleibt hier und wird 30 Tage, nachdem du sie gesehen hast, entfernt.';
 
   @override
   String get syncReviewClock =>
       'Die Uhren der Geräte entscheiden, was später ist. Geht eine falsch, kann die falsche Version gelten.';
+
+  @override
+  String get syncReviewSeenBefore => 'Schon gesehen';
+
+  @override
+  String get syncReviewMore =>
+      'Die beiden Versionen unterscheiden sich auch in etwas, das hier nicht gezeigt wird, zum Beispiel Symbol, Farbe oder Rhythmus.';
 
   @override
   String get syncReviewEmpty => 'Nichts anzusehen.';

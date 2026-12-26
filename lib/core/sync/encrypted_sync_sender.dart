@@ -12,6 +12,8 @@
 /// run goes on with the next one. Anything else ends the run.
 library;
 
+import 'dart:convert';
+
 import 'package:cryptography/cryptography.dart' show SecretKey;
 import 'package:flutter/foundation.dart' show immutable;
 
@@ -280,9 +282,9 @@ final class EncryptedSyncSender {
   final settled = <String, int>{};
   var _cursor = const EncryptedPushCursorState(maxAcceptedAtEpochMs: 0);
 
-  /// The server refused a record of this run because the account is full: what
-  /// it does not hold yet would be refused too and is not asked one by one.
-  var _full = false;
+  /// The smallest record this run was refused because the account is full. A
+  /// new one of that size or larger is not asked; a smaller one may still fit.
+  int _noRoomFor = 1 << 62;
 
   /// Sends what the server does not hold yet. The queue is stored at the end
   /// and also when the run breaks off: a kill in between only loses the
@@ -307,6 +309,14 @@ final class EncryptedSyncSender {
       for (final id in _ids(marks)) {
         checkCurrent();
         final raw = HiveService.readTombstone(id);
+        if (raw != null && _isSuperseded(id, raw)) {
+          // The record came back with a later version; the old deletion would
+          // be refused in every run.
+          await runLocal(() => HiveService.deleteTombstone(id));
+          // The record itself may wait under the same id.
+          if (queue[id]?.kind == 'tombstone') queue.done(id);
+          continue;
+        }
         final record = raw == null ? null : SyncSendRecord.tombstone(raw);
         if (record != null) await _send(record);
       }
@@ -331,6 +341,29 @@ final class EncryptedSyncSender {
       }),
     );
     return _cursor;
+  }
+
+  static bool _isSuperseded(String id, Map<String, dynamic> mark) {
+    final deletedAt = mark['deletedAtEpochMs'];
+    final type = mark['entityType'];
+    if (mark['permanent'] == true ||
+        deletedAt is! int ||
+        type is! String ||
+        !kSupportedTombstoneEntityTypes.contains(type)) {
+      return false;
+    }
+    final row = switch (kindOfTrackerBox(tombstonedBoxOf(type))) {
+      'tracker' => HiveService.readTracker(id),
+      'plan' => HiveService.readTrackerPlan(id),
+      _ => HiveService.readEntry(id),
+    };
+    final at = row?['updatedAtEpochMs'];
+    if (row == null || at is! int || at != deletedAt) {
+      return at is int && at > deletedAt;
+    }
+    // The same time: the device decides, as on the server.
+    return '${row['deviceId'] ?? ''}'.compareTo('${mark['deviceId'] ?? ''}') >
+        0;
   }
 
   Future<void> storeQueue() async {
@@ -436,7 +469,8 @@ final class EncryptedSyncSender {
     }
     if (!queue.isDue(record.id, record.at, now: now, manual: manual)) return;
     final deletes = record.kind == 'tombstone';
-    if (_full && !deletes && !hold.remoteIds.contains(record.id)) {
+    final size = utf8.encode(jsonEncode(record.payload)).length;
+    if (size >= _noRoomFor && !deletes && !hold.remoteIds.contains(record.id)) {
       _wait(record, SyncSendReason.quota, now);
       return;
     }
@@ -468,7 +502,9 @@ final class EncryptedSyncSender {
       checkCurrent();
       final reason = sendReasonOf(error);
       if (reason == null) rethrow;
-      if (reason == SyncSendReason.quota) _full = true;
+      if (reason == SyncSendReason.quota && size < _noRoomFor) {
+        _noRoomFor = size;
+      }
       _wait(record, reason, now);
       return;
     }
@@ -484,13 +520,13 @@ final class EncryptedSyncSender {
   }
 
   /// L2-132: a version this device never took in is kept before it is replaced
-  /// on the server. What the pull of this run has read was weighed there; a
-  /// deletion is not weighed against the version it deletes, so it is here.
+  /// on the server. What the pull of this run has read was weighed there, also
+  /// against a deletion.
   Future<void> _keepReplaced(
     SyncSendRecord record,
     EncryptedSyncCandidate there,
   ) async {
-    if (record.kind != 'tombstone' && pulled.holdsRow(there)) return;
+    if (pulled.holdsRow(there)) return;
     final lost = conflicts.auditOfReplaced(record.id, record.payload, there);
     await runLocal(() => conflicts.keep(lost, checkCurrent));
   }

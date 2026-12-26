@@ -480,13 +480,16 @@ void main() {
     }
     await cursor(-50000);
     await pull(version(-2000, note: 'Another'));
-    expect(HiveService.readConflictAudits(), hasLength(2));
+    final audits = HiveService.readConflictAudits();
+    expect(audits, hasLength(2));
+    // L2-132: the log names only the ones to look at, each once.
     expect(
       HiveService.getRecentLogs(
         200,
       ).where((log) => log['message'] == 'Conflict detected'),
-      hasLength(2),
+      hasLength(audits.where((a) => a['needsReview'] == true).length),
     );
+    expect(audits.any((a) => a['needsReview'] == true), isTrue);
   });
 
   for (final (name, times) in [
