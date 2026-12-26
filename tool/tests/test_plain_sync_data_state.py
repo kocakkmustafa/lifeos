@@ -83,6 +83,10 @@ class PlainSyncData(unittest.TestCase):
             ("2026-06-01T15:45:00.123Z", "2026-06-01T10:00:00.123Z", "converted"),  # +05:45
             ("2026-06-02T00:00:00.123Z", "2026-06-01T10:00:00.123Z", "converted"),  # +14:00
             ("2026-06-01T05:00:00.123Z", "2026-06-01T10:00:00.123Z", "converted"),  # -05:00
+            ("2026-06-01T19:00:00.123Z", "2026-06-01T10:00:00.123Z", "converted"),  # Tokyo
+            ("2026-06-01T03:00:00.123Z", "2026-06-01T10:00:00.123Z", "converted"),  # Los Angeles
+            # taken over from the plain row itself: 14 hours before it
+            ("2026-06-01T10:00:00.123Z", "2026-05-31T20:00:00.123Z", "converted"),
             # an hour of work in between, on either side: nobody can say here
             ("2026-06-01T13:59:10.123Z", "2026-06-01T10:00:00.123Z", "time_unclear"),
             ("2026-06-01T09:59:10.123Z", "2026-06-01T10:00:00.123Z", "time_unclear"),

@@ -560,4 +560,68 @@ void main() {
     expect(f.server.rows, hasLength(8));
     expect(f.status, 'success');
   });
+
+  test('a run that ends between the encrypted and the plain records loses '
+      'nothing and brings nothing back', () async {
+    plainTracker(1);
+    plainEntry(11, tracker: 1, note: 'old');
+    plainEntry(12, tracker: 1, note: 'gone');
+    await SyncService.syncNow();
+    await HiveService.writeTrackerEntry(_id(11), {
+      ...HiveService.readEntry(_id(11))!,
+      'note': 'edited',
+      'updatedAtEpochMs': now,
+      'deviceId': f.device,
+    }, pendingSync: true);
+    await delete(12, 'entry');
+    await SyncService.syncNow(manual: true);
+    // Only the plain tables have this one.
+    plainEntry(13, tracker: 1, note: 'plain only');
+
+    await f.use('phone-b');
+    f.server.answer = (r) async {
+      if (r.method != 'GET' || !r.url.path.contains('/tracker')) return null;
+      if (HiveService.readEntry(_id(11)) == null) return null;
+      throw http.ClientException('gone');
+    };
+    await SyncService.syncNow(manual: true);
+    expect(f.status, isNot('success'));
+    expect(HiveService.readEntry(_id(11))!['note'], 'edited');
+    f.server.answer = null;
+    for (final phone in ['phone-b', 'phone-a']) {
+      await f.use(phone);
+      await SyncService.syncNow(manual: true);
+      expect(f.status, 'success');
+      expect(HiveService.readEntry(_id(11))!['note'], 'edited');
+      expect(HiveService.readEntry(_id(12)), isNull);
+      expect(HiveService.readEntry(_id(13))!['note'], 'plain only');
+    }
+    expect(f.server.rows[_id(12)]!['record_type'], 'tombstone');
+  });
+
+  test('a plain version of a phone whose clock was more than a day ahead wins '
+      'over an unsent edit, which is kept to be looked at', () async {
+    plainTracker(1);
+    plainEntry(11, tracker: 1, note: 'old');
+    await SyncService.syncNow();
+    await HiveService.writeTrackerEntry(_id(11), {
+      ...HiveService.readEntry(_id(11))!,
+      'note': 'edited',
+      'updatedAtEpochMs': now,
+      'deviceId': f.device,
+    }, pendingSync: true);
+    final ahead = now + const Duration(hours: 40).inMilliseconds;
+    plainEntry(11, tracker: 1, note: 'clock ahead', at: ahead);
+    for (var n = 0; n < 2; n++) {
+      await SyncService.syncNow(manual: true);
+    }
+    expect(HiveService.readEntry(_id(11))!['note'], 'clock ahead');
+    final kept = HiveService.readConflictAudits().where(
+      (a) =>
+          '${a['localSnapshot']}'.contains('edited') &&
+          a['chosenSide'] == 'remote',
+    );
+    expect(kept, hasLength(1));
+    expect(kept.single['needsReview'], isTrue);
+  });
 }
