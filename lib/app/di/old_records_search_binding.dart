@@ -7,6 +7,7 @@ library;
 
 import 'package:lifeos/core/search/old_record_search.dart';
 import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/data/sources/old_archive_search_source.dart';
 import 'package:lifeos/data/sources/old_boxes_search_source.dart';
 import 'package:lifeos/data/sources/old_entries_search_source.dart';
 import 'package:lifeos/data/sources/old_tables_search_source.dart';
@@ -15,7 +16,7 @@ import 'package:lifeos/features/brain/data/brain_search_source.dart';
 
 /// Binds the readers of the old entries, of the old tables and of the words
 /// typed into the brain, kept outside the record tables and in the screens'
-/// per-owner boxes (L2-093 r7).
+/// per-owner boxes, and into the stores of earlier versions (L2-093 r7).
 void bindOldRecordSearch() =>
     OldRecordSearch.reader = (AppDatabase db) => OldSourcesTogether([
       OldEntriesSearchSource(db),
@@ -23,6 +24,7 @@ void bindOldRecordSearch() =>
       BrainSearchSource(),
       PersonalWordsSearchSource(),
       OldBoxesSearchSource(),
+      OldArchiveSearchSource(),
     ]);
 
 /// No reader: the search reads the record table only.

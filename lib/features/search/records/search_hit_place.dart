@@ -3,7 +3,8 @@
 /// (`RecordSearchView`); from there this place is one tap away. Null when no
 /// screen of this version shows that kind of value (a record of the new
 /// store, a reminder text, the medicine stock, a medicine of the health
-/// list): the opened record is then the place it is shown.
+/// list, a value of a store only earlier versions wrote): the opened record
+/// is then the place it is shown.
 library;
 
 /// The route of the screen that shows the record of [ref] on [day]

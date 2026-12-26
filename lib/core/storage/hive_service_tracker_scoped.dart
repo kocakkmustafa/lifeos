@@ -109,6 +109,13 @@ List<Map<String, dynamic>> readTrackerListInScope(String box, String scope) {
   return HiveService._scopedValues(_TrackerScoped._box(box), scope);
 }
 
+/// L2-093 — the day log of earlier versions (`daily_log_entries`) of [scope],
+/// read only (the record search); empty while its box is not open.
+List<Map<String, dynamic>> readDayLogInScope(String scope) =>
+    Hive.isBoxOpen(HiveService._dailyLogEntriesBoxName)
+    ? HiveService._scopedValues(HiveService._dailyLogEntriesBox, scope)
+    : const [];
+
 /// L2-041 — günlük listesi (ana kutu, `<kapsam>::journal_entries`), kapsam
 /// AÇIKÇA verilir (yazma kapısının `TrackerHiveExecutor`u kullanır). Liste
 /// tek kayıttır; değer `writeJournalEntries` ile aynı biçimde yazılır.

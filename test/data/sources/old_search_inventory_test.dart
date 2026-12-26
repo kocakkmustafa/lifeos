@@ -8,6 +8,7 @@
 // so does a name here that the map no longer has, and a part of a split
 // that is not an entry of its own.
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lifeos/data/sources/old_archive_search_source.dart';
 import 'package:lifeos/data/sources/old_boxes_search_source.dart';
 import 'package:lifeos/data/sources/old_entries_search_source.dart';
 import 'package:lifeos/data/sources/old_tables_search_source.dart';
@@ -16,6 +17,9 @@ import 'package:lifeos/domain/migration/legacy_record_convert.dart';
 
 const String _tables = 'old_tables_search_source.dart';
 const String _words = 'personal_words_search_source.dart';
+const String _archive =
+    'old_archive_search_source.dart (every word of a value only earlier '
+    'versions wrote)';
 const String _boxes = 'old_boxes_search_source.dart';
 
 /// Read by the search, and where. Keys are `<store>/<name>`.
@@ -70,6 +74,21 @@ const Map<String, String> kSearched = {
   'box/lifeos#people_cards_v1': '$_words (people cards: name, mentions)',
   'setting/reminders': '$_words (reminder texts)',
   'setting/gratitude_<day>_l<n>': '$_words (gratitude lines of a day)',
+  'box/nutrition_meal_entries': _archive,
+  'box/vehicles_data': _archive,
+  'box/lifeos_daily': _archive,
+  'box/daily_log_entries': _archive,
+  'box/lifeos_events': _archive,
+  'box/lifeos_snapshots': _archive,
+  'box/health_v2_cache#routine_<y>_<m>_<d>': _archive,
+  'box/health_v2_cache#fitness_<y>_<m>_<d>': _archive,
+  'setting/okrCycles': _archive,
+  'setting/okrObjectives': _archive,
+  'setting/okrKeyResults': _archive,
+  'setting/okrHealthChecks': _archive,
+  'brain/event':
+      'brain_search_source.dart (every word of an event cell; only earlier '
+      'versions wrote them)',
   'brain/measurement':
       'brain_search_source.dart (the day\'s mood with its note and '
       'gratitude line); its other cells are numbers (energy, anxiety, '
@@ -116,6 +135,9 @@ const String _draft =
 const String _questionnaire =
     'answers to the app\'s own questionnaires (numbers on fixed questions), '
     'shown on their own screen; no words the person typed';
+const String _links =
+    'which record belongs to which (ids only); their words stand in the '
+    'records themselves';
 const String _relation = 'links between brain cells; no words of their own';
 const String _ritualDays =
     'which ritual was started, finished or skipped and which fixed questions '
@@ -130,10 +152,6 @@ const String _numbers =
 const String _sync =
     'a copy kept for sync, conflict or undo of records that are searched '
     'where they live';
-const String _gone =
-    'kept from versions before 1.6.1: no version since then writes it and '
-    'no screen shows it, so a hit could lead nowhere; it is kept as found, '
-    'goes with the export and is erased with the account';
 const String _portfolioBox =
     'the portfolio of an earlier store: no version since before 1.6.1 '
     'writes it, and the money summary only adds its values up; the '
@@ -159,8 +177,6 @@ const String _habitMarks =
 const String _origins =
     'the person\'s own sentence behind a saved record; the record it made '
     'is searched where it lives';
-const String _brainEvent =
-    'no writer in this version; cells of earlier versions are kept as found';
 const String _feedback =
     'the person\'s marks on the app (feedback on answers, hidden insights, '
     'own rules, rest status, streak pauses), not a record of their life';
@@ -205,7 +221,6 @@ const Map<String, String> kNotSearched = {
   'hive/SkillMetricModel': _class,
   'hive/GrowthProfileModel': _class,
   // ---- brain cell families
-  'brain/event': _brainEvent,
   'brain/inference': _derived,
   'drift/Edges': _relation,
   // ---- Drift tables
@@ -282,20 +297,12 @@ const Map<String, String> kNotSearched = {
   'box/conflict_audits': _sync,
   'box/resync_backups': _sync,
   'box/finance_bridge_journal': _sync,
-  'box/lifeos_events': _gone,
-  'box/lifeos_snapshots': _gone,
   'box/daily_summaries': _summaryBox,
-  'box/lifeos_daily': _gone,
-  'box/daily_log_entries': _gone,
   'box/finance_portfolio_assets': _portfolioBox,
   'box/finance_portfolio_snapshots': _derived,
-  'box/nutrition_meal_entries': _gone,
-  'box/vehicles_data': _gone,
   'box/lifeos#other': _doubt,
   'box/health_v2_cache#bodyMeasure_list': _measures,
   'box/health_v2_cache#bio_list_<metric>': _measures,
-  'box/health_v2_cache#routine_<y>_<m>_<d>': _gone,
-  'box/health_v2_cache#fitness_<y>_<m>_<d>': _gone,
   'box/health_v2_cache#pss10_list': _questionnaire,
   'box/health_v2_cache#other': _doubt,
   'box/ai_feedback': _feedback,
@@ -313,12 +320,8 @@ const Map<String, String> kNotSearched = {
   'setting/habitLogs': _habitMarks,
   'setting/permaScores': _questionnaire,
   'setting/swlsAssessments': _questionnaire,
-  'setting/okrCycles': _plan,
-  'setting/okrObjectives': _plan,
-  'setting/okrKeyResults': _plan,
-  'setting/okrHealthChecks': _plan,
-  'setting/okrMetricLinks': _plan,
-  'setting/habitStacks': _plan,
+  'setting/okrMetricLinks': _links,
+  'setting/habitStacks': _links,
   'setting/story_origins': _origins,
   'setting/hydrationGoalMl': _plan,
   'setting/hydrationReminderMin': _setting,
@@ -401,6 +404,21 @@ const Map<String, String> kNotSearched = {
 };
 
 /// The part of the box reader that reads each box placed as searched by it.
+const Map<String, String> _archiveParts = {
+  'box/nutrition_meal_entries': 'meal',
+  'box/vehicles_data': 'vehicle',
+  'box/lifeos_daily': 'day',
+  'box/daily_log_entries': 'dayLog',
+  'box/lifeos_events': 'event',
+  'box/lifeos_snapshots': 'snapshot',
+  'box/health_v2_cache#routine_<y>_<m>_<d>': 'routineDay',
+  'box/health_v2_cache#fitness_<y>_<m>_<d>': 'fitnessDay',
+  'setting/okrCycles': 'okr',
+  'setting/okrObjectives': 'okr',
+  'setting/okrKeyResults': 'okr',
+  'setting/okrHealthChecks': 'okr',
+};
+
 const Map<String, String> _boxParts = {
   'box/health_v2_cache#workouts_list': 'workouts',
   'box/health_v2_cache#cardio_list': 'cardio',
@@ -578,5 +596,18 @@ void main() {
         if (value.startsWith(_boxes)) key,
     }, _boxParts.keys.toSet());
     expect(_boxParts.values.toSet(), kOldBoxParts);
+  });
+
+  test('the stores only earlier versions wrote are the parts the archive '
+      'reader reads', () {
+    expect({
+      for (final MapEntry(:key, :value) in kSearched.entries)
+        if (value == _archive) key,
+    }, _archiveParts.keys.toSet());
+    expect(_archiveParts.values.toSet(), kArchiveParts);
+    expect({
+      for (final k in _archiveParts.keys)
+        if (k.startsWith('setting/')) k.substring('setting/'.length),
+    }, kArchiveMetaKeys);
   });
 }

@@ -2,7 +2,8 @@
 /// read for the record search: the day's mood with its note and gratitude
 /// line, what they wrote at setup about their health (illnesses, allergies,
 /// medicines, supplements), who they are and want to be, and the goals they
-/// stated or set.
+/// stated or set. Event cells, which only earlier versions wrote, are found by
+/// every word they hold and have no screen to lead to.
 ///
 /// Read through the brain's own session ([BrainStore.session]): the owner
 /// rule of the brain is applied there (a cell stamped with another owner is
@@ -21,6 +22,7 @@ import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/capture_erase_intents.dart';
 import 'package:lifeos/core/storage/record_erasure_hook.dart';
 import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/data/sources/old_archive_search_source.dart';
 import 'package:lifeos/domain/registry/kind_registry.dart';
 import 'package:lifeos/domain/registry/registry_envelope.dart';
 import 'package:lifeos/features/brain/data/brain_store.dart';
@@ -28,6 +30,9 @@ import 'package:lifeos/features/brain/domain/cell.dart';
 
 /// Ref prefix of a brain cell's document: `brain:<logical id>`.
 const String kBrainRefPrefix = 'brain:';
+
+/// Ref prefix of an event cell of an earlier version.
+const String kBrainEventRefPrefix = 'brainevent:';
 
 /// Entity kinds the person typed about their health at setup.
 const Set<String> kBrainHealthKinds = {
@@ -74,6 +79,7 @@ class BrainSearchSource implements SearchRecordSource {
       ...await repo.queryCells(family: CellFamily.entity),
       ...await repo.queryCells(family: CellFamily.concept),
       ...await repo.queryCells(family: CellFamily.goal),
+      ...await repo.queryCells(family: CellFamily.event),
     ];
     session.checkCurrent();
     final out = <RecordRow>[];
@@ -142,12 +148,22 @@ class BrainSearchSource implements SearchRecordSource {
               case final String m)
             'moduleType': m,
         };
+      case CellFamily.event:
+        final words = {
+          if (label.isNotEmpty) label,
+          ...archiveWords({...cell.data}..remove(BrainCellOwnership.ownerKey)),
+        };
+        if (words.isEmpty) return null;
+        kind = kKindMemory;
+        payload = {'text': words.join('\n')};
       default:
         return null;
     }
     final at = cell.occurredAt.millisecondsSinceEpoch;
     return RecordRow(
-      id: '$kBrainRefPrefix${cell.id}',
+      id: cell.family == CellFamily.event
+          ? '$kBrainEventRefPrefix${cell.id}'
+          : '$kBrainRefPrefix${cell.id}',
       ownerRef: owner,
       sourceRef: 'brain/${cell.id}',
       kind: kind,

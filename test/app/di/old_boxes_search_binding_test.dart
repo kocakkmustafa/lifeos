@@ -100,10 +100,10 @@ void main() {
     'injuryNotes': null,
   };
 
-  test('the real start binds the box reader after the others', () {
+  test('the real start binds the box reader', () {
     expect(
-      (OldRecordSearch.of(h.db)! as OldSourcesTogether).parts.last,
-      isA<OldBoxesSearchSource>(),
+      (OldRecordSearch.of(h.db)! as OldSourcesTogether).parts,
+      contains(isA<OldBoxesSearchSource>()),
     );
   });
 

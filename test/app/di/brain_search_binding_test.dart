@@ -22,6 +22,7 @@ import 'package:lifeos/features/brain/data/brain_store.dart';
 import 'package:lifeos/features/brain/data/drift_brain_repository.dart';
 import 'package:lifeos/features/brain/data/drift_semantic_index.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
+import 'package:lifeos/features/search/records/search_hit_place.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'story_binding_harness.dart';
@@ -168,6 +169,28 @@ void main() {
     index().drop();
     expect(await search('yürüyüş'), isEmpty);
     expect(await search('ventolin'), isEmpty);
+  });
+
+  test('an event cell of an earlier version is found by every word it holds, '
+      'without a screen to lead to', () async {
+    await put(
+      cell(
+        'ev-1',
+        CellFamily.event,
+        'note',
+        'Diş hekimi',
+        data: {'note': 'dolgu yapıldı', 'source': 'manual'},
+      ),
+    );
+    expect(await search('dolgu'), ['brainevent:ev-1']);
+    expect(await search('hekimi'), ['brainevent:ev-1']);
+    expect(await search('manual'), isEmpty);
+    expect(await search('acct'), isEmpty);
+    expect(
+      await search('dolgu', mask: _all & ~SearchSensitive.health),
+      isEmpty,
+    );
+    expect(searchHitPlace('brainevent:ev-1', 20261202), isNull);
   });
 
   test('the area decides: free words only with every area on, a mood by '
