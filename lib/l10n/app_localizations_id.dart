@@ -20310,4 +20310,15 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get ritualSettingsSub =>
       'Beberapa pertanyaan singkat di Hari ini, pagi dan malam. Melewatinya selalu boleh.';
+
+  @override
+  String get settingsNoticesTitle => 'Notifikasi';
+
+  @override
+  String get settingsNoticesSub =>
+      'Pengingat yang kamu atur datang pada waktunya. Atas inisiatif sendiri, LifeOS menulis paling banyak tiga kali seminggu dan tidak pada malam hari. Nonaktif: tidak ada yang datang.';
+
+  @override
+  String get settingsNoticesBlocked =>
+      'Ponselmu tidak mengizinkan notifikasi dari LifeOS. Kamu bisa mengubahnya di pengaturan ponsel.';
 }

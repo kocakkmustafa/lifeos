@@ -7887,5 +7887,8 @@
   "ritualChoiceNotKept": "No se pudo guardar esa elección. Inténtalo de nuevo.",
   "ritualBackToToday": "Volver a Hoy",
   "ritualSettingsTitle": "Preguntas de la mañana y la tarde",
-  "ritualSettingsSub": "Unas preguntas breves en Hoy por la mañana y por la tarde. Omitirlas siempre está bien."
+  "ritualSettingsSub": "Unas preguntas breves en Hoy por la mañana y por la tarde. Omitirlas siempre está bien.",
+  "settingsNoticesTitle": "Notificaciones",
+  "settingsNoticesSub": "Los recordatorios que pones llegan a su hora. Por su cuenta, LifeOS escribe como máximo tres veces por semana y no de noche. Desactivado: no llega nada.",
+  "settingsNoticesBlocked": "Tu teléfono no permite notificaciones de LifeOS. Puedes cambiarlo en la configuración del teléfono."
 }

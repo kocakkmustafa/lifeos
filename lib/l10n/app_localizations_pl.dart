@@ -20458,4 +20458,15 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get ritualSettingsSub =>
       'Kilka krótkich pytań w Dziś, rano i wieczorem. Pominięcie jest zawsze w porządku.';
+
+  @override
+  String get settingsNoticesTitle => 'Powiadomienia';
+
+  @override
+  String get settingsNoticesSub =>
+      'Ustawione przypomnienia przychodzą o swojej porze. Sam z siebie LifeOS pisze najwyżej trzy razy w tygodniu i nie w nocy. Wyłączone: nic nie przychodzi.';
+
+  @override
+  String get settingsNoticesBlocked =>
+      'Telefon nie pozwala na powiadomienia z LifeOS. Możesz to zmienić w ustawieniach telefonu.';
 }
