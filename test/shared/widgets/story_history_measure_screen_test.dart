@@ -67,6 +67,25 @@ void main() {
     await t.pump();
   }
 
+  /// Real reads and writes end between a few frames.
+  Future<void> settle(WidgetTester t) async {
+    for (var i = 0; i < 12; i++) {
+      await t.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 15)),
+      );
+      await t.pump(const Duration(milliseconds: 60));
+    }
+  }
+
+  /// A tap whose handler runs in real time.
+  Future<void> tap(WidgetTester t, Finder f) async {
+    await t.runAsync(() async {
+      await t.tap(f);
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+    });
+    await settle(t);
+  }
+
   /// Every text on the screen, joined.
   String shown(WidgetTester t) => [
     for (final w in t.widgetList<Text>(find.byType(Text))) w.data ?? '',
@@ -155,23 +174,15 @@ void main() {
       await t.runAsync(() => save(c.text));
       await open(t, c.lang);
       final id = (await t.runAsync(() => history().list(a)))!.single.recordId;
-      await t.tap(find.byKey(Key('story_history_correct_$id')));
-      await t.pumpAndSettle();
+      await tap(t, find.byKey(Key('story_history_correct_$id')));
       final field = find.byKey(const Key('story_history_field_value'));
       expect(field, findsOneWidget);
       // Words are no number: the form stays open and nothing is written.
       await t.enterText(field, 'x');
-      await t.tap(find.byKey(const Key('story_history_save')));
-      await t.pumpAndSettle();
+      await tap(t, find.byKey(const Key('story_history_save')));
       expect(field, findsOneWidget);
       await t.enterText(field, c.typed);
-      await t.tap(find.byKey(const Key('story_history_save')));
-      for (var i = 0; i < 10; i++) {
-        await t.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 50)),
-        );
-        await t.pump();
-      }
+      await tap(t, find.byKey(const Key('story_history_save')));
       expect(shown(t), contains(c.want));
     });
   }

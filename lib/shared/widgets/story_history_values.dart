@@ -198,7 +198,18 @@ String formNumber(double v, String locale) {
 /// before exactly three digits is read as the language reads it ("1.500" is
 /// 1500 in Turkish and 1.5 in English).
 double? readFormNumber(String raw, String locale) {
-  var t = raw.trim().replaceAll(RegExp(r'[\s  ]'), '');
+  // Digits of another script count as digits (Arabic 250 is 250).
+  var t = String.fromCharCodes([
+    for (final c in raw.trim().runes)
+      switch (c) {
+        >= 0x660 && <= 0x669 => c - 0x660 + 0x30,
+        >= 0x6f0 && <= 0x6f9 => c - 0x6f0 + 0x30,
+        >= 0x966 && <= 0x96f => c - 0x966 + 0x30,
+        >= 0x9e6 && <= 0x9ef => c - 0x9e6 + 0x30,
+        0x66b => 0x2e,
+        _ => c,
+      },
+  ]).replaceAll(RegExp(r'[\s\u00a0\u202f\u066c]'), '');
   final (decimal, group) = _signs(locale);
   final grouped = RegExp(r'^[1-9]\d{0,2}([.,])\d{3}(\1\d{3})*$').firstMatch(t);
   if (grouped != null) {
