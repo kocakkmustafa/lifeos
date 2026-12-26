@@ -1695,9 +1695,6 @@
     "placeholders": {
       "score": {
         "type": "int"
-      },
-      "detail": {
-        "type": "String"
       }
     }
   },
@@ -1705,13 +1702,6 @@
     "placeholders": {
       "score": {
         "type": "int"
-      }
-    }
-  },
-  "@healthInsightCardioReason": {
-    "placeholders": {
-      "detail": {
-        "type": "String"
       }
     }
   },
@@ -1753,9 +1743,6 @@
     "placeholders": {
       "score": {
         "type": "int"
-      },
-      "detail": {
-        "type": "String"
       }
     }
   },
@@ -5495,7 +5482,7 @@
   "healthInsightLoadSpikeStep2": "Obserwuj nietypowe zmęczenie lub dyskomfort stawów",
   "healthInsightLoadSpikeStep3": "Zwiększaj obciążenie treningowe stopniowo o 10–15% tygodniowo",
   "healthInsightStressHighTitle": "Wykryto podwyższony stres",
-  "healthInsightStressHighReason": "Twój wynik stresu to {score}/100. {detail}",
+  "healthInsightStressHighReason": "Twój wynik stresu to {score}/100.",
   "healthInsightStressHighStep1": "Wypróbuj 5-minutowe ćwiczenie oddechowe",
   "healthInsightStressHighStep2": "Jeśli to możliwe, wybierz się na krótki spacer na zewnątrz",
   "healthInsightStressHighStep3": "Rozważ zapisanie przyczyn stresu, aby lepiej je zauważać",
@@ -5505,7 +5492,40 @@
   "healthInsightNutritionStep2": "Zaplanuj posiłki na kolejne 2–3 dni",
   "healthInsightNutritionStep3": "Jeśli śledzenie jest trudne, zacznij od spożycia białka",
   "healthInsightCardioTitle": "Parametry kardiometaboliczne",
-  "healthInsightCardioReason": "Niektóre wskaźniki kardiometaboliczne są poza prawidłowym zakresem. {detail}",
+  "healthInsightCardioReason": "Niektóre wskaźniki kardiometaboliczne są poza prawidłowym zakresem.",
+  "healthInsightCardioReasonBloodPressure": "Twoje średnie ciśnienie krwi {systolic}/{diastolic} mmHg jest poza prawidłowym zakresem.",
+  "@healthInsightCardioReasonBloodPressure": {
+    "placeholders": {
+      "systolic": {
+        "type": "String"
+      },
+      "diastolic": {
+        "type": "String"
+      }
+    }
+  },
+  "healthInsightCardioReasonHba1c": "Twoje HbA1c {value} jest poza prawidłowym zakresem.",
+  "@healthInsightCardioReasonHba1c": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "healthInsightCardioReasonBoth": "Twoje średnie ciśnienie krwi {systolic}/{diastolic} mmHg i HbA1c {hba1c} są poza prawidłowym zakresem.",
+  "@healthInsightCardioReasonBoth": {
+    "placeholders": {
+      "systolic": {
+        "type": "String"
+      },
+      "diastolic": {
+        "type": "String"
+      },
+      "hba1c": {
+        "type": "String"
+      }
+    }
+  },
   "healthInsightCardioStep1": "Omów te trendy ze swoim specjalistą medycznym",
   "healthInsightCardioStep2": "Kontynuuj regularne monitorowanie",
   "healthInsightCardioDisclaimer": "To nie jest diagnoza medyczna. W sprawie interpretacji klinicznej skonsultuj się ze specjalistą medycznym.",
@@ -5534,7 +5554,7 @@
   "healthInsightScreeningOverdueStep1": "Sprawdź harmonogram badań na Osi czasu zdrowia",
   "healthInsightScreeningOverdueStep2": "Zaplanuj zaległe badania ze swoim specjalistą",
   "healthInsightScreeningOverdueDisclaimer": "Ogólne przypomnienia o zdrowiu. Rzeczywisty harmonogram badań określa Twój specjalista medyczny.",
-  "healthInsightDimensionScoreReason": "Wynik: {score}/100. {detail}",
+  "healthInsightDimensionScoreReason": "Wynik: {score}/100.",
   "healthInsightFitnessLowTitle": "Sprawność wymaga uwagi",
   "healthInsightFitnessModerateTitle": "Sprawność może się poprawić",
   "healthInsightStrengthLowTitle": "Siła wymaga uwagi",
@@ -6047,6 +6067,7 @@
   "mcpConnections": "Twoje połączenia",
   "mcpExpires": "Koniec: {date}",
   "mcpRevoked": "Odwołane",
+  "mcpRevokeWaiting": "Zakończono na tym telefonie. Serwer dowie się o tym, gdy tylko będzie można się z nim połączyć.",
   "mcpRevoke": "Odwołaj",
   "mcpAccessLog": "Dziennik dostępu",
   "mcpAccessLogEmpty": "Brak dostępu.",
@@ -7042,6 +7063,10 @@
   "stripNoteNotUnderstood": "Nie zrozumiano; nic z tego nie zapisano.",
   "stripKindExpense": "Wydatek",
   "stripKindMeasure": "Pomiar",
+  "stripKindPerson": "Osoba",
+  "stripFieldPersonName": "Imię",
+  "stripFieldPersonCard": "Która osoba?",
+  "stripPersonNew": "Nowa osoba",
   "stripFieldAmount": "Kwota",
   "stripFieldDay": "Dzień",
   "stripFieldTime": "Godzina",
@@ -7797,9 +7822,45 @@
   "syncKeysStartAgain": "Zacznij jeszcze raz",
   "syncKeysNotSameNext": "Na nowym telefonie dotknij „Zacznij jeszcze raz”, a potem wybierz go tutaj ponownie.",
   "syncKeysChanged": "W międzyczasie zmieniło się Twoje konto albo ten telefon. Sprawdź ponownie, zanim spróbujesz jeszcze raz.",
+  "searchClearTooltip": "Wyczyść wyszukiwanie",
+  "zReportPhotoRemove": "Usuń zdjęcie",
   "healthReadNoneHere": "Ten telefon nie może podać żadnego z tych typów danych zdrowotnych.",
   "startSimpleIntro": "Zacznij od opowiedzenia o swoim dniu na czacie. Im dłużej korzystasz z aplikacji, tym więcej pojawi się tutaj.",
   "startHiddenAreas": "{count, plural, one{1 kolejny obszar pojawi się tutaj, gdy zaczniesz z niego korzystać} few{{count} kolejne obszary pojawią się tutaj, gdy zaczniesz z nich korzystać} many{{count} kolejnych obszarów pojawi się tutaj, gdy zaczniesz z nich korzystać} other{{count} kolejnego obszaru pojawi się tutaj, gdy zaczniesz z niego korzystać}}",
   "startShowFormer": "Pokaż pełny ekran startowy",
-  "startShowSimple": "Użyj prostszego ekranu startowego"
+  "startShowSimple": "Użyj prostszego ekranu startowego",
+  "correctionValueGone": "wpis, którego już nie ma",
+  "ritualTitleMorning": "Twój poranek",
+  "ritualTitleEvening": "Twój wieczór",
+  "ritualCardStart": "Kilka krótkich pytań, po jednym na każdy obszar, z którego korzystasz.",
+  "ritualCardContinue": "Kontynuuj od miejsca, w którym przerwano.",
+  "ritualQuestionSleep": "Jak minęła noc?",
+  "ritualQuestionIntention": "Co jest dziś dla ciebie najważniejsze?",
+  "ritualQuestionMood": "Jak się dziś wieczorem czujesz?",
+  "ritualQuestionSpend": "Jakieś wydatki lub płatności?",
+  "ritualQuestionLearn": "Coś nowego, czego udało się nauczyć, albo coś, czego chcesz się nauczyć?",
+  "ritualQuestionDone": "Co udało się dziś zrobić?",
+  "ritualQuestionVehicle": "Coś w sprawie pojazdu, na przykład paliwo lub serwis?",
+  "ritualQuestionOpen": "Coś do zapisania?",
+  "ritualStep": "Pytanie {current} z {total}",
+  "ritualAnswerHint": "Twoja odpowiedź",
+  "ritualSend": "Wyślij",
+  "ritualSkip": "Pomiń",
+  "ritualNotToday": "Nie dziś",
+  "ritualDoneMorning": "To wszystko na ten poranek.",
+  "ritualDoneEvening": "To wszystko na ten wieczór.",
+  "ritualNothingTaken": "Nie ma tu nic do zapisania. Możesz o tym napisać na czacie w dowolnej chwili.",
+  "ritualSettled": "Na razie nie ma więcej pytań.",
+  "ritualSkipped": "Dobrze. Do następnego razu.",
+  "ritualIsOff": "Pytania poranne i wieczorne są wyłączone.",
+  "ritualEnded": "Ten rytuał otwarto jakiś czas temu, więc nie przyjmuje już odpowiedzi.",
+  "ritualOtherAccount": "Teraz jest zalogowane inne konto, więc nic nie zostanie tu zapisane.",
+  "ritualDayNote": "Te odpowiedzi trafią do dnia {day}.",
+  "ritualTurnOff": "Wyłącz",
+  "ritualTurnOn": "Włącz",
+  "ritualOffSaid": "Pytania poranne i wieczorne są wyłączone. Możesz je włączyć w Ustawieniach.",
+  "ritualChoiceNotKept": "Nie udało się zapisać tego wyboru. Spróbuj ponownie.",
+  "ritualBackToToday": "Wróć do Dziś",
+  "ritualSettingsTitle": "Pytania poranne i wieczorne",
+  "ritualSettingsSub": "Kilka krótkich pytań w Dziś, rano i wieczorem. Pominięcie jest zawsze w porządku."
 }

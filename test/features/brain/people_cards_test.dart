@@ -181,6 +181,36 @@ void main() {
       expect(store.list().map((c) => c.name), ['annem']);
     });
 
+    test(
+      'L2-083: remove takes the owner once, at the call: an account '
+      'change before the card lock removes nothing of the next owner',
+      () async {
+        final box = Hive.box<dynamic>('lifeos');
+        Map<String, Object?> card(String name) => {
+          'id': 'c1',
+          'name': name,
+          'isRole': false,
+          'createdAt': '2026-10-01T00:00:00.000Z',
+          'mentions': <Object>[],
+        };
+        addTearDown(() async {
+          await box.delete(PeopleStore.keyOf('r1'));
+          await box.delete(PeopleStore.keyOf('r2'));
+        });
+        await box.put(PeopleStore.keyOf('r1'), [card('Bir')]);
+        await box.put(PeopleStore.keyOf('r2'), [card('İki')]);
+        var calls = 0;
+        // The first look at the owner is r1's; any later one would be r2's.
+        final store = PeopleStore(
+          scope: () => calls++ == 0 ? 'r1' : 'r2',
+          legacyOwner: (_) => null,
+        );
+        await store.remove('c1');
+        expect(store.list(scope: 'r1'), isEmpty);
+        expect(store.list(scope: 'r2').map((c) => c.name), ['İki']);
+      },
+    );
+
     test('L2-083: one key per owner; the bare 1.6.1 card goes to the owner of '
         'the old memory only, taken over at its first change', () async {
       final box = Hive.box<dynamic>('lifeos');

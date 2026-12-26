@@ -44,6 +44,14 @@ typedef StripMerge =
       required DateTime now,
     });
 
+/// L2-085: items with their owner's learned values, only in the fields
+/// [made] names (item id to field keys).
+typedef StripLearn =
+    Future<List<StripItem>> Function(
+      List<StripItem> items,
+      Map<String, Set<String>> made,
+    );
+
 class ConfirmStrip extends ChangeNotifier {
   ConfirmStrip({
     required this.commit,
@@ -224,6 +232,7 @@ class ConfirmStrip extends ChangeNotifier {
 
   /// L2-057: nothing of a temporary chat's input enters the log.
   void _keepItem(String event, StripItem it, [Map<String, Object?>? data]) {
+    _answered.add(it.itemId);
     if (it.input.temporary) return;
     _keep(event, _ownerOf(it), {'id': it.itemId, ...?data});
   }
@@ -394,6 +403,9 @@ class ConfirmStrip extends ChangeNotifier {
   }
 
   final Set<String> _busy = {};
+
+  /// Items the person answered (fixed, switched, split, chose for).
+  final Set<String> _answered = {};
   List<SourceStatus> _header = const [];
 
   /// Every item in the order it came, of every owner (the view shows only
@@ -437,6 +449,7 @@ class ConfirmStrip extends ChangeNotifier {
     List<StripItem> incoming, {
     required String ownerRef,
     StoryReading reading = StoryReading.unknown,
+    StripLearn? afterPrepare,
   }) async {
     final known = {for (final i in _items) i.itemId};
     final before = {for (final i in _items) i.itemId: i};
@@ -450,6 +463,13 @@ class ConfirmStrip extends ChangeNotifier {
       for (final i in _items)
         if (!identical(before[i.itemId], i)) i.itemId,
     ]);
+    // Only this add's own new items of this owner (an add running at the
+    // same time keeps its items to itself), with the fields they came with.
+    await _learnOnce(afterPrepare, {
+      for (final i in incoming)
+        if (_ownerOf(i) == ownerRef && !known.contains(i.itemId))
+          i.itemId: {for (final f in i.proposal.fields) f.key},
+    });
     final unmerged = r.apart;
     if (held) return;
     await _saveWithoutAsking(
@@ -805,6 +825,52 @@ class ConfirmStrip extends ChangeNotifier {
     }
   }
 
+  /// L2-085: the learned values of the fields the first prepare made (the
+  /// person's card), once. [cameWith]: this add's new items with the fields
+  /// they had before; those took their rules before the merge. An item the
+  /// person answered since it is shown, or one being saved, stays as it is;
+  /// a failure leaves every item as it was.
+  Future<void> _learnOnce(
+    StripLearn? learn,
+    Map<String, Set<String>> cameWith,
+  ) async {
+    if (learn == null) return;
+    final now = <StripItem>[];
+    final made = <String, Set<String>>{};
+    for (final MapEntry(key: id, value: had) in cameWith.entries) {
+      final it = item(id);
+      if (it == null || it.state != StripItemState.open) continue;
+      if (isBusy(id) || _answered.contains(id)) continue;
+      final fresh = {
+        for (final f in it.proposal.fields)
+          if (!had.contains(f.key)) f.key,
+      };
+      if (fresh.isEmpty) continue;
+      now.add(it);
+      made[id] = fresh;
+    }
+    if (now.isEmpty) return;
+    final List<StripItem> out;
+    try {
+      out = await learn(now, made);
+    } on Object {
+      return;
+    }
+    if (_disposed || out.length != now.length) return;
+    final changed = <String>[];
+    for (var k = 0; k < now.length; k++) {
+      final id = now[k].itemId;
+      if (identical(out[k], now[k]) || out[k].itemId != id) continue;
+      if (!identical(item(id), now[k]) || isBusy(id)) continue;
+      _replace(out[k]);
+      changed.add(id);
+    }
+    // A learned value can change what the kind reads (the saved twin): read
+    // again with it, so the card shows what a choose would write. Learned
+    // values are confirmed; the prepare keeps them.
+    await _prepare(changed);
+  }
+
   /// Shows another reading of the same words (the item id stays).
   void switchAlternative(String itemId, int shown) {
     final it = item(itemId);
@@ -997,6 +1063,13 @@ String timeKeyOf(int hour, int minute) =>
 /// [m] in the words of [locale] ('₺250,00', '$40.00'); exact minor units.
 String formatMoney(Money m, String locale) {
   final digits = currencyDigits(m.currency);
+  if (m.currency == currencyAsked) {
+    // The amount as told; its currency is asked (no symbol is made up).
+    return NumberFormat.decimalPatternDigits(
+      locale: locale,
+      decimalDigits: digits,
+    ).format(m.minor / _pow10(digits));
+  }
   final f = NumberFormat.currency(
     locale: locale,
     name: m.currency,

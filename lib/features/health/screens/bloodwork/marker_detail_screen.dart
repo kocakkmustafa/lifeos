@@ -6,7 +6,7 @@ import 'package:lifeos/features/health/presentation/widgets/health_detail_parts.
 import 'package:lifeos/features/health/screens/bloodwork/bloodwork_catalog.dart';
 import 'package:lifeos/features/health/screens/bloodwork/bloodwork_catalog_copy.dart';
 import 'package:lifeos/features/health/screens/bloodwork/bloodwork_screen.dart'
-    show bloodworkEntriesProvider, bloodFmt;
+    show bloodworkEntriesProvider, bloodValue, bloodReferenceOf;
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/life_kit.dart';
 import 'package:lifeos/shared/design/life_strings.dart';
@@ -62,12 +62,8 @@ class MarkerDetailScreen extends ConsumerWidget {
             LifeHeroCard(
               label:
                   '${marker.shortName} · ${healthShortDate(context, latest.date)}',
-              value: '${bloodFmt(latest.value)} ${marker.unit}',
-              caption: s.bloodReference(
-                bloodFmt(marker.refLow),
-                bloodFmt(marker.refHigh),
-                marker.unit,
-              ),
+              value: bloodValue(latest.value, marker.unit),
+              caption: bloodReferenceOf(s, marker),
             )
           else
             LifeCard(
@@ -200,11 +196,11 @@ class _RangeLabels extends StatelessWidget {
         runSpacing: 8,
         children: [
           Text(
-            '${refLow.toStringAsFixed(refLow < 10 ? 2 : 0)} $unit',
+            bloodValue(refLow, unit, digits: refLow < 10 ? 2 : 0),
             style: LifeType.numCaption(context),
           ),
           Text(
-            '${refHigh.toStringAsFixed(refHigh < 10 ? 2 : 0)} $unit',
+            bloodValue(refHigh, unit, digits: refHigh < 10 ? 2 : 0),
             style: LifeType.numCaption(context),
           ),
         ],
@@ -256,16 +252,16 @@ class _TrendCard extends StatelessWidget {
             labels: [for (final pt in shown) _label(pt.date)],
             target: marker.refHigh,
             semanticLabel:
-                '${l10n.bloodTrendTitle}: ${shown.map((pt) => '${bloodFmt(pt.value)} ${marker.unit}').join(', ')}',
+                '${l10n.bloodTrendTitle}: ${shown.map((pt) => bloodValue(pt.value, marker.unit)).join(', ')}',
           ),
           const SizedBox(height: 8),
           LifeRow(
             title: l10n.bloodTrendLatest,
-            value: '${bloodFmt(latest.value)} ${marker.unit}',
+            value: bloodValue(latest.value, marker.unit),
           ),
           LifeRow(
             title: l10n.bloodTrendPrevious,
-            value: '${bloodFmt(previous.value)} ${marker.unit}',
+            value: bloodValue(previous.value, marker.unit),
           ),
           LifeRow(title: dirLabel, divider: false),
         ],

@@ -1695,9 +1695,6 @@
     "placeholders": {
       "score": {
         "type": "int"
-      },
-      "detail": {
-        "type": "String"
       }
     }
   },
@@ -1705,13 +1702,6 @@
     "placeholders": {
       "score": {
         "type": "int"
-      }
-    }
-  },
-  "@healthInsightCardioReason": {
-    "placeholders": {
-      "detail": {
-        "type": "String"
       }
     }
   },
@@ -1753,9 +1743,6 @@
     "placeholders": {
       "score": {
         "type": "int"
-      },
-      "detail": {
-        "type": "String"
       }
     }
   },
@@ -5492,7 +5479,7 @@
   "healthInsightLoadSpikeStep2": "留意异常疲劳或关节不适",
   "healthInsightLoadSpikeStep3": "每周逐步增加 10–15% 的训练负荷",
   "healthInsightStressHighTitle": "检测到压力升高",
-  "healthInsightStressHighReason": "你的压力评分为 {score}/100。{detail}",
+  "healthInsightStressHighReason": "你的压力评分为 {score}/100。",
   "healthInsightStressHighStep1": "尝试 5 分钟呼吸练习",
   "healthInsightStressHighStep2": "如有可能，到户外短暂散步",
   "healthInsightStressHighStep3": "可考虑记录压力来源，帮助提高觉察。",
@@ -5502,7 +5489,40 @@
   "healthInsightNutritionStep2": "提前规划接下来 2–3 天的餐食",
   "healthInsightNutritionStep3": "如果记录困难，先关注蛋白质摄入",
   "healthInsightCardioTitle": "心血管代谢指标",
-  "healthInsightCardioReason": "部分心血管代谢指标超出正常范围。{detail}",
+  "healthInsightCardioReason": "部分心血管代谢指标超出正常范围。",
+  "healthInsightCardioReasonBloodPressure": "你的平均血压（{systolic}/{diastolic} mmHg）超出正常范围。",
+  "@healthInsightCardioReasonBloodPressure": {
+    "placeholders": {
+      "systolic": {
+        "type": "String"
+      },
+      "diastolic": {
+        "type": "String"
+      }
+    }
+  },
+  "healthInsightCardioReasonHba1c": "你的 HbA1c（{value}）超出正常范围。",
+  "@healthInsightCardioReasonHba1c": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "healthInsightCardioReasonBoth": "你的平均血压（{systolic}/{diastolic} mmHg）和 HbA1c（{hba1c}）超出正常范围。",
+  "@healthInsightCardioReasonBoth": {
+    "placeholders": {
+      "systolic": {
+        "type": "String"
+      },
+      "diastolic": {
+        "type": "String"
+      },
+      "hba1c": {
+        "type": "String"
+      }
+    }
+  },
   "healthInsightCardioStep1": "与医疗服务提供者讨论这些趋势",
   "healthInsightCardioStep2": "继续定期监测",
   "healthInsightCardioDisclaimer": "这不是医学诊断。临床解读请咨询医疗专业人员。",
@@ -5531,7 +5551,7 @@
   "healthInsightScreeningOverdueStep1": "在健康时间线中检查筛查安排",
   "healthInsightScreeningOverdueStep2": "与医疗服务提供者预约逾期检查",
   "healthInsightScreeningOverdueDisclaimer": "一般健康提醒。实际筛查安排由医疗服务提供者确定。",
-  "healthInsightDimensionScoreReason": "评分：{score}/100。{detail}",
+  "healthInsightDimensionScoreReason": "评分：{score}/100。",
   "healthInsightFitnessLowTitle": "体能需要关注",
   "healthInsightFitnessModerateTitle": "体能有待改善",
   "healthInsightStrengthLowTitle": "力量需要关注",
@@ -6047,6 +6067,7 @@
   "mcpConnections": "你的连接",
   "mcpExpires": "{date} 到期",
   "mcpRevoked": "已撤销",
+  "mcpRevokeWaiting": "已在此手机上结束。一旦能连接到服务器，就会通知服务器。",
   "mcpRevoke": "撤销",
   "mcpAccessLog": "访问日志",
   "mcpAccessLogEmpty": "暂无访问。",
@@ -7042,6 +7063,10 @@
   "stripNoteNotUnderstood": "未能理解；没有保存其中任何内容。",
   "stripKindExpense": "支出",
   "stripKindMeasure": "测量",
+  "stripKindPerson": "人物",
+  "stripFieldPersonName": "名字",
+  "stripFieldPersonCard": "是哪一位？",
+  "stripPersonNew": "一位新的人",
   "stripFieldAmount": "金额",
   "stripFieldDay": "日期",
   "stripFieldTime": "时间",
@@ -7797,9 +7822,45 @@
   "syncKeysStartAgain": "从头再来",
   "syncKeysNotSameNext": "请在新手机上点按“从头再来”，然后在这里再次选择它。",
   "syncKeysChanged": "在此期间，你的账户或这台手机发生了变化。请先重新查看，再试一次。",
+  "searchClearTooltip": "清除搜索",
+  "zReportPhotoRemove": "移除照片",
   "healthReadNoneHere": "这部手机无法提供这些健康类型中的任何一种。",
   "startSimpleIntro": "先在聊天中讲讲你的一天。你使用得越多，这里显示的内容就越多。",
   "startHiddenAreas": "{count, plural, one{还有 1 个领域，使用后会显示在这里} other{还有 {count} 个领域，使用后会显示在这里}}",
   "startShowFormer": "显示完整的开始界面",
-  "startShowSimple": "使用更简单的开始界面"
+  "startShowSimple": "使用更简单的开始界面",
+  "correctionValueGone": "已不存在的记录",
+  "ritualTitleMorning": "你的早晨",
+  "ritualTitleEvening": "你的晚上",
+  "ritualCardStart": "几个简短的问题，你使用的每个领域一个。",
+  "ritualCardContinue": "从上次停下的地方继续。",
+  "ritualQuestionSleep": "睡得怎么样？",
+  "ritualQuestionIntention": "今天对你来说最重要的是什么？",
+  "ritualQuestionMood": "今晚感觉怎么样？",
+  "ritualQuestionSpend": "有花钱或付款吗？",
+  "ritualQuestionLearn": "有学到或想学的东西吗？",
+  "ritualQuestionDone": "今天完成了什么？",
+  "ritualQuestionVehicle": "关于你的车辆有什么吗，比如加油或保养？",
+  "ritualQuestionOpen": "有什么想记下来的吗？",
+  "ritualStep": "第 {current} 题，共 {total} 题",
+  "ritualAnswerHint": "你的回答",
+  "ritualSend": "发送",
+  "ritualSkip": "跳过",
+  "ritualNotToday": "今天不了",
+  "ritualDoneMorning": "今天早上就到这里。",
+  "ritualDoneEvening": "今天晚上就到这里。",
+  "ritualNothingTaken": "这里没有要保存的内容。你随时可以在聊天中说。",
+  "ritualSettled": "现在没有别的要问了。",
+  "ritualSkipped": "好的，下次见。",
+  "ritualIsOff": "早晚问题已关闭。",
+  "ritualEnded": "这次问答已开启一段时间，不再接收回答。",
+  "ritualOtherAccount": "现在登录的是另一个账户，因此这里不会保存任何内容。",
+  "ritualDayNote": "这些回答会记到 {day}。",
+  "ritualTurnOff": "关闭",
+  "ritualTurnOn": "开启",
+  "ritualOffSaid": "早晚问题已关闭。你可以在设置中重新开启。",
+  "ritualChoiceNotKept": "无法保存这个选择。请重试。",
+  "ritualBackToToday": "返回今天",
+  "ritualSettingsTitle": "早晚问题",
+  "ritualSettingsSub": "早上和晚上在今天页面上的几个简短问题。随时都可以跳过。"
 }

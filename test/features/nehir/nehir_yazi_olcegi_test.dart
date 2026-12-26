@@ -8,6 +8,32 @@ import '../../helpers/degisim_harness.dart';
 import 'nehir_test_harness.dart';
 
 void main() {
+  // L2-194: at 200 % on a small screen the header scrolls away with the list
+  // and comes back when the list is dragged back down (one scroll: a list
+  // inside a fixed box could not give the header back).
+  testWidgets('Gün Nehri, 2.0x, 320x568: başlık listeyle kayar ve geri gelir', (
+    t,
+  ) async {
+    await pumpNehir(
+      t,
+      bellekOrtami(),
+      metinOlcegi: 2,
+      boyut: const Size(320, 568),
+    );
+    final zoom = find.byKey(const ValueKey('nehir-zoom-hafta'));
+    expect(zoom.hitTestable(), findsOneWidget);
+    final kaydirma = find.byType(NestedScrollView);
+    expect(kaydirma, findsOneWidget);
+    await t.drag(kaydirma, const Offset(0, -2000));
+    await t.pumpAndSettle();
+    expect(zoom.hitTestable(), findsNothing);
+    await t.drag(kaydirma, const Offset(0, 4000));
+    await t.pumpAndSettle();
+    expect(zoom.hitTestable(), findsOneWidget);
+    expect(find.byKey(const ValueKey('nehir-girdi')), findsOneWidget);
+    expect(t.takeException(), isNull);
+  });
+
   for (final solid in [false, true]) {
     final ek = solid ? ' (cam azaltılmış)' : '';
     testWidgets('Gün Nehri günü, 2.0x: taşma yok$ek', (t) async {

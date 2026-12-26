@@ -11629,8 +11629,8 @@ class AppLocalizationsJa extends AppLocalizations {
   String get healthInsightStressHighTitle => 'ストレスの高まりを検出';
 
   @override
-  String healthInsightStressHighReason(int score, String detail) {
-    return 'ストレススコアは$score/100です。$detail';
+  String healthInsightStressHighReason(int score) {
+    return 'ストレススコアは$score/100です。';
   }
 
   @override
@@ -11663,8 +11663,28 @@ class AppLocalizationsJa extends AppLocalizations {
   String get healthInsightCardioTitle => '心血管・代謝の指標';
 
   @override
-  String healthInsightCardioReason(String detail) {
-    return '一部の心血管・代謝の指標が正常範囲外です。$detail';
+  String get healthInsightCardioReason => '一部の心血管・代謝の指標が正常範囲外です。';
+
+  @override
+  String healthInsightCardioReasonBloodPressure(
+    String systolic,
+    String diastolic,
+  ) {
+    return '平均血圧（$systolic/$diastolic mmHg）が正常範囲外です。';
+  }
+
+  @override
+  String healthInsightCardioReasonHba1c(String value) {
+    return 'HbA1c（$value）が正常範囲外です。';
+  }
+
+  @override
+  String healthInsightCardioReasonBoth(
+    String systolic,
+    String diastolic,
+    String hba1c,
+  ) {
+    return '平均血圧（$systolic/$diastolic mmHg）とHbA1c（$hba1c）が正常範囲外です。';
   }
 
   @override
@@ -11774,8 +11794,8 @@ class AppLocalizationsJa extends AppLocalizations {
       '一般的な健康意識向上のためのリマインダーです。実際の検診日程は医療従事者が判断します。';
 
   @override
-  String healthInsightDimensionScoreReason(int score, String detail) {
-    return 'スコア：$score/100。$detail';
+  String healthInsightDimensionScoreReason(int score) {
+    return 'スコア：$score/100。';
   }
 
   @override
@@ -13517,6 +13537,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get mcpRevoked => '取り消し済み';
+
+  @override
+  String get mcpRevokeWaiting => 'このスマートフォンでは終了しました。サーバーに接続でき次第、サーバーにも伝えます。';
 
   @override
   String get mcpRevoke => '取り消す';
@@ -16527,6 +16550,18 @@ class AppLocalizationsJa extends AppLocalizations {
   String get stripKindMeasure => '測定';
 
   @override
+  String get stripKindPerson => '人物';
+
+  @override
+  String get stripFieldPersonName => '名前';
+
+  @override
+  String get stripFieldPersonCard => 'どの人ですか？';
+
+  @override
+  String get stripPersonNew => '新しい人';
+
+  @override
   String get stripFieldAmount => '金額';
 
   @override
@@ -19334,6 +19369,12 @@ class AppLocalizationsJa extends AppLocalizations {
       'その間にアカウントまたはこのスマートフォンが変わりました。もう一度試す前に、確認し直してください。';
 
   @override
+  String get searchClearTooltip => '検索をクリア';
+
+  @override
+  String get zReportPhotoRemove => '写真を削除';
+
+  @override
   String get healthReadNoneHere => 'このスマートフォンでは、これらの健康データの種類をどれも取得できません。';
 
   @override
@@ -19356,4 +19397,110 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get startShowSimple => 'シンプルなスタート画面にする';
+
+  @override
+  String get correctionValueGone => 'もう存在しない記録';
+
+  @override
+  String get ritualTitleMorning => 'あなたの朝';
+
+  @override
+  String get ritualTitleEvening => 'あなたの夜';
+
+  @override
+  String get ritualCardStart => '使っている分野ごとに一つ、短い質問をします。';
+
+  @override
+  String get ritualCardContinue => '前回の続きから始めましょう。';
+
+  @override
+  String get ritualQuestionSleep => 'よく眠れましたか？';
+
+  @override
+  String get ritualQuestionIntention => '今日いちばん大切なことは何ですか？';
+
+  @override
+  String get ritualQuestionMood => '今夜の気分はどうですか？';
+
+  @override
+  String get ritualQuestionSpend => '支出や支払いはありましたか？';
+
+  @override
+  String get ritualQuestionLearn => '学んだこと、学びたいことはありますか？';
+
+  @override
+  String get ritualQuestionDone => '今日は何を終えましたか？';
+
+  @override
+  String get ritualQuestionVehicle => '給油や点検など、乗り物のことで何かありますか？';
+
+  @override
+  String get ritualQuestionOpen => 'メモしておきたいことはありますか？';
+
+  @override
+  String ritualStep(int current, int total) {
+    return '質問 $current / $total';
+  }
+
+  @override
+  String get ritualAnswerHint => 'あなたの答え';
+
+  @override
+  String get ritualSend => '送信';
+
+  @override
+  String get ritualSkip => 'スキップ';
+
+  @override
+  String get ritualNotToday => '今日はやめておく';
+
+  @override
+  String get ritualDoneMorning => '今朝はここまでです。';
+
+  @override
+  String get ritualDoneEvening => '今夜はここまでです。';
+
+  @override
+  String get ritualNothingTaken => 'ここで保存するものはありません。いつでもチャットで話せます。';
+
+  @override
+  String get ritualSettled => '今は他に聞くことはありません。';
+
+  @override
+  String get ritualSkipped => 'わかりました。また次回に。';
+
+  @override
+  String get ritualIsOff => '朝と夜の質問はオフになっています。';
+
+  @override
+  String get ritualEnded => 'このひとときは少し前に開かれたため、もう答えを受け付けていません。';
+
+  @override
+  String get ritualOtherAccount => '今は別のアカウントでサインインしているため、ここでは何も保存されません。';
+
+  @override
+  String ritualDayNote(String day) {
+    return 'これらの答えは $day に記録されます。';
+  }
+
+  @override
+  String get ritualTurnOff => 'オフにする';
+
+  @override
+  String get ritualTurnOn => 'オンにする';
+
+  @override
+  String get ritualOffSaid => '朝と夜の質問をオフにしました。設定からオンに戻せます。';
+
+  @override
+  String get ritualChoiceNotKept => 'その選択を保存できませんでした。もう一度お試しください。';
+
+  @override
+  String get ritualBackToToday => '今日に戻る';
+
+  @override
+  String get ritualSettingsTitle => '朝と夜の質問';
+
+  @override
+  String get ritualSettingsSub => '朝と夜に今日の画面でいくつか短い質問をします。スキップはいつでも大丈夫です。';
 }

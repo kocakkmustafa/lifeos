@@ -106,7 +106,7 @@ class AppLocalizationsAr extends AppLocalizations {
     String tstHours,
     String efficiencyPercent,
   ) {
-    return 'مقاييس النوم — طريقة الحساب\n\n1) الوقت في السرير (TIB)\n   = وقت الاستيقاظ − وقت النوم\n   = $wakeTime − $bedTime\n   = $tibMinutes دقيقة  ($tibHours ساعة)\n\n2) إجمالي وقت النوم (TST)\n   = TIB − SOL − WASO\n   = $tibMinutes − $solMinutes − $wasoMinutes\n   = $tstMinutes دقيقة  ($tstHours ساعة)\n\n3) كفاءة النوم (SE%)\n   = (TST / TIB) × 100\n   = ($tstMinutes / $tibMinutes) × 100\n   = $efficiencyPercent%\n\nالتعريفات\n  SOL  = مدة الاستغراق في النوم\n  WASO = وقت اليقظة بعد بدء النوم (مدة الاستيقاظ ليلًا)\n\nالمرجع: Buysse et al. PSQI 1989; AASM Standards\n';
+    return 'مقاييس النوم — طريقة الحساب\n\n1) الوقت في السرير (TIB)\n   = وقت الاستيقاظ − وقت النوم\n   = $wakeTime − $bedTime\n   = $tibMinutes دقيقة  ($tibHours ساعة)\n\n2) إجمالي وقت النوم (TST)\n   = TIB − SOL − WASO\n   = $tibMinutes − $solMinutes − $wasoMinutes\n   = $tstMinutes دقيقة  ($tstHours ساعة)\n\n3) كفاءة النوم (SE%)\n   = (TST / TIB) × 100\n   = ($tstMinutes / $tibMinutes) × 100\n   = $efficiencyPercent٪\n\nالتعريفات\n  SOL  = مدة الاستغراق في النوم\n  WASO = وقت اليقظة بعد بدء النوم (مدة الاستيقاظ ليلًا)\n\nالمرجع: Buysse et al. PSQI 1989; AASM Standards\n';
   }
 
   @override
@@ -810,7 +810,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String brainInsightDetailInterval(Object low, Object high) {
-    return 'نطاق 95% لمعامل r: من $low إلى $high.';
+    return 'نطاق 95٪ لمعامل r: من $low إلى $high.';
   }
 
   @override
@@ -2271,7 +2271,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String saglikStringsSleepInsightBelow(int pct) {
-    return 'متوسط نومك في هذه الفترة أقل من هدفك بنسبة $pct%.';
+    return 'متوسط نومك في هذه الفترة أقل من هدفك بنسبة $pct٪.';
   }
 
   @override
@@ -2338,12 +2338,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String educationTaskDetailHistoryProgress(Object percent, Object minutes) {
-    return '$percent% · تمت الدراسة لمدة $minutes دقيقة';
+    return '$percent٪ · تمت الدراسة لمدة $minutes دقيقة';
   }
 
   @override
   String educationTaskDetailSnackSaved(Object minutes, Object percent) {
-    return '$minutes دقيقة · تم حفظ $percent%';
+    return '$minutes دقيقة · تم حفظ $percent٪';
   }
 
   @override
@@ -2400,14 +2400,14 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get educationTrackerDetailForecastLocked =>
-      'بوتيرتك الحالية (متوسط 140 دقيقة أسبوعيًا)، ستصل إلى نحو 78% من هدفك السنوي.';
+      'بوتيرتك الحالية (متوسط 140 دقيقة أسبوعيًا)، ستصل إلى نحو 78٪ من هدفك السنوي.';
 
   @override
   String get educationTrackerDetailAdaptiveSuggestion => 'اقتراح هدف متكيّف';
 
   @override
   String educationTrackerDetailCrushingGoal(Object percent) {
-    return 'تتجاوز هدفك الأسبوعي بقوة ($percent%)! هل نرفعه بنسبة 10%؟';
+    return 'تتجاوز هدفك الأسبوعي بقوة ($percent٪)! هل نرفعه بنسبة 10٪؟';
   }
 
   @override
@@ -2443,7 +2443,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String educationWeeklyReviewGoalsCompleted(Object score) {
-    return 'أكملت $score% من أهدافك هذا الأسبوع.';
+    return 'أكملت $score٪ من أهدافك هذا الأسبوع.';
   }
 
   @override
@@ -3154,7 +3154,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String healthStringsHealthConfidence(int pct) {
-    return 'الثقة $pct%';
+    return 'الثقة $pct٪';
   }
 
   @override
@@ -3399,7 +3399,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String healthLowConfidenceWarning(Object percent) {
-    return 'ثقة منخفضة ($percent%). بعض البيانات مفقود (النوم أو HRV أو النشاط).';
+    return 'ثقة منخفضة ($percent٪). بعض البيانات مفقود (النوم أو HRV أو النشاط).';
   }
 
   @override
@@ -3412,7 +3412,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String healthScoreConfidencePct(Object percent) {
-    return 'الثقة $percent%';
+    return 'الثقة $percent٪';
   }
 
   @override
@@ -3445,7 +3445,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String healthHowWeightConf(Object weight, Object confidence) {
-    return 'الوزن النسبي $weight% · الثقة $confidence%';
+    return 'الوزن النسبي $weight٪ · الثقة $confidence٪';
   }
 
   @override
@@ -3465,7 +3465,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String healthHowDataQuality(Object active, Object total, Object percent) {
-    return 'تتوافر بيانات كافية في $active من $total مجالًا · متوسط الثقة $percent%';
+    return 'تتوافر بيانات كافية في $active من $total مجالًا · متوسط الثقة $percent٪';
   }
 
   @override
@@ -7140,7 +7140,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String financeBudgetOverLimit(Object percent) {
-    return '$percent% · تم تجاوز الحد';
+    return '$percent٪ · تم تجاوز الحد';
   }
 
   @override
@@ -7190,12 +7190,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String lifeFreedomAgeQuote(Object age) {
-    return '«بوتيرتك الحالية — أي بالاستثمار الدوري الفصلي ومعدل ادخار 38% — تصل إلى الاستقلال المالي في عمر $age».';
+    return '«بوتيرتك الحالية — أي بالاستثمار الدوري الفصلي ومعدل ادخار 38٪ — تصل إلى الاستقلال المالي في عمر $age».';
   }
 
   @override
   String lifeFreedomYearsSwr(Object years) {
-    return 'خلال $years سنة · معدل سحب آمن 4%';
+    return 'خلال $years سنة · معدل سحب آمن 4٪';
   }
 
   @override
@@ -7251,7 +7251,7 @@ class AppLocalizationsAr extends AppLocalizations {
     Object consistency,
     Object missedSuffix,
   ) {
-    return 'اكتمل مسارك في «$programName». أنجزت $completed/$total يومًا (انتظام $consistency%)$missedSuffix.';
+    return 'اكتمل مسارك في «$programName». أنجزت $completed/$total يومًا (انتظام $consistency٪)$missedSuffix.';
   }
 
   @override
@@ -8557,7 +8557,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get onboardingAhaExampleInsight =>
-      'في الأسابيع التي يقل نومك فيها عن ست ساعات، يرتفع إنفاقك بنسبة 23%.';
+      'في الأسابيع التي يقل نومك فيها عن ست ساعات، يرتفع إنفاقك بنسبة 23٪.';
 
   @override
   String get onboardingAhaExampleSubtitle =>
@@ -8943,7 +8943,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String pw2YearlySavings(Object percent) {
-    return 'وفّر $percent%';
+    return 'وفّر $percent٪';
   }
 
   @override
@@ -9385,7 +9385,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String weeklyValuePercent(int pct) {
-    return '$pct%';
+    return '$pct٪';
   }
 
   @override
@@ -11307,7 +11307,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String financeBudgetConsumedPct(int percent) {
-    return 'استُخدم $percent%';
+    return 'استُخدم $percent٪';
   }
 
   @override
@@ -11659,7 +11659,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String aiConfirmConfidence(int percent) {
-    return 'الثقة: $percent%';
+    return 'الثقة: $percent٪';
   }
 
   @override
@@ -11930,7 +11930,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String healthInsightLoadSpikeReason(int percent) {
-    return 'زاد حِملك التدريبي الأسبوعي بنسبة $percent% مقارنة بالأسبوع الماضي. قد تزيد الزيادة السريعة في الحِمل خطر الإصابة.';
+    return 'زاد حِملك التدريبي الأسبوعي بنسبة $percent٪ مقارنة بالأسبوع الماضي. قد تزيد الزيادة السريعة في الحِمل خطر الإصابة.';
   }
 
   @override
@@ -11942,14 +11942,14 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get healthInsightLoadSpikeStep3 =>
-      'زِد الحِمل التدريبي تدريجيًا بنسبة 10–15% أسبوعيًا';
+      'زِد الحِمل التدريبي تدريجيًا بنسبة 10–15٪ أسبوعيًا';
 
   @override
   String get healthInsightStressHighTitle => 'رُصد توتر مرتفع';
 
   @override
-  String healthInsightStressHighReason(int score, String detail) {
-    return 'درجة توترك $score/100. $detail';
+  String healthInsightStressHighReason(int score) {
+    return 'درجة توترك $score/100.';
   }
 
   @override
@@ -11987,8 +11987,29 @@ class AppLocalizationsAr extends AppLocalizations {
   String get healthInsightCardioTitle => 'مقاييس القلب والأيض';
 
   @override
-  String healthInsightCardioReason(String detail) {
-    return 'بعض مؤشرات القلب والأيض خارج النطاق الطبيعي. $detail';
+  String get healthInsightCardioReason =>
+      'بعض مؤشرات القلب والأيض خارج النطاق الطبيعي.';
+
+  @override
+  String healthInsightCardioReasonBloodPressure(
+    String systolic,
+    String diastolic,
+  ) {
+    return 'متوسط ضغط دمك $systolic/$diastolic mmHg خارج النطاق الطبيعي.';
+  }
+
+  @override
+  String healthInsightCardioReasonHba1c(String value) {
+    return 'قيمة HbA1c لديك $value خارج النطاق الطبيعي.';
+  }
+
+  @override
+  String healthInsightCardioReasonBoth(
+    String systolic,
+    String diastolic,
+    String hba1c,
+  ) {
+    return 'متوسط ضغط دمك $systolic/$diastolic mmHg وقيمة HbA1c لديك $hba1c خارج النطاق الطبيعي.';
   }
 
   @override
@@ -12116,8 +12137,8 @@ class AppLocalizationsAr extends AppLocalizations {
       'تذكيرات عامة للتوعية. يحدّد مقدم الرعاية جدول الفحوص الفعلي.';
 
   @override
-  String healthInsightDimensionScoreReason(int score, String detail) {
-    return 'الدرجة: $score/100. $detail';
+  String healthInsightDimensionScoreReason(int score) {
+    return 'الدرجة: $score/100.';
   }
 
   @override
@@ -13362,7 +13383,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String coursesProgressPct(int pct) {
-    return '$pct%';
+    return '$pct٪';
   }
 
   @override
@@ -13947,6 +13968,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get mcpRevoked => 'أُلغي';
+
+  @override
+  String get mcpRevokeWaiting =>
+      'انتهى على هذا الهاتف. سيُبلَّغ الخادم فور إمكانية الوصول إليه.';
 
   @override
   String get mcpRevoke => 'إلغاء';
@@ -14965,7 +14990,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String lifeStringsTasksProgress(int pct) {
-    return 'المهام المنجزة $pct%';
+    return 'المهام المنجزة $pct٪';
   }
 
   @override
@@ -17094,6 +17119,18 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get stripKindMeasure => 'قياس';
+
+  @override
+  String get stripKindPerson => 'شخص';
+
+  @override
+  String get stripFieldPersonName => 'الاسم';
+
+  @override
+  String get stripFieldPersonCard => 'أي شخص؟';
+
+  @override
+  String get stripPersonNew => 'شخص جديد';
 
   @override
   String get stripFieldAmount => 'المبلغ';
@@ -20060,6 +20097,12 @@ class AppLocalizationsAr extends AppLocalizations {
       'تغيّر حسابك أو هذا الهاتف في هذه الأثناء. انظر مرة أخرى قبل أن تحاول مجددًا.';
 
   @override
+  String get searchClearTooltip => 'مسح البحث';
+
+  @override
+  String get zReportPhotoRemove => 'إزالة الصورة';
+
+  @override
   String get healthReadNoneHere =>
       'لا يستطيع هذا الهاتف تقديم أي من أنواع الصحة هذه.';
 
@@ -20087,4 +20130,115 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get startShowSimple => 'استخدام شاشة بداية أبسط';
+
+  @override
+  String get correctionValueGone => 'سجل لم يعد موجودًا';
+
+  @override
+  String get ritualTitleMorning => 'صباحك';
+
+  @override
+  String get ritualTitleEvening => 'مساؤك';
+
+  @override
+  String get ritualCardStart => 'بعض الأسئلة القصيرة، سؤال لكل مجال تستخدمه.';
+
+  @override
+  String get ritualCardContinue => 'تابع من حيث توقفت.';
+
+  @override
+  String get ritualQuestionSleep => 'كيف كان نومك؟';
+
+  @override
+  String get ritualQuestionIntention => 'ما الأهم بالنسبة إليك اليوم؟';
+
+  @override
+  String get ritualQuestionMood => 'كيف تشعر هذا المساء؟';
+
+  @override
+  String get ritualQuestionSpend => 'هل هناك إنفاق أو دفع؟';
+
+  @override
+  String get ritualQuestionLearn => 'هل تعلمت شيئًا أو تريد تعلم شيء؟';
+
+  @override
+  String get ritualQuestionDone => 'ماذا أنجزت اليوم؟';
+
+  @override
+  String get ritualQuestionVehicle =>
+      'هل هناك شيء يخص مركبتك، مثل الوقود أو الصيانة؟';
+
+  @override
+  String get ritualQuestionOpen => 'هل هناك ما تريد تدوينه؟';
+
+  @override
+  String ritualStep(int current, int total) {
+    return 'السؤال $current من $total';
+  }
+
+  @override
+  String get ritualAnswerHint => 'إجابتك';
+
+  @override
+  String get ritualSend => 'إرسال';
+
+  @override
+  String get ritualSkip => 'تخطٍّ';
+
+  @override
+  String get ritualNotToday => 'ليس اليوم';
+
+  @override
+  String get ritualDoneMorning => 'هذا كل شيء لهذا الصباح.';
+
+  @override
+  String get ritualDoneEvening => 'هذا كل شيء لهذا المساء.';
+
+  @override
+  String get ritualNothingTaken =>
+      'لا يوجد هنا ما يُحفظ. يمكنك قوله في الدردشة في أي وقت.';
+
+  @override
+  String get ritualSettled => 'لا يوجد ما يُسأل الآن.';
+
+  @override
+  String get ritualSkipped => 'حسنًا. إلى المرة القادمة.';
+
+  @override
+  String get ritualIsOff => 'أسئلة الصباح والمساء متوقفة.';
+
+  @override
+  String get ritualEnded => 'فُتح هذا الطقس منذ مدة، لذا لم يعد يقبل إجابات.';
+
+  @override
+  String get ritualOtherAccount =>
+      'حساب آخر مسجل الدخول الآن، لذا لا يُحفظ شيء هنا.';
+
+  @override
+  String ritualDayNote(String day) {
+    return 'تُسجَّل هذه الإجابات في يوم $day.';
+  }
+
+  @override
+  String get ritualTurnOff => 'إيقاف';
+
+  @override
+  String get ritualTurnOn => 'تشغيل';
+
+  @override
+  String get ritualOffSaid =>
+      'أسئلة الصباح والمساء متوقفة. يمكنك تشغيلها من الإعدادات.';
+
+  @override
+  String get ritualChoiceNotKept => 'تعذّر حفظ هذا الاختيار. حاول مرة أخرى.';
+
+  @override
+  String get ritualBackToToday => 'العودة إلى اليوم';
+
+  @override
+  String get ritualSettingsTitle => 'أسئلة الصباح والمساء';
+
+  @override
+  String get ritualSettingsSub =>
+      'بعض الأسئلة القصيرة في اليوم صباحًا ومساءً. التخطي مقبول دائمًا.';
 }

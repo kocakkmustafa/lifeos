@@ -885,6 +885,13 @@ void main() {
               .toList();
           expect(filtreler.length, lessThanOrEqualTo(3));
           expect(filtreler.every((f) => f.enabled), isNot(solid));
+          // At large text the header scrolls away with the list (L2-194);
+          // drag back to the top before the zoom buttons are measured.
+          final ic = find.byType(NestedScrollView);
+          if (ic.evaluate().isNotEmpty) {
+            await t.drag(ic, const Offset(0, 3000));
+            await t.pumpAndSettle();
+          }
           for (final z in NehirZoom.values) {
             expect(
               t.getSize(find.byKey(ValueKey('nehir-zoom-${z.name}'))).height,

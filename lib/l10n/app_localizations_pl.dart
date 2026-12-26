@@ -12035,8 +12035,8 @@ class AppLocalizationsPl extends AppLocalizations {
   String get healthInsightStressHighTitle => 'Wykryto podwyższony stres';
 
   @override
-  String healthInsightStressHighReason(int score, String detail) {
-    return 'Twój wynik stresu to $score/100. $detail';
+  String healthInsightStressHighReason(int score) {
+    return 'Twój wynik stresu to $score/100.';
   }
 
   @override
@@ -12075,8 +12075,29 @@ class AppLocalizationsPl extends AppLocalizations {
   String get healthInsightCardioTitle => 'Parametry kardiometaboliczne';
 
   @override
-  String healthInsightCardioReason(String detail) {
-    return 'Niektóre wskaźniki kardiometaboliczne są poza prawidłowym zakresem. $detail';
+  String get healthInsightCardioReason =>
+      'Niektóre wskaźniki kardiometaboliczne są poza prawidłowym zakresem.';
+
+  @override
+  String healthInsightCardioReasonBloodPressure(
+    String systolic,
+    String diastolic,
+  ) {
+    return 'Twoje średnie ciśnienie krwi $systolic/$diastolic mmHg jest poza prawidłowym zakresem.';
+  }
+
+  @override
+  String healthInsightCardioReasonHba1c(String value) {
+    return 'Twoje HbA1c $value jest poza prawidłowym zakresem.';
+  }
+
+  @override
+  String healthInsightCardioReasonBoth(
+    String systolic,
+    String diastolic,
+    String hba1c,
+  ) {
+    return 'Twoje średnie ciśnienie krwi $systolic/$diastolic mmHg i HbA1c $hba1c są poza prawidłowym zakresem.';
   }
 
   @override
@@ -12213,8 +12234,8 @@ class AppLocalizationsPl extends AppLocalizations {
       'Ogólne przypomnienia o zdrowiu. Rzeczywisty harmonogram badań określa Twój specjalista medyczny.';
 
   @override
-  String healthInsightDimensionScoreReason(int score, String detail) {
-    return 'Wynik: $score/100. $detail';
+  String healthInsightDimensionScoreReason(int score) {
+    return 'Wynik: $score/100.';
   }
 
   @override
@@ -14044,6 +14065,10 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get mcpRevoked => 'Odwołane';
+
+  @override
+  String get mcpRevokeWaiting =>
+      'Zakończono na tym telefonie. Serwer dowie się o tym, gdy tylko będzie można się z nim połączyć.';
 
   @override
   String get mcpRevoke => 'Odwołaj';
@@ -17214,6 +17239,18 @@ class AppLocalizationsPl extends AppLocalizations {
   String get stripKindMeasure => 'Pomiar';
 
   @override
+  String get stripKindPerson => 'Osoba';
+
+  @override
+  String get stripFieldPersonName => 'Imię';
+
+  @override
+  String get stripFieldPersonCard => 'Która osoba?';
+
+  @override
+  String get stripPersonNew => 'Nowa osoba';
+
+  @override
   String get stripFieldAmount => 'Kwota';
 
   @override
@@ -20181,6 +20218,12 @@ class AppLocalizationsPl extends AppLocalizations {
       'W międzyczasie zmieniło się Twoje konto albo ten telefon. Sprawdź ponownie, zanim spróbujesz jeszcze raz.';
 
   @override
+  String get searchClearTooltip => 'Wyczyść wyszukiwanie';
+
+  @override
+  String get zReportPhotoRemove => 'Usuń zdjęcie';
+
+  @override
   String get healthReadNoneHere =>
       'Ten telefon nie może podać żadnego z tych typów danych zdrowotnych.';
 
@@ -20209,4 +20252,120 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get startShowSimple => 'Użyj prostszego ekranu startowego';
+
+  @override
+  String get correctionValueGone => 'wpis, którego już nie ma';
+
+  @override
+  String get ritualTitleMorning => 'Twój poranek';
+
+  @override
+  String get ritualTitleEvening => 'Twój wieczór';
+
+  @override
+  String get ritualCardStart =>
+      'Kilka krótkich pytań, po jednym na każdy obszar, z którego korzystasz.';
+
+  @override
+  String get ritualCardContinue => 'Kontynuuj od miejsca, w którym przerwano.';
+
+  @override
+  String get ritualQuestionSleep => 'Jak minęła noc?';
+
+  @override
+  String get ritualQuestionIntention =>
+      'Co jest dziś dla ciebie najważniejsze?';
+
+  @override
+  String get ritualQuestionMood => 'Jak się dziś wieczorem czujesz?';
+
+  @override
+  String get ritualQuestionSpend => 'Jakieś wydatki lub płatności?';
+
+  @override
+  String get ritualQuestionLearn =>
+      'Coś nowego, czego udało się nauczyć, albo coś, czego chcesz się nauczyć?';
+
+  @override
+  String get ritualQuestionDone => 'Co udało się dziś zrobić?';
+
+  @override
+  String get ritualQuestionVehicle =>
+      'Coś w sprawie pojazdu, na przykład paliwo lub serwis?';
+
+  @override
+  String get ritualQuestionOpen => 'Coś do zapisania?';
+
+  @override
+  String ritualStep(int current, int total) {
+    return 'Pytanie $current z $total';
+  }
+
+  @override
+  String get ritualAnswerHint => 'Twoja odpowiedź';
+
+  @override
+  String get ritualSend => 'Wyślij';
+
+  @override
+  String get ritualSkip => 'Pomiń';
+
+  @override
+  String get ritualNotToday => 'Nie dziś';
+
+  @override
+  String get ritualDoneMorning => 'To wszystko na ten poranek.';
+
+  @override
+  String get ritualDoneEvening => 'To wszystko na ten wieczór.';
+
+  @override
+  String get ritualNothingTaken =>
+      'Nie ma tu nic do zapisania. Możesz o tym napisać na czacie w dowolnej chwili.';
+
+  @override
+  String get ritualSettled => 'Na razie nie ma więcej pytań.';
+
+  @override
+  String get ritualSkipped => 'Dobrze. Do następnego razu.';
+
+  @override
+  String get ritualIsOff => 'Pytania poranne i wieczorne są wyłączone.';
+
+  @override
+  String get ritualEnded =>
+      'Ten rytuał otwarto jakiś czas temu, więc nie przyjmuje już odpowiedzi.';
+
+  @override
+  String get ritualOtherAccount =>
+      'Teraz jest zalogowane inne konto, więc nic nie zostanie tu zapisane.';
+
+  @override
+  String ritualDayNote(String day) {
+    return 'Te odpowiedzi trafią do dnia $day.';
+  }
+
+  @override
+  String get ritualTurnOff => 'Wyłącz';
+
+  @override
+  String get ritualTurnOn => 'Włącz';
+
+  @override
+  String get ritualOffSaid =>
+      'Pytania poranne i wieczorne są wyłączone. Możesz je włączyć w Ustawieniach.';
+
+  @override
+  String get ritualChoiceNotKept =>
+      'Nie udało się zapisać tego wyboru. Spróbuj ponownie.';
+
+  @override
+  String get ritualBackToToday => 'Wróć do Dziś';
+
+  @override
+  String get ritualSettingsTitle => 'Pytania poranne i wieczorne';
+
+  @override
+  String get ritualSettingsSub =>
+      'Kilka krótkich pytań w Dziś, rano i wieczorem. Pominięcie jest zawsze w porządku.';
 }

@@ -11661,8 +11661,8 @@ class AppLocalizationsKo extends AppLocalizations {
   String get healthInsightStressHighTitle => '높아진 스트레스 감지';
 
   @override
-  String healthInsightStressHighReason(int score, String detail) {
-    return '스트레스 점수는 $score/100입니다. $detail';
+  String healthInsightStressHighReason(int score) {
+    return '스트레스 점수는 $score/100입니다.';
   }
 
   @override
@@ -11696,8 +11696,28 @@ class AppLocalizationsKo extends AppLocalizations {
   String get healthInsightCardioTitle => '심혈관·대사 지표';
 
   @override
-  String healthInsightCardioReason(String detail) {
-    return '일부 심혈관·대사 지표가 정상 범위를 벗어났습니다. $detail';
+  String get healthInsightCardioReason => '일부 심혈관·대사 지표가 정상 범위를 벗어났습니다.';
+
+  @override
+  String healthInsightCardioReasonBloodPressure(
+    String systolic,
+    String diastolic,
+  ) {
+    return '평균 혈압($systolic/$diastolic mmHg)이 정상 범위를 벗어났습니다.';
+  }
+
+  @override
+  String healthInsightCardioReasonHba1c(String value) {
+    return 'HbA1c 수치($value)가 정상 범위를 벗어났습니다.';
+  }
+
+  @override
+  String healthInsightCardioReasonBoth(
+    String systolic,
+    String diastolic,
+    String hba1c,
+  ) {
+    return '평균 혈압($systolic/$diastolic mmHg)과 HbA1c 수치($hba1c)가 정상 범위를 벗어났습니다.';
   }
 
   @override
@@ -11808,8 +11828,8 @@ class AppLocalizationsKo extends AppLocalizations {
       '일반적인 관심을 위한 알림입니다. 실제 검진 일정은 의료진이 결정합니다.';
 
   @override
-  String healthInsightDimensionScoreReason(int score, String detail) {
-    return '점수: $score/100. $detail';
+  String healthInsightDimensionScoreReason(int score) {
+    return '점수: $score/100.';
   }
 
   @override
@@ -13564,6 +13584,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get mcpRevoked => '취소됨';
+
+  @override
+  String get mcpRevokeWaiting => '이 휴대폰에서는 종료되었습니다. 서버에 연결되는 대로 서버에도 알립니다.';
 
   @override
   String get mcpRevoke => '취소';
@@ -16589,6 +16612,18 @@ class AppLocalizationsKo extends AppLocalizations {
   String get stripKindMeasure => '측정';
 
   @override
+  String get stripKindPerson => '사람';
+
+  @override
+  String get stripFieldPersonName => '이름';
+
+  @override
+  String get stripFieldPersonCard => '어느 사람인가요?';
+
+  @override
+  String get stripPersonNew => '새로운 사람';
+
+  @override
   String get stripFieldAmount => '금액';
 
   @override
@@ -19402,6 +19437,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get syncKeysChanged => '그동안 계정이나 이 휴대폰이 바뀌었습니다. 다시 시도하기 전에 다시 확인하세요.';
 
   @override
+  String get searchClearTooltip => '검색어 지우기';
+
+  @override
+  String get zReportPhotoRemove => '사진 삭제';
+
+  @override
   String get healthReadNoneHere => '이 휴대폰은 이 건강 유형 중 어느 것도 제공할 수 없어요.';
 
   @override
@@ -19424,4 +19465,110 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get startShowSimple => '더 간단한 시작 화면 사용';
+
+  @override
+  String get correctionValueGone => '더 이상 없는 기록';
+
+  @override
+  String get ritualTitleMorning => '나의 아침';
+
+  @override
+  String get ritualTitleEvening => '나의 저녁';
+
+  @override
+  String get ritualCardStart => '사용하는 영역마다 하나씩, 짧은 질문 몇 가지예요.';
+
+  @override
+  String get ritualCardContinue => '멈춘 곳에서 이어서 하세요.';
+
+  @override
+  String get ritualQuestionSleep => '잘 주무셨나요?';
+
+  @override
+  String get ritualQuestionIntention => '오늘 가장 중요한 것은 무엇인가요?';
+
+  @override
+  String get ritualQuestionMood => '오늘 저녁 기분은 어떠세요?';
+
+  @override
+  String get ritualQuestionSpend => '지출이나 결제가 있었나요?';
+
+  @override
+  String get ritualQuestionLearn => '배운 것이나 배우고 싶은 것이 있나요?';
+
+  @override
+  String get ritualQuestionDone => '오늘 무엇을 끝냈나요?';
+
+  @override
+  String get ritualQuestionVehicle => '주유나 정비처럼 차량에 관한 일이 있나요?';
+
+  @override
+  String get ritualQuestionOpen => '기록해 둘 것이 있나요?';
+
+  @override
+  String ritualStep(int current, int total) {
+    return '질문 $current / $total';
+  }
+
+  @override
+  String get ritualAnswerHint => '내 답변';
+
+  @override
+  String get ritualSend => '보내기';
+
+  @override
+  String get ritualSkip => '건너뛰기';
+
+  @override
+  String get ritualNotToday => '오늘은 안 할래요';
+
+  @override
+  String get ritualDoneMorning => '오늘 아침은 여기까지예요.';
+
+  @override
+  String get ritualDoneEvening => '오늘 저녁은 여기까지예요.';
+
+  @override
+  String get ritualNothingTaken => '여기에는 저장할 것이 없어요. 언제든 채팅에서 말해 주세요.';
+
+  @override
+  String get ritualSettled => '지금은 더 물어볼 것이 없어요.';
+
+  @override
+  String get ritualSkipped => '알겠어요. 다음에 봐요.';
+
+  @override
+  String get ritualIsOff => '아침과 저녁 질문이 꺼져 있어요.';
+
+  @override
+  String get ritualEnded => '이 시간은 얼마 전에 열려서 더 이상 답변을 받지 않아요.';
+
+  @override
+  String get ritualOtherAccount => '지금은 다른 계정으로 로그인되어 있어서 여기에는 아무것도 저장되지 않아요.';
+
+  @override
+  String ritualDayNote(String day) {
+    return '이 답변은 $day에 기록돼요.';
+  }
+
+  @override
+  String get ritualTurnOff => '끄기';
+
+  @override
+  String get ritualTurnOn => '켜기';
+
+  @override
+  String get ritualOffSaid => '아침과 저녁 질문을 껐어요. 설정에서 다시 켤 수 있어요.';
+
+  @override
+  String get ritualChoiceNotKept => '그 선택을 저장하지 못했어요. 다시 시도해 주세요.';
+
+  @override
+  String get ritualBackToToday => '오늘로 돌아가기';
+
+  @override
+  String get ritualSettingsTitle => '아침과 저녁 질문';
+
+  @override
+  String get ritualSettingsSub => '아침과 저녁에 오늘 화면에서 짧은 질문 몇 가지. 건너뛰어도 언제나 괜찮아요.';
 }

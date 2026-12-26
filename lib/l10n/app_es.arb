@@ -29,7 +29,7 @@
       }
     }
   },
-  "todaySleepComputationExplanation": "MÉTRICAS DEL SUEÑO — CÓMO SE CALCULAN\n\n1) Tiempo en cama (TIB)\n   = Hora de despertar − Hora de acostarse\n   = {wakeTime} − {bedTime}\n   = {tibMinutes} min  ({tibHours}h)\n\n2) Tiempo total de sueño (TST)\n   = TIB − SOL − WASO\n   = {tibMinutes} − {solMinutes} − {wasoMinutes}\n   = {tstMinutes} min  ({tstHours}h)\n\n3) Eficiencia del sueño (SE%)\n   = (TST / TIB) × 100\n   = ({tstMinutes} / {tibMinutes}) × 100\n   = {efficiencyPercent}%\n\nDefiniciones\n  SOL  = Latencia de inicio del sueño (tiempo para dormirse)\n  WASO = Vigilia después del inicio del sueño (tiempo despierto durante la noche)\n\nRef.: Buysse et al. PSQI 1989; AASM Standards\n",
+  "todaySleepComputationExplanation": "MÉTRICAS DEL SUEÑO — CÓMO SE CALCULAN\n\n1) Tiempo en cama (TIB)\n   = Hora de despertar − Hora de acostarse\n   = {wakeTime} − {bedTime}\n   = {tibMinutes} min  ({tibHours}h)\n\n2) Tiempo total de sueño (TST)\n   = TIB − SOL − WASO\n   = {tibMinutes} − {solMinutes} − {wasoMinutes}\n   = {tstMinutes} min  ({tstHours}h)\n\n3) Eficiencia del sueño (SE%)\n   = (TST / TIB) × 100\n   = ({tstMinutes} / {tibMinutes}) × 100\n   = {efficiencyPercent} %\n\nDefiniciones\n  SOL  = Latencia de inicio del sueño (tiempo para dormirse)\n  WASO = Vigilia después del inicio del sueño (tiempo despierto durante la noche)\n\nRef.: Buysse et al. PSQI 1989; AASM Standards\n",
   "@todaySleepComputationExplanation": {
     "description": "Sleep-screen calculation explanation; retain existing equations and citation, localize presentation only.",
     "placeholders": {
@@ -298,7 +298,7 @@
   "brainInsightConfNotCausationShort": "Una relación, no una causa",
   "brainInsightSentenceLaggedPositive": "Tras un día con \"{a}\" más alto, \"{b}\" tiende a ser más alto al día siguiente.",
   "brainInsightSentenceLaggedNegative": "Tras un día con \"{a}\" más alto, \"{b}\" tiende a ser más bajo al día siguiente.",
-  "brainInsightDetailInterval": "Rango del 95 % para r: de {low} a {high}.",
+  "brainInsightDetailInterval": "Rango del 95 % para r: de {low} a {high}.",
   "brainInsightDetailSplit": "Días con \"{a}\" más alto (n={highDays}): \"{b}\" promedió {highMean} · días más bajos (n={lowDays}): {lowMean}.",
   "brainInsightDetailSplitLagged": "Tras días con \"{a}\" más alto (n={highDays}): \"{b}\" al día siguiente promedió {highMean} · tras días más bajos (n={lowDays}): {lowMean}.",
   "brainInsightSentenceLaterPositive": "Tras un día con \"{a}\" más alto, \"{b}\" tiende a ser más alto {days} días después.",
@@ -865,7 +865,7 @@
   "saglikStringsLastRecordOf": "Último registro · {day}/{month}",
   "saglikStringsSleepEfficiency": "Eficiencia",
   "saglikStringsSleepEmpty": "Aún no hay registros de sueño. Puedes decírselo al chat.",
-  "saglikStringsSleepInsightBelow": "Tu sueño promedio en este periodo está un {pct}% por debajo de tu objetivo.",
+  "saglikStringsSleepInsightBelow": "Tu sueño promedio en este periodo está un {pct} % por debajo de tu objetivo.",
   "saglikStringsSleepInsightMeets": "El promedio de las {nights} noches registradas está en tu objetivo o por encima.",
   "saglikStringsHourUnit": "h",
   "saglikStringsMinUnit": "min",
@@ -885,14 +885,14 @@
   "saglikStringsCardioEmpty": "No hay plan de cardio para hoy.",
   "saglikStringsStretchEmpty": "No hay plan de estiramientos para hoy.",
   "saglikStringsDone": "Listo",
-  "educationTaskDetailHistoryProgress": "{percent}% · {minutes} min trabajados",
+  "educationTaskDetailHistoryProgress": "{percent} % · {minutes} min trabajados",
   "@educationTaskDetailHistoryProgress": {
     "placeholders": {
       "percent": {},
       "minutes": {}
     }
   },
-  "educationTaskDetailSnackSaved": "{minutes} min · {percent}% guardado",
+  "educationTaskDetailSnackSaved": "{minutes} min · {percent} % guardado",
   "@educationTaskDetailSnackSaved": {
     "placeholders": {
       "minutes": {},
@@ -925,9 +925,9 @@
   "educationTrackerDetailHealthLockedScore": "Puntuación: 85/100",
   "educationTrackerDetailHealthLockedReason": "• Registros constantes...",
   "educationTrackerDetailForecast": "PRONÓSTICO A LARGO PLAZO",
-  "educationTrackerDetailForecastLocked": "A tu ritmo actual (promedio de 140 min/semana), alcanzarás ~78% de tu meta anual.",
+  "educationTrackerDetailForecastLocked": "A tu ritmo actual (promedio de 140 min/semana), alcanzarás ~78 % de tu meta anual.",
   "educationTrackerDetailAdaptiveSuggestion": "Sugerencia de meta adaptable",
-  "educationTrackerDetailCrushingGoal": "¡Superaste tu meta semanal ({percent}%)! ¿La aumentamos un 10%?",
+  "educationTrackerDetailCrushingGoal": "¡Superaste tu meta semanal ({percent} %)! ¿La aumentamos un 10 %?",
   "@educationTrackerDetailCrushingGoal": {
     "placeholders": {
       "percent": {}
@@ -947,7 +947,7 @@
       "hours": {}
     }
   },
-  "educationWeeklyReviewGoalsCompleted": "Completaste el {score}% de tus metas esta semana.",
+  "educationWeeklyReviewGoalsCompleted": "Completaste el {score} % de tus metas esta semana.",
   "@educationWeeklyReviewGoalsCompleted": {
     "placeholders": {
       "score": {}
@@ -1213,7 +1213,7 @@
   "healthStringsHealthTitle": "Salud",
   "healthStringsHealthReadiness": "Preparación · hoy",
   "healthStringsHealthOutOf100": "/ 100",
-  "healthStringsHealthConfidence": "Confianza {pct}%",
+  "healthStringsHealthConfidence": "Confianza {pct} %",
   "healthStringsHealthNoScore": "Aún no hay puntuación. Se calcula a medida que se acumulan datos.",
   "healthStringsAreaTraining": "Entrenamiento",
   "healthStringsAreaTrainingSub": "Sesiones y composición corporal",
@@ -1296,7 +1296,7 @@
   "healthWellnessScoreTitle": "Puntuación de bienestar",
   "healthDailyReadinessSubtitle": "Preparación diaria",
   "healthTotalWellness": "Bienestar total",
-  "healthLowConfidenceWarning": "Confianza baja ({percent}%). Faltan algunos datos (sueño, VFC o actividad).",
+  "healthLowConfidenceWarning": "Confianza baja ({percent} %). Faltan algunos datos (sueño, VFC o actividad).",
   "@healthLowConfidenceWarning": {
     "placeholders": {
       "percent": {}
@@ -1311,7 +1311,7 @@
       "end": {}
     }
   },
-  "healthScoreConfidencePct": "CONFIANZA {percent}%",
+  "healthScoreConfidencePct": "CONFIANZA {percent} %",
   "@healthScoreConfidencePct": {
     "placeholders": {
       "percent": {}
@@ -1326,7 +1326,7 @@
   "healthDimCardio": "Cardiometabólico",
   "healthHowTitle": "CÓMO SE CALCULA ESTA PUNTUACIÓN",
   "healthHowShrinkage": "Cada área recibe un nivel de confianza según la cantidad de datos registrados. Las áreas con baja confianza se acercan al valor neutro de 70 y pesan menos: pocos datos no pueden generar una puntuación sólida engañosa.",
-  "healthHowWeightConf": "Peso {weight}% · confianza {confidence}%",
+  "healthHowWeightConf": "Peso {weight} % · confianza {confidence} %",
   "@healthHowWeightConf": {
     "placeholders": {
       "weight": {},
@@ -1351,7 +1351,7 @@
       "delta": {}
     }
   },
-  "healthHowDataQuality": "{active} de {total} áreas tienen datos suficientes · confianza promedio {percent}%",
+  "healthHowDataQuality": "{active} de {total} áreas tienen datos suficientes · confianza promedio {percent} %",
   "@healthHowDataQuality": {
     "placeholders": {
       "active": {},
@@ -2757,7 +2757,7 @@
       "title": {}
     }
   },
-  "financeBudgetOverLimit": "{percent}% · límite superado",
+  "financeBudgetOverLimit": "{percent} % · límite superado",
   "@financeBudgetOverLimit": {
     "placeholders": {
       "percent": {}
@@ -2810,13 +2810,13 @@
       "total": {}
     }
   },
-  "lifeFreedomAgeQuote": "“A tu ritmo actual, es decir, DCA trimestral y ahorro del 38%, alcanzas la libertad a los {age} años”.",
+  "lifeFreedomAgeQuote": "“A tu ritmo actual, es decir, DCA trimestral y ahorro del 38 %, alcanzas la libertad a los {age} años”.",
   "@lifeFreedomAgeQuote": {
     "placeholders": {
       "age": {}
     }
   },
-  "lifeFreedomYearsSwr": "en {years} años · tasa de retiro seguro del 4%",
+  "lifeFreedomYearsSwr": "en {years} años · tasa de retiro seguro del 4 %",
   "@lifeFreedomYearsSwr": {
     "placeholders": {
       "years": {}
@@ -2879,7 +2879,7 @@
       "days": {}
     }
   },
-  "programsGraduationSummary": "Tu recorrido “{programName}” terminó. Completaste {completed}/{total} días ({consistency}% de constancia){missedSuffix}.",
+  "programsGraduationSummary": "Tu recorrido “{programName}” terminó. Completaste {completed}/{total} días ({consistency} % de constancia){missedSuffix}.",
   "@programsGraduationSummary": {
     "placeholders": {
       "programName": {},
@@ -3487,7 +3487,7 @@
   "onb2Start": "Comenzar",
   "onboardingPhoneEnough": "No necesitas reloj inteligente: LifeOS funciona por completo con los datos de tu teléfono y lo que registres manualmente.",
   "onboardingAhaExampleTag": "ANÁLISIS DE EJEMPLO",
-  "onboardingAhaExampleInsight": "En las semanas en que duermes menos de 6 horas, tus gastos aumentan un 23%.",
+  "onboardingAhaExampleInsight": "En las semanas en que duermes menos de 6 horas, tus gastos aumentan un 23 %.",
   "onboardingAhaExampleSubtitle": "LifeOS busca relaciones en los datos que eliges registrar. Este es un ejemplo ilustrativo, no una predicción; encontrar un patrón requiere suficientes datos coincidentes y no está garantizado.",
   "onb2IntentTitle": "¿Qué es lo que más quieres mejorar ahora?",
   "onb2IntentSub": "Elige una opción: tu gemelo comienza aquí. Siempre puedes cambiarla después.",
@@ -3605,7 +3605,7 @@
   "pw2PriceCaptionYearly": "{price}/año · renovación automática · cancela cuando quieras",
   "pw2PeriodMonthly": "Mensual",
   "pw2PeriodYearly": "Anual",
-  "pw2YearlySavings": "Ahorra {percent}%",
+  "pw2YearlySavings": "Ahorra {percent} %",
   "pw2YearlyTrialNote": "La prueba gratuita se aplica a los planes mensuales: el plan anual comienza de inmediato.",
   "pw2NoTrialNote": "Este producto no tiene prueba, pero Gratis siempre es completo y sin límites. Pruébalo primero si quieres.",
   "pw2StoreFailMsg": "No se pudo acceder a la tienda. Los precios no se cargaron: revisa tu conexión.",
@@ -3821,7 +3821,7 @@
       }
     }
   },
-  "weeklyValuePercent": "{pct}%",
+  "weeklyValuePercent": "{pct} %",
   "@weeklyValuePercent": {
     "placeholders": {
       "pct": {
@@ -4867,7 +4867,7 @@
       }
     }
   },
-  "financeBudgetConsumedPct": "{percent}% usado",
+  "financeBudgetConsumedPct": "{percent} % usado",
   "@financeBudgetConsumedPct": {
     "placeholders": {
       "percent": {
@@ -5038,7 +5038,7 @@
   "dosedTagAdd": "Agregar",
   "aiConfirmReviewTitle": "Revisar resultados de IA",
   "aiConfirmActionsTitle": "Confirmar acciones",
-  "aiConfirmConfidence": "Confianza: {percent}%",
+  "aiConfirmConfidence": "Confianza: {percent} %",
   "@aiConfirmConfidence": {
     "placeholders": {
       "percent": {
@@ -5191,7 +5191,7 @@
   "healthInsightSleepDebtStep2": "Mantén un horario de sueño constante",
   "healthInsightSleepDebtStep3": "Limita las pantallas 1 hora antes de acostarte",
   "healthInsightLoadSpikeTitle": "Aumento brusco de carga de entrenamiento",
-  "healthInsightLoadSpikeReason": "La carga semanal de entrenamiento aumentó un {percent}% respecto a la semana pasada. Los aumentos rápidos pueden incrementar el riesgo de lesión.",
+  "healthInsightLoadSpikeReason": "La carga semanal de entrenamiento aumentó un {percent} % respecto a la semana pasada. Los aumentos rápidos pueden incrementar el riesgo de lesión.",
   "@healthInsightLoadSpikeReason": {
     "placeholders": {
       "percent": {
@@ -5201,16 +5201,13 @@
   },
   "healthInsightLoadSpikeStep1": "Considera una sesión más ligera o un día de recuperación activa",
   "healthInsightLoadSpikeStep2": "Observa si hay fatiga inusual o molestias articulares",
-  "healthInsightLoadSpikeStep3": "Aumenta gradualmente la carga de entrenamiento un 10-15% por semana",
+  "healthInsightLoadSpikeStep3": "Aumenta gradualmente la carga de entrenamiento un 10-15 % por semana",
   "healthInsightStressHighTitle": "Se detectó estrés elevado",
-  "healthInsightStressHighReason": "Tu puntuación de estrés es {score}/100. {detail}",
+  "healthInsightStressHighReason": "Tu puntuación de estrés es {score}/100.",
   "@healthInsightStressHighReason": {
     "placeholders": {
       "score": {
         "type": "int"
-      },
-      "detail": {
-        "type": "String"
       }
     }
   },
@@ -5230,10 +5227,36 @@
   "healthInsightNutritionStep2": "Planifica las comidas de los próximos 2-3 días",
   "healthInsightNutritionStep3": "Prioriza el consumo de proteínas si te cuesta registrar todo",
   "healthInsightCardioTitle": "Métricas cardiometabólicas",
-  "healthInsightCardioReason": "Algunos indicadores cardiometabólicos están fuera del rango normal. {detail}",
-  "@healthInsightCardioReason": {
+  "healthInsightCardioReason": "Algunos indicadores cardiometabólicos están fuera del rango normal.",
+  "healthInsightCardioReasonBloodPressure": "Tu presión arterial promedio de {systolic}/{diastolic} mmHg está fuera del rango normal.",
+  "@healthInsightCardioReasonBloodPressure": {
     "placeholders": {
-      "detail": {
+      "systolic": {
+        "type": "String"
+      },
+      "diastolic": {
+        "type": "String"
+      }
+    }
+  },
+  "healthInsightCardioReasonHba1c": "Tu HbA1c de {value} está fuera del rango normal.",
+  "@healthInsightCardioReasonHba1c": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "healthInsightCardioReasonBoth": "Tu presión arterial promedio de {systolic}/{diastolic} mmHg y tu HbA1c de {hba1c} están fuera del rango normal.",
+  "@healthInsightCardioReasonBoth": {
+    "placeholders": {
+      "systolic": {
+        "type": "String"
+      },
+      "diastolic": {
+        "type": "String"
+      },
+      "hba1c": {
         "type": "String"
       }
     }
@@ -5300,14 +5323,11 @@
   "healthInsightScreeningOverdueStep1": "Revisa tu calendario de pruebas en la cronología de salud",
   "healthInsightScreeningOverdueStep2": "Programa las revisiones vencidas con tu profesional de la salud",
   "healthInsightScreeningOverdueDisclaimer": "Recordatorios generales de cuidado. Tu profesional determina el calendario real de pruebas.",
-  "healthInsightDimensionScoreReason": "Puntuación: {score}/100. {detail}",
+  "healthInsightDimensionScoreReason": "Puntuación: {score}/100.",
   "@healthInsightDimensionScoreReason": {
     "placeholders": {
       "score": {
         "type": "int"
-      },
-      "detail": {
-        "type": "String"
       }
     }
   },
@@ -5828,7 +5848,7 @@
   "courseTypeOnline": "En línea",
   "courseTypeSelfStudy": "Autoestudio",
   "courseTypeBook": "Libro",
-  "coursesProgressPct": "{pct}%",
+  "coursesProgressPct": "{pct} %",
   "@coursesProgressPct": {
     "placeholders": {
       "pct": {
@@ -6047,6 +6067,7 @@
   "mcpConnections": "Tus conexiones",
   "mcpExpires": "Termina el {date}",
   "mcpRevoked": "Revocada",
+  "mcpRevokeWaiting": "Finalizado en este teléfono. Se avisará al servidor en cuanto se pueda conectar con él.",
   "mcpRevoke": "Revocar",
   "mcpAccessLog": "Registro de acceso",
   "mcpAccessLogEmpty": "Aún no hay accesos.",
@@ -6325,7 +6346,7 @@
   "lifeStringsToday": "Hoy",
   "lifeStringsGoalsLabel": "Metas de hoy",
   "lifeStringsSearch": "Buscar",
-  "lifeStringsTasksProgress": "Tareas completadas: {pct} %",
+  "lifeStringsTasksProgress": "Tareas completadas: {pct} %",
   "lifeStringsTasksName": "Tareas diarias",
   "lifeStringsWaterName": "Agua",
   "lifeStringsCaloriesIn": "Calorías consumidas",
@@ -7042,6 +7063,10 @@
   "stripNoteNotUnderstood": "No se entendió; no se guardó nada de eso.",
   "stripKindExpense": "Gasto",
   "stripKindMeasure": "Medición",
+  "stripKindPerson": "Persona",
+  "stripFieldPersonName": "Nombre",
+  "stripFieldPersonCard": "¿Qué persona?",
+  "stripPersonNew": "Una persona nueva",
   "stripFieldAmount": "Importe",
   "stripFieldDay": "Día",
   "stripFieldTime": "Hora",
@@ -7222,7 +7247,7 @@
   "lifeTextFinBudgetOverBy": "Excedido en {amount}",
   "lifeTextFinBudgetMonth": "Presupuesto de {month}",
   "lifeTextFinBudgetOfLimit": "de {limit}",
-  "lifeTextFinBudgetSpentPct": "{pct} % gastado · día {day} del mes ({dayPct} %)",
+  "lifeTextFinBudgetSpentPct": "{pct} % gastado · día {day} del mes ({dayPct} %)",
   "lifeTextFinBudgetOverText": "{cat} supera el presupuesto en {amount}.",
   "lifeTextFinNoBudgets": "Aún no hay presupuestos.",
   "lifeTextFinMethodFlat": "Límites fijos",
@@ -7232,8 +7257,8 @@
   "lifeTextFinAllAssigned": "Todos los ingresos están asignados.",
   "lifeTextFinUnassigned": "Sin asignar: {amount}",
   "lifeTextFinOverAssigned": "Asignado de más en {amount}",
-  "lifeTextFinOverPctLine": "↑ {pct} % · {amount} de más",
-  "lifeTextFinPctLine": "{pct} %",
+  "lifeTextFinOverPctLine": "↑ {pct} % · {amount} de más",
+  "lifeTextFinPctLine": "{pct} %",
   "lifeTextFinWeekShort": "s{n}",
   "lifeTextFinTopMerchants": "Más",
   "lifeTextFinPurchases": "{n, plural, =1{1 compra} other{{n} compras}}",
@@ -7616,7 +7641,7 @@
   "stripUnitCups": "{count, plural, =1{1 taza} other{{count} tazas}}",
   "stripUnitMood": "{value} de 5",
   "stripUnitBpm": "{value} lpm",
-  "stripUnitPercent": "{value} %",
+  "stripUnitPercent": "{value} %",
   "stripUnitShares": "{count, plural, =1{1 unidad} other{{count} unidades}}",
   "stripEntityKindPerson": "Persona",
   "stripEntityKindAccount": "Cuenta",
@@ -7797,9 +7822,45 @@
   "syncKeysStartAgain": "Empezar de nuevo",
   "syncKeysNotSameNext": "En el teléfono nuevo, toca “Empezar de nuevo” y luego vuelve a elegirlo aquí.",
   "syncKeysChanged": "Tu cuenta o este teléfono cambió mientras tanto. Vuelve a mirar antes de intentarlo otra vez.",
+  "searchClearTooltip": "Borrar búsqueda",
+  "zReportPhotoRemove": "Quitar foto",
   "healthReadNoneHere": "Este teléfono no puede dar ninguno de estos tipos de salud.",
   "startSimpleIntro": "Empieza contando tu día en el chat. Aquí aparecerá más a medida que uses la app.",
   "startHiddenAreas": "{count, plural, one{1 área más aparecerá aquí cuando la uses} other{{count} áreas más aparecerán aquí cuando las uses}}",
   "startShowFormer": "Mostrar la pantalla de inicio completa",
-  "startShowSimple": "Usar la pantalla de inicio más sencilla"
+  "startShowSimple": "Usar la pantalla de inicio más sencilla",
+  "correctionValueGone": "un registro que ya no existe",
+  "ritualTitleMorning": "Tu mañana",
+  "ritualTitleEvening": "Tu tarde",
+  "ritualCardStart": "Unas preguntas breves, una por cada área que usas.",
+  "ritualCardContinue": "Continúa donde lo dejaste.",
+  "ritualQuestionSleep": "¿Cómo dormiste?",
+  "ritualQuestionIntention": "¿Qué es lo más importante para ti hoy?",
+  "ritualQuestionMood": "¿Cómo te sientes esta tarde?",
+  "ritualQuestionSpend": "¿Algún gasto o pago?",
+  "ritualQuestionLearn": "¿Algo que aprendiste o que quieres aprender?",
+  "ritualQuestionDone": "¿Qué terminaste hoy?",
+  "ritualQuestionVehicle": "¿Algo sobre tu vehículo, como combustible o mantenimiento?",
+  "ritualQuestionOpen": "¿Algo que anotar?",
+  "ritualStep": "Pregunta {current} de {total}",
+  "ritualAnswerHint": "Tu respuesta",
+  "ritualSend": "Enviar",
+  "ritualSkip": "Omitir",
+  "ritualNotToday": "Hoy no",
+  "ritualDoneMorning": "Eso es todo por esta mañana.",
+  "ritualDoneEvening": "Eso es todo por esta tarde.",
+  "ritualNothingTaken": "Aquí no hay nada que guardar. Puedes contarlo en el chat cuando quieras.",
+  "ritualSettled": "Por ahora no hay nada más que preguntar.",
+  "ritualSkipped": "De acuerdo. Hasta la próxima.",
+  "ritualIsOff": "Las preguntas de la mañana y la tarde están desactivadas.",
+  "ritualEnded": "Este ritual se abrió hace un rato, así que ya no admite respuestas.",
+  "ritualOtherAccount": "Ahora hay otra cuenta abierta, así que aquí no se guarda nada.",
+  "ritualDayNote": "Estas respuestas van al día {day}.",
+  "ritualTurnOff": "Desactivar",
+  "ritualTurnOn": "Activar",
+  "ritualOffSaid": "Las preguntas de la mañana y la tarde están desactivadas. Puedes activarlas en Ajustes.",
+  "ritualChoiceNotKept": "No se pudo guardar esa elección. Inténtalo de nuevo.",
+  "ritualBackToToday": "Volver a Hoy",
+  "ritualSettingsTitle": "Preguntas de la mañana y la tarde",
+  "ritualSettingsSub": "Unas preguntas breves en Hoy por la mañana y por la tarde. Omitirlas siempre está bien."
 }

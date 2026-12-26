@@ -9,6 +9,7 @@ import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:lifeos/application/story/story_commit.dart';
 import 'package:lifeos/application/story/story_kinds.dart';
 import 'package:lifeos/domain/story/story_pipeline.dart' show StripItem;
+import 'package:lifeos/domain/story/story_switch.dart';
 import 'package:lifeos/features/story/confirm_strip.dart';
 
 /// What the app gives the strip at start; null = not bound.
@@ -29,6 +30,16 @@ abstract final class StoryStripSources {
   })?
   dailyHealth;
 
+  /// Tests only: the kinds of a switched build, so a real surface (the chat
+  /// page) runs the slice while [kStorySlice] is off. Nothing in lib sets
+  /// it; [clear] keeps it (the start clears the sources).
+  @visibleForTesting
+  static StoryKinds? debugKinds;
+
+  /// Whether a surface shows the strip: the slice is on (or a test gave the
+  /// kinds of a switched build).
+  static bool get sliceOn => kStorySlice || debugKinds != null;
+
   static void clear() {
     isUndone = null;
     askFirst = null;
@@ -38,14 +49,17 @@ abstract final class StoryStripSources {
 
 /// Builds the strip of a surface. Without a bound journal [isUndone] throws,
 /// so a repeated key is never answered "saved". [kinds], [isUndone] and
-/// [askFirst] are injectable for tests.
+/// [askFirst] are injectable for tests. [clock]: the moment the strip reads
+/// and writes at (now by default); a surface that dates its answers on
+/// another day than the wall's (the ritual after midnight) passes its own.
 ConfirmStrip buildStoryStrip({
   required String Function() activeOwner,
   @visibleForTesting StoryKinds? kinds,
   @visibleForTesting Future<bool> Function(String journalId)? isUndone,
   @visibleForTesting Future<bool> Function(String ownerRef)? askFirst,
+  DateTime Function()? clock,
 }) {
-  final k = kinds ?? StoryKinds.live();
+  final k = kinds ?? StoryStripSources.debugKinds ?? StoryKinds.live();
   return ConfirmStrip(
     commit: StoryCommit(
       kinds: k,
@@ -59,5 +73,6 @@ ConfirmStrip buildStoryStrip({
     kinds: k,
     askFirst: (owner) async =>
         await (askFirst ?? StoryStripSources.askFirst)?.call(owner) ?? true,
+    clock: clock,
   );
 }

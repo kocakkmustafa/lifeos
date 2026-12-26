@@ -5200,14 +5200,11 @@
   "healthInsightLoadSpikeStep2": "असामान्य थकान या जोड़ों की परेशानी पर नज़र रखें",
   "healthInsightLoadSpikeStep3": "प्रशिक्षण भार धीरे-धीरे प्रति सप्ताह 10–15% बढ़ाएँ",
   "healthInsightStressHighTitle": "बढ़ा हुआ तनाव मिला",
-  "healthInsightStressHighReason": "आपका तनाव स्कोर {score}/100 है। {detail}",
+  "healthInsightStressHighReason": "आपका तनाव स्कोर {score}/100 है।",
   "@healthInsightStressHighReason": {
     "placeholders": {
       "score": {
         "type": "int"
-      },
-      "detail": {
-        "type": "String"
       }
     }
   },
@@ -5227,10 +5224,36 @@
   "healthInsightNutritionStep2": "अगले 2–3 दिनों के भोजन की योजना पहले बनाएँ",
   "healthInsightNutritionStep3": "ट्रैक करना मुश्किल हो तो पहले प्रोटीन के सेवन पर ध्यान दें",
   "healthInsightCardioTitle": "हृदय और चयापचय के माप",
-  "healthInsightCardioReason": "कुछ हृदय और चयापचय संकेतक सामान्य सीमा से बाहर हैं। {detail}",
-  "@healthInsightCardioReason": {
+  "healthInsightCardioReason": "कुछ हृदय और चयापचय संकेतक सामान्य सीमा से बाहर हैं।",
+  "healthInsightCardioReasonBloodPressure": "आपका औसत रक्तचाप {systolic}/{diastolic} mmHg सामान्य सीमा से बाहर है।",
+  "@healthInsightCardioReasonBloodPressure": {
     "placeholders": {
-      "detail": {
+      "systolic": {
+        "type": "String"
+      },
+      "diastolic": {
+        "type": "String"
+      }
+    }
+  },
+  "healthInsightCardioReasonHba1c": "आपका HbA1c {value} सामान्य सीमा से बाहर है।",
+  "@healthInsightCardioReasonHba1c": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "healthInsightCardioReasonBoth": "आपका औसत रक्तचाप {systolic}/{diastolic} mmHg और आपका HbA1c {hba1c} सामान्य सीमा से बाहर हैं।",
+  "@healthInsightCardioReasonBoth": {
+    "placeholders": {
+      "systolic": {
+        "type": "String"
+      },
+      "diastolic": {
+        "type": "String"
+      },
+      "hba1c": {
         "type": "String"
       }
     }
@@ -5297,14 +5320,11 @@
   "healthInsightScreeningOverdueStep1": "स्वास्थ्य समयरेखा में अपनी जाँचों का कार्यक्रम देखें",
   "healthInsightScreeningOverdueStep2": "लंबित जाँचों का समय अपने प्रदाता के साथ तय करें",
   "healthInsightScreeningOverdueDisclaimer": "सामान्य जागरूकता के अनुस्मारक। जाँच का वास्तविक कार्यक्रम आपका प्रदाता तय करता है।",
-  "healthInsightDimensionScoreReason": "स्कोर: {score}/100। {detail}",
+  "healthInsightDimensionScoreReason": "स्कोर: {score}/100।",
   "@healthInsightDimensionScoreReason": {
     "placeholders": {
       "score": {
         "type": "int"
-      },
-      "detail": {
-        "type": "String"
       }
     }
   },
@@ -6047,6 +6067,7 @@
   "mcpConnections": "आपके कनेक्शन",
   "mcpExpires": "{date} को समाप्त",
   "mcpRevoked": "रद्द किया गया",
+  "mcpRevokeWaiting": "इस फ़ोन पर बंद कर दिया गया। सर्वर से संपर्क होते ही उसे बताया जाएगा।",
   "mcpRevoke": "रद्द करें",
   "mcpAccessLog": "एक्सेस लॉग",
   "mcpAccessLogEmpty": "अभी कोई एक्सेस नहीं।",
@@ -7042,6 +7063,10 @@
   "stripNoteNotUnderstood": "समझ नहीं आया; इससे कुछ नहीं सहेजा गया।",
   "stripKindExpense": "खर्च",
   "stripKindMeasure": "माप",
+  "stripKindPerson": "व्यक्ति",
+  "stripFieldPersonName": "नाम",
+  "stripFieldPersonCard": "कौन-सा व्यक्ति?",
+  "stripPersonNew": "एक नया व्यक्ति",
   "stripFieldAmount": "राशि",
   "stripFieldDay": "दिन",
   "stripFieldTime": "समय",
@@ -7797,9 +7822,45 @@
   "syncKeysStartAgain": "फिर से शुरू करें",
   "syncKeysNotSameNext": "नए फ़ोन पर “फिर से शुरू करें” पर टैप करें, फिर यहाँ उसे एक बार और चुनें।",
   "syncKeysChanged": "इस बीच आपका खाता या यह फ़ोन बदल गया। एक बार और कोशिश करने से पहले फिर से देखें।",
+  "searchClearTooltip": "खोज साफ़ करें",
+  "zReportPhotoRemove": "फ़ोटो हटाएँ",
   "healthReadNoneHere": "यह फ़ोन इनमें से कोई भी स्वास्थ्य प्रकार नहीं दे सकता।",
   "startSimpleIntro": "चैट में अपने दिन के बारे में बताकर शुरू करें। ऐप जितना इस्तेमाल करेंगे, यहाँ उतना ज़्यादा दिखेगा।",
   "startHiddenAreas": "{count, plural, one{{count} और क्षेत्र इस्तेमाल करने पर यहाँ दिखेगा} other{{count} और क्षेत्र इस्तेमाल करने पर यहाँ दिखेंगे}}",
   "startShowFormer": "पूरी शुरुआती स्क्रीन दिखाएँ",
-  "startShowSimple": "सरल शुरुआती स्क्रीन इस्तेमाल करें"
+  "startShowSimple": "सरल शुरुआती स्क्रीन इस्तेमाल करें",
+  "correctionValueGone": "एक रिकॉर्ड जो अब मौजूद नहीं है",
+  "ritualTitleMorning": "आपकी सुबह",
+  "ritualTitleEvening": "आपकी शाम",
+  "ritualCardStart": "कुछ छोटे सवाल, हर उस क्षेत्र के लिए एक जिसे आप इस्तेमाल करते हैं।",
+  "ritualCardContinue": "जहाँ छोड़ा था वहीं से जारी रखें।",
+  "ritualQuestionSleep": "नींद कैसी रही?",
+  "ritualQuestionIntention": "आज आपके लिए सबसे ज़रूरी क्या है?",
+  "ritualQuestionMood": "आज शाम आप कैसा महसूस कर रहे हैं?",
+  "ritualQuestionSpend": "कोई खर्च या भुगतान?",
+  "ritualQuestionLearn": "कुछ सीखा या कुछ सीखना चाहते हैं?",
+  "ritualQuestionDone": "आज क्या पूरा हुआ?",
+  "ritualQuestionVehicle": "वाहन के बारे में कुछ, जैसे ईंधन या सर्विस?",
+  "ritualQuestionOpen": "कुछ नोट करना है?",
+  "ritualStep": "सवाल {current} / {total}",
+  "ritualAnswerHint": "आपका जवाब",
+  "ritualSend": "भेजें",
+  "ritualSkip": "छोड़ें",
+  "ritualNotToday": "आज नहीं",
+  "ritualDoneMorning": "आज सुबह के लिए इतना ही।",
+  "ritualDoneEvening": "आज शाम के लिए इतना ही।",
+  "ritualNothingTaken": "यहाँ सहेजने लायक कुछ नहीं है। आप कभी भी चैट में बता सकते हैं।",
+  "ritualSettled": "अभी पूछने के लिए और कुछ नहीं है।",
+  "ritualSkipped": "ठीक है। अगली बार मिलते हैं।",
+  "ritualIsOff": "सुबह और शाम के सवाल बंद हैं।",
+  "ritualEnded": "यह रस्म कुछ समय पहले खोली गई थी, इसलिए अब यह जवाब नहीं लेती।",
+  "ritualOtherAccount": "अभी दूसरा खाता खुला है, इसलिए यहाँ कुछ सहेजा नहीं जाता।",
+  "ritualDayNote": "ये जवाब {day} में जाते हैं।",
+  "ritualTurnOff": "बंद करें",
+  "ritualTurnOn": "चालू करें",
+  "ritualOffSaid": "सुबह और शाम के सवाल बंद हैं। आप इन्हें सेटिंग्स में फिर चालू कर सकते हैं।",
+  "ritualChoiceNotKept": "यह विकल्प सहेजा नहीं जा सका। कृपया फिर कोशिश करें।",
+  "ritualBackToToday": "आज पर वापस जाएँ",
+  "ritualSettingsTitle": "सुबह और शाम के सवाल",
+  "ritualSettingsSub": "सुबह और शाम आज में कुछ छोटे सवाल। छोड़ना हमेशा ठीक है।"
 }

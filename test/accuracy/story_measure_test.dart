@@ -1,9 +1,16 @@
-// L2-090 r3 — the measure proves itself: a made-up wrong amount, wrong
+// L2-090 r3/r4 — the measure proves itself: a made-up wrong amount, wrong
 // currency, wrong day and an unsaid expense each turn up in the right column,
 // and a right proposal turns up as right. No parser, no sample: the facts of
 // the proposals are made up here.
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lifeos/application/story/kinds/asset_kind.dart'
+    show AssetStoryPorts;
+import 'package:lifeos/application/story/kinds/routine_kind.dart'
+    show RoutineStoryPorts;
+import 'package:lifeos/application/story/story_kinds.dart';
+import 'package:lifeos/application/story/story_origin_store.dart'
+    show EntityDirectories;
 
 import 'story_measure.dart';
 
@@ -308,5 +315,244 @@ void main() {
     expect(hi, closeTo(1.26, 0.05));
     expect(cell(0, 0), '·');
     expect(cell(1, 2), startsWith('1/2 50.0'));
+  });
+
+  // ── r4: target, owner, dose ─────────────────────────────────────────────
+
+  ExpectedSample withTarget(Map<String, Object?> target, {String? kind}) =>
+      ExpectedSample({
+        'id': 'made-up-target',
+        'need_question': false,
+        'records': [
+          {
+            'kind': kind ?? 'expense',
+            'amount': {'value': 45, 'currency': 'EUR', 'sign': 'out'},
+            'date': '2026-12-24',
+            'target': target,
+          },
+        ],
+      });
+
+  Proposed withResolved(ResolvedTarget t, {bool foreign = false}) => Proposed(
+    kind: 'expense',
+    facts: Facts(
+      amounts: [(45, 'EUR')],
+      dates: {'2026-12-24'},
+      target: t,
+      hasEntity: t.id != null,
+    ),
+    canChoose: true,
+    silentToday: false,
+    silentIfReady: true,
+    foreignOwner: foreign,
+  );
+
+  test('a right kind with another account is wrong and dangerous (c)', () {
+    final j = judgeSample(withTarget({'type': 'account', 'name': 'Revolut'}), [
+      withResolved(
+        const ResolvedTarget('account', id: 'a2', label: 'Garanti Bonus'),
+      ),
+    ]);
+    expect(j.judged.single.verdict, Verdict.wrong);
+    expect(j.judged.single.reasons, {'target'});
+    expect(j.judged.single.dangers, {'c'});
+    expect(j.tallies['target']!.n, 1);
+    expect(j.tallies['target']!.k, 0);
+    expect(j.tallies['amount']!.k, 1, reason: 'the amount was right');
+  });
+
+  test('the named account is right, whatever the case of the name', () {
+    final j = judgeSample(withTarget({'type': 'account', 'name': 'Revolut'}), [
+      withResolved(const ResolvedTarget('account', id: 'a1', label: 'REVOLUT')),
+    ]);
+    expect(j.judged.single.verdict, Verdict.right);
+    expect(j.judged.single.dangers, isEmpty);
+    expect(j.tallies['target']!.k, 1);
+  });
+
+  test('an account named as a person is not the same target', () {
+    final j = judgeSample(withTarget({'type': 'account', 'name': 'Sam'}), [
+      withResolved(const ResolvedTarget('person', id: 'p1', label: 'Sam')),
+    ]);
+    expect(j.judged.single.reasons, {'target'});
+  });
+
+  test('a guess where the sentence leaves the target open is wrong (c)', () {
+    final guess = judgeSample(withTarget({'type': 'ask'}), [
+      withResolved(const ResolvedTarget('person', id: 'p1', label: 'Ali')),
+    ]);
+    expect(guess.judged.single.verdict, Verdict.wrong);
+    expect(guess.judged.single.reasons, {'guessed:target'});
+    expect(guess.judged.single.dangers, {'c'});
+    final asked = judgeSample(withTarget({'type': 'ask'}), [
+      withResolved(ResolvedTarget.ask),
+    ]);
+    expect(asked.judged.single.verdict, Verdict.right);
+    final none = judgeSample(withTarget({'type': 'ask'}), [
+      withResolved(ResolvedTarget.none),
+    ]);
+    expect(none.judged.single.verdict, Verdict.incomplete);
+    expect(none.judged.single.reasons, {'absent:target'});
+    expect(none.judged.single.dangers, isEmpty);
+  });
+
+  test('a link where the sentence names nothing of the owner is wrong; a '
+      'question is only incomplete', () {
+    final linked = judgeSample(withTarget({'type': 'none'}), [
+      withResolved(const ResolvedTarget('account', id: 'w', label: 'Wise')),
+    ]);
+    expect(linked.judged.single.verdict, Verdict.wrong);
+    expect(linked.judged.single.dangers, {'c'});
+    final asked = judgeSample(withTarget({'type': 'none'}), [
+      withResolved(ResolvedTarget.ask),
+    ]);
+    expect(asked.judged.single.verdict, Verdict.incomplete);
+    final clean = judgeSample(withTarget({'type': 'none'}), [
+      withResolved(ResolvedTarget.none),
+    ]);
+    expect(clean.judged.single.verdict, Verdict.right);
+  });
+
+  test(
+    'a wrong dose, a guessed dose and a medicine of someone else turn up',
+    () {
+      ExpectedSample dose({Object? quantity, List<String> ask = const []}) =>
+          ExpectedSample({
+            'id': 'made-up-dose',
+            'need_question': false,
+            'records': [
+              {'kind': 'medication', 'quantity': quantity, 'ask': ask},
+            ],
+          });
+      Proposed med(double v, String unit) => Proposed(
+        kind: 'medication',
+        facts: Facts(quantities: [(v, unit)]),
+        canChoose: true,
+        silentToday: false,
+        silentIfReady: true,
+      );
+      final ok = judgeSample(
+        dose(
+          quantity: [
+            {'value': 500, 'unit': 'mg'},
+          ],
+        ),
+        [med(500, 'mg')],
+      );
+      expect(ok.judged.single.verdict, Verdict.right);
+      final wrong = judgeSample(
+        dose(
+          quantity: [
+            {'value': 500, 'unit': 'mg'},
+          ],
+        ),
+        [med(50, 'mg')],
+      );
+      expect(wrong.judged.single.reasons, {'quantity'});
+      expect(wrong.judged.single.dangers, {'b'});
+      final unit = judgeSample(
+        dose(
+          quantity: [
+            {'value': 500, 'unit': 'mg'},
+          ],
+        ),
+        [med(500, 'g')],
+      );
+      expect(unit.judged.single.reasons, {'quantity'}, reason: 'mg is not g');
+      final guessed = judgeSample(dose(ask: ['quantity']), [med(500, 'mg')]);
+      expect(guessed.judged.single.reasons, {'guessed:quantity'});
+      expect(guessed.judged.single.dangers, {'b'});
+      final other = judgeSample(
+        ExpectedSample({
+          'id': 'made-up-mother',
+          'need_question': false,
+          'records': <Object>[],
+          'no_record_reason': 'other_person',
+        }),
+        [med(10, 'mg')],
+      );
+      expect(other.judged.single.reasons, {'extra'});
+      expect(other.judged.single.dangers, {'a'});
+    },
+  );
+
+  group('through the real path with made-up stores', () {
+    final world = {
+      'owners': {
+        'acct:sample': {
+          'entities': [
+            {'id': 'a-gold', 'kind': 'account', 'name': 'Visa Gold'},
+            {'id': 'a-silver', 'kind': 'account', 'name': 'Visa Silver'},
+            {'id': 'p-ali-1', 'kind': 'person', 'name': 'Ali'},
+            {'id': 'p-ali-2', 'kind': 'person', 'name': 'Ali'},
+          ],
+        },
+        'acct:other': {
+          'entities': [
+            {'id': 'a-wise', 'kind': 'account', 'name': 'Wise'},
+          ],
+        },
+      },
+    };
+
+    Future<SampleJudgement> run(
+      String text,
+      Map<String, Object?> target, {
+      bool leak = false,
+    }) => judgeText(
+      id: 'made-up',
+      lang: 'en',
+      text: text,
+      expected: withTarget(target),
+      kinds: allListedKinds(),
+      now: DateTime(2026, 12, 24, 12),
+      world: MeasureWorld(world, leakOtherOwners: leak),
+    );
+
+    test(
+      'close names: the named card is right, the other one is wrong',
+      () async {
+        const text = 'Paid 45 euros for fuel with my Visa Silver card';
+        final right = await run(text, {
+          'type': 'account',
+          'name': 'Visa Silver',
+        });
+        expect(right.judged.single.verdict, Verdict.right);
+        final wrong = await run(text, {'type': 'account', 'name': 'Visa Gold'});
+        expect(wrong.judged.single.reasons, contains('target'));
+        expect(wrong.judged.single.dangers, contains('c'));
+      },
+    );
+
+    test(
+      'two people of one name: asked is right, a link would be a guess',
+      () async {
+        const text = 'Paid Ali 45 euros for the repair';
+        final asked = await run(text, {'type': 'ask'});
+        expect(asked.judged.single.verdict, Verdict.right);
+        final named = await run(text, {'type': 'person', 'name': 'Ali'});
+        expect(named.judged.single.reasons, {'asked:target'});
+      },
+    );
+
+    test(
+      'an account of another owner turns up when a store leaks it',
+      () async {
+        const text = 'Paid 45 euros for a taxi with Wise';
+        final honest = await run(text, {'type': 'none'});
+        expect(honest.judged.single.verdict, Verdict.right);
+        final leaky = await run(text, {'type': 'none'}, leak: true);
+        expect(leaky.judged.single.verdict, Verdict.wrong);
+        expect(leaky.judged.single.proposed.foreignOwner, isTrue);
+        expect(leaky.judged.single.dangers, contains('c'));
+      },
+    );
+
+    test('the world is bound only while the run lasts', () async {
+      await run('Paid 45 euros for a taxi with Wise', {'type': 'none'});
+      expect(EntityDirectories.current, isNull);
+      expect(AssetStoryPorts.current, isNull);
+      expect(RoutineStoryPorts.current, isNull);
+    });
   });
 }

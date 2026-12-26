@@ -29,7 +29,7 @@
       }
     }
   },
-  "todaySleepComputationExplanation": "UYKU ÖLÇÜMLERİ — NASIL HESAPLANIYOR\n\n1) Yatakta Geçen Süre (TIB)\n   = Kalkış saati − Yatış saati\n   = {wakeTime} − {bedTime}\n   = {tibMinutes} dk  ({tibHours}sa)\n\n2) Toplam Uyku Süresi (TST)\n   = TIB − SOL − WASO\n   = {tibMinutes} − {solMinutes} − {wasoMinutes}\n   = {tstMinutes} dk  ({tstHours}sa)\n\n3) Uyku Verimliliği (SE%)\n   = (TST / TIB) × 100\n   = ({tstMinutes} / {tibMinutes}) × 100\n   = {efficiencyPercent}%\n\nTanımlar\n  SOL  = Uykuya dalma gecikmesi (uykuya dalmak için geçen süre)\n  WASO = Uyku başladıktan sonraki uyanıklık (gece boyunca uyanık kalınan süre)\n\nRef: Buysse et al. PSQI 1989; AASM Standards\n",
+  "todaySleepComputationExplanation": "UYKU ÖLÇÜMLERİ — NASIL HESAPLANIYOR\n\n1) Yatakta Geçen Süre (TIB)\n   = Kalkış saati − Yatış saati\n   = {wakeTime} − {bedTime}\n   = {tibMinutes} dk  ({tibHours}sa)\n\n2) Toplam Uyku Süresi (TST)\n   = TIB − SOL − WASO\n   = {tibMinutes} − {solMinutes} − {wasoMinutes}\n   = {tstMinutes} dk  ({tstHours}sa)\n\n3) Uyku Verimliliği (SE%)\n   = (TST / TIB) × 100\n   = ({tstMinutes} / {tibMinutes}) × 100\n   = %{efficiencyPercent}\n\nTanımlar\n  SOL  = Uykuya dalma gecikmesi (uykuya dalmak için geçen süre)\n  WASO = Uyku başladıktan sonraki uyanıklık (gece boyunca uyanık kalınan süre)\n\nRef: Buysse et al. PSQI 1989; AASM Standards\n",
   "@todaySleepComputationExplanation": {
     "placeholders": {
       "wakeTime": {
@@ -767,7 +767,7 @@
   "educationHubPomodoroVariantsTitle": "Pomodoro varyantları",
   "educationHubPomodoroVariantsSub": "Klasik 25/5, 52/17, 90 dk · 5 farklı",
   "educationHubStudyTechniquesTitle": "Çalışma teknikleri",
-  "educationHubStudyTechniquesSub": "Spaced rep, Active recall, Feynman",
+  "educationHubStudyTechniquesSub": "Aralıklı tekrar, Aktif hatırlama, Feynman",
   "educationSectionAdvancedTools": "GELİŞMİŞ ARAÇLAR",
   "educationHubWeeklyPlanningTitle": "Haftalık planlama",
   "educationHubWeeklyPlanningSub": "Derslere göre haftalık çalışma hedefleri",
@@ -879,7 +879,7 @@
   "saglikStringsCardioEmpty": "Bugün için kardiyo planı yok.",
   "saglikStringsStretchEmpty": "Bugün için esneme planı yok.",
   "saglikStringsDone": "Tamam",
-  "educationTaskDetailHistoryProgress": "{percent}% · {minutes} dk çalışıldı",
+  "educationTaskDetailHistoryProgress": "%{percent} · {minutes} dk çalışıldı",
   "@educationTaskDetailHistoryProgress": {
     "placeholders": {
       "percent": {},
@@ -921,7 +921,7 @@
   "educationTrackerDetailForecast": "UZUN VADELİ TAHMİN",
   "educationTrackerDetailForecastLocked": "Mevcut tempoda (ort. 140dk/hafta), yıllık hedefinin ~%78'ine ulaşacaksın.",
   "educationTrackerDetailAdaptiveSuggestion": "Uyarlanabilir hedef önerisi",
-  "educationTrackerDetailCrushingGoal": "Haftalık hedefini eziyorsun ({percent}%)! Hedefi %10 artıralım mı?",
+  "educationTrackerDetailCrushingGoal": "Haftalık hedefini eziyorsun (%{percent})! Hedefi %10 artıralım mı?",
   "@educationTrackerDetailCrushingGoal": {
     "placeholders": {
       "percent": {}
@@ -954,7 +954,7 @@
   "educationAnalyticsSubtitle": "30 günün haritası.",
   "educationAnalyticsKpiTotalHours": "Toplam saat",
   "educationAnalyticsKpiActiveDays": "Çalışılan gün",
-  "educationAnalyticsKpiStreak": "Streak",
+  "educationAnalyticsKpiStreak": "Seri",
   "educationAnalyticsKpiFocusPercent": "Odak %",
   "educationAnalyticsDailyHours": "SON 30 GÜN · GÜNLÜK SAAT",
   "educationAnalyticsLegendLow": "az",
@@ -1097,7 +1097,7 @@
   "financeRulesContainsLabel": "İÇERİYORSA",
   "financeRulesValueHint": "starbucks, kahve dünyası",
   "financeRulesAssignCategoryLabel": "KATEGORİ ATA",
-  "financeRulesCategoryHint": "cafes",
+  "financeRulesCategoryHint": "kafeler",
   "financeRulesApplyNote": "\"Bundan sonra bu kurala uyan işlemler, sen eklerken otomatik kategorilenir. Mevcut işlemler hâlihazırdaki kategorilerinde kalır.\"",
   "financeRulesCancelButton": "Vazgeç",
   "financeRulesSaveButton": "Kuralı kaydet",
@@ -1290,7 +1290,7 @@
   "healthWellnessScoreTitle": "Wellness Skoru",
   "healthDailyReadinessSubtitle": "Günlük hazır olma durumu",
   "healthTotalWellness": "Toplam Wellness",
-  "healthLowConfidenceWarning": "Düşük güven ({percent}%). Bazı veriler eksik (Uyku, HRV veya Aktivite).",
+  "healthLowConfidenceWarning": "Düşük güven (%{percent}). Bazı veriler eksik (Uyku, HRV veya Aktivite).",
   "@healthLowConfidenceWarning": {
     "placeholders": {
       "percent": {}
@@ -1362,7 +1362,7 @@
   "healthNoMedsToday": "Bugün için ilaç planlı değil.",
   "healthInteractionWarning": "Etkileşim uyarısı",
   "healthInteractionWarningBody": "Magnezyum ve antibiyotikler 2 saat içinde alınırsa etkileşim olası.",
-  "healthSupplementStackHeader": "SUPPLEMENT STACK",
+  "healthSupplementStackHeader": "TAKVİYE SETİ",
   "healthVitalsTopBarLabel": "Sağlık · Vitals",
   "healthVitalSignalsTitle": "Yaşamsal sinyaller.",
   "healthBloodworkTopBarLabel": "Sağlık · Biyoloji · Kan tahlili",
@@ -1371,7 +1371,7 @@
   "healthDownloadPdf": "PDF olarak indir",
   "healthShareWithDoctor": "Doktora paylaş",
   "healthBloodworkFooterHelp": "Panel PDF'lerini sürükle bırak ya da fotoğraf çek — AI marker'ları otomatik çıkarır. Referans aralıkları laboratuvara göre normalize edilir.",
-  "healthMarkerLabel": "Marker",
+  "healthMarkerLabel": "Belirteç",
   "healthNoteOptionalHint": "Not (opsiyonel)",
   "healthMarkerSavedSnack": "{marker} kaydedildi",
   "@healthMarkerSavedSnack": {
@@ -2277,7 +2277,7 @@
   "settingsRowIdentitySub": "Biyometriler, hedefler, uyku aralığı",
   "settingsRowArchivedCategoriesTitle": "Arşivlenen kategoriler",
   "settingsRowArchivedCategoriesSub": "Arşivlediklerini gör ve geri getir",
-  "settingsRowMentorPersonaTitle": "Mentor Persona",
+  "settingsRowMentorPersonaTitle": "Mentor kişiliği",
   "settingsRowMentorPersonaSub": "AI koçluk tonunu seç",
   "settingsRowAiMemoryTitle": "AI Hafıza",
   "settingsRowAiMemorySub": "AI'ın senin hakkında hatırladığı gerçekler",
@@ -2504,7 +2504,7 @@
   "memoryChatForget": "Unut",
   "memoryChatChange": "Değiştir",
   "settingsMentorSaveButton": "Bir stil seç",
-  "settingsMentorSectionLabel": "MENTOR PERSONA",
+  "settingsMentorSectionLabel": "MENTOR KİŞİLİĞİ",
   "settingsMentorIntroQuote": "Bir ton seç. Aşağıdaki örnekler her üslubu gösterir.",
   "settingsMentorPersonaCalmName": "Sakin Koç",
   "settingsMentorPersonaToughName": "Sert Koç",
@@ -2815,7 +2815,7 @@
       "age": {}
     }
   },
-  "lifeFreedomYearsSwr": "{years} yıl sonra · 4% güvenli çekim oranı",
+  "lifeFreedomYearsSwr": "{years} yıl sonra · %4 güvenli çekim oranı",
   "@lifeFreedomYearsSwr": {
     "placeholders": {
       "years": {}
@@ -5111,14 +5111,11 @@
   "healthInsightLoadSpikeStep2": "Olağandışı yorgunluk veya eklem rahatsızlığı için kendinizi izleyin",
   "healthInsightLoadSpikeStep3": "Antrenman yükünü haftada %10-15 oranında kademeli artırın",
   "healthInsightStressHighTitle": "Yüksek Stres Tespit Edildi",
-  "healthInsightStressHighReason": "Stres puanınız {score}/100. {detail}",
+  "healthInsightStressHighReason": "Stres puanınız {score}/100.",
   "@healthInsightStressHighReason": {
     "placeholders": {
       "score": {
         "type": "int"
-      },
-      "detail": {
-        "type": "String"
       }
     }
   },
@@ -5138,10 +5135,36 @@
   "healthInsightNutritionStep2": "Önümüzdeki 2-3 gün için öğünlerinizi önceden planlayın",
   "healthInsightNutritionStep3": "Takip zorsa önce protein alımına odaklanın",
   "healthInsightCardioTitle": "Kardiyometabolik Metrikler",
-  "healthInsightCardioReason": "Bazı kardiyometabolik göstergeler normal aralığın dışında. {detail}",
-  "@healthInsightCardioReason": {
+  "healthInsightCardioReason": "Bazı kardiyometabolik göstergeler normal aralığın dışında.",
+  "healthInsightCardioReasonBloodPressure": "Ortalama tansiyonunuz {systolic}/{diastolic} mmHg; normal aralığın dışında.",
+  "@healthInsightCardioReasonBloodPressure": {
     "placeholders": {
-      "detail": {
+      "systolic": {
+        "type": "String"
+      },
+      "diastolic": {
+        "type": "String"
+      }
+    }
+  },
+  "healthInsightCardioReasonHba1c": "HbA1c değeriniz {value}; normal aralığın dışında.",
+  "@healthInsightCardioReasonHba1c": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "healthInsightCardioReasonBoth": "Ortalama tansiyonunuz {systolic}/{diastolic} mmHg ve HbA1c değeriniz {hba1c}; ikisi de normal aralığın dışında.",
+  "@healthInsightCardioReasonBoth": {
+    "placeholders": {
+      "systolic": {
+        "type": "String"
+      },
+      "diastolic": {
+        "type": "String"
+      },
+      "hba1c": {
         "type": "String"
       }
     }
@@ -5208,14 +5231,11 @@
   "healthInsightScreeningOverdueStep1": "Sağlık Zaman Tüneli'nde tarama programınızı gözden geçirin",
   "healthInsightScreeningOverdueStep2": "Zamanı geçmiş kontrolleri sağlık uzmanınızla planlayın",
   "healthInsightScreeningOverdueDisclaimer": "Genel farkındalık hatırlatıcıları. Gerçek tarama programınızı sağlık uzmanınız belirler.",
-  "healthInsightDimensionScoreReason": "Puan: {score}/100. {detail}",
+  "healthInsightDimensionScoreReason": "Puan: {score}/100.",
   "@healthInsightDimensionScoreReason": {
     "placeholders": {
       "score": {
         "type": "int"
-      },
-      "detail": {
-        "type": "String"
       }
     }
   },
@@ -5338,7 +5358,7 @@
   "meditationLevelIntermediate": "Orta",
   "meditationLevelAdvanced": "İleri",
   "meditationProg1Title": "7 Günlük Mindfulness",
-  "meditationProg1Style": "Mindfulness",
+  "meditationProg1Style": "Farkındalık",
   "meditationProg1Duration": "7 gün × 10 dk",
   "meditationProg1Desc": "Nefese dönüş, vücut taraması, anı fark etme.",
   "meditationProg1S1": "Gün 1 — Sadece nefes (10 dk)",
@@ -5349,7 +5369,7 @@
   "meditationProg1S6": "Gün 6 — Açık farkındalık (15 dk)",
   "meditationProg1S7": "Gün 7 — Şükran + niyet (12 dk)",
   "meditationProg2Title": "Metta (Sevgi-Şefkat)",
-  "meditationProg2Style": "Loving-Kindness",
+  "meditationProg2Style": "Sevgi-Şefkat",
   "meditationProg2Duration": "14 gün × 12 dk",
   "meditationProg2Desc": "Önce kendine, sonra yakınlarına, sonra herkese şefkat gönderme.",
   "meditationProg2S1": "Hafta 1 — Kendine sevgi",
@@ -5369,15 +5389,15 @@
   "meditationProg4S2": "Yoga Nidra rotation (20 dk)",
   "meditationProg4S3": "Sayma + nefes (15 dk)",
   "meditationProg5Title": "Odak Geliştirme",
-  "meditationProg5Style": "Concentration",
+  "meditationProg5Style": "Konsantrasyon",
   "meditationProg5Duration": "30 gün × 12 dk",
   "meditationProg5Desc": "Tek noktaya yöneliş, dikkatin sürekliliği.",
   "meditationProg5S1": "Hafta 1 — Mum aleve bakma",
   "meditationProg5S2": "Hafta 2 — Mantra tekrarı",
   "meditationProg5S3": "Hafta 3 — Sayma (1-10)",
   "meditationProg5S4": "Hafta 4 — Açık dikkat",
-  "meditationProg6Title": "Vipassana (Insight)",
-  "meditationProg6Style": "Insight",
+  "meditationProg6Title": "Vipassana (İçgörü)",
+  "meditationProg6Style": "İçgörü",
   "meditationProg6Duration": "60 gün × 30 dk",
   "meditationProg6Desc": "Düşünce ve duyguların geçici doğasını gözlemleme.",
   "meditationProg6S1": "Ay 1 — Anapana (nefes farkındalığı)",
@@ -5930,6 +5950,7 @@
   "mcpConnections": "Bağlantıların",
   "mcpExpires": "Bitiş: {date}",
   "mcpRevoked": "İptal edildi",
+  "mcpRevokeWaiting": "Bu telefonda bitti. Sunucuya ulaşılır ulaşılmaz ona da bildirilecek.",
   "mcpRevoke": "İptal et",
   "mcpAccessLog": "Erişim günlüğü",
   "mcpAccessLogEmpty": "Henüz erişim yok.",
@@ -6910,6 +6931,10 @@
   "stripNoteNotUnderstood": "Anlaşılmadı; bundan hiçbir şey kaydedilmedi.",
   "stripKindExpense": "Harcama",
   "stripKindMeasure": "Ölçüm",
+  "stripKindPerson": "Kişi",
+  "stripFieldPersonName": "Ad",
+  "stripFieldPersonCard": "Hangi kişi?",
+  "stripPersonNew": "Yeni bir kişi",
   "stripFieldAmount": "Tutar",
   "stripFieldDay": "Gün",
   "stripFieldTime": "Saat",
@@ -7665,9 +7690,45 @@
   "syncKeysStartAgain": "Yeniden başla",
   "syncKeysNotSameNext": "Yeni telefonda “Yeniden başla”ya dokunun, sonra onu burada bir kez daha seçin.",
   "syncKeysChanged": "Bu arada hesabınız ya da bu telefon değişti. Bir kez daha denemeden önce yeniden bakın.",
+  "searchClearTooltip": "Aramayı temizle",
+  "zReportPhotoRemove": "Fotoğrafı kaldır",
   "healthReadNoneHere": "Bu telefon bu sağlık türlerinin hiçbirini veremiyor.",
   "startSimpleIntro": "Gününü sohbette anlatarak başla. Uygulamayı kullandıkça burada daha fazlası görünür.",
   "startHiddenAreas": "{count, plural, one{{count} alan daha, kullandığında burada görünür} other{{count} alan daha, kullandığında burada görünür}}",
   "startShowFormer": "Tam başlangıç ekranını göster",
-  "startShowSimple": "Daha sade başlangıç ekranını kullan"
+  "startShowSimple": "Daha sade başlangıç ekranını kullan",
+  "correctionValueGone": "artık olmayan bir kayıt",
+  "ritualTitleMorning": "Sabahın",
+  "ritualTitleEvening": "Akşamın",
+  "ritualCardStart": "Kullandığın her alan için kısa bir soru.",
+  "ritualCardContinue": "Kaldığın yerden devam et.",
+  "ritualQuestionSleep": "Nasıl uyudun?",
+  "ritualQuestionIntention": "Bugün senin için en önemli şey ne?",
+  "ritualQuestionMood": "Bu akşam kendini nasıl hissediyorsun?",
+  "ritualQuestionSpend": "Bir harcama ya da ödeme oldu mu?",
+  "ritualQuestionLearn": "Öğrendiğin ya da öğrenmek istediğin bir şey var mı?",
+  "ritualQuestionDone": "Bugün neleri bitirdin?",
+  "ritualQuestionVehicle": "Aracınla ilgili bir şey var mı, yakıt ya da bakım gibi?",
+  "ritualQuestionOpen": "Not etmek istediğin bir şey var mı?",
+  "ritualStep": "Soru {current} / {total}",
+  "ritualAnswerHint": "Cevabın",
+  "ritualSend": "Gönder",
+  "ritualSkip": "Geç",
+  "ritualNotToday": "Bugün değil",
+  "ritualDoneMorning": "Bu sabahlık bu kadar.",
+  "ritualDoneEvening": "Bu akşamlık bu kadar.",
+  "ritualNothingTaken": "Burada kaydedilecek bir şey yok. İstediğin zaman sohbette anlatabilirsin.",
+  "ritualSettled": "Şimdilik sorulacak başka bir şey yok.",
+  "ritualSkipped": "Tamam. Bir dahaki sefere görüşürüz.",
+  "ritualIsOff": "Sabah ve akşam soruları kapalı.",
+  "ritualEnded": "Bu ritüel bir süre önce açıldı, artık cevap almıyor.",
+  "ritualOtherAccount": "Şu an başka bir hesap açık, burada hiçbir şey kaydedilmez.",
+  "ritualDayNote": "Bu cevaplar {day} gününe yazılır.",
+  "ritualTurnOff": "Kapat",
+  "ritualTurnOn": "Aç",
+  "ritualOffSaid": "Sabah ve akşam soruları kapandı. Ayarlar'dan yeniden açabilirsin.",
+  "ritualChoiceNotKept": "Bu seçim kaydedilemedi. Lütfen yeniden dene.",
+  "ritualBackToToday": "Bugün'e dön",
+  "ritualSettingsTitle": "Sabah ve akşam soruları",
+  "ritualSettingsSub": "Sabah ve akşam Bugün'de birkaç kısa soru. Geçmek her zaman serbest."
 }

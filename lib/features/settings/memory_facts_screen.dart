@@ -23,6 +23,7 @@ import 'package:lifeos/shared/design/life_strings.dart';
 import 'package:lifeos/shared/design/life_strings_ben_a.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 import 'package:lifeos/shared/widgets/correction_learning_ui.dart';
+import 'package:lifeos/shared/design/life_format.dart';
 
 /// `/settings/ai-memory` — Gümüş Erik (tuval Ben3).
 ///
@@ -445,7 +446,7 @@ class _FactRow extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.only(top: 14, left: 8),
                 child: Text(
-                  '%${(fact.confidence * 100).round()}',
+                  lifePercent(fact.confidence * 100),
                   style: LifeType.numCaption(
                     context,
                   ).copyWith(color: p.inkSecondary),

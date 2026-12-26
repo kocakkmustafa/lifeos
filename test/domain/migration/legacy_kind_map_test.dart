@@ -140,10 +140,13 @@ List<RegExp> _prefsCalls(_Src f) => [
 /// that are not preferences, each with what it is. A new receiver there
 /// fails the test until it is a declared preference name or listed here.
 const Map<String, String> _notPrefsReceivers = {
+  'application/story/kinds/person_story_port.dart:_tails':
+      'a map of queue tails',
   'core/privacy/pending_withdrawal.dart:_events': 'a map of events',
   'core/services/memory_facts_service.dart:_unconfirmedDeletes': 'a map',
   'core/services/memory_category_preferences.dart:current': 'a set',
   'features/chat/chat_page.dart:_writes': 'a set of pending writes',
+  'features/chat/chat_page.dart:data': 'the fields of a chat action',
   'features/chat/chat_page.dart:_retriedNotes': 'a set of note ids',
   'features/chat/chat_page.dart:_writingNotes': 'a set of note ids',
   'features/brain/presentation/brain_insights_screen.dart:data': 'a map',

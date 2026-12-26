@@ -11511,8 +11511,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get healthInsightStressHighTitle => '检测到压力升高';
 
   @override
-  String healthInsightStressHighReason(int score, String detail) {
-    return '你的压力评分为 $score/100。$detail';
+  String healthInsightStressHighReason(int score) {
+    return '你的压力评分为 $score/100。';
   }
 
   @override
@@ -11545,8 +11545,28 @@ class AppLocalizationsZh extends AppLocalizations {
   String get healthInsightCardioTitle => '心血管代谢指标';
 
   @override
-  String healthInsightCardioReason(String detail) {
-    return '部分心血管代谢指标超出正常范围。$detail';
+  String get healthInsightCardioReason => '部分心血管代谢指标超出正常范围。';
+
+  @override
+  String healthInsightCardioReasonBloodPressure(
+    String systolic,
+    String diastolic,
+  ) {
+    return '你的平均血压（$systolic/$diastolic mmHg）超出正常范围。';
+  }
+
+  @override
+  String healthInsightCardioReasonHba1c(String value) {
+    return '你的 HbA1c（$value）超出正常范围。';
+  }
+
+  @override
+  String healthInsightCardioReasonBoth(
+    String systolic,
+    String diastolic,
+    String hba1c,
+  ) {
+    return '你的平均血压（$systolic/$diastolic mmHg）和 HbA1c（$hba1c）超出正常范围。';
   }
 
   @override
@@ -11655,8 +11675,8 @@ class AppLocalizationsZh extends AppLocalizations {
       '一般健康提醒。实际筛查安排由医疗服务提供者确定。';
 
   @override
-  String healthInsightDimensionScoreReason(int score, String detail) {
-    return '评分：$score/100。$detail';
+  String healthInsightDimensionScoreReason(int score) {
+    return '评分：$score/100。';
   }
 
   @override
@@ -13373,6 +13393,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get mcpRevoked => '已撤销';
+
+  @override
+  String get mcpRevokeWaiting => '已在此手机上结束。一旦能连接到服务器，就会通知服务器。';
 
   @override
   String get mcpRevoke => '撤销';
@@ -16338,6 +16361,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get stripKindMeasure => '测量';
 
   @override
+  String get stripKindPerson => '人物';
+
+  @override
+  String get stripFieldPersonName => '名字';
+
+  @override
+  String get stripFieldPersonCard => '是哪一位？';
+
+  @override
+  String get stripPersonNew => '一位新的人';
+
+  @override
   String get stripFieldAmount => '金额';
 
   @override
@@ -19107,6 +19142,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get syncKeysChanged => '在此期间，你的账户或这台手机发生了变化。请先重新查看，再试一次。';
 
   @override
+  String get searchClearTooltip => '清除搜索';
+
+  @override
+  String get zReportPhotoRemove => '移除照片';
+
+  @override
   String get healthReadNoneHere => '这部手机无法提供这些健康类型中的任何一种。';
 
   @override
@@ -19128,6 +19169,112 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get startShowSimple => '使用更简单的开始界面';
+
+  @override
+  String get correctionValueGone => '已不存在的记录';
+
+  @override
+  String get ritualTitleMorning => '你的早晨';
+
+  @override
+  String get ritualTitleEvening => '你的晚上';
+
+  @override
+  String get ritualCardStart => '几个简短的问题，你使用的每个领域一个。';
+
+  @override
+  String get ritualCardContinue => '从上次停下的地方继续。';
+
+  @override
+  String get ritualQuestionSleep => '睡得怎么样？';
+
+  @override
+  String get ritualQuestionIntention => '今天对你来说最重要的是什么？';
+
+  @override
+  String get ritualQuestionMood => '今晚感觉怎么样？';
+
+  @override
+  String get ritualQuestionSpend => '有花钱或付款吗？';
+
+  @override
+  String get ritualQuestionLearn => '有学到或想学的东西吗？';
+
+  @override
+  String get ritualQuestionDone => '今天完成了什么？';
+
+  @override
+  String get ritualQuestionVehicle => '关于你的车辆有什么吗，比如加油或保养？';
+
+  @override
+  String get ritualQuestionOpen => '有什么想记下来的吗？';
+
+  @override
+  String ritualStep(int current, int total) {
+    return '第 $current 题，共 $total 题';
+  }
+
+  @override
+  String get ritualAnswerHint => '你的回答';
+
+  @override
+  String get ritualSend => '发送';
+
+  @override
+  String get ritualSkip => '跳过';
+
+  @override
+  String get ritualNotToday => '今天不了';
+
+  @override
+  String get ritualDoneMorning => '今天早上就到这里。';
+
+  @override
+  String get ritualDoneEvening => '今天晚上就到这里。';
+
+  @override
+  String get ritualNothingTaken => '这里没有要保存的内容。你随时可以在聊天中说。';
+
+  @override
+  String get ritualSettled => '现在没有别的要问了。';
+
+  @override
+  String get ritualSkipped => '好的，下次见。';
+
+  @override
+  String get ritualIsOff => '早晚问题已关闭。';
+
+  @override
+  String get ritualEnded => '这次问答已开启一段时间，不再接收回答。';
+
+  @override
+  String get ritualOtherAccount => '现在登录的是另一个账户，因此这里不会保存任何内容。';
+
+  @override
+  String ritualDayNote(String day) {
+    return '这些回答会记到 $day。';
+  }
+
+  @override
+  String get ritualTurnOff => '关闭';
+
+  @override
+  String get ritualTurnOn => '开启';
+
+  @override
+  String get ritualOffSaid => '早晚问题已关闭。你可以在设置中重新开启。';
+
+  @override
+  String get ritualChoiceNotKept => '无法保存这个选择。请重试。';
+
+  @override
+  String get ritualBackToToday => '返回今天';
+
+  @override
+  String get ritualSettingsTitle => '早晚问题';
+
+  @override
+  String get ritualSettingsSub => '早上和晚上在今天页面上的几个简短问题。随时都可以跳过。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -30637,8 +30784,8 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get healthInsightStressHighTitle => '检测到压力升高';
 
   @override
-  String healthInsightStressHighReason(int score, String detail) {
-    return '你的压力评分为 $score/100。$detail';
+  String healthInsightStressHighReason(int score) {
+    return '你的压力评分为 $score/100。';
   }
 
   @override
@@ -30671,8 +30818,28 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get healthInsightCardioTitle => '心血管代谢指标';
 
   @override
-  String healthInsightCardioReason(String detail) {
-    return '部分心血管代谢指标超出正常范围。$detail';
+  String get healthInsightCardioReason => '部分心血管代谢指标超出正常范围。';
+
+  @override
+  String healthInsightCardioReasonBloodPressure(
+    String systolic,
+    String diastolic,
+  ) {
+    return '你的平均血压（$systolic/$diastolic mmHg）超出正常范围。';
+  }
+
+  @override
+  String healthInsightCardioReasonHba1c(String value) {
+    return '你的 HbA1c（$value）超出正常范围。';
+  }
+
+  @override
+  String healthInsightCardioReasonBoth(
+    String systolic,
+    String diastolic,
+    String hba1c,
+  ) {
+    return '你的平均血压（$systolic/$diastolic mmHg）和 HbA1c（$hba1c）超出正常范围。';
   }
 
   @override
@@ -30781,8 +30948,8 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
       '一般健康提醒。实际筛查安排由医疗服务提供者确定。';
 
   @override
-  String healthInsightDimensionScoreReason(int score, String detail) {
-    return '评分：$score/100。$detail';
+  String healthInsightDimensionScoreReason(int score) {
+    return '评分：$score/100。';
   }
 
   @override
@@ -32499,6 +32666,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get mcpRevoked => '已撤销';
+
+  @override
+  String get mcpRevokeWaiting => '已在此手机上结束。一旦能连接到服务器，就会通知服务器。';
 
   @override
   String get mcpRevoke => '撤销';
@@ -35464,6 +35634,18 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get stripKindMeasure => '测量';
 
   @override
+  String get stripKindPerson => '人物';
+
+  @override
+  String get stripFieldPersonName => '名字';
+
+  @override
+  String get stripFieldPersonCard => '是哪一位？';
+
+  @override
+  String get stripPersonNew => '一位新的人';
+
+  @override
   String get stripFieldAmount => '金额';
 
   @override
@@ -38233,6 +38415,12 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get syncKeysChanged => '在此期间，你的账户或这台手机发生了变化。请先重新查看，再试一次。';
 
   @override
+  String get searchClearTooltip => '清除搜索';
+
+  @override
+  String get zReportPhotoRemove => '移除照片';
+
+  @override
   String get healthReadNoneHere => '这部手机无法提供这些健康类型中的任何一种。';
 
   @override
@@ -38254,4 +38442,110 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get startShowSimple => '使用更简单的开始界面';
+
+  @override
+  String get correctionValueGone => '已不存在的记录';
+
+  @override
+  String get ritualTitleMorning => '你的早晨';
+
+  @override
+  String get ritualTitleEvening => '你的晚上';
+
+  @override
+  String get ritualCardStart => '几个简短的问题，你使用的每个领域一个。';
+
+  @override
+  String get ritualCardContinue => '从上次停下的地方继续。';
+
+  @override
+  String get ritualQuestionSleep => '睡得怎么样？';
+
+  @override
+  String get ritualQuestionIntention => '今天对你来说最重要的是什么？';
+
+  @override
+  String get ritualQuestionMood => '今晚感觉怎么样？';
+
+  @override
+  String get ritualQuestionSpend => '有花钱或付款吗？';
+
+  @override
+  String get ritualQuestionLearn => '有学到或想学的东西吗？';
+
+  @override
+  String get ritualQuestionDone => '今天完成了什么？';
+
+  @override
+  String get ritualQuestionVehicle => '关于你的车辆有什么吗，比如加油或保养？';
+
+  @override
+  String get ritualQuestionOpen => '有什么想记下来的吗？';
+
+  @override
+  String ritualStep(int current, int total) {
+    return '第 $current 题，共 $total 题';
+  }
+
+  @override
+  String get ritualAnswerHint => '你的回答';
+
+  @override
+  String get ritualSend => '发送';
+
+  @override
+  String get ritualSkip => '跳过';
+
+  @override
+  String get ritualNotToday => '今天不了';
+
+  @override
+  String get ritualDoneMorning => '今天早上就到这里。';
+
+  @override
+  String get ritualDoneEvening => '今天晚上就到这里。';
+
+  @override
+  String get ritualNothingTaken => '这里没有要保存的内容。你随时可以在聊天中说。';
+
+  @override
+  String get ritualSettled => '现在没有别的要问了。';
+
+  @override
+  String get ritualSkipped => '好的，下次见。';
+
+  @override
+  String get ritualIsOff => '早晚问题已关闭。';
+
+  @override
+  String get ritualEnded => '这次问答已开启一段时间，不再接收回答。';
+
+  @override
+  String get ritualOtherAccount => '现在登录的是另一个账户，因此这里不会保存任何内容。';
+
+  @override
+  String ritualDayNote(String day) {
+    return '这些回答会记到 $day。';
+  }
+
+  @override
+  String get ritualTurnOff => '关闭';
+
+  @override
+  String get ritualTurnOn => '开启';
+
+  @override
+  String get ritualOffSaid => '早晚问题已关闭。你可以在设置中重新开启。';
+
+  @override
+  String get ritualChoiceNotKept => '无法保存这个选择。请重试。';
+
+  @override
+  String get ritualBackToToday => '返回今天';
+
+  @override
+  String get ritualSettingsTitle => '早晚问题';
+
+  @override
+  String get ritualSettingsSub => '早上和晚上在今天页面上的几个简短问题。随时都可以跳过。';
 }

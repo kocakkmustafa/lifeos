@@ -1,0 +1,1777 @@
+{
+ "about": "L2-194: every value of an ARB file that is still the English value, with the group that says why. test/l10n/kept_english_list_test.dart turns red for a pair that is not listed.",
+ "groups": {
+  "brand_or_standard_name": {
+   "why": "brand, product, provider, method or standard name; written the same in every language",
+   "values": {
+    "+ pomodoro": [
+     "es",
+     "es_419",
+     "fr",
+     "id",
+     "it",
+     "pt",
+     "pt_BR",
+     "tr"
+    ],
+    "Anthropic, PBC (USA)": [
+     "de",
+     "it",
+     "pl"
+    ],
+    "Apple Health": [
+     "ar",
+     "de",
+     "es",
+     "es_419",
+     "fr",
+     "hi",
+     "id",
+     "it",
+     "ko",
+     "pl",
+     "pt",
+     "pt_BR",
+     "tr",
+     "zh",
+     "zh_Hans"
+    ],
+    "Apple Health / Watch / Fit": [
+     "ar",
+     "de",
+     "es",
+     "es_419",
+     "fr",
+     "hi",
+     "id",
+     "it",
+     "ko",
+     "pl",
+     "pt",
+     "pt_BR",
+     "tr",
+     "zh",
+     "zh_Hans"
+    ],
+    "BMR": [
+     "ar",
+     "de",
+     "hi",
+     "id",
+     "it",
+     "ja",
+     "ko",
+     "pl",
+     "tr",
+     "zh",
+     "zh_Hans"
+    ],
+    "BRAIN": [
+     "de",
+     "it",
+     "ja",
+     "pl",
+     "pt",
+     "pt_BR"
+    ],
+    "Brain": [
+     "de",
+     "it",
+     "ja",
+     "pl",
+     "pt",
+     "pt_BR"
+    ],
+    "COACH": [
+     "de",
+     "fr",
+     "it"
+    ],
+    "Coaching": [
+     "de",
+     "fr",
+     "it",
+     "pl"
+    ],
+    "DCA, 3-Fund, 60/40, All Weather, FIRE": [
+     "id",
+     "it",
+     "pt",
+     "pt_BR",
+     "tr"
+    ],
+    "DELETE": [
+     "ar",
+     "de",
+     "es",
+     "es_419",
+     "fr",
+     "hi",
+     "id",
+     "it",
+     "ja",
+     "ko",
+     "pl",
+     "pt",
+     "pt_BR",
+     "zh",
+     "zh_Hans"
+    ],
+    "Daylio": [
+     "ar",
+     "de",
+     "es",
+     "es_419",
+     "fr",
+     "hi",
+     "id",
+     "it",
+     "ja",
+     "ko",
+     "pl",
+     "pt",
+     "pt_BR",
+     "tr",
+     "zh",
+     "zh_Hans"
+    ],
+    "Diesel": [
+     "de",
+     "fr",
+     "id",
+     "it",
+     "pl",
+     "pt",
+     "pt_BR"
+    ],
+    "Drivvo": [
+     "ar",
+     "de",
+     "es",
+     "es_419",
+     "fr",
+     "hi",
+     "id",
+     "it",
+     "ja",
+     "ko",
+     "pl",
+     "pt",
+     "pt_BR",
+     "tr",
+     "zh",
+     "zh_Hans"
+    ],
+    "Fuelio": [
+     "ar",
+     "de",
+     "es",
+     "es_419",
+     "fr",
+     "hi",
+     "id",
+     "it",
+     "ja",
+     "ko",
+     "pl",
+     "pt",
+     "pt_BR",
+     "tr",
+     "zh",
+     "zh_Hans"
+    ],
+    "HIIT": [
+     "ar",
+     "de",
+     "es",
+     "es_419",
+     "fr",
+     "hi",
+     "id",
+     "it",
+     "ja",
+     "ko",
+     "pl",
+     "pt",
+     "pt_BR",
+     "tr",
+     "zh",
+     "zh_Hans"
+    ],
+    "HRV (RMSSD)": [
+     "ar",
+     "de",
+     "hi",
+     "id",
+     "it",
+     "pl",
+     "tr"
+    ],
+    "HRV RMSSD (ms)": [
+     "de",
+     "hi",
+     "id",
+     "it",
+     "pl",
+     "tr"
+    ],
+    "Health Connect": [
+     "ar",
+     "de",
+     "es",
+     "es_419",
+     "fr",
+     "hi",
+     "id",
+     "it",
+     "ja",
+     "ko",
+     "pl",
+     "pt",
+     "pt_BR",
+     "tr",
+     "zh",
+     "zh_Hans"
+    ],
+    "HealthKit / Health Connect": [
+     "ar",
+     "de",
+     "es",
+     "es_419",
+     "fr",
+     "hi",
+     "id",
+     "it",
+     "ko",
+     "pl",
+     "pt",
+     "pt_BR",
+     "tr",
+     "zh",
+     "zh_Hans"
+    ],
+    "LPG": [
+     "de",
+     "hi",
+     "id",
+     "ja",
+     "ko",
+     "pl",
+     "tr",
+     "zh",
+     "zh_Hans"
+    ],
+    "LifeOS · Mentor": [
+     "de",
+     "es",
+     "es_419",
+     "fr",
+     "id",
+     "pl",
+     "pt",
+     "pt_BR",
+     "tr"
+    ],
+    "Loop Habit Tracker": [
+     "ar",
+     "de",
+     "es",
+     "es_419",
+     "fr",
+     "hi",
+     "id",
+     "it",
+     "ja",
+     "ko",
+     "pl",
+     "pt",
+     "pt_BR",
+     "tr",
+     "zh",
+     "zh_Hans"
+    ],
+    "MENTOR": [
+     "de",
+     "es",
+     "es_419",
+     "fr",
+     "id",
+     "pl",
+     "pt",
+     "pt_BR"
+    ],
+    "NASA-TLX (0-100)": [
+     "es",
+     "es_419",
+     "hi",
+     "id",
+     "it",
+     "pt",
+     "pt_BR",
+     "tr"
+    ],
+    "Pomodoro": [
+     "de",
+     "es",
+     "es_419",
+     "fr",
+     "id",
+     "it",
+     "pl",
+     "pt",
+     "pt_BR",
+     "tr"
+    ],
+    "Pranayama": [
+     "de",
+     "es",
+     "es_419",
+     "fr",
+     "id",
+     "it",
+     "pt",
+     "pt_BR",
+     "tr"
+    ],
+    "Premium": [
+     "ar",
+     "de",
+     "es",
+     "es_419",
+     "fr",
+     "hi",
+     "id",
+     "it",
+     "ja",
+     "ko",
+     "pl",
+     "pt",
+     "pt_BR",
+     "tr",
+     "zh",
+     "zh_Hans"
+    ],
+    "Push / Pull / Legs": [
+     "pl",
+     "tr"
+    ],
+    "SpO2": [
+     "ar",
+     "de",
+     "es",
+     "es_419",
+     "fr",
+     "hi",
+     "id",
+     "it",
+     "ja",
+     "ko",
+     "pl",
+     "pt",
+     "pt_BR",
+     "tr",
+     "zh",
+     "zh_Hans"
+    ],
+    "TDEE": [
+     "ar",
+     "de",
+     "hi",
+     "id",
+     "it",
+     "ja",
+     "ko",
+     "pl",
+     "tr",
+     "zh",
+     "zh_Hans"
+    ],
+    "Wim Hof": [
+     "ar",
+     "de",
+     "es",
+     "es_419",
+     "fr",
+     "hi",
+     "id",
+     "it",
+     "pl",
+     "pt",
+     "pt_BR",
+     "tr",
+     "zh",
+     "zh_Hans"
+    ],
+    "Yoga Nidra": [
+     "de",
+     "es",
+     "es_419",
+     "fr",
+     "id",
+     "it",
+     "pt",
+     "pt_BR",
+     "tr"
+    ],
+    "name@example.com": [
+     "ar",
+     "de",
+     "hi",
+     "id",
+     "ja",
+     "ko",
+     "pl",
+     "zh",
+     "zh_Hans"
+    ],
+    "{label} · Premium": [
+     "ar",
+     "de",
+     "es",
+     "es_419",
+     "fr",
+     "hi",
+     "id",
+     "it",
+     "ja",
+     "ko",
+     "pl",
+     "pt",
+     "pt_BR",
+     "tr",
+     "zh",
+     "zh_Hans"
+    ]
+   }
+  },
+  "unit_or_symbol": {
+   "why": "unit, symbol or short measure that is written the same (kg, cm, kcal, min, h, d, ms, bpm)",
+   "values": {
+    "+ km": [
+     "de",
+     "es",
+     "es_419",
+     "fr",
+     "hi",
+     "id",
+     "it",
+     "ko",
+     "pl",
+     "pt",
+     "pt_BR",
+     "tr",
+     "zh",
+     "zh_Hans"
+    ],
+    "+250 ml": [
+     "de",
+     "es",
+     "es_419",
+     "fr",
+     "id",
+     "it",
+     "ja",
+     "pl",
+     "pt",
+     "pt_BR",
+     "tr"
+    ],
+    "+500 ml": [
+     "de",
+     "es",
+     "es_419",
+     "fr",
+     "id",
+     "it",
+     "ja",
+     "pl",
+     "pt",
+     "pt_BR",
+     "tr"
+    ],
+    "30d": [
+     "es",
+     "es_419",
+     "pt",
+     "pt_BR"
+    ],
+    "45-60 min": [
+     "es",
+     "es_419",
+     "it",
+     "pt",
+     "pt_BR"
+    ],
+    "7d": [
+     "es",
+     "es_419",
+     "pt",
+     "pt_BR"
+    ],
+    "90d": [
+     "es",
+     "es_419",
+     "pt",
+     "pt_BR"
+    ],
+    "S": [
+     "de",
+     "es",
+     "es_419",
+     "fr",
+     "id",
+     "it",
+     "pt",
+     "pt_BR"
+    ],
+    "bpm": [
+     "de",
+     "fr",
+     "hi",
+     "id",
+     "it",
+     "ja",
+     "ko",
+     "pl",
+     "pt",
+     "pt_BR",
+     "tr"
+    ],
+    "cm": [
+     "de",
+     "es",
+     "es_419",
+     "fr",
+     "hi",
+     "id",
+     "it",
+     "ja",
+     "ko",
+     "pl",
+     "pt",
+     "pt_BR",
+     "tr",
+     "zh",
+     "zh_Hans"
+    ],
+    "ft": [
+     "de",
+     "fr",
+     "hi",
+     "id",
+     "it",
+     "ja",
+     "ko",
+     "pl",
+     "pt",
+     "pt_BR",
+     "tr",
+     "zh",
+     "zh_Hans"
+    ],
+    "h": [
+     "de",
+     "es",
+     "es_419",
+     "fr",
+     "it",
+     "pt",
+     "pt_BR"
+    ],
+    "kcal": [
+     "de",
+     "es",
+     "es_419",
+     "fr",
+     "hi",
+     "it",
+     "ja",
+     "ko",
+     "pl",
+     "pt",
+     "pt_BR",
+     "tr",
+     "zh",
+     "zh_Hans"
+    ],
+    "kg": [
+     "de",
+     "es",
+     "es_419",
+     "fr",
+     "hi",
+     "id",
+     "it",
+     "ja",
+     "ko",
+     "pl",
+     "pt",
+     "pt_BR",
+     "tr",
+     "zh",
+     "zh_Hans"
+    ],
+    "lb": [
+     "de",
+     "es",
+     "es_419",
+     "fr",
+     "hi",
+     "id",
+     "it",
+     "ja",
+     "ko",
+     "pl",
+     "pt",
+     "pt_BR",
+     "tr",
+     "zh",
+     "zh_Hans"
+    ],
+    "min": [
+     "de",
+     "es",
+     "es_419",
+     "fr",
+     "it",
+     "pl",
+     "pt",
+     "pt_BR"
+    ],
+    "ms": [
+     "de",
+     "es",
+     "es_419",
+     "fr",
+     "hi",
+     "id",
+     "it",
+     "ja",
+     "ko",
+     "pl",
+     "pt",
+     "pt_BR",
+     "tr",
+     "zh",
+     "zh_Hans"
+    ],
+    "{calories} kcal": [
+     "de",
+     "es",
+     "es_419",
+     "fr",
+     "hi",
+     "it",
+     "ko",
+     "pl",
+     "pt",
+     "pt_BR",
+     "tr",
+     "zh",
+     "zh_Hans"
+    ],
+    "{count} min": [
+     "es",
+     "es_419",
+     "fr",
+     "it",
+     "pl",
+     "pt",
+     "pt_BR"
+    ],
+    "{d} d": [
+     "es",
+     "es_419",
+     "pt",
+     "pt_BR"
+    ],
+    "{grams} g": [
+     "de",
+     "es",
+     "es_419",
+     "fr",
+     "hi",
+     "id",
+     "it",
+     "ko",
+     "pl",
+     "pt",
+     "pt_BR",
+     "tr",
+     "zh",
+     "zh_Hans"
+    ],
+    "{hours} h": [
+     "de",
+     "es",
+     "es_419",
+     "fr",
+     "it",
+     "pt",
+     "pt_BR"
+    ],
+    "{hours}h {minutes}m": [
+     "es",
+     "es_419",
+     "it"
+    ],
+    "{hours}h {minutes}min": [
+     "es",
+     "es_419",
+     "fr",
+     "it",
+     "pt",
+     "pt_BR"
+    ],
+    "{liters} L": [
+     "de",
+     "es",
+     "es_419",
+     "fr",
+     "hi",
+     "id",
+     "it",
+     "ko",
+     "pl",
+     "pt",
+     "pt_BR",
+     "tr",
+     "zh",
+     "zh_Hans"
+    ],
+    "{logged} / {target} min": [
+     "es",
+     "es_419",
+     "fr",
+     "it",
+     "pl",
+     "pt",
+     "pt_BR"
+    ],
+    "{minutes} min": [
+     "es",
+     "es_419",
+     "fr",
+     "it",
+     "pl",
+     "pt",
+     "pt_BR"
+    ],
+    "{minutes} min · {kcal} kcal": [
+     "es",
+     "es_419",
+     "fr",
+     "it",
+     "pl",
+     "pt",
+     "pt_BR"
+    ],
+    "{m} min": [
+     "de",
+     "es",
+     "es_419",
+     "fr",
+     "it",
+     "pl",
+     "pt",
+     "pt_BR"
+    ],
+    "{n} d": [
+     "es",
+     "es_419",
+     "pt",
+     "pt_BR"
+    ],
+    "{value} bpm": [
+     "fr",
+     "id",
+     "it",
+     "pt",
+     "pt_BR"
+    ],
+    "{value} d": [
+     "es",
+     "es_419",
+     "pt",
+     "pt_BR"
+    ],
+    "{value} h": [
+     "es",
+     "es_419",
+     "fr",
+     "it",
+     "pt",
+     "pt_BR"
+    ],
+    "{value} kcal": [
+     "de",
+     "es",
+     "es_419",
+     "fr",
+     "hi",
+     "it",
+     "ja",
+     "pl",
+     "pt",
+     "pt_BR",
+     "tr"
+    ],
+    "{value} min": [
+     "es",
+     "es_419",
+     "fr",
+     "it",
+     "pl",
+     "pt",
+     "pt_BR"
+    ],
+    "{water}, {amount} ml": [
+     "de",
+     "es",
+     "es_419",
+     "fr",
+     "id",
+     "it",
+     "pl",
+     "pt",
+     "pt_BR",
+     "tr"
+    ]
+   }
+  },
+  "month_abbreviation": {
+   "why": "month abbreviation that is spelled like the English one in that language",
+   "values": {
+    "Apr": [
+     "id",
+     "it"
+    ],
+    "Feb": [
+     "es",
+     "es_419",
+     "id",
+     "it"
+    ],
+    "Jan": [
+     "id",
+     "pt",
+     "pt_BR"
+    ],
+    "Jul": [
+     "es",
+     "es_419",
+     "id",
+     "pt",
+     "pt_BR"
+    ],
+    "Jun": [
+     "es",
+     "es_419",
+     "id",
+     "pt",
+     "pt_BR"
+    ],
+    "Mar": [
+     "id",
+     "it",
+     "pt",
+     "pt_BR",
+     "tr"
+    ],
+    "May": [
+     "es",
+     "es_419",
+     "tr"
+    ],
+    "Nov": [
+     "es",
+     "es_419",
+     "id",
+     "it",
+     "pt",
+     "pt_BR"
+    ],
+    "Oct": [
+     "es",
+     "es_419"
+    ],
+    "Sep": [
+     "es",
+     "es_419",
+     "id"
+    ]
+   }
+  },
+  "country_name": {
+   "why": "country name that is spelled like the English one in that language",
+   "values": {
+    "Austria": [
+     "es",
+     "es_419",
+     "id",
+     "it",
+     "pl"
+    ],
+    "Bulgaria": [
+     "es",
+     "es_419",
+     "id",
+     "it"
+    ],
+    "Estonia": [
+     "es",
+     "es_419",
+     "id",
+     "it",
+     "pl"
+    ],
+    "Malta": [
+     "de",
+     "es",
+     "es_419",
+     "id",
+     "it",
+     "pl",
+     "pt",
+     "pt_BR",
+     "tr"
+    ],
+    "Portugal": [
+     "de",
+     "es",
+     "es_419",
+     "fr",
+     "id",
+     "pt",
+     "pt_BR"
+    ]
+   }
+  },
+  "parser_example": {
+   "why": "example sentence for the quick-capture and chat parser; the parser understands Turkish and English keywords only, so a translated example would promise what does not work yet. Belongs to the multilingual capture row (L2-089 blind set, then a parser row), not to L2-194",
+   "values": {
+    "I have a doctor appointment tomorrow": [
+     "ar",
+     "de",
+     "es",
+     "es_419",
+     "fr",
+     "hi",
+     "id",
+     "it",
+     "ja",
+     "ko",
+     "pl",
+     "pt",
+     "pt_BR",
+     "zh",
+     "zh_Hans"
+    ],
+    "My bills in the next 14 days?": [
+     "ar",
+     "de",
+     "es",
+     "es_419",
+     "fr",
+     "hi",
+     "id",
+     "it",
+     "ja",
+     "ko",
+     "pl",
+     "pt",
+     "pt_BR",
+     "zh",
+     "zh_Hans"
+    ],
+    "drank 500 ml water": [
+     "ar",
+     "de",
+     "es",
+     "es_419",
+     "fr",
+     "hi",
+     "id",
+     "it",
+     "ja",
+     "ko",
+     "pl",
+     "pt",
+     "pt_BR",
+     "zh",
+     "zh_Hans"
+    ],
+    "mood 4": [
+     "ar",
+     "de",
+     "es",
+     "es_419",
+     "fr",
+     "hi",
+     "id",
+     "it",
+     "ja",
+     "ko",
+     "pl",
+     "pt",
+     "pt_BR",
+     "zh",
+     "zh_Hans"
+    ],
+    "slept 7 hours": [
+     "ar",
+     "de",
+     "es",
+     "es_419",
+     "fr",
+     "hi",
+     "id",
+     "it",
+     "ja",
+     "ko",
+     "pl",
+     "pt",
+     "pt_BR",
+     "zh",
+     "zh_Hans"
+    ]
+   }
+  },
+  "citation": {
+   "why": "bibliographic reference of a scientific scale; kept as published",
+   "values": {
+    "Reference: Cohen, S., Kamarck, T., & Mermelstein, R. (1983). A global measure of perceived stress. Journal of Health and Social Behavior, 24(4), 385-396.": [
+     "zh",
+     "zh_Hans"
+    ]
+   }
+  },
+  "same_word_in_language": {
+   "why": "ordinary word or loan word that the language spells exactly like English (Plan, Total, Status, Info, Budget, Note, Date, Type, Name, Text, Online, Backup ...); not a missing translation",
+   "values": {
+    " (default)": [
+     "id"
+    ],
+    "$3000 salary": [
+     "es",
+     "es_419"
+    ],
+    "(optional)": [
+     "de"
+    ],
+    "+ transaction": [
+     "fr"
+    ],
+    "10K/20K/40K/60K km · standard": [
+     "it"
+    ],
+    "ACCOUNT": [
+     "it"
+    ],
+    "Account": [
+     "it"
+    ],
+    "Actions": [
+     "fr"
+    ],
+    "Alcohol": [
+     "es",
+     "es_419"
+    ],
+    "Allergies": [
+     "fr"
+    ],
+    "April": [
+     "de",
+     "id"
+    ],
+    "Apr–Jun {year}": [
+     "de",
+     "id"
+    ],
+    "Area": [
+     "it"
+    ],
+    "Arm (cm)": [
+     "de"
+    ],
+    "Asthma": [
+     "de"
+    ],
+    "Attention": [
+     "fr"
+    ],
+    "August": [
+     "de"
+    ],
+    "Backup": [
+     "it",
+     "pt",
+     "pt_BR"
+    ],
+    "Bearish": [
+     "id"
+    ],
+    "Boolean": [
+     "id",
+     "tr"
+    ],
+    "Budget": [
+     "de",
+     "fr",
+     "it"
+    ],
+    "Bullish": [
+     "id"
+    ],
+    "Calories": [
+     "fr"
+    ],
+    "Calories (kcal)": [
+     "fr"
+    ],
+    "Cardio": [
+     "es",
+     "es_419",
+     "fr",
+     "it",
+     "pl",
+     "pt",
+     "pt_BR"
+    ],
+    "Chat": [
+     "de",
+     "es",
+     "es_419",
+     "fr",
+     "id",
+     "it",
+     "pt",
+     "pt_BR"
+    ],
+    "Color": [
+     "es",
+     "es_419"
+    ],
+    "Concentration": [
+     "fr"
+    ],
+    "Contribution": [
+     "fr"
+    ],
+    "Crypto": [
+     "fr"
+    ],
+    "Cycle {cycle}/{total}": [
+     "fr"
+    ],
+    "DATA": [
+     "id"
+    ],
+    "DESCRIPTION": [
+     "fr"
+    ],
+    "Date": [
+     "fr"
+    ],
+    "Date *": [
+     "fr"
+    ],
+    "Default": [
+     "id"
+    ],
+    "Denmark": [
+     "id"
+    ],
+    "Description": [
+     "fr"
+    ],
+    "Detail": [
+     "id"
+    ],
+    "Details": [
+     "de"
+    ],
+    "Details (optional)": [
+     "de"
+    ],
+    "Diabetes": [
+     "de",
+     "es",
+     "es_419",
+     "id",
+     "pt",
+     "pt_BR"
+    ],
+    "Dose": [
+     "fr",
+     "it",
+     "pt",
+     "pt_BR"
+    ],
+    "EMAIL": [
+     "id",
+     "it"
+    ],
+    "ERROR": [
+     "es",
+     "es_419"
+    ],
+    "Edit": [
+     "id"
+    ],
+    "Edit item": [
+     "id"
+    ],
+    "Edit program": [
+     "id"
+    ],
+    "Email": [
+     "id",
+     "it"
+    ],
+    "Entrepreneur": [
+     "fr"
+    ],
+    "Error": [
+     "es",
+     "es_419"
+    ],
+    "Export": [
+     "de",
+     "fr"
+    ],
+    "F": [
+     "de"
+    ],
+    "File: {name}": [
+     "id",
+     "it"
+    ],
+    "Fitness": [
+     "de",
+     "tr"
+    ],
+    "Flexible": [
+     "es",
+     "es_419",
+     "fr"
+    ],
+    "Flexible × 20 min": [
+     "es",
+     "es_419",
+     "fr"
+    ],
+    "Format": [
+     "de",
+     "fr",
+     "id",
+     "pl"
+    ],
+    "Format: {format}": [
+     "de",
+     "id",
+     "pl",
+     "tr"
+    ],
+    "France": [
+     "fr"
+    ],
+    "GUIDE": [
+     "fr"
+    ],
+    "Game": [
+     "id"
+    ],
+    "Gold": [
+     "de"
+    ],
+    "Gratitude": [
+     "fr"
+    ],
+    "Hobby": [
+     "de",
+     "it",
+     "pl",
+     "pt",
+     "pt_BR"
+    ],
+    "Horizon": [
+     "fr"
+    ],
+    "Hormone": [
+     "de"
+    ],
+    "Hybrid": [
+     "de"
+    ],
+    "Hypertension": [
+     "fr"
+    ],
+    "ID: {id}": [
+     "de",
+     "es",
+     "es_419",
+     "hi",
+     "id",
+     "it",
+     "ko",
+     "pl",
+     "pt",
+     "pt_BR",
+     "tr"
+    ],
+    "Inflammation": [
+     "fr"
+    ],
+    "Inflation": [
+     "de",
+     "fr"
+    ],
+    "Info": [
+     "de",
+     "es",
+     "es_419",
+     "fr",
+     "id",
+     "it",
+     "pl"
+    ],
+    "Irregular": [
+     "es",
+     "es_419",
+     "pt",
+     "pt_BR"
+    ],
+    "Item {n}: {answer} ({label})": [
+     "pt",
+     "pt_BR"
+    ],
+    "JOURNAL": [
+     "fr"
+    ],
+    "Jan–Mar {year}": [
+     "id"
+    ],
+    "Japan": [
+     "de"
+    ],
+    "Journal": [
+     "fr"
+    ],
+    "Jul–Sep {year}": [
+     "de",
+     "id"
+    ],
+    "Latvia": [
+     "id"
+    ],
+    "Level": [
+     "id"
+    ],
+    "Lipid": [
+     "id",
+     "tr"
+    ],
+    "Luteal": [
+     "id",
+     "tr"
+    ],
+    "Luxembourg": [
+     "fr"
+    ],
+    "M": [
+     "de"
+    ],
+    "Marker": [
+     "de"
+    ],
+    "Max": [
+     "it",
+     "tr"
+    ],
+    "Meditation": [
+     "de"
+    ],
+    "Menstrual": [
+     "es",
+     "es_419",
+     "pt",
+     "pt_BR"
+    ],
+    "Message": [
+     "fr"
+    ],
+    "Min": [
+     "id",
+     "it",
+     "tr"
+    ],
+    "Mineral": [
+     "id",
+     "tr"
+    ],
+    "Minutes": [
+     "fr"
+    ],
+    "Model": [
+     "id",
+     "pl",
+     "tr"
+    ],
+    "Module": [
+     "fr"
+    ],
+    "Muscle": [
+     "fr"
+    ],
+    "NOTES": [
+     "fr"
+    ],
+    "Name": [
+     "de"
+    ],
+    "Name (optional)": [
+     "de"
+    ],
+    "Net": [
+     "fr",
+     "tr"
+    ],
+    "Neutral": [
+     "de",
+     "es",
+     "es_419"
+    ],
+    "No": [
+     "es",
+     "es_419",
+     "it"
+    ],
+    "Normal": [
+     "de",
+     "es",
+     "es_419",
+     "fr",
+     "id",
+     "pt",
+     "pt_BR",
+     "tr"
+    ],
+    "Note": [
+     "fr"
+    ],
+    "Notes": [
+     "fr"
+    ],
+    "November": [
+     "de",
+     "id"
+    ],
+    "Nutrition": [
+     "fr"
+    ],
+    "OK": [
+     "de",
+     "fr",
+     "id",
+     "it",
+     "ja",
+     "pl",
+     "pt",
+     "pt_BR"
+    ],
+    "Online": [
+     "de",
+     "it",
+     "pl",
+     "pt",
+     "pt_BR",
+     "tr"
+    ],
+    "Options": [
+     "fr"
+    ],
+    "Orange": [
+     "de",
+     "fr"
+    ],
+    "Ovulation": [
+     "fr"
+    ],
+    "P {p} · C {c} · F {f}": [
+     "hi"
+    ],
+    "PASSWORD": [
+     "it"
+    ],
+    "PROGRAM": [
+     "id",
+     "pl",
+     "tr"
+    ],
+    "PROTEIN": [
+     "id"
+    ],
+    "Parent": [
+     "fr"
+    ],
+    "Pause": [
+     "fr"
+    ],
+    "Perimenopause": [
+     "de",
+     "id"
+    ],
+    "Person": [
+     "de"
+    ],
+    "Photo": [
+     "fr"
+    ],
+    "Plan": [
+     "de",
+     "es",
+     "es_419",
+     "fr",
+     "pl",
+     "tr"
+    ],
+    "Plans": [
+     "fr"
+    ],
+    "Portfolio": [
+     "de"
+    ],
+    "Privacy": [
+     "it"
+    ],
+    "Program": [
+     "id",
+     "pl",
+     "tr"
+    ],
+    "Protein": [
+     "id",
+     "tr"
+    ],
+    "Protein (g)": [
+     "id",
+     "tr"
+    ],
+    "ROUTINES": [
+     "fr"
+    ],
+    "Regular": [
+     "es",
+     "es_419",
+     "pt",
+     "pt_BR"
+    ],
+    "Reset": [
+     "id"
+    ],
+    "Romania": [
+     "it"
+    ],
+    "Routine": [
+     "de",
+     "fr",
+     "it"
+    ],
+    "Routines": [
+     "fr"
+    ],
+    "STATUS": [
+     "de",
+     "id",
+     "pt",
+     "pt_BR"
+    ],
+    "Schema: {version}": [
+     "de",
+     "it"
+    ],
+    "September": [
+     "de",
+     "id"
+    ],
+    "Set {number}": [
+     "id",
+     "tr"
+    ],
+    "Slovakia": [
+     "id"
+    ],
+    "Slovenia": [
+     "id",
+     "it"
+    ],
+    "Snack": [
+     "de"
+    ],
+    "Source": [
+     "fr"
+    ],
+    "Sport": [
+     "de",
+     "fr",
+     "it",
+     "pl"
+    ],
+    "Stable": [
+     "fr"
+    ],
+    "Status": [
+     "de",
+     "id",
+     "pt",
+     "pt_BR"
+    ],
+    "Status (optional)": [
+     "de"
+    ],
+    "Stress": [
+     "de",
+     "fr",
+     "it"
+    ],
+    "Stretching": [
+     "it"
+    ],
+    "Suggestion": [
+     "fr"
+    ],
+    "Support": [
+     "de"
+    ],
+    "System": [
+     "de"
+    ],
+    "T": [
+     "pt",
+     "pt_BR"
+    ],
+    "TOTAL": [
+     "es",
+     "es_419",
+     "fr",
+     "id",
+     "pt",
+     "pt_BR"
+    ],
+    "Tag": [
+     "id",
+     "pl"
+    ],
+    "Target": [
+     "id"
+    ],
+    "Target {target} kcal": [
+     "id"
+    ],
+    "Text": [
+     "de"
+    ],
+    "Total": [
+     "es",
+     "es_419",
+     "fr",
+     "id",
+     "pt",
+     "pt_BR"
+    ],
+    "Total: {value}": [
+     "es",
+     "es_419",
+     "id",
+     "pt",
+     "pt_BR"
+    ],
+    "Tracking": [
+     "de"
+    ],
+    "Training": [
+     "de"
+    ],
+    "Transfer": [
+     "id",
+     "tr"
+    ],
+    "Transport": [
+     "fr",
+     "pl"
+    ],
+    "Trend": [
+     "de",
+     "pl",
+     "tr"
+    ],
+    "Type": [
+     "fr"
+    ],
+    "Türkiye": [
+     "tr"
+    ],
+    "Upgrade": [
+     "de"
+    ],
+    "Version": [
+     "de",
+     "fr"
+    ],
+    "Vision": [
+     "de",
+     "fr"
+    ],
+    "Vitamin": [
+     "id",
+     "tr"
+    ],
+    "description": [
+     "fr"
+    ],
+    "edit": [
+     "id"
+    ],
+    "insights": [
+     "pt",
+     "pt_BR"
+    ],
+    "no": [
+     "es",
+     "es_419",
+     "it"
+    ],
+    "okay": [
+     "de"
+    ],
+    "possible": [
+     "fr"
+    ],
+    "routines": [
+     "fr"
+    ],
+    "{count, plural, =1{1 routine} other{{count} routines}}": [
+     "fr"
+    ],
+    "{n} notes": [
+     "fr"
+    ],
+    "{rhythm} · cycle {cycle}/{total}": [
+     "fr"
+    ],
+    "{value} g protein": [
+     "id",
+     "tr"
+    ],
+    "{value} min cardio": [
+     "pl"
+    ],
+    "🔒 PRIVACY": [
+     "it"
+    ]
+   }
+  }
+ }
+}

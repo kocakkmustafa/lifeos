@@ -79,4 +79,15 @@ BEGIN
   END IF;
 END $$;
 
+-- Functions only the server key calls are not in the list above, so the sweep
+-- refuses any client right on them. Named here so that a renamed or dropped
+-- one cannot make that refusal vacuous.
+DO $$
+BEGIN
+  -- L2-169: asked by the mcp function right before an answer leaves.
+  IF to_regprocedure('public.mcp_recheck(text,text)') IS NULL THEN
+    RAISE EXCEPTION 'public.mcp_recheck(text,text) is missing';
+  END IF;
+END $$;
+
 ROLLBACK;

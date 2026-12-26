@@ -58,10 +58,16 @@ void main() {
                 scrollable: find.byType(Scrollable).first,
               );
               final labels = [
-                '${marker.refLow.toStringAsFixed(marker.refLow < 10 ? 2 : 0)} '
-                    '${marker.unit}',
-                '${marker.refHigh.toStringAsFixed(marker.refHigh < 10 ? 2 : 0)} '
-                    '${marker.unit}',
+                bloodValue(
+                  marker.refLow,
+                  marker.unit,
+                  digits: marker.refLow < 10 ? 2 : 0,
+                ),
+                bloodValue(
+                  marker.refHigh,
+                  marker.unit,
+                  digits: marker.refHigh < 10 ? 2 : 0,
+                ),
               ];
               for (final label in labels) {
                 final text = find.text(label).first;

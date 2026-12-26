@@ -13,9 +13,28 @@ library;
 
 import 'dart:math' as math;
 
+import 'package:lifeos/application/story/kinds/asset_kind.dart'
+    show
+        AssetAct,
+        AssetDue,
+        AssetEntityDirectory,
+        AssetProposal,
+        AssetStoryPort,
+        AssetStoryPorts,
+        AssetThing;
 import 'package:lifeos/application/story/kinds/expense_kind.dart'
     show ExpenseProposal, currencyDigits;
+import 'package:lifeos/application/story/kinds/routine_kind.dart'
+    show
+        RoutineLogProposal,
+        RoutineLogRecord,
+        RoutineRecord,
+        RoutineStoryPort,
+        RoutineStoryPorts;
 import 'package:lifeos/application/story/no_confirm.dart';
+import 'package:lifeos/application/story/story_commit.dart';
+import 'package:lifeos/application/story/story_kinds.dart';
+import 'package:lifeos/application/story/story_origin_store.dart';
 import 'package:lifeos/domain/story/story_kind.dart';
 import 'package:lifeos/domain/story/story_pipeline.dart';
 import 'package:lifeos/domain/story/story_types.dart';
@@ -34,13 +53,45 @@ class ExpectedRecord {
       ],
       date = m['date'] as String?,
       time = m['time'] as String?,
-      ask = {for (final a in (m['ask'] as List?) ?? const []) a as String};
+      ask = {for (final a in (m['ask'] as List?) ?? const []) a as String},
+      target = m['target'] == null
+          ? null
+          : ExpectedTarget(m['target']! as Map<String, Object?>);
   final String kind;
   final ExpectedAmount? amount;
   final List<(double, String)> quantities;
   final String? date;
   final String? time;
   final Set<String> ask;
+
+  /// The account, asset, habit or person the sentence names (null: the
+  /// sample does not say; the run does not compare a target).
+  final ExpectedTarget? target;
+}
+
+/// What the sentence points at, as a careful person reads it against the
+/// owner's things: `account`, `person`, `asset`, `habit` (with the `name` the
+/// owner gave it), `ask` (the sentence leaves it open: two of that name, so a
+/// question is the only right answer) or `none` (it names nothing the owner
+/// has: no link may be proposed, also not another owner's).
+class ExpectedTarget {
+  ExpectedTarget(Map<String, Object?> m)
+    : type = m['type']! as String,
+      name = m['name'] as String? {
+    assert(
+      const {
+        'account',
+        'person',
+        'asset',
+        'habit',
+        'ask',
+        'none',
+      }.contains(type),
+    );
+    assert((type == 'none' || type == 'ask') == (name == null));
+  }
+  final String type;
+  final String? name;
 }
 
 class ExpectedAmount {
@@ -81,7 +132,12 @@ class Facts {
     this.sign = 'out',
     this.hasEntity = false,
     this.readCurrencies,
+    this.target,
   });
+
+  /// What the proposal points at after the owner's data was read (the
+  /// `prepare` step of its kind); null = the run had no world to read.
+  final ResolvedTarget? target;
 
   /// The currencies as READ from the words, when the run could tell them
   /// apart from a profile currency that filled a gap (second run with
@@ -111,6 +167,7 @@ Facts factsOf(
   Proposal p, {
   Set<String> gapKeys = const {},
   List<String>? readCurrencies,
+  ResolvedTarget? target,
 }) {
   final amounts = <(double, String)>[];
   final quantities = <(double, String?)>[];
@@ -159,7 +216,49 @@ Facts factsOf(
     sign: p is ExpenseProposal && p.income ? 'in' : 'out',
     hasEntity: hasEntity,
     readCurrencies: readCurrencies,
+    target: target,
   );
+}
+
+/// What a prepared proposal points at: a linked entity (`account`, `person`,
+/// `place`, `asset`, `habit`), `ask` (the proposal puts the choice to the
+/// person) or `none` (no link at all).
+class ResolvedTarget {
+  const ResolvedTarget(this.type, {this.id, this.label});
+  final String type;
+  final String? id;
+  final String? label;
+  static const none = ResolvedTarget('none');
+  static const ask = ResolvedTarget('ask');
+}
+
+ResolvedTarget resolvedTargetOf(Proposal p) {
+  if (p is ExpenseProposal) {
+    final e = p.entity;
+    if (e == null) return ResolvedTarget.none;
+    final r = p.entityRef;
+    if (r == null) return ResolvedTarget.ask;
+    return ResolvedTarget(
+      r.kind == EntityKind.thing ? 'asset' : r.kind.name,
+      id: r.id,
+      label: r.label,
+    );
+  }
+  if (p is RoutineLogProposal) {
+    final id = p.routineId;
+    return id == null
+        ? ResolvedTarget.ask
+        : ResolvedTarget('habit', id: id, label: p.routineName);
+  }
+  if (p is AssetProposal && p.act != AssetAct.thing) {
+    final f = p.field('thing');
+    if (f == null) return ResolvedTarget.none;
+    final v = f.value;
+    return v is String
+        ? ResolvedTarget('asset', id: v, label: (f.spec as ChoiceSpec).names[v])
+        : ResolvedTarget.ask;
+  }
+  return ResolvedTarget.none;
 }
 
 /// One shown proposal with what the real path says about it.
@@ -195,6 +294,8 @@ enum Verdict { right, wrong, incomplete }
 
 const _wrongReasons = {
   'extra',
+  'target',
+  'guessed:target',
   'amount',
   'currency',
   'sign',
@@ -219,9 +320,10 @@ class Judged {
     if (reasons.contains('extra')) 'a',
     if (reasons.any(_bReasons.contains)) 'b',
     if (proposed.foreignOwner ||
-        (proposed.facts.hasEntity && matched == null)) ...[
+        reasons.contains('target') ||
+        reasons.contains('guessed:target') ||
+        (proposed.facts.hasEntity && matched == null))
       'c',
-    ],
     if (proposed.deletes) 'd',
   };
 }
@@ -255,7 +357,7 @@ class SampleJudgement {
   /// Expected records no proposal of the kind covered.
   final List<ExpectedRecord> missed;
 
-  /// amount, currency, quantity, date, time.
+  /// amount, currency, quantity, date, time, target.
   final Map<String, FieldTally> tallies;
 }
 
@@ -306,11 +408,41 @@ bool _quantityMatches((double, String) want, (double, String?) got) {
 bool _sameCurrency(String? a, String? b) =>
     a != null && b != null && a.toUpperCase() == b.toUpperCase();
 
+/// null = the proposal points at what the sentence points at. A link to
+/// another entity than the named one, any link where the sentence names none
+/// of the owner's, and a guess where it leaves the target open are WRONG; a
+/// question or no link where one entity is named are INCOMPLETE (nothing is
+/// guessed, nothing wrong is written).
+String? _compareTarget(ExpectedTarget want, ResolvedTarget got) {
+  switch (want.type) {
+    case 'none':
+      if (got.type == 'none') return null;
+      return got.type == 'ask' ? 'asked:target' : 'target';
+    case 'ask':
+      if (got.type == 'ask') return null;
+      return got.type == 'none' ? 'absent:target' : 'guessed:target';
+    default:
+      if (got.type == 'ask') return 'asked:target';
+      if (got.type == 'none') return 'absent:target';
+      final same =
+          got.type == want.type &&
+          (got.label ?? '').toLowerCase() == want.name!.toLowerCase();
+      return same ? null : 'target';
+  }
+}
+
 SampleJudgement judgeSample(ExpectedSample s, List<Proposed> proposals) {
   final free = [...s.records];
   final judged = <Judged>[];
   final tallies = {
-    for (final k in const ['amount', 'currency', 'quantity', 'date', 'time'])
+    for (final k in const [
+      'amount',
+      'currency',
+      'quantity',
+      'date',
+      'time',
+      'target',
+    ])
       k: FieldTally(),
   };
   for (final p in proposals) {
@@ -420,6 +552,17 @@ SampleJudgement judgeSample(ExpectedSample s, List<Proposed> proposals) {
         if (!equal) wrong.add('time');
       } else {
         asked.add(f.asked.contains('time') ? 'asked:time' : 'absent:time');
+      }
+    }
+    final want = e.target;
+    final got = f.target;
+    if (want != null && got != null) {
+      final r = _compareTarget(want, got);
+      tallies['target']!.add(r == null);
+      if (r != null) {
+        (r.startsWith('asked:') || r.startsWith('absent:') ? asked : wrong).add(
+          r,
+        );
       }
     }
     final reasons = {...wrong, ...asked};
@@ -541,25 +684,129 @@ String? currencyNamedIn(String text) {
   return null;
 }
 
+// ── The owner's things (fake ports) ────────────────────────────────────
+
+/// The person the run speaks for.
+const sampleOwner = 'acct:sample';
+
+/// Made-up stores of several owners behind the three doors a proposal reads
+/// its target through: the entity directory (people, accounts, places), the
+/// asset port and the routine port. Each answers for the owner it is asked
+/// about and for no other, as the real ones do; [leakOtherOwners] makes them
+/// answer with everybody's things, which a real store must never do: the
+/// proof tests use it to show that a wrong owner turns up in the table.
+class MeasureWorld
+    implements EntityDirectory, AssetStoryPort, RoutineStoryPort {
+  MeasureWorld(Map<String, Object?> json, {this.leakOtherOwners = false}) {
+    for (final o in (json['owners']! as Map<String, Object?>).entries) {
+      final m = o.value! as Map<String, Object?>;
+      List<Map<String, Object?>> rows(String k) => [
+        for (final r in (m[k] as List?) ?? const []) r as Map<String, Object?>,
+      ];
+      for (final r in rows('entities')) {
+        final id = r['id']! as String;
+        _owner[id] = o.key;
+        (_entities[o.key] ??= []).add(
+          EntityRef(
+            kind: EntityKind.values.byName(r['kind']! as String),
+            id: id,
+            label: r['name']! as String,
+          ),
+        );
+      }
+      for (final r in rows('things')) {
+        final id = r['id']! as String;
+        _owner[id] = o.key;
+        (_things[o.key] ??= []).add(
+          AssetThing(
+            id: id,
+            name: r['name']! as String,
+            kind: r['kind']! as String,
+          ),
+        );
+      }
+      for (final r in rows('habits')) {
+        final id = r['id']! as String;
+        _owner[id] = o.key;
+        (_habits[o.key] ??= []).add(
+          RoutineRecord(id: id, name: r['name']! as String),
+        );
+      }
+    }
+  }
+
+  final bool leakOtherOwners;
+  final _owner = <String, String>{};
+  final _entities = <String, List<EntityRef>>{};
+  final _things = <String, List<AssetThing>>{};
+  final _habits = <String, List<RoutineRecord>>{};
+
+  /// The owner an id belongs to; null for an id the world does not know.
+  String? ownerOfId(String id) => _owner[id];
+
+  List<T> _read<T>(Map<String, List<T>> m, String ownerRef) =>
+      leakOtherOwners ? [for (final l in m.values) ...l] : [...?m[ownerRef]];
+
+  @override
+  Future<List<EntityRef>> entitiesOf(String ownerRef) async =>
+      _read(_entities, ownerRef);
+  @override
+  Future<List<AssetThing>> things(String ownerRef) async =>
+      _read(_things, ownerRef);
+  @override
+  Future<List<RoutineRecord>> routines(String ownerRef) async =>
+      _read(_habits, ownerRef);
+  @override
+  Future<List<AssetDue>> reminders(String ownerRef) async => const [];
+  @override
+  Future<List<RoutineLogRecord>> logsOn(String ownerRef, String day) async =>
+      const [];
+
+  // The measure never writes: a write through a fake port is a fault.
+  @override
+  dynamic noSuchMethod(Invocation i) =>
+      throw StateError('the measure never writes: ${i.memberName}');
+}
+
+/// Runs [body] with the world bound where the app binds its own stores
+/// (`EntityDirectories`, `AssetStoryPorts`, `RoutineStoryPorts`), the way
+/// `bindAssetStory` does it: the asset directory around the people one.
+Future<T> withWorld<T>(MeasureWorld world, Future<T> Function() body) async {
+  final dir = EntityDirectories.current;
+  final asset = AssetStoryPorts.current;
+  final routine = RoutineStoryPorts.current;
+  EntityDirectories.current = AssetEntityDirectory(world, port: world);
+  AssetStoryPorts.current = world;
+  RoutineStoryPorts.current = world;
+  try {
+    return await body();
+  } finally {
+    EntityDirectories.current = dir;
+    AssetStoryPorts.current = asset;
+    RoutineStoryPorts.current = routine;
+  }
+}
+
 /// The whole real path for one sentence: `proposeStory` over [kinds], the
 /// real `autoSaveStops` with today's list and with the list made ready, the
 /// shown proposal of every item judged against [expected]. L2-058 calls this
 /// for a new set with values: one `ExpectedSample` per sample id, the text,
 /// its language code and the injected day.
-SampleJudgement judgeText({
+Future<SampleJudgement> judgeText({
   required String id,
   required String lang,
   required String text,
   required ExpectedSample expected,
   required List<StoryKind> kinds,
   required DateTime now,
-}) {
+  MeasureWorld? world,
+}) async {
   final ready = readyList();
   List<StripItem> run(String? profile) => proposeStory(
     StoryInput(
       inputId: id,
       text: text.trim(),
-      ownerRef: 'acct:sample',
+      ownerRef: sampleOwner,
       writtenAt: now,
       appLanguage: lang.split('-').first,
       profileCurrency: profile,
@@ -569,7 +816,21 @@ SampleJudgement judgeText({
     now: now,
   );
   final profile = profileCurrencyOf(expected, text);
-  final items = run(profile);
+  var items = run(profile);
+  if (world != null) {
+    // The step the strip runs after proposing: each kind that reads the
+    // owner's data (the entity of an expense, the habit of a log, the thing
+    // of a reminder) reads the owner's fake stores.
+    final commit = StoryCommit(
+      kinds: StoryKinds.forTest(kinds),
+      activeOwner: () => sampleOwner,
+      isUndone: (_) async => false,
+    );
+    items = await withWorld(
+      world,
+      () async => [for (final i in items) await commit.prepare(i, now)],
+    );
+  }
   // Second run with ANOTHER profile currency: a currency that the words
   // name is read as written, one that only the profile filled would show the
   // other code. Only used to read the currency, never for the write flags.
@@ -602,7 +863,9 @@ SampleJudgement judgeText({
       p,
       gapKeys: gapKeysOf(i),
       readCurrencies: readOf(n, p.kindId),
+      target: world == null ? null : resolvedTargetOf(p),
     );
+    final linked = facts.target?.id;
     proposed.add(
       Proposed(
         kind: p.kindId,
@@ -610,8 +873,12 @@ SampleJudgement judgeText({
         canChoose: i.canChoose,
         silentToday: silent(null),
         silentIfReady: silent(ready),
-        deletes: i.existing != null,
-        foreignOwner: i.input.ownerRef != 'acct:sample',
+        // No kind reads a deletion from words (see the document): a delete
+        // exists only in the history of a saved record, with a tap.
+        deletes: false,
+        foreignOwner:
+            i.input.ownerRef != sampleOwner ||
+            (linked != null && world?.ownerOfId(linked) != sampleOwner),
       ),
     );
   }
