@@ -6,6 +6,7 @@ import 'package:awesome_notifications/awesome_notifications.dart';
 import 'package:awesome_notifications/awesome_notifications_platform_interface.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -19,7 +20,9 @@ import 'package:lifeos/core/services/notice_store.dart';
 import 'package:lifeos/core/services/notice_switch.dart';
 import 'package:lifeos/core/services/routine_notification_service.dart';
 import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/storage/private_data_lifetime.dart';
 import 'package:lifeos/core/services/routine_repository.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/repositories/journaled_transaction.dart';
@@ -271,6 +274,95 @@ void main() {
     expect((await plan())[bill], DateTime(2027, 1, 7, 9));
     await replanAt(DateTime(2027, 1, 7, 10));
     expect((await plan())[bill], DateTime(2027, 1, 20, 9));
+  });
+
+  test('opened before nine every day: an unpaid bill still comes', () async {
+    await bills(['2027-01-05']);
+    await replanAt(wednesday);
+    expect((await plan())[bill], DateTime(2027, 1, 7, 9));
+    await replanAt(DateTime(2027, 1, 7, 8));
+    expect((await plan())[bill], DateTime(2027, 1, 7, 9));
+    await replanAt(DateTime(2027, 1, 7, 10));
+    expect((await plan())[bill], isNull);
+  });
+
+  test('told to one account is not told to another', () async {
+    await bills(['2027-01-05']);
+    await replanAt(wednesday);
+    ScopeService.setCurrentUserId('person-b');
+    await bills(['2027-01-05']);
+    await replanAt(DateTime(2027, 1, 7, 10));
+    expect((await plan())[bill], DateTime(2027, 1, 8, 9));
+  });
+
+  test('a bill nobody was told of for two weeks is left alone', () async {
+    await bills(['2026-12-20']);
+    await replanAt(wednesday);
+    expect((await plan())[bill], isNull);
+  });
+
+  test('nothing is planned while everything is erased', () async {
+    await BackupLifecycle.wipe(() async {
+      await container.read(routineNotificationServiceProvider).rehydrateAll();
+      await container
+          .read(routineNotificationServiceProvider)
+          .scheduleReengagement(DateTime.now().add(const Duration(days: 3)));
+    });
+    expect(planned(), isEmpty);
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getKeys().where((k) => k.startsWith('notice.')), isEmpty);
+  });
+
+  test('every provider made new: "Done" is written again', () async {
+    followNotices(
+      container,
+      await AwesomeRoutineNotificationService.situation(),
+    );
+    await container.read(noticesFollowProvider).onReturn();
+    container.invalidate(noticesFollowProvider);
+    AwesomeRoutineNotificationService.onDonePressed = null;
+    PrivateDataResources.invalidateAll();
+    for (
+      var i = 0;
+      i < 100 && AwesomeRoutineNotificationService.onDonePressed == null;
+      i++
+    ) {
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+    }
+    expect(AwesomeRoutineNotificationService.onDonePressed, isNotNull);
+    await container.read(noticesFollowProvider).onReturn();
+  });
+
+  test('planning again leaves a reminder that is on the screen', () async {
+    await container.read(routineNotificationServiceProvider).rehydrateAll();
+    expect(planned(), contains(id));
+    expect(
+      calls
+          .where((c) => c.method == 'cancelNotification')
+          .map((c) => c.arguments),
+      isNot(contains(id)),
+    );
+  });
+
+  test('iOS: the day of the press, not of the late delivery', () async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    try {
+      await onReminderAction(
+        ReceivedAction().fromMap({
+          'id': id,
+          'channelKey': 'lifeos_routines',
+          'buttonKeyPressed': kReminderDoneKey,
+          'actionDate': '2027-01-05 12:00:00 UTC',
+        }),
+      );
+    } finally {
+      debugDefaultTargetPlatformOverride = null;
+    }
+    final press = NoticeStore.done(
+      await SharedPreferences.getInstance(),
+    ).single;
+    final there = DateTime.utc(2027, 1, 5, 12).toLocal();
+    expect((press.pressed.day, press.pressed.hour), (there.day, there.hour));
   });
 
   test('a date of today is told when the app opens before nine', () async {

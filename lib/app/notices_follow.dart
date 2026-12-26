@@ -4,11 +4,13 @@ import 'package:drift/drift.dart' show TableUpdateQuery;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:lifeos/app/di/account_rows_follow.dart';
 import 'package:lifeos/app/reminder_done.dart';
 import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/core/services/routine_notification_service.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
+import 'package:lifeos/core/storage/private_data_lifetime.dart';
 
 /// L2-104 — notices follow what happens while the app is open or in the
 /// background: a press on "Done" is written, and when the permission, the
@@ -91,6 +93,43 @@ class NoticesFollow {
     if (BackupLifecycle.isWiping) return;
     await writeRemindersDone(_container);
   }
+}
+
+/// Starts it, and again after an erasure or an export made every provider new:
+/// both happen while the app goes on.
+void followNotices(ProviderContainer container, String situation) {
+  unawaited(container.read(noticesFollowProvider).start(situation));
+  PrivateDataResources.register(_FollowAgain(container));
+}
+
+class _FollowAgain implements PrivateDataResource {
+  _FollowAgain(this._container);
+
+  final ProviderContainer _container;
+
+  @override
+  Future<void> closeForErasure() async {}
+
+  @override
+  Future<void> reopenAfterErasure() async {}
+
+  // One turn later: the others are asked in the same turn.
+  @override
+  void invalidatePrivateState() => unawaited(
+    Future<void>(() async {
+      await _container.read(accountRowsFollowProvider).start();
+      await _container.read(noticesFollowProvider).start('');
+    }).catchError((Object e) {
+      debugPrint('NoticesFollow: not started again: ${e.runtimeType}');
+    }),
+  );
+
+  @override
+  bool operator ==(Object other) =>
+      other is _FollowAgain && identical(other._container, _container);
+
+  @override
+  int get hashCode => identityHashCode(_container);
 }
 
 final noticesFollowProvider = Provider<NoticesFollow>((ref) {

@@ -8,7 +8,8 @@ import 'dart:ui' show Color, DartPluginRegistrant, PlatformDispatcher;
 
 import 'package:awesome_notifications/awesome_notifications.dart';
 import 'package:drift/drift.dart' show OrderingTerm;
-import 'package:flutter/foundation.dart' show visibleForTesting;
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform, visibleForTesting;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:logging/logging.dart';
 
@@ -17,6 +18,7 @@ import 'package:lifeos/core/services/memory_facts_service.dart';
 import 'package:lifeos/core/services/mentor_notice_preferences.dart';
 import 'package:lifeos/core/services/mentor_persona_service.dart';
 import 'package:lifeos/core/services/notice_store.dart';
+import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/features/brain/domain/mentor_notice.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
@@ -43,7 +45,12 @@ Future<void> onReminderAction(ReceivedAction action) async {
   if (id == null || action.buttonKeyPressed != kReminderDoneKey) return;
   DartPluginRegistrant.ensureInitialized();
   final prefs = await SharedPreferences.getInstance();
-  await NoticeStore.addDone(prefs, id, DateTime.now());
+  // iOS may let this run only when the app is opened again; its plugin says
+  // when the button was pressed.
+  final pressed = defaultTargetPlatform == TargetPlatform.iOS
+      ? action.actionDate?.toLocal()
+      : null;
+  await NoticeStore.addDone(prefs, id, pressed ?? DateTime.now());
   AwesomeRoutineNotificationService.onDonePressed?.call();
 }
 
@@ -368,7 +375,8 @@ class AwesomeRoutineNotificationService implements RoutineNotificationService {
     final id = noticeIdOf(routine.id);
     try {
       final l10n = _l10n();
-      await AwesomeNotifications().cancel(id);
+      // Only the plan: a reminder on the screen stays, with its "Done".
+      await AwesomeNotifications().cancelSchedule(id);
       final answered = await AwesomeNotifications().createNotification(
         content: NotificationContent(
           id: id,
@@ -398,7 +406,10 @@ class AwesomeRoutineNotificationService implements RoutineNotificationService {
         ],
       );
       // Switched off while the system planned it.
-      if (await _off()) return await cancel(routine.id);
+      if (await _off()) {
+        await cancel(routine.id);
+        return false;
+      }
       final created = answered || await _isPlanned(id);
       if (created) {
         _log.info('scheduled ${routine.id} at $reminder');
@@ -448,7 +459,9 @@ class AwesomeRoutineNotificationService implements RoutineNotificationService {
 
   Future<void> _planning = Future<void>.value();
 
+  /// Switched off, or everything is being erased.
   static Future<bool> _off() async =>
+      BackupLifecycle.isWiping ||
       NoticeStore.isOff(await SharedPreferences.getInstance());
 
   /// One plan after the other: start, return and account change may meet.
@@ -460,6 +473,7 @@ class AwesomeRoutineNotificationService implements RoutineNotificationService {
   }
 
   Future<void> _rehydrate() async {
+    if (BackupLifecycle.isWiping) return;
     if (await _off()) {
       // Also what another part planned meanwhile.
       await _cancelPlanned();
@@ -732,27 +746,36 @@ class AwesomeRoutineNotificationService implements RoutineNotificationService {
       if (!owner.isCurrent) return;
       final now = clock();
       final prefs = await SharedPreferences.getInstance();
-      final told = [
-        for (final t in NoticeStore.times(prefs, now: now))
-          if (t.id == _financeDueNotifId && t.come) t.at,
-      ];
+      final told = NoticeStore.told(prefs, now: now);
+      final waiting = <int, DateTime>{};
       final days = <DateTime>[];
       DateTime? earliest;
       for (final s in subs) {
         final d = DateTime.tryParse(s.nextChargeDate!);
         if (d == null) continue;
         final due = _dueAt(d);
+        final bill = noticeIdOf('${owner.ref}|${s.id}|${s.nextChargeDate}');
         if (due.isAfter(now)) {
           days.add(due);
-        } else if (told.any((t) => !t.isBefore(due)) ||
+        } else if (told.contains(bill) ||
             due.isBefore(DateTime(now.year, now.month, now.day - 13))) {
           // Told once; from then on the card in the app shows it.
           continue;
         }
         final at = financeDueFireTime(now: now, dueDate: d);
+        waiting[bill] = at;
         if (earliest == null || at.isBefore(earliest)) earliest = at;
       }
       _financeDays = days;
+      await NoticeStore.tellAt(
+        prefs,
+        [
+          for (final MapEntry(:key, :value) in waiting.entries)
+            if (value == earliest) key,
+        ],
+        earliest,
+        now: now,
+      );
       if (earliest == null) {
         await _dropOneOff(_financeDueNotifId);
         return;

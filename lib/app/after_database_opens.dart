@@ -47,15 +47,18 @@ Future<void> runAfterDatabaseOpens(ProviderContainer container) async {
     // a retry or a long migration plans the reminders again.
     await DatabaseBootManager.opened;
     // Read only now: a retry opens a new database.
-    final notifSvc = container.read(routineNotificationServiceProvider);
     final situation = await AwesomeRoutineNotificationService.situation();
     await container.read(accountRowsFollowProvider).start();
     // L2-104: later changes and presses on "Done" need no new start.
-    unawaited(container.read(noticesFollowProvider).start(situation));
+    followNotices(container, situation);
     // A/1: the finance-due reminder follows the current finance owner.
     // Deferred one turn so the account lifetime has already moved on.
     ScopeService.changes.addListener(
-      () => Future<void>(notifSvc.rearmFinanceDue),
+      () => Future<void>(
+        () => container
+            .read(routineNotificationServiceProvider)
+            .rearmFinanceDue(),
+      ),
     );
     // v2 L9.2 — widget canlı kalsın: soğuk boot'ta bir kez ana ekran
     // widget'ını günceller (fire-and-forget, hatası burayı etkilemez).

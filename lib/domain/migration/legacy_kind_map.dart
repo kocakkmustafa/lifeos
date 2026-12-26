@@ -1408,14 +1408,12 @@ const List<LegacyKindEntry> _kLegacyMapTail = [
   LegacyKindEntry.exempt(_s, 'memory_facts.last_purge_at', _counter),
   LegacyKindEntry.exempt(_s, 'mentor.notice.frequency', 'screen preference'),
   LegacyKindEntry.exempt(_s, 'mentor_persona_id', 'screen preference'),
-  LegacyKindEntry.exempt(
-    _s,
-    'notice.done.<press>',
-    'press on a reminder, number and time only; becomes a routine log',
-  ),
+  // A press on a reminder until it is written as a routine log.
+  LegacyKindEntry.exempt(_s, 'notice.done.<press>', _marker),
   LegacyKindEntry.exempt(_s, 'notice.off', 'screen preference'),
   LegacyKindEntry.exempt(_s, 'notice.offset', _marker),
   LegacyKindEntry.exempt(_s, 'notice.times', _counter),
+  LegacyKindEntry.exempt(_s, 'notice.told', _marker),
   LegacyKindEntry.exempt(_s, 'receipt.scan.rationale.seen', _marker),
   LegacyKindEntry.exempt(_s, 'reminder_texts_version', _marker),
   LegacyKindEntry.exempt(_s, 'streak.enabled', 'feature switch'),

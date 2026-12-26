@@ -10,6 +10,7 @@ typedef PlannedNotice = ({int id, DateTime at, int instant, bool come});
 abstract final class NoticeStore {
   static const offKey = 'notice.off';
   static const _timesKey = 'notice.times';
+  static const _toldKey = 'notice.told';
   static const _offsetKey = 'notice.offset';
   static const _donePrefix = 'notice.done.';
 
@@ -70,6 +71,44 @@ abstract final class NoticeStore {
       if (t.come) t,
   ]);
 
+  /// Bills whose notice has come, as numbers that name neither bill nor
+  /// account ([bills] of [tellAt] below).
+  static Set<int> told(SharedPreferences prefs, {required DateTime now}) => {
+    for (final (bill, instant) in _told(prefs))
+      if (instant <= now.millisecondsSinceEpoch) bill,
+  };
+
+  /// The bills one planned notice speaks of. It replaces what was planned
+  /// before; what has come is kept for a month.
+  static Future<void> tellAt(
+    SharedPreferences prefs,
+    Iterable<int> bills,
+    DateTime? at, {
+    required DateTime now,
+  }) {
+    final ms = now.millisecondsSinceEpoch;
+    return prefs.setStringList(_toldKey, [
+      for (final (bill, instant) in _told(prefs))
+        if (instant <= ms && ms - instant < 31 * Duration.millisecondsPerDay)
+          '$bill|$instant',
+      if (at != null)
+        for (final bill in bills) '$bill|${at.millisecondsSinceEpoch}',
+    ]);
+  }
+
+  static Iterable<(int, int)> _told(SharedPreferences prefs) sync* {
+    for (final line in prefs.getStringList(_toldKey) ?? const <String>[]) {
+      if (line.split('|') case [final bill, final instant]) {
+        if ((int.tryParse(bill), int.tryParse(instant)) case (
+          final int bill,
+          final int instant,
+        )) {
+          yield (bill, instant);
+        }
+      }
+    }
+  }
+
   static Iterable<PlannedNotice> _kept(SharedPreferences prefs, DateTime now) =>
       times(
         prefs,
@@ -79,9 +118,11 @@ abstract final class NoticeStore {
   static Future<void> _write(
     SharedPreferences prefs,
     List<PlannedNotice> times,
-  ) => prefs.setStringList(_timesKey, [
-    for (final t in times) '${t.id}|${_wall(t.at)}|${t.instant}',
-  ]);
+  ) => times.isEmpty
+      ? prefs.remove(_timesKey)
+      : prefs.setStringList(_timesKey, [
+          for (final t in times) '${t.id}|${_wall(t.at)}|${t.instant}',
+        ]);
 
   /// The time on the clock, without a zone.
   static String _wall(DateTime d) => DateTime(

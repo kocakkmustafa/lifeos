@@ -396,6 +396,7 @@ const Map<String, String> kNotSearched = {
   'setting/notice.off': _exempt,
   'setting/notice.offset': _exempt,
   'setting/notice.times': _exempt,
+  'setting/notice.told': _exempt,
   'setting/receipt.scan.rationale.seen': _exempt,
   'setting/reminder_texts_version': _exempt,
   'setting/brain.storyShareFrom': _exempt,
