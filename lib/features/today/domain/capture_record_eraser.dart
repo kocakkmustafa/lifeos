@@ -20,6 +20,7 @@ import 'package:lifeos/core/storage/record_erasure_hook.dart';
 import 'package:lifeos/domain/capture/capture_candidate.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
 import 'package:lifeos/features/brain/domain/mood_replacement.dart';
+import 'package:lifeos/features/brain/story_day_cells.dart';
 import 'package:lifeos/features/finance/data/models/finance_models.dart';
 import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
 import 'package:lifeos/features/today/data/models/daily_entry.dart';
@@ -368,11 +369,14 @@ class CaptureRecordEraser {
         final c = await _s.brainCell('water:${_key(day)}');
         if (c == null || c.data['source'] != _qc) return;
         // The onboarding's first water writes the cell the same way (L2-040).
-        final sum = (await _quickEntries(
-          day,
-          TrackerTypes.hydrationMl,
-          sources: captureWaterSources,
-        )).fold<double>(0, (t, e) => t + e.value);
+        // L2-100: what story entries added to the day stays.
+        final sum =
+            storyShareOf(c) +
+            (await _quickEntries(
+              day,
+              TrackerTypes.hydrationMl,
+              sources: captureWaterSources,
+            )).fold<double>(0, (t, e) => t + e.value);
         if (sum <= 1e-6) {
           await _s.removeBrainCell(c.id);
         } else if (!_eq(sum, _val(c))) {
@@ -396,6 +400,8 @@ class CaptureRecordEraser {
       _cellLocked('sleep:${_key(day)}', () async {
         final c = await _s.brainCell('sleep:${_key(day)}');
         if (c == null || c.data['source'] != _qc) return;
+        // L2-100: the day's sleep is a story entry's: not the erased one's.
+        if (storyShareOf(c) != 0) return;
         final left = await _quickEntries(day, TrackerTypes.sleepTstMin);
         if (left.isEmpty) {
           await _s.removeBrainCell(c.id);
@@ -427,6 +433,7 @@ class CaptureRecordEraser {
         }
         final wc = await _s.brainCell('water:${_key(day)}');
         if (wc != null &&
+            storyShareOf(wc) == 0 &&
             (await _quickEntries(day, TrackerTypes.hydrationMl)).isEmpty) {
           out.add('brain'); // girişsiz kalmış gün hücresi
         }
@@ -437,6 +444,7 @@ class CaptureRecordEraser {
         final c = await _s.brainCell('sleep:${_key(day)}');
         if (c != null &&
             c.data['source'] == _qc &&
+            storyShareOf(c) == 0 &&
             (await _quickEntries(day, TrackerTypes.sleepTstMin)).isEmpty) {
           out.add('brain');
         }

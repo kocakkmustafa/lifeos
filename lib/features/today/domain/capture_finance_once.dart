@@ -1,6 +1,7 @@
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/record_erasure_hook.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
+import 'package:lifeos/features/brain/story_day_cells.dart';
 import 'package:lifeos/features/finance/data/finance_bridge_journal.dart';
 import 'package:lifeos/features/finance/data/models/finance_models.dart';
 import 'package:lifeos/features/finance/domain/finance_entry_service.dart';
@@ -228,7 +229,10 @@ Future<void> captureWaterCellOnce({
       if (fresh) await add(amount);
       return;
     }
-    final sum = (await quickEntries()).fold<double>(0, (t, e) => t + e.value);
+    // L2-100: what story entries added to the day stays.
+    final sum =
+        storyShareOf(c) +
+        (await quickEntries()).fold<double>(0, (t, e) => t + e.value);
     _checkRevision(revision);
     if (c == null) {
       if (sum > 1e-6) await add(sum);

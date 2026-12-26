@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -9,6 +10,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 class MemoryCategoryPreferences extends AsyncNotifier<Set<String>> {
   static const categories = ['health', 'finance', 'relationships'];
   static String key(String category) => 'memory.sensitive.$category';
+
+  /// L2-100: counts the stored answers (a category or the learning switch),
+  /// for what derives from records outside the widget tree.
+  static final ValueNotifier<int> changes = ValueNotifier<int>(0);
 
   /// Widget ağacı dışındaki okuyucular (hafıza türetmesi, bildirim) için.
   static Set<String> enabledIn(SharedPreferences prefs) => {
@@ -36,6 +41,7 @@ class MemoryCategoryPreferences extends AsyncNotifier<Set<String>> {
     if (!await prefs.setBool(key(category), enabled)) {
       throw StateError('Memory category preference was not saved');
     }
+    changes.value++;
   }
 
   @override
@@ -80,6 +86,7 @@ class MemoryLearningPreference extends AsyncNotifier<bool> {
     if (!await prefs.setBool('memory.learning', on)) {
       throw StateError('Memory learning preference was not saved');
     }
+    MemoryCategoryPreferences.changes.value++;
   }
 
   @override

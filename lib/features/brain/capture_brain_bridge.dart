@@ -2,6 +2,7 @@ import 'package:lifeos/domain/compute/quick_capture_parser.dart';
 import 'package:lifeos/features/brain/brain_service.dart';
 import 'package:lifeos/features/brain/domain/brain_repository.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
+import 'package:lifeos/features/brain/story_day_cells.dart';
 import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
 
 /// v2 L3 — hızlı-kayıt → beyin köprüsü.
@@ -74,6 +75,12 @@ class CaptureBrainBridge {
     if (_additive.contains(type)) {
       final existing = await _repo.cellById(id);
       final previous = (existing?.data['value'] as num?)?.toDouble() ?? 0;
+      // L2-100: the share of the story entries stays in the value and is
+      // named beside it, never folded into the base.
+      final share = storyShareOf(existing);
+      if (existing?.data[kStoryShare] case final story?) {
+        extra[kStoryShare] = story;
+      }
       if (mutationId == null) {
         value += previous;
       } else {
@@ -87,9 +94,12 @@ class CaptureBrainBridge {
         // A pre-existing total without a ledger is kept as its base.
         final base = raw is Map
             ? (existing?.data['base'] as num?)?.toDouble() ?? 0
-            : previous;
+            : previous - share;
         contributions[mutationId] = amount;
-        value = base + contributions.values.fold<double>(0, (s, v) => s + v);
+        value =
+            base +
+            share +
+            contributions.values.fold<double>(0, (s, v) => s + v);
         extra['base'] = base;
         extra['contributions'] = contributions;
       }
@@ -147,7 +157,10 @@ class CaptureBrainBridge {
     final cell = existing.copyWith(
       data: <String, Object?>{
         ...existing.data,
-        'value': base + contributions.values.fold<double>(0, (s, v) => s + v),
+        'value':
+            base +
+            storyShareOf(existing) +
+            contributions.values.fold<double>(0, (s, v) => s + v),
         'base': base,
         'contributions': contributions,
       },

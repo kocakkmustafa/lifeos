@@ -41,6 +41,7 @@ import 'package:lifeos/app/di/finance_subscription_binding.dart';
 import 'package:lifeos/app/di/measure_port_binding.dart';
 import 'package:lifeos/app/di/old_records_search_binding.dart';
 import 'package:lifeos/app/di/routine_story_port_binding.dart';
+import 'package:lifeos/app/di/story_brain_binding.dart';
 import 'package:lifeos/app/di/story_history_binding.dart';
 import 'package:lifeos/app/di/task_story_binding.dart';
 import 'package:lifeos/app/di/person_story_binding.dart';
@@ -120,6 +121,7 @@ class WriteGateRuntime {
     // The open brain store is bound by the brain's own opening (before the
     // gate in the app): only a test clears it.
     BrainStore.bound = null;
+    unbindStoryBrain();
     unbindAssetStory();
     unbindFinanceRules();
     unbindFinanceBudget();
@@ -276,6 +278,7 @@ Future<WriteGateStartupResult?> startWriteGateRuntime(
     // L2-062: the expense and measure kinds meet their families.
     bindExpensePort(db);
     bindMeasurePort();
+    bindStoryBrain(); // L2-100: a story's water and sleep in the insights
     // L2-082: the routine kind meets the routines family.
     bindRoutineStoryPort(db);
     bindTaskStoryPort(db); // L2-081: tasks told in a story

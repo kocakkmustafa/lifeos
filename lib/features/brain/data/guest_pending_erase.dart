@@ -1,6 +1,7 @@
 import 'package:lifeos/core/storage/capture_erase_intents.dart';
 import 'package:lifeos/features/brain/data/brain_owner_move.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
+import 'package:lifeos/features/brain/story_day_cells.dart';
 
 /// L2-022: what the guest's unfinished erases make of the day cells before
 /// they move, by the rules `CaptureRecordEraser` uses when it resumes an
@@ -52,15 +53,19 @@ BrainPendingErase guestPendingErase(
     }
     final tracker = days[cell.id];
     if (tracker == null) return cell;
+    // L2-100: a sleep day told in a story is not the erased entry's.
+    final share = storyShareOf(cell);
+    if (tracker != 'hydration_ml' && share != 0) return cell;
     final rows = left(cell.id.substring(cell.id.indexOf(':') + 1), tracker);
     double value(Map<dynamic, dynamic> row) =>
         (row['value'] as num?)?.toDouble() ?? 0;
     final corrected = tracker == 'hydration_ml'
-        ? rows.fold<double>(0, (sum, row) => sum + value(row))
+        ? rows.fold<double>(share, (sum, row) => sum + value(row))
         : rows.isEmpty
         ? 0.0
         : value(rows.last) / 60;
-    if (rows.isEmpty || (tracker == 'hydration_ml' && corrected <= 1e-6)) {
+    if ((rows.isEmpty && share == 0) ||
+        (tracker == 'hydration_ml' && corrected <= 1e-6)) {
       return null;
     }
     return cell.copyWith(data: {...cell.data, 'value': corrected});
