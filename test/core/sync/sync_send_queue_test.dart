@@ -548,6 +548,155 @@ void main() {
     expect(meta()['lastSyncError'], isNull);
   });
 
+  group('a record the server had in a form this app cannot read, gone there '
+      'since', () {
+    /// The server holds [_id] 31 in a form the app cannot read; it waits.
+    Future<void> waits(String reason) async {
+      final there = await row(
+        entry(31),
+        format: reason == 'newerFormat' ? 2 : 1,
+      );
+      if (reason == 'unreadable') there['nonce_b64'] = 'AAAAAAAAAAAAAAAA';
+      var arrived = false;
+      server.answer = (r, store) async {
+        if (!arrived && _Server.idOf(r) == _id(31)) {
+          arrived = true;
+          server.rows.remove(_id(31));
+          server.put(kEncryptedSyncTable, there);
+        }
+        return null;
+      };
+      server.rows.remove(_id(31));
+      await SyncService.syncNow(manual: true);
+      server.answer = null;
+      expect(waiting(_id(31))!['reason'], reason);
+      server.rows.remove(_id(31));
+    }
+
+    for (final (reason, status) in [
+      ('newerFormat', kSyncStatusUpdateApp),
+      ('unreadable', 'error'),
+    ]) {
+      test('$reason: unchanged here, it does not come back', () async {
+        await writeTracker(_id(31), ago: Duration.zero);
+        await SyncService.syncNow();
+        expect(server.rows, contains(_id(31)));
+        await waits(reason);
+        expect(meta()['syncStatus'], status);
+
+        for (var n = 0; n < 3; n++) {
+          await SyncService.syncNow(manual: true);
+          expect(server.rows, isNot(contains(_id(31))), reason: 'run $n');
+        }
+        expect(HiveService.readTracker(_id(31)), isNotNull);
+        expect(SyncService.heldResurrectionCount, 1);
+        expect(
+          meta()['syncStatus'],
+          'success',
+          reason: 'nothing waits any more',
+        );
+        // The person changes it: that is new and is sent.
+        await writeTracker(_id(31), ago: const Duration(seconds: -5));
+        await SyncService.syncNow(manual: true);
+        expect(server.rows, contains(_id(31)));
+      });
+
+      test('$reason: a version that was never sent goes', () async {
+        await writeTracker(_id(31), ago: Duration.zero);
+        await waits(reason);
+        await SyncService.syncNow(manual: true);
+        expect(server.rows, contains(_id(31)));
+        expect(SyncService.heldResurrectionCount, 0);
+        expect(meta()['syncStatus'], 'success');
+      });
+    }
+
+    test('an edited entry that was never sent goes', () async {
+      await writeEntry(31, ago: Duration.zero);
+      await waits('unreadable');
+      await SyncService.syncNow(manual: true);
+      expect(server.rows, contains(_id(31)));
+      expect(SyncService.heldResurrectionCount, 0);
+    });
+
+    for (final (moment, held) in [('before', false), ('after', true)]) {
+      test('a tracker goes with an entry made here $moment it was held; a '
+          'deleted entry does not bring it back', () async {
+        Future<void> write(int n, {bool deleted = false}) =>
+            HiveService.writeTrackerEntry(
+              _id(n),
+              {
+                ...entry(n, ago: Duration.zero),
+                'trackerId': _id(31),
+                'isDeleted': deleted,
+              },
+              pendingSync: true,
+              locallyCreated: true,
+            );
+        await writeTracker(_id(31), ago: Duration.zero);
+        await SyncService.syncNow();
+        await waits('unreadable');
+        await write(34, deleted: true);
+        if (held) {
+          await SyncService.syncNow(manual: true);
+          expect(HiveService.readTracker(_id(31)), isNotNull);
+          expect(server.rows, isNot(contains(_id(31))));
+          expect(SyncService.heldResurrectionCount, greaterThan(0));
+        }
+        await write(33);
+        await SyncService.syncNow(manual: true);
+        expect(server.rows, contains(_id(31)));
+        expect(server.rows, contains(_id(33)));
+        expect(SyncService.heldResurrectionCount, 0);
+        expect(meta()['syncStatus'], 'success');
+      });
+    }
+
+    test('a held tracker that is edited takes its entry along, also when the '
+        'run breaks off between them', () async {
+      final long = ms(const Duration(days: 60));
+      await writeTracker(_id(31), ago: const Duration(days: 60));
+      await HiveService.writeTrackerEntry(_id(33), {
+        ...entry(33, ago: const Duration(days: 60)),
+        'trackerId': _id(31),
+      });
+      await HiveService.updateScopedMeta({
+        'lastSyncAtEpochMs': ms(const Duration(days: 40)),
+        kSyncRunAtMetaKey: ms(const Duration(days: 40)),
+        kResurrectionHeldMetaKey: {_id(31): long, _id(33): -long},
+      });
+      await writeTracker(_id(31), ago: Duration.zero);
+      server.answer = (r, store) async => _Server.idOf(r) == _id(33)
+          ? throw http.ClientException('synthetic network fault')
+          : null;
+      await SyncService.syncNow(manual: true);
+      expect(meta()['syncStatus'], 'error');
+      expect(server.rows, contains(_id(31)));
+      server.answer = null;
+      await SyncService.syncNow(manual: true);
+      expect(server.rows, contains(_id(33)));
+      expect(SyncService.heldResurrectionCount, 0);
+    });
+
+    test('it stays held when the run breaks off behind it', () async {
+      await writeTracker(_id(31), ago: Duration.zero);
+      await SyncService.syncNow();
+      await waits('unreadable');
+      await writeTracker(_id(32), ago: Duration.zero);
+      server.answer = (r, store) async => _Server.idOf(r) == _id(32)
+          ? throw http.ClientException('synthetic network fault')
+          : null;
+      await SyncService.syncNow(manual: true);
+      expect(meta()['syncStatus'], 'error');
+      expect(SyncService.heldResurrectionCount, 1);
+
+      server.answer = null;
+      await SyncService.syncNow(manual: true);
+      expect(server.rows, contains(_id(32)));
+      expect(server.rows, isNot(contains(_id(31))));
+    });
+  });
+
   test('a tracker made while a run was sending is remembered as unsent and '
       'goes with the next run', () async {
     var made = false;
