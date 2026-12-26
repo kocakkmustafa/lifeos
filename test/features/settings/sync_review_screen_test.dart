@@ -6,11 +6,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lifeos/app/di/ai_gateway_providers.dart';
 import 'package:lifeos/app/di/provider_credential_providers.dart';
+import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/services/sync_service.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/features/settings/settings_screen.dart';
 import 'package:lifeos/features/settings/sync_review_screen.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/l10n/app_localizations_de.dart';
 import 'package:lifeos/l10n/app_localizations_en.dart';
 
 import '../../helpers/provider_credential_test_fakes.dart';
@@ -107,7 +109,7 @@ void main() {
   });
 
   testWidgets('both versions stand there, the one that counts first; seen, it '
-      'leaves the page and the settings', (tester) async {
+      'stays within reach until it goes', (tester) async {
     await begin(tester);
     await tester.runAsync(twoVersions);
     await pump(tester, '/');
@@ -127,13 +129,30 @@ void main() {
       await Future<void>.delayed(const Duration(milliseconds: 200));
     });
     await tester.pumpAndSettle();
-    expect(find.text('Mine'), findsNothing);
     expect(find.text(en.syncReviewEmpty), findsOneWidget);
+    expect(find.text(en.syncReviewSeen), findsNothing);
+    expect(top(en.syncReviewSeenBefore), lessThan(top('Mine')));
     expect(HiveService.readTracker(_t)!['title'], 'Theirs');
 
     await tester.pageBack();
     await tester.pumpAndSettle();
-    expect(find.text(en.syncReviewTitle), findsNothing);
+    expect(find.text(en.syncReviewRowSub(0)), findsOneWidget);
+    await end(tester);
+  });
+
+  testWidgets('another account signs in while the page is open: its texts '
+      'are gone at once', (tester) async {
+    await begin(tester);
+    await tester.runAsync(twoVersions);
+    await pump(tester, kSyncReviewPath);
+    expect(find.text('Mine'), findsOneWidget);
+    ScopeService.setCurrentUserId('another');
+    await tester.pumpAndSettle();
+    expect(find.text('Mine'), findsNothing);
+    expect(find.text('Theirs'), findsNothing);
+    ScopeService.setCurrentUserId(SyncDevicesFixture.account);
+    await tester.pumpAndSettle();
+    expect(find.text('Mine'), findsOneWidget);
     await end(tester);
   });
 
@@ -157,9 +176,11 @@ void main() {
       await SyncService.syncNow();
     });
     await pump(tester, '/');
-    await tester.tap(find.text(en.syncReviewTitle));
+    expect(find.text(en.syncReviewTitle), findsNothing);
+    await tester.tap(find.text(en.syncRefusedUpdateApp(1)));
     await tester.pumpAndSettle();
     expect(find.text(en.syncRefusedUpdateApp(1)), findsOneWidget);
+    expect(find.text(en.syncReviewEmpty), findsNothing);
     expect(find.text(en.syncRefusedTryAgain(1)), findsNothing);
     await end(tester);
   });
@@ -210,14 +231,49 @@ void main() {
       syncVersionText({
         'id': _t,
         'valueNum': 1500.5,
+        'unit': 'ml',
         'note': 'After lunch',
         'meta': {
           'tags': ['calm', 'home'],
         },
         'deviceId': 'phone-b',
-      }, 'de'),
-      '1.500,5\nAfter lunch\ncalm, home',
+      }, AppLocalizationsDe()),
+      '1.500,5 ml\nAfter lunch\ncalm, home',
     );
-    expect(syncVersionText({'id': _t, 'note': ' '}, 'en'), '');
+    expect(syncVersionText({'id': _t, 'note': ' '}, en), '');
+  });
+
+  test('two versions that differ only in yes and no, or in the day, do not '
+      'look the same', () {
+    final day = DateTime(2026, 5, 4, 9).millisecondsSinceEpoch;
+    String text(Json version) => syncVersionText(version, en);
+    expect(text({'valueBool': true}), en.rutinStringsRoutineYes);
+    expect(text({'valueBool': false}), en.brainCycleOptInNo);
+    expect(text({'entryDateEpochMs': day}), 'May 4, 2026');
+  });
+
+  test('a difference that is not listed is said', () {
+    bool said(String field, [Object? local, Object? remote]) =>
+        syncVersionsDifferUnseen({
+          'fieldDiffs': [
+            {'field': field, 'local': local, 'remote': remote},
+          ],
+        });
+    expect(said('iconName'), isTrue);
+    expect(said('cadence'), isTrue);
+    expect(said('note'), isFalse);
+    expect(
+      said(
+        'meta',
+        {
+          'tags': ['a'],
+        },
+        {
+          'tags': ['b'],
+        },
+      ),
+      isFalse,
+    );
+    expect(said('meta', {'mood': 1}, {'mood': 2}), isTrue);
   });
 }

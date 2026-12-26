@@ -1,5 +1,6 @@
 /// L2-126, L2-132: the versions that lost against another device, kept
-/// readable on this device. Encrypted box, never sent and never exported.
+/// readable on this device. Encrypted box, never sent; it is only copied to a
+/// new phone together with everything else.
 ///
 /// One key per record, so that keeping one more writes only that one: after a
 /// long time without a network a single pull can bring hundreds. Older app
@@ -91,6 +92,11 @@ final class ConflictAuditLog {
     return true;
   }
 
+  /// Records nobody has to look at (any more) also go without a new one coming.
+  Future<void> removeExpired({required int now}) => removeWhere(
+    (a) => (!isOpen(a) || a['scope'] == null) && now - _since(a) > kUndoLimitMs,
+  );
+
   /// All records, newest first.
   List<Map<String, dynamic>> read() => [for (final (_, a) in _entries()) a];
 
@@ -100,12 +106,17 @@ final class ConflictAuditLog {
     return count is int ? count : 0;
   }
 
-  /// The person looked at the records [ids].
-  Future<void> markSeen(Set<String> ids, {required int now}) async {
+  /// The person of [scope] looked at the records [ids].
+  Future<void> markSeen(
+    Set<String> ids, {
+    required String scope,
+    required int now,
+  }) async {
     await _splitOldList();
     await _box.putAll({
       for (final (key, a) in _entries())
-        if (ids.contains(a['id']) && isOpen(a)) key: {...a, seenAt: now},
+        if (a['scope'] == scope && ids.contains(a['id']) && isOpen(a))
+          key: {...a, seenAt: now},
     });
   }
 
@@ -117,11 +128,12 @@ final class ConflictAuditLog {
     final count = _entries().where((e) => own(e.$2)).length;
     await removeWhere(own);
     await _box.delete('$_droppedPrefix$scope');
-    await _box.compact();
+    await _box.flush();
     return count;
   }
 
-  /// Removes every record that [test] names, also from the old list.
+  /// Removes every record that [test] names, also from the old list, and its
+  /// bytes from the file: deleted rows stay in it until it is written anew.
   Future<void> removeWhere(bool Function(Map<String, dynamic>) test) async {
     if (!_entries().any((e) => test(e.$2))) return;
     await _splitOldList();
@@ -129,7 +141,7 @@ final class ConflictAuditLog {
       for (final (key, a) in _entries())
         if (test(a)) key,
     ]);
-    await _box.flush();
+    await _box.compact();
   }
 
   /// Newest first; the records of the old list are the oldest.

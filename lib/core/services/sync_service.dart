@@ -654,6 +654,7 @@ class SyncService {
         'lastSyncAtEpochMs': nextSyncAt,
         kSyncRunAtMetaKey: now,
         kSyncSendQueueMetaKey: queue.toMeta(),
+        kSyncSentVersionsMetaKey: SyncConflicts.sentNow(queue),
       });
     });
     // Everything else is done, but a refused record is still only here: that
@@ -808,7 +809,7 @@ class SyncService {
     final after = resume ? EncryptedPullPlace.read() : 0;
     observed.pullGoesOn = after > 0;
     final failedRowIds = <String>[];
-    final refused = SyncPullRefusals();
+    final refused = EncryptedPullPlace.refusedBefore(after);
     var lastChange = after;
     var maxSeen = lastSync;
     await for (final page in repo.pages(
@@ -827,15 +828,15 @@ class SyncService {
       await _applyEncryptedPage(lifetime, page, lastSync, stats, observed);
       // Okunamayan satırın önünde kalınır: devam eden çekim onu yeniden görür.
       if (resume && !observed.hadUnreadableEncryptedRows) {
-        await lifetime.local(() => EncryptedPullPlace.keep(page.lastChange));
+        await lifetime.local(
+          () => EncryptedPullPlace.keep(page.lastChange, refused),
+        );
       }
     }
     if (after > 0) {
       observed.remoteEncryptedIds.addAll(await repo.readIds(userId));
     }
-    await lifetime.local(
-      () => EncryptedPullPlace.finish(lastChange, refused, whole: after == 0),
-    );
+    await lifetime.local(() => EncryptedPullPlace.finish(lastChange, refused));
     observed.waitsForUpdate = SyncPullRefusals.read().newerFormatCount > 0;
     if (failedRowIds.isNotEmpty) {
       await lifetime.local(() => EncryptedPullPlace.logSkipped(failedRowIds));
@@ -930,7 +931,7 @@ class SyncService {
     record.meta.deviceId,
     conflicts,
     checkCurrent,
-    meta: record.meta,
+    record: record,
   );
 
   /// Ortak izci çekişi. Karar [TrackerSyncGateWriter] içinde yazım anındaki
@@ -942,7 +943,7 @@ class SyncService {
     String remoteDeviceId,
     SyncConflicts conflicts,
     void Function() checkCurrent, {
-    EncryptedSyncRecordMeta? meta,
+    DecryptedSyncRecord? record,
   }) async {
     if (id.isEmpty) return;
     ConflictAudit? lost;
@@ -953,9 +954,9 @@ class SyncService {
       decide: (local) {
         lost = null;
         if (local == null) {
-          return isDeletedHere(id, remoteUpdated, remoteDeviceId, remote)
-              ? null
-              : remote;
+          final next = conflicts.unlessDeletedHere(remote, record);
+          lost = next.heldBack;
+          return next.row;
         }
         final readable = SyncConflicts.isReadable('tracker', local);
         final takesRemote =
@@ -970,7 +971,7 @@ class SyncService {
             );
         lost = conflicts.auditOf(
           'tracker',
-          meta: meta,
+          record: record,
           local: local,
           remote: remote,
           takesRemote: takesRemote,
@@ -1015,14 +1016,14 @@ class SyncService {
       decide: (raw) {
         lost = null;
         if (raw == null) {
-          return isDeletedHere(remote.id, remoteUpdated, remoteDeviceId, pulled)
-              ? null
-              : pulled;
+          final next = conflicts.unlessDeletedHere(pulled, record);
+          lost = next.heldBack;
+          return next.row;
         }
         if (!SyncConflicts.isReadable('entry', raw)) {
           lost = conflicts.auditOf(
             'entry',
-            meta: record?.meta,
+            record: record,
             local: raw,
             remote: pulled,
             takesRemote: true,
@@ -1055,10 +1056,10 @@ class SyncService {
           remoteDeleted: false,
           localChanged:
               raw['localSyncPending'] == true ||
-              (!pulledBefore && at > conflicts.lastRunAt),
+              (!pulledBefore && conflicts.changedHere('entry', local.id, raw)),
           remoteChanged: record?.meta.change == null
               ? null
-              : conflicts.changedThere(record!.meta),
+              : conflicts.changedThere(record!),
           localStored: SyncRecordFormat.carryUnknown(raw, local.toMap()),
           remoteStored: pulled,
         );
@@ -1162,11 +1163,13 @@ class SyncService {
         if (local != null && order != 0) {
           lost = conflicts.auditOf(
             'plan',
-            meta: record.meta,
+            record: record,
             local: local,
             remote: remoteMap,
             takesRemote: takesRemote,
           );
+        } else if (local == null && !takesRemote) {
+          lost = conflicts.auditOfHeldBack(record);
         }
         if (!takesRemote) return null;
         return order == 0 ? local : remoteMap;

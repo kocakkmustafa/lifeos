@@ -6149,11 +6149,18 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get syncReviewIntro =>
-      'Dua perangkatmu mengubah catatan yang sama. Perubahan yang lebih baru berlaku. Versi lainnya tetap di sini, hanya di perangkat ini.';
+      'Dua perangkatmu mengubah catatan yang sama, atau perangkat ini tidak dapat membaca versinya sendiri. Versi yang berlaku ada di urutan pertama. Versi lainnya tetap di sini dan dihapus 30 hari setelah kamu melihatnya.';
 
   @override
   String get syncReviewClock =>
       'Jam perangkat menentukan mana yang lebih baru. Jika salah satunya keliru, versi yang salah bisa berlaku.';
+
+  @override
+  String get syncReviewSeenBefore => 'Sudah dilihat';
+
+  @override
+  String get syncReviewMore =>
+      'Kedua versi juga berbeda dalam hal yang tidak ditampilkan di sini, misalnya ikon, warna, atau frekuensi.';
 
   @override
   String get syncReviewEmpty => 'Tidak ada yang perlu dilihat.';

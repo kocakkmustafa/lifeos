@@ -6200,11 +6200,18 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get syncReviewIntro =>
-      'Deux de tes appareils ont modifié la même entrée. La modification la plus récente compte. L’autre version reste ici, seulement sur cet appareil.';
+      'Deux de tes appareils ont modifié la même entrée, ou cet appareil n’a pas pu lire sa propre version. La version qui compte est en premier. L’autre reste ici et disparaît 30 jours après que tu l’as vue.';
 
   @override
   String get syncReviewClock =>
       'Les horloges des appareils décident laquelle est la plus récente. Si l’une est fausse, la mauvaise version peut compter.';
+
+  @override
+  String get syncReviewSeenBefore => 'Déjà vues';
+
+  @override
+  String get syncReviewMore =>
+      'Les deux versions diffèrent aussi par un élément non affiché ici, par exemple l’icône, la couleur ou le rythme.';
 
   @override
   String get syncReviewEmpty => 'Rien à regarder.';

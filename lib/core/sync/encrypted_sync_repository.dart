@@ -695,6 +695,17 @@ class _SupabaseEncryptedSyncCasPort implements EncryptedSyncCasPort {
     if (rows.isEmpty) return null;
 
     final row = Map<String, dynamic>.from(rows.first);
+    // Before any key is asked for: keys of an account that used this phone
+    // earlier may still be on it.
+    if (row['user_id'] != candidate.row['user_id']) {
+      throw const EncryptedSyncPageException(
+        'read before a write gave a row of another account',
+        refusal: SyncRefusal.notYours,
+      );
+    }
+    if (row['id'] != candidate.row['id']) {
+      throw const EncryptedSyncRowException('another row than asked for');
+    }
     final DecryptedSyncRecord decrypted;
     try {
       decrypted = await EncryptedSyncRowCodec.read(

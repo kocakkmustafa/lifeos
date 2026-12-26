@@ -307,6 +307,13 @@ final class EncryptedSyncSender {
       for (final id in _ids(marks)) {
         checkCurrent();
         final raw = HiveService.readTombstone(id);
+        if (raw != null && _isSuperseded(id, raw)) {
+          // The record came back with a later version; the old deletion would
+          // be refused in every run.
+          await runLocal(() => HiveService.deleteTombstone(id));
+          queue.done(id);
+          continue;
+        }
         final record = raw == null ? null : SyncSendRecord.tombstone(raw);
         if (record != null) await _send(record);
       }
@@ -331,6 +338,24 @@ final class EncryptedSyncSender {
       }),
     );
     return _cursor;
+  }
+
+  static bool _isSuperseded(String id, Map<String, dynamic> mark) {
+    final deletedAt = mark['deletedAtEpochMs'];
+    final type = mark['entityType'];
+    if (mark['permanent'] == true ||
+        deletedAt is! int ||
+        type is! String ||
+        !kSupportedTombstoneEntityTypes.contains(type)) {
+      return false;
+    }
+    final row = switch (kindOfTrackerBox(tombstonedBoxOf(type))) {
+      'tracker' => HiveService.readTracker(id),
+      'plan' => HiveService.readTrackerPlan(id),
+      _ => HiveService.readEntry(id),
+    };
+    final at = row?['updatedAtEpochMs'];
+    return at is int && at > deletedAt;
   }
 
   Future<void> storeQueue() async {
@@ -484,13 +509,13 @@ final class EncryptedSyncSender {
   }
 
   /// L2-132: a version this device never took in is kept before it is replaced
-  /// on the server. What the pull of this run has read was weighed there; a
-  /// deletion is not weighed against the version it deletes, so it is here.
+  /// on the server. What the pull of this run has read was weighed there, also
+  /// against a deletion.
   Future<void> _keepReplaced(
     SyncSendRecord record,
     EncryptedSyncCandidate there,
   ) async {
-    if (record.kind != 'tombstone' && pulled.holdsRow(there)) return;
+    if (pulled.holdsRow(there)) return;
     final lost = conflicts.auditOfReplaced(record.id, record.payload, there);
     await runLocal(() => conflicts.keep(lost, checkCurrent));
   }

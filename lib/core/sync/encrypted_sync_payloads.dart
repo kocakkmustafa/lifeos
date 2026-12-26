@@ -60,29 +60,18 @@ String kindOfTrackerBox(String box) => switch (box) {
   _ => 'entry',
 };
 
-/// This device holds a deletion of [id] that is not older than the version
+/// This device holds a deletion of [remote] that is not older than this version
 /// of the server: the record does not come back before the deletion is sent.
-bool isDeletedHere(
-  String id,
-  int remoteUpdated,
-  String remoteDeviceId,
-  Map<String, dynamic> remote,
-) {
-  final mark = HiveService.readTombstone(id);
-  if (mark == null) return false;
-  return orderAgainst(
-        EncryptedSyncVersion(
-          updatedAt: DateTime.fromMillisecondsSinceEpoch(
-            remoteUpdated,
-            isUtc: true,
-          ),
-          deviceId: remoteDeviceId,
-          payload: remote,
-        ),
-        mark,
-        'deletedAtEpochMs',
-      ) <=
-      0;
+bool isDeletedHere(Map<String, dynamic> remote) {
+  final mark = HiveService.readTombstone('${remote['id']}');
+  final at = remote['updatedAtEpochMs'];
+  if (mark == null || at is! int) return false;
+  final version = EncryptedSyncVersion(
+    updatedAt: DateTime.fromMillisecondsSinceEpoch(at, isUtc: true),
+    deviceId: remote['deviceId'] as String? ?? '',
+    payload: remote,
+  );
+  return orderAgainst(version, mark, 'deletedAtEpochMs') <= 0;
 }
 
 /// Artı: [remote] yerel satırı yener (satır yoksa da); 0: aynı sürüm.

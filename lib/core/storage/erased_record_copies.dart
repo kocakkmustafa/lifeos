@@ -68,9 +68,15 @@ abstract final class ErasedRecordCopies {
     return changed ? next : runs;
   }
 
-  /// Çakışma kaydı kopyalar taşır (yerel, uzak; eski kayıtta birleşik).
-  static Future<void> _purgeAudits() async =>
-      HiveService.conflictAudits?.removeWhere(isCopyOfErased);
+  /// Çakışma kaydı kopyalar taşır (yerel, uzak; eski kayıtta birleşik). Only
+  /// those of the open account and those without one: a restored backup gives
+  /// the same ids to records of another account, which were not erased.
+  static Future<void> _purgeAudits() async {
+    final scope = HiveService.currentScope();
+    await HiveService.conflictAudits?.removeWhere(
+      (a) => (a['scope'] == scope || a['scope'] == null) && isCopyOfErased(a),
+    );
+  }
 
   /// Whether the conflict record [audit] belongs to an erased record.
   static bool isCopyOfErased(Map<String, dynamic> audit) => const [
