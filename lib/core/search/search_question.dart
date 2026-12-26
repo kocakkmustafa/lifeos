@@ -1,0 +1,351 @@
+/// L2-105 — a question asked in whole words ("when did I last go to the
+/// dentist"): what it asks for ([questionTerms]), the days it names
+/// ([takeDays], [takeMonth]) and which documents answer it ([nearDocuments]).
+///
+/// Used only after the search of every word as written found nothing. A
+/// document answers when it holds more than half of what is asked for: one
+/// shared common word ("ticket", "lesson") is not enough, and a question of
+/// two things needs both. Silence is better than a wrong source.
+library;
+
+import 'dart:math' as math;
+
+import 'package:sqlite3/sqlite3.dart' as sql;
+
+import 'package:lifeos/core/search/search_fold.dart';
+import 'package:lifeos/core/search/search_language.dart';
+import 'package:lifeos/core/search/search_letters.dart';
+import 'package:lifeos/core/search/search_words.dart';
+
+/// The most things of a question that are looked for.
+const int kQuestionMaxTerms = 8;
+
+/// The most words of the index taken for one word of a question.
+const int _maxRelated = 64;
+
+/// The words of the index, for finding forms of a word.
+const String kQuestionVocabularySchema =
+    "CREATE VIRTUAL TABLE search_vocab USING fts5vocab('search_fts', 'row')";
+
+DateTime _back(DateTime d, int n) => DateTime(d.year, d.month, d.day - n);
+
+/// [words] with the relative days of [language] ("gestern", "先週") taken
+/// out. Turkish and English are read by [readSearchWords] already.
+SearchWords takeDays(
+  SearchWords words,
+  SearchLanguage language, {
+  required DateTime now,
+}) {
+  final today = DateTime(now.year, now.month, now.day);
+  final monday = _back(today, today.weekday - 1);
+  final rules = [
+    (language.beforeYesterday, _back(today, 2), _back(today, 2)),
+    (language.yesterday, _back(today, 1), _back(today, 1)),
+    (language.lastWeek, _back(monday, 7), _back(monday, 1)),
+    (language.thisWeek, monday, today),
+    (
+      language.lastMonth,
+      DateTime(today.year, today.month - 1),
+      DateTime(today.year, today.month, 0),
+    ),
+    (language.thisMonth, DateTime(today.year, today.month), today),
+    (language.today, today, today),
+  ];
+  var out = SearchWords(
+    text: plainLetters(words.text).replaceAll(RegExp('[‘’]'), "'"),
+    fromDay: words.fromDay,
+    toDay: words.toDay,
+  );
+  for (final (pattern, from, to) in rules) {
+    if (pattern.isEmpty) continue;
+    final m = _alone(pattern, language).firstMatch(out.text);
+    if (m != null) out = _within(out, m, from, to);
+  }
+  return out;
+}
+
+/// [words] with a month taken out that is said by its name alone
+/// ("farmacia noviembre") or as a number ("11月"), or null when none is. Asked
+/// only when the words as written, the month among them, found nothing.
+SearchWords? takeMonth(
+  SearchWords words,
+  SearchLanguage language, {
+  required DateTime now,
+}) {
+  final text = plainLetters(words.text);
+  final RegExpMatch? m;
+  final int month;
+  if (language.months.isEmpty) {
+    m = RegExp(
+      '(?:(\\d{4})\\s*[年년]\\s*)?(?<!\\d)(1[0-2]|[1-9]|十[一二]?|[一二三四五六七八九])'
+      '\\s*[月월](?:[に에份]|에서)?(?:の|的)?',
+    ).firstMatch(text);
+    if (m == null) return null;
+    final said = m[2]!;
+    const digits = '一二三四五六七八九十';
+    month =
+        int.tryParse(said) ??
+        (said.length == 2
+            ? 10 + digits.indexOf(said[1]) + 1
+            : digits.indexOf(said) + 1);
+  } else {
+    final names = {
+      for (final (i, forms) in language.months.indexed)
+        for (final form in forms)
+          if (form != '-') form: i + 1,
+    };
+    final mark = language.monthMark.isEmpty
+        ? ''
+        : '(?:(?:${language.monthMark})\\s*)?';
+    final inner = _alone(
+      '$mark(${names.keys.join('|')})(?:\\s+(?:de |del |of )?(\\d{4}))?',
+      language,
+    ).firstMatch(text);
+    if (inner == null) return null;
+    m = inner;
+    month = names[inner[1]!]!;
+  }
+  final saidYear = int.tryParse((language.months.isEmpty ? m[1] : m[2]) ?? '');
+  // Without a year: the last one that has begun.
+  final year = saidYear ?? (month <= now.month ? now.year : now.year - 1);
+  return _within(
+    SearchWords(text: text, fromDay: words.fromDay, toDay: words.toDay),
+    m,
+    DateTime(year, month),
+    DateTime(year, month + 1, 0),
+  );
+}
+
+RegExp _alone(String pattern, SearchLanguage language) => language.unspaced
+    ? RegExp('(?:$pattern)(?:的|の|に)?')
+    : RegExp(
+        '(?<![\\p{L}\\p{N}])(?:$pattern)(?![\\p{L}\\p{N}])',
+        unicode: true,
+      );
+
+SearchWords _within(
+  SearchWords words,
+  RegExpMatch m,
+  DateTime from,
+  DateTime to,
+) {
+  int key(DateTime d) => d.year * 10000 + d.month * 100 + d.day;
+  final a = words.fromDay, b = words.toDay;
+  return SearchWords(
+    text: words.text
+        .replaceRange(m.start, m.end, ' ')
+        .replaceAll(RegExp(r'\s+'), ' ')
+        .trim(),
+    fromDay: a == null ? key(from) : math.max(a, key(from)),
+    toDay: b == null ? key(to) : math.min(b, key(to)),
+  );
+}
+
+/// What [text] asks for: its words without the quiet ones of [language], in
+/// their order, each once.
+List<String> questionTerms(String text, SearchLanguage language) {
+  final out = <String>{};
+  for (final (run, unspaced) in scriptRuns(plainLetters(text))) {
+    if (unspaced) {
+      out.addAll(_unspacedTerms(run, language));
+    } else {
+      out.addAll(searchTokens(run).where((t) => !language.quiet.contains(t)));
+    }
+  }
+  return out.take(kQuestionMaxTerms).toList();
+}
+
+/// The pieces of an unspaced run between its quiet words. In Japanese the
+/// kana after a Han character are its ending, not a word.
+Iterable<String> _unspacedTerms(String run, SearchLanguage language) sync* {
+  final quiet = language.quiet.toList()
+    ..sort((a, b) => b.length.compareTo(a.length));
+  if (quiet.isEmpty) {
+    yield run;
+    return;
+  }
+  final cut = RegExp(quiet.map(RegExp.escape).join('|'));
+  final kana = run.runes.any((r) => isHiragana(r) || isKatakana(r));
+  if (!kana) {
+    yield* run.split(cut).where((t) => t.isNotEmpty);
+    return;
+  }
+  final part = StringBuffer();
+  final parts = <String>[];
+  int kindOf(int r) => isHan(r) ? 0 : (isHiragana(r) ? 1 : 2);
+  int? last;
+  for (final r in run.runes) {
+    final kind = kindOf(r);
+    if (last != null && kind != last) {
+      parts.add(part.toString());
+      part.clear();
+    }
+    part.writeCharCode(r);
+    last = kind;
+  }
+  parts.add(part.toString());
+  for (final (i, p) in parts.indexed) {
+    switch (kindOf(p.runes.first)) {
+      case 0:
+        yield* p.split(cut).where((t) => t.isNotEmpty);
+      case 1 when i == 0 || kindOf(parts[i - 1].runes.first) == 2:
+        yield* p.split(cut).where((t) => t.runes.length > 1);
+      case 2:
+        yield p;
+    }
+  }
+}
+
+/// Short endings of the languages in Latin letters, after a word of three.
+const Set<String> _shortEndings = {
+  's', 'es', 'e', 'en', 'er', 'ed', 'd', 'ing', 'n', 'a', 'o', 'os', 'as', //
+  'i', 'y', 'u', 'um', 'em', 'am', 'im', 'in', 'yi', 'da', 'de', 'ya', 'ye',
+  'nin', 'nun', 'dan', 'den', 'lar', 'ler', 'la', 'le', 'ta', 'te', 'si', 'su',
+};
+
+/// Whether [a] and [b] are forms of one word: one begins the other, or they
+/// share a long beginning and differ in short endings only.
+bool relatedWords(String a, String b) {
+  if (a == b) return true;
+  final x = a.runes.toList(), y = b.runes.toList();
+  var same = 0;
+  while (same < x.length && same < y.length && x[same] == y[same]) {
+    same++;
+  }
+  // A number is only itself.
+  if (RegExp(r'\d').hasMatch(a) || RegExp(r'\d').hasMatch(b)) return false;
+  final restA = x.length - same, restB = y.length - same;
+  if (isHangul(x.first)) {
+    return same >= 2 && restA <= 3 && restB <= 3;
+  }
+  if (restA == 0 || restB == 0) {
+    final rest = String.fromCharCodes((restA == 0 ? y : x).skip(same));
+    if (same < 3) return false;
+    if (same == 3) {
+      return _shortEndings.contains(rest) ||
+          // run, running; plan, planned.
+          (rest.length > 1 &&
+              rest.runes.first == x[same - 1] &&
+              _shortEndings.contains(rest.substring(1)));
+    }
+    return rest.runes.length <= 5;
+  }
+  // A Hindi vowel sign is a letter of its own here, so its stems are short.
+  if (x.first >= 0x0904 && x.first <= 0x0939) {
+    return same >= 3 && restA <= 2 && restB <= 2;
+  }
+  return same >= 4 && restA <= 3 && restB <= 3;
+}
+
+/// The forms a word may be looked up in: itself, an Arabic word without its
+/// article or the letter written onto it, an Indonesian verb without its
+/// prefix.
+List<String> _lookups(String term) => [
+  term,
+  ?withoutArticle(term),
+  if (term.length >= 5 && RegExp('^[وفبكل]').hasMatch(term)) term.substring(1),
+  if (RegExp(r'^(?:ber|di|me[nmr]?)(\w{4,})$').firstMatch(term) case final m?)
+    m[1]!,
+];
+
+String _quoted(String t) => '"${t.replaceAll('"', '""')}"';
+
+Set<String> _relatedInIndex(sql.Database db, String term) {
+  final out = <String>{};
+  for (final form in _lookups(term)) {
+    final runes = form.runes.toList();
+    final head = String.fromCharCodes(
+      runes.take(isHangul(runes.first) ? 2 : 3),
+    );
+    for (final row in db.select(
+      'SELECT term FROM search_vocab WHERE term >= ? AND term < ?',
+      [head, '$head\u{10FFFF}'],
+    )) {
+      final word = row['term'] as String;
+      if (relatedWords(form, word)) out.add(word);
+      if (out.length >= _maxRelated) return out;
+    }
+  }
+  return out;
+}
+
+Set<int> _holding(sql.Database db, String match) => {
+  for (final row in db.select(
+    'SELECT rowid AS id FROM search_fts WHERE search_fts MATCH ?',
+    [match],
+  ))
+    row['id'] as int,
+};
+
+/// Per document the share of [term] it holds, 0 to 1.
+Map<int, double> _shares(sql.Database db, String term) {
+  Set<int> holdingAny(Set<String> words) =>
+      words.isEmpty ? {} : _holding(db, words.map(_quoted).join(' OR '));
+  if (isUnspaced(term.runes.first)) {
+    final pieces = unspacedPieces(term);
+    if (term.runes.length == 1) {
+      return {
+        for (final id in _holding(db, '${_quoted(pieces.single)}*')) id: 1,
+      };
+    }
+    final covered = <int, Set<int>>{};
+    for (final (i, piece) in pieces.indexed) {
+      for (final id in _holding(db, _quoted(piece))) {
+        (covered[id] ??= {}).addAll([i, i + 1]);
+      }
+    }
+    return {
+      for (final MapEntry(:key, :value) in covered.entries)
+        key: value.length / (pieces.length + 1),
+    };
+  }
+  final whole = holdingAny(_relatedInIndex(db, term));
+  if (whole.isNotEmpty) return {for (final id in whole) id: 1};
+  // Two Korean words typed as one.
+  final runes = term.runes.toList();
+  if (isHangul(runes.first)) {
+    for (var cut = 2; cut <= runes.length - 2; cut++) {
+      final first = holdingAny(
+        _relatedInIndex(db, String.fromCharCodes(runes.take(cut))),
+      );
+      final both = first.intersection(
+        holdingAny(_relatedInIndex(db, String.fromCharCodes(runes.skip(cut)))),
+      );
+      if (both.isNotEmpty) return {for (final id in both) id: 1};
+    }
+  }
+  return {};
+}
+
+/// Row ids of the documents that answer a question for [terms], the ones
+/// that hold the rarer words first; of equal ones the latest day first.
+/// Only documents of [allowed] (row id to day).
+List<int> nearDocuments(
+  sql.Database db,
+  List<String> terms,
+  Map<int, int> allowed,
+) {
+  if (terms.isEmpty || allowed.isEmpty) return const [];
+  final share = <int, double>{};
+  final weight = <int, double>{};
+  for (final term in terms) {
+    final found = _shares(db, term)
+      ..removeWhere((id, _) => !allowed.containsKey(id));
+    if (found.isEmpty) continue;
+    final rare = math.log(1 + allowed.length / found.length);
+    for (final MapEntry(:key, :value) in found.entries) {
+      share[key] = (share[key] ?? 0) + value;
+      weight[key] = (weight[key] ?? 0) + value * rare;
+    }
+  }
+  final out = [
+    for (final MapEntry(:key, :value) in share.entries)
+      if (value > terms.length / 2) key,
+  ];
+  return out..sort((a, b) {
+    final byWeight = weight[b]!.compareTo(weight[a]!);
+    if (byWeight != 0) return byWeight;
+    final byDay = allowed[b]!.compareTo(allowed[a]!);
+    return byDay != 0 ? byDay : b.compareTo(a);
+  });
+}

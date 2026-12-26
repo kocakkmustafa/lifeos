@@ -10,6 +10,7 @@ import 'dart:io';
 
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lifeos/app/di/search_language_provider.dart';
 import 'package:lifeos/core/search/old_record_search.dart';
 import 'package:lifeos/core/search/record_search.dart';
 import 'package:lifeos/core/search/search_index.dart';
@@ -35,15 +36,20 @@ enum Outcome {
   silent,
 }
 
-/// Per language, per group: [found, wrong, silent].
-typedef Table = Map<String, Map<String, List<int>>>;
-
+/// v1 was known when the causes were repaired; v2 was written by someone who
+/// knew neither the search nor the results, and is the fair measure.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  for (final version in ['v1', 'v2']) {
+    group(version, () => _measure(version));
+  }
+}
+
+void _measure(String version) {
   final set =
       jsonDecode(
             File(
-              'test/core/search/source_finding_set_v1.json',
+              'test/core/search/source_finding_set_$version.json',
             ).readAsStringSync(),
           )
           as Map<String, Object?>;
@@ -55,12 +61,14 @@ void main() {
   final h = StoryBindingHarness();
   late DatabaseSearchRecordSource records;
   late SearchIndex index;
+  var speaks = 'en';
 
   setUp(() async {
     await h.setUp();
     records = DatabaseSearchRecordSource(h.db);
     index = SearchIndex(
       WithOldRecords(records, old: () => OldEntriesSearchSource(h.db)),
+      labels: searchLabelsOf(() => speaks),
     );
   });
   tearDown(() async {
@@ -118,7 +126,7 @@ void main() {
                   updatedAt: at,
                 ),
               );
-        case 'old_water':
+        case 'old_water' || 'old_sleep':
           await h.db
               .into(h.db.healthDailyLogs)
               .insert(
@@ -130,8 +138,8 @@ void main() {
                   protein: 0,
                   carbs: 0,
                   fats: 0,
-                  waterMl: payload['waterMl']! as int,
-                  sleepHours: 0,
+                  waterMl: payload['waterMl'] as int? ?? 0,
+                  sleepHours: (payload['sleepHours'] as num? ?? 0).toDouble(),
                   workoutCompleted: false,
                   cardioMinutes: 0,
                   stretchCompleted: false,
@@ -164,6 +172,7 @@ void main() {
       owner: _owner,
       enabledMask: SearchSensitive.all,
       limit: limit,
+      language: speaks,
     ))
       nameOf(hit),
   ];
@@ -203,8 +212,11 @@ void main() {
   });
 
   final measured = <String, Map<String, List<int>>>{};
+  final raw = <String>[];
+  final update = Platform.environment['UPDATE_ACCURACY'] == '1';
   for (final MapEntry(key: language, :value) in languages.entries) {
     test('measured: $language', () async {
+      speaks = language;
       final own = value! as Map<String, Object?>;
       await fill(own['records']! as Map<String, Object?>);
       final table = <String, List<int>>{};
@@ -269,16 +281,34 @@ void main() {
       // The raw result is the output of this test.
       // ignore: avoid_print
       print(lines.join('\n'));
-      expect(table, kMeasured[language]);
+      raw.addAll(lines);
+      if (update) return;
+      final held =
+          jsonDecode(File(_numbers).readAsStringSync()) as Map<String, Object?>;
+      expect(table, (held[version]! as Map<String, Object?>)[language]);
     });
   }
 
   tearDownAll(() {
-    // The table of docs/search/source-finding.md.
-    // ignore: avoid_print
-    print(jsonEncode(measured));
+    if (!update || measured.length != languages.length) return;
+    final file = File(_numbers);
+    final all = file.existsSync()
+        ? jsonDecode(file.readAsStringSync()) as Map<String, Object?>
+        : <String, Object?>{};
+    all[version] = measured;
+    file.writeAsStringSync(
+      '${const JsonEncoder.withIndent(' ').convert(all)}\n',
+    );
+    File(
+      'docs/search/source-finding-$version.tsv',
+    ).writeAsStringSync('${raw.join('\n')}\n');
   });
 }
+
+/// The numbers of docs/search/source-finding.md, per set, language and group
+/// [found, wrong, silent]. `UPDATE_ACCURACY=1` writes them and the raw
+/// result again; a change is read before it is committed.
+const _numbers = 'test/core/search/source_finding_measured.json';
 
 /// Questions of each group, per language.
 const Map<String, int> kAsked = {
@@ -288,162 +318,4 @@ const Map<String, int> kAsked = {
   'date': 2,
   'old': 2,
   'none': 4,
-};
-
-/// The numbers of docs/search/source-finding.md: per language and group
-/// [found, wrong, silent].
-const Table kMeasured = {
-  'tr': {
-    'same': [4, 0, 0],
-    'typed': [2, 0, 0],
-    'forms': [0, 0, 6],
-    'date': [1, 0, 1],
-    'old': [1, 1, 0],
-    'none': [4, 0, 0],
-    'change': [1, 0, 0],
-  },
-  'en': {
-    'same': [4, 0, 0],
-    'typed': [2, 0, 0],
-    'forms': [0, 0, 6],
-    'date': [2, 0, 0],
-    'old': [2, 0, 0],
-    'none': [4, 0, 0],
-    'change': [1, 0, 0],
-  },
-  'de': {
-    'same': [4, 0, 0],
-    'typed': [2, 0, 0],
-    'forms': [0, 0, 6],
-    'date': [0, 0, 2],
-    'old': [1, 0, 1],
-    'none': [4, 0, 0],
-    'change': [1, 0, 0],
-  },
-  'es': {
-    'same': [4, 0, 0],
-    'typed': [2, 0, 0],
-    'forms': [0, 0, 6],
-    'date': [0, 0, 2],
-    'old': [1, 0, 1],
-    'none': [4, 0, 0],
-    'change': [1, 0, 0],
-  },
-  'es_419': {
-    'same': [4, 0, 0],
-    'typed': [2, 0, 0],
-    'forms': [0, 0, 6],
-    'date': [0, 0, 2],
-    'old': [1, 0, 1],
-    'none': [4, 0, 0],
-    'change': [1, 0, 0],
-  },
-  'fr': {
-    'same': [4, 0, 0],
-    'typed': [2, 0, 0],
-    'forms': [0, 0, 6],
-    'date': [0, 0, 2],
-    'old': [1, 0, 1],
-    'none': [4, 0, 0],
-    'change': [1, 0, 0],
-  },
-  'it': {
-    'same': [4, 0, 0],
-    'typed': [2, 0, 0],
-    'forms': [0, 0, 6],
-    'date': [0, 0, 2],
-    'old': [1, 0, 1],
-    'none': [4, 0, 0],
-    'change': [1, 0, 0],
-  },
-  'pt': {
-    'same': [4, 0, 0],
-    'typed': [2, 0, 0],
-    'forms': [0, 0, 6],
-    'date': [0, 0, 2],
-    'old': [1, 0, 1],
-    'none': [4, 0, 0],
-    'change': [1, 0, 0],
-  },
-  'pt_BR': {
-    'same': [4, 0, 0],
-    'typed': [2, 0, 0],
-    'forms': [0, 0, 6],
-    'date': [0, 0, 2],
-    'old': [1, 0, 1],
-    'none': [4, 0, 0],
-    'change': [1, 0, 0],
-  },
-  'pl': {
-    'same': [4, 0, 0],
-    'typed': [1, 0, 1],
-    'forms': [0, 0, 6],
-    'date': [0, 0, 2],
-    'old': [1, 0, 1],
-    'none': [4, 0, 0],
-    'change': [1, 0, 0],
-  },
-  'ja': {
-    'same': [3, 0, 1],
-    'typed': [0, 0, 2],
-    'forms': [0, 0, 6],
-    'date': [0, 0, 2],
-    'old': [1, 1, 0],
-    'none': [4, 0, 0],
-    'change': [1, 0, 0],
-  },
-  'ko': {
-    'same': [4, 0, 0],
-    'typed': [1, 0, 1],
-    'forms': [0, 0, 6],
-    'date': [0, 0, 2],
-    'old': [1, 0, 1],
-    'none': [4, 0, 0],
-    'change': [1, 0, 0],
-  },
-  'zh': {
-    'same': [2, 0, 2],
-    'typed': [0, 0, 2],
-    'forms': [0, 0, 6],
-    'date': [0, 0, 2],
-    'old': [1, 0, 1],
-    'none': [4, 0, 0],
-    'change': [1, 0, 0],
-  },
-  'zh_Hans': {
-    'same': [2, 0, 2],
-    'typed': [0, 0, 2],
-    'forms': [0, 0, 6],
-    'date': [0, 0, 2],
-    'old': [1, 0, 1],
-    'none': [4, 0, 0],
-    'change': [1, 0, 0],
-  },
-  'ar': {
-    'same': [4, 0, 0],
-    'typed': [0, 0, 2],
-    'forms': [0, 0, 6],
-    'date': [0, 0, 2],
-    'old': [1, 0, 1],
-    'none': [4, 0, 0],
-    'change': [1, 0, 0],
-  },
-  'hi': {
-    'same': [4, 0, 0],
-    'typed': [1, 0, 1],
-    'forms': [0, 0, 6],
-    'date': [0, 0, 2],
-    'old': [1, 1, 0],
-    'none': [4, 0, 0],
-    'change': [1, 0, 0],
-  },
-  'id': {
-    'same': [4, 0, 0],
-    'typed': [2, 0, 0],
-    'forms': [0, 0, 6],
-    'date': [0, 0, 2],
-    'old': [1, 0, 1],
-    'none': [4, 0, 0],
-    'change': [1, 0, 0],
-  },
 };

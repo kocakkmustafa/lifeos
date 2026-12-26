@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:lifeos/app/di/search_index_provider.dart';
+import 'package:lifeos/app/di/search_language_provider.dart';
 import 'package:lifeos/core/safety/mentor_limits_switch.dart';
 import 'package:lifeos/core/search/health_sums.dart';
 import 'package:lifeos/core/search/record_search.dart';
@@ -132,6 +133,8 @@ final recordHitsProvider = FutureProvider.autoDispose<List<SearchHit>>((
     ),
     // Only when a meaning part is bound (kMeaningSearch); else the words.
     meaning: true,
+    // L2-105: whole questions, in the language the app speaks now.
+    language: ref.watch(searchLanguageProvider),
   );
 });
 

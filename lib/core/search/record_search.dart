@@ -1,6 +1,8 @@
 import 'package:lifeos/core/search/search_fold.dart';
 import 'package:lifeos/core/search/search_index.dart';
+import 'package:lifeos/core/search/search_language.dart';
 import 'package:lifeos/core/search/search_plan.dart';
+import 'package:lifeos/core/search/search_question.dart';
 import 'package:lifeos/core/search/search_words.dart';
 
 /// What the person chose next to the words: kinds, areas, one entity and a
@@ -29,6 +31,12 @@ class RecordSearchFilters {
 /// error, and never says how many were left out. [meaning] mixes in records
 /// close in meaning when the index has a meaning part (L2-149); answers built
 /// on numbers leave it off.
+///
+/// With [language] (the app's, as a tag) the words may be a whole question
+/// (L2-105): days said in that language count, and when every word as written
+/// finds nothing, a month said by its name counts as one and then the
+/// records that hold most of what is asked for are the hits, marked
+/// [SearchHit.near]; no number is ever computed over those.
 Future<List<SearchHit>> searchRecords(
   SearchIndex index, {
   required String raw,
@@ -38,9 +46,71 @@ Future<List<SearchHit>> searchRecords(
   RecordSearchFilters filters = const RecordSearchFilters(),
   int limit = 0,
   bool meaning = false,
+  String? language,
 }) async {
   if (owner.isEmpty) return const [];
-  final words = readSearchWords(raw, now: now);
+  final speaks = SearchLanguage.of(language);
+  var words = readSearchWords(raw, now: now);
+  if (speaks != null) words = takeDays(words, speaks, now: now);
+  Future<List<SearchHit>> ask(
+    SearchWords words, {
+    bool close = false,
+    List<String> terms = const [],
+  }) => _find(
+    index,
+    words,
+    owner: owner,
+    enabledMask: enabledMask,
+    filters: filters,
+    limit: limit,
+    meaning: close,
+    terms: terms,
+  );
+  try {
+    if (speaks == null || searchTokens(words.text).isEmpty) {
+      return await ask(words, close: meaning);
+    }
+    final asWritten = await ask(words);
+    if (asWritten.isNotEmpty) {
+      return meaning && index.hasMeaning
+          ? await ask(words, close: true)
+          : asWritten;
+    }
+    if (takeMonth(words, speaks, now: now) case final SearchWords month) {
+      words = month;
+      if (searchTokens(words.text).isNotEmpty) {
+        final inMonth = await ask(words);
+        if (inMonth.isNotEmpty) return inMonth;
+      }
+    }
+    final terms = questionTerms(words.text, speaks);
+    if (terms.isNotEmpty) {
+      final near = await ask(words, terms: terms);
+      if (near.isNotEmpty || !meaning) return near;
+      return await ask(words, close: true);
+    }
+    // Only a time was asked for ("what did I buy yesterday"): its records.
+    if (words.fromDay == null && words.toDay == null) return const [];
+    final days = await ask(
+      SearchWords(text: '', fromDay: words.fromDay, toDay: words.toDay),
+    );
+    return [for (final hit in days) hit.asNear()];
+  } on SearchPlanException {
+    // An invalid query (too long, too many kinds) finds nothing.
+    return const [];
+  }
+}
+
+Future<List<SearchHit>> _find(
+  SearchIndex index,
+  SearchWords words, {
+  required String owner,
+  required int enabledMask,
+  required RecordSearchFilters filters,
+  required int limit,
+  required bool meaning,
+  required List<String> terms,
+}) async {
   int? later(int? a, int? b) => a == null || (b != null && b > a) ? b : a;
   int? earlier(int? a, int? b) => a == null || (b != null && b < a) ? b : a;
   final from = later(words.fromDay, filters.fromDay);
@@ -50,26 +120,22 @@ Future<List<SearchHit>> searchRecords(
   final planned = filters.kinds.isNotEmpty || from != null || to != null;
   final after = filters.areas != 0 || filters.entity != null;
   if (noWord && !planned && !after) return const [];
-  try {
-    return await index.find(
-      SearchQuery(
-        text: words.text,
-        mode: SearchTextMode.prefix,
-        kinds: filters.kinds,
-        // Only an area or an entity chosen: every day, so that the planner
-        // has a filter; what is kept is decided after it.
-        fromDay: noWord && !planned ? 0 : from,
-        toDay: to,
-        areas: filters.areas,
-        entity: filters.entity,
-        limit: limit,
-        meaning: meaning,
-      ),
-      owner: owner,
-      enabledMask: enabledMask,
-    );
-  } on SearchPlanException {
-    // An invalid query (too long, too many kinds) finds nothing.
-    return const [];
-  }
+  return index.find(
+    SearchQuery(
+      text: words.text,
+      mode: SearchTextMode.prefix,
+      kinds: filters.kinds,
+      // Only an area or an entity chosen: every day, so that the planner
+      // has a filter; what is kept is decided after it.
+      fromDay: noWord && !planned ? 0 : from,
+      toDay: to,
+      areas: filters.areas,
+      entity: filters.entity,
+      limit: limit,
+      meaning: meaning,
+      terms: terms,
+    ),
+    owner: owner,
+    enabledMask: enabledMask,
+  );
 }
