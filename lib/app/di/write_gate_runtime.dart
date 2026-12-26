@@ -64,6 +64,7 @@ import 'package:lifeos/application/story/kinds/habit_check_kind.dart';
 import 'package:lifeos/application/story/kinds/journal_entry_kind.dart';
 import 'package:lifeos/application/story/story_origin_store.dart';
 import 'package:lifeos/domain/write_gate/item_list_undo.dart';
+import 'package:lifeos/domain/write_gate/undo_versions.dart';
 import 'package:lifeos/features/brain/data/brain_store.dart';
 import 'package:lifeos/domain/write_gate/inverse_cipher.dart';
 import 'package:lifeos/features/brain/data/people_store.dart';
@@ -121,6 +122,7 @@ class WriteGateRuntime {
     HabitCheckPorts.current = null;
     JournalEntryPorts.current = null;
     ItemListUndo.reset();
+    UndoVersions.reset();
     // The open brain store is bound by the brain's own opening (before the
     // gate in the app): only a test clears it.
     BrainStore.bound = null;
@@ -213,6 +215,7 @@ Future<WriteGateStartupResult?> startWriteGateRuntime(
   HabitCheckPorts.current = null;
   JournalEntryPorts.current = null;
   ItemListUndo.reset();
+  UndoVersions.reset();
   unbindAssetStory();
   unbindFinanceRules();
   unbindFinanceBudget();
@@ -243,6 +246,7 @@ Future<WriteGateStartupResult?> startWriteGateRuntime(
     // İzci kaydı yazımı bu andan itibaren kapıdan (Recovery ile eşzamanlı
     // olabilir: aynı kilit kümesi `writeGateLock` sıralar).
     TrackerEntryGateWriter.executor = rt.executor;
+    TrackerUndoVersions.bind();
     // L2-039: writers of the main database go through one transaction with
     // their journal row. A kind registered twice throws here: no gate.
     JournaledWriters.current = DriftJournaledWriter(
