@@ -82,7 +82,6 @@ function ops_private.encrypted_sync_usage_add(uuid,bigint,bigint,bigint,bigint,b
 function ops_private.measure(ops_private.rules) owner-rights
 function ops_private.plain_sync_remove(bigint,uuid,interval) caller-rights
 function ops_private.plain_sync_state() caller-rights
-function ops_private.plain_sync_writes_closed() caller-rights
 function ops_private.rights_changed() owner-rights
 function ops_private.rights_now() owner-rights
 function ops_private.service_resume(text[],text) owner-rights

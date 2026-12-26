@@ -15,10 +15,25 @@
 -- (DRAFT_encrypted_sync_tombstone_purge): a plain row without its deletion would
 -- bring the record back.
 --
+-- When this becomes a migration, its function joins the rights list.
 -- Way back: grant insert, update on public.trackers, public.tracker_entries,
 --   public.user_categories, public.user_entries to authenticated;
 revoke insert, update on public.trackers, public.tracker_entries, public.user_categories, public.user_entries
   from public, anon, authenticated, service_role;
+
+-- True when no client role can add or change a plain row.
+create function ops_private.plain_sync_writes_closed()
+returns boolean language sql stable security invoker set search_path = '' as $$
+  select not exists (
+    select 1
+      from unnest(array['public.trackers', 'public.tracker_entries',
+                        'public.user_categories', 'public.user_entries']) t(name),
+           unnest(array['anon', 'authenticated', 'service_role']) r(name),
+           unnest(array['insert', 'update']) w(name)
+     where has_any_column_privilege(r.name, t.name, w.name));
+$$;
+
+revoke all on function ops_private.plain_sync_writes_closed() from public, anon, authenticated, service_role;
 
 do $$
 begin

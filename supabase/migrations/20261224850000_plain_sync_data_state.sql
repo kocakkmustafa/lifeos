@@ -72,22 +72,11 @@ language sql stable security invoker set search_path = '' as $$
   order by 1, 2;
 $$;
 
--- True when no client role can add or change a plain row.
-create function ops_private.plain_sync_writes_closed()
-returns boolean language sql stable security invoker set search_path = '' as $$
-  select not exists (
-    select 1
-      from unnest(array['public.trackers', 'public.tracker_entries',
-                        'public.user_categories', 'public.user_entries']) t(name),
-           unnest(array['anon', 'authenticated', 'service_role']) r(name),
-           unnest(array['insert', 'update']) w(name)
-     where has_any_column_privilege(r.name, t.name, w.name));
-$$;
-
 -- Without p_expected it only says what it would remove. With it, it removes when
 -- the number of rows is exactly that one, and stops otherwise. It also stops
--- while a client role can still write plain rows: an older app sees only those,
--- and its times cannot tell when it was last at work.
+-- while a client role can still write plain rows (the function that says so comes
+-- with the closing): an older app sees only those, and its times cannot tell when
+-- it was last at work.
 --
 -- Only rows that are 'converted' go. A tracker stays while one of its entries
 -- stays: the entries hang on it and would go with it; the column held counts them.
@@ -103,12 +92,16 @@ declare
   v_trackers uuid[];
   v_found bigint;
   v_held bigint;
+  v_closed boolean := false;
 begin
   if p_quiet is null or p_quiet < interval '0' then
     raise exception 'plain_sync_remove: p_quiet is not a waiting time' using errcode = '22023';
   end if;
   if p_expected is not null then
-    if not ops_private.plain_sync_writes_closed() then
+    if to_regprocedure('ops_private.plain_sync_writes_closed()') is not null then
+      execute 'select ops_private.plain_sync_writes_closed()' into v_closed;
+    end if;
+    if not v_closed then
       raise exception 'plain_sync_remove: plain rows can still be written; nothing removed' using errcode = '55000';
     end if;
     -- An older snapshot would count what is no longer so.
@@ -159,4 +152,3 @@ $$;
 revoke all on ops_private.plain_sync_rows from public, anon, authenticated, service_role;
 revoke all on function ops_private.plain_sync_state() from public, anon, authenticated, service_role;
 revoke all on function ops_private.plain_sync_remove(bigint, uuid, interval) from public, anon, authenticated, service_role;
-revoke all on function ops_private.plain_sync_writes_closed() from public, anon, authenticated, service_role;

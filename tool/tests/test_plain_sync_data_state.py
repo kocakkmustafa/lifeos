@@ -176,6 +176,7 @@ class PlainSyncData(unittest.TestCase):
 
     def test_nobody_else_reads_or_calls_it(self):
         db = self.database()
+        db.file(DRAFT)
         for role in ("anon", "authenticated", "service_role"):
             for ask in ("select * from ops_private.plain_sync_rows", "select * from ops_private.plain_sync_state()",
                         "select * from ops_private.plain_sync_remove()",
@@ -194,7 +195,6 @@ class PlainSyncData(unittest.TestCase):
     def test_the_draft_closes_writing_and_leaves_reading_and_erasing(self):
         db = self.filled()
         self.act(db, tracker(31))
-        self.assertEqual(db.sql("select ops_private.plain_sync_writes_closed()"), "f")
         db.file(DRAFT)
         self.assertEqual(db.sql("select ops_private.plain_sync_writes_closed()"), "t")
         for write in (tracker(32), entry(33, 1), "update public.trackers set title = 'x'",
@@ -208,6 +208,8 @@ class PlainSyncData(unittest.TestCase):
         self.assertEqual([n for n in self.plain(db) if n in ("1", "11", "12")], [])
         db.sql("grant insert, update on public.trackers, public.tracker_entries to authenticated")
         self.assertEqual(db.sql("select ops_private.plain_sync_writes_closed()"), "f")
+        with self.assertRaisesRegex(replay.Failed, "plain rows can still be written"):
+            self.remove(db, "0")
         self.act(db, tracker(32))
 
 
