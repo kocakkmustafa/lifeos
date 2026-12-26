@@ -20360,4 +20360,35 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get startShowRiver => 'عرض نهر اليوم';
+
+  @override
+  String get healthNeedsSignIn =>
+      'سجّل الدخول أولًا. إذن البيانات الصحية مرتبط بحسابك، ومن دون حساب لا يُطلب شيء ولا يُقرأ شيء.';
+
+  @override
+  String healthNeedsPermission(String source) {
+    return 'اسمح أولًا بالبيانات الصحية في LifeOS. بعد ذلك يسألك $source عمّا يمكن قراءته.';
+  }
+
+  @override
+  String healthStoreNotHere(String source) {
+    return 'لا يعمل $source على هذا الهاتف. لا يزال بإمكانك إخبار LifeOS عن نومك وتمارينك.';
+  }
+
+  @override
+  String healthStoreNeedsUpdate(String source) {
+    return '$source غير مثبّت أو يحتاج إلى تحديث. افعل ذلك أولًا ثم حاول مرة أخرى.';
+  }
+
+  @override
+  String get healthStoreGet => 'افتح المتجر';
+
+  @override
+  String healthSheetFailed(String source) {
+    return 'لم تُفتح شاشة أذونات $source. لم يُقرأ شيء.';
+  }
+
+  @override
+  String get importPickerFailed =>
+      'لم تُفتح نافذة اختيار الملف. لم يتغيّر شيء. حاول مرة أخرى.';
 }

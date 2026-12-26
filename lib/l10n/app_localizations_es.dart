@@ -20425,6 +20425,37 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get startShowRiver => 'Mostrar el río del día';
+
+  @override
+  String get healthNeedsSignIn =>
+      'Primero inicia sesión. El permiso para los datos de salud pertenece a tu cuenta; sin ella no se pide ni se lee nada.';
+
+  @override
+  String healthNeedsPermission(String source) {
+    return 'Primero permite los datos de salud en LifeOS. Después, $source te preguntará qué se puede leer.';
+  }
+
+  @override
+  String healthStoreNotHere(String source) {
+    return '$source no funciona en este teléfono. Aun así puedes contarle a LifeOS tu sueño y tus entrenamientos.';
+  }
+
+  @override
+  String healthStoreNeedsUpdate(String source) {
+    return '$source no está instalado o necesita una actualización. Hazlo primero y vuelve a intentarlo.';
+  }
+
+  @override
+  String get healthStoreGet => 'Abrir la tienda';
+
+  @override
+  String healthSheetFailed(String source) {
+    return 'La pantalla de permisos de $source no se abrió. No se leyó nada.';
+  }
+
+  @override
+  String get importPickerFailed =>
+      'La ventana para elegir un archivo no se abrió. No se cambió nada. Vuelve a intentarlo.';
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
@@ -40848,4 +40879,35 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get startShowRiver => 'Mostrar el río del día';
+
+  @override
+  String get healthNeedsSignIn =>
+      'Primero inicia sesión. El permiso para los datos de salud pertenece a tu cuenta; sin ella no se pide ni se lee nada.';
+
+  @override
+  String healthNeedsPermission(String source) {
+    return 'Primero permite los datos de salud en LifeOS. Después, $source te preguntará qué se puede leer.';
+  }
+
+  @override
+  String healthStoreNotHere(String source) {
+    return '$source no funciona en este teléfono. Aun así puedes contarle a LifeOS tu sueño y tus entrenamientos.';
+  }
+
+  @override
+  String healthStoreNeedsUpdate(String source) {
+    return '$source no está instalado o necesita una actualización. Hazlo primero y vuelve a intentarlo.';
+  }
+
+  @override
+  String get healthStoreGet => 'Abrir la tienda';
+
+  @override
+  String healthSheetFailed(String source) {
+    return 'La pantalla de permisos de $source no se abrió. No se leyó nada.';
+  }
+
+  @override
+  String get importPickerFailed =>
+      'La ventana para elegir un archivo no se abrió. No se cambió nada. Vuelve a intentarlo.';
 }

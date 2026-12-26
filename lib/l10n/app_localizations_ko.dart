@@ -19689,4 +19689,35 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get startShowRiver => '하루의 흐름 보기';
+
+  @override
+  String get healthNeedsSignIn =>
+      '먼저 로그인하세요. 건강 데이터 권한은 계정에 속하므로, 계정이 없으면 아무것도 묻거나 읽지 않아요.';
+
+  @override
+  String healthNeedsPermission(String source) {
+    return '먼저 LifeOS에서 건강 데이터를 허용하세요. 그다음 무엇을 읽어도 되는지 $source에서 물어봐요.';
+  }
+
+  @override
+  String healthStoreNotHere(String source) {
+    return '이 휴대폰에서는 $source를 사용할 수 없어요. 수면과 운동은 LifeOS에 직접 말해도 돼요.';
+  }
+
+  @override
+  String healthStoreNeedsUpdate(String source) {
+    return '$source가 설치되어 있지 않거나 업데이트가 필요해요. 먼저 처리한 뒤 다시 시도하세요.';
+  }
+
+  @override
+  String get healthStoreGet => '스토어 열기';
+
+  @override
+  String healthSheetFailed(String source) {
+    return '$source 권한 화면이 열리지 않았어요. 아무것도 읽지 않았어요.';
+  }
+
+  @override
+  String get importPickerFailed =>
+      '파일 선택 창이 열리지 않았어요. 아무것도 변경되지 않았어요. 다시 시도하세요.';
 }

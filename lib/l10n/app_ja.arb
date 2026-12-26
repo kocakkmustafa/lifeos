@@ -7896,5 +7896,12 @@
   "settingsNoticesTitle": "通知",
   "settingsNoticesSub": "設定したリマインダーは時刻どおりに届きます。LifeOSからのお知らせは週に3回までで、夜は届きません。オフにすると何も届きません。",
   "settingsNoticesBlocked": "お使いの電話でLifeOSの通知が許可されていません。電話の設定で変更できます。",
-  "startShowRiver": "一日の流れを表示"
+  "startShowRiver": "一日の流れを表示",
+  "healthNeedsSignIn": "先にログインしてください。健康データの許可はアカウントに結び付いています。アカウントがなければ、何も確認せず、何も読み取りません。",
+  "healthNeedsPermission": "先に LifeOS で健康データを許可してください。そのあと、読み取ってよい内容を {source} が確認します。",
+  "healthStoreNotHere": "このスマートフォンでは {source} を使えません。睡眠やワークアウトは、これまでどおり LifeOS に話して記録できます。",
+  "healthStoreNeedsUpdate": "{source} がインストールされていないか、更新が必要です。先に済ませてから、もう一度お試しください。",
+  "healthStoreGet": "ストアを開く",
+  "healthSheetFailed": "{source} の許可画面が開きませんでした。何も読み取っていません。",
+  "importPickerFailed": "ファイルを選ぶ画面が開きませんでした。何も変更されていません。もう一度お試しください。"
 }

@@ -34839,6 +34839,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Show the Day River'**
   String get startShowRiver;
+
+  /// L2-153: health source screen, why nothing can be asked now and the way on.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in first. The permission for health data belongs to your account, so nothing is asked or read without one.'**
+  String get healthNeedsSignIn;
+
+  /// L2-153: health source screen, why nothing can be asked now and the way on.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow health data in LifeOS first. After that, {source} asks you what may be read.'**
+  String healthNeedsPermission(String source);
+
+  /// L2-153: health source screen, why nothing can be asked now and the way on.
+  ///
+  /// In en, this message translates to:
+  /// **'{source} does not work on this phone. You can still tell LifeOS about your sleep and workouts.'**
+  String healthStoreNotHere(String source);
+
+  /// L2-153: health source screen, why nothing can be asked now and the way on.
+  ///
+  /// In en, this message translates to:
+  /// **'{source} is not installed or needs an update. Do that first, then try again.'**
+  String healthStoreNeedsUpdate(String source);
+
+  /// L2-153: health source screen, why nothing can be asked now and the way on.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the store'**
+  String get healthStoreGet;
+
+  /// L2-153: health source screen, why nothing can be asked now and the way on.
+  ///
+  /// In en, this message translates to:
+  /// **'The permission screen of {source} did not open. Nothing was read.'**
+  String healthSheetFailed(String source);
+
+  /// L2-156: import screen, the system's file window did not open.
+  ///
+  /// In en, this message translates to:
+  /// **'The window to choose a file did not open. Nothing was changed. Try again.'**
+  String get importPickerFailed;
 }
 
 class _AppLocalizationsDelegate

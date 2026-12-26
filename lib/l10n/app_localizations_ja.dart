@@ -19621,4 +19621,35 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get startShowRiver => '一日の流れを表示';
+
+  @override
+  String get healthNeedsSignIn =>
+      '先にログインしてください。健康データの許可はアカウントに結び付いています。アカウントがなければ、何も確認せず、何も読み取りません。';
+
+  @override
+  String healthNeedsPermission(String source) {
+    return '先に LifeOS で健康データを許可してください。そのあと、読み取ってよい内容を $source が確認します。';
+  }
+
+  @override
+  String healthStoreNotHere(String source) {
+    return 'このスマートフォンでは $source を使えません。睡眠やワークアウトは、これまでどおり LifeOS に話して記録できます。';
+  }
+
+  @override
+  String healthStoreNeedsUpdate(String source) {
+    return '$source がインストールされていないか、更新が必要です。先に済ませてから、もう一度お試しください。';
+  }
+
+  @override
+  String get healthStoreGet => 'ストアを開く';
+
+  @override
+  String healthSheetFailed(String source) {
+    return '$source の許可画面が開きませんでした。何も読み取っていません。';
+  }
+
+  @override
+  String get importPickerFailed =>
+      'ファイルを選ぶ画面が開きませんでした。何も変更されていません。もう一度お試しください。';
 }

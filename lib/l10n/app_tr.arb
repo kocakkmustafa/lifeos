@@ -7764,5 +7764,12 @@
   "settingsNoticesTitle": "Bildirimler",
   "settingsNoticesSub": "Kurduğun hatırlatmalar saatinde gelir. LifeOS kendiliğinden haftada en çok üç kez yazar, gece yazmaz. Kapalıyken hiçbir şey gelmez.",
   "settingsNoticesBlocked": "Telefonun LifeOS bildirimlerine izin vermiyor. Bunu telefon ayarlarından değiştirebilirsin.",
-  "startShowRiver": "Gün Nehri'ni göster"
+  "startShowRiver": "Gün Nehri'ni göster",
+  "healthNeedsSignIn": "Önce giriş yap. Sağlık verisi izni hesabına bağlıdır; hesap olmadan hiçbir şey sorulmaz ve okunmaz.",
+  "healthNeedsPermission": "Önce LifeOS'ta sağlık verisine izin ver. Sonra neyin okunabileceğini {source} sorar.",
+  "healthStoreNotHere": "{source} bu telefonda çalışmıyor. Uykunu ve antrenmanlarını LifeOS'a yine de anlatabilirsin.",
+  "healthStoreNeedsUpdate": "{source} yüklü değil ya da güncellenmesi gerekiyor. Önce bunu yap, sonra yeniden dene.",
+  "healthStoreGet": "Mağazayı aç",
+  "healthSheetFailed": "{source} izin ekranı açılmadı. Hiçbir şey okunmadı.",
+  "importPickerFailed": "Dosya seçme penceresi açılmadı. Hiçbir şey değişmedi. Yeniden dene."
 }

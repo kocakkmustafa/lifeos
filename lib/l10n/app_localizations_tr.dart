@@ -20197,4 +20197,35 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get startShowRiver => 'Gün Nehri\'ni göster';
+
+  @override
+  String get healthNeedsSignIn =>
+      'Önce giriş yap. Sağlık verisi izni hesabına bağlıdır; hesap olmadan hiçbir şey sorulmaz ve okunmaz.';
+
+  @override
+  String healthNeedsPermission(String source) {
+    return 'Önce LifeOS\'ta sağlık verisine izin ver. Sonra neyin okunabileceğini $source sorar.';
+  }
+
+  @override
+  String healthStoreNotHere(String source) {
+    return '$source bu telefonda çalışmıyor. Uykunu ve antrenmanlarını LifeOS\'a yine de anlatabilirsin.';
+  }
+
+  @override
+  String healthStoreNeedsUpdate(String source) {
+    return '$source yüklü değil ya da güncellenmesi gerekiyor. Önce bunu yap, sonra yeniden dene.';
+  }
+
+  @override
+  String get healthStoreGet => 'Mağazayı aç';
+
+  @override
+  String healthSheetFailed(String source) {
+    return '$source izin ekranı açılmadı. Hiçbir şey okunmadı.';
+  }
+
+  @override
+  String get importPickerFailed =>
+      'Dosya seçme penceresi açılmadı. Hiçbir şey değişmedi. Yeniden dene.';
 }

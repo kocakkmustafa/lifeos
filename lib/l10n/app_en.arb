@@ -10992,5 +10992,19 @@
   "settingsNoticesSub": "Reminders you set come at their time. On its own, LifeOS writes at most three times a week and not at night. Off: nothing comes.",
   "settingsNoticesBlocked": "Your phone does not allow notifications from LifeOS. You can change that in the phone settings.",
   "startShowRiver": "Show the Day River",
-  "@startShowRiver": {"description": "L2-224 c: button on the full start screen that shows the Day River (the day as one flowing line) as the start screen instead."}
+  "@startShowRiver": {"description": "L2-224 c: button on the full start screen that shows the Day River (the day as one flowing line) as the start screen instead."},
+  "healthNeedsSignIn": "Sign in first. The permission for health data belongs to your account, so nothing is asked or read without one.",
+  "@healthNeedsSignIn": {"description": "L2-153: health source screen, why nothing can be asked now and the way on."},
+  "healthNeedsPermission": "Allow health data in LifeOS first. After that, {source} asks you what may be read.",
+  "@healthNeedsPermission": {"description": "L2-153: health source screen, why nothing can be asked now and the way on.", "placeholders": {"source": {"type": "String"}}},
+  "healthStoreNotHere": "{source} does not work on this phone. You can still tell LifeOS about your sleep and workouts.",
+  "@healthStoreNotHere": {"description": "L2-153: health source screen, why nothing can be asked now and the way on.", "placeholders": {"source": {"type": "String"}}},
+  "healthStoreNeedsUpdate": "{source} is not installed or needs an update. Do that first, then try again.",
+  "@healthStoreNeedsUpdate": {"description": "L2-153: health source screen, why nothing can be asked now and the way on.", "placeholders": {"source": {"type": "String"}}},
+  "healthStoreGet": "Open the store",
+  "@healthStoreGet": {"description": "L2-153: health source screen, why nothing can be asked now and the way on."},
+  "healthSheetFailed": "The permission screen of {source} did not open. Nothing was read.",
+  "@healthSheetFailed": {"description": "L2-153: health source screen, why nothing can be asked now and the way on.", "placeholders": {"source": {"type": "String"}}},
+  "importPickerFailed": "The window to choose a file did not open. Nothing was changed. Try again.",
+  "@importPickerFailed": {"description": "L2-156: import screen, the system's file window did not open."}
 }

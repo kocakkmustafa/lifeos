@@ -7896,5 +7896,12 @@
   "settingsNoticesTitle": "Benachrichtigungen",
   "settingsNoticesSub": "Erinnerungen, die du einstellst, kommen zu ihrer Zeit. Von sich aus schreibt LifeOS höchstens dreimal pro Woche und nicht nachts. Aus: Es kommt nichts.",
   "settingsNoticesBlocked": "Dein Telefon erlaubt keine Benachrichtigungen von LifeOS. Das kannst du in den Telefoneinstellungen ändern.",
-  "startShowRiver": "Tagesfluss zeigen"
+  "startShowRiver": "Tagesfluss zeigen",
+  "healthNeedsSignIn": "Melde dich zuerst an. Die Erlaubnis für Gesundheitsdaten gehört zu deinem Konto; ohne Konto wird nichts gefragt und nichts gelesen.",
+  "healthNeedsPermission": "Erlaube zuerst Gesundheitsdaten in LifeOS. Danach fragt {source}, was gelesen werden darf.",
+  "healthStoreNotHere": "{source} funktioniert auf diesem Telefon nicht. Du kannst LifeOS trotzdem von deinem Schlaf und deinen Trainings erzählen.",
+  "healthStoreNeedsUpdate": "{source} ist nicht installiert oder braucht ein Update. Erledige das zuerst und versuche es dann erneut.",
+  "healthStoreGet": "Store öffnen",
+  "healthSheetFailed": "Der Berechtigungsbildschirm von {source} wurde nicht geöffnet. Es wurde nichts gelesen.",
+  "importPickerFailed": "Das Fenster zur Dateiauswahl wurde nicht geöffnet. Es wurde nichts geändert. Versuche es erneut."
 }

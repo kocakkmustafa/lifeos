@@ -20340,4 +20340,35 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get startShowRiver => 'Tampilkan alur hari';
+
+  @override
+  String get healthNeedsSignIn =>
+      'Masuk dulu. Izin untuk data kesehatan terikat pada akunmu; tanpa akun, tidak ada yang diminta atau dibaca.';
+
+  @override
+  String healthNeedsPermission(String source) {
+    return 'Izinkan dulu data kesehatan di LifeOS. Setelah itu $source menanyakan apa yang boleh dibaca.';
+  }
+
+  @override
+  String healthStoreNotHere(String source) {
+    return '$source tidak berfungsi di ponsel ini. Kamu tetap bisa menceritakan tidur dan latihanmu kepada LifeOS.';
+  }
+
+  @override
+  String healthStoreNeedsUpdate(String source) {
+    return '$source belum terpasang atau perlu diperbarui. Lakukan itu dulu, lalu coba lagi.';
+  }
+
+  @override
+  String get healthStoreGet => 'Buka toko aplikasi';
+
+  @override
+  String healthSheetFailed(String source) {
+    return 'Layar izin $source tidak terbuka. Tidak ada yang dibaca.';
+  }
+
+  @override
+  String get importPickerFailed =>
+      'Jendela untuk memilih file tidak terbuka. Tidak ada yang diubah. Coba lagi.';
 }

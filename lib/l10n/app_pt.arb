@@ -7896,5 +7896,12 @@
   "settingsNoticesTitle": "Notificações",
   "settingsNoticesSub": "Os lembretes que você define chegam na hora marcada. Por conta própria, o LifeOS escreve no máximo três vezes por semana e não à noite. Desligado: não chega nada.",
   "settingsNoticesBlocked": "Seu celular não permite notificações do LifeOS. Você pode mudar isso nas configurações do celular.",
-  "startShowRiver": "Mostrar o rio do dia"
+  "startShowRiver": "Mostrar o rio do dia",
+  "healthNeedsSignIn": "Entre primeiro. A permissão para dados de saúde pertence à sua conta; sem conta, nada é pedido nem lido.",
+  "healthNeedsPermission": "Primeiro permita os dados de saúde no LifeOS. Depois, {source} pergunta o que pode ser lido.",
+  "healthStoreNotHere": "{source} não funciona neste celular. Você ainda pode contar ao LifeOS sobre seu sono e seus treinos.",
+  "healthStoreNeedsUpdate": "{source} não está instalado ou precisa de uma atualização. Faça isso primeiro e tente de novo.",
+  "healthStoreGet": "Abrir a loja",
+  "healthSheetFailed": "A tela de permissões de {source} não abriu. Nada foi lido.",
+  "importPickerFailed": "A janela para escolher um arquivo não abriu. Nada foi alterado. Tente de novo."
 }

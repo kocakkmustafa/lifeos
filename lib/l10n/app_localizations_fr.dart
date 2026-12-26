@@ -20511,4 +20511,35 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get startShowRiver => 'Afficher la rivière du jour';
+
+  @override
+  String get healthNeedsSignIn =>
+      'Connectez-vous d\'abord. L\'autorisation pour les données de santé est liée à votre compte ; sans compte, rien n\'est demandé ni lu.';
+
+  @override
+  String healthNeedsPermission(String source) {
+    return 'Autorisez d\'abord les données de santé dans LifeOS. Ensuite, $source vous demandera ce qui peut être lu.';
+  }
+
+  @override
+  String healthStoreNotHere(String source) {
+    return '$source ne fonctionne pas sur ce téléphone. Vous pouvez quand même parler à LifeOS de votre sommeil et de vos entraînements.';
+  }
+
+  @override
+  String healthStoreNeedsUpdate(String source) {
+    return '$source n\'est pas installé ou doit être mis à jour. Faites-le d\'abord, puis réessayez.';
+  }
+
+  @override
+  String get healthStoreGet => 'Ouvrir la boutique';
+
+  @override
+  String healthSheetFailed(String source) {
+    return 'L\'écran d\'autorisation de $source ne s\'est pas ouvert. Rien n\'a été lu.';
+  }
+
+  @override
+  String get importPickerFailed =>
+      'La fenêtre de choix du fichier ne s\'est pas ouverte. Rien n\'a été modifié. Réessayez.';
 }

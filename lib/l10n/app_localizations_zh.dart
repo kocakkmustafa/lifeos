@@ -19390,6 +19390,35 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get startShowRiver => '显示一日之河';
+
+  @override
+  String get healthNeedsSignIn => '请先登录。健康数据的权限属于你的账户；没有账户时，不会询问，也不会读取任何内容。';
+
+  @override
+  String healthNeedsPermission(String source) {
+    return '请先在 LifeOS 中允许使用健康数据。之后 $source 会询问可以读取哪些内容。';
+  }
+
+  @override
+  String healthStoreNotHere(String source) {
+    return '$source 无法在这部手机上使用。你仍然可以把睡眠和锻炼告诉 LifeOS。';
+  }
+
+  @override
+  String healthStoreNeedsUpdate(String source) {
+    return '$source 未安装或需要更新。请先完成，然后重试。';
+  }
+
+  @override
+  String get healthStoreGet => '打开应用商店';
+
+  @override
+  String healthSheetFailed(String source) {
+    return '$source 的权限页面没有打开。没有读取任何内容。';
+  }
+
+  @override
+  String get importPickerFailed => '选择文件的窗口没有打开。没有更改任何内容。请重试。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -38778,4 +38807,33 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get startShowRiver => '显示一日之河';
+
+  @override
+  String get healthNeedsSignIn => '请先登录。健康数据的权限属于你的账户；没有账户时，不会询问，也不会读取任何内容。';
+
+  @override
+  String healthNeedsPermission(String source) {
+    return '请先在 LifeOS 中允许使用健康数据。之后 $source 会询问可以读取哪些内容。';
+  }
+
+  @override
+  String healthStoreNotHere(String source) {
+    return '$source 无法在这部手机上使用。你仍然可以把睡眠和锻炼告诉 LifeOS。';
+  }
+
+  @override
+  String healthStoreNeedsUpdate(String source) {
+    return '$source 未安装或需要更新。请先完成，然后重试。';
+  }
+
+  @override
+  String get healthStoreGet => '打开应用商店';
+
+  @override
+  String healthSheetFailed(String source) {
+    return '$source 的权限页面没有打开。没有读取任何内容。';
+  }
+
+  @override
+  String get importPickerFailed => '选择文件的窗口没有打开。没有更改任何内容。请重试。';
 }

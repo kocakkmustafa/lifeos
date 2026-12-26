@@ -7896,5 +7896,12 @@
   "settingsNoticesTitle": "الإشعارات",
   "settingsNoticesSub": "التذكيرات التي تضبطها تصل في وقتها. ومن تلقاء نفسه يكتب LifeOS ثلاث مرات في الأسبوع على الأكثر، وليس ليلًا. عند الإيقاف لا يصل شيء.",
   "settingsNoticesBlocked": "هاتفك لا يسمح بإشعارات LifeOS. يمكنك تغيير ذلك من إعدادات الهاتف.",
-  "startShowRiver": "عرض نهر اليوم"
+  "startShowRiver": "عرض نهر اليوم",
+  "healthNeedsSignIn": "سجّل الدخول أولًا. إذن البيانات الصحية مرتبط بحسابك، ومن دون حساب لا يُطلب شيء ولا يُقرأ شيء.",
+  "healthNeedsPermission": "اسمح أولًا بالبيانات الصحية في LifeOS. بعد ذلك يسألك {source} عمّا يمكن قراءته.",
+  "healthStoreNotHere": "لا يعمل {source} على هذا الهاتف. لا يزال بإمكانك إخبار LifeOS عن نومك وتمارينك.",
+  "healthStoreNeedsUpdate": "{source} غير مثبّت أو يحتاج إلى تحديث. افعل ذلك أولًا ثم حاول مرة أخرى.",
+  "healthStoreGet": "افتح المتجر",
+  "healthSheetFailed": "لم تُفتح شاشة أذونات {source}. لم يُقرأ شيء.",
+  "importPickerFailed": "لم تُفتح نافذة اختيار الملف. لم يتغيّر شيء. حاول مرة أخرى."
 }

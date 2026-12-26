@@ -20386,6 +20386,37 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get startShowRiver => 'Mostrar o rio do dia';
+
+  @override
+  String get healthNeedsSignIn =>
+      'Entre primeiro. A permissão para dados de saúde pertence à sua conta; sem conta, nada é pedido nem lido.';
+
+  @override
+  String healthNeedsPermission(String source) {
+    return 'Primeiro permita os dados de saúde no LifeOS. Depois, $source pergunta o que pode ser lido.';
+  }
+
+  @override
+  String healthStoreNotHere(String source) {
+    return '$source não funciona neste celular. Você ainda pode contar ao LifeOS sobre seu sono e seus treinos.';
+  }
+
+  @override
+  String healthStoreNeedsUpdate(String source) {
+    return '$source não está instalado ou precisa de uma atualização. Faça isso primeiro e tente de novo.';
+  }
+
+  @override
+  String get healthStoreGet => 'Abrir a loja';
+
+  @override
+  String healthSheetFailed(String source) {
+    return 'A tela de permissões de $source não abriu. Nada foi lido.';
+  }
+
+  @override
+  String get importPickerFailed =>
+      'A janela para escolher um arquivo não abriu. Nada foi alterado. Tente de novo.';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -40770,4 +40801,35 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get startShowRiver => 'Mostrar o rio do dia';
+
+  @override
+  String get healthNeedsSignIn =>
+      'Entre primeiro. A permissão para dados de saúde pertence à sua conta; sem conta, nada é pedido nem lido.';
+
+  @override
+  String healthNeedsPermission(String source) {
+    return 'Primeiro permita os dados de saúde no LifeOS. Depois, $source pergunta o que pode ser lido.';
+  }
+
+  @override
+  String healthStoreNotHere(String source) {
+    return '$source não funciona neste celular. Você ainda pode contar ao LifeOS sobre seu sono e seus treinos.';
+  }
+
+  @override
+  String healthStoreNeedsUpdate(String source) {
+    return '$source não está instalado ou precisa de uma atualização. Faça isso primeiro e tente de novo.';
+  }
+
+  @override
+  String get healthStoreGet => 'Abrir a loja';
+
+  @override
+  String healthSheetFailed(String source) {
+    return 'A tela de permissões de $source não abriu. Nada foi lido.';
+  }
+
+  @override
+  String get importPickerFailed =>
+      'A janela para escolher um arquivo não abriu. Nada foi alterado. Tente de novo.';
 }
