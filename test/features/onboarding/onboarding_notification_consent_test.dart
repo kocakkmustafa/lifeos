@@ -24,6 +24,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../helpers/tap_when_ready.dart';
 
+/// Refusing takes the notice away; planning again only the old plan.
+bool _cancels(MethodCall call) =>
+    const {'cancelNotification', 'cancelSchedule'}.contains(call.method);
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   const channel = MethodChannel('awesome_notifications');
@@ -117,7 +121,7 @@ void main() {
               call.method == 'getUtcTimeZoneIdentifier') {
             return 'UTC';
           }
-          if (call.method == 'cancelNotification') {
+          if (_cancels(call)) {
             await cancelGate?.future;
             planned.remove(call.arguments);
           }
@@ -311,10 +315,7 @@ void main() {
               calls.where((c) => c.method == 'requestNotifications'),
               hasLength(decision == 'decline' ? 0 : 1),
             );
-            expect(
-              calls.where((c) => c.method == 'cancelNotification'),
-              isNotEmpty,
-            );
+            expect(calls.where(_cancels), isNotEmpty);
             final metadata = (await tester.runAsync(
               () => repo.metadataFor(id),
             ))!;
@@ -399,7 +400,7 @@ void main() {
             ))!['reminderTime'],
             '22:30',
           );
-          expect(calls.where((c) => c.method == 'cancelNotification'), isEmpty);
+          expect(calls.where(_cancels), isEmpty);
           await tester.runAsync(
             () => db.customStatement('DROP TRIGGER fixture_reminder_failure'),
           );
@@ -689,10 +690,7 @@ void main() {
           tester,
           find.widgetWithText(FilledButton, l10n.onb2NotifAccept),
         );
-        expect(
-          calls.where((c) => c.method == 'cancelNotification'),
-          hasLength(1),
-        );
+        expect(calls.where(_cancels), hasLength(1));
         var wiped = false;
         await tester.runAsync(() async {
           wiping = BackupLifecycle.wipe(() async {
@@ -704,6 +702,8 @@ void main() {
         await settleIO(tester);
         expect(wiped, isFalse);
         cancelGate!.complete();
+        // The schedule goes on in the test's own zone, which needs frames.
+        await settleIO(tester);
         await tester.runAsync(() => wiping!);
         await settleIO(tester);
         expect(wiped, isTrue);

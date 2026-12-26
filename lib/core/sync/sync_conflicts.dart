@@ -49,7 +49,7 @@ final class SyncConflicts {
   }
 
   /// No id of a record; gone with the next complete run.
-  static const String restoredMark = '';
+  static const String restoredMark = 'restored';
 
   final String deviceId;
 
@@ -84,6 +84,9 @@ final class SyncConflicts {
     };
   }
 
+  /// The ids this run has read from the server.
+  final arrived = <String>{};
+
   int total = 0;
   int autoMerged = 0;
   int deleteWins = 0;
@@ -116,6 +119,9 @@ final class SyncConflicts {
     if (local['localSyncPending'] == true) return true;
     if (at is int && _queue[id]?.at == at) return true;
     final sent = sentVersions;
+    // Before the first complete run only [arrived] is known to be there: a file
+    // can have been restored before the person signed in.
+    if (sent == null && lastRunAt <= 0 && !arrived.contains(id)) return true;
     // Entries carry the mark, except those of a restored backup file.
     if (kind == 'entry')
       return at is! int || (sent?.containsKey(restoredMark) ?? false);

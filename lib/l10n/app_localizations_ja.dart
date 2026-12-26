@@ -19591,4 +19591,15 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get ritualSettingsSub => '朝と夜に今日の画面でいくつか短い質問をします。スキップはいつでも大丈夫です。';
+
+  @override
+  String get settingsNoticesTitle => '通知';
+
+  @override
+  String get settingsNoticesSub =>
+      '設定したリマインダーは時刻どおりに届きます。LifeOSからのお知らせは週に3回までで、夜は届きません。オフにすると何も届きません。';
+
+  @override
+  String get settingsNoticesBlocked =>
+      'お使いの電話でLifeOSの通知が許可されていません。電話の設定で変更できます。';
 }
