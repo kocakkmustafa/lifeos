@@ -290,38 +290,52 @@ class _AiJournalEntryScreenState extends ConsumerState<AiJournalEntryScreen> {
 
               // Text input
               Expanded(
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: LifePalette.of(context).bgInset,
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: LifePalette.of(context).line),
-                  ),
-                  child: TextField(
-                    controller: _controller,
-                    maxLines: null,
-                    expands: true,
-                    textAlignVertical: TextAlignVertical.top,
-                    style: TextStyle(
-                      color: LifePalette.of(context).inkPrimary,
-                      fontSize: 16,
-                    ),
-                    decoration: InputDecoration(
-                      hintText: l10n.aiJournalHint,
-                      hintStyle: TextStyle(
-                        color: LifePalette.of(context).inkTertiary,
+                child: LayoutBuilder(
+                  builder: (context, box) => Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Expanded(
+                        child: Container(
+                          decoration: BoxDecoration(
+                            color: LifePalette.of(context).bgInset,
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(
+                              color: LifePalette.of(context).line,
+                            ),
+                          ),
+                          child: TextField(
+                            controller: _controller,
+                            maxLines: null,
+                            expands: true,
+                            textAlignVertical: TextAlignVertical.top,
+                            style: TextStyle(
+                              color: LifePalette.of(context).inkPrimary,
+                              fontSize: 16,
+                            ),
+                            decoration: InputDecoration(
+                              hintText: l10n.aiJournalHint,
+                              hintStyle: TextStyle(
+                                color: LifePalette.of(context).inkTertiary,
+                              ),
+                              border: InputBorder.none,
+                              contentPadding: const EdgeInsets.all(16),
+                            ),
+                            enabled: !_isProcessing,
+                          ),
+                        ),
                       ),
-                      border: InputBorder.none,
-                      contentPadding: const EdgeInsets.all(16),
-                    ),
-                    enabled: !_isProcessing,
+                      // L2-097: the person's own past records that share words; only
+                      // in the room the field leaves (keyboard up on a small phone).
+                      ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxHeight: (box.maxHeight - 96).clamp(0.0, 96.0),
+                        ),
+                        child: SingleChildScrollView(
+                          child: RelatedRecordsLine(draft: _controller),
+                        ),
+                      ),
+                    ],
                   ),
-                ),
-              ),
-              // L2-097: the person's own past records that share words.
-              ConstrainedBox(
-                constraints: const BoxConstraints(maxHeight: 96),
-                child: SingleChildScrollView(
-                  child: RelatedRecordsLine(draft: _controller),
                 ),
               ),
               const SizedBox(height: 12),
