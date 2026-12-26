@@ -31,10 +31,14 @@ abstract final class EncryptedPullPlace {
     int lastChange,
     SyncPullRefusals refused, {
     required bool whole,
-  }) => HiveService.updateScopedMeta({
-    kEncryptedPullAfterMetaKey: null,
-    kSyncSeenChangeMetaKey: lastChange,
-    kSyncPullRefusalsMetaKey:
-        (whole ? refused : refused.atLeast(SyncPullRefusals.read())).toMeta(),
-  });
+  }) {
+    final all = whole ? refused : refused.atLeast(SyncPullRefusals.read());
+    return HiveService.updateScopedMeta({
+      kEncryptedPullAfterMetaKey: null,
+      // An unreadable row was not seen: once it can be read, its version is
+      // still one that another device wrote since.
+      if (all.unreadable == 0) kSyncSeenChangeMetaKey: lastChange,
+      kSyncPullRefusalsMetaKey: all.toMeta(),
+    });
+  }
 }

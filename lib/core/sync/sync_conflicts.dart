@@ -3,6 +3,7 @@
 /// nothing is written.
 library;
 
+import 'package:lifeos/core/storage/erased_record_copies.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/sync/conflict_resolver.dart';
 import 'package:lifeos/core/sync/encrypted_sync_repository.dart';
@@ -56,23 +57,29 @@ final class SyncConflicts {
       return false;
     }
     final at = local['updatedAtEpochMs'];
-    return at is! int || at > lastRunAt || _queue[id]?.at == at;
+    return at is! int ||
+        at > lastRunAt ||
+        _queue[id]?.at == at ||
+        // The clock of this device was set back since: no time decides that.
+        lastRunAt > DateTime.now().millisecondsSinceEpoch;
   }
 
   /// Whether another device wrote the version of [meta] since the last pull.
-  bool changedThere(EncryptedSyncRecordMeta meta) {
+  bool changedThere(EncryptedSyncRecordMeta meta) =>
+      _changedThere(meta.id, meta.change, meta.deviceId, meta.updatedAt);
+
+  bool _changedThere(String id, int? change, String author, DateTime at) {
     // This device had an edit waiting because it could not read this version.
-    final waited = _queue[meta.id]?.reason;
+    final waited = _queue[id]?.reason;
     if (waited == SyncSendReason.newerFormat ||
         waited == SyncSendReason.unreadable) {
       return true;
     }
-    final change = meta.change;
     final seen = seenChange;
     if (change == null || seen == null) {
-      return meta.updatedAt.millisecondsSinceEpoch > lastRunAt;
+      return at.millisecondsSinceEpoch > lastRunAt;
     }
-    return change > seen && meta.deviceId != deviceId;
+    return change > seen && author != deviceId;
   }
 
   /// The record of a tracker or plan of which one version loses; null when
@@ -131,6 +138,33 @@ final class SyncConflicts {
     );
   }
 
+  /// The record of a version that came to the server after this run read it and
+  /// that [sent] now replaces there; null when it is no change of another
+  /// device. Nothing is written over it here, so no pull would keep it.
+  ConflictAudit? auditOfReplaced(
+    String id,
+    Map<String, dynamic> sent,
+    EncryptedSyncCandidate there,
+  ) {
+    final kind = there.row['record_type'];
+    if (kind is! String || kind == 'tombstone') return null;
+    final change = there.row['change_seq'];
+    final EncryptedSyncVersion(deviceId: author, :updatedAt, :payload) =
+        there.version;
+    if (!_changedThere(id, change is int ? change : null, author, updatedAt)) {
+      return null;
+    }
+    return conflictAuditOf(
+      kind: kind,
+      id: id,
+      local: sent,
+      remote: {...payload, 'deviceId': author},
+      takesRemote: false,
+      strategy: 'later-wins',
+      review: true,
+    );
+  }
+
   /// A damaged row cannot be compared: the version of the server counts, and
   /// the row stays in the records as it was.
   static bool isReadable(String kind, Map<String, dynamic> local) {
@@ -146,7 +180,15 @@ final class SyncConflicts {
   /// Keeps [audit]; throws when that is not possible.
   Future<void> keep(ConflictAudit? audit, void Function() checkCurrent) async {
     if (audit == null) return;
-    final added = await HiveService.appendConflictAudit(audit.toMap());
+    final row = audit.toMap();
+    // Nothing of a record erased for good stays anywhere on this device. Asked
+    // again afterwards: the erasure may have looked for copies meanwhile.
+    if (ErasedRecordCopies.isCopyOfErased(row)) return;
+    final added = await HiveService.appendConflictAudit(row);
+    if (ErasedRecordCopies.isCopyOfErased(row)) {
+      await HiveService.conflictAudits?.removeWhere((a) => a['id'] == audit.id);
+      return;
+    }
     checkCurrent();
     if (!added) return;
     total++;

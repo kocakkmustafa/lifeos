@@ -22,6 +22,7 @@ import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/sync/conflict_resolver.dart';
 import 'package:lifeos/core/sync/encrypted_sync_payloads.dart';
 import 'package:lifeos/core/sync/encrypted_sync_repository.dart';
+import 'package:lifeos/core/sync/sync_conflicts.dart';
 import 'package:lifeos/core/sync/sync_offline_guard.dart';
 import 'package:lifeos/core/sync/sync_record_format.dart';
 import 'package:lifeos/core/sync/sync_send_queue.dart';
@@ -78,6 +79,16 @@ final class PulledVersions {
 
   /// The server changed the row after it was read, to one that is not readable.
   void remove(String id) => _byId.remove(id);
+
+  /// Whether [row] is the version that was read.
+  bool holdsRow(EncryptedSyncCandidate row) =>
+      _byId['${row.row['id']}'] ==
+      _of(
+        '${row.row['record_type']}',
+        row.version.updatedAt.millisecondsSinceEpoch,
+        row.version.deviceId,
+        row.version.payload,
+      );
 
   bool holds(SyncSendRecord record) =>
       _byId[record.id] ==
@@ -243,6 +254,7 @@ final class EncryptedSyncSender {
     required this.pulled,
     required this.hold,
     required this.queue,
+    required this.conflicts,
     required this.manual,
   });
 
@@ -260,6 +272,7 @@ final class EncryptedSyncSender {
   final PulledVersions pulled;
   final ResurrectionHold hold;
   final SyncSendQueue queue;
+  final SyncConflicts conflicts;
   final bool manual;
 
   /// Record id → the version this run has dealt with (sent, found on the
@@ -437,6 +450,7 @@ final class EncryptedSyncSender {
         deviceId: record.deviceId,
         deletedAt: record.kind == 'tombstone' ? time : null,
         onNewerFormat: () => newerFormat = true,
+        beforeReplace: (there) => _keepReplaced(record, there),
         keyResolver: (owner, version) =>
             runLocal(() => SyncKeyService.getReadKeyForVersion(owner, version)),
       );
@@ -454,6 +468,18 @@ final class EncryptedSyncSender {
       return;
     }
     await _sent(record, outcome);
+  }
+
+  /// L2-132: a version this device never took in is kept before it is replaced
+  /// on the server. What the pull of this run has read was weighed there; a
+  /// deletion is not weighed against the version it deletes, so it is here.
+  Future<void> _keepReplaced(
+    SyncSendRecord record,
+    EncryptedSyncCandidate there,
+  ) async {
+    if (record.kind != 'tombstone' && pulled.holdsRow(there)) return;
+    final lost = conflicts.auditOfReplaced(record.id, record.payload, there);
+    await runLocal(() => conflicts.keep(lost, checkCurrent));
   }
 
   void _wait(SyncSendRecord record, SyncSendReason reason, int now) =>

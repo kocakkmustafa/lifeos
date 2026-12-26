@@ -196,6 +196,7 @@ void main() {
       (true, null, 'enabled_idle', 'not_collected'),
       (true, 'syncing', 'syncing', 'not_collected'),
       (true, 'success', 'success', 'not_collected'),
+      (true, 'update_app', 'update_app', 'not_collected'),
       (true, 'error', 'error', 'sync_error'),
       (null, 'success', 'unknown', 'not_collected'),
       ('true', 'error', 'unknown', 'not_collected'),

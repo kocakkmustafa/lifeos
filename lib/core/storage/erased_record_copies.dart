@@ -70,11 +70,12 @@ abstract final class ErasedRecordCopies {
 
   /// Çakışma kaydı kopyalar taşır (yerel, uzak; eski kayıtta birleşik).
   static Future<void> _purgeAudits() async =>
-      HiveService.conflictAudits?.removeWhere(
-        (a) => const [
-          'localSnapshot',
-          'remoteSnapshot',
-          'mergedSnapshot',
-        ].any((s) => _erased(a['entityId'], a[s])),
-      );
+      HiveService.conflictAudits?.removeWhere(isCopyOfErased);
+
+  /// Whether the conflict record [audit] belongs to an erased record.
+  static bool isCopyOfErased(Map<String, dynamic> audit) => const [
+    'localSnapshot',
+    'remoteSnapshot',
+    'mergedSnapshot',
+  ].any((s) => _erased(audit['entityId'], audit[s]));
 }
