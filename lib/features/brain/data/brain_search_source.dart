@@ -48,6 +48,13 @@ const Set<String> kBrainSelfKinds = {'current_self', 'dream_self'};
 /// Goal kinds whose title the person typed.
 const Set<String> kBrainGoalKinds = {'stated_goal', 'timed_goal'};
 
+/// The domains of a goal that name an area of the search by themselves.
+const Set<LifeDomain> _areasOfGoals = {
+  LifeDomain.health,
+  LifeDomain.finance,
+  LifeDomain.education,
+};
+
 class BrainSearchSource implements SearchRecordSource {
   BrainSearchSource({
     BrainStore? Function()? store,
@@ -141,14 +148,8 @@ class BrainSearchSource implements SearchRecordSource {
         // free words and needs every area.
         payload = {
           'name': label,
-          if (switch (cell.domain) {
-                LifeDomain.health => 'health',
-                LifeDomain.finance => 'finance',
-                LifeDomain.education => 'education',
-                _ => null,
-              }
-              case final String m)
-            'moduleType': m,
+          if (_areasOfGoals.contains(cell.domain))
+            'moduleType': cell.domain.name,
         };
       case CellFamily.event:
         final words = {
