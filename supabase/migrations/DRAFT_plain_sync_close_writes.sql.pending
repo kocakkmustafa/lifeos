@@ -1,28 +1,29 @@
--- DRAFT, not applied (the migration scan does not take .pending files). L2-133:
--- no account writes the plain sync tables any more.
+-- DRAFT (the migration scan does not take .pending files). L2-133: no client role
+-- adds or changes a row in the plain sync tables.
 --
 -- Reading stays: an app that converts reads them, and so does the check after an
 -- erasure. Deleting stays: public.erase_tracker_records removes plain rows with
--- the rights of the account that calls it.
+-- the rights of the account that calls it. No app writes public.user_categories
+-- and public.user_entries; they are closed as well.
 --
 -- What an older app then sees: its upload is refused (42501, HTTP 403), its sync
--- ends with an error, and what it holds stays on the phone. Nothing is lost and
--- nothing is stored in plain any more. Its way across is the update of the app:
--- the first encrypted run sends every record of the phone the server lacks, with
--- or without a plain row. So this comes after the version that converts has been
--- out for a while, and before ops_private.plain_sync_remove() is used for good.
+-- ends with an error, and what it holds stays on the phone. Its way across is the
+-- update of the app: the first encrypted run sends every record of the phone the
+-- server lacks, with or without a plain row. So this comes after the version that
+-- converts has been out for a while. ops_private.plain_sync_remove() removes
+-- nothing before it, and old deletions are only purged after that removal
+-- (DRAFT_encrypted_sync_tombstone_purge): a plain row without its deletion would
+-- bring the record back.
 --
--- Way back: grant insert, update on public.trackers, public.tracker_entries to authenticated;
-revoke insert, update on public.trackers, public.tracker_entries from authenticated;
+-- Way back: grant insert, update on public.trackers, public.tracker_entries,
+--   public.user_categories, public.user_entries to authenticated;
+revoke insert, update on public.trackers, public.tracker_entries, public.user_categories, public.user_entries
+  from public, anon, authenticated, service_role;
 
--- True when no client role can add or change a plain row.
-create function ops_private.plain_sync_writes_closed()
-returns boolean language sql stable security invoker set search_path = '' as $$
-  select not exists (
-    select 1
-      from unnest(array['public.trackers', 'public.tracker_entries']) t(name),
-           unnest(array['anon', 'authenticated', 'service_role']) r(name),
-           unnest(array['insert', 'update']) w(name)
-     where has_any_column_privilege(r.name, t.name, w.name));
+do $$
+begin
+  if not ops_private.plain_sync_writes_closed() then
+    raise exception 'a client role can still write a plain sync table';
+  end if;
+end;
 $$;
-revoke all on function ops_private.plain_sync_writes_closed() from public, anon, authenticated, service_role;

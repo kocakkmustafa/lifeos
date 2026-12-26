@@ -30,10 +30,10 @@ def entry(n, of, owner=A, at=OLD):
             f" values ('{record(n)}', '{owner}', '{record(of)}', '{at}', 1, '{at}', '{at}')")
 
 
-def secure(n, kind, owner=A, at=SAME_ON_THE_PHONE):
+def secure(n, kind, owner=A, at=SAME_ON_THE_PHONE, root=1):
     gone = ", now()" if kind == "tombstone" else ", null"
     return (f"insert into {SECURE} (id, user_id, record_type, schema_version, key_version, nonce_b64, ciphertext_b64,"
-            f" content_hash, device_id, updated_at, deleted_at) values ('{record(n)}', '{owner}', '{kind}', 1, 1, 'n', 'c',"
+            f" content_hash, device_id, updated_at, deleted_at) values ('{record(n)}', '{owner}', '{kind}', 1, {root}, 'n', 'c',"
             f" 'h', 'd', '{at}'{gone})")
 
 
@@ -42,8 +42,10 @@ class PlainSyncData(unittest.TestCase):
     database, session, act = order.Order.database, order.Order.session, order.Order.act
     waiting = order.Order.waiting
 
-    def filled(self):
+    def filled(self, closed=False):
         db = self.database()
+        if closed:
+            db.file(DRAFT)
         db.sql("; ".join([
             tracker(1), entry(11, 1), entry(12, 1), secure(1, "tracker"), secure(11, "entry"), secure(12, "tombstone"),
             # an entry that is not converted holds its tracker
@@ -59,8 +61,8 @@ class PlainSyncData(unittest.TestCase):
     def state(self, db):
         return db.sql("select source, state, accounts, records from ops_private.plain_sync_state()").splitlines()
 
-    def remove(self, db, *given):
-        return db.sql(f"select source, records from ops_private.plain_sync_remove({', '.join(given)})").splitlines()
+    def remove(self, db, *given, columns="source, records"):
+        return db.sql(f"select {columns} from ops_private.plain_sync_remove({', '.join(given)})").splitlines()
 
     def plain(self, db):
         return db.sql("select right(id::text, 2)::int from (select id from public.trackers union all"
@@ -73,17 +75,63 @@ class PlainSyncData(unittest.TestCase):
             "trackers|converted|2|3", "trackers|encrypted_older|1|1", "trackers|not_converted|1|3",
             "user_categories|never_read|0|0", "user_entries|never_read|0|0"])
 
+    def test_the_time_of_a_phone_without_its_zone(self):
+        db = self.database()
+        # (plain time, encrypted time): the wall clock kept as UTC, then the true time.
+        cases = [
+            ("2026-06-01T13:00:00.123789Z", "2026-06-01T10:00:00.123Z", "converted"),  # +03:00
+            ("2026-06-01T15:45:00.123Z", "2026-06-01T10:00:00.123Z", "converted"),  # +05:45
+            ("2026-06-02T00:00:00.123Z", "2026-06-01T10:00:00.123Z", "converted"),  # +14:00
+            ("2026-06-01T05:00:00.123Z", "2026-06-01T10:00:00.123Z", "converted"),  # -05:00
+            # an hour of work in between, on either side: nobody can say here
+            ("2026-06-01T13:59:10.123Z", "2026-06-01T10:00:00.123Z", "time_unclear"),
+            ("2026-06-01T09:59:10.123Z", "2026-06-01T10:00:00.123Z", "time_unclear"),
+            # later than any zone explains
+            ("2026-06-02T00:00:00.124Z", "2026-06-01T10:00:00.123Z", "encrypted_older"),
+            ("2026-05-31T21:59:00.123Z", "2026-06-01T10:00:00.123Z", "converted"),
+        ]
+        for n, (plain, encrypted, _) in enumerate(cases, 41):
+            db.sql(tracker(n, at=plain) + "; " + secure(n, "tracker", at=encrypted))
+        found = db.sql("select state from ops_private.plain_sync_rows order by id").splitlines()
+        self.assertEqual(found, [state for _, _, state in cases])
+
+    def test_a_copy_under_a_root_that_was_left_is_no_copy(self):
+        db = self.filled(closed=True)
+        db.sql("alter table public.sync_root_claims disable trigger user")
+        def claim(version, origin):
+            db.sql("insert into public.sync_root_claims (user_id, key_version, key_check_b64, origin)"
+                   f" values ('{A}', {version}, '{str(version) * 43}', '{origin}')")
+        claim(1, "kept")
+        claim(2, "next")
+        self.assertEqual(self.remove(db), ["tracker_entries|3", "trackers|2"])
+        claim(3, "restart")
+        self.assertIn("tracker_entries|closed_root|1|3", self.state(db))
+        self.assertEqual(self.remove(db), ["tracker_entries|0", "trackers|1"])
+        # Stored again under the root of today; then that one is taken back.
+        db.sql(f"update {SECURE} set key_version = 3, revision = revision + 1 where id = '{record(1)}'")
+        self.assertIn("trackers|converted|2|2", self.state(db))
+        claim(4, "back")
+        self.assertEqual(self.remove(db), ["tracker_entries|0", "trackers|1"])
+
+    def test_an_older_snapshot_is_refused(self):
+        db = self.filled(closed=True)
+        with self.assertRaisesRegex(replay.Failed, "call it in read committed"):
+            db.sql("begin isolation level repeatable read; select * from ops_private.plain_sync_remove(5); commit")
+
     def test_the_rehearsal_and_a_wrong_number_remove_nothing(self):
         db = self.filled()
         before = self.plain(db)
-        self.assertEqual(self.remove(db), ["tracker_entries|3", "trackers|2"])
+        self.assertEqual(self.remove(db, columns="*"), ["tracker_entries|3|0", "trackers|2|1"])
+        with self.assertRaisesRegex(replay.Failed, "plain rows can still be written; nothing removed"):
+            self.remove(db, "5")
+        db.file(DRAFT)
         for wrong in ("0", "4", "6"):
             with self.assertRaisesRegex(replay.Failed, f"{wrong} rows expected, 5 found; nothing removed"):
                 self.remove(db, wrong)
         self.assertEqual(self.plain(db), before)
 
     def test_only_converted_rows_go_and_nothing_goes_along(self):
-        db = self.filled()
+        db = self.filled(closed=True)
         stored = db.sql(f"select count(*) from {SECURE}")
         self.assertEqual(self.remove(db, "5"), ["tracker_entries|3", "trackers|2"])
         # 2 stays for its entry 22; 3 to 6 are not converted.
@@ -102,7 +150,7 @@ class PlainSyncData(unittest.TestCase):
                          "tracker_entries")
 
     def test_one_account_and_an_older_app_still_at_work(self):
-        db = self.filled()
+        db = self.filled(closed=True)
         self.assertEqual(self.remove(db, "null", f"'{B}'"), ["tracker_entries|0", "trackers|1"])
         db.sql(tracker(9, at="now"))
         self.assertEqual(self.remove(db), ["tracker_entries|0", "trackers|1"])
@@ -114,12 +162,13 @@ class PlainSyncData(unittest.TestCase):
 
     def test_a_write_beside_the_removal_is_not_lost(self):
         db = self.filled()
-        # An older app holds entry 11 while the removal starts: it waits, counts again and stops.
+        # A write that began before the closing holds entry 11 while the removal starts: it waits, counts again and stops.
         writer = self.session(db, "begin; update public.tracker_entries set value_num = 2, updated_at = now()"
                                   f" where id = '{record(11)}'; select pg_sleep(3); commit")
         for _ in range(600):
             if db.sql("select count(*) from pg_stat_activity where wait_event = 'PgSleep'") == "1":
                 break
+        db.file(DRAFT)
         with self.assertRaisesRegex(replay.Failed, "5 rows expected, 1 found; nothing removed"):
             self.remove(db, "5")
         self.assertEqual(writer.wait(timeout=60), 0)
@@ -129,7 +178,8 @@ class PlainSyncData(unittest.TestCase):
         db = self.database()
         for role in ("anon", "authenticated", "service_role"):
             for ask in ("select * from ops_private.plain_sync_rows", "select * from ops_private.plain_sync_state()",
-                        "select * from ops_private.plain_sync_remove()"):
+                        "select * from ops_private.plain_sync_remove()",
+                        "select ops_private.plain_sync_writes_closed()"):
                 with self.assertRaisesRegex(replay.Failed, "permission denied"):
                     db.sql(f"set role {role}; {ask}")
 
@@ -144,10 +194,13 @@ class PlainSyncData(unittest.TestCase):
     def test_the_draft_closes_writing_and_leaves_reading_and_erasing(self):
         db = self.filled()
         self.act(db, tracker(31))
+        self.assertEqual(db.sql("select ops_private.plain_sync_writes_closed()"), "f")
         db.file(DRAFT)
         self.assertEqual(db.sql("select ops_private.plain_sync_writes_closed()"), "t")
         for write in (tracker(32), entry(33, 1), "update public.trackers set title = 'x'",
-                      "update public.tracker_entries set note = 'x'"):
+                      "update public.tracker_entries set note = 'x'",
+                      f"insert into public.user_categories (user_id, name) values ('{A}', 'x')",
+                      f"insert into public.user_entries (user_id) values ('{A}')"):
             with self.assertRaisesRegex(replay.Failed, "42501.*permission denied"):
                 self.act(db, write)
         self.assertEqual(self.act(db, "select count(*) from public.trackers"), "7")
