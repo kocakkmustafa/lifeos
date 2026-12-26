@@ -13,6 +13,7 @@ import 'package:lifeos/application/story/kinds/kinds_072.dart';
 import 'package:lifeos/application/story/story_kinds.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/repositories/journaled_transaction.dart';
+import 'package:lifeos/domain/model_check/model_answer_sources.dart';
 import 'package:lifeos/domain/routing/message_router.dart';
 import 'package:lifeos/domain/story/story_kind.dart';
 import 'package:lifeos/domain/story/story_pipeline.dart';
@@ -699,6 +700,63 @@ void main() {
           for (final a in i.alternatives) a.proposal.kindId,
       ];
       expect(kinds, containsAll(['expense', financeGoalKind]));
+    });
+  });
+
+  group('a goal keeps the currency it is told in', () {
+    List<StripItem> read(String t) => proposeStory(
+      inputOf(t, profileCurrency: 'USD'),
+      [ExpenseKind(), kind],
+      now: writtenAt,
+    );
+    for (final (t, code) in [
+      ('save up 2000 EUR for a trip', 'EUR'),
+      ('save up €2000 for a trip', 'EUR'),
+      ('tatil için 2000 TL biriktirmek istiyorum', 'TRY'),
+      ('save up 2000 USD for a trip', 'USD'),
+    ]) {
+      test('a dollar store takes it: $t', () {
+        final i = read(t).single;
+        expect(i.proposal.kindId, financeGoalKind, reason: 'read first');
+        expect((i.proposal as FinanceGoalProposal).target, Money(200000, code));
+        expect(i.canChoose, isTrue, reason: '${i.verdict.gaps}');
+      });
+    }
+
+    test('an amount whose words name another currency stays blocked', () {
+      final input = inputOf('save up 2000 EUR for a trip');
+      final wrong = one(input.text, profile: 'USD').withField('name', 'trip');
+      SourceVerdict check(ModelRow row) => checkModelRows(
+        input.text,
+        [row],
+        reference: input.writtenAt,
+        now: writtenAt,
+        profileCurrency: 'USD',
+        languageCode: 'en',
+      );
+      final row = kind.toModelRow(wrong);
+      expect(check(row).isBlocked(0), isFalse);
+      ModelRow as(String code, {required bool own}) => ModelRow(
+        values: row.values,
+        money: true,
+        currency: code,
+        ownCurrency: own,
+        names: row.names,
+        checkDay: false,
+      );
+      expect(check(as('GBP', own: true)).isBlocked(0), isTrue);
+      expect(
+        check(as('EUR', own: false)).isBlocked(0),
+        isTrue,
+        reason: 'a store of one currency refuses it as before',
+      );
+    });
+
+    test('a payment stays a payment first', () {
+      expect(
+        read('I paid 2000 EUR to save up for a trip').first.proposal.kindId,
+        'expense',
+      );
     });
   });
 

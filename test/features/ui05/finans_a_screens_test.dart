@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:lifeos/features/finance/finance_screen.dart';
 import 'package:lifeos/features/finance/finance_transactions_screen.dart';
+import 'package:lifeos/features/finance/providers/finance_planning_providers.dart';
 import 'package:lifeos/features/finance/screens/budget_screen.dart';
 import 'package:lifeos/features/finance/screens/goals_screen.dart';
 import 'package:lifeos/features/finance/screens/portfolio_screen.dart';
@@ -153,5 +154,27 @@ void main() {
       overrides: finansAOverrides(budgets: []),
     );
     expect(find.text('Henüz bütçe yok.'), findsOneWidget);
+  });
+
+  testWidgets('a goal shows the currency it was told in', (t) async {
+    await pumpFinansA(
+      t,
+      const FinanceScreen(),
+      overrides: finansAOverrides(
+        goals: const [
+          GoalView(
+            id: 'g',
+            name: 'trip',
+            targetAmount: 2000,
+            currentAmount: 0,
+            monthlyContribution: 0,
+            currency: 'EUR',
+          ),
+        ],
+        symbol: r'$',
+      ),
+      language: 'en',
+    );
+    expect(find.textContaining('€'), findsOneWidget);
   });
 }

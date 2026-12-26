@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:lifeos/features/finance/domain/recurring_service.dart';
+import 'package:lifeos/features/finance/domain/services/currency_service.dart';
 import 'package:lifeos/features/finance/finance_a_parts.dart';
 import 'package:lifeos/features/finance/finance_display.dart';
 import 'package:lifeos/features/finance/finance_transactions_screen.dart';
@@ -269,9 +270,10 @@ class _GoalsCard extends ConsumerWidget {
     required bool last,
   }) {
     final ratio = g.targetAmount <= 0 ? 0.0 : g.currentAmount / g.targetAmount;
-    return Consumer(
-      builder: (context, ref, _) {
-        final symbol = ref.watch(currencySymbolProvider).value ?? r'$';
+    return Builder(
+      builder: (context) {
+        // A goal keeps the currency it was told in.
+        final symbol = CurrencyService.symbol(g.currency);
         final eta = finGoalEta(g, now);
         final text = g.targetAmount - g.currentAmount <= 0
             ? s.finEtaDone

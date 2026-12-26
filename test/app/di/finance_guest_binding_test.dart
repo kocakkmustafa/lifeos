@@ -80,6 +80,12 @@ void main() {
     expect(await screens.getGoals(), isEmpty);
   });
 
+  test('a goal told in euros is kept in euros beside a dollar store', () async {
+    await tell(FinanceGoalKind(), 'save up 2000 EUR for a trip');
+    final goal = (await screens.getGoals()).single;
+    expect((goal.targetAmount, goal.currency), (2000, 'EUR'));
+  });
+
   test('a subscription is on its screen, undo takes it away', () async {
     final (c, saved) = await tell(
       SubscriptionKind(),

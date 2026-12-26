@@ -75,6 +75,7 @@ class ModelRow {
     this.typeKey = 'type',
     this.money = false,
     this.currency,
+    this.ownCurrency = false,
     this.people = const {},
     this.names = const {},
     this.times = const {},
@@ -97,6 +98,11 @@ class ModelRow {
 
   /// Currency the model gave (ISO code), null = the profile currency.
   final String? currency;
+
+  /// The record keeps its own currency (a savings goal): a currency named in
+  /// the words is kept as named, also when it is not the profile's. False:
+  /// the store keeps the profile currency only.
+  final bool ownCurrency;
 
   /// data key -> person named by the model.
   final Map<String, String> people;
@@ -362,7 +368,13 @@ _check(String text, List<ModelRow> rows, _Ctx ctx) {
           gap(SourceField.currency, 'currency', blocked: true);
         }
       } else if (row.money) {
-        final c = _currencyGap(segments, m.segment, row.currency, ctx.profile);
+        final c = _currencyGap(
+          segments,
+          m.segment,
+          row.currency,
+          ctx.profile,
+          own: row.ownCurrency,
+        );
         if (c) {
           gap(SourceField.currency, 'currency', blocked: true);
         } else if (row.currency == null &&
@@ -1325,8 +1337,15 @@ bool _currencyGap(
   List<String> segments,
   int? segment,
   String? modelCurrency,
-  String? profile,
-) {
+  String? profile, {
+  bool own = false,
+}) {
+  if (own && modelCurrency != null) {
+    // Read with its own currency: "\$" fits every dollar the person chose,
+    // a mark that names another currency (or none that can be read) does not.
+    final mark = _currencyMark(segments, segment, profile: modelCurrency);
+    if (mark != null) return mark != modelCurrency.toUpperCase();
+  }
   final mark = _currencyMark(segments, segment, profile: profile);
   final saved = (modelCurrency ?? profile)?.toUpperCase();
   if (mark == null) {
