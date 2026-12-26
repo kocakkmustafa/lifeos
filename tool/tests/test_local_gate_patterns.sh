@@ -253,6 +253,8 @@ python3 -I "$ROOT/tool/tests/test_sync_root_restart.py" || fail=$((fail + 1))
 python3 -I "$ROOT/tool/tests/test_sync_root_claim_owner.py" || fail=$((fail + 1))
 # L2-131: an update never lowers the format of an encrypted record; its way back.
 python3 -I "$ROOT/tool/tests/test_encrypted_sync_keep_format.py" || fail=$((fail + 1))
+# L2-130: the stored amount of an account and the limit on it, side by side.
+python3 -I "$ROOT/tool/tests/test_encrypted_sync_usage_quota.py" || fail=$((fail + 1))
 # L2-140: the retention job passes over rows a second session holds and takes them next time.
 python3 -I "$ROOT/tool/tests/test_server_record_retention_locks.py" || fail=$((fail + 1))
 # L2-140: rows past their day open the alarm, the job ends it; its way back ends it too.
