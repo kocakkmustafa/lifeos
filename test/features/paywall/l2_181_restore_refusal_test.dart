@@ -68,7 +68,8 @@ class _Repairable extends _Tier {
 
 /// Tells [refused] while the restore runs, as the real event queue does.
 class _Store extends Fake implements SubscriptionService {
-  _Store(this.refusals, this.refused, {this.fails = false});
+  _Store(this.refusals, this.refused, {this.fails = false, this.held});
+  final Future<void>? held;
   final bool fails;
   final RestoreRefusals refusals;
   final List<RestoreRefusal> refused;
@@ -77,6 +78,7 @@ class _Store extends Fake implements SubscriptionService {
   Future<void> restorePurchases() async {
     refusals.restoreStarted();
     refused.forEach(refusals.add);
+    if (held != null) await held;
     if (fails) throw StateError('store');
     await Future<void>.delayed(Duration.zero);
   }
@@ -91,6 +93,8 @@ void main() {
     PremiumService premium = const _Tier(PremiumTier.free),
     List<RestoreRefusal> refused = const [],
     bool fails = false,
+    Future<void>? held,
+    bool productsFail = false,
     Locale locale = const Locale('en'),
     double textScale = 1,
     EntitlementSignInCheck? check,
@@ -99,11 +103,13 @@ void main() {
       if (check != null)
         entitlementSignInCheckProvider.overrideWithValue(check),
       aiAvailableProvider.overrideWith((ref) async => false),
-      subscriptionProductsProvider.overrideWith((ref) async => [_monthly]),
+      subscriptionProductsProvider.overrideWith(
+        (ref) async => productsFail ? const [] : [_monthly],
+      ),
       premiumServiceProvider.overrideWithValue(premium),
       restoreRefusalsProvider.overrideWithValue(refusals),
       subscriptionServiceProvider.overrideWithValue(
-        _Store(refusals, refused, fails: fails),
+        _Store(refusals, refused, fails: fails, held: held),
       ),
     ],
     child: MaterialApp(
@@ -151,6 +157,136 @@ void main() {
       expect(find.byKey(const ValueKey('premium-purchase-button')), findsOne);
     });
   }
+
+  for (final (name, refused, fails, key) in [
+    ('a failed', <RestoreRefusal>[], true, 'paywall-restore-error'),
+    (
+      'a refused',
+      [RestoreRefusal.otherAccount],
+      false,
+      'paywall-restore-refusal',
+    ),
+  ]) {
+    for (final locale in const [Locale('en'), Locale('tr'), Locale('ar')]) {
+      for (final scale in [1.0, 2.0]) {
+        testWidgets('$name restore is told on the screen of a phone, from the '
+            'top and from further down: $locale, text $scale', (tester) async {
+          view(tester, const Size(360, 780));
+          final l = await open(
+            tester,
+            app(
+              const PaywallScreen(),
+              refused: refused,
+              fails: fails,
+              locale: locale,
+              textScale: scale,
+            ),
+          );
+          final answer = find.byKey(ValueKey(key));
+          await tester.tap(find.text(l.restorePurchases));
+          await tester.pumpAndSettle();
+          expect(answer.hitTestable(), findsOneWidget);
+
+          await tester.drag(find.byType(ListView), const Offset(0, -1500));
+          await tester.pumpAndSettle();
+          expect(answer.hitTestable(), findsNothing);
+          await tester.tap(find.text(l.restorePurchases));
+          await tester.pumpAndSettle();
+          expect(answer.hitTestable(), findsOneWidget);
+          final top = tester.getTopLeft(answer).dy;
+          expect(
+            top,
+            greaterThanOrEqualTo(tester.getTopLeft(find.byType(ListView)).dy),
+          );
+          expect(tester.getBottomLeft(answer).dy, lessThanOrEqualTo(780));
+          expect(tester.takeException(), isNull);
+        });
+      }
+    }
+  }
+
+  for (final fails in [true, false]) {
+    testWidgets('an account change while Restore runs: the next account reads '
+        'nothing of it (fails: $fails)', (tester) async {
+      view(tester, const Size(900, 4000));
+      addTearDown(() => ScopeService.setCurrentUserId(null));
+      ScopeService.setCurrentUserId('user-a');
+      final held = Completer<void>();
+      final l = await open(
+        tester,
+        app(const PaywallScreen(), fails: fails, held: held.future),
+      );
+      await tester.tap(find.text(l.restorePurchases));
+      await tester.pump();
+      ScopeService.setCurrentUserId('user-b');
+      held.complete();
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('paywall-restore-error')), findsNothing);
+      expect(find.text(l.restoreCompleted), findsNothing);
+      // The button works again.
+      final button = find.ancestor(
+        of: find.text(l.restorePurchases),
+        matching: find.byType(TextButton),
+      );
+      expect(tester.widget<TextButton>(button).onPressed, isNotNull);
+    });
+  }
+
+  testWidgets('trying the prices again while Restore runs keeps its answer', (
+    tester,
+  ) async {
+    view(tester, const Size(900, 4000));
+    final held = Completer<void>();
+    final l = await open(
+      tester,
+      app(const PaywallScreen(), held: held.future, productsFail: true),
+    );
+    await tester.tap(find.text(l.restorePurchases));
+    await tester.pump();
+    await tester.tap(find.text(l.retry));
+    await tester.pump();
+    refusals.add(RestoreRefusal.otherAccount);
+    held.complete();
+    await tester.pumpAndSettle();
+    expect(find.text(l.restoreRefusedOtherAccount), findsOneWidget);
+    expect(find.text(l.restoreCompleted), findsNothing);
+  });
+
+  testWidgets('a late refusal is brought into view, without motion when '
+      'motion is reduced; a purchase takes it away', (tester) async {
+    view(tester, const Size(360, 780));
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    final l = await open(tester, app(const PaywallScreen()));
+    await tester.tap(find.text(l.restorePurchases));
+    await tester.pumpAndSettle();
+    await tester.drag(find.byType(ListView), const Offset(0, -1500));
+    await tester.pumpAndSettle();
+    refusals.add(RestoreRefusal.notConfirmed);
+    await tester.pump();
+    await tester.pump();
+    expect(find.byKey(shown).hitTestable(), findsOneWidget);
+
+    final buy = find.byKey(const ValueKey('premium-purchase-button'));
+    await tester.pump(const Duration(seconds: 5)); // the snack bar goes
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      buy,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.ensureVisible(buy);
+    await tester.pumpAndSettle();
+    expect(buy.hitTestable(), findsOneWidget);
+    await tester.tap(buy);
+    await tester.pumpAndSettle();
+    refusals.add(RestoreRefusal.notConfirmed);
+    await tester.pumpAndSettle();
+    await tester.drag(find.byType(ListView), const Offset(0, 3000));
+    await tester.pumpAndSettle();
+    expect(find.byKey(shown), findsNothing);
+  });
 
   testWidgets('the most useful reason stays; a new restore starts clean', (
     tester,

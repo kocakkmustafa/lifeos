@@ -109,7 +109,15 @@ void main() {
   /// every tap; a loaded machine needs more frames). Never longer than a
   /// bounded number of rounds; the expectation after it still decides.
   Future<void> until(WidgetTester t, Finder f) async {
-    for (var i = 0; i < 40 && f.evaluate().isEmpty; i++) {
+    for (var i = 0; i < 400 && f.evaluate().isEmpty; i++) {
+      await settle(t, rounds: 2);
+    }
+  }
+
+  /// Settles until [f] is gone (the preview closes, or reads again, only
+  /// after its real writes), bounded like [until].
+  Future<void> gone(WidgetTester t, Finder f) async {
+    for (var i = 0; i < 400 && f.evaluate().isNotEmpty; i++) {
       await settle(t, rounds: 2);
     }
   }
@@ -117,7 +125,7 @@ void main() {
   /// Settles while a screen still reads (its spinner shows), bounded.
   Future<void> loaded(WidgetTester t) async {
     final spinner = find.byType(CircularProgressIndicator);
-    for (var i = 0; i < 40 && spinner.evaluate().isNotEmpty; i++) {
+    for (var i = 0; i < 400 && spinner.evaluate().isNotEmpty; i++) {
       await settle(t, rounds: 2);
     }
   }
@@ -125,6 +133,7 @@ void main() {
   /// A tap whose handler runs in real time: the real reads and writes it
   /// starts finish without waiting for a pump.
   Future<void> tap(WidgetTester t, Finder f) async {
+    await until(t, f);
     await t.runAsync(() async {
       await t.tap(f);
       await Future<void>.delayed(const Duration(milliseconds: 300));
@@ -233,6 +242,7 @@ void main() {
     // The person drops the morning record and keeps the rule.
     await tap(t, find.byKey(Key('correction_preview_${r[2].recordId}')));
     await tap(t, find.byKey(const Key('correction_preview_apply')));
+    await gone(t, find.byKey(const Key('correction_preview_apply')));
     await t.runAsync(() async {
       expect(await now(r[1].recordId), ml1500);
       expect(await now(r[2].recordId), ml2000);
@@ -331,8 +341,11 @@ void main() {
     );
     expect(apply.onPressed, isNull);
     await tap(t, find.byKey(const Key('correction_preview_settle')));
+    await gone(t, find.byKey(const Key('correction_preview_conflict')));
+    await loaded(t);
     expect(find.byKey(const Key('correction_preview_conflict')), findsNothing);
     await tap(t, find.byKey(const Key('correction_preview_apply')));
+    await gone(t, find.byKey(const Key('correction_preview_apply')));
     await t.runAsync(() async {
       final rules = await stored();
       expect(rules.firstWhere((x) => x.id == old.id).active, isFalse);

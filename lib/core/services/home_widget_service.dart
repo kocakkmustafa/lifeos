@@ -13,6 +13,7 @@ import 'package:logging/logging.dart';
 
 import 'package:lifeos/core/services/routine_repository.dart';
 import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/domain/compute/widget_summary.dart';
 
 /// v2 L9.2 (Android) + L9.1 (iOS) — ana ekran widget'larının verisini besler:
@@ -206,11 +207,16 @@ String widgetOwnerTag(String? userId) => sha256
 /// Çıkışta (null) yalnız temizlenir: oturumsuz kapsamda gösterilecek hesap
 /// verisi yok, widget boş kalır. Aynı kimlik tekrar bildirilirse (token
 /// yenileme) hiçbir şey yapılmaz.
+///
+/// L2-162: the service is asked for at every update, never kept: the start of
+/// the app replaces the database, and a service made before it reads a closed
+/// one. [databaseOpened] holds the update back until the new one is open.
 class WidgetAccountSync {
-  WidgetAccountSync(this._service, {String? initialUserId})
+  WidgetAccountSync(this._service, {String? initialUserId, this.databaseOpened})
     : _lastUserId = initialUserId;
 
-  final HomeWidgetService _service;
+  final HomeWidgetService Function() _service;
+  final Future<void>? databaseOpened;
   String? _lastUserId;
 
   /// L2-162: called once at start (`app.dart`): clears a stored summary of
@@ -224,11 +230,28 @@ class WidgetAccountSync {
     );
   }
 
-  Future<void> onUserChanged(String? userId) async {
+  /// [rowsClaimed]: the first account takes over the records of the guest at
+  /// its sign-in; its summary counts them only after that.
+  Future<void> onUserChanged(
+    String? userId, {
+    Future<void>? rowsClaimed,
+  }) async {
     if (userId == _lastUserId) return;
     _lastUserId = userId;
-    await _service.clear();
-    if (userId != null) await _service.updateToday();
+    try {
+      await HomeWidgetService.clearStored();
+      if (userId == null) return;
+      await databaseOpened;
+      await rowsClaimed;
+    } finally {
+      // A later change of account writes its own summary; an erasure must not
+      // meet a database that is opened again.
+      if (userId != null &&
+          userId == _lastUserId &&
+          !BackupLifecycle.isWiping) {
+        await _service().updateToday();
+      }
+    }
   }
 }
 
