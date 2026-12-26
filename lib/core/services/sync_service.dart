@@ -727,10 +727,9 @@ class SyncService {
     return (meta['lastSyncAtEpochMs'] as int?) ?? 0;
   }
 
-  /// 0 (no guard) before the first complete encrypted run: an older app never
-  /// sent plans and left entries behind, so a missing record says nothing. It
-  /// also left no mark of an entry deleted elsewhere: that one is sent, and goes
-  /// when the phone that deleted it sends its deletion (L2-133).
+  /// 0 (no guard) before the first complete encrypted run: an older app left
+  /// plans and entries unsent, so a missing record says nothing. An entry
+  /// deleted elsewhere is sent and goes when that deletion arrives (L2-133).
   static int _guardCursor(int cursor) =>
       HiveService.readScopedMeta()[kSyncRunAtMetaKey] is int
       ? guardCursorEpochMs(HiveService.readScopedMeta(), cursor)
