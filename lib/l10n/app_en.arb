@@ -9118,6 +9118,14 @@
       }
     }
   },
+  "searchReadyTitle": "Ready views",
+  "@searchReadyTitle": {"description": "Search screen, records tab: title above the views that are ready before a word is typed."},
+  "searchReadyWeek": "Last 7 days",
+  "@searchReadyWeek": {"description": "Ready view: every record of the last 7 days."},
+  "searchReadyMoney": "Finance, last 30 days",
+  "@searchReadyMoney": {"description": "Ready view: money records of the last 30 days."},
+  "searchReadyHealth": "Health, last 7 days",
+  "@searchReadyHealth": {"description": "Ready view: health records of the last 7 days."},
   "searchRecordGone": "This record can no longer be shown.",
   "searchRecordRelated": "Related records",
   "searchRecordOpenPlace": "Open where it is saved",

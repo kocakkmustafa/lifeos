@@ -13,6 +13,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:lifeos/app/di/image_text_reader_binding.dart';
+import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/features/image_text/domain/image_text_reader.dart';
 import 'package:lifeos/features/image_text/domain/image_text_session.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
@@ -48,7 +50,31 @@ class _ImageTextScreenState extends ConsumerState<ImageTextScreen> {
   bool _cropping = false;
 
   @override
+  void initState() {
+    super.initState();
+    ScopeService.changes.addListener(_ownerMayHaveChanged);
+    BackupLifecycle.changes.addListener(_ownerMayHaveChanged);
+  }
+
+  void _ownerMayHaveChanged() {
+    if (_session.photoPath != null && !_session.stillOwned) _letGo();
+  }
+
+  /// Another account, or a wipe: photo and text go at once.
+  void _letGo() {
+    _evict();
+    unawaited(_session.release());
+    if (!mounted) return;
+    setState(() {
+      _clearLines();
+      _phase = _Phase.idle;
+    });
+  }
+
+  @override
   void dispose() {
+    ScopeService.changes.removeListener(_ownerMayHaveChanged);
+    BackupLifecycle.changes.removeListener(_ownerMayHaveChanged);
     _stopImage();
     for (final c in _lines) {
       c.dispose();
@@ -154,12 +180,7 @@ class _ImageTextScreenState extends ConsumerState<ImageTextScreen> {
   void _use() {
     // Another account meanwhile: its text never lands in this account.
     if (!_session.stillOwned) {
-      _evict();
-      unawaited(_session.release());
-      setState(() {
-        _clearLines();
-        _phase = _Phase.idle;
-      });
+      _letGo();
       return;
     }
     final text = keptText(_lines.map((c) => c.text));

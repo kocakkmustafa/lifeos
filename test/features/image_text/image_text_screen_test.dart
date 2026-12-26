@@ -16,6 +16,7 @@ import 'package:path_provider_platform_interface/path_provider_platform_interfac
 
 import 'package:lifeos/app/di/image_text_reader_binding.dart';
 import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/features/brain/integrations/capture_services.dart';
 import 'package:lifeos/features/today/presentation/screens/ai_journal_entry_screen.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
@@ -265,6 +266,51 @@ void main() {
     await tester.pumpAndSettle();
     final field = tester.widget<TextField>(find.byType(TextField));
     expect(field.controller!.text, isEmpty);
+  });
+
+  testWidgets('another account or a wipe while the text is open, before or '
+      'after "use": it is gone at once', (tester) async {
+    addTearDown(() => ScopeService.setCurrentUserId(null));
+    for (final (used, wiped) in [
+      (false, false),
+      (true, false),
+      (false, true),
+      (true, true),
+    ]) {
+      if (!photo.existsSync()) photo.writeAsBytesSync(_png);
+      ScopeService.setCurrentUserId('a');
+      await pump(
+        tester,
+        photos: _Photos(photo.path),
+        platform: TargetPlatform.iOS,
+      );
+      await tester.tap(find.byKey(const Key('aiJournal.readPhoto')));
+      await tester.pumpAndSettle();
+      await tester.runAsync(() async {
+        await tester.tap(find.byKey(const Key('imageText.gallery')));
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+      });
+      await tester.pumpAndSettle();
+      expect(find.text('Milk 12,58'), findsOneWidget);
+      if (used) {
+        await tester.ensureVisible(find.byKey(const Key('imageText.use')));
+        await tester.tap(find.byKey(const Key('imageText.use')));
+        await tester.pumpAndSettle();
+        expect(find.textContaining('Milk 12,58'), findsOneWidget);
+      }
+      if (wiped) {
+        await tester.runAsync(() => BackupLifecycle.wipe(() async {}));
+      } else {
+        ScopeService.setCurrentUserId('b');
+      }
+      await tester.pumpAndSettle();
+      expect(
+        find.textContaining('Milk'),
+        findsNothing,
+        reason: 'used: $used, wiped: $wiped',
+      );
+      await tester.pumpWidget(const SizedBox());
+    }
   });
 
   testWidgets('Android: says which letters it reads, then reads', (

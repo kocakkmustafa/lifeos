@@ -16764,6 +16764,18 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get searchReadyTitle => '现成视图';
+
+  @override
+  String get searchReadyWeek => '最近7天';
+
+  @override
+  String get searchReadyMoney => '财务，最近30天';
+
+  @override
+  String get searchReadyHealth => '健康，最近7天';
+
+  @override
   String get searchRecordGone => '此记录已无法显示。';
 
   @override
@@ -36045,6 +36057,18 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String searchTabRecords(int count) {
     return '历史（$count）';
   }
+
+  @override
+  String get searchReadyTitle => '现成视图';
+
+  @override
+  String get searchReadyWeek => '最近7天';
+
+  @override
+  String get searchReadyMoney => '财务，最近30天';
+
+  @override
+  String get searchReadyHealth => '健康，最近7天';
 
   @override
   String get searchRecordGone => '此记录已无法显示。';

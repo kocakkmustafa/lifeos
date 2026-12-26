@@ -17509,6 +17509,18 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get searchReadyTitle => 'Ready views';
+
+  @override
+  String get searchReadyWeek => 'Last 7 days';
+
+  @override
+  String get searchReadyMoney => 'Finance, last 30 days';
+
+  @override
+  String get searchReadyHealth => 'Health, last 7 days';
+
+  @override
   String get searchRecordGone => 'This record can no longer be shown.';
 
   @override
