@@ -40,6 +40,7 @@ class GateVitalsStoryPort implements VitalsStoryPort {
           metric: e.metric,
           values: [for (final v in e.values) ?v],
           day: e.day,
+          correction: c.correction,
         ),
       );
 

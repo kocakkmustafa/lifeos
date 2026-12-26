@@ -355,23 +355,21 @@ class SyncService {
       final byId = {for (final r in before) r.id: r};
       final beforeUpdated = {for (final r in before) r.id: r.updatedAtEpochMs};
       final backup = <String, Map<String, dynamic>>{
-        for (final id in selection.backupIds)
+        for (final id in withTheirTrackers(selection.backupIds, byId))
           if (_rawFor(byId[id]!) != null) id: _rawFor(byId[id]!)!,
       };
-      final runId = DateTime.now().millisecondsSinceEpoch.toString().padLeft(
-        16,
-        '0',
-      );
+      final runId = ResyncBackupStore.nextRunId();
       await _persistResyncBackup(lifetime, runId, backup, byId);
 
       // 2) Tam çekim; sunucu otorite.
       await _steps(lifetime).fillOlderBeforePull(userId);
       final observed = _PlainSyncSnapshot();
+      final conflicts = SyncConflicts.read(deviceId, cursor);
       await _pullRemoteEncrypted(
         lifetime,
         userId,
         cursor,
-        SyncConflicts.read(deviceId, cursor),
+        conflicts,
         observed,
         resume: false,
       );
@@ -451,6 +449,11 @@ class SyncService {
       }
       await _persistResyncBackup(lifetime, runId, backup, byId);
       for (final r in toDelete.values.toList()) {
+        await conflicts.keepBeforeDeletion(
+          r,
+          _rawFor(r),
+          lifetime.checkCurrent,
+        );
         final deleted = await lifetime.local(
           () => _deleteLocal(r, lifetime.checkCurrent),
         );
@@ -1097,6 +1100,7 @@ class SyncService {
           remoteChanged: record?.meta.change == null
               ? null
               : conflicts.changedThere(record!),
+          localUnsent: conflicts.unsentHere('entry', local.id, raw),
           localStored: SyncRecordFormat.carryUnknown(raw, local.toMap()),
           remoteStored: pulled,
         );

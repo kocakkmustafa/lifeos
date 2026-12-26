@@ -210,8 +210,9 @@ ProvedFigure? _prove(
 /// ([SearchHit.byMeaning]).
 AnswerDraft? draftFromHits(List<SearchHit> hits, {required int limit}) {
   if (hits.isEmpty || hits.length >= limit) return null;
-  // A record found only by closeness of meaning is not what was asked for.
-  if (hits.any((h) => h.byMeaning)) return null;
+  // A record found only by closeness of meaning, or by most of the words of
+  // a question, may not be what was asked for.
+  if (hits.any((h) => h.byMeaning || h.near)) return null;
   final records = [
     for (final hit in hits)
       if (!hit.ref.startsWith('memory:')) hit.ref,

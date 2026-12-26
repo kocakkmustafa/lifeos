@@ -106,6 +106,22 @@ final class _Held {
 /// Recovery'nin o kayda ait satırı işlemesi aynı anahtarla serileşir.
 String recordEraseLockKey(String recordId) => 'erase:$recordId';
 
+/// Between the ids of a journal row that changed several records at once.
+const kJournalIdSeparator = '\u001f';
+
+/// The `recordId` of a journal row whose steps change every record of [ids]:
+/// the erasure of any of them empties the row.
+String journalRecordIdOf(Iterable<String> ids) => ids.join(kJournalIdSeparator);
+
+/// The records a journal `recordId` names; one for most rows.
+Set<String> recordIdsOfJournal(String recordId) =>
+    recordId.split(kJournalIdSeparator).toSet();
+
+/// The erasure keys of every record a journal `recordId` names.
+Set<String> journalEraseLockKeys(String recordId) => {
+  for (final id in recordIdsOfJournal(recordId)) recordEraseLockKey(id),
+};
+
 /// Süreç genelinde tek örnek (depo da süreç başına tektir).
 final KeyedFifoLock writeGateLock = KeyedFifoLock();
 

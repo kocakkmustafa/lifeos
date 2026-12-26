@@ -31,7 +31,8 @@ bool productTrackerLimit(int activeNow) =>
     activeNow < screen.TrackerWriter.freeActiveLimit ||
     const PremiumService().hasAccess(PremiumFeature.unlimitedTrackers);
 
-class GateTrackerStoryPort implements TrackerStoryPort, CategoryStoryPort {
+class GateTrackerStoryPort
+    implements TrackerStoryPort, CategoryStoryPort, TrackerRowStory {
   GateTrackerStoryPort({
     required this.allowsOneMore,
     StoreExecutor? Function()? executor,
@@ -80,6 +81,7 @@ class GateTrackerStoryPort implements TrackerStoryPort, CategoryStoryPort {
             unit: raw['unit']?.toString() ?? '',
             archived: (raw['isArchived'] ?? raw['isDeleted']) == true,
             yesNo: raw['valueType'] == TrackerValueType.boolean.name,
+            target: Tracker.fromMap(raw).targetValue,
           ),
     ];
   }
@@ -139,10 +141,134 @@ class GateTrackerStoryPort implements TrackerStoryPort, CategoryStoryPort {
   /// The icon the categories screen gives a new category.
   static final String categoryIcon = 0xe3af.toString();
 
+  @override
+  Future<WriteResult> amendTracker(
+    KindWriteContext c, {
+    required String title,
+    ({double? value})? target,
+  }) => _change(c, (row, known) {
+    final name = trackerNameKey(title);
+    // Only a new name can meet another tracker's (an archived one too).
+    if (trackerNameKey('${row['title']}') != name &&
+        known.any(
+          (t) => t.id != c.recordId && trackerNameKey(t.title) == name,
+        )) {
+      return null;
+    }
+    return {
+      ...row,
+      'title': title.trim(),
+      if (target != null && target.value != Tracker.fromMap(row).targetValue)
+        'targetValue': target.value,
+    };
+  });
+
+  @override
+  Future<WriteResult> archiveTracker(KindWriteContext c) =>
+      _change(c, (row, _) => {...row, 'isArchived': true});
+
+  /// One change of the standing row [c] names, over the row as it is stored:
+  /// what [change] does not name stays. Null from [change] = another record
+  /// has the name.
+  Future<WriteResult> _change(
+    KindWriteContext c,
+    Map<String, dynamic>? Function(
+      Map<String, dynamic> row,
+      List<KnownTracker> known,
+    )
+    change,
+  ) => _queued(c, (scope, ex, known, checkCurrent) async {
+    final id = c.recordId;
+    final row = HiveService.readTrackerRecordInScope('trackers', scope, id);
+    if (row == null || !known.any((t) => t.id == id && !t.archived)) {
+      return _refused('gone');
+    }
+    final next = change(row, known);
+    if (next == null) return _refused('exists');
+    checkCurrent();
+    return GateWrites.steps(
+      StepsWriteRequest(
+        kind: 'tracker',
+        op: c.op,
+        recordId: id,
+        ownerRef: c.ownerRef,
+        source: c.source,
+        occurredAt: c.occurredAt.millisecondsSinceEpoch,
+        idempotencyKey: c.key,
+        steps: [
+          WriteStep(
+            stepNo: 0,
+            store: StoreKind.hive,
+            op: WriteOp.update,
+            target: 'trackers/$scope/$id',
+            // Later than the stored version, so a sync keeps the change.
+            payload:
+                TrackerEntryGateWriter.laterThanStored('trackers', scope, id, {
+                  ...next,
+                  'deviceId': deviceId,
+                  'updatedAtEpochMs': _clock().millisecondsSinceEpoch,
+                }),
+          ),
+        ],
+      ),
+      ex,
+      clock: _clock,
+    );
+  });
+
   Future<WriteResult> _write(
     KindWriteContext c,
     String title,
     Tracker Function(String id, int now) build,
+  ) => _queued(c, (scope, ex, known, checkCurrent) async {
+    final id = trackerIdOf(c.recordId);
+    // Inside the queue: a tracker of the same name made meanwhile (the
+    // screen, a sync) is never doubled; the item's own tracker is no other.
+    final name = trackerNameKey(title);
+    if (known.any((t) => t.id != id && trackerNameKey(t.title) == name)) {
+      return _refused('exists');
+    }
+    final active = known.where((t) => !t.archived && t.id != id).length;
+    if (!known.any((t) => t.id == id) && !allowsAnother(active)) {
+      return _refused('limit');
+    }
+    checkCurrent();
+    final tracker = build(id, _clock().millisecondsSinceEpoch);
+    return GateWrites.steps(
+      StepsWriteRequest(
+        kind: 'tracker',
+        op: WriteOp.create,
+        recordId: id,
+        ownerRef: c.ownerRef,
+        source: c.source,
+        occurredAt: c.occurredAt.millisecondsSinceEpoch,
+        idempotencyKey: c.key,
+        steps: [
+          WriteStep(
+            stepNo: 0,
+            store: StoreKind.hive,
+            op: WriteOp.create,
+            target: 'trackers/$scope/$id',
+            payload: tracker.toMap(),
+          ),
+        ],
+      ),
+      ex,
+      clock: _clock,
+    );
+  });
+
+  /// [body] in the trackers' own queue, with the owner's scope and records
+  /// read there.
+  Future<WriteResult> _queued(
+    KindWriteContext c,
+    Future<WriteResult> Function(
+      String scope,
+      StoreExecutor ex,
+      List<KnownTracker> known,
+      void Function() checkCurrent,
+    )
+    body,
   ) async {
     if (_executor() == null) return _refused('noGate');
     WriteResult? answered;
@@ -155,7 +281,6 @@ class GateTrackerStoryPort implements TrackerStoryPort, CategoryStoryPort {
         final ex = _executor();
         if (scope == null) return _refused('foreignOwner');
         if (ex == null) return _refused('noGate');
-        final id = trackerIdOf(c.recordId);
         final List<KnownTracker> known;
         try {
           known = existing(c.ownerRef)!;
@@ -166,46 +291,13 @@ class GateTrackerStoryPort implements TrackerStoryPort, CategoryStoryPort {
             error: 'unread',
           );
         }
-        // Inside the queue: a tracker of the same name made meanwhile (the
-        // screen, a sync) is never doubled; the item's own tracker is no other.
-        final name = trackerNameKey(title);
-        if (known.any((t) => t.id != id && trackerNameKey(t.title) == name)) {
-          return _refused('exists');
-        }
-        final active = known.where((t) => !t.archived && t.id != id).length;
-        if (!known.any((t) => t.id == id) && !allowsAnother(active)) {
-          return _refused('limit');
-        }
-        lease.checkCurrent();
-        final tracker = build(id, _clock().millisecondsSinceEpoch);
-        return answered = await GateWrites.steps(
-          StepsWriteRequest(
-            kind: 'tracker',
-            op: WriteOp.create,
-            recordId: id,
-            ownerRef: c.ownerRef,
-            source: c.source,
-            occurredAt: c.occurredAt.millisecondsSinceEpoch,
-            idempotencyKey: c.key,
-            steps: [
-              WriteStep(
-                stepNo: 0,
-                store: StoreKind.hive,
-                op: WriteOp.create,
-                target: 'trackers/$scope/$id',
-                payload: tracker.toMap(),
-              ),
-            ],
-          ),
-          ex,
-          clock: _clock,
-        );
+        return answered = await body(scope, ex, known, lease.checkCurrent);
       });
     } on BackupOperationCancelled {
       // A write the gate already answered stays answered (a scope change after
       // it only cancels the lease); before that nothing was written.
       final done = answered;
-      if (done != null) return done;
+      if (done?.journalId != null) return done!;
       return const WriteResult(
         status: WriteStatus.failed,
         journalId: null,

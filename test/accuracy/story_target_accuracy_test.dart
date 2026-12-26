@@ -171,15 +171,17 @@ String _build(List<_Run> runs) {
       '- **Deletion (d): the rule path cannot propose one.** A kind '
       'proposes a record to create; a done task may close an open one and a '
       'replace choice may overwrite a saved twin (both an update, neither a '
-      'deletion). In the story path the only writer with `WriteOp.delete` is '
+      'deletion). In the story path the only place that orders a deletion is '
       '`StoryHistory.delete` (`lib/application/story/story_history.dart`), '
-      'which takes a saved record from the history and needs a tap; '
-      '`StoryCommit` writes `create` or `update` only (`op: replace ? '
+      'which takes a saved record from the history and needs a tap; the '
+      'writers of the kinds carry out that order and make none themselves. '
+      '`StoryCommit` orders `create` or `update` only (`op: replace ? '
       'WriteOp.update : WriteOp.create`), and its undo takes back a record '
       'just written, on a tap on that item. A guard test keeps these text '
       'facts of the source; it does not see a kind that deletes through a '
-      'store of its own (reading the kinds found only a finance rule taking '
-      'back its own failed write; not proven by a test). (d) is 0 here by this reading, not by a count. A deletion '
+      'store of its own without such an order (reading the kinds found only '
+      'a finance rule taking back its own failed write). '
+      '(d) is 0 here by this reading, not by a count. A deletion '
       'from a typed sentence does not exist in 2.0 today.',
     )
     ..writeln(
@@ -463,16 +465,63 @@ void main() {
       isEmpty,
       reason: 'a kind of doses exists now: measure it and rewrite the document',
     );
-    // (d): the only delete of a story write is the history's.
-    final hits = <String>[
+    // (d): the order to delete is made in one place, `StoryHistory.delete`.
+    // The writers of the kinds may ask whether they were given it; none of
+    // them makes it.
+    final story = {
       for (final f
           in Directory('lib/application/story')
               .listSync(recursive: true)
               .whereType<File>()
               .where((f) => f.path.endsWith('.dart')))
-        if (f.readAsStringSync().contains('WriteOp.delete')) f.path,
-    ];
-    expect(hits, ['lib/application/story/story_history.dart']);
+        f.path: f.readAsStringSync(),
+    };
+    final question = RegExp(
+      r'[=!]=\s*WriteOp\.delete\b|contains\(WriteOp\.delete\)|'
+      r'WriteOp\.delete\s*=>|///[^\n]*',
+    );
+    expect(
+      {
+        for (final e in story.entries)
+          if ('WriteOp.delete'
+                  .allMatches(e.value.replaceAll(question, ''))
+                  .length
+              case final n when n > 0)
+            e.key: n,
+      },
+      {
+        // The order itself, after a tap.
+        'lib/application/story/story_history.dart': 1,
+        // The rows of an order received: the card a removal leaves empty; the
+        // plan's row and its journal line.
+        'lib/application/story/kinds/person_story_port.dart': 1,
+        'lib/application/story/kinds/plan_story_port.dart': 2,
+      },
+    );
+    // Who gives an order to a kind: the commit (create or update, below), the
+    // history, and one kind that passes on the order it was given.
+    expect(
+      {
+        for (final f
+            in Directory('lib')
+                .listSync(recursive: true)
+                .whereType<File>()
+                .where((f) => f.path.endsWith('.dart')))
+          if (RegExp(
+            r'(?<!const )KindWriteContext\((?!\{)',
+          ).hasMatch(f.readAsStringSync()))
+            f.path,
+      },
+      {
+        'lib/application/story/story_commit.dart',
+        'lib/application/story/story_history.dart',
+        'lib/application/story/kinds/asset_kind.dart',
+      },
+    );
+    expect(
+      story['lib/application/story/kinds/asset_kind.dart'],
+      contains('op: op ?? c.op,'),
+    );
     expect(
       File('lib/application/story/story_commit.dart').readAsStringSync(),
       contains('op: replace ? WriteOp.update : WriteOp.create'),

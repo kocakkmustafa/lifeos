@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:lifeos/app/di/meaning_remote_binding.dart';
+import 'package:lifeos/app/di/search_language_provider.dart';
 import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/core/search/meaning/meaning_switch.dart';
 import 'package:lifeos/core/search/meaning/meaning_vectors.dart';
@@ -46,6 +47,9 @@ final searchIndexProvider = Provider<SearchIndex>((ref) {
     storedAreas: () async =>
         SearchAreas.enabledMask(await SharedPreferences.getInstance()),
     memory: MemoryFactsSearchSource(MemoryFactsService.new),
+    // L2-105: the words the screens show for stored values, in the language
+    // of now; another language is another index.
+    labels: searchLabelsOf(() => ref.read(searchLanguageProvider)),
     meaning: ref.watch(meaningEmbedderProvider),
   );
   PrivateDataResources.register(index);

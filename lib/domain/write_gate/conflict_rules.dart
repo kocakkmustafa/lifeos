@@ -16,9 +16,11 @@
 /// - A version is stored exactly as it arrived, with fields this app does not
 ///   know, and under the next local revision. An undo of an earlier local
 ///   operation then meets `revisionChanged`.
-/// - `keepOther`: the version that lost stays readable on this device, at most
-///   [kUndoLimitMs]; one marked `review` stays until the person has seen it and
-///   [kUndoLimitMs] after that. It is not sent.
+/// - `keepOther`: the version that lost stays readable on this device until the
+///   person has seen it and [kUndoLimitMs] after that, or until its room is
+///   full. It is not sent.
+/// - An edit that was not sent and loses is looked at also when `review` is
+///   false: times cannot tell that the other version was there before it.
 /// - An erased id stays known as erased; nothing of its content is kept.
 ///
 /// Rust twin: `rust/crate/src/conflict_rules.rs` (bridge: `conflictDecide`).

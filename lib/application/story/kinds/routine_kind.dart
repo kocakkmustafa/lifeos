@@ -30,6 +30,8 @@ library;
 export 'package:lifeos/application/story/kinds/routine_reading.dart';
 
 import 'package:lifeos/application/story/kinds/routine_reading.dart';
+import 'package:lifeos/application/story/kinds/saved_row_change.dart';
+import 'package:lifeos/application/story/story_history.dart' show savedField;
 import 'package:lifeos/application/story/story_kind_support.dart';
 import 'package:lifeos/domain/capture/capture_candidate_days.dart';
 import 'package:lifeos/domain/model_check/model_answer_sources.dart';
@@ -91,6 +93,10 @@ SourcedField? _minutesField(RoutineMinutes? m, int o) {
   );
 }
 
+SourcedField? _savedMinutes(int? n) => n == null
+    ? null
+    : savedField('minutes', _minutesSpec, Quantity(n.toDouble(), 'min'));
+
 int? _wholeMinutes(SourcedField? f) {
   final q = f?.value;
   if (q is! Quantity || q.unit != 'min' || q.value != q.value.roundToDouble()) {
@@ -118,6 +124,24 @@ class RoutineLogProposal extends Proposal {
     this.storyText = '',
     this.wordsAt,
   });
+
+  /// A saved log as the history corrects it; [minutes] only when the log
+  /// holds a whole number of them.
+  factory RoutineLogProposal.saved(SavedRoutineLog log, DateTime now) =>
+      RoutineLogProposal(
+        partIndex: 0,
+        span: const SourceSpan(0, 0),
+        routine: savedField(
+          'routine',
+          const TextSpec(maxLength: kRoutineNameMax),
+          log.routine,
+        ),
+        state: savedField('state', _stateSpec, log.state?.option),
+        day: savedField('day', const DaySpec(), log.day),
+        minutes: _savedMinutes(log.minutes),
+        routineId: log.routineId,
+        writtenAt: now,
+      );
 
   @override
   String get kindId => RoutineKind.kindId;
@@ -259,7 +283,41 @@ class RoutinePlanProposal extends Proposal {
     this.days,
     this.minutes,
     this.time,
+    this.keepsFrequency = false,
   });
+
+  /// A saved routine as the history corrects it: minutes and time only when
+  /// it has them. The days choice is offered only where days are set, there
+  /// is no form for them.
+  factory RoutinePlanProposal.saved(SavedRoutine r) => RoutinePlanProposal(
+    partIndex: 0,
+    span: const SourceSpan(0, 0),
+    name: savedField(
+      'name',
+      const TextSpec(maxLength: kRoutineNameMax),
+      r.name,
+    ),
+    frequency: savedField(
+      'frequency',
+      r.frequency == RoutineFrequency.days
+          ? _freqSpec
+          : const ChoiceSpec([
+              'storyRoutineFreqDaily',
+              'storyRoutineFreqWeekdays',
+            ]),
+      r.frequency?.option,
+    ),
+    days: r.frequency == RoutineFrequency.days
+        ? savedField('days', const TextSpec(maxLength: 20), r.days)
+        : null,
+    minutes: _savedMinutes(r.minutes),
+    time: r.time == null ? null : savedField('time', const TimeSpec(), r.time),
+    keepsFrequency: r.frequency == null,
+  );
+
+  /// The saved routine repeats in a way this kind has no words for: it
+  /// stays as it is until another one is chosen.
+  final bool keepsFrequency;
 
   @override
   String get kindId => RoutineKind.kindId;
@@ -341,6 +399,7 @@ class RoutinePlanProposal extends Proposal {
     days: days ?? this.days,
     minutes: minutes ?? this.minutes,
     time: time ?? this.time,
+    keepsFrequency: keepsFrequency,
   );
 
   @override
@@ -428,6 +487,61 @@ abstract interface class RoutineStoryPort {
   Future<Map<String, num>> numbersOn(String ownerRef, String day);
 }
 
+/// A saved log as the history reads it; [minutes] null when it has none or
+/// not a whole number of them.
+typedef SavedRoutineLog = ({
+  String routineId,
+  String routine,
+  RoutineLogState? state,
+  String day,
+  int? minutes,
+});
+
+/// A saved routine as the history reads it; [frequency] null when this kind
+/// has no word for how it repeats.
+typedef SavedRoutine = ({
+  String name,
+  RoutineFrequency? frequency,
+  List<int> days,
+  int? minutes,
+  String? time,
+});
+
+/// What a routines store offers the history beside its port. A port without
+/// it takes no correction and no deletion.
+abstract interface class RoutineStoryEditor {
+  /// The standing log [logId] of a standing routine of [ownerRef], or null.
+  Future<SavedRoutineLog?> savedLog(String ownerRef, String logId);
+
+  /// The standing routine [routineId] of [ownerRef], or null.
+  Future<SavedRoutine?> savedRoutine(String ownerRef, String routineId);
+
+  /// The log [c.recordId] with these values; its note stays, and its
+  /// minutes when [minutes] is null. Rejected 'exists' when its routine has
+  /// another log on the new day.
+  Future<WriteResult> amendLog(
+    KindWriteContext c, {
+    required String day,
+    required RoutineLogState state,
+    int? minutes,
+  });
+
+  /// The routine [c.recordId] with these values; a null one stays as saved.
+  /// Rejected 'exists' when another active routine has the name.
+  Future<WriteResult> amendRoutine(
+    KindWriteContext c, {
+    required String name,
+    RoutineFrequency? frequency,
+    List<int> days = const [],
+    int? minutes,
+    String? time,
+  });
+
+  /// Marks the log or the routine [c.recordId] deleted.
+  Future<WriteResult> removeLog(KindWriteContext c);
+  Future<WriteResult> removeRoutine(KindWriteContext c);
+}
+
 /// The port's answer: the gate's result, and for a day already logged (a
 /// routine of that name already there) the saved record met; then nothing
 /// was written and the item gets no journal id of its own.
@@ -455,8 +569,11 @@ class RoutineWriter implements KindWriter {
   Future<KindWriteResult> write(Proposal p, KindWriteContext c) async {
     final port = _port ?? RoutineStoryPorts.current;
     if (port == null) return const KindWriteResult(StoryWriteStatus.noGate);
-    // A replace of a saved log or routine is no part of this kind.
-    if (c.op != WriteOp.create) return _asked;
+    // Only the history changes a saved log or routine; the strip's replace
+    // is no part of this kind.
+    if (c.op != WriteOp.create) {
+      return c.correction ? _change(port, p, c) : _asked;
+    }
     final RoutineWriteAnswer a;
     if (p is RoutineLogProposal) {
       final id = p.routineId, state = p.logState, day = p.dayValue;
@@ -516,6 +633,67 @@ class RoutineWriter implements KindWriter {
     // The main database gate rolls a failed write back whole.
     final out = storyResultOf(r, c.recordId, failedLeavesNoRow: true);
     return out;
+  }
+
+  /// A correction or a deletion of the record [c] names.
+  Future<KindWriteResult> _change(
+    Object port,
+    Proposal p,
+    KindWriteContext c,
+  ) async {
+    if (port is! RoutineStoryEditor || !namesStandingRow(c)) {
+      return const KindWriteResult(StoryWriteStatus.rejected, error: 'op');
+    }
+    final delete = c.op == WriteOp.delete;
+    final WriteResult r;
+    if (p is RoutineLogProposal) {
+      final state = p.logState, day = p.dayValue;
+      if (delete) {
+        r = await port.removeLog(c);
+      } else if (state == null ||
+          day == null ||
+          parseStoryDay(day) == null ||
+          !_minutesFit(p.minutes)) {
+        return _asked;
+      } else {
+        r = await port.amendLog(
+          c,
+          day: day,
+          state: state,
+          minutes: _wholeMinutes(p.minutes),
+        );
+      }
+    } else if (p is RoutinePlanProposal) {
+      final name = p.nameValue?.trim(), freq = p.freq;
+      if (delete) {
+        r = await port.removeRoutine(c);
+      } else if (name == null ||
+          name.isEmpty ||
+          name.length > kRoutineNameMax ||
+          (freq == null && !p.keepsFrequency) ||
+          (freq == RoutineFrequency.days && p.dayList.isEmpty) ||
+          !_minutesFit(p.minutes) ||
+          (p.time != null && p.timeValue == null)) {
+        return _asked;
+      } else {
+        r = await port.amendRoutine(
+          c,
+          name: name,
+          frequency: freq,
+          days: p.dayList,
+          minutes: _wholeMinutes(p.minutes),
+          time: p.timeValue,
+        );
+      }
+    } else {
+      return const KindWriteResult(StoryWriteStatus.rejected, error: 'kind');
+    }
+    return savedRowResult(r, c, foreignOwner: kRoutineForeignOwner);
+  }
+
+  static bool _minutesFit(SourcedField? f) {
+    final m = _wholeMinutes(f);
+    return f == null || (m != null && m > 0 && m <= kRoutineMinutesMax);
   }
 
   /// A routine log has no derived rows.
@@ -725,7 +903,8 @@ class RoutineKind implements StoryKind, KindDuplicates, KindPrepare {
         if (name == null || name.isEmpty) const FieldProblem('name', 'asked'),
         if (name != null && name.length > kRoutineNameMax)
           const FieldProblem('name', 'tooLong'),
-        if (p.freq == null) const FieldProblem('frequency', 'asked'),
+        if (p.freq == null && !p.keepsFrequency)
+          const FieldProblem('frequency', 'asked'),
         if (p.freq == RoutineFrequency.days && p.dayList.isEmpty)
           const FieldProblem('days', 'asked'),
         ...minutesProblems(p.minutes),

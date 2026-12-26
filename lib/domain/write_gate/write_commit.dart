@@ -20,6 +20,7 @@ import 'package:lifeos/domain/write_gate/journal_entry.dart';
 import 'package:lifeos/domain/write_gate/journaled_write.dart'
     show UndoResult, UndoStatus;
 import 'package:lifeos/domain/write_gate/store_executor.dart';
+import 'package:lifeos/domain/write_gate/undo_versions.dart';
 import 'package:lifeos/domain/write_gate/write_gate.dart';
 import 'package:lifeos/domain/write_gate/write_lock.dart';
 import 'package:lifeos/domain/write_gate/write_types.dart';
@@ -213,7 +214,12 @@ Map<String, Object?>? _revertItems(
 /// Girdiyi sınıflar (yalnız `written` alanı olan girdiler; yoksa eski satır:
 /// koşulsuz `written` sayılır). `prior` önce denenir (adım uygulanmamış ya da
 /// zaten geri alınmış).
-Future<_TargetState> _classify(StoreExecutor ex, Map<String, Object?> e) async {
+/// [stamps]: fields a written state may differ in ([UndoVersions]).
+Future<_TargetState> _classify(
+  StoreExecutor ex,
+  Map<String, Object?> e, {
+  Set<String> stamps = const {},
+}) async {
   if (!e.containsKey('written')) return _TargetState.written;
   final store = StoreKind.values.byName(e['store']! as String);
   final Map<String, Object?>? current;
@@ -228,6 +234,13 @@ Future<_TargetState> _classify(StoreExecutor ex, Map<String, Object?> e) async {
   }
   if (_sameState(current, e['written'] as Map<String, Object?>?)) {
     return _TargetState.written;
+  }
+  final written = e['written'] as Map<String, Object?>?;
+  if (stamps.isNotEmpty && current != null && written != null) {
+    // A version read back from a sync names its empty fields too.
+    Map<String, Object?> plain(Map<String, Object?> m) =>
+        {...m}..removeWhere((field, v) => v == null || stamps.contains(field));
+    if (_sameState(plain(current), plain(written))) return _TargetState.written;
   }
   return _TargetState.interfered;
 }
@@ -496,7 +509,7 @@ Future<WriteResult> runSteps(
 /// inside a guard body of the same record (its own call chain) does not wait
 /// for that body: the lock is re-entrant there.
 Set<String> _lockKeys(WritePlan plan) => {
-  recordEraseLockKey(plan.journal.recordId),
+  ...journalEraseLockKeys(plan.journal.recordId),
   'journal:${plan.journal.journalId}',
   for (final s in plan.steps) 'rec:${s.store.name}/${s.target}',
 };
@@ -604,6 +617,7 @@ Future<WriteResult?> _resolveOpenRowsOf(
   String ownerRef,
 ) async {
   if (recordId.isEmpty) return null;
+  final ids = recordIdsOfJournal(recordId);
   final List<JournalEntry> open;
   try {
     open = [
@@ -612,7 +626,7 @@ Future<WriteResult?> _resolveOpenRowsOf(
           // Only the writer's own rows and rows without an owner: a row of
           // another owner (an id every account uses, `lf_<date>`) is left to
           // Recovery and never blocks this write.
-          if (j.recordId == recordId &&
+          if (recordIdsOfJournal(j.recordId).any(ids.contains) &&
               j.journalId != selfId &&
               (j.ownerRef == ownerRef || j.ownerRef.isEmpty))
             j,
@@ -625,6 +639,16 @@ Future<WriteResult?> _resolveOpenRowsOf(
     );
   }
   for (final o in open) {
+    // A cut write that also changed records this write holds no lock of:
+    // Recovery rolls it back under all of them, and this write, made from
+    // the state before that, must not stand over it.
+    if (!ids.containsAll(recordIdsOfJournal(o.recordId))) {
+      return WriteResult(
+        status: WriteStatus.rejected,
+        journalId: selfId,
+        error: kOpenStepOfRecord,
+      );
+    }
     try {
       await compensate(ex, o);
     } on InverseKeyUnavailableException {
@@ -874,14 +898,26 @@ Future<UndoResult> undoPlanned(
     if (open != null) return const UndoResult(UndoStatus.failed);
     final List<_TargetState> states;
     try {
-      states = [for (final e in entries) await _classify(ex, e)];
+      states = [
+        for (final e in entries)
+          await _classify(
+            ex,
+            e,
+            stamps:
+                UndoVersions.stampFields?.call(
+                  StoreKind.values.byName(e['store']! as String),
+                  e['target']! as String,
+                ) ??
+                const {},
+          ),
+      ];
     } on Object {
       return const UndoResult(UndoStatus.failed);
     }
     if (states.contains(_TargetState.interfered)) {
       return const UndoResult(UndoStatus.interfered);
     }
-    final steps = <WriteStep>[];
+    var steps = <WriteStep>[];
     for (var i = entries.length - 1; i >= 0; i--) {
       if (states[i] != _TargetState.written) continue;
       final e = entries[i];
@@ -915,6 +951,15 @@ Future<UndoResult> undoPlanned(
           payload: prior ?? const {},
         ),
       );
+    }
+    try {
+      if (UndoVersions.restamp case final restamp?) {
+        final stamped = await restamp(steps, nowMs);
+        if (stamped == null) return const UndoResult(UndoStatus.interfered);
+        steps = stamped;
+      }
+    } on Object {
+      return const UndoResult(UndoStatus.failed);
     }
     final journal = JournalEntry(
       journalId: undoId,
@@ -958,7 +1003,7 @@ Future<UndoResult> undoPlanned(
   }
 
   Future<UndoResult> locked() => writeGateLock.synchronized({
-    recordEraseLockKey(first.recordId),
+    ...journalEraseLockKeys(first.recordId),
     'journal:$journalId',
     'journal:$undoId',
     ...targets,
