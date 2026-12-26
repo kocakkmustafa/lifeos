@@ -5963,11 +5963,17 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get syncReviewIntro =>
-      '2台のデバイスが同じ記録を変更しました。後の変更が有効です。もう一方の版は、このデバイスにだけ残ります。';
+      '2台のデバイスが同じ記録を変更したか、このデバイスが自分の版を読み取れませんでした。有効な版が先に表示されます。もう一方の版はここに残り、確認してから30日後に削除されます。';
 
   @override
   String get syncReviewClock =>
       'どちらが後かはデバイスの時計で決まります。時計がずれていると、誤った版が有効になることがあります。';
+
+  @override
+  String get syncReviewSeenBefore => '確認済み';
+
+  @override
+  String get syncReviewMore => '2つの版は、アイコン、色、頻度など、ここに表示されない部分も異なります。';
 
   @override
   String get syncReviewEmpty => '確認するものはありません。';

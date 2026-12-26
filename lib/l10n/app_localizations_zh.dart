@@ -5906,10 +5906,17 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get syncReviewIntro => '你的两台设备更改了同一条记录。以较晚的更改为准。另一个版本保留在这里，仅在此设备上。';
+  String get syncReviewIntro =>
+      '你的两台设备更改了同一条记录，或者此设备无法读取自己的版本。采用的版本排在前面。另一个版本保留在这里，在你看过 30 天后移除。';
 
   @override
   String get syncReviewClock => '哪个更晚由设备的时钟决定。如果其中一个时钟不准，可能会采用错误的版本。';
+
+  @override
+  String get syncReviewSeenBefore => '已看过';
+
+  @override
+  String get syncReviewMore => '两个版本还有此处未显示的差异，例如图标、颜色或频率。';
 
   @override
   String get syncReviewEmpty => '没有需要查看的内容。';
@@ -25257,10 +25264,17 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   }
 
   @override
-  String get syncReviewIntro => '你的两台设备更改了同一条记录。以较晚的更改为准。另一个版本保留在这里，仅在此设备上。';
+  String get syncReviewIntro =>
+      '你的两台设备更改了同一条记录，或者此设备无法读取自己的版本。采用的版本排在前面。另一个版本保留在这里，在你看过 30 天后移除。';
 
   @override
   String get syncReviewClock => '哪个更晚由设备的时钟决定。如果其中一个时钟不准，可能会采用错误的版本。';
+
+  @override
+  String get syncReviewSeenBefore => '已看过';
+
+  @override
+  String get syncReviewMore => '两个版本还有此处未显示的差异，例如图标、颜色或频率。';
 
   @override
   String get syncReviewEmpty => '没有需要查看的内容。';

@@ -3,7 +3,9 @@
 // does not hang on the clocks of the devices; a row of a newer app is no fault.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/core/services/sync_service.dart';
+import 'package:lifeos/core/storage/erased_record_copies.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/sync/encrypted_pull_place.dart';
 import 'package:lifeos/core/sync/sync_conflicts.dart';
 import 'package:lifeos/core/sync/sync_error_code.dart';
 import 'package:lifeos/core/sync/sync_offline_guard.dart';
@@ -664,5 +666,235 @@ void main() {
     }
     await HiveService.clearScopeData(SyncDevicesFixture.account);
     expect(log.read().map((a) => a['scope']), ['another']);
+  });
+
+  Future<void> theirs(String kind, int at, String title) async => f.server.put(
+    await SyncDevicesFixture.seal(
+      kind,
+      record(kind, at, 'phone-b', title),
+      author: 'phone-b',
+    ),
+  );
+  Future<void> theirDeletion(String kind, int at) async {
+    final gone = DateTime.fromMillisecondsSinceEpoch(at);
+    f.server.put(
+      await SyncDevicesFixture.seal(
+        'tombstone',
+        {
+          'id': idOf(kind),
+          'entityType': entityOf(kind),
+          'deletedAtEpochMs': at,
+        },
+        author: 'phone-b',
+        deletedAt: gone,
+      ),
+    );
+  }
+
+  Future<void> deleteHere(String kind, int at) async {
+    await TrackerSyncGateWriter.delete(
+      boxOf(kind),
+      idOf(kind),
+      verify: () {},
+      decide: (_) => true,
+    );
+    await HiveService.writeTombstoneRaw({
+      'id': idOf(kind),
+      'entityType': entityOf(kind),
+      'deletedAtEpochMs': at,
+      'deviceId': 'phone-a',
+    });
+  }
+
+  group('a deletion here goes over an edit made elsewhere: the edit is kept '
+      'once', () {
+    for (final kind in ['tracker', 'plan', 'entry']) {
+      test('$kind, when the send breaks off after the reading', () async {
+        await write(kind, record(kind, at(minute * 9), 'phone-a', 'First'));
+        await SyncService.syncNow();
+        await theirs(kind, now + 30000, 'Theirs');
+        await deleteHere(kind, now + 60000);
+        f.server.answer = (request) async => request.method == 'PATCH'
+            ? SyncMemoryServer.refuse(request, '57014', 500)
+            : null;
+        await SyncService.syncNow();
+        expect(f.status, 'error');
+        f.server.answer = null;
+        await SyncService.syncNow();
+        expect(f.server.rows[idOf(kind)]!['record_type'], 'tombstone');
+        final kept = audit(idOf(kind));
+        expect((kept['remoteSnapshot'] as Map)[titleOf(kind)], 'Theirs');
+        expect(kept['needsReview'], isTrue);
+        expect(kept['localUpdatedAt'], isNotNull);
+      });
+    }
+
+    test('with "sync again"', () async {
+      await write('plan', record('plan', at(minute * 9), 'phone-a', 'First'));
+      await SyncService.syncNow();
+      await theirs('plan', now + 30000, 'Theirs');
+      await deleteHere('plan', now + 60000);
+      expect(await SyncService.resync(), isNotNull);
+      expect(f.server.rows[_p]!['record_type'], 'tombstone');
+      expect((audit(_p)['remoteSnapshot'] as Map)['title'], 'Theirs');
+    });
+  });
+
+  for (final kind in ['tracker', 'plan']) {
+    group('$kind: an edit made while the clock of this device was behind, '
+        'put right before the sync,', () {
+      Future<void> editWithTheClockBehind() async {
+        await write(kind, record(kind, at(minute * 9), 'phone-a', 'First'));
+        await SyncService.syncNow();
+        await write(kind, record(kind, at(minute * 5), 'phone-a', 'Mine'));
+      }
+
+      test('is kept when another device deletes the record', () async {
+        await editWithTheClockBehind();
+        await theirDeletion(kind, now + 60000);
+        await SyncService.syncNow();
+        expect(stored(kind, idOf(kind)), isNull);
+        expect((audit(idOf(kind))['localSnapshot'] as Map)['title'], 'Mine');
+      });
+
+      test('is shown when another device wrote over it', () async {
+        await editWithTheClockBehind();
+        await theirs(kind, now + 60000, 'Theirs');
+        await SyncService.syncNow();
+        expect(audit(idOf(kind))['needsReview'], isTrue);
+      });
+    });
+
+    test('$kind: what the server had is no conflict when another device '
+        'deletes it', () async {
+      await write(kind, record(kind, at(minute * 9), 'phone-a', 'First'));
+      await SyncService.syncNow();
+      await theirDeletion(kind, now + 60000);
+      await SyncService.syncNow();
+      expect(stored(kind, idOf(kind)), isNull);
+      expect(audits(), isEmpty);
+    });
+  }
+
+  test('an entry only the other device edits is nothing to look at, also '
+      'when the clock there is ahead', () async {
+    await write('tracker', record('tracker', at(minute * 9), 'phone-a', 'T'));
+    final ahead = now + const Duration(days: 1).inMilliseconds;
+    await theirs('entry', ahead, 'One');
+    await SyncService.syncNow();
+    await theirs('entry', ahead + 1000, 'Two');
+    await SyncService.syncNow();
+    expect(stored('entry', _e)!['note'], 'Two');
+    expect(audits().where((a) => a['needsReview'] == true), isEmpty);
+  });
+
+  test('the author inside the envelope counts, not the column', () async {
+    await write('tracker', record('tracker', at(minute * 9), 'phone-a', '1'));
+    await SyncService.syncNow();
+    await write('tracker', record('tracker', justNow(), 'phone-a', 'Mine'));
+    final row = await SyncDevicesFixture.seal(
+      'tracker',
+      record('tracker', now + 60000, 'phone-b', 'Theirs'),
+      author: 'phone-b',
+    );
+    f.server.put({...row, 'device_id': 'phone-a'});
+    await SyncService.syncNow();
+    expect(audit(_t)['needsReview'], isTrue);
+  });
+
+  test('the row read before a write belongs to another account or another '
+      'record: no key is asked for and nothing is kept', () async {
+    await write('tracker', record('tracker', at(minute * 9), 'phone-a', '1'));
+    await SyncService.syncNow();
+    for (final (change, code) in [
+      ({'user_id': 'another'}, kSyncErrCrypto),
+      ({'id': _p}, kSyncErrCrypto),
+    ]) {
+      await write('tracker', record('tracker', justNow(), 'phone-a', 'Mine'));
+      final row = await SyncDevicesFixture.seal(
+        'tracker',
+        record('tracker', now + 30000, 'phone-b', 'Theirs'),
+        author: 'phone-b',
+      );
+      f.server.answer = (request) async =>
+          request.method == 'GET' &&
+              request.url.queryParameters['id'] == 'eq.$_t'
+          ? SyncMemoryServer.reply(request, [
+              {...row, 'change_seq': 99, 'revision': 1, ...change},
+            ])
+          : null;
+      await SyncService.syncNow(manual: true);
+      f.server.answer = null;
+      expect(f.status, 'error', reason: '$change');
+      expect(f.meta['lastSyncError'], code, reason: '$change');
+      expect(SyncPullRefusals.read().notYours, change.containsKey('user_id'));
+      expect(
+        audits().where(
+          (a) => (a['remoteSnapshot'] as Map)['title'] == 'Theirs',
+        ),
+        isEmpty,
+        reason: '$change',
+      );
+    }
+  });
+
+  test('a deletion that a later version of the record has overtaken goes and '
+      'does not hold up the runs', () async {
+    await write('entry', record('entry', at(minute * 9), 'phone-a', 'First'));
+    await HiveService.writeTombstoneRaw({
+      'id': _e,
+      'entityType': 'tracker_entry',
+      'deletedAtEpochMs': at(minute * 10),
+      'deviceId': 'phone-a',
+    });
+    await SyncService.syncNow();
+    expect(f.status, 'success');
+    expect(HiveService.readTombstone(_e), isNull);
+    expect(f.server.rows[_e]!['record_type'], 'entry');
+  });
+
+  test('a reading that goes on after an interruption still counts what the '
+      'first part refused', () async {
+    final newer = await SyncDevicesFixture.seal(
+      'entry',
+      record('entry', now, 'phone-b', 'Newer'),
+      author: 'phone-b',
+      format: 99,
+    );
+    f.server.put(newer);
+    final refused = SyncPullRefusals({'entry': 1});
+    await EncryptedPullPlace.keep(1, refused);
+    await theirs('tracker', now, 'After the interruption');
+    await SyncService.syncNow();
+    expect(stored('tracker', _t), isNotNull);
+    expect(SyncPullRefusals.read().newerFormatCount, 1);
+    expect(f.status, kSyncStatusUpdateApp);
+  });
+
+  test('the erasure in one account leaves the kept versions of another one '
+      'alone', () async {
+    final log = HiveService.conflictAudits!;
+    for (final scope in [SyncDevicesFixture.account, 'another']) {
+      await log.add({
+        'id': 'of $scope',
+        'scope': scope,
+        'entityId': _e,
+        'localSnapshot': {'note': 'x', 'trackerId': _t},
+        'remoteSnapshot': {'note': 'y', 'trackerId': _t},
+        'needsReview': true,
+      }, now: now);
+    }
+    await HiveService.writePermanentErasures({_t: 'tracker'});
+    await ErasedRecordCopies.purge();
+    expect(log.read().map((a) => a['scope']), ['another']);
+  });
+
+  test('an account whose kept versions cannot be reached is not reported as '
+      'deleted', () async {
+    HiveService.debugCloseConflictAudits();
+    await expectLater(
+      HiveService.clearScopeData(SyncDevicesFixture.account),
+      throwsA(isA<HiveWipeIncomplete>()),
+    );
   });
 }

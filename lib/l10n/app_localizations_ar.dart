@@ -6119,11 +6119,18 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get syncReviewIntro =>
-      'غيّر جهازان من أجهزتك السجل نفسه. يُعتمد التغيير الأحدث، وتبقى النسخة الأخرى هنا على هذا الجهاز فقط.';
+      'غيّر جهازان من أجهزتك السجل نفسه، أو تعذّر على هذا الجهاز قراءة نسخته. النسخة المعتمدة تظهر أولاً. وتبقى الأخرى هنا ثم تُزال بعد 30 يومًا من اطّلاعك عليها.';
 
   @override
   String get syncReviewClock =>
       'ساعات الأجهزة هي التي تحدد الأحدث. إذا كانت إحداها خاطئة فقد تُعتمد النسخة الخطأ.';
+
+  @override
+  String get syncReviewSeenBefore => 'سبق الاطلاع عليها';
+
+  @override
+  String get syncReviewMore =>
+      'تختلف النسختان أيضًا في شيء لا يظهر هنا، مثل الأيقونة أو اللون أو التكرار.';
 
   @override
   String get syncReviewEmpty => 'لا يوجد ما تطّلع عليه.';

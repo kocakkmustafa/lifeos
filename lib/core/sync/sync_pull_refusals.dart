@@ -14,8 +14,11 @@ final class SyncPullRefusals {
     this.notYours = false,
   ]) : newerFormat = newerFormat ?? {};
 
-  factory SyncPullRefusals.read() {
-    final raw = HiveService.readScopedMeta()[kSyncPullRefusalsMetaKey];
+  factory SyncPullRefusals.read() => SyncPullRefusals.fromMeta(
+    HiveService.readScopedMeta()[kSyncPullRefusalsMetaKey],
+  );
+
+  factory SyncPullRefusals.fromMeta(Object? raw) {
     if (raw is! Map) return SyncPullRefusals();
     final newer = raw['newerFormat'];
     final unreadable = raw['unreadable'];
@@ -66,16 +69,6 @@ final class SyncPullRefusals {
         ifAbsent: () => 1,
       );
     }
-  }
-
-  /// A pull that went on after an interruption saw only the later rows: never
-  /// fewer than the pull before it counted.
-  SyncPullRefusals atLeast(SyncPullRefusals other) {
-    int larger(int a, int b) => a > b ? a : b;
-    return SyncPullRefusals({
-      for (final kind in {...newerFormat.keys, ...other.newerFormat.keys})
-        kind: larger(newerFormat[kind] ?? 0, other.newerFormat[kind] ?? 0),
-    }, larger(unreadable, other.unreadable));
   }
 
   Map<String, Object> toMeta() => {

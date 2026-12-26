@@ -724,6 +724,14 @@ class HiveService {
       debugPrint('Failed to open conflict audits box: $error');
       debugPrint(stackTrace.toString());
       _conflictAuditsBox = null;
+      return;
+    }
+    try {
+      await conflictAudits?.removeExpired(
+        now: DateTime.now().millisecondsSinceEpoch,
+      );
+    } catch (error) {
+      debugPrint('Conflict records not cleared: ${error.runtimeType}');
     }
   }
 
@@ -2454,9 +2462,15 @@ class HiveService {
                 PersonalBoxes.deleteScopeKeys(box, scope)),
       );
     }
-    await progress.attempt(
-      () async => deleted += await conflictAudits?.forgetAccount(scope) ?? 0,
-    );
+    await progress.attempt(() async {
+      final log = conflictAudits;
+      // Closed with a file on the disk: its versions could not be removed.
+      if (log == null &&
+          File('$_hiveDirPath/$_conflictAuditsBoxName.hive').existsSync()) {
+        throw const HiveWipeIncomplete(1);
+      }
+      deleted += await log?.forgetAccount(scope) ?? 0;
+    });
     await progress.attempt(
       () async => deleted += await LegacyScopeClaim.wipeMemoryFacts(scope),
     );

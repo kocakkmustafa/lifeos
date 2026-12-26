@@ -6162,11 +6162,18 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get syncReviewIntro =>
-      'Dois dos seus dispositivos alteraram o mesmo registro. Vale a alteração mais recente. A outra versão fica aqui, só neste dispositivo.';
+      'Dois dos seus dispositivos alteraram o mesmo registro, ou este dispositivo não conseguiu ler a própria versão. A versão que vale vem primeiro. A outra fica aqui e some 30 dias depois que você a vir.';
 
   @override
   String get syncReviewClock =>
       'Os relógios dos dispositivos decidem qual é a mais recente. Se um estiver errado, a versão errada pode valer.';
+
+  @override
+  String get syncReviewSeenBefore => 'Já vistas';
+
+  @override
+  String get syncReviewMore =>
+      'As duas versões também diferem em algo que não aparece aqui, como o ícone, a cor ou a frequência.';
 
   @override
   String get syncReviewEmpty => 'Nada para ver.';
@@ -26508,11 +26515,18 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get syncReviewIntro =>
-      'Dois dos seus dispositivos alteraram o mesmo registro. Vale a alteração mais recente. A outra versão fica aqui, só neste dispositivo.';
+      'Dois dos seus dispositivos alteraram o mesmo registro, ou este dispositivo não conseguiu ler a própria versão. A versão que vale vem primeiro. A outra fica aqui e some 30 dias depois que você a vir.';
 
   @override
   String get syncReviewClock =>
       'Os relógios dos dispositivos decidem qual é a mais recente. Se um estiver errado, a versão errada pode valer.';
+
+  @override
+  String get syncReviewSeenBefore => 'Já vistas';
+
+  @override
+  String get syncReviewMore =>
+      'As duas versões também diferem em algo que não aparece aqui, como o ícone, a cor ou a frequência.';
 
   @override
   String get syncReviewEmpty => 'Nada para ver.';

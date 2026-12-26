@@ -6115,11 +6115,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get syncReviewIntro =>
-      'Two of your devices changed the same record. The later change counts. The other version stays here, only on this device.';
+      'Two of your devices changed the same record, or this device could not read its own version. The version that counts stands first. The other one stays here and goes 30 days after you have seen it.';
 
   @override
   String get syncReviewClock =>
       'The clocks of the devices decide what is later. If one of them is wrong, the wrong version may count.';
+
+  @override
+  String get syncReviewSeenBefore => 'Already seen';
+
+  @override
+  String get syncReviewMore =>
+      'The two versions also differ in something not shown here, such as the icon, the colour or the rhythm.';
 
   @override
   String get syncReviewEmpty => 'Nothing to look at.';

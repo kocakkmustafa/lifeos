@@ -6137,11 +6137,18 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get syncReviewIntro =>
-      'आपके दो डिवाइस ने एक ही रिकॉर्ड बदला। बाद वाला बदलाव मान्य है। दूसरा संस्करण यहीं रहता है, सिर्फ़ इस डिवाइस पर।';
+      'आपके दो डिवाइस ने एक ही रिकॉर्ड बदला, या यह डिवाइस अपना संस्करण नहीं पढ़ सका। मान्य संस्करण सबसे पहले है। दूसरा यहीं रहता है और आपके देखने के 30 दिन बाद हट जाता है।';
 
   @override
   String get syncReviewClock =>
       'कौन-सा बदलाव बाद का है, यह डिवाइस की घड़ियाँ तय करती हैं। अगर कोई घड़ी ग़लत है, तो ग़लत संस्करण मान्य हो सकता है।';
+
+  @override
+  String get syncReviewSeenBefore => 'पहले देखे गए';
+
+  @override
+  String get syncReviewMore =>
+      'दोनों संस्करण किसी ऐसी चीज़ में भी अलग हैं जो यहाँ नहीं दिखती, जैसे आइकन, रंग या आवृत्ति।';
 
   @override
   String get syncReviewEmpty => 'देखने के लिए कुछ नहीं है।';

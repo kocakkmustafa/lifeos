@@ -5972,11 +5972,17 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get syncReviewIntro =>
-      '두 기기에서 같은 기록을 변경했어요. 나중 변경이 적용돼요. 다른 버전은 이 기기에만 남아 있어요.';
+      '두 기기에서 같은 기록을 변경했거나 이 기기가 자신의 버전을 읽지 못했어요. 적용되는 버전이 먼저 나와요. 다른 버전은 여기에 남아 있다가 확인한 지 30일 후에 삭제돼요.';
 
   @override
   String get syncReviewClock =>
       '어느 쪽이 나중인지는 기기의 시계가 정해요. 시계가 틀리면 잘못된 버전이 적용될 수 있어요.';
+
+  @override
+  String get syncReviewSeenBefore => '이미 확인함';
+
+  @override
+  String get syncReviewMore => '두 버전은 아이콘, 색상, 빈도처럼 여기에 표시되지 않는 부분도 달라요.';
 
   @override
   String get syncReviewEmpty => '확인할 항목이 없어요.';
