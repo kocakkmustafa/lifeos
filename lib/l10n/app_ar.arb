@@ -2486,6 +2486,7 @@
   "peopleLastSeen": "الأخيرة: {date}",
   "peopleDeleteTitle": "حذف هذه البطاقة؟",
   "peopleDeleteBody": "تُزال البطاقة وروابطها. تبقى ملاحظاتك.",
+  "relatedRecordsTitle": "سجلات ذات صلة",
   "onThisDayTitle": "قبل عام في مثل هذا اليوم · {date}",
   "onThisDaySource": "المصدر: سجلاتك المؤكدة من ذلك اليوم.",
   "onThisDayShowFeelings": "إظهار حالتي المزاجية في ذلك اليوم",

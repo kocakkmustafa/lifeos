@@ -6540,6 +6540,9 @@ class AppLocalizationsDe extends AppLocalizations {
       'Die Karte und ihre Verknüpfungen werden entfernt. Deine Notizen bleiben.';
 
   @override
+  String get relatedRecordsTitle => 'Verwandte Einträge';
+
+  @override
   String onThisDayTitle(String date) {
     return 'HEUTE VOR EINEM JAHR · $date';
   }

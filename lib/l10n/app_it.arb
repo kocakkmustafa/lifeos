@@ -2486,6 +2486,7 @@
   "peopleLastSeen": "Ultima: {date}",
   "peopleDeleteTitle": "Eliminare questa scheda?",
   "peopleDeleteBody": "La scheda e i suoi collegamenti vengono rimossi. Le tue note restano.",
+  "relatedRecordsTitle": "Voci correlate",
   "onThisDayTitle": "UN ANNO FA OGGI · {date}",
   "onThisDaySource": "Fonte: i tuoi dati confermati di quel giorno.",
   "onThisDayShowFeelings": "Mostra come mi sentivo quel giorno",

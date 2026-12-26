@@ -6560,6 +6560,9 @@ class AppLocalizationsIt extends AppLocalizations {
       'La scheda e i suoi collegamenti vengono rimossi. Le tue note restano.';
 
   @override
+  String get relatedRecordsTitle => 'Voci correlate';
+
+  @override
   String onThisDayTitle(String date) {
     return 'UN ANNO FA OGGI · $date';
   }

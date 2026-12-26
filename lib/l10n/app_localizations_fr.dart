@@ -6569,6 +6569,9 @@ class AppLocalizationsFr extends AppLocalizations {
       'La fiche et ses liens sont supprimés. Tes notes restent.';
 
   @override
+  String get relatedRecordsTitle => 'Entrées liées';
+
+  @override
   String onThisDayTitle(String date) {
     return 'IL Y A UN AN AUJOURD\'HUI · $date';
   }

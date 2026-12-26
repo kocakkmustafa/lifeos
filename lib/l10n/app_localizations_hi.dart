@@ -6497,6 +6497,9 @@ class AppLocalizationsHi extends AppLocalizations {
       'कार्ड और उसके लिंक हटा दिए जाएँगे। आपके नोट रहेंगे।';
 
   @override
+  String get relatedRecordsTitle => 'संबंधित रिकॉर्ड';
+
+  @override
   String onThisDayTitle(String date) {
     return 'एक साल पहले आज · $date';
   }

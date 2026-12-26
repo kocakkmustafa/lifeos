@@ -2486,6 +2486,7 @@
   "peopleLastSeen": "最終: {date}",
   "peopleDeleteTitle": "このカードを削除しますか?",
   "peopleDeleteBody": "カードとリンクが削除されます。メモはそのまま残ります。",
+  "relatedRecordsTitle": "関連する記録",
   "onThisDayTitle": "1年前の今日 · {date}",
   "onThisDaySource": "出典：その日の確認済みの記録。",
   "onThisDayShowFeelings": "その日の気分を表示",

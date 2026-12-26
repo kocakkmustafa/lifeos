@@ -3887,6 +3887,7 @@
   "peopleLastSeen": "最近: {date}",
   "peopleDeleteTitle": "删除这张卡片?",
   "peopleDeleteBody": "卡片及其关联会被移除。你的笔记会保留。",
+  "relatedRecordsTitle": "相关记录",
   "onThisDayTitle": "一年前的今天 · {date}",
   "onThisDaySource": "来源：你那天确认过的记录。",
   "onThisDayShowFeelings": "显示当天的心情",

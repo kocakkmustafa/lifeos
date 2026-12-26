@@ -6477,6 +6477,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'The card and its links are removed. Your notes stay.';
 
   @override
+  String get relatedRecordsTitle => 'Related records';
+
+  @override
   String onThisDayTitle(String date) {
     return 'ONE YEAR AGO TODAY · $date';
   }

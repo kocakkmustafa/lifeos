@@ -6475,6 +6475,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get peopleDeleteBody => 'تُزال البطاقة وروابطها. تبقى ملاحظاتك.';
 
   @override
+  String get relatedRecordsTitle => 'سجلات ذات صلة';
+
+  @override
   String onThisDayTitle(String date) {
     return 'قبل عام في مثل هذا اليوم · $date';
   }

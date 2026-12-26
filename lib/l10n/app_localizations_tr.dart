@@ -6467,6 +6467,9 @@ class AppLocalizationsTr extends AppLocalizations {
       'Kart ve bağlantıları kaldırılır. Notların kalır.';
 
   @override
+  String get relatedRecordsTitle => 'İlgili kayıtlar';
+
+  @override
   String onThisDayTitle(String date) {
     return 'GEÇEN YIL BUGÜN · $date';
   }

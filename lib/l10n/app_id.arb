@@ -2486,6 +2486,7 @@
   "peopleLastSeen": "Terakhir: {date}",
   "peopleDeleteTitle": "Hapus kartu ini?",
   "peopleDeleteBody": "Kartu dan tautannya dihapus. Catatanmu tetap ada.",
+  "relatedRecordsTitle": "Catatan terkait",
   "onThisDayTitle": "SETAHUN LALU HARI INI · {date}",
   "onThisDaySource": "Sumber: catatan terkonfirmasi dari hari itu.",
   "onThisDayShowFeelings": "Tampilkan perasaanku hari itu",

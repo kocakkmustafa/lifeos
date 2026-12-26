@@ -2486,6 +2486,7 @@
   "peopleLastSeen": "마지막: {date}",
   "peopleDeleteTitle": "이 카드를 삭제할까요?",
   "peopleDeleteBody": "카드와 연결이 삭제돼요. 메모는 그대로 남아요.",
+  "relatedRecordsTitle": "관련 기록",
   "onThisDayTitle": "1년 전 오늘 · {date}",
   "onThisDaySource": "출처: 그날 확인한 기록.",
   "onThisDayShowFeelings": "그날의 기분 보기",

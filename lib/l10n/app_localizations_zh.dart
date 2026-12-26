@@ -6245,6 +6245,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get peopleDeleteBody => '卡片及其关联会被移除。你的笔记会保留。';
 
   @override
+  String get relatedRecordsTitle => '相关记录';
+
+  @override
   String onThisDayTitle(String date) {
     return '一年前的今天 · $date';
   }
@@ -25516,6 +25519,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get peopleDeleteBody => '卡片及其关联会被移除。你的笔记会保留。';
+
+  @override
+  String get relatedRecordsTitle => '相关记录';
 
   @override
   String onThisDayTitle(String date) {

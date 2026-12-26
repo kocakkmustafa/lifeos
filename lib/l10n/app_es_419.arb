@@ -2486,6 +2486,7 @@
   "peopleLastSeen": "Última: {date}",
   "peopleDeleteTitle": "¿Eliminar esta tarjeta?",
   "peopleDeleteBody": "Se eliminan la tarjeta y sus vínculos. Tus notas se quedan.",
+  "relatedRecordsTitle": "Registros relacionados",
   "onThisDayTitle": "HACE UN AÑO HOY · {date}",
   "onThisDaySource": "Fuente: tus registros confirmados de ese día.",
   "onThisDayShowFeelings": "Mostrar cómo me sentía ese día",

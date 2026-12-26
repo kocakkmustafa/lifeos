@@ -2486,6 +2486,7 @@
   "peopleLastSeen": "Zuletzt: {date}",
   "peopleDeleteTitle": "Diese Karte löschen?",
   "peopleDeleteBody": "Die Karte und ihre Verknüpfungen werden entfernt. Deine Notizen bleiben.",
+  "relatedRecordsTitle": "Verwandte Einträge",
   "onThisDayTitle": "HEUTE VOR EINEM JAHR · {date}",
   "onThisDaySource": "Quelle: deine bestätigten Einträge von diesem Tag.",
   "onThisDayShowFeelings": "Zeigen, wie es mir an dem Tag ging",
