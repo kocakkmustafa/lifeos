@@ -6,6 +6,7 @@
 library;
 
 import 'package:lifeos/domain/write_gate/journal_entry.dart';
+import 'package:lifeos/domain/write_gate/journaled_write.dart' show TxWrite;
 import 'package:lifeos/domain/write_gate/write_types.dart';
 
 abstract final class ConfirmedEntryHook {
@@ -23,12 +24,25 @@ abstract final class ConfirmedEntryHook {
 
   /// Called by `commitPlan` with its result; never throws.
   static void afterCommit(JournalEntry journal, WriteResult result) {
+    if (journal.undoOf != null) return;
+    _heard(journal.op, journal.origin, journal.source, result);
+  }
+
+  /// Called by the gate of the main database with its result; never throws.
+  static void afterDatabaseWrite(TxWrite w, WriteResult result) =>
+      _heard(w.op, w.origin, w.source, result);
+
+  static void _heard(
+    WriteOp op,
+    WriteOrigin origin,
+    WriteSource source,
+    WriteResult result,
+  ) {
     final listener = onCreated;
     if (listener == null || !result.ok || result.duplicate) return;
-    if (journal.op != WriteOp.create ||
-        journal.origin != WriteOrigin.confirmed ||
-        journal.undoOf != null ||
-        !_byPerson.contains(journal.source)) {
+    if (op != WriteOp.create ||
+        origin != WriteOrigin.confirmed ||
+        !_byPerson.contains(source)) {
       return;
     }
     try {

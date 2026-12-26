@@ -84,7 +84,8 @@ do $$ begin
   perform pg_temp.decide(true, 'usage-v1', '1 day');
   assert pg_temp.mark('day_1', pg_temp.monday(1)) = 'no_first_entry', '(c) a return without a first entry';
   assert pg_temp.mark('first_entry', pg_temp.monday(1)) = 'counted', '(c) first entry';
-  assert pg_temp.mark('first_entry', pg_temp.monday(1)) = 'counted', '(c) sent again';
+  assert pg_temp.mark('first_entry', pg_temp.monday(1)) = 'already', '(c) sent again';
+  assert pg_temp.mark('first_entry', pg_temp.monday()) = 'already', '(c) another phone';
   assert pg_temp.mark('day_1', pg_temp.monday(1)) = 'counted', '(c) day 1';
   assert pg_temp.mark('day_7', pg_temp.monday(2)) = 'no_first_entry', '(c) another week';
   assert pg_temp.mark('day_30', pg_temp.monday(1)) = 'too_early', '(c) day 30 a week after';
@@ -120,8 +121,8 @@ declare
 begin
   for c in select * from (values
     ('first_entry', week - 1, 'fits'), ('first_entry', week - 2, 'invalid_mark'),
-    ('first_entry', week - 8, 'invalid_mark'), ('first_entry', week + 70, 'fits'),
-    ('first_entry', week + 71, 'invalid_mark'), ('day_1', week, 'fits'), ('day_1', week - 1, 'too_early'),
+    ('first_entry', week - 8, 'invalid_mark'), ('first_entry', week + 57, 'fits'),
+    ('first_entry', week + 58, 'invalid_mark'), ('day_1', week, 'fits'), ('day_1', week - 1, 'too_early'),
     ('day_7', week + 6, 'fits'), ('day_7', week + 5, 'too_early'),
     ('day_30', week + 29, 'fits'), ('day_30', week + 28, 'too_early')) v(event, today, expected)
   loop
@@ -129,6 +130,24 @@ begin
       '(c) days: ' || c.event || ' on ' || c.today;
   end loop;
 end $$;
+
+-- An account older than the week before its first entry is no new person.
+set local timezone = 'UTC';
+insert into auth.users(id, email, created_at, is_anonymous) values
+  ('a2200000-0000-4000-8000-000000000005', 'count-e@example.test', pg_temp.monday(1) - interval '1 minute', false),
+  ('a2200000-0000-4000-8000-000000000006', 'count-f@example.test', pg_temp.monday(1), false);
+create function pg_temp.first_of(uid uuid) returns text language plpgsql as $$
+begin
+  perform pg_temp.as_user(uid);
+  perform pg_temp.decide(true, 'usage-v1', '1 hour');
+  return pg_temp.mark('first_entry', pg_temp.monday());
+end $$;
+do $$ begin
+  assert pg_temp.first_of('a2200000-0000-4000-8000-000000000005') = 'not_new', '(c) an old account';
+  assert pg_temp.first_of('a2200000-0000-4000-8000-000000000006') = 'counted', '(c) an account of the week before';
+end $$;
+delete from auth.users where id in
+  ('a2200000-0000-4000-8000-000000000005', 'a2200000-0000-4000-8000-000000000006');
 
 -- (d) Taken back: the marks go in the same call, and nothing is kept afterwards. A grant of
 --     another account changes nothing for this one.
@@ -221,13 +240,17 @@ begin
     'cohort|-10|small group',
     'cohort|-9|' || whole,
     'cohort|0|week still open'), E'(g) report:\n' || got;
-  -- Final from day 57 after its Monday, over from day 90; not a day before or after.
+  -- Final from day 58 after its Monday, over from day 89; not a day before or after.
   select string_agg(concat_ws('|', d.day, r.people, r.day_1, r.day_7, r.day_30, r.note), E'\n' order by d.day)
-    into got from (values (56), (57), (89), (90)) d(day)
+    into got from (values (57), (58), (88), (89)) d(day)
     cross join lateral ai_gateway_private.usage_first_month(pg_temp.monday(9) + d.day) r
    where r.cohort_week = pg_temp.monday(9);
-  assert got = concat_ws(E'\n', '56|week still open', '57|' || whole, '89|' || whole, '90|over'),
+  assert got = concat_ws(E'\n', '57|week still open', '58|' || whole, '88|' || whole, '89|over'),
     E'(g) days:\n' || got;
+  -- The earliest arrival (a phone a day ahead of us) is still there on day 88, gone on day 89.
+  assert (pg_temp.monday(9) - 1) + public.server_record_period('usage_marks') > pg_temp.monday(9) + 88,
+    '(g) a shown week has lost marks';
+  assert (pg_temp.monday(9) - 1) + public.server_record_period('usage_marks') = pg_temp.monday(9) + 89, '(g) over too late';
 end $$;
 
 rollback;

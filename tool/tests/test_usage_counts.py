@@ -42,12 +42,15 @@ MUTATIONS = [
     ("    if fits = 'too_early' then", "    if false then"),
     ("p_today < p_cohort_week + d.after_days - 1 then", "p_today < p_cohort_week + d.after_days then"),
     ("p_today < p_cohort_week + d.after_days - 1 then", "p_today < p_cohort_week + d.after_days - 2 then"),
-    # the week of a first entry is a Monday of the last ten weeks, a day ahead of us at most
+    # the week of a first entry is a Monday, at most 57 days ago, a day ahead of us at most
     ("  if fits = 'invalid_mark' then", "  if false then"),
     ("p_cohort_week > p_today + 1 or", "p_cohort_week > p_today or"),
     ("p_cohort_week > p_today + 1 or", "p_cohort_week > p_today + 2 or"),
-    ("p_cohort_week < p_today - 70 then", "p_cohort_week < p_today - 69 then"),
-    ("p_cohort_week < p_today - 70 then", "p_cohort_week < p_today - 77 then"),
+    ("p_cohort_week < p_today - 57 then", "p_cohort_week < p_today - 56 then"),
+    ("p_cohort_week < p_today - 57 then", "p_cohort_week < p_today - 58 then"),
+    # an old account is no new person; a second phone is told
+    ("::date < p_cohort_week - 7) then", "::date < p_cohort_week - 8) then"),
+    ("      return 'already';", "      return 'counted';"),
     # the arrival without a time of day
     ("default pg_catalog.date_trunc('day', pg_catalog.now(), 'UTC')\n"
      "    check (recorded_at = pg_catalog.date_trunc('day', recorded_at, 'UTC')),", "default pg_catalog.now(),"),
@@ -63,8 +66,9 @@ MUTATIONS = [
     ("           w.d7 >= 10 and w.people - w.d7 >= 10 as show_7,", "           w.people - w.d7 >= 10 as show_7,"),
     ("           w.d30 >= 10 and w.people - w.d30 >= 10 as show_30", "           w.d30 >= 10 as show_30"),
     # only a final week, and none whose first marks are gone
-    ("p_today < w.cohort_week + 57 then", "p_today < w.cohort_week + 56 then"),
-    ("                when p_today >= w.cohort_week + 90 then 'over'\n", ""),
+    ("p_today < w.cohort_week + 58 then", "p_today < w.cohort_week + 57 then"),
+    ("p_today >= w.cohort_week + 89 then", "p_today >= w.cohort_week + 90 then"),
+    ("                when p_today >= w.cohort_week + 89 then 'over'\n", ""),
 ]
 
 
@@ -106,6 +110,16 @@ class UsageCounts(unittest.TestCase):
         self.assertEqual(db.sql("select count(*) from ai_gateway_private.consent_decisions"
                                 " where purpose = 'usage_count'"), "1")
         self.assertNotIn("usage_marks", db.sql("select public.purge_expired_server_records()"))
+        # A phone sends all its decisions together: the others are still recorded.
+        db.sql(f"set request.jwt.claims = '{{\"sub\": \"{A}\", \"role\": \"authenticated\"}}';"
+               " set role authenticated;"
+               f" select public.consent_record('{A}', jsonb_build_array("
+               "jsonb_build_object('purpose', 'usage_count', 'granted', true, 'textVersion', 'usage-v1',"
+               " 'scopeVersion', 1, 'scope', '[]'::jsonb, 'decidedAt', now() - interval '2 hours'),"
+               "jsonb_build_object('purpose', 'external_access', 'granted', false, 'textVersion', 'external-v1',"
+               " 'scopeVersion', 1, 'scope', '[]'::jsonb, 'decidedAt', now() - interval '1 hour')))")
+        self.assertEqual(db.sql("select count(*) from ai_gateway_private.consent_decisions"
+                                " where purpose = 'external_access' and not granted"), "1")
         db.file(MIGRATION)
         db.sql(f"delete from auth.users where id = '{A}'")
         db.file(CONTRACT)
@@ -117,6 +131,10 @@ class EachProtectionCounts(unittest.TestCase):
         if replay.server_tools() is None:
             self.skipTest("no Postgres server tools")
         text = MIGRATION.read_text(encoding="utf-8")
+        # Untouched it passes; otherwise every change below would look noticed.
+        whole = unittest.TestResult()
+        UsageCounts("test_the_contract").run(whole)
+        self.assertTrue(whole.wasSuccessful(), (whole.failures + whole.errors)[:1])
         for old, new in MUTATIONS:
             with self.subTest(old=old.strip()[:60]), tempfile.TemporaryDirectory(prefix="lifeos-l2-220a-") as folder:
                 self.assertEqual(text.count(old), 1, old)

@@ -46,7 +46,9 @@ class SupabaseUsageMarks implements UsageMarkPort {
     }
     return switch (answer) {
       'counted' => UsageAnswer.counted,
+      'already' => UsageAnswer.already,
       'consent_required' => UsageAnswer.consentRequired,
+      'too_early' => UsageAnswer.tooEarly,
       _ => UsageAnswer.refused,
     };
   }

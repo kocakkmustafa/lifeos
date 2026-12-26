@@ -91,7 +91,9 @@ void main() {
     for (final (text, answer) in [
       ('consent_required', UsageAnswer.consentRequired),
       ('no_first_entry', UsageAnswer.refused),
-      ('too_early', UsageAnswer.refused),
+      ('not_new', UsageAnswer.refused),
+      ('too_early', UsageAnswer.tooEarly),
+      ('already', UsageAnswer.already),
     ]) {
       reply = () => http.Response(jsonEncode(text), 200);
       expect(await send(), answer, reason: text);

@@ -53,6 +53,8 @@ void main() {
           consent: () => ref.read(consentSnapshotProvider),
           account: () => 'acct-a',
           wasInUse: () => false,
+          recorded: () => ref.read(consentServiceProvider).sendDecisions(),
+          ready: () => true,
         ),
       ),
     );
@@ -96,6 +98,8 @@ void main() {
       consent: () => throw StateError('broken'),
       account: () => 'acct-a',
       wasInUse: () => false,
+      recorded: () async => true,
+      ready: () => true,
     );
     await expectLater(r.consentChanged(), completes);
     await expectLater(Future.wait([r.opened(), r.confirmedEntry()]), completes);

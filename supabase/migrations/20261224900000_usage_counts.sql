@@ -7,7 +7,7 @@
 --   day_1        the app was opened on the day after it
 --   day_7        ... on one of the days 7 to 13 after it
 --   day_30       ... on one of the days 30 to 36 after it
--- A mark carries the week of the first entry (its Monday) and nothing more: no content,
+-- A mark carries the week of the first entry (its Monday) and the day it arrived: no content,
 -- no kind of record, no amount, no time of day, no device, no version. The phone works
 -- the marks out itself and sends each at most once.
 --
@@ -17,7 +17,8 @@
 -- transaction, and the phone sends nothing more. The account removed: its marks go with it.
 -- Marks are kept 90 days from their arrival (server_record_periods, the hourly job).
 --
--- The arrival is kept as a day, without a time of day.
+-- Counted is only who allowed it by the day of the first entry (the phone decides that),
+-- on a new account: later consents would bring only people who came back.
 --
 -- The report (usage_first_month) gives counts per week, never a rate, only for a week that
 -- is final, and leaves out every number that describes fewer than 10 people. Nobody but the
@@ -60,16 +61,17 @@ alter table ai_gateway_private.usage_marks enable row level security;
 revoke all on ai_gateway_private.usage_marks from public, anon, authenticated, service_role;
 
 -- 3. The phone sends one mark. Answers 'counted' (also when it was there already),
---    'consent_required', 'no_first_entry' or 'too_early'; nothing is stored then.
+--    'already' (first_entry only: a lost answer, or another phone of the account counts),
+--    'consent_required', 'not_new', 'no_first_entry' or 'too_early'; nothing is stored then.
 --    The days are judged by usage_mark_fits, apart from the clock:
---    the week of a first entry lies in the last ten weeks, and a phone a day ahead of us
+--    a mark arrives until 57 days after the Monday of its week (see 5), and a phone a day ahead of us
 --    (its time zone) is still in it.
 create function ai_gateway_private.usage_mark_fits(p_event text, p_cohort_week date, p_today date)
 returns text language sql immutable set search_path = '' as $$
   select case
     when d.after_days is null or p_cohort_week is null
       or extract(isodow from p_cohort_week) <> 1
-      or p_cohort_week > p_today + 1 or p_cohort_week < p_today - 70 then 'invalid_mark'
+      or p_cohort_week > p_today + 1 or p_cohort_week < p_today - 57 then 'invalid_mark'
     -- The earliest first entry of the week is its Monday.
     when d.after_days > 0 and p_today < p_cohort_week + d.after_days - 1 then 'too_early'
     else 'fits' end
@@ -112,6 +114,17 @@ begin
       return 'too_early';
     end if;
   end if;
+  if p_event = 'first_entry' then
+    -- An account older than the week before is no new person (a new phone, a new install).
+    if exists (select 1 from auth.users u where u.id = uid
+                and (u.created_at at time zone 'UTC')::date < p_cohort_week - 7) then
+      return 'not_new';
+    end if;
+    if exists (select 1 from ai_gateway_private.usage_marks m
+                where m.user_id = uid and m.event = 'first_entry') then
+      return 'already';
+    end if;
+  end if;
   insert into ai_gateway_private.usage_marks(user_id, event, cohort_week)
   values (uid, p_event, p_cohort_week)
   on conflict (user_id, event) do nothing;
@@ -144,10 +157,13 @@ create trigger usage_marks_follow_consent
 --                count (in use before, or closed), so it is no denominator of a week.
 --      'cohort'  one line per week of first entries: people (first_entry: the denominator),
 --                day_1, day_7, day_30
---    A week is final 57 days after its Monday: its last first entry (6), the last day a phone
---    still sends (50), a day of time zone (1). Before that it shows nothing ('week still
---    open'), so two readings cannot be compared to find one person. From day 90 on its first
---    marks reach their period and go: 'over', no number. Write a week down in between.
+--    A week is final 58 days after its Monday: its last first entry (6), the last day a phone
+--    still sends (50), a day of time zone (1); usage_mark takes nothing for it later. Before
+--    that it shows nothing ('week still open'). From day 89 on its first marks reach their
+--    period and go: 'over', no number. Write a week down once in between: a withdrawal or a
+--    removed account lowers it afterwards.
+--    It says who came back among those with a first entry, not how many new people never
+--    reached one: nothing is known of them.
 --    A number is left out (null) when it describes fewer than 10 people, and also when fewer
 --    than 10 of the week are NOT in it: the difference would tell as much. The note names
 --    both alike as 'small group'. Who was asked is not counted: a refusal is never sent; the
@@ -171,8 +187,8 @@ language sql stable set search_path = '' as $$
       from ai_gateway_private.usage_marks m group by m.cohort_week),
   judged as (
     select w.*,
-           case when p_today < w.cohort_week + 57 then 'week still open'
-                when p_today >= w.cohort_week + 90 then 'over'
+           case when p_today < w.cohort_week + 58 then 'week still open'
+                when p_today >= w.cohort_week + 89 then 'over'
                 when w.people < 10 then 'small group' end as closed,
            w.d1 >= 10 and w.people - w.d1 >= 10 as show_1,
            w.d7 >= 10 and w.people - w.d7 >= 10 as show_7,

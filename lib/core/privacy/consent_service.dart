@@ -739,4 +739,11 @@ class ConsentService {
     await _sendDecisions(account);
     return synced;
   }
+
+  /// Brings the signed-in account's decisions to the server's record; true
+  /// when it has them. No call when they are there already.
+  Future<bool> sendDecisions() async {
+    final account = accountId();
+    return account != null && await _sendDecisions(account);
+  }
 }

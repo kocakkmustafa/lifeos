@@ -11,16 +11,20 @@ import 'package:shared_preferences/shared_preferences.dart';
 const _a = 'account-one';
 const _b = 'account-two';
 
-ConsentEntry _decision(bool granted, String account, {String v = 'usage-v1'}) =>
-    ConsentEntry(
-      purpose: ConsentPurpose.usageCount,
-      granted: granted,
-      textVersion: v,
-      scopeVersion: 1,
-      decidedAt: DateTime.utc(2027, 1, 1),
-      source: 'consent.center',
-      accountId: account,
-    );
+ConsentEntry _decision(
+  bool granted,
+  String account, {
+  String v = 'usage-v1',
+  DateTime? at,
+}) => ConsentEntry(
+  purpose: ConsentPurpose.usageCount,
+  granted: granted,
+  textVersion: v,
+  scopeVersion: 1,
+  decidedAt: at ?? DateTime.utc(2027, 1, 1),
+  source: 'consent.center',
+  accountId: account,
+);
 
 class _Port implements UsageMarkPort {
   final sent = <(String, String, String)>[];
@@ -47,15 +51,15 @@ void main() {
 
   group('rules', () {
     test('the first entry is the first one only', () {
-      var s = UsageCounting.entry(UsageState.empty, first);
+      var s = UsageCounting.entry(UsageState.empty, first, _a);
       expect(s.firstDay, DateTime.utc(2027, 1, 13));
       expect(s.reached, {UsageMark.firstEntry});
-      s = UsageCounting.entry(s, first.add(const Duration(days: 2)));
+      s = UsageCounting.entry(s, first.add(const Duration(days: 2)), _a);
       expect(s.firstDay, DateTime.utc(2027, 1, 13));
     });
 
     test('returns count only inside their window', () {
-      final s = UsageCounting.entry(UsageState.empty, first);
+      final s = UsageCounting.entry(UsageState.empty, first, _a);
       Set<UsageMark> on(int d) =>
           UsageCounting.opened(s, first.add(Duration(days: d))).reached;
       expect(on(0), {UsageMark.firstEntry});
@@ -72,14 +76,14 @@ void main() {
     });
 
     test('a calendar day counts, not 24 hours', () {
-      final s = UsageCounting.entry(UsageState.empty, first);
+      final s = UsageCounting.entry(UsageState.empty, first, _a);
       // 00:10 the next day, under three hours later.
       final next = UsageCounting.opened(s, DateTime(2027, 1, 14, 0, 10));
       expect(next.reached, contains(UsageMark.day1));
     });
 
     test('after day 50 the month is closed and nothing of it is kept', () {
-      final s = UsageCounting.entry(UsageState.empty, first);
+      final s = UsageCounting.entry(UsageState.empty, first, _a);
       final late = UsageCounting.opened(s, first.add(const Duration(days: 51)));
       expect(late.closed, isTrue);
       expect(late.firstDay, isNull);
@@ -104,7 +108,7 @@ void main() {
     });
 
     test('nothing is due without the own account consent', () {
-      final s = UsageCounting.entry(UsageState.empty, first);
+      final s = UsageCounting.entry(UsageState.empty, first, _a);
       final none = ConsentSnapshot.empty;
       expect(UsageCounting.due(s, none, _a), isEmpty);
       expect(
@@ -128,25 +132,72 @@ void main() {
       ]);
     });
 
-    test('a withdrawal of the counted account closes; of another not', () {
-      final s = UsageCounting.entry(
-        UsageState.empty,
-        first,
-      ).copyWith(accountDigest: UsageCounting.accountDigest(_a));
-      final other = ConsentSnapshot([_decision(false, _b)]);
-      expect(UsageCounting.afterConsent(s, other, _b).closed, isFalse);
-      final mine = ConsentSnapshot([_decision(true, _a), _decision(false, _a)]);
-      expect(UsageCounting.afterConsent(s, mine, _a).closed, isTrue);
+    test('a withdrawal of the counted account closes for good; of another '
+        'not', () {
+      final s = UsageCounting.entry(UsageState.empty, first, _a);
+      UsageState under(List<ConsentEntry> log, String who) =>
+          UsageCounting.admitted(s, ConsentSnapshot(log), who, first);
+      expect(under([_decision(false, _b)], _b).closed, isFalse);
+      expect(
+        under([_decision(true, _a), _decision(false, _a)], _a).closed,
+        isTrue,
+      );
+      // Taken back and given again: the withdrawal stands.
+      expect(
+        under([
+          _decision(true, _a),
+          _decision(false, _a),
+          _decision(true, _a),
+        ], _a).closed,
+        isTrue,
+      );
+    });
+
+    test('only who allowed it by the day of the first entry goes on', () {
+      final s = UsageCounting.entry(UsageState.empty, first, _a);
+      UsageState on(int d, List<ConsentEntry> log, {String? who = _a}) =>
+          UsageCounting.admitted(
+            s,
+            ConsentSnapshot(log),
+            who,
+            first.add(Duration(days: d)),
+          );
+      final sameDay = _decision(true, _a, at: DateTime(2027, 1, 13, 23, 59));
+      final nextDay = _decision(true, _a, at: DateTime(2027, 1, 14, 0, 1));
+      expect(on(0, const []), same(s));
+      expect(on(1, const []).closed, isTrue);
+      expect(on(1, const []).firstDay, isNull);
+      expect(on(1, [sameDay]), same(s));
+      expect(on(1, [nextDay]).closed, isTrue);
+      expect(on(7, [sameDay]), same(s));
+      // Signed out or another account: kept, nothing decided about it.
+      expect(on(1, const [], who: null), same(s));
+      expect(on(1, const [], who: _b), same(s));
+      expect(on(51, [sameDay]).closed, isTrue);
+    });
+
+    test('an entry made signed out belongs to the first account of the '
+        'day', () {
+      final s = UsageCounting.entry(UsageState.empty, first, null);
+      expect(s.accountDigest, isNull);
+      final none = ConsentSnapshot.empty;
+      expect(
+        UsageCounting.admitted(s, none, _a, first).accountDigest,
+        UsageCounting.accountDigest(_a),
+      );
+      final next = first.add(const Duration(days: 1));
+      expect(UsageCounting.admitted(s, none, null, next).closed, isTrue);
     });
 
     test('the stored form holds dates and a digest, never the account', () {
-      final s = UsageCounting.entry(
-        UsageState.empty,
-        first,
-      ).copyWith(accountDigest: UsageCounting.accountDigest(_a));
+      final s = UsageCounting.entry(UsageState.empty, first, _a);
       final json = s.toJson();
       expect(json.toString(), isNot(contains(_a)));
       expect(json.keys.toSet(), {'v', 'firstDay', 'reached', 'account'});
+      expect(
+        UsageState.fromJson(s.copyWith(offered: true).toJson()).offered,
+        isTrue,
+      );
       final back = UsageState.fromJson(json);
       expect(back.firstDay, s.firstDay);
       expect(back.reached, s.reached);
@@ -167,12 +218,20 @@ void main() {
     String? account;
     late DateTime now;
     var inUse = false;
+    var recorded = true;
+    var ready = true;
+    var asked = 0;
 
     UsageCountingRunner runner() => UsageCountingRunner(
       port: port,
       consent: () => consent,
       account: () => account,
       wasInUse: () => inUse,
+      recorded: () async {
+        asked++;
+        return recorded;
+      },
+      ready: () => ready,
       clock: () => now,
     );
 
@@ -183,25 +242,130 @@ void main() {
       account = _a;
       now = first;
       inUse = false;
+      recorded = true;
+      ready = true;
+      asked = 0;
     });
 
-    test('without consent nothing is sent; the consent sends what was '
-        'reached, each once', () async {
+    final yes = ConsentSnapshot([_decision(true, _a)]);
+    final day1 = first.add(const Duration(days: 1));
+
+    /// First entry and day 1 reached with consent, nothing sent yet.
+    Future<UsageCountingRunner> twoWaiting() async {
+      consent = yes;
+      final r = runner();
+      port.fail = true;
+      await r.confirmedEntry();
+      now = day1;
+      await r.opened();
+      port.fail = false;
+      expect(port.sent, isEmpty);
+      return r;
+    }
+
+    test('allowed on the day of the first entry: each mark once', () async {
       final r = runner();
       await r.opened();
       await r.confirmedEntry();
-      now = first.add(const Duration(days: 1));
+      expect(port.sent, isEmpty);
+      consent = yes;
+      await r.consentChanged();
+      expect(port.sent, [(_a, 'first_entry', '2027-01-11')]);
+      now = day1;
+      await r.opened();
+      await r.opened();
+      await r.consentChanged();
+      expect(port.sent.map((m) => m.$2), ['first_entry', 'day_1']);
+    });
+
+    test('allowed a day later: never counted, the day is gone', () async {
+      final r = runner();
+      await r.confirmedEntry();
+      now = day1;
+      consent = ConsentSnapshot([_decision(true, _a, at: day1)]);
+      await r.consentChanged();
       await r.opened();
       expect(port.sent, isEmpty);
-      consent = ConsentSnapshot([_decision(true, _a)]);
-      await r.consentChanged();
-      expect(port.sent, [
-        (_a, 'first_entry', '2027-01-11'),
-        (_a, 'day_1', '2027-01-11'),
-      ]);
+      expect((await UsageStateStore.read())!.toJson().keys, {'v', 'closed'});
+    });
+
+    test('before the stores are read nothing is decided or kept', () async {
+      ready = false;
+      final r = runner();
       await r.opened();
+      await r.confirmedEntry();
+      expect(await UsageStateStore.read(), isNull);
+      ready = true;
+      inUse = true;
+      await r.opened();
+      expect((await UsageStateStore.read())!.existing, isTrue);
+    });
+
+    test('no mark before the server has the decision; an unsent decision '
+        'goes again at each opening', () async {
+      consent = yes;
+      recorded = false;
+      final r = runner();
+      await r.confirmedEntry();
+      expect(port.sent, isEmpty);
+      recorded = true;
+      await r.opened();
+      expect(port.sent, hasLength(1));
+      consent = ConsentSnapshot([_decision(true, _a), _decision(false, _a)]);
       await r.consentChanged();
-      expect(port.sent, hasLength(2));
+      asked = 0;
+      await r.opened();
+      expect(asked, 1);
+      expect(port.sent, hasLength(1));
+    });
+
+    test('another phone of the account counts: this one closes; a lost '
+        'answer of our own does not', () async {
+      consent = yes;
+      port.answer = (_) => UsageAnswer.already;
+      await runner().confirmedEntry();
+      expect((await UsageStateStore.read())!.closed, isTrue);
+
+      SharedPreferences.setMockInitialValues({});
+      port.fail = true;
+      final r = runner();
+      await r.confirmedEntry();
+      port.fail = false;
+      await r.opened();
+      final s = (await UsageStateStore.read())!;
+      expect(s.closed, isFalse);
+      expect(s.done, {UsageMark.firstEntry});
+    });
+
+    test('a mark ahead of the server clock is not lost', () async {
+      consent = yes;
+      final r = runner();
+      await r.confirmedEntry();
+      port.answer = (_) => UsageAnswer.tooEarly;
+      now = first.add(const Duration(days: 8));
+      await r.opened();
+      now = day1;
+      port.answer = (_) => UsageAnswer.counted;
+      await r.opened();
+      now = first.add(const Duration(days: 7));
+      await r.opened();
+      expect((await UsageStateStore.read())!.done, {
+        UsageMark.firstEntry,
+        UsageMark.day1,
+        UsageMark.day7,
+      });
+    });
+
+    test('the days of one account never go under the consent of '
+        'another', () async {
+      final r = runner();
+      await r.confirmedEntry();
+      account = _b;
+      consent = ConsentSnapshot([_decision(true, _b)]);
+      await r.consentChanged();
+      now = day1;
+      await r.opened();
+      expect(port.sent, isEmpty);
     });
 
     test('a withdrawal stops it for good, also after a new grant', () async {
@@ -248,19 +412,18 @@ void main() {
       expect(port.sent, [(_a, 'first_entry', '2027-01-11')]);
     });
 
-    test('the server asks for consent: stop and try later; a refusal is '
-        'final', () async {
-      consent = ConsentSnapshot([_decision(true, _a)]);
-      final r = runner();
-      port.answer = (_) => UsageAnswer.consentRequired;
-      await r.opened();
-      await r.confirmedEntry();
-      expect(port.sent, hasLength(1));
-      port.answer = (m) =>
-          m == UsageMark.firstEntry ? UsageAnswer.refused : UsageAnswer.counted;
-      await r.opened();
-      await r.opened();
-      expect(port.sent, hasLength(2));
+    test('taken back on another phone, or no new person: closed', () async {
+      consent = yes;
+      for (final a in [UsageAnswer.consentRequired, UsageAnswer.refused]) {
+        SharedPreferences.setMockInitialValues({});
+        port.sent.clear();
+        port.answer = (_) => a;
+        final r = runner();
+        await r.confirmedEntry();
+        await r.opened();
+        expect(port.sent, hasLength(1));
+        expect((await UsageStateStore.read())!.closed, isTrue, reason: a.name);
+      }
     });
 
     test('the marks of this phone never go to another account', () async {
@@ -276,28 +439,22 @@ void main() {
     });
 
     test('a withdrawal while a mark is under way stops the next', () async {
-      final r = runner();
-      await r.confirmedEntry();
-      now = first.add(const Duration(days: 1));
-      await r.opened();
-      expect(port.sent, isEmpty);
-      consent = ConsentSnapshot([_decision(true, _a)]);
+      final r = await twoWaiting();
       port.during = () async => consent = ConsentSnapshot([
         _decision(true, _a),
         _decision(false, _a),
+        _decision(true, _a),
       ]);
-      await r.consentChanged();
+      await r.opened();
       expect(port.sent, [(_a, 'first_entry', '2027-01-11')]);
+      expect((await UsageStateStore.read())!.closed, isTrue);
     });
 
     test('another account while a mark is under way gets none', () async {
-      final r = runner();
-      await r.confirmedEntry();
-      now = first.add(const Duration(days: 1));
-      await r.opened();
+      final r = await twoWaiting();
       consent = ConsentSnapshot([_decision(true, _a), _decision(true, _b)]);
       port.during = () async => account = _b;
-      await r.consentChanged();
+      await r.opened();
       expect(port.sent, [(_a, 'first_entry', '2027-01-11')]);
     });
 

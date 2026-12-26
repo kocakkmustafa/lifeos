@@ -1,6 +1,6 @@
 -- Way back of 20261224900000_usage_counts.sql (L2-220 part a).
 -- The marks go with their table. Decisions of the purpose 'usage_count' stay as proof of
--- what a person chose; the purpose list is checked again only for new rows (not valid).
+-- what a person chose, and the purpose may still be recorded (see the end).
 begin;
 drop trigger usage_marks_follow_consent on ai_gateway_private.consent_decisions;
 drop function ai_gateway_private.usage_marks_follow_consent();
@@ -291,9 +291,7 @@ returns boolean language sql immutable set search_path = '' as $$
     ('external_access', 'external-v1', 1)
   );
 $$;
-alter table ai_gateway_private.consent_decisions
-  drop constraint consent_decisions_purpose_check;
-alter table ai_gateway_private.consent_decisions
-  add constraint consent_decisions_purpose_check
-  check (purpose in ('ai_transfer', 'health', 'crash_report', 'external_access')) not valid;
+-- The check on the purpose stays as it is: a phone sends all its decisions together, and one
+-- of 'usage_count' among them would otherwise refuse the others too, a withdrawal included.
+-- consent_is_current above no longer knows the purpose, so it opens nothing.
 commit;

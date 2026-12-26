@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:lifeos/core/privacy/consent_providers.dart';
+import 'package:lifeos/core/privacy/start_network_gate.dart';
 import 'package:lifeos/core/privacy/supabase_usage_marks.dart';
 import 'package:lifeos/core/privacy/usage_counting.dart';
 import 'package:lifeos/core/privacy/usage_counting_switch.dart';
@@ -22,6 +23,8 @@ final usageCountingProvider = Provider<UsageCountingRunner?>((ref) {
     consent: () => ref.read(consentSnapshotProvider),
     account: () => ref.read(consentAccountIdProvider),
     wasInUse: HiveService.readOnboardingCompleted,
+    recorded: () => ref.read(consentServiceProvider).sendDecisions(),
+    ready: () => StartNetworkGate.isOpen,
   );
   return bindUsageCounting(ref, runner);
 });
@@ -44,6 +47,8 @@ UsageCountingRunner bindUsageCounting(Ref ref, UsageCountingRunner runner) {
       ConfirmedEntryHook.onCreated = null;
     }
   });
-  unawaited(runner.opened());
+  // The app root is built before the stores open: whether the phone was in use
+  // is asked only when they were read.
+  unawaited(StartNetworkGate.opened.then((_) => runner.opened()));
   return runner;
 }

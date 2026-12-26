@@ -6,14 +6,18 @@
 /// carries only the Monday of the week of the first entry. No content, no kind
 /// of record, no amount, no time of day, no device, no version.
 ///
-/// On the phone: the day of the first confirmed record and which marks were
-/// reached are kept in one small preference (dates only; the account only as
-/// a SHA-256). Nothing leaves the phone unless the signed-in account's consent
-/// to counting is on; the server checks that again. A withdrawal closes the
-/// counting on this phone for good, and the server removes what it holds.
-/// A phone that was in use before this code (the start screens were done)
-/// never counts: its first entry is long past. After day 50 the state shrinks
-/// to "closed". An erasure of the private data removes the preference too.
+/// On the phone: the day of the first confirmed record, the marks reached and
+/// a SHA-256 of the account they belong to are kept in one small preference.
+/// Nothing leaves the phone unless that account's consent to counting is on;
+/// the server checks that again.
+///
+/// Counted is only who allowed it by the day of the first entry. Who allows it
+/// later has come back already: counting them would make the return look
+/// better than it is. So a day later, without that consent, the state shrinks
+/// to "closed" and the day is gone. A withdrawal closes for good, and the
+/// server removes what it holds. A phone that was in use before this code (the
+/// start screens were done) never counts. After day 50 the state closes. An
+/// erasure of the private data removes the preference too.
 library;
 
 import 'dart:async';
@@ -52,6 +56,7 @@ class UsageState {
     this.reached = const {},
     this.done = const {},
     this.accountDigest,
+    this.offered = false,
   });
 
   static const UsageState empty = UsageState();
@@ -71,9 +76,12 @@ class UsageState {
   /// Marks the server answered for (counted, or refused for good).
   final Set<UsageMark> done;
 
-  /// SHA-256 of the account the first mark was sent under; the marks of
-  /// this phone never go to another account.
+  /// SHA-256 of the account of the first entry (signed out then: the first
+  /// account seen that day). The marks never go to another account.
   final String? accountDigest;
+
+  /// The first mark was sent at least once (its answer may have been lost).
+  final bool offered;
 
   bool get silent => existing || closed;
 
@@ -83,6 +91,7 @@ class UsageState {
     Set<UsageMark>? reached,
     Set<UsageMark>? done,
     String? accountDigest,
+    bool? offered,
   }) => UsageState(
     existing: existing,
     closed: closed ?? this.closed,
@@ -90,6 +99,7 @@ class UsageState {
     reached: reached ?? this.reached,
     done: done ?? this.done,
     accountDigest: accountDigest ?? this.accountDigest,
+    offered: offered ?? this.offered,
   );
 
   /// Closed, with nothing of the month left.
@@ -103,6 +113,7 @@ class UsageState {
     if (reached.isNotEmpty) 'reached': [for (final m in reached) m.wire],
     if (done.isNotEmpty) 'done': [for (final m in done) m.wire],
     'account': ?accountDigest,
+    if (offered) 'offered': true,
   };
 
   /// An unreadable value counts as closed: in doubt nothing is sent.
@@ -121,6 +132,7 @@ class UsageState {
         reached: marks(j['reached']),
         done: marks(j['done']),
         accountDigest: j['account'] as String?,
+        offered: j['offered'] == true,
       );
     } catch (_) {
       return const UsageState(closed: true);
@@ -157,10 +169,48 @@ abstract final class UsageCounting {
   static String accountDigest(String account) =>
       sha256.convert(utf8.encode('lifeos.usage.account:$account')).toString();
 
-  /// The person confirmed a new record [now].
-  static UsageState entry(UsageState s, DateTime now) {
+  /// The person confirmed a new record [now], signed in as [account] or not.
+  static UsageState entry(UsageState s, DateTime now, String? account) {
     if (s.silent || s.firstDay != null) return s;
-    return s.copyWith(firstDay: day(now), reached: {UsageMark.firstEntry});
+    return s.copyWith(
+      firstDay: day(now),
+      reached: {UsageMark.firstEntry},
+      accountDigest: account == null ? null : accountDigest(account),
+    );
+  }
+
+  /// Whether the state may go on (see the head of this file). Every step asks
+  /// this first; in doubt it closes.
+  static UsageState admitted(
+    UsageState s,
+    ConsentSnapshot consent,
+    String? account,
+    DateTime now,
+  ) {
+    if (s.silent) return s;
+    final digest = s.accountDigest;
+    final own =
+        account != null && (digest == null || digest == accountDigest(account));
+    final decisions = own
+        ? consent.history(ConsentPurpose.usageCount, accountId: account)
+        : const <ConsentEntry>[];
+    if (decisions.any((e) => !e.granted)) return s.close();
+    final first = s.firstDay;
+    if (first == null) return s;
+    final d = daysAfter(first, now);
+    if (d < 0) return s; // a clock set back: the day is not known
+    if (d > kUsageCloseAfterDays) return s.close();
+    if (d == 0) {
+      return own && digest == null
+          ? s.copyWith(accountDigest: accountDigest(account))
+          : s;
+    }
+    if (digest == null) return s.close();
+    if (!own) return s; // signed out, or another account: nothing is sent
+    final inTime =
+        consent.isGranted(ConsentPurpose.usageCount, accountId: account) &&
+        daysAfter(first, decisions.first.decidedAt.toLocal()) <= 0;
+    return inTime ? s : s.close();
   }
 
   /// The app is open [now]: a return mark whose window holds today is
@@ -193,33 +243,29 @@ abstract final class UsageCounting {
     if (!consent.isGranted(ConsentPurpose.usageCount, accountId: account)) {
       return const [];
     }
-    final digest = s.accountDigest;
-    if (digest != null && digest != accountDigest(account)) return const [];
+    if (s.accountDigest != accountDigest(account)) return const [];
     return [
       for (final m in UsageMark.values)
         if (s.reached.contains(m) && !s.done.contains(m)) m,
     ];
   }
-
-  /// The consent of the account the marks belong to was taken back (or of
-  /// the signed-in account, before any mark was sent): close for good.
-  static UsageState afterConsent(
-    UsageState s,
-    ConsentSnapshot consent,
-    String? account,
-  ) {
-    if (s.silent || account == null) return s;
-    final digest = s.accountDigest;
-    if (digest != null && digest != accountDigest(account)) return s;
-    return consent.status(ConsentPurpose.usageCount, accountId: account) ==
-            ConsentStatus.withdrawn
-        ? s.close()
-        : s;
-  }
 }
 
 /// The server's answer to one mark.
-enum UsageAnswer { counted, consentRequired, refused }
+enum UsageAnswer {
+  counted,
+
+  /// The account has its first mark: an answer of ours that was lost, or
+  /// another phone counts for it.
+  already,
+  consentRequired,
+
+  /// Before its day by the server's clock: this phone's clock ran ahead.
+  tooEarly,
+
+  /// Never taken (no new account, another week).
+  refused,
+}
 
 /// Sends one mark for the signed-in account.
 abstract interface class UsageMarkPort {
@@ -257,6 +303,8 @@ class UsageCountingRunner {
     required this.consent,
     required this.account,
     required this.wasInUse,
+    required this.recorded,
+    required this.ready,
     DateTime Function()? clock,
   }) : _clock = clock ?? DateTime.now;
 
@@ -266,12 +314,21 @@ class UsageCountingRunner {
 
   /// The start screens were done before this code first ran.
   final bool Function() wasInUse;
+
+  /// Brings the account's decisions to the server (no call when they are
+  /// there); true when it has them.
+  final Future<bool> Function() recorded;
+
+  /// The stores were read. Before that nothing is decided or kept.
+  final bool Function() ready;
   final DateTime Function() _clock;
 
   Future<void> _queue = Future.value();
 
   Future<void> _step(Future<void> Function() body) {
-    final next = _queue.then((_) => body()).catchError((Object _) {});
+    final next = _queue
+        .then((_) => ready() ? body() : null)
+        .catchError((Object _) {});
     _queue = next;
     return next;
   }
@@ -291,58 +348,81 @@ class UsageCountingRunner {
     await UsageStateStore.write(after);
   }
 
-  /// The app started or came to the front.
-  Future<void> opened() => _step(() async {
+  UsageState _admitted(UsageState s) =>
+      UsageCounting.admitted(s, consent(), account(), _clock());
+
+  Future<void> _run(UsageState Function(UsageState s) rule) async {
     final s = await _load();
-    final next = UsageCounting.opened(s, _clock());
+    final next = rule(_admitted(s));
     await _save(s, next);
     await _send(next);
+  }
+
+  /// The app started or came to the front. A decision about counting that has
+  /// not reached the server yet (a withdrawal above all) goes again.
+  Future<void> opened() => _step(() async {
+    await _run((s) => UsageCounting.opened(s, _clock()));
+    final who = account();
+    if (who != null &&
+        consent()
+            .history(ConsentPurpose.usageCount, accountId: who)
+            .isNotEmpty) {
+      await recorded();
+    }
   });
 
   /// A person confirmed a new record.
-  Future<void> confirmedEntry() => _step(() async {
-    final s = await _load();
-    final next = UsageCounting.entry(s, _clock());
-    await _save(s, next);
-    await _send(next);
-  });
+  Future<void> confirmedEntry() =>
+      _step(() => _run((s) => UsageCounting.entry(s, _clock(), account())));
 
   /// The consent or the account changed.
-  Future<void> consentChanged() => _step(() async {
-    final s = await _load();
-    final next = UsageCounting.afterConsent(s, consent(), account());
-    await _save(s, next);
-    await _send(next);
-  });
+  Future<void> consentChanged() => _step(() => _run((s) => s));
 
   Future<void> _send(UsageState start) async {
     var s = start;
     final first = s.firstDay;
     if (first == null) return;
+    var known = false;
     // Consent, account and clock are asked again before every mark: a
     // withdrawal while one is under way stops the next.
     while (true) {
+      final before = s;
+      s = _admitted(s);
+      await _save(before, s);
       final who = account();
-      final d = UsageCounting.daysAfter(first, _clock());
-      if (who == null || d < 0 || d > kUsageCloseAfterDays) return;
+      if (who == null || UsageCounting.daysAfter(first, _clock()) < 0) return;
       final due = UsageCounting.due(s, consent(), who);
       if (due.isEmpty) return;
+      if (!known) {
+        // The server takes a mark only after the decision itself.
+        if (!await recorded()) return;
+        known = true;
+        continue;
+      }
       final m = due.first;
+      final again = s.offered;
+      if (!again) {
+        s = s.copyWith(offered: true);
+        await UsageStateStore.write(s);
+      }
       final UsageAnswer answer;
       try {
         answer = await port.send(who, m, UsageCounting.cohortWeek(first));
       } catch (_) {
         return; // offline or slow: the next opening tries again
       }
-      if (answer == UsageAnswer.consentRequired) return;
       // Erased while the mark was under way: nothing is written back.
       if (await UsageStateStore.read() == null) return;
-      // Refused for good (a mark the server will not take): not counted,
-      // never sent again.
-      s = s.copyWith(
-        done: {...s.done, m},
-        accountDigest: UsageCounting.accountDigest(who),
-      );
+      final isFirst = m == UsageMark.firstEntry;
+      s = switch (answer) {
+        // Taken back on another phone.
+        UsageAnswer.consentRequired => s.close(),
+        // Another phone counts, or no new person.
+        UsageAnswer.already when isFirst && !again => s.close(),
+        UsageAnswer.refused when isFirst => s.close(),
+        UsageAnswer.tooEarly => s.copyWith(reached: {...s.reached}..remove(m)),
+        _ => s.copyWith(done: {...s.done, m}),
+      };
       await UsageStateStore.write(s);
     }
   }
