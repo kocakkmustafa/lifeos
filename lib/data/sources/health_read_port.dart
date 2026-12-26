@@ -9,6 +9,8 @@ library;
 
 import 'package:health/health.dart';
 
+import 'package:lifeos/domain/sources/source_adapter.dart'
+    show SourceBlock, SourceGate;
 import 'package:lifeos/domain/sources/source_types.dart';
 
 /// Types this path reads: those a kind takes (steps, sleep, workout). Heart
@@ -121,19 +123,24 @@ const _notAsleep = [
 ];
 
 /// The port over the `health` package.
-class PackageHealthReadPort implements HealthReadPort {
+class PackageHealthReadPort implements HealthReadPort, SourceGate {
   PackageHealthReadPort({
     required this.platform,
     required bool Function(String? owner) consented,
+    bool Function() signedIn = _yes,
     Health? health,
     // The parameter is public, the field is private.
     // ignore: prefer_initializing_formals
   }) : _consented = consented,
+       _signedIn = signedIn,
        _health = health ?? Health();
 
   @override
   final HealthPlatform? platform;
   final bool Function(String? owner) _consented;
+  final bool Function() _signedIn;
+
+  static bool _yes() => true;
   final Health _health;
   late final Map<HealthReadType, List<HealthDataType>> _platformTypes =
       healthPlatformTypes(platform);
@@ -147,6 +154,28 @@ class PackageHealthReadPort implements HealthReadPort {
     }
     return _health;
   }
+
+  /// What stands before the platform's sheet: the app's own permission
+  /// first (without it the platform is not called), then the store itself.
+  @override
+  Future<SourceBlock?> blocked() async {
+    if (!_consented(null)) {
+      return _signedIn() ? SourceBlock.consent : SourceBlock.signIn;
+    }
+    if (platform == null) return SourceBlock.notHere;
+    if (platform != HealthPlatform.healthConnect) return null;
+    final status = await (await _ready(null)).getHealthConnectSdkStatus();
+    return switch (status) {
+      HealthConnectSdkStatus.sdkAvailable => null,
+      HealthConnectSdkStatus.sdkUnavailable => SourceBlock.notHere,
+      HealthConnectSdkStatus.sdkUnavailableProviderUpdateRequired =>
+        SourceBlock.needsUpdate,
+      null => throw StateError('store status unknown'),
+    };
+  }
+
+  @override
+  Future<void> getStore() => _health.installHealthConnect();
 
   List<HealthDataType> _of(Set<HealthReadType> types) => [
     for (final t in types) ..._platformTypes[t]!,

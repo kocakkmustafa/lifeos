@@ -7,7 +7,11 @@
 /// chat stays open and writes what the person says.
 library;
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:lifeos/app/routes/consent_route_path.dart';
 import 'package:lifeos/application/sources/health_source_connect.dart';
 import 'package:lifeos/data/sources/health_connect_adapter.dart'
     show kHealthConnectSourceId;
@@ -18,6 +22,8 @@ import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/life_kit.dart';
 import 'package:lifeos/shared/design/tokens.dart';
+import 'package:permission_handler/permission_handler.dart'
+    show openAppSettings;
 
 /// The name the person knows for a health source.
 String healthSourceName(AppLocalizations l10n, SourceId id) =>
@@ -32,10 +38,14 @@ class HealthSourceConnectScreen extends StatefulWidget {
     super.key,
     required this.connector,
     required this.sourceId,
+    this.openSettings,
   });
 
   final HealthSourceConnect connector;
   final SourceId sourceId;
+
+  /// Opens the phone's settings of this app; tests give their own.
+  final Future<bool> Function()? openSettings;
 
   @override
   State<HealthSourceConnectScreen> createState() =>
@@ -69,6 +79,8 @@ class _HealthSourceConnectScreenState extends State<HealthSourceConnectScreen> {
   /// A pause, read now or forget could not be written: said on the intro,
   /// where the row can be tapped again (no read starts by itself).
   bool _choiceFailed = false;
+
+  SourceBlock? get _blockedNow => _choice?.blocked;
 
   @override
   void initState() {
@@ -123,6 +135,12 @@ class _HealthSourceConnectScreenState extends State<HealthSourceConnectScreen> {
         cancel: flag,
       );
       if (!mounted || gen != _gen) return;
+      if (r.blocked != null) {
+        // Closed since the screen was opened: the intro says why.
+        _flag = null;
+        await _load();
+        return;
+      }
       if (r.paused || r.cancelled) {
         // The row and the choice are read again: after another account took
         // over, what is shown and what Pause or Forget acts on are the same.
@@ -145,6 +163,59 @@ class _HealthSourceConnectScreenState extends State<HealthSourceConnectScreen> {
       });
     }
   }
+
+  /// Opens another page of the app and looks again when the person is back.
+  Future<void> _goAndLook(String location) async {
+    await context.push(location);
+    if (mounted) await _load();
+  }
+
+  Future<void> _getStore() async {
+    try {
+      await widget.connector.getStore(widget.sourceId);
+    } on Object {
+      // The sentence and the retry stay on the screen.
+    }
+  }
+
+  /// What stands before the platform's sheet, each with its own way on.
+  List<Widget> _blockedView(
+    BuildContext context,
+    AppLocalizations l10n,
+    String name,
+    SourceBlock block,
+  ) => [
+    _text(context, switch (block) {
+      SourceBlock.signIn => l10n.healthNeedsSignIn,
+      SourceBlock.consent => l10n.healthNeedsPermission(name),
+      SourceBlock.notHere => l10n.healthStoreNotHere(name),
+      SourceBlock.needsUpdate => l10n.healthStoreNeedsUpdate(name),
+    }, key: ValueKey('health-blocked-${block.name}')),
+    if (block == SourceBlock.signIn)
+      LifeButton.accent(
+        key: const ValueKey('health-sign-in'),
+        label: l10n.authSignIn,
+        onPressed: () => _goAndLook('/auth'),
+      ),
+    if (block == SourceBlock.consent)
+      LifeButton.accent(
+        key: const ValueKey('health-open-permissions'),
+        label: l10n.consentCardOpen,
+        onPressed: () => _goAndLook('$consentCenterPath?missing=health'),
+      ),
+    if (block == SourceBlock.needsUpdate) ...[
+      LifeButton.accent(
+        key: const ValueKey('health-get-store'),
+        label: l10n.healthStoreGet,
+        onPressed: _getStore,
+      ),
+      LifeButton.ghost(
+        key: const ValueKey('health-blocked-retry'),
+        label: l10n.retry,
+        onPressed: _load,
+      ),
+    ],
+  ];
 
   /// The person's cancel while the read runs: the late answer is dropped
   /// and nothing of it can be saved.
@@ -321,7 +392,9 @@ class _HealthSourceConnectScreenState extends State<HealthSourceConnectScreen> {
   ) => [
     _text(context, l10n.healthConnectTitle),
     _text(context, l10n.healthConnectBody(name)),
-    if (_status != null) _statusRow(name),
+    // A row that never read says nothing the reason below does not say better.
+    if (_status != null && (_blockedNow == null || _status!.lastReadAt != null))
+      _statusRow(name),
     if (_choiceFailed)
       _text(
         context,
@@ -334,6 +407,8 @@ class _HealthSourceConnectScreenState extends State<HealthSourceConnectScreen> {
         l10n.healthPausedNote,
         key: const ValueKey('health-paused'),
       )
+    else if (_blockedNow case final block?)
+      ..._blockedView(context, l10n, name, block)
     else ...[
       if (_cancelledNow || _status?.state == SourceState.cancelled)
         _text(
@@ -372,19 +447,35 @@ class _HealthSourceConnectScreenState extends State<HealthSourceConnectScreen> {
     final name = healthSourceName(l10n, widget.sourceId);
     return [
       _statusRow(name),
-      if (r.refused)
+      if (r.refused) ...[
         _text(
           context,
           l10n.healthConnectDenied,
           key: const ValueKey('health-connect-refused'),
-        )
-      else if (r.failed)
+        ),
+        LifeButton.ghost(
+          key: const ValueKey('health-open-settings'),
+          label: l10n.brainZReportMicOpenSettings,
+          icon: Icons.settings_outlined,
+          onPressed: () {
+            final open = widget.openSettings ?? openAppSettings;
+            unawaited(open().catchError((_) => false));
+          },
+        ),
+      ] else if (r.failed) ...[
         _text(
           context,
-          l10n.srcStateError,
-          key: const ValueKey('health-connect-failed'),
-        )
-      else ...[
+          r.sheetFailed ? l10n.healthSheetFailed(name) : l10n.srcStateError,
+          key: ValueKey(
+            r.sheetFailed ? 'health-sheet-failed' : 'health-connect-failed',
+          ),
+        ),
+        LifeButton.ghost(
+          key: const ValueKey('health-retry'),
+          label: l10n.retry,
+          onPressed: _connect,
+        ),
+      ] else ...[
         _text(context, l10n.srcImportPreviewNote),
         _text(
           context,

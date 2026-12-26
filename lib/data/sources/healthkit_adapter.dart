@@ -41,7 +41,7 @@ String _day(DateTime d) =>
     '${d.month.toString().padLeft(2, '0')}-'
     '${d.day.toString().padLeft(2, '0')}';
 
-class HealthSourceAdapter implements SourceAdapter {
+class HealthSourceAdapter implements SourceAdapter, SourceGate {
   const HealthSourceAdapter({
     required this.sourceId,
     required this.platform,
@@ -91,7 +91,7 @@ class HealthSourceAdapter implements SourceAdapter {
     try {
       return _named(await call(p));
     } on Object {
-      // No consent or a failed sheet: nothing is known to be allowed.
+      // No consent or no answer: nothing is known to be allowed.
       return {for (final n in t.intersection(types)) n: TypeAccess.notAsked};
     }
   }
@@ -101,8 +101,30 @@ class HealthSourceAdapter implements SourceAdapter {
       _guard(t, (p) => p.access(_ofNames(t)));
 
   @override
-  Future<Map<String, TypeAccess>> askAccess(Set<String> t) =>
-      _guard(t, (p) => p.askAccess(_ofNames(t)));
+  Future<SourceBlock?> blocked() async {
+    final p = _port;
+    if (p == null) return SourceBlock.notHere;
+    return p is SourceGate ? (p as SourceGate).blocked() : null;
+  }
+
+  @override
+  Future<void> getStore() async {
+    final p = _port;
+    if (p is SourceGate) await (p as SourceGate).getStore();
+  }
+
+  @override
+  Future<Map<String, TypeAccess>> askAccess(Set<String> t) async {
+    final p = _port;
+    if (p == null) return _unavailable(t);
+    try {
+      return _named(await p.askAccess(_ofNames(t)));
+    } on HealthConsentMissing {
+      return {for (final n in t.intersection(types)) n: TypeAccess.notAsked};
+    } on Object {
+      throw const SourceSheetFailed();
+    }
+  }
 
   @override
   Future<SourceRead> read(SourceReadRequest r, SourceCancel cancel) async {
