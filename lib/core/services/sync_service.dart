@@ -657,7 +657,10 @@ class SyncService {
         'lastSyncAtEpochMs': nextSyncAt,
         kSyncRunAtMetaKey: now,
         kSyncSendQueueMetaKey: queue.toMeta(),
-        kSyncSentVersionsMetaKey: SyncConflicts.sentNow(queue),
+        kSyncSentVersionsMetaKey: SyncConflicts.sentNow(
+          queue,
+          intentionallyHeld,
+        ),
       });
     });
     // Everything else is done, but a refused record is still only here: that

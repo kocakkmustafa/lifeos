@@ -619,6 +619,49 @@ void main() {
       expect(SyncService.heldResurrectionCount, 0);
     });
 
+    test('a tracker with an entry that was never sent goes with it', () async {
+      await writeTracker(_id(31), ago: Duration.zero);
+      await SyncService.syncNow();
+      await waits('unreadable');
+      await HiveService.writeTrackerEntry(
+        _id(33),
+        {...entry(33, ago: Duration.zero), 'trackerId': _id(31)},
+        pendingSync: true,
+        locallyCreated: true,
+      );
+      server.rows.remove(_id(33));
+      await SyncService.syncNow(manual: true);
+      expect(server.rows, contains(_id(31)));
+      expect(server.rows, contains(_id(33)));
+      expect(SyncService.heldResurrectionCount, 0);
+    });
+
+    test('a held tracker that is edited takes its entry along, also when the '
+        'run breaks off between them', () async {
+      final long = ms(const Duration(days: 60));
+      await writeTracker(_id(31), ago: const Duration(days: 60));
+      await HiveService.writeTrackerEntry(_id(33), {
+        ...entry(33, ago: const Duration(days: 60)),
+        'trackerId': _id(31),
+      });
+      await HiveService.updateScopedMeta({
+        'lastSyncAtEpochMs': ms(const Duration(days: 40)),
+        kSyncRunAtMetaKey: ms(const Duration(days: 40)),
+        kResurrectionHeldMetaKey: {_id(31): long, _id(33): -long},
+      });
+      await writeTracker(_id(31), ago: Duration.zero);
+      server.answer = (r, store) async => _Server.idOf(r) == _id(33)
+          ? throw http.ClientException('synthetic network fault')
+          : null;
+      await SyncService.syncNow(manual: true);
+      expect(meta()['syncStatus'], 'error');
+      expect(server.rows, contains(_id(31)));
+      server.answer = null;
+      await SyncService.syncNow(manual: true);
+      expect(server.rows, contains(_id(33)));
+      expect(SyncService.heldResurrectionCount, 0);
+    });
+
     test('it stays held when the run breaks off behind it', () async {
       await writeTracker(_id(31), ago: Duration.zero);
       await SyncService.syncNow();

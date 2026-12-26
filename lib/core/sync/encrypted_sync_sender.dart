@@ -209,6 +209,12 @@ final class ResurrectionHold {
   /// [SyncConflicts.sentVersions].
   final Map<String, Object?>? sentVersions;
 
+  /// Trackers with an entry that was never sent.
+  late final unsentIn = {
+    for (final entry in HiveService.readTrackerEntries())
+      if (entry['localSyncPending'] == true) entry['trackerId'],
+  };
+
   /// Sunucuda yok ve (a) önceden tutulmuş + değişmemiş, (b) ebeveyni tutulmuş
   /// ya da (c) koruma açıkken silinmiş-sanılan kayıt geri yazılmaz. Sunucuda
   /// beliren ya da kullanıcının düzenlediği (updatedAt değişen) kayıt serbest
@@ -216,7 +222,8 @@ final class ResurrectionHold {
   /// record is known not to be sent yet, so its absence says nothing, unless
   /// the server had it in a form this app could not read
   /// ([SyncSendReason.wasOnServer]) and nothing was changed here since it was
-  /// last there: a change that was never sent is never held for that.
+  /// last there: a change that was never sent is never held for that, and a
+  /// tracker goes with its unsent entries.
   bool holds(SyncSendRecord record, {required SyncSendWait? wait}) {
     final id = record.id;
     if (remoteIds.contains(id)) {
@@ -240,6 +247,7 @@ final class ResurrectionHold {
         wait.reason.wasOnServer &&
         wait.at == record.at &&
         !record.pending &&
+        !unsentIn.contains(id) &&
         (record.kind == 'entry' || sentVersions?[id] == record.at)) {
       held[id] = record.at;
       return true;
@@ -382,19 +390,22 @@ final class EncryptedSyncSender {
   }
 
   /// What is held back goes into the same write: a record that left the queue
-  /// because it is held must not be taken for an ordinary one afterwards.
+  /// because it is held must not be taken for an ordinary one afterwards. What
+  /// is free again is only stored by a complete run: the entries of a tracker
+  /// that was sent may still have to follow it.
   Future<void> storeQueue() async {
     final next = queue.toMeta();
     final meta = HiveService.readScopedMeta();
+    final held = meta[kResurrectionHeldMetaKey];
     bool nothing(Map<String, Object?> now, Object? stored) =>
         now.isEmpty && (stored is! Map || stored.isEmpty);
     if (nothing(next, meta[kSyncSendQueueMetaKey]) &&
-        nothing(hold.held, meta[kResurrectionHeldMetaKey])) {
+        nothing(hold.held, held)) {
       return;
     }
     await HiveService.updateScopedMeta({
       kSyncSendQueueMetaKey: next,
-      kResurrectionHeldMetaKey: {...hold.held},
+      kResurrectionHeldMetaKey: {if (held is Map) ...held, ...hold.held},
     });
   }
 
