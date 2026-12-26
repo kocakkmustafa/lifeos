@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:lifeos/app/di/repository_providers.dart';
+import 'package:lifeos/core/services/story_writes.dart';
+import 'package:lifeos/domain/models/life/goal_progress.dart';
 import 'package:lifeos/domain/models/life/long_term_goal.dart';
+import 'package:lifeos/features/life/screens/goal_plan_screen.dart';
 import 'package:lifeos/shared/design/life_kit.dart';
 import 'package:lifeos/shared/design/life_strings.dart';
 import 'package:lifeos/shared/design/life_strings_yasam_ana.dart';
@@ -21,24 +24,49 @@ class GoalSettingScreen extends ConsumerStatefulWidget {
 class _GoalSettingScreenState extends ConsumerState<GoalSettingScreen> {
   List<LongTermGoal> _goals = const [];
 
+  /// L2-084: the newest kept progress step of each goal.
+  Map<String, GoalProgress> _newest = const {};
+  int _reads = 0;
+
   @override
   void initState() {
     super.initState();
     _loadGoals();
+    // A save or an undo in the chat pushed over this screen.
+    storyWrites.addListener(_loadGoals);
+  }
+
+  @override
+  void dispose() {
+    storyWrites.removeListener(_loadGoals);
+    super.dispose();
   }
 
   /// Kayıtlı hedefleri GERÇEK depodan okur; okuma başarısızsa liste boş
   /// kalır, sahte hedef gösterilmez.
   Future<void> _loadGoals() async {
+    final read = ++_reads;
     try {
-      final goals = await ref
-          .read(lifeReadRepositoryProvider)
-          .getLongTermGoals();
-      if (!mounted) return;
+      final repo = ref.read(lifeReadRepositoryProvider);
+      final goals = await repo.getLongTermGoals();
+      if (!mounted || read != _reads) return;
       setState(() => _goals = goals);
+      // A failed read of the steps leaves the goals on the screen.
+      final steps = await repo.getGoalProgress();
+      if (!mounted || read != _reads) return;
+      setState(() => _newest = {for (final p in steps.reversed) p.goalId: p});
     } catch (_) {
       // okuma başarısız: boş liste
     }
+  }
+
+  /// The goal's own target and the day of its newest progress.
+  String? _subtitle(BuildContext context, LongTermGoal goal) {
+    final parts = [
+      if (goal.measurableTarget case final t? when t.trim().isNotEmpty) t,
+      if (_newest[goal.id] case final p?) goalDay(context, p),
+    ];
+    return parts.isEmpty ? null : parts.join(' · ');
   }
 
   @override
@@ -68,8 +96,17 @@ class _GoalSettingScreenState extends ConsumerState<GoalSettingScreen> {
                   for (var i = 0; i < _goals.length; i++)
                     LifeRow(
                       title: _goals[i].title,
-                      subtitle: _goals[i].measurableTarget,
+                      subtitle: _subtitle(context, _goals[i]),
+                      value: switch (_newest[_goals[i].id]) {
+                        final p? => goalPercent(context, p),
+                        null => null,
+                      },
                       divider: i < _goals.length - 1,
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => GoalPlanScreen(goal: _goals[i]),
+                        ),
+                      ),
                     ),
                 ],
               ),
