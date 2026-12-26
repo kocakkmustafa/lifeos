@@ -466,8 +466,10 @@ class AwesomeRoutineNotificationService implements RoutineNotificationService {
 
   /// One plan after the other: start, return and account change may meet.
   @override
-  Future<void> rehydrateAll() {
-    final run = _planning.then((_) => _rehydrate());
+  Future<void> rehydrateAll() => _inTurn(_rehydrate);
+
+  Future<void> _inTurn(Future<void> Function() plan) {
+    final run = _planning.then((_) => plan());
     _planning = run.then((_) {}, onError: (Object _) {});
     return run;
   }
@@ -518,7 +520,7 @@ class AwesomeRoutineNotificationService implements RoutineNotificationService {
     _log.info('rehydrateAll — $scheduled reminders re-armed');
 
     // Dates the person set come first: invitations keep off their days.
-    await rearmFinanceDue();
+    await _rearmFinanceDue();
     await _rearmAssetDue();
 
     // v2 L4.5: haftalık kakeibo-yansıma — Pazar 20:00'a tek davet; her boot
@@ -728,12 +730,20 @@ class AwesomeRoutineNotificationService implements RoutineNotificationService {
   );
 
   @override
-  Future<void> rearmFinanceDue() async {
+  Future<void> rearmFinanceDue() => _inTurn(_rearmFinanceDue);
+
+  Future<void> _rearmFinanceDue() async {
     final owner = FinanceOwner.tryCapture();
     try {
       if (owner == null) {
         _financeDays = const [];
         await _dropOneOff(_financeDueNotifId);
+        await NoticeStore.tellAt(
+          await SharedPreferences.getInstance(),
+          const [],
+          null,
+          now: clock(),
+        );
         return;
       }
       final subs =
@@ -767,6 +777,8 @@ class AwesomeRoutineNotificationService implements RoutineNotificationService {
         if (earliest == null || at.isBefore(earliest)) earliest = at;
       }
       _financeDays = days;
+      // Before the bills are marked: what fails here marks none.
+      final l10n = _l10n();
       await NoticeStore.tellAt(
         prefs,
         [
@@ -780,14 +792,17 @@ class AwesomeRoutineNotificationService implements RoutineNotificationService {
         await _dropOneOff(_financeDueNotifId);
         return;
       }
-      final l10n = _l10n();
-      await _armOneOff(
+      final armed = await _armOneOff(
         id: _financeDueNotifId,
         title: l10n.financeDueNotifTitle,
         body: l10n.financeDueNotifBody,
         at: earliest,
         label: 'finance-due',
       );
+      if (!armed) {
+        // Switched off or not taken: nobody is told, so it is told later.
+        await NoticeStore.tellAt(prefs, const [], null, now: now);
+      }
       if (!owner.isCurrent) {
         // The owner changed while the native arm was in flight: revoke the
         // stale timing, then arm again for whoever is current now.
@@ -882,8 +897,8 @@ class AwesomeRoutineNotificationService implements RoutineNotificationService {
   }
 
   /// Nazik kanalda tek-seferlik bildirim kurar; aynı [id] ile tekrar çağrı
-  /// öncekini değiştirir (idempotent re-arm).
-  Future<void> _armOneOff({
+  /// öncekini değiştirir (idempotent re-arm). False: nothing is planned.
+  Future<bool> _armOneOff({
     required int id,
     required String title,
     required String body,
@@ -891,7 +906,10 @@ class AwesomeRoutineNotificationService implements RoutineNotificationService {
     required String label,
   }) async {
     try {
-      if (await _off()) return await _dropOneOff(id);
+      if (await _off()) {
+        await _dropOneOff(id);
+        return false;
+      }
       final taken = await AwesomeNotifications().createNotification(
         content: NotificationContent(
           id: id,
@@ -908,7 +926,8 @@ class AwesomeRoutineNotificationService implements RoutineNotificationService {
       );
       // Not taken, or switched off while the system planned it.
       if (!(taken || await _isPlanned(id)) || await _off()) {
-        return await _dropOneOff(id);
+        await _dropOneOff(id);
+        return false;
       }
       await NoticeStore.plan(
         await SharedPreferences.getInstance(),
@@ -917,8 +936,10 @@ class AwesomeRoutineNotificationService implements RoutineNotificationService {
         now: clock(),
       );
       _log.info('$label invite armed for $at');
+      return true;
     } catch (e) {
       _log.warning('$label scheduling failed: $e');
+      return false;
     }
   }
 
