@@ -963,7 +963,11 @@ class SyncService {
       verify: checkCurrent,
       decide: (local) {
         lost = null;
-        if (local == null) return remote;
+        if (local == null) {
+          return _deletedHere(id, remoteUpdated, remoteDeviceId, remote)
+              ? null
+              : remote;
+        }
         final readable = SyncConflicts.isReadable('tracker', local);
         final takesRemote =
             !readable ||
@@ -1021,7 +1025,11 @@ class SyncService {
       verify: checkCurrent,
       decide: (raw) {
         lost = null;
-        if (raw == null) return pulled;
+        if (raw == null) {
+          return _deletedHere(remote.id, remoteUpdated, remoteDeviceId, pulled)
+              ? null
+              : pulled;
+        }
         if (!SyncConflicts.isReadable('entry', raw)) {
           lost = conflicts.auditOf(
             'entry',
@@ -1222,7 +1230,13 @@ class SyncService {
       decide: (local) {
         final deletes =
             wins(local, 'updatedAtEpochMs') &&
-            wins(HiveService.readTombstone(id), 'deletedAtEpochMs');
+            // The same deletion again still removes a row it is later than.
+            _orderAgainst(
+                  remoteVersion,
+                  HiveService.readTombstone(id),
+                  'deletedAtEpochMs',
+                ) >=
+                0;
         lost = deletes
             ? conflicts.auditOfDeletion(kindOfTrackerBox(box), local, tombstone)
             : null;
@@ -1236,6 +1250,31 @@ class SyncService {
         }
       },
     );
+  }
+
+  /// This device holds a deletion of [id] that is not older than the version
+  /// of the server: the record does not come back before the deletion is sent.
+  static bool _deletedHere(
+    String id,
+    int remoteUpdated,
+    String remoteDeviceId,
+    Map<String, dynamic> remote,
+  ) {
+    final mark = HiveService.readTombstone(id);
+    if (mark == null) return false;
+    return _orderAgainst(
+          EncryptedSyncVersion(
+            updatedAt: DateTime.fromMillisecondsSinceEpoch(
+              remoteUpdated,
+              isUtc: true,
+            ),
+            deviceId: remoteDeviceId,
+            payload: remote,
+          ),
+          mark,
+          'deletedAtEpochMs',
+        ) <=
+        0;
   }
 
   /// Artı: [remote] yerel satırı yener (satır yoksa da); 0: aynı sürüm.
