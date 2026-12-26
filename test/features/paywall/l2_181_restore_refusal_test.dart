@@ -94,6 +94,7 @@ void main() {
     List<RestoreRefusal> refused = const [],
     bool fails = false,
     Future<void>? held,
+    bool productsFail = false,
     Locale locale = const Locale('en'),
     double textScale = 1,
     EntitlementSignInCheck? check,
@@ -102,7 +103,9 @@ void main() {
       if (check != null)
         entitlementSignInCheckProvider.overrideWithValue(check),
       aiAvailableProvider.overrideWith((ref) async => false),
-      subscriptionProductsProvider.overrideWith((ref) async => [_monthly]),
+      subscriptionProductsProvider.overrideWith(
+        (ref) async => productsFail ? const [] : [_monthly],
+      ),
       premiumServiceProvider.overrideWithValue(premium),
       restoreRefusalsProvider.overrideWithValue(refusals),
       subscriptionServiceProvider.overrideWithValue(
@@ -228,6 +231,26 @@ void main() {
       expect(tester.widget<TextButton>(button).onPressed, isNotNull);
     });
   }
+
+  testWidgets('trying the prices again while Restore runs keeps its answer', (
+    tester,
+  ) async {
+    view(tester, const Size(900, 4000));
+    final held = Completer<void>();
+    final l = await open(
+      tester,
+      app(const PaywallScreen(), held: held.future, productsFail: true),
+    );
+    await tester.tap(find.text(l.restorePurchases));
+    await tester.pump();
+    await tester.tap(find.text(l.retry));
+    await tester.pump();
+    refusals.add(RestoreRefusal.otherAccount);
+    held.complete();
+    await tester.pumpAndSettle();
+    expect(find.text(l.restoreRefusedOtherAccount), findsOneWidget);
+    expect(find.text(l.restoreCompleted), findsNothing);
+  });
 
   testWidgets('a late refusal is brought into view, without motion when '
       'motion is reduced; a purchase takes it away', (tester) async {

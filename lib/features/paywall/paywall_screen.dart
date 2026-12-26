@@ -708,7 +708,8 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
   });
 
   void _retryProducts() {
-    _clearAnswers();
+    // A Restore that still runs keeps its answer.
+    if (!_isPurchasing) _clearAnswers();
     ref.invalidate(subscriptionProductsProvider);
   }
 
@@ -776,7 +777,8 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
   Future<void> _restorePurchases() async {
     // The answer belongs to the account that asked.
     final account = ScopeService.generation;
-    bool moved() => account != ScopeService.generation;
+    bool moved() =>
+        account != ScopeService.generation || _signInCheck.storageMoving;
     setState(() {
       _isPurchasing = true;
       _errorMessage = null;
