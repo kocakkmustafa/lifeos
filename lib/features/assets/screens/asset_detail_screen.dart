@@ -6,6 +6,7 @@ import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/domain/compute/asset_reminders.dart';
 import 'package:lifeos/features/assets/providers/assets_providers.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/shared/design/currency_sign.dart';
 import 'package:lifeos/shared/design/life_format.dart';
 import 'package:lifeos/shared/design/life_kit.dart';
 import 'package:lifeos/shared/design/life_strings.dart';
@@ -229,8 +230,9 @@ class AssetDetailScreen extends ConsumerWidget {
     LifeStrings s,
     AssetDetailView detail,
   ) {
-    final records = detail.records;
-    if (records.isEmpty) {
+    final records = detail.records, costs = detail.costs;
+    final symbol = currencySign(detail.currency);
+    if (records.isEmpty && costs.isEmpty) {
       return [
         Align(
           alignment: AlignmentDirectional.centerStart,
@@ -254,9 +256,24 @@ class AssetDetailScreen extends ConsumerWidget {
               '${lifeGrouped(records[i].odometerKm!.round())} km',
           ].join(' · '),
           value: records[i].amount != null
-              ? lifeMoney(-records[i].amount!.abs())
+              ? lifeMoney(-records[i].amount!.abs(), symbol: symbol)
               : null,
-          divider: i < records.length - 1,
+          divider: i < records.length - 1 || costs.isNotEmpty,
+        ),
+      for (var i = 0; i < costs.length; i++)
+        _DetailRow(
+          title: costs[i].note.isEmpty ? s.assetsInFinance : costs[i].note,
+          subtitle: [
+            _date(context, costs[i].date),
+            if (costs[i].note.isNotEmpty) s.assetsInFinance,
+          ].join(' · '),
+          value: lifeMoney(
+            -costs[i].amount,
+            symbol: symbol,
+            // Cents are shown, not rounded away.
+            fractionDigits: (costs[i].amount * 100).round() % 100 == 0 ? 0 : 2,
+          ),
+          divider: i < costs.length - 1,
         ),
     ];
   }
