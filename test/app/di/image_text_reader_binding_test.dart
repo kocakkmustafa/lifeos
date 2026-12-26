@@ -3,6 +3,7 @@
 // its channel with the crop; on 32-bit Android it says "not available"
 // without calling anything; closing the screen deletes the picked photo (real temp rules).
 
+import 'dart:async';
 import 'dart:ffi' show Abi;
 import 'dart:io';
 
@@ -98,7 +99,11 @@ void main() {
     final photos = _Photos(photo.path);
     final c = make(
       photos,
-      reader: imageTextReaderFor(on: true, platform: TargetPlatform.iOS),
+      reader: imageTextReaderFor(
+        on: true,
+        android: true,
+        platform: TargetPlatform.iOS,
+      ),
     );
     addTearDown(c.dispose);
     expect(c.read(imageTextReaderProvider), isA<PlatformImageTextReader>());
@@ -126,6 +131,7 @@ void main() {
       photos,
       reader: imageTextReaderFor(
         on: true,
+        android: true,
         platform: TargetPlatform.android,
         abi: Abi.androidArm64,
       ),
@@ -156,6 +162,7 @@ void main() {
       photos,
       reader: imageTextReaderFor(
         on: true,
+        android: true,
         platform: TargetPlatform.android,
         abi: Abi.androidArm,
       ),
@@ -173,6 +180,58 @@ void main() {
     expect(calls, isEmpty);
   });
 
+  test('on, but Android not turned on yet: an Android phone says not '
+      'available, asks no photo and calls nothing', () async {
+    final photos = _Photos(photo.path);
+    final c = make(
+      photos,
+      reader: imageTextReaderFor(
+        on: true,
+        platform: TargetPlatform.android,
+        abi: Abi.androidArm64,
+      ),
+    );
+    addTearDown(c.dispose);
+    final s = c.read(imageTextSessionFactoryProvider)();
+    expect(await s.pick(gallery: true), ImageTextPick.unavailable);
+    expect(photos.asked, 0);
+    expect(calls, isEmpty);
+  });
+
+  test('left while reading: Android is told to end the reading, the iPhone '
+      'has nothing to end', () async {
+    for (final (platform, told) in [
+      (TargetPlatform.android, ['readText', 'cancel']),
+      (TargetPlatform.iOS, ['readText']),
+    ]) {
+      final answer = Completer<List<String>>();
+      final heard = <String>[];
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(_channel, (call) async {
+            heard.add(call.method);
+            return call.method == 'readText' ? answer.future : null;
+          });
+      final c = make(
+        _Photos(photo.path),
+        reader: imageTextReaderFor(
+          on: true,
+          android: true,
+          platform: platform,
+          abi: Abi.androidArm64,
+        ),
+      );
+      addTearDown(c.dispose);
+      final s = c.read(imageTextSessionFactoryProvider)();
+      await s.pick(gallery: true);
+      final late = s.read();
+      await pumpEventQueue();
+      await s.close();
+      answer.complete(['late']);
+      expect(await late, isNull);
+      expect(heard, told, reason: '$platform');
+    }
+  });
+
   test('every app language is placed: Latin letters or not', () {
     expect(
       {
@@ -182,14 +241,22 @@ void main() {
       {'ar', 'hi', 'ja', 'ko', 'zh'},
     );
     expect(
-      imageTextReaderFor(on: true, platform: TargetPlatform.iOS).latinOnly,
+      imageTextReaderFor(
+        on: true,
+        android: true,
+        platform: TargetPlatform.iOS,
+      ).latinOnly,
       isFalse,
     );
   });
 
   test('iPhone reader: a failed reading and a missing bridge are told '
       'apart', () async {
-    final r = imageTextReaderFor(on: true, platform: TargetPlatform.iOS);
+    final r = imageTextReaderFor(
+      on: true,
+      android: true,
+      platform: TargetPlatform.iOS,
+    );
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(
           _channel,

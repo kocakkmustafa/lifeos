@@ -196,11 +196,13 @@ class _ImageTextScreenState extends ConsumerState<ImageTextScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(
-                l10n.imageTextIntro,
-                style: TextStyle(color: palette.inkSecondary, fontSize: 14),
-              ),
-              const SizedBox(height: 16),
+              if (available && !otherLetters || hasPhoto) ...[
+                Text(
+                  l10n.imageTextIntro,
+                  style: TextStyle(color: palette.inkSecondary, fontSize: 14),
+                ),
+                const SizedBox(height: 16),
+              ],
               if (!available)
                 Text(
                   l10n.imageTextUnavailable,

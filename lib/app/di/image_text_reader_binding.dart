@@ -1,8 +1,8 @@
 /// L2-065 — binds the reading of a picked photo's text.
 ///
 /// Switch on: the phone's own reader (iPhone and Android both read on the
-/// device). Switch off: the reader that reads nothing, and
-/// the journal entry screen offers no entry.
+/// device; Android has a switch of its own on top). Switch off: the reader
+/// that reads nothing, and the journal entry screen offers no entry.
 library;
 
 import 'dart:ffi' show Abi;
@@ -19,13 +19,14 @@ import 'package:lifeos/features/today/domain/quick_capture_providers.dart'
     show currentCaptureOwnerRef;
 
 /// The reader for a switch state and a platform (the provider passes the
-/// release switch and the running platform).
+/// release switches and the running platform).
 ImageTextReader imageTextReaderFor({
   required bool on,
+  bool android = kImageTextReadingAndroid,
   TargetPlatform? platform,
   Abi? abi,
 }) => on
-    ? PlatformImageTextReader(platform: platform, abi: abi)
+    ? PlatformImageTextReader(android: android, platform: platform, abi: abi)
     : const NoImageTextReader();
 
 final imageTextReaderProvider = Provider<ImageTextReader>(

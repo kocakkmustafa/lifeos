@@ -1,11 +1,11 @@
 package com.mustafakaankocak.lifeos
 
 import android.app.Service
+import android.content.Context
+import android.content.ContextWrapper
 import android.content.Intent
+import android.content.SharedPreferences
 import android.graphics.Bitmap
-import android.graphics.BitmapFactory
-import android.graphics.Matrix
-import android.media.ExifInterface
 import android.os.Bundle
 import android.os.Handler
 import android.os.HandlerThread
@@ -13,14 +13,12 @@ import android.os.IBinder
 import android.os.Looper
 import android.os.Message
 import android.os.Messenger
-import android.os.ParcelFileDescriptor
 import android.os.Process
 import android.os.RemoteException
-import android.system.Os
-import android.system.OsConstants
 import com.google.mlkit.common.MlKit
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.text.TextRecognition
+import com.google.mlkit.vision.text.TextRecognizer
 import com.google.mlkit.vision.text.latin.TextRecognizerOptions
 
 /**
@@ -30,8 +28,8 @@ import com.google.mlkit.vision.text.latin.TextRecognizerOptions
  * the app's files. Nothing of the photo or its text can leave the phone from
  * here, and nothing is loaded later: the model comes with the app.
  *
- * The photo arrives as an open file handle, not as a path, and only the lines
- * go back. When the last reading is over the process ends, with everything it
+ * The photo arrives as pixels ([ImageTextPhoto]), without its file, path, place
+ * or time, and only the lines go back. When the last reading is over the process ends, with everything it
  * held in memory.
  */
 class ImageTextService : Service() {
@@ -54,38 +52,43 @@ class ImageTextService : Service() {
             if (msg.what != READ) return
             val answerTo = msg.replyTo ?: return
             val data = msg.data
-            data.classLoader = ParcelFileDescriptor::class.java.classLoader
+            data.classLoader = Bitmap::class.java.classLoader
             @Suppress("DEPRECATION") // the typed getter needs API 33
-            val photo = data.getParcelable<ParcelFileDescriptor>(PHOTO)
-            val crop = data.getDoubleArray(CROP)
-            if (photo == null) {
+            val image = data.getParcelable<Bitmap>(PIXELS)
+            if (image == null) {
                 answer(answerTo, FAILED)
                 return
             }
-            // Throwable: a missing native library is an Error, not an
-            // Exception, and must reach the person as "not available".
-            val image = try {
-                photo.use { cut(upright(it), crop) }
-            } catch (e: Throwable) {
+            // Only a reader that does not start is "not available"; a photo
+            // that does not work out is "failed" and may be tried again.
+            // Throwable: a missing native library is an Error.
+            val recognizer = try {
+                recognizer()
+            } catch (e: OutOfMemoryError) {
                 answer(answerTo, FAILED)
+                return
+            } catch (e: Throwable) {
+                answer(answerTo, UNAVAILABLE)
                 return
             }
             try {
-                read(image, answerTo)
+                read(recognizer, image, answerTo)
             } catch (e: Throwable) {
-                image.recycle()
-                answer(answerTo, UNAVAILABLE)
+                answer(answerTo, FAILED)
             }
         }
     }
 
-    private fun read(image: Bitmap, answerTo: Messenger) {
+    private fun recognizer(): TextRecognizer {
         if (!started) {
             // The app's start-up providers do not run in an isolated process.
-            MlKit.initialize(this)
+            MlKit.initialize(InMemoryContext(this))
             started = true
         }
-        val recognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
+        return TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
+    }
+
+    private fun read(recognizer: TextRecognizer, image: Bitmap, answerTo: Messenger) {
         recognizer.process(InputImage.fromBitmap(image, 0))
             .addOnSuccessListener { text ->
                 answer(answerTo, LINES, textRows(text.textBlocks.flatMap { it.lines }))
@@ -109,53 +112,77 @@ class ImageTextService : Service() {
         }
     }
 
-    /**
-     * The photo as the person sees it (its EXIF orientation applied), its
-     * longer side at most [LONGEST_SIDE] so that a large photo fits in memory.
-     */
-    private fun upright(photo: ParcelFileDescriptor): Bitmap {
-        val file = photo.fileDescriptor
-        val turn = Matrix().apply {
-            when (ExifInterface(file).getAttributeInt(ExifInterface.TAG_ORIENTATION, 1)) {
-                ExifInterface.ORIENTATION_FLIP_HORIZONTAL -> postScale(-1f, 1f)
-                ExifInterface.ORIENTATION_ROTATE_180 -> postRotate(180f)
-                ExifInterface.ORIENTATION_FLIP_VERTICAL -> postScale(1f, -1f)
-                ExifInterface.ORIENTATION_TRANSPOSE -> { postRotate(90f); postScale(-1f, 1f) }
-                ExifInterface.ORIENTATION_ROTATE_90 -> postRotate(90f)
-                ExifInterface.ORIENTATION_TRANSVERSE -> { postRotate(270f); postScale(-1f, 1f) }
-                ExifInterface.ORIENTATION_ROTATE_270 -> postRotate(270f)
-            }
-        }
-        val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        Os.lseek(file, 0, OsConstants.SEEK_SET)
-        BitmapFactory.decodeFileDescriptor(file, null, options)
-        var sample = 1
-        while (maxOf(options.outWidth, options.outHeight) / sample > LONGEST_SIDE) sample *= 2
-        options.inJustDecodeBounds = false
-        options.inSampleSize = sample
-        Os.lseek(file, 0, OsConstants.SEEK_SET)
-        val raw = requireNotNull(BitmapFactory.decodeFileDescriptor(file, null, options))
-        return Bitmap.createBitmap(raw, 0, 0, raw.width, raw.height, turn, true)
-    }
-
-    /** The part [crop] (left, top, width, height in fractions), or the whole photo. */
-    private fun cut(image: Bitmap, crop: DoubleArray?): Bitmap {
-        if (crop == null) return image
-        val left = (crop[0] * image.width).toInt().coerceIn(0, image.width - 1)
-        val top = (crop[1] * image.height).toInt().coerceIn(0, image.height - 1)
-        val width = (crop[2] * image.width).toInt().coerceIn(1, image.width - left)
-        val height = (crop[3] * image.height).toInt().coerceIn(1, image.height - top)
-        return Bitmap.createBitmap(image, left, top, width, height)
-    }
-
     companion object {
         const val READ = 1
         const val LINES = 2
         const val FAILED = 3
         const val UNAVAILABLE = 4
-        const val PHOTO = "photo"
-        const val CROP = "crop"
+        const val PIXELS = "pixels"
         const val TEXT = "lines"
-        private const val LONGEST_SIDE = 4096
+    }
+}
+
+/**
+ * An isolated process has no folder of its own, so Android refuses it a
+ * preferences file. What the library keeps there is held in memory instead and
+ * is gone with the process.
+ */
+private class InMemoryContext(base: Context) : ContextWrapper(base) {
+    private val stores = mutableMapOf<String, SharedPreferences>()
+
+    override fun getApplicationContext(): Context = this
+
+    override fun getSharedPreferences(name: String, mode: Int): SharedPreferences =
+        synchronized(stores) { stores.getOrPut(name) { InMemoryPreferences() } }
+}
+
+private class InMemoryPreferences : SharedPreferences {
+    private val values = java.util.concurrent.ConcurrentHashMap<String, Any>()
+
+    override fun getAll(): Map<String, *> = HashMap(values)
+    override fun contains(key: String) = values.containsKey(key)
+    override fun getString(key: String, or: String?) = values[key] as String? ?: or
+    override fun getInt(key: String, or: Int) = values[key] as Int? ?: or
+    override fun getLong(key: String, or: Long) = values[key] as Long? ?: or
+    override fun getFloat(key: String, or: Float) = values[key] as Float? ?: or
+    override fun getBoolean(key: String, or: Boolean) = values[key] as Boolean? ?: or
+
+    @Suppress("UNCHECKED_CAST")
+    override fun getStringSet(key: String, or: Set<String>?) = values[key] as Set<String>? ?: or
+
+    override fun edit(): SharedPreferences.Editor = Edit()
+
+    // Nothing in this process waits for a change.
+    override fun registerOnSharedPreferenceChangeListener(
+        l: SharedPreferences.OnSharedPreferenceChangeListener?,
+    ) = Unit
+
+    override fun unregisterOnSharedPreferenceChangeListener(
+        l: SharedPreferences.OnSharedPreferenceChangeListener?,
+    ) = Unit
+
+    private inner class Edit : SharedPreferences.Editor {
+        private val changes = mutableMapOf<String, Any?>()
+        private var empty = false
+
+        private fun put(key: String, value: Any?) = apply { changes[key] = value }
+
+        override fun putString(key: String, value: String?) = put(key, value)
+        override fun putStringSet(key: String, value: Set<String>?) = put(key, value?.toSet())
+        override fun putInt(key: String, value: Int) = put(key, value)
+        override fun putLong(key: String, value: Long) = put(key, value)
+        override fun putFloat(key: String, value: Float) = put(key, value)
+        override fun putBoolean(key: String, value: Boolean) = put(key, value)
+        override fun remove(key: String) = put(key, null)
+        override fun clear() = apply { empty = true }
+        override fun apply() {
+            commit()
+        }
+
+        override fun commit(): Boolean {
+            if (empty) values.clear()
+            for ((key, value) in changes) if (value == null) values.remove(key) else values[key] = value
+            return true
+        }
     }
 }

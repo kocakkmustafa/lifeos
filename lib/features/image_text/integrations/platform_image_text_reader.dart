@@ -18,6 +18,7 @@ import 'package:lifeos/features/image_text/domain/image_text_reader.dart';
 
 class PlatformImageTextReader implements ImageTextReader {
   PlatformImageTextReader({
+    required this.android,
     TargetPlatform? platform,
     Abi? abi,
     MethodChannel? channel,
@@ -25,6 +26,7 @@ class PlatformImageTextReader implements ImageTextReader {
        _abi = abi ?? Abi.current(),
        _channel = channel ?? const MethodChannel('lifeos.image.text');
 
+  final bool android;
   final TargetPlatform _platform;
   final Abi _abi;
   final MethodChannel _channel;
@@ -32,7 +34,7 @@ class PlatformImageTextReader implements ImageTextReader {
   @override
   bool get available => switch (_platform) {
     TargetPlatform.iOS => true,
-    TargetPlatform.android => _abi != Abi.androidArm,
+    TargetPlatform.android => android && _abi != Abi.androidArm,
     _ => false,
   };
 
@@ -58,6 +60,20 @@ class PlatformImageTextReader implements ImageTextReader {
       return e.code == 'unavailable'
           ? const ImageTextUnavailable()
           : const ImageTextFailed();
+    }
+  }
+
+  /// Android ends the process that reads. The iPhone reads inside the app
+  /// and has nothing to end; its late answer is dropped by the session.
+  @override
+  Future<void> cancel() async {
+    if (_platform != TargetPlatform.android || !available) return;
+    try {
+      await _channel.invokeMethod<void>('cancel');
+    } on MissingPluginException {
+      // No bridge, so no reading either.
+    } on PlatformException {
+      // The reading ends by itself at its time limit.
     }
   }
 }

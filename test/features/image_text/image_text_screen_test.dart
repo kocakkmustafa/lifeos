@@ -98,7 +98,12 @@ void main() {
             photoCaptureServiceProvider.overrideWithValue(photos),
           if (platform != null)
             imageTextReaderProvider.overrideWithValue(
-              imageTextReaderFor(on: true, platform: platform, abi: abi),
+              imageTextReaderFor(
+                on: true,
+                android: true,
+                platform: platform,
+                abi: abi,
+              ),
             ),
         ],
         child: MaterialApp(
@@ -311,6 +316,11 @@ void main() {
       expect(find.byKey(const Key('imageText.otherLetters')), findsOneWidget);
       expect(find.byKey(const Key('imageText.gallery')), findsNothing);
       expect(find.byKey(const Key('imageText.camera')), findsNothing);
+      expect(
+        find.text(lookupAppLocalizations(locale).imageTextIntro),
+        findsNothing,
+        reason: 'no photo is read here, so nothing is said about one',
+      );
       expect(photos.asked, 0);
       expect(calls, isEmpty);
       await tester.pumpWidget(const SizedBox());

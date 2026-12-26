@@ -1,7 +1,7 @@
 // L2-065 — on Android the text of a picked photo is read in a process that
-// has no network, and the photo reaches it only as an open file.
-// Native files are read as text (no Android unit-test set in this app); that
-// the reading works in that process is a look on a device.
+// has no network, and only the pixels of the photo reach it.
+// Native files are read as text (no Android unit-test set in this app): this
+// guards how the parts are put together, not what the reader answers.
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -15,6 +15,7 @@ String _code(String name) => File(
 void main() {
   final service = _code('ImageTextService.kt');
   final bridge = _code('ImageTextBridge.kt');
+  final photo = _code('ImageTextPhoto.kt');
 
   test('the reading service runs isolated and is closed to other apps', () {
     final manifest = File(
@@ -35,10 +36,12 @@ void main() {
   test('the library is called only inside that service, never in the '
       'process of the app', () {
     expect(service, contains('TextRecognition.getClient('));
-    expect(
-      RegExp(r'TextRecognition|InputImage|MlKit').hasMatch(bridge),
-      isFalse,
-    );
+    for (final code in [bridge, photo]) {
+      expect(
+        RegExp(r'TextRecogni[tz]|InputImage|MlKit').hasMatch(code),
+        isFalse,
+      );
+    }
     final activity = _code('MainActivity.kt');
     expect(activity, contains('ImageTextBridge(applicationContext'));
     // The only other caller is the receipt scan, which was there before.
@@ -46,30 +49,52 @@ void main() {
     expect(activity, isNot(contains('"lifeos.image.text"')));
   });
 
-  test('only the open photo goes over and only lines come back; the process '
-      'ends with its last reading', () {
-    expect(bridge, contains('ParcelFileDescriptor.MODE_READ_ONLY'));
-    expect(
-      RegExp(r'putString\(|putParcelable\(').allMatches(bridge),
-      hasLength(1),
-      reason: 'the open file, no path',
+  // Every way a Bundle, an Intent or a Message takes a value.
+  List<String> handedOver(String code) => [
+    for (final m in RegExp(
+      r'\b(put[A-Z]\w*|setData|\w*\.obj\s*=)\s*\(?([^\n]*)',
+    ).allMatches(code))
+      '${m.group(1)}(${m.group(2)}',
+  ];
+
+  test('only the pixels go over, only the lines come back', () {
+    expect(handedOver(bridge), [
+      'putParcelable(ImageTextService.PIXELS, pixels)',
+    ]);
+    final reader = service.substring(
+      0,
+      service.indexOf('private class InMemoryContext'),
     );
+    expect(handedOver(reader), [
+      'putStringArrayList(TEXT, ArrayList(lines)) }',
+    ]);
+  });
+
+  test('the process ends with its last reading, and leaving the screen ends '
+      'the reading', () {
     expect(bridge, contains('context.unbindService(this)'));
-    expect(bridge, contains('photo.close()'));
+    final cancel = bridge.substring(bridge.indexOf('"cancel" ->'));
+    expect(cancel.substring(0, cancel.indexOf('}')), contains('stopAll()'));
     final end = service.substring(
       service.indexOf('override fun onDestroy()'),
       service.indexOf('private inner class Requests'),
     );
     expect(end, contains('Process.killProcess(Process.myPid())'));
-    for (final code in [service, bridge]) {
-      expect(
-        RegExp(
-          r'HttpURLConnection|OkHttp|Socket|writeBytes|outputStream|'
-          r'MediaStore|SharedPreferences|\bLog\.',
-        ).hasMatch(code),
-        isFalse,
-        reason: 'nothing written, sent or logged',
-      );
+  });
+
+  test('nothing is written, sent or logged on the way', () {
+    final leaks = RegExp(
+      r'https?:|java\.net|okhttp|socket|outputstream|\bwriter\b|'
+      r'writeBytes|writeText|createTempFile|openFile|\.compress\(|'
+      r'MediaStore|ContentResolver|\bLog\.|println|printStackTrace',
+      caseSensitive: false,
+    );
+    for (final code in [service, bridge, photo]) {
+      expect(leaks.firstMatch(code)?.group(0), isNull);
     }
+    // The library's own small store is in memory, never a file.
+    expect(service, contains('MlKit.initialize(InMemoryContext(this))'));
+    expect(service, contains('getApplicationContext(): Context = this'));
+    expect(service, isNot(contains('super.getSharedPreferences')));
   });
 }

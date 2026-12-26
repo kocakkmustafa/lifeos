@@ -89,6 +89,10 @@ abstract class ImageTextReader {
     String imagePath, {
     ImageTextCrop crop = ImageTextCrop.whole,
   });
+
+  /// Nobody waits for the running reading any more: it is ended now, where
+  /// the phone can, and nothing of the photo stays with it.
+  Future<void> cancel();
 }
 
 /// The app languages written in Latin letters. A language that is not named
@@ -112,6 +116,9 @@ class NoImageTextReader implements ImageTextReader {
     String imagePath, {
     ImageTextCrop crop = ImageTextCrop.whole,
   }) async => const ImageTextUnavailable();
+
+  @override
+  Future<void> cancel() async {}
 }
 
 /// A figure inside a read line: where it stands, so the screen can mark it
