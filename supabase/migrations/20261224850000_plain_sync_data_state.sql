@@ -9,7 +9,8 @@
 -- The apps wrote the clock on the wall of the phone without its zone, and this
 -- database keeps it as UTC: the time of a plain row is off by the offset of that
 -- zone, a multiple of 15 minutes, at most 12 hours early and 14 hours late. The
--- encrypted record has the true time. Milliseconds are compared: the plain time
+-- encrypted record has the true time, or, taken over from a plain row, the first
+-- moment that clock was seen anywhere (14 hours before the plain time). Milliseconds are compared: the plain time
 -- may be finer than the time of a phone.
 --
 -- ops_private.plain_sync_rows names a state for every plain row:

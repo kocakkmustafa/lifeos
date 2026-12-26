@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:lifeos/core/services/sync_service.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/sync/old_copy_versions.dart';
 
 import '../../support/sync_devices_fixture.dart';
 
@@ -39,23 +40,27 @@ void main() {
     time(ms),
   ).subtract(const Duration(hours: 14)).millisecondsSinceEpoch;
 
-  void plainTracker(int n, {String title = 'T', bool archived = false}) =>
-      f.server.put({
-        'id': _id(n),
-        'user_id': SyncDevicesFixture.account,
-        'title': title,
-        'icon': 'category',
-        'color': '#5B8DEF',
-        'sort_order': n,
-        'is_archived': archived,
-        'value_type': 'number',
-        'unit': 'km',
-        'scale_min': null,
-        'scale_max': null,
-        'device_id': 'old-phone',
-        'created_at': time(ago(_day * 91)),
-        'updated_at': time(ago(_day * 90)),
-      }, table: 'trackers');
+  void plainTracker(
+    int n, {
+    String title = 'T',
+    bool archived = false,
+    int? at,
+  }) => f.server.put({
+    'id': _id(n),
+    'user_id': SyncDevicesFixture.account,
+    'title': title,
+    'icon': 'category',
+    'color': '#5B8DEF',
+    'sort_order': n,
+    'is_archived': archived,
+    'value_type': 'number',
+    'unit': 'km',
+    'scale_min': null,
+    'scale_max': null,
+    'device_id': 'old-phone',
+    'created_at': time(ago(_day * 91)),
+    'updated_at': time(at ?? ago(_day * 90)),
+  }, table: 'trackers');
   void plainEntry(
     int n, {
     required int tracker,
@@ -86,14 +91,14 @@ void main() {
     f.server.tables['trackers'],
     f.server.tables['tracker_entries'],
   ]);
-  Future<void> delete(int n, String kind) async {
+  Future<void> delete(int n, String kind, {int? at}) async {
     kind == 'tracker'
         ? await HiveService.deleteTracker(_id(n))
         : await HiveService.deleteTrackerEntry(_id(n));
     await HiveService.writeTombstoneRaw({
       'id': _id(n),
       'entityType': kind,
-      'deletedAtEpochMs': DateTime.now().millisecondsSinceEpoch,
+      'deletedAtEpochMs': at ?? DateTime.now().millisecondsSinceEpoch,
       'deviceId': f.device,
     });
   }
@@ -175,6 +180,7 @@ void main() {
     await HiveService.updateScopedMeta({
       'lastSyncAtEpochMs': ago(_day * 50),
       'syncRunAtEpochMs': null,
+      'syncOldCopiesTimed': null,
       'syncSeenChange': null,
       'syncSentVersions': null,
       'syncSendQueue': null,
@@ -267,6 +273,143 @@ void main() {
       ),
       hasLength(1),
     );
+  });
+
+  // The phone as the older app leaves it: tracker 1 and entry 11 of the time
+  // [at], either written here or pulled (the clock taken for UTC).
+  Future<void> oldPhone(String phone, int at, {required bool pulled}) async {
+    await f.use(phone);
+    final stamp = pulled ? DateTime.parse(time(at)).millisecondsSinceEpoch : at;
+    await HiveService.writeTracker(_id(1), {
+      'id': _id(1),
+      'title': 'old',
+      'icon': 'category',
+      'colorHex': '#5B8DEF',
+      'sortOrder': 1,
+      'isArchived': false,
+      'targetValue': 5.0,
+      'valueType': 'numeric',
+      'unit': 'km',
+      'deviceId': 'old-phone',
+      'createdAtEpochMs': at,
+      'updatedAtEpochMs': stamp,
+    });
+    await HiveService.writeTrackerEntry(
+      _id(11),
+      {
+        'id': _id(11),
+        'trackerId': _id(1),
+        'occurredAtEpochMs': at,
+        'entryDateEpochMs': at,
+        'valueNum': 4.5,
+        'note': 'old',
+        'deviceId': 'old-phone',
+        'createdAtEpochMs': at,
+        'updatedAtEpochMs': stamp,
+      },
+      pendingSync: false,
+      locallyCreated: false,
+    );
+    await HiveService.updateScopedMeta({'lastSyncAtEpochMs': stamp + 1000});
+  }
+
+  for (final pulled in [false, true]) {
+    final copy = pulled ? 'pulled' : 'written here';
+    test('a copy of the older app ($copy) does not win over what another '
+        'phone stored in the plain tables since', () async {
+      for (final hours in [1, 9, 13, 50]) {
+        final at = ago(_day * 30);
+        f.server.rows.clear();
+        await oldPhone('phone-$hours', at, pulled: pulled);
+        final later = at + hours * 3600000 + 1234;
+        plainTracker(1, title: 'later', at: later);
+        plainEntry(11, tracker: 1, note: 'later', at: later);
+        await SyncService.syncNow();
+        expect(f.status, 'success');
+        final tracker = HiveService.readTracker(_id(1))!;
+        expect(tracker['title'], 'later', reason: '$hours h');
+        expect(tracker['targetValue'], 5.0);
+        expect(HiveService.readEntry(_id(11))!['note'], 'later');
+        expect((await f.payloadOf(_id(1)))['title'], 'later');
+        expect((await f.payloadOf(_id(11)))['note'], 'later');
+      }
+    });
+
+    test('a copy of the older app ($copy) does not win over an edit and a '
+        'deletion another phone made an hour later', () async {
+      final at = ago(_day * 30);
+      plainTracker(1, title: 'old', at: at);
+      plainEntry(11, tracker: 1, note: 'old', at: at);
+      await SyncService.syncNow();
+      final hourLater = at + 3600000;
+      await HiveService.writeTracker(_id(1), {
+        ...HiveService.readTracker(_id(1))!,
+        'title': 'edited',
+        'updatedAtEpochMs': hourLater,
+        'deviceId': f.device,
+      });
+      await delete(11, 'entry', at: hourLater);
+      await SyncService.syncNow();
+      expect(f.server.rows[_id(11)]!['record_type'], 'tombstone');
+      await oldPhone('phone-b', at, pulled: pulled);
+      for (var n = 0; n < 2; n++) {
+        await SyncService.syncNow();
+        expect(HiveService.readTracker(_id(1))!['title'], 'edited');
+        expect(HiveService.readEntry(_id(11)), isNull);
+        expect((await f.payloadOf(_id(1)))['title'], 'edited');
+        expect(f.server.rows[_id(11)]!['record_type'], 'tombstone');
+      }
+    });
+
+    test('a copy of the older app ($copy) stays as it is when the plain row '
+        'is the same version', () async {
+      final at = ago(_day * 30);
+      await oldPhone('phone-b', at, pulled: pulled);
+      plainTracker(1, title: 'old', at: at);
+      plainEntry(11, tracker: 1, note: 'old', at: at);
+      await SyncService.syncNow();
+      final entry = HiveService.readEntry(_id(11))!;
+      expect(entry['occurredAtEpochMs'], at);
+      expect(entry['updatedAtEpochMs'], first(at));
+      expect((await f.payloadOf(_id(11)))['occurredAtEpochMs'], at);
+      expect(HiveService.readConflictAudits(), isEmpty);
+    });
+  }
+
+  test('an edit that was not sent yet keeps its own time', () async {
+    final at = ago(_day * 30);
+    await oldPhone('phone-b', at, pulled: false);
+    await HiveService.writeTrackerEntry(
+      _id(11),
+      {
+        ...HiveService.readEntry(_id(11))!,
+        'note': 'not sent',
+        'updatedAtEpochMs': at + 500,
+      },
+      pendingSync: true,
+      locallyCreated: false,
+    );
+    plainTracker(1, title: 'old', at: at);
+    plainEntry(11, tracker: 1, note: 'old', at: at);
+    await SyncService.syncNow();
+    final sent = await f.payloadOf(_id(11));
+    expect(sent['note'], 'not sent');
+    expect(sent['updatedAtEpochMs'], at + 500);
+  });
+
+  test('the time of an old copy: the same version, another one, none', () {
+    const minute = 60000;
+    const hour = 60 * minute;
+    const plain = 1000 * hour;
+    for (final late in [0, 11 * hour, 14 * hour, 26 * hour, 345 * minute]) {
+      expect(oldCopyTime(plain + late, plain), plain, reason: '$late');
+    }
+    for (final late in [-hour, 1, 11 * hour + 1, 26 * hour + 15 * minute]) {
+      final time = oldCopyTime(plain + late, plain);
+      expect(time, plain - 1, reason: '$late');
+      expect(oldCopyTime(time, plain), time, reason: 'asked again');
+    }
+    expect(oldCopyTime(plain, null), plain - 26 * hour);
   });
 
   test('two versions of the older app shortly after each other: the later one '

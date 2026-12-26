@@ -22,6 +22,7 @@ import 'package:lifeos/core/sync/encrypted_sync_flags.dart';
 import 'package:lifeos/core/sync/encrypted_sync_payloads.dart';
 import 'package:lifeos/core/sync/encrypted_sync_repository.dart';
 import 'package:lifeos/core/sync/encrypted_sync_sender.dart';
+import 'package:lifeos/core/sync/old_copy_versions.dart';
 import 'package:lifeos/core/sync/plain_sync_pages.dart';
 import 'package:lifeos/core/sync/sync_offline_guard.dart';
 import 'package:lifeos/core/sync/models/conflict_audit.dart';
@@ -342,6 +343,7 @@ class SyncService {
       final cursor = _getLastSyncForUser(userId);
       final guardCursor = _guardCursor(cursor);
       final heldMap = _readResurrectionHeld();
+      await _timeOldCopies(lifetime, userId, cursor);
 
       // 1) Yedek (çekim yerel kaydı ezebilir; önce al).
       final before = _resyncLocals();
@@ -538,6 +540,7 @@ class SyncService {
     final userId = lifetime.userId;
     final lastSync = _getLastSyncForUser(userId);
 
+    await _timeOldCopies(lifetime, userId, lastSync);
     await _steps(lifetime).fillOlderBeforePull(userId);
     final stats = SyncConflicts.read(deviceId, lastSync);
     final observed = _PlainSyncSnapshot();
@@ -742,6 +745,9 @@ class SyncService {
       if (status != 'syncing' && status != 'error') ...kSyncBlockStampsCleared,
     });
   }
+
+  static Future<void> _timeOldCopies(_SyncLifetime l, String user, int at) =>
+      timeOldCopies(l.client, user, at, l.checkCurrent, l.local);
 
   static SyncRunRootSteps _steps(_SyncLifetime l) =>
       SyncRunRootSteps(l.client, l.checkCurrent, l.local);
