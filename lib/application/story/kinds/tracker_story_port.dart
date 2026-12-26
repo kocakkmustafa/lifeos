@@ -148,9 +148,11 @@ class GateTrackerStoryPort
     ({double? value})? target,
   }) => _change(c, (row, known) {
     final name = trackerNameKey(title);
-    if (known.any(
-      (t) => t.id != c.recordId && trackerNameKey(t.title) == name,
-    )) {
+    // Only a new name can meet another tracker's (an archived one too).
+    if (trackerNameKey('${row['title']}') != name &&
+        known.any(
+          (t) => t.id != c.recordId && trackerNameKey(t.title) == name,
+        )) {
       return null;
     }
     return {

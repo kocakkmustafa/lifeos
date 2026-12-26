@@ -352,9 +352,13 @@ class BudgetWriter implements KindWriter {
           category: p.category!,
           limit: p.limit!,
         ),
-        taken: () async => (await port.budgets(
-          c.ownerRef,
-        )).any((r) => r.id != c.recordId && _fold(r.category) == cat),
+        taken: () async => nameTakenBy(
+          await port.budgets(c.ownerRef),
+          c.recordId,
+          idOf: (r) => r.id,
+          keyOf: (r) => _fold(r.category),
+          key: cat,
+        ),
       );
     }
     final List<BudgetRecord> saved;

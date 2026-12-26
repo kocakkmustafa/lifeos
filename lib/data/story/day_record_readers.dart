@@ -120,12 +120,13 @@ class JournalEntryRecordReader extends _DayReader {
   }
 }
 
-/// The card a story made, while it holds nothing else.
+/// What a story said of a person, on the card that holds it.
 class PersonRecordReader extends _DayReader {
   const PersonRecordReader();
 
   @override
-  Set<String> editable(Proposal now) => const {'name'};
+  Set<String> editable(Proposal now) =>
+      now is PersonProposal ? now.changeable : const {};
 
   @override
   Future<Proposal?> current(String ownerRef, String recordId) async {

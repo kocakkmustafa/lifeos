@@ -133,9 +133,11 @@ class GatePlanStoryPort implements PlanStoryPort, PlanRowStory {
     final row = _standing(scope, id);
     final own = plans.where((p) => p.id == id).firstOrNull;
     if (row == null || own == null) return _refused('gone');
-    if (plans.any(
-      (p) => p.id != id && samePlan(p, own.trackerId, cadence, title),
-    )) {
+    // An old double keeps its words: only new words can meet another plan.
+    if (!samePlan(own, own.trackerId, cadence, title) &&
+        plans.any(
+          (p) => p.id != id && samePlan(p, own.trackerId, cadence, title),
+        )) {
       return _refused('exists');
     }
     checkCurrent();

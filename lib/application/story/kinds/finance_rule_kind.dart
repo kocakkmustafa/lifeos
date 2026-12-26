@@ -475,13 +475,13 @@ class FinanceRuleWriter implements KindWriter {
       targetCategory: p.category,
       createdAt: c.occurredAt.toUtc().toIso8601String(),
     );
-    return _keep(
-      c,
-      () => store.put(c.recordId, {
+    return _keep(c, (writing) {
+      writing();
+      return store.put(c.recordId, {
         ...rule.toMap(),
         financeRuleOwnerKey: c.ownerRef,
-      }),
-    );
+      });
+    });
   }
 
   /// L2-080 — a correction or a deletion of the owner's saved rule, by its
@@ -502,11 +502,14 @@ class FinanceRuleWriter implements KindWriter {
             (c.op != WriteOp.update || financeRuleProblems(p).isNotEmpty))) {
       return refused('invalid');
     }
-    Future<void> apply() async {
+    Future<void> apply(void Function() writing) async {
       final row = await store.get(c.recordId);
       if (row == null || row[financeRuleOwnerKey] != c.ownerRef) {
         throw const FinanceRuleGone();
       }
+      // From here on the box changes: a write not kept is taken back to this
+      // row. A rule deleted before is never put back.
+      writing();
       if (delete) return store.remove(c.recordId);
       final old = FinanceRule.fromMap(row);
       final told = '${old.value} → ${old.targetCategory}';
@@ -524,7 +527,7 @@ class FinanceRuleWriter implements KindWriter {
   /// ONE gated write of the box row [c] names.
   Future<KindWriteResult> _keep(
     KindWriteContext c,
-    Future<void> Function() change,
+    Future<void> Function(void Function() writing) change,
   ) async {
     // The box is no part of the database transaction: a write that is not
     // applied (the journal row failed after the put) takes its row back, so
@@ -545,8 +548,7 @@ class FinanceRuleWriter implements KindWriter {
       kind: financeRuleKind,
       activeOwner: activeOwner,
       apply: () async {
-        put = true;
-        await change();
+        await change(() => put = true);
       },
     );
     if (put &&

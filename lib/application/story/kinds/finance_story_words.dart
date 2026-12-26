@@ -387,6 +387,18 @@ class StoryNameTaken implements Exception {
   const StoryNameTaken();
 }
 
+/// Another of [rows] than [id] has [key]. A record that has it already keeps
+/// it: a change of another value is not refused for an old double name.
+bool nameTakenBy<R>(
+  Iterable<R> rows,
+  String id, {
+  required String Function(R row) idOf,
+  required Object Function(R row) keyOf,
+  required Object key,
+}) =>
+    rows.any((r) => idOf(r) != id && keyOf(r) == key) &&
+    !rows.any((r) => idOf(r) == id && keyOf(r) == key);
+
 /// A correction ([row]) or a deletion of the record [c] names, as ONE gated
 /// write. [taken]: another standing record of the owner has the new name
 /// (asked before the write and again inside its transaction).

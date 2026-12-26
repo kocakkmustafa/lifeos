@@ -143,6 +143,35 @@ void main() {
       );
     });
 
+    test('a record whose name is double already takes another value', () async {
+      final kinds = StoryKinds.forTest([BudgetKind()]);
+      await saveText(h, kinds, a, 'set a monthly grocery budget of 400 USD');
+      final port = FinanceBudgetPorts.current!;
+      await port.put(
+        a,
+        'other',
+        const BudgetRecord(
+          id: 'other',
+          category: 'Grocery',
+          limit: Money(100, 'USD'),
+        ),
+        create: true,
+      );
+      final r = (await history(kinds).list(a)).single;
+      final fix = await history(kinds).correct(
+        r,
+        const {'amount': Money(50000, 'USD')},
+        ownerRefNow: a,
+        actionId: 'x',
+        now: h.now,
+      );
+      expect(fix.status, HistoryStatus.applied);
+      expect(
+        {for (final b in await port.budgets(a)) b.id: b.limit.minor},
+        {r.recordId: 50000, 'other': 100},
+      );
+    });
+
     test('a correction in another currency writes nothing', () async {
       final kinds = StoryKinds.forTest([FinanceGoalKind()]);
       await saveText(h, kinds, a, 'save up 5000 USD for a car');

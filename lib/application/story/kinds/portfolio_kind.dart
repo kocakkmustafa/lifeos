@@ -679,9 +679,25 @@ class PortfolioWriter implements KindWriter {
             : null,
         activeOwner: _activeOwner,
         row: row,
-        taken: () async => (await port.holdings(
-          c.ownerRef,
-        )).any((r) => r.id != c.recordId && _nameKey(r.name) == key),
+        taken: () async {
+          final rows = await port.holdings(c.ownerRef);
+          // Numbers changed on a screen since they were read are not
+          // written over.
+          final now = rows.where((s) => s.id == c.recordId).firstOrNull;
+          if (now == null ||
+              now.quantity != old.quantity ||
+              now.unitPrice != old.unitPrice ||
+              now.value != old.value) {
+            throw const PortfolioChanged();
+          }
+          return nameTakenBy(
+            rows,
+            c.recordId,
+            idOf: (r) => r.id,
+            keyOf: (r) => _nameKey(r.name),
+            key: key,
+          );
+        },
       );
     }
     final same = [

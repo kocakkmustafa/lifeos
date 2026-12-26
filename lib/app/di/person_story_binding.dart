@@ -10,16 +10,10 @@ import 'dart:async';
 
 import 'package:lifeos/application/story/kinds/person_kind.dart';
 import 'package:lifeos/application/story/kinds/person_story_port.dart';
-import 'package:lifeos/shared/widgets/story_origin_line.dart'
-    show StoryHistoryIndexes;
 import 'package:shared_preferences/shared_preferences.dart';
 
 void bindPersonStoryPort() {
-  final port = GatePersonStoryPort(
-    told: (owner) async =>
-        (await StoryHistoryIndexes.current?.entriesOf(owner))?.values ??
-        const [],
-  );
+  final port = GatePersonStoryPort();
   PersonStoryPorts.current = port;
   unawaited(_loadAnswers(port));
 }

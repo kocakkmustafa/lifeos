@@ -573,9 +573,13 @@ class SubscriptionWriter implements KindWriter {
           period: p.period!,
           nextDate: p.nextDate,
         ),
-        taken: () async => (await port.subscriptions(
-          c.ownerRef,
-        )).any((r) => r.id != c.recordId && _fold(r.name) == name),
+        taken: () async => nameTakenBy(
+          await port.subscriptions(c.ownerRef),
+          c.recordId,
+          idOf: (r) => r.id,
+          keyOf: (r) => _fold(r.name),
+          key: name,
+        ),
       );
     }
     final List<SubscriptionRecord> saved;

@@ -150,11 +150,12 @@ Future<KindWriteResult> assetRowChange(
               dueDate: p.dueDay,
               dueKm: p.dueKm,
             ),
-      taken: () async => (await port.reminders(c.ownerRef)).any(
-        (d) =>
-            d.id != c.recordId &&
-            d.assetId == p.thingId &&
-            d.kind == p.reminderKind,
+      taken: () async => nameTakenBy(
+        await port.reminders(c.ownerRef),
+        c.recordId,
+        idOf: (d) => d.id,
+        keyOf: (d) => (d.assetId, d.kind),
+        key: (p.thingId, p.reminderKind),
       ),
     );
   }
@@ -185,9 +186,12 @@ Future<KindWriteResult> assetRowChange(
             purchaseDate: p.purchaseDay,
             warrantyUntil: p.warrantyUntil,
           ),
-    taken: () async => (await port.things(c.ownerRef)).any(
-      (t) =>
-          t.id != c.recordId && assetNameKey(t.name) == assetNameKey(p.name!),
+    taken: () async => nameTakenBy(
+      await port.things(c.ownerRef),
+      c.recordId,
+      idOf: (t) => t.id,
+      keyOf: (t) => assetNameKey(t.name),
+      key: assetNameKey(p.name!),
     ),
   );
 }

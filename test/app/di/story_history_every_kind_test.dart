@@ -3,6 +3,12 @@
 // deletion. A new kind without them fails here by itself.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/app/di/write_gate_runtime.dart';
+import 'package:lifeos/application/story/kinds/body_kind.dart';
+import 'package:lifeos/application/story/kinds/category_kind.dart';
+import 'package:lifeos/application/story/kinds/health_story_port.dart';
+import 'package:lifeos/application/story/kinds/plan_kind.dart';
+import 'package:lifeos/application/story/kinds/tracker_kind.dart';
+import 'package:lifeos/application/story/kinds/vitals_kind.dart';
 import 'package:lifeos/application/story/story_history.dart';
 import 'package:lifeos/application/story/story_kinds.dart';
 import 'package:lifeos/domain/write_gate/write_types.dart';
@@ -26,6 +32,30 @@ void main() {
     }, isEmpty);
     // A reader under an id no kind has would never be asked.
     expect(readers.keys.toSet().difference(kinds), isEmpty);
+  });
+
+  // A kind whose store is bound with its own release step saves nothing yet,
+  // so it has nothing in the history. Bound, it leaves this list.
+  test('the kinds that wait for their store are exactly these', () {
+    expect(
+      {
+        if (TrackerStoryPorts.current == null) 'tracker',
+        if (CategoryStoryPorts.current == null) 'category',
+        if (PlanStoryPorts.current == null) 'tracker_plan',
+        if (HealthStoryPorts.current == null) ...['workout', 'meal'],
+        if (BodyStoryPorts.current == null) 'body',
+        if (VitalsStoryPorts.current == null) 'vitals',
+      },
+      {
+        'tracker',
+        'category',
+        'tracker_plan',
+        'workout',
+        'meal',
+        'body',
+        'vitals',
+      },
+    );
   });
 
   test('a reader of a missing record answers null, for every kind', () async {

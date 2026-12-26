@@ -153,6 +153,60 @@ Future<String?> _people(StoryBindingHarness h, String owner) async => _text([
     jsonEncode(c.toJson()),
 ]);
 
+/// Two kept cards of one name, each with words of its own.
+Future<void> _twoCards(StoryBindingHarness h, String owner) async {
+  await _answers(h, owner);
+  await Hive.box<dynamic>('lifeos').put(
+    PeopleStore.keyOf(ScopeService.currentScope()),
+    [
+      for (final id in const ['c1', 'c2'])
+        {
+          'id': id,
+          'name': 'Anna',
+          'isRole': false,
+          'createdAt': '2026-10-01T00:00:00.000Z',
+          'mentions': [
+            {'date': '2026-10-01', 'snippet': 'words of $id'},
+          ],
+        },
+    ],
+  );
+}
+
+/// Saves 'met Anna today' on the kept card [id].
+Future<void> _saveOn(
+  StoryBindingHarness h,
+  StoryKinds k,
+  String o, {
+  String id = 'c1',
+  String input = 'in-1',
+  String text = 'met Anna today',
+}) async {
+  final c = h.commit(k);
+  final asked = await c.prepare(
+    h.items(k, text, id: input, ownerRef: o).single,
+    h.now,
+  );
+  final saved = await c.choose(
+    c.fix(asked, 'card', id, h.now),
+    ownerRefNow: o,
+    now: h.now,
+  );
+  expect(saved.state, StripItemState.saved, reason: '${saved.note}');
+}
+
+/// Every card as kept while one holds the told words; null = none does.
+Future<String?> _toldCards(StoryBindingHarness h, String owner) async {
+  final all = await _people(h, owner);
+  return all != null && all.contains('met Anna today') ? all : null;
+}
+
+/// The words on each card, by card id.
+Map<String, List<String>> _saidOn() => {
+  for (final c in const PeopleStore().list(scope: ScopeService.currentScope()))
+    c.id: [for (final m in c.mentions) m.snippet],
+};
+
 /// The binding reads the answers of memory once they are loaded.
 Future<void> _answers(StoryBindingHarness h, String owner) async {
   await SharedPreferences.getInstance();
@@ -312,6 +366,15 @@ void main() {
       fields: const {'name': 'Anna'},
       fix: const {'name': 'Hanna'},
       store: _people,
+    ),
+    HistoryKindCase(
+      name: 'person on a kept card',
+      kinds: () => [PersonKind()],
+      prepare: _twoCards,
+      save: _saveOn,
+      fields: const {'name': 'Anna', 'card': 'c1'},
+      fix: const {'card': 'c2'},
+      store: _toldCards,
     ),
   ]);
 
@@ -574,72 +637,149 @@ void main() {
       );
     });
 
-    test('a card with other words on it is neither renamed nor deleted; a '
-        'name another card has is refused', () async {
-      await _answers(h, a);
-      final k = StoryKinds.forTest([PersonKind()]);
-      await saveText(h, k, a, 'met Anna today');
-      final r = await only(k);
-      final box = Hive.box<dynamic>('lifeos');
-      final key = PeopleStore.keyOf('user-a');
-      List<Map<String, dynamic>> cards() => [
-        for (final c in box.get(key) as List)
-          Map<String, dynamic>.from(c as Map),
-      ];
-      final alone = cards();
-      await box.put(key, [
-        ...alone,
-        {...alone.single, 'id': 'c-2', 'name': 'Bella'},
-      ]);
-      final taken = await fix(k, r, const {'name': 'bella'});
-      expect(taken.status, HistoryStatus.rejected);
+    test(
+      'a card with other words on it is neither renamed nor deleted, a '
+      'deletion takes the story\'s own words alone; a name another card has is refused',
+      () async {
+        await _answers(h, a);
+        final k = StoryKinds.forTest([PersonKind()]);
+        await saveText(h, k, a, 'met Anna today');
+        final r = await only(k);
+        final box = Hive.box<dynamic>('lifeos');
+        final key = PeopleStore.keyOf('user-a');
+        List<Map<String, dynamic>> cards() => [
+          for (final c in box.get(key) as List)
+            Map<String, dynamic>.from(c as Map),
+        ];
+        final alone = cards();
+        await box.put(key, [
+          ...alone,
+          {...alone.single, 'id': 'c-2', 'name': 'Bella'},
+        ]);
+        final taken = await fix(k, r, const {'name': 'bella'});
+        expect(taken.status, HistoryStatus.rejected);
 
-      final used = [
-        {
-          ...alone.single,
-          'mentions': [
-            ...alone.single['mentions'] as List,
-            {'date': _before, 'snippet': 'told elsewhere'},
-          ],
-        },
-      ];
-      await box.put(key, used);
-      expect((await only(k)).canChange, isFalse);
-      expect((await remove(k, r)).written, isFalse);
-      expect((await fix(k, r, const {'name': 'Hanna'})).written, isFalse);
-      expect(jsonEncode(cards()), jsonEncode(used));
+        final used = [
+          {
+            ...alone.single,
+            'mentions': [
+              ...alone.single['mentions'] as List,
+              {'date': _before, 'snippet': 'told elsewhere'},
+            ],
+          },
+        ];
+        await box.put(key, used);
+        expect((await only(k)).canCorrect, isFalse);
+        expect((await fix(k, r, const {'name': 'Hanna'})).written, isFalse);
+        expect(jsonEncode(cards()), jsonEncode(used));
+        final gone = await remove(k, r);
+        expect(gone.status, HistoryStatus.applied);
+        expect(_saidOn(), {
+          alone.single['id']: ['told elsewhere'],
+        });
+        await history(k).undo(await only(k), gone.journalId!, ownerRefNow: a);
+        expect(jsonEncode(cards()), jsonEncode(used));
+      },
+    );
+
+    test('a move takes only the words of that story: other words, both '
+        'names and the number of cards stay; the undo puts both cards back '
+        'exactly', () async {
+      await _twoCards(h, a);
+      final k = StoryKinds.forTest([PersonKind()]);
+      await _saveOn(h, k, a);
+      await _saveOn(h, k, a, input: 'in-2', text: 'called Anna');
+      final before = await _people(h, a);
+      final list = await history(k).list(a);
+      expect(list, hasLength(2), reason: 'each story is a record of its own');
+      final r = list.firstWhere((x) => x.origin.story == 'met Anna today');
+      expect(r.editable, {'card'});
+      final spec = r.proposal!.field('card')!.spec as ChoiceSpec;
+      expect(spec.options, ['c1', 'c2']);
+      expect(spec.names['c1'], startsWith('Anna'));
+      expect(spec.names['c2'], contains('words of c2'));
+      expect(spec.names['c1'], isNot(spec.names['c2']));
+
+      final moved = await fix(k, r, const {'card': 'c2'});
+      expect(moved.status, HistoryStatus.applied);
+      expect(_saidOn(), {
+        'c1': ['words of c1', 'called Anna'],
+        'c2': ['words of c2', 'met Anna today'],
+      });
+      expect(
+        {for (final c in const PeopleStore().list(scope: 'user-a')) c.name},
+        {'Anna'},
+      );
+      final now = (await history(
+        k,
+      ).list(a)).firstWhere((x) => x.recordId == r.recordId);
+      final undo = await history(k).undo(now, moved.journalId!, ownerRefNow: a);
+      expect(undo.status, HistoryStatus.applied);
+      expect(await _people(h, a), before);
     });
 
-    test('a person told on a card kept before: the history offers the undo '
-        'alone', () async {
-      await _answers(h, a);
+    test('a card of another owner, of another name or of no one is refused; '
+        'nothing changes', () async {
+      await _twoCards(h, a);
+      final box = Hive.box<dynamic>('lifeos');
+      final mine = PeopleStore.keyOf('user-a');
+      Map<String, Object?> card(String id, String name) => {
+        'id': id,
+        'name': name,
+        'isRole': false,
+        'createdAt': '2026-10-01T00:00:00.000Z',
+        'mentions': <Object?>[],
+      };
+      await box.put(mine, [...box.get(mine) as List, card('c3', 'Bella')]);
+      await box.put(PeopleStore.keyOf('user-b'), [card('b1', 'Anna')]);
+      final k = StoryKinds.forTest([PersonKind()]);
+      await _saveOn(h, k, a);
+      final before = await _people(h, a);
+      final r = await only(k);
+      for (final id in const ['b1', 'c3', 'none', 'entity:none', '']) {
+        final to = await fix(k, r, {'card': id});
+        expect(to.written, isFalse, reason: id);
+      }
+      expect(await _people(h, a), before);
+      expect(
+        jsonEncode(box.get(PeopleStore.keyOf('user-b'))),
+        jsonEncode([card('b1', 'Anna')]),
+      );
+    });
+
+    test('the only card of the name: no other card is offered; a deletion '
+        'takes the told words alone, the undo puts the card back', () async {
+      await _twoCards(h, a);
       final box = Hive.box<dynamic>('lifeos');
       final key = PeopleStore.keyOf('user-a');
-      await box.put(key, [
-        {
-          'id': 'c1',
-          'name': 'Anna',
-          'isRole': false,
-          'createdAt': '2026-10-01T00:00:00.000Z',
-          'mentions': [
-            {'date': '2026-10-01', 'snippet': 'from school'},
-          ],
-        },
-      ]);
-      final before = await _people(h, a);
+      await box.put(key, [(box.get(key) as List).first]);
+      final kept = await _people(h, a);
       final k = StoryKinds.forTest([PersonKind()]);
-      final c = h.commit(k);
-      final asked = await c.prepare(h.items(k, 'met Anna today').single, h.now);
-      final spec = asked.proposal.field('card')!.spec as EntitySpec;
-      final saved = await c.choose(
-        c.fix(asked, 'card', entityOptionOf(spec.candidates.single), h.now),
-        ownerRefNow: a,
-        now: h.now,
-      );
-      expect(saved.state, StripItemState.saved, reason: '${saved.note}');
+      await _saveOn(h, k, a);
+      final told = await _people(h, a);
       final r = await only(k);
-      expect([r.canCorrect, r.canDelete], [false, false]);
-      await history(k).undo(r, r.journalId, ownerRefNow: a);
+      expect(r.editable, isEmpty);
+      expect(r.canCorrect, isFalse);
+      final gone = await remove(k, r);
+      expect(gone.status, HistoryStatus.applied);
+      expect(await _people(h, a), kept);
+      await history(k).undo(await only(k), gone.journalId!, ownerRefNow: a);
+      expect(await _people(h, a), told);
+    });
+
+    test('a card changed after the move: its undo writes nothing', () async {
+      await _twoCards(h, a);
+      final k = StoryKinds.forTest([PersonKind()]);
+      await _saveOn(h, k, a);
+      final moved = await fix(k, await only(k), const {'card': 'c2'});
+      expect(moved.status, HistoryStatus.applied);
+      await _saveOn(h, k, a, id: 'c2', input: 'in-2', text: 'called Anna');
+      final before = await _people(h, a);
+      final r = (await history(
+        k,
+      ).list(a)).firstWhere((x) => x.origin.story == 'met Anna today');
+      final undo = await history(k).undo(r, moved.journalId!, ownerRefNow: a);
+      expect(undo.status, HistoryStatus.interfered);
       expect(await _people(h, a), before);
     });
   });

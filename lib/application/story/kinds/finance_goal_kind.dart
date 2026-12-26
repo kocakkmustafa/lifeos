@@ -392,9 +392,13 @@ class FinanceGoalWriter implements KindWriter {
           name: p.name!,
           target: p.target!,
         ),
-        taken: () async => (await port.goals(
-          c.ownerRef,
-        )).any((r) => r.id != c.recordId && _fold(r.name) == name),
+        taken: () async => nameTakenBy(
+          await port.goals(c.ownerRef),
+          c.recordId,
+          idOf: (r) => r.id,
+          keyOf: (r) => _fold(r.name),
+          key: name,
+        ),
       );
     }
     final List<FinanceGoalRecord> saved;

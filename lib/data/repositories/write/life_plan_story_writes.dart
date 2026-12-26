@@ -245,9 +245,11 @@ class LifePlanStoryWrites {
     recordId: w.storyRecordId,
     body: () async {
       final old = await _standingPlan(w);
-      if ((await activePlans(
-        w.owner,
-      )).any((g) => g.id != old.id && keyOf(g.title) == keyOf(title))) {
+      // Only a new name can meet another plan's.
+      if (keyOf(old.title) != keyOf(title) &&
+          (await activePlans(
+            w.owner,
+          )).any((g) => g.id != old.id && keyOf(g.title) == keyOf(title))) {
         throw const _Refused('exists');
       }
       await _writePlanRow(

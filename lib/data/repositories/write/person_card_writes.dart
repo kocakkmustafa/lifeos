@@ -6,7 +6,7 @@
 ///   `people_cards/<scope>/<cardId>`: ONE card, found by its `id`. A write
 ///   replaces that card whole (or adds it), a delete removes it; every other
 ///   card stays exactly as stored. Other targets go to the next executor.
-/// - [PersonCardWrites.write]: ONE journaled step per card (kind
+/// - [PersonCardWrites.write]: ONE journaled write, a step per card (kind
 ///   [kPersonCardKind]), owner from the scope, taken once; its undo puts the
 ///   card back exactly as it was (or removes a created one). Without a bound
 ///   gate it writes nothing and answers `no_gate`.
@@ -185,6 +185,9 @@ class PersonCardHiveExecutor implements StoreExecutor {
         all.add(card);
       }
       await _write(scope, all);
+      // It holds the new card now: taking this step back is no change of a
+      // card read before.
+      _expected.remove(target);
     });
   }
 
@@ -239,6 +242,7 @@ class PersonCardWrite {
     required this.occurredAt,
     this.card,
     this.prior,
+    this.second,
   });
 
   /// `'guest'` or `'acct:<scope>'`; the active scope must be its.
@@ -258,6 +262,11 @@ class PersonCardWrite {
   /// For an update or a delete: the card as read when it was decided. The
   /// write is refused when the stored card is no longer exactly this one.
   final Map<String, Object?>? prior;
+
+  /// Another saved card changed by the same write (an update only), as it is
+  /// to be stored and as it was read. Both change or none, and one undo puts
+  /// both back.
+  final ({Map<String, Object?> card, Map<String, Object?> prior})? second;
 }
 
 class PersonCardWrites {
@@ -308,10 +317,23 @@ class PersonCardWrites {
     final fits = w.op == WriteOp.delete
         ? card == null && prior != null
         : card != null && card['id'] == w.cardId;
-    if (!fits || w.cardId.isEmpty) {
+    final second = w.second;
+    final secondId = second?.card['id'];
+    final pair =
+        second == null ||
+        (w.op == WriteOp.update &&
+            prior != null &&
+            secondId is String &&
+            secondId.isNotEmpty &&
+            secondId != w.cardId &&
+            second.prior['id'] == secondId);
+    if (!fits || !pair || w.cardId.isEmpty) {
       return const WriteResult(status: _rejected, error: 'card');
     }
     final target = PersonCardHiveExecutor.target(scope, w.cardId);
+    final other = second == null
+        ? null
+        : PersonCardHiveExecutor.target(scope, '$secondId');
     if (w.op != WriteOp.create) {
       final now = await ex.read(StoreKind.hive, target);
       if (now == null) {
@@ -322,19 +344,32 @@ class PersonCardWrites {
         return const WriteResult(status: _rejected, error: kPersonCardChanged);
       }
     }
+    if (second != null && other != null) {
+      final now = await ex.read(StoreKind.hive, other);
+      if (now == null) {
+        return const WriteResult(status: _rejected, error: kPersonCardGone);
+      }
+      if (jsonEncode(now) != jsonEncode(second.prior)) {
+        return const WriteResult(status: _rejected, error: kPersonCardChanged);
+      }
+      PersonCardHiveExecutor.expect(other, second.prior);
+    }
     if (prior != null) PersonCardHiveExecutor.expect(target, prior);
     try {
-      return await _commit(w, ex, target, card ?? const {});
+      return await _commit(w, ex, [
+        (target, card ?? const {}),
+        if (second != null && other != null) (other, second.card),
+      ]);
     } finally {
       if (prior != null) PersonCardHiveExecutor.release(target);
+      if (other != null) PersonCardHiveExecutor.release(other);
     }
   }
 
   Future<WriteResult> _commit(
     PersonCardWrite w,
     StoreExecutor ex,
-    String target,
-    Map<String, Object?> card,
+    List<(String, Map<String, Object?>)> cards,
   ) {
     return GateWrites.steps(
       StepsWriteRequest(
@@ -346,13 +381,14 @@ class PersonCardWrites {
         occurredAt: w.occurredAt.millisecondsSinceEpoch,
         idempotencyKey: w.idempotencyKey,
         steps: [
-          WriteStep(
-            stepNo: 0,
-            store: StoreKind.hive,
-            op: w.op,
-            target: target,
-            payload: card,
-          ),
+          for (final (i, (target, card)) in cards.indexed)
+            WriteStep(
+              stepNo: i,
+              store: StoreKind.hive,
+              op: w.op,
+              target: target,
+              payload: card,
+            ),
         ],
       ),
       ex,
