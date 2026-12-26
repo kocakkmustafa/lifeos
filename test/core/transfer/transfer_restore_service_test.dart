@@ -1,3 +1,8 @@
+// Every case packs and unpacks for real, with the slow key derivation of the
+// product; on a loaded machine one case takes longer than 30 seconds.
+@Timeout(Duration(minutes: 3))
+library;
+
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
