@@ -225,7 +225,12 @@ class PackageHealthReadPort implements HealthReadPort, SourceGate {
     if (platform == HealthPlatform.appleHealth) {
       return {for (final t in types) t: TypeAccess.granted};
     }
-    return access(types);
+    try {
+      return await access(types);
+    } on Object {
+      // The sheet was answered; the read that follows asks again.
+      return {for (final t in types) t: TypeAccess.notAsked};
+    }
   }
 
   @override

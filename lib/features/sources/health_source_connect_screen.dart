@@ -446,7 +446,8 @@ class _HealthSourceConnectScreenState extends State<HealthSourceConnectScreen> {
     final r = _read!;
     final name = healthSourceName(l10n, widget.sourceId);
     return [
-      _statusRow(name),
+      // Its "could not read" would contradict the reason below.
+      if (!r.sheetFailed) _statusRow(name),
       if (r.refused) ...[
         _text(
           context,

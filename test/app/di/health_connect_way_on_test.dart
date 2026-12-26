@@ -228,9 +228,6 @@ void main() {
       'not called and nothing is stored', (t) async {
     bindReal(account: null);
     await open(t);
-    if (key('health-connect-go').evaluate().isNotEmpty) {
-      await tap(t, 'health-connect-go');
-    }
     neverCouldNotRead();
     expect(find.text(_en.healthNeedsSignIn), findsOneWidget);
     expect(key('health-connect-go'), findsNothing);
@@ -266,6 +263,56 @@ void main() {
     expect(key('health-connect-go'), findsOneWidget);
   });
 
+  testWidgets('opened from the card inside the app\'s frame: the permission '
+      'page lies on top, and back leads here', (t) async {
+    bindReal(account: 'user-a');
+    final frame = GoRouter(
+      routes: [
+        ShellRoute(
+          builder: (_, _, child) => Scaffold(body: child),
+          routes: [
+            GoRoute(
+              path: '/',
+              builder: (c, _) => TextButton(
+                onPressed: () => Navigator.of(c).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => HealthSourceConnectScreen(
+                      connector: HealthSourceConnects.current!,
+                      sourceId: kHealthConnectSourceId,
+                    ),
+                  ),
+                ),
+                child: const Text('card'),
+              ),
+            ),
+            GoRoute(
+              path: '/settings/privacy/consent',
+              builder: (_, _) => const Text('permissions'),
+            ),
+          ],
+        ),
+      ],
+    );
+    addTearDown(frame.dispose);
+    await t.pumpWidget(
+      MaterialApp.router(
+        locale: const Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        routerConfig: frame,
+      ),
+    );
+    await settle(t);
+    await t.tap(find.text('card'));
+    await settle(t);
+    await tap(t, 'health-open-permissions');
+    expect(find.text('permissions').hitTestable(), findsOneWidget);
+    HealthReadPorts.current = consentedPort();
+    frame.pop();
+    await settle(t);
+    expect(key('health-connect-go').hitTestable(), findsOneWidget);
+  });
+
   testWidgets('permission given: the sheet is asked for, once, by the '
       'person\'s tap', (t) async {
     bindConsented();
@@ -292,6 +339,7 @@ void main() {
     sheetBreaks = true;
     await open(t);
     await tap(t, 'health-connect-go');
+    neverCouldNotRead();
     expect(find.text(_en.healthSheetFailed(_name)), findsOneWidget);
     expect(find.text(_en.healthConnectDenied), findsNothing);
     await tap(t, 'health-retry');

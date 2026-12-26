@@ -325,6 +325,16 @@ class HealthSourceConnect {
           (now ?? SourceStatus(sourceId: id, state: SourceState.notConnected))
               .withRead(chosen, back),
     );
+    // Another account since the tap: its person did not ask for the sheet.
+    if (flag.cancelled || _activeOwner() != owner) {
+      return HealthConnectRead(
+        sourceId: id,
+        batch: SourceBatch(
+          ownerRef: owner,
+          status: SourceStatus(sourceId: id, state: SourceState.cancelled),
+        ),
+      );
+    }
     Map<String, TypeAccess> access;
     try {
       access = await a.askAccess(chosen);
