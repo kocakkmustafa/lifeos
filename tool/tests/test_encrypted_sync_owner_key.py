@@ -102,7 +102,7 @@ class OwnerKey(unittest.TestCase):
                 reader.wait()
             self.assertEqual(self.shape(db), old)
 
-    def test_the_quota_draft_still_fits(self):
+    def test_the_draft_that_removes_old_deletions_still_fits(self):
         with replay.Replay(replay.server_tools()) as db:
             db.migrate()
             # The draft's own contract signs in with the older, single claim.
@@ -116,10 +116,10 @@ class OwnerKey(unittest.TestCase):
                    " insert into public.encrypted_sync_records (id, user_id, record_type, schema_version, key_version,"
                    " nonce_b64, ciphertext_b64, content_hash, device_id, updated_at, deleted_at) values"
                    f" (gen_random_uuid(), '{owner}', 'tombstone', 1, 1, '', 'x', '', '', now(), now()); commit")
-            db.file(ROOT / "supabase/migrations/DRAFT_encrypted_sync_quota_and_tombstone_purge.sql.pending")
+            db.file(ROOT / "supabase/migrations/DRAFT_encrypted_sync_tombstone_purge.sql.pending")
             self.assertEqual(db.sql("select count(*) from public.encrypted_sync_records"
                                     " where server_deleted_at is not null"), "1")
-            self.assertIn("QUOTA CONTRACT OK", db.file(ROOT / "supabase/drafts/encrypted_sync_quota_contract.sql"))
+            self.assertIn("TOMBSTONE PURGE CONTRACT OK", db.file(ROOT / "supabase/drafts/encrypted_sync_tombstone_purge_contract.sql"))
 
 
 if __name__ == "__main__":

@@ -2338,8 +2338,8 @@
   "syncBackupsConfirmBody": "Geri yükleme bu kayıtların şu anki sürümünü bu cihazda ve senkrondan sonra diğer cihazlarında ezer. Devam edilsin mi?",
   "settingsSyncBackupsRowTitle": "Senkron yedekleri",
   "settingsSyncBackupsRowSub": "Yeniden eşitlemeden önce saklanan kayıtlar",
-  "settingsSyncQuotaSnack": "Bulut alanı doldu, bu yüzden senkron durduruldu. Verilerin bu cihazda güvende. Daha sonra tekrar dene.",
-  "settingsSyncQuotaRowSub": "Bulut alanı dolu — senkron durduruldu",
+  "settingsSyncQuotaSnack": "Bulut alanı doldu. Yeni kayıtlar ve uzayan değişiklikler yalnızca bu cihazda kalıyor. Yer açmak için Arşiv Merkezi içinde kategorileri kalıcı olarak sil. Diğer cihazlarındaki değişiklikler gelmeye devam ediyor.",
+  "settingsSyncQuotaRowSub": "Bulut alanı dolu: yeni kayıtlar bu cihazda kalıyor",
   "settingsSyncPausedSub": "Senkron bizim tarafta duraklatıldı. Verilerin bu cihazda güvende",
   "settingsSyncPausedSnack": "Senkron bizim tarafta bir süreliğine duraklatıldı. Verilerin bu cihazda güvende, hiçbir şey kaybolmadı. Daha sonra kendiliğinden sürecek.",
   "syncReviewTitle": "İki cihazda değişenler",
@@ -7755,5 +7755,8 @@
   "ritualChoiceNotKept": "Bu seçim kaydedilemedi. Lütfen yeniden dene.",
   "ritualBackToToday": "Bugün'e dön",
   "ritualSettingsTitle": "Sabah ve akşam soruları",
-  "ritualSettingsSub": "Sabah ve akşam Bugün'de birkaç kısa soru. Geçmek her zaman serbest."
+  "ritualSettingsSub": "Sabah ve akşam Bugün'de birkaç kısa soru. Geçmek her zaman serbest.",
+  "settingsNoticesTitle": "Bildirimler",
+  "settingsNoticesSub": "Kurduğun hatırlatmalar saatinde gelir. LifeOS kendiliğinden haftada en çok üç kez yazar, gece yazmaz. Kapalıyken hiçbir şey gelmez.",
+  "settingsNoticesBlocked": "Telefonun LifeOS bildirimlerine izin vermiyor. Bunu telefon ayarlarından değiştirebilirsin."
 }

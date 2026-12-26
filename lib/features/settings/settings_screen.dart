@@ -4,6 +4,7 @@ import 'package:lifeos/data/assistant/assistant_permission_store.dart'
     show AssistantPermission;
 import 'package:lifeos/features/settings/domain/mcp_connect_service.dart';
 import 'package:lifeos/features/settings/language_controls.dart';
+import 'package:lifeos/features/settings/notice_controls.dart';
 import 'package:lifeos/features/settings/streak_controls.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -190,8 +191,7 @@ class SettingsScreen extends ConsumerWidget {
               _r(
                 l10n.settingsRowSyncNowTitle,
                 // Diriltme korumasında tutulan kayıt varsa satır nedenini söyler;
-                // yoksa bulut alanı doluysa (otomatik senkron duraklatılmıştır,
-                // yerel veri güvende).
+                // yoksa bulut alanı dolu olduğundan bekleyen kayıt varsa onu.
                 SyncService.heldResurrectionCount > 0
                     ? l10n.settingsSyncHeldSub
                     : SyncService.isQuotaBlocked
@@ -249,7 +249,7 @@ class SettingsScreen extends ConsumerWidget {
                                     ? l10n.syncUpdateAppSnack
                                     : l10n.settingsSyncDoneSnack,
                               ),
-                              duration: const Duration(seconds: 4),
+                              duration: Duration(seconds: quotaFull ? 10 : 4),
                             ),
                     );
                   }
@@ -435,6 +435,8 @@ class SettingsScreen extends ConsumerWidget {
               l10n.todayFocusSub,
               () => context.push('/settings/today-focus'),
             ),
+            // L2-104: one switch for every notice of the app.
+            (d) => NoticeControls(divider: d),
             (d) => StreakControls(divider: d),
             // L2-102: the morning and evening ritual on or off.
             if (ritualOn) (d) => RitualSettingsRow(divider: d),

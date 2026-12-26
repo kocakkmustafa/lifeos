@@ -6171,11 +6171,11 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get settingsSyncQuotaSnack =>
-      'Lo spazio cloud è pieno, quindi la sincronizzazione è in pausa. I tuoi dati sono al sicuro su questo dispositivo. Riprova più tardi.';
+      'Lo spazio cloud è pieno. I nuovi dati e le modifiche più lunghe restano solo su questo dispositivo. Per fare spazio, elimina definitivamente delle categorie nel Centro archivi. Le modifiche degli altri tuoi dispositivi continuano ad arrivare.';
 
   @override
   String get settingsSyncQuotaRowSub =>
-      'Cloud pieno: sincronizzazione in pausa';
+      'Cloud pieno: i nuovi dati restano su questo dispositivo';
 
   @override
   String get settingsSyncPausedSub =>
@@ -20429,4 +20429,15 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get ritualSettingsSub =>
       'Alcune domande brevi in Oggi, al mattino e alla sera. Saltarle va sempre bene.';
+
+  @override
+  String get settingsNoticesTitle => 'Notifiche';
+
+  @override
+  String get settingsNoticesSub =>
+      'I promemoria che imposti arrivano alla loro ora. Da solo, LifeOS scrive al massimo tre volte a settimana e non di notte. Disattivato: non arriva nulla.';
+
+  @override
+  String get settingsNoticesBlocked =>
+      'Il tuo telefono non consente le notifiche di LifeOS. Puoi cambiarlo nelle impostazioni del telefono.';
 }

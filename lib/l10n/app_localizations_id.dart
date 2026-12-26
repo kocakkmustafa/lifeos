@@ -6125,11 +6125,11 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get settingsSyncQuotaSnack =>
-      'Penyimpanan cloud penuh, jadi sinkronisasi dijeda. Datamu aman di perangkat ini. Coba lagi nanti.';
+      'Penyimpanan cloud penuh. Catatan baru dan perubahan yang lebih panjang hanya tersimpan di perangkat ini. Untuk memberi ruang, hapus kategori secara permanen di Pusat Arsip. Perubahan dari perangkatmu yang lain tetap masuk.';
 
   @override
   String get settingsSyncQuotaRowSub =>
-      'Penyimpanan cloud penuh — sinkronisasi dijeda';
+      'Penyimpanan cloud penuh: catatan baru tetap di perangkat ini';
 
   @override
   String get settingsSyncPausedSub =>
@@ -20310,4 +20310,15 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get ritualSettingsSub =>
       'Beberapa pertanyaan singkat di Hari ini, pagi dan malam. Melewatinya selalu boleh.';
+
+  @override
+  String get settingsNoticesTitle => 'Notifikasi';
+
+  @override
+  String get settingsNoticesSub =>
+      'Pengingat yang kamu atur datang pada waktunya. Atas inisiatif sendiri, LifeOS menulis paling banyak tiga kali seminggu dan tidak pada malam hari. Nonaktif: tidak ada yang datang.';
+
+  @override
+  String get settingsNoticesBlocked =>
+      'Ponselmu tidak mengizinkan notifikasi dari LifeOS. Kamu bisa mengubahnya di pengaturan ponsel.';
 }

@@ -6139,10 +6139,11 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get settingsSyncQuotaSnack =>
-      'O armazenamento na nuvem está cheio, por isso a sincronização foi pausada. Seus dados estão seguros neste dispositivo. Tente novamente mais tarde.';
+      'O armazenamento na nuvem está cheio. Os novos registros e as alterações mais longas ficam só neste dispositivo. Para liberar espaço, exclua categorias permanentemente na Central de arquivo. As alterações dos seus outros dispositivos continuam chegando.';
 
   @override
-  String get settingsSyncQuotaRowSub => 'Nuvem cheia — sincronização pausada';
+  String get settingsSyncQuotaRowSub =>
+      'Nuvem cheia: os novos registros ficam neste dispositivo';
 
   @override
   String get settingsSyncPausedSub =>
@@ -20355,6 +20356,17 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get ritualSettingsSub =>
       'Algumas perguntas curtas em Hoje, de manhã e à noite. Pular é sempre possível.';
+
+  @override
+  String get settingsNoticesTitle => 'Notificações';
+
+  @override
+  String get settingsNoticesSub =>
+      'Os lembretes que você define chegam na hora marcada. Por conta própria, o LifeOS escreve no máximo três vezes por semana e não à noite. Desligado: não chega nada.';
+
+  @override
+  String get settingsNoticesBlocked =>
+      'Seu celular não permite notificações do LifeOS. Você pode mudar isso nas configurações do celular.';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -26492,10 +26504,11 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get settingsSyncQuotaSnack =>
-      'O armazenamento na nuvem está cheio, por isso a sincronização foi pausada. Seus dados estão seguros neste dispositivo. Tente novamente mais tarde.';
+      'O armazenamento na nuvem está cheio. Os novos registros e as alterações mais longas ficam só neste dispositivo. Para liberar espaço, exclua categorias permanentemente na Central de arquivo. As alterações dos seus outros dispositivos continuam chegando.';
 
   @override
-  String get settingsSyncQuotaRowSub => 'Nuvem cheia — sincronização pausada';
+  String get settingsSyncQuotaRowSub =>
+      'Nuvem cheia: os novos registros ficam neste dispositivo';
 
   @override
   String get settingsSyncPausedSub =>
@@ -40708,4 +40721,15 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get ritualSettingsSub =>
       'Algumas perguntas curtas em Hoje, de manhã e à noite. Pular é sempre possível.';
+
+  @override
+  String get settingsNoticesTitle => 'Notificações';
+
+  @override
+  String get settingsNoticesSub =>
+      'Os lembretes que você define chegam na hora marcada. Por conta própria, o LifeOS escreve no máximo três vezes por semana e não à noite. Desligado: não chega nada.';
+
+  @override
+  String get settingsNoticesBlocked =>
+      'Seu celular não permite notificações do LifeOS. Você pode mudar isso nas configurações do celular.';
 }

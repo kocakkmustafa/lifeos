@@ -2343,8 +2343,8 @@
   "syncBackupsConfirmBody": "La restauration écrase la version actuelle de ces enregistrements sur cet appareil et, après synchronisation, sur tes autres appareils. Continuer ?",
   "settingsSyncBackupsRowTitle": "Sauvegardes de synchronisation",
   "settingsSyncBackupsRowSub": "Enregistrements sauvegardés avant la resynchronisation",
-  "settingsSyncQuotaSnack": "Le stockage cloud est plein, la synchronisation est donc suspendue. Tes données sont en sécurité sur cet appareil. Réessaie plus tard.",
-  "settingsSyncQuotaRowSub": "Stockage cloud plein : synchronisation suspendue",
+  "settingsSyncQuotaSnack": "Le stockage cloud est plein. Les nouveaux enregistrements et les modifications plus longues restent uniquement sur cet appareil. Pour libérer de la place, supprime définitivement des catégories dans le Centre d’archives. Les modifications de tes autres appareils continuent d'arriver.",
+  "settingsSyncQuotaRowSub": "Stockage cloud plein : les nouveaux enregistrements restent sur cet appareil",
   "settingsSyncPausedSub": "La synchronisation est en pause de notre côté. Vos données sont en sécurité sur cet appareil",
   "settingsSyncPausedSnack": "La synchronisation est en pause de notre côté pour un moment. Vos données sont en sécurité sur cet appareil et rien n'a été perdu. Elle reprendra d'elle-même plus tard.",
   "syncReviewTitle": "Modifié sur deux appareils",
@@ -7887,5 +7887,8 @@
   "ritualChoiceNotKept": "Ce choix n’a pas pu être enregistré. Veuillez réessayer.",
   "ritualBackToToday": "Retour à Aujourd’hui",
   "ritualSettingsTitle": "Questions du matin et du soir",
-  "ritualSettingsSub": "Quelques questions courtes dans Aujourd’hui, le matin et le soir. Passer est toujours possible."
+  "ritualSettingsSub": "Quelques questions courtes dans Aujourd’hui, le matin et le soir. Passer est toujours possible.",
+  "settingsNoticesTitle": "Notifications de LifeOS",
+  "settingsNoticesSub": "Les rappels que tu règles arrivent à leur heure. De lui-même, LifeOS écrit au plus trois fois par semaine et pas la nuit. Désactivé : rien n’arrive.",
+  "settingsNoticesBlocked": "Ton téléphone n’autorise pas les notifications de LifeOS. Tu peux changer cela dans les réglages du téléphone."
 }

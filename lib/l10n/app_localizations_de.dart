@@ -6151,11 +6151,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsSyncQuotaSnack =>
-      'Der Cloud-Speicher ist voll, deshalb ist die Synchronisierung pausiert. Deine Daten sind auf diesem Gerät sicher. Versuche es später erneut.';
+      'Der Cloud-Speicher ist voll. Neue Einträge und längere Änderungen bleiben nur auf diesem Gerät. Um Platz zu schaffen, lösche Kategorien im Archivzentrum dauerhaft. Änderungen von deinen anderen Geräten kommen weiterhin an.';
 
   @override
   String get settingsSyncQuotaRowSub =>
-      'Cloud-Speicher voll – Synchronisierung pausiert';
+      'Cloud-Speicher voll: neue Einträge bleiben auf diesem Gerät';
 
   @override
   String get settingsSyncPausedSub =>
@@ -20411,4 +20411,15 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get ritualSettingsSub =>
       'Morgens und abends ein paar kurze Fragen unter Heute. Überspringen ist immer in Ordnung.';
+
+  @override
+  String get settingsNoticesTitle => 'Benachrichtigungen';
+
+  @override
+  String get settingsNoticesSub =>
+      'Erinnerungen, die du einstellst, kommen zu ihrer Zeit. Von sich aus schreibt LifeOS höchstens dreimal pro Woche und nicht nachts. Aus: Es kommt nichts.';
+
+  @override
+  String get settingsNoticesBlocked =>
+      'Dein Telefon erlaubt keine Benachrichtigungen von LifeOS. Das kannst du in den Telefoneinstellungen ändern.';
 }
