@@ -13,6 +13,7 @@ import 'package:logging/logging.dart';
 
 import 'package:lifeos/core/services/routine_repository.dart';
 import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/domain/compute/widget_summary.dart';
 
 /// v2 L9.2 (Android) + L9.1 (iOS) — ana ekran widget'larının verisini besler:
@@ -243,8 +244,11 @@ class WidgetAccountSync {
       await databaseOpened;
       await rowsClaimed;
     } finally {
-      // A later change of account writes its own summary.
-      if (userId != null && userId == _lastUserId) {
+      // A later change of account writes its own summary; an erasure must not
+      // meet a database that is opened again.
+      if (userId != null &&
+          userId == _lastUserId &&
+          !BackupLifecycle.isWiping) {
         await _service().updateToday();
       }
     }

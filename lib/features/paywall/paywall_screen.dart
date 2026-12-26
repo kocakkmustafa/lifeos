@@ -12,6 +12,7 @@ import 'package:lifeos/core/services/app_refresh.dart';
 import 'package:lifeos/core/services/entitlement_sign_in_check.dart';
 import 'package:lifeos/core/services/premium_service.dart';
 import 'package:lifeos/core/services/purchase_verification.dart';
+import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/services/subscription_service.dart';
 import 'package:lifeos/features/paywall/restore_refusal_text.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
@@ -697,13 +698,22 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
     ),
   ];
 
+  /// Another step begins: the answers told before go, a late one to an earlier
+  /// Restore is not told any more.
+  void _clearAnswers() => setState(() {
+    _errorMessage = null;
+    _restoreError = null;
+    _refusal = null;
+    _restoreAsked = false;
+  });
+
   void _retryProducts() {
-    setState(() => _errorMessage = _restoreError = null);
+    _clearAnswers();
     ref.invalidate(subscriptionProductsProvider);
   }
 
   Future<void> _onContinue() async {
-    setState(() => _errorMessage = _restoreError = null);
+    _clearAnswers();
 
     // Savunma denetimi: etkin yetki varsa purchase() asla çağrılmaz.
     if (_isSubscribed()) return;
@@ -764,6 +774,9 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
   }
 
   Future<void> _restorePurchases() async {
+    // The answer belongs to the account that asked.
+    final account = ScopeService.generation;
+    bool moved() => account != ScopeService.generation;
     setState(() {
       _isPurchasing = true;
       _errorMessage = null;
@@ -773,7 +786,7 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
     });
     try {
       await ref.read(subscriptionServiceProvider).restorePurchases();
-      if (!mounted) return;
+      if (!mounted || moved()) return;
       // A refusal is the answer; "appears after verification" would contradict
       // it.
       if (_refusal != null && !_hasConfirmedPremium()) return;
@@ -784,7 +797,7 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
       // The copy describes only the restore request. Draining delivered store
       // events does not establish a verified receipt or completed entitlement.
     } catch (_) {
-      if (!mounted) return;
+      if (!mounted || moved()) return;
       final l10n = AppLocalizations.of(context)!;
       setState(
         () => _restoreError = l10n.miscPaywallRestoreFailed(l10n.genericError),

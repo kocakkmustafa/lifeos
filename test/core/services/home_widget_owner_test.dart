@@ -332,6 +332,34 @@ void main() {
       expect(store, isEmpty);
     });
 
+    test(
+      'A, then B, then A again while A still waits: only A is written',
+      () async {
+        final sync = WidgetAccountSync(() => HomeWidgetService(repo));
+        final claims = [for (var i = 0; i < 3; i++) Completer<void>()];
+        final runs = <Future<void>>[];
+        for (final (i, user) in const ['user-a', 'user-b', 'user-a'].indexed) {
+          ScopeService.setCurrentUserId(user);
+          runs.add(sync.onUserChanged(user, rowsClaimed: claims[i].future));
+          await pumpEventQueue();
+        }
+        expect(store, isEmpty);
+        calls.clear();
+        claims[1].complete(); // B's turn comes when A is back
+        await runs[1];
+        expect(calls, isEmpty);
+        claims[0].complete();
+        claims[2].complete();
+        await Future.wait(runs);
+        expect(store[HomeWidgetService.ownerKey], widgetOwnerTag('user-a'));
+        final tags = calls
+            .where((c) => c.method == 'saveWidgetData')
+            .where((c) => (c.arguments as Map)['id'] == 'owner')
+            .map((c) => (c.arguments as Map)['data']);
+        expect(tags.toSet(), {widgetOwnerTag('user-a')});
+      },
+    );
+
     test('the app never keeps the service it made at its start', () {
       final app = File('lib/app/app.dart').readAsStringSync();
       expect(app, contains('() => container.read(homeWidgetServiceProvider)'));
