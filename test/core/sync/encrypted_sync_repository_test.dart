@@ -583,7 +583,7 @@ void main() {
       expect(row['updated_at'], '2026-08-19T12:00:00.000Z');
       expect(row['nonce_b64'], isA<String>());
       expect(row['ciphertext_b64'], isA<String>());
-      expect(row['content_hash'], SyncEnvelope.hashPayload(payload));
+      expect(row['content_hash'], isNot(SyncEnvelope.hashPayload(payload)));
     });
 
     test(

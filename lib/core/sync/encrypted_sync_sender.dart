@@ -213,11 +213,14 @@ final class ResurrectionHold {
   /// Sunucuda yok ve (a) önceden tutulmuş + değişmemiş, (b) ebeveyni tutulmuş
   /// ya da (c) koruma açıkken silinmiş-sanılan kayıt geri yazılmaz. Sunucuda
   /// beliren ya da kullanıcının düzenlediği (updatedAt değişen) kayıt serbest
-  /// kalır: düzenleme bilinçli yeni veridir, kilitlenme olmaz. [waiting]: the
-  /// record is known not to be sent yet, so its absence says nothing.
-  bool holds(SyncSendRecord record, {required bool waiting}) {
+  /// kalır: düzenleme bilinçli yeni veridir, kilitlenme olmaz. [wait]: the
+  /// record is known not to be sent yet, so its absence says nothing, unless
+  /// the server had it in a form this app could not read
+  /// ([SyncSendReason.wasOnServer]).
+  bool holds(SyncSendRecord record, {required SyncSendWait? wait}) {
     final id = record.id;
-    if (remoteIds.contains(id) || plainIds.contains(id)) {
+    if (remoteIds.contains(id) ||
+        plainIds.contains(id) && !(wait?.reason.wasOnServer ?? false)) {
       held.remove(id);
       return false;
     }
@@ -234,13 +237,17 @@ final class ResurrectionHold {
       held.remove(id);
       return false;
     }
+    if (wait != null && wait.reason.wasOnServer && wait.at == record.at) {
+      held[id] = record.at;
+      return true;
+    }
     if (!guardActive ||
         !mustNotResurrect(
           remoteIds: remoteIds,
           id: id,
           updatedAtEpochMs: record.at,
           cutoffEpochMs: cutoffEpochMs,
-          hasPendingLocalChange: record.pending || waiting,
+          hasPendingLocalChange: record.pending || wait != null,
         )) {
       return false;
     }
@@ -461,7 +468,10 @@ final class EncryptedSyncSender {
       queue.done(record.id);
       return;
     }
-    if (hold.holds(record, waiting: queue.contains(record.id))) return;
+    if (hold.holds(record, wait: queue[record.id])) {
+      if (queue[record.id]?.reason.wasOnServer ?? false) queue.done(record.id);
+      return;
+    }
     await _send(record);
   }
 

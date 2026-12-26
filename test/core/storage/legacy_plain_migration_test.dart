@@ -224,6 +224,8 @@ void main() {
       await audits.put('audits', [
         {
           'id': 'x',
+          // One without a time counts as older than the limit and is cleared.
+          'detectedAt': DateTime.now().toIso8601String(),
           'localSnapshot': {'note': auditProbe},
         },
       ]);
