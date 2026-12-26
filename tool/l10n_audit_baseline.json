@@ -125,6 +125,7 @@
   "lib/shared/design/life_strings.dart": 2
  },
  "code-lang-table": {
+  "lib/core/search/search_language.dart": 2,
   "lib/features/templates/data/template_l10n.dart": 4
  },
  "code-literal": {
@@ -159,7 +160,7 @@
   "arb-same-as-en": 1403,
   "code-bilingual": 0,
   "code-lang-branch": 8,
-  "code-lang-table": 4,
+  "code-lang-table": 6,
   "code-literal": 233
  }
 }

@@ -10,7 +10,9 @@ import 'package:lifeos/core/search/meaning/meaning_index.dart';
 import 'package:lifeos/core/search/meaning/meaning_vectors.dart';
 import 'package:lifeos/core/search/search_document.dart';
 import 'package:lifeos/core/search/search_fold.dart';
+import 'package:lifeos/core/search/search_letters.dart';
 import 'package:lifeos/core/search/search_plan.dart';
+import 'package:lifeos/core/search/search_question.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/private_data_lifetime.dart';
 import 'package:lifeos/data/database/app_database.dart';
@@ -30,6 +32,7 @@ class SearchQuery {
     this.entity,
     this.ref,
     this.meaning = false,
+    this.terms = const [],
   });
 
   final String text;
@@ -57,6 +60,11 @@ class SearchQuery {
   final bool meaning;
 
   /// Filters the shared planner does not know; applied on its rows.
+  /// What a whole question asks for (`questionTerms`): when given, the
+  /// documents that hold most of it are the hits, each marked
+  /// [SearchHit.near], and [text], [mode] and [meaning] are not used.
+  final List<String> terms;
+
   bool get _filtersAfter => areas != 0 || entity != null;
 }
 
@@ -71,6 +79,7 @@ class SearchHit {
     required this.body,
     this.entities = const [],
     this.byMeaning = false,
+    this.near = false,
     this.parts = const [],
   });
 
@@ -93,9 +102,33 @@ class SearchHit {
   /// built on numbers is never made over such a hit.
   final bool byMeaning;
 
+  /// Found by most of what a question asks for, not by every word as
+  /// written; an answer built on numbers is never made over such a hit.
+  final bool near;
+
   /// What [body] is made of, for a screen ([SearchDocument.parts]).
   final List<SearchPart> parts;
+
+  /// This hit, marked [near].
+  SearchHit asNear() => SearchHit(
+    ref: ref,
+    kind: kind,
+    day: day,
+    areas: areas,
+    body: body,
+    entities: entities,
+    byMeaning: byMeaning,
+    near: true,
+    parts: parts,
+  );
 }
+
+/// The app's word for a stored value of a closed set ("water_ml" is "Water"),
+/// in the language [language] names now; null for a value without one.
+typedef SearchLabels = ({
+  String Function() language,
+  String? Function(String field, String value) word,
+});
 
 /// A record opened for an answer: what may be shown of it and its payload
 /// (null for a memory fact).
@@ -254,6 +287,7 @@ class SearchIndex implements PrivateDataResource {
     this._activeOwner,
     this._storedAreas,
     this._memory,
+    this._labels,
     MeaningEmbedder? meaning,
   }) : _open = open ?? sql.sqlite3.openInMemory,
        _meaning = meaning == null ? null : MeaningIndex(meaning) {
@@ -267,6 +301,10 @@ class SearchIndex implements PrivateDataResource {
   final String Function()? _activeOwner;
   final Future<int> Function()? _storedAreas;
   final SearchMemorySource? _memory;
+
+  /// Words of the closed sets as the screens show them: what a person reads
+  /// on a record, they can search for (L2-105). The stored ids stay too.
+  final SearchLabels? _labels;
   final MeaningIndex? _meaning;
   var _disposed = false;
 
@@ -364,11 +402,13 @@ class SearchIndex implements PrivateDataResource {
         // Read at every search, with no await after it: a fact forgotten,
         // corrected or kept since the last search changes the key.
         final memory = _memoryDocs(owner, mask);
+        final language = _labels?.language() ?? '';
         final key = [
           owner,
           mask,
           stamp,
           lifetime,
+          language,
           _memoryStamp(memory),
         ].join('\u0000');
         if (key != _key || _db == null) {
@@ -381,11 +421,19 @@ class SearchIndex implements PrivateDataResource {
           // is there now, under the key of now.
           final nowStamp = _memoryStamp(now);
           _db = _build(records, now, owner, mask);
-          _key = [owner, mask, stamp, lifetime, nowStamp].join('\u0000');
+          _key = [
+            owner,
+            mask,
+            stamp,
+            lifetime,
+            language,
+            nowStamp,
+          ].join('\u0000');
         }
         final ref = query.ref;
         if (ref != null) return _opened(_db!, ref);
         // No await from here on: nothing can drop the index in between.
+        if (query.terms.isNotEmpty) return _near(_db!, query, owner, mask);
         final words = _hits(_db!, plan, query);
         final meaning = _meaning;
         if (!query.meaning ||
@@ -457,7 +505,9 @@ class SearchIndex implements PrivateDataResource {
 
   static SearchIntent _intent(SearchQuery query, String owner, int mask) =>
       SearchIntent(
-        text: query.text,
+        text: queryLetters(
+          query.terms.isEmpty ? query.text : query.terms.join(' '),
+        ),
         mode: query.mode,
         kinds: query.kinds,
         excludeSensitive: SearchSensitive.all & ~mask,
@@ -665,6 +715,56 @@ class SearchIndex implements PrivateDataResource {
     }
   }
 
+  /// The hits of a question ([SearchQuery.terms]), the filters of [query]
+  /// kept.
+  static List<SearchHit> _near(
+    sql.Database db,
+    SearchQuery query,
+    String owner,
+    int mask,
+  ) {
+    final refs = _allowed(db, query, owner, mask);
+    final allowed = {
+      for (final r in db.select('SELECT id, ref, day FROM search_docs'))
+        if (refs.contains(r['ref'])) r['id'] as int: r['day'] as int,
+    };
+    final limit = query.limit <= 0
+        ? kSearchDefaultLimit
+        : (query.limit > kSearchMaxLimit ? kSearchMaxLimit : query.limit);
+    final docs = db.prepare(
+      'SELECT ref, kind, day, sensitive, body FROM search_docs WHERE id = ?',
+    );
+    try {
+      return [
+        for (final id in nearDocuments(db, query.terms, allowed).take(limit))
+          () {
+            final doc = docs.select([id]).single;
+            return SearchHit(
+              ref: doc['ref'] as String,
+              kind: doc['kind'] as String,
+              day: doc['day'] as int,
+              areas: doc['sensitive'] as int,
+              body: doc['body'] as String,
+              near: true,
+              parts: _partsOf(db, doc['ref'] as String),
+            );
+          }(),
+      ];
+    } finally {
+      docs.close();
+    }
+  }
+
+  /// The words of [doc] as the index holds them: its text and the words the
+  /// screens show for its stored values.
+  String _indexed(SearchDocument doc) => indexLetters(
+    [
+      doc.body,
+      if (_labels case final labels?)
+        for (final part in doc.parts) ?labels.word(part.field, part.value),
+    ].join(' '),
+  );
+
   /// Refs of the documents held now that pass the kinds, days, areas and
   /// entity of [query]: what a record close in meaning must also pass.
   static Set<String> _allowed(
@@ -751,7 +851,7 @@ class SearchIndex implements PrivateDataResource {
       // Sorting and temporary tables stay in memory, never in a file.
       db.execute(
         'PRAGMA temp_store=MEMORY; ${kSearchSchemaStatements.join('; ')}; '
-        '$_entitySchema; $_partsSchema',
+        '$_entitySchema; $_partsSchema; $kQuestionVocabularySchema',
       );
       final name = db.prepare(
         'INSERT INTO search_entities (ref, entity) VALUES (?, ?)',
@@ -779,7 +879,7 @@ class SearchIndex implements PrivateDataResource {
               doc.owner,
               doc.day,
               doc.body,
-              doc.folded,
+              _indexed(doc),
             ]),
           );
           shown.executeWith(
