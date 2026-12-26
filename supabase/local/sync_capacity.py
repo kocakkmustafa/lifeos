@@ -38,6 +38,7 @@ create schema capacity;
 create table capacity.device(n integer primary key, account uuid not null, seen bigint not null default 0);
 create table capacity.log(shape text not null, device integer not null, kind text not null, record uuid,
   outcome text not null, took_ms numeric not null, at timestamptz not null default clock_timestamp());
+create index on capacity.log(record);
 create table capacity.have(device integer, id uuid, change bigint not null, content text, primary key (device, id));
 grant usage on schema capacity to authenticated;
 grant select, update on capacity.device to authenticated;
@@ -77,7 +78,8 @@ begin
               'device-' || p_device, now());
   else
     select id, revision into target, seen from public.encrypted_sync_records
-     where record_type = 'entry' and user_id = me.account offset floor(random() * 15) limit 1;
+     where record_type = 'entry' and user_id = me.account order by id offset floor(random() * 3) limit 1;
+    perform pg_sleep(0.01); -- the way from the phone's reading to its writing
     if target is null then
       told := 'nothing';
     else
@@ -97,13 +99,14 @@ begin
     values (p_shape, p_device, p_kind, target, told, extract(epoch from clock_timestamp() - t0) * 1000);
 end $$;
 
--- One connection of the pool: it serves its share of the devices, in another order in every round.
+-- One connection of the pool: it serves its share of the devices, in another order in every round. The two devices
+-- of an account come at about the same time over two connections, so they meet on the same records.
 create procedure capacity.serve(p_shape text, p_worker integer, p_workers integer, p_devices integer, p_rounds integer)
 language plpgsql as $$
 declare d integer; dice float8;
 begin
   for r in 1..p_rounds loop
-    for d in select n from generate_series(1, p_devices) n where (n / 2 + n + r) % p_workers = p_worker order by random() loop
+    for d in select n from generate_series(1, p_devices) n where (n / 2 + n + r) % p_workers = p_worker order by md5(((n + 1) / 2) || '/' || r) loop
       dice := random() * 100;
       perform capacity.request(p_shape, d,
         case when dice < 55 then 'read' when dice < 75 then 'new' when dice < 90 then 'change' else 'delete' end);
@@ -111,6 +114,7 @@ begin
     end loop;
   end loop;
 end $$;
+grant execute on all routines in schema capacity to authenticated;
 """
 
 
@@ -214,10 +218,13 @@ def main(argv):
         with replay.Replay(tools, connections=40) as db:
             db.migrate()
             prepare(db, 1500)
+            print(f"ready after {time.monotonic() - started:.0f} s", flush=True)
             run = Run(db)
             run.shape("steady", 1000, 12, rounds)
             run.shape("spike", 1500, 24, max(1, rounds // 2))
             run.catch_up()
+            met = run.number("select count(*) from capacity.log where outcome = 'conflict'")
+            run.check(met > 0, f"two devices met on one record {met} times, and one of them was told")
             run.check(not run.problems(), f"what the devices were told is what the server holds {run.problems()}")
             # The reader must see a wrong state, or its green says nothing.
             off, on = (f"alter table public.encrypted_sync_records {w} trigger user;" for w in ("disable", "enable"))
@@ -225,7 +232,7 @@ def main(argv):
             for wrong, line in ((f"{off} update public.encrypted_sync_records set revision = revision + 1 where id = {one}; {on}",
                                  "a version was overwritten"),
                                 (f"update capacity.have set content = 'x' where id = {one}", "a device lacks"),
-                                ("update ops_private.encrypted_sync_usage set live_bytes = live_bytes + 1"
+                                ("update ops_private.encrypted_sync_usage set stored_bytes = stored_bytes + 1"
                                  " where user_id = capacity.account(1)", "the counted amount"),
                                 (f"{off} delete from public.encrypted_sync_records where id = {one}; {on}", "a stored record is")):
                 db.sql(wrong)
