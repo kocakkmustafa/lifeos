@@ -6166,6 +6166,73 @@ class AppLocalizationsDe extends AppLocalizations {
       'Die Synchronisierung ist bei uns für eine Weile pausiert. Deine Daten sind auf diesem Gerät sicher, nichts ist verloren. Sie läuft später von selbst weiter.';
 
   @override
+  String get syncReviewTitle => 'Auf zwei Geräten geändert';
+
+  @override
+  String syncReviewRowSub(int count) {
+    return 'Anzusehen: $count';
+  }
+
+  @override
+  String get syncReviewIntro =>
+      'Zwei deiner Geräte haben denselben Eintrag geändert, oder dieses Gerät konnte seine eigene Version nicht lesen. Die gültige Version steht oben. Die andere bleibt hier und wird 30 Tage, nachdem du sie gesehen hast, entfernt.';
+
+  @override
+  String get syncReviewClock =>
+      'Die Uhren der Geräte entscheiden, was später ist. Geht eine falsch, kann die falsche Version gelten.';
+
+  @override
+  String get syncReviewSeenBefore => 'Schon gesehen';
+
+  @override
+  String get syncReviewMore =>
+      'Die beiden Versionen unterscheiden sich auch in etwas, das hier nicht gezeigt wird, zum Beispiel Symbol, Farbe oder Rhythmus.';
+
+  @override
+  String get syncReviewEmpty => 'Nichts anzusehen.';
+
+  @override
+  String get syncReviewCounts => 'Diese Version gilt';
+
+  @override
+  String get syncReviewOther => 'Diese Version gilt nicht';
+
+  @override
+  String get syncReviewThisDevice => 'Dieses Gerät';
+
+  @override
+  String get syncReviewOtherDevice => 'Anderes Gerät';
+
+  @override
+  String get syncReviewDeleted => 'Gelöscht';
+
+  @override
+  String get syncReviewSeen => 'Gesehen';
+
+  @override
+  String syncReviewDropped(int count) {
+    return 'Ältere Versionen, die fehlen, weil die Liste voll war: $count';
+  }
+
+  @override
+  String syncRefusedUpdateApp(int count) {
+    return 'Mit einer neueren LifeOS-Version gespeichert: $count. Aktualisiere die App, um sie zu sehen.';
+  }
+
+  @override
+  String syncRefusedTryAgain(int count) {
+    return 'Nicht lesbar: $count. Sie bleiben auf dem Server; wir versuchen es erneut.';
+  }
+
+  @override
+  String get syncRefusedNotYours =>
+      'Einträge eines anderen Kontos wurden nicht angezeigt.';
+
+  @override
+  String get syncUpdateAppSnack =>
+      'Synchronisierung abgeschlossen. Einige Einträge brauchen eine neuere LifeOS-Version: Aktualisiere die App.';
+
+  @override
   String get settingsRowExportTitle => 'Exportieren';
 
   @override

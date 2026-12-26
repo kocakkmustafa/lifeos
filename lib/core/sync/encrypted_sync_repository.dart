@@ -64,6 +64,7 @@ class EncryptedSyncRecordMeta {
     required this.deviceId,
     required this.updatedAt,
     required this.deletedAt,
+    this.change,
   });
 
   final String id;
@@ -74,6 +75,9 @@ class EncryptedSyncRecordMeta {
   final String deviceId;
   final DateTime updatedAt;
   final DateTime? deletedAt;
+
+  /// The server's number of this change (`change_seq`), where it was read.
+  final int? change;
 }
 
 /// A successfully decrypted `encrypted_sync_records` row.
@@ -220,6 +224,7 @@ class EncryptedSyncRowCodec {
         deviceId: deviceId,
         updatedAt: updatedAt,
         deletedAt: deletedAt,
+        change: row['change_seq'] is int ? row['change_seq'] as int : null,
       ),
       payload: payload,
       refusal: refusal,
@@ -251,11 +256,18 @@ class EncryptedSyncPage {
     required this.records,
     required this.failedRowIds,
     required this.lastChange,
+    this.newerFormat = const {},
   });
 
   final List<DecryptedSyncRecord> records;
+
+  /// Rows that could not be read now; the next pull reads them again.
   final List<String> failedRowIds;
   final int lastChange;
+
+  /// L2-132: rows of a newer app, id to kind. No fault: they stay on the
+  /// server until this app is updated.
+  final Map<String, String> newerFormat;
 
   /// The newest time an author wrote on this page, at least [floor] (ms).
   int newestAuthoredAt(int floor) => records.fold(floor, (newest, r) {
@@ -403,9 +415,12 @@ class EncryptedSyncConvergentWriter {
   /// [onNewerFormat]: called when the write is skipped because the server holds
   /// the record in a format of a newer app, not because another version is
   /// later. No pull changes that, only an update of the app.
+  /// [beforeReplace]: called with the version that is about to be replaced; when
+  /// it throws, nothing is written.
   Future<EncryptedSyncWriteOutcome> write(
     EncryptedSyncCandidate candidate, {
     void Function()? onNewerFormat,
+    Future<void> Function(EncryptedSyncCandidate there)? beforeReplace,
   }) async {
     for (var attempt = 0; attempt < maxAttempts; attempt++) {
       final current = await _port.readCurrent(candidate);
@@ -429,6 +444,7 @@ class EncryptedSyncConvergentWriter {
       }
       if (comparison == 0) return EncryptedSyncWriteOutcome.unchanged;
 
+      await beforeReplace?.call(current);
       if (await _port.replaceIfUnchanged(
         observed: current,
         replacement: candidate,
@@ -463,6 +479,7 @@ class EncryptedSyncRepository {
     DateTime? deletedAt,
     SyncKeyResolver? keyResolver,
     void Function()? onNewerFormat,
+    Future<void> Function(EncryptedSyncCandidate there)? beforeReplace,
   }) async {
     checkCurrent?.call();
     final row = await EncryptedSyncRowCodec.toRow(
@@ -495,7 +512,11 @@ class EncryptedSyncRepository {
         };
     return EncryptedSyncConvergentWriter(
       _SupabaseEncryptedSyncCasPort(_client, resolver, checkCurrent),
-    ).write(candidate, onNewerFormat: onNewerFormat);
+    ).write(
+      candidate,
+      onNewerFormat: onNewerFormat,
+      beforeReplace: beforeReplace,
+    );
   }
 
   /// [pages] from the first change on, in one result.
@@ -523,7 +544,7 @@ class EncryptedSyncRepository {
   /// A row that fails to decrypt (wrong/missing key, tampered or corrupted
   /// envelope, malformed columns) is skipped and its id recorded in
   /// [EncryptedSyncPage.failedRowIds] — it does NOT abort the pull of the other
-  /// rows. Missing or non-increasing numbers instead throw
+  /// rows; one of a newer app is named in [EncryptedSyncPage.newerFormat]. Missing or non-increasing numbers instead throw
   /// [EncryptedSyncPageException], because completeness cannot be established
   /// by skipping them.
   Stream<EncryptedSyncPage> pages({
@@ -555,6 +576,7 @@ class EncryptedSyncRepository {
       if (rows.isEmpty) return;
       final records = <DecryptedSyncRecord>[];
       final failedRowIds = <String>[];
+      final newerFormat = <String, String>{};
 
       for (final raw in rows) {
         checkCurrent?.call();
@@ -588,7 +610,11 @@ class EncryptedSyncRepository {
           // A key resolver may wrap cancellation as a row error. Do not turn an
           // expired operation into a partial-success pull or continue its rows.
           checkCurrent?.call();
-          failedRowIds.add(id);
+          if (e.refusal == SyncRefusal.updateApp) {
+            newerFormat[id] = '${row['record_type']}';
+          } else {
+            failedRowIds.add(id);
+          }
           if (kDebugMode) {
             debugPrint('[EncryptedSync] skipped undecryptable row: $e');
           }
@@ -598,6 +624,7 @@ class EncryptedSyncRepository {
         records: records,
         failedRowIds: failedRowIds,
         lastChange: lastChange,
+        newerFormat: newerFormat,
       );
     }
   }
@@ -668,6 +695,17 @@ class _SupabaseEncryptedSyncCasPort implements EncryptedSyncCasPort {
     if (rows.isEmpty) return null;
 
     final row = Map<String, dynamic>.from(rows.first);
+    // Before any key is asked for: keys of an account that used this phone
+    // earlier may still be on it.
+    if (row['user_id'] != candidate.row['user_id']) {
+      throw const EncryptedSyncPageException(
+        'read before a write gave a row of another account',
+        refusal: SyncRefusal.notYours,
+      );
+    }
+    if (row['id'] != candidate.row['id']) {
+      throw const EncryptedSyncRowException('another row than asked for');
+    }
     final DecryptedSyncRecord decrypted;
     try {
       decrypted = await EncryptedSyncRowCodec.read(

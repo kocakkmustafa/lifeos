@@ -5954,6 +5954,71 @@ class AppLocalizationsJa extends AppLocalizations {
       '同期はこちら側でしばらく一時停止しています。データはこの端末に安全に保存されており、何も失われていません。後で自動的に再開します。';
 
   @override
+  String get syncReviewTitle => '2台のデバイスで変更';
+
+  @override
+  String syncReviewRowSub(int count) {
+    return '確認待ち: $count';
+  }
+
+  @override
+  String get syncReviewIntro =>
+      '2台のデバイスが同じ記録を変更したか、このデバイスが自分の版を読み取れませんでした。有効な版が先に表示されます。もう一方の版はここに残り、確認してから30日後に削除されます。';
+
+  @override
+  String get syncReviewClock =>
+      'どちらが後かはデバイスの時計で決まります。時計がずれていると、誤った版が有効になることがあります。';
+
+  @override
+  String get syncReviewSeenBefore => '確認済み';
+
+  @override
+  String get syncReviewMore => '2つの版は、アイコン、色、頻度など、ここに表示されない部分も異なります。';
+
+  @override
+  String get syncReviewEmpty => '確認するものはありません。';
+
+  @override
+  String get syncReviewCounts => 'この版が有効';
+
+  @override
+  String get syncReviewOther => 'この版は無効';
+
+  @override
+  String get syncReviewThisDevice => 'このデバイス';
+
+  @override
+  String get syncReviewOtherDevice => '別のデバイス';
+
+  @override
+  String get syncReviewDeleted => '削除済み';
+
+  @override
+  String get syncReviewSeen => '確認しました';
+
+  @override
+  String syncReviewDropped(int count) {
+    return 'リストがいっぱいで残っていない古い版: $count';
+  }
+
+  @override
+  String syncRefusedUpdateApp(int count) {
+    return '新しいバージョンのLifeOSで保存: $count。表示するにはアプリを更新してください。';
+  }
+
+  @override
+  String syncRefusedTryAgain(int count) {
+    return '読み取れませんでした: $count。サーバーに残っており、もう一度試します。';
+  }
+
+  @override
+  String get syncRefusedNotYours => '別のアカウントの記録は表示しませんでした。';
+
+  @override
+  String get syncUpdateAppSnack =>
+      '同期が完了しました。一部の記録には新しいバージョンのLifeOSが必要です。アプリを更新してください。';
+
+  @override
   String get settingsRowExportTitle => '書き出し';
 
   @override

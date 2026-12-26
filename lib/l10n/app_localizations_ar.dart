@@ -6110,6 +6110,72 @@ class AppLocalizationsAr extends AppLocalizations {
       'المزامنة متوقفة مؤقتًا من جهتنا لبعض الوقت. بياناتك آمنة على هذا الجهاز ولم يُفقد شيء. ستستأنف تلقائيًا لاحقًا.';
 
   @override
+  String get syncReviewTitle => 'تغيّر على جهازين';
+
+  @override
+  String syncReviewRowSub(int count) {
+    return 'للاطلاع: $count';
+  }
+
+  @override
+  String get syncReviewIntro =>
+      'غيّر جهازان من أجهزتك السجل نفسه، أو تعذّر على هذا الجهاز قراءة نسخته. النسخة المعتمدة تظهر أولاً. وتبقى الأخرى هنا ثم تُزال بعد 30 يومًا من اطّلاعك عليها.';
+
+  @override
+  String get syncReviewClock =>
+      'ساعات الأجهزة هي التي تحدد الأحدث. إذا كانت إحداها خاطئة فقد تُعتمد النسخة الخطأ.';
+
+  @override
+  String get syncReviewSeenBefore => 'سبق الاطلاع عليها';
+
+  @override
+  String get syncReviewMore =>
+      'تختلف النسختان أيضًا في شيء لا يظهر هنا، مثل الأيقونة أو اللون أو التكرار.';
+
+  @override
+  String get syncReviewEmpty => 'لا يوجد ما تطّلع عليه.';
+
+  @override
+  String get syncReviewCounts => 'هذه النسخة معتمدة';
+
+  @override
+  String get syncReviewOther => 'هذه النسخة غير معتمدة';
+
+  @override
+  String get syncReviewThisDevice => 'هذا الجهاز';
+
+  @override
+  String get syncReviewOtherDevice => 'جهاز آخر';
+
+  @override
+  String get syncReviewDeleted => 'محذوف';
+
+  @override
+  String get syncReviewSeen => 'اطّلعت عليه';
+
+  @override
+  String syncReviewDropped(int count) {
+    return 'نسخ أقدم لم تعد موجودة لأن القائمة امتلأت: $count';
+  }
+
+  @override
+  String syncRefusedUpdateApp(int count) {
+    return 'محفوظة بإصدار أحدث من LifeOS: $count. حدّث التطبيق لرؤيتها.';
+  }
+
+  @override
+  String syncRefusedTryAgain(int count) {
+    return 'تعذّرت قراءتها: $count. تبقى على الخادم وسنحاول مجددًا.';
+  }
+
+  @override
+  String get syncRefusedNotYours => 'لم تُعرض سجلات تخص حسابًا آخر.';
+
+  @override
+  String get syncUpdateAppSnack =>
+      'اكتملت المزامنة. تحتاج بعض السجلات إلى إصدار أحدث من LifeOS: حدّث التطبيق.';
+
+  @override
   String get settingsRowExportTitle => 'تصدير';
 
   @override
