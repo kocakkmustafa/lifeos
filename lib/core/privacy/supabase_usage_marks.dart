@@ -26,16 +26,24 @@ class SupabaseUsageMarks implements UsageMarkPort {
         !StartNetworkGate.isOpen) {
       throw StateError('no_session');
     }
-    final answer = await c
-        .rpc<Object?>(
-          'usage_mark',
-          params: {
-            'p_account': account,
-            'p_event': mark.wire,
-            'p_cohort_week': UsageCounting.wireDay(week),
-          },
-        )
-        .timeout(const Duration(seconds: 15));
+    final Object? answer;
+    try {
+      answer = await c
+          .rpc<Object?>(
+            'usage_mark',
+            params: {
+              'p_account': account,
+              'p_event': mark.wire,
+              'p_cohort_week': UsageCounting.wireDay(week),
+            },
+          )
+          .timeout(const Duration(seconds: 15));
+    } on PostgrestException catch (e) {
+      // The server will never take this mark. Every other error (session,
+      // account, network) is tried again at the next opening.
+      if (e.message == 'invalid_mark') return UsageAnswer.refused;
+      rethrow;
+    }
     return switch (answer) {
       'counted' => UsageAnswer.counted,
       'consent_required' => UsageAnswer.consentRequired,

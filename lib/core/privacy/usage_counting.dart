@@ -13,7 +13,7 @@
 /// counting on this phone for good, and the server removes what it holds.
 /// A phone that was in use before this code (the start screens were done)
 /// never counts: its first entry is long past. After day 50 the state shrinks
-/// to "closed".
+/// to "closed". An erasure of the private data removes the preference too.
 library;
 
 import 'dart:async';
@@ -23,6 +23,7 @@ import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/domain/consent/consent.dart';
 
 /// One mark, with the day after the first entry from which it counts and the
@@ -163,12 +164,14 @@ abstract final class UsageCounting {
   }
 
   /// The app is open [now]: a return mark whose window holds today is
-  /// reached; after [kUsageCloseAfterDays] the state closes.
+  /// reached; after [kUsageCloseAfterDays] the state closes. A clock set back
+  /// before the first entry changes nothing: the day is not known.
   static UsageState opened(UsageState s, DateTime now) {
     final first = s.firstDay;
     if (s.silent || first == null) return s;
     final d = daysAfter(first, now);
-    if (d > kUsageCloseAfterDays || d < 0) return s.close();
+    if (d < 0) return s;
+    if (d > kUsageCloseAfterDays) return s.close();
     final reached = {
       ...s.reached,
       for (final m in UsageMark.values)
@@ -242,6 +245,7 @@ abstract final class UsageStateStore {
   }
 
   static Future<void> write(UsageState s) async {
+    if (BackupLifecycle.isWiping) throw StateError('erasing');
     await (await prefs()).setString(key, jsonEncode(s.toJson()));
   }
 }
@@ -313,10 +317,17 @@ class UsageCountingRunner {
 
   Future<void> _send(UsageState start) async {
     var s = start;
-    final who = account();
     final first = s.firstDay;
-    if (who == null || first == null) return;
-    for (final m in UsageCounting.due(s, consent(), who)) {
+    if (first == null) return;
+    // Consent, account and clock are asked again before every mark: a
+    // withdrawal while one is under way stops the next.
+    while (true) {
+      final who = account();
+      final d = UsageCounting.daysAfter(first, _clock());
+      if (who == null || d < 0 || d > kUsageCloseAfterDays) return;
+      final due = UsageCounting.due(s, consent(), who);
+      if (due.isEmpty) return;
+      final m = due.first;
       final UsageAnswer answer;
       try {
         answer = await port.send(who, m, UsageCounting.cohortWeek(first));
@@ -324,6 +335,8 @@ class UsageCountingRunner {
         return; // offline or slow: the next opening tries again
       }
       if (answer == UsageAnswer.consentRequired) return;
+      // Erased while the mark was under way: nothing is written back.
+      if (await UsageStateStore.read() == null) return;
       // Refused for good (a mark the server will not take): not counted,
       // never sent again.
       s = s.copyWith(

@@ -17,8 +17,11 @@
 -- transaction, and the phone sends nothing more. The account removed: its marks go with it.
 -- Marks are kept 90 days from their arrival (server_record_periods, the hourly job).
 --
--- The report (usage_first_month) gives counts per week, never a rate, and leaves out
--- every number under 10. Nobody but the owner of the database may run it.
+-- The arrival is kept as a day, without a time of day.
+--
+-- The report (usage_first_month) gives counts per week, never a rate, only for a week that
+-- is final, and leaves out every number that describes fewer than 10 people. Nobody but the
+-- owner of the database may run it.
 
 -- 1. The fifth purpose.
 alter table ai_gateway_private.consent_decisions
@@ -47,7 +50,9 @@ create table ai_gateway_private.usage_marks (
   user_id uuid not null references auth.users(id) on delete cascade,
   event text not null check (event in ('first_entry', 'day_1', 'day_7', 'day_30')),
   cohort_week date not null check (extract(isodow from cohort_week) = 1),
-  recorded_at timestamptz not null default now(),
+  -- The day of arrival (UTC), no time of day.
+  recorded_at timestamptz not null default pg_catalog.date_trunc('day', pg_catalog.now(), 'UTC')
+    check (recorded_at = pg_catalog.date_trunc('day', recorded_at, 'UTC')),
   primary key (user_id, event)
 );
 create index usage_marks_recorded_at on ai_gateway_private.usage_marks(recorded_at);
@@ -56,12 +61,29 @@ revoke all on ai_gateway_private.usage_marks from public, anon, authenticated, s
 
 -- 3. The phone sends one mark. Answers 'counted' (also when it was there already),
 --    'consent_required', 'no_first_entry' or 'too_early'; nothing is stored then.
+--    The days are judged by usage_mark_fits, apart from the clock:
+--    the week of a first entry lies in the last ten weeks, and a phone a day ahead of us
+--    (its time zone) is still in it.
+create function ai_gateway_private.usage_mark_fits(p_event text, p_cohort_week date, p_today date)
+returns text language sql immutable set search_path = '' as $$
+  select case
+    when d.after_days is null or p_cohort_week is null
+      or extract(isodow from p_cohort_week) <> 1
+      or p_cohort_week > p_today + 1 or p_cohort_week < p_today - 70 then 'invalid_mark'
+    -- The earliest first entry of the week is its Monday.
+    when d.after_days > 0 and p_today < p_cohort_week + d.after_days - 1 then 'too_early'
+    else 'fits' end
+  from (select case p_event when 'first_entry' then 0 when 'day_1' then 1
+                            when 'day_7' then 7 when 'day_30' then 30 end as after_days) d;
+$$;
+revoke all on function ai_gateway_private.usage_mark_fits(text, date, date)
+  from public, anon, authenticated, service_role;
+
 create function public.usage_mark(p_account uuid, p_event text, p_cohort_week date)
 returns text language plpgsql security definer set search_path = '' as $$
 declare
   uid uuid := auth.uid();
-  today date := (pg_catalog.now() at time zone 'UTC')::date;
-  after_days integer;
+  fits text;
 begin
   if uid is null or not exists (
     select 1 from auth.users u where u.id = uid and u.is_anonymous = false
@@ -71,13 +93,8 @@ begin
   if p_account is distinct from uid then
     raise exception 'wrong_account' using errcode = '42501';
   end if;
-  after_days := case p_event when 'first_entry' then 0 when 'day_1' then 1
-                             when 'day_7' then 7 when 'day_30' then 30 end;
-  -- The week of a first entry lies in the last ten weeks; a phone a day ahead of us is
-  -- still in it.
-  if after_days is null or p_cohort_week is null
-     or extract(isodow from p_cohort_week) <> 1
-     or p_cohort_week > today + 1 or p_cohort_week < today - 70 then
+  fits := ai_gateway_private.usage_mark_fits(p_event, p_cohort_week, (pg_catalog.now() at time zone 'UTC')::date);
+  if fits = 'invalid_mark' then
     raise exception 'invalid_mark' using errcode = '22023';
   end if;
   -- A withdrawal of the same account waits for this, or this sees it.
@@ -85,14 +102,13 @@ begin
   if not ai_gateway_private.consent_active(uid, 'usage_count') then
     return 'consent_required';
   end if;
-  if after_days > 0 then
+  if p_event <> 'first_entry' then
     if not exists (select 1 from ai_gateway_private.usage_marks m
                     where m.user_id = uid and m.event = 'first_entry'
                       and m.cohort_week = p_cohort_week) then
       return 'no_first_entry';
     end if;
-    -- The earliest first entry of the week is its Monday.
-    if today < p_cohort_week + after_days - 1 then
+    if fits = 'too_early' then
       return 'too_early';
     end if;
   end if;
@@ -124,14 +140,18 @@ create trigger usage_marks_follow_consent
 
 -- 5. The report, for the owner of the database only. p_today is the day it is read for.
 --    Lines:
---      'agreed'  people: accounts whose consent is on today
---      'cohort'  one line per week of first entries: people (first_entry), day_1, day_7,
---                day_30
---    A number under 10 is left out (null) and the note says so. A number the week cannot
---    have yet (its last first entry, plus the days of the mark, plus seven days for a phone
---    that sends late) is null with the note 'not yet'. Who was asked is not counted: a
---    refusal is never sent; the store's figure of new installs is read beside it, never
---    mixed into it.
+--      'agreed'  people: accounts whose consent is on today. Among them are phones that never
+--                count (in use before, or closed), so it is no denominator of a week.
+--      'cohort'  one line per week of first entries: people (first_entry: the denominator),
+--                day_1, day_7, day_30
+--    A week is final 57 days after its Monday: its last first entry (6), the last day a phone
+--    still sends (50), a day of time zone (1). Before that it shows nothing ('week still
+--    open'), so two readings cannot be compared to find one person. From day 90 on its first
+--    marks reach their period and go: 'over', no number. Write a week down in between.
+--    A number is left out (null) when it describes fewer than 10 people, and also when fewer
+--    than 10 of the week are NOT in it: the difference would tell as much. The note names
+--    both alike as 'small group'. Who was asked is not counted: a refusal is never sent; the
+--    store's figure of new installs is read beside it, never mixed into it.
 create function ai_gateway_private.usage_first_month(
   p_today date default (pg_catalog.now() at time zone 'UTC')::date)
 returns table(line text, cohort_week date, people bigint, day_1 bigint, day_7 bigint,
@@ -149,35 +169,31 @@ language sql stable set search_path = '' as $$
            count(*) filter (where m.event = 'day_7') as d7,
            count(*) filter (where m.event = 'day_30') as d30
       from ai_gateway_private.usage_marks m group by m.cohort_week),
-  shown as (
-    select w.cohort_week, w.people,
-           case when p_today < w.cohort_week + 6 + 7 then null
-                when w.people < 10 then null else w.people end as people_shown,
-           case when p_today < w.cohort_week + 6 + 1 + 6 + 7 then 'not yet'
-                when w.d1 < 10 then 'under 10' end as d1_note,
-           case when p_today < w.cohort_week + 6 + 13 + 7 then 'not yet'
-                when w.d7 < 10 then 'under 10' end as d7_note,
-           case when p_today < w.cohort_week + 6 + 36 + 7 then 'not yet'
-                when w.d30 < 10 then 'under 10' end as d30_note,
-           w.d1, w.d7, w.d30
+  judged as (
+    select w.*,
+           case when p_today < w.cohort_week + 57 then 'week still open'
+                when p_today >= w.cohort_week + 90 then 'over'
+                when w.people < 10 then 'small group' end as closed,
+           w.d1 >= 10 and w.people - w.d1 >= 10 as show_1,
+           w.d7 >= 10 and w.people - w.d7 >= 10 as show_7,
+           w.d30 >= 10 and w.people - w.d30 >= 10 as show_30
       from weeks w)
   select 'agreed'::text, null::date, case when a.n < 10 then null else a.n end,
          null::bigint, null::bigint, null::bigint,
-         case when a.n < 10 then 'under 10; asked is not counted'
-              else 'asked is not counted' end
+         case when a.n < 10 then 'small group; ' else '' end
+           || 'asked is not counted; includes phones that never count'
     from agreed a
   union all
-  select 'cohort', s.cohort_week,
-         s.people_shown,
-         case when s.people < 10 or s.d1_note is not null then null else s.d1 end,
-         case when s.people < 10 or s.d7_note is not null then null else s.d7 end,
-         case when s.people < 10 or s.d30_note is not null then null else s.d30 end,
-         case when p_today < s.cohort_week + 6 + 7 then 'week still open'
-              when s.people < 10 then 'under 10'
-              else pg_catalog.concat_ws('; ',
-                     'day 1 ' || s.d1_note, 'day 7 ' || s.d7_note, 'day 30 ' || s.d30_note)
-         end
-    from shown s
+  select 'cohort', j.cohort_week,
+         case when j.closed is null then j.people end,
+         case when j.closed is null and j.show_1 then j.d1 end,
+         case when j.closed is null and j.show_7 then j.d7 end,
+         case when j.closed is null and j.show_30 then j.d30 end,
+         coalesce(j.closed, pg_catalog.concat_ws('; ',
+           case when not j.show_1 then 'day 1 small group' end,
+           case when not j.show_7 then 'day 7 small group' end,
+           case when not j.show_30 then 'day 30 small group' end))
+    from judged j
   order by 1, 2;
 $$;
 revoke all on function ai_gateway_private.usage_first_month(date)

@@ -2,8 +2,8 @@
 """L2-220a: the marks of the first month (20261224900000) on a throwaway PostgreSQL.
 
 supabase/tests/usage_counts_contract.sql holds the rules: a mark only with the account's own current
-consent, gone at once with a withdrawal, with the account and after 90 days; no number under 10 in the
-report. Here the way back and forward again, and each protection of the migration taken out once: the
+consent, gone at once with a withdrawal, with the account and after 90 days; no number about fewer than
+10 people in the report. Here the way back and forward again, and each protection of the migration taken out once: the
 contract must fail then.
 """
 import importlib.util
@@ -38,10 +38,19 @@ MUTATIONS = [
     # a return only after a first entry of the same week
     ("    if not exists (select 1 from ai_gateway_private.usage_marks m",
      "    if false and not exists (select 1 from ai_gateway_private.usage_marks m"),
-    # never before its day
-    ("    if today < p_cohort_week + after_days - 1 then", "    if false then"),
-    # the week of a first entry is a Monday of the last ten weeks
-    ("     or p_cohort_week > today + 1 or p_cohort_week < today - 70 then", "     then"),
+    # never before its day, by the server's day less one
+    ("    if fits = 'too_early' then", "    if false then"),
+    ("p_today < p_cohort_week + d.after_days - 1 then", "p_today < p_cohort_week + d.after_days then"),
+    ("p_today < p_cohort_week + d.after_days - 1 then", "p_today < p_cohort_week + d.after_days - 2 then"),
+    # the week of a first entry is a Monday of the last ten weeks, a day ahead of us at most
+    ("  if fits = 'invalid_mark' then", "  if false then"),
+    ("p_cohort_week > p_today + 1 or", "p_cohort_week > p_today or"),
+    ("p_cohort_week > p_today + 1 or", "p_cohort_week > p_today + 2 or"),
+    ("p_cohort_week < p_today - 70 then", "p_cohort_week < p_today - 69 then"),
+    ("p_cohort_week < p_today - 70 then", "p_cohort_week < p_today - 77 then"),
+    # the arrival without a time of day
+    ("default pg_catalog.date_trunc('day', pg_catalog.now(), 'UTC')\n"
+     "    check (recorded_at = pg_catalog.date_trunc('day', recorded_at, 'UTC')),", "default pg_catalog.now(),"),
     # the account removed, its marks go
     ("references auth.users(id) on delete cascade,", "references auth.users(id),"),
     # 90 days
@@ -49,13 +58,13 @@ MUTATIONS = [
     # the job removes them
     ("  delete from ai_gateway_private.usage_marks d using due\n   where d.user_id = due.user_id and d.event = due.event;",
      "  delete from ai_gateway_private.usage_marks d using due\n   where false and d.user_id = due.user_id;"),
-    # no number under 10 in the report
-    ("                when w.people < 10 then null else w.people end as people_shown,",
-     "                else w.people end as people_shown,"),
-    ("                when w.d7 < 10 then 'under 10' end as d7_note,", "                end as d7_note,"),
-    # a week still open shows nothing
-    ("           case when p_today < w.cohort_week + 6 + 36 + 7 then 'not yet'",
-     "           case when p_today < w.cohort_week then 'not yet'"),
+    # no number about fewer than 10 people: a week, those who came back, those who did not
+    ("                when w.people < 10 then 'small group' end as closed,", "                end as closed,"),
+    ("           w.d7 >= 10 and w.people - w.d7 >= 10 as show_7,", "           w.people - w.d7 >= 10 as show_7,"),
+    ("           w.d30 >= 10 and w.people - w.d30 >= 10 as show_30", "           w.d30 >= 10 as show_30"),
+    # only a final week, and none whose first marks are gone
+    ("p_today < w.cohort_week + 57 then", "p_today < w.cohort_week + 56 then"),
+    ("                when p_today >= w.cohort_week + 90 then 'over'\n", ""),
 ]
 
 

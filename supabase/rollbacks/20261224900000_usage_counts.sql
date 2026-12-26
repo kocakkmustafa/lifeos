@@ -6,6 +6,7 @@ drop trigger usage_marks_follow_consent on ai_gateway_private.consent_decisions;
 drop function ai_gateway_private.usage_marks_follow_consent();
 drop function ai_gateway_private.usage_first_month(date);
 drop function public.usage_mark(uuid, text, date);
+drop function ai_gateway_private.usage_mark_fits(text, date, date);
 
 -- The bodies of 20261224500000 and 20261224300000: the job forgets the kind before its
 -- table goes.

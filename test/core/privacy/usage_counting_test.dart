@@ -3,6 +3,8 @@
 // before never counts; only four marks, each once, with the week only.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/core/privacy/usage_counting.dart';
+import 'package:lifeos/core/storage/backup_lifecycle.dart';
+import 'package:lifeos/core/storage/private_preferences_erasure.dart';
 import 'package:lifeos/domain/consent/consent.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -24,6 +26,7 @@ class _Port implements UsageMarkPort {
   final sent = <(String, String, String)>[];
   UsageAnswer Function(UsageMark m) answer = (_) => UsageAnswer.counted;
   bool fail = false;
+  Future<void> Function()? during;
 
   @override
   Future<UsageAnswer> send(
@@ -33,6 +36,7 @@ class _Port implements UsageMarkPort {
   ) async {
     if (fail) throw StateError('offline');
     sent.add((account, mark.wire, UsageCounting.wireDay(week)));
+    await during?.call();
     return answer(mark);
   }
 }
@@ -80,10 +84,10 @@ void main() {
       expect(late.closed, isTrue);
       expect(late.firstDay, isNull);
       expect(late.reached, isEmpty);
-      // A clock set back before the first entry closes too.
+      // A clock set back before the first entry changes nothing.
       expect(
-        UsageCounting.opened(s, first.subtract(const Duration(days: 2))).closed,
-        isTrue,
+        UsageCounting.opened(s, first.subtract(const Duration(days: 2))),
+        same(s),
       );
     });
 
@@ -269,6 +273,82 @@ void main() {
       await r.opened();
       await r.consentChanged();
       expect(port.sent, [(_a, 'first_entry', '2027-01-11')]);
+    });
+
+    test('a withdrawal while a mark is under way stops the next', () async {
+      final r = runner();
+      await r.confirmedEntry();
+      now = first.add(const Duration(days: 1));
+      await r.opened();
+      expect(port.sent, isEmpty);
+      consent = ConsentSnapshot([_decision(true, _a)]);
+      port.during = () async => consent = ConsentSnapshot([
+        _decision(true, _a),
+        _decision(false, _a),
+      ]);
+      await r.consentChanged();
+      expect(port.sent, [(_a, 'first_entry', '2027-01-11')]);
+    });
+
+    test('another account while a mark is under way gets none', () async {
+      final r = runner();
+      await r.confirmedEntry();
+      now = first.add(const Duration(days: 1));
+      await r.opened();
+      consent = ConsentSnapshot([_decision(true, _a), _decision(true, _b)]);
+      port.during = () async => account = _b;
+      await r.consentChanged();
+      expect(port.sent, [(_a, 'first_entry', '2027-01-11')]);
+    });
+
+    test('a clock set back sends nothing and closes nothing', () async {
+      consent = ConsentSnapshot([_decision(true, _a)]);
+      final r = runner();
+      port.fail = true;
+      await r.confirmedEntry();
+      port.fail = false;
+      now = first.subtract(const Duration(days: 9));
+      await r.opened();
+      await r.consentChanged();
+      expect(port.sent, isEmpty);
+      now = first.add(const Duration(days: 1));
+      await r.opened();
+      expect(port.sent.map((s) => s.$2), ['first_entry', 'day_1']);
+    });
+
+    test('a consent given after the month sends nothing', () async {
+      final r = runner();
+      await r.confirmedEntry();
+      now = first.add(const Duration(days: 51));
+      consent = ConsentSnapshot([_decision(true, _a)]);
+      await r.consentChanged();
+      expect(port.sent, isEmpty);
+    });
+
+    test('erased while a mark is under way: nothing is written back', () async {
+      consent = ConsentSnapshot([_decision(true, _a)]);
+      final r = runner();
+      port.during = () async =>
+          (await SharedPreferences.getInstance()).remove(UsageStateStore.key);
+      await r.confirmedEntry();
+      expect(port.sent, hasLength(1));
+      expect(await UsageStateStore.read(), isNull);
+    });
+
+    test('while the private data is erased nothing is stored', () async {
+      final r = runner();
+      await BackupLifecycle.wipe(r.confirmedEntry);
+      expect(await UsageStateStore.read(), isNull);
+      await r.confirmedEntry();
+      expect(await UsageStateStore.read(), isNotNull);
+    });
+
+    test('an erasure of the private data takes the days with it', () async {
+      final r = runner();
+      await r.confirmedEntry();
+      expect((await UsageStateStore.read())!.firstDay, isNotNull);
+      await BackupLifecycle.wipe(PrivatePreferencesErasure.wipe);
+      expect(await UsageStateStore.read(), isNull);
     });
 
     test('signed out: nothing is sent', () async {

@@ -1,6 +1,6 @@
 -- L2-220a usage counts contract: a mark of the first month is kept only with the
 -- account's own current consent, goes at once when it is taken back, with the
--- account and after 90 days; the report shows no number under 10. Synthetic rows
+-- account and after 90 days; the report shows no number about fewer than 10. Synthetic rows
 -- on a disposable LOCAL database only; everything ends in ROLLBACK.
 \set ON_ERROR_STOP on
 begin;
@@ -51,6 +51,7 @@ begin
   foreach r in array array['anon', 'authenticated', 'service_role'] loop
     assert not has_table_privilege(r, 'ai_gateway_private.usage_marks', 'select,insert,update,delete'), '(a) table: ' || r;
     assert not has_function_privilege(r, 'ai_gateway_private.usage_first_month(date)', 'EXECUTE'), '(a) report: ' || r;
+    assert not has_function_privilege(r, 'ai_gateway_private.usage_mark_fits(text,date,date)', 'EXECUTE'), '(a) days: ' || r;
     assert not has_function_privilege(r, 'ai_gateway_private.usage_marks_follow_consent()', 'EXECUTE'), '(a) trigger: ' || r;
   end loop;
   -- Only the four marks, nothing besides the account, the week and the arrival.
@@ -107,6 +108,26 @@ do $$ begin
   assert (select count(*) from ai_gateway_private.usage_marks
            where user_id = 'a2200000-0000-4000-8000-000000000001' and cohort_week = pg_temp.monday(1)) = 2,
     '(c) the week of the first entry';
+  assert (select bool_and(recorded_at = date_trunc('day', now(), 'UTC')) from ai_gateway_private.usage_marks),
+    '(c) the arrival has a time of day';
+end $$;
+-- The days, on fixed dates (2027-01-11 is a Monday): a phone a day ahead of us or behind us
+-- is taken, one day more is not.
+do $$
+declare
+  c record;
+  week constant date := '2027-01-11';
+begin
+  for c in select * from (values
+    ('first_entry', week - 1, 'fits'), ('first_entry', week - 2, 'invalid_mark'),
+    ('first_entry', week - 8, 'invalid_mark'), ('first_entry', week + 70, 'fits'),
+    ('first_entry', week + 71, 'invalid_mark'), ('day_1', week, 'fits'), ('day_1', week - 1, 'too_early'),
+    ('day_7', week + 6, 'fits'), ('day_7', week + 5, 'too_early'),
+    ('day_30', week + 29, 'fits'), ('day_30', week + 28, 'too_early')) v(event, today, expected)
+  loop
+    assert ai_gateway_private.usage_mark_fits(c.event, week, c.today) = c.expected,
+      '(c) days: ' || c.event || ' on ' || c.today;
+  end loop;
 end $$;
 
 -- (d) Taken back: the marks go in the same call, and nothing is kept afterwards. A grant of
@@ -146,8 +167,8 @@ end $$;
 insert into auth.users(id, email, created_at, is_anonymous) values
   ('a2200000-0000-4000-8000-000000000004', 'count-d@example.test', now(), false);
 insert into ai_gateway_private.usage_marks(user_id, event, cohort_week, recorded_at) values
-  ('a2200000-0000-4000-8000-000000000004', 'first_entry', pg_temp.monday(14), now() - interval '90 days' + interval '1 day'),
-  ('a2200000-0000-4000-8000-000000000004', 'day_1', pg_temp.monday(14), now() - interval '90 days' - interval '1 minute');
+  ('a2200000-0000-4000-8000-000000000004', 'first_entry', pg_temp.monday(14), date_trunc('day', now(), 'UTC') - interval '89 days'),
+  ('a2200000-0000-4000-8000-000000000004', 'day_1', pg_temp.monday(14), date_trunc('day', now(), 'UTC') - interval '91 days');
 do $$
 declare got jsonb;
 begin
@@ -162,47 +183,51 @@ begin
 end $$;
 delete from ai_gateway_private.usage_marks;
 
--- (g) The report on invented data: three weeks.
---   eight weeks back: 12 people, day 1 11, day 7 9 (under 10), day 30 10
---   nine weeks back:  3 people (under 10: nothing of it is shown)
+-- (g) The report on invented data (people in the week, then day 1 / 7 / 30):
+--   nine weeks back:  30, then 20 / 9 (too few came) / 21 (too few did not)
+--   ten weeks back:   9 people, one under the limit: nothing of it is shown
 --   this week:        12 people, still open
---   agreed: 27 accounts with consent on, 1 that took it back
+--   agreed: 51 accounts with consent on, 1 that took it back
 insert into auth.users(id, email, created_at, is_anonymous)
 select ('a2200000-0000-4000-8001-' || lpad(n::text, 12, '0'))::uuid, null, now(), false
-  from generate_series(1, 28) n;
+  from generate_series(1, 52) n;
 insert into ai_gateway_private.consent_decisions(user_id, purpose, granted, text_version, scope_version, decided_at)
 select ('a2200000-0000-4000-8001-' || lpad(n::text, 12, '0'))::uuid, 'usage_count', true, 'usage-v1', 1,
-       now() - interval '70 days'
-  from generate_series(1, 28) n;
+       now() - interval '80 days'
+  from generate_series(1, 52) n;
 insert into ai_gateway_private.consent_decisions(user_id, purpose, granted, text_version, scope_version, decided_at)
-values ('a2200000-0000-4000-8001-000000000028', 'usage_count', false, 'usage-v1', 1, now() - interval '1 day');
+values ('a2200000-0000-4000-8001-000000000052', 'usage_count', false, 'usage-v1', 1, now() - interval '1 day');
 insert into ai_gateway_private.usage_marks(user_id, event, cohort_week)
-select ('a2200000-0000-4000-8001-' || lpad(n::text, 12, '0'))::uuid, e.event, pg_temp.monday(8)
-  from generate_series(1, 12) n
-  cross join (values ('first_entry', 12), ('day_1', 11), ('day_7', 9), ('day_30', 10)) e(event, upto)
+select ('a2200000-0000-4000-8001-' || lpad(n::text, 12, '0'))::uuid, e.event, pg_temp.monday(9)
+  from generate_series(1, 30) n
+  cross join (values ('first_entry', 30), ('day_1', 20), ('day_7', 9), ('day_30', 21)) e(event, upto)
  where n <= e.upto;
 insert into ai_gateway_private.usage_marks(user_id, event, cohort_week)
-select ('a2200000-0000-4000-8001-' || lpad(n::text, 12, '0'))::uuid, 'first_entry', pg_temp.monday(9)
-  from generate_series(13, 15) n;
+select ('a2200000-0000-4000-8001-' || lpad(n::text, 12, '0'))::uuid, 'first_entry', pg_temp.monday(10)
+  from generate_series(31, 39) n;
 insert into ai_gateway_private.usage_marks(user_id, event, cohort_week)
 select ('a2200000-0000-4000-8001-' || lpad(n::text, 12, '0'))::uuid, 'first_entry', pg_temp.monday()
-  from generate_series(16, 27) n;
+  from generate_series(40, 51) n;
 do $$
-declare got text;
+declare
+  got text;
+  whole constant text := '30|20|day 7 small group; day 30 small group';
 begin
   select string_agg(concat_ws('|', r.line, (r.cohort_week - pg_temp.monday()) / 7, r.people, r.day_1, r.day_7,
                               r.day_30, r.note), E'\n' order by r.line, r.cohort_week)
     into got from ai_gateway_private.usage_first_month() r;
   assert got = concat_ws(E'\n',
-    'agreed|27|asked is not counted',
-    'cohort|-9|under 10',
-    'cohort|-8|12|11|10|day 7 under 10',
+    'agreed|51|asked is not counted; includes phones that never count',
+    'cohort|-10|small group',
+    'cohort|-9|' || whole,
     'cohort|0|week still open'), E'(g) report:\n' || got;
-  -- Read on the day the week of eight weeks back could just show its day 7, not yet its day 30.
-  select string_agg(concat_ws('|', r.people, r.day_1, r.day_7, r.day_30, r.note), E'\n')
-    into got from ai_gateway_private.usage_first_month(pg_temp.monday(8) + 6 + 13 + 7) r
-   where r.cohort_week = pg_temp.monday(8);
-  assert got = '12|11|day 7 under 10; day 30 not yet', '(g) on its day: ' || got;
+  -- Final from day 57 after its Monday, over from day 90; not a day before or after.
+  select string_agg(concat_ws('|', d.day, r.people, r.day_1, r.day_7, r.day_30, r.note), E'\n' order by d.day)
+    into got from (values (56), (57), (89), (90)) d(day)
+    cross join lateral ai_gateway_private.usage_first_month(pg_temp.monday(9) + d.day) r
+   where r.cohort_week = pg_temp.monday(9);
+  assert got = concat_ws(E'\n', '56|week still open', '57|' || whole, '89|' || whole, '90|over'),
+    E'(g) days:\n' || got;
 end $$;
 
 rollback;

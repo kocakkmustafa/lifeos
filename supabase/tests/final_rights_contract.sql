@@ -65,6 +65,7 @@ function ai_gateway_private.trial_keys(uuid) owner-rights
 function ai_gateway_private.trial_owner(uuid) owner-rights
 function ai_gateway_private.trial_used_before(uuid,timestamp with time zone) owner-rights service_role
 function ai_gateway_private.usage_first_month(date) caller-rights
+function ai_gateway_private.usage_mark_fits(text,date,date) caller-rights
 function ai_gateway_private.usage_marks_follow_consent() owner-rights
 function mcp_private.copy_is_valid(text[],text,text) caller-rights
 function mcp_private.end_ended_copies() caller-rights
