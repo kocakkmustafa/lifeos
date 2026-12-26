@@ -10,6 +10,7 @@ import 'package:lifeos/domain/migration/legacy_value_converters.dart'
     show currencyMinorUnitExponent;
 import 'package:lifeos/domain/registry/kind_registry.dart';
 import 'package:lifeos/features/search/records/health_sum_card.dart';
+import 'package:lifeos/features/search/records/ready_views.dart';
 import 'package:lifeos/features/search/records/record_search_providers.dart';
 import 'package:lifeos/features/search/records/search_hit_place.dart';
 import 'package:lifeos/features/search/records/search_part_words.dart';
@@ -104,38 +105,42 @@ class RecordSearchTab extends ConsumerWidget {
           ],
         ),
         const SizedBox(height: 12),
-        ...hits.when(
-          loading: () => [
-            Center(child: CircularProgressIndicator(color: p.accent)),
-          ],
-          // A failed search shows no detail: it could carry record words.
-          error: (_, _) => [note(l10n.searchNoResultsMessage)],
-          data: (items) {
-            if (items.isEmpty) return [note(l10n.searchNoResultsMessage)];
-            return [
-              Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: Text(
-                  s.searchResultCount(items.length),
-                  style: LifeType.caption(
-                    context,
-                  ).copyWith(color: p.inkSecondary),
+        // Nothing asked yet: the ready views, not "nothing found".
+        if (ref.watch(searchAsksNothingProvider))
+          const ReadyViewChips()
+        else
+          ...hits.when(
+            loading: () => [
+              Center(child: CircularProgressIndicator(color: p.accent)),
+            ],
+            // A failed search shows no detail: it could carry record words.
+            error: (_, _) => [note(l10n.searchNoResultsMessage)],
+            data: (items) {
+              if (items.isEmpty) return [note(l10n.searchNoResultsMessage)];
+              return [
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Text(
+                    s.searchResultCount(items.length),
+                    style: LifeType.caption(
+                      context,
+                    ).copyWith(color: p.inkSecondary),
+                  ),
                 ),
-              ),
-              const _AnswerTotal(),
-              const HealthSumCard(),
-              LifeCard(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: Column(
-                  children: [
-                    for (var i = 0; i < items.length; i++)
-                      _hitRow(context, items[i], i < items.length - 1),
-                  ],
+                const _AnswerTotal(),
+                const HealthSumCard(),
+                LifeCard(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Column(
+                    children: [
+                      for (var i = 0; i < items.length; i++)
+                        _hitRow(context, items[i], i < items.length - 1),
+                    ],
+                  ),
                 ),
-              ),
-            ];
-          },
-        ),
+              ];
+            },
+          ),
       ],
     );
   }

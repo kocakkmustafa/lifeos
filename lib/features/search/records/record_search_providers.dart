@@ -65,6 +65,9 @@ class RecordFiltersNotifier extends Notifier<RecordFilters> {
   void toggleArea(int bit) => state = state.toggleArea(bit);
   void toggleMemory() => state = state.toggleMemory();
 
+  /// L2-094: the filters of a ready view.
+  void choose(RecordFilters filters) => state = filters;
+
   /// Records that point to [entity]; null shows all again.
   void setEntity(String? entity) => state = RecordFilters(
     areas: state.areas,
