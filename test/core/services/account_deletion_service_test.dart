@@ -1314,7 +1314,11 @@ void main() {
       ('user-b', {'v', 'firstDay', 'reached', 'account'}),
     ]) {
       await UsageStateStore.write(
-        UsageCounting.entry(UsageState.empty, DateTime(2027, 1, 13), counted),
+        UsageCounting.begin(
+          FirstEntry(at: DateTime(2027, 1, 13), account: counted),
+          DateTime(2027, 1, 13),
+          counted,
+        )!,
       );
       final run = await runAccountOperation(
         operation: (service) =>

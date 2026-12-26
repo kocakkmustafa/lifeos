@@ -14,7 +14,7 @@ abstract final class ConfirmedEntryHook {
 
   /// Sources where a person said or confirmed the record. An import, an
   /// automatic step and a sync are no entry of the person.
-  static const _byPerson = {
+  static const byPerson = {
     WriteSource.chat,
     WriteSource.ai,
     WriteSource.siri,
@@ -42,7 +42,7 @@ abstract final class ConfirmedEntryHook {
     if (listener == null || !result.ok || result.duplicate) return;
     if (op != WriteOp.create ||
         origin != WriteOrigin.confirmed ||
-        !_byPerson.contains(source)) {
+        !byPerson.contains(source)) {
       return;
     }
     try {

@@ -6,19 +6,20 @@
 /// carries only the Monday of the week of the first entry. No content, no kind
 /// of record, no amount, no time of day, no device, no version.
 ///
-/// On the phone: the day of the first confirmed record, the marks reached and
-/// a SHA-256 of the account they belong to are kept in one small preference.
-/// Nothing leaves the phone unless that account's consent to counting is on;
-/// the server checks that again.
+/// Without the consent of the signed-in account nothing is written for the
+/// counting, also not on the phone. With it, the day of the first confirmed
+/// record is read from what the phone keeps anyway ([FirstEntry]); from then on
+/// that day, the marks reached and a SHA-256 of the account they belong to are
+/// kept in one small preference. The server checks the consent again.
 ///
 /// Counted is only who allowed it by the day of the first entry, and only if
 /// the first mark went out on that day. Who allows it later, or whose phone
 /// sends it later, has come back already: counting them would make the return
 /// look better than it is. So a day later, without both, the state shrinks to
 /// "closed" and the day is gone. A withdrawal closes for good, and the server
-/// removes what it holds and takes nothing more of that account. A phone that was in use before this code (the
-/// start screens were done) never counts. After day 50 the state closes. An
-/// erasure of the private data removes the preference too.
+/// removes what it holds and takes nothing more of that account. A phone with
+/// records from before the write journal never counts. After day 50 the state
+/// closes. An erasure of the private data removes the preference too.
 library;
 
 import 'dart:async';
@@ -48,10 +49,26 @@ enum UsageMark {
 /// (a phone that was offline sends it late); then the state closes.
 const int kUsageCloseAfterDays = 50;
 
+/// The first record a person confirmed on this phone.
+class FirstEntry {
+  const FirstEntry({
+    required this.at,
+    required this.account,
+    this.usedBefore = false,
+  });
+
+  final DateTime at;
+
+  /// The account it was made in; null for one made signed out.
+  final String? account;
+
+  /// The phone holds older records: a former version, or a restored backup.
+  final bool usedBefore;
+}
+
 /// The local state. Immutable.
 class UsageState {
   const UsageState({
-    this.existing = false,
     this.closed = false,
     this.firstDay,
     this.reached = const {},
@@ -59,11 +76,6 @@ class UsageState {
     this.accountDigest,
     this.offered = false,
   });
-
-  static const UsageState empty = UsageState();
-
-  /// The phone was in use before the counting existed: never counted.
-  final bool existing;
 
   /// Nothing is ever sent again (withdrawn, or the month is over).
   final bool closed;
@@ -77,14 +89,11 @@ class UsageState {
   /// Marks the server answered for (counted, or refused for good).
   final Set<UsageMark> done;
 
-  /// SHA-256 of the account of the first entry (signed out then: the first
-  /// account seen that day). The marks never go to another account.
+  /// SHA-256 of the account that is counted. The marks never go to another.
   final String? accountDigest;
 
   /// The first mark was sent at least once (its answer may have been lost).
   final bool offered;
-
-  bool get silent => existing || closed;
 
   UsageState copyWith({
     bool? closed,
@@ -94,7 +103,6 @@ class UsageState {
     String? accountDigest,
     bool? offered,
   }) => UsageState(
-    existing: existing,
     closed: closed ?? this.closed,
     firstDay: firstDay ?? this.firstDay,
     reached: reached ?? this.reached,
@@ -104,11 +112,10 @@ class UsageState {
   );
 
   /// Closed, with nothing of the month left.
-  UsageState close() => UsageState(existing: existing, closed: true);
+  UsageState close() => const UsageState(closed: true);
 
   Map<String, Object?> toJson() => {
     'v': 1,
-    if (existing) 'existing': true,
     if (closed) 'closed': true,
     if (firstDay != null) 'firstDay': _day(firstDay!),
     if (reached.isNotEmpty) 'reached': [for (final m in reached) m.wire],
@@ -127,7 +134,6 @@ class UsageState {
       };
       final first = j['firstDay'] as String?;
       return UsageState(
-        existing: j['existing'] == true,
         closed: j['closed'] == true,
         firstDay: first == null ? null : _parseDay(first),
         reached: marks(j['reached']),
@@ -170,13 +176,27 @@ abstract final class UsageCounting {
   static String accountDigest(String account) =>
       sha256.convert(utf8.encode('lifeos.usage.account:$account')).toString();
 
-  /// The person confirmed a new record [now], signed in as [account] or not.
-  static UsageState entry(UsageState s, DateTime now, String? account) {
-    if (s.silent || s.firstDay != null) return s;
-    return s.copyWith(
-      firstDay: day(now),
-      reached: {UsageMark.firstEntry},
-      accountDigest: account == null ? null : accountDigest(account),
+  /// Whether [account] allows the counting and never took it back.
+  static bool allowed(ConsentSnapshot consent, String account) =>
+      consent.isGranted(ConsentPurpose.usageCount, accountId: account) &&
+      consent
+          .history(ConsentPurpose.usageCount, accountId: account)
+          .every((e) => e.granted);
+
+  /// The state of [account], which allows the counting [now], with [first] on
+  /// the phone. Null: nothing to keep yet (a clock set back).
+  static UsageState? begin(FirstEntry first, DateTime now, String account) {
+    final d = daysAfter(first.at, now);
+    if (d < 0) return null;
+    if (d > 0 ||
+        first.usedBefore ||
+        (first.account != null && first.account != account)) {
+      return const UsageState(closed: true);
+    }
+    return UsageState(
+      firstDay: day(first.at),
+      reached: const {UsageMark.firstEntry},
+      accountDigest: accountDigest(account),
     );
   }
 
@@ -188,10 +208,8 @@ abstract final class UsageCounting {
     String? account,
     DateTime now,
   ) {
-    if (s.silent) return s;
-    final digest = s.accountDigest;
-    final own =
-        account != null && (digest == null || digest == accountDigest(account));
+    if (s.closed) return s;
+    final own = account != null && s.accountDigest == accountDigest(account);
     final decisions = own
         ? consent.history(ConsentPurpose.usageCount, accountId: account)
         : const <ConsentEntry>[];
@@ -201,11 +219,7 @@ abstract final class UsageCounting {
     final d = daysAfter(first, now);
     if (d < 0) return s; // a clock set back: the day is not known
     if (d > kUsageCloseAfterDays) return s.close();
-    if (d == 0) {
-      return own && digest == null
-          ? s.copyWith(accountDigest: accountDigest(account))
-          : s;
-    }
+    if (d == 0) return s;
     if (!s.done.contains(UsageMark.firstEntry)) {
       // Not sent on its day: no consent then, or no network. A decision's own
       // time is not asked: another time zone would move it to another day.
@@ -231,7 +245,7 @@ abstract final class UsageCounting {
   /// not known.
   static UsageState opened(UsageState s, DateTime now, String? account) {
     final first = s.firstDay;
-    if (s.silent || first == null) return s;
+    if (s.closed || first == null) return s;
     final d = daysAfter(first, now);
     if (d < 0) return s;
     if (d > kUsageCloseAfterDays) return s.close();
@@ -253,7 +267,7 @@ abstract final class UsageCounting {
     ConsentSnapshot consent,
     String? account,
   ) {
-    if (s.silent || account == null) return const [];
+    if (s.closed || account == null) return const [];
     if (!consent.isGranted(ConsentPurpose.usageCount, accountId: account)) {
       return const [];
     }
@@ -334,7 +348,7 @@ class UsageCountingRunner {
     required this.port,
     required this.consent,
     required this.account,
-    required this.wasInUse,
+    required this.firstEntry,
     required this.recorded,
     required this.ready,
     DateTime Function()? clock,
@@ -344,8 +358,9 @@ class UsageCountingRunner {
   final ConsentSnapshot Function() consent;
   final String? Function() account;
 
-  /// The start screens were done before this code first ran.
-  final bool Function() wasInUse;
+  /// The first confirmed record on the phone, or null. Asked only with the
+  /// consent, until the state is there.
+  final Future<FirstEntry?> Function() firstEntry;
 
   /// Brings the account's decisions to the server (no call when they are
   /// there); true when it has them.
@@ -365,13 +380,20 @@ class UsageCountingRunner {
     return next;
   }
 
-  /// The stored state; the first time, whether the phone was in use before
-  /// is decided once and kept.
-  Future<UsageState> _load() async {
+  /// The stored state. Without one it begins here, only with the consent of
+  /// the signed-in account and a first record; else null, and nothing is
+  /// written.
+  Future<UsageState?> _load() async {
     final stored = await UsageStateStore.read();
     if (stored != null) return stored;
-    final s = wasInUse() ? const UsageState(existing: true) : UsageState.empty;
-    await UsageStateStore.write(s);
+    final who = account();
+    if (who == null || !UsageCounting.allowed(consent(), who)) return null;
+    final first = await firstEntry();
+    if (first == null) return null;
+    // Changed while the phone was read: the next call decides.
+    if (account() != who || !UsageCounting.allowed(consent(), who)) return null;
+    final s = UsageCounting.begin(first, _clock(), who);
+    if (s != null) await UsageStateStore.write(s);
     return s;
   }
 
@@ -385,6 +407,7 @@ class UsageCountingRunner {
 
   Future<void> _run(UsageState Function(UsageState s) rule) async {
     final s = await _load();
+    if (s == null) return;
     final next = rule(_admitted(s));
     await _save(s, next);
     await _send(next);
@@ -403,18 +426,9 @@ class UsageCountingRunner {
     }
   });
 
-  /// A person confirmed a new record. Its day and its account are those of
-  /// this moment, not of the moment an earlier step lets this one run.
-  Future<void> confirmedEntry() {
-    final now = _clock();
-    final String? who;
-    try {
-      who = account();
-    } catch (_) {
-      return Future.value();
-    }
-    return _step(() => _run((s) => UsageCounting.entry(s, now, who)));
-  }
+  /// A person confirmed a new record. Its day and account stand in the
+  /// journal, whenever an earlier step lets this one run.
+  Future<void> confirmedEntry() => _step(() => _run((s) => s));
 
   /// The consent or the account changed.
   Future<void> consentChanged() => _step(() => _run((s) => s));
