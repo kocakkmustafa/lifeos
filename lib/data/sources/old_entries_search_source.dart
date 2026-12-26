@@ -153,6 +153,8 @@ class OldEntriesSearchSource implements SearchRecordSource {
   @override
   Future<List<RecordRow>> recordsOf(String owner) async {
     if (owner.isEmpty) return const [];
+    // Unreadable erasures: nothing whose erasure may have begun is shown.
+    if (_erasing(owner) == null) return const [];
     // The health box shows the signed-in scope only: read before the money
     // await, so an account switch cannot fall between check and read.
     final health = _healthOf(owner);
@@ -176,7 +178,7 @@ class OldEntriesSearchSource implements SearchRecordSource {
     if (owner.isEmpty) return 'old|-';
     final health = _healthStamp(owner);
     final financeDays = _financeDayStamp(owner);
-    final erasing = _erasing(owner).toList()..sort();
+    final erasing = _erasing(owner)?.toList()?..sort();
     final logs = _dayLogCondition(owner);
     final money = await _tableStamp('finance_transactions', 'owner_ref = ?', [
       Variable.withString(owner),
@@ -186,7 +188,7 @@ class OldEntriesSearchSource implements SearchRecordSource {
         : await _tableStamp('health_daily_logs', logs, const []);
     final changes = oldTableChanges(_db, kOldSearchedTables);
     return 'old|$changes|$money|$financeDays|$days|$health|'
-        '${erasing.join(',')}';
+        '${erasing?.join(',') ?? '?'}';
   }
 
   /// The finance day rows of [owner], hashed over the fields their document
@@ -259,7 +261,7 @@ class OldEntriesSearchSource implements SearchRecordSource {
     String owner,
     List<Map<String, dynamic>> financeDays,
   ) async {
-    final erasing = _erasing(owner);
+    final erasing = _erasing(owner) ?? const <String>{};
     final rows = await _db
         .customSelect(
           'SELECT id, date, type, amount, category, note, created_at '
@@ -458,14 +460,16 @@ class OldEntriesSearchSource implements SearchRecordSource {
     );
   }
 
-  /// Ids whose erasure began and did not end, for the signed-in owner.
   /// Where a manual money write keeps its state in a finance day row.
   static const String _manualKey = '_manualFinanceV1';
 
-  Set<String> _erasing(String owner) {
+  /// Ids whose erasure began and did not end, for the signed-in owner; null
+  /// while they cannot be read.
+  Set<String>? _erasing(String owner) {
     final scope = _scope();
     if (RecordErasureHook.ownerRefOfScope(scope) != owner) return const {};
-    return CaptureEraseIntents.pendingEntryIds(scope);
+    final pending = CaptureEraseIntents.pendingNow(scope);
+    return pending == null ? null : {for (final x in pending) ?x.entryId};
   }
 
   static RecordRow _row({

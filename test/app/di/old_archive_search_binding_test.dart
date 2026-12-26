@@ -206,6 +206,10 @@ void main() {
     expect(await search('karnıyarık'), isEmpty);
   });
 
+  test('a typed title that is a number or a date is a word', () {
+    expect(archiveWords({'title': '1984', 'pages': '328'}), ['1984']);
+  });
+
   test('the words of a value: every text once, without ids, types, dates and '
       'numbers', () {
     expect(

@@ -4,10 +4,13 @@
 // the brain likewise, and the opened record leads to where it stands; so does
 // an activity of the lifestyle journal (the per-owner boxes) on the real
 // screen.
+import 'dart:typed_data';
+
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hive_ce/hive.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lifeos/app/di/old_records_search_binding.dart';
 import 'package:lifeos/core/database/database_provider.dart';
@@ -94,6 +97,9 @@ void main() {
       for (final c in MemoryCategoryPreferences.categories)
         MemoryCategoryPreferences.key(c): true,
     });
+    // The begun erasures are readable (the start opens this box); while they
+    // are not, no old record is shown.
+    await Hive.openBox<dynamic>('secure_settings', bytes: Uint8List(0));
     db = AppDatabase.forTesting(NativeDatabase.memory());
     await db.customStatement(
       'INSERT INTO routines (owner_ref, id, module_type, name, frequency, '
@@ -109,6 +115,7 @@ void main() {
 
   tearDown(() async {
     unbindOldRecordSearch();
+    await Hive.box<dynamic>('secure_settings').close();
     await db.close();
     ScopeService.setCurrentUserId(null);
   });

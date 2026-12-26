@@ -62,6 +62,8 @@ void main() {
       OwnedRecordStores.educationTrackers,
       OwnedRecordStores.educationAssignments,
       OwnedRecordStores.quarterlyPlans,
+      OwnedRecordStores.routineTemplates,
+      OwnedRecordStores.educationPlans,
     ]) {
       await store.open();
     }
@@ -247,6 +249,80 @@ void main() {
       expect(await search('güç programı'), isEmpty);
     },
   );
+
+  test('the plans, weekly templates and day plans a person named are found by '
+      'their typed words and lead to their screens', () async {
+    Map<String, Object?> plan(String id, String name, String notes) => {
+      'id': id,
+      'name': name,
+      'type': 'custom',
+      'notes': notes,
+      'createdAt': '2026-11-02T10:00:00.000',
+    };
+    await health().put('user-a::health_training_programs', {
+      'list': [plan('tp-1', 'Bel fıtığı programı', 'ağırlık yok')],
+    });
+    await health().put('user-a::health_nutrition_plans', {
+      'list': [plan('np-1', 'Ramazan düzeni', 'sahurda yulaf')],
+    });
+    await health().put('user-a::health_routines', {
+      'list': [plan('hr-1', 'Uyku öncesi esneme', '')],
+    });
+    await Hive.box<Map>(OwnedRecordStores.routineTemplatesBox).putAll({
+      'user-a::wt-1': {
+        'id': 'wt-1',
+        'name': 'Final haftası',
+        'days': {
+          '1': [
+            {'trackerId': 'x', 'title': 'Tez yazımı', 'blockType': 'study'},
+          ],
+        },
+      },
+      'user-a::_activeTemplateId': {'id': 'wt-1'},
+    });
+    await Hive.box<Map>(OwnedRecordStores.educationPlansBox).put(
+      'user-a::ep-1',
+      {
+        'id': 'ep-1',
+        'date': '2026-11-05',
+        'items': [
+          {'id': 'i-1', 'title': 'Osmanlıca okuma', 'status': 'planned'},
+        ],
+      },
+    );
+    await Hive.box<Map>(OwnedRecordStores.educationTrackersBox).put(
+      'user-a::tr-2',
+      {
+        'id': 'tr-2',
+        'title': 'Gitar kursu',
+        'metadata': {
+          'provider': 'Mahalle konservatuvarı',
+          'startDate': '2026-10-01T00:00:00.000',
+        },
+      },
+    );
+    index().drop();
+    const found = {
+      'fıtığı': ('box:trainingPlan:tp-1', '/health/training/manage'),
+      'yulaf': ('box:eatingPlan:np-1', '/health/nutrition/manage'),
+      'uyku öncesi': ('box:healthRoutine:hr-1', '/health/routines/manage'),
+      'tez yazımı': ('box:eduTemplate:wt-1', '/education/routines'),
+      'final haftası': ('box:eduTemplate:wt-1', '/education/routines'),
+      'osmanlıca': ('box:eduPlan:ep-1', null),
+      'gitar': ('box:eduTracker:tr-2', '/education'),
+      'konservatuvarı': ('box:eduTracker:tr-2', '/education'),
+    };
+    for (final MapEntry(key: words, value: (ref, place)) in found.entries) {
+      expect(await search(words), [ref], reason: words);
+      expect(searchHitPlace(ref, 20261102), place, reason: ref);
+      // Free words: not with an area off.
+      expect(
+        await search(words, mask: _all & ~SearchSensitive.finance),
+        isEmpty,
+        reason: words,
+      );
+    }
+  });
 
   test('a bare health list of an earlier version is found only by the scope '
       'that owns the device\'s bare values', () async {

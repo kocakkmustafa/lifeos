@@ -32,6 +32,8 @@ import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/storage/record_erasure_hook.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/database/owned_rows.dart';
+import 'package:lifeos/data/sources/old_archive_search_source.dart'
+    show archiveWords;
 import 'package:lifeos/data/sources/old_entries_search_source.dart'
     show kOldSearchedTables, oldDriftSourceRef, oldTableChanges;
 import 'package:lifeos/domain/migration/legacy_kind_map.dart';
@@ -183,6 +185,8 @@ class OldTablesSearchSource implements SearchRecordSource {
     // Read before any await, so an account switch cannot fall between the
     // check of the scope and the read of its journal and trackers.
     final erasing = _erasing(owner);
+    // Unreadable erasures: nothing whose erasure may have begun is shown.
+    if (erasing == null) return const [];
     final journal = _journalOf(owner, erasing);
     final trackers = _trackerEntriesOf(owner, erasing);
     final plans = _trackerPlansOf(owner, erasing);
@@ -192,7 +196,7 @@ class OldTablesSearchSource implements SearchRecordSource {
       if (owned == null) continue;
       final (cond, vars) = owned;
       final columns = t.entry == null
-          ? const ['id', 'name', 'start_date', 'created_at']
+          ? const ['id', 'name', 'platform', 'start_date', 'created_at']
           : [for (final k in t.entry!.carries.keys) legacyColumnOf(k)];
       final rows = await _db
           .customSelect(
@@ -235,6 +239,28 @@ class OldTablesSearchSource implements SearchRecordSource {
       if (_frame.contains(target)) continue;
       if (v is String || (v is num && v.isFinite)) payload[target] = v;
     }
+    // Typed words the row keeps inside a JSON text: the steps of a goal and
+    // the sentence of a routine. Free words, so they stand under `text`.
+    final inside = switch (table) {
+      'long_term_goals' => archiveWords(_json(data['milestones_json'])),
+      'routines' => switch (_json(data['metadata_json'])) {
+        {'identityStatement': final String s} => archiveWords({'text': s}),
+        _ => const <String>[],
+      },
+      _ => const <String>[],
+    };
+    payload
+      ..remove('milestonesJson')
+      ..remove('metadataJson');
+    if (inside.isNotEmpty) payload['text'] = inside.join('\n');
+    // The title of an education record is its course, found with the
+    // sensitive areas off. A routine or goal the person named is none: its
+    // name is free words.
+    if ((table == 'routines' || table == 'long_term_goals') &&
+        (payload['moduleType'] == 'education' ||
+            payload['linkedModule'] == 'education')) {
+      if (payload.remove('title') case final title?) payload['name'] = title;
+    }
     final at = _createdMs(data['created_at']);
     day ??= at == null ? null : _localDay(at);
     if (day == null) return null;
@@ -269,7 +295,12 @@ class OldTablesSearchSource implements SearchRecordSource {
       kind: kKindIntent,
       day: day,
       at: at ?? 0,
-      payload: {'title': name, 'moduleType': 'education'},
+      payload: {
+        'title': name,
+        'moduleType': 'education',
+        if (data['platform'] case final String p when p.trim().isNotEmpty)
+          'note': p,
+      },
     );
   }
 
@@ -428,12 +459,22 @@ class OldTablesSearchSource implements SearchRecordSource {
     return out;
   }
 
-  /// Ids whose erasure began and did not end, for the signed-in owner.
-  Set<String> _erasing(String owner) {
+  /// Ids whose erasure began and did not end, for the signed-in owner; null
+  /// while they cannot be read.
+  Set<String>? _erasing(String owner) {
     final scope = _ownScope(owner);
-    return scope == null
-        ? const {}
-        : CaptureEraseIntents.pendingEntryIds(scope);
+    if (scope == null) return const {};
+    final pending = CaptureEraseIntents.pendingNow(scope);
+    return pending == null ? null : {for (final x in pending) ?x.entryId};
+  }
+
+  static Object? _json(Object? text) {
+    if (text is! String) return null;
+    try {
+      return jsonDecode(text);
+    } on FormatException {
+      return null;
+    }
   }
 
   /// A cheap stamp: per table the number of rows, their newest creation,
@@ -484,9 +525,8 @@ class OldTablesSearchSource implements SearchRecordSource {
       );
     }
     if (scope != null) {
-      final erasing = CaptureEraseIntents.pendingEntryIds(scope).toList()
-        ..sort();
-      parts.add('e${erasing.join(',')}');
+      final erasing = _erasing(owner)?.toList()?..sort();
+      parts.add('e${erasing?.join(',') ?? '?'}');
     }
     final changes = oldTableChanges(_db, kOldSearchedTables);
     return 'tables|$changes|${parts.join('|')}';

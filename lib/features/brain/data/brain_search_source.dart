@@ -72,7 +72,9 @@ class BrainSearchSource implements SearchRecordSource {
     // scope, so an account switch cannot fall between them.
     final session = store.session;
     if (session.ownerRef != owner) return const [];
-    final erasing = _erasing(scope) ?? const <CaptureEraseIntent>[];
+    final erasing = _erasing(scope);
+    // Unreadable erasures: nothing whose erasure may have begun is shown.
+    if (erasing == null) return const [];
     final repo = session.repository;
     final cells = [
       ...await repo.queryCells(family: CellFamily.measurement, kind: 'mood'),

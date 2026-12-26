@@ -8,6 +8,9 @@
 /// * the medicines the person keeps (`health_meds_management`: name, dose,
 ///   goal, notes) and a day's medicine schedule (`meds_<y>_<m>_<d>`: name,
 ///   dose);
+/// * the training programs, eating plans and routines the person keeps
+///   (`health_training_programs`, `health_nutrition_plans`,
+///   `health_routines`: name and notes);
 /// * quarterly plans (`quarterly_plans`: title, vision, goals);
 /// * lab rows (`bloodwork_entries`): marker and note;
 /// * habits (`life_habits`: name) and the notes of a habit's day
@@ -16,7 +19,9 @@
 ///   notes of a day's factors);
 /// * the life centre notes (`lifecenter_entries`);
 /// * study tasks, trackers and assignments (`education_tasks`,
-///   `education_trackers`, `education_task_entities`).
+///   `education_trackers`, `education_task_entities`), the weekly study
+///   templates and day plans with their typed blocks
+///   (`education_routine_templates`, `education_plans`).
 ///
 /// Only the signed-in owner is read, through each box's own view of one
 /// scope ([OwnedView]): a value an earlier version kept under a bare key only
@@ -66,6 +71,11 @@ const Set<String> kOldBoxParts = {
   'eduTask',
   'eduTracker',
   'eduAssignment',
+  'trainingPlan',
+  'eatingPlan',
+  'healthRoutine',
+  'eduTemplate',
+  'eduPlan',
 };
 
 /// The records of [scope] in the open box [store], by id; empty while it is
@@ -89,7 +99,9 @@ class OldBoxesSearchSource implements SearchRecordSource {
     records,
     List<Map<String, dynamic>> Function(String scope)? lifestyle,
     Set<String> Function(String scope)? erasing,
-  }) : _scope = scope ?? ScopeService.currentScope,
+    DateTime Function()? now,
+  }) : _now = now ?? DateTime.now,
+       _scope = scope ?? ScopeService.currentScope,
        _records = records ?? _ownRecords,
        _lifestyle = lifestyle ?? _readLifestyle,
        _erasing = erasing ?? _readErasing;
@@ -102,6 +114,9 @@ class OldBoxesSearchSource implements SearchRecordSource {
   _records;
   final List<Map<String, dynamic>> Function(String scope) _lifestyle;
   final Set<String> Function(String scope) _erasing;
+
+  /// A value without any date stands on the day it is read.
+  final DateTime Function() _now;
 
   /// The ids whose erasure began in [scope]; unreadable throws, and then
   /// nothing is shown.
@@ -206,6 +221,25 @@ class OldBoxesSearchSource implements SearchRecordSource {
             'note': _joined([m['dose'], m['goal'], m['notes']], '\n'),
           },
         );
+      }
+    }
+    // The plans the person keeps, by their manage screens' own lists.
+    for (final (part, key) in const [
+      ('trainingPlan', 'health_training_programs'),
+      ('eatingPlan', 'health_nutrition_plans'),
+      ('healthRoutine', 'health_routines'),
+    ]) {
+      if (health[key]?['list'] case final List l) {
+        for (final p in l) {
+          if (p is! Map) continue;
+          b.add(
+            part,
+            p['id'],
+            kKindMeasurement,
+            _dayOf(p['createdAt']) ?? _localDay(_now()),
+            {'name': _text(p['name']), 'note': _text(p['notes'])},
+          );
+        }
       }
     }
     // A day's medicine schedule: names and doses, shown with their marks.
@@ -313,12 +347,59 @@ class OldBoxesSearchSource implements SearchRecordSource {
         store,
         scope,
       ).entries) {
-        b.add(part, t['id'] ?? id, kKindIntent, _dayOf(t['createdAt']), {
+        // A tracker carries no creation time, only its start; without either
+        // it is left out, never put on a made-up day.
+        final meta = t['metadata'];
+        final day =
+            _dayOf(t['createdAt']) ??
+            (meta is Map ? _dayOf(meta['startDate']) : null);
+        b.add(part, t['id'] ?? id, kKindIntent, day, {
           'moduleType': 'education',
           'name': _text(t['title']),
           if (description) 'description': _text(t['description']),
+          if (meta is Map)
+            'note': _joined([meta['provider'], meta['notes']], '\n'),
         });
       }
+    }
+    // The blocks of a week's template and of a day's plan: free words too.
+    for (final MapEntry(key: id, value: t) in _records(
+      OwnedRecordStores.routineTemplates,
+      scope,
+    ).entries) {
+      final days = t['days'];
+      // The mark of the template in use holds an id and no words.
+      if (days is! Map) continue;
+      b.add(
+        'eduTemplate',
+        t['id'] ?? id,
+        kKindIntent,
+        _dayOf(t['createdAt']) ?? _localDay(_now()),
+        {
+          'moduleType': 'education',
+          'name': _text(t['name']),
+          'text': _joined([
+            for (final blocks in days.values)
+              if (blocks is List)
+                for (final x in blocks)
+                  if (x is Map) x['title'],
+          ], '\n'),
+        },
+      );
+    }
+    for (final MapEntry(key: id, value: p) in _records(
+      OwnedRecordStores.educationPlans,
+      scope,
+    ).entries) {
+      final items = p['items'];
+      if (items is! List) continue;
+      b.add('eduPlan', p['id'] ?? id, kKindIntent, _dayOf(p['date']), {
+        'moduleType': 'education',
+        'text': _joined([
+          for (final x in items)
+            if (x is Map) x['title'],
+        ], '\n'),
+      });
     }
     return b.rows;
   }

@@ -188,24 +188,37 @@ final RegExp _fieldOfTheApp = RegExp(
   r'Ref|Version|Currency|Color|Icon|Emoji|Date|Day|Time|At|Ms)$',
 );
 
+/// Fields a person types into: also a number or a date in them is theirs
+/// (a book called "1984").
+const Set<String> _typedFields = {
+  'title',
+  'name',
+  'note',
+  'notes',
+  'label',
+  'text',
+  'content',
+  'description',
+};
+
 /// The distinct words of a stored value, in its own order: every text of it
-/// but the fields of the app and dates.
+/// but the fields of the app, and dates and numbers outside a typed field.
 List<String> archiveWords(Object? value) {
   final words = <String>{};
-  void walk(Object? v, int depth) {
+  void walk(Object? v, int depth, {bool typed = false}) {
     if (depth > 8) return;
     switch (v) {
       case final String s:
         final t = s.trim();
         if (t.isNotEmpty &&
-            DateTime.tryParse(t) == null &&
-            num.tryParse(t) == null) {
+            (typed ||
+                (DateTime.tryParse(t) == null && num.tryParse(t) == null))) {
           words.add(t);
         }
       case final Map m:
         for (final MapEntry(:key, value: inner) in m.entries) {
           if (inner is String && _fieldOfTheApp.hasMatch('$key')) continue;
-          walk(inner, depth + 1);
+          walk(inner, depth + 1, typed: _typedFields.contains(key));
         }
       case final Iterable l:
         for (final inner in l) {
