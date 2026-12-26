@@ -37,6 +37,11 @@ def secure(n, kind, owner=A, at=SAME_ON_THE_PHONE, root=1):
             f" 'h', 'd', '{at}'{gone})")
 
 
+def claim(version, origin="kept", owner=A):
+    return ("insert into public.sync_root_claims (user_id, key_version, key_check_b64, origin)"
+            f" values ('{owner}', {version}, '{str(version) * 43}', '{origin}')")
+
+
 class PlainSyncData(unittest.TestCase):
     setUpClass = classmethod(order.Order.setUpClass.__func__)
     database, session, act = order.Order.database, order.Order.session, order.Order.act
@@ -46,7 +51,10 @@ class PlainSyncData(unittest.TestCase):
         db = self.database()
         if closed:
             db.file(DRAFT)
+        # The guard asks who is signed in; here the owner of the database sets the scene.
+        db.sql("alter table public.sync_root_claims disable trigger user")
         db.sql("; ".join([
+            claim(1), claim(1, owner=B),
             tracker(1), entry(11, 1), entry(12, 1), secure(1, "tracker"), secure(11, "entry"), secure(12, "tombstone"),
             # an entry that is not converted holds its tracker
             tracker(2), entry(21, 2), entry(22, 2), secure(2, "tracker"), secure(21, "entry"),
@@ -94,6 +102,7 @@ class PlainSyncData(unittest.TestCase):
             ("2026-06-02T00:00:00.124Z", "2026-06-01T10:00:00.123Z", "encrypted_older"),
             ("2026-05-31T21:59:00.123Z", "2026-06-01T10:00:00.123Z", "converted"),
         ]
+        db.sql(claim(1))
         for n, (plain, encrypted, _) in enumerate(cases, 41):
             db.sql(tracker(n, at=plain) + "; " + secure(n, "tracker", at=encrypted))
         found = db.sql("select state from ops_private.plain_sync_rows order by id").splitlines()
@@ -101,20 +110,23 @@ class PlainSyncData(unittest.TestCase):
 
     def test_a_copy_under_a_root_that_was_left_is_no_copy(self):
         db = self.filled(closed=True)
-        db.sql("alter table public.sync_root_claims disable trigger user")
-        def claim(version, origin):
-            db.sql("insert into public.sync_root_claims (user_id, key_version, key_check_b64, origin)"
-                   f" values ('{A}', {version}, '{str(version) * 43}', '{origin}')")
-        claim(1, "kept")
-        claim(2, "next")
+        db.sql(claim(2, "next"))
         self.assertEqual(self.remove(db), ["tracker_entries|3", "trackers|2"])
-        claim(3, "restart")
+        db.sql(claim(3, "restart"))
         self.assertIn("tracker_entries|closed_root|1|3", self.state(db))
         self.assertEqual(self.remove(db), ["tracker_entries|0", "trackers|1"])
         # Stored again under the root of today; then that one is taken back.
         db.sql(f"update {SECURE} set key_version = 3, revision = revision + 1 where id = '{record(1)}'")
         self.assertIn("trackers|converted|2|2", self.state(db))
-        claim(4, "back")
+        db.sql(claim(4, "back"))
+        self.assertEqual(self.remove(db), ["tracker_entries|0", "trackers|1"])
+
+    def test_a_copy_under_a_root_nobody_claimed_is_no_copy(self):
+        db = self.database()
+        db.sql("; ".join([tracker(1), secure(1, "tracker")]))
+        self.assertIn("trackers|closed_root|1|1", self.state(db))
+        self.assertEqual(self.remove(db), ["tracker_entries|0", "trackers|0"])
+        db.sql(claim(1))
         self.assertEqual(self.remove(db), ["tracker_entries|0", "trackers|1"])
 
     def test_an_older_snapshot_is_refused(self):

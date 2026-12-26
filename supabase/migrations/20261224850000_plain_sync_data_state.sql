@@ -20,8 +20,9 @@
 --   time_unclear     it is there, but which of the two is later depends on the
 --                    zone; it stays
 --   closed_root      it is there, but under a root the account has left since by
---                    starting over or taking that back: the phones of today may
---                    not be able to open it, so the plain row stays
+--                    starting over or taking that back, or one the account never
+--                    claimed: the phones of today may not be able to open it, so
+--                    the plain row stays
 --   encrypted_older  it is there, but the plain row is later (an older app
 --                    wrote it since); the next run of a newer app takes it over
 --   not_converted    it is not there
@@ -42,7 +43,9 @@ create view ops_private.plain_sync_rows with (security_invoker = true) as
 select p.source, p.id, p.user_id, p.tracker_id, p.updated_at,
        case
          when e.id is null then 'not_converted'
-         when exists (select 1 from public.sync_root_claims c
+         when not exists (select 1 from public.sync_root_claims c
+                           where c.user_id = p.user_id and c.key_version = e.key_version)
+           or exists (select 1 from public.sync_root_claims c
                        where c.user_id = p.user_id and c.key_version > e.key_version
                          and c.origin in ('restart', 'back')) then 'closed_root'
          when d.late between interval '-12 hours' and interval '14 hours'

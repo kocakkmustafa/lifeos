@@ -25,6 +25,7 @@ import 'package:lifeos/core/sync/encrypted_sync_sender.dart';
 import 'package:lifeos/core/sync/old_copy_versions.dart';
 import 'package:lifeos/core/sync/plain_sync_pages.dart';
 import 'package:lifeos/core/sync/sync_offline_guard.dart';
+import 'package:lifeos/core/sync/sync_pull_snapshot.dart';
 import 'package:lifeos/core/sync/models/conflict_audit.dart';
 import 'package:lifeos/core/sync/sync_conflicts.dart';
 import 'package:lifeos/core/sync/sync_error_code.dart';
@@ -363,7 +364,7 @@ class SyncService {
 
       // 2) Tam çekim; sunucu otorite.
       await _steps(lifetime).fillOlderBeforePull(userId);
-      final observed = _PlainSyncSnapshot();
+      final observed = SyncPullSnapshot();
       final conflicts = SyncConflicts.read(deviceId, cursor);
       await _pullRemoteEncrypted(
         lifetime,
@@ -546,7 +547,7 @@ class SyncService {
     await _timeOldCopies(lifetime, userId, lastSync);
     await _steps(lifetime).fillOlderBeforePull(userId);
     final stats = SyncConflicts.read(deviceId, lastSync);
-    final observed = _PlainSyncSnapshot();
+    final observed = SyncPullSnapshot();
     final pullMax = await _pullRemote(
       lifetime,
       userId,
@@ -729,7 +730,8 @@ class SyncService {
 
   /// 0 (no guard) before the first complete encrypted run: an older app left
   /// plans and entries unsent, so a missing record says nothing. An entry
-  /// deleted elsewhere is sent and goes when that deletion arrives (L2-133).
+  /// deleted elsewhere is sent and goes when that deletion arrives; one whose
+  /// deletion left no trace on any phone comes back (L2-133).
   static int _guardCursor(int cursor) =>
       HiveService.readScopedMeta()[kSyncRunAtMetaKey] is int
       ? guardCursorEpochMs(HiveService.readScopedMeta(), cursor)
@@ -759,7 +761,7 @@ class SyncService {
     String userId,
     int lastSync,
     SyncConflicts stats,
-    _PlainSyncSnapshot observed,
+    SyncPullSnapshot observed,
   ) async {
     lifetime.checkCurrent();
     // updated_at is an author timestamp, not an arrival/change sequence. A
@@ -790,7 +792,7 @@ class SyncService {
       observed.plainIds.add(dto.id);
       final at = dto.toLocal().updatedAtEpochMs;
       maxSeen = _max(maxSeen, at);
-      if (SyncConflicts.hasVersion('tracker', dto.id, at)) continue;
+      if (observed.plainIsKnown('tracker', dto.id, at)) continue;
       await lifetime.local(
         () => _applyRemoteTracker(dto, stats, lifetime.checkCurrent),
       );
@@ -805,7 +807,7 @@ class SyncService {
       observed.plainIds.add(dto.id);
       final at = dto.toLocal().updatedAtEpochMs;
       maxSeen = _max(maxSeen, at);
-      if (SyncConflicts.hasVersion('entry', dto.id, at)) continue;
+      if (observed.plainIsKnown('entry', dto.id, at)) continue;
       final again = observed.pulledEntries.contains(dto.id);
       await lifetime.local(
         () => _pullEntry(
@@ -837,7 +839,7 @@ class SyncService {
     String userId,
     int lastSync,
     SyncConflicts stats,
-    _PlainSyncSnapshot observed, {
+    SyncPullSnapshot observed, {
     bool resume = true,
   }) async {
     lifetime.checkCurrent();
@@ -888,7 +890,7 @@ class SyncService {
     EncryptedSyncPage result,
     int lastSync,
     SyncConflicts stats,
-    _PlainSyncSnapshot observed,
+    SyncPullSnapshot observed,
   ) async {
     // Sunucuda var olan her kimlik (çözülemeyenler dahil): diriltme korumasının
     // "sunucuda yok" kararı yalnız bu kümeye dayanır.
@@ -1476,25 +1478,4 @@ final class _PlainPathClosed implements Exception {
   const _PlainPathClosed();
   @override
   String toString() => SyncService.kPlainPathClosedMessage;
-}
-
-final class _PlainSyncSnapshot {
-  bool hadUnreadableEncryptedRows = false;
-  bool waitsForUpdate = false; // rows of a newer app (L2-132)
-  bool pullGoesOn = false; // after an interruption
-
-  /// Bu çekimde uygulanan girdiler.
-  final pulledEntries = <String>{};
-
-  /// Şifreli tablodaki tüm kimlikler (diriltme koruması için).
-  final remoteEncryptedIds = <String>{};
-
-  /// The ids of the plain rows an older app version stored (L2-133).
-  final plainIds = <String>{};
-
-  /// Bu çekimin okuduğu sürümler: aynısı yeniden sorulmaz (L2-131).
-  final pulledVersions = PulledVersions();
-
-  /// Sunucuda tombstone olan kimlikler ("yeniden eşitle" için).
-  final remoteTombstoneIds = <String>{};
 }

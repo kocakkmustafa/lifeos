@@ -7,6 +7,12 @@
 /// therefore the version of its plain row or an older one, whatever its time
 /// says: it takes the time of that version ([plainVersionTime]) or one just
 /// before it, and no later edit or deletion loses to it.
+///
+/// The cursor of the older app lies ahead where it held such a time, so a copy
+/// before it can still be an edit nobody has sent. The log tells: its times are
+/// those of this phone. An edit after the last good run keeps its time; one near
+/// it, or without a log, gets the earlier time but counts as unsent, so it is
+/// shown when it loses. A deletion never came from a plain row: its time is true.
 library;
 
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -15,12 +21,27 @@ import 'package:lifeos/core/services/supabase_dtos.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/sync/plain_sync_pages.dart';
 import 'package:lifeos/core/sync/sync_offline_guard.dart';
+import 'package:lifeos/core/sync/sync_send_queue.dart';
 import 'package:lifeos/data/repositories/tracker_sync_gate_writer.dart';
 
 /// Account meta key: true once the copies of the older app have their times.
 const String kSyncOldCopiesTimedMetaKey = 'syncOldCopiesTimed';
 
 const _zones = Duration(hours: 26);
+
+/// An edit made while a run was going may have missed it.
+const _aRun = Duration(minutes: 5);
+
+/// The end of the last good run by the clock of this phone; null: not known.
+int? lastGoodRunAt(List<Map<String, dynamic>> logs) {
+  int? last;
+  for (final log in logs) {
+    final at = log['at'];
+    if (log['status'] != 'ok' || at is! int) continue;
+    if (last == null || at > last) last = at;
+  }
+  return last;
+}
 
 /// The time a copy of [at] gets. [plainAt]: [plainVersionTime] of its plain
 /// row; null without one. Asked again with the answer, it says the same as long
@@ -51,13 +72,14 @@ Future<void> timeOldCopies(
   if (meta[kSyncRunAtMetaKey] is! int) {
     bool isOldCopy(Map<String, dynamic> row) =>
         row['localSyncPending'] != true &&
+        row['isDeleted'] != true &&
         row['updatedAtEpochMs'] is int &&
         (row['updatedAtEpochMs'] as int) <= lastSyncEpochMs;
     final copies = [
       for (final row in HiveService.readTrackers())
-        if (isOldCopy(row)) (TrackerSyncGateWriter.trackers, '${row['id']}'),
+        if (isOldCopy(row)) ('tracker', row),
       for (final row in HiveService.readTrackerEntries())
-        if (isOldCopy(row)) (TrackerSyncGateWriter.entries, '${row['id']}'),
+        if (isOldCopy(row)) ('entry', row),
     ];
     final plain = <String, int>{};
     if (copies.isNotEmpty) {
@@ -75,15 +97,46 @@ Future<void> timeOldCopies(
         }
       }
     }
-    for (final (box, id) in copies) {
+    final lastRun = lastGoodRunAt(HiveService.readSyncLogs());
+    final queue = SyncSendQueue.read();
+    final now = DateTime.now().millisecondsSinceEpoch;
+    final times = <(String, String, int, int)>[];
+    for (final (kind, row) in copies) {
+      final id = '${row['id']}';
+      final at = row['updatedAtEpochMs'] as int;
+      // Done before a kill.
+      if (queue[id]?.at == at) continue;
+      final plainAt = plain[id];
+      var time = oldCopyTime(at, plainAt);
+      if (time != plainAt) {
+        if (lastRun != null && at > lastRun) time = at;
+        if (lastRun == null || at > lastRun - _aRun.inMilliseconds) {
+          queue.wait(
+            id,
+            kind: kind,
+            at: time,
+            reason: SyncSendReason.later,
+            now: now,
+          );
+        }
+      }
+      if (time != at) times.add((kind, id, at, time));
+    }
+    // First what counts as unsent: a kill in between must not forget it.
+    await runLocal(
+      () =>
+          HiveService.updateScopedMeta({kSyncSendQueueMetaKey: queue.toMeta()}),
+    );
+    for (final (kind, id, at, time) in times) {
       await runLocal(
         () => TrackerSyncGateWriter.retime(
-          box,
+          kind == 'tracker'
+              ? TrackerSyncGateWriter.trackers
+              : TrackerSyncGateWriter.entries,
           id,
           verify: checkCurrent,
-          at: (row) => isOldCopy(row)
-              ? oldCopyTime(row['updatedAtEpochMs'] as int, plain[id])
-              : null,
+          at: (row) =>
+              isOldCopy(row) && row['updatedAtEpochMs'] == at ? time : null,
         ),
       );
     }
