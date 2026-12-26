@@ -78,10 +78,32 @@ class SyncEnvelope {
 
   /// SHA-256 of the canonical (key-sorted) JSON encoding of [payload].
   /// Deterministic regardless of the map's construction order — the P0-02
-  /// client backfill uses this to verify an encrypt→decrypt round-trip
-  /// without ever persisting plaintext anywhere.
+  /// phone compares versions it has read with it. It never leaves the phone: a
+  /// short value could be guessed from it. What is sent is [contentTag].
   static String hashPayload(Map<String, dynamic> payload) {
     return pkg_crypto.sha256.convert(_canonicalBytes(payload)).toString();
+  }
+
+  static const String _tagLabel = 'lifeos/sync/content-hash/v1';
+
+  /// The `content_hash` of a row: tells two versions of one record apart, and
+  /// means nothing without the key of the account. HMAC-SHA256 over kind, id
+  /// and content, under a key derived from [key] with a label of its own. The
+  /// server compares it only with itself, and no reader checks it: the content
+  /// is authenticated by the envelope.
+  static Future<String> contentTag({
+    required Map<String, dynamic> payload,
+    required SecretKey key,
+    required SyncRecordContext context,
+  }) async {
+    final tagKey = pkg_crypto.Hmac(
+      pkg_crypto.sha256,
+      await key.extractBytes(),
+    ).convert(utf8.encode(_tagLabel)).bytes;
+    return pkg_crypto.Hmac(pkg_crypto.sha256, tagKey).convert([
+      ...utf8.encode('${context.recordType}|${context.id}|'),
+      ..._canonicalBytes(payload),
+    ]).toString();
   }
 
   static Future<SyncEnvelope> encrypt({
@@ -101,7 +123,11 @@ class SyncEnvelope {
     return SyncEnvelope(
       nonceB64: base64Encode(secretBox.nonce),
       ciphertextB64: base64Encode(combined),
-      contentHash: pkg_crypto.sha256.convert(plaintextBytes).toString(),
+      contentHash: await contentTag(
+        payload: payload,
+        key: key,
+        context: context,
+      ),
     );
   }
 

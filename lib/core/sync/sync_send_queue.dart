@@ -48,6 +48,10 @@ enum SyncSendReason {
   /// go through meanwhile, and everything from other devices arrives.
   quota;
 
+  /// The server had this record, in a form this app could not read. When it is
+  /// no longer there, it was deleted since; it is not "never sent".
+  bool get wasOnServer => this == newerFormat || this == unreadable;
+
   /// The fixed code shown and logged for the reason; null: no fault.
   String? get errorCode => switch (this) {
     later || newerFormat => null,
