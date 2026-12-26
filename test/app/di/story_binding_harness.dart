@@ -66,11 +66,12 @@ class StoryBindingHarness {
     String text, {
     String id = 'in-1',
     String? profileCurrency,
+    String ownerRef = storyBindingOwnerA,
   }) => proposeStory(
     StoryInput(
       inputId: id,
       text: text,
-      ownerRef: storyBindingOwnerA,
+      ownerRef: ownerRef,
       writtenAt: now,
       appLanguage: 'tr',
       profileCurrency: profileCurrency,

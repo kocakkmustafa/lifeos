@@ -27,17 +27,20 @@ class DriftFinancePortfolioPort implements FinancePortfolioPort {
   final DateTime Function() _clock;
 
   Expression<bool> _active($AssetsTable t, OwnerAtWrite o) =>
-      t.deletedAt.isNull() & o.owns(_db.assets);
+      t.deletedAt.isNull() & t.ownerRef.equals(o.ownerRef);
 
   @override
   Future<String?> currency(String ownerRef) async {
     final o = financeStoryOwner(_scope(), ownerRef);
     final rows =
         await (selectOf(_db, o, _db.financeProfiles)
-              ..where((t) => t.deletedAt.isNull() & o.owns(_db.financeProfiles))
+              ..where(
+                (t) => t.deletedAt.isNull() & t.ownerRef.equals(o.ownerRef),
+              )
               ..limit(1))
             .get();
-    return rows.isEmpty ? null : rows.single.currency;
+    // Without a profile the finance screens keep every value in USD.
+    return rows.isEmpty ? 'USD' : rows.single.currency;
   }
 
   @override
@@ -76,7 +79,7 @@ class DriftFinancePortfolioPort implements FinancePortfolioPort {
           .insert(
             AssetsCompanion.insert(
               id: recordId,
-              ownerRef: Value(o.rowOwner),
+              ownerRef: Value(o.ownerRef),
               assetName: row.name,
               assetType: row.type,
               quantity: Value(row.quantity),
