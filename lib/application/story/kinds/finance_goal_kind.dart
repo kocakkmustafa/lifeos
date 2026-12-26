@@ -65,6 +65,13 @@ final _pastSaving = _re(
   r'saved|ahorré|ahorramos|ahorrado|gespart|angespart)(?!\p{L})',
 );
 
+/// Words of a payment made: the money is gone, it is no target.
+final _paid = _re(
+  r'(?<!\p{L})(?:paid|spent|bought|öde(?:di|miş)\p{L}*|harca(?:dı|mış)\p{L}*|'
+  r'aldı(?:m|k)?|verdi(?:m|k)?|pagué|pagamos|gasté|gastamos|compré|bezahlt\p{L}*|'
+  r'ausgegeben|gekauft)(?!\p{L})',
+);
+
 /// A number glued to a multiplier ("200bin", "10k"): the reader skips it, so
 /// another amount must not stand in for it.
 final _gluedMultiplier = _re(
@@ -503,7 +510,8 @@ String financeGoalSummary(FinanceGoalRecord g) {
 
 // ── Kind ─────────────────────────────────────────────────────────────────
 
-class FinanceGoalKind implements StoryKind, KindDuplicates, KindDaylessTwins {
+class FinanceGoalKind
+    implements StoryKind, KindDuplicates, KindDaylessTwins, KindLeads {
   FinanceGoalKind({
     FinanceGoalPort? port,
     String Function() activeOwner = activeFinanceOwner,
@@ -529,6 +537,26 @@ class FinanceGoalKind implements StoryKind, KindDuplicates, KindDaylessTwins {
   };
   @override
   Set<String> get replaces => const {};
+
+  /// "save up 2000 EUR for a trip" names money no one paid, "save up for a
+  /// coffee machine" no caffeine; a sentence of a payment stays an expense
+  /// first.
+  @override
+  bool leads(Proposal own, Proposal other, StoryInput input) {
+    if (!const {'expense', 'measure'}.contains(other.kindId)) return false;
+    final text = input.text, end = RegExp(r'[.!?](?=\s|$)|\n');
+    final from = own.span.start.clamp(0, text.length);
+    final before = end.allMatches(text.substring(0, from));
+    final after = end.firstMatch(text.substring(from));
+    final sentence = text.substring(
+      before.isEmpty ? 0 : before.last.end,
+      after == null ? text.length : from + after.start,
+    );
+    // Capitals of Turkish: "ALDIM" is "aldım".
+    return !_paid.hasMatch(sentence) &&
+        !_paid.hasMatch(sentence.replaceAll('I', 'ı').replaceAll('İ', 'i'));
+  }
+
   @override
   final KindWriter writer;
   @override
@@ -632,6 +660,7 @@ class FinanceGoalKind implements StoryKind, KindDuplicates, KindDaylessTwins {
       values: c.values,
       money: c.values.isNotEmpty,
       currency: c.currency,
+      ownCurrency: true,
       names: namesOf(p, const ['name']),
       missing: {if (c.values.isEmpty) 'amount': SourceField.amount},
       checkDay: false,

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:lifeos/core/services/finance_rules_service.dart';
 import 'package:lifeos/domain/finance/finance_rule.dart';
+import 'package:lifeos/features/finance/finance_a_parts.dart' show finCategory;
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/features/today/presentation/widgets/health_front_page.dart'
     show HealthKvRow;
@@ -109,7 +110,10 @@ class _RuleRow extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final s = LifeStrings.of(context);
     final condition = '${_field(l10n)} ${_op(s)} "${rule.value}"';
-    final target = rule.targetCategory ?? s.financeRulesClearsCategory;
+    final target = switch (rule.targetCategory) {
+      final c? => finCategory(context, c),
+      null => s.financeRulesClearsCategory,
+    };
     final state = rule.enabled ? s.financeRulesOn : s.financeRulesOff;
     return HealthKvRow(
       title: condition,

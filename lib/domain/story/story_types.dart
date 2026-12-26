@@ -345,6 +345,10 @@ abstract class Proposal {
   /// a source record.
   int get partIndex;
 
+  /// Further parts this proposal read to their last word ("..., next payment
+  /// today" behind a subscription): they are answered with it.
+  Set<int> get moreParts => const {};
+
   /// The words this proposal covers; `SourceSpan(0, 0)` for a source record.
   SourceSpan get span;
   List<SourcedField> get fields;

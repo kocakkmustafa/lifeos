@@ -8,8 +8,11 @@ import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/repositories/write/asset_writes.dart';
 import 'package:lifeos/data/repositories/write/owned_gate_write.dart';
+import 'package:lifeos/data/sources/thing_costs_source.dart';
 import 'package:lifeos/domain/write_gate/write_types.dart' show WriteOp;
 import 'package:lifeos/domain/compute/asset_reminders.dart';
+import 'package:lifeos/shared/widgets/story_origin_line.dart'
+    show StoryHistoryIndexes;
 
 /// Varlıklar modülü (v2 L5) — fiziksel varlık envanteri, bakım/gider
 /// kayıtları ve hatırlatmalar için Drift-destekli okuma/yazma. Deletes
@@ -110,6 +113,10 @@ class AssetsRepository {
       ),
     );
   }
+
+  /// L2-067: the costs told of a thing, from the store the things are in.
+  ThingCostsSource get storyCosts =>
+      ThingCostsSource(_db, () => StoryHistoryIndexes.current);
 
   // ── Maintenance records ──────────────────────────────────
   Future<List<AssetMaintenanceRecordData>> getRecords(String assetId) {
@@ -330,11 +337,19 @@ class AssetDetailView {
     required this.asset,
     required this.records,
     required this.reminders,
+    this.costs = const [],
+    this.currency,
   });
 
   final PhysicalAssetData asset;
   final List<AssetMaintenanceRecordData> records;
   final List<AssetReminderData> reminders;
+
+  /// L2-067: the movements told of this thing in a story.
+  final List<ThingCost> costs;
+
+  /// The currency the person chose; null when none was.
+  final String? currency;
 }
 
 final assetDetailProvider = FutureProvider.autoDispose
@@ -344,12 +359,36 @@ final assetDetailProvider = FutureProvider.autoDispose
       if (asset == null) return null;
       final records = await repo.getRecords(assetId);
       final reminders = await repo.getReminders(assetId);
+      var told = const <ThingCost>[];
+      String? currency;
+      try {
+        final source = ref.watch(thingCostsProvider);
+        told = await source.of(assetId);
+        if (told.isNotEmpty ||
+            asset.purchaseCost != null ||
+            records.any((r) => r.amount != null)) {
+          currency = await source.currency();
+        }
+      } on Object {
+        // The thing and its own records stay readable without them.
+      }
       return AssetDetailView(
         asset: asset,
         records: records,
         reminders: reminders,
+        currency: currency,
+        costs: [
+          // A maintenance record that already carries its movement shows it.
+          for (final c in told)
+            if (!records.any((r) => r.financeTxId == c.id)) c,
+        ],
       );
     });
+
+/// The costs a story linked to a thing.
+final thingCostsProvider = Provider<ThingCostsSource>(
+  (ref) => ref.watch(assetsRepositoryProvider).storyCosts,
+);
 
 /// v2 L5 — tüm varlıklar için hesaplanmış hatırlatma/vade listesi. Ham
 /// ISO string→DateTime çevrimi burada yapılır; SAF motor
