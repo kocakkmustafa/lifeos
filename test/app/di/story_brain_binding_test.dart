@@ -5,6 +5,8 @@ import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/app/di/story_brain_binding.dart';
+import 'package:lifeos/app/di/today_providers.dart';
+import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/application/story/kinds/measure_kind.dart';
 import 'package:lifeos/application/story/story_kinds.dart';
 import 'package:lifeos/core/services/memory_category_preferences.dart';
@@ -29,8 +31,10 @@ import 'package:lifeos/features/brain/story_day_cells.dart';
 import 'package:lifeos/features/today/data/models/daily_entry.dart';
 import 'package:lifeos/features/today/data/repositories/daily_entry_repository.dart';
 import 'package:lifeos/features/today/domain/capture_finance_once.dart';
+import 'package:lifeos/features/today/domain/models/ai_entry_models.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../helpers/ai_answer_confirmed.dart';
 import 'story_binding_harness.dart';
 
 void main() {
@@ -135,6 +139,37 @@ void main() {
       expect(await value(water), 2300);
     },
   );
+
+  test('AI on: water and sleep saved from the AI card reach the day cell '
+      'through the real writer, beside a story, once each', () async {
+    await say('dün 300 ml su içtim');
+    final c = ProviderContainer(
+      overrides: [appDatabaseProvider.overrideWithValue(h.db)],
+    );
+    addTearDown(c.dispose);
+    final applied = await c
+        .read(aiEntryApplyServiceProvider)
+        .applyConfirmed(
+          const AiParseResult(
+            confidence: 1,
+            actions: [
+              AiAction(
+                type: 'health_log',
+                date: '2026-12-23',
+                data: {'water_ml': 500, 'sleep_hours': 7},
+              ),
+            ],
+          ),
+        );
+    expect(applied, 1);
+    expect(await value(water), 800);
+    expect(await value(sleep), 7);
+    // A new start counts nothing twice.
+    unbindStoryBrain();
+    bindStoryBrain();
+    expect(await value(water), 800);
+    expect(await value(sleep), 7);
+  });
 
   test('undo takes it back; nothing left is no cell', () async {
     final saved = await say('dün 2 litre su içtim');

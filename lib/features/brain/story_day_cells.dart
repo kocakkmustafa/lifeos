@@ -21,6 +21,10 @@ const kStoryShare = 'story';
 /// The `source` of a day entry saved from a story.
 const kStoryEntrySource = 'story';
 
+/// The `source` of a day entry saved from the chat's AI card. Like a story's
+/// it is told to the brain by nobody else, so it is settled here too.
+const kAiChatEntrySource = 'ai_chat';
+
 Map<String, double> _ledgerOf(Cell? cell) {
   final raw = cell?.data[kStoryShare];
   return {
@@ -79,7 +83,8 @@ abstract final class StoryShareReset {
   }
 }
 
-/// One stored water or sleep entry of the active account: a story's, or a
+/// One stored water or sleep entry of the active account: a story's (the
+/// chat's AI card counts as one), or a
 /// quick capture's ([story] false).
 typedef DayAmount = ({
   String id,

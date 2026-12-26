@@ -113,7 +113,9 @@ DayAmount? _amountOf(Map raw) {
   final type = raw['trackerType'];
   final sleep = type == TrackerTypes.sleepTstMin;
   if (!sleep && type != TrackerTypes.hydrationMl) return null;
-  final story = raw['source'] == kStoryEntrySource;
+  // Both were saved from a card of the chat and told to nobody else.
+  final story =
+      raw['source'] == kStoryEntrySource || raw['source'] == kAiChatEntrySource;
   // Only what reaches the brain by itself decides a day beside a story.
   if (!story && raw['source'] != 'quick_capture') return null;
   final value = raw['value'];

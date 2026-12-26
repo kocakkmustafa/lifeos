@@ -55,6 +55,12 @@ final smartQuestionDraftSinkProvider = Provider<void Function(String line)?>(
   (_) => null,
 );
 
+/// L2-100: the metrics whose answer the chat can store right now; null = no
+/// limit (the card is the earlier one). A question about any other metric
+/// would close with nothing stored, so it is not asked. Bound by the
+/// composition root while the story slice is on (`lib/app/di`).
+final smartQuestionStorableProvider = Provider<Set<String>?>((_) => null);
+
 /// [current] chat draft with the answer's [line] added on its own line, once:
 /// the person's half-written text stays, and a line already there is not
 /// added again. The trailing space lets the value follow the words.
@@ -81,10 +87,16 @@ final smartQuestionProvider = FutureProvider.autoDispose<SmartQuestion?>((
   } catch (_) {
     return null;
   }
+  final storable = ref.watch(smartQuestionStorableProvider);
   final view = await ref.watch(brainCrossMetricInsightsProvider.future);
   final asked = await ref.watch(smartQuestionAskedLoaderProvider)(scope);
   return computeScreenSmartQuestion(
-    byKindDay: view.byKindDay,
+    byKindDay: storable == null
+        ? view.byKindDay
+        : {
+            for (final e in view.byKindDay.entries)
+              if (storable.contains(e.key)) e.key: e.value,
+          },
     kindAreas: view.kindAreas,
     routineKinds: view.routineKinds,
     hasLabel: (k) =>
