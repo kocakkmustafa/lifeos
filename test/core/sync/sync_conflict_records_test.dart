@@ -32,6 +32,8 @@ void main() {
   tearDown(() => f.stop());
 
   int at(Duration ago) => now - ago.inMilliseconds;
+  // The time of an edit made here: always after the runs before it.
+  int justNow() => DateTime.now().millisecondsSinceEpoch + 1;
   const minute = Duration(minutes: 1);
   List<Json> audits() => HiveService.readConflictAudits();
   Json audit(String id) => audits().singleWhere((a) => a['entityId'] == id);
@@ -219,7 +221,7 @@ void main() {
       test('an edit of this device that another one deletes is kept', () async {
         await write(kind, record(kind, at(minute * 9), 'phone-a', 'First'));
         await SyncService.syncNow();
-        await write(kind, record(kind, now + 1000, 'phone-a', 'Mine'));
+        await write(kind, record(kind, justNow(), 'phone-a', 'Mine'));
         final gone = DateTime.fromMillisecondsSinceEpoch(now + 60000);
         f.server.put(
           await SyncDevicesFixture.seal(
@@ -325,7 +327,7 @@ void main() {
           author: 'phone-b',
         ),
       );
-      await write('tracker', record('tracker', now + 1000, 'phone-a', 'Mine'));
+      await write('tracker', record('tracker', justNow(), 'phone-a', 'Mine'));
       await SyncService.syncNow();
       expect(stored('tracker', _t)!['title'], 'Mine');
       final kept = audits().firstWhere(
@@ -383,7 +385,7 @@ void main() {
         await f.use('phone-b');
         await SyncService.syncNow();
         expect(stored('tracker', _t)!['title'], '1');
-        await write('tracker', record('tracker', now + 1000, 'phone-b', '2'));
+        await write('tracker', record('tracker', justNow(), 'phone-b', '2'));
         await SyncService.syncNow();
         expect(f.status, 'success');
         await f.use('phone-a');
@@ -563,7 +565,7 @@ void main() {
         'conflict', () async {
       await write('plan', record('plan', at(minute * 9), 'phone-a', 'First'));
       await SyncService.syncNow();
-      await write('plan', record('plan', now + 1000, 'phone-a', 'Second'));
+      await write('plan', record('plan', justNow(), 'phone-a', 'Second'));
       await SyncService.syncNow();
       expect(audits().where((a) => a['needsReview'] == true), isEmpty);
     });
@@ -571,7 +573,7 @@ void main() {
 
   test('of a record erased for good no copy is made', () async {
     await write('tracker', record('tracker', at(minute * 9), 'phone-a', '1'));
-    await write('entry', record('entry', now + 1000, 'phone-a', 'Mine'));
+    await write('entry', record('entry', justNow(), 'phone-a', 'Mine'));
     await HiveService.writePermanentErasures({_t: 'tracker'});
     expect(HiveService.isPermanentlyErased(_t), isTrue);
     final conflicts = SyncConflicts.read('phone-a', 0);
@@ -593,7 +595,7 @@ void main() {
       kSyncRunAtMetaKey: now + const Duration(days: 1).inMilliseconds,
       'lastSyncAtEpochMs': now + const Duration(days: 1).inMilliseconds,
     });
-    await write('tracker', record('tracker', now + 1000, 'phone-a', 'Mine'));
+    await write('tracker', record('tracker', justNow(), 'phone-a', 'Mine'));
     final gone = DateTime.fromMillisecondsSinceEpoch(now + 60000);
     f.server.put(
       await SyncDevicesFixture.seal(
