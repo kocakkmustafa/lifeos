@@ -124,8 +124,6 @@ void main() {
     ScopeService.setCurrentUserId('a');
     await HiveService.initForTesting(dir.path, cipher: HiveAesCipher(_key));
     await Hive.openBox<Map>('ai_memory_facts');
-    // As at start: the personal meta box is open before any screen.
-    await PersonalMetaBox.store.open();
     prefs();
     db = AppDatabase.forTesting(NativeDatabase.memory());
     // Before the start: never in it.

@@ -14,7 +14,6 @@ import 'package:lifeos/core/database/encryption_key_manager.dart';
 import 'package:lifeos/core/services/device_id_service.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
-import 'package:lifeos/core/storage/personal_meta_box.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/domain/story/story_pipeline.dart';
 import 'package:lifeos/domain/story/story_types.dart';
@@ -45,7 +44,6 @@ class StoryBindingHarness {
       fixture.path,
       cipher: HiveAesCipher(List.generate(32, (i) => (i * 7 + 5) % 256)),
     );
-    await PersonalMetaBox.store.open();
     db = AppDatabase.forTesting(NativeDatabase.memory());
     // The real start: its call lines bind the ports under test.
     await startWriteGateRuntime(db, diag: (_) {});

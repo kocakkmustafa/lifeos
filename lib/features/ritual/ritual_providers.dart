@@ -151,17 +151,13 @@ final ritualDueProvider = AsyncNotifierProvider<RitualDueNotifier, RitualSlot?>(
   RitualDueNotifier.new,
 );
 
-/// The owner's own choice: the ritual switched off. Unreadable = shown as
-/// on, but [ritualDueProvider] asks nothing then.
+/// The owner's own choice: the ritual switched off. Unreadable = an error,
+/// which the Settings row says; [ritualDueProvider] asks nothing then.
 final ritualOffProvider = FutureProvider.autoDispose<bool>((ref) async {
   ref.watch(ritualDueProvider);
   final owner = ref.watch(ritualOwnerProvider)();
-  try {
-    return await ref.watch(ritualLedgerProvider).isOff(owner);
-  } on Object {
-    return false;
-  }
-});
+  return ref.watch(ritualLedgerProvider).isOff(owner);
+}, retry: (_, _) => null);
 
 /// Switches the ritual off or on for the signed-in owner and reads the due
 /// slot again. Throws when the choice could not be kept.

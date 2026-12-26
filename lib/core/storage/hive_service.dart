@@ -622,6 +622,8 @@ class HiveService {
       _openAppHealthLogsBox(),
       _openConflictAuditsBox(),
       if (_cipher != null) PersonalBoxes.migrateLegacyDaily(),
+      // Stores that read this box at once only ask whether it is open.
+      if (_cipher != null) PersonalMetaBox.ensureOpen(),
     ]);
   }
 
@@ -2629,12 +2631,8 @@ class HiveService {
     //
     // Attempt independent cleanup even when a file failed. The final receipt
     // must still report that failure; continuing is not equivalent to success.
-    await progress.attempt(() async {
-      await _openV2Boxes();
-    });
-    await progress.attempt(() async {
-      await _openAllBoxes();
-    });
+    await progress.attempt(_openV2Boxes);
+    await progress.attempt(_openAllBoxes);
 
     // Inside best-effort handling for the same reason the reopen is: this is
     // the tail of the wipe, and anything that escapes here skips the caller's

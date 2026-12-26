@@ -25,6 +25,7 @@ class MeaningConsentStore {
     this.read = PersonalMetaBox.read,
     this.write = PersonalMetaBox.write,
     this.isOpen = _boxOpen,
+    this.ensureOpen = PersonalMetaBox.ensureOpen,
     this.clock = DateTime.now,
   });
 
@@ -38,6 +39,9 @@ class MeaningConsentStore {
   final bool Function() isOpen;
 
   final DateTime Function() clock;
+
+  /// Asked when the box is closed; false = it does not open now.
+  final Future<bool> Function() ensureOpen;
 
   static bool _boxOpen() => Hive.isBoxOpen(PersonalMetaBox.boxName);
 
@@ -71,8 +75,10 @@ class MeaningConsentStore {
 
   /// Stores the consent of now. A deletion still owed by the service stays
   /// marked.
-  Future<void> grant({required String scope}) =>
-      _set(scope, granted: true, forget: forgetPending(scope: scope));
+  Future<void> grant({required String scope}) async {
+    if (!isOpen()) await ensureOpen();
+    await _set(scope, granted: true, forget: forgetPending(scope: scope));
+  }
 
   /// Stores the withdrawal, with the deletion at the service marked as owed
   /// until [forgotten] is called: a stop in between does not lose it.

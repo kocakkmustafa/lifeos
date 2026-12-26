@@ -101,7 +101,8 @@ class RitualSettingsRow extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     if (!ritualOn) return const SizedBox.shrink();
     final l10n = AppLocalizations.of(context)!;
-    final off = ref.watch(ritualOffProvider).asData?.value;
+    final choice = ref.watch(ritualOffProvider);
+    final off = choice.asData?.value;
     final p = LifePalette.of(context);
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -112,7 +113,7 @@ class RitualSettingsRow extends ConsumerWidget {
         contentPadding: EdgeInsets.zero,
         title: Text(l10n.ritualSettingsTitle, style: LifeType.body(context)),
         subtitle: Text(
-          l10n.ritualSettingsSub,
+          choice.hasError ? l10n.nehirLoadError : l10n.ritualSettingsSub,
           style: LifeType.caption(context),
         ),
         value: off == false,
