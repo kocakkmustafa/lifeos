@@ -94,6 +94,18 @@ abstract class StoryRowReader implements StoryRecordReader {
       p;
 }
 
+/// A field of a reader's proposal: the value the record holds now.
+SourcedField savedField(String key, FieldSpec spec, Object? value) =>
+    SourcedField(
+      key: key,
+      spec: spec,
+      value: value,
+      conversion: SourceConversion.confirmed,
+      checkFields: spec is MoneySpec
+          ? const {SourceField.amount, SourceField.currency}
+          : const {},
+    );
+
 /// Readers by kind id, bound at start next to the kinds' ports.
 abstract final class StoryRecordReaders {
   static Map<String, StoryRecordReader> current = const {};
@@ -418,7 +430,14 @@ class StoryHistory {
         return const HistoryResult(HistoryStatus.foreignOwner);
       }
     }
-    final ctx = storyContextOf(_inputOf(record, now), now);
+    // The currency the record is kept in is the one its kind checks against.
+    final kept = row == null
+        ? null
+        : [
+            for (final f in base.fields)
+              if (f.value case final Money m) m.currency,
+          ].firstOrNull;
+    final ctx = storyContextOf(_inputOf(record, now, currency: kept), now);
     final problems = kind.validate(p, ctx);
     if (problems.isNotEmpty) {
       return HistoryResult(HistoryStatus.invalid, problems: problems);
@@ -650,12 +669,14 @@ class StoryHistory {
     }
   }
 
-  StoryInput _inputOf(HistoryRecord record, DateTime now) => StoryInput(
-    inputId: 'history',
-    text: '',
-    ownerRef: record.ownerRef,
-    writtenAt: now,
-  );
+  StoryInput _inputOf(HistoryRecord record, DateTime now, {String? currency}) =>
+      StoryInput(
+        inputId: 'history',
+        text: '',
+        ownerRef: record.ownerRef,
+        writtenAt: now,
+        profileCurrency: currency,
+      );
 
   /// Keeps the change's entry (same words, same record) so the list finds
   /// it after a restart. True when added, false when it was there, null when

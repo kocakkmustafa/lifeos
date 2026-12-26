@@ -23,6 +23,7 @@ import 'package:lifeos/domain/story/story_kind.dart';
 import 'package:lifeos/domain/story/story_totals.dart';
 import 'package:lifeos/domain/story/story_types.dart';
 import 'package:lifeos/domain/write_gate/journaled_write.dart';
+import 'package:lifeos/domain/write_gate/write_types.dart';
 import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
 
 /// Journal kind of a finance rule.
@@ -444,6 +445,11 @@ class FinanceRuleFamily implements TxFamily {
       : store.put(recordId, {...state}..remove(kTxOwnerField));
 }
 
+/// The rule to change is not the owner's saved rule (any more).
+class FinanceRuleGone implements Exception {
+  const FinanceRuleGone();
+}
+
 class FinanceRuleWriter implements KindWriter {
   FinanceRuleWriter(this.store, {this.activeOwner = activeFinanceOwner});
 
@@ -456,6 +462,7 @@ class FinanceRuleWriter implements KindWriter {
     if (store is BoundFinanceRuleStore && !store.bound) {
       return const KindWriteResult(StoryWriteStatus.noGate);
     }
+    if (c.correction || c.op == WriteOp.delete) return _change(p, c);
     if (p is! FinanceRuleProposal || financeRuleProblems(p).isNotEmpty) {
       return KindWriteResult(StoryWriteStatus.rejected, recordId: c.recordId);
     }
@@ -468,6 +475,57 @@ class FinanceRuleWriter implements KindWriter {
       targetCategory: p.category,
       createdAt: c.occurredAt.toUtc().toIso8601String(),
     );
+    return _keep(
+      c,
+      () => store.put(c.recordId, {
+        ...rule.toMap(),
+        financeRuleOwnerKey: c.ownerRef,
+      }),
+    );
+  }
+
+  /// L2-080 — a correction or a deletion of the owner's saved rule, by its
+  /// id. What the rules screen set (field, order, on or off, a name of its
+  /// own) and the time it was made stay.
+  Future<KindWriteResult> _change(Proposal p, KindWriteContext c) async {
+    KindWriteResult refused(String why) => KindWriteResult(
+      StoryWriteStatus.rejected,
+      recordId: c.recordId,
+      error: why,
+    );
+    final delete = c.op == WriteOp.delete;
+    if (c.replaces == null || c.replaces != c.recordId) {
+      return refused('replaces');
+    }
+    if (p is! FinanceRuleProposal ||
+        (!delete &&
+            (c.op != WriteOp.update || financeRuleProblems(p).isNotEmpty))) {
+      return refused('invalid');
+    }
+    Future<void> apply() async {
+      final row = await store.get(c.recordId);
+      if (row == null || row[financeRuleOwnerKey] != c.ownerRef) {
+        throw const FinanceRuleGone();
+      }
+      if (delete) return store.remove(c.recordId);
+      final old = FinanceRule.fromMap(row);
+      final told = '${old.value} → ${old.targetCategory}';
+      await store.put(c.recordId, {
+        ...row,
+        'value': p.pattern,
+        'targetCategory': p.category,
+        if (old.name == told) 'name': '${p.pattern} → ${p.category}',
+      });
+    }
+
+    return _keep(c, apply);
+  }
+
+  /// ONE gated write of the box row [c] names.
+  Future<KindWriteResult> _keep(
+    KindWriteContext c,
+    Future<void> Function() change,
+  ) async {
     // The box is no part of the database transaction: a write that is not
     // applied (the journal row failed after the put) takes its row back, so
     // no rule stands without the person's saved choice and its undo.
@@ -488,10 +546,7 @@ class FinanceRuleWriter implements KindWriter {
       activeOwner: activeOwner,
       apply: () async {
         put = true;
-        await store.put(c.recordId, {
-          ...rule.toMap(),
-          financeRuleOwnerKey: c.ownerRef,
-        });
+        await change();
       },
     );
     if (put &&
