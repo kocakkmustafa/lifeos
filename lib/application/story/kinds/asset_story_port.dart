@@ -19,7 +19,7 @@ class AssetForeignOwner implements Exception {
   const AssetForeignOwner();
 }
 
-class GateAssetStoryPort implements AssetStoryPort {
+class GateAssetStoryPort implements AssetStoryPort, AssetRowStory {
   GateAssetStoryPort(
     this._db, {
     String Function()? scope,
@@ -53,6 +53,7 @@ class GateAssetStoryPort implements AssetStoryPort {
         name: t.name,
         kind: t.kind,
         warrantyUntil: t.warrantyUntil,
+        purchaseDate: t.purchaseDate,
       ),
   ];
 
@@ -115,4 +116,43 @@ class GateAssetStoryPort implements AssetStoryPort {
     dueDate: row.dueDate,
     dueKm: row.dueKm,
   );
+
+  @override
+  Future<void> amendThing(String ownerRef, AssetThing row) =>
+      _writes.amendThing(
+        _ownerOf(ownerRef),
+        row.id,
+        name: row.name,
+        kind: row.kind,
+        purchaseDate: row.purchaseDate,
+        warrantyUntil: row.warrantyUntil,
+        now: _clock().toUtc(),
+      );
+
+  @override
+  Future<bool> thingInUse(String ownerRef, String id) =>
+      _writes.inUse(_ownerOf(ownerRef), id);
+
+  @override
+  Future<void> removeThing(String ownerRef, String id) async {
+    final o = _ownerOf(ownerRef);
+    if (await _writes.inUse(o, id)) throw const AssetInUse();
+    await _writes.removeThing(o, id, _clock().toUtc());
+  }
+
+  @override
+  Future<void> amendReminder(String ownerRef, AssetDue row) =>
+      _writes.amendReminder(
+        _ownerOf(ownerRef),
+        id: row.id,
+        assetId: row.assetId,
+        kind: row.kind,
+        dueDate: row.dueDate,
+        dueKm: row.dueKm,
+        now: _clock().toUtc(),
+      );
+
+  @override
+  Future<void> removeReminder(String ownerRef, String id) =>
+      _writes.removeReminder(_ownerOf(ownerRef), id, _clock().toUtc());
 }

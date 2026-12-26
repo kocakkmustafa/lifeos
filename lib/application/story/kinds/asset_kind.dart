@@ -21,6 +21,7 @@
 /// - Done work, a wish, someone else's thing, a question: no proposal.
 library;
 
+import 'package:lifeos/application/story/kinds/asset_rows.dart';
 import 'package:lifeos/application/story/kinds/finance_story_words.dart';
 import 'package:lifeos/application/story/story_kind_support.dart';
 import 'package:lifeos/application/story/story_origin_store.dart';
@@ -31,6 +32,8 @@ import 'package:lifeos/domain/story/story_kind.dart';
 import 'package:lifeos/domain/story/story_totals.dart';
 import 'package:lifeos/domain/story/story_types.dart';
 import 'package:lifeos/domain/write_gate/write_types.dart';
+
+export 'package:lifeos/application/story/kinds/asset_rows.dart';
 
 /// Kind id of the story slice.
 const assetKindId = 'asset';
@@ -449,7 +452,12 @@ class AssetProposal extends Proposal {
     this.thingClass,
     this.classSpan,
     this.prepared = false,
+    this.saved,
   });
+
+  /// The values of the saved row the proposal was read from (the history);
+  /// null for new words. A value the row already holds is never refused.
+  final ({String? name, String? kind, String? due})? saved;
 
   final AssetAct act;
   @override
@@ -503,6 +511,7 @@ class AssetProposal extends Proposal {
         thingClass: thingClass,
         classSpan: classSpan,
         prepared: prepared ?? this.prepared,
+        saved: saved,
       );
 
   @override
@@ -536,71 +545,6 @@ class AssetProposal extends Proposal {
   };
 }
 
-// ── Port ─────────────────────────────────────────────────────────────────
-
-/// A thing of the owner as the asset screens read it (not deleted).
-class AssetThing {
-  const AssetThing({
-    required this.id,
-    required this.name,
-    required this.kind,
-    this.warrantyUntil,
-  });
-  final String id;
-  final String name;
-  final String kind;
-  final String? warrantyUntil;
-}
-
-/// An open reminder of a thing of the owner (not deleted).
-class AssetDue {
-  const AssetDue({
-    required this.id,
-    required this.assetId,
-    required this.kind,
-    this.dueDate,
-    this.dueKm,
-  });
-  final String id;
-  final String assetId;
-  final String kind;
-  final String? dueDate;
-  final double? dueKm;
-}
-
-/// The asset family of L2-042 seen by this kind. The app binds it at start;
-/// null = not bound (the writer answers noGate). Every method serves
-/// [ownerRef] only and throws for another active owner; the three writes run
-/// inside the gate's transaction only.
-abstract interface class AssetStoryPort {
-  Future<List<AssetThing>> things(String ownerRef);
-  Future<List<AssetDue>> reminders(String ownerRef);
-
-  /// A new thing [id]; no cost (the cost is the expense's).
-  Future<void> createThing(
-    String ownerRef,
-    String id, {
-    required String name,
-    required String kind,
-    String? purchaseDate,
-    String? warrantyUntil,
-  });
-
-  /// The warranty date of the owner's thing [assetId].
-  Future<void> setWarranty(String ownerRef, String assetId, String day);
-
-  /// Reminder [row]: a new row, or ([create] false) the due of that row.
-  Future<void> putReminder(
-    String ownerRef,
-    AssetDue row, {
-    required bool create,
-  });
-}
-
-abstract final class AssetStoryPorts {
-  static AssetStoryPort? current;
-}
-
 /// The thing or reminder changed between the check and the write.
 class AssetChanged implements Exception {
   const AssetChanged();
@@ -612,6 +556,7 @@ class AssetChanged implements Exception {
 /// [today]: the day the story was written.
 List<FieldProblem> assetProblems(AssetProposal p, DateTime today) {
   final day0 = DateTime(today.year, today.month, today.day);
+  final saved = p.saved;
   final out = <FieldProblem>[];
   for (final f in p.fields) {
     if (!f.hasSource) out.add(FieldProblem(f.key, 'no_source'));
@@ -624,22 +569,24 @@ List<FieldProblem> assetProblems(AssetProposal p, DateTime today) {
   switch (p.act) {
     case AssetAct.thing:
       out.addAll(
-        askedProblems(p, const [
+        askedProblems(p, [
           'name',
           'kind',
-          'day',
+          if (saved == null) 'day',
         ]).where((f) => f.code == 'asked'),
       );
       final n = p.name;
-      if (n != null && (n.length < 2 || n.length > 60)) {
+      if (n != null && n != saved?.name && (n.length < 2 || n.length > 60)) {
         out.add(const FieldProblem('name', 'invalid'));
       }
-      if (p.thingKind != null && !assetClasses.contains(p.thingKind)) {
+      if (p.thingKind != null &&
+          p.thingKind != saved?.kind &&
+          !assetClasses.contains(p.thingKind)) {
         out.add(const FieldProblem('kind', 'invalid'));
       }
       if (badDay('day')) out.add(const FieldProblem('day', 'invalid'));
       // A warranty field the words opened but no date was found: asked.
-      if (p.field('warranty') case final w? when w.asked) {
+      if (p.field('warranty') case final w? when w.asked && saved == null) {
         out.add(const FieldProblem('warranty', 'asked'));
       }
       if (badDay('warranty')) {
@@ -663,12 +610,13 @@ List<FieldProblem> assetProblems(AssetProposal p, DateTime today) {
         ]).where((f) => f.code == 'asked'),
       );
       if (p.reminderKind != null &&
+          p.reminderKind != saved?.kind &&
           !assetReminderKinds.contains(p.reminderKind)) {
         out.add(const FieldProblem('reminder', 'invalid'));
       }
       final due = parseStoryDay(p.dueDay);
       if (badDay('due')) out.add(const FieldProblem('due', 'invalid'));
-      if (due != null && !due.isAfter(day0)) {
+      if (due != null && !due.isAfter(day0) && p.dueDay != saved?.due) {
         out.add(const FieldProblem('due', 'past'));
       }
       final km = p.dueKm;
@@ -787,9 +735,12 @@ class AssetWriter implements KindWriter {
         recordId: c.recordId,
       );
     }
-    if (assetProblems(p, c.occurredAt.toLocal()).isNotEmpty) {
+    final change = c.correction || c.op == WriteOp.delete;
+    if (c.op != WriteOp.delete &&
+        assetProblems(p, c.occurredAt.toLocal()).isNotEmpty) {
       return _refused(c, 'invalid');
     }
+    if (change) return assetRowChange(p, c, port, _activeOwner);
     final List<AssetThing> things;
     final List<AssetDue> dues;
     try {

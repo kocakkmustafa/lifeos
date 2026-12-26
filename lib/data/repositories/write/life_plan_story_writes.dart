@@ -175,17 +175,165 @@ class LifePlanStoryWrites {
     );
   }
 
+  /// The owner's standing step [id] with its standing plan; null when one of
+  /// them is gone.
+  Future<({LongTermGoalData plan, GoalProgressLogData step})?> standingStep(
+    OwnerAtWrite owner,
+    String id,
+  ) async {
+    final step = await (selectOf(
+      _db,
+      owner,
+      _db.goalProgressLogs,
+    )..where((t) => t.id.equals(id) & t.deletedAt.isNull())).getSingleOrNull();
+    if (step == null) return null;
+    for (final g in await activePlans(owner)) {
+      if (g.id == step.goalId) return (plan: g, step: step);
+    }
+    return null;
+  }
+
+  Future<LongTermGoalData> _standingPlan(LifePlanStoryWrite w) async =>
+      (await activePlans(
+        w.owner,
+      )).where((g) => g.id == w.storyRecordId).firstOrNull ??
+      (throw const _Refused('gone'));
+
+  Future<void> _writePlanRow(
+    LifePlanStoryWrite w,
+    LongTermGoalsCompanion change,
+  ) async {
+    final n = await (updateOf(
+      _db,
+      w.owner,
+      _db.longTermGoals,
+    )..where((t) => t.id.equals(w.storyRecordId))).write(change);
+    if (n != 1) throw const _Refused('gone');
+  }
+
+  Future<void> _writeStepRow(
+    LifePlanStoryWrite w,
+    GoalProgressLogsCompanion change,
+  ) async {
+    if (await standingStep(w.owner, w.storyRecordId) == null) {
+      throw const _Refused('gone');
+    }
+    final n = await (updateOf(
+      _db,
+      w.owner,
+      _db.goalProgressLogs,
+    )..where((t) => t.id.equals(w.storyRecordId))).write(change);
+    if (n != 1) throw const _Refused('gone');
+  }
+
+  /// L2-080 — a correction of the owner's standing plan
+  /// [LifePlanStoryWrite.storyRecordId]. Refused when another plan has the
+  /// name. A description of its own and, with the horizon unchanged, the
+  /// target day stay.
+  Future<WriteResult> amendPlan(
+    LifePlanStoryWrite w, {
+    required String type,
+    required String title,
+    required String Function(String) keyOf,
+    required String horizon,
+    required String Function(DateTime made) targetDateFrom,
+    required DateTime now,
+  }) => _run(
+    w,
+    kind: kLifePlanKind,
+    op: WriteOp.update,
+    recordId: w.storyRecordId,
+    body: () async {
+      final old = await _standingPlan(w);
+      if ((await activePlans(
+        w.owner,
+      )).any((g) => g.id != old.id && keyOf(g.title) == keyOf(title))) {
+        throw const _Refused('exists');
+      }
+      await _writePlanRow(
+        w,
+        LongTermGoalsCompanion(
+          title: Value(title),
+          description: old.description == old.title
+              ? Value(title)
+              : const Value.absent(),
+          linkedModule: Value(type),
+          horizon: Value(horizon),
+          targetDate: old.horizon == horizon
+              ? const Value.absent()
+              : Value(targetDateFrom(old.createdAt)),
+          updatedAt: Value(now),
+        ),
+      );
+    },
+  );
+
+  /// Marks the owner's standing plan deleted; its progress rows stay.
+  Future<WriteResult> removePlan(
+    LifePlanStoryWrite w, {
+    required DateTime now,
+  }) => _run(
+    w,
+    kind: kLifePlanKind,
+    op: WriteOp.delete,
+    recordId: w.storyRecordId,
+    body: () async {
+      await _standingPlan(w);
+      await _writePlanRow(
+        w,
+        LongTermGoalsCompanion(deletedAt: Value(now), updatedAt: Value(now)),
+      );
+    },
+  );
+
+  /// A correction of the owner's standing progress step.
+  Future<WriteResult> amendProgress(
+    LifePlanStoryWrite w, {
+    required double percent,
+    required String day,
+    required DateTime now,
+  }) => _run(
+    w,
+    kind: kLifePlanProgressKind,
+    op: WriteOp.update,
+    recordId: w.storyRecordId,
+    body: () => _writeStepRow(
+      w,
+      GoalProgressLogsCompanion(
+        progressPercent: Value(percent),
+        date: Value(day),
+        updatedAt: Value(now),
+      ),
+    ),
+  );
+
+  /// Marks the owner's standing progress step deleted.
+  Future<WriteResult> removeProgress(
+    LifePlanStoryWrite w, {
+    required DateTime now,
+  }) => _run(
+    w,
+    kind: kLifePlanProgressKind,
+    op: WriteOp.delete,
+    recordId: w.storyRecordId,
+    body: () => _writeStepRow(
+      w,
+      GoalProgressLogsCompanion(deletedAt: Value(now), updatedAt: Value(now)),
+    ),
+  );
+
   Future<WriteResult> _run(
     LifePlanStoryWrite w, {
     required String kind,
     required String recordId,
+    WriteOp op = WriteOp.create,
     required Future<void> Function() body,
   }) async {
     _Refused? refused;
     final r = await w.gate.run(
       TxWrite(
         kind: kind,
-        op: WriteOp.create,
+        op: op,
         recordId: recordId,
         ownerRef: w.owner.ownerRef,
         source: w.source,

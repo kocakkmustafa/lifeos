@@ -21,7 +21,7 @@ import 'package:lifeos/domain/story/story_kind.dart';
 import 'package:lifeos/domain/write_gate/store_executor.dart';
 import 'package:lifeos/domain/write_gate/write_types.dart';
 
-class GatePlanStoryPort implements PlanStoryPort {
+class GatePlanStoryPort implements PlanStoryPort, PlanRowStory {
   GatePlanStoryPort({
     StoreExecutor? Function()? executor,
     DateTime Function()? clock,
@@ -88,6 +88,166 @@ class GatePlanStoryPort implements PlanStoryPort {
     if (_executor() == null) return _refused('noGate');
     final cad = PlanCadence.values.where((x) => x.name == cadence);
     if (cad.isEmpty) return _refused('cadence');
+    return _queued(c, (scope, ex, known, plans, device, checkCurrent) async {
+      final id = planIdOf(c.recordId);
+      // Inside the queue: the category must still be there and active,
+      // and the same plan made meanwhile is never doubled.
+      if (!known.any((t) => t.id == trackerId && !t.archived)) {
+        return _refused('noCategory');
+      }
+      if (plans.any(
+        (p) => p.id != id && samePlan(p, trackerId, cadence, title),
+      )) {
+        return _refused('exists');
+      }
+      checkCurrent();
+      final now = _clock().millisecondsSinceEpoch;
+      final plan = TrackerPlan(
+        id: id,
+        trackerId: trackerId,
+        cadence: cad.single,
+        title: title.trim(),
+        deviceId: device,
+        createdAtEpochMs: now,
+        updatedAtEpochMs: now,
+      );
+      return _commit(c, WriteOp.create, id, ex, [
+        WriteStep(
+          stepNo: 0,
+          store: StoreKind.hive,
+          op: WriteOp.create,
+          target: 'tracker_plans/$scope/$id',
+          payload: plan.toMap(),
+        ),
+      ]);
+    });
+  }
+
+  @override
+  Future<WriteResult> amendPlan(
+    KindWriteContext c, {
+    required String cadence,
+    required String title,
+  }) => _queued(c, (scope, ex, _, plans, device, checkCurrent) async {
+    final id = c.recordId;
+    final row = _standing(scope, id);
+    final own = plans.where((p) => p.id == id).firstOrNull;
+    if (row == null || own == null) return _refused('gone');
+    if (plans.any(
+      (p) => p.id != id && samePlan(p, own.trackerId, cadence, title),
+    )) {
+      return _refused('exists');
+    }
+    checkCurrent();
+    return _commit(c, c.op, id, ex, [
+      WriteStep(
+        stepNo: 0,
+        store: StoreKind.hive,
+        op: WriteOp.update,
+        target: 'tracker_plans/$scope/$id',
+        // Later than the stored version, so a sync keeps the change.
+        payload:
+            TrackerEntryGateWriter.laterThanStored('tracker_plans', scope, id, {
+              ...row,
+              'cadence': cadence,
+              'title': title.trim(),
+              'deviceId': device,
+              'updatedAtEpochMs': _clock().millisecondsSinceEpoch,
+            }),
+      ),
+    ]);
+  });
+
+  /// The deletion mark and the removal are one journaled write: an undo takes
+  /// the mark away with the plan's return.
+  @override
+  Future<WriteResult> removePlan(KindWriteContext c) => _queued(c, (
+    scope,
+    ex,
+    _,
+    _,
+    device,
+    checkCurrent,
+  ) async {
+    final id = c.recordId;
+    final row = _standing(scope, id);
+    if (row == null) return _refused('gone');
+    // Without its author other devices would not take the mark.
+    if (device == null) {
+      return const WriteResult(
+        status: WriteStatus.failed,
+        journalId: null,
+        error: 'device',
+      );
+    }
+    final now = _clock().millisecondsSinceEpoch;
+    final stored = row['updatedAtEpochMs'];
+    checkCurrent();
+    return _commit(c, WriteOp.delete, id, ex, [
+      WriteStep(
+        stepNo: 0,
+        store: StoreKind.hive,
+        op: WriteOp.create,
+        target: 'tombstones/$scope/$id',
+        payload: {
+          'id': id,
+          'entityType': TrackerPlanGateWriter.kind,
+          'deletedAtEpochMs': stored is int && stored >= now ? stored + 1 : now,
+          'deviceId': device,
+        },
+      ),
+      WriteStep(
+        stepNo: 1,
+        store: StoreKind.hive,
+        op: WriteOp.delete,
+        target: 'tracker_plans/$scope/$id',
+        payload: const {},
+      ),
+    ]);
+  });
+
+  /// The stored plan [id]; null when it is gone or marked deleted.
+  static Map<String, dynamic>? _standing(String scope, String id) =>
+      HiveService.readTombstoneInScope(scope, id) != null
+      ? null
+      : HiveService.readTrackerRecordInScope('tracker_plans', scope, id);
+
+  Future<WriteResult> _commit(
+    KindWriteContext c,
+    WriteOp op,
+    String id,
+    StoreExecutor ex,
+    List<WriteStep> steps,
+  ) => GateWrites.steps(
+    StepsWriteRequest(
+      kind: TrackerPlanGateWriter.kind,
+      op: op,
+      recordId: id,
+      ownerRef: c.ownerRef,
+      source: c.source,
+      occurredAt: c.occurredAt.millisecondsSinceEpoch,
+      idempotencyKey: c.key,
+      steps: steps,
+    ),
+    ex,
+    clock: _clock,
+  );
+
+  /// [body] in the trackers' own queue, with the owner's scope, records and
+  /// plans read there and the id of this device.
+  Future<WriteResult> _queued(
+    KindWriteContext c,
+    Future<WriteResult> Function(
+      String scope,
+      StoreExecutor ex,
+      List<KnownTracker> known,
+      List<KnownPlan> plans,
+      String? device,
+      void Function() checkCurrent,
+    )
+    body,
+  ) async {
+    if (_executor() == null) return _refused('noGate');
     String? device;
     try {
       device = await _deviceId();
@@ -102,7 +262,6 @@ class GatePlanStoryPort implements PlanStoryPort {
         final ex = _executor();
         if (scope == null) return _refused('foreignOwner');
         if (ex == null) return _refused('noGate');
-        final id = planIdOf(c.recordId);
         final List<KnownTracker> known;
         final List<KnownPlan> plans;
         try {
@@ -115,53 +274,18 @@ class GatePlanStoryPort implements PlanStoryPort {
             error: 'unread',
           );
         }
-        // Inside the queue: the category must still be there and active,
-        // and the same plan made meanwhile is never doubled.
-        if (!known.any((t) => t.id == trackerId && !t.archived)) {
-          return _refused('noCategory');
-        }
-        if (plans.any(
-          (p) => p.id != id && samePlan(p, trackerId, cadence, title),
-        )) {
-          return _refused('exists');
-        }
-        lease.checkCurrent();
-        final now = _clock().millisecondsSinceEpoch;
-        final plan = TrackerPlan(
-          id: id,
-          trackerId: trackerId,
-          cadence: cad.single,
-          title: title.trim(),
-          deviceId: device,
-          createdAtEpochMs: now,
-          updatedAtEpochMs: now,
-        );
-        return answered = await GateWrites.steps(
-          StepsWriteRequest(
-            kind: TrackerPlanGateWriter.kind,
-            op: WriteOp.create,
-            recordId: id,
-            ownerRef: c.ownerRef,
-            source: c.source,
-            occurredAt: c.occurredAt.millisecondsSinceEpoch,
-            idempotencyKey: c.key,
-            steps: [
-              WriteStep(
-                stepNo: 0,
-                store: StoreKind.hive,
-                op: WriteOp.create,
-                target: 'tracker_plans/$scope/$id',
-                payload: plan.toMap(),
-              ),
-            ],
-          ),
+        return answered = await body(
+          scope,
           ex,
-          clock: _clock,
+          known,
+          plans,
+          device,
+          lease.checkCurrent,
         );
       });
     } on BackupOperationCancelled {
       final done = answered;
-      if (done != null) return done;
+      if (done?.journalId != null) return done!;
       return const WriteResult(
         status: WriteStatus.failed,
         journalId: null,
