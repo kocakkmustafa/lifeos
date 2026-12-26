@@ -28177,7 +28177,7 @@ abstract class AppLocalizations {
   /// No description provided for @consentUsageBody.
   ///
   /// In en, this message translates to:
-  /// **'Helps us see whether LifeOS is useful in the first month. Only four marks go to our server: your first saved entry, and whether you open the app again the next day, on days 7 to 13 and on days 30 to 36, each with the week you began and the day it reaches us. They are tied to your account and kept for at most 90 days. You are counted only if you allow it by the day of your first entry; until then this phone notes that day only for itself. No content, no amounts, no health data. If you turn it off, what was sent is removed the next time the app reaches our server while you are signed in, and this account is not counted again. The app works the same either way.'**
+  /// **'Helps us see whether LifeOS is useful in the first month. Only four marks go to our server: your first saved entry, and whether you open the app again the next day, on days 7 to 13 and on days 30 to 36, each with the week you began and the day it reaches us. They are tied to your account and kept for at most 90 days. You are counted only if you allow it by the day of your first entry. No content, no amounts, no health data. If you turn it off, what was sent is removed the next time the app reaches our server while you are signed in, and this account is not counted again. The app works the same either way.'**
   String get consentUsageBody;
 
   /// No description provided for @consentUsageGrant.

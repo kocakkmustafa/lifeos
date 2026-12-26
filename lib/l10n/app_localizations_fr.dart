@@ -16294,7 +16294,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get consentUsageBody =>
-      'Nous aide à voir si LifeOS est utile le premier mois. Seules quatre marques vont sur notre serveur : ta première entrée enregistrée, et si tu rouvres l\'app le lendemain, entre les jours 7 et 13 et entre les jours 30 et 36, chacune avec la semaine de ton début et le jour où elle nous parvient. Elles sont liées à ton compte et conservées 90 jours au plus. Tu n\'es compté que si tu l\'autorises au plus tard le jour de ta première entrée ; d\'ici là, ce téléphone note ce jour pour lui seul. Aucun contenu, aucun montant, aucune donnée de santé. Si tu le désactives, ce qui a été envoyé est supprimé la prochaine fois que l\'app joint notre serveur alors que ta session est ouverte, et ce compte n\'est plus compté. L\'app fonctionne de la même façon dans les deux cas.';
+      'Nous aide à voir si LifeOS est utile le premier mois. Seules quatre marques vont sur notre serveur : ta première entrée enregistrée, et si tu rouvres l\'app le lendemain, entre les jours 7 et 13 et entre les jours 30 et 36, chacune avec la semaine de ton début et le jour où elle nous parvient. Elles sont liées à ton compte et conservées 90 jours au plus. Tu n\'es compté que si tu l\'autorises au plus tard le jour de ta première entrée. Aucun contenu, aucun montant, aucune donnée de santé. Si tu le désactives, ce qui a été envoyé est supprimé la prochaine fois que l\'app joint notre serveur alors que ta session est ouverte, et ce compte n\'est plus compté. L\'app fonctionne de la même façon dans les deux cas.';
 
   @override
   String get consentUsageGrant => 'Autoriser le comptage';

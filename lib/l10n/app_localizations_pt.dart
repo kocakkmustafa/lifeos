@@ -16200,7 +16200,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get consentUsageBody =>
-      'Ajuda a gente a ver se o LifeOS é útil no primeiro mês. Só quatro marcas chegam ao nosso servidor: sua primeira entrada salva e se você abre o app de novo no dia seguinte, entre os dias 7 e 13 e entre os dias 30 e 36, cada uma com a semana em que você começou e o dia em que ela chega até nós. Elas ficam ligadas à sua conta e são guardadas por no máximo 90 dias. Você só é contado se permitir até o dia da sua primeira entrada; até lá, este celular anota esse dia só para si. Sem conteúdo, sem valores, sem dados de saúde. Se você desativar, o que foi enviado é apagado na próxima vez que o app alcançar nosso servidor com você conectado à sua conta, e esta conta não volta a ser contada. O app funciona do mesmo jeito nos dois casos.';
+      'Ajuda a gente a ver se o LifeOS é útil no primeiro mês. Só quatro marcas chegam ao nosso servidor: sua primeira entrada salva e se você abre o app de novo no dia seguinte, entre os dias 7 e 13 e entre os dias 30 e 36, cada uma com a semana em que você começou e o dia em que ela chega até nós. Elas ficam ligadas à sua conta e são guardadas por no máximo 90 dias. Você só é contado se permitir até o dia da sua primeira entrada. Sem conteúdo, sem valores, sem dados de saúde. Se você desativar, o que foi enviado é apagado na próxima vez que o app alcançar nosso servidor com você conectado à sua conta, e esta conta não volta a ser contada. O app funciona do mesmo jeito nos dois casos.';
 
   @override
   String get consentUsageGrant => 'Permitir a contagem';
@@ -36581,7 +36581,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get consentUsageBody =>
-      'Ajuda a gente a ver se o LifeOS é útil no primeiro mês. Só quatro marcas chegam ao nosso servidor: sua primeira entrada salva e se você abre o app de novo no dia seguinte, entre os dias 7 e 13 e entre os dias 30 e 36, cada uma com a semana em que você começou e o dia em que ela chega até nós. Elas ficam ligadas à sua conta e são guardadas por no máximo 90 dias. Você só é contado se permitir até o dia da sua primeira entrada; até lá, este celular anota esse dia só para si. Sem conteúdo, sem valores, sem dados de saúde. Se você desativar, o que foi enviado é apagado na próxima vez que o app alcançar nosso servidor com você conectado à sua conta, e esta conta não volta a ser contada. O app funciona do mesmo jeito nos dois casos.';
+      'Ajuda a gente a ver se o LifeOS é útil no primeiro mês. Só quatro marcas chegam ao nosso servidor: sua primeira entrada salva e se você abre o app de novo no dia seguinte, entre os dias 7 e 13 e entre os dias 30 e 36, cada uma com a semana em que você começou e o dia em que ela chega até nós. Elas ficam ligadas à sua conta e são guardadas por no máximo 90 dias. Você só é contado se permitir até o dia da sua primeira entrada. Sem conteúdo, sem valores, sem dados de saúde. Se você desativar, o que foi enviado é apagado na próxima vez que o app alcançar nosso servidor com você conectado à sua conta, e esta conta não volta a ser contada. O app funciona do mesmo jeito nos dois casos.';
 
   @override
   String get consentUsageGrant => 'Permitir a contagem';
