@@ -20,6 +20,7 @@ import 'package:lifeos/features/life/domain/models/habit_models.dart';
 import 'package:lifeos/features/life/providers/habit_provider.dart';
 import 'package:lifeos/features/health/integrations/health_platform_service.dart';
 import 'package:lifeos/features/health/integrations/health_sync_provider.dart';
+import 'package:lifeos/features/health/widgets/health_connect_card.dart';
 import 'package:lifeos/features/home/home_screen.dart';
 import 'package:lifeos/features/home/start_screen_choice.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
@@ -590,6 +591,8 @@ void main() {
         expect(_row(lens.route), findsOneWidget);
       }
       expect(p.getString(StartScreenStore.key), 'former');
+      // The same tap brings the health connection back within reach.
+      expect(find.byType(HealthConnectCard), findsOneWidget);
       expect(p.getKeys(), {StartScreenStore.key, 'streak.enabled'});
     });
 
