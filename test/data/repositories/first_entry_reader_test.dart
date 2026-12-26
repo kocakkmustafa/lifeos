@@ -99,7 +99,7 @@ void main() {
   });
 
   // The public 1.6.1 has schema 22; the journal came with 25.
-  for (final v in [21, 22, 23, 24]) {
+  for (final v in [21, 22, 23, 24, 25]) {
     test('a file of schema $v, upgraded: used before', () async {
       final dir = Directory.systemTemp.createTempSync('acc_first_entry_');
       addTearDown(() => dir.deleteSync(recursive: true));
