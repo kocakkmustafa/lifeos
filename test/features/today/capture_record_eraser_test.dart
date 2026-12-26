@@ -137,6 +137,9 @@ void main() {
     });
     final s = await w.write('250 ml su içtim');
     final id = w.health.single.id;
+    // The save locks its day cell too (L2-100); here only the erase counts.
+    expect(guarded, ['cell:water:$captureDayKey']);
+    guarded.clear();
     expect(await eraser.erase(s.single), CaptureEraseOutcome.erased);
     expect(guarded, [id, 'cell:water:$captureDayKey'], reason: 'kayıt → hücre');
     expect(hookInside, isTrue);

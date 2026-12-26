@@ -402,6 +402,7 @@ const String _profile = 'profile of the person; settings have no kind';
 const String _mixed = 'mixed content; no single kind fits without loss';
 const String _cache = 'cache recomputed from the source records';
 const String _counter = 'counter or time stamp of the app, no content';
+const String _privacyJob = 'state of a running privacy job; stays in place';
 const String _marker = 'device or job marker, no content of a person';
 const String _secret = 'key material or token; never copied or exported';
 const String _journal =
@@ -1337,6 +1338,7 @@ const List<LegacyKindEntry> _kLegacyMapTail = [
   // ---- Settings keys: secure storage, secure settings box, preferences ----
   LegacyKindEntry.exempt(_s, '__failure_journal_probe__', _marker),
   LegacyKindEntry.exempt(_s, 'app_lock.enabled', 'device lock switch'),
+  LegacyKindEntry.exempt(_s, 'brain.storyShareFrom', _marker),
   LegacyKindEntry.exempt(
     _s,
     'capture_erase_v1::<scope>::<id>',
@@ -1349,16 +1351,8 @@ const List<LegacyKindEntry> _kLegacyMapTail = [
     'pending chat notes (<base>::<scope>; bare key = unclaimed)',
     _suffix,
   ),
-  LegacyKindEntry.exempt(
-    _s,
-    'consent.pending_withdrawal.v1',
-    'state of a running privacy job; stays in place',
-  ),
-  LegacyKindEntry.exempt(
-    _s,
-    'consent.purge_pending.v1',
-    'state of a running privacy job; stays in place',
-  ),
+  LegacyKindEntry.exempt(_s, 'consent.pending_withdrawal.v1', _privacyJob),
+  LegacyKindEntry.exempt(_s, 'consent.purge_pending.v1', _privacyJob),
   LegacyKindEntry.protect(
     _s,
     'consent.records.v1',

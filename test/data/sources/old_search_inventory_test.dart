@@ -388,6 +388,7 @@ const Map<String, String> kNotSearched = {
   'setting/mentor_persona_id': _exempt,
   'setting/receipt.scan.rationale.seen': _exempt,
   'setting/reminder_texts_version': _exempt,
+  'setting/brain.storyShareFrom': _exempt,
   'setting/streak.enabled': _exempt,
   'setting/supabase.auth.token': _exempt,
   'setting/supabase.auth.token-code-verifier': _exempt,
