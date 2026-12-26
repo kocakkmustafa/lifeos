@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/application/story/kinds/finance_rule_kind.dart';
 import 'package:lifeos/application/story/kinds/expense_kind.dart';
 import 'package:lifeos/application/story/kinds/kinds_070.dart';
+import 'package:lifeos/application/story/kinds/measure_kind.dart';
 import 'package:lifeos/application/story/story_commit.dart';
 import 'package:lifeos/application/story/story_kinds.dart';
 import 'package:lifeos/data/database/app_database.dart';
@@ -664,6 +665,35 @@ void main() {
       expect(kinds, containsAll(['expense', financeRuleKind]));
     });
   });
+  group('the rule is read first', () {
+    List<String> read(String t) => [
+      for (final a in proposeStory(inputOf(t, profileCurrency: 'USD'), [
+        ExpenseKind(),
+        MeasureKind(),
+        kind,
+      ], now: writtenAt).first.alternatives)
+        a.proposal.kindId,
+    ];
+    for (final t in [
+      'always put coffee expenses in the food category',
+      'kahve harcamalarını hep yemek kategorisine koy',
+    ]) {
+      test('no caffeine first: $t', () {
+        expect(read(t).first, financeRuleKind);
+        expect(read(t), contains('measure'), reason: 'still offered');
+      });
+    }
+
+    test('a complete reading keeps its place', () {
+      final e = _Full();
+      final items = proposeStory(
+        inputOf('always put coffee under food', profileCurrency: 'USD'),
+        [e, kind],
+        now: writtenAt,
+      );
+      expect(items.single.proposal.kindId, 'expense');
+    });
+  });
   group('the pipeline prepares the preview (KindPrepare)', () {
     late _Rows rows;
     StoryCommit commitOf(FinanceRuleKind k) => StoryCommit(
@@ -826,4 +856,37 @@ class _MapStore implements FinanceRuleStore {
   Future<void> remove(String id) async => rows.remove(id);
   @override
   Future<List<Map<String, Object?>>> all() async => rows.values.toList();
+}
+
+/// An expense whose every field is said.
+class _Full extends ExpenseKind {
+  @override
+  List<Proposal> propose(StoryPart part, StoryContext ctx) => [
+    ExpenseProposal(
+      partIndex: part.index,
+      span: SourceSpan(part.start, part.start + part.text.length),
+      income: false,
+      amount: SourcedField(
+        key: 'amount',
+        spec: const MoneySpec(),
+        value: const Money(100, 'USD'),
+        span: SourceSpan(part.start, part.start + 1),
+      ),
+      day: SourcedField(
+        key: 'day',
+        spec: const DaySpec(),
+        value: '2026-12-23',
+        span: SourceSpan(part.start, part.start + 1),
+      ),
+      note: SourcedField(
+        key: 'note',
+        spec: const TextSpec(),
+        value: part.text,
+        span: SourceSpan(part.start, part.start + part.text.length),
+      ),
+      writtenAt: ctx.input.writtenAt,
+      raw: part.text,
+      storyText: ctx.input.text,
+    ),
+  ];
 }

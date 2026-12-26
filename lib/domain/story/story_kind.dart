@@ -124,6 +124,15 @@ abstract interface class KindPrepareOwn implements KindPrepare {
   Future<Proposal> prepareOwn(Proposal p, String ownerRef, String recordId);
 }
 
+/// A kind whose sentence form is told in full where another kind only picked
+/// up a word of it ("always put coffee expenses in the food category" is a
+/// rule, "coffee" alone no caffeine). Its reading is shown before a reading
+/// it [leads] over the same words that still asks something; the other one
+/// stays behind "Other reading". A complete reading keeps its place.
+abstract interface class KindLeads {
+  bool leads(Proposal own, Proposal other, StoryInput input);
+}
+
 abstract interface class KindWriter {
   /// One write with [c.key] as idempotency key. Returns the journal id, or a
   /// status. Writes into the scope of [c.ownerRef] and fails when the active
