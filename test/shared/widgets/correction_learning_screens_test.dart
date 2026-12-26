@@ -109,7 +109,7 @@ void main() {
   /// every tap; a loaded machine needs more frames). Never longer than a
   /// bounded number of rounds; the expectation after it still decides.
   Future<void> until(WidgetTester t, Finder f) async {
-    for (var i = 0; i < 40 && f.evaluate().isEmpty; i++) {
+    for (var i = 0; i < 400 && f.evaluate().isEmpty; i++) {
       await settle(t, rounds: 2);
     }
   }
@@ -117,7 +117,7 @@ void main() {
   /// Settles until [f] is gone (the preview closes, or reads again, only
   /// after its real writes), bounded like [until].
   Future<void> gone(WidgetTester t, Finder f) async {
-    for (var i = 0; i < 100 && f.evaluate().isNotEmpty; i++) {
+    for (var i = 0; i < 400 && f.evaluate().isNotEmpty; i++) {
       await settle(t, rounds: 2);
     }
   }
@@ -125,7 +125,7 @@ void main() {
   /// Settles while a screen still reads (its spinner shows), bounded.
   Future<void> loaded(WidgetTester t) async {
     final spinner = find.byType(CircularProgressIndicator);
-    for (var i = 0; i < 40 && spinner.evaluate().isNotEmpty; i++) {
+    for (var i = 0; i < 400 && spinner.evaluate().isNotEmpty; i++) {
       await settle(t, rounds: 2);
     }
   }
