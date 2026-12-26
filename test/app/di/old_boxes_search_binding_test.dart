@@ -209,19 +209,6 @@ void main() {
         enabledMask: _all,
       );
       expect(opened?.day, 20261203);
-      expect(searchHitPlace('box:workouts:w-1', 20261203), '/health/workout');
-      expect(
-        searchHitPlace('box:nutrition:n-1', 20261204),
-        '/health/nutrition',
-      );
-      expect(
-        searchHitPlace('box:bloodTests:b-1', 20261201),
-        '/health/timeline',
-      );
-      expect(
-        searchHitPlace('box:mood:mo-1', 20261205),
-        '/health/stress-analytics',
-      );
 
       // A record removed from its list is gone from the search.
       await health().put('user-a::cardio_list', {'list': <Object>[]});
@@ -303,18 +290,18 @@ void main() {
     );
     index().drop();
     const found = {
-      'fıtığı': ('box:trainingPlan:tp-1', '/health/training/manage'),
-      'yulaf': ('box:eatingPlan:np-1', '/health/nutrition/manage'),
-      'uyku öncesi': ('box:healthRoutine:hr-1', '/health/routines/manage'),
-      'tez yazımı': ('box:eduTemplate:wt-1', '/education/routines'),
-      'final haftası': ('box:eduTemplate:wt-1', '/education/routines'),
-      'osmanlıca': ('box:eduPlan:ep-1', null),
-      'gitar': ('box:eduTracker:tr-2', '/education'),
-      'konservatuvarı': ('box:eduTracker:tr-2', '/education'),
+      'fıtığı': 'box:trainingPlan:tp-1',
+      'yulaf': 'box:eatingPlan:np-1',
+      'uyku öncesi': 'box:healthRoutine:hr-1',
+      'tez yazımı': 'box:eduTemplate:wt-1',
+      'final haftası': 'box:eduTemplate:wt-1',
+      'osmanlıca': 'box:eduPlan:ep-1',
+      'gitar': 'box:eduTracker:tr-2',
+      'konservatuvarı': 'box:eduTracker:tr-2',
     };
-    for (final MapEntry(key: words, value: (ref, place)) in found.entries) {
+    for (final MapEntry(key: words, value: ref) in found.entries) {
       expect(await search(words), [ref], reason: words);
-      expect(searchHitPlace(ref, 20261102), place, reason: ref);
+      expect(searchHitPlace(ref), isNull, reason: ref);
       // Free words: not with an area off.
       expect(
         await search(words, mask: _all & ~SearchSensitive.finance),
@@ -453,24 +440,6 @@ void main() {
       enabledMask: _all,
     );
     expect(day?.day, 20261206);
-    expect(
-      searchHitPlace('box:habitLog:h-1_2026-12-06', 20261206),
-      '/life/habits',
-    );
-    expect(searchHitPlace('box:lifestyle:act-1', 20261207), '/life/lifestyle');
-    expect(
-      searchHitPlace('box:lifestyle:lf_2026-12-08', 20261208),
-      '/life/lifestyle-journal',
-    );
-    expect(
-      searchHitPlace('box:lifecenter:lc-1', 20261209),
-      '/today/lifecenter',
-    );
-    expect(searchHitPlace('box:eduTask:t-1', 20261210), '/education');
-    expect(
-      searchHitPlace('box:bloodwork:lab-1', 20261202),
-      '/health/bloodwork',
-    );
 
     // The habit deleted (with its days, as the screen does): both gone.
     await habits.delete('user-a::h-1');
@@ -541,7 +510,7 @@ void main() {
     expect(await search('onaylanmamış'), isEmpty);
     expect(await search('iptal'), isEmpty);
     // No screen lists such a row: the opened record is its place.
-    expect(searchHitPlace('moneyday:fd-1', 20261201), isNull);
+    expect(searchHitPlace('moneyday:fd-1'), isNull);
     // The finance area off: the row is not found by its amount.
     expect(await search('80', mask: _all & ~SearchSensitive.finance), isEmpty);
     // A changed word of a row is found at the next search.
@@ -617,17 +586,5 @@ void main() {
       enabledMask: _all,
     );
     expect(opened?.day, 20261209);
-    expect(
-      searchHitPlace('box:medsPlan:mm-1', 20261102),
-      '/health/meds/manage',
-    );
-    expect(
-      searchHitPlace('box:medsDay:meds_2026_12_9:md-1', 20261209),
-      '/health/medications',
-    );
-    expect(
-      searchHitPlace('box:quarterlyPlan:q-1', 20261201),
-      '/life/quarterly-plan',
-    );
   });
 }

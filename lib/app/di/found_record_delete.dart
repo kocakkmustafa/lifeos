@@ -27,9 +27,9 @@ import 'package:lifeos/core/storage/health_records_store.dart';
 import 'package:lifeos/core/storage/owned_record_stores.dart';
 import 'package:lifeos/core/storage/record_erasure_hook.dart';
 import 'package:lifeos/data/database/app_database.dart';
-import 'package:lifeos/domain/capture/capture_candidate.dart';
 import 'package:lifeos/features/assets/providers/assets_providers.dart';
 import 'package:lifeos/features/brain/brain_service.dart';
+import 'package:lifeos/features/brain/domain/cell.dart';
 import 'package:lifeos/features/brain/domain/mood_replacement.dart';
 import 'package:lifeos/features/education/providers/courses_providers.dart';
 import 'package:lifeos/features/finance/providers/finance_planning_providers.dart';
@@ -213,7 +213,7 @@ class FoundRecordDelete {
             day: day,
             amount: value.toDouble(),
             ownerRef: hit.ownerNow,
-            candidateId: await _moodCaptureOf(day, value.toDouble()),
+            candidateId: await _moodCaptureOf(cell),
           ),
         );
       case 'journal':
@@ -379,15 +379,13 @@ class FoundRecordDelete {
     return null;
   }
 
-  Future<String?> _moodCaptureOf(DateTime day, double value) async {
-    String two(int n) => n.toString().padLeft(2, '0');
-    final date = '${day.year}-${two(day.month)}-${two(day.day)}';
-    for (final c in await _captures(RecordErasureHook.currentOwnerRef())) {
-      if (c.kind == CandidateKind.mood.name &&
-          c.amount == value &&
-          c.date == date) {
-        return c.id;
-      }
+  /// The capture the mood [cell] was told in: the cell names its key.
+  Future<String?> _moodCaptureOf(Cell cell) async {
+    final owner = RecordErasureHook.currentOwnerRef();
+    for (final c in await _captures(owner)) {
+      final ref = c.sourceRef?.trim();
+      if (ref == null || ref.isEmpty) continue;
+      if (cell.data[kMoodCaptureKey] == surfaceKey(owner, ref)) return c.id;
     }
     return null;
   }

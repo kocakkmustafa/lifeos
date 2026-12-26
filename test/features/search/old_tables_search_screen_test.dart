@@ -1,9 +1,9 @@
 // L2-093 r6: the real search screen finds a subscription and a routine saved
 // in the app's own tables, with the start's own binding line, and opens
 // them; without that line they are not found. r7: a mood note typed into
-// the brain likewise, and the opened record leads to where it stands; so does
-// an activity of the lifestyle journal (the per-owner boxes) on the real
-// screen.
+// the brain and an activity of the lifestyle journal (the per-owner boxes)
+// likewise. The opened record is deleted there after a question, and leads
+// only to a screen that lists it.
 import 'dart:typed_data';
 
 import 'package:drift/native.dart';
@@ -18,6 +18,7 @@ import 'package:lifeos/core/services/memory_category_preferences.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/search/old_record_search.dart';
+import 'package:lifeos/core/search/search_index.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/sources/old_boxes_search_source.dart';
 import 'package:lifeos/features/brain/data/brain_database.dart';
@@ -47,14 +48,11 @@ Future<void> pumpApp(WidgetTester tester) async {
         path: '/search/record/:id',
         builder: (_, s) => RecordSearchView(id: s.pathParameters['id']!),
       ),
-      // r7: the screens a found record stands on.
-      for (final place in const [
-        '/routines/:id',
-        '/finance/subscriptions',
-        '/today/mood',
-        '/life/lifestyle',
-      ])
-        GoRoute(path: place, builder: (_, s) => Text('place ${s.uri.path}')),
+      // The one place a found memory fact is listed and changed.
+      GoRoute(
+        path: '/settings/ai-memory',
+        builder: (_, s) => Text('place ${s.uri.path}'),
+      ),
     ],
   );
   await tester.pumpWidget(
@@ -141,10 +139,35 @@ void main() {
       ),
       findsOneWidget,
     );
-    // r7: the hit leads to the place where it stands.
-    await tester.tap(find.byKey(const ValueKey('record-open-place')));
+    // No screen lists it with a way to change it: it is deleted here. A "no"
+    // to the question leaves everything as it is.
+    expect(find.byKey(const ValueKey('record-open-place')), findsNothing);
+    Future<int> live() async =>
+        (await db
+                .customSelect(
+                  'SELECT COUNT(*) AS n FROM subscriptions '
+                  'WHERE deleted_at IS NULL',
+                )
+                .getSingle())
+            .read<int>('n');
+    final delete = find.byKey(const ValueKey('record-delete'));
+    await tester.tap(delete);
     await settle(tester);
-    expect(find.text('place /finance/subscriptions'), findsOneWidget);
+    expect(find.byType(AlertDialog), findsOneWidget);
+    await tester.tap(find.text('İptal'));
+    await settle(tester);
+    expect(await tester.runAsync(live), 1);
+    expect(find.byType(RecordSearchView), findsOneWidget);
+
+    await tester.tap(delete);
+    await settle(tester);
+    await tester.tap(find.byKey(const ValueKey('record-delete-yes')));
+    await settle(tester);
+    expect(await tester.runAsync(live), 0);
+    // Back at the hits, asked again: it is not among them.
+    expect(find.byType(RecordSearchView), findsNothing);
+    expect(find.byKey(hit), findsNothing);
+    expect(find.text('Silindi.'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
 
@@ -159,8 +182,8 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets('r7: a mood note typed into the brain is found, opened, and '
-      'leads to the mood screen', (tester) async {
+  testWidgets('r7: a mood note typed into the brain is found and opened, and '
+      'leads to no empty form', (tester) async {
     final brain = BrainDatabase(NativeDatabase.memory());
     BrainStore.bound = BrainStore(
       repository: DriftBrainRepository(brain),
@@ -201,14 +224,12 @@ void main() {
       ),
       findsOneWidget,
     );
-    await tester.tap(find.byKey(const ValueKey('record-open-place')));
-    await settle(tester);
-    expect(find.text('place /today/mood'), findsOneWidget);
+    expect(find.byKey(const ValueKey('record-open-place')), findsNothing);
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets('r7: an activity of the lifestyle journal is found, opened, and '
-      'leads to the lifestyle screen', (tester) async {
+  testWidgets('r7: an activity of the lifestyle journal is found and opened, '
+      'and leads to no empty form', (tester) async {
     // The box reader of the start, fed by a lifestyle box of scope 'a'
     // (its real binding and box reads: old_boxes_search_binding_test).
     OldRecordSearch.reader = (db) => OldSourcesTogether([
@@ -244,9 +265,84 @@ void main() {
       ),
       findsOneWidget,
     );
-    await tester.tap(find.byKey(const ValueKey('record-open-place')));
-    await settle(tester);
-    expect(find.text('place /life/lifestyle'), findsOneWidget);
+    expect(find.byKey(const ValueKey('record-open-place')), findsNothing);
     await tester.pumpWidget(const SizedBox());
   });
+
+  testWidgets('a subscription deleted elsewhere while its view is open: the '
+      'delete says it is gone', (tester) async {
+    bindOldRecordSearch();
+    await pumpApp(tester);
+    await type(tester, 'netflix');
+    await tester.tap(
+      find.byKey(const ValueKey('record-hit-table:subscriptions:s-1')),
+    );
+    await settle(tester);
+    await tester.tap(find.byKey(const ValueKey('record-delete')));
+    await settle(tester);
+    await tester.runAsync(
+      () => db.customStatement(
+        "UPDATE subscriptions SET deleted_at = $_t WHERE id = 's-1'",
+      ),
+    );
+    await tester.tap(find.byKey(const ValueKey('record-delete-yes')));
+    await settle(tester);
+    expect(find.text('Silindi.'), findsNothing);
+    expect(find.text('Bu kayıt artık gösterilemiyor.'), findsWidgets);
+    expect(find.byKey(const ValueKey('record-delete')), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('a memory fact opens where it is listed; deleted in the '
+      'meantime, it says so and no screen opens', (tester) async {
+    final facts = _Facts();
+    OldRecordSearch.reader = (db) => facts;
+    await pumpApp(tester);
+    await type(tester, 'seramik');
+    const hit = ValueKey('record-hit-memory:f-1');
+    final place = find.byKey(const ValueKey('record-open-place'));
+    await tester.tap(find.byKey(hit));
+    await settle(tester);
+    await tester.tap(place);
+    await settle(tester);
+    expect(find.text('place /settings/ai-memory'), findsOneWidget);
+    GoRouter.of(tester.element(find.text('place /settings/ai-memory'))).pop();
+    await settle(tester);
+
+    facts.there = false;
+    await tester.tap(place);
+    await settle(tester);
+    expect(find.text('place /settings/ai-memory'), findsNothing);
+    expect(find.text('Bu kayıt artık gösterilemiyor.'), findsOneWidget);
+    expect(place, findsNothing);
+    await tester.pumpWidget(const SizedBox());
+  });
+}
+
+/// The one memory fact of scope 'a', until it is deleted.
+class _Facts implements SearchRecordSource {
+  bool there = true;
+
+  @override
+  Future<List<RecordRow>> recordsOf(String owner) async => [
+    if (there && owner == 'acct:a')
+      const RecordRow(
+        id: 'memory:f-1',
+        ownerRef: 'acct:a',
+        sourceRef: 'memory/f-1',
+        kind: 'memory',
+        kindVersion: 1,
+        occurredAt: 0,
+        recordedAt: 0,
+        localDay: '2026-12-07',
+        utcOffsetMinutes: 0,
+        source: 'userStated',
+        revision: 1,
+        deleted: false,
+        payload: '{"text":"Seramik seviyor"}',
+      ),
+  ];
+
+  @override
+  Future<String> stampOf(String owner) async => '$there|$owner';
 }
