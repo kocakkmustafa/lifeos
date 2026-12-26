@@ -40,6 +40,7 @@ class GateBodyStoryPort implements BodyStoryPort {
           value: e.value,
           unit: e.unit,
           day: e.day,
+          correction: c.correction,
         ),
       );
 
