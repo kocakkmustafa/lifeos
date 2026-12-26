@@ -100,7 +100,7 @@ void main() {
             imageTextReaderProvider.overrideWithValue(
               imageTextReaderFor(
                 on: true,
-                android: true,
+                android: platform == TargetPlatform.android,
                 platform: platform,
                 abi: abi,
               ),

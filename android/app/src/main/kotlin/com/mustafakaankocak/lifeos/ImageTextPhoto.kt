@@ -7,6 +7,10 @@ import android.graphics.Matrix
 import android.graphics.Rect
 import android.graphics.RectF
 import android.media.ExifInterface
+import android.system.Os
+import android.system.OsConstants
+import java.io.FileDescriptor
+import java.io.FileInputStream
 
 /**
  * L2-065: a picked photo as pixels. It is opened in the app's own process,
@@ -21,23 +25,36 @@ internal object ImageTextPhoto {
      * The photo at [path] as the person sees it (its EXIF orientation applied),
      * or the part [crop] of it (left, top, width, height in fractions). A part is
      * cut from the full photo first and made smaller after, so small letters stay
-     * readable.
+     * readable. The file is opened once, here: Android's own opening by path
+     * writes the path to the system log when the photo is gone.
      */
-    fun open(path: String, crop: DoubleArray?): Bitmap {
-        val turn = turn(path)
+    fun open(path: String, crop: DoubleArray?): Bitmap =
+        FileInputStream(path).use { read(it.fd, crop) }
+
+    private fun read(file: FileDescriptor, crop: DoubleArray?): Bitmap {
+        val turn = turn(file)
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        BitmapFactory.decodeFile(path, bounds)
+        decode(file, bounds)
         require(bounds.outWidth > 0 && bounds.outHeight > 0)
         val part = part(bounds.outWidth, bounds.outHeight, turn, crop)
-        val raw = (if (crop == null) null else region(path, part)) ?: cutAfter(path, part, bounds)
+        val raw = (if (crop == null) null else region(file, part)) ?: cutAfter(file, part, bounds)
         val upright = Bitmap.createBitmap(raw, 0, 0, raw.width, raw.height, turn, true)
         if (upright !== raw) raw.recycle()
         return largeEnough(upright)
     }
 
-    private fun turn(path: String): Matrix = Matrix().apply {
+    /** From the start of the file: every reader leaves it somewhere else. */
+    private fun fromStart(file: FileDescriptor): FileDescriptor {
+        Os.lseek(file, 0, OsConstants.SEEK_SET)
+        return file
+    }
+
+    private fun decode(file: FileDescriptor, options: BitmapFactory.Options): Bitmap? =
+        BitmapFactory.decodeFileDescriptor(fromStart(file), null, options)
+
+    private fun turn(file: FileDescriptor): Matrix = Matrix().apply {
         val orientation = try {
-            ExifInterface(path).getAttributeInt(ExifInterface.TAG_ORIENTATION, 1)
+            ExifInterface(fromStart(file)).getAttributeInt(ExifInterface.TAG_ORIENTATION, 1)
         } catch (e: java.io.IOException) {
             1 // no readable EXIF: as it lies
         }
@@ -76,9 +93,9 @@ internal object ImageTextPhoto {
     }
 
     /** Null when this kind of file cannot be opened in parts. */
-    private fun region(path: String, part: Rect): Bitmap? = try {
+    private fun region(file: FileDescriptor, part: Rect): Bitmap? = try {
         @Suppress("DEPRECATION") // the one without the flag needs API 31
-        val decoder = BitmapRegionDecoder.newInstance(path, false)
+        val decoder = BitmapRegionDecoder.newInstance(fromStart(file), false)
         try {
             decoder.decodeRegion(
                 part,
@@ -93,11 +110,11 @@ internal object ImageTextPhoto {
         null
     }
 
-    private fun cutAfter(path: String, part: Rect, bounds: BitmapFactory.Options): Bitmap {
+    private fun cutAfter(file: FileDescriptor, part: Rect, bounds: BitmapFactory.Options): Bitmap {
         val options = BitmapFactory.Options().apply {
             inSampleSize = sampleFor(maxOf(bounds.outWidth, bounds.outHeight))
         }
-        val all = requireNotNull(BitmapFactory.decodeFile(path, options))
+        val all = requireNotNull(decode(file, options))
         val x = all.width.toDouble() / bounds.outWidth
         val y = all.height.toDouble() / bounds.outHeight
         val left = (part.left * x).toInt().coerceIn(0, all.width - 1)

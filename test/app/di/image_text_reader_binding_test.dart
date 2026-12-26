@@ -101,7 +101,7 @@ void main() {
       photos,
       reader: imageTextReaderFor(
         on: true,
-        android: true,
+        android: false,
         platform: TargetPlatform.iOS,
       ),
     );
@@ -215,7 +215,7 @@ void main() {
         _Photos(photo.path),
         reader: imageTextReaderFor(
           on: true,
-          android: true,
+          android: platform == TargetPlatform.android,
           platform: platform,
           abi: Abi.androidArm64,
         ),
@@ -243,7 +243,7 @@ void main() {
     expect(
       imageTextReaderFor(
         on: true,
-        android: true,
+        android: false,
         platform: TargetPlatform.iOS,
       ).latinOnly,
       isFalse,
@@ -254,7 +254,7 @@ void main() {
       'apart', () async {
     final r = imageTextReaderFor(
       on: true,
-      android: true,
+      android: false,
       platform: TargetPlatform.iOS,
     );
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger

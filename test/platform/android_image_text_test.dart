@@ -1,7 +1,7 @@
 // L2-065 — on Android the text of a picked photo is read in a process that
 // has no network, and only the pixels of the photo reach it.
-// Native files are read as text (no Android unit-test set in this app): this
-// guards how the parts are put together, not what the reader answers.
+// Native files are read as text: this guards how the parts are put together,
+// not what the reader answers.
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -49,15 +49,20 @@ void main() {
     expect(activity, isNot(contains('"lifeos.image.text"')));
   });
 
-  // Every way a Bundle, an Intent or a Message takes a value.
+  // What a Bundle, an Intent or a Message is given.
   List<String> handedOver(String code) => [
     for (final m in RegExp(
-      r'\b(put[A-Z]\w*|setData|\w*\.obj\s*=)\s*\(?([^\n]*)',
+      r'\b(put[A-Z]\w*|set(?:Data|Action|Type)\w*|bundleOf|\w*\.obj\s*=|'
+      r'\w*\.(?:action|type|clipData)\s*=)\s*\(?([^\n]*)',
     ).allMatches(code))
       '${m.group(1)}(${m.group(2)}',
   ];
 
   test('only the pixels go over, only the lines come back', () {
+    final data = RegExp(r'\.data = ([^\n]*)');
+    expect(data.allMatches(bridge).map((m) => m.group(1)), [
+      'Bundle().apply {',
+    ]);
     expect(handedOver(bridge), [
       'putParcelable(ImageTextService.PIXELS, pixels)',
     ]);
@@ -84,14 +89,17 @@ void main() {
 
   test('nothing is written, sent or logged on the way', () {
     final leaks = RegExp(
-      r'https?:|java\.net|okhttp|socket|outputstream|\bwriter\b|'
+      r'https?:|java\.net|okhttp|socket|outputstream|writer|appendText|'
       r'writeBytes|writeText|createTempFile|openFile|\.compress\(|'
-      r'MediaStore|ContentResolver|\bLog\.|println|printStackTrace',
+      r'MediaStore|ContentResolver|\bLog\.|println|printStackTrace|decodeFile\(',
       caseSensitive: false,
     );
     for (final code in [service, bridge, photo]) {
       expect(leaks.firstMatch(code)?.group(0), isNull);
     }
+    // The photo is opened by this code itself: Android's opening by path
+    // writes the path of a missing file to the system log.
+    expect(photo, contains('FileInputStream(path).use'));
     // The library's own small store is in memory, never a file.
     expect(service, contains('MlKit.initialize(InMemoryContext(this))'));
     expect(service, contains('getApplicationContext(): Context = this'));
