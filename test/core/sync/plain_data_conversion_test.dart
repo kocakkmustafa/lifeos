@@ -218,9 +218,14 @@ void main() {
     plainTracker(1);
     plainEntry(11, tracker: 1);
     await SyncService.syncNow();
+    // The goal is only on the phone: a tracker taken in anew would lose it.
+    await HiveService.writeTracker(_id(1), {
+      ...HiveService.readTracker(_id(1))!,
+      'targetValue': 5.0,
+    });
     f.server.rows.clear();
     await SyncService.resync();
-    expect(HiveService.readTracker(_id(1)), isNotNull);
+    expect(HiveService.readTracker(_id(1))!['targetValue'], 5.0);
     expect(HiveService.readEntry(_id(11)), isNotNull);
     await SyncService.syncNow();
     expect(f.server.rows.keys, unorderedEquals([_id(1), _id(11)]));
