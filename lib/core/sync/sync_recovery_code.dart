@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:cryptography/cryptography.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -260,6 +261,12 @@ final class SyncRecoveryCodes {
 
   /// A new code. Nothing is written until [write] or [writeAfterSeen].
   PendingRecoveryCode make() =>
+      PendingRecoveryCode._(SyncRecoveryKit.generateCode());
+
+  /// A new code for a test of a screen; it is written only through an
+  /// instance ([write], [writeAfterSeen]).
+  @visibleForTesting
+  static PendingRecoveryCode makeForTest() =>
       PendingRecoveryCode._(SyncRecoveryKit.generateCode());
 
   /// Writes the wrapper of [code] for the newest root of the account, as the

@@ -526,6 +526,7 @@ class BudgetKind implements StoryKind, KindDuplicates, KindDaylessTwins {
       offset: base < 0 ? 0 : base,
       language: part.language,
       profileCurrency: ctx.input.profileCurrency,
+      currencyChosen: ctx.input.currencyChosen,
       frame: _periodFrame,
     );
     // A spend or a change told with the budget is no limit: asked.

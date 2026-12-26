@@ -10,7 +10,7 @@ from pathlib import Path
 
 # `python3 -I` does not put the script folder on the path.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import check_capture_set as checker  # noqa: E402
+import check_capture_set as checker  # noqa: E402 (the path above must be set first)
 
 TEMPLATES = Path(__file__).resolve().parent / "templates"
 

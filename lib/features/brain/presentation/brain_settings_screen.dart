@@ -11,6 +11,7 @@ import 'package:lifeos/features/brain/brain_persistence.dart';
 import 'package:lifeos/features/brain/brain_providers.dart';
 import 'package:lifeos/features/brain/presentation/ai_report_sheet.dart';
 import 'package:lifeos/features/brain/presentation/cycle_tracking.dart';
+import 'package:lifeos/features/brain/story_day_cells.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
@@ -63,7 +64,13 @@ class _BrainSettingsScreenState extends ConsumerState<BrainSettingsScreen> {
         return;
       }
       await BackupLifecycle.run((operation) async {
-        await ref.read(brainSessionProvider.notifier).erase();
+        // L2-100: what stories said before now is not learned again. Both start
+        // in this turn: the erase revokes the old session at once. One that
+        // failed is not a finished reset; retry stays available.
+        await Future.wait([
+          StoryShareReset.mark(DateTime.now()),
+          ref.read(brainSessionProvider.notifier).erase(),
+        ]);
         operation.checkCurrent();
       });
       erased = true;

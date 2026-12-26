@@ -452,11 +452,21 @@ const Map<String, ({int count, String reason})> _dynamicBoxExceptions = {
     reason: 'silme yardımcısı: ad çağıran sabitlerden gelir (finans kutuları)',
   ),
   'lib/core/storage/hive_service_tracker_scoped.dart::HiveService._mainBoxName': (
-    count: 3,
+    count: 4,
     reason:
         "L2-041: günlük listesi ana kutu 'lifeos' içinde okunur, yazılır ve "
-        'silinir; ad HiveService\'in sabiti (kendi dosyasında sınıflı); part '
-        'dosyası sabiti çözemediği için dinamik görünür, yeni kutu açmaz',
+        'silinir; L2-093 r7: kayıt araması kişi kartları için aynı kutuyu '
+        'yalnız açıksa okur; ad HiveService\'in sabiti (kendi dosyasında '
+        'sınıflı); part dosyası sabiti çözemediği için dinamik görünür, yeni '
+        'kutu açmaz',
+  ),
+  'lib/core/storage/hive_service_tracker_scoped.dart::HiveService._financeDailyEntriesBoxName': (
+    count: 1,
+    reason:
+        "L2-093 r7: kayıt araması 'finance_daily_entries' satırlarını yalnız "
+        'kutu açıksa ve sahibin zarfıyla okur; ad HiveService\'in sabiti '
+        '(kendi dosyasında sınıflı); part dosyası sabiti çözemediği için '
+        'dinamik görünür, yeni kutu açmaz',
   ),
   'lib/core/storage/hive_service_tracker_scoped.dart::HiveService._streakUserStatusBoxName':
       (

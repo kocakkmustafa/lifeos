@@ -21,6 +21,7 @@ import 'package:lifeos/features/brain/domain/z_report_pipeline.dart';
 import 'package:lifeos/features/brain/integrations/capture_services.dart';
 import 'package:lifeos/features/z_raporu/domain/services/voice_recording_service.dart';
 import 'package:lifeos/shared/design/atoms.dart';
+import 'package:lifeos/shared/design/life_kit.dart' show kLifeTouchTarget;
 import 'package:lifeos/shared/design/tokens.dart';
 
 /// `/brain/z-report` — akşam "günü kapat" yakalama ekranı (LifeOS v2 beyni).
@@ -982,22 +983,36 @@ class _PhotoThumb extends StatelessWidget {
             ),
           ),
         ),
-        Positioned(
-          top: 2,
-          right: 2,
-          child: InkWell(
+        PositionedDirectional(
+          top: 0,
+          end: 0,
+          // 48 dp touch area around the small mark; the picture is 84 dp, so
+          // the area sits inside it.
+          child: Semantics(
+            button: true,
+            label: AppLocalizations.of(context)!.zReportPhotoRemove,
+            excludeSemantics: true,
             onTap: onRemove,
-            borderRadius: BorderRadius.circular(LifeTokens.radiusPill),
-            child: Container(
-              padding: const EdgeInsets.all(2),
-              decoration: BoxDecoration(
-                color: LifePalette.of(context).inkPrimary,
-                shape: BoxShape.circle,
-              ),
-              child: Icon(
-                Icons.close,
-                size: 12,
-                color: LifePalette.of(context).bgPrimary,
+            child: InkWell(
+              onTap: onRemove,
+              borderRadius: BorderRadius.circular(LifeTokens.radiusPill),
+              child: SizedBox(
+                width: kLifeTouchTarget,
+                height: kLifeTouchTarget,
+                child: Center(
+                  child: Container(
+                    padding: const EdgeInsets.all(2),
+                    decoration: BoxDecoration(
+                      color: LifePalette.of(context).inkPrimary,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      Icons.close,
+                      size: 12,
+                      color: LifePalette.of(context).bgPrimary,
+                    ),
+                  ),
+                ),
               ),
             ),
           ),

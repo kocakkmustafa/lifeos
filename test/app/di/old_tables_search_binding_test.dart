@@ -7,14 +7,18 @@
 // owner's rows, never a deleted one, one of a deleted parent or one whose
 // erasure began; nothing is written; a row already filled into the record
 // table is found once, as its record.
+import 'dart:convert';
+
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hive_ce/hive.dart';
 import 'package:lifeos/app/di/search_index_provider.dart';
 import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/core/search/search_index.dart';
 import 'package:lifeos/core/search/search_plan.dart';
 import 'package:lifeos/core/services/memory_category_preferences.dart';
+import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/capture_erase_intents.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/data/database/app_database.dart';
@@ -233,6 +237,130 @@ void main() {
     final rows = await h.db.customSelect('SELECT id FROM routines').get();
     expect(rows, hasLength(2));
   });
+
+  test('typed words inside a row are found: the steps of a goal, the '
+      'sentence of a routine, the platform of a course', () async {
+    await sql('long_term_goals', {
+      'owner_ref': _a,
+      'id': 'g-1',
+      'horizon': 'year',
+      'target_date': '2027-05-01',
+      'description': '',
+      'title': 'Maraton',
+      'milestones_json': '[{"id":"m-1","title":"ilk 10 km koşusu"}]',
+      ...times(),
+    });
+    await sql('routines', {
+      'owner_ref': _a,
+      'id': 'r-id',
+      'module_type': 'health',
+      'name': 'Sabah',
+      'frequency': 'daily',
+      'metadata_json':
+          '{"identityStatement":"Sakin biriyim","reminderTime":"20:15",'
+          '"source":"onboarding_v2"}',
+      ...times(),
+    });
+    await sql('courses', {
+      'owner_ref': _a,
+      'id': 'c-2',
+      'name': 'Kimya',
+      'type': 'online',
+      'platform': 'Komşu dershane',
+      'start_date': '2026-09-01',
+      ...times(),
+    });
+    expect(await search('10 km koşusu'), ['table:long_term_goals:g-1']);
+    expect(await search('sakin biriyim'), ['table:routines:r-id']);
+    expect(await search('onboarding_v2'), isEmpty);
+    expect(await search('dershane'), ['table:courses:c-2']);
+    final off = _all & ~SearchSensitive.health;
+    expect(await search('koşusu', mask: off), isEmpty);
+    expect(await search('dershane', mask: off), isEmpty);
+    expect(await search('kimya', mask: off), ['table:courses:c-2']);
+  });
+
+  test('an education routine or goal a person named is no course: its name '
+      'is not found with an area off', () async {
+    await sql('routines', {
+      'owner_ref': _a,
+      'id': 'r-edu',
+      'module_type': 'education',
+      'name': 'Terapi sonrası okuma',
+      'frequency': 'daily',
+      ...times(),
+    });
+    await sql('long_term_goals', {
+      'owner_ref': _a,
+      'id': 'g-edu',
+      'horizon': 'year',
+      'target_date': '2027-05-01',
+      'description': '',
+      'title': 'Terapistlik diploması',
+      'linked_module': 'education',
+      ...times(),
+    });
+    expect(await search('terapi sonrası'), ['table:routines:r-edu']);
+    expect(await search('diploması'), ['table:long_term_goals:g-edu']);
+    for (final area in [
+      SearchSensitive.health,
+      SearchSensitive.finance,
+      SearchSensitive.relationships,
+    ]) {
+      expect(await search('terapi sonrası', mask: _all & ~area), isEmpty);
+      expect(await search('diploması', mask: _all & ~area), isEmpty);
+    }
+  });
+
+  test('a copied routine or goal is found as its old row is: its inner words, '
+      'and no education name with an area off', () async {
+    Future<void> copied(String id, String ref, Map<String, Object?> payload) =>
+        h.db
+            .into(h.db.records)
+            .insert(
+              RecordsCompanion.insert(
+                id: id,
+                ownerRef: const Value(_a),
+                sourceRef: ref,
+                kind: 'intent',
+                kindVersion: 2,
+                occurredAt: _t * 1000,
+                recordedAt: _t * 1000,
+                localDay: '2026-12-01',
+                utcOffsetMinutes: 0,
+                source: 'deterministic',
+                revision: const Value(1),
+                payload: jsonEncode(payload),
+              ),
+            );
+    await copied('rec-g', oldDriftSourceRef('long_term_goals', 'g-1'), {
+      'title': 'Maraton',
+      'linkedModule': 'health',
+      'milestonesJson': '[{"id":"m-1","title":"ilk 10 km koşusu"}]',
+    });
+    await copied('rec-r', oldDriftSourceRef('routines', 'r-1'), {
+      'title': 'Terapi sonrası okuma',
+      'moduleType': 'education',
+      'metadataJson': '{"identityStatement":"Sakin biriyim"}',
+    });
+    expect(await search('10 km koşusu'), ['rec-g']);
+    expect(await search('sakin biriyim'), ['rec-r']);
+    expect(await search('terapi sonrası'), ['rec-r']);
+    expect(
+      await search('terapi', mask: _all & ~SearchSensitive.health),
+      isEmpty,
+    );
+  });
+
+  test(
+    'while the begun erasures cannot be read, no old row is shown',
+    () async {
+      await routine('r-1', 'Sabah koşusu');
+      expect(await search('koşusu'), ['table:routines:r-1']);
+      await Hive.box<dynamic>('secure_settings').close();
+      expect(await search('koşusu'), isEmpty);
+    },
+  );
 
   test('a row already filled into the record table is found once, as its '
       'record; the copy names it as the reader does', () async {
@@ -473,5 +601,53 @@ void main() {
     );
     await Future<void>.delayed(Duration.zero);
     expect(oldTableChangesOpen(h.db), isFalse);
+  });
+
+  // ---- r7: the plans of the person's trackers.
+  Future<void> plan(
+    String id,
+    String trackerId,
+    String title, {
+    String? body,
+  }) => HiveService.writeTrackerPlan(id, {
+    'id': id,
+    'trackerId': trackerId,
+    'cadence': 'weekly',
+    'title': title,
+    'body': ?body,
+    'createdAtEpochMs': _t * 1000,
+    'updatedAtEpochMs': _t * 1000,
+  });
+
+  test('r7: the plans of the person\'s trackers are found by their title '
+      'and text, only with every area on; a plan of an archived tracker, '
+      'one whose deletion began and one of another account are not', () async {
+    await tracker('t-1', 'Kitap sayfası');
+    await tracker('t-2', 'Eski defter', archived: true);
+    await plan('p-1', 't-1', 'Haftada iki roman', body: 'tren yolunda oku');
+    await plan('p-2', 't-2', 'Arşivdeki planım');
+    await plan('p-3', 't-1', 'Silinen planım');
+    expect(await search('roman'), ['plan:p-1']);
+    expect(await search('yolunda'), ['plan:p-1']);
+    expect(await search('arşivdeki'), isEmpty);
+    expect(
+      await search('roman', mask: _all & ~SearchSensitive.relationships),
+      isEmpty,
+    );
+    expect(await search('silinen'), ['plan:p-3']);
+    await HiveService.writeTombstone(
+      id: 'p-3',
+      entityType: 'tracker_plan',
+      deviceId: 'd',
+    );
+    expect(await search('silinen'), isEmpty);
+    // Another account's plan under the same tracker id.
+    ScopeService.setCurrentUserId('user-b');
+    await tracker('t-1', 'Kitap sayfası');
+    await plan('p-9', 't-1', 'Başkasının romanı');
+    ScopeService.setCurrentUserId('user-a');
+    expect(await search('başkasının'), isEmpty);
+    final opened = await index().open('plan:p-1', owner: _a, enabledMask: _all);
+    expect(opened?.parts.map((p) => p.value), contains('tren yolunda oku'));
   });
 }

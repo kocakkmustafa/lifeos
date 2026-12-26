@@ -53,8 +53,8 @@ void main() {
     clock: () => now,
   );
 
-  Future<String?> send(String text) =>
-      hook()(routeMessage(text, appLanguage: 'tr'), text);
+  Future<String?> send(String text) async =>
+      (await hook()(routeMessage(text, appLanguage: 'tr'), text))?.rest;
 
   test('every part taken: "" and open items, nothing written', () async {
     expect(await send('dün 2 litre su içtim'), '');
@@ -131,7 +131,7 @@ void main() {
         ),
       ),
     );
-    Future<String?> other(RoutedMessage r, String s) async => null;
+    Future<StoryTaken?> other(RoutedMessage r, String s) async => null;
     StorySurface.onRouted = other;
     await t.pumpWidget(const SizedBox());
     expect(StorySurface.onRouted, same(other));

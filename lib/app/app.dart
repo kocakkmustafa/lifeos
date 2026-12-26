@@ -1,3 +1,4 @@
+import 'package:lifeos/core/database/database_boot_manager.dart';
 import 'package:lifeos/core/privacy/consent_providers.dart';
 import 'package:lifeos/app/app_lock_gate.dart';
 import 'package:lifeos/core/localization/app_locale.dart';
@@ -119,9 +120,11 @@ class _LifeOSAppState extends ConsumerState<LifeOSApp>
     // immediately after init(); this listener re-runs it on auth changes,
     // by which point storage is open.
     // YENİ-32: hesap değişiminde widget temizliği + yeni hesap güncellemesi.
+    final container = ProviderScope.containerOf(context, listen: false);
     final widgetSync = WidgetAccountSync(
-      ref.read(homeWidgetServiceProvider),
+      () => container.read(homeWidgetServiceProvider),
       initialUserId: authService.currentUser?.id,
+      databaseOpened: DatabaseBootManager.opened,
     );
     // L2-162: a summary of the account signed in before goes at start.
     unawaited(widgetSync.settleAtStart());
@@ -145,9 +148,11 @@ class _LifeOSAppState extends ConsumerState<LifeOSApp>
       // sonraki işler geçiş UYGULANINCA koşar (yoksa aynı karede, bugünkü gibi).
       _afterSwitch(AccountSwitchBarrier.switchTo(user?.id), () {
         if (!mounted || BackupLifecycle.isWiping) return;
-        unawaited(widgetSync.onUserChanged(user?.id));
         unawaited(PremiumService.adoptLegacyEntitlementForCurrentScope());
-        unawaited(HiveService.adoptLegacyProfileAndStreakForCurrentScope());
+        final claimed =
+            HiveService.adoptLegacyProfileAndStreakForCurrentScope();
+        unawaited(claimed);
+        unawaited(widgetSync.onUserChanged(user?.id, rowsClaimed: claimed));
         unawaited(const HiveProviderBindingLedger().readCurrentBinding());
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (!mounted || BackupLifecycle.isWiping) return;

@@ -24,13 +24,25 @@ enum CardioRiskFactorKind {
 }
 
 /// lifeos-12: a contributing factor as data — the input kind plus a
-/// language-neutral threshold (`≥140 mmHg`, `5.7–6.4%`, `<40 mg/dL`). The
+/// language-neutral threshold (`≥140 mmHg`, `<40 mg/dL`). A threshold in
+/// percent (HbA1c) is given as numbers in [percentFrom] / [percentTo], so the
+/// screen writes the sign of the app language (`lifePercent`). The
 /// user-facing sentence is built from l10n labels, never English here; no
 /// diagnostic category label is attached to it.
 class CardioRiskFactor {
-  const CardioRiskFactor(this.kind, [this.range = '']);
+  const CardioRiskFactor(
+    this.kind, [
+    this.range = '',
+    this.percentFrom,
+    this.percentTo,
+  ]);
   final CardioRiskFactorKind kind;
   final String range;
+
+  /// Percent threshold: `≥ percentFrom` when [percentTo] is null, else the
+  /// range `percentFrom–percentTo`.
+  final double? percentFrom;
+  final double? percentTo;
 }
 
 /// Result of the cardiometabolic risk model.
@@ -107,9 +119,15 @@ class CardiometabolicRiskEngine {
     int totalFactors = 6;
     final factors = <String>[];
     final structured = <CardioRiskFactor>[];
-    void factor(String text, CardioRiskFactorKind kind, [String range = '']) {
+    void factor(
+      String text,
+      CardioRiskFactorKind kind, [
+      String range = '',
+      double? percentFrom,
+      double? percentTo,
+    ]) {
       factors.add(text);
-      structured.add(CardioRiskFactor(kind, range));
+      structured.add(CardioRiskFactor(kind, range, percentFrom, percentTo));
     }
 
     // Age risk (non-modifiable)
@@ -177,14 +195,17 @@ class CardiometabolicRiskEngine {
         factor(
           'HbA1c >=6.5% (Diabetes range)',
           CardioRiskFactorKind.hba1c,
-          '≥6.5%',
+          '',
+          6.5,
         );
       } else if (hba1c >= 5.7) {
         score += 10;
         factor(
           'HbA1c 5.7-6.4% (Prediabetes range)',
           CardioRiskFactorKind.hba1c,
-          '5.7–6.4%',
+          '',
+          5.7,
+          6.4,
         );
       }
     }

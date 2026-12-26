@@ -102,6 +102,7 @@ bool _aboutMoney(StoryPart part, StoryContext ctx) {
         offset: 0,
         language: part.language,
         profileCurrency: ctx.input.profileCurrency,
+        currencyChosen: ctx.input.currencyChosen,
       ).any((m) => m.marked || m.currency != null);
 }
 

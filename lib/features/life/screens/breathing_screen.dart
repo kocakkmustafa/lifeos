@@ -149,30 +149,34 @@ class _BreathingScreenState extends State<BreathingScreen>
                       ),
                     ),
                   ),
-                  Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        LifeType.upperOf(context, phaseLabel),
-                        style: LifeType.label(context),
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        '$_phaseSecondsLeft',
-                        style: LifeType.numLarge(
-                          context,
-                        ).copyWith(fontSize: 56, height: 1),
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        l10n.lifeBreathingRhythmCycle(
-                          ritmStr,
-                          _cycle,
-                          _totalCycles,
+                  // Inside a fixed ring: large text scales down to fit it.
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          LifeType.upperOf(context, phaseLabel),
+                          style: LifeType.label(context),
                         ),
-                        style: LifeType.numCaption(context),
-                      ),
-                    ],
+                        const SizedBox(height: 8),
+                        Text(
+                          '$_phaseSecondsLeft',
+                          style: LifeType.numLarge(
+                            context,
+                          ).copyWith(fontSize: 56, height: 1),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          l10n.lifeBreathingRhythmCycle(
+                            ritmStr,
+                            _cycle,
+                            _totalCycles,
+                          ),
+                          style: LifeType.numCaption(context),
+                        ),
+                      ],
+                    ),
                   ),
                 ],
               ),

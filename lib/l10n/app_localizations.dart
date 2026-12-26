@@ -11731,6 +11731,12 @@ abstract class AppLocalizations {
   /// **'The card and its links are removed. Your notes stay.'**
   String get peopleDeleteBody;
 
+  /// Small heading under the field the person writes in: their own past records that share words with it.
+  ///
+  /// In en, this message translates to:
+  /// **'Related records'**
+  String get relatedRecordsTitle;
+
   /// No description provided for @onThisDayTitle.
   ///
   /// In en, this message translates to:
@@ -21394,8 +21400,8 @@ abstract class AppLocalizations {
   /// No description provided for @healthInsightStressHighReason.
   ///
   /// In en, this message translates to:
-  /// **'Your stress score is {score}/100. {detail}'**
-  String healthInsightStressHighReason(int score, String detail);
+  /// **'Your stress score is {score}/100.'**
+  String healthInsightStressHighReason(int score);
 
   /// No description provided for @healthInsightStressHighStep1.
   ///
@@ -21454,8 +21460,33 @@ abstract class AppLocalizations {
   /// No description provided for @healthInsightCardioReason.
   ///
   /// In en, this message translates to:
-  /// **'Some cardiometabolic indicators are outside the normal range. {detail}'**
-  String healthInsightCardioReason(String detail);
+  /// **'Some cardiometabolic indicators are outside the normal range.'**
+  String get healthInsightCardioReason;
+
+  /// No description provided for @healthInsightCardioReasonBloodPressure.
+  ///
+  /// In en, this message translates to:
+  /// **'Your average blood pressure of {systolic}/{diastolic} mmHg is outside the normal range.'**
+  String healthInsightCardioReasonBloodPressure(
+    String systolic,
+    String diastolic,
+  );
+
+  /// No description provided for @healthInsightCardioReasonHba1c.
+  ///
+  /// In en, this message translates to:
+  /// **'Your HbA1c of {value} is outside the normal range.'**
+  String healthInsightCardioReasonHba1c(String value);
+
+  /// No description provided for @healthInsightCardioReasonBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'Your average blood pressure of {systolic}/{diastolic} mmHg and your HbA1c of {hba1c} are outside the normal range.'**
+  String healthInsightCardioReasonBoth(
+    String systolic,
+    String diastolic,
+    String hba1c,
+  );
 
   /// No description provided for @healthInsightCardioStep1.
   ///
@@ -21628,8 +21659,8 @@ abstract class AppLocalizations {
   /// No description provided for @healthInsightDimensionScoreReason.
   ///
   /// In en, this message translates to:
-  /// **'Score: {score}/100. {detail}'**
-  String healthInsightDimensionScoreReason(int score, String detail);
+  /// **'Score: {score}/100.'**
+  String healthInsightDimensionScoreReason(int score);
 
   /// No description provided for @healthInsightFitnessLowTitle.
   ///
@@ -24710,6 +24741,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Revoked'**
   String get mcpRevoked;
+
+  /// Under a connection to an outside AI app that was ended on the phone while offline; the server has not heard it yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Ended on this phone. The server will be told as soon as it can be reached.'**
+  String get mcpRevokeWaiting;
 
   /// No description provided for @mcpRevoke.
   ///
@@ -29208,13 +29245,13 @@ abstract class AppLocalizations {
   /// No description provided for @rk1Seen.
   ///
   /// In en, this message translates to:
-  /// **'If someone else may have seen the code, create a new one right away and change your account password. The old code can still work for at least a week, but only together with access to your account. If someone has already copied your data, that copy cannot be taken back.'**
+  /// **'Someone may have seen your old code. This new code replaces it: what you sync from now on is closed to the old code. For at least a week, the old code together with your account sign-in still opens what was synced before today, so keep your sign-in safe. Your other phones are signed out and stop syncing until you approve them again. Data someone already copied cannot be taken back.'**
   String get rk1Seen;
 
   /// No description provided for @rk1Confirm.
   ///
   /// In en, this message translates to:
-  /// **'Enter the code once more so we can check that you have written it down correctly. Sync starts only after that.'**
+  /// **'Enter the code once more so we can check that you have written it down correctly.'**
   String get rk1Confirm;
 
   /// No description provided for @rk1Invalid.
@@ -29871,6 +29908,30 @@ abstract class AppLocalizations {
   /// **'Measurement'**
   String get stripKindMeasure;
 
+  /// Confirm strip: name of a person item (someone the story names).
+  ///
+  /// In en, this message translates to:
+  /// **'Person'**
+  String get stripKindPerson;
+
+  /// Field name: the person's name or role as written.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get stripFieldPersonName;
+
+  /// Field name: which saved person card this is, or a new person.
+  ///
+  /// In en, this message translates to:
+  /// **'Which person?'**
+  String get stripFieldPersonCard;
+
+  /// Option: store this as a new person (never joined with another of the same name).
+  ///
+  /// In en, this message translates to:
+  /// **'A new person'**
+  String get stripPersonNew;
+
   /// Field name: amount of money.
   ///
   /// In en, this message translates to:
@@ -30525,6 +30586,30 @@ abstract class AppLocalizations {
   /// **'History ({count})'**
   String searchTabRecords(int count);
 
+  /// Search screen, records tab: title above the views that are ready before a word is typed.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready views'**
+  String get searchReadyTitle;
+
+  /// Ready view: every record of the last 7 days.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 7 days'**
+  String get searchReadyWeek;
+
+  /// Ready view: money records of the last 30 days.
+  ///
+  /// In en, this message translates to:
+  /// **'Finance, last 30 days'**
+  String get searchReadyMoney;
+
+  /// Ready view: health records of the last 7 days.
+  ///
+  /// In en, this message translates to:
+  /// **'Health, last 7 days'**
+  String get searchReadyHealth;
+
   /// No description provided for @searchRecordGone.
   ///
   /// In en, this message translates to:
@@ -30536,6 +30621,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Related records'**
   String get searchRecordRelated;
+
+  /// No description provided for @searchRecordOpenPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Open where it is saved'**
+  String get searchRecordOpenPlace;
 
   /// Sum of the found records, computed again from them; amount is a formatted money value.
   ///
@@ -32229,6 +32320,18 @@ abstract class AppLocalizations {
   /// **'This phone cannot read text from a photo yet. You can type the text instead.'**
   String get imageTextUnavailable;
 
+  /// Text-from-photo screen on Android: which letters are read, shown above the photo buttons.
+  ///
+  /// In en, this message translates to:
+  /// **'Only Latin letters (A, B, C) are read on this phone. Other writing can come out as wrong letters.'**
+  String get imageTextLatinOnly;
+
+  /// Text-from-photo screen on Android in an app language not written in Latin letters: nothing can be read, no photo is asked for.
+  ///
+  /// In en, this message translates to:
+  /// **'On this phone only Latin letters (A, B, C) can be read from a photo, not the letters of your language. You can type the text instead.'**
+  String get imageTextOtherLetters;
+
   /// Text-from-photo screen: choose a photo from the library.
   ///
   /// In en, this message translates to:
@@ -33795,6 +33898,84 @@ abstract class AppLocalizations {
   /// **'Türkiye'**
   String get countryNameTR;
 
+  /// No description provided for @healthReadTypes.
+  ///
+  /// In en, this message translates to:
+  /// **'What to read'**
+  String get healthReadTypes;
+
+  /// No description provided for @healthTypeSleep.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep'**
+  String get healthTypeSleep;
+
+  /// No description provided for @healthTypeWorkout.
+  ///
+  /// In en, this message translates to:
+  /// **'Workouts'**
+  String get healthTypeWorkout;
+
+  /// No description provided for @healthTypeSteps.
+  ///
+  /// In en, this message translates to:
+  /// **'Steps'**
+  String get healthTypeSteps;
+
+  /// No description provided for @healthReadPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{last {count} day} other{last {count} days}}'**
+  String healthReadPeriod(int count);
+
+  /// No description provided for @healthReadSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Will read: {what}, {period}.'**
+  String healthReadSummary(String what, String period);
+
+  /// No description provided for @healthReadNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose at least one type.'**
+  String get healthReadNothing;
+
+  /// No description provided for @healthPausedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused: nothing is read until you choose Read now.'**
+  String get healthPausedNote;
+
+  /// No description provided for @healthReadCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Read cancelled. Nothing of it was kept.'**
+  String get healthReadCancelled;
+
+  /// No description provided for @healthForgetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Forget this source?'**
+  String get healthForgetTitle;
+
+  /// No description provided for @healthForgetStays.
+  ///
+  /// In en, this message translates to:
+  /// **'Stays: the records you already saved.'**
+  String get healthForgetStays;
+
+  /// No description provided for @healthForgetGoes.
+  ///
+  /// In en, this message translates to:
+  /// **'Goes: the connection, its marks, your choice of types and period, and what this screen read but did not save.'**
+  String get healthForgetGoes;
+
+  /// No description provided for @healthForgetSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'The access you gave in the system can only be taken back in the system settings.'**
+  String get healthForgetSystem;
+
   /// Line above the chat when it was opened from an area screen; {area} is the area's name.
   ///
   /// In en, this message translates to:
@@ -33837,6 +34018,438 @@ abstract class AppLocalizations {
   /// **'For example: car serviced today at 45,000 km'**
   String get chatEntryExampleVehicle;
 
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'I have written it down'**
+  String get rk1WroteDown;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'Recovery code'**
+  String get rk1Field;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'Check code'**
+  String get rk1Check;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the code again'**
+  String get rk1ShowAgain;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'The code is hidden while LifeOS is in the background.'**
+  String get rk1Hidden;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'The new code was not saved. Try again; until it is saved, keep any code you had before.'**
+  String get rk1NotWritten;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'Encrypted sync keys'**
+  String get syncKeysRowTitle;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'Recovery code, your phones, the way back'**
+  String get syncKeysRowSub;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'Encrypted sync'**
+  String get syncKeysTitle;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'Encrypted sync is not on for this account on this phone.'**
+  String get syncKeysSignedOut;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'For your security, sign in to your account again, then try once more.'**
+  String get syncKeysSignInAgain;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'That did not work. Check your connection and try again.'**
+  String get syncKeysFailed;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get syncKeysTryAgain;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get syncKeysCancel;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'This code does not open the synced data of this account. Check it and try again.'**
+  String get syncKeysCodeNoMatch;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'On a new phone you first sign in to this account, then you enter the code. The code alone is not enough.'**
+  String get syncKeysSignInNeeded;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'This account has no password: it signs in with Apple. On a new phone you first sign in with the same Apple account, then you enter the code.'**
+  String get syncKeysSignInApple;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'This account has no password: it signs in with Google. On a new phone you first sign in with the same Google account, then you enter the code.'**
+  String get syncKeysSignInGoogle;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'Your encrypted sync was started over on {date}. What was synced before then does not open on phones set up since.'**
+  String syncKeysStartedOver(String date);
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'Your keys changed. Make a new recovery code now, so that you can always get back to your data.'**
+  String get syncKeysOwed;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'You have no recovery code yet. Make one now, so that you can open your data on a new phone.'**
+  String get syncKeysNoCode;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone syncs encrypted. Only your phones, or your recovery code together with your account, can open your data.'**
+  String get syncKeysReady;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'Make a new recovery code'**
+  String get syncKeysNewCode;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a phone'**
+  String get syncKeysAddPhone;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone may have seen my code'**
+  String get syncKeysCodeSeen;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove all other phones'**
+  String get syncKeysRemoveOthers;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'All your other phones stop syncing and cannot read what you add from now on. What they already have stays on them. You may be asked to sign in again, and afterwards you make a new recovery code.'**
+  String get syncKeysRemoveOthersBody;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove them'**
+  String get syncKeysRemoveOthersYes;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'What was synced before this step still opens on your phones that had it, and with your new recovery code.'**
+  String get syncKeysOlderStays;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve this phone on my other phone'**
+  String get syncKeysPairThis;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter recovery code'**
+  String get syncKeysEnterCode;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'Type the recovery code you wrote down. It is checked before anything is stored on this phone.'**
+  String get syncKeysEnterCodeBody;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'Open my data'**
+  String get syncKeysOpen;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'Your synced data opens on this phone again.'**
+  String get syncKeysOpened;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'Your code opened part of your data: what was synced before your keys changed after this code was made. For the rest, approve this phone on another of your phones. Without one, go back for the other ways.'**
+  String get syncKeysOpenedOlder;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'Take my account back'**
+  String get syncKeysTakeBack;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone holds your keys from before the start over. Taking back makes them the keys of your account again. All your other phones stop syncing until you approve them again, and what the phones set up after the start over synced since then does not open here. You may be asked to sign in again, and afterwards you make a new recovery code.'**
+  String get syncKeysTakeBackBody;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone cannot take your account back. Use another of your phones that synced before, or your recovery code.'**
+  String get syncKeysTakeBackNo;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'Start over'**
+  String get syncKeysStartOver;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'Do you still have your recovery code, or another phone with your data? Try that first; it may open your data without starting over.'**
+  String get syncKeysStartOverFirst;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'If you start over, everything synced so far stays locked: it cannot be opened on this phone, and nobody can open it for you, not even us. The data on this phone stays. Your other phones stop syncing until you approve them again.'**
+  String get syncKeysStartOverBody;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'I understand that my synced data from before cannot be opened here.'**
+  String get syncKeysStartOverAgree;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync started over. Make a new recovery code now.'**
+  String get syncKeysStartedOverDone;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the key of my account'**
+  String get syncKeysSetAside;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'The key of this phone is put aside, not deleted. Then approve this phone on another of your phones, or enter your recovery code.'**
+  String get syncKeysSetAsideBody;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'On a phone that already syncs, open Settings, Encrypted sync keys, Add a phone. Keep this screen open.'**
+  String get syncKeysPairWaiting;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'Your other phone now shows a code. Say yes there only if it is the same as this one:'**
+  String get syncKeysPairCompare;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone now opens your synced data.'**
+  String get syncKeysPaired;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the new phone. Keep this screen open.'**
+  String get syncKeysAddWaiting;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'No phone is asking right now. On the new phone, sign in and choose “Approve this phone on my other phone”.'**
+  String get syncKeysAddNone;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'These phones ask to open your synced data. Choose one only if you asked for it yourself just now, on a phone you are holding:'**
+  String get syncKeysAddWho;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'Look again'**
+  String get syncKeysLookAgain;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'Same code, add this phone'**
+  String get syncKeysSameCode;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'The codes differ'**
+  String get syncKeysNotSame;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'The new phone was added. It syncs from now on.'**
+  String get syncKeysAdded;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'“{device}” asks to open your synced data. Say yes only if you asked for it yourself just now, on a phone you are holding, and it shows the same code: {code}'**
+  String syncKeysCompareBody(String code, String device);
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'If this was not you, change your password and approve no phone you do not know.'**
+  String get syncKeysNotYouPassword;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'If this was not you, secure your Apple account, for example with a new password there, and approve no phone you do not know.'**
+  String get syncKeysNotYouApple;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'If this was not you, secure your Google account, for example with a new password there, and approve no phone you do not know.'**
+  String get syncKeysNotYouGoogle;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'If this was not you, secure the way you sign in and approve no phone you do not know.'**
+  String get syncKeysNotYouOther;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone already opens your synced data. Nothing needs to start over.'**
+  String get syncKeysStartOverNotNeeded;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no encrypted sync to start over yet.'**
+  String get syncKeysStartOverNothing;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'Another phone changed your keys at the same moment. Nothing was changed here. Go back and look again.'**
+  String get syncKeysStartOverRaced;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone still opens what was synced while it was in use. If you start over, what your other phones synced after this phone stopped syncing stays locked: it cannot be opened on this phone, and nobody can open it for you, not even us. Your other phones stop syncing until you approve them again.'**
+  String get syncKeysStartOverOlderBody;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'I understand that data my other phones synced later cannot be opened here.'**
+  String get syncKeysStartOverOlderAgree;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'If the codes are not the same, approve nothing on the other phone and start again here.'**
+  String get syncKeysPairDiffer;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'Start again'**
+  String get syncKeysStartAgain;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'On the new phone, tap “Start again”, then choose it here once more.'**
+  String get syncKeysNotSameNext;
+
+  /// L2-125: encrypted sync keys screens.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account or this phone changed in the meantime. Look again before you try once more.'**
+  String get syncKeysChanged;
+
+  /// No description provided for @searchClearTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search'**
+  String get searchClearTooltip;
+
+  /// No description provided for @zReportPhotoRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove photo'**
+  String get zReportPhotoRemove;
+
+  /// No description provided for @healthReadNoneHere.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone cannot give any of these health types.'**
+  String get healthReadNoneHere;
+
   /// L2-088: first line of the simple start screen; the chat link follows.
   ///
   /// In en, this message translates to:
@@ -33860,6 +34473,210 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Use the simpler start screen'**
   String get startShowSimple;
+
+  /// Learning from a correction: the value of a rule links to one of the person's own records (a person, an account, a thing) that is no longer there.
+  ///
+  /// In en, this message translates to:
+  /// **'a record that is no longer there'**
+  String get correctionValueGone;
+
+  /// L2-102: title of the morning ritual (screen and Today card).
+  ///
+  /// In en, this message translates to:
+  /// **'Your morning'**
+  String get ritualTitleMorning;
+
+  /// L2-102: title of the evening ritual (screen and Today card).
+  ///
+  /// In en, this message translates to:
+  /// **'Your evening'**
+  String get ritualTitleEvening;
+
+  /// L2-102: line on the Today card when the ritual of this morning or evening has not been started.
+  ///
+  /// In en, this message translates to:
+  /// **'A few short questions, one per area you use.'**
+  String get ritualCardStart;
+
+  /// L2-102: line on the Today card when the ritual was started earlier today and left.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue where you left off.'**
+  String get ritualCardContinue;
+
+  /// L2-102: morning question of the health area.
+  ///
+  /// In en, this message translates to:
+  /// **'How did you sleep?'**
+  String get ritualQuestionSleep;
+
+  /// L2-102: morning question of the life area.
+  ///
+  /// In en, this message translates to:
+  /// **'What matters most to you today?'**
+  String get ritualQuestionIntention;
+
+  /// L2-102: evening question of the health area.
+  ///
+  /// In en, this message translates to:
+  /// **'How are you feeling this evening?'**
+  String get ritualQuestionMood;
+
+  /// L2-102: question of the finance area (morning and evening).
+  ///
+  /// In en, this message translates to:
+  /// **'Anything spent or paid?'**
+  String get ritualQuestionSpend;
+
+  /// L2-102: question of the education area (morning and evening).
+  ///
+  /// In en, this message translates to:
+  /// **'Anything you learned or want to learn?'**
+  String get ritualQuestionLearn;
+
+  /// L2-102: evening question of the life area.
+  ///
+  /// In en, this message translates to:
+  /// **'What did you get done today?'**
+  String get ritualQuestionDone;
+
+  /// L2-102: question of the vehicle and assets area (morning and evening).
+  ///
+  /// In en, this message translates to:
+  /// **'Anything about your vehicle, like fuel or a service?'**
+  String get ritualQuestionVehicle;
+
+  /// L2-102: the one open question when no area is in use yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Anything to note?'**
+  String get ritualQuestionOpen;
+
+  /// L2-102: which question of how many.
+  ///
+  /// In en, this message translates to:
+  /// **'Question {current} of {total}'**
+  String ritualStep(int current, int total);
+
+  /// L2-102: hint in the answer field.
+  ///
+  /// In en, this message translates to:
+  /// **'Your answer'**
+  String get ritualAnswerHint;
+
+  /// L2-102: button that sends an answer.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get ritualSend;
+
+  /// L2-102: button that goes to the next question; skipping is no failure and is never counted.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get ritualSkip;
+
+  /// L2-102: button that ends the ritual for now; no sad word, nothing counted.
+  ///
+  /// In en, this message translates to:
+  /// **'Not today'**
+  String get ritualNotToday;
+
+  /// L2-102: last line of the morning ritual.
+  ///
+  /// In en, this message translates to:
+  /// **'That\'s it for this morning.'**
+  String get ritualDoneMorning;
+
+  /// L2-102: last line of the evening ritual.
+  ///
+  /// In en, this message translates to:
+  /// **'That\'s it for this evening.'**
+  String get ritualDoneEvening;
+
+  /// L2-102: after an answer from which nothing can be saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing here to save. You can tell it in the chat any time.'**
+  String get ritualNothingTaken;
+
+  /// L2-102: the ritual was already finished or ended for this morning or evening, or nothing is left to ask.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing more to ask for now.'**
+  String get ritualSettled;
+
+  /// L2-102: after 'Not today'; friendly, no reproach.
+  ///
+  /// In en, this message translates to:
+  /// **'All right. See you next time.'**
+  String get ritualSkipped;
+
+  /// L2-102: the person switched the ritual off.
+  ///
+  /// In en, this message translates to:
+  /// **'Morning and evening questions are switched off.'**
+  String get ritualIsOff;
+
+  /// L2-102: the ritual screen was left open for hours; nothing more is saved.
+  ///
+  /// In en, this message translates to:
+  /// **'This ritual was opened a while ago, so it takes no more answers.'**
+  String get ritualEnded;
+
+  /// L2-102: another account signed in while the ritual was open; nothing is saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Another account is signed in now, so nothing is saved here.'**
+  String get ritualOtherAccount;
+
+  /// L2-102: after midnight or a change of time zone, the answers still go to the day the ritual was opened for. {day} is a formatted date.
+  ///
+  /// In en, this message translates to:
+  /// **'These answers go to {day}.'**
+  String ritualDayNote(String day);
+
+  /// L2-102: switches the morning and evening questions off.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off'**
+  String get ritualTurnOff;
+
+  /// L2-102: switches the morning and evening questions on again.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on'**
+  String get ritualTurnOn;
+
+  /// L2-102: snackbar after the person switched the ritual off from Today.
+  ///
+  /// In en, this message translates to:
+  /// **'Morning and evening questions are off. You can turn them on in Settings.'**
+  String get ritualOffSaid;
+
+  /// L2-102: the on or off choice could not be stored.
+  ///
+  /// In en, this message translates to:
+  /// **'That choice could not be saved. Please try again.'**
+  String get ritualChoiceNotKept;
+
+  /// L2-102: button back to the Today screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to Today'**
+  String get ritualBackToToday;
+
+  /// L2-102: Settings row title of the ritual switch.
+  ///
+  /// In en, this message translates to:
+  /// **'Morning and evening questions'**
+  String get ritualSettingsTitle;
+
+  /// L2-102: Settings row subtitle of the ritual switch.
+  ///
+  /// In en, this message translates to:
+  /// **'A few short questions on Today in the morning and the evening. Skipping is always fine.'**
+  String get ritualSettingsSub;
 
   /// L2-224 c: button on the full start screen that shows the Day River (the day as one flowing line) as the start screen instead.
   ///

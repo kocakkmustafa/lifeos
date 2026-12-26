@@ -248,6 +248,8 @@ class HiveBoxTransferValidator implements TransferHiveValidator {
     'correction_rules',
     // L2-190: kişinin dış anlam hizmetine ayrı izni.
     'meaning_consent',
+    // L2-102: kişinin sabah ve akşam ritüeli günleri ve kapatma seçimi.
+    'ritual_days',
     'e2eAuthUser',
     // Eski sürümlerin `schemaVersion` takma adı: bugün hiçbir kod yazmaz, yalnız
     // silme yolu (`_appMetaKeysSurvivingWipe`) varsa kopyalar. Bekçi taraması
@@ -282,6 +284,9 @@ class HiveBoxTransferValidator implements TransferHiveValidator {
     'syncServicePausedAtEpochMs',
     'todayFocusAreas',
     'syncResurrectionHeld',
+    // L2-131: ids of the records whose send waits (no content).
+    'syncSendQueue',
+    'syncRunAtEpochMs',
     'syncResyncBackup',
     // L2-026: "eski açık yedekler şimdilik kalsın" kararı ve zamanı. Kişinin
     // seçimidir, kurulumu anlatmaz: hesabın diliminde durur, başka hesabın

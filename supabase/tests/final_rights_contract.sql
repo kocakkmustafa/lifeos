@@ -106,6 +106,7 @@ function public.consume_household_invitation(text) owner-rights service_role
 function public.delete_account_cleanup_step(uuid,text) owner-rights service_role
 function public.encrypted_sync_records_current_root() caller-rights
 function public.encrypted_sync_records_forbid_user_id_change() caller-rights anon authenticated service_role
+function public.encrypted_sync_records_keep_format() caller-rights
 function public.encrypted_sync_records_number_change() caller-rights
 function public.erase_tracker_records(uuid[],uuid[],uuid[]) caller-rights authenticated
 function public.lifeos_guard_erased_tracker_record() caller-rights authenticated service_role
@@ -113,6 +114,7 @@ function public.mcp_access_log(text) owner-rights authenticated
 function public.mcp_authorize(text,text,text,text[],text,text,text,text,text,text,text,text) owner-rights authenticated
 function public.mcp_client_lookup(text,text) owner-rights authenticated
 function public.mcp_log(text,text,text,integer,text) owner-rights service_role
+function public.mcp_recheck(text,text) owner-rights service_role
 function public.mcp_redeem(text,text,text,text,text) owner-rights service_role
 function public.mcp_refresh(text,text[],text,text) owner-rights authenticated
 function public.mcp_resolve(text,text) owner-rights service_role
@@ -314,6 +316,7 @@ trigger spend_counted AFTER INSERT OR UPDATE OF reserved_nano_usd, cost_nano_usd
 trigger subscriptions_reject_stale_notification BEFORE UPDATE ON public.subscriptions FOR EACH ROW EXECUTE FUNCTION public.subscriptions_reject_stale_notification()
 trigger trg_encrypted_sync_records_current_root BEFORE INSERT OR UPDATE ON public.encrypted_sync_records FOR EACH ROW EXECUTE FUNCTION public.encrypted_sync_records_current_root()
 trigger trg_encrypted_sync_records_forbid_user_id_change BEFORE UPDATE ON public.encrypted_sync_records FOR EACH ROW EXECUTE FUNCTION public.encrypted_sync_records_forbid_user_id_change()
+trigger trg_encrypted_sync_records_keep_format BEFORE UPDATE ON public.encrypted_sync_records FOR EACH ROW WHEN ((new.schema_version < old.schema_version)) EXECUTE FUNCTION public.encrypted_sync_records_keep_format()
 trigger trg_encrypted_sync_records_number_change BEFORE INSERT OR UPDATE ON public.encrypted_sync_records FOR EACH ROW EXECUTE FUNCTION public.encrypted_sync_records_number_change()
 trigger trg_mcp_tokens_limit_new BEFORE INSERT ON mcp_private.tokens FOR EACH ROW EXECUTE FUNCTION mcp_private.limit_new_tokens()
 trigger trg_sync_pairing_sessions_guard BEFORE INSERT OR UPDATE ON public.sync_pairing_sessions FOR EACH ROW EXECUTE FUNCTION public.sync_pairing_sessions_guard()

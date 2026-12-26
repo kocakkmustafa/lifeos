@@ -37,6 +37,7 @@ class StoryInput {
     this.origin = StoryOrigin.typed,
     this.appLanguage,
     this.profileCurrency,
+    this.currencyChosen = true,
     this.dayFirst = true,
     this.monthNames = const [],
     this.temporary = false,
@@ -59,6 +60,16 @@ class StoryInput {
 
   /// ISO code of the profile currency; null = unknown (money then asks).
   final String? profileCurrency;
+
+  /// False: [profileCurrency] is only the default the finance store keeps
+  /// without a profile; the person never chose it. A named currency ('USD',
+  /// 'dollars') is read as named; a bare sign ('\$') is not read as the
+  /// default: its currency is asked.
+  final bool currencyChosen;
+
+  /// The profile currency a bare sign or a plain number may be read as:
+  /// null while the person chose none.
+  String? get signCurrency => currencyChosen ? profileCurrency : null;
 
   /// Date order of the person's region; null = a date like 03/04 is asked.
   final bool? dayFirst;
@@ -269,6 +280,11 @@ const String noEntityOption = 'entity:none';
 
 /// Minor units plus ISO currency; never a double, never summed across
 /// currencies.
+/// The currency of a [Money] whose amount was told with a sign the person's
+/// own currency does not resolve: the amount stays, the currency is asked.
+/// Never written (the check blocks it; every store refuses it).
+const currencyAsked = '';
+
 class Money {
   const Money(this.minor, this.currency);
   final int minor;

@@ -1,4 +1,5 @@
 //! Ortak örnekler ve üretilmiş geçmişler (sabit tohum).
+// Test kodunda unwrap/expect/indexing/panic bilinçli: başarısızlık = test düşmesi.
 #![allow(
     clippy::unwrap_used,
     clippy::expect_used,

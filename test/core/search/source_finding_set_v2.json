@@ -1,0 +1,3106 @@
+{
+ "about": "L2-105: second made-up set, written by someone who did not know the search or the results of the first one. No person's data. Never changed after a run.",
+ "now": "2026-12-26T12:00:00",
+ "limit": 5,
+ "groups": {
+  "same": "one to three words exactly as they stand in a record",
+  "typed": "a record's words typed in haste on a phone",
+  "forms": "whole natural questions, or another inflected form of a record's words",
+  "date": "the same thing at two times; the question names the time (want, then the one not wanted)",
+  "old": "a word of the older money entry, and the ordinary word for sleep",
+  "none": "looks near, but no record answers it"
+ },
+ "records": {
+  "cinema_dec": {
+   "store": "records",
+   "kind": "event",
+   "day": "2026-12-25",
+   "words": [
+    "title",
+    "note"
+   ]
+  },
+  "cinema_nov": {
+   "store": "records",
+   "kind": "event",
+   "day": "2026-11-14",
+   "words": [
+    "title",
+    "note"
+   ]
+  },
+  "haircut_oct": {
+   "store": "records",
+   "kind": "event",
+   "day": "2026-10-10",
+   "words": [
+    "title",
+    "note"
+   ]
+  },
+  "haircut_nov": {
+   "store": "records",
+   "kind": "event",
+   "day": "2026-11-21",
+   "words": [
+    "title",
+    "note"
+   ]
+  },
+  "tap_repair": {
+   "store": "records",
+   "kind": "event",
+   "day": "2026-12-08",
+   "words": [
+    "title",
+    "note"
+   ]
+  },
+  "gift_sister": {
+   "store": "records",
+   "kind": "movement",
+   "day": "2026-12-19",
+   "words": [
+    "category",
+    "note"
+   ],
+   "payload": {
+    "amountMinor": 12300,
+    "direction": "out"
+   }
+  },
+  "phone_bill": {
+   "store": "records",
+   "kind": "movement",
+   "day": "2026-12-03",
+   "words": [
+    "category",
+    "note"
+   ],
+   "payload": {
+    "amountMinor": 3490,
+    "direction": "out"
+   }
+  },
+  "cat_vet": {
+   "store": "records",
+   "kind": "event",
+   "day": "2026-12-12",
+   "words": [
+    "title",
+    "note"
+   ]
+  },
+  "interview": {
+   "store": "records",
+   "kind": "event",
+   "day": "2026-11-27",
+   "words": [
+    "title",
+    "note"
+   ]
+  },
+  "guitar": {
+   "store": "records",
+   "kind": "event",
+   "day": "2026-12-17",
+   "words": [
+    "title",
+    "note"
+   ]
+  },
+  "hike": {
+   "store": "records",
+   "kind": "event",
+   "day": "2026-10-25",
+   "words": [
+    "title",
+    "note"
+   ]
+  },
+  "soup": {
+   "store": "records",
+   "kind": "event",
+   "day": "2026-12-22",
+   "words": [
+    "title",
+    "note"
+   ]
+  },
+  "weight": {
+   "store": "records",
+   "kind": "measurement",
+   "day": "2026-12-20",
+   "words": [
+    "note"
+   ],
+   "payload": {
+    "metric": "weight",
+    "unit": "kg",
+    "value": 78
+   }
+  },
+  "boots_old": {
+   "store": "old_money",
+   "day": "2026-09-18",
+   "words": [
+    "category",
+    "note"
+   ],
+   "payload": {
+    "amount": 42
+   }
+  },
+  "sleep_old": {
+   "store": "old_sleep",
+   "day": "2026-12-10",
+   "words": [],
+   "payload": {
+    "sleepHours": 7
+   }
+  }
+ },
+ "languages": {
+  "tr": {
+   "records": {
+    "cinema_dec": [
+     "Sinema",
+     "Ece ile bilim kurgu filmine gittik, salon buz gibiydi"
+    ],
+    "cinema_nov": [
+     "Sinema",
+     "Tek başıma eski bir komedi filmi izledim"
+    ],
+    "haircut_oct": [
+     "Saç kesimi",
+     "Yanlar kısa, üstü uzun kaldı"
+    ],
+    "haircut_nov": [
+     "Saç kesimi",
+     "Yeni berber, kâkülü fazla kısalttı"
+    ],
+    "tap_repair": [
+     "Mutfak musluğu tamiri",
+     "Tesisatçı contayı değiştirdi, artık damlatmıyor"
+    ],
+    "gift_sister": [
+     "Hediye",
+     "Ablama doğum günü için yün atkı"
+    ],
+    "phone_bill": [
+     "Fatura",
+     "Cep telefonu, paket aşımı var"
+    ],
+    "cat_vet": [
+     "Kedinin aşısı",
+     "Pamuk veterinerde hiç ses çıkarmadı"
+    ],
+    "interview": [
+     "İş görüşmesi",
+     "Tasarım ajansı, ikinci tura çağıracaklar"
+    ],
+    "guitar": [
+     "Gitar dersi",
+     "Fa akorunu çalıştık, parmaklarım acıdı"
+    ],
+    "hike": [
+     "Doğa yürüyüşü",
+     "Şelaleye kadar 9 km, dönüşte yağmur"
+    ],
+    "soup": [
+     "Mercimek çorbası pişirdim",
+     "Limonu fazla kaçtı ama güzeldi"
+    ],
+    "weight": [
+     "Kilo, sabah aç karnına"
+    ],
+    "boots_old": [
+     "Ayakkabı",
+     "Kışlık bot, indirimden"
+    ],
+    "sleep_old": []
+   },
+   "questions": [
+    [
+     "same",
+     "Mutfak musluğu",
+     "tap_repair"
+    ],
+    [
+     "same",
+     "yün atkı",
+     "gift_sister"
+    ],
+    [
+     "same",
+     "Tasarım ajansı",
+     "interview"
+    ],
+    [
+     "same",
+     "Şelaleye kadar",
+     "hike"
+    ],
+    [
+     "typed",
+     "is gorusmesi",
+     "interview"
+    ],
+    [
+     "typed",
+     "KEDININ ASISI",
+     "cat_vet"
+    ],
+    [
+     "forms",
+     "en son ne zaman saçımı kestirdim",
+     "haircut_nov"
+    ],
+    [
+     "forms",
+     "ablama hediye olarak ne almıştım",
+     "gift_sister"
+    ],
+    [
+     "forms",
+     "telefon faturasına ne kadar ödedim",
+     "phone_bill"
+    ],
+    [
+     "forms",
+     "musluğu kim tamir etti",
+     "tap_repair"
+    ],
+    [
+     "forms",
+     "gitar dersinde hangi akora çalıştık",
+     "guitar"
+    ],
+    [
+     "forms",
+     "kaç kiloyum",
+     "weight"
+    ],
+    [
+     "date",
+     "dün hangi filme gittim",
+     "cinema_dec",
+     "cinema_nov"
+    ],
+    [
+     "date",
+     "ekim ayındaki saç kesimi",
+     "haircut_oct",
+     "haircut_nov"
+    ],
+    [
+     "old",
+     "bot",
+     "boots_old"
+    ],
+    [
+     "old",
+     "uyku",
+     "sleep_old"
+    ],
+    [
+     "none",
+     "piyano dersi",
+     null
+    ],
+    [
+     "none",
+     "elektrik faturası",
+     null
+    ],
+    [
+     "none",
+     "abime doğum gününde ne aldım",
+     null
+    ],
+    [
+     "none",
+     "çamaşır makinesini ne zaman tamir ettirdim",
+     null
+    ]
+   ],
+   "change": {
+    "record": "soup",
+    "to": [
+     "Balkabağı çorbası pişirdim",
+     "Üstüne krema koydum"
+    ],
+    "old": "mercimek",
+    "new": "balkabağı"
+   }
+  },
+  "en": {
+   "records": {
+    "cinema_dec": [
+     "Cinema with Josh",
+     "Space movie, way too loud"
+    ],
+    "cinema_nov": [
+     "Cinema",
+     "Old black and white movie, nearly empty room"
+    ],
+    "haircut_oct": [
+     "Haircut",
+     "Short on the sides, kept the top"
+    ],
+    "haircut_nov": [
+     "Haircut",
+     "New barber, fringe came out crooked"
+    ],
+    "tap_repair": [
+     "Kitchen tap fixed",
+     "Plumber replaced the washer, no more dripping"
+    ],
+    "gift_sister": [
+     "Gifts",
+     "Wool scarf for my sister's birthday"
+    ],
+    "phone_bill": [
+     "Bills",
+     "Mobile phone, went over my data"
+    ],
+    "cat_vet": [
+     "Took Misty for her shots",
+     "Cat hid in the carrier, vet says she's healthy"
+    ],
+    "interview": [
+     "Job interview",
+     "Design agency, they'll call about round two"
+    ],
+    "guitar": [
+     "Guitar lesson",
+     "Worked on the F chord, sore fingers"
+    ],
+    "hike": [
+     "Hike to the waterfall",
+     "9 km, got rained on coming back"
+    ],
+    "soup": [
+     "Made lentil soup",
+     "Too much lemon but still nice"
+    ],
+    "weight": [
+     "Weight, first thing in the morning"
+    ],
+    "boots_old": [
+     "Shoes",
+     "Winter boots, half price"
+    ],
+    "sleep_old": []
+   },
+   "questions": [
+    [
+     "same",
+     "wool scarf",
+     "gift_sister"
+    ],
+    [
+     "same",
+     "Design agency",
+     "interview"
+    ],
+    [
+     "same",
+     "F chord",
+     "guitar"
+    ],
+    [
+     "same",
+     "Plumber",
+     "tap_repair"
+    ],
+    [
+     "typed",
+     "jobinterview",
+     "interview"
+    ],
+    [
+     "typed",
+     "KITCHEN TAP FIXD",
+     "tap_repair"
+    ],
+    [
+     "forms",
+     "when did I last get my hair cut?",
+     "haircut_nov"
+    ],
+    [
+     "forms",
+     "what did I get my sister for her birthday",
+     "gift_sister"
+    ],
+    [
+     "forms",
+     "how much was my phone bill",
+     "phone_bill"
+    ],
+    [
+     "forms",
+     "when did the cat go to the vet",
+     "cat_vet"
+    ],
+    [
+     "forms",
+     "how far did we hike",
+     "hike"
+    ],
+    [
+     "forms",
+     "how much do I weigh",
+     "weight"
+    ],
+    [
+     "date",
+     "movie I saw yesterday",
+     "cinema_dec",
+     "cinema_nov"
+    ],
+    [
+     "date",
+     "haircut last month",
+     "haircut_nov",
+     "haircut_oct"
+    ],
+    [
+     "old",
+     "boots",
+     "boots_old"
+    ],
+    [
+     "old",
+     "sleep",
+     "sleep_old"
+    ],
+    [
+     "none",
+     "piano lesson",
+     null
+    ],
+    [
+     "none",
+     "electricity bill",
+     null
+    ],
+    [
+     "none",
+     "when did the dog get his shots",
+     null
+    ],
+    [
+     "none",
+     "how much did I pay for the new sofa",
+     null
+    ]
+   ],
+   "change": {
+    "record": "soup",
+    "to": [
+     "Made pumpkin soup",
+     "Added a bit of cream"
+    ],
+    "old": "lentil",
+    "new": "pumpkin"
+   }
+  },
+  "de": {
+   "records": {
+    "cinema_dec": [
+     "Kino mit Jonas",
+     "Weltraumfilm, viel zu laut"
+    ],
+    "cinema_nov": [
+     "Kino",
+     "Alter Stummfilm, fast allein im Saal"
+    ],
+    "haircut_oct": [
+     "Friseur",
+     "Seiten kurz, oben länger gelassen"
+    ],
+    "haircut_nov": [
+     "Friseur",
+     "Neuer Salon, Pony ist schief geworden"
+    ],
+    "tap_repair": [
+     "Wasserhahn in der Küche repariert",
+     "Klempner hat die Dichtung getauscht, tropft nicht mehr"
+    ],
+    "gift_sister": [
+     "Geschenke",
+     "Wollschal für meine Schwester zum Geburtstag"
+    ],
+    "phone_bill": [
+     "Rechnungen",
+     "Handy, Datenvolumen überschritten"
+    ],
+    "cat_vet": [
+     "Katze geimpft",
+     "Minka war beim Tierarzt ganz brav"
+    ],
+    "interview": [
+     "Vorstellungsgespräch",
+     "Designagentur, melden sich wegen der zweiten Runde"
+    ],
+    "guitar": [
+     "Gitarrenstunde",
+     "F-Dur geübt, Finger tun weh"
+    ],
+    "hike": [
+     "Wanderung zum Wasserfall",
+     "9 km, auf dem Rückweg Regen"
+    ],
+    "soup": [
+     "Linsensuppe gekocht",
+     "Zu viel Essig, trotzdem lecker"
+    ],
+    "weight": [
+     "Gewicht morgens, nüchtern"
+    ],
+    "boots_old": [
+     "Schuhe",
+     "Winterstiefel im Angebot"
+    ],
+    "sleep_old": []
+   },
+   "questions": [
+    [
+     "same",
+     "Vorstellungsgespräch",
+     "interview"
+    ],
+    [
+     "same",
+     "Wollschal",
+     "gift_sister"
+    ],
+    [
+     "same",
+     "Katze geimpft",
+     "cat_vet"
+    ],
+    [
+     "same",
+     "F-Dur geübt",
+     "guitar"
+    ],
+    [
+     "typed",
+     "wasserhahn kuche",
+     "tap_repair"
+    ],
+    [
+     "typed",
+     "vorstellungs gesprach",
+     "interview"
+    ],
+    [
+     "forms",
+     "Wann war ich zuletzt beim Friseur?",
+     "haircut_nov"
+    ],
+    [
+     "forms",
+     "was habe ich meiner Schwester geschenkt",
+     "gift_sister"
+    ],
+    [
+     "forms",
+     "wie hoch war die Handyrechnung",
+     "phone_bill"
+    ],
+    [
+     "forms",
+     "wann wurde die Katze geimpft",
+     "cat_vet"
+    ],
+    [
+     "forms",
+     "wie weit sind wir zum Wasserfall gewandert",
+     "hike"
+    ],
+    [
+     "forms",
+     "wer hat den Wasserhahn repariert",
+     "tap_repair"
+    ],
+    [
+     "date",
+     "gestern im Kino",
+     "cinema_dec",
+     "cinema_nov"
+    ],
+    [
+     "date",
+     "Friseur im Oktober",
+     "haircut_oct",
+     "haircut_nov"
+    ],
+    [
+     "old",
+     "Winterstiefel",
+     "boots_old"
+    ],
+    [
+     "old",
+     "Schlaf",
+     "sleep_old"
+    ],
+    [
+     "none",
+     "Klavierstunde",
+     null
+    ],
+    [
+     "none",
+     "Stromrechnung",
+     null
+    ],
+    [
+     "none",
+     "was habe ich meinem Bruder zum Geburtstag geschenkt",
+     null
+    ],
+    [
+     "none",
+     "wann wurde die Heizung repariert",
+     null
+    ]
+   ],
+   "change": {
+    "record": "soup",
+    "to": [
+     "Kürbissuppe gekocht",
+     "Mit Ingwer und etwas Sahne"
+    ],
+    "old": "Linsensuppe",
+    "new": "Kürbissuppe"
+   }
+  },
+  "es": {
+   "records": {
+    "cinema_dec": [
+     "Cine con Marta",
+     "Peli de ciencia ficción, el sonido altísimo"
+    ],
+    "cinema_nov": [
+     "Cine",
+     "Una peli antigua en blanco y negro, sala vacía"
+    ],
+    "haircut_oct": [
+     "Corte de pelo",
+     "Corto por los lados, arriba más largo"
+    ],
+    "haircut_nov": [
+     "Corte de pelo",
+     "Peluquería nueva, el flequillo torcido"
+    ],
+    "tap_repair": [
+     "Arreglo del grifo de la cocina",
+     "El fontanero cambió la junta, ya no gotea"
+    ],
+    "gift_sister": [
+     "Regalos",
+     "Bufanda de lana para el cumple de mi hermana"
+    ],
+    "phone_bill": [
+     "Facturas",
+     "Móvil, me pasé de datos"
+    ],
+    "cat_vet": [
+     "Vacuna de la gata",
+     "Luna se portó genial en el veterinario"
+    ],
+    "interview": [
+     "Entrevista de trabajo",
+     "Agencia de diseño, me llaman para la segunda ronda"
+    ],
+    "guitar": [
+     "Clase de guitarra",
+     "Practicamos el acorde de fa, me duelen los dedos"
+    ],
+    "hike": [
+     "Senderismo hasta la cascada",
+     "9 km, nos llovió a la vuelta"
+    ],
+    "soup": [
+     "He hecho sopa de lentejas",
+     "Me pasé con el limón, pero rica"
+    ],
+    "weight": [
+     "Peso en ayunas"
+    ],
+    "boots_old": [
+     "Calzado",
+     "Botas de invierno en rebajas"
+    ],
+    "sleep_old": []
+   },
+   "questions": [
+    [
+     "same",
+     "Bufanda de lana",
+     "gift_sister"
+    ],
+    [
+     "same",
+     "fontanero",
+     "tap_repair"
+    ],
+    [
+     "same",
+     "segunda ronda",
+     "interview"
+    ],
+    [
+     "same",
+     "acorde de fa",
+     "guitar"
+    ],
+    [
+     "typed",
+     "agencia de diseno",
+     "interview"
+    ],
+    [
+     "typed",
+     "movil",
+     "phone_bill"
+    ],
+    [
+     "forms",
+     "¿cuándo me corté el pelo por última vez?",
+     "haircut_nov"
+    ],
+    [
+     "forms",
+     "qué le regalé a mi hermana",
+     "gift_sister"
+    ],
+    [
+     "forms",
+     "cuánto pagué de factura del móvil",
+     "phone_bill"
+    ],
+    [
+     "forms",
+     "cuándo vacunamos a la gata",
+     "cat_vet"
+    ],
+    [
+     "forms",
+     "quién arregló el grifo",
+     "tap_repair"
+    ],
+    [
+     "forms",
+     "cuánto peso",
+     "weight"
+    ],
+    [
+     "date",
+     "la peli que vi ayer",
+     "cinema_dec",
+     "cinema_nov"
+    ],
+    [
+     "date",
+     "corte de pelo del mes pasado",
+     "haircut_nov",
+     "haircut_oct"
+    ],
+    [
+     "old",
+     "botas",
+     "boots_old"
+    ],
+    [
+     "old",
+     "sueño",
+     "sleep_old"
+    ],
+    [
+     "none",
+     "clase de piano",
+     null
+    ],
+    [
+     "none",
+     "factura de la luz",
+     null
+    ],
+    [
+     "none",
+     "cuándo vacunamos al perro",
+     null
+    ],
+    [
+     "none",
+     "cuánto me costó la lavadora nueva",
+     null
+    ]
+   ],
+   "change": {
+    "record": "soup",
+    "to": [
+     "He hecho sopa de calabaza",
+     "Con un poco de nata"
+    ],
+    "old": "lentejas",
+    "new": "calabaza"
+   }
+  },
+  "es_419": {
+   "records": {
+    "cinema_dec": [
+     "Fui al cine con Diego",
+     "Película de robots, comimos palomitas"
+    ],
+    "cinema_nov": [
+     "Cine sola",
+     "Película viejita de comedia, me reí mucho"
+    ],
+    "haircut_oct": [
+     "Corte de cabello",
+     "Me dejaron las puntas parejas"
+    ],
+    "haircut_nov": [
+     "Corte de cabello",
+     "Estética nueva, me lo dejaron muy corto"
+    ],
+    "tap_repair": [
+     "Reparación de la llave de la cocina",
+     "Vino el plomero y ya no gotea"
+    ],
+    "gift_sister": [
+     "Regalo",
+     "Aretes de plata para mi hermana"
+    ],
+    "phone_bill": [
+     "Recibos",
+     "Plan del celular, subió este mes"
+    ],
+    "cat_vet": [
+     "Vacunaron al gato",
+     "Michi arañó a la veterinaria"
+    ],
+    "interview": [
+     "Entrevista de trabajo",
+     "En el banco, preguntaron por mi inglés"
+    ],
+    "guitar": [
+     "Clase de guitarra",
+     "Aprendí un ritmo de bolero"
+    ],
+    "hike": [
+     "Caminata al volcán",
+     "Salimos a las 6, mucha neblina arriba"
+    ],
+    "soup": [
+     "Cociné sopa de frijoles",
+     "Le faltó sal"
+    ],
+    "weight": [
+     "Peso, recién levantado"
+    ],
+    "boots_old": [
+     "Zapatos",
+     "Botas para la lluvia"
+    ],
+    "sleep_old": []
+   },
+   "questions": [
+    [
+     "same",
+     "Aretes de plata",
+     "gift_sister"
+    ],
+    [
+     "same",
+     "plomero",
+     "tap_repair"
+    ],
+    [
+     "same",
+     "ritmo de bolero",
+     "guitar"
+    ],
+    [
+     "same",
+     "mucha neblina",
+     "hike"
+    ],
+    [
+     "typed",
+     "caminata al volcan",
+     "hike"
+    ],
+    [
+     "typed",
+     "ENTREVISTA DETRABAJO",
+     "interview"
+    ],
+    [
+     "forms",
+     "cuándo fue la última vez que me corté el cabello",
+     "haircut_nov"
+    ],
+    [
+     "forms",
+     "cuánto gasté en el regalo de mi hermana",
+     "gift_sister"
+    ],
+    [
+     "forms",
+     "cuánto pagué del celular",
+     "phone_bill"
+    ],
+    [
+     "forms",
+     "¿qué día le pusieron la vacuna al gato?",
+     "cat_vet"
+    ],
+    [
+     "forms",
+     "qué me preguntaron en la entrevista",
+     "interview"
+    ],
+    [
+     "forms",
+     "cuándo repararon la llave de la cocina",
+     "tap_repair"
+    ],
+    [
+     "date",
+     "ayer en el cine",
+     "cinema_dec",
+     "cinema_nov"
+    ],
+    [
+     "date",
+     "cuándo me corté el cabello en octubre",
+     "haircut_oct",
+     "haircut_nov"
+    ],
+    [
+     "old",
+     "zapatos",
+     "boots_old"
+    ],
+    [
+     "old",
+     "sueño",
+     "sleep_old"
+    ],
+    [
+     "none",
+     "clase de manejo",
+     null
+    ],
+    [
+     "none",
+     "recibo del gas",
+     null
+    ],
+    [
+     "none",
+     "qué le regalé a mi papá",
+     null
+    ],
+    [
+     "none",
+     "cuándo repararon el refrigerador",
+     null
+    ]
+   ],
+   "change": {
+    "record": "soup",
+    "to": [
+     "Cociné sopa de elote",
+     "Quedó cremosa"
+    ],
+    "old": "frijoles",
+    "new": "elote"
+   }
+  },
+  "fr": {
+   "records": {
+    "cinema_dec": [
+     "Ciné avec Camille",
+     "Film de science-fiction, on était au premier rang"
+    ],
+    "cinema_nov": [
+     "Ciné",
+     "Vieux film policier en noir et blanc, seul"
+    ],
+    "haircut_oct": [
+     "Coiffeur",
+     "Court sur les côtés, long dessus"
+    ],
+    "haircut_nov": [
+     "Coiffeur",
+     "Nouveau salon, frange un peu ratée"
+    ],
+    "tap_repair": [
+     "Robinet de la cuisine réparé",
+     "Le plombier a changé le joint, plus de fuite"
+    ],
+    "gift_sister": [
+     "Cadeaux",
+     "Écharpe en laine pour l'anniversaire de ma sœur"
+    ],
+    "phone_bill": [
+     "Factures",
+     "Forfait téléphone, hors forfait à cause des appels"
+    ],
+    "cat_vet": [
+     "Vaccin du chat",
+     "Félix a boudé toute la soirée après le véto"
+    ],
+    "interview": [
+     "Entretien d'embauche",
+     "Agence de design, réponse la semaine prochaine"
+    ],
+    "guitar": [
+     "Cours de guitare",
+     "Travaillé l'accord de fa, mal aux doigts"
+    ],
+    "hike": [
+     "Randonnée jusqu'à la cascade",
+     "9 km, pluie au retour"
+    ],
+    "soup": [
+     "Préparé une soupe de lentilles",
+     "Un peu trop salée"
+    ],
+    "weight": [
+     "Poids à jeun"
+    ],
+    "boots_old": [
+     "Chaussures",
+     "Bottes d'hiver en solde"
+    ],
+    "sleep_old": []
+   },
+   "questions": [
+    [
+     "same",
+     "Agence de design",
+     "interview"
+    ],
+    [
+     "same",
+     "Vaccin du chat",
+     "cat_vet"
+    ],
+    [
+     "same",
+     "plombier",
+     "tap_repair"
+    ],
+    [
+     "same",
+     "accord de fa",
+     "guitar"
+    ],
+    [
+     "typed",
+     "echarpe en laine",
+     "gift_sister"
+    ],
+    [
+     "typed",
+     "entretien dembauche",
+     "interview"
+    ],
+    [
+     "forms",
+     "c'était quand la dernière fois chez le coiffeur",
+     "haircut_nov"
+    ],
+    [
+     "forms",
+     "qu'est-ce que j'ai offert comme cadeau à ma sœur ?",
+     "gift_sister"
+    ],
+    [
+     "forms",
+     "combien j'ai payé la facture de téléphone",
+     "phone_bill"
+    ],
+    [
+     "forms",
+     "quand est-ce que le chat a été vacciné",
+     "cat_vet"
+    ],
+    [
+     "forms",
+     "qui a réparé le robinet",
+     "tap_repair"
+    ],
+    [
+     "forms",
+     "combien de km pour la rando de la cascade",
+     "hike"
+    ],
+    [
+     "date",
+     "film vu hier",
+     "cinema_dec",
+     "cinema_nov"
+    ],
+    [
+     "date",
+     "coiffeur le mois dernier",
+     "haircut_nov",
+     "haircut_oct"
+    ],
+    [
+     "old",
+     "bottes",
+     "boots_old"
+    ],
+    [
+     "old",
+     "sommeil",
+     "sleep_old"
+    ],
+    [
+     "none",
+     "cours de piano",
+     null
+    ],
+    [
+     "none",
+     "facture d'électricité",
+     null
+    ],
+    [
+     "none",
+     "quel cadeau j'ai fait à mon père",
+     null
+    ],
+    [
+     "none",
+     "quand est-ce qu'on a repeint la chambre",
+     null
+    ]
+   ],
+   "change": {
+    "record": "soup",
+    "to": [
+     "Préparé une soupe de potiron",
+     "Avec de la crème et des croûtons"
+    ],
+    "old": "lentilles",
+    "new": "potiron"
+   }
+  },
+  "it": {
+   "records": {
+    "cinema_dec": [
+     "Cinema con Giulia",
+     "Film di fantascienza, finito a mezzanotte"
+    ],
+    "cinema_nov": [
+     "Cinema",
+     "Film muto restaurato, eravamo in cinque in sala"
+    ],
+    "haircut_oct": [
+     "Parrucchiere",
+     "Solo una spuntatina"
+    ],
+    "haircut_nov": [
+     "Parrucchiere",
+     "Taglio corto, la frangia non mi convince"
+    ],
+    "tap_repair": [
+     "Riparato il rubinetto della cucina",
+     "L'idraulico ha cambiato la guarnizione"
+    ],
+    "gift_sister": [
+     "Regali",
+     "Sciarpa di lana per il compleanno di mia sorella"
+    ],
+    "phone_bill": [
+     "Bollette",
+     "Telefono, finiti i giga prima del tempo"
+    ],
+    "cat_vet": [
+     "Vaccino del gatto",
+     "Romeo dal veterinario, pesa troppo"
+    ],
+    "interview": [
+     "Colloquio di lavoro",
+     "Studio di grafica, è andata benino"
+    ],
+    "guitar": [
+     "Lezione di chitarra",
+     "Il barré in fa non mi viene ancora"
+    ],
+    "hike": [
+     "Escursione al rifugio",
+     "Tre ore di salita, polenta in cima"
+    ],
+    "soup": [
+     "Cucinato la zuppa di lenticchie",
+     "Troppo rosmarino"
+    ],
+    "weight": [
+     "Peso a digiuno"
+    ],
+    "boots_old": [
+     "Scarpe",
+     "Stivali invernali in saldo"
+    ],
+    "sleep_old": []
+   },
+   "questions": [
+    [
+     "same",
+     "Sciarpa di lana",
+     "gift_sister"
+    ],
+    [
+     "same",
+     "Studio di grafica",
+     "interview"
+    ],
+    [
+     "same",
+     "guarnizione",
+     "tap_repair"
+    ],
+    [
+     "same",
+     "Escursione al rifugio",
+     "hike"
+    ],
+    [
+     "typed",
+     "lezione dichitarra",
+     "guitar"
+    ],
+    [
+     "typed",
+     "COLLOQUIO LAVORO",
+     "interview"
+    ],
+    [
+     "forms",
+     "quando sono andata l'ultima volta dal parrucchiere",
+     "haircut_nov"
+    ],
+    [
+     "forms",
+     "cosa ho regalato a mia sorella?",
+     "gift_sister"
+    ],
+    [
+     "forms",
+     "quanto ho pagato la bolletta del telefono",
+     "phone_bill"
+    ],
+    [
+     "forms",
+     "quando abbiamo vaccinato il gatto",
+     "cat_vet"
+    ],
+    [
+     "forms",
+     "chi ha riparato il rubinetto",
+     "tap_repair"
+    ],
+    [
+     "forms",
+     "com'è andato il colloquio",
+     "interview"
+    ],
+    [
+     "date",
+     "che film ho visto ieri",
+     "cinema_dec",
+     "cinema_nov"
+    ],
+    [
+     "date",
+     "parrucchiere a ottobre",
+     "haircut_oct",
+     "haircut_nov"
+    ],
+    [
+     "old",
+     "stivali",
+     "boots_old"
+    ],
+    [
+     "old",
+     "sonno",
+     "sleep_old"
+    ],
+    [
+     "none",
+     "lezione di pianoforte",
+     null
+    ],
+    [
+     "none",
+     "bolletta della luce",
+     null
+    ],
+    [
+     "none",
+     "quanto ho speso per il divano nuovo",
+     null
+    ],
+    [
+     "none",
+     "cosa ho regalato a mio fratello per la laurea",
+     null
+    ]
+   ],
+   "change": {
+    "record": "soup",
+    "to": [
+     "Cucinato la zuppa di zucca",
+     "Con i crostini"
+    ],
+    "old": "lenticchie",
+    "new": "zucca"
+   }
+  },
+  "pt": {
+   "records": {
+    "cinema_dec": [
+     "Cinema com a Inês",
+     "Filme de ficção científica, saímos tarde"
+    ],
+    "cinema_nov": [
+     "Cinema",
+     "Filme antigo a preto e branco na Cinemateca"
+    ],
+    "haircut_oct": [
+     "Cortar o cabelo",
+     "Só as pontas"
+    ],
+    "haircut_nov": [
+     "Cortar o cabelo",
+     "Cabeleireiro novo, a franja ficou torta"
+    ],
+    "tap_repair": [
+     "Arranjo da torneira da cozinha",
+     "O canalizador trocou a borracha, já não pinga"
+    ],
+    "gift_sister": [
+     "Prendas",
+     "Cachecol de lã para os anos da minha irmã"
+    ],
+    "phone_bill": [
+     "Contas",
+     "Telemóvel, gastei dados a mais"
+    ],
+    "cat_vet": [
+     "Vacina da gata",
+     "A Mia portou-se bem no veterinário"
+    ],
+    "interview": [
+     "Entrevista de emprego",
+     "Atelier de design, ligam para a semana"
+    ],
+    "guitar": [
+     "Aula de guitarra",
+     "Treinei o acorde de fá, doem-me os dedos"
+    ],
+    "hike": [
+     "Caminhada na serra",
+     "12 km até à lagoa, muito nevoeiro"
+    ],
+    "soup": [
+     "Fiz sopa de lentilhas",
+     "Ficou um bocado grossa"
+    ],
+    "weight": [
+     "Peso em jejum"
+    ],
+    "boots_old": [
+     "Calçado",
+     "Botas de inverno nos saldos"
+    ],
+    "sleep_old": []
+   },
+   "questions": [
+    [
+     "same",
+     "canalizador",
+     "tap_repair"
+    ],
+    [
+     "same",
+     "Atelier de design",
+     "interview"
+    ],
+    [
+     "same",
+     "Caminhada na serra",
+     "hike"
+    ],
+    [
+     "same",
+     "Vacina da gata",
+     "cat_vet"
+    ],
+    [
+     "typed",
+     "cachecol de la",
+     "gift_sister"
+    ],
+    [
+     "typed",
+     "telemovel",
+     "phone_bill"
+    ],
+    [
+     "forms",
+     "quando é que cortei o cabelo pela última vez?",
+     "haircut_nov"
+    ],
+    [
+     "forms",
+     "que prenda dei à minha irmã",
+     "gift_sister"
+    ],
+    [
+     "forms",
+     "quanto paguei na conta do telemóvel",
+     "phone_bill"
+    ],
+    [
+     "forms",
+     "quem arranjou a torneira",
+     "tap_repair"
+    ],
+    [
+     "forms",
+     "que acorde treinei na guitarra",
+     "guitar"
+    ],
+    [
+     "forms",
+     "quanto é que peso",
+     "weight"
+    ],
+    [
+     "date",
+     "filme que vi ontem",
+     "cinema_dec",
+     "cinema_nov"
+    ],
+    [
+     "date",
+     "cortei o cabelo no mês passado",
+     "haircut_nov",
+     "haircut_oct"
+    ],
+    [
+     "old",
+     "botas",
+     "boots_old"
+    ],
+    [
+     "old",
+     "sono",
+     "sleep_old"
+    ],
+    [
+     "none",
+     "aula de condução",
+     null
+    ],
+    [
+     "none",
+     "conta da luz",
+     null
+    ],
+    [
+     "none",
+     "quando é que o cão levou a vacina",
+     null
+    ],
+    [
+     "none",
+     "quanto custou o frigorífico novo",
+     null
+    ]
+   ],
+   "change": {
+    "record": "soup",
+    "to": [
+     "Fiz sopa de abóbora",
+     "Com natas e pevides"
+    ],
+    "old": "lentilhas",
+    "new": "abóbora"
+   }
+  },
+  "pt_BR": {
+   "records": {
+    "cinema_dec": [
+     "Cineminha com o Rafa",
+     "Filme de terror, quase saí no meio"
+    ],
+    "cinema_nov": [
+     "Cinema",
+     "Filme nacional, chorei no final"
+    ],
+    "haircut_oct": [
+     "Corte de cabelo",
+     "Máquina 2 dos lados"
+    ],
+    "haircut_nov": [
+     "Corte de cabelo",
+     "Barbearia nova do bairro, gostei"
+    ],
+    "tap_repair": [
+     "Conserto da torneira da cozinha",
+     "O encanador cobrou barato, parou de pingar"
+    ],
+    "gift_sister": [
+     "Presente",
+     "Perfume pro aniversário da minha irmã"
+    ],
+    "phone_bill": [
+     "Contas",
+     "Celular, plano pós-pago"
+    ],
+    "cat_vet": [
+     "Levei o gato pra vacinar",
+     "Frajola miou o caminho inteiro"
+    ],
+    "interview": [
+     "Entrevista de emprego",
+     "Startup de logística, pediram um teste prático"
+    ],
+    "guitar": [
+     "Aula de violão",
+     "Primeira música inteira, sem pestana"
+    ],
+    "hike": [
+     "Trilha da Pedra Grande",
+     "Subida puxada, vista linda"
+    ],
+    "soup": [
+     "Cozinhei feijoada",
+     "Deu pra congelar três potes"
+    ],
+    "weight": [
+     "Peso de manhã, em jejum"
+    ],
+    "boots_old": [
+     "Calçados",
+     "Bota de couro na promoção"
+    ],
+    "sleep_old": []
+   },
+   "questions": [
+    [
+     "same",
+     "encanador",
+     "tap_repair"
+    ],
+    [
+     "same",
+     "teste prático",
+     "interview"
+    ],
+    [
+     "same",
+     "Trilha da Pedra",
+     "hike"
+    ],
+    [
+     "same",
+     "Aula de violão",
+     "guitar"
+    ],
+    [
+     "typed",
+     "aula de violao",
+     "guitar"
+    ],
+    [
+     "typed",
+     "startup de logistica",
+     "interview"
+    ],
+    [
+     "forms",
+     "quando foi meu último corte de cabelo",
+     "haircut_nov"
+    ],
+    [
+     "forms",
+     "o que dei de presente pra minha irmã?",
+     "gift_sister"
+    ],
+    [
+     "forms",
+     "quanto paguei de celular",
+     "phone_bill"
+    ],
+    [
+     "forms",
+     "quando o gato foi vacinado",
+     "cat_vet"
+    ],
+    [
+     "forms",
+     "quem consertou a torneira",
+     "tap_repair"
+    ],
+    [
+     "forms",
+     "como foi a trilha",
+     "hike"
+    ],
+    [
+     "date",
+     "qual filme eu vi ontem",
+     "cinema_dec",
+     "cinema_nov"
+    ],
+    [
+     "date",
+     "corte de cabelo em outubro",
+     "haircut_oct",
+     "haircut_nov"
+    ],
+    [
+     "old",
+     "bota de couro",
+     "boots_old"
+    ],
+    [
+     "old",
+     "sono",
+     "sleep_old"
+    ],
+    [
+     "none",
+     "aula de inglês",
+     null
+    ],
+    [
+     "none",
+     "conta de luz",
+     null
+    ],
+    [
+     "none",
+     "o que dei de presente pro meu pai",
+     null
+    ],
+    [
+     "none",
+     "quando consertaram a geladeira",
+     null
+    ]
+   ],
+   "change": {
+    "record": "soup",
+    "to": [
+     "Cozinhei moqueca",
+     "Exagerei no dendê"
+    ],
+    "old": "feijoada",
+    "new": "moqueca"
+   }
+  },
+  "pl": {
+   "records": {
+    "cinema_dec": [
+     "Kino z Kasią",
+     "Film o kosmosie, trochę za długi"
+    ],
+    "cinema_nov": [
+     "Kino",
+     "Stary czeski film, sala prawie pusta"
+    ],
+    "haircut_oct": [
+     "Fryzjer",
+     "Boki krótko, góra bez zmian"
+    ],
+    "haircut_nov": [
+     "Fryzjer",
+     "Nowy salon, grzywka wyszła krzywo"
+    ],
+    "tap_repair": [
+     "Naprawa kranu w kuchni",
+     "Hydraulik wymienił uszczelkę, już nie kapie"
+    ],
+    "gift_sister": [
+     "Prezenty",
+     "Wełniany szalik dla siostry na urodziny"
+    ],
+    "phone_bill": [
+     "Rachunki",
+     "Telefon komórkowy, przekroczony pakiet"
+    ],
+    "cat_vet": [
+     "Szczepienie kota",
+     "Mruczek u weterynarza schował się pod krzesło"
+    ],
+    "interview": [
+     "Rozmowa o pracę",
+     "Agencja reklamowa, mają oddzwonić"
+    ],
+    "guitar": [
+     "Lekcja gitary",
+     "Ćwiczyłem chwyt F, bolą mnie palce"
+    ],
+    "hike": [
+     "Wycieczka w góry",
+     "Doszliśmy do schroniska, 14 km"
+    ],
+    "soup": [
+     "Ugotowałam zupę z soczewicy",
+     "Wyszła za ostra"
+    ],
+    "weight": [
+     "Waga rano, na czczo"
+    ],
+    "boots_old": [
+     "Buty",
+     "Zimowe kozaki z wyprzedaży"
+    ],
+    "sleep_old": []
+   },
+   "questions": [
+    [
+     "same",
+     "Hydraulik",
+     "tap_repair"
+    ],
+    [
+     "same",
+     "Agencja reklamowa",
+     "interview"
+    ],
+    [
+     "same",
+     "Szczepienie kota",
+     "cat_vet"
+    ],
+    [
+     "same",
+     "chwyt F",
+     "guitar"
+    ],
+    [
+     "typed",
+     "rozmowa o prace",
+     "interview"
+    ],
+    [
+     "typed",
+     "welniany szalik",
+     "gift_sister"
+    ],
+    [
+     "forms",
+     "kiedy ostatnio byłam u fryzjera",
+     "haircut_nov"
+    ],
+    [
+     "forms",
+     "jaki prezent kupiłam siostrze?",
+     "gift_sister"
+    ],
+    [
+     "forms",
+     "ile wyniósł rachunek za telefon",
+     "phone_bill"
+    ],
+    [
+     "forms",
+     "kiedy kot był szczepiony",
+     "cat_vet"
+    ],
+    [
+     "forms",
+     "kto naprawił kran",
+     "tap_repair"
+    ],
+    [
+     "forms",
+     "ile km miała wycieczka do schroniska",
+     "hike"
+    ],
+    [
+     "date",
+     "wczoraj w kinie",
+     "cinema_dec",
+     "cinema_nov"
+    ],
+    [
+     "date",
+     "fryzjer w październiku",
+     "haircut_oct",
+     "haircut_nov"
+    ],
+    [
+     "old",
+     "kozaki",
+     "boots_old"
+    ],
+    [
+     "old",
+     "sen",
+     "sleep_old"
+    ],
+    [
+     "none",
+     "lekcja angielskiego",
+     null
+    ],
+    [
+     "none",
+     "rachunek za prąd",
+     null
+    ],
+    [
+     "none",
+     "kiedy była naprawa pralki",
+     null
+    ],
+    [
+     "none",
+     "co kupiłam bratu na urodziny",
+     null
+    ]
+   ],
+   "change": {
+    "record": "soup",
+    "to": [
+     "Ugotowałam zupę z dyni",
+     "Z imbirem i grzankami"
+    ],
+    "old": "soczewicy",
+    "new": "dyni"
+   }
+  },
+  "ja": {
+   "records": {
+    "cinema_dec": [
+     "映画",
+     "ゆかと新作のSFを観た。音がすごかった"
+    ],
+    "cinema_nov": [
+     "映画",
+     "一人で昔の白黒作品。客は5人くらい"
+    ],
+    "haircut_oct": [
+     "美容院",
+     "毛先をそろえただけ"
+    ],
+    "haircut_nov": [
+     "美容院",
+     "髪を切った。前髪が短すぎる"
+    ],
+    "tap_repair": [
+     "台所の蛇口を修理",
+     "業者さんがパッキンを交換、水漏れ止まった"
+    ],
+    "gift_sister": [
+     "プレゼント",
+     "姉の誕生日にマフラー"
+    ],
+    "phone_bill": [
+     "通信費",
+     "スマホ代、ギガ追加した分高い"
+    ],
+    "cat_vet": [
+     "猫のワクチン",
+     "動物病院でずっと固まっていた"
+    ],
+    "interview": [
+     "転職の面接",
+     "デザイン会社、二次に進めそう"
+    ],
+    "guitar": [
+     "ギターのレッスン",
+     "Fコードの練習、指が痛い"
+    ],
+    "hike": [
+     "高尾山にハイキング",
+     "頂上でおにぎり、帰りは雨"
+    ],
+    "soup": [
+     "カレーを作った",
+     "玉ねぎをよく炒めたら甘くなった"
+    ],
+    "weight": [
+     "体重、朝起きてすぐ"
+    ],
+    "boots_old": [
+     "靴",
+     "冬用のブーツ、セール品"
+    ],
+    "sleep_old": []
+   },
+   "questions": [
+    [
+     "same",
+     "マフラー",
+     "gift_sister"
+    ],
+    [
+     "same",
+     "デザイン会社",
+     "interview"
+    ],
+    [
+     "same",
+     "高尾山",
+     "hike"
+    ],
+    [
+     "same",
+     "パッキン",
+     "tap_repair"
+    ],
+    [
+     "typed",
+     "ぎたーのれっすん",
+     "guitar"
+    ],
+    [
+     "typed",
+     "ネコ ワクチン",
+     "cat_vet"
+    ],
+    [
+     "forms",
+     "最後に髪を切ったのはいつ?",
+     "haircut_nov"
+    ],
+    [
+     "forms",
+     "姉に何をプレゼントした?",
+     "gift_sister"
+    ],
+    [
+     "forms",
+     "スマホ代いくらだった",
+     "phone_bill"
+    ],
+    [
+     "forms",
+     "蛇口を修理してもらったのはいつ",
+     "tap_repair"
+    ],
+    [
+     "forms",
+     "面接はどうだった",
+     "interview"
+    ],
+    [
+     "forms",
+     "今の体重は何キロ",
+     "weight"
+    ],
+    [
+     "date",
+     "昨日観た映画",
+     "cinema_dec",
+     "cinema_nov"
+    ],
+    [
+     "date",
+     "10月の美容院",
+     "haircut_oct",
+     "haircut_nov"
+    ],
+    [
+     "old",
+     "ブーツ",
+     "boots_old"
+    ],
+    [
+     "old",
+     "睡眠",
+     "sleep_old"
+    ],
+    [
+     "none",
+     "ピアノのレッスン",
+     null
+    ],
+    [
+     "none",
+     "犬のワクチン",
+     null
+    ],
+    [
+     "none",
+     "エアコンを修理したのはいつ",
+     null
+    ],
+    [
+     "none",
+     "父の誕生日に何をあげた?",
+     null
+    ]
+   ],
+   "change": {
+    "record": "soup",
+    "to": [
+     "シチューを作った",
+     "牛乳を多めに入れた"
+    ],
+    "old": "カレー",
+    "new": "シチュー"
+   }
+  },
+  "ko": {
+   "records": {
+    "cinema_dec": [
+     "영화 관람",
+     "수진이랑 SF 봤는데 너무 길었다"
+    ],
+    "cinema_nov": [
+     "영화 관람",
+     "혼자 옛날 코미디 재개봉 봄"
+    ],
+    "haircut_oct": [
+     "머리 자름",
+     "옆머리만 짧게 다듬었다"
+    ],
+    "haircut_nov": [
+     "머리 자름",
+     "새로 생긴 미용실, 앞머리 망함"
+    ],
+    "tap_repair": [
+     "주방 수도꼭지 수리",
+     "기사님이 패킹 갈아주심, 이제 안 샌다"
+    ],
+    "gift_sister": [
+     "선물",
+     "언니 생일이라 목도리 샀다"
+    ],
+    "phone_bill": [
+     "통신비",
+     "휴대폰 요금, 데이터 초과됨"
+    ],
+    "cat_vet": [
+     "고양이 예방접종",
+     "나비가 동물병원에서 얌전했다"
+    ],
+    "interview": [
+     "회사 면접",
+     "디자인 에이전시, 2차 연락 준다고 함"
+    ],
+    "guitar": [
+     "기타 레슨",
+     "F코드 연습, 손가락 아프다"
+    ],
+    "hike": [
+     "북한산 등산",
+     "정상에서 김밥 먹고 내려올 때 비 옴"
+    ],
+    "soup": [
+     "김치찌개 끓였다",
+     "돼지고기 듬뿍"
+    ],
+    "weight": [
+     "몸무게, 아침 공복"
+    ],
+    "boots_old": [
+     "신발",
+     "겨울 부츠 세일"
+    ],
+    "sleep_old": []
+   },
+   "questions": [
+    [
+     "same",
+     "목도리",
+     "gift_sister"
+    ],
+    [
+     "same",
+     "북한산 등산",
+     "hike"
+    ],
+    [
+     "same",
+     "디자인 에이전시",
+     "interview"
+    ],
+    [
+     "same",
+     "예방접종",
+     "cat_vet"
+    ],
+    [
+     "typed",
+     "주방수도꼭지",
+     "tap_repair"
+    ],
+    [
+     "typed",
+     "기타래슨",
+     "guitar"
+    ],
+    [
+     "forms",
+     "마지막으로 머리 자른 게 언제야",
+     "haircut_nov"
+    ],
+    [
+     "forms",
+     "언니한테 무슨 선물 줬지?",
+     "gift_sister"
+    ],
+    [
+     "forms",
+     "휴대폰 요금 얼마 냈어",
+     "phone_bill"
+    ],
+    [
+     "forms",
+     "수도꼭지는 언제 수리했지",
+     "tap_repair"
+    ],
+    [
+     "forms",
+     "면접 본 회사가 어디였지",
+     "interview"
+    ],
+    [
+     "forms",
+     "몸무게가 몇 킬로였지",
+     "weight"
+    ],
+    [
+     "date",
+     "어제 본 영화",
+     "cinema_dec",
+     "cinema_nov"
+    ],
+    [
+     "date",
+     "지난달에 머리 자른 날",
+     "haircut_nov",
+     "haircut_oct"
+    ],
+    [
+     "old",
+     "부츠",
+     "boots_old"
+    ],
+    [
+     "old",
+     "수면",
+     "sleep_old"
+    ],
+    [
+     "none",
+     "피아노 레슨",
+     null
+    ],
+    [
+     "none",
+     "전기 요금",
+     null
+    ],
+    [
+     "none",
+     "강아지 예방접종은 언제 했지",
+     null
+    ],
+    [
+     "none",
+     "세탁기 수리비 얼마 나왔어?",
+     null
+    ]
+   ],
+   "change": {
+    "record": "soup",
+    "to": [
+     "된장국 끓였다",
+     "두부랑 애호박 넣음"
+    ],
+    "old": "김치찌개",
+    "new": "된장국"
+   }
+  },
+  "zh": {
+   "records": {
+    "cinema_dec": [
+     "看电影",
+     "和小雨去看IMAX科幻片，声音特别震撼"
+    ],
+    "cinema_nov": [
+     "看电影",
+     "一个人看了部老喜剧片，影厅没几个人"
+    ],
+    "haircut_oct": [
+     "理发",
+     "两边推短，上面留着"
+    ],
+    "haircut_nov": [
+     "理发",
+     "换了家新店，刘海剪歪了"
+    ],
+    "tap_repair": [
+     "修厨房水龙头",
+     "师傅换了垫圈，不再滴水"
+    ],
+    "gift_sister": [
+     "礼物",
+     "给姐姐的生日买了羊毛围巾"
+    ],
+    "phone_bill": [
+     "话费",
+     "手机流量超了，比平时贵"
+    ],
+    "cat_vet": [
+     "带猫打疫苗",
+     "团团在宠物医院一声没叫"
+    ],
+    "interview": [
+     "工作面试",
+     "一家设计公司，说下周通知复试"
+    ],
+    "guitar": [
+     "吉他课",
+     "练F和弦，手指疼"
+    ],
+    "hike": [
+     "去香山爬山",
+     "走了9公里，下山时下雨了"
+    ],
+    "soup": [
+     "炖了排骨汤",
+     "盐放多了一点"
+    ],
+    "weight": [
+     "体重，早上空腹"
+    ],
+    "boots_old": [
+     "鞋子",
+     "冬天穿的靴子，打折"
+    ],
+    "sleep_old": []
+   },
+   "questions": [
+    [
+     "same",
+     "羊毛围巾",
+     "gift_sister"
+    ],
+    [
+     "same",
+     "设计公司",
+     "interview"
+    ],
+    [
+     "same",
+     "水龙头",
+     "tap_repair"
+    ],
+    [
+     "same",
+     "香山",
+     "hike"
+    ],
+    [
+     "typed",
+     "吉他 课",
+     "guitar"
+    ],
+    [
+     "typed",
+     "imax 科幻片",
+     "cinema_dec"
+    ],
+    [
+     "forms",
+     "我上次理发是什么时候",
+     "haircut_nov"
+    ],
+    [
+     "forms",
+     "给姐姐送了什么礼物？",
+     "gift_sister"
+    ],
+    [
+     "forms",
+     "手机话费交了多少钱",
+     "phone_bill"
+    ],
+    [
+     "forms",
+     "猫是哪天打的疫苗",
+     "cat_vet"
+    ],
+    [
+     "forms",
+     "爬山走了多少公里",
+     "hike"
+    ],
+    [
+     "forms",
+     "我现在体重多少",
+     "weight"
+    ],
+    [
+     "date",
+     "昨天看的电影",
+     "cinema_dec",
+     "cinema_nov"
+    ],
+    [
+     "date",
+     "十月份理发",
+     "haircut_oct",
+     "haircut_nov"
+    ],
+    [
+     "old",
+     "靴子",
+     "boots_old"
+    ],
+    [
+     "old",
+     "睡眠",
+     "sleep_old"
+    ],
+    [
+     "none",
+     "钢琴课",
+     null
+    ],
+    [
+     "none",
+     "电费",
+     null
+    ],
+    [
+     "none",
+     "洗衣机是什么时候修的",
+     null
+    ],
+    [
+     "none",
+     "给爸爸买了什么生日礼物",
+     null
+    ]
+   ],
+   "change": {
+    "record": "soup",
+    "to": [
+     "炖了牛肉萝卜",
+     "小火两个小时"
+    ],
+    "old": "排骨",
+    "new": "牛肉"
+   }
+  },
+  "zh_Hans": {
+   "records": {
+    "cinema_dec": [
+     "跟阿杰看了场电影",
+     "3D动画片，笑了一路"
+    ],
+    "cinema_nov": [
+     "电影院",
+     "下班后自己去看悬疑电影，结局没看懂"
+    ],
+    "haircut_oct": [
+     "剪头发",
+     "只修了发尾"
+    ],
+    "haircut_nov": [
+     "剪头发",
+     "托尼老师又剪短了，后悔"
+    ],
+    "tap_repair": [
+     "卫生间马桶维修",
+     "物业来人换了水箱零件"
+    ],
+    "gift_sister": [
+     "送礼",
+     "妹妹毕业，送她一条银项链"
+    ],
+    "phone_bill": [
+     "手机费",
+     "套餐月租，扣了漫游"
+    ],
+    "cat_vet": [
+     "猫咪去宠物医院",
+     "橘子打了狂犬疫苗，有点蔫"
+    ],
+    "interview": [
+     "去面试",
+     "物流公司的运营岗，聊了一个小时"
+    ],
+    "guitar": [
+     "学吉他",
+     "老师教了扫弦，节奏还不稳"
+    ],
+    "hike": [
+     "周末徒步",
+     "沿着水库走了一圈，腿酸"
+    ],
+    "soup": [
+     "包了饺子",
+     "韭菜鸡蛋馅，冻了两盒"
+    ],
+    "weight": [
+     "称体重，刚起床"
+    ],
+    "boots_old": [
+     "鞋",
+     "买了双雪地靴"
+    ],
+    "sleep_old": []
+   },
+   "questions": [
+    [
+     "same",
+     "银项链",
+     "gift_sister"
+    ],
+    [
+     "same",
+     "马桶维修",
+     "tap_repair"
+    ],
+    [
+     "same",
+     "物流公司",
+     "interview"
+    ],
+    [
+     "same",
+     "扫弦",
+     "guitar"
+    ],
+    [
+     "typed",
+     "3d 动画片",
+     "cinema_dec"
+    ],
+    [
+     "typed",
+     "狂犬 疫苗",
+     "cat_vet"
+    ],
+    [
+     "forms",
+     "上回剪头发是哪天？",
+     "haircut_nov"
+    ],
+    [
+     "forms",
+     "妹妹毕业我送了什么",
+     "gift_sister"
+    ],
+    [
+     "forms",
+     "手机费花了多少",
+     "phone_bill"
+    ],
+    [
+     "forms",
+     "马桶什么时候修的",
+     "tap_repair"
+    ],
+    [
+     "forms",
+     "面试的是哪家公司",
+     "interview"
+    ],
+    [
+     "forms",
+     "上次徒步去了哪里",
+     "hike"
+    ],
+    [
+     "date",
+     "昨天跟谁看电影",
+     "cinema_dec",
+     "cinema_nov"
+    ],
+    [
+     "date",
+     "上个月剪头发",
+     "haircut_nov",
+     "haircut_oct"
+    ],
+    [
+     "old",
+     "雪地靴",
+     "boots_old"
+    ],
+    [
+     "old",
+     "睡觉",
+     "sleep_old"
+    ],
+    [
+     "none",
+     "学钢琴",
+     null
+    ],
+    [
+     "none",
+     "物业费",
+     null
+    ],
+    [
+     "none",
+     "空调维修是哪天来的",
+     null
+    ],
+    [
+     "none",
+     "弟弟结婚我送了多少钱",
+     null
+    ]
+   ],
+   "change": {
+    "record": "soup",
+    "to": [
+     "蒸了包子",
+     "白菜猪肉馅，皮有点厚"
+    ],
+    "old": "饺子",
+    "new": "包子"
+   }
+  },
+  "ar": {
+   "records": {
+    "cinema_dec": [
+     "سينما مع سارة",
+     "فيلم خيال علمي، الصوت كان عالياً جداً"
+    ],
+    "cinema_nov": [
+     "سينما",
+     "فيلم كوميدي قديم، ذهبت وحدي"
+    ],
+    "haircut_oct": [
+     "قص الشعر",
+     "قصّرت الأطراف فقط"
+    ],
+    "haircut_nov": [
+     "قص الشعر",
+     "حلاق جديد، النتيجة قصيرة أكثر من اللازم"
+    ],
+    "tap_repair": [
+     "إصلاح حنفية المطبخ",
+     "السباك غيّر الجلدة وتوقف التسريب"
+    ],
+    "gift_sister": [
+     "هدايا",
+     "وشاح صوف لأختي في عيد ميلادها"
+    ],
+    "phone_bill": [
+     "فواتير",
+     "فاتورة الجوال، تجاوزت باقة الإنترنت"
+    ],
+    "cat_vet": [
+     "تطعيم القطة",
+     "لولو كانت هادئة عند الطبيب البيطري"
+    ],
+    "interview": [
+     "مقابلة عمل",
+     "شركة تصميم، سيتصلون بي الأسبوع القادم"
+    ],
+    "guitar": [
+     "درس جيتار",
+     "تدربت على إيقاع جديد وأصابعي تؤلمني"
+    ],
+    "hike": [
+     "رحلة إلى الجبل",
+     "مشينا ٩ كيلومترات ونزل المطر"
+    ],
+    "soup": [
+     "طبخت شوربة عدس",
+     "أضفت كمون وليمون"
+    ],
+    "weight": [
+     "الوزن صباحاً على الريق"
+    ],
+    "boots_old": [
+     "أحذية",
+     "حذاء شتوي من التخفيضات"
+    ],
+    "sleep_old": []
+   },
+   "questions": [
+    [
+     "same",
+     "وشاح صوف",
+     "gift_sister"
+    ],
+    [
+     "same",
+     "شركة تصميم",
+     "interview"
+    ],
+    [
+     "same",
+     "السباك",
+     "tap_repair"
+    ],
+    [
+     "same",
+     "درس جيتار",
+     "guitar"
+    ],
+    [
+     "typed",
+     "اصلاح حنفيه المطبخ",
+     "tap_repair"
+    ],
+    [
+     "typed",
+     "تطعيم القطه",
+     "cat_vet"
+    ],
+    [
+     "forms",
+     "متى آخر مرة قصيت شعري",
+     "haircut_nov"
+    ],
+    [
+     "forms",
+     "ماذا أهديت أختي؟",
+     "gift_sister"
+    ],
+    [
+     "forms",
+     "كم دفعت فاتورة الجوال",
+     "phone_bill"
+    ],
+    [
+     "forms",
+     "متى طعّمنا القطة",
+     "cat_vet"
+    ],
+    [
+     "forms",
+     "كم مشينا في رحلة الجبل",
+     "hike"
+    ],
+    [
+     "forms",
+     "كم وزني",
+     "weight"
+    ],
+    [
+     "date",
+     "الفيلم الذي شاهدته أمس",
+     "cinema_dec",
+     "cinema_nov"
+    ],
+    [
+     "date",
+     "قص الشعر في أكتوبر",
+     "haircut_oct",
+     "haircut_nov"
+    ],
+    [
+     "old",
+     "حذاء",
+     "boots_old"
+    ],
+    [
+     "old",
+     "النوم",
+     "sleep_old"
+    ],
+    [
+     "none",
+     "درس بيانو",
+     null
+    ],
+    [
+     "none",
+     "فاتورة الكهرباء",
+     null
+    ],
+    [
+     "none",
+     "متى تم إصلاح الغسالة",
+     null
+    ],
+    [
+     "none",
+     "ماذا اشتريت لأخي في عيد ميلاده",
+     null
+    ]
+   ],
+   "change": {
+    "record": "soup",
+    "to": [
+     "طبخت ملوخية",
+     "مع الأرز والدجاج"
+    ],
+    "old": "عدس",
+    "new": "ملوخية"
+   }
+  },
+  "hi": {
+   "records": {
+    "cinema_dec": [
+     "सिनेमा हॉल में फ़िल्म",
+     "रोहित के साथ, कहानी बढ़िया थी"
+    ],
+    "cinema_nov": [
+     "पुरानी फ़िल्म देखी",
+     "अकेले गया, हॉल लगभग खाली था"
+    ],
+    "haircut_oct": [
+     "बाल कटवाए",
+     "बस किनारे छोटे करवाए"
+    ],
+    "haircut_nov": [
+     "बाल कटवाए",
+     "नया सैलून, कुछ ज़्यादा ही छोटे कर दिए"
+    ],
+    "tap_repair": [
+     "रसोई के नल की मरम्मत",
+     "प्लंबर ने वॉशर बदला, अब टपकता नहीं"
+    ],
+    "gift_sister": [
+     "तोहफ़ा",
+     "दीदी के जन्मदिन पर ऊनी शॉल"
+    ],
+    "phone_bill": [
+     "बिल",
+     "मोबाइल फ़ोन का, डेटा ज़्यादा लग गया"
+    ],
+    "cat_vet": [
+     "बिल्ली का टीका",
+     "मिनी डॉक्टर के यहाँ चुपचाप बैठी रही"
+    ],
+    "interview": [
+     "नौकरी का इंटरव्यू",
+     "डिज़ाइन कंपनी, दूसरे राउंड के लिए बुलाएँगे"
+    ],
+    "guitar": [
+     "गिटार क्लास",
+     "नया कॉर्ड सीखा, उँगलियाँ दुख रही हैं"
+    ],
+    "hike": [
+     "पहाड़ पर ट्रेकिंग",
+     "झरने तक 9 किलोमीटर, लौटते समय बारिश"
+    ],
+    "soup": [
+     "राजमा बनाया",
+     "मसाला थोड़ा तेज़ हो गया"
+    ],
+    "weight": [
+     "वज़न, सुबह खाली पेट"
+    ],
+    "boots_old": [
+     "जूते",
+     "सर्दियों के लिए, सेल में मिले"
+    ],
+    "sleep_old": []
+   },
+   "questions": [
+    [
+     "same",
+     "ऊनी शॉल",
+     "gift_sister"
+    ],
+    [
+     "same",
+     "प्लंबर",
+     "tap_repair"
+    ],
+    [
+     "same",
+     "गिटार क्लास",
+     "guitar"
+    ],
+    [
+     "same",
+     "झरने तक",
+     "hike"
+    ],
+    [
+     "typed",
+     "डिजाइन कंपनी",
+     "interview"
+    ],
+    [
+     "typed",
+     "पहाड पर ट्रैकिंग",
+     "hike"
+    ],
+    [
+     "forms",
+     "पिछली बार बाल कब कटवाए थे",
+     "haircut_nov"
+    ],
+    [
+     "forms",
+     "दीदी को क्या तोहफ़ा दिया था?",
+     "gift_sister"
+    ],
+    [
+     "forms",
+     "फ़ोन का बिल कितना आया",
+     "phone_bill"
+    ],
+    [
+     "forms",
+     "बिल्ली को टीका कब लगा",
+     "cat_vet"
+    ],
+    [
+     "forms",
+     "नल की मरम्मत किसने की",
+     "tap_repair"
+    ],
+    [
+     "forms",
+     "मेरा वज़न कितना है",
+     "weight"
+    ],
+    [
+     "date",
+     "कल कौन सी फ़िल्म देखी थी",
+     "cinema_dec",
+     "cinema_nov"
+    ],
+    [
+     "date",
+     "पिछले महीने बाल कटवाए",
+     "haircut_nov",
+     "haircut_oct"
+    ],
+    [
+     "old",
+     "जूते",
+     "boots_old"
+    ],
+    [
+     "old",
+     "नींद",
+     "sleep_old"
+    ],
+    [
+     "none",
+     "डांस क्लास",
+     null
+    ],
+    [
+     "none",
+     "बिजली का बिल",
+     null
+    ],
+    [
+     "none",
+     "पंखे की मरम्मत कब हुई थी",
+     null
+    ],
+    [
+     "none",
+     "भाई को जन्मदिन पर क्या दिया था",
+     null
+    ]
+   ],
+   "change": {
+    "record": "soup",
+    "to": [
+     "छोले बनाए",
+     "साथ में भटूरे भी"
+    ],
+    "old": "राजमा",
+    "new": "छोले"
+   }
+  },
+  "id": {
+   "records": {
+    "cinema_dec": [
+     "Nonton bioskop bareng Rani",
+     "Film horor, dapat kursi paling depan"
+    ],
+    "cinema_nov": [
+     "Nonton bioskop sendirian",
+     "Film komedi, lumayan lucu"
+    ],
+    "haircut_oct": [
+     "Potong rambut",
+     "Dirapikan sedikit saja"
+    ],
+    "haircut_nov": [
+     "Potong rambut",
+     "Coba barbershop baru, terlalu pendek"
+    ],
+    "tap_repair": [
+     "Perbaikan keran dapur",
+     "Tukang ledeng ganti karetnya, tidak bocor lagi"
+    ],
+    "gift_sister": [
+     "Hadiah",
+     "Tas rajut untuk ulang tahun kakak"
+    ],
+    "phone_bill": [
+     "Tagihan",
+     "Pulsa dan paket data HP"
+    ],
+    "cat_vet": [
+     "Vaksin kucing",
+     "Si Oyen galak sama dokter hewan"
+    ],
+    "interview": [
+     "Wawancara kerja",
+     "Perusahaan logistik, ditanya soal gaji"
+    ],
+    "guitar": [
+     "Les gitar",
+     "Belajar kunci F, jari sakit"
+    ],
+    "hike": [
+     "Mendaki Gunung Gede",
+     "Berangkat subuh, puncaknya berkabut"
+    ],
+    "soup": [
+     "Masak rendang",
+     "Kurang pedas kata Ayah"
+    ],
+    "weight": [
+     "Berat badan, bangun tidur pagi"
+    ],
+    "boots_old": [
+     "Sepatu",
+     "Sepatu bot kulit, diskon"
+    ],
+    "sleep_old": []
+   },
+   "questions": [
+    [
+     "same",
+     "Tas rajut",
+     "gift_sister"
+    ],
+    [
+     "same",
+     "Tukang ledeng",
+     "tap_repair"
+    ],
+    [
+     "same",
+     "Perusahaan logistik",
+     "interview"
+    ],
+    [
+     "same",
+     "Vaksin kucing",
+     "cat_vet"
+    ],
+    [
+     "typed",
+     "wawancarakerja",
+     "interview"
+    ],
+    [
+     "typed",
+     "LES GITAR",
+     "guitar"
+    ],
+    [
+     "forms",
+     "kapan terakhir aku potong rambut",
+     "haircut_nov"
+    ],
+    [
+     "forms",
+     "kasih hadiah apa ke kakak?",
+     "gift_sister"
+    ],
+    [
+     "forms",
+     "berapa bayar tagihan HP",
+     "phone_bill"
+    ],
+    [
+     "forms",
+     "siapa yang memperbaiki keran",
+     "tap_repair"
+    ],
+    [
+     "forms",
+     "kapan kucing divaksin",
+     "cat_vet"
+    ],
+    [
+     "forms",
+     "pendakian ke Gunung Gede",
+     "hike"
+    ],
+    [
+     "date",
+     "kemarin nonton film apa",
+     "cinema_dec",
+     "cinema_nov"
+    ],
+    [
+     "date",
+     "potong rambut bulan lalu",
+     "haircut_nov",
+     "haircut_oct"
+    ],
+    [
+     "old",
+     "sepatu",
+     "boots_old"
+    ],
+    [
+     "old",
+     "tidur",
+     "sleep_old"
+    ],
+    [
+     "none",
+     "les piano",
+     null
+    ],
+    [
+     "none",
+     "tagihan listrik",
+     null
+    ],
+    [
+     "none",
+     "kapan servis mesin cuci",
+     null
+    ],
+    [
+     "none",
+     "berapa harga hadiah untuk bos",
+     null
+    ]
+   ],
+   "change": {
+    "record": "soup",
+    "to": [
+     "Masak soto ayam",
+     "Kuahnya segar"
+    ],
+    "old": "rendang",
+    "new": "soto"
+   }
+  }
+ }
+}

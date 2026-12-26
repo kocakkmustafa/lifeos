@@ -196,11 +196,14 @@ class _WeekNavigator extends StatelessWidget {
             ),
           ),
         ),
-        Text(
-          label,
-          style: LifeType.numCaption(
-            context,
-          ).copyWith(color: LifePalette.of(context).inkPrimary),
+        Flexible(
+          child: Text(
+            label,
+            textAlign: TextAlign.center,
+            style: LifeType.numCaption(
+              context,
+            ).copyWith(color: LifePalette.of(context).inkPrimary),
+          ),
         ),
         Tooltip(
           message: nextTooltip,

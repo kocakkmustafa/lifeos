@@ -24,7 +24,9 @@ import 'package:lifeos/features/paywall/paywall_screen.dart';
 import 'package:lifeos/core/services/app_refresh.dart';
 import 'package:lifeos/core/services/sync_service.dart';
 import 'package:lifeos/core/sync/resync_backup_restore.dart';
+import 'package:lifeos/core/sync/encrypted_sync_flags.dart';
 import 'package:lifeos/core/sync/service_pause.dart';
+import 'package:lifeos/features/settings/sync_keys/sync_keys_screen.dart';
 import 'package:lifeos/core/sync/sync_quota.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/features/paywall/entitlement_repair_banner.dart';
@@ -40,6 +42,8 @@ import 'package:lifeos/features/settings/appearance_preferences.dart';
 import 'package:lifeos/app/di/ai_gateway_providers.dart';
 import 'package:lifeos/app/di/app_lock_providers.dart';
 import 'package:lifeos/core/security/app_lock.dart';
+import 'package:lifeos/features/ritual/ritual_providers.dart' show ritualOn;
+import 'package:lifeos/features/ritual/ritual_today_card.dart';
 
 /// `/settings` — Ben hub'ı, Gümüş Erik (tuval Ben / Ben1).
 ///
@@ -239,6 +243,13 @@ class SettingsScreen extends ConsumerWidget {
                   }
                 },
               ),
+            // L2-125: the keys of the encrypted sync, only while it is on.
+            if (SyncService.isEnabled && EncryptedSyncFlags.isEnabled)
+              _r(
+                l10n.syncKeysRowTitle,
+                l10n.syncKeysRowSub,
+                () => context.push(kSyncKeysPath),
+              ),
             // LIFE-P1-05k-D: yeniden eşitleme yedeklerine kullanıcı erişimi.
             if (SyncService.isEnabled && hasResyncBackups())
               _r(
@@ -398,6 +409,8 @@ class SettingsScreen extends ConsumerWidget {
               () => context.push('/settings/today-focus'),
             ),
             (d) => StreakControls(divider: d),
+            // L2-102: the morning and evening ritual on or off.
+            if (ritualOn) (d) => RitualSettingsRow(divider: d),
           ]),
 
           // ── 5 · Abonelik ─────────────────────────────────

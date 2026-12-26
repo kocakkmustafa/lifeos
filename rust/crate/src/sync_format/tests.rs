@@ -1,4 +1,5 @@
 //! Dart ile aynı sabit örnekler (L2-127).
+// Test kodunda unwrap/expect/indexing/panic bilinçli: başarısızlık = test düşmesi.
 #![allow(
     clippy::unwrap_used,
     clippy::expect_used,

@@ -177,6 +177,20 @@ void main() {
     await tester.pump();
   }
 
+  /// The account is the one in use and its answer has come. Before the event
+  /// of a sign-in arrives nothing is being checked yet: so the account counts
+  /// too, not only the phase.
+  Future<void> untilSettledFor(WidgetTester tester, String? user) => until(
+    tester,
+    () =>
+        ScopeService.currentUserId() == user &&
+        check.current == EntitlementCheckPhase.settled,
+  );
+
+  /// The server has been asked [times] times.
+  Future<void> untilAsked(WidgetTester tester, int times) =>
+      until(tester, () => server.asked.length >= times);
+
   /// Offline the SDK tries a read again after 1, 2 and 4 seconds of real time.
   Future<void> untilAnswered(WidgetTester tester) async {
     await tester.runAsync(() async {
@@ -373,12 +387,12 @@ void main() {
       server.held['user-a'] = Completer<void>();
       await openPlans(tester);
       await tester.runAsync(() => fixture.authAs('user-a'));
-      await settle(tester);
+      await untilAsked(tester, 1);
       expect(find.byKey(const ValueKey('paywall-checking-account')), findsOne);
 
       // B signs in before A's answer; B has nothing.
       await tester.runAsync(() => fixture.authAs('user-b'));
-      await settle(tester);
+      await untilSettledFor(tester, 'user-b');
       expect(check.current, EntitlementCheckPhase.settled);
       expectOffer(tester);
 
@@ -409,15 +423,17 @@ void main() {
       server.held['user-b'] = Completer<void>();
       await openPlans(tester);
       await tester.runAsync(() => fixture.authAs('user-a'));
-      await settle(tester);
+      await untilAsked(tester, 1);
       await tester.runAsync(() => fixture.authAs('user-b'));
-      await settle(tester);
+      await untilAsked(tester, 2);
       // The first read of A is still open when A comes back.
       final firstA = server.held['user-a']!;
-      server.held['user-a'] = Completer<void>()..complete();
+      // The second read of A is answered at once. (A completer finished here
+      // would belong to the test's own clock and reach the server only at a
+      // later pump.)
+      server.held.remove('user-a');
       await tester.runAsync(() => fixture.authAs('user-a'));
-      await settle(tester);
-      await settle(tester);
+      await untilSettledFor(tester, 'user-a');
       expect(server.asked, ['user-a', 'user-b', 'user-a']);
       expect(check.current, EntitlementCheckPhase.settled);
       expect(find.byKey(const ValueKey('paywall-subscribed')), findsOne);
@@ -504,10 +520,10 @@ void main() {
       server.held['user-a'] = Completer<void>();
       await openPlans(tester);
       await tester.runAsync(() => fixture.authAs('user-a'));
-      await settle(tester);
+      await untilAsked(tester, 1);
       // Signed out while the answer is still open.
       await tester.runAsync(() => fixture.service.signOut());
-      await settle(tester);
+      await untilSettledFor(tester, null);
       expect(check.current, EntitlementCheckPhase.settled);
       expect(check.phaseFor('user-a'), EntitlementCheckPhase.settled);
       expectOffer(tester);
@@ -519,19 +535,17 @@ void main() {
       // A signs in, the right comes; A signs out: the guest has none.
       server.held.remove('user-a');
       await tester.runAsync(() => fixture.authAs('user-a'));
-      await settle(tester);
-      await settle(tester);
+      await untilSettledFor(tester, 'user-a');
       expect(find.byKey(const ValueKey('paywall-subscribed')), findsOne);
       await tester.runAsync(() => fixture.service.signOut());
-      await settle(tester);
+      await untilSettledFor(tester, null);
       expect(ScopeService.currentUserId(), isNull);
       expect(const PremiumService().isPremium, isFalse);
       expectOffer(tester);
 
       // The next person signs in: no row, nothing of A.
       await tester.runAsync(() => fixture.authAs('user-b'));
-      await settle(tester);
-      await settle(tester);
+      await untilSettledFor(tester, 'user-b');
       expect(const PremiumService().isPremium, isFalse);
       expectOffer(tester);
     } finally {
@@ -546,8 +560,7 @@ void main() {
     try {
       await openPlans(tester);
       await tester.runAsync(() => fixture.authAs('user-a'));
-      await settle(tester);
-      await settle(tester);
+      await untilSettledFor(tester, 'user-a');
       expect(server.asked, ['user-a']);
       await tester.runAsync(() async {
         await fixture.client.auth.refreshSession();

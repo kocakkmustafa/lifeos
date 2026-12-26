@@ -5,6 +5,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.telephony.TelephonyManager
+import android.view.WindowManager
 import es.antonborri.home_widget.HomeWidgetLaunchIntent
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.text.TextRecognition
@@ -106,7 +107,8 @@ class MainActivity : FlutterFragmentActivity() {
         pendingQuickLink = takeQuickLink(intent) // L2-163: not a router page
         super.onCreate(savedInstanceState)
         pendingSharedText = sharedTextFrom(intent)
-        // YENİ-57 (karar): ekran görüntüsü engellenmez; güvenli pencere bayrağı yazılmaz.
+        // YENİ-57 (karar): ekran görüntüsü engellenmez; güvenli pencere bayrağı
+        // yalnız kod gösteren ekranlar açıkken konur (L2-125, lifeos.secure_window).
         // L2-027: son uygulamalar önizlemesi kilit kapalıyken de içerik göstermez.
         recentsPreview.onCreate()
     }
@@ -162,6 +164,22 @@ class MainActivity : FlutterFragmentActivity() {
                 }
             }
         }
+        // L2-125: secure window only while a screen shows a recovery or
+        // pairing code (no picture in the recent apps, no screenshot); taken
+        // away when that screen closes. The rest of the app keeps screenshots.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "lifeos.secure_window")
+            .setMethodCallHandler { call, result ->
+                if (call.method != "set") {
+                    result.notImplemented()
+                    return@setMethodCallHandler
+                }
+                if (call.argument<Boolean>("on") == true) {
+                    window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                } else {
+                    window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                }
+                result.success(null)
+            }
         // L2-103: where the phone is, for the help lines of the crisis card:
         // the country of the mobile network (needs no permission) and the
         // time zone id. Read on each call; nothing is kept, logged or sent.
@@ -184,6 +202,8 @@ class MainActivity : FlutterFragmentActivity() {
                 }
                 result.success(mapOf("network" to network, "zone" to zone))
             }
+        // L2-065: the text of a picked photo, read in a process without network.
+        imageTextBridge = ImageTextBridge(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
         // FK6: fiş metni cihazda okunur (paketli ML Kit). Köprü dosyayı
         // yalnız okur; silme Dart tarafında, tarama bitince yapılır.
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "lifeos.receipt.ocr")
@@ -209,7 +229,7 @@ class MainActivity : FlutterFragmentActivity() {
                     val recognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
                     recognizer.process(image)
                         .addOnSuccessListener { text ->
-                            result.success(receiptRows(text.textBlocks.flatMap { it.lines }))
+                            result.success(textRows(text.textBlocks.flatMap { it.lines }))
                         }
                         .addOnFailureListener { result.error("ocr_failed", null, null) }
                         .addOnCompleteListener { recognizer.close() }
@@ -220,34 +240,15 @@ class MainActivity : FlutterFragmentActivity() {
     }
 
     private var wearBridge: WearIntentBridge? = null
+    private var imageTextBridge: ImageTextBridge? = null
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
         quickChannel?.setMethodCallHandler(null)
         quickChannel = null
         wearBridge?.detach()
         wearBridge = null
+        imageTextBridge?.detach()
+        imageTextBridge = null
         super.cleanUpFlutterEngine(flutterEngine)
-    }
-
-    // ML Kit sütunları ayrı blok verebilir ("TOPLAM" solda, "*245,90" sağda).
-    // Aynı yükseklikteki satırlar soldan sağa tek satıra birleştirilir.
-    private fun receiptRows(lines: List<com.google.mlkit.vision.text.Text.Line>): List<String> {
-        val boxed = lines.filter { it.boundingBox != null }
-            .sortedWith(compareBy({ it.boundingBox!!.centerY() }, { it.boundingBox!!.left }))
-        val rows = mutableListOf<MutableList<com.google.mlkit.vision.text.Text.Line>>()
-        for (line in boxed) {
-            val box = line.boundingBox!!
-            val row = rows.lastOrNull()
-            val anchor = row?.first()?.boundingBox
-            if (row != null && anchor != null &&
-                kotlin.math.abs(anchor.centerY() - box.centerY()) < minOf(anchor.height(), box.height()) / 2
-            ) {
-                row.add(line)
-            } else {
-                rows.add(mutableListOf(line))
-            }
-        }
-        return rows.map { row -> row.sortedBy { it.boundingBox!!.left }.joinToString(" ") { it.text } } +
-            lines.filter { it.boundingBox == null }.map { it.text }
     }
 }

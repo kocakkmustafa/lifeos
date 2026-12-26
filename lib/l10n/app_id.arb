@@ -2486,6 +2486,7 @@
   "peopleLastSeen": "Terakhir: {date}",
   "peopleDeleteTitle": "Hapus kartu ini?",
   "peopleDeleteBody": "Kartu dan tautannya dihapus. Catatanmu tetap ada.",
+  "relatedRecordsTitle": "Catatan terkait",
   "onThisDayTitle": "SETAHUN LALU HARI INI · {date}",
   "onThisDaySource": "Sumber: catatan terkonfirmasi dari hari itu.",
   "onThisDayShowFeelings": "Tampilkan perasaanku hari itu",
@@ -5030,7 +5031,7 @@
   "safeRecoveryQuote": "\"LifeOS tidak dapat melanjutkan dengan aman. Coba mulai ulang aplikasi.\"",
   "safeRecoveryRestart": "Mulai ulang aplikasi",
   "safeRecoveryResetLocal": "Reset data lokal",
-  "safeRecoveryResetDialogTitle": "Reset data?",
+  "safeRecoveryResetDialogTitle": "Atur ulang data?",
   "safeRecoveryResetDialogBody": "Semua data lokal akan dihapus. Tindakan ini tidak dapat dibatalkan.",
   "safeRecoveryResetDialogCancel": "Batal",
   "safeRecoveryResetDialogConfirm": "Reset",
@@ -5203,14 +5204,11 @@
   "healthInsightLoadSpikeStep2": "Pantau kelelahan yang tidak biasa atau rasa tidak nyaman pada sendi",
   "healthInsightLoadSpikeStep3": "Naikkan beban latihan secara bertahap sebesar 10-15% per minggu",
   "healthInsightStressHighTitle": "Stres Tinggi Terdeteksi",
-  "healthInsightStressHighReason": "Skor stres Anda {score}/100. {detail}",
+  "healthInsightStressHighReason": "Skor stres Anda {score}/100.",
   "@healthInsightStressHighReason": {
     "placeholders": {
       "score": {
         "type": "int"
-      },
-      "detail": {
-        "type": "String"
       }
     }
   },
@@ -5230,10 +5228,36 @@
   "healthInsightNutritionStep2": "Rencanakan makanan untuk 2-3 hari ke depan",
   "healthInsightNutritionStep3": "Fokus pada asupan protein terlebih dahulu jika pencatatan terasa sulit",
   "healthInsightCardioTitle": "Metrik Kardiometabolik",
-  "healthInsightCardioReason": "Beberapa indikator kardiometabolik berada di luar rentang normal. {detail}",
-  "@healthInsightCardioReason": {
+  "healthInsightCardioReason": "Beberapa indikator kardiometabolik berada di luar rentang normal.",
+  "healthInsightCardioReasonBloodPressure": "Rata-rata tekanan darah Anda {systolic}/{diastolic} mmHg berada di luar rentang normal.",
+  "@healthInsightCardioReasonBloodPressure": {
     "placeholders": {
-      "detail": {
+      "systolic": {
+        "type": "String"
+      },
+      "diastolic": {
+        "type": "String"
+      }
+    }
+  },
+  "healthInsightCardioReasonHba1c": "HbA1c Anda {value} berada di luar rentang normal.",
+  "@healthInsightCardioReasonHba1c": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "healthInsightCardioReasonBoth": "Rata-rata tekanan darah Anda {systolic}/{diastolic} mmHg dan HbA1c Anda {hba1c} berada di luar rentang normal.",
+  "@healthInsightCardioReasonBoth": {
+    "placeholders": {
+      "systolic": {
+        "type": "String"
+      },
+      "diastolic": {
+        "type": "String"
+      },
+      "hba1c": {
         "type": "String"
       }
     }
@@ -5300,14 +5324,11 @@
   "healthInsightScreeningOverdueStep1": "Tinjau jadwal skrining di Linimasa Kesehatan",
   "healthInsightScreeningOverdueStep2": "Jadwalkan pemeriksaan yang terlambat dengan tenaga kesehatan Anda",
   "healthInsightScreeningOverdueDisclaimer": "Pengingat kesadaran umum. Tenaga kesehatan Anda menentukan jadwal skrining yang sebenarnya.",
-  "healthInsightDimensionScoreReason": "Skor: {score}/100. {detail}",
+  "healthInsightDimensionScoreReason": "Skor: {score}/100.",
   "@healthInsightDimensionScoreReason": {
     "placeholders": {
       "score": {
         "type": "int"
-      },
-      "detail": {
-        "type": "String"
       }
     }
   },
@@ -6047,6 +6068,7 @@
   "mcpConnections": "Koneksimu",
   "mcpExpires": "Berakhir {date}",
   "mcpRevoked": "Dicabut",
+  "mcpRevokeWaiting": "Dihentikan di ponsel ini. Server akan diberi tahu begitu bisa dihubungi.",
   "mcpRevoke": "Cabut",
   "mcpAccessLog": "Log akses",
   "mcpAccessLogEmpty": "Belum ada akses.",
@@ -6931,8 +6953,8 @@
   "rk1Keep": "Tulis kode di kertas dan simpan di tempat yang terpisah dari ponsel Anda. Pengelola kata sandi yang juga bisa dibuka tanpa ponsel ini juga boleh.",
   "rk1Avoid": "Jangan ambil tangkapan layar, jangan simpan kode dalam catatan di ponsel ini, dan jangan kirim kepada siapa pun. Tidak seorang pun dari tim kami akan pernah memintanya.",
   "rk1Lost": "Jika kode hilang tetapi data Anda masih terbuka di salah satu ponsel Anda, buat kode baru di sana. Jika ponsel seperti itu juga tidak ada, tidak seorang pun dapat membuka data Anda yang disinkronkan, termasuk kami.",
-  "rk1Seen": "Jika orang lain mungkin telah melihat kode, segera buat yang baru dan ubah kata sandi akun Anda. Kode lama masih dapat berfungsi setidaknya selama seminggu, tetapi hanya bersama akses ke akun Anda. Jika seseorang sudah menyalin data Anda, salinan itu tidak dapat ditarik kembali.",
-  "rk1Confirm": "Masukkan kode sekali lagi agar kami dapat memeriksa apakah Anda mencatatnya dengan benar. Sinkronisasi baru dimulai setelah itu.",
+  "rk1Seen": "Seseorang mungkin telah melihat kode lama Anda. Kode baru ini menggantikannya: apa yang Anda sinkronkan mulai sekarang tertutup bagi kode lama. Setidaknya selama seminggu, kode lama bersama login akun Anda masih membuka apa yang disinkronkan sebelum hari ini, jadi jaga keamanan login Anda. Ponsel Anda yang lain dikeluarkan dari akun dan berhenti menyinkronkan sampai Anda menyetujuinya lagi. Data yang sudah disalin seseorang tidak dapat ditarik kembali.",
+  "rk1Confirm": "Masukkan kode sekali lagi agar kami dapat memeriksa apakah Anda mencatatnya dengan benar.",
   "rk1Invalid": "Itu tidak terlihat seperti kode pemulihan. Periksa lalu coba lagi.",
   "rk1Newer": "Kode ini dibuat oleh versi LifeOS yang lebih baru. Perbarui aplikasi di ponsel ini lalu coba lagi.",
   "syncNeedsPairing": "Akun Anda sudah memiliki data terenkripsi. Untuk membukanya di ponsel ini, setujui ponsel ini dari ponsel yang sudah menyinkronkan, atau masukkan kode pemulihan Anda. Tidak ada yang diubah atau dikirim.",
@@ -7042,6 +7064,10 @@
   "stripNoteNotUnderstood": "Tidak dipahami; tidak ada yang disimpan darinya.",
   "stripKindExpense": "Pengeluaran",
   "stripKindMeasure": "Pengukuran",
+  "stripKindPerson": "Orang",
+  "stripFieldPersonName": "Nama",
+  "stripFieldPersonCard": "Orang yang mana?",
+  "stripPersonNew": "Orang baru",
   "stripFieldAmount": "Jumlah",
   "stripFieldDay": "Hari",
   "stripFieldTime": "Waktu",
@@ -7151,8 +7177,13 @@
   "recordsPdfNo": "tidak",
   "recordsPdfScriptNote": "Sebagian teks memakai aksara yang tidak dapat digambar PDF ini. Ekspor ZIP yang mudah dibaca memuatnya dengan tepat.",
   "searchTabRecords": "Riwayat ({count})",
+  "searchReadyTitle": "Tampilan siap pakai",
+  "searchReadyWeek": "7 hari terakhir",
+  "searchReadyMoney": "Keuangan, 30 hari terakhir",
+  "searchReadyHealth": "Kesehatan, 7 hari terakhir",
   "searchRecordGone": "Catatan ini tidak dapat ditampilkan lagi.",
   "searchRecordRelated": "Catatan terkait",
+  "searchRecordOpenPlace": "Buka di tempat tersimpan",
   "searchAnswerTotal": "Total catatan ini: {amount}",
   "storyHistoryOpen": "Disimpan dari kata-katamu",
   "storyHistoryTitle": "Disimpan dari kata-katamu",
@@ -7435,6 +7466,8 @@
   "imageTextTitle": "Teks dari foto",
   "imageTextIntro": "Foto dibaca di ponsel ini. Foto tidak dikirim ke mana pun dan dihapus saat kamu meninggalkan layar ini. Tidak ada yang disimpan sampai kamu sendiri mengirim teksnya.",
   "imageTextUnavailable": "Ponsel ini belum bisa membaca teks dari foto. Kamu bisa mengetik teksnya.",
+  "imageTextLatinOnly": "Di ponsel ini hanya huruf Latin (A, B, C) yang dibaca. Tulisan lain bisa muncul sebagai huruf yang salah.",
+  "imageTextOtherLetters": "Di ponsel ini hanya huruf Latin (A, B, C) yang bisa dibaca dari foto, bukan huruf bahasamu. Kamu bisa mengetik teksnya.",
   "imageTextFromGallery": "Pilih foto",
   "imageTextFromCamera": "Ambil foto",
   "imageTextCropHint": "Seret di atas foto untuk membaca satu bagian saja.",
@@ -7707,6 +7740,19 @@
   "countryNameJP": "Jepang",
   "countryNameKR": "Korea Selatan",
   "countryNameTR": "Turki",
+  "healthReadTypes": "Yang dibaca",
+  "healthTypeSleep": "Tidur",
+  "healthTypeWorkout": "Latihan",
+  "healthTypeSteps": "Langkah",
+  "healthReadPeriod": "{count, plural, one{{count} hari terakhir} other{{count} hari terakhir}}",
+  "healthReadSummary": "Akan dibaca: {what}, {period}.",
+  "healthReadNothing": "Pilih setidaknya satu jenis.",
+  "healthPausedNote": "Dijeda: tidak ada yang dibaca sampai kamu memilih Baca sekarang.",
+  "healthReadCancelled": "Pembacaan dibatalkan. Tidak ada yang disimpan darinya.",
+  "healthForgetTitle": "Lupakan sumber ini?",
+  "healthForgetStays": "Tetap: catatan yang sudah kamu simpan.",
+  "healthForgetGoes": "Hilang: koneksi, tandanya, pilihan jenis dan periode, serta yang dibaca layar ini tetapi belum disimpan.",
+  "healthForgetSystem": "Akses yang kamu berikan di sistem hanya bisa dicabut di pengaturan sistem.",
   "chatEntryFrom": "Dari {area}",
   "chatEntryHide": "Sembunyikan",
   "chatEntryExampleHealth": "Misalnya: tidur 7 jam, minum 2 liter air",
@@ -7714,9 +7760,115 @@
   "chatEntryExampleEducation": "Misalnya: belajar bahasa Inggris 30 menit",
   "chatEntryExampleLife": "Misalnya: lari pagi, telepon ibu hari Jumat",
   "chatEntryExampleVehicle": "Misalnya: servis mobil hari ini di 45.000 km",
+  "rk1WroteDown": "Saya sudah mencatatnya",
+  "rk1Field": "Kode pemulihan",
+  "rk1Check": "Periksa kode",
+  "rk1ShowAgain": "Tampilkan kode lagi",
+  "rk1Hidden": "Kode disembunyikan selama LifeOS berjalan di latar belakang.",
+  "rk1NotWritten": "Kode baru tidak tersimpan. Coba lagi; sampai kode itu tersimpan, simpan kode apa pun yang Anda miliki sebelumnya.",
+  "syncKeysRowTitle": "Kunci sinkronisasi terenkripsi",
+  "syncKeysRowSub": "Kode pemulihan, ponsel Anda, jalan kembali",
+  "syncKeysTitle": "Sinkronisasi terenkripsi",
+  "syncKeysSignedOut": "Sinkronisasi terenkripsi belum aktif untuk akun ini di ponsel ini.",
+  "syncKeysSignInAgain": "Demi keamanan Anda, masuk lagi ke akun Anda, lalu coba sekali lagi.",
+  "syncKeysFailed": "Itu tidak berhasil. Periksa koneksi Anda lalu coba lagi.",
+  "syncKeysTryAgain": "Coba lagi",
+  "syncKeysCancel": "Batal",
+  "syncKeysCodeNoMatch": "Kode ini tidak membuka data tersinkron akun ini. Periksa lalu coba lagi.",
+  "syncKeysSignInNeeded": "Di ponsel baru, Anda masuk dulu ke akun ini, lalu memasukkan kode. Kode saja tidak cukup.",
+  "syncKeysSignInApple": "Akun ini tidak punya kata sandi: akun ini masuk dengan Apple. Di ponsel baru, Anda masuk dulu dengan akun Apple yang sama, lalu memasukkan kode.",
+  "syncKeysSignInGoogle": "Akun ini tidak punya kata sandi: akun ini masuk dengan Google. Di ponsel baru, Anda masuk dulu dengan akun Google yang sama, lalu memasukkan kode.",
+  "syncKeysStartedOver": "Sinkronisasi terenkripsi Anda dimulai dari awal pada {date}. Apa yang disinkronkan sebelum itu tidak terbuka di ponsel yang disiapkan sejak saat itu.",
+  "syncKeysOwed": "Kunci Anda berubah. Buat kode pemulihan baru sekarang, agar Anda selalu bisa kembali ke data Anda.",
+  "syncKeysNoCode": "Anda belum punya kode pemulihan. Buat sekarang, agar Anda bisa membuka data Anda di ponsel baru.",
+  "syncKeysReady": "Ponsel ini menyinkronkan secara terenkripsi. Hanya ponsel Anda, atau kode pemulihan Anda bersama akun Anda, yang dapat membuka data Anda.",
+  "syncKeysNewCode": "Buat kode pemulihan baru",
+  "syncKeysAddPhone": "Tambahkan ponsel",
+  "syncKeysCodeSeen": "Seseorang mungkin telah melihat kode saya",
+  "syncKeysRemoveOthers": "Keluarkan semua ponsel lain",
+  "syncKeysRemoveOthersBody": "Semua ponsel Anda yang lain berhenti menyinkronkan dan tidak dapat membaca apa yang Anda tambahkan mulai sekarang. Apa yang sudah ada di ponsel itu tetap di sana. Anda mungkin diminta masuk lagi, dan setelah itu Anda membuat kode pemulihan baru.",
+  "syncKeysRemoveOthersYes": "Keluarkan",
+  "syncKeysOlderStays": "Apa yang disinkronkan sebelum langkah ini masih terbuka di ponsel Anda yang memilikinya, dan dengan kode pemulihan baru Anda.",
+  "syncKeysPairThis": "Setujui ponsel ini di ponsel saya yang lain",
+  "syncKeysEnterCode": "Masukkan kode pemulihan",
+  "syncKeysEnterCodeBody": "Ketik kode pemulihan yang Anda catat. Kode diperiksa sebelum apa pun disimpan di ponsel ini.",
+  "syncKeysOpen": "Buka data saya",
+  "syncKeysOpened": "Data tersinkron Anda terbuka lagi di ponsel ini.",
+  "syncKeysOpenedOlder": "Kode Anda membuka sebagian data Anda: apa yang disinkronkan sebelum kunci Anda berubah setelah kode ini dibuat. Untuk sisanya, setujui ponsel ini di ponsel Anda yang lain. Jika tidak ada, kembali untuk cara lainnya.",
+  "syncKeysTakeBack": "Ambil kembali akun saya",
+  "syncKeysTakeBackBody": "Ponsel ini menyimpan kunci Anda dari sebelum dimulai dari awal. Mengambil kembali akun menjadikannya kunci akun Anda lagi. Semua ponsel Anda yang lain berhenti menyinkronkan sampai Anda menyetujuinya lagi, dan apa yang disinkronkan sejak itu oleh ponsel yang disiapkan setelah dimulai dari awal tidak terbuka di sini. Anda mungkin diminta masuk lagi, dan setelah itu Anda membuat kode pemulihan baru.",
+  "syncKeysTakeBackNo": "Ponsel ini tidak dapat mengambil kembali akun Anda. Gunakan ponsel Anda yang lain yang sebelumnya menyinkronkan, atau kode pemulihan Anda.",
+  "syncKeysStartOver": "Mulai dari awal",
+  "syncKeysStartOverFirst": "Apakah Anda masih punya kode pemulihan, atau ponsel lain dengan data Anda? Coba itu dulu; mungkin itu dapat membuka data Anda tanpa memulai dari awal.",
+  "syncKeysStartOverBody": "Jika Anda memulai dari awal, semua yang sudah disinkronkan tetap terkunci: tidak dapat dibuka di ponsel ini, dan tidak seorang pun dapat membukanya untuk Anda, termasuk kami. Data di ponsel ini tetap ada. Ponsel Anda yang lain berhenti menyinkronkan sampai Anda menyetujuinya lagi.",
+  "syncKeysStartOverAgree": "Saya mengerti bahwa data tersinkron saya dari sebelumnya tidak dapat dibuka di sini.",
+  "syncKeysStartedOverDone": "Sinkronisasi dimulai dari awal. Buat kode pemulihan baru sekarang.",
+  "syncKeysSetAside": "Gunakan kunci akun saya",
+  "syncKeysSetAsideBody": "Kunci ponsel ini disisihkan, tidak dihapus. Lalu setujui ponsel ini di ponsel Anda yang lain, atau masukkan kode pemulihan Anda.",
+  "syncKeysPairWaiting": "Di ponsel yang sudah menyinkronkan, buka Pengaturan, Kunci sinkronisasi terenkripsi, Tambahkan ponsel. Biarkan layar ini tetap terbuka.",
+  "syncKeysPairCompare": "Ponsel Anda yang lain sekarang menampilkan kode. Jawab ya di sana hanya jika kodenya sama dengan yang ini:",
+  "syncKeysPaired": "Ponsel ini sekarang membuka data tersinkron Anda.",
+  "syncKeysAddWaiting": "Menunggu ponsel baru. Biarkan layar ini tetap terbuka.",
+  "syncKeysAddNone": "Saat ini tidak ada ponsel yang meminta. Di ponsel baru, masuk lalu pilih “Setujui ponsel ini di ponsel saya yang lain”.",
+  "syncKeysAddWho": "Ponsel-ponsel ini meminta untuk membuka data tersinkron Anda. Pilih salah satu hanya jika Anda sendiri yang memintanya barusan, di ponsel yang sedang Anda pegang:",
+  "syncKeysLookAgain": "Periksa lagi",
+  "syncKeysSameCode": "Kode sama, tambahkan ponsel ini",
+  "syncKeysNotSame": "Kodenya berbeda",
+  "syncKeysAdded": "Ponsel baru telah ditambahkan. Ponsel itu menyinkronkan mulai sekarang.",
+  "syncKeysCompareBody": "“{device}” meminta untuk membuka data tersinkron Anda. Jawab ya hanya jika Anda sendiri yang memintanya barusan, di ponsel yang sedang Anda pegang, dan ponsel itu menampilkan kode yang sama: {code}",
+  "syncKeysNotYouPassword": "Jika itu bukan Anda, ubah kata sandi Anda dan jangan setujui ponsel yang tidak Anda kenal.",
+  "syncKeysNotYouApple": "Jika itu bukan Anda, amankan akun Apple Anda, misalnya dengan kata sandi baru di sana, dan jangan setujui ponsel yang tidak Anda kenal.",
+  "syncKeysNotYouGoogle": "Jika itu bukan Anda, amankan akun Google Anda, misalnya dengan kata sandi baru di sana, dan jangan setujui ponsel yang tidak Anda kenal.",
+  "syncKeysNotYouOther": "Jika itu bukan Anda, amankan cara Anda masuk dan jangan setujui ponsel yang tidak Anda kenal.",
+  "syncKeysStartOverNotNeeded": "Ponsel ini sudah membuka data tersinkron Anda. Tidak ada yang perlu dimulai dari awal.",
+  "syncKeysStartOverNothing": "Belum ada sinkronisasi terenkripsi yang bisa dimulai dari awal.",
+  "syncKeysStartOverRaced": "Ponsel lain mengubah kunci Anda pada saat yang sama. Tidak ada yang diubah di sini. Kembali lalu periksa lagi.",
+  "syncKeysStartOverOlderBody": "Ponsel ini masih membuka apa yang disinkronkan selama ponsel ini digunakan. Jika Anda memulai dari awal, apa yang disinkronkan ponsel Anda yang lain setelah ponsel ini berhenti menyinkronkan tetap terkunci: tidak dapat dibuka di ponsel ini, dan tidak seorang pun dapat membukanya untuk Anda, termasuk kami. Ponsel Anda yang lain berhenti menyinkronkan sampai Anda menyetujuinya lagi.",
+  "syncKeysStartOverOlderAgree": "Saya mengerti bahwa data yang disinkronkan kemudian oleh ponsel saya yang lain tidak dapat dibuka di sini.",
+  "syncKeysPairDiffer": "Jika kodenya tidak sama, jangan setujui apa pun di ponsel lain dan mulai lagi di sini.",
+  "syncKeysStartAgain": "Mulai lagi",
+  "syncKeysNotSameNext": "Di ponsel baru, ketuk “Mulai lagi”, lalu pilih ponsel itu di sini sekali lagi.",
+  "syncKeysChanged": "Akun Anda atau ponsel ini berubah sementara itu. Periksa lagi sebelum mencoba sekali lagi.",
+  "searchClearTooltip": "Hapus pencarian",
+  "zReportPhotoRemove": "Hapus foto",
+  "healthReadNoneHere": "Ponsel ini tidak dapat memberikan satu pun jenis kesehatan ini.",
   "startSimpleIntro": "Mulailah dengan menceritakan harimu di chat. Lebih banyak akan muncul di sini seiring kamu memakai aplikasi.",
-  "startHiddenAreas": "{count, plural, other{{count} area lagi akan muncul di sini saat kamu memakainya}}",
+  "startHiddenAreas": "{count, plural, one{1 area lagi akan muncul di sini saat kamu memakainya} other{{count} area lagi akan muncul di sini saat kamu memakainya}}",
   "startShowFormer": "Tampilkan layar awal lengkap",
   "startShowSimple": "Gunakan layar awal yang lebih sederhana",
+  "correctionValueGone": "catatan yang sudah tidak ada",
+  "ritualTitleMorning": "Pagimu",
+  "ritualTitleEvening": "Malammu",
+  "ritualCardStart": "Beberapa pertanyaan singkat, satu untuk tiap area yang kamu pakai.",
+  "ritualCardContinue": "Lanjutkan dari tempat terakhir.",
+  "ritualQuestionSleep": "Bagaimana tidurmu?",
+  "ritualQuestionIntention": "Apa yang paling penting bagimu hari ini?",
+  "ritualQuestionMood": "Bagaimana perasaanmu malam ini?",
+  "ritualQuestionSpend": "Ada pengeluaran atau pembayaran?",
+  "ritualQuestionLearn": "Ada yang kamu pelajari atau ingin kamu pelajari?",
+  "ritualQuestionDone": "Apa yang kamu selesaikan hari ini?",
+  "ritualQuestionVehicle": "Ada sesuatu tentang kendaraanmu, seperti bahan bakar atau servis?",
+  "ritualQuestionOpen": "Ada yang ingin dicatat?",
+  "ritualStep": "Pertanyaan {current} dari {total}",
+  "ritualAnswerHint": "Jawabanmu",
+  "ritualSend": "Kirim",
+  "ritualSkip": "Lewati",
+  "ritualNotToday": "Tidak hari ini",
+  "ritualDoneMorning": "Itu saja untuk pagi ini.",
+  "ritualDoneEvening": "Itu saja untuk malam ini.",
+  "ritualNothingTaken": "Tidak ada yang perlu disimpan di sini. Kamu bisa menceritakannya di chat kapan saja.",
+  "ritualSettled": "Untuk sekarang tidak ada lagi yang ditanyakan.",
+  "ritualSkipped": "Baik. Sampai lain kali.",
+  "ritualIsOff": "Pertanyaan pagi dan malam dimatikan.",
+  "ritualEnded": "Ritual ini dibuka beberapa waktu lalu, jadi tidak menerima jawaban lagi.",
+  "ritualOtherAccount": "Sekarang akun lain yang masuk, jadi tidak ada yang disimpan di sini.",
+  "ritualDayNote": "Jawaban ini masuk ke {day}.",
+  "ritualTurnOff": "Matikan",
+  "ritualTurnOn": "Nyalakan",
+  "ritualOffSaid": "Pertanyaan pagi dan malam dimatikan. Kamu bisa menyalakannya di Pengaturan.",
+  "ritualChoiceNotKept": "Pilihan itu tidak dapat disimpan. Silakan coba lagi.",
+  "ritualBackToToday": "Kembali ke Hari ini",
+  "ritualSettingsTitle": "Pertanyaan pagi dan malam",
+  "ritualSettingsSub": "Beberapa pertanyaan singkat di Hari ini, pagi dan malam. Melewatinya selalu boleh.",
   "startShowRiver": "Tampilkan sungai hari"
 }

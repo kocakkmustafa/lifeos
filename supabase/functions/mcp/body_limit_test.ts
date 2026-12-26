@@ -33,6 +33,7 @@ async function fixture() {
       state.resolves++;
       return Promise.resolve(id === tokenId ? row : null);
     },
+    recheck: (id) => Promise.resolve(id === tokenId ? row.categories : null),
     log: () => Promise.resolve(),
   };
   return { handler: createMcpHandler(deps), state };

@@ -6477,6 +6477,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'The card and its links are removed. Your notes stay.';
 
   @override
+  String get relatedRecordsTitle => 'Related records';
+
+  @override
   String onThisDayTitle(String date) {
     return 'ONE YEAR AGO TODAY · $date';
   }
@@ -11949,8 +11952,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get healthInsightStressHighTitle => 'Elevated Stress Detected';
 
   @override
-  String healthInsightStressHighReason(int score, String detail) {
-    return 'Your stress score is $score/100. $detail';
+  String healthInsightStressHighReason(int score) {
+    return 'Your stress score is $score/100.';
   }
 
   @override
@@ -11989,8 +11992,29 @@ class AppLocalizationsEn extends AppLocalizations {
   String get healthInsightCardioTitle => 'Cardiometabolic Metrics';
 
   @override
-  String healthInsightCardioReason(String detail) {
-    return 'Some cardiometabolic indicators are outside the normal range. $detail';
+  String get healthInsightCardioReason =>
+      'Some cardiometabolic indicators are outside the normal range.';
+
+  @override
+  String healthInsightCardioReasonBloodPressure(
+    String systolic,
+    String diastolic,
+  ) {
+    return 'Your average blood pressure of $systolic/$diastolic mmHg is outside the normal range.';
+  }
+
+  @override
+  String healthInsightCardioReasonHba1c(String value) {
+    return 'Your HbA1c of $value is outside the normal range.';
+  }
+
+  @override
+  String healthInsightCardioReasonBoth(
+    String systolic,
+    String diastolic,
+    String hba1c,
+  ) {
+    return 'Your average blood pressure of $systolic/$diastolic mmHg and your HbA1c of $hba1c are outside the normal range.';
   }
 
   @override
@@ -12116,8 +12140,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'General awareness reminders. Your provider determines actual screening schedule.';
 
   @override
-  String healthInsightDimensionScoreReason(int score, String detail) {
-    return 'Score: $score/100. $detail';
+  String healthInsightDimensionScoreReason(int score) {
+    return 'Score: $score/100.';
   }
 
   @override
@@ -13924,6 +13948,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mcpRevoked => 'Revoked';
+
+  @override
+  String get mcpRevokeWaiting =>
+      'Ended on this phone. The server will be told as soon as it can be reached.';
 
   @override
   String get mcpRevoke => 'Revoke';
@@ -16662,11 +16690,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rk1Seen =>
-      'If someone else may have seen the code, create a new one right away and change your account password. The old code can still work for at least a week, but only together with access to your account. If someone has already copied your data, that copy cannot be taken back.';
+      'Someone may have seen your old code. This new code replaces it: what you sync from now on is closed to the old code. For at least a week, the old code together with your account sign-in still opens what was synced before today, so keep your sign-in safe. Your other phones are signed out and stop syncing until you approve them again. Data someone already copied cannot be taken back.';
 
   @override
   String get rk1Confirm =>
-      'Enter the code once more so we can check that you have written it down correctly. Sync starts only after that.';
+      'Enter the code once more so we can check that you have written it down correctly.';
 
   @override
   String get rk1Invalid =>
@@ -17044,6 +17072,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get stripKindMeasure => 'Measurement';
+
+  @override
+  String get stripKindPerson => 'Person';
+
+  @override
+  String get stripFieldPersonName => 'Name';
+
+  @override
+  String get stripFieldPersonCard => 'Which person?';
+
+  @override
+  String get stripPersonNew => 'A new person';
 
   @override
   String get stripFieldAmount => 'Amount';
@@ -17469,10 +17509,25 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get searchReadyTitle => 'Ready views';
+
+  @override
+  String get searchReadyWeek => 'Last 7 days';
+
+  @override
+  String get searchReadyMoney => 'Finance, last 30 days';
+
+  @override
+  String get searchReadyHealth => 'Health, last 7 days';
+
+  @override
   String get searchRecordGone => 'This record can no longer be shown.';
 
   @override
   String get searchRecordRelated => 'Related records';
+
+  @override
+  String get searchRecordOpenPlace => 'Open where it is saved';
 
   @override
   String searchAnswerTotal(String amount) {
@@ -18647,6 +18702,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'This phone cannot read text from a photo yet. You can type the text instead.';
 
   @override
+  String get imageTextLatinOnly =>
+      'Only Latin letters (A, B, C) are read on this phone. Other writing can come out as wrong letters.';
+
+  @override
+  String get imageTextOtherLetters =>
+      'On this phone only Latin letters (A, B, C) can be read from a photo, not the letters of your language. You can type the text instead.';
+
+  @override
   String get imageTextFromGallery => 'Choose a photo';
 
   @override
@@ -19601,6 +19664,58 @@ class AppLocalizationsEn extends AppLocalizations {
   String get countryNameTR => 'Türkiye';
 
   @override
+  String get healthReadTypes => 'What to read';
+
+  @override
+  String get healthTypeSleep => 'Sleep';
+
+  @override
+  String get healthTypeWorkout => 'Workouts';
+
+  @override
+  String get healthTypeSteps => 'Steps';
+
+  @override
+  String healthReadPeriod(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'last $count days',
+      one: 'last $count day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthReadSummary(String what, String period) {
+    return 'Will read: $what, $period.';
+  }
+
+  @override
+  String get healthReadNothing => 'Choose at least one type.';
+
+  @override
+  String get healthPausedNote =>
+      'Paused: nothing is read until you choose Read now.';
+
+  @override
+  String get healthReadCancelled => 'Read cancelled. Nothing of it was kept.';
+
+  @override
+  String get healthForgetTitle => 'Forget this source?';
+
+  @override
+  String get healthForgetStays => 'Stays: the records you already saved.';
+
+  @override
+  String get healthForgetGoes =>
+      'Goes: the connection, its marks, your choice of types and period, and what this screen read but did not save.';
+
+  @override
+  String get healthForgetSystem =>
+      'The access you gave in the system can only be taken back in the system settings.';
+
+  @override
   String chatEntryFrom(String area) {
     return 'From $area';
   }
@@ -19628,6 +19743,267 @@ class AppLocalizationsEn extends AppLocalizations {
       'For example: car serviced today at 45,000 km';
 
   @override
+  String get rk1WroteDown => 'I have written it down';
+
+  @override
+  String get rk1Field => 'Recovery code';
+
+  @override
+  String get rk1Check => 'Check code';
+
+  @override
+  String get rk1ShowAgain => 'Show the code again';
+
+  @override
+  String get rk1Hidden =>
+      'The code is hidden while LifeOS is in the background.';
+
+  @override
+  String get rk1NotWritten =>
+      'The new code was not saved. Try again; until it is saved, keep any code you had before.';
+
+  @override
+  String get syncKeysRowTitle => 'Encrypted sync keys';
+
+  @override
+  String get syncKeysRowSub => 'Recovery code, your phones, the way back';
+
+  @override
+  String get syncKeysTitle => 'Encrypted sync';
+
+  @override
+  String get syncKeysSignedOut =>
+      'Encrypted sync is not on for this account on this phone.';
+
+  @override
+  String get syncKeysSignInAgain =>
+      'For your security, sign in to your account again, then try once more.';
+
+  @override
+  String get syncKeysFailed =>
+      'That did not work. Check your connection and try again.';
+
+  @override
+  String get syncKeysTryAgain => 'Try again';
+
+  @override
+  String get syncKeysCancel => 'Cancel';
+
+  @override
+  String get syncKeysCodeNoMatch =>
+      'This code does not open the synced data of this account. Check it and try again.';
+
+  @override
+  String get syncKeysSignInNeeded =>
+      'On a new phone you first sign in to this account, then you enter the code. The code alone is not enough.';
+
+  @override
+  String get syncKeysSignInApple =>
+      'This account has no password: it signs in with Apple. On a new phone you first sign in with the same Apple account, then you enter the code.';
+
+  @override
+  String get syncKeysSignInGoogle =>
+      'This account has no password: it signs in with Google. On a new phone you first sign in with the same Google account, then you enter the code.';
+
+  @override
+  String syncKeysStartedOver(String date) {
+    return 'Your encrypted sync was started over on $date. What was synced before then does not open on phones set up since.';
+  }
+
+  @override
+  String get syncKeysOwed =>
+      'Your keys changed. Make a new recovery code now, so that you can always get back to your data.';
+
+  @override
+  String get syncKeysNoCode =>
+      'You have no recovery code yet. Make one now, so that you can open your data on a new phone.';
+
+  @override
+  String get syncKeysReady =>
+      'This phone syncs encrypted. Only your phones, or your recovery code together with your account, can open your data.';
+
+  @override
+  String get syncKeysNewCode => 'Make a new recovery code';
+
+  @override
+  String get syncKeysAddPhone => 'Add a phone';
+
+  @override
+  String get syncKeysCodeSeen => 'Someone may have seen my code';
+
+  @override
+  String get syncKeysRemoveOthers => 'Remove all other phones';
+
+  @override
+  String get syncKeysRemoveOthersBody =>
+      'All your other phones stop syncing and cannot read what you add from now on. What they already have stays on them. You may be asked to sign in again, and afterwards you make a new recovery code.';
+
+  @override
+  String get syncKeysRemoveOthersYes => 'Remove them';
+
+  @override
+  String get syncKeysOlderStays =>
+      'What was synced before this step still opens on your phones that had it, and with your new recovery code.';
+
+  @override
+  String get syncKeysPairThis => 'Approve this phone on my other phone';
+
+  @override
+  String get syncKeysEnterCode => 'Enter recovery code';
+
+  @override
+  String get syncKeysEnterCodeBody =>
+      'Type the recovery code you wrote down. It is checked before anything is stored on this phone.';
+
+  @override
+  String get syncKeysOpen => 'Open my data';
+
+  @override
+  String get syncKeysOpened => 'Your synced data opens on this phone again.';
+
+  @override
+  String get syncKeysOpenedOlder =>
+      'Your code opened part of your data: what was synced before your keys changed after this code was made. For the rest, approve this phone on another of your phones. Without one, go back for the other ways.';
+
+  @override
+  String get syncKeysTakeBack => 'Take my account back';
+
+  @override
+  String get syncKeysTakeBackBody =>
+      'This phone holds your keys from before the start over. Taking back makes them the keys of your account again. All your other phones stop syncing until you approve them again, and what the phones set up after the start over synced since then does not open here. You may be asked to sign in again, and afterwards you make a new recovery code.';
+
+  @override
+  String get syncKeysTakeBackNo =>
+      'This phone cannot take your account back. Use another of your phones that synced before, or your recovery code.';
+
+  @override
+  String get syncKeysStartOver => 'Start over';
+
+  @override
+  String get syncKeysStartOverFirst =>
+      'Do you still have your recovery code, or another phone with your data? Try that first; it may open your data without starting over.';
+
+  @override
+  String get syncKeysStartOverBody =>
+      'If you start over, everything synced so far stays locked: it cannot be opened on this phone, and nobody can open it for you, not even us. The data on this phone stays. Your other phones stop syncing until you approve them again.';
+
+  @override
+  String get syncKeysStartOverAgree =>
+      'I understand that my synced data from before cannot be opened here.';
+
+  @override
+  String get syncKeysStartedOverDone =>
+      'Sync started over. Make a new recovery code now.';
+
+  @override
+  String get syncKeysSetAside => 'Use the key of my account';
+
+  @override
+  String get syncKeysSetAsideBody =>
+      'The key of this phone is put aside, not deleted. Then approve this phone on another of your phones, or enter your recovery code.';
+
+  @override
+  String get syncKeysPairWaiting =>
+      'On a phone that already syncs, open Settings, Encrypted sync keys, Add a phone. Keep this screen open.';
+
+  @override
+  String get syncKeysPairCompare =>
+      'Your other phone now shows a code. Say yes there only if it is the same as this one:';
+
+  @override
+  String get syncKeysPaired => 'This phone now opens your synced data.';
+
+  @override
+  String get syncKeysAddWaiting =>
+      'Waiting for the new phone. Keep this screen open.';
+
+  @override
+  String get syncKeysAddNone =>
+      'No phone is asking right now. On the new phone, sign in and choose “Approve this phone on my other phone”.';
+
+  @override
+  String get syncKeysAddWho =>
+      'These phones ask to open your synced data. Choose one only if you asked for it yourself just now, on a phone you are holding:';
+
+  @override
+  String get syncKeysLookAgain => 'Look again';
+
+  @override
+  String get syncKeysSameCode => 'Same code, add this phone';
+
+  @override
+  String get syncKeysNotSame => 'The codes differ';
+
+  @override
+  String get syncKeysAdded => 'The new phone was added. It syncs from now on.';
+
+  @override
+  String syncKeysCompareBody(String code, String device) {
+    return '“$device” asks to open your synced data. Say yes only if you asked for it yourself just now, on a phone you are holding, and it shows the same code: $code';
+  }
+
+  @override
+  String get syncKeysNotYouPassword =>
+      'If this was not you, change your password and approve no phone you do not know.';
+
+  @override
+  String get syncKeysNotYouApple =>
+      'If this was not you, secure your Apple account, for example with a new password there, and approve no phone you do not know.';
+
+  @override
+  String get syncKeysNotYouGoogle =>
+      'If this was not you, secure your Google account, for example with a new password there, and approve no phone you do not know.';
+
+  @override
+  String get syncKeysNotYouOther =>
+      'If this was not you, secure the way you sign in and approve no phone you do not know.';
+
+  @override
+  String get syncKeysStartOverNotNeeded =>
+      'This phone already opens your synced data. Nothing needs to start over.';
+
+  @override
+  String get syncKeysStartOverNothing =>
+      'There is no encrypted sync to start over yet.';
+
+  @override
+  String get syncKeysStartOverRaced =>
+      'Another phone changed your keys at the same moment. Nothing was changed here. Go back and look again.';
+
+  @override
+  String get syncKeysStartOverOlderBody =>
+      'This phone still opens what was synced while it was in use. If you start over, what your other phones synced after this phone stopped syncing stays locked: it cannot be opened on this phone, and nobody can open it for you, not even us. Your other phones stop syncing until you approve them again.';
+
+  @override
+  String get syncKeysStartOverOlderAgree =>
+      'I understand that data my other phones synced later cannot be opened here.';
+
+  @override
+  String get syncKeysPairDiffer =>
+      'If the codes are not the same, approve nothing on the other phone and start again here.';
+
+  @override
+  String get syncKeysStartAgain => 'Start again';
+
+  @override
+  String get syncKeysNotSameNext =>
+      'On the new phone, tap “Start again”, then choose it here once more.';
+
+  @override
+  String get syncKeysChanged =>
+      'Your account or this phone changed in the meantime. Look again before you try once more.';
+
+  @override
+  String get searchClearTooltip => 'Clear search';
+
+  @override
+  String get zReportPhotoRemove => 'Remove photo';
+
+  @override
+  String get healthReadNoneHere =>
+      'This phone cannot give any of these health types.';
+
+  @override
   String get startSimpleIntro =>
       'Start by telling about your day in the chat. More appears here as you use the app.';
 
@@ -19647,6 +20023,119 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get startShowSimple => 'Use the simpler start screen';
+
+  @override
+  String get correctionValueGone => 'a record that is no longer there';
+
+  @override
+  String get ritualTitleMorning => 'Your morning';
+
+  @override
+  String get ritualTitleEvening => 'Your evening';
+
+  @override
+  String get ritualCardStart => 'A few short questions, one per area you use.';
+
+  @override
+  String get ritualCardContinue => 'Continue where you left off.';
+
+  @override
+  String get ritualQuestionSleep => 'How did you sleep?';
+
+  @override
+  String get ritualQuestionIntention => 'What matters most to you today?';
+
+  @override
+  String get ritualQuestionMood => 'How are you feeling this evening?';
+
+  @override
+  String get ritualQuestionSpend => 'Anything spent or paid?';
+
+  @override
+  String get ritualQuestionLearn => 'Anything you learned or want to learn?';
+
+  @override
+  String get ritualQuestionDone => 'What did you get done today?';
+
+  @override
+  String get ritualQuestionVehicle =>
+      'Anything about your vehicle, like fuel or a service?';
+
+  @override
+  String get ritualQuestionOpen => 'Anything to note?';
+
+  @override
+  String ritualStep(int current, int total) {
+    return 'Question $current of $total';
+  }
+
+  @override
+  String get ritualAnswerHint => 'Your answer';
+
+  @override
+  String get ritualSend => 'Send';
+
+  @override
+  String get ritualSkip => 'Skip';
+
+  @override
+  String get ritualNotToday => 'Not today';
+
+  @override
+  String get ritualDoneMorning => 'That\'s it for this morning.';
+
+  @override
+  String get ritualDoneEvening => 'That\'s it for this evening.';
+
+  @override
+  String get ritualNothingTaken =>
+      'Nothing here to save. You can tell it in the chat any time.';
+
+  @override
+  String get ritualSettled => 'Nothing more to ask for now.';
+
+  @override
+  String get ritualSkipped => 'All right. See you next time.';
+
+  @override
+  String get ritualIsOff => 'Morning and evening questions are switched off.';
+
+  @override
+  String get ritualEnded =>
+      'This ritual was opened a while ago, so it takes no more answers.';
+
+  @override
+  String get ritualOtherAccount =>
+      'Another account is signed in now, so nothing is saved here.';
+
+  @override
+  String ritualDayNote(String day) {
+    return 'These answers go to $day.';
+  }
+
+  @override
+  String get ritualTurnOff => 'Turn off';
+
+  @override
+  String get ritualTurnOn => 'Turn on';
+
+  @override
+  String get ritualOffSaid =>
+      'Morning and evening questions are off. You can turn them on in Settings.';
+
+  @override
+  String get ritualChoiceNotKept =>
+      'That choice could not be saved. Please try again.';
+
+  @override
+  String get ritualBackToToday => 'Back to Today';
+
+  @override
+  String get ritualSettingsTitle => 'Morning and evening questions';
+
+  @override
+  String get ritualSettingsSub =>
+      'A few short questions on Today in the morning and the evening. Skipping is always fine.';
 
   @override
   String get startShowRiver => 'Show the Day River';

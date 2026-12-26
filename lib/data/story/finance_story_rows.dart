@@ -21,7 +21,9 @@ class FinanceStoryRowGone implements Exception {
   const FinanceStoryRowGone();
 }
 
-/// The owner of [scope], only when it is [ownerRef].
+/// The owner of [scope], only when it is [ownerRef]. The finance screens list
+/// only rows stamped with `ownerRef`: the ports write and read by it, never by
+/// `rowOwner`, which leaves a guest's row without a name.
 OwnerAtWrite financeStoryOwner(String scope, String ownerRef) {
   final o = OwnerAtWrite(scope);
   if (o.ownerRef != ownerRef) throw const FinanceStoryForeignOwner();

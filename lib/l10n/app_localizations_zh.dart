@@ -6245,6 +6245,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get peopleDeleteBody => '卡片及其关联会被移除。你的笔记会保留。';
 
   @override
+  String get relatedRecordsTitle => '相关记录';
+
+  @override
   String onThisDayTitle(String date) {
     return '一年前的今天 · $date';
   }
@@ -11511,8 +11514,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get healthInsightStressHighTitle => '检测到压力升高';
 
   @override
-  String healthInsightStressHighReason(int score, String detail) {
-    return '你的压力评分为 $score/100。$detail';
+  String healthInsightStressHighReason(int score) {
+    return '你的压力评分为 $score/100。';
   }
 
   @override
@@ -11545,8 +11548,28 @@ class AppLocalizationsZh extends AppLocalizations {
   String get healthInsightCardioTitle => '心血管代谢指标';
 
   @override
-  String healthInsightCardioReason(String detail) {
-    return '部分心血管代谢指标超出正常范围。$detail';
+  String get healthInsightCardioReason => '部分心血管代谢指标超出正常范围。';
+
+  @override
+  String healthInsightCardioReasonBloodPressure(
+    String systolic,
+    String diastolic,
+  ) {
+    return '你的平均血压（$systolic/$diastolic mmHg）超出正常范围。';
+  }
+
+  @override
+  String healthInsightCardioReasonHba1c(String value) {
+    return '你的 HbA1c（$value）超出正常范围。';
+  }
+
+  @override
+  String healthInsightCardioReasonBoth(
+    String systolic,
+    String diastolic,
+    String hba1c,
+  ) {
+    return '你的平均血压（$systolic/$diastolic mmHg）和 HbA1c（$hba1c）超出正常范围。';
   }
 
   @override
@@ -11655,8 +11678,8 @@ class AppLocalizationsZh extends AppLocalizations {
       '一般健康提醒。实际筛查安排由医疗服务提供者确定。';
 
   @override
-  String healthInsightDimensionScoreReason(int score, String detail) {
-    return '评分：$score/100。$detail';
+  String healthInsightDimensionScoreReason(int score) {
+    return '评分：$score/100。';
   }
 
   @override
@@ -13373,6 +13396,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get mcpRevoked => '已撤销';
+
+  @override
+  String get mcpRevokeWaiting => '已在此手机上结束。一旦能连接到服务器，就会通知服务器。';
 
   @override
   String get mcpRevoke => '撤销';
@@ -15981,10 +16007,10 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get rk1Seen =>
-      '如果其他人可能看到了代码，请立即创建新代码，并更改账户密码。旧代码在至少一周内可能仍然有效，但必须同时能够访问您的账户。如果有人已经复制了您的数据，该副本无法收回。';
+      '可能有人看到了您的旧代码。新代码将取代它：从现在起您同步的内容，旧代码无法打开。至少一周内，旧代码加上您的账户登录仍能打开今天之前同步的内容，因此请保护好您的账户登录。您的其他手机会被退出登录，并停止同步，直到您再次批准它们。别人已经复制的数据无法收回。';
 
   @override
-  String get rk1Confirm => '请再次输入代码，以便我们确认您记录无误。之后才会开始同步。';
+  String get rk1Confirm => '请再次输入代码，以便我们确认您记录无误。';
 
   @override
   String get rk1Invalid => '这看起来不像恢复代码。请检查后重试。';
@@ -16336,6 +16362,18 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get stripKindMeasure => '测量';
+
+  @override
+  String get stripKindPerson => '人物';
+
+  @override
+  String get stripFieldPersonName => '名字';
+
+  @override
+  String get stripFieldPersonCard => '是哪一位？';
+
+  @override
+  String get stripPersonNew => '一位新的人';
 
   @override
   String get stripFieldAmount => '金额';
@@ -16726,10 +16764,25 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get searchReadyTitle => '现成视图';
+
+  @override
+  String get searchReadyWeek => '最近7天';
+
+  @override
+  String get searchReadyMoney => '财务，最近30天';
+
+  @override
+  String get searchReadyHealth => '健康，最近7天';
+
+  @override
   String get searchRecordGone => '此记录已无法显示。';
 
   @override
   String get searchRecordRelated => '相关记录';
+
+  @override
+  String get searchRecordOpenPlace => '在保存位置打开';
 
   @override
   String searchAnswerTotal(String amount) {
@@ -17885,6 +17938,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get imageTextUnavailable => '这台手机暂时无法读取照片中的文字。你可以直接输入文字。';
 
   @override
+  String get imageTextLatinOnly => '这台手机只能读取拉丁字母（A、B、C），其他文字可能会变成错误的字母。';
+
+  @override
+  String get imageTextOtherLetters =>
+      '这台手机只能从照片中读取拉丁字母（A、B、C），无法读取中文。你可以直接输入文字。';
+
+  @override
   String get imageTextFromGallery => '选择照片';
 
   @override
@@ -18809,6 +18869,55 @@ class AppLocalizationsZh extends AppLocalizations {
   String get countryNameTR => '土耳其';
 
   @override
+  String get healthReadTypes => '读取内容';
+
+  @override
+  String get healthTypeSleep => '睡眠';
+
+  @override
+  String get healthTypeWorkout => '锻炼';
+
+  @override
+  String get healthTypeSteps => '步数';
+
+  @override
+  String healthReadPeriod(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '最近 $count 天',
+      one: '最近 $count 天',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthReadSummary(String what, String period) {
+    return '将读取：$what，$period。';
+  }
+
+  @override
+  String get healthReadNothing => '请至少选择一种类型。';
+
+  @override
+  String get healthPausedNote => '已暂停：在你选择立即读取之前不会读取任何内容。';
+
+  @override
+  String get healthReadCancelled => '已取消读取。未保留任何内容。';
+
+  @override
+  String get healthForgetTitle => '忘记此来源？';
+
+  @override
+  String get healthForgetStays => '保留：你已保存的记录。';
+
+  @override
+  String get healthForgetGoes => '移除：连接、其标记、你对类型和时段的选择，以及此页面已读取但未保存的内容。';
+
+  @override
+  String get healthForgetSystem => '你在系统中授予的权限只能在系统设置中撤回。';
+
+  @override
   String chatEntryFrom(String area) {
     return '来自$area';
   }
@@ -18832,6 +18941,238 @@ class AppLocalizationsZh extends AppLocalizations {
   String get chatEntryExampleVehicle => '例如：今天在45,000公里时保养了车';
 
   @override
+  String get rk1WroteDown => '我已记下';
+
+  @override
+  String get rk1Field => '恢复代码';
+
+  @override
+  String get rk1Check => '检查代码';
+
+  @override
+  String get rk1ShowAgain => '再次显示代码';
+
+  @override
+  String get rk1Hidden => 'LifeOS 在后台时，代码会被隐藏。';
+
+  @override
+  String get rk1NotWritten => '新代码未保存。请重试；在保存成功之前，请保留您之前的代码（如有）。';
+
+  @override
+  String get syncKeysRowTitle => '加密同步密钥';
+
+  @override
+  String get syncKeysRowSub => '恢复代码、你的手机、找回方法';
+
+  @override
+  String get syncKeysTitle => '加密同步';
+
+  @override
+  String get syncKeysSignedOut => '这台手机上未为此账户开启加密同步。';
+
+  @override
+  String get syncKeysSignInAgain => '为了你的安全，请重新登录你的账户，然后再试一次。';
+
+  @override
+  String get syncKeysFailed => '操作未成功。请检查网络连接后重试。';
+
+  @override
+  String get syncKeysTryAgain => '重试';
+
+  @override
+  String get syncKeysCancel => '取消';
+
+  @override
+  String get syncKeysCodeNoMatch => '此代码无法打开此账户的同步数据。请检查后重试。';
+
+  @override
+  String get syncKeysSignInNeeded => '在新手机上，你需要先登录此账户，然后输入代码。仅有代码是不够的。';
+
+  @override
+  String get syncKeysSignInApple =>
+      '此账户没有密码：它通过 Apple 登录。在新手机上，你需要先用同一个 Apple 账户登录，然后输入代码。';
+
+  @override
+  String get syncKeysSignInGoogle =>
+      '此账户没有密码：它通过 Google 登录。在新手机上，你需要先用同一个 Google 账户登录，然后输入代码。';
+
+  @override
+  String syncKeysStartedOver(String date) {
+    return '你的加密同步已于 $date 重新开始。在此之前同步的内容，无法在之后设置的手机上打开。';
+  }
+
+  @override
+  String get syncKeysOwed => '你的密钥已更改。请立即创建新的恢复代码，以便你随时都能找回你的数据。';
+
+  @override
+  String get syncKeysNoCode => '你还没有恢复代码。请立即创建一个，以便在新手机上打开你的数据。';
+
+  @override
+  String get syncKeysReady => '这台手机正在进行加密同步。只有你的手机，或你的恢复代码加上你的账户，才能打开你的数据。';
+
+  @override
+  String get syncKeysNewCode => '创建新的恢复代码';
+
+  @override
+  String get syncKeysAddPhone => '添加手机';
+
+  @override
+  String get syncKeysCodeSeen => '可能有人看到了我的代码';
+
+  @override
+  String get syncKeysRemoveOthers => '移除所有其他手机';
+
+  @override
+  String get syncKeysRemoveOthersBody =>
+      '你的所有其他手机都会停止同步，并且无法读取你从现在起添加的内容。它们上面已有的内容会保留。你可能需要重新登录，之后你需要创建新的恢复代码。';
+
+  @override
+  String get syncKeysRemoveOthersYes => '移除';
+
+  @override
+  String get syncKeysOlderStays => '此步骤之前同步的内容，仍可在原本拥有这些内容的手机上打开，也可用你的新恢复代码打开。';
+
+  @override
+  String get syncKeysPairThis => '在我的另一台手机上批准这台手机';
+
+  @override
+  String get syncKeysEnterCode => '输入恢复代码';
+
+  @override
+  String get syncKeysEnterCodeBody => '输入你记下的恢复代码。在这台手机上保存任何内容之前，会先检查它。';
+
+  @override
+  String get syncKeysOpen => '打开我的数据';
+
+  @override
+  String get syncKeysOpened => '你的同步数据又可以在这台手机上打开了。';
+
+  @override
+  String get syncKeysOpenedOlder =>
+      '你的代码打开了部分数据：你的密钥在此代码创建后发生了更改，打开的是那次更改之前同步的内容。其余部分，请在你的另一台手机上批准这台手机。如果没有这样的手机，请返回查看其他方法。';
+
+  @override
+  String get syncKeysTakeBack => '取回我的账户';
+
+  @override
+  String get syncKeysTakeBackBody =>
+      '这台手机保存着重新开始之前的你的密钥。取回后，这些密钥会再次成为你账户的密钥。你的所有其他手机都会停止同步，直到你再次批准它们；重新开始之后设置的手机从那时起同步的内容，在这里无法打开。你可能需要重新登录，之后你需要创建新的恢复代码。';
+
+  @override
+  String get syncKeysTakeBackNo => '这台手机无法取回你的账户。请使用你之前同步过的另一台手机，或你的恢复代码。';
+
+  @override
+  String get syncKeysStartOver => '重新开始';
+
+  @override
+  String get syncKeysStartOverFirst =>
+      '你还有恢复代码，或另一台存有你数据的手机吗？请先试试那个；它也许能打开你的数据，而无需重新开始。';
+
+  @override
+  String get syncKeysStartOverBody =>
+      '如果你重新开始，到目前为止同步的所有内容都会保持锁定：无法在这台手机上打开，任何人都无法替你打开，我们也不能。这台手机上的数据会保留。你的其他手机会停止同步，直到你再次批准它们。';
+
+  @override
+  String get syncKeysStartOverAgree => '我明白，我之前同步的数据无法在这里打开。';
+
+  @override
+  String get syncKeysStartedOverDone => '同步已重新开始。请立即创建新的恢复代码。';
+
+  @override
+  String get syncKeysSetAside => '使用我账户的密钥';
+
+  @override
+  String get syncKeysSetAsideBody =>
+      '这台手机的密钥会被放在一边，而不是删除。然后，请在你的另一台手机上批准这台手机，或输入你的恢复代码。';
+
+  @override
+  String get syncKeysPairWaiting =>
+      '在一台已经同步的手机上，依次打开“设置”、“加密同步密钥”、“添加手机”。请保持此屏幕打开。';
+
+  @override
+  String get syncKeysPairCompare => '你的另一台手机现在显示了一个代码。只有当它与这里的代码相同时，才在那台手机上同意：';
+
+  @override
+  String get syncKeysPaired => '这台手机现在可以打开你的同步数据了。';
+
+  @override
+  String get syncKeysAddWaiting => '正在等待新手机。请保持此屏幕打开。';
+
+  @override
+  String get syncKeysAddNone => '目前没有手机发出请求。请在新手机上登录，然后选择“在我的另一台手机上批准这台手机”。';
+
+  @override
+  String get syncKeysAddWho => '以下手机请求打开你的同步数据。只有当你刚刚在自己手中的手机上亲自发出请求时，才选择其中一台：';
+
+  @override
+  String get syncKeysLookAgain => '重新查看';
+
+  @override
+  String get syncKeysSameCode => '代码相同，添加这台手机';
+
+  @override
+  String get syncKeysNotSame => '代码不同';
+
+  @override
+  String get syncKeysAdded => '新手机已添加。从现在起它会同步。';
+
+  @override
+  String syncKeysCompareBody(String code, String device) {
+    return '“$device”请求打开你的同步数据。只有当你刚刚在自己手中的手机上亲自发出请求，并且它显示相同的代码时，才同意：$code';
+  }
+
+  @override
+  String get syncKeysNotYouPassword => '如果不是你本人，请更改密码，并且不要批准任何你不认识的手机。';
+
+  @override
+  String get syncKeysNotYouApple =>
+      '如果不是你本人，请保护你的 Apple 账户（例如在那里设置新密码），并且不要批准任何你不认识的手机。';
+
+  @override
+  String get syncKeysNotYouGoogle =>
+      '如果不是你本人，请保护你的 Google 账户（例如在那里设置新密码），并且不要批准任何你不认识的手机。';
+
+  @override
+  String get syncKeysNotYouOther => '如果不是你本人，请保护你的登录方式，并且不要批准任何你不认识的手机。';
+
+  @override
+  String get syncKeysStartOverNotNeeded => '这台手机已经可以打开你的同步数据。无需重新开始。';
+
+  @override
+  String get syncKeysStartOverNothing => '目前还没有可以重新开始的加密同步。';
+
+  @override
+  String get syncKeysStartOverRaced => '另一台手机在同一时刻更改了你的密钥。这里没有做任何更改。请返回并重新查看。';
+
+  @override
+  String get syncKeysStartOverOlderBody =>
+      '这台手机仍能打开它在使用期间同步的内容。如果你重新开始，在这台手机停止同步之后你的其他手机同步的内容将保持锁定：无法在这台手机上打开，任何人都无法替你打开，我们也不能。你的其他手机会停止同步，直到你再次批准它们。';
+
+  @override
+  String get syncKeysStartOverOlderAgree => '我明白，我的其他手机之后同步的数据无法在这里打开。';
+
+  @override
+  String get syncKeysPairDiffer => '如果代码不同，请不要在另一台手机上批准任何内容，并在这里从头再来。';
+
+  @override
+  String get syncKeysStartAgain => '从头再来';
+
+  @override
+  String get syncKeysNotSameNext => '请在新手机上点按“从头再来”，然后在这里再次选择它。';
+
+  @override
+  String get syncKeysChanged => '在此期间，你的账户或这台手机发生了变化。请先重新查看，再试一次。';
+
+  @override
+  String get searchClearTooltip => '清除搜索';
+
+  @override
+  String get zReportPhotoRemove => '移除照片';
+
+  @override
+  String get healthReadNoneHere => '这部手机无法提供这些健康类型中的任何一种。';
+
+  @override
   String get startSimpleIntro => '先在聊天中讲讲你的一天。你使用得越多，这里显示的内容就越多。';
 
   @override
@@ -18840,6 +19181,7 @@ class AppLocalizationsZh extends AppLocalizations {
       count,
       locale: localeName,
       other: '还有 $count 个领域，使用后会显示在这里',
+      one: '还有 1 个领域，使用后会显示在这里',
     );
     return '$_temp0';
   }
@@ -18849,6 +19191,112 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get startShowSimple => '使用更简单的开始界面';
+
+  @override
+  String get correctionValueGone => '已不存在的记录';
+
+  @override
+  String get ritualTitleMorning => '你的早晨';
+
+  @override
+  String get ritualTitleEvening => '你的晚上';
+
+  @override
+  String get ritualCardStart => '几个简短的问题，你使用的每个领域一个。';
+
+  @override
+  String get ritualCardContinue => '从上次停下的地方继续。';
+
+  @override
+  String get ritualQuestionSleep => '睡得怎么样？';
+
+  @override
+  String get ritualQuestionIntention => '今天对你来说最重要的是什么？';
+
+  @override
+  String get ritualQuestionMood => '今晚感觉怎么样？';
+
+  @override
+  String get ritualQuestionSpend => '有花钱或付款吗？';
+
+  @override
+  String get ritualQuestionLearn => '有学到或想学的东西吗？';
+
+  @override
+  String get ritualQuestionDone => '今天完成了什么？';
+
+  @override
+  String get ritualQuestionVehicle => '关于你的车辆有什么吗，比如加油或保养？';
+
+  @override
+  String get ritualQuestionOpen => '有什么想记下来的吗？';
+
+  @override
+  String ritualStep(int current, int total) {
+    return '第 $current 题，共 $total 题';
+  }
+
+  @override
+  String get ritualAnswerHint => '你的回答';
+
+  @override
+  String get ritualSend => '发送';
+
+  @override
+  String get ritualSkip => '跳过';
+
+  @override
+  String get ritualNotToday => '今天不了';
+
+  @override
+  String get ritualDoneMorning => '今天早上就到这里。';
+
+  @override
+  String get ritualDoneEvening => '今天晚上就到这里。';
+
+  @override
+  String get ritualNothingTaken => '这里没有要保存的内容。你随时可以在聊天中说。';
+
+  @override
+  String get ritualSettled => '现在没有别的要问了。';
+
+  @override
+  String get ritualSkipped => '好的，下次见。';
+
+  @override
+  String get ritualIsOff => '早晚问题已关闭。';
+
+  @override
+  String get ritualEnded => '这次问答已开启一段时间，不再接收回答。';
+
+  @override
+  String get ritualOtherAccount => '现在登录的是另一个账户，因此这里不会保存任何内容。';
+
+  @override
+  String ritualDayNote(String day) {
+    return '这些回答会记到 $day。';
+  }
+
+  @override
+  String get ritualTurnOff => '关闭';
+
+  @override
+  String get ritualTurnOn => '开启';
+
+  @override
+  String get ritualOffSaid => '早晚问题已关闭。你可以在设置中重新开启。';
+
+  @override
+  String get ritualChoiceNotKept => '无法保存这个选择。请重试。';
+
+  @override
+  String get ritualBackToToday => '返回今天';
+
+  @override
+  String get ritualSettingsTitle => '早晚问题';
+
+  @override
+  String get ritualSettingsSub => '早上和晚上在今天页面上的几个简短问题。随时都可以跳过。';
 
   @override
   String get startShowRiver => '显示一天的河流';
@@ -25095,6 +25543,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get peopleDeleteBody => '卡片及其关联会被移除。你的笔记会保留。';
 
   @override
+  String get relatedRecordsTitle => '相关记录';
+
+  @override
   String onThisDayTitle(String date) {
     return '一年前的今天 · $date';
   }
@@ -30361,8 +30812,8 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get healthInsightStressHighTitle => '检测到压力升高';
 
   @override
-  String healthInsightStressHighReason(int score, String detail) {
-    return '你的压力评分为 $score/100。$detail';
+  String healthInsightStressHighReason(int score) {
+    return '你的压力评分为 $score/100。';
   }
 
   @override
@@ -30395,8 +30846,28 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get healthInsightCardioTitle => '心血管代谢指标';
 
   @override
-  String healthInsightCardioReason(String detail) {
-    return '部分心血管代谢指标超出正常范围。$detail';
+  String get healthInsightCardioReason => '部分心血管代谢指标超出正常范围。';
+
+  @override
+  String healthInsightCardioReasonBloodPressure(
+    String systolic,
+    String diastolic,
+  ) {
+    return '你的平均血压（$systolic/$diastolic mmHg）超出正常范围。';
+  }
+
+  @override
+  String healthInsightCardioReasonHba1c(String value) {
+    return '你的 HbA1c（$value）超出正常范围。';
+  }
+
+  @override
+  String healthInsightCardioReasonBoth(
+    String systolic,
+    String diastolic,
+    String hba1c,
+  ) {
+    return '你的平均血压（$systolic/$diastolic mmHg）和 HbA1c（$hba1c）超出正常范围。';
   }
 
   @override
@@ -30505,8 +30976,8 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
       '一般健康提醒。实际筛查安排由医疗服务提供者确定。';
 
   @override
-  String healthInsightDimensionScoreReason(int score, String detail) {
-    return '评分：$score/100。$detail';
+  String healthInsightDimensionScoreReason(int score) {
+    return '评分：$score/100。';
   }
 
   @override
@@ -32223,6 +32694,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get mcpRevoked => '已撤销';
+
+  @override
+  String get mcpRevokeWaiting => '已在此手机上结束。一旦能连接到服务器，就会通知服务器。';
 
   @override
   String get mcpRevoke => '撤销';
@@ -34831,10 +35305,10 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get rk1Seen =>
-      '如果其他人可能看到了代码，请立即创建新代码，并更改账户密码。旧代码在至少一周内可能仍然有效，但必须同时能够访问您的账户。如果有人已经复制了您的数据，该副本无法收回。';
+      '可能有人看到了您的旧代码。新代码将取代它：从现在起您同步的内容，旧代码无法打开。至少一周内，旧代码加上您的账户登录仍能打开今天之前同步的内容，因此请保护好您的账户登录。您的其他手机会被退出登录，并停止同步，直到您再次批准它们。别人已经复制的数据无法收回。';
 
   @override
-  String get rk1Confirm => '请再次输入代码，以便我们确认您记录无误。之后才会开始同步。';
+  String get rk1Confirm => '请再次输入代码，以便我们确认您记录无误。';
 
   @override
   String get rk1Invalid => '这看起来不像恢复代码。请检查后重试。';
@@ -35186,6 +35660,18 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get stripKindMeasure => '测量';
+
+  @override
+  String get stripKindPerson => '人物';
+
+  @override
+  String get stripFieldPersonName => '名字';
+
+  @override
+  String get stripFieldPersonCard => '是哪一位？';
+
+  @override
+  String get stripPersonNew => '一位新的人';
 
   @override
   String get stripFieldAmount => '金额';
@@ -35576,10 +36062,25 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   }
 
   @override
+  String get searchReadyTitle => '现成视图';
+
+  @override
+  String get searchReadyWeek => '最近7天';
+
+  @override
+  String get searchReadyMoney => '财务，最近30天';
+
+  @override
+  String get searchReadyHealth => '健康，最近7天';
+
+  @override
   String get searchRecordGone => '此记录已无法显示。';
 
   @override
   String get searchRecordRelated => '相关记录';
+
+  @override
+  String get searchRecordOpenPlace => '在保存位置打开';
 
   @override
   String searchAnswerTotal(String amount) {
@@ -36735,6 +37236,13 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get imageTextUnavailable => '这台手机暂时无法读取照片中的文字。你可以直接输入文字。';
 
   @override
+  String get imageTextLatinOnly => '这台手机只能读取拉丁字母（A、B、C），其他文字可能会变成错误的字母。';
+
+  @override
+  String get imageTextOtherLetters =>
+      '这台手机只能从照片中读取拉丁字母（A、B、C），无法读取中文。你可以直接输入文字。';
+
+  @override
   String get imageTextFromGallery => '选择照片';
 
   @override
@@ -37659,6 +38167,55 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get countryNameTR => '土耳其';
 
   @override
+  String get healthReadTypes => '读取内容';
+
+  @override
+  String get healthTypeSleep => '睡眠';
+
+  @override
+  String get healthTypeWorkout => '锻炼';
+
+  @override
+  String get healthTypeSteps => '步数';
+
+  @override
+  String healthReadPeriod(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '最近 $count 天',
+      one: '最近 $count 天',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthReadSummary(String what, String period) {
+    return '将读取：$what，$period。';
+  }
+
+  @override
+  String get healthReadNothing => '请至少选择一种类型。';
+
+  @override
+  String get healthPausedNote => '已暂停：在你选择立即读取之前不会读取任何内容。';
+
+  @override
+  String get healthReadCancelled => '已取消读取。未保留任何内容。';
+
+  @override
+  String get healthForgetTitle => '忘记此来源？';
+
+  @override
+  String get healthForgetStays => '保留：你已保存的记录。';
+
+  @override
+  String get healthForgetGoes => '移除：连接、其标记、你对类型和时段的选择，以及此页面已读取但未保存的内容。';
+
+  @override
+  String get healthForgetSystem => '你在系统中授予的权限只能在系统设置中撤回。';
+
+  @override
   String chatEntryFrom(String area) {
     return '来自$area';
   }
@@ -37682,6 +38239,238 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get chatEntryExampleVehicle => '例如：今天在45,000公里时保养了车';
 
   @override
+  String get rk1WroteDown => '我已记下';
+
+  @override
+  String get rk1Field => '恢复代码';
+
+  @override
+  String get rk1Check => '检查代码';
+
+  @override
+  String get rk1ShowAgain => '再次显示代码';
+
+  @override
+  String get rk1Hidden => 'LifeOS 在后台时，代码会被隐藏。';
+
+  @override
+  String get rk1NotWritten => '新代码未保存。请重试；在保存成功之前，请保留您之前的代码（如有）。';
+
+  @override
+  String get syncKeysRowTitle => '加密同步密钥';
+
+  @override
+  String get syncKeysRowSub => '恢复代码、你的手机、找回方法';
+
+  @override
+  String get syncKeysTitle => '加密同步';
+
+  @override
+  String get syncKeysSignedOut => '这台手机上未为此账户开启加密同步。';
+
+  @override
+  String get syncKeysSignInAgain => '为了你的安全，请重新登录你的账户，然后再试一次。';
+
+  @override
+  String get syncKeysFailed => '操作未成功。请检查网络连接后重试。';
+
+  @override
+  String get syncKeysTryAgain => '重试';
+
+  @override
+  String get syncKeysCancel => '取消';
+
+  @override
+  String get syncKeysCodeNoMatch => '此代码无法打开此账户的同步数据。请检查后重试。';
+
+  @override
+  String get syncKeysSignInNeeded => '在新手机上，你需要先登录此账户，然后输入代码。仅有代码是不够的。';
+
+  @override
+  String get syncKeysSignInApple =>
+      '此账户没有密码：它通过 Apple 登录。在新手机上，你需要先用同一个 Apple 账户登录，然后输入代码。';
+
+  @override
+  String get syncKeysSignInGoogle =>
+      '此账户没有密码：它通过 Google 登录。在新手机上，你需要先用同一个 Google 账户登录，然后输入代码。';
+
+  @override
+  String syncKeysStartedOver(String date) {
+    return '你的加密同步已于 $date 重新开始。在此之前同步的内容，无法在之后设置的手机上打开。';
+  }
+
+  @override
+  String get syncKeysOwed => '你的密钥已更改。请立即创建新的恢复代码，以便你随时都能找回你的数据。';
+
+  @override
+  String get syncKeysNoCode => '你还没有恢复代码。请立即创建一个，以便在新手机上打开你的数据。';
+
+  @override
+  String get syncKeysReady => '这台手机正在进行加密同步。只有你的手机，或你的恢复代码加上你的账户，才能打开你的数据。';
+
+  @override
+  String get syncKeysNewCode => '创建新的恢复代码';
+
+  @override
+  String get syncKeysAddPhone => '添加手机';
+
+  @override
+  String get syncKeysCodeSeen => '可能有人看到了我的代码';
+
+  @override
+  String get syncKeysRemoveOthers => '移除所有其他手机';
+
+  @override
+  String get syncKeysRemoveOthersBody =>
+      '你的所有其他手机都会停止同步，并且无法读取你从现在起添加的内容。它们上面已有的内容会保留。你可能需要重新登录，之后你需要创建新的恢复代码。';
+
+  @override
+  String get syncKeysRemoveOthersYes => '移除';
+
+  @override
+  String get syncKeysOlderStays => '此步骤之前同步的内容，仍可在原本拥有这些内容的手机上打开，也可用你的新恢复代码打开。';
+
+  @override
+  String get syncKeysPairThis => '在我的另一台手机上批准这台手机';
+
+  @override
+  String get syncKeysEnterCode => '输入恢复代码';
+
+  @override
+  String get syncKeysEnterCodeBody => '输入你记下的恢复代码。在这台手机上保存任何内容之前，会先检查它。';
+
+  @override
+  String get syncKeysOpen => '打开我的数据';
+
+  @override
+  String get syncKeysOpened => '你的同步数据又可以在这台手机上打开了。';
+
+  @override
+  String get syncKeysOpenedOlder =>
+      '你的代码打开了部分数据：你的密钥在此代码创建后发生了更改，打开的是那次更改之前同步的内容。其余部分，请在你的另一台手机上批准这台手机。如果没有这样的手机，请返回查看其他方法。';
+
+  @override
+  String get syncKeysTakeBack => '取回我的账户';
+
+  @override
+  String get syncKeysTakeBackBody =>
+      '这台手机保存着重新开始之前的你的密钥。取回后，这些密钥会再次成为你账户的密钥。你的所有其他手机都会停止同步，直到你再次批准它们；重新开始之后设置的手机从那时起同步的内容，在这里无法打开。你可能需要重新登录，之后你需要创建新的恢复代码。';
+
+  @override
+  String get syncKeysTakeBackNo => '这台手机无法取回你的账户。请使用你之前同步过的另一台手机，或你的恢复代码。';
+
+  @override
+  String get syncKeysStartOver => '重新开始';
+
+  @override
+  String get syncKeysStartOverFirst =>
+      '你还有恢复代码，或另一台存有你数据的手机吗？请先试试那个；它也许能打开你的数据，而无需重新开始。';
+
+  @override
+  String get syncKeysStartOverBody =>
+      '如果你重新开始，到目前为止同步的所有内容都会保持锁定：无法在这台手机上打开，任何人都无法替你打开，我们也不能。这台手机上的数据会保留。你的其他手机会停止同步，直到你再次批准它们。';
+
+  @override
+  String get syncKeysStartOverAgree => '我明白，我之前同步的数据无法在这里打开。';
+
+  @override
+  String get syncKeysStartedOverDone => '同步已重新开始。请立即创建新的恢复代码。';
+
+  @override
+  String get syncKeysSetAside => '使用我账户的密钥';
+
+  @override
+  String get syncKeysSetAsideBody =>
+      '这台手机的密钥会被放在一边，而不是删除。然后，请在你的另一台手机上批准这台手机，或输入你的恢复代码。';
+
+  @override
+  String get syncKeysPairWaiting =>
+      '在一台已经同步的手机上，依次打开“设置”、“加密同步密钥”、“添加手机”。请保持此屏幕打开。';
+
+  @override
+  String get syncKeysPairCompare => '你的另一台手机现在显示了一个代码。只有当它与这里的代码相同时，才在那台手机上同意：';
+
+  @override
+  String get syncKeysPaired => '这台手机现在可以打开你的同步数据了。';
+
+  @override
+  String get syncKeysAddWaiting => '正在等待新手机。请保持此屏幕打开。';
+
+  @override
+  String get syncKeysAddNone => '目前没有手机发出请求。请在新手机上登录，然后选择“在我的另一台手机上批准这台手机”。';
+
+  @override
+  String get syncKeysAddWho => '以下手机请求打开你的同步数据。只有当你刚刚在自己手中的手机上亲自发出请求时，才选择其中一台：';
+
+  @override
+  String get syncKeysLookAgain => '重新查看';
+
+  @override
+  String get syncKeysSameCode => '代码相同，添加这台手机';
+
+  @override
+  String get syncKeysNotSame => '代码不同';
+
+  @override
+  String get syncKeysAdded => '新手机已添加。从现在起它会同步。';
+
+  @override
+  String syncKeysCompareBody(String code, String device) {
+    return '“$device”请求打开你的同步数据。只有当你刚刚在自己手中的手机上亲自发出请求，并且它显示相同的代码时，才同意：$code';
+  }
+
+  @override
+  String get syncKeysNotYouPassword => '如果不是你本人，请更改密码，并且不要批准任何你不认识的手机。';
+
+  @override
+  String get syncKeysNotYouApple =>
+      '如果不是你本人，请保护你的 Apple 账户（例如在那里设置新密码），并且不要批准任何你不认识的手机。';
+
+  @override
+  String get syncKeysNotYouGoogle =>
+      '如果不是你本人，请保护你的 Google 账户（例如在那里设置新密码），并且不要批准任何你不认识的手机。';
+
+  @override
+  String get syncKeysNotYouOther => '如果不是你本人，请保护你的登录方式，并且不要批准任何你不认识的手机。';
+
+  @override
+  String get syncKeysStartOverNotNeeded => '这台手机已经可以打开你的同步数据。无需重新开始。';
+
+  @override
+  String get syncKeysStartOverNothing => '目前还没有可以重新开始的加密同步。';
+
+  @override
+  String get syncKeysStartOverRaced => '另一台手机在同一时刻更改了你的密钥。这里没有做任何更改。请返回并重新查看。';
+
+  @override
+  String get syncKeysStartOverOlderBody =>
+      '这台手机仍能打开它在使用期间同步的内容。如果你重新开始，在这台手机停止同步之后你的其他手机同步的内容将保持锁定：无法在这台手机上打开，任何人都无法替你打开，我们也不能。你的其他手机会停止同步，直到你再次批准它们。';
+
+  @override
+  String get syncKeysStartOverOlderAgree => '我明白，我的其他手机之后同步的数据无法在这里打开。';
+
+  @override
+  String get syncKeysPairDiffer => '如果代码不同，请不要在另一台手机上批准任何内容，并在这里从头再来。';
+
+  @override
+  String get syncKeysStartAgain => '从头再来';
+
+  @override
+  String get syncKeysNotSameNext => '请在新手机上点按“从头再来”，然后在这里再次选择它。';
+
+  @override
+  String get syncKeysChanged => '在此期间，你的账户或这台手机发生了变化。请先重新查看，再试一次。';
+
+  @override
+  String get searchClearTooltip => '清除搜索';
+
+  @override
+  String get zReportPhotoRemove => '移除照片';
+
+  @override
+  String get healthReadNoneHere => '这部手机无法提供这些健康类型中的任何一种。';
+
+  @override
   String get startSimpleIntro => '先在聊天中讲讲你的一天。你使用得越多，这里显示的内容就越多。';
 
   @override
@@ -37690,6 +38479,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
       count,
       locale: localeName,
       other: '还有 $count 个领域，使用后会显示在这里',
+      one: '还有 1 个领域，使用后会显示在这里',
     );
     return '$_temp0';
   }
@@ -37699,6 +38489,112 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get startShowSimple => '使用更简单的开始界面';
+
+  @override
+  String get correctionValueGone => '已不存在的记录';
+
+  @override
+  String get ritualTitleMorning => '你的早晨';
+
+  @override
+  String get ritualTitleEvening => '你的晚上';
+
+  @override
+  String get ritualCardStart => '几个简短的问题，你使用的每个领域一个。';
+
+  @override
+  String get ritualCardContinue => '从上次停下的地方继续。';
+
+  @override
+  String get ritualQuestionSleep => '睡得怎么样？';
+
+  @override
+  String get ritualQuestionIntention => '今天对你来说最重要的是什么？';
+
+  @override
+  String get ritualQuestionMood => '今晚感觉怎么样？';
+
+  @override
+  String get ritualQuestionSpend => '有花钱或付款吗？';
+
+  @override
+  String get ritualQuestionLearn => '有学到或想学的东西吗？';
+
+  @override
+  String get ritualQuestionDone => '今天完成了什么？';
+
+  @override
+  String get ritualQuestionVehicle => '关于你的车辆有什么吗，比如加油或保养？';
+
+  @override
+  String get ritualQuestionOpen => '有什么想记下来的吗？';
+
+  @override
+  String ritualStep(int current, int total) {
+    return '第 $current 题，共 $total 题';
+  }
+
+  @override
+  String get ritualAnswerHint => '你的回答';
+
+  @override
+  String get ritualSend => '发送';
+
+  @override
+  String get ritualSkip => '跳过';
+
+  @override
+  String get ritualNotToday => '今天不了';
+
+  @override
+  String get ritualDoneMorning => '今天早上就到这里。';
+
+  @override
+  String get ritualDoneEvening => '今天晚上就到这里。';
+
+  @override
+  String get ritualNothingTaken => '这里没有要保存的内容。你随时可以在聊天中说。';
+
+  @override
+  String get ritualSettled => '现在没有别的要问了。';
+
+  @override
+  String get ritualSkipped => '好的，下次见。';
+
+  @override
+  String get ritualIsOff => '早晚问题已关闭。';
+
+  @override
+  String get ritualEnded => '这次问答已开启一段时间，不再接收回答。';
+
+  @override
+  String get ritualOtherAccount => '现在登录的是另一个账户，因此这里不会保存任何内容。';
+
+  @override
+  String ritualDayNote(String day) {
+    return '这些回答会记到 $day。';
+  }
+
+  @override
+  String get ritualTurnOff => '关闭';
+
+  @override
+  String get ritualTurnOn => '开启';
+
+  @override
+  String get ritualOffSaid => '早晚问题已关闭。你可以在设置中重新开启。';
+
+  @override
+  String get ritualChoiceNotKept => '无法保存这个选择。请重试。';
+
+  @override
+  String get ritualBackToToday => '返回今天';
+
+  @override
+  String get ritualSettingsTitle => '早晚问题';
+
+  @override
+  String get ritualSettingsSub => '早上和晚上在今天页面上的几个简短问题。随时都可以跳过。';
 
   @override
   String get startShowRiver => '显示一天的河流';

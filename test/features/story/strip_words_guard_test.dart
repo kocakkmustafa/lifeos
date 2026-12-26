@@ -79,6 +79,7 @@ const _sources = {
   'life_plan_progress': ['life_plan_kind.dart'],
   'habit_check': ['habit_check_kind.dart'],
   'journal_entry': ['journal_entry_kind.dart'],
+  'person': ['person_kind.dart'],
 };
 
 /// Option lists the kinds name by an identifier (resolved to the real list).

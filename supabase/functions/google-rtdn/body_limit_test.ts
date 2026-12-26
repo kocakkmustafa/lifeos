@@ -58,7 +58,7 @@ Deno.test("oversize chunked body without Content-Length → 413", async () => {
     new Request("http://localhost/google-rtdn", {
       method: "POST",
       body: stream,
-      // deno-lint-ignore no-explicit-any
+      // deno-lint-ignore no-explicit-any -- `duplex` is missing in the RequestInit type
       duplex: "half",
     } as any),
   );

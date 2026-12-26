@@ -1,8 +1,9 @@
 // L2-079 — the portfolio kind is bound by the real start of the write gate:
 // a holding told in chat is one row of the assets table (the portfolio
 // screen lists it) with the person's own numbers in the profile currency; a
-// retry no second, undo takes it away, another owner is refused; without a
-// profile currency nothing is written. Invented values only.
+// retry no second, undo takes it away, another owner is refused; another
+// currency than the profile's (USD without one) is never written. Invented
+// values only.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/app/di/write_gate_runtime.dart';
 import 'package:lifeos/application/story/kinds/portfolio_kind.dart';
@@ -73,24 +74,19 @@ void main() {
     expect(await FinancePlanningRepository(h.db).getAssets(), isEmpty);
   });
 
-  test(
-    'without a profile currency, or in another one, nothing is written',
-    () async {
-      final none = await h
-          .commit(kinds)
-          .choose(await told(), ownerRefNow: a, now: h.now);
-      expect(none.state, isNot(StripItemState.saved));
-      await profile(a, 'EUR');
-      final other = await h
-          .commit(kinds)
-          .choose(await told(), ownerRefNow: a, now: h.now);
-      expect(other.state, isNot(StripItemState.saved));
-      expect(await h.db.select(h.db.assets).get(), isEmpty);
-    },
-  );
+  test('without a profile the values are USD; in another currency nothing is '
+      'written', () async {
+    expect(await FinancePortfolioPorts.current!.currency(a), 'USD');
+    await profile(a, 'EUR');
+    final other = await h
+        .commit(kinds)
+        .choose(await told(), ownerRefNow: a, now: h.now);
+    expect(other.state, isNot(StripItemState.saved));
+    expect(await h.db.select(h.db.assets).get(), isEmpty);
+  });
 
   test('another owner than the signed-in one is refused', () async {
-    await profile(a, 'USD');
+    await profile(a, 'EUR');
     final r = await h
         .commit(kinds)
         .choose(await told(), ownerRefNow: 'acct:user-b', now: h.now);
@@ -104,7 +100,7 @@ void main() {
     ScopeService.setCurrentUserId('user-b');
     expect(
       await DriftFinancePortfolioPort(h.db).currency('acct:user-b'),
-      isNull,
+      'USD',
     );
   });
 }

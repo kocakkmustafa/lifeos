@@ -74,6 +74,16 @@ class FakePairingServer implements SyncPairingServer {
     );
   }
 
+  @override
+  Future<List<PairingSessionRow>> openRequests(String userId) async => [
+    for (final row in rows.values)
+      if (row['user_id'] == caller &&
+          row['user_id'] == userId &&
+          row['answered_at'] == null &&
+          row['consumed_at'] == null)
+        PairingSessionRow.fromRow(onRead == null ? row : onRead!(Map.of(row))),
+  ];
+
   Map<String, Object?>? _live(String id) {
     final row = rows[id];
     if (row == null || row['user_id'] != caller) return null;

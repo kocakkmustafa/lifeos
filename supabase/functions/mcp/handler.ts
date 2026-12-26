@@ -16,6 +16,10 @@ export type Dependencies = {
    * client finds the discovery data (RFC 9728). */
   resource?: string;
   resolve(tokenId: string): Promise<Resolved | null>;
+  /** L2-169: asked again right before an answer leaves; the areas the access
+   * has at that moment, null once it is closed (revoked, time over, consent
+   * withdrawn, client disabled). A failure refuses the answer. */
+  recheck(tokenId: string): Promise<string[] | null>;
   log(
     tokenId: string,
     tool: string,
@@ -257,6 +261,15 @@ export async function readLimitedBody(
 
 const WINDOW_MS = 60_000;
 
+/** L2-169: lets the platform finish [work] after the answer has gone out;
+ * elsewhere it runs on by itself. [work] never fails (safeLog). */
+function afterAnswer(work: Promise<void>): void {
+  const runtime = (globalThis as {
+    EdgeRuntime?: { waitUntil?: (p: Promise<unknown>) => void };
+  }).EdgeRuntime;
+  runtime?.waitUntil?.(work);
+}
+
 export function createMcpHandler(
   deps: Dependencies,
   now: () => number = Date.now,
@@ -391,7 +404,23 @@ export function createMcpHandler(
           await safeLog(token.tokenId, loggedTool(name), null, 0, "error");
           return rpcError(id, -32603, "snapshot unavailable");
         }
-        const out = runTool(name, args, snap, resolved.categories);
+        // L2-169: the access may have been taken back or narrowed while this
+        // call was on its way. Asked once more here, the answer is built only
+        // from the areas it still has; a closed access gets the same refusal
+        // as an unknown token, and nothing of the copy leaves.
+        let still: string[] | null;
+        try {
+          still = await deps.recheck(token.tokenId);
+        } catch {
+          await safeLog(token.tokenId, loggedTool(name), null, 0, "error");
+          return json({ error: "unavailable" }, 503);
+        }
+        if (still === null) {
+          await safeLog(token.tokenId, loggedTool(name), null, 0, "denied");
+          return unauthorized();
+        }
+        const scope = resolved.categories.filter((c) => still.includes(c));
+        const out = runTool(name, args, snap, scope);
         if (!out) {
           await safeLog(token.tokenId, loggedTool(name), null, 0, "denied");
           return json(
@@ -407,7 +436,11 @@ export function createMcpHandler(
             { "WWW-Authenticate": 'Bearer error="insufficient_scope"' },
           );
         }
-        await safeLog(token.tokenId, name, out.category, out.count, "ok");
+        // Nothing waits between the last check and the answer: the log line
+        // is finished after it has gone out.
+        afterAnswer(
+          safeLog(token.tokenId, name, out.category, out.count, "ok"),
+        );
         return json({
           jsonrpc: "2.0",
           id,

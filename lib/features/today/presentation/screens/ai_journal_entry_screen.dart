@@ -9,6 +9,8 @@ import 'package:lifeos/features/image_text/presentation/image_text_screen.dart';
 import 'package:lifeos/core/error/app_failure_from.dart';
 import 'package:lifeos/core/error/app_failure_message.dart';
 import 'package:lifeos/core/services/ai_gateway.dart';
+import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/shared/widgets/ai_text_sharing.dart';
 import 'package:lifeos/shared/widgets/consent_required_card.dart';
 import 'package:flutter/material.dart';
@@ -17,10 +19,13 @@ import 'package:uuid/uuid.dart';
 import 'package:lifeos/features/today/domain/models/ai_entry_models.dart';
 import 'package:lifeos/features/today/domain/ai_parse_service.dart';
 import 'package:lifeos/features/today/domain/ai_providers.dart';
+import 'package:lifeos/features/today/domain/quick_capture_providers.dart'
+    show currentCaptureOwnerRef;
 import 'package:lifeos/app/di/today_providers.dart';
 import 'package:lifeos/features/education/education_invalidate.dart';
 import 'package:lifeos/features/paywall/paywall_screen.dart';
 import 'package:lifeos/features/today/presentation/widgets/ai_confirmation_sheet.dart';
+import 'package:lifeos/features/brain/presentation/related_records_line.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
@@ -42,8 +47,30 @@ class _AiJournalEntryScreenState extends ConsumerState<AiJournalEntryScreen> {
   bool _submitting = false;
   String? _statusMessage;
 
+  /// Whose photo text stands in the field; null when none does.
+  String? _photoTextOwner;
+
+  @override
+  void initState() {
+    super.initState();
+    ScopeService.changes.addListener(_ownerMayHaveChanged);
+    BackupLifecycle.changes.addListener(_ownerMayHaveChanged);
+  }
+
+  /// L2-094: the text of one account's photo is not shown to the next one,
+  /// nor after a wipe.
+  void _ownerMayHaveChanged() {
+    final owner = _photoTextOwner;
+    if (owner == null) return;
+    if (owner == currentCaptureOwnerRef() && !BackupLifecycle.isWiping) return;
+    _photoTextOwner = null;
+    _controller.clear();
+  }
+
   @override
   void dispose() {
+    ScopeService.changes.removeListener(_ownerMayHaveChanged);
+    BackupLifecycle.changes.removeListener(_ownerMayHaveChanged);
     _controller.dispose();
     super.dispose();
   }
@@ -240,6 +267,7 @@ class _AiJournalEntryScreenState extends ConsumerState<AiJournalEntryScreen> {
   Future<void> _readPhoto() async {
     final text = await openImageTextScreen(context);
     if (!mounted || text == null || text.isEmpty) return;
+    _photoTextOwner = currentCaptureOwnerRef();
     final now = _controller.text.trimRight();
     _controller.text = now.isEmpty ? text : '$now\n$text';
   }
@@ -289,30 +317,51 @@ class _AiJournalEntryScreenState extends ConsumerState<AiJournalEntryScreen> {
 
               // Text input
               Expanded(
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: LifePalette.of(context).bgInset,
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: LifePalette.of(context).line),
-                  ),
-                  child: TextField(
-                    controller: _controller,
-                    maxLines: null,
-                    expands: true,
-                    textAlignVertical: TextAlignVertical.top,
-                    style: TextStyle(
-                      color: LifePalette.of(context).inkPrimary,
-                      fontSize: 16,
-                    ),
-                    decoration: InputDecoration(
-                      hintText: l10n.aiJournalHint,
-                      hintStyle: TextStyle(
-                        color: LifePalette.of(context).inkTertiary,
+                child: LayoutBuilder(
+                  builder: (context, box) => Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Expanded(
+                        child: Container(
+                          decoration: BoxDecoration(
+                            color: LifePalette.of(context).bgInset,
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(
+                              color: LifePalette.of(context).line,
+                            ),
+                          ),
+                          child: TextField(
+                            controller: _controller,
+                            maxLines: null,
+                            expands: true,
+                            textAlignVertical: TextAlignVertical.top,
+                            style: TextStyle(
+                              color: LifePalette.of(context).inkPrimary,
+                              fontSize: 16,
+                            ),
+                            decoration: InputDecoration(
+                              hintText: l10n.aiJournalHint,
+                              hintStyle: TextStyle(
+                                color: LifePalette.of(context).inkTertiary,
+                              ),
+                              border: InputBorder.none,
+                              contentPadding: const EdgeInsets.all(16),
+                            ),
+                            enabled: !_isProcessing,
+                          ),
+                        ),
                       ),
-                      border: InputBorder.none,
-                      contentPadding: const EdgeInsets.all(16),
-                    ),
-                    enabled: !_isProcessing,
+                      // L2-097: the person's own past records that share words; only
+                      // in the room the field leaves (keyboard up on a small phone).
+                      ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxHeight: (box.maxHeight - 96).clamp(0.0, 96.0),
+                        ),
+                        child: SingleChildScrollView(
+                          child: RelatedRecordsLine(draft: _controller),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),

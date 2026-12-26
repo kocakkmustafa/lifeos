@@ -21,6 +21,7 @@ import 'package:hive_ce/hive.dart';
 // sentry is pinned transitively by sentry_flutter in pubspec.lock.
 // ignore: depend_on_referenced_packages
 import 'package:sentry/src/noop_hub.dart';
+// Same pinned package as the line above.
 // ignore: depend_on_referenced_packages
 import 'package:sentry/src/telemetry/span/transaction/sentry_tracer.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
@@ -581,6 +582,7 @@ void main() {
         // The gate keeps these SDK-internal fields of a stack; the fixture sets them.
         // ignore: invalid_use_of_internal_member
         baseAddr: '0x40',
+        // Same SDK-internal field set as the line above.
         // ignore: invalid_use_of_internal_member
         buildId: 'build-id',
       );

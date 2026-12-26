@@ -314,7 +314,7 @@ class _RecordCard extends StatelessWidget {
     final locale = Localizations.localeOf(context).toString();
     final values = [
       for (final f in record.proposal?.fields ?? const <SourcedField>[])
-        ?historyValueText(f, s: s, locale: locale),
+        ?historyValueText(f, s: s, locale: locale, kindId: record.kindId),
     ];
     return LifeCard(
       key: Key('story_history_${record.recordId}'),

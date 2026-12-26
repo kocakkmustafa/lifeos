@@ -509,6 +509,47 @@ void main() {
       expect(await valueFor(null), 8);
     });
 
+    test("L2-100: a water day joins the account's day of stories, also when "
+        'the move was cut', () async {
+      const water = 'water:2026-12-01';
+      for (final cut in [false, true]) {
+        ScopeService.setCurrentUserId(null);
+        Future<void> put(num value, [Map<String, num>? story]) => container
+            .read(brainStoreProvider)
+            .session
+            .repository
+            .upsertCell(
+              _cell(
+                water,
+                kind: 'water',
+                data: {'value': value, 'story': ?story},
+              ),
+            );
+        await put(250);
+        ScopeService.setCurrentUserId('a');
+        await put(300, {'s-2': 300});
+        expect((await move().offer())!.cells, 1);
+        if (cut) {
+          box
+            ..steps = 0
+            ..dieAt = 1;
+          expect(await move().accept('a'), GuestMemoryMoveResult.unfinished);
+          await restart();
+          ScopeService.setCurrentUserId('b');
+          await move().resume();
+        } else {
+          expect(await move().accept('a'), GuestMemoryMoveResult.moved);
+        }
+        expect(await cellsOf(null), isEmpty);
+        ScopeService.setCurrentUserId('a');
+        final repo = container.read(brainStoreProvider).session.repository;
+        final cell = (await repo.cellById(water))!;
+        expect(cell.data['value'], 550);
+        expect(cell.data['story'], {'s-2': 300});
+        await repo.removeCell(water);
+      }
+    });
+
     test('moves when nobody touched it, or it was saved unchanged', () async {
       await cutAfterYes();
       await write({'note': old['note'], 'value': 6.0});

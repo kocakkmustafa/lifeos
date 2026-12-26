@@ -27,6 +27,8 @@ const Map<String, List<String>> kLegacyPartKeys = {
     'syncQuotaBlockedAtEpochMs',
     'encryptedSyncEnabled',
     'encryptedPullAfter',
+    'syncSendQueue',
+    'syncRunAtEpochMs',
     'trackerErasurePending',
     'lastBackupPath',
     'lastBackupAtEpochMs',
@@ -80,6 +82,8 @@ const Map<String, List<String>> kLegacyPartKeys = {
     'correction_rules',
     // L2-190: kişinin dış anlam hizmetine ayrı izni.
     'meaning_consent',
+    // L2-102: kişinin sabah ve akşam ritüeli günleri ve kapatma seçimi.
+    'ritual_days',
   ],
   'app_meta#device_marks': [
     'schemaVersion',

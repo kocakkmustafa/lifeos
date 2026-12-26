@@ -223,6 +223,7 @@ void main() {
         break;
       }
       expect(cuts, greaterThan(0));
+      // The number is for whoever runs the test, not checked.
       // ignore: avoid_print
       print('from $v: $cuts cut points');
     });

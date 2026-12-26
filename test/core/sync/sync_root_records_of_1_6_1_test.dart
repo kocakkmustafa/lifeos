@@ -147,7 +147,7 @@ void main() {
         }
         if (table == kEncryptedSyncTable &&
             (request.url.queryParameters['id'] ?? '').startsWith('eq.')) {
-          return reply(request, null);
+          return reply(request, const <Object>[]);
         }
         return reply(request, []);
       }),

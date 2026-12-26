@@ -17,6 +17,7 @@ import 'package:lifeos/data/repositories/hive_data_executor.dart';
 import 'package:lifeos/data/repositories/tracker_entry_gate_writer.dart';
 import 'package:lifeos/data/repositories/tracker_hive_executor.dart';
 import 'package:lifeos/data/repositories/write/body_record_writes.dart';
+import 'package:lifeos/data/repositories/write/person_card_writes.dart';
 import 'package:lifeos/data/repositories/write/brain_rows.dart';
 import 'package:lifeos/data/repositories/write/health_entry_writes.dart';
 import 'package:lifeos/data/repositories/write_gate_startup.dart';
@@ -276,12 +277,15 @@ void main() {
   });
 
   test('forDatabase bileşimi: veri yürütücüsü zinciri, izci hedefi '
-      'TrackerHiveExecutor\'da (LIFE-099c2b4, L2-044, L2-077)', () async {
+      'TrackerHiveExecutor\'da (LIFE-099c2b4, L2-044, L2-077, L2-083)', () async {
     final rt = WriteGateRuntime.forDatabase(db);
     final dataEx = (rt.executor as DriftJournalExecutor).data;
-    // The whole chain, link by link: body, health day entries, brain, tracker.
-    expect(dataEx, isA<BodyRecordHiveExecutor>());
-    final health = (dataEx as BodyRecordHiveExecutor).others;
+    // The whole chain, link by link: person cards, body, health day entries,
+    // brain, tracker.
+    expect(dataEx, isA<PersonCardHiveExecutor>());
+    final body = (dataEx as PersonCardHiveExecutor).others;
+    expect(body, isA<BodyRecordHiveExecutor>());
+    final health = (body as BodyRecordHiveExecutor).others;
     expect(health, isA<HealthEntryHiveExecutor>());
     final brain = (health as HealthEntryHiveExecutor).others;
     expect(brain, isA<BrainRowsExecutor>());

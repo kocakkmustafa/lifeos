@@ -181,6 +181,47 @@ void main() {
       expect(find.text('08:10'), findsOneWidget);
       expect(find.text('Şimdi 11:42'), findsOneWidget);
     });
+
+    // L2-194: at 200 % text the hour column grows, the hour stays one line.
+    testWidgets('2.0x: saat sütunu büyür, saat tek satır kalır', (t) async {
+      final simdi = DateTime(2026, 11, 9, 11, 42);
+      final m = NehirOkumaModeli.olustur(
+        indeks: NehirIndeks(
+          ekSatirlar: {
+            nehirGunAnahtari(simdi): [_saatli('Koşu', 8, 10)],
+          },
+        ),
+        gun: simdi,
+        simdi: simdi,
+      );
+      await t.pumpWidget(
+        MaterialApp(
+          locale: const Locale('tr'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: MediaQuery(
+            data: const MediaQueryData(textScaler: TextScaler.linear(2)),
+            child: Scaffold(
+              body: SingleChildScrollView(
+                child: NehirEksen(
+                  model: m,
+                  strings: _tr,
+                  gunSonu: const SizedBox(),
+                  satirKarti: (r) => Text('SATIR:${r.baslik}'),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      final saat = find.text('08:10');
+      final satir = find.text('SATIR:Koşu');
+      final tekSatir = t.getSize(saat).height;
+      final harf = t.getSize(satir).height;
+      expect(tekSatir, lessThanOrEqualTo(harf * 1.5), reason: 'one line');
+      expect(t.getSize(saat).width, greaterThan(48));
+      expect(t.takeException(), isNull);
+    });
   });
 
   group('W1/W11 ekran', () {

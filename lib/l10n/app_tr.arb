@@ -29,7 +29,7 @@
       }
     }
   },
-  "todaySleepComputationExplanation": "UYKU ÖLÇÜMLERİ — NASIL HESAPLANIYOR\n\n1) Yatakta Geçen Süre (TIB)\n   = Kalkış saati − Yatış saati\n   = {wakeTime} − {bedTime}\n   = {tibMinutes} dk  ({tibHours}sa)\n\n2) Toplam Uyku Süresi (TST)\n   = TIB − SOL − WASO\n   = {tibMinutes} − {solMinutes} − {wasoMinutes}\n   = {tstMinutes} dk  ({tstHours}sa)\n\n3) Uyku Verimliliği (SE%)\n   = (TST / TIB) × 100\n   = ({tstMinutes} / {tibMinutes}) × 100\n   = {efficiencyPercent}%\n\nTanımlar\n  SOL  = Uykuya dalma gecikmesi (uykuya dalmak için geçen süre)\n  WASO = Uyku başladıktan sonraki uyanıklık (gece boyunca uyanık kalınan süre)\n\nRef: Buysse et al. PSQI 1989; AASM Standards\n",
+  "todaySleepComputationExplanation": "UYKU ÖLÇÜMLERİ — NASIL HESAPLANIYOR\n\n1) Yatakta Geçen Süre (TIB)\n   = Kalkış saati − Yatış saati\n   = {wakeTime} − {bedTime}\n   = {tibMinutes} dk  ({tibHours}sa)\n\n2) Toplam Uyku Süresi (TST)\n   = TIB − SOL − WASO\n   = {tibMinutes} − {solMinutes} − {wasoMinutes}\n   = {tstMinutes} dk  ({tstHours}sa)\n\n3) Uyku Verimliliği (SE%)\n   = (TST / TIB) × 100\n   = ({tstMinutes} / {tibMinutes}) × 100\n   = %{efficiencyPercent}\n\nTanımlar\n  SOL  = Uykuya dalma gecikmesi (uykuya dalmak için geçen süre)\n  WASO = Uyku başladıktan sonraki uyanıklık (gece boyunca uyanık kalınan süre)\n\nRef: Buysse et al. PSQI 1989; AASM Standards\n",
   "@todaySleepComputationExplanation": {
     "placeholders": {
       "wakeTime": {
@@ -767,7 +767,7 @@
   "educationHubPomodoroVariantsTitle": "Pomodoro varyantları",
   "educationHubPomodoroVariantsSub": "Klasik 25/5, 52/17, 90 dk · 5 farklı",
   "educationHubStudyTechniquesTitle": "Çalışma teknikleri",
-  "educationHubStudyTechniquesSub": "Spaced rep, Active recall, Feynman",
+  "educationHubStudyTechniquesSub": "Aralıklı tekrar, Aktif hatırlama, Feynman",
   "educationSectionAdvancedTools": "GELİŞMİŞ ARAÇLAR",
   "educationHubWeeklyPlanningTitle": "Haftalık planlama",
   "educationHubWeeklyPlanningSub": "Derslere göre haftalık çalışma hedefleri",
@@ -879,7 +879,7 @@
   "saglikStringsCardioEmpty": "Bugün için kardiyo planı yok.",
   "saglikStringsStretchEmpty": "Bugün için esneme planı yok.",
   "saglikStringsDone": "Tamam",
-  "educationTaskDetailHistoryProgress": "{percent}% · {minutes} dk çalışıldı",
+  "educationTaskDetailHistoryProgress": "%{percent} · {minutes} dk çalışıldı",
   "@educationTaskDetailHistoryProgress": {
     "placeholders": {
       "percent": {},
@@ -921,7 +921,7 @@
   "educationTrackerDetailForecast": "UZUN VADELİ TAHMİN",
   "educationTrackerDetailForecastLocked": "Mevcut tempoda (ort. 140dk/hafta), yıllık hedefinin ~%78'ine ulaşacaksın.",
   "educationTrackerDetailAdaptiveSuggestion": "Uyarlanabilir hedef önerisi",
-  "educationTrackerDetailCrushingGoal": "Haftalık hedefini eziyorsun ({percent}%)! Hedefi %10 artıralım mı?",
+  "educationTrackerDetailCrushingGoal": "Haftalık hedefini eziyorsun (%{percent})! Hedefi %10 artıralım mı?",
   "@educationTrackerDetailCrushingGoal": {
     "placeholders": {
       "percent": {}
@@ -954,7 +954,7 @@
   "educationAnalyticsSubtitle": "30 günün haritası.",
   "educationAnalyticsKpiTotalHours": "Toplam saat",
   "educationAnalyticsKpiActiveDays": "Çalışılan gün",
-  "educationAnalyticsKpiStreak": "Streak",
+  "educationAnalyticsKpiStreak": "Seri",
   "educationAnalyticsKpiFocusPercent": "Odak %",
   "educationAnalyticsDailyHours": "SON 30 GÜN · GÜNLÜK SAAT",
   "educationAnalyticsLegendLow": "az",
@@ -1097,7 +1097,7 @@
   "financeRulesContainsLabel": "İÇERİYORSA",
   "financeRulesValueHint": "starbucks, kahve dünyası",
   "financeRulesAssignCategoryLabel": "KATEGORİ ATA",
-  "financeRulesCategoryHint": "cafes",
+  "financeRulesCategoryHint": "kafeler",
   "financeRulesApplyNote": "\"Bundan sonra bu kurala uyan işlemler, sen eklerken otomatik kategorilenir. Mevcut işlemler hâlihazırdaki kategorilerinde kalır.\"",
   "financeRulesCancelButton": "Vazgeç",
   "financeRulesSaveButton": "Kuralı kaydet",
@@ -1290,7 +1290,7 @@
   "healthWellnessScoreTitle": "Wellness Skoru",
   "healthDailyReadinessSubtitle": "Günlük hazır olma durumu",
   "healthTotalWellness": "Toplam Wellness",
-  "healthLowConfidenceWarning": "Düşük güven ({percent}%). Bazı veriler eksik (Uyku, HRV veya Aktivite).",
+  "healthLowConfidenceWarning": "Düşük güven (%{percent}). Bazı veriler eksik (Uyku, HRV veya Aktivite).",
   "@healthLowConfidenceWarning": {
     "placeholders": {
       "percent": {}
@@ -1362,7 +1362,7 @@
   "healthNoMedsToday": "Bugün için ilaç planlı değil.",
   "healthInteractionWarning": "Etkileşim uyarısı",
   "healthInteractionWarningBody": "Magnezyum ve antibiyotikler 2 saat içinde alınırsa etkileşim olası.",
-  "healthSupplementStackHeader": "SUPPLEMENT STACK",
+  "healthSupplementStackHeader": "TAKVİYE SETİ",
   "healthVitalsTopBarLabel": "Sağlık · Vitals",
   "healthVitalSignalsTitle": "Yaşamsal sinyaller.",
   "healthBloodworkTopBarLabel": "Sağlık · Biyoloji · Kan tahlili",
@@ -1371,7 +1371,7 @@
   "healthDownloadPdf": "PDF olarak indir",
   "healthShareWithDoctor": "Doktora paylaş",
   "healthBloodworkFooterHelp": "Panel PDF'lerini sürükle bırak ya da fotoğraf çek — AI marker'ları otomatik çıkarır. Referans aralıkları laboratuvara göre normalize edilir.",
-  "healthMarkerLabel": "Marker",
+  "healthMarkerLabel": "Belirteç",
   "healthNoteOptionalHint": "Not (opsiyonel)",
   "healthMarkerSavedSnack": "{marker} kaydedildi",
   "@healthMarkerSavedSnack": {
@@ -2277,7 +2277,7 @@
   "settingsRowIdentitySub": "Biyometriler, hedefler, uyku aralığı",
   "settingsRowArchivedCategoriesTitle": "Arşivlenen kategoriler",
   "settingsRowArchivedCategoriesSub": "Arşivlediklerini gör ve geri getir",
-  "settingsRowMentorPersonaTitle": "Mentor Persona",
+  "settingsRowMentorPersonaTitle": "Mentor kişiliği",
   "settingsRowMentorPersonaSub": "AI koçluk tonunu seç",
   "settingsRowAiMemoryTitle": "AI Hafıza",
   "settingsRowAiMemorySub": "AI'ın senin hakkında hatırladığı gerçekler",
@@ -2481,6 +2481,7 @@
   "peopleLastSeen": "Son: {date}",
   "peopleDeleteTitle": "Bu kart silinsin mi?",
   "peopleDeleteBody": "Kart ve bağlantıları kaldırılır. Notların kalır.",
+  "relatedRecordsTitle": "İlgili kayıtlar",
   "onThisDayTitle": "GEÇEN YIL BUGÜN · {date}",
   "onThisDaySource": "Kaynak: o günkü onaylı kayıtların.",
   "onThisDayShowFeelings": "O gün nasıl hissettiğimi göster",
@@ -2504,7 +2505,7 @@
   "memoryChatForget": "Unut",
   "memoryChatChange": "Değiştir",
   "settingsMentorSaveButton": "Bir stil seç",
-  "settingsMentorSectionLabel": "MENTOR PERSONA",
+  "settingsMentorSectionLabel": "MENTOR KİŞİLİĞİ",
   "settingsMentorIntroQuote": "Bir ton seç. Aşağıdaki örnekler her üslubu gösterir.",
   "settingsMentorPersonaCalmName": "Sakin Koç",
   "settingsMentorPersonaToughName": "Sert Koç",
@@ -2815,7 +2816,7 @@
       "age": {}
     }
   },
-  "lifeFreedomYearsSwr": "{years} yıl sonra · 4% güvenli çekim oranı",
+  "lifeFreedomYearsSwr": "{years} yıl sonra · %4 güvenli çekim oranı",
   "@lifeFreedomYearsSwr": {
     "placeholders": {
       "years": {}
@@ -5111,14 +5112,11 @@
   "healthInsightLoadSpikeStep2": "Olağandışı yorgunluk veya eklem rahatsızlığı için kendinizi izleyin",
   "healthInsightLoadSpikeStep3": "Antrenman yükünü haftada %10-15 oranında kademeli artırın",
   "healthInsightStressHighTitle": "Yüksek Stres Tespit Edildi",
-  "healthInsightStressHighReason": "Stres puanınız {score}/100. {detail}",
+  "healthInsightStressHighReason": "Stres puanınız {score}/100.",
   "@healthInsightStressHighReason": {
     "placeholders": {
       "score": {
         "type": "int"
-      },
-      "detail": {
-        "type": "String"
       }
     }
   },
@@ -5138,10 +5136,36 @@
   "healthInsightNutritionStep2": "Önümüzdeki 2-3 gün için öğünlerinizi önceden planlayın",
   "healthInsightNutritionStep3": "Takip zorsa önce protein alımına odaklanın",
   "healthInsightCardioTitle": "Kardiyometabolik Metrikler",
-  "healthInsightCardioReason": "Bazı kardiyometabolik göstergeler normal aralığın dışında. {detail}",
-  "@healthInsightCardioReason": {
+  "healthInsightCardioReason": "Bazı kardiyometabolik göstergeler normal aralığın dışında.",
+  "healthInsightCardioReasonBloodPressure": "Ortalama tansiyonunuz {systolic}/{diastolic} mmHg; normal aralığın dışında.",
+  "@healthInsightCardioReasonBloodPressure": {
     "placeholders": {
-      "detail": {
+      "systolic": {
+        "type": "String"
+      },
+      "diastolic": {
+        "type": "String"
+      }
+    }
+  },
+  "healthInsightCardioReasonHba1c": "HbA1c değeriniz {value}; normal aralığın dışında.",
+  "@healthInsightCardioReasonHba1c": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "healthInsightCardioReasonBoth": "Ortalama tansiyonunuz {systolic}/{diastolic} mmHg ve HbA1c değeriniz {hba1c}; ikisi de normal aralığın dışında.",
+  "@healthInsightCardioReasonBoth": {
+    "placeholders": {
+      "systolic": {
+        "type": "String"
+      },
+      "diastolic": {
+        "type": "String"
+      },
+      "hba1c": {
         "type": "String"
       }
     }
@@ -5208,14 +5232,11 @@
   "healthInsightScreeningOverdueStep1": "Sağlık Zaman Tüneli'nde tarama programınızı gözden geçirin",
   "healthInsightScreeningOverdueStep2": "Zamanı geçmiş kontrolleri sağlık uzmanınızla planlayın",
   "healthInsightScreeningOverdueDisclaimer": "Genel farkındalık hatırlatıcıları. Gerçek tarama programınızı sağlık uzmanınız belirler.",
-  "healthInsightDimensionScoreReason": "Puan: {score}/100. {detail}",
+  "healthInsightDimensionScoreReason": "Puan: {score}/100.",
   "@healthInsightDimensionScoreReason": {
     "placeholders": {
       "score": {
         "type": "int"
-      },
-      "detail": {
-        "type": "String"
       }
     }
   },
@@ -5338,7 +5359,7 @@
   "meditationLevelIntermediate": "Orta",
   "meditationLevelAdvanced": "İleri",
   "meditationProg1Title": "7 Günlük Mindfulness",
-  "meditationProg1Style": "Mindfulness",
+  "meditationProg1Style": "Farkındalık",
   "meditationProg1Duration": "7 gün × 10 dk",
   "meditationProg1Desc": "Nefese dönüş, vücut taraması, anı fark etme.",
   "meditationProg1S1": "Gün 1 — Sadece nefes (10 dk)",
@@ -5349,7 +5370,7 @@
   "meditationProg1S6": "Gün 6 — Açık farkındalık (15 dk)",
   "meditationProg1S7": "Gün 7 — Şükran + niyet (12 dk)",
   "meditationProg2Title": "Metta (Sevgi-Şefkat)",
-  "meditationProg2Style": "Loving-Kindness",
+  "meditationProg2Style": "Sevgi-Şefkat",
   "meditationProg2Duration": "14 gün × 12 dk",
   "meditationProg2Desc": "Önce kendine, sonra yakınlarına, sonra herkese şefkat gönderme.",
   "meditationProg2S1": "Hafta 1 — Kendine sevgi",
@@ -5369,15 +5390,15 @@
   "meditationProg4S2": "Yoga Nidra rotation (20 dk)",
   "meditationProg4S3": "Sayma + nefes (15 dk)",
   "meditationProg5Title": "Odak Geliştirme",
-  "meditationProg5Style": "Concentration",
+  "meditationProg5Style": "Konsantrasyon",
   "meditationProg5Duration": "30 gün × 12 dk",
   "meditationProg5Desc": "Tek noktaya yöneliş, dikkatin sürekliliği.",
   "meditationProg5S1": "Hafta 1 — Mum aleve bakma",
   "meditationProg5S2": "Hafta 2 — Mantra tekrarı",
   "meditationProg5S3": "Hafta 3 — Sayma (1-10)",
   "meditationProg5S4": "Hafta 4 — Açık dikkat",
-  "meditationProg6Title": "Vipassana (Insight)",
-  "meditationProg6Style": "Insight",
+  "meditationProg6Title": "Vipassana (İçgörü)",
+  "meditationProg6Style": "İçgörü",
   "meditationProg6Duration": "60 gün × 30 dk",
   "meditationProg6Desc": "Düşünce ve duyguların geçici doğasını gözlemleme.",
   "meditationProg6S1": "Ay 1 — Anapana (nefes farkındalığı)",
@@ -5930,6 +5951,7 @@
   "mcpConnections": "Bağlantıların",
   "mcpExpires": "Bitiş: {date}",
   "mcpRevoked": "İptal edildi",
+  "mcpRevokeWaiting": "Bu telefonda bitti. Sunucuya ulaşılır ulaşılmaz ona da bildirilecek.",
   "mcpRevoke": "İptal et",
   "mcpAccessLog": "Erişim günlüğü",
   "mcpAccessLogEmpty": "Henüz erişim yok.",
@@ -6066,8 +6088,8 @@
   "nehirTomorrowNone": "Yarın · plan yok",
   "nehirEmptyPlan": "Bugün için plan yok.",
   "nehirSaySomething": "Şunu söyleyebilirsin:",
-  "nehirExample1": "I have a doctor appointment tomorrow",
-  "nehirExample2": "My bills in the next 14 days?",
+  "nehirExample1": "Yarın doktor randevum var",
+  "nehirExample2": "Önümüzdeki 14 günde faturalarım?",
   "nehirExample3": "Garantisi yaklaşan cihazım var mı?",
   "nehirMood": "Ruh hâli",
   "nehirJournalHint": "Günlük… bugün aklından neler geçiyor?",
@@ -6373,11 +6395,11 @@
   "chatKindIncome": "gelir",
   "chatKindMood": "ruh hâli",
   "chatKindRecord": "kayıt",
-  "chatExampleWater": "drank 500 ml water",
-  "chatExampleSleep": "slept 7 hours",
+  "chatExampleWater": "500 ml su içtim",
+  "chatExampleSleep": "7 saat uyudum",
   "chatExampleExpense": "120 TL market",
   "chatExampleIncome": "3000 TL maaş",
-  "chatExampleMood": "mood 4",
+  "chatExampleMood": "ruh halim 4",
   "chatAskAmount": "Bunu kaydetmek için tam miktar lazım ({names}). Hiçbir kayıt yazmadım; miktarla yeniden yazar mısın? Örnek: {example}",
   "chatRawLine": "Yazdığın: “{raw}”",
   "chatHedgeNote": "İfade belirsiz görünüyor (olumsuz, geçmiş ya da gelecek olabilir). Ham metne bakıp yalnız doğruysa onayla.",
@@ -6799,8 +6821,8 @@
   "rk1Keep": "Kodu kâğıda yazın ve telefonunuzdan ayrı bir yerde saklayın. Bu telefon olmadan da açabildiğiniz bir parola yöneticisi de olur.",
   "rk1Avoid": "Ekran görüntüsü almayın, kodu bu telefondaki bir nota yazmayın ve kimseye göndermeyin. Ekibimizden hiç kimse sizden bu kodu istemez.",
   "rk1Lost": "Kodu kaybederseniz ama verileriniz telefonlarınızdan birinde hâlâ açılıyorsa, orada yeni bir kod oluşturun. Böyle bir telefonunuz da yoksa eşitlenen verilerinizi kimse açamaz, biz de açamayız.",
-  "rk1Seen": "Kodu başka birinin görmüş olabileceğini düşünüyorsanız hemen yeni bir kod oluşturun ve hesabınızın şifresini değiştirin. Eski kod en az bir hafta daha çalışabilir, ama yalnızca hesabınıza da erişilebiliyorsa. Biri verilerinizi daha önce kopyaladıysa o kopya geri alınamaz.",
-  "rk1Confirm": "Doğru yazdığınızı kontrol edebilmemiz için kodu bir kez daha girin. Eşitleme ancak bundan sonra başlar.",
+  "rk1Seen": "Eski kodunuzu biri görmüş olabilir. Bu yeni kod onun yerini alır: bundan sonra eşitlediklerinizi eski kod açamaz. En az bir hafta boyunca eski kod, hesap girişinizle birlikte bugünden önce eşitlenenleri hâlâ açar; bu yüzden hesap girişinizi güvende tutun. Diğer telefonlarınızın oturumu kapatılır ve siz onları yeniden onaylayana kadar eşitleme yapmazlar. Birinin zaten kopyaladığı veriler geri alınamaz.",
+  "rk1Confirm": "Doğru yazdığınızı kontrol edebilmemiz için kodu bir kez daha girin.",
   "rk1Invalid": "Bu bir kurtarma koduna benzemiyor. Kontrol edip yeniden deneyin.",
   "rk1Newer": "Bu kod LifeOS'un daha yeni bir sürümünde oluşturulmuş. Bu telefondaki uygulamayı güncelleyip yeniden deneyin.",
   "syncNeedsPairing": "Hesabınızda zaten şifreli veri var. Bu telefonda açmak için bu telefonu zaten eşitleme yapan bir telefondan onaylayın ya da kurtarma kodunuzu girin. Hiçbir şey değiştirilmedi ve gönderilmedi.",
@@ -6910,6 +6932,10 @@
   "stripNoteNotUnderstood": "Anlaşılmadı; bundan hiçbir şey kaydedilmedi.",
   "stripKindExpense": "Harcama",
   "stripKindMeasure": "Ölçüm",
+  "stripKindPerson": "Kişi",
+  "stripFieldPersonName": "Ad",
+  "stripFieldPersonCard": "Hangi kişi?",
+  "stripPersonNew": "Yeni bir kişi",
   "stripFieldAmount": "Tutar",
   "stripFieldDay": "Gün",
   "stripFieldTime": "Saat",
@@ -7019,8 +7045,13 @@
   "recordsPdfNo": "hayır",
   "recordsPdfScriptNote": "Bazı metinler bu PDF'in çizemediği bir yazı sistemi kullanıyor. Okunabilir ZIP dışa aktarımı onları aynen içerir.",
   "searchTabRecords": "Geçmiş ({count})",
+  "searchReadyTitle": "Hazır görünümler",
+  "searchReadyWeek": "Son 7 gün",
+  "searchReadyMoney": "Finans, son 30 gün",
+  "searchReadyHealth": "Sağlık, son 7 gün",
   "searchRecordGone": "Bu kayıt artık gösterilemiyor.",
   "searchRecordRelated": "İlgili kayıtlar",
+  "searchRecordOpenPlace": "Kaydedildiği yerde aç",
   "searchAnswerTotal": "Bu kayıtların toplamı: {amount}",
   "storyHistoryOpen": "Sözlerinden kaydedilenler",
   "storyHistoryTitle": "Sözlerinden kaydedilenler",
@@ -7140,7 +7171,7 @@
   "lifeTextFinanceRecordResume": "Kaydı tamamla",
   "lifeTextFinanceRulesScreenTitle": "Kategori kuralları",
   "lifeTextFinanceRulesIntro": "Açıklamada bu sözcük geçerse hareket kendiliğinden bu kategoriye girer. Kurallar sırayla bakılır; ilk eşleşen kazanır.",
-  "lifeTextFinanceRulesActiveCount": "{total, plural, =1{1 kuraldan {active} tanesi açık} other{{total} kuraldan {active} tanesi açık}}",
+  "lifeTextFinanceRulesActiveCount": "{total, plural, =1{1 kuralın {active} tanesi etkin} other{{total} kuralın {active} tanesi etkin}}",
   "lifeTextFinanceRulesEmpty": "Henüz kural yok.",
   "lifeTextFinanceRulesOpContains": "içeriyorsa",
   "lifeTextFinanceRulesOpEquals": "eşitse",
@@ -7303,6 +7334,8 @@
   "imageTextTitle": "Fotoğraftaki metin",
   "imageTextIntro": "Fotoğraf bu telefonda okunur. Hiçbir yere gönderilmez ve bu ekrandan çıkınca silinir. Metni kendin gönderene kadar hiçbir şey kaydedilmez.",
   "imageTextUnavailable": "Bu telefon fotoğraftaki metni henüz okuyamıyor. Metni yazarak girebilirsin.",
+  "imageTextLatinOnly": "Bu telefonda yalnız Latin harfleri (A, B, C) okunur. Başka yazılar yanlış harflerle çıkabilir.",
+  "imageTextOtherLetters": "Bu telefonda fotoğraftan yalnız Latin harfleri (A, B, C) okunabiliyor, dilinin harfleri okunamıyor. Metni yazarak girebilirsin.",
   "imageTextFromGallery": "Fotoğraf seç",
   "imageTextFromCamera": "Fotoğraf çek",
   "imageTextCropHint": "Yalnız bir bölümü okumak için fotoğrafın üzerinde sürükle.",
@@ -7575,6 +7608,19 @@
   "countryNameJP": "Japonya",
   "countryNameKR": "Güney Kore",
   "countryNameTR": "Türkiye",
+  "healthReadTypes": "Ne okunsun",
+  "healthTypeSleep": "Uyku",
+  "healthTypeWorkout": "Antrenmanlar",
+  "healthTypeSteps": "Adımlar",
+  "healthReadPeriod": "{count, plural, one{son {count} gün} other{son {count} gün}}",
+  "healthReadSummary": "Okunacak: {what}, {period}.",
+  "healthReadNothing": "En az bir tür seç.",
+  "healthPausedNote": "Duraklatıldı: Şimdi oku'yu seçene kadar hiçbir şey okunmaz.",
+  "healthReadCancelled": "Okuma iptal edildi. Okunanlardan hiçbir şey kaydedilmedi.",
+  "healthForgetTitle": "Bu kaynak unutulsun mu?",
+  "healthForgetStays": "Kalır: zaten kaydettiğin kayıtlar.",
+  "healthForgetGoes": "Gider: bağlantı, kaynağa ait işaretler, tür ve dönem seçimin, bu ekranda okunup kaydedilmeyenler.",
+  "healthForgetSystem": "Sistemde verdiğin izin yalnız sistem ayarlarından geri alınabilir.",
   "chatEntryFrom": "{area} ekranından",
   "chatEntryHide": "Gizle",
   "chatEntryExampleHealth": "Örneğin: 7 saat uyudum, 2 litre su içtim",
@@ -7582,9 +7628,115 @@
   "chatEntryExampleEducation": "Örneğin: 30 dakika İngilizce çalıştım",
   "chatEntryExampleLife": "Örneğin: sabah koşusu yaptım, cuma annemi ara",
   "chatEntryExampleVehicle": "Örneğin: araba bugün 45.000 km'de bakıma girdi",
+  "rk1WroteDown": "Kodu yazdım",
+  "rk1Field": "Kurtarma kodu",
+  "rk1Check": "Kodu kontrol et",
+  "rk1ShowAgain": "Kodu yeniden göster",
+  "rk1Hidden": "LifeOS arka plandayken kod gizlenir.",
+  "rk1NotWritten": "Yeni kod kaydedilmedi. Yeniden deneyin; kaydedilene kadar varsa önceki kodunuzu saklayın.",
+  "syncKeysRowTitle": "Şifreli eşitleme anahtarları",
+  "syncKeysRowSub": "Kurtarma kodu, telefonlarınız, geri dönüş yolu",
+  "syncKeysTitle": "Şifreli eşitleme",
+  "syncKeysSignedOut": "Bu telefonda bu hesap için şifreli eşitleme açık değil.",
+  "syncKeysSignInAgain": "Güvenliğiniz için hesabınıza yeniden giriş yapın, sonra bir kez daha deneyin.",
+  "syncKeysFailed": "Bu olmadı. Bağlantınızı kontrol edip yeniden deneyin.",
+  "syncKeysTryAgain": "Yeniden dene",
+  "syncKeysCancel": "Vazgeç",
+  "syncKeysCodeNoMatch": "Bu kod, bu hesabın eşitlenen verilerini açmıyor. Kontrol edip yeniden deneyin.",
+  "syncKeysSignInNeeded": "Yeni bir telefonda önce bu hesaba giriş yaparsınız, sonra kodu girersiniz. Tek başına kod yetmez.",
+  "syncKeysSignInApple": "Bu hesabın parolası yok: Apple ile giriş yapıyor. Yeni bir telefonda önce aynı Apple hesabıyla giriş yaparsınız, sonra kodu girersiniz.",
+  "syncKeysSignInGoogle": "Bu hesabın parolası yok: Google ile giriş yapıyor. Yeni bir telefonda önce aynı Google hesabıyla giriş yaparsınız, sonra kodu girersiniz.",
+  "syncKeysStartedOver": "Şifreli eşitlemeniz {date} tarihinde baştan başlatıldı. Bundan önce eşitlenenler, o tarihten sonra kurulan telefonlarda açılmaz.",
+  "syncKeysOwed": "Anahtarlarınız değişti. Verilerinize her zaman geri dönebilmek için şimdi yeni bir kurtarma kodu oluşturun.",
+  "syncKeysNoCode": "Henüz bir kurtarma kodunuz yok. Verilerinizi yeni bir telefonda açabilmek için şimdi bir tane oluşturun.",
+  "syncKeysReady": "Bu telefon şifreli eşitleme yapıyor. Verilerinizi yalnızca telefonlarınız ya da hesabınızla birlikte kurtarma kodunuz açabilir.",
+  "syncKeysNewCode": "Yeni kurtarma kodu oluştur",
+  "syncKeysAddPhone": "Telefon ekle",
+  "syncKeysCodeSeen": "Kodumu biri görmüş olabilir",
+  "syncKeysRemoveOthers": "Diğer tüm telefonları kaldır",
+  "syncKeysRemoveOthersBody": "Diğer tüm telefonlarınız eşitlemeyi bırakır ve bundan sonra eklediklerinizi okuyamaz. Onlarda zaten olanlar onlarda kalır. Yeniden giriş yapmanız istenebilir; ardından yeni bir kurtarma kodu oluşturursunuz.",
+  "syncKeysRemoveOthersYes": "Kaldır",
+  "syncKeysOlderStays": "Bu adımdan önce eşitlenenler, onlara sahip olan telefonlarınızda ve yeni kurtarma kodunuzla hâlâ açılır.",
+  "syncKeysPairThis": "Bu telefonu diğer telefonumdan onayla",
+  "syncKeysEnterCode": "Kurtarma kodunu gir",
+  "syncKeysEnterCodeBody": "Yazdığınız kurtarma kodunu girin. Bu telefona herhangi bir şey kaydedilmeden önce kontrol edilir.",
+  "syncKeysOpen": "Verilerimi aç",
+  "syncKeysOpened": "Eşitlenen verileriniz bu telefonda yeniden açılıyor.",
+  "syncKeysOpenedOlder": "Kodunuz verilerinizin bir kısmını açtı: anahtarlarınız bu kod oluşturulduktan sonra değişti ve açılan kısım, o değişiklikten önce eşitlenenler. Geri kalanı için bu telefonu diğer telefonlarınızdan birinde onaylayın. Öyle bir telefonunuz yoksa diğer yollar için geri dönün.",
+  "syncKeysTakeBack": "Hesabımı geri al",
+  "syncKeysTakeBackBody": "Bu telefonda, baştan başlatmadan önceki anahtarlarınız var. Geri almak, onları yeniden hesabınızın anahtarları yapar. Diğer tüm telefonlarınız, siz onları yeniden onaylayana kadar eşitlemeyi bırakır; baştan başlatmadan sonra kurulan telefonların o zamandan beri eşitledikleri burada açılmaz. Yeniden giriş yapmanız istenebilir; ardından yeni bir kurtarma kodu oluşturursunuz.",
+  "syncKeysTakeBackNo": "Bu telefon hesabınızı geri alamaz. Daha önce eşitleme yapmış diğer telefonlarınızdan birini ya da kurtarma kodunuzu kullanın.",
+  "syncKeysStartOver": "Baştan başlat",
+  "syncKeysStartOverFirst": "Kurtarma kodunuz ya da verilerinizin olduğu başka bir telefonunuz hâlâ var mı? Önce onu deneyin; baştan başlatmadan verilerinizi açabilir.",
+  "syncKeysStartOverBody": "Baştan başlatırsanız şimdiye kadar eşitlenen her şey kilitli kalır: bu telefonda açılamaz ve sizin için kimse açamaz, biz bile. Bu telefondaki veriler kalır. Diğer telefonlarınız, siz onları yeniden onaylayana kadar eşitlemeyi bırakır.",
+  "syncKeysStartOverAgree": "Daha önce eşitlenen verilerimin burada açılamayacağını anlıyorum.",
+  "syncKeysStartedOverDone": "Eşitleme baştan başlatıldı. Şimdi yeni bir kurtarma kodu oluşturun.",
+  "syncKeysSetAside": "Hesabımın anahtarını kullan",
+  "syncKeysSetAsideBody": "Bu telefonun anahtarı silinmez, kenara konur. Sonra bu telefonu diğer telefonlarınızdan birinde onaylayın ya da kurtarma kodunuzu girin.",
+  "syncKeysPairWaiting": "Zaten eşitleme yapan bir telefonda Ayarlar, Şifreli eşitleme anahtarları, Telefon ekle'yi açın. Bu ekranı açık tutun.",
+  "syncKeysPairCompare": "Diğer telefonunuz şimdi bir kod gösteriyor. Orada yalnızca kod buradakiyle aynıysa evet deyin:",
+  "syncKeysPaired": "Bu telefon artık eşitlenen verilerinizi açıyor.",
+  "syncKeysAddWaiting": "Yeni telefon bekleniyor. Bu ekranı açık tutun.",
+  "syncKeysAddNone": "Şu anda istekte bulunan bir telefon yok. Yeni telefonda giriş yapın ve “Bu telefonu diğer telefonumdan onayla”yı seçin.",
+  "syncKeysAddWho": "Bu telefonlar eşitlenen verilerinizi açmak istiyor. Birini yalnızca bunu az önce, elinizdeki bir telefonda kendiniz istediyseniz seçin:",
+  "syncKeysLookAgain": "Yeniden bak",
+  "syncKeysSameCode": "Kod aynı, bu telefonu ekle",
+  "syncKeysNotSame": "Kodlar farklı",
+  "syncKeysAdded": "Yeni telefon eklendi. Bundan sonra eşitleme yapar.",
+  "syncKeysCompareBody": "“{device}” eşitlenen verilerinizi açmak istiyor. Yalnızca bunu az önce, elinizdeki bir telefonda kendiniz istediyseniz ve o telefon aynı kodu gösteriyorsa evet deyin: {code}",
+  "syncKeysNotYouPassword": "Bu siz değilseniz parolanızı değiştirin ve tanımadığınız hiçbir telefonu onaylamayın.",
+  "syncKeysNotYouApple": "Bu siz değilseniz Apple hesabınızı güvene alın, örneğin orada yeni bir parola belirleyerek, ve tanımadığınız hiçbir telefonu onaylamayın.",
+  "syncKeysNotYouGoogle": "Bu siz değilseniz Google hesabınızı güvene alın, örneğin orada yeni bir parola belirleyerek, ve tanımadığınız hiçbir telefonu onaylamayın.",
+  "syncKeysNotYouOther": "Bu siz değilseniz giriş yönteminizi güvene alın ve tanımadığınız hiçbir telefonu onaylamayın.",
+  "syncKeysStartOverNotNeeded": "Bu telefon eşitlenen verilerinizi zaten açıyor. Hiçbir şeyi baştan başlatmak gerekmiyor.",
+  "syncKeysStartOverNothing": "Henüz baştan başlatılacak bir şifreli eşitleme yok.",
+  "syncKeysStartOverRaced": "Başka bir telefon aynı anda anahtarlarınızı değiştirdi. Burada hiçbir şey değişmedi. Geri dönüp yeniden bakın.",
+  "syncKeysStartOverOlderBody": "Bu telefon, kullanımdayken eşitlenenleri hâlâ açıyor. Baştan başlatırsanız, bu telefon eşitlemeyi bıraktıktan sonra diğer telefonlarınızın eşitledikleri kilitli kalır: bu telefonda açılamaz ve sizin için kimse açamaz, biz bile. Diğer telefonlarınız, siz onları yeniden onaylayana kadar eşitlemeyi bırakır.",
+  "syncKeysStartOverOlderAgree": "Diğer telefonlarımın daha sonra eşitlediği verilerin burada açılamayacağını anlıyorum.",
+  "syncKeysPairDiffer": "Kodlar aynı değilse diğer telefonda hiçbir şeyi onaylamayın ve burada yeniden başlayın.",
+  "syncKeysStartAgain": "Yeniden başla",
+  "syncKeysNotSameNext": "Yeni telefonda “Yeniden başla”ya dokunun, sonra onu burada bir kez daha seçin.",
+  "syncKeysChanged": "Bu arada hesabınız ya da bu telefon değişti. Bir kez daha denemeden önce yeniden bakın.",
+  "searchClearTooltip": "Aramayı temizle",
+  "zReportPhotoRemove": "Fotoğrafı kaldır",
+  "healthReadNoneHere": "Bu telefon bu sağlık türlerinin hiçbirini veremiyor.",
   "startSimpleIntro": "Gününü sohbette anlatarak başla. Uygulamayı kullandıkça burada daha fazlası görünür.",
-  "startHiddenAreas": "{count} alan daha, kullandığında burada görünür",
+  "startHiddenAreas": "{count, plural, one{{count} alan daha, kullandığında burada görünür} other{{count} alan daha, kullandığında burada görünür}}",
   "startShowFormer": "Tam başlangıç ekranını göster",
   "startShowSimple": "Daha sade başlangıç ekranını kullan",
+  "correctionValueGone": "artık olmayan bir kayıt",
+  "ritualTitleMorning": "Sabahın",
+  "ritualTitleEvening": "Akşamın",
+  "ritualCardStart": "Kullandığın her alan için kısa bir soru.",
+  "ritualCardContinue": "Kaldığın yerden devam et.",
+  "ritualQuestionSleep": "Nasıl uyudun?",
+  "ritualQuestionIntention": "Bugün senin için en önemli şey ne?",
+  "ritualQuestionMood": "Bu akşam kendini nasıl hissediyorsun?",
+  "ritualQuestionSpend": "Bir harcama ya da ödeme oldu mu?",
+  "ritualQuestionLearn": "Öğrendiğin ya da öğrenmek istediğin bir şey var mı?",
+  "ritualQuestionDone": "Bugün neleri bitirdin?",
+  "ritualQuestionVehicle": "Aracınla ilgili bir şey var mı, yakıt ya da bakım gibi?",
+  "ritualQuestionOpen": "Not etmek istediğin bir şey var mı?",
+  "ritualStep": "Soru {current} / {total}",
+  "ritualAnswerHint": "Cevabın",
+  "ritualSend": "Gönder",
+  "ritualSkip": "Geç",
+  "ritualNotToday": "Bugün değil",
+  "ritualDoneMorning": "Bu sabahlık bu kadar.",
+  "ritualDoneEvening": "Bu akşamlık bu kadar.",
+  "ritualNothingTaken": "Burada kaydedilecek bir şey yok. İstediğin zaman sohbette anlatabilirsin.",
+  "ritualSettled": "Şimdilik sorulacak başka bir şey yok.",
+  "ritualSkipped": "Tamam. Bir dahaki sefere görüşürüz.",
+  "ritualIsOff": "Sabah ve akşam soruları kapalı.",
+  "ritualEnded": "Bu ritüel bir süre önce açıldı, artık cevap almıyor.",
+  "ritualOtherAccount": "Şu an başka bir hesap açık, burada hiçbir şey kaydedilmez.",
+  "ritualDayNote": "Bu cevaplar {day} gününe yazılır.",
+  "ritualTurnOff": "Kapat",
+  "ritualTurnOn": "Aç",
+  "ritualOffSaid": "Sabah ve akşam soruları kapandı. Ayarlar'dan yeniden açabilirsin.",
+  "ritualChoiceNotKept": "Bu seçim kaydedilemedi. Lütfen yeniden dene.",
+  "ritualBackToToday": "Bugün'e dön",
+  "ritualSettingsTitle": "Sabah ve akşam soruları",
+  "ritualSettingsSub": "Sabah ve akşam Bugün'de birkaç kısa soru. Geçmek her zaman serbest.",
   "startShowRiver": "Gün Nehri'ni göster"
 }

@@ -65,6 +65,7 @@ async function sha(u: Uint8Array<ArrayBuffer>) {
 async function fixture(
   over: Partial<Resolved> = {},
   store: Resolved | null = null,
+  recheck?: Dependencies["recheck"],
 ) {
   const logs: unknown[][] = [];
   const env = await seal(snapshot);
@@ -78,6 +79,8 @@ async function fixture(
   };
   const deps: Dependencies = {
     resolve: (id) => Promise.resolve(id === tokenId ? row : null),
+    recheck: recheck ??
+      ((id) => Promise.resolve(id === tokenId ? row.categories : null)),
     log: (...a) => {
       logs.push(a);
       return Promise.resolve();
@@ -255,6 +258,7 @@ Deno.test("Dart istemcisinin mühürlediği zarf sunucuda açılır (birlikte ç
         ciphertext: f.ciphertext,
         recentCalls: 0,
       }),
+    recheck: () => Promise.resolve(["health"]),
     log: () => Promise.resolve(),
   };
   const res = await createMcpHandler(deps)(
@@ -274,4 +278,132 @@ Deno.test("Dart istemcisinin mühürlediği zarf sunucuda açılır (birlikte ç
         value: 7,
       }]),
   );
+});
+
+// ── L2-169: what happens while a call is on its way ─────────────────────────
+
+/** A store where the access is taken back, or narrowed, right after the
+ * request was resolved: the state the answer meets is [after]. */
+async function inFlight(
+  after: string[] | null | Error,
+  granted = ["health", "finance"],
+) {
+  const env = await seal(snapshot);
+  const row: Resolved = {
+    keySha256: await sha(key),
+    categories: granted,
+    nonce: env.nonce,
+    ciphertext: env.ciphertext,
+    recentCalls: 0,
+  };
+  const logs: unknown[][] = [];
+  const asked: string[] = [];
+  let resolved = false;
+  const deps: Dependencies = {
+    resolve: (id) => {
+      resolved = true;
+      return Promise.resolve(id === tokenId ? row : null);
+    },
+    recheck: (id) => {
+      asked.push(id);
+      assert(resolved, "asked again only after the request was resolved");
+      return after instanceof Error
+        ? Promise.reject(after)
+        : Promise.resolve(id === tokenId ? after : null);
+    },
+    log: (...a) => {
+      logs.push(a);
+      return Promise.resolve();
+    },
+  };
+  return { handler: createMcpHandler(deps), logs, asked };
+}
+
+const leaks = (text: string) => /Uyku|Harcama|sleep|expense/.test(text);
+
+Deno.test("revoked while the call was on its way: refused, nothing leaves", async () => {
+  for (
+    const [name, args] of [
+      ["list_categories", {}],
+      ["get_daily_metrics", { category: "health" }],
+      ["get_insights", {}],
+    ] as const
+  ) {
+    const { handler, logs, asked } = await inFlight(null);
+    const res = await handler(call(tool(name, args)));
+    const text = await res.text();
+    assert(res.status === 401, `${name}: ${res.status} ${text}`);
+    assert(text === '{"error":"unauthorized"}', text);
+    assert(!leaks(text), text);
+    assert(asked.length === 1 && asked[0] === tokenId);
+    assert(
+      JSON.stringify(logs) ===
+        JSON.stringify([[tokenId, name, null, 0, "denied"]]),
+      JSON.stringify(logs),
+    );
+  }
+});
+
+Deno.test("narrowed while the call was on its way: only what is left is answered", async () => {
+  const { handler } = await inFlight(["finance"]);
+  const closed = await handler(
+    call(tool("get_daily_metrics", { category: "health" })),
+  );
+  const closedText = await closed.text();
+  assert(closed.status === 403 && !leaks(closedText), closedText);
+
+  const list = await handler(call(tool("list_categories")));
+  const body = await list.json();
+  assert(list.status === 200);
+  assert(
+    JSON.stringify(body.result.structuredContent.categories) ===
+      JSON.stringify([{
+        category: "finance",
+        metrics: [{ metric: "expense", label: "Harcama" }],
+      }]),
+    JSON.stringify(body),
+  );
+  // An insight that needs the closed area is gone with it.
+  const insights = await (await handler(call(tool("get_insights")))).json();
+  assert(insights.result.structuredContent.insights.length === 0);
+});
+
+Deno.test("the second look never widens the access", async () => {
+  // Granted: health. The copy holds finance too; the second look names it.
+  const { handler } = await inFlight(["health", "finance"], ["health"]);
+  const res = await handler(
+    call(tool("get_daily_metrics", { category: "finance" })),
+  );
+  const text = await res.text();
+  assert(res.status === 403 && !leaks(text), `${res.status} ${text}`);
+  const list = await (await handler(call(tool("list_categories")))).json();
+  assert(
+    !/Harcama|expense/.test(JSON.stringify(list)),
+    JSON.stringify(list),
+  );
+});
+
+Deno.test("the second look fails: no answer, the caller may try again", async () => {
+  const { handler, logs } = await inFlight(new Error("database_unavailable"));
+  const res = await handler(
+    call(tool("get_daily_metrics", { category: "health" })),
+  );
+  const text = await res.text();
+  assert(res.status === 503 && !leaks(text), `${res.status} ${text}`);
+  assert(
+    JSON.stringify(logs) ===
+      JSON.stringify([[tokenId, "get_daily_metrics", null, 0, "error"]]),
+    JSON.stringify(logs),
+  );
+});
+
+Deno.test("methods that carry no data do not ask again", async () => {
+  const { handler, asked } = await inFlight(null);
+  for (const method of ["initialize", "ping", "tools/list"]) {
+    const res = await handler(
+      call({ jsonrpc: "2.0", id: 1, method, params: {} }),
+    );
+    assert(res.status === 200, method);
+  }
+  assert(asked.length === 0);
 });

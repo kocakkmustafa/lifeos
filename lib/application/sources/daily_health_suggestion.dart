@@ -138,15 +138,21 @@ class DailyHealthSuggestion {
       for (final id in kHealthSourceIds) {
         final adapter = sources.byId(id);
         if (adapter == null) continue;
-        final types = adapter.types.intersection(kDailyHealthTypes);
-        if (types.isEmpty) continue;
-        // Only a source the person connected; forgetting removes its row.
+        // Only a source the person connected and read once (a first read
+        // that was cancelled or never finished connects nothing);
+        // forgetting removes its row.
         final before = await strip.status.get(ownerRef, id);
-        if (before == null) continue;
+        if (before == null || _neverRead(before)) continue;
         if (before.choice == SourceChoice.pause ||
             before.choice == SourceChoice.forget) {
           return ask(kDailyPaused, id: id);
         }
+        // Only the types the person chose for this source.
+        final chosen = before.readTypes;
+        final types = adapter.types
+            .intersection(kDailyHealthTypes)
+            .intersection(chosen ?? adapter.types);
+        if (types.isEmpty) continue;
         final read = await strip.read(
           id,
           SourceReadRequest(
@@ -228,3 +234,9 @@ class DailyHealthOffer {
     return d.state == DailyHealthState.suggest ? d.items : const [];
   }
 }
+
+/// The row the connect screen writes before its first read, still without
+/// a finished read (the read was cancelled or never ended).
+bool _neverRead(SourceStatus s) =>
+    s.lastReadAt == null &&
+    (s.state == SourceState.notConnected || s.state == SourceState.cancelled);

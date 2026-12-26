@@ -9,7 +9,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/core/database/finance_rollback_point.dart';
 import 'package:lifeos/core/database/sqlcipher_key_escape.dart';
 import 'package:lifeos/data/database/app_database.dart';
-// ignore: depend_on_referenced_packages
 import 'package:sqlite3/sqlite3.dart';
 
 const _key = 'c3ludGhldGljLXRlc3Qta2V5LWJhc2U2NHVybA_-';

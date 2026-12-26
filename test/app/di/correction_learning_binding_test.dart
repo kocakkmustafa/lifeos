@@ -244,6 +244,72 @@ void main() {
     );
   });
 
+  test('offer() and every save use the one check: a value a rule can never '
+      'keep is not asked about, not previewed and not kept', () async {
+    final first = await corrected(await save('dün 2 litre su içtim', 'in-1'));
+    final l = learning();
+    expect(await l.offer(first, 'value'), CorrectionLearnStatus.learned);
+    // The same record holding a value no rule can keep in that field: a plain
+    // number in a quantity field (storable, but without its unit no words).
+    final bare = HistoryRecord(
+      ownerRef: a,
+      recordId: first.recordId,
+      origin: first.origin,
+      journalId: first.journalId,
+      state: first.state,
+      at: first.at,
+      ops: first.ops,
+      proposal: _OneField(
+        'measure',
+        const SourcedField(key: 'value', spec: QuantitySpec(['ml']), value: 5),
+      ),
+    );
+    expect(await l.offer(bare, 'value'), CorrectionLearnStatus.notOffered);
+    expect(await l.preview(first, 'value', 1500), isNull);
+    // A day is never learned, even as text.
+    expect(await l.offer(first, 'day'), CorrectionLearnStatus.notOffered);
+    // A preview not made here, holding such a value: refused, nothing kept.
+    final good = (await l.preview(first, 'value', liters))!;
+    final forged = CorrectionPreview(
+      rule: CorrectionRule(
+        id: 'rule-forged',
+        ownerRef: a,
+        kindId: 'measure',
+        field: 'value',
+        value: 1500,
+        words: good.rule.words,
+        createdAt: 1,
+      ),
+      rows: good.rows,
+    );
+    final r = await l.always(
+      forged,
+      ownerRefNow: a,
+      keep: const {},
+      now: h.now,
+    );
+    expect(r.status, CorrectionLearnStatus.notOffered);
+    expect(await l.rules(a), isEmpty);
+    // A field the table never learns (the day) is refused at save too.
+    final day = CorrectionPreview(
+      rule: CorrectionRule(
+        id: 'rule-day',
+        ownerRef: a,
+        kindId: 'measure',
+        field: 'day',
+        value: '2026-12-01',
+        words: good.rule.words,
+        createdAt: 1,
+      ),
+      rows: const [],
+    );
+    expect(
+      (await l.always(day, ownerRefNow: a, keep: const {}, now: h.now)).status,
+      CorrectionLearnStatus.notOffered,
+    );
+    expect(await l.rules(a), isEmpty);
+  });
+
   test('a record changed after the preview is left as it is', () async {
     final first = await corrected(await save('dün 2 litre su içtim', 'in-1'));
     final other = await save('bugün 2 litre su içtim', 'in-2');
@@ -541,4 +607,22 @@ class _MidRun extends StoryHistory {
       now: now,
     );
   }
+}
+
+/// A record's values with one field only (a shape the kinds never give).
+class _OneField extends Proposal {
+  const _OneField(this.kindId, this.only);
+  @override
+  final String kindId;
+  final SourcedField only;
+  @override
+  int get partIndex => 0;
+  @override
+  SourceSpan get span => const SourceSpan(0, 0);
+  @override
+  List<SourcedField> get fields => [only];
+  @override
+  Proposal withField(String key, Object? value) => this;
+  @override
+  Map<String, Object?> toJson() => const {};
 }

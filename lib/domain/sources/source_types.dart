@@ -163,6 +163,8 @@ class SourceStatus {
     this.choice,
     this.kept = const {},
     this.runs = const {},
+    this.readTypes,
+    this.readDays,
   });
 
   final SourceId sourceId;
@@ -195,6 +197,34 @@ class SourceStatus {
     choice: choice,
     kept: kept,
     runs: runs,
+    readTypes: readTypes,
+    readDays: readDays,
+  );
+
+  /// The types the person chose to read; null until a choice was made.
+  /// Part of the choice: kept while it reads, gone with "forget".
+  final Set<String>? readTypes;
+
+  /// The days back the person chose to read; null until a choice.
+  final int? readDays;
+
+  /// This row with the person's choice of types and period.
+  SourceStatus withRead(Set<String> types, int days) => SourceStatus(
+    sourceId: sourceId,
+    state: state,
+    lastReadAt: lastReadAt,
+    access: access,
+    newCount: newCount,
+    knownCount: knownCount,
+    undoneCount: undoneCount,
+    conflictCount: conflictCount,
+    rejectCount: rejectCount,
+    errorCode: errorCode,
+    choice: choice,
+    kept: kept,
+    runs: runs,
+    readTypes: types,
+    readDays: days,
   );
 
   /// Time of the last read that finished (not cancelled, no error).
@@ -286,6 +316,8 @@ SourceStatus statusAfter(
     choice: before?.choice,
     kept: before?.kept ?? const {},
     runs: before?.runs ?? const {},
+    readTypes: before?.readTypes,
+    readDays: before?.readDays,
   );
 }
 

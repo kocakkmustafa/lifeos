@@ -21,6 +21,7 @@ import 'package:lifeos/features/nehir/nehir_model.dart';
 import 'package:lifeos/features/nehir/nehir_satir_karti.dart';
 import 'package:lifeos/features/nehir/nehir_strings.dart';
 import 'package:lifeos/shared/design/tokens.dart';
+import 'package:lifeos/shared/design/life_format.dart';
 
 Future<void> nehirAyrintiAc(BuildContext context, NehirSatir satir) {
   final c = satir.aday;
@@ -166,7 +167,7 @@ class NehirAyrintiSayfasi extends ConsumerWidget {
                 '${onay.hour.toString().padLeft(2, '0')}:'
                 '${onay.minute.toString().padLeft(2, '0')}',
               ),
-            satirMetin(b.detailConfidence, '%$conf'),
+            satirMetin(b.detailConfidence, lifePercent(conf)),
             satirMetin(
               b.detailEdits,
               aday.provenance.editHistory.isEmpty

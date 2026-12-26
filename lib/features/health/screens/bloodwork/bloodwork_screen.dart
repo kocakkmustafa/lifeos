@@ -9,6 +9,7 @@ import 'package:lifeos/features/health/screens/bloodwork/bloodwork_catalog.dart'
 import 'package:lifeos/features/health/screens/bloodwork/bloodwork_catalog_copy.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
+import 'package:lifeos/shared/design/life_format.dart';
 import 'package:lifeos/shared/design/life_kit.dart';
 import 'package:lifeos/shared/design/life_strings.dart';
 import 'package:lifeos/shared/design/life_strings_health_detail.dart';
@@ -26,6 +27,29 @@ final bloodworkEntriesProvider = FutureProvider<List<Map<String, dynamic>>>((
 });
 
 String bloodFmt(double v) => v.toStringAsFixed(v < 10 ? 1 : 0);
+
+/// Catalogue unit id of a value in percent (bloodwork_catalog.dart).
+const _percentUnit = '%';
+
+/// A blood value with its unit. A value in percent (haematocrit, HbA1c) goes
+/// through [lifePercent], so the sign and its place follow the app language.
+String bloodValue(double v, String unit, {int? digits}) {
+  final d = digits ?? (v < 10 ? 1 : 0);
+  return unit == _percentUnit
+      ? lifePercent(v, fractionDigits: d)
+      : '${v.toStringAsFixed(d)} $unit';
+}
+
+/// The reference range of [m] in the app language (see [bloodValue]).
+String bloodReferenceOf(LifeStrings s, BloodMarker m) => m.unit == _percentUnit
+    ? s
+          .bloodReference(
+            bloodValue(m.refLow, _percentUnit),
+            bloodValue(m.refHigh, _percentUnit),
+            '',
+          )
+          .trimRight()
+    : s.bloodReference(bloodFmt(m.refLow), bloodFmt(m.refHigh), m.unit);
 
 /// `/health/bloodwork` (LIFE-UI-04) — every marker the user has logged,
 /// resolved against the [kBloodMarkers] catalog. Read-only: new values are
@@ -140,12 +164,12 @@ class _EntryList extends StatelessWidget {
                 return LifeRow(
                   title: m.nameOf(l10n),
                   subtitle:
-                      '${s.bloodReference(bloodFmt(m.refLow), bloodFmt(m.refHigh), m.unit)}'
+                      '${bloodReferenceOf(s, m)}'
                       ' · ${healthShortDate(context, e.date)}',
                   onTap: () => context.push('/health/bloodwork/marker/${m.id}'),
                   divider: i < entries.length - 1,
                   trailing: Text(
-                    '${bloodFmt(e.value)} ${m.unit}',
+                    bloodValue(e.value, m.unit),
                     style: LifeType.numInline(
                       context,
                     ).copyWith(fontWeight: FontWeight.w600),

@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/app/di/ai_gateway_providers.dart';
 import 'package:lifeos/domain/compute/quick_capture_parser.dart';
+import 'package:lifeos/domain/routing/message_router.dart';
 import 'package:lifeos/features/chat/chat_page.dart';
 import 'package:lifeos/features/chat/chat_pending_store.dart';
 import 'package:lifeos/features/finance/providers/finance_planning_providers.dart';
@@ -102,6 +103,13 @@ Future<void> _send(WidgetTester tester, String text) async {
   await tester.tap(find.byKey(const ValueKey('chat-send')));
   await tester.pumpAndSettle();
 }
+
+/// The strip took every record part (the other routes stay the chat's).
+StoryTaken _records(RoutedMessage routed, {String rest = ''}) =>
+    StoryTaken(rest, {
+      for (final (i, p) in routed.parts.indexed)
+        if (p.route == MessageRoute.record) i,
+    });
 
 void main() {
   final tr = AppLocalizationsTr();
@@ -221,7 +229,7 @@ void main() {
       final seen = <String>[];
       StorySurface.debugRouted = (routed, text) async {
         seen.add(text);
-        return '';
+        return _records(routed);
       };
       final e = await _pump(tester);
       await _send(tester, 'dün 300 lira harcadım, bu ay ne kadar oldu?');
@@ -235,7 +243,7 @@ void main() {
     testWidgets('strip takes the record: negation and plan still answered', (
       tester,
     ) async {
-      StorySurface.debugRouted = (routed, text) async => '';
+      StorySurface.debugRouted = (routed, text) async => _records(routed);
       final e = await _pump(tester);
       await _send(tester, 'su içmedim ama 3 kahve içtim');
       expect(find.text(tr.routeNegationNotSaved), findsOneWidget);
@@ -246,7 +254,8 @@ void main() {
 
     testWidgets('strip takes some records: the rest goes the old way, the '
         'question is still answered', (tester) async {
-      StorySurface.debugRouted = (routed, text) async => '500 ml su içtim';
+      StorySurface.debugRouted = (routed, text) async =>
+          _records(routed, rest: '500 ml su içtim');
       final e = await _pump(tester);
       await _send(tester, 'dün 300 lira harcadım, bu ay ne kadar oldu?');
       expect(find.text(tr.routeQuestionOffline), findsOneWidget);

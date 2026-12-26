@@ -29,7 +29,7 @@
       }
     }
   },
-  "todaySleepComputationExplanation": "MÉTRICAS DEL SUEÑO — CÓMO SE CALCULAN\n\n1) Tiempo en cama (TIB)\n   = Hora de despertar − Hora de acostarse\n   = {wakeTime} − {bedTime}\n   = {tibMinutes} min  ({tibHours}h)\n\n2) Tiempo total de sueño (TST)\n   = TIB − SOL − WASO\n   = {tibMinutes} − {solMinutes} − {wasoMinutes}\n   = {tstMinutes} min  ({tstHours}h)\n\n3) Eficiencia del sueño (SE%)\n   = (TST / TIB) × 100\n   = ({tstMinutes} / {tibMinutes}) × 100\n   = {efficiencyPercent}%\n\nDefiniciones\n  SOL  = Latencia de inicio del sueño (tiempo para dormirse)\n  WASO = Vigilia después del inicio del sueño (tiempo despierto durante la noche)\n\nRef.: Buysse et al. PSQI 1989; AASM Standards\n",
+  "todaySleepComputationExplanation": "MÉTRICAS DEL SUEÑO — CÓMO SE CALCULAN\n\n1) Tiempo en cama (TIB)\n   = Hora de despertar − Hora de acostarse\n   = {wakeTime} − {bedTime}\n   = {tibMinutes} min  ({tibHours}h)\n\n2) Tiempo total de sueño (TST)\n   = TIB − SOL − WASO\n   = {tibMinutes} − {solMinutes} − {wasoMinutes}\n   = {tstMinutes} min  ({tstHours}h)\n\n3) Eficiencia del sueño (SE%)\n   = (TST / TIB) × 100\n   = ({tstMinutes} / {tibMinutes}) × 100\n   = {efficiencyPercent} %\n\nDefiniciones\n  SOL  = Latencia de inicio del sueño (tiempo para dormirse)\n  WASO = Vigilia después del inicio del sueño (tiempo despierto durante la noche)\n\nRef.: Buysse et al. PSQI 1989; AASM Standards\n",
   "@todaySleepComputationExplanation": {
     "description": "Sleep-screen calculation explanation; retain existing equations and citation, localize presentation only.",
     "placeholders": {
@@ -298,7 +298,7 @@
   "brainInsightConfNotCausationShort": "Una relación, no una causa",
   "brainInsightSentenceLaggedPositive": "Tras un día con \"{a}\" más alto, \"{b}\" tiende a ser más alto al día siguiente.",
   "brainInsightSentenceLaggedNegative": "Tras un día con \"{a}\" más alto, \"{b}\" tiende a ser más bajo al día siguiente.",
-  "brainInsightDetailInterval": "Rango del 95 % para r: de {low} a {high}.",
+  "brainInsightDetailInterval": "Rango del 95 % para r: de {low} a {high}.",
   "brainInsightDetailSplit": "Días con \"{a}\" más alto (n={highDays}): \"{b}\" promedió {highMean} · días más bajos (n={lowDays}): {lowMean}.",
   "brainInsightDetailSplitLagged": "Tras días con \"{a}\" más alto (n={highDays}): \"{b}\" al día siguiente promedió {highMean} · tras días más bajos (n={lowDays}): {lowMean}.",
   "brainInsightSentenceLaterPositive": "Tras un día con \"{a}\" más alto, \"{b}\" tiende a ser más alto {days} días después.",
@@ -865,7 +865,7 @@
   "saglikStringsLastRecordOf": "Último registro · {day}/{month}",
   "saglikStringsSleepEfficiency": "Eficiencia",
   "saglikStringsSleepEmpty": "Aún no hay registros de sueño. Puedes decírselo al chat.",
-  "saglikStringsSleepInsightBelow": "Tu sueño promedio en este periodo está un {pct}% por debajo de tu objetivo.",
+  "saglikStringsSleepInsightBelow": "Tu sueño promedio en este periodo está un {pct} % por debajo de tu objetivo.",
   "saglikStringsSleepInsightMeets": "El promedio de las {nights} noches registradas está en tu objetivo o por encima.",
   "saglikStringsHourUnit": "h",
   "saglikStringsMinUnit": "min",
@@ -885,14 +885,14 @@
   "saglikStringsCardioEmpty": "No hay plan de cardio para hoy.",
   "saglikStringsStretchEmpty": "No hay plan de estiramientos para hoy.",
   "saglikStringsDone": "Listo",
-  "educationTaskDetailHistoryProgress": "{percent}% · {minutes} min trabajados",
+  "educationTaskDetailHistoryProgress": "{percent} % · {minutes} min trabajados",
   "@educationTaskDetailHistoryProgress": {
     "placeholders": {
       "percent": {},
       "minutes": {}
     }
   },
-  "educationTaskDetailSnackSaved": "{minutes} min · {percent}% guardado",
+  "educationTaskDetailSnackSaved": "{minutes} min · {percent} % guardado",
   "@educationTaskDetailSnackSaved": {
     "placeholders": {
       "minutes": {},
@@ -925,9 +925,9 @@
   "educationTrackerDetailHealthLockedScore": "Puntuación: 85/100",
   "educationTrackerDetailHealthLockedReason": "• Registros constantes...",
   "educationTrackerDetailForecast": "PRONÓSTICO A LARGO PLAZO",
-  "educationTrackerDetailForecastLocked": "A tu ritmo actual (promedio de 140 min/semana), alcanzarás ~78% de tu meta anual.",
+  "educationTrackerDetailForecastLocked": "A tu ritmo actual (promedio de 140 min/semana), alcanzarás ~78 % de tu meta anual.",
   "educationTrackerDetailAdaptiveSuggestion": "Sugerencia de meta adaptable",
-  "educationTrackerDetailCrushingGoal": "¡Superaste tu meta semanal ({percent}%)! ¿La aumentamos un 10%?",
+  "educationTrackerDetailCrushingGoal": "¡Superaste tu meta semanal ({percent} %)! ¿La aumentamos un 10 %?",
   "@educationTrackerDetailCrushingGoal": {
     "placeholders": {
       "percent": {}
@@ -947,7 +947,7 @@
       "hours": {}
     }
   },
-  "educationWeeklyReviewGoalsCompleted": "Completaste el {score}% de tus metas esta semana.",
+  "educationWeeklyReviewGoalsCompleted": "Completaste el {score} % de tus metas esta semana.",
   "@educationWeeklyReviewGoalsCompleted": {
     "placeholders": {
       "score": {}
@@ -1213,7 +1213,7 @@
   "healthStringsHealthTitle": "Salud",
   "healthStringsHealthReadiness": "Preparación · hoy",
   "healthStringsHealthOutOf100": "/ 100",
-  "healthStringsHealthConfidence": "Confianza {pct}%",
+  "healthStringsHealthConfidence": "Confianza {pct} %",
   "healthStringsHealthNoScore": "Aún no hay puntuación. Se calcula a medida que se acumulan datos.",
   "healthStringsAreaTraining": "Entrenamiento",
   "healthStringsAreaTrainingSub": "Sesiones y composición corporal",
@@ -1296,7 +1296,7 @@
   "healthWellnessScoreTitle": "Puntuación de bienestar",
   "healthDailyReadinessSubtitle": "Preparación diaria",
   "healthTotalWellness": "Bienestar total",
-  "healthLowConfidenceWarning": "Confianza baja ({percent}%). Faltan algunos datos (sueño, VFC o actividad).",
+  "healthLowConfidenceWarning": "Confianza baja ({percent} %). Faltan algunos datos (sueño, VFC o actividad).",
   "@healthLowConfidenceWarning": {
     "placeholders": {
       "percent": {}
@@ -1311,7 +1311,7 @@
       "end": {}
     }
   },
-  "healthScoreConfidencePct": "CONFIANZA {percent}%",
+  "healthScoreConfidencePct": "CONFIANZA {percent} %",
   "@healthScoreConfidencePct": {
     "placeholders": {
       "percent": {}
@@ -1326,7 +1326,7 @@
   "healthDimCardio": "Cardiometabólico",
   "healthHowTitle": "CÓMO SE CALCULA ESTA PUNTUACIÓN",
   "healthHowShrinkage": "Cada área recibe un nivel de confianza según la cantidad de datos registrados. Las áreas con baja confianza se acercan al valor neutro de 70 y pesan menos: pocos datos no pueden generar una puntuación sólida engañosa.",
-  "healthHowWeightConf": "Peso {weight}% · confianza {confidence}%",
+  "healthHowWeightConf": "Peso {weight} % · confianza {confidence} %",
   "@healthHowWeightConf": {
     "placeholders": {
       "weight": {},
@@ -1351,7 +1351,7 @@
       "delta": {}
     }
   },
-  "healthHowDataQuality": "{active} de {total} áreas tienen datos suficientes · confianza promedio {percent}%",
+  "healthHowDataQuality": "{active} de {total} áreas tienen datos suficientes · confianza promedio {percent} %",
   "@healthHowDataQuality": {
     "placeholders": {
       "active": {},
@@ -2486,6 +2486,7 @@
   "peopleLastSeen": "Última: {date}",
   "peopleDeleteTitle": "¿Eliminar esta tarjeta?",
   "peopleDeleteBody": "Se eliminan la tarjeta y sus vínculos. Tus notas se quedan.",
+  "relatedRecordsTitle": "Registros relacionados",
   "onThisDayTitle": "HACE UN AÑO HOY · {date}",
   "onThisDaySource": "Fuente: tus registros confirmados de ese día.",
   "onThisDayShowFeelings": "Mostrar cómo me sentía ese día",
@@ -2757,7 +2758,7 @@
       "title": {}
     }
   },
-  "financeBudgetOverLimit": "{percent}% · límite superado",
+  "financeBudgetOverLimit": "{percent} % · límite superado",
   "@financeBudgetOverLimit": {
     "placeholders": {
       "percent": {}
@@ -2810,13 +2811,13 @@
       "total": {}
     }
   },
-  "lifeFreedomAgeQuote": "“A tu ritmo actual, es decir, DCA trimestral y ahorro del 38%, alcanzas la libertad a los {age} años”.",
+  "lifeFreedomAgeQuote": "“A tu ritmo actual, es decir, DCA trimestral y ahorro del 38 %, alcanzas la libertad a los {age} años”.",
   "@lifeFreedomAgeQuote": {
     "placeholders": {
       "age": {}
     }
   },
-  "lifeFreedomYearsSwr": "en {years} años · tasa de retiro seguro del 4%",
+  "lifeFreedomYearsSwr": "en {years} años · tasa de retiro seguro del 4 %",
   "@lifeFreedomYearsSwr": {
     "placeholders": {
       "years": {}
@@ -2879,7 +2880,7 @@
       "days": {}
     }
   },
-  "programsGraduationSummary": "Tu recorrido “{programName}” terminó. Completaste {completed}/{total} días ({consistency}% de constancia){missedSuffix}.",
+  "programsGraduationSummary": "Tu recorrido “{programName}” terminó. Completaste {completed}/{total} días ({consistency} % de constancia){missedSuffix}.",
   "@programsGraduationSummary": {
     "placeholders": {
       "programName": {},
@@ -3487,7 +3488,7 @@
   "onb2Start": "Comenzar",
   "onboardingPhoneEnough": "No necesitas reloj inteligente: LifeOS funciona por completo con los datos de tu teléfono y lo que registres manualmente.",
   "onboardingAhaExampleTag": "ANÁLISIS DE EJEMPLO",
-  "onboardingAhaExampleInsight": "En las semanas en que duermes menos de 6 horas, tus gastos aumentan un 23%.",
+  "onboardingAhaExampleInsight": "En las semanas en que duermes menos de 6 horas, tus gastos aumentan un 23 %.",
   "onboardingAhaExampleSubtitle": "LifeOS busca relaciones en los datos que eliges registrar. Este es un ejemplo ilustrativo, no una predicción; encontrar un patrón requiere suficientes datos coincidentes y no está garantizado.",
   "onb2IntentTitle": "¿Qué es lo que más quieres mejorar ahora?",
   "onb2IntentSub": "Elige una opción: tu gemelo comienza aquí. Siempre puedes cambiarla después.",
@@ -3605,7 +3606,7 @@
   "pw2PriceCaptionYearly": "{price}/año · renovación automática · cancela cuando quieras",
   "pw2PeriodMonthly": "Mensual",
   "pw2PeriodYearly": "Anual",
-  "pw2YearlySavings": "Ahorra {percent}%",
+  "pw2YearlySavings": "Ahorra {percent} %",
   "pw2YearlyTrialNote": "La prueba gratuita se aplica a los planes mensuales: el plan anual comienza de inmediato.",
   "pw2NoTrialNote": "Este producto no tiene prueba, pero Gratis siempre es completo y sin límites. Pruébalo primero si quieres.",
   "pw2StoreFailMsg": "No se pudo acceder a la tienda. Los precios no se cargaron: revisa tu conexión.",
@@ -3821,7 +3822,7 @@
       }
     }
   },
-  "weeklyValuePercent": "{pct}%",
+  "weeklyValuePercent": "{pct} %",
   "@weeklyValuePercent": {
     "placeholders": {
       "pct": {
@@ -4867,7 +4868,7 @@
       }
     }
   },
-  "financeBudgetConsumedPct": "{percent}% usado",
+  "financeBudgetConsumedPct": "{percent} % usado",
   "@financeBudgetConsumedPct": {
     "placeholders": {
       "percent": {
@@ -5038,7 +5039,7 @@
   "dosedTagAdd": "Agregar",
   "aiConfirmReviewTitle": "Revisar resultados de IA",
   "aiConfirmActionsTitle": "Confirmar acciones",
-  "aiConfirmConfidence": "Confianza: {percent}%",
+  "aiConfirmConfidence": "Confianza: {percent} %",
   "@aiConfirmConfidence": {
     "placeholders": {
       "percent": {
@@ -5191,7 +5192,7 @@
   "healthInsightSleepDebtStep2": "Mantén un horario de sueño constante",
   "healthInsightSleepDebtStep3": "Limita las pantallas 1 hora antes de acostarte",
   "healthInsightLoadSpikeTitle": "Aumento brusco de carga de entrenamiento",
-  "healthInsightLoadSpikeReason": "La carga semanal de entrenamiento aumentó un {percent}% respecto a la semana pasada. Los aumentos rápidos pueden incrementar el riesgo de lesión.",
+  "healthInsightLoadSpikeReason": "La carga semanal de entrenamiento aumentó un {percent} % respecto a la semana pasada. Los aumentos rápidos pueden incrementar el riesgo de lesión.",
   "@healthInsightLoadSpikeReason": {
     "placeholders": {
       "percent": {
@@ -5201,16 +5202,13 @@
   },
   "healthInsightLoadSpikeStep1": "Considera una sesión más ligera o un día de recuperación activa",
   "healthInsightLoadSpikeStep2": "Observa si hay fatiga inusual o molestias articulares",
-  "healthInsightLoadSpikeStep3": "Aumenta gradualmente la carga de entrenamiento un 10-15% por semana",
+  "healthInsightLoadSpikeStep3": "Aumenta gradualmente la carga de entrenamiento un 10-15 % por semana",
   "healthInsightStressHighTitle": "Se detectó estrés elevado",
-  "healthInsightStressHighReason": "Tu puntuación de estrés es {score}/100. {detail}",
+  "healthInsightStressHighReason": "Tu puntuación de estrés es {score}/100.",
   "@healthInsightStressHighReason": {
     "placeholders": {
       "score": {
         "type": "int"
-      },
-      "detail": {
-        "type": "String"
       }
     }
   },
@@ -5230,10 +5228,36 @@
   "healthInsightNutritionStep2": "Planifica las comidas de los próximos 2-3 días",
   "healthInsightNutritionStep3": "Prioriza el consumo de proteínas si te cuesta registrar todo",
   "healthInsightCardioTitle": "Métricas cardiometabólicas",
-  "healthInsightCardioReason": "Algunos indicadores cardiometabólicos están fuera del rango normal. {detail}",
-  "@healthInsightCardioReason": {
+  "healthInsightCardioReason": "Algunos indicadores cardiometabólicos están fuera del rango normal.",
+  "healthInsightCardioReasonBloodPressure": "Tu presión arterial promedio de {systolic}/{diastolic} mmHg está fuera del rango normal.",
+  "@healthInsightCardioReasonBloodPressure": {
     "placeholders": {
-      "detail": {
+      "systolic": {
+        "type": "String"
+      },
+      "diastolic": {
+        "type": "String"
+      }
+    }
+  },
+  "healthInsightCardioReasonHba1c": "Tu HbA1c de {value} está fuera del rango normal.",
+  "@healthInsightCardioReasonHba1c": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "healthInsightCardioReasonBoth": "Tu presión arterial promedio de {systolic}/{diastolic} mmHg y tu HbA1c de {hba1c} están fuera del rango normal.",
+  "@healthInsightCardioReasonBoth": {
+    "placeholders": {
+      "systolic": {
+        "type": "String"
+      },
+      "diastolic": {
+        "type": "String"
+      },
+      "hba1c": {
         "type": "String"
       }
     }
@@ -5300,14 +5324,11 @@
   "healthInsightScreeningOverdueStep1": "Revisa tu calendario de pruebas en la cronología de salud",
   "healthInsightScreeningOverdueStep2": "Programa las revisiones vencidas con tu profesional de la salud",
   "healthInsightScreeningOverdueDisclaimer": "Recordatorios generales de cuidado. Tu profesional determina el calendario real de pruebas.",
-  "healthInsightDimensionScoreReason": "Puntuación: {score}/100. {detail}",
+  "healthInsightDimensionScoreReason": "Puntuación: {score}/100.",
   "@healthInsightDimensionScoreReason": {
     "placeholders": {
       "score": {
         "type": "int"
-      },
-      "detail": {
-        "type": "String"
       }
     }
   },
@@ -5828,7 +5849,7 @@
   "courseTypeOnline": "En línea",
   "courseTypeSelfStudy": "Autoestudio",
   "courseTypeBook": "Libro",
-  "coursesProgressPct": "{pct}%",
+  "coursesProgressPct": "{pct} %",
   "@coursesProgressPct": {
     "placeholders": {
       "pct": {
@@ -6047,6 +6068,7 @@
   "mcpConnections": "Tus conexiones",
   "mcpExpires": "Termina el {date}",
   "mcpRevoked": "Revocada",
+  "mcpRevokeWaiting": "Finalizado en este teléfono. Se avisará al servidor en cuanto se pueda conectar con él.",
   "mcpRevoke": "Revocar",
   "mcpAccessLog": "Registro de acceso",
   "mcpAccessLogEmpty": "Aún no hay accesos.",
@@ -6325,7 +6347,7 @@
   "lifeStringsToday": "Hoy",
   "lifeStringsGoalsLabel": "Metas de hoy",
   "lifeStringsSearch": "Buscar",
-  "lifeStringsTasksProgress": "Tareas completadas: {pct} %",
+  "lifeStringsTasksProgress": "Tareas completadas: {pct} %",
   "lifeStringsTasksName": "Tareas diarias",
   "lifeStringsWaterName": "Agua",
   "lifeStringsCaloriesIn": "Calorías consumidas",
@@ -6931,8 +6953,8 @@
   "rk1Keep": "Escriba el código en papel y guárdelo en un lugar que no sea su teléfono. También sirve un gestor de contraseñas que pueda abrir sin este teléfono.",
   "rk1Avoid": "No haga una captura de pantalla, no guarde el código en una nota de este teléfono y no se lo envíe a nadie. Nadie de nuestro equipo se lo pedirá nunca.",
   "rk1Lost": "Si pierde el código, pero sus datos todavía se abren en uno de sus teléfonos, cree allí un código nuevo. Si tampoco tiene un teléfono así, nadie podrá abrir sus datos sincronizados, ni siquiera nosotros.",
-  "rk1Seen": "Si otra persona pudo haber visto el código, cree uno nuevo de inmediato y cambie la contraseña de su cuenta. El código anterior puede seguir funcionando durante al menos una semana, pero solo junto con el acceso a su cuenta. Si alguien ya copió sus datos, ya no es posible retirar esa copia.",
-  "rk1Confirm": "Ingrese el código una vez más para que podamos comprobar que lo anotó bien. La sincronización comienza solo después de eso.",
+  "rk1Seen": "Es posible que alguien haya visto su código anterior. Este código nuevo lo reemplaza: lo que sincronice a partir de ahora queda cerrado para el código anterior. Durante al menos una semana, el código anterior junto con el inicio de sesión de su cuenta todavía abre lo que se sincronizó antes de hoy, así que mantenga seguro su inicio de sesión. Se cierra la sesión en sus otros teléfonos y dejan de sincronizarse hasta que los vuelva a aprobar. Los datos que alguien ya copió no se pueden retirar.",
+  "rk1Confirm": "Ingrese el código una vez más para que podamos comprobar que lo anotó bien.",
   "rk1Invalid": "Eso no parece un código de recuperación. Revíselo e inténtelo de nuevo.",
   "rk1Newer": "Este código se creó con una versión más reciente de LifeOS. Actualice la app en este teléfono e inténtelo de nuevo.",
   "syncNeedsPairing": "Tu cuenta ya tiene datos cifrados. Para abrirlos en este teléfono, apruébalo desde un teléfono que ya se sincroniza o ingresa tu código de recuperación. No se cambió ni se envió nada.",
@@ -7042,6 +7064,10 @@
   "stripNoteNotUnderstood": "No se entendió; no se guardó nada de eso.",
   "stripKindExpense": "Gasto",
   "stripKindMeasure": "Medición",
+  "stripKindPerson": "Persona",
+  "stripFieldPersonName": "Nombre",
+  "stripFieldPersonCard": "¿Qué persona?",
+  "stripPersonNew": "Una persona nueva",
   "stripFieldAmount": "Importe",
   "stripFieldDay": "Día",
   "stripFieldTime": "Hora",
@@ -7151,8 +7177,13 @@
   "recordsPdfNo": "no",
   "recordsPdfScriptNote": "Parte del texto usa una escritura que este PDF no puede dibujar. La exportación ZIP legible la contiene tal cual.",
   "searchTabRecords": "Historial ({count})",
+  "searchReadyTitle": "Vistas listas",
+  "searchReadyWeek": "Últimos 7 días",
+  "searchReadyMoney": "Finanzas, últimos 30 días",
+  "searchReadyHealth": "Salud, últimos 7 días",
   "searchRecordGone": "Este registro ya no se puede mostrar.",
   "searchRecordRelated": "Registros relacionados",
+  "searchRecordOpenPlace": "Abrir donde está guardado",
   "searchAnswerTotal": "Total de estos registros: {amount}",
   "storyHistoryOpen": "Guardado a partir de tus palabras",
   "storyHistoryTitle": "Guardado a partir de tus palabras",
@@ -7221,7 +7252,7 @@
   "lifeTextFinBudgetOverBy": "Excedido en {amount}",
   "lifeTextFinBudgetMonth": "Presupuesto de {month}",
   "lifeTextFinBudgetOfLimit": "de {limit}",
-  "lifeTextFinBudgetSpentPct": "{pct} % gastado · día {day} del mes ({dayPct} %)",
+  "lifeTextFinBudgetSpentPct": "{pct} % gastado · día {day} del mes ({dayPct} %)",
   "lifeTextFinBudgetOverText": "{cat} supera el presupuesto en {amount}.",
   "lifeTextFinNoBudgets": "Aún no hay presupuestos.",
   "lifeTextFinMethodFlat": "Límites fijos",
@@ -7231,8 +7262,8 @@
   "lifeTextFinAllAssigned": "Todos los ingresos están asignados.",
   "lifeTextFinUnassigned": "Sin asignar: {amount}",
   "lifeTextFinOverAssigned": "Asignado de más en {amount}",
-  "lifeTextFinOverPctLine": "↑ {pct} % · {amount} de más",
-  "lifeTextFinPctLine": "{pct} %",
+  "lifeTextFinOverPctLine": "↑ {pct} % · {amount} de más",
+  "lifeTextFinPctLine": "{pct} %",
   "lifeTextFinWeekShort": "s{n}",
   "lifeTextFinTopMerchants": "Más",
   "lifeTextFinPurchases": "{n, plural, =1{1 compra} other{{n} compras}}",
@@ -7435,6 +7466,8 @@
   "imageTextTitle": "Texto de una foto",
   "imageTextIntro": "La foto se lee en este teléfono. No se envía a ningún lado y se borra cuando sales de esta pantalla. No se guarda nada hasta que tú envíes el texto.",
   "imageTextUnavailable": "Este teléfono todavía no puede leer el texto de una foto. Puedes escribir el texto.",
+  "imageTextLatinOnly": "En este teléfono solo se leen letras latinas (A, B, C). Otras escrituras pueden salir con letras equivocadas.",
+  "imageTextOtherLetters": "En este teléfono solo se pueden leer letras latinas (A, B, C) de una foto, no las letras de tu idioma. Puedes escribir el texto.",
   "imageTextFromGallery": "Elegir una foto",
   "imageTextFromCamera": "Tomar una foto",
   "imageTextCropHint": "Arrastra sobre la foto para leer solo una parte.",
@@ -7615,7 +7648,7 @@
   "stripUnitCups": "{count, plural, =1{1 taza} other{{count} tazas}}",
   "stripUnitMood": "{value} de 5",
   "stripUnitBpm": "{value} lpm",
-  "stripUnitPercent": "{value} %",
+  "stripUnitPercent": "{value} %",
   "stripUnitShares": "{count, plural, =1{1 unidad} other{{count} unidades}}",
   "stripEntityKindPerson": "Persona",
   "stripEntityKindAccount": "Cuenta",
@@ -7707,6 +7740,19 @@
   "countryNameJP": "Japón",
   "countryNameKR": "Corea del Sur",
   "countryNameTR": "Turquía",
+  "healthReadTypes": "Qué leer",
+  "healthTypeSleep": "Sueño",
+  "healthTypeWorkout": "Entrenamientos",
+  "healthTypeSteps": "Pasos",
+  "healthReadPeriod": "{count, plural, one{último {count} día} other{últimos {count} días}}",
+  "healthReadSummary": "Se leerá: {what}, {period}.",
+  "healthReadNothing": "Elige al menos un tipo.",
+  "healthPausedNote": "En pausa: no se lee nada hasta que elijas Leer ahora.",
+  "healthReadCancelled": "Lectura cancelada. No se guardó nada de ella.",
+  "healthForgetTitle": "¿Olvidar esta fuente?",
+  "healthForgetStays": "Se queda: los registros que ya guardaste.",
+  "healthForgetGoes": "Se va: la conexión, sus marcas, tu elección de tipos y período, y lo que esta pantalla leyó pero no guardó.",
+  "healthForgetSystem": "El acceso que diste en el sistema solo se puede retirar en los ajustes del sistema.",
   "chatEntryFrom": "Desde {area}",
   "chatEntryHide": "Ocultar",
   "chatEntryExampleHealth": "Por ejemplo: dormí 7 horas, tomé 2 litros de agua",
@@ -7714,9 +7760,115 @@
   "chatEntryExampleEducation": "Por ejemplo: estudié inglés 30 minutos",
   "chatEntryExampleLife": "Por ejemplo: salí a correr temprano, llamar a mamá el viernes",
   "chatEntryExampleVehicle": "Por ejemplo: servicio del auto hoy a los 45.000 km",
+  "rk1WroteDown": "Ya lo anoté",
+  "rk1Field": "Código de recuperación",
+  "rk1Check": "Comprobar código",
+  "rk1ShowAgain": "Mostrar el código otra vez",
+  "rk1Hidden": "El código está oculto mientras LifeOS está en segundo plano.",
+  "rk1NotWritten": "El código nuevo no se guardó. Inténtelo de nuevo; hasta que se guarde, conserve cualquier código que tuviera antes.",
+  "syncKeysRowTitle": "Claves de sincronización cifrada",
+  "syncKeysRowSub": "Código de recuperación, tus teléfonos, el camino de vuelta",
+  "syncKeysTitle": "Sincronización cifrada",
+  "syncKeysSignedOut": "La sincronización cifrada no está activada para esta cuenta en este teléfono.",
+  "syncKeysSignInAgain": "Por tu seguridad, vuelve a iniciar sesión en tu cuenta y luego inténtalo otra vez.",
+  "syncKeysFailed": "No funcionó. Revisa tu conexión e inténtalo de nuevo.",
+  "syncKeysTryAgain": "Reintentar",
+  "syncKeysCancel": "Cancelar",
+  "syncKeysCodeNoMatch": "Este código no abre los datos sincronizados de esta cuenta. Revísalo e inténtalo de nuevo.",
+  "syncKeysSignInNeeded": "En un teléfono nuevo, primero inicias sesión en esta cuenta y luego ingresas el código. El código solo no basta.",
+  "syncKeysSignInApple": "Esta cuenta no tiene contraseña: inicia sesión con Apple. En un teléfono nuevo, primero inicias sesión con la misma cuenta de Apple y luego ingresas el código.",
+  "syncKeysSignInGoogle": "Esta cuenta no tiene contraseña: inicia sesión con Google. En un teléfono nuevo, primero inicias sesión con la misma cuenta de Google y luego ingresas el código.",
+  "syncKeysStartedOver": "Tu sincronización cifrada se empezó de cero el {date}. Lo que se sincronizó antes de esa fecha no se abre en los teléfonos configurados desde entonces.",
+  "syncKeysOwed": "Tus claves cambiaron. Crea ahora un código de recuperación nuevo, para que siempre puedas volver a tus datos.",
+  "syncKeysNoCode": "Todavía no tienes un código de recuperación. Crea uno ahora, para que puedas abrir tus datos en un teléfono nuevo.",
+  "syncKeysReady": "Este teléfono se sincroniza de forma cifrada. Solo tus teléfonos, o tu código de recuperación junto con tu cuenta, pueden abrir tus datos.",
+  "syncKeysNewCode": "Crear un código de recuperación nuevo",
+  "syncKeysAddPhone": "Agregar un teléfono",
+  "syncKeysCodeSeen": "Puede que alguien haya visto mi código",
+  "syncKeysRemoveOthers": "Quitar todos los demás teléfonos",
+  "syncKeysRemoveOthersBody": "Todos tus demás teléfonos dejan de sincronizarse y no pueden leer lo que agregues a partir de ahora. Lo que ya tienen se queda en ellos. Es posible que tengas que volver a iniciar sesión y, después, crearás un código de recuperación nuevo.",
+  "syncKeysRemoveOthersYes": "Quitarlos",
+  "syncKeysOlderStays": "Lo que se sincronizó antes de este paso todavía se abre en tus teléfonos que lo tenían, y con tu nuevo código de recuperación.",
+  "syncKeysPairThis": "Aprobar este teléfono en mi otro teléfono",
+  "syncKeysEnterCode": "Ingresar código de recuperación",
+  "syncKeysEnterCodeBody": "Escribe el código de recuperación que anotaste. Se comprueba antes de guardar nada en este teléfono.",
+  "syncKeysOpen": "Abrir mis datos",
+  "syncKeysOpened": "Tus datos sincronizados vuelven a abrirse en este teléfono.",
+  "syncKeysOpenedOlder": "Tu código abrió una parte de tus datos: lo que se sincronizó antes de que tus claves cambiaran después de crear este código. Para el resto, aprueba este teléfono en otro de tus teléfonos. Si no tienes otro, vuelve atrás para ver las otras opciones.",
+  "syncKeysTakeBack": "Recuperar mi cuenta",
+  "syncKeysTakeBackBody": "Este teléfono tiene tus claves de antes de empezar de cero. Al recuperar la cuenta, vuelven a ser las claves de tu cuenta. Todos tus demás teléfonos dejan de sincronizarse hasta que los vuelvas a aprobar, y lo que los teléfonos configurados después de empezar de cero sincronizaron desde entonces no se abre aquí. Es posible que tengas que volver a iniciar sesión y, después, crearás un código de recuperación nuevo.",
+  "syncKeysTakeBackNo": "Este teléfono no puede recuperar tu cuenta. Usa otro de tus teléfonos que se sincronizaba antes, o tu código de recuperación.",
+  "syncKeysStartOver": "Empezar de cero",
+  "syncKeysStartOverFirst": "¿Todavía tienes tu código de recuperación u otro teléfono con tus datos? Prueba eso primero; puede que abra tus datos sin empezar de cero.",
+  "syncKeysStartOverBody": "Si empiezas de cero, todo lo sincronizado hasta ahora queda bloqueado: no se puede abrir en este teléfono y nadie puede abrirlo por ti, ni siquiera nosotros. Los datos de este teléfono se conservan. Tus demás teléfonos dejan de sincronizarse hasta que los vuelvas a aprobar.",
+  "syncKeysStartOverAgree": "Entiendo que mis datos sincronizados de antes no se pueden abrir aquí.",
+  "syncKeysStartedOverDone": "La sincronización empezó de cero. Crea ahora un código de recuperación nuevo.",
+  "syncKeysSetAside": "Usar la clave de mi cuenta",
+  "syncKeysSetAsideBody": "La clave de este teléfono se deja a un lado, no se borra. Después, aprueba este teléfono en otro de tus teléfonos o ingresa tu código de recuperación.",
+  "syncKeysPairWaiting": "En un teléfono que ya se sincroniza, abre Configuración, Claves de sincronización cifrada, Agregar un teléfono. Mantén esta pantalla abierta.",
+  "syncKeysPairCompare": "Tu otro teléfono muestra ahora un código. Di que sí allí solo si es igual a este:",
+  "syncKeysPaired": "Este teléfono ya abre tus datos sincronizados.",
+  "syncKeysAddWaiting": "Esperando el teléfono nuevo. Mantén esta pantalla abierta.",
+  "syncKeysAddNone": "Ahora mismo ningún teléfono lo está pidiendo. En el teléfono nuevo, inicia sesión y elige “Aprobar este teléfono en mi otro teléfono”.",
+  "syncKeysAddWho": "Estos teléfonos piden abrir tus datos sincronizados. Elige uno solo si lo pediste tú hace un momento, en un teléfono que tienes en la mano:",
+  "syncKeysLookAgain": "Volver a mirar",
+  "syncKeysSameCode": "Mismo código, agregar este teléfono",
+  "syncKeysNotSame": "Los códigos no coinciden",
+  "syncKeysAdded": "Se agregó el teléfono nuevo. Se sincroniza a partir de ahora.",
+  "syncKeysCompareBody": "“{device}” pide abrir tus datos sincronizados. Di que sí solo si lo pediste tú hace un momento, en un teléfono que tienes en la mano, y muestra el mismo código: {code}",
+  "syncKeysNotYouPassword": "Si no fuiste tú, cambia tu contraseña y no apruebes ningún teléfono que no conozcas.",
+  "syncKeysNotYouApple": "Si no fuiste tú, protege tu cuenta de Apple, por ejemplo con una contraseña nueva allí, y no apruebes ningún teléfono que no conozcas.",
+  "syncKeysNotYouGoogle": "Si no fuiste tú, protege tu cuenta de Google, por ejemplo con una contraseña nueva allí, y no apruebes ningún teléfono que no conozcas.",
+  "syncKeysNotYouOther": "Si no fuiste tú, protege la forma en que inicias sesión y no apruebes ningún teléfono que no conozcas.",
+  "syncKeysStartOverNotNeeded": "Este teléfono ya abre tus datos sincronizados. No hace falta empezar de cero.",
+  "syncKeysStartOverNothing": "Todavía no hay una sincronización cifrada que empezar de cero.",
+  "syncKeysStartOverRaced": "Otro teléfono cambió tus claves en el mismo momento. Aquí no se cambió nada. Vuelve atrás y mira otra vez.",
+  "syncKeysStartOverOlderBody": "Este teléfono todavía abre lo que se sincronizó mientras estaba en uso. Si empiezas de cero, lo que tus otros teléfonos sincronizaron después de que este teléfono dejara de sincronizarse queda bloqueado: no se puede abrir en este teléfono y nadie puede abrirlo por ti, ni siquiera nosotros. Tus demás teléfonos dejan de sincronizarse hasta que los vuelvas a aprobar.",
+  "syncKeysStartOverOlderAgree": "Entiendo que los datos que mis otros teléfonos sincronizaron después no se pueden abrir aquí.",
+  "syncKeysPairDiffer": "Si los códigos no son iguales, no apruebes nada en el otro teléfono y empieza de nuevo aquí.",
+  "syncKeysStartAgain": "Empezar de nuevo",
+  "syncKeysNotSameNext": "En el teléfono nuevo, toca “Empezar de nuevo” y luego vuelve a elegirlo aquí.",
+  "syncKeysChanged": "Tu cuenta o este teléfono cambió mientras tanto. Vuelve a mirar antes de intentarlo otra vez.",
+  "searchClearTooltip": "Borrar búsqueda",
+  "zReportPhotoRemove": "Quitar foto",
+  "healthReadNoneHere": "Este teléfono no puede dar ninguno de estos tipos de salud.",
   "startSimpleIntro": "Empieza contando tu día en el chat. Aquí aparecerá más a medida que uses la app.",
   "startHiddenAreas": "{count, plural, one{1 área más aparecerá aquí cuando la uses} other{{count} áreas más aparecerán aquí cuando las uses}}",
   "startShowFormer": "Mostrar la pantalla de inicio completa",
   "startShowSimple": "Usar la pantalla de inicio más sencilla",
+  "correctionValueGone": "un registro que ya no existe",
+  "ritualTitleMorning": "Tu mañana",
+  "ritualTitleEvening": "Tu tarde",
+  "ritualCardStart": "Unas preguntas breves, una por cada área que usas.",
+  "ritualCardContinue": "Continúa donde lo dejaste.",
+  "ritualQuestionSleep": "¿Cómo dormiste?",
+  "ritualQuestionIntention": "¿Qué es lo más importante para ti hoy?",
+  "ritualQuestionMood": "¿Cómo te sientes esta tarde?",
+  "ritualQuestionSpend": "¿Algún gasto o pago?",
+  "ritualQuestionLearn": "¿Algo que aprendiste o que quieres aprender?",
+  "ritualQuestionDone": "¿Qué terminaste hoy?",
+  "ritualQuestionVehicle": "¿Algo sobre tu vehículo, como combustible o mantenimiento?",
+  "ritualQuestionOpen": "¿Algo que anotar?",
+  "ritualStep": "Pregunta {current} de {total}",
+  "ritualAnswerHint": "Tu respuesta",
+  "ritualSend": "Enviar",
+  "ritualSkip": "Omitir",
+  "ritualNotToday": "Hoy no",
+  "ritualDoneMorning": "Eso es todo por esta mañana.",
+  "ritualDoneEvening": "Eso es todo por esta tarde.",
+  "ritualNothingTaken": "Aquí no hay nada que guardar. Puedes contarlo en el chat cuando quieras.",
+  "ritualSettled": "Por ahora no hay nada más que preguntar.",
+  "ritualSkipped": "De acuerdo. Hasta la próxima.",
+  "ritualIsOff": "Las preguntas de la mañana y la tarde están desactivadas.",
+  "ritualEnded": "Este ritual se abrió hace un rato, así que ya no admite respuestas.",
+  "ritualOtherAccount": "Ahora hay otra cuenta abierta, así que aquí no se guarda nada.",
+  "ritualDayNote": "Estas respuestas van al día {day}.",
+  "ritualTurnOff": "Desactivar",
+  "ritualTurnOn": "Activar",
+  "ritualOffSaid": "Las preguntas de la mañana y la tarde están desactivadas. Puedes activarlas en Ajustes.",
+  "ritualChoiceNotKept": "No se pudo guardar esa elección. Inténtalo de nuevo.",
+  "ritualBackToToday": "Volver a Hoy",
+  "ritualSettingsTitle": "Preguntas de la mañana y la tarde",
+  "ritualSettingsSub": "Unas preguntas breves en Hoy por la mañana y por la tarde. Omitirlas siempre está bien.",
   "startShowRiver": "Mostrar el río del día"
 }

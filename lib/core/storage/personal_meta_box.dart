@@ -80,6 +80,9 @@ class PersonalMetaBox {
     'correction_rules',
     // L2-190: the owner's own consent to the outside meaning service.
     'meaning_consent',
+    // L2-102: which ritual slots and questions the owner had on which of the
+    // last 14 dates, and the owner's off choice (never a word of an answer).
+    'ritual_days',
   };
 
   /// Keys that belong to an account or the guest; the rest is of the device.
@@ -114,6 +117,9 @@ class PersonalMetaBox {
     'correction_rules',
     // L2-190: the owner's own consent to the outside meaning service.
     'meaning_consent',
+    // L2-102: which ritual slots and questions the owner had on which of the
+    // last 14 dates, and the owner's off choice (never a word of an answer).
+    'ritual_days',
   };
 
   static final store = OwnedBox<dynamic>(

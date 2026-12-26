@@ -34,7 +34,7 @@ class DriftFinanceSubscriptionPort implements FinanceSubscriptionPort {
       t.deletedAt.isNull() &
       t.kind.isIn(_kinds) &
       t.txType.equals('expense') &
-      o.owns(_db.subscriptions);
+      t.ownerRef.equals(o.ownerRef);
 
   @override
   Future<List<SubscriptionRecord>> subscriptions(String ownerRef) async {
@@ -74,7 +74,7 @@ class DriftFinanceSubscriptionPort implements FinanceSubscriptionPort {
           .insert(
             SubscriptionsCompanion.insert(
               id: recordId,
-              ownerRef: Value(o.rowOwner),
+              ownerRef: Value(o.ownerRef),
               title: row.name,
               amount: amount,
               period: Value(row.period),

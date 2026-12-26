@@ -151,7 +151,7 @@ Deno.test({
       return realFetch(input, init);
     }) as typeof fetch;
     let entry: ((r: Request) => Promise<Response>) | undefined;
-    // deno-lint-ignore no-explicit-any
+    // deno-lint-ignore no-explicit-any -- a stand-in with only the fields the code reads
     (Deno as any).serve = (h: typeof entry) => {
       entry = h;
     };
@@ -339,14 +339,14 @@ Deno.test({
                     status: 1,
                     signedTransactionInfo: signed,
                   }],
-                  // deno-lint-ignore no-explicit-any
+                  // deno-lint-ignore no-explicit-any -- a stand-in with only the fields the code reads
                 } as any),
               fetchTransactionInfo: () =>
                 Promise.reject(new Error("not asked")),
               verifyJws,
               verifyDeviceJws: verifyJws,
               findExisting: async (id) =>
-                // deno-lint-ignore no-explicit-any
+                // deno-lint-ignore no-explicit-any -- a stand-in with only the fields the code reads
                 ((await row("apple", id)) ?? null) as any,
               accountGone: async (id, witness) =>
                 readAccountGone(

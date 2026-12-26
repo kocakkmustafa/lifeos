@@ -126,6 +126,17 @@ const _newCodes = {
 
 // Explicit currency is still present in raw text until persistence. Validate
 // its identity rather than interpreting every marker as the profile currency.
+/// The only currency mark of [raw] is a bare dollar sign ("\$12"): no
+/// "USD", "US\$", "dollar(s)" or "bucks" names it. Such a sign is a dollar of
+/// some place; without a currency the person chose it is asked, never read
+/// as USD (story strip, device desk 19).
+bool captureBareDollarSign(String raw) {
+  final marks = [
+    for (final m in _currency.allMatches(raw)) m.group(0)!.trim().toLowerCase(),
+  ];
+  return marks.isNotEmpty && marks.every((w) => w == r'$');
+}
+
 Set<String> _explicitCurrencyCodes(String raw) => {
   for (final match in _currency.allMatches(raw))
     switch (match.group(0)!.trim().toLowerCase()) {

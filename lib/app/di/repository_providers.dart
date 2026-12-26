@@ -1,3 +1,4 @@
+import 'package:lifeos/app/di/expense_port_binding.dart';
 import 'package:lifeos/app/di/owned_records_provider.dart';
 import 'package:lifeos/features/finance/domain/providers/finance_today_providers.dart';
 import 'package:lifeos/data/repositories/hive_today_focus_store.dart';
@@ -194,6 +195,7 @@ final financeStoryExpenseProvider = Provider<FinanceStoryExpense>((ref) {
     ref.watch(financeRepoProvider),
     BridgeSpendingBrainCell(bridge.ingest, bridge.withdraw),
     FinanceBridgeJournal(),
+    categoryOf: financeRuleCategory,
   );
 });
 

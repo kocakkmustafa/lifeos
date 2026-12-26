@@ -7,30 +7,112 @@ extension _ChatPending on _ChatPageState {
   static ConfirmStrip _newStrip() =>
       buildStoryStrip(activeOwner: currentCaptureOwnerRef);
 
-  /// The confirm strip under the messages, at most 45 % of the screen.
-  Widget _stripHost(ConfirmStrip strip) => ConstrainedBox(
-    constraints: BoxConstraints(
-      maxHeight: MediaQuery.sizeOf(context).height * .45,
-    ),
+  /// The confirm strip under the messages: at most 60 % of the [room] the
+  /// header, the composer and the keyboard leave (desk 19 D: 45 % of the
+  /// whole screen pushed Save, Fix and Drop under an open keyboard).
+  Widget _stripHost(ConfirmStrip strip, double room) => ConstrainedBox(
+    constraints: BoxConstraints(maxHeight: room * .6),
+    // Anchored at the bottom: when the items are taller than the room, the
+    // buttons of the newest one (Save, Fix, Drop, Undo) stay in sight and
+    // the rest scrolls up.
     child: SingleChildScrollView(
+      reverse: true,
       child: ConfirmStripHost(
         strip: strip,
         ownerRefNow: currentCaptureOwnerRef,
         onFill: (t) => _ctrl.text = t,
-        inputOf: (t, o) => typedStoryInput(
-          t,
-          o,
-          // L2-056: the raw draft's id, so a draft worked off again after a
-          // cut gives the same item ids (never a second item of one input).
-          inputId: Zone.current[#chatDraft] as String?,
-          now: _draftAt,
-          appLanguage: Localizations.localeOf(context).languageCode,
-          profileCurrency: ref.read(currencyCodeProvider).asData?.value,
-          temporary: _flowTemporary,
-        ),
+        inputOf: (t, o) async {
+          // Read before the wait: the draft of this send, its moment, the
+          // language and the kind of chat.
+          final inputId = Zone.current[#chatDraft] as String?;
+          final at = _draftAt;
+          final language = Localizations.localeOf(context).languageCode;
+          final temporary = _flowTemporary;
+          final currency = await _storyCurrency();
+          return typedStoryInput(
+            t,
+            o,
+            // L2-056: the raw draft's id, so a draft worked off again after
+            // a cut gives the same item ids (never a second item of one
+            // input).
+            inputId: inputId,
+            now: at,
+            appLanguage: language,
+            profileCurrency: currency.code,
+            currencyChosen: currency.chosen,
+            temporary: temporary,
+          );
+        },
       ),
     ),
   );
+
+  /// How long a send waits for the stored currency. No answer in time =
+  /// unknown: the card or strip asks (never guessed, never lost).
+  static const _currencyLimit = Duration(seconds: 2);
+
+  /// The currency the finance store keeps (the profile's, else its default)
+  /// and whether the person chose it, WAITED for: a provider read once while
+  /// it still loads gave null, and every named amount was 'not clear'
+  /// (device desk 19). Unreadable storage: unknown, so money asks.
+  Future<({String? code, bool chosen})> _storyCurrency() async {
+    try {
+      // Own timer, cancelled with the page: a store that never answers
+      // leaves no timer behind a closed chat.
+      final answer = Completer<String?>();
+      late final Timer limit;
+      limit = Timer(_currencyLimit, () {
+        _currencyWaits.remove(limit);
+        if (!answer.isCompleted) {
+          answer.completeError(TimeoutException('stored currency'));
+        }
+      });
+      _currencyWaits.add(limit);
+      ref
+          .read(financePlanningRepoProvider)
+          .profileCurrency()
+          .then(
+            (v) {
+              limit.cancel();
+              _currencyWaits.remove(limit);
+              if (!answer.isCompleted) answer.complete(v);
+            },
+            onError: (Object e) {
+              limit.cancel();
+              _currencyWaits.remove(limit);
+              if (!answer.isCompleted) answer.completeError(e);
+            },
+          );
+      final chosen = await answer.future;
+      // The default of [currencyCodeProvider] and of the write port.
+      return (code: chosen ?? 'USD', chosen: chosen != null);
+    } on Object {
+      return (code: null, chosen: false);
+    }
+  }
+
+  /// Desk 19 C: a strip item newly saved or undone: the area lists are read
+  /// again at once (the chat lies over the area screen; its lists stay
+  /// alive and would show the old rows until a restart).
+  void _onStripChange() {
+    final strip = _strip;
+    if (strip == null || !mounted) return;
+    final now = {
+      for (final i in strip.items)
+        if (i.state == StripItemState.saved || i.state == StripItemState.undone)
+          '${i.itemId}:${i.state.name}',
+    };
+    final fresh = now.difference(_stripWrote).isNotEmpty;
+    _stripWrote
+      ..clear()
+      ..addAll(now);
+    if (!fresh) return;
+    final c = ProviderScope.containerOf(context, listen: false);
+    refreshStoryAreas(
+      c.invalidate,
+      () => c.read(appRefreshProvider.notifier).bump(),
+    );
+  }
 
   /// L2-054: the visible undo of a done card. Erases exactly the records
   /// this card wrote, one at a time, with the owner they were written for;

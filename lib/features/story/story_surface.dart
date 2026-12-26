@@ -17,11 +17,23 @@ typedef StorySuggestionsBuilder =
       required void Function(String text) onFill,
     });
 
-/// A routed message of a surface goes to the story strip first. Returns the
-/// text of the record parts no kind took (today's path handles it), '' when
-/// every part was taken, null when the strip took nothing.
+/// What the story strip took of a routed message.
+class StoryTaken {
+  const StoryTaken(this.rest, this.parts);
+
+  /// The text of the record parts no kind took (today's path handles it);
+  /// '' when every record part was taken.
+  final String rest;
+
+  /// The indexes of the parts some kind took (of any route). The surface
+  /// answers none of them again: one input has one answer.
+  final Set<int> parts;
+}
+
+/// A routed message of a surface goes to the story strip first. Null when
+/// the strip took nothing.
 typedef StoryRoutedHook =
-    Future<String?> Function(RoutedMessage routed, String text);
+    Future<StoryTaken?> Function(RoutedMessage routed, String text);
 
 /// Runs a command a surface handed over: [say] puts one answer line into the
 /// surface. Asking the person (a yes before a change) is the command's own.

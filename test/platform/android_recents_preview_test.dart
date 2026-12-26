@@ -128,7 +128,13 @@ void main() {
   });
 
   test('the person can still take screenshots', () {
-    for (final source in [activity, guard]) {
+    // L2-125: only the secure window channel of the code screens sets the
+    // flag (test/platform/android_activity_contract_test.dart holds it).
+    final start = activity.indexOf('"lifeos.secure_window"');
+    final end = activity.indexOf('result.success(null)', start);
+    expect(start, greaterThan(0));
+    final outside = activity.replaceRange(start, end, '');
+    for (final source in [outside, guard]) {
       expect(source, isNot(contains('FLAG_SECURE')));
       expect(source, isNot(contains('setFlags(')));
       expect(source, isNot(contains('addFlags(')));

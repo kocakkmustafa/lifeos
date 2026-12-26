@@ -43,6 +43,7 @@ class AiEntryApplyService {
       DateTime date,
     )?
     mirrorToScreens,
+    // The parameter is public, the field is private.
     // ignore: prefer_initializing_formals
   }) : _mirrorToScreens = mirrorToScreens;
 

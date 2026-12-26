@@ -12,7 +12,10 @@ library;
 import 'package:lifeos/core/services/owner_refs.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/domain/compute/quick_capture_parser.dart'
-    show captureAmountSeparatorAmbiguous, captureExplicitCurrencyCode;
+    show
+        captureAmountSeparatorAmbiguous,
+        captureBareDollarSign,
+        captureExplicitCurrencyCode;
 import 'package:lifeos/domain/model_check/model_answer_sources.dart';
 import 'package:lifeos/domain/story/story_kind.dart';
 import 'package:lifeos/domain/story/story_types.dart';
@@ -157,6 +160,7 @@ List<MoneyWords> findMoney(
   required int offset,
   required String language,
   String? profileCurrency,
+  bool currencyChosen = true,
   RegExp? frame,
 }) {
   final marked = <MoneyWords>[];
@@ -189,10 +193,14 @@ List<MoneyWords> findMoney(
       MoneyWords(
         span: SourceSpan(offset + start, offset + end),
         amount: unclear ? null : readWrittenNumber(m.group(0)!, language),
-        currency: captureExplicitCurrencyCode(
-          words,
-          profileCurrency: profileCurrency,
-        ),
+        // A bare "\$" while the person chose no currency: the amount stays,
+        // its currency is asked.
+        currency: !currencyChosen && captureBareDollarSign(words)
+            ? currencyAsked
+            : captureExplicitCurrencyCode(
+                words,
+                profileCurrency: profileCurrency,
+              ),
         marked: true,
         decimals: _decimals(m.group(0)!, language),
       ),

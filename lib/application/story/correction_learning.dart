@@ -15,6 +15,7 @@
 /// - Off until its release step: nothing in the app calls it yet.
 library;
 
+import 'package:lifeos/application/story/correction_fields.dart';
 import 'package:lifeos/application/story/story_history.dart';
 import 'package:lifeos/domain/story/correction_rule.dart';
 import 'package:lifeos/domain/story/story_types.dart';
@@ -149,10 +150,11 @@ class CorrectionLearning {
     }
   }
 
-  /// A field a rule may learn: not free text, not a day or a time (a date
-  /// learned "always" would move every later record to it).
-  static bool _learnable(SourcedField f) =>
-      f.spec is! TextSpec && f.spec is! DaySpec && f.spec is! TimeSpec;
+  /// A field [f] of [kindId] a rule's [value] may go to: the one check of
+  /// [ruleValueFits] (never free text, a day or a time; only a value with
+  /// words for the person).
+  static bool _learnable(String kindId, SourcedField? f, Object value) =>
+      f != null && ruleValueFits(kindId, f, value);
 
   /// The rule's value fits [now]: the same kind of value, and a quantity or
   /// an amount only in the same unit or currency (1500 ml never goes to a
@@ -194,9 +196,12 @@ class CorrectionLearning {
       return CorrectionLearnStatus.foreignOwner;
     }
     final f = record.proposal?.field(field);
+    // The check every save asks too ([ruleValueFits] here, with the field
+    // at hand; [ruleValueKeepable] where only the rule is): a value a rule
+    // can never keep is not asked about. The screen also asks for words.
     if (_store() == null ||
         f == null ||
-        !_learnable(f) ||
+        !ruleValueFits(record.kindId, f, f.value) ||
         correctionWordsOf(wordsOf(record)).isEmpty) {
       return CorrectionLearnStatus.notOffered;
     }
@@ -217,8 +222,11 @@ class CorrectionLearning {
     Object value, {
     Set<String>? words,
   }) async {
-    if (!storableRuleValue(value)) return null;
-    if (!_fits(record.proposal?.field(field)?.value, value)) return null;
+    final own0 = record.proposal?.field(field);
+    if (own0 == null || !ruleValueFits(record.kindId, own0, value)) {
+      return null;
+    }
+    if (!_fits(own0.value, value)) return null;
     if (await offer(record, field) != CorrectionLearnStatus.learned) {
       return null;
     }
@@ -240,7 +248,11 @@ class CorrectionLearning {
       if (r.recordId == record.recordId || !r.canCorrect) continue;
       if (!rule.meets(r.kindId, wordsOf(r))) continue;
       final now = r.proposal!.field(field);
-      if (now == null || !_learnable(now) || _same(now.value, value)) continue;
+      if (now == null ||
+          !_learnable(r.kindId, now, value) ||
+          _same(now.value, value)) {
+        continue;
+      }
       if (!_fits(now.value, value)) continue;
       rows.add(CorrectionPreviewRow(record: r, from: now.value, to: value));
     }
@@ -261,7 +273,8 @@ class CorrectionLearning {
       return const CorrectionLearnResult(CorrectionLearnStatus.foreignOwner);
     }
     final store = _store();
-    if (store == null || !storableRuleValue(rule.value)) {
+    if (store == null ||
+        !ruleValueKeepable(rule.kindId, rule.field, rule.value)) {
       return const CorrectionLearnResult(CorrectionLearnStatus.notOffered);
     }
     // The permission is read again: it may have been switched off since.
@@ -307,7 +320,7 @@ class CorrectionLearning {
       // preview not made here): left as it is.
       if (r == null ||
           f == null ||
-          !_learnable(f) ||
+          !_learnable(rule.kindId, f, rule.value) ||
           // Already at the rule's value: a cut run wrote it; asked again under
           // the rule's key it answers that write, so its id is kept.
           !(_same(f.value, row.from) || _same(f.value, rule.value)) ||
@@ -468,7 +481,11 @@ class CorrectionLearning {
       if (!r.active || r.ownerRef != ownerRef) continue;
       if (!r.meets(p.kindId, text)) continue;
       final f = p.field(r.field);
-      if (f == null || !_learnable(f) || !_fits(f.value, r.value)) continue;
+      if (f == null ||
+          !_learnable(p.kindId, f, r.value) ||
+          !_fits(f.value, r.value)) {
+        continue;
+      }
       (byField[r.field] ??= {}).add(r.value);
     }
     var out = p;

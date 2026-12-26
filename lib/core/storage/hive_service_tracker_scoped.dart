@@ -95,15 +95,26 @@ Map<String, dynamic>? readRecordByStorageKey(String box, String storageKey) {
   return v == null ? null : Map<String, dynamic>.from(v);
 }
 
-/// L2-093 — the trackers (`trackers`) or tracker entries (`tracker_entries`)
-/// of [scope], read only (the record search). The scope is given, never the
-/// session's; a key of another scope is never read.
+/// L2-093 — the trackers (`trackers`), tracker entries (`tracker_entries`),
+/// tracker plans (`tracker_plans`) or the lifestyle journal (`lifestyle`,
+/// r7) of [scope], read only (the record search). The scope is given, never
+/// the session's; a key of another scope is never read.
 List<Map<String, dynamic>> readTrackerListInScope(String box, String scope) {
-  if (box != 'trackers' && box != 'tracker_entries') {
+  if (box != 'trackers' &&
+      box != 'tracker_entries' &&
+      box != 'tracker_plans' &&
+      box != 'lifestyle') {
     throw ArgumentError.value(box, 'box', 'not a tracker list');
   }
   return HiveService._scopedValues(_TrackerScoped._box(box), scope);
 }
+
+/// L2-093 — the day log of earlier versions (`daily_log_entries`) of [scope],
+/// read only (the record search); empty while its box is not open.
+List<Map<String, dynamic>> readDayLogInScope(String scope) =>
+    Hive.isBoxOpen(HiveService._dailyLogEntriesBoxName)
+    ? HiveService._scopedValues(HiveService._dailyLogEntriesBox, scope)
+    : const [];
 
 /// L2-041 — günlük listesi (ana kutu, `<kapsam>::journal_entries`), kapsam
 /// AÇIKÇA verilir (yazma kapısının `TrackerHiveExecutor`u kullanır). Liste
@@ -149,4 +160,47 @@ Future<void> putStreakCurrentInScope(String scope, String status) async {
     HiveService._streakUserStatusBoxName,
   ).put(HiveService._scopedKey(scope, 'current'), {'status': status});
   HiveService._notifyDataChanged();
+}
+
+/// L2-093 r7 — the medicine stock of [scope], read only (the record
+/// search); the bare items of an earlier version (no owner in the key) only
+/// when [bare] (the caller decides by the unclaimed-values rule). Empty while
+/// the box is not open.
+List<Map<String, dynamic>> readSupplementInventoryInScope(
+  String scope, {
+  bool bare = false,
+}) {
+  if (!Hive.isBoxOpen(HiveService._healthInventoryBoxName)) return const [];
+  final box = HiveService._healthInventoryBox;
+  return [
+    ...HiveService._scopedValues(box, scope),
+    if (bare)
+      for (final k in box.keys)
+        if (!k.toString().contains('::'))
+          if (box.get(k) case final Map v) Map<String, dynamic>.from(v),
+  ];
+}
+
+/// L2-093 r7 — the main box for a read-only reader (the record search reads
+/// the people cards through `PeopleCardKeys.read`); null while it is not
+/// open.
+Box<dynamic>? mainBoxIfOpen() => Hive.isBoxOpen(HiveService._mainBoxName)
+    ? Hive.box<dynamic>(HiveService._mainBoxName)
+    : null;
+
+/// L2-093 r7 — the rows of the finance day box that carry [ownerRef]'s
+/// owner envelope, read only (the record search). A row without an owner
+/// (the unclaimed archive of earlier versions) or of another owner is never
+/// returned. Empty while the box is not open.
+List<Map<String, dynamic>> readFinanceDayRowsOf(String ownerRef) {
+  if (ownerRef.isEmpty ||
+      !Hive.isBoxOpen(HiveService._financeDailyEntriesBoxName)) {
+    return const [];
+  }
+  return [
+    for (final v in Hive.box<Map>(
+      HiveService._financeDailyEntriesBoxName,
+    ).values)
+      if (FinanceOwnerEnvelope.owns(v, ownerRef)) Map<String, dynamic>.from(v),
+  ];
 }

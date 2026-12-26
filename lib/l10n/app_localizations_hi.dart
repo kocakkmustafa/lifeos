@@ -6497,6 +6497,9 @@ class AppLocalizationsHi extends AppLocalizations {
       'कार्ड और उसके लिंक हटा दिए जाएँगे। आपके नोट रहेंगे।';
 
   @override
+  String get relatedRecordsTitle => 'संबंधित रिकॉर्ड';
+
+  @override
   String onThisDayTitle(String date) {
     return 'एक साल पहले आज · $date';
   }
@@ -11993,8 +11996,8 @@ class AppLocalizationsHi extends AppLocalizations {
   String get healthInsightStressHighTitle => 'बढ़ा हुआ तनाव मिला';
 
   @override
-  String healthInsightStressHighReason(int score, String detail) {
-    return 'आपका तनाव स्कोर $score/100 है। $detail';
+  String healthInsightStressHighReason(int score) {
+    return 'आपका तनाव स्कोर $score/100 है।';
   }
 
   @override
@@ -12031,8 +12034,29 @@ class AppLocalizationsHi extends AppLocalizations {
   String get healthInsightCardioTitle => 'हृदय और चयापचय के माप';
 
   @override
-  String healthInsightCardioReason(String detail) {
-    return 'कुछ हृदय और चयापचय संकेतक सामान्य सीमा से बाहर हैं। $detail';
+  String get healthInsightCardioReason =>
+      'कुछ हृदय और चयापचय संकेतक सामान्य सीमा से बाहर हैं।';
+
+  @override
+  String healthInsightCardioReasonBloodPressure(
+    String systolic,
+    String diastolic,
+  ) {
+    return 'आपका औसत रक्तचाप $systolic/$diastolic mmHg सामान्य सीमा से बाहर है।';
+  }
+
+  @override
+  String healthInsightCardioReasonHba1c(String value) {
+    return 'आपका HbA1c $value सामान्य सीमा से बाहर है।';
+  }
+
+  @override
+  String healthInsightCardioReasonBoth(
+    String systolic,
+    String diastolic,
+    String hba1c,
+  ) {
+    return 'आपका औसत रक्तचाप $systolic/$diastolic mmHg और आपका HbA1c $hba1c सामान्य सीमा से बाहर हैं।';
   }
 
   @override
@@ -12158,8 +12182,8 @@ class AppLocalizationsHi extends AppLocalizations {
       'सामान्य जागरूकता के अनुस्मारक। जाँच का वास्तविक कार्यक्रम आपका प्रदाता तय करता है।';
 
   @override
-  String healthInsightDimensionScoreReason(int score, String detail) {
-    return 'स्कोर: $score/100। $detail';
+  String healthInsightDimensionScoreReason(int score) {
+    return 'स्कोर: $score/100।';
   }
 
   @override
@@ -13969,6 +13993,10 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get mcpRevoked => 'रद्द किया गया';
+
+  @override
+  String get mcpRevokeWaiting =>
+      'इस फ़ोन पर बंद कर दिया गया। सर्वर से संपर्क होते ही उसे बताया जाएगा।';
 
   @override
   String get mcpRevoke => 'रद्द करें';
@@ -16716,11 +16744,11 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get rk1Seen =>
-      'अगर संभव है कि किसी और ने कोड देख लिया हो, तो तुरंत नया कोड बनाएँ और अपने खाते का पासवर्ड बदलें। पुराना कोड कम से कम एक हफ़्ते तक काम कर सकता है, लेकिन केवल आपके खाते तक पहुँच के साथ। अगर किसी ने पहले ही आपका डेटा कॉपी कर लिया है, तो वह कॉपी वापस नहीं ली जा सकती।';
+      'हो सकता है किसी ने आपका पुराना कोड देख लिया हो। यह नया कोड उसकी जगह लेता है: अब से आप जो सिंक करेंगे, वह पुराने कोड से नहीं खुलेगा। कम से कम एक हफ़्ते तक, पुराना कोड आपके खाते के साइन-इन के साथ मिलकर आज से पहले सिंक किया गया डेटा अब भी खोलता है, इसलिए अपना साइन-इन सुरक्षित रखें। आपके दूसरे फ़ोन साइन आउट हो जाते हैं और तब तक सिंक नहीं करते जब तक आप उन्हें फिर से मंज़ूरी न दें। जो डेटा किसी ने पहले ही कॉपी कर लिया है, उसे वापस नहीं लिया जा सकता।';
 
   @override
   String get rk1Confirm =>
-      'कोड एक बार फिर दर्ज करें, ताकि हम जाँच सकें कि आपने उसे सही लिखा है। सिंक इसके बाद ही शुरू होता है।';
+      'कोड एक बार फिर दर्ज करें, ताकि हम जाँच सकें कि आपने उसे सही लिखा है।';
 
   @override
   String get rk1Invalid =>
@@ -17097,6 +17125,18 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get stripKindMeasure => 'माप';
+
+  @override
+  String get stripKindPerson => 'व्यक्ति';
+
+  @override
+  String get stripFieldPersonName => 'नाम';
+
+  @override
+  String get stripFieldPersonCard => 'कौन-सा व्यक्ति?';
+
+  @override
+  String get stripPersonNew => 'एक नया व्यक्ति';
 
   @override
   String get stripFieldAmount => 'राशि';
@@ -17522,10 +17562,25 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
+  String get searchReadyTitle => 'तैयार दृश्य';
+
+  @override
+  String get searchReadyWeek => 'पिछले 7 दिन';
+
+  @override
+  String get searchReadyMoney => 'वित्त, पिछले 30 दिन';
+
+  @override
+  String get searchReadyHealth => 'स्वास्थ्य, पिछले 7 दिन';
+
+  @override
   String get searchRecordGone => 'यह रिकॉर्ड अब दिखाया नहीं जा सकता।';
 
   @override
   String get searchRecordRelated => 'संबंधित रिकॉर्ड';
+
+  @override
+  String get searchRecordOpenPlace => 'जहाँ सहेजा है वहाँ खोलें';
 
   @override
   String searchAnswerTotal(String amount) {
@@ -18705,6 +18760,14 @@ class AppLocalizationsHi extends AppLocalizations {
       'यह फ़ोन अभी फ़ोटो से टेक्स्ट नहीं पढ़ सकता। आप टेक्स्ट टाइप कर सकते हैं।';
 
   @override
+  String get imageTextLatinOnly =>
+      'इस फ़ोन पर केवल लैटिन अक्षर (A, B, C) पढ़े जाते हैं। दूसरी लिपियाँ ग़लत अक्षरों में आ सकती हैं।';
+
+  @override
+  String get imageTextOtherLetters =>
+      'इस फ़ोन पर फ़ोटो से केवल लैटिन अक्षर (A, B, C) पढ़े जा सकते हैं, आपकी भाषा के अक्षर नहीं। आप टेक्स्ट टाइप कर सकते हैं।';
+
+  @override
   String get imageTextFromGallery => 'फ़ोटो चुनें';
 
   @override
@@ -19661,6 +19724,60 @@ class AppLocalizationsHi extends AppLocalizations {
   String get countryNameTR => 'तुर्किये';
 
   @override
+  String get healthReadTypes => 'क्या पढ़ा जाए';
+
+  @override
+  String get healthTypeSleep => 'नींद';
+
+  @override
+  String get healthTypeWorkout => 'वर्कआउट';
+
+  @override
+  String get healthTypeSteps => 'कदम';
+
+  @override
+  String healthReadPeriod(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'पिछले $count दिन',
+      one: 'पिछले $count दिन',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthReadSummary(String what, String period) {
+    return 'पढ़ा जाएगा: $what, $period.';
+  }
+
+  @override
+  String get healthReadNothing => 'कम से कम एक प्रकार चुनें।';
+
+  @override
+  String get healthPausedNote =>
+      'रुका हुआ: जब तक आप अभी पढ़ें नहीं चुनते, कुछ नहीं पढ़ा जाता।';
+
+  @override
+  String get healthReadCancelled =>
+      'पढ़ना रद्द हुआ। उसमें से कुछ भी नहीं रखा गया।';
+
+  @override
+  String get healthForgetTitle => 'यह स्रोत भूल जाएँ?';
+
+  @override
+  String get healthForgetStays =>
+      'रहता है: वे रिकॉर्ड जो आपने पहले ही सहेजे हैं।';
+
+  @override
+  String get healthForgetGoes =>
+      'जाता है: कनेक्शन, उसके निशान, प्रकार और अवधि का आपका चुनाव, और जो इस स्क्रीन ने पढ़ा पर सहेजा नहीं।';
+
+  @override
+  String get healthForgetSystem =>
+      'सिस्टम में दी गई अनुमति केवल सिस्टम सेटिंग्स में वापस ली जा सकती है।';
+
+  @override
   String chatEntryFrom(String area) {
     return '$area से';
   }
@@ -19686,6 +19803,267 @@ class AppLocalizationsHi extends AppLocalizations {
       'उदाहरण: आज 45,000 किमी पर गाड़ी की सर्विस हुई';
 
   @override
+  String get rk1WroteDown => 'मैंने इसे लिख लिया है';
+
+  @override
+  String get rk1Field => 'रिकवरी कोड';
+
+  @override
+  String get rk1Check => 'कोड जाँचें';
+
+  @override
+  String get rk1ShowAgain => 'कोड फिर से दिखाएँ';
+
+  @override
+  String get rk1Hidden => 'जब तक LifeOS बैकग्राउंड में है, कोड छिपा रहता है।';
+
+  @override
+  String get rk1NotWritten =>
+      'नया कोड सहेजा नहीं गया। फिर से कोशिश करें; जब तक यह सहेजा न जाए, पहले वाला कोई भी कोड संभालकर रखें।';
+
+  @override
+  String get syncKeysRowTitle => 'एन्क्रिप्टेड सिंक की कुंजियाँ';
+
+  @override
+  String get syncKeysRowSub => 'रिकवरी कोड, आपके फ़ोन, वापसी का रास्ता';
+
+  @override
+  String get syncKeysTitle => 'एन्क्रिप्टेड सिंक';
+
+  @override
+  String get syncKeysSignedOut =>
+      'इस फ़ोन पर इस खाते के लिए एन्क्रिप्टेड सिंक चालू नहीं है।';
+
+  @override
+  String get syncKeysSignInAgain =>
+      'आपकी सुरक्षा के लिए, अपने खाते में फिर से साइन इन करें, फिर एक बार और कोशिश करें।';
+
+  @override
+  String get syncKeysFailed =>
+      'यह नहीं हो पाया। अपना कनेक्शन जाँचें और फिर से कोशिश करें।';
+
+  @override
+  String get syncKeysTryAgain => 'फिर से कोशिश करें';
+
+  @override
+  String get syncKeysCancel => 'रद्द करें';
+
+  @override
+  String get syncKeysCodeNoMatch =>
+      'यह कोड इस खाते का सिंक किया हुआ डेटा नहीं खोलता। इसे जाँचें और फिर से कोशिश करें।';
+
+  @override
+  String get syncKeysSignInNeeded =>
+      'नए फ़ोन पर आप पहले इस खाते में साइन इन करते हैं, फिर कोड डालते हैं। सिर्फ़ कोड काफ़ी नहीं है।';
+
+  @override
+  String get syncKeysSignInApple =>
+      'इस खाते का कोई पासवर्ड नहीं है: यह Apple से साइन इन करता है। नए फ़ोन पर आप पहले उसी Apple खाते से साइन इन करते हैं, फिर कोड डालते हैं।';
+
+  @override
+  String get syncKeysSignInGoogle =>
+      'इस खाते का कोई पासवर्ड नहीं है: यह Google से साइन इन करता है। नए फ़ोन पर आप पहले उसी Google खाते से साइन इन करते हैं, फिर कोड डालते हैं।';
+
+  @override
+  String syncKeysStartedOver(String date) {
+    return 'आपका एन्क्रिप्टेड सिंक $date को नए सिरे से शुरू किया गया। उससे पहले सिंक किया गया डेटा उसके बाद सेट किए गए फ़ोन पर नहीं खुलता।';
+  }
+
+  @override
+  String get syncKeysOwed =>
+      'आपकी कुंजियाँ बदल गई हैं। अभी नया रिकवरी कोड बनाएँ, ताकि आप हमेशा अपने डेटा तक वापस पहुँच सकें।';
+
+  @override
+  String get syncKeysNoCode =>
+      'आपके पास अभी कोई रिकवरी कोड नहीं है। अभी एक बनाएँ, ताकि आप नए फ़ोन पर अपना डेटा खोल सकें।';
+
+  @override
+  String get syncKeysReady =>
+      'यह फ़ोन एन्क्रिप्ट करके सिंक करता है। सिर्फ़ आपके फ़ोन, या आपके खाते के साथ आपका रिकवरी कोड, आपका डेटा खोल सकते हैं।';
+
+  @override
+  String get syncKeysNewCode => 'नया रिकवरी कोड बनाएँ';
+
+  @override
+  String get syncKeysAddPhone => 'फ़ोन जोड़ें';
+
+  @override
+  String get syncKeysCodeSeen => 'हो सकता है किसी ने मेरा कोड देख लिया हो';
+
+  @override
+  String get syncKeysRemoveOthers => 'बाकी सभी फ़ोन हटाएँ';
+
+  @override
+  String get syncKeysRemoveOthersBody =>
+      'आपके बाकी सभी फ़ोन सिंक करना बंद कर देते हैं और अब से आप जो जोड़ेंगे, उसे नहीं पढ़ सकते। जो उनके पास पहले से है, वह उन्हीं पर रहता है। हो सकता है आपसे फिर से साइन इन करने को कहा जाए, और उसके बाद आप नया रिकवरी कोड बनाएँगे।';
+
+  @override
+  String get syncKeysRemoveOthersYes => 'हटाएँ';
+
+  @override
+  String get syncKeysOlderStays =>
+      'इस कदम से पहले सिंक किया गया डेटा आपके उन फ़ोन पर अब भी खुलता है जिन पर वह था, और आपके नए रिकवरी कोड से भी।';
+
+  @override
+  String get syncKeysPairThis => 'इस फ़ोन को मेरे दूसरे फ़ोन पर मंज़ूरी दें';
+
+  @override
+  String get syncKeysEnterCode => 'रिकवरी कोड डालें';
+
+  @override
+  String get syncKeysEnterCodeBody =>
+      'वह रिकवरी कोड टाइप करें जो आपने लिखा था। इस फ़ोन पर कुछ भी सहेजने से पहले इसकी जाँच होती है।';
+
+  @override
+  String get syncKeysOpen => 'मेरा डेटा खोलें';
+
+  @override
+  String get syncKeysOpened =>
+      'आपका सिंक किया हुआ डेटा इस फ़ोन पर फिर से खुलता है।';
+
+  @override
+  String get syncKeysOpenedOlder =>
+      'आपके कोड ने आपके डेटा का एक हिस्सा खोला: वह, जो इस कोड के बनने के बाद आपकी कुंजियाँ बदलने से पहले सिंक हुआ था। बाकी के लिए, इस फ़ोन को अपने किसी दूसरे फ़ोन पर मंज़ूरी दें। अगर ऐसा कोई फ़ोन नहीं है, तो दूसरे तरीकों के लिए वापस जाएँ।';
+
+  @override
+  String get syncKeysTakeBack => 'मेरा खाता वापस लें';
+
+  @override
+  String get syncKeysTakeBackBody =>
+      'इस फ़ोन में नए सिरे से शुरू करने से पहले की आपकी कुंजियाँ हैं। वापस लेने पर वे फिर से आपके खाते की कुंजियाँ बन जाती हैं। आपके बाकी सभी फ़ोन तब तक सिंक नहीं करते जब तक आप उन्हें फिर से मंज़ूरी न दें, और नए सिरे से शुरू करने के बाद सेट किए गए फ़ोन ने तब से जो सिंक किया है, वह यहाँ नहीं खुलता। हो सकता है आपसे फिर से साइन इन करने को कहा जाए, और उसके बाद आप नया रिकवरी कोड बनाएँगे।';
+
+  @override
+  String get syncKeysTakeBackNo =>
+      'यह फ़ोन आपका खाता वापस नहीं ले सकता। अपने किसी दूसरे फ़ोन का इस्तेमाल करें जो पहले सिंक करता था, या अपने रिकवरी कोड का।';
+
+  @override
+  String get syncKeysStartOver => 'नए सिरे से शुरू करें';
+
+  @override
+  String get syncKeysStartOverFirst =>
+      'क्या आपके पास अब भी आपका रिकवरी कोड है, या आपके डेटा वाला कोई दूसरा फ़ोन? पहले वह आज़माएँ; हो सकता है उससे नए सिरे से शुरू किए बिना आपका डेटा खुल जाए।';
+
+  @override
+  String get syncKeysStartOverBody =>
+      'अगर आप नए सिरे से शुरू करते हैं, तो अब तक सिंक किया गया सब कुछ बंद रहता है: इसे इस फ़ोन पर नहीं खोला जा सकता, और कोई भी इसे आपके लिए नहीं खोल सकता, हम भी नहीं। इस फ़ोन पर मौजूद डेटा बना रहता है। आपके दूसरे फ़ोन तब तक सिंक नहीं करते जब तक आप उन्हें फिर से मंज़ूरी न दें।';
+
+  @override
+  String get syncKeysStartOverAgree =>
+      'मैं समझता/समझती हूँ कि पहले सिंक किया गया मेरा डेटा यहाँ नहीं खोला जा सकता।';
+
+  @override
+  String get syncKeysStartedOverDone =>
+      'सिंक नए सिरे से शुरू हो गया। अभी नया रिकवरी कोड बनाएँ।';
+
+  @override
+  String get syncKeysSetAside => 'मेरे खाते की कुंजी इस्तेमाल करें';
+
+  @override
+  String get syncKeysSetAsideBody =>
+      'इस फ़ोन की कुंजी अलग रख दी जाती है, मिटाई नहीं जाती। फिर इस फ़ोन को अपने किसी दूसरे फ़ोन पर मंज़ूरी दें, या अपना रिकवरी कोड डालें।';
+
+  @override
+  String get syncKeysPairWaiting =>
+      'जो फ़ोन पहले से सिंक करता है, उस पर सेटिंग, एन्क्रिप्टेड सिंक की कुंजियाँ, फ़ोन जोड़ें खोलें। यह स्क्रीन खुली रखें।';
+
+  @override
+  String get syncKeysPairCompare =>
+      'आपका दूसरा फ़ोन अब एक कोड दिखा रहा है। वहाँ हाँ तभी कहें जब वह इस कोड जैसा ही हो:';
+
+  @override
+  String get syncKeysPaired => 'यह फ़ोन अब आपका सिंक किया हुआ डेटा खोलता है।';
+
+  @override
+  String get syncKeysAddWaiting =>
+      'नए फ़ोन का इंतज़ार है। यह स्क्रीन खुली रखें।';
+
+  @override
+  String get syncKeysAddNone =>
+      'अभी कोई फ़ोन अनुरोध नहीं कर रहा है। नए फ़ोन पर साइन इन करें और “इस फ़ोन को मेरे दूसरे फ़ोन पर मंज़ूरी दें” चुनें।';
+
+  @override
+  String get syncKeysAddWho =>
+      'ये फ़ोन आपका सिंक किया हुआ डेटा खोलने का अनुरोध कर रहे हैं। किसी एक को तभी चुनें जब आपने अभी-अभी खुद उसका अनुरोध किया हो, उस फ़ोन पर जो आपके हाथ में है:';
+
+  @override
+  String get syncKeysLookAgain => 'फिर से देखें';
+
+  @override
+  String get syncKeysSameCode => 'कोड वही है, यह फ़ोन जोड़ें';
+
+  @override
+  String get syncKeysNotSame => 'कोड अलग हैं';
+
+  @override
+  String get syncKeysAdded => 'नया फ़ोन जोड़ दिया गया। यह अब से सिंक करता है।';
+
+  @override
+  String syncKeysCompareBody(String code, String device) {
+    return '“$device” आपका सिंक किया हुआ डेटा खोलने का अनुरोध कर रहा है। हाँ तभी कहें जब आपने अभी-अभी खुद इसका अनुरोध किया हो, उस फ़ोन पर जो आपके हाथ में है, और वह यही कोड दिखाए: $code';
+  }
+
+  @override
+  String get syncKeysNotYouPassword =>
+      'अगर यह आप नहीं थे, तो अपना पासवर्ड बदलें और किसी भी अनजान फ़ोन को मंज़ूरी न दें।';
+
+  @override
+  String get syncKeysNotYouApple =>
+      'अगर यह आप नहीं थे, तो अपना Apple खाता सुरक्षित करें, जैसे वहाँ नया पासवर्ड रखकर, और किसी भी अनजान फ़ोन को मंज़ूरी न दें।';
+
+  @override
+  String get syncKeysNotYouGoogle =>
+      'अगर यह आप नहीं थे, तो अपना Google खाता सुरक्षित करें, जैसे वहाँ नया पासवर्ड रखकर, और किसी भी अनजान फ़ोन को मंज़ूरी न दें।';
+
+  @override
+  String get syncKeysNotYouOther =>
+      'अगर यह आप नहीं थे, तो साइन इन करने का अपना तरीका सुरक्षित करें और किसी भी अनजान फ़ोन को मंज़ूरी न दें।';
+
+  @override
+  String get syncKeysStartOverNotNeeded =>
+      'यह फ़ोन पहले से आपका सिंक किया हुआ डेटा खोलता है। कुछ भी नए सिरे से शुरू करने की ज़रूरत नहीं है।';
+
+  @override
+  String get syncKeysStartOverNothing =>
+      'अभी कोई एन्क्रिप्टेड सिंक नहीं है जिसे नए सिरे से शुरू किया जा सके।';
+
+  @override
+  String get syncKeysStartOverRaced =>
+      'उसी समय किसी दूसरे फ़ोन ने आपकी कुंजियाँ बदल दीं। यहाँ कुछ भी नहीं बदला गया। वापस जाएँ और फिर से देखें।';
+
+  @override
+  String get syncKeysStartOverOlderBody =>
+      'यह फ़ोन अब भी वह डेटा खोलता है जो इसके इस्तेमाल के दौरान सिंक हुआ था। अगर आप नए सिरे से शुरू करते हैं, तो इस फ़ोन के सिंक बंद होने के बाद आपके दूसरे फ़ोन ने जो सिंक किया, वह बंद रहता है: इसे इस फ़ोन पर नहीं खोला जा सकता, और कोई भी इसे आपके लिए नहीं खोल सकता, हम भी नहीं। आपके दूसरे फ़ोन तब तक सिंक नहीं करते जब तक आप उन्हें फिर से मंज़ूरी न दें।';
+
+  @override
+  String get syncKeysStartOverOlderAgree =>
+      'मैं समझता/समझती हूँ कि मेरे दूसरे फ़ोन ने बाद में जो डेटा सिंक किया, उसे यहाँ नहीं खोला जा सकता।';
+
+  @override
+  String get syncKeysPairDiffer =>
+      'अगर कोड एक जैसे नहीं हैं, तो दूसरे फ़ोन पर किसी चीज़ को मंज़ूरी न दें और यहाँ फिर से शुरू करें।';
+
+  @override
+  String get syncKeysStartAgain => 'फिर से शुरू करें';
+
+  @override
+  String get syncKeysNotSameNext =>
+      'नए फ़ोन पर “फिर से शुरू करें” पर टैप करें, फिर यहाँ उसे एक बार और चुनें।';
+
+  @override
+  String get syncKeysChanged =>
+      'इस बीच आपका खाता या यह फ़ोन बदल गया। एक बार और कोशिश करने से पहले फिर से देखें।';
+
+  @override
+  String get searchClearTooltip => 'खोज साफ़ करें';
+
+  @override
+  String get zReportPhotoRemove => 'फ़ोटो हटाएँ';
+
+  @override
+  String get healthReadNoneHere =>
+      'यह फ़ोन इनमें से कोई भी स्वास्थ्य प्रकार नहीं दे सकता।';
+
+  @override
   String get startSimpleIntro =>
       'चैट में अपने दिन के बारे में बताकर शुरू करें। ऐप जितना इस्तेमाल करेंगे, यहाँ उतना ज़्यादा दिखेगा।';
 
@@ -19705,6 +20083,120 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get startShowSimple => 'सरल शुरुआती स्क्रीन इस्तेमाल करें';
+
+  @override
+  String get correctionValueGone => 'एक रिकॉर्ड जो अब मौजूद नहीं है';
+
+  @override
+  String get ritualTitleMorning => 'आपकी सुबह';
+
+  @override
+  String get ritualTitleEvening => 'आपकी शाम';
+
+  @override
+  String get ritualCardStart =>
+      'कुछ छोटे सवाल, हर उस क्षेत्र के लिए एक जिसे आप इस्तेमाल करते हैं।';
+
+  @override
+  String get ritualCardContinue => 'जहाँ छोड़ा था वहीं से जारी रखें।';
+
+  @override
+  String get ritualQuestionSleep => 'नींद कैसी रही?';
+
+  @override
+  String get ritualQuestionIntention => 'आज आपके लिए सबसे ज़रूरी क्या है?';
+
+  @override
+  String get ritualQuestionMood => 'आज शाम आप कैसा महसूस कर रहे हैं?';
+
+  @override
+  String get ritualQuestionSpend => 'कोई खर्च या भुगतान?';
+
+  @override
+  String get ritualQuestionLearn => 'कुछ सीखा या कुछ सीखना चाहते हैं?';
+
+  @override
+  String get ritualQuestionDone => 'आज क्या पूरा हुआ?';
+
+  @override
+  String get ritualQuestionVehicle =>
+      'वाहन के बारे में कुछ, जैसे ईंधन या सर्विस?';
+
+  @override
+  String get ritualQuestionOpen => 'कुछ नोट करना है?';
+
+  @override
+  String ritualStep(int current, int total) {
+    return 'सवाल $current / $total';
+  }
+
+  @override
+  String get ritualAnswerHint => 'आपका जवाब';
+
+  @override
+  String get ritualSend => 'भेजें';
+
+  @override
+  String get ritualSkip => 'छोड़ें';
+
+  @override
+  String get ritualNotToday => 'आज नहीं';
+
+  @override
+  String get ritualDoneMorning => 'आज सुबह के लिए इतना ही।';
+
+  @override
+  String get ritualDoneEvening => 'आज शाम के लिए इतना ही।';
+
+  @override
+  String get ritualNothingTaken =>
+      'यहाँ सहेजने लायक कुछ नहीं है। आप कभी भी चैट में बता सकते हैं।';
+
+  @override
+  String get ritualSettled => 'अभी पूछने के लिए और कुछ नहीं है।';
+
+  @override
+  String get ritualSkipped => 'ठीक है। अगली बार मिलते हैं।';
+
+  @override
+  String get ritualIsOff => 'सुबह और शाम के सवाल बंद हैं।';
+
+  @override
+  String get ritualEnded =>
+      'यह रस्म कुछ समय पहले खोली गई थी, इसलिए अब यह जवाब नहीं लेती।';
+
+  @override
+  String get ritualOtherAccount =>
+      'अभी दूसरा खाता खुला है, इसलिए यहाँ कुछ सहेजा नहीं जाता।';
+
+  @override
+  String ritualDayNote(String day) {
+    return 'ये जवाब $day में जाते हैं।';
+  }
+
+  @override
+  String get ritualTurnOff => 'बंद करें';
+
+  @override
+  String get ritualTurnOn => 'चालू करें';
+
+  @override
+  String get ritualOffSaid =>
+      'सुबह और शाम के सवाल बंद हैं। आप इन्हें सेटिंग्स में फिर चालू कर सकते हैं।';
+
+  @override
+  String get ritualChoiceNotKept =>
+      'यह विकल्प सहेजा नहीं जा सका। कृपया फिर कोशिश करें।';
+
+  @override
+  String get ritualBackToToday => 'आज पर वापस जाएँ';
+
+  @override
+  String get ritualSettingsTitle => 'सुबह और शाम के सवाल';
+
+  @override
+  String get ritualSettingsSub =>
+      'सुबह और शाम आज में कुछ छोटे सवाल। छोड़ना हमेशा ठीक है।';
 
   @override
   String get startShowRiver => 'दिन की धारा दिखाएँ';

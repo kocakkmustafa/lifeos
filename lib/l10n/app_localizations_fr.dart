@@ -107,7 +107,7 @@ class AppLocalizationsFr extends AppLocalizations {
     String tstHours,
     String efficiencyPercent,
   ) {
-    return 'INDICATEURS DU SOMMEIL — CALCULS\n\n1) Temps au lit (TIB)\n   = Heure de réveil − Heure de coucher\n   = $wakeTime − $bedTime\n   = $tibMinutes min  (${tibHours}h)\n\n2) Temps total de sommeil (TST)\n   = TIB − SOL − WASO\n   = $tibMinutes − $solMinutes − $wasoMinutes\n   = $tstMinutes min  (${tstHours}h)\n\n3) Efficacité du sommeil (SE%)\n   = (TST / TIB) × 100\n   = ($tstMinutes / $tibMinutes) × 100\n   = $efficiencyPercent%\n\nDéfinitions\n  SOL  = Latence d’endormissement (temps nécessaire pour s’endormir)\n  WASO = Éveil après l’endormissement (temps d’éveil pendant la nuit)\n\nRéf. : Buysse et al. PSQI 1989 ; AASM Standards\n';
+    return 'INDICATEURS DU SOMMEIL — CALCULS\n\n1) Temps au lit (TIB)\n   = Heure de réveil − Heure de coucher\n   = $wakeTime − $bedTime\n   = $tibMinutes min  (${tibHours}h)\n\n2) Temps total de sommeil (TST)\n   = TIB − SOL − WASO\n   = $tibMinutes − $solMinutes − $wasoMinutes\n   = $tstMinutes min  (${tstHours}h)\n\n3) Efficacité du sommeil (SE%)\n   = (TST / TIB) × 100\n   = ($tstMinutes / $tibMinutes) × 100\n   = $efficiencyPercent %\n\nDéfinitions\n  SOL  = Latence d’endormissement (temps nécessaire pour s’endormir)\n  WASO = Éveil après l’endormissement (temps d’éveil pendant la nuit)\n\nRéf. : Buysse et al. PSQI 1989 ; AASM Standards\n';
   }
 
   @override
@@ -810,7 +810,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String brainInsightDetailInterval(Object low, Object high) {
-    return 'Intervalle à 95 % pour r : $low à $high.';
+    return 'Intervalle à 95 % pour r : $low à $high.';
   }
 
   @override
@@ -2290,7 +2290,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String saglikStringsSleepInsightBelow(int pct) {
-    return 'Votre sommeil moyen sur cette période est inférieur de $pct % à votre objectif.';
+    return 'Votre sommeil moyen sur cette période est inférieur de $pct % à votre objectif.';
   }
 
   @override
@@ -2361,12 +2361,12 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String educationTaskDetailHistoryProgress(Object percent, Object minutes) {
-    return '$percent% · $minutes min travaillées';
+    return '$percent % · $minutes min travaillées';
   }
 
   @override
   String educationTaskDetailSnackSaved(Object minutes, Object percent) {
-    return '$minutes min · $percent% enregistré';
+    return '$minutes min · $percent % enregistré';
   }
 
   @override
@@ -2425,7 +2425,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get educationTrackerDetailForecastLocked =>
-      'À votre rythme actuel (140 min/semaine en moyenne), vous atteindrez environ 78% de votre objectif annuel.';
+      'À votre rythme actuel (140 min/semaine en moyenne), vous atteindrez environ 78 % de votre objectif annuel.';
 
   @override
   String get educationTrackerDetailAdaptiveSuggestion =>
@@ -2433,7 +2433,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String educationTrackerDetailCrushingGoal(Object percent) {
-    return 'Vous dépassez largement votre objectif hebdomadaire ($percent%) ! L’augmenter de 10% ?';
+    return 'Vous dépassez largement votre objectif hebdomadaire ($percent %) ! L’augmenter de 10 % ?';
   }
 
   @override
@@ -2470,7 +2470,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String educationWeeklyReviewGoalsCompleted(Object score) {
-    return 'Vous avez atteint $score% de vos objectifs cette semaine.';
+    return 'Vous avez atteint $score % de vos objectifs cette semaine.';
   }
 
   @override
@@ -3193,7 +3193,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String healthStringsHealthConfidence(int pct) {
-    return 'Confiance $pct %';
+    return 'Confiance $pct %';
   }
 
   @override
@@ -3441,7 +3441,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String healthLowConfidenceWarning(Object percent) {
-    return 'Confiance faible ($percent%). Certaines données sont absentes : sommeil, VFC ou activité.';
+    return 'Confiance faible ($percent %). Certaines données sont absentes : sommeil, VFC ou activité.';
   }
 
   @override
@@ -3454,7 +3454,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String healthScoreConfidencePct(Object percent) {
-    return 'CONFIANCE $percent%';
+    return 'CONFIANCE $percent %';
   }
 
   @override
@@ -3488,7 +3488,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String healthHowWeightConf(Object weight, Object confidence) {
-    return 'Poids $weight% · confiance $confidence%';
+    return 'Poids $weight % · confiance $confidence %';
   }
 
   @override
@@ -3508,7 +3508,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String healthHowDataQuality(Object active, Object total, Object percent) {
-    return '$active domaines sur $total disposent de données suffisantes · confiance moyenne $percent%';
+    return '$active domaines sur $total disposent de données suffisantes · confiance moyenne $percent %';
   }
 
   @override
@@ -6569,6 +6569,9 @@ class AppLocalizationsFr extends AppLocalizations {
       'La fiche et ses liens sont supprimés. Tes notes restent.';
 
   @override
+  String get relatedRecordsTitle => 'Entrées liées';
+
+  @override
   String onThisDayTitle(String date) {
     return 'IL Y A UN AN AUJOURD\'HUI · $date';
   }
@@ -7244,7 +7247,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String financeBudgetOverLimit(Object percent) {
-    return '$percent% · plafond dépassé';
+    return '$percent % · plafond dépassé';
   }
 
   @override
@@ -7292,12 +7295,12 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String lifeFreedomAgeQuote(Object age) {
-    return '« À votre rythme actuel — investissement programmé trimestriel et 38% d’épargne — vous atteignez l’indépendance à $age ans. »';
+    return '« À votre rythme actuel — investissement programmé trimestriel et 38 % d’épargne — vous atteignez l’indépendance à $age ans. »';
   }
 
   @override
   String lifeFreedomYearsSwr(Object years) {
-    return 'dans $years ans · taux de retrait prudent de 4%';
+    return 'dans $years ans · taux de retrait prudent de 4 %';
   }
 
   @override
@@ -7353,7 +7356,7 @@ class AppLocalizationsFr extends AppLocalizations {
     Object consistency,
     Object missedSuffix,
   ) {
-    return 'Votre parcours « $programName » est terminé. Vous avez validé $completed/$total jours ($consistency% de régularité)$missedSuffix.';
+    return 'Votre parcours « $programName » est terminé. Vous avez validé $completed/$total jours ($consistency % de régularité)$missedSuffix.';
   }
 
   @override
@@ -8686,7 +8689,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get onboardingAhaExampleInsight =>
-      'Les semaines où vous dormez moins de 6 heures, vos dépenses augmentent de 23%.';
+      'Les semaines où vous dormez moins de 6 heures, vos dépenses augmentent de 23 %.';
 
   @override
   String get onboardingAhaExampleSubtitle =>
@@ -9078,7 +9081,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String pw2YearlySavings(Object percent) {
-    return 'Économisez $percent%';
+    return 'Économisez $percent %';
   }
 
   @override
@@ -9522,7 +9525,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String weeklyValuePercent(int pct) {
-    return '$pct%';
+    return '$pct %';
   }
 
   @override
@@ -11469,7 +11472,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String financeBudgetConsumedPct(int percent) {
-    return '$percent% utilisé';
+    return '$percent % utilisé';
   }
 
   @override
@@ -11827,7 +11830,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String aiConfirmConfidence(int percent) {
-    return 'Confiance : $percent%';
+    return 'Confiance : $percent %';
   }
 
   @override
@@ -12104,7 +12107,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String healthInsightLoadSpikeReason(int percent) {
-    return 'La charge d’entraînement hebdomadaire a augmenté de $percent% par rapport à la semaine précédente. Une hausse rapide peut augmenter le risque de blessure.';
+    return 'La charge d’entraînement hebdomadaire a augmenté de $percent % par rapport à la semaine précédente. Une hausse rapide peut augmenter le risque de blessure.';
   }
 
   @override
@@ -12117,14 +12120,14 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get healthInsightLoadSpikeStep3 =>
-      'Augmentez progressivement la charge d’entraînement de 10 à 15% par semaine';
+      'Augmentez progressivement la charge d’entraînement de 10 à 15 % par semaine';
 
   @override
   String get healthInsightStressHighTitle => 'Stress élevé détecté';
 
   @override
-  String healthInsightStressHighReason(int score, String detail) {
-    return 'Votre score de stress est de $score/100. $detail';
+  String healthInsightStressHighReason(int score) {
+    return 'Votre score de stress est de $score/100.';
   }
 
   @override
@@ -12163,8 +12166,29 @@ class AppLocalizationsFr extends AppLocalizations {
   String get healthInsightCardioTitle => 'Indicateurs cardiométaboliques';
 
   @override
-  String healthInsightCardioReason(String detail) {
-    return 'Certains indicateurs cardiométaboliques sont hors de l’intervalle normal. $detail';
+  String get healthInsightCardioReason =>
+      'Certains indicateurs cardiométaboliques sont hors de l’intervalle normal.';
+
+  @override
+  String healthInsightCardioReasonBloodPressure(
+    String systolic,
+    String diastolic,
+  ) {
+    return 'Votre tension artérielle moyenne de $systolic/$diastolic mmHg est hors de l’intervalle normal.';
+  }
+
+  @override
+  String healthInsightCardioReasonHba1c(String value) {
+    return 'Votre HbA1c de $value est hors de l’intervalle normal.';
+  }
+
+  @override
+  String healthInsightCardioReasonBoth(
+    String systolic,
+    String diastolic,
+    String hba1c,
+  ) {
+    return 'Votre tension artérielle moyenne de $systolic/$diastolic mmHg et votre HbA1c de $hba1c sont hors de l’intervalle normal.';
   }
 
   @override
@@ -12293,8 +12317,8 @@ class AppLocalizationsFr extends AppLocalizations {
       'Rappels généraux de prévention. Votre professionnel de santé détermine le calendrier réel des dépistages.';
 
   @override
-  String healthInsightDimensionScoreReason(int score, String detail) {
-    return 'Score : $score/100. $detail';
+  String healthInsightDimensionScoreReason(int score) {
+    return 'Score : $score/100.';
   }
 
   @override
@@ -13539,7 +13563,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String coursesProgressPct(int pct) {
-    return '$pct%';
+    return '$pct %';
   }
 
   @override
@@ -14120,6 +14144,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get mcpRevoked => 'Révoquée';
+
+  @override
+  String get mcpRevokeWaiting =>
+      'Arrêté sur ce téléphone. Le serveur sera prévenu dès qu\'il sera joignable.';
 
   @override
   String get mcpRevoke => 'Révoquer';
@@ -15121,7 +15149,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String lifeStringsTasksProgress(int pct) {
-    return 'Tâches terminées : $pct %';
+    return 'Tâches terminées : $pct %';
   }
 
   @override
@@ -16899,11 +16927,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get rk1Seen =>
-      'Si quelqu’un d’autre a pu voir le code, créez-en un nouveau tout de suite et changez le mot de passe de votre compte. L’ancien code peut encore fonctionner pendant au moins une semaine, mais seulement avec un accès à votre compte. Si quelqu’un a déjà copié vos données, il n’est plus possible de retirer cette copie.';
+      'Quelqu’un a peut-être vu votre ancien code. Ce nouveau code le remplace : ce que vous synchronisez à partir de maintenant reste fermé à l’ancien code. Pendant au moins une semaine, l’ancien code, avec la connexion à votre compte, ouvre encore ce qui a été synchronisé avant aujourd’hui ; protégez donc bien votre connexion. Vos autres téléphones sont déconnectés et ne se synchronisent plus tant que vous ne les approuvez pas à nouveau. Les données que quelqu’un a déjà copiées ne peuvent pas être reprises.';
 
   @override
   String get rk1Confirm =>
-      'Saisissez le code encore une fois pour que nous puissions vérifier que vous l’avez bien noté. La synchronisation ne commence qu’ensuite.';
+      'Saisissez le code encore une fois pour que nous puissions vérifier que vous l’avez bien noté.';
 
   @override
   String get rk1Invalid =>
@@ -17286,6 +17314,18 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get stripKindMeasure => 'Mesure';
+
+  @override
+  String get stripKindPerson => 'Personne';
+
+  @override
+  String get stripFieldPersonName => 'Nom';
+
+  @override
+  String get stripFieldPersonCard => 'Quelle personne ?';
+
+  @override
+  String get stripPersonNew => 'Une nouvelle personne';
 
   @override
   String get stripFieldAmount => 'Montant';
@@ -17714,11 +17754,26 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get searchReadyTitle => 'Vues prêtes';
+
+  @override
+  String get searchReadyWeek => '7 derniers jours';
+
+  @override
+  String get searchReadyMoney => 'Finances, 30 derniers jours';
+
+  @override
+  String get searchReadyHealth => 'Santé, 7 derniers jours';
+
+  @override
   String get searchRecordGone =>
       'Cet enregistrement ne peut plus être affiché.';
 
   @override
   String get searchRecordRelated => 'Enregistrements liés';
+
+  @override
+  String get searchRecordOpenPlace => 'Ouvrir là où il est enregistré';
 
   @override
   String searchAnswerTotal(String amount) {
@@ -17991,7 +18046,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String lifeTextFinBudgetSpentPct(int pct, int day, int dayPct) {
-    return '$pct % dépensé · jour $day du mois ($dayPct %)';
+    return '$pct % dépensé · jour $day du mois ($dayPct %)';
   }
 
   @override
@@ -18030,12 +18085,12 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String lifeTextFinOverPctLine(int pct, String amount) {
-    return '↑ $pct % · $amount de trop';
+    return '↑ $pct % · $amount de trop';
   }
 
   @override
   String lifeTextFinPctLine(int pct) {
-    return '$pct %';
+    return '$pct %';
   }
 
   @override
@@ -18906,6 +18961,14 @@ class AppLocalizationsFr extends AppLocalizations {
       'Ce téléphone ne peut pas encore lire le texte d\'une photo. Tu peux saisir le texte à la place.';
 
   @override
+  String get imageTextLatinOnly =>
+      'Sur ce téléphone, seules les lettres latines (A, B, C) sont lues. Les autres écritures peuvent donner de fausses lettres.';
+
+  @override
+  String get imageTextOtherLetters =>
+      'Sur ce téléphone, seules les lettres latines (A, B, C) peuvent être lues sur une photo, pas les lettres de ta langue. Tu peux saisir le texte à la place.';
+
+  @override
   String get imageTextFromGallery => 'Choisir une photo';
 
   @override
@@ -19534,7 +19597,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String stripUnitPercent(String value) {
-    return '$value %';
+    return '$value %';
   }
 
   @override
@@ -19868,6 +19931,59 @@ class AppLocalizationsFr extends AppLocalizations {
   String get countryNameTR => 'Turquie';
 
   @override
+  String get healthReadTypes => 'Ce qui est lu';
+
+  @override
+  String get healthTypeSleep => 'Sommeil';
+
+  @override
+  String get healthTypeWorkout => 'Entraînements';
+
+  @override
+  String get healthTypeSteps => 'Pas';
+
+  @override
+  String healthReadPeriod(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count derniers jours',
+      one: '$count dernier jour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthReadSummary(String what, String period) {
+    return 'Sera lu : $what, $period.';
+  }
+
+  @override
+  String get healthReadNothing => 'Choisis au moins un type.';
+
+  @override
+  String get healthPausedNote =>
+      'En pause : rien n\'est lu tant que tu ne choisis pas Lire maintenant.';
+
+  @override
+  String get healthReadCancelled => 'Lecture annulée. Rien n\'en a été gardé.';
+
+  @override
+  String get healthForgetTitle => 'Oublier cette source ?';
+
+  @override
+  String get healthForgetStays =>
+      'Reste : les données que tu as déjà enregistrées.';
+
+  @override
+  String get healthForgetGoes =>
+      'Part : la connexion, ses marques, ton choix de types et de période, et ce que cet écran a lu sans l\'enregistrer.';
+
+  @override
+  String get healthForgetSystem =>
+      'L\'accès donné dans le système ne peut être retiré que dans les réglages du système.';
+
+  @override
   String chatEntryFrom(String area) {
     return 'Depuis $area';
   }
@@ -19896,6 +20012,272 @@ class AppLocalizationsFr extends AppLocalizations {
       'Par exemple : entretien de la voiture aujourd\'hui à 45 000 km';
 
   @override
+  String get rk1WroteDown => 'Je l’ai noté';
+
+  @override
+  String get rk1Field => 'Code de récupération';
+
+  @override
+  String get rk1Check => 'Vérifier le code';
+
+  @override
+  String get rk1ShowAgain => 'Afficher à nouveau le code';
+
+  @override
+  String get rk1Hidden =>
+      'Le code est masqué tant que LifeOS est en arrière-plan.';
+
+  @override
+  String get rk1NotWritten =>
+      'Le nouveau code n’a pas été enregistré. Réessayez ; tant qu’il n’est pas enregistré, gardez tout code que vous aviez avant.';
+
+  @override
+  String get syncKeysRowTitle => 'Clés de synchronisation chiffrée';
+
+  @override
+  String get syncKeysRowSub =>
+      'Code de récupération, vos téléphones, le chemin du retour';
+
+  @override
+  String get syncKeysTitle => 'Synchronisation chiffrée';
+
+  @override
+  String get syncKeysSignedOut =>
+      'La synchronisation chiffrée n’est pas activée pour ce compte sur ce téléphone.';
+
+  @override
+  String get syncKeysSignInAgain =>
+      'Pour votre sécurité, reconnectez-vous à votre compte, puis réessayez.';
+
+  @override
+  String get syncKeysFailed =>
+      'Cela n’a pas fonctionné. Vérifiez votre connexion et réessayez.';
+
+  @override
+  String get syncKeysTryAgain => 'Réessayer';
+
+  @override
+  String get syncKeysCancel => 'Annuler';
+
+  @override
+  String get syncKeysCodeNoMatch =>
+      'Ce code n’ouvre pas les données synchronisées de ce compte. Vérifiez-le et réessayez.';
+
+  @override
+  String get syncKeysSignInNeeded =>
+      'Sur un nouveau téléphone, vous vous connectez d’abord à ce compte, puis vous saisissez le code. Le code seul ne suffit pas.';
+
+  @override
+  String get syncKeysSignInApple =>
+      'Ce compte n’a pas de mot de passe : il se connecte avec Apple. Sur un nouveau téléphone, vous vous connectez d’abord avec le même compte Apple, puis vous saisissez le code.';
+
+  @override
+  String get syncKeysSignInGoogle =>
+      'Ce compte n’a pas de mot de passe : il se connecte avec Google. Sur un nouveau téléphone, vous vous connectez d’abord avec le même compte Google, puis vous saisissez le code.';
+
+  @override
+  String syncKeysStartedOver(String date) {
+    return 'Votre synchronisation chiffrée est repartie de zéro le $date. Ce qui a été synchronisé avant cette date ne s’ouvre pas sur les téléphones configurés depuis.';
+  }
+
+  @override
+  String get syncKeysOwed =>
+      'Vos clés ont changé. Créez maintenant un nouveau code de récupération, pour pouvoir toujours retrouver vos données.';
+
+  @override
+  String get syncKeysNoCode =>
+      'Vous n’avez pas encore de code de récupération. Créez-en un maintenant, pour pouvoir ouvrir vos données sur un nouveau téléphone.';
+
+  @override
+  String get syncKeysReady =>
+      'Ce téléphone se synchronise de façon chiffrée. Seuls vos téléphones, ou votre code de récupération avec votre compte, peuvent ouvrir vos données.';
+
+  @override
+  String get syncKeysNewCode => 'Créer un nouveau code de récupération';
+
+  @override
+  String get syncKeysAddPhone => 'Ajouter un téléphone';
+
+  @override
+  String get syncKeysCodeSeen => 'Quelqu’un a peut-être vu mon code';
+
+  @override
+  String get syncKeysRemoveOthers => 'Retirer tous les autres téléphones';
+
+  @override
+  String get syncKeysRemoveOthersBody =>
+      'Tous vos autres téléphones arrêtent de se synchroniser et ne peuvent pas lire ce que vous ajoutez à partir de maintenant. Ce qu’ils ont déjà reste sur eux. Il se peut que vous deviez vous reconnecter ; ensuite, vous créez un nouveau code de récupération.';
+
+  @override
+  String get syncKeysRemoveOthersYes => 'Les retirer';
+
+  @override
+  String get syncKeysOlderStays =>
+      'Ce qui a été synchronisé avant cette étape s’ouvre encore sur vos téléphones qui l’avaient, et avec votre nouveau code de récupération.';
+
+  @override
+  String get syncKeysPairThis =>
+      'Approuver ce téléphone sur mon autre téléphone';
+
+  @override
+  String get syncKeysEnterCode => 'Saisir le code de récupération';
+
+  @override
+  String get syncKeysEnterCodeBody =>
+      'Saisissez le code de récupération que vous avez noté. Il est vérifié avant que quoi que ce soit soit enregistré sur ce téléphone.';
+
+  @override
+  String get syncKeysOpen => 'Ouvrir mes données';
+
+  @override
+  String get syncKeysOpened =>
+      'Vos données synchronisées s’ouvrent de nouveau sur ce téléphone.';
+
+  @override
+  String get syncKeysOpenedOlder =>
+      'Votre code a ouvert une partie de vos données : ce qui a été synchronisé avant que vos clés changent, après la création de ce code. Pour le reste, approuvez ce téléphone sur un autre de vos téléphones. Si vous n’en avez pas, revenez en arrière pour les autres solutions.';
+
+  @override
+  String get syncKeysTakeBack => 'Reprendre mon compte';
+
+  @override
+  String get syncKeysTakeBackBody =>
+      'Ce téléphone détient vos clés d’avant le nouveau départ. En reprenant votre compte, elles redeviennent les clés de votre compte. Tous vos autres téléphones arrêtent de se synchroniser tant que vous ne les approuvez pas à nouveau, et ce que les téléphones configurés après le nouveau départ ont synchronisé depuis ne s’ouvre pas ici. Il se peut que vous deviez vous reconnecter ; ensuite, vous créez un nouveau code de récupération.';
+
+  @override
+  String get syncKeysTakeBackNo =>
+      'Ce téléphone ne peut pas reprendre votre compte. Utilisez un autre de vos téléphones qui se synchronisait avant, ou votre code de récupération.';
+
+  @override
+  String get syncKeysStartOver => 'Repartir de zéro';
+
+  @override
+  String get syncKeysStartOverFirst =>
+      'Avez-vous encore votre code de récupération, ou un autre téléphone avec vos données ? Essayez d’abord cela ; cela peut ouvrir vos données sans repartir de zéro.';
+
+  @override
+  String get syncKeysStartOverBody =>
+      'Si vous repartez de zéro, tout ce qui a été synchronisé jusqu’ici reste verrouillé : il ne peut pas être ouvert sur ce téléphone, et personne ne peut l’ouvrir pour vous, pas même nous. Les données sur ce téléphone restent. Vos autres téléphones arrêtent de se synchroniser tant que vous ne les approuvez pas à nouveau.';
+
+  @override
+  String get syncKeysStartOverAgree =>
+      'Je comprends que mes données synchronisées auparavant ne peuvent pas être ouvertes ici.';
+
+  @override
+  String get syncKeysStartedOverDone =>
+      'La synchronisation est repartie de zéro. Créez maintenant un nouveau code de récupération.';
+
+  @override
+  String get syncKeysSetAside => 'Utiliser la clé de mon compte';
+
+  @override
+  String get syncKeysSetAsideBody =>
+      'La clé de ce téléphone est mise de côté, pas supprimée. Ensuite, approuvez ce téléphone sur un autre de vos téléphones, ou saisissez votre code de récupération.';
+
+  @override
+  String get syncKeysPairWaiting =>
+      'Sur un téléphone qui se synchronise déjà, ouvrez Réglages, Clés de synchronisation chiffrée, Ajouter un téléphone. Gardez cet écran ouvert.';
+
+  @override
+  String get syncKeysPairCompare =>
+      'Votre autre téléphone affiche maintenant un code. Ne dites oui là-bas que s’il est identique à celui-ci :';
+
+  @override
+  String get syncKeysPaired =>
+      'Ce téléphone ouvre maintenant vos données synchronisées.';
+
+  @override
+  String get syncKeysAddWaiting =>
+      'En attente du nouveau téléphone. Gardez cet écran ouvert.';
+
+  @override
+  String get syncKeysAddNone =>
+      'Aucun téléphone ne fait de demande en ce moment. Sur le nouveau téléphone, connectez-vous et choisissez « Approuver ce téléphone sur mon autre téléphone ».';
+
+  @override
+  String get syncKeysAddWho =>
+      'Ces téléphones demandent à ouvrir vos données synchronisées. N’en choisissez un que si vous l’avez demandé vous-même à l’instant, sur un téléphone que vous avez en main :';
+
+  @override
+  String get syncKeysLookAgain => 'Vérifier à nouveau';
+
+  @override
+  String get syncKeysSameCode => 'Même code, ajouter ce téléphone';
+
+  @override
+  String get syncKeysNotSame => 'Les codes sont différents';
+
+  @override
+  String get syncKeysAdded =>
+      'Le nouveau téléphone a été ajouté. Il se synchronise à partir de maintenant.';
+
+  @override
+  String syncKeysCompareBody(String code, String device) {
+    return '« $device » demande à ouvrir vos données synchronisées. Ne dites oui que si vous l’avez demandé vous-même à l’instant, sur un téléphone que vous avez en main, et qu’il affiche le même code : $code';
+  }
+
+  @override
+  String get syncKeysNotYouPassword =>
+      'Si ce n’était pas vous, changez votre mot de passe et n’approuvez aucun téléphone que vous ne connaissez pas.';
+
+  @override
+  String get syncKeysNotYouApple =>
+      'Si ce n’était pas vous, sécurisez votre compte Apple, par exemple avec un nouveau mot de passe sur ce compte, et n’approuvez aucun téléphone que vous ne connaissez pas.';
+
+  @override
+  String get syncKeysNotYouGoogle =>
+      'Si ce n’était pas vous, sécurisez votre compte Google, par exemple avec un nouveau mot de passe sur ce compte, et n’approuvez aucun téléphone que vous ne connaissez pas.';
+
+  @override
+  String get syncKeysNotYouOther =>
+      'Si ce n’était pas vous, sécurisez votre moyen de connexion et n’approuvez aucun téléphone que vous ne connaissez pas.';
+
+  @override
+  String get syncKeysStartOverNotNeeded =>
+      'Ce téléphone ouvre déjà vos données synchronisées. Il n’y a pas besoin de repartir de zéro.';
+
+  @override
+  String get syncKeysStartOverNothing =>
+      'Il n’y a pas encore de synchronisation chiffrée à faire repartir de zéro.';
+
+  @override
+  String get syncKeysStartOverRaced =>
+      'Un autre téléphone a changé vos clés au même moment. Rien n’a été modifié ici. Revenez en arrière et vérifiez à nouveau.';
+
+  @override
+  String get syncKeysStartOverOlderBody =>
+      'Ce téléphone ouvre encore ce qui a été synchronisé pendant qu’il était utilisé. Si vous repartez de zéro, ce que vos autres téléphones ont synchronisé après que ce téléphone a cessé de se synchroniser reste verrouillé : il ne peut pas être ouvert sur ce téléphone, et personne ne peut l’ouvrir pour vous, pas même nous. Vos autres téléphones arrêtent de se synchroniser tant que vous ne les approuvez pas à nouveau.';
+
+  @override
+  String get syncKeysStartOverOlderAgree =>
+      'Je comprends que les données synchronisées plus tard par mes autres téléphones ne peuvent pas être ouvertes ici.';
+
+  @override
+  String get syncKeysPairDiffer =>
+      'Si les codes ne sont pas identiques, n’approuvez rien sur l’autre téléphone et recommencez ici.';
+
+  @override
+  String get syncKeysStartAgain => 'Recommencer';
+
+  @override
+  String get syncKeysNotSameNext =>
+      'Sur le nouveau téléphone, touchez « Recommencer », puis choisissez-le ici encore une fois.';
+
+  @override
+  String get syncKeysChanged =>
+      'Votre compte ou ce téléphone a changé entre-temps. Vérifiez à nouveau avant de réessayer.';
+
+  @override
+  String get searchClearTooltip => 'Effacer la recherche';
+
+  @override
+  String get zReportPhotoRemove => 'Retirer la photo';
+
+  @override
+  String get healthReadNoneHere =>
+      'Ce téléphone ne peut fournir aucun de ces types de santé.';
+
+  @override
   String get startSimpleIntro =>
       'Commencez par raconter votre journée dans le chat. D’autres éléments apparaîtront ici au fil de votre utilisation.';
 
@@ -19916,6 +20298,122 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get startShowSimple => 'Utiliser l’écran d’accueil simplifié';
+
+  @override
+  String get correctionValueGone => 'un élément qui n’existe plus';
+
+  @override
+  String get ritualTitleMorning => 'Votre matinée';
+
+  @override
+  String get ritualTitleEvening => 'Votre soirée';
+
+  @override
+  String get ritualCardStart =>
+      'Quelques questions courtes, une par domaine que vous utilisez.';
+
+  @override
+  String get ritualCardContinue => 'Reprenez là où vous vous êtes arrêté.';
+
+  @override
+  String get ritualQuestionSleep => 'Comment avez-vous dormi ?';
+
+  @override
+  String get ritualQuestionIntention =>
+      'Qu’est-ce qui compte le plus pour vous aujourd’hui ?';
+
+  @override
+  String get ritualQuestionMood => 'Comment vous sentez-vous ce soir ?';
+
+  @override
+  String get ritualQuestionSpend => 'Une dépense ou un paiement ?';
+
+  @override
+  String get ritualQuestionLearn => 'Quelque chose appris ou à apprendre ?';
+
+  @override
+  String get ritualQuestionDone => 'Qu’avez-vous terminé aujourd’hui ?';
+
+  @override
+  String get ritualQuestionVehicle =>
+      'Quelque chose concernant votre véhicule, comme le carburant ou un entretien ?';
+
+  @override
+  String get ritualQuestionOpen => 'Quelque chose à noter ?';
+
+  @override
+  String ritualStep(int current, int total) {
+    return 'Question $current sur $total';
+  }
+
+  @override
+  String get ritualAnswerHint => 'Votre réponse';
+
+  @override
+  String get ritualSend => 'Envoyer';
+
+  @override
+  String get ritualSkip => 'Passer';
+
+  @override
+  String get ritualNotToday => 'Pas aujourd’hui';
+
+  @override
+  String get ritualDoneMorning => 'C’est tout pour ce matin.';
+
+  @override
+  String get ritualDoneEvening => 'C’est tout pour ce soir.';
+
+  @override
+  String get ritualNothingTaken =>
+      'Rien à enregistrer ici. Vous pouvez le dire dans le chat à tout moment.';
+
+  @override
+  String get ritualSettled => 'Plus rien à demander pour l’instant.';
+
+  @override
+  String get ritualSkipped => 'D’accord. À la prochaine.';
+
+  @override
+  String get ritualIsOff =>
+      'Les questions du matin et du soir sont désactivées.';
+
+  @override
+  String get ritualEnded =>
+      'Ce rituel a été ouvert il y a un moment, il n’accepte plus de réponses.';
+
+  @override
+  String get ritualOtherAccount =>
+      'Un autre compte est connecté, rien n’est donc enregistré ici.';
+
+  @override
+  String ritualDayNote(String day) {
+    return 'Ces réponses vont au $day.';
+  }
+
+  @override
+  String get ritualTurnOff => 'Désactiver';
+
+  @override
+  String get ritualTurnOn => 'Activer';
+
+  @override
+  String get ritualOffSaid =>
+      'Les questions du matin et du soir sont désactivées. Vous pouvez les réactiver dans les Réglages.';
+
+  @override
+  String get ritualChoiceNotKept =>
+      'Ce choix n’a pas pu être enregistré. Veuillez réessayer.';
+
+  @override
+  String get ritualBackToToday => 'Retour à Aujourd’hui';
+
+  @override
+  String get ritualSettingsTitle => 'Questions du matin et du soir';
+
+  @override
+  String get ritualSettingsSub =>
+      'Quelques questions courtes dans Aujourd’hui, le matin et le soir. Passer est toujours possible.';
 
   @override
   String get startShowRiver => 'Afficher la rivière du jour';

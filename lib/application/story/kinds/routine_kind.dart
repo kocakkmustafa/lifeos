@@ -546,7 +546,9 @@ class RoutineTotal implements KindTotal {
 
 class RoutineKind implements StoryKind, KindDuplicates, KindPrepare {
   RoutineKind({RoutineStoryPort? port, this.release = KindRelease.off})
-    : _port = port; // ignore: prefer_initializing_formals
+    // The parameter is public, the field is private.
+    // ignore: prefer_initializing_formals
+    : _port = port;
 
   static const kindId = 'routine';
   final RoutineStoryPort? _port;

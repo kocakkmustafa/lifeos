@@ -76,7 +76,7 @@ class DriftRulePreviewRows implements FinanceRulePreviewRows {
     if (o.ownerRef != ownerRef) throw const RuleRowsForeignOwner();
     final rows =
         await (selectOf(_db, o, _db.financeTransactions)..where(
-              (t) => t.deletedAt.isNull() & o.owns(_db.financeTransactions),
+              (t) => t.deletedAt.isNull() & t.ownerRef.equals(o.ownerRef),
             ))
             .get();
     return [for (final r in rows) RulePreviewRow(r.id, r.note, r.category)];

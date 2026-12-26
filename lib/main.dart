@@ -242,6 +242,8 @@ Future<void> main() async {
     container.read(privateDataErasureProvider);
     // L2-168: keys of external connections that ended leave the device.
     unawaited(dropEndedMcpKeysAtStart(container));
+    // L2-169: revocations that waited for the server, for their own account.
+    bindPendingMcpRevokes(container);
     // LIFE-155: sunucudaki rıza kaydı yerel karardan geride kaldıysa (geri
     // çekme gidemedi), o hesap oturum açınca eşitlenir. Bekleyen yoksa ağ
     // çağrısı yok.

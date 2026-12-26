@@ -8,6 +8,7 @@ import 'package:flutter/foundation.dart';
 
 import 'package:lifeos/core/security/encrypted_box_opener.dart';
 import 'package:lifeos/core/services/account_switch_barrier.dart';
+import 'package:lifeos/core/storage/health_entry_store.dart';
 import 'package:lifeos/core/storage/record_erasure_hook.dart';
 import 'package:lifeos/core/storage/record_write_lock.dart';
 import 'package:lifeos/app/di/habit_check_port_binding.dart';
@@ -24,6 +25,7 @@ import 'package:lifeos/data/repositories/tracker_hive_executor.dart';
 import 'package:lifeos/data/repositories/write_gate_startup.dart';
 import 'package:lifeos/data/write_families/families_044.dart';
 import 'package:lifeos/data/write_families/families_077.dart';
+import 'package:lifeos/data/write_families/families_083.dart';
 import 'package:lifeos/data/write_families/registry.dart';
 import 'package:lifeos/app/di/daily_health_binding.dart';
 import 'package:lifeos/app/di/health_source_connect_binding.dart';
@@ -40,8 +42,12 @@ import 'package:lifeos/app/di/finance_subscription_binding.dart';
 import 'package:lifeos/app/di/measure_port_binding.dart';
 import 'package:lifeos/app/di/old_records_search_binding.dart';
 import 'package:lifeos/app/di/routine_story_port_binding.dart';
+import 'package:lifeos/app/di/story_brain_binding.dart';
 import 'package:lifeos/app/di/story_history_binding.dart';
 import 'package:lifeos/app/di/task_story_binding.dart';
+import 'package:lifeos/app/di/person_story_binding.dart';
+import 'package:lifeos/application/story/kinds/person_kind.dart'
+    show PersonStoryPorts;
 import 'package:lifeos/application/story/kinds/task_kind.dart'
     show TaskStoryPorts;
 import 'package:lifeos/app/di/story_origin_binding.dart';
@@ -108,6 +114,7 @@ class WriteGateRuntime {
     unbindStoryHistory();
     unbindOldRecordSearch();
     TaskStoryPorts.current = null;
+    PersonStoryPorts.current = null;
     MoodEntryPorts.current = null;
     HabitCheckPorts.current = null;
     JournalEntryPorts.current = null;
@@ -115,6 +122,7 @@ class WriteGateRuntime {
     // The open brain store is bound by the brain's own opening (before the
     // gate in the app): only a test clears it.
     BrainStore.bound = null;
+    unbindStoryBrain();
     unbindAssetStory();
     unbindFinanceRules();
     unbindFinanceBudget();
@@ -135,10 +143,14 @@ class WriteGateRuntime {
       journal: journal,
       // LIFE-099c2b4: izci kutuları (kapsamlı hedef) TrackerHiveExecutor'da;
       // geri kalan hive hedefleri HiveDataExecutor'a devredilir.
-      data: wrapExecutor077(
-        wrapExecutor044(
-          TrackerHiveExecutor(
-            others: HiveDataExecutor(openBox: EncryptedBoxOpener.open<String>),
+      data: wrapExecutor083(
+        wrapExecutor077(
+          wrapExecutor044(
+            TrackerHiveExecutor(
+              others: HiveDataExecutor(
+                openBox: EncryptedBoxOpener.open<String>,
+              ),
+            ),
           ),
         ),
       ),
@@ -192,6 +204,7 @@ Future<WriteGateStartupResult?> startWriteGateRuntime(
   MeasureEntryPorts.current = null;
   RoutineStoryPorts.current = null;
   TaskStoryPorts.current = null;
+  PersonStoryPorts.current = null;
   // L2-156: the source ports of the old instance (bound again below).
   MoodEntryPorts.current = null;
   HabitCheckPorts.current = null;
@@ -207,6 +220,7 @@ Future<WriteGateStartupResult?> startWriteGateRuntime(
   unbindFinancePortfolio();
   unbindSourceFileImport();
   unbindHealthSourceConnect();
+  unbindStoryBrain();
   // YENİ-66b: kapı commit'i hesap değişimi bariyerini tutar. DB'ye bağlı
   // değildir (süreç içi sayaç); kurulum düşse de bağlı kalır.
   WriteGateBarrier.hold = AccountSwitchBarrier.hold;
@@ -266,9 +280,11 @@ Future<WriteGateStartupResult?> startWriteGateRuntime(
     // L2-062: the expense and measure kinds meet their families.
     bindExpensePort(db);
     bindMeasurePort();
+    bindStoryBrain(); // L2-100: a story's water and sleep in the insights
     // L2-082: the routine kind meets the routines family.
     bindRoutineStoryPort(db);
     bindTaskStoryPort(db); // L2-081: tasks told in a story
+    bindPersonStoryPort(); // L2-083: people told in a story
     // L2-151: the strip of a surface reads this journal and the stored switch.
     bindStoryStrip();
     // L2-154: the daily health suggestion of the strip (no read while off).
@@ -283,6 +299,8 @@ Future<WriteGateStartupResult?> startWriteGateRuntime(
       planFor: rt.planFor,
       now: (clock ?? DateTime.now)(),
     );
+    // L2-100: a cell write rolled back above is made again.
+    HealthEntryStore.changed();
     log(
       'write_gate_startup: ok purged=${r.purgedRows} '
       'processed=${r.processedRows} skipped=${r.skippedRows}'

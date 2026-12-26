@@ -47,8 +47,10 @@ void main() {
 
   test('nothing widens the compiled permission set', () {
     expect(File('permission_handler.yaml').existsSync(), isFalse);
-    expect(File('ios/Flutter/permission_handler.resolved.json').existsSync(),
-        isFalse);
+    expect(
+      File('ios/Flutter/permission_handler.resolved.json').existsSync(),
+      isFalse,
+    );
     for (final path in [
       'ios/Flutter/Debug.xcconfig',
       'ios/Flutter/Release.xcconfig',
@@ -61,13 +63,12 @@ void main() {
   });
 
   test('Info.plist holds only the purpose keys the app uses', () {
-    final plist = File('ios/Runner/Info.plist')
-        .readAsStringSync()
-        .replaceAll(RegExp(r'<!--[\s\S]*?-->'), '');
-    final keys = RegExp(r'<key>(NS[A-Za-z]+UsageDescription)</key>')
-        .allMatches(plist)
-        .map((m) => m.group(1)!)
-        .toSet();
+    final plist = File(
+      'ios/Runner/Info.plist',
+    ).readAsStringSync().replaceAll(RegExp(r'<!--[\s\S]*?-->'), '');
+    final keys = RegExp(
+      r'<key>(NS[A-Za-z]+UsageDescription)</key>',
+    ).allMatches(plist).map((m) => m.group(1)!).toSet();
     expect(keys, _purposeKeys);
     // The plugin merges every Info.plist it finds; the widget asks for none.
     final widget = File('ios/LifeOSWidget/Info.plist').readAsStringSync();
@@ -79,9 +80,9 @@ void main() {
     for (final f in Directory('lib').listSync(recursive: true)) {
       if (f is! File || !f.path.endsWith('.dart')) continue;
       used.addAll(
-        RegExp(r'\bPermission\.([a-zA-Z]+)\b')
-            .allMatches(f.readAsStringSync())
-            .map((m) => m.group(1)!),
+        RegExp(
+          r'\bPermission\.([a-zA-Z]+)\b',
+        ).allMatches(f.readAsStringSync()).map((m) => m.group(1)!),
       );
     }
     expect(used, {'microphone'});

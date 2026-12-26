@@ -4,6 +4,9 @@
 // for the signed-in owner only.
 import 'dart:convert';
 
+import 'dart:io';
+
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -65,10 +68,14 @@ String _session(String user) {
 
 class _Net {
   final calls = <(String, Map<String, dynamic>)>[];
+
+  /// L2-169: false is a phone without a connection.
+  bool online = true;
   SupabaseClient client() => SupabaseClient(
     'https://fixture.invalid',
     'anon-part',
     httpClient: MockClient((req) async {
+      if (!online) throw http.ClientException('offline', req.url);
       final name = req.url.pathSegments.last;
       calls.add((name, jsonDecode(req.body) as Map<String, dynamic>));
       return switch (name) {
@@ -131,7 +138,69 @@ List<Override> _startWithoutMcp() => [
 ];
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   setUp(() => SharedPreferences.setMockInitialValues({}));
+
+  test('L2-169: a revocation made offline is sent by the start binding when '
+      'the app comes back, for its own account', () async {
+    final net = _Net();
+    final client = net.client();
+    addTearDown(client.dispose);
+    await client.auth.setInitialSession(_session(_ownerA));
+    final c = await _container(client: client, account: _ownerA);
+    final service = c.read(mcpConnectServiceProvider);
+    final id = (await _approve(c)).record.tokenId;
+
+    net.online = false;
+    expect(await service.revoke(id), isFalse);
+    expect((await const McpTokenStore().list()).single.revokePending, isTrue);
+
+    // The start: the account is signed in, still offline. Nothing is lost.
+    bindPendingMcpRevokes(c);
+    addTearDown(unbindPendingMcpRevokes);
+    await pumpEventQueue();
+    expect(net.calls.where((x) => x.$1 == 'mcp_revoke'), isEmpty);
+    expect((await const McpTokenStore().list()).single.revokePending, isTrue);
+
+    // Back online, the app comes back to the front: sent once.
+    net.online = true;
+    final binding = TestWidgetsFlutterBinding.instance;
+    binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await pumpEventQueue();
+    expect(net.calls.where((x) => x.$1 == 'mcp_revoke').map((x) => x.$2), [
+      {'p_token_id': id},
+    ]);
+    expect((await const McpTokenStore().list()).single.revokePending, isFalse);
+  });
+
+  test(
+    'L2-169: another account signed in sends nothing of the first',
+    () async {
+      final net = _Net();
+      final client = net.client();
+      addTearDown(client.dispose);
+      await client.auth.setInitialSession(_session(_ownerA));
+      final a = await _container(client: client, account: _ownerA);
+      final id = (await _approve(a)).record.tokenId;
+      net.online = false;
+      await a.read(mcpConnectServiceProvider).revoke(id);
+      net.online = true;
+
+      await client.auth.setInitialSession(_session(_ownerB));
+      final b = await _container(client: client, account: _ownerB);
+      bindPendingMcpRevokes(b);
+      addTearDown(unbindPendingMcpRevokes);
+      await pumpEventQueue();
+      expect(net.calls.where((x) => x.$1 == 'mcp_revoke'), isEmpty);
+      expect((await const McpTokenStore().list()).single.revokePending, isTrue);
+    },
+  );
+
+  test('L2-169: the start binds the sending of waiting revocations', () {
+    final main = File('lib/main.dart').readAsStringSync();
+    expect(main, contains('bindPendingMcpRevokes(container);'));
+  });
 
   test('the start binds the server side; off with the release switch', () {
     // Red without the line in consentOverrides.

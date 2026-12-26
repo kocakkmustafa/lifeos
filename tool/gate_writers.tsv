@@ -8,7 +8,6 @@ GATE-DRIFT	features/finance/data/finance_owner_purge.dart	account deletion: ever
 GATE-HIVE	core/health/data_self_check.dart	named exemption "repair" and "self check": broken rows without an id, under the record lock · LIFE-099c2f1
 GATE-HIVE	core/migrations/migration_runner.dart	named exemption "migration": schema steps of the old boxes, under the record lock · LIFE-099c2f1
 GATE-HIVE	core/sync/resync_backup_restore.dart	named exemption "restore from backup", under the record lock · LIFE-099c2f1
-GATE-HIVE	core/services/sync_service.dart	sync receipt: the sent tracker entry written back unchanged except its sync flags, after a revision check · follow-up: moves behind the gate with the sync of L2-131
 GATE-HIVE	features/brain/data/people_store.dart	people cards in one device key; one key per owner, then the gate · L2-083 (named by L2-044)
 GATE-HIVE	features/health/integrations/health_platform_service_impl.dart	old platform health sync writes the day's values into the owner's health box; the new reads go through the source strip · follow-up: retired or gated when L2-152 and L2-153 are switched on
 RECORDS	data/database/owned_rows.dart	account deletion: every row of ONE owner removed from each owned table (records and its outbox among them), in one transaction; erasure, no record written · L2-038

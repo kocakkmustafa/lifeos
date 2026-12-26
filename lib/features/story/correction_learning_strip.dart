@@ -23,6 +23,10 @@ bool _same(Object? a, Object? b) =>
 
 /// [items] with the learned values of [ownerRef]'s rules. A failure leaves
 /// an item as it was (the person sees and fixes what was said).
+///
+/// [onlyFields] (item id to field keys): only these fields take a rule in
+/// this call, for the ones a kind's prepare step made after the first call
+/// (the person's card); `null` = every field.
 Future<List<StripItem>> learnedStripItems(
   List<StripItem> items, {
   required String ownerRef,
@@ -31,6 +35,7 @@ Future<List<StripItem>> learnedStripItems(
   required DateTime now,
   StoryKinds? kinds,
   CorrectionLearning? learning,
+  Map<String, Set<String>>? onlyFields,
 }) async {
   if (!correctionLearningOn || items.isEmpty) return items;
   final l =
@@ -44,7 +49,10 @@ Future<List<StripItem>> learnedStripItems(
   for (final item in items) {
     var it = item;
     try {
-      if (item.source == null &&
+      final only = onlyFields?[item.itemId] ?? const <String>{};
+      if ((onlyFields == null || only.isNotEmpty) &&
+          item.source == null &&
+          item.input.ownerRef == ownerRef &&
           item.state == StripItemState.open &&
           item.origin != StoryOrigin.example &&
           item.input.origin != StoryOrigin.example) {
@@ -52,6 +60,7 @@ Future<List<StripItem>> learnedStripItems(
         final adjusted = await l.adjust(ownerRef, p, originRefOf(item).words);
         if (!identical(adjusted, p)) {
           for (final f in adjusted.fields) {
+            if (onlyFields != null && !only.contains(f.key)) continue;
             if (_same(p.field(f.key)?.value, f.value)) continue;
             it = commit.fix(it, f.key, f.value, now);
           }

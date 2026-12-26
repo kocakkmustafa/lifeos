@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:hive_ce/hive.dart';
 
 import 'package:lifeos/core/services/scope_service.dart';
@@ -51,6 +52,24 @@ abstract final class PeopleCardKeys {
       for (final m in raw)
         if (m is Map && m['id'] is String) Map<String, Object?>.from(m),
   ];
+
+  /// L2-083: true when a key [scope] sees holds an entry that is no card
+  /// (not a map with an id) or is no list at all. A rewrite of such a list
+  /// would drop that entry: every writer refuses instead.
+  static bool unreadable(
+    Box<dynamic> box,
+    String scope, {
+    String? Function(String scope) owner = legacyOwner,
+  }) {
+    bool bad(Object? raw) =>
+        raw != null &&
+        (raw is! List ||
+            raw.any((m) => m is! Map || m['id'] is! String || m['id'] == ''));
+    if (bad(box.get(keyOf(scope)))) return true;
+    return box.containsKey(legacyKey) &&
+        owner(scope) == scope &&
+        bad(box.get(legacyKey));
+  }
 
   /// The cards [scope] sees: its own key, then the bare cards when [scope]
   /// owns the bare key and its own key has no card of that id (a take-over
@@ -267,9 +286,18 @@ abstract final class PeopleCardKeys {
   /// move): no write is built on a list another one is replacing.
   static Future<T> serial<T>(Future<T> Function() change) {
     final result = _tail.then((_) => change());
-    _tail = result.then<void>((_) {}, onError: (Object _) {});
+    _tail = result
+        .then<void>((_) {}, onError: (Object _) {})
+        .whenComplete(() => _changes.value++);
     return result;
   }
+
+  static final _changes = ValueNotifier<int>(0);
+
+  /// Told after every change in the queue ([serial]): a gate write, its
+  /// undo, a change on the people screen, the guest move. The list on
+  /// screen reads again.
+  static Listenable get changes => _changes;
 
   /// Erases the cards of [scope] and the bare cards when [scope] owns them;
   /// other owners' cards stay.
