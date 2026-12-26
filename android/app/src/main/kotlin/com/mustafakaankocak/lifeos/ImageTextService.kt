@@ -147,6 +147,7 @@ private class InMemoryPreferences : SharedPreferences {
     override fun getFloat(key: String, or: Float) = values[key] as Float? ?: or
     override fun getBoolean(key: String, or: Boolean) = values[key] as Boolean? ?: or
 
+    // Only putStringSet below writes a set, and always one of strings.
     @Suppress("UNCHECKED_CAST")
     override fun getStringSet(key: String, or: Set<String>?) = values[key] as Set<String>? ?: or
 
