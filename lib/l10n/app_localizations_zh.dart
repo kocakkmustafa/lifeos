@@ -5885,10 +5885,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsSyncBackupsRowSub => '重新同步前保存的记录';
 
   @override
-  String get settingsSyncQuotaSnack => '云存储已满，同步已暂停。你的数据仍安全保存在此设备上。请稍后再试。';
+  String get settingsSyncQuotaSnack =>
+      '云存储已满。新记录只保存在此设备上。删除不再需要的内容即可腾出空间。其他设备上的更改仍会同步过来。';
 
   @override
-  String get settingsSyncQuotaRowSub => '云存储已满 — 同步已暂停';
+  String get settingsSyncQuotaRowSub => '云存储已满：新记录保存在此设备上';
 
   @override
   String get settingsSyncPausedSub => '同步已在我们这边暂停。你的数据在此设备上是安全的';
@@ -25236,10 +25237,11 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get settingsSyncBackupsRowSub => '重新同步前保存的记录';
 
   @override
-  String get settingsSyncQuotaSnack => '云存储已满，同步已暂停。你的数据仍安全保存在此设备上。请稍后再试。';
+  String get settingsSyncQuotaSnack =>
+      '云存储已满。新记录只保存在此设备上。删除不再需要的内容即可腾出空间。其他设备上的更改仍会同步过来。';
 
   @override
-  String get settingsSyncQuotaRowSub => '云存储已满 — 同步已暂停';
+  String get settingsSyncQuotaRowSub => '云存储已满：新记录保存在此设备上';
 
   @override
   String get settingsSyncPausedSub => '同步已在我们这边暂停。你的数据在此设备上是安全的';

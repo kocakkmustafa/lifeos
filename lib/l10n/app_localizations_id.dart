@@ -6125,11 +6125,11 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get settingsSyncQuotaSnack =>
-      'Penyimpanan cloud penuh, jadi sinkronisasi dijeda. Datamu aman di perangkat ini. Coba lagi nanti.';
+      'Penyimpanan cloud penuh. Catatan baru hanya tersimpan di perangkat ini. Hapus yang tidak kamu perlukan lagi untuk memberi ruang. Perubahan dari perangkatmu yang lain tetap masuk.';
 
   @override
   String get settingsSyncQuotaRowSub =>
-      'Penyimpanan cloud penuh — sinkronisasi dijeda';
+      'Penyimpanan cloud penuh: catatan baru tetap di perangkat ini';
 
   @override
   String get settingsSyncPausedSub =>

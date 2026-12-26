@@ -6095,11 +6095,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settingsSyncQuotaSnack =>
-      'مساحة التخزين السحابي ممتلئة، لذلك تم إيقاف المزامنة مؤقتًا. بياناتك آمنة على هذا الجهاز. حاول مرة أخرى لاحقًا.';
+      'مساحة التخزين السحابي ممتلئة. تبقى السجلات الجديدة على هذا الجهاز فقط. احذف ما لم تعد بحاجة إليه لتوفير مساحة. وتستمر التغييرات من أجهزتك الأخرى في الوصول.';
 
   @override
   String get settingsSyncQuotaRowSub =>
-      'التخزين السحابي ممتلئ — المزامنة متوقفة';
+      'التخزين السحابي ممتلئ: السجلات الجديدة تبقى على هذا الجهاز';
 
   @override
   String get settingsSyncPausedSub =>

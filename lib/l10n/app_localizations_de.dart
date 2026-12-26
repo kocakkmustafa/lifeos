@@ -6151,11 +6151,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsSyncQuotaSnack =>
-      'Der Cloud-Speicher ist voll, deshalb ist die Synchronisierung pausiert. Deine Daten sind auf diesem Gerät sicher. Versuche es später erneut.';
+      'Der Cloud-Speicher ist voll. Neue Einträge bleiben nur auf diesem Gerät. Lösche, was du nicht mehr brauchst, um Platz zu schaffen. Änderungen von deinen anderen Geräten kommen weiterhin an.';
 
   @override
   String get settingsSyncQuotaRowSub =>
-      'Cloud-Speicher voll – Synchronisierung pausiert';
+      'Cloud-Speicher voll: neue Einträge bleiben auf diesem Gerät';
 
   @override
   String get settingsSyncPausedSub =>

@@ -11102,13 +11102,13 @@ abstract class AppLocalizations {
   /// No description provided for @settingsSyncQuotaSnack.
   ///
   /// In en, this message translates to:
-  /// **'Cloud storage is full, so sync is paused. Your data is safe on this device. Try again later.'**
+  /// **'Cloud storage is full. New records stay only on this device. Delete what you no longer need to make room. Changes from your other devices still arrive.'**
   String get settingsSyncQuotaSnack;
 
   /// No description provided for @settingsSyncQuotaRowSub.
   ///
   /// In en, this message translates to:
-  /// **'Cloud storage full — sync paused'**
+  /// **'Cloud storage full: new records stay on this device'**
   String get settingsSyncQuotaRowSub;
 
   /// No description provided for @settingsSyncPausedSub.

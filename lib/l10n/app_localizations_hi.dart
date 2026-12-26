@@ -6113,11 +6113,11 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get settingsSyncQuotaSnack =>
-      'क्लाउड स्टोरेज भर गया है, इसलिए सिंक रोक दिया गया है। आपका डेटा इस डिवाइस पर सुरक्षित है। कृपया बाद में फिर कोशिश करें।';
+      'क्लाउड स्टोरेज भर गया है। नए रिकॉर्ड केवल इस डिवाइस पर रहते हैं। जगह बनाने के लिए वह हटाएँ जिसकी अब ज़रूरत नहीं है। आपके दूसरे डिवाइस के बदलाव आते रहेंगे।';
 
   @override
   String get settingsSyncQuotaRowSub =>
-      'क्लाउड स्टोरेज भरा है — सिंक रुका हुआ है';
+      'क्लाउड स्टोरेज भरा है: नए रिकॉर्ड इस डिवाइस पर रहते हैं';
 
   @override
   String get settingsSyncPausedSub =>

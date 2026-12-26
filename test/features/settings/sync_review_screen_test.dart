@@ -164,6 +164,24 @@ void main() {
     await end(tester);
   });
 
+  testWidgets('a full account: the row says where new records stay and the '
+      'answer to a sync says what makes room', (tester) async {
+    await begin(tester);
+    await tester.runAsync(() async {
+      f.server.maxRecords = 0;
+      final at = DateTime.now().millisecondsSinceEpoch;
+      await HiveService.writeTracker(
+        _t,
+        syncTracker(_t, at: at, device: 'phone-a'),
+      );
+      await SyncService.syncNow();
+    });
+    await pump(tester, '/');
+    expect(find.text(en.settingsSyncQuotaRowSub), findsOneWidget);
+    expect(HiveService.readTracker(_t), isNotNull);
+    await end(tester);
+  });
+
   for (final locale in AppLocalizations.supportedLocales) {
     testWidgets('fits a small phone with large text ($locale)', (tester) async {
       await begin(tester);

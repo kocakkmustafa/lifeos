@@ -6176,11 +6176,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settingsSyncQuotaSnack =>
-      'Le stockage cloud est plein, la synchronisation est donc suspendue. Tes données sont en sécurité sur cet appareil. Réessaie plus tard.';
+      'Le stockage cloud est plein. Les nouveaux enregistrements restent uniquement sur cet appareil. Supprime ce dont tu n\'as plus besoin pour libérer de la place. Les modifications de tes autres appareils continuent d\'arriver.';
 
   @override
   String get settingsSyncQuotaRowSub =>
-      'Stockage cloud plein : synchronisation suspendue';
+      'Stockage cloud plein : les nouveaux enregistrements restent sur cet appareil';
 
   @override
   String get settingsSyncPausedSub =>

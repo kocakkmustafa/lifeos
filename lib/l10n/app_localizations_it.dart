@@ -6171,11 +6171,11 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get settingsSyncQuotaSnack =>
-      'Lo spazio cloud è pieno, quindi la sincronizzazione è in pausa. I tuoi dati sono al sicuro su questo dispositivo. Riprova più tardi.';
+      'Lo spazio cloud è pieno. I nuovi dati restano solo su questo dispositivo. Elimina ciò che non ti serve più per fare spazio. Le modifiche degli altri tuoi dispositivi continuano ad arrivare.';
 
   @override
   String get settingsSyncQuotaRowSub =>
-      'Cloud pieno: sincronizzazione in pausa';
+      'Cloud pieno: i nuovi dati restano su questo dispositivo';
 
   @override
   String get settingsSyncPausedSub =>

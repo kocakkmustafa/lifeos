@@ -6139,10 +6139,11 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get settingsSyncQuotaSnack =>
-      'O armazenamento na nuvem está cheio, por isso a sincronização foi pausada. Seus dados estão seguros neste dispositivo. Tente novamente mais tarde.';
+      'O armazenamento na nuvem está cheio. Os novos registros ficam só neste dispositivo. Exclua o que não precisa mais para liberar espaço. As alterações dos seus outros dispositivos continuam chegando.';
 
   @override
-  String get settingsSyncQuotaRowSub => 'Nuvem cheia — sincronização pausada';
+  String get settingsSyncQuotaRowSub =>
+      'Nuvem cheia: os novos registros ficam neste dispositivo';
 
   @override
   String get settingsSyncPausedSub =>
@@ -26485,10 +26486,11 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get settingsSyncQuotaSnack =>
-      'O armazenamento na nuvem está cheio, por isso a sincronização foi pausada. Seus dados estão seguros neste dispositivo. Tente novamente mais tarde.';
+      'O armazenamento na nuvem está cheio. Os novos registros ficam só neste dispositivo. Exclua o que não precisa mais para liberar espaço. As alterações dos seus outros dispositivos continuam chegando.';
 
   @override
-  String get settingsSyncQuotaRowSub => 'Nuvem cheia — sincronização pausada';
+  String get settingsSyncQuotaRowSub =>
+      'Nuvem cheia: os novos registros ficam neste dispositivo';
 
   @override
   String get settingsSyncPausedSub =>

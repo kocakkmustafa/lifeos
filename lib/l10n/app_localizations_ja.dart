@@ -5941,10 +5941,10 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingsSyncQuotaSnack =>
-      'クラウドの容量がいっぱいのため、同期を一時停止しています。データはこの端末に安全に保存されています。しばらくしてからもう一度お試しください。';
+      'クラウドの容量がいっぱいです。新しい記録はこの端末にだけ残ります。不要なものを削除すると空きができます。ほかの端末での変更は引き続き届きます。';
 
   @override
-  String get settingsSyncQuotaRowSub => 'クラウド容量がいっぱい — 同期を一時停止中';
+  String get settingsSyncQuotaRowSub => 'クラウド容量がいっぱい：新しい記録はこの端末に残ります';
 
   @override
   String get settingsSyncPausedSub => '同期はこちら側で一時停止中です。データはこの端末に安全に保存されています';

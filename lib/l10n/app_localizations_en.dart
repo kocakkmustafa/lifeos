@@ -6092,10 +6092,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsSyncQuotaSnack =>
-      'Cloud storage is full, so sync is paused. Your data is safe on this device. Try again later.';
+      'Cloud storage is full. New records stay only on this device. Delete what you no longer need to make room. Changes from your other devices still arrive.';
 
   @override
-  String get settingsSyncQuotaRowSub => 'Cloud storage full — sync paused';
+  String get settingsSyncQuotaRowSub =>
+      'Cloud storage full: new records stay on this device';
 
   @override
   String get settingsSyncPausedSub =>
