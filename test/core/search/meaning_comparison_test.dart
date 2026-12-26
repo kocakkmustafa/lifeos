@@ -387,6 +387,7 @@ void main() {
         '| ${key.name} | ${value.asked} | ${value.words} | '
             '${local[key]!.meaning} | ${value.meaning} |',
     ];
+    // The measured numbers are the output of this test.
     // ignore: avoid_print
     print(
       [...lines, ...misses.where((m) => m.startsWith('meaning'))].join('\n'),
@@ -405,6 +406,7 @@ void main() {
       for (final MapEntry(:key, :value) in result.entries)
         '| ${key.name} | ${value.asked} | ${value.words} | ${value.quiet} | ${value.meaning} |',
     ];
+    // The measured numbers are the output of this test.
     // ignore: avoid_print
     print(
       [...lines, ...misses.where((m) => m.startsWith('meaning'))].join('\n'),

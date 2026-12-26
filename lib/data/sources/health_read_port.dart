@@ -126,7 +126,9 @@ class PackageHealthReadPort implements HealthReadPort {
     required this.platform,
     required bool Function(String? owner) consented,
     Health? health,
-  }) : _consented = consented, // ignore: prefer_initializing_formals
+    // The parameter is public, the field is private.
+    // ignore: prefer_initializing_formals
+  }) : _consented = consented,
        _health = health ?? Health();
 
   @override

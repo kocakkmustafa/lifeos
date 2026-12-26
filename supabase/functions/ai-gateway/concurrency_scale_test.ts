@@ -1,4 +1,4 @@
-// deno-lint-ignore-file require-await
+// deno-lint-ignore-file require-await -- the fakes keep the async shape of the real calls
 // LIFE-011: global concurrency range (<= 64) and Retry-After on 429s.
 import {
   CONSENT_VERSION,

@@ -257,6 +257,7 @@ void main() {
         }
       }
     }
+    // The list is for whoever runs the test, not checked.
     // ignore: avoid_print
     print('değişkenle açılan (belgeli): ${unresolved.toList()..sort()}');
     for (final u in unresolved) {

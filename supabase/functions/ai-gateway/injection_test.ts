@@ -1,4 +1,4 @@
-// deno-lint-ignore-file require-await
+// deno-lint-ignore-file require-await -- the fakes keep the async shape of the real calls
 // YENI-24: prompt injection test set and data-channel separation.
 // Deterministic: fake provider / fake fetcher only, no network, synthetic text.
 // Expectation classes Z1-Z5 are defined in injection_corpus.ts and in the

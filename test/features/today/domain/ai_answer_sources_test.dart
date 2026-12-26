@@ -666,6 +666,7 @@ void main() {
       return v.gaps.any((g) => g.field == w.$2 && g.key == w.$3);
     }).length;
     final quiet = _right.where((c) => _check(c).gaps.isEmpty).length;
+    // The measured numbers are the output of this test.
     // ignore: avoid_print
     print(
       'L2-061: wrong ${_wrong.length} caught $caught in ${langsWrong.length} '

@@ -121,7 +121,7 @@ type Answer = {
   status: number;
   text: string;
   challenge: string | null;
-  // deno-lint-ignore no-explicit-any
+  // deno-lint-ignore no-explicit-any -- the JSON body of any answer
   body: any;
 };
 async function answer(req: Request): Promise<Answer> {
