@@ -7,6 +7,7 @@ import 'package:intl/intl.dart';
 import 'package:lifeos/data/database/app_database.dart'
     show FinanceTransactionData;
 import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/domain/finance/finance_category.dart';
 import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
 import 'package:lifeos/features/finance/domain/finance_story_expense.dart';
 import 'package:lifeos/shared/widgets/story_history_screen.dart';
@@ -61,7 +62,7 @@ Widget buildFinTxRow(
   );
   final what = tx.note.isEmpty ? finTxTypeLabel(s, tx.type) : tx.note;
   return FinRow(
-    title: tx.category,
+    title: finCategory(context, tx.category),
     subtitle: '$what · ${finTxTime(tx)}',
     value: amount,
     valueColor: positive ? p.success : p.danger,
@@ -207,7 +208,9 @@ class FinanceTransactionDetailScreen extends ConsumerWidget {
         date != null && date.year == now.year && date.month == now.month;
     if (tx.type == 'expense' && sameMonth) {
       for (final b in budgets) {
-        if (b.category == tx.category) budget = b;
+        if (financeCategoryKey(b.category) == financeCategoryKey(tx.category)) {
+          budget = b;
+        }
       }
     }
     final month = date ?? DateTime.now();
@@ -218,7 +221,7 @@ class FinanceTransactionDetailScreen extends ConsumerWidget {
         padding: kFinPadding,
         children: [
           LifeHeroCard(
-            label: tx.category,
+            label: finCategory(context, tx.category),
             value: formatFinanceMoney(
               positive ? tx.amount : -tx.amount,
               symbol: symbol,
@@ -234,7 +237,7 @@ class FinanceTransactionDetailScreen extends ConsumerWidget {
           FinRows(
             rows: [
               FinKv(s.finKvType, finTxTypeLabel(s, tx.type)),
-              FinKv(s.finCategoryTitle, tx.category),
+              FinKv(s.finCategoryTitle, finCategory(context, tx.category)),
               if (tx.note.isNotEmpty) FinKv(s.finKvNote, tx.note),
               FinKv(
                 s.finKvDate,
@@ -266,7 +269,7 @@ class FinanceTransactionDetailScreen extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    '${budget.category} · ${finMonthName(context, month)}',
+                    '${finCategory(context, budget.category)} · ${finMonthName(context, month)}',
                     style: LifeType.body(context),
                   ),
                   const SizedBox(height: 6),

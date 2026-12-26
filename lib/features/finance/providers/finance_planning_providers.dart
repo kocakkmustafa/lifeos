@@ -6,6 +6,7 @@ import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/repositories/write/finance_planning_writes.dart';
 import 'package:lifeos/data/write_families/families_043.dart' show FinanceKinds;
+import 'package:lifeos/domain/finance/finance_category.dart';
 import 'package:lifeos/features/finance/domain/services/currency_service.dart';
 import 'package:lifeos/domain/compute/finance_reflection.dart';
 import 'package:lifeos/features/finance/data/finance_prefs_store.dart';
@@ -507,14 +508,14 @@ final budgetsProvider = FutureProvider.autoDispose<List<BudgetRow>>((
   final now = DateTime.now();
   final ym =
       '${now.year.toString().padLeft(4, '0')}-${now.month.toString().padLeft(2, '0')}';
-  final actuals = await repo.monthlyCategoryActuals(ym);
+  final actuals = foldUntoldCategories(await repo.monthlyCategoryActuals(ym));
   return budgets
       .map(
         (b) => BudgetRow(
           id: b.id,
           category: b.category,
           limit: b.monthlyLimit,
-          actual: actuals[b.category] ?? 0,
+          actual: actuals[financeCategoryKey(b.category)] ?? 0,
           currency: b.currency,
         ),
       )
@@ -553,6 +554,10 @@ class GoalView {
     this.targetDate,
   });
   final String id;
+
+  /// Told in a story, with its currency; the form of older versions stored
+  /// dollars for every goal without asking.
+  bool get currencyTold => id.startsWith('finance_goal:');
   final String name;
   final double targetAmount;
   final double currentAmount;
@@ -741,7 +746,7 @@ final weeklyReflectionProvider = FutureProvider.autoDispose<WeeklyReflectionData
   final total = totals.values.fold<double>(0, (s, v) => s + v);
   String? top;
   double best = 0;
-  totals.forEach((k, v) {
+  foldUntoldCategories(totals).forEach((k, v) {
     if (v > best) {
       best = v;
       top = k;

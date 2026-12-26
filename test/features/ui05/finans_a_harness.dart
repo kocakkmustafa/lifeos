@@ -106,6 +106,7 @@ List<Override> finansAOverrides({
   List<SubscriptionView> due = const [],
   bool forecast = false,
   String symbol = '₺',
+  FinanceMonthSummary? month,
 }) {
   final t = txs ?? sampleTxs;
   // "Bugün": örnek veri 2026-11-18'e sabit; testlerin kendi ürettiği kayıtlar
@@ -138,14 +139,16 @@ List<Override> finansAOverrides({
     ),
     financeMonthTransactionsProvider.overrideWith((ref, month) async => t),
     financeMonthSummaryProvider.overrideWith(
-      (ref, month) async => const FinanceMonthSummary(
-        income: 38500,
-        expenseByCategory: {'Market': 3120, 'Yeme-içme': 1460},
-        lastDay: 18,
-        prevSameDayExpense: 14910,
-        prevMonthByCategory: {'Kira': 12000, 'Market': 4820},
-        prevSameDayByCategory: {'Market': 2950},
-      ),
+      (ref, _) async =>
+          month ??
+          const FinanceMonthSummary(
+            income: 38500,
+            expenseByCategory: {'Market': 3120, 'Yeme-içme': 1460},
+            lastDay: 18,
+            prevSameDayExpense: 14910,
+            prevMonthByCategory: {'Kira': 12000, 'Market': 4820},
+            prevSameDayByCategory: {'Market': 2950},
+          ),
     ),
     assetDetailProvider.overrideWith(
       (ref, id) async => const AssetDetail(

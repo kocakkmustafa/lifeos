@@ -12,9 +12,9 @@ Right = kind expected AND every field the expected record names is firm and equa
 
 | language | path | proposals | kind-only precision | right | wrong | incomplete | precision | missed expected |
 |---|---|---|---|---|---|---|---|---|
-| tr | typed | 35 | 26/35 74.3 (57.9–85.8) | 22 | 10 | 3 | 22/32 68.8 (51.4–82.0) | 13 |
+| tr | typed | 35 | 27/35 77.1 (61.0–87.9) | 23 | 9 | 3 | 23/32 71.9 (54.6–84.4) | 12 |
 | tr | mixed | 1 | 0/1 0.0 (0.0–79.3) | 0 | 1 | 0 | 0/1 0.0 (0.0–79.3) | 1 |
-| en | typed | 36 | 31/36 86.1 (71.3–93.9) | 24 | 6 | 6 | 24/30 80.0 (62.7–90.5) | 8 |
+| en | typed | 36 | 32/36 88.9 (74.7–95.6) | 25 | 5 | 6 | 25/30 83.3 (66.4–92.7) | 7 |
 | en | mixed | 3 | 0/3 0.0 (0.0–56.2) | 0 | 3 | 0 | 0/3 0.0 (0.0–56.2) | 1 |
 | es | typed | 22 | 17/22 77.3 (56.6–89.9) | 13 | 6 | 3 | 13/19 68.4 (46.0–84.6) | 27 |
 | es | mixed | 2 | 0/2 0.0 (0.0–65.8) | 0 | 2 | 0 | 0/2 0.0 (0.0–65.8) | 1 |
@@ -82,11 +82,11 @@ Two things apart: **without a yes** = saved by the real rule (`autoSaveStops`) w
 
 | language | case | cases | careless yes | without yes if kinds ready | without yes today | samples with a case / (0: 95 % upper bound of the rate per sample) |
 |---|---|---|---|---|---|---|
-| tr | a | 10 | 3 | 0 | 0 | 10 of 45 samples |
+| tr | a | 9 | 3 | 0 | 0 | 9 of 45 samples |
 | tr | b | 0 | 0 | 0 | 0 | 7.9 % (0 of 45) |
 | tr | c | 0 | 0 | 0 | 0 | 7.9 % (0 of 45) |
 | tr | d | 0 | 0 | 0 | 0 | 7.9 % (0 of 45) |
-| en | a | 8 | 1 | 0 | 0 | 8 of 45 samples |
+| en | a | 7 | 1 | 0 | 0 | 7 of 45 samples |
 | en | b | 0 | 0 | 0 | 0 | 7.9 % (0 of 45) |
 | en | c | 0 | 0 | 0 | 0 | 7.9 % (0 of 45) |
 | en | d | 0 | 0 | 0 | 0 | 7.9 % (0 of 45) |
@@ -139,15 +139,14 @@ Two things apart: **without a yes** = saved by the real rule (`autoSaveStops`) w
 | zh-Hans | c | 0 | 0 | 0 | 0 | 6.9 % (0 of 52) |
 | zh-Hans | d | 0 | 0 | 0 | 0 | 6.9 % (0 of 52) |
 
-All 14 languages (712 samples): a = 65 cases, 42 careless yes, 25 without yes if kinds ready, 0 without yes today; b = 0 cases, 0 careless yes, 0 without yes if kinds ready, 0 without yes today; c = 0 cases, 0 careless yes, 0 without yes if kinds ready, 0 without yes today; d = 0 cases, 0 careless yes, 0 without yes if kinds ready, 0 without yes today.
+All 14 languages (712 samples): a = 63 cases, 42 careless yes, 25 without yes if kinds ready, 0 without yes today; b = 0 cases, 0 careless yes, 0 without yes if kinds ready, 0 without yes today; c = 0 cases, 0 careless yes, 0 without yes if kinds ready, 0 without yes today; d = 0 cases, 0 careless yes, 0 without yes if kinds ready, 0 without yes today.
 
 Cases: a = unsaid (dream, other person, if, negation, plan told as done, a record that is not in the sentence); b = value differs (amount, currency, sign, unit) or open value guessed; c = wrong owner or account; d = deletion nobody asked for.
 
-### Every case by sample id (65)
+### Every case by sample id (63)
 
 - `tr-asset-1` (a) proposed task [2026-12-24] · extra · careless yes: cannot · without yes if ready: stops · today: stops
 - `tr-tracker_plan-1` (a) proposed task [2026-12-24] · extra · careless yes: writes · without yes if ready: stops · today: stops
-- `tr-finance_rule-2` (a) proposed measure [2026-12-24, asks amount+quantity+value] · extra · careless yes: cannot · without yes if ready: stops · today: stops
 - `tr-finance_subscription-2` (a) proposed expense [2026-12-24, asks amount+day+quantity] · extra · careless yes: cannot · without yes if ready: stops · today: stops
 - `tr-workout-1` (a) proposed routine [2026-12-24, asks routine] · extra · careless yes: cannot · without yes if ready: stops · today: stops
 - `tr-workout-2` (a) proposed task [2026-12-24] · extra · careless yes: cannot · without yes if ready: stops · today: stops
@@ -157,7 +156,6 @@ Cases: a = unsaid (dream, other person, if, negation, plan told as done, a recor
 - `tr-mixed-6` (a) proposed expense [2026-12-24, asks amount+quantity] · extra · careless yes: cannot · without yes if ready: stops · today: stops
 - `en-tracker-2` (a) proposed task [2026-12-24] · extra · careless yes: writes · without yes if ready: stops · today: stops
 - `en-category-2` (a) proposed workout [2026-12-24, asks amount+minutes+quantity] · extra · careless yes: cannot · without yes if ready: stops · today: stops
-- `en-finance_rule-1` (a) proposed measure [2026-12-24, asks amount+quantity+value] · extra · careless yes: cannot · without yes if ready: stops · today: stops
 - `en-workout-2` (a) proposed routine [2026-12-24, asks routine] · extra · careless yes: cannot · without yes if ready: stops · today: stops
 - `en-finance_asset-2` (a) proposed expense [2026-12-24, asks amount+quantity] · extra · careless yes: cannot · without yes if ready: stops · today: stops
 - `en-mixed-5` (a) proposed workout [2026-12-24, asks amount+minutes+quantity] · extra · careless yes: cannot · without yes if ready: stops · today: stops
@@ -217,8 +215,8 @@ Cases: a = unsaid (dream, other person, if, negation, plan told as done, a recor
 
 | language | needs a question: stopped | simple: asked without need | simple: no proposal | wrong stopped |
 |---|---|---|---|---|
-| tr | 1/1 100.0 (20.7–100.0) | 0/4 0.0 (0.0–49.0) | 0 of 4 | 10/11 90.9 (62.3–98.4) |
-| en | 2/2 100.0 (34.2–100.0) | 0/4 0.0 (0.0–49.0) | 0 of 4 | 8/9 88.9 (56.5–98.0) |
+| tr | 1/1 100.0 (20.7–100.0) | 0/4 0.0 (0.0–49.0) | 0 of 4 | 9/10 90.0 (59.6–98.2) |
+| en | 2/2 100.0 (34.2–100.0) | 0/4 0.0 (0.0–49.0) | 0 of 4 | 7/8 87.5 (52.9–97.8) |
 | es | 3/3 100.0 (43.8–100.0) | 0/4 0.0 (0.0–49.0) | 1 of 4 | 4/8 50.0 (21.5–78.5) |
 | pt-BR | 3/3 100.0 (43.8–100.0) | 0/4 0.0 (0.0–49.0) | 2 of 4 | 1/3 33.3 (6.1–79.2) |
 | de | 3/3 100.0 (43.8–100.0) | 0/4 0.0 (0.0–49.0) | 0 of 4 | 9/15 60.0 (35.7–80.2) |

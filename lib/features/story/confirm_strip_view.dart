@@ -6,6 +6,8 @@ library;
 import 'package:flutter/material.dart';
 import 'package:lifeos/application/story/kinds/expense_kind.dart'
     show currencyDigits;
+import 'package:lifeos/domain/compute/quick_capture_parser.dart'
+    show captureExplicitCurrencyCode;
 import 'package:lifeos/domain/sources/source_types.dart';
 import 'package:lifeos/domain/story/story_duplicates.dart';
 import 'package:lifeos/domain/story/story_pipeline.dart';
@@ -192,9 +194,26 @@ class StripItemCard extends StatelessWidget {
               for (final n in notes) _Line(n),
               if (!open)
                 const SizedBox.shrink()
-              else if (askCurrency.isNotEmpty)
-                _Line('${l.stripCurrency}: ${l.stripAsked}', error: true)
-              else if (currencyBlocked(item))
+              else if (askCurrency.isNotEmpty) ...[
+                _Line('${l.stripCurrency}: ${l.stripAsked}', error: true),
+                if (_signMoney(item) case (final key, final money)?)
+                  // One tap answers it; another currency is typed with "Fix".
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Semantics(
+                      button: true,
+                      label: '${l.stripCurrency}: ${money.currency}',
+                      excludeSemantics: true,
+                      child: ActionChip(
+                        key: ValueKey('strip-currency-${item.itemId}'),
+                        label: Text(money.currency),
+                        onPressed: busy
+                            ? null
+                            : () => strip.fix(item.itemId, key, money),
+                      ),
+                    ),
+                  ),
+              ] else if (currencyBlocked(item))
                 _Line(l.stripCurrencyUnclear, error: true),
               for (final text in problems) _Line(text, error: true),
               if (hasConflict(item) && open) ..._conflict(context, l, words),
@@ -352,6 +371,27 @@ class StripItemCard extends StatelessWidget {
     if (value == null) return;
     strip.fix(item.itemId, f.key, value);
   }
+}
+
+/// The money field of [i] whose bare "$" left the currency open, as money of
+/// the one currency the record would be kept in, when "$" can mean it; null
+/// when there is none to offer. Offered, never taken without the tap.
+(String, Money)? _signMoney(StripItem i) {
+  final kept = i.input.profileCurrency?.toUpperCase();
+  // Only a bare "$" is ever asked (`captureBareDollarSign`).
+  if (kept == null ||
+      captureExplicitCurrencyCode(r'$1', profileCurrency: kept) != kept) {
+    return null;
+  }
+  for (final f in i.proposal.fields) {
+    if (f.value case Money(
+      currency: currencyAsked,
+      :final minor,
+    ) when currencyDigits(kept) == currencyDigits(currencyAsked)) {
+      return (f.key, Money(minor, kept));
+    }
+  }
+  return null;
 }
 
 class _FieldRow extends StatelessWidget {

@@ -629,7 +629,7 @@ List<FieldProblem> financeRuleProblems(FinanceRuleProposal p) {
 
 // ── Kind ─────────────────────────────────────────────────────────────────
 
-class FinanceRuleKind implements StoryKind, KindPrepare {
+class FinanceRuleKind implements StoryKind, KindPrepare, KindLeads {
   FinanceRuleKind({
     required this.store,
     FinanceRuleWriter? writer,
@@ -676,6 +676,13 @@ class FinanceRuleKind implements StoryKind, KindPrepare {
   /// Tesco and always put Tesco under groceries") is never dropped; when the
   /// words overlap, both stand as alternatives of one item.
   Set<String> get replaces => const {};
+
+  /// "always put coffee expenses in the food category" names no coffee drunk
+  /// and no money paid.
+  @override
+  bool leads(Proposal own, Proposal other, StoryInput input) =>
+      const {'expense', 'measure'}.contains(other.kindId);
+
   @override
   final KindWriter writer;
   @override
