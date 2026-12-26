@@ -10,6 +10,7 @@ import 'package:lifeos/core/error/app_failure_from.dart';
 import 'package:lifeos/core/error/app_failure_message.dart';
 import 'package:lifeos/core/services/ai_gateway.dart';
 import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/shared/widgets/ai_text_sharing.dart';
 import 'package:lifeos/shared/widgets/consent_required_card.dart';
 import 'package:flutter/material.dart';
@@ -53,12 +54,15 @@ class _AiJournalEntryScreenState extends ConsumerState<AiJournalEntryScreen> {
   void initState() {
     super.initState();
     ScopeService.changes.addListener(_ownerMayHaveChanged);
+    BackupLifecycle.changes.addListener(_ownerMayHaveChanged);
   }
 
-  /// L2-094: the text of one account's photo is not shown to the next one.
+  /// L2-094: the text of one account's photo is not shown to the next one,
+  /// nor after a wipe.
   void _ownerMayHaveChanged() {
     final owner = _photoTextOwner;
-    if (owner == null || owner == currentCaptureOwnerRef()) return;
+    if (owner == null) return;
+    if (owner == currentCaptureOwnerRef() && !BackupLifecycle.isWiping) return;
     _photoTextOwner = null;
     _controller.clear();
   }
@@ -66,6 +70,7 @@ class _AiJournalEntryScreenState extends ConsumerState<AiJournalEntryScreen> {
   @override
   void dispose() {
     ScopeService.changes.removeListener(_ownerMayHaveChanged);
+    BackupLifecycle.changes.removeListener(_ownerMayHaveChanged);
     _controller.dispose();
     super.dispose();
   }

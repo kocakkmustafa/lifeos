@@ -60,8 +60,9 @@ final searchIndexProvider = Provider<SearchIndex>((ref) {
   return index;
 });
 
-/// L2-094: a new number after every write to a table the search reads, so
-/// an open list of hits is asked again and shows no deleted record.
+/// L2-094: a new number after every write to a database table the search
+/// reads, so an open list of hits is asked again. The memory's own store is
+/// no table: it is read again with the next question or app refresh.
 final searchedTablesChangedProvider = StreamProvider.autoDispose<int>((ref) {
   var count = 0;
   return ref

@@ -14,6 +14,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:lifeos/app/di/image_text_reader_binding.dart';
 import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/features/image_text/domain/image_text_reader.dart';
 import 'package:lifeos/features/image_text/domain/image_text_session.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
@@ -52,13 +53,14 @@ class _ImageTextScreenState extends ConsumerState<ImageTextScreen> {
   void initState() {
     super.initState();
     ScopeService.changes.addListener(_ownerMayHaveChanged);
+    BackupLifecycle.changes.addListener(_ownerMayHaveChanged);
   }
 
   void _ownerMayHaveChanged() {
     if (_session.photoPath != null && !_session.stillOwned) _letGo();
   }
 
-  /// Another account: photo and text go at once.
+  /// Another account, or a wipe: photo and text go at once.
   void _letGo() {
     _evict();
     unawaited(_session.release());
@@ -72,6 +74,7 @@ class _ImageTextScreenState extends ConsumerState<ImageTextScreen> {
   @override
   void dispose() {
     ScopeService.changes.removeListener(_ownerMayHaveChanged);
+    BackupLifecycle.changes.removeListener(_ownerMayHaveChanged);
     _stopImage();
     for (final c in _lines) {
       c.dispose();

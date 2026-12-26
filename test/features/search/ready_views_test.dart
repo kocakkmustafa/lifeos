@@ -266,6 +266,43 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  testWidgets('an area turned off while its view is open: area and days are '
+      'let go together', (tester) async {
+    areas();
+    await pumpApp(tester);
+    await tap(tester, view(ReadyView.money));
+    final c = ProviderScope.containerOf(
+      tester.element(find.byType(SearchScreen)),
+    );
+    await tester.runAsync(
+      () => c
+          .read(memoryCategoryPreferencesProvider.notifier)
+          .setEnabled('finance', false),
+    );
+    await settle(tester);
+    expect(c.read(searchFiltersProvider).preset, SearchDatePreset.all);
+    expect(chips, findsOneWidget);
+    expect(view(ReadyView.money), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('a write while the list is open does not empty it', (
+    tester,
+  ) async {
+    areas();
+    await pumpApp(tester);
+    await tap(tester, view(ReadyView.money));
+    await tester.runAsync(() => put('new', 'movement', _spent, ago: 1));
+    for (var i = 0; i < 10; i++) {
+      await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+      await tester.pump(const Duration(milliseconds: 50));
+      expect(hit('spent'), findsOneWidget);
+    }
+    await settle(tester);
+    expect(hit('new'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
+
   testWidgets('opened again: nothing of the last visit is asked, the views '
       'are there', (tester) async {
     areas();

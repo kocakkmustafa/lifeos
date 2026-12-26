@@ -63,7 +63,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     _debounce?.cancel();
     _controller.clear();
     ref.read(searchQueryProvider.notifier).setQuery('');
-    ref.read(searchFiltersProvider.notifier).setPreset(SearchDatePreset.all);
+    ref.invalidate(searchFiltersProvider);
   }
 
   @override
@@ -93,11 +93,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       // The record filters are empty again when the areas change; the days
       // of a ready view go with them.
       ref.listen(searchAreasOnProvider, (before, now) {
-        final old = before?.asData?.value, on = now.asData?.value;
+        final old = before?.value, on = now.asData?.value; // loading keeps old
         if (old != null && on != null && old != on) {
-          ref
-              .read(searchFiltersProvider.notifier)
-              .setPreset(SearchDatePreset.all);
+          ref.invalidate(searchFiltersProvider);
         }
       });
     }

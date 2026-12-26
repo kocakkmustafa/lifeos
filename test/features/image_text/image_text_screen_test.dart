@@ -16,6 +16,7 @@ import 'package:path_provider_platform_interface/path_provider_platform_interfac
 
 import 'package:lifeos/app/di/image_text_reader_binding.dart';
 import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/features/brain/integrations/capture_services.dart';
 import 'package:lifeos/features/today/presentation/screens/ai_journal_entry_screen.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
@@ -267,10 +268,15 @@ void main() {
     expect(field.controller!.text, isEmpty);
   });
 
-  testWidgets('another account while the text is open, before or after "use": '
-      'it is gone at once', (tester) async {
+  testWidgets('another account or a wipe while the text is open, before or '
+      'after "use": it is gone at once', (tester) async {
     addTearDown(() => ScopeService.setCurrentUserId(null));
-    for (final used in [false, true]) {
+    for (final (used, wiped) in [
+      (false, false),
+      (true, false),
+      (false, true),
+      (true, true),
+    ]) {
       if (!photo.existsSync()) photo.writeAsBytesSync(_png);
       ScopeService.setCurrentUserId('a');
       await pump(
@@ -292,9 +298,17 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.textContaining('Milk 12,58'), findsOneWidget);
       }
-      ScopeService.setCurrentUserId('b');
+      if (wiped) {
+        await tester.runAsync(() => BackupLifecycle.wipe(() async {}));
+      } else {
+        ScopeService.setCurrentUserId('b');
+      }
       await tester.pumpAndSettle();
-      expect(find.textContaining('Milk'), findsNothing, reason: 'used: $used');
+      expect(
+        find.textContaining('Milk'),
+        findsNothing,
+        reason: 'used: $used, wiped: $wiped',
+      );
       await tester.pumpWidget(const SizedBox());
     }
   });

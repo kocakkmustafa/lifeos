@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -105,14 +107,26 @@ int _dayKey(DateTime d) => d.year * 10000 + d.month * 100 + d.day;
   };
 }
 
+/// A record deleted, changed or taken back in the database while it is on
+/// screen: it is read again shortly after the last write. The old answer
+/// stays until the new one is there (no flicker while many are written); an
+/// account switch still empties it at once, through [searchOwnerProvider].
+void _askAgainAfterWrites(Ref ref) {
+  Timer? soon;
+  ref.onDispose(() => soon?.cancel());
+  ref.listen(searchedTablesChangedProvider, (_, _) {
+    soon?.cancel();
+    soon = Timer(const Duration(milliseconds: 300), ref.invalidateSelf);
+  });
+}
+
 /// Hits of the active owner for the words, the date chips and the record
 /// filters, only of the areas that are on.
 final recordHitsProvider = FutureProvider.autoDispose<List<SearchHit>>((
   ref,
 ) async {
   ref.watch(appRefreshProvider);
-  // A record deleted, changed or taken back while its hits are on screen.
-  ref.watch(searchedTablesChangedProvider);
+  _askAgainAfterWrites(ref);
   final raw = ref.watch(searchQueryProvider);
   final dates = ref.watch(searchFiltersProvider);
   final chosen = ref.watch(recordFiltersProvider);
@@ -145,6 +159,7 @@ final recordHitsProvider = FutureProvider.autoDispose<List<SearchHit>>((
 final openedRecordProvider = FutureProvider.autoDispose
     .family<SearchHit?, String>((ref, id) async {
       ref.watch(appRefreshProvider);
+      _askAgainAfterWrites(ref);
       final owner = ref.watch(searchOwnerProvider).owner;
       final mask = await ref.watch(searchAreasOnProvider.future);
       return ref
