@@ -199,6 +199,7 @@ final class ResurrectionHold {
     required this.plainIds,
     required this.guardActive,
     required this.cutoffEpochMs,
+    this.sentVersions,
   });
 
   final Map<String, int> held;
@@ -210,13 +211,26 @@ final class ResurrectionHold {
   final bool guardActive;
   final int cutoffEpochMs;
 
+  /// [SyncConflicts.sentVersions].
+  final Map<String, Object?>? sentVersions;
+
+  /// Trackers with an entry the person made or changed here and that was not
+  /// sent: using a tracker is a change like an edit of it.
+  late final unsentIn = {
+    for (final entry in HiveService.readTrackerEntries())
+      if (entry['localSyncPending'] == true && entry['isDeleted'] != true)
+        entry['trackerId'],
+  };
+
   /// Sunucuda yok ve (a) önceden tutulmuş + değişmemiş, (b) ebeveyni tutulmuş
   /// ya da (c) koruma açıkken silinmiş-sanılan kayıt geri yazılmaz. Sunucuda
   /// beliren ya da kullanıcının düzenlediği (updatedAt değişen) kayıt serbest
   /// kalır: düzenleme bilinçli yeni veridir, kilitlenme olmaz. [wait]: the
   /// record is known not to be sent yet, so its absence says nothing, unless
   /// the server had it in a form this app could not read
-  /// ([SyncSendReason.wasOnServer]).
+  /// ([SyncSendReason.wasOnServer]) and nothing was changed here since it was
+  /// last there: a change that was never sent is never held for that, and a
+  /// tracker goes with its unsent entries.
   bool holds(SyncSendRecord record, {required SyncSendWait? wait}) {
     final id = record.id;
     if (remoteIds.contains(id) ||
@@ -231,13 +245,18 @@ final class ResurrectionHold {
     }
     final prior = held[id];
     if (prior != null) {
-      if (prior == record.at) return true;
-      // Edited since, or its tracker was edited and is sent again: the record
+      if (prior == record.at && !unsentIn.contains(id)) return true;
+      // Edited or used since, or its tracker was edited and is sent again: the record
       // goes with it, otherwise other devices would see the tracker empty.
       held.remove(id);
       return false;
     }
-    if (wait != null && wait.reason.wasOnServer && wait.at == record.at) {
+    if (wait != null &&
+        wait.reason.wasOnServer &&
+        wait.at == record.at &&
+        !record.pending &&
+        !unsentIn.contains(id) &&
+        (record.kind == 'entry' || sentVersions?[id] == record.at)) {
       held[id] = record.at;
       return true;
     }
@@ -378,11 +397,24 @@ final class EncryptedSyncSender {
         0;
   }
 
+  /// What is held back goes into the same write: a record that left the queue
+  /// because it is held must not be taken for an ordinary one afterwards. What
+  /// is free again is only stored by a complete run: the entries of a tracker
+  /// that was sent may still have to follow it.
   Future<void> storeQueue() async {
     final next = queue.toMeta();
-    final stored = HiveService.readScopedMeta()[kSyncSendQueueMetaKey];
-    if (next.isEmpty && (stored is! Map || stored.isEmpty)) return;
-    await HiveService.updateScopedMeta({kSyncSendQueueMetaKey: next});
+    final meta = HiveService.readScopedMeta();
+    final held = meta[kResurrectionHeldMetaKey];
+    bool nothing(Map<String, Object?> now, Object? stored) =>
+        now.isEmpty && (stored is! Map || stored.isEmpty);
+    if (nothing(next, meta[kSyncSendQueueMetaKey]) &&
+        nothing(hold.held, held)) {
+      return;
+    }
+    await HiveService.updateScopedMeta({
+      kSyncSendQueueMetaKey: next,
+      kResurrectionHeldMetaKey: {if (held is Map) ...held, ...hold.held},
+    });
   }
 
   /// Trackers and plans carry no mark of an unsent change. What was written
