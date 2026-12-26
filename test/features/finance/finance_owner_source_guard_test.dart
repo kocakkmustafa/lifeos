@@ -54,9 +54,15 @@ const _ownerAware = {
   // L2-062: opens no store; asks the port for the subscriptions of one owner.
   'lib/application/story/kinds/subscription_kind.dart':
       'Future<List<SubscriptionRecord>> subscriptions(String ownerRef)',
+<<<<<<< 6ba920042
   // L2-104: reads no row; it is only told that a table changed, whoever's row
   // it was, and then plans anew through readers that name the owner.
   'lib/app/notices_follow.dart': 'TableUpdateQuery.onAllTables(',
+=======
+  // L2-080: opens no store; asks the port for the subscriptions of one owner.
+  'lib/data/story/finance_record_readers.dart':
+      'FinanceSubscriptionPorts.current?.subscriptions(\n      ownerRef,',
+>>>>>>> origin/main
   // L2-160: only reads; the query itself is bound to the owner, as the
   // screens read the rows.
   'lib/data/sources/saved_movements.dart':

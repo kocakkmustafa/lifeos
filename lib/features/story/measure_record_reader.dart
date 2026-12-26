@@ -12,6 +12,7 @@ import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/health_entry_store.dart';
 import 'package:lifeos/domain/story/story_types.dart';
 import 'package:lifeos/domain/write_gate/write_types.dart';
+import 'package:lifeos/features/story/saved_day_entry.dart';
 import 'package:lifeos/features/today/data/models/daily_entry.dart';
 
 class MeasureRecordReader implements StoryRecordReader {
@@ -31,25 +32,13 @@ class MeasureRecordReader implements StoryRecordReader {
 
   @override
   Future<Proposal?> current(String ownerRef, String recordId) async {
-    final scope = _scope();
-    if (ownerRefForScope(scope) != ownerRef) return null;
-    final box = await _openBox();
-    // Read again after the await: an account switch meanwhile reads nothing.
-    if (_scope() != scope) return null;
-    if (!HealthEntryStore.keysOf(
-      box,
-      scope,
-    ).contains(HealthEntryStore.key(scope, recordId))) {
-      return null;
-    }
-    final raw = HealthEntryStore.get(box, scope, recordId);
-    if (raw == null) return null;
-    final DailyEntry e;
-    try {
-      e = DailyEntry.fromJson(raw);
-    } on Object {
-      return null; // unreadable: shown by its words, no change offered
-    }
+    final e = await savedDayEntry(
+      ownerRef,
+      recordId,
+      openBox: _openBox,
+      scope: _scope,
+    );
+    if (e == null) return null;
     final (MeasureType type, double value)? read = switch (e.trackerType) {
       TrackerTypes.hydrationMl => (MeasureType.water, e.value),
       TrackerTypes.sleepTstMin => (MeasureType.sleep, e.value / 60),

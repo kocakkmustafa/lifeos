@@ -35,6 +35,8 @@ abstract final class _TrackerScoped {
     'lifestyle' => HiveService._lifestyleBox,
     // L2-041: seri gün durumu (`<kapsam>::<YYYY-MM-DD>` → {'status': ad}).
     'streak_days' => Hive.box<Map>(HiveService._streakDayStatusesBoxName),
+    // L2-080: the deletion marks (a permanent one is never overwritten).
+    'tombstones' => HiveService._tombstonesBox,
     _ => throw ArgumentError.value(box, 'box', 'bilinmeyen izci kutusu'),
   };
 

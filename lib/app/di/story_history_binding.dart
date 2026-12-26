@@ -6,6 +6,10 @@
 /// the history is offered.
 library;
 
+import 'package:lifeos/app/di/story_history_body_readers.dart';
+import 'package:lifeos/app/di/story_history_day_readers.dart';
+import 'package:lifeos/app/di/story_history_finance_readers.dart';
+import 'package:lifeos/app/di/story_history_life_readers.dart';
 import 'package:lifeos/application/story/kinds/expense_kind.dart';
 import 'package:lifeos/application/story/kinds/measure_kind.dart';
 import 'package:lifeos/application/story/story_history.dart';
@@ -26,6 +30,10 @@ void bindStoryHistory(AppDatabase db) {
       currency: () async => await planning.profileCurrency() ?? 'USD',
     ),
     MeasureKind.kindId: MeasureRecordReader(),
+    ...financeRecordReaders(db),
+    ...lifeRecordReaders(db),
+    ...dayRecordReaders(db),
+    ...bodyRecordReaders(db),
   };
 }
 
