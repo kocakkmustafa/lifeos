@@ -293,7 +293,7 @@ void main() {
       '(a) A→B değişiminde clear çağrılır ve B için güncelleme tetiklenir',
       () async {
         final sync = WidgetAccountSync(
-          HomeWidgetService(repo),
+          () => HomeWidgetService(repo),
           initialUserId: 'A',
         );
         await sync.onUserChanged('B');
@@ -309,7 +309,7 @@ void main() {
 
     test('(b) A→null çıkışta clear çağrılır, güncelleme yazılmaz', () async {
       final sync = WidgetAccountSync(
-        HomeWidgetService(repo),
+        () => HomeWidgetService(repo),
         initialUserId: 'A',
       );
       await sync.onUserChanged(null);
@@ -321,7 +321,7 @@ void main() {
       '(c) aynı kimlik tekrarında (token yenileme) hiçbir şey yapılmaz',
       () async {
         final sync = WidgetAccountSync(
-          HomeWidgetService(repo),
+          () => HomeWidgetService(repo),
           initialUserId: 'A',
         );
         await sync.onUserChanged('A');
@@ -357,7 +357,10 @@ void main() {
       final pending = service.updateToday();
       await reached.future; // summary yazımı uçuşta
       ScopeService.setCurrentUserId('B');
-      await WidgetAccountSync(service, initialUserId: 'A').onUserChanged(null);
+      await WidgetAccountSync(
+        () => service,
+        initialUserId: 'A',
+      ).onUserChanged(null);
       gate.complete();
       await pending;
 

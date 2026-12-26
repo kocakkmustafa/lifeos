@@ -16,6 +16,7 @@ import 'package:lifeos/core/services/subscription_service.dart';
 import 'package:lifeos/features/paywall/restore_refusal_text.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/store_subscriptions.dart';
+import 'package:lifeos/shared/design/aurora_glass.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 import 'package:lifeos/app/di/ai_gateway_providers.dart';
 
@@ -60,6 +61,23 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
   bool _isPurchasing = false;
   String? _errorMessage;
 
+  // L2-181: the answer to Restore stands at the top of the page, under the
+  // button that asked; the page goes there when it comes.
+  String? _restoreError;
+  final _scroll = ScrollController();
+
+  void _showRestoreAnswer() {
+    if (!_scroll.hasClients || _scroll.offset <= 0) return;
+    if (AuroraSettings.still(context)) return _scroll.jumpTo(0);
+    unawaited(
+      _scroll.animateTo(
+        0,
+        duration: const Duration(milliseconds: 250),
+        curve: Curves.easeOut,
+      ),
+    );
+  }
+
   // L2-181: a refused restore is told here, also when the store delivers the
   // purchase after the restore call returned. One restore can answer several
   // purchases; the most useful reason stays.
@@ -97,6 +115,7 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
       if (!mounted || !_restoreAsked) return;
       if (_refusal != null && _refusal!.index >= refusal.index) return;
       setState(() => _refusal = refusal);
+      if (!_hasConfirmedPremium()) _showRestoreAnswer();
     });
   }
 
@@ -104,6 +123,7 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
   void dispose() {
     _signInCheck.removeListener(_onSignInCheck);
     unawaited(_refusals?.cancel());
+    _scroll.dispose();
     _termsTap.dispose();
     _privacyTap.dispose();
     super.dispose();
@@ -118,6 +138,7 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
         _refusal = null;
         _restoreAsked = false;
         _errorMessage = null;
+        _restoreError = null;
       }
     });
   }
@@ -176,8 +197,29 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
             ),
             Expanded(
               child: ListView(
+                controller: _scroll,
                 padding: const EdgeInsets.fromLTRB(24, 8, 24, 28),
                 children: [
+                  if (_restoreError != null) ...[
+                    Semantics(
+                      liveRegion: true,
+                      child: _ErrorBanner(
+                        key: const ValueKey('paywall-restore-error'),
+                        message: _restoreError!,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                  ],
+                  if (_refusal != null && !_hasConfirmedPremium()) ...[
+                    Semantics(
+                      liveRegion: true,
+                      child: _ErrorBanner(
+                        key: const ValueKey('paywall-restore-refusal'),
+                        message: restoreRefusalText(l10n, _refusal!),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                  ],
                   if (widget.contextLabel != null) ...[
                     Text(
                       widget.contextLabel!.toUpperCase(),
@@ -216,16 +258,6 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
                   if (_errorMessage != null) ...[
                     const SizedBox(height: 12),
                     _ErrorBanner(message: _errorMessage!),
-                  ],
-                  if (_refusal != null && !_hasConfirmedPremium()) ...[
-                    const SizedBox(height: 12),
-                    Semantics(
-                      liveRegion: true,
-                      child: _ErrorBanner(
-                        key: const ValueKey('paywall-restore-refusal'),
-                        message: restoreRefusalText(l10n, _refusal!),
-                      ),
-                    ),
                   ],
                   const SizedBox(height: 16),
                   // 10.3 gizlilik cümle #5 + 10.7 TR fiyat ilkesi — paywall'ın
@@ -666,12 +698,12 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
   ];
 
   void _retryProducts() {
-    setState(() => _errorMessage = null);
+    setState(() => _errorMessage = _restoreError = null);
     ref.invalidate(subscriptionProductsProvider);
   }
 
   Future<void> _onContinue() async {
-    setState(() => _errorMessage = null);
+    setState(() => _errorMessage = _restoreError = null);
 
     // Savunma denetimi: etkin yetki varsa purchase() asla çağrılmaz.
     if (_isSubscribed()) return;
@@ -735,6 +767,7 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
     setState(() {
       _isPurchasing = true;
       _errorMessage = null;
+      _restoreError = null;
       _restoreAsked = true;
       _refusal = null;
     });
@@ -754,8 +787,9 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
       if (!mounted) return;
       final l10n = AppLocalizations.of(context)!;
       setState(
-        () => _errorMessage = l10n.miscPaywallRestoreFailed(l10n.genericError),
+        () => _restoreError = l10n.miscPaywallRestoreFailed(l10n.genericError),
       );
+      _showRestoreAnswer();
     } finally {
       if (mounted) setState(() => _isPurchasing = false);
     }

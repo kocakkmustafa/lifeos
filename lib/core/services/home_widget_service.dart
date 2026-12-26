@@ -206,11 +206,16 @@ String widgetOwnerTag(String? userId) => sha256
 /// Çıkışta (null) yalnız temizlenir: oturumsuz kapsamda gösterilecek hesap
 /// verisi yok, widget boş kalır. Aynı kimlik tekrar bildirilirse (token
 /// yenileme) hiçbir şey yapılmaz.
+///
+/// L2-162: the service is asked for at every update, never kept: the start of
+/// the app replaces the database, and a service made before it reads a closed
+/// one. [databaseOpened] holds the update back until the new one is open.
 class WidgetAccountSync {
-  WidgetAccountSync(this._service, {String? initialUserId})
+  WidgetAccountSync(this._service, {String? initialUserId, this.databaseOpened})
     : _lastUserId = initialUserId;
 
-  final HomeWidgetService _service;
+  final HomeWidgetService Function() _service;
+  final Future<void>? databaseOpened;
   String? _lastUserId;
 
   /// L2-162: called once at start (`app.dart`): clears a stored summary of
@@ -224,11 +229,25 @@ class WidgetAccountSync {
     );
   }
 
-  Future<void> onUserChanged(String? userId) async {
+  /// [rowsClaimed]: the first account takes over the records of the guest at
+  /// its sign-in; its summary counts them only after that.
+  Future<void> onUserChanged(
+    String? userId, {
+    Future<void>? rowsClaimed,
+  }) async {
     if (userId == _lastUserId) return;
     _lastUserId = userId;
-    await _service.clear();
-    if (userId != null) await _service.updateToday();
+    try {
+      await HomeWidgetService.clearStored();
+      if (userId == null) return;
+      await databaseOpened;
+      await rowsClaimed;
+    } finally {
+      // A later change of account writes its own summary.
+      if (userId != null && userId == _lastUserId) {
+        await _service().updateToday();
+      }
+    }
   }
 }
 

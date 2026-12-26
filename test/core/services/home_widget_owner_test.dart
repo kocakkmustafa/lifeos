@@ -6,9 +6,12 @@ import 'dart:io';
 
 import 'package:drift/native.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 
+import 'package:lifeos/app/di/home_widget_providers.dart';
+import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/core/services/home_widget_service.dart';
 import 'package:lifeos/core/services/routine_repository.dart';
 import 'package:lifeos/core/services/scope_service.dart';
@@ -184,7 +187,7 @@ void main() {
       storeOf('user-a');
       ScopeService.setCurrentUserId('user-b');
       final sync = WidgetAccountSync(
-        HomeWidgetService(repo),
+        () => HomeWidgetService(repo),
         initialUserId: 'user-b',
       );
       expect(await sync.settleAtStart(), isTrue);
@@ -195,7 +198,7 @@ void main() {
 
     test('signed out at start: the account before goes', () async {
       storeOf('user-a');
-      final sync = WidgetAccountSync(HomeWidgetService(repo));
+      final sync = WidgetAccountSync(() => HomeWidgetService(repo));
       expect(await sync.settleAtStart(), isTrue);
       expect(store, isEmpty);
     });
@@ -204,7 +207,7 @@ void main() {
       storeOf('user-a');
       ScopeService.setCurrentUserId('user-a');
       final sync = WidgetAccountSync(
-        HomeWidgetService(repo),
+        () => HomeWidgetService(repo),
         initialUserId: 'user-a',
       );
       expect(await sync.settleAtStart(), isFalse);
@@ -216,7 +219,7 @@ void main() {
       storeOf('user-a');
       ScopeService.setCurrentUserId('user-b');
       final sync = WidgetAccountSync(
-        HomeWidgetService(repo),
+        () => HomeWidgetService(repo),
         initialUserId: 'user-b',
       );
       var clears = 0;
@@ -252,7 +255,7 @@ void main() {
       storeOf('user-a');
       ScopeService.setCurrentUserId('user-b');
       final sync = WidgetAccountSync(
-        HomeWidgetService(repo),
+        () => HomeWidgetService(repo),
         initialUserId: 'user-b',
       );
       beforeRead = () async {
@@ -263,6 +266,77 @@ void main() {
       expect(await sync.settleAtStart(), isFalse);
       expect(store[HomeWidgetService.ownerKey], widgetOwnerTag('user-c'));
       expect(store['summary'], isNotNull);
+    });
+
+    test('after the start replaced the database the summary of the account '
+        'that signs in is read from the open one', () async {
+      final first = AppDatabase.forTesting(NativeDatabase.memory());
+      var open = first;
+      final opened = Completer<void>();
+      final container = ProviderContainer(
+        overrides: [
+          appDatabaseProvider.overrideWith((ref) => open),
+          ...homeWidgetWiringOverrides,
+        ],
+      );
+      addTearDown(container.dispose);
+      // The app makes the sync before the boot screen opens the database.
+      container.read(homeWidgetServiceProvider);
+      final sync = WidgetAccountSync(
+        () => container.read(homeWidgetServiceProvider),
+        databaseOpened: opened.future,
+      );
+      ScopeService.setCurrentUserId('user-a');
+      final signedIn = sync.onUserChanged('user-a');
+      await pumpEventQueue();
+      expect(store, isEmpty, reason: 'no database is open yet');
+
+      // boot_screen.dart: a fresh database, the one before is closed.
+      open = db;
+      container.invalidate(appDatabaseProvider);
+      await first.close();
+      await repo.createCustom(
+        name: 'Walk',
+        moduleType: 'life',
+        frequency: 'daily',
+      );
+      opened.complete();
+      await signedIn;
+      expect(store[HomeWidgetService.ownerKey], widgetOwnerTag('user-a'));
+      expect(store['summary'], contains('0/1'));
+
+      // Signing out empties it, signing in again brings it back.
+      ScopeService.setCurrentUserId(null);
+      await sync.onUserChanged(null);
+      expect(store, isEmpty);
+      ScopeService.setCurrentUserId('user-a');
+      await sync.onUserChanged('user-a');
+      expect(store['summary'], contains('0/1'));
+    });
+
+    test('the summary waits until the records of the guest are taken over; '
+        'a sign-out meanwhile leaves the widget empty', () async {
+      final sync = WidgetAccountSync(() => HomeWidgetService(repo));
+      final claimed = Completer<void>();
+      ScopeService.setCurrentUserId('user-a');
+      final signedIn = sync.onUserChanged(
+        'user-a',
+        rowsClaimed: claimed.future,
+      );
+      await pumpEventQueue();
+      expect(store, isEmpty);
+      ScopeService.setCurrentUserId(null);
+      await sync.onUserChanged(null);
+      claimed.complete();
+      await signedIn;
+      expect(store, isEmpty);
+    });
+
+    test('the app never keeps the service it made at its start', () {
+      final app = File('lib/app/app.dart').readAsStringSync();
+      expect(app, contains('() => container.read(homeWidgetServiceProvider)'));
+      expect(app, contains('databaseOpened: DatabaseBootManager.opened'));
+      expect(app, contains('rowsClaimed: claimed'));
     });
 
     test('the app calls it once at start, right after the sync is made', () {

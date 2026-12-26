@@ -152,6 +152,53 @@ void main() {
     });
   }
 
+  for (final (name, refused, fails, key) in [
+    ('a failed', <RestoreRefusal>[], true, 'paywall-restore-error'),
+    (
+      'a refused',
+      [RestoreRefusal.otherAccount],
+      false,
+      'paywall-restore-refusal',
+    ),
+  ]) {
+    for (final locale in const [Locale('en'), Locale('tr'), Locale('ar')]) {
+      for (final scale in [1.0, 2.0]) {
+        testWidgets('$name restore is told on the screen of a phone, from the '
+            'top and from further down: $locale, text $scale', (tester) async {
+          view(tester, const Size(360, 780));
+          final l = await open(
+            tester,
+            app(
+              const PaywallScreen(),
+              refused: refused,
+              fails: fails,
+              locale: locale,
+              textScale: scale,
+            ),
+          );
+          final answer = find.byKey(ValueKey(key));
+          await tester.tap(find.text(l.restorePurchases));
+          await tester.pumpAndSettle();
+          expect(answer.hitTestable(), findsOneWidget);
+
+          await tester.drag(find.byType(ListView), const Offset(0, -1500));
+          await tester.pumpAndSettle();
+          expect(answer.hitTestable(), findsNothing);
+          await tester.tap(find.text(l.restorePurchases));
+          await tester.pumpAndSettle();
+          expect(answer.hitTestable(), findsOneWidget);
+          final top = tester.getTopLeft(answer).dy;
+          expect(
+            top,
+            greaterThanOrEqualTo(tester.getTopLeft(find.byType(ListView)).dy),
+          );
+          expect(tester.getBottomLeft(answer).dy, lessThanOrEqualTo(780));
+          expect(tester.takeException(), isNull);
+        });
+      }
+    }
+  }
+
   testWidgets('the most useful reason stays; a new restore starts clean', (
     tester,
   ) async {
