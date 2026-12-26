@@ -15,6 +15,7 @@ final class BrainOwnerMovePlan {
     this.erasedCells = const {},
     this.edges = const {},
     this.keptCells = 0,
+    this.versions = const {},
   });
 
   /// Stored id -> the same cell under its new id and new owner.
@@ -30,6 +31,10 @@ final class BrainOwnerMovePlan {
 
   /// Cells that stay because the new owner already has one with the same id.
   final int keptCells;
+
+  /// Stored id of each moving cell -> [brainCellVersion] of what the old owner
+  /// had, before anything of the new owner was joined to it.
+  final Map<String, String> versions;
 }
 
 /// What an unfinished erase of the old owner makes of a cell (logical id):
@@ -102,6 +107,7 @@ BrainOwnerMovePlan planBrainOwnerMove({
   }
 
   final moved = <String, Cell>{};
+  final versions = <String, String>{};
   final erased = <String, String>{};
   final kept = <String, String>{};
   for (final cell in cells) {
@@ -132,6 +138,7 @@ BrainOwnerMovePlan planBrainOwnerMove({
         ? joinStoryWater(settled, rows[taken])
         : null;
     if (joined != null) {
+      versions[cell.id] = brainCellVersion(settled);
       erased[taken!] = logicalId;
       moved[cell.id] = joined
           .withId(BrainIdScope.scoped(to, logicalId))
@@ -142,6 +149,7 @@ BrainOwnerMovePlan planBrainOwnerMove({
       kept[cell.id] = taken;
       continue;
     }
+    versions[cell.id] = brainCellVersion(settled);
     moved[cell.id] = settled
         .withId(BrainIdScope.scoped(to, logicalId))
         .copyWith(data: {...settled.data, BrainCellOwnership.ownerKey: to});
@@ -152,6 +160,7 @@ BrainOwnerMovePlan planBrainOwnerMove({
     erasedCells: erased,
     edges: _planEdges(edges, rows, moved, erased, kept, from, to, seenBy),
     keptCells: kept.length,
+    versions: versions,
   );
 }
 

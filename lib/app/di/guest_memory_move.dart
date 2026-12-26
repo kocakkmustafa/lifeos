@@ -24,12 +24,15 @@ import 'package:lifeos/core/storage/capture_erase_intents.dart';
 import 'package:lifeos/core/storage/guest_data_claim.dart';
 import 'package:lifeos/core/storage/guest_legacy_rows.dart';
 import 'package:lifeos/core/storage/guest_memory_job.dart';
+import 'package:lifeos/core/storage/health_entry_store.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/storage/journal_store.dart';
 import 'package:lifeos/core/storage/people_card_keys.dart';
+import 'package:lifeos/core/storage/record_erasure_hook.dart';
 import 'package:lifeos/core/storage/user_profile_store.dart';
 import 'package:lifeos/features/brain/brain_persistence.dart';
 import 'package:lifeos/features/brain/brain_providers.dart';
+import 'package:lifeos/features/brain/data/brain_id_scope.dart';
 import 'package:lifeos/features/brain/data/brain_owner_move.dart';
 import 'package:lifeos/features/brain/data/guest_pending_erase.dart';
 import 'package:lifeos/features/brain/data/people_store.dart';
@@ -236,9 +239,7 @@ class GuestMemoryMove {
         final resumed = _facts.guestMemoryState(scope)?.job?.isMoving ?? false;
         final job = await _facts.beginGuestMove(
           scope,
-          cells: plan.cells.map(
-            (id, cell) => MapEntry(id, brainCellVersion(cell)),
-          ),
+          cells: plan.versions,
           people: PeopleCardKeys.guestCardsFor(peopleBox, scope).toList(),
         );
         if (job == null) return GuestMemoryMoveResult.notStarted;
@@ -298,14 +299,24 @@ class GuestMemoryMove {
       if (!job.brainDone) {
         final erase = await _pendingErase();
         if (erase == null) return false;
-        await _ref
-            .read(brainStoreProvider)
-            .moveOwner(
-              from: _guest,
-              to: _owner(job.scope),
-              pendingErase: erase,
-              eligible: resumed ? (cell) => _wasAnswered(job, cell) : null,
-            );
+        // L2-100: a water day may be joined with the account's own; its other
+        // writers wait.
+        await RecordErasureHook.guard<void>(
+          [
+            for (final id in job.cells?.keys ?? const <String>[])
+              if (BrainIdScope.logical(_guest, id) case final day
+                  when day.startsWith('water:'))
+                'cell:$day',
+          ],
+          () => _ref
+              .read(brainStoreProvider)
+              .moveOwner(
+                from: _guest,
+                to: _owner(job.scope),
+                pendingErase: erase,
+                eligible: resumed ? (cell) => _wasAnswered(job, cell) : null,
+              ),
+        );
         // L2-083: the cards the answer was about, before the brain part is
         // noted done; repeated after a cut with the same result.
         if (job.people case final ids? when ids.isNotEmpty) {
@@ -318,6 +329,8 @@ class GuestMemoryMove {
     } finally {
       lease.close();
     }
+    // L2-100: a story entry changed since is followed in the moved days.
+    HealthEntryStore.changed();
     try {
       await _releaseLegacyRule(job.scope);
     } catch (e) {
