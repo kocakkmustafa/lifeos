@@ -88,7 +88,7 @@ class _Content extends ConsumerWidget {
           rows: [
             for (var i = 0; i < rows.length; i++)
               FinRow(
-                title: rows[i].category,
+                title: finCategory(context, rows[i].category),
                 value:
                     '${formatFinanceMoney(rows[i].actual, symbol: symbol)} / ${formatFinanceMoney(rows[i].limit, symbol: symbol)}',
                 bar: rows[i].ratio.clamp(0.0, 1.0),
@@ -116,7 +116,7 @@ class _Content extends ConsumerWidget {
           LifeInsightCard(
             tag: s.finBudgetTag,
             text: s.finBudgetOverText(
-              r.category,
+              finCategory(context, r.category),
               formatFinanceMoney(r.actual - r.limit, symbol: symbol),
             ),
           ),
@@ -267,14 +267,14 @@ class BudgetCategoryDetailScreen extends ConsumerWidget {
     final prevSame = sum?.prevSameDayByCategory[row.category];
     final over = row.actual > row.limit;
     return LifeScreenScaffold(
-      title: row.category,
+      title: finCategory(context, row.category),
       showBack: true,
       child: ListView(
         padding: kFinPadding,
         children: [
           LifeHeroCard(
             label: s.finCategoryHeader(
-              row.category,
+              finCategory(context, row.category),
               finMonthName(context, now),
             ),
             value: formatFinanceMoney(row.actual, symbol: symbol),
@@ -302,7 +302,7 @@ class BudgetCategoryDetailScreen extends ConsumerWidget {
             LifeInsightCard(
               tag: s.finBudgetTag,
               text: s.finBudgetOverText(
-                row.category,
+                finCategory(context, row.category),
                 formatFinanceMoney(row.actual - row.limit, symbol: symbol),
               ),
             ),
@@ -315,7 +315,9 @@ class BudgetCategoryDetailScreen extends ConsumerWidget {
               child: LifeColumnChart(
                 values: byWeek,
                 labels: [for (var i = 0; i < weeks; i++) s.finWeekShort(i + 1)],
-                semanticLabel: s.finWeeklyChart(row.category),
+                semanticLabel: s.finWeeklyChart(
+                  finCategory(context, row.category),
+                ),
               ),
             ),
           if (top.isNotEmpty) ...[

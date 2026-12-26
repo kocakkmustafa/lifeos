@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:lifeos/features/finance/finance_screen.dart';
 import 'package:lifeos/features/finance/finance_transactions_screen.dart';
+import 'package:lifeos/features/finance/providers/finance_a_providers.dart';
 import 'package:lifeos/features/finance/providers/finance_planning_providers.dart';
 import 'package:lifeos/features/finance/screens/budget_screen.dart';
 import 'package:lifeos/features/finance/screens/goals_screen.dart';
@@ -154,6 +155,68 @@ void main() {
       overrides: finansAOverrides(budgets: []),
     );
     expect(find.text('Henüz bütçe yok.'), findsOneWidget);
+  });
+
+  group('a category the app wrote itself reads in the language of the app', () {
+    for (final (language, other) in [('en', 'Other'), ('tr', 'Diğer')]) {
+      for (final stored in ['diğer', 'general', 'other']) {
+        testWidgets('$stored in $language', (t) async {
+          final tx = finTx('a', 'expense', 10, category: stored, note: 'N');
+          await pumpFinansA(
+            t,
+            const FinanceTransactionsScreen(),
+            overrides: finansAOverrides(txs: [tx]),
+            language: language,
+          );
+          expect(find.text(other), findsOneWidget);
+          expect(find.text(stored), findsNothing);
+          await pumpFinansA(
+            t,
+            FinanceTransactionDetailScreen(tx: tx),
+            language: language,
+          );
+          expect(find.text(other), findsWidgets);
+          expect(find.text(stored), findsNothing);
+        });
+      }
+    }
+
+    testWidgets('a category the person named stays as named', (t) async {
+      await pumpFinansA(
+        t,
+        const FinanceTransactionsScreen(),
+        overrides: finansAOverrides(
+          txs: [finTx('a', 'expense', 10, category: 'Yakıt')],
+        ),
+        language: 'en',
+      );
+      expect(find.text('Yakıt'), findsOneWidget);
+    });
+
+    testWidgets('last month: the words of all versions are one line', (
+      t,
+    ) async {
+      await pumpFinansA(
+        t,
+        const FinanceScreen(),
+        overrides: finansAOverrides(
+          txs: [],
+          month: const FinanceMonthSummary(
+            income: 0,
+            expenseByCategory: {},
+            lastDay: 18,
+            prevSameDayExpense: 0,
+            prevMonthByCategory: {'diğer': 300, 'general': 400, 'Rent': 500},
+            prevSameDayByCategory: {},
+          ),
+        ),
+        language: 'en',
+      );
+      expect(find.text('Other'), findsOneWidget);
+      expect(find.text('diğer'), findsNothing);
+      expect(find.text('general'), findsNothing);
+      expect(find.textContaining('700'), findsOneWidget);
+    });
   });
 
   testWidgets('a goal shows the currency it was told in', (t) async {

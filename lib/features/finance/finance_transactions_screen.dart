@@ -61,7 +61,7 @@ Widget buildFinTxRow(
   );
   final what = tx.note.isEmpty ? finTxTypeLabel(s, tx.type) : tx.note;
   return FinRow(
-    title: tx.category,
+    title: finCategory(context, tx.category),
     subtitle: '$what · ${finTxTime(tx)}',
     value: amount,
     valueColor: positive ? p.success : p.danger,
@@ -218,7 +218,7 @@ class FinanceTransactionDetailScreen extends ConsumerWidget {
         padding: kFinPadding,
         children: [
           LifeHeroCard(
-            label: tx.category,
+            label: finCategory(context, tx.category),
             value: formatFinanceMoney(
               positive ? tx.amount : -tx.amount,
               symbol: symbol,
@@ -234,7 +234,7 @@ class FinanceTransactionDetailScreen extends ConsumerWidget {
           FinRows(
             rows: [
               FinKv(s.finKvType, finTxTypeLabel(s, tx.type)),
-              FinKv(s.finCategoryTitle, tx.category),
+              FinKv(s.finCategoryTitle, finCategory(context, tx.category)),
               if (tx.note.isNotEmpty) FinKv(s.finKvNote, tx.note),
               FinKv(
                 s.finKvDate,
@@ -266,7 +266,7 @@ class FinanceTransactionDetailScreen extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    '${budget.category} · ${finMonthName(context, month)}',
+                    '${finCategory(context, budget.category)} · ${finMonthName(context, month)}',
                     style: LifeType.body(context),
                   ),
                   const SizedBox(height: 6),

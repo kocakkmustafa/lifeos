@@ -86,6 +86,17 @@ void main() {
     expect((goal.targetAmount, goal.currency), (2000, 'EUR'));
   });
 
+  test('a subscription told with its day is due on that day', () async {
+    await tell(
+      SubscriptionKind(),
+      'my Netflix subscription is 10 USD a month, next payment today',
+    );
+    expect(
+      (await screens.getDueSubscriptions('2026-12-24')).single.nextChargeDate,
+      '2026-12-24',
+    );
+  });
+
   test('a subscription is on its screen, undo takes it away', () async {
     final (c, saved) = await tell(
       SubscriptionKind(),

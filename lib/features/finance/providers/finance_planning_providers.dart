@@ -6,6 +6,7 @@ import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/repositories/write/finance_planning_writes.dart';
 import 'package:lifeos/data/write_families/families_043.dart' show FinanceKinds;
+import 'package:lifeos/domain/finance/finance_category.dart';
 import 'package:lifeos/features/finance/domain/services/currency_service.dart';
 import 'package:lifeos/domain/compute/finance_reflection.dart';
 import 'package:lifeos/features/finance/data/finance_prefs_store.dart';
@@ -741,7 +742,7 @@ final weeklyReflectionProvider = FutureProvider.autoDispose<WeeklyReflectionData
   final total = totals.values.fold<double>(0, (s, v) => s + v);
   String? top;
   double best = 0;
-  totals.forEach((k, v) {
+  foldUntoldCategories(totals).forEach((k, v) {
     if (v > best) {
       best = v;
       top = k;
