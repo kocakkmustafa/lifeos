@@ -301,10 +301,11 @@ Map<int, double> _shares(sql.Database db, String term) {
   }
   final whole = holdingAny(_relatedInIndex(db, term));
   if (whole.isNotEmpty) return {for (final id in whole) id: 1};
-  // Two Korean words typed as one.
+  // Two words typed as one ("jobinterview", "수학시험").
   final runes = term.runes.toList();
-  if (isHangul(runes.first)) {
-    for (var cut = 2; cut <= runes.length - 2; cut++) {
+  final least = isHangul(runes.first) ? 2 : 3;
+  if (!RegExp(r'\d').hasMatch(term)) {
+    for (var cut = least; cut <= runes.length - least; cut++) {
       final first = holdingAny(
         _relatedInIndex(db, String.fromCharCodes(runes.take(cut))),
       );

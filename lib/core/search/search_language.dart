@@ -63,6 +63,7 @@ class SearchLanguage {
   static final Map<String, SearchLanguage> _all = {
     'tr': SearchLanguage._(
       quiet:
+          'şimdi nasıl uzun uzak gördüm gördük izledim izledik izlediğim gördüğüm '
           'ne neler neyi nedir neden niye niçin nasıl nasıldı zaman zamandı '
           'kaç kaça kaçta kadar hangi hangisi nerede nereye nereden kim kimi '
           'kiminle mı mi mu mü mıyım miyim mısın misin mıydı miydi muydu müydü '
@@ -80,6 +81,7 @@ class SearchLanguage {
     ),
     'en': SearchLanguage._(
       quiet:
+          'now current currently far high low big saw see seen watch watched '
           'what when where which who whom whose why how much many long often '
           'did do does done doing i me my mine we us our you your it its the '
           'a an of for to in on at by from with about into and or that this '
@@ -95,6 +97,7 @@ class SearchLanguage {
     ),
     'de': SearchLanguage._(
       quiet:
+          'jetzt aktuell hoch weit groß gerade gesehen sehen sah '
           'was wann wo wohin woher wer wen wem wie warum welche welcher '
           'welches viel viele oft lange ich mich mir mein meine meinen meinem '
           'meiner wir uns unser unsere du es er sie der die das den dem des '
@@ -120,6 +123,7 @@ class SearchLanguage {
     ),
     'es': SearchLanguage._(
       quiet:
+          'ahora actual lejos vi ver vimos visto le les nos '
           'qué quién quiénes cuál cuáles cuándo cuánto cuánta cuántos cuántas '
           'dónde adónde cómo por para porque el la lo los las un una unos unas '
           'de del al a en con sin sobre y o u e que se me mi mis yo nos '
@@ -144,6 +148,7 @@ class SearchLanguage {
     ),
     'fr': SearchLanguage._(
       quiet:
+          'maintenant actuel actuelle loin vu vue vus voir vois '
           'que qui quoi quand où comment combien pourquoi quel quelle quels '
           'quelles est ce c qu l d j m n s t y a à au aux de du des le la les '
           'un une et ou en dans sur sous par pour avec sans chez je me moi mon '
@@ -167,6 +172,7 @@ class SearchLanguage {
     ),
     'it': SearchLanguage._(
       quiet:
+          'adesso ora attuale lontano visto vista visti vedere com '
           'che chi cosa cos quando quanto quanta quanti quante dove come '
           'perché quale quali è era erano sono stato stata stati state sei '
           'siamo ho hai ha abbiamo hanno avevo aveva avere essere il lo la i '
@@ -192,6 +198,7 @@ class SearchLanguage {
     ),
     'pt': SearchLanguage._(
       quiet:
+          'agora atual longe vi ver vimos visto viu lhe '
           'que quem qual quais quando quanto quanta quantos quantas onde como '
           'porque porquê por para pra o a os as um uma uns umas de do da dos '
           'das em no na nos nas ao à aos às pelo pela pelos pelas num numa com sem sobre e ou se me mim meu '
@@ -215,6 +222,7 @@ class SearchLanguage {
     ),
     'pl': SearchLanguage._(
       quiet:
+          'teraz obecnie daleko widziałem widziałam oglądałem oglądałam '
           'co kto kogo kiedy gdzie dokąd jak jaki jaka jakie który która które '
           'ile dlaczego czy i a oraz lub w we z ze na do od u o po za dla przy '
           'przez pod nad ja mnie mi mój moja moje moją my nas nasz to ten ta '
@@ -242,6 +250,7 @@ class SearchLanguage {
     ),
     'id': SearchLanguage._(
       quiet:
+          'sekarang jauh lihat melihat nonton menonton '
           'apa apakah siapa kapan dimana mana kemana berapa bagaimana kenapa '
           'mengapa saya aku ku kami kita kamu ini itu yang di ke dari dan atau '
           'dengan untuk pada oleh dalam ada adalah sudah belum pernah akan '
@@ -263,6 +272,7 @@ class SearchLanguage {
     ),
     'ar': SearchLanguage._(
       quiet:
+          'الآن حاليا شاهدت شاهدنا شاهدته رأيت '
           'ما ماذا من متى أين كيف كم لماذا هل أي أية إلى على في عن مع قبل بعد '
           'منذ حتى و أو ثم أن إن التي الذي هذا هذه ذلك تلك أنا لي لدي عندي كان '
           'كانت كنت يكون تم قد لقد آخر أخر الأخيرة الأخير مرة مرات يوم تاريخ '
@@ -282,6 +292,7 @@ class SearchLanguage {
     ),
     'hi': SearchLanguage._(
       quiet:
+          'अब अभी कौनसी कौनसा सी सा देखा देखी देखे '
           'क्या कब कहाँ कहां कौन किस किसे किसने कैसे कितना कितनी कितने क्यों '
           'मैं मैंने मुझे मेरा मेरी मेरे हम हमने हमारा यह वह ये वे इस उस का '
           'की के को से में पर ने तक और या भी ही तो है हैं था थी थे हूँ हुआ '
@@ -301,6 +312,7 @@ class SearchLanguage {
     ),
     'ko': SearchLanguage._(
       quiet:
+          '지금 현재 무슨 어떤 게 언제야 본 봤지 봤나 봤어 봤다 줬지 줬나 줬어 어디였지 '
           '무엇 무엇을 뭐 뭘 뭐를 언제 언제였지 어디 어디서 어디에 누구 누구와 '
           '왜 어떻게 얼마 얼마나 얼마를 몇 몇번 번 나 나는 내 내가 저 저는 제 '
           '제가 우리 그 이 것 거 마지막 마지막으로 최근 최근에 지난번 날 날짜 '
@@ -318,6 +330,7 @@ class SearchLanguage {
     'ja': SearchLanguage._(
       unspaced: true,
       quiet:
+          '今 現在 見 観 '
           '最後 最近 前回 今回 何回 何時 何日 何 誰 時 日 月 回 私 僕 俺 合計 '
           '全部 金額 行 買 払 支払 使 連 取 '
           // Written in kana, where they stand between other words.
@@ -335,6 +348,7 @@ class SearchLanguage {
     'zh': SearchLanguage._(
       unspaced: true,
       quiet:
+          '现在 目前 看了 看过 '
           '什么时候 什么 时候 哪一天 哪天 哪里 哪儿 哪个 哪 谁 怎么 为什么 多少钱 '
           '多少 几次 几 上一次 上次 最后一次 最近 最后 一次 我们 我的 我 你 他 她 '
           '它 这 那 的 了 吗 呢 吧 啊 过 着 地 得 是 在 有 没有 没 和 跟 与 给 '
