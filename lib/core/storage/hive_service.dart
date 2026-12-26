@@ -2455,6 +2455,9 @@ class HiveService {
       );
     }
     await progress.attempt(
+      () async => deleted += await conflictAudits?.forgetAccount(scope) ?? 0,
+    );
+    await progress.attempt(
       () async => deleted += await LegacyScopeClaim.wipeMemoryFacts(scope),
     );
     await progress.attempt(

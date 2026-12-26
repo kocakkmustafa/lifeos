@@ -168,4 +168,16 @@ void main() {
     await log.removeWhere((a) => a['entityId'] == 'e1');
     expect(log.read(), isEmpty);
   });
+
+  test('kept once as harmless, later as one to look at: it is shown', () async {
+    await log.add(audit('a', 'b'), now: 1);
+    expect(await log.add(audit('a', 'b', review: true), now: 2), isFalse);
+    expect(ConflictAuditLog.isOpen(log.read().single), isTrue);
+  });
+
+  test('records without an account do not stay for ever', () async {
+    await log.add(audit('old', 'b', review: true)..remove('scope'), now: 1);
+    await log.add(audit('new', 'b', review: true), now: kUndoLimitMs + 2);
+    expect(notes(), ['new']);
+  });
 }

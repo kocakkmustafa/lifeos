@@ -49,10 +49,15 @@ final class ConflictAuditLog {
     final scope = audit['scope'];
     final added = _versions(audit);
     final kept = _entries();
-    for (final (_, a) in kept) {
+    for (final (key, a) in kept) {
       if (a['entityId'] == audit['entityId'] &&
           a['scope'] == scope &&
           _versions(a).containsAll(added)) {
+        // Now somebody should look at them after all.
+        if (audit['needsReview'] == true && a['needsReview'] != true) {
+          await _box.put(key, {...a, 'needsReview': true, keptAt: now});
+          await _box.flush();
+        }
         return false;
       }
     }
@@ -61,7 +66,10 @@ final class ConflictAuditLog {
     await _box.put('$_prefix${audit['id']}', row);
     final drop = <Object>[
       for (final (key, a) in kept)
-        if (!isOpen(a) && now - _since(a) > kUndoLimitMs) key,
+        // Without an account (older app versions) nobody is shown it.
+        if ((!isOpen(a) || a['scope'] == null) &&
+            now - _since(a) > kUndoLimitMs)
+          key,
     ];
     final open = isOpen(row);
     final same = [
@@ -99,6 +107,18 @@ final class ConflictAuditLog {
       for (final (key, a) in _entries())
         if (ids.contains(a['id']) && isOpen(a)) key: {...a, seenAt: now},
     });
+  }
+
+  /// Everything of the account [scope], and what older app versions kept
+  /// without an account: it may be of this one. Gives how many records went.
+  Future<int> forgetAccount(String scope) async {
+    bool own(Map<String, dynamic> a) =>
+        a['scope'] == scope || a['scope'] == null;
+    final count = _entries().where((e) => own(e.$2)).length;
+    await removeWhere(own);
+    await _box.delete('$_droppedPrefix$scope');
+    await _box.compact();
+    return count;
   }
 
   /// Removes every record that [test] names, also from the old list.

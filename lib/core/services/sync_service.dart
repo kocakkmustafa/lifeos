@@ -573,6 +573,7 @@ class SyncService {
       userId,
       deviceId,
       pulled: observed.pulledVersions,
+      conflicts: stats,
       hold: ResurrectionHold(
         held: heldMap,
         remoteIds: observed.remoteEncryptedIds,
@@ -693,6 +694,10 @@ class SyncService {
   ) async {
     if (isSyncBlocked(error)) {
       return lifetime.local(() => recordSyncBlock(error));
+    }
+    if (error is EncryptedSyncPageException &&
+        error.refusal == SyncRefusal.notYours) {
+      await lifetime.local(SyncPullRefusals.recordNotYours);
     }
     // YENİ-10e: düz `app_meta`ya ham metin yazılmaz; yalnız sabit kod.
     final code = error is _PlainPathClosed
@@ -839,10 +844,10 @@ class SyncService {
     if (after > 0) {
       observed.remoteEncryptedIds.addAll(await repo.readIds(userId));
     }
-    observed.waitsForUpdate = refused.newerFormat.isNotEmpty;
     await lifetime.local(
       () => EncryptedPullPlace.finish(lastChange, refused, whole: after == 0),
     );
+    observed.waitsForUpdate = SyncPullRefusals.read().newerFormatCount > 0;
     if (failedRowIds.isNotEmpty) {
       await lifetime.local(() => EncryptedPullPlace.logSkipped(failedRowIds));
     }
@@ -1271,6 +1276,7 @@ class SyncService {
     String userId,
     String deviceId, {
     required PulledVersions pulled,
+    required SyncConflicts conflicts,
     required ResurrectionHold hold,
     required bool manual,
   }) async {
@@ -1295,6 +1301,7 @@ class SyncService {
       pulled: pulled,
       hold: hold,
       queue: SyncSendQueue.read(),
+      conflicts: conflicts,
       manual: manual,
     );
   }

@@ -415,9 +415,12 @@ class EncryptedSyncConvergentWriter {
   /// [onNewerFormat]: called when the write is skipped because the server holds
   /// the record in a format of a newer app, not because another version is
   /// later. No pull changes that, only an update of the app.
+  /// [beforeReplace]: called with the version that is about to be replaced; when
+  /// it throws, nothing is written.
   Future<EncryptedSyncWriteOutcome> write(
     EncryptedSyncCandidate candidate, {
     void Function()? onNewerFormat,
+    Future<void> Function(EncryptedSyncCandidate there)? beforeReplace,
   }) async {
     for (var attempt = 0; attempt < maxAttempts; attempt++) {
       final current = await _port.readCurrent(candidate);
@@ -441,6 +444,7 @@ class EncryptedSyncConvergentWriter {
       }
       if (comparison == 0) return EncryptedSyncWriteOutcome.unchanged;
 
+      await beforeReplace?.call(current);
       if (await _port.replaceIfUnchanged(
         observed: current,
         replacement: candidate,
@@ -475,6 +479,7 @@ class EncryptedSyncRepository {
     DateTime? deletedAt,
     SyncKeyResolver? keyResolver,
     void Function()? onNewerFormat,
+    Future<void> Function(EncryptedSyncCandidate there)? beforeReplace,
   }) async {
     checkCurrent?.call();
     final row = await EncryptedSyncRowCodec.toRow(
@@ -507,7 +512,11 @@ class EncryptedSyncRepository {
         };
     return EncryptedSyncConvergentWriter(
       _SupabaseEncryptedSyncCasPort(_client, resolver, checkCurrent),
-    ).write(candidate, onNewerFormat: onNewerFormat);
+    ).write(
+      candidate,
+      onNewerFormat: onNewerFormat,
+      beforeReplace: beforeReplace,
+    );
   }
 
   /// [pages] from the first change on, in one result.
