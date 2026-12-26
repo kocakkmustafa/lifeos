@@ -624,4 +624,92 @@ void main() {
     expect(kept, hasLength(1));
     expect(kept.single['needsReview'], isTrue);
   });
+
+  // The cursor of the older app held the wall clock of a phone for UTC, so it
+  // lies hours ahead of an edit that was made after its last run.
+  Future<void> editAfterTheLastRun({required int? lastRun}) async {
+    final plainAt = ago(const Duration(hours: 2, minutes: 7));
+    plainTracker(1, title: 'old', at: plainAt);
+    plainEntry(11, tracker: 1, note: 'old', at: plainAt);
+    await oldPhone(
+      'phone-a',
+      ago(const Duration(hours: 1, milliseconds: 77)),
+      pulled: false,
+    );
+    await HiveService.writeTracker(_id(1), {
+      ...HiveService.readTracker(_id(1))!,
+      'title': 'typed later',
+    });
+    await HiveService.updateScopedMeta({
+      'lastSyncAtEpochMs': plainAt + const Duration(hours: 3).inMilliseconds,
+      if (lastRun != null)
+        'syncLogs': [
+          {'at': now, 'status': 'error'},
+          {'at': lastRun, 'status': 'ok'},
+          {'at': ago(_day), 'status': 'ok'},
+        ],
+    });
+  }
+
+  test('an edit after the last run of the older app stays, though its cursor '
+      'lies ahead', () async {
+    await editAfterTheLastRun(lastRun: ago(const Duration(hours: 2)));
+    await SyncService.syncNow(manual: true);
+    await SyncService.syncNow(manual: true);
+    expect(f.status, 'success');
+    expect(HiveService.readTracker(_id(1))!['title'], 'typed later');
+    expect((await f.payloadOf(_id(1)))['title'], 'typed later');
+  });
+
+  for (final known in [true, false]) {
+    test('an edit that may have missed the last run of the older app is shown '
+        'when it loses (run known: $known)', () async {
+      await editAfterTheLastRun(
+        lastRun: known ? ago(const Duration(minutes: 58)) : null,
+      );
+      await SyncService.syncNow(manual: true);
+      expect(HiveService.readTracker(_id(1))!['title'], 'old');
+      final kept = HiveService.readConflictAudits().where(
+        (a) => '${a['localSnapshot']}'.contains('typed later'),
+      );
+      expect(kept, hasLength(1));
+      expect(kept.single['needsReview'], isTrue);
+    });
+  }
+
+  test('a deletion of the older app stays the later one', () async {
+    // Phone B has pulled the entry; phone A deleted it half an hour after it
+    // was written. No plain row is left.
+    final at = ago(const Duration(hours: 5));
+    plainTracker(1, at: at);
+    await oldPhone('phone-b', at, pulled: true);
+    await oldPhone('phone-a', at, pulled: false);
+    await HiveService.writeTrackerEntry(_id(11), {
+      ...HiveService.readEntry(_id(11))!,
+      'isDeleted': true,
+      'updatedAtEpochMs': at + const Duration(minutes: 30).inMilliseconds,
+    }, pendingSync: false);
+    await HiveService.updateScopedMeta({'lastSyncAtEpochMs': now});
+    for (final phone in ['phone-a', 'phone-b', 'phone-a', 'phone-b']) {
+      await f.use(phone);
+      await SyncService.syncNow(manual: true);
+    }
+    for (final phone in ['phone-a', 'phone-b']) {
+      await f.use(phone);
+      final row = HiveService.readEntry(_id(11));
+      expect(row == null || row['isDeleted'] == true, isTrue, reason: phone);
+    }
+  });
+
+  test('the older plain version is not shown in place of a record that cannot '
+      'be read', () async {
+    plainTracker(1);
+    plainEntry(11, tracker: 1, note: 'old');
+    await SyncService.syncNow(manual: true);
+    f.server.rows[_id(11)]!['ciphertext_b64'] = 'AAAA';
+    await f.use('phone-b');
+    await SyncService.syncNow(manual: true);
+    expect(HiveService.readTracker(_id(1)), isNotNull);
+    expect(HiveService.readEntry(_id(11)), isNull);
+  });
 }
