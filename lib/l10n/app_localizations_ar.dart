@@ -17564,6 +17564,18 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get searchReadyTitle => 'عروض جاهزة';
+
+  @override
+  String get searchReadyWeek => 'آخر 7 أيام';
+
+  @override
+  String get searchReadyMoney => 'المال، آخر 30 يومًا';
+
+  @override
+  String get searchReadyHealth => 'الصحة، آخر 7 أيام';
+
+  @override
   String get searchRecordGone => 'لم يعد بالإمكان عرض هذا السجل.';
 
   @override

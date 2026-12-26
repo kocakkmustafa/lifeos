@@ -17465,6 +17465,18 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
+  String get searchReadyTitle => 'Hazır görünümler';
+
+  @override
+  String get searchReadyWeek => 'Son 7 gün';
+
+  @override
+  String get searchReadyMoney => 'Finans, son 30 gün';
+
+  @override
+  String get searchReadyHealth => 'Sağlık, son 7 gün';
+
+  @override
   String get searchRecordGone => 'Bu kayıt artık gösterilemiyor.';
 
   @override

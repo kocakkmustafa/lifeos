@@ -17684,6 +17684,18 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get searchReadyTitle => 'Fertige Ansichten';
+
+  @override
+  String get searchReadyWeek => 'Letzte 7 Tage';
+
+  @override
+  String get searchReadyMoney => 'Finanzen, letzte 30 Tage';
+
+  @override
+  String get searchReadyHealth => 'Gesundheit, letzte 7 Tage';
+
+  @override
   String get searchRecordGone =>
       'Dieser Eintrag kann nicht mehr angezeigt werden.';
 
