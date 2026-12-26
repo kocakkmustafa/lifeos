@@ -24,11 +24,13 @@ final class SyncPullSnapshot {
   final remoteTombstoneIds = <String>{};
 
   /// Whether the plain version of [at] says nothing new: this device has it, or
-  /// the encrypted record is there and left no row here. Then it is deleted or
-  /// cannot be read yet, and the older version would be shown instead (L2-133).
+  /// the encrypted record is there and left neither a row nor a deletion here.
+  /// Then it cannot be read yet, and the older version would be shown instead.
+  /// A plain edit after a deletion is weighed against that deletion (L2-133).
   bool plainIsKnown(String kind, String id, int at) =>
       SyncConflicts.hasVersion(kind, id, at) ||
       (remoteEncryptedIds.contains(id) &&
+          HiveService.readTombstone(id) == null &&
           (kind == 'tracker'
                   ? HiveService.readTracker(id)
                   : HiveService.readEntry(id)) ==

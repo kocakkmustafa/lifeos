@@ -683,6 +683,12 @@ void main() {
     final at = ago(const Duration(hours: 5));
     plainTracker(1, at: at);
     await oldPhone('phone-b', at, pulled: true);
+    // Its runs stopped at the row that was gone; its copy may be stamped later.
+    await HiveService.updateScopedMeta({
+      'syncLogs': [
+        {'at': at - 60000, 'status': 'ok'},
+      ],
+    });
     await oldPhone('phone-a', at, pulled: false);
     await HiveService.writeTrackerEntry(_id(11), {
       ...HiveService.readEntry(_id(11))!,
@@ -711,5 +717,36 @@ void main() {
     await SyncService.syncNow(manual: true);
     expect(HiveService.readTracker(_id(1)), isNotNull);
     expect(HiveService.readEntry(_id(11)), isNull);
+  });
+
+  test('an edit an older app makes a day after a deletion comes back on every '
+      'phone, also on a new one', () async {
+    plainTracker(1);
+    plainEntry(11, tracker: 1, note: 'old');
+    await SyncService.syncNow(manual: true);
+    await delete(11, 'entry', at: ago(_day * 3));
+    await SyncService.syncNow(manual: true);
+    plainEntry(11, tracker: 1, note: 'edited later', at: ago(_day));
+    for (final phone in ['phone-b', 'phone-a']) {
+      await f.use(phone);
+      await SyncService.syncNow(manual: true);
+      expect(
+        HiveService.readEntry(_id(11))?['note'],
+        'edited later',
+        reason: phone,
+      );
+    }
+  });
+
+  test('the last good run of an older app: the newest entry, never a time '
+      'ahead', () {
+    Map<String, dynamic> log(int at, [String status = 'ok']) => {
+      'at': at,
+      'status': status,
+    };
+    expect(lastGoodRunAt([log(9, 'error'), log(7), log(8)], 10), 7);
+    expect(lastGoodRunAt([log(20), log(7)], 10), isNull);
+    expect(lastGoodRunAt([log(9, 'error')], 10), isNull);
+    expect(lastGoodRunAt([], 10), isNull);
   });
 }
