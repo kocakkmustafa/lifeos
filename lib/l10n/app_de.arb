@@ -7895,5 +7895,6 @@
   "ritualSettingsSub": "Morgens und abends ein paar kurze Fragen unter Heute. Überspringen ist immer in Ordnung.",
   "settingsNoticesTitle": "Benachrichtigungen",
   "settingsNoticesSub": "Erinnerungen, die du einstellst, kommen zu ihrer Zeit. Von sich aus schreibt LifeOS höchstens dreimal pro Woche und nicht nachts. Aus: Es kommt nichts.",
-  "settingsNoticesBlocked": "Dein Telefon erlaubt keine Benachrichtigungen von LifeOS. Das kannst du in den Telefoneinstellungen ändern."
+  "settingsNoticesBlocked": "Dein Telefon erlaubt keine Benachrichtigungen von LifeOS. Das kannst du in den Telefoneinstellungen ändern.",
+  "startShowRiver": "Tagesfluss zeigen"
 }

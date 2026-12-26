@@ -20231,4 +20231,7 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsNoticesBlocked =>
       'Your phone does not allow notifications from LifeOS. You can change that in the phone settings.';
+
+  @override
+  String get startShowRiver => 'Show the Day River';
 }

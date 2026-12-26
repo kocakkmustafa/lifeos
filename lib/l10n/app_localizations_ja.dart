@@ -19618,4 +19618,7 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get settingsNoticesBlocked =>
       'お使いの電話でLifeOSの通知が許可されていません。電話の設定で変更できます。';
+
+  @override
+  String get startShowRiver => '一日の流れを表示';
 }

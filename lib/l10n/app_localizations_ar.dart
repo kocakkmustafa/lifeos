@@ -20357,4 +20357,7 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get settingsNoticesBlocked =>
       'هاتفك لا يسمح بإشعارات LifeOS. يمكنك تغيير ذلك من إعدادات الهاتف.';
+
+  @override
+  String get startShowRiver => 'عرض نهر اليوم';
 }

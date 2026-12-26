@@ -19686,4 +19686,7 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get settingsNoticesBlocked =>
       '휴대전화에서 LifeOS 알림이 허용되지 않았습니다. 휴대전화 설정에서 바꿀 수 있습니다.';
+
+  @override
+  String get startShowRiver => '하루의 흐름 보기';
 }

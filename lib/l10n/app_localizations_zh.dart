@@ -19387,6 +19387,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsNoticesBlocked => '你的手机不允许 LifeOS 发送通知。你可以在手机设置中更改。';
+
+  @override
+  String get startShowRiver => '显示一日之河';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -38772,4 +38775,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get settingsNoticesBlocked => '你的手机不允许 LifeOS 发送通知。你可以在手机设置中更改。';
+
+  @override
+  String get startShowRiver => '显示一日之河';
 }

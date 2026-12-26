@@ -20194,4 +20194,7 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get settingsNoticesBlocked =>
       'Telefonun LifeOS bildirimlerine izin vermiyor. Bunu telefon ayarlarından değiştirebilirsin.';
+
+  @override
+  String get startShowRiver => 'Gün Nehri\'ni göster';
 }

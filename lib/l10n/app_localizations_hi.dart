@@ -20290,4 +20290,7 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get settingsNoticesBlocked =>
       'आपका फ़ोन LifeOS की सूचनाओं की अनुमति नहीं देता। इसे फ़ोन की सेटिंग में बदला जा सकता है।';
+
+  @override
+  String get startShowRiver => 'दिन की धारा दिखाएँ';
 }

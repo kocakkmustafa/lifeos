@@ -20383,6 +20383,9 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get settingsNoticesBlocked =>
       'Seu celular não permite notificações do LifeOS. Você pode mudar isso nas configurações do celular.';
+
+  @override
+  String get startShowRiver => 'Mostrar o rio do dia';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -40764,4 +40767,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get settingsNoticesBlocked =>
       'Seu celular não permite notificações do LifeOS. Você pode mudar isso nas configurações do celular.';
+
+  @override
+  String get startShowRiver => 'Mostrar o rio do dia';
 }

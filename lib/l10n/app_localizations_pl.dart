@@ -20485,4 +20485,7 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get settingsNoticesBlocked =>
       'Telefon nie pozwala na powiadomienia z LifeOS. Możesz to zmienić w ustawieniach telefonu.';
+
+  @override
+  String get startShowRiver => 'Pokaż rzekę dnia';
 }

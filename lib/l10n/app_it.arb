@@ -7895,5 +7895,6 @@
   "ritualSettingsSub": "Alcune domande brevi in Oggi, al mattino e alla sera. Saltarle va sempre bene.",
   "settingsNoticesTitle": "Notifiche",
   "settingsNoticesSub": "I promemoria che imposti arrivano alla loro ora. Da solo, LifeOS scrive al massimo tre volte a settimana e non di notte. Disattivato: non arriva nulla.",
-  "settingsNoticesBlocked": "Il tuo telefono non consente le notifiche di LifeOS. Puoi cambiarlo nelle impostazioni del telefono."
+  "settingsNoticesBlocked": "Il tuo telefono non consente le notifiche di LifeOS. Puoi cambiarlo nelle impostazioni del telefono.",
+  "startShowRiver": "Mostra il fiume della giornata"
 }

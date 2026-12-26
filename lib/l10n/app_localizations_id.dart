@@ -20337,4 +20337,7 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get settingsNoticesBlocked =>
       'Ponselmu tidak mengizinkan notifikasi dari LifeOS. Kamu bisa mengubahnya di pengaturan ponsel.';
+
+  @override
+  String get startShowRiver => 'Tampilkan alur hari';
 }

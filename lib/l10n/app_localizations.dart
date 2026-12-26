@@ -34833,6 +34833,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your phone does not allow notifications from LifeOS. You can change that in the phone settings.'**
   String get settingsNoticesBlocked;
+
+  /// L2-224 c: button on the full start screen that shows the Day River (the day as one flowing line) as the start screen instead.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the Day River'**
+  String get startShowRiver;
 }
 
 class _AppLocalizationsDelegate

@@ -20422,6 +20422,9 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get settingsNoticesBlocked =>
       'Tu teléfono no permite notificaciones de LifeOS. Puedes cambiarlo en la configuración del teléfono.';
+
+  @override
+  String get startShowRiver => 'Mostrar el río del día';
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
@@ -40842,4 +40845,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   @override
   String get settingsNoticesBlocked =>
       'Tu teléfono no permite notificaciones de LifeOS. Puedes cambiarlo en la configuración del teléfono.';
+
+  @override
+  String get startShowRiver => 'Mostrar el río del día';
 }

@@ -7895,5 +7895,6 @@
   "ritualSettingsSub": "Unas preguntas breves en Hoy por la mañana y por la tarde. Omitirlas siempre está bien.",
   "settingsNoticesTitle": "Notificaciones",
   "settingsNoticesSub": "Los recordatorios que pones llegan a su hora. Por su cuenta, LifeOS escribe como máximo tres veces por semana y no de noche. Desactivado: no llega nada.",
-  "settingsNoticesBlocked": "Tu teléfono no permite notificaciones de LifeOS. Puedes cambiarlo en la configuración del teléfono."
+  "settingsNoticesBlocked": "Tu teléfono no permite notificaciones de LifeOS. Puedes cambiarlo en la configuración del teléfono.",
+  "startShowRiver": "Mostrar el río del día"
 }

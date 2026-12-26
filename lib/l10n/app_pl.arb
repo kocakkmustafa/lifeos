@@ -7895,5 +7895,6 @@
   "ritualSettingsSub": "Kilka krótkich pytań w Dziś, rano i wieczorem. Pominięcie jest zawsze w porządku.",
   "settingsNoticesTitle": "Powiadomienia",
   "settingsNoticesSub": "Ustawione przypomnienia przychodzą o swojej porze. Sam z siebie LifeOS pisze najwyżej trzy razy w tygodniu i nie w nocy. Wyłączone: nic nie przychodzi.",
-  "settingsNoticesBlocked": "Telefon nie pozwala na powiadomienia z LifeOS. Możesz to zmienić w ustawieniach telefonu."
+  "settingsNoticesBlocked": "Telefon nie pozwala na powiadomienia z LifeOS. Możesz to zmienić w ustawieniach telefonu.",
+  "startShowRiver": "Pokaż rzekę dnia"
 }
