@@ -11,6 +11,7 @@
 /// already filled into the record table is found there and not twice.
 library;
 
+import 'package:lifeos/core/search/old_row_words.dart';
 import 'package:lifeos/core/search/search_index.dart';
 import 'package:lifeos/data/database/app_database.dart';
 
@@ -58,7 +59,9 @@ class WithOldRecords implements SearchRecordSource {
 
   @override
   Future<List<RecordRow>> recordsOf(String owner) async {
-    final records = await _records.recordsOf(owner);
+    final records = [
+      for (final r in await _records.recordsOf(owner)) searchedRecord(r),
+    ];
     final old = _old();
     if (old == null) return records;
     final List<RecordRow> rows;

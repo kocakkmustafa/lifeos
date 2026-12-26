@@ -25,6 +25,7 @@ import 'dart:convert';
 
 import 'package:drift/drift.dart';
 
+import 'package:lifeos/core/search/old_row_words.dart';
 import 'package:lifeos/core/search/search_index.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/capture_erase_intents.dart';
@@ -47,6 +48,9 @@ const String kOldJournalRefPrefix = 'journal:';
 
 /// Ref prefix of a tracker entry's document.
 const String kOldTrackerRefPrefix = 'tracker:';
+
+/// Ref prefix of a tracker plan's document (r7).
+const String kOldTrackerPlanRefPrefix = 'plan:';
 
 /// Tables of the kinds-v2 map read by [OldEntriesSearchSource] instead.
 const Set<String> kOldTablesReadElsewhere = {
@@ -93,7 +97,9 @@ class OldTablesSearchSource implements SearchRecordSource {
     List<Map<String, dynamic>>? Function(String scope)? journal,
     List<Map<String, dynamic>>? Function(String box, String scope)? trackers,
     bool Function(String scope, String id)? erasedForGood,
+    Map<String, dynamic>? Function(String scope, String id)? tombstone,
   }) : _scope = scope ?? ScopeService.currentScope,
+       _tombstone = tombstone ?? HiveService.readTombstoneInScope,
        _journal = journal ?? _readJournal,
        _trackers = trackers ?? _readTrackers,
        _erasedForGood = erasedForGood ?? _readErasedForGood;
@@ -104,6 +110,7 @@ class OldTablesSearchSource implements SearchRecordSource {
   final List<Map<String, dynamic>>? Function(String box, String scope)
   _trackers;
   final bool Function(String scope, String id) _erasedForGood;
+  final Map<String, dynamic>? Function(String scope, String id) _tombstone;
 
   /// A tracker or entry the person erased for good (its permanent mark in
   /// the scope's tombstones). Unreadable counts as erased: nothing of it is
@@ -111,6 +118,17 @@ class OldTablesSearchSource implements SearchRecordSource {
   static bool _readErasedForGood(String scope, String id) {
     try {
       return HiveService.readTombstoneInScope(scope, id)?['permanent'] == true;
+    } on Object {
+      return true;
+    }
+  }
+
+  /// A row with any tombstone in the scope: its deletion began (or it was
+  /// erased for good). Unreadable counts as deleting.
+  bool _deleting(String scope, String id) {
+    if (_erasedForGood(scope, id)) return true;
+    try {
+      return _tombstone(scope, id) != null;
     } on Object {
       return true;
     }
@@ -166,15 +184,18 @@ class OldTablesSearchSource implements SearchRecordSource {
     // Read before any await, so an account switch cannot fall between the
     // check of the scope and the read of its journal and trackers.
     final erasing = _erasing(owner);
+    // Unreadable erasures: nothing whose erasure may have begun is shown.
+    if (erasing == null) return const [];
     final journal = _journalOf(owner, erasing);
     final trackers = _trackerEntriesOf(owner, erasing);
+    final plans = _trackerPlansOf(owner, erasing);
     final out = <RecordRow>[];
     for (final t in oldSearchTables) {
       final owned = _owned(t.name, owner);
       if (owned == null) continue;
       final (cond, vars) = owned;
       final columns = t.entry == null
-          ? const ['id', 'name', 'start_date', 'created_at']
+          ? const ['id', 'name', 'platform', 'start_date', 'created_at']
           : [for (final k in t.entry!.carries.keys) legacyColumnOf(k)];
       final rows = await _db
           .customSelect(
@@ -193,7 +214,7 @@ class OldTablesSearchSource implements SearchRecordSource {
         if (row != null) out.add(row);
       }
     }
-    return [...out, ...journal, ...trackers];
+    return [...out, ...journal, ...trackers, ...plans];
   }
 
   /// A row of [e] as its record: every carried value that is text or a
@@ -228,7 +249,7 @@ class OldTablesSearchSource implements SearchRecordSource {
       kind: e.kind!,
       day: day,
       at: at ?? 0,
-      payload: payload,
+      payload: oldRowWords(table, payload),
     );
   }
 
@@ -251,7 +272,12 @@ class OldTablesSearchSource implements SearchRecordSource {
       kind: kKindIntent,
       day: day,
       at: at ?? 0,
-      payload: {'title': name, 'moduleType': 'education'},
+      payload: {
+        'title': name,
+        'moduleType': 'education',
+        if (data['platform'] case final String p when p.trim().isNotEmpty)
+          'note': p,
+      },
     );
   }
 
@@ -354,12 +380,69 @@ class OldTablesSearchSource implements SearchRecordSource {
     return out;
   }
 
-  /// Ids whose erasure began and did not end, for the signed-in owner.
-  Set<String> _erasing(String owner) {
+  /// The plans of the signed-in owner's trackers (r7), as the tracker
+  /// screen shows them: the plan's title and text the person typed, with
+  /// the tracker's name. A plan of a tracker that is gone, archived or
+  /// erased, a plan whose deletion began (its tombstone is written before
+  /// the row goes) and one whose erasure began are left out. Like the
+  /// entries, a plan names no area: its words need every area.
+  List<RecordRow> _trackerPlansOf(String owner, Set<String> erasing) {
     final scope = _ownScope(owner);
-    return scope == null
-        ? const {}
-        : CaptureEraseIntents.pendingEntryIds(scope);
+    if (scope == null) return const [];
+    final plans = _trackers('tracker_plans', scope);
+    if (plans == null || plans.isEmpty) return const [];
+    final trackers = <String, Map<String, dynamic>>{
+      for (final t in _trackers('trackers', scope) ?? const [])
+        if (t['id'] case final String id) id: t,
+    };
+    final out = <RecordRow>[];
+    for (final p in plans) {
+      final id = p['id'];
+      final trackerId = p['trackerId'] ?? p['categoryId'];
+      if (id is! String || id.isEmpty || trackerId is! String) continue;
+      if (p['isDeleted'] == true || erasing.contains(id)) continue;
+      final tracker = trackers[trackerId];
+      if (tracker == null ||
+          tracker['isArchived'] == true ||
+          tracker['isDeleted'] == true ||
+          erasing.contains(trackerId) ||
+          _deleting(scope, id) ||
+          _erasedForGood(scope, trackerId)) {
+        continue;
+      }
+      final at = p['createdAtEpochMs'] ?? p['updatedAtEpochMs'];
+      if (at is! int || at <= 0) continue;
+      final payload = <String, Object?>{
+        if (p['title'] case final String t when t.trim().isNotEmpty) 'title': t,
+        if (p['body'] case final String b when b.trim().isNotEmpty) 'text': b,
+        if (tracker['title'] case final String n when n.trim().isNotEmpty)
+          'name': n,
+      };
+      if (!payload.containsKey('title') && !payload.containsKey('text')) {
+        continue;
+      }
+      out.add(
+        _row(
+          id: '$kOldTrackerPlanRefPrefix$id',
+          owner: owner,
+          sourceRef: 'tracker_plans/$scope/$id',
+          kind: kKindEvent,
+          day: _localDay(at),
+          at: at,
+          payload: payload,
+        ),
+      );
+    }
+    return out;
+  }
+
+  /// Ids whose erasure began and did not end, for the signed-in owner; null
+  /// while they cannot be read.
+  Set<String>? _erasing(String owner) {
+    final scope = _ownScope(owner);
+    if (scope == null) return const {};
+    final pending = CaptureEraseIntents.pendingNow(scope);
+    return pending == null ? null : {for (final x in pending) ?x.entryId};
   }
 
   /// A cheap stamp: per table the number of rows, their newest creation,
@@ -392,13 +475,17 @@ class OldTablesSearchSource implements SearchRecordSource {
     final scope = _ownScope(owner);
     final journal = scope == null ? null : _journal(scope);
     parts.add('j${journal == null ? '-' : _hash(journal.toString())}');
-    for (final box in const ['trackers', 'tracker_entries']) {
+    for (final box in const ['trackers', 'tracker_entries', 'tracker_plans']) {
       final list = scope == null ? null : _trackers(box, scope);
       // A permanent erasure marked (also from another device) before the
       // row itself is gone moves the stamp too.
       final erased = [
         for (final m in list ?? const <Map<String, dynamic>>[])
-          if (m['id'] case final String id when _erasedForGood(scope!, id)) id,
+          if (m['id'] case final String id
+              when box == 'tracker_plans'
+                  ? _deleting(scope!, id)
+                  : _erasedForGood(scope!, id))
+            id,
       ];
       parts.add(
         't${list == null ? '-' : _hash(list.toString())}'
@@ -406,9 +493,8 @@ class OldTablesSearchSource implements SearchRecordSource {
       );
     }
     if (scope != null) {
-      final erasing = CaptureEraseIntents.pendingEntryIds(scope).toList()
-        ..sort();
-      parts.add('e${erasing.join(',')}');
+      final erasing = _erasing(owner)?.toList()?..sort();
+      parts.add('e${erasing?.join(',') ?? '?'}');
     }
     final changes = oldTableChanges(_db, kOldSearchedTables);
     return 'tables|$changes|${parts.join('|')}';

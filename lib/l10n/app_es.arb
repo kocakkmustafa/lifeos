@@ -7178,6 +7178,7 @@
   "searchTabRecords": "Historial ({count})",
   "searchRecordGone": "Este registro ya no se puede mostrar.",
   "searchRecordRelated": "Registros relacionados",
+  "searchRecordOpenPlace": "Abrir donde está guardado",
   "searchAnswerTotal": "Total de estos registros: {amount}",
   "storyHistoryOpen": "Guardado a partir de tus palabras",
   "storyHistoryTitle": "Guardado a partir de tus palabras",

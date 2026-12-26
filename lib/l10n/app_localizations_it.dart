@@ -17714,6 +17714,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get searchRecordRelated => 'Record correlati';
 
   @override
+  String get searchRecordOpenPlace => 'Apri dove è salvato';
+
+  @override
   String searchAnswerTotal(String amount) {
     return 'Totale di questi record: $amount';
   }

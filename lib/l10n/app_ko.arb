@@ -7178,6 +7178,7 @@
   "searchTabRecords": "기록 ({count})",
   "searchRecordGone": "이 기록은 더 이상 표시할 수 없습니다.",
   "searchRecordRelated": "관련 기록",
+  "searchRecordOpenPlace": "저장된 곳에서 열기",
   "searchAnswerTotal": "이 기록의 합계: {amount}",
   "storyHistoryOpen": "내 말에서 저장된 기록",
   "storyHistoryTitle": "내 말에서 저장된 기록",

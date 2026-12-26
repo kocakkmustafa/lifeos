@@ -30592,6 +30592,12 @@ abstract class AppLocalizations {
   /// **'Related records'**
   String get searchRecordRelated;
 
+  /// No description provided for @searchRecordOpenPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Open where it is saved'**
+  String get searchRecordOpenPlace;
+
   /// Sum of the found records, computed again from them; amount is a formatted money value.
   ///
   /// In en, this message translates to:

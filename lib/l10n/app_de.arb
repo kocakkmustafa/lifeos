@@ -7178,6 +7178,7 @@
   "searchTabRecords": "Verlauf ({count})",
   "searchRecordGone": "Dieser Eintrag kann nicht mehr angezeigt werden.",
   "searchRecordRelated": "Verwandte Einträge",
+  "searchRecordOpenPlace": "Dort öffnen, wo es gespeichert ist",
   "searchAnswerTotal": "Summe dieser Einträge: {amount}",
   "storyHistoryOpen": "Aus deinen Worten gespeichert",
   "storyHistoryTitle": "Aus deinen Worten gespeichert",
