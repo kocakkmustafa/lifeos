@@ -26,6 +26,12 @@ import 'package:lifeos/data/repositories/tracker_entry_gate_writer.dart';
 import 'package:lifeos/data/repositories/tracker_hive_executor.dart';
 import 'package:lifeos/domain/write_gate/write_types.dart';
 
+/// The entry a change was asked for is no longer in the list. An
+/// [Exception], so the gate takes the step back.
+class JournalEntryGone implements Exception {
+  const JournalEntryGone();
+}
+
 /// Güncel listeyi alır, yazılacak listeyi verir (girişleri biçimlendirme
 /// çağıranındır).
 typedef JournalListEdit =
@@ -132,6 +138,73 @@ abstract final class JournalGateWriter {
           : r;
     } on StateError catch (e) {
       return WriteResult(status: WriteStatus.failed, error: '${e.runtimeType}');
+    } finally {
+      if ((_erasures[id] ?? 0) != erasuresBefore) {
+        await RecordErasureHook.guard<void>([
+          id,
+        ], () => RecordErasureHook.erased(id));
+      }
+    }
+  }
+
+  /// L2-080 — changes the entry [entryId] of [scope]'s list ([edit]), or
+  /// takes it out ([edit] null), as ONE gated write under [idempotencyKey]:
+  /// the list is built from what it holds at the write, so every other entry
+  /// stays, and the undo puts back this entry alone. An entry that is gone
+  /// writes nothing (rejected 'gone').
+  static Future<WriteResult> changeKeyed(
+    String scope,
+    String entryId, {
+    required String idempotencyKey,
+    Map<String, dynamic> Function(Map<String, dynamic> entry)? edit,
+    WriteSource source = WriteSource.ui,
+    int? occurredAt,
+  }) async {
+    final ex = TrackerEntryGateWriter.executor;
+    if (ex == null) {
+      return const WriteResult(status: WriteStatus.rejected, error: 'no_gate');
+    }
+    const refused = WriteResult(status: WriteStatus.rejected, error: 'gone');
+    bool there() => _current(scope).any((e) => e['id'] == entryId);
+    if (!there()) return refused;
+    Map<String, dynamic> stored() => {
+      'entries': [
+        for (final e in _current(scope))
+          if (e['id'] != entryId) e else if (edit != null) edit(e),
+      ],
+    };
+    final id = recordIdFor(scope);
+    final erasuresBefore = _erasures[id] ?? 0;
+    var gone = false, direct = false;
+    try {
+      final r = await TrackerEntryGateWriter.commitRecordResult(
+        ex,
+        idempotencyKey: idempotencyKey,
+        box: _box,
+        kind: kind,
+        label: 'journal',
+        scope: scope,
+        id: id,
+        stored: stored(),
+        op: WriteOp.update,
+        occurredAt: occurredAt,
+        direct: () async => direct = true,
+        freshStored: stored,
+        guardForward: () {
+          if (there()) return;
+          gone = true;
+          throw const JournalEntryGone();
+        },
+        source: source,
+      );
+      if (gone) return refused;
+      return direct
+          ? const WriteResult(status: WriteStatus.failed, error: 'gate_refused')
+          : r;
+    } on StateError catch (e) {
+      return gone
+          ? refused
+          : WriteResult(status: WriteStatus.failed, error: '${e.runtimeType}');
     } finally {
       if ((_erasures[id] ?? 0) != erasuresBefore) {
         await RecordErasureHook.guard<void>([

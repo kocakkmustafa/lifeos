@@ -12,6 +12,7 @@ import 'package:lifeos/domain/write_gate/journal_entry.dart';
 import 'package:lifeos/domain/write_gate/recovery.dart';
 import 'package:lifeos/domain/write_gate/write_commit.dart';
 import 'package:lifeos/domain/write_gate/write_gate.dart';
+import 'package:lifeos/domain/write_gate/write_lock.dart';
 import 'package:lifeos/domain/write_gate/write_types.dart';
 
 import '../../domain/write_gate/write_gate_test_support.dart';
@@ -323,5 +324,32 @@ void main() {
         }
       }
     });
+
+    test(
+      'a row of two records goes with either; a like id takes none',
+      () async {
+        Future<void> put(String id, List<String> ids) => store.putJournal(
+          row(id, 1, JournalStatus.applied, journalRecordIdOf(ids)),
+        );
+        await put('ab', ['a_1', 'b']);
+        await put('cd', ['c', 'd']);
+        await put('x', ['ax1']);
+        expect(await store.recordIdsInJournal(['a_1', 'b', 'd', 'a', 'ax1']), {
+          'a_1',
+          'b',
+          'd',
+          'ax1',
+        });
+        for (final like in ['a', '1', 'A_1', 'a%', '_']) {
+          expect(await store.eraseRecordTrace(like), 0, reason: like);
+        }
+        expect(await store.eraseRecordTrace('a_1'), 1);
+        expect((await store.getJournal('ab'))!.recordId, isEmpty);
+        expect((await store.getJournal('ab'))!.inverseEnc, isEmpty);
+        expect(await store.eraseRecordTrace('d'), 1);
+        expect((await store.getJournal('cd'))!.inverseEnc, isEmpty);
+        expect((await store.getJournal('x'))!.recordId, 'ax1');
+      },
+    );
   });
 }

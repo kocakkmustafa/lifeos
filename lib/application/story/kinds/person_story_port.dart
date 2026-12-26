@@ -20,7 +20,7 @@ import 'package:lifeos/features/brain/domain/people_suggest.dart';
 import 'package:lifeos/features/brain/domain/person_card.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-class GatePersonStoryPort implements PersonStoryPort {
+class GatePersonStoryPort implements PersonStoryPort, PersonStoryEditor {
   GatePersonStoryPort({
     PersonCardWrites? writes,
     PeopleStore? store,
@@ -30,7 +30,6 @@ class GatePersonStoryPort implements PersonStoryPort {
        _store = store ?? const PeopleStore(),
        _scope = scope ?? ScopeService.currentScope,
        _prefs = prefs;
-
   final PersonCardWrites _writes;
   final PeopleStore _store;
   final String Function() _scope;
@@ -122,6 +121,181 @@ class GatePersonStoryPort implements PersonStoryPort {
     );
   }
 
+  static const _cardKeys = {'id', 'name', 'isRole', 'createdAt', 'mentions'};
+
+  /// The words on [card], as stored.
+  static List<Map<String, Object?>> _said(Map<String, Object?> card) => [
+    for (final m in card['mentions'] as List? ?? const [])
+      Map<String, Object?>.from(m as Map),
+  ];
+
+  static bool _of(Map<String, Object?> mention, String recordId) =>
+      mention['story'] == recordId;
+
+  /// [recordId] made [card] and nothing else was put on it since.
+  static bool _alone(Map<String, Object?> card, String recordId) =>
+      card['id'] == personCardIdOf(recordId) &&
+      card.keys.every(_cardKeys.contains) &&
+      _said(card).every((m) => _of(m, recordId));
+
+  /// The owner's card with the words of [recordId], as stored; null when no
+  /// card has them.
+  Future<Map<String, Object?>?> _cardOf(
+    String ownerRef,
+    String recordId,
+  ) async {
+    final scope = _scopeOf(ownerRef);
+    if (scope == null) return null;
+    for (final c in _store.readable(scope: scope)) {
+      if (c.mentions.any((m) => m.story == recordId)) {
+        return _writes.read(ownerRef, c.id);
+      }
+    }
+    return null;
+  }
+
+  @override
+  Future<PersonProposal?> saved(String ownerRef, String recordId) async {
+    final card = await _cardOf(ownerRef, recordId);
+    if (card == null) return null;
+    final c = PersonCard.fromJson(card);
+    final own = c.mentions.where((m) => m.story == recordId).firstOrNull;
+    if (own == null) return null;
+    final alone = _alone(card, recordId);
+    return PersonProposal.saved(
+      name: c.name,
+      isRole: c.isRole,
+      day: own.date,
+      on: alone ? null : c.id,
+      cards: alone ? const [] : await cardsNamed(ownerRef, c.name),
+    );
+  }
+
+  static WriteResult _no(String why) =>
+      WriteResult(status: WriteStatus.rejected, error: why);
+
+  /// [change] on the card that holds the words of [c]'s record, with that
+  /// card and [also] held for this change alone.
+  Future<WriteResult> _change(
+    KindWriteContext c,
+    Future<WriteResult> Function(String id, Map<String, Object?> card) change, {
+    String? also,
+  }) async {
+    final scope = _scopeOf(c.ownerRef);
+    if (scope == null) return _no(kPersonForeignOwner);
+    if (_store.unreadable(scope: scope)) return _no('unread');
+    final id = (await _cardOf(c.ownerRef, c.recordId))?['id'];
+    if (id is! String) return _no(kPersonCardGone);
+    // Always in one order: two moves never wait for each other.
+    final held = {id, ?also}.toList()..sort();
+    Future<WriteResult> run(int i) async {
+      if (i < held.length) return _serial(held[i], () => run(i + 1));
+      final card = await _cardOf(c.ownerRef, c.recordId);
+      return card == null || card['id'] != id
+          ? _no(kPersonCardGone)
+          : change(id, card);
+    }
+
+    return run(0);
+  }
+
+  Future<WriteResult> _put(
+    KindWriteContext c,
+    String id, {
+    required Map<String, Object?> prior,
+    Map<String, Object?>? card,
+    ({Map<String, Object?> card, Map<String, Object?> prior})? second,
+  }) => _writes.write(
+    PersonCardWrite(
+      ownerRef: c.ownerRef,
+      idempotencyKey: c.key,
+      op: card == null ? WriteOp.delete : WriteOp.update,
+      cardId: id,
+      source: c.source,
+      occurredAt: c.occurredAt,
+      card: card,
+      prior: prior,
+      second: second,
+    ),
+  );
+
+  /// [card] without the words of [recordId]; everything else as stored.
+  static Map<String, Object?> _without(
+    Map<String, Object?> card,
+    String recordId,
+  ) => {
+    ...card,
+    'mentions': [
+      for (final m in _said(card))
+        if (!_of(m, recordId)) m,
+    ],
+  };
+
+  @override
+  Future<WriteResult> renameCard(
+    KindWriteContext c, {
+    required String name,
+    required bool isRole,
+  }) => _change(c, (id, card) async {
+    if (!_alone(card, c.recordId)) return _no('kept');
+    final same = await cardsNamed(c.ownerRef, name, except: id);
+    if (same.isNotEmpty && _fold(name) != _fold('${card['name']}')) {
+      return _no('exists');
+    }
+    return _put(
+      c,
+      id,
+      prior: card,
+      card: {...card, 'name': name, 'isRole': isRole},
+    );
+  });
+
+  @override
+  Future<WriteResult> move(KindWriteContext c, {required String cardId}) =>
+      _change(c, also: cardId, (id, card) async {
+        if (id == cardId || _alone(card, c.recordId)) return _no('kept');
+        // Only the owner's own cards of this very name.
+        final same = await cardsNamed(c.ownerRef, '${card['name']}');
+        final to = same.any((e) => e.id == cardId)
+            ? await _writes.read(c.ownerRef, cardId)
+            : null;
+        if (to == null) return _no(kPersonCardGone);
+        final own = _said(card).firstWhere((m) => _of(m, c.recordId));
+        final there = _said(to);
+        // The same words of that day are on it already, or a full card would
+        // lose its oldest words.
+        if (there.length >= kMaxPersonMentions ||
+            there.any(
+              (m) => m['date'] == own['date'] && m['snippet'] == own['snippet'],
+            )) {
+          return _no('exists');
+        }
+        // Oldest first: after everything said up to that day.
+        final at =
+            there.lastIndexWhere(
+              (m) => '${m['date']}'.compareTo('${own['date']}') <= 0,
+            ) +
+            1;
+        return _put(
+          c,
+          cardId,
+          prior: to,
+          card: {...to, 'mentions': there..insert(at, own)},
+          second: (card: _without(card, c.recordId), prior: card),
+        );
+      });
+
+  @override
+  Future<WriteResult> remove(KindWriteContext c) => _change(
+    c,
+    (id, card) => _put(
+      c,
+      id,
+      prior: card,
+      card: _alone(card, c.recordId) ? null : _without(card, c.recordId),
+    ),
+  );
+
   static final Map<String, Future<void>> _tails = {};
 
   static Future<T> _serial<T>(String key, Future<T> Function() run) {
@@ -171,6 +345,7 @@ class GatePersonStoryPort implements PersonStoryPort {
       text: snippet,
       newId: () => cardId,
       into: isNew ? const {} : {said.name: cardId},
+      story: c.recordId,
     );
     final card = after.firstWhere((x) => x.id == cardId);
     return _writes.write(

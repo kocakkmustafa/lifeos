@@ -12,6 +12,8 @@ import 'package:flutter/material.dart';
 import 'package:lifeos/application/story/kinds/expense_kind.dart'
     show fromMinor, toMinor;
 import 'package:lifeos/application/story/story_history.dart';
+import 'package:lifeos/application/story/story_kind_support.dart'
+    show parseStoryDay, storyDay;
 import 'package:lifeos/application/story/story_kinds.dart';
 import 'package:lifeos/domain/story/story_types.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
@@ -314,7 +316,12 @@ class _RecordCard extends StatelessWidget {
     final locale = Localizations.localeOf(context).toString();
     final values = [
       for (final f in record.proposal?.fields ?? const <SourcedField>[])
-        ?historyValueText(f, s: s, locale: locale, kindId: record.kindId),
+        // A name or a title the record keeps is shown as it stands now: after
+        // a correction it is no longer in the words above.
+        if (f.spec is TextSpec && record.editable != null)
+          ?_ownWords(f.value)
+        else
+          ?historyValueText(f, s: s, locale: locale, kindId: record.kindId),
     ];
     return LifeCard(
       key: Key('story_history_${record.recordId}'),
@@ -359,14 +366,22 @@ class _RecordCard extends StatelessWidget {
   }
 }
 
+String? _ownWords(Object? v) {
+  final t = v is String ? v.trim() : '';
+  if (t.isEmpty) return null;
+  return t.length > 80 ? '${t.substring(0, 80)}…' : t;
+}
+
 class _Correction {
   const _Correction(this.fields, this.words);
   final Map<String, Object?> fields;
   final String words;
 }
 
-/// The form: every amount and text field of the record, and one line for a
-/// correction in words. A day is not changed here (it moves no record).
+/// The form: the fields of the record that may be changed, each in its own
+/// form (an amount, a number, words, a day, a time, a choice), and one line
+/// for a correction in words. A kind that does not name its fields offers its
+/// amounts, numbers and texts; its day is not changed here.
 class _CorrectDialog extends StatefulWidget {
   const _CorrectDialog({required this.record});
   final HistoryRecord record;
@@ -378,28 +393,54 @@ class _CorrectDialog extends StatefulWidget {
 class _CorrectDialogState extends State<_CorrectDialog> {
   late final List<SourcedField> _fields = [
     for (final f in widget.record.proposal!.fields)
-      if (f.spec is MoneySpec || f.spec is TextSpec) f,
+      if (widget.record.editable?.contains(f.key) ??
+          (f.spec is MoneySpec || f.spec is QuantitySpec || f.spec is TextSpec))
+        f,
   ];
-  late final Map<String, TextEditingController> _c = {
-    for (final f in _fields)
-      f.key: TextEditingController(
-        text: switch (f.value) {
-          final Money m => fromMinor(m.minor, m.currency).toString(),
+
+  /// Typed fields (amount, number, words).
+  final Map<String, TextEditingController> _c = {};
+  final Map<String, String> _initial = {};
+
+  /// Picked values (day, time, choice) that were changed.
+  final Map<String, Object?> _picked = {};
+
+  final _words = TextEditingController();
+  final Set<String> _bad = {};
+  String _locale = '';
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_locale.isNotEmpty) return;
+    _locale = Localizations.localeOf(context).toString();
+    for (final f in _fields) {
+      final text = switch (f.spec) {
+        MoneySpec() => switch (f.value) {
+          final Money m => formNumber(fromMinor(m.minor, m.currency), _locale),
+          _ => '',
+        },
+        QuantitySpec() => switch (f.value) {
+          // Hours are kept as minutes: two decimals are enough to type over,
+          // and an untouched field is not sent.
+          Quantity(:final value, unit: 'h') => formNumber(
+            (value * 100).roundToDouble() / 100,
+            _locale,
+          ),
+          final Quantity q => formNumber(q.value, _locale),
+          _ => '',
+        },
+        TextSpec() => switch (f.value) {
           final String t => t,
           _ => '',
         },
-      ),
-  };
-  late final Map<String, String> _initial;
-
-  @override
-  void initState() {
-    super.initState();
-    _initial = {for (final e in _c.entries) e.key: e.value.text};
+        _ => null,
+      };
+      if (text == null) continue;
+      _c[f.key] = TextEditingController(text: text);
+      _initial[f.key] = text;
+    }
   }
-
-  final _words = TextEditingController();
-  bool _bad = false;
 
   @override
   void dispose() {
@@ -416,29 +457,153 @@ class _CorrectDialogState extends State<_CorrectDialog> {
       Navigator.of(context).pop(_Correction(const {}, words));
       return;
     }
-    final out = <String, Object?>{};
+    final out = <String, Object?>{..._picked};
+    final bad = <String>{};
     for (final f in _fields) {
-      final raw = _c[f.key]!.text;
+      final raw = _c[f.key]?.text;
       // An untouched field is not sent: the form changes what was changed.
-      if (raw == _initial[f.key]) continue;
-      final text = raw.trim();
-      if (f.value case final Money m) {
-        final n = double.tryParse(text.replaceAll(',', '.'));
-        final minor = n == null ? null : toMinor(n, m.currency);
-        if (minor == null) {
-          setState(() => _bad = true);
-          return;
-        }
-        out[f.key] = Money(minor, m.currency);
-      } else {
-        out[f.key] = text;
+      if (raw == null || raw == _initial[f.key]) continue;
+      switch (f.spec) {
+        case MoneySpec():
+          final n = readFormNumber(raw, _locale), old = f.value;
+          final minor = n == null || old is! Money
+              ? null
+              : toMinor(n, old.currency);
+          if (minor == null) {
+            bad.add(f.key);
+          } else {
+            out[f.key] = Money(minor, (old as Money).currency);
+          }
+        case QuantitySpec(:final units):
+          final n = readFormNumber(raw, _locale), old = f.value;
+          final unit = old is Quantity
+              ? old.unit
+              : (units.length == 1 ? units.single : null);
+          if (n == null || unit == null) {
+            bad.add(f.key);
+          } else {
+            out[f.key] = Quantity(n, unit);
+          }
+        default:
+          out[f.key] = raw.trim();
       }
     }
-    if (out.isEmpty) {
-      Navigator.of(context).pop();
+    if (bad.isNotEmpty) {
+      setState(
+        () => _bad
+          ..clear()
+          ..addAll(bad),
+      );
       return;
     }
-    Navigator.of(context).pop(_Correction(out, ''));
+    Navigator.of(context).pop(out.isEmpty ? null : _Correction(out, ''));
+  }
+
+  Object? _now(SourcedField f) =>
+      _picked.containsKey(f.key) ? _picked[f.key] : f.value;
+
+  void _pick(SourcedField f, Object value) => setState(() {
+    if (value == f.value) {
+      _picked.remove(f.key);
+    } else {
+      _picked[f.key] = value;
+    }
+  });
+
+  Future<void> _pickDay(SourcedField f) async {
+    final now = _now(f);
+    final day = parseStoryDay(now is String ? now : null) ?? DateTime.now();
+    final got = await showDatePicker(
+      context: context,
+      initialDate: day,
+      firstDate: DateTime(day.year - 100),
+      lastDate: DateTime(day.year + 100),
+    );
+    if (got != null && mounted) _pick(f, storyDay(got));
+  }
+
+  Future<void> _pickTime(SourcedField f) async {
+    final now = _now(f);
+    final m = RegExp(r'^(\d{2}):(\d{2})$').firstMatch(now is String ? now : '');
+    final got = await showTimePicker(
+      context: context,
+      initialTime: m == null
+          ? TimeOfDay.now()
+          : TimeOfDay(
+              hour: int.parse(m.group(1)!),
+              minute: int.parse(m.group(2)!),
+            ),
+    );
+    if (got == null || !mounted) return;
+    String two(int n) => '$n'.padLeft(2, '0');
+    _pick(f, '${two(got.hour)}:${two(got.minute)}');
+  }
+
+  String _label(SourcedField f, AppLocalizations s) =>
+      StoryValueWordPorts.field?.call(
+        s,
+        _locale,
+        widget.record.kindId,
+        f.key,
+      ) ??
+      (f.spec is MoneySpec ? s.storyHistoryAmount : s.storyHistoryNote);
+
+  /// [value] of [f] in words, as the card says it.
+  String _said(SourcedField f, Object? value, AppLocalizations s) =>
+      historyValueText(
+        SourcedField(key: f.key, spec: f.spec, value: value),
+        s: s,
+        locale: _locale,
+        kindId: widget.record.kindId,
+      ) ??
+      '';
+
+  Widget _input(SourcedField f, AppLocalizations s) {
+    final key = Key('story_history_field_${f.key}');
+    final label = _label(f, s);
+    switch (f.spec) {
+      case ChoiceSpec(:final options):
+        final now = _now(f);
+        return DropdownButtonFormField<String>(
+          key: key,
+          isExpanded: true,
+          initialValue: now is String && options.contains(now) ? now : null,
+          decoration: InputDecoration(labelText: label),
+          items: [
+            for (final o in options)
+              DropdownMenuItem(value: o, child: Text(_said(f, o, s))),
+          ],
+          onChanged: (o) {
+            if (o != null) _pick(f, o);
+          },
+        );
+      case DaySpec() || TimeSpec():
+        return ListTile(
+          key: key,
+          contentPadding: EdgeInsets.zero,
+          title: Text(label),
+          subtitle: Text(_said(f, _now(f), s)),
+          trailing: const Icon(Icons.edit_calendar_outlined),
+          onTap: () => f.spec is DaySpec ? _pickDay(f) : _pickTime(f),
+        );
+      case MoneySpec() || QuantitySpec() || TextSpec():
+        final number = f.spec is! TextSpec;
+        return TextField(
+          key: key,
+          controller: _c[f.key],
+          minLines: 1,
+          maxLines: number ? 1 : 4,
+          keyboardType: number
+              ? const TextInputType.numberWithOptions(decimal: true)
+              : TextInputType.text,
+          decoration: InputDecoration(
+            labelText: label,
+            // The saved value with its unit: a bare number does not say one.
+            helperText: f.spec is QuantitySpec ? _said(f, f.value, s) : null,
+            errorText: _bad.contains(f.key) ? s.storyHistoryNotDone : null,
+          ),
+        );
+    }
   }
 
   @override
@@ -450,22 +615,7 @@ class _CorrectDialogState extends State<_CorrectDialog> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            for (final f in _fields)
-              TextField(
-                key: Key('story_history_field_${f.key}'),
-                controller: _c[f.key],
-                keyboardType: f.spec is MoneySpec
-                    ? const TextInputType.numberWithOptions(decimal: true)
-                    : TextInputType.text,
-                decoration: InputDecoration(
-                  labelText: f.spec is MoneySpec
-                      ? s.storyHistoryAmount
-                      : s.storyHistoryNote,
-                  errorText: _bad && f.spec is MoneySpec
-                      ? s.storyHistoryNotDone
-                      : null,
-                ),
-              ),
+            for (final f in _fields) _input(f, s),
             TextField(
               key: const Key('story_history_words'),
               controller: _words,

@@ -9,12 +9,15 @@ library;
 import 'package:drift/drift.dart';
 
 import 'package:lifeos/application/story/kinds/portfolio_kind.dart';
+import 'package:lifeos/application/story/kinds/finance_story_words.dart'
+    show StoryRowEditor;
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/repositories/write/owned_gate_write.dart';
 import 'package:lifeos/data/story/finance_story_rows.dart';
 
-class DriftFinancePortfolioPort implements FinancePortfolioPort {
+class DriftFinancePortfolioPort
+    implements FinancePortfolioPort, StoryRowEditor<PortfolioRecord> {
   DriftFinancePortfolioPort(
     this._db, {
     String Function()? scope,
@@ -104,6 +107,47 @@ class DriftFinancePortfolioPort implements FinancePortfolioPort {
             currentValueOverride: Value(row.value),
             updatedAt: Value(now),
           ),
+        );
+    if (n != 1) throw const FinanceStoryRowGone();
+  }
+
+  /// L2-080 — a correction asked in the history: every told value of the
+  /// row, by its id. An amount that did not change stays exactly as saved.
+  @override
+  Future<void> amend(
+    String ownerRef,
+    String recordId,
+    PortfolioRecord row,
+  ) async {
+    final o = financeStoryOwner(_scope(), ownerRef);
+    final n =
+        await (updateOf(
+          _db,
+          o,
+          _db.assets,
+        )..where((t) => t.id.equals(recordId) & _active(t, o))).write(
+          AssetsCompanion(
+            assetName: Value(row.name),
+            quantity: Value(row.quantity),
+            avgPrice: Value(row.unitPrice),
+            currentValueOverride: Value(row.value),
+            updatedAt: Value(_clock().toUtc()),
+          ),
+        );
+    if (n != 1) throw const FinanceStoryRowGone();
+  }
+
+  @override
+  Future<void> remove(String ownerRef, String recordId) async {
+    final o = financeStoryOwner(_scope(), ownerRef);
+    final now = _clock().toUtc();
+    final n =
+        await (updateOf(
+          _db,
+          o,
+          _db.assets,
+        )..where((t) => t.id.equals(recordId) & _active(t, o))).write(
+          AssetsCompanion(deletedAt: Value(now), updatedAt: Value(now)),
         );
     if (n != 1) throw const FinanceStoryRowGone();
   }

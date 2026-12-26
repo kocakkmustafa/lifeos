@@ -44,6 +44,7 @@ import 'package:lifeos/app/di/old_records_search_binding.dart';
 import 'package:lifeos/app/di/routine_story_port_binding.dart';
 import 'package:lifeos/app/di/story_brain_binding.dart';
 import 'package:lifeos/app/di/story_history_binding.dart';
+import 'package:lifeos/app/di/study_story_binding.dart';
 import 'package:lifeos/app/di/task_story_binding.dart';
 import 'package:lifeos/app/di/person_story_binding.dart';
 import 'package:lifeos/application/story/kinds/person_kind.dart'
@@ -114,6 +115,7 @@ class WriteGateRuntime {
     unbindStoryHistory();
     unbindOldRecordSearch();
     TaskStoryPorts.current = null;
+    unbindStudyStoryPort();
     PersonStoryPorts.current = null;
     MoodEntryPorts.current = null;
     HabitCheckPorts.current = null;
@@ -204,6 +206,7 @@ Future<WriteGateStartupResult?> startWriteGateRuntime(
   MeasureEntryPorts.current = null;
   RoutineStoryPorts.current = null;
   TaskStoryPorts.current = null;
+  unbindStudyStoryPort();
   PersonStoryPorts.current = null;
   // L2-156: the source ports of the old instance (bound again below).
   MoodEntryPorts.current = null;
@@ -284,6 +287,7 @@ Future<WriteGateStartupResult?> startWriteGateRuntime(
     // L2-082: the routine kind meets the routines family.
     bindRoutineStoryPort(db);
     bindTaskStoryPort(db); // L2-081: tasks told in a story
+    bindStudyStoryPort(db); // L2-074: study told in a story
     bindPersonStoryPort(); // L2-083: people told in a story
     // L2-151: the strip of a surface reads this journal and the stored switch.
     bindStoryStrip();
