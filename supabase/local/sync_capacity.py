@@ -2,9 +2,9 @@
 """L2-147: 1,000 and then 1,500 made-up devices on the encrypted sync of a stand-in server.
 
 The stand-in is an own throwaway PostgreSQL with every migration (supabase/local/replay.py): no network,
-no saved project. Two devices belong to one account, so they write the same records. As behind the hosted
-API, the devices do not have a connection each: a small pool serves them in turn, every request with the
-claims and the rights of its own account. One round of a device: read what is new (55), a new record (20),
+no saved project. Two devices belong to one account, so they write the same records. The devices do
+not have a connection each: a small pool serves them in turn, every request with the claims and the
+rights of its own account. One round of a device: read what is new (55), a new record (20),
 a changed record (15), a deletion (10).
 
   steady  every one of 1,000 devices has its turn, several times, in mixed order
@@ -16,8 +16,10 @@ It is judged by what is true afterwards, never by durations, because the machine
   - no answer held a row of another account
   - the stored amount the server counts for the limit is the real one
   - the only refusals are version conflicts of two devices
-Requests per second and the 95th percentile are printed as a SYNTHETIC result of this machine. They are no
-measurement of the hosted service, whose network, API layer and size are not here.
+Requests per second and the 95th percentile (inside the database, without the wait for a connection) are
+printed as a SYNTHETIC result of this machine. They are no measurement of the hosted service. Not here: its
+network, API layer and size, Realtime, the encryption on the phone, sign-in and pairing, many records in one
+request, a long duration. The mix of requests and the pool are assumed.
 
 usage: python3 -I supabase/local/sync_capacity.py [--rounds N] [--report FILE]
 exit:  0 passed, 1 failed, 77 PostgreSQL server tools not found
@@ -51,23 +53,25 @@ create function capacity.account(n integer) returns uuid language sql immutable 
 -- One request of one device. The log row is written in its transaction.
 create function capacity.request(p_shape text, p_device integer, p_kind text) returns void language plpgsql as $$
 declare
-  me capacity.device; t0 timestamptz := clock_timestamp(); target uuid; seen bigint; told text := 'ok'; foreign_rows bigint;
+  me capacity.device; t0 timestamptz := clock_timestamp(); target uuid; seen bigint; told text := 'ok'; took numeric;
 begin
   select * into me from capacity.device where n = p_device;
   perform set_config('request.jwt.claims',
     json_build_object('sub', me.account, 'role', 'authenticated', 'session_id', me.account)::text, true);
   if p_kind = 'read' then
-    -- A page as the app reads it, without naming the account in the check: the policy must do that.
+    -- A page as the app reads it, but shorter, so that a device needs several.
     with page as materialized (
-      select id, user_id, change_seq, content_hash from public.encrypted_sync_records
-       where user_id = me.account and change_seq > me.seen order by change_seq limit 200
+      select id, change_seq, content_hash from public.encrypted_sync_records
+       where user_id = me.account and change_seq > me.seen order by change_seq limit 15
     ), kept as (
       insert into capacity.have as h (device, id, change, content) select p_device, id, change_seq, content_hash from page
       on conflict (device, id) do update set change = excluded.change, content = excluded.content where h.change < excluded.change
     ), moved as (
       update capacity.device set seen = (select max(change_seq) from page) where n = p_device and exists (select 1 from page)
-    ) select count(*) into foreign_rows from page where user_id <> me.account;
-    if foreign_rows > 0 or exists (select 1 from public.encrypted_sync_records where user_id <> me.account) then
+    ) select extract(epoch from clock_timestamp() - t0) * 1000 into took from page limit 1;
+    took := coalesce(took, extract(epoch from clock_timestamp() - t0) * 1000);
+    -- Asked without naming an account: the policy alone must hide the others.
+    if current_user <> 'authenticated' or exists (select 1 from public.encrypted_sync_records where user_id <> me.account) then
       told := 'FOREIGN';
     end if;
   elsif p_kind = 'new' then
@@ -96,7 +100,7 @@ begin
     end if;
   end if;
   insert into capacity.log(shape, device, kind, record, outcome, took_ms)
-    values (p_shape, p_device, p_kind, target, told, extract(epoch from clock_timestamp() - t0) * 1000);
+    values (p_shape, p_device, p_kind, target, told, coalesce(took, extract(epoch from clock_timestamp() - t0) * 1000));
 end $$;
 
 -- One connection of the pool: it serves its share of the devices, in another order in every round. The two devices
@@ -147,7 +151,7 @@ class Run:
         self.check(served == devices and asked == devices * rounds, f"{name}: {served} devices, {asked} requests")
         told = self.db.sql(f"select kind || ' ' || outcome || ' ' || count(*) from capacity.log where shape = '{name}'"
                            " group by kind, outcome order by 1").splitlines()
-        self.check(all(t.split()[1] in ("ok", "conflict", "nothing") for t in told), f"{name}: answers {told}")
+        self.check(all(t.split()[1] in ("ok", "conflict") for t in told), f"{name}: answers {told}")
         self.report[name] = {
             "devices": devices, "connections": workers, "answers": told,
             "requests_per_second": float(self.db.sql(
@@ -237,6 +241,10 @@ def main(argv):
                                 (f"{off} delete from public.encrypted_sync_records where id = {one}; {on}", "a stored record is")):
                 db.sql(wrong)
                 run.check(any(p.startswith(line) for p in run.problems()), f"a wrong state is seen as wrong ({line})")
+            db.sql("alter table public.encrypted_sync_records disable row level security; set role authenticated;"
+                   " select capacity.request('open', 1, 'read')")
+            run.check(run.number("select count(*) from capacity.log where shape = 'open' and outcome = 'FOREIGN'") == 1,
+                      "a row of another account is seen as wrong")
     except replay.Failed as error:
         print(f"❌ {error}", file=sys.stderr)
         return 1

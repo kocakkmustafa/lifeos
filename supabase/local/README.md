@@ -103,10 +103,12 @@ kuyruk tepesi `--report <dosya>` ile ayrıca, **SENTETİK** diye yazılır (bu m
 hizmetin ölçümü değildir. Ağır iştir: elle koşarken `agir-is-kilidi calistir --` ile. `ci_local_extra.sh sql` içinde koşar.
 
 `supabase/local/sync_capacity.py` (L2-147) şifreli eşitlemeyi kendi geçici kümesinde 1.000, ardından 1.500 uydurma cihazla yürür
-(iki cihaz bir hesap; barındırılan API'deki gibi küçük bir bağlantı havuzundan, her istek kendi hesabının haklarıyla). Yargı son
+(iki cihaz bir hesap; küçük bir bağlantı havuzundan, her istek kendi hesabının haklarıyla). Yargı son
 durumdandır: saklandı denen kayıt yerinde, hiçbir sürüm görülmeden ezilmemiş, değişim numarasını izleyen her cihaz sonunda her
-kaydı almış, başka hesabın satırı hiç dönmemiş, sunucunun saydığı miktar gerçek miktar. Süreler **SENTETİK** yazılır; ağ, API
-katmanı ve sunucu boyu burada olmadığından barındırılan hizmetin kapasite kanıtı değildir.
+kaydı almış, başka hesabın satırı hiç dönmemiş, sunucunun saydığı miktar gerçek miktar. Süreler **SENTETİK** yazılır.
+Burada olmayanlar: ağ, API katmanı, sunucu boyu, Realtime, telefondaki şifreleme, oturum açma ve eşleştirme, tek istekte çok
+kayıt, uzun süre; istek karışımı ve havuz varsayımdır. Barındırılan hizmetin kapasite kanıtı değildir. Seçenekler: `--rounds`,
+`--report`. Ağır iştir: elle koşarken `agir-is-kilidi calistir --` ile. `ci_local_extra.sh sql` içinde koşar.
 
 ## Ayarlar
 
