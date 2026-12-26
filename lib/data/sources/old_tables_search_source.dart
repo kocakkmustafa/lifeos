@@ -25,6 +25,7 @@ import 'dart:convert';
 
 import 'package:drift/drift.dart';
 
+import 'package:lifeos/core/search/old_row_words.dart';
 import 'package:lifeos/core/search/search_index.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/capture_erase_intents.dart';
@@ -32,8 +33,6 @@ import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/storage/record_erasure_hook.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/database/owned_rows.dart';
-import 'package:lifeos/data/sources/old_archive_search_source.dart'
-    show archiveWords;
 import 'package:lifeos/data/sources/old_entries_search_source.dart'
     show kOldSearchedTables, oldDriftSourceRef, oldTableChanges;
 import 'package:lifeos/domain/migration/legacy_kind_map.dart';
@@ -239,28 +238,6 @@ class OldTablesSearchSource implements SearchRecordSource {
       if (_frame.contains(target)) continue;
       if (v is String || (v is num && v.isFinite)) payload[target] = v;
     }
-    // Typed words the row keeps inside a JSON text: the steps of a goal and
-    // the sentence of a routine. Free words, so they stand under `text`.
-    final inside = switch (table) {
-      'long_term_goals' => archiveWords(_json(data['milestones_json'])),
-      'routines' => switch (_json(data['metadata_json'])) {
-        {'identityStatement': final String s} => archiveWords({'text': s}),
-        _ => const <String>[],
-      },
-      _ => const <String>[],
-    };
-    payload
-      ..remove('milestonesJson')
-      ..remove('metadataJson');
-    if (inside.isNotEmpty) payload['text'] = inside.join('\n');
-    // The title of an education record is its course, found with the
-    // sensitive areas off. A routine or goal the person named is none: its
-    // name is free words.
-    if ((table == 'routines' || table == 'long_term_goals') &&
-        (payload['moduleType'] == 'education' ||
-            payload['linkedModule'] == 'education')) {
-      if (payload.remove('title') case final title?) payload['name'] = title;
-    }
     final at = _createdMs(data['created_at']);
     day ??= at == null ? null : _localDay(at);
     if (day == null) return null;
@@ -272,7 +249,7 @@ class OldTablesSearchSource implements SearchRecordSource {
       kind: e.kind!,
       day: day,
       at: at ?? 0,
-      payload: payload,
+      payload: oldRowWords(table, payload),
     );
   }
 
@@ -466,15 +443,6 @@ class OldTablesSearchSource implements SearchRecordSource {
     if (scope == null) return const {};
     final pending = CaptureEraseIntents.pendingNow(scope);
     return pending == null ? null : {for (final x in pending) ?x.entryId};
-  }
-
-  static Object? _json(Object? text) {
-    if (text is! String) return null;
-    try {
-      return jsonDecode(text);
-    } on FormatException {
-      return null;
-    }
   }
 
   /// A cheap stamp: per table the number of rows, their newest creation,

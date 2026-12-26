@@ -129,6 +129,9 @@ const String _exempt =
 const String _setting =
     'a setting, a choice or a profile of the person, shown and changed on '
     'its own screen; not a record they look for';
+const String _unfilled =
+    'a table no released version filled: its one writer (the health '
+    'onboarding) is called by no screen in 1.6.1 or 1.6.2';
 const String _plan =
     'a plan or catalogue (targets, programs, templates); its records are '
     'named on their own lines of this list';
@@ -235,11 +238,11 @@ const Map<String, String> kNotSearched = {
   'drift/FinanceProfiles': _setting,
   'drift/LifeProfiles': _setting,
   'drift/WorkoutPrograms': _plan,
-  'drift/WorkoutExercises': _plan,
+  'drift/WorkoutExercises': _unfilled,
   'drift/DietTargets': _plan,
   'drift/HydrationTargets': _plan,
   'drift/SleepTargets': _plan,
-  'drift/SupplementLists': _plan,
+  'drift/SupplementLists': _unfilled,
   'drift/StudyPrograms': _plan,
   'drift/Programs': _plan,
   'drift/ProgramDays': _plan,

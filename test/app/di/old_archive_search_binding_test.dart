@@ -13,6 +13,7 @@ import 'package:hive_ce/hive.dart';
 import 'package:lifeos/app/di/old_records_search_binding.dart';
 import 'package:lifeos/app/di/search_index_provider.dart';
 import 'package:lifeos/core/database/database_provider.dart';
+import 'package:lifeos/core/search/old_row_words.dart';
 import 'package:lifeos/core/search/search_index.dart';
 import 'package:lifeos/core/search/search_plan.dart';
 import 'package:lifeos/core/services/memory_category_preferences.dart';

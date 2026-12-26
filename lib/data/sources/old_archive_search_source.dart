@@ -21,6 +21,7 @@ library;
 
 import 'dart:convert';
 
+import 'package:lifeos/core/search/old_row_words.dart';
 import 'package:lifeos/core/search/search_index.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/capture_erase_intents.dart';
@@ -178,57 +179,6 @@ class OldArchiveSearchSource implements SearchRecordSource {
     }
     return 'archive|${rows.length}|$hash';
   }
-}
-
-/// Fields that name, sort or point; never the person's words.
-final RegExp _fieldOfTheApp = RegExp(
-  r'(^|_)(id|ids|key|uuid|hash|type|kind|unit|source|status|state|scope|'
-  r'owner|version|currency|color|icon|emoji|date|day|time|timestamp|'
-  r'locale|timezone)$|(Id|Ids|Key|Uuid|Type|Kind|Unit|Source|Status|State|'
-  r'Ref|Version|Currency|Color|Icon|Emoji|Date|Day|Time|At|Ms)$',
-);
-
-/// Fields a person types into: also a number or a date in them is theirs
-/// (a book called "1984").
-const Set<String> _typedFields = {
-  'title',
-  'name',
-  'note',
-  'notes',
-  'label',
-  'text',
-  'content',
-  'description',
-};
-
-/// The distinct words of a stored value, in its own order: every text of it
-/// but the fields of the app, and dates and numbers outside a typed field.
-List<String> archiveWords(Object? value) {
-  final words = <String>{};
-  void walk(Object? v, int depth, {bool typed = false}) {
-    if (depth > 8) return;
-    switch (v) {
-      case final String s:
-        final t = s.trim();
-        if (t.isNotEmpty &&
-            (typed ||
-                (DateTime.tryParse(t) == null && num.tryParse(t) == null))) {
-          words.add(t);
-        }
-      case final Map m:
-        for (final MapEntry(:key, value: inner) in m.entries) {
-          if (inner is String && _fieldOfTheApp.hasMatch('$key')) continue;
-          walk(inner, depth + 1, typed: _typedFields.contains(key));
-        }
-      case final Iterable l:
-        for (final inner in l) {
-          walk(inner, depth + 1);
-        }
-    }
-  }
-
-  walk(value, 0);
-  return [...words];
 }
 
 /// A JSON text of an earlier version; one that is none is itself the words.

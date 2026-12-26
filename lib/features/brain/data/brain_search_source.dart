@@ -16,13 +16,13 @@ library;
 
 import 'dart:convert';
 
+import 'package:lifeos/core/search/old_row_words.dart';
 import 'package:lifeos/core/search/search_index.dart';
 import 'package:lifeos/core/search/search_fold.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/capture_erase_intents.dart';
 import 'package:lifeos/core/storage/record_erasure_hook.dart';
 import 'package:lifeos/data/database/app_database.dart';
-import 'package:lifeos/data/sources/old_archive_search_source.dart';
 import 'package:lifeos/domain/registry/kind_registry.dart';
 import 'package:lifeos/domain/registry/registry_envelope.dart';
 import 'package:lifeos/features/brain/data/brain_store.dart';

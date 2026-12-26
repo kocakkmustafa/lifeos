@@ -7,6 +7,8 @@
 // owner's rows, never a deleted one, one of a deleted parent or one whose
 // erasure began; nothing is written; a row already filled into the record
 // table is found once, as its record.
+import 'dart:convert';
+
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -308,6 +310,46 @@ void main() {
       expect(await search('terapi sonrası', mask: _all & ~area), isEmpty);
       expect(await search('diploması', mask: _all & ~area), isEmpty);
     }
+  });
+
+  test('a copied routine or goal is found as its old row is: its inner words, '
+      'and no education name with an area off', () async {
+    Future<void> copied(String id, String ref, Map<String, Object?> payload) =>
+        h.db
+            .into(h.db.records)
+            .insert(
+              RecordsCompanion.insert(
+                id: id,
+                ownerRef: const Value(_a),
+                sourceRef: ref,
+                kind: 'intent',
+                kindVersion: 2,
+                occurredAt: _t * 1000,
+                recordedAt: _t * 1000,
+                localDay: '2026-12-01',
+                utcOffsetMinutes: 0,
+                source: 'deterministic',
+                revision: const Value(1),
+                payload: jsonEncode(payload),
+              ),
+            );
+    await copied('rec-g', oldDriftSourceRef('long_term_goals', 'g-1'), {
+      'title': 'Maraton',
+      'linkedModule': 'health',
+      'milestonesJson': '[{"id":"m-1","title":"ilk 10 km koşusu"}]',
+    });
+    await copied('rec-r', oldDriftSourceRef('routines', 'r-1'), {
+      'title': 'Terapi sonrası okuma',
+      'moduleType': 'education',
+      'metadataJson': '{"identityStatement":"Sakin biriyim"}',
+    });
+    expect(await search('10 km koşusu'), ['rec-g']);
+    expect(await search('sakin biriyim'), ['rec-r']);
+    expect(await search('terapi sonrası'), ['rec-r']);
+    expect(
+      await search('terapi', mask: _all & ~SearchSensitive.health),
+      isEmpty,
+    );
   });
 
   test(
