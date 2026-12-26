@@ -100,6 +100,19 @@ final class SyncConflicts {
         lastRunAt > DateTime.now().millisecondsSinceEpoch;
   }
 
+  /// Whether [local] is an edit the server does not have, as far as that is
+  /// known without a clock: by its mark, by the send queue, or by the version
+  /// the server had when the last run ended. Such an edit is nowhere else, so
+  /// when it loses somebody has to see it, whoever wrote the other version and
+  /// whenever: a clock that was ahead makes an older version the later one.
+  bool unsentHere(String kind, String id, Map<String, dynamic> local) {
+    final at = local['updatedAtEpochMs'];
+    if (local['localSyncPending'] == true) return true;
+    if (at is int && _queue[id]?.at == at) return true;
+    // Entries carry the mark; without the list only the times are left.
+    return kind != 'entry' && changedHere(kind, id, local);
+  }
+
   /// Whether another device wrote the version of [record] since the last pull.
   /// The author inside the envelope counts before the column beside it.
   bool changedThere(DecryptedSyncRecord record) => _changedThere(
@@ -160,6 +173,7 @@ final class SyncConflicts {
       strategy: readable ? 'later-wins' : 'damaged',
       review:
           !readable ||
+          (takesRemote && unsentHere(kind, id, local)) ||
           (changedHere(kind, id, local) &&
               (record == null || changedThere(record))),
     );

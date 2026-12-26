@@ -759,6 +759,31 @@ void main() {
     });
   });
 
+  for (final kind in ['tracker', 'plan', 'entry']) {
+    for (final author in ['phone-a', 'phone-b']) {
+      test('$kind: an edit not yet sent that loses against an older version of '
+          '$author, whose clock was ahead, is shown', () async {
+        final ahead = now + const Duration(days: 1).inMilliseconds;
+        if (author == 'phone-a') {
+          await write(kind, record(kind, ahead, author, 'Ahead'));
+        } else {
+          await theirs(kind, ahead, 'Ahead');
+        }
+        await SyncService.syncNow();
+        await SyncService.syncNow();
+        expect(f.status, 'success');
+        expect(audits(), isEmpty);
+        // The clock is right again; the server has nothing new.
+        await write(kind, record(kind, justNow(), 'phone-a', 'Mine'));
+        await SyncService.syncNow();
+        expect(stored(kind, idOf(kind))![titleOf(kind)], 'Ahead');
+        final kept = audit(idOf(kind));
+        expect((kept['localSnapshot'] as Map)[titleOf(kind)], 'Mine');
+        expect(kept['needsReview'], isTrue);
+      });
+    }
+  }
+
   for (final kind in ['tracker', 'plan']) {
     group('$kind: an edit made while the clock of this device was behind, '
         'put right before the sync,', () {

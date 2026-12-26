@@ -45,9 +45,10 @@ final class ConflictAuditLog {
   /// out versions that exist nowhere else.
   ///
   /// The record is on the disk when this returns; it throws when it could not
-  /// be kept. Records nobody has to look at (any more) go [kUndoLimitMs] after
-  /// they were kept or seen. An open one goes only when its room is full, the
-  /// oldest first, and is counted in [droppedOpen].
+  /// be kept. A record goes [kUndoLimitMs] after it was seen; one that nobody
+  /// was shown goes only when its room is full, the oldest first, and an open
+  /// one is counted in [droppedOpen]. "Oldest" is the order of keeping: a clock
+  /// that was set back does not make the newest record the oldest.
   Future<bool> add(Map<String, dynamic> audit, {required int now}) async {
     await _splitOldList();
     final scope = audit['scope'];
@@ -65,15 +66,16 @@ final class ConflictAuditLog {
         return false;
       }
     }
-    final row = {...audit, keptAt: now};
+    var at = now;
+    for (final (_, a) in kept) {
+      if (a[keptAt] case final int before when before >= at) at = before + 1;
+    }
+    final row = {...audit, keptAt: at};
     // First the new one, then the room: a stop in between loses nothing.
     await _box.put('$_prefix${audit['id']}', row);
     final drop = <Object>[
       for (final (key, a) in kept)
-        // Without an account (older app versions) nobody is shown it.
-        if ((!isOpen(a) || a['scope'] == null) &&
-            now - _since(a) > kUndoLimitMs)
-          key,
+        if (_isOver(a, now)) key,
     ];
     final review = row['needsReview'] == true;
     final same = [
@@ -101,10 +103,15 @@ final class ConflictAuditLog {
     return true;
   }
 
-  /// Records nobody has to look at (any more) also go without a new one coming.
-  Future<void> removeExpired({required int now}) => removeWhere(
-    (a) => (!isOpen(a) || a['scope'] == null) && now - _since(a) > kUndoLimitMs,
-  );
+  /// What was seen long enough ago also goes without a new record coming.
+  Future<void> removeExpired({required int now}) =>
+      removeWhere((a) => _isOver(a, now));
+
+  /// Without an account (older app versions) it can be shown to nobody: nobody
+  /// knows whose it is.
+  static bool _isOver(Map<String, dynamic> a, int now) =>
+      (a[seenAt] is int || a['scope'] == null) &&
+      now - _since(a) > kUndoLimitMs;
 
   /// The same when the box opens; a fault here does not hold up the start.
   Future<void> removeExpiredAtStart() async {

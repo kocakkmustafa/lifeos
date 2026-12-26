@@ -1075,6 +1075,7 @@ class SyncService {
           remoteChanged: record?.meta.change == null
               ? null
               : conflicts.changedThere(record!),
+          localUnsent: conflicts.unsentHere('entry', local.id, raw),
           localStored: SyncRecordFormat.carryUnknown(raw, local.toMap()),
           remoteStored: pulled,
         );
