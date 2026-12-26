@@ -18,7 +18,7 @@ library;
 
 import 'package:lifeos/application/story/kinds/finance_story_words.dart';
 import 'package:lifeos/application/story/kinds/tracker_kind.dart'
-    show trackerNameKey;
+    show changesStoryRow, storyRowRefusal, trackerNameKey;
 import 'package:lifeos/application/story/story_kind_support.dart';
 import 'package:lifeos/data/repositories/write/life_plan_story_writes.dart'
     show lifePlanIdOf, lifePlanProgressIdOf, lifePlanTypes;
@@ -41,10 +41,77 @@ class KnownLifePlan {
     required this.id,
     required this.type,
     required this.title,
+    this.horizon = '',
   });
   final String id;
   final String type;
   final String title;
+
+  /// One of [lifePlanHorizons]; empty = none said.
+  final String horizon;
+}
+
+/// A progress step under a standing plan of the owner.
+class KnownLifePlanStep {
+  const KnownLifePlanStep({
+    required this.id,
+    required this.plan,
+    required this.percent,
+    required this.day,
+  });
+  final String id;
+
+  /// The name of its plan.
+  final String plan;
+  final double percent;
+  final String day;
+}
+
+/// L2-080 — what the store offers the history beside its port: the change and
+/// the deletion of ONE standing plan or progress step, found by its own id
+/// ([KindWriteContext.recordId]). A port without it takes neither.
+abstract interface class LifePlanRowStory {
+  /// The owner's step [id]; null when it or its plan is gone.
+  Future<KnownLifePlanStep?> progressStep(String ownerRef, String id);
+
+  Future<WriteResult> amendPlan(
+    KindWriteContext c, {
+    required String type,
+    required String title,
+    required String horizon,
+  });
+
+  /// Marks the plan deleted; its progress steps stay as they are.
+  Future<WriteResult> removePlan(KindWriteContext c);
+
+  /// The step stays under its plan.
+  Future<WriteResult> amendProgress(
+    KindWriteContext c, {
+    required double percent,
+    required String day,
+  });
+
+  /// Marks the step deleted; its plan stays.
+  Future<WriteResult> removeProgress(KindWriteContext c);
+}
+
+/// A correction ([amend]) or a deletion ([remove]) of the row [c] names.
+Future<KindWriteResult> _changeRow(
+  LifePlanStoryPort port,
+  KindWriteContext c, {
+  required bool valid,
+  required Future<WriteResult> Function(LifePlanRowStory rows) amend,
+  required Future<WriteResult> Function(LifePlanRowStory rows) remove,
+}) async {
+  final rows = port is LifePlanRowStory ? port as LifePlanRowStory : null;
+  final delete = c.op == WriteOp.delete;
+  final why = rows == null
+      ? 'op'
+      : storyRowRefusal(c) ?? (delete || valid ? null : 'asked');
+  if (why != null) {
+    return KindWriteResult(StoryWriteStatus.rejected, error: why);
+  }
+  return _answer(await (delete ? remove : amend)(rows!), c.recordId);
 }
 
 /// The store side of both kinds (long-term goals of the main database).
@@ -252,6 +319,20 @@ class LifePlanWriter implements KindWriter {
     if (port == null) return const KindWriteResult(StoryWriteStatus.noGate);
     if (p is! LifePlanProposal) {
       return const KindWriteResult(StoryWriteStatus.rejected, error: 'kind');
+    }
+    if (changesStoryRow(c)) {
+      return _changeRow(
+        port,
+        c,
+        valid: _planProblems(p).isEmpty,
+        amend: (rows) => rows.amendPlan(
+          c,
+          type: p.typeValue!,
+          title: p.titleValue!,
+          horizon: p.horizonValue ?? '',
+        ),
+        remove: (rows) => rows.removePlan(c),
+      );
     }
     if (_planProblems(p).isNotEmpty) {
       return const KindWriteResult(StoryWriteStatus.rejected, error: 'asked');
@@ -528,6 +609,16 @@ class LifePlanProgressWriter implements KindWriter {
     if (port == null) return const KindWriteResult(StoryWriteStatus.noGate);
     if (p is! LifePlanProgressProposal) {
       return const KindWriteResult(StoryWriteStatus.rejected, error: 'kind');
+    }
+    if (changesStoryRow(c)) {
+      return _changeRow(
+        port,
+        c,
+        valid: _progressProblems(p).isEmpty,
+        amend: (rows) =>
+            rows.amendProgress(c, percent: p.percentValue!, day: p.dayValue!),
+        remove: (rows) => rows.removeProgress(c),
+      );
     }
     if (_progressProblems(p).isNotEmpty) {
       return const KindWriteResult(StoryWriteStatus.rejected, error: 'asked');

@@ -87,11 +87,8 @@ const kBodyMeasureFields = [
 typedef BodyListRead = Future<Map?> Function(String scope, String list);
 
 /// Writes the map under (scope, list key).
-typedef BodyListWrite = Future<void> Function(
-  String scope,
-  String list,
-  Map<String, dynamic> v,
-);
+typedef BodyListWrite =
+    Future<void> Function(String scope, String list, Map<String, dynamic> v);
 
 Future<Map?> _storeRead(String scope, String list) async {
   final s = HealthRecordsStore.store;
@@ -292,6 +289,7 @@ class BodyRecordWrite {
     this.value,
     this.unit,
     this.day,
+    this.correction = false,
   });
 
   /// `'guest'` or `'acct:<scope>'`; the active scope must be its.
@@ -316,6 +314,32 @@ class BodyRecordWrite {
 
   /// 'yyyy-MM-dd'. Null only for delete.
   final String? day;
+
+  /// L2-080: a change asked in the history. An update then also moves the
+  /// record to [day], at its own time of day.
+  final bool correction;
+}
+
+/// The saved time [iso] at the same time of day on [day] ('yyyy-MM-dd'); as
+/// it was when it is on that day already or cannot be read.
+Object? movedToDay(Object? iso, String day) {
+  final t = iso is String ? DateTime.tryParse(iso)?.toLocal() : null;
+  final d = DateTime.tryParse(day);
+  if (t == null ||
+      d == null ||
+      (t.year == d.year && t.month == d.month && t.day == d.day)) {
+    return iso;
+  }
+  return DateTime(
+    d.year,
+    d.month,
+    d.day,
+    t.hour,
+    t.minute,
+    t.second,
+    t.millisecond,
+    t.microsecond,
+  ).toIso8601String();
 }
 
 class BodyRecordWrites {
@@ -410,10 +434,23 @@ class BodyRecordWrites {
       if (when == null) {
         return const WriteResult(status: _rejected, error: 'day');
       }
+      if (w.correction && saved != null && field != null) {
+        // A record with other measures keeps its measure and its day.
+        if (saved[field] == null ||
+            kBodyMeasureFields.any((f) => f != field && saved[f] != null)) {
+          return const WriteResult(status: _rejected, error: 'shared');
+        }
+      }
       if (field == null && saved != null) {
         // A replace keeps the reading's other fields and its time; the value
         // is now the person's own.
-        payload = {...saved, 'value': v, 'unit': unit, 'source': 0};
+        payload = {
+          ...saved,
+          if (w.correction) 'timestamp': movedToDay(saved['timestamp'], w.day!),
+          'value': v,
+          'unit': unit,
+          'source': 0,
+        };
       } else if (field == null) {
         payload = {
           'id': w.recordId,
@@ -431,7 +468,11 @@ class BodyRecordWrites {
           for (final f in kBodyMeasureFields) f: f == field ? v : null,
         };
       } else {
-        payload = {...saved, field: v};
+        payload = {
+          ...saved,
+          if (w.correction) 'date': movedToDay(saved['date'], w.day!),
+          field: v,
+        };
       }
     }
     return GateWrites.steps(

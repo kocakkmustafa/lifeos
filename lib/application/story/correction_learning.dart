@@ -156,6 +156,11 @@ class CorrectionLearning {
   static bool _learnable(String kindId, SourcedField? f, Object value) =>
       f != null && ruleValueFits(kindId, f, value);
 
+  /// The history can change [field] of [r]: a fixed one (the type of a
+  /// holding) is neither asked about nor listed as a change to come.
+  static bool _changeable(HistoryRecord r, String field) =>
+      r.editable?.contains(field) ?? true;
+
   /// The rule's value fits [now]: the same kind of value, and a quantity or
   /// an amount only in the same unit or currency (1500 ml never goes to a
   /// sleep in hours).
@@ -201,6 +206,7 @@ class CorrectionLearning {
     // can never keep is not asked about. The screen also asks for words.
     if (_store() == null ||
         f == null ||
+        !_changeable(record, field) ||
         !ruleValueFits(record.kindId, f, f.value) ||
         correctionWordsOf(wordsOf(record)).isEmpty) {
       return CorrectionLearnStatus.notOffered;
@@ -246,6 +252,7 @@ class CorrectionLearning {
     final rows = <CorrectionPreviewRow>[];
     for (final r in await history.list(record.ownerRef)) {
       if (r.recordId == record.recordId || !r.canCorrect) continue;
+      if (!_changeable(r, field)) continue;
       if (!rule.meets(r.kindId, wordsOf(r))) continue;
       final now = r.proposal!.field(field);
       if (now == null ||

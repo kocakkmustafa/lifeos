@@ -22,6 +22,7 @@
 ///   wish or "10 more" gives no proposal.
 library;
 
+import 'package:lifeos/application/story/kinds/expense_kind.dart' show toMinor;
 import 'package:lifeos/application/story/kinds/finance_story_words.dart';
 import 'package:lifeos/domain/model_check/model_answer_sources.dart';
 import 'package:lifeos/domain/routing/message_router.dart';
@@ -555,6 +556,61 @@ PortfolioRecord _rowOf(PortfolioProposal p, String id, PortfolioRecord? old) {
   );
 }
 
+/// L2-080 — the numbers of [r] as the holding kind tells them: what it is
+/// worth when the person said so, else what a unit cost; a price per unit the
+/// currency cannot carry exactly is told as the price of all.
+({double quantity, Money? amount, String? role}) holdingNumbers(
+  PortfolioRecord r,
+  String currency,
+) {
+  final value = r.value;
+  if (value != null) {
+    return (
+      quantity: r.quantity,
+      amount: _roundMoney(value, currency),
+      role: 'value',
+    );
+  }
+  if (r.unitPrice <= 0) {
+    return (quantity: r.quantity, amount: null, role: null);
+  }
+  final unit = toMinor(r.unitPrice, currency);
+  return unit != null
+      ? (quantity: r.quantity, amount: Money(unit, currency), role: 'unit')
+      : (
+          quantity: r.quantity,
+          amount: _roundMoney(r.unitPrice * r.quantity, currency),
+          role: 'total',
+        );
+}
+
+Money _roundMoney(double major, String currency) {
+  var scale = 1;
+  for (var i = 0; i < minorDigitsOf(currency); i++) {
+    scale *= 10;
+  }
+  return Money((major * scale).round(), currency);
+}
+
+/// The row a correction [p] leaves of [old]: its new name, and new numbers
+/// only when a number was corrected (a price is never rounded by a name).
+PortfolioRecord correctedHolding(PortfolioProposal p, PortfolioRecord old) {
+  final was = holdingNumbers(old, p.amount!.currency);
+  final same =
+      was.quantity == p.quantity!.value &&
+      was.amount == p.amount &&
+      was.role == p.role;
+  final n = same ? old : _rowOf(p, old.id, old);
+  return PortfolioRecord(
+    id: old.id,
+    name: p.name!,
+    type: old.type,
+    quantity: n.quantity,
+    unitPrice: n.unitPrice,
+    value: n.value,
+  );
+}
+
 class PortfolioWriter implements KindWriter {
   PortfolioWriter([this._port, this._activeOwner = activeFinanceOwner]);
   final FinancePortfolioPort? _port;
@@ -571,6 +627,16 @@ class PortfolioWriter implements KindWriter {
   Future<KindWriteResult> write(Proposal p, KindWriteContext c) async {
     final port = this.port;
     if (port == null) return const KindWriteResult(StoryWriteStatus.noGate);
+    if (c.op == WriteOp.delete) {
+      return storyRowChange<PortfolioRecord>(
+        c,
+        kind: portfolioKind,
+        editor: port is StoryRowEditor<PortfolioRecord>
+            ? port as StoryRowEditor<PortfolioRecord>
+            : null,
+        activeOwner: _activeOwner,
+      );
+    }
     if (p is! PortfolioProposal) {
       return KindWriteResult(StoryWriteStatus.rejected, recordId: c.recordId);
     }
@@ -600,6 +666,40 @@ class PortfolioWriter implements KindWriter {
       );
     }
     final key = _nameKey(p.name!);
+    if (c.correction) {
+      final old = saved.where((s) => s.id == c.recordId).firstOrNull;
+      if (old == null) return _refused(c, 'replaces');
+      if (old.type != p.type) return _refused(c, 'type');
+      final row = correctedHolding(p, old);
+      return storyRowChange<PortfolioRecord>(
+        c,
+        kind: portfolioKind,
+        editor: port is StoryRowEditor<PortfolioRecord>
+            ? port as StoryRowEditor<PortfolioRecord>
+            : null,
+        activeOwner: _activeOwner,
+        row: row,
+        taken: () async {
+          final rows = await port.holdings(c.ownerRef);
+          // Numbers changed on a screen since they were read are not
+          // written over.
+          final now = rows.where((s) => s.id == c.recordId).firstOrNull;
+          if (now == null ||
+              now.quantity != old.quantity ||
+              now.unitPrice != old.unitPrice ||
+              now.value != old.value) {
+            throw const PortfolioChanged();
+          }
+          return nameTakenBy(
+            rows,
+            c.recordId,
+            idOf: (r) => r.id,
+            keyOf: (r) => _nameKey(r.name),
+            key: key,
+          );
+        },
+      );
+    }
     final same = [
       for (final s in saved)
         if (_nameKey(s.name) == key) s,

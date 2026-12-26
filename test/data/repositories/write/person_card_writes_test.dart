@@ -2,8 +2,11 @@
 // other card exactly as stored, other targets go on down the chain, a broken
 // target writes nothing; the writer refuses another owner and an unbound
 // gate. Invented names only.
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/data/repositories/write/person_card_writes.dart';
+import 'package:lifeos/domain/write_gate/journaled_write.dart';
 import 'package:lifeos/domain/write_gate/write_types.dart';
 
 import '../../../domain/write_gate/write_gate_test_support.dart';
@@ -97,4 +100,52 @@ void main() {
       expect(stored['s1'], hasLength(2));
     },
   );
+
+  test('two cards in one write: a second step that fails takes the first '
+      'back; both stay as stored', () async {
+    JournaledWriters.current = _AnyGate();
+    addTearDown(() => JournaledWriters.current = null);
+    var writes = 0;
+    var failAt = 2;
+    final two = PersonCardHiveExecutor(
+      others: next,
+      read: (s) => [
+        for (final c in stored[s] ?? const []) {...c},
+      ],
+      write: (s, cards) async {
+        if (++writes == failAt) throw const PersonCardRefused('cut');
+        stored[s] = cards;
+      },
+    );
+    final before = jsonEncode(stored);
+    Future<WriteResult> run(String key) =>
+        PersonCardWrites(executor: () => two, scope: () => 's1').write(
+          PersonCardWrite(
+            ownerRef: ownerRefForScope('s1'),
+            idempotencyKey: key,
+            op: WriteOp.update,
+            cardId: 'a',
+            source: WriteSource.ui,
+            occurredAt: DateTime(2026, 12, 24),
+            card: {...stored['s1']![0], 'x': 1},
+            prior: stored['s1']![0],
+            second: (
+              card: {...stored['s1']![1], 'x': 1},
+              prior: stored['s1']![1],
+            ),
+          ),
+        );
+    final cut = await run('k1');
+    expect(cut.status, isNot(WriteStatus.applied));
+    expect(jsonEncode(stored), before);
+    failAt = -1;
+    expect((await run('k2')).status, WriteStatus.applied);
+    expect([for (final c in stored['s1']!) c['x']], [1, 1]);
+  });
+}
+
+/// Stands for a bound gate; the write goes through the executor.
+class _AnyGate implements JournaledWriter {
+  @override
+  dynamic noSuchMethod(Invocation i) => super.noSuchMethod(i);
 }

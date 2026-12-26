@@ -7,17 +7,26 @@ import 'package:lifeos/features/brain/domain/people_suggest.dart';
 /// Mentör hafızasında "ilişkiler" (K3) kapalıysa öneri üretilmez ve kartlar
 /// gösterilmez.
 class PersonMention {
-  const PersonMention({required this.date, required this.snippet});
+  const PersonMention({required this.date, required this.snippet, this.story});
 
   /// `YYYY-MM-DD`
   final String date;
   final String snippet;
 
-  Map<String, Object?> toJson() => {'date': date, 'snippet': snippet};
+  /// The record of the story that said it (L2-080); null when it was not
+  /// told in a story. Only that story's change moves or takes it away.
+  final String? story;
+
+  Map<String, Object?> toJson() => {
+    'date': date,
+    'snippet': snippet,
+    'story': ?story,
+  };
 
   static PersonMention fromJson(Map<String, Object?> j) => PersonMention(
     date: j['date']! as String,
     snippet: j['snippet']! as String,
+    story: j['story'] is String ? j['story']! as String : null,
   );
 }
 
@@ -78,6 +87,7 @@ List<PersonCard> linkPeople(
   required String text,
   required String Function() newId,
   Map<String, String> into = const {},
+  String? story,
 }) {
   final out = [...cards];
   final day = personDateKey(date);
@@ -85,7 +95,7 @@ List<PersonCard> linkPeople(
   if (t.length > kPersonSnippetLength) {
     t = '${t.substring(0, kPersonSnippetLength).trimRight()}…';
   }
-  final mention = PersonMention(date: day, snippet: t);
+  final mention = PersonMention(date: day, snippet: t, story: story);
   for (final p in chosen) {
     // L2-083: equal names never merge by themselves; only the card the
     // person picked for this name ([into]) gets the mention.
