@@ -49,7 +49,7 @@ final class SyncConflicts {
   }
 
   /// No id of a record; gone with the next complete run.
-  static const String restoredMark = '';
+  static const String restoredMark = 'restored';
 
   final String deviceId;
 

@@ -809,14 +809,33 @@ void main() {
   for (final kind in ['tracker', 'plan', 'entry']) {
     test('$kind: an edit that came with a backup file of an older phone is '
         'shown when it loses', () async {
+      await SyncService.syncNow();
       await write(kind, record(kind, at(minute), 'old-phone', 'Mine'));
       final file = await HiveService.exportBackupJson();
       await HiveService.restoreBackupFromJson(file, mode: RestoreMode.replace);
+      expect(HiveService.readScopedMeta()['syncSentVersions'], {
+        SyncConflicts.restoredMark: 0,
+      });
       await theirs(kind, now + 60000, 'Theirs');
       await SyncService.syncNow();
       expect(stored(kind, idOf(kind))![titleOf(kind)], 'Theirs');
       expect(audit(idOf(kind))['needsReview'], isTrue);
-      expect(HiveService.readScopedMeta()['syncSentVersions'], isNotNull);
+      expect(
+        HiveService.readScopedMeta()['syncSentVersions'],
+        isNot(contains(SyncConflicts.restoredMark)),
+      );
+    });
+
+    test('$kind: the same without any sync before, and nothing is written '
+        'beside the rows', () async {
+      await write(kind, record(kind, at(minute), 'old-phone', 'Mine'));
+      final file = await HiveService.exportBackupJson();
+      final before = HiveService.readScopedMeta();
+      await HiveService.restoreBackupFromJson(file, mode: RestoreMode.replace);
+      expect(HiveService.readScopedMeta(), before);
+      await theirs(kind, now + 60000, 'Theirs');
+      await SyncService.syncNow();
+      expect(audit(idOf(kind))['needsReview'], isTrue);
     });
   }
 
