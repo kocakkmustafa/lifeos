@@ -7462,6 +7462,8 @@
   "imageTextTitle": "照片中的文字",
   "imageTextIntro": "照片在这台手机上读取，不会发送到任何地方，离开此页面时即被删除。在你亲自发送文字之前，不会保存任何内容。",
   "imageTextUnavailable": "这台手机暂时无法读取照片中的文字。你可以直接输入文字。",
+  "imageTextLatinOnly": "这台手机只能读取拉丁字母（A、B、C），其他文字可能会变成错误的字母。",
+  "imageTextOtherLetters": "这台手机只能从照片中读取拉丁字母（A、B、C），无法读取中文。你可以直接输入文字。",
   "imageTextFromGallery": "选择照片",
   "imageTextFromCamera": "拍照",
   "imageTextCropHint": "在照片上拖动，只读取其中一部分。",

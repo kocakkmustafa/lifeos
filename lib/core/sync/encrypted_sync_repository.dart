@@ -8,6 +8,11 @@ import 'package:lifeos/core/sync/sync_record_format.dart';
 
 const String kEncryptedSyncTable = 'encrypted_sync_records';
 
+/// The longest wait for one answer. Without it a connection that hangs would
+/// hold the run, and every later one, for good. A write that is stored after
+/// all is found by the next run: it reads before it writes.
+const _requestTimeout = Duration(seconds: 15);
+
 /// Thrown when a fetched `encrypted_sync_records` row cannot be turned back
 /// into a payload — missing/malformed columns, no key available for its
 /// `key_version`, or the envelope itself fails to decrypt (wrong key,
@@ -395,9 +400,13 @@ class EncryptedSyncConvergentWriter {
   final EncryptedSyncCasPort _port;
   final int maxAttempts;
 
+  /// [onNewerFormat]: called when the write is skipped because the server holds
+  /// the record in a format of a newer app, not because another version is
+  /// later. No pull changes that, only an update of the app.
   Future<EncryptedSyncWriteOutcome> write(
-    EncryptedSyncCandidate candidate,
-  ) async {
+    EncryptedSyncCandidate candidate, {
+    void Function()? onNewerFormat,
+  }) async {
     for (var attempt = 0; attempt < maxAttempts; attempt++) {
       final current = await _port.readCurrent(candidate);
       if (current == null) {
@@ -408,6 +417,7 @@ class EncryptedSyncConvergentWriter {
       }
 
       if (encryptedSyncNewerOnServer(candidate, current)) {
+        onNewerFormat?.call();
         return EncryptedSyncWriteOutcome.skipped;
       }
       final comparison = compareEncryptedSyncVersions(
@@ -444,7 +454,6 @@ class EncryptedSyncRepository {
   static const _pullPageSize = 200;
   static const _idPageSize = 1000;
   static const _maxPullPages = 1000;
-  static const _pullPageTimeout = Duration(seconds: 15);
 
   Future<EncryptedSyncWriteOutcome> upsertRecord({
     required Map<String, dynamic> payload,
@@ -453,6 +462,7 @@ class EncryptedSyncRepository {
     required String deviceId,
     DateTime? deletedAt,
     SyncKeyResolver? keyResolver,
+    void Function()? onNewerFormat,
   }) async {
     checkCurrent?.call();
     final row = await EncryptedSyncRowCodec.toRow(
@@ -485,7 +495,7 @@ class EncryptedSyncRepository {
         };
     return EncryptedSyncConvergentWriter(
       _SupabaseEncryptedSyncCasPort(_client, resolver, checkCurrent),
-    ).write(candidate);
+    ).write(candidate, onNewerFormat: onNewerFormat);
   }
 
   /// [pages] from the first change on, in one result.
@@ -540,7 +550,7 @@ class EncryptedSyncRepository {
           .gt('change_seq', lastChange)
           .order('change_seq', ascending: true)
           .limit(_pullPageSize)
-          .timeout(_pullPageTimeout);
+          .timeout(_requestTimeout);
       checkCurrent?.call();
       if (rows.isEmpty) return;
       final records = <DecryptedSyncRecord>[];
@@ -608,7 +618,7 @@ class EncryptedSyncRepository {
       final rows = await query
           .order('id', ascending: true)
           .limit(_idPageSize)
-          .timeout(_pullPageTimeout);
+          .timeout(_requestTimeout);
       checkCurrent?.call();
       if (rows.isEmpty) return ids;
       for (final row in rows) {
@@ -645,16 +655,19 @@ class _SupabaseEncryptedSyncCasPort implements EncryptedSyncCasPort {
     EncryptedSyncCandidate candidate,
   ) async {
     _checkCurrent?.call();
-    final raw = await _client
+    // A list, not maybeSingle(): that one replaces the code of a refusal by the
+    // HTTP status, and the sender could not tell what was refused (L2-131).
+    final rows = await _client
         .from(kEncryptedSyncTable)
         .select()
         .eq('user_id', candidate.row['user_id'] as String)
         .eq('id', candidate.row['id'] as String)
-        .maybeSingle();
+        .limit(1)
+        .timeout(_requestTimeout);
     _checkCurrent?.call();
-    if (raw == null) return null;
+    if (rows.isEmpty) return null;
 
-    final row = Map<String, dynamic>.from(raw);
+    final row = Map<String, dynamic>.from(rows.first);
     final DecryptedSyncRecord decrypted;
     try {
       decrypted = await EncryptedSyncRowCodec.read(
@@ -685,7 +698,10 @@ class _SupabaseEncryptedSyncCasPort implements EncryptedSyncCasPort {
   Future<bool> insertIfAbsent(EncryptedSyncCandidate candidate) async {
     try {
       _checkCurrent?.call();
-      await _client.from(kEncryptedSyncTable).insert(candidate.row);
+      await _client
+          .from(kEncryptedSyncTable)
+          .insert(candidate.row)
+          .timeout(_requestTimeout);
       _checkCurrent?.call();
       return true;
     } on PostgrestException catch (error) {
@@ -720,7 +736,8 @@ class _SupabaseEncryptedSyncCasPort implements EncryptedSyncCasPort {
           .eq('updated_at', observed.row['updated_at'] as String)
           .eq('device_id', observed.row['device_id'] as String)
           .eq('content_hash', observed.row['content_hash'] as String)
-          .select('id');
+          .select('id')
+          .timeout(_requestTimeout);
       _checkCurrent?.call();
       return rows.isNotEmpty;
     } on PostgrestException catch (error) {

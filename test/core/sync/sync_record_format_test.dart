@@ -241,6 +241,15 @@ void main() {
   Row rowOf(String name) =>
       Row.from(examples.firstWhere((e) => e['name'] == name)['row'] as Map);
 
+  test('a deletion is never of a lower version than what it deletes '
+      '(the server refuses a lower one)', () {
+    final mark = SyncRecordFormat.knownVersions['tombstone']!;
+    for (final MapEntry(key: kind, value: version)
+        in SyncRecordFormat.knownVersions.entries) {
+      expect(mark, greaterThanOrEqualTo(version), reason: kind);
+    }
+  });
+
   group('old is read: every fixed example opens to its record', () {
     for (final example in examples) {
       test(example['name'], () async {

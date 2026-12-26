@@ -32296,6 +32296,18 @@ abstract class AppLocalizations {
   /// **'This phone cannot read text from a photo yet. You can type the text instead.'**
   String get imageTextUnavailable;
 
+  /// Text-from-photo screen on Android: which letters are read, shown above the photo buttons.
+  ///
+  /// In en, this message translates to:
+  /// **'Only Latin letters (A, B, C) are read on this phone. Other writing can come out as wrong letters.'**
+  String get imageTextLatinOnly;
+
+  /// Text-from-photo screen on Android in an app language not written in Latin letters: nothing can be read, no photo is asked for.
+  ///
+  /// In en, this message translates to:
+  /// **'On this phone only Latin letters (A, B, C) can be read from a photo, not the letters of your language. You can type the text instead.'**
+  String get imageTextOtherLetters;
+
   /// Text-from-photo screen: choose a photo from the library.
   ///
   /// In en, this message translates to:

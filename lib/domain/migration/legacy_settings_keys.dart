@@ -27,6 +27,8 @@ const Map<String, List<String>> kLegacyPartKeys = {
     'syncQuotaBlockedAtEpochMs',
     'encryptedSyncEnabled',
     'encryptedPullAfter',
+    'syncSendQueue',
+    'syncRunAtEpochMs',
     'trackerErasurePending',
     'lastBackupPath',
     'lastBackupAtEpochMs',
