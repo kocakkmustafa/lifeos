@@ -105,12 +105,13 @@ class RoutineDetailScreen extends ConsumerWidget {
       child: async.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, st) => Center(
-          child: Padding(
+          child: SingleChildScrollView(
             padding: const EdgeInsets.all(32),
             child: FailureDetailBlock(
               failure: appFailureFrom(e, st),
-              style: LifeType.body(context)
-                  .copyWith(color: LifePalette.of(context).danger),
+              style: LifeType.body(
+                context,
+              ).copyWith(color: LifePalette.of(context).danger),
             ),
           ),
         ),

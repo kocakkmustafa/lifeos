@@ -9,12 +9,15 @@ import 'package:lifeos/core/config/legal_urls.dart';
 import 'package:lifeos/core/error/app_failure_from.dart';
 import 'package:lifeos/core/error/app_failure_message.dart';
 import 'package:lifeos/core/services/app_refresh.dart';
+import 'package:lifeos/core/services/entitlement_sign_in_check.dart';
 import 'package:lifeos/core/services/premium_service.dart';
 import 'package:lifeos/core/services/purchase_verification.dart';
+import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/services/subscription_service.dart';
 import 'package:lifeos/features/paywall/restore_refusal_text.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/store_subscriptions.dart';
+import 'package:lifeos/shared/design/aurora_glass.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 import 'package:lifeos/app/di/ai_gateway_providers.dart';
 
@@ -59,12 +62,33 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
   bool _isPurchasing = false;
   String? _errorMessage;
 
+  // L2-181: the answer to Restore stands at the top of the page, under the
+  // button that asked; the page goes there when it comes.
+  String? _restoreError;
+  final _scroll = ScrollController();
+
+  void _showRestoreAnswer() {
+    if (!_scroll.hasClients || _scroll.offset <= 0) return;
+    if (AuroraSettings.still(context)) return _scroll.jumpTo(0);
+    unawaited(
+      _scroll.animateTo(
+        0,
+        duration: const Duration(milliseconds: 250),
+        curve: Curves.easeOut,
+      ),
+    );
+  }
+
   // L2-181: a refused restore is told here, also when the store delivers the
   // purchase after the restore call returned. One restore can answer several
   // purchases; the most useful reason stays.
   StreamSubscription<RestoreRefusal>? _refusals;
   bool _restoreAsked = false;
   RestoreRefusal? _refusal;
+
+  // L2-181: right after a sign-in the server's answer is open; no price and
+  // no purchase until it is in.
+  late final EntitlementSignInCheck _signInCheck;
 
   // Apple 3.1.2: the paywall must carry FUNCTIONAL Terms of Use (EULA)
   // and Privacy Policy links — underlined-but-dead text gets rejected.
@@ -86,19 +110,38 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
   @override
   void initState() {
     super.initState();
+    _signInCheck = ref.read(entitlementSignInCheckProvider)
+      ..addListener(_onSignInCheck);
     _refusals = ref.read(restoreRefusalsProvider).stream.listen((refusal) {
       if (!mounted || !_restoreAsked) return;
       if (_refusal != null && _refusal!.index >= refusal.index) return;
       setState(() => _refusal = refusal);
+      if (!_hasConfirmedPremium()) _showRestoreAnswer();
     });
   }
 
   @override
   void dispose() {
+    _signInCheck.removeListener(_onSignInCheck);
     unawaited(_refusals?.cancel());
+    _scroll.dispose();
     _termsTap.dispose();
     _privacyTap.dispose();
     super.dispose();
+  }
+
+  void _onSignInCheck() {
+    if (!mounted) return;
+    setState(() {
+      // A new account (or a new ask) starts clean: a refusal or an error told
+      // to the account before is not shown to this one.
+      if (_signInCheck.current == EntitlementCheckPhase.checking) {
+        _refusal = null;
+        _restoreAsked = false;
+        _errorMessage = null;
+        _restoreError = null;
+      }
+    });
   }
 
   @override
@@ -155,8 +198,29 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
             ),
             Expanded(
               child: ListView(
+                controller: _scroll,
                 padding: const EdgeInsets.fromLTRB(24, 8, 24, 28),
                 children: [
+                  if (_restoreError != null) ...[
+                    Semantics(
+                      liveRegion: true,
+                      child: _ErrorBanner(
+                        key: const ValueKey('paywall-restore-error'),
+                        message: _restoreError!,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                  ],
+                  if (_refusal != null && !_hasConfirmedPremium()) ...[
+                    Semantics(
+                      liveRegion: true,
+                      child: _ErrorBanner(
+                        key: const ValueKey('paywall-restore-refusal'),
+                        message: restoreRefusalText(l10n, _refusal!),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                  ],
                   if (widget.contextLabel != null) ...[
                     Text(
                       widget.contextLabel!.toUpperCase(),
@@ -195,16 +259,6 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
                   if (_errorMessage != null) ...[
                     const SizedBox(height: 12),
                     _ErrorBanner(message: _errorMessage!),
-                  ],
-                  if (_refusal != null && !_hasConfirmedPremium()) ...[
-                    const SizedBox(height: 12),
-                    Semantics(
-                      liveRegion: true,
-                      child: _ErrorBanner(
-                        key: const ValueKey('paywall-restore-refusal'),
-                        message: restoreRefusalText(l10n, _refusal!),
-                      ),
-                    ),
                   ],
                   const SizedBox(height: 16),
                   // 10.3 gizlilik cümle #5 + 10.7 TR fiyat ilkesi — paywall'ın
@@ -316,7 +370,21 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
     // L2-180: an active subscriber (Plus, Pro or Premium) never sees an offer,
     // whatever the store answers or whether it answers at all: the decision
     // reads the local entitlement only, never the product list.
+    // L2-181: while the server's answer for an account just signed in is
+    // open, neither a right nor an offer is shown (the storage may still be
+    // the account before).
+    if (_signInCheck.storageMoving) return _checkingContent(l10n);
+    // A right this phone knows for this account is shown at once.
     if (_isSubscribed()) return _subscribedContent(l10n);
+    final check = _signInCheck.current;
+    if (check == EntitlementCheckPhase.checking) {
+      return _checkingContent(l10n);
+    }
+    // The answer could not be read: a right this phone knows stayed above;
+    // nothing is offered to someone who may hold one already.
+    if (check == EntitlementCheckPhase.failed) {
+      return _checkFailedContent(l10n);
+    }
 
     final products = productsAsync.value;
     final loading = productsAsync.isLoading;
@@ -540,6 +608,63 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
     ),
   ];
 
+  /// L2-181: the account was just signed in; its purchases are being read.
+  List<Widget> _checkingContent(AppLocalizations l10n) => [
+    Semantics(
+      liveRegion: true,
+      child: Container(
+        key: const ValueKey('paywall-checking-account'),
+        width: double.infinity,
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          border: Border.all(color: LifePalette.of(context).line),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Row(
+          children: [
+            const ExcludeSemantics(
+              child: SizedBox(
+                width: 20,
+                height: 20,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                l10n.pw2CheckingAccount,
+                style: LifeType.body(context),
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+    const SizedBox(height: 12),
+    _closeButton(l10n),
+  ];
+
+  /// L2-181: the server could not be asked; the person reads it, can ask
+  /// again, and is offered nothing meanwhile.
+  List<Widget> _checkFailedContent(AppLocalizations l10n) => [
+    _CheckFailedNote(l10n: l10n, onRetry: _signInCheck.retry),
+    const SizedBox(height: 12),
+    _closeButton(l10n),
+  ];
+
+  Widget _closeButton(AppLocalizations l10n) => ConstrainedBox(
+    constraints: const BoxConstraints(minWidth: double.infinity, minHeight: 48),
+    child: OutlinedButton(
+      onPressed: () => Navigator.of(context).maybePop(),
+      style: OutlinedButton.styleFrom(
+        foregroundColor: LifePalette.of(context).inkPrimary,
+        side: BorderSide(color: LifePalette.of(context).line),
+        shape: const StadiumBorder(),
+      ),
+      child: Text(l10n.close),
+    ),
+  );
+
   List<Widget> _subscribedContent(AppLocalizations l10n) => [
     if (ref.read(premiumServiceProvider).currentTier == PremiumTier.plus)
       ..._plusContent(l10n)
@@ -573,13 +698,23 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
     ),
   ];
 
+  /// Another step begins: the answers told before go, a late one to an earlier
+  /// Restore is not told any more.
+  void _clearAnswers() => setState(() {
+    _errorMessage = null;
+    _restoreError = null;
+    _refusal = null;
+    _restoreAsked = false;
+  });
+
   void _retryProducts() {
-    setState(() => _errorMessage = null);
+    // A Restore that still runs keeps its answer.
+    if (!_isPurchasing) _clearAnswers();
     ref.invalidate(subscriptionProductsProvider);
   }
 
   Future<void> _onContinue() async {
-    setState(() => _errorMessage = null);
+    _clearAnswers();
 
     // Savunma denetimi: etkin yetki varsa purchase() asla çağrılmaz.
     if (_isSubscribed()) return;
@@ -640,15 +775,20 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
   }
 
   Future<void> _restorePurchases() async {
+    // The answer belongs to the account that asked.
+    final account = ScopeService.generation;
+    bool moved() =>
+        account != ScopeService.generation || _signInCheck.storageMoving;
     setState(() {
       _isPurchasing = true;
       _errorMessage = null;
+      _restoreError = null;
       _restoreAsked = true;
       _refusal = null;
     });
     try {
       await ref.read(subscriptionServiceProvider).restorePurchases();
-      if (!mounted) return;
+      if (!mounted || moved()) return;
       // A refusal is the answer; "appears after verification" would contradict
       // it.
       if (_refusal != null && !_hasConfirmedPremium()) return;
@@ -659,11 +799,12 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
       // The copy describes only the restore request. Draining delivered store
       // events does not establish a verified receipt or completed entitlement.
     } catch (_) {
-      if (!mounted) return;
+      if (!mounted || moved()) return;
       final l10n = AppLocalizations.of(context)!;
       setState(
-        () => _errorMessage = l10n.miscPaywallRestoreFailed(l10n.genericError),
+        () => _restoreError = l10n.miscPaywallRestoreFailed(l10n.genericError),
       );
+      _showRestoreAnswer();
     } finally {
       if (mounted) setState(() => _isPurchasing = false);
     }
@@ -904,6 +1045,44 @@ class _PurchaseTerms extends StatelessWidget {
 }
 
 /// Mağazaya ulaşılamadı bloğu: "—" + Retry (PriceBlock).
+/// L2-181: the server could not be asked about this account's purchases.
+/// Nothing is claimed; the person reads it and can ask again.
+class _CheckFailedNote extends StatelessWidget {
+  const _CheckFailedNote({required this.l10n, required this.onRetry});
+
+  final AppLocalizations l10n;
+  final Future<void> Function() onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      liveRegion: true,
+      child: Container(
+        key: const ValueKey('paywall-check-failed'),
+        width: double.infinity,
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          border: Border.all(color: LifePalette.of(context).line),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(l10n.pw2CheckFailed, style: LifeType.body(context)),
+            const SizedBox(height: 8),
+            TextButton(
+              key: const ValueKey('paywall-check-retry'),
+              onPressed: () => unawaited(onRetry()),
+              style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+              child: Text(l10n.retry),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _StoreFailBlock extends StatelessWidget {
   const _StoreFailBlock({required this.l10n, required this.onRetry});
 

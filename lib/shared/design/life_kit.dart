@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
+import 'package:lifeos/shared/chat_entry/chat_entry_request.dart';
 import 'package:lifeos/shared/design/aurora_glass.dart';
+import 'package:lifeos/shared/design/life_format.dart';
 import 'package:lifeos/shared/design/motion.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
@@ -222,7 +223,7 @@ class LifeBar extends StatelessWidget {
     final duration = LifeMotion.of(context, LifeMotion.bar);
     return Semantics(
       label: semanticLabel,
-      value: '${(v * 100).round()}%',
+      value: lifePercent(v * 100),
       child: ExcludeSemantics(
         child: DecoratedBox(
           decoration: BoxDecoration(
@@ -670,7 +671,15 @@ class LifeFlatTopBar extends StatelessWidget {
                 )
               else
                 const Spacer(),
-              ?trailing,
+              // At large text a wide trailing chip may take at most a little
+              // over half of the bar; its label wraps instead of overflowing.
+              if (trailing != null)
+                ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxWidth: MediaQuery.sizeOf(context).width * .55,
+                  ),
+                  child: trailing,
+                ),
               const SizedBox(width: 8),
             ],
           ),
@@ -716,7 +725,8 @@ class LifeBrandMark extends StatelessWidget {
 class LifeChatLink extends StatelessWidget {
   final String label;
 
-  /// Test / special routes; defaults to `context.push('/chat')`.
+  /// Test / special routes; defaults to the one way into the chat (L2-086,
+  /// [ChatEntryPort]) with the area of the screen the link sits on.
   final VoidCallback? onTap;
   const LifeChatLink({super.key, required this.label, this.onTap});
 
@@ -727,11 +737,11 @@ class LifeChatLink extends StatelessWidget {
       button: true,
       label: label,
       excludeSemantics: true,
-      onTap: onTap ?? () => context.push('/chat'),
+      onTap: onTap ?? () => ChatEntryPort.openFromScreen(context),
       child: LifeCard(
         key: const ValueKey('life-chat-link'),
         padding: EdgeInsets.zero,
-        onTap: onTap ?? () => context.push('/chat'),
+        onTap: onTap ?? () => ChatEntryPort.openFromScreen(context),
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: LifeRow.minHeight),
           child: Padding(

@@ -26,7 +26,11 @@ import 'package:lifeos/shared/design/tokens.dart';
 /// "Sohbette ekle" satırıdır (su, kalori ve görev sohbette yazılabilir) (`/chat`). Veri yolları (sağlayıcılar,
 /// Drift/Hive, servisler) değişmedi; bu ekran yalnız okur.
 class TodayScreen extends ConsumerWidget {
-  const TodayScreen({super.key});
+  const TodayScreen({super.key, this.ritualCard});
+
+  /// L2-102: the ritual's card, given by the router (Today does not import
+  /// the ritual, which itself reads Today's areas).
+  final Widget? ritualCard;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -52,6 +56,8 @@ class TodayScreen extends ConsumerWidget {
             style: LifeType.label(context),
           ),
           const SizedBox(height: 12),
+          // L2-102: the morning or evening ritual, only while one is due.
+          ?ritualCard,
           LifeEnter(child: _GoalsHero(date: date)),
           const SizedBox(height: 14),
           const LifeEnter(index: 1, child: _RoutinesCard()),

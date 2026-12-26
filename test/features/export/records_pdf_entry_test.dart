@@ -156,10 +156,17 @@ void main() {
     expect(find.byIcon(Icons.lock), findsNothing);
     await tester.runAsync(() async {
       await tester.tap(find.byKey(const ValueKey('records-pdf-button')));
-      for (var i = 0; i < 400 && shared == 0; i++) {
-        await Future<void>.delayed(const Duration(milliseconds: 25));
-      }
     });
+    // The file is removed after sharing: wait until the screen has finished,
+    // not only until the share was called.
+    final working = find.byType(LinearProgressIndicator);
+    for (var i = 0; i < 400; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 25)),
+      );
+      await tester.pump();
+      if (shared > 0 && working.evaluate().isEmpty) break;
+    }
     await tester.pumpAndSettle();
     expect(shared, 1);
     expect(used?.title, 'Kayıtlarım');

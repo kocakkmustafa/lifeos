@@ -7,6 +7,8 @@ import 'package:lifeos/core/services/streak_preferences.dart';
 import 'package:lifeos/data/repositories/today_config_repository.dart';
 import 'package:lifeos/domain/today/entities/today_view_model.dart';
 import 'package:lifeos/domain/today/entities/today_integrity_report.dart';
+import 'package:lifeos/features/brain/story_day_cells.dart'
+    show kAiChatEntrySource;
 import 'package:lifeos/features/health/providers/health_detail_providers.dart';
 import 'package:lifeos/features/today/data/models/daily_entry.dart';
 import 'package:lifeos/features/today/domain/ai_entry_apply_service.dart';
@@ -78,7 +80,7 @@ final aiEntryApplyServiceProvider = Provider<AiEntryApplyService>((ref) {
               trackerType: type,
               value: value,
               unit: unit,
-              source: 'ai_chat',
+              source: kAiChatEntrySource,
             ),
           );
       // Uyku özeti (Sağlık pill) Hive'ı salt okur; yazım yolu kendini yeniler.

@@ -99,6 +99,16 @@ class PremiumService {
     await _reconcileFromServer();
   }
 
+  /// L2-181: the same read, right after a sign-in. True when the server
+  /// answered for the account signed in now (with a right, an ended right or
+  /// no row at all) and the answer was applied to that account; false when it
+  /// could not be asked, did not answer, or the account changed meanwhile.
+  Future<bool> readAfterSignIn() async {
+    var answered = false;
+    await _reconcileFromServer(onAnswered: () => answered = true);
+    return answered;
+  }
+
   /// A native restore is not app-account ownership evidence. Only a matching
   /// store transaction in the current user's server-verified rows can restore
   /// an entitlement into that account. An inconclusive read stays a no-op.
@@ -131,6 +141,7 @@ class PremiumService {
     Set<String>? expectedTransactionIds,
     Set<String?> endedTransactionIds = const {},
     bool Function()? callerIsCurrent,
+    void Function()? onAnswered,
   }) async {
     final client = _clientOverride ?? SupabaseService.clientOrNull;
     final session = client?.auth.currentSession;
@@ -147,6 +158,9 @@ class PremiumService {
     final revision = BackupLifecycle.revision;
     if (BackupLifecycle.isWiping) return false;
 
+    // Set once the server's rows reached this account and stays set only when
+    // applying them did not fail.
+    var answered = false;
     try {
       const columns =
           'tier, status, expires_at, grace_period_expires_at, '
@@ -208,6 +222,7 @@ class PremiumService {
           callerIsCurrent?.call() == false) {
         return false;
       }
+      answered = true;
 
       // An older record of a purchase that just ended cannot give it back.
       if (endedTransactionIds.isNotEmpty) {
@@ -318,6 +333,14 @@ class PremiumService {
     } catch (_) {
       // Network error, missing table, RLS, etc. → fail-safe no-op.
       // We deliberately do NOT downgrade the user on an inconclusive read.
+      answered = false;
+    } finally {
+      if (answered &&
+          ScopeService.currentUserId() == userId &&
+          BackupLifecycle.revision == revision &&
+          !BackupLifecycle.isWiping) {
+        onAnswered?.call();
+      }
     }
     return false;
   }

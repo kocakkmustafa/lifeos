@@ -146,6 +146,10 @@ abstract interface class SyncPairingServer {
 
   /// The new device uses the request once; the sealed key is erased.
   Future<bool> consume(String id);
+
+  /// L2-125: the requests of [userId] nobody answered yet that have not
+  /// ended, newest first, so that the old device can show who asks.
+  Future<List<PairingSessionRow>> openRequests(String userId);
 }
 
 /// Pairing message, version 2: one byte 0x02, the 12-byte nonce, the 32
@@ -350,6 +354,7 @@ final class SyncPairing {
     DateTime Function()? clock,
     Future<SimpleKeyPair> Function()? newKeyPair,
     required this.checkCurrent,
+    this.runWrite,
   }) : _clock = clock ?? DateTime.now,
        _newKeyPair = newKeyPair ?? X25519().newKeyPair;
 
@@ -360,6 +365,11 @@ final class SyncPairing {
   /// Runs before every write to the key store (see [SyncRootGate]); throws
   /// when the account this pairing works for is no longer signed in.
   final void Function() checkCurrent;
+
+  /// Runs each step that writes to the key store (production: the sync
+  /// lifetime's local step, see [SyncRootGate.runWrite]), so that a wipe of
+  /// the device waits for a write that already started.
+  final Future<T> Function<T>(Future<T> Function() write)? runWrite;
   final DateTime Function() _clock;
 
   /// A key pair for one request or one answer, never kept.
@@ -530,23 +540,35 @@ final class SyncPairing {
         }
         throw PairingRefused(await _whyNotOpen(request.sessionId));
       }
-      checkCurrent();
-      await _store.keepPending(userId, version, root);
+      await _write(() => _store.keepPending(userId, version, root));
       request._useSent = true;
       if (!await _server.consume(request.sessionId)) {
-        checkCurrent();
-        await _store.deletePending(userId, version);
+        await _write(() => _store.deletePending(userId, version));
         throw PairingRefused(await _whyNotOpen(request.sessionId));
       }
       request._finished = true;
-      checkCurrent();
-      await SyncRootGate.place(_store, userId, version, root);
-      checkCurrent();
-      await _store.writeConfirmed(userId, version, check);
-      checkCurrent();
-      await _store.deletePending(userId, version);
+      await _write(() async {
+        await SyncRootGate.place(_store, userId, version, root);
+        checkCurrent();
+        await _store.writeConfirmed(userId, version, check);
+        checkCurrent();
+        await _store.deletePending(userId, version);
+      });
       return PairingProgress.paired;
     });
+  }
+
+  /// One local write to the key store: stops when the account changed, and
+  /// runs inside [runWrite] so that a wipe waits for it. No server call runs
+  /// inside, so a wipe never waits for the network.
+  Future<T> _write<T>(Future<T> Function() write) {
+    Future<T> checked() {
+      checkCurrent();
+      return write();
+    }
+
+    final run = runWrite;
+    return run == null ? checked() : run<T>(checked);
   }
 
   /// After a use whose answer was lost: the pending key is installed when it
@@ -574,12 +596,13 @@ final class SyncPairing {
         return false;
       }
       request._finished = true;
-      checkCurrent();
-      await SyncRootGate.place(_store, userId, version, pending);
-      checkCurrent();
-      await _store.writeConfirmed(userId, version, check);
-      checkCurrent();
-      await _store.deletePending(userId, version);
+      await _write(() async {
+        await SyncRootGate.place(_store, userId, version, pending);
+        checkCurrent();
+        await _store.writeConfirmed(userId, version, check);
+        checkCurrent();
+        await _store.deletePending(userId, version);
+      });
       return true;
     }
   }
@@ -613,6 +636,25 @@ final class SyncPairing {
   }
 
   // ---- the old device ----
+
+  /// L2-125: the requests of this account that wait for an answer, newest
+  /// first; ended, answered, used and foreign rows and rows of version 1 are
+  /// left out. Only a label of the asking device is shown; the code compare
+  /// is what decides.
+  Future<List<PairingSessionRow>> openRequests(String userId) async {
+    final now = _clock();
+    final rows = await _server.openRequests(userId);
+    return [
+      for (final row in rows)
+        if (row.userId == userId &&
+            row.pairingVersion == _pairingVersion &&
+            row.approverPublicKeyB64 == null &&
+            row.answeredAt == null &&
+            row.consumedAt == null &&
+            now.isBefore(row.expiresAt))
+          row,
+    ]..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+  }
 
   /// Answers a request with a key made for this answer. Refused when it is
   /// not of this account, answered, used, ended, not well formed, or when
@@ -720,6 +762,7 @@ final class SyncPairing {
     server: _rootServer,
     store: _store,
     checkCurrent: checkCurrent,
+    runWrite: runWrite,
   ).root(userId);
 
   /// The version of the account's newest root; 1 while it has none.
@@ -839,6 +882,22 @@ final class SupabaseSyncPairingServer implements SyncPairingServer {
     );
     if (rows.length != 1) throw const PairingRefused(PairingRefusal.unclear);
     return PairingSessionRow.fromRow(rows.single);
+  }
+
+  @override
+  Future<List<PairingSessionRow>> openRequests(String userId) async {
+    final rows = await syncServerCall(
+      () => _client
+          .from(kSyncPairingTable)
+          .select()
+          .eq('user_id', userId)
+          .isFilter('answered_at', null)
+          .isFilter('consumed_at', null)
+          .order('created_at', ascending: false)
+          .limit(10)
+          .timeout(_timeout),
+    );
+    return [for (final row in rows) PairingSessionRow.fromRow(row)];
   }
 
   @override

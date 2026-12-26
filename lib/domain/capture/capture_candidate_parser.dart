@@ -43,7 +43,11 @@ List<CaptureCandidate> parseCaptureCandidates(
         : (segments.length == 1 ? sourceRef : '$sourceRef#$i');
     final docKinds = _documentKinds(seg);
     if (docKinds.isEmpty) {
-      var entry = parseCaptureSegment(seg, languageCode: languageCode);
+      var entry = parseCaptureSegment(
+        seg,
+        languageCode: languageCode,
+        now: now,
+      );
       if (entry.type == CaptureType.expense &&
           i > 0 &&
           !RegExp(r'\d').hasMatch(readSpelledNumbers(segments[i - 1]).text) &&

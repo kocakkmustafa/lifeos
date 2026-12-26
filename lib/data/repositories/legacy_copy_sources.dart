@@ -1,4 +1,3 @@
-// ignore_for_file: experimental_member_use
 // L2-045: the old stores as copy sources (`requests/L2-045.md` section 2).
 // Every source only reads; the owner of a value comes from its own owner
 // source (key, row column, stamp), never from the active account.
@@ -250,6 +249,8 @@ class _RecordingWriter implements BinaryWriter {
   @override
   void writeMap(Map map, {bool writeLength = true}) => _add(map);
   @override
+  // Part of the writer's interface; old values may hold such a list.
+  // ignore: experimental_member_use
   void writeHiveList(HiveList list, {bool writeLength = true}) =>
       _add([for (final o in list) o.key]);
   @override

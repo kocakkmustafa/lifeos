@@ -7,7 +7,6 @@ import 'dart:io';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/data/database/app_database.dart';
-// ignore: depend_on_referenced_packages
 import 'package:sqlite3/sqlite3.dart' as raw;
 
 const _now = 1766400000000;

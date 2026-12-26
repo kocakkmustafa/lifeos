@@ -114,6 +114,7 @@ class RelatedRecordCandidate {
     required this.text,
     required this.occurredAt,
     required this.sensitivity,
+    this.terms,
     this.categoryId,
     this.isArchived = false,
     this.isDeleted = false,
@@ -124,6 +125,10 @@ class RelatedRecordCandidate {
 
   /// Eşleşmeye giren metin (kategori adı + not + değer, varlık adı, olgu).
   final String text;
+
+  /// [normalizeRelatedTokens] of [text] when the caller already has them;
+  /// null = they are made at each look.
+  final List<String>? terms;
   final String? categoryId;
 
   /// An (UTC ya da yerel; karşılaştırma an üzerinden).
@@ -298,7 +303,7 @@ List<RelatedRecordSuggestion> suggestRelatedRecords({
   for (final cand in eligible) {
     final hit = _matchTerms(
       draftTerms,
-      normalizeRelatedTokens(cand.text),
+      cand.terms ?? normalizeRelatedTokens(cand.text),
       params,
     );
     matches.add(hit);

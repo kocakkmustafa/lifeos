@@ -21,9 +21,21 @@ import 'package:lifeos/application/story/story_kinds.dart';
 import 'package:lifeos/domain/story/story_pipeline.dart';
 import 'package:lifeos/domain/story/story_types.dart';
 
-const _samplesPath = 'test/accuracy/story_samples_v1.json';
-const _samplesSha256 =
-    '3deab8cae50dc6e986287fc10b4234269b8e24e4a175c19951a086318570257a';
+/// Frozen sample files: (path, sha256, version). v1: tr and en. v2: the
+/// twelve other languages, written before its first measurement. A new or
+/// corrected sample goes into a new version file, never into these.
+const _sampleFiles = [
+  (
+    'test/accuracy/story_samples_v1.json',
+    '3deab8cae50dc6e986287fc10b4234269b8e24e4a175c19951a086318570257a',
+    1,
+  ),
+  (
+    'test/accuracy/story_samples_v2.json',
+    '96eb9edc411fa649c5dc8f0410a6ed1bb5295ec0a1d7f70d93e6c6c3d24c5cb8',
+    2,
+  ),
+];
 const _tablePath = 'docs/accuracy/story-accuracy.md';
 
 /// The fourteen product languages (roadmap 4.3), in its order.
@@ -44,6 +56,7 @@ const _rowsWithoutKinds = [
   'L2-085',
 ];
 
+/// The day the samples are read on (never the wall clock).
 final _now = DateTime(2026, 12, 24, 12);
 
 class _Sample {
@@ -100,18 +113,19 @@ class _Outcome {
 
 String _pct(double v) => v.toStringAsFixed(1);
 
-List<String> _kindsOf(_Sample s) {
+List<String> _kindsOf(_Sample s, [DateTime? at]) {
+  final now = at ?? _now;
   final items = proposeStory(
     StoryInput(
       inputId: s.id,
       text: s.text.trim(),
       ownerRef: 'acct:sample',
-      writtenAt: _now,
+      writtenAt: now,
       appLanguage: s.lang.split('-').first,
       dayFirst: s.lang != 'en',
     ),
     allListedKinds(),
-    now: _now,
+    now: now,
   );
   return [for (final i in items) i.alternatives[i.shown].proposal.kindId];
 }
@@ -152,7 +166,7 @@ String _buildTable(
     ..writeln()
     ..writeln(
       'Made by `test/accuracy/story_accuracy_test.dart` from '
-      '`$_samplesPath` (frozen, sha256 `${_samplesSha256.substring(0, 12)}`). '
+      '${[for (final f in _sampleFiles) '`${f.$1}` (frozen, sha256 `${f.$2.substring(0, 12)}`)'].join(' and ')}. '
       'Rule path only (no model), every listed kind measured whatever its '
       'release switch. Do not edit by hand.',
     )
@@ -166,6 +180,39 @@ String _buildTable(
     ..writeln(
       'Cell: found / expected, `+n` = proposals of that kind that '
       'were not expected, `·` = no sample.',
+    )
+    ..writeln()
+    ..writeln('## Notes on the sets')
+    ..writeln()
+    ..writeln(
+      '- v1 (tr, en) stays as measured with two of its three debatable '
+      'expectations (the third, the daily plan, reads the same in both): a future deposit expects nothing (v2: a task), a '
+      'correction ("not 6") expects an expense (v2: nothing new). So '
+      '`expense | mixed` and `task | mixed` of tr and en are not read with the '
+      'same rule as the twelve other languages.',
+    )
+    ..writeln(
+      '- v2 settles them: the future deposit is a task, a correction '
+      'proposes nothing new, and a sentence that calls itself a "plan" with a '
+      'target is a tracker_plan while a repeated habit without that word '
+      'is a routine. The `life_plan-2` samples ("study plan: learn a language") '
+      'use the word plan too, so a tracker_plan reading of them is arguable; '
+      'they stay as written (frozen) and count as failures where it happens.',
+    )
+    ..writeln(
+      '- Known weak wording in v2, left as written: pl-multi-2 ("zważyłem"), '
+      'hi-study-1 (gender of "पढ़ी"), hi-tracker_plan-1 ("पढ़ाई" reads as '
+      'study), ja-finance_asset-2 (counter of bitcoin), ja-tracker_plan-2 '
+      '("毎日プラン"). The sentences were read by us only, never by a native '
+      'speaker.',
+    )
+    ..writeln(
+      '- The 95 % intervals of the precision table treat every proposal as independent; proposals '
+      'of one sentence are not, so the true range may be wider.',
+    )
+    ..writeln(
+      '- life_plan and life_plan_progress have samples only in the twelve '
+      'languages of v2; tr and en have none yet.',
     )
     ..writeln();
   final head = '| kind | path | ${_languages.join(' | ')} |';
@@ -255,6 +302,46 @@ String _buildTable(
       '$proposals | $extra |',
     );
   }
+  b
+    ..writeln()
+    ..writeln(
+      '## Precision (kind only): wrongly proposed kinds per path and language',
+    )
+    ..writeln()
+    ..writeln(
+      'A proposal is wrong when its kind is not among the expected kinds of '
+      'the sentence (or comes more often than expected). Wrong % is wrong '
+      'proposals of all proposals, with the 95 % interval; `·` = no proposal. '
+      'This is the kind-only figure; the figure with values, the dangerous '
+      'wrong write and the questions are in `story-value-accuracy.md`.',
+    )
+    ..writeln()
+    ..writeln(
+      '| language | path | proposals | wrong | wrong % (95 % interval) |',
+    )
+    ..writeln('|---|---|---|---|---|');
+  for (final l in _languages) {
+    for (final path in _measuredPaths) {
+      var proposals = 0, wrong = 0;
+      for (final r in runs) {
+        if (r.sample.lang != l || r.sample.path != path) continue;
+        final exp = r.expected;
+        for (final e in r.proposed.entries) {
+          proposals += e.value;
+          wrong += math.max(0, e.value - (exp[e.key] ?? 0));
+        }
+      }
+      if (proposals == 0) {
+        b.writeln('| $l | $path | 0 | 0 | · |');
+        continue;
+      }
+      final (lo, hi) = _wilson(wrong, proposals);
+      b.writeln(
+        '| $l | $path | $proposals | $wrong | '
+        '${_pct(100 * wrong / proposals)} (${_pct(lo)}–${_pct(hi)}) |',
+      );
+    }
+  }
   final open = runs.where((r) => !r.right).toList();
   b
     ..writeln()
@@ -273,23 +360,38 @@ String _buildTable(
 }
 
 void main() {
-  final raw = File(_samplesPath).readAsBytesSync();
-  final data = jsonDecode(utf8.decode(raw)) as Map<String, Object?>;
-  final samples = [
-    for (final m in data['samples']! as List)
-      _Sample(m as Map<String, Object?>),
-  ];
-
-  test('the sample set is the frozen one (changed only as a new version)', () {
-    expect(sha256.convert(raw).toString(), _samplesSha256);
-    expect(data['version'], 1);
-    final ids = samples.map((s) => s.id).toSet();
-    expect(ids.length, samples.length, reason: 'sample ids are unique');
-    for (final s in samples) {
-      expect(_languages, contains(s.lang), reason: s.id);
-      expect(_measuredPaths, contains(s.path), reason: s.id);
+  final raws = <List<int>>[];
+  final samples = <_Sample>[];
+  final versions = <int>[];
+  for (final (path, _, _) in _sampleFiles) {
+    final raw = File(path).readAsBytesSync();
+    final data = jsonDecode(utf8.decode(raw)) as Map<String, Object?>;
+    raws.add(raw);
+    versions.add(data['version']! as int);
+    for (final m in data['samples']! as List) {
+      samples.add(_Sample(m as Map<String, Object?>));
     }
-  });
+  }
+
+  test(
+    'the sample sets are the frozen ones (changed only as a new version)',
+    () {
+      for (final (i, f) in _sampleFiles.indexed) {
+        expect(sha256.convert(raws[i]).toString(), f.$2, reason: f.$1);
+        expect(versions[i], f.$3, reason: f.$1);
+      }
+      final ids = samples.map((s) => s.id).toSet();
+      expect(ids.length, samples.length, reason: 'sample ids are unique');
+      for (final s in samples) {
+        expect(_languages, contains(s.lang), reason: s.id);
+        expect(_measuredPaths, contains(s.path), reason: s.id);
+      }
+      // Every language has samples: v1 tr and en, v2 the twelve others.
+      for (final l in _languages) {
+        expect(samples.where((s) => s.lang == l), isNotEmpty, reason: l);
+      }
+    },
+  );
 
   test('the table equals the run (open failures shown as they are)', () {
     final kinds = allListedKinds();
@@ -311,6 +413,53 @@ void main() {
       table,
       reason: 'run UPDATE_ACCURACY=1 flutter test test/accuracy and commit',
     );
+  });
+
+  test('the story path reads the wall clock only as a default', () {
+    // Every `DateTime.now()` of the files the runner goes through must be the
+    // fallback of an argument (`now ?? DateTime.now()`); a new bare read
+    // would make a dated sample flip on some day.
+    for (final path in const [
+      'lib/domain/routing/message_router.dart',
+      'lib/domain/story/story_pipeline.dart',
+      'lib/domain/model_check/model_answer_sources.dart',
+      'lib/domain/capture/capture_candidate_parser.dart',
+      'lib/domain/capture/capture_candidate_days.dart',
+      'lib/domain/compute/quick_capture_parser.dart',
+      'lib/application/story/kinds/expense_kind.dart',
+      'lib/application/story/kinds/measure_kind.dart',
+    ]) {
+      for (final (i, line) in File(path).readAsLinesSync().indexed) {
+        if (!line.contains('DateTime.now()')) continue;
+        expect(
+          line.contains('?? DateTime.now()'),
+          isTrue,
+          reason: '$path:${i + 1} reads the wall clock',
+        );
+      }
+    }
+  });
+
+  test('the table does not depend on the day the samples are read on', () {
+    final kinds = allListedKinds();
+    final ids = [for (final k in kinds) k.id];
+    final wordless = {
+      for (final k in kinds)
+        if (k.routes.isEmpty) k.id,
+    };
+    String tableOn(DateTime day) => _buildTable(
+      [for (final s in samples) _Outcome(s, _kindsOf(s, day))],
+      ids,
+      wordless,
+    );
+    final base = tableOn(_now);
+    for (final day in [
+      DateTime(2026, 11, 3, 8, 30),
+      DateTime(2027, 1, 18, 23, 50),
+      DateTime(2026, 6, 30, 0, 5),
+    ]) {
+      expect(tableOn(day), base, reason: 'table on $day');
+    }
   });
 
   test('Wilson interval: zero of 300 has an upper bound near 1.3 %', () {

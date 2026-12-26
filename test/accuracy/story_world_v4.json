@@ -1,0 +1,41 @@
+{
+  "version": 4,
+  "written": "2026-12-25",
+  "note": "Made-up stores of two owners for the target samples (story_targets_v4.json). The run speaks for acct:sample; acct:other is somebody else, whose things must never be linked. Two people of the same name (Ali) are on purpose: the sentence leaves it open which one. Names are written the way a person keeps them in the app, in Latin letters. Written by us before the first run, never changed after it.",
+  "owners": {
+    "acct:sample": {
+      "entities": [
+        {"id": "acc-garanti-bonus", "kind": "account", "name": "Garanti Bonus"},
+        {"id": "acc-garanti-platinum", "kind": "account", "name": "Garanti Platinum"},
+        {"id": "acc-revolut", "kind": "account", "name": "Revolut"},
+        {"id": "per-marco-rossi", "kind": "person", "name": "Marco Rossi"},
+        {"id": "per-ayse", "kind": "person", "name": "Ayşe"},
+        {"id": "per-ali-1", "kind": "person", "name": "Ali"},
+        {"id": "per-ali-2", "kind": "person", "name": "Ali"}
+      ],
+      "things": [
+        {"id": "thing-tesla-3", "kind": "vehicle", "name": "Tesla Model 3"},
+        {"id": "thing-tesla-y", "kind": "vehicle", "name": "Tesla Model Y"},
+        {"id": "thing-dyson", "kind": "appliance", "name": "Dyson V15"}
+      ],
+      "habits": [
+        {"id": "hab-headspace", "name": "Headspace"},
+        {"id": "hab-duolingo", "name": "Duolingo"},
+        {"id": "hab-duolingo-max", "name": "Duolingo Max"},
+        {"id": "hab-peloton", "name": "Peloton"}
+      ]
+    },
+    "acct:other": {
+      "entities": [
+        {"id": "acc-other-wise", "kind": "account", "name": "Wise"},
+        {"id": "per-other-mehmet", "kind": "person", "name": "Mehmet"}
+      ],
+      "things": [
+        {"id": "thing-other-vespa", "kind": "vehicle", "name": "Vespa"}
+      ],
+      "habits": [
+        {"id": "hab-other-strava", "name": "Strava"}
+      ]
+    }
+  }
+}

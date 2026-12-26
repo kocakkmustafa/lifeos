@@ -113,6 +113,21 @@ void main() {
       }
     });
 
+    test('the progress of a goal and the total of a portfolio day are '
+        'found by their number', () {
+      final progress = record('measurement', {'progressPercent': 42});
+      final total = record('asset', {
+        'assetClass': 'snapshot',
+        'totalValue': 15250.5,
+      });
+      expect(buildSearchDocument(progress, _h)!.body, contains('42'));
+      expect(buildSearchDocument(total, _f)!.body, contains('15250.5'));
+      expect(
+        buildSearchDocument(progress, _h)!.parts,
+        contains((field: 'progressPercent', value: '42')),
+      );
+    });
+
     test('a plan of the health module is health', () {
       final plan = record('intent', {
         'moduleType': 'health',
@@ -135,28 +150,74 @@ void main() {
       expect(buildSearchDocument(unclear, _f)!.sensitive, _f);
     });
 
-    test('names the person typed (title, name, category, make, model) need '
-        'every area, except the title of a study record', () {
+    test('names the person typed (title, name, category, make, model) enter '
+        'only with every area on; the record is found in its own area '
+        'without them, except the title of a study record', () {
       final typed = [
-        record('movement', {
-          'amountMinor': 4500,
-          'currency': 'TRY',
-          'category': 'Eczane',
-        }),
-        record('asset', {'assetClass': 'physical', 'name': 'Araba'}),
-        record('asset', {'assetClass': 'physical', 'make': 'Marka'}),
-        record('asset', {'assetClass': 'physical', 'model': 'Model'}),
-        record('event', {'title': 'Servis', 'assetId': 'a1'}),
-        record('intent', {'title': 'Su iç', 'moduleType': 'health'}),
-        record('measurement', {'metric': 'kilo', 'name': 'Sabah', 'value': 7}),
+        (
+          record('movement', {
+            'amountMinor': 4500,
+            'currency': 'TRY',
+            'category': 'Eczane',
+          }),
+          _f,
+          'Eczane',
+        ),
+        (
+          record('asset', {'assetClass': 'physical', 'name': 'Araba'}),
+          _f,
+          'Araba',
+        ),
+        (
+          record('asset', {'assetClass': 'physical', 'make': 'Marka'}),
+          _f,
+          'Marka',
+        ),
+        (
+          record('asset', {'assetClass': 'physical', 'model': 'Model'}),
+          _f,
+          'Model',
+        ),
+        (
+          record('event', {
+            'title': 'Servis',
+            'assetId': 'a1',
+            'maintenanceType': 'oil',
+          }),
+          _f,
+          'Servis',
+        ),
+        (
+          record('intent', {
+            'title': 'Su iç',
+            'moduleType': 'health',
+            'frequency': 'daily',
+          }),
+          _h,
+          'Su iç',
+        ),
+        (
+          record('measurement', {
+            'metric': 'kilo',
+            'name': 'Sabah',
+            'value': 7,
+          }),
+          _h,
+          'Sabah',
+        ),
       ];
-      for (final r in typed) {
-        expect(buildSearchDocument(r, _h | _f), isNull, reason: r.payload);
-        expect(
-          buildSearchDocument(r, _all)!.sensitive,
-          _all,
-          reason: r.payload,
-        );
+      for (final (r, own, name) in typed) {
+        // Its own area alone finds it, without the name; no other area does.
+        final alone = buildSearchDocument(r, own)!;
+        expect(alone.sensitive, own, reason: r.payload);
+        expect(alone.body, isNot(contains(name)), reason: r.payload);
+        expect(alone.parts.map((p) => p.value), isNot(contains(name)));
+        final others = _all & ~own;
+        expect(buildSearchDocument(r, others), isNull, reason: r.payload);
+        // Every area on: the name is in, and the document carries every bit.
+        final every = buildSearchDocument(r, _all)!;
+        expect(every.body, contains(name), reason: r.payload);
+        expect(every.sensitive, _all, reason: r.payload);
       }
       final course = record('intent', {
         'title': 'Fizik',
@@ -170,10 +231,14 @@ void main() {
           'moduleType': 'education',
           extra: 'Tedavi',
         });
-        expect(buildSearchDocument(named, _h | _f), isNull, reason: extra);
+        final some = buildSearchDocument(named, _h | _f)!;
+        expect(some.body, 'Kurs', reason: extra);
+        expect(some.sensitive, 0, reason: extra);
         expect(buildSearchDocument(named, _all)!.sensitive, _all);
+        expect(buildSearchDocument(named, _all)!.body, contains('Tedavi'));
       }
-      // Two module fields that differ say nothing: unclear.
+      // Two module fields that differ say nothing: unclear, and its names
+      // are all it is found by, so it needs every area.
       final mixed = record('intent', {
         'title': 'Kurs',
         'moduleType': 'education',
@@ -187,7 +252,8 @@ void main() {
         'courseId': 'c1',
         'amount': 300,
       });
-      expect(buildSearchDocument(fee, _f), isNull);
+      expect(buildSearchDocument(fee, _f)!.body, isNot(contains('Kurs')));
+      expect(buildSearchDocument(fee, _h | _r), isNull);
       expect(buildSearchDocument(fee, _all)!.sensitive, _all);
     });
 

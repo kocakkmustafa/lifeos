@@ -48,6 +48,7 @@ void main() {
           ':: ${e['text']}',
         );
       }
+      // Shows the missed sentences of a run.
       // ignore: avoid_print
       misses.forEach(print);
       expect(misses.where((m) => m.startsWith('wrong')), isEmpty);

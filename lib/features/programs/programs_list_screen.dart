@@ -8,6 +8,7 @@ import 'package:lifeos/shared/design/life_kit.dart';
 import 'package:lifeos/shared/design/life_strings.dart';
 import 'package:lifeos/shared/design/life_strings_program.dart';
 import 'package:lifeos/shared/design/tokens.dart';
+import 'package:lifeos/shared/design/life_format.dart';
 
 /// Seeds the sample programs on first read, then returns the list +
 /// active enrollments tuple. Cached via FutureProvider.
@@ -157,7 +158,8 @@ class _ActiveCard extends StatelessWidget {
     final paused = enrollment.status == 'paused';
     return Semantics(
       container: true,
-      label: '${program.name}, ${s.programDoneOf(done, total)}, %$pct',
+      label:
+          '${program.name}, ${s.programDoneOf(done, total)}, ${lifePercent(pct)}',
       child: LifeCard(
         onTap: onTap,
         child: Column(
@@ -170,7 +172,7 @@ class _ActiveCard extends StatelessWidget {
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  '%$pct',
+                  lifePercent(pct),
                   style: LifeType.numInline(
                     context,
                   ).copyWith(fontWeight: FontWeight.w600),

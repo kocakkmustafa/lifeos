@@ -117,6 +117,13 @@ abstract interface class KindPrepare {
   Future<Proposal> prepare(Proposal p, String ownerRef);
 }
 
+/// A [KindPrepare] kind whose step must know the record id the item will be
+/// written under ([recordId]): what its own earlier write of this item made
+/// is not another record (a retry), anything else is.
+abstract interface class KindPrepareOwn implements KindPrepare {
+  Future<Proposal> prepareOwn(Proposal p, String ownerRef, String recordId);
+}
+
 abstract interface class KindWriter {
   /// One write with [c.key] as idempotency key. Returns the journal id, or a
   /// status. Writes into the scope of [c.ownerRef] and fails when the active

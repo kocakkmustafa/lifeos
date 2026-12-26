@@ -144,7 +144,7 @@ extra_sql_loop() {
   rm -f "$WORK/psql3.log"
   env -u PGHOSTADDR -u PGSERVICE -u PGSERVICEFILE \
     PATH="$WORK/bin3:$PATH" SUPABASE_DB_URL="$default_url" \
-    bash "$HERE/tool/ci_local_extra.sh" sql >/dev/null 2>&1 || rc=$?
+    bash "$HERE/tool/ci_local_extra.sh" sql >"$WORK/loop.out" 2>&1 || rc=$?
   echo "$rc"
 }
 : > "$WORK/applied.txt"
@@ -156,7 +156,10 @@ done > "$WORK/applied.txt"
 want_rc=0
 python3 -I -c 'import runpy, sys; sys.exit(0 if runpy.run_path(sys.argv[1])["server_tools"]() else 1)' \
   "$HERE/supabase/local/replay.py" || want_rc=77
-check "extra sql loop run exit" "$want_rc" "$(extra_sql_loop)"
+loop_rc="$(extra_sql_loop)"
+# A red here names its step: the loop drives the replay, the races and the load shapes for real.
+[ "$loop_rc" = "$want_rc" ] || { grep -E '❌' "$WORK/loop.out"; tail -n 25 "$WORK/loop.out"; } >&2 || true
+check "extra sql loop run exit" "$want_rc" "$loop_rc"
 check "extra sql loop psql call count" "$((sql_files + 2))" \
   "$(grep -vc 'pg_proc\|pg_class' "$WORK/psql3.log" || true)"
 check "extra sql loop -f calls" "$sql_files" \
@@ -248,6 +251,8 @@ python3 -I "$ROOT/tool/tests/test_sync_root_chain.py" || fail=$((fail + 1))
 python3 -I "$ROOT/tool/tests/test_sync_root_restart.py" || fail=$((fail + 1))
 # L2-124: a root claim sent by a signed-in person names that person's account.
 python3 -I "$ROOT/tool/tests/test_sync_root_claim_owner.py" || fail=$((fail + 1))
+# L2-131: an update never lowers the format of an encrypted record; its way back.
+python3 -I "$ROOT/tool/tests/test_encrypted_sync_keep_format.py" || fail=$((fail + 1))
 # L2-140: the retention job passes over rows a second session holds and takes them next time.
 python3 -I "$ROOT/tool/tests/test_server_record_retention_locks.py" || fail=$((fail + 1))
 # L2-140: rows past their day open the alarm, the job ends it; its way back ends it too.

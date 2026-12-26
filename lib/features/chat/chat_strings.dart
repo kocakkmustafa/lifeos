@@ -14,6 +14,7 @@ import 'package:lifeos/features/chat/local_health_intent.dart';
 import 'package:lifeos/features/chat/local_life_intent.dart';
 import 'package:lifeos/features/chat/local_lifestyle_intent.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/shared/design/life_format.dart';
 import 'package:lifeos/shared/design/life_units.dart';
 
 class ChatStrings {
@@ -171,10 +172,7 @@ class ChatStrings {
   String habitAlreadyDone(String name) => l.chatHabitAlreadyDone(name);
   String goalRow(GoalCandidate g) {
     final u = g.unit.isEmpty ? '' : ' ${g.unit}';
-    final t = g.target == g.target.roundToDouble()
-        ? g.target.toInt().toString()
-        : g.target.toString();
-    return l.chatGoalRow(g.title, '$t$u');
+    return l.chatGoalRow(g.title, '${_n(g.target)}$u');
   }
 
   String goalExists(String t) => l.chatGoalExists(t);
@@ -280,8 +278,13 @@ class ChatStrings {
     return '${kindName(w.kind)}: ${w.label}$d$t';
   }
 
-  static String _n(double v) =>
-      v == v.roundToDouble() ? v.toInt().toString() : v.toString();
+  /// A number the person told (a goal target, an amount on the confirm card):
+  /// every digit, in the signs and the thousands mark of the app language,
+  /// never rounded. What the card shows is what will be saved.
+  String number(double v) => lifeExact(v, locale: l.localeName);
+
+  String _n(double v) => number(v);
+
   String editChoose(List<ChatWrite> list, EditOp op) {
     final items = [
       for (var i = 0; i < list.length; i++) '${i + 1}) ${editWrite(list[i])}',

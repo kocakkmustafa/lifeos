@@ -35,6 +35,7 @@ async function fixture(now?: () => number) {
       state.resolves++;
       return Promise.resolve(id === tokenId ? row : null);
     },
+    recheck: (id) => Promise.resolve(id === tokenId ? row.categories : null),
     log: (...a) => {
       state.logs.push(a);
       return Promise.resolve();
@@ -123,6 +124,7 @@ Deno.test("veritabanı sayacı da sınırı uygular (başka örnekte yapılan ç
       ciphertext: "",
       recentCalls: RATE_LIMIT_PER_MINUTE,
     }),
+    recheck: () => Promise.resolve([]),
     log: () => Promise.resolve(),
   };
   const res = await createMcpHandler(deps)(post("initialize"));
@@ -154,6 +156,7 @@ Deno.test("log RPC düşse de yanıt korunur (tools/call ve diğer yöntemler)",
       ciphertext: "AAAA",
       recentCalls: 0,
     }),
+    recheck: () => Promise.resolve(["health"]),
     log: () => Promise.reject(new Error("timeout")),
   };
   const handler = createMcpHandler(deps);

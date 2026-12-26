@@ -205,8 +205,12 @@ void main() {
   test('main.dart binds it at start with the chat opener', () {
     final main = File('lib/main.dart').readAsStringSync();
     final quick = main.indexOf('    _listenQuickCapture(container);\n');
+    // L2-086: with its own origin into the one way into the chat.
     final watch = main.indexOf(
-      '    bindWatchIntents(container, openChat: _openChat);\n',
+      '    bindWatchIntents(\n'
+      '      container,\n'
+      '      openChat: () => _openChat(container, ChatEntryOrigin.watch),\n'
+      '    );\n',
     );
     expect(quick, greaterThan(0));
     expect(watch, greaterThan(quick));

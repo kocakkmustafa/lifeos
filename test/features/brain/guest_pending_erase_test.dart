@@ -145,4 +145,32 @@ void main() {
       expect(rule(cell), isNull);
     });
   });
+
+  group('a day a story entry stands in (L2-100)', () {
+    CaptureEraseIntent erase(String kind) =>
+        CaptureEraseIntent(kind: kind, day: _day, entryId: 'e-1');
+
+    test(
+      'water keeps the share of the story, also with no quick entry left',
+      () {
+        final cell = _cell('water:$_day', {
+          'value': 2250,
+          'story': {'s-1': 2000},
+        });
+        final rows = {'e-1': _row('hydration_ml', 250)};
+        final left = guestPendingErase([erase('water')], rows)(cell);
+        expect(left?.data['value'], 2000);
+        expect(left?.data['story'], {'s-1': 2000});
+      },
+    );
+
+    test('sleep told in a story is not the erased entry', () {
+      final cell = _cell('sleep:$_day', {
+        'value': 7,
+        'story': {'s-1': 7},
+      });
+      final rows = {'e-1': _row('sleep_tst_min', 360)};
+      expect(guestPendingErase([erase('sleep')], rows)(cell), same(cell));
+    });
+  });
 }

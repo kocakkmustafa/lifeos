@@ -374,7 +374,7 @@ void extraTests() {
         ),
       ),
     );
-    openChatForLaunch(router);
+    openChatForLaunch(router, container: container);
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('chat-input')), findsOneWidget);
     await tester.enterText(find.byKey(const ValueKey('chat-input')), 'yarım');
@@ -382,7 +382,7 @@ void extraTests() {
     unawaited(router.push<void>('/other'));
     await tester.pumpAndSettle();
     container.read(sharedCaptureInboxProvider.notifier).receive('ikinci');
-    openChatForLaunch(router);
+    openChatForLaunch(router, container: container);
     await tester.pumpAndSettle();
     expect(find.text('diger'), findsOneWidget);
     router.pop();

@@ -16,6 +16,11 @@ class SubScore {
   final List<String> sourcesUsed;
   final String guidelineRef;
 
+  /// The measured values the score read, by name (for the cardiometabolic
+  /// score: `systolic`, `diastolic` in mmHg, `hba1c` in %), so that a warning
+  /// can name the value that is out of range in the app language.
+  final Map<String, double> measured;
+
   const SubScore({
     required this.dimension,
     required this.value,
@@ -23,28 +28,34 @@ class SubScore {
     this.explain = const [],
     this.sourcesUsed = const [],
     this.guidelineRef = '',
+    this.measured = const {},
   });
 
   Map<String, dynamic> toJson() => {
-        'dimension': dimension.name,
-        'value': value,
-        'confidence': confidence,
-        'explain': explain,
-        'sourcesUsed': sourcesUsed,
-        'guidelineRef': guidelineRef,
-      };
+    'dimension': dimension.name,
+    'value': value,
+    'confidence': confidence,
+    'explain': explain,
+    'sourcesUsed': sourcesUsed,
+    'guidelineRef': guidelineRef,
+    if (measured.isNotEmpty) 'measured': measured,
+  };
 
   factory SubScore.fromJson(Map<String, dynamic> json) => SubScore(
-        dimension: HealthDimension.values.firstWhere(
-          (d) => d.name == json['dimension'],
-          orElse: () => HealthDimension.fitness,
-        ),
-        value: (json['value'] as num).toDouble(),
-        confidence: (json['confidence'] as num).toDouble(),
-        explain: List<String>.from(json['explain'] ?? []),
-        sourcesUsed: List<String>.from(json['sourcesUsed'] ?? []),
-        guidelineRef: json['guidelineRef'] as String? ?? '',
-      );
+    dimension: HealthDimension.values.firstWhere(
+      (d) => d.name == json['dimension'],
+      orElse: () => HealthDimension.fitness,
+    ),
+    value: (json['value'] as num).toDouble(),
+    confidence: (json['confidence'] as num).toDouble(),
+    explain: List<String>.from(json['explain'] ?? []),
+    sourcesUsed: List<String>.from(json['sourcesUsed'] ?? []),
+    guidelineRef: json['guidelineRef'] as String? ?? '',
+    measured: {
+      for (final e in (json['measured'] as Map? ?? const {}).entries)
+        if (e.value is num) '${e.key}': (e.value as num).toDouble(),
+    },
+  );
 }
 
 /// The composite Health Index result, combining all subscores
@@ -73,16 +84,16 @@ class ComputedHealthScore {
   });
 
   Map<String, dynamic> toJson() => {
-        'computedAt': computedAt.toIso8601String(),
-        'rangeStart': rangeStart.toIso8601String(),
-        'rangeEnd': rangeEnd.toIso8601String(),
-        'profile': profile.name,
-        'subScores': subScores.map((k, v) => MapEntry(k.name, v.toJson())),
-        'appliedWeights': appliedWeights.map((k, v) => MapEntry(k.name, v)),
-        'totalScore': totalScore,
-        'totalConfidence': totalConfidence,
-        'explain': explain,
-      };
+    'computedAt': computedAt.toIso8601String(),
+    'rangeStart': rangeStart.toIso8601String(),
+    'rangeEnd': rangeEnd.toIso8601String(),
+    'profile': profile.name,
+    'subScores': subScores.map((k, v) => MapEntry(k.name, v.toJson())),
+    'appliedWeights': appliedWeights.map((k, v) => MapEntry(k.name, v)),
+    'totalScore': totalScore,
+    'totalConfidence': totalConfidence,
+    'explain': explain,
+  };
 }
 
 /// Data-quality metadata per widget/metric.

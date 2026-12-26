@@ -287,11 +287,14 @@ const List<Map<String, Object?>> _kLegacyDriftV2 = [
 
 // L2-224: the decision screens' choices of the person in the personal meta
 // (in the lists of the library, after the assistant permissions); L2-085:
-// the rules the person chose to learn from a correction.
+// the rules the person chose to learn from a correction; L2-190: the
+// person's own consent to the outside meaning service.
 const List<String> _kDecisionMetaNames = [
   'weekly_goals',
   'experiments',
   'correction_rules',
+  'meaning_consent',
+  'ritual_days',
 ];
 const List<LegacyKindEntry> _kDecisionMetaEntries = [
   LegacyKindEntry.protect(
@@ -315,4 +318,25 @@ const List<LegacyKindEntry> _kDecisionMetaEntries = [
         'words); a decision of the person',
     _scope,
   ),
+  // L2-190: the person's own consent to the outside meaning service.
+  LegacyKindEntry.protect(
+    _s,
+    'meaning_consent',
+    'whether the person consented to send the texts the search may read to '
+        'an outside meaning service (text version, yes or no, time); a '
+        'decision of the person',
+    _scope,
+  ),
+  LegacyKindEntry.protect(
+    _s,
+    'ritual_days',
+    'which ritual slots (morning, evening) the person started, finished or '
+        'skipped and which questions were asked on each of the last 14 dates, '
+        'and the person\'s choice to switch the ritual off; never a word of an '
+        'answer',
+    _scope,
+  ),
+  // L2-088: which start screen `/home` shows first (a device setting of the
+  // screen, no record; nothing stored means the former start screen).
+  LegacyKindEntry.exempt(_s, 'start.screen', 'screen preference'),
 ];

@@ -7,6 +7,7 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/core/services/account_switch_barrier.dart';
 import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/core/storage/health_entry_store.dart';
 import 'package:lifeos/core/storage/capture_erase_intents.dart';
 import 'package:lifeos/core/storage/record_erasure_hook.dart';
 import 'package:lifeos/domain/write_gate/write_lock.dart';
@@ -64,6 +65,46 @@ void main() {
     },
   );
 
+  test('L2-100: water told in a story stays in the day when the quick entry '
+      'beside it is erased, and is no trace of it', () async {
+    final s = await w.write('250 ml su içtim');
+    final cell = (await w.brain.cellById('water:$captureDayKey'))!;
+    await w.brain.upsertCell(
+      cell.copyWith(
+        data: {
+          ...cell.data,
+          'value': 2250,
+          'story': {'s-1': 2000},
+        },
+      ),
+    );
+    expect(await eraser.erase(s.single), CaptureEraseOutcome.erased);
+    expect(await eraser.traces(s.single), isEmpty);
+    final left = (await w.brain.cellById('water:$captureDayKey'))!;
+    expect(left.data['value'], 2000);
+    expect(left.data['story'], {'s-1': 2000});
+  });
+
+  test('L2-100: a day whose sleep a story told keeps it when an older quick '
+      'entry is erased; the day is decided again', () async {
+    final s = await w.write('6 saat uyudum');
+    final cell = (await w.brain.cellById('sleep:$captureDayKey'))!;
+    await w.brain.upsertCell(
+      cell.copyWith(
+        data: {
+          ...cell.data,
+          'value': 8,
+          'story': {'s-1': 8},
+        },
+      ),
+    );
+    final told = HealthEntryStore.changes.value;
+    expect(await eraser.erase(s.single), CaptureEraseOutcome.erased);
+    expect(await eraser.traces(s.single), isEmpty);
+    expect((await w.brain.cellById('sleep:$captureDayKey'))!.data['value'], 8);
+    expect(HealthEntryStore.changes.value, greaterThan(told));
+  });
+
   test('LIFE-099c2b1: kalıcı silme silinen kaydın ters bilgisini temizler '
       '(kanca silinen kimlikle çağrılır)', () async {
     final erased = <String>[];
@@ -96,6 +137,9 @@ void main() {
     });
     final s = await w.write('250 ml su içtim');
     final id = w.health.single.id;
+    // The save locks its day cell too (L2-100); here only the erase counts.
+    expect(guarded, ['cell:water:$captureDayKey']);
+    guarded.clear();
     expect(await eraser.erase(s.single), CaptureEraseOutcome.erased);
     expect(guarded, [id, 'cell:water:$captureDayKey'], reason: 'kayıt → hücre');
     expect(hookInside, isTrue);

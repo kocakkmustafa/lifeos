@@ -761,7 +761,7 @@ Deno.test("verify: an oversize body is 413, also without a Content-Length", asyn
         method: "POST",
         headers: { authorization: "Bearer user.jwt.value" },
         body: chunked ? stream : "x".repeat(256 * 1024),
-        // deno-lint-ignore no-explicit-any
+        // deno-lint-ignore no-explicit-any -- `duplex` is missing in the RequestInit type
         duplex: "half",
       } as any),
     );

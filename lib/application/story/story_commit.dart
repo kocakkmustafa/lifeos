@@ -136,19 +136,12 @@ class StoryCommit {
     }
     final gate = _gate();
     if (gate == null) return item.copyWith(note: StripNote.noGate);
-    final replace =
-        item.duplicate == DuplicateVerdict.likely &&
-        item.conflict == ConflictChoice.replace &&
-        item.existing != null;
-    final writeKey = replace ? '$key:replace' : key;
+    final (:replace, :writeKey, :recordId) = _target(item, key);
     final p = item.proposal;
     final day = parseStoryDay(_dayOf(p)) ?? item.input.writtenAt;
     if (_activeOwner() != owner) {
       return item.copyWith(note: StripNote.foreignOwner);
     }
-    final recordId = replace
-        ? item.existing!.recordId
-        : '${p.kindId}:$writeKey';
     // The entry is kept BEFORE the write, from the item the person chose (a
     // restart cannot rebuild their choices); an entry of an earlier write of
     // this key stays. Any answer without a record takes it back.
@@ -234,6 +227,26 @@ class StoryCommit {
           attempt: r.keySpent ? item.attempt + 1 : item.attempt,
         );
     }
+  }
+
+  /// Where a choose of [item] under [key] writes: a twin to replace keeps
+  /// its record, anything else gets the record of its write key.
+  static ({bool replace, String writeKey, String recordId}) _target(
+    StripItem item,
+    String key,
+  ) {
+    final replace =
+        item.duplicate == DuplicateVerdict.likely &&
+        item.conflict == ConflictChoice.replace &&
+        item.existing != null;
+    final writeKey = replace ? '$key:replace' : key;
+    return (
+      replace: replace,
+      writeKey: writeKey,
+      recordId: replace
+          ? item.existing!.recordId
+          : '${item.proposal.kindId}:$writeKey',
+    );
   }
 
   /// Keeps the way back to the words of a saved [item] under its journal id.
@@ -481,7 +494,19 @@ class StoryCommit {
     }
     var out = item;
     if (kind is KindPrepare) {
-      final p = await (kind as KindPrepare).prepare(item.proposal, owner);
+      final k = kind as KindPrepare;
+      final p = k is KindPrepareOwn
+          ? await k.prepareOwn(
+              item.proposal,
+              owner,
+              _target(
+                item,
+                item.source == null
+                    ? storyWriteKey(item)
+                    : sourceWriteKey(item, owner),
+              ).recordId,
+            )
+          : await k.prepare(item.proposal, owner);
       final alts = [...item.alternatives];
       alts[item.shown] = StripAlternative(p, item.input);
       out = _recheck(item.copyWith(alternatives: alts), now);

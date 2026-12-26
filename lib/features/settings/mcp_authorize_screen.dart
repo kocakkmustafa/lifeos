@@ -62,7 +62,15 @@ class _McpAuthorizeScreenState extends ConsumerState<McpAuthorizeScreen> {
 
   /// The summary the screen shows, with its areas and period: exactly this is
   /// sealed on approval, nothing made again after it was shown.
-  ({Map<String, Object?> summary, Set<McpCategory> scope, int period})? _shown;
+  /// What is shown and sealed on allow; [withheld] counts the kinds of the
+  /// scope that have no word and so do not go (from the same read).
+  ({
+    Map<String, Object?> summary,
+    int withheld,
+    Set<McpCategory> scope,
+    int period,
+  })?
+  _shown;
 
   @override
   void initState() {
@@ -117,11 +125,21 @@ class _McpAuthorizeScreenState extends ConsumerState<McpAuthorizeScreen> {
       _sample = null;
       return;
     }
-    final sample = ref.read(mcpSnapshotSourceProvider)(scope, period);
+    final preview = ref.read(mcpPreviewProvider)(scope, period);
+    final sample = preview.then((p) => p.summary);
     _sample = sample;
-    sample.then<void>((summary) {
+    // The screen shows a failure itself; it is not left unhandled meanwhile.
+    unawaited(sample.then<void>((_) {}, onError: (Object _) {}));
+    preview.then<void>((p) {
       if (!identical(_sample, sample) || !mounted) return;
-      setState(() => _shown = (summary: summary, scope: scope, period: period));
+      setState(
+        () => _shown = (
+          summary: p.summary,
+          withheld: p.withheld,
+          scope: scope,
+          period: period,
+        ),
+      );
     }, onError: (Object _) {});
   }
 
@@ -344,6 +362,17 @@ class _McpAuthorizeScreenState extends ConsumerState<McpAuthorizeScreen> {
             );
           },
         ),
+        // L2-167: a kind without a word in the person's language does not go,
+        // and the screen says so in a plain sentence.
+        if ((_shown?.withheld ?? 0) > 0)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Text(
+              l10n.mcpApproveUnnamed,
+              key: const ValueKey('mcp-approve-unnamed'),
+              style: LifeType.caption(context),
+            ),
+          ),
         const SizedBox(height: 16),
         Text(l10n.mcpApproveEnds(_client), style: LifeType.body(context)),
         const SizedBox(height: 8),

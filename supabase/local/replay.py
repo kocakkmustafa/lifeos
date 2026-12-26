@@ -20,6 +20,7 @@ import signal
 import subprocess
 import sys
 import tempfile
+import time
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 MIGRATIONS = ROOT / "supabase/migrations"
@@ -103,6 +104,34 @@ class Replay:
             except Failed as error:
                 raise Failed(f"{name}: {error}") from None
         return names
+
+    def gate(self):
+        """A new start gate: its name. Clients wait at it, open_gate() lets all of them go at once."""
+        self.sql("create schema if not exists start_gate;"
+                 "create table if not exists start_gate.here(gate text not null);"
+                 "create table if not exists start_gate.opened(gate text primary key, at timestamptz not null)")
+        self.gates = getattr(self, "gates", 0) + 1
+        return f"gate-{self.gates}"
+
+    @staticmethod
+    def at_gate(name, delay=0.0):
+        """The first steps of a client (before any `set role`): say 'connected', wait for the start and `delay` seconds."""
+        return ["-c", f"insert into start_gate.here values ('{name}')",
+                "-c", "do $$ declare start timestamptz; begin"
+                      " for i in 1..18000 loop"
+                      f" select at into start from start_gate.opened where gate = '{name}'; exit when found;"
+                      " perform pg_sleep(0.01); end loop;"
+                      " if start is null then raise exception 'the start never came'; end if;"
+                      f" perform pg_sleep_until(start + interval '{delay} seconds'); end $$"]
+
+    def open_gate(self, name, clients):
+        """Open when every client is connected, however long the machine needs for it; returns the moment of the start."""
+        limit = time.monotonic() + 120
+        while int(self.sql(f"select count(*) from start_gate.here where gate = '{name}'")) < len(clients):
+            if time.monotonic() > limit or any(c.poll() is not None for c in clients):
+                break  # The clients' own answers say what went wrong.
+            time.sleep(0.05)
+        return self.sql(f"insert into start_gate.opened values ('{name}', clock_timestamp() + interval '0.3 seconds') returning at")
 
 
 def stop(*_):

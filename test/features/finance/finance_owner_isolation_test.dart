@@ -35,7 +35,6 @@ import 'package:lifeos/features/finance/providers/finance_planning_providers.dar
 import 'package:lifeos/features/import/domain/import_providers.dart';
 import 'package:lifeos/features/today/domain/ai_entry_apply_service.dart';
 import 'package:lifeos/features/today/domain/models/ai_entry_models.dart';
-// ignore: depend_on_referenced_packages
 import 'package:sqlite3/sqlite3.dart' as raw;
 
 const _day = '2026-10-21';

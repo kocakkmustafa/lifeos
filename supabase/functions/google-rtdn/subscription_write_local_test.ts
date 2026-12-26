@@ -39,7 +39,7 @@ type Outcome = {
 
 // The pre-3b write, verbatim from google-rtdn/subscription_write.ts on main
 // (apple-asn-v2/index.ts had the same two requests).
-// deno-lint-ignore no-explicit-any
+// deno-lint-ignore no-explicit-any -- the untyped client of the old write, kept as it was
 async function legacyWrite(db: any, row: SubscriptionRow): Promise<Outcome> {
   const inserted = await db.from("subscriptions")
     .upsert(row, {

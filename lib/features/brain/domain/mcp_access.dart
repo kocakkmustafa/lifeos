@@ -158,7 +158,12 @@ class McpTokenRecord {
     this.revokedAt,
     this.ownerId,
     this.periodDays = kMcpNarrowestPeriodDays,
+    this.revokePending = false,
   });
+
+  /// L2-169: ended here ([revokedAt]) but the server has not taken the
+  /// revocation yet (no connection). It is sent again for [ownerId] only.
+  final bool revokePending;
 
   /// The period of data the person approved; a refresh never sends more.
   /// A record without one gets the narrowest period.
@@ -177,7 +182,8 @@ class McpTokenRecord {
 
   bool isActive(DateTime now) => revokedAt == null && now.isBefore(expiresAt);
 
-  McpTokenRecord revoked(DateTime at) => McpTokenRecord(
+  /// Ended here at [at]; [pending] until the server took it (L2-169).
+  McpTokenRecord revoked(DateTime at, {bool pending = false}) => McpTokenRecord(
     tokenId: tokenId,
     label: label,
     categories: categories,
@@ -186,6 +192,7 @@ class McpTokenRecord {
     revokedAt: at,
     ownerId: ownerId,
     periodDays: periodDays,
+    revokePending: pending,
   );
 
   /// K3'te kapatılan kategori açık tokenlardan o an düşer (tasarım §11).
@@ -201,6 +208,7 @@ class McpTokenRecord {
     'revokedAt': revokedAt?.toUtc().toIso8601String(),
     if (ownerId != null) 'ownerId': ownerId,
     'periodDays': periodDays,
+    if (revokePending) 'revokePending': true,
   };
 
   static McpTokenRecord fromJson(Map<String, Object?> j) => McpTokenRecord(
@@ -219,12 +227,14 @@ class McpTokenRecord {
     periodDays: kMcpPeriodDays.contains(j['periodDays'])
         ? j['periodDays']! as int
         : kMcpNarrowestPeriodDays,
+    revokePending: j['revokePending'] == true && j['revokedAt'] != null,
   );
 }
 
 /// Seçili kategorilerin özeti: son [kMcpSnapshotDays] gün, metrik başına
 /// günlük değerler ve yalnız kapsam içindeki metrikleri bağlayan içgörüler
 /// (n, r, gecikme). Kapsam dışı metrik, mentör hafızası ve metin girmez.
+/// A kind goes only with its word in [labels] (see `mcpKindWord`).
 Map<String, Object?> buildMcpSnapshot({
   required Set<McpCategory> categories,
   required Map<String, Map<String, double>> byKindDay,
@@ -267,6 +277,11 @@ Map<String, Object?> buildMcpSnapshot({
     if (excludedKinds.contains(kind) || kMcpPlatformOnlyKinds.contains(kind)) {
       continue;
     }
+    // L2-167: [labels] holds the word for a kind in the person's language;
+    // a kind without one (a raw id, a name stored in another language) does
+    // not go.
+    final label = labels[kind]?.trim();
+    if (label == null || label.isEmpty) continue;
     final days = <String, double>{
       for (final e in byKindDay[kind]!.entries)
         if (e.key.compareTo(from) >= 0 && e.key.compareTo(to) <= 0)
@@ -276,7 +291,7 @@ Map<String, Object?> buildMcpSnapshot({
     inScope.add(kind);
     metrics[kind] = {
       'category': category.name,
-      'label': labels[kind] ?? kind,
+      'label': label,
       'days': Map.fromEntries(
         days.entries.toList()..sort((a, b) => a.key.compareTo(b.key)),
       ),

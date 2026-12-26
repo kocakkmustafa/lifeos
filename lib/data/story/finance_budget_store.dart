@@ -30,11 +30,11 @@ class DriftFinanceBudgetPort implements FinanceBudgetPort {
   @override
   Future<List<BudgetRecord>> budgets(String ownerRef) async {
     final o = financeStoryOwner(_scope(), ownerRef);
-    final rows = await (selectOf(
-      _db,
-      o,
-      _db.financeBudgets,
-    )..where((t) => t.deletedAt.isNull() & o.owns(_db.financeBudgets))).get();
+    final rows =
+        await (selectOf(_db, o, _db.financeBudgets)..where(
+              (t) => t.deletedAt.isNull() & t.ownerRef.equals(o.ownerRef),
+            ))
+            .get();
     return [
       for (final r in rows)
         BudgetRecord(
@@ -61,7 +61,7 @@ class DriftFinanceBudgetPort implements FinanceBudgetPort {
           .insert(
             FinanceBudgetsCompanion.insert(
               id: recordId,
-              ownerRef: Value(o.rowOwner),
+              ownerRef: Value(o.ownerRef),
               category: row.category,
               monthlyLimit: limit,
               currency: Value(row.limit.currency),
@@ -78,7 +78,7 @@ class DriftFinanceBudgetPort implements FinanceBudgetPort {
                   t.id.equals(recordId) &
                   t.currency.equals(row.limit.currency) &
                   t.deletedAt.isNull() &
-                  o.owns(_db.financeBudgets),
+                  t.ownerRef.equals(o.ownerRef),
             ))
             .write(
               FinanceBudgetsCompanion(

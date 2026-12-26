@@ -38,9 +38,14 @@ class NehirScreen extends ConsumerWidget {
       backgroundColor: p.bgPrimary,
       body: SafeArea(
         bottom: false,
-        child: Column(
-          children: [
-            Padding(
+        child: LayoutBuilder(
+          builder: (context, c) {
+            // At large text (200 %) on a small screen the header and the strip
+            // above the day list fill the whole screen: they scroll away with
+            // the list (one scroll, NestedScrollView: dragging the list back
+            // to its top brings the header back). The ask bar stays pinned.
+            final big = MediaQuery.textScalerOf(context).scale(10) > 13;
+            final header = Padding(
               padding: const EdgeInsets.fromLTRB(
                 LifeTokens.space4,
                 LifeTokens.space2,
@@ -62,56 +67,74 @@ class NehirScreen extends ConsumerWidget {
                   onZoom: (z) => ref.read(nehirZoomProvider.notifier).sec(z),
                 ),
               ),
-            ),
-            const NehirUstKatman(),
-            Expanded(
-              child: indeks.when(
-                skipLoadingOnReload: true,
-                loading: () => const Center(child: CircularProgressIndicator()),
-                error: (_, _) => Center(
-                  child: Text(s.loadError, style: LifeType.body(context)),
-                ),
-                data: (ix) => switch (zoom) {
-                  NehirZoom.gun => _GunGorunumu(
-                    indeks: ix,
-                    gun: secili,
-                    bugun: bugun,
-                    strings: s,
-                  ),
-                  NehirZoom.hafta => _HaftaGorunumu(
-                    indeks: ix,
-                    secili: secili,
-                    bugun: bugun,
-                    strings: s,
-                  ),
-                  NehirZoom.ay => _AyGorunumu(
-                    indeks: ix,
-                    secili: secili,
-                    bugun: bugun,
-                    strings: s,
-                  ),
-                },
+            );
+            final govde = indeks.when(
+              skipLoadingOnReload: true,
+              loading: () => const Center(child: CircularProgressIndicator()),
+              error: (_, _) => Center(
+                child: Text(s.loadError, style: LifeType.body(context)),
               ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                LifeTokens.space4,
-                LifeTokens.space1,
-                LifeTokens.space4,
-                0,
-              ),
-              child: LifeGlass(
-                level: GlassLevel.control,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: LifeTokens.space1,
+              data: (ix) => switch (zoom) {
+                NehirZoom.gun => _GunGorunumu(
+                  indeks: ix,
+                  gun: secili,
+                  bugun: bugun,
+                  strings: s,
                 ),
-                child: NehirAnlatSor(
-                  onAlanlar: () => nehirAlanlariAc(context),
-                  onHizli: () => nehirHizliKayitAc(context),
+                NehirZoom.hafta => _HaftaGorunumu(
+                  indeks: ix,
+                  secili: secili,
+                  bugun: bugun,
+                  strings: s,
                 ),
-              ),
-            ),
-          ],
+                NehirZoom.ay => _AyGorunumu(
+                  indeks: ix,
+                  secili: secili,
+                  bugun: bugun,
+                  strings: s,
+                ),
+              },
+            );
+            return Column(
+              children: [
+                Expanded(
+                  child: big
+                      ? NestedScrollView(
+                          headerSliverBuilder: (context, _) => [
+                            SliverToBoxAdapter(child: header),
+                            const SliverToBoxAdapter(child: NehirUstKatman()),
+                          ],
+                          body: govde,
+                        )
+                      : Column(
+                          children: [
+                            header,
+                            const NehirUstKatman(),
+                            Expanded(child: govde),
+                          ],
+                        ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    LifeTokens.space4,
+                    LifeTokens.space1,
+                    LifeTokens.space4,
+                    0,
+                  ),
+                  child: LifeGlass(
+                    level: GlassLevel.control,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: LifeTokens.space1,
+                    ),
+                    child: NehirAnlatSor(
+                      onAlanlar: () => nehirAlanlariAc(context),
+                      onHizli: () => nehirHizliKayitAc(context),
+                    ),
+                  ),
+                ),
+              ],
+            );
+          },
         ),
       ),
       bottomNavigationBar: SafeArea(

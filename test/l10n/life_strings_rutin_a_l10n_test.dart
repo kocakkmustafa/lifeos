@@ -15,6 +15,8 @@ import 'package:lifeos/l10n/app_localizations_tr.dart';
 import 'package:lifeos/shared/design/life_strings.dart';
 import 'package:lifeos/shared/design/life_strings_rutin.dart';
 
+import 'translated_texts_helper.dart';
+
 /// 17 ARB dosyası (14 ürün dili + es/pt/zh türetilmiş takma adlar).
 const _allTags = [
   'en', 'tr', 'es', 'es_419', 'pt', 'pt_BR', 'zh', 'zh_Hans', //
@@ -119,8 +121,8 @@ Map<String, String> _getters(LifeStrings s) => {
 
 /// [_getters]'taki örnek değerleri yer tutuculara koyar; yüzde biçimi
 /// (`rutinPct`) TR `%62`, EN `62%`.
-String _fill(String text, {required bool tr}) => text
-    .replaceAll('{pct}', tr ? '%62' : '62%')
+String _fill(String text, {required bool tr, String? pct}) => text
+    .replaceAll('{pct}', pct ?? (tr ? '%62' : '62%'))
     .replaceAll('{name}', 'Yoga')
     .replaceAll('{n}', '12')
     .replaceAll('{day}', 'Salı')
@@ -176,13 +178,8 @@ void main() {
     }
   });
 
-  test('other languages keep English until the translation pass', () {
-    for (final tag in _allTags) {
-      if (tag == 'tr' || tag == 'en') continue;
-      for (final k in _old.keys) {
-        expect(arbs[tag]![k], en[k], reason: '$tag/$k');
-      }
-    }
+  test('other languages carry their own translation', () {
+    expectOtherLanguagesTranslated(arbs, _old.keys);
   });
 
   test('wrapper getters return the old TR/EN text', () {
@@ -192,6 +189,13 @@ void main() {
       expect(tr[e.key], _fill(e.value.$1, tr: true), reason: e.key);
       expect(enS[e.key], _fill(e.value.$2, tr: false), reason: e.key);
     }
+  });
+
+  test('rutinPct follows the percent rule of the app language', () {
+    final de = LifeStrings(false, AppLocalizationsDe());
+    expect(de.rutinPct(0.62), '62\u00A0%');
+    expect(de.rutinPct(double.nan), '0\u00A0%');
+    expect(de.rutinPctOf100(62), '62\u00A0%');
   });
 
   test('rutinPct keeps the TR %62 / EN 62% format', () {
@@ -211,7 +215,12 @@ void main() {
     final de = _getters(LifeStrings(false, AppLocalizationsDe()));
     final trLoc = _getters(LifeStrings(true, AppLocalizationsTr()));
     for (final k in _old.keys) {
-      expect(de[k], _fill(arbs['de']![k] as String, tr: false), reason: k);
+      // German writes the percent sign after a no-break space (CLDR), not `62%`.
+      expect(
+        de[k],
+        _fill(arbs['de']![k] as String, tr: false, pct: '62\u00A0%'),
+        reason: k,
+      );
       expect(trLoc[k], _fill(_old[k]!.$1, tr: true), reason: k);
     }
   });

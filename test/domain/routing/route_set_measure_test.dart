@@ -90,12 +90,14 @@ String _outcome(_Item it, Set<MessageRoute> got) {
 }
 
 void _report(String name, Score total, Map<String, Score> per) {
+  // The measured numbers are the output of this test.
   // ignore: avoid_print
   print(
     '$name: right ${total.right} · asked ${total.asked} · '
     'wrong ${total.wrong} of ${total.right + total.asked + total.wrong}',
   );
   for (final e in per.entries) {
+    // The measured numbers are the output of this test.
     // ignore: avoid_print
     print(
       '  ${e.key}: right ${e.value.right} · asked ${e.value.asked} · '
@@ -143,6 +145,7 @@ void main() {
           final (total, per, misses) = _measure(items, app);
           _report('$file · $name', total, per);
           if (Platform.environment['ROUTE_SET_DETAILS'] == '1') {
+            // Shows the missed sentences of a run.
             // ignore: avoid_print
             misses.forEach(print);
           }

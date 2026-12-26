@@ -321,7 +321,9 @@ void main() {
   test('main.dart binds it at start with chat, search and settings', () {
     final main = File('lib/main.dart').readAsStringSync();
     final call = RegExp(
-      r'bindAssistantIntents\(\s*container,\s*openChat: _openChat,\s*'
+      r'bindAssistantIntents\(\s*container,\s*'
+      // L2-086: with its own origin into the one way into the chat.
+      r'openChat: \(\) => _openChat\(container, ChatEntryOrigin\.assistant\),\s*'
       r"openSearch: \(\) => unawaited\(router\.push<void>\('/search'\)\),\s*"
       r"openSettings: \(\) => unawaited\(router\.push<void>\('/settings'\)\),",
     );

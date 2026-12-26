@@ -18,6 +18,8 @@ import 'package:lifeos/shared/design/life_strings_ben_b.dart';
 import 'package:lifeos/shared/design/life_strings_ben_c.dart';
 import 'package:lifeos/shared/design/life_strings_ben_d.dart';
 
+import 'translated_texts_helper.dart';
+
 /// 17 ARB dosyası (14 ürün dili + es/pt/zh türetilmiş takma adlar).
 const _allTags = [
   'en', 'tr', 'es', 'es_419', 'pt', 'pt_BR', 'zh', 'zh_Hans', //
@@ -103,13 +105,8 @@ void main() {
     }
   });
 
-  test('other languages keep English until the translation pass', () {
-    for (final tag in _allTags) {
-      if (tag == 'tr' || tag == 'en') continue;
-      for (final k in _old.keys) {
-        expect(arbs[tag]![k], en[k], reason: '$tag/$k');
-      }
-    }
+  test('other languages carry their own translation', () {
+    expectOtherLanguagesTranslated(arbs, _old.keys);
   });
 
   test('wrapper getters return the old TR/EN text', () {

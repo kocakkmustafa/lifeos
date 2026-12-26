@@ -32,7 +32,6 @@ import 'package:lifeos/domain/compute/quick_capture_parser.dart'
         splitCaptureSegments;
 import 'package:lifeos/domain/compute/receipt_parser.dart';
 import 'package:lifeos/domain/routing/message_router.dart';
-import 'package:lifeos/domain/story/story_switch.dart';
 import 'package:lifeos/features/nehir/nehir_b_strings.dart';
 import 'package:lifeos/features/brain/domain/crisis_signal.dart';
 import 'package:lifeos/features/brain/integrations/capture_services.dart';
@@ -100,6 +99,11 @@ import 'package:lifeos/features/today/presentation/widgets/ai_confirmation_sheet
 import 'package:lifeos/features/z_raporu/domain/services/voice_recording_service.dart';
 import 'package:lifeos/features/story/confirm_strip.dart';
 import 'package:lifeos/features/story/confirm_strip_hook.dart';
+import 'package:lifeos/core/services/app_refresh.dart';
+import 'package:lifeos/domain/story/story_pipeline.dart' show StripItemState;
+import 'package:lifeos/features/chat/chat_story_refresh.dart';
+import 'package:lifeos/features/story/story_strip_assembly.dart'
+    show StoryStripSources;
 import 'package:lifeos/features/story/story_surface.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/aurora_glass.dart';
@@ -139,9 +143,15 @@ class _ChatPageState extends ConsumerState<ChatPage> {
   final _ctrl = TextEditingController();
 
   /// L2-054: the one confirm strip of this surface, only with the story slice.
-  late final ConfirmStrip? _strip = kStorySlice
-      ? _ChatPending._newStrip()
+  late final ConfirmStrip? _strip = StoryStripSources.sliceOn
+      ? (_ChatPending._newStrip()..addListener(_onStripChange))
       : null;
+
+  /// Running limits of the stored-currency waits (cancelled on dispose).
+  final _currencyWaits = <Timer>{};
+
+  /// Desk 19 C: the strip items seen saved or undone (`id:state`).
+  final _stripWrote = <String>{};
 
   final _scroll = ScrollController();
   final _msgs = <_Msg>[];
@@ -258,6 +268,9 @@ class _ChatPageState extends ConsumerState<ChatPage> {
 
   @override
   void dispose() {
+    for (final t in _currencyWaits) {
+      t.cancel();
+    }
     chatPageOpenCount.value--;
     BackupLifecycle.changes.removeListener(_ownerChanged);
     final v = _voice;
@@ -410,12 +423,25 @@ class _ChatPageState extends ConsumerState<ChatPage> {
         return;
       }
       final day = ref.read(clockProvider).now();
+      // Only money waits for the stored currency (desk 19), within a short
+      // limit; an entry without money gets its card at once.
+      final money = result.actions.any(
+        (a) => a.type == 'finance_tx' || a.data.containsKey('amount'),
+      );
+      final owner = currentCaptureOwnerRef();
+      final temporary = _flowTemporary;
+      final profile = money ? (await _storyCurrency()).code : null;
+      if (!mounted ||
+          owner != currentCaptureOwnerRef() ||
+          temporary != _flowTemporary) {
+        return;
+      }
       // L2-061: her model satırı kişinin metnine karşı denetlenir; metinde
       // kaynağı olmayan alan (gün dahil) kartta sorulur.
       final source = aiAnswerSourceFor(
         context,
         input,
-        profileCurrency: ref.read(currencyCodeProvider).asData?.value,
+        profileCurrency: profile,
         // The card, its live check and the write check read one clock.
         now: day,
         // The day order of the place, as the chat reads its own days.
@@ -634,7 +660,8 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     } on CaptureCurrencyChanged {
       if (stale()) return _revoke(c);
       await _freeMarks(c, note);
-      final profile = ref.read(currencyCodeProvider).asData?.value;
+      final profile = (await _storyCurrency()).code;
+      if (stale()) return _revoke(c);
       setState(() {
         c.state = _CardState.idle;
         c.result =
@@ -1426,26 +1453,19 @@ class _ChatPageState extends ConsumerState<ChatPage> {
               children: [
                 _header(context, s, aiOff && !_temporary ? pending.length : 0),
                 if (_temporary) _temporaryBanner(context, s, aiOn),
+                // Desk 19 D: the strip shares the room between the header
+                // and the composer (what the keyboard leaves), never more.
                 Expanded(
-                  child: _msgs.isEmpty
-                      ? _guide(context, s)
-                      : ListView.builder(
-                          controller: _scroll,
-                          padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-                          itemCount: _msgs.length + (_busy ? 1 : 0),
-                          itemBuilder: (ctx, i) => i == _msgs.length
-                              ? _bubble(
-                                  ctx,
-                                  _Who.assistant,
-                                  Text(
-                                    s.thinking,
-                                    style: LifeType.caption(ctx),
-                                  ),
-                                )
-                              : _msgView(ctx, _msgs[i], s),
-                        ),
+                  child: LayoutBuilder(
+                    builder: (context, room) => Column(
+                      children: [
+                        Expanded(child: _messages(context, s)),
+                        if (_strip case final strip?)
+                          _stripHost(strip, room.maxHeight),
+                      ],
+                    ),
+                  ),
                 ),
-                if (_strip case final strip?) _stripHost(strip),
                 _composer(context, s, aiOff),
               ],
             ),

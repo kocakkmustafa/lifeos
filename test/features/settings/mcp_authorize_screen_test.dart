@@ -152,7 +152,10 @@ Future<(_Remote, List<Uri>)> _pump(
           opened.add(uri);
           return true;
         }),
-        mcpSnapshotSourceProvider.overrideWithValue(_source),
+        mcpPreviewProvider.overrideWithValue(
+          (scope, days) async =>
+              (summary: await _source(scope, days), withheld: 0),
+        ),
         consentAccountIdProvider.overrideWith((ref) => ref.watch(_account)),
         mcpConnectServiceProvider.overrideWith(
           (ref) => McpConnectService(

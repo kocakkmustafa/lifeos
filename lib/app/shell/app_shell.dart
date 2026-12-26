@@ -15,6 +15,7 @@ import 'package:lifeos/features/settings/guest_memory_question.dart';
 import 'package:lifeos/features/today/widgets/life_main_tabs.dart';
 import 'package:lifeos/features/transfer/presentation/legacy_backup_notice.dart';
 import 'package:lifeos/shared/design/aurora_glass.dart';
+import 'package:lifeos/shared/design/status_bar_style.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
 /// Persistent app shell — Gümüş Erik (LIFE-UI-01).
@@ -75,6 +76,9 @@ class _AppShellState extends ConsumerState<AppShell> {
     final dockExtent = LifeMainTabs.extentOf(context);
 
     final offline = connectivity == ConnectivityState.offline;
+    final offlineColor = LifePalette.of(
+      context,
+    ).warning.withValues(alpha: 0.95);
     final bannerShown =
         ref.watch(pendingWithdrawalNoticeProvider) !=
         PendingWithdrawalNotice.none;
@@ -91,42 +95,54 @@ class _AppShellState extends ConsumerState<AppShell> {
 
     // Üst şeritler (çevrimdışı, YENİ-56 afişi) içeriği iter: üst üste binmez,
     // çentik payını yalnız ilk görünen şerit kullanır, içerik payı bırakır.
+    // L2-026: the base status bar style lies above the navigator
+    // (StatusBarBase in app.dart); a strip's own region wins while it shows.
     return Stack(
       children: [
         Column(
           children: [
+            // L2-026 dönüşü: şerit çentik payını da kendi rengiyle boyar
+            // (pay dışarıda kalınca durum çubuğu siyah kalıyordu).
             if (offline)
-              SafeArea(
-                bottom: false,
+              StatusBarStripRegion(
+                background: offlineColor,
                 child: Material(
-                  color: LifePalette.of(
-                    context,
-                  ).warning.withValues(alpha: 0.95),
-                  child: SizedBox(
-                    width: double.infinity,
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 6,
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(
-                            Icons.cloud_off,
-                            size: 14,
-                            color: LifePalette.of(context).onAccent,
-                          ),
-                          const SizedBox(width: 6),
-                          Text(
-                            AppLocalizations.of(context)!.appShellOfflineBanner,
-                            style: TextStyle(
+                  key: const ValueKey('offline-strip'),
+                  color: offlineColor,
+                  child: SafeArea(
+                    bottom: false,
+                    child: SizedBox(
+                      width: double.infinity,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 6,
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(
+                              Icons.cloud_off,
+                              size: 14,
                               color: LifePalette.of(context).onAccent,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w500,
                             ),
-                          ),
-                        ],
+                            const SizedBox(width: 6),
+                            // Büyük yazıda satıra sığmazsa alt satıra iner.
+                            Flexible(
+                              child: Text(
+                                AppLocalizations.of(
+                                  context,
+                                )!.appShellOfflineBanner,
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  color: LifePalette.of(context).onAccent,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),

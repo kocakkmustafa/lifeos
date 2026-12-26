@@ -1,16 +1,21 @@
 /// L2-152 — binds the health read port of the source strip with the consent
 /// of health data (the same gate as `health_integration_providers.dart`).
-/// Called where the strip is opened, when `kSourceStrip` opens; until then
-/// [HealthReadPorts.current] stays null and the health sources answer
-/// unavailable.
+/// Bound at the start of the app ([startHealthReadPort], L2-154) behind
+/// `kSourceStrip`; while the switch is off [HealthReadPorts.current] stays
+/// null and the health sources answer unavailable.
 library;
 
 import 'dart:io' show Platform;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
 import 'package:lifeos/core/privacy/consent_providers.dart';
 import 'package:lifeos/data/sources/health_read_port.dart';
 import 'package:lifeos/domain/consent/consent.dart';
+import 'package:lifeos/domain/sources/source_switch.dart';
+
+/// What reads a provider: `Ref.read` and `WidgetRef.read` both are one.
+typedef ProviderReader = T Function<T>(ProviderListenable<T> provider);
 
 /// The platform of this device; null = no health source here.
 HealthPlatform? healthPlatformHere({bool? ios, bool? android}) =>
@@ -43,15 +48,33 @@ bool healthConsentOf(
 /// withdrawal stops the next call, and a read for one owner never rides on
 /// the consent of whoever is signed in now.
 HealthReadPort healthReadPortOf(Ref ref, {HealthPlatform? platform}) =>
-    PackageHealthReadPort(
-      platform: platform ?? healthPlatformHere(),
-      consented: (owner) => healthConsentOf(
-        ref.read(consentSnapshotProvider),
-        owner,
-        activeAccount: ref.read(consentAccountIdProvider),
-      ),
-    );
+    healthReadPortFrom(ref.read, platform: platform);
+
+/// [healthReadPortOf] for any provider reader (the start screen's).
+HealthReadPort healthReadPortFrom(
+  ProviderReader read, {
+  HealthPlatform? platform,
+}) => PackageHealthReadPort(
+  platform: platform ?? healthPlatformHere(),
+  consented: (owner) => healthConsentOf(
+    read(consentSnapshotProvider),
+    owner,
+    activeAccount: read(consentAccountIdProvider),
+  ),
+);
 
 void bindHealthReadPort(Ref ref) {
   HealthReadPorts.current = healthReadPortOf(ref);
+}
+
+/// The start's call (L2-154): binds the port only while [on] (the strip's
+/// switch, off in release); off, the port stays unbound and no health
+/// source reads. A refused source answers in the strip; the chat stays open.
+void startHealthReadPort(
+  ProviderReader read, {
+  bool on = kSourceStrip,
+  HealthPlatform? platform,
+}) {
+  if (!on) return;
+  HealthReadPorts.current = healthReadPortFrom(read, platform: platform);
 }

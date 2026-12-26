@@ -711,6 +711,7 @@ class SubscriptionKind implements StoryKind, KindDuplicates, KindDaylessTwins {
       offset: base < 0 ? 0 : base,
       language: part.language,
       profileCurrency: ctx.input.profileCurrency,
+      currencyChosen: ctx.input.currencyChosen,
       frame: _periodFrame,
     );
     final one = money.length == 1 && base >= 0 ? money.single : null;

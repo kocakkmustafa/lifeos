@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:lifeos/app/di/ai_gateway_providers.dart';
 import 'package:lifeos/app/di/smart_question_draft_wiring.dart';
 import 'package:lifeos/application/story/story_kinds.dart';
 import 'package:lifeos/core/services/memory_category_preferences.dart';
@@ -23,6 +24,7 @@ import 'package:lifeos/features/brain/presentation/brain_insights_screen.dart';
 import 'package:lifeos/features/brain/presentation/smart_question_card.dart';
 import 'package:lifeos/features/brain/presentation/insight_text.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/shared/chat_entry/chat_entry_request.dart';
 import 'package:lifeos/shared/design/app_theme.dart';
 
 import '../../support/stable_text_contrast_guideline.dart';
@@ -92,6 +94,7 @@ Widget _app(
   VoidCallback? onAnswer,
   Object? key,
   bool draftOn = false,
+  bool aiOn = false,
 }) {
   SharedPreferences.setMockInitialValues({..._answeredYes, ...prefs});
   return ProviderScope(
@@ -102,6 +105,7 @@ Widget _app(
       smartQuestionAskedLoaderProvider.overrideWithValue(ledger.load),
       smartQuestionAskedRecorderProvider.overrideWithValue(ledger.record),
       ...smartQuestionDraftOverrides(on: draftOn),
+      aiAvailableProvider.overrideWith((_) async => aiOn),
     ],
     child: MaterialApp(
       theme: buildAppTheme(
@@ -367,9 +371,62 @@ void main() {
       expect(_card, findsNothing);
     });
 
+    for (final kind in const ['caffeine', 'steps', 'mood', 'water', 'sleep']) {
+      testWidgets('$kind: asked only when the chat can store it, with AI as '
+          'without, slice off as before', (t) async {
+        final view = _view({kind: _gap()}, {kind: LifeDomain.health});
+        final card = find.byKey(const ValueKey('smart-question-card'));
+        final stored = kind == 'water' || kind == 'sleep';
+        for (final (draftOn, aiOn, shown) in [
+          (true, false, stored),
+          (true, true, stored),
+          (false, false, true),
+        ]) {
+          await t.pumpWidget(
+            _app(
+              view,
+              _Ledger(),
+              draftOn: draftOn,
+              aiOn: aiOn,
+              key: '$draftOn$aiOn',
+            ),
+          );
+          await t.pumpAndSettle();
+          expect(
+            card,
+            shown ? findsOneWidget : findsNothing,
+            reason: 'slice $draftOn, AI $aiOn',
+          );
+        }
+      });
+    }
+
+    testWidgets('without AI a storable metric is asked although another one '
+        'comes first', (t) async {
+      await t.pumpWidget(
+        _app(
+          _view(
+            {'caffeine': _gap(), 'water': _gap()},
+            {'caffeine': LifeDomain.health, 'water': LifeDomain.health},
+          ),
+          _Ledger(),
+          draftOn: true,
+        ),
+      );
+      await t.pumpAndSettle();
+      expect(
+        find.text(_tr.smartQuestionGap(canonicalInsightLabel(_tr, 'water')!)),
+        findsOneWidget,
+      );
+    });
+
+    test('the storable metrics are exactly what the port has a row for', () {
+      expect(storyStorableMetrics, {'water', 'sleep'});
+    });
+
     test('the root binds the draft only with the story slice on', () {
       expect(smartQuestionDraftOverrides(on: false), isEmpty);
-      expect(smartQuestionDraftOverrides(), hasLength(kStorySlice ? 1 : 0));
+      expect(smartQuestionDraftOverrides(), hasLength(kStorySlice ? 2 : 0));
       final c = ProviderContainer(
         overrides: smartQuestionDraftOverrides(on: true),
       );
@@ -465,6 +522,46 @@ void main() {
     await t.tap(find.byKey(const ValueKey('smart-question-answer')));
     await _settle(t);
     expect(find.text('chat-page'), findsOneWidget);
+  });
+
+  testWidgets('L2-086: the answer goes through the one way into the chat', (
+    t,
+  ) async {
+    final seen = <ChatEntryRequest>[];
+    ChatEntryPort.bind((_, request) => seen.add(request));
+    addTearDown(ChatEntryPort.unbind);
+    final ledger = _Ledger();
+    final router = GoRouter(
+      routes: [
+        GoRoute(
+          path: '/',
+          builder: (_, _) => const Scaffold(body: SmartQuestionCard()),
+        ),
+      ],
+    );
+    SharedPreferences.setMockInitialValues({});
+    await t.pumpWidget(
+      ProviderScope(
+        overrides: [
+          brainCrossMetricInsightsProvider.overrideWith(
+            (_) async => shiftWater,
+          ),
+          smartQuestionNowProvider.overrideWithValue(() => _now),
+          smartQuestionAskedLoaderProvider.overrideWithValue(ledger.load),
+          smartQuestionAskedRecorderProvider.overrideWithValue(ledger.record),
+        ],
+        child: MaterialApp.router(
+          routerConfig: router,
+          locale: const Locale('tr'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+        ),
+      ),
+    );
+    await _settle(t);
+    await t.tap(find.byKey(const ValueKey('smart-question-answer')));
+    await _settle(t);
+    expect(seen, [const ChatEntryRequest(origin: ChatEntryOrigin.question)]);
   });
 
   testWidgets('iki ölçümde de soru olsa tek balon', (t) async {

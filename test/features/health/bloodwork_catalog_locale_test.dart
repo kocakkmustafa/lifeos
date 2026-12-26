@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/intl.dart';
 import 'package:lifeos/features/health/screens/bloodwork/bloodwork_catalog.dart';
 import 'package:lifeos/features/health/screens/bloodwork/bloodwork_catalog_copy.dart';
 import 'package:lifeos/features/health/screens/bloodwork/bloodwork_screen.dart';
@@ -110,6 +111,9 @@ void main() {
         tester.view.devicePixelRatio = 1;
         addTearDown(tester.view.resetPhysicalSize);
         addTearDown(tester.view.resetDevicePixelRatio);
+        // The app sets the number language every frame; a bare test sets it.
+        Intl.defaultLocale = locale;
+        addTearDown(() => Intl.defaultLocale = null);
         await tester.pumpWidget(_app(page, locale, brightness));
         await tester.pump();
       }
@@ -123,7 +127,8 @@ void main() {
           find.textContaining(tr ? '1 Tem 2026' : 'Jul 1, 2026'),
           findsOneWidget,
         );
-        expect(find.text('42 %'), findsOneWidget);
+        // A value in percent has the sign of the language (lifePercent).
+        expect(find.text(tr ? '%42' : '42%'), findsOneWidget);
         expect(tester.takeException(), isNull);
       });
 

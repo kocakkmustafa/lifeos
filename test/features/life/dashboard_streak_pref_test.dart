@@ -151,4 +151,19 @@ void main() {
     expect(find.textContaining('streak'), findsOneWidget);
     expect(t.takeException(), isNull);
   });
+
+  // L2-087 (YENİ-71): the card's number is the streak of days with records,
+  // not a habit streak. The habit here has its own streak of 3 and no record
+  // exists, so the card says 0 and names the records, never the habit's 3.
+  testWidgets('the general streak is not shown as a habit streak', (t) async {
+    await _pump(t, enabled: true);
+    final l10n = AppLocalizations.of(
+      t.element(find.byType(LifeDashboardScreen)),
+    )!;
+    final caption = l10n.lifeDashboardGoalsStreak(1, 0);
+    expect(find.text(caption), findsOneWidget);
+    expect(find.text(l10n.lifeDashboardGoalsStreak(1, 3)), findsNothing);
+    expect(caption, contains('logging streak'));
+    expect(t.takeException(), isNull);
+  });
 }

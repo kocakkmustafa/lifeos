@@ -263,7 +263,7 @@ Deno.test("oversize chunked body without Content-Length → 413, no write", asyn
     new Request("https://x.test/", {
       method: "POST",
       body: stream,
-      // deno-lint-ignore no-explicit-any
+      // deno-lint-ignore no-explicit-any -- `duplex` is missing in the RequestInit type
       duplex: "half",
     } as any),
   );

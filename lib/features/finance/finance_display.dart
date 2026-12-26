@@ -34,9 +34,11 @@ String formatFinanceMoney(
   );
 }
 
-/// `13.1` → `%13,1` (tek ondalık, virgül).
-String formatFinancePercent1(double value) =>
-    '%${value.toStringAsFixed(1).replaceAll('.', ',')}';
+/// One decimal, in the percent form of the app language: `13.1` → `%13,1`
+/// (tr), `13.1%` (en), `13,1 %` (de, fr), with the digits and signs of the
+/// language. An unknown language code falls back to the Turkish form.
+String formatFinancePercent1(double value, {String? locale}) =>
+    lifePercent(value, locale: locale, fractionDigits: 1);
 
 /// The keypad keeps its canonical parser; only its visible separator changes.
 String financeDecimalSeparator(String locale) =>

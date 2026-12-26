@@ -3,6 +3,22 @@ part of 'chat_page.dart';
 /// YENİ-18: sohbet sayfasının görünüm parçaları ([ChatPage] durumundan
 /// taşındı; davranış, anahtar ve semantics aynı).
 extension _ChatPageView on _ChatPageState {
+  /// The messages (or the guide while there are none).
+  Widget _messages(BuildContext context, ChatStrings s) => _msgs.isEmpty
+      ? _guide(context, s)
+      : ListView.builder(
+          controller: _scroll,
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+          itemCount: _msgs.length + (_busy ? 1 : 0),
+          itemBuilder: (ctx, i) => i == _msgs.length
+              ? _bubble(
+                  ctx,
+                  _Who.assistant,
+                  Text(s.thinking, style: LifeType.caption(ctx)),
+                )
+              : _msgView(ctx, _msgs[i], s),
+        );
+
   Widget _header(BuildContext context, ChatStrings s, int pending) {
     final p = LifePalette.of(context);
     return Padding(
@@ -350,7 +366,7 @@ extension _ChatPageView on _ChatPageState {
                     x.kind == CandidateKind.income
                 // Metindeki açık para birimi gösterilir (profil sembolü
                 // uydurulmaz); açık işaret yoksa profil sembolü.
-                ? '${_moneySymbol(x, symbol, profile)}${_ChatPageState._num(x.amount!)}'
+                ? '${_moneySymbol(x, symbol, profile)}${s.number(x.amount!)}'
                 : s.amount(x.amount!, x.unit),
           // Fiş kartının günü zaten notta yazar.
           if (x.date == null && c.askDay)
@@ -535,6 +551,9 @@ extension _ChatPageView on _ChatPageState {
                     style: LifeType.body(context).copyWith(fontSize: 17),
                     decoration: InputDecoration(
                       hintText: aiOff ? s.hintAiOff : s.hint,
+                      // Desk 19 D: one line, so a large text with the
+                      // keyboard open leaves the strip its room.
+                      hintMaxLines: 1,
                       hintStyle: LifeType.body(
                         context,
                       ).copyWith(fontSize: 17, color: p.inkSecondary),

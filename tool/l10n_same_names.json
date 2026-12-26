@@ -1,0 +1,62 @@
+{
+ "de": [
+  "countryNameJP",
+  "countryNameMT",
+  "countryNamePT"
+ ],
+ "es": [
+  "countryNameAT",
+  "countryNameBG",
+  "countryNameEE",
+  "countryNameMT",
+  "countryNamePT"
+ ],
+ "es_419": [
+  "countryNameAT",
+  "countryNameBG",
+  "countryNameEE",
+  "countryNameMT",
+  "countryNamePT"
+ ],
+ "fr": [
+  "countryNameFR",
+  "countryNameLU",
+  "countryNamePT"
+ ],
+ "id": [
+  "countryNameAT",
+  "countryNameBG",
+  "countryNameDK",
+  "countryNameEE",
+  "countryNameLV",
+  "countryNameMT",
+  "countryNamePT",
+  "countryNameSI",
+  "countryNameSK"
+ ],
+ "it": [
+  "countryNameAT",
+  "countryNameBG",
+  "countryNameEE",
+  "countryNameMT",
+  "countryNameRO",
+  "countryNameSI"
+ ],
+ "pl": [
+  "countryNameAT",
+  "countryNameEE",
+  "countryNameMT"
+ ],
+ "pt": [
+  "countryNameMT",
+  "countryNamePT"
+ ],
+ "pt_BR": [
+  "countryNameMT",
+  "countryNamePT"
+ ],
+ "tr": [
+  "countryNameMT",
+  "countryNameTR"
+ ]
+}

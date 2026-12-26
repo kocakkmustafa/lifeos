@@ -4,6 +4,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -21,6 +22,7 @@ import 'package:lifeos/features/transfer/presentation/legacy_backup_card.dart';
 import 'package:lifeos/features/transfer/presentation/legacy_backup_notice.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/app_theme.dart';
+import 'package:lifeos/shared/design/status_bar_style.dart';
 
 /// Gerçek tarama ve silme, sahte belge klasöründe.
 class _Folder implements LegacyBackupGateway {
@@ -223,6 +225,7 @@ void main() {
       String at = '/today',
       bool withdrawal = false,
       String language = 'tr',
+      Brightness brightness = Brightness.light,
     }) => ProviderScope(
       overrides: [
         legacyBackupGatewayProvider.overrideWithValue(gateway),
@@ -233,6 +236,11 @@ void main() {
         routerConfig: GoRouter(
           initialLocation: at,
           routes: [
+            // Like the app's chat: a full screen route outside the shell.
+            GoRoute(
+              path: '/chat',
+              builder: (_, _) => const Scaffold(body: Text('SOHBET')),
+            ),
             ShellRoute(
               builder: (_, state, child) =>
                   AppShell(location: state.uri.path, child: child),
@@ -249,7 +257,8 @@ void main() {
             ),
           ],
         ),
-        theme: buildAppTheme(),
+        theme: buildAppTheme(brightness: brightness),
+        builder: (_, child) => StatusBarBase(child: child!),
         locale: Locale(language),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
@@ -471,6 +480,147 @@ void main() {
           expect(find.byKey(ValueKey(button)).hitTestable(), findsOneWidget);
         }
         expect(find.text('BUGUN').hitTestable(), findsOneWidget);
+      });
+    }
+
+    // L2-026 dönüşü: iPhone'da afiş durum çubuğunun üstünde dar bir şerit
+    // olarak çizildi, iki yanı siyah kaldı, saat görünmedi. Afiş ekranın tam
+    // genişliğini kaplar, yazısı durum çubuğunun altında başlar, durum
+    // çubuğu simgeleri afişin renginde okunur.
+    final phones = {
+      // mantıksal boyut, üst pay, alt pay
+      'çentikli iPhone': (const Size(430, 932), 59.0, 34.0),
+      'Android telefon': (const Size(412, 915), 24.0, 0.0),
+    };
+    for (final MapEntry(key: phone, value: (size, top, bottom))
+        in phones.entries) {
+      for (final language in ['en', 'ar']) {
+        for (final scale in [1.0, 2.0]) {
+          testWidgets('$phone, $language, yazı x$scale: tam genişlik, yazı '
+              'durum çubuğunun altında, simgeler okunur', (t) async {
+            t.view
+              ..physicalSize = size * 3
+              ..devicePixelRatio = 3
+              ..padding = FakeViewPadding(top: top * 3, bottom: bottom * 3);
+            t.platformDispatcher.textScaleFactorTestValue = scale;
+            addTearDown(t.view.reset);
+            addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+            await t.pumpWidget(app(gateway: _Fake(), language: language));
+            await t.pumpAndSettle();
+            expect(t.takeException(), isNull);
+
+            final rect = t.getRect(find.byKey(banner));
+            expect(rect.left, 0);
+            expect(rect.top, 0);
+            expect(rect.width, size.width);
+
+            final label = find.descendant(
+              of: find.byKey(banner),
+              matching: find.byType(Text),
+            );
+            expect(t.getRect(label.first).top, greaterThanOrEqualTo(top));
+            for (final key in ['legacy-banner-review', 'legacy-banner-keep']) {
+              expect(find.byKey(ValueKey(key)).hitTestable(), findsOneWidget);
+            }
+            // The start padding (16) is on the side where the text begins.
+            if (language == 'ar') {
+              expect(t.getRect(label.first).right, size.width - 16);
+            } else {
+              expect(t.getRect(label.first).left, 16);
+            }
+
+            final region = t.widget<AnnotatedRegion<SystemUiOverlayStyle>>(
+              find
+                  .ancestor(
+                    of: find.byKey(banner),
+                    matching: find.byType(
+                      AnnotatedRegion<SystemUiOverlayStyle>,
+                    ),
+                  )
+                  .first, // en yakın: afişin kendi bölgesi
+            );
+            final material = t.widget<Material>(find.byKey(banner));
+            final dark =
+                ThemeData.estimateBrightnessForColor(material.color!) ==
+                Brightness.dark;
+            // Koyu afişte açık simge (Android) ve koyu çubuk (iOS) beklenir.
+            expect(
+              region.value.statusBarIconBrightness,
+              dark ? Brightness.light : Brightness.dark,
+            );
+            expect(
+              region.value.statusBarBrightness,
+              dark ? Brightness.dark : Brightness.light,
+            );
+            // Sayfanın içeriği afişin altında kalır.
+            expect(
+              t.getRect(find.text('BUGUN')).top,
+              greaterThanOrEqualTo(rect.bottom),
+            );
+          });
+        }
+      }
+    }
+    // L2-026 dönüşü, ikinci tur: platforma giden biçim. Afiş varken simgeler
+    // afişin renginde; afiş gidince (burada "Göz at" ile) kabuk zemininin
+    // biçimi döner, eski biçim kalmaz. Gezinme çubuğuna dokunulmaz.
+    for (final brightness in Brightness.values) {
+      testWidgets('durum çubuğu biçimi afişle gelir, afişle gider '
+          '($brightness)', (t) async {
+        await t.pumpWidget(app(gateway: _Fake(), brightness: brightness));
+        await t.pumpAndSettle();
+        Brightness iconsOn(Color c) =>
+            ThemeData.estimateBrightnessForColor(c) == Brightness.dark
+            ? Brightness.light
+            : Brightness.dark;
+        final bannerColor = t.widget<Material>(find.byKey(banner)).color!;
+        final page = Theme.of(
+          t.element(find.text('BUGUN')),
+        ).scaffoldBackgroundColor;
+        // Aynı biçim olsaydı test bir şey ölçmezdi.
+        expect(iconsOn(bannerColor), isNot(iconsOn(page)));
+        await t.pump();
+        expect(
+          SystemChrome.latestStyle?.statusBarIconBrightness,
+          iconsOn(bannerColor),
+        );
+        expect(SystemChrome.latestStyle?.systemNavigationBarColor, isNull);
+        await t.tap(find.byKey(const ValueKey('legacy-banner-review')));
+        await t.pumpAndSettle();
+        expect(find.byKey(banner), findsNothing);
+        await t.pump();
+        expect(
+          SystemChrome.latestStyle?.statusBarIconBrightness,
+          iconsOn(page),
+        );
+      });
+
+      testWidgets('a full screen route over the banner gets the page style '
+          '($brightness)', (t) async {
+        await t.pumpWidget(app(gateway: _Fake(), brightness: brightness));
+        await t.pumpAndSettle();
+        Brightness iconsOn(Color c) =>
+            ThemeData.estimateBrightnessForColor(c) == Brightness.dark
+            ? Brightness.light
+            : Brightness.dark;
+        final bannerColor = t.widget<Material>(find.byKey(banner)).color!;
+        final page = Theme.of(
+          t.element(find.text('BUGUN')),
+        ).scaffoldBackgroundColor;
+        expect(iconsOn(bannerColor), isNot(iconsOn(page)));
+        await t.pump();
+        expect(
+          SystemChrome.latestStyle?.statusBarIconBrightness,
+          iconsOn(bannerColor),
+        );
+        GoRouter.of(t.element(find.text('BUGUN'))).push('/chat');
+        await t.pumpAndSettle();
+        expect(find.text('SOHBET'), findsOneWidget);
+        await t.pump();
+        expect(
+          SystemChrome.latestStyle?.statusBarIconBrightness,
+          iconsOn(page),
+        );
       });
     }
   });

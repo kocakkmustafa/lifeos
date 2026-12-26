@@ -18,6 +18,7 @@ import 'package:lifeos/features/today/presentation/screens/mood_tracker_screen.d
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/app_theme.dart';
 import 'package:lifeos/shared/design/atoms.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 // Actual route/theme/controller/session/SQLite. Only real repository IO is
 // gated/failed; no provider answers or error handlers are replaced. The large
@@ -321,6 +322,8 @@ Future<void> _withWidget(
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  // The reset screen also saves the time of the reset (L2-100).
+  setUp(() => SharedPreferences.setMockInitialValues({}));
 
   testWidgets(
     'untouched anxiety remains absent on an actual notes-only save',

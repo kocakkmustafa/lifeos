@@ -12,6 +12,7 @@ import 'package:lifeos/application/story/kinds/task_kind.dart';
 import 'package:lifeos/application/story/story_kinds.dart';
 import 'package:lifeos/core/services/owner_refs.dart';
 import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/core/services/story_writes.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/life_kit.dart';
 import 'package:lifeos/shared/design/tokens.dart';
@@ -63,11 +64,14 @@ class _StoryTasksCardState extends State<StoryTasksCard>
     WidgetsBinding.instance.addObserver(this);
     _tasks = _read();
     _tick = Timer.periodic(_every, (_) => _refresh());
+    // A task saved or undone in the chat's strip shows at once.
+    storyWrites.addListener(_refresh);
   }
 
   @override
   void dispose() {
     _tick?.cancel();
+    storyWrites.removeListener(_refresh);
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }

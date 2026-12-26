@@ -18,7 +18,6 @@ library;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import 'package:lifeos/app/di/account_scope_provider.dart';
 import 'package:lifeos/core/services/memory_category_preferences.dart';
@@ -30,6 +29,7 @@ import 'package:lifeos/features/brain/presentation/brain_insights_screen.dart'
     show brainCrossMetricInsightsProvider, brainMetricLabel;
 import 'package:lifeos/features/brain/presentation/insight_text.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/shared/chat_entry/chat_entry_request.dart';
 import 'package:lifeos/shared/design/life_kit.dart';
 
 /// Sorunun "şimdi"si; testler sabit saat verir.
@@ -54,6 +54,12 @@ final smartQuestionAskedRecorderProvider =
 final smartQuestionDraftSinkProvider = Provider<void Function(String line)?>(
   (_) => null,
 );
+
+/// L2-100: the metrics whose answer the chat can store right now; null = no
+/// limit (the card is the earlier one). A question about any other metric
+/// would close with nothing stored, so it is not asked. Bound by the
+/// composition root while the story slice is on (`lib/app/di`).
+final smartQuestionStorableProvider = Provider<Set<String>?>((_) => null);
 
 /// [current] chat draft with the answer's [line] added on its own line, once:
 /// the person's half-written text stays, and a line already there is not
@@ -81,10 +87,16 @@ final smartQuestionProvider = FutureProvider.autoDispose<SmartQuestion?>((
   } catch (_) {
     return null;
   }
+  final storable = ref.watch(smartQuestionStorableProvider);
   final view = await ref.watch(brainCrossMetricInsightsProvider.future);
   final asked = await ref.watch(smartQuestionAskedLoaderProvider)(scope);
   return computeScreenSmartQuestion(
-    byKindDay: view.byKindDay,
+    byKindDay: storable == null
+        ? view.byKindDay
+        : {
+            for (final e in view.byKindDay.entries)
+              if (storable.contains(e.key)) e.key: e.value,
+          },
     kindAreas: view.kindAreas,
     routineKinds: view.routineKinds,
     hasLabel: (k) =>
@@ -177,7 +189,13 @@ class _SmartQuestionCardState extends ConsumerState<SmartQuestionCard> {
                         ?.call(l.smartQuestionDraft(metric));
                   }
                   _markAsked(scope, q);
-                  (widget.onAnswer ?? () => context.push('/chat'))();
+                  (widget.onAnswer ??
+                      () => ChatEntryPort.open(
+                        context,
+                        const ChatEntryRequest(
+                          origin: ChatEntryOrigin.question,
+                        ),
+                      ))();
                 },
               ),
               LifeChip(

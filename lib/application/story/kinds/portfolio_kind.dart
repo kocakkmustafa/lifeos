@@ -828,6 +828,7 @@ class PortfolioKind implements StoryKind, KindDuplicates, KindDaylessTwins {
         offset: mFrom,
         language: part.language,
         profileCurrency: ctx.input.profileCurrency,
+        currencyChosen: ctx.input.currencyChosen,
       ))
         if (qty == null ||
             m.span.end <= base + qty.$2 ||

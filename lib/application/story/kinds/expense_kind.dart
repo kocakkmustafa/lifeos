@@ -404,10 +404,20 @@ class ExpenseKind implements StoryKind, KindDuplicates, KindPrepare {
     final needsMark = captureNeedsCurrencyContext(
       CapturedEntry(type: CaptureType.expense, raw: c.raw),
     );
-    final currency = explicit ?? (needsMark ? null : input.profileCurrency);
+    // A bare "\$" while the person chose no currency: the amount stays as
+    // told, its currency is asked ('' = told amount, currency asked; the
+    // check blocks it and the fix sheet asks only the currency).
+    final signAsked =
+        !input.currencyChosen &&
+        explicit != null &&
+        captureBareDollarSign(c.raw);
+    final currency = signAsked
+        ? currencyAsked
+        : explicit ?? (needsMark ? null : input.profileCurrency);
     // An amount the reader is not sure of (a separator read two ways, a
     // condition, another person) is asked, never kept.
-    final value = captureAmountSure(c, languageCode: part.language)
+    final value =
+        captureAmountSure(c, languageCode: part.language, now: ctx.now)
         ? c.amount
         : null;
     final minor = value == null || currency == null

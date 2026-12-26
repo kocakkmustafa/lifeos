@@ -2,6 +2,7 @@
 // çubuk, hareket, bileşen kiti.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/intl.dart';
 
 import 'package:lifeos/shared/design/app_theme.dart';
 import 'package:lifeos/shared/design/aurora_glass.dart';
@@ -273,6 +274,16 @@ void main() {
         const Color(0xFFC98A62),
       ]);
       expect(find.bySemanticsLabel(RegExp('')), findsWidgets);
+      // The spoken value follows the app language (lifePercent): Turkish
+      // puts the sign first, English after the number.
+      expect(t.getSemantics(find.byType(LifeBar)).value, '%50');
+      Intl.defaultLocale = 'en';
+      addTearDown(() => Intl.defaultLocale = null);
+      await t.pumpWidget(
+        _app(
+          const SizedBox(width: 200, child: LifeBar(value: .5, key: Key('en'))),
+        ),
+      );
       expect(t.getSemantics(find.byType(LifeBar)).value, '50%');
       h.dispose();
     });

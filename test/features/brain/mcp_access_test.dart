@@ -26,7 +26,12 @@ Map<String, Object?> _snapshot(Set<McpCategory> categories) => buildMcpSnapshot(
     'reading': LifeDomain.education,
     'cycle_phase': LifeDomain.health,
   },
-  labels: const {'sleep': 'Uyku'},
+  labels: const {
+    'sleep': 'Uyku',
+    'expense': 'Harcama',
+    'reading': 'Okuma',
+    'cycle_phase': 'Döngü fazı',
+  },
   insights: const [
     CrossMetricInsight(
       metricA: 'sleep',

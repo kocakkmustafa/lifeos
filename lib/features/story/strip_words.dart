@@ -29,6 +29,7 @@ import 'package:lifeos/application/story/kinds/subscription_kind.dart';
 import 'package:lifeos/application/story/kinds/task_kind.dart';
 import 'package:lifeos/application/story/kinds/tracker_kind.dart';
 import 'package:lifeos/application/story/kinds/vitals_kind.dart';
+import 'package:lifeos/application/story/kinds/person_kind.dart';
 import 'package:lifeos/application/story/kinds/workout_kind.dart';
 import 'package:lifeos/domain/sources/source_types.dart' show SourceRecordRef;
 import 'package:lifeos/domain/story/story_duplicates.dart';
@@ -89,6 +90,7 @@ class StripWords {
     LifePlanProgressKind.kindId => l.stripKindLifePlanProgress,
     HabitCheckKind.kindId => l.stripKindHabitCheck,
     JournalEntryKind.kindId => l.stripKindJournal,
+    PersonKind.kindId => l.stripKindPerson,
     _ => null,
   };
 
@@ -105,6 +107,8 @@ class StripWords {
         (portfolioKind, 'amount') => l.stripFieldAmountTold,
         (LifePlanProgressKind.kindId, 'plan') => l.stripFieldPlan,
         (RoutineKind.kindId, 'frequency') => l.stripFieldCadence,
+        (PersonKind.kindId, 'name') => l.stripFieldPersonName,
+        (PersonKind.kindId, 'card') => l.stripFieldPersonCard,
         _ => null,
       } ??
       switch (key) {
@@ -167,7 +171,8 @@ class StripWords {
     if (spec is EntitySpec) {
       final v = spec.valueOf(option);
       if (v is EntityRef) return entityName(v, spec.candidates);
-      if (v is NoEntity) return l.stripEntityNone;
+      // L2-083: the person kind's "none of them" is a new person.
+      if (v is NoEntity) return _none(kindId);
     }
     if (spec is ChoiceSpec) {
       final own = spec.names[option];
@@ -236,6 +241,10 @@ class StripWords {
           _ => null,
         };
   }
+
+  /// The word of "none" of an entity field: "a new person" for a person.
+  String _none(String kindId) =>
+      kindId == PersonKind.kindId ? l.stripPersonNew : l.stripEntityNone;
 
   /// The person's own name of [e]; when another of [among] has the same
   /// name, the word of its kind follows, so the two read apart.
@@ -338,7 +347,7 @@ class StripWords {
       case EntityRef e:
         return spec is EntitySpec ? entityName(e, spec.candidates) : e.label;
       case NoEntity _:
-        return l.stripEntityNone;
+        return _none(kindId);
       case Money m:
         return formatMoney(m, locale);
       case Quantity q:

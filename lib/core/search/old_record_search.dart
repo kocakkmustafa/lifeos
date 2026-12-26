@@ -11,6 +11,7 @@
 /// already filled into the record table is found there and not twice.
 library;
 
+import 'package:lifeos/core/search/old_row_words.dart';
 import 'package:lifeos/core/search/search_index.dart';
 import 'package:lifeos/data/database/app_database.dart';
 
@@ -58,7 +59,9 @@ class WithOldRecords implements SearchRecordSource {
 
   @override
   Future<List<RecordRow>> recordsOf(String owner) async {
-    final records = await _records.recordsOf(owner);
+    final records = [
+      for (final r in await _records.recordsOf(owner)) searchedRecord(r),
+    ];
     final old = _old();
     if (old == null) return records;
     final List<RecordRow> rows;
@@ -84,6 +87,33 @@ class WithOldRecords implements SearchRecordSource {
       return '$stamp|${await old.stampOf(owner)}';
     } on Object {
       return '$stamp|none';
+    }
+  }
+}
+
+/// The old sources of [parts] read as one: their rows one after the other,
+/// their stamps side by side. A part that fails to read is left out of that
+/// search (its stamp says so, so the next search tries it again); the other
+/// parts are still found.
+class OldSourcesTogether implements SearchRecordSource {
+  OldSourcesTogether(this.parts);
+  final List<SearchRecordSource> parts;
+
+  @override
+  Future<List<RecordRow>> recordsOf(String owner) async => [
+    for (final p in parts) ...await _orNone(() => p.recordsOf(owner), const []),
+  ];
+
+  @override
+  Future<String> stampOf(String owner) async => [
+    for (final p in parts) await _orNone(() => p.stampOf(owner), 'none'),
+  ].join('#');
+
+  static Future<T> _orNone<T>(Future<T> Function() read, T none) async {
+    try {
+      return await read();
+    } on Object {
+      return none;
     }
   }
 }

@@ -916,6 +916,10 @@ final class _VersionOneServer implements SyncPairingServer {
   final FakePairingServer _inner;
 
   @override
+  Future<List<PairingSessionRow>> openRequests(String userId) =>
+      _inner.openRequests(userId);
+
+  @override
   Future<PairingSessionRow> create({
     required String userId,
     required String requesterDeviceId,

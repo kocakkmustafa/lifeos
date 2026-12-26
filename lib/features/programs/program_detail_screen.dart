@@ -10,6 +10,7 @@ import 'package:lifeos/shared/design/life_kit.dart';
 import 'package:lifeos/shared/design/life_strings.dart';
 import 'package:lifeos/shared/design/life_strings_program.dart';
 import 'package:lifeos/shared/design/tokens.dart';
+import 'package:lifeos/shared/design/life_format.dart';
 
 /// Bundle loaded per program-detail visit. Includes the program
 /// definition, every day, and the user's active enrollment if any.
@@ -137,7 +138,7 @@ class ProgramDetailScreen extends ConsumerWidget {
               LifeHeroCard(
                 label: heroLabel,
                 value: isEnrolled
-                    ? '%${programPercent(done, total)}'
+                    ? lifePercent(programPercent(done, total))
                     : s.programDuration(total),
                 caption: isEnrolled
                     ? '${p.name} · ${s.programDayOf(currentDay ?? 0, total)}'

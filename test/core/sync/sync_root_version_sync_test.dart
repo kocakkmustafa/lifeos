@@ -237,7 +237,8 @@ void main() {
         }
         if (request.method != 'GET') return reply(request, []);
         if (table == kEncryptedSyncTable) {
-          if ((q['id'] ?? '').startsWith('eq.')) return reply(request, null);
+          if ((q['id'] ?? '').startsWith('eq.'))
+            return reply(request, const <Object>[]);
           final after = q['change_seq'];
           if (after != null) {
             final from = int.parse(after.substring('gt.'.length));

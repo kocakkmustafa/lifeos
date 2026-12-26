@@ -172,6 +172,10 @@ void main() {
     expect(one('value', '7', 'h'), '7 ${l.unitHourShort}');
     expect(one('durationMinutes', '30'), l.unitMinutesShort('30'));
     expect(one('waterMl', '1500'), '1,500 ml');
+    // L2-093: the progress of a long-term goal and the total of a
+    // portfolio day are numbers too.
+    expect(one('progressPercent', '42'), '42 %');
+    expect(one('totalValue', '15250.5'), '15,250.5');
     expect(searchPartsText(l, 'en', const []), '');
     // A free-typed old frequency is the person's own text.
     expect(

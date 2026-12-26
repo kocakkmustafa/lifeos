@@ -1,9 +1,11 @@
 /// L2-065 — binds the reading of a picked photo's text.
 ///
-/// Switch on: the phone's own reader (iPhone reads on the device, Android
-/// says it is not available). Switch off: the reader that reads nothing, and
-/// the journal entry screen offers no entry.
+/// Switch on: the phone's own reader (iPhone and Android both read on the
+/// device; Android has a switch of its own on top). Switch off: the reader
+/// that reads nothing, and the journal entry screen offers no entry.
 library;
+
+import 'dart:ffi' show Abi;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -17,12 +19,14 @@ import 'package:lifeos/features/today/domain/quick_capture_providers.dart'
     show currentCaptureOwnerRef;
 
 /// The reader for a switch state and a platform (the provider passes the
-/// release switch and the running platform).
+/// release switches and the running platform).
 ImageTextReader imageTextReaderFor({
   required bool on,
+  bool android = kImageTextReadingAndroid,
   TargetPlatform? platform,
+  Abi? abi,
 }) => on
-    ? PlatformImageTextReader(platform: platform)
+    ? PlatformImageTextReader(android: android, platform: platform, abi: abi)
     : const NoImageTextReader();
 
 final imageTextReaderProvider = Provider<ImageTextReader>(
@@ -30,8 +34,8 @@ final imageTextReaderProvider = Provider<ImageTextReader>(
 );
 
 /// True when the journal entry screen shows the entry (switch on). The
-/// entry stays on Android too: the screen then says that this phone does
-/// not read text, before any photo is asked for.
+/// entry stays on a phone that cannot read too: the screen then says so,
+/// before any photo is asked for.
 final imageTextEntryProvider = Provider<bool>(
   (ref) => ref.watch(imageTextReaderProvider) is! NoImageTextReader,
 );

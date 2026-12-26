@@ -419,6 +419,15 @@ class StreakService {
     return StreakDayType.missed;
   }
 
+  /// L2-088: the days with a record per module, from the same readers as
+  /// [computeOverallStreak] (health, education, finance, journal).
+  static Map<String, Set<String>> recordDayKeysByModule({
+    int maxDaysBack = 365,
+  }) => {
+    for (final module in ['health', 'education', 'finance', 'journal'])
+      module: _getModuleDateKeys(module, maxDaysBack).toSet(),
+  };
+
   static List<String> _getModuleDateKeys(String module, int days) {
     try {
       switch (module) {

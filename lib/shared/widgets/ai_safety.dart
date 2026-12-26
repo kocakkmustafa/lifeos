@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import 'package:lifeos/core/localization/country_names.dart';
 import 'package:lifeos/core/safety/crisis_lines.dart';
 import 'package:lifeos/core/safety/mentor_limits_switch.dart';
 import 'package:lifeos/core/safety/crisis_signal.dart';
@@ -36,7 +37,11 @@ Future<void> showCrisisSupport(BuildContext context) async {
       builder: (ctx) => _OfficialCrisisCard(
         l10n: l10n,
         help: help,
-        country: help == null ? null : country!.trim().toUpperCase(),
+        // The country's name in the app's language; every country with
+        // help has one (test/core/localization/country_names_test.dart).
+        country: help == null
+            ? null
+            : countryName(l10n, country) ?? country!.trim().toUpperCase(),
       ),
     );
   }
@@ -75,8 +80,9 @@ class _OfficialCrisisCard extends StatelessWidget {
   final AppLocalizations l10n;
   final CountryHelp? help;
 
-  /// The country the numbers are for, where the phone seems to be; said on
-  /// the card, since the person may be somewhere else.
+  /// The name of the country the numbers are for, where the phone seems to
+  /// be, in the app's language; said on the card, since the person may be
+  /// somewhere else.
   final String? country;
 
   @override

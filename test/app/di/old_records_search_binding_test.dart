@@ -22,7 +22,12 @@ import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/repositories/legacy_copy_sources.dart';
 import 'package:lifeos/data/repositories/legacy_handover.dart';
 import 'package:lifeos/domain/migration/legacy_record_convert.dart';
+import 'package:lifeos/data/sources/old_archive_search_source.dart';
+import 'package:lifeos/data/sources/old_boxes_search_source.dart';
 import 'package:lifeos/data/sources/old_entries_search_source.dart';
+import 'package:lifeos/data/sources/old_tables_search_source.dart';
+import 'package:lifeos/data/sources/personal_words_search_source.dart';
+import 'package:lifeos/features/brain/data/brain_search_source.dart';
 import 'package:lifeos/features/today/data/models/daily_entry.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -113,7 +118,19 @@ void main() {
   });
 
   test('the real start binds the reader of the old entries', () {
-    expect(OldRecordSearch.of(h.db), isA<OldEntriesSearchSource>());
+    expect(
+      (OldRecordSearch.of(h.db)! as OldSourcesTogether).parts.map(
+        (p) => p.runtimeType,
+      ),
+      [
+        OldEntriesSearchSource,
+        OldTablesSearchSource,
+        BrainSearchSource,
+        PersonalWordsSearchSource,
+        OldBoxesSearchSource,
+        OldArchiveSearchSource,
+      ],
+    );
   });
 
   test('a saved money movement of this owner is found, opened with its '

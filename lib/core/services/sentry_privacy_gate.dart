@@ -154,6 +154,7 @@ SentryStackTrace? _codeOnly(SentryStackTrace? trace) {
     // Needed to read the stack of a build with shortened names.
     // ignore: invalid_use_of_internal_member
     baseAddr: trace.baseAddr,
+    // Needed for the same reason as the line above.
     // ignore: invalid_use_of_internal_member
     buildId: trace.buildId,
     frames: [
