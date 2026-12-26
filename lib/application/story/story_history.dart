@@ -32,6 +32,7 @@ class JournalFact {
     required this.ts,
     required this.undone,
     this.ownerRef,
+    this.recordId,
   });
   final WriteOp op;
 
@@ -43,6 +44,10 @@ class JournalFact {
 
   /// The owner the journal row names; null when the lookup does not say.
   final String? ownerRef;
+
+  /// The record the write changed, as its store names it; null when the
+  /// lookup does not say.
+  final String? recordId;
 }
 
 /// Reads the journal row of [journalId]; null = no row (the write never
@@ -70,6 +75,25 @@ abstract interface class StoryRecordReader {
   Set<WriteOp> get ops;
 }
 
+/// A reader of a kind whose store gives its record an id of its own: the
+/// record of an entry is the one its journal row names
+/// ([JournalFact.recordId]), so a story that changed a saved record (a task
+/// it closed) belongs to the history of that record. [current] and the
+/// kind's writer get that id ([KindWriteContext.recordId] and
+/// [KindWriteContext.replaces]).
+abstract class StoryRowReader implements StoryRecordReader {
+  const StoryRowReader();
+
+  /// The fields of [now] (what [current] gave) a correction may change; the
+  /// form shows exactly these, whatever their form (a day and a choice too).
+  Set<String> editable(Proposal now);
+
+  /// The corrected proposal before the kind's check: what the kind's own
+  /// prepare step reads from the store for the changed words.
+  Future<Proposal> ready(String ownerRef, String recordId, Proposal p) async =>
+      p;
+}
+
 /// Readers by kind id, bound at start next to the kinds' ports.
 abstract final class StoryRecordReaders {
   static Map<String, StoryRecordReader> current = const {};
@@ -89,6 +113,8 @@ class HistoryRecord {
     required this.at,
     this.proposal,
     this.ops = const {},
+    this.editable,
+    this.made = true,
   });
 
   final String ownerRef;
@@ -110,15 +136,27 @@ class HistoryRecord {
   /// The changes the kind offers ([StoryRecordReader.ops]).
   final Set<WriteOp> ops;
 
+  /// The fields a correction may change ([StoryRowReader.editable]); null =
+  /// every one the kind's check accepts.
+  final Set<String>? editable;
+
+  /// The first write that stands made the record. False: the story only
+  /// changed a record saved elsewhere; its change can be undone, but the
+  /// record is never deleted from here.
+  final bool made;
+
   String get kindId => origin.kindId;
 
   /// A correction or a deletion is offered.
   bool get canChange =>
       state != HistoryState.deleted && proposal != null && ops.isNotEmpty;
 
-  bool get canCorrect => canChange && ops.contains(WriteOp.update);
+  bool get canCorrect =>
+      canChange &&
+      ops.contains(WriteOp.update) &&
+      (editable == null || editable!.isNotEmpty);
 
-  bool get canDelete => canChange && ops.contains(WriteOp.delete);
+  bool get canDelete => canChange && made && ops.contains(WriteOp.delete);
 }
 
 /// Answer of a correction, a deletion or an undo from the history.
@@ -203,13 +241,13 @@ class StoryHistory {
     final entries = await index.entriesOf(ownerRef);
     final byRecord = <String, List<(String, StoryOriginRef, JournalFact)>>{};
     for (final e in entries.entries) {
-      final recordId = e.value.recordId;
-      if (recordId == null) continue;
+      if (e.value.recordId == null) continue;
       final fact = await journal(e.key);
       // No row: the write never stood. Undone: taken back. Another owner's
       // row is never shown here.
       if (fact == null || fact.undone) continue;
       if (fact.ownerRef != null && fact.ownerRef != ownerRef) continue;
+      final recordId = _recordOf(e.value, fact)!;
       (byRecord[recordId] ??= []).add((e.key, e.value, fact));
     }
     final out = <HistoryRecord>[];
@@ -243,12 +281,23 @@ class StoryHistory {
           ops: kinds.byId(first.$2.kindId) == null
               ? const {}
               : reader?.ops ?? const {},
+          editable: reader is StoryRowReader && now != null
+              ? reader.editable(now)
+              : null,
+          made: reader is! StoryRowReader || first.$3.op == WriteOp.create,
         ),
       );
     }
     out.sort((a, b) => b.at.compareTo(a.at));
     return out;
   }
+
+  /// The record of an entry: the one its journal row names for a
+  /// [StoryRowReader] kind, else the one the entry names.
+  String? _recordOf(StoryOriginRef entry, JournalFact fact) =>
+      _readers()[entry.kindId] is StoryRowReader
+      ? fact.recordId ?? entry.recordId
+      : entry.recordId;
 
   /// Fields named in [words] (the chat's way of correcting): the values the
   /// record's kind reads from them with their source in the words. Empty
@@ -335,12 +384,17 @@ class StoryHistory {
     // change made since the list was read stays.
     final base = await _current(record);
     if (base == null) return const HistoryResult(HistoryStatus.notOffered);
+    final reader = _readers()[record.kindId];
+    final row = reader is StoryRowReader ? reader : null;
     var p = base;
     var changed = false;
     for (final e in fields.entries) {
       final f = p.field(e.key);
       if (f == null) return const HistoryResult(HistoryStatus.notOffered);
       if (f.value == e.value) continue;
+      if (row != null && !row.editable(base).contains(e.key)) {
+        return const HistoryResult(HistoryStatus.notOffered);
+      }
       p = p.withField(e.key, e.value);
       changed = true;
     }
@@ -353,6 +407,16 @@ class StoryHistory {
         fact.undone ? HistoryStatus.undone : HistoryStatus.duplicate,
         journalId: jid,
       );
+    }
+    if (row != null) {
+      try {
+        p = await row.ready(record.ownerRef, record.recordId, p);
+      } on Object {
+        return const HistoryResult(HistoryStatus.failed);
+      }
+      if (_activeOwner() != record.ownerRef) {
+        return const HistoryResult(HistoryStatus.foreignOwner);
+      }
     }
     final ctx = storyContextOf(_inputOf(record, now), now);
     final problems = kind.validate(p, ctx);
@@ -447,6 +511,7 @@ class StoryHistory {
           gate: gate,
           op: op,
           replaces: record.recordId,
+          correction: true,
         ),
       );
     } on Object {
@@ -500,10 +565,10 @@ class StoryHistory {
     final entries = await index.entriesOf(owner);
     final writes = <(String, StoryOriginRef, JournalFact)>[];
     for (final e in entries.entries) {
-      if (e.value.recordId != recordId) continue;
       final fact = await journal(e.key);
       if (fact == null || fact.undone) continue;
       if (fact.ownerRef != null && fact.ownerRef != owner) continue;
+      if (_recordOf(e.value, fact) != recordId) continue;
       writes.add((e.key, e.value, fact));
     }
     if (writes.isEmpty) return null;

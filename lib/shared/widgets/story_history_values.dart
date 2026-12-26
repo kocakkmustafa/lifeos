@@ -28,6 +28,15 @@ typedef StoryOptionWords =
 typedef StoryQuantityWords =
     String Function(AppLocalizations l, String locale, Quantity q);
 
+/// The name of field [field] of [kindId].
+typedef StoryFieldWords =
+    String Function(
+      AppLocalizations l,
+      String locale,
+      String kindId,
+      String field,
+    );
+
 /// The strip's own words of options and units, bound at start
 /// (`correction_learning_binding.dart`), so this shared layer reads them
 /// without depending on the strip. Unbound = the history card's plain
@@ -35,6 +44,7 @@ typedef StoryQuantityWords =
 abstract final class StoryValueWordPorts {
   static StoryOptionWords? option;
   static StoryQuantityWords? quantity;
+  static StoryFieldWords? field;
 }
 
 /// The shown words of [f]; null when it is not shown on the card's line
@@ -163,6 +173,55 @@ String _quantity(Quantity q, AppLocalizations s, String locale) {
       if (hh == 0) return s.stripUnitMinutes(m);
       return '${s.stripUnitHours(h)} ${s.stripUnitMinutes(m)}';
     default:
-      return s.storyHistoryValueOther;
+      final words = StoryValueWordPorts.quantity?.call(s, locale, q);
+      if (words == null || words.trim().isEmpty) {
+        return s.storyHistoryValueOther;
+      }
+      // The strip's words round to three decimals: every digit is put back.
+      return words.replaceFirst(
+        NumberFormat.decimalPattern(locale).format(v),
+        n,
+      );
+  }
+}
+
+/// [v] as a number the form can be typed over: no grouping, the decimal sign
+/// of the language.
+String formNumber(double v, String locale) {
+  final t = v == v.roundToDouble() && v.abs() < 1e15
+      ? v.toStringAsFixed(0)
+      : v.toString();
+  return t.replaceAll('.', _signs(locale).$1);
+}
+
+/// The number [raw] says in [locale]; null when it is none. One separator
+/// before exactly three digits is read as the language reads it ("1.500" is
+/// 1500 in Turkish and 1.5 in English).
+double? readFormNumber(String raw, String locale) {
+  var t = raw.trim().replaceAll(RegExp(r'[\s  ]'), '');
+  final (decimal, group) = _signs(locale);
+  final grouped = RegExp(r'^[1-9]\d{0,2}([.,])\d{3}(\1\d{3})*$').firstMatch(t);
+  if (grouped != null) {
+    final sign = grouped.group(1)!;
+    final once = sign.allMatches(t).length == 1;
+    if (!once || (sign == group && sign != decimal)) {
+      t = t.replaceAll(sign, '');
+    }
+  } else if (t.contains('.') && t.contains(',')) {
+    // Both signs: the last one is the decimal sign.
+    final last = t.lastIndexOf('.') > t.lastIndexOf(',') ? '.' : ',';
+    t = t.replaceAll(last == '.' ? ',' : '.', '');
+  }
+  t = t.replaceAll(',', '.');
+  final n = RegExp(r'^\d+(\.\d+)?$').hasMatch(t) ? double.tryParse(t) : null;
+  return n != null && n.isFinite ? n : null;
+}
+
+(String, String) _signs(String locale) {
+  try {
+    final s = NumberFormat.decimalPattern(locale).symbols;
+    return (s.DECIMAL_SEP, s.GROUP_SEP);
+  } on Object {
+    return ('.', ',');
   }
 }

@@ -39,6 +39,7 @@ class DriftStoryJournalLookup {
       ts: row.ts,
       undone: undo != null,
       ownerRef: row.ownerRef.isEmpty ? null : row.ownerRef,
+      recordId: row.recordId,
     );
   }
 }

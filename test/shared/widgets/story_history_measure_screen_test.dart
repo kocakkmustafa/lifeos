@@ -13,6 +13,7 @@ import 'package:lifeos/domain/story/story_types.dart';
 import 'package:lifeos/domain/write_gate/write_types.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/widgets/story_history_screen.dart';
+import 'package:lifeos/shared/widgets/story_history_values.dart';
 import 'package:lifeos/shared/widgets/story_origin_line.dart';
 
 import '../../app/di/story_binding_harness.dart';
@@ -128,5 +129,75 @@ void main() {
     final all = shown(t);
     noObjectText(all);
     expect(all, contains('6,125 sa'));
+  });
+
+  for (final c in [
+    (
+      lang: 'tr',
+      text: 'dün 2 litre su içtim',
+      typed: '1.500',
+      want: '1.500 ml su',
+    ),
+    (
+      lang: 'en',
+      text: 'dün 2 litre su içtim',
+      typed: '1,500',
+      want: '1,500 ml water',
+    ),
+    (
+      lang: 'tr',
+      text: 'dün gece 7 saat uyudum',
+      typed: '6,5',
+      want: '6 sa 30 dk',
+    ),
+  ]) {
+    testWidgets('${c.lang}: the form takes a number: ${c.typed}', (t) async {
+      await t.runAsync(() => save(c.text));
+      await open(t, c.lang);
+      final id = (await t.runAsync(() => history().list(a)))!.single.recordId;
+      await t.tap(find.byKey(Key('story_history_correct_$id')));
+      await t.pumpAndSettle();
+      final field = find.byKey(const Key('story_history_field_value'));
+      expect(field, findsOneWidget);
+      // Words are no number: the form stays open and nothing is written.
+      await t.enterText(field, 'x');
+      await t.tap(find.byKey(const Key('story_history_save')));
+      await t.pumpAndSettle();
+      expect(field, findsOneWidget);
+      await t.enterText(field, c.typed);
+      await t.tap(find.byKey(const Key('story_history_save')));
+      for (var i = 0; i < 10; i++) {
+        await t.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 50)),
+        );
+        await t.pump();
+      }
+      expect(shown(t), contains(c.want));
+    });
+  }
+
+  test('a typed number is read as the language writes it', () {
+    for (final (raw, locale, want) in <(String, String, double?)>[
+      ('1.500', 'tr', 1500),
+      ('1.500', 'en', 1.5),
+      ('1,500', 'en', 1500),
+      ('1,500', 'tr', 1.5),
+      ('1.234,5', 'tr', 1234.5),
+      ('1,234.5', 'en', 1234.5),
+      ('1.000.000', 'en', 1000000),
+      ('0.125', 'tr', 0.125),
+      ('12,5', 'en', 12.5),
+      ('12.5', 'tr', 12.5),
+      ('٢٥٠', 'ar', 250),
+      ('', 'tr', null),
+      ('-3', 'tr', null),
+      ('1e3', 'en', null),
+      ('5 su', 'tr', null),
+    ]) {
+      expect(readFormNumber(raw, locale), want, reason: '$raw in $locale');
+    }
+    expect(readFormNumber(formNumber(2.125, 'tr'), 'tr'), 2.125);
+    expect(readFormNumber(formNumber(2.125, 'en'), 'en'), 2.125);
+    expect(readFormNumber(formNumber(2000, 'tr'), 'tr'), 2000);
   });
 }
