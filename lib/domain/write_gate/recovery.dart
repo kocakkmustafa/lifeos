@@ -62,7 +62,10 @@ class Recovery {
       // yeniden okunur. `failed` yazımı da taze satırla, kilit içinde yapılır
       // (eski satır silinmiş ters bilgiyi geri yazamaz).
       await writeGateLock.synchronized(
-        {'journal:${listed.journalId}', recordEraseLockKey(listed.recordId)},
+        {
+          'journal:${listed.journalId}',
+          ...journalEraseLockKeys(listed.recordId),
+        },
         () async {
           JournalEntry? j;
           try {

@@ -6176,11 +6176,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settingsSyncQuotaSnack =>
-      'Le stockage cloud est plein, la synchronisation est donc suspendue. Tes données sont en sécurité sur cet appareil. Réessaie plus tard.';
+      'Le stockage cloud est plein. Les nouveaux enregistrements et les modifications plus longues restent uniquement sur cet appareil. Pour libérer de la place, supprime définitivement des catégories dans le Centre d’archives. Les modifications de tes autres appareils continuent d\'arriver.';
 
   @override
   String get settingsSyncQuotaRowSub =>
-      'Stockage cloud plein : synchronisation suspendue';
+      'Stockage cloud plein : les nouveaux enregistrements restent sur cet appareil';
 
   @override
   String get settingsSyncPausedSub =>
@@ -6189,6 +6189,73 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get settingsSyncPausedSnack =>
       'La synchronisation est en pause de notre côté pour un moment. Vos données sont en sécurité sur cet appareil et rien n\'a été perdu. Elle reprendra d\'elle-même plus tard.';
+
+  @override
+  String get syncReviewTitle => 'Modifié sur deux appareils';
+
+  @override
+  String syncReviewRowSub(int count) {
+    return 'À regarder : $count';
+  }
+
+  @override
+  String get syncReviewIntro =>
+      'Deux de tes appareils ont modifié la même entrée, ou cet appareil n’a pas pu lire sa propre version. La version qui compte est en premier. L’autre reste ici et disparaît 30 jours après que tu l’as vue.';
+
+  @override
+  String get syncReviewClock =>
+      'Les horloges des appareils décident laquelle est la plus récente. Si l’une est fausse, la mauvaise version peut compter.';
+
+  @override
+  String get syncReviewSeenBefore => 'Déjà vues';
+
+  @override
+  String get syncReviewMore =>
+      'Les deux versions diffèrent aussi par un élément non affiché ici, par exemple l’icône, la couleur ou le rythme.';
+
+  @override
+  String get syncReviewEmpty => 'Rien à regarder.';
+
+  @override
+  String get syncReviewCounts => 'Cette version compte';
+
+  @override
+  String get syncReviewOther => 'Cette version ne compte pas';
+
+  @override
+  String get syncReviewThisDevice => 'Cet appareil';
+
+  @override
+  String get syncReviewOtherDevice => 'Autre appareil';
+
+  @override
+  String get syncReviewDeleted => 'Supprimé';
+
+  @override
+  String get syncReviewSeen => 'J’ai vu';
+
+  @override
+  String syncReviewDropped(int count) {
+    return 'Anciennes versions disparues parce que la liste était pleine : $count';
+  }
+
+  @override
+  String syncRefusedUpdateApp(int count) {
+    return 'Enregistrés avec une version plus récente de LifeOS : $count. Mets l’app à jour pour les voir.';
+  }
+
+  @override
+  String syncRefusedTryAgain(int count) {
+    return 'Illisibles : $count. Ils restent sur le serveur ; nous réessaierons.';
+  }
+
+  @override
+  String get syncRefusedNotYours =>
+      'Des entrées d’un autre compte n’ont pas été affichées.';
+
+  @override
+  String get syncUpdateAppSnack =>
+      'Synchronisation terminée. Certaines entrées demandent une version plus récente de LifeOS : mets l’app à jour.';
 
   @override
   String get settingsRowExportTitle => 'Exporter';
@@ -16223,6 +16290,22 @@ class AppLocalizationsFr extends AppLocalizations {
       'Confirmer à nouveau l\'autorisation d\'accès externe';
 
   @override
+  String get consentUsageTitle => 'Comptage du premier mois';
+
+  @override
+  String get consentUsageBody =>
+      'Nous aide à voir si LifeOS est utile le premier mois. Seules quatre marques vont sur notre serveur : ta première entrée enregistrée, et si tu rouvres l\'app le lendemain, entre les jours 7 et 13 et entre les jours 30 et 36, chacune avec la semaine de ton début et le jour où elle nous parvient. Elles sont liées à ton compte et conservées 90 jours au plus. Tu n\'es compté que si tu l\'autorises au plus tard le jour de ta première entrée ; d\'ici là, ce téléphone note ce jour pour lui seul. Aucun contenu, aucun montant, aucune donnée de santé. Si tu le désactives, ce qui a été envoyé est supprimé la prochaine fois que l\'app joint notre serveur alors que ta session est ouverte, et ce compte n\'est plus compté. L\'app fonctionne de la même façon dans les deux cas.';
+
+  @override
+  String get consentUsageGrant => 'Autoriser le comptage';
+
+  @override
+  String get consentUsageWithdraw => 'Arrêter le comptage';
+
+  @override
+  String get consentUsageReconsent => 'Confirmer à nouveau le comptage';
+
+  @override
   String get consentNotNow => 'Pas maintenant';
 
   @override
@@ -20416,5 +20499,13 @@ class AppLocalizationsFr extends AppLocalizations {
       'Quelques questions courtes dans Aujourd’hui, le matin et le soir. Passer est toujours possible.';
 
   @override
-  String get startShowRiver => 'Afficher la rivière du jour';
+  String get settingsNoticesTitle => 'Notifications de LifeOS';
+
+  @override
+  String get settingsNoticesSub =>
+      'Les rappels que tu règles arrivent à leur heure. De lui-même, LifeOS écrit au plus trois fois par semaine et pas la nuit. Désactivé : rien n’arrive.';
+
+  @override
+  String get settingsNoticesBlocked =>
+      'Ton téléphone n’autorise pas les notifications de LifeOS. Tu peux changer cela dans les réglages du téléphone.';
 }

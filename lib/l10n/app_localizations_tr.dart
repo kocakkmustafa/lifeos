@@ -6084,10 +6084,11 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get settingsSyncQuotaSnack =>
-      'Bulut alanı doldu, bu yüzden senkron durduruldu. Verilerin bu cihazda güvende. Daha sonra tekrar dene.';
+      'Bulut alanı doldu. Yeni kayıtlar ve uzayan değişiklikler yalnızca bu cihazda kalıyor. Yer açmak için Arşiv Merkezi içinde kategorileri kalıcı olarak sil. Diğer cihazlarındaki değişiklikler gelmeye devam ediyor.';
 
   @override
-  String get settingsSyncQuotaRowSub => 'Bulut alanı dolu — senkron durduruldu';
+  String get settingsSyncQuotaRowSub =>
+      'Bulut alanı dolu: yeni kayıtlar bu cihazda kalıyor';
 
   @override
   String get settingsSyncPausedSub =>
@@ -6096,6 +6097,73 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get settingsSyncPausedSnack =>
       'Senkron bizim tarafta bir süreliğine duraklatıldı. Verilerin bu cihazda güvende, hiçbir şey kaybolmadı. Daha sonra kendiliğinden sürecek.';
+
+  @override
+  String get syncReviewTitle => 'İki cihazda değişenler';
+
+  @override
+  String syncReviewRowSub(int count) {
+    return 'Bakılacak: $count';
+  }
+
+  @override
+  String get syncReviewIntro =>
+      'İki cihazın aynı kaydı değiştirdi ya da bu cihaz kendi sürümünü okuyamadı. Geçerli sürüm üsttedir. Öbürü burada durur ve gördükten 30 gün sonra silinir.';
+
+  @override
+  String get syncReviewClock =>
+      'Hangisinin sonra olduğunu cihazların saati belirler. Saatlerden biri yanlışsa yanlış sürüm geçerli olabilir.';
+
+  @override
+  String get syncReviewSeenBefore => 'Görülenler';
+
+  @override
+  String get syncReviewMore =>
+      'İki sürüm burada gösterilmeyen bir şeyde de ayrılıyor; örneğin simge, renk ya da sıklık.';
+
+  @override
+  String get syncReviewEmpty => 'Bakılacak bir şey yok.';
+
+  @override
+  String get syncReviewCounts => 'Bu sürüm geçerli';
+
+  @override
+  String get syncReviewOther => 'Bu sürüm geçerli değil';
+
+  @override
+  String get syncReviewThisDevice => 'Bu cihaz';
+
+  @override
+  String get syncReviewOtherDevice => 'Öbür cihaz';
+
+  @override
+  String get syncReviewDeleted => 'Silindi';
+
+  @override
+  String get syncReviewSeen => 'Gördüm';
+
+  @override
+  String syncReviewDropped(int count) {
+    return 'Liste dolduğu için kalmayan eski sürümler: $count';
+  }
+
+  @override
+  String syncRefusedUpdateApp(int count) {
+    return 'LifeOS\'un daha yeni bir sürümüyle kaydedilen: $count. Görmek için uygulamayı güncelle.';
+  }
+
+  @override
+  String syncRefusedTryAgain(int count) {
+    return 'Okunamayan: $count. Sunucuda duruyorlar; yeniden deneyeceğiz.';
+  }
+
+  @override
+  String get syncRefusedNotYours =>
+      'Başka bir hesaba ait kayıtlar gösterilmedi.';
+
+  @override
+  String get syncUpdateAppSnack =>
+      'Eşitleme tamam. Bazı kayıtlar için LifeOS\'un daha yeni sürümü gerekiyor: uygulamayı güncelle.';
 
   @override
   String get settingsRowExportTitle => 'Dışa aktar';
@@ -15957,6 +16025,22 @@ class AppLocalizationsTr extends AppLocalizations {
   String get consentExternalReconsent => 'Dış erişim iznini yeniden onayla';
 
   @override
+  String get consentUsageTitle => 'İlk ayın sayımı';
+
+  @override
+  String get consentUsageBody =>
+      'LifeOS\'un ilk ayda işe yarayıp yaramadığını görmemize yardım eder. Sunucumuza yalnız dört işaret gider: ilk kaydettiğin giriş ve uygulamayı ertesi gün, 7-13. günlerde ve 30-36. günlerde yeniden açıp açmadığın, her biri başladığın hafta ve bize ulaştığı günle. İşaretler hesabına bağlıdır ve en çok 90 gün saklanır. Yalnız ilk girişinin gününe kadar izin verirsen sayılırsın; o zamana dek bu telefon o günü yalnız kendinde not eder. İçerik, tutar ya da sağlık verisi gitmez. Kapatırsan gönderilenler, oturumun açıkken uygulama sunucumuza bir sonraki ulaştığında silinir ve bu hesap yeniden sayılmaz. Uygulama iki durumda da aynı çalışır.';
+
+  @override
+  String get consentUsageGrant => 'Sayıma izin ver';
+
+  @override
+  String get consentUsageWithdraw => 'Sayımı durdur';
+
+  @override
+  String get consentUsageReconsent => 'Sayımı yeniden onayla';
+
+  @override
   String get consentNotNow => 'Şimdi değil';
 
   @override
@@ -20101,5 +20185,13 @@ class AppLocalizationsTr extends AppLocalizations {
       'Sabah ve akşam Bugün\'de birkaç kısa soru. Geçmek her zaman serbest.';
 
   @override
-  String get startShowRiver => 'Gün Nehri\'ni göster';
+  String get settingsNoticesTitle => 'Bildirimler';
+
+  @override
+  String get settingsNoticesSub =>
+      'Kurduğun hatırlatmalar saatinde gelir. LifeOS kendiliğinden haftada en çok üç kez yazar, gece yazmaz. Kapalıyken hiçbir şey gelmez.';
+
+  @override
+  String get settingsNoticesBlocked =>
+      'Telefonun LifeOS bildirimlerine izin vermiyor. Bunu telefon ayarlarından değiştirebilirsin.';
 }

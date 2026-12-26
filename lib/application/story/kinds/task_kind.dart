@@ -25,6 +25,8 @@ library;
 export 'package:lifeos/application/story/kinds/task_reading.dart';
 
 import 'package:lifeos/application/story/kinds/task_reading.dart';
+import 'package:lifeos/application/story/kinds/saved_row_change.dart';
+import 'package:lifeos/application/story/story_history.dart' show savedField;
 import 'package:lifeos/application/story/story_kind_support.dart';
 import 'package:lifeos/domain/capture/capture_candidate.dart'
     show CandidateKind;
@@ -62,7 +64,27 @@ class TaskProposal extends Proposal {
     this.raw = '',
     this.dayPhrase,
     this.storyText = '',
+    this.savedDay,
   });
+
+  /// A saved task as the history corrects it: its fields and the week its
+  /// day stands in.
+  factory TaskProposal.saved({
+    required String title,
+    required TaskState state,
+    required String day,
+    required DateTime now,
+    String? week,
+  }) => TaskProposal(
+    partIndex: 0,
+    span: const SourceSpan(0, 0),
+    title: savedField('title', TaskKind._titleSpec, title),
+    state: savedField('state', TaskKind._stateSpec, state.option),
+    day: savedField('day', const DaySpec(), day),
+    writtenAt: now,
+    week: week,
+    savedDay: day,
+  );
 
   @override
   String get kindId => TaskKind.kindId;
@@ -100,6 +122,10 @@ class TaskProposal extends Proposal {
   final String raw;
   final String? dayPhrase;
   final String storyText;
+
+  /// The day the saved task holds: an overdue task keeps it while another
+  /// field is corrected.
+  final String? savedDay;
 
   String? get titleValue => title.value as String?;
 
@@ -163,6 +189,7 @@ class TaskProposal extends Proposal {
       ),
       'state' => _copy(
         state: fix(state, TaskState.ofOption(value) != null),
+        day: _dayFor(TaskState.ofOption(value)),
         clearCloses: true,
       ),
       // A day set by hand is that day only: the week the words said goes.
@@ -175,6 +202,20 @@ class TaskProposal extends Proposal {
             : _copy(clearCloses: true, closeTakenAway: true),
       _ => throw ArgumentError.value(key, 'key'),
     };
+  }
+
+  /// A saved task closed before its due day is done today; one opened again
+  /// after it is due today. Null: the day stays.
+  SourcedField? _dayFor(TaskState? next) {
+    final saved = savedDay;
+    if (saved == null || next == null || next == taskState) return null;
+    final today = storyDay(writtenAt);
+    final fits = next == TaskState.done
+        ? saved.compareTo(today) <= 0
+        : saved.compareTo(today) >= 0;
+    return fits || dayValue != saved
+        ? null
+        : savedField('day', day.spec, today);
   }
 
   /// The same proposal closing [taskId] (null: closing nothing).
@@ -205,6 +246,7 @@ class TaskProposal extends Proposal {
     raw: raw,
     dayPhrase: dayPhrase,
     storyText: storyText,
+    savedDay: savedDay,
   );
 
   @override
@@ -268,6 +310,30 @@ abstract interface class TaskStoryPort {
   Future<List<TaskRecord>> openTasks(String ownerRef);
 }
 
+/// A saved task as the history reads it.
+typedef SavedTask = ({String title, bool done, String day, String? week});
+
+/// What a task store offers the history beside its port. A port without it
+/// takes no correction and no deletion.
+abstract interface class TaskStoryEditor {
+  /// The standing task [taskId] of [ownerRef]; null when there is none or
+  /// the owner is not the active one.
+  Future<SavedTask?> saved(String ownerRef, String taskId);
+
+  /// The task [c.recordId] with these values; what they do not name stays.
+  /// Rejected 'exists' when another standing task is the same one.
+  Future<WriteResult> amend(
+    KindWriteContext c, {
+    required String title,
+    required TaskState state,
+    required String day,
+    String? week,
+  });
+
+  /// Marks the task [c.recordId] deleted.
+  Future<WriteResult> remove(KindWriteContext c);
+}
+
 /// The port the app binds when the kind is turned on (release step).
 abstract final class TaskStoryPorts {
   static TaskStoryPort? current;
@@ -284,6 +350,14 @@ class TaskWriter implements KindWriter {
     if (p is! TaskProposal) {
       return const KindWriteResult(StoryWriteStatus.rejected, error: 'kind');
     }
+    final Object asked = port;
+    final editor = asked is TaskStoryEditor ? asked : null;
+    if (c.op == WriteOp.delete || c.correction) {
+      if (editor == null || !namesStandingRow(c)) {
+        return const KindWriteResult(StoryWriteStatus.rejected, error: 'op');
+      }
+      if (c.op == WriteOp.delete) return _answer(await editor.remove(c), c);
+    }
     final title = p.titleValue?.trim(), state = p.taskState;
     final day = p.dayValue;
     if (title == null ||
@@ -294,6 +368,18 @@ class TaskWriter implements KindWriter {
         parseStoryDay(day) == null ||
         p.closeOnlyAlone) {
       return const KindWriteResult(StoryWriteStatus.rejected, error: 'asked');
+    }
+    if (c.correction) {
+      return _answer(
+        await editor!.amend(
+          c,
+          title: title,
+          state: state,
+          day: day,
+          week: state == TaskState.open ? p.week : null,
+        ),
+        c,
+      );
     }
     final r = await port.write(
       c,
@@ -320,6 +406,9 @@ class TaskWriter implements KindWriter {
     }
     return out;
   }
+
+  static KindWriteResult _answer(WriteResult r, KindWriteContext c) =>
+      savedRowResult(r, c, foreignOwner: kTaskForeignOwner);
 
   /// A task has no derived rows.
   @override
@@ -599,7 +688,10 @@ class TaskKind implements StoryKind, KindDuplicates, KindPrepare {
         const FieldProblem('day', 'notADay'),
       if (day != null && state == TaskState.done && day.isAfter(today))
         const FieldProblem('day', 'future'),
-      if (day != null && state == TaskState.open && day.isBefore(today))
+      if (day != null &&
+          state == TaskState.open &&
+          day.isBefore(today) &&
+          t.dayValue != t.savedDay)
         const FieldProblem('day', 'past'),
       if (day != null && t.week != null && taskWeekOf(day) != t.week)
         const FieldProblem('day', 'week'),

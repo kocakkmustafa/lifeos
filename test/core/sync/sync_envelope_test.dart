@@ -1,6 +1,13 @@
+import 'dart:convert';
+
 import 'package:cryptography/cryptography.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/core/crypto/sync_envelope.dart';
+
+/// HMAC(HMAC(00..1f, 'lifeos/sync/content-hash/v1'), 'entry|entry-1|{"a":1}'),
+/// computed outside this app.
+const _known =
+    '8b9818d1fabcedf6256cbafadfc616e66b98f9399f7b8bd7c1903e4d08e2108b';
 
 void main() {
   final algorithm = AesGcm.with256bits();
@@ -283,7 +290,7 @@ void main() {
     });
   });
 
-  group('SyncEnvelope.hashPayload (backfill checksum contract)', () {
+  group('SyncEnvelope.hashPayload (versions compared on the phone)', () {
     test('is deterministic regardless of map insertion order', () {
       final a = {'b': 2, 'a': 1};
       final b = {'a': 1, 'b': 2};
@@ -296,20 +303,72 @@ void main() {
         isNot(equals(SyncEnvelope.hashPayload({'a': 2}))),
       );
     });
+  });
 
-    test(
-      'matches the hash of the payload actually sealed inside the envelope',
-      () async {
-        final key = await newKey();
-        final context = ctx();
-        final envelope = await SyncEnvelope.encrypt(
-          payload: payload,
-          key: key,
-          context: context,
-        );
-        expect(envelope.contentHash, equals(SyncEnvelope.hashPayload(payload)));
-      },
-    );
+  group('content_hash of a row', () {
+    Future<String> sent(
+      SecretKey key, {
+      Map<String, dynamic> content = payload,
+      SyncRecordContext? context,
+    }) async => (await SyncEnvelope.encrypt(
+      payload: content,
+      key: key,
+      context: context ?? ctx(),
+    )).contentHash;
+
+    test('two accounts give different values for the same content, and none '
+        'is a hash of the content alone', () async {
+      final a = await newKey(), b = await newKey();
+      final values = {await sent(a), await sent(b)};
+      expect(values, hasLength(2));
+      expect(values, isNot(contains(SyncEnvelope.hashPayload(payload))));
+    });
+
+    test('two devices of an account give the same value, whatever the time, '
+        'the author or the order of the fields', () async {
+      final key = await newKey();
+      final copy = SecretKey(await key.extractBytes());
+      final other = Map.fromEntries(payload.entries.toList().reversed);
+      expect(
+        await sent(key),
+        await sent(
+          copy,
+          content: other,
+          context: ctx(updatedAt: DateTime.utc(2027)),
+        ),
+      );
+    });
+
+    test('the same content of another record, another kind or a changed one '
+        'gives another value', () async {
+      final key = await newKey();
+      final values = [
+        await sent(key),
+        await sent(key, context: ctx(id: 'entry-2')),
+        await sent(key, context: ctx(recordType: 'tracker')),
+        await sent(key, content: {...payload, 'note': 'su'}),
+      ];
+      expect(values.toSet(), hasLength(values.length));
+    });
+
+    test('is this value for a known key: another app has to give it too', () {
+      final key = SecretKey(List.generate(32, (i) => i));
+      expect(sent(key, content: const {'a': 1}), completion(_known));
+    });
+
+    test('is not the encryption key at work: the key of the value is derived '
+        'with a label of its own', () async {
+      final bytes = List.generate(32, (i) => i);
+      final direct = Hmac.sha256().calculateMac(
+        utf8.encode('entry|entry-1|{"a":1}'),
+        secretKey: SecretKey(bytes),
+      );
+      final hex = [
+        for (final b in (await direct).bytes)
+          b.toRadixString(16).padLeft(2, '0'),
+      ].join();
+      expect(await sent(SecretKey(bytes), content: const {'a': 1}), isNot(hex));
+    });
   });
 }
 

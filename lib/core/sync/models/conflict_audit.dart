@@ -29,6 +29,7 @@ class FieldDiff {
 class ConflictAudit {
   ConflictAudit({
     String? id,
+    this.entityType = 'entry',
     required this.entityId,
     required this.detectedAtIso,
     required this.localUpdatedAtIso,
@@ -38,11 +39,13 @@ class ConflictAudit {
     required this.chosenSide,
     required this.localSnapshot,
     required this.remoteSnapshot,
-    required this.mergedSnapshot,
     required this.needsReview,
   }) : id = id ?? const Uuid().v4();
 
   final String id;
+
+  /// `entry`, `tracker` or `plan`.
+  final String entityType;
   final String entityId;
   final String detectedAtIso;
   final String? localUpdatedAtIso;
@@ -50,15 +53,17 @@ class ConflictAudit {
   final String strategyUsed;
   final List<FieldDiff> fieldDiffs;
   final String chosenSide;
+
+  /// Both versions whole, with the fields this app does not know. The one of
+  /// [chosenSide] is the version that counts.
   final Map<String, dynamic> localSnapshot;
   final Map<String, dynamic> remoteSnapshot;
-  final Map<String, dynamic> mergedSnapshot;
   final bool needsReview;
 
   Map<String, dynamic> toMap() {
     return {
       'id': id,
-      'entityType': 'entry',
+      'entityType': entityType,
       'entityId': entityId,
       'detectedAt': detectedAtIso,
       'localUpdatedAt': localUpdatedAtIso,
@@ -68,7 +73,6 @@ class ConflictAudit {
       'chosenSide': chosenSide,
       'localSnapshot': localSnapshot,
       'remoteSnapshot': remoteSnapshot,
-      'mergedSnapshot': mergedSnapshot,
       'needsReview': needsReview,
     };
   }

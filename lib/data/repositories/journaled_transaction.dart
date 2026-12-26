@@ -13,6 +13,7 @@ import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart';
 
 import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/domain/write_gate/confirmed_entry_hook.dart';
 import 'package:lifeos/domain/write_gate/inverse_cipher.dart';
 import 'package:lifeos/domain/write_gate/journal_entry.dart';
 import 'package:lifeos/domain/write_gate/journaled_write.dart';
@@ -82,7 +83,14 @@ class DriftJournaledWriter implements JournaledWriter {
   )..where((t) => t.journalId.equals(journalId))).getSingleOrNull();
 
   @override
-  Future<WriteResult> run(TxWrite w, Future<void> Function() apply) {
+  Future<WriteResult> run(TxWrite w, Future<void> Function() apply) async {
+    final result = await _run(w, apply);
+    // After the transaction and its locks (L2-220a).
+    ConfirmedEntryHook.afterDatabaseWrite(w, result);
+    return result;
+  }
+
+  Future<WriteResult> _run(TxWrite w, Future<void> Function() apply) {
     final id = txJournalId(w.idempotencyKey);
     WriteResult rejected(String why) =>
         WriteResult(status: WriteStatus.rejected, journalId: id, error: why);

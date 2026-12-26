@@ -22,7 +22,7 @@ export 'package:lifeos/data/repositories/write/life_plan_story_writes.dart'
         lifePlanIdOf,
         lifePlanProgressIdOf;
 
-class GateLifePlanStoryPort implements LifePlanStoryPort {
+class GateLifePlanStoryPort implements LifePlanStoryPort, LifePlanRowStory {
   GateLifePlanStoryPort(
     AppDatabase db, {
     String Function()? scope,
@@ -61,7 +61,12 @@ class GateLifePlanStoryPort implements LifePlanStoryPort {
     if (owner == null) return const [];
     return [
       for (final g in await _writes.activePlans(owner))
-        KnownLifePlan(id: g.id, type: g.linkedModule ?? '', title: g.title),
+        KnownLifePlan(
+          id: g.id,
+          type: g.linkedModule ?? '',
+          title: g.title,
+          horizon: g.horizon,
+        ),
     ];
   }
 
@@ -76,16 +81,13 @@ class GateLifePlanStoryPort implements LifePlanStoryPort {
     if (owner == null) return _rejected(kLifePlanForeignOwner);
     if (c.op != WriteOp.create) return _rejected('asked');
     final now = _clock();
-    final years = int.tryParse(horizon.replaceAll('Y', ''));
     return _writes.writePlan(
       _write(c, owner),
       type: type,
       title: title.trim(),
       keyOf: lifePlanNameKey,
       horizon: horizon,
-      targetDate: years == null
-          ? ''
-          : storyDay(DateTime(now.year + years, now.month, now.day)),
+      targetDate: _targetDay(horizon, now),
       now: now.toUtc(),
     );
   }
@@ -117,6 +119,79 @@ class GateLifePlanStoryPort implements LifePlanStoryPort {
       day: day,
       now: _clock().toUtc(),
     );
+  }
+
+  /// The day [horizon] after [from]; empty without a horizon.
+  static String _targetDay(String horizon, DateTime from) {
+    final years = int.tryParse(horizon.replaceAll('Y', ''));
+    return years == null
+        ? ''
+        : storyDay(DateTime(from.year + years, from.month, from.day));
+  }
+
+  @override
+  Future<KnownLifePlanStep?> progressStep(String ownerRef, String id) async {
+    final owner = _ownerOf(ownerRef);
+    if (owner == null) return null;
+    final hit = await _writes.standingStep(owner, id);
+    if (hit == null) return null;
+    return KnownLifePlanStep(
+      id: id,
+      plan: hit.plan.title,
+      percent: hit.step.progressPercent,
+      day: hit.step.date,
+    );
+  }
+
+  @override
+  Future<WriteResult> amendPlan(
+    KindWriteContext c, {
+    required String type,
+    required String title,
+    required String horizon,
+  }) async {
+    final owner = _ownerOf(c.ownerRef);
+    if (owner == null) return _rejected(kLifePlanForeignOwner);
+    return _writes.amendPlan(
+      _write(c, owner),
+      type: type,
+      title: title.trim(),
+      keyOf: lifePlanNameKey,
+      horizon: horizon,
+      // The time told counts from the day the plan was made.
+      targetDateFrom: (made) => _targetDay(horizon, made.toLocal()),
+      now: _clock().toUtc(),
+    );
+  }
+
+  @override
+  Future<WriteResult> removePlan(KindWriteContext c) async {
+    final owner = _ownerOf(c.ownerRef);
+    if (owner == null) return _rejected(kLifePlanForeignOwner);
+    return _writes.removePlan(_write(c, owner), now: _clock().toUtc());
+  }
+
+  @override
+  Future<WriteResult> amendProgress(
+    KindWriteContext c, {
+    required double percent,
+    required String day,
+  }) async {
+    final owner = _ownerOf(c.ownerRef);
+    if (owner == null) return _rejected(kLifePlanForeignOwner);
+    return _writes.amendProgress(
+      _write(c, owner),
+      percent: percent,
+      day: day,
+      now: _clock().toUtc(),
+    );
+  }
+
+  @override
+  Future<WriteResult> removeProgress(KindWriteContext c) async {
+    final owner = _ownerOf(c.ownerRef);
+    if (owner == null) return _rejected(kLifePlanForeignOwner);
+    return _writes.removeProgress(_write(c, owner), now: _clock().toUtc());
   }
 
   @override

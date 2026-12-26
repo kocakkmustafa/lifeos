@@ -6095,11 +6095,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settingsSyncQuotaSnack =>
-      'مساحة التخزين السحابي ممتلئة، لذلك تم إيقاف المزامنة مؤقتًا. بياناتك آمنة على هذا الجهاز. حاول مرة أخرى لاحقًا.';
+      'مساحة التخزين السحابي ممتلئة. تبقى السجلات الجديدة والتغييرات الأطول على هذا الجهاز فقط. لتوفير مساحة، احذف الفئات نهائيًا من مركز الأرشيف. وتستمر التغييرات من أجهزتك الأخرى في الوصول.';
 
   @override
   String get settingsSyncQuotaRowSub =>
-      'التخزين السحابي ممتلئ — المزامنة متوقفة';
+      'التخزين السحابي ممتلئ: السجلات الجديدة تبقى على هذا الجهاز';
 
   @override
   String get settingsSyncPausedSub =>
@@ -6108,6 +6108,72 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get settingsSyncPausedSnack =>
       'المزامنة متوقفة مؤقتًا من جهتنا لبعض الوقت. بياناتك آمنة على هذا الجهاز ولم يُفقد شيء. ستستأنف تلقائيًا لاحقًا.';
+
+  @override
+  String get syncReviewTitle => 'تغيّر على جهازين';
+
+  @override
+  String syncReviewRowSub(int count) {
+    return 'للاطلاع: $count';
+  }
+
+  @override
+  String get syncReviewIntro =>
+      'غيّر جهازان من أجهزتك السجل نفسه، أو تعذّر على هذا الجهاز قراءة نسخته. النسخة المعتمدة تظهر أولاً. وتبقى الأخرى هنا ثم تُزال بعد 30 يومًا من اطّلاعك عليها.';
+
+  @override
+  String get syncReviewClock =>
+      'ساعات الأجهزة هي التي تحدد الأحدث. إذا كانت إحداها خاطئة فقد تُعتمد النسخة الخطأ.';
+
+  @override
+  String get syncReviewSeenBefore => 'سبق الاطلاع عليها';
+
+  @override
+  String get syncReviewMore =>
+      'تختلف النسختان أيضًا في شيء لا يظهر هنا، مثل الأيقونة أو اللون أو التكرار.';
+
+  @override
+  String get syncReviewEmpty => 'لا يوجد ما تطّلع عليه.';
+
+  @override
+  String get syncReviewCounts => 'هذه النسخة معتمدة';
+
+  @override
+  String get syncReviewOther => 'هذه النسخة غير معتمدة';
+
+  @override
+  String get syncReviewThisDevice => 'هذا الجهاز';
+
+  @override
+  String get syncReviewOtherDevice => 'جهاز آخر';
+
+  @override
+  String get syncReviewDeleted => 'محذوف';
+
+  @override
+  String get syncReviewSeen => 'اطّلعت عليه';
+
+  @override
+  String syncReviewDropped(int count) {
+    return 'نسخ أقدم لم تعد موجودة لأن القائمة امتلأت: $count';
+  }
+
+  @override
+  String syncRefusedUpdateApp(int count) {
+    return 'محفوظة بإصدار أحدث من LifeOS: $count. حدّث التطبيق لرؤيتها.';
+  }
+
+  @override
+  String syncRefusedTryAgain(int count) {
+    return 'تعذّرت قراءتها: $count. تبقى على الخادم وسنحاول مجددًا.';
+  }
+
+  @override
+  String get syncRefusedNotYours => 'لم تُعرض سجلات تخص حسابًا آخر.';
+
+  @override
+  String get syncUpdateAppSnack =>
+      'اكتملت المزامنة. تحتاج بعض السجلات إلى إصدار أحدث من LifeOS: حدّث التطبيق.';
 
   @override
   String get settingsRowExportTitle => 'تصدير';
@@ -16054,6 +16120,22 @@ class AppLocalizationsAr extends AppLocalizations {
   String get consentExternalReconsent => 'تأكيد إذن الوصول الخارجي مجددًا';
 
   @override
+  String get consentUsageTitle => 'عدّ الشهر الأول';
+
+  @override
+  String get consentUsageBody =>
+      'يساعدنا على معرفة ما إذا كان LifeOS مفيدًا في الشهر الأول. تصل إلى خادمنا أربع علامات فقط: أول إدخال تحفظه، وهل تفتح التطبيق مجددًا في اليوم التالي، وفي الأيام 7 إلى 13، وفي الأيام 30 إلى 36، كل منها مع الأسبوع الذي بدأت فيه واليوم الذي وصلت فيه إلينا. ترتبط بحسابك وتُحفظ 90 يومًا على الأكثر. لا تُحتسب إلا إذا سمحت بذلك حتى نهاية يوم إدخالك الأول؛ وحتى ذلك الحين يدوّن هذا الهاتف ذلك اليوم لديه فقط. لا محتوى ولا مبالغ ولا بيانات صحية. إذا أوقفته، يُحذف ما أُرسل في المرة التالية التي يصل فيها التطبيق إلى خادمنا وأنت مسجّل الدخول، ولا يُحتسب هذا الحساب مجددًا. ويعمل التطبيق بالطريقة نفسها في الحالتين.';
+
+  @override
+  String get consentUsageGrant => 'السماح بالعدّ';
+
+  @override
+  String get consentUsageWithdraw => 'إيقاف العدّ';
+
+  @override
+  String get consentUsageReconsent => 'تأكيد العدّ مرة أخرى';
+
+  @override
   String get consentNotNow => 'ليس الآن';
 
   @override
@@ -20266,5 +20348,13 @@ class AppLocalizationsAr extends AppLocalizations {
       'بعض الأسئلة القصيرة في اليوم صباحًا ومساءً. التخطي مقبول دائمًا.';
 
   @override
-  String get startShowRiver => 'عرض نهر اليوم';
+  String get settingsNoticesTitle => 'الإشعارات';
+
+  @override
+  String get settingsNoticesSub =>
+      'التذكيرات التي تضبطها تصل في وقتها. ومن تلقاء نفسه يكتب LifeOS ثلاث مرات في الأسبوع على الأكثر، وليس ليلًا. عند الإيقاف لا يصل شيء.';
+
+  @override
+  String get settingsNoticesBlocked =>
+      'هاتفك لا يسمح بإشعارات LifeOS. يمكنك تغيير ذلك من إعدادات الهاتف.';
 }

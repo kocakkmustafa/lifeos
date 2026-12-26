@@ -29,6 +29,7 @@ import 'package:lifeos/core/integrity/failure_journal.dart';
 import 'package:lifeos/core/integrity/secure_wipe_service.dart';
 import 'package:lifeos/core/privacy/consent_store.dart';
 import 'package:lifeos/core/privacy/pending_purge.dart';
+import 'package:lifeos/core/privacy/usage_counting.dart';
 import 'package:lifeos/domain/consent/consent.dart';
 import 'package:lifeos/core/services/account_deletion_service.dart';
 import 'package:lifeos/core/services/provider_credential_service.dart';
@@ -1306,6 +1307,24 @@ void main() {
     });
   });
 
+  test('the counting days of the removed account go, of another account '
+      'stay (L2-220a)', () async {
+    for (final (counted, left) in [
+      ('user-a', {'v', 'closed'}),
+      ('user-b', {'v', 'firstDay', 'reached', 'account'}),
+    ]) {
+      await UsageStateStore.write(
+        UsageCounting.entry(UsageState.empty, DateTime(2027, 1, 13), counted),
+      );
+      final run = await runAccountOperation(
+        operation: (service) =>
+            service.wipeLocalDevice(userId: 'user-a', documentsDir: dbDir),
+      );
+      expect(run.outcome, isA<LocalWipeReceipt>());
+      expect((await UsageStateStore.read())!.toJson().keys.toSet(), left);
+    }
+  });
+
   test('local-only purge of the current account erases only it', () async {
     final run = await runAccountOperation(
       operation: (service) =>
@@ -2067,58 +2086,64 @@ void main() {
       expect(await FailureJournal.getWipeState(), 'completed');
     });
 
-    test('while a deletion left by an earlier run is being settled, a new '
-        'request is refused and the late answer acts on its own marker only',
-        () async {
-      final hold = Completer<void>();
-      final auth = FakeDeletableAuthService(currentUserId: 'user-a')
-        ..holdAsk = hold.future;
-      Object? refused;
-      final run = await runAccountOperation(
-        auth: auth,
-        operation: (service) async {
-          await FailureJournal.setWipeState('account_pending:user-a');
-          final settling = service.resolvePendingDeletion(documentsDir: dbDir);
-          await pumpEventQueue();
-          expect(auth.accountStateAsks, ['user-a']);
-          try {
-            await service.deleteAccountAndWipe(documentsDir: dbDir);
-          } catch (error) {
-            refused = error;
-          }
-          // Another run moved the marker while the answer was on its way.
-          await FailureJournal.setWipeState('account_gone:user-a');
-          hold.complete();
-          await settling;
-          return null;
-        },
-      );
-      expect(refused, isA<AccountOwnerPurgeUnavailable>());
-      expect(run.auth.deleteCalls, 0);
-      // The late "still there" did not withdraw the newer marker.
-      expect(await FailureJournal.getWipeState(), 'account_gone:user-a');
-      expectNothingErased(run);
-    });
+    test(
+      'while a deletion left by an earlier run is being settled, a new '
+      'request is refused and the late answer acts on its own marker only',
+      () async {
+        final hold = Completer<void>();
+        final auth = FakeDeletableAuthService(currentUserId: 'user-a')
+          ..holdAsk = hold.future;
+        Object? refused;
+        final run = await runAccountOperation(
+          auth: auth,
+          operation: (service) async {
+            await FailureJournal.setWipeState('account_pending:user-a');
+            final settling = service.resolvePendingDeletion(
+              documentsDir: dbDir,
+            );
+            await pumpEventQueue();
+            expect(auth.accountStateAsks, ['user-a']);
+            try {
+              await service.deleteAccountAndWipe(documentsDir: dbDir);
+            } catch (error) {
+              refused = error;
+            }
+            // Another run moved the marker while the answer was on its way.
+            await FailureJournal.setWipeState('account_gone:user-a');
+            hold.complete();
+            await settling;
+            return null;
+          },
+        );
+        expect(refused, isA<AccountOwnerPurgeUnavailable>());
+        expect(run.auth.deleteCalls, 0);
+        // The late "still there" did not withdraw the newer marker.
+        expect(await FailureJournal.getWipeState(), 'account_gone:user-a');
+        expectNothingErased(run);
+      },
+    );
 
-    test('at start, a confirmed deletion is finished while another account '
-        'is signed in: that account stays signed in and keeps its records',
-        () async {
-      final run = await resolveAtStart(
-        'account_gone:user-b',
-        FakeDeletableAuthService(currentUserId: 'user-a'),
-      );
-      expect(run.auth.accountStateAsks, isEmpty);
-      expect(run.auth.signOutCalls, 0);
-      expect(
-        run.after.sql.keys,
-        isNot(contains('finance_transactions:tx-acct:user-b')),
-      );
-      expect(
-        run.after.sql.keys,
-        contains('finance_transactions:tx-acct:user-a'),
-      );
-      expect(await FailureJournal.getWipeState(), 'completed');
-    });
+    test(
+      'at start, a confirmed deletion is finished while another account '
+      'is signed in: that account stays signed in and keeps its records',
+      () async {
+        final run = await resolveAtStart(
+          'account_gone:user-b',
+          FakeDeletableAuthService(currentUserId: 'user-a'),
+        );
+        expect(run.auth.accountStateAsks, isEmpty);
+        expect(run.auth.signOutCalls, 0);
+        expect(
+          run.after.sql.keys,
+          isNot(contains('finance_transactions:tx-acct:user-b')),
+        );
+        expect(
+          run.after.sql.keys,
+          contains('finance_transactions:tx-acct:user-a'),
+        );
+        expect(await FailureJournal.getWipeState(), 'completed');
+      },
+    );
 
     test('at start, a confirmed deletion with nobody else on the phone '
         'wipes the whole device', () async {

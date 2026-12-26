@@ -64,6 +64,9 @@ function ai_gateway_private.trial_address(text) caller-rights
 function ai_gateway_private.trial_keys(uuid) owner-rights
 function ai_gateway_private.trial_owner(uuid) owner-rights
 function ai_gateway_private.trial_used_before(uuid,timestamp with time zone) owner-rights service_role
+function ai_gateway_private.usage_first_month(date) caller-rights
+function ai_gateway_private.usage_mark_fits(text,date,date) caller-rights
+function ai_gateway_private.usage_marks_follow_consent() owner-rights
 function mcp_private.copy_is_valid(text[],text,text) caller-rights
 function mcp_private.end_ended_copies() caller-rights
 function mcp_private.limit_new_tokens() caller-rights
@@ -76,6 +79,9 @@ function ops_private.budget_spent(date) owner-rights
 function ops_private.call_sender() owner-rights
 function ops_private.check_alarms() owner-rights
 function ops_private.daily_due(timestamp with time zone,timestamp with time zone) caller-rights
+function ops_private.encrypted_sync_count_usage() owner-rights
+function ops_private.encrypted_sync_recount() caller-rights
+function ops_private.encrypted_sync_usage_add(uuid,bigint,bigint,bigint,bigint,bigint,bigint) caller-rights
 function ops_private.measure(ops_private.rules) owner-rights
 function ops_private.rights_changed() owner-rights
 function ops_private.rights_now() owner-rights
@@ -137,6 +143,7 @@ function public.store_subscription_bind_owner(text,text,uuid) owner-rights servi
 function public.store_subscription_lookup(text,text) owner-rights service_role
 function public.store_subscription_write(jsonb) owner-rights service_role
 function public.subscriptions_reject_stale_notification() caller-rights anon authenticated service_role
+function public.usage_mark(uuid,text,date) owner-rights authenticated
 function public.sync_end_other_sign_ins() owner-rights authenticated
 function public.sync_open() owner-rights authenticated
 function public.sync_pairing_sessions_guard() caller-rights
@@ -266,6 +273,7 @@ table ai_gateway_private.requests service_role=rawd
 table ai_gateway_private.spend_days
 table ai_gateway_private.terminal_receipts service_role=ra
 table ai_gateway_private.totals service_role=r
+table ai_gateway_private.usage_marks
 table ai_gateway_private.trial_key_secret
 table ai_gateway_private.used_trials
 table mcp_private.access_log service_role=r
@@ -276,6 +284,8 @@ table ops_private.accepted_rights
 table ops_private.alarms
 table ops_private.backup_state
 table ops_private.budget_days
+table ops_private.encrypted_sync_quota
+table ops_private.encrypted_sync_usage
 table ops_private.notices
 table ops_private.refused_calls
 table ops_private.rules
@@ -318,12 +328,16 @@ trigger trg_encrypted_sync_records_current_root BEFORE INSERT OR UPDATE ON publi
 trigger trg_encrypted_sync_records_forbid_user_id_change BEFORE UPDATE ON public.encrypted_sync_records FOR EACH ROW EXECUTE FUNCTION public.encrypted_sync_records_forbid_user_id_change()
 trigger trg_encrypted_sync_records_keep_format BEFORE UPDATE ON public.encrypted_sync_records FOR EACH ROW WHEN ((new.schema_version < old.schema_version)) EXECUTE FUNCTION public.encrypted_sync_records_keep_format()
 trigger trg_encrypted_sync_records_number_change BEFORE INSERT OR UPDATE ON public.encrypted_sync_records FOR EACH ROW EXECUTE FUNCTION public.encrypted_sync_records_number_change()
+trigger trg_encrypted_sync_records_usage_delete AFTER DELETE ON public.encrypted_sync_records REFERENCING OLD TABLE AS old_rows FOR EACH STATEMENT EXECUTE FUNCTION ops_private.encrypted_sync_count_usage()
+trigger trg_encrypted_sync_records_usage_insert AFTER INSERT ON public.encrypted_sync_records REFERENCING NEW TABLE AS new_rows FOR EACH STATEMENT EXECUTE FUNCTION ops_private.encrypted_sync_count_usage()
+trigger trg_encrypted_sync_records_usage_update AFTER UPDATE ON public.encrypted_sync_records REFERENCING OLD TABLE AS old_rows NEW TABLE AS new_rows FOR EACH STATEMENT EXECUTE FUNCTION ops_private.encrypted_sync_count_usage()
 trigger trg_mcp_tokens_limit_new BEFORE INSERT ON mcp_private.tokens FOR EACH ROW EXECUTE FUNCTION mcp_private.limit_new_tokens()
 trigger trg_sync_pairing_sessions_guard BEFORE INSERT OR UPDATE ON public.sync_pairing_sessions FOR EACH ROW EXECUTE FUNCTION public.sync_pairing_sessions_guard()
 trigger trg_sync_recovery_wrappers_current_root BEFORE INSERT ON public.sync_recovery_wrappers FOR EACH ROW EXECUTE FUNCTION public.sync_recovery_wrappers_current_root()
 trigger trg_sync_recovery_wrappers_guard BEFORE INSERT OR UPDATE ON public.sync_recovery_wrappers FOR EACH ROW EXECUTE FUNCTION public.sync_recovery_wrappers_guard()
 trigger trg_sync_root_claims_a_owner BEFORE INSERT ON public.sync_root_claims FOR EACH ROW EXECUTE FUNCTION public.sync_root_claims_owner()
 trigger trg_sync_root_claims_guard BEFORE INSERT OR UPDATE ON public.sync_root_claims FOR EACH ROW EXECUTE FUNCTION public.sync_root_claims_guard()
+trigger usage_marks_follow_consent AFTER INSERT ON ai_gateway_private.consent_decisions FOR EACH ROW WHEN ((new.purpose = 'usage_count'::text)) EXECUTE FUNCTION ai_gateway_private.usage_marks_follow_consent()
 view ai_gateway_private.v_request_counters_by_plan
 view public.admin_health_summary service_role=r
 view public.v_subscribers_by_environment

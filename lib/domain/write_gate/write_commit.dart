@@ -16,6 +16,7 @@ import 'dart:typed_data';
 
 import 'package:lifeos/domain/write_gate/inverse_cipher.dart';
 import 'package:lifeos/domain/write_gate/item_list_undo.dart';
+import 'package:lifeos/domain/write_gate/confirmed_entry_hook.dart';
 import 'package:lifeos/domain/write_gate/journal_entry.dart';
 import 'package:lifeos/domain/write_gate/journaled_write.dart'
     show UndoResult, UndoStatus;
@@ -496,7 +497,7 @@ Future<WriteResult> runSteps(
 /// inside a guard body of the same record (its own call chain) does not wait
 /// for that body: the lock is re-entrant there.
 Set<String> _lockKeys(WritePlan plan) => {
-  recordEraseLockKey(plan.journal.recordId),
+  ...journalEraseLockKeys(plan.journal.recordId),
   'journal:${plan.journal.journalId}',
   for (final s in plan.steps) 'rec:${s.store.name}/${s.target}',
 };
@@ -525,7 +526,10 @@ Future<WriteResult> commitPlan(WritePlan plan, StoreExecutor ex) {
     () => _commitLocked(plan, ex),
   );
   final hold = WriteGateBarrier.hold;
-  return hold == null ? locked() : hold<WriteResult>(locked);
+  return (hold == null ? locked() : hold<WriteResult>(locked)).then((r) {
+    ConfirmedEntryHook.afterCommit(plan.journal, r);
+    return r;
+  });
 }
 
 /// Kilit içinde: depodaki güncel revizyon planın beklediğiyle uyuşmalı
@@ -604,6 +608,7 @@ Future<WriteResult?> _resolveOpenRowsOf(
   String ownerRef,
 ) async {
   if (recordId.isEmpty) return null;
+  final ids = recordIdsOfJournal(recordId);
   final List<JournalEntry> open;
   try {
     open = [
@@ -612,7 +617,7 @@ Future<WriteResult?> _resolveOpenRowsOf(
           // Only the writer's own rows and rows without an owner: a row of
           // another owner (an id every account uses, `lf_<date>`) is left to
           // Recovery and never blocks this write.
-          if (j.recordId == recordId &&
+          if (recordIdsOfJournal(j.recordId).any(ids.contains) &&
               j.journalId != selfId &&
               (j.ownerRef == ownerRef || j.ownerRef.isEmpty))
             j,
@@ -625,6 +630,16 @@ Future<WriteResult?> _resolveOpenRowsOf(
     );
   }
   for (final o in open) {
+    // A cut write that also changed records this write holds no lock of:
+    // Recovery rolls it back under all of them, and this write, made from
+    // the state before that, must not stand over it.
+    if (!ids.containsAll(recordIdsOfJournal(o.recordId))) {
+      return WriteResult(
+        status: WriteStatus.rejected,
+        journalId: selfId,
+        error: kOpenStepOfRecord,
+      );
+    }
     try {
       await compensate(ex, o);
     } on InverseKeyUnavailableException {
@@ -958,7 +973,7 @@ Future<UndoResult> undoPlanned(
   }
 
   Future<UndoResult> locked() => writeGateLock.synchronized({
-    recordEraseLockKey(first.recordId),
+    ...journalEraseLockKeys(first.recordId),
     'journal:$journalId',
     'journal:$undoId',
     ...targets,

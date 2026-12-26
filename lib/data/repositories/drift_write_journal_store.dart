@@ -10,6 +10,7 @@ import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/domain/write_gate/inverse_cipher.dart';
 import 'package:lifeos/domain/write_gate/journal_entry.dart';
 import 'package:lifeos/domain/write_gate/store_executor.dart';
+import 'package:lifeos/domain/write_gate/write_lock.dart';
 import 'package:lifeos/domain/write_gate/write_types.dart';
 
 class DriftWriteJournalStore {
@@ -136,11 +137,11 @@ class DriftWriteJournalStore {
   /// L2-039: with [ownerRef] only the rows of that owner and rows without an
   /// owner (`''`, written before the owner column) are emptied; rows of
   /// another owner with the same record id keep their undo data. Null: every
-  /// row of the id.
+  /// row of the id. A row that names several records goes with any of them.
   Future<int> eraseRecordTrace(String recordId, {String? ownerRef}) =>
       (_db.update(_db.writeJournals)..where(
             (t) =>
-                t.recordId.equals(recordId) &
+                (t.recordId.equals(recordId) | _names(t, recordId)) &
                 (ownerRef == null
                     ? const Constant(true)
                     : t.ownerRef.isIn([ownerRef, ''])),
@@ -152,6 +153,15 @@ class DriftWriteJournalStore {
               occurredAt: const Value(0),
             ),
           );
+
+  /// The row names [recordId] among several records.
+  static Expression<bool> _names($WriteJournalsTable t, String recordId) {
+    const edge = Constant(kJournalIdSeparator);
+    return FunctionCallExpression<int>('instr', [
+      edge + t.recordId + edge,
+      Constant('$kJournalIdSeparator$recordId$kJournalIdSeparator'),
+    ]).isBiggerThanValue(0);
+  }
 
   /// L2-151: an APPLIED row that undoes [journalId] exists (the entry was
   /// undone). An undo that failed or was rolled back never counts.
@@ -180,6 +190,20 @@ class DriftWriteJournalStore {
       for (final row in await q.get()) {
         found.add(row.read(_db.writeJournals.recordId)!);
       }
+    }
+    // Rows that name several records.
+    final id = _db.writeJournals.recordId;
+    final joined = _db.selectOnly(_db.writeJournals, distinct: true)
+      ..addColumns([id])
+      ..where(
+        FunctionCallExpression<int>('instr', [
+          id,
+          const Constant(kJournalIdSeparator),
+        ]).isBiggerThanValue(0),
+      );
+    final asked = all.toSet();
+    for (final row in await joined.get()) {
+      found.addAll(recordIdsOfJournal(row.read(id)!).where(asked.contains));
     }
     return found;
   }

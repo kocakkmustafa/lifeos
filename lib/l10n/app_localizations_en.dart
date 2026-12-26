@@ -6092,10 +6092,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsSyncQuotaSnack =>
-      'Cloud storage is full, so sync is paused. Your data is safe on this device. Try again later.';
+      'Cloud storage is full. New records and longer changes stay only on this device. To make room, permanently delete categories in the Archive Center. Changes from your other devices still arrive.';
 
   @override
-  String get settingsSyncQuotaRowSub => 'Cloud storage full — sync paused';
+  String get settingsSyncQuotaRowSub =>
+      'Cloud storage full: new records stay on this device';
 
   @override
   String get settingsSyncPausedSub =>
@@ -6104,6 +6105,73 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsSyncPausedSnack =>
       'Sync is paused on our side for a while. Your data is safe on this device and nothing was lost. It will continue by itself later.';
+
+  @override
+  String get syncReviewTitle => 'Changed on two devices';
+
+  @override
+  String syncReviewRowSub(int count) {
+    return 'To look at: $count';
+  }
+
+  @override
+  String get syncReviewIntro =>
+      'Two of your devices changed the same record, or this device could not read its own version. The version that counts stands first. The other one stays here and goes 30 days after you have seen it.';
+
+  @override
+  String get syncReviewClock =>
+      'The clocks of the devices decide what is later. If one of them is wrong, the wrong version may count.';
+
+  @override
+  String get syncReviewSeenBefore => 'Already seen';
+
+  @override
+  String get syncReviewMore =>
+      'The two versions also differ in something not shown here, such as the icon, the colour or the rhythm.';
+
+  @override
+  String get syncReviewEmpty => 'Nothing to look at.';
+
+  @override
+  String get syncReviewCounts => 'This version counts';
+
+  @override
+  String get syncReviewOther => 'This version does not count';
+
+  @override
+  String get syncReviewThisDevice => 'This device';
+
+  @override
+  String get syncReviewOtherDevice => 'Other device';
+
+  @override
+  String get syncReviewDeleted => 'Deleted';
+
+  @override
+  String get syncReviewSeen => 'I have seen it';
+
+  @override
+  String syncReviewDropped(int count) {
+    return 'Older versions that are gone because the list was full: $count';
+  }
+
+  @override
+  String syncRefusedUpdateApp(int count) {
+    return 'Saved by a newer version of LifeOS: $count. Update the app to see them.';
+  }
+
+  @override
+  String syncRefusedTryAgain(int count) {
+    return 'Could not be read: $count. They stay on the server; we try again.';
+  }
+
+  @override
+  String get syncRefusedNotYours =>
+      'Records of another account were not shown.';
+
+  @override
+  String get syncUpdateAppSnack =>
+      'Sync complete. Some records need a newer version of LifeOS: update the app.';
 
   @override
   String get settingsRowExportTitle => 'Export';
@@ -15999,6 +16067,22 @@ class AppLocalizationsEn extends AppLocalizations {
       'Confirm external access permission again';
 
   @override
+  String get consentUsageTitle => 'Counting the first month';
+
+  @override
+  String get consentUsageBody =>
+      'Helps us see whether LifeOS is useful in the first month. Only four marks go to our server: your first saved entry, and whether you open the app again the next day, on days 7 to 13 and on days 30 to 36, each with the week you began and the day it reaches us. They are tied to your account and kept for at most 90 days. You are counted only if you allow it by the day of your first entry; until then this phone notes that day only for itself. No content, no amounts, no health data. If you turn it off, what was sent is removed the next time the app reaches our server while you are signed in, and this account is not counted again. The app works the same either way.';
+
+  @override
+  String get consentUsageGrant => 'Allow counting';
+
+  @override
+  String get consentUsageWithdraw => 'Stop counting';
+
+  @override
+  String get consentUsageReconsent => 'Confirm counting again';
+
+  @override
   String get consentNotNow => 'Not now';
 
   @override
@@ -20138,5 +20222,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'A few short questions on Today in the morning and the evening. Skipping is always fine.';
 
   @override
-  String get startShowRiver => 'Show the Day River';
+  String get settingsNoticesTitle => 'Notifications';
+
+  @override
+  String get settingsNoticesSub =>
+      'Reminders you set come at their time. On its own, LifeOS writes at most three times a week and not at night. Off: nothing comes.';
+
+  @override
+  String get settingsNoticesBlocked =>
+      'Your phone does not allow notifications from LifeOS. You can change that in the phone settings.';
 }

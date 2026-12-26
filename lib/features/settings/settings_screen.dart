@@ -4,6 +4,7 @@ import 'package:lifeos/data/assistant/assistant_permission_store.dart'
     show AssistantPermission;
 import 'package:lifeos/features/settings/domain/mcp_connect_service.dart';
 import 'package:lifeos/features/settings/language_controls.dart';
+import 'package:lifeos/features/settings/notice_controls.dart';
 import 'package:lifeos/features/settings/streak_controls.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -27,6 +28,9 @@ import 'package:lifeos/core/sync/resync_backup_restore.dart';
 import 'package:lifeos/core/sync/encrypted_sync_flags.dart';
 import 'package:lifeos/core/sync/service_pause.dart';
 import 'package:lifeos/features/settings/sync_keys/sync_keys_screen.dart';
+import 'package:lifeos/features/settings/sync_review_screen.dart';
+import 'package:lifeos/core/sync/sync_send_queue.dart'
+    show kSyncStatusUpdateApp;
 import 'package:lifeos/core/sync/sync_quota.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/features/paywall/entitlement_repair_banner.dart';
@@ -65,6 +69,10 @@ class SettingsScreen extends ConsumerWidget {
     // Hive değişim sinyali: ilk yedek yazılınca yedek satırı yeniden değerlendirilir.
     ref.watch(appRefreshProvider);
     final l10n = AppLocalizations.of(context)!;
+    final toReview = openSyncConflicts().length;
+    final refusals = SyncService.isEnabled
+        ? syncRefusalLines(l10n)
+        : const <String>[];
     final s = LifeStrings.of(context);
     final aiOn = watchAiAvailable(ref);
     // Oturum durumuna duyarlı hesap satırı: girişliyse "Oturumu kapat",
@@ -183,8 +191,7 @@ class SettingsScreen extends ConsumerWidget {
               _r(
                 l10n.settingsRowSyncNowTitle,
                 // Diriltme korumasında tutulan kayıt varsa satır nedenini söyler;
-                // yoksa bulut alanı doluysa (otomatik senkron duraklatılmıştır,
-                // yerel veri güvende).
+                // yoksa bulut alanı dolu olduğundan bekleyen kayıt varsa onu.
                 SyncService.heldResurrectionCount > 0
                     ? l10n.settingsSyncHeldSub
                     : SyncService.isQuotaBlocked
@@ -218,8 +225,11 @@ class SettingsScreen extends ConsumerWidget {
                       meta['syncStatus'] == kSyncStatusQuotaExceeded;
                   final paused = meta['syncStatus'] == kSyncStatusServicePaused;
                   final failed = meta['syncStatus'] == 'error';
+                  final updateApp = meta['syncStatus'] == kSyncStatusUpdateApp;
                   final err = (meta['lastSyncError'] as String?) ?? '';
                   if (context.mounted) {
+                    // The row about conflicts follows the run at once.
+                    ref.read(appRefreshProvider.notifier).bump();
                     messenger.showSnackBar(
                       paused
                           ? SnackBar(
@@ -235,9 +245,11 @@ class SettingsScreen extends ConsumerWidget {
                               content: Text(
                                 quotaFull
                                     ? l10n.settingsSyncQuotaSnack
+                                    : updateApp
+                                    ? l10n.syncUpdateAppSnack
                                     : l10n.settingsSyncDoneSnack,
                               ),
-                              duration: const Duration(seconds: 4),
+                              duration: Duration(seconds: quotaFull ? 10 : 4),
                             ),
                     );
                   }
@@ -249,6 +261,21 @@ class SettingsScreen extends ConsumerWidget {
                 l10n.syncKeysRowTitle,
                 l10n.syncKeysRowSub,
                 () => context.push(kSyncKeysPath),
+              ),
+            // L2-132: two devices changed the same record, or rows of the
+            // account could not be shown here.
+            // Versions already seen stay within reach until they go.
+            if (refusals.isNotEmpty || keptSyncConflicts().isNotEmpty)
+              _r(
+                syncReviewTitleOf(l10n),
+                toReview > 0 || refusals.isEmpty
+                    ? l10n.syncReviewRowSub(toReview)
+                    : refusals.first,
+                () async {
+                  await context.push(kSyncReviewPath);
+                  if (!context.mounted) return;
+                  ref.read(appRefreshProvider.notifier).bump();
+                },
               ),
             // LIFE-P1-05k-D: yeniden eşitleme yedeklerine kullanıcı erişimi.
             if (SyncService.isEnabled && hasResyncBackups())
@@ -408,6 +435,8 @@ class SettingsScreen extends ConsumerWidget {
               l10n.todayFocusSub,
               () => context.push('/settings/today-focus'),
             ),
+            // L2-104: one switch for every notice of the app.
+            (d) => NoticeControls(divider: d),
             (d) => StreakControls(divider: d),
             // L2-102: the morning and evening ritual on or off.
             if (ritualOn) (d) => RitualSettingsRow(divider: d),

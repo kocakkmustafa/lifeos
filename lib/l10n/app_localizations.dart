@@ -11102,13 +11102,13 @@ abstract class AppLocalizations {
   /// No description provided for @settingsSyncQuotaSnack.
   ///
   /// In en, this message translates to:
-  /// **'Cloud storage is full, so sync is paused. Your data is safe on this device. Try again later.'**
+  /// **'Cloud storage is full. New records and longer changes stay only on this device. To make room, permanently delete categories in the Archive Center. Changes from your other devices still arrive.'**
   String get settingsSyncQuotaSnack;
 
   /// No description provided for @settingsSyncQuotaRowSub.
   ///
   /// In en, this message translates to:
-  /// **'Cloud storage full — sync paused'**
+  /// **'Cloud storage full: new records stay on this device'**
   String get settingsSyncQuotaRowSub;
 
   /// No description provided for @settingsSyncPausedSub.
@@ -11122,6 +11122,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sync is paused on our side for a while. Your data is safe on this device and nothing was lost. It will continue by itself later.'**
   String get settingsSyncPausedSnack;
+
+  /// L2-132: Settings: title of the row and page with records two devices changed.
+  ///
+  /// In en, this message translates to:
+  /// **'Changed on two devices'**
+  String get syncReviewTitle;
+
+  /// L2-132: Settings row under that title; count of records not looked at yet.
+  ///
+  /// In en, this message translates to:
+  /// **'To look at: {count}'**
+  String syncReviewRowSub(int count);
+
+  /// L2-132: Page: what the list shows.
+  ///
+  /// In en, this message translates to:
+  /// **'Two of your devices changed the same record, or this device could not read its own version. The version that counts stands first. The other one stays here and goes 30 days after you have seen it.'**
+  String get syncReviewIntro;
+
+  /// L2-132: Page: why the wrong version may count.
+  ///
+  /// In en, this message translates to:
+  /// **'The clocks of the devices decide what is later. If one of them is wrong, the wrong version may count.'**
+  String get syncReviewClock;
+
+  /// L2-132: Page: heading above the versions the person has already seen.
+  ///
+  /// In en, this message translates to:
+  /// **'Already seen'**
+  String get syncReviewSeenBefore;
+
+  /// L2-132: Card: the versions also differ in a field that is not listed.
+  ///
+  /// In en, this message translates to:
+  /// **'The two versions also differ in something not shown here, such as the icon, the colour or the rhythm.'**
+  String get syncReviewMore;
+
+  /// L2-132: Page: the list is empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to look at.'**
+  String get syncReviewEmpty;
+
+  /// L2-132: Above the version that counts.
+  ///
+  /// In en, this message translates to:
+  /// **'This version counts'**
+  String get syncReviewCounts;
+
+  /// L2-132: Above the version that does not count.
+  ///
+  /// In en, this message translates to:
+  /// **'This version does not count'**
+  String get syncReviewOther;
+
+  /// L2-132: Name of the device in the hand.
+  ///
+  /// In en, this message translates to:
+  /// **'This device'**
+  String get syncReviewThisDevice;
+
+  /// L2-132: Name of any other device of the person.
+  ///
+  /// In en, this message translates to:
+  /// **'Other device'**
+  String get syncReviewOtherDevice;
+
+  /// L2-132: Shown in place of a version that is a deletion.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted'**
+  String get syncReviewDeleted;
+
+  /// L2-132: Button: this record was looked at.
+  ///
+  /// In en, this message translates to:
+  /// **'I have seen it'**
+  String get syncReviewSeen;
+
+  /// L2-132: Page: open records that were dropped because the list was full.
+  ///
+  /// In en, this message translates to:
+  /// **'Older versions that are gone because the list was full: {count}'**
+  String syncReviewDropped(int count);
+
+  /// L2-132: Settings: records on the server that this app version cannot read yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved by a newer version of LifeOS: {count}. Update the app to see them.'**
+  String syncRefusedUpdateApp(int count);
+
+  /// L2-132: Settings: records on the server that could not be read this time.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not be read: {count}. They stay on the server; we try again.'**
+  String syncRefusedTryAgain(int count);
+
+  /// L2-132: Settings: the server sent a record of another account, it was refused.
+  ///
+  /// In en, this message translates to:
+  /// **'Records of another account were not shown.'**
+  String get syncRefusedNotYours;
+
+  /// L2-132: After a sync: complete, but some records need a newer app.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync complete. Some records need a newer version of LifeOS: update the app.'**
+  String get syncUpdateAppSnack;
 
   /// No description provided for @settingsRowExportTitle.
   ///
@@ -28060,6 +28168,36 @@ abstract class AppLocalizations {
   /// **'Confirm external access permission again'**
   String get consentExternalReconsent;
 
+  /// No description provided for @consentUsageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Counting the first month'**
+  String get consentUsageTitle;
+
+  /// No description provided for @consentUsageBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Helps us see whether LifeOS is useful in the first month. Only four marks go to our server: your first saved entry, and whether you open the app again the next day, on days 7 to 13 and on days 30 to 36, each with the week you began and the day it reaches us. They are tied to your account and kept for at most 90 days. You are counted only if you allow it by the day of your first entry; until then this phone notes that day only for itself. No content, no amounts, no health data. If you turn it off, what was sent is removed the next time the app reaches our server while you are signed in, and this account is not counted again. The app works the same either way.'**
+  String get consentUsageBody;
+
+  /// No description provided for @consentUsageGrant.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow counting'**
+  String get consentUsageGrant;
+
+  /// No description provided for @consentUsageWithdraw.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop counting'**
+  String get consentUsageWithdraw;
+
+  /// No description provided for @consentUsageReconsent.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm counting again'**
+  String get consentUsageReconsent;
+
   /// No description provided for @consentNotNow.
   ///
   /// In en, this message translates to:
@@ -34678,11 +34816,23 @@ abstract class AppLocalizations {
   /// **'A few short questions on Today in the morning and the evening. Skipping is always fine.'**
   String get ritualSettingsSub;
 
-  /// L2-224 c: button on the full start screen that shows the Day River (the day as one flowing line) as the start screen instead.
+  /// No description provided for @settingsNoticesTitle.
   ///
   /// In en, this message translates to:
-  /// **'Show the Day River'**
-  String get startShowRiver;
+  /// **'Notifications'**
+  String get settingsNoticesTitle;
+
+  /// No description provided for @settingsNoticesSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders you set come at their time. On its own, LifeOS writes at most three times a week and not at night. Off: nothing comes.'**
+  String get settingsNoticesSub;
+
+  /// No description provided for @settingsNoticesBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Your phone does not allow notifications from LifeOS. You can change that in the phone settings.'**
+  String get settingsNoticesBlocked;
 }
 
 class _AppLocalizationsDelegate

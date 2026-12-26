@@ -3,6 +3,7 @@
 /// when its payload repeats its authenticated columns exactly.
 library;
 
+import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/sync/encrypted_sync_repository.dart';
 import 'package:lifeos/data/repositories/tracker_sync_gate_writer.dart';
 
@@ -51,3 +52,42 @@ String tombstonedBoxOf(String entityType) => switch (entityType) {
   'plan' || 'tracker_plan' || 'category_plan' => TrackerSyncGateWriter.plans,
   _ => TrackerSyncGateWriter.entries,
 };
+
+/// The record kind of a box of [TrackerSyncGateWriter].
+String kindOfTrackerBox(String box) => switch (box) {
+  TrackerSyncGateWriter.trackers => 'tracker',
+  TrackerSyncGateWriter.plans => 'plan',
+  _ => 'entry',
+};
+
+/// This device holds a deletion of [remote] that is not older than this version
+/// of the server: the record does not come back before the deletion is sent.
+bool isDeletedHere(Map<String, dynamic> remote) {
+  final mark = HiveService.readTombstone('${remote['id']}');
+  final at = remote['updatedAtEpochMs'];
+  if (mark == null || at is! int) return false;
+  final version = EncryptedSyncVersion(
+    updatedAt: DateTime.fromMillisecondsSinceEpoch(at, isUtc: true),
+    deviceId: remote['deviceId'] as String? ?? '',
+    payload: remote,
+  );
+  return orderAgainst(version, mark, 'deletedAtEpochMs') <= 0;
+}
+
+/// Artı: [remote] yerel satırı yener (satır yoksa da); 0: aynı sürüm.
+int orderAgainst(
+  EncryptedSyncVersion remote,
+  Map<String, dynamic>? local,
+  String timestampKey,
+) {
+  if (local == null) return 1;
+  // A damaged row has no time of its own: any version of the server wins.
+  final stamp = local[timestampKey];
+  final at = stamp is int ? stamp : 0;
+  final current = EncryptedSyncVersion(
+    updatedAt: DateTime.fromMillisecondsSinceEpoch(at, isUtc: true),
+    deviceId: local['deviceId'] as String? ?? '',
+    payload: local,
+  );
+  return compareEncryptedSyncVersions(remote, current);
+}

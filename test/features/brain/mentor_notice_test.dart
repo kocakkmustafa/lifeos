@@ -304,7 +304,7 @@ void singleDailyNoticeTests() {
       final mergeBlock = carrierBranch.substring(
         carrierBranch.indexOf('if (merge)'),
       );
-      expect(mergeBlock, contains('cancel(_mentorNoticeNotifId)'));
+      expect(mergeBlock, contains('_dropOneOff(_mentorNoticeNotifId)'));
       expect(mergeBlock, contains('return;'));
       expect(carrierBranch, isNot(contains('_armOneOff')));
       // Haftalıkta akış tek seferlik kuruluma düşer.

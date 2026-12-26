@@ -5941,10 +5941,10 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingsSyncQuotaSnack =>
-      'クラウドの容量がいっぱいのため、同期を一時停止しています。データはこの端末に安全に保存されています。しばらくしてからもう一度お試しください。';
+      'クラウドの容量がいっぱいです。新しい記録と長くなった変更はこの端末にだけ残ります。空きを作るには、アーカイブセンターでカテゴリを完全に削除してください。ほかの端末での変更は引き続き届きます。';
 
   @override
-  String get settingsSyncQuotaRowSub => 'クラウド容量がいっぱい — 同期を一時停止中';
+  String get settingsSyncQuotaRowSub => 'クラウド容量がいっぱい：新しい記録はこの端末に残ります';
 
   @override
   String get settingsSyncPausedSub => '同期はこちら側で一時停止中です。データはこの端末に安全に保存されています';
@@ -5952,6 +5952,71 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get settingsSyncPausedSnack =>
       '同期はこちら側でしばらく一時停止しています。データはこの端末に安全に保存されており、何も失われていません。後で自動的に再開します。';
+
+  @override
+  String get syncReviewTitle => '2台のデバイスで変更';
+
+  @override
+  String syncReviewRowSub(int count) {
+    return '確認待ち: $count';
+  }
+
+  @override
+  String get syncReviewIntro =>
+      '2台のデバイスが同じ記録を変更したか、このデバイスが自分の版を読み取れませんでした。有効な版が先に表示されます。もう一方の版はここに残り、確認してから30日後に削除されます。';
+
+  @override
+  String get syncReviewClock =>
+      'どちらが後かはデバイスの時計で決まります。時計がずれていると、誤った版が有効になることがあります。';
+
+  @override
+  String get syncReviewSeenBefore => '確認済み';
+
+  @override
+  String get syncReviewMore => '2つの版は、アイコン、色、頻度など、ここに表示されない部分も異なります。';
+
+  @override
+  String get syncReviewEmpty => '確認するものはありません。';
+
+  @override
+  String get syncReviewCounts => 'この版が有効';
+
+  @override
+  String get syncReviewOther => 'この版は無効';
+
+  @override
+  String get syncReviewThisDevice => 'このデバイス';
+
+  @override
+  String get syncReviewOtherDevice => '別のデバイス';
+
+  @override
+  String get syncReviewDeleted => '削除済み';
+
+  @override
+  String get syncReviewSeen => '確認しました';
+
+  @override
+  String syncReviewDropped(int count) {
+    return 'リストがいっぱいで残っていない古い版: $count';
+  }
+
+  @override
+  String syncRefusedUpdateApp(int count) {
+    return '新しいバージョンのLifeOSで保存: $count。表示するにはアプリを更新してください。';
+  }
+
+  @override
+  String syncRefusedTryAgain(int count) {
+    return '読み取れませんでした: $count。サーバーに残っており、もう一度試します。';
+  }
+
+  @override
+  String get syncRefusedNotYours => '別のアカウントの記録は表示しませんでした。';
+
+  @override
+  String get syncUpdateAppSnack =>
+      '同期が完了しました。一部の記録には新しいバージョンのLifeOSが必要です。アプリを更新してください。';
 
   @override
   String get settingsRowExportTitle => '書き出し';
@@ -15529,6 +15594,22 @@ class AppLocalizationsJa extends AppLocalizations {
   String get consentExternalReconsent => '外部アクセスの許可をもう一度確認';
 
   @override
+  String get consentUsageTitle => '最初の1か月のカウント';
+
+  @override
+  String get consentUsageBody =>
+      'LifeOSが最初の1か月で役に立っているかを知るために使います。サーバーに送られるのは4つの印だけです：最初に保存した記録と、翌日、7〜13日目、30〜36日目にアプリを再び開いたかどうか（それぞれ始めた週と、サーバーに届いた日つき）。印はアカウントに結び付けられ、最長90日間保管されます。最初の記録をした日のうちに許可した場合だけカウントされます。それまでは、このスマートフォンがその日を端末内だけに記録します。内容、金額、健康データは送りません。オフにすると、送られたものは、サインイン中にアプリが次にサーバーへ接続したときに削除され、このアカウントが再びカウントされることはありません。どちらでもアプリは同じように動きます。';
+
+  @override
+  String get consentUsageGrant => 'カウントを許可';
+
+  @override
+  String get consentUsageWithdraw => 'カウントを停止';
+
+  @override
+  String get consentUsageReconsent => 'カウントを再確認';
+
+  @override
   String get consentNotNow => '今はしない';
 
   @override
@@ -19528,5 +19609,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get ritualSettingsSub => '朝と夜に今日の画面でいくつか短い質問をします。スキップはいつでも大丈夫です。';
 
   @override
-  String get startShowRiver => '一日の流れを表示';
+  String get settingsNoticesTitle => '通知';
+
+  @override
+  String get settingsNoticesSub =>
+      '設定したリマインダーは時刻どおりに届きます。LifeOSからのお知らせは週に3回までで、夜は届きません。オフにすると何も届きません。';
+
+  @override
+  String get settingsNoticesBlocked =>
+      'お使いの電話でLifeOSの通知が許可されていません。電話の設定で変更できます。';
 }

@@ -12,6 +12,8 @@
 /// run goes on with the next one. Anything else ends the run.
 library;
 
+import 'dart:convert';
+
 import 'package:cryptography/cryptography.dart' show SecretKey;
 import 'package:flutter/foundation.dart' show immutable;
 
@@ -22,6 +24,7 @@ import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/sync/conflict_resolver.dart';
 import 'package:lifeos/core/sync/encrypted_sync_payloads.dart';
 import 'package:lifeos/core/sync/encrypted_sync_repository.dart';
+import 'package:lifeos/core/sync/sync_conflicts.dart';
 import 'package:lifeos/core/sync/sync_offline_guard.dart';
 import 'package:lifeos/core/sync/sync_record_format.dart';
 import 'package:lifeos/core/sync/sync_send_queue.dart';
@@ -78,6 +81,16 @@ final class PulledVersions {
 
   /// The server changed the row after it was read, to one that is not readable.
   void remove(String id) => _byId.remove(id);
+
+  /// Whether [row] is the version that was read.
+  bool holdsRow(EncryptedSyncCandidate row) =>
+      _byId['${row.row['id']}'] ==
+      _of(
+        '${row.row['record_type']}',
+        row.version.updatedAt.millisecondsSinceEpoch,
+        row.version.deviceId,
+        row.version.payload,
+      );
 
   bool holds(SyncSendRecord record) =>
       _byId[record.id] ==
@@ -185,6 +198,7 @@ final class ResurrectionHold {
     required this.remoteIds,
     required this.guardActive,
     required this.cutoffEpochMs,
+    this.sentVersions,
   });
 
   final Map<String, int> held;
@@ -192,12 +206,28 @@ final class ResurrectionHold {
   final bool guardActive;
   final int cutoffEpochMs;
 
+  /// [SyncConflicts.sentVersions].
+  final Map<String, Object?>? sentVersions;
+
+  /// Trackers with an entry the person made or changed here and that was not
+  /// sent. Asked only before a tracker is held; a new entry under a held one
+  /// waits with it.
+  late final unsentIn = {
+    for (final entry in HiveService.readTrackerEntries())
+      if (entry['localSyncPending'] == true && entry['isDeleted'] != true)
+        entry['trackerId'],
+  };
+
   /// Sunucuda yok ve (a) önceden tutulmuş + değişmemiş, (b) ebeveyni tutulmuş
   /// ya da (c) koruma açıkken silinmiş-sanılan kayıt geri yazılmaz. Sunucuda
   /// beliren ya da kullanıcının düzenlediği (updatedAt değişen) kayıt serbest
-  /// kalır: düzenleme bilinçli yeni veridir, kilitlenme olmaz. [waiting]: the
-  /// record is known not to be sent yet, so its absence says nothing.
-  bool holds(SyncSendRecord record, {required bool waiting}) {
+  /// kalır: düzenleme bilinçli yeni veridir, kilitlenme olmaz. [wait]: the
+  /// record is known not to be sent yet, so its absence says nothing, unless
+  /// the server had it in a form this app could not read
+  /// ([SyncSendReason.wasOnServer]) and nothing was changed here since it was
+  /// last there: a change that was never sent is never held for that, and a
+  /// tracker goes with its unsent entries.
+  bool holds(SyncSendRecord record, {required SyncSendWait? wait}) {
     final id = record.id;
     if (remoteIds.contains(id)) {
       held.remove(id);
@@ -216,13 +246,22 @@ final class ResurrectionHold {
       held.remove(id);
       return false;
     }
+    if (wait != null &&
+        wait.reason.wasOnServer &&
+        wait.at == record.at &&
+        !record.pending &&
+        !unsentIn.contains(id) &&
+        (record.kind == 'entry' || sentVersions?[id] == record.at)) {
+      held[id] = record.at;
+      return true;
+    }
     if (!guardActive ||
         !mustNotResurrect(
           remoteIds: remoteIds,
           id: id,
           updatedAtEpochMs: record.at,
           cutoffEpochMs: cutoffEpochMs,
-          hasPendingLocalChange: record.pending || waiting,
+          hasPendingLocalChange: record.pending || wait != null,
         )) {
       return false;
     }
@@ -243,6 +282,7 @@ final class EncryptedSyncSender {
     required this.pulled,
     required this.hold,
     required this.queue,
+    required this.conflicts,
     required this.manual,
   });
 
@@ -260,12 +300,17 @@ final class EncryptedSyncSender {
   final PulledVersions pulled;
   final ResurrectionHold hold;
   final SyncSendQueue queue;
+  final SyncConflicts conflicts;
   final bool manual;
 
   /// Record id → the version this run has dealt with (sent, found on the
   /// server, held back or waiting).
   final settled = <String, int>{};
   var _cursor = const EncryptedPushCursorState(maxAcceptedAtEpochMs: 0);
+
+  /// The smallest record this run was refused because the account is full. A
+  /// new one of that size or larger is not asked; a smaller one may still fit.
+  int _noRoomFor = 1 << 62;
 
   /// Sends what the server does not hold yet. The queue is stored at the end
   /// and also when the run breaks off: a kill in between only loses the
@@ -290,6 +335,14 @@ final class EncryptedSyncSender {
       for (final id in _ids(marks)) {
         checkCurrent();
         final raw = HiveService.readTombstone(id);
+        if (raw != null && _isSuperseded(id, raw)) {
+          // The record came back with a later version; the old deletion would
+          // be refused in every run.
+          await runLocal(() => HiveService.deleteTombstone(id));
+          // The record itself may wait under the same id.
+          if (queue[id]?.kind == 'tombstone') queue.done(id);
+          continue;
+        }
         final record = raw == null ? null : SyncSendRecord.tombstone(raw);
         if (record != null) await _send(record);
       }
@@ -316,11 +369,47 @@ final class EncryptedSyncSender {
     return _cursor;
   }
 
+  static bool _isSuperseded(String id, Map<String, dynamic> mark) {
+    final deletedAt = mark['deletedAtEpochMs'];
+    final type = mark['entityType'];
+    if (mark['permanent'] == true ||
+        deletedAt is! int ||
+        type is! String ||
+        !kSupportedTombstoneEntityTypes.contains(type)) {
+      return false;
+    }
+    final row = switch (kindOfTrackerBox(tombstonedBoxOf(type))) {
+      'tracker' => HiveService.readTracker(id),
+      'plan' => HiveService.readTrackerPlan(id),
+      _ => HiveService.readEntry(id),
+    };
+    final at = row?['updatedAtEpochMs'];
+    if (row == null || at is! int || at != deletedAt) {
+      return at is int && at > deletedAt;
+    }
+    // The same time: the device decides, as on the server.
+    return '${row['deviceId'] ?? ''}'.compareTo('${mark['deviceId'] ?? ''}') >
+        0;
+  }
+
+  /// What is held back goes into the same write: a record that left the queue
+  /// because it is held must not be taken for an ordinary one afterwards. What
+  /// is free again is only stored by a complete run: the entries of a tracker
+  /// that was sent may still have to follow it.
   Future<void> storeQueue() async {
     final next = queue.toMeta();
-    final stored = HiveService.readScopedMeta()[kSyncSendQueueMetaKey];
-    if (next.isEmpty && (stored is! Map || stored.isEmpty)) return;
-    await HiveService.updateScopedMeta({kSyncSendQueueMetaKey: next});
+    final meta = HiveService.readScopedMeta();
+    final held = meta[kResurrectionHeldMetaKey];
+    bool nothing(Map<String, Object?> now, Object? stored) =>
+        now.isEmpty && (stored is! Map || stored.isEmpty);
+    if (nothing(next, meta[kSyncSendQueueMetaKey]) &&
+        nothing(hold.held, held)) {
+      return;
+    }
+    await HiveService.updateScopedMeta({
+      kSyncSendQueueMetaKey: next,
+      kResurrectionHeldMetaKey: {if (held is Map) ...held, ...hold.held},
+    });
   }
 
   /// Trackers and plans carry no mark of an unsent change. What was written
@@ -406,7 +495,10 @@ final class EncryptedSyncSender {
       queue.done(record.id);
       return;
     }
-    if (hold.holds(record, waiting: queue.contains(record.id))) return;
+    if (hold.holds(record, wait: queue[record.id])) {
+      if (queue[record.id]?.reason.wasOnServer ?? false) queue.done(record.id);
+      return;
+    }
     await _send(record);
   }
 
@@ -418,6 +510,12 @@ final class EncryptedSyncSender {
       return;
     }
     if (!queue.isDue(record.id, record.at, now: now, manual: manual)) return;
+    final deletes = record.kind == 'tombstone';
+    final size = utf8.encode(jsonEncode(record.payload)).length;
+    if (size >= _noRoomFor && !deletes && !hold.remoteIds.contains(record.id)) {
+      _wait(record, SyncSendReason.quota, now);
+      return;
+    }
 
     var newerFormat = false;
     final EncryptedSyncWriteOutcome outcome;
@@ -437,6 +535,7 @@ final class EncryptedSyncSender {
         deviceId: record.deviceId,
         deletedAt: record.kind == 'tombstone' ? time : null,
         onNewerFormat: () => newerFormat = true,
+        beforeReplace: (there) => _keepReplaced(record, there),
         keyResolver: (owner, version) =>
             runLocal(() => SyncKeyService.getReadKeyForVersion(owner, version)),
       );
@@ -445,6 +544,9 @@ final class EncryptedSyncSender {
       checkCurrent();
       final reason = sendReasonOf(error);
       if (reason == null) rethrow;
+      if (reason == SyncSendReason.quota && size < _noRoomFor) {
+        _noRoomFor = size;
+      }
       _wait(record, reason, now);
       return;
     }
@@ -454,6 +556,21 @@ final class EncryptedSyncSender {
       return;
     }
     await _sent(record, outcome);
+    if (deletes && outcome == EncryptedSyncWriteOutcome.replaced) {
+      queue.roomFreed();
+    }
+  }
+
+  /// L2-132: a version this device never took in is kept before it is replaced
+  /// on the server. What the pull of this run has read was weighed there, also
+  /// against a deletion.
+  Future<void> _keepReplaced(
+    SyncSendRecord record,
+    EncryptedSyncCandidate there,
+  ) async {
+    if (pulled.holdsRow(there)) return;
+    final lost = conflicts.auditOfReplaced(record.id, record.payload, there);
+    await runLocal(() => conflicts.keep(lost, checkCurrent));
   }
 
   void _wait(SyncSendRecord record, SyncSendReason reason, int now) =>

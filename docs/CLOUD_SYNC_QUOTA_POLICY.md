@@ -1,54 +1,45 @@
-# Bulut senkron: kota ve silme politikası (TASLAK)
+# Encrypted sync: stored amount, limit, and old deletions
 
-**Durum:** taslak, üretime UYGULANMADI. Bilet: LIFE-P1-05k (kurucu kararı 2026-11-21: `ENABLE_AI_GATEWAY` ve `ENABLE_CLOUD_SYNC` mağaza build'inde açık). SQL: `supabase/migrations/DRAFT_encrypted_sync_quota_and_tombstone_purge.sql.pending` (`.pending` = migration tarayıcısı almaz). Sözleşme testi: `supabase/drafts/encrypted_sync_quota_contract.sql`; yerel saplama: `supabase/drafts/local_supabase_stubs.sql`. İkisi de taslak olduğundan `tool/rls_contract_check.sh` döngüsünün (`supabase/tests/*.sql`) dışında durur; terfide yalnız sözleşme `supabase/tests/`e taşınır.
+`encrypted_sync_records` holds envelopes the server cannot read, so an account can only be limited by number and size. Parts 1 to 4 are built (L2-130). Whether the limit is enforced is one setting on the server (part 2); the count runs either way. Part 5, the removal of old deletions, is a draft.
 
-## 1. Neden
-`encrypted_sync_records` istemci tarafında şifrelenmiş zarfları tutar; sunucu içeriği göremez. Bu yüzden boyutu ve sayıyı **içerikten bağımsız** sınırlamak gerekir. Bayrak mağaza build'inde açılınca tek bir hesap (ya da hatalı bir cihaz döngüsü) tabloyu sınırsız büyütebilir; silinmiş kayıtlar da sonsuza dek kalır. Bu politika ikisini de sınırlar. Taslak mevcut hiçbir satırı silmez ve değiştirmez; **temizlik fonksiyonu** ise (§3) uygulandıktan sonra, bekleme süresini aşmış, kullanıcının daha önce silmiş (soft-delete) olduğu satırları kalıcı siler.
+## 1. What is counted
+`ops_private.encrypted_sync_usage`, one row per account (migration `20261224840000_encrypted_sync_usage_quota.sql`):
 
-## 2. Kota
-Kullanıcı başına, `encrypted_sync_records` üzerinde (silinmiş satırlar dahil):
+| Field | Meaning |
+|---|---|
+| `live_records` | records that are not deleted |
+| `deleted_records` | deletions other devices still have to read |
+| `stored_bytes` | bytes of every text column of all of them: `ciphertext_b64`, `nonce_b64`, `content_hash`, `device_id`, `record_type` |
 
-| Sınır | Varsayılan | Not |
-|---|---|---|
-| Kayıt sayısı | 200.000 | **Başlangıç tahmini**, ölçüm yok |
-| Toplam satır baytı | 256 MiB | **Başlangıç tahmini**; satır baytı = `ciphertext_b64` + `nonce_b64` + `content_hash` + `device_id` (diğer sütunlar sınırsız `TEXT` olduğundan yalnız ciphertext sayılırsa kota delinirdi) |
-| Tek kayıt | 256 KiB (satır baytı) | Büyüten yazımda uygulanır |
+The count changes in the transaction of the write itself, so a write that fails leaves no trace and two devices at once are counted one after the other. It counts whether the limit is on or off. After a restore, or a job that ran without triggers (`TRUNCATE` too), `ops_private.encrypted_sync_recount()` counts again and answers how many accounts were wrong.
 
-Değerler `public.encrypted_sync_quota_limits()` içindedir; değiştirmek `CREATE OR REPLACE FUNCTION`dır (ayar tablosu/yüzeyi yok). Dosyayı tekrar uygulamak limitleri **varsayılana sıfırlar**. **Uygulamadan önce** prod'da salt-okur ölçüm şart (SQL dosyasının başında): en büyük kullanıcı limitin %50'sinin altında kalmalı, değilse limitler yükseltilir. Bu sayılar ölçüme dayanmıyor; kurucu/ölçüm onayı olmadan kesinleşmez.
+No client and no job role reads or writes the count or the setting.
 
-**Kural:** yalnız **büyüten** yazım reddedilir. Fiziksel silme, küçültme, boyutu değiştirmeyen güncelleme ve kotanın üstündeki kullanıcının nötr güncellemesi **her zaman geçer**. Eski büyük satır küçülebilir, büyüyemez.
+## 2. The one setting
+`ops_private.encrypted_sync_quota` has one row: `enforce`, `max_records`, `max_bytes`, `max_record_bytes`. A change holds for the next write, without a new app. No row means switched off: a fault here must not stop the sync. The migration creates the row with `enforce` false and starting values for the numbers.
 
-**Bilinen sınırlama (soft-delete yer açmaz):** `deleted_at` ile işaretlenen satır fiziksel olarak durduğu için sayaçta kalır; kota yalnızca fiziksel silmeyle (RLS silme politikası mevcut) ya da temizlik fonksiyonuyla (§3) boşalır. İstemci soft-delete ile silip temizlik kapalıysa, çok büyük silme hacmi olan bir kullanıcı sonunda kota hatası alır. 200.000 kayıt sınırı bunu pratikte uzak tutar, ama garanti değildir; ölçüm bu riski de yoklamalıdır. Çözüm seçenekleri (istemcide fiziksel silme, ya da silinmiş satırı ayrı saymak) ayrı karardır, bu PR seçmez.
+## 3. What is refused when it is on
+Only a write that makes the account larger, when the account is then above a limit, or when that one record grows above the limit of a record.
 
-**Hata sözleşmesi (istemci için):** SQLSTATE `53400`, mesaj `sync_quota_exceeded`, `DETAIL` örnekleri `records=5/4 bytes=250/1000` ya da `record_bytes=… limit=…`. İstemcinin bunu "bulut alanı doldu" diye göstermesi **ayrı bilettir**; bu PR istemciye dokunmaz.
+- What is smaller or as large as before goes through, also far above a limit that was lowered.
+- A deletion that replaces a record goes through always. A deletion of a record the server never had goes through until deletions alone fill twice the limit.
+- A deletion that is written again and larger is held to twice the limit in the same way.
+- Only live records count towards `max_records`, so a deletion makes room at once. A new record is also refused when live records and deletions together pass three times `max_records`: writing and deleting in turn does not go on without end. There a deleted plan makes no room, only removal in the Archive Center does. So `max_records` is not to be lowered below a third of the deletions an account holds.
 
-**Sayaç:** `public.encrypted_sync_usage(user_id, record_count, stored_bytes)`, tetikleyici bakımlı (INSERT, DELETE, boyut sütunlarında UPDATE, TRUNCATE), hesap silinince `ON DELETE CASCADE`. İstemci yalnız kendi satırını **okur**; yazamaz. Aynı kullanıcının yazımları sayaç satırında sıraya girer; bedeli: her yazımda ek bir satır güncellemesi (prod'da yük/gecikme ölçümü terfi listesinde).
+The answer is HTTP 413, SQLSTATE `PT413`, message `sync_quota_exceeded`, with `records=5/4 deletions=0 bytes=250/1000` or `record_bytes=300 limit=200` as detail. Not 503: that would say "try again".
 
-## 3. Silinmiş kayıt (tombstone) temizliği
-Silme = `record_type = 'tombstone'` satırı (istemci silmeyi böyle yazar, `deleted_at` dolu); diğer cihazlar silmeyi bu satırdan öğrenir. İstemcinin yazdığı `deleted_at` (saati geri kalmış ya da kötü niyetli olabilir) bekleme süresi için **kullanılmaz**; tetikleyici sunucu saatiyle `server_deleted_at` damgalar (istemci değeri ezilir, silme geri alınınca temizlenir). `encrypted_sync_purge_tombstones(retention, max_rows)` **yalnız `record_type = 'tombstone'`** satırlarını ve yalnız `server_deleted_at` bekleme süresinden **kesin** eski olanları siler; canlı kayıt (entry/tracker/plan) `deleted_at` taşısa bile silinmez.
+## 4. What the app does
+Nothing on the device is lost or stopped. The refused record waits in the send queue; after a refusal new records of that size or larger are not asked in the same run, smaller ones are. Deletions, smaller versions and the changes of other devices go on. A deletion that made room, or a confirmed removal in the Archive Center, lets the waiting records try again in the next run. Room made in another way (another device, a raised limit) is noticed after half an hour at the latest, or at once with "Sync now". The state of the run is `quota_exceeded`, and the settings say what can be done. One record that is too large waits alone and says nothing about the account.
 
-- Varsayılan = alt sınır = **37 gün** (altı hata verir; sabit tek yerde: `public.encrypted_sync_tombstone_min_retention()`), tek seferde en çok 5.000 (üst sınır 50.000). 37 = istemci çevrimdışı eşiği **30 gün** (`kSyncOfflineGuardThreshold`, `lib/core/sync/sync_offline_guard.dart`, PR #347) + **7 gün pay**. İstemci eşiği değişirse bu sabit birlikte değişir. Tam 37 gün yaşındaki tombstone kalır (kesin büyük olan silinir).
-- Temizlik kuralı **depolanan değere** dayanır: `record_type` istemcinin yazdığı alandır; kullanıcı kendi satırının türünü değiştirebilir, etkisi yalnız kendi verisidir (kendi canlı satırını `tombstone` yazan kullanıcı onu kendisi silmiş olur). *(2026-11-24 düzeltmesi: taslak önceleri `record_type <> 'tombstone'` filtresiyle istemcinin silmelerini hiç temizlemiyordu; bu hataydı.)*
-- Yalnız `postgres`/pg_cron çağırabilir; `anon`, `authenticated`, `service_role` çağıramaz (testle doğrulanır). Tek seferde tek temizlik çalışır (advisory kilit); eşzamanlı ikinci çağrı 0 döner.
-- Var olan silinmiş satırlara uygulamada sunucu damgası "şimdi" verilir: bekleme süresi uygulama anından başlar.
-- Zamanlama (pg_cron, günlük) migration'ın **içinde değil**, yorum olarak ayrı adımdadır; açmadan önce elle küçük `max_rows` ile denenir.
+What makes room is a category removed for good in the Archive Center: its rows leave this table, with its entries and plans, and only their ids are kept elsewhere. A deleted plan makes room too, because only a small deletion stays of it. Archiving makes none, and neither does deleting a single entry: it stays as a record that says it is deleted.
 
-**Açık risk (istemci bağımlılığı, bu PR'da çözülmedi):** bekleme süresinden uzun süre çevrimdışı kalan bir cihaz silmeyi kaçırır; yerelinde duran kaydı geri yazarsa silinmiş kayıt **dirilebilir**. İstemci tarafı koruması PR #347'dedir (imleç 30 günden eskiyse sunucuda olmayan, değişmemiş kayıt geri yazılmaz; kalıcı hold). Hold'dan çıkış yolu (tam çekim) ayrı bilettir ve çözülene kadar tutulan kayıtlar yalnız düzenlenince serbest kalır. #347 merge olmadan temizlik zamanlaması açılmamalıdır; kota bağımsız açılabilir, ama §2'deki soft-delete sınırlamasıyla birlikte değerlendirilmelidir.
+## 5. Removal of old deletions (draft, not applied)
+`supabase/migrations/DRAFT_encrypted_sync_tombstone_purge.sql.pending`; the migration scan does not take `.pending` files. Contract: `supabase/drafts/encrypted_sync_tombstone_purge_contract.sql`, run by `tool/tests/test_encrypted_sync_owner_key.py`. It would remove stored rows for good, so it is decided separately.
 
-## 4. Kapsam dışı
-AI gateway kotaları (`20261016094622_ai_gateway_limits.sql` vb.) ayrıdır. Şifre/anahtar yönetimi, sync protokolü ve istemci kodu değişmez. Taslak: yeni sayaç tablosu, `server_deleted_at` sütunu (additive), iki fonksiyon ailesi ve mevcut tabloya tetikleyiciler + kısmi indeks ekler.
+- Only rows with `record_type = 'tombstone'` go; a live record never does.
+- The waiting time is measured by the server's own clock (`server_deleted_at`), not by the `deleted_at` a device writes.
+- At least **37 days**: the offline limit of the app, 30 days (`kSyncOfflineGuardThreshold`, `lib/core/sync/sync_offline_guard.dart`), and 7 days on top. If one changes, the other changes too.
+- Only the owner of the database can call it. The daily job is a separate step and starts switched off.
 
-## 5. Doğrulama durumu
-Yerel, atılabilir PostgreSQL 18.6 kümesinde (Supabase saplamalarıyla; ürün veritabanına dokunulmadı):
-- `20260818090000` → taslak → `encrypted_sync_quota_contract.sql` **geçti**; taslak ikinci kez uygulanınca hata vermedi.
-- Test gerçekten koruyor: kurallar bozulunca test kırmızı oldu (yalnız büyüten reddedilir, satır baytı, sunucu damgalı temizlik; 2026-11-24 temizlik düzeltmesi: filtre geri çevrilirse, `<` yerine `<=`, tombstone koşulu kalkarsa ve sabit 30 güne inerse — dört sabotaj da kırmızı).
-- **Eşzamanlılık:** aynı kullanıcıya iki paralel oturum 80'er yazım, limit 100 kayıt: tam 100 satır, sayaç 100, 60 kota hatası, kilitlenme yok (bir kez koşuldu; kalıcı test değil, betik scratch'te).
-- Bağımsız (read-only) inceleme, 8 bulgu: **giderildi** — satır baytı (1), sunucu damgalı bekleme süresi (4), limit sıfırlama notu (5), `lock_timeout` (6), TRUNCATE (7); **sınırlama olarak yazıldı, giderilmedi** — soft-delete yer açmaz (2, bkz. §2); **kısmen** — kilit sırası (3: temizlik tek seferde tek çalışır, çok ifadeli işlemde sıra doğrulanmadı) ve test boşlukları (8: eşzamanlılık betikle bir kez koşuldu, `erase_tracker_records` yolu testsiz; belgedeki "veri silmez" ifadesi düzeltildi).
-
-**Doğrulanmadı:** Supabase CLI ile `supabase db reset` (tam migration zinciri); `fresh_schema_grant_contract.sql` ACL listesi güncellemesi; gerçek JWT/HTTP yolu; çok ifadeli işlemde (RPC) aynı kullanıcının satırları arası kilit sırası; `erase_tracker_records` yolundan sayaç düşümü (düz `DELETE`, kod okumasıyla aynı tetikleyiciye düşer, testle desteklenmedi); `select()`'in döndürdüğü yeni `server_deleted_at` sütununun istemci çekme koduyla uyumu (`fromRow` adlandırılmış alanları okuyor, çalıştırılmadı); prod şeması (Supabase bağlayıcısı LifeOS projesini görmüyor; `20260818090000`'ın prod'da uygulanıp uygulanmadığı bilinmiyor).
-
-## 6. Terfi
-Kontrol listesi SQL dosyasının başındadır. Sıra: prod ölçümü → kurucuya BİLGİ → migration'a çevir (`.pending` kalkar) → uygula → sözleşme testini yerel hedefte koş → istemci hata gösterimi bileti → istemci diriltme riski çözülünce temizlik zamanlaması.
-
-## 7. Geri alma
-SQL dosyasının sonunda: tetikleyiciler, fonksiyonlar, indeks, sayaç tablosu bırakılır ve `server_deleted_at` sütunu kaldırılır. Kullanıcı kayıtlarının kendisi etkilenmez.
+## 6. Checked and not checked
+Checked on a local, throwaway PostgreSQL with invented rows (`tool/tests/test_encrypted_sync_usage_quota.py`) and in the app (`test/core/sync/sync_quota_run_test.dart`): counting after changes, deletions and broken writes; two devices at the edge; a limit lowered below the use; the way back (`supabase/rollbacks/20261224840000_encrypted_sync_usage_quota.sql`). These checks use invented rows; they say nothing about load.

@@ -6139,10 +6139,11 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get settingsSyncQuotaSnack =>
-      'O armazenamento na nuvem está cheio, por isso a sincronização foi pausada. Seus dados estão seguros neste dispositivo. Tente novamente mais tarde.';
+      'O armazenamento na nuvem está cheio. Os novos registros e as alterações mais longas ficam só neste dispositivo. Para liberar espaço, exclua categorias permanentemente na Central de arquivo. As alterações dos seus outros dispositivos continuam chegando.';
 
   @override
-  String get settingsSyncQuotaRowSub => 'Nuvem cheia — sincronização pausada';
+  String get settingsSyncQuotaRowSub =>
+      'Nuvem cheia: os novos registros ficam neste dispositivo';
 
   @override
   String get settingsSyncPausedSub =>
@@ -6151,6 +6152,73 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get settingsSyncPausedSnack =>
       'A sincronização está pausada do nosso lado por um tempo. Seus dados estão seguros neste aparelho e nada foi perdido. Ela continuará sozinha mais tarde.';
+
+  @override
+  String get syncReviewTitle => 'Alterado em dois dispositivos';
+
+  @override
+  String syncReviewRowSub(int count) {
+    return 'Para ver: $count';
+  }
+
+  @override
+  String get syncReviewIntro =>
+      'Dois dos seus dispositivos alteraram o mesmo registro, ou este dispositivo não conseguiu ler a própria versão. A versão que vale vem primeiro. A outra fica aqui e some 30 dias depois que você a vir.';
+
+  @override
+  String get syncReviewClock =>
+      'Os relógios dos dispositivos decidem qual é a mais recente. Se um estiver errado, a versão errada pode valer.';
+
+  @override
+  String get syncReviewSeenBefore => 'Já vistas';
+
+  @override
+  String get syncReviewMore =>
+      'As duas versões também diferem em algo que não aparece aqui, como o ícone, a cor ou a frequência.';
+
+  @override
+  String get syncReviewEmpty => 'Nada para ver.';
+
+  @override
+  String get syncReviewCounts => 'Esta versão vale';
+
+  @override
+  String get syncReviewOther => 'Esta versão não vale';
+
+  @override
+  String get syncReviewThisDevice => 'Este dispositivo';
+
+  @override
+  String get syncReviewOtherDevice => 'Outro dispositivo';
+
+  @override
+  String get syncReviewDeleted => 'Excluído';
+
+  @override
+  String get syncReviewSeen => 'Já vi';
+
+  @override
+  String syncReviewDropped(int count) {
+    return 'Versões antigas que não existem mais porque a lista encheu: $count';
+  }
+
+  @override
+  String syncRefusedUpdateApp(int count) {
+    return 'Salvos com uma versão mais nova do LifeOS: $count. Atualize o app para vê-los.';
+  }
+
+  @override
+  String syncRefusedTryAgain(int count) {
+    return 'Não foi possível ler: $count. Eles continuam no servidor; vamos tentar de novo.';
+  }
+
+  @override
+  String get syncRefusedNotYours =>
+      'Registros de outra conta não foram mostrados.';
+
+  @override
+  String get syncUpdateAppSnack =>
+      'Sincronização concluída. Alguns registros precisam de uma versão mais nova do LifeOS: atualize o app.';
 
   @override
   String get settingsRowExportTitle => 'Exportar';
@@ -16128,6 +16196,22 @@ class AppLocalizationsPt extends AppLocalizations {
       'Confirmar a permissão de acesso externo novamente';
 
   @override
+  String get consentUsageTitle => 'Contagem do primeiro mês';
+
+  @override
+  String get consentUsageBody =>
+      'Ajuda a gente a ver se o LifeOS é útil no primeiro mês. Só quatro marcas chegam ao nosso servidor: sua primeira entrada salva e se você abre o app de novo no dia seguinte, entre os dias 7 e 13 e entre os dias 30 e 36, cada uma com a semana em que você começou e o dia em que ela chega até nós. Elas ficam ligadas à sua conta e são guardadas por no máximo 90 dias. Você só é contado se permitir até o dia da sua primeira entrada; até lá, este celular anota esse dia só para si. Sem conteúdo, sem valores, sem dados de saúde. Se você desativar, o que foi enviado é apagado na próxima vez que o app alcançar nosso servidor com você conectado à sua conta, e esta conta não volta a ser contada. O app funciona do mesmo jeito nos dois casos.';
+
+  @override
+  String get consentUsageGrant => 'Permitir a contagem';
+
+  @override
+  String get consentUsageWithdraw => 'Parar a contagem';
+
+  @override
+  String get consentUsageReconsent => 'Confirmar a contagem de novo';
+
+  @override
   String get consentNotNow => 'Agora não';
 
   @override
@@ -20290,7 +20374,15 @@ class AppLocalizationsPt extends AppLocalizations {
       'Algumas perguntas curtas em Hoje, de manhã e à noite. Pular é sempre possível.';
 
   @override
-  String get startShowRiver => 'Mostrar o rio do dia';
+  String get settingsNoticesTitle => 'Notificações';
+
+  @override
+  String get settingsNoticesSub =>
+      'Os lembretes que você define chegam na hora marcada. Por conta própria, o LifeOS escreve no máximo três vezes por semana e não à noite. Desligado: não chega nada.';
+
+  @override
+  String get settingsNoticesBlocked =>
+      'Seu celular não permite notificações do LifeOS. Você pode mudar isso nas configurações do celular.';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -26428,10 +26520,11 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get settingsSyncQuotaSnack =>
-      'O armazenamento na nuvem está cheio, por isso a sincronização foi pausada. Seus dados estão seguros neste dispositivo. Tente novamente mais tarde.';
+      'O armazenamento na nuvem está cheio. Os novos registros e as alterações mais longas ficam só neste dispositivo. Para liberar espaço, exclua categorias permanentemente na Central de arquivo. As alterações dos seus outros dispositivos continuam chegando.';
 
   @override
-  String get settingsSyncQuotaRowSub => 'Nuvem cheia — sincronização pausada';
+  String get settingsSyncQuotaRowSub =>
+      'Nuvem cheia: os novos registros ficam neste dispositivo';
 
   @override
   String get settingsSyncPausedSub =>
@@ -26440,6 +26533,73 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get settingsSyncPausedSnack =>
       'A sincronização está pausada do nosso lado por um tempo. Seus dados estão seguros neste aparelho e nada foi perdido. Ela continuará sozinha mais tarde.';
+
+  @override
+  String get syncReviewTitle => 'Alterado em dois dispositivos';
+
+  @override
+  String syncReviewRowSub(int count) {
+    return 'Para ver: $count';
+  }
+
+  @override
+  String get syncReviewIntro =>
+      'Dois dos seus dispositivos alteraram o mesmo registro, ou este dispositivo não conseguiu ler a própria versão. A versão que vale vem primeiro. A outra fica aqui e some 30 dias depois que você a vir.';
+
+  @override
+  String get syncReviewClock =>
+      'Os relógios dos dispositivos decidem qual é a mais recente. Se um estiver errado, a versão errada pode valer.';
+
+  @override
+  String get syncReviewSeenBefore => 'Já vistas';
+
+  @override
+  String get syncReviewMore =>
+      'As duas versões também diferem em algo que não aparece aqui, como o ícone, a cor ou a frequência.';
+
+  @override
+  String get syncReviewEmpty => 'Nada para ver.';
+
+  @override
+  String get syncReviewCounts => 'Esta versão vale';
+
+  @override
+  String get syncReviewOther => 'Esta versão não vale';
+
+  @override
+  String get syncReviewThisDevice => 'Este dispositivo';
+
+  @override
+  String get syncReviewOtherDevice => 'Outro dispositivo';
+
+  @override
+  String get syncReviewDeleted => 'Excluído';
+
+  @override
+  String get syncReviewSeen => 'Já vi';
+
+  @override
+  String syncReviewDropped(int count) {
+    return 'Versões antigas que não existem mais porque a lista encheu: $count';
+  }
+
+  @override
+  String syncRefusedUpdateApp(int count) {
+    return 'Salvos com uma versão mais nova do LifeOS: $count. Atualize o app para vê-los.';
+  }
+
+  @override
+  String syncRefusedTryAgain(int count) {
+    return 'Não foi possível ler: $count. Eles continuam no servidor; vamos tentar de novo.';
+  }
+
+  @override
+  String get syncRefusedNotYours =>
+      'Registros de outra conta não foram mostrados.';
+
+  @override
+  String get syncUpdateAppSnack =>
+      'Sincronização concluída. Alguns registros precisam de uma versão mais nova do LifeOS: atualize o app.';
 
   @override
   String get settingsRowExportTitle => 'Exportar';
@@ -36417,6 +36577,22 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
       'Confirmar a permissão de acesso externo novamente';
 
   @override
+  String get consentUsageTitle => 'Contagem do primeiro mês';
+
+  @override
+  String get consentUsageBody =>
+      'Ajuda a gente a ver se o LifeOS é útil no primeiro mês. Só quatro marcas chegam ao nosso servidor: sua primeira entrada salva e se você abre o app de novo no dia seguinte, entre os dias 7 e 13 e entre os dias 30 e 36, cada uma com a semana em que você começou e o dia em que ela chega até nós. Elas ficam ligadas à sua conta e são guardadas por no máximo 90 dias. Você só é contado se permitir até o dia da sua primeira entrada; até lá, este celular anota esse dia só para si. Sem conteúdo, sem valores, sem dados de saúde. Se você desativar, o que foi enviado é apagado na próxima vez que o app alcançar nosso servidor com você conectado à sua conta, e esta conta não volta a ser contada. O app funciona do mesmo jeito nos dois casos.';
+
+  @override
+  String get consentUsageGrant => 'Permitir a contagem';
+
+  @override
+  String get consentUsageWithdraw => 'Parar a contagem';
+
+  @override
+  String get consentUsageReconsent => 'Confirmar a contagem de novo';
+
+  @override
   String get consentNotNow => 'Agora não';
 
   @override
@@ -40579,5 +40755,13 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
       'Algumas perguntas curtas em Hoje, de manhã e à noite. Pular é sempre possível.';
 
   @override
-  String get startShowRiver => 'Mostrar o rio do dia';
+  String get settingsNoticesTitle => 'Notificações';
+
+  @override
+  String get settingsNoticesSub =>
+      'Os lembretes que você define chegam na hora marcada. Por conta própria, o LifeOS escreve no máximo três vezes por semana e não à noite. Desligado: não chega nada.';
+
+  @override
+  String get settingsNoticesBlocked =>
+      'Seu celular não permite notificações do LifeOS. Você pode mudar isso nas configurações do celular.';
 }
