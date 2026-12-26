@@ -29,7 +29,7 @@ class DriftFinanceGoalPort implements FinanceGoalPort {
   final DateTime Function() _clock;
 
   Expression<bool> _active($FinanceGoalsTable t, OwnerAtWrite o) =>
-      t.deletedAt.isNull() & o.owns(_db.financeGoals);
+      t.deletedAt.isNull() & t.ownerRef.equals(o.ownerRef);
 
   @override
   Future<List<FinanceGoalRecord>> goals(String ownerRef) async {
@@ -65,7 +65,7 @@ class DriftFinanceGoalPort implements FinanceGoalPort {
           .insert(
             FinanceGoalsCompanion.insert(
               id: recordId,
-              ownerRef: Value(o.rowOwner),
+              ownerRef: Value(o.ownerRef),
               name: row.name,
               targetAmount: target,
               currency: Value(row.target.currency),
