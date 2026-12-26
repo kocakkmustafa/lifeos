@@ -188,12 +188,8 @@ void main() {
     await SyncService.syncNow();
     expect((await f.payloadOf(_id(11)))['updatedAtEpochMs'], before);
     expect(
-      HiveService.readEntry(_id(11))!['occurredAt'],
-      startsWith(
-        DateTime.fromMillisecondsSinceEpoch(
-          ago(_day * 90),
-        ).toIso8601String().substring(0, 19),
-      ),
+      HiveService.readEntry(_id(11))!['occurredAtEpochMs'],
+      ago(_day * 90),
     );
     await HiveService.writeTrackerEntry(_id(11), {
       ...HiveService.readEntry(_id(11))!,

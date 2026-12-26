@@ -390,7 +390,7 @@ class SyncService {
         absentUnchanged: absentUnchangedAfterPull(
           local: after,
           remoteIds: onServer,
-          cursorEpochMs: _ranBefore ? guardCursor : 0,
+          cursorEpochMs: guardCursor,
           nowEpochMs: DateTime.now().millisecondsSinceEpoch,
         ),
       );
@@ -557,7 +557,7 @@ class SyncService {
     // durur: sonraki senkron imleci ilerletse de diriltilmezler.
     final guardCursor = _guardCursor(lastSync);
     final offlineTooLong = isOfflineBeyondTombstoneRetention(
-      lastSyncEpochMs: _ranBefore ? guardCursor : 0,
+      lastSyncEpochMs: guardCursor,
       nowEpochMs: DateTime.now().millisecondsSinceEpoch,
     );
     final heldMap = _readResurrectionHeld();
@@ -721,14 +721,12 @@ class SyncService {
     return (meta['lastSyncAtEpochMs'] as int?) ?? 0;
   }
 
-  /// Before its first complete encrypted run a phone cannot know that a record
-  /// missing on the server was deleted elsewhere: an older app never sent plans
-  /// and left entries behind. Then every record is sent (L2-133).
-  static bool get _ranBefore =>
-      HiveService.readScopedMeta()[kSyncRunAtMetaKey] is int;
-
+  /// 0 (no guard) before the first complete encrypted run: an older app never
+  /// sent plans and left entries behind, so nothing missing was deleted (L2-133).
   static int _guardCursor(int cursor) =>
-      guardCursorEpochMs(HiveService.readScopedMeta(), cursor);
+      HiveService.readScopedMeta()[kSyncRunAtMetaKey] is int
+      ? guardCursorEpochMs(HiveService.readScopedMeta(), cursor)
+      : 0;
 
   static Future<void> _setLastSyncForUser(String userId, int value) async {
     await HiveService.updateScopedMeta({'lastSyncAtEpochMs': value});
@@ -767,7 +765,7 @@ class SyncService {
     )) {
       final dto = TrackerDto.fromRow(row);
       observed.plainIds.add(dto.id);
-      maxSeen = _maxIso(maxSeen, dto.updatedAtIso);
+      maxSeen = _max(maxSeen, dto.toLocal().updatedAtEpochMs);
       await lifetime.local(
         () => _applyRemoteTracker(dto, stats, lifetime.checkCurrent),
       );
@@ -780,7 +778,7 @@ class SyncService {
     )) {
       final dto = TrackerEntryDto.fromRow(row);
       observed.plainIds.add(dto.id);
-      maxSeen = _maxIso(maxSeen, dto.updatedAtIso);
+      maxSeen = _max(maxSeen, dto.toLocal().updatedAtEpochMs);
       await lifetime.local(
         () => _applyRemoteEntry(dto, lastSync, stats, lifetime.checkCurrent),
       );
@@ -1321,7 +1319,7 @@ class SyncService {
   ) => _pullTracker(
     dto.id,
     dto.toLocal().toMap(),
-    _parseUpdatedAt(dto.updatedAtIso),
+    dto.toLocal().updatedAtEpochMs,
     dto.deviceId ?? '',
     conflicts,
     checkCurrent,
@@ -1334,24 +1332,14 @@ class SyncService {
     void Function() checkCurrent,
   ) => _pullEntry(
     dto.toLocal(),
-    _parseUpdatedAt(dto.updatedAtIso),
+    dto.toLocal().updatedAtEpochMs,
     dto.deviceId ?? '',
     lastSync,
     stats,
     checkCurrent,
   );
 
-  static int _parseUpdatedAt(String? value, {int fallback = 0}) {
-    if (value == null) return fallback;
-    final dt = DateTime.tryParse(value);
-    if (dt != null) return dt.millisecondsSinceEpoch;
-    return fallback;
-  }
-
-  static int _maxIso(int current, String? iso) {
-    final next = _parseUpdatedAt(iso, fallback: current);
-    return next > current ? next : current;
-  }
+  static int _max(int a, int b) => a > b ? a : b;
 
   /// Last-write-wins with a tiebreak on the two ROWS' authoring devices.
   ///
