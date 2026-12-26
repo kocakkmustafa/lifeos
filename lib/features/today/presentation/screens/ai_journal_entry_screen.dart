@@ -21,6 +21,7 @@ import 'package:lifeos/app/di/today_providers.dart';
 import 'package:lifeos/features/education/education_invalidate.dart';
 import 'package:lifeos/features/paywall/paywall_screen.dart';
 import 'package:lifeos/features/today/presentation/widgets/ai_confirmation_sheet.dart';
+import 'package:lifeos/features/brain/presentation/related_records_line.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
@@ -314,6 +315,13 @@ class _AiJournalEntryScreenState extends ConsumerState<AiJournalEntryScreen> {
                     ),
                     enabled: !_isProcessing,
                   ),
+                ),
+              ),
+              // L2-097: the person's own past records that share words.
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxHeight: 96),
+                child: SingleChildScrollView(
+                  child: RelatedRecordsLine(draft: _controller),
                 ),
               ),
               const SizedBox(height: 12),

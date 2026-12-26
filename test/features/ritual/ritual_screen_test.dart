@@ -13,11 +13,13 @@ import 'package:lifeos/app/di/ai_gateway_providers.dart';
 import 'package:lifeos/app/router.dart';
 import 'package:lifeos/application/story/kinds/expense_kind.dart';
 import 'package:lifeos/application/story/story_kinds.dart';
+import 'package:lifeos/core/services/memory_category_preferences.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/data/story/story_origin_memory.dart';
 import 'package:lifeos/domain/story/story_totals.dart';
 import 'package:lifeos/features/assets/providers/assets_providers.dart';
+import 'package:lifeos/features/brain/presentation/related_records_line.dart';
 import 'package:lifeos/features/chat/chat_entry.dart';
 import 'package:lifeos/features/chat/chat_pending_store.dart';
 import 'package:lifeos/features/finance/providers/finance_planning_providers.dart';
@@ -28,6 +30,7 @@ import 'package:lifeos/features/ritual/ritual_screen.dart';
 import 'package:lifeos/features/story/confirm_strip_hook.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/app_theme.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../app/di/story_binding_harness.dart';
 
@@ -155,6 +158,7 @@ void main() {
     WidgetTester t, {
     Set<RitualArea> inUse = const {RitualArea.finance, RitualArea.life},
     bool healthAllowed = false,
+    bool related = false,
   }) async {
     t.view.physicalSize = const Size(900, 3200);
     t.view.devicePixelRatio = 1;
@@ -162,6 +166,7 @@ void main() {
     final container = ProviderContainer(
       overrides: [
         ritualClockProvider.overrideWithValue(() => now),
+        relatedRecordsSwitchProvider.overrideWithValue(related),
         ritualAreasProvider.overrideWith((ref) async => inUse),
         ritualHealthAllowedProvider.overrideWithValue((_) => healthAllowed),
         ritualStripProvider.overrideWithValue(
@@ -258,6 +263,37 @@ void main() {
       isNot(contains('/ritual/:slot')),
     );
   });
+
+  for (final on in const [true, false]) {
+    ritualTest('L2-097: past records that share words stand under the answer '
+        'field, switch ${on ? 'on' : 'off'}', (t) async {
+      SharedPreferences.setMockInitialValues({
+        for (final c in MemoryCategoryPreferences.categories)
+          MemoryCategoryPreferences.key(c): true,
+      });
+      await t.runAsync(
+        () => HiveService.writeJournalEntries([
+          {
+            'id': 'j1',
+            'date': '2026-01-05T08:00:00.000',
+            'title': 'Sabah koşusu',
+            'content': 'Parkta koşu yaptım',
+          },
+        ]),
+      );
+      now = DateTime(2026, 3, 10, 7, 30);
+      final app = await pump(t, related: on);
+      await openFromCard(t, app);
+      await t.enterText(input, 'yine koşuya çıkacağım');
+      await t.pump(const Duration(milliseconds: 400));
+      await quiet(t);
+      expect(
+        find.byKey(const ValueKey('related-entry-j1')),
+        on ? findsOneWidget : findsNothing,
+      );
+      return app;
+    });
+  }
 
   ritualTest('morning with two areas: two questions, an answer is its own '
       'strip item, choose writes one journal row on that day, then nothing '
