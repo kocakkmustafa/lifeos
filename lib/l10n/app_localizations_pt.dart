@@ -6153,6 +6153,66 @@ class AppLocalizationsPt extends AppLocalizations {
       'A sincronização está pausada do nosso lado por um tempo. Seus dados estão seguros neste aparelho e nada foi perdido. Ela continuará sozinha mais tarde.';
 
   @override
+  String get syncReviewTitle => 'Alterado em dois dispositivos';
+
+  @override
+  String syncReviewRowSub(int count) {
+    return 'Para ver: $count';
+  }
+
+  @override
+  String get syncReviewIntro =>
+      'Dois dos seus dispositivos alteraram o mesmo registro. Vale a alteração mais recente. A outra versão fica aqui, só neste dispositivo.';
+
+  @override
+  String get syncReviewClock =>
+      'Os relógios dos dispositivos decidem qual é a mais recente. Se um estiver errado, a versão errada pode valer.';
+
+  @override
+  String get syncReviewEmpty => 'Nada para ver.';
+
+  @override
+  String get syncReviewCounts => 'Esta versão vale';
+
+  @override
+  String get syncReviewOther => 'Esta versão não vale';
+
+  @override
+  String get syncReviewThisDevice => 'Este dispositivo';
+
+  @override
+  String get syncReviewOtherDevice => 'Outro dispositivo';
+
+  @override
+  String get syncReviewDeleted => 'Excluído';
+
+  @override
+  String get syncReviewSeen => 'Já vi';
+
+  @override
+  String syncReviewDropped(int count) {
+    return 'Versões antigas que não existem mais porque a lista encheu: $count';
+  }
+
+  @override
+  String syncRefusedUpdateApp(int count) {
+    return 'Salvos com uma versão mais nova do LifeOS: $count. Atualize o app para vê-los.';
+  }
+
+  @override
+  String syncRefusedTryAgain(int count) {
+    return 'Não foi possível ler: $count. Eles continuam no servidor; vamos tentar de novo.';
+  }
+
+  @override
+  String get syncRefusedNotYours =>
+      'Registros de outra conta não foram mostrados.';
+
+  @override
+  String get syncUpdateAppSnack =>
+      'Sincronização concluída. Alguns registros precisam de uma versão mais nova do LifeOS: atualize o app.';
+
+  @override
   String get settingsRowExportTitle => 'Exportar';
 
   @override
@@ -26437,6 +26497,66 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get settingsSyncPausedSnack =>
       'A sincronização está pausada do nosso lado por um tempo. Seus dados estão seguros neste aparelho e nada foi perdido. Ela continuará sozinha mais tarde.';
+
+  @override
+  String get syncReviewTitle => 'Alterado em dois dispositivos';
+
+  @override
+  String syncReviewRowSub(int count) {
+    return 'Para ver: $count';
+  }
+
+  @override
+  String get syncReviewIntro =>
+      'Dois dos seus dispositivos alteraram o mesmo registro. Vale a alteração mais recente. A outra versão fica aqui, só neste dispositivo.';
+
+  @override
+  String get syncReviewClock =>
+      'Os relógios dos dispositivos decidem qual é a mais recente. Se um estiver errado, a versão errada pode valer.';
+
+  @override
+  String get syncReviewEmpty => 'Nada para ver.';
+
+  @override
+  String get syncReviewCounts => 'Esta versão vale';
+
+  @override
+  String get syncReviewOther => 'Esta versão não vale';
+
+  @override
+  String get syncReviewThisDevice => 'Este dispositivo';
+
+  @override
+  String get syncReviewOtherDevice => 'Outro dispositivo';
+
+  @override
+  String get syncReviewDeleted => 'Excluído';
+
+  @override
+  String get syncReviewSeen => 'Já vi';
+
+  @override
+  String syncReviewDropped(int count) {
+    return 'Versões antigas que não existem mais porque a lista encheu: $count';
+  }
+
+  @override
+  String syncRefusedUpdateApp(int count) {
+    return 'Salvos com uma versão mais nova do LifeOS: $count. Atualize o app para vê-los.';
+  }
+
+  @override
+  String syncRefusedTryAgain(int count) {
+    return 'Não foi possível ler: $count. Eles continuam no servidor; vamos tentar de novo.';
+  }
+
+  @override
+  String get syncRefusedNotYours =>
+      'Registros de outra conta não foram mostrados.';
+
+  @override
+  String get syncUpdateAppSnack =>
+      'Sincronização concluída. Alguns registros precisam de uma versão mais nova do LifeOS: atualize o app.';
 
   @override
   String get settingsRowExportTitle => 'Exportar';

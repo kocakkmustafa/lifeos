@@ -6186,6 +6186,66 @@ class AppLocalizationsIt extends AppLocalizations {
       'La sincronizzazione è in pausa da parte nostra per un po\'. I tuoi dati sono al sicuro su questo dispositivo e non è andato perso nulla. Riprenderà da sola più tardi.';
 
   @override
+  String get syncReviewTitle => 'Modificato su due dispositivi';
+
+  @override
+  String syncReviewRowSub(int count) {
+    return 'Da guardare: $count';
+  }
+
+  @override
+  String get syncReviewIntro =>
+      'Due dei tuoi dispositivi hanno modificato la stessa voce. Vale la modifica più recente. L’altra versione resta qui, solo su questo dispositivo.';
+
+  @override
+  String get syncReviewClock =>
+      'Sono gli orologi dei dispositivi a decidere qual è la più recente. Se uno è sbagliato, può valere la versione sbagliata.';
+
+  @override
+  String get syncReviewEmpty => 'Niente da guardare.';
+
+  @override
+  String get syncReviewCounts => 'Questa versione vale';
+
+  @override
+  String get syncReviewOther => 'Questa versione non vale';
+
+  @override
+  String get syncReviewThisDevice => 'Questo dispositivo';
+
+  @override
+  String get syncReviewOtherDevice => 'Altro dispositivo';
+
+  @override
+  String get syncReviewDeleted => 'Eliminato';
+
+  @override
+  String get syncReviewSeen => 'Ho visto';
+
+  @override
+  String syncReviewDropped(int count) {
+    return 'Versioni vecchie non più presenti perché l’elenco era pieno: $count';
+  }
+
+  @override
+  String syncRefusedUpdateApp(int count) {
+    return 'Salvati con una versione più recente di LifeOS: $count. Aggiorna l’app per vederli.';
+  }
+
+  @override
+  String syncRefusedTryAgain(int count) {
+    return 'Non leggibili: $count. Restano sul server; riproveremo.';
+  }
+
+  @override
+  String get syncRefusedNotYours =>
+      'Le voci di un altro account non sono state mostrate.';
+
+  @override
+  String get syncUpdateAppSnack =>
+      'Sincronizzazione completata. Alcune voci richiedono una versione più recente di LifeOS: aggiorna l’app.';
+
+  @override
   String get settingsRowExportTitle => 'Esporta';
 
   @override

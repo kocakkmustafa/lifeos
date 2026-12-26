@@ -6128,6 +6128,65 @@ class AppLocalizationsHi extends AppLocalizations {
       'सिंक हमारी ओर से कुछ समय के लिए रुका हुआ है। आपका डेटा इस डिवाइस पर सुरक्षित है और कुछ भी नहीं खोया। बाद में यह अपने आप फिर चलेगा।';
 
   @override
+  String get syncReviewTitle => 'दो डिवाइस पर बदला गया';
+
+  @override
+  String syncReviewRowSub(int count) {
+    return 'देखने के लिए: $count';
+  }
+
+  @override
+  String get syncReviewIntro =>
+      'आपके दो डिवाइस ने एक ही रिकॉर्ड बदला। बाद वाला बदलाव मान्य है। दूसरा संस्करण यहीं रहता है, सिर्फ़ इस डिवाइस पर।';
+
+  @override
+  String get syncReviewClock =>
+      'कौन-सा बदलाव बाद का है, यह डिवाइस की घड़ियाँ तय करती हैं। अगर कोई घड़ी ग़लत है, तो ग़लत संस्करण मान्य हो सकता है।';
+
+  @override
+  String get syncReviewEmpty => 'देखने के लिए कुछ नहीं है।';
+
+  @override
+  String get syncReviewCounts => 'यह संस्करण मान्य है';
+
+  @override
+  String get syncReviewOther => 'यह संस्करण मान्य नहीं है';
+
+  @override
+  String get syncReviewThisDevice => 'यह डिवाइस';
+
+  @override
+  String get syncReviewOtherDevice => 'दूसरा डिवाइस';
+
+  @override
+  String get syncReviewDeleted => 'हटाया गया';
+
+  @override
+  String get syncReviewSeen => 'मैंने देख लिया';
+
+  @override
+  String syncReviewDropped(int count) {
+    return 'सूची भर जाने से हटे पुराने संस्करण: $count';
+  }
+
+  @override
+  String syncRefusedUpdateApp(int count) {
+    return 'LifeOS के नए संस्करण से सहेजे गए: $count। इन्हें देखने के लिए ऐप अपडेट करें।';
+  }
+
+  @override
+  String syncRefusedTryAgain(int count) {
+    return 'पढ़े नहीं जा सके: $count। वे सर्वर पर रहते हैं; हम फिर कोशिश करेंगे।';
+  }
+
+  @override
+  String get syncRefusedNotYours => 'दूसरे खाते के रिकॉर्ड नहीं दिखाए गए।';
+
+  @override
+  String get syncUpdateAppSnack =>
+      'सिंक पूरा हुआ। कुछ रिकॉर्ड के लिए LifeOS का नया संस्करण चाहिए: ऐप अपडेट करें।';
+
+  @override
   String get settingsRowExportTitle => 'एक्सपोर्ट करें';
 
   @override
