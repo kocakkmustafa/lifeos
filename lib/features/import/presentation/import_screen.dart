@@ -186,6 +186,7 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
             child: failure != null
                 ? FailureDetailBlock(
                     failure: failure,
+                    message: message.isEmpty ? null : message,
                     style: LifeType.caption(
                       context,
                     ).copyWith(color: LifePalette.of(context).danger),
@@ -241,7 +242,13 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
     try {
       picked = await ref.read(importFilePickerProvider)(typeGroup);
     } catch (e, st) {
-      if (mounted) setState(() => _failure = appFailureFrom(e, st));
+      // L2-156: nothing was picked, so nothing can have been lost.
+      if (mounted) {
+        setState(() {
+          _error = AppLocalizations.of(context)!.importPickerFailed;
+          _failure = appFailureFrom(e, st);
+        });
+      }
       return;
     }
     if (picked == null) return;
@@ -293,7 +300,12 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
     } catch (e, st) {
       // mühür P2-2 / LIFE-177c — ham istisna ana iletide GÖSTERİLMEZ; eşleyici
       // iletisi görünür, ham metin yalnız katlanır "Ayrıntı" alanındadır.
-      if (mounted) setState(() => _failure = appFailureFrom(e, st));
+      if (mounted) {
+        setState(() {
+          _error = null;
+          _failure = appFailureFrom(e, st);
+        });
+      }
     } finally {
       // İçerik bellekte; seçicinin kopyası artık gerekmez.
       await AppTempFiles.deleteAfterUse(file.path);
@@ -821,7 +833,12 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
         _stage = _ImportStage.result;
       });
     } catch (e, st) {
-      if (mounted) setState(() => _failure = appFailureFrom(e, st));
+      if (mounted) {
+        setState(() {
+          _error = null;
+          _failure = appFailureFrom(e, st);
+        });
+      }
       // mühür P1-1 — apply yarıda kalırsa plan bayatlar; tazelemeden retry
       // sessiz ikizleme üretir (önceden yazılmış önek satırlar plan'da hâlâ
       // "apply" görünür ve kullanıcı tekrar dener → aynı satırlar İKİNCİ kez

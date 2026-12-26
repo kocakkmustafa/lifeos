@@ -72,7 +72,11 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text(_en.importPickFile));
       await tester.pumpAndSettle();
-      _mappedNoRaw();
+      // L2-156: its own sentence; "your last change may not have been saved"
+      // was not true here.
+      expect(find.textContaining(_raw), findsNothing);
+      expect(find.text(_en.importPickerFailed), findsOneWidget);
+      expect(find.textContaining(_en.appFailureUnknownSafe), findsNothing);
       await tester.tap(find.text(_en.appFailureDetailsLabel));
       await tester.pump();
       expect(find.textContaining(_raw), findsOneWidget);

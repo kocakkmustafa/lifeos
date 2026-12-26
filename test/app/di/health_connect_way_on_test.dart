@@ -4,6 +4,7 @@
 // phone, one that needs an update, a sheet that did not open, a refusal.
 // The real binding, port, adapter and screen run; only the platform's
 // channel answers from the test. All data is invented.
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -21,9 +22,13 @@ import 'package:lifeos/core/privacy/consent_providers.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/data/sources/health_connect_adapter.dart';
 import 'package:lifeos/data/sources/health_read_port.dart';
+import 'package:lifeos/data/sources/healthkit_adapter.dart';
 import 'package:lifeos/domain/consent/consent.dart';
 import 'package:lifeos/domain/sources/source_types.dart';
 import 'package:lifeos/domain/story/story_types.dart';
+import 'package:lifeos/features/health/integrations/health_platform_service.dart';
+import 'package:lifeos/features/health/integrations/health_sync_provider.dart';
+import 'package:lifeos/features/health/widgets/health_connect_card.dart';
 import 'package:lifeos/features/sources/health_source_connect_screen.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 
@@ -134,6 +139,12 @@ void main() {
   void bindScreenWay() => bindHealthSourceConnect(
     h.db,
     sources: Sources.forTest([
+      HealthSourceAdapter(
+        sourceId: 'healthkit',
+        platform: HealthPlatform.appleHealth,
+        release: KindRelease.on,
+        now: () => h.now,
+      ),
       healthConnectAdapter(release: KindRelease.on, now: () => h.now),
     ]),
     kinds: StoryKinds.forTest([MeasureKind()]),
@@ -144,7 +155,10 @@ void main() {
 
   /// The start's own binding on Android, for [account] (null = a guest)
   /// without any consent.
-  void bindReal({required String? account}) {
+  void bindReal({
+    required String? account,
+    HealthPlatform platform = HealthPlatform.healthConnect,
+  }) {
     ScopeService.setCurrentUserId(account);
     final c = ProviderContainer(
       overrides: [
@@ -153,17 +167,15 @@ void main() {
       ],
     );
     addTearDown(c.dispose);
-    startHealthReadPort(
-      c.read,
-      on: true,
-      platform: HealthPlatform.healthConnect,
-    );
+    startHealthReadPort(c.read, on: true, platform: platform);
     bindScreenWay();
   }
 
   /// The real port with the person's consent given.
-  HealthReadPort consentedPort() => PackageHealthReadPort(
-    platform: HealthPlatform.healthConnect,
+  HealthReadPort consentedPort([
+    HealthPlatform platform = HealthPlatform.healthConnect,
+  ]) => PackageHealthReadPort(
+    platform: platform,
     consented: (_) => true,
     health: _Health(),
   );
@@ -372,4 +384,64 @@ void main() {
     await tap(t, 'health-blocked-retry');
     expect(key('health-connect-go'), findsOneWidget);
   });
+
+  for (final (platform, words, target) in [
+    (HealthPlatform.appleHealth, _en.healthSourceApple, TargetPlatform.iOS),
+    (
+      HealthPlatform.healthConnect,
+      _en.healthSourceAndroid,
+      TargetPlatform.android,
+    ),
+  ]) {
+    testWidgets('$words, from the card of Discover: a guest and an account '
+        'without permission read why, and with it the sheet is asked for', (
+      t,
+    ) async {
+      debugDefaultTargetPlatformOverride = target;
+      try {
+        Future<void> fromCard() async {
+          await t.pumpWidget(const SizedBox());
+          await t.pumpWidget(
+            ProviderScope(
+              overrides: [
+                healthPlatformServiceProvider.overrideWithValue(
+                  HealthPlatformServiceStub(),
+                ),
+              ],
+              child: const MaterialApp(
+                locale: Locale('en'),
+                localizationsDelegates: AppLocalizations.localizationsDelegates,
+                supportedLocales: AppLocalizations.supportedLocales,
+                home: Scaffold(
+                  body: HealthConnectCard(compact: true, sourceStrip: true),
+                ),
+              ),
+            ),
+          );
+          await settle(t);
+          await t.tap(find.text(_en.healthConnectCta));
+          await settle(t);
+        }
+
+        bindReal(account: null, platform: platform);
+        await fromCard();
+        expect(find.text(_en.healthNeedsSignIn), findsOneWidget);
+        neverCouldNotRead();
+
+        bindReal(account: 'user-a', platform: platform);
+        await fromCard();
+        expect(find.text(_en.healthNeedsPermission(words)), findsOneWidget);
+        neverCouldNotRead();
+        expect(calls, isNot(contains('requestAuthorization')));
+
+        HealthReadPorts.current = consentedPort(platform);
+        bindScreenWay();
+        await fromCard();
+        await tap(t, 'health-connect-go');
+        expect(calls.where((c) => c == 'requestAuthorization'), hasLength(1));
+      } finally {
+        debugDefaultTargetPlatformOverride = null;
+      }
+    });
+  }
 }
