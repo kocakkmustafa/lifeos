@@ -6,6 +6,10 @@
 /// twice.
 library;
 
+import 'package:lifeos/application/story/kinds/routine_reading.dart'
+    show RoutineLogState;
+import 'package:lifeos/application/story/kinds/saved_row_change.dart';
+import 'package:lifeos/application/story/story_history.dart' show savedField;
 import 'package:lifeos/application/story/story_kind_support.dart';
 import 'package:lifeos/domain/model_check/model_answer_sources.dart';
 import 'package:lifeos/domain/routing/message_router.dart';
@@ -23,7 +27,28 @@ class HabitCheckProposal extends Proposal {
     required this.day,
     required this.skipped,
     this.note = '',
-  });
+  }) : saved = false,
+       open = false;
+
+  /// A saved day log as the history corrects it: its day and its state.
+  /// [open]: neither done nor skipped, the state is asked.
+  HabitCheckProposal.saved({
+    required String recordId,
+    required this.routineId,
+    required this.habit,
+    required this.day,
+    required this.skipped,
+    this.open = false,
+  }) : saved = true,
+       note = '',
+       ref = SourceRecordRef(
+         sourceId: '',
+         externalId: recordId,
+         readAt: DateTime.fromMillisecondsSinceEpoch(0, isUtc: true),
+       );
+
+  final bool saved;
+  final bool open;
 
   final SourceRecordRef ref;
 
@@ -43,7 +68,13 @@ class HabitCheckProposal extends Proposal {
   @override
   SourceSpan get span => const SourceSpan(0, 0);
   @override
-  SourceRecordRef? get source => ref;
+  SourceRecordRef? get source => saved ? null : ref;
+
+  RoutineLogState? get logState => open
+      ? null
+      : skipped
+      ? RoutineLogState.skipped
+      : RoutineLogState.done;
 
   @override
   List<SourcedField> get fields => [
@@ -54,12 +85,44 @@ class HabitCheckProposal extends Proposal {
       spec: const TextSpec(),
       value: habit.trim().isEmpty ? null : habit.trim(),
     ),
-    SourcedField(key: 'day', spec: const DaySpec(), value: day),
+    if (saved)
+      savedField(
+        'state',
+        const ChoiceSpec(['storyRoutineStateDone', 'storyRoutineStateSkipped']),
+        logState?.option,
+      ),
+    SourcedField(
+      key: 'day',
+      spec: const DaySpec(),
+      value: day,
+      conversion: saved
+          ? SourceConversion.confirmed
+          : SourceConversion.asWritten,
+    ),
   ];
 
-  /// A source record is taken as it is: no field is changed here.
+  /// A source record is taken as it is; the day and the state of a saved
+  /// one are corrected in the history.
   @override
-  Proposal withField(String key, Object? value) => this;
+  Proposal withField(String key, Object? value) {
+    if (!saved) return this;
+    final state = RoutineLogState.ofOption(value);
+    return switch (key) {
+      'day' when value is String => _fixed(day: value),
+      'state' when state != null => _fixed(state: state),
+      _ => this,
+    };
+  }
+
+  HabitCheckProposal _fixed({String? day, RoutineLogState? state}) =>
+      HabitCheckProposal.saved(
+        recordId: ref.externalId,
+        routineId: routineId,
+        habit: habit,
+        day: day ?? this.day,
+        skipped: state == null ? skipped : state == RoutineLogState.skipped,
+        open: state == null && open,
+      );
 
   @override
   Map<String, Object?> toJson() => {
@@ -121,6 +184,24 @@ abstract interface class HabitCheckPort {
   Future<List<SavedCheck>> checksOn(String ownerRef, String day);
 }
 
+/// What a day log store offers the history beside its port. A port without
+/// it takes no correction and no deletion.
+abstract interface class HabitCheckEditor {
+  /// The standing day log [logId] of a routine of [ownerRef], or null.
+  Future<HabitCheckProposal?> saved(String ownerRef, String logId);
+
+  /// The log [c.recordId] on [day], done or skipped; its note and number
+  /// stay. Rejected 'exists' when its routine has a log on that day.
+  Future<WriteResult> amend(
+    KindWriteContext c, {
+    required String day,
+    required bool skipped,
+  });
+
+  /// Marks the log [c.recordId] deleted.
+  Future<WriteResult> remove(KindWriteContext c);
+}
+
 const kHabitForeignOwner = 'owner';
 const kHabitNoGate = 'no_gate';
 const kHabitNoRoutine = 'no_routine';
@@ -139,6 +220,22 @@ class HabitCheckWriter implements KindWriter {
     if (port == null) return const KindWriteResult(StoryWriteStatus.noGate);
     if (p is! HabitCheckProposal) {
       return const KindWriteResult(StoryWriteStatus.rejected, error: 'kind');
+    }
+    if (c.op == WriteOp.delete || c.correction) {
+      final Object asked = port;
+      if (asked is! HabitCheckEditor || !namesStandingRow(c)) {
+        return const KindWriteResult(StoryWriteStatus.rejected, error: 'op');
+      }
+      if (c.op != WriteOp.delete && p.open) {
+        return const KindWriteResult(StoryWriteStatus.rejected, error: 'asked');
+      }
+      return savedRowResult(
+        c.op == WriteOp.delete
+            ? await asked.remove(c)
+            : await asked.amend(c, day: p.day, skipped: p.skipped),
+        c,
+        foreignOwner: kHabitForeignOwner,
+      );
     }
     final r = await port.writeCheck(
       c,
@@ -198,6 +295,11 @@ class HabitCheckKind implements StoryKind, KindDuplicates {
   List<FieldProblem> validate(Proposal p, StoryContext ctx) => [
     if (p is HabitCheckProposal && parseStoryDay(p.day) == null)
       const FieldProblem('day', 'notADay'),
+    if (p is HabitCheckProposal && p.saved) ...[
+      if (p.open) const FieldProblem('state', 'asked'),
+      if (p.day.compareTo(storyDay(ctx.now)) > 0)
+        const FieldProblem('day', 'future'),
+    ],
   ];
 
   @override

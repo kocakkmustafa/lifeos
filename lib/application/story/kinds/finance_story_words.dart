@@ -369,3 +369,79 @@ Future<KindWriteResult> gatedStoryWrite(
     error: r.error,
   );
 }
+
+/// L2-080 — what a finance store offers the history beside its port: the
+/// change and the deletion of ONE standing row, found by its id. A port
+/// without it takes no correction and no deletion.
+abstract interface class StoryRowEditor<R> {
+  /// Every value of [row] over the owner's standing row [recordId], its name
+  /// too; the currency of the row never changes. Throws when there is none.
+  Future<void> amend(String ownerRef, String recordId, R row);
+
+  /// Marks the owner's standing row [recordId] deleted.
+  Future<void> remove(String ownerRef, String recordId);
+}
+
+/// Another standing record already has the corrected name.
+class StoryNameTaken implements Exception {
+  const StoryNameTaken();
+}
+
+/// Another of [rows] than [id] has [key]. A record that has it already keeps
+/// it: a change of another value is not refused for an old double name.
+bool nameTakenBy<R>(
+  Iterable<R> rows,
+  String id, {
+  required String Function(R row) idOf,
+  required Object Function(R row) keyOf,
+  required Object key,
+}) =>
+    rows.any((r) => idOf(r) != id && keyOf(r) == key) &&
+    !rows.any((r) => idOf(r) == id && keyOf(r) == key);
+
+/// A correction ([row]) or a deletion of the record [c] names, as ONE gated
+/// write. [taken]: another standing record of the owner has the new name
+/// (asked before the write and again inside its transaction).
+Future<KindWriteResult> storyRowChange<R>(
+  KindWriteContext c, {
+  required String kind,
+  required StoryRowEditor<R>? editor,
+  R? row,
+  Future<bool> Function()? taken,
+  String Function() activeOwner = activeFinanceOwner,
+}) async {
+  KindWriteResult refused(String why) => KindWriteResult(
+    StoryWriteStatus.rejected,
+    recordId: c.recordId,
+    error: why,
+  );
+  if (activeOwner() != c.ownerRef) {
+    return KindWriteResult(StoryWriteStatus.foreignOwner, recordId: c.recordId);
+  }
+  final delete = c.op == WriteOp.delete;
+  if (editor == null || (!delete && (c.op != WriteOp.update || row == null))) {
+    return refused('op');
+  }
+  if (c.replaces == null || c.replaces != c.recordId) {
+    return refused('replaces');
+  }
+  try {
+    if (!delete && taken != null && await taken()) return refused('exists');
+  } on Object catch (e) {
+    return KindWriteResult(
+      StoryWriteStatus.failed,
+      recordId: c.recordId,
+      error: e.runtimeType.toString(),
+    );
+  }
+  return gatedStoryWrite(
+    c,
+    kind: kind,
+    activeOwner: activeOwner,
+    apply: () async {
+      if (delete) return editor.remove(c.ownerRef, c.recordId);
+      if (taken != null && await taken()) throw const StoryNameTaken();
+      await editor.amend(c.ownerRef, c.recordId, row as R);
+    },
+  );
+}

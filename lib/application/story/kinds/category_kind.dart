@@ -93,7 +93,12 @@ class CategoryProposal extends Proposal {
     required this.partIndex,
     required this.span,
     required this.title,
+    this.savedId,
   });
+
+  /// The saved category the name was read from (the history); null for a
+  /// new one.
+  final String? savedId;
 
   @override
   String get kindId => CategoryKind.kindId;
@@ -113,6 +118,7 @@ class CategoryProposal extends Proposal {
     'title' => CategoryProposal(
       partIndex: partIndex,
       span: span,
+      savedId: savedId,
       title: SourcedField(
         key: 'title',
         spec: title.spec,
@@ -152,6 +158,7 @@ class CategoryWriter implements KindWriter {
       return const KindWriteResult(StoryWriteStatus.rejected, error: 'kind');
     }
     final title = p.titleValue?.trim();
+    if (changesStoryRow(c)) return _change(port, title, c);
     if (title == null || title.isEmpty) {
       return const KindWriteResult(StoryWriteStatus.rejected, error: 'asked');
     }
@@ -183,6 +190,29 @@ class CategoryWriter implements KindWriter {
       );
     }
     return storyResultOf(r, own);
+  }
+
+  /// The new name of the saved category, or its way into the archive.
+  Future<KindWriteResult> _change(
+    CategoryStoryPort port,
+    String? title,
+    KindWriteContext c,
+  ) async {
+    final rows = port is TrackerRowStory ? port as TrackerRowStory : null;
+    final why = rows == null ? 'op' : storyRowRefusal(c);
+    if (why != null) {
+      return KindWriteResult(StoryWriteStatus.rejected, error: why);
+    }
+    if (c.op == WriteOp.delete) {
+      return storyRowResultOf(await rows!.archiveTracker(c), c.recordId);
+    }
+    if (title == null || title.isEmpty) {
+      return const KindWriteResult(StoryWriteStatus.rejected, error: 'asked');
+    }
+    return storyRowResultOf(
+      await rows!.amendTracker(c, title: title),
+      c.recordId,
+    );
   }
 
   /// A category has no derived rows.
@@ -290,7 +320,10 @@ class CategoryKind implements StoryKind {
     final title = c.titleValue?.trim();
     final port = _port ?? CategoryStoryPorts.current;
     final known = _read(port, ctx.input.ownerRef);
+    // Its own name is no other's; another's name is refused by the writer.
+    final saved = c.savedId != null;
     final same =
+        !saved &&
         title != null &&
         known != null &&
         known.any((k) => trackerNameKey(k.title) == trackerNameKey(title));
@@ -301,6 +334,7 @@ class CategoryKind implements StoryKind {
       if (known == null) const FieldProblem('title', 'unchecked'),
       if (same) const FieldProblem('title', 'exists'),
       if (known != null &&
+          !saved &&
           !same &&
           !port!.allowsAnother(known.where((k) => !k.archived).length))
         const FieldProblem('title', 'limit'),

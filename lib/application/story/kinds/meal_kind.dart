@@ -422,16 +422,19 @@ class MealWriter implements KindWriter {
         // never keeps an old meal or grams the new words did not say.
         // The family merges an update's meta into the saved one: that the
         // value is absent is said both ways, and the keys an older diet entry
-        // may hold (plan item, macros) are cleared, never kept from it.
+        // may hold (plan item, macros) are cleared, never kept from it. A
+        // correction from the history is of the same meal: they stay.
         meta: {
           'meal': p.mealValue?.name,
           'foods': foods,
           'grams': g?.value,
           kHealthValueAbsent: k == null,
-          'itemId': null,
-          'protein': null,
-          'carbs': null,
-          'fat': null,
+          if (!c.correction) ...{
+            'itemId': null,
+            'protein': null,
+            'carbs': null,
+            'fat': null,
+          },
         },
       ),
     );

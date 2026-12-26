@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:lifeos/core/domain/category_models.dart';
 import 'package:lifeos/core/sync/models/conflict_audit.dart';
+import 'package:lifeos/core/sync/sync_record_format.dart';
 import 'package:lifeos/domain/write_gate/conflict_rules.dart';
 import 'package:lifeos/domain/write_gate/write_rules.dart';
 
@@ -83,6 +84,9 @@ Object? _canonical(Object? value) {
 /// to neither device. The version that lost stays in the audit, complete.
 class ConflictResolver {
   /// [lastSyncedAtEpochMs] only decides whether the person should look at it.
+  /// [localChanged] and [remoteChanged] say it instead where the caller knows
+  /// it without comparing clocks; [localStored] and [remoteStored] are the two
+  /// versions as they are stored, with the fields this app does not know.
   /// [localDeviceId] is not used: an answer that depends on the device that
   /// asks would differ between two devices.
   ResolutionResult resolveEntry({
@@ -91,25 +95,29 @@ class ConflictResolver {
     required int lastSyncedAtEpochMs,
     required String localDeviceId,
     required bool remoteDeleted,
+    bool? localChanged,
+    bool? remoteChanged,
+    Map<String, dynamic>? localStored,
+    Map<String, dynamic>? remoteStored,
   }) {
     final incoming = remoteDeleted && !remote.isDeleted
         ? TrackerEntry.fromMap({...remote.toMap(), 'isDeleted': true})
         : remote;
     // The pull already refused rows of another account and matched the id.
     const owner = 'account';
-    VersionFact fact(TrackerEntry e) => VersionFact(
+    VersionFact fact(TrackerEntry e, bool? changed) => VersionFact(
       owner: owner,
       recordId: local.id,
       state: e.isDeleted ? VersionState.deleted : VersionState.live,
       updatedAtMs: e.updatedAtEpochMs,
       deviceId: e.deviceId ?? '',
       contentKey: syncContentKey(e),
-      changed: e.updatedAtEpochMs > lastSyncedAtEpochMs,
+      changed: changed ?? e.updatedAtEpochMs > lastSyncedAtEpochMs,
     );
     final decision = decideConflict(
       owner: owner,
-      stored: Lookup.found(fact(local)),
-      incoming: Lookup.found(fact(incoming)),
+      stored: Lookup.found(fact(local, localChanged)),
+      incoming: Lookup.found(fact(incoming, remoteChanged)),
     );
     final takesRemote = decision.action == ConflictAction.take;
     final merged = takesRemote ? incoming : local;
@@ -121,49 +129,74 @@ class ConflictResolver {
     return ResolutionResult(
       merged: merged,
       audit: decision.keepOther
-          ? ConflictAudit(
-              entityId: local.id,
-              detectedAtIso: DateTime.now().toIso8601String(),
-              localUpdatedAtIso: _toIso(local.updatedAtEpochMs),
-              remoteUpdatedAtIso: _toIso(incoming.updatedAtEpochMs),
-              strategyUsed: strategy,
-              fieldDiffs: _diffs(local, incoming, takesRemote),
-              chosenSide: takesRemote ? 'remote' : 'local',
-              localSnapshot: local.toMap(),
-              remoteSnapshot: incoming.toMap(),
-              mergedSnapshot: merged.toMap(),
-              needsReview: decision.review,
+          ? conflictAuditOf(
+              kind: 'entry',
+              id: local.id,
+              local: localStored ?? local.toMap(),
+              remote: remoteStored ?? incoming.toMap(),
+              takesRemote: takesRemote,
+              strategy: strategy,
+              review: decision.review,
             )
           : null,
       strategy: strategy,
       needsReview: decision.review,
     );
   }
+}
 
-  List<FieldDiff> _diffs(
-    TrackerEntry local,
-    TrackerEntry remote,
-    bool takesRemote,
-  ) {
-    final here = local.toMap();
-    final there = remote.toMap();
-    return [
-      for (final field in here.keys)
-        if (!_bookkeeping.contains(field) &&
-            jsonEncode(_canonical(here[field])) !=
-                jsonEncode(_canonical(there[field])))
-          FieldDiff(
-            field: field,
-            localValue: here[field],
-            remoteValue: there[field],
-            mergedValue: takesRemote ? there[field] : here[field],
-            resolvedBy: takesRemote ? 'remote' : 'local',
-          ),
-    ];
-  }
+/// The record of two versions of one tracker, entry or plan ([kind]) of which
+/// one lost. [local] and [remote] are the versions as they are stored; for a
+/// deletion on the other device [remote] is its deletion mark.
+ConflictAudit conflictAuditOf({
+  required String kind,
+  required String id,
+  required Map<String, dynamic> local,
+  required Map<String, dynamic> remote,
+  required bool takesRemote,
+  required String strategy,
+  required bool review,
+}) {
+  final here = SyncRecordFormat.lifted(local);
+  final there = SyncRecordFormat.lifted(remote);
+  final deleted = remote.containsKey('deletedAtEpochMs');
+  final deletion = deleted || local.containsKey('deletedAtEpochMs');
+  return ConflictAudit(
+    entityType: kind,
+    entityId: id,
+    detectedAtIso: DateTime.now().toIso8601String(),
+    localUpdatedAtIso: _toIso(
+      local['deletedAtEpochMs'] ?? local['updatedAtEpochMs'],
+    ),
+    remoteUpdatedAtIso: _toIso(
+      remote[deleted ? 'deletedAtEpochMs' : 'updatedAtEpochMs'],
+    ),
+    strategyUsed: strategy,
+    fieldDiffs: [
+      if (!deletion)
+        for (final field in {...here.keys, ...there.keys})
+          if (!_bookkeeping.contains(field) &&
+              field != SyncRecordFormat.unknownKey &&
+              !(kind == 'tracker' &&
+                  SyncRecordFormat.trackerLocalFields.contains(field)) &&
+              jsonEncode(_canonical(here[field])) !=
+                  jsonEncode(_canonical(there[field])))
+            FieldDiff(
+              field: field,
+              localValue: here[field],
+              remoteValue: there[field],
+              mergedValue: takesRemote ? there[field] : here[field],
+              resolvedBy: takesRemote ? 'remote' : 'local',
+            ),
+    ],
+    chosenSide: takesRemote ? 'remote' : 'local',
+    localSnapshot: local,
+    remoteSnapshot: remote,
+    needsReview: review,
+  );
+}
 
-  String? _toIso(int epochMs) {
-    if (epochMs <= 0) return null;
-    return DateTime.fromMillisecondsSinceEpoch(epochMs).toIso8601String();
-  }
+String? _toIso(Object? epochMs) {
+  if (epochMs is! int || epochMs <= 0) return null;
+  return DateTime.fromMillisecondsSinceEpoch(epochMs).toIso8601String();
 }

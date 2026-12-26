@@ -20,7 +20,10 @@ Future<DiagnosticsBundle> buildDiagnosticsBundle({
   final scopedMeta = HiveService.readScopedMeta();
   final schemaVersion = HiveService.readSchemaVersion();
   final logs = HiveService.getRecentLogs(maxLogs);
-  final conflicts = HiveService.readConflictAudits(limit: maxConflicts);
+  final conflicts = HiveService.readConflictAudits(
+    limit: maxConflicts,
+    older: false,
+  );
 
   final normalizedLogs = logs.map(_normalizeLog).toList();
   final normalizedConflicts = conflicts.map(_normalizeConflict).toList();
@@ -50,10 +53,7 @@ Future<DiagnosticsBundle> buildDiagnosticsBundle({
         'lastSelfCheckSummary': _trimSummary(appMeta['lastSelfCheckSummary']),
       },
     },
-    'healthLogs': {
-      'count': normalizedLogs.length,
-      'items': normalizedLogs,
-    },
+    'healthLogs': {'count': normalizedLogs.length, 'items': normalizedLogs},
     'conflictAudits': {
       'count': normalizedConflicts.length,
       'items': normalizedConflicts,
@@ -83,7 +83,8 @@ String? diagnosticsExportPath() {
   }
   final ts = DateTime.now();
   String two(int v) => v.toString().padLeft(2, '0');
-  final name = 'lifeos_diagnostics_'
+  final name =
+      'lifeos_diagnostics_'
       '${ts.year}${two(ts.month)}${two(ts.day)}_'
       '${two(ts.hour)}${two(ts.minute)}${two(ts.second)}.json';
   return '${exportDir.path}/$name';
