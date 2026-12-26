@@ -1,5 +1,6 @@
 // LIFE-UX-04 adım A — Gün Nehri ekranı (bayrak arkasında, varsayılan KAPALI).
-// Kendi iskelesi ve alt çubuğu vardır; `AppShell`/`LifeMainTabs` değişmez.
+// `/nehir` yolunda kendi alt çubuğu vardır; başlangıç ekranı olarak (`embedded`)
+// `AppShell` içindedir ve alt çubuk kabuğunkidir.
 // Kaynaklar yalnız doğrulanabilir olanlardır: aktif rutinler ve onaylı adaylar.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

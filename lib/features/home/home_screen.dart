@@ -15,6 +15,10 @@ import 'package:lifeos/features/health/widgets/health_connect_card.dart';
 import 'package:lifeos/features/home/start_screen_choice.dart';
 import 'package:lifeos/features/home/widgets/discover_lenses_section.dart';
 import 'package:lifeos/features/life/providers/habit_provider.dart';
+import 'package:lifeos/features/finance/domain/providers/finance_owner_providers.dart'
+    show financeOwnerEpochProvider;
+import 'package:lifeos/features/nehir/nehir_providers.dart'
+    show nehirIndeksProvider;
 import 'package:lifeos/features/nehir/nehir_screen.dart';
 import 'package:lifeos/features/today/domain/providers/health_entry_providers.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
@@ -53,7 +57,8 @@ class HomeScreen extends ConsumerWidget {
   final bool progressive;
 
   /// L2-224 c: whether the Day River is built in ([kNehirPrototype], off in
-  /// release). Only then is it offered as a third start screen.
+  /// release). Only then, and only with [progressive], is it offered as a
+  /// third start screen.
   final bool river;
 
   /// What `/home` shows when the person chose the Day River.
@@ -73,26 +78,39 @@ class HomeScreen extends ConsumerWidget {
     // of the former start screen before the simple one.
     final loading = progressive && choice == null;
     if (river && choice == StartScreenChoice.river) {
-      // The Day River in place of the areas; the same row leads back.
+      // The Day River in place of the areas; the same row leads back. While
+      // someone types, the row makes room for the river's own line.
+      final owner = ref.watch(financeOwnerEpochProvider);
+      final typing = MediaQuery.viewInsetsOf(context).bottom > 0;
       return _ReadAgainOnReturn(
         child: Scaffold(
           body: Column(
             children: [
-              // The shell's bar below holds the safe area once.
+              // The shell's bar below holds the safe area once. The context
+              // below the Scaffold: it has taken the keyboard off already,
+              // the river must not take it off again.
               Expanded(
-                child: MediaQuery.removePadding(
-                  context: context,
-                  removeBottom: true,
-                  child: riverBuilder(context),
+                child: Builder(
+                  builder: (context) => MediaQuery.removePadding(
+                    context: context,
+                    removeBottom: true,
+                    // Another account: a fresh river, with nothing typed or
+                    // answered before.
+                    child: KeyedSubtree(
+                      key: ValueKey(owner),
+                      child: riverBuilder(context),
+                    ),
+                  ),
                 ),
               ),
-              SafeArea(
-                top: false,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  child: _StartChoiceRow(current: choice!, river: river),
+              if (!typing)
+                SafeArea(
+                  top: false,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    child: _StartChoiceRow(current: choice!, river: river),
+                  ),
                 ),
-              ),
             ],
           ),
         ),
@@ -276,6 +294,7 @@ class _ReadAgainOnReturnState extends ConsumerState<_ReadAgainOnReturn> {
     if (_path == '/home' && before != '/home' && mounted) {
       ref.invalidate(startRecordDaysProvider);
       ref.invalidate(assetsListProvider);
+      ref.invalidate(nehirIndeksProvider);
     }
   }
 

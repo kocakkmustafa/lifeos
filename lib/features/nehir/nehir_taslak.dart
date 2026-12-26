@@ -404,8 +404,12 @@ class NehirMesajYaniti extends NehirYanit {
 }
 
 class NehirYanitDurumu extends Notifier<NehirYanit?> {
+  /// An answer quotes records: it goes with the account it was given to.
   @override
-  NehirYanit? build() => null;
+  NehirYanit? build() {
+    ref.watch(financeOwnerEpochProvider);
+    return null;
+  }
 
   void koy(NehirYanit y) => state = y;
   void temizle() => state = null;
