@@ -84,7 +84,7 @@ class _MemoryRest {
   String? failMethod;
   String? failTable;
   // Sunucu kotası (PT413 sync_quota_exceeded): şifreli tabloya yazan POST/PATCH
-  // reddedilir, okumalar geçer. Sözleşme: docs/CLOUD_SYNC_QUOTA_POLICY.md §2.
+  // reddedilir, okumalar geçer. Sözleşme: docs/CLOUD_SYNC_QUOTA_POLICY.md §3.
   bool quotaExceeded = false;
   // L2-223: the server stop switch for sync; every request of the account
   // is refused the way PostgREST answers the policy sync_stop.
@@ -1811,7 +1811,7 @@ void main() {
     });
   });
 
-  // Silinmiş kaydın diriltilmesi (docs/CLOUD_SYNC_QUOTA_POLICY.md §3 "Açık
+  // Silinmiş kaydın diriltilmesi (docs/CLOUD_SYNC_QUOTA_POLICY.md §5 "Açık
   // risk"): bekleme süresinden uzun çevrimdışı kalan cihaz, sunucudan temizlenmiş
   // bir silmeyi göremez; yerelde duran, son senkrondan beri değişmemiş kaydı
   // sunucuda yokken geri yazmamalıdır.
