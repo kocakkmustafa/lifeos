@@ -476,11 +476,9 @@ class FinanceRuleWriter implements KindWriter {
       createdAt: c.occurredAt.toUtc().toIso8601String(),
     );
     return _keep(c, (writing) async {
-      writing(await store.get(c.recordId));
-      return store.put(c.recordId, {
-        ...rule.toMap(),
-        financeRuleOwnerKey: c.ownerRef,
-      });
+      final row = {...rule.toMap(), financeRuleOwnerKey: c.ownerRef};
+      writing(await store.get(c.recordId), row);
+      return store.put(c.recordId, row);
     });
   }
 
@@ -509,16 +507,20 @@ class FinanceRuleWriter implements KindWriter {
       }
       // From here on the box changes: a write not kept is taken back to this
       // row. A rule deleted before is never put back.
-      writing(row);
-      if (delete) return store.remove(c.recordId);
+      if (delete) {
+        writing(row, null);
+        return store.remove(c.recordId);
+      }
       final old = FinanceRule.fromMap(row);
       final told = '${old.value} → ${old.targetCategory}';
-      await store.put(c.recordId, {
+      final next = {
         ...row,
         'value': p.pattern,
         'targetCategory': p.category,
         if (old.name == told) 'name': '${p.pattern} → ${p.category}',
-      });
+      };
+      writing(row, next);
+      await store.put(c.recordId, next);
     }
 
     return _keep(c, apply);
@@ -532,16 +534,19 @@ class FinanceRuleWriter implements KindWriter {
     // The box is no part of the database transaction: a write that is not
     // applied (the journal row failed after the put) takes its row back, so
     // no rule stands without the person's saved choice and its undo. The row
-    // put back is the one read right before the box changed.
+    // put back is the one read right before the box changed, and only over
+    // what this write left there: the rules screen may have saved since.
     Map<String, Object?>? prior;
+    Map<String, Object?>? written;
     var put = false;
     final r = await gatedStoryWrite(
       c,
       kind: financeRuleKind,
       activeOwner: activeOwner,
       apply: () async {
-        await change((row) {
-          prior = row;
+        await change((before, after) {
+          prior = before;
+          written = after;
           put = true;
         });
       },
@@ -550,6 +555,7 @@ class FinanceRuleWriter implements KindWriter {
         r.status != StoryWriteStatus.applied &&
         r.status != StoryWriteStatus.duplicate) {
       try {
+        if (!_sameRow(await store.get(c.recordId), written)) return r;
         final was = prior;
         was == null
             ? await store.remove(c.recordId)
@@ -565,8 +571,17 @@ class FinanceRuleWriter implements KindWriter {
   Future<void> settle(String ownerRef, String day) async {}
 }
 
-/// Said right before the box changes, with the row as it stands.
-typedef _Writing = void Function(Map<String, Object?>? row);
+/// Said right before the box changes: the row as it stands and the row about
+/// to be written (null: none).
+typedef _Writing =
+    void Function(Map<String, Object?>? before, Map<String, Object?>? after);
+
+/// Rule rows hold plain values only.
+bool _sameRow(Map<String, Object?>? a, Map<String, Object?>? b) {
+  if (a == null || b == null) return a == null && b == null;
+  return a.length == b.length &&
+      a.entries.every((e) => b.containsKey(e.key) && b[e.key] == e.value);
+}
 
 /// Enabled rules of an owner, as the rules screen counts them.
 class FinanceRuleCountTotal implements KindTotal {

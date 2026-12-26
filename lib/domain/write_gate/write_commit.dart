@@ -626,6 +626,16 @@ Future<WriteResult?> _resolveOpenRowsOf(
     );
   }
   for (final o in open) {
+    // A cut write that also changed records this write holds no lock of:
+    // Recovery rolls it back under all of them, and this write, made from
+    // the state before that, must not stand over it.
+    if (!ids.containsAll(recordIdsOfJournal(o.recordId))) {
+      return WriteResult(
+        status: WriteStatus.rejected,
+        journalId: selfId,
+        error: kOpenStepOfRecord,
+      );
+    }
     try {
       await compensate(ex, o);
     } on InverseKeyUnavailableException {
