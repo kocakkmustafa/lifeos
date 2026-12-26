@@ -1,8 +1,9 @@
 // L2-065 — through the REAL binding: the switch off reads nothing and asks
-// for no photo; on an iPhone the phone's own reader is called over its
-// channel with the crop; on Android it says "not available" without calling
-// anything; closing the screen deletes the picked photo (real temp rules).
+// for no photo; on an iPhone and on Android the phone's reader is called over
+// its channel with the crop; on 32-bit Android it says "not available"
+// without calling anything; closing the screen deletes the picked photo (real temp rules).
 
+import 'dart:ffi' show Abi;
 import 'dart:io';
 
 import 'package:flutter/services.dart';
@@ -12,6 +13,7 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 
 import 'package:lifeos/app/di/image_text_reader_binding.dart';
+import 'package:lifeos/core/localization/app_locale.dart';
 import 'package:lifeos/features/brain/integrations/capture_services.dart';
 import 'package:lifeos/features/image_text/domain/image_text_reader.dart';
 import 'package:lifeos/features/image_text/domain/image_text_session.dart';
@@ -117,27 +119,73 @@ void main() {
     expect(photo.existsSync(), isFalse, reason: 'nothing of the photo kept');
   });
 
-  test(
-    'on, Android: says not available, calls nothing, asks no photo',
-    () async {
-      final photos = _Photos(photo.path);
-      final c = make(
-        photos,
-        reader: imageTextReaderFor(on: true, platform: TargetPlatform.android),
-      );
-      addTearDown(c.dispose);
-      expect(c.read(imageTextEntryProvider), isTrue);
-      final s = c.read(imageTextSessionFactoryProvider)();
-      expect(s.available, isFalse);
-      expect(await s.pick(gallery: true), ImageTextPick.unavailable);
-      expect(
-        await c.read(imageTextReaderProvider).read(photo.path),
-        isA<ImageTextUnavailable>(),
-      );
-      expect(photos.asked, 0);
-      expect(calls, isEmpty);
-    },
-  );
+  test('on, Android: read on the phone over the same channel, with the crop; '
+      'letting go deletes the photo', () async {
+    final photos = _Photos(photo.path);
+    final c = make(
+      photos,
+      reader: imageTextReaderFor(
+        on: true,
+        platform: TargetPlatform.android,
+        abi: Abi.androidArm64,
+      ),
+    );
+    addTearDown(c.dispose);
+    expect(c.read(imageTextEntryProvider), isTrue);
+    expect(c.read(imageTextReaderProvider).latinOnly, isTrue);
+    final s = c.read(imageTextSessionFactoryProvider)();
+    expect(await s.pick(gallery: true), ImageTextPick.picked);
+    final whole = await s.read();
+    expect((whole! as ImageTextRead).lines, ['Milk 12,50', 'Total 20,00']);
+    await s.read(crop: const ImageTextCrop(0.1, 0.5, 0.8, 0.25));
+    expect(calls.map((x) => x.arguments), [
+      {'path': photo.path},
+      {
+        'path': photo.path,
+        'crop': {'left': 0.1, 'top': 0.5, 'width': 0.8, 'height': 0.25},
+      },
+    ]);
+    await s.release();
+    expect(photo.existsSync(), isFalse, reason: 'nothing of the photo kept');
+  });
+
+  test('on, 32-bit Android: says not available, calls nothing, asks no '
+      'photo', () async {
+    final photos = _Photos(photo.path);
+    final c = make(
+      photos,
+      reader: imageTextReaderFor(
+        on: true,
+        platform: TargetPlatform.android,
+        abi: Abi.androidArm,
+      ),
+    );
+    addTearDown(c.dispose);
+    expect(c.read(imageTextEntryProvider), isTrue);
+    final s = c.read(imageTextSessionFactoryProvider)();
+    expect(s.available, isFalse);
+    expect(await s.pick(gallery: true), ImageTextPick.unavailable);
+    expect(
+      await c.read(imageTextReaderProvider).read(photo.path),
+      isA<ImageTextUnavailable>(),
+    );
+    expect(photos.asked, 0);
+    expect(calls, isEmpty);
+  });
+
+  test('every app language is placed: Latin letters or not', () {
+    expect(
+      {
+        for (final l in AppLocale.supported)
+          if (!kLatinLetterLanguages.contains(l.languageCode)) l.languageCode,
+      },
+      {'ar', 'hi', 'ja', 'ko', 'zh'},
+    );
+    expect(
+      imageTextReaderFor(on: true, platform: TargetPlatform.iOS).latinOnly,
+      isFalse,
+    );
+  });
 
   test('iPhone reader: a failed reading and a missing bridge are told '
       'apart', () async {

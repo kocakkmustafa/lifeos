@@ -4,9 +4,9 @@
 /// - The photo is read where it lies; nothing of it is sent, uploaded or
 ///   kept by the reader. No cloud reading stands in when the phone cannot
 ///   read: the answer is then [ImageTextUnavailable].
-/// - iPhone reads with the system's own text reading. Android answers
-///   [ImageTextUnavailable] until its on-device reading is decided; it never
-///   loads a model or calls a service for it.
+/// - iPhone reads with the system's own text reading. Android reads with the
+///   model that comes with the app, in a process that has no network
+///   (`ImageTextService.kt`); it knows Latin letters only ([latinOnly]).
 /// - A crop ([ImageTextCrop]) limits the reading to a part of the photo.
 library;
 
@@ -64,8 +64,8 @@ final class ImageTextRead extends ImageTextResult {
   final List<String> lines;
 }
 
-/// This phone does not read text on the device (Android today, or a phone
-/// without the system's reading). Said as it is; nothing else is tried.
+/// This phone does not read text on the device (a 32-bit Android phone, or a
+/// phone without the system's reading). Said as it is; nothing else is tried.
 final class ImageTextUnavailable extends ImageTextResult {
   const ImageTextUnavailable();
 }
@@ -80,11 +80,22 @@ abstract class ImageTextReader {
   /// so before any photo is asked for.
   bool get available;
 
+  /// True when only Latin letters are read. The screen says so, and in an
+  /// app language with other letters it asks for no photo: other letters
+  /// would come back as made-up Latin ones.
+  bool get latinOnly;
+
   Future<ImageTextResult> read(
     String imagePath, {
     ImageTextCrop crop = ImageTextCrop.whole,
   });
 }
+
+/// The app languages written in Latin letters. A language that is not named
+/// here is taken as not Latin.
+const Set<String> kLatinLetterLanguages = {
+  'de', 'en', 'es', 'fr', 'id', 'it', 'pl', 'pt', 'tr', //
+};
 
 /// The reader when the switch is off or no reading is bound.
 class NoImageTextReader implements ImageTextReader {
@@ -92,6 +103,9 @@ class NoImageTextReader implements ImageTextReader {
 
   @override
   bool get available => false;
+
+  @override
+  bool get latinOnly => false;
 
   @override
   Future<ImageTextResult> read(

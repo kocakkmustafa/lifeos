@@ -24,6 +24,8 @@ class _Reader implements ImageTextReader {
   _Reader({this.available = true});
   @override
   final bool available;
+  @override
+  bool get latinOnly => false;
   final calls = <(String, ImageTextCrop)>[];
   ImageTextResult answer = const ImageTextRead(['a 12,50']);
   Object? error;

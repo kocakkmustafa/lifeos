@@ -58,6 +58,8 @@ class ImageTextSession {
 
   bool get available => _reader.available;
 
+  bool get latinOnly => _reader.latinOnly;
+
   bool _stillSame(String owner) => owner == _owner() && !_wiping();
 
   /// True while the photo on screen and its text still belong to the
