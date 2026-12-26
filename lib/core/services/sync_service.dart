@@ -722,7 +722,9 @@ class SyncService {
   }
 
   /// 0 (no guard) before the first complete encrypted run: an older app never
-  /// sent plans and left entries behind, so nothing missing was deleted (L2-133).
+  /// sent plans and left entries behind, so a missing record says nothing. It
+  /// also left no mark of an entry deleted elsewhere: that one is sent, and goes
+  /// when the phone that deleted it sends its deletion (L2-133).
   static int _guardCursor(int cursor) =>
       HiveService.readScopedMeta()[kSyncRunAtMetaKey] is int
       ? guardCursorEpochMs(HiveService.readScopedMeta(), cursor)
@@ -757,6 +759,19 @@ class SyncService {
     // Reconcile the complete owner scope on each run. The plain tables have no
     // change number of the server; stable ID keysets survive server row caps.
     int maxSeen = lastSync;
+    // LIFEOS-P0-02: dual-read. The encrypted records come first: a plain row
+    // is weighed against what is known of its record (L2-133).
+    lifetime.checkCurrent();
+    if (EncryptedSyncFlags.isEnabled) {
+      final encryptedMax = await _pullRemoteEncrypted(
+        lifetime,
+        userId,
+        lastSync,
+        stats,
+        observed,
+      );
+      if (encryptedMax > maxSeen) maxSeen = encryptedMax;
+    }
     await for (final row in plainSyncPages(
       lifetime.client,
       'trackers',
@@ -765,7 +780,9 @@ class SyncService {
     )) {
       final dto = TrackerDto.fromRow(row);
       observed.plainIds.add(dto.id);
-      maxSeen = _max(maxSeen, dto.toLocal().updatedAtEpochMs);
+      final at = dto.toLocal().updatedAtEpochMs;
+      maxSeen = _max(maxSeen, at);
+      if (SyncConflicts.hasVersion('tracker', dto.id, at)) continue;
       await lifetime.local(
         () => _applyRemoteTracker(dto, stats, lifetime.checkCurrent),
       );
@@ -778,24 +795,21 @@ class SyncService {
     )) {
       final dto = TrackerEntryDto.fromRow(row);
       observed.plainIds.add(dto.id);
-      maxSeen = _max(maxSeen, dto.toLocal().updatedAtEpochMs);
+      final at = dto.toLocal().updatedAtEpochMs;
+      maxSeen = _max(maxSeen, at);
+      if (SyncConflicts.hasVersion('entry', dto.id, at)) continue;
+      final again = observed.pulledEntries.contains(dto.id);
       await lifetime.local(
-        () => _applyRemoteEntry(dto, lastSync, stats, lifetime.checkCurrent),
+        () => _pullEntry(
+          dto.toLocal(),
+          at,
+          dto.deviceId ?? '',
+          lastSync,
+          stats,
+          lifetime.checkCurrent,
+          pulledBefore: again || observed.pullGoesOn,
+        ),
       );
-    }
-
-    // LIFEOS-P0-02: dual-read — pull encrypted_sync_records too, on top of the
-    // plaintext pull above, gated by the same flag as the push side.
-    lifetime.checkCurrent();
-    if (EncryptedSyncFlags.isEnabled) {
-      final encryptedMax = await _pullRemoteEncrypted(
-        lifetime,
-        userId,
-        lastSync,
-        stats,
-        observed,
-      );
-      if (encryptedMax > maxSeen) maxSeen = encryptedMax;
     }
     return maxSeen;
   }
@@ -1322,20 +1336,6 @@ class SyncService {
     dto.toLocal().updatedAtEpochMs,
     dto.deviceId ?? '',
     conflicts,
-    checkCurrent,
-  );
-
-  static Future<void> _applyRemoteEntry(
-    TrackerEntryDto dto,
-    int lastSync,
-    SyncConflicts stats,
-    void Function() checkCurrent,
-  ) => _pullEntry(
-    dto.toLocal(),
-    dto.toLocal().updatedAtEpochMs,
-    dto.deviceId ?? '',
-    lastSync,
-    stats,
     checkCurrent,
   );
 

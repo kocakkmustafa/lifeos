@@ -34,6 +34,11 @@ void main() {
     return '${wall}789+00:00';
   }
 
+  // The first moment that clock was seen anywhere: the same on every phone.
+  int first(int ms) => DateTime.parse(
+    time(ms),
+  ).subtract(const Duration(hours: 14)).millisecondsSinceEpoch;
+
   void plainTracker(int n, {String title = 'T', bool archived = false}) =>
       f.server.put({
         'id': _id(n),
@@ -51,22 +56,27 @@ void main() {
         'created_at': time(ago(_day * 91)),
         'updated_at': time(ago(_day * 90)),
       }, table: 'trackers');
-  void plainEntry(int n, {required int tracker, int? at, String? note}) =>
-      f.server.put({
-        'id': _id(n),
-        'user_id': SyncDevicesFixture.account,
-        'tracker_id': _id(tracker),
-        'occurred_at': time(ago(_day * 90)),
-        'entry_date': '2026-01-02',
-        'value_num': 4.5,
-        'value_bool': null,
-        'value_text': null,
-        'note': note,
-        'meta': {'kept': 'yes'},
-        'device_id': 'old-phone',
-        'created_at': time(ago(_day * 91)),
-        'updated_at': time(at ?? ago(_day * 90)),
-      }, table: 'tracker_entries');
+  void plainEntry(
+    int n, {
+    required int tracker,
+    int? at,
+    String? note,
+    Duration shift = Duration.zero,
+  }) => f.server.put({
+    'id': _id(n),
+    'user_id': SyncDevicesFixture.account,
+    'tracker_id': _id(tracker),
+    'occurred_at': time(ago(_day * 90 - shift)),
+    'entry_date': '2026-01-02',
+    'value_num': 4.5,
+    'value_bool': null,
+    'value_text': null,
+    'note': note,
+    'meta': {'kept': 'yes'},
+    'device_id': 'old-phone',
+    'created_at': time(ago(_day * 91)),
+    'updated_at': time(at ?? ago(_day * 90)),
+  }, table: 'tracker_entries');
 
   List<http.Request> writes() => [
     for (final r in f.server.requests)
@@ -109,7 +119,7 @@ void main() {
     expect(entry['note'], 'first');
     expect(entry['valueNum'], 4.5);
     expect(entry['meta'], {'kept': 'yes'});
-    expect(entry['updatedAtEpochMs'], ago(_day * 90));
+    expect(entry['updatedAtEpochMs'], first(ago(_day * 90)));
     expect(plain(), before);
     expect(
       writes().map((r) => r.url.pathSegments.last),
@@ -186,7 +196,7 @@ void main() {
     plainTracker(1);
     plainEntry(11, tracker: 1, note: 'old', at: before);
     await SyncService.syncNow();
-    expect((await f.payloadOf(_id(11)))['updatedAtEpochMs'], before);
+    expect((await f.payloadOf(_id(11)))['updatedAtEpochMs'], first(before));
     expect(
       HiveService.readEntry(_id(11))!['occurredAtEpochMs'],
       ago(_day * 90),
@@ -202,6 +212,89 @@ void main() {
     await SyncService.syncNow();
     expect(HiveService.readEntry(_id(11))!['note'], 'edited');
     expect((await f.payloadOf(_id(11)))['note'], 'edited');
+  });
+
+  // A phone that is seven hours behind the one that wrote the plain row reads
+  // its clock seven hours later than it was.
+  test('an edit and a deletion made after the last plain version stay, also '
+      'when that version was written in another zone', () async {
+    final away = now + const Duration(hours: 5).inMilliseconds;
+    plainTracker(1);
+    plainEntry(11, tracker: 1, note: 'old', at: away);
+    plainEntry(12, tracker: 1, note: 'gone', at: away);
+    await SyncService.syncNow();
+    await HiveService.writeTrackerEntry(_id(11), {
+      ...HiveService.readEntry(_id(11))!,
+      'note': 'edited',
+      'updatedAtEpochMs': now,
+      'deviceId': f.device,
+      'localSyncPending': true,
+    });
+    await delete(12, 'entry');
+    for (final phone in ['phone-a', 'phone-b', 'phone-a']) {
+      await f.use(phone);
+      for (var n = 0; n < 2; n++) {
+        await SyncService.syncNow();
+        expect(HiveService.readEntry(_id(11))!['note'], 'edited');
+        expect(HiveService.readEntry(_id(12)), isNull, reason: '$phone $n');
+      }
+    }
+    expect((await f.payloadOf(_id(11)))['note'], 'edited');
+    expect(f.server.rows[_id(12)]!['record_type'], 'tombstone');
+  });
+
+  test('a plain version that may be the later one is not lost: it is kept '
+      'beside the one that stays', () async {
+    plainTracker(1);
+    plainEntry(11, tracker: 1, note: 'old');
+    await SyncService.syncNow();
+    await HiveService.writeTrackerEntry(_id(11), {
+      ...HiveService.readEntry(_id(11))!,
+      'note': 'edited',
+      'updatedAtEpochMs': now - const Duration(hours: 3).inMilliseconds,
+      'deviceId': f.device,
+      'localSyncPending': true,
+    });
+    await SyncService.syncNow();
+    plainEntry(11, tracker: 1, note: 'from the older app', at: now);
+    for (var n = 0; n < 3; n++) {
+      await SyncService.syncNow();
+    }
+    expect(HiveService.readEntry(_id(11))!['note'], 'edited');
+    expect(
+      HiveService.readConflictAudits().where(
+        (a) => jsonEncode(a).contains('from the older app'),
+      ),
+      hasLength(1),
+    );
+  });
+
+  test('two versions of the older app shortly after each other: the later one '
+      'counts', () async {
+    plainTracker(1);
+    plainEntry(11, tracker: 1, note: 'one', at: now - 3600000);
+    await SyncService.syncNow();
+    plainEntry(11, tracker: 1, note: 'two', at: now - 1800000);
+    await SyncService.syncNow();
+    expect((await f.payloadOf(_id(11)))['note'], 'two');
+  });
+
+  test('another phone read the other times of the same plain row in its own '
+      'zone: what is stored stays', () async {
+    plainTracker(1);
+    plainEntry(11, tracker: 1);
+    await SyncService.syncNow();
+    final done = writes().length;
+    for (final hours in [7, -7]) {
+      plainEntry(11, tracker: 1, shift: Duration(hours: hours));
+      await SyncService.syncNow();
+      expect(
+        HiveService.readEntry(_id(11))!['occurredAtEpochMs'],
+        ago(_day * 90),
+      );
+    }
+    expect(writes(), hasLength(done));
+    expect(HiveService.readConflictAudits(), isEmpty);
   });
 
   test('a record deleted on this phone does not come back from its plain '
