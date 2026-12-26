@@ -357,7 +357,12 @@ final class EncryptedSyncSender {
       _ => HiveService.readEntry(id),
     };
     final at = row?['updatedAtEpochMs'];
-    return at is int && at > deletedAt;
+    if (row == null || at is! int || at != deletedAt) {
+      return at is int && at > deletedAt;
+    }
+    // The same time: the device decides, as on the server.
+    return '${row['deviceId'] ?? ''}'.compareTo('${mark['deviceId'] ?? ''}') >
+        0;
   }
 
   Future<void> storeQueue() async {

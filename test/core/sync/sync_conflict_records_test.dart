@@ -729,6 +729,25 @@ void main() {
       });
     }
 
+    for (final kind in ['tracker', 'plan', 'entry']) {
+      test('$kind, when the app was killed before the deleted row '
+          'went', () async {
+        final first = record(kind, at(minute * 9), 'phone-a', 'First');
+        await write(kind, first);
+        await SyncService.syncNow();
+        await theirs(kind, now + 30000, 'Theirs');
+        await deleteHere(kind, now + 60000);
+        await write(kind, first, pending: false);
+        await SyncService.syncNow();
+        expect(f.server.rows[idOf(kind)]!['record_type'], 'tombstone');
+        final kept = audit(idOf(kind));
+        expect((kept['remoteSnapshot'] as Map)[titleOf(kind)], 'Theirs');
+        expect(kept['needsReview'], isTrue);
+        await SyncService.syncNow();
+        expect(stored(kind, idOf(kind)), isNull);
+      });
+    }
+
     test('with "sync again"', () async {
       await write('plan', record('plan', at(minute * 9), 'phone-a', 'First'));
       await SyncService.syncNow();

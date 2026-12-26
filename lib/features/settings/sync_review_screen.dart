@@ -135,9 +135,11 @@ class _SyncReviewScreenState extends State<SyncReviewScreen> {
                 Text(line, style: LifeType.body(context)),
                 const SizedBox(height: 12),
               ],
-              Text(l10n.syncReviewIntro, style: caption),
-              const SizedBox(height: 8),
-              Text(l10n.syncReviewClock, style: caption),
+              if (_open.isNotEmpty || _seenBefore.isNotEmpty) ...[
+                Text(l10n.syncReviewIntro, style: caption),
+                const SizedBox(height: 8),
+                Text(l10n.syncReviewClock, style: caption),
+              ],
               if (dropped > 0) ...[
                 const SizedBox(height: 8),
                 Text(l10n.syncReviewDropped(dropped), style: caption),

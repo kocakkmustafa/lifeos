@@ -181,6 +181,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(en.syncRefusedUpdateApp(1)), findsOneWidget);
     expect(find.text(en.syncReviewEmpty), findsNothing);
+    expect(find.text(en.syncReviewIntro), findsNothing);
     expect(find.text(en.syncRefusedTryAgain(1)), findsNothing);
     await end(tester);
   });
