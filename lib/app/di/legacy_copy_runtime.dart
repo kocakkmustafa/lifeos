@@ -277,9 +277,7 @@ Box<dynamic> _boxOfAnyType(String name) {
 
 TypeAdapter<dynamic>? _registeredAdapter(Object value) {
   try {
-    // ignore: avoid_dynamic_calls
     final resolved = (Hive as dynamic).findAdapterForValue(value);
-    // ignore: avoid_dynamic_calls
     return resolved?.adapter as TypeAdapter<dynamic>?;
   } catch (_) {
     return null;

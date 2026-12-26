@@ -28,7 +28,6 @@ import 'package:lifeos/domain/models/cross_module/routine.dart';
 import 'package:lifeos/domain/summary/entities/monthly_summary.dart' as domain;
 import 'package:lifeos/domain/summary/entities/weekly_summary.dart' as domain;
 import 'package:lifeos/features/education/domain/services/study_log_service.dart';
-// ignore: depend_on_referenced_packages
 import 'package:sqlite3/sqlite3.dart' as raw;
 
 class _Reminders extends NoOpRoutineNotificationService {

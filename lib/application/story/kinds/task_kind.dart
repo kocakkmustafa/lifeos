@@ -365,7 +365,9 @@ class TaskDoneTotal implements KindTotal {
 
 class TaskKind implements StoryKind, KindDuplicates, KindPrepare {
   TaskKind({TaskStoryPort? port, this.release = KindRelease.off})
-    : _port = port; // ignore: prefer_initializing_formals
+    // The parameter is public, the field is private.
+    // ignore: prefer_initializing_formals
+    : _port = port;
 
   static const kindId = 'task';
   final TaskStoryPort? _port;

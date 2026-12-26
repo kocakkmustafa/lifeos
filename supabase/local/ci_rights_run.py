@@ -31,7 +31,7 @@ import sys
 import tempfile
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from replay import Failed, server_tools  # noqa: E402
+from replay import Failed, server_tools  # noqa: E402 (the path above must be set first)
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 

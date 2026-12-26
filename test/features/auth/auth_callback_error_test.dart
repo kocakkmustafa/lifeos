@@ -159,6 +159,7 @@ void main() {
           // This is precisely how Supabase Flutter's deep-link handler forwards
           // getSessionFromUrl failures into the real SDK BehaviorSubject.
           phase('sdk-stream-error:start');
+          // Only the SDK's own call sends the error into the real stream.
           // ignore: invalid_use_of_internal_member
           fixture.client.auth.notifyException(callbackError!);
           await drainRealEvents('sdk-stream-real-events');

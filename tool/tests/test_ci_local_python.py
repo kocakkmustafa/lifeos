@@ -494,7 +494,7 @@ class Components(unittest.TestCase):
         self.write("supabase/functions/a/deno.lock", json.dumps({"npm": {"@s/js@2.0.0_ws@8.1.0": {}, "ws@8.1.0": {}}}))
         self.write("supabase/functions/a/index.ts", 'import { x } from "npm:jose@5.9.6";\n')
         self.write("supabase/functions/a/x_test.ts", 'import { x } from "npm:only-test@1.0.0";\n')
-        sha = lambda b: hashlib.sha256(b.encode()).hexdigest()  # noqa: E731
+        sha = lambda b: hashlib.sha256(b.encode()).hexdigest()  # noqa: E731 (one-line helper of this test)
         ok = {"licence": "MIT"}
         self.reg = {"allowed_licences": ["MIT", "Apache-2.0"], "swift": {"swiftpkg": ok}, "pods": {"PodA": ok},
                     "functions": {"@s/js": ok, "ws": ok, "jose": ok}, "gradle": self.GRADLE,

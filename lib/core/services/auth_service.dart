@@ -475,6 +475,7 @@ class SupabaseAuthService
           // repeated one.
           if (event.event == AuthChangeEvent.signedOut &&
               event.signOutReason == SignOutReason.sessionExpired) {
+            // Const would be the same object each time (see above).
             // ignore: prefer_const_constructors
             sink.addError(AuthFailure(AuthFailureKind.sessionEnded));
           }

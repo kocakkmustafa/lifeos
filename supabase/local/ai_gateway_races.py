@@ -19,7 +19,7 @@ import sys
 import time
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-import replay  # noqa: E402
+import replay  # noqa: E402 (the path above must be set first)
 
 AT_ONCE = 15  # The cluster takes 20 connections.
 RESERVE = "public.ai_gateway_reserve(uuid,uuid,uuid,text,uuid,text,boolean)"

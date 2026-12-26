@@ -87,6 +87,7 @@ void main() {
     final stamp = await ms(() => old.stampOf(_a));
     final rows = await ms(() => old.recordsOf(_a), times: 3);
     final none = await ms(() => records.stampOf(_a));
+    // The measured numbers are the output of this test.
     // ignore: avoid_print
     print(
       'L2-093 stamp cost: old stamp $stamp ms, record stamp alone $none ms, '
