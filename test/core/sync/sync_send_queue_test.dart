@@ -619,37 +619,33 @@ void main() {
       expect(SyncService.heldResurrectionCount, 0);
     });
 
-    for (final (moment, held) in [('before', false), ('after', true)]) {
-      test('a tracker goes with an entry made here $moment it was held; a '
-          'deleted entry does not bring it back', () async {
-        Future<void> write(int n, {bool deleted = false}) =>
-            HiveService.writeTrackerEntry(
-              _id(n),
-              {
-                ...entry(n, ago: Duration.zero),
-                'trackerId': _id(31),
-                'isDeleted': deleted,
-              },
-              pendingSync: true,
-              locallyCreated: true,
-            );
-        await writeTracker(_id(31), ago: Duration.zero);
-        await SyncService.syncNow();
-        await waits('unreadable');
-        await write(34, deleted: true);
-        if (held) {
+    for (final deleted in [false, true]) {
+      test(
+        'a tracker with ${deleted ? 'a deleted entry stays held' : 'an entry '
+                  'that was never sent goes with it'}',
+        () async {
+          await writeTracker(_id(31), ago: Duration.zero);
+          await SyncService.syncNow();
+          await waits('unreadable');
+          await HiveService.writeTrackerEntry(
+            _id(33),
+            {
+              ...entry(33, ago: Duration.zero),
+              'trackerId': _id(31),
+              'isDeleted': deleted,
+            },
+            pendingSync: true,
+            locallyCreated: true,
+          );
           await SyncService.syncNow(manual: true);
+          for (final n in [31, 33]) {
+            expect(server.rows.containsKey(_id(n)), !deleted, reason: '$n');
+          }
+          expect(SyncService.heldResurrectionCount, deleted ? 2 : 0);
           expect(HiveService.readTracker(_id(31)), isNotNull);
-          expect(server.rows, isNot(contains(_id(31))));
-          expect(SyncService.heldResurrectionCount, greaterThan(0));
-        }
-        await write(33);
-        await SyncService.syncNow(manual: true);
-        expect(server.rows, contains(_id(31)));
-        expect(server.rows, contains(_id(33)));
-        expect(SyncService.heldResurrectionCount, 0);
-        expect(meta()['syncStatus'], 'success');
-      });
+          expect(meta()['syncStatus'], 'success');
+        },
+      );
     }
 
     test('a held tracker that is edited takes its entry along, also when the '
