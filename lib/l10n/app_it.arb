@@ -7885,5 +7885,8 @@
   "ritualChoiceNotKept": "Non è stato possibile salvare questa scelta. Riprova.",
   "ritualBackToToday": "Torna a Oggi",
   "ritualSettingsTitle": "Domande del mattino e della sera",
-  "ritualSettingsSub": "Alcune domande brevi in Oggi, al mattino e alla sera. Saltarle va sempre bene."
+  "ritualSettingsSub": "Alcune domande brevi in Oggi, al mattino e alla sera. Saltarle va sempre bene.",
+  "settingsNoticesTitle": "Notifiche",
+  "settingsNoticesSub": "I promemoria che imposti arrivano alla loro ora. Da solo, LifeOS scrive al massimo tre volte a settimana e non di notte. Disattivato: non arriva nulla.",
+  "settingsNoticesBlocked": "Il tuo telefono non consente le notifiche di LifeOS. Puoi cambiarlo nelle impostazioni del telefono."
 }

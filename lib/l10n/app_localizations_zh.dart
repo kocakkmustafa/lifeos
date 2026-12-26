@@ -19354,6 +19354,16 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get ritualSettingsSub => '早上和晚上在今天页面上的几个简短问题。随时都可以跳过。';
+
+  @override
+  String get settingsNoticesTitle => '通知';
+
+  @override
+  String get settingsNoticesSub =>
+      '你设置的提醒会准时送达。LifeOS 主动发送的通知每周最多三次，夜间不会发送。关闭后不会收到任何通知。';
+
+  @override
+  String get settingsNoticesBlocked => '你的手机不允许 LifeOS 发送通知。你可以在手机设置中更改。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -38706,4 +38716,14 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get ritualSettingsSub => '早上和晚上在今天页面上的几个简短问题。随时都可以跳过。';
+
+  @override
+  String get settingsNoticesTitle => '通知';
+
+  @override
+  String get settingsNoticesSub =>
+      '你设置的提醒会准时送达。LifeOS 主动发送的通知每周最多三次，夜间不会发送。关闭后不会收到任何通知。';
+
+  @override
+  String get settingsNoticesBlocked => '你的手机不允许 LifeOS 发送通知。你可以在手机设置中更改。';
 }

@@ -10978,5 +10978,8 @@
   "ritualSettingsTitle": "Morning and evening questions",
   "@ritualSettingsTitle": {"description": "L2-102: Settings row title of the ritual switch."},
   "ritualSettingsSub": "A few short questions on Today in the morning and the evening. Skipping is always fine.",
-  "@ritualSettingsSub": {"description": "L2-102: Settings row subtitle of the ritual switch."}
+  "@ritualSettingsSub": {"description": "L2-102: Settings row subtitle of the ritual switch."},
+  "settingsNoticesTitle": "Notifications",
+  "settingsNoticesSub": "Reminders you set come at their time. On its own, LifeOS writes at most three times a week and not at night. Off: nothing comes.",
+  "settingsNoticesBlocked": "Your phone does not allow notifications from LifeOS. You can change that in the phone settings."
 }

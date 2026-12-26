@@ -20197,4 +20197,15 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get ritualSettingsSub =>
       'A few short questions on Today in the morning and the evening. Skipping is always fine.';
+
+  @override
+  String get settingsNoticesTitle => 'Notifications';
+
+  @override
+  String get settingsNoticesSub =>
+      'Reminders you set come at their time. On its own, LifeOS writes at most three times a week and not at night. Off: nothing comes.';
+
+  @override
+  String get settingsNoticesBlocked =>
+      'Your phone does not allow notifications from LifeOS. You can change that in the phone settings.';
 }

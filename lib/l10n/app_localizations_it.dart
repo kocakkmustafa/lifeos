@@ -20422,4 +20422,15 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get ritualSettingsSub =>
       'Alcune domande brevi in Oggi, al mattino e alla sera. Saltarle va sempre bene.';
+
+  @override
+  String get settingsNoticesTitle => 'Notifiche';
+
+  @override
+  String get settingsNoticesSub =>
+      'I promemoria che imposti arrivano alla loro ora. Da solo, LifeOS scrive al massimo tre volte a settimana e non di notte. Disattivato: non arriva nulla.';
+
+  @override
+  String get settingsNoticesBlocked =>
+      'Il tuo telefono non consente le notifiche di LifeOS. Puoi cambiarlo nelle impostazioni del telefono.';
 }

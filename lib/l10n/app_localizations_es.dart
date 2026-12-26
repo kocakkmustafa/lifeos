@@ -20388,6 +20388,17 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get ritualSettingsSub =>
       'Unas preguntas breves en Hoy por la mañana y por la tarde. Omitirlas siempre está bien.';
+
+  @override
+  String get settingsNoticesTitle => 'Notificaciones';
+
+  @override
+  String get settingsNoticesSub =>
+      'Los recordatorios que pones llegan a su hora. Por su cuenta, LifeOS escribe como máximo tres veces por semana y no de noche. Desactivado: no llega nada.';
+
+  @override
+  String get settingsNoticesBlocked =>
+      'Tu teléfono no permite notificaciones de LifeOS. Puedes cambiarlo en la configuración del teléfono.';
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
@@ -40774,4 +40785,15 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   @override
   String get ritualSettingsSub =>
       'Unas preguntas breves en Hoy por la mañana y por la tarde. Omitirlas siempre está bien.';
+
+  @override
+  String get settingsNoticesTitle => 'Notificaciones';
+
+  @override
+  String get settingsNoticesSub =>
+      'Los recordatorios que pones llegan a su hora. Por su cuenta, LifeOS escribe como máximo tres veces por semana y no de noche. Desactivado: no llega nada.';
+
+  @override
+  String get settingsNoticesBlocked =>
+      'Tu teléfono no permite notificaciones de LifeOS. Puedes cambiarlo en la configuración del teléfono.';
 }

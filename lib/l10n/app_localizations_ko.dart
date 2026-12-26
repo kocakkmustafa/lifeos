@@ -19653,4 +19653,15 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get ritualSettingsSub => '아침과 저녁에 오늘 화면에서 짧은 질문 몇 가지. 건너뛰어도 언제나 괜찮아요.';
+
+  @override
+  String get settingsNoticesTitle => '알림';
+
+  @override
+  String get settingsNoticesSub =>
+      '직접 설정한 알림은 정해진 시간에 옵니다. LifeOS가 먼저 보내는 알림은 일주일에 최대 세 번이며 밤에는 오지 않습니다. 끄면 아무것도 오지 않습니다.';
+
+  @override
+  String get settingsNoticesBlocked =>
+      '휴대전화에서 LifeOS 알림이 허용되지 않았습니다. 휴대전화 설정에서 바꿀 수 있습니다.';
 }

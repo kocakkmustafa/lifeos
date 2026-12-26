@@ -20323,4 +20323,15 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get ritualSettingsSub =>
       'بعض الأسئلة القصيرة في اليوم صباحًا ومساءً. التخطي مقبول دائمًا.';
+
+  @override
+  String get settingsNoticesTitle => 'الإشعارات';
+
+  @override
+  String get settingsNoticesSub =>
+      'التذكيرات التي تضبطها تصل في وقتها. ومن تلقاء نفسه يكتب LifeOS ثلاث مرات في الأسبوع على الأكثر، وليس ليلًا. عند الإيقاف لا يصل شيء.';
+
+  @override
+  String get settingsNoticesBlocked =>
+      'هاتفك لا يسمح بإشعارات LifeOS. يمكنك تغيير ذلك من إعدادات الهاتف.';
 }
