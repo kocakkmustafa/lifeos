@@ -209,10 +209,12 @@ final class ResurrectionHold {
   /// [SyncConflicts.sentVersions].
   final Map<String, Object?>? sentVersions;
 
-  /// Trackers with an entry that was never sent.
+  /// Trackers with an entry the person made or changed here and that was not
+  /// sent: using a tracker is a change like an edit of it.
   late final unsentIn = {
     for (final entry in HiveService.readTrackerEntries())
-      if (entry['localSyncPending'] == true) entry['trackerId'],
+      if (entry['localSyncPending'] == true && entry['isDeleted'] != true)
+        entry['trackerId'],
   };
 
   /// Sunucuda yok ve (a) önceden tutulmuş + değişmemiş, (b) ebeveyni tutulmuş
@@ -237,8 +239,8 @@ final class ResurrectionHold {
     }
     final prior = held[id];
     if (prior != null) {
-      if (prior == record.at) return true;
-      // Edited since, or its tracker was edited and is sent again: the record
+      if (prior == record.at && !unsentIn.contains(id)) return true;
+      // Edited or used since, or its tracker was edited and is sent again: the record
       // goes with it, otherwise other devices would see the tracker empty.
       held.remove(id);
       return false;
