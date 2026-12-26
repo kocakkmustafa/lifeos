@@ -160,9 +160,15 @@ final ritualOffProvider = FutureProvider.autoDispose<bool>((ref) async {
 }, retry: (_, _) => null);
 
 /// Switches the ritual off or on for the signed-in owner and reads the due
-/// slot again. Throws when the choice could not be kept.
+/// slot again, also when the page was left meanwhile. Throws when the choice
+/// could not be stored (it still holds until the app is closed).
 Future<void> setRitualOff(WidgetRef ref, bool off) async {
   final owner = ref.read(ritualOwnerProvider)();
-  await ref.read(ritualLedgerProvider).setOff(owner, off);
-  ref.read(ritualDueProvider.notifier).refresh();
+  final ledger = ref.read(ritualLedgerProvider);
+  final due = ref.read(ritualDueProvider.notifier);
+  try {
+    await ledger.setOff(owner, off);
+  } finally {
+    due.refresh();
+  }
 }

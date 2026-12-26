@@ -122,8 +122,8 @@ class RitualSettingsRow extends ConsumerWidget {
             : (on) async {
                 final messenger = ScaffoldMessenger.maybeOf(context);
                 try {
+                  // The row reads again with the due slot.
                   await setRitualOff(ref, !on);
-                  ref.invalidate(ritualOffProvider);
                 } on Object {
                   messenger?.showSnackBar(
                     SnackBar(content: Text(l10n.ritualChoiceNotKept)),

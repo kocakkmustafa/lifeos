@@ -85,6 +85,8 @@ class MeaningConsentStore {
   /// Returns the time stored, which names this withdrawal.
   Future<String> withdraw({required String scope}) async {
     final at = clock().toUtc().toIso8601String();
+    // A withdrawal is never refused because the box was closed.
+    if (!isOpen()) await ensureOpen();
     await _write(scope, {
       'v': meaningConsentVersion,
       'granted': false,

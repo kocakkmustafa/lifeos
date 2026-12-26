@@ -17,6 +17,7 @@ import 'package:lifeos/core/decisions/experiment.dart';
 import 'package:lifeos/core/security/encrypted_box_opener.dart';
 import 'package:lifeos/core/security/hive_encryption_service.dart';
 import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/storage/personal_meta_box.dart';
 import 'package:lifeos/data/assistant/assistant_permission_store.dart';
@@ -189,6 +190,42 @@ void main() {
     await restart();
     expect(await ledger.isOff('guest'), isTrue);
   });
+
+  test('an erase also forgets a choice that could not be written', () async {
+    await start();
+    final c = ProviderContainer(
+      overrides: [ritualClockProvider.overrideWithValue(() => morning)],
+    );
+    addTearDown(c.dispose);
+    c.listen(ritualDueProvider, (_, _) {});
+    final broken = PersonalMetaRitualLedger(
+      write: (data, {String? scope}) async => throw StateError('disk'),
+    );
+    await expectLater(broken.setOff('guest', true), throwsStateError);
+    expect(await ledger.isOff('guest'), isTrue);
+    await BackupLifecycle.wipe(HiveService.clearAllUserData);
+    expect(await ledger.isOff('guest'), isFalse);
+  });
+
+  test(
+    'a withdrawal and a stop are kept although the box had closed',
+    () async {
+      await start();
+      const meaning = MeaningConsentStore();
+      const experiments = ExperimentStore();
+      const owner = 'user-a';
+      await meaning.grant(scope: owner);
+      await PersonalMetaBox.write({
+        experimentsKey: {'started': true},
+      }, scope: owner);
+      await Hive.box<dynamic>(PersonalMetaBox.boxName).close();
+      await meaning.withdraw(scope: owner);
+      expect(meaning.granted(scope: owner), isFalse);
+      await Hive.box<dynamic>(PersonalMetaBox.boxName).close();
+      await experiments.stop(scope: owner);
+      expect(PersonalMetaBox.read(scope: owner)[experimentsKey], isEmpty);
+    },
+  );
 
   test('every store of the personal box keeps its first value on a new '
       'phone', () async {
