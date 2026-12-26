@@ -17027,6 +17027,18 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String get searchReadyTitle => '준비된 보기';
+
+  @override
+  String get searchReadyWeek => '최근 7일';
+
+  @override
+  String get searchReadyMoney => '재정, 최근 30일';
+
+  @override
+  String get searchReadyHealth => '건강, 최근 7일';
+
+  @override
   String get searchRecordGone => '이 기록은 더 이상 표시할 수 없습니다.';
 
   @override

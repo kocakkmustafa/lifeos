@@ -17647,6 +17647,18 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get searchReadyTitle => 'Visões prontas';
+
+  @override
+  String get searchReadyWeek => 'Últimos 7 dias';
+
+  @override
+  String get searchReadyMoney => 'Finanças, últimos 30 dias';
+
+  @override
+  String get searchReadyHealth => 'Saúde, últimos 7 dias';
+
+  @override
   String get searchRecordGone => 'Este registro não pode mais ser exibido.';
 
   @override
@@ -37919,6 +37931,18 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String searchTabRecords(int count) {
     return 'Histórico ($count)';
   }
+
+  @override
+  String get searchReadyTitle => 'Visões prontas';
+
+  @override
+  String get searchReadyWeek => 'Últimos 7 dias';
+
+  @override
+  String get searchReadyMoney => 'Finanças, últimos 30 dias';
+
+  @override
+  String get searchReadyHealth => 'Saúde, últimos 7 dias';
 
   @override
   String get searchRecordGone => 'Este registro não pode mais ser exibido.';

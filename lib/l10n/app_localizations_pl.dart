@@ -17683,6 +17683,18 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
+  String get searchReadyTitle => 'Gotowe widoki';
+
+  @override
+  String get searchReadyWeek => 'Ostatnie 7 dni';
+
+  @override
+  String get searchReadyMoney => 'Finanse, ostatnie 30 dni';
+
+  @override
+  String get searchReadyHealth => 'Zdrowie, ostatnie 7 dni';
+
+  @override
   String get searchRecordGone => 'Tego wpisu nie można już wyświetlić.';
 
   @override

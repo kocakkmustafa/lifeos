@@ -30586,6 +30586,30 @@ abstract class AppLocalizations {
   /// **'History ({count})'**
   String searchTabRecords(int count);
 
+  /// Search screen, records tab: title above the views that are ready before a word is typed.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready views'**
+  String get searchReadyTitle;
+
+  /// Ready view: every record of the last 7 days.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 7 days'**
+  String get searchReadyWeek;
+
+  /// Ready view: money records of the last 30 days.
+  ///
+  /// In en, this message translates to:
+  /// **'Finance, last 30 days'**
+  String get searchReadyMoney;
+
+  /// Ready view: health records of the last 7 days.
+  ///
+  /// In en, this message translates to:
+  /// **'Health, last 7 days'**
+  String get searchReadyHealth;
+
   /// No description provided for @searchRecordGone.
   ///
   /// In en, this message translates to:

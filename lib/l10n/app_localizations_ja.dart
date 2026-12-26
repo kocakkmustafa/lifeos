@@ -16962,6 +16962,18 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get searchReadyTitle => 'すぐに使える表示';
+
+  @override
+  String get searchReadyWeek => '過去7日間';
+
+  @override
+  String get searchReadyMoney => '家計、過去30日間';
+
+  @override
+  String get searchReadyHealth => '健康、過去7日間';
+
+  @override
   String get searchRecordGone => 'この記録はもう表示できません。';
 
   @override

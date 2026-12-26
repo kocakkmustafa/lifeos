@@ -17562,6 +17562,18 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
+  String get searchReadyTitle => 'तैयार दृश्य';
+
+  @override
+  String get searchReadyWeek => 'पिछले 7 दिन';
+
+  @override
+  String get searchReadyMoney => 'वित्त, पिछले 30 दिन';
+
+  @override
+  String get searchReadyHealth => 'स्वास्थ्य, पिछले 7 दिन';
+
+  @override
   String get searchRecordGone => 'यह रिकॉर्ड अब दिखाया नहीं जा सकता।';
 
   @override
