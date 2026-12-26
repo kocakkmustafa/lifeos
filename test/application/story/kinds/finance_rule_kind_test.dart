@@ -495,6 +495,98 @@ void main() {
       });
     }
 
+    // The rules screen saves the row after the write was asked for and before
+    // it is applied; then the journal fails.
+    for (final op in [WriteOp.create, WriteOp.update, WriteOp.delete]) {
+      test('a box store: a failed ${op.name} keeps what the rules screen saved '
+          'before it was applied', () async {
+        final box = _MapStore();
+        final c = writeContext(
+          _Between(
+            gateOf(
+              db,
+              extra: [FinanceRuleFamily(box)],
+              cut: (s) {
+                if (s == TxStep.afterJournal) throw StateError('cut');
+              },
+            ),
+            () => box.rows['r1'] = {
+              ..._rule('r1', 'Migros', 'by hand').toMap(),
+              financeRuleOwnerKey: ownerA,
+            },
+          ),
+          financeRuleKind,
+        );
+        if (op != WriteOp.create) {
+          box.rows['r1'] = {
+            ..._rule('r1', 'Migros', 'before').toMap(),
+            financeRuleOwnerKey: ownerA,
+          };
+        }
+        final r = await FinanceRuleWriter(box, activeOwner: () => ownerA).write(
+          previewed(text),
+          KindWriteContext(
+            ownerRef: c.ownerRef,
+            key: c.key,
+            recordId: 'r1',
+            source: c.source,
+            occurredAt: c.occurredAt,
+            gate: c.gate,
+            op: op,
+            replaces: op == WriteOp.create ? null : 'r1',
+            correction: op != WriteOp.create,
+          ),
+        );
+        expect(r.status, StoryWriteStatus.failed);
+        expect(await journalOf(db), isEmpty);
+        expect(box.rows['r1']?['targetCategory'], 'by hand');
+      });
+    }
+
+    test('a box store: a failed write keeps what the rules screen saved after '
+        'it', () async {
+      final box = _MapStore();
+      final byHand = {
+        ..._rule('r1', 'Migros', 'by hand').toMap(),
+        financeRuleOwnerKey: ownerA,
+      };
+      for (final op in [WriteOp.create, WriteOp.update, WriteOp.delete]) {
+        box.rows.clear();
+        if (op != WriteOp.create) {
+          box.rows['r1'] = {
+            ..._rule('r1', 'Migros', 'before').toMap(),
+            financeRuleOwnerKey: ownerA,
+          };
+        }
+        final gate = gateOf(
+          db,
+          extra: [FinanceRuleFamily(box)],
+          cut: (s) {
+            if (s != TxStep.afterJournal) return;
+            box.rows['r1'] = byHand;
+            throw StateError('cut');
+          },
+        );
+        final c = writeContext(gate, financeRuleKind);
+        final r = await FinanceRuleWriter(box, activeOwner: () => ownerA).write(
+          previewed(text),
+          KindWriteContext(
+            ownerRef: c.ownerRef,
+            key: c.key,
+            recordId: 'r1',
+            source: c.source,
+            occurredAt: c.occurredAt,
+            gate: c.gate,
+            op: op,
+            replaces: op == WriteOp.create ? null : 'r1',
+            correction: op != WriteOp.create,
+          ),
+        );
+        expect(r.status, StoryWriteStatus.failed, reason: op.name);
+        expect(box.rows['r1'], byHand, reason: op.name);
+      }
+    });
+
     test('the family names the rule owner, so the gate checks it', () async {
       final box = _MapStore()
         ..rows['r1'] = {'id': 'r1', financeRuleOwnerKey: ownerB};
@@ -814,6 +906,22 @@ class _Broken implements JournaledWriter {
   @override
   Future<UndoResult> undo(String journalId, {required String ownerRef}) =>
       throw StateError('storage');
+}
+
+/// Runs [_first] right before the write is applied.
+class _Between implements JournaledWriter {
+  _Between(this._gate, this._first);
+  final JournaledWriter _gate;
+  final void Function() _first;
+  @override
+  Future<WriteResult> run(TxWrite w, Future<void> Function() apply) {
+    _first();
+    return _gate.run(w, apply);
+  }
+
+  @override
+  Future<UndoResult> undo(String journalId, {required String ownerRef}) =>
+      _gate.undo(journalId, ownerRef: ownerRef);
 }
 
 class _MapStore implements FinanceRuleStore {

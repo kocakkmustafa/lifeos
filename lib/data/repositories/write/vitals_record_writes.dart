@@ -127,6 +127,10 @@ List<PressurePair> pressurePairs(
   return out;
 }
 
+/// Either half of [p] has the id [recordId].
+bool pressureHas(PressurePair p, String recordId) =>
+    p.systolic?['id'] == recordId || p.diastolic?['id'] == recordId;
+
 /// One gate write of a pulse or a blood pressure reading.
 class VitalsRecordWrite {
   const VitalsRecordWrite({
@@ -139,6 +143,7 @@ class VitalsRecordWrite {
     required this.metric,
     this.values = const [],
     this.day,
+    this.correction = false,
   });
 
   /// `'guest'` or `'acct:<scope>'`; the active scope must be its.
@@ -163,6 +168,11 @@ class VitalsRecordWrite {
 
   /// 'yyyy-MM-dd'. Null only for delete.
   final String? day;
+
+  /// L2-080: a change asked in the history. An update then also moves the
+  /// reading to [day], at its own time of day; a delete removes only what
+  /// carries the id [recordId], never a half joined to it by its time.
+  final bool correction;
 }
 
 class VitalsRecordWrites {
@@ -294,10 +304,17 @@ class VitalsRecordWrites {
   /// A replace keeps the reading's other fields and its time; the value is
   /// now the person's own.
   static Map<String, Object?> _replaced(
+    VitalsRecordWrite w,
     Map<String, Object?> saved,
     double v,
     String unit,
-  ) => {...saved, 'value': v, 'unit': unit, 'source': 0};
+  ) => {
+    ...saved,
+    if (w.correction) 'timestamp': movedToDay(saved['timestamp'], w.day!),
+    'value': v,
+    'unit': unit,
+    'source': 0,
+  };
 
   Future<List<_Step>?> _pulseSteps(
     StoreExecutor ex,
@@ -322,7 +339,7 @@ class VitalsRecordWrites {
           w.values.single,
           'bpm',
         ),
-        _ => _replaced(saved!, w.values.single, 'bpm'),
+        _ => _replaced(w, saved!, w.values.single, 'bpm'),
       }),
     ];
   }
@@ -351,23 +368,13 @@ class VitalsRecordWrites {
       ];
     }
     // The saved pair of either half named by [w.recordId].
-    final pair =
-        pressurePairs(
-              bodyListOf(
-                await _read(scope, kVitalsSystolicList),
-                kVitalsSystolicList,
-              ),
-              bodyListOf(
-                await _read(scope, kVitalsDiastolicList),
-                kVitalsDiastolicList,
-              ),
-            )
-            .where(
-              (p) =>
-                  p.systolic?['id'] == w.recordId ||
-                  p.diastolic?['id'] == w.recordId,
-            )
-            .firstOrNull;
+    final pair = pressurePairs(
+      bodyListOf(await _read(scope, kVitalsSystolicList), kVitalsSystolicList),
+      bodyListOf(
+        await _read(scope, kVitalsDiastolicList),
+        kVitalsDiastolicList,
+      ),
+    ).where((p) => pressureHas(p, w.recordId)).firstOrNull;
     if (pair == null) return null;
     // Each half read again through the gate's executor, by its own id.
     final sysId = (pair.systolic?['id'] as String?) ?? w.recordId;
@@ -381,9 +388,9 @@ class VitalsRecordWrites {
     if (sysSaved == null && diaSaved == null) return null;
     if (w.op == WriteOp.delete) {
       return [
-        if (sysSaved != null)
+        if (sysSaved != null && (!w.correction || sysId == w.recordId))
           _Step(WriteOp.delete, t(kVitalsSystolicList, sysId), const {}),
-        if (diaSaved != null)
+        if (diaSaved != null && (!w.correction || diaId == w.recordId))
           _Step(WriteOp.delete, t(kVitalsDiastolicList, diaId), const {}),
       ];
     }
@@ -391,14 +398,17 @@ class VitalsRecordWrites {
     // A missing half is written with the found half's id and time: the two
     // numbers of one reading stay one reading.
     final found = (sysSaved ?? diaSaved)!;
-    final stamp = DateTime.tryParse('${found['timestamp']}') ?? when!;
+    final at = w.correction
+        ? movedToDay(found['timestamp'], w.day!)
+        : found['timestamp'];
+    final stamp = DateTime.tryParse('$at') ?? when!;
     final pairId = '${found['id']}';
     return [
       sysSaved != null
           ? _Step(
               WriteOp.update,
               t(kVitalsSystolicList, sysId),
-              _replaced(sysSaved, sys, 'mmHg'),
+              _replaced(w, sysSaved, sys, 'mmHg'),
             )
           : _Step(
               WriteOp.create,
@@ -409,7 +419,7 @@ class VitalsRecordWrites {
           ? _Step(
               WriteOp.update,
               t(kVitalsDiastolicList, diaId),
-              _replaced(diaSaved, dia, 'mmHg'),
+              _replaced(w, diaSaved, dia, 'mmHg'),
             )
           : _Step(
               WriteOp.create,

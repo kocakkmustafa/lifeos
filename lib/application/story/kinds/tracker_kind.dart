@@ -23,6 +23,7 @@ class KnownTracker {
     required this.unit,
     this.archived = false,
     this.yesNo = false,
+    this.target,
   });
   final String id;
   final String title;
@@ -31,6 +32,9 @@ class KnownTracker {
 
   /// A yes/no record (the categories screen's category, L2-069).
   final bool yesNo;
+
+  /// The target it holds now; null = none.
+  final double? target;
 }
 
 /// The store side of the kind (tracker family, L2-041).
@@ -52,6 +56,53 @@ abstract interface class TrackerStoryPort {
     double? target,
   });
 }
+
+/// L2-080 — what the store offers the history beside its port: the change and
+/// the deletion of ONE standing tracker or category, found by its own id
+/// ([KindWriteContext.recordId]). A port without it takes neither.
+abstract interface class TrackerRowStory {
+  /// The name, and with [target] the target (its value null = none); every
+  /// other value of the row stays.
+  Future<WriteResult> amendTracker(
+    KindWriteContext c, {
+    required String title,
+    ({double? value})? target,
+  });
+
+  /// Puts it in the archive, as the screens do; its entries and its plans
+  /// stay as they are.
+  Future<WriteResult> archiveTracker(KindWriteContext c);
+}
+
+/// The answer of a change of a saved row (tracker, category, plan).
+KindWriteResult storyRowResultOf(WriteResult r, String recordId) {
+  if (r.status == WriteStatus.rejected && r.error == 'noGate') {
+    return const KindWriteResult(StoryWriteStatus.noGate);
+  }
+  if (r.status == WriteStatus.rejected && r.error == 'foreignOwner') {
+    return const KindWriteResult(StoryWriteStatus.foreignOwner);
+  }
+  if (r.status == WriteStatus.failed && r.journalId == null) {
+    return KindWriteResult(
+      StoryWriteStatus.failed,
+      error: r.error,
+      keySpent: false,
+    );
+  }
+  return storyResultOf(r, recordId);
+}
+
+/// Why [c] names no change of a saved row: only a correction from the
+/// history or a deletion, of exactly the record it stands for.
+String? storyRowRefusal(KindWriteContext c) {
+  if (c.replaces == null || c.replaces != c.recordId) return 'replaces';
+  final fix = c.correction && c.op == WriteOp.update;
+  return fix || c.op == WriteOp.delete ? null : 'op';
+}
+
+/// True when [c] asks for anything but a new record.
+bool changesStoryRow(KindWriteContext c) =>
+    c.correction || c.op != WriteOp.create;
 
 abstract final class TrackerStoryPorts {
   static TrackerStoryPort? current;
@@ -128,7 +179,12 @@ class TrackerProposal extends Proposal {
     required this.title,
     required this.unit,
     this.target,
+    this.savedId,
   });
+
+  /// The saved tracker the values were read from (the history); null for a
+  /// new one.
+  final String? savedId;
 
   @override
   String get kindId => TrackerKind.kindId;
@@ -184,6 +240,7 @@ class TrackerProposal extends Proposal {
     title: title ?? this.title,
     unit: unit ?? this.unit,
     target: target ?? this.target,
+    savedId: savedId,
   );
 
   @override
@@ -271,6 +328,7 @@ class TrackerWriter implements KindWriter {
     if (p is! TrackerProposal) {
       return const KindWriteResult(StoryWriteStatus.rejected, error: 'kind');
     }
+    if (changesStoryRow(c)) return _change(port, p, c);
     final title = p.titleValue?.trim(), unit = p.unitValue?.trim();
     if (title == null || title.isEmpty || unit == null) {
       return const KindWriteResult(StoryWriteStatus.rejected, error: 'asked');
@@ -315,6 +373,32 @@ class TrackerWriter implements KindWriter {
       );
     }
     return storyResultOf(r, own);
+  }
+
+  /// A correction or a deletion of the saved tracker. The unit is not
+  /// written: its entries stay in the unit they were kept in.
+  Future<KindWriteResult> _change(
+    TrackerStoryPort port,
+    TrackerProposal p,
+    KindWriteContext c,
+  ) async {
+    final rows = port is TrackerRowStory ? port as TrackerRowStory : null;
+    final why = rows == null ? 'op' : storyRowRefusal(c);
+    if (why != null) {
+      return KindWriteResult(StoryWriteStatus.rejected, error: why);
+    }
+    if (c.op == WriteOp.delete) {
+      return storyRowResultOf(await rows!.archiveTracker(c), c.recordId);
+    }
+    final title = p.titleValue?.trim();
+    final target = p.targetValue;
+    if (title == null || title.isEmpty || (target != null && !(target > 0))) {
+      return const KindWriteResult(StoryWriteStatus.rejected, error: 'asked');
+    }
+    return storyRowResultOf(
+      await rows!.amendTracker(c, title: title, target: (value: target)),
+      c.recordId,
+    );
   }
 
   /// A tracker has no derived rows.
@@ -513,8 +597,11 @@ class TrackerKind implements StoryKind {
     } on Object {
       known = null; // a closed store (a wipe under way): unchecked
     }
+    // A saved tracker is no other tracker of its own name, and takes no new
+    // place; the name of another one is refused by the writer.
+    final saved = t.savedId != null;
     KnownTracker? same;
-    if (title != null && known != null) {
+    if (title != null && known != null && !saved) {
       for (final k in known) {
         if (trackerNameKey(k.title) == trackerNameKey(title)) same = k;
       }
@@ -528,6 +615,7 @@ class TrackerKind implements StoryKind {
       if (known == null) const FieldProblem('title', 'unchecked'),
       if (same != null) const FieldProblem('title', 'exists'),
       if (known != null &&
+          !saved &&
           same == null &&
           !(_port ?? TrackerStoryPorts.current)!.allowsAnother(
             known.where((k) => !k.archived).length,
@@ -537,7 +625,7 @@ class TrackerKind implements StoryKind {
           unit != null &&
           trackerNameKey(same.unit) != trackerNameKey(unit))
         const FieldProblem('unit', 'differsFromHistory'),
-      if (target != null && target.value == null)
+      if (target != null && target.value == null && !saved)
         const FieldProblem('target', 'asked'),
       if (t.targetValue != null && !(t.targetValue! > 0))
         const FieldProblem('target', 'notPositive'),
