@@ -206,6 +206,34 @@ void main() {
     },
   );
 
+  test('sleep: a newer quick entry decides the day; when it is gone the '
+      'story decides again', () async {
+    await say('dün 6 saat uyudum');
+    expect(await value(sleep), 6);
+    final repo = DailyEntryRepository();
+    await repo.ensureBoxOpen();
+    final quick = await repo.addEntry(
+      DailyEntry(
+        date: day,
+        trackerType: TrackerTypes.sleepTstMin,
+        value: 480,
+        unit: 'dk',
+        source: 'quick_capture',
+        createdAt: DateTime.now().add(const Duration(minutes: 1)),
+      ),
+    );
+    await CaptureBrainBridge(
+      store.session.repository,
+      (_) async {},
+    ).ingest(CaptureType.sleep, 8, day);
+    HealthEntryStore.changed();
+    expect(await value(sleep), 8);
+    await repo.deleteEntry(quick.id);
+    await store.session.repository.removeCell(sleep);
+    HealthEntryStore.changed();
+    expect(await value(sleep), 6);
+  });
+
   test('beside a quick capture: both count, and each goes alone', () async {
     final repo = DailyEntryRepository();
     await repo.ensureBoxOpen();

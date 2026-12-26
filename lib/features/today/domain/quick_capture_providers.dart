@@ -9,6 +9,7 @@ import 'package:lifeos/core/services/app_health_logger.dart';
 import 'package:lifeos/core/services/app_refresh.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/capture_erase_intents.dart';
+import 'package:lifeos/core/storage/health_entry_store.dart';
 import 'package:lifeos/domain/compute/quick_capture_parser.dart';
 import 'package:lifeos/features/brain/brain_service.dart';
 import 'package:lifeos/features/brain/capture_brain_bridge.dart';
@@ -201,9 +202,9 @@ class _RiverpodSinks implements KeyedQuickCaptureSinks {
     double hours,
     DateTime date, {
     required bool fresh,
-  }) {
+  }) async {
     final day = _bucket(date);
-    return captureSleepCellOnce(
+    await captureSleepCellOnce(
       hours: hours,
       fresh: fresh,
       quickEntries: () =>
@@ -212,6 +213,9 @@ class _RiverpodSinks implements KeyedQuickCaptureSinks {
         _brain,
       ).ingest(CaptureType.sleep, h, day),
     );
+    // L2-100: a retry counts the quick entries only; a later story entry of
+    // the day decides again.
+    HealthEntryStore.changed();
   }
 
   @override

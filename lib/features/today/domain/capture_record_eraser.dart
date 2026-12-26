@@ -16,6 +16,7 @@
 import 'package:lifeos/core/services/account_switch_barrier.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/capture_erase_intents.dart';
+import 'package:lifeos/core/storage/health_entry_store.dart';
 import 'package:lifeos/core/storage/record_erasure_hook.dart';
 import 'package:lifeos/domain/capture/capture_candidate.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
@@ -396,7 +397,13 @@ class CaptureRecordEraser {
 
   /// Uyku gün hücresi: kalan hızlı-kayıt girişi varsa EN YENİSİNİN değeri
   /// (son beyan günü belirler), yoksa hücre silinir.
-  Future<void> _recomputeSleep(DateTime day) =>
+  Future<void> _recomputeSleep(DateTime day) async {
+    await _sleepFromQuick(day);
+    // L2-100: a story entry of the day decides again now.
+    HealthEntryStore.changed();
+  }
+
+  Future<void> _sleepFromQuick(DateTime day) =>
       _cellLocked('sleep:${_key(day)}', () async {
         final c = await _s.brainCell('sleep:${_key(day)}');
         if (c == null || c.data['source'] != _qc) return;
