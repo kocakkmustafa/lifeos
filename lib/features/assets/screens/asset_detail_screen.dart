@@ -246,12 +246,6 @@ class AssetDetailScreen extends ConsumerWidget {
         ),
       ];
     }
-    // Cents are shown, not rounded away.
-    String money(double amount) => lifeMoney(
-      -amount.abs(),
-      symbol: symbol,
-      fractionDigits: (amount * 100).round() % 100 == 0 ? 0 : 2,
-    );
     final rows =
         <({String date, String title, String subtitle, String? value})>[
           for (final r in records)
@@ -264,7 +258,7 @@ class AssetDetailScreen extends ConsumerWidget {
                 if (r.odometerKm != null)
                   '${lifeGrouped(r.odometerKm!.round())} km',
               ].join(' · '),
-              value: r.amount == null ? null : money(r.amount!),
+              value: r.amount == null ? null : _money(-r.amount!.abs(), symbol),
             ),
           for (final c in costs)
             (
@@ -274,7 +268,7 @@ class AssetDetailScreen extends ConsumerWidget {
                 _date(context, c.date),
                 if (c.note.isNotEmpty) s.assetsInFinance,
               ].join(' · '),
-              value: money(c.amount),
+              value: _money(-c.amount, symbol),
             ),
         ];
     // Both come newest first: one list by day, the order of a day kept.
@@ -303,10 +297,7 @@ class AssetDetailScreen extends ConsumerWidget {
       if (asset.purchaseDate != null)
         MapEntry(s.assetsKvPurchaseDate, _date(context, asset.purchaseDate!)),
       if (asset.purchaseCost != null)
-        MapEntry(
-          s.assetsKvPurchaseCost,
-          lifeMoney(asset.purchaseCost!, symbol: symbol),
-        ),
+        MapEntry(s.assetsKvPurchaseCost, _money(asset.purchaseCost!, symbol)),
       if (asset.warrantyUntil != null)
         MapEntry(s.assetsKvWarranty, _date(context, asset.warrantyUntil!)),
       if (asset.insuranceRenewal != null)
@@ -428,3 +419,10 @@ class _DetailRow extends StatelessWidget {
     );
   }
 }
+
+/// Cents are shown, not rounded away.
+String _money(double amount, String symbol) => lifeMoney(
+  amount,
+  symbol: symbol,
+  fractionDigits: (amount * 100).round() % 100 == 0 ? 0 : 2,
+);

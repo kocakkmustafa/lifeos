@@ -773,6 +773,40 @@ void main() {
         p.withField('amount', const Money(250000, 'GBP')),
       );
       expect(check(other).isBlocked(0), isTrue);
+      const two = 'Save up 2000 EUR for a trip. I paid 12 USD for lunch.';
+      expect(
+        checkModelRows(
+          two,
+          [row],
+          reference: writtenAt,
+          now: writtenAt,
+          profileCurrency: 'USD',
+          languageCode: 'en',
+        ).isBlocked(0),
+        isFalse,
+        reason: 'the other sentence is not about the goal',
+      );
+      final asTold = proposeStory(
+        inputOf(two, profileCurrency: 'USD'),
+        [ExpenseKind(), kind],
+        now: writtenAt,
+      ).firstWhere((i) => i.proposal.kindId == financeGoalKind);
+      expect(asTold.canChoose, isTrue, reason: '${asTold.verdict.gaps}');
+      final foreign = kind.toModelRow(
+        p.withField('amount', const Money(1200, 'EUR')),
+      );
+      expect(
+        checkModelRows(
+          two,
+          [foreign],
+          reference: writtenAt,
+          now: writtenAt,
+          profileCurrency: 'USD',
+          languageCode: 'en',
+        ).isBlocked(0),
+        isTrue,
+        reason: '12 is told in dollars',
+      );
     });
 
     test('no caffeine and no payment of another sentence before it', () {

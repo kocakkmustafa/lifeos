@@ -361,11 +361,15 @@ _check(String text, List<ModelRow> rows, _Ctx ctx) {
         final cur = row.currency?.toUpperCase();
         // A record with its own currency keeps it when its amount is changed.
         final kept = row.ownCurrency ? cur ?? ctx.profile : ctx.profile;
+        final places = row.ownCurrency ? _sentences(text) : segments;
         final marks = {
-          for (final i in segments.indexed)
-            _currencyMark(segments, i.$1, profile: kept),
+          for (final i in places.indexed)
+            _currencyMark(places, i.$1, profile: kept),
         }..remove(null);
-        if ((cur != null && cur != kept) || marks.any((x) => x != kept)) {
+        // Another sentence may name another currency beside its own.
+        final named = row.ownCurrency && marks.contains(kept);
+        if ((cur != null && cur != kept) ||
+            !named && marks.any((x) => x != kept)) {
           gap(SourceField.currency, 'currency', blocked: true);
         }
       } else if (row.money) {
@@ -374,7 +378,7 @@ _check(String text, List<ModelRow> rows, _Ctx ctx) {
           m.segment,
           row.currency,
           ctx.profile,
-          own: row.ownCurrency,
+          own: row.ownCurrency ? v.value : null,
         );
         if (c) {
           gap(SourceField.currency, 'currency', blocked: true);
@@ -1334,18 +1338,32 @@ final _ownMarks = RegExp(
   unicode: true,
 );
 
+List<String> _sentences(String s) => s.split(RegExp(r'[.!?;](?=\s|$)|\n'));
+
+/// [own]: the amount of a record that keeps its own currency.
 bool _currencyGap(
   List<String> segments,
   int? segment,
   String? modelCurrency,
   String? profile, {
-  bool own = false,
+  double? own,
 }) {
-  if (own && modelCurrency != null) {
+  if (own != null && modelCurrency != null) {
     // Read with its own currency: "\$" fits every dollar the person chose,
     // a mark that names another currency (or none that can be read) does not.
     final mark = _currencyMark(segments, segment, profile: modelCurrency);
-    if (mark != null) return mark != modelCurrency.toUpperCase();
+    final code = modelCurrency.toUpperCase();
+    if (mark == '?') {
+      // Two sentences with two currencies: the one the amount [own] stands in.
+      final at = _sentences(segments[segment!]);
+      final marks = {
+        for (final s in at.indexed)
+          if (_numbers(s.$2, 0).any((n) => n.readings.contains(own)))
+            _currencyMark(at, s.$1, profile: modelCurrency),
+      };
+      return marks.length != 1 || marks.single != code;
+    }
+    if (mark != null) return mark != code;
   }
   final mark = _currencyMark(segments, segment, profile: profile);
   final saved = (modelCurrency ?? profile)?.toUpperCase();

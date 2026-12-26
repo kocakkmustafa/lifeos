@@ -450,6 +450,25 @@ void main() {
           '2027',
       'my Netflix subscription is 10 USD a month, first payment made today',
       'Netflix aboneliğim aylık 229 TL, ilk ödeme bugün yapıldı',
+      "Netflix aboneliğim aylık 229 TL, ayın 5'inden itibaren izindeyim",
+      'my Netflix subscription is 10 USD a month, starting on the 5th I work '
+          'in Berlin',
+      'mi suscripción de Netflix cuesta 10 euros al mes, desde el 5 trabajo '
+          'en Berlín',
+      'my Netflix subscription is 10 USD a month, next payment today for my '
+          'car loan',
+      'my Netflix subscription renews monthly for 10 USD, from tomorrow I am '
+          'on a diet',
+      'my Netflix subscription renews monthly and I start my course on '
+          'January 5 2027',
+      'my Netflix subscription renews monthly for 10 USD because I start my '
+          'job on January 5 2027',
+      'my Netflix subscription is monthly, from January 5 2027 I work 3 days '
+          'a week',
+      'desde el 5 de enero de 2027 trabajo en Berlín y mi suscripción de '
+          'Netflix cuesta 10 euros al mes',
+      'mein Netflix-Abo kostet 10 Euro im Monat und verlängert sich am 5. '
+          'März',
     ]) {
       test('not the day of its charge, or not sure: $t', () {
         final p = one(t, profile: 'USD');
@@ -465,6 +484,25 @@ void main() {
         '2027-01-05',
       ),
       ("Netflix aboneliğim 26 Aralık 2026'da yenilenecek", '2026-12-26'),
+      (
+        r'my Netflix subscription renews for $10.99 a month on January 5 2027',
+        '2027-01-05',
+      ),
+      (
+        'mein Netflix-Abo kostet 10 Euro im Monat und verlängert sich am 5. '
+            'März 2027',
+        '2027-03-05',
+      ),
+      (
+        'the Netflix subscription I made last month renews tomorrow for 15 '
+            'USD a month',
+        '2026-12-24',
+      ),
+      (
+        'my Netflix subscription from 2024-03-05 renews tomorrow for 10 USD a '
+            'month',
+        '2026-12-24',
+      ),
       (
         'from January 5 2027 my Netflix subscription is 10 USD a month',
         '2027-01-05',
@@ -486,7 +524,7 @@ void main() {
       expect(whole.moreParts, {1});
       expect(whole.withField('name', 'N').moreParts, {1});
       final more = one('${told}today call Ayla', profile: 'USD');
-      expect(more.nextDate, '2026-12-23');
+      expect(more.nextDate, isNull, reason: 'not surely the charge');
       expect(more.moreParts, isEmpty);
     });
 
