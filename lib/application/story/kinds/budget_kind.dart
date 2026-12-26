@@ -319,6 +319,16 @@ class BudgetWriter implements KindWriter {
   Future<KindWriteResult> write(Proposal p, KindWriteContext c) async {
     final port = this.port;
     if (port == null) return const KindWriteResult(StoryWriteStatus.noGate);
+    if (c.op == WriteOp.delete) {
+      return storyRowChange<BudgetRecord>(
+        c,
+        kind: budgetKind,
+        editor: port is StoryRowEditor<BudgetRecord>
+            ? port as StoryRowEditor<BudgetRecord>
+            : null,
+        activeOwner: _activeOwner,
+      );
+    }
     if (p is! BudgetProposal || budgetProblems(p).isNotEmpty) {
       return KindWriteResult(StoryWriteStatus.rejected, recordId: c.recordId);
     }
@@ -329,6 +339,28 @@ class BudgetWriter implements KindWriter {
       );
     }
     final cat = _fold(p.category!);
+    if (c.correction) {
+      return storyRowChange<BudgetRecord>(
+        c,
+        kind: budgetKind,
+        editor: port is StoryRowEditor<BudgetRecord>
+            ? port as StoryRowEditor<BudgetRecord>
+            : null,
+        activeOwner: _activeOwner,
+        row: BudgetRecord(
+          id: c.recordId,
+          category: p.category!,
+          limit: p.limit!,
+        ),
+        taken: () async => nameTakenBy(
+          await port.budgets(c.ownerRef),
+          c.recordId,
+          idOf: (r) => r.id,
+          keyOf: (r) => _fold(r.category),
+          key: cat,
+        ),
+      );
+    }
     final List<BudgetRecord> saved;
     try {
       saved = await port.budgets(c.ownerRef);

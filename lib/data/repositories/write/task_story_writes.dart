@@ -317,6 +317,85 @@ class TaskStoryWrites {
     },
   );
 
+  /// The owner's standing task [taskId]; null when there is none.
+  Future<TaskRow?> standing(TaskOwner o, String taskId) async {
+    final row = await (_own(
+      o,
+    )..where((t) => t.id.equals(taskId))).getSingleOrNull();
+    return row == null ? null : TaskRow.of(row);
+  }
+
+  /// The owner's standing task [taskId] with these values over it: the rest
+  /// of its payload and its place in the list stay. [same]: another standing
+  /// task is the corrected one already.
+  Future<WriteResult> amend(
+    TaskStoryWrite w, {
+    required String taskId,
+    required String title,
+    required bool done,
+    required String day,
+    String? week,
+    required bool Function(TaskRow other) same,
+  }) => _run(
+    w,
+    op: WriteOp.update,
+    recordId: taskId,
+    body: () async {
+      final row = await (_own(
+        w.owner,
+      )..where((t) => t.id.equals(taskId))).getSingleOrNull();
+      if (row == null || TaskRow.of(row) == null) {
+        throw const _Refused('gone');
+      }
+      for (final t in await tasks(w.owner)) {
+        if (t.id != taskId && same(t)) throw const _Refused('exists');
+      }
+      final p = Map<String, Object?>.from(jsonDecode(row.payload) as Map)
+        ..['title'] = title
+        ..['state'] = done ? 'done' : 'open'
+        ..['doneOn'] = done ? day : null;
+      if (!done) {
+        p
+          ..['due'] = day
+          ..['week'] = week;
+      }
+      await _change(
+        w,
+        row,
+        RecordsCompanion(payload: Value(jsonEncode(p)), localDay: Value(day)),
+      );
+    },
+  );
+
+  /// Marks the owner's standing task [taskId] deleted (the flag the task
+  /// screens read); its row stays for the undo.
+  Future<WriteResult> remove(TaskStoryWrite w, {required String taskId}) =>
+      _run(
+        w,
+        op: WriteOp.delete,
+        recordId: taskId,
+        body: () async {
+          final row = await (_own(
+            w.owner,
+          )..where((t) => t.id.equals(taskId))).getSingleOrNull();
+          if (row == null) throw const _Refused('gone');
+          await _change(w, row, const RecordsCompanion(deleted: Value(true)));
+        },
+      );
+
+  Future<void> _change(
+    TaskStoryWrite w,
+    RecordRow row,
+    RecordsCompanion to,
+  ) async {
+    final n =
+        await (_updateOf(_db, w.owner, _db.records)..where(
+              (t) => t.id.equals(row.id) & t.revision.equals(row.revision),
+            ))
+            .write(to.copyWith(revision: Value(row.revision + 1)));
+    if (n != 1) throw const _Refused('gone');
+  }
+
   static String _payload(String title, bool done, String day, String? week) =>
       jsonEncode({
         'title': title,
