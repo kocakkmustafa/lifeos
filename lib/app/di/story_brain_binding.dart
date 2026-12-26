@@ -19,9 +19,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 Future<void>? _run;
 bool _again = false;
+Zone _home = Zone.current;
 bool _bound = false;
 
 void bindStoryBrain() {
+  _home = Zone.current;
   unbindStoryBrain();
   _bound = true;
   HealthEntryStore.changes.addListener(_told);
@@ -40,7 +42,9 @@ void unbindStoryBrain() {
 void _told() {
   if (!_bound) return;
   _again = true;
-  _run ??= _drain();
+  // In the zone of the start: not inside the locks of the write that told us
+  // (the lock is reentrant by zone).
+  _run ??= _home.run(_drain);
 }
 
 /// The running pass, for tests and for a caller that reads right after.
@@ -83,7 +87,10 @@ Future<void> _settle() async {
   }
 
   if (session.ownerRef != ownerRefForScope(scope)) return;
+  final learnFrom = StoryShareReset.of(await SharedPreferences.getInstance());
+  check();
   await StoryDayCells(
+    learnFrom: learnFrom,
     repo: session.repository,
     mayLearn: () async {
       final prefs = await SharedPreferences.getInstance();
@@ -106,10 +113,17 @@ DayAmount? _amountOf(Map raw) {
   final type = raw['trackerType'];
   final sleep = type == TrackerTypes.sleepTstMin;
   if (!sleep && type != TrackerTypes.hydrationMl) return null;
+  final story = raw['source'] == kStoryEntrySource;
+  // Only what reaches the brain by itself decides a day beside a story.
+  if (!story && raw['source'] != 'quick_capture') return null;
   final value = raw['value'];
   final id = raw['id'];
   final day = '${raw['date']}'.split('T').first;
-  if (value is! num || id is! String || DateTime.tryParse(day) == null) {
+  final createdAt = DateTime.tryParse('${raw['createdAt']}');
+  if (value is! num ||
+      id is! String ||
+      createdAt == null ||
+      DateTime.tryParse(day) == null) {
     return null;
   }
   return (
@@ -117,7 +131,7 @@ DayAmount? _amountOf(Map raw) {
     day: day,
     sleep: sleep,
     amount: value.toDouble(),
-    story: raw['source'] == kStoryEntrySource,
-    createdAt: '${raw['createdAt']}',
+    story: story,
+    createdAt: createdAt,
   );
 }

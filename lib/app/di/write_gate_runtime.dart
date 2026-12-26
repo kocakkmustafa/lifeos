@@ -8,6 +8,7 @@ import 'package:flutter/foundation.dart';
 
 import 'package:lifeos/core/security/encrypted_box_opener.dart';
 import 'package:lifeos/core/services/account_switch_barrier.dart';
+import 'package:lifeos/core/storage/health_entry_store.dart';
 import 'package:lifeos/core/storage/record_erasure_hook.dart';
 import 'package:lifeos/core/storage/record_write_lock.dart';
 import 'package:lifeos/app/di/habit_check_port_binding.dart';
@@ -219,6 +220,7 @@ Future<WriteGateStartupResult?> startWriteGateRuntime(
   unbindFinancePortfolio();
   unbindSourceFileImport();
   unbindHealthSourceConnect();
+  unbindStoryBrain();
   // YENİ-66b: kapı commit'i hesap değişimi bariyerini tutar. DB'ye bağlı
   // değildir (süreç içi sayaç); kurulum düşse de bağlı kalır.
   WriteGateBarrier.hold = AccountSwitchBarrier.hold;
@@ -297,6 +299,8 @@ Future<WriteGateStartupResult?> startWriteGateRuntime(
       planFor: rt.planFor,
       now: (clock ?? DateTime.now)(),
     );
+    // L2-100: a cell write rolled back above is made again.
+    HealthEntryStore.changed();
     log(
       'write_gate_startup: ok purged=${r.purgedRows} '
       'processed=${r.processedRows} skipped=${r.skippedRows}'

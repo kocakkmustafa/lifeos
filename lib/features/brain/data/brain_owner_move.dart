@@ -5,6 +5,7 @@ import 'package:crypto/crypto.dart';
 import 'package:lifeos/features/brain/data/brain_id_scope.dart';
 import 'package:lifeos/features/brain/data/brain_store.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
+import 'package:lifeos/features/brain/story_day_cells.dart';
 
 /// What moving one owner's cells to another owner changes in the stored graph.
 /// Every id here is a physical (stored) one.
@@ -125,6 +126,18 @@ BrainOwnerMovePlan planBrainOwnerMove({
       continue;
     }
     final taken = existing(logicalId);
+    // L2-100: the account's water day holds only what stories said, and the
+    // guest's entries came along: one day, both amounts, no story twice.
+    final joined = logicalId.startsWith('water:')
+        ? joinStoryWater(settled, rows[taken])
+        : null;
+    if (joined != null) {
+      erased[taken!] = logicalId;
+      moved[cell.id] = joined
+          .withId(BrainIdScope.scoped(to, logicalId))
+          .copyWith(data: {...joined.data, BrainCellOwnership.ownerKey: to});
+      continue;
+    }
     if (taken != null) {
       kept[cell.id] = taken;
       continue;

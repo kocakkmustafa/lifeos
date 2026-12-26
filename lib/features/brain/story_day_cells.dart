@@ -13,6 +13,7 @@ library;
 import 'package:lifeos/core/storage/record_erasure_hook.dart';
 import 'package:lifeos/features/brain/domain/brain_repository.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// The cell's data key of the story entries' share.
 const kStoryShare = 'story';
@@ -33,14 +34,60 @@ Map<String, double> _ledgerOf(Cell? cell) {
 double storyShareOf(Cell? cell) =>
     _ledgerOf(cell).values.fold<double>(0, (s, v) => s + v);
 
-/// One stored water or sleep entry of the active account.
+/// The water cell [moving] with the story share of [own] added, when [own]
+/// holds nothing but that share; null: the two cannot be joined.
+Cell? joinStoryWater(Cell moving, Cell? own) {
+  final share = _ledgerOf(own);
+  if (own == null ||
+      share.isEmpty ||
+      (((own.data['value'] as num?)?.toDouble() ?? 0) - storyShareOf(own))
+              .abs() >=
+          1e-6) {
+    return null;
+  }
+  final had = _ledgerOf(moving);
+  final added = {
+    for (final e in share.entries)
+      if (!had.containsKey(e.key)) e.key: e.value,
+  };
+  return moving.copyWith(
+    data: {
+      ...moving.data,
+      'value':
+          ((moving.data['value'] as num?)?.toDouble() ?? 0) +
+          added.values.fold<double>(0, (s, v) => s + v),
+      kStoryShare: {...had, ...added},
+    },
+  );
+}
+
+/// When the brain was last reset on this phone. An entry given before it is
+/// never learned (again); a share that stands in a cell written later stays.
+abstract final class StoryShareReset {
+  static const key = 'brain.storyShareFrom';
+
+  static DateTime? of(SharedPreferences prefs) => switch (prefs.getInt(key)) {
+    final ms? => DateTime.fromMillisecondsSinceEpoch(ms),
+    null => null,
+  };
+
+  static Future<void> mark(DateTime now) async {
+    final prefs = await SharedPreferences.getInstance();
+    if (!await prefs.setInt(key, now.millisecondsSinceEpoch)) {
+      throw StateError('Brain reset time was not saved');
+    }
+  }
+}
+
+/// One stored water or sleep entry of the active account: a story's, or a
+/// quick capture's ([story] false).
 typedef DayAmount = ({
   String id,
   String day,
   bool sleep,
   double amount,
   bool story,
-  String createdAt,
+  DateTime createdAt,
 });
 
 class StoryDayCells {
@@ -48,6 +95,7 @@ class StoryDayCells {
     required this.repo,
     required this.entries,
     required this.mayLearn,
+    required this.learnFrom,
     required this.checkCurrent,
   });
 
@@ -61,17 +109,18 @@ class StoryDayCells {
   /// added; what was taken back is still taken out.
   final Future<bool> Function() mayLearn;
 
+  /// The time of the last reset ([StoryShareReset]); null: never.
+  final DateTime? learnFrom;
+
   /// Throws when the account changed since the start.
   final void Function() checkCurrent;
 
   Future<void> settle() async {
-    final learn = await mayLearn();
     final all = await entries();
     checkCurrent();
     final ids = <String>{
-      if (learn)
-        for (final e in all)
-          if (e.story) _cellId(e),
+      for (final e in all)
+        if (e.story && _afterReset(e)) _cellId(e),
     };
     for (final kind in const ['water', 'sleep']) {
       for (final c in await repo.queryCells(
@@ -85,6 +134,8 @@ class StoryDayCells {
       checkCurrent();
       await RecordErasureHook.guard<void>(['cell:$id'], () async {
         checkCurrent();
+        // Asked at every cell: an answer may change during a long run.
+        final learn = await mayLearn();
         final cell = await repo.cellById(id);
         final day = [
           for (final e in await entries())
@@ -98,6 +149,9 @@ class StoryDayCells {
     }
   }
 
+  bool _afterReset(DayAmount e) =>
+      learnFrom == null || e.createdAt.isAfter(learnFrom!);
+
   static String _cellId(DayAmount e) =>
       '${e.sleep ? 'sleep' : 'water'}:${e.day}';
 
@@ -110,7 +164,8 @@ class StoryDayCells {
     final had = _ledgerOf(cell);
     final now = {
       for (final e in day)
-        if (e.story && (learn || had.containsKey(e.id))) e.id: e.amount,
+        if (e.story && (had.containsKey(e.id) || (learn && _afterReset(e))))
+          e.id: e.amount,
     };
     if (_same(had, now)) return;
     double sum(Map<String, double> m) => m.values.fold(0, (s, v) => s + v);
@@ -130,7 +185,7 @@ class StoryDayCells {
     final had = _ledgerOf(cell);
     final known = [
       for (final e in day)
-        if (!e.story || learn || had.containsKey(e.id)) e,
+        if (had.containsKey(e.id) || (_afterReset(e) && (learn || !e.story))) e,
     ]..sort((a, b) => a.createdAt.compareTo(b.createdAt));
     if (known.isEmpty) {
       if (had.isNotEmpty) await repo.removeCell(id);

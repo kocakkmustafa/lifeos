@@ -2,6 +2,7 @@
 // insights read: bound by the real start of the write gate, derived from the
 // stored day entries. Invented values only.
 import 'package:drift/native.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/app/di/story_brain_binding.dart';
 import 'package:lifeos/application/story/kinds/measure_kind.dart';
@@ -15,8 +16,11 @@ import 'package:lifeos/domain/story/story_pipeline.dart';
 import 'package:lifeos/domain/story/story_types.dart';
 import 'package:lifeos/domain/write_gate/journaled_write.dart';
 import 'package:lifeos/domain/write_gate/write_types.dart';
+import 'package:lifeos/features/brain/brain_providers.dart';
 import 'package:lifeos/features/brain/capture_brain_bridge.dart';
 import 'package:lifeos/features/brain/data/brain_database.dart';
+import 'package:lifeos/features/brain/data/brain_id_scope.dart';
+import 'package:lifeos/features/brain/data/brain_owner_move.dart';
 import 'package:lifeos/features/brain/data/brain_store.dart';
 import 'package:lifeos/features/brain/data/drift_brain_repository.dart';
 import 'package:lifeos/features/brain/data/drift_semantic_index.dart';
@@ -232,6 +236,119 @@ void main() {
     await store.session.repository.removeCell(sleep);
     HealthEntryStore.changed();
     expect(await value(sleep), 6);
+  });
+
+  test('after a reset of the brain old entries are not learned again, new '
+      'ones are', () async {
+    final before = await say('dün 2 litre su içtim');
+    await say('dün 6 saat uyudum', id: 'in-s');
+    expect(await value(water), 2000);
+    final container = ProviderContainer(
+      overrides: [brainStoreProvider.overrideWithValue(store)],
+    );
+    addTearDown(container.dispose);
+    await StoryShareReset.mark(DateTime.now()); // as the reset screen does
+    await container.read(brainSessionProvider.notifier).erase();
+    HealthEntryStore.changed();
+    expect(await cell(water), isNull);
+    bindStoryBrain();
+    expect(await cell(water), isNull);
+    expect(await cell(sleep), isNull);
+    await Future<void>.delayed(const Duration(milliseconds: 5));
+    await say('dün 300 ml su içtim', id: 'in-2');
+    expect(await value(water), 300);
+    await h.commit(kinds).undo(before, ownerRefNow: a);
+    expect(await value(water), 300);
+  });
+
+  test('health memory off: a sleep of another way in never enters through '
+      'the story', () async {
+    final saved = await say('dün 6 saat uyudum');
+    expect(await value(sleep), 6);
+    await answer(false);
+    final repo = DailyEntryRepository();
+    await repo.ensureBoxOpen();
+    await repo.addEntry(
+      DailyEntry(
+        date: day,
+        trackerType: TrackerTypes.sleepTstMin,
+        value: 480,
+        unit: 'dk',
+        source: 'ai_chat',
+        createdAt: DateTime.now().add(const Duration(minutes: 1)),
+      ),
+    );
+    HealthEntryStore.changed();
+    expect(await value(sleep), 6);
+    await h.commit(kinds).undo(saved, ownerRefNow: a);
+    expect(await cell(sleep), isNull);
+  });
+
+  test('the answer no in the middle of a run stops it', () async {
+    final at = DateTime(2026, 12, 24);
+    var asked = 0;
+    await StoryDayCells(
+      repo: store.session.repository,
+      mayLearn: () async => asked++ == 0,
+      learnFrom: null,
+      entries: () async => [
+        for (final d in ['2026-12-20', '2026-12-21'])
+          (
+            id: d,
+            day: d,
+            sleep: false,
+            amount: 100.0,
+            story: true,
+            createdAt: at,
+          ),
+      ],
+      checkCurrent: () {},
+    ).settle();
+    final written = [
+      for (final d in ['2026-12-20', '2026-12-21'])
+        if (await cell('water:$d') != null) d,
+    ];
+    expect(asked, 2);
+    expect(written, hasLength(1));
+  });
+
+  test("the guest's water day joins an account day that holds only what "
+      'stories said; another day of the account stays its own', () {
+    Cell c(String id, num value, Map<String, num> story, String owner) => Cell(
+      id: id,
+      family: CellFamily.measurement,
+      domain: LifeDomain.health,
+      kind: 'water',
+      label: 'water',
+      occurredAt: day,
+      recordedAt: day,
+      provenance: Provenance.userStated,
+      data: {
+        'value': value,
+        'source': 'quick_capture',
+        'story': story,
+        BrainCellOwnership.ownerKey: owner,
+      },
+    );
+    BrainOwnerMovePlan plan(Cell own) => planBrainOwnerMove(
+      cells: [
+        c(water, 2250, {'s-1': 2000}, 'guest'),
+        own,
+      ],
+      edges: const [],
+      from: 'guest',
+      to: a,
+      legacyClaimant: null,
+    );
+    final scoped = BrainIdScope.scoped(a, water);
+    final joined = plan(c(scoped, 2300, {'s-1': 2000, 's-2': 300}, a));
+    expect(joined.cells.values.single.id, scoped);
+    expect(joined.cells.values.single.data['value'], 2550);
+    expect(joined.cells.values.single.data['story'], {'s-1': 2000, 's-2': 300});
+    expect(joined.erasedCells.keys, [scoped]);
+    final kept = plan(c(scoped, 2100, {'s-1': 2000}, a));
+    expect(kept.cells, isEmpty);
+    expect(kept.keptCells, 1);
   });
 
   test('beside a quick capture: both count, and each goes alone', () async {

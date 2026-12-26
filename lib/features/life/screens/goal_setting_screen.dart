@@ -22,7 +22,9 @@ class GoalSettingScreen extends ConsumerStatefulWidget {
 }
 
 class _GoalSettingScreenState extends ConsumerState<GoalSettingScreen> {
-  List<LongTermGoal> _goals = const [];
+  /// Null until a read ended well: nothing is claimed before.
+  List<LongTermGoal>? _saved;
+  List<LongTermGoal> get _goals => _saved ?? const [];
 
   /// L2-084: the newest kept progress step of each goal.
   Map<String, GoalProgress> _newest = const {};
@@ -50,7 +52,7 @@ class _GoalSettingScreenState extends ConsumerState<GoalSettingScreen> {
       final repo = ref.read(lifeReadRepositoryProvider);
       final goals = await repo.getLongTermGoals();
       if (!mounted || read != _reads) return;
-      setState(() => _goals = goals);
+      setState(() => _saved = goals);
       // A failed read of the steps leaves the goals on the screen.
       final steps = await repo.getGoalProgress();
       if (!mounted || read != _reads) return;
@@ -84,7 +86,9 @@ class _GoalSettingScreenState extends ConsumerState<GoalSettingScreen> {
           const SizedBox(height: LifeTokens.space5),
           Text(s.goalsSaved, style: LifeType.label(context)),
           const SizedBox(height: LifeTokens.space2),
-          if (_goals.isEmpty)
+          if (_saved == null)
+            const SizedBox.shrink()
+          else if (_goals.isEmpty)
             LifeCard(
               child: Text(s.goalsNoneSaved, style: LifeType.caption(context)),
             )

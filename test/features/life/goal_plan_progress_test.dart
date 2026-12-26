@@ -13,10 +13,13 @@ import 'package:lifeos/domain/repositories/read/life_read_repository.dart';
 import 'package:lifeos/features/life/screens/goal_setting_screen.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/life_format.dart';
+import 'package:lifeos/shared/design/life_strings.dart';
+import 'package:lifeos/shared/design/life_strings_yasam_ana.dart';
 
 class _Repo implements LifeReadRepository {
   List<GoalProgress> steps = [];
   bool failSteps = false;
+  bool failGoals = false;
 
   LongTermGoal _goal(String id, String title) => LongTermGoal(
     id: id,
@@ -30,6 +33,7 @@ class _Repo implements LifeReadRepository {
 
   @override
   Future<List<LongTermGoal>> getLongTermGoals() async => [
+    if (failGoals) throw StateError('no read'),
     _goal('g1', 'kitchen renovation'),
     _goal('g2', 'learn to sail'),
   ];
@@ -77,6 +81,14 @@ void main() {
     );
     await t.pumpAndSettle();
   }
+
+  testWidgets('goals that cannot be read are not called missing', (t) async {
+    repo.failGoals = true;
+    await pump(t, 'en');
+    final s = LifeStrings.of(t.element(find.byType(GoalSettingScreen)));
+    expect(find.text(s.goalsNoneSaved), findsNothing);
+    expect(t.takeException(), isNull);
+  });
 
   for (final (locale, scale) in [('en', 1.0), ('tr', 1.0), ('ar', 2.0)]) {
     testWidgets('$locale at text $scale: newest step on the row, all steps '
