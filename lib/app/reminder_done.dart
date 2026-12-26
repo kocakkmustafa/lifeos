@@ -25,29 +25,34 @@ Future<void> writeRemindersDone(ProviderContainer container) async {
     for (final r in await repository.listActive())
       AwesomeRoutineNotificationService.noticeIdOf(r.id): r,
   };
-  for (final (entry, id, pressed) in presses) {
-    final routine = own[id];
+  for (final press in presses) {
+    final routine = own[press.id];
     if (routine == null) {
-      if (DateTime.now().difference(pressed) > NoticeStore.doneKept) {
-        await prefs.remove(entry);
+      if (DateTime.now().difference(press.pressed) > NoticeStore.doneKept) {
+        await NoticeStore.dropDone(prefs, press.key);
       }
       continue;
     }
     final day = reminderDayOf(
-      pressed,
+      press.pressed,
+      press.planned,
       AwesomeRoutineNotificationService.reminderTimeOf(routine.metadataJson),
     );
     String two(int n) => '$n'.padLeft(2, '0');
     final key = '${day.year}-${two(day.month)}-${two(day.day)}';
-    final logged = await repository.logsForRoutine(routine.id, days: 30);
-    final done = logged.any((l) => l.completed && l.date == key);
-    if (!done) {
+    Future<bool> done() async => (await repository.logsForRoutine(
+      routine.id,
+      days: 30,
+    )).any((l) => l.completed && l.date == key);
+    if (!await done()) {
       await repository.markCompleted(routine.id, day);
+      // Not written (the account changed meanwhile): the press waits.
+      if (!await done()) continue;
       await container
           .read(routineBrainSyncProvider)
           .ingestCompletion(routineId: routine.id, date: day);
       container.invalidate(daySummaryRoutinesProvider);
     }
-    await prefs.remove(entry);
+    await NoticeStore.dropDone(prefs, press.key);
   }
 }

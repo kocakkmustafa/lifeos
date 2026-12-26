@@ -8,6 +8,7 @@ import 'dart:ui' show Color, DartPluginRegistrant, PlatformDispatcher;
 
 import 'package:awesome_notifications/awesome_notifications.dart';
 import 'package:drift/drift.dart' show OrderingTerm;
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:logging/logging.dart';
 
@@ -43,6 +44,7 @@ Future<void> onReminderAction(ReceivedAction action) async {
   DartPluginRegistrant.ensureInitialized();
   final prefs = await SharedPreferences.getInstance();
   await NoticeStore.addDone(prefs, id, DateTime.now());
+  AwesomeRoutineNotificationService.onDonePressed?.call();
 }
 
 /// The key of the button "Done".
@@ -333,7 +335,7 @@ class AwesomeRoutineNotificationService implements RoutineNotificationService {
   /// What the plan was made for: permission, zone and local day. When it is
   /// another one than at the last plan, everything is planned again.
   static Future<String> situation() async {
-    final now = DateTime.now();
+    final now = clock();
     Object? allowed, zone;
     try {
       allowed = await AwesomeNotifications().isNotificationAllowed();
@@ -389,10 +391,14 @@ class AwesomeRoutineNotificationService implements RoutineNotificationService {
           NotificationActionButton(
             key: kReminderDoneKey,
             label: l10n.routineReminderActionDone,
-            actionType: ActionType.SilentBackgroundAction,
+            // With the app alive the press runs in the app itself, where
+            // plugins answer; with the app closed, in the plugin's isolate.
+            actionType: ActionType.SilentAction,
           ),
         ],
       );
+      // Switched off while the system planned it.
+      if (await _off()) return await cancel(routine.id);
       final created = answered || await _isPlanned(id);
       if (created) {
         _log.info('scheduled ${routine.id} at $reminder');
@@ -426,11 +432,34 @@ class AwesomeRoutineNotificationService implements RoutineNotificationService {
     }
   }
 
+  /// Set while the app runs: a press can be written at once.
+  static void Function()? onDonePressed;
+
+  @visibleForTesting
+  static DateTime Function() clock = DateTime.now;
+
+  /// Days with a date the person set, also those the system is not told of
+  /// yet: only the nearest is planned, but invitations keep off all of them.
+  List<DateTime> _financeDays = const [];
+  List<DateTime> _assetDays = const [];
+
+  /// Nine in the morning of a due date, when its notice comes.
+  static DateTime _dueAt(DateTime d) => DateTime(d.year, d.month, d.day, 9);
+
+  Future<void> _planning = Future<void>.value();
+
   static Future<bool> _off() async =>
       NoticeStore.isOff(await SharedPreferences.getInstance());
 
+  /// One plan after the other: start, return and account change may meet.
   @override
-  Future<void> rehydrateAll() async {
+  Future<void> rehydrateAll() {
+    final run = _planning.then((_) => _rehydrate());
+    _planning = run.then((_) {}, onError: (Object _) {});
+    return run;
+  }
+
+  Future<void> _rehydrate() async {
     if (await _off()) {
       // Also what another part planned meanwhile.
       await _cancelPlanned();
@@ -447,17 +476,18 @@ class AwesomeRoutineNotificationService implements RoutineNotificationService {
     } catch (e) {
       _log.fine('rehydrateAll — permission check failed, proceeding: $e');
     }
+    final prefs = await SharedPreferences.getInstance();
     if (!allowed) {
+      // What the phone does not let through takes no room.
+      await NoticeStore.forgetPlanned(prefs, now: clock());
       _log.fine('rehydrateAll — notifications not permitted, skipping');
       return;
     }
 
     await _readZone();
     // Every invitation chooses anew below, in the order of this method.
-    await NoticeStore.forgetPlanned(
-      await SharedPreferences.getInstance(),
-      now: DateTime.now(),
-    );
+    await NoticeStore.forgetPlanned(prefs, now: clock());
+    await NoticeStore.setPlanOffset(prefs, clock().timeZoneOffset);
 
     final rows = await _db.selectOwn(_db.routines).get();
     int scheduled = 0;
@@ -477,6 +507,22 @@ class AwesomeRoutineNotificationService implements RoutineNotificationService {
     await rearmFinanceDue();
     await _rearmAssetDue();
 
+    // v2 L4.5: haftalık kakeibo-yansıma — Pazar 20:00'a tek davet; her boot
+    // ileri kurulur (idempotent re-arm), geçmişe asla kurulmaz.
+    try {
+      final l10n = _l10n();
+      await _invite(
+        id: _reflectionNotifId,
+        everyDays: 7,
+        title: l10n.financeReflectNotifTitle,
+        body: l10n.financeReflectNotifBody,
+        at: weeklyReflectionFireTime(now: clock()),
+        label: 'weekly-reflection',
+      );
+    } catch (e) {
+      _log.fine('reflection scheduling skipped: $e');
+    }
+
     // v2 L2.4: yeniden-aktivasyon davetini son GERÇEK log tarihine göre
     // ileri kur (aktivite sürdükçe hiç ateşlenmez; pasiflikte 7. günde
     // "geçmişine bak" der — tekrar-logla baskısı değil).
@@ -488,7 +534,7 @@ class AwesomeRoutineNotificationService implements RoutineNotificationService {
               .getSingleOrNull();
       final last = lastRow == null ? null : DateTime.tryParse(lastRow.date);
       await scheduleReengagement(
-        reengagementFireTime(now: DateTime.now(), lastLogDate: last),
+        reengagementFireTime(now: clock(), lastLogDate: last),
       );
     } catch (e) {
       _log.fine('reengagement scheduling skipped: $e');
@@ -501,7 +547,7 @@ class AwesomeRoutineNotificationService implements RoutineNotificationService {
         _db.onboardingStates,
       )..limit(1)).getSingleOrNull();
       final touchAt = earlyWindowTouchTime(
-        now: DateTime.now(),
+        now: clock(),
         onboardingCompletedAt: ob?.completedAt,
       );
       if (touchAt != null) {
@@ -513,25 +559,12 @@ class AwesomeRoutineNotificationService implements RoutineNotificationService {
           at: touchAt,
           label: 'early-window',
         );
+      } else {
+        // Its time has passed; the one moved to a later hour goes too.
+        await _dropOneOff(_earlyWindowNotifId);
       }
     } catch (e) {
       _log.fine('early-window scheduling skipped: $e');
-    }
-
-    // v2 L4.5: haftalık kakeibo-yansıma — Pazar 20:00'a tek davet; her boot
-    // ileri kurulur (idempotent re-arm), geçmişe asla kurulmaz.
-    try {
-      final l10n = _l10n();
-      await _invite(
-        id: _reflectionNotifId,
-        everyDays: 7,
-        title: l10n.financeReflectNotifTitle,
-        body: l10n.financeReflectNotifBody,
-        at: weeklyReflectionFireTime(now: DateTime.now()),
-        label: 'weekly-reflection',
-      );
-    } catch (e) {
-      _log.fine('reflection scheduling skipped: $e');
     }
 
     await rearmMentorNotice();
@@ -543,12 +576,14 @@ class AwesomeRoutineNotificationService implements RoutineNotificationService {
     // tarih. Detay ekranındaki hatırlatma bölümü asıl yüzeydir; bu nazik bir
     // yedek — bildirim hiçbir şey KAYDETMEZ, spesifik varlık adı vermez.
     try {
-      final now = DateTime.now();
+      final now = clock();
+      final days = <DateTime>[];
       DateTime? earliest;
       void consider(String? iso) {
         if (iso == null) return;
         final d = DateTime.tryParse(iso);
-        if (d == null || !d.isAfter(now)) return;
+        if (d == null || !_dueAt(d).isAfter(now)) return;
+        days.add(_dueAt(d));
         if (earliest == null || d.isBefore(earliest!)) earliest = d;
       }
 
@@ -569,6 +604,7 @@ class AwesomeRoutineNotificationService implements RoutineNotificationService {
         consider(a.insuranceRenewal);
       }
 
+      _assetDays = days;
       if (earliest != null) {
         final l10n = _l10n();
         await _armOneOff(
@@ -591,7 +627,7 @@ class AwesomeRoutineNotificationService implements RoutineNotificationService {
     try {
       final prefs = await SharedPreferences.getInstance();
       final fireAt = mentorNoticeFireTime(
-        now: DateTime.now(),
+        now: clock(),
         frequency: MentorNoticePreferences.read(prefs),
       );
       final enabled = MemoryCategoryPreferences.enabledIn(prefs);
@@ -682,6 +718,7 @@ class AwesomeRoutineNotificationService implements RoutineNotificationService {
     final owner = FinanceOwner.tryCapture();
     try {
       if (owner == null) {
+        _financeDays = const [];
         await _dropOneOff(_financeDueNotifId);
         return;
       }
@@ -693,12 +730,29 @@ class AwesomeRoutineNotificationService implements RoutineNotificationService {
               .get();
       // A newer call owns the new finance owner's reminder.
       if (!owner.isCurrent) return;
+      final now = clock();
+      final prefs = await SharedPreferences.getInstance();
+      final told = [
+        for (final t in NoticeStore.times(prefs, now: now))
+          if (t.id == _financeDueNotifId && t.come) t.at,
+      ];
+      final days = <DateTime>[];
       DateTime? earliest;
       for (final s in subs) {
         final d = DateTime.tryParse(s.nextChargeDate!);
         if (d == null) continue;
-        if (earliest == null || d.isBefore(earliest)) earliest = d;
+        final due = _dueAt(d);
+        if (due.isAfter(now)) {
+          days.add(due);
+        } else if (told.any((t) => !t.isBefore(due)) ||
+            due.isBefore(DateTime(now.year, now.month, now.day - 13))) {
+          // Told once; from then on the card in the app shows it.
+          continue;
+        }
+        final at = financeDueFireTime(now: now, dueDate: d);
+        if (earliest == null || at.isBefore(earliest)) earliest = at;
       }
+      _financeDays = days;
       if (earliest == null) {
         await _dropOneOff(_financeDueNotifId);
         return;
@@ -708,7 +762,7 @@ class AwesomeRoutineNotificationService implements RoutineNotificationService {
         id: _financeDueNotifId,
         title: l10n.financeDueNotifTitle,
         body: l10n.financeDueNotifBody,
-        at: financeDueFireTime(now: DateTime.now(), dueDate: earliest),
+        at: earliest,
         label: 'finance-due',
       );
       if (!owner.isCurrent) {
@@ -722,8 +776,10 @@ class AwesomeRoutineNotificationService implements RoutineNotificationService {
     }
   }
 
+  /// One account leaves the phone: the switch belongs to the phone, and a
+  /// press may be another account's.
   @override
-  Future<void> cancelAll() => cancelEverything();
+  Future<void> cancelAll() => _cancelPlanned();
 
   /// Veri tabanı olmadan da çalışır: tam silme (L2-013) sağlayıcılar
   /// kapalıyken çağırır. Hata atmaz.
@@ -741,13 +797,13 @@ class AwesomeRoutineNotificationService implements RoutineNotificationService {
     }
   }
 
-  /// Switched off: nothing planned is left, the switch and the count stay.
+  /// Nothing planned is left; the switch, the presses and what has come stay.
   static Future<void> _cancelPlanned() async {
     try {
       await AwesomeNotifications().cancelAll();
       await NoticeStore.forgetPlanned(
         await SharedPreferences.getInstance(),
-        now: DateTime.now(),
+        now: clock(),
       );
     } catch (e) {
       _log.warning('planned notices not cancelled: ${e.runtimeType}');
@@ -764,25 +820,28 @@ class AwesomeRoutineNotificationService implements RoutineNotificationService {
     required String label,
     int everyDays = 1,
   }) async {
-    final now = DateTime.now();
+    final now = clock();
+    final prefs = await SharedPreferences.getInstance();
     final others = [
-      for (final t in NoticeStore.times(await SharedPreferences.getInstance()))
+      for (final t in NoticeStore.times(prefs, now: now))
         // An own time that has come counts, the own plan is replaced.
-        if (t.$1 != id || !t.$2.isAfter(now)) t,
+        if (t.id != id || t.come) t,
     ];
-    bool due((int, DateTime) t) =>
-        t.$1 == _financeDueNotifId || t.$1 == _assetDueNotifId;
+    bool due(PlannedNotice t) =>
+        t.id == _financeDueNotifId || t.id == _assetDueNotifId;
     final free = invitationTime(
       at,
       now: now,
       everyDays: everyDays,
       invited: [
         for (final t in others)
-          if (!due(t)) t.$2,
+          if (!due(t)) t.at,
       ],
       due: [
+        ..._financeDays,
+        ..._assetDays,
         for (final t in others)
-          if (due(t)) t.$2,
+          if (due(t)) t.at,
       ],
     );
     if (free == null) return _dropOneOff(id);
@@ -795,7 +854,7 @@ class AwesomeRoutineNotificationService implements RoutineNotificationService {
       await SharedPreferences.getInstance(),
       id,
       null,
-      now: DateTime.now(),
+      now: clock(),
     );
   }
 
@@ -810,7 +869,7 @@ class AwesomeRoutineNotificationService implements RoutineNotificationService {
   }) async {
     try {
       if (await _off()) return await _dropOneOff(id);
-      await AwesomeNotifications().createNotification(
+      final taken = await AwesomeNotifications().createNotification(
         content: NotificationContent(
           id: id,
           channelKey: _reengageChannelKey,
@@ -824,11 +883,15 @@ class AwesomeRoutineNotificationService implements RoutineNotificationService {
           allowWhileIdle: false,
         ),
       );
+      // Not taken, or switched off while the system planned it.
+      if (!(taken || await _isPlanned(id)) || await _off()) {
+        return await _dropOneOff(id);
+      }
       await NoticeStore.plan(
         await SharedPreferences.getInstance(),
         id,
         at,
-        now: DateTime.now(),
+        now: clock(),
       );
       _log.info('$label invite armed for $at');
     } catch (e) {

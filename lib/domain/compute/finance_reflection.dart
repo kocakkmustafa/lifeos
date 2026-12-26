@@ -16,7 +16,8 @@ DateTime weeklyReflectionFireTime({
   var daysAhead = (weekday - now.weekday) % 7;
   var candidate = DateTime(now.year, now.month, now.day + daysAhead, hour);
   if (!candidate.isAfter(now)) {
-    candidate = candidate.add(const Duration(days: 7));
+    // By the calendar: the hour stays over a change of clocks.
+    candidate = DateTime(now.year, now.month, now.day + daysAhead + 7, hour);
   }
   return candidate;
 }

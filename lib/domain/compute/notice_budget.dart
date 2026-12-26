@@ -75,13 +75,19 @@ DateTime? invitationTime(
 
 /// The local day a press on "Done" belongs to: the day the reminder of
 /// [reminder] (`HH:mm`, every day) last came before [pressed]. A press after
-/// midnight on last evening's reminder is last evening's. Without a readable
+/// midnight on last evening's reminder is last evening's. [planned] is the
+/// same moment by the clock the reminder was planned in; after a journey the
+/// reading that lies nearer behind the reminder counts. Without a readable
 /// time: the day of the press.
-DateTime reminderDayOf(DateTime pressed, String? reminder) {
+DateTime reminderDayOf(DateTime pressed, DateTime planned, String? reminder) {
   final parts = reminder?.split(':') ?? const <String>[];
   final h = parts.length == 2 ? int.tryParse(parts[0]) : null;
   final m = parts.length == 2 ? int.tryParse(parts[1]) : null;
-  final before =
-      h != null && m != null && pressed.hour * 60 + pressed.minute < h * 60 + m;
-  return DateTime(pressed.year, pressed.month, pressed.day - (before ? 1 : 0));
+  if (h == null || m == null) {
+    return DateTime(pressed.year, pressed.month, pressed.day);
+  }
+  int since(DateTime d) => (d.hour * 60 + d.minute - h * 60 - m) % 1440;
+  final by = since(planned) < since(pressed) ? planned : pressed;
+  final before = by.hour * 60 + by.minute < h * 60 + m;
+  return DateTime(by.year, by.month, by.day - (before ? 1 : 0));
 }

@@ -97,21 +97,54 @@ void main() {
     }
   });
 
+  test('"Done" after a journey: the clock the reminder was planned in', () {
+    // Planned for 20:00 in Istanbul, it came at 12:00 in New York.
+    expect(
+      reminderDayOf(
+        DateTime(2027, 1, 6, 12, 5),
+        DateTime(2027, 1, 6, 20, 5),
+        '20:00',
+      ),
+      DateTime(2027, 1, 6),
+    );
+    // The clocks went forward at home: the old offset reads 19:05.
+    expect(
+      reminderDayOf(
+        DateTime(2027, 3, 28, 20, 5),
+        DateTime(2027, 3, 28, 19, 5),
+        '20:00',
+      ),
+      DateTime(2027, 3, 28),
+    );
+  });
+
   test('"Done" belongs to the day the reminder came', () {
     expect(
-      reminderDayOf(DateTime(2026, 12, 22, 0, 10), '23:50'),
+      reminderDayOf(
+        DateTime(2026, 12, 22, 0, 10),
+        DateTime(2026, 12, 22, 0, 10),
+        '23:50',
+      ),
       DateTime(2026, 12, 21),
     );
     expect(
-      reminderDayOf(DateTime(2026, 12, 21, 23, 50), '23:50'),
+      reminderDayOf(
+        DateTime(2026, 12, 21, 23, 50),
+        DateTime(2026, 12, 21, 23, 50),
+        '23:50',
+      ),
       DateTime(2026, 12, 21),
     );
     expect(
-      reminderDayOf(DateTime(2027, 1, 1, 7), '20:15'),
+      reminderDayOf(DateTime(2027, 1, 1, 7), DateTime(2027, 1, 1, 7), '20:15'),
       DateTime(2026, 12, 31),
     );
     expect(
-      reminderDayOf(DateTime(2026, 12, 22, 0, 10), null),
+      reminderDayOf(
+        DateTime(2026, 12, 22, 0, 10),
+        DateTime(2026, 12, 22, 0, 10),
+        null,
+      ),
       DateTime(2026, 12, 22),
     );
   });

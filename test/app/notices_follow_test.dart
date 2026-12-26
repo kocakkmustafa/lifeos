@@ -25,9 +25,9 @@ import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/repositories/journaled_transaction.dart';
 import 'package:lifeos/data/repositories/write/owned_gate_write.dart';
 import 'package:lifeos/data/repositories/write/routine_writes.dart';
-import 'package:lifeos/data/write_families/families_042.dart';
 import 'package:lifeos/data/write_families/registry.dart';
 import 'package:lifeos/domain/write_gate/journaled_write.dart';
+import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
 
 const _channel = MethodChannel('awesome_notifications');
 
@@ -93,11 +93,13 @@ void main() {
     container = ProviderContainer(
       overrides: [appDatabaseProvider.overrideWithValue(db)],
     );
+    AwesomeRoutineNotificationService.clock = DateTime.now;
     await routine();
   });
 
   tearDown(() async {
     container.dispose();
+    AwesomeRoutineNotificationService.clock = DateTime.now;
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(_channel, null);
     AwesomeNotificationsPlatform.operatingSystem = realSystem;
@@ -189,24 +191,171 @@ void main() {
     );
   });
 
-  test('never two invitations on a day, at most three in a week, over many '
-      'starts', () async {
+  // A Wednesday, ten in the morning.
+  final wednesday = DateTime(2027, 1, 6, 10);
+  const lookBack = 900001, early = 900002, bill = 900003;
+  const reflection = 900004, asset = 900005;
+
+  Future<Map<int, DateTime>> plan() async => {
+    for (final t in NoticeStore.times(
+      await SharedPreferences.getInstance(),
+      now: AwesomeRoutineNotificationService.clock(),
+    ))
+      if (!t.come) t.id: t.at,
+  };
+  Future<void> come(int number, DateTime at) async => NoticeStore.plan(
+    await SharedPreferences.getInstance(),
+    number,
+    at,
+    now: at.subtract(const Duration(minutes: 1)),
+  );
+  Future<void> replanAt(DateTime now) {
+    AwesomeRoutineNotificationService.clock = () => now;
+    return container.read(routineNotificationServiceProvider).rehydrateAll();
+  }
+
+  Future<void> bills(List<String> dates) async {
+    await db.delete(db.subscriptions).go();
+    for (final d in dates) {
+      await db
+          .into(db.subscriptions)
+          .insert(
+            SubscriptionsCompanion.insert(
+              ownerRef: Value(FinanceOwner.tryCapture()!.ref),
+              id: 'sub-$d',
+              title: 'Gym',
+              amount: 10,
+              nextChargeDate: Value(d),
+              createdAt: wednesday,
+              updatedAt: wednesday,
+            ),
+          );
+    }
+  }
+
+  test('three have come this week: the next ones wait for Monday, also '
+      'after many starts', () async {
+    for (final (n, at) in [
+      (900011, DateTime(2027, 1, 4, 9)),
+      (900012, DateTime(2027, 1, 5, 9)),
+      (900013, DateTime(2027, 1, 6, 9)),
+    ]) {
+      await come(n, at);
+    }
     final notices = container.read(routineNotificationServiceProvider);
     for (var i = 0; i < 3; i++) {
-      await notices.rehydrateAll();
+      await replanAt(wednesday);
+      await notices.scheduleReengagement(DateTime(2027, 1, 7, 12));
+      expect((await plan())[lookBack], DateTime(2027, 1, 11, 12));
+      // This Sunday has no room, the next one has.
+      expect((await plan())[reflection], DateTime(2027, 1, 17, 20));
     }
-    final times = NoticeStore.times(await SharedPreferences.getInstance());
-    expect(times, isNotEmpty);
-    expect({for (final t in times) t.$1}, hasLength(times.length));
-    expect({
-      for (final t in times) DateTime(t.$2.year, t.$2.month, t.$2.day),
-    }, hasLength(times.length));
-    final weeks = <DateTime, int>{};
-    for (final (_, at) in times) {
-      final monday = DateTime(at.year, at.month, at.day - at.weekday + 1);
-      weeks.update(monday, (n) => n + 1, ifAbsent: () => 1);
+  });
+
+  test(
+    'no invitation on a day with a bill, also not the second next',
+    () async {
+      await bills(['2027-01-08', '2027-01-11']);
+      await replanAt(wednesday);
+      expect((await plan())[bill], DateTime(2027, 1, 8, 9));
+      await container
+          .read(routineNotificationServiceProvider)
+          .scheduleReengagement(DateTime(2027, 1, 11, 12));
+      expect((await plan())[lookBack], DateTime(2027, 1, 12, 12));
+    },
+  );
+
+  test('an unpaid bill is told once, then the next one is', () async {
+    await bills(['2027-01-05', '2027-01-20']);
+    await replanAt(wednesday);
+    expect((await plan())[bill], DateTime(2027, 1, 7, 9));
+    await replanAt(DateTime(2027, 1, 7, 10));
+    expect((await plan())[bill], DateTime(2027, 1, 20, 9));
+  });
+
+  test('a date of today is told when the app opens before nine', () async {
+    await db
+        .into(db.physicalAssets)
+        .insert(
+          PhysicalAssetsCompanion.insert(
+            id: 'asset-1',
+            name: 'Bike',
+            warrantyUntil: const Value('2027-01-06'),
+            createdAt: wednesday,
+            updatedAt: wednesday,
+          ),
+        );
+    await db.customStatement(
+      "UPDATE physical_assets SET owner_ref = "
+      "(SELECT owner_ref FROM routines WHERE id = 'rtn-x')",
+    );
+    await replanAt(DateTime(2027, 1, 6, 8));
+    expect((await plan())[asset], DateTime(2027, 1, 6, 9));
+  });
+
+  test('a moved one whose own time has passed is cancelled, not '
+      'forgotten', () async {
+    await db
+        .into(db.onboardingStates)
+        .insertOnConflictUpdate(
+          OnboardingStatesCompanion.insert(
+            completedAt: Value(DateTime(2026, 12, 23, 22, 30)),
+          ),
+        );
+    await replanAt(wednesday);
+    // Wanted at half past ten in the evening.
+    expect((await plan())[early], DateTime(2027, 1, 7, 9));
+    calls.clear();
+    await replanAt(DateTime(2027, 1, 7, 8));
+    expect((await plan())[early], isNull);
+    expect(
+      calls
+          .where((c) => c.method == 'cancelNotification')
+          .map((c) => c.arguments),
+      contains(early),
+    );
+  });
+
+  test('switched off while the system plans: nothing stays', () async {
+    final prefs = await SharedPreferences.getInstance();
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(_channel, (call) async {
+          calls.add(call);
+          if (call.method == 'createNewNotification') {
+            await NoticeStore.setOff(prefs, off: true);
+          }
+          return true;
+        });
+    await container
+        .read(routineNotificationServiceProvider)
+        .scheduleReengagement(DateTime.now().add(const Duration(days: 3)));
+    expect(calls.last.method, 'cancelNotification');
+    expect(await plan(), isEmpty);
+  });
+
+  test('a deleted routine loses its reminder without a new start', () async {
+    final follow = NoticesFollow(container, settle: Duration.zero);
+    addTearDown(follow.dispose);
+    await follow.start(await AwesomeRoutineNotificationService.situation());
+    calls.clear();
+    await container.read(routineRepositoryProvider).softDelete('rtn-x');
+    bool cancelled() =>
+        calls.any((c) => c.method == 'cancelNotification' && c.arguments == id);
+    for (var i = 0; i < 100 && !cancelled(); i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 20));
     }
-    expect(weeks.values, everyElement(lessThanOrEqualTo(3)));
+    expect(cancelled(), isTrue);
+    await follow.onReturn();
+  });
+
+  test('one account leaves: the switch and the presses stay', () async {
+    final prefs = await SharedPreferences.getInstance();
+    await press(DateTime.now());
+    await NoticeStore.setOff(prefs, off: true);
+    await container.read(routineNotificationServiceProvider).cancelAll();
+    expect(count('cancelAllNotifications'), 1);
+    expect(NoticeStore.isOff(prefs), isTrue);
+    expect(NoticeStore.done(prefs), hasLength(1));
   });
 
   test('"Done": the button writes a press, the return the log, once', () async {
@@ -216,6 +365,8 @@ void main() {
       'channelKey': 'lifeos_routines',
       'buttonKeyPressed': kReminderDoneKey,
     });
+    // The app is closed: only the press is kept.
+    AwesomeRoutineNotificationService.onDonePressed = null;
     await onReminderAction(action);
     expect(await logs(), isEmpty);
     await follow.onReturn();
@@ -232,6 +383,22 @@ void main() {
       ReceivedAction().fromMap({'id': id, 'channelKey': 'lifeos_routines'}),
     );
     expect(NoticeStore.done(prefs), isEmpty);
+  });
+
+  test('"Done" with the app open is written without a return', () async {
+    await started();
+    await onReminderAction(
+      ReceivedAction().fromMap({
+        'id': id,
+        'channelKey': 'lifeos_routines',
+        'buttonKeyPressed': kReminderDoneKey,
+      }),
+    );
+    for (var i = 0; i < 100 && (await logs()).isEmpty; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+    }
+    expect(await logs(), hasLength(1));
+    await container.read(noticesFollowProvider).onReturn();
   });
 
   test('"Done" for another account waits for it, not for ever', () async {

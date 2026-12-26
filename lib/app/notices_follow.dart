@@ -1,32 +1,71 @@
 import 'dart:async';
 
+import 'package:drift/drift.dart' show TableUpdateQuery;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:lifeos/app/reminder_done.dart';
+import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/core/services/routine_notification_service.dart';
+import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 
 /// L2-104 — notices follow what happens while the app is open or in the
 /// background: a press on "Done" is written, and when the permission, the
 /// time zone or the local day is another one than at the last plan,
-/// everything is planned again. Before, only a cold start did that.
+/// everything is planned again. The same after a change of the rows notices
+/// come from: a deleted routine loses its reminder, a new due date gets its
+/// notice. Before, only a cold start did that.
 class NoticesFollow {
-  NoticesFollow(this._container);
+  NoticesFollow(this._container, {this.settle = const Duration(seconds: 2)});
 
   final ProviderContainer _container;
+
+  /// Rows often change several at a time (sync, a restored backup).
+  final Duration settle;
   AppLifecycleListener? _life;
+  StreamSubscription<Object?>? _rows;
+  Timer? _soon;
   String? _planned;
   Future<void> _last = Future<void>.value();
 
   /// After the start has planned: [situation] is the one it planned for.
   Future<void> start(String situation) {
     _planned = situation;
-    _life ??= AppLifecycleListener(onResume: () => unawaited(onReturn()));
+    if (_life == null) {
+      _life = AppLifecycleListener(onResume: _again);
+      ScopeService.changes.addListener(_again);
+      AwesomeRoutineNotificationService.onDonePressed = _again;
+      final db = _container.read(appDatabaseProvider);
+      _rows = db
+          .tableUpdates(
+            TableUpdateQuery.onAllTables([
+              db.routines,
+              db.subscriptions,
+              db.assetReminders,
+              db.physicalAssets,
+            ]),
+          )
+          .listen((_) {
+            _planned = null;
+            _soon?.cancel();
+            _soon = Timer(settle, _again);
+          });
+    }
     return onReturn();
   }
 
-  void dispose() => _life?.dispose();
+  void _again() => unawaited(onReturn());
+
+  void dispose() {
+    _life?.dispose();
+    _soon?.cancel();
+    unawaited(_rows?.cancel());
+    ScopeService.changes.removeListener(_again);
+    if (AwesomeRoutineNotificationService.onDonePressed == _again) {
+      AwesomeRoutineNotificationService.onDonePressed = null;
+    }
+  }
 
   /// One after the other; an error is left to the next return.
   Future<void> onReturn() =>
@@ -38,8 +77,16 @@ class NoticesFollow {
     if (BackupLifecycle.isWiping) return;
     final now = await AwesomeRoutineNotificationService.situation();
     if (now != _planned) {
-      await _container.read(routineNotificationServiceProvider).rehydrateAll();
+      // Before the plan: rows changed while it runs ask for another one.
       _planned = now;
+      try {
+        await _container
+            .read(routineNotificationServiceProvider)
+            .rehydrateAll();
+      } catch (_) {
+        _planned = null;
+        rethrow;
+      }
     }
     if (BackupLifecycle.isWiping) return;
     await writeRemindersDone(_container);
