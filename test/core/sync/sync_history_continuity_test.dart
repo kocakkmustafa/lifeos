@@ -83,7 +83,7 @@ class _MemoryRest {
   int? rowCap;
   String? failMethod;
   String? failTable;
-  // Sunucu kotası (53400 sync_quota_exceeded): şifreli tabloya yazan POST/PATCH
+  // Sunucu kotası (PT413 sync_quota_exceeded): şifreli tabloya yazan POST/PATCH
   // reddedilir, okumalar geçer. Sözleşme: docs/CLOUD_SYNC_QUOTA_POLICY.md §2.
   bool quotaExceeded = false;
   // L2-223: the server stop switch for sync; every request of the account
@@ -242,10 +242,10 @@ class _MemoryRest {
         table == kEncryptedSyncTable &&
         (request.method == 'POST' || request.method == 'PATCH')) {
       return _reply(request, {
-        'code': '53400',
+        'code': 'PT413',
         'message': 'sync_quota_exceeded',
         'details': 'records=5/4 bytes=250/1000',
-      }, status: 503);
+      }, status: 413);
     }
     final query = request.url.queryParameters;
     if (request.method == 'GET') {
@@ -872,7 +872,7 @@ void main() {
       )
       .length;
 
-  test('Q01 server quota (53400) stops sync with a distinct status, no retry, '
+  test('Q01 server quota (PT413) gives a distinct status, no retry, '
       'local data intact', () async {
     await HiveService.updateScopedMeta({'encryptedSyncEnabled': true});
     await seedLocal(300);
@@ -896,22 +896,17 @@ void main() {
     expect(SyncService.isQuotaBlocked, isTrue);
   });
 
-  test('Q02 automatic sync pauses while quota-blocked; manual sync retries and '
-      'recovers once space is freed', () async {
+  test('Q02 a full account is not asked again at once; "sync now" asks and '
+      'recovers once there is room', () async {
     await HiveService.updateScopedMeta({'encryptedSyncEnabled': true});
     await seedLocal(301);
     rest.quotaExceeded = true;
     await SyncService.syncNow();
-    final blockedRequests = rest.requests.length;
+    expect(encryptedWriteRequests(), 1);
 
     await SyncService.syncNow();
-    await SyncService.scheduleSync(delay: Duration.zero);
-    await Future<void>.delayed(const Duration(milliseconds: 50));
-    expect(
-      rest.requests.length,
-      blockedRequests,
-      reason: 'Automatic triggers must not hammer a full quota',
-    );
+    expect(encryptedWriteRequests(), 1, reason: 'the record waits');
+    expect(HiveService.readScopedMeta()['syncStatus'], 'quota_exceeded');
 
     rest.quotaExceeded = false;
     await SyncService.syncNow(manual: true);
@@ -924,30 +919,8 @@ void main() {
     expect(SyncService.isQuotaBlocked, isFalse);
   });
 
-  test('Q03 automatic sync resumes after the quota pause window', () async {
-    await HiveService.updateScopedMeta({'encryptedSyncEnabled': true});
-    await seedLocal(302);
-    rest.quotaExceeded = true;
-    await SyncService.syncNow();
-    expect(SyncService.isQuotaBlocked, isTrue);
-
-    await HiveService.updateScopedMeta({
-      'syncQuotaBlockedAtEpochMs': DateTime.now()
-          .subtract(SyncService.quotaPauseWindow + const Duration(minutes: 1))
-          .millisecondsSinceEpoch,
-    });
-    expect(SyncService.isQuotaBlocked, isFalse);
-    rest.quotaExceeded = false;
-    await SyncService.syncNow();
-    expect(
-      HiveService.readScopedMeta()['syncStatus'],
-      'success',
-      reason: syncContext(),
-    );
-  });
-
-  test('Q05 a manual retry that fails transiently keeps the quota pause; only '
-      'a successful sync lifts it', () async {
+  test('Q05 a run that fails for another reason does not hide that the account '
+      'is full', () async {
     await HiveService.updateScopedMeta({'encryptedSyncEnabled': true});
     await seedLocal(304);
     rest.quotaExceeded = true;
@@ -959,18 +932,7 @@ void main() {
     rest.failTable = kEncryptedSyncTable;
     await SyncService.syncNow(manual: true);
     expect(HiveService.readScopedMeta()['syncStatus'], 'error');
-    expect(
-      SyncService.isQuotaBlocked,
-      isTrue,
-      reason: 'A transient failure proves nothing about quota being free',
-    );
-    final pausedRequests = rest.requests.length;
-    await SyncService.syncNow();
-    expect(
-      rest.requests.length,
-      pausedRequests,
-      reason: 'Automatic triggers stay paused after a failed manual retry',
-    );
+    expect(SyncService.isQuotaBlocked, isTrue);
 
     rest.failMethod = null;
     rest.failTable = null;

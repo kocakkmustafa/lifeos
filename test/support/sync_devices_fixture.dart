@@ -40,6 +40,33 @@ class SyncMemoryServer {
 
   Map<String, Json> get rows => tables[kEncryptedSyncTable]!;
 
+  /// Room of the account, in records that are not deleted; a record may be
+  /// [maxLength] characters long. The rule of migration 20261224840000.
+  int? maxRecords;
+  int? maxLength;
+
+  int get liveRecords =>
+      rows.values.where((r) => r['deleted_at'] == null).length;
+
+  http.Response? _noRoom(http.Request r, Json? before, Json next) {
+    int length(Json row) => '${row['ciphertext_b64']}'.length;
+    final longest = maxLength, most = maxRecords;
+    final grows = before == null || length(next) > length(before);
+    if (next['deleted_at'] != null || !grows) return null;
+    String? details;
+    if (longest != null && length(next) > longest) {
+      details = 'record_bytes=${length(next)} limit=$longest';
+    } else if (most != null && liveRecords + (before == null ? 1 : 0) > most) {
+      details = 'records=$liveRecords/$most bytes=0/0';
+    }
+    if (details == null) return null;
+    return reply(r, {
+      'code': 'PT413',
+      'message': 'sync_quota_exceeded',
+      'details': details,
+    }, 413);
+  }
+
   void put(Json row, {String table = kEncryptedSyncTable}) {
     final key = '${row['id'] ?? '${row['user_id']}:${row['key_version']}'}';
     tables[table]![key] = table == kEncryptedSyncTable
@@ -101,6 +128,9 @@ class SyncMemoryServer {
       case 'POST':
         final row = Json.from(jsonDecode(r.body) as Map);
         if (stored.containsKey(row['id'])) return refuse(r, '23505', 409);
+        if (table == kEncryptedSyncTable) {
+          if (_noRoom(r, null, row) case final no?) return no;
+        }
         put(row, table: table);
         return reply(r, [row], 201);
       case 'PATCH':
@@ -108,6 +138,11 @@ class SyncMemoryServer {
         final found = stored.values.where(matches).toList();
         if (found.any((row) => !_numbers.accepts(row, next))) {
           return refuse(r, 'PT409', 409);
+        }
+        if (table == kEncryptedSyncTable) {
+          for (final row in found) {
+            if (_noRoom(r, row, {...row, ...next}) case final no?) return no;
+          }
         }
         for (final row in found) {
           put({...row, ...next}, table: table);

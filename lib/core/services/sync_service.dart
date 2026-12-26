@@ -109,24 +109,13 @@ class SyncService {
     }
   }
 
-  /// Sunucu kotası dolunca otomatik senkron bu süre duraklar (kota ancak kullanıcı
-  /// kayıt silince ya da limit yükselince boşalır; dakikada bir vurmanın anlamı yok).
-  /// Elle "şimdi senkronla" her zaman dener.
-  static const Duration quotaPauseWindow = Duration(hours: 24);
-
-  /// Aktif kapsamda kota reddi alınmış ve duraklatma süresi dolmamış mı?
-  static bool get isQuotaBlocked {
-    if (!HiveService.isInitialized) return false;
-    final meta = HiveService.readScopedMeta();
-    // Duraklama son denemenin durumundan değil kota damgasından okunur: elle
-    // "şimdi senkronla" geçici hatayla (çevrimdışı/sunucu) `error`a düşse bile
-    // kota hâlâ boşalmış sayılmaz. Damga yalnız başarılı senkronda silinir.
-    final at = meta['syncQuotaBlockedAtEpochMs'];
-    if (at is! int) return meta['syncStatus'] == kSyncStatusQuotaExceeded;
-    final blockedFor = DateTime.now().millisecondsSinceEpoch - at;
-    // Saat geri alınmışsa (negatif süre) duraklama sonsuza uzamasın.
-    return blockedFor >= 0 && blockedFor < quotaPauseWindow.inMilliseconds;
-  }
+  /// Whether records of the open account wait because the cloud has no room for
+  /// them (L2-130). The runs go on: deletions and smaller versions are sent, and
+  /// what other devices changed arrives. A full account is asked again after a
+  /// growing pause, at once when a deletion made room, and by "sync now".
+  static bool get isQuotaBlocked =>
+      HiveService.isInitialized &&
+      SyncSendQueue.read().has(SyncSendReason.quota);
 
   static bool get isAuthenticated =>
       _isConfigured && _client.auth.currentUser != null;
@@ -181,7 +170,7 @@ class SyncService {
       return;
     }
     if (_syncing || !isEnabled) return;
-    if (!manual && (isQuotaBlocked || servicePauseActive())) return;
+    if (!manual && servicePauseActive()) return;
     final lifetime = _SyncLifetime(_client);
     if (!lifetime.isCurrent) return;
     _syncing = true;
@@ -202,9 +191,9 @@ class SyncService {
     } catch (error) {
       try {
         lifetime.checkCurrent();
-        // Kota reddi ve sunucu durdurması (L2-223): yeniden deneme yok.
-        if (isSyncBlocked(error)) {
-          await lifetime.local(() => recordSyncBlock(error));
+        // Sunucu durdurması (L2-223): yeniden deneme yok.
+        if (isServicePausedError(error)) {
+          await lifetime.local(() => recordServicePause());
           return;
         }
         await _retryOnce(lifetime, manual: manual);
@@ -212,8 +201,8 @@ class SyncService {
         return;
       } catch (retryError) {
         try {
-          if (isSyncBlocked(retryError)) {
-            await lifetime.local(() => recordSyncBlock(retryError));
+          if (isServicePausedError(retryError)) {
+            await lifetime.local(() => recordServicePause());
             return;
           }
           await _recordFailure(lifetime, retryError);
@@ -670,7 +659,9 @@ class SyncService {
     // Everything else is done, but a refused record is still only here: that
     // is no success. A newer format is no fault either: it waits for an update.
     final code = queue.errorCode;
-    final status = code != null
+    final status = code == kSyncQuotaMessage
+        ? kSyncStatusQuotaExceeded
+        : code != null
         ? 'error'
         : queue.has(SyncSendReason.newerFormat) || result.waitsForUpdate
         ? kSyncStatusUpdateApp
@@ -692,8 +683,8 @@ class SyncService {
     _SyncLifetime lifetime,
     Object error,
   ) async {
-    if (isSyncBlocked(error)) {
-      return lifetime.local(() => recordSyncBlock(error));
+    if (isServicePausedError(error)) {
+      return lifetime.local(() => recordServicePause());
     }
     if (error is EncryptedSyncPageException &&
         error.refusal == SyncRefusal.notYours) {
@@ -729,10 +720,8 @@ class SyncService {
     await HiveService.updateScopedMeta({
       'syncStatus': status,
       'lastSyncError': error,
-      // Başarılı senkron kotanın boşaldığını kanıtlar; duraklama damgası yalnız
-      // burada kalkar (başarısız deneme onu korur, bkz. [isQuotaBlocked]).
-      if (status == 'success' || status == kSyncStatusUpdateApp)
-        ...kSyncBlockStampsCleared,
+      // Biten bir çalışma sunucunun yeniden açık olduğunu kanıtlar.
+      if (status != 'syncing' && status != 'error') ...kSyncBlockStampsCleared,
     });
   }
 

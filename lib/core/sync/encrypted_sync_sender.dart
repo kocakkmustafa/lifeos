@@ -280,6 +280,10 @@ final class EncryptedSyncSender {
   final settled = <String, int>{};
   var _cursor = const EncryptedPushCursorState(maxAcceptedAtEpochMs: 0);
 
+  /// The server refused a record of this run because the account is full: what
+  /// it does not hold yet would be refused too and is not asked one by one.
+  var _full = false;
+
   /// Sends what the server does not hold yet. The queue is stored at the end
   /// and also when the run breaks off: a kill in between only loses the
   /// waiting times, because the next run looks at every record again.
@@ -431,6 +435,11 @@ final class EncryptedSyncSender {
       return;
     }
     if (!queue.isDue(record.id, record.at, now: now, manual: manual)) return;
+    final deletes = record.kind == 'tombstone';
+    if (_full && !deletes && !hold.remoteIds.contains(record.id)) {
+      _wait(record, SyncSendReason.quota, now);
+      return;
+    }
 
     var newerFormat = false;
     final EncryptedSyncWriteOutcome outcome;
@@ -459,6 +468,7 @@ final class EncryptedSyncSender {
       checkCurrent();
       final reason = sendReasonOf(error);
       if (reason == null) rethrow;
+      if (reason == SyncSendReason.quota) _full = true;
       _wait(record, reason, now);
       return;
     }
@@ -468,6 +478,9 @@ final class EncryptedSyncSender {
       return;
     }
     await _sent(record, outcome);
+    if (deletes && outcome == EncryptedSyncWriteOutcome.replaced) {
+      queue.roomFreed();
+    }
   }
 
   /// L2-132: a version this device never took in is kept before it is replaced
