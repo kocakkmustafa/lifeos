@@ -361,7 +361,9 @@ _check(String text, List<ModelRow> rows, _Ctx ctx) {
         final cur = row.currency?.toUpperCase();
         // A record with its own currency keeps it when its amount is changed.
         final kept = row.ownCurrency ? cur ?? ctx.profile : ctx.profile;
-        final places = row.ownCurrency ? _sentences(text) : segments;
+        final places = row.ownCurrency
+            ? [..._sentences(text), ...text.split(',')]
+            : segments;
         final marks = {
           for (final i in places.indexed)
             _currencyMark(places, i.$1, profile: kept),

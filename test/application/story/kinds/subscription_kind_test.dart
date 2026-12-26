@@ -463,6 +463,17 @@ void main() {
           'January 5 2027',
       'my Netflix subscription renews monthly for 10 USD because I start my '
           'job on January 5 2027',
+      'my Netflix subscription is 10 USD a month because I work in Berlin '
+          'from January 5 2027',
+      'mi suscripción de Netflix cuesta 10 euros al mes y trabajo en Berlín '
+          'desde el 5 de enero de 2027',
+      'el alquiler vence el 5 de enero de 2027 y mi suscripción de Netflix '
+          'cuesta 10 euros al mes',
+      'mi suscripción de Netflix cuesta 10 euros al mes y el alquiler vence '
+          'el 5 de enero de 2027',
+      "Netflix aboneliğim aylık 229 TL ve kiram 5 Ocak 2027'de yenilenecek",
+      'my Netflix subscription is 10 USD a month and my next payment today is '
+          'for the car loan',
       'my Netflix subscription is monthly, from January 5 2027 I work 3 days '
           'a week',
       'desde el 5 de enero de 2027 trabajo en Berlín y mi suscripción de '
@@ -484,6 +495,19 @@ void main() {
         '2027-01-05',
       ),
       ("Netflix aboneliğim 26 Aralık 2026'da yenilenecek", '2026-12-26'),
+      (
+        'my subscription to Netflix is 10 USD a month from January 5 2027',
+        '2027-01-05',
+      ),
+      (
+        'my Netflix subscription is monthly and renews on January 5 2027',
+        '2027-01-05',
+      ),
+      (
+        r'my Netflix subscription renews tomorrow for $15. March is a busy '
+            'month',
+        '2026-12-24',
+      ),
       (
         r'my Netflix subscription renews for $10.99 a month on January 5 2027',
         '2027-01-05',

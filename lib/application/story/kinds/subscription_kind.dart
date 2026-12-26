@@ -376,13 +376,55 @@ bool _ownOnly(String words) {
   ).hasMatch(rest.replaceAll(_ownWords, ' '));
 }
 
+final _nameBehind = _re(
+  r'^\s*(?:to|for|at|with|a|de|del|en|für|bei|von|zu)\s+',
+);
+
+/// "and (it) renews": the renewal goes on about the same subscription.
+final _goesOn = _re(
+  r'(?<!\p{L})(?:(?:and|ve|y|und)\s+)?(?:it\s+|se\s+|sich\s+)?$',
+);
+
+/// Between the subscription word in [before] and its end stand only the name
+/// behind it, the amount and the period: what follows is still about it, not
+/// about work or rent told in the same sentence. True without the word.
+bool _stillAbout(String before) {
+  final all = _subWord.allMatches(before);
+  if (all.isEmpty) return true;
+  final between = before
+      .substring(all.last.end)
+      .replaceFirst(_goesOn, '')
+      .replaceFirst(RegExp(r"^['’]\p{L}+", unicode: true), '');
+  if (_ownOnly(between)) return true;
+  final prep = _nameBehind.firstMatch(between);
+  if (prep == null) return false;
+  final words = _word.allMatches(between, prep.end).take(_maxNameWords);
+  return words.any((w) => _ownOnly(between.substring(w.end)));
+}
+
+/// The subscription word after the day is told right behind it, not behind
+/// another matter.
+bool _tellsBehind(String after) {
+  final sub = _subWord.firstMatch(after);
+  return sub != null &&
+      _word.allMatches(after.substring(0, sub.start)).length <= 3 &&
+      !_joinWord.hasMatch(after.substring(0, sub.start));
+}
+
 final _toDayWhole = _re('^$_toDay\$');
 
 /// The renewal is said before the day, with nothing else between them but its
 /// amount and period ("renews on ...", "renews for 10.99 USD a month on ...").
-bool _renewsHere(String before) {
+bool _renewsHere(String before, String rest) {
+  // The subscription is told before the day, or right behind it.
+  if (!_subWord.hasMatch(before) && _subWord.hasMatch(rest)) {
+    if (!_tellsBehind(rest)) return false;
+  }
+  if (_renewalAfter.hasMatch(rest)) return _stillAbout(before);
   final all = _renewal.allMatches(before);
-  if (all.isEmpty) return false;
+  if (all.isEmpty || !_stillAbout(before.substring(0, all.last.start))) {
+    return false;
+  }
   final between = before.substring(all.last.end);
   return _toDayWhole.hasMatch(between) || _ownOnly(between);
 }
@@ -473,9 +515,8 @@ DateTime? _dayOfWhole(RegExpMatch m) {
         r.allMatches(text).any((d) => d.end <= m.start || d.start >= m.end);
     if (beside(_monthDay) || beside(_today) || beside(_tomorrow)) return null;
     final before = text.substring(0, m.start), rest = text.substring(m.end);
-    if (!named(m) &&
-        !_renewsHere(before) &&
-        !_renewalAfter.hasMatch(rest) &&
+    if (!(named(m) && _ownOnly(rest)) &&
+        !_renewsHere(before, rest) &&
         !_startsHere(before, rest)) {
       return null;
     }
@@ -491,11 +532,15 @@ DateTime? _dayOfWhole(RegExpMatch m) {
   // A day told in the past is the day of a charge made, never the next one.
   if (!_wasDay.hasMatch(text)) {
     for (final m in _tomorrow.allMatches(text)) {
-      if (!renewal && !named(m)) continue;
+      if (!renewal && !(named(m) && _ownOnly(text.substring(m.end)))) {
+        continue;
+      }
       found.add((storyDay(today.add(const Duration(days: 1))), m.start, m.end));
     }
     for (final m in _today.allMatches(text)) {
-      if (!renewal && !named(m)) continue;
+      if (!renewal && !(named(m) && _ownOnly(text.substring(m.end)))) {
+        continue;
+      }
       found.add((storyDay(today), m.start, m.end));
     }
   }
@@ -558,14 +603,10 @@ bool _startsHere(String before, String rest) {
   final start = _startBefore.firstMatch(before);
   if (start == null && !_startAfter.hasMatch(rest)) return false;
   if (_joinBefore.hasMatch(before.substring(0, start?.start))) return false;
+  if (!_stillAbout(before.substring(0, start?.start))) return false;
   final after = rest.replaceFirst(_startAfter, '');
-  if (_ownOnly(after)) return true;
-  // "From January 5 2027 my Netflix subscription is ...": told right behind
-  // the day, not behind another matter.
-  final sub = _subWord.firstMatch(after);
-  return sub != null &&
-      _word.allMatches(after.substring(0, sub.start)).length <= 3 &&
-      !_joinWord.hasMatch(after.substring(0, sub.start));
+  // "From January 5 2027 my Netflix subscription is ..."
+  return _ownOnly(after) || _tellsBehind(after);
 }
 
 /// Nothing is said after the day but the end of its own phrase.
@@ -1019,7 +1060,9 @@ class SubscriptionKind implements StoryKind, KindDuplicates, KindDaylessTwins {
     // "am 5." cut off from "März 2027" is no day of the month.
     final cut =
         base >= 0 &&
-        RegExp(r'\d\.?\s*$').hasMatch(text) &&
+        _monthDay
+            .allMatches(text)
+            .any((d) => text.substring(d.end).trim().isEmpty) &&
         _cutMonth.hasMatch(full.substring(base + text.length));
     var day = base < 0 || cut ? null : dayIn(text);
     if (day == null && base >= 0) {

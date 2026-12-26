@@ -786,6 +786,17 @@ void main() {
         isFalse,
         reason: 'the other sentence is not about the goal',
       );
+      expect(
+        checkModelRows(
+          'save up 2000 EUR for a trip, I paid 12 USD for lunch',
+          [row],
+          reference: writtenAt,
+          now: writtenAt,
+          profileCurrency: 'USD',
+          languageCode: 'en',
+        ).isBlocked(0),
+        isFalse,
+      );
       final asTold = proposeStory(
         inputOf(two, profileCurrency: 'USD'),
         [ExpenseKind(), kind],

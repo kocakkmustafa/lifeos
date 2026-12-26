@@ -194,11 +194,11 @@ bool _cleanBefore(String before) {
   return w == null || _notCategoryFolded.contains(_fold(w.group(1)!));
 }
 
-/// Case and dotted/dotless i aside ("İÇKİ" = "içki", "ISPARTA" = "ısparta").
 /// What tells two budget categories apart: the app's own words for "Other"
 /// are one category, so no second budget counts the same spending.
 String _same(String category) => _fold(financeCategoryKey(category));
 
+/// Case and dotted/dotless i aside ("İÇKİ" = "içki", "ISPARTA" = "ısparta").
 String _fold(String s) =>
     s.trim().toLowerCase().replaceAll('ı', 'i').replaceAll('i̇', 'i');
 
