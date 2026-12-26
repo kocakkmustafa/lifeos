@@ -16223,20 +16223,20 @@ class AppLocalizationsEs extends AppLocalizations {
       'Confirmar de nuevo el permiso de acceso externo';
 
   @override
-  String get consentUsageTitle => 'Recuento del primer mes';
+  String get consentUsageTitle => 'Conteo del primer mes';
 
   @override
   String get consentUsageBody =>
       'Nos ayuda a ver si LifeOS es útil el primer mes. Solo cuatro marcas llegan a nuestro servidor: tu primera entrada guardada y si vuelves a abrir la app al día siguiente, entre los días 7 y 13 y entre los días 30 y 36, cada una con la semana en que empezaste y el día en que nos llega. Están vinculadas a tu cuenta y se guardan 90 días como máximo. Solo se te cuenta si lo permites a más tardar el día de tu primera entrada; hasta entonces, este teléfono anota ese día solo para sí. Sin contenido, sin montos, sin datos de salud. Si lo desactivas, lo enviado se borra la próxima vez que la app llegue a nuestro servidor con tu sesión iniciada, y esta cuenta no se vuelve a contar. La app funciona igual en ambos casos.';
 
   @override
-  String get consentUsageGrant => 'Permitir el recuento';
+  String get consentUsageGrant => 'Permitir el conteo';
 
   @override
-  String get consentUsageWithdraw => 'Detener el recuento';
+  String get consentUsageWithdraw => 'Detener el conteo';
 
   @override
-  String get consentUsageReconsent => 'Confirmar de nuevo el recuento';
+  String get consentUsageReconsent => 'Confirmar de nuevo el conteo';
 
   @override
   String get consentNotNow => 'Ahora no';
