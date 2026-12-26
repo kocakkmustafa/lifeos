@@ -17684,6 +17684,18 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get searchReadyTitle => 'Fertige Ansichten';
+
+  @override
+  String get searchReadyWeek => 'Letzte 7 Tage';
+
+  @override
+  String get searchReadyMoney => 'Finanzen, letzte 30 Tage';
+
+  @override
+  String get searchReadyHealth => 'Gesundheit, letzte 7 Tage';
+
+  @override
   String get searchRecordGone =>
       'Dieser Eintrag kann nicht mehr angezeigt werden.';
 
@@ -18873,6 +18885,14 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get imageTextUnavailable =>
       'Dieses Telefon kann noch keinen Text aus einem Foto lesen. Du kannst den Text stattdessen eintippen.';
+
+  @override
+  String get imageTextLatinOnly =>
+      'Auf diesem Telefon werden nur lateinische Buchstaben (A, B, C) gelesen. Andere Schriften können als falsche Buchstaben erscheinen.';
+
+  @override
+  String get imageTextOtherLetters =>
+      'Auf diesem Telefon lassen sich aus einem Foto nur lateinische Buchstaben (A, B, C) lesen, nicht die Schrift deiner Sprache. Du kannst den Text stattdessen eintippen.';
 
   @override
   String get imageTextFromGallery => 'Foto auswählen';

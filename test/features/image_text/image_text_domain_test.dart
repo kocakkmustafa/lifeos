@@ -24,6 +24,8 @@ class _Reader implements ImageTextReader {
   _Reader({this.available = true});
   @override
   final bool available;
+  @override
+  bool get latinOnly => false;
   final calls = <(String, ImageTextCrop)>[];
   ImageTextResult answer = const ImageTextRead(['a 12,50']);
   Object? error;
@@ -38,6 +40,10 @@ class _Reader implements ImageTextReader {
     if (error != null) throw error!;
     return answer;
   }
+
+  int cancelled = 0;
+  @override
+  Future<void> cancel() async => cancelled++;
 }
 
 void main() {
@@ -159,6 +165,12 @@ void main() {
       reader.during = () => s.release();
       await s.pick(gallery: true);
       expect(await s.read(), isNull);
+      expect(reader.cancelled, 1, reason: 'nobody waits for it any more');
+      reader.during = null;
+      await s.pick(gallery: true);
+      await s.read();
+      await s.release();
+      expect(reader.cancelled, 1, reason: 'that reading was over');
     });
 
     test('a reader that throws is a failed reading, the photo stays', () async {

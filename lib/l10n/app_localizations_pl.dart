@@ -17683,6 +17683,18 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
+  String get searchReadyTitle => 'Gotowe widoki';
+
+  @override
+  String get searchReadyWeek => 'Ostatnie 7 dni';
+
+  @override
+  String get searchReadyMoney => 'Finanse, ostatnie 30 dni';
+
+  @override
+  String get searchReadyHealth => 'Zdrowie, ostatnie 7 dni';
+
+  @override
   String get searchRecordGone => 'Tego wpisu nie można już wyświetlić.';
 
   @override
@@ -18913,6 +18925,14 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get imageTextUnavailable =>
       'Ten telefon nie potrafi jeszcze odczytać tekstu ze zdjęcia. Możesz wpisać tekst ręcznie.';
+
+  @override
+  String get imageTextLatinOnly =>
+      'Na tym telefonie odczytywane są tylko litery łacińskie (A, B, C). Inne pisma mogą dać błędne litery.';
+
+  @override
+  String get imageTextOtherLetters =>
+      'Na tym telefonie można odczytać ze zdjęcia tylko litery łacińskie (A, B, C), a nie litery twojego języka. Możesz wpisać tekst ręcznie.';
 
   @override
   String get imageTextFromGallery => 'Wybierz zdjęcie';

@@ -17562,6 +17562,18 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
+  String get searchReadyTitle => 'तैयार दृश्य';
+
+  @override
+  String get searchReadyWeek => 'पिछले 7 दिन';
+
+  @override
+  String get searchReadyMoney => 'वित्त, पिछले 30 दिन';
+
+  @override
+  String get searchReadyHealth => 'स्वास्थ्य, पिछले 7 दिन';
+
+  @override
   String get searchRecordGone => 'यह रिकॉर्ड अब दिखाया नहीं जा सकता।';
 
   @override
@@ -18746,6 +18758,14 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get imageTextUnavailable =>
       'यह फ़ोन अभी फ़ोटो से टेक्स्ट नहीं पढ़ सकता। आप टेक्स्ट टाइप कर सकते हैं।';
+
+  @override
+  String get imageTextLatinOnly =>
+      'इस फ़ोन पर केवल लैटिन अक्षर (A, B, C) पढ़े जाते हैं। दूसरी लिपियाँ ग़लत अक्षरों में आ सकती हैं।';
+
+  @override
+  String get imageTextOtherLetters =>
+      'इस फ़ोन पर फ़ोटो से केवल लैटिन अक्षर (A, B, C) पढ़े जा सकते हैं, आपकी भाषा के अक्षर नहीं। आप टेक्स्ट टाइप कर सकते हैं।';
 
   @override
   String get imageTextFromGallery => 'फ़ोटो चुनें';

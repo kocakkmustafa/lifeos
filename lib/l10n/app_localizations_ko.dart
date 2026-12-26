@@ -17027,6 +17027,18 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String get searchReadyTitle => '준비된 보기';
+
+  @override
+  String get searchReadyWeek => '최근 7일';
+
+  @override
+  String get searchReadyMoney => '재정, 최근 30일';
+
+  @override
+  String get searchReadyHealth => '건강, 최근 7일';
+
+  @override
   String get searchRecordGone => '이 기록은 더 이상 표시할 수 없습니다.';
 
   @override
@@ -18193,6 +18205,14 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get imageTextUnavailable =>
       '이 휴대폰은 아직 사진에서 텍스트를 읽을 수 없습니다. 대신 텍스트를 입력할 수 있습니다.';
+
+  @override
+  String get imageTextLatinOnly =>
+      '이 휴대폰에서는 라틴 문자(A, B, C)만 읽습니다. 다른 문자는 잘못된 글자로 나올 수 있습니다.';
+
+  @override
+  String get imageTextOtherLetters =>
+      '이 휴대폰에서는 사진에서 라틴 문자(A, B, C)만 읽을 수 있고 한글은 읽을 수 없습니다. 대신 텍스트를 입력할 수 있습니다.';
 
   @override
   String get imageTextFromGallery => '사진 선택';

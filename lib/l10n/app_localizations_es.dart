@@ -17684,6 +17684,18 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get searchReadyTitle => 'Vistas listas';
+
+  @override
+  String get searchReadyWeek => 'Últimos 7 días';
+
+  @override
+  String get searchReadyMoney => 'Finanzas, últimos 30 días';
+
+  @override
+  String get searchReadyHealth => 'Salud, últimos 7 días';
+
+  @override
   String get searchRecordGone => 'Este registro ya no se puede mostrar.';
 
   @override
@@ -18867,6 +18879,14 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get imageTextUnavailable =>
       'Este teléfono todavía no puede leer el texto de una foto. Puedes escribir el texto.';
+
+  @override
+  String get imageTextLatinOnly =>
+      'En este teléfono solo se leen letras latinas (A, B, C). Otras escrituras pueden salir con letras equivocadas.';
+
+  @override
+  String get imageTextOtherLetters =>
+      'En este teléfono solo se pueden leer letras latinas (A, B, C) de una foto, no las letras de tu idioma. Puedes escribir el texto.';
 
   @override
   String get imageTextFromGallery => 'Elegir una foto';
@@ -37990,6 +38010,18 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   }
 
   @override
+  String get searchReadyTitle => 'Vistas listas';
+
+  @override
+  String get searchReadyWeek => 'Últimos 7 días';
+
+  @override
+  String get searchReadyMoney => 'Finanzas, últimos 30 días';
+
+  @override
+  String get searchReadyHealth => 'Salud, últimos 7 días';
+
+  @override
   String get searchRecordGone => 'Este registro ya no se puede mostrar.';
 
   @override
@@ -39173,6 +39205,14 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   @override
   String get imageTextUnavailable =>
       'Este teléfono todavía no puede leer el texto de una foto. Puedes escribir el texto.';
+
+  @override
+  String get imageTextLatinOnly =>
+      'En este teléfono solo se leen letras latinas (A, B, C). Otras escrituras pueden salir con letras equivocadas.';
+
+  @override
+  String get imageTextOtherLetters =>
+      'En este teléfono solo se pueden leer letras latinas (A, B, C) de una foto, no las letras de tu idioma. Puedes escribir el texto.';
 
   @override
   String get imageTextFromGallery => 'Elegir una foto';

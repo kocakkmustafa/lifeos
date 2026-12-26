@@ -17594,6 +17594,18 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String get searchReadyTitle => 'Tampilan siap pakai';
+
+  @override
+  String get searchReadyWeek => '7 hari terakhir';
+
+  @override
+  String get searchReadyMoney => 'Keuangan, 30 hari terakhir';
+
+  @override
+  String get searchReadyHealth => 'Kesehatan, 7 hari terakhir';
+
+  @override
   String get searchRecordGone => 'Catatan ini tidak dapat ditampilkan lagi.';
 
   @override
@@ -18783,6 +18795,14 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get imageTextUnavailable =>
       'Ponsel ini belum bisa membaca teks dari foto. Kamu bisa mengetik teksnya.';
+
+  @override
+  String get imageTextLatinOnly =>
+      'Di ponsel ini hanya huruf Latin (A, B, C) yang dibaca. Tulisan lain bisa muncul sebagai huruf yang salah.';
+
+  @override
+  String get imageTextOtherLetters =>
+      'Di ponsel ini hanya huruf Latin (A, B, C) yang bisa dibaca dari foto, bukan huruf bahasamu. Kamu bisa mengetik teksnya.';
 
   @override
   String get imageTextFromGallery => 'Pilih foto';

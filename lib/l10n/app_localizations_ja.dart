@@ -16962,6 +16962,18 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get searchReadyTitle => 'すぐに使える表示';
+
+  @override
+  String get searchReadyWeek => '過去7日間';
+
+  @override
+  String get searchReadyMoney => '家計、過去30日間';
+
+  @override
+  String get searchReadyHealth => '健康、過去7日間';
+
+  @override
   String get searchRecordGone => 'この記録はもう表示できません。';
 
   @override
@@ -18127,6 +18139,14 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get imageTextUnavailable => 'この端末はまだ写真から文字を読み取れません。代わりにテキストを入力できます。';
+
+  @override
+  String get imageTextLatinOnly =>
+      'この端末で読み取れるのはラテン文字（A、B、C）だけです。ほかの文字は誤った文字になることがあります。';
+
+  @override
+  String get imageTextOtherLetters =>
+      'この端末で写真から読み取れるのはラテン文字（A、B、C）だけで、日本語の文字は読み取れません。代わりにテキストを入力できます。';
 
   @override
   String get imageTextFromGallery => '写真を選ぶ';

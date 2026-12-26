@@ -16764,6 +16764,18 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get searchReadyTitle => '现成视图';
+
+  @override
+  String get searchReadyWeek => '最近7天';
+
+  @override
+  String get searchReadyMoney => '财务，最近30天';
+
+  @override
+  String get searchReadyHealth => '健康，最近7天';
+
+  @override
   String get searchRecordGone => '此记录已无法显示。';
 
   @override
@@ -17924,6 +17936,13 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get imageTextUnavailable => '这台手机暂时无法读取照片中的文字。你可以直接输入文字。';
+
+  @override
+  String get imageTextLatinOnly => '这台手机只能读取拉丁字母（A、B、C），其他文字可能会变成错误的字母。';
+
+  @override
+  String get imageTextOtherLetters =>
+      '这台手机只能从照片中读取拉丁字母（A、B、C），无法读取中文。你可以直接输入文字。';
 
   @override
   String get imageTextFromGallery => '选择照片';
@@ -36040,6 +36059,18 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   }
 
   @override
+  String get searchReadyTitle => '现成视图';
+
+  @override
+  String get searchReadyWeek => '最近7天';
+
+  @override
+  String get searchReadyMoney => '财务，最近30天';
+
+  @override
+  String get searchReadyHealth => '健康，最近7天';
+
+  @override
   String get searchRecordGone => '此记录已无法显示。';
 
   @override
@@ -37200,6 +37231,13 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get imageTextUnavailable => '这台手机暂时无法读取照片中的文字。你可以直接输入文字。';
+
+  @override
+  String get imageTextLatinOnly => '这台手机只能读取拉丁字母（A、B、C），其他文字可能会变成错误的字母。';
+
+  @override
+  String get imageTextOtherLetters =>
+      '这台手机只能从照片中读取拉丁字母（A、B、C），无法读取中文。你可以直接输入文字。';
 
   @override
   String get imageTextFromGallery => '选择照片';

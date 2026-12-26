@@ -18,6 +18,8 @@ library;
 // Private fields, named constructor parameters.
 // ignore_for_file: prefer_initializing_formals
 
+import 'dart:async' show unawaited;
+
 import 'package:lifeos/core/storage/app_temp_files.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/features/image_text/domain/image_text_reader.dart';
@@ -51,12 +53,15 @@ class ImageTextSession {
   String? _path;
   String? _ownerAtPick;
   int _turn = 0;
+  int _reading = 0;
   bool _closed = false;
 
   /// The photo being read, or null.
   String? get photoPath => _path;
 
   bool get available => _reader.available;
+
+  bool get latinOnly => _reader.latinOnly;
 
   bool _stillSame(String owner) => owner == _owner() && !_wiping();
 
@@ -104,10 +109,13 @@ class ImageTextSession {
     if (path == null || owner == null) return null;
     final turn = _turn;
     ImageTextResult result;
+    _reading++;
     try {
       result = await _reader.read(path, crop: crop);
     } catch (_) {
       result = const ImageTextFailed();
+    } finally {
+      _reading--;
     }
     if (turn != _turn) return null;
     if (!_stillSame(owner)) {
@@ -124,12 +132,14 @@ class ImageTextSession {
     return release();
   }
 
-  /// Lets the photo go (deleted when it is the app's own copy).
+  /// Lets the photo go (deleted when it is the app's own copy) and ends a
+  /// reading that still runs.
   Future<void> release() async {
     final path = _path;
     _path = null;
     _ownerAtPick = null;
     _turn++;
+    if (_reading > 0) unawaited(_reader.cancel());
     if (path != null) await _release(path);
   }
 }

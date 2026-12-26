@@ -17465,6 +17465,18 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
+  String get searchReadyTitle => 'Hazır görünümler';
+
+  @override
+  String get searchReadyWeek => 'Son 7 gün';
+
+  @override
+  String get searchReadyMoney => 'Finans, son 30 gün';
+
+  @override
+  String get searchReadyHealth => 'Sağlık, son 7 gün';
+
+  @override
   String get searchRecordGone => 'Bu kayıt artık gösterilemiyor.';
 
   @override
@@ -18645,6 +18657,14 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get imageTextUnavailable =>
       'Bu telefon fotoğraftaki metni henüz okuyamıyor. Metni yazarak girebilirsin.';
+
+  @override
+  String get imageTextLatinOnly =>
+      'Bu telefonda yalnız Latin harfleri (A, B, C) okunur. Başka yazılar yanlış harflerle çıkabilir.';
+
+  @override
+  String get imageTextOtherLetters =>
+      'Bu telefonda fotoğraftan yalnız Latin harfleri (A, B, C) okunabiliyor, dilinin harfleri okunamıyor. Metni yazarak girebilirsin.';
 
   @override
   String get imageTextFromGallery => 'Fotoğraf seç';

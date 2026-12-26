@@ -30586,6 +30586,30 @@ abstract class AppLocalizations {
   /// **'History ({count})'**
   String searchTabRecords(int count);
 
+  /// Search screen, records tab: title above the views that are ready before a word is typed.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready views'**
+  String get searchReadyTitle;
+
+  /// Ready view: every record of the last 7 days.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 7 days'**
+  String get searchReadyWeek;
+
+  /// Ready view: money records of the last 30 days.
+  ///
+  /// In en, this message translates to:
+  /// **'Finance, last 30 days'**
+  String get searchReadyMoney;
+
+  /// Ready view: health records of the last 7 days.
+  ///
+  /// In en, this message translates to:
+  /// **'Health, last 7 days'**
+  String get searchReadyHealth;
+
   /// No description provided for @searchRecordGone.
   ///
   /// In en, this message translates to:
@@ -32295,6 +32319,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This phone cannot read text from a photo yet. You can type the text instead.'**
   String get imageTextUnavailable;
+
+  /// Text-from-photo screen on Android: which letters are read, shown above the photo buttons.
+  ///
+  /// In en, this message translates to:
+  /// **'Only Latin letters (A, B, C) are read on this phone. Other writing can come out as wrong letters.'**
+  String get imageTextLatinOnly;
+
+  /// Text-from-photo screen on Android in an app language not written in Latin letters: nothing can be read, no photo is asked for.
+  ///
+  /// In en, this message translates to:
+  /// **'On this phone only Latin letters (A, B, C) can be read from a photo, not the letters of your language. You can type the text instead.'**
+  String get imageTextOtherLetters;
 
   /// Text-from-photo screen: choose a photo from the library.
   ///
