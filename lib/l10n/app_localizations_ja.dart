@@ -18129,6 +18129,14 @@ class AppLocalizationsJa extends AppLocalizations {
   String get imageTextUnavailable => 'この端末はまだ写真から文字を読み取れません。代わりにテキストを入力できます。';
 
   @override
+  String get imageTextLatinOnly =>
+      'この端末で読み取れるのはラテン文字（A、B、C）だけです。ほかの文字は誤った文字になることがあります。';
+
+  @override
+  String get imageTextOtherLetters =>
+      'この端末で写真から読み取れるのはラテン文字（A、B、C）だけで、日本語の文字は読み取れません。代わりにテキストを入力できます。';
+
+  @override
   String get imageTextFromGallery => '写真を選ぶ';
 
   @override

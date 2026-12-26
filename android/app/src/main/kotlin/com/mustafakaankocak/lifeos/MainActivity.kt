@@ -202,6 +202,8 @@ class MainActivity : FlutterFragmentActivity() {
                 }
                 result.success(mapOf("network" to network, "zone" to zone))
             }
+        // L2-065: the text of a picked photo, read in a process without network.
+        imageTextBridge = ImageTextBridge(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
         // FK6: fiş metni cihazda okunur (paketli ML Kit). Köprü dosyayı
         // yalnız okur; silme Dart tarafında, tarama bitince yapılır.
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "lifeos.receipt.ocr")
@@ -227,7 +229,7 @@ class MainActivity : FlutterFragmentActivity() {
                     val recognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
                     recognizer.process(image)
                         .addOnSuccessListener { text ->
-                            result.success(receiptRows(text.textBlocks.flatMap { it.lines }))
+                            result.success(textRows(text.textBlocks.flatMap { it.lines }))
                         }
                         .addOnFailureListener { result.error("ocr_failed", null, null) }
                         .addOnCompleteListener { recognizer.close() }
@@ -238,34 +240,15 @@ class MainActivity : FlutterFragmentActivity() {
     }
 
     private var wearBridge: WearIntentBridge? = null
+    private var imageTextBridge: ImageTextBridge? = null
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
         quickChannel?.setMethodCallHandler(null)
         quickChannel = null
         wearBridge?.detach()
         wearBridge = null
+        imageTextBridge?.detach()
+        imageTextBridge = null
         super.cleanUpFlutterEngine(flutterEngine)
-    }
-
-    // ML Kit sütunları ayrı blok verebilir ("TOPLAM" solda, "*245,90" sağda).
-    // Aynı yükseklikteki satırlar soldan sağa tek satıra birleştirilir.
-    private fun receiptRows(lines: List<com.google.mlkit.vision.text.Text.Line>): List<String> {
-        val boxed = lines.filter { it.boundingBox != null }
-            .sortedWith(compareBy({ it.boundingBox!!.centerY() }, { it.boundingBox!!.left }))
-        val rows = mutableListOf<MutableList<com.google.mlkit.vision.text.Text.Line>>()
-        for (line in boxed) {
-            val box = line.boundingBox!!
-            val row = rows.lastOrNull()
-            val anchor = row?.first()?.boundingBox
-            if (row != null && anchor != null &&
-                kotlin.math.abs(anchor.centerY() - box.centerY()) < minOf(anchor.height(), box.height()) / 2
-            ) {
-                row.add(line)
-            } else {
-                rows.add(mutableListOf(line))
-            }
-        }
-        return rows.map { row -> row.sortedBy { it.boundingBox!!.left }.joinToString(" ") { it.text } } +
-            lines.filter { it.boundingBox == null }.map { it.text }
     }
 }

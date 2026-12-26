@@ -7462,6 +7462,8 @@
   "imageTextTitle": "Texte d'une photo",
   "imageTextIntro": "La photo est lue sur ce téléphone. Elle n'est envoyée nulle part et elle est supprimée quand tu quittes cet écran. Rien n'est enregistré tant que tu n'envoies pas le texte toi-même.",
   "imageTextUnavailable": "Ce téléphone ne peut pas encore lire le texte d'une photo. Tu peux saisir le texte à la place.",
+  "imageTextLatinOnly": "Sur ce téléphone, seules les lettres latines (A, B, C) sont lues. Les autres écritures peuvent donner de fausses lettres.",
+  "imageTextOtherLetters": "Sur ce téléphone, seules les lettres latines (A, B, C) peuvent être lues sur une photo, pas les lettres de ta langue. Tu peux saisir le texte à la place.",
   "imageTextFromGallery": "Choisir une photo",
   "imageTextFromCamera": "Prendre une photo",
   "imageTextCropHint": "Fais glisser sur la photo pour n'en lire qu'une partie.",

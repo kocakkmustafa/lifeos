@@ -18690,6 +18690,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'This phone cannot read text from a photo yet. You can type the text instead.';
 
   @override
+  String get imageTextLatinOnly =>
+      'Only Latin letters (A, B, C) are read on this phone. Other writing can come out as wrong letters.';
+
+  @override
+  String get imageTextOtherLetters =>
+      'On this phone only Latin letters (A, B, C) can be read from a photo, not the letters of your language. You can type the text instead.';
+
+  @override
   String get imageTextFromGallery => 'Choose a photo';
 
   @override

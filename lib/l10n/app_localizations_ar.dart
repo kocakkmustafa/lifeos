@@ -18808,6 +18808,14 @@ class AppLocalizationsAr extends AppLocalizations {
       'لا يستطيع هذا الهاتف قراءة النص من صورة بعد. يمكنك كتابة النص بدلًا من ذلك.';
 
   @override
+  String get imageTextLatinOnly =>
+      'يقرأ هذا الهاتف الحروف اللاتينية فقط (A, B, C). وقد تظهر الكتابات الأخرى بحروف خاطئة.';
+
+  @override
+  String get imageTextOtherLetters =>
+      'لا يستطيع هذا الهاتف أن يقرأ من الصورة سوى الحروف اللاتينية (A, B, C)، وليس حروف لغتك. يمكنك كتابة النص بدلًا من ذلك.';
+
+  @override
   String get imageTextFromGallery => 'اختيار صورة';
 
   @override

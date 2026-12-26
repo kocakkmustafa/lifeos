@@ -7462,6 +7462,8 @@
   "imageTextTitle": "Teks dari foto",
   "imageTextIntro": "Foto dibaca di ponsel ini. Foto tidak dikirim ke mana pun dan dihapus saat kamu meninggalkan layar ini. Tidak ada yang disimpan sampai kamu sendiri mengirim teksnya.",
   "imageTextUnavailable": "Ponsel ini belum bisa membaca teks dari foto. Kamu bisa mengetik teksnya.",
+  "imageTextLatinOnly": "Di ponsel ini hanya huruf Latin (A, B, C) yang dibaca. Tulisan lain bisa muncul sebagai huruf yang salah.",
+  "imageTextOtherLetters": "Di ponsel ini hanya huruf Latin (A, B, C) yang bisa dibaca dari foto, bukan huruf bahasamu. Kamu bisa mengetik teksnya.",
   "imageTextFromGallery": "Pilih foto",
   "imageTextFromCamera": "Ambil foto",
   "imageTextCropHint": "Seret di atas foto untuk membaca satu bagian saja.",
