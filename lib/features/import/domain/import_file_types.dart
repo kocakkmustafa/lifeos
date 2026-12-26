@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
 import 'package:file_selector/file_selector.dart';
 
 /// L2-156: one file format the import screen offers, with the name each
@@ -51,8 +54,8 @@ const kImportFileTypes = [
   ),
 ];
 
-/// The journal of Day One, taken out of its archive. Only the file sources
-/// of the strip read it, so it is offered only while they are on.
+/// The journal of Day One, taken out of its archive. Only that
+/// source reads it, so it is offered only while it is on.
 const kImportJsonFileType = ImportFileType(
   extension: 'json',
   mimeTypes: ['application/json'],
@@ -64,12 +67,33 @@ const kImportJsonFileType = ImportFileType(
 const _unknownMimeType = 'application/octet-stream';
 
 /// The one group handed to the file window.
-XTypeGroup importTypeGroup({required bool withSources}) {
-  final types = [...kImportFileTypes, if (withSources) kImportJsonFileType];
+XTypeGroup importTypeGroup({required bool withJournal}) {
+  final types = [...kImportFileTypes, if (withJournal) kImportJsonFileType];
   return XTypeGroup(
     label: 'import',
     extensions: [for (final t in types) t.extension],
     mimeTypes: [for (final t in types) ...t.mimeTypes, _unknownMimeType],
     uniformTypeIdentifiers: [for (final t in types) t.uniformTypeIdentifier],
   );
+}
+
+bool startsAsZip(Uint8List b) => b.length >= 2 && b[0] == 0x50 && b[1] == 0x4B;
+
+bool startsAsPdf(Uint8List b) =>
+    b.length >= 4 &&
+    b[0] == 0x25 &&
+    b[1] == 0x50 &&
+    b[2] == 0x44 &&
+    b[3] == 0x46;
+
+/// The text of a picked table, or null when it is none: empty, a picture, a
+/// workbook or another binary (they hold zero bytes), or a JSON.
+///
+/// A table that is not UTF-8 (Latin-1, Windows-1254) is not refused: letters
+/// may be lost, the figures are not.
+String? readableText(Uint8List bytes) {
+  if (bytes.contains(0)) return null;
+  final text = utf8.decode(bytes, allowMalformed: true);
+  final start = text.trimLeft();
+  return start.isEmpty || start.startsWith('{') ? null : text;
 }
