@@ -27,11 +27,12 @@ void main() {
   tearDown(() => f.stop());
 
   int ago(Duration d) => now - d.inMilliseconds;
-  // Written by the database: microseconds and an offset, not the form of Dart.
-  String time(int ms) => DateTime.fromMillisecondsSinceEpoch(
-    ms,
-    isUtc: true,
-  ).toIso8601String().replaceFirst('Z', '789+00:00');
+  // The older app sent the wall clock of the phone without its zone; the
+  // database took it for UTC and answers with microseconds and an offset.
+  String time(int ms) {
+    final wall = DateTime.fromMillisecondsSinceEpoch(ms).toIso8601String();
+    return '${wall}789+00:00';
+  }
 
   void plainTracker(int n, {String title = 'T', bool archived = false}) =>
       f.server.put({
@@ -137,6 +138,74 @@ void main() {
     await SyncService.syncNow();
     expect(SyncService.heldResurrectionCount, 0);
     expect(f.server.rows.keys, unorderedEquals([_id(1), _id(11)]));
+  });
+
+  test('the first encrypted run of a phone that was away sends what no plain '
+      'table has: a plan, and an entry that was left behind', () async {
+    plainTracker(1);
+    plainEntry(11, tracker: 1);
+    await SyncService.syncNow();
+    // As the older app leaves the phone: no trace of an encrypted run.
+    f.server.rows.clear();
+    final old = ago(_day * 60);
+    await HiveService.writeTrackerEntry(_id(12), {
+      ...HiveService.readEntry(_id(11))!,
+      'id': _id(12),
+      'updatedAtEpochMs': old,
+      'localSyncPending': false,
+    });
+    await HiveService.writeTrackerPlan(_id(21), {
+      'id': _id(21),
+      'trackerId': _id(1),
+      'title': 'P',
+      'createdAtEpochMs': old,
+      'updatedAtEpochMs': old,
+      'deviceId': f.device,
+    });
+    await HiveService.updateScopedMeta({
+      'lastSyncAtEpochMs': ago(_day * 50),
+      'syncRunAtEpochMs': null,
+      'syncSeenChange': null,
+      'syncSentVersions': null,
+      'syncSendQueue': null,
+    });
+    await SyncService.resync();
+    expect(HiveService.readTrackerPlan(_id(21)), isNotNull);
+    expect(HiveService.readEntry(_id(12)), isNotNull);
+    await SyncService.syncNow();
+    expect(SyncService.heldResurrectionCount, 0);
+    expect(
+      f.server.rows.keys,
+      unorderedEquals([_id(1), _id(11), _id(12), _id(21)]),
+    );
+  });
+
+  test('an edit made shortly after the last plain version stays the later one, '
+      'in every zone', () async {
+    final before = now - const Duration(minutes: 30).inMilliseconds;
+    plainTracker(1);
+    plainEntry(11, tracker: 1, note: 'old', at: before);
+    await SyncService.syncNow();
+    expect((await f.payloadOf(_id(11)))['updatedAtEpochMs'], before);
+    expect(
+      HiveService.readEntry(_id(11))!['occurredAt'],
+      startsWith(
+        DateTime.fromMillisecondsSinceEpoch(
+          ago(_day * 90),
+        ).toIso8601String().substring(0, 19),
+      ),
+    );
+    await HiveService.writeTrackerEntry(_id(11), {
+      ...HiveService.readEntry(_id(11))!,
+      'note': 'edited',
+      'updatedAtEpochMs': before + 60000,
+      'deviceId': f.device,
+      'localSyncPending': true,
+    });
+    await SyncService.syncNow();
+    await SyncService.syncNow();
+    expect(HiveService.readEntry(_id(11))!['note'], 'edited');
+    expect((await f.payloadOf(_id(11)))['note'], 'edited');
   });
 
   test('a record deleted on this phone does not come back from its plain '

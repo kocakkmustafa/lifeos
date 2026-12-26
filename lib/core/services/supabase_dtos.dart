@@ -168,7 +168,8 @@ class TrackerEntryDto {
     final updatedAt = _parseIso(updatedAtIso);
     final createdAt = _parseIso(createdAtIso, fallback: updatedAt);
     final occurredAt = _parseDate(occurredAtIso) ?? DateTime.now();
-    final entryDate = _parseDate(entryDateIso) ??
+    final entryDate =
+        _parseDate(entryDateIso) ??
         DateTime(occurredAt.year, occurredAt.month, occurredAt.day);
     return TrackerEntry(
       id: id,
@@ -190,14 +191,26 @@ class TrackerEntryDto {
 
 int _parseIso(String? value, {int fallback = 0}) {
   if (value == null) return fallback;
-  final dt = DateTime.tryParse(value);
-  if (dt == null) return fallback;
-  return dt.millisecondsSinceEpoch;
+  return _parseDate(value)?.millisecondsSinceEpoch ?? fallback;
 }
 
+/// The apps stored the clock on the wall of the phone without its zone
+/// ([_iso]), and the server keeps that as UTC. Read as UTC it would be off by
+/// the offset of the zone: an old version would count as later than an edit
+/// made after it (L2-133). So the wall clock is read as that of this phone.
 DateTime? _parseDate(String? value) {
-  if (value == null) return null;
-  return DateTime.tryParse(value);
+  final t = value == null ? null : DateTime.tryParse(value);
+  if (t == null || !t.isUtc) return t;
+  return DateTime(
+    t.year,
+    t.month,
+    t.day,
+    t.hour,
+    t.minute,
+    t.second,
+    t.millisecond,
+    t.microsecond,
+  );
 }
 
 String _iso(int epochMs) =>

@@ -390,7 +390,7 @@ class SyncService {
         absentUnchanged: absentUnchangedAfterPull(
           local: after,
           remoteIds: onServer,
-          cursorEpochMs: guardCursor,
+          cursorEpochMs: _ranBefore ? guardCursor : 0,
           nowEpochMs: DateTime.now().millisecondsSinceEpoch,
         ),
       );
@@ -557,7 +557,7 @@ class SyncService {
     // durur: sonraki senkron imleci ilerletse de diriltilmezler.
     final guardCursor = _guardCursor(lastSync);
     final offlineTooLong = isOfflineBeyondTombstoneRetention(
-      lastSyncEpochMs: guardCursor,
+      lastSyncEpochMs: _ranBefore ? guardCursor : 0,
       nowEpochMs: DateTime.now().millisecondsSinceEpoch,
     );
     final heldMap = _readResurrectionHeld();
@@ -716,6 +716,12 @@ class SyncService {
     final meta = HiveService.readScopedMeta();
     return (meta['lastSyncAtEpochMs'] as int?) ?? 0;
   }
+
+  /// Before its first complete encrypted run a phone cannot know that a record
+  /// missing on the server was deleted elsewhere: an older app never sent plans
+  /// and left entries behind. Then every record is sent (L2-133).
+  static bool get _ranBefore =>
+      HiveService.readScopedMeta()[kSyncRunAtMetaKey] is int;
 
   static int _guardCursor(int cursor) =>
       guardCursorEpochMs(HiveService.readScopedMeta(), cursor);
