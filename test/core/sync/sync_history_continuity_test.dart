@@ -1811,8 +1811,8 @@ void main() {
     });
   });
 
-  // Silinmiş kaydın diriltilmesi (docs/CLOUD_SYNC_QUOTA_POLICY.md §5 "Açık
-  // risk"): bekleme süresinden uzun çevrimdışı kalan cihaz, sunucudan temizlenmiş
+  // Silinmiş kaydın diriltilmesi (docs/CLOUD_SYNC_QUOTA_POLICY.md §5: açık
+  // risk): bekleme süresinden uzun çevrimdışı kalan cihaz, sunucudan temizlenmiş
   // bir silmeyi göremez; yerelde duran, son senkrondan beri değişmemiş kaydı
   // sunucuda yokken geri yazmamalıdır.
   group('offline beyond tombstone retention', () {
