@@ -10,7 +10,6 @@ import 'package:lifeos/core/error/error_handler.dart';
 import 'package:lifeos/core/services/home_widget_service.dart';
 import 'package:lifeos/core/services/memory_facts_service.dart';
 import 'package:lifeos/core/services/routine_notification_service.dart';
-import 'package:lifeos/core/services/scope_service.dart';
 
 /// Faz 1.7: re-arms every persisted routine's reminder notification on app
 /// boot. [RoutineNotificationService.rehydrateAll] itself is idempotent
@@ -51,15 +50,6 @@ Future<void> runAfterDatabaseOpens(ProviderContainer container) async {
     await container.read(accountRowsFollowProvider).start();
     // L2-104: later changes and presses on "Done" need no new start.
     followNotices(container, situation);
-    // A/1: the finance-due reminder follows the current finance owner.
-    // Deferred one turn so the account lifetime has already moved on.
-    ScopeService.changes.addListener(
-      () => Future<void>(
-        () => container
-            .read(routineNotificationServiceProvider)
-            .rearmFinanceDue(),
-      ),
-    );
     // v2 L9.2 — widget canlı kalsın: soğuk boot'ta bir kez ana ekran
     // widget'ını günceller (fire-and-forget, hatası burayı etkilemez).
     unawaited(container.read(homeWidgetServiceProvider).updateToday());

@@ -28,6 +28,7 @@ class NoticesFollow {
   AppLifecycleListener? _life;
   StreamSubscription<Object?>? _rows;
   Timer? _soon;
+  bool _disposed = false;
   String? _planned;
   Future<void> _last = Future<void>.value();
 
@@ -36,7 +37,7 @@ class NoticesFollow {
     _planned = situation;
     if (_life == null) {
       _life = AppLifecycleListener(onResume: _again);
-      ScopeService.changes.addListener(_again);
+      ScopeService.changes.addListener(_onAccount);
       AwesomeRoutineNotificationService.onDonePressed = _again;
       final db = _container.read(appDatabaseProvider);
       _rows = db
@@ -59,11 +60,26 @@ class NoticesFollow {
 
   void _again() => unawaited(onReturn());
 
+  /// A/1: the bills' notice follows the current finance owner. One turn later,
+  /// so that the account lifetime has already moved on.
+  void _onAccount() {
+    unawaited(
+      Future<void>(() async {
+        if (_disposed) return;
+        await _container
+            .read(routineNotificationServiceProvider)
+            .rearmFinanceDue();
+      }),
+    );
+    _again();
+  }
+
   void dispose() {
     _life?.dispose();
     _soon?.cancel();
     unawaited(_rows?.cancel());
-    ScopeService.changes.removeListener(_again);
+    _disposed = true;
+    ScopeService.changes.removeListener(_onAccount);
     if (AwesomeRoutineNotificationService.onDonePressed == _again) {
       AwesomeRoutineNotificationService.onDonePressed = null;
     }
@@ -76,7 +92,7 @@ class NoticesFollow {
       });
 
   Future<void> _run() async {
-    if (BackupLifecycle.isWiping) return;
+    if (_disposed || BackupLifecycle.isWiping) return;
     final now = await AwesomeRoutineNotificationService.situation();
     if (now != _planned) {
       // Before the plan: rows changed while it runs ask for another one.
@@ -90,7 +106,7 @@ class NoticesFollow {
         rethrow;
       }
     }
-    if (BackupLifecycle.isWiping) return;
+    if (_disposed || BackupLifecycle.isWiping) return;
     await writeRemindersDone(_container);
   }
 }
