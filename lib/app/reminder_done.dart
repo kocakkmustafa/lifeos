@@ -40,9 +40,11 @@ Future<void> writeRemindersDone(ProviderContainer container) async {
     );
     String two(int n) => '$n'.padLeft(2, '0');
     final key = '${day.year}-${two(day.month)}-${two(day.day)}';
+    // Back to the day itself: a press may be read long after it was made.
+    final back = DateTime.now().difference(day).inDays + 2;
     Future<bool> done() async => (await repository.logsForRoutine(
       routine.id,
-      days: 30,
+      days: back < 2 ? 2 : back,
     )).any((l) => l.completed && l.date == key);
     if (!await done()) {
       await repository.markCompleted(routine.id, day);

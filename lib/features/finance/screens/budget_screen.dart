@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:lifeos/domain/finance/finance_category.dart';
 import 'package:lifeos/features/finance/data/finance_prefs_store.dart';
 import 'package:lifeos/features/finance/domain/services/budget_engine.dart';
 import 'package:lifeos/features/finance/domain/services/currency_service.dart';
@@ -88,7 +89,7 @@ class _Content extends ConsumerWidget {
           rows: [
             for (var i = 0; i < rows.length; i++)
               FinRow(
-                title: rows[i].category,
+                title: finCategory(context, rows[i].category),
                 value:
                     '${formatFinanceMoney(rows[i].actual, symbol: symbol)} / ${formatFinanceMoney(rows[i].limit, symbol: symbol)}',
                 bar: rows[i].ratio.clamp(0.0, 1.0),
@@ -116,7 +117,7 @@ class _Content extends ConsumerWidget {
           LifeInsightCard(
             tag: s.finBudgetTag,
             text: s.finBudgetOverText(
-              r.category,
+              finCategory(context, r.category),
               formatFinanceMoney(r.actual - r.limit, symbol: symbol),
             ),
           ),
@@ -243,9 +244,11 @@ class BudgetCategoryDetailScreen extends ConsumerWidget {
     final month = financeMonthStart(now);
     final sum = ref.watch(financeMonthSummaryProvider(month)).value;
     final txs = ref.watch(financeMonthTransactionsProvider(month)).value;
+    final category = financeCategoryKey(row.category);
     final mine = [
       for (final t in txs ?? const [])
-        if (t.type == 'expense' && t.category == row.category) t,
+        if (t.type == 'expense' && financeCategoryKey(t.category) == category)
+          t,
     ];
     final weeks = ((now.day - 1) ~/ 7) + 1;
     final byWeek = List<double>.filled(weeks, 0);
@@ -264,17 +267,19 @@ class BudgetCategoryDetailScreen extends ConsumerWidget {
     }
     final top = merchants.entries.toList()
       ..sort((a, b) => b.value.$2.compareTo(a.value.$2));
-    final prevSame = sum?.prevSameDayByCategory[row.category];
+    final prevSame = sum == null
+        ? null
+        : foldUntoldCategories(sum.prevSameDayByCategory)[category];
     final over = row.actual > row.limit;
     return LifeScreenScaffold(
-      title: row.category,
+      title: finCategory(context, row.category),
       showBack: true,
       child: ListView(
         padding: kFinPadding,
         children: [
           LifeHeroCard(
             label: s.finCategoryHeader(
-              row.category,
+              finCategory(context, row.category),
               finMonthName(context, now),
             ),
             value: formatFinanceMoney(row.actual, symbol: symbol),
@@ -302,7 +307,7 @@ class BudgetCategoryDetailScreen extends ConsumerWidget {
             LifeInsightCard(
               tag: s.finBudgetTag,
               text: s.finBudgetOverText(
-                row.category,
+                finCategory(context, row.category),
                 formatFinanceMoney(row.actual - row.limit, symbol: symbol),
               ),
             ),
@@ -315,7 +320,9 @@ class BudgetCategoryDetailScreen extends ConsumerWidget {
               child: LifeColumnChart(
                 values: byWeek,
                 labels: [for (var i = 0; i < weeks; i++) s.finWeekShort(i + 1)],
-                semanticLabel: s.finWeeklyChart(row.category),
+                semanticLabel: s.finWeeklyChart(
+                  finCategory(context, row.category),
+                ),
               ),
             ),
           if (top.isNotEmpty) ...[

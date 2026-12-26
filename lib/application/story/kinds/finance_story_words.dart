@@ -112,7 +112,9 @@ final _number = RegExp(r'(?<![\d.,])\d+(?:[.,]\d+)*(?![\d])');
 final _markAfter = RegExp(
   '^\\s*(?:tl|try|lira[$_l]*|usd|dollars?|dolar[$_l]*|bucks|eur|euros?|'
   'avro[$_l]*|gbp|pounds?|sterlin[$_l]*|quid|jpy|yen|chf|cad|aud|'
-  'rub|ars|clp|twd|uyu|zł|pln|pesos?|türk lirası)(?![$_l])|^\\s*[₺€£\$¥₹₩]',
+  'rub|ars|clp|twd|uyu|zł|pln|pesos?|türk lirası)(?![$_l])|'
+  // A sign glued to the next number is that number's ("week 2 US\$400").
+  '^\\s*(?:(?:us|ca|au|nz|hk|sg|mx|r|c|a|s)?\\\$|[₺€£¥₹₩])(?!\\d)',
   caseSensitive: false,
 );
 final _markBefore = RegExp(

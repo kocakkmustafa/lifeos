@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/application/story/kinds/expense_kind.dart';
 import 'package:lifeos/application/story/kinds/measure_kind.dart';
+import 'package:lifeos/application/story/kinds/subscription_kind.dart';
 import 'package:lifeos/application/story/story_commit.dart';
 import 'package:lifeos/application/story/story_kinds.dart';
 import 'package:lifeos/domain/routing/message_router.dart';
@@ -76,6 +77,15 @@ void main() {
       expect(strip.items, hasLength(1));
     },
   );
+
+  test('a clause a kind read behind the comma does not come back', () async {
+    strip = make(StoryKinds.forTest([SubscriptionKind()]));
+    expect(
+      await send('Netflix aboneliğim aylık 229 TL, sonraki ödeme bugün'),
+      '',
+    );
+    expect(strip.items, hasLength(1));
+  });
 
   test('nothing a kind takes: null, the strip stays empty', () async {
     expect(await send('bugün kitap okudum'), isNull);

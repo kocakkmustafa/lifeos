@@ -46,9 +46,9 @@ class DriftFirstEntryReader {
   /// Whether a former version of the app made this database file. The upgrade
   /// to schema 26 rebuilt `routines`, so there it stands behind the journal
   /// table; in a new file it stands before it. A copy of a former version that
-  /// was brought back is upgraded the same way. (A later step that rebuilds
-  /// `routines` again makes every upgraded phone "used": nobody is counted
-  /// wrongly, but new people are missed.)
+  /// was brought back is upgraded the same way. A later upgrade step
+  /// must keep this order: rebuilding `write_journals` would let former users
+  /// count as new, rebuilding `routines` would shut new people out.
   Future<bool> _madeByFormerVersion() async {
     final rows = await _db
         .customSelect(

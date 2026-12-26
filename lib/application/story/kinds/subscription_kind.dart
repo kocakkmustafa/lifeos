@@ -308,7 +308,10 @@ final _today = _re(r'(?<!\p{L})(?:bugün|today|hoy|heute)(?!\p{L})');
 /// A charge day told in the past ("the renewal was today"): no next day.
 final _wasDay = _re(
   r'(?<!\p{L})(?:was|were|fue|era|war|waren|idi|oldu|happened|passed|'
-  r'geçti|ocurrió)(?!\p{L})',
+  r'geçti|ocurrió|yapıldı|yaptım|ödendi|erfolgt)(?!\p{L})|'
+  // "first payment (today) made".
+  r'(?<!\p{L})(?:payment|charge|pago|cobro|zahlung|abbuchung)'
+  r'(?:\s+\p{L}+){0,2}?\s+(?:made|done|hecho|gemacht)(?!\p{L})',
 );
 
 /// A day of the month: "ayın 5'inde", "on the 5th", "el día 5", "am 5.".
@@ -320,6 +323,164 @@ final _monthDay = _re(
   r'am\s+(?<e>\d{1,2})\.(?!\s*\p{L}))(?!\d)',
 );
 
+/// The next charge named as such: a day word beside it is that day.
+final _nextCharge = _re(
+  r'(?<!\p{L})(?:(?:next|first)\s+(?:payment|charge|billing|bill|renewal)|'
+  r'(?:sonraki|ilk|sıradaki|gelecek)\s+(?:ödeme\p{L}*|çekim\p{L}*|tahsilat\p{L}*)|'
+  r'(?:próximo|primer)\s+(?:pago|cobro|cargo)|'
+  r'(?:nächste|erste)\s+(?:zahlung|abbuchung))(?!\p{L})',
+);
+
+/// A start said right before a whole date ("from December 26 2026").
+final _startBefore = _re(
+  r'(?<!\p{L})(?:from|starting|since|due|as\s+of|desde|a\s+partir\s+de\p{L}*|'
+  r'ab|seit)\s+(?:(?:on|the|el|día|dem|den)\s+){0,2}$',
+);
+
+final _joinWord = _re(r'(?<!\p{L})(?:and|but|ve|ama|y|pero|und|aber)(?!\p{L})');
+
+/// A joining word right before: what follows may be about something else.
+final _joinBefore = _re(r'(?<!\p{L})(?:and|but|ve|ama|y|pero|und|aber)\s+$');
+
+/// The same said right after it ("26 Aralık 2026'dan itibaren").
+final _startAfter = _re(
+  r"^(?:['’]\p{L}+)?\s*(?:tarihin\p{L}*\s+)?itibar\p{L}*(?!\p{L})",
+);
+
+/// The only words that may stand between a named charge and its day; any
+/// other word ("next payment for my car loan today") is about something else.
+const _toDay =
+    r'(?::?\s+(?:is|will|be|due|on|the|date|day|tarihi|günü|es|será|el|día|'
+    r'ist|wird|am|den|dem|fällig)(?!\p{L})){0,4}:?\s+';
+
+/// "Next payment (is on) ...": the named charge right before the day.
+final _chargeBefore = _re('${_nextCharge.pattern}$_toDay\$');
+
+/// What may stand between a renewal or a start and its day, or after the day,
+/// and still be about the subscription: its amount and its period.
+final _ownWords = _re(
+  r'(?<!\p{L})(?:for|at|für|zu|por|a|it|is|es|ist|costs?|cuesta|kostet|'
+  r'olarak|only|usd|eur|gbp|try|tl|lira|liraya?|dollars?|dolar\p{L}*|euros?|'
+  r'avro\p{L}*|pounds?|on|am|el|the|den|dem|día)(?!\p{L})|[\d.,]+',
+);
+
+/// Nothing is left of [words] but the amount and the period.
+bool _ownOnly(String words) {
+  var rest = words;
+  for (final p in _periods.values) {
+    rest = rest.replaceAll(p, ' ');
+  }
+  return !RegExp(
+    r'[\p{L}\d]',
+    unicode: true,
+  ).hasMatch(rest.replaceAll(_ownWords, ' '));
+}
+
+final _nameBehind = _re(
+  r'^\s*(?:to|for|at|with|a|de|del|en|für|bei|von|zu)\s+',
+);
+
+/// "and (it) renews": the renewal goes on about the same subscription.
+final _goesOn = _re(
+  r'(?<!\p{L})(?:(?:and|ve|y|und)\s+)?(?:it\s+|se\s+|sich\s+)?$',
+);
+
+/// Between the subscription word in [before] and its end stand only the name
+/// behind it, the amount and the period: what follows is still about it, not
+/// about work or rent told in the same sentence. True without the word.
+bool _stillAbout(String before) {
+  final all = _subWord.allMatches(before);
+  if (all.isEmpty) return true;
+  final between = before
+      .substring(all.last.end)
+      .replaceFirst(_goesOn, '')
+      .replaceFirst(RegExp(r"^['’]\p{L}+", unicode: true), '');
+  if (_ownOnly(between)) return true;
+  final prep = _nameBehind.firstMatch(between);
+  if (prep == null) return false;
+  final words = _word.allMatches(between, prep.end).take(_maxNameWords);
+  return words.any((w) => _ownOnly(between.substring(w.end)));
+}
+
+/// The subscription word after the day is told right behind it, not behind
+/// another matter.
+bool _tellsBehind(String after) {
+  final sub = _subWord.firstMatch(after);
+  return sub != null &&
+      _word.allMatches(after.substring(0, sub.start)).length <= 3 &&
+      !_joinWord.hasMatch(after.substring(0, sub.start));
+}
+
+final _toDayWhole = _re('^$_toDay\$');
+
+/// The renewal is said before the day, with nothing else between them but its
+/// amount and period ("renews on ...", "renews for 10.99 USD a month on ...").
+bool _renewsHere(String before, String rest) {
+  // The subscription is told before the day, or right behind it.
+  if (!_subWord.hasMatch(before) && _subWord.hasMatch(rest)) {
+    if (!_tellsBehind(rest)) return false;
+  }
+  if (_renewalAfter.hasMatch(rest)) return _stillAbout(before);
+  final all = _renewal.allMatches(before);
+  if (all.isEmpty || !_stillAbout(before.substring(0, all.last.start))) {
+    return false;
+  }
+  final between = before.substring(all.last.end);
+  return _toDayWhole.hasMatch(between) || _ownOnly(between);
+}
+
+/// The renewal right after it ("26 Aralık 2026'da yenilenecek").
+final _renewalAfter = _re(
+  r"^(?:['’]\p{L}+)?\s*(?:tarihin\p{L}*\s+)?"
+  '(?:${_renewal.pattern})',
+);
+
+const _monthsByNumber = <String, int>{
+  'ocak': 1, 'şubat': 2, 'mart': 3, 'nisan': 4, 'mayıs': 5, 'haziran': 6, //
+  'temmuz': 7, 'ağustos': 8, 'eylül': 9, 'ekim': 10, 'kasım': 11,
+  'aralık': 12, 'january': 1, 'february': 2, 'march': 3, 'april': 4,
+  'may': 5, 'june': 6, 'july': 7, 'august': 8, 'september': 9,
+  'october': 10, 'november': 11, 'december': 12, 'jan': 1, 'feb': 2,
+  'mar': 3, 'apr': 4, 'jun': 6, 'jul': 7, 'aug': 8, 'sep': 9, 'sept': 9,
+  'oct': 10, 'nov': 11, 'dec': 12, 'enero': 1, 'febrero': 2, 'marzo': 3,
+  'abril': 4, 'mayo': 5, 'junio': 6, 'julio': 7, 'agosto': 8,
+  'septiembre': 9, 'octubre': 10, 'noviembre': 11, 'diciembre': 12,
+  'januar': 1, 'februar': 2, 'märz': 3, 'mai': 5, 'juni': 6, 'juli': 7,
+  'oktober': 10, 'dezember': 12,
+};
+
+final _months = {
+  for (final e in _monthsByNumber.entries) _fold(e.key): e.value,
+};
+
+final _monthAlt =
+    (_monthsByNumber.keys.toList()
+          ..sort((a, b) => b.length.compareTo(a.length)))
+        .join('|');
+
+/// "December 26 2026", "Dec 26th, 2026", "26 December 2026", "26 Aralık
+/// 2026", "26 de diciembre de 2026", "26. Dezember 2026", "2026-12-26".
+final _wholeDate = _re(
+  '(?<![\\p{L}\\d])(?:'
+  '(?<m1>$_monthAlt)\\.?\\s+(?<d1>\\d{1,2})(?:st|nd|rd|th)?,?\\s+(?<y1>20\\d{2})|'
+  '(?<d2>\\d{1,2})(?:st|nd|rd|th|\\.)?\\s+(?:of\\s+|de\\s+)?(?<m2>$_monthAlt)'
+  '\\.?,?\\s+(?:de\\s+|del\\s+)?(?<y2>20\\d{2})|'
+  '(?<y3>20\\d{2})-(?<m3>\\d{2})-(?<d3>\\d{2})'
+  ')(?!\\d)',
+);
+
+DateTime? _dayOfWhole(RegExpMatch m) {
+  final y = m.namedGroup('y1') ?? m.namedGroup('y2') ?? m.namedGroup('y3')!;
+  final d = m.namedGroup('d1') ?? m.namedGroup('d2') ?? m.namedGroup('d3')!;
+  final name = m.namedGroup('m1') ?? m.namedGroup('m2');
+  final mo = name == null
+      ? int.parse(m.namedGroup('m3')!)
+      : _months[_fold(name)]!;
+  return parseStoryDay(
+    '$y-${mo.toString().padLeft(2, '0')}-${d.padLeft(2, '0')}',
+  );
+}
+
 /// The next charge day the words give, with their span in [text]; null when
 /// none or more than one is told (then it is left empty, never guessed).
 (String, int, int)? _nextDay(
@@ -328,17 +489,58 @@ final _monthDay = _re(
   required bool renewal,
   required bool monthly,
 }) {
+  final today = DateTime(writtenAt.year, writtenAt.month, writtenAt.day);
+  bool named(RegExpMatch m) =>
+      _chargeBefore.hasMatch(text.substring(0, m.start));
+  // A whole date with its year is certain: the first charge when a charge or
+  // a start is told right beside it, and only when it is not over.
+  final whole = _wholeDate.allMatches(text).toList();
+  if (whole.length == 1) {
+    final m = whole.single, day = _dayOfWhole(m);
+    if (day != null && day.isBefore(today)) {
+      // Since when it runs, long ago: another day told is still the next one.
+      return _nextDay(
+        text.replaceRange(m.start, m.end, ' ' * (m.end - m.start)),
+        writtenAt,
+        renewal: renewal,
+        monthly: monthly,
+      );
+    }
+  }
+  if (whole.isNotEmpty) {
+    if (whole.length > 1 || _wasDay.hasMatch(text)) return null;
+    final m = whole.single;
+    // Another day beside it: two days are told, none is taken.
+    bool beside(RegExp r) =>
+        r.allMatches(text).any((d) => d.end <= m.start || d.start >= m.end);
+    if (beside(_monthDay) || beside(_today) || beside(_tomorrow)) return null;
+    final before = text.substring(0, m.start), rest = text.substring(m.end);
+    if (!(named(m) && _ownOnly(rest)) &&
+        !_renewsHere(before, rest) &&
+        !_startsHere(before, rest)) {
+      return null;
+    }
+    final day = _dayOfWhole(m);
+    return day == null || day.isBefore(today)
+        ? null
+        : (storyDay(day), m.start, m.end);
+  }
   if (_monthName.hasMatch(text)) return null;
   final found = <(String, int, int)>[];
-  final today = DateTime(writtenAt.year, writtenAt.month, writtenAt.day);
   // "yarın" or "today" is the charge day only beside a renewal word; else
   // it may be the day of subscribing ("bugün abone oldum").
   // A day told in the past is the day of a charge made, never the next one.
-  if (renewal && !_wasDay.hasMatch(text)) {
+  if (!_wasDay.hasMatch(text)) {
     for (final m in _tomorrow.allMatches(text)) {
+      if (!renewal && !(named(m) && _ownOnly(text.substring(m.end)))) {
+        continue;
+      }
       found.add((storyDay(today.add(const Duration(days: 1))), m.start, m.end));
     }
     for (final m in _today.allMatches(text)) {
+      if (!renewal && !(named(m) && _ownOnly(text.substring(m.end)))) {
+        continue;
+      }
       found.add((storyDay(today), m.start, m.end));
     }
   }
@@ -374,6 +576,67 @@ final _monthDay = _re(
   return found.length == 1 ? found.single : null;
 }
 
+final _cutMonth = _re('^\\.?\\s*(?:$_monthAlt)(?!\\p{L})');
+
+/// The clause after [at] in [all] when it only tells the charge day of the
+/// words before it ("..., next payment today", "..., starting January 5,
+/// 2027") or ends a date cut in two at its full stop; empty otherwise.
+String _chargeClause(String all, int from, int at) {
+  final m = RegExp(
+    r'^\s*[,;.]?\s*(?:[^,;.!?\n]|,(?=\s*20\d{2})|(?<=\d)\.(?=\s*\p{L}))+',
+    unicode: true,
+  ).firstMatch(all.substring(at));
+  if (m == null) return '';
+  final clause = m.group(0)!;
+  // Another subscription, a payment made or a refusal is its own sentence.
+  if ([_subWord, _paid, _negation].any((r) => r.hasMatch(clause))) return '';
+  final cut = _wholeDate
+      .allMatches(all.substring(from, at + clause.length))
+      .any((d) => from + d.start < at && from + d.end > at);
+  return cut || _chargeStart.hasMatch(clause) ? clause : '';
+}
+
+/// The subscription starts on the day between [before] and [rest]: a start is
+/// said right beside it, no joining word opens another matter there, and after
+/// it stand only its period or, when none was told before, its amount.
+bool _startsHere(String before, String rest) {
+  final start = _startBefore.firstMatch(before);
+  if (start == null && !_startAfter.hasMatch(rest)) return false;
+  if (_joinBefore.hasMatch(before.substring(0, start?.start))) return false;
+  if (!_stillAbout(before.substring(0, start?.start))) return false;
+  final after = rest.replaceFirst(_startAfter, '');
+  // "From January 5 2027 my Netflix subscription is ..."
+  return _ownOnly(after) || _tellsBehind(after);
+}
+
+/// Nothing is said after the day but the end of its own phrase.
+bool _dayEnds(String rest) => !RegExp(
+  r'[\p{L}\d]',
+  unicode: true,
+).hasMatch(rest.replaceFirst(_startAfter, ''));
+
+/// A day in any of the forms read here.
+final _anyDay = [
+  _wholeDate,
+  _monthDay,
+  _today,
+  _tomorrow,
+].map((r) => r.pattern.replaceAll(RegExp(r'\(\?<[a-z]\d?>'), '(?:')).join('|');
+
+/// The clause opens with the charge or the start and its day at once: every
+/// word up to the day is understood.
+final _chargeStart = _re(
+  r'^\s*[,;.]?\s*(?:(?:and|with|the|my|ve|y|con|el|mi|und|mit|die|der)\s+){0,2}'
+  '(?:${_nextCharge.pattern}$_toDay(?:$_anyDay)|'
+  // Also right at the day: "next payment on the 5th".
+  '${_nextCharge.pattern}:?\\s+(?:$_anyDay)|'
+  r'(?:from|starting|as\s+of|desde|a\s+partir\s+de\p{L}*|ab)\s+'
+  r'(?:(?:on|the|el|día|dem|den)\s+){0,2}'
+  '(?:$_anyDay)|'
+  '(?:$_anyDay)'
+  r"(?:['’]\p{L}+)?\s+(?:tarihin\p{L}*\s+)?itibar)",
+);
+
 // ── Proposal ─────────────────────────────────────────────────────────────
 
 class SubscriptionProposal extends Proposal {
@@ -382,10 +645,13 @@ class SubscriptionProposal extends Proposal {
     required this.span,
     required this.fields,
     this.renewal = false,
+    this.moreParts = const {},
   });
 
   @override
   String get kindId => subscriptionKind;
+  @override
+  final Set<int> moreParts;
   @override
   final int partIndex;
   @override
@@ -424,6 +690,7 @@ class SubscriptionProposal extends Proposal {
         partIndex: partIndex,
         span: span,
         renewal: renewal,
+        moreParts: moreParts,
         fields: fixedFields(
           fields,
           key,
@@ -817,14 +1084,40 @@ class SubscriptionKind implements StoryKind, KindDuplicates, KindDaylessTwins {
       period = null;
     }
 
-    final day = base < 0
-        ? null
-        : _nextDay(
-            text,
-            ctx.input.writtenAt,
-            renewal: renew != null,
-            monthly: period?.$1 == 'monthly',
-          );
+    (String, int, int)? dayIn(String words) => _nextDay(
+      words,
+      ctx.input.writtenAt,
+      renewal: renew != null,
+      monthly: period?.$1 == 'monthly',
+    );
+    var moreParts = const <int>{};
+    // "am 5." cut off from "März 2027" is no day of the month.
+    final cut =
+        base >= 0 &&
+        _monthDay
+            .allMatches(text)
+            .any((d) => text.substring(d.end).trim().isEmpty) &&
+        _cutMonth.hasMatch(full.substring(base + text.length));
+    var day = base < 0 || cut ? null : dayIn(text);
+    if (day == null && base >= 0) {
+      // The day may stand behind the comma that ended this part.
+      final clause = _chargeClause(full, base, base + text.length);
+      if (clause.isNotEmpty) day = dayIn('$text$clause');
+      // Only a clause read to its last word tells the day of this proposal,
+      // and is answered with it; else both are left as they are.
+      if (day != null && !_dayEnds('$text$clause'.substring(day.$3))) {
+        day = null;
+      }
+      if (day != null) {
+        final end = base + text.length + clause.length;
+        moreParts = {
+          for (final p in ctx.parts)
+            if (p.start >= base + text.length &&
+                p.start + p.text.trimRight().length <= end)
+              p.index,
+        };
+      }
+    }
 
     // A name at the start of its part may have been split off at a joining
     // word ("Netflix ve Spotify aboneliği"): asked.
@@ -864,6 +1157,7 @@ class SubscriptionKind implements StoryKind, KindDuplicates, KindDaylessTwins {
         partIndex: part.index,
         span: base < 0 ? const SourceSpan(0, 0) : SourceSpan(start, end),
         renewal: renew != null,
+        moreParts: moreParts,
         fields: [
           wordsField('name', ctx.input, nameSpan),
           moneyField('amount', one),
