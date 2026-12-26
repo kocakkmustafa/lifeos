@@ -104,6 +104,24 @@ void main() {
     expect(log.droppedOpen('u2'), 0);
   });
 
+  test('a version that was seen is not pushed out by ordinary changes, only '
+      'by ones to look at, before any of those', () async {
+    final seen = audit('seen', 'x', review: true);
+    await log.add(seen, now: 9);
+    await log.markSeen({'${seen['id']}'}, scope: 'u1', now: 9);
+    for (final (i, n) in ['a', 'b', 'c', 'd'].indexed) {
+      await log.add(audit(n, 'x'), now: 10 + i);
+    }
+    expect(notes(), contains('seen'));
+    await log.add(audit('e', 'x', review: true), now: 1);
+    await log.add(audit('f', 'x', review: true), now: 2);
+    expect(notes(), contains('seen'));
+    await log.add(audit('g', 'x', review: true), now: 3);
+    expect(notes(), isNot(contains('seen')));
+    expect(notes(), containsAll(['e', 'f', 'g']));
+    expect(log.droppedOpen('u1'), 0);
+  });
+
   test('the room of one account is not used up by another', () async {
     for (final (i, n) in ['a', 'b', 'c'].indexed) {
       await log.add(audit(n, 'x', review: true, scope: 'u2'), now: i);

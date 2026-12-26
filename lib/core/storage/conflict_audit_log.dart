@@ -18,8 +18,9 @@ final class ConflictAuditLog {
 
   final Box<dynamic> _box;
 
-  /// The room per account: records with a version somebody should look at, and
-  /// all others. A full room of the one kind never pushes out the other.
+  /// The room per account: records with a version somebody should look at (or
+  /// has looked at), and all others. A full room of the one kind never pushes
+  /// out the other; of the first kind those already seen go first.
   final int toReview;
   final int others;
 
@@ -72,19 +73,25 @@ final class ConflictAuditLog {
             now - _since(a) > kUndoLimitMs)
           key,
     ];
-    final open = isOpen(row);
+    final review = row['needsReview'] == true;
     final same = [
-      for (final (key, a) in kept)
-        if (a['scope'] == scope && isOpen(a) == open && !drop.contains(key))
-          key,
+      for (final e in kept)
+        if (e.$2['scope'] == scope &&
+            (e.$2['needsReview'] == true) == review &&
+            !drop.contains(e.$1))
+          e,
     ];
-    final room = open ? toReview : others;
+    final room = review ? toReview : others;
     if (same.length >= room) {
-      final over = same.sublist(room - 1);
-      drop.addAll(over);
-      if (open) {
+      final over = [
+        ...same.where((e) => isOpen(e.$2)),
+        ...same.where((e) => !isOpen(e.$2)),
+      ].sublist(room - 1);
+      drop.addAll(over.map((e) => e.$1));
+      final unseen = over.where((e) => isOpen(e.$2)).length;
+      if (unseen > 0) {
         final counter = '$_droppedPrefix$scope';
-        await _box.put(counter, droppedOpen(scope) + over.length);
+        await _box.put(counter, droppedOpen(scope) + unseen);
       }
     }
     if (drop.isNotEmpty) await _box.deleteAll(drop);

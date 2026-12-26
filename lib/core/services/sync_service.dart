@@ -964,8 +964,8 @@ class SyncService {
       verify: checkCurrent,
       decide: (local) {
         lost = null;
-        if (local == null) {
-          final next = conflicts.unlessDeletedHere(remote, record);
+        final next = conflicts.unlessDeletedHere(remote, record);
+        if (local == null || next.row == null) {
           lost = next.heldBack;
           return next.row;
         }
@@ -1026,8 +1026,8 @@ class SyncService {
       verify: checkCurrent,
       decide: (raw) {
         lost = null;
-        if (raw == null) {
-          final next = conflicts.unlessDeletedHere(pulled, record);
+        final next = conflicts.unlessDeletedHere(pulled, record);
+        if (raw == null || next.row == null) {
           lost = next.heldBack;
           return next.row;
         }
@@ -1171,7 +1171,10 @@ class SyncService {
         );
         final mark = HiveService.readTombstone(id);
         final takesRemote = order >= 0 && against(mark, 'deletedAtEpochMs') > 0;
-        if (local != null && order != 0) {
+        if (mark != null && against(mark, 'deletedAtEpochMs') <= 0) {
+          // Also while the deleted row is still here: a kill came in between.
+          lost = conflicts.auditOfHeldBack(record);
+        } else if (local != null && order != 0) {
           lost = conflicts.auditOf(
             'plan',
             record: record,
@@ -1179,8 +1182,6 @@ class SyncService {
             remote: remoteMap,
             takesRemote: takesRemote,
           );
-        } else if (local == null && !takesRemote) {
-          lost = conflicts.auditOfHeldBack(record);
         }
         if (!takesRemote) return null;
         return order == 0 ? local : remoteMap;

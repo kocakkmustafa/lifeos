@@ -2466,7 +2466,10 @@ class HiveService {
       final log = conflictAudits;
       // Closed with a file on the disk: its versions could not be removed.
       if (log == null &&
-          File('$_hiveDirPath/$_conflictAuditsBoxName.hive').existsSync()) {
+          ['hive', 'hivec'].any(
+            (end) =>
+                File('$_hiveDirPath/$_conflictAuditsBoxName.$end').existsSync(),
+          )) {
         throw const HiveWipeIncomplete(1);
       }
       deleted += await log?.forgetAccount(scope) ?? 0;
