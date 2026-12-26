@@ -164,8 +164,9 @@ void main() {
     await end(tester);
   });
 
-  testWidgets('a full account: the row says where new records stay and the '
-      'answer to a sync says what makes room', (tester) async {
+  testWidgets('a full account: the row says where new records stay', (
+    tester,
+  ) async {
     await begin(tester);
     await tester.runAsync(() async {
       f.server.maxRecords = 0;
