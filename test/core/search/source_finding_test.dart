@@ -1,9 +1,9 @@
 // L2-105: does the record search find the source of an answer, in every
-// language of the app? Measured on the made-up set of
-// source_finding_set_v1.json through the search the screens use
+// language of the app? Measured on the made-up sets
+// source_finding_set_v1.json and _v2.json through the search the screens use
 // (searchRecords over the record table and the older stores, first five
-// hits, the words only: the meaning part stays off). The set was committed
-// before the first measurement and is never changed after a run; the numbers
+// hits, the words only: the meaning part stays off). Each set was
+// committed before its measurement and is never changed after a run; the numbers
 // are written in docs/search/source-finding.md and held here.
 import 'dart:convert';
 import 'dart:io';

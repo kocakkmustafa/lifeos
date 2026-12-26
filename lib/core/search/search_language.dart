@@ -5,6 +5,9 @@
 /// prepositions, particles, auxiliaries) and the few verbs that only say
 /// that something was recorded: go, do, have, get, take, buy, pay, see. A
 /// verb that names what was done (visit, run, measure) is never quiet.
+///
+/// Nothing here is shown: these are words a person types. The text audit
+/// counts the table by its language keys; its baseline names this file.
 library;
 
 import 'package:lifeos/core/search/search_letters.dart';
