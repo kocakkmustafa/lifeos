@@ -13,6 +13,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lifeos/core/safety/crisis_signal.dart';
 import 'package:lifeos/domain/routing/message_router.dart';
+import 'package:lifeos/features/brain/presentation/related_records_line.dart';
 import 'package:lifeos/features/finance/providers/finance_planning_providers.dart'
     show currencyCodeProvider;
 import 'package:lifeos/features/ritual/ritual_providers.dart';
@@ -410,6 +411,7 @@ class _RitualScreenState extends ConsumerState<RitualScreen> {
             onSubmitted: (_) => _send(),
             decoration: InputDecoration(hintText: l10n.ritualAnswerHint),
           ),
+          RelatedRecordsLine(draft: _ctrl),
           const SizedBox(height: 8),
           Wrap(
             spacing: 8,

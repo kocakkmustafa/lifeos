@@ -2486,6 +2486,7 @@
   "peopleLastSeen": "Dernière : {date}",
   "peopleDeleteTitle": "Supprimer cette fiche ?",
   "peopleDeleteBody": "La fiche et ses liens sont supprimés. Tes notes restent.",
+  "relatedRecordsTitle": "Entrées liées",
   "onThisDayTitle": "IL Y A UN AN AUJOURD'HUI · {date}",
   "onThisDaySource": "Source : tes entrées confirmées de ce jour-là.",
   "onThisDayShowFeelings": "Montrer comment je me sentais ce jour-là",

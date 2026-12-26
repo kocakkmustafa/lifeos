@@ -6511,6 +6511,9 @@ class AppLocalizationsId extends AppLocalizations {
       'Kartu dan tautannya dihapus. Catatanmu tetap ada.';
 
   @override
+  String get relatedRecordsTitle => 'Catatan terkait';
+
+  @override
   String onThisDayTitle(String date) {
     return 'SETAHUN LALU HARI INI · $date';
   }

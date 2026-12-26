@@ -6317,6 +6317,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get peopleDeleteBody => '카드와 연결이 삭제돼요. 메모는 그대로 남아요.';
 
   @override
+  String get relatedRecordsTitle => '관련 기록';
+
+  @override
   String onThisDayTitle(String date) {
     return '1년 전 오늘 · $date';
   }

@@ -2485,6 +2485,7 @@
   "peopleLastSeen": "पिछली बार: {date}",
   "peopleDeleteTitle": "यह कार्ड हटाएँ?",
   "peopleDeleteBody": "कार्ड और उसके लिंक हटा दिए जाएँगे। आपके नोट रहेंगे।",
+  "relatedRecordsTitle": "संबंधित रिकॉर्ड",
   "onThisDayTitle": "एक साल पहले आज · {date}",
   "onThisDaySource": "स्रोत: उस दिन के आपके पुष्टि किए गए रिकॉर्ड।",
   "onThisDayShowFeelings": "उस दिन की मनोदशा दिखाएँ",

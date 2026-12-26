@@ -6517,6 +6517,9 @@ class AppLocalizationsPl extends AppLocalizations {
       'Karta i jej powiązania zostaną usunięte. Twoje notatki zostają.';
 
   @override
+  String get relatedRecordsTitle => 'Powiązane wpisy';
+
+  @override
   String onThisDayTitle(String date) {
     return 'ROK TEMU DZIŚ · $date';
   }

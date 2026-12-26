@@ -6525,6 +6525,9 @@ class AppLocalizationsPt extends AppLocalizations {
       'O cartão e seus vínculos são removidos. Suas notas ficam.';
 
   @override
+  String get relatedRecordsTitle => 'Registros relacionados';
+
+  @override
   String onThisDayTitle(String date) {
     return 'HÁ UM ANO HOJE · $date';
   }
@@ -26786,6 +26789,9 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get peopleDeleteBody =>
       'O cartão e seus vínculos são removidos. Suas notas ficam.';
+
+  @override
+  String get relatedRecordsTitle => 'Registros relacionados';
 
   @override
   String onThisDayTitle(String date) {

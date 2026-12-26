@@ -74,11 +74,16 @@ void main() {
   Future<int> journals() async =>
       (await h.db.select(h.db.writeJournals).get()).length;
 
+  /// Real time until the first bubble stands (its memory is read from a real
+  /// store); one fixed wait was too short on a busy machine.
   Future<void> settle(WidgetTester t) async {
-    await t.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 100)),
-    );
-    await t.pump();
+    for (var i = 0; i < 100; i++) {
+      await t.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 100)),
+      );
+      await t.pump();
+      if (find.byKey(firstBubble).evaluate().isNotEmpty) return;
+    }
   }
 
   Future<void> tapExample(WidgetTester t) async {

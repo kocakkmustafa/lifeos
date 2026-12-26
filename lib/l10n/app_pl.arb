@@ -3888,6 +3888,7 @@
   "peopleLastSeen": "Ostatnio: {date}",
   "peopleDeleteTitle": "Usunąć tę kartę?",
   "peopleDeleteBody": "Karta i jej powiązania zostaną usunięte. Twoje notatki zostają.",
+  "relatedRecordsTitle": "Powiązane wpisy",
   "onThisDayTitle": "ROK TEMU DZIŚ · {date}",
   "onThisDaySource": "Źródło: Twoje potwierdzone wpisy z tego dnia.",
   "onThisDayShowFeelings": "Pokaż moje samopoczucie z tego dnia",

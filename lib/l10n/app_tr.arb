@@ -2481,6 +2481,7 @@
   "peopleLastSeen": "Son: {date}",
   "peopleDeleteTitle": "Bu kart silinsin mi?",
   "peopleDeleteBody": "Kart ve bağlantıları kaldırılır. Notların kalır.",
+  "relatedRecordsTitle": "İlgili kayıtlar",
   "onThisDayTitle": "GEÇEN YIL BUGÜN · {date}",
   "onThisDaySource": "Kaynak: o günkü onaylı kayıtların.",
   "onThisDayShowFeelings": "O gün nasıl hissettiğimi göster",

@@ -6307,6 +6307,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get peopleDeleteBody => 'カードとリンクが削除されます。メモはそのまま残ります。';
 
   @override
+  String get relatedRecordsTitle => '関連する記録';
+
+  @override
   String onThisDayTitle(String date) {
     return '1年前の今日 · $date';
   }

@@ -2899,6 +2899,8 @@
   },
   "peopleDeleteTitle": "Delete this card?",
   "peopleDeleteBody": "The card and its links are removed. Your notes stay.",
+  "relatedRecordsTitle": "Related records",
+  "@relatedRecordsTitle": {"description": "Small heading under the field the person writes in: their own past records that share words with it."},
   "onThisDayTitle": "ONE YEAR AGO TODAY · {date}",
   "@onThisDayTitle": {
     "placeholders": {

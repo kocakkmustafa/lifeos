@@ -11731,6 +11731,12 @@ abstract class AppLocalizations {
   /// **'The card and its links are removed. Your notes stay.'**
   String get peopleDeleteBody;
 
+  /// Small heading under the field the person writes in: their own past records that share words with it.
+  ///
+  /// In en, this message translates to:
+  /// **'Related records'**
+  String get relatedRecordsTitle;
+
   /// No description provided for @onThisDayTitle.
   ///
   /// In en, this message translates to:
