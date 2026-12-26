@@ -54,6 +54,16 @@ void main() {
         _ => syncEntry(_e, at: at, device: device, tracker: _t, note: title),
       };
   String idOf(String kind) => {'tracker': _t, 'plan': _p, 'entry': _e}[kind]!;
+  String boxOf(String kind) => switch (kind) {
+    'tracker' => TrackerSyncGateWriter.trackers,
+    'plan' => TrackerSyncGateWriter.plans,
+    _ => TrackerSyncGateWriter.entries,
+  };
+  String entityOf(String kind) => switch (kind) {
+    'tracker' => 'tracker',
+    'plan' => 'tracker_plan',
+    _ => 'tracker_entry',
+  };
   String titleOf(String kind) => kind == 'entry' ? 'note' : 'title';
 
   Future<void> write(String kind, Json row, {bool pending = true}) =>
@@ -72,6 +82,59 @@ void main() {
     group(kind, () {
       final id = idOf(kind);
       final title = titleOf(kind);
+
+      test('a deletion not yet sent is not undone by the pull before it, and '
+          'the next run has nothing left', () async {
+        await write(kind, record(kind, at(minute * 9), 'phone-a', 'First'));
+        await SyncService.syncNow();
+        expect(f.status, 'success');
+
+        await TrackerSyncGateWriter.delete(
+          boxOf(kind),
+          id,
+          verify: () {},
+          decide: (_) => true,
+        );
+        await HiveService.writeTombstoneRaw({
+          'id': id,
+          'entityType': entityOf(kind),
+          'deletedAtEpochMs': DateTime.now().millisecondsSinceEpoch,
+          'deviceId': 'phone-a',
+        });
+        for (var run = 0; run < 2; run++) {
+          await SyncService.syncNow();
+          expect(f.status, 'success', reason: 'run $run');
+          expect(stored(kind, id), isNull, reason: 'run $run');
+        }
+        expect(f.server.rows[id]!['deleted_at'], isNotNull);
+      });
+
+      test('a deletion this device already knows removes an older row that '
+          'stayed behind', () async {
+        final deleted = {
+          'id': id,
+          'entityType': entityOf(kind),
+          'deletedAtEpochMs': at(minute),
+          'deviceId': 'phone-b',
+        };
+        await write(
+          kind,
+          record(kind, at(minute * 9), 'phone-a', 'Stayed'),
+          pending: false,
+        );
+        await HiveService.writeTombstoneRaw(deleted);
+        f.server.put(
+          await SyncDevicesFixture.seal(
+            'tombstone',
+            deleted,
+            author: 'phone-b',
+            deletedAt: DateTime.fromMillisecondsSinceEpoch(at(minute)),
+          ),
+        );
+        await SyncService.syncNow();
+        expect(stored(kind, id), isNull);
+        expect(f.status, 'success');
+      });
 
       test('both devices changed it: the later one counts here and there, the '
           'other one stays readable whole', () async {
