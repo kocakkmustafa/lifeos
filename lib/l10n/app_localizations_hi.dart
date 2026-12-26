@@ -6113,11 +6113,11 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get settingsSyncQuotaSnack =>
-      'क्लाउड स्टोरेज भर गया है, इसलिए सिंक रोक दिया गया है। आपका डेटा इस डिवाइस पर सुरक्षित है। कृपया बाद में फिर कोशिश करें।';
+      'क्लाउड स्टोरेज भर गया है। नए रिकॉर्ड और लंबे हुए बदलाव केवल इस डिवाइस पर रहते हैं। जगह बनाने के लिए संग्रह केंद्र में श्रेणियाँ हमेशा के लिए हटाएँ। आपके दूसरे डिवाइस के बदलाव आते रहेंगे।';
 
   @override
   String get settingsSyncQuotaRowSub =>
-      'क्लाउड स्टोरेज भरा है — सिंक रुका हुआ है';
+      'क्लाउड स्टोरेज भरा है: नए रिकॉर्ड इस डिवाइस पर रहते हैं';
 
   @override
   String get settingsSyncPausedSub =>
@@ -20263,4 +20263,15 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get ritualSettingsSub =>
       'सुबह और शाम आज में कुछ छोटे सवाल। छोड़ना हमेशा ठीक है।';
+
+  @override
+  String get settingsNoticesTitle => 'सूचनाएँ';
+
+  @override
+  String get settingsNoticesSub =>
+      'आपके लगाए रिमाइंडर अपने समय पर आते हैं। LifeOS अपनी ओर से हफ्ते में ज़्यादा से ज़्यादा तीन बार लिखता है और रात में नहीं। बंद होने पर कुछ नहीं आता।';
+
+  @override
+  String get settingsNoticesBlocked =>
+      'आपका फ़ोन LifeOS की सूचनाओं की अनुमति नहीं देता। इसे फ़ोन की सेटिंग में बदला जा सकता है।';
 }

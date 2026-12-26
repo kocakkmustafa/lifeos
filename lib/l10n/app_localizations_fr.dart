@@ -6176,11 +6176,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settingsSyncQuotaSnack =>
-      'Le stockage cloud est plein, la synchronisation est donc suspendue. Tes données sont en sécurité sur cet appareil. Réessaie plus tard.';
+      'Le stockage cloud est plein. Les nouveaux enregistrements et les modifications plus longues restent uniquement sur cet appareil. Pour libérer de la place, supprime définitivement des catégories dans le Centre d’archives. Les modifications de tes autres appareils continuent d\'arriver.';
 
   @override
   String get settingsSyncQuotaRowSub =>
-      'Stockage cloud plein : synchronisation suspendue';
+      'Stockage cloud plein : les nouveaux enregistrements restent sur cet appareil';
 
   @override
   String get settingsSyncPausedSub =>
@@ -20481,4 +20481,15 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get ritualSettingsSub =>
       'Quelques questions courtes dans Aujourd’hui, le matin et le soir. Passer est toujours possible.';
+
+  @override
+  String get settingsNoticesTitle => 'Notifications de LifeOS';
+
+  @override
+  String get settingsNoticesSub =>
+      'Les rappels que tu règles arrivent à leur heure. De lui-même, LifeOS écrit au plus trois fois par semaine et pas la nuit. Désactivé : rien n’arrive.';
+
+  @override
+  String get settingsNoticesBlocked =>
+      'Ton téléphone n’autorise pas les notifications de LifeOS. Tu peux changer cela dans les réglages du téléphone.';
 }

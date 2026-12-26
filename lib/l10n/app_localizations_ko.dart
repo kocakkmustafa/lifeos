@@ -5949,10 +5949,10 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get settingsSyncQuotaSnack =>
-      '클라우드 저장 공간이 가득 차 동기화를 일시 중지했습니다. 데이터는 이 기기에 안전하게 있습니다. 나중에 다시 시도해 주세요.';
+      '클라우드 저장 공간이 가득 찼습니다. 새 기록과 더 길어진 변경 사항은 이 기기에만 남습니다. 공간을 만들려면 보관 센터에서 카테고리를 영구적으로 삭제하세요. 다른 기기의 변경 사항은 계속 들어옵니다.';
 
   @override
-  String get settingsSyncQuotaRowSub => '클라우드 저장 공간 가득 참 — 동기화 일시 중지';
+  String get settingsSyncQuotaRowSub => '클라우드 저장 공간 가득 참: 새 기록은 이 기기에 남습니다';
 
   @override
   String get settingsSyncPausedSub =>
@@ -19659,4 +19659,15 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get ritualSettingsSub => '아침과 저녁에 오늘 화면에서 짧은 질문 몇 가지. 건너뛰어도 언제나 괜찮아요.';
+
+  @override
+  String get settingsNoticesTitle => '알림';
+
+  @override
+  String get settingsNoticesSub =>
+      '직접 설정한 알림은 정해진 시간에 옵니다. LifeOS가 먼저 보내는 알림은 일주일에 최대 세 번이며 밤에는 오지 않습니다. 끄면 아무것도 오지 않습니다.';
+
+  @override
+  String get settingsNoticesBlocked =>
+      '휴대전화에서 LifeOS 알림이 허용되지 않았습니다. 휴대전화 설정에서 바꿀 수 있습니다.';
 }

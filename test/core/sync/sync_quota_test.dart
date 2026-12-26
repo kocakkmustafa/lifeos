@@ -1,4 +1,4 @@
-// Kota hata sözleşmesi (docs/CLOUD_SYNC_QUOTA_POLICY.md §2): yalnız sunucunun
+// Kota hata sözleşmesi (docs/CLOUD_SYNC_QUOTA_POLICY.md §3): yalnız sunucunun
 // "bulut alanı doldu" reddi kota sayılır; geçici hatalar yeniden denenir.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/core/sync/sync_quota.dart';

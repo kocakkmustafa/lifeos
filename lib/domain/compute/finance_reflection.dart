@@ -16,13 +16,14 @@ DateTime weeklyReflectionFireTime({
   var daysAhead = (weekday - now.weekday) % 7;
   var candidate = DateTime(now.year, now.month, now.day + daysAhead, hour);
   if (!candidate.isAfter(now)) {
-    candidate = candidate.add(const Duration(days: 7));
+    // By the calendar: the hour stays over a change of clocks.
+    candidate = DateTime(now.year, now.month, now.day + daysAhead + 7, hour);
   }
   return candidate;
 }
 
 /// Vade bildirimi anı: vade gününün sabahı [hour]:00. O an geçtiyse (gecikmiş
-/// vade) ertesi sabah — hub'daki "vadesi gelenler" kartı zaten görünür,
+/// vade) bir sonraki sabah — hub'daki "vadesi gelenler" kartı zaten görünür,
 /// bildirim nazik bir yedektir; geçmişe bildirim kurulmaz.
 DateTime financeDueFireTime({
   required DateTime now,
@@ -31,9 +32,12 @@ DateTime financeDueFireTime({
 }) {
   final at = DateTime(dueDate.year, dueDate.month, dueDate.day, hour);
   if (at.isAfter(now)) return at;
-  final tomorrow =
-      DateTime(now.year, now.month, now.day, hour).add(const Duration(days: 1));
-  return tomorrow;
+  // The next nine o'clock, also today's: with "tomorrow" a person who opens
+  // the app before nine every day would move it on for ever.
+  final today = DateTime(now.year, now.month, now.day, hour);
+  return today.isAfter(now)
+      ? today
+      : DateTime(now.year, now.month, now.day + 1, hour);
 }
 
 /// Haftanın Pazartesi-başlangıcı (yansıma penceresi + "bu hafta" hesapları

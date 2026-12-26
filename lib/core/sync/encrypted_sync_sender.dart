@@ -12,6 +12,8 @@
 /// run goes on with the next one. Anything else ends the run.
 library;
 
+import 'dart:convert';
+
 import 'package:cryptography/cryptography.dart' show SecretKey;
 import 'package:flutter/foundation.dart' show immutable;
 
@@ -306,6 +308,10 @@ final class EncryptedSyncSender {
   final settled = <String, int>{};
   var _cursor = const EncryptedPushCursorState(maxAcceptedAtEpochMs: 0);
 
+  /// The smallest record this run was refused because the account is full. A
+  /// new one of that size or larger is not asked; a smaller one may still fit.
+  int _noRoomFor = 1 << 62;
+
   /// Sends what the server does not hold yet. The queue is stored at the end
   /// and also when the run breaks off: a kill in between only loses the
   /// waiting times, because the next run looks at every record again.
@@ -333,7 +339,8 @@ final class EncryptedSyncSender {
           // The record came back with a later version; the old deletion would
           // be refused in every run.
           await runLocal(() => HiveService.deleteTombstone(id));
-          queue.done(id);
+          // The record itself may wait under the same id.
+          if (queue[id]?.kind == 'tombstone') queue.done(id);
           continue;
         }
         final record = raw == null ? null : SyncSendRecord.tombstone(raw);
@@ -503,6 +510,12 @@ final class EncryptedSyncSender {
       return;
     }
     if (!queue.isDue(record.id, record.at, now: now, manual: manual)) return;
+    final deletes = record.kind == 'tombstone';
+    final size = utf8.encode(jsonEncode(record.payload)).length;
+    if (size >= _noRoomFor && !deletes && !hold.remoteIds.contains(record.id)) {
+      _wait(record, SyncSendReason.quota, now);
+      return;
+    }
 
     var newerFormat = false;
     final EncryptedSyncWriteOutcome outcome;
@@ -531,6 +544,9 @@ final class EncryptedSyncSender {
       checkCurrent();
       final reason = sendReasonOf(error);
       if (reason == null) rethrow;
+      if (reason == SyncSendReason.quota && size < _noRoomFor) {
+        _noRoomFor = size;
+      }
       _wait(record, reason, now);
       return;
     }
@@ -540,6 +556,9 @@ final class EncryptedSyncSender {
       return;
     }
     await _sent(record, outcome);
+    if (deletes && outcome == EncryptedSyncWriteOutcome.replaced) {
+      queue.roomFreed();
+    }
   }
 
   /// L2-132: a version this device never took in is kept before it is replaced

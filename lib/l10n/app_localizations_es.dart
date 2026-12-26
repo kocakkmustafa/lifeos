@@ -6157,10 +6157,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settingsSyncQuotaSnack =>
-      'El almacenamiento en la nube está lleno, por eso la sincronización está en pausa. Tus datos están seguros en este dispositivo. Vuelve a intentarlo más tarde.';
+      'El almacenamiento en la nube está lleno. Los registros nuevos y los cambios más largos quedan solo en este dispositivo. Para liberar espacio, elimina categorías de forma permanente en el Centro de archivo. Los cambios de tus otros dispositivos siguen llegando.';
 
   @override
-  String get settingsSyncQuotaRowSub => 'Nube llena: sincronización en pausa';
+  String get settingsSyncQuotaRowSub =>
+      'Nube llena: los registros nuevos quedan en este dispositivo';
 
   @override
   String get settingsSyncPausedSub =>
@@ -20394,6 +20395,17 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get ritualSettingsSub =>
       'Unas preguntas breves en Hoy por la mañana y por la tarde. Omitirlas siempre está bien.';
+
+  @override
+  String get settingsNoticesTitle => 'Notificaciones';
+
+  @override
+  String get settingsNoticesSub =>
+      'Los recordatorios que pones llegan a su hora. Por su cuenta, LifeOS escribe como máximo tres veces por semana y no de noche. Desactivado: no llega nada.';
+
+  @override
+  String get settingsNoticesBlocked =>
+      'Tu teléfono no permite notificaciones de LifeOS. Puedes cambiarlo en la configuración del teléfono.';
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
@@ -26549,10 +26561,11 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get settingsSyncQuotaSnack =>
-      'El almacenamiento en la nube está lleno, por eso la sincronización está en pausa. Tus datos están seguros en este dispositivo. Vuelve a intentarlo más tarde.';
+      'El almacenamiento en la nube está lleno. Los registros nuevos y los cambios más largos quedan solo en este dispositivo. Para liberar espacio, elimina categorías de forma permanente en el Centro de archivo. Los cambios de tus otros dispositivos siguen llegando.';
 
   @override
-  String get settingsSyncQuotaRowSub => 'Nube llena: sincronización en pausa';
+  String get settingsSyncQuotaRowSub =>
+      'Nube llena: los registros nuevos quedan en este dispositivo';
 
   @override
   String get settingsSyncPausedSub =>
@@ -40786,4 +40799,15 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   @override
   String get ritualSettingsSub =>
       'Unas preguntas breves en Hoy por la mañana y por la tarde. Omitirlas siempre está bien.';
+
+  @override
+  String get settingsNoticesTitle => 'Notificaciones';
+
+  @override
+  String get settingsNoticesSub =>
+      'Los recordatorios que pones llegan a su hora. Por su cuenta, LifeOS escribe como máximo tres veces por semana y no de noche. Desactivado: no llega nada.';
+
+  @override
+  String get settingsNoticesBlocked =>
+      'Tu teléfono no permite notificaciones de LifeOS. Puedes cambiarlo en la configuración del teléfono.';
 }

@@ -2343,8 +2343,8 @@
   "syncBackupsConfirmBody": "復元すると、これらのレコードの現在のバージョンがこの端末で、同期後は他の端末でも上書きされます。続けますか？",
   "settingsSyncBackupsRowTitle": "同期バックアップ",
   "settingsSyncBackupsRowSub": "再同期の前に保存されたレコード",
-  "settingsSyncQuotaSnack": "クラウドの容量がいっぱいのため、同期を一時停止しています。データはこの端末に安全に保存されています。しばらくしてからもう一度お試しください。",
-  "settingsSyncQuotaRowSub": "クラウド容量がいっぱい — 同期を一時停止中",
+  "settingsSyncQuotaSnack": "クラウドの容量がいっぱいです。新しい記録と長くなった変更はこの端末にだけ残ります。空きを作るには、アーカイブセンターでカテゴリを完全に削除してください。ほかの端末での変更は引き続き届きます。",
+  "settingsSyncQuotaRowSub": "クラウド容量がいっぱい：新しい記録はこの端末に残ります",
   "settingsSyncPausedSub": "同期はこちら側で一時停止中です。データはこの端末に安全に保存されています",
   "settingsSyncPausedSnack": "同期はこちら側でしばらく一時停止しています。データはこの端末に安全に保存されており、何も失われていません。後で自動的に再開します。",
   "syncReviewTitle": "2台のデバイスで変更",
@@ -7887,5 +7887,8 @@
   "ritualChoiceNotKept": "その選択を保存できませんでした。もう一度お試しください。",
   "ritualBackToToday": "今日に戻る",
   "ritualSettingsTitle": "朝と夜の質問",
-  "ritualSettingsSub": "朝と夜に今日の画面でいくつか短い質問をします。スキップはいつでも大丈夫です。"
+  "ritualSettingsSub": "朝と夜に今日の画面でいくつか短い質問をします。スキップはいつでも大丈夫です。",
+  "settingsNoticesTitle": "通知",
+  "settingsNoticesSub": "設定したリマインダーは時刻どおりに届きます。LifeOSからのお知らせは週に3回までで、夜は届きません。オフにすると何も届きません。",
+  "settingsNoticesBlocked": "お使いの電話でLifeOSの通知が許可されていません。電話の設定で変更できます。"
 }

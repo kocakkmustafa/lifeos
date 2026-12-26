@@ -2343,8 +2343,8 @@
   "syncBackupsConfirmBody": "복원하면 이 기록의 현재 버전이 이 기기에서, 동기화 후에는 다른 기기에서도 덮어쓰기됩니다. 계속할까요?",
   "settingsSyncBackupsRowTitle": "동기화 백업",
   "settingsSyncBackupsRowSub": "다시 동기화 전에 저장된 기록",
-  "settingsSyncQuotaSnack": "클라우드 저장 공간이 가득 차 동기화를 일시 중지했습니다. 데이터는 이 기기에 안전하게 있습니다. 나중에 다시 시도해 주세요.",
-  "settingsSyncQuotaRowSub": "클라우드 저장 공간 가득 참 — 동기화 일시 중지",
+  "settingsSyncQuotaSnack": "클라우드 저장 공간이 가득 찼습니다. 새 기록과 더 길어진 변경 사항은 이 기기에만 남습니다. 공간을 만들려면 보관 센터에서 카테고리를 영구적으로 삭제하세요. 다른 기기의 변경 사항은 계속 들어옵니다.",
+  "settingsSyncQuotaRowSub": "클라우드 저장 공간 가득 참: 새 기록은 이 기기에 남습니다",
   "settingsSyncPausedSub": "동기화가 저희 쪽에서 일시 중지되었습니다. 데이터는 이 기기에 안전하게 있습니다",
   "settingsSyncPausedSnack": "동기화가 저희 쪽에서 잠시 일시 중지되었습니다. 데이터는 이 기기에 안전하게 있으며 아무것도 잃지 않았습니다. 나중에 자동으로 계속됩니다.",
   "syncReviewTitle": "두 기기에서 변경됨",
@@ -7887,5 +7887,8 @@
   "ritualChoiceNotKept": "그 선택을 저장하지 못했어요. 다시 시도해 주세요.",
   "ritualBackToToday": "오늘로 돌아가기",
   "ritualSettingsTitle": "아침과 저녁 질문",
-  "ritualSettingsSub": "아침과 저녁에 오늘 화면에서 짧은 질문 몇 가지. 건너뛰어도 언제나 괜찮아요."
+  "ritualSettingsSub": "아침과 저녁에 오늘 화면에서 짧은 질문 몇 가지. 건너뛰어도 언제나 괜찮아요.",
+  "settingsNoticesTitle": "알림",
+  "settingsNoticesSub": "직접 설정한 알림은 정해진 시간에 옵니다. LifeOS가 먼저 보내는 알림은 일주일에 최대 세 번이며 밤에는 오지 않습니다. 끄면 아무것도 오지 않습니다.",
+  "settingsNoticesBlocked": "휴대전화에서 LifeOS 알림이 허용되지 않았습니다. 휴대전화 설정에서 바꿀 수 있습니다."
 }

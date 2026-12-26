@@ -6084,10 +6084,11 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get settingsSyncQuotaSnack =>
-      'Bulut alanı doldu, bu yüzden senkron durduruldu. Verilerin bu cihazda güvende. Daha sonra tekrar dene.';
+      'Bulut alanı doldu. Yeni kayıtlar ve uzayan değişiklikler yalnızca bu cihazda kalıyor. Yer açmak için Arşiv Merkezi içinde kategorileri kalıcı olarak sil. Diğer cihazlarındaki değişiklikler gelmeye devam ediyor.';
 
   @override
-  String get settingsSyncQuotaRowSub => 'Bulut alanı dolu — senkron durduruldu';
+  String get settingsSyncQuotaRowSub =>
+      'Bulut alanı dolu: yeni kayıtlar bu cihazda kalıyor';
 
   @override
   String get settingsSyncPausedSub =>
@@ -20166,4 +20167,15 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get ritualSettingsSub =>
       'Sabah ve akşam Bugün\'de birkaç kısa soru. Geçmek her zaman serbest.';
+
+  @override
+  String get settingsNoticesTitle => 'Bildirimler';
+
+  @override
+  String get settingsNoticesSub =>
+      'Kurduğun hatırlatmalar saatinde gelir. LifeOS kendiliğinden haftada en çok üç kez yazar, gece yazmaz. Kapalıyken hiçbir şey gelmez.';
+
+  @override
+  String get settingsNoticesBlocked =>
+      'Telefonun LifeOS bildirimlerine izin vermiyor. Bunu telefon ayarlarından değiştirebilirsin.';
 }

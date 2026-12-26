@@ -2343,8 +2343,8 @@
   "syncBackupsConfirmBody": "Beim Wiederherstellen wird die aktuelle Version dieser Einträge auf diesem Gerät und nach dem Abgleich auch auf deinen anderen Geräten überschrieben. Fortfahren?",
   "settingsSyncBackupsRowTitle": "Sync-Sicherungen",
   "settingsSyncBackupsRowSub": "Vor dem erneuten Abgleich gesicherte Einträge",
-  "settingsSyncQuotaSnack": "Der Cloud-Speicher ist voll, deshalb ist die Synchronisierung pausiert. Deine Daten sind auf diesem Gerät sicher. Versuche es später erneut.",
-  "settingsSyncQuotaRowSub": "Cloud-Speicher voll – Synchronisierung pausiert",
+  "settingsSyncQuotaSnack": "Der Cloud-Speicher ist voll. Neue Einträge und längere Änderungen bleiben nur auf diesem Gerät. Um Platz zu schaffen, lösche Kategorien im Archivzentrum dauerhaft. Änderungen von deinen anderen Geräten kommen weiterhin an.",
+  "settingsSyncQuotaRowSub": "Cloud-Speicher voll: neue Einträge bleiben auf diesem Gerät",
   "settingsSyncPausedSub": "Die Synchronisierung ist bei uns pausiert. Deine Daten sind auf diesem Gerät sicher",
   "settingsSyncPausedSnack": "Die Synchronisierung ist bei uns für eine Weile pausiert. Deine Daten sind auf diesem Gerät sicher, nichts ist verloren. Sie läuft später von selbst weiter.",
   "syncReviewTitle": "Auf zwei Geräten geändert",
@@ -7887,5 +7887,8 @@
   "ritualChoiceNotKept": "Diese Wahl konnte nicht gespeichert werden. Bitte versuch es noch einmal.",
   "ritualBackToToday": "Zurück zu Heute",
   "ritualSettingsTitle": "Morgen- und Abendfragen",
-  "ritualSettingsSub": "Morgens und abends ein paar kurze Fragen unter Heute. Überspringen ist immer in Ordnung."
+  "ritualSettingsSub": "Morgens und abends ein paar kurze Fragen unter Heute. Überspringen ist immer in Ordnung.",
+  "settingsNoticesTitle": "Benachrichtigungen",
+  "settingsNoticesSub": "Erinnerungen, die du einstellst, kommen zu ihrer Zeit. Von sich aus schreibt LifeOS höchstens dreimal pro Woche und nicht nachts. Aus: Es kommt nichts.",
+  "settingsNoticesBlocked": "Dein Telefon erlaubt keine Benachrichtigungen von LifeOS. Das kannst du in den Telefoneinstellungen ändern."
 }

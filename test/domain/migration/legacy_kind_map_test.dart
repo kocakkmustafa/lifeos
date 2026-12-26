@@ -218,6 +218,9 @@ const Map<String, String> _dynamicKeys = {
       'lifeos_db_key_<id>',
   'core/database/encryption_key_manager.dart:key': 'lifeos_db_key_<id>',
   'features/settings/domain/mcp_connect_service.dart:_key': 'mcp.key.<tokenId>',
+  'core/services/notice_store.dart:\'\$_donePrefix\$id.\${pressed.millisecondsSinceEpoch}\'':
+      'notice.done.<press>',
+  'core/services/notice_store.dart:key': 'notice.done.<press>',
 };
 
 /// Wrappers that pass the caller's key through; their callers are scanned
@@ -294,6 +297,10 @@ const Map<String, int> _unresolvedCounts = {
   'core/storage/gratitude_journal_store.dart:key': 6,
   'core/integrity/failure_journal.dart:key': 8,
   'core/services/memory_category_preferences.dart:key': 3,
+  'core/services/notice_store.dart:\'\$_donePrefix\$id.\${pressed.millisecondsSinceEpoch}\'':
+      1,
+  // L2-104: read and dropped one by one; the loop of the full erasure.
+  'core/services/notice_store.dart:key': 3,
   'core/search/search_document.dart:MemoryCategoryPreferences.key': 1,
   'core/services/provider_credential_store.dart:key': 3,
   'features/settings/domain/mcp_connect_service.dart:_key': 3,

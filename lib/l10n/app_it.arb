@@ -2343,8 +2343,8 @@
   "syncBackupsConfirmBody": "Il ripristino sovrascrive la versione attuale di questi record su questo dispositivo e, dopo la sincronizzazione, sugli altri tuoi dispositivi. Continuare?",
   "settingsSyncBackupsRowTitle": "Backup di sincronizzazione",
   "settingsSyncBackupsRowSub": "Record salvati prima della risincronizzazione",
-  "settingsSyncQuotaSnack": "Lo spazio cloud è pieno, quindi la sincronizzazione è in pausa. I tuoi dati sono al sicuro su questo dispositivo. Riprova più tardi.",
-  "settingsSyncQuotaRowSub": "Cloud pieno: sincronizzazione in pausa",
+  "settingsSyncQuotaSnack": "Lo spazio cloud è pieno. I nuovi dati e le modifiche più lunghe restano solo su questo dispositivo. Per fare spazio, elimina definitivamente delle categorie nel Centro archivi. Le modifiche degli altri tuoi dispositivi continuano ad arrivare.",
+  "settingsSyncQuotaRowSub": "Cloud pieno: i nuovi dati restano su questo dispositivo",
   "settingsSyncPausedSub": "La sincronizzazione è in pausa da parte nostra. I tuoi dati sono al sicuro su questo dispositivo",
   "settingsSyncPausedSnack": "La sincronizzazione è in pausa da parte nostra per un po'. I tuoi dati sono al sicuro su questo dispositivo e non è andato perso nulla. Riprenderà da sola più tardi.",
   "syncReviewTitle": "Modificato su due dispositivi",
@@ -7887,5 +7887,8 @@
   "ritualChoiceNotKept": "Non è stato possibile salvare questa scelta. Riprova.",
   "ritualBackToToday": "Torna a Oggi",
   "ritualSettingsTitle": "Domande del mattino e della sera",
-  "ritualSettingsSub": "Alcune domande brevi in Oggi, al mattino e alla sera. Saltarle va sempre bene."
+  "ritualSettingsSub": "Alcune domande brevi in Oggi, al mattino e alla sera. Saltarle va sempre bene.",
+  "settingsNoticesTitle": "Notifiche",
+  "settingsNoticesSub": "I promemoria che imposti arrivano alla loro ora. Da solo, LifeOS scrive al massimo tre volte a settimana e non di notte. Disattivato: non arriva nulla.",
+  "settingsNoticesBlocked": "Il tuo telefono non consente le notifiche di LifeOS. Puoi cambiarlo nelle impostazioni del telefono."
 }

@@ -6092,10 +6092,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsSyncQuotaSnack =>
-      'Cloud storage is full, so sync is paused. Your data is safe on this device. Try again later.';
+      'Cloud storage is full. New records and longer changes stay only on this device. To make room, permanently delete categories in the Archive Center. Changes from your other devices still arrive.';
 
   @override
-  String get settingsSyncQuotaRowSub => 'Cloud storage full — sync paused';
+  String get settingsSyncQuotaRowSub =>
+      'Cloud storage full: new records stay on this device';
 
   @override
   String get settingsSyncPausedSub =>
@@ -20203,4 +20204,15 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get ritualSettingsSub =>
       'A few short questions on Today in the morning and the evening. Skipping is always fine.';
+
+  @override
+  String get settingsNoticesTitle => 'Notifications';
+
+  @override
+  String get settingsNoticesSub =>
+      'Reminders you set come at their time. On its own, LifeOS writes at most three times a week and not at night. Off: nothing comes.';
+
+  @override
+  String get settingsNoticesBlocked =>
+      'Your phone does not allow notifications from LifeOS. You can change that in the phone settings.';
 }

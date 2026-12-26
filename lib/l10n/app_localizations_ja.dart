@@ -5941,10 +5941,10 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingsSyncQuotaSnack =>
-      'クラウドの容量がいっぱいのため、同期を一時停止しています。データはこの端末に安全に保存されています。しばらくしてからもう一度お試しください。';
+      'クラウドの容量がいっぱいです。新しい記録と長くなった変更はこの端末にだけ残ります。空きを作るには、アーカイブセンターでカテゴリを完全に削除してください。ほかの端末での変更は引き続き届きます。';
 
   @override
-  String get settingsSyncQuotaRowSub => 'クラウド容量がいっぱい — 同期を一時停止中';
+  String get settingsSyncQuotaRowSub => 'クラウド容量がいっぱい：新しい記録はこの端末に残ります';
 
   @override
   String get settingsSyncPausedSub => '同期はこちら側で一時停止中です。データはこの端末に安全に保存されています';
@@ -19591,4 +19591,15 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get ritualSettingsSub => '朝と夜に今日の画面でいくつか短い質問をします。スキップはいつでも大丈夫です。';
+
+  @override
+  String get settingsNoticesTitle => '通知';
+
+  @override
+  String get settingsNoticesSub =>
+      '設定したリマインダーは時刻どおりに届きます。LifeOSからのお知らせは週に3回までで、夜は届きません。オフにすると何も届きません。';
+
+  @override
+  String get settingsNoticesBlocked =>
+      'お使いの電話でLifeOSの通知が許可されていません。電話の設定で変更できます。';
 }

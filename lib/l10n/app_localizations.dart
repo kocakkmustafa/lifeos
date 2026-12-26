@@ -11102,13 +11102,13 @@ abstract class AppLocalizations {
   /// No description provided for @settingsSyncQuotaSnack.
   ///
   /// In en, this message translates to:
-  /// **'Cloud storage is full, so sync is paused. Your data is safe on this device. Try again later.'**
+  /// **'Cloud storage is full. New records and longer changes stay only on this device. To make room, permanently delete categories in the Archive Center. Changes from your other devices still arrive.'**
   String get settingsSyncQuotaSnack;
 
   /// No description provided for @settingsSyncQuotaRowSub.
   ///
   /// In en, this message translates to:
-  /// **'Cloud storage full — sync paused'**
+  /// **'Cloud storage full: new records stay on this device'**
   String get settingsSyncQuotaRowSub;
 
   /// No description provided for @settingsSyncPausedSub.
@@ -34785,6 +34785,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A few short questions on Today in the morning and the evening. Skipping is always fine.'**
   String get ritualSettingsSub;
+
+  /// No description provided for @settingsNoticesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get settingsNoticesTitle;
+
+  /// No description provided for @settingsNoticesSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders you set come at their time. On its own, LifeOS writes at most three times a week and not at night. Off: nothing comes.'**
+  String get settingsNoticesSub;
+
+  /// No description provided for @settingsNoticesBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Your phone does not allow notifications from LifeOS. You can change that in the phone settings.'**
+  String get settingsNoticesBlocked;
 }
 
 class _AppLocalizationsDelegate
