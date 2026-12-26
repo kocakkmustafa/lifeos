@@ -15651,6 +15651,22 @@ class AppLocalizationsKo extends AppLocalizations {
   String get consentExternalReconsent => '외부 접근 권한 다시 확인';
 
   @override
+  String get consentUsageTitle => '첫 한 달 집계';
+
+  @override
+  String get consentUsageBody =>
+      'LifeOS가 첫 한 달 동안 쓸모 있는지 알아보는 데 도움이 됩니다. 서버로 가는 것은 네 가지 표시뿐입니다: 처음 저장한 기록, 그리고 다음 날, 7~13일째, 30~36일째에 앱을 다시 여는지 여부이며 각각 시작한 주와 서버에 도착한 날이 함께 갑니다. 표시는 계정에 연결되며 최대 90일 동안 보관됩니다. 첫 기록을 한 날까지 허용한 경우에만 집계됩니다. 내용, 금액, 건강 데이터는 보내지 않습니다. 끄면 로그인된 상태에서 앱이 다음번에 서버에 연결될 때 보낸 것이 삭제되고, 이 계정은 다시 집계되지 않습니다. 앱은 어느 쪽이든 똑같이 작동합니다.';
+
+  @override
+  String get consentUsageGrant => '집계 허용';
+
+  @override
+  String get consentUsageWithdraw => '집계 중지';
+
+  @override
+  String get consentUsageReconsent => '집계 다시 확인';
+
+  @override
   String get consentNotNow => '지금은 아니요';
 
   @override
@@ -19659,4 +19675,18 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get ritualSettingsSub => '아침과 저녁에 오늘 화면에서 짧은 질문 몇 가지. 건너뛰어도 언제나 괜찮아요.';
+
+  @override
+  String get settingsNoticesTitle => '알림';
+
+  @override
+  String get settingsNoticesSub =>
+      '직접 설정한 알림은 정해진 시간에 옵니다. LifeOS가 먼저 보내는 알림은 일주일에 최대 세 번이며 밤에는 오지 않습니다. 끄면 아무것도 오지 않습니다.';
+
+  @override
+  String get settingsNoticesBlocked =>
+      '휴대전화에서 LifeOS 알림이 허용되지 않았습니다. 휴대전화 설정에서 바꿀 수 있습니다.';
+
+  @override
+  String get startShowRiver => '하루의 흐름 보기';
 }

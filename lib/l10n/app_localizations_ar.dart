@@ -16120,6 +16120,22 @@ class AppLocalizationsAr extends AppLocalizations {
   String get consentExternalReconsent => 'تأكيد إذن الوصول الخارجي مجددًا';
 
   @override
+  String get consentUsageTitle => 'عدّ الشهر الأول';
+
+  @override
+  String get consentUsageBody =>
+      'يساعدنا على معرفة ما إذا كان LifeOS مفيدًا في الشهر الأول. تصل إلى خادمنا أربع علامات فقط: أول إدخال تحفظه، وهل تفتح التطبيق مجددًا في اليوم التالي، وفي الأيام 7 إلى 13، وفي الأيام 30 إلى 36، كل منها مع الأسبوع الذي بدأت فيه واليوم الذي وصلت فيه إلينا. ترتبط بحسابك وتُحفظ 90 يومًا على الأكثر. لا تُحتسب إلا إذا سمحت بذلك حتى نهاية يوم إدخالك الأول. لا محتوى ولا مبالغ ولا بيانات صحية. إذا أوقفته، يُحذف ما أُرسل في المرة التالية التي يصل فيها التطبيق إلى خادمنا وأنت مسجّل الدخول، ولا يُحتسب هذا الحساب مجددًا. ويعمل التطبيق بالطريقة نفسها في الحالتين.';
+
+  @override
+  String get consentUsageGrant => 'السماح بالعدّ';
+
+  @override
+  String get consentUsageWithdraw => 'إيقاف العدّ';
+
+  @override
+  String get consentUsageReconsent => 'تأكيد العدّ مرة أخرى';
+
+  @override
   String get consentNotNow => 'ليس الآن';
 
   @override
@@ -20330,4 +20346,18 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get ritualSettingsSub =>
       'بعض الأسئلة القصيرة في اليوم صباحًا ومساءً. التخطي مقبول دائمًا.';
+
+  @override
+  String get settingsNoticesTitle => 'الإشعارات';
+
+  @override
+  String get settingsNoticesSub =>
+      'التذكيرات التي تضبطها تصل في وقتها. ومن تلقاء نفسه يكتب LifeOS ثلاث مرات في الأسبوع على الأكثر، وليس ليلًا. عند الإيقاف لا يصل شيء.';
+
+  @override
+  String get settingsNoticesBlocked =>
+      'هاتفك لا يسمح بإشعارات LifeOS. يمكنك تغيير ذلك من إعدادات الهاتف.';
+
+  @override
+  String get startShowRiver => 'عرض نهر اليوم';
 }

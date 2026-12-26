@@ -6,6 +6,7 @@ import 'package:drift/native.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:lifeos/core/services/routine_notification_service.dart';
 import 'package:lifeos/data/database/app_database.dart';
 
@@ -18,6 +19,7 @@ void main() {
   late AppDatabase db;
 
   setUp(() {
+    SharedPreferences.setMockInitialValues({});
     db = AppDatabase.forTesting(NativeDatabase.memory());
   });
 

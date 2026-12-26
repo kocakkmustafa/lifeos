@@ -16025,6 +16025,22 @@ class AppLocalizationsTr extends AppLocalizations {
   String get consentExternalReconsent => 'Dış erişim iznini yeniden onayla';
 
   @override
+  String get consentUsageTitle => 'İlk ayın sayımı';
+
+  @override
+  String get consentUsageBody =>
+      'LifeOS\'un ilk ayda işe yarayıp yaramadığını görmemize yardım eder. Sunucumuza yalnız dört işaret gider: ilk kaydettiğin giriş ve uygulamayı ertesi gün, 7-13. günlerde ve 30-36. günlerde yeniden açıp açmadığın, her biri başladığın hafta ve bize ulaştığı günle. İşaretler hesabına bağlıdır ve en çok 90 gün saklanır. Yalnız ilk girişinin gününe kadar izin verirsen sayılırsın. İçerik, tutar ya da sağlık verisi gitmez. Kapatırsan gönderilenler, oturumun açıkken uygulama sunucumuza bir sonraki ulaştığında silinir ve bu hesap yeniden sayılmaz. Uygulama iki durumda da aynı çalışır.';
+
+  @override
+  String get consentUsageGrant => 'Sayıma izin ver';
+
+  @override
+  String get consentUsageWithdraw => 'Sayımı durdur';
+
+  @override
+  String get consentUsageReconsent => 'Sayımı yeniden onayla';
+
+  @override
   String get consentNotNow => 'Şimdi değil';
 
   @override
@@ -20167,4 +20183,18 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get ritualSettingsSub =>
       'Sabah ve akşam Bugün\'de birkaç kısa soru. Geçmek her zaman serbest.';
+
+  @override
+  String get settingsNoticesTitle => 'Bildirimler';
+
+  @override
+  String get settingsNoticesSub =>
+      'Kurduğun hatırlatmalar saatinde gelir. LifeOS kendiliğinden haftada en çok üç kez yazar, gece yazmaz. Kapalıyken hiçbir şey gelmez.';
+
+  @override
+  String get settingsNoticesBlocked =>
+      'Telefonun LifeOS bildirimlerine izin vermiyor. Bunu telefon ayarlarından değiştirebilirsin.';
+
+  @override
+  String get startShowRiver => 'Gün Nehri\'ni göster';
 }

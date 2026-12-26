@@ -16196,6 +16196,22 @@ class AppLocalizationsPt extends AppLocalizations {
       'Confirmar a permissão de acesso externo novamente';
 
   @override
+  String get consentUsageTitle => 'Contagem do primeiro mês';
+
+  @override
+  String get consentUsageBody =>
+      'Ajuda a gente a ver se o LifeOS é útil no primeiro mês. Só quatro marcas chegam ao nosso servidor: sua primeira entrada salva e se você abre o app de novo no dia seguinte, entre os dias 7 e 13 e entre os dias 30 e 36, cada uma com a semana em que você começou e o dia em que ela chega até nós. Elas ficam ligadas à sua conta e são guardadas por no máximo 90 dias. Você só é contado se permitir até o dia da sua primeira entrada. Sem conteúdo, sem valores, sem dados de saúde. Se você desativar, o que foi enviado é apagado na próxima vez que o app alcançar nosso servidor com você conectado à sua conta, e esta conta não volta a ser contada. O app funciona do mesmo jeito nos dois casos.';
+
+  @override
+  String get consentUsageGrant => 'Permitir a contagem';
+
+  @override
+  String get consentUsageWithdraw => 'Parar a contagem';
+
+  @override
+  String get consentUsageReconsent => 'Confirmar a contagem de novo';
+
+  @override
   String get consentNotNow => 'Agora não';
 
   @override
@@ -20356,6 +20372,20 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get ritualSettingsSub =>
       'Algumas perguntas curtas em Hoje, de manhã e à noite. Pular é sempre possível.';
+
+  @override
+  String get settingsNoticesTitle => 'Notificações';
+
+  @override
+  String get settingsNoticesSub =>
+      'Os lembretes que você define chegam na hora marcada. Por conta própria, o LifeOS escreve no máximo três vezes por semana e não à noite. Desligado: não chega nada.';
+
+  @override
+  String get settingsNoticesBlocked =>
+      'Seu celular não permite notificações do LifeOS. Você pode mudar isso nas configurações do celular.';
+
+  @override
+  String get startShowRiver => 'Mostrar o rio do dia';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -36550,6 +36580,22 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
       'Confirmar a permissão de acesso externo novamente';
 
   @override
+  String get consentUsageTitle => 'Contagem do primeiro mês';
+
+  @override
+  String get consentUsageBody =>
+      'Ajuda a gente a ver se o LifeOS é útil no primeiro mês. Só quatro marcas chegam ao nosso servidor: sua primeira entrada salva e se você abre o app de novo no dia seguinte, entre os dias 7 e 13 e entre os dias 30 e 36, cada uma com a semana em que você começou e o dia em que ela chega até nós. Elas ficam ligadas à sua conta e são guardadas por no máximo 90 dias. Você só é contado se permitir até o dia da sua primeira entrada. Sem conteúdo, sem valores, sem dados de saúde. Se você desativar, o que foi enviado é apagado na próxima vez que o app alcançar nosso servidor com você conectado à sua conta, e esta conta não volta a ser contada. O app funciona do mesmo jeito nos dois casos.';
+
+  @override
+  String get consentUsageGrant => 'Permitir a contagem';
+
+  @override
+  String get consentUsageWithdraw => 'Parar a contagem';
+
+  @override
+  String get consentUsageReconsent => 'Confirmar a contagem de novo';
+
+  @override
   String get consentNotNow => 'Agora não';
 
   @override
@@ -40710,4 +40756,18 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get ritualSettingsSub =>
       'Algumas perguntas curtas em Hoje, de manhã e à noite. Pular é sempre possível.';
+
+  @override
+  String get settingsNoticesTitle => 'Notificações';
+
+  @override
+  String get settingsNoticesSub =>
+      'Os lembretes que você define chegam na hora marcada. Por conta própria, o LifeOS escreve no máximo três vezes por semana e não à noite. Desligado: não chega nada.';
+
+  @override
+  String get settingsNoticesBlocked =>
+      'Seu celular não permite notificações do LifeOS. Você pode mudar isso nas configurações do celular.';
+
+  @override
+  String get startShowRiver => 'Mostrar o rio do dia';
 }

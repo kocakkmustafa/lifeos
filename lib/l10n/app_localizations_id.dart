@@ -16144,6 +16144,22 @@ class AppLocalizationsId extends AppLocalizations {
       'Konfirmasi ulang izin akses eksternal';
 
   @override
+  String get consentUsageTitle => 'Penghitungan bulan pertama';
+
+  @override
+  String get consentUsageBody =>
+      'Membantu kami melihat apakah LifeOS berguna di bulan pertama. Hanya empat tanda yang dikirim ke server kami: entri pertama yang kamu simpan, dan apakah kamu membuka aplikasi lagi keesokan harinya, pada hari ke-7 sampai 13, dan pada hari ke-30 sampai 36, masing-masing dengan minggu kamu mulai dan hari tanda itu sampai ke kami. Tanda itu terkait dengan akunmu dan disimpan paling lama 90 hari. Kamu dihitung hanya jika mengizinkannya paling lambat pada hari entri pertamamu. Tanpa isi, tanpa jumlah uang, tanpa data kesehatan. Jika kamu mematikannya, yang sudah dikirim dihapus saat aplikasi berikutnya mencapai server kami ketika kamu sedang masuk, dan akun ini tidak dihitung lagi. Aplikasi berfungsi sama, baik diaktifkan maupun tidak.';
+
+  @override
+  String get consentUsageGrant => 'Izinkan penghitungan';
+
+  @override
+  String get consentUsageWithdraw => 'Hentikan penghitungan';
+
+  @override
+  String get consentUsageReconsent => 'Konfirmasi penghitungan lagi';
+
+  @override
   String get consentNotNow => 'Nanti saja';
 
   @override
@@ -20310,4 +20326,18 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get ritualSettingsSub =>
       'Beberapa pertanyaan singkat di Hari ini, pagi dan malam. Melewatinya selalu boleh.';
+
+  @override
+  String get settingsNoticesTitle => 'Notifikasi';
+
+  @override
+  String get settingsNoticesSub =>
+      'Pengingat yang kamu atur datang pada waktunya. Atas inisiatif sendiri, LifeOS menulis paling banyak tiga kali seminggu dan tidak pada malam hari. Nonaktif: tidak ada yang datang.';
+
+  @override
+  String get settingsNoticesBlocked =>
+      'Ponselmu tidak mengizinkan notifikasi dari LifeOS. Kamu bisa mengubahnya di pengaturan ponsel.';
+
+  @override
+  String get startShowRiver => 'Tampilkan alur hari';
 }

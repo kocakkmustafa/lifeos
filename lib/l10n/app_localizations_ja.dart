@@ -15594,6 +15594,22 @@ class AppLocalizationsJa extends AppLocalizations {
   String get consentExternalReconsent => '外部アクセスの許可をもう一度確認';
 
   @override
+  String get consentUsageTitle => '最初の1か月のカウント';
+
+  @override
+  String get consentUsageBody =>
+      'LifeOSが最初の1か月で役に立っているかを知るために使います。サーバーに送られるのは4つの印だけです：最初に保存した記録と、翌日、7〜13日目、30〜36日目にアプリを再び開いたかどうか（それぞれ始めた週と、サーバーに届いた日つき）。印はアカウントに結び付けられ、最長90日間保管されます。最初の記録をした日のうちに許可した場合だけカウントされます。内容、金額、健康データは送りません。オフにすると、送られたものは、サインイン中にアプリが次にサーバーへ接続したときに削除され、このアカウントが再びカウントされることはありません。どちらでもアプリは同じように動きます。';
+
+  @override
+  String get consentUsageGrant => 'カウントを許可';
+
+  @override
+  String get consentUsageWithdraw => 'カウントを停止';
+
+  @override
+  String get consentUsageReconsent => 'カウントを再確認';
+
+  @override
   String get consentNotNow => '今はしない';
 
   @override
@@ -19591,4 +19607,18 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get ritualSettingsSub => '朝と夜に今日の画面でいくつか短い質問をします。スキップはいつでも大丈夫です。';
+
+  @override
+  String get settingsNoticesTitle => '通知';
+
+  @override
+  String get settingsNoticesSub =>
+      '設定したリマインダーは時刻どおりに届きます。LifeOSからのお知らせは週に3回までで、夜は届きません。オフにすると何も届きません。';
+
+  @override
+  String get settingsNoticesBlocked =>
+      'お使いの電話でLifeOSの通知が許可されていません。電話の設定で変更できます。';
+
+  @override
+  String get startShowRiver => '一日の流れを表示';
 }

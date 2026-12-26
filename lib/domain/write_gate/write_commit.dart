@@ -16,6 +16,7 @@ import 'dart:typed_data';
 
 import 'package:lifeos/domain/write_gate/inverse_cipher.dart';
 import 'package:lifeos/domain/write_gate/item_list_undo.dart';
+import 'package:lifeos/domain/write_gate/confirmed_entry_hook.dart';
 import 'package:lifeos/domain/write_gate/journal_entry.dart';
 import 'package:lifeos/domain/write_gate/journaled_write.dart'
     show UndoResult, UndoStatus;
@@ -525,7 +526,10 @@ Future<WriteResult> commitPlan(WritePlan plan, StoreExecutor ex) {
     () => _commitLocked(plan, ex),
   );
   final hold = WriteGateBarrier.hold;
-  return hold == null ? locked() : hold<WriteResult>(locked);
+  return (hold == null ? locked() : hold<WriteResult>(locked)).then((r) {
+    ConfirmedEntryHook.afterCommit(plan.journal, r);
+    return r;
+  });
 }
 
 /// Kilit içinde: depodaki güncel revizyon planın beklediğiyle uyuşmalı

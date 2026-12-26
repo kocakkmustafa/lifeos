@@ -16067,6 +16067,22 @@ class AppLocalizationsEn extends AppLocalizations {
       'Confirm external access permission again';
 
   @override
+  String get consentUsageTitle => 'Counting the first month';
+
+  @override
+  String get consentUsageBody =>
+      'Helps us see whether LifeOS is useful in the first month. Only four marks go to our server: your first saved entry, and whether you open the app again the next day, on days 7 to 13 and on days 30 to 36, each with the week you began and the day it reaches us. They are tied to your account and kept for at most 90 days. You are counted only if you allow it by the day of your first entry. No content, no amounts, no health data. If you turn it off, what was sent is removed the next time the app reaches our server while you are signed in, and this account is not counted again. The app works the same either way.';
+
+  @override
+  String get consentUsageGrant => 'Allow counting';
+
+  @override
+  String get consentUsageWithdraw => 'Stop counting';
+
+  @override
+  String get consentUsageReconsent => 'Confirm counting again';
+
+  @override
   String get consentNotNow => 'Not now';
 
   @override
@@ -20204,4 +20220,18 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get ritualSettingsSub =>
       'A few short questions on Today in the morning and the evening. Skipping is always fine.';
+
+  @override
+  String get settingsNoticesTitle => 'Notifications';
+
+  @override
+  String get settingsNoticesSub =>
+      'Reminders you set come at their time. On its own, LifeOS writes at most three times a week and not at night. Off: nothing comes.';
+
+  @override
+  String get settingsNoticesBlocked =>
+      'Your phone does not allow notifications from LifeOS. You can change that in the phone settings.';
+
+  @override
+  String get startShowRiver => 'Show the Day River';
 }

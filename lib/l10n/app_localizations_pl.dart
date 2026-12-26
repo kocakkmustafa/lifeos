@@ -16217,6 +16217,22 @@ class AppLocalizationsPl extends AppLocalizations {
       'Potwierdź ponownie zgodę na dostęp zewnętrzny';
 
   @override
+  String get consentUsageTitle => 'Liczenie pierwszego miesiąca';
+
+  @override
+  String get consentUsageBody =>
+      'Pomaga nam sprawdzić, czy LifeOS przydaje się w pierwszym miesiącu. Na nasz serwer trafiają tylko cztery znaczniki: twój pierwszy zapisany wpis i to, czy otwierasz aplikację ponownie następnego dnia, w dniach od 7 do 13 i w dniach od 30 do 36, każdy z tygodniem twojego początku i dniem, w którym do nas dotarł. Są powiązane z twoim kontem i przechowywane najwyżej 90 dni. Liczymy cię tylko wtedy, gdy zezwolisz na to najpóźniej w dniu pierwszego wpisu. Bez treści, bez kwot, bez danych o zdrowiu. Gdy to wyłączysz, wysłane znaczniki zostaną usunięte, gdy aplikacja następnym razem połączy się z naszym serwerem, a ty będziesz na swoim koncie, i to konto nie będzie już liczone. Aplikacja działa tak samo w obu przypadkach.';
+
+  @override
+  String get consentUsageGrant => 'Zezwól na liczenie';
+
+  @override
+  String get consentUsageWithdraw => 'Zatrzymaj liczenie';
+
+  @override
+  String get consentUsageReconsent => 'Potwierdź liczenie ponownie';
+
+  @override
   String get consentNotNow => 'Nie teraz';
 
   @override
@@ -20458,4 +20474,18 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get ritualSettingsSub =>
       'Kilka krótkich pytań w Dziś, rano i wieczorem. Pominięcie jest zawsze w porządku.';
+
+  @override
+  String get settingsNoticesTitle => 'Powiadomienia';
+
+  @override
+  String get settingsNoticesSub =>
+      'Ustawione przypomnienia przychodzą o swojej porze. Sam z siebie LifeOS pisze najwyżej trzy razy w tygodniu i nie w nocy. Wyłączone: nic nie przychodzi.';
+
+  @override
+  String get settingsNoticesBlocked =>
+      'Telefon nie pozwala na powiadomienia z LifeOS. Możesz to zmienić w ustawieniach telefonu.';
+
+  @override
+  String get startShowRiver => 'Pokaż rzekę dnia';
 }

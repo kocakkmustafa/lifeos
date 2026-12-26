@@ -6743,6 +6743,11 @@
   "consentExternalGrant": "Consenti l'accesso esterno",
   "consentExternalWithdraw": "Revoca l'autorizzazione all'accesso esterno",
   "consentExternalReconsent": "Conferma di nuovo l'autorizzazione all'accesso esterno",
+  "consentUsageTitle": "Conteggio del primo mese",
+  "consentUsageBody": "Ci aiuta a capire se LifeOS è utile nel primo mese. Al nostro server arrivano solo quattro segni: la tua prima voce salvata e se riapri l'app il giorno dopo, tra il giorno 7 e il 13 e tra il giorno 30 e il 36, ciascuno con la settimana in cui hai iniziato e il giorno in cui ci arriva. Sono legati al tuo account e conservati al massimo 90 giorni. Vieni contato solo se lo consenti entro il giorno della tua prima voce. Nessun contenuto, nessun importo, nessun dato sanitario. Se lo disattivi, ciò che è stato inviato viene eliminato la prossima volta che l'app raggiunge il nostro server mentre hai effettuato l'accesso, e questo account non viene più contato. L'app funziona allo stesso modo in entrambi i casi.",
+  "consentUsageGrant": "Consenti il conteggio",
+  "consentUsageWithdraw": "Interrompi il conteggio",
+  "consentUsageReconsent": "Conferma di nuovo il conteggio",
   "consentNotNow": "Non ora",
   "consentStatusNotAsked": "Disattivato",
   "consentStatusGranted": "Attivo",
@@ -7887,5 +7892,9 @@
   "ritualChoiceNotKept": "Non è stato possibile salvare questa scelta. Riprova.",
   "ritualBackToToday": "Torna a Oggi",
   "ritualSettingsTitle": "Domande del mattino e della sera",
-  "ritualSettingsSub": "Alcune domande brevi in Oggi, al mattino e alla sera. Saltarle va sempre bene."
+  "ritualSettingsSub": "Alcune domande brevi in Oggi, al mattino e alla sera. Saltarle va sempre bene.",
+  "settingsNoticesTitle": "Notifiche",
+  "settingsNoticesSub": "I promemoria che imposti arrivano alla loro ora. Da solo, LifeOS scrive al massimo tre volte a settimana e non di notte. Disattivato: non arriva nulla.",
+  "settingsNoticesBlocked": "Il tuo telefono non consente le notifiche di LifeOS. Puoi cambiarlo nelle impostazioni del telefono.",
+  "startShowRiver": "Mostra il fiume della giornata"
 }

@@ -199,6 +199,7 @@ Future<GoRouter> pumpNehir(
   List<String> ekRotalar = const [],
   SahteSaglikDeposu? saglik,
   Locale locale = const Locale('tr'),
+  bool gomulu = false,
 }) async {
   tester.view.physicalSize = boyut;
   tester.view.devicePixelRatio = 1;
@@ -206,7 +207,10 @@ Future<GoRouter> pumpNehir(
   final router = GoRouter(
     initialLocation: '/nehir',
     routes: [
-      GoRoute(path: '/nehir', builder: (_, _) => const NehirScreen()),
+      GoRoute(
+        path: '/nehir',
+        builder: (_, _) => NehirScreen(embedded: gomulu),
+      ),
       GoRoute(path: '/home', builder: (_, _) => _hedef('/home')),
       GoRoute(
         path: '/insights/cross-domain',

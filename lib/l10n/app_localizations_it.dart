@@ -16252,6 +16252,22 @@ class AppLocalizationsIt extends AppLocalizations {
       'Conferma di nuovo l\'autorizzazione all\'accesso esterno';
 
   @override
+  String get consentUsageTitle => 'Conteggio del primo mese';
+
+  @override
+  String get consentUsageBody =>
+      'Ci aiuta a capire se LifeOS è utile nel primo mese. Al nostro server arrivano solo quattro segni: la tua prima voce salvata e se riapri l\'app il giorno dopo, tra il giorno 7 e il 13 e tra il giorno 30 e il 36, ciascuno con la settimana in cui hai iniziato e il giorno in cui ci arriva. Sono legati al tuo account e conservati al massimo 90 giorni. Vieni contato solo se lo consenti entro il giorno della tua prima voce. Nessun contenuto, nessun importo, nessun dato sanitario. Se lo disattivi, ciò che è stato inviato viene eliminato la prossima volta che l\'app raggiunge il nostro server mentre hai effettuato l\'accesso, e questo account non viene più contato. L\'app funziona allo stesso modo in entrambi i casi.';
+
+  @override
+  String get consentUsageGrant => 'Consenti il conteggio';
+
+  @override
+  String get consentUsageWithdraw => 'Interrompi il conteggio';
+
+  @override
+  String get consentUsageReconsent => 'Conferma di nuovo il conteggio';
+
+  @override
   String get consentNotNow => 'Non ora';
 
   @override
@@ -20429,4 +20445,18 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get ritualSettingsSub =>
       'Alcune domande brevi in Oggi, al mattino e alla sera. Saltarle va sempre bene.';
+
+  @override
+  String get settingsNoticesTitle => 'Notifiche';
+
+  @override
+  String get settingsNoticesSub =>
+      'I promemoria che imposti arrivano alla loro ora. Da solo, LifeOS scrive al massimo tre volte a settimana e non di notte. Disattivato: non arriva nulla.';
+
+  @override
+  String get settingsNoticesBlocked =>
+      'Il tuo telefono non consente le notifiche di LifeOS. Puoi cambiarlo nelle impostazioni del telefono.';
+
+  @override
+  String get startShowRiver => 'Mostra il fiume della giornata';
 }

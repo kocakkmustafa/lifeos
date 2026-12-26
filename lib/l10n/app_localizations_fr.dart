@@ -16290,6 +16290,22 @@ class AppLocalizationsFr extends AppLocalizations {
       'Confirmer à nouveau l\'autorisation d\'accès externe';
 
   @override
+  String get consentUsageTitle => 'Comptage du premier mois';
+
+  @override
+  String get consentUsageBody =>
+      'Nous aide à voir si LifeOS est utile le premier mois. Seules quatre marques vont sur notre serveur : ta première entrée enregistrée, et si tu rouvres l\'app le lendemain, entre les jours 7 et 13 et entre les jours 30 et 36, chacune avec la semaine de ton début et le jour où elle nous parvient. Elles sont liées à ton compte et conservées 90 jours au plus. Tu n\'es compté que si tu l\'autorises au plus tard le jour de ta première entrée. Aucun contenu, aucun montant, aucune donnée de santé. Si tu le désactives, ce qui a été envoyé est supprimé la prochaine fois que l\'app joint notre serveur alors que ta session est ouverte, et ce compte n\'est plus compté. L\'app fonctionne de la même façon dans les deux cas.';
+
+  @override
+  String get consentUsageGrant => 'Autoriser le comptage';
+
+  @override
+  String get consentUsageWithdraw => 'Arrêter le comptage';
+
+  @override
+  String get consentUsageReconsent => 'Confirmer à nouveau le comptage';
+
+  @override
   String get consentNotNow => 'Pas maintenant';
 
   @override
@@ -20481,4 +20497,18 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get ritualSettingsSub =>
       'Quelques questions courtes dans Aujourd’hui, le matin et le soir. Passer est toujours possible.';
+
+  @override
+  String get settingsNoticesTitle => 'Notifications de LifeOS';
+
+  @override
+  String get settingsNoticesSub =>
+      'Les rappels que tu règles arrivent à leur heure. De lui-même, LifeOS écrit au plus trois fois par semaine et pas la nuit. Désactivé : rien n’arrive.';
+
+  @override
+  String get settingsNoticesBlocked =>
+      'Ton téléphone n’autorise pas les notifications de LifeOS. Tu peux changer cela dans les réglages du téléphone.';
+
+  @override
+  String get startShowRiver => 'Afficher la rivière du jour';
 }
