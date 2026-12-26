@@ -25,7 +25,6 @@ DOM-CORE	domain/repositories/write/finance_write_repository.dart	core/storage/fi
 GATE-DRIFT	features/finance/data/finance_owner_purge.dart	3
 GATE-HIVE	core/health/data_self_check.dart	9
 GATE-HIVE	core/migrations/migration_runner.dart	4
-GATE-HIVE	core/services/sync_service.dart	1
 GATE-HIVE	core/sync/resync_backup_restore.dart	3
 GATE-HIVE	features/brain/data/people_store.dart	1
 GATE-HIVE	features/health/integrations/health_platform_service_impl.dart	1
@@ -39,5 +38,4 @@ PRES-STORE	features/import/presentation/import_screen.dart	data/database/app_dat
 PRES-STORE	features/system/recovery/boot_screen.dart	core/database/database_boot_manager.dart
 PRES-STORE	features/system/recovery/boot_screen.dart	core/database/database_provider.dart
 PRES-STORE	features/system/recovery/recovery_screen.dart	core/database/database_boot_manager.dart
-SIZE	core/services/sync_service.dart	1732
 SIZE	core/storage/hive_service.dart	3211

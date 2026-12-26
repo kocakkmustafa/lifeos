@@ -16,12 +16,12 @@ import 'package:lifeos/core/services/supabase_dtos.dart';
 import 'package:lifeos/core/services/supabase_service.dart';
 import 'package:lifeos/core/services/tracker_erasure_service.dart';
 import 'package:lifeos/core/config/runtime_flags.dart';
-import 'package:lifeos/core/crypto/sync_envelope.dart';
 import 'package:lifeos/core/crypto/sync_key_service.dart';
 import 'package:lifeos/core/sync/encrypted_pull_place.dart';
 import 'package:lifeos/core/sync/encrypted_sync_flags.dart';
 import 'package:lifeos/core/sync/encrypted_sync_payloads.dart';
 import 'package:lifeos/core/sync/encrypted_sync_repository.dart';
+import 'package:lifeos/core/sync/encrypted_sync_sender.dart';
 import 'package:lifeos/core/sync/plain_sync_pages.dart';
 import 'package:lifeos/core/sync/sync_offline_guard.dart';
 import 'package:lifeos/core/sync/sync_error_code.dart';
@@ -30,36 +30,11 @@ import 'package:lifeos/core/sync/sync_quota.dart';
 import 'package:lifeos/core/sync/sync_record_format.dart';
 import 'package:lifeos/core/sync/sync_resync.dart';
 import 'package:lifeos/core/sync/sync_run_root_steps.dart';
+import 'package:lifeos/core/sync/sync_send_queue.dart';
 import 'package:lifeos/data/repositories/tracker_sync_gate_writer.dart';
 
-@foundation.immutable
-class EncryptedPushCursorState {
-  const EncryptedPushCursorState({
-    required this.maxAcceptedAtEpochMs,
-    this.hadSkippedWrite = false,
-  });
-
-  final int maxAcceptedAtEpochMs;
-  final bool hadSkippedWrite;
-
-  EncryptedPushCursorState record({
-    required int candidateUpdatedAtEpochMs,
-    required EncryptedSyncWriteOutcome outcome,
-  }) {
-    if (outcome == EncryptedSyncWriteOutcome.skipped) {
-      return EncryptedPushCursorState(
-        maxAcceptedAtEpochMs: maxAcceptedAtEpochMs,
-        hadSkippedWrite: true,
-      );
-    }
-    return EncryptedPushCursorState(
-      maxAcceptedAtEpochMs: candidateUpdatedAtEpochMs > maxAcceptedAtEpochMs
-          ? candidateUpdatedAtEpochMs
-          : maxAcceptedAtEpochMs,
-      hadSkippedWrite: hadSkippedWrite,
-    );
-  }
-}
+export 'package:lifeos/core/sync/encrypted_sync_sender.dart'
+    show EncryptedPushCursorState;
 
 @foundation.visibleForTesting
 int encryptedSyncNextRunCursor({
@@ -209,7 +184,7 @@ class SyncService {
     _syncing = true;
     try {
       await lifetime.local(() => _setStatus('syncing', null));
-      final result = await _syncOnce(lifetime);
+      final result = await _syncOnce(lifetime, manual: manual);
       await _completeSync(lifetime, result);
     } on BackupOperationCancelled {
       // The old operation must not retry, publish or mark another scope failed.
@@ -229,7 +204,7 @@ class SyncService {
           await lifetime.local(() => recordSyncBlock(error));
           return;
         }
-        await _retryOnce(lifetime);
+        await _retryOnce(lifetime, manual: manual);
       } on BackupOperationCancelled {
         return;
       } catch (retryError) {
@@ -253,38 +228,45 @@ class SyncService {
       HiveService.isInitialized ? _readResurrectionHeld().length : 0;
 
   /// Yerel kayıtların karar özeti (izleyici/bitki/plan) + kimlik → tür.
-  static List<ResyncLocal> _resyncLocals() => [
-    for (final raw in HiveService.readTrackers())
-      () {
-        final t = models.Tracker.fromMap(raw);
-        return ResyncLocal(
-          id: t.id,
-          kind: ResyncKind.tracker,
-          updatedAtEpochMs: t.updatedAtEpochMs,
-        );
-      }(),
-    for (final raw in HiveService.readTrackerEntries())
-      () {
-        final e = models.TrackerEntry.fromMap(raw);
-        return ResyncLocal(
-          id: e.id,
-          kind: ResyncKind.entry,
-          updatedAtEpochMs: e.updatedAtEpochMs,
-          pendingLocalChange: raw['localSyncPending'] == true,
-          parentId: e.trackerId,
-        );
-      }(),
-    for (final raw in HiveService.readTrackerPlans())
-      () {
-        final p = models.TrackerPlan.fromMap(raw);
-        return ResyncLocal(
-          id: p.id,
-          kind: ResyncKind.plan,
-          updatedAtEpochMs: p.updatedAtEpochMs,
-          parentId: p.trackerId,
-        );
-      }(),
-  ];
+  /// L2-131: a record in the send queue is an unsent change, also when the last
+  /// sync is later than its edit: "not on the server" means never sent.
+  static List<ResyncLocal> _resyncLocals() {
+    final waiting = SyncSendQueue.read().ids;
+    return [
+      for (final raw in HiveService.readTrackers())
+        () {
+          final t = models.Tracker.fromMap(raw);
+          return ResyncLocal(
+            id: t.id,
+            kind: ResyncKind.tracker,
+            updatedAtEpochMs: t.updatedAtEpochMs,
+            pendingLocalChange: waiting.contains(t.id),
+          );
+        }(),
+      for (final raw in HiveService.readTrackerEntries())
+        () {
+          final e = models.TrackerEntry.fromMap(raw);
+          return ResyncLocal(
+            id: e.id,
+            kind: ResyncKind.entry,
+            updatedAtEpochMs: e.updatedAtEpochMs,
+            pendingLocalChange: raw['localSyncPending'] == true,
+            parentId: e.trackerId,
+          );
+        }(),
+      for (final raw in HiveService.readTrackerPlans())
+        () {
+          final p = models.TrackerPlan.fromMap(raw);
+          return ResyncLocal(
+            id: p.id,
+            kind: ResyncKind.plan,
+            updatedAtEpochMs: p.updatedAtEpochMs,
+            pendingLocalChange: waiting.contains(p.id),
+            parentId: p.trackerId,
+          );
+        }(),
+    ];
+  }
 
   /// Kaydın şu anki özeti (silmeden hemen önce yeniden okunur).
   static ResyncLocal? _freshLocal(ResyncLocal r) {
@@ -538,7 +520,10 @@ class SyncService {
   static const String kPlainPathClosedMessage =
       'Plain sync write path is closed (LIFE-096); encrypted sync is not enabled';
 
-  static Future<_SyncResult> _syncOnce(_SyncLifetime lifetime) async {
+  static Future<_SyncResult> _syncOnce(
+    _SyncLifetime lifetime, {
+    required bool manual,
+  }) async {
     // LIFE-096 (SEC-01, K3 "şifreleme şartı"): düz `trackers`/`tracker_entries`
     // yazım yolu kodda KAPALIDIR. Şifreli yol açık değilse hiçbir şey yazılmaz
     // ve okunmaz; sessiz "başarı" yerine hata verilir (eski düz yol buraya
@@ -580,15 +565,23 @@ class SyncService {
     final heldMap = _readResurrectionHeld();
     final heldBefore = jsonEncode(heldMap);
     final heldBeforeCount = heldMap.length;
-    final encryptedPush = await _pushLocalEncrypted(
+    final sender = await _sender(
       lifetime,
       userId,
       deviceId,
-      lastSync,
-      remoteIds: observed.remoteEncryptedIds,
-      guardActive: offlineTooLong,
-      held: heldMap,
+      pulled: observed.pulledVersions,
+      hold: ResurrectionHold(
+        held: heldMap,
+        remoteIds: observed.remoteEncryptedIds,
+        guardActive: offlineTooLong,
+        cutoffEpochMs: resurrectionCutoffEpochMs(
+          cursorEpochMs: lastSync,
+          nowEpochMs: DateTime.now().millisecondsSinceEpoch,
+        ),
+      ),
+      manual: manual,
     );
+    final encryptedPush = await sender.run(lastSync);
     final int pushMax = encryptedPush.maxAcceptedAtEpochMs;
     final hadSkippedEncryptedWrite = encryptedPush.hadSkippedWrite;
     if (jsonEncode(heldMap) != heldBefore) {
@@ -614,13 +607,17 @@ class SyncService {
       previousCursor: lastSync,
       hadSkippedEncryptedWrite: hadSkippedEncryptedWrite,
       hadUnreadableEncryptedRows: observed.hadUnreadableEncryptedRows,
+      sender: sender,
     );
   }
 
-  static Future<void> _retryOnce(_SyncLifetime lifetime) async {
+  static Future<void> _retryOnce(
+    _SyncLifetime lifetime, {
+    required bool manual,
+  }) async {
     await Future<void>.delayed(const Duration(seconds: 2));
     lifetime.checkCurrent();
-    final result = await _syncOnce(lifetime);
+    final result = await _syncOnce(lifetime, manual: manual);
     await _completeSync(lifetime, result);
   }
 
@@ -634,30 +631,50 @@ class SyncService {
     // aynı hatayla düşer, imleç ilerlemez (kilitlenme). Düzenlenirse tutma
     // kalkar, kayıt yüklenir ve bayrak onayla iner.
     final intentionallyHeld = _readResurrectionHeld();
+    // L2-131: a record of the send queue waits by itself: a new run at once
+    // would change nothing about it.
+    final queue = result.sender.queue;
     if (result.hadSkippedEncryptedWrite ||
         result.hadUnreadableEncryptedRows ||
         HiveService.readTrackerEntries().any(
           (row) =>
               row['localSyncPending'] == true &&
+              !queue.contains('${row['id']}') &&
               !intentionallyHeld.containsKey(row['id']),
         )) {
       throw StateError('Sync has deferred revisions; retry required');
     }
     // This is completion/conflict metadata, never an inbound or outbound filter.
+    // The queue and the cursor are one write: the cursor never passes a record
+    // that nothing remembers as unsent.
+    final now = DateTime.now().millisecondsSinceEpoch;
     final nextSyncAt = encryptedSyncNextRunCursor(
       previousCursor: result.previousCursor,
       maxSeen: result.maxSeen,
-      wallClockNow: DateTime.now().millisecondsSinceEpoch,
+      wallClockNow: now,
       hadSkippedWrite: result.hadSkippedEncryptedWrite,
     );
-    await lifetime.local(
-      () => _setLastSyncForUser(lifetime.userId, nextSyncAt),
-    );
-    await lifetime.local(() => _setStatus('success', null));
+    await lifetime.local(() {
+      result.sender.queueChangedSince(now);
+      return HiveService.updateScopedMeta({
+        'lastSyncAtEpochMs': nextSyncAt,
+        kSyncSendQueueMetaKey: queue.toMeta(),
+      });
+    });
+    // Everything else is done, but a refused record is still only here: that
+    // is no success. A newer format is no fault either: it waits for an update.
+    final code = queue.errorCode;
+    final status = code != null
+        ? 'error'
+        : queue.has(SyncSendReason.newerFormat)
+        ? kSyncStatusUpdateApp
+        : 'success';
+    await lifetime.local(() => _setStatus(status, code));
     await lifetime.local(
       () => HiveService.appendSyncLog({
         'at': DateTime.now().millisecondsSinceEpoch,
-        'status': 'ok',
+        'status': status == 'success' ? 'ok' : status,
+        'code': ?code,
       }),
     );
     await lifetime.local(() => _logConflictStats(result.stats));
@@ -701,7 +718,8 @@ class SyncService {
       'lastSyncError': error,
       // Başarılı senkron kotanın boşaldığını kanıtlar; duraklama damgası yalnız
       // burada kalkar (başarısız deneme onu korur, bkz. [isQuotaBlocked]).
-      if (status == 'success') ...kSyncBlockStampsCleared,
+      if (status == 'success' || status == kSyncStatusUpdateApp)
+        ...kSyncBlockStampsCleared,
     });
   }
 
@@ -850,7 +868,9 @@ class SyncService {
           .where((r) => r.meta.recordType == 'tombstone')
           .map((r) => r.meta.id),
     );
+    result.failedRowIds.forEach(observed.pulledVersions.remove);
     for (final record in result.records) {
+      observed.pulledVersions.add(record);
       switch (record.meta.recordType) {
         case 'tracker':
           await lifetime.local(
@@ -983,12 +1003,12 @@ class SyncService {
           localContent: SyncRecordFormat.wireOf('entry', raw),
           remoteContent: SyncRecordFormat.wireOf('entry', pulled),
         );
-        final synced =
-            pulledBefore &&
-                raw['localSyncPending'] != true &&
-                local.updatedAtEpochMs > lastSync
-            ? local.updatedAtEpochMs
-            : lastSync;
+        // An unsent edit is a change of this device, also when the cursor has
+        // passed it because the record waits in the send queue (L2-131).
+        final at = local.updatedAtEpochMs;
+        final synced = raw['localSyncPending'] == true
+            ? (at > lastSync ? lastSync : at - 1)
+            : (pulledBefore && at > lastSync ? at : lastSync);
         if (!_shouldResolve(local, remote, synced)) {
           return remoteNewer ? pulled : null;
         }
@@ -1158,15 +1178,6 @@ class SyncService {
     return compareEncryptedSyncVersions(remote, current);
   }
 
-  /// LIFEOS-P0-02 encrypted push. Each record is read, compared and replaced
-  /// only from the version that was read (L2-129): of two devices writing the
-  /// same id one is stored, the other reads again. A losing version is not
-  /// merged here; the next pull does that.
-  /// The payload is [SyncRecordFormat.wireOf]: the four local tracker fields
-  /// stay on the device and the unknown fields of the stored record go along.
-  static Map<String, dynamic> _wire(String kind, Map<String, dynamic> raw) =>
-      SyncRecordFormat.wireOf(kind, raw);
-
   /// Diriltme korumasının kalıcı "tutulan kayıt" listesi (kimlik → tutulduğu
   /// andaki updatedAt). Hesap kapsamlı meta; bozuksa boş sayılır.
   static Map<String, int> _readResurrectionHeld() {
@@ -1178,281 +1189,42 @@ class SyncService {
     };
   }
 
-  static Future<EncryptedPushCursorState> _pushLocalEncrypted(
+  /// LIFEOS-P0-02 encrypted push. Each record is read, compared and replaced
+  /// only from the version that was read (L2-129): of two devices writing the
+  /// same id one is stored, the other reads again. A losing version is not
+  /// merged here; the next pull does that.
+  static Future<EncryptedSyncSender> _sender(
     _SyncLifetime lifetime,
     String userId,
-    String deviceId,
-    int lastSync, {
-    Set<String> remoteIds = const <String>{},
-    bool guardActive = false,
-    Map<String, int>? held,
+    String deviceId, {
+    required PulledVersions pulled,
+    required ResurrectionHold hold,
+    required bool manual,
   }) async {
-    final cutoff = resurrectionCutoffEpochMs(
-      cursorEpochMs: lastSync,
-      nowEpochMs: DateTime.now().millisecondsSinceEpoch,
-    );
-    // Sunucuda yok ve (a) önceden tutulmuş + değişmemiş, (b) ebeveyni tutulmuş
-    // ya da (c) koruma açıkken silinmiş-sanılan kayıt geri yazılmaz. Sunucuda
-    // beliren ya da kullanıcının düzenlediği (updatedAt değişen) kayıt serbest
-    // kalır: düzenleme bilinçli yeni veridir, kilitlenme olmaz.
-    bool hold(
-      String id,
-      int updatedAtEpochMs, {
-      bool pending = false,
-      String? parentId,
-    }) {
-      if (held == null) return false;
-      if (remoteIds.contains(id)) {
-        held.remove(id);
-        return false;
-      }
-      if (parentId != null && held.containsKey(parentId)) {
-        held[id] = updatedAtEpochMs;
-        return true;
-      }
-      final prior = held[id];
-      if (prior != null) {
-        if (prior == updatedAtEpochMs) return true;
-        held.remove(id);
-        return false;
-      }
-      if (!guardActive) return false;
-      if (mustNotResurrect(
-        remoteIds: remoteIds,
-        id: id,
-        updatedAtEpochMs: updatedAtEpochMs,
-        cutoffEpochMs: cutoff,
-        hasPendingLocalChange: pending,
-      )) {
-        held[id] = updatedAtEpochMs;
-        return true;
-      }
-      return false;
-    }
-
     lifetime.checkCurrent();
-    final repo = EncryptedSyncRepository(
-      lifetime.client,
-      checkCurrent: lifetime.checkCurrent,
-    );
     // LIFE-217 / L2-123: kök anahtar yalnız SyncRootGate'ten gelir. Sunucu
     // hesabın kökünü, kaydını ya da sarmalını bilip cihazda o anahtar yoksa
     // `SyncRootNeedsPairing`: hiçbir şey yazılmaz, yeni kök üretilmez.
     // L2-124: records are written under the version of the newest root.
     final root = await _steps(lifetime).gate.root(userId);
-    final key = root.key;
     lifetime.checkCurrent();
-    var cursor = EncryptedPushCursorState(maxAcceptedAtEpochMs: lastSync);
-
-    final trackers = HiveService.readTrackers();
-    for (final raw in trackers) {
-      final t = models.Tracker.fromMap(raw);
-      lifetime.checkCurrent();
-      if (HiveService.isPermanentlyErased(t.id)) continue;
-      if (hold(t.id, t.updatedAtEpochMs)) continue;
-      final outcome = await repo.upsertRecord(
-        payload: _wire('tracker', raw),
-        key: key,
-        context: SyncRecordContext(
-          userId: userId,
-          recordType: 'tracker',
-          id: t.id,
-          schemaVersion: 1,
-          keyVersion: root.version,
-          updatedAt: DateTime.fromMillisecondsSinceEpoch(t.updatedAtEpochMs),
-        ),
-        deviceId: t.deviceId ?? deviceId,
-        keyResolver: (owner, version) => lifetime.local(
-          () => SyncKeyService.getReadKeyForVersion(owner, version),
-        ),
-      );
-      lifetime.checkCurrent();
-      cursor = cursor.record(
-        candidateUpdatedAtEpochMs: t.updatedAtEpochMs,
-        outcome: outcome,
-      );
-    }
-
-    lifetime.checkCurrent();
-    final entries = HiveService.readTrackerEntries();
-    for (final raw in entries) {
-      final e = models.TrackerEntry.fromMap(raw);
-      lifetime.checkCurrent();
-      if (HiveService.isPermanentlyErased(e.id, trackerId: e.trackerId)) {
-        continue;
-      }
-      if (hold(
-        e.id,
-        e.updatedAtEpochMs,
-        pending: HiveService.readEntry(e.id)?['localSyncPending'] == true,
-        parentId: e.trackerId,
-      )) {
-        continue;
-      }
-      final outcome = await repo.upsertRecord(
-        payload: _wire('entry', raw),
-        key: key,
-        context: SyncRecordContext(
-          userId: userId,
-          recordType: 'entry',
-          id: e.id,
-          schemaVersion: 1,
-          keyVersion: root.version,
-          updatedAt: DateTime.fromMillisecondsSinceEpoch(e.updatedAtEpochMs),
-        ),
-        deviceId: e.deviceId ?? deviceId,
-        keyResolver: (owner, version) => lifetime.local(
-          () => SyncKeyService.getReadKeyForVersion(owner, version),
-        ),
-      );
-      lifetime.checkCurrent();
-      cursor = cursor.record(
-        candidateUpdatedAtEpochMs: e.updatedAtEpochMs,
-        outcome: outcome,
-      );
-      if (outcome != EncryptedSyncWriteOutcome.skipped) {
-        await _acknowledgeEntry(
-          lifetime,
-          e,
-          createdRemotely: outcome == EncryptedSyncWriteOutcome.inserted,
-        );
-      }
-    }
-
-    lifetime.checkCurrent();
-    final plans = HiveService.readTrackerPlans();
-    for (final raw in plans) {
-      final plan = models.TrackerPlan.fromMap(raw);
-      lifetime.checkCurrent();
-      if (HiveService.isPermanentlyErased(plan.id, trackerId: plan.trackerId)) {
-        continue;
-      }
-      if (hold(plan.id, plan.updatedAtEpochMs, parentId: plan.trackerId)) {
-        continue;
-      }
-      final outcome = await repo.upsertRecord(
-        payload: _wire('plan', raw),
-        key: key,
-        context: SyncRecordContext(
-          userId: userId,
-          recordType: 'plan',
-          id: plan.id,
-          schemaVersion: 1,
-          keyVersion: root.version,
-          updatedAt: DateTime.fromMillisecondsSinceEpoch(plan.updatedAtEpochMs),
-        ),
-        deviceId: plan.deviceId ?? deviceId,
-        keyResolver: (owner, version) => lifetime.local(
-          () => SyncKeyService.getReadKeyForVersion(owner, version),
-        ),
-      );
-      lifetime.checkCurrent();
-      cursor = cursor.record(
-        candidateUpdatedAtEpochMs: plan.updatedAtEpochMs,
-        outcome: outcome,
-      );
-    }
-
-    lifetime.checkCurrent();
-    final tombstones = HiveService.readTombstones();
-    for (final raw in tombstones) {
-      lifetime.checkCurrent();
-      if (raw['permanent'] == true) continue;
-      final id = raw['id'];
-      final entityType = raw['entityType'];
-      final deletedAt = raw['deletedAtEpochMs'];
-      final authorDeviceId = raw['deviceId'];
-      if (id is! String ||
-          id.isEmpty ||
-          entityType is! String ||
-          !kSupportedTombstoneEntityTypes.contains(entityType) ||
-          deletedAt is! int ||
-          authorDeviceId is! String ||
-          authorDeviceId.isEmpty) {
-        continue;
-      }
-      final payload = <String, dynamic>{
-        'id': id,
-        'entityType': entityType,
-        'deletedAtEpochMs': deletedAt,
-        'deviceId': authorDeviceId,
-      };
-      final deletedAtInstant = DateTime.fromMillisecondsSinceEpoch(deletedAt);
-      final outcome = await repo.upsertRecord(
-        payload: payload,
-        key: key,
-        context: SyncRecordContext(
-          userId: userId,
-          recordType: 'tombstone',
-          id: id,
-          schemaVersion: 1,
-          keyVersion: root.version,
-          updatedAt: deletedAtInstant,
-        ),
-        deviceId: authorDeviceId,
-        deletedAt: deletedAtInstant,
-        keyResolver: (owner, version) => lifetime.local(
-          () => SyncKeyService.getReadKeyForVersion(owner, version),
-        ),
-      );
-      lifetime.checkCurrent();
-      cursor = cursor.record(
-        candidateUpdatedAtEpochMs: deletedAt,
-        outcome: outcome,
-      );
-    }
-
-    await lifetime.local(
-      () => HiveService.appendLog({
-        'level': 'info',
-        'tag': 'encrypted_sync',
-        'message': 'push_completed',
-        'timestamp': DateTime.now().toIso8601String(),
-        'data': {
-          'trackers': trackers.length,
-          'entries': entries.length,
-          'plans': plans.length,
-          'tombstones': tombstones.length,
-        },
-      }),
+    return EncryptedSyncSender(
+      repository: EncryptedSyncRepository(
+        lifetime.client,
+        checkCurrent: lifetime.checkCurrent,
+      ),
+      checkCurrent: lifetime.checkCurrent,
+      runLocal: lifetime.local,
+      userId: userId,
+      deviceId: deviceId,
+      key: root.key,
+      keyVersion: root.version,
+      pulled: pulled,
+      hold: hold,
+      queue: SyncSendQueue.read(),
+      manual: manual,
     );
-    return cursor;
   }
-
-  static String _entryRevision(models.TrackerEntry entry) =>
-      '${entry.createdAtEpochMs}:${entry.updatedAtEpochMs}:${entry.deviceId}:'
-      '${syncContentKeyFromMap(entry.toMap())}';
-
-  static bool _entryStillCurrent(models.TrackerEntry snapshot) {
-    final raw = HiveService.readEntry(snapshot.id);
-    return raw != null &&
-        _entryRevision(models.TrackerEntry.fromMap(raw)) ==
-            _entryRevision(snapshot);
-  }
-
-  static Future<void> _acknowledgeEntry(
-    _SyncLifetime lifetime,
-    models.TrackerEntry sent, {
-    bool createdRemotely = false,
-  }) => lifetime.local(() async {
-    final raw = HiveService.readEntry(sent.id);
-    if (raw == null) return;
-    if (raw['localSyncPending'] != true && raw['localSyncCreated'] != true) {
-      return;
-    }
-    final unchanged = _entryStillCurrent(sent);
-    if (!unchanged && !createdRemotely) return;
-    // No await between the revision check and enqueueing the Hive put. An
-    // intervening same-ID edit stays pending, even when its timestamp ties.
-    final keepPending = !unchanged && raw['localSyncPending'] == true;
-    final next = Map<String, dynamic>.from(raw)..remove('localSyncCreated');
-    await HiveService.writeTrackerEntry(
-      sent.id,
-      next,
-      pendingSync: keepPending,
-      locallyCreated: false,
-    );
-  });
 
   static Future<void> _applyRemoteTracker(
     TrackerDto dto,
@@ -1653,6 +1425,7 @@ class _SyncResult {
   final int previousCursor;
   final bool hadSkippedEncryptedWrite;
   final bool hadUnreadableEncryptedRows;
+  final EncryptedSyncSender sender;
 
   const _SyncResult(
     this.maxSeen,
@@ -1660,6 +1433,7 @@ class _SyncResult {
     required this.previousCursor,
     required this.hadSkippedEncryptedWrite,
     required this.hadUnreadableEncryptedRows,
+    required this.sender,
   });
 }
 
@@ -1680,6 +1454,9 @@ final class _PlainSyncSnapshot {
 
   /// Şifreli tablodaki tüm kimlikler (diriltme koruması için).
   final remoteEncryptedIds = <String>{};
+
+  /// Bu çekimin okuduğu sürümler: aynısı yeniden sorulmaz (L2-131).
+  final pulledVersions = PulledVersions();
 
   /// Sunucuda tombstone olan kimlikler ("yeniden eşitle" için).
   final remoteTombstoneIds = <String>{};

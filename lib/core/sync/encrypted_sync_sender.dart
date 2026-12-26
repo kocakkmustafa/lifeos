@@ -1,0 +1,461 @@
+/// L2-131: the sending half of an encrypted sync run (moved out of
+/// `sync_service.dart`, which has a line limit).
+///
+/// Every local record is looked at in every run, so a change made while there
+/// was no network needs no list of its own: the run compares what is stored now
+/// with what the server holds. A version the pull of the same run has just read
+/// is not asked for again. Each record is read at the moment it is sent; many
+/// edits made without a network are therefore one write, and an answer that was
+/// lost on the way is recognised at the next try, not written twice.
+///
+/// A refusal that concerns one record puts it into the [SyncSendQueue] and the
+/// run goes on with the next one. Anything else ends the run.
+library;
+
+import 'package:cryptography/cryptography.dart' show SecretKey;
+import 'package:flutter/foundation.dart' show immutable;
+
+import 'package:lifeos/core/crypto/sync_envelope.dart';
+import 'package:lifeos/core/crypto/sync_key_service.dart';
+import 'package:lifeos/core/domain/category_models.dart' as models;
+import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/sync/conflict_resolver.dart';
+import 'package:lifeos/core/sync/encrypted_sync_payloads.dart';
+import 'package:lifeos/core/sync/encrypted_sync_repository.dart';
+import 'package:lifeos/core/sync/sync_offline_guard.dart';
+import 'package:lifeos/core/sync/sync_record_format.dart';
+import 'package:lifeos/core/sync/sync_send_queue.dart';
+import 'package:lifeos/data/repositories/tracker_sync_gate_writer.dart';
+
+@immutable
+class EncryptedPushCursorState {
+  const EncryptedPushCursorState({
+    required this.maxAcceptedAtEpochMs,
+    this.hadSkippedWrite = false,
+  });
+
+  final int maxAcceptedAtEpochMs;
+  final bool hadSkippedWrite;
+
+  EncryptedPushCursorState record({
+    required int candidateUpdatedAtEpochMs,
+    required EncryptedSyncWriteOutcome outcome,
+  }) {
+    if (outcome == EncryptedSyncWriteOutcome.skipped) {
+      return EncryptedPushCursorState(
+        maxAcceptedAtEpochMs: maxAcceptedAtEpochMs,
+        hadSkippedWrite: true,
+      );
+    }
+    return EncryptedPushCursorState(
+      maxAcceptedAtEpochMs: candidateUpdatedAtEpochMs > maxAcceptedAtEpochMs
+          ? candidateUpdatedAtEpochMs
+          : maxAcceptedAtEpochMs,
+      hadSkippedWrite: hadSkippedWrite,
+    );
+  }
+}
+
+/// The exact versions a pull has read, so that the send of the same run does
+/// not ask for them one by one. Two versions are the same only when the kind,
+/// the time, the author and the whole content are.
+final class PulledVersions {
+  final _byId = <String, String>{};
+
+  static String _of(
+    String kind,
+    int at,
+    String deviceId,
+    Map<String, dynamic> payload,
+  ) => '$kind|$at|$deviceId|${SyncEnvelope.hashPayload(payload)}';
+
+  void add(DecryptedSyncRecord record) => _byId[record.meta.id] = _of(
+    record.meta.recordType,
+    record.meta.updatedAt.millisecondsSinceEpoch,
+    record.meta.deviceId,
+    record.payload,
+  );
+
+  /// The server changed the row after it was read, to one that is not readable.
+  void remove(String id) => _byId.remove(id);
+
+  bool holds(SyncSendRecord record) =>
+      _byId[record.id] ==
+      _of(record.kind, record.at, record.deviceId, record.payload);
+}
+
+/// One stored record in the form it is sent in.
+final class SyncSendRecord {
+  const SyncSendRecord({
+    required this.kind,
+    required this.id,
+    required this.at,
+    required this.deviceId,
+    required this.payload,
+    this.parentId,
+    this.pending = false,
+    this.entry,
+  });
+
+  final String kind;
+  final String id;
+  final int at;
+  final String deviceId;
+  final Map<String, dynamic> payload;
+  final String? parentId;
+  final bool pending;
+  final models.TrackerEntry? entry;
+
+  static SyncSendRecord tracker(Map<String, dynamic> raw, String device) {
+    final t = models.Tracker.fromMap(raw);
+    return SyncSendRecord(
+      kind: 'tracker',
+      id: t.id,
+      at: t.updatedAtEpochMs,
+      deviceId: t.deviceId ?? device,
+      payload: SyncRecordFormat.wireOf('tracker', raw),
+    );
+  }
+
+  static SyncSendRecord ofEntry(Map<String, dynamic> raw, String device) {
+    final e = models.TrackerEntry.fromMap(raw);
+    return SyncSendRecord(
+      kind: 'entry',
+      id: e.id,
+      at: e.updatedAtEpochMs,
+      deviceId: e.deviceId ?? device,
+      payload: SyncRecordFormat.wireOf('entry', raw),
+      parentId: e.trackerId,
+      pending: raw['localSyncPending'] == true,
+      entry: e,
+    );
+  }
+
+  static SyncSendRecord plan(Map<String, dynamic> raw, String device) {
+    final p = models.TrackerPlan.fromMap(raw);
+    return SyncSendRecord(
+      kind: 'plan',
+      id: p.id,
+      at: p.updatedAtEpochMs,
+      deviceId: p.deviceId ?? device,
+      payload: SyncRecordFormat.wireOf('plan', raw),
+      parentId: p.trackerId,
+    );
+  }
+
+  /// null: not a deletion this app sends (erased for good, or incomplete).
+  static SyncSendRecord? tombstone(Map<String, dynamic> raw) {
+    if (raw['permanent'] == true) return null;
+    final id = raw['id'];
+    final entityType = raw['entityType'];
+    final deletedAt = raw['deletedAtEpochMs'];
+    final author = raw['deviceId'];
+    if (id is! String ||
+        id.isEmpty ||
+        entityType is! String ||
+        !kSupportedTombstoneEntityTypes.contains(entityType) ||
+        deletedAt is! int ||
+        author is! String ||
+        author.isEmpty) {
+      return null;
+    }
+    return SyncSendRecord(
+      kind: 'tombstone',
+      id: id,
+      at: deletedAt,
+      deviceId: author,
+      payload: {
+        'id': id,
+        'entityType': entityType,
+        'deletedAtEpochMs': deletedAt,
+        'deviceId': author,
+      },
+    );
+  }
+}
+
+/// The records of the open account that the offline guard does not write back:
+/// they are not on the server and were not changed here since the last sync, so
+/// another device deleted them (see sync_offline_guard.dart). [held] is the
+/// stored list (id → the version that was held) and changes here.
+final class ResurrectionHold {
+  ResurrectionHold({
+    required this.held,
+    required this.remoteIds,
+    required this.guardActive,
+    required this.cutoffEpochMs,
+  });
+
+  final Map<String, int> held;
+  final Set<String> remoteIds;
+  final bool guardActive;
+  final int cutoffEpochMs;
+
+  /// Sunucuda yok ve (a) önceden tutulmuş + değişmemiş, (b) ebeveyni tutulmuş
+  /// ya da (c) koruma açıkken silinmiş-sanılan kayıt geri yazılmaz. Sunucuda
+  /// beliren ya da kullanıcının düzenlediği (updatedAt değişen) kayıt serbest
+  /// kalır: düzenleme bilinçli yeni veridir, kilitlenme olmaz. [waiting]: the
+  /// record is known not to be sent yet, so its absence says nothing.
+  bool holds(SyncSendRecord record, {required bool waiting}) {
+    final id = record.id;
+    if (remoteIds.contains(id)) {
+      held.remove(id);
+      return false;
+    }
+    final parentId = record.parentId;
+    if (parentId != null && held.containsKey(parentId)) {
+      held[id] = record.at;
+      return true;
+    }
+    final prior = held[id];
+    if (prior != null) {
+      if (prior == record.at) return true;
+      held.remove(id);
+      return false;
+    }
+    if (!guardActive ||
+        !mustNotResurrect(
+          remoteIds: remoteIds,
+          id: id,
+          updatedAtEpochMs: record.at,
+          cutoffEpochMs: cutoffEpochMs,
+          hasPendingLocalChange: record.pending || waiting,
+        )) {
+      return false;
+    }
+    held[id] = record.at;
+    return true;
+  }
+}
+
+final class EncryptedSyncSender {
+  EncryptedSyncSender({
+    required this.repository,
+    required this.checkCurrent,
+    required this.runLocal,
+    required this.userId,
+    required this.deviceId,
+    required this.key,
+    required this.keyVersion,
+    required this.pulled,
+    required this.hold,
+    required this.queue,
+    required this.manual,
+  });
+
+  final EncryptedSyncRepository repository;
+
+  /// Throws when the account of the run is gone.
+  final void Function() checkCurrent;
+
+  /// Runs local IO inside the run.
+  final Future<T> Function<T>(Future<T> Function() action) runLocal;
+  final String userId;
+  final String deviceId;
+  final SecretKey key;
+  final int keyVersion;
+  final PulledVersions pulled;
+  final ResurrectionHold hold;
+  final SyncSendQueue queue;
+  final bool manual;
+
+  /// Record id → the version this run has dealt with (sent, found on the
+  /// server, held back or waiting).
+  final settled = <String, int>{};
+  var _cursor = const EncryptedPushCursorState(maxAcceptedAtEpochMs: 0);
+
+  /// Sends what the server does not hold yet. The queue is stored at the end
+  /// and also when the run breaks off: a kill in between only loses the
+  /// waiting times, because the next run looks at every record again.
+  Future<EncryptedPushCursorState> run(int lastSync) async {
+    _cursor = EncryptedPushCursorState(maxAcceptedAtEpochMs: lastSync);
+    final trackers = _ids(HiveService.readTrackers());
+    final entries = _ids(HiveService.readTrackerEntries());
+    final plans = _ids(HiveService.readTrackerPlans());
+    final marks = HiveService.readTombstones();
+    queue.keepOnly({...trackers, ...entries, ...plans, ..._ids(marks)});
+    try {
+      for (final id in trackers) {
+        await _next(() => HiveService.readTracker(id), SyncSendRecord.tracker);
+      }
+      for (final id in entries) {
+        await _next(() => HiveService.readEntry(id), SyncSendRecord.ofEntry);
+      }
+      for (final id in plans) {
+        await _next(() => HiveService.readTrackerPlan(id), SyncSendRecord.plan);
+      }
+      for (final id in _ids(marks)) {
+        checkCurrent();
+        final raw = HiveService.readTombstone(id);
+        final record = raw == null ? null : SyncSendRecord.tombstone(raw);
+        if (record != null) await _send(record);
+      }
+    } finally {
+      // The account may be gone: then nothing is written for it.
+      await runLocal(storeQueue).catchError((Object _) {});
+    }
+    checkCurrent();
+    await runLocal(
+      () => HiveService.appendLog({
+        'level': 'info',
+        'tag': 'encrypted_sync',
+        'message': 'push_completed',
+        'timestamp': DateTime.now().toIso8601String(),
+        'data': {
+          'trackers': trackers.length,
+          'entries': entries.length,
+          'plans': plans.length,
+          'tombstones': marks.length,
+          'waiting': queue.ids.length,
+        },
+      }),
+    );
+    return _cursor;
+  }
+
+  Future<void> storeQueue() async {
+    final next = queue.toMeta();
+    final stored = HiveService.readScopedMeta()[kSyncSendQueueMetaKey];
+    if (next.isEmpty && (stored is! Map || stored.isEmpty)) return;
+    await HiveService.updateScopedMeta({kSyncSendQueueMetaKey: next});
+  }
+
+  /// Trackers and plans carry no mark of an unsent change. What was written
+  /// while this run was sending joins the queue, so that a long time without a
+  /// network does not take it for deleted elsewhere (entries carry the mark).
+  void queueChangedSince(int now) {
+    void look(
+      List<Map<String, dynamic>> rows,
+      SyncSendRecord Function(Map<String, dynamic>, String) of,
+    ) {
+      for (final raw in rows) {
+        final record = of(raw, deviceId);
+        if (settled[record.id] == record.at ||
+            hold.held.containsKey(record.id) ||
+            HiveService.isPermanentlyErased(
+              record.id,
+              trackerId: record.parentId,
+            )) {
+          continue;
+        }
+        queue.wait(
+          record.id,
+          kind: record.kind,
+          at: record.at,
+          reason: SyncSendReason.later,
+          now: now,
+        );
+      }
+    }
+
+    look(HiveService.readTrackers(), SyncSendRecord.tracker);
+    look(HiveService.readTrackerPlans(), SyncSendRecord.plan);
+  }
+
+  static List<String> _ids(List<Map<String, dynamic>> rows) => [
+    for (final row in rows)
+      if (row['id'] case final String id when id.isNotEmpty) id,
+  ];
+
+  Future<void> _next(
+    Map<String, dynamic>? Function() read,
+    SyncSendRecord Function(Map<String, dynamic>, String) of,
+  ) async {
+    checkCurrent();
+    final raw = read();
+    if (raw == null) return;
+    final record = of(raw, deviceId);
+    if (HiveService.isPermanentlyErased(
+      record.id,
+      trackerId: record.parentId,
+    )) {
+      queue.done(record.id);
+      return;
+    }
+    if (hold.holds(record, waiting: queue.contains(record.id))) return;
+    await _send(record);
+  }
+
+  Future<void> _send(SyncSendRecord record) async {
+    final now = DateTime.now().millisecondsSinceEpoch;
+    settled[record.id] = record.at;
+    if (pulled.holds(record)) {
+      await _sent(record, EncryptedSyncWriteOutcome.unchanged);
+      return;
+    }
+    if (!queue.isDue(record.id, record.at, now: now, manual: manual)) return;
+
+    var newerFormat = false;
+    final EncryptedSyncWriteOutcome outcome;
+    final time = DateTime.fromMillisecondsSinceEpoch(record.at);
+    try {
+      outcome = await repository.upsertRecord(
+        payload: record.payload,
+        key: key,
+        context: SyncRecordContext(
+          userId: userId,
+          recordType: record.kind,
+          id: record.id,
+          schemaVersion: SyncRecordFormat.knownVersions[record.kind]!,
+          keyVersion: keyVersion,
+          updatedAt: time,
+        ),
+        deviceId: record.deviceId,
+        deletedAt: record.kind == 'tombstone' ? time : null,
+        onNewerFormat: () => newerFormat = true,
+        keyResolver: (owner, version) =>
+            runLocal(() => SyncKeyService.getReadKeyForVersion(owner, version)),
+      );
+    } catch (error) {
+      // A run whose account is gone may look like an unreadable record.
+      checkCurrent();
+      final reason = sendReasonOf(error);
+      if (reason == null) rethrow;
+      _wait(record, reason, now);
+      return;
+    }
+    checkCurrent();
+    if (newerFormat) {
+      _wait(record, SyncSendReason.newerFormat, now);
+      return;
+    }
+    await _sent(record, outcome);
+  }
+
+  void _wait(SyncSendRecord record, SyncSendReason reason, int now) =>
+      queue.wait(
+        record.id,
+        kind: record.kind,
+        at: record.at,
+        reason: reason,
+        now: now,
+      );
+
+  Future<void> _sent(
+    SyncSendRecord record,
+    EncryptedSyncWriteOutcome outcome,
+  ) async {
+    _cursor = _cursor.record(
+      candidateUpdatedAtEpochMs: record.at,
+      outcome: outcome,
+    );
+    // Skipped: another device was later; the next pull brings its version.
+    if (outcome == EncryptedSyncWriteOutcome.skipped) return;
+    queue.done(record.id);
+    final entry = record.entry;
+    if (entry == null) return;
+    await runLocal(
+      () => TrackerSyncGateWriter.acknowledgeEntry(
+        entry.id,
+        verify: checkCurrent,
+        createdRemotely: outcome == EncryptedSyncWriteOutcome.inserted,
+        isSentVersion: (raw) =>
+            _revision(models.TrackerEntry.fromMap(raw)) == _revision(entry),
+      ),
+    );
+  }
+
+  static String _revision(models.TrackerEntry entry) =>
+      '${entry.createdAtEpochMs}:${entry.updatedAtEpochMs}:${entry.deviceId}:'
+      '${syncContentKeyFromMap(entry.toMap())}';
+}
