@@ -4,6 +4,7 @@ import 'package:lifeos/data/assistant/assistant_permission_store.dart'
     show AssistantPermission;
 import 'package:lifeos/features/settings/domain/mcp_connect_service.dart';
 import 'package:lifeos/features/settings/language_controls.dart';
+import 'package:lifeos/features/settings/notice_controls.dart';
 import 'package:lifeos/features/settings/streak_controls.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -434,6 +435,8 @@ class SettingsScreen extends ConsumerWidget {
               l10n.todayFocusSub,
               () => context.push('/settings/today-focus'),
             ),
+            // L2-104: one switch for every notice of the app.
+            (d) => NoticeControls(divider: d),
             (d) => StreakControls(divider: d),
             // L2-102: the morning and evening ritual on or off.
             if (ritualOn) (d) => RitualSettingsRow(divider: d),

@@ -20263,4 +20263,15 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get ritualSettingsSub =>
       'सुबह और शाम आज में कुछ छोटे सवाल। छोड़ना हमेशा ठीक है।';
+
+  @override
+  String get settingsNoticesTitle => 'सूचनाएँ';
+
+  @override
+  String get settingsNoticesSub =>
+      'आपके लगाए रिमाइंडर अपने समय पर आते हैं। LifeOS अपनी ओर से हफ्ते में ज़्यादा से ज़्यादा तीन बार लिखता है और रात में नहीं। बंद होने पर कुछ नहीं आता।';
+
+  @override
+  String get settingsNoticesBlocked =>
+      'आपका फ़ोन LifeOS की सूचनाओं की अनुमति नहीं देता। इसे फ़ोन की सेटिंग में बदला जा सकता है।';
 }

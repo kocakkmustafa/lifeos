@@ -20167,4 +20167,15 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get ritualSettingsSub =>
       'Sabah ve akşam Bugün\'de birkaç kısa soru. Geçmek her zaman serbest.';
+
+  @override
+  String get settingsNoticesTitle => 'Bildirimler';
+
+  @override
+  String get settingsNoticesSub =>
+      'Kurduğun hatırlatmalar saatinde gelir. LifeOS kendiliğinden haftada en çok üç kez yazar, gece yazmaz. Kapalıyken hiçbir şey gelmez.';
+
+  @override
+  String get settingsNoticesBlocked =>
+      'Telefonun LifeOS bildirimlerine izin vermiyor. Bunu telefon ayarlarından değiştirebilirsin.';
 }

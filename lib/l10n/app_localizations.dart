@@ -34785,6 +34785,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A few short questions on Today in the morning and the evening. Skipping is always fine.'**
   String get ritualSettingsSub;
+
+  /// No description provided for @settingsNoticesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get settingsNoticesTitle;
+
+  /// No description provided for @settingsNoticesSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders you set come at their time. On its own, LifeOS writes at most three times a week and not at night. Off: nothing comes.'**
+  String get settingsNoticesSub;
+
+  /// No description provided for @settingsNoticesBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Your phone does not allow notifications from LifeOS. You can change that in the phone settings.'**
+  String get settingsNoticesBlocked;
 }
 
 class _AppLocalizationsDelegate

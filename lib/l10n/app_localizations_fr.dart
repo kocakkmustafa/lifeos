@@ -20481,4 +20481,15 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get ritualSettingsSub =>
       'Quelques questions courtes dans Aujourd’hui, le matin et le soir. Passer est toujours possible.';
+
+  @override
+  String get settingsNoticesTitle => 'Notifications de LifeOS';
+
+  @override
+  String get settingsNoticesSub =>
+      'Les rappels que tu règles arrivent à leur heure. De lui-même, LifeOS écrit au plus trois fois par semaine et pas la nuit. Désactivé : rien n’arrive.';
+
+  @override
+  String get settingsNoticesBlocked =>
+      'Ton téléphone n’autorise pas les notifications de LifeOS. Tu peux changer cela dans les réglages du téléphone.';
 }

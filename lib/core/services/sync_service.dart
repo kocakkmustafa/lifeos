@@ -951,6 +951,7 @@ class SyncService {
           // apply semantics are explicitly implemented and tested.
           break;
       }
+      stats.arrived.add(record.meta.id);
     }
   }
 
