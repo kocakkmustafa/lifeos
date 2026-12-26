@@ -36,6 +36,7 @@ import 'package:lifeos/features/brain/presentation/brain_insights_screen.dart';
 import 'package:lifeos/features/finance/providers/finance_planning_providers.dart';
 import 'package:lifeos/features/import/domain/import_apply_service.dart';
 import 'package:lifeos/features/import/domain/import_file_guard.dart';
+import 'package:lifeos/features/import/domain/import_file_types.dart';
 import 'package:lifeos/features/import/domain/import_providers.dart';
 import 'package:lifeos/features/import/domain/pdf_statement_candidates.dart';
 import 'package:lifeos/features/import/domain/pdf_text_extraction.dart';
@@ -233,9 +234,8 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
       _error = null;
       _failure = null;
     });
-    const typeGroup = XTypeGroup(
-      label: 'import',
-      extensions: ['csv', 'zip', 'txt', 'pdf'],
+    final typeGroup = importTypeGroup(
+      withSources: SourceFileImports.current?.available ?? false,
     );
     XFile? picked;
     try {
